@@ -551,6 +551,10 @@ marked, on CI's runner in the Verify run of 671a816a.
   beside it; S1's `piece_frames`, `piece_look`, `flourishes` and `tufts`
   in the view; P3's `tools/set_option.mjs`; T1's
   `view/debug/slider_names.ts`; and F2's `testing/played_parts.ts`.
+- **The catalog lists it first among the Classics,** at your word after
+  the merge, where C16 has it in Arcade beside Rickaashay. Its screenshots
+  take Midnight blue, beside Minesweeper's Casino night, and its page's
+  structured data names its genre a puzzle and a match-three game.
 
 **What it adds to the libraries,** beside Part 1's:
 
