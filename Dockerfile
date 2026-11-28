@@ -24,7 +24,7 @@ RUN npm install -g corepack@0.36.0 && corepack enable && yarn install --immutabl
 RUN yarn build
 
 # Stage 2: Serve the application using Nginx
-FROM nginx:1.31.9-alpine3.24@sha256:fb4658584bd9a916ffb6f6e365f97c25cfdb2923801f551ea08356e695f14ff7
+FROM nginx:1.31.10-alpine3.24@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
 
 # Copy the build output to Nginx's default public directory
 COPY --from=build /app/frontend/site/dist /usr/share/nginx/html
