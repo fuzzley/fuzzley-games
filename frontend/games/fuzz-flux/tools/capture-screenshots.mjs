@@ -16,9 +16,8 @@
  * runs on a clock of steady frames from before its own scripts, which
  * stands still until the board has drawn, and its `Math.random` from a
  * seed, so the move stands at the same moment every time it is held. The
- * palette is Casino night, dark as the other arcade
- * games' are in the catalog, and Rickashay and Brick Breaker either side
- * of it take the other dark one.
+ * palette is Midnight blue, dark as the classics' are in the catalog, and
+ * Minesweeper beside it takes the other dark one.
  */
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -52,7 +51,7 @@ const SCREENSHOT_DIR = siteImagesFolder(ROOT, "fuzz-flux");
 const PORT = 9008;
 
 /** The palette the screenshot is taken in. */
-const THEME = "casino";
+const THEME = "midnight";
 
 /** The seed of the page's `Math.random`. */
 const SEED = 9;

@@ -12,7 +12,7 @@
  * taken up paused on load and gone on with, firing, until its first stray
  * fuzzball drifts in from an edge: at Normal on wave 9, Crowd, played by the
  * autopilot until a second before. The palette is Casino night, dark as the
- * other arcade games' are in the catalog, and Brick Breaker beside it takes
+ * other arcade games' are in the catalog, and Brick Fuzz Pop beside it takes
  * the other dark one.
  */
 import { dirname, join } from "node:path";

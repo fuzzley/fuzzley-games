@@ -299,6 +299,17 @@ export const GAMES: readonly Game[] = [
     minutes: 5,
   }),
   {
+    slug: "fuzz-flux",
+    name: "Fuzz Flux",
+    category: "classics",
+    blurb:
+      "Line up 3 fuzzballs of a kind to meet each goal before your moves run out.",
+    players: SOLO,
+    minutes: 3,
+    play: { build: "fuzz-flux" },
+    inDevelopment: true,
+  },
+  {
     slug: "minesweeper",
     name: "Minesweeper",
     category: "classics",
@@ -350,17 +361,6 @@ export const GAMES: readonly Game[] = [
     players: SOLO,
     minutes: 10,
     play: { build: "rickashay" },
-  },
-  {
-    slug: "fuzz-flux",
-    name: "Fuzz Flux",
-    category: "arcade",
-    blurb:
-      "Line up 3 fuzzballs of a kind to meet each goal before your moves run out.",
-    players: SOLO,
-    minutes: 3,
-    play: { build: "fuzz-flux" },
-    inDevelopment: true,
   },
   {
     slug: "brick-breaker",

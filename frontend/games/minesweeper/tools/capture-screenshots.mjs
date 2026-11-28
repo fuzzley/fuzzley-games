@@ -11,8 +11,8 @@
  * played: the deal is seeded, the moves are the ones the numbers force, and
  * one mine is stepped on to show a life lost. The page opens in a browser
  * context of its own, so the difficulty is the default; the palette is Casino
- * night, which sets the game apart from the Solitaire Collection's green
- * tables beside it in the catalog.
+ * night, dark as the classics' are in the catalog, and Fuzz Flux and Sudoku
+ * either side of it take the other dark one.
  */
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

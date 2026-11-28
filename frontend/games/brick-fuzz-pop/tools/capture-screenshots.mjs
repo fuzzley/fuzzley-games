@@ -12,7 +12,8 @@
  * 18, Powder keg, the last of Sparks, a round in on a field 11 deep, the
  * next shot aimed by the keys up into the wall, its guide punching through
  * three bricks. The palette is Midnight blue, dark as the other arcade
- * games' are in the catalog.
+ * games' are in the catalog, and Asteroid Breaker and Rickaashay either side
+ * of it take the other dark one.
  */
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

@@ -14,8 +14,9 @@
  * level 9, Rocket, a bite out of its foot, three of its flames and a brick
  * of each fin broken, the ball waiting on the paddle under the card that
  * says how to launch it, which lies clear of the rocket as the Paused card
- * doesn't. The palette is Midnight blue, dark as the classics' are in the
- * catalog, and Snake beside it takes the other dark one.
+ * doesn't. The palette is Midnight blue, dark as the other arcade
+ * games' are in the catalog, and Rickaashay and Snake either side of it take
+ * the other dark one.
  */
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

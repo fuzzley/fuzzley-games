@@ -10,8 +10,8 @@
  * keeps one and taken up paused on load: at Normal, twelve apples in, the
  * snake bending across the upper half of the board, clear of the card that
  * says the run is paused, toward the apple. The palette is Casino night,
- * dark as the classics' are in the catalog, and Brick Breaker beside it
- * takes the other dark one.
+ * dark as the other arcade games' are in the catalog, and Brick Breaker
+ * beside it takes the other dark one.
  */
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

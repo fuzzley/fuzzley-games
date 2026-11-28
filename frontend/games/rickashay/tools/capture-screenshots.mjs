@@ -18,8 +18,9 @@
  * from before its own scripts, and its `Math.random` from a seed, so the
  * flight stands at the same moment, and its shards in the same places,
  * every time it is held.
- * The palette is Midnight blue, dark as the other arcade games' are in the
- * catalog.
+ * The palette is Casino night, dark as the other arcade games' are in the
+ * catalog, and Brick Fuzz Pop and Brick Breaker either side of it take the
+ * other dark one.
  */
 import { join } from "node:path";
 import { withPage } from "@fz/dev/chrome";
@@ -47,7 +48,7 @@ const SCREENSHOT_DIR = siteImagesFolder(ROOT, "rickashay");
 const PORT = 9007;
 
 /** The palette the screenshot is taken in. */
-const THEME = "midnight";
+const THEME = "casino";
 
 /** The seed of the page's `Math.random`, which the shards burst by. */
 const SEED = 9;
