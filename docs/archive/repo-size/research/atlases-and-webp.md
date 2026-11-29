@@ -44,7 +44,7 @@ From [`consumers.txt`](../data/atlases/consumers.txt) and [`history-rebuilds.txt
 | `node:26.13.1-alpine3.24`, again    |  45.37 |      – |        – |            – | [`run-alpine-2.txt`](../data/atlases/run-alpine-2.txt)       |
 | `node:26.13.1-alpine3.24`, CPUs 0–3 |  36.17 |  61.92 |    14.16 |          496 | [`run-alpine-4cpu.txt`](../data/atlases/run-alpine-4cpu.txt) |
 
-The generator keeps about two cores busy (CPU time over wall time), since it draws one deck and density at a time, so 4 cores take no longer than 24. The CI audit found the devbox held to 4 cores a close stand-in for the 4-vCPU runner ([`docs/ci-performance-audit/report.md`](../../ci-performance-audit/report.md), "Local timings"), so expect about 33 s a run on CI. Alpine on all 24 cores is slower, with three times the system time, but held to 4 CPUs it took 36.17 s with about the devbox's system time: many threads contending, likely in musl's allocator, not confirmed. So a 4-vCPU Docker build should take about 36 s for the atlases.
+The generator keeps about two cores busy (CPU time over wall time), since it draws one deck and density at a time, so 4 cores take no longer than 24. The CI audit found the devbox held to 4 cores a close stand-in for the 4-vCPU runner ([`docs/ci-performance-audit/report.md`](../../../ci-performance-audit/report.md), "Local timings"), so expect about 33 s a run on CI. Alpine on all 24 cores is slower, with three times the system time, but held to 4 CPUs it took 36.17 s with about the devbox's system time: many threads contending, likely in musl's allocator, not confirmed. So a 4-vCPU Docker build should take about 36 s for the atlases.
 
 ### Determinism
 

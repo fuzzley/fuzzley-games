@@ -1620,4 +1620,7 @@ recomputes.
   - **C11.** The backup and its bundle are kept until 2027-02-22 at least.
     The dry runs' mirrors in `~/Projects/personal/repo-size-2026-11-21/`
     were deleted.
-  - **Next (§11):** move this folder to `docs/archive/repo-size/`.
+  - **Archived on 2026-11-29** at `docs/archive/repo-size/` (§11). Its
+    scripts and this plan still name `docs/repo-size/`, as other archived
+    plans keep their old paths. The memory note for this plan names the
+    new path, and no other note names a path the plan deleted.
