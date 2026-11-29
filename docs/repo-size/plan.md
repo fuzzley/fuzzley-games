@@ -1546,12 +1546,12 @@ recomputes.
   devbox's local date, 2026-11-21), which keeps the mirrors, the logs and
   `data/`.
 
-  | Measure                      | Before        | After     |
-  | ---------------------------- | ------------- | --------- |
-  | A fresh clone (`size-pack`)  | about 290 MiB | 59.74 MiB |
-  | The mirror, repacked tightly | 299.3 MiB     | 59.1 MiB  |
-  | GitHub's figure (`.size`)    | about 290 MiB | 298.2 MiB |
-  | Commits on `main`            | 1,756         | 1,756     |
+  | Measure                      | Before        | After                     |
+  | ---------------------------- | ------------- | ------------------------- |
+  | A fresh clone (`size-pack`)  | about 290 MiB | 59.74 MiB                 |
+  | The mirror, repacked tightly | 299.3 MiB     | 59.1 MiB                  |
+  | GitHub's figure (`.size`)    | about 290 MiB | 298.2 MiB, 73.8 a week on |
+  | Commits on `main`            | 1,756         | 1,756                     |
 
   A fresh clone is a fifth of what it was, as the plan set out.
 
@@ -1594,6 +1594,22 @@ recomputes.
     points at where a piece of work landed.
   - **C9.** GitHub's figure grew from about 290 MiB to 298.2 MiB, with
     the new objects, as C9 allows.
+    - **Day after (2026-11-23):** missed: not read until 2026-11-29.
+    - **Week after (2026-11-29, 18:41 UTC):** GitHub's figure is 73.8 MiB
+      (75,535 KiB, `.size` and `diskUsage` alike), down from 298.2. That
+      is against D1, C9 and §10, which had it stay near 290 MiB. It is now
+      below a fresh clone's, so it no longer counts what only the 33 old
+      `refs/pull/*/head` reach, though they still name the old history's
+      commits. Why it fell is GitHub's own. Old commits are still served:
+      180b3d69's page and its API answer.
+    - **The week's growth:** a fresh clone is 75.42 MiB, against 59.74 on
+      2026-11-22. The 461 commits since de3937a1, the commit that recorded
+      Part C, add 14.66 MiB as a push would send them, mostly for two new
+      games, Fuzz Flux and Rickashay, and their plans' mocks, clips, art
+      and sounds. Screenshots are 0.85 MiB of it, 16 images: each new
+      game's first pair, six retakes of them as they were built, and four
+      retakes of Brick Fuzz Pop's and Brick Breaker's after changes to
+      what they show.
   - **C10.** The main checkout was cloned again, its skills and agent
     linked with `--also-in`, and installed. The one ignored file worth
     keeping, `docs/text-style/inventory/strings.json`, was copied across.
@@ -1604,7 +1620,4 @@ recomputes.
   - **C11.** The backup and its bundle are kept until 2027-02-22 at least.
     The dry runs' mirrors in `~/Projects/personal/repo-size-2026-11-21/`
     were deleted.
-  - **Next (§11):** read GitHub's figure on 2026-11-23 and 2026-11-29, and
-    record both here. After the second, move this folder to
-    `docs/archive/repo-size/`: §11 has it move once C is done, but this
-    section is filled in until then.
+  - **Next (§11):** move this folder to `docs/archive/repo-size/`.
