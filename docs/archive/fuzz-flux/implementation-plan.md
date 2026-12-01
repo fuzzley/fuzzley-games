@@ -700,6 +700,17 @@ At your word, after Part 2 landed:
   design.md's "Cards, the bar and the panels" says both. The site's
   preview and thumb, which show the panel, were taken again. No rule
   changed, and no level's stars.
+- **The wind's arrow reads as wind** (2026-12-01). Where the bar and the
+  panel showed a small chevron, they show an arrow, 24 px across in the
+  bar and 36 px in the panel, with a line of wind either side of it. The
+  two lines drift the way the arrow points, one after the other, fading in
+  and out as a line of wind crossing the board does. With Less motion they
+  rest beside the arrow. Under the arrow of a wind that never turns is the
+  word "wind". A wind that turns shows "turns in 3" there instead, in the
+  bar and the panel alike, since a phone's bar has no room for both, and
+  the word is then for a listener alone. The arrow is the game's own
+  piece, `src/app/wind/`, with the shared chevron for its head. design.md's
+  "Cards, the bar and the panels" says so. No rule changed.
 
 ---
 
