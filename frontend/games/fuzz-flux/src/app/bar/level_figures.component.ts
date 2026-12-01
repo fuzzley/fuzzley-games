@@ -46,7 +46,7 @@ export class LevelFiguresComponent {
       blows: wind.blows,
       turns: wind.turnsIn !== null,
       turnsIn:
-        wind.turnsIn === null ? null : `turns in ${String(wind.turnsIn)}`,
+        wind.turnsIn === null ? null : `rotates in ${String(wind.turnsIn)}`,
     };
   });
 

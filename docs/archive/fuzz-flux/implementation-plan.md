@@ -706,11 +706,13 @@ At your word, after Part 2 landed:
   two lines drift the way the arrow points, one after the other, fading in
   and out as a line of wind crossing the board does. With Less motion they
   rest beside the arrow. Under the arrow of a wind that never turns is the
-  word "wind". A wind that turns shows "turns in 3" there instead, in the
+  word "wind". A wind that turns shows "rotates in 3" there instead, in the
   bar and the panel alike, since a phone's bar has no room for both, and
   the word is then for a listener alone. The arrow is the game's own
   piece, `src/app/wind/`, with the shared chevron for its head. design.md's
-  "Cards, the bar and the panels" says so. No rule changed.
+  "Cards, the bar and the panels" says so. No rule changed. The same day,
+  at the owner's word, the shown words became "rotates in 3", for "turns
+  in 3"; the announcer still says "turns in 3".
 
 ---
 

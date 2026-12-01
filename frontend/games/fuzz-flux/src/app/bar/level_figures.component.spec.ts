@@ -57,7 +57,7 @@ describe("LevelFiguresComponent", () => {
       const way = screen.getByText("wind").nextElementSibling;
       expect([way?.textContent, way?.nextElementSibling?.textContent]).toEqual([
         "right",
-        "turns in 3",
+        "rotates in 3",
       ]);
     });
 
@@ -93,7 +93,7 @@ describe("LevelFiguresComponent", () => {
       await renderFigures(stateOf({ wind: { blows: "up", turnsIn: null } }));
 
       expect(screen.getByText("wind")).not.toHaveClass("fz-visually-hidden");
-      expect(screen.queryByText(/turns in/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/rotates in/)).not.toBeInTheDocument();
     });
 
     it("gives its word's place to the moves to turn, for a wind that does", async () => {

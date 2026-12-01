@@ -616,7 +616,7 @@ wind. There is no music in this design.
 - **The bar** has the level's number and name, the wind's arrow, each goal
   as a picture and a count, and the moves left. The arrow has a line of
   wind either side, and the two drift the way it points. Under it is
-  "wind", or "turns in 3" where the wind turns. A goal met shows a check
+  "wind", or "rotates in 3" where the wind turns. A goal met shows a check
   mark. At 5 moves the number turns to the warning color and a soft sound
   plays once. Under the moves are 3 small stars, lit while the level can
   still earn them: each goes out with the move that leaves too few to spare
