@@ -13,6 +13,6 @@ import type { LevelShown } from "../../view/run_state";
   styleUrl: "./level_title.component.scss",
 })
 export class LevelTitleComponent {
-  /** The level, as the shell names it. */
-  readonly level = input.required<LevelShown>();
+  /** The level's number and its name, as the shell shows them. */
+  readonly level = input.required<Pick<LevelShown, "number" | "name">>();
 }

@@ -272,6 +272,17 @@ describe("GameService", () => {
       expect(played.game.state().movesLeft).toBe(5);
     });
 
+    it("puts a star out of reach at once, where it leaves too few moves to spare", async () => {
+      const played = await startGame(3);
+      swap(played, BLUE_LINE);
+      played.frames.playOut();
+      const before = played.game.state().starsInReach;
+
+      swap(played, aLegalMove(played.game));
+
+      expect([before, played.game.state().starsInReach]).toEqual([3, 2]);
+    });
+
     it("hands the board the move to play from the board it was made on", async () => {
       const played = await startGame(3);
       const before = played.game.state().grid;
@@ -1065,6 +1076,16 @@ describe("GameService", () => {
         starsLit: 0,
       });
     });
+
+    it("keeps its last star in reach while its last move plays, until its card shows", async () => {
+      const played = await startGame(2);
+      swap(played, BLUE_LINE);
+      const whilePlaying = played.game.state().starsInReach;
+
+      played.frames.playOut();
+
+      expect([whilePlaying, played.game.state().starsInReach]).toEqual([1, 0]);
+    });
   });
 
   describe("the announcer", () => {
@@ -1094,6 +1115,16 @@ describe("GameService", () => {
       swap(played, BLUE_LINE);
 
       expect(saying()).toBe("Bunch of 3, blue. 17 blue left. 5 moves left.");
+    });
+
+    it("says the stars left to earn after a move that puts one out of reach", async () => {
+      const played = await startGame(3);
+      swap(played, BLUE_LINE);
+      played.frames.playOut();
+
+      swap(played, aLegalMove(played.game));
+
+      expect(saying()).toMatch(/\. 2 stars left\.$/);
     });
 
     it("says a swap refused", async () => {

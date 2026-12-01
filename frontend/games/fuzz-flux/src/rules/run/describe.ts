@@ -170,6 +170,7 @@ const MOVE_PARTS = [
   "shuffle",
   "goals",
   "low",
+  "stars",
 ] as const;
 
 /** A part a move is said in, such as "goals". */
@@ -177,20 +178,30 @@ type MovePart = (typeof MOVE_PARTS)[number];
 
 /**
  * Each part's rank in what a move keeps within {@link MOVE_WORDS}, the most
- * needed first: the goals, the moves run low, the swap, what was made, the
- * wind's turn and what else happened after, and the hits no goal counts.
+ * needed first: the goals, the moves run low, a star put out of reach, the
+ * swap, what was made, the wind's turn and what else happened after, and
+ * the hits no goal counts.
  */
 const MOVE_RANKS: Readonly<Record<MovePart, number>> = {
   goals: 0,
   low: 1,
-  bunches: 2,
-  setOff: 3,
-  made: 4,
-  wind: 5,
-  burr: 6,
-  shuffle: 7,
-  hits: 8,
+  stars: 2,
+  bunches: 3,
+  setOff: 4,
+  made: 5,
+  wind: 6,
+  burr: 7,
+  shuffle: 8,
+  hits: 9,
 };
+
+/** Describes what a move left, each said only where the move changed it and left the level in play. */
+export interface LeftSaid {
+  /** The moves left where the move brought them low, or null. */
+  readonly lowMoves: number | null;
+  /** The stars left to earn where the move put one out of reach, or null. */
+  readonly starsToEarn: number | null;
+}
 
 /** Returns what is said of goals still asking for something, as a level begins or ends: "20 blue and 1 cage". */
 function goalsAsked(goals: readonly GoalSaid[]): string {
@@ -246,19 +257,18 @@ export function describeLevelBegun({
  * fewer, and no more than {@link MOVE_WORDS} where it can: what the swap
  * gathered or set off, what was made, what it did to elements no goal
  * counts, a burr spread, the wind's turn, a shuffle, the goals it brought
- * down or met, and the moves left where it brought them low: "Bunch of 4,
- * blue. Dasher made. 6 blue left." A swap the rules refuse says so.
+ * down or met, the moves left where it brought them low, and the stars
+ * left to earn where it put one out of reach: "Bunch of 4, blue. Dasher
+ * made. 6 blue left. 2 stars left." A swap the rules refuse says so.
  *
  * @param before Each goal as the move started.
  * @param after Each goal once the move, and any gust after it, played out.
- * @param lowNow The moves left where the move brought them low and the
- *   level plays on, or null.
  */
 export function describeMove(
   record: MoveRecord,
   before: readonly GoalSaid[],
   after: readonly GoalSaid[],
-  lowNow: number | null,
+  { lowMoves, starsToEarn }: LeftSaid,
 ): string {
   if (record.swap.refused) return sentences([SWAP_REFUSED]);
   const { bunches, blasts } = itemAt(record.waves, 0);
@@ -273,7 +283,12 @@ export function describeMove(
       wind: gust === null ? null : `Wind ${itemAt(WINDS, gust.turns)}`,
       shuffle: shuffle === null ? null : "Fuzzballs shuffled",
       goals: goalsSaid(before, after),
-      low: lowNow === null ? null : `${count(lowNow, "move", "moves")} left`,
+      low:
+        lowMoves === null ? null : `${count(lowMoves, "move", "moves")} left`,
+      stars:
+        starsToEarn === null
+          ? null
+          : `${count(starsToEarn, "star", "stars")} left`,
     }),
   );
 }

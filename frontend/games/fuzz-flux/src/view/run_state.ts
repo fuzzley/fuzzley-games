@@ -6,13 +6,15 @@ import type { Wind } from "../rules/board/board";
 import type { DustLayers } from "../rules/catalog/elements";
 import type { Goal } from "../rules/catalog/goals";
 import type { Piece } from "../rules/catalog/pieces";
-import type { NewThing } from "../rules/levels/level";
+import type { Level, NewThing } from "../rules/levels/level";
 
-/** Describes a level as the shell names it, as "Level 16: Checkerboard". */
+/** Describes a level as the shell shows it: named as "Level 16: Checkerboard", with what its stars ask for. */
 export interface LevelShown {
   /** Its number in the whole game, from 1. */
   readonly number: number;
   readonly name: string;
+  /** The moves to spare its first, second and third stars ask for, the first none. */
+  readonly stars: Level["stars"];
 }
 
 /** Describes a goal as the bar shows it. */
@@ -63,6 +65,8 @@ export interface RunState {
   readonly movesLeft: number;
   /** Whether so few moves are left that the count shows in the warning color. */
   readonly movesLow: boolean;
+  /** How many stars the level can still earn, which show lit by the moves left: those it earned, once cleared, and none once its Out of moves card shows. */
+  readonly starsInReach: number;
   readonly goals: readonly GoalShown[];
   /** The wind, or null for a level with none. */
   readonly wind: WindShown | null;

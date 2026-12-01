@@ -6,11 +6,13 @@ import {
   linkedSignal,
   viewChildren,
 } from "@angular/core";
+import { count } from "@fz/core/format";
 import { IconComponent } from "@fz/ui/icon";
 import type { Wind } from "../../rules/board/board";
 import { goalName } from "../../rules/run/describe";
 import type { Pictures } from "../../scene/pictures";
 import type { RunState } from "../../view/run_state";
+import { StarsComponent } from "../stars/stars.component";
 import { goalPictureOf } from "./goal_pictures";
 
 /** How far the chevron, which points down, turns to point the way each wind blows, in degrees clockwise. */
@@ -30,15 +32,15 @@ function shortWay(degrees: number): number {
  * Shows a level's figures, in the bar or in the panel beside the board: the
  * wind's arrow, the way it blows, and its moves to turn; each goal's
  * picture and what it still asks for, with a check once met; and the moves
- * left, in the warning color once they run low. It is marked `crowded`
- * where the wind's stands beside three goals, for a compact bar to set
- * closer.
+ * left, in the warning color once they run low, over the stars the level
+ * can still earn. It is marked `crowded` where the wind's stands beside
+ * three goals, for a compact bar to set closer.
  *
  * Not a live region: the announcer says each change that matters.
  */
 @Component({
   selector: "app-level-figures",
-  imports: [IconComponent],
+  imports: [IconComponent, StarsComponent],
   templateUrl: "./level_figures.component.html",
   styleUrl: "./level_figures.component.scss",
   host: { "[class.crowded]": "crowded()" },
@@ -103,6 +105,17 @@ export class LevelFiguresComponent {
       left: movesLeft,
       low: movesLow,
       label: movesLeft === 1 ? "move" : "moves",
+    };
+  });
+
+  /** The stars still in reach, as they show lit under the moves left, and in words: left to earn, or earned once the Cleared card shows. */
+  protected readonly stars = computed(() => {
+    const { starsInReach: inReach, card } = this.state();
+    const stars = count(inReach, "star", "stars");
+    return {
+      inReach,
+      words:
+        card?.what === "cleared" ? `${stars} earned` : `${stars} left to earn`,
     };
   });
 

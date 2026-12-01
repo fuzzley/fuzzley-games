@@ -7,15 +7,22 @@
       @case ("cleared") {
         <h2 class="card-title" [id]="titleId">{{ card.title }}</h2>
         <p class="fz-visually-hidden">{{ card.starsWords }}</p>
-        <!-- Each of the most stars a level earns, lit at its beat. -->
-        <div class="stars" aria-hidden="true">
-          @for (lit of card.stars; track $index) {
-            @if (lit) {
-              <fz-icon class="lit" name="star" />
-            } @else {
-              <fz-icon name="star-outline" />
+        <!--
+          Each of the most stars a level earns, lit at its beat, over what
+          it asks for: the stars are pictures, and each line under them
+          names its stars, heard and not seen. `role="list"`, as Safari's
+          VoiceOver stops calling a list with no markers one.
+        -->
+        <div class="stars">
+          <app-stars [lit]="card.starsLit" />
+          <ol class="asks" role="list">
+            @for (ask of card.asks; track $index) {
+              <li>
+                <span class="fz-visually-hidden">{{ ask.stars }}</span>
+                {{ ask.takes }}
+              </li>
             }
-          }
+          </ol>
         </div>
         <p>{{ card.spare }}</p>
       }

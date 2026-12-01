@@ -1,0 +1,21 @@
+@use "../styles" as *;
+
+:host {
+  display: flex;
+  gap: var(--stars-gap, var(--fz-space-2));
+}
+
+// A lit star in the warning's gold, as the levels show them, and one not
+// lit outlined, muted and a little smaller, so it grows as it lights and
+// shrinks as it goes out.
+fz-icon {
+  @include transition(color, scale);
+
+  scale: 0.85;
+  color: var(--fz-muted);
+}
+
+.lit {
+  scale: 1;
+  color: var(--fz-warning);
+}

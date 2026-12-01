@@ -3,7 +3,6 @@ import { levelAt } from "@fz/core/levels";
 import { itemAt } from "@fz/core/records";
 import { RunLifecycle } from "@fz/game-ui/run_lifecycle";
 import type { ConfirmRequest } from "@fz/ui/confirm";
-import type { Game } from "../../rules/board/board";
 import { type Square, indexOf, squareOf } from "../../rules/board/cells";
 import { fromScreen } from "../../rules/board/orientation";
 import type { Hint, Level } from "../../rules/levels/level";
@@ -24,7 +23,7 @@ import {
   levelDealt,
   movePlayed,
 } from "../../rules/run/saved_game";
-import { starsEarned } from "../../rules/run/stars";
+import { starsEarned, starsLeftAfter } from "../../rules/run/stars";
 import type { BoardPlay } from "../../scene/play_clock";
 import type { BoardShape } from "../../view/board/spaces";
 import type { Hinting } from "../../view/idle/hint";
@@ -707,7 +706,7 @@ export class GameService extends RunLifecycle {
     const { inPlay, record } = movePlayed(before, move, this.rules);
     const made = !record.swap.refused;
     const { cleared, card } = made ? this.endingOf(inPlay) : PLAYS_ON;
-    this.sayMove(record, before.game, inPlay.game, card);
+    this.sayMove(record, before, inPlay, card);
     const start: MoveStart = {
       grid,
       wind: windOf(before.level, before.game),
@@ -807,14 +806,16 @@ export class GameService extends RunLifecycle {
   }
 
   /**
-   * Says a move as it is made, from the game before it to the game it
-   * leaves and the card that ends the level, if any: the moves left among
-   * it where it brings them low, as the sound at its rest does.
+   * Says a move as it is made, from the level in play before it to the one
+   * it leaves and the card that ends the level, if any: the moves left
+   * among it where it brings them low, as the sound at its rest does, and
+   * the stars left to earn where it puts one out of reach, as the bar
+   * shows.
    */
   private sayMove(
     record: MoveRecord,
-    before: Game,
-    after: Game,
+    { game: before }: LevelInPlay,
+    { level, game: after }: LevelInPlay,
     card: Card | null,
   ): void {
     const { movesLeft } = after;
@@ -829,7 +830,10 @@ export class GameService extends RunLifecycle {
         record,
         goalsOf(before.goals, before.goalsLeft),
         goalsOf(after.goals, after.goalsLeft),
-        low === null ? null : movesLeft,
+        {
+          lowMoves: low === null ? null : movesLeft,
+          starsToEarn: starsLeftAfter(level.data, before, after),
+        },
       ),
     );
   }

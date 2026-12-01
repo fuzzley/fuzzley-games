@@ -1,12 +1,12 @@
 import { Component, computed, input, output } from "@angular/core";
 import { count } from "@fz/core/format";
 import { KeepKeysDirective } from "@fz/phaser/canvas";
-import { IconComponent } from "@fz/ui/icon";
 import { goalName } from "../../rules/run/describe";
 import { MOST_STARS } from "../../rules/run/stars";
 import type { Pictures } from "../../scene/pictures";
-import type { Card, RunState } from "../../view/run_state";
+import type { Card, LevelShown, RunState } from "../../view/run_state";
 import { goalPictureOf } from "../bar/goal_pictures";
+import { StarsComponent } from "../stars/stars.component";
 
 /** Names what a card's button asks for. */
 export type CardChoice =
@@ -52,8 +52,10 @@ type ShownCard = CardButtons &
     | {
         readonly what: "cleared";
         readonly title: string;
-        /** Whether each of the most stars a level earns is lit, in order. */
-        readonly stars: readonly boolean[];
+        /** How many of the stars show lit. */
+        readonly starsLit: number;
+        /** What each star asks for, in the stars' order. */
+        readonly asks: readonly StarAsk[];
         /** The stars earned in words, as they are pictures: "2 of 3 stars". */
         readonly starsWords: string;
         readonly spare: string;
@@ -63,6 +65,22 @@ type ShownCard = CardButtons &
         readonly goals: readonly ShownGoal[];
       }
   );
+
+/** Describes what a star asks for, as the Cleared card says it under the star. */
+interface StarAsk {
+  /** The stars it is the last of, heard before what it takes, as the star over it is a picture: "2 stars:". */
+  readonly stars: string;
+  /** What it takes: "Cleared", for one that asks for no moves to spare, or "4 to spare". */
+  readonly takes: string;
+}
+
+/** Returns what each of a level's stars asks for, in their order. */
+function starAsks(asked: LevelShown["stars"]): readonly StarAsk[] {
+  return asked.map((spare, place) => ({
+    stars: `${count(place + 1, "star", "stars")}:`,
+    takes: spare === 0 ? "Cleared" : `${String(spare)} to spare`,
+  }));
+}
 
 /** The number the next card's title takes in its id, so two cards' never clash. */
 let nextCardId = 0;
@@ -78,7 +96,7 @@ let nextCardId = 0;
  */
 @Component({
   selector: "app-level-card",
-  imports: [IconComponent, KeepKeysDirective],
+  imports: [KeepKeysDirective, StarsComponent],
   templateUrl: "./level_card.component.html",
   styleUrl: "./level_card.component.scss",
 })
@@ -112,10 +130,8 @@ export class LevelCardComponent {
         return {
           what: "cleared",
           title: `Level ${String(state.level.number)} cleared!`,
-          stars: Array.from(
-            { length: MOST_STARS },
-            (_, star) => star < state.starsLit,
-          ),
+          starsLit: state.starsLit,
+          asks: starAsks(state.level.stars),
           starsWords: `${String(card.stars)} of ${count(MOST_STARS, "star", "stars")}`,
           spare: `${count(card.spare, "move", "moves")} to spare.`,
           main: this.nextLevel() ? NEXT_LEVEL : CHOOSE_LEVEL,

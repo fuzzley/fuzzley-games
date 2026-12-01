@@ -11,22 +11,32 @@
   @include board-card(var(--fz-space-3));
 }
 
-// The stars in a row, each of the most a level earns: a lit one in the
-// warning's gold, as the levels show them, and one not lit yet, or not
-// earned, outlined and muted.
+// The stars in a row over what each asks for, in 3 columns as wide as one
+// another, a column a star: the two rows share the columns, so a star
+// stands over its line whatever the line's width, and a line too long for
+// its column on a narrow card wraps.
 .stars {
-  display: flex;
-  gap: var(--fz-space-2);
+  --fz-icon-size: 36px;
 
-  fz-icon {
-    --fz-icon-size: 36px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--fz-space-1) var(--fz-space-2);
 
-    color: var(--fz-muted);
+  app-stars,
+  .asks {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    justify-items: center;
   }
+}
 
-  .lit {
-    color: var(--fz-warning);
-  }
+.asks {
+  margin: 0;
+  padding: 0;
+  color: var(--fz-muted);
+  font-size: var(--fz-font-xs);
+  list-style: none;
 }
 
 // What each goal still open needs, its picture beside it, in a row that
@@ -73,7 +83,11 @@
     @include board-card-small;
   }
 
-  .stars fz-icon {
+  .stars {
     --fz-icon-size: 24px;
+  }
+
+  .asks {
+    font-size: var(--fz-font-2xs);
   }
 }

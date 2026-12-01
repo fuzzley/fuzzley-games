@@ -79,11 +79,35 @@ describe("LevelCardComponent", () => {
     });
 
     it("says the stars earned, lit or not yet, and the moves to spare", async () => {
-      await renderCard({ card: { what: "cleared", stars: 2, spare: 4 } });
+      await renderCard({ card: { what: "cleared", stars: 2, spare: 3 } });
 
-      expect(cardNamed("Level 3 cleared!")).toHaveTextContent(
-        /2 of 3 stars\s*4 moves to spare\./,
-      );
+      const card = cardNamed("Level 3 cleared!");
+      expect(within(card).getByText("2 of 3 stars")).toBeInTheDocument();
+      expect(within(card).getByText("3 moves to spare.")).toBeInTheDocument();
+    });
+
+    it("says what each star asks for under it, in the stars' order, each line named for its stars", async () => {
+      await renderCard({ card: CLEARED });
+
+      expect(
+        within(screen.getByRole("list"))
+          .getAllByRole("listitem")
+          .map((ask) => ask.textContent.replace(/\s+/g, " ").trim()),
+      ).toEqual([
+        "1 star: Cleared",
+        "2 stars: 2 to spare",
+        "3 stars: 4 to spare",
+      ]);
+    });
+
+    it("names each line's stars for a listener alone, as the star over it shows them", async () => {
+      await renderCard({ card: CLEARED });
+
+      expect(
+        [...document.querySelectorAll(".asks .fz-visually-hidden")].map(
+          (stars) => stars.textContent,
+        ),
+      ).toEqual(["1 star:", "2 stars:", "3 stars:"]);
     });
 
     it("says a single move to spare as one", async () => {
@@ -97,9 +121,9 @@ describe("LevelCardComponent", () => {
 
       expect(
         [...document.querySelectorAll(".stars fz-icon")].map((star) =>
-          star.getAttribute("name"),
+          star.classList.contains("lit"),
         ),
-      ).toEqual(["star", "star", "star-outline"]);
+      ).toEqual([true, true, false]);
     });
 
     it("offers Next level, then Play again", async () => {

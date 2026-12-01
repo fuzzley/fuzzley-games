@@ -146,11 +146,19 @@ describe("HelpComponent", () => {
     );
   });
 
-  it("says what moves to spare earn, and the most the encore sets off, from the rules", async () => {
+  it("says what earns the stars, the most from the rules, and where the stars still to earn show", async () => {
+    await renderHelp();
+
+    expect(paragraph("Stars.")).toHaveTextContent(
+      "When you clear a level, you earn 1 star, and up to 3 if you have enough moves to spare. The stars under your moves show how many you can still earn.",
+    );
+  });
+
+  it("says what the moves to spare set off, the most from the rules", async () => {
     await renderHelp();
 
     expect(paragraph("Moves to spare.")).toHaveTextContent(
-      "When you clear a level, you earn 1 star, and up to 3 if you have enough moves to spare. Each move you have left then turns a fuzzball into a special and sets it off, up to 12. Tap, click or press a key to speed it up.",
+      "When you clear a level, each move you have left turns a fuzzball into a special and sets it off, up to 12. Tap, click or press a key to speed it up.",
     );
   });
 

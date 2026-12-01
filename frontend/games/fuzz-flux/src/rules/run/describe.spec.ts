@@ -89,7 +89,8 @@ function knockOf(piece: number, layersLeft: 1 | 2 | 3): Hit {
 /**
  * Returns what is said of a move, its first wave and what else is given,
  * on a level whose goals are given or else 20 blue, 10 of them left before
- * it, and the moves it brought low, if any.
+ * it, the moves it brought low, if any, and the stars it left to earn, if
+ * it put one out of reach.
  */
 function said(
   record: Partial<MoveRecord>,
@@ -98,11 +99,13 @@ function said(
     from = [10],
     to = from,
     low = null,
+    stars = null,
   }: {
     goals?: readonly Goal[];
     from?: readonly number[];
     to?: readonly number[];
     low?: number | null;
+    stars?: number | null;
   } = {},
 ): string {
   return describeMove(
@@ -117,7 +120,7 @@ function said(
     },
     goalsLeft(goals, from),
     goalsLeft(goals, to),
-    low,
+    { lowMoves: low, starsToEarn: stars },
   );
 }
 
@@ -341,6 +344,31 @@ describe("describeMove", () => {
 
   it("says the moves left where the move brought them low", () => {
     expect(said({}, { low: 5 })).toBe("5 moves left.");
+  });
+
+  it.each([
+    ["2 stars", 2, "2 stars left."],
+    ["1 star", 1, "1 star left."],
+  ])(
+    "says %s left to earn where the move put one out of reach",
+    (_, stars, words) => {
+      expect(said({}, { stars })).toBe(words);
+    },
+  );
+
+  it("says a star put out of reach after the moves brought low", () => {
+    expect(said({}, { low: 5, stars: 1 })).toBe("5 moves left. 1 star left.");
+  });
+
+  it("keeps a star put out of reach before what the swap gathered, in a busy move's 12 words", () => {
+    const wave = waveOf({
+      bunches: [bunchOf("blue", 3, "puffer")],
+      hits: [hitOf("uncaged", 1), hitOf("uncaged", 2), knockOf(3, 1)],
+    });
+
+    expect(said({ waves: [wave] }, { to: [6], low: 5, stars: 2 })).toBe(
+      "Puffer made. 6 blue left. 5 moves left. 2 stars left.",
+    );
   });
 
   it("says what the player needs most of a busy move, in 12 words", () => {

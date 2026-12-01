@@ -34,5 +34,9 @@
   <div class="figure moves" [class.low]="moves().low">
     <dt class="label">{{ moves().label }}</dt>
     <dd class="count">{{ moves().left }}</dd>
+    <dd class="stars">
+      <app-stars [lit]="stars().inReach" />
+      <span class="fz-visually-hidden">{{ stars().words }}</span>
+    </dd>
   </div>
 </dl>

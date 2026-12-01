@@ -11,7 +11,8 @@
 // the panel and a rail set them in a column (`--figures-direction`), and a
 // compact bar and a rail set them smaller: their gap (`--figures-gap`), the
 // goals' pictures (`--goal-picture`) and the counts (`--count-size`,
-// `--moves-size`). A compact bar crowded with them stands each goal's count
+// `--moves-size`). The stars are smaller there too, and larger in the panel
+// (`--stars-size`). A compact bar crowded with them stands each goal's count
 // under its picture (`--goal-direction`).
 .figures {
   display: flex;
@@ -95,10 +96,19 @@
 }
 
 // The moves left over their word, in the warning color once they run low:
-// the word comes first, as a term does, and is heard first.
+// the word comes first, as a term does, and is heard first. Under the
+// word, small, the stars still in reach.
 .moves {
   flex-direction: column-reverse;
   gap: 0;
+
+  .stars {
+    --fz-icon-size: var(--stars-size, 12px);
+    --stars-gap: 1px;
+
+    order: -1;
+    margin-top: 1px;
+  }
 
   .count {
     font-size: var(--moves-size, var(--fz-font-xl));

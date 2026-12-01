@@ -616,7 +616,10 @@ wind. There is no music in this design.
 - **The bar** has the level's number and name, the wind's arrow with "turns
   in 3" where it turns, each goal as a picture and a count, and the moves
   left. A goal met shows a check mark. At 5 moves the number turns to the
-  warning color and a soft sound plays once.
+  warning color and a soft sound plays once. Under the moves are 3 small
+  stars, lit while the level can still earn them: each goes out with the
+  move that leaves too few to spare for it, the last only as Out of moves
+  shows.
   [`phone.webp`](mocks/screens/phone.webp),
   [`phone-light.webp`](mocks/screens/phone-light.webp).
 - **Under the bar** a level that brings something new has one line about it,
@@ -625,7 +628,8 @@ wind. There is no music in this design.
 - **A wide window** puts the bar in a panel to the left of the board and the
   buttons to the right. [`wide.webp`](mocks/screens/wide.webp).
 - **Level cleared:** "Level 12 cleared!", 3 stars lit one at a time with a
-  note each, "4 moves to spare.", then Next level and Play again.
+  note each, what each asks for under it ("Cleared", "4 to spare", "9 to
+  spare"), "4 moves to spare.", then Next level and Play again.
   [`level-cleared.webp`](mocks/screens/level-cleared.webp).
 - **Out of moves:** the headline, what each open goal still needs, then Try
   again and Choose a level. No fuzzball looks sad about it.

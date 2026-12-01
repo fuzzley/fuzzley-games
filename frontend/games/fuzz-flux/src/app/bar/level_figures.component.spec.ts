@@ -203,4 +203,39 @@ describe("LevelFiguresComponent", () => {
       expect(screen.getByText("moves").parentElement).toHaveClass("low");
     });
   });
+
+  describe("the stars in reach", () => {
+    it("show lit with the moves left, and are said as left to earn", async () => {
+      await renderFigures(stateOf({ starsInReach: 2 }));
+
+      const stars = screen.getByText("2 stars left to earn").parentElement;
+      expect(stars?.parentElement).toBe(
+        screen.getByText("moves").parentElement,
+      );
+      expect(stars?.querySelectorAll("fz-icon.lit")).toHaveLength(2);
+    });
+
+    it("say one star as one", async () => {
+      await renderFigures(stateOf({ starsInReach: 1 }));
+
+      expect(screen.getByText("1 star left to earn")).toBeInTheDocument();
+    });
+
+    it("are said as earned once the Cleared card shows", async () => {
+      await renderFigures(
+        stateOf({
+          starsInReach: 2,
+          card: { what: "cleared", stars: 2, spare: 2 },
+        }),
+      );
+
+      expect(screen.getByText("2 stars earned")).toBeInTheDocument();
+    });
+
+    it("are said as none left to earn under the Out of moves card", async () => {
+      await renderFigures(stateOf({ starsInReach: 0, card: { what: "over" } }));
+
+      expect(screen.getByText("0 stars left to earn")).toBeInTheDocument();
+    });
+  });
 });
