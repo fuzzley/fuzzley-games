@@ -688,6 +688,18 @@ At your word, after Part 2 landed:
   say so. The rules are unchanged, so no level was redrawn. A board laid
   anew, as after a reload, sweeps no board for the turn the last move
   made.
+- **The stars still in reach show, and what each asks for** (2026-12-01).
+  Under the moves left, in the bar and in the panel, 3 small stars show
+  those the level can still earn: the stars of clearing it with the very
+  next move, so one goes out with the move that leaves too few to spare
+  for it. The last goes out only as Out of moves shows, so the bar doesn't
+  tell how the last move ends before the board has played it. On the
+  Cleared card each star stands over what the level's own thresholds ask
+  of it, such as "Cleared", "4 to spare" and "9 to spare", above the moves
+  the player had to spare. How to play has a paragraph on stars.
+  design.md's "Cards, the bar and the panels" says both. The site's
+  preview and thumb, which show the panel, were taken again. No rule
+  changed, and no level's stars.
 
 ---
 
