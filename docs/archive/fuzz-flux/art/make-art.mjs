@@ -5,7 +5,7 @@
  * people with each kind of color blindness see them. It also writes each
  * piece out as an SVG of its own.
  *
- * Run it from anywhere: `node docs/fuzz-flux/art/make-art.mjs`.
+ * Run it from anywhere: `node docs/archive/fuzz-flux/art/make-art.mjs`.
  */
 
 /** @import { KindId, Palette, Shape } from './fuzz.mjs' */
@@ -33,7 +33,7 @@ import {
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(
-  join(here, "..", "..", "..", "frontend", "package.json"),
+  join(here, "..", "..", "..", "..", "frontend", "package.json"),
 );
 const sharp = require("sharp");
 

@@ -5,13 +5,13 @@ These rules are Fuzz Flux's own. Every game's, in
 [frontend/AGENTS.md](../../AGENTS.md), and the repository's apply too.
 
 - **The design's sketch is the oracle.** The rules are a port of
-  `docs/fuzz-flux/sketch/engine.mjs`, held to it by the golden games, and
-  where the two differ, the port is at fault until shown otherwise. A
-  failed golden game, certificate or floor is a fault to find in the port,
-  as the `fuzz-flux-testing` skill's "When One Fails" says, never one to
-  pass by changing the sketch to match. A rule changes only at the owner's
-  word, and a rule so changed, or a fault shown in the sketch, is changed
-  in the sketch in the same commit as in the port.
+  `docs/archive/fuzz-flux/sketch/engine.mjs`, held to it by the golden games,
+  and where the two differ, the port is at fault until shown otherwise. A failed
+  golden game, certificate or floor is a fault to find in the port, as the
+  `fuzz-flux-testing` skill's "When One Fails" says, never one to pass by
+  changing the sketch to match. A rule changes only at the owner's word, and a
+  rule so changed, or a fault shown in the sketch, is changed in the sketch in
+  the same commit as in the port.
 - **A move played by hand that fails is the port's bug.** Its record is
   the sketch's play, never written again from what `play()` makes.
 - **No level is eased past its floor.** What each level asks of the casual

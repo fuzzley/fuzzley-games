@@ -1,8 +1,8 @@
-// The levels' certificates, a file a set, as `yarn certify:deals` writes
-// them (tools/certify-deals.mjs), and each replayed: a deal of a level,
-// dealt the level's own moves, cleared by its line through `play()`, at the
-// line's last move (docs/fuzz-flux/design.md, "Deals and the guarantee"),
-// or turned to the frame the design's sketch keeps its certificates in.
+// The levels' certificates, a file a set, as `yarn certify:deals` writes them
+// (tools/certify-deals.mjs), and each replayed: a deal of a level, dealt the
+// level's own moves, cleared by its line through `play()`, at the line's last
+// move (docs/archive/fuzz-flux/design.md, "Deals and the guarantee"), or turned
+// to the frame the design's sketch keeps its certificates in.
 
 import { isListOf, isRecord, isWhole } from "@fz/core/json";
 import { deal } from "../rules/board/deal";

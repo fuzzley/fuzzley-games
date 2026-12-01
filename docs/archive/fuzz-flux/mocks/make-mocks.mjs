@@ -4,7 +4,8 @@
  * marked for it, every level as it opens, and the screens.
  *
  * Run it with nothing to make them all, or with scenes' names, `levels` or
- * `screens` to make only those: `node docs/fuzz-flux/mocks/make-mocks.mjs a-dasher`.
+ * `screens` to make only those:
+ * `node docs/archive/fuzz-flux/mocks/make-mocks.mjs a-dasher`.
  */
 
 /** @import { Page } from '../sketch/feel/chrome.mjs' */
@@ -26,7 +27,7 @@ import { SCENES, plan } from "./scenes.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(
-  join(here, "..", "..", "..", "frontend", "package.json"),
+  join(here, "..", "..", "..", "..", "frontend", "package.json"),
 );
 const sharp = require("sharp");
 

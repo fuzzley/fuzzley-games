@@ -1,5 +1,5 @@
-// The design's table of its sounds (docs/fuzz-flux/sound/measures.md), read:
-// what plays each, and the measures the spec holds each of the game's to,
+// The design's table of its sounds (docs/archive/fuzz-flux/sound/measures.md),
+// read: what plays each, and the measures the spec holds each of the game's to,
 // for the spec in Node and the sound lab in a page alike.
 
 /**

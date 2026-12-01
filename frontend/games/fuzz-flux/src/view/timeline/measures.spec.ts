@@ -8,10 +8,11 @@ import { FEEL } from "./feel";
 const FRAME_MS = 1000 / 30;
 
 /**
- * How many frames a storyboard's clip (`docs/fuzz-flux/mocks/clips/`)
- * holds besides the move's own, as `docs/fuzz-flux/mocks/make-mocks.mjs`
- * takes it: the 8 it rests before the tap, the 3 the swipe takes until the
- * swap, and the 16 it rests once the board takes a move again.
+ * How many frames a storyboard's clip (`docs/archive/fuzz-flux/mocks/clips/`)
+ * holds besides the move's own, as
+ * `docs/archive/fuzz-flux/mocks/make-mocks.mjs` takes it: the 8 it rests before
+ * the tap, the 3 the swipe takes until the swap, and the 16 it rests once the
+ * board takes a move again.
  */
 const AROUND_FRAMES = 8 + 3 + 16;
 

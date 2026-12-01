@@ -1,6 +1,6 @@
 /**
  * Prints the draft levels as the tables the design's appendix holds, a set at
- * a time: `node docs/fuzz-flux/levels/table.mjs`.
+ * a time: `node docs/archive/fuzz-flux/levels/table.mjs`.
  */
 
 import { readFileSync } from "node:fs";

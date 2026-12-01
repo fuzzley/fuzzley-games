@@ -5,11 +5,11 @@
  * `MoveRecord`, and says what the text holds and why.
  */
 
-/** @import { Board, Game } from "../../../frontend/games/fuzz-flux/src/rules/board/board.ts" */
-/** @import { KindId } from "../../../frontend/games/fuzz-flux/src/rules/catalog/kinds.ts" */
-/** @import { Piece } from "../../../frontend/games/fuzz-flux/src/rules/catalog/pieces.ts" */
-/** @import { SpecialId } from "../../../frontend/games/fuzz-flux/src/rules/catalog/specials.ts" */
-/** @import { Hit, MoveRecord, Wave } from "../../../frontend/games/fuzz-flux/src/rules/move/record.ts" */
+/** @import { Board, Game } from "../../../../frontend/games/fuzz-flux/src/rules/board/board.ts" */
+/** @import { KindId } from "../../../../frontend/games/fuzz-flux/src/rules/catalog/kinds.ts" */
+/** @import { Piece } from "../../../../frontend/games/fuzz-flux/src/rules/catalog/pieces.ts" */
+/** @import { SpecialId } from "../../../../frontend/games/fuzz-flux/src/rules/catalog/specials.ts" */
+/** @import { Hit, MoveRecord, Wave } from "../../../../frontend/games/fuzz-flux/src/rules/move/record.ts" */
 
 import { hash } from "./engine.mjs";
 import { onScreenAt, turnedWith } from "./golden_words.mjs";

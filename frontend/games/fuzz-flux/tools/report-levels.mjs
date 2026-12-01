@@ -6,23 +6,22 @@
  *
  *   yarn report:levels [--set <id>]
  *
- * Each level is played on a worker thread of its own, as many at once as
- * the machine runs, each loading `REPORT_API` (`src/testing/report_api.ts`)
- * through Vite: on each of 40 deals, dealt moves to spare, 16 games of the
- * casual player's and 1 of the careful player's. Its games set its moves,
- * the fewest that let the casual player through as often as the level asks
- * and never fewer than the careful player needs 3 times in 4; its deals,
- * the 8 the casual player clears nearest as often as asked, each proven in
- * those moves by the proof's line; and its stars, the moves the careful
- * player's middle game leaves to spare for the third, and half of them for
- * the second. It prints the table `docs/fuzz-flux/sketch/results-table.md`
- * keeps, with a column the sketch's has not: how often the wind's turns
- * after the careful player's moves move a fuzzball, and how many times in
- * how many, since on a full board a turn moves none
- * (`docs/fuzz-flux/design.md`, "Risks"). Then it prints a line for each
- * level whose file in `src/rules/levels/` keeps other moves, stars or
- * deals, or that has fewer than 8 deals proven. The files are the
- * design's, so a level is redrawn in the design's drafts, never by the
+ * Each level is played on a worker thread of its own, as many at once as the
+ * machine runs, each loading `REPORT_API` (`src/testing/report_api.ts`) through
+ * Vite: on each of 40 deals, dealt moves to spare, 16 games of the casual
+ * player's and 1 of the careful player's. Its games set its moves, the fewest
+ * that let the casual player through as often as the level asks and never fewer
+ * than the careful player needs 3 times in 4; its deals, the 8 the casual
+ * player clears nearest as often as asked, each proven in those moves by the
+ * proof's line; and its stars, the moves the careful player's middle game
+ * leaves to spare for the third, and half of them for the second. It prints the
+ * table `docs/archive/fuzz-flux/sketch/results-table.md` keeps, with a column
+ * the sketch's has not: how often the wind's turns after the careful player's
+ * moves move a fuzzball, and how many times in how many, since on a full board
+ * a turn moves none (`docs/archive/fuzz-flux/design.md`, "Risks"). Then it
+ * prints a line for each level whose file in `src/rules/levels/` keeps other
+ * moves, stars or deals, or that has fewer than 8 deals proven. The files are
+ * the design's, so a level is redrawn in the design's drafts, never by the
  * report. It takes every core, so it waits its turn in the queue
  * `yarn verify:changed` keeps.
  *

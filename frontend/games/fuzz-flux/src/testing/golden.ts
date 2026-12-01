@@ -1,5 +1,5 @@
 // The golden games: the design's sketch's own play, written down by
-// docs/fuzz-flux/sketch/golden.mjs, which the rules are held to move by
+// docs/archive/fuzz-flux/sketch/golden.mjs, which the rules are held to move by
 // move. A golden game is a deal of a level and its moves, beside the
 // sketch's digest of the game as dealt and after each move.
 //
@@ -255,7 +255,7 @@ function mismatch(
     `  the game's digest    ${digest}`,
     "The game's, written out:",
     text,
-    `The sketch's: node docs/fuzz-flux/sketch/golden.mjs --print ${set}:${String(place)}`,
+    `The sketch's: node docs/archive/fuzz-flux/sketch/golden.mjs --print ${set}:${String(place)}`,
   ].join("\n");
 }
 

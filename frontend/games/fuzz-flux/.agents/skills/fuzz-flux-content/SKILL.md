@@ -5,13 +5,13 @@ description: What redrawing a level, adding a set of levels, or bringing in an e
 
 # Adding to Fuzz Flux
 
-What each addition to the game takes. How the specs run, and what to do
-when the golden games, the certificates or the floors fail, are the
+What each addition to the game takes. How the specs run, and what to do when the
+golden games, the certificates or the floors fail, are the
 [`fuzz-flux-testing`](../fuzz-flux-testing/SKILL.md) skill's. The design is
-`docs/fuzz-flux/design.md`: what each element does ("What else is on a
-board"), the rules a level keeps ("The levels") and the appendix's tables of
-the drafts. Paths are relative to `frontend/games/fuzz-flux/`, where the
-game's commands run, but for the design's, under `docs/fuzz-flux/`, whose
+`docs/archive/fuzz-flux/design.md`: what each element does ("What else is on a
+board"), the rules a level keeps ("The levels") and the appendix's tables of the
+drafts. Paths are relative to `frontend/games/fuzz-flux/`, where the game's
+commands run, but for the design's, under `docs/archive/fuzz-flux/`, whose
 scripts run from anywhere.
 
 ## Where the Levels Come From
@@ -19,15 +19,15 @@ scripts run from anywhere.
 The levels are the design's. Each is drawn, played and proven there, and the
 game keeps a copy:
 
-- **`docs/fuzz-flux/levels/drafts.mjs`** draws every level, its board a
+- **`docs/archive/fuzz-flux/levels/drafts.mjs`** draws every level, its board a
   picture in the legend its doc gives, nine to a set in `SETS`.
-- **`docs/fuzz-flux/sketch/report.mjs`** plays every draft with the
+- **`docs/archive/fuzz-flux/sketch/report.mjs`** plays every draft with the
   sketch's players, against what its place in its set asks (`TARGETS`), and
   writes the moves, deals and stars it sets to `results.json`, the proof's
   line on each deal to `certificates.json`, and its table to
   `results-table.md`, all beside it.
-- **`docs/fuzz-flux/levels/build.mjs`** writes each set's JSON beside the
-  drafts, each draft with what the report set it.
+- **`docs/archive/fuzz-flux/levels/build.mjs`** writes each set's JSON beside
+  the drafts, each draft with what the report set it.
 - **The game's sets in `src/rules/levels/`** are those files, copied and
   formatted by Prettier. `src/rules/levels/levels.spec.ts` holds each to
   the design's, and every level to the rules a level keeps
@@ -55,15 +55,15 @@ to the levels.
    `src/rules/levels/`, which `levels.spec.ts` holds to the design's. Keep
    what it is for: its idea, what it brings in, and how its board opens.
    Change as little as passes the check.
-2. **Try it** with `node docs/fuzz-flux/sketch/report.mjs <number>`, which
-   plays that level alone and prints its row, writing nothing, after each
+2. **Try it** with `node docs/archive/fuzz-flux/sketch/report.mjs <number>`,
+   which plays that level alone and prints its row, writing nothing, after each
    change.
-3. **Play all 36** with `node docs/fuzz-flux/sketch/report.mjs`, which
+3. **Play all 36** with `node docs/archive/fuzz-flux/sketch/report.mjs`, which
    writes its three files. It takes every core and waits in no queue, so
    run it while no check runs.
-4. **Build the sets** with `node docs/fuzz-flux/levels/build.mjs`, then
+4. **Build the sets** with `node docs/archive/fuzz-flux/levels/build.mjs`, then
    **write the golden games again** with
-   `node docs/fuzz-flux/sketch/golden.mjs`, which plays the sets' JSON.
+   `node docs/archive/fuzz-flux/sketch/golden.mjs`, which plays the sets' JSON.
 5. **Copy each set's JSON that `build.mjs` changed** over the game's,
    `src/rules/levels/<set>.json`, and format it
    (`node_modules/.bin/prettier --write games/fuzz-flux/src/rules/levels/<set>.json`,
@@ -73,11 +73,11 @@ to the levels.
    or every set with no `--set`, whose lines `every_level/sketch.spec.ts`
    holds to the sketch's `certificates.json`.
 7. **Bring the design along:** the level's row in design.md's appendix, as
-   `node docs/fuzz-flux/levels/table.mjs` prints it, and any figure of "The
-   sketch" the report moved; the feel sketch, which plays every draft,
-   bundled again with `node docs/fuzz-flux/sketch/feel/bundle.mjs`; and the
-   set's picture of its levels as they open, with
-   `node docs/fuzz-flux/mocks/make-mocks.mjs levels`.
+   `node docs/archive/fuzz-flux/levels/table.mjs` prints it, and any figure of
+   "The sketch" the report moved; the feel sketch, which plays every draft,
+   bundled again with `node docs/archive/fuzz-flux/sketch/feel/bundle.mjs`; and
+   the set's picture of its levels as they open, with
+   `node docs/archive/fuzz-flux/mocks/make-mocks.mjs levels`.
 8. **Check it** with the specs that read what it rewrote:
    `yarn vitest run --project pure src/rules/levels src/testing tools`,
    then `--project sim src/rules`, and `yarn report:levels --set <set id>`,
@@ -136,13 +136,13 @@ before by more than twice the floors' leeway. Then, in the game:
 
 An element is the design's before it is the game's, since the rules are the
 sketch's: at the owner's word, it is written into the sketch's rules
-(`docs/fuzz-flux/sketch/engine.mjs`), the drafts' legend, the golden
-games' words (the sketch's `golden_words.mjs` and `golden_digest.mjs`), what
-the players make of it (its `bots.mjs`), the feel sketch
-(`docs/fuzz-flux/sketch/feel/feel.mjs`), the sound script
-(`docs/fuzz-flux/sound/sounds.mjs`, written out by `make-sounds.mjs` beside
-it) and design.md, and its levels are drafted as a set's are. The game then
-takes it in this order, each step a whole commit or two.
+(`docs/archive/fuzz-flux/sketch/engine.mjs`), the drafts' legend, the golden
+games' words (the sketch's `golden_words.mjs` and `golden_digest.mjs`), what the
+players make of it (its `bots.mjs`), the feel sketch
+(`docs/archive/fuzz-flux/sketch/feel/feel.mjs`), the sound script
+(`docs/archive/fuzz-flux/sound/sounds.mjs`, written out by `make-sounds.mjs`
+beside it) and design.md, and its levels are drafted as a set's are. The game
+then takes it in this order, each step a whole commit or two.
 
 1. **Its place, as a stand-in.** Its id in `ELEMENT_IDS`
    (`src/rules/catalog/elements.ts`), where the levels bring it in; what it
@@ -200,7 +200,7 @@ takes it in this order, each step a whole commit or two.
    `src/view/timeline/looks.ts`, and its sounds cued by name from `SOUNDS`
    (`src/view/effects/sounds.ts`). Each sound is a recipe in
    `tools/sounds/`, which `yarn build:sounds` makes and its spec holds to
-   the design's `docs/fuzz-flux/sound/measures.md`.
+   the design's `docs/archive/fuzz-flux/sound/measures.md`.
 
 Some specs list every element by hand, to edit with a new one:
 `src/rules/catalog/elements.spec.ts`, `src/app/help/help.component.spec.ts`

@@ -11,7 +11,7 @@ Angular workspace's specs are the `angular-testing` skill's, the headless
 Phaser harness is `phaser-core`'s, and the rules every spec follows are in
 `.agents/AGENTS.md`, under "Writing Unit Tests". Paths are relative to
 `frontend/games/fuzz-flux/`, where the commands run, but for the design's,
-named in full under `docs/fuzz-flux/`, whose scripts run from anywhere.
+named in full under `docs/archive/fuzz-flux/`, whose scripts run from anywhere.
 
 ## Commands and Coverage
 
@@ -50,13 +50,13 @@ Then:
   results, and the sounds' measures. A number moved in the design and not
   the game, or in the game and not the design, fails.
 - **Never edit a file a script writes:** the golden games,
-  `src/rules/golden/<set>.json`, and `src/testing/golden_samples.ts`, which
-  the sketch's `golden.mjs` writes; the certificates in
-  `src/rules/levels/certificates/` (`yarn certify:deals`); and the sounds
-  in `src/scene/sounds/` (`yarn build:sounds`). The sets' files in
+  `src/rules/golden/<set>.json`, and `src/testing/golden_samples.ts`, which the
+  sketch's `golden.mjs` writes; the certificates in
+  `src/rules/levels/certificates/` (`yarn certify:deals`); and the sounds in
+  `src/scene/sounds/` (`yarn build:sounds`). The sets' files in
   `src/rules/levels/` are copies of the design's, which
-  `docs/fuzz-flux/levels/build.mjs` writes. Change what the script reads,
-  and run it.
+  `docs/archive/fuzz-flux/levels/build.mjs` writes. Change what the script
+  reads, and run it.
 
 ## Boards and Moves
 
@@ -80,14 +80,14 @@ Then:
   them passes until the wind turns.
 - **The moves played by hand are the sketch's.** `MOVE_FIXTURES` and
   `ENCORE_FIXTURE` (`src/testing/move_fixtures.ts`), a move for each kind of
-  event, and `SKETCH_MOVES` (`src/testing/sketch_moves.ts`), the
-  storyboards' and the busiest, each hold a board and the record the
-  sketch's `play()` or `encore()` makes of it, in the record's words.
-  `src/rules/move/play.spec.ts` and `encore.spec.ts` beside it hold the
-  rules to the first two, and the view and the scene are specced on them.
-  A new one's record is the sketch's, read into the game's words as
-  `docs/fuzz-flux/sketch/golden_words.mjs`' `recordOf()` reads one, never
-  `play()`'s own, or its spec holds the rules to themselves.
+  event, and `SKETCH_MOVES` (`src/testing/sketch_moves.ts`), the storyboards'
+  and the busiest, each hold a board and the record the sketch's `play()` or
+  `encore()` makes of it, in the record's words. `src/rules/move/play.spec.ts`
+  and `encore.spec.ts` beside it hold the rules to the first two, and the view
+  and the scene are specced on them. A new one's record is the sketch's, read
+  into the game's words as `docs/archive/fuzz-flux/sketch/golden_words.mjs`'
+  `recordOf()` reads one, never `play()`'s own, or its spec holds the rules to
+  themselves.
 - **Random play** is `randomGame()` (`src/testing/random_games.ts`);
   `src/rules/golden/whole_boards.spec.ts` holds every board it leaves
   whole, and `src/rules/move/settle_properties.spec.ts` settles random
@@ -95,15 +95,15 @@ Then:
 
 ## The Golden Games
 
-`node docs/fuzz-flux/sketch/golden.mjs` plays every level of the design's
-sets on each of its deals, along its certificate and in games of random
-moves, and writes each game's moves and the sketch's digest of the game,
-as dealt and after each move, to `src/rules/golden/<set>.json`.
-`src/rules/golden/golden.spec.ts` deals each and replays it through
-`play()` (`replayGolden()`, `src/testing/golden.ts`), over every level of
-`PLAYABLE_LEVELS` (`src/testing/playable_levels.ts`), which keeps out a
-level holding an element still on `STAND_INS`. No golden game plays the
-encore, which `encore.spec.ts` holds.
+`node docs/archive/fuzz-flux/sketch/golden.mjs` plays every level of the
+design's sets on each of its deals, along its certificate and in games of random
+moves, and writes each game's moves and the sketch's digest of the game, as
+dealt and after each move, to `src/rules/golden/<set>.json`.
+`src/rules/golden/golden.spec.ts` deals each and replays it through `play()`
+(`replayGolden()`, `src/testing/golden.ts`), over every level of
+`PLAYABLE_LEVELS` (`src/testing/playable_levels.ts`), which keeps out a level
+holding an element still on `STAND_INS`. No golden game plays the encore, which
+`encore.spec.ts` holds.
 
 - **The digest is written twice,** by `src/testing/golden.ts` from the
   game's `Game` and `MoveRecord`, and by the sketch's `golden_digest.mjs`
@@ -143,10 +143,10 @@ moves, and writes each set's lines, in the screen's frame, to
   plays on each: 16 a deal, their dice seeded as the sketch's report seeds
   them. It holds each set's first level to ask more of the casual player
   than the last of the set before, too.
-- **The asks, moves, deals and stars are the sketch's report's.**
-  `CLEARS_ASKED` (`src/testing/report_api.ts`) is held to its table,
-  `docs/fuzz-flux/sketch/results-table.md`, and each level's moves, deals
-  and stars to its `results.json`, by `src/testing/report_api.spec.ts`.
+- **The asks, moves, deals and stars are the sketch's report's.** `CLEARS_ASKED`
+  (`src/testing/report_api.ts`) is held to its table,
+  `docs/archive/fuzz-flux/sketch/results-table.md`, and each level's moves,
+  deals and stars to its `results.json`, by `src/testing/report_api.spec.ts`.
 - **The players are the sketch's `bots.mjs`, ported:** the casual player,
   the careful one (`playCarefully()`, `src/testing/careful.ts`, on
   `carefulMove()` in `src/rules/move/hint.ts`) and the proof. Each adds its
@@ -182,16 +182,15 @@ Each of these replays the sketch's own play. Finding the fault:
    differs: whichever differs there, the casual player, its dice
    (`seededDice()`, `src/testing/dice.ts`) or a rule, is at fault, and its
    spec gains the case.
-5. **Where the sketch is shown at fault,** or the owner changes a rule,
-   change the sketch (`docs/fuzz-flux/sketch/engine.mjs`, or `bots.mjs` for
-   a player) beside the port. Then run `golden.mjs`, the sketch's
-   `report.mjs` (all 36, which takes every core and joins no queue, so run
-   it alone) and, for a change to the rules, `feel/bundle.mjs`, whose page
-   plays by them. Read the diffs, and name in the commit's body the fault,
-   the sketch's lines it changed and the golden games that moved. A report
-   whose moves, deals or stars move has moved the levels: carry it through
-   as a redraw is, as the `fuzz-flux-content` skill's "Redrawing a Level"
-   says.
+5. **Where the sketch is shown at fault,** or the owner changes a rule, change
+   the sketch (`docs/archive/fuzz-flux/sketch/engine.mjs`, or `bots.mjs` for a
+   player) beside the port. Then run `golden.mjs`, the sketch's `report.mjs`
+   (all 36, which takes every core and joins no queue, so run it alone) and, for
+   a change to the rules, `feel/bundle.mjs`, whose page plays by them. Read the
+   diffs, and name in the commit's body the fault, the sketch's lines it changed
+   and the golden games that moved. A report whose moves, deals or stars move
+   has moved the levels: carry it through as a redraw is, as the
+   `fuzz-flux-content` skill's "Redrawing a Level" says.
 
 A change to how a move plays reaches past the specs: a saved game and a
 reported game are their moves, replayed (`src/rules/run/saved_game.ts`),
@@ -205,7 +204,7 @@ so one the change no longer replays is dropped.
   `WRITTEN`, the design's words; `SKETCHED`, the sound gaps the sketch's
   cues give; `PORTED`, a line of the sketch's `feel/feel.mjs`, its number
   marked `«so»`, found there once; `STYLED`, the style of its page,
-  `docs/fuzz-flux/mocks/feel.html`; and `SCORED`, the sound script's
+  `docs/archive/fuzz-flux/mocks/feel.html`; and `SCORED`, the sound script's
   chord. A new number joins its table, so one with words in neither the
   design nor its sketch has no place, and takes a name in `SLIDER_NAMES`
   (`src/view/debug/slider_names.ts`) for the debug menu's slider.

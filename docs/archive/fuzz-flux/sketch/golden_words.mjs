@@ -5,13 +5,13 @@
  */
 
 /** @import { Level, Piece as SketchPiece, Record as SketchRecord, State, Step } from "./engine.mjs" */
-/** @import { Game, QuarterTurns } from "../../../frontend/games/fuzz-flux/src/rules/board/board.ts" */
-/** @import { ElementGoalId } from "../../../frontend/games/fuzz-flux/src/rules/catalog/goals.ts" */
-/** @import { BrickLayers, DustLayers } from "../../../frontend/games/fuzz-flux/src/rules/catalog/elements.ts" */
-/** @import { KindId } from "../../../frontend/games/fuzz-flux/src/rules/catalog/kinds.ts" */
-/** @import { Piece } from "../../../frontend/games/fuzz-flux/src/rules/catalog/pieces.ts" */
-/** @import { BlastId, MadeId, SpecialId } from "../../../frontend/games/fuzz-flux/src/rules/catalog/specials.ts" */
-/** @import { Hit, MoveRecord, Strike, Wave } from "../../../frontend/games/fuzz-flux/src/rules/move/record.ts" */
+/** @import { Game, QuarterTurns } from "../../../../frontend/games/fuzz-flux/src/rules/board/board.ts" */
+/** @import { ElementGoalId } from "../../../../frontend/games/fuzz-flux/src/rules/catalog/goals.ts" */
+/** @import { BrickLayers, DustLayers } from "../../../../frontend/games/fuzz-flux/src/rules/catalog/elements.ts" */
+/** @import { KindId } from "../../../../frontend/games/fuzz-flux/src/rules/catalog/kinds.ts" */
+/** @import { Piece } from "../../../../frontend/games/fuzz-flux/src/rules/catalog/pieces.ts" */
+/** @import { BlastId, MadeId, SpecialId } from "../../../../frontend/games/fuzz-flux/src/rules/catalog/specials.ts" */
+/** @import { Hit, MoveRecord, Strike, Wave } from "../../../../frontend/games/fuzz-flux/src/rules/move/record.ts" */
 
 import { onScreen, reach } from "./engine.mjs";
 

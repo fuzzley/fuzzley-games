@@ -2,7 +2,8 @@
  * Lists the moments of play the mocks show, each a level, a deal and the moves
  * that bring the moment about, and works those moves out with the rules.
  *
- * Run it to see what each scene does: `node docs/fuzz-flux/mocks/scenes.mjs`.
+ * Run it to see what each scene does:
+ * `node docs/archive/fuzz-flux/mocks/scenes.mjs`.
  */
 
 /** @import { Level, Record as Move, State } from '../sketch/engine.mjs' */

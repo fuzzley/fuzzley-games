@@ -4,17 +4,16 @@
  *
  *   yarn build:sounds
  *
- * The recipes are the design's (docs/fuzz-flux/sound/sounds.mjs), written
- * again on `@fz/dev/synth`, a module of them for each part of play in
- * tools/sounds/, with what they share in tools/sounds/voices.mjs; a sound
- * that climbs the ladder is made at a few of its rungs
- * (tools/sounds/ladder.mjs). Each sound is finished as the design finished
- * it: centered, brought to its peak, its tail cut once it has died away
- * under -52 dB and faded out, its start faded in. It writes each as a WAV
- * into tools/sounds/wav/, which git ignores, and
- * `tools/build-sounds.spec.ts` holds each to the design's measures,
- * `docs/fuzz-flux/sound/measures.md`, and each rung of the ladder to the
- * length and the band of the sound made at its own pitch.
+ * The recipes are the design's (docs/archive/fuzz-flux/sound/sounds.mjs),
+ * written again on `@fz/dev/synth`, a module of them for each part of play in
+ * tools/sounds/, with what they share in tools/sounds/voices.mjs; a sound that
+ * climbs the ladder is made at a few of its rungs (tools/sounds/ladder.mjs).
+ * Each sound is finished as the design finished it: centered, brought to its
+ * peak, its tail cut once it has died away under -52 dB and faded out, its
+ * start faded in. It writes each as a WAV into tools/sounds/wav/, which git
+ * ignores, and `tools/build-sounds.spec.ts` holds each to the design's
+ * measures, `docs/archive/fuzz-flux/sound/measures.md`, and each rung of the
+ * ladder to the length and the band of the sound made at its own pitch.
  *
  * It then packs them into one sprite, in the view's order, a tenth of a
  * second apart, and writes it there too, with its map. With ffmpeg on the

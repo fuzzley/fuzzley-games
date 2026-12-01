@@ -67,10 +67,10 @@ export function mixSeed(seed: number, n: number, stream: SeedStream): number {
  * every time: a draw that keeps its place whatever else a move drew, since
  * it hangs on no draw before it.
  *
- * Each number counts by its low 32 bits alone, so two 2³² apart hash alike.
- * Its numbers are those of `hash()` in `docs/fuzz-flux/sketch/engine.mjs`,
- * bit for bit, since the deals proven there rely on them, and
- * `random.spec.ts` pins them.
+ * Each number counts by its low 32 bits alone, so two 2³² apart hash alike. Its
+ * numbers are those of `hash()` in `docs/archive/fuzz-flux/sketch/engine.mjs`,
+ * bit for bit, since the deals proven there rely on them, and `random.spec.ts`
+ * pins them.
  */
 export function hashOf(a: number, b: number, c: number, d: number): number {
   let h = 0x9e3779b9 ^ Math.imul(a | 0, 0x85ebca6b);

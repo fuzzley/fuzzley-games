@@ -47,7 +47,7 @@ Paths are relative to `frontend/` unless they start with `docs/`,
   Solitaire) with the archive's plans, for what was proposed and never
   built.
 - Rickashay's plan and its "As built"
-  ([`implementation-plan.md`](../rickashay/implementation-plan.md)), the
+  ([`implementation-plan.md`](../../rickashay/implementation-plan.md)), the
   last build run by the `multi-agent-build` skill, whose layout this plan
   keeps.
 - One measurement made for this plan: the sketch's `play()` over every
@@ -669,6 +669,10 @@ At your word, after Part 2 landed:
   the text, and dust's wash rises from 0.07 to 0.1. Thick dust's stays at
   0.12: at 0.13, Midnight blue's brick's top cushion would keep 2.97:1
   against it, under 3:1. The site's screenshots were taken again.
+- **The work log's branch, `fuzz-flux-log`, is deleted, and this folder
+  moved to `docs/archive/fuzz-flux/`** (2026-12-01), with every path that
+  named it in the game's code, skills and scripts, and the design's
+  scripts' own paths out of it.
 
 ---
 

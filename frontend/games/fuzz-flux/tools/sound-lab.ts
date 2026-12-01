@@ -5,7 +5,7 @@
 // on both, to judge the sounds by ear at the feel gate.
 
 import { type LabSound, mountSoundLab } from "@fz/dev/sound-lab-page";
-import designTable from "../../../../docs/fuzz-flux/sound/measures.md?raw";
+import designTable from "../../../../docs/archive/fuzz-flux/sound/measures.md?raw";
 import spritemap from "../src/scene/sounds/sprite.json";
 import spriteM4a from "../src/scene/sounds/sprite.m4a?url";
 import spriteOgg from "../src/scene/sounds/sprite.ogg?url";

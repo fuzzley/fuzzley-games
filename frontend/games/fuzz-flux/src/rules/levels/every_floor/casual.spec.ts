@@ -57,7 +57,7 @@ const FOLLOWING = DESIGN_SETS.slice(1).map((set, at) => [
 ]);
 
 // The casual player held near each level's ask, on the level's own deals,
-// so which of them comes up changes little (docs/fuzz-flux/design.md,
+// so which of them comes up changes little (docs/archive/fuzz-flux/design.md,
 // "Deals and the guarantee" and "The sketch").
 describe("every level's floor", { timeout: SIM_TIMEOUT_MS }, () => {
   it.each(LEVELS)(
@@ -76,7 +76,7 @@ describe("every level's floor", { timeout: SIM_TIMEOUT_MS }, () => {
 });
 
 // Each set's first level easier than the last of the set before
-// (docs/fuzz-flux/design.md, "The levels"): its ask higher by more than
+// (docs/archive/fuzz-flux/design.md, "The levels"): its ask higher by more than
 // the leeway on both, so with every level within its floor, even a half
 // point off it before rounding, the casual player clears it more often.
 describe("the sets' asks", () => {

@@ -2,7 +2,7 @@
  * Builds the feel sketch into one page, `mocks/feel.html`, that plays from a
  * file or a phone with nothing beside it.
  *
- * Run it from anywhere: `node docs/fuzz-flux/sketch/feel/bundle.mjs`.
+ * Run it from anywhere: `node docs/archive/fuzz-flux/sketch/feel/bundle.mjs`.
  */
 
 import { readFileSync, writeFileSync } from "node:fs";

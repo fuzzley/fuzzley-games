@@ -19,7 +19,7 @@ import { add, silence, SR, wav } from "./synth.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(
-  join(here, "..", "..", "..", "frontend", "package.json"),
+  join(here, "..", "..", "..", "..", "frontend", "package.json"),
 );
 
 /** @type {Map<string, Float32Array>} */

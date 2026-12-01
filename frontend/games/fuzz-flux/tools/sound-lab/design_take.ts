@@ -1,5 +1,5 @@
 // The design's take of the game's sounds, made in the page from the
-// design's own recipes (docs/fuzz-flux/sound/sounds.mjs), as its
+// design's own recipes (docs/archive/fuzz-flux/sound/sounds.mjs), as its
 // make-sounds.mjs makes its sprite and its reels: each of its sounds, and
 // each that climbs the ladder made at every step of it, a bunch's chords
 // among them, so the lab plays the design's ladder as it rings, each rung
@@ -7,19 +7,19 @@
 
 import { keysOf } from "@fz/core/records";
 import type { LabSounds } from "@fz/dev/sound-lab-page";
-import designMap from "../../../../../docs/fuzz-flux/sound/sprite.json";
+import designMap from "../../../../../docs/archive/fuzz-flux/sound/sprite.json";
 import {
   SOUNDS,
   note,
   pop,
   zap,
-} from "../../../../../docs/fuzz-flux/sound/sounds.mjs";
+} from "../../../../../docs/archive/fuzz-flux/sound/sounds.mjs";
 import {
   SR,
   add,
   silence,
   wav,
-} from "../../../../../docs/fuzz-flux/sound/synth.mjs";
+} from "../../../../../docs/archive/fuzz-flux/sound/synth.mjs";
 
 /** A sound of the design's, by its name in its sprite. */
 export type DesignSound = keyof typeof designMap;

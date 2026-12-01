@@ -1,10 +1,10 @@
-// The sound lab's scenes: the ladder, each sound that climbs it on every
-// rung, and the design's ten reels (docs/fuzz-flux/sound/make-sounds.mjs),
-// each played from the sprite as the scene plays it, each bunch's note,
-// bubble and zap on its wave's rung of the ladder, 0 for a move's first
-// wave as the design's reels count them, played from the take nearest it,
-// and the same moments on the design's take beside them, each made at its
-// rung's own pitch, as the design's reels are.
+// The sound lab's scenes: the ladder, each sound that climbs it on every rung,
+// and the design's ten reels (docs/archive/fuzz-flux/sound/make-sounds.mjs),
+// each played from the sprite as the scene plays it, each bunch's note, bubble
+// and zap on its wave's rung of the ladder, 0 for a move's first wave as the
+// design's reels count them, played from the take nearest it, and the same
+// moments on the design's take beside them, each made at its rung's own pitch,
+// as the design's reels are.
 
 import type { LabCue, LabScene } from "@fz/dev/sound-lab-page";
 import {

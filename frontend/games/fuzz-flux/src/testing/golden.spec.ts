@@ -683,7 +683,7 @@ describe("replayGolden", () => {
     };
 
     expect(replay).toThrow(
-      /\nThe sketch's: node docs\/fuzz-flux\/sketch\/golden\.mjs --print warm-up:7$/,
+      /\nThe sketch's: node docs\/archive\/fuzz-flux\/sketch\/golden\.mjs --print warm-up:7$/,
     );
   });
 

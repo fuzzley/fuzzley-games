@@ -1,8 +1,8 @@
 // The golden games' samples: a few small positions of the sketch's play
 // that between them show every kind of thing a golden game's digest writes,
 // each in the game's words beside the sketch's digest of it written out,
-// which golden.ts's must match. docs/fuzz-flux/sketch/golden.mjs writes this
-// file from scratch.
+// which golden.ts's must match. docs/archive/fuzz-flux/sketch/golden.mjs
+// writes this file from scratch.
 
 import type { GoldenSample } from "./golden";
 

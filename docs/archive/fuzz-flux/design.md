@@ -29,7 +29,7 @@ What it knows of the house comes from the documents under `docs/`, the skills'
 prose and the house's own pictures. Every picture, shape and sound in this
 folder was drawn or synthesized here, from nothing.
 
-Everything made for the design is in this folder, `docs/fuzz-flux/`:
+Everything made for the design is in this folder, `docs/archive/fuzz-flux/`:
 
 - **`design.md`,** this file.
 - **[`research/`](research/),** the reading, six files of notes with their

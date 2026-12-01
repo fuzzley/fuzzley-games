@@ -15,12 +15,12 @@
  */
 
 /** @import { Level, State } from "./engine.mjs" */
-/** @import { Board, Game } from "../../../frontend/games/fuzz-flux/src/rules/board/board.ts" */
-/** @import { KindId } from "../../../frontend/games/fuzz-flux/src/rules/catalog/kinds.ts" */
-/** @import { MoveRecord } from "../../../frontend/games/fuzz-flux/src/rules/move/record.ts" */
-/** @import { Piece } from "../../../frontend/games/fuzz-flux/src/rules/catalog/pieces.ts" */
-/** @import { GoldenSample } from "../../../frontend/games/fuzz-flux/src/testing/golden.ts" */
-/** @import { Printer } from "../../../frontend/lib/dev/src/script.ts" */
+/** @import { Board, Game } from "../../../../frontend/games/fuzz-flux/src/rules/board/board.ts" */
+/** @import { KindId } from "../../../../frontend/games/fuzz-flux/src/rules/catalog/kinds.ts" */
+/** @import { MoveRecord } from "../../../../frontend/games/fuzz-flux/src/rules/move/record.ts" */
+/** @import { Piece } from "../../../../frontend/games/fuzz-flux/src/rules/catalog/pieces.ts" */
+/** @import { GoldenSample } from "../../../../frontend/games/fuzz-flux/src/testing/golden.ts" */
+/** @import { Printer } from "../../../../frontend/lib/dev/src/script.ts" */
 
 import {
   mkdirSync,
@@ -38,7 +38,7 @@ import {
   misread,
   readArgs,
   stopWith,
-} from "../../../frontend/lib/dev/src/script.ts";
+} from "../../../../frontend/lib/dev/src/script.ts";
 import { dice } from "./bots.mjs";
 import { clone, deal, hash, legalMoves, play } from "./engine.mjs";
 import { digestOf, writtenOut } from "./golden_digest.mjs";
@@ -55,12 +55,12 @@ const GAMES = {
 };
 
 const HERE = import.meta.dirname;
-const FRONTEND = join(HERE, "../../../frontend");
+const FRONTEND = join(HERE, "../../../../frontend");
 const GAME = join(FRONTEND, "games/fuzz-flux");
 const GOLDEN = join(GAME, "src/rules/golden");
 const SAMPLES = join(GAME, "src/testing/golden_samples.ts");
 
-const USAGE = `Usage: node docs/fuzz-flux/sketch/golden.mjs [--print <set>:<game>]
+const USAGE = `Usage: node docs/archive/fuzz-flux/sketch/golden.mjs [--print <set>:<game>]
 
 Plays every level's golden games on the sketch, and writes them, from
 scratch, into frontend/games/fuzz-flux/src/rules/golden/, and the moves that
@@ -524,8 +524,8 @@ function samplesModule(samples) {
   return `// The golden games' samples: a few small positions of the sketch's play
 // that between them show every kind of thing a golden game's digest writes,
 // each in the game's words beside the sketch's digest of it written out,
-// which golden.ts's must match. docs/fuzz-flux/sketch/golden.mjs writes this
-// file from scratch.
+// which golden.ts's must match. docs/archive/fuzz-flux/sketch/golden.mjs
+// writes this file from scratch.
 
 import type { GoldenSample } from "./golden";
 

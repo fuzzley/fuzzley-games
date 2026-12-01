@@ -9,7 +9,7 @@ It is an [Angular](https://angular.dev/) app on the Fuzzley Games shared
 libraries (`frontend/lib/`), built with [Vite](https://vite.dev/) and tested
 with [Vitest](https://vitest.dev/). [Phaser](https://phaser.io/) draws its
 board, through `@fz/phaser`. Its rules, levels, look and sound are designed
-in `docs/fuzz-flux/`.
+in `docs/archive/fuzz-flux/`.
 
 ## Development
 
