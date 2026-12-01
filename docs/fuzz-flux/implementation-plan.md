@@ -2,8 +2,9 @@
 
 **Parts 1 and 2 are done.** Part 1 was built, checked and merged into
 `main` on 2026-11-27, and Part 2, the game, on 2026-11-28, as "Part 1, as
-built" and "Part 2, as built" below say. The game is live in the catalog,
-marked "In development" until you take the mark off (§11).
+built" and "Part 2, as built" below say, and "After the merge" what
+changed at your word since. The game is live in the catalog, marked "In
+development" until you take the mark off (§11).
 
 Written 2026-11-26, as a companion to [`design.md`](design.md), and given
 your answers to §2.1 the same day. The design says what the game is: its 16
@@ -355,8 +356,8 @@ marked, on CI's runner in the Verify run of 671a816a.
   730 ms, and the five waves at 119 frames, 3966 ms: the clips, at 30 a
   second, the design read its measures from, and the sketch's (C1). From
   the tap, 3 frames before the swap, that is 833 ms and 4.07 s, which
-  design.md (line 456), §1 and V2's item 8 write as 900 ms and 3.9
-  seconds.
+  design.md ("a bunch of 3 is back at rest 900 ms after the tap"), §1 and
+  V2's item 8 write as 900 ms and 3.9 seconds.
 - **`timelineOf()` takes the player's settings and the scene's pools:**
   `timelineOf(record, start, feel, settings, cleared, pools = POOLS)`, its
   settings the speed and Less motion together (`PlaySettings`), where C10
@@ -444,7 +445,7 @@ marked, on CI's runner in the Verify run of 671a816a.
   level's number and name to a screen reader, as the rail already did,
   showing them on the cards and in Choose a level, and moves Restart into
   the overflow menu, as Sudoku's and Minesweeper's compact bars do:
-  design.md's "The bar has the level's number and name" (line 606) holds
+  design.md's "The bar has the level's number and name" holds
   for a roomy window's bar and panel. The debug menu's sliders are named
   in words (`view/debug/slider_names.ts`), and two painters' pools are
   sized from the feel, so their sliders take. T1 kept the certificate
@@ -479,8 +480,7 @@ marked, on CI's runner in the Verify run of 671a816a.
     square of whole device pixels the room allows, as `boardMetrics()`
     lays it out (Y2's 5ba822f8). At every other shape a 9-row board's
     squares are 40 or more.
-  - design.md's "A square is never under 40 px" (line 641) now disagrees
-    with it.
+  - design.md's "A square is never under 40 px" now disagrees with it.
 - **Each Y folded its floors and its report into its join.** The floors
   and the report go through `LEVELS`, so they turn on only as a set joins
   it: §5.2's three commits a Y became the set certified and the join
@@ -551,10 +551,6 @@ marked, on CI's runner in the Verify run of 671a816a.
   beside it; S1's `piece_frames`, `piece_look`, `flourishes` and `tufts`
   in the view; P3's `tools/set_option.mjs`; T1's
   `view/debug/slider_names.ts`; and F2's `testing/played_parts.ts`.
-- **The catalog lists it first among the Classics,** at your word after
-  the merge, where C16 has it in Arcade beside Rickaashay. Its screenshots
-  take Midnight blue, beside Minesweeper's Casino night, and its page's
-  structured data names its genre a puzzle and a match-three game.
 
 **What it adds to the libraries,** beside Part 1's:
 
@@ -592,18 +588,15 @@ list, which gains Fuzz Flux's words (U2).
   under nearly every brick and cage, so a turn finds nothing with room to
   fall. No check failed, so nothing was redrawn (C13), and F1 started
   without your word on it.
-- **The Cleared card's wait.** With no tap to hurry the encore, the
-  Cleared card shows 18 to 27 s after the last goal is met (19.4 s with
-  12 moves to spare, 18.9 s at Fast); a tap cut one to 4.7 s. The stars
-  light 17.4 to 18.6 s after a clear with 11 moves to spare. Measured in
-  Q3's look and by U2. The design gives no target.
 - **The sketch's two quirks** (R2, above): whether either is a fault worth
   a redraw of every set.
 - **design.md's lines the game now disagrees with,** the design being
-  your text, each in its bullet above: line 456, the clips' times; 554,
-  the sounds' gaps; 606, a phone's bar, yours to settle at the gate; and
-  641, the square's 40 px. And line 668's "white" frizzball is white on a
-  dark palette only (A1).
+  your text, each in its bullet above: the clips' times ("a bunch of 3 is
+  back at rest 900 ms"); the sounds' gaps ("never start closer together
+  than 10 to 60 ms"); a phone's bar ("The bar has the level's number and
+  name"), yours to settle at the gate; and the square's 40 px ("A square
+  is never under 40 px"). And its frizzball "fully charged: white" is
+  white on a dark palette only (A1).
 - **The frame's budget.** §9's 4 ms at six times CPU throttle is not met:
   the busiest move's median is 8.3 to 8.6 ms, and the board at rest 4.08
   to 4.24 (the table). What is left of a frame is mostly Phaser's own,
@@ -650,6 +643,32 @@ list, which gains Fuzz Flux's words (U2).
   `player-text` skill's `descriptions.md`, so D1 didn't list it there, and
   under the catalog's 20. `categorize.mjs` keeps Rickashay's old spelling
   beside the new (D1).
+
+## After the merge (2026-11-28 to 12-01)
+
+At your word, after Part 2 landed:
+
+- **The catalog lists it first among the Classics** (2026-11-28), where
+  C16 has it in Arcade beside Rickaashay. Its screenshots take Midnight
+  blue, beside Minesweeper's Casino night, and its page's structured data
+  names its genre a puzzle and a match-three game.
+- **The Cleared card shows sooner** (2026-12-01). The encore plays its
+  first spare move at a move's pace and each after it in half the time of
+  the one before, to 15% of the first's at the least, as design.md's 15th
+  choice now says; the sketch plays each at a move's pace. Over 112 of the
+  careful player's games, on boards the wind hadn't turned, the card shows
+  3.4 to 10.1 s after the clear, 6.1 s at the median, where it showed 5.7
+  to 31.8 s, 18.4 s at the median; at Fast, 2.1 to 6.3 s. A tap still
+  plays the rest at 4 times the speed. The debug menu tunes both numbers.
+- **Dust shows round the pieces** (2026-12-01). Each layer keeps the
+  design's specks over its middle and gains more round the well's edge,
+  past every kind's coat: 6 on dust and 10 on thick dust. design.md's
+  Look now says some specks lie round the edge. Pink's ears and amber's
+  knot may cross some: round a pink fuzzball 3 of dust's 6 show whole,
+  round every other kind all 6. In a dark palette the specks take in half
+  the text, and dust's wash rises from 0.07 to 0.1. Thick dust's stays at
+  0.12: at 0.13, Midnight blue's brick's top cushion would keep 2.97:1
+  against it, under 3:1. The site's screenshots were taken again.
 
 ---
 
