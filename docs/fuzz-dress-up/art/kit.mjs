@@ -384,6 +384,9 @@ export function contrast(a, b) {
 /** How light a color must be, as WCAG reckons it, to count as pale. */
 export const PALE = 0.5;
 
+/** The contrast a fuzzball's fur must reach against what is behind it. */
+export const FUR_STANDS_OUT = 3;
+
 /**
  * Returns how far a surface must be mixed toward a deeper color for the pale
  * things standing on it to show: 0 where they already do, or where none of

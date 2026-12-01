@@ -477,9 +477,11 @@ function tuftPath(tuft, radius, sway, fromShare = 0) {
  * @param {number} sway
  * @param {string} color
  * @param {number} [fromShare]
+ * @param {number} [grow] How much wider than itself each tuft is drawn, on
+ *   every side.
  * @returns {string}
  */
-function drawTufts(tufts, radius, sway, color, fromShare = 0) {
+function drawTufts(tufts, radius, sway, color, fromShare = 0, grow = 0) {
   /** @type {Map<string, string[]>} */
   const byWidth = new Map();
   for (const tuft of tufts) {
@@ -489,7 +491,7 @@ function drawTufts(tufts, radius, sway, color, fromShare = 0) {
   }
   let out = "";
   for (const [key, paths] of byWidth) {
-    const width = Number(key.slice(1));
+    const width = Number(key.slice(1)) + grow * 2;
     out +=
       key[0] === "f"
         ? shape(
@@ -504,6 +506,9 @@ function drawTufts(tufts, radius, sway, color, fromShare = 0) {
 
 let clips = 0;
 
+/** How far a dye's rim reaches beyond the fur, in the doll's units. */
+const RIM = 3;
+
 /**
  * @typedef {object} Coat How the fur is cut, charged and dyed.
  * @property {string} cut
@@ -514,7 +519,8 @@ let clips = 0;
  */
 
 /**
- * Draws the fuzzball's body: its fur, its disc and its pattern.
+ * Draws the fuzzball's body: its fur, its disc and its pattern, on a thin
+ * rim wherever the dye at the fur's edge has one.
  *
  * @param {Coat} coat
  * @param {FurMotion} [motion]
@@ -532,15 +538,43 @@ export function body(coat, motion = {}) {
     }
   }
   const main = coat.dye.main;
-  const second = (coat.second ?? coat.dye).main;
+  const other = coat.second ?? coat.dye;
+  const second = other.main;
   const pattern = coat.pattern ?? "plain";
   const low = (/** @type {Tuft} */ tuft) =>
     tuft.kind === "dot" ? (tuft.y ?? 0) > 18 : inSpan(tuft.a - 180, -78, 78);
+  const tipped = (/** @type {Tuft} */ tuft) =>
+    tuft.kind !== "dot" || tuft.w < 30;
+  // The tufts a pattern ends in its second color, whose rim is that dye's.
+  const ends =
+    pattern === "tips" ? tipped : pattern === "dipped" ? low : () => false;
   const id = `fz-clip-${++clips}`;
   const clip = `<clipPath id="${id}"><circle r="${r1(radius - 0.5)}"/></clipPath>`;
   const onDisc = (/** @type {string} */ inner) =>
     `<g clip-path="url(#${id})">${inner}</g>`;
+  // Every rim is drawn before any fur, so no rim lies over a neighbor.
+  const rim = coat.dye.rim;
+  const endRim = other.rim ?? rim;
   let out = "";
+  if (rim) {
+    out +=
+      drawTufts(
+        tufts.filter((tuft) => !ends(tuft)),
+        radius,
+        sway,
+        rim,
+        0,
+        RIM,
+      ) + disc(0, 0, radius + RIM, rim);
+  }
+  if (endRim)
+    out += drawTufts(tufts.filter(ends), radius, sway, endRim, 0, RIM);
+  if (pattern === "dipped" && other.rim) {
+    // The disc's lower half is dipped too, and shows between the tufts.
+    out +=
+      `<clipPath id="${id}-low"><rect x="-140" y="20" width="280" height="140"/></clipPath>` +
+      `<g clip-path="url(#${id}-low)">${disc(0, 0, radius + RIM, other.rim)}</g>`;
+  }
   if (pattern === "dipped") {
     out += drawTufts(
       tufts.filter((tuft) => !low(tuft)),
@@ -554,13 +588,7 @@ export function body(coat, motion = {}) {
   }
   out += disc(0, 0, radius, main);
   if (pattern === "tips") {
-    out += drawTufts(
-      tufts.filter((tuft) => tuft.kind !== "dot" || tuft.w < 30),
-      radius,
-      sway,
-      second,
-      0.58,
-    );
+    out += drawTufts(tufts.filter(tipped), radius, sway, second, 0.58);
   } else if (pattern === "stripes") {
     out +=
       clip +

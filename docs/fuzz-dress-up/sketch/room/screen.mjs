@@ -1691,8 +1691,11 @@ function drawCard(room, hits) {
       });
       y += 24;
     }
-    if (card.gift) {
-      const gift = giftOf(card.gift);
+    // A gift shows when it is new, and again as yours whenever all 3 wishes
+    // are granted, since the visitor's thanks is said over it.
+    const given = card.gift ?? (card.stars === 3 ? request.gift : undefined);
+    if (given) {
+      const gift = giftOf(given);
       y += 6;
       inner += box(
         x + 20,
@@ -1720,9 +1723,14 @@ function drawCard(room, hits) {
                     dye: request.arrives.dye,
                   })
                 : icon("scene", x + 41, y + 18, 30, p.dim);
-      inner += text(x + 96, y + 23, `New: ${gift.name}`, 13.5, p.text, {
-        weight: 700,
-      });
+      inner += text(
+        x + 96,
+        y + 23,
+        `${card.gift ? "New" : "Yours"}: ${gift.name}`,
+        13.5,
+        p.text,
+        { weight: 700 },
+      );
       if (trim !== "plain")
         inner += stitchRing(
           x + 20,

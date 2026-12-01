@@ -4,9 +4,10 @@ A design, not a plan to build. Nothing here is on the site, and nothing in
 `frontend/` was changed. The design began as a dress-up game alone, under the
 working title Dapper Fuzz. The house, its rooms and the name are the owner's
 second ask. The owner then settled the 8 choices the design had left open:
-[What the owner decided](#what-the-owner-decided). Last, the owner asked for
-a more playful, decorated screen: [Decoration](#decoration). All of it is
-worked through everything here.
+[What the owner decided](#what-the-owner-decided). The owner asked next for
+a more playful, decorated screen, [Decoration](#decoration), and last
+answered the 7 questions the work had raised. All of it is worked through
+everything here, and no choice is open.
 
 ![Four phone screens: the house, a room being decorated, a request being played and the dressing room](mocks/overview.webp)
 
@@ -20,7 +21,7 @@ What is in this folder:
 | `sound/`    | The synthesizer, 74 sounds as one sprite, 11 reels to listen to, a draft music loop and the measures                                                                                         |
 | `requests/` | The 36 requests and the 6 guests as code, as JSON and as words, and Liana's lines                                                                                                            |
 | `sketch/`   | The rules, a solver that proves every request and guest, and a playable sketch of the whole game                                                                                             |
-| `mocks/`    | 29 screens, 20 storyboards, 10 clips with sound, a sheet of the 3 strengths of decoration, and `house-of-loom.html`, the sketch as one page that plays from disk in a browser, phone or desk |
+| `mocks/`    | 30 screens, 20 storyboards, 10 clips with sound, a sheet of the 3 strengths of decoration, and `house-of-loom.html`, the sketch as one page that plays from disk in a browser, phone or desk |
 
 Every picture, sound and page is written by a script and can be written again
 from nothing. [Regenerating](#regenerating) lists the commands.
@@ -159,48 +160,18 @@ each is now a decision.
 | Pale things in the light palette             | What is behind them deepens                                                                                        | Decision 42, [Accessibility](#accessibility)           |
 | Which later feature moves to the first build | Room things answer a tap. The others stay later                                                                    | Decision 43, [What answers a tap](#what-answers-a-tap) |
 
-## Choices put to you
+Working those through, and the decoration, raised 7 more questions. The
+owner answered them the same day.
 
-The first 5 came up in working the decisions through, and the 6th with the
-ask for decoration. Each has my recommendation first, and each is built the
-recommended way until you say otherwise. None blocks reading the rest.
-
-1. **Liana as she is drawn.** Berry fur, a darker fringe, 2 plaits, 3 teal
-   ribbons, lashes and rosy cheeks, at 80% of a customer's size. Her 5 lines
-   are in [Liana](#liana). Say what should change: her color, her hair, her
-   ribbons, how she talks.
-2. **Where Liana is seen.** Recommended, and drawn: on the bar as the game's
-   mark, at the top of the house card, and on the corner of a gift. She is
-   not on the stage or in a room, where the fuzzball is yours or a
-   visitor's. The other way is Liana at her loom in the Loom room, which
-   needs an answer for a player who swaps the loom for a bathtub.
-3. **The lines of thanks.** Every visitor used to say it had brought its
-   gift: "Here, I found this outside." With Liana weaving the gifts I
-   rewrote all 42 lines to say so: "Liana wove you this. Look closely." Say
-   if some visitors should bring gifts of their own again. A line of thanks
-   shows only beside a gift, and only with all 3 wishes granted, so a player
-   who earns the 3rd star on a later try never reads it. Say if it should
-   show whenever all 3 are granted.
-4. **Mid-tone fur on the light palette.** Deepening what is behind helps
-   pale things only. Gold, Lime, Orange and Lint gray fur measure 2.2 to 2.8:1 on
-   the light Plain backdrop, under the 3:1 that WCAG asks of a picture, and
-   a deeper backdrop would have to be near-black to lift them. Recommended:
-   leave them, and measure again in the build with the site's own colors,
-   since this design's palettes are stand-ins. The other ways are a thin rim
-   round the fur in the dye's dark shade, which measures 3.5 to 4.3:1, or a
-   white backdrop behind those 4, which reaches 3:1 for Orange, Lime and
-   Lint gray and 2.7:1 for Gold.
-5. **Later, not now.** A daily request built from a seeded template; two
-   fuzzballs in one picture; your look as your mark elsewhere on the site;
-   more rooms. Each is sketched in [Not in this design](#not-in-this-design).
-   Say if another should move into the first build.
-6. **How much decoration.** Recommended, and how every mock is drawn: Some.
-   Panels are felt patches with a stitch, a scalloped trim and a soft wave,
-   and what can be pressed has a padded edge. None is the screen as it was.
-   More adds a dotted print, a bow on each card, a stitch round a main
-   button and a ribbon behind the tabs. `mocks/decoration.webp` shows the 3
-   side by side, and the page's How to play has a switch for them. Say
-   which, or which parts.
+| Was asked                                          | Decided                                                                                                          | Now in                                       |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Liana as she is drawn                              | Keep her: berry fur, a darker fringe, 2 plaits, 3 teal ribbons, lashes and rosy cheeks, 80% of a customer's size | Decision 49, [Liana](#liana)                 |
+| Where Liana is seen                                | On the bar, at the top of the house card and on the corner of a gift. Not on the stage or in a room              | Decision 49                                  |
+| Who a visitor thanks for its gift                  | Liana, in all 42 lines                                                                                           | Decision 46                                  |
+| When a visitor's own line of thanks shows          | Whenever all 3 wishes are granted                                                                                | Decision 50                                  |
+| Mid-tone fur on the light palette                  | A thin rim in the dye's dark shade                                                                               | Decision 51, [Accessibility](#accessibility) |
+| Which other later feature moves to the first build | None                                                                                                             | Decision 52                                  |
+| How much decoration                                | Some                                                                                                             | Decision 48, [Decoration](#decoration)       |
 
 ## Decisions
 
@@ -293,8 +264,9 @@ recommended way until you say otherwise. None blocks reading the rest.
     gift shows.
 
 Decisions 36 to 43 are the owner's, in the owner's order. 44 to 47 are mine
-and follow from them. 48 is my answer to the owner's ask for a more playful
-screen.
+and follow from them, and the owner has since confirmed 46. 48 is my answer
+to the owner's ask for a more playful screen, at the strength the owner
+chose. 49 to 52 are the owner's answers to what was still open.
 
 36. **Liana is a fuzzball,** unique, who looks like a little girl. She keeps
     the house, weaves the gifts at her loom and greets you on the house
@@ -332,7 +304,23 @@ screen.
 48. **The screen is cloth, and a panel is a felt patch sewn onto it.** A
     panel has a running stitch, a scalloped trim and a soft wave, in thread
     the color of the fuzzball's fur. What can be pressed has a padded edge.
-    Small things stay plain. How much of this is wanted is choice 6.
+    Small things stay plain. Of the 3 strengths drawn, the owner chose
+    Some.
+49. **Liana stays as she is drawn, and is seen in 3 places:** on the bar as
+    the game's mark, at the top of the house card, and on the corner of a
+    gift. She is not on the stage or in a room, where the fuzzball is yours
+    or a visitor's.
+50. **A visitor's thanks shows whenever all 3 wishes are granted.** The
+    line is said over the gift, so the result shows the gift each time:
+    "New: Nightcap" the first time, and "Yours: Nightcap" after. A gift that comes
+    with fewer than 3 wishes granted has "Thank you! Liana wove you this."
+51. **Mid-tone fur wears a thin rim in the light palette.** Gold, Lime,
+    Orange and Lint gray fur would stand under 3:1 on the Plain backdrop,
+    so each has a rim in its dye's dark shade wherever the fuzzball is
+    drawn. It is the design's one outline.
+52. **Nothing more moves into the first build.** A daily request, 2
+    fuzzballs in a picture, your look as your mark and more rooms stay
+    later.
 
 ## Design reference
 
@@ -421,8 +409,9 @@ made it:
 
 She talks like a child who owns the place: short, glad, proud of her loom.
 The visitors name her in their thanks: "I slept like a ball of wool. I wove
-you this. Well, Liana did." With 1 or 2 stars the card says "Thank you!
-Liana wove you this."
+you this. Well, Liana did." A visitor says its own line on every result
+with all 3 wishes granted. A gift that comes with 1 or 2 stars has "Thank
+you! Liana wove you this."
 
 ![Liana weaves a gift: the room done, the stars, the gift with her face on it, and her line on the house card](mocks/storyboards/liana-weaves-a-gift.webp)
 
@@ -656,8 +645,8 @@ tick and the wish's chip do not wait for it.
 
 ### Look
 
-Flat color, soft shapes, no outlines, no gradients, no glow, as the house
-draws. A lit lamp is 2 flat discs of pale gold behind it, not a glow. A fuzzball is a disc with its fur drawn as round-ended strokes, bumps
+Flat color, soft shapes, no outlines but one, no gradients, no glow, as the
+house draws. A lit lamp is 2 flat discs of pale gold behind it, not a glow. A fuzzball is a disc with its fur drawn as round-ended strokes, bumps
 and spikes, 2 dark oval eyes each with a glint, no mouth and no limbs.
 
 ![12 finished looks](art/sheets/looks-midnight.webp)
@@ -685,6 +674,11 @@ and spikes, 2 dark oval eyes each with a glint, no mouth and no limbs.
   tone behind a white thing or a white fuzzball, and a white thing alone on
   a tile gets a deeper plate. [Accessibility](#accessibility) has the rule
   and its numbers.
+- **One rim, in the light palette.** Gold, Lime, Orange and Lint gray fur
+  wear a thin rim in the dye's dark shade, by the owner's decision. It is 3
+  units wide where a fuzzball's disc has a radius near 100: about 2 px on a
+  phone's stage and 1 px in a room. No other fur has one, and no thing
+  does. [Accessibility](#accessibility) has the rule and its numbers.
 - **The panels are sewn too.** A panel is a felt patch on cloth, with a
   running stitch and a scalloped trim in the color of the fuzzball's fur.
   [Decoration](#decoration) has it.
@@ -822,16 +816,16 @@ sounds. It is kept in case music is wanted later, and nothing plays it.
 
 The words on the cards:
 
-| Card                       | Words                                                                                                                                                                                                                                                                                                                                                                                                    |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The house                  | "Liana" and her line, then each place by name: Loom room, Guest room, Bedroom, Dressing room, Bath, Parlor, Front door, Kitchen. Button: Close                                                                                                                                                                                                                                                           |
-| At the front door          | "36 requests and 6 guests", each set's name and "23 of 27 stars", "House guests" and "5 of 18 stars". Buttons: Dressing room, Close                                                                                                                                                                                                                                                                      |
-| A request or guest arrives | "Request 3" or "Guest 2", its name, what it says, its 3 wishes, "Keeps its hat." where it does. Button: Start                                                                                                                                                                                                                                                                                            |
-| The result                 | "3 wishes granted!", "2 wishes granted", "1 wish granted" or "No wishes granted". "New: Swim ring" with Liana's face on its corner, and the fuzzball's thanks, or "Thank you! Liana wove you this." under 3 stars. Buttons: Next request or Next guest, Keep dressing or Keep decorating. With no star, or after the last request or guest: the Keep button, Choose a request or Choose a guest          |
-| A room                     | "The house", the room's name and its line. "Nothing here" on a bare spot's shelf. Buttons: Dress up, Picture                                                                                                                                                                                                                                                                                             |
-| Looks                      | "5 of 24 kept", "Keep this look". Button: Close                                                                                                                                                                                                                                                                                                                                                          |
-| Your picture               | "600 by 600, made on this device". Buttons: Save picture, Share, Close                                                                                                                                                                                                                                                                                                                                   |
-| How to play                | "Tap a thing to put it on. Tap it again, or tap Nothing, to take it off." "Hold the fuzzball to charge its fur. Let go when you like what you see." "Tap House, then tap a room. Tap a thing on the shelf to put it in the room. Tap a color to dye it. Tap a thing in the room to see what it does." "A request or a guest has 3 wishes. Each wish you grant earns a star. Tap Done when you're happy." |
+| Card                       | Words                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The house                  | "Liana" and her line, then each place by name: Loom room, Guest room, Bedroom, Dressing room, Bath, Parlor, Front door, Kitchen. Button: Close                                                                                                                                                                                                                                                                                                                                               |
+| At the front door          | "36 requests and 6 guests", each set's name and "23 of 27 stars", "House guests" and "5 of 18 stars". Buttons: Dressing room, Close                                                                                                                                                                                                                                                                                                                                                          |
+| A request or guest arrives | "Request 3" or "Guest 2", its name, what it says, its 3 wishes, "Keeps its hat." where it does. Button: Start                                                                                                                                                                                                                                                                                                                                                                                |
+| The result                 | "3 wishes granted!", "2 wishes granted", "1 wish granted" or "No wishes granted". "New: Swim ring" with Liana's face on its corner, and "Thank you! Liana wove you this." under 3 stars. With all 3 granted: the fuzzball's own thanks, over the gift, which reads "Yours: Swim ring" once it is no longer new. Buttons: Next request or Next guest, Keep dressing or Keep decorating. With no star, or after the last request or guest: the Keep button, Choose a request or Choose a guest |
+| A room                     | "The house", the room's name and its line. "Nothing here" on a bare spot's shelf. Buttons: Dress up, Picture                                                                                                                                                                                                                                                                                                                                                                                 |
+| Looks                      | "5 of 24 kept", "Keep this look". Button: Close                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Your picture               | "600 by 600, made on this device". Buttons: Save picture, Share, Close                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| How to play                | "Tap a thing to put it on. Tap it again, or tap Nothing, to take it off." "Hold the fuzzball to charge its fur. Let go when you like what you see." "Tap House, then tap a room. Tap a thing on the shelf to put it in the room. Tap a color to dye it. Tap a thing in the room to see what it does." "A request or a guest has 3 wishes. Each wish you grant earns a star. Tap Done when you're happy."                                                                                     |
 
 ### Decoration
 
@@ -871,18 +865,19 @@ every panel is a felt patch sewn onto it.**
   was 118, so its stitch clears the 3rd wish, and everything under it moved
   down by as much.
 
-3 strengths are drawn by `sketch/room/trim.mjs`, and the page's How to play
-has a switch that steps through them. The switch is the sketch's alone, for
-choosing with: the build has the one strength that is chosen.
+3 strengths were drawn by `sketch/room/trim.mjs` for the owner to choose
+from, and the owner chose Some. The page's How to play still has a switch
+that steps through them. The switch is the sketch's alone: the build has
+Some.
 
 | Strength | Has                                                                                                                      |
 | -------- | ------------------------------------------------------------------------------------------------------------------------ |
 | None     | The panels as they were: a flat fill and a hairline                                                                      |
-| Some     | Everything in the table above. Every mock is drawn this way                                                              |
+| Some     | Everything in the table above. The owner's choice, and how every mock is drawn                                           |
 | More     | A dotted print on panels, a bow at the top of a card, a stitch round a main button and a stitched ribbon behind the tabs |
 
-Some is the one recommended, and which to keep is
-[choice 6](#choices-put-to-you).
+None and More stay on the sheet above as the record of what Some was chosen
+over.
 
 ### Accessibility
 
@@ -920,7 +915,8 @@ Some is the one recommended, and which to keep is
   the light one. The eyes are 3.1:1 or more against all 12 dyes in both. In
   the dark palette every dye is 5.3:1 or more against the stage. In the
   light palette 5 dyes fall under 3:1 against the Plain backdrop: Gold 2.2,
-  Lime 2.6, Orange 2.7, Lint gray 2.8 and Cotton white 1.2. Liana's berry is 3.3:1 or
+  Lime 2.6, Orange 2.7, Lint gray 2.8 and Cotton white 1.2. The next 2
+  rules answer them. Liana's berry is 3.3:1 or
   more against every card and bar she is drawn on, and her eyes are 3.1:1
   or more against it.
 - **What is behind a pale thing deepens,** in the light palette, by the
@@ -937,12 +933,29 @@ Some is the one recommended, and which to keep is
     Bathtub, Shaggy rug, Goal and Cobweb go from 1.2:1 to 2:1.
   - A room's measure is 2:1 and not 3:1, because 3:1 would turn every wall
     near-black behind a white fuzzball. The 2 measures are
-    `FUR_STANDS_OUT` in `art/backdrops.mjs` and `THING_STANDS_OUT` in
+    `FUR_STANDS_OUT` in `art/kit.mjs` and `THING_STANDS_OUT` in
     `art/room.mjs`.
-- **Mid-tones are not helped by it.** A deeper surface helps only what is
-  paler than the surface.
-  - Gold, Lime, Orange and Lint gray fur stay at 2.2 to 2.8:1 on the light Plain
-    backdrop. That is [choice 4](#choices-put-to-you).
+- **Mid-tone fur wears a rim,** by the owner's decision. A deeper surface
+  helps only what is paler than the surface, so it does nothing for a
+  mid-tone. A dye that is not pale, and whose main color is under 3:1
+  against its palette's Plain backdrop, gives its fur a rim in the dye's
+  dark shade, drawn under the fur and 3 units wider on every side.
+  - In the light palette that is 4 dyes. The rim stands against the Plain
+    backdrop at 3.5:1 for Gold, 4.1:1 for Lime, 4.2:1 for Orange and 4.3:1
+    for Lint gray, where the fur alone stood at 2.2 to 2.8:1.
+  - In the dark palette it is none.
+  - The rim goes with the dye, not with what is behind it: the fuzzball
+    wears it on every backdrop, in every room, on a tile and in a picture,
+    so it never comes and goes as the backdrop changes.
+  - The rim follows the dye at the fur's edge. Tips and Dipped end some
+    tufts in the second color, and those tufts take the second dye's rim,
+    or the main dye's where the second has none: violet fur with Gold tips
+    is rimmed round its tips, and Gold fur with Cotton white tips keeps
+    Gold's rim round them. Stripes, Spots and a Patch lie inside the fur and
+    bring no rim.
+  - The rule is `rimmed` in `art/palette.mjs`, and the width is `RIM` in
+    `art/doll.mjs`.
+- **Mid-tone things are not helped by either rule.**
   - In a room, a thing's main color against the tint of a wall is under 2:1
     for 61 of the 144 pairs of dyes in the light palette and for 5 in the
     dark one. Against a floor it is 96 and 44. A gold lamp on a pink wall
@@ -1048,6 +1061,16 @@ desk-size screens, then the sheet of the 3 strengths, the overview, one
 storyboard and one frame of one clip as they stand. Every mock was drawn
 again with the decoration, and the others were not looked at.
 
+Of the owner's last answers: the rim on 4 test screens in the light palette
+(Gold on the Plain backdrop, Lint gray cut Spiky and Frizzy with a Dipped
+pattern, Orange in the Parlor, Lime on the Beach), close up on the first,
+and on the sheet of dyes; and the 2 screens that changed or were added, a
+guest's room with a lime fuzzball in it and a result with all 3 wishes
+granted a second time. After a review found that the rim followed the main
+dye alone: 8 test fuzzballs with Tips, Dipped and Stripes in a second color,
+and the sheet of 12 looks. The other 10 sheets that changed were not looked
+at.
+
 **What was checked in a browser.** The page was opened in Chrome at phone
 and desk size and played by script. As a dress-up game alone: things worn, a
 hold, a request chosen, 3 wishes granted, Done, the gift, the next request,
@@ -1083,11 +1106,17 @@ It gave no console messages. The review had found the first and the fifth
 as faults: a key on the fuzzball skipped the rules and Undo, and Next
 request did nothing after the last request.
 
+After the owner's last answers, at phone size in the light palette: a gold
+fuzzball drawn with its rim, and request 1 granted in full twice. The first
+result showed "New: Monocle" with the visitor's thanks, and the second
+showed "Monocle" with the same thanks. It gave no console messages.
+
 **Mocks.**
 
-- `mocks/screens/`: 29 screens. A request, the dressing room, the fur's
+- `mocks/screens/`: 30 screens. A request, the dressing room, the fur's
   Cut, Color and Static shelves, the Scene shelf, a request arriving with
-  and without a photo, results with 3 stars and with 1, At the front door,
+  and without a photo, results with 3 stars, with 1 and with 3 a second
+  time, At the front door,
   Looks, Your picture, the house with Liana's greeting on a first visit and
   later, a room being decorated, its Walls shelf, a room with its lamps lit,
   dressing up in a room, a guest arriving, a guest's room half done and its
@@ -1147,11 +1176,15 @@ request did nothing after the last request.
 - **Mid-tone things on mid-tone walls.** Deepening helps white things only.
   See [Accessibility](#accessibility).
 - **42 lines of thanks were rewritten** to name Liana, and some lost a joke
-  on the way. Choice 3.
-- **Decoration is taste, and nobody but its maker has seen it.** The 3
-  strengths are there so that the first look can end in a choice. A thread
+  on the way. The owner kept all 42.
+- **A thanks said twice.** The line now shows on every result with all 3
+  wishes granted, so "Take it." is said again over a gift already given.
+- **Decoration is taste.** The owner chose Some from 3 strengths. A thread
   that follows the fur also means a panel changes color as you dye, which
   may delight or distract.
+- **The rim is the design's one outline.** Whether it reads as the edge of
+  the fur or as a line drawn round it is a looking question. It was looked
+  at on 4 test screens and a tile.
 - **Some research is thin.** A finding marked "(listing)" in the notes comes
   from a search result's summary, not from the page read in full.
 - **A dress-up game lives on how much there is.** 89 things to wear and 60
@@ -1161,7 +1194,6 @@ request did nothing after the last request.
 - **The page redraws the whole screen each frame.** It is fine in desktop
   Chrome and untested on a phone. The build would draw on a canvas, as the
   other games do, and none of the sketch's drawing code needs to survive.
-- **Mid-tone fur on the light palette.** Choice 4.
 - **The swatches are small** in the mocks, as said under Accessibility.
 - **Set 4's hardest request takes 11 changes,** and the last 4 clingers of a
   full outfit are busywork. It may want Surprise me to help, or a lower ask.
@@ -1185,8 +1217,8 @@ request did nothing after the last request.
   room, a clock that tells the real time, a guest who wishes for a lit
   lamp. That would be the first wish about how a thing is, not what it is.
 - **Several fuzzballs in a room,** or a guest who stays on after its visit.
-- **Liana on the stage or in a room,** and dressing Liana. Choice 2 and
-  decision 47.
+- **Liana on the stage or in a room,** and dressing Liana. Decisions 47
+  and 49.
 - **Music.** Decision 41.
 - **A request that asks for a room,** such as a look for the kitchen. The
   backdrop wishes could count a room's styles. They do not yet.

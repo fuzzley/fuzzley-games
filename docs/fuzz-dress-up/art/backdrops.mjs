@@ -5,6 +5,7 @@
  */
 
 import {
+  FUR_STANDS_OUT,
   box,
   deeperFor,
   disc,
@@ -378,9 +379,6 @@ const LIST = [
 
 /** Every backdrop, by its id, in the order a shelf shows them. */
 export const BACKDROPS = Object.fromEntries(LIST.map((b) => [b.id, b]));
-
-/** The contrast a fuzzball's fur must reach against what is behind it. */
-export const FUR_STANDS_OUT = 3;
 
 /**
  * Draws the Plain backdrop behind fur of a color: as it is, or a tone deeper

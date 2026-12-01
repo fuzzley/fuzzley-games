@@ -239,6 +239,13 @@ export const SCREENS = {
       look: lookOf({ cut: "topknot", dye: "violet", charge: 1, hat: "sunHat" }),
       card: { kind: "done", stars: 1, gift: "nightcap" },
     }),
+  "done-again-phone-light": () =>
+    onRequest(21, {
+      palette: "felt",
+      look: SNOWY,
+      stars: REQUESTS.map((_, i) => (i < 21 ? 3 : 0)),
+      card: { kind: "done", stars: 3 },
+    }),
   "requests-phone-light": () => {
     const stars = [3, 3, 2, 3, 1, 3, 2, 3, 3, 3, 2, 3, 1, 2, 3, 3, 2, 1, 3, 2];
     return newGame({

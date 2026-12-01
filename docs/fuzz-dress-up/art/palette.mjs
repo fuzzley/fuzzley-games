@@ -3,7 +3,7 @@
  * its pictures, the fur's dyes and the felt everything else is cut from.
  */
 
-import { mix } from "./kit.mjs";
+import { FUR_STANDS_OUT, PALE, contrast, luminance, mix } from "./kit.mjs";
 
 /**
  * @typedef {object} Dye One color fur or felt can be dyed.
@@ -12,6 +12,8 @@ import { mix } from "./kit.mjs";
  * @property {string} main
  * @property {string} dark A shade for folds, bands and the far side.
  * @property {string} light A tint for trims and tips.
+ * @property {string} [rim] The color of the thin rim its fur wears, where its
+ *   main color would not stand out from the palette's plain backdrop.
  */
 
 /**
@@ -185,8 +187,31 @@ const FELT = {
   dyeOrder: Object.keys(DYE_NAMES),
 };
 
+/**
+ * Returns a palette with a rim for each dye whose fur would not stand out
+ * from the plain backdrop, in the dye's dark shade. A pale dye gets none:
+ * what is behind pale fur deepens instead.
+ *
+ * @param {Palette} palette
+ * @returns {Palette}
+ */
+function rimmed(palette) {
+  const faint = (/** @type {Dye} */ dye) =>
+    luminance(dye.main) <= PALE &&
+    contrast(dye.main, palette.well) < FUR_STANDS_OUT;
+  return {
+    ...palette,
+    dyes: Object.fromEntries(
+      Object.entries(palette.dyes).map(([id, dye]) => [
+        id,
+        faint(dye) ? { ...dye, rim: dye.dark } : dye,
+      ]),
+    ),
+  };
+}
+
 /** The two palettes the design draws, the site's dark default and its light. */
-export const PALETTES = { midnight: MIDNIGHT, felt: FELT };
+export const PALETTES = { midnight: rimmed(MIDNIGHT), felt: rimmed(FELT) };
 
 /**
  * Returns a palette's dye by its id.
