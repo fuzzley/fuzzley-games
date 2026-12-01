@@ -499,7 +499,8 @@ C5) shows every star lit.
   fuzzball and the square. The fuzzball itself is drawn a little smaller to
   make room.
 - **A square is a rounded well,** a shade off the page. Dust is a paler
-  square with specks, thick dust paler still. A brick is a pile of felt
+  square with specks, thick dust paler still. Some of the specks lie round
+  its edge, where they show round the fuzzball on it. A brick is a pile of felt
   cushions in shades of oat and taupe. A cage is 4 steel bars in a frame. A burr is a ring of thorns behind the
   fuzzball. A sleepyhead is gray-blue in a nightcap, eyes shut.
 - **Eyes react to the game, never to the pointer.** They look at a fuzzball

@@ -1,7 +1,7 @@
 import { extentOf } from "@fz/phaser/shapes";
 import { ART_PALETTE } from "../../testing/art_frames";
 import { FRAMES } from "./frame_names";
-import { wellFrame, wellOf } from "./well";
+import { wellFrame, wellOf, withinWell } from "./well";
 
 describe("wellOf", () => {
   it("leaves 3 of the design's units of its square round a well, where the page shows between two wells and round a gap", () => {
@@ -37,5 +37,33 @@ describe("wellFrame", () => {
       height: 48,
       colors: [ART_PALETTE.square],
     });
+  });
+});
+
+describe("withinWell", () => {
+  it.each([
+    [0, 0],
+    [47, 0],
+    [0, -47],
+    [40, 40],
+  ])("finds (%d, %d) inside the well", (x, y) => {
+    expect(withinWell({ x, y }, 0)).toBe(true);
+  });
+
+  it.each([
+    [48, 0],
+    [0, -48],
+    [46, 46],
+  ])("finds (%d, %d) past its edge or its rounded corner", (x, y) => {
+    expect(withinWell({ x, y }, 0)).toBe(false);
+  });
+
+  it("keeps a margin in from the edge and the corner", () => {
+    expect([
+      withinWell({ x: 45, y: 0 }, 2),
+      withinWell({ x: 46, y: 0 }, 2),
+      withinWell({ x: 41, y: 41 }, 0),
+      withinWell({ x: 41, y: 41 }, 2),
+    ]).toEqual([true, false, true, false]);
   });
 });

@@ -53,7 +53,7 @@ export interface BoardPalette extends PieceInks {
    * draws it.
    */
   readonly dust: Readonly<Record<Dusty, number>>;
-  /** The specks that tell a dusty square from a clean one, more and larger on thick dust: the muted text. */
+  /** The specks that tell a dusty square from a clean one, more and larger on thick dust: the muted text, taken toward the text in a dark palette. */
   readonly specks: number;
   /** The frizzball, a dark slate on a light palette and pale on a dark one, as the design's art draws it. */
   readonly frizzball: FrizzballColors;
@@ -80,13 +80,20 @@ export interface BoardPalette extends PieceInks {
 /**
  * How much of the text each layer of dust takes over the square, in each
  * mode: little in a light palette, whose kinds' inks keep 3:1 against thick
- * dust with little to spare, and more in a dark one.
+ * dust with little to spare, and more in a dark one, whose brick's top
+ * cushion keeps 3:1 against thick dust with as little.
  */
 const DUST_WASHES: Readonly<
   Record<ColorMode, Readonly<Record<Dusty, number>>>
 > = {
   light: { 1: 0.04, 2: 0.08 },
-  dark: { 1: 0.07, 2: 0.12 },
+  dark: { 1: 0.1, 2: 0.12 },
+};
+
+/** How much of the text dust's specks take in over the muted text, in each mode: none in a light palette, and half in a dark one, so they stand out on its dust. */
+const SPECK_BRIGHTENING: Readonly<Record<ColorMode, number>> = {
+  light: 0,
+  dark: 0.5,
 };
 
 /** How much of the muted text a light palette's frizzball takes in over the text, which alone would draw it near black. */
@@ -128,7 +135,7 @@ export function boardPalette(roles: BoardRoles, mode: ColorMode): BoardPalette {
       1: mixColors(text, square, washes[1]),
       2: mixColors(text, square, washes[2]),
     },
-    specks: muted,
+    specks: mixColors(text, muted, SPECK_BRIGHTENING[mode]),
     frizzball: frizzballColors(page, text, muted, mode),
     spark: colorNumber(roles.warning),
     marks: text,

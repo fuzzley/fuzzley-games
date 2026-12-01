@@ -20,7 +20,7 @@ describe("boardPalette", () => {
 
   it.each([
     ["light", 0xe7e7e7, 0xdedede],
-    ["dark", 0xe0e0e0, 0xd5d5d5],
+    ["dark", 0xdadada, 0xd5d5d5],
   ] as const)(
     "washes the text over the square for dust in a %s palette, more for thick dust",
     (mode, dust, thick) => {
@@ -28,8 +28,12 @@ describe("boardPalette", () => {
     },
   );
 
-  it("specks dust in the muted text", () => {
+  it("specks a light palette's dust in the muted text", () => {
     expect(boardPalette(ROLES, "light").specks).toBe(0x707070);
+  });
+
+  it("specks a dark palette's dust half way from the muted text to the text, which shows on its paler dust", () => {
+    expect(boardPalette(ROLES, "dark").specks).toBe(0x404040);
   });
 
   it("draws a light palette's frizzball half way from the text to the muted text, its eyes in the page's color holding pupils in the text, glinting in the page's color", () => {

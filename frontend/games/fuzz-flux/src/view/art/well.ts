@@ -8,6 +8,7 @@ import {
   type ArtFrame,
   type ArtScale,
   type DrawCommand,
+  type Point,
   centered,
   roundRect,
 } from "@fz/phaser/shapes";
@@ -21,13 +22,28 @@ const INSET = 3;
 /** The radius of a well's corners, in the design's units. */
 const CORNER = 17;
 
+/** Half a well's width, in the design's units. */
+const HALF = SQUARE / 2 - INSET;
+
 /** Returns a square's well in a color, on the design's square about its middle. */
 export function wellOf(color: number): DrawCommand {
-  const half = SQUARE / 2 - INSET;
   return roundRect(
-    { x: -half, y: -half, width: 2 * half, height: 2 * half },
+    { x: -HALF, y: -HALF, width: 2 * HALF, height: 2 * HALF },
     CORNER,
     { color },
+  );
+}
+
+/** Returns whether a point on the design's square, about its middle, lies inside its well, at least a margin in from the well's edge. */
+export function withinWell({ x, y }: Point, margin: number): boolean {
+  const half = HALF - margin;
+  const corner = Math.max(0, CORNER - margin);
+  const across = Math.abs(x) - (half - corner);
+  const down = Math.abs(y) - (half - corner);
+  return (
+    Math.abs(x) <= half &&
+    Math.abs(y) <= half &&
+    Math.hypot(Math.max(0, across), Math.max(0, down)) <= corner
   );
 }
 
