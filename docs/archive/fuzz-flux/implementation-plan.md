@@ -587,7 +587,10 @@ list, which gains Fuzz Flux's words (U2).
   At rest the board is full, fuzzballs fallen past every gap and rolled in
   under nearly every brick and cage, so a turn finds nothing with room to
   fall. No check failed, so nothing was redrawn (C13), and F1 started
-  without your word on it.
+  without your word on it. On 2026-12-01 you chose an answer in the view
+  alone ("After the merge"): the turn presses the board against the new
+  floor, and the gust's sweep waits for the next fall. The rules are
+  unchanged, so a turn still almost never moves a fuzzball.
 - **The sketch's two quirks** (R2, above): whether either is a fault worth
   a redraw of every set.
 - **design.md's lines the game now disagrees with,** the design being
@@ -673,6 +676,18 @@ At your word, after Part 2 landed:
   moved to `docs/archive/fuzz-flux/`** (2026-12-01), with every path that
   named it in the game's code, skills and scripts, and the design's
   scripts' own paths out of it.
+- **A turn of the wind shows on a full board** (2026-12-01). As the wind
+  turns, each fuzzball but a caged one slides 0.25 of a square toward the
+  new floor, where it leaned 0.16, squashes against it as a landing does
+  and springs back, and each against the floor, the board's edge or a gap,
+  sheds 3 tufts. With Less motion nothing slides or sheds, as before. The
+  gust's sound and its lines of wind go with the first fall the new way:
+  at once where the turn lets anything fall, as it rarely does, and
+  otherwise as the next move that does hops off. design.md's feel table, a
+  paragraph under it and its risk "The wind does little on a full board"
+  say so. The rules are unchanged, so no level was redrawn. A board laid
+  anew, as after a reload, sweeps no board for the turn the last move
+  made.
 
 ---
 
