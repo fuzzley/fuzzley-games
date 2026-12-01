@@ -188,6 +188,10 @@ export interface FeelTuning {
   readonly fastPace: number;
   /** How many times as fast, on top of the speed chosen, a tap plays the rest of the encore and the level's end. */
   readonly hurriedPace: number;
+  /** The share of the spare move before's time that each later spare move of the encore takes. */
+  readonly encoreSpareShare: number;
+  /** The quickest a later spare move plays, of the first's time. */
+  readonly encoreQuickest: number;
   /** How many rungs up the ladder each note of a bunch's chord plays above the one before. */
   readonly chordRungs: number;
   /** The least bunch whose chord plays a second note. */
@@ -791,6 +795,8 @@ export const FEEL: FeelTuning = {
   swipeSquares: 0.4,
   fastPace: 1.6,
   hurriedPace: 4,
+  encoreSpareShare: 0.5,
+  encoreQuickest: 0.15,
   chordRungs: 2,
   chordSecondFrom: 4,
   chordThirdFrom: 5,

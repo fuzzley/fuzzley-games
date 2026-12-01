@@ -67,6 +67,8 @@ const SHARES: ReadonlySet<keyof FeelTuning> = new Set([
   "frizzballDim",
   "twoFrizzballsDim",
   "encoreGlow",
+  "encoreSpareShare",
+  "encoreQuickest",
   "laterBunchVolume",
   "bubbleVolume",
   "struckBubbleVolume",

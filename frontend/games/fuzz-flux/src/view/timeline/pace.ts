@@ -1,8 +1,10 @@
 // How fast a move plays: at the speed the player sets in Settings, Normal
 // or Fast, and each wave after a move's first a little quicker than the
-// one before, so a long move speeds up as it climbs. The encore's hurry is
-// no pace of the timeline's: a tap runs the scene's clock faster through
-// the timeline already built, as `FeelTuning`'s `hurriedPace` says.
+// one before, so a long move speeds up as it climbs; each spare move of
+// the encore after the first plays in a share of the time of the one
+// before. The encore's hurry is no pace of the timeline's: a tap runs the
+// scene's clock faster through the timeline already built, as
+// `FeelTuning`'s `hurriedPace` says.
 
 import { keysOf, recordOf } from "@fz/core/records";
 import { GAPPED } from "../effects/sounds";
@@ -51,7 +53,14 @@ const UNPACED: ReadonlySet<keyof FeelTuning> = new Set([
  * by it, but those that hold in the player's own time.
  */
 export function pacedFeel(feel: FeelTuning, speed: Speed): FeelTuning {
-  const times = speed === "fast" ? feel.fastPace : 1;
+  return quickenedFeel(feel, speed === "fast" ? feel.fastPace : 1);
+}
+
+/**
+ * Returns a feel that plays a number of times as fast: each of its times
+ * divided by that number, but those that hold in the player's own time.
+ */
+export function quickenedFeel(feel: FeelTuning, times: number): FeelTuning {
   return recordOf(keysOf(feel), (field) =>
     field.endsWith("Ms") && !UNPACED.has(field)
       ? feel[field] / times
@@ -72,4 +81,15 @@ export function quickeningOf(wave: number, feel: FeelTuning): number {
     feel.quickest,
     1 - feel.quickenPerWave * Math.max(0, wave - 1),
   );
+}
+
+/**
+ * Returns the share of its own time a spare move of the encore takes to
+ * play: the whole for the first, and for each after it the feel's share of
+ * the one before's, to the feel's quickest for the encore.
+ *
+ * @param spare The spare move's place in the encore, from 1.
+ */
+export function encoreQuickeningOf(spare: number, feel: FeelTuning): number {
+  return Math.max(feel.encoreQuickest, feel.encoreSpareShare ** (spare - 1));
 }

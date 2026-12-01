@@ -1,8 +1,9 @@
 // How a level ends, on its last move's timeline: once a move clears it,
 // the win sounds, the board cheers its biggest but with Less motion, and
 // the encore plays each spare move to its own sound, a plain fuzzball
-// given a special's fur and set off, its waves played as a move's; then
-// the Cleared card, each star it earned lit a beat apart with its note.
+// given a special's fur and set off, its waves played as a move's, each
+// spare move quicker than the one before; then the Cleared card, each
+// star it earned lit a beat apart with its note.
 // Once a move runs out with goals left, the loss sounds and the Out of
 // moves card shows.
 
@@ -15,6 +16,7 @@ import { isMadeId, pieceMadeOf } from "./board_after";
 import type { Draft } from "./draft";
 import { BIGGEST_CHEER, cheered } from "./events/cheer";
 import type { FeelTuning } from "./feel";
+import { encoreQuickeningOf, quickenedFeel } from "./pace";
 import { type Part, cue, facing, moves, sets } from "./part";
 import { everyStanding } from "./standing";
 import type { EndBeats } from "./timeline";
@@ -90,8 +92,15 @@ export function playLevelEnd(
         endMs: played.endMs + feel.encoreAfterMs,
         grid: played.grid,
       };
-      for (const spare of cleared.encore.spares) {
-        encored = playSpare(draft, spare, encored, blows, feel);
+      for (const [place, spare] of cleared.encore.spares.entries()) {
+        const times = 1 / encoreQuickeningOf(place + 1, feel);
+        encored = playSpare(
+          draft,
+          spare,
+          encored,
+          blows,
+          quickenedFeel(feel, times),
+        );
       }
       const cardMs = encored.endMs + feel.clearedCardAfterMs;
       const starsMs = STAR_SOUNDS.slice(0, cleared.stars).map(

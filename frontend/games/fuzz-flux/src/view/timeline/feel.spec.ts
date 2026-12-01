@@ -122,6 +122,14 @@ const WRITTEN = {
   swipeSquares: [0.4, "0.4 of a square long"],
   fastPace: [1.6, "Normal or Fast, the sketch's 1.6 times"],
   hurriedPace: [4, "A tap plays the rest at 4 times the speed."],
+  encoreSpareShare: [
+    0.5,
+    "each in half the time of the one before, to 15% of the first's at the least",
+  ],
+  encoreQuickest: [
+    0.15,
+    "each in half the time of the one before, to 15% of the first's at the least",
+  ],
   chordRungs: [2, "A bunch of 4 adds the note 2 steps up."],
   chordSecondFrom: [4, "A bunch of 4 adds the note 2 steps up."],
   chordThirdFrom: [5, "A bunch of 5 or more adds the note 4 steps up"],
@@ -701,6 +709,8 @@ const IN_WORDS = new Set<keyof FeelTuning>([
   "landSquash",
   "quickenPerWave",
   "quickest",
+  "encoreSpareShare",
+  "encoreQuickest",
   "pileDuck",
   "lessMotionFluff",
   "blinkLeastMs",

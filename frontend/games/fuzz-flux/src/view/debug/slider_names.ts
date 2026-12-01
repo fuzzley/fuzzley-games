@@ -96,6 +96,8 @@ export const SLIDER_NAMES: Readonly<Record<keyof FeelTuning, string>> = {
   swipeSquares: "Swipe: length",
   fastPace: "Speed: Fast",
   hurriedPace: "Speed: hurried by a tap",
+  encoreSpareShare: "Encore: share of the one before",
+  encoreQuickest: "Encore: quickest",
   chordRungs: "Bunch chord: rungs a note",
   chordSecondFrom: "Bunch chord: second note from",
   chordThirdFrom: "Bunch chord: third note from",

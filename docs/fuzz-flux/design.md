@@ -216,8 +216,10 @@ the others.
 14. **Stars are moves to spare.** 1 star for clearing, and 2 and 3 at
     thresholds the sketch sets a level from how its careful player did.
 15. **The last flourish can be hurried.** When a level is cleared, each
-    spare move turns a fuzzball into a special and sets it off, at most 12. A
-    tap plays the rest at 4 times the speed.
+    spare move turns a fuzzball into a special and sets it off, at most 12.
+    They speed up as they go, each in half the time of the one before, to
+    15% of the first's at the least, where the sketch plays each at a
+    move's pace. A tap plays the rest at 4 times the speed.
 16. **A brick is a pile of felt cushions, a cushion a hit.** The first brick
     was a sand tile with a die's pips, the one hard thing in a soft world,
     and it counted hits with a number. Now the pile is the count: each hit

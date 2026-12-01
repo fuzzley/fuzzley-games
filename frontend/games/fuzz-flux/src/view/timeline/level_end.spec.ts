@@ -10,6 +10,7 @@ import { POOLS } from "./limits";
 import { BIGGEST_CHEER } from "./events/cheer";
 import type { Motion } from "./less_motion";
 import { type LevelEnd, playLevelEnd } from "./level_end";
+import { encoreQuickeningOf } from "./pace";
 import type { Part } from "./part";
 import type { Timeline } from "./timeline";
 
@@ -162,6 +163,17 @@ describe("playLevelEnd", () => {
         ?.becomes.at(0)?.atMs;
 
       expect(secondMs).toBeGreaterThan(GIVEN_MS + FEEL.encoreSpareMs);
+    });
+
+    it("plays each spare move after the first quicker, as the encore quickens", () => {
+      const second = timeline.pieces.find(({ id }) => id === 11);
+      const givenMs = second?.becomes.at(0)?.atMs ?? Number.NaN;
+      const ownMs = FEEL.encoreSpareMs + FEEL.blastAfterMs + FEEL.dasherGoneMs;
+
+      expect(second?.untilMs).toBeCloseTo(
+        givenMs + ownMs * encoreQuickeningOf(2, FEEL),
+        9,
+      );
     });
 
     it("shows the Cleared card a while after the encore, lighting each star it earned a beat apart, a tap hurrying all from the move's rest", () => {

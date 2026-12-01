@@ -1,5 +1,11 @@
 import { FEEL } from "./feel";
-import { SPEEDS, pacedFeel, quickeningOf } from "./pace";
+import {
+  SPEEDS,
+  encoreQuickeningOf,
+  pacedFeel,
+  quickenedFeel,
+  quickeningOf,
+} from "./pace";
 
 describe("SPEEDS", () => {
   it("offers Normal and Fast", () => {
@@ -113,5 +119,43 @@ describe("quickeningOf", () => {
 
   it("plays no wave quicker than the feel's quickest", () => {
     expect(quickeningOf(12, FEEL)).toBe(FEEL.quickest);
+  });
+});
+
+describe("quickenedFeel", () => {
+  it("shortens each time by the times it plays as fast", () => {
+    const quickened = quickenedFeel(FEEL, 4);
+
+    expect([quickened.swapMs, quickened.encoreSpareMs]).toEqual([
+      FEEL.swapMs / 4,
+      FEEL.encoreSpareMs / 4,
+    ]);
+  });
+
+  it("keeps the limits and the numbers that are no time", () => {
+    const quickened = quickenedFeel(FEEL, 4);
+
+    expect([
+      quickened.flashGapMs,
+      quickened.tuftLifeMs,
+      quickened.pickUpScale,
+    ]).toEqual([FEEL.flashGapMs, FEEL.tuftLifeMs, FEEL.pickUpScale]);
+  });
+});
+
+describe("encoreQuickeningOf", () => {
+  /** A feel whose spare moves each take half the time of the one before, to 15% of the first's. */
+  const HALVING = { ...FEEL, encoreSpareShare: 0.5, encoreQuickest: 0.15 };
+
+  it.each([
+    [1, 1],
+    [2, 0.5],
+    [3, 0.25],
+  ])("plays spare move %i at %d of its time", (spare, share) => {
+    expect(encoreQuickeningOf(spare, HALVING)).toBeCloseTo(share, 9);
+  });
+
+  it("plays no spare move quicker than the encore's quickest", () => {
+    expect(encoreQuickeningOf(4, HALVING)).toBe(0.15);
   });
 });
