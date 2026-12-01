@@ -1,0 +1,245 @@
+{
+  "id": "static",
+  "name": "Static",
+  "brings": "The 4 charges of static, patterns, and colors that match",
+  "requests": [
+    {
+      "number": 10,
+      "id": "fluff-me-up",
+      "name": "Fluff me up",
+      "says": "I got caught in the rain. Fluff me up, please! Then something cozy, and something round my neck.",
+      "wishes": [
+        { "words": "Fluffy fur", "wish": { "kind": "charge", "is": 2 } },
+        {
+          "words": "Something cozy",
+          "wish": { "kind": "style", "style": "cozy", "count": 1 }
+        },
+        {
+          "words": "Something for the neck",
+          "wish": { "kind": "slot", "slot": "neck" }
+        }
+      ],
+      "gift": { "kind": "cut", "id": "shaggy", "name": "Shaggy cut" },
+      "thanks": "Warm at last. Next time, try the cut Liana gave my cousin.",
+      "arrives": {
+        "cut": "round",
+        "dye": "blue",
+        "pattern": "plain",
+        "charge": 0,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 11,
+      "id": "bad-fur-day",
+      "name": "Bad fur day",
+      "says": "I touched a doorknob. Calm my fur down. All the way down. Then a hat to keep it there. Something fancy.",
+      "wishes": [
+        { "words": "Sleek fur", "wish": { "kind": "charge", "is": 0 } },
+        { "words": "A hat", "wish": { "kind": "slot", "slot": "hat" } },
+        {
+          "words": "Something fancy",
+          "wish": { "kind": "style", "style": "fancy", "count": 1 }
+        }
+      ],
+      "gift": { "kind": "item", "id": "beret", "name": "Beret" },
+      "thanks": "Sleek! Liana wove this beret. It's too small for me now.",
+      "arrives": {
+        "cut": "spiky",
+        "dye": "coral",
+        "pattern": "plain",
+        "charge": 3,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 12,
+      "id": "mad-scientist",
+      "name": "Mad scientist",
+      "says": "I want my fur standing on end. And goggles, for the sparks. And something silly, because science is fun.",
+      "wishes": [
+        { "words": "Frizzy fur", "wish": { "kind": "charge", "is": 3 } },
+        {
+          "words": "Goggles",
+          "wish": { "kind": "item", "id": "goggles", "words": "Goggles" }
+        },
+        {
+          "words": "Something silly",
+          "wish": { "kind": "style", "style": "silly", "count": 1 }
+        }
+      ],
+      "gift": { "kind": "item", "id": "bolt", "name": "Lightning bolt" },
+      "thanks": "It's alive! Liana wove this in my lab. Careful, it tingles.",
+      "arrives": {
+        "cut": "tufts",
+        "dye": "lime",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 13,
+      "id": "earning-my-stripes",
+      "name": "Earning my stripes",
+      "says": "A fuzzball on my street has spots. I want a pattern too. And a hat the same color as my fur.",
+      "wishes": [
+        { "words": "A pattern", "wish": { "kind": "pattern" } },
+        { "words": "A hat", "wish": { "kind": "slot", "slot": "hat" } },
+        {
+          "words": "A hat to match the fur",
+          "wish": { "kind": "match", "slot": "hat" }
+        }
+      ],
+      "gift": { "kind": "pattern", "id": "patch", "name": "Patch pattern" },
+      "thanks": "Now I'm the talk of the street. Liana has a new pattern for you.",
+      "arrives": {
+        "cut": "round",
+        "dye": "orange",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 14,
+      "id": "matching-set",
+      "name": "Matching set",
+      "says": "I like things to match. My hat and my neck, both the color of my fur. And fluffy, please.",
+      "wishes": [
+        {
+          "words": "A hat to match the fur",
+          "wish": { "kind": "match", "slot": "hat" }
+        },
+        {
+          "words": "Something for the neck to match the fur",
+          "wish": { "kind": "match", "slot": "neck" }
+        },
+        { "words": "Fluffy fur", "wish": { "kind": "charge", "is": 2 } }
+      ],
+      "gift": { "kind": "pattern", "id": "dipped", "name": "Dipped pattern" },
+      "thanks": "Everything matches. Even my mood. Liana says to dip the next one.",
+      "arrives": {
+        "cut": "curly",
+        "dye": "violet",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 15,
+      "id": "anything-but-pink",
+      "name": "Anything but pink",
+      "says": "I am so tired of pink. No pink anywhere. I still want 2 clingers and something on my face.",
+      "wishes": [
+        {
+          "words": "No pink at all",
+          "wish": { "kind": "notDye", "dye": "pink" }
+        },
+        { "words": "2 clingers", "wish": { "kind": "clingers", "count": 2 } },
+        {
+          "words": "Something on the face",
+          "wish": { "kind": "slot", "slot": "face" }
+        }
+      ],
+      "gift": { "kind": "item", "id": "starPaint", "name": "Star paint" },
+      "thanks": "Not a speck of pink! Liana mixed you some face paint. It's gold.",
+      "arrives": {
+        "cut": "round",
+        "dye": "pink",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [{ "id": "bow", "at": -62, "out": 0.98, "turn": -14 }],
+        "backdrop": "plain",
+        "face": { "id": "cheeks" }
+      }
+    },
+    {
+      "number": 16,
+      "id": "keep-it-simple",
+      "name": "Keep it simple",
+      "says": "I don't like fuss. 2 things at most. But both of them cozy, and both of them fancy.",
+      "wishes": [
+        {
+          "words": "2 things at most",
+          "wish": { "kind": "atMost", "count": 2 }
+        },
+        {
+          "words": "2 cozy things",
+          "wish": { "kind": "style", "style": "cozy", "count": 2 }
+        },
+        {
+          "words": "2 fancy things",
+          "wish": { "kind": "style", "style": "fancy", "count": 2 }
+        }
+      ],
+      "gift": { "kind": "item", "id": "stool", "name": "Velvet stool" },
+      "thanks": "Simple. Perfect. Liana is sending up a stool.",
+      "arrives": {
+        "cut": "fringe",
+        "dye": "gold",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 17,
+      "id": "more-is-more",
+      "name": "More is more",
+      "says": "Pile it on! 6 things or more, and 3 of them silly. Just calm this frizz down first.",
+      "wishes": [
+        {
+          "words": "6 things or more",
+          "wish": { "kind": "atLeast", "count": 6 }
+        },
+        { "words": "No frizz", "wish": { "kind": "notCharge", "is": 3 } },
+        {
+          "words": "3 silly things",
+          "wish": { "kind": "style", "style": "silly", "count": 3 }
+        }
+      ],
+      "gift": { "kind": "item", "id": "brows", "name": "Big brows" },
+      "thanks": "More! No, that's enough. Liana wove you some eyebrows.",
+      "arrives": {
+        "cut": "tufts",
+        "dye": "teal",
+        "pattern": "plain",
+        "charge": 3,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 18,
+      "id": "thunderstorm",
+      "name": "Thunderstorm",
+      "says": "A storm is coming, and I want to match it. Fur on end, tips on my fur, and that lightning bolt.",
+      "wishes": [
+        { "words": "Frizzy fur", "wish": { "kind": "charge", "is": 3 } },
+        { "words": "Tips", "wish": { "kind": "pattern", "id": "tips" } },
+        {
+          "words": "A lightning bolt",
+          "wish": { "kind": "item", "id": "bolt", "words": "A lightning bolt" }
+        }
+      ],
+      "gift": { "kind": "item", "id": "cloud", "name": "Cloud" },
+      "thanks": "Boom! Liana wove you a bit of the storm. Sit on it.",
+      "arrives": {
+        "cut": "spiky",
+        "dye": "lint",
+        "pattern": "plain",
+        "charge": 0,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    }
+  ]
+}

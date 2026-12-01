@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Liana's House of Loom: a sketch</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: grid;
+        place-items: center;
+        background: #0e1a2b;
+        font-family: Inter, system-ui, sans-serif;
+        overscroll-behavior: none;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      #stage {
+        position: relative;
+        max-width: 100vw;
+        max-height: 100dvh;
+        height: 100dvh;
+        touch-action: none;
+      }
+      #picture svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #taps button {
+        position: absolute;
+        padding: 0;
+        border: 0;
+        border-radius: 12px;
+        background: none;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #taps button:focus-visible {
+        outline: 3px solid #ffffff;
+        outline-offset: 2px;
+        box-shadow: 0 0 0 6px #0e1a2b;
+      }
+      dialog {
+        max-width: 22rem;
+        border: 0;
+        border-radius: 22px;
+        padding: 1.5rem;
+        color: #e4eef8;
+        background: #192b47;
+        line-height: 1.45;
+      }
+      dialog::backdrop {
+        background: rgb(2 6 13 / 60%);
+      }
+      dialog h2 {
+        margin: 0 0 0.75rem;
+        font-size: 1.3rem;
+      }
+      dialog p {
+        margin: 0 0 0.75rem;
+      }
+      dialog small {
+        display: block;
+        margin: 1rem 0;
+        color: #93a6bf;
+      }
+      dialog button {
+        min-height: 44px;
+        margin: 0 0.4rem 0.5rem 0;
+        padding: 0 1.1rem;
+        border: 1px solid #2c426a;
+        border-radius: 22px;
+        color: inherit;
+        background: #22375a;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      dialog button.main {
+        border-color: #4ac2ff;
+        color: #06233a;
+        background: #4ac2ff;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="stage">
+      <div id="picture" aria-hidden="true"></div>
+      <div id="taps"></div>
+    </main>
+    <dialog id="help" aria-labelledby="help-title">
+      <h2 id="help-title">How to play</h2>
+      <p>
+        Tap a thing to put it on. Tap it again, or tap Nothing, to take it off.
+      </p>
+      <p>
+        Hold the fuzzball to charge its fur. Let go when you like what you see.
+      </p>
+      <p>
+        Tap House, then tap a room. Tap a thing on the shelf to put it in the
+        room. Tap a color to dye it. Tap a thing in the room to see what it
+        does.
+      </p>
+      <p>
+        A request or a guest has 3 wishes. Each wish you grant earns a star. Tap
+        Done when you're happy.
+      </p>
+      <form method="dialog">
+        <button type="button" id="palette">Light or dark</button>
+        <button type="button" id="motion">Less motion: off</button>
+        <button type="button" id="trim">Decoration: some</button>
+        <button type="button" id="fresh-open">New game</button>
+        <small>
+          This is a sketch for a design, not the game. It keeps your stars,
+          looks and rooms on this device only.
+        </small>
+        <button class="main">Close</button>
+      </form>
+    </dialog>
+    <dialog id="fresh" aria-labelledby="fresh-title">
+      <h2 id="fresh-title">Start a new game?</h2>
+      <p>You'll lose your stars, looks and rooms.</p>
+      <form method="dialog">
+        <button type="button" id="forget" class="main">New game</button>
+        <button>Cancel</button>
+      </form>
+    </dialog>
+    <script>
+      /*APP*/
+    </script>
+  </body>
+</html>

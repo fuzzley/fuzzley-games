@@ -1,0 +1,179 @@
+{
+  "room": "guestRoom",
+  "startsAs": { "walls": { "id": "paint" }, "floor": { "id": "boards" } },
+  "guests": [
+    {
+      "number": 1,
+      "id": "first-guest",
+      "name": "First guest",
+      "says": "I'm staying the night. A bed, a rug, and a window to look out of. That's all I ask.",
+      "arrives": {
+        "cut": "curly",
+        "dye": "teal",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain",
+        "hat": { "id": "nightcap" }
+      },
+      "thanks": "I slept like a ball of wool. I wove you this. Well, Liana did.",
+      "wishes": [
+        { "words": "A bed", "wish": { "ask": "thing", "id": "bed" } },
+        { "words": "A rug", "wish": { "ask": "spot", "spot": "rug" } },
+        { "words": "A window", "wish": { "ask": "spot", "spot": "window" } }
+      ],
+      "gift": { "kind": "room", "id": "flowerRug", "name": "Flower rug" }
+    },
+    {
+      "number": 2,
+      "id": "tea-for-two",
+      "name": "Tea for two",
+      "says": "I only came for tea. A tea table, 2 garden things, and a clock, so I know when it's 4.",
+      "arrives": {
+        "cut": "topknot",
+        "dye": "lime",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain",
+        "hat": { "id": "flowerCrown" },
+        "neck": { "id": "pearls" }
+      },
+      "thanks": "Lovely. Liana wove you a horse. It rocks. I checked.",
+      "wishes": [
+        {
+          "words": "A tea table",
+          "wish": { "ask": "thing", "id": "teaTable" }
+        },
+        {
+          "words": "2 garden things",
+          "wish": { "ask": "style", "style": "garden", "count": 2 }
+        },
+        { "words": "A clock", "wish": { "ask": "thing", "id": "clock" } }
+      ],
+      "gift": { "kind": "room", "id": "rockingHorse", "name": "Rocking horse" }
+    },
+    {
+      "number": 3,
+      "id": "team-colors",
+      "name": "Team colors",
+      "says": "My team plays in blue. 2 sporty things, 2 blue things, and nothing fancy. We're not that kind of team.",
+      "arrives": {
+        "cut": "spiky",
+        "dye": "blue",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain",
+        "hat": { "id": "sweatband" },
+        "neck": { "id": "medal" }
+      },
+      "thanks": "Go team! Liana wove us a spare goal. Don't ask.",
+      "wishes": [
+        {
+          "words": "2 sporty things",
+          "wish": { "ask": "style", "style": "sporty", "count": 2 }
+        },
+        {
+          "words": "2 blue things",
+          "wish": { "ask": "dye", "dye": "blue", "count": 2 }
+        },
+        {
+          "words": "Nothing fancy",
+          "wish": { "ask": "noStyle", "style": "fancy" }
+        }
+      ],
+      "gift": { "kind": "room", "id": "goal", "name": "Goal" }
+    },
+    {
+      "number": 4,
+      "id": "stargazer",
+      "name": "Stargazer",
+      "says": "I sleep all day and watch the sky all night. 3 starry things, a window, and walls to match the rug.",
+      "arrives": {
+        "cut": "star",
+        "dye": "violet",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [
+          { "id": "star", "at": -62, "out": 0.98, "turn": -14 },
+          { "id": "moon", "at": 64, "out": 0.96, "turn": 12 }
+        ],
+        "backdrop": "plain",
+        "glasses": { "id": "starSpecs" }
+      },
+      "thanks": "I counted them all. Liana wove you a telescope. Mine is bigger.",
+      "wishes": [
+        {
+          "words": "3 starry things",
+          "wish": { "ask": "style", "style": "starry", "count": 3 }
+        },
+        { "words": "A window", "wish": { "ask": "spot", "spot": "window" } },
+        {
+          "words": "Walls and rug in one color",
+          "wish": { "ask": "sameDye", "spots": ["walls", "rug"] }
+        }
+      ],
+      "gift": { "kind": "room", "id": "telescope", "name": "Telescope" }
+    },
+    {
+      "number": 5,
+      "id": "a-fright-night",
+      "name": "A fright night",
+      "says": "Boo. Make it spooky. But I scare easily, so make it cozy too. And nothing hanging over my head.",
+      "arrives": {
+        "cut": "shaggy",
+        "dye": "lint",
+        "pattern": "plain",
+        "charge": 2,
+        "clingers": [],
+        "backdrop": "plain",
+        "hat": { "id": "witchHat" },
+        "face": { "id": "fangs" }
+      },
+      "thanks": "I only screamed twice. Liana wove you a wardrobe. It creaks.",
+      "wishes": [
+        {
+          "words": "2 spooky things",
+          "wish": { "ask": "style", "style": "spooky", "count": 2 }
+        },
+        {
+          "words": "2 cozy things",
+          "wish": { "ask": "style", "style": "cozy", "count": 2 }
+        },
+        {
+          "words": "Nothing overhead",
+          "wish": { "ask": "bare", "spot": "above" }
+        }
+      ],
+      "gift": { "kind": "room", "id": "wardrobe", "name": "Creaky wardrobe" }
+    },
+    {
+      "number": 6,
+      "id": "the-grand-tour",
+      "name": "The grand tour",
+      "says": "I've heard about this house. Something in every spot, 4 fancy things, and a loom. It is the House of Loom.",
+      "arrives": {
+        "cut": "swirl",
+        "dye": "gold",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain",
+        "hat": { "id": "topHat" },
+        "glasses": { "id": "monocle" },
+        "neck": { "id": "bowTie" }
+      },
+      "thanks": "Splendid. Liana wove what every great house needs. Mind your head.",
+      "wishes": [
+        { "words": "Something in every spot", "wish": { "ask": "full" } },
+        {
+          "words": "4 fancy things",
+          "wish": { "ask": "style", "style": "fancy", "count": 4 }
+        },
+        { "words": "A loom", "wish": { "ask": "thing", "id": "loom" } }
+      ],
+      "gift": { "kind": "room", "id": "chandelier", "name": "Chandelier" }
+    }
+  ]
+}

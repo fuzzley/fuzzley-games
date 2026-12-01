@@ -1,0 +1,289 @@
+{
+  "id": "the-fuzz-ball",
+  "name": "The Fuzz Ball",
+  "brings": "A photo to copy, and wishes about a whole look",
+  "requests": [
+    {
+      "number": 28,
+      "id": "like-my-cousin",
+      "name": "Like my cousin",
+      "says": "My cousin always looks great. Dress me just like the photo: the things, the fur and the backdrop.",
+      "wishes": [
+        {
+          "words": "The photo's hat, glasses and neck",
+          "wish": { "kind": "copyThings" }
+        },
+        { "words": "The photo's fur", "wish": { "kind": "copyFur" } },
+        { "words": "The photo's backdrop", "wish": { "kind": "copyPlace" } }
+      ],
+      "gift": {
+        "kind": "backdrop",
+        "id": "space",
+        "name": "Outer space backdrop"
+      },
+      "thanks": "Nobody can tell us apart! Liana wove you somewhere far away.",
+      "arrives": {
+        "cut": "round",
+        "dye": "blue",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      },
+      "photo": {
+        "cut": "curly",
+        "dye": "coral",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "beach",
+        "hat": { "id": "sunHat" },
+        "glasses": { "id": "shades" },
+        "neck": { "id": "garland" }
+      }
+    },
+    {
+      "number": 29,
+      "id": "opposites",
+      "name": "Opposites",
+      "says": "I want to be someone else tonight. New fur, a new backdrop, and something different everywhere I'm wearing something.",
+      "wishes": [
+        { "words": "New cut, color and static", "wish": { "kind": "newFur" } },
+        {
+          "words": "Something new in each place",
+          "wish": { "kind": "allNew" }
+        },
+        { "words": "A new backdrop", "wish": { "kind": "newPlace" } }
+      ],
+      "gift": { "kind": "item", "id": "eyePatch", "name": "Eye patch" },
+      "thanks": "I don't know myself! Liana wove this. It finishes any disguise.",
+      "arrives": {
+        "cut": "curly",
+        "dye": "coral",
+        "pattern": "plain",
+        "charge": 2,
+        "clingers": [],
+        "backdrop": "snow",
+        "hat": { "id": "beanie" },
+        "glasses": { "id": "roundSpecs" },
+        "neck": { "id": "scarf" },
+        "face": { "id": "cheeks" },
+        "seat": { "id": "cushion" }
+      }
+    },
+    {
+      "number": 30,
+      "id": "only-stars",
+      "name": "Only stars",
+      "says": "Tonight is all about stars. 4 starry things, nothing that isn't starry, and the sky behind me.",
+      "wishes": [
+        {
+          "words": "4 starry things",
+          "wish": { "kind": "style", "style": "starry", "count": 4 }
+        },
+        {
+          "words": "Only starry things",
+          "wish": { "kind": "only", "style": "starry" }
+        },
+        {
+          "words": "A starry backdrop",
+          "wish": { "kind": "place", "style": "starry" }
+        }
+      ],
+      "gift": { "kind": "item", "id": "visor", "name": "Visor" },
+      "thanks": "I can see every star. With Liana's visor, even more.",
+      "arrives": {
+        "cut": "topknot",
+        "dye": "gold",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 31,
+      "id": "one-of-everything",
+      "name": "One of everything",
+      "says": "I can't choose. One thing in every place, 6 things with no color twice, and fluffy fur.",
+      "wishes": [
+        { "words": "One thing in every place", "wish": { "kind": "full" } },
+        {
+          "words": "6 things, no color twice",
+          "wish": { "kind": "rainbow", "count": 6 }
+        },
+        { "words": "Fluffy fur", "wish": { "kind": "charge", "is": 2 } }
+      ],
+      "gift": { "kind": "item", "id": "antennae", "name": "Antennae" },
+      "thanks": "I have everything now. Except these. Liana wove them for you.",
+      "arrives": {
+        "cut": "tufts",
+        "dye": "pink",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 32,
+      "id": "wallflower",
+      "name": "Wallflower",
+      "says": "I want to blend in. 3 things, all the color of my fur. 2 garden things. And a garden to hide in.",
+      "wishes": [
+        {
+          "words": "3 things in the fur's color",
+          "wish": { "kind": "matchFur", "count": 3 }
+        },
+        {
+          "words": "2 garden things",
+          "wish": { "kind": "style", "style": "garden", "count": 2 }
+        },
+        {
+          "words": "A garden backdrop",
+          "wish": { "kind": "place", "style": "garden" }
+        }
+      ],
+      "gift": { "kind": "item", "id": "pumpkin", "name": "Pumpkin hat" },
+      "thanks": "Where did I go? Here I am. Liana wove you this to hide behind.",
+      "arrives": {
+        "cut": "fringe",
+        "dye": "green",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 33,
+      "id": "stage-fright",
+      "name": "Stage fright",
+      "says": "I'm singing tonight. 3 fancy things. I want everyone to see me. And I want to see everyone.",
+      "wishes": [
+        {
+          "words": "3 fancy things",
+          "wish": { "kind": "style", "style": "fancy", "count": 3 }
+        },
+        {
+          "words": "A fancy backdrop",
+          "secret": true,
+          "hint": "I want everyone to see me.",
+          "wish": { "kind": "place", "style": "fancy" }
+        },
+        {
+          "words": "No glasses",
+          "secret": true,
+          "hint": "And I want to see everyone.",
+          "wish": { "kind": "bare", "slots": ["glasses"] }
+        }
+      ],
+      "gift": { "kind": "item", "id": "cape", "name": "Cape" },
+      "thanks": "They clapped! A star needs a cape. Liana wove one for the stylist.",
+      "arrives": {
+        "cut": "round",
+        "dye": "lint",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain",
+        "glasses": { "id": "shades" }
+      }
+    },
+    {
+      "number": 34,
+      "id": "monster-mash",
+      "name": "Monster mash",
+      "says": "I'm going as a monster. 4 spooky things, fur on end, and a spooky night behind me.",
+      "wishes": [
+        {
+          "words": "4 spooky things",
+          "wish": { "kind": "style", "style": "spooky", "count": 4 }
+        },
+        { "words": "Frizzy fur", "wish": { "kind": "charge", "is": 3 } },
+        {
+          "words": "A spooky backdrop",
+          "wish": { "kind": "place", "style": "spooky" }
+        }
+      ],
+      "gift": { "kind": "item", "id": "spider", "name": "Spider" },
+      "thanks": "Raaar! Liana wove this little one. It's friendly.",
+      "arrives": {
+        "cut": "spiky",
+        "dye": "lime",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 35,
+      "id": "witchs-brew",
+      "name": "Witch's brew",
+      "says": "The hat stays on. I'm brewing something, so I need a pot to sit in and 3 garden things. Nothing fancy. Witches aren't fancy.",
+      "keeps": ["hat"],
+      "wishes": [
+        {
+          "words": "A pot to sit in",
+          "wish": {
+            "kind": "item",
+            "id": "flowerpot",
+            "words": "A pot to sit in"
+          }
+        },
+        {
+          "words": "3 garden things",
+          "wish": { "kind": "style", "style": "garden", "count": 3 }
+        },
+        {
+          "words": "Nothing fancy",
+          "wish": { "kind": "notStyle", "style": "fancy" }
+        }
+      ],
+      "gift": { "kind": "item", "id": "cauldron", "name": "Cauldron" },
+      "thanks": "It's bubbling! No flowerpot for this witch. Liana wove a real pot.",
+      "arrives": {
+        "cut": "fringe",
+        "dye": "violet",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain",
+        "hat": { "id": "witchHat" }
+      }
+    },
+    {
+      "number": 36,
+      "id": "the-fuzz-ball",
+      "name": "The Fuzz Ball",
+      "says": "Tonight is the Fuzz Ball. 5 fancy things, all one color. And I want to look bigger than I am.",
+      "wishes": [
+        {
+          "words": "5 fancy things",
+          "wish": { "kind": "style", "style": "fancy", "count": 5 }
+        },
+        {
+          "words": "5 things, all one color",
+          "wish": { "kind": "allSame", "count": 5 }
+        },
+        {
+          "words": "Fluffy fur",
+          "secret": true,
+          "hint": "I want to look bigger than I am.",
+          "wish": { "kind": "charge", "is": 2 }
+        }
+      ],
+      "gift": { "kind": "cut", "id": "star", "name": "Star cut" },
+      "thanks": "I was the star of the ball. Liana says you can be one too.",
+      "arrives": {
+        "cut": "round",
+        "dye": "cotton",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    }
+  ]
+}

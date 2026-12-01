@@ -1,0 +1,301 @@
+{
+  "rate": 44100,
+  "sounds": {
+    "tab": {
+      "start": 0.12,
+      "length": 0.055
+    },
+    "button": {
+      "start": 0.295,
+      "length": 0.07
+    },
+    "page": {
+      "start": 0.485,
+      "length": 0.09
+    },
+    "undo": {
+      "start": 0.695,
+      "length": 0.125
+    },
+    "restart": {
+      "start": 0.94,
+      "length": 0.28
+    },
+    "lift": {
+      "start": 1.34,
+      "length": 0.06
+    },
+    "miss": {
+      "start": 1.52,
+      "length": 0.1
+    },
+    "hat-on": {
+      "start": 1.74,
+      "length": 0.165
+    },
+    "hat-off": {
+      "start": 2.025,
+      "length": 0.11
+    },
+    "glasses-on": {
+      "start": 2.255,
+      "length": 0.19
+    },
+    "glasses-off": {
+      "start": 2.565,
+      "length": 0.12
+    },
+    "neck-on": {
+      "start": 2.805,
+      "length": 0.185
+    },
+    "neck-off": {
+      "start": 3.11,
+      "length": 0.12
+    },
+    "face-on": {
+      "start": 3.35,
+      "length": 0.075
+    },
+    "face-off": {
+      "start": 3.545,
+      "length": 0.055
+    },
+    "cling": {
+      "start": 3.72,
+      "length": 0.11
+    },
+    "cling-off": {
+      "start": 3.95,
+      "length": 0.09
+    },
+    "seat-on": {
+      "start": 4.16,
+      "length": 0.225
+    },
+    "seat-off": {
+      "start": 4.505,
+      "length": 0.08
+    },
+    "backdrop": {
+      "start": 4.705,
+      "length": 0.31
+    },
+    "cut": {
+      "start": 5.135,
+      "length": 0.245
+    },
+    "dye": {
+      "start": 5.5,
+      "length": 0.2
+    },
+    "pattern": {
+      "start": 5.82,
+      "length": 0.245
+    },
+    "charge-1": {
+      "start": 6.185,
+      "length": 0.27
+    },
+    "charge-2": {
+      "start": 6.575,
+      "length": 0.3
+    },
+    "charge-3": {
+      "start": 6.995,
+      "length": 0.34
+    },
+    "calm": {
+      "start": 7.455,
+      "length": 0.26
+    },
+    "charging": {
+      "start": 7.835,
+      "length": 1.4
+    },
+    "spark": {
+      "start": 9.355,
+      "length": 0.04
+    },
+    "hop": {
+      "start": 9.515,
+      "length": 0.06
+    },
+    "wish-1": {
+      "start": 9.695,
+      "length": 0.6
+    },
+    "wish-2": {
+      "start": 10.415,
+      "length": 0.6
+    },
+    "wish-3": {
+      "start": 11.135,
+      "length": 0.6
+    },
+    "wish-off": {
+      "start": 11.855,
+      "length": 0.165
+    },
+    "dislike": {
+      "start": 12.14,
+      "length": 0.19
+    },
+    "perfect": {
+      "start": 12.45,
+      "length": 0.62
+    },
+    "bell": {
+      "start": 13.19,
+      "length": 0.7
+    },
+    "hello": {
+      "start": 14.01,
+      "length": 0.4
+    },
+    "ta-da": {
+      "start": 14.53,
+      "length": 0.92
+    },
+    "star-1": {
+      "start": 15.57,
+      "length": 0.3
+    },
+    "star-2": {
+      "start": 15.99,
+      "length": 0.3
+    },
+    "star-3": {
+      "start": 16.41,
+      "length": 0.3
+    },
+    "no-star": {
+      "start": 16.83,
+      "length": 0.08
+    },
+    "gift": {
+      "start": 17.03,
+      "length": 0.7
+    },
+    "goodbye": {
+      "start": 17.85,
+      "length": 0.4
+    },
+    "shutter": {
+      "start": 18.37,
+      "length": 0.12
+    },
+    "print": {
+      "start": 18.61,
+      "length": 0.22
+    },
+    "save": {
+      "start": 18.95,
+      "length": 0.2
+    },
+    "delete": {
+      "start": 19.27,
+      "length": 0.24
+    },
+    "surprise": {
+      "start": 19.63,
+      "length": 0.41
+    },
+    "house": {
+      "start": 20.16,
+      "length": 0.57
+    },
+    "door": {
+      "start": 20.85,
+      "length": 0.22
+    },
+    "paint": {
+      "start": 21.19,
+      "length": 0.27
+    },
+    "floor-on": {
+      "start": 21.58,
+      "length": 0.25
+    },
+    "rug-on": {
+      "start": 21.95,
+      "length": 0.29
+    },
+    "rug-off": {
+      "start": 22.36,
+      "length": 0.16
+    },
+    "window-on": {
+      "start": 22.64,
+      "length": 0.2
+    },
+    "hang": {
+      "start": 22.96,
+      "length": 0.165
+    },
+    "above-on": {
+      "start": 23.245,
+      "length": 0.26
+    },
+    "place": {
+      "start": 23.625,
+      "length": 0.21
+    },
+    "place-off": {
+      "start": 23.955,
+      "length": 0.12
+    },
+    "loom": {
+      "start": 24.195,
+      "length": 0.73
+    },
+    "answer-swish": {
+      "start": 25.045,
+      "length": 0.28
+    },
+    "answer-tink": {
+      "start": 25.445,
+      "length": 0.22
+    },
+    "answer-tinkle": {
+      "start": 25.785,
+      "length": 0.33
+    },
+    "answer-twinkle": {
+      "start": 26.235,
+      "length": 0.42
+    },
+    "answer-tick": {
+      "start": 26.775,
+      "length": 0.43
+    },
+    "answer-creak": {
+      "start": 27.325,
+      "length": 0.35
+    },
+    "answer-boing": {
+      "start": 27.795,
+      "length": 0.31
+    },
+    "answer-rustle": {
+      "start": 28.225,
+      "length": 0.3
+    },
+    "answer-click": {
+      "start": 28.645,
+      "length": 0.36
+    },
+    "answer-splash": {
+      "start": 29.125,
+      "length": 0.35
+    },
+    "answer-whistle": {
+      "start": 29.595,
+      "length": 0.32
+    },
+    "answer-clack": {
+      "start": 30.035,
+      "length": 0.32
+    }
+  }
+}
