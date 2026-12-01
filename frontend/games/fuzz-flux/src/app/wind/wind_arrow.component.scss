@@ -1,0 +1,87 @@
+@use "../styles" as *;
+
+// The arrow in the accent, pointing down, drawn on the icons' grid, 24
+// across with a stroke 2 wide (`--unit` is 1 of the 24): a shaft, the
+// chevron moved down it for its head, and a line of wind either side. It
+// turns as the wind does over the sketch's 380 ms, a little past and back.
+:host {
+  --unit: calc(var(--wind-size, 24px) / 24);
+
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--wind-size, 24px);
+  height: var(--wind-size, 24px);
+  color: var(--fz-accent);
+
+  @include transition(
+    rotate,
+    $duration: 380ms,
+    $easing: cubic-bezier(0.3, 1.4, 0.5, 1)
+  );
+}
+
+.shaft,
+.line {
+  position: absolute;
+  width: calc(2 * var(--unit));
+  border-radius: var(--unit);
+  background: currentcolor;
+}
+
+.shaft {
+  top: calc(3 * var(--unit));
+  left: calc(11 * var(--unit));
+  height: calc(17.5 * var(--unit));
+}
+
+.head {
+  --fz-icon-size: var(--wind-size, 24px);
+
+  position: absolute;
+  top: calc(4.5 * var(--unit));
+  left: 0;
+}
+
+// Either side of the arrow's head, clear of it, so one drifts by without
+// touching it.
+.line {
+  top: calc(3 * var(--unit));
+  left: calc(3 * var(--unit));
+  height: calc(7.5 * var(--unit));
+
+  &:last-child {
+    top: calc(5 * var(--unit));
+    left: calc(19 * var(--unit));
+    height: calc(6 * var(--unit));
+  }
+}
+
+// A line of wind drifts the way the arrow points, fading in and out again
+// as one crossing the board does, the second half a drift behind the
+// first. Where the system asks for less motion, the page's own rule ends
+// the drift at once, and the lines rest where they are drawn.
+:host(.drifting) .line {
+  animation: drift 1.8s linear infinite;
+
+  &:last-child {
+    animation-delay: -0.9s;
+  }
+}
+
+@keyframes drift {
+  0% {
+    translate: 0 calc(-5 * var(--unit));
+    opacity: 0;
+  }
+
+  35%,
+  65% {
+    opacity: 1;
+  }
+
+  100% {
+    translate: 0 calc(3 * var(--unit));
+    opacity: 0;
+  }
+}

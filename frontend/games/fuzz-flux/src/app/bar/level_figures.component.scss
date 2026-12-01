@@ -12,8 +12,9 @@
 // compact bar and a rail set them smaller: their gap (`--figures-gap`), the
 // goals' pictures (`--goal-picture`) and the counts (`--count-size`,
 // `--moves-size`). The stars are smaller there too, and larger in the panel
-// (`--stars-size`). A compact bar crowded with them stands each goal's count
-// under its picture (`--goal-direction`).
+// (`--stars-size`), where alone the wind's arrow is larger (`--wind-size`).
+// A compact bar crowded with them stands each goal's count under its
+// picture (`--goal-direction`).
 .figures {
   display: flex;
   flex-direction: var(--figures-direction, row);
@@ -35,29 +36,24 @@
   }
 }
 
-// The wind's arrow in the accent, its moves to turn under it in the muted
-// text. The arrow turns as the wind does over the sketch's 380 ms, a little
-// past and back.
+// A figure's word, small in the muted text, as the wind's moves to turn
+// are.
+.label,
+.turns-in {
+  color: var(--fz-muted);
+  font-size: var(--fz-font-2xs);
+  white-space: nowrap;
+}
+
+// The wind's arrow over its word, or over its moves to turn where it
+// turns, which leave the word no room. The word comes first, as a term
+// does, and is heard first.
 .wind {
   flex-direction: column;
   gap: 2px;
 
-  .way {
-    color: var(--fz-accent);
-
-    fz-icon {
-      @include transition(
-        rotate,
-        $duration: 380ms,
-        $easing: cubic-bezier(0.3, 1.4, 0.5, 1)
-      );
-    }
-  }
-
-  .turns-in {
-    color: var(--fz-muted);
-    font-size: var(--fz-font-2xs);
-    white-space: nowrap;
+  .label {
+    order: 1;
   }
 }
 
@@ -113,11 +109,6 @@
   .count {
     font-size: var(--moves-size, var(--fz-font-xl));
     line-height: 1;
-  }
-
-  .label {
-    color: var(--fz-muted);
-    font-size: var(--fz-font-2xs);
   }
 
   &.low .count {

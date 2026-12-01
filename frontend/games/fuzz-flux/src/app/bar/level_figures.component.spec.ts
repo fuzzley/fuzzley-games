@@ -33,13 +33,6 @@ function withGoals(state: RunState, count: number): RunState {
   };
 }
 
-/** Returns the angle the wind's arrow is turned to, as its style says it. */
-function arrowTurn(): string | undefined {
-  return document
-    .querySelector<HTMLElement>(".way fz-icon")
-    ?.style.getPropertyValue("rotate");
-}
-
 /** Returns the element the figures are rendered in, the component's host. */
 function figuresHost(): HTMLElement | null {
   return document.querySelector(".figures")?.parentElement ?? null;
@@ -61,52 +54,58 @@ describe("LevelFiguresComponent", () => {
     it("shows the way it blows and its moves to turn", async () => {
       await renderFigures(stateOf({ wind: { blows: "right", turnsIn: 3 } }));
 
-      const way = screen.getByText("Wind").nextElementSibling;
+      const way = screen.getByText("wind").nextElementSibling;
       expect([way?.textContent, way?.nextElementSibling?.textContent]).toEqual([
         "right",
         "turns in 3",
       ]);
     });
 
-    it("turns its arrow, which points down, the way it blows", async () => {
+    it("points its arrow, which points down, the way it blows", async () => {
       await renderFigures(stateOf({ wind: { blows: "right", turnsIn: 3 } }));
 
-      expect(document.querySelector(".way fz-icon")).toHaveStyle({
+      expect(document.querySelector("app-wind-arrow")).toHaveStyle({
         rotate: "-90deg",
       });
     });
 
-    it("turns its arrow the short way round as the wind turns, a quarter at a time", async () => {
+    it("turns the arrow it has as the wind turns, so the arrow eases the short way round", async () => {
       const { fixture } = await render(LevelFiguresComponent, {
         inputs: {
           state: stateOf({ wind: { blows: "left", turnsIn: 1 } }),
           pictures: PICTURES,
         },
       });
-      const turns: (string | undefined)[] = [];
 
-      for (const blows of ["down", "right", "up", "left"] as const) {
-        fixture.componentRef.setInput(
-          "state",
-          stateOf({ wind: { blows, turnsIn: 3 } }),
-        );
-        fixture.detectChanges();
-        turns.push(arrowTurn());
-      }
+      fixture.componentRef.setInput(
+        "state",
+        stateOf({ wind: { blows: "up", turnsIn: 3 } }),
+      );
+      fixture.detectChanges();
 
-      expect(turns).toEqual(["0deg", "-90deg", "-180deg", "-270deg"]);
+      // An arrow drawn anew would point up from where one starts, at -180deg.
+      expect(document.querySelector("app-wind-arrow")).toHaveStyle({
+        rotate: "180deg",
+      });
     });
 
-    it("shows no moves to turn for a wind that never does", async () => {
+    it("shows its word under its arrow for a wind that never turns", async () => {
       await renderFigures(stateOf({ wind: { blows: "up", turnsIn: null } }));
 
+      expect(screen.getByText("wind")).not.toHaveClass("fz-visually-hidden");
       expect(screen.queryByText(/turns in/)).not.toBeInTheDocument();
+    });
+
+    it("gives its word's place to the moves to turn, for a wind that does", async () => {
+      await renderFigures(stateOf({ wind: { blows: "up", turnsIn: 2 } }));
+
+      expect(screen.getByText("wind")).toHaveClass("fz-visually-hidden");
     });
 
     it("shows nothing on a level with none", async () => {
       await renderFigures(stateOf());
 
-      expect(screen.queryByText("Wind")).not.toBeInTheDocument();
+      expect(screen.queryByText("wind")).not.toBeInTheDocument();
     });
   });
 
