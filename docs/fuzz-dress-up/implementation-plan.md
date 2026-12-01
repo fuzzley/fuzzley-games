@@ -18,6 +18,9 @@ its look, its sounds and Liana. This file says how to build it:
 - the practices each layer keeps (§8), the checks and budgets (§9), the
   risks (§10), and the finish (§11).
 
+Revised the same day after another engineer's review of it: §12 lists
+each finding, what it changed, and why the few not taken weren't.
+
 Where this file and the design disagree, this file is the newer, and §2
 says why at each point. The build runs by the `multi-agent-build` skill,
 every commit is reviewed by the `commit-review-process` skill, and each
@@ -44,7 +47,8 @@ Paths are relative to `frontend/` unless they start with `docs/`,
   and their code where a call hangs on it: `@fz/phaser/shapes` (its
   commands, `svgOf()`, curves and `dashes()`), `@fz/phaser/scene` (the
   bakes, `paintCommands()`, the canvas textures), `@fz/style/fuzzball`
-  (the faces), `@fz/dev/eslint` (`phaserGameLayers()`' `layered`
+  (the faces), `@fz/phaser/sound` (`SpritePlayer`), `@fz/game-ui/levels`
+  and `@fz/core/levels`, `@fz/dev/eslint` (`phaserGameLayers()`' `layered`
   libraries), `@fz/dev`'s synth, `@fz/ui`'s icons, and `@fz/brick-wall`'s
   package, the one library laid out in a game's layers.
 - Fuzz Flux, the newest game, as built: its workspace, configs, floors and
@@ -68,15 +72,15 @@ Paths are relative to `frontend/` unless they start with `docs/`,
 You set these on 2026-12-01, asking for this plan. Each is written into
 the plan where it acts, and a brief quotes the ones its package touches.
 
-| You asked                                                                                                  | What the plan does                                                                                                                                                                                                                                                                                                                                                                                  | Where        |
-| ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| "well scoped and easy to stop/start phases"                                                                | Five phases. Each ends with its work merged into `main` and pushed, so a stop between phases leaves nothing in flight. Within a phase, packages of 3 to 9 commits, and a work log on its own branch that a new session resumes from at any point                                                                                                                                                    | §5, §6.8, §7 |
-| "The work will be parallelized where possible"                                                             | Four workers at once, five where five are ready. The rules, the art, the motion and the sound run as streams side by side, and a later phase's packages that no player sees run ahead of their phase                                                                                                                                                                                                | §6.2         |
-| "maximize code readability and code quality and code health"                                               | The house's rules quoted in every brief; every commit reviewed; at each gate a health pass by the `simplify` skill and a review of the whole phase by the `code-review` skill; floors near 100% for the rules and the view; mutants on the rules; the design held as an oracle by goldens, figures and pictures; a dedupe pass before the finish                                                    | §6, §8, §9   |
-| "Utilize the existing libs … don't be afraid to extend existing or creating new libs"                      | §3.2 takes what the libraries have. Part 1 extends them: SVG paths in `@fz/phaser/shapes`, painting with no Phaser, keyed tracks and Less motion lifted out of Fuzz Flux, an undo stack, pictures saved and shared, the icons. A new library, `@fz/dress-up`, holds what any dress-up game would mean alike: slots and dyes, wishes judged, gifts, the shelf, the swatches, the chips and the cards | §3           |
-| "place the game in the classic section of the gallery as in development"                                   | The catalog's entry is `category: "classics"` with `inDevelopment: true` from K1, and first goes live at G1                                                                                                                                                                                                                                                                                         | C22, §5.2    |
-| "Merge to main and push the game at reasonable touch points as a demo but don't stop to wait for feedback" | Five gates, G0 to G4, each merged and pushed through `merge-to-main` on your standing word, the next phase starting as soon as it is pushed. What you send back later becomes numbers or a package, never a wait                                                                                                                                                                                    | §6.8         |
-| "Use available skills for code writing, review, and commit/push management"                                | Each brief names its skills (§6.5). Commits by `commit-review-process` with a `commit-reviewer`; packages by `multi-agent-build`; pushes by `merge-to-main`; CI by `github-actions-ci-cd`; the player's words by `player-text`; the gates' passes by `simplify` and `code-review`; the cost by `measure`                                                                                            | §6.5, §6.8   |
+| You asked                                                                                                  | What the plan does                                                                                                                                                                                                                                                                                                                                                                                                           | Where        |
+| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| "well scoped and easy to stop/start phases"                                                                | Five phases. Each ends with its work merged into `main` and pushed, so a stop between phases leaves nothing half-built that a player would see, only later phases' unseen packages, which §7.3 picks up. Within a phase, packages of 3 to 9 commits, and a work log on its own branch that a new session resumes from at any point                                                                                           | §5, §6.8, §7 |
+| "The work will be parallelized where possible"                                                             | Four workers at once, five where five are ready. The rules, the art, the motion and the sound run as streams side by side, and a later phase's packages that no player sees run ahead of their phase                                                                                                                                                                                                                         | §6.2         |
+| "maximize code readability and code quality and code health"                                               | The house's rules quoted in every brief; every commit reviewed; at each gate a health pass by the `simplify` skill and a review of the whole phase by the `code-review` skill; floors near 100% for the rules and the view; mutants on the rules; the design held as an oracle by goldens, figures and pictures; a dedupe pass before the finish                                                                             | §6, §8, §9   |
+| "Utilize the existing libs … don't be afraid to extend existing or creating new libs"                      | §3.2 takes what the libraries have. Part 1 extends them: SVG paths and groups in `@fz/phaser/shapes`, painting with no Phaser, a sound held, keyed tracks and Less motion lifted out of Fuzz Flux, an undo stack, pictures saved and shared, the icons. A new library, `@fz/dress-up`, holds what any dress-up game would mean alike: slots and dyes, wishes judged, gifts, the shelf, the swatches, the chips and the cards | §3           |
+| "place the game in the classic section of the gallery as in development"                                   | The catalog's entry is `category: "classics"` with `inDevelopment: true` from K1, and first goes live at G1                                                                                                                                                                                                                                                                                                                  | C22, §5.2    |
+| "Merge to main and push the game at reasonable touch points as a demo but don't stop to wait for feedback" | Five gates, G0 to G4, each merged and pushed through `merge-to-main` on your standing word, the next phase starting as soon as it is pushed. What you send back later becomes numbers or a package, never a wait                                                                                                                                                                                                             | §6.8         |
+| "Use available skills for code writing, review, and commit/push management"                                | Each brief names its skills (§6.5). Commits by `commit-review-process` with a `commit-reviewer`; packages by `multi-agent-build`; pushes by `merge-to-main`; CI by `github-actions-ci-cd`; the player's words by `player-text`; the gates' passes by `simplify` and `code-review`; the cost by `measure`                                                                                                                     | §6.5, §6.8   |
 
 And the rules you gave for earlier builds, which hold here too: a build
 keeps going through the weekly limit and, if the allowance runs out,
@@ -90,14 +94,15 @@ published as a private page.
 ## 1. Summary
 
 - **Five phases, each ending on `main`.**
-  - **Phase 1, Foundations** (§3.3): about 11 commits in three packages,
+  - **Phase 1, Foundations** (§3.3): about 10 commits in three packages,
     on `house-of-loom-lift`. Pieces any game could use, added to the
     libraries that hold their kind, and two lifted out of Fuzz Flux, which
     adopts them. No game of the house changes how it looks or plays. **G0**
     merges and pushes it alone.
   - **Phase 2, The dressing room** (§5.2): the first toy, whole. Dress a
-    fuzzball in all 89 things, dye anything, hold to charge the fur, Undo,
-    Surprise me, Restart, the sounds, the settings and the bug report.
+    fuzzball in the 53 things a game starts with, the rest shown as gifts
+    to come, dye anything, hold to charge the fur, Undo, Surprise me,
+    Restart, the sounds, the settings and the bug report.
     **G1, Demo 1** puts the game in the Classics, marked "In development".
   - **Phase 3, The house and its rooms** (§5.3): the second toy. The house
     card, the 6 rooms, 60 room things that answer a tap, lights, and
@@ -121,9 +126,11 @@ published as a private page.
   layout function, so the shell and the scene can't disagree on where
   anything is.
 - **The design's art is ported, not redrawn** (C3). It is written as SVG
-  paths. Part 1 teaches `@fz/phaser/shapes` to read a path, so each
-  drawing ports as a list of commands that the scene paints into textures
-  and the page shows as an SVG image on a tile, from one drawing.
+  paths and groups. Part 1 gives `@fz/phaser/shapes` a path in SVG's own
+  words and a group moved, faded or clipped as one, which the canvas
+  paints with its own `Path2D`, so each drawing ports as a list of
+  commands that the scene paints into textures and the page shows as an
+  SVG image on a tile, from one drawing, drawn as the design's files are.
 - **A move is a moment built in advance** (C9), as Fuzz Flux's timeline
   is: a pure function turns a change into every track, effect and sound
   cue at the design's numbers, and the scene samples it. The feel is data,
@@ -139,14 +146,13 @@ published as a private page.
   stand-ins for every drawing, so the scene and the shell are built before
   the art is whole, and each art package replaces its own stand-ins.
 - **No two packages at work at once own one file** (§6.4), and a package
-  a player would see in a pushed game starts only once its phase's gate
-  before it is pushed (C26).
-- **The longest chain** is the art's and the stage's: K1 → K2 → A0 → A1
-  → S1 → U1 → U2 → T1 → Za → G1, 18 commits from K2 to S1 against the
-  look's rules' 11 (D1 → R1), with the motion (V1) and the sound (N1)
-  meeting it at S1. The house and the goals' pure packages run ahead in
-  Phase 2's idle slots.
-- **What it costs:** about 200 commits in 38 packages, besides the
+  a player would see in a pushed game, the scene's included, starts only
+  once the gate before its phase is pushed (C26).
+- **The longest chain** is the art's and the stage's: K1 → K2 → A0 → A1 → S1 →
+  U1 → U2 → T1 → Za → G1, 18 commits from K2 to S1 against the look's rules'
+  12 (D1 → R1), with the motion (V1) and the sound (N1) meeting it at S1. The
+  house and the goals' pure packages run ahead in Phase 2's idle slots.
+- **What it costs:** about 200 commits in 40 packages, besides the
   gates' own. At the last two builds' measured rates, Fuzz Flux's $5.79 a
   commit and Rickashay's $6.99, about $1,160 to $1,400; the last three
   plans ran from on their estimate to half again over, so $1,100 to
@@ -158,25 +164,25 @@ published as a private page.
 
 ```text
 Phase 1, on house-of-loom-lift
-  LS (paths, painting), LM (tracks, Less motion, undo), LU (pictures, icons), side by side ── Q1 ── G0 pushed
+  LS (paths, painting, a held sound), LM (tracks, Less motion, undo), LU (pictures, icons), side by side ── Q1 ── G0 pushed
 
 Phase 2, on house-of-loom: the dressing room
   K1 ── K2 ──┬── D1 ── R1 ─────────────────────────────┐
-             ├── A0 ── A1 ──┬── A2, A3, A4 (also V1) ───┤
+             ├── A0 ── A1 ──┬── A2, A3, A4 (A4 after V1)┤
              ├── V1 ────────┤                          │
-             ├── N1 ────────┴── S1 (after A1, V1, N1) ── U1 (also after R1) ── U2 (also after D2) ── T1 ── Za ── G1 Demo 1
+             ├── N1 ────────┴── S1 (after A1, V1, N1) ── U1 (also after R1) ── U2 (also after D2, A2 to A4) ── T1 ── Za ── G1 Demo 1
              └── D2
-  ahead, as slots free (§6.2): H1 (after R1), A5 (after A1), V2, N2 (after N1), D3, J1 (after H1), J2 (after J1), V3, S2, A6, J3
+  ahead, as slots free (§6.2): H1 (after R1), A5 (after A1), V2, D3, D5, J1 (after H1), J2 (after J1), V3, A6, J3
 
 Phase 3: the house and its rooms
-  H1, A5 ── A6, V2, N2, S2 (after S1, A5, V2) ── U3 (after G1, S2, H1, U2, A6) ── Zb ── G2 Demo 2
+  H1, A5 ── A6, V2; N2 (after G1, N1); S2 (after G1, A5, V2) ── U3 (after S2, H1, U2, A6) ── Zb ── G2 Demo 2
 
 Phase 4: requests, guests and Liana
-  J1 ── J2 ── J3; D3; V3 ── U4 (after G2, J1, J2, J3, D3, V3, N2) ── U5 ── Zc ── G3 Demo 3
+  J1 ── J2 ── J3; D3; D5; V3; S3 (after G2, S2, V3) ── U4 (after G2, S3, J1, J2, J3, D3, V3, N2) ── U5 ── Zc ── G3 Demo 3
 
 Phase 5: finishing
-  U6, U7 (after G3) ── Z1 ──┬── F1 ──┬── Z2 ── G4
-                            └── D4 ──┘
+  U6 (after G3, D5) ── U7 ── Z1 ──┬── F1 ──┬── Z2 ── G4
+                                  └── D4 ──┘
 ```
 
 ---
@@ -189,15 +195,19 @@ Phase 5: finishing
   2026-12-01 (decisions 36 to 43) and your last 7 (46, 48 to 52). This
   plan reopens none of them.
 - **Your rules for this build,** above. No package waits on a question of
-  yours, and no gate waits on your feedback.
+  yours, and no gate waits on your feedback. The one question the build
+  may ask comes before it starts, and only if the reviewers' agent type
+  is missing (§6.1).
 - **§2.3 lists the calls you may want to overturn** before K1 lands. None
   blocks the start. A few, the game's address and its storage keys above
   all, can't change after G1 without losing what players kept.
 
 The orchestrator's first commit on `house-of-loom-lift`, before any
 package starts, adds a line under the design's title that points here and
-says where this plan departs from it (C4, C10, C21), so the design and the
-game never read as disagreeing. It reaches `main` at G0.
+says where this plan departs from it (C10, C21), so the design and the
+game never read as disagreeing. It reaches `main` at G0. The faults this
+plan found in the sketch (§2.4) are fixed in the sketch by the packages
+that port them, each in the same commit as its port (C1).
 
 ### 2.2 The plan's calls
 
@@ -241,29 +251,33 @@ Flux's C12), and `check:layout` measures the buttons themselves.
 `art/` is SVG elements written as text: paths in the full SVG vocabulary
 (`M L H V C S Q T A Z`, absolute and relative), discs, ovals and boxes
 turned about their middles, groups moved and turned, dashed stitches.
-Part 1's LS teaches `@fz/phaser/shapes` to read a path into the commands
-it already has: a filled path becomes polygons, a stroked one round-ended
-lines and dots (`stroke()`'s), a stitch dashes along its outline. Each
-curve is flattened to within a quarter of a device pixel at the scale it
-is drawn at, so a drawing is read at its size and never scaled after. The
-ported art is then one list of commands for two uses: the scene paints it
-into textures (C10), and a tile shows `svgOf()` of it as an image (C15).
-The one path drawn even-odd, the star glasses' frames in `wardrobe.mjs`
-(stars with star-shaped holes), is filled by `keyholeOf(outer, inner)`
-(LS2): one polygon, the hole joined to the outline by a seam of no width,
-so the eyes show through the frames.
+Part 1's LS gives `@fz/phaser/shapes` two commands for them, beside the
+shapes it has: a path, kept in SVG's own words (its `d`, filled by the
+non-zero or the even-odd rule, stroked with round ends and corners and a
+dash where it has one, at an alpha), and a group (commands moved, turned
+and scaled by an SVG transform, laid down as one at an alpha, inside a
+clip). The canvas paints a path with its own `Path2D`, and `svgOf()`
+writes both as SVG does, so each is drawn by the browser exactly as the
+design's files are: no curve is flattened, the star glasses' even-odd
+frames have no seam, a dot drawn as a stroke of no length is one dot, a
+stroke at part alpha shows one alpha at its joints, the fur's patterns
+are clipped to its disc, and a tile's SVG is about the size of the
+design's own (about 1 KB on average, 9 KB at most). The ported art is then one
+list of commands for two uses: the scene paints it into textures (C10),
+and a tile shows `svgOf()` of it as an image (C15). Phaser draws the
+stage as in every game; only what is painted into its textures changes.
 
-**C4. The house's eyes.** The fuzzball is the site's character, so its eyes
-are the house's: `@fz/style/fuzzball`'s faces through
-`@fz/phaser/fuzzball`'s `eyesCommands()`, at the design's place and size
-(`EYES` in `art/doll.mjs`: 22 units apart, 6 above the middle, on a body
-of radius 100). The design's looks map onto the house's faces: at rest
-`rest`, a blink `blink`, glad `happy`, a thing it won't wear `cross`, a
-fright `eep`; the gaze is `lookOffset()`. Liana's eyes are the same faces
-at 120% and 12 units lower, her 3 lashes and cheeks her own. Where the
-house's eyes need an option to sit as the design's do, A1 adds it to
-`eyesCommands()` in a commit of its own, with every other game's frames
-the same pixel for pixel.
+**C4. The design's eyes.** The eyes are `art/doll.mjs`'s `eyes()`, ported
+line for line (A1): `EYES`' place and size (each eye 22 units from the
+middle, 6 above it, 13 by 17, on a body of radius 100), its 7 faces
+(`rest`, `blink`, `happy`, `cross`, `sleepy`, `wide`, `wink`) and its
+gaze. The house's own faces (`@fz/style/fuzzball`'s `eyesOf()`) were the
+first call, and are not used: drawn on a body of this size they sit about
+half as far apart again, are 1.7 times as large and rest looking right,
+so the 7 glasses' lenses, the lashes, Liana's shut lashes and her parity
+with `liana.svg` would all miss them, and placing them as the design's
+would take an option in `@fz/style` that no other game wants. Liana's
+eyes are the same at 120% and 12 units lower (`liana.mjs`).
 
 **C5. Not played in runs.** A dress-up game has no run, no clock and no
 loss, so its `GameService` doesn't extend `RunLifecycle`, and nothing
@@ -311,13 +325,15 @@ part the stage shows (a thing in its dye, a backdrop, a room's walls, a
 room thing) is painted into a canvas texture of its own the first time it
 is shown at a palette and a scale, through `@fz/phaser/scene`'s
 `paintTexture()`, which paints with `paintCommands()` (from
-`@fz/phaser/paint` after LS4) and uploads once, and kept
+`@fz/phaser/paint` after LS2) and uploads once, and kept
 in a cache of the most recent (§9's budget). The fur is the exception,
 since its outline is a function of the charge, which springs between
 levels, and of a cut being trimmed: while its shape moves it is painted
 again each frame into one texture, and held still at rest. The design's
-`body(coat, motion)` is what draws it. F1's trace holds this to the frame
-budget; baking the in-betweens is the fallback (§10).
+`body(coat, motion)` is what draws it. A dye or a pattern soaking up from
+the bottom is the new fur painted over the old inside a group clipped
+below a line that rises, as `look.mjs`'s wipe is. F1's trace holds this
+to the frame budget; baking the in-betweens is the fallback (§10).
 
 **C11. The sounds are rebuilt on the house's synth.** The design's 74
 recipes (`sound/sounds.mjs` on its `synth.mjs`) are written again in
@@ -326,23 +342,39 @@ recipes (`sound/sounds.mjs` on its `synth.mjs`) are written again in
 design puts it, under 3% above 6 kHz, no peak above -3 dBFS, and each
 room's answer under `place` by its loudest 200 ms), and shipped as AAC
 and Ogg through `encodeSprite()`. They play through `@fz/phaser/sound`'s
-`SpritePlayer` and `@fz/core/frame_sounds`' `FrameSounds`. The sound lab
-plays each beside the design's own take. No music (decision 41).
+`SpritePlayer` and `@fz/core/frame_sounds`' `FrameSounds`, the hum of a
+held charge (`charging`, a rise of 1.4 s with no ending of its own) once
+from its start while the finger stays and faded out when it lifts
+(`playWhileHeld()`, LS3), never looped. The sound lab plays each beside
+the design's own take. No music (decision 41).
 
-**C12. The requests and guests are the design's files.** The four sets'
-JSON, `guests.json` and `start.json` are copied into `src/rules/visits/`
-as they are, laid out by Prettier, and a spec holds each equal in content
-to the design's, which it reads through `src/testing/design_files.ts`, as
-Fuzz Flux's levels are held. A change to a request is made in the design's
-`requests/` code first and its JSON written again (C1).
+**C12. The requests and guests are the design's files.** `start.json`, what a
+game starts with (53 things and 54 room things), is copied into
+`src/rules/catalog/` (R1), since the dressing room locks the rest from Demo 1;
+the four sets' JSON and `guests.json` into `src/rules/visits/` (J2). Each is
+copied as it is, laid out by Prettier, and a spec holds each equal in content
+to the design's, which it reads through `src/testing/design_files.ts`, as Fuzz
+Flux's levels are held. The types that read them follow the files' own shape
+(§4.3). A change to a request is made in the design's `requests/` code first
+and its JSON written again (C1).
 
 **C13. Visits open as the house's levels do.** A request opens when the one
 before has a star (decision 12), a guest when the guest before has one,
 and the first of each is open from the start: `@fz/core/levels`'
-`isOpen()`, with "cleared" read as "has a star". A visit's record is its
-most stars. The front door is `@fz/game-ui/levels`' `<fz-levels>`: the 4
-sets and "House guests", each set's note its stars ("23 of 27 stars"), a
-tile's stars its record.
+`isOpen()` over each kind's own list, with "cleared" read as "has a star".
+A visit's record is its most stars. The front door is `@fz/dress-up`'s
+`<fz-visits-card>` (D3), on `<fz-dialog>` and `@fz/style`'s card and tile
+mixins, not `@fz/game-ui/levels`' `<fz-levels>`: the design's card
+(`requests-phone-light`) has a line over its title, numbers the requests
+1 to 36 through their 4 sets and the guests 1 to 6 after them, shows a
+tile's stars and no best, and ends in two buttons (Dressing room, Close)
+where `<fz-levels>` has its own title, one list numbered through, a best
+under each tile and a close button at the top. Bending it would take
+four options no other game uses, against §3.1's bar. The card takes its
+title, its line and its buttons' words, and a row for each set (its
+name, its note, "23 of 27 stars", and each visit's number as the game
+hands it in, its stars and whether it is open), and hands on the chosen
+visit's id.
 
 **C14. One page, its places in its state.** The house card, the dressing
 room, a room and the front door are places in the game's state, kept with
@@ -416,11 +448,11 @@ each at version 1. The bug report's tag `hl1`. The catalog's entry:
 10`, and the design's line, "Dress a fuzzball, decorate its house, and
 grant every visitor's 3 wishes."
 
-**C23. The fences.** `phaserGameLayers({ layered: ["@fz/dress-up"],
-viewAllows: ["@fz/style/fuzzball"] })`, with `exact` off: nothing here is
-certified in one engine and replayed in another, so the rules may use
-ordinary arithmetic. `tools/eslint_config.spec.ts` holds the config, as
-Fuzz Flux's does.
+**C23. The fences.** `phaserGameLayers({ layered: ["@fz/dress-up"] })`, with
+`exact` off: nothing here is certified in one engine and replayed in another,
+so the rules may use ordinary arithmetic. The view needs no `viewAllows`, its
+eyes being the design's (C4). `tools/eslint_config.spec.ts` holds the config,
+as Fuzz Flux's does.
 
 **C24. Liana is a picture in 3 places,** the bar's mark, the house card and
 a gift's corner (decision 49), each `svgOf()` of `src/view/art/liana.ts`
@@ -435,10 +467,18 @@ decorate it between guests.
 **C26. What a demo shows waits for its phase.** A package that changes
 what a player of the pushed game can see or do starts only once the gate
 before its phase is pushed: U3 after G1, U4 and U5 after G2, U6 and U7
-after G3. Packages no player sees (the rules, the view's art and moments,
-the sounds, a scene's new parts not yet wired) run ahead in free slots,
-land on `house-of-loom`, and reach `main` with the next gate, reviewed,
-specced and covered like the rest.
+after G3. So does a package that changes the scene, which every demo
+plays (S2 after G1, S3 after G2), and one whose sounds join the one
+sprite every demo downloads (N2 after G1). Packages no player sees (the
+rules, the view's art and moments, the library's pieces not yet wired)
+run ahead in free slots, land on `house-of-loom`, and reach `main` with the next
+gate, reviewed, specced and covered like the rest. The log keeps a list
+of what landed ahead and which package will call it, which each gate's
+health pass and review are handed (§6.8), so nothing waiting for its
+caller is read as dead, and the phase that wires it reviews it again
+beside its caller. The house's art is a chunk of its own (`ROOM_ART`),
+loaded when the house card or a room first shows, so what lands ahead
+doesn't grow what a demo downloads.
 
 ### 2.3 Calls worth a look before K1
 
@@ -452,10 +492,30 @@ can't be after G1.
    keeping it all and lifting later. You asked for general pieces in
    libraries; the bar in §3.1 keeps it to what knows no fuzzball and no
    room.
-3. **The house's eyes** (C4), not the design's drawn ones. They are near
-   alike; the house's are the site's character.
+3. **The design's eyes** (C4), not the house's. The first draft took the
+   house's, as the site's character; measured on this body they are too
+   large and too far apart for the design's glasses, lashes and Liana.
 4. **The drag built last, and no buzz** (C21).
 5. **Undo not kept across a reload** (C6).
+6. **Lashes take their dye** (§2.4), drawn in its dark shade.
+
+### 2.4 Faults in the sketch, fixed as they are ported
+
+The sketch is the oracle (C1), so a fault in it would be ported as faithfully
+as the rest. These were found reading it beside the code; each is fixed in
+the game and in the sketch in one commit, its outputs written again, and
+named in the commit's body.
+
+- **A swatch dyes a kept slot.** `sketch/room/game.mjs`'s `swatch()` checks
+  no `keeps`, so requests 20, 24, 26 and 35 let a player dye the hat, the
+  fur or the glasses they keep, which the solver (`solve.mjs`) never does
+  and decision 15 ("Its shelf is locked") rules out. R1's `keeps.ts`
+  refuses a dye on a kept slot, and a pattern's second color on kept fur.
+- **Lashes ignore their dye.** `art/wardrobe.mjs` draws `lashes` in the
+  eyes' color, while the rules let them be dyed and count the dye for a
+  wish. Every thing is dyed in 12 colors (the design's own promise), so A2
+  draws them in their dye's dark shade, and `face-lashes.svg` is written
+  again with it.
 
 ---
 
@@ -494,14 +554,14 @@ commit, as `frontend/AGENTS.md` asks.
 
 ### 3.2 Taken as it is
 
-| Library       | Entries                                                                                                                                                                                                                                                                                                               | For                                                                                                                                                                    |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@fz/dev`     | `vite`'s `gameConfig()`; `eslint`'s presets and `phaserGameLayers({ layered, viewAllows })`; `vitest`'s `angularTests()`; `layout`, `chrome`, `screenshots`, `script`, `queue`, `mutants`, `report`; `synth`, `sounds`, `sound-lab`                                                                                   | The workspaces, their fences and floors; `check:layout`; the screenshots; the tools and their arguments; the report's tables; the sounds and the lab                   |
-| `@fz/game-ui` | `game_bar`, `bar_overflow`, `bar_sound`, `settings_drawer`, `help_dialog`, `help_catalog`, `levels`, `play_room`, `viewport`, `breakpoints`, `bug_report`, `debug_menu`, `random`; the `game-frame`, `bar-*` and breakpoint mixins                                                                                    | The bar with Sound, House, How to play and Settings; the drawer; How to play; the front door (C13); away and refocus; the shapes a page takes; the report; the tuning  |
-| `@fz/ui`      | `storage` (`storedSignal()`, `keepSaved()`, `StoredAt`), `announcer`, `dialog`, `confirm`, `on_demand`, `icon`, `theme`, `radio_group`, `capture`                                                                                                                                                                     | What is kept; what changed, said; the cards; New game's question; what loads on demand; the icons; the palette's roles; the swatches; the bug report's picture         |
-| `@fz/phaser`  | `canvas` (`<fz-phaser-canvas>`, `<fz-canvas-cards>`, `boardHostOptions()`, `canvasRoom()`); `scene` (`whenSceneEnds()`, `onContextRestored()`, `onFirstFrame()`, `viewportOf()`, `canvasChanged()`, `bakeTexture()`, `drawCanvasTexture()`, `dynamicTexture()`, `softDisc()`); `shapes`; `fuzzball`; `color`; `sound` | The stage's canvas and its cards; the scene's life; textures painted and kept; the light's discs; the art; the eyes and static's sparks; colors as numbers; the sprite |
-| `@fz/core`    | `random`, `levels`, `turns`, `frame_sounds`, `sound_mix`, `keys`, `json`, `records`, `format`, `math`, `motion`                                                                                                                                                                                                       | Surprise me's draws; visits opened by stars; the effects' pools; sounds once a frame; the mix; shortcuts let by; stored data read back; lists in words; the curves     |
-| `@fz/style`   | tokens; `dialog-card`, `result-card`, `board-card-layer`, `board-card`, `choice-tile`, `help-text`, `setting-fields`, `visually-hidden`, `tap-target`, `canvas-board-host`; `themes`; `fuzzball`; `testing` and `testing/contrast`                                                                                    | The page, the cards and sheets over the stage, the tiles, How to play, Settings, the palettes, the eyes' faces, the contrast spec                                      |
+| Library       | Entries                                                                                                                                                                                                                                                                                                   | For                                                                                                                                                                                     |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@fz/dev`     | `vite`'s `gameConfig()`; `eslint`'s presets and `phaserGameLayers({ layered, viewAllows })`; `vitest`'s `angularTests()`; `layout`, `chrome`, `screenshots`, `script`, `queue`, `mutants`, `report`; `synth`, `sounds`, `sound-lab`                                                                       | The workspaces, their fences and floors; `check:layout`; the screenshots; the tools and their arguments; the report's tables; the sounds and the lab                                    |
+| `@fz/game-ui` | `game_bar`, `bar_overflow`, `bar_sound`, `settings_drawer`, `build_info`, `help_dialog`, `help_catalog`, `play_room`, `viewport`, `breakpoints`, `bug_report`, `debug_menu`, `random`; the `game-frame`, `bar-*` and breakpoint mixins                                                                    | The bar with Sound, House, How to play and Settings; the drawer, with Report a bug and the build's line; How to play; away and refocus; the shapes a page takes; the report; the tuning |
+| `@fz/ui`      | `storage` (`storedSignal()`, `keepSaved()`, `StoredAt`), `announcer`, `dialog`, `confirm`, `on_demand`, `icon`, `theme`, `radio_group`, `capture`                                                                                                                                                         | What is kept; what changed, said; the cards; New game's question; what loads on demand; the icons; the palette's roles; the swatches; the bug report's picture                          |
+| `@fz/phaser`  | `canvas` (`<fz-phaser-canvas>`, `<fz-canvas-cards>`, `boardHostOptions()`, `canvasRoom()`); `scene` (`whenSceneEnds()`, `onContextRestored()`, `onFirstFrame()`, `viewportOf()`, `canvasChanged()`, `bakeTexture()`, `drawCanvasTexture()`, `dynamicTexture()`, `softDisc()`); `shapes`; `color`; `sound` | The stage's canvas and its cards; the scene's life; textures painted and kept; the light's discs; the art; colors as numbers; the sprite                                                |
+| `@fz/core`    | `random`, `levels`, `turns`, `frame_sounds`, `sound_mix`, `keys`, `json`, `records`, `format`, `math`, `motion`                                                                                                                                                                                           | Surprise me's draws; visits opened by stars; the effects' pools; sounds once a frame; the mix; shortcuts let by; stored data read back; lists in words; the curves                      |
+| `@fz/style`   | tokens; `dialog-card`, `result-card`, `board-card-layer`, `board-card`, `choice-tile`, `help-text`, `setting-fields`, `visually-hidden`, `tap-target`, `canvas-board-host`; `themes`; `testing` and `testing/contrast`                                                                                    | The page, the cards and sheets over the stage, the tiles, How to play, Settings, the palettes, the contrast spec                                                                        |
 
 Patterns copied, not imported:
 
@@ -526,46 +586,48 @@ it, and that copy is deleted there. No game of the house changes how it
 looks or plays: each package's last commit retakes the screenshots of the
 games it touched, without `--force`, and none moves.
 
-**LS. SVG paths in `@fz/phaser/shapes`, and painting with no Phaser**
-(after nothing; 4 commits, in `@fz/phaser`):
+**LS. SVG paths in `@fz/phaser/shapes`, painting with no Phaser, and a
+sound held** (after nothing; 3 commits, in `@fz/phaser`):
 
-1. _`shapes/path.ts`'s `pathOutlines(d, at)`:_ an SVG path's outlines,
-   one a subpath, each with whether it closes, read from every command
-   the design writes, absolute and relative (`M L H V C S Q T A Z`, with
-   repeated and implicit commands, a smooth curve's reflected control,
-   and an arc's flags, its radii scaled up where too small, as the SVG
-   specification has it). `at` is an `ArtPlace` (where a drawing's units
-   land: `x`, `y`, `scale`, `turn`), and each curve is flattened to within
-   a quarter of a device pixel at it, through new functions in
-   `shapes/curves.ts` that take a tolerance: a quadratic's, a cubic's,
-   and an elliptical arc's, turned, which `arcPoints()` can't draw. The
-   existing `quadraticPoints()`, `cubicPoints()` and `arcPoints()`, which
-   always draw 8 pieces, stay as they are, so no game's frames move. A
-   command it can't read throws with the path. Its spec has a case for each command and each edge: numbers
-   written as `1.5.5`, `-.5` and `1e-3`, a relative move after `Z`, an
-   arc of zero radius, a path that never closes.
-2. _`fillPath()`, `strokePath()` and `stitchPath()`:_ a path filled
-   (polygons), stroked with round ends and corners (`stroke()`'s lines and
-   dots), and stitched (dashes along its outlines, through a new
-   `dashesAlong(points, dash, gap)` beside `dashes()`). A path whose
-   subpaths make a hole (the even-odd case, C3) is filled with
-   `keyholeOf(outer, inner)`, one polygon joined by a seam of no width.
-   Specs of each, and of the area each covers (`extentOf()`).
-3. _`transformed(command, at)`:_ any command moved, scaled and turned,
-   for the design's turned ovals and boxes and its moved and turned
-   groups. A rectangle or a rounded one turned becomes a polygon; a circle
-   moves its middle. Spec.
-4. _`@fz/phaser/paint`,_ a new entry with no Phaser: `paintCommands()` and
+1. _`shapes/paths.ts`'s `path()` and `group()`:_ two `PaintCommand`s,
+   beside `wash`, so `DrawCommand` and every game's `switch` over it are
+   untouched. A path keeps its `d` as the design writes it, every command
+   absolute and relative, filled by the non-zero or the even-odd rule,
+   stroked with round ends and corners and a dash where it has one, at an
+   alpha. A group holds commands under an SVG transform (`translate`,
+   `rotate`, `scale`, as a matrix), laid down as one at an alpha, inside a
+   clip path where it has one, as SVG's `<g>` with `opacity` and
+   `clip-path` is. `svgOf()` writes each as SVG writes it, a clip as a
+   `<clipPath>` of its own. A path whose `d` holds a command SVG lacks
+   throws with it. Specs of each, and of what `svgOf()` writes.
+2. _`@fz/phaser/paint`,_ a new entry with no Phaser: `paintCommands()` and
    what it paints with, moved out of `scene/paint_canvas.ts`, whose
-   `paintTexture()` imports it from there; and
+   `paintTexture()` imports it from there; a path painted through the
+   canvas's own `Path2D`, a group through the context's transform and
+   clip, and a group at part alpha painted on a scratch canvas and laid
+   down at its alpha, so a stroke's joints, or a shape both filled and
+   stroked, show one alpha as SVG's do; and
    `paintedCanvas(painting, width, height)`, which paints a picture onto a
    new canvas for a shell to save (U6). Making a canvas reads the page,
    so it is no pure entry (`lib/phaser/AGENTS.md`): `src/paint/` gets a
    fence of its own in `lib/phaser/eslint.config.js`, as `src/measure/`
    has, keeping Phaser and every framework out, and
    `PURE_PHASER_ENTRIES` doesn't change. The scene and the shell import
-   it; a game's view, which paints nothing, never needs to. Its spec moved, and `phaser-core`'s lines for
-   `shapes`, `scene` and the new entry.
+   it; a game's view, which paints nothing, never needs to. Its spec
+   moved, with a `Path2D` in the specs' harness that records what it is
+   handed, since jsdom has none; a sheet of paths, groups and clips, each
+   painted on a canvas and written by `svgOf()`, both drawn in headless
+   Chrome through `@fz/dev/chrome` and their pixels compared, by a script
+   kept on the log's branch (`checks/`) that Q1 runs again, its table in
+   the commit's body; and `phaser-core`'s lines for `shapes`, `scene` and
+   the new entry.
+3. _`SpritePlayer`'s `playWhileHeld(name, held)`,_ in `@fz/phaser/sound`:
+   a sound played once from its start while it is held, called each frame
+   as `hold()` is, and faded out over a few milliseconds when let go
+   before its end, for a sound that rises with no ending of its own (the
+   fur's `charging`, C11). `hold()`, which loops, stays as it is, so no
+   game sounds different. Its spec beside `hold()`'s, and `phaser-core`'s
+   line for `sound`.
 
 **LM. Keyed tracks, Less motion and an undo stack** (after nothing; 4
 commits):
@@ -632,7 +694,8 @@ commits):
 Flux's timeline and settings specs pass unchanged; its screenshots
 retaken without `--force` move no image; LM3's drawer check, copied from
 the log's branch and run again at the tip, finds the drawer the same;
-LU2's sheet, run again, shows every new icon; the main and scene chunks
+LU2's sheet, run again, shows every new icon; LS2's sheet, run again,
+finds each path painted as `svgOf()` writes it; the main and scene chunks
 of every game are within 1% of `main`'s. Then **G0** (§6.8).
 
 ### 3.4 `@fz/dress-up`, the new library
@@ -657,7 +720,8 @@ lib/dress-up/src/
   app/       shelf/         <fz-shelf>: the tabs, the parts, the paged tiles with Nothing, worn, locked and style marks
              swatches/      <fz-swatches>: the dyes as a radio group, each named, the one in use marked
              wishes/        <fz-wish-chips>: 3 chips, each granted or not, a secret one hinted
-             visit/         <fz-visit-arrival> and <fz-visit-result>: the sheets a visit opens and ends with
+             visit/         <fz-visit-arrival> and <fz-visit-result>: the sheets a visit opens and ends with;
+                            <fz-visits-card>: the visits by kind, each open by its stars, chosen by id
              album/         <fz-album>: the looks kept, worn, deleted
              picture/       <fz-picture-card>: a picture shown, saved and shared
   testing/   the specs' helpers: a catalog of made-up things, slots and wishes
@@ -688,6 +752,8 @@ lib/dress-up/src/
   `byStart()`, which mean the same in both games.
 - **`@fz/style/fuzzball`'s fur:** the house's one cut, combed by static.
   The design's 12 cuts at 4 levels are this game's (A1).
+- **`@fz/style/fuzzball`'s eyes:** sized and placed for the house's own
+  fuzzball, not this body; the design's are this game's (C4).
 - **The decoration's mixins** (C17): the felt patch is this game's look.
   Z1 asks whether any of it reads as the house's.
 - **Sudoku's undo,** kept in its own rules: Z1 asks whether it moves onto
@@ -705,22 +771,23 @@ lib/dress-up/src/
 games/house-of-loom/src/
   rules/
     catalog/      dyes.ts, styles.ts, slots.ts, cuts.ts, patterns.ts, charges.ts, wardrobe.ts (89 things),
-                  spots.ts, room_things.ts (60), rooms.ts (6)
+                  start.json and start.ts (what a game starts with), spots.ts, room_things.ts (60), rooms.ts (6)
     look/         look.ts, wear.ts, fur.ts, keeps.ts, restart.ts, look_words.ts, saved_look.ts
     house/        decor.ts, decorate.ts, lights.ts, guest_room.ts, decor_words.ts, saved_house.ts
     judge/        look_wishes.ts, room_wishes.ts, minds.ts
-    visits/       sets.ts, requests.ts, guests.ts, <set>.json, guests.json, start.json, progress.ts, gifts.ts,
-                  liana_says.ts, saved_progress.ts, golden/ (judged.json, golden.spec.ts)
+    visits/       sets.ts, requests.ts, guests.ts, <set>.json, guests.json, progress.ts, gifts.ts,
+                  liana_says.ts, saved_progress.ts, golden/ (judged.json, golden.spec.ts), every_visit/ (the solver's specs)
     game/         game.ts (the whole state), change.ts (what a tap changed), act.ts (each tap's rules)
   view/
     colors/       palette.ts, dyes.ts, deepen.ts, rim.ts, contrast.spec.ts
     art/          kit.ts, doll.ts (cuts, charge, patterns, rim), eyes.ts, sparks.ts, liana.ts,
                   wardrobe/<slot>.ts, backdrops.ts, room/ (plan.ts, walls.ts, floors.ts, windows.ts, wall.ts,
-                  above.ts, rugs.ts, furniture.ts, corner.ts, lights.ts), house_card.ts, plates.ts, things.ts
-                  (every drawing by id, stand-ins listed in STAND_INS), felt.ts (the trim's and the wave's shapes)
+                  above.ts, rugs.ts, furniture.ts, corner.ts, lights.ts, room_art.ts), house_card.ts, plates.ts,
+                  things.ts (the wardrobe's drawings by id; room_art.ts the house's, a chunk of its own; stand-ins
+                  listed in STAND_INS), felt.ts (the trim's and the wave's shapes)
     stage/        stage_layout.ts, stage_drawing.ts (a stage at rest, for the picture and a tile)
     moment/       feel.ts (FeelTuning), moment.ts (the types), easing.ts, build.ts (momentOf), sample.ts, tracks/, effects/,
-                  less_motion.ts, dressing/, room/, visits/, idle.ts
+                  less_motion.ts, dressing/, room/, visits/, idle.ts, benchmarks/
     sounds/       sounds.ts (SOUND_NAMES), cues.ts, slot_notes.ts
     words/        announce.ts
     debug/        tuning_menu.ts
@@ -730,8 +797,8 @@ games/house-of-loom/src/
                   house/, room/, front_door/, visit/, album/, picture/, settings/, help/ (entries/), bug_report/,
                   debug/, styles/ (_felt.scss), tokens.ts, app.component.*
   testing/        looks.ts, rooms.ts, design_files.ts, dice.ts, solver.ts, report_api.ts, script_api.ts,
-                  kept_game.ts, screenshot_api.ts
-tools/            build-sounds.mjs, sound-lab.ts, art-parity.mjs, report-visits.mjs, check-layout.mjs,
+                  kept_game.ts, screenshot_api.ts, kept/ (a game each gate's build kept, G1 to G3)
+tools/            design_folder.mjs, build-sounds.mjs, sound-lab.ts, art-parity.mjs, report-visits.mjs, check-layout.mjs,
                   capture-screenshots.mjs, stored_game.mjs, eslint_config.spec.ts
 docs/fuzz-dress-up/sketch/golden.mjs   the judge's goldens, written by the sketch's own judge (J1)
 ```
@@ -755,9 +822,10 @@ docs/fuzz-dress-up/sketch/golden.mjs   the judge's goldens, written by the sketc
   to front in the spots' order.
 - **`stageLayout()`** (C18) fits the stage into the room the page leaves
   it and gives every place in CSS pixels and in device pixels, whole
-  device pixels at the stage's edge. The scene multiplies the design's
-  units by its scale through `ArtPlace` (LS); the shell places its buttons
-  in CSS pixels; nothing else converts.
+  device pixels at the stage's edge. The scene places a drawing in the
+  design's units by a group's transform (LS1), its scale in device pixels
+  to a unit; the shell places its buttons in CSS pixels; nothing else
+  converts.
 - **A clinger sticks at one of 8 places** (`CLING_SPOTS`: an angle, a
   distance as a share of the radius, a turn), filled in order, each kind
   once.
@@ -770,9 +838,10 @@ satisfies`): `DYE_IDS` (12), `STYLE_IDS` (8), `SLOT_IDS` (`fur`, `face`,
   (12), `PATTERN_IDS` (6), `CHARGES` (Sleek, Soft, Fluffy, Frizzy),
   `THING_IDS` (the 62 worn things), `BACKDROP_IDS` (9), `SPOT_IDS` (8),
   `ROOM_THING_IDS` (60), `ROOM_IDS` (6). Each thing's record (its slot or
-  spot, its styles, its own dye, and for a hat whether it presses the fur,
-  for a room thing its answer) is data the catalog packages fill, typed
-  here.
+  spot, its styles, its own dye, for a hat whether it presses the fur, for
+  a hat whether it is `fitted`, drawn at its size rather than grown as
+  `wardrobe.mjs`'s `grown()` grows the rest, and for a room thing its
+  answer) is data the catalog packages fill, typed here.
 - **`Look`:** cut, dye, pattern and its second dye, charge (0 to 3), one
   `Worn` (`{ id, dye? }`) for each of hat, glasses, neck, face and seat,
   the clingers in their places, and the backdrop: one of the 9, or a room
@@ -780,12 +849,14 @@ satisfies`): `DYE_IDS` (12), `STYLE_IDS` (8), `SLOT_IDS` (`fur`, `face`,
   `undefined`.
 - **`Decor`:** a `Placed` (`{ id, dye?, lit? }`) for each spot, walls and
   floor always. **`House`:** a `Decor` a room.
-- **The wishes:** `LookWish`, the sketch's 31 kinds and `secret`, a union
-  by `kind`; `RoomWish`, its 8, by `ask`. Each carries the words its chip
-  reads, from the JSON.
-- **`Visit`:** a request or a guest (`kind`), its number, id, name, what it
-  says, the look it arrives in, what it keeps, its photo, its 3 wishes,
-  its gift and its thanks.
+- **The wishes, in the JSON's own shape:** a visit's wish is its words and
+  its wish (`{ words, wish }`), and a secret one adds `secret: true` and
+  its `hint`; `LookWish` is the sketch's 31 kinds, a union by `kind`, and
+  `RoomWish` its 8, by `ask`. A gift is `{ kind, id, name }`, its `kind` a
+  thing (`item`) or a room thing (`room`).
+- **`Visit`:** a request or a guest, its number, id, name, what it says,
+  the look it arrives in, what it keeps, its photo, its 3 wishes, its gift
+  and its thanks, read from the sets' JSON and `guests.json` as they are.
 - **`Game`:** the place (the house card, the dressing room, a room, the
   front door), the look, the house, the visit in play and what it arrived
   in, the open shelf and part, Undo's steps for the look and for each
@@ -820,11 +891,17 @@ satisfies`): `DYE_IDS` (12), `STYLE_IDS` (8), `SLOT_IDS` (`fur`, `face`,
   or the room and the fuzzball in it, the palette's stage colors, Less
   motion, the layout.
 - **`SOUND_NAMES`:** the design's 74, an `as const` list, so the art, the
-  moments, the scene and the sound script can't disagree.
-- **`THING_ART`:** every drawing by id, a record over every catalog id,
-  whole from K2: a drawing whose package hasn't landed is a stand-in (a
-  labelled felt square at the thing's view box), listed in `STAND_INS`,
-  which each art package takes its ids off.
+  moments, the scene and the sound script can't disagree. Until N2 lands,
+  the sound script lists the 33 not yet made in `UNMADE`, as the art's
+  stand-ins are listed, and its spec holds the sprite to every name but
+  those; N2 empties the list and deletes it.
+- **`THING_ART` and `ROOM_ART`:** every drawing by id, the wardrobe's and
+  the house's, each a record over its catalog's ids, whole from K2: a
+  drawing whose package hasn't landed is a stand-in (a labelled felt
+  square at the thing's view box), listed in `STAND_INS`, which each art
+  package takes its ids off. `ROOM_ART` is a module of its own, which the
+  shell and the scene load by `import()` when the house card or a room
+  first shows (C26).
 - **`src/testing/looks.ts` and `rooms.ts`:** a look or a room from short
   text, as the sketch's `lookOf(short)`, so a spec reads as the design
   does.
@@ -860,7 +937,7 @@ satisfies`): `DYE_IDS` (12), `STYLE_IDS` (8), `SLOT_IDS` (`fur`, `face`,
   above all, rather than failing, as `frontend/games/AGENTS.md` asks. A
   field added later is read as optional with a default; any other change
   of shape takes a new version.
-- **What is owned is worked out, never kept:** `start.json` and each gift
+- **What is owned is worked out, never kept:** `start.json` (R1) and each gift
   of a visit with a star (`@fz/dress-up/rules/owned`).
 - **The bug report keeps `house-of-loom-game` and the progress,** so a
   reported game loads back exactly at `?debug`.
@@ -900,17 +977,19 @@ bar has no House button yet.
 
 **K1. The workspaces and the catalog's entry** (after G0; 4 commits):
 
-1. `games/house-of-loom/`, a copy of Fuzz Flux's workspace. Here the
-   plan departs from `frontend/games/AGENTS.md`, which starts a game as a
-   copy of Minesweeper, or of Snake for a board drawn with Phaser: Fuzz
-   Flux is the newest game on Phaser, with the layers, the `sim` project
-   and Less motion this game needs, and its timeline and settings are
-   what LM lifts and this game builds on, so it is the closer copy. The
-   commit's body says so, and the rule's search for the copied game's
-   name, every list of the games among them, still holds. Its configs, the fences of C23, three
-   Vitest projects (`pure` for the rules, the view, the helpers and the
-   tools; `sim` for the judge's goldens and the solver; `dom` for the
-   scene and the shell) with §9's floors, `tools/eslint_config.spec.ts`,
+1. `games/house-of-loom/`, a copy of Fuzz Flux's workspace. Here the plan
+   departs from `frontend/games/AGENTS.md`, which starts a game as a copy of
+   Minesweeper, or of Snake for a board drawn with Phaser: Fuzz Flux is the
+   newest game on Phaser, with the layers, the `sim` project and Less motion
+   this game needs, and its timeline and settings are what LM lifts and this
+   game builds on, so it is the closer copy. The commit's body says so, and
+   the rule's search for the copied game's name, every list of the games among
+   them, still holds. Its configs, the fences of C23, three Vitest projects
+   (`pure` for the rules, the view, the helpers and the tools; `sim` for the
+   judge's goldens, the solver and the benchmarks, its folders named now,
+   before anything is in them: `src/rules/visits/golden`,
+   `src/rules/visits/every_visit` and `src/**/benchmarks`; `dom` for the scene
+   and the shell) with §9's floors, `tools/eslint_config.spec.ts`,
    `gameConfig({ port: 9009, name: "Liana's House of Loom" })`, and a page
    that names the game.
 2. `lib/dress-up/`, laid out as `@fz/brick-wall` is (§3.4): its
@@ -933,11 +1012,15 @@ bar has no House button yet.
 2. `rules/look/look.ts`, `rules/house/decor.ts`, the wishes' unions in
    `rules/judge/`, `Visit`, `Game` and `Change`.
 3. The view's: `FeelTuning` at `FEEL`'s numbers, `Moment` and its sampled
-   records, `StageView`, `SOUND_NAMES`.
-4. `view/art/things.ts`: `THING_ART` with every drawing a stand-in, and
-   the room plan's boxes (`view/art/room/plan.ts`, from
-   `art/room-plan.mjs`), since the layout, the art and the moments all
-   place by them.
+   records, `StageView`, `SOUND_NAMES`, and `STAGE_LAYERS`
+   (`view/stage/stage_layers.ts`), the stage back to front as
+   `look.mjs`'s `dollSvg()` and `stageSvg()` order it, written once for
+   the picture's drawing (A4) and the scene's layers (S1), with a spec
+   that holds it to the design's order.
+4. `view/art/things.ts` and `room/room_art.ts`: `THING_ART` and `ROOM_ART`
+   with every drawing a stand-in, and the room plan's boxes
+   (`view/art/room/plan.ts`, from `art/room-plan.mjs`), since the layout, the
+   art and the moments all place by them.
 5. `src/testing/looks.ts` and `rooms.ts`, each with a spec.
 
 **D1. Slots, spots, owned and Surprise me, in `@fz/dress-up`** (after K2;
@@ -957,30 +1040,39 @@ bar has no House button yet.
 5. `rules/album.ts`: looks kept, at most N, newest first; one deleted.
    Mutants over the package (§6.6).
 
-**R1. The look's rules** (after D1; 6 commits):
+**R1. The look's rules** (after D1; 7 commits):
 
 1. `catalog/wardrobe.ts`, `cuts.ts`, `patterns.ts`, `charges.ts`: the 89
    things as data, each the design's slot, styles, own dye and, for a hat,
-   whether it presses the fur (from `art/wardrobe.mjs`, `art/doll.mjs`,
-   `art/backdrops.mjs`), and a spec that the counts are the design's (16
-   hats, 15 clingers and the rest; 10 to 14 things a style).
-2. `look/wear.ts` on D1: a tile tapped puts a thing on or, worn, takes it
+   whether it presses the fur and whether it is `fitted` (from
+   `art/wardrobe.mjs`, `art/doll.mjs`, `art/backdrops.mjs`), and a spec
+   that the counts are the design's (16 hats, 15 clingers and the rest; 10
+   to 14 things a style).
+2. `catalog/start.json`, the design's `requests/start.json` copied (C12),
+   and `start.ts`, which reads it; `src/testing/design_files.ts`, which
+   reads a file of `docs/fuzz-dress-up/` for a spec and is the one place
+   the game's specs name that folder, with its own spec; and the spec that
+   holds the copy equal to the design's. The dressing room locks what it
+   doesn't hold from Demo 1 (U2).
+3. `look/wear.ts` on D1: a tile tapped puts a thing on or, worn, takes it
    off; Nothing empties a slot; a swatch dyes what the open shelf has on,
    or the pattern's second color; a clinger sticks in the next place and
    Shake off sends every one away.
-3. `look/fur.ts`: a cut, a color, a pattern and its second color; the
+4. `look/fur.ts`: a cut, a color, a pattern and its second color; the
    charge stepped a level (by a tile, by Enter or C, by a hold's level),
    with a hold's let-go springing to the nearest level.
-4. `look/keeps.ts` and `restart.ts`: what a request keeps refuses a change
-   (decision 15); Restart takes off what is worn and what clings and
-   leaves the fur and the backdrop, or in a request puts the fuzzball back
-   as it arrived (decision 16); Undo's steps through `@fz/core/undo`, 40
-   deep, covering Surprise me and Restart.
-5. `look/look_words.ts`: the stage's line ("A violet fuzzball, wearing:
+5. `look/keeps.ts` and `restart.ts`: what a request keeps refuses a change
+   (decision 15), a swatch's dye on it included, and a pattern's second
+   color on kept fur, which the sketch's `swatch()` lets by: fixed there
+   in the same commit (§2.4); Restart takes off what is worn and what
+   clings and leaves the fur and the backdrop, or in a request puts the
+   fuzzball back as it arrived (decision 16); Undo's steps through
+   `@fz/core/undo`, 40 deep, covering Surprise me and Restart.
+6. `look/look_words.ts`: the stage's line ("A violet fuzzball, wearing:
    crown, round glasses, bow tie.", decision and the design's
    Accessibility), and `saved_look.ts`, which drops an id the catalog
    lacks.
-6. `game/`'s dressing-room half: `Game` begun, a tap played to a `Change`,
+7. `game/`'s dressing-room half: `Game` begun, a tap played to a `Change`,
    kept as it changes. Mutants over `look/` (§6.6).
 
 **A0. The colors and the felt** (after K2; 4 commits):
@@ -1006,46 +1098,60 @@ bar has no House button yet.
 **A1. The kit, the fuzzball and Liana** (after A0, LS; 7 commits):
 
 1. `tools/art-parity.mjs`: each drawing the port makes, written by
-   `svgOf()`, beside the design's file in `docs/fuzz-dress-up/art/svg/`,
+   `svgOf()`, beside the design's file in `docs/fuzz-dress-up/art/svg/`
+   (the folder named once for the scripts, in `tools/design_folder.mjs`),
    both drawn in headless Chrome (`@fz/dev/chrome`) at 256 px on the
    design's dark palette, with the share of their pixels that differ by
    more than §9's threshold; a table to the console and a contact sheet
    to a folder outside the repository, waiting its turn in the queue
    (`waitForTurn()`). Its spec runs its logic on two made-up SVGs.
-2. `view/art/kit.ts`: the design's kit on LS's builders, each a function
-   of the same name and arguments, so a drawing ports line for line:
-   `shape`, `stroke`, `stitch`, `disc`, `oval`, `box`, `group`, `star`,
-   `pom`, `button`, `flower`, `bow`, `polar`, `mix`.
+2. `view/art/kit.ts`: the design's kit on LS's `path()` and `group()`,
+   each a function of the same name and arguments, so a drawing ports
+   line for line: `shape`, `stroke`, `stitch`, `disc`, `oval`, `box`,
+   `group`, `star`, `pom`, `button`, `flower`, `bow`, `polar`, `mix`;
+   an `opacity` the design writes on an element is a group's alpha, so
+   a stroke or a shape filled and stroked shows it once (LS2).
 3. `doll.ts`: the body and the 12 cuts at the 4 charges and any charge
    between two (`furOf()`), a cut pressed under a hat.
-4. The 6 patterns in a second dye, and the rim, following the dye at the
-   fur's edge (decision 51's last paragraph).
-5. `eyes.ts` (C4), and `sparks.ts`, static's sparks about Frizzy fur.
+4. The 6 patterns in a second dye, `stripes`, `patch` and `dipped`
+   inside a group clipped to the disc as `doll.mjs` clips them, and the
+   rim, following the dye at the fur's edge, `dipped`'s lower rim clipped
+   as the design's is (decision 51's last paragraph).
+5. `eyes.ts`, the design's eyes and their 7 faces (C4), and `sparks.ts`,
+   static's sparks about Frizzy fur.
 6. `liana.ts`: Liana whole and as her mark (decision 49), drawn once in
    each mode.
 7. The parity table for the 12 cuts and Liana, each within §9's bound, in
    the commit's body; `STAND_INS` loses the cuts.
 
 **A2. Faces, hats and glasses** (after A1; 4 commits): `wardrobe/face.ts`
-(7), `hats.ts` (16, each with the box it covers and how far it presses
-the fur), `glasses.ts` (7, the star glasses' frames by `keyholeOf()`,
-C3), with their parity tables, and off `STAND_INS`.
+(7, the lashes in their dye's dark shade, with the sketch's
+`wardrobe.mjs` and `face-lashes.svg` changed in the same commit, §2.4),
+`hats.ts` (16, each with the box it covers and how far it presses the
+fur), `glasses.ts` (7, the star glasses' frames filled even-odd and
+stroked, C3), and `wardrobe.mjs`'s `grown()`: every hat not `fitted`
+drawn 1.2 times its size about (0, -70), and every pair of glasses 1.12
+times about (0, -6), its view box grown with it. Their parity tables,
+and off `STAND_INS`.
 
 **A3. Necks, clingers and seats** (after A1; 4 commits): `wardrobe/neck.ts`
 (9, a cape's part behind the fur apart from its front), `clingers.ts`
-(15), `seats.ts` (8, the fuzzball sitting in or on each), with their
-parity tables, and off `STAND_INS`.
+(15), `seats.ts` (8, the fuzzball sitting in or on each, each seat's part
+behind the fuzzball apart from its part in front, as `look.mjs` draws
+them: the cloud, the flowerpot, the swim ring and the cauldron hold it
+inside them), with their parity tables, and off `STAND_INS`.
 
-**A4. Backdrops, the plates and the stage at rest** (after A1, V1; 4
-commits): `backdrops.ts`, the 9 at dusk in a dark palette and by day in a
-light one, Party's confetti, and the Plain backdrop deepened behind white
-fur; `plates.ts`, a tile's plate deepened behind a white thing shown alone
+**A4. Backdrops, the plates and the stage at rest** (after A1, V1; 4 commits):
+`backdrops.ts`, the 9 at dusk in a dark palette and by day in a light one,
+Party's confetti, and the Plain backdrop deepened behind white fur;
+`plates.ts`, a tile's plate deepened behind a white thing shown alone
 (decision 42); parity, and off `STAND_INS`. Then
-`view/stage/stage_drawing.ts`: a stage at rest as one list of commands,
-the backdrop or a room, the fuzzball and what it wears, placed by
-`stageLayout()`, for the picture (U6) and a room's tile on the house card
-(U3); drawn through `THING_ART`, so it shows stand-ins until A5 and A6
-land.
+`view/stage/stage_drawing.ts`: a stage at rest as one list of commands, the
+backdrop or a room, the fuzzball and what it wears in `STAGE_LAYERS`' order
+(K2), placed by `stageLayout()` and clipped to the stage's round corners as
+`look.mjs` clips it, for the picture (U6) and a room's tile on the house card
+(U3); drawn through `THING_ART` and `ROOM_ART`, so it shows stand-ins until A5
+and A6 land.
 
 **V1. The stage's layout and the dressing room's moments** (after K2, LM;
 8 commits), each moment at `FeelTuning`'s numbers, built by `momentOf()`
@@ -1089,14 +1195,19 @@ from a `Change`:
    a small room) and the interface's 7.
 2. Wearing's 13, each slot on its note (hat C5, neck D5, glasses E5, seat
    G4, face A5).
-3. The fur's 9, and `hop`.
+3. The fur's 9, and `hop`: `charging` as the design makes it, a rise of
+   1.4 s with no ending of its own, played once while held and faded at
+   let-go (C11), never looped.
 4. The picture's and the looks' 5, and the wish ladder's 6 (`wish-1` to
    `wish-3`, `wish-off`, `dislike`, `perfect`), which the goals use in
    Phase 4 but whose tune is the dressing room's.
 5. The sprite written and encoded by `encodeSprite()` into
-   `src/scene/sounds/`; `tools/build-sounds.spec.ts`, which holds the
-   sprite to `SOUND_NAMES` and each sound to `sound/measures.md`; and
-   `tools/sound-lab.ts`, every sound beside the design's take. The
+   `src/scene/sounds/`, with its WAV's digest (`sprite.wav.sha256`), as
+   Fuzz Flux's is, so CI holds the committed sprite to its recipes with no
+   `ffmpeg`; `tools/build-sounds.spec.ts`, which holds the sprite to every
+   name of `SOUND_NAMES` but the 33 in `UNMADE` (§4.4) and each sound to
+   `sound/measures.md`; and `tools/sound-lab.ts`, every sound beside the
+   design's take. The
    design's reels stay in `docs/fuzz-dress-up/sound/reels/`.
 
 **D2. The shelf and the swatches, in `@fz/dress-up`** (after K2, LU; 5
@@ -1123,21 +1234,25 @@ commits), each in `dom`, by role:
    shell (the stage's view, each moment, the palette, the layout, Less
    motion, sound, pictures), letting go of all it holds in
    `whenSceneEnds()`, ready at its first frame.
-2. `layers.ts`: the stage back to front, as `art/look.mjs`'s `dollSvg()`
-   orders it: backdrop, seat, a cape's back, the body and fur, the
-   pattern, the face, the eyes, the neck, the glasses, the hat, the
-   clingers, the effects, the flash.
+2. `layers.ts`: the scene's layers in `STAGE_LAYERS`' order (K2), as
+   `art/look.mjs` draws them: the backdrop, the shadow on the ground, the
+   seat's back, a cape's back, the body and its fur with its pattern, the
+   neck, the eyes, the face, the glasses, the hat, the clingers, static's
+   sparks, the seat's front (so the fuzzball sits inside a cloud, a pot, a
+   swim ring or a cauldron), then the effects and the flash.
 3. `textures.ts`: each part painted into a texture of its own at its
    palette and scale, kept in a cache of the most recent and let go past
    §9's budget, painted again after a lost context (C10).
 4. `fur_texture.ts`: the fur painted again each frame its shape moves and
-   held still at rest (C10).
+   held still at rest; a dye or a pattern soaking up, the new fur painted
+   over the old inside a group clipped below its rising line (C10).
 5. `eyes.ts` and the moment's sampling: each part placed, scaled, turned,
    squashed and faded from the moment's records; the eyes' faces and gaze.
 6. `effects/`: fluff, rings, crackle and sparks in `@fz/core/turns`'
    pools; the flash's disc (`softDisc()`), once and never in a series.
 7. `sounds/`: the cues through `SpritePlayer` and `FrameSounds`, as their
-   times pass, following Sound.
+   times pass, following Sound; a hold's `charging` through
+   `playWhileHeld()` (LS3).
 
 **U1. The game, the bar and the stage in the page** (after S1, R1, LM; 6
 commits):
@@ -1164,33 +1279,41 @@ commits):
    add theirs to it. Looking away (C5) lets go of a hold and lands any
    moment at once.
 
-**U2. The dressing room's shelves** (after U1, D2; 6 commits):
+**U2. The dressing room's shelves** (after U1, D2, A2, A3, A4; 6 commits),
+waiting on the wardrobe's art so its plates (A4), its look against the
+mocks and its tiles' budget (§9) are of the real drawings, not stand-ins:
 
 1. `shelves/`: the 7 tabs and their parts (Fur: Cut, Color, Pattern,
    Static; Face; Hats; Glasses; Neck; Clingers, with Shake off; Scene:
    Seat, Backdrop) on `<fz-shelf>`, what is owned open and the rest
-   locked.
+   locked (`start.json`, R1).
 2. `pictures/`: each tile's picture (C15), made when its page shows and
-   kept, on a plate deepened behind a white thing; the art's module loaded
-   by `import()`, so it is a chunk of its own the shelf and the scene
-   share (§9's bundle).
+   kept, on a plate deepened behind a white thing (`plates.ts`, A4); the
+   art's module loaded by `import()`, so it is a chunk of its own the
+   shelf and the scene share (§9's bundle); the spec that holds a tile to
+   §9's 16 KB and a page of 12 to its 8 ms.
 3. The swatches (`<fz-swatches>`) dyeing what the open shelf has on, the
    pattern's second color under Pattern; the Static shelf's 4 tiles.
-4. `settings/`: Less motion (LM3) and Sound in the settings drawer; New
-   game, which asks first (`ConfirmService.ask()`) and keeps nothing.
+4. `settings/`, as Fuzz Flux's: in `<fz-settings-drawer>` (which brings
+   Report a bug and the build's line itself), its own `<fz-announcer />`
+   for the drawer's live region, Less motion (LM3), Sound, and the
+   palettes (`<fz-theme-picker />`); New game, which asks first
+   (`ConfirmService.ask()`) and keeps nothing.
 5. `help/`: How to play, loaded on demand, with the design's first two
-   lines; `bug_report/`, the game as kept; `debug/` at `?debug`, the
-   tuning panel of every `FeelTuning` number (`view/debug/tuning_menu.ts`,
-   each number's name, step and range, on `createTuning()`, with its
-   spec, as Fuzz Flux's `tuning_menu.spec.ts`), and every thing owned.
+   lines; `bug_report/`, the game as kept, checked end to end by
+   `node tools/check-report.mjs house-of-loom`, its figures in the
+   commit's body; `debug/` at `?debug`, with `<fz-bug-report-loader>`,
+   the tuning panel of every `FeelTuning` number
+   (`view/debug/tuning_menu.ts`, each number's name, step and range, on
+   `createTuning()`, with its spec, as Fuzz Flux's
+   `tuning_menu.spec.ts`), and every thing owned.
 6. Each shelf, tile and swatch looked at in Chrome at 390 × 844 and 1280
    × 800 in a light and a dark palette, against the design's mocks
    (`room-phone-dark`, `fur-cut-phone-light`, `fur-color-phone-dark`,
    `fur-static-phone-dark`, `scene-phone-dark`, `room-wide-dark`), what it
    saw in its report.
 
-**T1. Checks in a browser, and the screenshots** (after U2, A2, A3, A4;
-4 commits):
+**T1. Checks in a browser, and the screenshots** (after U2; 4 commits):
 
 1. `tools/check-layout.mjs` on `@fz/dev/layout`, over a stored game
    (`tools/stored_game.mjs`, `src/testing/kept_game.ts`), at every shape:
@@ -1244,8 +1367,12 @@ a quiet pattern, deepened behind a white thing or fuzzball; `windows.ts`
 **A6. Rugs, furniture, corners, lights and the house card** (after A5;
 5 commits): from `art/decor-floor.mjs`: `rugs.ts` (7), `furniture.ts`
 (11), `corner.ts` (9); `lights.ts`, a lit lamp's 2 flat discs; and
-`house_card.ts`, the cutaway's walls, roof and door, from the design's
-`house-*.svg` files. Parity, and off `STAND_INS`.
+`house_card.ts`, the cutaway's walls, roof, chimney and door, from the
+sketch's `sketch/room/screen.mjs` (`doorSvg()` and the card's roof), which
+has no file in `art/svg/`, so U3's look against `house-phone-dark` holds
+it. Parity for the rest, and off `STAND_INS`; then the 6 rooms as they
+start, each drawn whole, held to the design's `house-<room>.svg`, which
+are those rooms, not the card.
 
 **V2. The rooms' moments** (after K2, V1; 6 commits):
 
@@ -1270,14 +1397,17 @@ a quiet pattern, deepened behind a white thing or fuzzball; `windows.ts`
    still lights), the cues, and the specs that hold the room storyboards'
    frames at their times. Mutants over `moment/room/` (§6.6).
 
-**N2. The house's sounds** (after N1; 4 commits): the house's 12 (`house`,
+**N2. The house's sounds** (after N1 and G1, since its sounds join the one
+sprite every demo downloads, C26; 4 commits): the house's 12 (`house`,
 `door`, `paint`, `floor-on`, `rug-on`, `rug-off`, `window-on`, `hang`,
 `above-on`, `place`, `place-off`, `loom`); the 12 answers, each held under
 `place` by its loudest 200 ms (C11); the requests' 9 (`bell`, `hello`,
 `ta-da`, `star-1` to `star-3`, `no-star`, `gift`, `goodbye`); the sprite
-written again, the spec and the lab taking them in. With N1's, all 74.
+written again, the spec and the lab taking them in, and `UNMADE` emptied
+and deleted. With N1's, all 74.
 
-**S2. A room on the stage** (after S1, A5, V2; 5 commits):
+**S2. A room on the stage** (after G1, A5, V2; 5 commits), not run ahead,
+since Demo 1 plays the scene it changes (C26):
 
 1. A room drawn in its spots' order, each thing a texture of its own
    (C10), the fuzzball standing at 42%.
@@ -1305,7 +1435,10 @@ U2, A6; 8 commits):
 5. Dress up: the room as the backdrop and the wardrobe back (decision
    30); the 6 rooms on the Backdrop shelf, as decorated.
 6. The announcer's words for a room ("Bed in.", "Hanging lamp: lit.") by
-   the `player-text` skill; the house kept on every change.
+   the `player-text` skill; the house kept on every change; and the game
+   G1's build kept (`kept-G1.json` from the log's `checks/`, §6.8) added
+   to the saved-game spec as `src/testing/kept/G1.json`, loaded back
+   whole.
 7. `check:layout` gains the house card and a room: every spot's button 44
    CSS px or more, the house card's tiles whole on a phone 320 wide.
 8. A look in Chrome at 390 × 844 and 1280 × 800 against `house-phone-dark`,
@@ -1350,10 +1483,9 @@ in Phase 2):
 **J2. The visits and the progress** (after J1; 5 commits; may run in
 Phase 2):
 
-1. The four sets' JSON, `guests.json` and `start.json` copied (C12), with
-   their readers and the spec that holds each equal to the design's,
-   through `src/testing/design_files.ts`, which reads a file of
-   `docs/fuzz-dress-up/` for a spec, with its own spec.
+1. The four sets' JSON and `guests.json` copied (C12), with their readers,
+   typed in the files' own shape (§4.3), and the spec that holds each
+   equal to the design's, through R1's `src/testing/design_files.ts`.
 2. `visits/sets.ts`, `requests.ts`, `guests.ts`: numbered through
    `@fz/core/levels`' `levelsOf()`, opened by stars (C13); what a request
    keeps and its photo.
@@ -1381,7 +1513,7 @@ Phase 2):
    are `results.md`'s byte for byte.
 
 **D3. The wishes' chips and the visit's cards, in `@fz/dress-up`** (after
-K2, D2; 4 commits):
+K2, D2; 5 commits):
 
 1. `app/wishes/`: `<fz-wish-chips>`, 3 chips, a granted one with a check
    and a filled mark, a secret one reading "A secret wish" until granted,
@@ -1394,7 +1526,29 @@ K2, D2; 4 commits):
    wishes granted"), the stars lit one every 300 ms as the moment's cues
    pass, the gift's picture with a mark in its corner handed in, "New:"
    or "Yours:", the thanks, and its buttons' words handed in.
-4. The `fuzzley-ui` skill's rows.
+4. `<fz-visits-card>` (C13): a `<fz-dialog>` with its title, the line
+   over it and its buttons' words handed in, and a row for each set (its
+   name, its note, and each visit's number as handed in, its stars and
+   whether it is open, worked out by the game with `isOpen()`), as rows
+   of tiles on `@fz/style`'s `choice-tile` mixin, a locked one marked
+   `aria-disabled` with a lock and still read, the one in play
+   `aria-current`; choosing an open one hands on its id. Specced with
+   made-up sets, one numbered on from the set before it (10 to 18) and
+   one from 1 again.
+5. The `fuzzley-ui` skill's rows.
+
+**D5. Looks and the picture card, in `@fz/dress-up`** (after D1, LU; 3
+commits; may run in Phase 2), each in `dom`, by role:
+
+1. `app/album/`: `<fz-album>`, the looks kept (D1's `album.ts`) as
+   pictures handed in, "5 of 24 kept", Keep this look, a look chosen to
+   wear, one deleted after `ConfirmService.ask()`, each said by the
+   announcer.
+2. `app/picture/`: `<fz-picture-card>`, a picture handed in with its alt,
+   its line ("600 by 600, made on this device") and its buttons' words,
+   Save picture always and Share where `@fz/ui/picture`'s `canShare()`
+   says so, what happened said by the announcer.
+3. The `fuzzley-ui` skill's rows.
 
 **V3. The visits' moments** (after V1; 4 commits): a wish granted (200 ms
 after the thing lands, a hop 20 units over 300, happy eyes for 560, a
@@ -1405,11 +1559,26 @@ hops of 260, 220 and 180, and the one before hopping off (440); the loom's
 clack before a gift shows; a guest hopping into the Guest room. Less
 motion's versions, and the cues.
 
-**U4. Requests in the page** (after G2, J1, J2, J3, D3, V3, N2; 8 commits):
+**S3. A visit on the stage** (after G2, S2, V3; 3 commits), held to G2
+since every demo plays the scene (C26):
+
+1. Two fuzzballs at once: the visitor before hopping off while the next
+   hops in (V3), the second drawn from the same layers and textures as
+   the first, its textures let go when it leaves.
+2. A guest hopping into the Guest room, and Done's crouch, jump and
+   fluff in a room as on the stage; the loom's clack and the stars' cues
+   as their times pass.
+3. The scene's specs of each, and the pools held to §9 with two
+   fuzzballs on the stage.
+
+**U4. Requests in the page** (after G2, S3, J1, J2, J3, D3, V3, N2; 8
+commits):
 
 1. The front door's tile on the house card, its mat counting your stars;
-   `front_door/`: `<fz-levels>` (C13) with the 4 sets, each set's note its
-   stars, sewn in the door's teal, and its Dressing room button.
+   `front_door/`: `<fz-visits-card>` (C13), "At the front door" under "36
+   requests and 6 guests", the 4 sets as its rows, numbered 1 to 36 through
+   them (`levelsOf()`, J2), each set's note its stars, sewn in the door's
+   teal, and its buttons, Dressing room and Close.
 2. `visit/`: a request chosen, the visitor arriving (`<fz-visit-arrival>`),
    its look on the stage, its photo; Start.
 3. The top panel's chips (`<fz-wish-chips>`), Done (D) in the panel, the
@@ -1430,8 +1599,12 @@ motion's versions, and the cues.
    `player-text` skill.
 8. A look in Chrome against `arrives-phone-dark`, `request-phone-dark`,
    `requests-phone-light`, `done-phone-dark`, `done-one-star-phone-light`
-   and `done-again-phone-light`, and `check:layout` over a request in play
-   and its result.
+   and `done-again-phone-light`; `check:layout` over a request in play,
+   its result, and the front door's card at a phone's height and a
+   desktop's, the card scrolling inside itself and never the page; and
+   the game G2's build kept (`kept-G2.json`, §6.8), a house decorated
+   with its lamps lit, added to the saved-game spec and loaded back
+   whole.
 
 **U5. Guests in the page** (after U4; 6 commits):
 
@@ -1456,21 +1629,27 @@ motion's versions, and the cues.
 the picture saved or shared, How to play in full, every key of C19 and
 the drag, and the last pass over speed, input, the bundle and the words.
 
-**U6. Looks and pictures** (after G3; 5 commits):
+**U6. Looks and pictures** (after G3, D5; 5 commits), wiring D5's pieces:
 
 1. `album/`: Looks (`<fz-album>`), "5 of 24 kept", Keep this look, a look
-   worn again by a tap, one deleted, kept in `house-of-loom-album`.
+   worn again by a tap, one deleted, kept in `house-of-loom-album`; the
+   game G3's build kept (`kept-G3.json`, §6.8), a request in play, added
+   to the saved-game spec and loaded back whole.
 2. `picture/`: the picture's moment (a flash of 110, the print rising over
    320), the stage at rest painted 600 by 600 (C16), its alt the stage's
    line.
-3. `<fz-picture-card>`: "600 by 600, made on this device", Save picture,
-   Share where the browser can, through `@fz/ui/picture`.
+3. `<fz-picture-card>` with the game's words: "600 by 600, made on this
+   device", Save picture, Share where the browser can, through
+   `@fz/ui/picture`.
 4. A room's picture, with the fuzzball in it, and Picture in a room's
    panel.
-5. A look in Chrome against `looks-phone-dark` and `picture-phone-light`,
+5. A look in Chrome against `looks-phone-dark` and `picture-phone-light`;
+   `check:layout` over Looks with 24 kept and over the picture's card, at
+   a phone's height and a desktop's, each card scrolling inside itself;
    and the picture saved in Chrome, opened, and measured 600 by 600.
 
-**U7. How to play, the keys and the drag** (after G3; 5 commits):
+**U7. How to play, the keys and the drag** (after U6, since both add to
+the shell's shared files; 5 commits):
 
 1. How to play in full: the design's 4 paragraphs, the 8 styles with
    their marks, by the `player-text` skill.
@@ -1505,7 +1684,9 @@ against §9; the textures' cache and the pools; Lighthouse's layout shift;
 an input pass (keys, mouse, touch, every button's name in Chrome's
 accessibility tree); the bundle; coverage, every row of every file read
 and each line not run either run or dropped, with why; and the player's
-words read again by the `player-text` skill.
+words read again by the `player-text` skill, starting from what
+`node docs/text-style/inventory/report.mjs games/house-of-loom
+lib/dress-up` flags.
 
 **Z2. The finish, then G4** (§11).
 
@@ -1530,11 +1711,16 @@ words read again by the `player-text` skill.
   /measure start house-of-loom --trying phase-demos,dress-up-library,art-parity
   ```
 
-- **Reviews:** `commit-reviewer` is offered to a session started in
-  `~/Projects/personal` or in the repository, so every commit is reviewed
-  as `commit-review-process` says, at `high`, each reviewer's description
-  opening `[review pkg=<id>]`. A worker whose session isn't offered the
-  type is told in its brief to hand its commits back named as not
+- **Reviews:** every commit is reviewed as `commit-review-process` says,
+  by a `commit-reviewer` at `high`, each reviewer's description opening
+  `[review pkg=<id>]`. Before LS starts, the orchestrator looks for the
+  type among its own agent types, as `multi-agent-build`'s §1 asks. It
+  is offered to a session started in `~/Projects/personal` or in the
+  repository once `node .agents/link-claude-skills.mjs` has run. Where it
+  is missing, it asks you once, with that skill's ways out, before any
+  worker starts, and writes your answer into every brief; this is the
+  one question the build may ask, and only then. A worker whose session
+  still isn't offered the type hands its commits back named as not
   reviewed, and nothing of them lands until they are.
 - **`ffmpeg` and Chrome** are on the devbox, which N1, N2, A1's parity and
   the layout checks need. CI never runs `ffmpeg`: the sprite is committed.
@@ -1566,12 +1752,12 @@ packages that no player sees (C26), in their phase's order.
 2. **Phase 2:** K1, then K2; then, in this order, A0, V1, D1, N1, A1, R1,
    D2, S1, A2, A3, A4, U1, U2, T1; Za once every other has landed. A1
    starts as soon as A0 lands, ahead of anything else ready.
-   Ahead, as slots free: H1, A5, V2, N2, D3, J1, J2, V3, S2, A6, J3.
-3. **Phase 3:** what is left of H1, A5, A6, V2, N2 and S2, then U3 once G1
-   is pushed; Zb.
-4. **Phase 4:** what is left of J1, J2, J3, D3 and V3, then U4 once G2 is
-   pushed, then U5; Zc.
-5. **Phase 5:** U6 and U7 once G3 is pushed, Z1, then F1 and D4 side by
+   Ahead, as slots free: H1, A5, V2, D3, D5, J1, J2, V3, A6, J3.
+3. **Phase 3:** what is left of H1, A5, A6 and V2, and S2 and N2 once G1
+   is pushed, then U3; Zb.
+4. **Phase 4:** what is left of J1, J2, J3, D3, D5 and V3, and S3 once G2
+   is pushed, then U4, then U5; Zc.
+5. **Phase 5:** U6 once G3 is pushed, then U7, Z1, then F1 and D4 side by
    side; Z2.
 
 - **Three slots are idle at the start of Phase 2,** since everything waits
@@ -1596,7 +1782,7 @@ the devbox) and stops it before its report.
   needs no server.
 - **Phase 2:** K1 9310, S1 9311, U1 9312, U2 9314, T1 9315, Za 9324.
 - **Phase 3:** S2 9317, U3 9318, Zb 9325.
-- **Phase 4:** U4 9319, U5 9320, Zc 9326.
+- **Phase 4:** S3 9316, U4 9319, U5 9320, Zc 9326.
 - **Phase 5:** U6 9321, U7 9322, Z1 9327, F1 9323.
 - **The orchestrator's own looks** (each gate) use the game's port, 9009.
 
@@ -1606,10 +1792,11 @@ A package changes what it owns freely and only adds to the rest: an entry,
 a field, a line, an import of a new module in place of a deleted one. It
 renames, moves and restyles nothing it doesn't own.
 
-- **LS** owns `lib/phaser/src/shapes/path.ts` and what it adds to
-  `shapes/`, and `lib/phaser/src/paint/`, and adds to `scene/`'s imports,
-  the `package.json`'s exports, `lib/phaser/eslint.config.js`'s fences and
-  the `phaser-core` skill's lines.
+- **LS** owns `lib/phaser/src/shapes/paths.ts` and `lib/phaser/src/paint/`,
+  and adds to `shapes/`' commands and `svgOf()`, `scene/`'s imports,
+  `sound/sprite_player.ts`, `lib/phaser/eslint.config.js`'s fences and
+  the `phaser-core` skill's lines (the package's `./*` export takes the
+  new entry as it is).
 - **LM** owns `lib/core/src/{keyframes,undo}.ts`, the curves it adds to
   `lib/core/src/motion.ts`, and `lib/game-ui/src/motion/`; it deletes Fuzz
   Flux's copies and adds to the imports of Fuzz Flux's timeline and
@@ -1623,27 +1810,29 @@ renames, moves and restyles nothing it doesn't own.
 - **K2** owns `src/rules/catalog/`'s ids, `rules/look/look.ts`,
   `rules/house/decor.ts`, the wishes' unions, `rules/game/{game,change}.ts`,
   `view/moment/{feel,moment}.ts`, `view/sounds/sounds.ts`,
-  `view/art/{things,room/plan}.ts`, `src/testing/{looks,rooms}.ts`, and
-  `lib/dress-up/src/rules/`'s types.
+  `view/stage/stage_layers.ts`,
+  `view/art/{things,room/plan,room/room_art}.ts`,
+  `src/testing/{looks,rooms}.ts`, and `lib/dress-up/src/rules/`'s types.
 - **D1** owns `lib/dress-up/src/rules/{slots,spots,owned,surprise,album}.ts`
-  and `lib/dress-up/src/testing/`. **D2** owns `lib/dress-up/src/{view,app/shelf,app/swatches}/`.
-  **D3** owns `lib/dress-up/src/app/{wishes,visit}/`. **J1** owns
-  `lib/dress-up/src/rules/wishes.ts`, **J2** its `visits.ts`, **U6** its
-  `app/{album,picture}/`. Each adds to the skill's rows.
-- **R1** owns `src/rules/catalog/{wardrobe,cuts,patterns,charges}.ts`,
-  `src/rules/look/` but `look.ts`, and `rules/game/act.ts` until H1 adds
-  to it. **H1** owns `rules/catalog/{spots,room_things,rooms}.ts` and
-  `src/rules/house/` but `decor.ts`, and adds to `act.ts`. **J1** owns
-  `src/rules/judge/`, **J2** `src/rules/visits/` but its golden data,
-  which J1 owns, and `src/testing/design_files.ts`, and adds to `act.ts`
-  and `game.ts`. **J3** owns
-  `src/testing/{dice,solver,report_api}.ts` and
-  `tools/report-visits.mjs`, and adds them to `HELD_AS_RULES`.
-- **A0** owns `src/view/colors/` and `view/art/felt.ts`. **A1** owns `view/art/{kit,doll,eyes,sparks,liana}.ts`
-  and `tools/art-parity.mjs`; **A2**, **A3**, **A4**, **A5** and **A6**
-  own the files of `view/art/` §5 names for each. Each takes its ids off
-  `STAND_INS` and adds to `contrast.spec.ts`. A change to
-  `@fz/phaser/fuzzball` that C4 needs is A1's, in a commit of its own.
+  and `lib/dress-up/src/testing/`. **D2** owns
+  `lib/dress-up/src/{view,app/shelf,app/swatches}/`. **D3** owns
+  `lib/dress-up/src/app/{wishes,visit}/`, **D5** its `app/{album,picture}/`.
+  **J1** owns `lib/dress-up/src/rules/wishes.ts`, **J2** its `visits.ts`. Each
+  adds to the skill's rows.
+- **R1** owns `src/rules/catalog/{wardrobe,cuts,patterns,charges,start}.*`,
+  `src/testing/design_files.ts`, `src/rules/look/` but `look.ts`, and
+  `rules/game/act.ts` until H1 adds to it. **H1** owns
+  `rules/catalog/{spots,room_things,rooms}.ts` and `src/rules/house/` but
+  `decor.ts`, and adds to `act.ts`. **J1** owns `src/rules/judge/`, **J2**
+  `src/rules/visits/` but its golden data, which J1 owns, and adds to `act.ts`
+  and `game.ts`. **J3** owns `src/testing/{dice,solver,report_api}.ts` and
+  `tools/report-visits.mjs`, and `src/rules/visits/every_visit/`, and adds
+  them to `HELD_AS_RULES`.
+- **A0** owns `src/view/colors/` and `view/art/felt.ts`. **A1** owns
+  `view/art/{kit,doll,eyes,sparks,liana}.ts` and
+  `tools/{art-parity,design_folder}.mjs`; **A2**, **A3**, **A4**, **A5** and
+  **A6** own the files of `view/art/` §5 names for each. Each takes its ids
+  off `STAND_INS` and adds to `contrast.spec.ts`.
 - **V1** owns `src/view/{moment,sounds}/` but K2's files and
   `moment/{room,visits}/`, and `view/stage/stage_layout.ts`; **V2** owns
   `moment/room/`; **V3** `moment/visits/`. **A4** owns
@@ -1652,7 +1841,7 @@ renames, moves and restyles nothing it doesn't own.
   `src/scene/sounds/`, and adds the lab to `vite.config.ts`; **N2** adds to
   them.
 - **S1** owns `src/scene/` but `sounds/`; **S2** adds a room's files to it
-  and a line to each list.
+  and a line to each list, and **S3** a visit's.
 - **U1** owns `src/app/` and `view/words/` until it lands, and
   `src/app/styles/_felt.scss` after. Then **U2** owns
   `src/app/{shelves,pictures,settings,help,bug_report,debug}/` and
@@ -1660,12 +1849,13 @@ renames, moves and restyles nothing it doesn't own.
   **U3** `src/app/{house,room}/`; **U4** `src/app/{front_door,visit}/`;
   **U5** adds to U4's; **U6** `src/app/{album,picture}/`; **U7** adds to
   `help/` and owns the drag. Each adds to `app.component.*`, the game
-  service, the panel and `view/words/announce.ts`. They run one after another, so no two own one
-  file of `src/app/` at once.
+  service, the panel and `view/words/announce.ts`. They run one after
+  another, U6 before U7, so no two own one file of `src/app/` at once.
 - **T1** owns `tools/{check-layout,stored_game,capture-screenshots}.mjs`
   and `src/testing/{kept_game,script_api,screenshot_api}.ts`, and adds them
   to `HELD_AS_RULES`; U3, U4, U5 and U6 add their shapes to the layout
-  check.
+  check, and U3, U4 and U6 each a game the last gate's build kept to
+  `src/testing/kept/`.
 - **Za, Zb, Zc and Z1** may change any file of their phase's work, each
   change a reviewed commit of its own, with no other package of that
   phase running.
@@ -1689,34 +1879,36 @@ started again from it.
 
 The skills, by package:
 
-- `fuzzley-ui` ("Changing a library") for LM, LU, K1 and every D; and
-  `phaser-core` for LS, A1 (where it touches `@fz/phaser/fuzzball`), S1,
-  S2 and U1.
-- `angular-developer` and `angular-testing` for LM, LU, D2, D3, U1 to U7.
-- `phaser-canvas-performance` for S1, S2 and F1.
-- `web-game-accessibility` for D2, D3, U1 to U7 and F1.
-- `player-text` for R1, H1, J2, D2, D3, U1 to U7 and D4.
+- `fuzzley-ui` ("Changing a library") for LM, LU, K1, every D, and J1
+  and J2, which each add an entry to `@fz/dress-up`; and `phaser-core`
+  for LS, S1, S2, S3 and U1.
+- `angular-developer` and `angular-testing` for LM, LU, D2, D3, D5, U1 to
+  U7.
+- `phaser-canvas-performance` for S1, S2, S3 and F1.
+- `web-game-accessibility` for D2, D3, D5, U1 to U7 and F1.
+- `player-text` for R1, H1, J2, D2, D3, D5, U1 to U7 and D4.
 - `github-actions-ci-cd` for K1 and any gate that changes CI (§9).
-- `simplify` for Za, Zb, Zc and Z1; `code-review` for the orchestrator at
-  each gate (§6.8).
+- `simplify` for Za, Zb, Zc and Z1, each brief listing what landed ahead
+  of its phase and the package that will call it (C26); `code-review`
+  for the orchestrator at each gate (§6.8).
 
 The rules a brief quotes, beside the `AGENTS.md` of a workspace it edits,
 which the harness loads:
 
 - From `frontend/games/AGENTS.md`: "In a game drawn with Phaser, work goes
   in the lowest layer that can hold it" (whole), for every package in the
-  game; "Saved games outlive the code" (whole), for R1, H1, J2, U1 and
-  U6; "A color the player must tell from what it lies on joins the game's
+  game; "Saved games outlive the code" (whole), for R1, H1, J2, U1, U3,
+  U4 and U6; "A color the player must tell from what it lies on joins the game's
   `contrast.spec.ts`", for A0 to A6; "A change to a game's layout is
   checked in a browser", for U1 to U7 and T1; "Before writing or changing
-  a scene, read the `phaser-core` skill", for S1 and S2; "A new game
+  a scene, read the `phaser-core` skill", for S1, S2 and S3; "A new game
   starts as a copy of one", for K1.
-- From `frontend/AGENTS.md`: "The libraries' pieces first", "Visible state
-  is announced state" and "An icon-only button has one name", for D2, D3
-  and U1 to U7; "What a browser stores outlives the code", for R1, H1, J2,
-  U1 and U6; "Before changing a library, read the `fuzzley-ui` skill's
-  'Changing a library'", for every package in `lib/`; "Imports go one
-  way", for K1 and every D.
+- From `frontend/AGENTS.md`: "The libraries' pieces first", "Visible state is
+  announced state" and "An icon-only button has one name", for D2, D3, D5 and
+  U1 to U7; "What a browser stores outlives the code", for R1, H1, J2, U1, U3,
+  U4 and U6; "Before changing a library, read the `fuzzley-ui` skill's
+  'Changing a library'", for every package in `lib/`; "Imports go one way",
+  for K1 and every D.
 - From `.agents/AGENTS.md`: "Writing for Players" (whole), for every
   package `player-text` is named for; "A union of ids is derived from its
   list" and "An optional property is left out, not set to `undefined`",
@@ -1773,14 +1965,17 @@ push between them, and no deletion but the build's own branches.
 At each, the orchestrator:
 
 1. **Runs the phase's health pass** (Za, Zb, Zc; for G4, Z1 and F1; G0
-   has none, since Phase 1's 11 commits are few enough for step 2's
-   review to take whole): a
-   worker that runs the `simplify` skill over the phase's change to the
-   game and `@fz/dress-up` (`git diff <the last gate's tip>..HEAD`), takes
-   what holds by the house's rules, and commits each fix reviewed, as any
-   package does.
+   has none, since Phase 1's 10 commits are few enough for step 2's
+   review to take whole): a worker that runs the `simplify` skill over
+   the phase's change to the game and `@fz/dress-up`
+   (`git diff <the last gate's tip>..HEAD`), takes what holds by the
+   house's rules, and commits each fix reviewed, as any package does. Its
+   brief lists, from the log, what landed ahead of its phase and the
+   package that will call it, which it leaves be (C26).
 2. **Has the phase's whole change reviewed** by the `code-review` skill at
-   `high`, in the background, over the same range: the reviews of single
+   `high`, in the background, over the same range and, from G2 on, the
+   files the phase's packages landed ahead, before the last gate, so the
+   code a phase wires is read beside what wires it: the reviews of single
    commits can't see what two of them do together. Its findings go to a
    fresh worker as a package, landed before the push; what it leaves, with
    why, goes in the log.
@@ -1788,11 +1983,15 @@ At each, the orchestrator:
    as the skill's §6 does, and runs `yarn verify:changed` there with no
    `--base`.
 4. **Merges by `merge-to-main`:** `yarn verify:full`, every floor holding
-   and the phase's own lines covered; `yarn check:layout`; the screenshots
-   retaken where the phase changed what the preview shows; the image
-   built and served, its console read for "Refused to load" (the game
-   loads nothing from another origin, so the policy doesn't change); the
-   work log's branch never in it. Then `git push origin HEAD:main` from
+   and the phase's own lines covered; `yarn check:layout`;
+   `node tools/check-report.mjs house-of-loom` from G1, since each phase
+   adds to what a report carries; the screenshots retaken where the phase
+   changed what the preview shows; the image built and served, and the
+   console read for "Refused to load" on the site's pages that show the
+   game, the gallery and `/games/house-of-loom`, since nginx sends the
+   policy there and not under `/play/` (the game loads nothing from
+   another origin, so the policy doesn't change); the work log's branch
+   never in it. Then `git push origin HEAD:main` from
    `house-of-loom`'s worktree.
 5. **Watches the Verify run** on the pushed commit. A failure the
    repository's notes name as a known flake (a Chrome that didn't start, a
@@ -1803,8 +2002,10 @@ At each, the orchestrator:
 6. **Tells you, and doesn't wait:** a line in the log, and the demo's
    page, a private page republished at each gate to one address, saying
    what is new, where to play it (https://fuzzley.games/play/house-of-loom/
-   once live), what to try, and what is still to come. It starts the next
-   phase's shell packages at once (C26).
+   once live), what to try, and what is still to come. It saves a game
+   played on the pushed build, as that build keeps it, to the log's
+   `checks/kept-<gate>.json` (G1 to G3), for the next phase's saved-game
+   spec, and starts the next phase's shell packages at once (C26).
 7. **Takes what you send back, whenever it comes,** as a package queued
    in §6.2's order: numbers for the feel go into `FeelTuning` in a commit
    of their own; anything more is a package with its own brief. A gate
@@ -1829,8 +2030,9 @@ any worktree.
 
 - **On `house-of-loom-log`,** an orphan branch in its own worktree,
   `.claude/worktrees/house-of-loom-log`: `work-log.md`, `briefs/<id>.md`
-  and `checks/` (the scripts a later step runs again, LM3's drawer check
-  and LU2's icon sheet among them), and nothing else. It shares no history with the code, so it
+  and `checks/` (the scripts a later step runs again, LS2's sheet, LM3's
+  drawer check and LU2's icon sheet among them, and the games each gate's
+  build kept), and nothing else. It shares no history with the code, so it
   is never rebased, never merged, and writing it never touches a worktree
   where a check runs.
 - **Each entry is its own commit,** `docs(work-log): <what happened>`, not
@@ -1856,7 +2058,7 @@ On its own branch; never merged (implementation-plan.md §7).
 
 - Phase: 2, the dressing room. Last gate: G0 at <sha>, pushed <time> UTC.
 - Tips: house-of-loom <sha> (on origin/main <sha>); origin/main <sha> (fetched <time> UTC)
-- Landed: K1, K2, A0, D1 (4 of Phase 2's 17 packages; 18 of about 84 commits)
+- Landed: K1, K2, A0, D1 (4 of Phase 2's 16 packages; 18 of about 85 commits)
 - In flight:
 
   | Package | Worktree                | Branch | Cut from              | Agent      | Since       | Commits | Reviews out |
@@ -1976,7 +2178,7 @@ its own.
   over a union ends in `@default never;`.
 - The libraries' pieces first: `<fz-game-bar>`, `<fz-dialog>`,
   `ConfirmService.ask()`, `<fz-icon>`, `.fz-button`, the announcer,
-  `<fz-settings-drawer>`, `<fz-levels>`, and `@fz/dress-up`'s.
+  `<fz-settings-drawer>`, and `@fz/dress-up`'s.
 - What looks selected says so: `aria-pressed` on a worn tile, a radio's
   `aria-checked` on the dye in use, `aria-selected` on the open tab,
   `aria-current` on the room you are in; an icon-only button has one name.
@@ -2002,7 +2204,8 @@ its own.
 - Arrange, act, assert; one behavior a case; by role; real objects over
   fakes; the public API only; no code bending to its specs.
 - `pure` for the rules, the view, the helpers and the tools; `sim` for the
-  goldens and the solver, never with coverage; `dom` for the scene and the
+  goldens, the solver and the benchmarks, in the folders K1 names, never
+  with coverage; `dom` for the scene and the
   shell. A line only `sim` reaches counts as untested.
 - A helper in `src/testing/` whose answer a spec trusts has a spec of its
   own.
@@ -2055,26 +2258,26 @@ its own.
 
 ## 10. Risks to the build, and what answers them
 
-| Risk                                                                                  | What answers it                                                                                                                                                                                      |
-| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The art's port drifts from the design, thing by thing                                 | The kit's same names, so a drawing ports line for line (A1); the parity script on every drawing (§9); the stand-ins list, so nothing is left undrawn                                                 |
-| A flattened curve or a seam shows on a phone                                          | Curves flattened at the scale drawn, a quarter of a device pixel (LS); the even-odd frame as one polygon, checked in parity (C3); a look on a phone at each gate                                     |
-| The fur painted each frame is too slow on a phone (Fuzz Flux missed its frame budget) | Painted only while its shape moves (C10); F1's trace; the levers: bake each charge's in-betweens, paint at a lower scale during a spring, or step the hold's tremble                                 |
-| Too many textures, or too large, for a phone's memory                                 | The cache's budget (§9), let go as places change; S1's spec; F1                                                                                                                                      |
-| The judge's port differs from the sketch on a case no spec drew                       | The sketch's own judgments of 300 looks a request and 300 rooms a guest, with each wish's edges (J1); mutants over the judge (§6.6)                                                                  |
-| The library grows into the game's own code, or bends to one toy                       | §3.1's bar; its specs on made-up catalogs, never the game's; the health passes and Z1; a review of each D package against the bar                                                                    |
-| Two toys sharing one set of controls fight over a detail                              | The controls are `@fz/dress-up`'s, specced with a catalog of each shape; a toy's own difference is data handed in (a slot that must hold something), never a flag                                    |
-| A demo pushed with a fault a player finds                                             | Every gate runs `verify:full`, the layout check, the screenshots and a whole-phase review before the push; "In development" says what it is; a fault found is a package, pushed as soon as it lands  |
-| A later phase's half-built screen reaches a demo                                      | C26: a package a player would see starts only after the gate before its phase                                                                                                                        |
-| The feel, which nobody has played, feels wrong                                        | Every number is `FeelTuning`, tuned at `?debug`; the moments' specs hold the design's frames; your word after any demo becomes numbers in a commit of their own                                      |
-| The sounds, which nobody has heard, sound wrong                                       | Held to the design's measures (C11); the lab plays each beside the design's take; the reels stay to listen to; a sound changed is a recipe changed and the sprite written again                      |
-| A rebuilt sound loses what the design's had                                           | N1's and N2's spec against `measures.md`; the lab                                                                                                                                                    |
-| CI's time grows past the parts                                                        | `sim` without coverage; the goldens' count a knob; a CI part of its own if the suite earns one (§9)                                                                                                  |
-| The devbox runs out of memory                                                         | One queued check at a time; the parity script, the report and the mutants queued too; workers run single spec files as they go                                                                       |
-| The week runs short, or the build stops for days                                      | The work log on its own branch, and §7.3; each phase ends on `main`, so a stop between phases loses nothing                                                                                          |
-| `main` moves under the build                                                          | Phase 1 merged first; a rebase onto `origin/main` at each gate and every few landings, reviewed by `range-diff`                                                                                      |
-| A saved game from Demo 1 breaks after Demo 2                                          | Readers that drop what they can't trust and read a new field as optional (§4.6); the keys fixed from K1 (§2.3); a reload spec over a game kept by the previous gate's code, from the log's `checks/` |
-| What only hands, eyes, ears and devices can judge                                     | Each demo, for you to play as you like; and §11's list                                                                                                                                               |
+| Risk                                                                                  | What answers it                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The art's port drifts from the design, thing by thing                                 | The kit's same names, so a drawing ports line for line (A1); the parity script on every drawing (§9); the stand-ins list, so nothing is left undrawn                                                |
+| A drawing painted on the stage differs from its tile, or from the design's            | Both are the browser's own drawing of the same path, `Path2D` on a canvas and `svgOf()` in an image (C3); LS2's sheet; the parity script on every drawing (§9); a look on a phone at each gate      |
+| The fur painted each frame is too slow on a phone (Fuzz Flux missed its frame budget) | Painted only while its shape moves (C10); F1's trace; the levers: bake each charge's in-betweens, paint at a lower scale during a spring, or step the hold's tremble                                |
+| Too many textures, or too large, for a phone's memory                                 | The cache's budget (§9), let go as places change; S1's spec; F1                                                                                                                                     |
+| The judge's port differs from the sketch on a case no spec drew                       | The sketch's own judgments of 300 looks a request and 300 rooms a guest, with each wish's edges (J1); mutants over the judge (§6.6)                                                                 |
+| The library grows into the game's own code, or bends to one toy                       | §3.1's bar; its specs on made-up catalogs, never the game's; the health passes and Z1; a review of each D package against the bar                                                                   |
+| Two toys sharing one set of controls fight over a detail                              | The controls are `@fz/dress-up`'s, specced with a catalog of each shape; a toy's own difference is data handed in (a slot that must hold something), never a flag                                   |
+| A demo pushed with a fault a player finds                                             | Every gate runs `verify:full`, the layout check, the screenshots and a whole-phase review before the push; "In development" says what it is; a fault found is a package, pushed as soon as it lands |
+| A later phase's half-built screen reaches a demo                                      | C26: a package a player would see, or one that changes the scene, starts only after the gate before its phase                                                                                       |
+| The feel, which nobody has played, feels wrong                                        | Every number is `FeelTuning`, tuned at `?debug`; the moments' specs hold the design's frames; your word after any demo becomes numbers in a commit of their own                                     |
+| The sounds, which nobody has heard, sound wrong                                       | Held to the design's measures (C11); the lab plays each beside the design's take; the reels stay to listen to; a sound changed is a recipe changed and the sprite written again                     |
+| A rebuilt sound loses what the design's had                                           | N1's and N2's spec against `measures.md`; the lab                                                                                                                                                   |
+| CI's time grows past the parts                                                        | `sim` without coverage; the goldens' count a knob; a CI part of its own if the suite earns one (§9)                                                                                                 |
+| The devbox runs out of memory                                                         | One queued check at a time; the parity script, the report and the mutants queued too; workers run single spec files as they go                                                                      |
+| The week runs short, or the build stops for days                                      | The work log on its own branch, and §7.3; each phase ends on `main`, so a stop between phases loses nothing                                                                                         |
+| `main` moves under the build                                                          | Phase 1 merged first; a rebase onto `origin/main` at each gate and every few landings, reviewed by `range-diff`                                                                                     |
+| A saved game from Demo 1 breaks after Demo 2                                          | Readers that drop what they can't trust and read a new field as optional (§4.6); the keys fixed from K1 (§2.3); each gate's kept game loaded back by the next phase's saved-game spec (U3, U4, U6)  |
+| What only hands, eyes, ears and devices can judge                                     | Each demo, for you to play as you like; and §11's list                                                                                                                                              |
 
 ---
 
@@ -2091,7 +2294,10 @@ its own.
    commits' bodies and measured at the tip, not from the work log.
 4. The work log's last entry, its branch kept until you say it can go.
 5. **G4** (§6.8): `merge-to-main`, the push, the build's branches deleted.
-   This folder moves to `docs/archive/fuzz-dress-up/` at your word.
+   This folder moves to `docs/archive/fuzz-dress-up/` at your word, in
+   one commit with the two places the code names it
+   (`src/testing/design_files.ts` and `tools/design_folder.mjs`) and the
+   game's skills and `AGENTS.md`, `yarn lint` failing any path left.
 
 **What Z2 leaves for you:**
 
@@ -2106,3 +2312,108 @@ its own.
 - A trademark and app store search for the name, then the catalog's entry
   out of "In development".
 - The catalog's line and How to play, read as a player.
+
+---
+
+## 12. The review of 2026-12-01
+
+Another engineer read this plan against the design, its sketch and art,
+and the house's code, the same day it was written. Each finding was
+checked against the files it names before anything changed. The numbers
+are the review's own.
+
+**Taken as given:**
+
+- **1.2, `start.json` needed before Phase 4.** The dressing room locks
+  what a game doesn't start with from Demo 1, so R1 copies `start.json`
+  and writes `design_files.ts` (C12, R1.2).
+- **1.2, U2 before the art it shows.** U2 waits on A2 to A4, so its plates,
+  its look against the mocks and its tiles' budget are of real drawings;
+  T1 then waits on U2 alone.
+- **1.2, U6 and U7 at once.** U7 follows U6, as §6.4 had it; the album and
+  the picture card are D5's, in `@fz/dress-up`, and may run ahead; J1, J2
+  and D5 are briefed with `fuzzley-ui`.
+- **1.3, the stage's order and the seats.** The order is `look.mjs`'s,
+  written once by K2 (`STAGE_LAYERS`) for the picture and the scene, the
+  seat's front drawn over the fuzzball, and A3 splits each seat as the
+  cape is split.
+- **1.3, `grown()`.** K2's record has `fitted`, and A2 grows hats and
+  glasses as `wardrobe.mjs` does.
+- **1.3, the house card's source.** A6 draws it from `screen.mjs`, held by
+  U3's look; the 6 `house-*.svg` files are the starter rooms, and A6 holds
+  those rooms to them.
+- **1.5, the eyes.** Measured, the house's eyes on this body are 1.7 times
+  the design's and further apart, so C4 now ports the design's own.
+- **2, the sketch's faults.** A swatch on a kept slot and lashes that
+  ignore their dye are fixed in the game and the sketch together (§2.4).
+- **2, the JSON's shape.** The wishes' and gifts' types follow the files
+  (§4.3).
+- **2, `charging`.** It plays once while held and fades at let-go through
+  a new `playWhileHeld()` (LS3); `hold()`, which other games loop, is
+  unchanged.
+- **3.2:** `check-report.mjs` in U2 and at each gate from G1; the console
+  read on the site's own pages, where the policy is sent; `sim`'s folders
+  named in K1; each gate's kept game loaded back by the next phase (U3,
+  U4, U6); the front door's card and Looks in the layout check; the words'
+  inventory report in F1; the design's folder named once for specs and
+  once for scripts; and the reviewers' agent type looked for before any
+  worker starts (§6.1).
+
+**Taken another way:**
+
+- **1.1, `<fz-levels>` for the front door.** Its words are fixed to
+  "Levels", it has no place for the card's two buttons, it numbers one
+  list through and shows a best. (Guest 1 would not have been locked
+  behind request 36: the dialog takes whether each level is open from the
+  game.) Rather than four options on a dialog three games use, the door is
+  `@fz/dress-up`'s `<fz-visits-card>` (C13, D3), still opened by
+  `@fz/core/levels`' `isOpen()`.
+- **1.2, N1's spec against 74 names.** Rather than splitting the names by
+  phase for good, the sound script lists the 33 not yet made in `UNMADE`,
+  as the art lists its stand-ins, and N2 deletes it (§4.4). Fuzz Flux's
+  digest of the sprite is taken (N1.5).
+- **1.4, clips, part alpha, the star glasses and the size of the SVG.**
+  Each was a cost of flattening the design's paths into the house's
+  polygons. Rather than four fixes to it, LS keeps a path as SVG writes it
+  and adds a group with a transform, an alpha and a clip, painted by the
+  canvas's own `Path2D` and written by `svgOf()` as SVG (C3, LS). The
+  canvas then draws each the way the design's files are drawn, with no
+  seam, no doubled joint and no flattened curve, and a tile's SVG is about
+  the size of the design's file. The coarser tolerance for tiles is moot.
+- **3.1, packages ahead of their phase.** S2 changes the scene Demo 1 plays,
+  so it now waits for G1, and N2's sounds would join the sprite Demo 1
+  downloads, so it waits too (C26); each gate's health pass is handed the list
+  of what landed ahead, and its review reads those files beside the code that
+  wires them; the house's art is a chunk of its own; and the rules table no
+  longer says a stop leaves nothing in flight.
+
+**Not taken:**
+
+- **3.1, a second integration branch for work ahead.** Every landing would
+  be rebased onto one of two moving branches, and each gate would merge
+  one into the other, for what the list of work ahead and the wider review
+  already give. The goldens and the solver's specs adding to CI's time
+  from the day they land is what they are there for.
+- **3.2, `.github/scripts/check-image.sh` at each gate.** Verify runs it on
+  the image of every push to `main` before `promote` moves `live`, so no
+  gate can reach players past it. The gate's own look is the one the
+  script can't make: the console on the site's pages.
+- **3.2, `<fz-build-info>` named in the settings.**
+  `<fz-settings-drawer>` already holds it and Report a bug, so U2 names
+  only what the game adds.
+- **4, a Canvas 2D stage in place of Phaser.** Phaser is the house's
+  framework for a game drawn on a canvas, as you confirmed on 2026-12-01,
+  and the stage keeps it: its scene's life, its handling of a lost
+  context, `SpritePlayer` and `FrameSounds`, and `<fz-phaser-canvas>` are
+  the house's, and every part moves on its GPU each frame. What the review
+  weighed against it, the flattening of the design's paths, LS now
+  avoids in the textures Phaser draws.
+
+**The revision's own review.** A `commit-reviewer` read this revision
+against the plan and the tree. It found the front door's numbering open
+to a wrong reading (C13 and D3 now say the requests run 1 to 36 through
+their sets), the visits on the stage owned by no package (now S3, after
+G2), the stage's order written in two places (now K2's `STAGE_LAYERS`),
+N2's sounds in Demo 1's sprite (N2 now after G1), and a few stale figures
+(C10's LS2, §1's 53 things, §7.2's 16 packages, the size of the design's
+SVGs, the kept games of G2 and G3). Each is fixed above.
