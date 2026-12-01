@@ -4,7 +4,8 @@ import type {
   SpriteTrack,
   Timeline,
 } from "../view/timeline/timeline";
-import { pieceAt, spriteAt } from "./played_parts";
+import { MOVE_FIXTURES } from "./move_fixtures";
+import { pieceAt, spriteAt, stillGustOf } from "./played_parts";
 
 /** Returns a red fuzzball's track, standing on the board's second square from the tap. */
 function redTrack(id: number): PieceTrack {
@@ -111,5 +112,20 @@ describe("spriteAt", () => {
     expect(() => spriteAt(timeline, 0, 1)).toThrow(
       "The timeline has no loose sprite at 1.",
     );
+  });
+});
+
+describe("stillGustOf", () => {
+  it("keeps a move's turn of the wind and its fall, wave 0, letting nothing fall", () => {
+    const gust = stillGustOf(MOVE_FIXTURES.windTurns);
+
+    expect(gust).toMatchObject({
+      turns: MOVE_FIXTURES.windTurns.record.gust.turns,
+      waves: [{ number: 0, falls: [] }],
+    });
+  });
+
+  it("finds no gust for a move that turns no wind", () => {
+    expect(() => stillGustOf(MOVE_FIXTURES.bunch)).toThrow(RangeError);
   });
 });

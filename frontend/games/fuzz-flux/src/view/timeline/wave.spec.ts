@@ -1,7 +1,7 @@
 import { itemAt } from "@fz/core/records";
-import type { Wave } from "../../rules/move/record";
+import type { Gust, Wave } from "../../rules/move/record";
 import { MOVE_FIXTURES } from "../../testing/move_fixtures";
-import { pieceAt } from "../../testing/played_parts";
+import { pieceAt, stillGustOf } from "../../testing/played_parts";
 import { moveStartOf } from "../../testing/shown_board";
 import type { GridShown } from "../run_state";
 import { afterSwap, afterWave } from "./board_after";
@@ -37,14 +37,15 @@ const BEDDED_ON = afterSwap(
 /** That move's one wave. */
 const BEDDED = itemAt(BEDDED_MOVE.record.waves, 0);
 
-/** Returns a wave played alone from 0 on a board, in a motion, and the timeline it makes. */
+/** Returns a wave played alone from 0 on a board, in a motion, with the sweep of a gust owed to it, if any, and the timeline it makes. */
 function played(
   wave: Wave,
   grid: GridShown,
   motion: Motion = "full",
+  sweep: Gust | null = null,
 ): WavePlayed & { readonly timeline: Timeline } {
   const draft = new Draft(grid, [], motion);
-  const done = playWave(draft, wave, grid, "down", 0, FEEL);
+  const done = playWave(draft, wave, grid, "down", 0, FEEL, sweep);
   return { ...done, timeline: draft.finish(done.endMs, null, FEEL, POOLS) };
 }
 
@@ -83,6 +84,31 @@ describe("playWave", () => {
     const tufts = { count: FEEL.bunchTufts, power: FEEL.tuftPower };
 
     expect(fluffOf(timeline)).toMatchObject([tufts, tufts, tufts]);
+  });
+
+  it("sweeps the board with a gust owed to it as its bunches hop off, the gust's sound and its lines the way the wind now blows", () => {
+    const { timeline } = played(
+      FIRST,
+      SWAPPED,
+      "full",
+      stillGustOf(MOVE_FIXTURES.windTurns),
+    );
+
+    expect([
+      timeline.sounds.filter(({ sound }) => sound === "gust"),
+      timeline.effects.flatMap((effect) =>
+        effect.what === "gust-line" ? [effect.blows] : [],
+      ),
+    ]).toEqual([
+      [{ atMs: FEEL.huddleMs, sound: "gust", cents: 0, volume: 1 }],
+      Array.from({ length: FEEL.gustLines }, () => "right"),
+    ]);
+  });
+
+  it("sweeps no board with no gust owed to it", () => {
+    const { timeline } = played(FIRST, SWAPPED);
+
+    expect(timeline.sounds.map(({ sound }) => sound)).not.toContain("gust");
   });
 
   it("cheers the board at wave 3, a moment after its bunches hop off", () => {

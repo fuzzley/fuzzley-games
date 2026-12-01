@@ -1,12 +1,12 @@
 import { itemAt } from "@fz/core/records";
 import { MOVE_FIXTURES, type MoveFixture } from "../../testing/move_fixtures";
-import { firstWaveOf } from "../../testing/played_parts";
+import { firstWaveOf, stillGustOf } from "../../testing/played_parts";
 import { type MovePlayed, playAfterWaves } from "./after_waves";
 import { afterWave } from "./board_after";
 import { Draft } from "./draft";
 import { FEEL } from "./feel";
 import { POOLS } from "./limits";
-import type { Timeline } from "./timeline";
+import type { Effect, Timeline } from "./timeline";
 
 /** When a move's waves let the board go on. */
 const WAVES_END_MS = 1000;
@@ -34,6 +34,20 @@ function afterWavesOf(fixture: MoveFixture): AfterWaves {
   return { played, timeline: draft.finish(played.endMs, null, FEEL, POOLS) };
 }
 
+/** The move played by hand whose turn of the wind lets a fuzzball fall the new way, its turn letting nothing fall, as on a full board: the rules' fall, wave 0, empty. */
+const STILL_TURN: MoveFixture = {
+  ...MOVE_FIXTURES.windTurns,
+  record: {
+    ...MOVE_FIXTURES.windTurns.record,
+    gust: stillGustOf(MOVE_FIXTURES.windTurns),
+  },
+};
+
+/** Returns a timeline's lines of wind. */
+function linesOf(timeline: Timeline): readonly Effect[] {
+  return timeline.effects.filter(({ what }) => what === "gust-line");
+}
+
 describe("playAfterWaves", () => {
   it("leaves the board as it was, and goes on at once, after a move with nothing more to play", () => {
     const fixture = MOVE_FIXTURES.bunch;
@@ -59,15 +73,26 @@ describe("playAfterWaves", () => {
     });
   });
 
-  it("sounds the wind starting to turn as the waves let the board go on", () => {
-    expect(
-      afterWavesOf(MOVE_FIXTURES.windTurns).timeline.sounds,
-    ).toContainEqual({
-      atMs: WAVES_END_MS,
-      sound: "gust",
-      cents: 0,
-      volume: 1,
-    });
+  it("sweeps the board as the waves let it go on where the wind's turn lets anything fall, the gust's sound and its lines with it", () => {
+    const { timeline } = afterWavesOf(MOVE_FIXTURES.windTurns);
+
+    expect([
+      timeline.sounds.filter(({ sound }) => sound === "gust"),
+      linesOf(timeline).length,
+    ]).toEqual([
+      [{ atMs: WAVES_END_MS, sound: "gust", cents: 0, volume: 1 }],
+      FEEL.gustLines,
+    ]);
+  });
+
+  it("leaves the sweep to a later fall where the wind's turn lets nothing fall, turning the wind all the same", () => {
+    const { timeline } = afterWavesOf(STILL_TURN);
+
+    expect([
+      timeline.sounds.filter(({ sound }) => sound === "gust"),
+      linesOf(timeline),
+      timeline.windTurnsMs,
+    ]).toEqual([[], [], WAVES_END_MS]);
   });
 
   it("puts the burr that spreads on the fuzzball it spreads to", () => {

@@ -1,12 +1,12 @@
 // A wave of a move laid out in time, a little quicker each wave after the
-// move's first: its bunches huddle and hop off, the board cheers at a
-// wave that does, its blasts go off and strike, each hit lands, then,
-// after a moment's wait, the board falls, each sleepyhead it brings to a
-// bed is carried off to it, and the next wave waits for the last to land
-// and a gap for each sleepyhead put to bed.
+// move's first: its bunches huddle and hop off, with the sweep of a gust
+// owed to it, the board cheers at a wave that does, its blasts go off and
+// strike, each hit lands, then, after a moment's wait, the board falls,
+// each sleepyhead it brings to a bed is carried off to it, and the next
+// wave waits for the last to land and a gap for each sleepyhead put to bed.
 
 import type { Wind } from "../../rules/board/board";
-import type { Wave } from "../../rules/move/record";
+import type { Gust, Wave } from "../../rules/move/record";
 import type { GridShown } from "../run_state";
 import { blastsOf } from "./blasts";
 import { afterWave } from "./board_after";
@@ -19,6 +19,7 @@ import type { FeelTuning } from "./feel";
 import { hitsOf } from "./hits";
 import { quickeningOf } from "./pace";
 import { reachesOf } from "./reach";
+import { sweepOf } from "./sweep";
 import type { WavePlay } from "./wave_play";
 
 /** Describes a wave played: when the board may go on, and how the wave leaves it. */
@@ -29,8 +30,8 @@ export interface WavePlayed {
 
 /**
  * Adds the parts of a wave, from a moment, on the board as it starts, to a
- * move's draft, and returns when the board may go on and how the wave
- * leaves it.
+ * move's draft, with the sweep of a gust owed to it, if any, as it hops
+ * off, and returns when the board may go on and how the wave leaves it.
  */
 export function playWave(
   draft: Draft,
@@ -39,6 +40,7 @@ export function playWave(
   blows: Wind,
   startMs: number,
   feel: FeelTuning,
+  sweep: Gust | null = null,
 ): WavePlayed {
   const quickening = quickeningOf(wave.number, feel);
   const play: WavePlay = {
@@ -54,6 +56,11 @@ export function playWave(
     motion: draft.motion,
   };
   const reaches = reachesOf(wave, play.hopsMs, feel);
+  if (sweep !== null) {
+    draft.add(
+      sweepOf(sweep, { atMs: play.hopsMs, grid, feel, motion: draft.motion }),
+    );
+  }
   draft.add(waveCheerOf(play));
   const letGoMs = Math.max(
     wave.bunches.reduce(

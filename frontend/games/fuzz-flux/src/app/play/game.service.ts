@@ -8,7 +8,7 @@ import { type Square, indexOf, squareOf } from "../../rules/board/cells";
 import { fromScreen } from "../../rules/board/orientation";
 import type { Hint, Level } from "../../rules/levels/level";
 import type { LevelEntry } from "../../rules/levels/levels";
-import type { MoveRecord } from "../../rules/move/record";
+import type { Gust, MoveRecord } from "../../rules/move/record";
 import { encore } from "../../rules/move/encore";
 import { carefulMove } from "../../rules/move/hint";
 import { bunchMatesOf, canSwap, goesOff } from "../../rules/move/swap";
@@ -150,7 +150,8 @@ interface Showing {
  * Describes the level on the board, as the view plays it: the view's parts
  * it is played with, the picking and the ring the player's presses and
  * keys play on, the hint's clock, what the board plays and whether its move
- * has rested, the hand and the shell's own sound cues.
+ * has rested, the hand, the shell's own sound cues and the gust's sweep
+ * owed to the next move.
  */
 interface LevelBoard {
   readonly kit: ViewKit;
@@ -164,6 +165,13 @@ interface LevelBoard {
   putDownNow: number | null;
   hand: Timeline | null;
   cues: readonly SoundCue[];
+  /**
+   * The gust whose sweep the next move that lets anything fall plays, as a
+   * turn of the wind that let nothing fall leaves it, or null. A saved game
+   * leaves it out on purpose, as a board laid anew does: a level taken up
+   * sweeps no board for the turn its last move made.
+   */
+  gustOwed: Gust | null;
 }
 
 /** Returns the squares of a board as the picking and the ring take them, a gap no square of it. */
@@ -608,6 +616,7 @@ export class GameService extends RunLifecycle {
       putDownNow: null,
       hand: null,
       cues,
+      gustOwed: null,
     };
   }
 
@@ -704,6 +713,7 @@ export class GameService extends RunLifecycle {
       wind: windOf(before.level, before.game),
       goals: goalsOf(before.game.goals, before.game.goalsLeft),
       held: board.putDownNow,
+      gustOwed: board.gustOwed,
     };
     const timeline = board.kit.timelineOf(
       record,
@@ -726,6 +736,7 @@ export class GameService extends RunLifecycle {
     board.rested = false;
     this.shownHeld.set(null);
     board.putDownNow = null;
+    board.gustOwed = board.kit.gustOwedAfter(record, board.gustOwed);
     if (!made) return;
     if (!this.debug.offRecord()) this.keepRecords(before, inPlay, card);
     this.inPlayState.set(inPlay);

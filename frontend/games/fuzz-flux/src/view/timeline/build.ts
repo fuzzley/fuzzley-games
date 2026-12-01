@@ -1,11 +1,12 @@
 // A move's timeline, built from its record and the board it was played
 // on, before it plays: the fuzzball picked up put down, the swap or the
 // swap refused, each wave in turn on the board as the one before left it,
-// what plays after the waves, and the level's end where the move ends it;
-// and the timeline of a tap between moves, which picks a fuzzball up or
-// puts one down.
+// the first that lets anything fall with the sweep of a gust owed, what
+// plays after the waves, and the level's end where the move ends it; and
+// the timeline of a tap between moves, which picks a fuzzball up or puts
+// one down.
 
-import type { MoveRecord } from "../../rules/move/record";
+import type { Gust, MoveRecord } from "../../rules/move/record";
 import type { GoalShown, GridShown, WindShown } from "../run_state";
 import { playAfterWaves } from "./after_waves";
 import { afterSwap } from "./board_after";
@@ -19,13 +20,14 @@ import type { Motion } from "./less_motion";
 import { type Speed, pacedFeel } from "./pace";
 import type { Part } from "./part";
 import { standingOn } from "./standing";
+import { sweepingWave } from "./sweep";
 import type { Timeline } from "./timeline";
 import { type WavePlayed, playWave } from "./wave";
 
 /**
  * Describes the board as a move starts: where every piece stands at the
- * tap, the wind, the goals as the bar shows them, and the fuzzball picked
- * up; a run's state with the fuzzball held.
+ * tap, the wind, the goals as the bar shows them, the fuzzball picked up,
+ * and the gust whose sweep is owed; a run's state with the fuzzball held.
  */
 export interface MoveStart {
   readonly grid: GridShown;
@@ -34,6 +36,8 @@ export interface MoveStart {
   readonly goals: readonly GoalShown[];
   /** The square of the fuzzball picked up as the move is made, put down as it starts, or null for none. */
   readonly held: number | null;
+  /** The gust whose sweep the move's first wave that lets anything fall plays, owed since a turn of the wind that let nothing fall, as `gustOwedAfter()` says, or null. */
+  readonly gustOwed: Gust | null;
 }
 
 /** Describes how the player has set moves to play in Settings: at a speed, and in a motion. */
@@ -84,8 +88,17 @@ export function timelineOf(
     endMs: Math.max(0, draft.add(swapOf(record.swap, start.grid, paced))),
     grid: afterSwap(start.grid, record.swap),
   };
+  const sweeping = sweepingWave(record.waves, start.gustOwed);
   for (const wave of record.waves) {
-    played = playWave(draft, wave, played.grid, blows, played.endMs, paced);
+    played = playWave(
+      draft,
+      wave,
+      played.grid,
+      blows,
+      played.endMs,
+      paced,
+      wave === sweeping ? start.gustOwed : null,
+    );
   }
   const { restMs, end } = playLevelEnd(
     draft,

@@ -1,10 +1,11 @@
 // An event's parts played on a board, for a spec of the view to sample:
-// how a move played by hand's first wave plays, the timeline a draft makes
-// of an event's parts, at rest once they stop holding the board, or of a
-// blast's, and how a piece or a loose sprite of a timeline looks at a
-// moment.
+// how a move played by hand's first wave plays, its gust as a turn on a
+// full board makes it, the timeline a draft makes of an event's parts, at
+// rest once they stop holding the board, or of a blast's, and how a piece
+// or a loose sprite of a timeline looks at a moment.
 
 import { itemAt } from "@fz/core/records";
+import type { Gust } from "../rules/move/record";
 import type { GridShown } from "../view/run_state";
 import type { BlastEvent } from "../view/timeline/blasts";
 import { afterSwap } from "../view/timeline/board_after";
@@ -43,6 +44,21 @@ export function firstWaveOf(fixture: MoveFixture): WavePlay {
     feel: FEEL,
     motion: "full",
   };
+}
+
+/**
+ * Returns a move played by hand's gust as a turn of the wind on a full
+ * board makes it: its fall, wave 0, letting nothing fall, and no wave
+ * after it.
+ *
+ * @throws {RangeError} for a move that turns no wind.
+ */
+export function stillGustOf({ record }: MoveFixture): Gust {
+  if (record.gust === null) {
+    throw new RangeError("The move turns no wind.");
+  }
+  const fall = itemAt(record.gust.waves, 0);
+  return { turns: record.gust.turns, waves: [{ ...fall, falls: [] }] };
 }
 
 /** Returns the timeline of a blast of a move played by hand's first wave, by its place among the wave's, played by an event as its reach times it. */

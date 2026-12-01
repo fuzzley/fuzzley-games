@@ -452,10 +452,17 @@ storyboards frame by frame. Nobody has yet felt them under a thumb ("Risks").
 | A brick's layer      | 480 for the cushion, 440 for the pile  | The pile ducks to 84%, the top cushion tumbles off, and the rest spring up to fill the square             |
 | A brick's last layer | 70, then it bursts                     | It swells to 1.14 and bursts into fluff. Its button flies up and falls.                                   |
 | To the goal          | 480, 35 apart                          | A small copy flies a curve to the goal's picture, which bumps as it lands                                 |
-| A gust               | 520                                    | Lines of wind cross the board, and each fuzzball leans 0.16 and springs back                              |
+| A gust               | 520                                    | Each fuzzball slides 0.25 of a square toward the new floor, squashes and springs back                     |
 
 Measured from the sketch's frames, at 30 a second: a bunch of 3 is back at
 rest 900 ms after the tap, and a move of 5 waves takes 3.9 seconds.
+
+A gust plays in two parts. As the wind turns, each fuzzball but a caged one
+slides toward the new floor, squashing against it as a landing does, and those
+against it shed 3 tufts each. The lines of wind and the gust's sound go with
+the first fall the new way: at once where the turn lets anything fall, and
+otherwise as the next move that does hops off. On a full board a turn rarely
+lets anything fall, so the sweep comes with the move it changes.
 
 Shake is small and rare, and a plain bunch has none. In px: 2.5 when a special
 is made and 5 when it is a frizzball, 3 for a dasher going off, 6 for a puffer
@@ -806,7 +813,8 @@ copy of the level follow it.
   match-three publishes its timings, so there was nothing to check the
   numbers against.
 - **The wind does little on a full board.** When the wind turns and nothing
-  has room to fall, only the arrow, the fur and the gust show it. The levels
+  has room to fall, only the arrow and the fuzzballs pressed against the new
+  floor show it, and the gust's lines wait for the next move's fall. The levels
   with a turning wind have gaps, bricks or cages for that reason, but level
   30 does not, and may want one. The build adds a column to the levels'
   report, how often a turn of the wind moves a fuzzball, and level 30 is

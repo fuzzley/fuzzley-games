@@ -11,9 +11,10 @@ import { squareOf } from "../../../rules/board/cells";
 import type { Piece } from "../../../rules/catalog/pieces";
 import type { Fall } from "../../../rules/move/record";
 import { fallingIn } from "../board_after";
+import type { FeelTuning } from "../feel";
 import { lookAt, restingFace } from "../looks";
 import { type Part, cue, facing, moves, sets } from "../part";
-import type { Place } from "../timeline";
+import type { Look, Place } from "../timeline";
 import type { WavePlay } from "../wave_play";
 
 /** The way each wind blows on the screen, a square at a time. */
@@ -23,6 +24,19 @@ export const WAYS = {
   up: { x: 0, y: -1 },
   left: { x: -1, y: 0 },
 } as const satisfies Readonly<Record<Wind, Place>>;
+
+/** Returns how a piece squashes against what it lands on, landing the way a wind blows, a square at a time: narrower along it and wider across. */
+export function landingSquashOf(
+  way: Place,
+  feel: FeelTuning,
+): Pick<Look, "scaleX" | "scaleY"> {
+  const across = Math.abs(way.x);
+  const down = Math.abs(way.y);
+  return {
+    scaleX: 1 + feel.landWiden * down - feel.landSquash * across,
+    scaleY: 1 + feel.landWiden * across - feel.landSquash * down,
+  };
+}
 
 /** Describes a fall as it is laid out among its wave's. */
 interface Falling {
@@ -188,10 +202,13 @@ function fallOf(
       ),
     ),
     ...sets(fall.piece, landMs, { lookX: 0, lookY: 0 }),
-    ...moves(fall.piece, landMs, feel.landSquashMs, "out", {
-      scaleX: 1 + feel.landWiden * down - feel.landSquash * across,
-      scaleY: 1 + feel.landWiden * across - feel.landSquash * down,
-    }),
+    ...moves(
+      fall.piece,
+      landMs,
+      feel.landSquashMs,
+      "out",
+      landingSquashOf(way, feel),
+    ),
     ...moves(
       fall.piece,
       landMs + feel.landSquashMs,

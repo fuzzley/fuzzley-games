@@ -1,6 +1,7 @@
 // The view's parts a level is played on the board with: the timelines the
-// board plays, the picking and the ring the player's presses and keys play
-// on, and the hint's clock. The board loads this file beside the scene,
+// board plays and the gust's sweep a move leaves owed to the next, the
+// picking and the ring the player's presses and keys play on, and the
+// hint's clock. The board loads this file beside the scene,
 // with import(), and the rest of the shell takes it by type alone, so only
 // the scene's chunk carries the timeline's, the input's and the art's code.
 
@@ -10,12 +11,14 @@ import { Ring } from "../../view/input/keys";
 import { Picking } from "../../view/input/picking";
 import { heldTimelineOf, timelineOf } from "../../view/timeline/build";
 import { pacedFeel } from "../../view/timeline/pace";
+import { gustOwedAfter } from "../../view/timeline/sweep";
 
 /** The view's parts a level is played on the board with. */
 export const VIEW_KIT = {
   pacedFeel,
   timelineOf,
   heldTimelineOf,
+  gustOwedAfter,
   hintTimeline,
   handTimeline,
   Picking,

@@ -22,7 +22,7 @@ export function gridOf(board: Board): GridShown {
   };
 }
 
-/** Returns how a move played by hand starts: on its game's board, as yet unturned, the wind blowing down, its goals as the game holds them, with no fuzzball picked up. */
+/** Returns how a move played by hand starts: on its game's board, as yet unturned, the wind blowing down, its goals as the game holds them, with no fuzzball picked up and no gust's sweep owed. */
 export function moveStartOf({ picture, options }: MoveFixture): MoveStart {
   const game = gameFrom(picture, options);
   return {
@@ -33,5 +33,6 @@ export function moveStartOf({ picture, options }: MoveFixture): MoveStart {
       return { goal, left, met: left <= 0 };
     }),
     held: null,
+    gustOwed: null,
   };
 }

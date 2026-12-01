@@ -1,10 +1,17 @@
 import { itemAt } from "@fz/core/records";
 import type { QuarterTurns } from "../../../rules/board/board";
+import type { KindId } from "../../../rules/catalog/kinds";
 import type { Gust } from "../../../rules/move/record";
 import { boardFrom } from "../../../testing/board_picture";
 import { MOVE_FIXTURES } from "../../../testing/move_fixtures";
-import { pieceAt, timelineOfParts } from "../../../testing/played_parts";
+import {
+  pieceAt,
+  stillGustOf,
+  timelineOfParts,
+} from "../../../testing/played_parts";
 import { gridOf, moveStartOf } from "../../../testing/shown_board";
+import { FRAMES } from "../../art/frame_names";
+import type { GridShown } from "../../run_state";
 import { type AfterPlay, playAfterWaves } from "../after_waves";
 import { afterSwap, afterWave } from "../board_after";
 import { Draft } from "../draft";
@@ -12,8 +19,8 @@ import { FEEL } from "../feel";
 import type { Motion } from "../less_motion";
 import { POOLS } from "../limits";
 import type { Part } from "../part";
-import type { Effect, Place, Timeline } from "../timeline";
-import { gustCrosses } from "./gust";
+import type { Effect, Look, Place, Timeline } from "../timeline";
+import { gustLines, windTurns } from "./gust";
 
 /**
  * A board 3 by 2: a blue fuzzball, piece 1, a caged red, 2, and a
@@ -34,15 +41,34 @@ const GUST_MS = 1000;
 /** A line of wind as an effect. */
 type GustLine = Extract<Effect, { readonly what: "gust-line" }>;
 
-/** Returns the parts of the wind turning so far from the screen's frame, crossing `GRID` from a moment, `GUST_MS` unless given, in a motion. */
-function crossing(
-  turns: QuarterTurns,
+/** Tufts flying from a place, as an effect. */
+type Fluff = Extract<Effect, { readonly what: "fluff" }>;
+
+/** The gust that turns the wind so far from the screen's frame, letting nothing fall. */
+function gustOf(turns: QuarterTurns): Gust {
+  return { ...stillGustOf(MOVE_FIXTURES.windTurns), turns };
+}
+
+/** Returns how a gust plays on a board, `GRID` unless given, from a moment, `GUST_MS` unless given, in a motion. */
+function playOf(
   motion: Motion = "full",
   atMs = GUST_MS,
+  grid: GridShown = GRID,
+): AfterPlay {
+  return { atMs, grid, feel: FEEL, motion };
+}
+
+/** Returns the parts of the wind turning so far from the screen's frame on `GRID`, in a motion. */
+function turning(
+  turns: QuarterTurns,
+  motion: Motion = "full",
 ): readonly Part[] {
-  const gust: Gust = { turns, waves: [] };
-  const play: AfterPlay = { atMs, grid: GRID, feel: FEEL, motion };
-  return gustCrosses(gust, play);
+  return windTurns(gustOf(turns), playOf(motion));
+}
+
+/** Returns the lines of wind of a gust that turns the wind so far, crossing `GRID` from a moment, `GUST_MS` unless given. */
+function crossing(turns: QuarterTurns, atMs = GUST_MS): readonly Part[] {
+  return gustLines(gustOf(turns), playOf("full", atMs));
 }
 
 /** Returns the lines of wind among some parts. */
@@ -51,6 +77,13 @@ function linesIn(parts: readonly Part[]): readonly GustLine[] {
     part.what === "effect" && part.effect.what === "gust-line"
       ? [part.effect]
       : [],
+  );
+}
+
+/** Returns the tufts among some parts. */
+function tuftsIn(parts: readonly Part[]): readonly Fluff[] {
+  return parts.flatMap((part) =>
+    part.what === "effect" && part.effect.what === "fluff" ? [part.effect] : [],
   );
 }
 
@@ -68,8 +101,8 @@ function movedIn(parts: readonly Part[]): readonly number[] {
   ];
 }
 
-/** Returns when a piece starts to lean among some parts. */
-function leansFromMs(parts: readonly Part[], piece: number): number {
+/** Returns when a piece starts to press against the new floor among some parts. */
+function pressedFromMs(parts: readonly Part[], piece: number): number {
   const lean = parts.find(
     (part) =>
       part.what === "key" && part.piece === piece && part.channel === "lift",
@@ -92,7 +125,7 @@ function afterWindTurns(): Timeline {
   return draft.finish(GUST_MS, null, FEEL, POOLS);
 }
 
-describe("gustCrosses", () => {
+describe("gustLines", () => {
   it("sends the feel's lines of wind across the board the way the wind now blows, each crossing in the gust's time", () => {
     const lines = linesIn(crossing(1));
 
@@ -145,51 +178,82 @@ describe("gustCrosses", () => {
 
   it("sends its lines out from other places for a gust setting in at another moment", () => {
     expect(placesOf(linesIn(crossing(1)))).not.toEqual(
-      placesOf(linesIn(crossing(1, "full", GUST_MS + 1))),
+      placesOf(linesIn(crossing(1, GUST_MS + 1))),
     );
   });
 
   it("sends its lines out alike every time it crosses", () => {
     expect(linesIn(crossing(3))).toEqual(linesIn(crossing(3)));
   });
+});
 
-  it.each<[QuarterTurns, string, { leanX: number; leanY: number }]>([
-    [0, "down", { leanX: 0, leanY: FEEL.gustLean }],
-    [1, "right", { leanX: FEEL.gustLean, leanY: 0 }],
+describe("windTurns", () => {
+  it.each<[QuarterTurns, string, Partial<Look>]>([
+    [
+      0,
+      "down",
+      {
+        leanX: 0,
+        leanY: FEEL.gustLean,
+        scaleX: 1 + FEEL.landWiden,
+        scaleY: 1 - FEEL.landSquash,
+      },
+    ],
+    [
+      1,
+      "right",
+      {
+        leanX: FEEL.gustLean,
+        leanY: 0,
+        scaleX: 1 - FEEL.landSquash,
+        scaleY: 1 + FEEL.landWiden,
+      },
+    ],
   ])(
-    "leans each fuzzball the way the wind blows as the gust reaches it, its fur lifting, a wind turned %i times blowing %s",
-    (turns, _, lean) => {
-      const parts = crossing(turns);
+    "slides each fuzzball toward the new floor as the gust reaches it, squashing as a landing does, its fur lifting, a wind turned %i times blowing %s",
+    (turns, _, pressed) => {
+      const parts = turning(turns);
       const timeline = timelineOfParts(GRID, parts);
-      const leanedMs = (piece: number): number =>
-        leansFromMs(parts, piece) + FEEL.gustLeanMs;
+      const pressedMs = (piece: number): number =>
+        pressedFromMs(parts, piece) + FEEL.gustLeanMs;
 
       expect(
         [BLUE, AMBER].map((piece) => {
-          const { leanX, leanY, lift } = pieceAt(
+          const { leanX, leanY, scaleX, scaleY, lift } = pieceAt(
             timeline,
             piece,
-            leanedMs(piece),
+            pressedMs(piece),
           );
-          return { leanX, leanY, lift };
+          return { leanX, leanY, scaleX, scaleY, lift };
         }),
       ).toEqual([
-        { ...lean, lift: FEEL.gustLift },
-        { ...lean, lift: FEEL.gustLift },
+        { ...pressed, lift: FEEL.gustLift },
+        { ...pressed, lift: FEEL.gustLift },
       ]);
     },
   );
 
-  it("springs each back once it has leaned, its fur settling", () => {
-    const timeline = timelineOfParts(GRID, crossing(0));
+  it("springs each back once it has pressed against the floor, whole again and its fur settling", () => {
+    const parts = turning(0);
+    const timeline = timelineOfParts(GRID, parts);
     const settledMs =
-      leansFromMs(crossing(0), AMBER) +
+      pressedFromMs(parts, AMBER) +
       FEEL.gustLeanMs +
       Math.max(FEEL.gustLeanBackMs, FEEL.gustLiftBackMs);
 
-    const { leanX, leanY, lift } = pieceAt(timeline, AMBER, settledMs);
+    const { leanX, leanY, scaleX, scaleY, lift } = pieceAt(
+      timeline,
+      AMBER,
+      settledMs,
+    );
 
-    expect({ leanX, leanY, lift }).toEqual({ leanX: 0, leanY: 0, lift: 0 });
+    expect({ leanX, leanY, scaleX, scaleY, lift }).toEqual({
+      leanX: 0,
+      leanY: 0,
+      scaleX: 1,
+      scaleY: 1,
+      lift: 0,
+    });
   });
 
   it.each<[QuarterTurns, string, number]>([
@@ -198,31 +262,64 @@ describe("gustCrosses", () => {
     [2, "up", 1],
     [3, "left", 2],
   ])(
-    "leans a fuzzball as many squares' gaps on as it lies from the edge the wind blows from, a wind turned %i times blowing %s",
+    "presses a fuzzball as many squares' gaps on as it lies from the edge the wind blows from, a wind turned %i times blowing %s",
     (turns, _, squares) => {
-      expect(leansFromMs(crossing(turns), BLUE)).toBe(
+      expect(pressedFromMs(turning(turns), BLUE)).toBe(
         GUST_MS + squares * FEEL.gustSquareGapMs,
       );
     },
   );
 
-  it("leans a sleepyhead and the frizzball, but neither a caged fuzzball nor a brick", () => {
-    expect(movedIn(crossing(1))).toEqual([1, 3, 5, 6]);
+  it("presses a sleepyhead and the frizzball, but neither a caged fuzzball nor a brick", () => {
+    expect(movedIn(turning(1))).toEqual([1, 3, 5, 6]);
   });
 
-  it("leans nothing with Less motion, its lines still crossing", () => {
-    const parts = crossing(1, "less");
+  it.each<[QuarterTurns, string, number, KindId, Place]>([
+    [0, "down", AMBER, "amber", { x: 2, y: 1 }],
+    [2, "up", BLUE, "blue", { x: 0, y: 0 }],
+  ])(
+    "sheds the feel's tufts from each fuzzball against the new floor as it springs back, but a sleepyhead, the frizzball and a caged one, a wind turned %i times blowing %s",
+    (turns, _, piece, kind, at) => {
+      const parts = turning(turns);
 
-    expect([movedIn(parts), linesIn(parts).length]).toEqual([
-      [],
-      FEEL.gustLines,
+      expect(tuftsIn(parts)).toEqual([
+        {
+          what: "fluff",
+          atMs: pressedFromMs(parts, piece) + FEEL.gustLeanMs,
+          at,
+          tuft: FRAMES.tuft(kind),
+          count: FEEL.gustTufts,
+          power: FEEL.tuftPower,
+        },
+      ]);
+    },
+  );
+
+  it("counts a gap below a fuzzball as the floor, as it does the board's edge, shedding tufts from it", () => {
+    const grid = gridOf(boardFrom(["bg", "_a"]));
+
+    const parts = windTurns(gustOf(0), playOf("full", GUST_MS, grid));
+
+    expect(tuftsIn(parts).map(({ at }) => at)).toEqual([
+      { x: 0, y: 0 },
+      { x: 1, y: 1 },
     ]);
+  });
+
+  it("sends no lines of wind, which the gust's sweep sends", () => {
+    expect(linesIn(turning(1))).toEqual([]);
+  });
+
+  it("presses nothing and sheds no tufts with Less motion", () => {
+    const parts = turning(1, "less");
+
+    expect([movedIn(parts), tuftsIn(parts)]).toEqual([[], []]);
   });
 
   it.each<Motion>(["full", "less"])(
     "turns the wind as the gust sets in, in %s motion",
     (motion) => {
-      expect(crossing(1, motion)).toContainEqual({
+      expect(turning(1, motion)).toContainEqual({
         what: "wind-turns",
         atMs: GUST_MS,
       });
@@ -232,7 +329,7 @@ describe("gustCrosses", () => {
   it.each<Motion>(["full", "less"])(
     "holds the board for the gust's time, in %s motion",
     (motion) => {
-      expect(crossing(1, motion)).toContainEqual({
+      expect(turning(1, motion)).toContainEqual({
         what: "hold",
         atMs: GUST_MS + FEEL.gustMs,
       });

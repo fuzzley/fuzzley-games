@@ -138,8 +138,10 @@ export interface FeelTuning {
   readonly mostFlights: number;
   /** How long a gust takes to cross the board. */
   readonly gustMs: number;
-  /** How far each fuzzball leans with it. */
+  /** How far each fuzzball slides toward the new floor as the wind turns, in squares. */
   readonly gustLean: number;
+  /** How many tufts each fuzzball against the new floor sheds as the wind turns. */
+  readonly gustTufts: number;
   /** How much the board shakes as a special is made. */
   readonly shakeMadePx: number;
   /** How much it shakes as a frizzball is made. */
@@ -566,11 +568,11 @@ export interface FeelTuning {
   readonly burrLandBackMs: number;
   /** How long the board waits for a burr's spread before it goes on. */
   readonly burrSpreadHoldMs: number;
-  /** How far apart, a square along the wind from the edge it blows from, the fuzzballs lean as a gust crosses the board. */
+  /** How far apart, a square along the wind from the edge it blows from, the fuzzballs slide toward the new floor as the wind turns. */
   readonly gustSquareGapMs: number;
-  /** How long each takes to lean with it, its fur lifting. */
+  /** How long each takes to slide and squash against it, its fur lifting. */
   readonly gustLeanMs: number;
-  /** How long it takes to spring back. */
+  /** How long it takes to spring back, whole again. */
   readonly gustLeanBackMs: number;
   /** How far its fur lifts, as a share of on end. */
   readonly gustLift: number;
@@ -770,7 +772,8 @@ export const FEEL: FeelTuning = {
   flightGapMs: 35,
   mostFlights: 14,
   gustMs: 520,
-  gustLean: 0.16,
+  gustLean: 0.25,
+  gustTufts: 3,
   shakeMadePx: 2.5,
   shakeFrizzballMadePx: 5,
   shakeDasherPx: 3,

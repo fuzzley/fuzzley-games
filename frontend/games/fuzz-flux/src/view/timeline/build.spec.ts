@@ -1,10 +1,12 @@
+import type { Gust } from "../../rules/move/record";
 import { boardFrom } from "../../testing/board_picture";
 import { MOVE_FIXTURES } from "../../testing/move_fixtures";
-import { pieceAt } from "../../testing/played_parts";
+import { pieceAt, stillGustOf } from "../../testing/played_parts";
 import { gridOf, moveStartOf } from "../../testing/shown_board";
 import { onRung } from "../effects/ladder";
 import { FEEL } from "./feel";
 import { type PlaySettings, heldTimelineOf, timelineOf } from "./build";
+import type { Timeline } from "./timeline";
 
 /** How moves play unless the player sets them otherwise. */
 const NORMAL: PlaySettings = { speed: "normal", motion: "full" };
@@ -15,6 +17,16 @@ const BUNCH = MOVE_FIXTURES.bunch;
 /** Returns the id of the piece on a square of a move played by hand as it starts. */
 function idOn(fixture: typeof BUNCH, square: number): number {
   return moveStartOf(fixture).grid.squares[square]?.piece?.id ?? -1;
+}
+
+/** A gust owed as a move starts, which turned the wind once and let nothing fall. */
+const OWED: Gust = stillGustOf(MOVE_FIXTURES.windTurns);
+
+/** Returns when each gust's sound plays on a timeline. */
+function gustSoundsIn(timeline: Timeline): readonly number[] {
+  return timeline.sounds.flatMap(({ atMs, sound }) =>
+    sound === "gust" ? [atMs] : [],
+  );
 }
 
 describe("timelineOf", () => {
@@ -89,6 +101,62 @@ describe("timelineOf", () => {
         FEEL.hopMs * FEEL.fallAfterHop +
         FEEL.restWithoutFallMs,
     );
+  });
+
+  it("sweeps the board with a gust owed as the move started once, as its first wave hops off", () => {
+    const twoWaves = MOVE_FIXTURES.twoWaves;
+
+    const timeline = timelineOf(
+      twoWaves.record,
+      { ...moveStartOf(twoWaves), gustOwed: OWED },
+      FEEL,
+      NORMAL,
+      null,
+    );
+
+    expect(gustSoundsIn(timeline)).toEqual([FEEL.swapMs + FEEL.huddleMs]);
+  });
+
+  it("passes a gust owed over a wave that lets nothing fall, to sweep the board with the next", () => {
+    const [wave] = BUNCH.record.waves;
+    const still = { ...wave, falls: [] };
+    const falling = {
+      ...wave,
+      number: 2,
+      bunches: [],
+      blasts: [],
+      hits: [],
+    };
+    const start = { ...moveStartOf(BUNCH), gustOwed: OWED };
+    const stillAlone = timelineOf(
+      { ...BUNCH.record, waves: [still] },
+      start,
+      FEEL,
+      NORMAL,
+      null,
+    );
+
+    const timeline = timelineOf(
+      { ...BUNCH.record, waves: [still, falling] },
+      start,
+      FEEL,
+      NORMAL,
+      null,
+    );
+
+    expect(gustSoundsIn(timeline)).toEqual([stillAlone.restMs]);
+  });
+
+  it("sweeps no board where no gust is owed", () => {
+    const timeline = timelineOf(
+      BUNCH.record,
+      moveStartOf(BUNCH),
+      FEEL,
+      NORMAL,
+      null,
+    );
+
+    expect(gustSoundsIn(timeline)).toEqual([]);
   });
 
   it("lets fuzzballs in from the edge the wind blows from", () => {

@@ -1,8 +1,8 @@
 // What a move plays once its waves are done, each in turn as its record
-// holds it: a burr spreading, the wind turning and then the waves its turn
-// sets off, and the shuffle. A burr's spread and the wind's turn play by
-// the events in their lists, their sounds' first, which an element's
-// events join.
+// holds it: a burr spreading, the wind turning, with the gust's sweep where
+// the turn lets anything fall, and then the waves its turn sets off, and
+// the shuffle. A burr's spread and the wind's turn play by the events in
+// their lists, their sounds' first, which an element's events join.
 
 import { itemAt } from "@fz/core/records";
 import { WINDS, type Wind } from "../../rules/board/board";
@@ -11,16 +11,16 @@ import type { GridShown } from "../run_state";
 import { afterShuffle, afterSpread } from "./board_after";
 import type { Draft } from "./draft";
 import { burrSpreads } from "./events/burr";
-import { gustCrosses } from "./events/gust";
-import { gustSound } from "./events/gust_sound";
+import { windTurns } from "./events/gust";
 import { shuffled } from "./events/shuffle";
 import { spreadSound } from "./events/spread_sound";
 import type { FeelTuning } from "./feel";
 import type { Motion } from "./less_motion";
 import type { Part } from "./part";
+import { sweepOf, sweepsAtTurn } from "./sweep";
 import { type WavePlayed, playWave } from "./wave";
 
-/** Describes the board as an event after a move's waves plays on it: from when, as it stands then, at the move's feel and in its motion. */
+/** Describes the board as an event after a move's waves, or a gust's sweep, plays on it: from when, as it stands then, at the move's feel and in its motion. */
 export interface AfterPlay {
   readonly atMs: number;
   readonly grid: GridShown;
@@ -35,14 +35,14 @@ export type SpreadEvent = (
   play: AfterPlay,
 ) => readonly Part[];
 
-/** Returns the parts of the wind turning after a move, on the board as it turns, before the waves its turn sets off. */
+/** Returns the parts of a gust on the board as it stands at a moment: the wind turning after a move, before the waves its turn sets off, or its sweep. */
 export type GustEvent = (gust: Gust, play: AfterPlay) => readonly Part[];
 
 /** Each event a burr's spread plays by. */
 const SPREAD_EVENTS: readonly SpreadEvent[] = [spreadSound, burrSpreads];
 
-/** Each event the wind's turn plays by. */
-const GUST_EVENTS: readonly GustEvent[] = [gustSound, gustCrosses];
+/** Each event the wind's turn plays by, without the gust's sweep, which `sweep.ts` plays with the first fall the new way. */
+const GUST_EVENTS: readonly GustEvent[] = [windTurns];
 
 /** Describes a move played to its end: when the board may go on, how it is left, and the way the wind blows. */
 export interface MovePlayed extends WavePlayed {
@@ -78,11 +78,13 @@ export function playAfterWaves(
     grid = afterSpread(grid, spread);
   }
   if (gust !== null) {
+    const play: AfterPlay = { atMs: endMs, grid, feel, motion: draft.motion };
     endMs = heldMs(
       draft,
-      GUST_EVENTS.map((event) =>
-        event(gust, { atMs: endMs, grid, feel, motion: draft.motion }),
-      ),
+      [
+        sweepsAtTurn(gust) ? sweepOf(gust, play) : [],
+        ...GUST_EVENTS.map((event) => event(gust, play)),
+      ],
       endMs,
     );
     blows = itemAt(WINDS, gust.turns);

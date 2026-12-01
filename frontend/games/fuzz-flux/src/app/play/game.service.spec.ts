@@ -26,6 +26,7 @@ import { RecordsService } from "../stats/records.service";
 import { GAME_LEVELS } from "../tokens";
 import { GameService } from "./game.service";
 import { FEEL } from "../../view/timeline/feel";
+import type { Timeline } from "../../view/timeline/timeline";
 import { VIEW_KIT } from "./view_kit";
 
 /** How many squares across the small levels' board is. */
@@ -89,6 +90,11 @@ function aLegalMove(game: GameService): Move {
   const { game: inPlay } = game.inPlay();
   const move = itemAt(legalMoves(inPlay.board, ELEMENT_RULES), 0);
   return { from: onScreen(inPlay, move.from), to: onScreen(inPlay, move.to) };
+}
+
+/** Returns how many times the gust sounds on a timeline. */
+function gustSoundsIn(timeline: Timeline): number {
+  return timeline.sounds.filter(({ sound }) => sound === "gust").length;
 }
 
 /** Returns the small levels, the third's wind blowing down and turning a quarter once it has waited so many moves. */
@@ -344,6 +350,36 @@ describe("GameService", () => {
       played.frames.frame();
 
       expect(played.game.state().wind).toEqual({ blows: "down", turnsIn: 1 });
+    });
+  });
+
+  describe("the gust's sweep", () => {
+    it("waits for the move after a turn that lets nothing fall, as the board is full", async () => {
+      const played = await startGame(3, windyLevels(1));
+      swap(played, BLUE_LINE);
+      const turning = played.game.play().timeline;
+      played.frames.playToRest();
+
+      swap(played, aLegalMove(played.game));
+      played.frames.frame();
+
+      expect([
+        gustSoundsIn(turning),
+        gustSoundsIn(played.game.play().timeline),
+      ]).toEqual([0, 1]);
+    });
+
+    it("is owed no more once the level is played again", async () => {
+      const played = await startGame(3, windyLevels(1));
+      answerQuestions(true);
+      swap(played, BLUE_LINE);
+      played.frames.playToRest();
+      await played.game.newGame();
+
+      swap(played, BLUE_LINE);
+      played.frames.frame();
+
+      expect(gustSoundsIn(played.game.play().timeline)).toBe(0);
     });
   });
 

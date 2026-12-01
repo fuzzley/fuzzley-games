@@ -1,21 +1,24 @@
-// A gust: the wind turning after a move. Lines of wind cross the board the
-// way it now blows, each setting out from a place and at a moment drawn by
-// `hashShareOf()`, so a gust plays alike every time; and each fuzzball leans
-// with the gust as it reaches it, from the edge the wind blows from, its
-// fur lifting, then springs back. The board waits for the gust before the
-// waves its turn sets off. With Less motion the lines still cross, and
-// nothing leans. The wind shows turned as the gust sets in.
+// A gust: the wind turning after a move. As it turns, each fuzzball slides
+// toward the new floor as the gust reaches it, from the edge the wind blows
+// from, squashing against it as a landing does, its fur lifting, then
+// springs back, and those against the new floor shed tufts as they do. The
+// board waits for the turn before the waves it sets off. With Less motion
+// nothing slides or sheds. The wind shows turned as the gust sets in.
+// The gust's lines of wind cross the board the way it now blows, each
+// setting out from a place and at a moment drawn by `hashShareOf()`, so
+// they play alike every time; `sweep.ts` says when.
 
 import { hashShareOf } from "@fz/core/random";
 import { itemAt } from "@fz/core/records";
 import { WINDS, type Wind } from "../../../rules/board/board";
+import { indexOf, isOnBoard } from "../../../rules/board/cells";
 import type { Gust } from "../../../rules/move/record";
 import type { GridShown } from "../../run_state";
 import type { AfterPlay } from "../after_waves";
-import { type Part, moves, spawns } from "../part";
+import { type Part, moves, spawns, tuftsOf } from "../part";
 import { everyStanding } from "../standing";
 import type { Place } from "../timeline";
-import { WAYS } from "./fall";
+import { WAYS, landingSquashOf } from "./fall";
 
 /** What each of a line's draws from `hashShareOf()` is for, as its fourth number. */
 const DRAWS = {
@@ -25,24 +28,25 @@ const DRAWS = {
 } as const satisfies Readonly<Record<string, number>>;
 
 /**
- * Returns the parts of a gust crossing the board, on the board as the wind
- * turns: the wind turning as it sets in, its lines of wind, the lean of
- * each fuzzball it reaches but with Less motion, and the board held for it.
+ * Returns the parts of the wind turning, on the board as it turns: the
+ * wind turning as the gust sets in, each fuzzball pressed against the new
+ * floor but with Less motion, and the board held for it.
  */
-export function gustCrosses(gust: Gust, play: AfterPlay): readonly Part[] {
+export function windTurns(gust: Gust, play: AfterPlay): readonly Part[] {
   const { atMs, feel } = play;
-  const blows = itemAt(WINDS, gust.turns);
   return [
     { what: "wind-turns", atMs },
-    ...linesOf(gust, blows, play),
-    ...(play.motion === "less" ? [] : leansOf(blows, play)),
+    ...(play.motion === "less"
+      ? []
+      : pressesOf(itemAt(WINDS, gust.turns), play)),
     { what: "hold", atMs: atMs + feel.gustMs },
   ];
 }
 
-/** Returns the parts of a gust's lines of wind, each setting out from a place on the board, the feel's spread after the gust sets in at the most. */
-function linesOf(gust: Gust, blows: Wind, play: AfterPlay): readonly Part[] {
+/** Returns the parts of a gust's lines of wind, each setting out from a place on the board, the feel's spread after a moment at the most. */
+export function gustLines(gust: Gust, play: AfterPlay): readonly Part[] {
   const { atMs, feel, grid } = play;
+  const blows = itemAt(WINDS, gust.turns);
   const share = (line: number, draw: number): number =>
     hashShareOf(gust.turns, Math.round(atMs), line, draw);
   return Array.from({ length: feel.gustLines }, (_, line) =>
@@ -60,11 +64,13 @@ function linesOf(gust: Gust, blows: Wind, play: AfterPlay): readonly Part[] {
 }
 
 /**
- * Returns the parts of each piece leaning with a gust as it reaches it,
- * its fur lifting, and springing back: every fuzzball, the frizzball and
- * a sleepyhead, but a caged fuzzball, which its cage holds, and a brick.
+ * Returns the parts of each piece pressed against a wind's new floor as the
+ * gust reaches it, sliding toward it, squashing and its fur lifting, then
+ * springing back, those against the floor shedding tufts of their fur as
+ * they spring: every fuzzball, the frizzball and a sleepyhead, but a caged
+ * fuzzball, which its cage holds, and a brick.
  */
-function leansOf(
+function pressesOf(
   blows: Wind,
   { atMs, feel, grid }: AfterPlay,
 ): readonly Part[] {
@@ -73,19 +79,26 @@ function leansOf(
     if (piece.what === "brick" || (piece.what === "fuzzball" && piece.caged)) {
       return [];
     }
-    const leansMs = atMs + squaresInto(at, blows, grid) * feel.gustSquareGapMs;
-    const backMs = leansMs + feel.gustLeanMs;
+    const pressedMs =
+      atMs + squaresInto(at, blows, grid) * feel.gustSquareGapMs;
+    const backMs = pressedMs + feel.gustLeanMs;
     return [
-      ...moves(piece.id, leansMs, feel.gustLeanMs, "out", {
+      ...moves(piece.id, pressedMs, feel.gustLeanMs, "out", {
         leanX: way.x * feel.gustLean,
         leanY: way.y * feel.gustLean,
+        ...landingSquashOf(way, feel),
         lift: feel.gustLift,
       }),
       ...moves(piece.id, backMs, feel.gustLeanBackMs, "spring", {
         leanX: 0,
         leanY: 0,
+        scaleX: 1,
+        scaleY: 1,
       }),
       ...moves(piece.id, backMs, feel.gustLiftBackMs, "out", { lift: 0 }),
+      ...(piece.what === "fuzzball" && isAgainstFloor(at, blows, grid)
+        ? tuftsOf(piece.kind, backMs, at, feel.gustTufts, feel.tuftPower)
+        : []),
     ];
   });
 }
@@ -106,4 +119,14 @@ function squaresInto(
     case "left":
       return width - 1 - x;
   }
+}
+
+/** Returns whether a place lies against the floor a wind blows toward: the board's edge, or a gap, next to it the way it blows. */
+function isAgainstFloor(at: Place, blows: Wind, grid: GridShown): boolean {
+  const way = WAYS[blows];
+  const beyond = { x: at.x + way.x, y: at.y + way.y };
+  return (
+    !isOnBoard(beyond, grid) ||
+    grid.squares[indexOf(beyond, grid.width)] === null
+  );
 }
