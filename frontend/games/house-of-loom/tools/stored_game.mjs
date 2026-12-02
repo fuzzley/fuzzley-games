@@ -1,7 +1,8 @@
 /**
  * What the scripts store for a page to take up: a game kept by the rules
- * through `src/testing/kept_game.ts`, as the game stores one, and a dressed
- * fuzzball. `check-layout.mjs` checks the layout over it.
+ * through `src/testing/kept_game.ts`, as the game stores one, and the
+ * dressed fuzzball they both show. `check-layout.mjs` checks the layout over
+ * it, and `capture-screenshots.mjs` shows it.
  */
 import { join } from "node:path";
 import { importThroughVite } from "@fz/dev/script";

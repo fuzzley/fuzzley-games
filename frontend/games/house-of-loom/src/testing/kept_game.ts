@@ -1,7 +1,8 @@
 // A game as storage keeps it, each tap played by the rules, for the scripts
 // under `tools/` to hand a page to take up: `check-layout.mjs` checks the
-// layout over it. It plays taps as the rules play them, so it is held as
-// the rules are (eslint.config.js), to their fence.
+// layout over it, and `capture-screenshots.mjs` shows it. It plays taps as
+// the rules play them, so it is held as the rules are (eslint.config.js),
+// to their fence.
 
 import { type Tap, act, gameBegun } from "../rules/game/act";
 import type { Game, Progress } from "../rules/game/game";
