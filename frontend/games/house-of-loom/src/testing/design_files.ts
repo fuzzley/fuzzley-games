@@ -2,6 +2,7 @@
 // to.
 
 import { isListOf, isRecord } from "@fz/core/json";
+import type { ColorMode } from "@fz/style/themes";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
@@ -56,6 +57,32 @@ export function designPart(path: string, from: string, to: string): string {
     );
   }
   return lines.slice(start, end + 1).join("\n");
+}
+
+/** The line of art/palette.mjs that declares the design's palette of each mode. */
+const DESIGN_PALETTES = {
+  dark: "const MIDNIGHT",
+  light: "const FELT",
+} as const satisfies Readonly<Record<ColorMode, string>>;
+
+/**
+ * Returns the colors the design's palette of a mode lists at an indent in
+ * art/palette.mjs, each its name and its color as the design writes it, in
+ * its order: its roles at 2, its felts at 4 and its dyes' main colors at 6.
+ */
+export function designColors(
+  mode: ColorMode,
+  indent: 2 | 4 | 6,
+): readonly (readonly [name: string, color: string])[] {
+  const palette = designPart("art/palette.mjs", DESIGN_PALETTES[mode], "};");
+  const line = new RegExp(
+    `^ {${String(indent)}}(\\w+): "(#[\\da-f]{6})",$`,
+    "gm",
+  );
+  return [...palette.matchAll(line)].map(([, name = "", color = ""]) => [
+    name,
+    color,
+  ]);
 }
 
 /** Returns every id a part of the design's names, as `id: "…"`, in its order. */

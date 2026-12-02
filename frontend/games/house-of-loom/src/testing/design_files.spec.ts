@@ -1,4 +1,5 @@
 import {
+  designColors,
   designFiles,
   designPart,
   designSounds,
@@ -33,6 +34,21 @@ describe("designPart", () => {
       designPart("art/room-plan.mjs", "export const SPOTS", "<none>"),
     ).toThrow(RangeError);
   });
+});
+
+describe("designColors", () => {
+  it.each([
+    ["dark", 2, ["page", "#0e1a2b"], ["spark", "#fff3a6"]],
+    ["light", 4, ["cream", "#f7ecd2"], ["glass", "#8fc9ee"]],
+    ["light", 6, ["blue", "#266ed3"], ["cotton", "#fbfcfe"]],
+  ] as const)(
+    "returns the colors the design's %s palette lists at an indent of %i, from its first to its last",
+    (mode, indent, first, last) => {
+      const colors = designColors(mode, indent);
+
+      expect([colors[0], colors.at(-1)]).toEqual([first, last]);
+    },
+  );
 });
 
 describe("idsIn", () => {
