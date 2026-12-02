@@ -1,0 +1,291 @@
+import { keysOf } from "@fz/core/records";
+import { designPart, designText } from "../../testing/design_files";
+import { FEEL, type FeelTuning } from "./feel";
+
+/** The design's words, each run of spaces and line breaks one space, as a table's row reads. */
+const DESIGN = designText("design.md").replaceAll(/\s+/g, " ");
+
+/** Returns each number the sketch's motion gives in a record, by its name, a list's as its numbers in turn. */
+function sketchNumbers(from: string): ReadonlyMap<string, readonly number[]> {
+  const part = designPart("sketch/room/motion.mjs", from, "};");
+  return new Map(
+    [...part.matchAll(/^ {2}(\w+): \[?([\d., ]+)\]?,$/gm)].map(
+      ([, name, numbers]) => [
+        name ?? "",
+        (numbers ?? "").split(",").map((number) => Number(number)),
+      ],
+    ),
+  );
+}
+
+/** The sketch's FEEL, each of its numbers by its name. */
+const SKETCH_FEEL = sketchNumbers("export const FEEL");
+
+/** How long each way a room thing answers a tap plays, in the sketch. */
+const SKETCH_ANSWERS = sketchNumbers("export const ANSWERS_FOR");
+
+/** The name in the sketch's FEEL of each number it gives, and the place in its list where it gives several. */
+const FROM_FEEL = {
+  pressMs: ["press", 0],
+  flyMs: ["fly", 0],
+  flyArc: ["flyArc", 0],
+  landMs: ["land", 0],
+  sink: ["sink", 0],
+  squash: ["squash", 0],
+  blinkMs: ["blink", 0],
+  happyMs: ["happy", 0],
+  liftMs: ["lift", 0],
+  flyBackMs: ["flyBack", 0],
+  clingFlyMs: ["clingFly", 0],
+  clingWobbleMs: ["clingWobble", 0],
+  chargeMs: ["charge", 0],
+  holdALevelMs: ["holdALevel", 0],
+  cutInMs: ["cutIn", 0],
+  cutOutMs: ["cutOut", 0],
+  dyeMs: ["dye", 0],
+  hopMs: ["hop", 0],
+  hopHeight: ["hopHeight", 0],
+  crossMs: ["cross", 0],
+  shakeMs: ["shake", 0],
+  drumRollMs: ["drumRoll", 0],
+  jumpMs: ["jump", 0],
+  jumpHeight: ["jumpHeight", 0],
+  cardAfterMs: ["cardAfter", 0],
+  cardRiseMs: ["cardRise", 0],
+  starEveryMs: ["starEvery", 0],
+  poofMs: ["poof", 0],
+  flashMs: ["flash", 0],
+  printMs: ["print", 0],
+  hopInFirstMs: ["hopIn", 0],
+  hopInSecondMs: ["hopIn", 1],
+  hopInThirdMs: ["hopIn", 2],
+  breathMs: ["breath", 0],
+  dropMs: ["drop", 0],
+  roomSettleMs: ["roomSettle", 0],
+  dropHeight: ["dropHeight", 0],
+} as const satisfies Partial<
+  Readonly<Record<keyof FeelTuning, readonly [string, number]>>
+>;
+
+/** The name in the sketch's ANSWERS_FOR of how long each way of answering a tap plays. */
+const FROM_ANSWERS = {
+  swingMs: "swing",
+  rockMs: "rock",
+  bounceMs: "bounce",
+  flutterMs: "flutter",
+  pulseMs: "pulse",
+} as const satisfies Partial<Readonly<Record<keyof FeelTuning, string>>>;
+
+/**
+ * Each number of the feel that the design's "The feel in numbers" sets,
+ * and the row that sets it, so a number moved in the design and not here,
+ * or here and not there, fails.
+ */
+const WRITTEN = {
+  pressMs: [90, "| A tile is pressed | Dips 7% over 90 |"],
+  pressDip: [0.07, "| A tile is pressed | Dips 7% over 90 |"],
+  flyMs: [240, "| A thing flies to the fuzzball | 240, on an arc"],
+  flyArc: [46, "on an arc 46 units high"],
+  flyFrom: [0.55, "growing from 55% of its size, the eyes following it |"],
+  landMs: [300, "| It lands | The fur squashes 7% and settles over 300."],
+  sink: [9, "A hat sinks 9 units."],
+  squash: [0.07, "| It lands | The fur squashes 7% and settles over 300."],
+  blinkMs: [140, "A blink of 140 |"],
+  liftMs: [110, "| A thing comes off | Lifts over 110, flies home in 200"],
+  flyBackMs: [200, "| A thing comes off | Lifts over 110, flies home in 200"],
+  clingFlyMs: [210, "| A clinger | Flies 210, spinning."],
+  clingWobbleMs: [320, "Sticks with a crackle, wobbles 320 |"],
+  chargeMs: [280, "| Static steps a level | Springs over 280"],
+  holdALevelMs: [420, "| Static by holding | A level every 420."],
+  cutInMs: [
+    120,
+    "| A new cut | The fur pulls in over 120, springs out over 320.",
+  ],
+  cutOutMs: [
+    320,
+    "| A new cut | The fur pulls in over 120, springs out over 320.",
+  ],
+  trimmings: [12, "12 trimmings fall |"],
+  dyeMs: [340, "| A new dye or pattern | Soaks up from the bottom over 340 |"],
+  cheerAfterMs: [200, "| A wish is granted | 200 after the thing lands"],
+  hopMs: [300, "a hop 20 units high over 300"],
+  hopHeight: [20, "a hop 20 units high over 300"],
+  happyMs: [560, "eyes happy for 560, a ring |"],
+  crossMs: [700, "| A thing it won't wear | Eyes cross for 700"],
+  shakeMs: [360, "a shake that dies away over 360 |"],
+  drumRollMs: [300, "| Done | A crouch of 300"],
+  jumpMs: [420, "a jump 48 units high over 420, fluff."],
+  jumpHeight: [48, "a jump 48 units high over 420, fluff."],
+  cardAfterMs: [900, "The card after 900, rising in 260 |"],
+  cardRiseMs: [260, "The card after 900, rising in 260 |"],
+  starEveryMs: [300, "| The stars | One every 300 |"],
+  poofMs: [140, "| Surprise me | Everything puffs away in 140."],
+  surpriseGapMs: [55, "The new look lands a thing every 55 |"],
+  flashMs: [110, "| A picture | A flash of 110, the print rising over 320 |"],
+  printMs: [320, "| A picture | A flash of 110, the print rising over 320 |"],
+  hopInFirstMs: [260, "| A fuzzball arrives | 3 hops of 260, 220 and 180"],
+  hopInSecondMs: [220, "| A fuzzball arrives | 3 hops of 260, 220 and 180"],
+  hopInThirdMs: [180, "| A fuzzball arrives | 3 hops of 260, 220 and 180"],
+  breathMs: [3200, "| At rest | Breathes every 3,200."],
+  blinkEveryMs: [4600, "Blinks every 4,600."],
+  dropMs: [190, "| Furniture lands in a room | Drops 34 units over 190"],
+  dropHeight: [34, "| Furniture lands in a room | Drops 34 units over 190"],
+  dropSquash: [0.07, "squashes 7% and settles over 380."],
+  roomSettleMs: [380, "squashes 7% and settles over 380."],
+  bumpUp: [7, "The fuzzball is bumped up 7 |"],
+  hangSwing: [5, "then swings: 5 degrees on a wall, 9 from the ceiling |"],
+  hangSwingAbove: [9, "then swings: 5 degrees on a wall, 9 from the ceiling |"],
+  rugFrom: [0.55, "| A rug | Spreads from 55% of its size over 570"],
+  rugMs: [570, "| A rug | Spreads from 55% of its size over 570"],
+  washMs: [330, "| Walls or a floor | Wash in over 330 |"],
+  tintSwell: [0.1, "| A room thing is dyed | Swells 10% and settles over 300."],
+  tintMs: [300, "| A room thing is dyed | Swells 10% and settles over 300."],
+  roomSurpriseGapMs: [70, "back to front, 70 apart |"],
+  swingTurn: [9, "| A room thing swings | 9 degrees from its top"],
+  swingMs: [1300, "dying away over 1,300 |"],
+  rockTurn: [6, "| A room thing rocks | 6 degrees on its base"],
+  rockMs: [1000, "dying away over 1,000 |"],
+  bounceSquash: [0.16, "| A room thing bounces | Squashes 16% and widens 8%"],
+  bounceWiden: [0.08, "| A room thing bounces | Squashes 16% and widens 8%"],
+  bounces: [2, "Squashes 16% and widens 8%, twice, over 620 |"],
+  bounceMs: [620, "Squashes 16% and widens 8%, twice, over 620 |"],
+  flutterTurn: [
+    3.5,
+    "| A room thing flutters | Shivers 3.5 degrees over 560 |",
+  ],
+  flutterMs: [560, "| A room thing flutters | Shivers 3.5 degrees over 560 |"],
+  pulseSwell: [0.08, "| A room thing swells | 8% and back over 460 |"],
+  pulseMs: [460, "| A room thing swells | 8% and back over 460 |"],
+} as const satisfies Partial<
+  Readonly<Record<keyof FeelTuning, readonly [number, string]>>
+>;
+
+/** A number of the feel that the design's table leaves to its sketch, such as "tintBlinkMs", each held to the sketch's motion in PLAYED. */
+type SketchAlone = Exclude<keyof FeelTuning, keyof typeof WRITTEN>;
+
+/** The sketch's tint(), which plays a room thing dyed. */
+const TINT = designPart("sketch/room/motion.mjs", "export function tint(", "}");
+
+/** The sketch's answer(), which plays a room thing answering a tap. */
+const ANSWER = designPart(
+  "sketch/room/motion.mjs",
+  "export function answer(",
+  "}",
+);
+
+/** What the sketch's tint() or answer() writes with each number of the feel it plays, among them every number the design's table leaves to it. */
+const PLAYED = {
+  tintSwell: [
+    TINT,
+    `{ scale: 1 + ${FEEL.tintSwell} * wobble(ms / ${FEEL.tintMs}) }`,
+  ],
+  tintMs: [
+    TINT,
+    `{ scale: 1 + ${FEEL.tintSwell} * wobble(ms / ${FEEL.tintMs}) }`,
+  ],
+  tintBlinkFrom: [TINT, `{ alpha: ${FEEL.tintBlinkFrom} + `],
+  tintBlinkMs: [TINT, `easeOut(ms / ${FEEL.tintBlinkMs})`],
+  swingTurn: [
+    ANSWER,
+    `turn: ${FEEL.swingTurn} * Math.sin(ms / ${FEEL.swingRadianMs}) * fade ** ${FEEL.answerDieAway}`,
+  ],
+  swingRadianMs: [
+    ANSWER,
+    `turn: ${FEEL.swingTurn} * Math.sin(ms / ${FEEL.swingRadianMs}) * fade ** ${FEEL.answerDieAway}`,
+  ],
+  rockTurn: [
+    ANSWER,
+    `turn: ${FEEL.rockTurn} * Math.sin(ms / ${FEEL.rockRadianMs}) * fade ** ${FEEL.answerDieAway}`,
+  ],
+  rockRadianMs: [
+    ANSWER,
+    `turn: ${FEEL.rockTurn} * Math.sin(ms / ${FEEL.rockRadianMs}) * fade ** ${FEEL.answerDieAway}`,
+  ],
+  answerDieAway: [
+    ANSWER,
+    `turn: ${FEEL.rockTurn} * Math.sin(ms / ${FEEL.rockRadianMs}) * fade ** ${FEEL.answerDieAway}`,
+  ],
+  bounceSquash: [
+    ANSWER,
+    `sy: 1 - ${FEEL.bounceSquash} * give, sx: 1 + ${FEEL.bounceWiden} * give`,
+  ],
+  bounceWiden: [
+    ANSWER,
+    `sy: 1 - ${FEEL.bounceSquash} * give, sx: 1 + ${FEEL.bounceWiden} * give`,
+  ],
+  bounces: [ANSWER, `wobble(ms / length, ${FEEL.bounces})`],
+  flutterTurn: [
+    ANSWER,
+    `turn: ${FEEL.flutterTurn} * Math.sin(ms / ${FEEL.flutterRadianMs}) * fade,`,
+  ],
+  flutterRadianMs: [
+    ANSWER,
+    `turn: ${FEEL.flutterTurn} * Math.sin(ms / ${FEEL.flutterRadianMs}) * fade,`,
+  ],
+  flutterWiden: [
+    ANSWER,
+    `sx: 1 + ${FEEL.flutterWiden} * Math.sin(ms / ${FEEL.flutterWidenRadianMs}) * fade,`,
+  ],
+  flutterWidenRadianMs: [
+    ANSWER,
+    `sx: 1 + ${FEEL.flutterWiden} * Math.sin(ms / ${FEEL.flutterWidenRadianMs}) * fade,`,
+  ],
+  pulseSwell: [
+    ANSWER,
+    `{ scale: 1 + ${FEEL.pulseSwell} * wobble(ms / length) }`,
+  ],
+} as const satisfies Readonly<Record<SketchAlone, readonly [string, string]>> &
+  Partial<Readonly<Record<keyof FeelTuning, readonly [string, string]>>>;
+
+describe("FEEL", () => {
+  it.each(keysOf(WRITTEN))(
+    "sets %s as the design's feel in numbers does",
+    (name) => {
+      const [number, words] = WRITTEN[name];
+
+      expect(DESIGN).toContain(words);
+      expect(FEEL[name]).toBe(number);
+    },
+  );
+
+  it.each(keysOf(FROM_FEEL))("sets %s as the sketch's FEEL does", (name) => {
+    const [sketchName, place] = FROM_FEEL[name];
+
+    expect(FEEL[name]).toBe(SKETCH_FEEL.get(sketchName)?.[place]);
+  });
+
+  it("takes every number of the sketch's FEEL", () => {
+    expect(new Set(Object.values(FROM_FEEL).map(([name]) => name))).toEqual(
+      new Set(SKETCH_FEEL.keys()),
+    );
+  });
+
+  it.each(keysOf(FROM_ANSWERS))(
+    "sets %s as the sketch's ANSWERS_FOR does",
+    (name) => {
+      expect(FEEL[name]).toBe(SKETCH_ANSWERS.get(FROM_ANSWERS[name])?.[0]);
+    },
+  );
+
+  it("takes every way of answering a tap of the sketch's ANSWERS_FOR", () => {
+    expect(new Set(Object.values(FROM_ANSWERS))).toEqual(
+      new Set(SKETCH_ANSWERS.keys()),
+    );
+  });
+
+  it.each(keysOf(PLAYED))(
+    "sets %s as the sketch's tint() or answer() plays it",
+    (name) => {
+      const [part, written] = PLAYED[name];
+
+      expect(part).toContain(written);
+    },
+  );
+
+  it("spreads a rug and washes walls in as long as the sketch does, which works them out from its drop", () => {
+    expect([FEEL.rugMs, FEEL.washMs]).toEqual([
+      FEEL.dropMs + FEEL.roomSettleMs,
+      FEEL.dropMs + 140,
+    ]);
+  });
+});
