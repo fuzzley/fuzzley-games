@@ -391,6 +391,32 @@ const DONE_LATE_FLUFF = `fluff(${FEEL.doneLateFluffSeed}, ms - FEEL.drumRoll - $
 /** The sketch's count(), which counts a visit's stars and weaves its gift. */
 const COUNT = designPart("sketch/room/game.mjs", "function count(", "}");
 
+/** The sketch's arrive(), which plays a visitor hopping in. */
+const ARRIVE = designPart(
+  "sketch/room/motion.mjs",
+  "export function arrive(",
+  "}",
+);
+
+/** What the sketch's arrive() writes of how far across each hop carries a visitor. */
+const HOPS_FAR = `const far = [${FEEL.hopInFirstFar}, ${FEEL.hopInSecondFar}, ${FEEL.hopInThirdFar}];`;
+
+/** What the sketch's arrive() writes of how high each hop lifts it. */
+const HOPS_HIGH = `const high = [${FEEL.hopInFirstHigh}, ${FEEL.hopInSecondHigh}, ${FEEL.hopInThirdHigh}];`;
+
+/** What the sketch's arrive() writes of a visitor stretching as it hops and landing. */
+const HOP_IN_SQUASH = `squash: landed >= 0 ? 1 - ${FEEL.hopInLandSquash} * ${FEEL.landWobble} * wobble(landed / ${FEEL.hopInLandMs}) : 1 + ${FEEL.hopInStretch},`;
+
+/** The sketch's hopIn(), which begins a visit with the fuzzball before it hopping off. */
+const HOP_IN = designPart("sketch/room/game.mjs", "function hopIn(", "}");
+
+/** The sketch's leave(), which plays the fuzzball before a visitor hopping off, and how long it takes. */
+const LEAVE = designPart(
+  "sketch/room/game.mjs",
+  "function leave(",
+  "const LEAVING",
+);
+
 /** The sketch's wish(), which plays a wish granted. */
 const WISH = designPart("sketch/room/motion.mjs", "export function wish(", "}");
 
@@ -795,6 +821,31 @@ const PLAYED = {
   doneHappyAfterStarsMs: [
     COUNT,
     `play(game, now, counted + FEEL.starEvery * 3 + ${FEEL.doneHappyAfterStarsMs}, (ms) =>`,
+  ],
+  hopInFirstFar: [ARRIVE, HOPS_FAR],
+  hopInSecondFar: [ARRIVE, HOPS_FAR],
+  hopInThirdFar: [ARRIVE, HOPS_FAR],
+  hopInFirstHigh: [ARRIVE, HOPS_HIGH],
+  hopInSecondHigh: [ARRIVE, HOPS_HIGH],
+  hopInThirdHigh: [ARRIVE, HOPS_HIGH],
+  hopInStretch: [ARRIVE, HOP_IN_SQUASH],
+  hopInLandSquash: [ARRIVE, HOP_IN_SQUASH],
+  hopInLandMs: [ARRIVE, HOP_IN_SQUASH],
+  hopInTurn: [ARRIVE, `tilt: lift > 0 ? ${FEEL.hopInTurn} : 0,`],
+  hopInSway: [ARRIVE, `sway: lift > 0 ? ${FEEL.hopInSway} : 0,`],
+  hopInHappyMs: [
+    ARRIVE,
+    `face: ms > start && ms < start + ${FEEL.hopInHappyMs} ? "happy" : "rest",`,
+  ],
+  cardAfterHopsMs: [
+    ARRIVE,
+    `card: easeOut((ms - start - ${FEEL.cardAfterHopsMs}) / FEEL.cardRise),`,
+  ],
+  helloAfterMs: [HOP_IN, `{ name: "hello", at: at + ${FEEL.helloAfterMs} },`],
+  leaveMs: [LEAVE, `const LEAVING = ${FEEL.leaveMs};`],
+  leaveSpeed: [
+    LEAVE,
+    `motion.arrive({ look }, ${FEEL.hopInFirstMs + FEEL.hopInSecondMs + FEEL.hopInThirdMs} - ms * ${FEEL.leaveSpeed});`,
   ],
   tuftSpeedFrom: [
     FLUFF,

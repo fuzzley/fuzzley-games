@@ -5,8 +5,9 @@
 // the fur a level at a time; a hop, a refusal and a picture keep only their
 // faces; no fluff, no flash, no crackle and no flicker; and every sound as
 // in Full motion, but a thing's or a clinger's, which sounds as it appears,
-// at once; a visit done shows its card at once. A change that moves nothing
-// plays this version in Full motion too.
+// at once; a visitor shows at once, with its card, and a visit done shows
+// its card at once. A change that moves nothing plays this version in Full
+// motion too.
 
 import type { Change } from "../../rules/game/change";
 import type { Face } from "../art/faces";
@@ -18,6 +19,7 @@ import { MADE_OVER_SOUNDS } from "./dressing/surprise";
 import { wornAtOnce } from "./dressing/wear";
 import type { FeelTuning } from "./feel";
 import type { Moment } from "./moment";
+import { arrivedAtOnce } from "./visits/arrive";
 import { doneAtOnce } from "./visits/done";
 
 /** Every motion a player can set moments to play in: in full, or with Less motion. */
@@ -100,8 +102,9 @@ export function lessMomentOf(
     case "answer":
     case "dressedUp":
     case "moved":
-    case "begin":
       return stillMoment(stage.is, feel);
+    case "begin":
+      return arrivedAtOnce(change, stage, feel);
     case "judged":
       return doneAtOnce(change, stage, feel);
   }

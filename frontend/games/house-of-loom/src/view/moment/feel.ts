@@ -167,6 +167,38 @@ export interface FeelTuning {
   readonly giftAfterLoomMs: number;
   /** How long after the last star is due the fuzzball stays happy. */
   readonly doneHappyAfterStarsMs: number;
+  /** How far across the first of the 3 hops a visitor arrives in carries it. */
+  readonly hopInFirstFar: number;
+  /** How far across the second carries it. */
+  readonly hopInSecondFar: number;
+  /** How far across the third carries it, to where it stands. */
+  readonly hopInThirdFar: number;
+  /** How high the first of the 3 hops lifts it. */
+  readonly hopInFirstHigh: number;
+  /** How high the second lifts it. */
+  readonly hopInSecondHigh: number;
+  /** How high the third lifts it. */
+  readonly hopInThirdHigh: number;
+  /** How far a visitor stretches as it hops in, as a share of its height. */
+  readonly hopInStretch: number;
+  /** How far it leans as it hops in, in degrees clockwise. */
+  readonly hopInTurn: number;
+  /** How far its fur trails as it hops in, in degrees. */
+  readonly hopInSway: number;
+  /** How far it squashes as it lands from its last hop, as a share of its height, which a wobble eases. */
+  readonly hopInLandSquash: number;
+  /** How long it wobbles as it lands. */
+  readonly hopInLandMs: number;
+  /** How long its eyes stay happy once it has landed. */
+  readonly hopInHappyMs: number;
+  /** How long after it lands its card starts to rise. */
+  readonly cardAfterHopsMs: number;
+  /** How long after the doorbell a visitor says hello. */
+  readonly helloAfterMs: number;
+  /** How long the fuzzball before a visitor takes to hop off. */
+  readonly leaveMs: number;
+  /** How many times as fast as a visitor hops in the fuzzball before it hops off, playing the hops back. */
+  readonly leaveSpeed: number;
   /** How long a fuzzball at rest takes to breathe in and out. */
   readonly breathMs: number;
   /** How far apart a fuzzball at rest blinks. */
@@ -617,6 +649,22 @@ export const FEEL: FeelTuning = {
   loomAfterMs: 260,
   giftAfterLoomMs: 620,
   doneHappyAfterStarsMs: 200,
+  hopInFirstFar: 150,
+  hopInSecondFar: 110,
+  hopInThirdFar: 70,
+  hopInFirstHigh: 40,
+  hopInSecondHigh: 28,
+  hopInThirdHigh: 16,
+  hopInStretch: 0.04,
+  hopInTurn: -5,
+  hopInSway: 10,
+  hopInLandSquash: 0.09,
+  hopInLandMs: 280,
+  hopInHappyMs: 400,
+  cardAfterHopsMs: 200,
+  helloAfterMs: 60,
+  leaveMs: 440,
+  leaveSpeed: 1.5,
   breathMs: 3200,
   blinkEveryMs: 4600,
   dropMs: 190,

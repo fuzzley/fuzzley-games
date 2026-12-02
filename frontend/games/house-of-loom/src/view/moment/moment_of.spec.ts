@@ -2,7 +2,7 @@ import { itemAt } from "@fz/core/records";
 import type { AllAtOnce, DyedPart } from "../../rules/game/change";
 import { lookOf } from "../../testing/looks";
 import { NO_WISHES, tapOn } from "../../testing/taps";
-import { BEACH_DAY } from "../../testing/visits";
+import { BEACH_DAY, GAME_DAY } from "../../testing/visits";
 import { FEEL } from "./feel";
 import { MOTIONS, lessMomentOf } from "./less_motion";
 import { momentOf } from "./moment_of";
@@ -507,6 +507,25 @@ describe("momentOf", () => {
       expect(momentOf(change, tapOn({}, {}), FEEL, "less").card?.fromMs).toBe(
         0,
       );
+    });
+  });
+
+  describe("a visit begun", () => {
+    const change = { kind: "begin", visit: GAME_DAY, left: undefined } as const;
+
+    it("hops its visitor in, then raises its card, in Full motion", () => {
+      expect(momentOf(change, tapOn({}, {}), FEEL, "full").card?.fromMs).toBe(
+        FEEL.hopInFirstMs +
+          FEEL.hopInSecondMs +
+          FEEL.hopInThirdMs +
+          FEEL.cardAfterHopsMs,
+      );
+    });
+
+    it("shows its visitor and its card at once with Less motion", () => {
+      const moment = momentOf(change, tapOn({}, {}), FEEL, "less");
+
+      expect([moment.body, moment.card?.fromMs]).toEqual([{}, 0]);
     });
   });
 });

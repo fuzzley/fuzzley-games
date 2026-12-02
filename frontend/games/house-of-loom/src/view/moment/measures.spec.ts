@@ -2,6 +2,7 @@ import { itemAt } from "@fz/core/records";
 import type { Change } from "../../rules/game/change";
 import { type ShortLook, lookOf } from "../../testing/looks";
 import { NO_WISHES, type TapMore, tapOn } from "../../testing/taps";
+import { BEACH_DAY, FIRST_GUEST, GAME_DAY } from "../../testing/visits";
 import type { StageAtTap } from "./build";
 import { type EffectsFrame, POOLS, effectsFor, sampleEffects } from "./effects";
 import { FEEL } from "./feel";
@@ -174,6 +175,58 @@ const PLAYS: readonly Tap[] = [
   tap("a picture", { kind: "picture" }, DRESSED, DRESSED),
 ];
 
+/** Every kind of tap of a visit that plays a moment of its own. */
+const VISITS: readonly Tap[] = [
+  tap(
+    "all 3 wishes granted at once",
+    {
+      kind: "backdrop",
+      was: "plain",
+      is: "beach",
+      wishes: { ticked: [0, 1, 2], unticked: [], minded: false },
+    },
+    {},
+    { backdrop: "beach" },
+    { judged: { granted: [true, true, true], stars: 3 } },
+  ),
+  tap(
+    "a thing it won't wear",
+    {
+      kind: "wear",
+      slot: "face",
+      was: undefined,
+      is: { id: "mustache" },
+      wishes: { ticked: [], unticked: [0], minded: true },
+    },
+    {},
+    { face: "mustache" },
+    { judged: { granted: [false, true, true], stars: 2 } },
+  ),
+  tap(
+    "a visit done with 3 stars and a gift",
+    {
+      kind: "judged",
+      visit: BEACH_DAY,
+      judged: { granted: [true, true, true], stars: 3 },
+      gift: BEACH_DAY.gift,
+    },
+    DRESSED,
+    DRESSED,
+  ),
+  tap(
+    "a visitor arriving after a visit",
+    { kind: "begin", visit: GAME_DAY, left: lookOf(DRESSED) },
+    DRESSED,
+    { cut: "spiky", dye: "green" },
+  ),
+  tap(
+    "a guest arriving",
+    { kind: "begin", visit: FIRST_GUEST, left: undefined },
+    {},
+    { cut: "curly", dye: "teal", hat: "nightcap" },
+  ),
+];
+
 /** Returns when a moment first shows what its tap led to: the stage showing it, or it soaking up the fur. */
 function onAtMs(moment: Moment): number {
   const shown = moment.shows.at(-1)?.atMs ?? 0;
@@ -226,7 +279,7 @@ describe("the dressing room's measures", () => {
       },
     );
 
-    it.each([...PUTS_ON, ...PLAYS])(
+    it.each([...PUTS_ON, ...PLAYS, ...VISITS])(
       "flashes once at the most, for 110 at the most, for $name",
       ({ change, stage }) => {
         const lives = momentOf(change, stage, FEEL, motion)
@@ -238,7 +291,7 @@ describe("the dressing room's measures", () => {
       },
     );
 
-    it.each([...PUTS_ON, ...PLAYS])(
+    it.each([...PUTS_ON, ...PLAYS, ...VISITS])(
       "draws no more of each effect at once than the pools hold, every frame of $name",
       ({ change, stage }) => {
         const most = mostPiecesOf(momentOf(change, stage, FEEL, motion));
@@ -250,7 +303,7 @@ describe("the dressing room's measures", () => {
     );
   });
 
-  it.each([...PUTS_ON, ...PLAYS])(
+  it.each([...PUTS_ON, ...PLAYS, ...VISITS])(
     "flashes and spawns nothing with Less motion for $name",
     ({ change, stage }) => {
       expect(momentOf(change, stage, FEEL, "less").effects).toEqual([]);

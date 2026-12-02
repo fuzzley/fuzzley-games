@@ -273,6 +273,19 @@ const LANDS: readonly Lands[] = [
     more: {},
     atMs: 140 + 4 * 70 + 190,
   },
+  {
+    name: "a room put back as it was by Restart",
+    change: {
+      kind: "decor",
+      how: "restart",
+      room: "guestRoom",
+      was: FURNISHED,
+      is: decorOf({ walls: "paint", floor: "boards" }),
+      wishes: FIRST,
+    },
+    more: {},
+    atMs: SHOWN_MS,
+  },
 ];
 
 /** Returns a change putting a thing on as the hat, or taking it off, granting the first wish. */
