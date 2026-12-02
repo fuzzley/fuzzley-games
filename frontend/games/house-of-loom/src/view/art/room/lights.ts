@@ -3,10 +3,10 @@
 // falls, the outer as wide as the light and the inner a share as wide,
 // each faint, the more so in a dark palette.
 
-import type {
-  Answer,
-  RoomThing,
-  RoomThingId,
+import {
+  type Answer,
+  ROOM_THINGS,
+  type RoomThing,
 } from "../../../rules/catalog/room_things";
 import type { Placed } from "../../../rules/house/decor";
 import type { ArtPalette } from "../art_palette";
@@ -14,11 +14,9 @@ import type { View } from "../drawing";
 import { type Art, disc } from "../kit";
 
 /** Returns where the light a thing placed in a room falls while it is lit, as the catalog has it, or none where it is unlit or has no light to cast. */
-export function lightCast(
-  placed: Placed,
-  catalog: Readonly<Record<RoomThingId, Pick<RoomThing, "dye" | "answer">>>,
-): Answer["light"] {
-  return placed.lit === true ? catalog[placed.id].answer?.light : undefined;
+export function lightCast(placed: Placed): Answer["light"] {
+  const thing: RoomThing = ROOM_THINGS[placed.id];
+  return placed.lit === true ? thing.answer?.light : undefined;
 }
 
 /**

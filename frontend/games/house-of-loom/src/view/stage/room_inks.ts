@@ -6,24 +6,20 @@
 // and the color of what flies from a thing as it answers a tap, as the
 // sketch's flying() draws it.
 
-import type { DyeId } from "../../rules/catalog/dyes";
-import type {
-  AnswerEffect,
-  RoomThingId,
+import { dyeOf } from "@fz/dress-up/rules/slots";
+import {
+  type AnswerEffect,
+  ROOM_THINGS,
 } from "../../rules/catalog/room_things";
 import type { SpotId } from "../../rules/catalog/spots";
 import type { Decor, Placed } from "../../rules/house/decor";
 import type { ArtPalette, DyeInks } from "../art/art_palette";
 import { type Surface, surfaceBehind } from "../colors/deepen";
 
-/** Describes the dye each room thing comes in, by its id, as the catalog's `ROOM_THINGS` gives it. */
-export type RoomDyes = Readonly<Record<RoomThingId, { readonly dye: DyeId }>>;
-
-/** Describes a room as its things are inked: its decor, the palette, the dye each thing comes in, and the fur's color of a fuzzball standing in it, where one does. */
+/** Describes a room as its things are inked: its decor, the palette, and the fur's color of a fuzzball standing in it, where one does. */
 export interface RoomInking {
   readonly decor: Decor;
   readonly palette: ArtPalette;
-  readonly dyes: RoomDyes;
   readonly fur: number | undefined;
 }
 
@@ -32,11 +28,6 @@ const BEFORE = {
   walls: ["window", "hanging", "above", "big", "corner"],
   floor: ["rug", "big", "corner"],
 } as const satisfies Readonly<Record<Surface, readonly SpotId[]>>;
-
-/** Returns the dye a thing in a spot shows: the one it was given, or else the one it comes in. */
-function dyeIn(placed: Placed, dyes: RoomDyes): DyeId {
-  return placed.dye ?? dyes[placed.id].dye;
-}
 
 /**
  * Returns the inks a thing in a spot of a room is drawn in: its dye's, or,
@@ -49,13 +40,15 @@ export function inksOf(
   spot: SpotId,
   room: RoomInking,
 ): DyeInks {
-  const { decor, palette, dyes, fur } = room;
-  const inks = palette.dyes[dyeIn(placed, dyes)];
+  const { decor, palette, fur } = room;
+  const inks = palette.dyes[dyeOf(placed, ROOM_THINGS)];
   if (spot !== "walls" && spot !== "floor") return inks;
   return surfaceBehind(inks, spot, palette, [
     ...BEFORE[spot].flatMap((before) => {
       const thing = decor[before];
-      return thing === undefined ? [] : [palette.dyes[dyeIn(thing, dyes)].main];
+      return thing === undefined
+        ? []
+        : [palette.dyes[dyeOf(thing, ROOM_THINGS)].main];
     }),
     ...(fur === undefined ? [] : [fur]),
   ]);

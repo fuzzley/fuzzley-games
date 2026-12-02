@@ -10,7 +10,7 @@
 // module is loaded only where a room shows.
 
 import { dyeOf } from "@fz/dress-up/rules/slots";
-import { ROOM_THINGS, type RoomThingId } from "../../rules/catalog/room_things";
+import type { RoomThingId } from "../../rules/catalog/room_things";
 import type { WornSlot } from "../../rules/catalog/slots";
 import { SPOT_IDS } from "../../rules/catalog/spots";
 import { WARDROBE } from "../../rules/catalog/wardrobe";
@@ -130,13 +130,13 @@ export function roomDrawing(
   artOf: RoomArtOf,
   fur?: number,
 ): Art {
-  const room: RoomInking = { decor, palette, dyes: ROOM_THINGS, fur };
+  const room: RoomInking = { decor, palette, fur };
   return SPOT_IDS.flatMap((spot) => {
     const placed = decor[spot];
     if (placed === undefined) return [];
     const drawing = artOf(placed.id);
     return [
-      ...lightOf(drawing.view, lightCast(placed, ROOM_THINGS), palette),
+      ...lightOf(drawing.view, lightCast(placed), palette),
       ...drawing.draw(inksOf(placed, spot, room), palette),
     ];
   });

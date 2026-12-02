@@ -85,7 +85,7 @@ export class RoomParts {
       }
       return;
     }
-    this.inkFor(behind, shown, rooms);
+    this.inkFor(behind, shown);
     for (const spot of SPOT_IDS) {
       this.drawLight(spot, behind[spot], shown, rooms, textures);
       this.drawThing(spot, shown, frame.spots[spot], rooms, textures);
@@ -100,25 +100,15 @@ export class RoomParts {
     this.room = room;
   }
 
-  /** Works out the inks each of a room's things is drawn in, where the room, its palette, its things' dyes or the fur before it changed since they last were. */
-  private inkFor(
-    decor: Decor,
-    shown: Readonly<PartsShown>,
-    rooms: RoomPictures,
-  ): void {
+  /** Works out the inks each of a room's things is drawn in, where the room, its palette or the fur before it changed since they last were. */
+  private inkFor(decor: Decor, shown: Readonly<PartsShown>): void {
     const { palette, look } = shown;
-    const dyes = rooms.catalog;
     const fur = palette.dyes[look.dye].main;
     const last = this.inkedFor;
-    if (
-      last?.decor === decor &&
-      last.palette === palette &&
-      last.dyes === dyes &&
-      last.fur === fur
-    ) {
+    if (last?.decor === decor && last.palette === palette && last.fur === fur) {
       return;
     }
-    const room: RoomInking = { decor, palette, dyes, fur };
+    const room: RoomInking = { decor, palette, fur };
     this.inkedFor = room;
     for (const spot of SPOT_IDS) {
       const placed = decor[spot];
@@ -145,8 +135,7 @@ export class RoomParts {
     textures: PartTextures,
   ): void {
     const part = this.lights[spot];
-    const light =
-      placed === undefined ? undefined : lightCast(placed, rooms.catalog);
+    const light = placed === undefined ? undefined : lightCast(placed);
     if (placed === undefined || light === undefined) {
       part.hide();
       return;

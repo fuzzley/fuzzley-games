@@ -11,7 +11,7 @@ function inking(
   palette: ArtPalette,
   fur?: number,
 ): RoomInking {
-  return { decor: decorOf(short), palette, dyes: ROOM_THINGS, fur };
+  return { decor: decorOf(short), palette, fur };
 }
 
 /** Returns the inks a room's walls are drawn in. */

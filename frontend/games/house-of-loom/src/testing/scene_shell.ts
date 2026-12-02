@@ -6,7 +6,6 @@ import { recordOf } from "@fz/core/records";
 import { type SceneRun, runScene } from "@fz/phaser/testing";
 import { viewport } from "@fz/phaser/testing/pure";
 import { ROOM_IDS, type RoomId } from "../rules/catalog/rooms";
-import { ROOM_THINGS, ROOM_THING_IDS } from "../rules/catalog/room_things";
 import type { Change } from "../rules/game/change";
 import type { House } from "../rules/house/decor";
 import {
@@ -33,16 +32,10 @@ export const PLAIN_HOUSE: House = recordOf(ROOM_IDS, () =>
   decorOf({ walls: "paint", floor: "boards" }),
 );
 
-/** The wardrobe's drawings and the house's, each room thing dyed cocoa and answering as the catalog has it, as the shell hands them once the house's have loaded. */
+/** The wardrobe's drawings and the house's, as the shell hands them once the house's have loaded. */
 export const PICTURES: StagePictures = {
   things: THING_ART,
-  rooms: {
-    drawings: ROOM_ART,
-    catalog: recordOf(ROOM_THING_IDS, (id) => ({
-      ...ROOM_THINGS[id],
-      dye: "cocoa" as const,
-    })),
-  },
+  rooms: { drawings: ROOM_ART },
 };
 
 /** Returns a look on its backdrop, written short, in a house, the plain house unless given another. */

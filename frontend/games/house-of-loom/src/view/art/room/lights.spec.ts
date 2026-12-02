@@ -75,16 +75,16 @@ describe("lightOf", () => {
 
 describe("lightCast", () => {
   it("is where a lit thing's light falls, as the catalog has it", () => {
-    expect(lightCast({ id: "pendant", lit: true }, ROOM_THINGS)).toEqual(
+    expect(lightCast({ id: "pendant", lit: true })).toEqual(
       thingOf("pendant").answer?.light,
     );
   });
 
   it("is none while the thing is unlit", () => {
-    expect(lightCast({ id: "pendant" }, ROOM_THINGS)).toBeUndefined();
+    expect(lightCast({ id: "pendant" })).toBeUndefined();
   });
 
   it("is none from a lit thing that has no light to cast", () => {
-    expect(lightCast({ id: "sofa", lit: true }, ROOM_THINGS)).toBeUndefined();
+    expect(lightCast({ id: "sofa", lit: true })).toBeUndefined();
   });
 });

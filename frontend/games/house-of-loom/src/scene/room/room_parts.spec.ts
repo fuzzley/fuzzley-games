@@ -150,7 +150,6 @@ function viewedWalls(stage: Stage, decor: Decor): DyeInks {
   return inksOf(decor.walls, "walls", {
     decor,
     palette: colors,
-    dyes: ROOM_THINGS,
     fur: colors.dyes[shown.look.dye].main,
   });
 }
@@ -263,11 +262,12 @@ describe("a room on the stage", () => {
     playTo(stage, swung, 16);
 
     // The tapestry's middle, 48 units below the top of its spot, swung a
-    // quarter turn about that top. PICTURES dyes it cocoa.
+    // quarter turn about that top, in the dye it comes in.
     const [x, y] = TAPESTRY.view;
     const { colors } = stage.shell;
     const { unit } = stage.shell.view().layout;
-    const fit = fitted(TAPESTRY.draw(colors.dyes.cocoa, colors), unit);
+    const dye = colors.dyes[ROOM_THINGS.tapestry.dye];
+    const fit = fitted(TAPESTRY.draw(dye, colors), unit);
     expect(
       landsAt(stage.scene.room.things.hanging.image, fit, unit, [x, y]),
     ).toEqual([
