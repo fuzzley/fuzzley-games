@@ -17,6 +17,12 @@ fz-shelf {
   --fz-shelf-word-size: clamp(8px, 3.1cqi, var(--fz-font-xs));
 
   height: 100%;
+
+  // A room's tabs' words a little smaller still, so the longest,
+  // Furniture, fits its tab whole, as the design's rooms show it.
+  &.room-tabs {
+    --fz-shelf-word-size: clamp(8px, 2.8cqi, var(--fz-font-xs));
+  }
 }
 
 // The row over a part of its own stands where a tab's parts would, as

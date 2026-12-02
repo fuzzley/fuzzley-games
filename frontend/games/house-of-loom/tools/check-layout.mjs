@@ -130,8 +130,9 @@ const HOUSE_CARD_OPEN = "app-house-card dialog[open]";
  * place's tile not whole on it or its name cut short; a button shown under
  * 44 CSS px across or down, a swatch and a spot's among them, but a page's
  * dot; a tile under the least the window's shape asks; a tab under 52 CSS
- * px tall; and the fuzzball's button off the fuzzball the scene drew. It
- * runs in the page, so it uses nothing from this module.
+ * px tall or its word cut short; and the fuzzball's button off the
+ * fuzzball the scene drew. It runs in the page, so it uses nothing from
+ * this module.
  *
  * @returns {string[]}
  */
@@ -178,6 +179,26 @@ export function inspectPage() {
     b.left < a.right - 0.5 &&
     a.top < b.bottom - 0.5 &&
     b.top < a.bottom - 0.5;
+
+  /**
+   * Returns where an element's words run and where it lies, where they run
+   * past it either side by more than half a pixel, or null.
+   *
+   * The words are measured themselves, as an element's scroll width leaves
+   * out what runs past its start, as where it centers them.
+   *
+   * @param {Element} element
+   * @returns {{ run: DOMRect, box: DOMRect } | null}
+   */
+  const runPast = (element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const run = range.getBoundingClientRect();
+    const box = element.getBoundingClientRect();
+    return run.left < box.left - 0.5 || run.right > box.right + 0.5
+      ? { run, box }
+      : null;
+  };
 
   /**
    * Returns a rectangle as the problems say it.
@@ -302,8 +323,6 @@ export function inspectPage() {
   // The house card, where it is open: whole in the window, and each
   // place's tile whole on the cutaway and in the part of the card shown,
   // and so in the window too, its name's words not past it either side.
-  // The words are measured themselves, as a name centers them, and an
-  // element's scroll width leaves out what runs past its start.
   const card = document.querySelector("app-house-card dialog[open] .card");
   if (card) {
     const cardAt = card.getBoundingClientRect();
@@ -321,14 +340,10 @@ export function inspectPage() {
           `The ${words} tile, ${said(at)}, isn't whole on the card.`,
         );
       }
-      if (!name) continue;
-      const range = document.createRange();
-      range.selectNodeContents(name);
-      const run = range.getBoundingClientRect();
-      const box = name.getBoundingClientRect();
-      if (run.left < box.left - 0.5 || run.right > box.right + 0.5) {
+      const past = name && runPast(name);
+      if (past) {
         problems.push(
-          `The ${words} tile's name runs ${run.width} CSS px, past its ${box.width}.`,
+          `The ${words} tile's name runs ${past.run.width} CSS px, past its ${past.box.width}.`,
         );
       }
     }
@@ -359,6 +374,13 @@ export function inspectPage() {
     if (at.height < leastTab - 0.5) {
       problems.push(
         `The ${nameOf(tab)} tab is ${at.height} CSS px tall, under ${leastTab}.`,
+      );
+    }
+    const word = tab.querySelector(".word");
+    const past = word && runPast(word);
+    if (past) {
+      problems.push(
+        `The ${nameOf(tab)} tab's word runs ${past.run.width} CSS px, past its ${past.box.width}.`,
       );
     }
   }

@@ -127,9 +127,12 @@ export class ShelvesComponent {
     equal: (was, is) => was?.room === is?.room && was?.part === is?.part,
   });
 
+  /** Whether a room's tabs show, whose words are set a little smaller. */
+  protected readonly decorating = computed(() => this.inRoom() !== null);
+
   /** The tabs: a room's while one shows, else the dressing room's. */
   protected readonly tabs = computed<readonly ShelfTab<Part | SpotId>[]>(() =>
-    this.inRoom() === null ? SHELF_TABS : ROOM_TABS,
+    this.decorating() ? ROOM_TABS : SHELF_TABS,
   );
 
   /** The part whose shelf is open, or the room's spot. */

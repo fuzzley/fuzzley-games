@@ -99,6 +99,12 @@ describe("ShelvesComponent", () => {
     ]);
   });
 
+  it("leaves the dressing room's tabs' words their own size", async () => {
+    const { host } = await renderShelves();
+
+    expect(host.querySelector("fz-shelf")).not.toHaveClass("room-tabs");
+  });
+
   it("opens a tab's first part as it is chosen", async () => {
     const { game } = await renderShelves();
 
@@ -500,6 +506,12 @@ describe("ShelvesComponent", () => {
     function inParlor(part: SpotId): Partial<Game> {
       return { place: { kind: "room", room: "parlor", part } };
     }
+
+    it("sets a room's tabs' words smaller, so Furniture fits its tab", async () => {
+      const { host } = await renderShelves(inParlor("rug"));
+
+      expect(host.querySelector("fz-shelf")).toHaveClass("room-tabs");
+    });
 
     it("stands a room's 7 tabs, the open spot's selected", async () => {
       await renderShelves(inParlor("rug"));

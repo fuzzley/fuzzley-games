@@ -40,6 +40,8 @@ interface Laid {
   readonly dot: Box | null;
   /** In a room, each spot's button on the stage. */
   readonly spots: readonly Box[];
+  /** The word of each tab, from the first, where a spec measures it, and where its words run. */
+  readonly tabWords: readonly (readonly [word: Box, runs: Box])[];
   /** The house card, where it is open. */
   readonly card: HouseLaid | null;
 }
@@ -96,6 +98,7 @@ const LAID: Laid = {
   button: '<button title="Sound"></button>',
   dot: null,
   spots: [],
+  tabWords: [],
   card: null,
 };
 
@@ -228,6 +231,7 @@ function lay(laid: Laid): void {
     ["app-shelves .tile", laid.tiles],
     ["app-shelves .dot", laid.dot === null ? [] : [laid.dot]],
     ["app-stage .spot", laid.spots],
+    ["app-shelves .tab .word", laid.tabWords.map(([word]) => word)],
     ["app-house-card .card", laid.card === null ? [] : [laid.card.card]],
     ["app-house-card .house", laid.card === null ? [] : [laid.card.house]],
     ["app-house-card .sewn", laid.card === null ? [] : [laid.card.sewn]],
@@ -242,6 +246,9 @@ function lay(laid: Laid): void {
   const runs = new Map<Node, Box>();
   document.querySelectorAll("app-house-card .name").forEach((name, index) => {
     runs.set(name, laid.card?.places[index]?.words ?? [0, 0, 0, 0]);
+  });
+  document.querySelectorAll("app-shelves .tab .word").forEach((word, index) => {
+    runs.set(word, laid.tabWords[index]?.[1] ?? [0, 0, 0, 0]);
   });
   // jsdom measures no range: this stands in for Chrome's measure of the
   // words of a name the range holds.
@@ -491,6 +498,28 @@ describe("inspectPage", () => {
         (word) => `The ${word} tab is 50 CSS px tall, under 52.`,
       ),
     );
+  });
+
+  it.each<[string, Box]>([
+    ["past its end, as the tab cuts it short", [16, 470, 50, 14]],
+    ["past its start", [14, 470, 50, 14]],
+  ])("says a tab's word that runs %s, as cut short", (_, runs) => {
+    expect(inspected({ tabWords: [[[16, 470, 48, 14], runs]] })).toEqual([
+      "The Fur tab's word runs 50 CSS px, past its 48.",
+    ]);
+  });
+
+  it("finds nothing wrong with a tab's word that runs inside it", () => {
+    expect(
+      inspected({
+        tabWords: [
+          [
+            [16, 470, 48, 14],
+            [20, 470, 40, 14],
+          ],
+        ],
+      }),
+    ).toEqual([]);
   });
 
   it("says a swatch under 44 CSS px across or down, as it says every button", () => {
