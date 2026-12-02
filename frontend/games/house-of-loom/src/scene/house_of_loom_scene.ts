@@ -1,6 +1,9 @@
+import { recordOf } from "@fz/core/records";
 import type { SceneSurroundings } from "@fz/phaser/host";
 import { onFirstFrame, uniqueSceneKey } from "@fz/phaser/scene";
 import { Scene } from "phaser";
+import { SPOT_IDS } from "../rules/catalog/spots";
+import { BARE } from "../rules/look/look";
 import {
   type EffectsFrame,
   effectsAtRest,
@@ -11,7 +14,25 @@ import type { FeelTuning } from "../view/moment/feel";
 import { idleAt } from "../view/moment/idle";
 import type { Moment, MomentFrame } from "../view/moment/moment";
 import { frameFor, sampleAt } from "../view/moment/sample";
+import { behindOf, pivotIn } from "../view/stage/behind";
+import {
+  type PartPose,
+  bodyPose,
+  dollPose,
+  poseRecord,
+  stagePose,
+} from "../view/stage/poses";
 import type { StageView } from "../view/stage/stage_view";
+import {
+  LAYER_FRAME_IDS,
+  type LayerFrame,
+  type StageLayers,
+  layOut,
+  makeLayers,
+} from "./layers";
+import { LookParts, type PartsShown, type StagePictures } from "./parts";
+import { StageClip } from "./stage_clip";
+import { PartTextures, TEXTURE_BUDGET } from "./textures";
 
 /** What the scene asks of the shell, each a plain function it calls each frame. */
 export interface HouseOfLoomSceneOptions {
@@ -26,15 +47,19 @@ export interface HouseOfLoomSceneOptions {
   readonly moment: () => Moment | null;
   /** Returns the feel the moments were built at, which the fuzzball at rest and the effects are drawn by. */
   readonly feel: () => FeelTuning;
+  /** Returns the drawings the stage shows: the wardrobe's, and the house's once they have loaded. */
+  readonly pictures: () => StagePictures;
 }
 
 /**
  * Draws Liana's House of Loom's stage: keeps a clock, plays the moment the
  * shell hands it from the frame that meets it, sampling it at the clock
  * into the records it keeps, and, at rest, the fuzzball breathing, blinking
- * and glancing on the clock; and says it is ready once it has drawn. It
- * takes no input: every place a tap lands is a button of the page's, laid
- * over the canvas.
+ * and glancing on the clock; draws what the stage shows in its layers, back
+ * to front, each laid out where the shell's layout puts the stage, each
+ * part painted into a texture of its own and laid where the frame's records
+ * put it; and says it is ready once it has drawn. It takes no input: every
+ * place a tap lands is a button of the page's, laid over the canvas.
  */
 export class HouseOfLoomScene extends Scene {
   /** The key the scene is registered under, which no other shares. */
@@ -51,6 +76,21 @@ export class HouseOfLoomScene extends Scene {
   private startedMs = 0;
   /** Whether the frame's records stand where the moment playing left them, over, so they need no sampling again. */
   private sampledOver = false;
+  /** Where each frame the layers lay their parts out in lies on the canvas. */
+  private readonly frames: Readonly<Record<LayerFrame, PartPose>> = recordOf(
+    LAYER_FRAME_IDS,
+    poseRecord,
+  );
+  /** What the look's parts are drawn from: a record written over each frame. */
+  private readonly shown: PartsShown;
+  /** The stage's layers, back to front. */
+  layers!: StageLayers;
+  /** The textures the stage's parts are painted into. */
+  partTextures!: PartTextures;
+  /** Draws the look's parts. */
+  parts!: LookParts;
+  /** Keeps the stage inside its rounded square. */
+  clip!: StageClip;
 
   constructor(
     private readonly options: HouseOfLoomSceneOptions,
@@ -59,11 +99,19 @@ export class HouseOfLoomScene extends Scene {
     const key = uniqueSceneKey("house-of-loom-scene");
     super(key);
     this.key = key;
-  }
-
-  /** How long the scene has run, in milliseconds, by its frames. */
-  get nowMs(): number {
-    return this.now;
+    const view = options.view();
+    this.shown = {
+      look: BARE,
+      behind: "plain",
+      pivots: recordOf(SPOT_IDS, () => "middle" as const),
+      charge: BARE.charge,
+      sparksTurn: 0,
+      palette: view.palette,
+      pictures: options.pictures(),
+      feel: options.feel(),
+      stageScale: 1,
+      dollScale: 1,
+    };
   }
 
   /** How far into the moment the stage plays the frame stands, in milliseconds. */
@@ -76,17 +124,31 @@ export class HouseOfLoomScene extends Scene {
     return this.playing === null || this.frame.over;
   }
 
-  /** Says it is ready once it has drawn its first frame, which its first update samples. */
+  /** Makes the stage's layers, its cache of textures and its parts, and says it is ready once it has drawn its first frame, which its first update samples and draws. */
   create(): void {
+    this.layers = makeLayers(this);
+    this.partTextures = new PartTextures(
+      this,
+      `${this.key}:part`,
+      TEXTURE_BUDGET,
+    );
+    this.parts = new LookParts(this, this.layers);
+    this.clip = new StageClip(
+      this,
+      `${this.key}:clip`,
+      this.layers,
+      this.partTextures,
+    );
     onFirstFrame(this, () => {
       this.surroundings.ready();
     });
   }
 
-  /** Moves the clock on by the time the frame took, and samples the frame from the moment the shell hands it. */
+  /** Moves the clock on by the time the frame took, samples the frame from the moment the shell hands it, and draws it. */
   override update(_time: number, deltaMs: number): void {
     this.now += deltaMs;
     this.sample();
+    this.draw();
   }
 
   /**
@@ -115,6 +177,40 @@ export class HouseOfLoomScene extends Scene {
       idleAt(this.now, feel, motion, frame);
       effectsAtRest(this.now, feel, effects);
     }
+  }
+
+  /**
+   * Draws what the stage shows, at rest the shell's view and in a moment
+   * the moment's: clips the stage to where the shell's layout puts it,
+   * lays each layer out in its frame, there and where the frame moves the
+   * fuzzball's body, and has the look's parts drawn in them, painted at the
+   * layout's scale.
+   */
+  private draw(): void {
+    const { options, frame, effects, shown, frames, playing } = this;
+    const view = options.view();
+    const { layout } = view;
+    const resting = this.resting;
+    const look = resting ? view.on.look : frame.look;
+    shown.look = look;
+    shown.behind = behindOf(view.on, look, resting ? undefined : frame.decor);
+    const moment = resting ? null : playing;
+    for (const spot of SPOT_IDS) shown.pivots[spot] = pivotIn(moment, spot);
+    shown.charge = resting ? look.charge : frame.charge;
+    shown.sparksTurn = effects.sparksTurn;
+    shown.palette = view.palette;
+    shown.pictures = options.pictures();
+    shown.feel = options.feel();
+    shown.stageScale = layout.unit;
+    shown.dollScale = layout.unit * layout.fuzzball.standing.scale;
+    const seated = look.seat !== undefined;
+    stagePose(layout, frames.stage);
+    dollPose(layout, seated, frames.doll);
+    bodyPose(layout, seated, frame.body, frames.body);
+    this.clip.fit(layout);
+    layOut(this.layers, frames);
+    this.partTextures.nextFrame();
+    this.parts.draw(shown, frame, this.partTextures);
   }
 }
 

@@ -1,6 +1,6 @@
 import { designPalette, paletteForDesign } from "../../testing/design_palette";
 import { designMarks, portMarks } from "../../testing/design_svg";
-import { sparkStrength, sparks } from "./sparks";
+import { SPARK_PLACES, sparkStrength, sparks } from "./sparks";
 
 describe("sparks", () => {
   it.each([
@@ -50,4 +50,23 @@ describe("sparkStrength", () => {
       expect(sparkStrength(charge)).toBeCloseTo(strength);
     },
   );
+});
+
+describe("SPARK_PLACES", () => {
+  it("lists the point each spark is drawn about, halfway between its zigzag's ends", () => {
+    const middles = sparks({ spark: 0 }).map((spark) => {
+      const d = /"d":"([^"]+)"/.exec(JSON.stringify(spark))?.[1] ?? "";
+      const numbers = (d.match(/-?[\d.]+/g) ?? []).map(Number);
+      const [x0 = 0, y0 = 0] = numbers;
+      const [y1 = 0, x1 = 0] = numbers.reverse();
+      return [(x0 + x1) / 2, (y0 + y1) / 2];
+    });
+
+    expect(
+      middles.map(([x = 0, y = 0], index) => {
+        const [placeX = 0, placeY = 0] = SPARK_PLACES[index] ?? [];
+        return Math.hypot(x - placeX, y - placeY) < 0.1;
+      }),
+    ).toEqual(SPARK_PLACES.map(() => true));
+  });
 });

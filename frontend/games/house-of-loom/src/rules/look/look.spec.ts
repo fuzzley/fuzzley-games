@@ -1,5 +1,6 @@
 import { designPart } from "../../testing/design_files";
-import { BARE, CLING_SPOTS } from "./look";
+import { ROOM_IDS } from "../catalog/rooms";
+import { BARE, CLING_SPOTS, roomOf } from "./look";
 
 describe("CLING_SPOTS", () => {
   it("lists the design's 8 places a clinger sticks, in the order they fill", () => {
@@ -31,5 +32,11 @@ describe("BARE", () => {
       clingers: [],
       backdrop: /backdrop: "(\w+)"/.exec(design)?.[1],
     });
+  });
+});
+
+describe("roomOf", () => {
+  it.each(ROOM_IDS)("is the room a setting names, the %s", (room) => {
+    expect(roomOf(`room:${room}`)).toBe(room);
   });
 });

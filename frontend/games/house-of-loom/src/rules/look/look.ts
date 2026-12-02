@@ -2,13 +2,14 @@
 // in its fur and what it stands on. A look is kept, so a field it leaves
 // out is one that holds nothing.
 
+import { itemAt } from "@fz/core/records";
 import type { Placed as PlacedOf } from "@fz/dress-up/rules/slots";
 import type { BackdropId } from "../catalog/backdrops";
 import type { Charge } from "../catalog/charges";
 import type { CutId } from "../catalog/cuts";
 import type { DyeId } from "../catalog/dyes";
 import type { PatternId } from "../catalog/patterns";
-import type { RoomId } from "../catalog/rooms";
+import { ROOM_IDS, type RoomId } from "../catalog/rooms";
 import type { ThingId } from "../catalog/wardrobe";
 
 /** Describes a thing worn in a slot, with the dye it was given where that is not the one it comes in. */
@@ -66,3 +67,11 @@ export const BARE: Look = {
   clingers: [],
   backdrop: "plain",
 };
+
+/** Each setting that names a room of the house, in the order the rooms are listed. */
+const ROOM_SETTINGS = ROOM_IDS.map((room) => `room:${room}` as const);
+
+/** Returns the room of the house a setting names. */
+export function roomOf(setting: `room:${RoomId}`): RoomId {
+  return itemAt(ROOM_IDS, ROOM_SETTINGS.indexOf(setting));
+}

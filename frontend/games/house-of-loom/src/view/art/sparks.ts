@@ -19,6 +19,9 @@ export function sparkStrength(charge: number): number {
     : 0;
 }
 
+/** Where each spark lies about the fuzzball unturned, in its units: the point sparks() lays it about, which its turn moves round the fuzzball's middle. */
+export const SPARK_PLACES = SPARKS.map((a, i) => polar(150 + (i % 2) * 12, a));
+
 /** Returns the sparks about a fuzzball, at a strength from 0, none, to 1, turned some degrees to flicker. */
 export function sparks(
   inks: Pick<ArtPalette, "spark">,

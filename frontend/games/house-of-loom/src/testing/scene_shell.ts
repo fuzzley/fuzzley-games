@@ -6,6 +6,7 @@ import { recordOf } from "@fz/core/records";
 import { type SceneRun, runScene } from "@fz/phaser/testing";
 import { viewport } from "@fz/phaser/testing/pure";
 import { ROOM_IDS, type RoomId } from "../rules/catalog/rooms";
+import { ROOM_THING_IDS } from "../rules/catalog/room_things";
 import type { Change } from "../rules/game/change";
 import type { House } from "../rules/house/decor";
 import {
@@ -13,7 +14,10 @@ import {
   type HouseOfLoomSceneOptions,
   makeHouseOfLoomScene,
 } from "../scene/house_of_loom_scene";
+import type { StagePictures } from "../scene/parts";
 import type { ArtPalette } from "../view/art/art_palette";
+import { ROOM_ART } from "../view/art/room/room_art";
+import { THING_ART } from "../view/art/things";
 import { FEEL, type FeelTuning } from "../view/moment/feel";
 import { momentOf } from "../view/moment/moment_of";
 import type { Moment } from "../view/moment/moment";
@@ -29,9 +33,21 @@ export const PLAIN_HOUSE: House = recordOf(ROOM_IDS, () =>
   decorOf({ walls: "paint", floor: "boards" }),
 );
 
-/** Returns a look on its backdrop, written short, in the plain house. */
-export function lookOn(short: ShortLook = {}): OnStage {
-  return { kind: "look", look: lookOf(short), house: PLAIN_HOUSE };
+/** The wardrobe's drawings and the house's, each room thing dyed cocoa, as the shell hands them once the house's have loaded. */
+export const PICTURES: StagePictures = {
+  things: THING_ART,
+  rooms: {
+    drawings: ROOM_ART,
+    catalog: recordOf(ROOM_THING_IDS, () => ({ dye: "cocoa" as const })),
+  },
+};
+
+/** Returns a look on its backdrop, written short, in a house, the plain house unless given another. */
+export function lookOn(
+  short: ShortLook = {},
+  house: House = PLAIN_HOUSE,
+): OnStage {
+  return { kind: "look", look: lookOf(short), house };
 }
 
 /** Returns the fuzzball standing small in a room being decorated, the room and the look written short. */
@@ -77,6 +93,8 @@ export class FakeShell implements HouseOfLoomSceneOptions {
   feelTuning: FeelTuning = FEEL;
   /** The canvas the stage is laid out on. */
   canvas: Canvas = CANVAS;
+  /** The drawings the stage shows. */
+  drawings: StagePictures = PICTURES;
 
   /** The view last handed over, and what it was made of, or null before the first. */
   private handed: { readonly view: StageView; readonly of: unknown[] } | null =
@@ -104,6 +122,7 @@ export class FakeShell implements HouseOfLoomSceneOptions {
   };
   readonly moment = (): Moment | null => this.playing;
   readonly feel = (): FeelTuning => this.feelTuning;
+  readonly pictures = (): StagePictures => this.drawings;
 }
 
 /** Describes the scene run for a shell. */

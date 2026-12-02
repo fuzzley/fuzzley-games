@@ -1,0 +1,356 @@
+import { GameObjects } from "phaser";
+import { BARE } from "../rules/look/look";
+import {
+  PICTURES,
+  PLAIN_HOUSE,
+  type Stage,
+  lookOn,
+  momentFrom,
+  playTo,
+  roomOn,
+  startStage,
+} from "../testing/scene_shell";
+import { designPalette } from "../testing/design_palette";
+import { decorOf } from "../testing/rooms";
+import { THING_ART } from "../view/art/things";
+import { ROOM_ART } from "../view/art/room/room_art";
+import { FEEL } from "../view/moment/feel";
+import { SPOT_BOXES } from "../view/art/room/plan";
+import type { Moment } from "../view/moment/moment";
+import { shadowScale } from "../view/stage/stage_parts";
+import type { StageLayer } from "../view/stage/stage_layers";
+
+/** The fuzzball hopping at a tap on it. */
+const HOP = momentFrom({ kind: "hop" }, {}, {});
+
+/** The tapestry's drawing. */
+const TAPESTRY = ROOM_ART.tapestry;
+
+/** A parlor with a tapestry hung on its wall. */
+const HUNG = {
+  walls: "stripes",
+  floor: "carpet",
+  hanging: "tapestry",
+} as const;
+
+/** Returns the images a layer of a stage shows. */
+function shownIn(stage: Stage, layer: StageLayer): GameObjects.Image[] {
+  return stage.scene.layers[layer].list.filter(
+    (shown): shown is GameObjects.Image =>
+      shown instanceof GameObjects.Image && shown.visible,
+  );
+}
+
+/** Returns the one image a layer of a stage shows. */
+function onlyIn(stage: Stage, layer: StageLayer): GameObjects.Image {
+  const [image, ...more] = shownIn(stage, layer);
+  if (image === undefined || more.length > 0) {
+    throw new Error(`The ${layer} layer shows ${String(more.length + 1)}.`);
+  }
+  return image;
+}
+
+describe("the look's parts", () => {
+  describe("behind the fuzzball", () => {
+    it("are its backdrop, at the stage's middle", async () => {
+      const stage = await startStage();
+
+      expect([
+        shownIn(stage, "behind").length,
+        onlyIn(stage, "behind").x,
+      ]).toEqual([1, 0]);
+    });
+
+    it("are a room's things in their spots as the fuzzball stands small in it, the backdrop hidden", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("parlor", HUNG);
+      });
+
+      expect(shownIn(stage, "behind")).toHaveLength(3);
+    });
+
+    it("are the room a look stands in, as it is decorated", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = lookOn(
+          { backdrop: "room:parlor" },
+          {
+            ...PLAIN_HOUSE,
+            parlor: decorOf({ walls: "stripes", floor: "carpet", rug: "mat" }),
+          },
+        );
+      });
+
+      expect(shownIn(stage, "behind")).toHaveLength(3);
+    });
+
+    it("are the room a moment shows, as it shows it", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("parlor", { walls: "stripes", floor: "carpet" });
+      });
+      const decorated: Moment = {
+        ...HOP,
+        shows: [
+          {
+            atMs: 0,
+            look: BARE,
+            decor: decorOf({ walls: "stripes", floor: "carpet", big: "clock" }),
+          },
+        ],
+      };
+
+      playTo(stage, decorated, 32);
+
+      expect(shownIn(stage, "behind")).toHaveLength(3);
+    });
+
+    it("are none of a room's things until the house's drawings have loaded", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("parlor", { walls: "stripes", floor: "carpet" });
+        shell.drawings = { ...PICTURES, rooms: undefined };
+      });
+
+      expect(shownIn(stage, "behind")).toHaveLength(0);
+    });
+
+    it("turn a room's thing about the point its moment turns it about", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("parlor", HUNG);
+      });
+      const swung: Moment = {
+        ...HOP,
+        shows: [{ atMs: 0, look: BARE, decor: decorOf(HUNG) }],
+        spots: {
+          hanging: {
+            about: "top",
+            keys: { turn: [{ atMs: 0, ms: 0, to: 90, easing: "linear" }] },
+          },
+        },
+      };
+
+      playTo(stage, swung, 16);
+
+      // The tapestry's middle, 48 units below the top of its spot, swung a
+      // quarter turn about that top.
+      const [x, y] = TAPESTRY.view;
+      const middle = shownIn(stage, "behind").at(-1)?.getCenter();
+      expect([middle?.x, middle?.y]).toEqual([
+        expect.closeTo(x - (y - SPOT_BOXES.hanging.y), 0),
+        expect.closeTo(SPOT_BOXES.hanging.y, 0),
+      ]);
+    });
+  });
+
+  describe("the shadow", () => {
+    it("lies on the ground below the fuzzball", async () => {
+      const stage = await startStage();
+
+      expect([onlyIn(stage, "shadow").x, onlyIn(stage, "shadow").y]).toEqual([
+        0, 106,
+      ]);
+    });
+
+    it("shrinks as the fuzzball rises", async () => {
+      const stage = await startStage();
+      const resting = onlyIn(stage, "shadow").scaleX;
+
+      playTo(stage, HOP, 144);
+
+      expect(onlyIn(stage, "shadow").scaleX / resting).toBeCloseTo(
+        shadowScale(-stage.scene.frame.body.y),
+      );
+    });
+  });
+
+  describe("a thing worn", () => {
+    it("is drawn in its slot's layer, about the middle of its drawing", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = lookOn({ hat: "beanie" });
+      });
+
+      const [x, y] = THING_ART.beanie.view;
+      expect([onlyIn(stage, "hat").x, onlyIn(stage, "hat").y]).toEqual([x, y]);
+    });
+
+    it("draws its part behind the fur behind it", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = lookOn({ neck: "cape" });
+      });
+
+      expect([
+        shownIn(stage, "neckBehind").length,
+        shownIn(stage, "neck").length,
+      ]).toEqual([1, 1]);
+    });
+
+    it("draws nothing behind the fur where it has no part there", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = lookOn({ neck: "bowTie" });
+      });
+
+      expect(shownIn(stage, "neckBehind")).toHaveLength(0);
+    });
+
+    it("is a seat drawn behind the fuzzball and in front, below its middle", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = lookOn({ seat: "cushion" });
+      });
+
+      const [x, y] = THING_ART.cushion.view;
+      expect([
+        onlyIn(stage, "seatBehind").y,
+        onlyIn(stage, "seat").x,
+        onlyIn(stage, "seat").y,
+      ]).toEqual([y + 12, x, y + 12]);
+    });
+
+    it("is hidden once taken off", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = lookOn({ hat: "beanie" });
+      });
+
+      stage.shell.shown = lookOn();
+      stage.run.advance(16);
+
+      expect(shownIn(stage, "hat")).toHaveLength(0);
+    });
+
+    it("shifts as its moment shifts it", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = lookOn({ hat: "beanie" });
+      });
+      const bobbing: Moment = {
+        ...HOP,
+        shows: [{ atMs: 0, look: stage.shell.shown.look, decor: undefined }],
+        worn: { hat: HOP.body },
+      };
+
+      playTo(stage, bobbing, 144);
+
+      expect(onlyIn(stage, "hat").y).toBe(
+        THING_ART.beanie.view[1] + stage.scene.frame.worn.hat.y,
+      );
+    });
+  });
+
+  describe("the clingers", () => {
+    it("are each drawn in its place in the fur, and no more", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = lookOn({ clingers: ["daisy", "leaf"] });
+      });
+
+      expect(shownIn(stage, "clingers")).toHaveLength(2);
+    });
+
+    it("are drawn larger the larger the feel draws clingers", async () => {
+      const sized = async (clingerSize: number): Promise<number> => {
+        const stage = await startStage((shell) => {
+          shell.shown = lookOn({ clingers: ["daisy"] });
+          shell.feelTuning = { ...FEEL, clingerSize };
+        });
+        const image = onlyIn(stage, "clingers");
+        return image.width * image.scaleX * stage.scene.layers.clingers.scaleX;
+      };
+
+      const grown = (await sized(3)) / (await sized(1.5));
+
+      expect(grown).toBeCloseTo(2, 0);
+    });
+  });
+
+  describe("the sparks", () => {
+    it("show about Frizzy fur", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = lookOn({ charge: 3 });
+      });
+
+      expect(shownIn(stage, "sparks").map((spark) => spark.alpha)).toEqual([
+        1, 1, 1, 1, 1,
+      ]);
+    });
+
+    it("show fainter as a moment charges the fur a little past Fluffy", async () => {
+      const stage = await startStage();
+      const charging: Moment = {
+        ...HOP,
+        charge: [{ atMs: 0, ms: 0, to: 2.7, easing: "linear" }],
+      };
+
+      playTo(stage, charging, 32);
+
+      expect(shownIn(stage, "sparks")[0]?.alpha).toBeCloseTo(0.5);
+    });
+
+    it("show none at Fluffy", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = lookOn({ charge: 2 });
+      });
+
+      expect(shownIn(stage, "sparks")).toHaveLength(0);
+    });
+
+    it("move round the fuzzball as they flicker, never turned themselves", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = lookOn({ charge: 3 });
+      });
+      const reach = (): number[] =>
+        shownIn(stage, "sparks").map((spark) =>
+          Math.round(Math.hypot(spark.x, spark.y)),
+        );
+      const before = { reach: reach(), x: shownIn(stage, "sparks")[0]?.x };
+
+      stage.run.advance(400);
+
+      expect({
+        reach: reach(),
+        moved: shownIn(stage, "sparks")[0]?.x !== before.x,
+        turned: shownIn(stage, "sparks").map((spark) => spark.angle),
+      }).toEqual({ reach: before.reach, moved: true, turned: [0, 0, 0, 0, 0] });
+    });
+  });
+
+  describe("painted", () => {
+    it("are painted once, and not again while what they show stays", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = lookOn({ hat: "beanie", charge: 3 });
+      });
+      const paint = vi.spyOn(stage.scene.partTextures, "paint");
+
+      stage.run.advance(160);
+
+      expect(paint).not.toHaveBeenCalled();
+    });
+
+    it("are painted again in another palette", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = lookOn({ hat: "beanie" });
+      });
+      const before = onlyIn(stage, "hat").texture.key;
+
+      stage.shell.colors = designPalette("dark");
+      stage.run.advance(16);
+
+      expect(onlyIn(stage, "hat").texture.key).not.toBe(before);
+    });
+
+    it.each(["behind", "shadow", "hat", "clingers", "sparks"] as const)(
+      "are painted a texture's pixel to a device pixel at rest, as the %s",
+      async (layer) => {
+        const stage = await startStage(
+          (shell) => {
+            shell.shown = lookOn({
+              hat: "beanie",
+              clingers: ["daisy"],
+              charge: 3,
+            });
+          },
+          { width: 400, height: 400, pixelRatio: 2 },
+        );
+
+        const [image] = shownIn(stage, layer);
+        expect(
+          (image?.scaleX ?? 0) * stage.scene.layers[layer].scaleX,
+        ).toBeCloseTo(1, 2);
+      },
+    );
+  });
+});
