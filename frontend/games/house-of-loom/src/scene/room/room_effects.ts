@@ -7,9 +7,15 @@
 
 import { itemAt } from "@fz/core/records";
 import type { Scene } from "phaser";
+import type { AnswerEffect } from "../../rules/catalog/room_things";
 import { disc, radians, star } from "../../view/art/kit";
 import { type EffectsFrame, POOLS } from "../../view/moment/effects";
-import { largestFlying } from "../../view/moment/room/answer_effects";
+import {
+  type DropFrame,
+  type PuffFrame,
+  type StarFrame,
+  largestFlying,
+} from "../../view/moment/room/answer_effects";
 import { answerInk } from "../../view/stage/room_inks";
 import type { StageLayers } from "../layers";
 import type { PartsShown } from "../parts";
@@ -28,6 +34,55 @@ const DISC: StampShape = {
   name: `${ROOM_TEXTURES}disc`,
   art: (radius, white) => disc(0, 0, radius, white),
 };
+
+/** Describes how a piece of what flies is turned and how strong it shows, its turn in radians clockwise and its alpha. */
+interface Shading<F> {
+  readonly turn: (frame: F) => number;
+  readonly alpha: (frame: F) => number;
+}
+
+/** A piece neither turned nor faded, as a drop is. */
+const PLAIN: Shading<DropFrame> = { turn: () => 0, alpha: () => 1 };
+
+/** A star, turned as it pops. */
+const TURNED: Shading<StarFrame> = {
+  ...PLAIN,
+  turn: ({ turn }) => radians(turn),
+};
+
+/** A puff of steam, faded as it rises. */
+const FADED: Shading<PuffFrame> = { ...PLAIN, alpha: ({ fade }) => 1 - fade };
+
+/** Draws each piece of an effect a frame places, in its ink, as large as its radius, turned and faded as its shading says. */
+function drawEach<F extends DropFrame>(
+  stamps: Stamps,
+  effect: AnswerEffect,
+  frames: readonly F[],
+  drawn: number,
+  { palette, stageScale, feel }: Readonly<PartsShown>,
+  textures: PartTextures,
+  shading: Shading<F>,
+): void {
+  const most = largestFlying(effect, feel);
+  if (drawn > 0) stamps.begin(textures, stageScale, most);
+  const ink = answerInk(effect, palette);
+  for (let at = 0; at < drawn; at++) {
+    const frame = itemAt(frames, at);
+    const { x, y, radius } = frame;
+    const size = radius / most;
+    stamps.draw(
+      at,
+      x,
+      y,
+      shading.turn(frame),
+      size,
+      size,
+      ink,
+      shading.alpha(frame),
+    );
+  }
+  stamps.end(drawn);
+}
 
 /** Draws what flies from a room thing as it answers a tap: stars, drops and steam. */
 export class RoomEffects {
@@ -52,65 +107,9 @@ export class RoomEffects {
     effects: Readonly<EffectsFrame>,
     textures: PartTextures,
   ): void {
-    this.drawStars(shown, effects, textures);
-    this.drawDrops(shown, effects, textures);
-    this.drawSteam(shown, effects, textures);
-  }
-
-  /** Draws each star a starry thing pops, turning, in the palette's warning. */
-  private drawStars(
-    { palette, stageScale, feel }: Readonly<PartsShown>,
-    effects: Readonly<EffectsFrame>,
-    textures: PartTextures,
-  ): void {
-    const { stars } = this;
-    const { starsDrawn } = effects;
-    const most = largestFlying("stars", feel);
-    if (starsDrawn > 0) stars.begin(textures, stageScale, most);
-    const ink = answerInk("stars", palette);
-    for (let at = 0; at < starsDrawn; at++) {
-      const { x, y, turn, radius } = itemAt(effects.stars, at);
-      const size = radius / most;
-      stars.draw(at, x, y, radians(turn), size, size, ink, 1);
-    }
-    stars.end(starsDrawn);
-  }
-
-  /** Draws each drop the bath splashes, in Blue's tint. */
-  private drawDrops(
-    { palette, stageScale, feel }: Readonly<PartsShown>,
-    effects: Readonly<EffectsFrame>,
-    textures: PartTextures,
-  ): void {
-    const { drops } = this;
-    const { dropsDrawn } = effects;
-    const most = largestFlying("drops", feel);
-    if (dropsDrawn > 0) drops.begin(textures, stageScale, most);
-    const ink = answerInk("drops", palette);
-    for (let at = 0; at < dropsDrawn; at++) {
-      const { x, y, radius } = itemAt(effects.drops, at);
-      const size = radius / most;
-      drops.draw(at, x, y, 0, size, size, ink, 1);
-    }
-    drops.end(dropsDrawn);
-  }
-
-  /** Draws each puff of steam the kettle puffs, in Cotton white, fading as it rises. */
-  private drawSteam(
-    { palette, stageScale, feel }: Readonly<PartsShown>,
-    effects: Readonly<EffectsFrame>,
-    textures: PartTextures,
-  ): void {
-    const { puffs } = this;
-    const { puffsDrawn } = effects;
-    const most = largestFlying("steam", feel);
-    if (puffsDrawn > 0) puffs.begin(textures, stageScale, most);
-    const ink = answerInk("steam", palette);
-    for (let at = 0; at < puffsDrawn; at++) {
-      const { x, y, radius, fade } = itemAt(effects.puffs, at);
-      const size = radius / most;
-      puffs.draw(at, x, y, 0, size, size, ink, 1 - fade);
-    }
-    puffs.end(puffsDrawn);
+    const { stars, drops, puffs, starsDrawn, dropsDrawn, puffsDrawn } = effects;
+    drawEach(this.stars, "stars", stars, starsDrawn, shown, textures, TURNED);
+    drawEach(this.drops, "drops", drops, dropsDrawn, shown, textures, PLAIN);
+    drawEach(this.puffs, "steam", puffs, puffsDrawn, shown, textures, FADED);
   }
 }

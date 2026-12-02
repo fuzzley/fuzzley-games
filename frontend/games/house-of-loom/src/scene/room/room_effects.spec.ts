@@ -74,7 +74,7 @@ describe("RoomEffects", () => {
     expect(flyingIn(stage)).toHaveLength(0);
   });
 
-  it("draws each star a starry thing pops where the frame places it, turned, in the palette's warning", async () => {
+  it("draws each star a starry thing pops where the frame places it, turned, whole, in the palette's warning", async () => {
     const stage = await standingIn();
 
     playTo(stage, answered("hanging", "mirror"), 200);
@@ -87,6 +87,7 @@ describe("RoomEffects", () => {
         image.y,
         thousandths(image.angle),
         image.tint,
+        image.alpha,
       ]),
     }).toEqual({
       some: true,
@@ -97,11 +98,12 @@ describe("RoomEffects", () => {
           star.y,
           thousandths(star.turn),
           stage.shell.colors.warning,
+          1,
         ]),
     });
   });
 
-  it("draws each drop the bath splashes where the frame places it, in Blue's tint", async () => {
+  it("draws each drop the bath splashes where the frame places it, unturned and whole, in Blue's tint", async () => {
     const stage = await standingIn();
 
     playTo(stage, answered("big", "tub"), 160);
@@ -112,6 +114,7 @@ describe("RoomEffects", () => {
       drawn: flyingIn(stage).map((image) => [
         image.x,
         image.y,
+        image.angle,
         image.tint,
         image.alpha,
       ]),
@@ -119,11 +122,17 @@ describe("RoomEffects", () => {
       some: true,
       drawn: drops
         .slice(0, dropsDrawn)
-        .map((drop) => [drop.x, drop.y, stage.shell.colors.dyes.blue.light, 1]),
+        .map((drop) => [
+          drop.x,
+          drop.y,
+          0,
+          stage.shell.colors.dyes.blue.light,
+          1,
+        ]),
     });
   });
 
-  it("draws each puff of steam the kettle puffs in Cotton white, fading as it rises", async () => {
+  it("draws each puff of steam the kettle puffs unturned, in Cotton white, fading as it rises", async () => {
     const stage = await standingIn(STOVE);
 
     playTo(stage, answered("big", "stove", STOVE), 320);
@@ -132,6 +141,7 @@ describe("RoomEffects", () => {
     expect({
       some: puffsDrawn > 1,
       drawn: flyingIn(stage).map((image) => [
+        image.angle,
         image.tint,
         thousandths(image.alpha),
       ]),
@@ -140,6 +150,7 @@ describe("RoomEffects", () => {
       drawn: puffs
         .slice(0, puffsDrawn)
         .map((puff) => [
+          0,
           stage.shell.colors.dyes.cotton.main,
           thousandths(1 - puff.fade),
         ]),
