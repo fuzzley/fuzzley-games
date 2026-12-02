@@ -192,6 +192,30 @@ describe("ShelvesComponent", () => {
     expect(tile(/^Nightcap/)).toHaveAccessibleName("Nightcap, a gift to come");
   });
 
+  it("unlocks the tile of a gift a request's first star weaves, named with its style while the request stays", async () => {
+    const { game, settle } = await renderShelves(
+      open({ kind: "dressingRoom", part: "glasses" }),
+    );
+    game.play({ kind: "visit", visit: "request:first-customer" });
+    game.play({ kind: "thing", id: "crown" });
+
+    game.play({ kind: "done" });
+    await settle();
+
+    expect(tile(/^Monocle/)).toHaveAccessibleName("Monocle Fancy");
+  });
+
+  it("puts a gift on at its tile once its request has a star", async () => {
+    const { game } = await renderShelves({
+      ...open({ kind: "dressingRoom", part: "glasses" }),
+      progress: { stars: { "request:first-customer": 1 }, woven: undefined },
+    });
+
+    await userEvent.click(tile("Monocle"));
+
+    expect(game.game().look.glasses).toEqual({ id: "monocle" });
+  });
+
   it("puts a thing on at its tile", async () => {
     const { game } = await renderShelves();
 
@@ -619,6 +643,18 @@ describe("ShelvesComponent", () => {
         room: "parlor",
         part: "floor",
       });
+    });
+
+    it("unlocks the tile of a gift a guest's first star weaves, named with its style while the guest stays", async () => {
+      const { game, settle } = await renderShelves(inParlor("rug"));
+      game.play({ kind: "visit", visit: "guest:first-guest" });
+      game.play({ kind: "spotShelf", spot: "rug" });
+      game.play({ kind: "roomThing", id: "roundRug" });
+
+      game.play({ kind: "done" });
+      await settle();
+
+      expect(tile(/^Flower rug/)).toHaveAccessibleName("Flower rug Garden");
     });
 
     it("says over a bare spot's tiles that nothing is there", async () => {

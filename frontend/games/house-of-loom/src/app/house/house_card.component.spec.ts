@@ -114,6 +114,35 @@ describe("HouseCardComponent", () => {
     expect(card()).toHaveAccessibleDescription(LIANA_SAYS.waiting);
   });
 
+  it("has Liana tell of the gift a visit's first star wove since the card was last shown", async () => {
+    const { game, settle } = await renderCard();
+    game.play({ kind: "visit", visit: "request:first-customer" });
+    game.play({ kind: "thing", id: "crown" });
+    game.play({ kind: "done" });
+
+    game.play({ kind: "house" });
+    await settle();
+
+    expect(card()).toHaveAccessibleDescription(
+      "New off my loom: monocle. Try it!",
+    );
+  });
+
+  it("has Liana move on from the gift once the card has been left", async () => {
+    const { game, settle } = await renderCard(NECKS, {
+      progress: {
+        stars: { "request:first-customer": 1 },
+        woven: { kind: "item", id: "monocle", name: "Monocle" },
+      },
+    });
+    await userEvent.click(button("Close"));
+
+    game.play({ kind: "house" });
+    await settle();
+
+    expect(card()).toHaveAccessibleDescription(LIANA_SAYS.waiting);
+  });
+
   it("shows a tile to go to each place in the house, then Close", async () => {
     await renderCard();
 
