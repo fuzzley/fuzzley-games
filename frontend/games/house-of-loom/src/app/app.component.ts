@@ -1,4 +1,10 @@
-import { Component, type ElementRef, inject, viewChild } from "@angular/core";
+import {
+  Component,
+  type ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from "@angular/core";
 import { BugReportDialogComponent } from "@fz/game-ui/bug_report";
 import { PlayRoomDirective } from "@fz/game-ui/play_room";
 import { GameViewportService } from "@fz/game-ui/viewport";
@@ -11,6 +17,7 @@ import { GameService } from "./play/game.service";
 import { SavedGameService } from "./play/saved_game.service";
 import { SettingsService } from "./play/settings.service";
 import { StagePaletteService } from "./play/stage_palette.service";
+import { SettingsComponent } from "./settings/settings.component";
 import { ShelvesComponent, type TileAt } from "./shelves/shelves.component";
 import { StageComponent } from "./stage/stage.component";
 import { stageTapOf } from "./stage/stage_keys";
@@ -33,6 +40,7 @@ import { stageTapOf } from "./stage/stage_keys";
     FeltClothDirective,
     PanelComponent,
     PlayRoomDirective,
+    SettingsComponent,
     ShelvesComponent,
     StageComponent,
   ],
@@ -56,6 +64,9 @@ export class AppComponent {
   protected readonly game = inject(GameService);
   private readonly room = viewChild.required<ElementRef<HTMLElement>>("room");
   private readonly stage = viewChild.required(StageComponent);
+
+  /** Whether the settings are open. */
+  protected readonly settingsOpen = signal(false);
 
   /** The colors the felt is sewn and padded in, the thread following the fuzzball's dye, or null while the view's parts load. */
   protected readonly felt = inject(StagePaletteService).felt;

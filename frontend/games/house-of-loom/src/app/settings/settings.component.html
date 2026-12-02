@@ -1,0 +1,48 @@
+<fz-settings-drawer [open]="open()" (closed)="closed.emit()">
+  <!--
+    The live region the announcer speaks through while the drawer is open,
+    as a modal hides the page's own from a screen reader.
+  -->
+  <fz-announcer />
+
+  <fz-less-motion-setting
+    [on]="store.lessMotion()"
+    (changed)="setLessMotion($event)"
+  >
+    Things appear without flying, and the fuzzball keeps still. If your device
+    is set to reduce motion, this starts on.
+  </fz-less-motion-setting>
+
+  <div class="setting">
+    <span class="setting-label" aria-hidden="true">Sound</span>
+    <div class="setting-check">
+      <input
+        #sound
+        id="sound"
+        type="checkbox"
+        aria-describedby="sound-desc"
+        [checked]="store.sound()"
+        (change)="setSound(sound.checked)"
+      />
+      <label for="sound">Play sounds</label>
+      <p class="setting-desc" id="sound-desc">
+        Turns all sound on or off. Same as the Sound button.
+      </p>
+    </div>
+  </div>
+
+  <div class="setting">
+    <span class="setting-label" aria-hidden="true">Theme</span>
+    <fz-theme-picker />
+  </div>
+
+  <div class="setting">
+    <button
+      type="button"
+      class="fz-button fz-button-secondary new-game"
+      (click)="newGame()"
+    >
+      New game
+    </button>
+  </div>
+</fz-settings-drawer>

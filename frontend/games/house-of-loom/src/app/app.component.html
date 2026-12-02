@@ -17,10 +17,15 @@
   </div>
 </main>
 
-<app-bar [soundOn]="settings.sound()" (toggleSound)="toggleSound()" />
+<app-bar
+  [soundOn]="settings.sound()"
+  (toggleSound)="toggleSound()"
+  (openSettings)="settingsOpen.set(true)"
+/>
 
 <!-- In the page from the start, so a screen reader is listening to it. -->
 <fz-announcer />
 
+<app-settings [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
 <fz-confirm-dialog />
 <fz-bug-report-dialog [touch]="viewport.isTouchScreen()" />

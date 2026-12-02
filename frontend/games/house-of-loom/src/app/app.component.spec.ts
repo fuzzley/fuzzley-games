@@ -179,6 +179,16 @@ describe("AppComponent", () => {
     expect(TestBed.inject(SettingsService).sound()).toBe(false);
   });
 
+  it("opens the settings at Settings", async () => {
+    await renderApp();
+
+    await userEvent.click(screen.getByRole("button", { name: "Settings" }));
+
+    expect(
+      await screen.findByRole("dialog", { name: "Settings" }),
+    ).toBeVisible();
+  });
+
   it("frames a roomy window with the bar's room across the top", async () => {
     installFakeViewport(1280, 800);
 
@@ -220,10 +230,10 @@ describe("AppComponent", () => {
     TestBed.inject(AnnouncerService).say("Picture saved");
     await settle();
 
-    expect(screen.getByText("Picture saved")).toHaveAttribute(
-      "aria-live",
-      "polite",
-    );
+    // The page's, not the one the settings drawer speaks through while open.
+    expect(
+      screen.getByText("Picture saved", { ignore: "app-settings *" }),
+    ).toHaveAttribute("aria-live", "polite");
   });
 
   it("asks before something is lost, and hands the answer back", async () => {
