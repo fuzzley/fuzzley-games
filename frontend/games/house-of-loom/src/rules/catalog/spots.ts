@@ -30,6 +30,23 @@ export const SPOT_RULES = {
   corner: { must: false },
 } as const satisfies SlotRules<SpotId>;
 
+/** The spots that may be left bare: all but the walls and the floor, back to front. */
+export const LOOSE_SPOTS: readonly SpotId[] = SPOT_IDS.filter(
+  (spot) => !SPOT_RULES[spot].must,
+);
+
+/** The word a player reads for each spot, as its shelf names it. */
+export const SPOT_NAMES = {
+  walls: "Walls",
+  floor: "Floor",
+  window: "Window",
+  hanging: "Wall",
+  above: "Above",
+  rug: "Rug",
+  big: "Furniture",
+  corner: "Corner",
+} as const satisfies Readonly<Record<SpotId, string>>;
+
 /** Returns whether a value names one of the 8 spots. */
 export function isSpotId(value: unknown): value is SpotId {
   return isOneOf(value, SPOT_IDS);

@@ -1,5 +1,12 @@
-import { designPart } from "../../testing/design_files";
-import { SPOT_IDS, SPOT_RULES, isSpotId } from "./spots";
+import { isRecord } from "@fz/core/json";
+import { designModule, designPart } from "../../testing/design_files";
+import {
+  LOOSE_SPOTS,
+  SPOT_IDS,
+  SPOT_NAMES,
+  SPOT_RULES,
+  isSpotId,
+} from "./spots";
 
 /** The design's spots, each its id and whether it must hold something, back to front. */
 const DESIGN_SPOTS = [
@@ -17,6 +24,30 @@ describe("SPOT_IDS", () => {
 describe("SPOT_RULES", () => {
   it("has the walls and the floor hold something, as the design's spots do", () => {
     expect(Object.entries(SPOT_RULES)).toEqual(DESIGN_SPOTS);
+  });
+});
+
+describe("LOOSE_SPOTS", () => {
+  it("lists the 6 spots that may be bare, back to front", () => {
+    expect(LOOSE_SPOTS).toEqual([
+      "window",
+      "hanging",
+      "above",
+      "rug",
+      "big",
+      "corner",
+    ]);
+  });
+});
+
+describe("SPOT_NAMES", () => {
+  it("names each spot as the design does", async () => {
+    const { SPOTS } = await designModule("art/room-plan.mjs");
+    const names = Object.entries(isRecord(SPOTS) ? SPOTS : {}).map(
+      ([id, spot]) => [id, isRecord(spot) ? spot["name"] : undefined],
+    );
+
+    expect(Object.entries(SPOT_NAMES)).toEqual(names);
   });
 });
 
