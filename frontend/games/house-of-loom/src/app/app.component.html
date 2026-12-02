@@ -19,13 +19,17 @@
 
 <app-bar
   [soundOn]="settings.sound()"
+  [helpLoading]="help.loading()"
   (toggleSound)="toggleSound()"
+  (openHelp)="help.ask()"
   (openSettings)="settingsOpen.set(true)"
 />
 
 <!-- In the page from the start, so a screen reader is listening to it. -->
 <fz-announcer />
 
+<!-- How to play, a chunk of its own, put here as it first opens. -->
+<ng-container #helpHost />
 <app-settings [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
 <fz-confirm-dialog />
 <fz-bug-report-dialog [touch]="viewport.isTouchScreen()" />

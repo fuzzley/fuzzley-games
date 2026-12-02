@@ -11,14 +11,16 @@ import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
 import { watchResizes } from "@fz/phaser/testing";
 import { paintRoles } from "@fz/style/testing";
-import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
-import { render, screen, within } from "@testing-library/angular";
+import { MemoryStorage, heldLoad, provideMemoryStorage } from "@fz/ui/testing";
+import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { lookOf } from "../testing/looks";
 import { MIDNIGHT_ROLES } from "../testing/stage_roles";
 import { STAGE_ROLES } from "../view/colors/palette";
 import { AppComponent } from "./app.component";
 import { provideHouseOfLoomBugReports } from "./bug_report/house_of_loom_bug_reports";
+import { HelpComponent } from "./help/help.component";
+import { LOAD_HELP } from "./help/load_help";
 import { GameService } from "./play/game.service";
 import { SettingsService } from "./play/settings.service";
 import { StagePaletteService } from "./play/stage_palette.service";
@@ -177,6 +179,46 @@ describe("AppComponent", () => {
     await userEvent.click(screen.getByRole("button", { name: "Sound" }));
 
     expect(TestBed.inject(SettingsService).sound()).toBe(false);
+  });
+
+  it("opens How to play at the bar's How to play, once it has loaded", async () => {
+    const { settle } = await renderApp();
+
+    await userEvent.click(screen.getByRole("button", { name: "How to play" }));
+    await settle();
+
+    expect(screen.getByRole("dialog", { name: "How to play" })).toBeVisible();
+  });
+
+  it("shows the bar's How to play busy while How to play loads", async () => {
+    const help = heldLoad(HelpComponent);
+    await renderApp({ provide: LOAD_HELP, useValue: help.load });
+
+    await userEvent.click(screen.getByRole("button", { name: "How to play" }));
+    // Not settled, as the page settles only once the load is in.
+    TestBed.tick();
+
+    expect(screen.getByRole("button", { name: "How to play" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+  });
+
+  it("drops How to play's opening at a press on the stage while it loads", async () => {
+    const help = heldLoad(HelpComponent);
+    const { settle } = await renderApp({
+      provide: LOAD_HELP,
+      useValue: help.load,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "How to play" }));
+
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Surprise me" }));
+    help.arrive();
+    await settle();
+
+    expect(
+      screen.queryByRole("dialog", { name: "How to play" }),
+    ).not.toBeInTheDocument();
   });
 
   it("opens the settings at Settings", async () => {

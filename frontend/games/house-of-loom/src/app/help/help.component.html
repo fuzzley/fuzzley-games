@@ -1,0 +1,47 @@
+<fz-help-dialog [open]="open()" (closed)="closed.emit()">
+  <p>Tap a thing to put it on. Tap it again, or tap Nothing, to take it off.</p>
+  <p>Hold the fuzzball to charge its fur. Let go when you like what you see.</p>
+
+  <table aria-label="Controls">
+    <thead>
+      <tr>
+        <td></td>
+        <th scope="col">Touch</th>
+        <th scope="col">Mouse</th>
+        <th scope="col">Keyboard</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Put on or take off</th>
+        <td>Tap a thing</td>
+        <td>Click a thing</td>
+        <td><kbd>Space</kbd> or <kbd>Enter</kbd></td>
+      </tr>
+      <tr>
+        <th scope="row">Build static</th>
+        <td>Hold the fuzzball</td>
+        <td>Hold the fuzzball</td>
+        <td><kbd>C</kbd></td>
+      </tr>
+      <tr>
+        <th scope="row">Undo</th>
+        <td>Undo</td>
+        <td>Undo</td>
+        <td><kbd>Z</kbd></td>
+      </tr>
+      <tr>
+        <th scope="row">Surprise me</th>
+        <td>Surprise me</td>
+        <td>Surprise me</td>
+        <td><kbd>S</kbd></td>
+      </tr>
+      <tr>
+        <th scope="row">Move along the shelf</th>
+        <td></td>
+        <td></td>
+        <td>Arrow keys</td>
+      </tr>
+    </tbody>
+  </table>
+</fz-help-dialog>

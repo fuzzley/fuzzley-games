@@ -1,6 +1,7 @@
 import {
   Component,
-  type ElementRef,
+  ElementRef,
+  ViewContainerRef,
   inject,
   signal,
   viewChild,
@@ -11,6 +12,7 @@ import { GameViewportService } from "@fz/game-ui/viewport";
 import { AnnouncerComponent } from "@fz/ui/announcer";
 import { ConfirmDialogComponent } from "@fz/ui/confirm";
 import { BarComponent } from "./bar/bar.component";
+import { helpOpening } from "./help/help_opening";
 import { FeltClothDirective } from "./panel/felt_cloth.directive";
 import { PanelComponent } from "./panel/panel.component";
 import { GameService } from "./play/game.service";
@@ -29,6 +31,9 @@ import { stageTapOf } from "./stage/stage_keys";
  * start, the live region that says what happens, the question asked before
  * something is lost, and the Report a bug dialog. The stage's keys play
  * wherever the focus is in the room the game is played in.
+ *
+ * How to play and the settings open as the bar asks, How to play a chunk
+ * of its own loaded as it first opens (`helpOpening()`).
  */
 @Component({
   selector: "app-root",
@@ -64,6 +69,19 @@ export class AppComponent {
   protected readonly game = inject(GameService);
   private readonly room = viewChild.required<ElementRef<HTMLElement>>("room");
   private readonly stage = viewChild.required(StageComponent);
+  private readonly bar = viewChild.required<
+    BarComponent,
+    ElementRef<HTMLElement>
+  >(BarComponent, { read: ElementRef });
+  private readonly helpHost = viewChild.required("helpHost", {
+    read: ViewContainerRef,
+  });
+
+  /** How to play's opening, as the bar asks for it. */
+  protected readonly help = helpOpening(
+    () => this.helpHost(),
+    () => this.bar().nativeElement,
+  );
 
   /** Whether the settings are open. */
   protected readonly settingsOpen = signal(false);
