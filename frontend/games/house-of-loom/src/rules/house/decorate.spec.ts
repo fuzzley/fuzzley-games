@@ -82,6 +82,14 @@ describe("clearSpot", () => {
     expect(clearSpot(decorOf(BARE), "window")).toBeNull();
   });
 
+  it("empties its own spot alone", () => {
+    const decor = decorOf({ ...BARE, rug: "shag", corner: "cactus" });
+
+    expect(clearSpot(decor, "corner")?.decor).toStrictEqual(
+      decorOf({ ...BARE, rug: "shag" }),
+    );
+  });
+
   it.each(["walls", "floor"] as const)("never empties the %s", (spot) => {
     expect(clearSpot(decorOf(BARE), spot)).toBeNull();
   });

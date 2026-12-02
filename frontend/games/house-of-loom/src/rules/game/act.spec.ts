@@ -4,6 +4,7 @@ import type { WishTurn } from "@fz/dress-up/rules/wishes";
 import { type ShortLook, lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import { ROOM_IDS } from "../catalog/rooms";
+import { ROOM_THING_IDS } from "../catalog/room_things";
 import { WARDROBE_IDS, type WardrobeId } from "../catalog/wardrobe";
 import { BARE, type Look } from "../look/look";
 import type { Kept } from "../visits/visit";
@@ -20,6 +21,9 @@ const FREE: TapRules = {
   owned: new Set(WARDROBE_IDS),
   keeps: [],
   turn: () => NO_WISHES,
+  ownedRoomThings: new Set(ROOM_THING_IDS),
+  random: () => 0.5,
+  roomTurn: () => NO_WISHES,
 };
 
 /** Returns a game begun, in the dressing room with a part's shelf open, its look written short. */
