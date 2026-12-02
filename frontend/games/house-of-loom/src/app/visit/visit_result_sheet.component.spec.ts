@@ -9,6 +9,7 @@ import { gameBegun } from "../../rules/game/act";
 import type { Game, Progress } from "../../rules/game/game";
 import type { ThingId } from "../../rules/catalog/wardrobe";
 import { NEW_HOUSE } from "../../rules/house/new_house";
+import { BARE } from "../../rules/look/look";
 import type { VisitKey } from "../../rules/visits/visit";
 import { NO_PROGRESS } from "../../rules/visits/progress";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
@@ -18,6 +19,7 @@ import { GameService } from "../play/game.service";
 import { SettingsService } from "../play/settings.service";
 import { StagePaletteService } from "../play/stage_palette.service";
 import { ViewKitService } from "../play/view_kit.service";
+import { LOAD_VIEW_KIT } from "../tokens";
 import { VisitResultSheetComponent } from "./visit_result_sheet.component";
 
 /** What the first request is granted by: a hat, glasses and something for the neck. */
@@ -37,11 +39,19 @@ interface RenderedResult {
   readonly host: HTMLElement;
 }
 
-/** Renders the result on a page painted in a dark palette, the view's parts arrived, in full motion, the clock standing still, the game begun at the front door with any of it given, and time faked from then on. */
-async function renderResult(game: Partial<Game> = {}): Promise<RenderedResult> {
+/** Renders the result on a page painted in a dark palette, the view's parts arrived unless a spec holds them, in full motion, the clock standing still, the game begun at the front door with any of it given, and time faked from then on. */
+async function renderResult(
+  game: Partial<Game> = {},
+  kit: "arrived" | "loading" = "arrived",
+): Promise<RenderedResult> {
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
   const { fixture } = await render(VisitResultSheetComponent, {
-    providers: [{ provide: NOW, useValue: () => 0 }],
+    providers: [
+      { provide: NOW, useValue: () => 0 },
+      ...(kit === "loading"
+        ? [{ provide: LOAD_VIEW_KIT, useValue: () => new Promise(() => null) }]
+        : []),
+    ],
   });
   TestBed.inject(SettingsService).update({ lessMotion: false });
   const service = TestBed.inject(GameService);
@@ -50,7 +60,7 @@ async function renderResult(game: Partial<Game> = {}): Promise<RenderedResult> {
     place: { kind: "frontDoor" },
     ...game,
   });
-  await TestBed.inject(ViewKitService).arrived;
+  if (kit === "arrived") await TestBed.inject(ViewKitService).arrived;
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   TestBed.tick();
   return { game: service, host: fixture.nativeElement as HTMLElement };
@@ -151,6 +161,18 @@ describe("VisitResultSheetComponent", () => {
     expect(result()).toBeVisible();
   });
 
+  it("rises at once, its stars lit and no gift drawn, where the view's parts haven't arrived to play Done's moment", async () => {
+    const { game } = await renderResult({}, "loading");
+
+    doneIn(game, "request:first-customer", ["crown"]);
+    pass(0);
+
+    expect(shownResult()).toHaveAccessibleName("1 wish granted");
+    expect([litStars(), within(shownResult()).queryByText(/Monocle/u)]).toEqual(
+      [1, null],
+    );
+  });
+
   it("lights no star as the card rises", async () => {
     await oneStar();
 
@@ -192,6 +214,28 @@ describe("VisitResultSheetComponent", () => {
 
     pass((cardOf(game).giftMs ?? Number.NaN) - cardOf(game).fromMs);
 
+    expect(
+      within(shownResult())
+        .getAllByRole("presentation")
+        .map((picture) => picture.getAttribute("src")?.startsWith(DRAWN)),
+    ).toEqual([true, true]);
+  });
+
+  it("draws a guest's gift, a room thing, once the house's drawings arrive", async () => {
+    const { game } = await renderResult({
+      place: { kind: "room", room: "guestRoom", part: "big" },
+      visit: { visit: "guest:first-guest", arrived: BARE },
+    });
+    game.play({ kind: "roomThing", id: "bed" });
+    game.play({ kind: "done" });
+    TestBed.tick();
+
+    pass(cardOf(game).giftMs ?? Number.NaN);
+
+    await vi.waitFor(() => {
+      TestBed.tick();
+      expect(within(shownResult()).getByText("New: Flower rug")).toBeVisible();
+    });
     expect(
       within(shownResult())
         .getAllByRole("presentation")

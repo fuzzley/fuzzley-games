@@ -115,15 +115,14 @@ export class VisitArrivalSheetComponent {
     const game = this.game.game();
     const { data: visit, number } = sheet.entry;
     const here = shownHere(game, visit);
+    const judged = here ? visiting(game)?.judged : undefined;
     return {
       open: sheet.open && here,
       line: visitLine(visit, number),
       heading: visit.name,
       says: visit.says,
       wishes: visit.wishes,
-      granted: here
-        ? (visiting(game)?.judged.granted ?? NONE_GRANTED)
-        : NONE_GRANTED,
+      granted: judged?.granted ?? NONE_GRANTED,
       keeps: keptWords(keepsOf(visit)),
       photo: this.photo(),
     };

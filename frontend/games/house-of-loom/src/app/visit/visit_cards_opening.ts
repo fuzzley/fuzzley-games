@@ -40,14 +40,11 @@ export function visitCardsOpening(
   const destroyRef = inject(DestroyRef);
   const load = onDemand(inject(LOAD_VISIT_CARDS), host, []);
   let made = false;
-  let loading = false;
 
   const atFrontDoor = (): boolean => game.game().place.kind === "frontDoor";
 
   const open = async (): Promise<void> => {
-    loading = true;
     made = await load();
-    loading = false;
     if (made || destroyRef.destroyed || !atFrontDoor()) return;
     announcer.say(FRONT_DOOR_FAILED_WORDS);
     game.play({ kind: "close" });
@@ -71,7 +68,7 @@ export function visitCardsOpening(
   effect(() => {
     if (near() === null || made) return;
     untracked(() => {
-      if (!loading) void open();
+      void open();
     });
   });
 }

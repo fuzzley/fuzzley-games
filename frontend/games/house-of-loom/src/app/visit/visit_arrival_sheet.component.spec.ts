@@ -18,6 +18,7 @@ import { STAGE_ROLES } from "../../view/colors/palette";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../play/settings.service";
 import { ViewKitService } from "../play/view_kit.service";
+import { LOAD_VIEW_KIT } from "../tokens";
 import { VisitArrivalSheetComponent } from "./visit_arrival_sheet.component";
 
 /** Describes the sheets rendered: the game they show. */
@@ -33,11 +34,19 @@ function openTo(number: number): Progress {
   return { ...NO_PROGRESS, stars: Object.fromEntries(stars) };
 }
 
-/** Renders the sheets on a page painted in a dark palette, the view's parts arrived, in full motion, the clock standing still, the game begun at the front door with any of it given, and time faked from then on. */
-async function renderSheets(game: Partial<Game> = {}): Promise<RenderedSheets> {
+/** Renders the sheets on a page painted in a dark palette, the view's parts arrived unless a spec holds them, in full motion, the clock standing still, the game begun at the front door with any of it given, and time faked from then on. */
+async function renderSheets(
+  game: Partial<Game> = {},
+  kit: "arrived" | "loading" = "arrived",
+): Promise<RenderedSheets> {
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
   await render(VisitArrivalSheetComponent, {
-    providers: [{ provide: NOW, useValue: () => 0 }],
+    providers: [
+      { provide: NOW, useValue: () => 0 },
+      ...(kit === "loading"
+        ? [{ provide: LOAD_VIEW_KIT, useValue: () => new Promise(() => null) }]
+        : []),
+    ],
   });
   TestBed.inject(SettingsService).update({ lessMotion: false });
   const service = TestBed.inject(GameService);
@@ -46,7 +55,7 @@ async function renderSheets(game: Partial<Game> = {}): Promise<RenderedSheets> {
     place: { kind: "frontDoor" },
     ...game,
   });
-  await TestBed.inject(ViewKitService).arrived;
+  if (kit === "arrived") await TestBed.inject(ViewKitService).arrived;
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   return { game: service };
 }
@@ -119,6 +128,15 @@ describe("VisitArrivalSheetComponent, as a visit arrives", () => {
   it("raises the sheet at once with Less motion, its card shown at once", async () => {
     const { game } = await renderSheets();
     TestBed.inject(SettingsService).update({ lessMotion: true });
+
+    begin(game, "request:first-customer");
+    pass(0);
+
+    expect(arrival("First customer")).toBeVisible();
+  });
+
+  it("raises the sheet at once where the view's parts haven't arrived to play its moment", async () => {
+    const { game } = await renderSheets({}, "loading");
 
     begin(game, "request:first-customer");
     pass(0);

@@ -6,14 +6,13 @@ import { wishTurnWords } from "@fz/dress-up/app/wishes";
 import { visiting } from "../../rules/game/act_visits";
 import type { Change } from "../../rules/game/change";
 import type { Game } from "../../rules/game/game";
-import { visitEntry } from "../../rules/visits/visits";
+import { visitInPlay } from "../../rules/visits/visits";
 import { endedWords } from "../../view/words/visit_words";
 
 /** Returns what is said of a visit ended by a tap, which it was in play before and isn't after: "Request 2 ended.", or nothing. */
 function endedBy(was: Game, is: Game): string {
-  if (was.visit === undefined || is.visit !== undefined) return "";
-  const entry = visitEntry(was.visit.visit);
-  return entry === undefined ? "" : endedWords(entry.data, entry.number);
+  const ended = is.visit === undefined ? visitInPlay(was) : undefined;
+  return ended === undefined ? "" : endedWords(ended.data, ended.number);
 }
 
 /** Returns what is said of the wishes of the visit in play a change granted and broke, "A hat: granted. 1 of 3.", or nothing. */
