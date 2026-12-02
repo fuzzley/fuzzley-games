@@ -20,3 +20,34 @@ export function crescent(
     fill,
   );
 }
+
+/** Describes a place along a hanging string: where it lies, and how steeply the string runs there. */
+export interface Along {
+  readonly x: number;
+  readonly y: number;
+  readonly slope: number;
+}
+
+/**
+ * Returns a place along a string that hangs from two ends at one height,
+ * and how steeply the string runs there.
+ *
+ * @param t How far along it, from 0 to 1.
+ * @param from Its left end.
+ * @param to Its right end.
+ * @param top The height of its ends.
+ * @param sag How far its middle hangs below its ends.
+ */
+export function along(
+  t: number,
+  from: number,
+  to: number,
+  top: number,
+  sag: number,
+): Along {
+  return {
+    x: from + (to - from) * t,
+    y: top + 4 * sag * t * (1 - t),
+    slope: (4 * sag * (1 - 2 * t)) / (to - from),
+  };
+}

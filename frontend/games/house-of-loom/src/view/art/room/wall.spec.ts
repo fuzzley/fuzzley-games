@@ -1,0 +1,48 @@
+import { keysOf } from "@fz/core/records";
+import { cssHex } from "@fz/phaser/color";
+import { DYE_IDS } from "../../../rules/catalog/dyes";
+import { designPalette } from "../../../testing/design_palette";
+import {
+  designThingMarks,
+  portMarks,
+  thingMarks,
+} from "../../../testing/design_svg";
+import type { DyeInks } from "../art_palette";
+import { HANGING_ART } from "./wall";
+
+/** Each thing that hangs on the wall, in each of the design's palettes. */
+const CASES = keysOf(HANGING_ART).flatMap((id) =>
+  (["dark", "light"] as const).map((mode) => [id, mode] as const),
+);
+
+describe("HANGING_ART", () => {
+  it.each(CASES)(
+    "draws the %s in every dye on the %s palette as the design does",
+    async (id, mode) => {
+      const palette = designPalette(mode);
+
+      const drawn = DYE_IDS.map((dye) =>
+        thingMarks(HANGING_ART[id], palette.dyes[dye], palette),
+      );
+
+      expect(drawn).toEqual(
+        await Promise.all(
+          DYE_IDS.map((dye) => designThingMarks(id, dye, mode)),
+        ),
+      );
+    },
+  );
+
+  it("draws a Teal fuzzball in a Violet portrait, and a Violet one in any other", () => {
+    const palette = designPalette("dark");
+    const { blue, teal, violet } = palette.dyes;
+    const drawn = (dye: DyeInks): string =>
+      portMarks(HANGING_ART.portrait.draw(dye, palette)).join("\n");
+
+    const [inViolet, inBlue] = [drawn(violet), drawn(blue)];
+
+    expect(inViolet).toContain(cssHex(teal.main));
+    expect(inBlue).toContain(cssHex(violet.main));
+    expect(inBlue).not.toContain(cssHex(teal.main));
+  });
+});
