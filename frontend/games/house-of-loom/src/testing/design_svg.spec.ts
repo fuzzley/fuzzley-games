@@ -1,6 +1,6 @@
 import { ROOM_THING_IDS } from "../rules/catalog/room_things";
 import { THING_IDS } from "../rules/catalog/wardrobe";
-import { standIn } from "../view/art/drawing";
+import type { ThingDrawing } from "../view/art/drawing";
 import { boxPath, disc, group, oval } from "../view/art/kit";
 import { designText } from "./design_files";
 import { designPalette } from "./design_palette";
@@ -116,7 +116,10 @@ describe("designMarks", () => {
 describe("thingMarks", () => {
   it("reads a drawing's part over the fuzzball, and none behind it where it has none", () => {
     const palette = designPalette("dark");
-    const drawing = standIn([0, 0, 10]);
+    const drawing: ThingDrawing = {
+      view: [0, 0, 10],
+      draw: (dye) => disc(0, 0, 8, dye.main),
+    };
 
     const marks = thingMarks(drawing, palette.dyes.blue, palette);
 

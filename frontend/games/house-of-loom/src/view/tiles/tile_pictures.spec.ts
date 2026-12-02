@@ -98,19 +98,7 @@ describe("tilePicture", () => {
 
     expect(
       tilePicture({ kind: "thing", id: "cushion" }, PLAIN, palette, undefined),
-    ).toEqual(
-      platedPicture(
-        {
-          view: cushion.view,
-          draw: () => [
-            ...(cushion.behind?.(dye, palette) ?? []),
-            ...cushion.draw(dye, palette),
-          ],
-        },
-        dye,
-        palette,
-      ),
-    );
+    ).toEqual(platedPicture(cushion, dye, palette));
   });
 
   it("draws a clinger smaller than a thing worn, in the dye of the last of its kind stuck", () => {

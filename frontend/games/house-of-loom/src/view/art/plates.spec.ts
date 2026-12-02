@@ -5,12 +5,18 @@ import { designCall } from "../../testing/design_files";
 import { designPalette, paletteForDesign } from "../../testing/design_palette";
 import { designMarks, portMarks } from "../../testing/design_svg";
 import type { ArtPalette } from "./art_palette";
-import { type View, pictureOf, standIn } from "./drawing";
+import { type ThingDrawing, type View, pictureOf } from "./drawing";
 import { box } from "./kit";
 import { PLATE, platedPicture, plateUnder } from "./plates";
 
 /** The view the design's sheets draw a room thing alone in: 172 units across its half, about its middle. */
 const SHEET_VIEW: View = [0, 0, 172];
+
+/** A thing drawn as a square of its dye, in a room thing's view. */
+const SQUARE: ThingDrawing = {
+  view: [-134, 104, 70],
+  draw: (dye) => box(-190, 48, 112, 112, 0, dye.main),
+};
 
 /** Every dye but Cotton white, none of them pale. */
 const MID_TONES = DYE_IDS.filter((dye) => dye !== "cotton");
@@ -97,7 +103,7 @@ describe("platedPicture", () => {
   const LIGHT: ArtPalette = designPalette("light");
 
   it("shows a white thing on its plate, the plate's box the picture's", () => {
-    const thing = standIn([-134, 104, 70]);
+    const thing = SQUARE;
     const white = LIGHT.dyes.cotton;
 
     const picture = platedPicture(thing, white, LIGHT);
@@ -113,8 +119,29 @@ describe("platedPicture", () => {
     );
   });
 
+  it("shows a thing's part behind the fuzzball under the rest of it, over its plate", () => {
+    const thing: ThingDrawing = {
+      ...SQUARE,
+      behind: (dye) => box(-170, 68, 72, 72, 0, dye.dark),
+    };
+    const white = LIGHT.dyes.cotton;
+
+    const picture = platedPicture(thing, white, LIGHT);
+
+    expect(picture).toEqual(
+      pictureOf(
+        [-134, 104, 70 * PLATE.reach],
+        [
+          ...plateUnder(thing.view, white.main, LIGHT),
+          ...box(-170, 68, 72, 72, 0, white.dark),
+          ...thing.draw(white, LIGHT),
+        ],
+      ),
+    );
+  });
+
   it("shows a thing of a mid-tone in the same box, on no plate of its own", () => {
-    const thing = standIn([-134, 104, 70]);
+    const thing = SQUARE;
     const blue = LIGHT.dyes.blue;
 
     const picture = platedPicture(thing, blue, LIGHT);

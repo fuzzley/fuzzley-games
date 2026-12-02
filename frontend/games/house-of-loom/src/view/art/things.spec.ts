@@ -13,8 +13,7 @@ import {
   paletteForDesign,
 } from "../../testing/design_palette";
 import { designMarks, marksOf, portMarks } from "../../testing/design_svg";
-import { isStandIn } from "./drawing";
-import { STAND_INS, THING_ART, type ThingArtId } from "./things";
+import { THING_ART, type ThingArtId } from "./things";
 
 /** The design's drawings, each written as an SVG file in art/svg/. */
 const SVGS = designFiles("art/svg");
@@ -77,14 +76,6 @@ describe("THING_ART", () => {
   it.each(keysOf(THING_ART))("draws %s in the view the design does", (id) => {
     expect(THING_ART[id].view).toEqual(
       designViewOf(id).map((number): unknown => expect.closeTo(number, 2)),
-    );
-  });
-});
-
-describe("STAND_INS", () => {
-  it("lists every drawing of the wardrobe's that is a stand-in", () => {
-    expect(STAND_INS.filter((id) => !id.startsWith("room:"))).toEqual(
-      keysOf(THING_ART).filter((id) => isStandIn(THING_ART[id])),
     );
   });
 });

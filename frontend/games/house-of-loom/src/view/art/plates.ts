@@ -45,7 +45,7 @@ export function plateUnder(
   );
 }
 
-/** Returns a thing shown alone in a dye as its tile's picture: on its plate, whose box is the picture's. */
+/** Returns a thing shown alone in a dye as its tile's picture: on its plate, whose box is the picture's, its part behind the fuzzball under the rest. */
 export function platedPicture(
   drawing: ThingDrawing,
   dye: DyeInks,
@@ -56,6 +56,7 @@ export function platedPicture(
     [x, y, half * PLATE.reach],
     [
       ...plateUnder(drawing.view, dye.main, palette),
+      ...(drawing.behind?.(dye, palette) ?? []),
       ...drawing.draw(dye, palette),
     ],
   );

@@ -104,13 +104,8 @@ export function pts(...numbers: readonly number[]): string {
  */
 function placed(art: Art, more: More, turn = ""): Art {
   const transform = [more.transform ?? "", turn].join(" ").trim();
-  if (transform === "" && more.opacity === undefined) return art;
-  return [
-    shapes.group(art, {
-      ...(transform === "" ? {} : { transform }),
-      ...(more.opacity === undefined ? {} : { alpha: more.opacity }),
-    }),
-  ];
+  const { opacity } = more;
+  return group(transform, art, opacity === undefined ? {} : { opacity });
 }
 
 /** Returns a filled shape. */

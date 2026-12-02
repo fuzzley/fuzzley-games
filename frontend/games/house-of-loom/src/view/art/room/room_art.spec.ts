@@ -12,8 +12,6 @@ import {
 } from "../../../testing/design_palette";
 import { designMarks, marksOf, portMarks } from "../../../testing/design_svg";
 import { type RoomArtOf, roomDrawing } from "../../stage/stage_drawing";
-import { isStandIn } from "../drawing";
-import { STAND_INS } from "../things";
 import { ROOM_ART } from "./room_art";
 
 /** The design's drawings, each written as an SVG file in art/svg/. */
@@ -38,16 +36,6 @@ describe("ROOM_ART", () => {
   it.each(keysOf(ROOM_ART))("draws %s in the view the design does", (id) => {
     expect(ROOM_ART[id].view).toEqual(
       designViewOf(id).map((number): unknown => expect.closeTo(number, 2)),
-    );
-  });
-});
-
-describe("STAND_INS", () => {
-  it("lists every drawing of the house's that is a stand-in, as room:<id>", () => {
-    expect(STAND_INS.filter((id) => id.startsWith("room:"))).toEqual(
-      keysOf(ROOM_ART)
-        .filter((id) => isStandIn(ROOM_ART[id]))
-        .map((id) => `room:${id}`),
     );
   });
 });

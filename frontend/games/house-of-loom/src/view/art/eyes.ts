@@ -11,6 +11,9 @@ import { type Art, disc, oval, pts, shape, stroke } from "./kit";
 /** Where each eye's middle lies, how far from the fuzzball's middle and how high, and how big it is at rest. */
 export const EYES = { apart: 22, y: -6, rx: 13, ry: 17 } as const;
 
+/** How many times its size at rest a wide eye is drawn. */
+export const WIDE_EYE = 1.16;
+
 /** Says how far the eyes are moved to look somewhere, in the doll's units across and down, straight ahead where it gives neither. */
 export interface EyeShift {
   readonly dx?: number;
@@ -71,7 +74,7 @@ function eye(
       ];
     case "rest":
     case "wide": {
-      const grow = kind === "wide" ? 1.16 : 1;
+      const grow = kind === "wide" ? WIDE_EYE : 1;
       return [
         ...oval(cx, cy, EYES.rx * grow, EYES.ry * grow, ink),
         ...disc(

@@ -11,13 +11,14 @@ import type { ColorMode } from "@fz/style/themes";
 import { berryInks, dyeInks } from "../colors/dyes";
 import { STAGE_INKS } from "../colors/inks";
 import type { DyeInks } from "./art_palette";
-import { body, furOf } from "./doll";
+import { body, furOf, tuftPath } from "./doll";
 import { type View, pictureOf } from "./drawing";
 import {
   EYES,
   type EyeInks,
   type EyeKind,
   type EyeShift,
+  WIDE_EYE,
   eyeKindOf,
   eyes,
 } from "./eyes";
@@ -170,12 +171,7 @@ function hair(dye: DyeInks, sway: number): Art {
   );
   // These are the bumps body() draws there, leaned as it leans them, and 2
   // units wider so that none of the fur's own color shows round them.
-  const bumps = top
-    .map((tuft) => {
-      const [x, y] = polar(radius + tuft.len, tuft.a + sway * 0.25);
-      return `M${pts(x, y)} l0.01 0`;
-    })
-    .join(" ");
+  const bumps = top.map((tuft) => tuftPath(tuft, radius, sway).d).join(" ");
   const width = Math.max(...top.map((tuft) => tuft.w)) + 2;
   return [...stroke(bumps, dye.dark, width), ...shape(HAIR, dye.dark)];
 }
@@ -244,12 +240,11 @@ function lashes(face: Face, gaze: Required<EyeShift>): string {
   for (const side of [-1, 1] as const) {
     const cx = side * EYES.apart + gaze.dx;
     const cy = EYES.y + gaze.dy;
-    // As eyes() draws them: a wink is one eye open and one smiling, and a
-    // wide eye is 1.16 times an eye at rest.
+    // As eyes() draws them: a wink is one eye open and one smiling.
     const kind = eyeKindOf(face, side);
     if (kind === "rest" || kind === "wide") {
-      const rx = EYES.rx * (kind === "wide" ? 1.16 : 1);
-      const ry = EYES.ry * (kind === "wide" ? 1.16 : 1);
+      const rx = EYES.rx * (kind === "wide" ? WIDE_EYE : 1);
+      const ry = EYES.ry * (kind === "wide" ? WIDE_EYE : 1);
       for (const at of OPEN_LASHES) {
         const [ux, uy] = polar(1, side * at);
         d += `M${pts(cx + ux * rx * 0.9, cy + uy * ry * 0.9)} L${pts(cx + ux * (rx + 5.5), cy + uy * (ry + 5))} `;

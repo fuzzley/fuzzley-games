@@ -135,16 +135,19 @@ function deepIn(
 
 /** Returns the color of the Plain backdrop behind fur of a color: the palette's well, or a tone deeper where pale fur would not stand out from it. */
 export function plainBehind(palette: ArtPalette, fur: number): number {
-  const plain = (share: number): number =>
-    deepened(palette.well, palette, share);
-  return plain(deepIn(palette, plain, [fur], FUR_STANDS_OUT));
+  return wellBehind(palette, fur, FUR_STANDS_OUT);
 }
 
 /** Returns the color of the plate a thing of a color is shown on alone, in a tile: the palette's well, or a tone deeper where a pale thing would not show on it. */
 export function plateBehind(palette: ArtPalette, thing: number): number {
-  const plate = (share: number): number =>
+  return wellBehind(palette, thing, THING_STANDS_OUT);
+}
+
+/** Returns the palette's well behind a color, or a tone deeper where the color would not stand out from it by a contrast ratio. */
+function wellBehind(palette: ArtPalette, front: number, ratio: number): number {
+  const well = (share: number): number =>
     deepened(palette.well, palette, share);
-  return plate(deepIn(palette, plate, [thing], THING_STANDS_OUT));
+  return well(deepIn(palette, well, [front], ratio));
 }
 
 /** Returns a color mixed a share of the way into a palette's background, as a wall's or a floor's dye is: its well in a dark palette and its edge in a light one. */

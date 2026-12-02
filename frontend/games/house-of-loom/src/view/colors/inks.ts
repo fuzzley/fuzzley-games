@@ -4,19 +4,10 @@
 // felts a thing's parts are cut from but its dye.
 
 import type { ColorMode } from "@fz/style/themes";
-import type { Felt } from "../art/art_palette";
+import type { ArtPalette } from "../art/art_palette";
 
-/** Describes the colors the stage takes in one mode that no palette role gives. */
-export interface StageInks {
-  /** A fuzzball's eyes, and Liana's. */
-  readonly eye: number;
-  /** The glint in each eye. */
-  readonly glint: number;
-  /** The sparks of static, and a clinger's crackle. */
-  readonly spark: number;
-  /** The neutral felts, by name. */
-  readonly felt: Readonly<Record<Felt, number>>;
-}
+/** Describes the colors the stage takes in one mode that no palette role gives: a fuzzball's eyes and their glint, the sparks of static and the neutral felts. */
+export type StageInks = Pick<ArtPalette, "eye" | "glint" | "spark" | "felt">;
 
 /** The colors the stage takes by mode, as the design's Midnight blue has them in a dark palette and its Classic felt in a light one. */
 export const STAGE_INKS = {

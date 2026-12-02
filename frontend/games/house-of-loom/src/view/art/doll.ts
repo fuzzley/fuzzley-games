@@ -349,14 +349,14 @@ function endsOf(
 }
 
 /** Describes one tuft's path: its `d`, how wide it is drawn, and whether it is filled as well as stroked. */
-interface TuftPath {
+export interface TuftPath {
   readonly d: string;
   readonly width: number;
   readonly filled: boolean;
 }
 
 /** Returns the path of one tuft, from a share of the way along it, for a tip, and whether it is filled or stroked. */
-function tuftPath(
+export function tuftPath(
   tuft: Tuft,
   radius: number,
   sway: number,
@@ -429,30 +429,34 @@ function tuftPath(
   }
 }
 
+/** Describes the tufts' paths of one width, filled or stroked alone, which are drawn as one path. */
+interface SameWidth {
+  readonly filled: boolean;
+  readonly width: number;
+  readonly paths: string[];
+}
+
 /**
- * Returns tufts drawn in one color, as few paths as their widths allow,
- * from a share of the way along each, each drawn so much wider than itself
- * on every side.
+ * Returns tufts' paths drawn in one color, as few paths as their widths
+ * allow, each drawn so much wider than itself on every side.
  */
-function drawTufts(
-  tufts: readonly Tuft[],
-  radius: number,
-  sway: number,
-  color: number,
-  fromShare = 0,
-  grow = 0,
-): Art {
-  const byWidth = new Map<string, string[]>();
-  for (const tuft of tufts) {
-    const { d, width, filled } = tuftPath(tuft, radius, sway, fromShare);
-    const key = `${filled ? "f" : "s"}${String(r1(width))}`;
-    byWidth.set(key, [...(byWidth.get(key) ?? []), d]);
+function drawTufts(tufts: readonly TuftPath[], color: number, grow = 0): Art {
+  const byWidth = new Map<string, SameWidth>();
+  for (const { d, width, filled } of tufts) {
+    const rounded = r1(width);
+    const key = `${filled ? "f" : "s"}${String(rounded)}`;
+    const same = byWidth.get(key);
+    if (same === undefined) {
+      byWidth.set(key, { filled, width: rounded, paths: [d] });
+    } else {
+      same.paths.push(d);
+    }
   }
   const out: PaintCommand[] = [];
-  for (const [key, paths] of byWidth) {
-    const width = Number(key.slice(1)) + grow * 2;
+  for (const { filled, width: drawn, paths } of byWidth.values()) {
+    const width = drawn + grow * 2;
     out.push(
-      ...(key.startsWith("f")
+      ...(filled
         ? shape(paths.join(" "), color, { stroke: { color, width } })
         : stroke(paths.join(" "), color, width)),
     );
@@ -517,7 +521,10 @@ function patternOver(pattern: PatternId, fur: SwayingFur, second: number): Art {
     case "plain":
       return [];
     case "tips":
-      return drawTufts(tufts.filter(tipped), radius, sway, second, 0.58);
+      return drawTufts(
+        tufts.filter(tipped).map((tuft) => tuftPath(tuft, radius, sway, 0.58)),
+        second,
+      );
     case "stripes":
       return onDisc(
         STRIPES.map((y) =>
@@ -549,6 +556,12 @@ export function body(coat: Coat, motion: FurMotion = {}): Art {
   const fur = furOf(coat.cut, charge);
   const { radius } = fur;
   const tufts = fur.tufts.map((tuft) => pressedBy(tuft, motion.pressed ?? []));
+  // Each tuft's path is worked out once, for every pass that draws it.
+  const laid = tufts.map(
+    (tuft) => [tuft, tuftPath(tuft, radius, sway)] as const,
+  );
+  const pathsOf = (keep: (tuft: Tuft) => boolean): readonly TuftPath[] =>
+    laid.flatMap(([tuft, path]) => (keep(tuft) ? [path] : []));
   const main = coat.dye.main;
   const other = coat.second ?? coat.dye;
   const second = other.main;
@@ -560,18 +573,15 @@ export function body(coat: Coat, motion: FurMotion = {}): Art {
   if (rim !== undefined) {
     out.push(
       ...drawTufts(
-        tufts.filter((tuft) => !ends(tuft)),
-        radius,
-        sway,
+        pathsOf((tuft) => !ends(tuft)),
         rim,
-        0,
         RIM,
       ),
       ...disc(0, 0, radius + RIM, rim),
     );
   }
   if (endRim !== undefined) {
-    out.push(...drawTufts(tufts.filter(ends), radius, sway, endRim, 0, RIM));
+    out.push(...drawTufts(pathsOf(ends), endRim, RIM));
   }
   if (pattern === "dipped" && other.rim !== undefined) {
     out.push(
@@ -583,15 +593,18 @@ export function body(coat: Coat, motion: FurMotion = {}): Art {
   if (pattern === "dipped") {
     out.push(
       ...drawTufts(
-        tufts.filter((tuft) => !low(tuft)),
-        radius,
-        sway,
+        pathsOf((tuft) => !low(tuft)),
         main,
       ),
-      ...drawTufts(tufts.filter(low), radius, sway, second),
+      ...drawTufts(pathsOf(low), second),
     );
   } else {
-    out.push(...drawTufts(tufts, radius, sway, main));
+    out.push(
+      ...drawTufts(
+        laid.map(([, path]) => path),
+        main,
+      ),
+    );
   }
   out.push(
     ...disc(0, 0, radius, main),

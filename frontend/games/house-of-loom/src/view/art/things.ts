@@ -1,12 +1,8 @@
 // The wardrobe's drawings by its things' ids: each thing worn, each cut
-// and each backdrop, as a tile shows it and the stage draws it. A drawing
-// whose art package hasn't landed is a stand-in, at the thing's view box
-// as the design draws it, and its id is listed in `STAND_INS`, which each
-// art package takes its ids off as it draws them.
+// and each backdrop, as a tile shows it and the stage draws it.
 
 import type { BackdropId } from "../../rules/catalog/backdrops";
 import type { CutId } from "../../rules/catalog/cuts";
-import type { RoomThingId } from "../../rules/catalog/room_things";
 import type { ThingId } from "../../rules/catalog/wardrobe";
 import { BACKDROP_ART } from "./backdrops";
 import { body } from "./doll";
@@ -33,9 +29,6 @@ function cutDrawing(cut: CutId): ThingDrawing {
 /** A drawing of the wardrobe's: a thing worn, by its id, or a cut or a backdrop, by its kind and id, as `start.json` names them. */
 export type ThingArtId = ThingId | `cut:${CutId}` | `backdrop:${BackdropId}`;
 
-/** A drawing of the wardrobe's or of the house's, a room thing's by its kind and id. */
-export type ArtId = ThingArtId | `room:${RoomThingId}`;
-
 /** The wardrobe's drawings, each worn thing's in the order the catalog lists them, then each cut's and each backdrop's. */
 export const THING_ART = {
   ...HAT_ART,
@@ -58,9 +51,3 @@ export const THING_ART = {
   "cut:swirl": cutDrawing("swirl"),
   ...BACKDROP_ART,
 } as const satisfies Readonly<Record<ThingArtId, ThingDrawing>>;
-
-/**
- * Every drawing still a stand-in, of the wardrobe's and of the house's,
- * which each art package takes its ids off as it draws them.
- */
-export const STAND_INS: readonly ArtId[] = [];

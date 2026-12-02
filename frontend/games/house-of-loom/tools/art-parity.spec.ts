@@ -8,8 +8,6 @@ import { THING_IDS } from "../src/rules/catalog/wardrobe";
 import { ART_PARITY_API } from "../src/testing/art_parity_api";
 import { designFiles } from "../src/testing/design_files";
 import { designPalette } from "../src/testing/design_palette";
-import { isStandIn } from "../src/view/art/drawing";
-import { THING_ART } from "../src/view/art/things";
 import { WALL, quiet } from "../src/view/colors/deepen";
 import {
   APART_LEVELS,
@@ -172,14 +170,12 @@ describe("ART_PARITY_API", () => {
     );
   });
 
-  it("draws each thing worn that is no stand-in, by its slot and its id, in the catalog's order", () => {
-    const drawn = THING_IDS.filter((id) => !isStandIn(THING_ART[id]));
-
+  it("draws each thing worn, by its slot and its id, in the catalog's order", () => {
     const worn = ART_PARITY_API.drawings
       .map(({ name }) => WORN.exec(name)?.[1])
       .filter((id) => id !== undefined);
 
-    expect(worn).toEqual(drawn);
+    expect(worn).toEqual(THING_IDS);
   });
 
   it("draws each room of the house as a game finds it, in the catalog's order, each its own", () => {
