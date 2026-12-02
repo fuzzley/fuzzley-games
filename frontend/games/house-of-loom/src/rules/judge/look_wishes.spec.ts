@@ -142,6 +142,12 @@ const LOOK_CASES: readonly Case[] = [
     granted: false,
   },
   {
+    name: "a sunny backdrop, on the snowy hill",
+    wish: { kind: "place", style: "sunny" },
+    look: { backdrop: "snow" },
+    granted: false,
+  },
+  {
     name: "a sunny backdrop, in a room of the house",
     wish: { kind: "place", style: "sunny" },
     look: { backdrop: "room:parlor" },
@@ -340,6 +346,12 @@ const LOOK_CASES: readonly Case[] = [
     granted: false,
   },
   {
+    name: "nothing Sleek, Soft",
+    wish: { kind: "notCharge", is: 0 },
+    look: { charge: 1 },
+    granted: true,
+  },
+  {
     name: "a pattern, with tips",
     wish: { kind: "pattern" },
     look: { pattern: "tips" },
@@ -426,9 +438,21 @@ const LOOK_CASES: readonly Case[] = [
   },
 ];
 
-/** A visitor that arrived round, blue and Soft on the Plain backdrop, in a beanie and a scarf, and brought no photo. */
+/**
+ * A visitor that arrived round, blue and Soft on the Plain backdrop, in a
+ * beanie and a scarf, with a photo of a curly gold fuzzball on the beach in
+ * a party hat and a bow tie, which a wish for something new doesn't read.
+ */
 const ARRIVED_DRESSED = visitorOf(
-  {},
+  {
+    photo: lookOf({
+      cut: "curly",
+      dye: "gold",
+      backdrop: "beach",
+      hat: "partyHat",
+      neck: "bowTie",
+    }),
+  },
   lookOf({ cut: "round", dye: "blue", hat: "beanie", neck: "scarf" }),
 );
 

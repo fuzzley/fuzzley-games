@@ -61,7 +61,7 @@ export function judged(granted: Wishes<boolean>): Judged {
  * @param minds The kinds of wish the visitor minds seeing broken, such as a
  *   wish for nothing of a style.
  */
-export function wishTurn<K>(
+export function wishTurn<K extends string>(
   was: Wishes<boolean>,
   is: Wishes<boolean>,
   kinds: Wishes<K>,

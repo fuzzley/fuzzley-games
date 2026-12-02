@@ -41,6 +41,7 @@ describe("isLookWish", () => {
 
   it.each([
     ["a kind it hasn't", { kind: "plaid" }],
+    ["a kind named for what every object has", { kind: "constructor" }],
     [
       "a count that isn't a number",
       { kind: "style", style: "sunny", count: "2" },
@@ -71,6 +72,7 @@ describe("isRoomWish", () => {
 
   it.each([
     ["a thing it asks that it can't", { ask: "lamp" }],
+    ["an ask named for what every object has", { ask: "toString" }],
     ["a spot a room hasn't", { ask: "spot", spot: "roof" }],
     ["one spot to match", { ask: "sameDye", spots: ["walls"] }],
     ["a field no ask of its has", { ask: "full", spot: "rug" }],
