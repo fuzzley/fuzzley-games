@@ -1,0 +1,240 @@
+import { valueAt } from "@fz/core/keyframes";
+import { lookOf } from "../../testing/looks";
+import {
+  KeysDraft,
+  MomentDraft,
+  TRACE_MS,
+  TrackDraft,
+  stillMoment,
+} from "./build";
+import { eased } from "./easing";
+import { FEEL } from "./feel";
+
+/** The plain fuzzball, showing on the stage. */
+const PLAIN = { look: lookOf({}), decor: undefined };
+
+/** A fuzzball in a beanie. */
+const BEANIE = { look: lookOf({ hat: "beanie" }), decor: undefined };
+
+/** Returns where some keys leave a number that starts at 0, at a time. */
+function at(keys: KeysDraft, ms: number): number {
+  return valueAt(0, keys.keys(), ms, eased);
+}
+
+describe("KeysDraft", () => {
+  it("puts its keys in the order they start, whatever order they were written in", () => {
+    const keys = new KeysDraft().move(200, 100, 1, "out").jump(50, 3);
+
+    expect(keys.keys().map((key) => key.atMs)).toEqual([50, 200]);
+  });
+
+  it("jumps at once", () => {
+    const keys = new KeysDraft().jump(100, 7);
+
+    expect([at(keys, 99), at(keys, 100)]).toEqual([0, 7]);
+  });
+
+  describe("trace", () => {
+    /** A curve no easing draws. */
+    const curve = (ms: number): number => 40 * Math.sin(ms / 30) + ms / 10;
+
+    it("lands on the curve at the end of each key", () => {
+      const keys = new KeysDraft().trace(100, 340, curve);
+
+      const ends = keys.keys().map((key) => key.atMs + key.ms);
+
+      expect(
+        Math.max(...ends.map((ms) => Math.abs(at(keys, ms) - curve(ms)))),
+      ).toBeCloseTo(0, 9);
+    });
+
+    it("sets its keys no more than a frame apart", () => {
+      const keys = new KeysDraft().trace(100, 340, curve);
+
+      expect(Math.max(...keys.keys().map((key) => key.ms))).toBeLessThanOrEqual(
+        TRACE_MS,
+      );
+    });
+
+    it("ends on the curve at its end", () => {
+      const keys = new KeysDraft().trace(100, 340, curve);
+
+      expect(at(keys, 340)).toBeCloseTo(curve(340), 9);
+    });
+
+    it("stands where the curve starts from its start", () => {
+      const keys = new KeysDraft().trace(100, 340, curve);
+
+      expect(at(keys, 100)).toBeCloseTo(curve(100), 9);
+    });
+  });
+
+  describe("swing", () => {
+    it.each([0, 13, 40, 77, 101, 250])(
+      "swings a sine about its value where its reach holds, at %i",
+      (ms) => {
+        const keys = new KeysDraft().swing(0, 300, 120, 5, () => 2);
+
+        expect(at(keys, ms)).toBeCloseTo(
+          5 + 2 * Math.sin((2 * Math.PI * ms) / 120),
+          9,
+        );
+      },
+    );
+
+    it("swings as far as its reach gives at the middle of each half swing", () => {
+      const keys = new KeysDraft().swing(0, 120, 120, 0, (ms) => ms);
+
+      expect([at(keys, 30), at(keys, 90)]).toEqual([
+        expect.closeTo(30, 9),
+        expect.closeTo(-90, 9),
+      ]);
+    });
+
+    it("lands on its value at its end", () => {
+      const keys = new KeysDraft().swing(10, 250, 120, 3, () => 2);
+
+      expect(at(keys, 400)).toBeCloseTo(3, 9);
+    });
+  });
+});
+
+describe("TrackDraft", () => {
+  it("leaves out each number with no key", () => {
+    const draft = new TrackDraft();
+    draft.of("scale").move(0, 100, 2, "out");
+    draft.of("turn");
+
+    expect(Object.keys(draft.track())).toEqual(["scale"]);
+  });
+});
+
+describe("MomentDraft", () => {
+  it("shows what it starts with from the tap, and the rest in the order they start", () => {
+    const moment = new MomentDraft(PLAIN, FEEL)
+      .show(300, BEANIE)
+      .show(100, PLAIN)
+      .finish();
+
+    expect(moment.shows.map((shown) => shown.atMs)).toEqual([0, 100, 300]);
+  });
+
+  it("is over once its last key ends", () => {
+    const draft = new MomentDraft(PLAIN, FEEL);
+    draft.worn("hat").of("y").move(200, 300, 9, "wobble");
+
+    expect(draft.finish().untilMs).toBe(500);
+  });
+
+  it("is over once a crackle it spawns has burned out", () => {
+    const moment = new MomentDraft(PLAIN, FEEL)
+      .effect({ kind: "crackle", atMs: 300, at: [0, 0] })
+      .finish();
+
+    expect(moment.untilMs).toBe(300 + FEEL.crackleMs);
+  });
+
+  it("is over once the fluff it spawns has fallen", () => {
+    const moment = new MomentDraft(PLAIN, FEEL)
+      .effect({
+        kind: "fluff",
+        atMs: 330,
+        at: [0, -78],
+        dyes: ["blue"],
+        count: 6,
+        lifeMs: 520,
+        speed: 62,
+        rise: 4,
+        spread: [-110, 110],
+        seed: 1,
+      })
+      .finish();
+
+    expect(moment.untilMs).toBe(850);
+  });
+
+  it("is over once a thing in the air has landed", () => {
+    const moment = new MomentDraft(PLAIN, FEEL)
+      .fly({ id: "beanie" }, 90, 330, {})
+      .finish();
+
+    expect(moment.untilMs).toBe(330);
+  });
+
+  it("is over once its eyes take their last face", () => {
+    const moment = new MomentDraft(PLAIN, FEEL)
+      .cue({ kind: "play", atMs: 300, sound: "hop" })
+      .face(470, "rest")
+      .finish();
+
+    expect(moment.untilMs).toBe(470);
+  });
+
+  it("is over once its last sound starts", () => {
+    const moment = new MomentDraft(PLAIN, FEEL)
+      .face(300, "rest")
+      .cue({ kind: "play", atMs: 520, sound: "hop" })
+      .finish();
+
+    expect(moment.untilMs).toBe(520);
+  });
+
+  it("keeps playing as long as it is told to rest", () => {
+    expect(new MomentDraft(PLAIN, FEEL).restsAt(900).finish().untilMs).toBe(
+      900,
+    );
+  });
+
+  it("brings the fur's charge at once to the last look's, where its keys leave it elsewhere", () => {
+    const frizzy = { look: lookOf({ charge: 3 }), decor: undefined };
+
+    const moment = new MomentDraft(PLAIN, FEEL).show(200, frizzy).finish();
+
+    expect(moment.charge).toEqual([
+      { atMs: 200, ms: 0, to: 3, easing: "linear" },
+    ]);
+  });
+
+  it("brings the fur's charge to the look shown last, whatever order the looks were written in", () => {
+    const frizzy = { look: lookOf({ charge: 3 }), decor: undefined };
+
+    const moment = new MomentDraft(PLAIN, FEEL)
+      .show(300, frizzy)
+      .show(100, PLAIN)
+      .finish();
+
+    expect(moment.charge).toEqual([
+      { atMs: 300, ms: 0, to: 3, easing: "linear" },
+    ]);
+  });
+
+  it("leaves the fur's charge to keys that bring it to the last look's", () => {
+    const frizzy = { look: lookOf({ charge: 3 }), decor: undefined };
+    const draft = new MomentDraft(PLAIN, FEEL).show(200, frizzy);
+    draft.charge.move(0, 280, 3, "settle");
+
+    expect(draft.finish().charge).toHaveLength(1);
+  });
+
+  it("lists a clinger's track at its place in the look, those before it at rest", () => {
+    const draft = new MomentDraft(PLAIN, FEEL);
+    draft.clinger(2).of("turn").move(0, 100, 20, "wobble");
+
+    expect(draft.finish().clingers).toEqual([
+      {},
+      {},
+      { turn: [{ atMs: 0, ms: 100, to: 20, easing: "wobble" }] },
+    ]);
+  });
+});
+
+describe("stillMoment", () => {
+  it("shows what a tap led to at once, over as it starts", () => {
+    const moment = stillMoment(BEANIE, FEEL);
+
+    expect([moment.shows, moment.untilMs]).toEqual([
+      [{ atMs: 0, ...BEANIE }],
+      0,
+    ]);
+  });
+});

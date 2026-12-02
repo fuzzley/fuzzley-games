@@ -173,7 +173,20 @@ const ANSWER = designPart(
   "}",
 );
 
-/** What the sketch's tint() or answer() writes with each number of the feel it plays, among them every number the design's table leaves to it. */
+/** The sketch's crackle(), which draws the bolts where something touches the fur. */
+const CRACKLE = designPart(
+  "sketch/room/motion.mjs",
+  "export function crackle(",
+  "}",
+);
+
+/** The sketch's idle(), which plays a fuzzball at rest. */
+const IDLE = designPart("sketch/room/motion.mjs", "export function idle(", "}");
+
+/** What the sketch's idle() writes of when a fuzzball at rest glances aside. */
+const GLANCE = `Math.floor(ms / ${FEEL.blinkEveryMs}) % ${FEEL.glanceEvery} === ${FEEL.glanceIn} && since > ${FEEL.glanceFromMs} && since < ${FEEL.glanceUntilMs};`;
+
+/** What the sketch's tint(), answer() or another of its motion's functions writes with each number of the feel it plays, among them every number the design's table leaves to it. */
 const PLAYED = {
   tintSwell: [
     TINT,
@@ -234,6 +247,27 @@ const PLAYED = {
     ANSWER,
     `{ scale: 1 + ${FEEL.pulseSwell} * wobble(ms / length) }`,
   ],
+  crackleMs: [CRACKLE, `if (ms < 0 || ms > ${FEEL.crackleMs}) return "";`],
+  breathSquash: [
+    IDLE,
+    `squash: 1 + ${FEEL.breathSquash} * Math.sin((2 * Math.PI * ms) / FEEL.breath),`,
+  ],
+  blinkAfterMs: [
+    IDLE,
+    `face: since > ${FEEL.blinkAfterMs} && since < ${FEEL.blinkAfterMs} + FEEL.blink ? "blink" : "rest",`,
+  ],
+  glanceEvery: [IDLE, GLANCE],
+  glanceIn: [IDLE, GLANCE],
+  glanceFromMs: [IDLE, GLANCE],
+  glanceUntilMs: [IDLE, GLANCE],
+  glanceX: [
+    IDLE,
+    `gaze: glance ? { dx: ${FEEL.glanceX}, dy: ${FEEL.glanceY} } : { dx: 0, dy: 0 },`,
+  ],
+  glanceY: [
+    IDLE,
+    `gaze: glance ? { dx: ${FEEL.glanceX}, dy: ${FEEL.glanceY} } : { dx: 0, dy: 0 },`,
+  ],
 } as const satisfies Readonly<Record<SketchAlone, readonly [string, string]>> &
   Partial<Readonly<Record<keyof FeelTuning, readonly [string, string]>>>;
 
@@ -274,7 +308,7 @@ describe("FEEL", () => {
   });
 
   it.each(keysOf(PLAYED))(
-    "sets %s as the sketch's tint() or answer() plays it",
+    "sets %s as the sketch's tint(), answer() or another of its motion's functions plays it",
     (name) => {
       const [part, written] = PLAYED[name];
 

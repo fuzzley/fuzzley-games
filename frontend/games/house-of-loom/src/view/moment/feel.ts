@@ -157,6 +157,24 @@ export interface FeelTuning {
   readonly pulseSwell: number;
   /** How long it takes to swell and come back. */
   readonly pulseMs: number;
+  /** How long the crackle where something touches the fur lasts. */
+  readonly crackleMs: number;
+  /** How far a fuzzball at rest swells and squashes as it breathes, as a share of its height. */
+  readonly breathSquash: number;
+  /** How far into each while between blinks a fuzzball at rest blinks. */
+  readonly blinkAfterMs: number;
+  /** How many whiles between blinks a fuzzball at rest glances aside once in. */
+  readonly glanceEvery: number;
+  /** Which of those whiles it glances in, counting from 0. */
+  readonly glanceIn: number;
+  /** How far into that while it starts to glance. */
+  readonly glanceFromMs: number;
+  /** How far into it it looks ahead again. */
+  readonly glanceUntilMs: number;
+  /** How far across it glances. */
+  readonly glanceX: number;
+  /** How far down it glances. */
+  readonly glanceY: number;
 }
 
 /** The feel as the design sets it, which the game plays at and the debug menu tunes from. */
@@ -234,4 +252,13 @@ export const FEEL: FeelTuning = {
   flutterMs: 560,
   pulseSwell: 0.08,
   pulseMs: 460,
+  crackleMs: 180,
+  breathSquash: 0.012,
+  blinkAfterMs: 4200,
+  glanceEvery: 3,
+  glanceIn: 1,
+  glanceFromMs: 1500,
+  glanceUntilMs: 2600,
+  glanceX: 4,
+  glanceY: 1,
 };
