@@ -1,7 +1,10 @@
 import { SIM_TIMEOUT_MS, described } from "@fz/core/testing";
+import { ROOMS } from "../../../rules/catalog/rooms";
+import { ROOM_THINGS } from "../../../rules/catalog/room_things";
 import type { Change } from "../../../rules/game/change";
 import { type ShortLook, lookOf } from "../../../testing/looks";
-import { NO_WISHES, tapOn } from "../../../testing/taps";
+import { type ShortDecor, decorOf } from "../../../testing/rooms";
+import { NO_WISHES, tapIn, tapOn } from "../../../testing/taps";
 import type { StageAtTap } from "../build";
 import { FEEL } from "../feel";
 import { momentOf } from "../moment_of";
@@ -71,6 +74,61 @@ describe("momentOf's time", { timeout: SIM_TIMEOUT_MS }, () => {
     );
     console.log(
       `momentOf(): ${described(times)} over ${String(times.length)} builds of a hold from Sleek`,
+    );
+
+    expect(times).toHaveLength(BUILDS * ROUNDS);
+  });
+});
+
+/** The parlor as a game finds it, a thing in every spot. */
+const PARLOR = ROOMS.parlor.decor;
+
+/** The parlor with its hanging lamp lit. */
+const PARLOR_LIT: ShortDecor = {
+  ...PARLOR,
+  above: { id: "pendant", lit: true },
+};
+
+/** A bare room: its walls and floor alone. */
+const BARE: ShortDecor = { walls: "paint", floor: "boards" };
+
+// Printed, not held to a number, since a runner times nothing alike twice:
+// Surprise me in a room lands a thing in each of 8 spots, the most a room
+// moment writes, and a hanging lamp's swing traces the longest answer.
+describe("momentOf's time in a room", { timeout: SIM_TIMEOUT_MS }, () => {
+  it("is printed at its median and 99th percentile for Surprise me filling every spot", () => {
+    const times = timesOf(
+      {
+        kind: "decor",
+        how: "surprise",
+        room: "parlor",
+        was: decorOf(BARE),
+        is: PARLOR,
+        wishes: NO_WISHES,
+      },
+      tapIn(BARE, PARLOR),
+    );
+    console.log(
+      `momentOf(): ${described(times)} over ${String(times.length)} builds of Surprise me filling every spot of a room`,
+    );
+
+    expect(times).toHaveLength(BUILDS * ROUNDS);
+  });
+
+  it("is printed at its median and 99th percentile for a hanging lamp swinging", () => {
+    const times = timesOf(
+      {
+        kind: "answer",
+        room: "parlor",
+        spot: "above",
+        thing: "pendant",
+        answer: ROOM_THINGS.pendant.answer,
+        lit: true,
+      },
+      tapIn(PARLOR, PARLOR_LIT),
+    );
+    console.log(
+      `momentOf(): ${described(times)} over ${String(times.length)} builds of a hanging lamp swinging`,
     );
 
     expect(times).toHaveLength(BUILDS * ROUNDS);
