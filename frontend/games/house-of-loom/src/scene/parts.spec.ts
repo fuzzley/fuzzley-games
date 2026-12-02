@@ -6,42 +6,25 @@ import { GameObjects } from "phaser";
 import { BACKDROP_IDS } from "../rules/catalog/backdrops";
 import { BARE, type Worn } from "../rules/look/look";
 import {
-  PICTURES,
-  PLAIN_HOUSE,
   type Stage,
   lookOn,
   momentFrom,
   playTo,
-  roomOn,
   startStage,
 } from "../testing/scene_shell";
 import { designPalette } from "../testing/design_palette";
-import { decorOf } from "../testing/rooms";
 import { BACKDROPS, plainColors } from "../view/art/backdrops";
 import { THING_ART } from "../view/art/things";
-import { ROOM_ART } from "../view/art/room/room_art";
 import { FEEL } from "../view/moment/feel";
-import { SPOT_BOXES } from "../view/art/room/plan";
 import type { Moment } from "../view/moment/moment";
 import { shadowScale } from "../view/stage/stage_parts";
 import { clungPose, poseRecord } from "../view/stage/poses";
 import { AT_REST } from "../view/moment/moment";
 import type { StageLayer } from "../view/stage/stage_layers";
 import type { Part } from "./part";
-import { type Fitted, fitted } from "./textures";
 
 /** The fuzzball hopping at a tap on it. */
 const HOP = momentFrom({ kind: "hop" }, {}, {});
-
-/** The tapestry's drawing. */
-const TAPESTRY = ROOM_ART.tapestry;
-
-/** A parlor with a tapestry hung on its wall. */
-const HUNG = {
-  walls: "stripes",
-  floor: "carpet",
-  hanging: "tapestry",
-} as const;
 
 /** Returns the images a layer of a stage shows. */
 function shownIn(stage: Stage, layer: StageLayer): GameObjects.Image[] {
@@ -49,26 +32,6 @@ function shownIn(stage: Stage, layer: StageLayer): GameObjects.Image[] {
     (shown): shown is GameObjects.Image =>
       shown instanceof GameObjects.Image && shown.visible,
   );
-}
-
-/**
- * Returns where a point of a drawing, in its own units, lands in the layer
- * of the image that shows it, the drawing fitted into the image's texture
- * at a scale: wherever its painted area lies about the point.
- */
-function landsAt(
-  image: GameObjects.Image,
-  fit: Fitted,
-  scale: number,
-  [x, y]: readonly [number, number],
-): readonly [number, number] {
-  const point = image
-    .getLocalTransformMatrix()
-    .transformPoint(
-      fit.x + x * scale - image.displayOriginX,
-      fit.y + y * scale - image.displayOriginY,
-    );
-  return [point.x, point.y];
 }
 
 /** Describes the fill and the stroke a context was last handed to paint in. */
@@ -177,88 +140,6 @@ describe("the look's parts", () => {
         );
       },
     );
-
-    it("are a room's things in their spots as the fuzzball stands small in it, the backdrop hidden", async () => {
-      const stage = await startStage((shell) => {
-        shell.shown = roomOn("parlor", HUNG);
-      });
-
-      expect(shownIn(stage, "behind")).toHaveLength(3);
-    });
-
-    it("are the room a look stands in, as it is decorated", async () => {
-      const stage = await startStage((shell) => {
-        shell.shown = lookOn(
-          { backdrop: "room:parlor" },
-          {
-            ...PLAIN_HOUSE,
-            parlor: decorOf({ walls: "stripes", floor: "carpet", rug: "mat" }),
-          },
-        );
-      });
-
-      expect(shownIn(stage, "behind")).toHaveLength(3);
-    });
-
-    it("are the room a moment shows, as it shows it", async () => {
-      const stage = await startStage((shell) => {
-        shell.shown = roomOn("parlor", { walls: "stripes", floor: "carpet" });
-      });
-      const decorated: Moment = {
-        ...HOP,
-        shows: [
-          {
-            atMs: 0,
-            look: BARE,
-            decor: decorOf({ walls: "stripes", floor: "carpet", big: "clock" }),
-          },
-        ],
-      };
-
-      playTo(stage, decorated, 32);
-
-      expect(shownIn(stage, "behind")).toHaveLength(3);
-    });
-
-    it("are none of a room's things until the house's drawings have loaded", async () => {
-      const stage = await startStage((shell) => {
-        shell.shown = roomOn("parlor", { walls: "stripes", floor: "carpet" });
-        shell.drawings = { ...PICTURES, rooms: undefined };
-      });
-
-      expect(shownIn(stage, "behind")).toHaveLength(0);
-    });
-
-    it("turn a room's thing about the point its moment turns it about", async () => {
-      const stage = await startStage((shell) => {
-        shell.shown = roomOn("parlor", HUNG);
-      });
-      const swung: Moment = {
-        ...HOP,
-        shows: [{ atMs: 0, look: BARE, decor: decorOf(HUNG) }],
-        spots: {
-          hanging: {
-            about: "top",
-            keys: { turn: [{ atMs: 0, ms: 0, to: 90, easing: "linear" }] },
-          },
-        },
-      };
-
-      playTo(stage, swung, 16);
-
-      // The tapestry's middle, 48 units below the top of its spot, swung a
-      // quarter turn about that top. PICTURES dyes it cocoa.
-      const [x, y] = TAPESTRY.view;
-      const { colors } = stage.shell;
-      const { unit } = stage.shell.view().layout;
-      const fit = fitted(TAPESTRY.draw(colors.dyes.cocoa, colors), unit);
-      expect(
-        landsAt(stage.scene.parts.spots.hanging.image, fit, unit, [x, y]),
-      ).toEqual([
-        expect.closeTo(x - (y - SPOT_BOXES.hanging.y)),
-        expect.closeTo(SPOT_BOXES.hanging.y),
-      ]);
-    });
   });
 
   describe("the shadow", () => {

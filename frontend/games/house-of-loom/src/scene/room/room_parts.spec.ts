@@ -1,0 +1,331 @@
+import { paintCommands } from "@fz/phaser/paint";
+import type { PaintCommand } from "@fz/phaser/shapes";
+import { canvasTexture } from "@fz/phaser/testing";
+import type { GameObjects } from "phaser";
+import { ROOM_THINGS } from "../../rules/catalog/room_things";
+import { SPOT_IDS } from "../../rules/catalog/spots";
+import type { Decor } from "../../rules/house/decor";
+import { BARE } from "../../rules/look/look";
+import { designPalette } from "../../testing/design_palette";
+import { imagesShown } from "../../testing/images_shown";
+import { lookOf } from "../../testing/looks";
+import { type ShortDecor, decorOf } from "../../testing/rooms";
+import {
+  PICTURES,
+  PLAIN_HOUSE,
+  type Stage,
+  lookOn,
+  momentFrom,
+  playTo,
+  roomOn,
+  startStage,
+} from "../../testing/scene_shell";
+import type { DyeInks } from "../../view/art/art_palette";
+import { SPOT_BOXES } from "../../view/art/room/plan";
+import { ROOM_ART } from "../../view/art/room/room_art";
+import type { Moment } from "../../view/moment/moment";
+import { inksOf } from "../../view/stage/room_inks";
+import { IN_ROOM, ON_STAGE } from "../../view/stage/stage_layout";
+import { type Fitted, fitted } from "../textures";
+
+/** The fuzzball hopping at a tap on it. */
+const HOP = momentFrom({ kind: "hop" }, {}, {});
+
+/** The tapestry's drawing. */
+const TAPESTRY = ROOM_ART.tapestry;
+
+/** A parlor with a tapestry hung on its wall. */
+const HUNG = {
+  walls: "stripes",
+  floor: "carpet",
+  hanging: "tapestry",
+} as const;
+
+/** A parlor with a thing in every spot. */
+const FILLED: ShortDecor = {
+  walls: "stripes",
+  floor: "boards",
+  window: "roundWindow",
+  hanging: "tapestry",
+  above: "pendant",
+  rug: "roundRug",
+  big: "sofa",
+  corner: "plant",
+};
+
+/** A room of Cotton white walls painted plain, and a floor of boards. */
+const WHITE_WALLS: ShortDecor = {
+  walls: { id: "paint", dye: "cotton" },
+  floor: "boards",
+};
+
+/** The same room, a Cotton white window hung before its walls. */
+const WHITE_WINDOW: ShortDecor = {
+  ...WHITE_WALLS,
+  window: { id: "squareWindow", dye: "cotton" },
+};
+
+/** Returns the images the layer behind the fuzzball shows, in the order they are drawn. */
+function behindOf(stage: Stage): GameObjects.Image[] {
+  return imagesShown(stage.scene.layers.behind);
+}
+
+/**
+ * Returns where a point of a drawing, in its own units, lands in the layer
+ * of the image that shows it, the drawing fitted into the image's texture
+ * at a scale: wherever its painted area lies about the point.
+ */
+function landsAt(
+  image: GameObjects.Image,
+  fit: Fitted,
+  scale: number,
+  [x, y]: readonly [number, number],
+): readonly [number, number] {
+  const point = image
+    .getLocalTransformMatrix()
+    .transformPoint(
+      fit.x + x * scale - image.displayOriginX,
+      fit.y + y * scale - image.displayOriginY,
+    );
+  return [point.x, point.y];
+}
+
+/** Describes the fill and the stroke a context was last handed to paint in. */
+interface Inks {
+  readonly fill: unknown;
+  readonly stroke: unknown;
+}
+
+/** Returns the fill and the stroke a context was last handed to paint in. */
+function inksIn(context: CanvasRenderingContext2D): Inks {
+  return { fill: context.fillStyle, stroke: context.strokeStyle };
+}
+
+/** Returns the fill and the stroke the last of some commands paint in, painted on a canvas of their own. */
+function paintedInks(commands: readonly PaintCommand[]): Inks {
+  const context = document.createElement("canvas").getContext("2d");
+  if (context === null) throw new Error("A canvas gives no 2D context.");
+  paintCommands(context, commands);
+  return inksIn(context);
+}
+
+/** Returns the fill and the stroke a stage's walls were last painted in. */
+function wallInks(stage: Stage): Inks {
+  const { key } = stage.scene.room.things.walls.image.texture;
+  return inksIn(canvasTexture(stage.run.scene, key).getContext());
+}
+
+/** Returns the fill and the stroke plain painted walls are painted in, in a stage's palette, in some inks. */
+function paintInks(stage: Stage, inks: DyeInks): Inks {
+  return paintedInks(ROOM_ART.paint.draw(inks, stage.shell.colors));
+}
+
+/** Returns the inks a stage's walls are drawn in as the view works them out, the fuzzball's fur before them. */
+function viewedWalls(stage: Stage, decor: Decor): DyeInks {
+  const { colors, shown } = stage.shell;
+  return inksOf(decor.walls, "walls", {
+    decor,
+    palette: colors,
+    dyes: ROOM_THINGS,
+    fur: colors.dyes[shown.look.dye].main,
+  });
+}
+
+describe("a room on the stage", () => {
+  it("draws a room's things in their spots, back to front, as the fuzzball stands small in it", async () => {
+    const stage = await startStage((shell) => {
+      shell.shown = roomOn("parlor", FILLED);
+    });
+
+    const { things } = stage.scene.room;
+    expect(behindOf(stage)).toEqual(SPOT_IDS.map((spot) => things[spot].image));
+  });
+
+  it("paints each of a room's things into a texture of its own", async () => {
+    const stage = await startStage((shell) => {
+      shell.shown = roomOn("parlor", FILLED);
+    });
+
+    const keys = behindOf(stage).map((image) => image.texture.key);
+    expect(new Set(keys).size).toBe(SPOT_IDS.length);
+  });
+
+  it("hides the backdrop while a room stands behind the fuzzball", async () => {
+    const stage = await startStage((shell) => {
+      shell.shown = roomOn("parlor", HUNG);
+    });
+
+    expect(stage.scene.parts.backdrop.image.visible).toBe(false);
+  });
+
+  it("stands the fuzzball at 42% in a room being decorated, below the stage's ground", async () => {
+    const stage = await startStage((shell) => {
+      shell.shown = roomOn("parlor", HUNG);
+    });
+
+    const { stage: square, unit } = stage.shell.view().layout;
+    const doll = stage.scene.layers.shadow;
+    expect([
+      doll.scaleX / unit,
+      (doll.y - square.y - square.height / 2) / unit,
+    ]).toEqual([
+      expect.closeTo(IN_ROOM.scale),
+      expect.closeTo(
+        ON_STAGE.ground +
+          IN_ROOM.drop +
+          IN_ROOM.scale * (ON_STAGE.standing - ON_STAGE.ground),
+      ),
+    ]);
+  });
+
+  it("draws the room a look stands in, as it is decorated", async () => {
+    const stage = await startStage((shell) => {
+      shell.shown = lookOn(
+        { backdrop: "room:parlor" },
+        {
+          ...PLAIN_HOUSE,
+          parlor: decorOf({ walls: "stripes", floor: "carpet", rug: "mat" }),
+        },
+      );
+    });
+
+    expect(behindOf(stage)).toHaveLength(3);
+  });
+
+  it("draws the room a moment shows, as it shows it", async () => {
+    const stage = await startStage((shell) => {
+      shell.shown = roomOn("parlor", { walls: "stripes", floor: "carpet" });
+    });
+    const decorated: Moment = {
+      ...HOP,
+      shows: [
+        {
+          atMs: 0,
+          look: BARE,
+          decor: decorOf({ walls: "stripes", floor: "carpet", big: "clock" }),
+        },
+      ],
+    };
+
+    playTo(stage, decorated, 32);
+
+    expect(behindOf(stage)).toHaveLength(3);
+  });
+
+  it("draws none of a room's things until the house's drawings have loaded", async () => {
+    const stage = await startStage((shell) => {
+      shell.shown = roomOn("parlor", { walls: "stripes", floor: "carpet" });
+      shell.drawings = { ...PICTURES, rooms: undefined };
+    });
+
+    expect(behindOf(stage)).toHaveLength(0);
+  });
+
+  it("turns a room's thing about the point its moment turns it about", async () => {
+    const stage = await startStage((shell) => {
+      shell.shown = roomOn("parlor", HUNG);
+    });
+    const swung: Moment = {
+      ...HOP,
+      shows: [{ atMs: 0, look: BARE, decor: decorOf(HUNG) }],
+      spots: {
+        hanging: {
+          about: "top",
+          keys: { turn: [{ atMs: 0, ms: 0, to: 90, easing: "linear" }] },
+        },
+      },
+    };
+
+    playTo(stage, swung, 16);
+
+    // The tapestry's middle, 48 units below the top of its spot, swung a
+    // quarter turn about that top. PICTURES dyes it cocoa.
+    const [x, y] = TAPESTRY.view;
+    const { colors } = stage.shell;
+    const { unit } = stage.shell.view().layout;
+    const fit = fitted(TAPESTRY.draw(colors.dyes.cocoa, colors), unit);
+    expect(
+      landsAt(stage.scene.room.things.hanging.image, fit, unit, [x, y]),
+    ).toEqual([
+      expect.closeTo(x - (y - SPOT_BOXES.hanging.y)),
+      expect.closeTo(SPOT_BOXES.hanging.y),
+    ]);
+  });
+
+  describe("its walls and its floor", () => {
+    it("are painted in their dye where nothing pale stands before them", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("bath", WHITE_WALLS);
+      });
+
+      expect(wallInks(stage)).toEqual(
+        paintInks(stage, stage.shell.colors.dyes.cotton),
+      );
+    });
+
+    it("are painted a tone deeper in a light palette behind a pale thing before them, as the view deepens them", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("bath", WHITE_WINDOW);
+      });
+
+      const deeper = viewedWalls(stage, decorOf(WHITE_WINDOW));
+      expect({
+        deepened: deeper !== stage.shell.colors.dyes.cotton,
+        inks: wallInks(stage),
+      }).toEqual({ deepened: true, inks: paintInks(stage, deeper) });
+    });
+
+    it("are painted again a tone deeper as a pale thing comes to stand before them", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("bath", WHITE_WALLS);
+      });
+
+      stage.shell.shown = roomOn("bath", WHITE_WINDOW);
+      stage.run.advance(16);
+
+      expect(wallInks(stage)).toEqual(
+        paintInks(stage, viewedWalls(stage, decorOf(WHITE_WINDOW))),
+      );
+    });
+
+    it("are painted again a tone deeper as the fuzzball's fur is dyed pale", async () => {
+      const standing = roomOn("bath", WHITE_WALLS);
+      const stage = await startStage((shell) => {
+        shell.shown = standing;
+      });
+
+      stage.shell.shown = { ...standing, look: lookOf({ dye: "cotton" }) };
+      stage.run.advance(16);
+
+      expect(wallInks(stage)).toEqual(
+        paintInks(stage, viewedWalls(stage, decorOf(WHITE_WALLS))),
+      );
+    });
+
+    it("are painted again a tone deeper as the palette turns light", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("bath", WHITE_WINDOW);
+        shell.colors = designPalette("dark");
+      });
+
+      stage.shell.colors = designPalette("light");
+      stage.run.advance(16);
+
+      expect(wallInks(stage)).toEqual(
+        paintInks(stage, viewedWalls(stage, decorOf(WHITE_WINDOW))),
+      );
+    });
+
+    it("are painted a tone deeper in a light palette behind the fuzzball's pale fur", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("bath", WHITE_WALLS, { dye: "cotton" });
+      });
+
+      const deeper = viewedWalls(stage, decorOf(WHITE_WALLS));
+      expect({
+        deepened: deeper !== stage.shell.colors.dyes.cotton,
+        inks: wallInks(stage),
+      }).toEqual({ deepened: true, inks: paintInks(stage, deeper) });
+    });
+  });
+});

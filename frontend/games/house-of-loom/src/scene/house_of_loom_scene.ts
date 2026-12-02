@@ -34,6 +34,7 @@ import {
   makeLayers,
 } from "./layers";
 import { LookParts, type PartsShown, type StagePictures } from "./parts";
+import { RoomParts } from "./room/room_parts";
 import { StageSounds } from "./sounds/stage_sounds";
 import { StageClip } from "./stage_clip";
 import { PartTextures, TEXTURE_BUDGET } from "./textures";
@@ -108,6 +109,8 @@ export class HouseOfLoomScene extends Scene {
   partTextures!: PartTextures;
   /** Draws the look's parts. */
   parts!: LookParts;
+  /** Draws the room that stands behind the fuzzball. */
+  room!: RoomParts;
   /** Paints the fur and shows it. */
   fur!: FurTexture;
   /** Paints the eyes and shows them. */
@@ -166,6 +169,7 @@ export class HouseOfLoomScene extends Scene {
       TEXTURE_BUDGET,
     );
     this.parts = new LookParts(this, this.layers);
+    this.room = new RoomParts(this, this.layers);
     this.fur = new FurTexture(
       this,
       `${this.key}:fur`,
@@ -241,8 +245,8 @@ export class HouseOfLoomScene extends Scene {
    * Draws what the stage shows, at rest the shell's view and in a moment
    * the moment's: clips the stage to where the shell's layout puts it,
    * lays each layer out in its frame, there and where the frame moves the
-   * fuzzball's body, and has the look's parts drawn in them, painted at the
-   * layout's scale.
+   * fuzzball's body, and has the look's parts and the room behind the
+   * fuzzball drawn in them, painted at the layout's scale.
    */
   private draw(): void {
     const { options, frame, effects, shown, frames, playing } = this;
@@ -270,6 +274,7 @@ export class HouseOfLoomScene extends Scene {
     layOut(this.layers, frames);
     this.partTextures.nextFrame();
     this.parts.draw(shown, frame, this.partTextures);
+    this.room.draw(shown, frame, this.partTextures);
     this.fur.draw(shown, frame);
     this.eyes.draw(shown, frame);
     this.stageEffects.draw(shown, effects, this.partTextures);

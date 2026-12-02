@@ -1,22 +1,21 @@
 // The look's parts on the stage, each in its layer, as the design's
-// stageSvg() and dollSvg() draw them: the backdrop, or a room's things in
-// its spots back to front; the fuzzball's shadow on its ground; a seat's
-// part behind it and its part in front; a cape's cloth behind the fur and
-// the rest of it over; the face, the glasses and the hat; each clinger in
-// its place in the fur; the sparks about Frizzy fur; and a thing in the
-// air, where the moment flies it. Each is painted
-// into a texture through the cache, at its palette and its layer's scale,
-// and laid each frame from the moment's records.
+// stageSvg() and dollSvg() draw them: the backdrop, where no room stands
+// behind the fuzzball, whose things room/room_parts.ts draws; the
+// fuzzball's shadow on its ground; a seat's part behind it and its part in
+// front; a cape's cloth behind the fur and the rest of it over; the face,
+// the glasses and the hat; each clinger in its place in the fur; the
+// sparks about Frizzy fur; and a thing in the air, where the moment flies
+// it. Each is painted into a texture through the cache, at its palette and
+// its layer's scale, and laid each frame from the moment's records.
 
-import { itemAt, recordOf } from "@fz/core/records";
+import { itemAt } from "@fz/core/records";
 import { dyeOf } from "@fz/dress-up/rules/slots";
 import type { GameObjects, Scene } from "phaser";
 import type { BackdropId } from "../rules/catalog/backdrops";
-import type { DyeId } from "../rules/catalog/dyes";
 import type { RoomThingId } from "../rules/catalog/room_things";
-import { SPOT_IDS, type SpotId } from "../rules/catalog/spots";
+import type { SpotId } from "../rules/catalog/spots";
 import { WARDROBE } from "../rules/catalog/wardrobe";
-import type { Decor, Placed } from "../rules/house/decor";
+import type { Decor } from "../rules/house/decor";
 import {
   CLING_SPOTS,
   type Clung,
@@ -35,12 +34,12 @@ import { IN_THE_AIR } from "../view/moment/sample";
 import {
   type PartPose,
   clungPose,
-  pivotOf,
   poseRecord,
   shadowPose,
   shiftedPose,
   sparkPose,
 } from "../view/stage/poses";
+import type { RoomDyes } from "../view/stage/room_inks";
 import { SEAT_DROP, shadowArt } from "../view/stage/stage_parts";
 import type { StageLayers } from "./layers";
 import { Part } from "./part";
@@ -49,7 +48,7 @@ import type { PartTextures } from "./textures";
 /** Describes the house's drawings, and the dye each room thing comes in, as the shell hands them once they have loaded. */
 export interface RoomPictures {
   readonly drawings: Readonly<Record<RoomThingId, ThingDrawing>>;
-  readonly catalog: Readonly<Record<RoomThingId, { readonly dye: DyeId }>>;
+  readonly catalog: RoomDyes;
 }
 
 /** Describes the drawings the stage shows what is worn and a room's things in: the wardrobe's, and the house's once they have loaded, or none before; a backdrop is drawn as the view's `backdropBehind()` has it. */
@@ -208,8 +207,6 @@ function showClung(
 export class LookParts {
   /** The backdrop of the wardrobe's. */
   readonly backdrop: Part;
-  /** Each of a room's things, by its spot. */
-  readonly spots: Readonly<Record<SpotId, Part>>;
   /** The fuzzball's shadow. */
   readonly shadow: Part;
   /** The seat's parts. */
@@ -228,7 +225,6 @@ export class LookParts {
   /** Makes every part's image, hidden, in its layer. */
   constructor(scene: Scene, layers: StageLayers) {
     this.backdrop = new Part(scene, layers.behind);
-    this.spots = recordOf(SPOT_IDS, () => new Part(scene, layers.behind));
     this.shadow = new Part(scene, layers.shadow);
     this.seat = new WornParts(scene, layers.seat, layers.seatBehind);
     this.worn = {
@@ -253,7 +249,7 @@ export class LookParts {
   ): void {
     const { look, palette, dollScale } = shown;
     const { pose } = this;
-    this.drawBehind(shown, frame, textures);
+    this.drawBehind(shown, textures);
     const seated = look.seat !== undefined;
     if (this.shadow.needs(look, palette, dollScale, textures)) {
       this.shadow.paintedAs(
@@ -289,21 +285,16 @@ export class LookParts {
     this.drawFlying(shown, frame, textures);
   }
 
-  /** Draws the backdrop of the wardrobe's behind the fur's dye, as `backdropBehind()` has it, or the room the stage shows, its things in their spots back to front. */
+  /** Draws the backdrop of the wardrobe's behind the fur's dye, as `backdropBehind()` has it, or hides it where a room stands behind the fuzzball. */
   private drawBehind(
     shown: Readonly<PartsShown>,
-    frame: Readonly<MomentFrame>,
     textures: PartTextures,
   ): void {
     const { look, behind, palette, stageScale } = shown;
     if (typeof behind !== "string") {
       this.backdrop.hide();
-      for (const spot of SPOT_IDS) {
-        this.drawSpot(spot, behind[spot], shown, frame.spots[spot], textures);
-      }
       return;
     }
-    for (const spot of SPOT_IDS) this.spots[spot].hide();
     if (this.backdrop.needs(look, palette, stageScale, textures)) {
       this.backdrop.paintedAs(
         textures.paint(
@@ -318,38 +309,6 @@ export class LookParts {
       );
     }
     this.backdrop.show(0, 0, AS_DRAWN);
-  }
-
-  /** Draws a room's thing in its spot, about its pivot as a frame moves it, or hides the spot where it holds nothing or the house's drawings haven't loaded. */
-  private drawSpot(
-    spot: SpotId,
-    placed: Placed | undefined,
-    shown: Readonly<PartsShown>,
-    shift: Readonly<PartFrame>,
-    textures: PartTextures,
-  ): void {
-    const part = this.spots[spot];
-    const { rooms } = shown.pictures;
-    if (placed === undefined || rooms === undefined) {
-      part.hide();
-      return;
-    }
-    const { palette, stageScale } = shown;
-    const drawing = rooms.drawings[placed.id];
-    if (part.needs(placed, palette, stageScale, textures)) {
-      const dye = placed.dye ?? rooms.catalog[placed.id].dye;
-      part.paintedAs(
-        textures.paint(`room:${placed.id}:${dye}`, palette, stageScale, () =>
-          drawing.draw(palette.dyes[dye], palette),
-        ),
-        placed,
-        palette,
-        stageScale,
-      );
-    }
-    const [x] = drawing.view;
-    const y = pivotOf(spot, shown.pivots[spot], drawing.view);
-    part.show(x, y, shiftedPose(x, y, shift, this.pose));
   }
 
   /** Draws each clinger in its place in the fur, as the frame shifts it, and hides each place empty. */

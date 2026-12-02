@@ -1,0 +1,139 @@
+// A room on the stage, as the design's roomSvg() draws one, the fuzzball
+// standing small in it or dressed before it: its things in their spots
+// back to front, each painted into a texture of its own at the stage's
+// scale in the inks the view gives it, so its walls and its floor deepen
+// behind a pale thing or pale fur, and each laid about the point its
+// moment turns and scales it about.
+
+import { recordOf } from "@fz/core/records";
+import type { Scene } from "phaser";
+import { SPOT_IDS, type SpotId } from "../../rules/catalog/spots";
+import type { Decor, Placed } from "../../rules/house/decor";
+import type { DyeInks } from "../../view/art/art_palette";
+import type { MomentFrame, PartFrame } from "../../view/moment/moment";
+import { pivotOf, poseRecord, shiftedPose } from "../../view/stage/poses";
+import { type RoomInking, inksOf } from "../../view/stage/room_inks";
+import type { StageLayers } from "../layers";
+import { Part } from "../part";
+import type { PartsShown, RoomPictures } from "../parts";
+import type { PartTextures } from "../textures";
+
+/** How the name of every texture of a room's starts. */
+export const ROOM_TEXTURES = "room:";
+
+/** Describes a thing in a spot as it is painted: what it is, the inks it is drawn in, and the name its painting is kept by in the cache. */
+interface Inked {
+  readonly placed: Placed;
+  readonly inks: DyeInks;
+  readonly name: string;
+}
+
+/**
+ * Draws the room that stands behind the fuzzball each frame, in the stage's
+ * layer behind it, from the records the scene writes over: what the room
+ * holds, and where the moment's records lay each of its things. Its images
+ * are made as it is, one for each spot.
+ */
+export class RoomParts {
+  /** Each spot's thing, back to front. */
+  readonly things: Readonly<Record<SpotId, Part>>;
+  /** Each spot's thing as it is painted, written again as the room, its palette or the fur before it changes, or none where the spot holds nothing. */
+  private readonly inked: Record<SpotId, Inked | undefined> = recordOf(
+    SPOT_IDS,
+    () => undefined,
+  );
+  /** What the room's things were last inked for, or null before they first were. */
+  private inkedFor: RoomInking | null = null;
+  /** A pose written for each thing as it is laid. */
+  private readonly pose = poseRecord();
+
+  /** Makes each spot's image, hidden, in the layer behind the fuzzball, back to front. */
+  constructor(scene: Scene, layers: StageLayers) {
+    this.things = recordOf(SPOT_IDS, () => new Part(scene, layers.behind));
+  }
+
+  /** Draws the room standing behind the fuzzball, each thing where the frame lays it, or hides it where a backdrop stands there or the house's drawings haven't loaded. */
+  draw(
+    shown: Readonly<PartsShown>,
+    frame: Readonly<MomentFrame>,
+    textures: PartTextures,
+  ): void {
+    const { behind } = shown;
+    const { rooms } = shown.pictures;
+    if (typeof behind === "string" || rooms === undefined) {
+      for (const spot of SPOT_IDS) this.things[spot].hide();
+      return;
+    }
+    this.inkFor(behind, shown, rooms);
+    for (const spot of SPOT_IDS) {
+      this.drawThing(spot, shown, frame.spots[spot], rooms, textures);
+    }
+  }
+
+  /** Works out the inks each of a room's things is drawn in, where the room, its palette, its things' dyes or the fur before it changed since they last were. */
+  private inkFor(
+    decor: Decor,
+    shown: Readonly<PartsShown>,
+    rooms: RoomPictures,
+  ): void {
+    const { palette, look } = shown;
+    const dyes = rooms.catalog;
+    const fur = palette.dyes[look.dye].main;
+    const last = this.inkedFor;
+    if (
+      last?.decor === decor &&
+      last.palette === palette &&
+      last.dyes === dyes &&
+      last.fur === fur
+    ) {
+      return;
+    }
+    const room: RoomInking = { decor, palette, dyes, fur };
+    this.inkedFor = room;
+    for (const spot of SPOT_IDS) {
+      const placed = decor[spot];
+      if (placed === undefined) {
+        this.inked[spot] = undefined;
+        continue;
+      }
+      const inks = inksOf(placed, spot, room);
+      const { main, dark, light } = inks;
+      this.inked[spot] = {
+        placed,
+        inks,
+        name: `${ROOM_TEXTURES}${placed.id}:${String(main)}:${String(dark)}:${String(light)}`,
+      };
+    }
+  }
+
+  /** Draws a spot's thing about its pivot as a frame moves it, or hides the spot where it holds nothing. */
+  private drawThing(
+    spot: SpotId,
+    shown: Readonly<PartsShown>,
+    shift: Readonly<PartFrame>,
+    rooms: RoomPictures,
+    textures: PartTextures,
+  ): void {
+    const part = this.things[spot];
+    const inked = this.inked[spot];
+    if (inked === undefined) {
+      part.hide();
+      return;
+    }
+    const { palette, stageScale } = shown;
+    const drawing = rooms.drawings[inked.placed.id];
+    if (part.needs(inked, palette, stageScale, textures)) {
+      part.paintedAs(
+        textures.paint(inked.name, palette, stageScale, () =>
+          drawing.draw(inked.inks, palette),
+        ),
+        inked,
+        palette,
+        stageScale,
+      );
+    }
+    const [x] = drawing.view;
+    const y = pivotOf(spot, shown.pivots[spot], drawing.view);
+    part.show(x, y, shiftedPose(x, y, shift, this.pose));
+  }
+}

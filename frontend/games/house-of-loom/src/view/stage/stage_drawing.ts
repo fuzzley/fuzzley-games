@@ -16,9 +16,9 @@ import {
   type RoomThingId,
 } from "../../rules/catalog/room_things";
 import type { WornSlot } from "../../rules/catalog/slots";
-import { SPOT_IDS, type SpotId } from "../../rules/catalog/spots";
+import { SPOT_IDS } from "../../rules/catalog/spots";
 import { WARDROBE } from "../../rules/catalog/wardrobe";
-import type { Decor, Placed } from "../../rules/house/decor";
+import type { Decor } from "../../rules/house/decor";
 import type { Look, Worn } from "../../rules/look/look";
 import type { ArtPalette, DyeInks } from "../art/art_palette";
 import { backdropBehind } from "../art/backdrops";
@@ -31,10 +31,10 @@ import { lightOf } from "../art/room/lights";
 import { ROOM_SIDE } from "../art/room/plan";
 import { sparkStrength, sparks } from "../art/sparks";
 import { THING_ART } from "../art/things";
-import { type Surface, surfaceBehind } from "../colors/deepen";
 import type { FeelTuning } from "../moment/feel";
 import { behindOf } from "./behind";
 import { furArt } from "./fur_art";
+import { type RoomInking, inksOf } from "./room_inks";
 import { SEAT_DROP, shadowArt } from "./stage_parts";
 import type { StageLayer } from "./stage_layers";
 import { ON_STAGE, fuzzballGround, placeOf } from "./stage_layout";
@@ -75,12 +75,6 @@ export type DollLayer = (typeof DOLL_LAYERS)[number];
 
 /** Half the stage's side, in its units, its middle at the origin. */
 const HALF = ROOM_SIDE / 2;
-
-/** The spots whose things stand before a room's walls, and before its floor, so the surface behind a pale one deepens, as the design's room.mjs has them. */
-const BEFORE = {
-  walls: ["window", "hanging", "above", "big", "corner"],
-  floor: ["rug", "big", "corner"],
-} as const satisfies Readonly<Record<Surface, readonly SpotId[]>>;
 
 /**
  * Returns the fuzzball and what it wears at rest, a layer at a time, each
@@ -140,30 +134,17 @@ export function roomDrawing(
   artOf: RoomArtOf,
   fur?: number,
 ): Art {
-  const inksOf = (placed: Placed): DyeInks =>
-    palette.dyes[dyeOf(placed, ROOM_THINGS)];
-  const behind = (surface: Surface, dye: DyeInks): DyeInks =>
-    surfaceBehind(dye, surface, palette, [
-      ...BEFORE[surface].flatMap((spot) => {
-        const placed = decor[spot];
-        return placed === undefined ? [] : [inksOf(placed).main];
-      }),
-      ...(fur === undefined ? [] : [fur]),
-    ]);
+  const room: RoomInking = { decor, palette, dyes: ROOM_THINGS, fur };
   return SPOT_IDS.flatMap((spot) => {
     const placed = decor[spot];
     if (placed === undefined) return [];
     const drawing = artOf(placed.id);
     const thing: RoomThing = ROOM_THINGS[placed.id];
-    const dye = inksOf(placed);
     return [
       ...(placed.lit === true
         ? lightOf(drawing.view, thing.answer?.light, palette)
         : []),
-      ...drawing.draw(
-        spot === "walls" || spot === "floor" ? behind(spot, dye) : dye,
-        palette,
-      ),
+      ...drawing.draw(inksOf(placed, spot, room), palette),
     ];
   });
 }
