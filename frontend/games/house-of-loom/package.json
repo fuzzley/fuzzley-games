@@ -13,6 +13,7 @@
     "build:sounds": "node tools/build-sounds.mjs",
     "preview": "vite preview",
     "art:parity": "node tools/art-parity.mjs",
+    "report:visits": "node tools/report-visits.mjs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage --project dom --project pure \"$@\" && vitest run --project sim \"$@\"",
     "test:watch": "vitest",

@@ -1,6 +1,7 @@
 // The design's sketch's seeded numbers, `seeded()` in its art/kit.mjs,
 // bit for bit, so the solver's random dresser and decorator draw the
-// sketch's own numbers and play its own looks and rooms. It is held as the
+// sketch's own numbers and play its own looks and rooms. The report
+// (tools/report-visits.mjs) loads them through Vite, so this is held as the
 // rules are (eslint.config.js), to their fence.
 
 /**

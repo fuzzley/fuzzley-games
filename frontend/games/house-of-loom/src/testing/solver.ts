@@ -5,8 +5,9 @@
 // guest room that grants all 3 (playGuest() in sketch/house.mjs). Each
 // plays with what a player owns on reaching the visit, judges by the game's
 // own judge, and draws from the sketch's own seeded numbers, so it finds
-// what sketch/results.md says the sketch's found. It is held as the rules
-// are (eslint.config.js), to their fence.
+// what sketch/results.md says the sketch's found. The report
+// (tools/report-visits.mjs) loads it through Vite, so this is held as the
+// rules are (eslint.config.js), to their fence.
 
 import { itemAt } from "@fz/core/records";
 import { clearSlot, dyeOf } from "@fz/dress-up/rules/slots";
