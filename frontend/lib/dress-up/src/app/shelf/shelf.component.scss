@@ -1,12 +1,15 @@
 @use "@fz/style" as fz;
 
-// Three custom properties a game sets around the shelf: --fz-shelf-shadow,
+// Four custom properties a game sets around the shelf: --fz-shelf-shadow,
 // a shadow under each tile and the open tab and part, as a raised edge
 // (never `none`, which would take a worn tile's ring with it: left unset,
 // there is no shadow); --fz-shelf-word-size, the size of a tab's word,
-// smaller where a layout leaves the tabs narrow; and --fz-shelf-gap, the
-// gap over the tiles and under the parts, half of it under the tabs and
-// over the arrows, smaller where a layout leaves the shelf short.
+// smaller where a layout leaves the tabs narrow; --fz-shelf-gap, the gap
+// over the tiles and under the parts, half of it under the tabs and over
+// the arrows, smaller where a layout leaves the shelf short; and
+// --fz-shelf-press-dip, how far a tile pressed dips, as a share of its
+// size, a bare number, never a percentage, which `calc()` can't take from
+// 1 (0.06 left unset).
 :host {
   display: block;
 }
@@ -154,7 +157,7 @@
   }
 
   &:active {
-    scale: 0.94;
+    scale: calc(1 - var(--fz-shelf-press-dip, 0.06));
   }
 
   // Worn: ringed in the accent, its check shown, its name bolder.
