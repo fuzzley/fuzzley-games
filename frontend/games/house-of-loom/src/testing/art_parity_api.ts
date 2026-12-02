@@ -2,13 +2,14 @@
 // loads through Vite: each drawing the port makes, by the name of the
 // design's file in docs/fuzz-dress-up/art/svg/ that draws it, in the
 // design's dark palette, a thing worn in the dye the design's wardrobe
-// gives it and a room thing in the dye its room plan gives it, or Liana in
-// the dark mode's own colors, which are its, and in the box the design's
-// file shows.
+// gives it and a room thing in the dye its room plan gives it, Liana in
+// the dark mode's own colors, which are its, or a backdrop at dusk, and in
+// the box the design's file shows.
 
 import { keysOf } from "@fz/core/records";
 import { cssHex } from "@fz/phaser/color";
 import { svgOf } from "@fz/phaser/shapes";
+import { BACKDROP_IDS } from "../rules/catalog/backdrops";
 import { CUT_IDS } from "../rules/catalog/cuts";
 import { type DyeId, isDyeId } from "../rules/catalog/dyes";
 import { type RoomThingId, isRoomThingId } from "../rules/catalog/room_things";
@@ -66,6 +67,17 @@ function lianaDrawings(): readonly PortDrawing[] {
     { name: "liana", svg: svgOf(whole) },
     { name: "liana-mark", svg: svgOf(mark) },
   ];
+}
+
+/** Returns each backdrop's tile, as the design's file of it draws it: its scene whole, at dusk, which takes no dye. */
+function backdropDrawings(): readonly PortDrawing[] {
+  return BACKDROP_IDS.map((id) => {
+    const { view, draw } = THING_ART[`backdrop:${id}`];
+    return {
+      name: `backdrop-${id}`,
+      svg: svgOf(pictureOf(view, draw(PALETTE.dyes.blue, PALETTE))),
+    };
+  });
 }
 
 /** The design's wardrobe, whose records name the dye each thing comes in. */
@@ -129,5 +141,6 @@ export const ART_PARITY_API: ArtParityApi = {
     ...wornDrawings("room-window", WINDOW_ART),
     ...wornDrawings("room-hanging", HANGING_ART),
     ...wornDrawings("room-above", ABOVE_ART),
+    ...backdropDrawings(),
   ],
 };

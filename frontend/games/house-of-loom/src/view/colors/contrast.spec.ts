@@ -6,8 +6,9 @@ import {
   against,
   holdContrast,
 } from "@fz/style/testing/contrast";
-import { DYE_IDS, DYE_NAMES } from "../../rules/catalog/dyes";
+import { DYE_IDS, DYE_NAMES, type DyeId } from "../../rules/catalog/dyes";
 import type { ArtPalette } from "../art/art_palette";
+import { plainColors } from "../art/backdrops";
 import {
   FUR_STANDS_OUT,
   QUIET,
@@ -37,6 +38,35 @@ function furOnPlain(palette: ArtPalette): readonly ContrastPair[] {
       `Plain backdrop behind ${DYE_NAMES[dye]} fur`,
       plainBehind(palette, main),
       [[`${DYE_NAMES[dye]} fur's edge`, rim ?? main]],
+      FUR_STANDS_OUT,
+    );
+  });
+}
+
+/**
+ * The dyes whose fur's foot keeps under FUR_STANDS_OUT against the Plain
+ * backdrop's floor in a light palette of the house, which the note below
+ * records, each held in the dark palettes alone.
+ */
+const SHORT_ON_LIGHT_FLOOR = [
+  "coral",
+  "teal",
+  "orange",
+  "lint",
+] as const satisfies readonly DyeId[];
+
+/** Returns each dye's fur at its edge, its rim where it wears one, against the Plain backdrop's floor its foot reaches past the floor line onto, deepened with the wall where the fur is pale, but for the dyes that keep less in a light palette. */
+function furFootOnPlainFloor(palette: ArtPalette): readonly ContrastPair[] {
+  return DYE_IDS.filter(
+    (dye) =>
+      palette.mode === "dark" ||
+      !SHORT_ON_LIGHT_FLOOR.some((short) => short === dye),
+  ).flatMap((dye) => {
+    const { main, rim } = palette.dyes[dye];
+    return against(
+      `Plain backdrop's floor behind ${DYE_NAMES[dye]} fur`,
+      plainColors(palette, main).floor,
+      [[`${DYE_NAMES[dye]} fur's foot`, rim ?? main]],
       FUR_STANDS_OUT,
     );
   });
@@ -80,8 +110,10 @@ function lashesOnPlate(palette: ArtPalette): readonly ContrastPair[] {
 // drawn on, and the well of a gift's row her mark on its corner reaches
 // into, and her eyes against her berry. To those the port adds her teal
 // ribbons, whose bows stand out past her fur, against the same three, the
-// glint against the eyes, and a spider's eyes, its dye's tint, against its
-// night felt.
+// glint against the eyes, a spider's eyes, its dye's tint, against its
+// night felt, and every dye's fur's foot, which reaches past the Plain
+// backdrop's floor line, against its floor, a pale one's deepened with the
+// wall behind it, but for the 4 below.
 //
 // A mid-tone thing against a wall or a floor keeps less, as the design
 // measured and left: a player may put a blue sofa on a blue wall, and a
@@ -127,6 +159,14 @@ function lashesOnPlate(palette: ArtPalette): readonly ContrastPair[] {
 // wall's pattern and its baseboard keep 1.5 to 1.6:1 against a white thing
 // or white fur, the Woven walls' strands 1.6 to 1.7:1, and a floor's
 // lighter boards, checks, flecks and strands 1.6 to 2.1:1.
+//
+// A mid-tone fur's foot keeps less against the Plain backdrop's floor, a
+// step deeper than its wall: 2.7 to 3.0:1 for Orange and Lint gray in
+// Classic felt and Coral and Teal in Soft pastel, those 4 held in the
+// dark palettes alone. So does fur before the 8 other backdrops, scenes
+// the design measures nothing against: fur of a color of theirs keeps
+// 1.0:1 against what it stands before, as Cotton white does on Snowy
+// hill's snow by day and Lime on it at dusk.
 describe("the stage's contrast", () => {
   holdContrast(({ id, mode }) => {
     const palette = stagePalette(PALETTES.rolesIn(id, STAGE_ROLES), mode);
@@ -141,6 +181,7 @@ describe("the stage's contrast", () => {
         ]),
       ),
       ...furOnPlain(palette),
+      ...furFootOnPlainFloor(palette),
       ...whiteOnSurfaces(palette),
       ...against(
         "tile's plate behind it",

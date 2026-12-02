@@ -8,8 +8,9 @@ import type { BackdropId } from "../../rules/catalog/backdrops";
 import type { CutId } from "../../rules/catalog/cuts";
 import type { RoomThingId } from "../../rules/catalog/room_things";
 import type { ThingId } from "../../rules/catalog/wardrobe";
+import { BACKDROP_ART } from "./backdrops";
 import { body } from "./doll";
-import { type ThingDrawing, standIn } from "./drawing";
+import type { ThingDrawing } from "./drawing";
 import { eyes } from "./eyes";
 import { CLINGER_ART } from "./wardrobe/clingers";
 import { FACE_ART } from "./wardrobe/face";
@@ -55,15 +56,7 @@ export const THING_ART = {
   "cut:smooth": cutDrawing("smooth"),
   "cut:star": cutDrawing("star"),
   "cut:swirl": cutDrawing("swirl"),
-  "backdrop:plain": standIn([0, 0, 200]),
-  "backdrop:beach": standIn([0, 0, 200]),
-  "backdrop:snow": standIn([0, 0, 200]),
-  "backdrop:stage": standIn([0, 0, 200]),
-  "backdrop:moonlit": standIn([0, 0, 200]),
-  "backdrop:field": standIn([0, 0, 200]),
-  "backdrop:party": standIn([0, 0, 200]),
-  "backdrop:space": standIn([0, 0, 200]),
-  "backdrop:meadow": standIn([0, 0, 200]),
+  ...BACKDROP_ART,
 } as const satisfies Readonly<Record<ThingArtId, ThingDrawing>>;
 
 /**
@@ -71,15 +64,6 @@ export const THING_ART = {
  * which each art package takes its ids off as it draws them.
  */
 export const STAND_INS = [
-  "backdrop:plain",
-  "backdrop:beach",
-  "backdrop:snow",
-  "backdrop:stage",
-  "backdrop:moonlit",
-  "backdrop:field",
-  "backdrop:party",
-  "backdrop:space",
-  "backdrop:meadow",
   "room:roundRug",
   "room:braided",
   "room:runner",
