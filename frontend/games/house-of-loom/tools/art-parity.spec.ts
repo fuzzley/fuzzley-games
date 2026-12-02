@@ -3,9 +3,12 @@ import { basename, join } from "node:path";
 import { waitedWords, waitingWords } from "@fz/dev/queue";
 import { recordingPrinter } from "@fz/dev/script";
 import { cssHex } from "@fz/phaser/color";
+import { THING_IDS } from "../src/rules/catalog/wardrobe";
 import { ART_PARITY_API } from "../src/testing/art_parity_api";
 import { designFiles } from "../src/testing/design_files";
 import { designPalette } from "../src/testing/design_palette";
+import { isStandIn } from "../src/view/art/drawing";
+import { THING_ART } from "../src/view/art/things";
 import {
   APART_LEVELS,
   type Apart,
@@ -142,6 +145,9 @@ async function runMadeUp(
   };
 }
 
+/** The name of the design's file of a thing worn, its slot then its id. */
+const WORN = /^(?:hat|glasses|neck|face|clinger|seat)-(\w+)$/;
+
 describe("ART_PARITY_API", () => {
   it("names each drawing by a file of the design's drawings, once", () => {
     const files = designFiles("art/svg");
@@ -151,6 +157,16 @@ describe("ART_PARITY_API", () => {
 
     expect(names.filter((name) => !files.includes(`${name}.svg`))).toEqual([]);
     expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("draws each thing worn that is no stand-in, by its slot and its id, in the catalog's order", () => {
+    const drawn = THING_IDS.filter((id) => !isStandIn(THING_ART[id]));
+
+    const worn = ART_PARITY_API.drawings
+      .map(({ name }) => WORN.exec(name)?.[1])
+      .filter((id) => id !== undefined);
+
+    expect(worn).toEqual(drawn);
   });
 
   it("writes each drawing as an SVG document", () => {

@@ -12,6 +12,7 @@ import { body } from "./doll";
 import { type ThingDrawing, standIn } from "./drawing";
 import { eyes } from "./eyes";
 import { CLINGER_ART } from "./wardrobe/clingers";
+import { FACE_ART } from "./wardrobe/face";
 import { NECK_ART } from "./wardrobe/neck";
 import { SEAT_ART } from "./wardrobe/seats";
 
@@ -58,13 +59,7 @@ export const THING_ART = {
   eyePatch: standIn([0, -14.96, 116.48]),
   visor: standIn([0, -10.48, 116.48]),
   ...NECK_ART,
-  cheeks: standIn([0, 4, 80]),
-  freckles: standIn([0, 4, 80]),
-  lashes: standIn([0, -8, 70]),
-  mustache: standIn([0, 28, 74]),
-  starPaint: standIn([30, 10, 60]),
-  fangs: standIn([0, 18, 56]),
-  brows: standIn([0, -20, 70]),
+  ...FACE_ART,
   ...CLINGER_ART,
   ...SEAT_ART,
   "cut:round": cutDrawing("round"),
@@ -118,13 +113,6 @@ export const STAND_INS = [
   "goggles",
   "eyePatch",
   "visor",
-  "cheeks",
-  "freckles",
-  "lashes",
-  "mustache",
-  "starPaint",
-  "fangs",
-  "brows",
   "backdrop:plain",
   "backdrop:beach",
   "backdrop:snow",

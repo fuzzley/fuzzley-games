@@ -733,7 +733,7 @@ const FACE = [
     styles: ["fancy"],
     dye: "lint",
     view: [0, -8, 70],
-    draw: (_c, p) =>
+    draw: (c) =>
       stroke(
         [-1, 1]
           .map(
@@ -741,7 +741,7 @@ const FACE = [
               `M${s * 31},-21 L${s * 40},-31 M${s * 35},-12 L${s * 46},-17 M${s * 24},-24 L${s * 28},-36`,
           )
           .join(" "),
-        p.eye,
+        c.dark,
         3.6,
       ),
   },

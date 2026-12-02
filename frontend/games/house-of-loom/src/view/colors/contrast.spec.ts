@@ -60,6 +60,16 @@ function whiteOnSurfaces(palette: ArtPalette): readonly ContrastPair[] {
   );
 }
 
+/** Returns the lashes in each dye but Cotton white, drawn in its dark shade alone, against the plate of the tile they are shown alone on. */
+function lashesOnPlate(palette: ArtPalette): readonly ContrastPair[] {
+  return DYE_IDS.filter((dye) => dye !== "cotton").flatMap((dye) => {
+    const { dark } = palette.dyes[dye];
+    return against("tile's plate behind them", plateBehind(palette, dark), [
+      [`${DYE_NAMES[dye]} lashes`, dark],
+    ]);
+  });
+}
+
 // Every pair the design's Accessibility measures keeps its ratio in every
 // palette of the house, as the stage works it out from the palette in use:
 // the eyes against every dye; every dye's fur against the stage's Plain
@@ -91,6 +101,14 @@ function whiteOnSurfaces(palette: ArtPalette): readonly ContrastPair[] {
 // palette's well, the seat carrying its dye's shade and no rim; and a
 // Cotton white seat, as the cloud comes, 1.1 to 1.2:1 against a light
 // palette's, which the design deepens behind white fur alone.
+//
+// The lashes are drawn in their dye's dark shade alone, which is their only
+// mark (the plan's §2.4), so the port holds that shade against the plate of
+// the tile they are shown alone on, in every dye but Cotton white, whose
+// shade keeps 1.4 to 1.6:1 on the light palettes' plates. On the fuzzball
+// they are left unheld, the cost of §2.4: they keep 1.4 to 1.8:1 against
+// fur of their own dye and as little as 1:1 against another's, both dyes
+// the player's to choose, so on some furs they can't be told from the fur.
 describe("the stage's contrast", () => {
   holdContrast(({ id, mode }) => {
     const palette = stagePalette(PALETTES.rolesIn(id, STAGE_ROLES), mode);
@@ -134,6 +152,7 @@ describe("the stage's contrast", () => {
           palette.dyes[dye].light,
         ]),
       ),
+      ...lashesOnPlate(palette),
     ];
   });
 });
