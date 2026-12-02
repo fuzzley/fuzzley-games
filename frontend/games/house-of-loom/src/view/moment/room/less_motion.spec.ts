@@ -1,9 +1,10 @@
 import { ROOMS } from "../../../rules/catalog/rooms";
-import type { ShortDecor } from "../../../testing/rooms";
+import { decorOf, type ShortDecor } from "../../../testing/rooms";
 import { NO_WISHES, tapIn } from "../../../testing/taps";
 import { FEEL } from "../feel";
 import { lessMomentOf } from "../less_motion";
 import { placedAtOnce, takenOutMoment } from "./landing";
+import { roomAtOnceMoment } from "./made_over";
 
 /** The parlor as a game finds it, a thing in every spot. */
 const PARLOR = ROOMS.parlor.decor;
@@ -61,4 +62,47 @@ describe("lessMomentOf in a room", () => {
       ),
     ).toEqual(takenOutMoment("big", stage, FEEL));
   });
+
+  it("dyes a room thing at once, sounding", () => {
+    const moment = lessMomentOf(
+      {
+        kind: "tint",
+        room: "parlor",
+        spot: "big",
+        was: "teal",
+        is: "coral",
+        wishes: NO_WISHES,
+      },
+      tapIn(PARLOR, { ...PARLOR, big: { id: "sofa", dye: "coral" } }),
+      FEEL,
+    );
+
+    expect([moment.untilMs, moment.spots, moment.cues]).toEqual([
+      0,
+      {},
+      [{ kind: "play", atMs: 0, sound: "dye" }],
+    ]);
+  });
+
+  it.each(["surprise", "restart", "undo"] as const)(
+    "changes a whole room at once for %s, sounding",
+    (how) => {
+      const stage = tapIn(PARLOR, BOOKSHELF);
+
+      expect(
+        lessMomentOf(
+          {
+            kind: "decor",
+            how,
+            room: "parlor",
+            was: PARLOR,
+            is: decorOf(BOOKSHELF),
+            wishes: NO_WISHES,
+          },
+          stage,
+          FEEL,
+        ),
+      ).toEqual(roomAtOnceMoment(how, stage, FEEL));
+    },
+  );
 });

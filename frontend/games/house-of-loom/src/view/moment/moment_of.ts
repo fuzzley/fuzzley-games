@@ -19,6 +19,8 @@ import type { FeelTuning } from "./feel";
 import { type Motion, lessMomentOf } from "./less_motion";
 import type { Moment } from "./moment";
 import { furnishMoment, takenOutMoment } from "./room/landing";
+import { roomAtOnceMoment, surpriseRoomMoment } from "./room/made_over";
+import { tintMoment } from "./room/tint";
 import { arriveMoment } from "./visits/arrive";
 import { doneMoment } from "./visits/done";
 import { withWishes } from "./visits/wishes";
@@ -117,11 +119,15 @@ function fullMomentOf(
             stage,
             feel,
           );
+    case "tint":
+      return tintMoment(change.spot, stage, feel);
+    case "decor":
+      return change.how === "surprise"
+        ? surpriseRoomMoment(change.is, stage, feel)
+        : roomAtOnceMoment(change.how, stage, feel);
     case "backdrop":
     case "kept":
     case "shelf":
-    case "tint":
-    case "decor":
     case "answer":
     case "dressedUp":
     case "moved":

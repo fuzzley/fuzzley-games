@@ -1,9 +1,16 @@
 import { ROOMS } from "../../../rules/catalog/rooms";
+import type { Change } from "../../../rules/game/change";
 import { decorOf, type ShortDecor } from "../../../testing/rooms";
 import { NO_WISHES, tapIn } from "../../../testing/taps";
 import { FEEL } from "../feel";
 import { momentOf } from "../moment_of";
 import { furnishMoment, takenOutMoment } from "./landing";
+import {
+  type RoomMadeOver,
+  roomAtOnceMoment,
+  surpriseRoomMoment,
+} from "./made_over";
+import { tintMoment } from "./tint";
 
 /** The parlor as a game finds it, a thing in every spot. */
 const PARLOR = ROOMS.parlor.decor;
@@ -65,6 +72,60 @@ describe("momentOf in a room", () => {
 
     expect(momentOf(change, stage, FEEL, "full")).toEqual(
       takenOutMoment("big", stage, FEEL),
+    );
+  });
+
+  it("dyes a room thing in Full motion", () => {
+    const stage = tapIn(PARLOR, {
+      ...PARLOR,
+      big: { id: "sofa", dye: "coral" },
+    });
+
+    expect(
+      momentOf(
+        {
+          kind: "tint",
+          room: "parlor",
+          spot: "big",
+          was: "teal",
+          is: "coral",
+          wishes: NO_WISHES,
+        },
+        stage,
+        FEEL,
+        "full",
+      ),
+    ).toEqual(tintMoment("big", stage, FEEL));
+  });
+
+  describe("a whole room changed at once", () => {
+    const stage = tapIn(PARLOR, BOOKSHELF);
+
+    /** Returns a change of a whole room from the parlor to the parlor with a bookshelf. */
+    function madeOver(how: RoomMadeOver): Change {
+      return {
+        kind: "decor",
+        how,
+        room: "parlor",
+        was: PARLOR,
+        is: decorOf(BOOKSHELF),
+        wishes: NO_WISHES,
+      };
+    }
+
+    it("lands each thing in turn for Surprise me in Full motion", () => {
+      expect(momentOf(madeOver("surprise"), stage, FEEL, "full")).toEqual(
+        surpriseRoomMoment(decorOf(BOOKSHELF), stage, FEEL),
+      );
+    });
+
+    it.each(["restart", "undo"] as const)(
+      "changes it at once for %s in Full motion",
+      (how) => {
+        expect(momentOf(madeOver(how), stage, FEEL, "full")).toEqual(
+          roomAtOnceMoment(how, stage, FEEL),
+        );
+      },
     );
   });
 

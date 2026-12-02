@@ -1,15 +1,29 @@
-import { isRecord } from "@fz/core/json";
+import { isListOf, isRecord } from "@fz/core/json";
 import { ROOMS } from "../../../rules/catalog/rooms";
-import { SPOT_IDS, type SpotId } from "../../../rules/catalog/spots";
+import { SPOT_IDS, type SpotId, isSpotId } from "../../../rules/catalog/spots";
 import { designExport, isFunction } from "../../../testing/design_files";
+import { type ShortDecor, decorOf } from "../../../testing/rooms";
 import { tapIn } from "../../../testing/taps";
 import { FEEL } from "../feel";
 import type { Moment, MomentFrame, PartFrame, Pivot } from "../moment";
 import { frameFor, sampleAt } from "../sample";
 import { furnishMoment } from "./landing";
+import { surpriseRoomMoment } from "./made_over";
+import { tintMoment } from "./tint";
 
 /** The parlor as a game finds it, a thing in every spot. */
 const PARLOR = ROOMS.parlor.decor;
+
+/** A bare room: its walls and floor alone. */
+const BARE: ShortDecor = { walls: "paint", floor: "boards" };
+
+/** A room with things in some of its spots, between others left bare. */
+const GAPPED: ShortDecor = {
+  walls: "dots",
+  floor: "carpet",
+  above: "chandelier",
+  corner: "cactus",
+};
 
 /** How far apart the times a moment is held to the sketch at are, off the tens every number of the feel falls on, so none falls where a face or a key changes. */
 const EVERY_MS = 10;
@@ -48,6 +62,15 @@ async function sketchMotion(
     throw new TypeError(`The sketch's ${name} is no function.`);
   }
   return (now, ms) => motion(now, ms);
+}
+
+/** Returns the spots in the order the sketch draws a room, back to front, as its art/room-plan.mjs lists them. */
+async function sketchSpotOrder(): Promise<readonly SpotId[]> {
+  const order = await designExport("art/room-plan.mjs", "SPOT_ORDER");
+  if (!isListOf(order, isSpotId)) {
+    throw new TypeError("The sketch's SPOT_ORDER is no list of spots.");
+  }
+  return order;
 }
 
 /** Returns a record's number by a key, or what it stands at where the record leaves it out. */
@@ -186,6 +209,37 @@ describe("the rooms' moments, held to the sketch's own", () => {
             ),
           );
         },
+      );
+    },
+  );
+
+  it.each(SPOT_IDS)("dyes %s as the sketch's tint() does", async (spot) => {
+    const tint = await sketchMotion("tint");
+    const moment = tintMoment(spot, tapIn(PARLOR, PARLOR), FEEL);
+
+    expect(played(moment)).toEqual(
+      sketched(moment.untilMs, (ms) => tint({ look: {}, spot }, ms)),
+    );
+  });
+
+  it.each([
+    ["the parlor", PARLOR],
+    ["a bare room", BARE],
+    ["a room with gaps", GAPPED],
+  ] as const)(
+    "makes %s over as the sketch's furnishAll() does, a poof's while after the tap",
+    async (_, room) => {
+      const furnishAll = await sketchMotion("furnishAll");
+      const decor = decorOf(room);
+      const spots = (await sketchSpotOrder()).filter(
+        (spot) => decor[spot] !== undefined,
+      );
+      const moment = surpriseRoomMoment(decor, tapIn(BARE, room), FEEL);
+
+      expect(played(moment)).toEqual(
+        sketched(moment.untilMs, (ms) =>
+          furnishAll({ look: {}, spots }, ms - FEEL.poofMs),
+        ),
       );
     },
   );

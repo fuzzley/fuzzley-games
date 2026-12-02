@@ -184,6 +184,13 @@ const FURNISH = designPart(
   "}",
 );
 
+/** The sketch's furnishAll(), which plays a whole room made over at once. */
+const FURNISH_ALL = designPart(
+  "sketch/room/motion.mjs",
+  "export function furnishAll(",
+  "}",
+);
+
 /** The sketch's denTile(), which plays a tap on one of a room's tiles. */
 const DEN_TILE = designPart("sketch/room/game.mjs", "function denTile(", "}");
 
@@ -534,6 +541,10 @@ const PLAYED = {
   bumpMs: [
     FURNISH,
     `...(heavy ? { lift: ${FEEL.bumpUp} * bump((ms - FEEL.drop) / ${FEEL.bumpMs}) } : {}),`,
+  ],
+  roomSurpriseBlinkMs: [
+    FURNISH_ALL,
+    `pose: { face: ms < ${FEEL.roomSurpriseBlinkMs} ? "blink" : "happy" },`,
   ],
   furnishRestMs: [
     DEN_TILE,

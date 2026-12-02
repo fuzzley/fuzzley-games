@@ -243,6 +243,8 @@ export interface FeelTuning {
   readonly tintBlinkMs: number;
   /** How far apart Surprise me lands a thing in each of a room's spots, back to front. */
   readonly roomSurpriseGapMs: number;
+  /** How long the eyes are shut as Surprise me makes a room over, from a poof's while after the tap, before they are happy. */
+  readonly roomSurpriseBlinkMs: number;
   /** How far a room thing that swings turns from its top. */
   readonly swingTurn: number;
   /** How long its swing takes to die away. */
@@ -697,6 +699,7 @@ export const FEEL: FeelTuning = {
   tintBlinkFrom: 0.55,
   tintBlinkMs: 240,
   roomSurpriseGapMs: 70,
+  roomSurpriseBlinkMs: 500,
   swingTurn: 9,
   swingMs: 1300,
   swingRadianMs: 150,
