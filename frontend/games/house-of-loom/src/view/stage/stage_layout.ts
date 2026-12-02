@@ -16,6 +16,7 @@ import {
   type Corner,
   type CornerButton,
   type FuzzballPlacing,
+  type OnStage,
   type StageLayout,
 } from "./stage_view";
 
@@ -56,6 +57,11 @@ const ROUNDING = 30;
 
 /** How much of the stage's scale its rounding gives way to as the stage grows, so a large stage's corners round a little more in pixels and a little less in units. */
 const ROUNDING_GIVES = 0.9;
+
+/** Returns the place a stage shows for what stands on it: a room being decorated, or the dressing room for a look on its backdrop. */
+export function placeOf(on: OnStage): StagePlace {
+  return on.kind === "room" ? "room" : "dressingRoom";
+}
 
 /**
  * Returns where the stage and everything on it lie on a canvas: the

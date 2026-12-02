@@ -1,6 +1,9 @@
 import type { Insets } from "@fz/phaser/insets";
 import { viewport } from "@fz/phaser/testing/pure";
-import { keysOf } from "@fz/core/records";
+import { keysOf, recordOf } from "@fz/core/records";
+import { ROOM_IDS } from "../../rules/catalog/rooms";
+import { BARE } from "../../rules/look/look";
+import { decorOf } from "../../testing/rooms";
 import { designPart } from "../../testing/design_files";
 import { SPOT_BOXES } from "../art/room/plan";
 import {
@@ -10,6 +13,7 @@ import {
   type StagePlace,
   fuzzballGround,
   fuzzballPoint,
+  placeOf,
   stageLayout,
 } from "./stage_layout";
 
@@ -33,6 +37,9 @@ const LOOK = designPart(
   "export const ON_STAGE",
   "export const IN_ROOM",
 );
+
+/** A room with painted walls and a floor of boards, and nothing more. */
+const PLAIN = decorOf({ walls: "paint", floor: "boards" });
 
 /** The pixel ratios a stage is laid out at, the layout check's 2 among them. */
 const RATIOS = [1, 1.5, 2, 2.625, 3] as const;
@@ -403,3 +410,21 @@ describe("fuzzballPoint", () => {
 function button(x: number, y: number, radius: number) {
   return { x, y, radius, box: { x: x - 22, y: y - 22, width: 44, height: 44 } };
 }
+
+describe("placeOf", () => {
+  it("shows a look on its backdrop in the dressing room", () => {
+    expect(
+      placeOf({
+        kind: "look",
+        look: BARE,
+        house: recordOf(ROOM_IDS, () => PLAIN),
+      }),
+    ).toBe("dressingRoom");
+  });
+
+  it("shows a room being decorated as a room", () => {
+    expect(
+      placeOf({ kind: "room", room: "parlor", decor: PLAIN, look: BARE }),
+    ).toBe("room");
+  });
+});
