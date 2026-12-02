@@ -5,7 +5,8 @@
 // everything shown stands at a moment samples the same on every run and at
 // any frame rate.
 
-import { clamp, lerp } from "@fz/core/math";
+import { valueAt } from "@fz/core/keyframes";
+import { clamp } from "@fz/core/math";
 import { type Shift, shakeOf } from "@fz/core/motion";
 import { hashShareOf } from "@fz/core/random";
 import { itemAt } from "@fz/core/records";
@@ -118,7 +119,7 @@ export function sampleAt(
       sampled.shown = false;
     }
   }
-  into.board.dim = numberAt(0, timeline.dim, ms);
+  into.board.dim = valueAt(0, timeline.dim, ms, eased);
   shakeAt(timeline.effects, feel, ms, into.board.shake);
   return into;
 }
@@ -279,33 +280,10 @@ function sampleLook(
 ): void {
   for (let index = 0; index < CHANNELS.length; index++) {
     const channel = itemAt(CHANNELS, index);
-    into[channel] = numberAt(look[channel], keys[channel], ms);
+    into[channel] = valueAt(look[channel], keys[channel] ?? NO_KEYS, ms, eased);
   }
   into.leanX +=
     Math.sin(ms / feel.wobbleRadianMs) * into.wobble * feel.wobbleSquares;
-}
-
-/** Returns a number of a sprite's look at a moment, each key that has started moving it on from where the one before left it. */
-function numberAt(
-  start: number,
-  keys: readonly Key[] | undefined,
-  ms: number,
-): number {
-  if (keys === undefined) {
-    return start;
-  }
-  let value = start;
-  for (let index = 0; index < keys.length; index++) {
-    const key = itemAt(keys, index);
-    if (key.atMs > ms) {
-      break;
-    }
-    const next = keys[index + 1];
-    const untilMs = next !== undefined && next.atMs <= ms ? next.atMs : ms;
-    const done = key.ms > 0 ? Math.min(1, (untilMs - key.atMs) / key.ms) : 1;
-    value = lerp(value, key.to, eased(key.easing, done));
-  }
-  return value;
 }
 
 /** Returns the last of a list in the order it starts that has started by a moment, or undefined for none. */

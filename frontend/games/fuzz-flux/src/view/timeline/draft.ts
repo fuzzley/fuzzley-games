@@ -5,12 +5,12 @@
 // Less motion keeps where the player asks for it, holds what the move
 // plays to the design's limits, and hands back the timeline.
 
+import { byStart } from "@fz/core/keyframes";
 import type { FuzzballFace } from "@fz/style/fuzzball";
 import { squareOf } from "../../rules/board/cells";
 import type { Piece } from "../../rules/catalog/pieces";
 import { onRung } from "../effects/ladder";
 import type { GoalShown, GridShown } from "../run_state";
-import { byStart } from "./by_start";
 import type { FeelTuning } from "./feel";
 import { type Claim, flightsOf } from "./flights";
 import { type Motion, withLessMotion } from "./less_motion";

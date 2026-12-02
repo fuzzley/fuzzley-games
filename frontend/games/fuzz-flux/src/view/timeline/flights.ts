@@ -5,12 +5,12 @@
 // each goal's count falls as a copy lands, or at once for what it counts
 // with no flight, ticking, and sounding the goal met as it reaches 0.
 
+import { byStart } from "@fz/core/keyframes";
 import { itemAt } from "@fz/core/records";
 import type { ElementGoalId, Goal } from "../../rules/catalog/goals";
 import type { KindId } from "../../rules/catalog/kinds";
 import type { SoundName } from "../effects/sounds";
 import type { GoalShown } from "../run_state";
-import { byStart } from "./by_start";
 import type { FeelTuning } from "./feel";
 import { type Part, type SoundPart, cue } from "./part";
 import type { Flight, GoalCount } from "./timeline";

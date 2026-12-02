@@ -7,6 +7,7 @@
 // time, the same on every run. Places are in squares, in the screen's
 // frame, from the board's top left corner to a square's middle.
 
+import type { Key as CoreKey } from "@fz/core/keyframes";
 import type { Shift } from "@fz/core/motion";
 import type { FuzzballFace } from "@fz/style/fuzzball";
 import type { Wind } from "../../rules/board/board";
@@ -64,14 +65,8 @@ export interface Place {
   readonly y: number;
 }
 
-/** Describes a number of a sprite's look moving, from wherever it stands as the key starts. */
-export interface Key {
-  readonly atMs: number;
-  /** How long it takes, 0 to jump. */
-  readonly ms: number;
-  readonly to: number;
-  readonly easing: Easing;
-}
+/** Describes a number of a sprite's look moving, from wherever it stands as the key starts, by one of the sketch's easings. */
+export type Key = CoreKey<Easing>;
 
 /** Describes every number of a sprite's look as it stands, before its track's keys move it. */
 export type Look = Readonly<Record<Channel, number>>;
