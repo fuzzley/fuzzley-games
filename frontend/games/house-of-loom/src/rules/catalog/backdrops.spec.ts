@@ -1,10 +1,10 @@
 import { isRecord } from "@fz/core/json";
-import { designModule, designPart, idsIn } from "../../testing/design_files";
+import { designExport, designPart, idsIn } from "../../testing/design_files";
 import { BACKDROPS, BACKDROP_IDS, isBackdropId } from "./backdrops";
 
 /** Returns the backdrops the design's art/backdrops.mjs lists, in its order, each with its id, its name and its styles. */
 async function designBackdrops(): Promise<readonly unknown[]> {
-  const { BACKDROPS: backdrops } = await designModule("art/backdrops.mjs");
+  const backdrops = await designExport("art/backdrops.mjs", "BACKDROPS");
   if (!isRecord(backdrops)) return [];
   return Object.values(backdrops).map((backdrop) =>
     isRecord(backdrop)

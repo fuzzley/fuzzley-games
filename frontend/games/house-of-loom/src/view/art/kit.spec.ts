@@ -1,5 +1,5 @@
 import { cssHex } from "@fz/phaser/color";
-import { designCall } from "../../testing/design_files";
+import { designCall, designSeeded } from "../../testing/design_files";
 import {
   designMarks,
   designSvg,
@@ -44,24 +44,6 @@ function designKit(
   ...args: readonly unknown[]
 ): Promise<unknown> {
   return designCall(KIT, name, ...args);
-}
-
-/**
- * Returns the design's seeded source of numbers from a seed.
- *
- * @throws {TypeError} Where the design's `seeded()` returns no function.
- */
-async function designSource(seed: number): Promise<() => unknown> {
-  const source = await designKit("seeded", seed);
-  if (!isSource(source)) {
-    throw new TypeError("The design's seeded() returned no source.");
-  }
-  return source;
-}
-
-/** Returns whether a value is a source of numbers, as the design's seeded() returns one. */
-function isSource(value: unknown): value is () => unknown {
-  return typeof value === "function";
 }
 
 /** The clip the design's group cases clip to, a disc of radius 9.5. */
@@ -299,7 +281,7 @@ describe("the kit's numbers", () => {
   });
 
   it("gives the numbers the design's seeded source gives, in turn", async () => {
-    const draws = await designSource(7 + 5 * 131);
+    const draws = await designSeeded(7 + 5 * 131);
     const mine = seeded(7 + 5 * 131);
 
     const numbers = [mine(), mine(), mine()];

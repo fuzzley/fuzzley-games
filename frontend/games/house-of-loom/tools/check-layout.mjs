@@ -372,10 +372,11 @@ export function inspectPage() {
   for (let y = 0; y < copy.height; y++) {
     for (let x = 0; x < copy.width; x++) {
       const i = (y * copy.width + x) * 4;
+      if (pixels[i + 3] !== 255) continue;
       const near = furChannels.every(
         (channel, c) => Math.abs((pixels[i + c] ?? 0) - channel) <= 12,
       );
-      if (pixels[i + 3] !== 255 || !near) continue;
+      if (!near) continue;
       left = Math.min(left, x);
       top = Math.min(top, y);
       right = Math.max(right, x + 1);

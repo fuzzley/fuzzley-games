@@ -1,4 +1,4 @@
-import { designModule, designPart, idsIn } from "../../testing/design_files";
+import { designExport, designPart, idsIn } from "../../testing/design_files";
 import { PATTERNS, PATTERN_IDS, isPatternId } from "./patterns";
 
 describe("PATTERN_IDS", () => {
@@ -11,7 +11,7 @@ describe("PATTERN_IDS", () => {
 
 describe("PATTERNS", () => {
   it("lists each pattern as the design does, with its name and its line", async () => {
-    const { PATTERNS: design } = await designModule("art/doll.mjs");
+    const design = await designExport("art/doll.mjs", "PATTERNS");
 
     expect(Object.values(PATTERNS)).toEqual(design);
   });

@@ -1,6 +1,6 @@
 import { isListOf, isRecord } from "@fz/core/json";
 import {
-  designModule,
+  designExport,
   designPart,
   designSounds,
   idsIn,
@@ -30,10 +30,13 @@ const THINGS: readonly RoomThing[] = ROOM_THING_IDS.map(
 
 /** Returns the room things the design's art/room-plan.mjs lists, each as the catalog lists it: its spot as its slot, and how it answers a tap, where it does, with what flies from it as its effect. */
 async function designRoomThings(): Promise<readonly unknown[]> {
-  const { CATALOG, ANSWERS } = await designModule("art/room-plan.mjs");
-  if (!isListOf(CATALOG, isRecord) || !isRecord(ANSWERS)) return [];
-  return CATALOG.map((entry) => {
-    const answer = ANSWERS[String(entry["id"])];
+  const [catalog, answers] = await Promise.all([
+    designExport("art/room-plan.mjs", "CATALOG"),
+    designExport("art/room-plan.mjs", "ANSWERS"),
+  ]);
+  if (!isListOf(catalog, isRecord) || !isRecord(answers)) return [];
+  return catalog.map((entry) => {
+    const answer = answers[String(entry["id"])];
     return {
       id: entry["id"],
       name: entry["name"],

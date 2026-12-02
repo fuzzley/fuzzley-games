@@ -1,5 +1,5 @@
 import { isRecord } from "@fz/core/json";
-import { designModule, designPart } from "../../testing/design_files";
+import { designExport, designPart } from "../../testing/design_files";
 import {
   LOOSE_SPOTS,
   SPOT_IDS,
@@ -42,8 +42,8 @@ describe("LOOSE_SPOTS", () => {
 
 describe("SPOT_NAMES", () => {
   it("names each spot as the design does", async () => {
-    const { SPOTS } = await designModule("art/room-plan.mjs");
-    const names = Object.entries(isRecord(SPOTS) ? SPOTS : {}).map(
+    const spots = await designExport("art/room-plan.mjs", "SPOTS");
+    const names = Object.entries(isRecord(spots) ? spots : {}).map(
       ([id, spot]) => [id, isRecord(spot) ? spot["name"] : undefined],
     );
 

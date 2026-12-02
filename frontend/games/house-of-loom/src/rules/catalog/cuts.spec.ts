@@ -1,10 +1,10 @@
 import { isRecord } from "@fz/core/json";
-import { designModule, designPart, idsIn } from "../../testing/design_files";
+import { designExport, designPart, idsIn } from "../../testing/design_files";
 import { CUTS, CUT_IDS, isCutId } from "./cuts";
 
 /** Returns the cuts the design's art/doll.mjs lists, in its order, each with its id, its name and its line. */
 async function designCuts(): Promise<readonly unknown[]> {
-  const { CUTS: cuts } = await designModule("art/doll.mjs");
+  const cuts = await designExport("art/doll.mjs", "CUTS");
   if (!isRecord(cuts)) return [];
   return Object.values(cuts).map((cut) =>
     isRecord(cut)

@@ -1,8 +1,8 @@
 import { isListOf, isRecord } from "@fz/core/json";
 import {
+  designExport,
   designFiles,
   designJson,
-  designModule,
   designText,
   idsIn,
 } from "../../testing/design_files";
@@ -17,9 +17,9 @@ import {
 
 /** Returns the things worn the design's art/wardrobe.mjs lists, each as the catalog lists it: its slot in the game's word, and for a hat whether it presses the fur and whether it is fitted. */
 async function designThings(): Promise<readonly unknown[]> {
-  const { ITEMS } = await designModule("art/wardrobe.mjs");
-  if (!isListOf(ITEMS, isRecord)) return [];
-  return ITEMS.map((item) => ({
+  const items = await designExport("art/wardrobe.mjs", "ITEMS");
+  if (!isListOf(items, isRecord)) return [];
+  return items.map((item) => ({
     id: item["id"],
     name: item["name"],
     slot: item["slot"] === "clinger" ? "clingers" : item["slot"],

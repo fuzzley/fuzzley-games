@@ -284,7 +284,7 @@ export function apartIn(one, other, background, levels, marks) {
  * a row, its name and its share under it.
  *
  * It is run in the page, so it uses nothing from its module but
- * `apartIn()`, which is sent with it.
+ * `apartIn()` and `shareApart()`, which are sent with it.
  *
  * @param {readonly Pair[]} pairs
  * @param {number} size
@@ -359,7 +359,7 @@ async function measureInPage(pairs, size, background, levels, layout) {
     ].entries()) {
       sheet.context.drawImage(canvas, x + at * (size + layout.gap), y);
     }
-    const share = apart.inked === 0 ? 0 : apart.apart / apart.inked;
+    const share = shareApart(apart);
     sheet.context.fillStyle = "#17191c";
     sheet.context.fillText(
       `${pair.name}: ${(share * 100).toFixed(2)}% apart (port, design, apart)`,
@@ -384,7 +384,7 @@ async function measureInChrome(pairs, background) {
     (devtools) =>
       withPage(devtools, VIEWPORT, (page) =>
         page.evaluateWith(
-          [apartIn],
+          [apartIn, shareApart],
           measureInPage,
           pairs,
           SIZE,

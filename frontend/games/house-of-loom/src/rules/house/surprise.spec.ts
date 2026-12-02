@@ -1,5 +1,5 @@
 import { isRecord } from "@fz/core/json";
-import { designCall } from "../../testing/design_files";
+import { designCall, designSeeded } from "../../testing/design_files";
 import { decorOf } from "../../testing/rooms";
 import { DYE_IDS } from "../catalog/dyes";
 import {
@@ -33,30 +33,12 @@ function always(number: number): () => number {
   return () => number;
 }
 
-/** Returns whether a value is a function, which a spec may call with nothing. */
-function isCallable(value: unknown): value is () => unknown {
-  return typeof value === "function";
-}
-
-/** Returns the design's own seeded random for a seed, which its Surprise me rolls with. */
-async function designRandom(seed: number): Promise<() => number> {
-  const random = await designCall("art/kit.mjs", "seeded", seed);
-  if (!isCallable(random)) throw new TypeError("The design has no random.");
-  return () => {
-    const next = random();
-    if (typeof next !== "number") {
-      throw new TypeError("The design's random gave no number.");
-    }
-    return next;
-  };
-}
-
 /** Returns a room the design's Surprise me rolls from what is owned, each thing written as the game writes it: a dye that is its own left out. */
 async function designRoll(
   owned: ReadonlySet<RoomThingId>,
   seed: number,
 ): Promise<Readonly<Record<string, unknown>>> {
-  const random = await designRandom(seed);
+  const random = await designSeeded(seed);
   const rolled = await designCall(
     "sketch/house.mjs",
     "randomDecor",
@@ -92,7 +74,7 @@ describe("surpriseRoom", () => {
       const design = await Promise.all(
         seeds.map((seed) => designRoll(owned, seed)),
       );
-      const randoms = await Promise.all(seeds.map(designRandom));
+      const randoms = await Promise.all(seeds.map(designSeeded));
 
       const rolled = randoms.map(
         (random) => surpriseRoom(LIT, owned, random).decor,

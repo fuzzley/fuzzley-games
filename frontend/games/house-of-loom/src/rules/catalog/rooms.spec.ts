@@ -1,5 +1,5 @@
 import { isListOf, isRecord } from "@fz/core/json";
-import { designModule, designPart } from "../../testing/design_files";
+import { designExport, designPart } from "../../testing/design_files";
 import type { Decor } from "../house/decor";
 import { ROOMS, ROOM_IDS, isRoomId } from "./rooms";
 import { ROOM_THINGS } from "./room_things";
@@ -25,7 +25,7 @@ describe("ROOM_IDS", () => {
 
 describe("ROOMS", () => {
   it("lists each room as the design does: its name, its line and how a game finds it decorated", async () => {
-    const { ROOMS: rooms } = await designModule("art/room.mjs");
+    const rooms = await designExport("art/room.mjs", "ROOMS");
     const design = isListOf(rooms, isRecord)
       ? rooms.map(({ id, name, line, decor }) => ({ id, name, line, decor }))
       : [];

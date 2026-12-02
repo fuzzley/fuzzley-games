@@ -3,7 +3,6 @@ import {
   designColors,
   designExport,
   designFiles,
-  designModule,
   designPart,
   designSeeded,
   designSounds,
@@ -90,16 +89,6 @@ describe("designView", () => {
 
   it("throws where the file has no viewBox", () => {
     expect(() => designView("sound/sprite.json")).toThrow(RangeError);
-  });
-});
-
-describe("designModule", () => {
-  it("returns what a module of the design exports, each by its name", async () => {
-    const { CHARGES } = await designModule("art/doll.mjs");
-
-    expect(CHARGES).toEqual(
-      expect.arrayContaining([expect.objectContaining({ id: "fluffy" })]),
-    );
   });
 });
 

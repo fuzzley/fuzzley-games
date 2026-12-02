@@ -1,4 +1,4 @@
-import { designModule, designPart, idsIn } from "../../testing/design_files";
+import { designExport, designPart, idsIn } from "../../testing/design_files";
 import {
   CHARGES,
   CHARGE_LEVELS,
@@ -29,7 +29,7 @@ describe("CHARGE_LEVELS", () => {
 
 describe("CHARGE_WORDS", () => {
   it("lists each charge as the design does, with its name and its line, from Sleek to Frizzy", async () => {
-    const { CHARGES: design } = await designModule("art/doll.mjs");
+    const design = await designExport("art/doll.mjs", "CHARGES");
 
     expect(CHARGES.map((name) => CHARGE_WORDS[name])).toEqual(design);
   });
