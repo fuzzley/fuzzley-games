@@ -220,6 +220,15 @@ const AT_A_PARTY: ShortLook = {
   backdrop: "party",
 };
 
+/** The look request 19, Nothing silly, arrives in. */
+const NOTHING_SILLY: ShortLook = { dye: "cocoa", hat: "partyHat" };
+
+/** Its look once a beanie replaces its party hat. */
+const SERIOUS: ShortLook = { ...NOTHING_SILLY, hat: "beanie" };
+
+/** Its look once a mustache goes on with the beanie. */
+const SILLY: ShortLook = { ...SERIOUS, face: "mustache" };
+
 /** The storyboards of the dressing room, each tap and frame as the design's script has it. */
 const STORYBOARDS: readonly Story[] = [
   {
@@ -728,6 +737,101 @@ const STORYBOARDS: readonly Story[] = [
         "A picture to keep.",
         (frame, effects) => ({ over: frame.over, flash: effects.flash }),
         { over: true, flash: 0 },
+      ),
+    ],
+  },
+  {
+    id: "it-minds",
+    taps: [
+      tap(
+        200,
+        "tile=beanie",
+        {
+          kind: "wear",
+          slot: "hat",
+          was: { id: "partyHat" },
+          is: { id: "beanie" },
+          wishes: { ticked: [0], unticked: [], minded: false },
+        },
+        NOTHING_SILLY,
+        SERIOUS,
+        { tile: TILE, judged: { granted: [true, true, false], stars: 2 } },
+      ),
+      tap(
+        2100,
+        "tile=mustache",
+        {
+          kind: "wear",
+          slot: "face",
+          was: undefined,
+          is: { id: "mustache" },
+          wishes: { ticked: [], unticked: [0], minded: true },
+        },
+        SERIOUS,
+        SILLY,
+        { tile: TILE, judged: { granted: [false, true, false], stars: 1 } },
+      ),
+      tap(
+        3400,
+        "undo",
+        {
+          kind: "look",
+          how: "undo",
+          was: lookOf(SILLY),
+          is: lookOf(SERIOUS),
+          wishes: { ticked: [0], unticked: [], minded: false },
+        },
+        SILLY,
+        SERIOUS,
+        { judged: { granted: [true, true, false], stars: 2 } },
+      ),
+    ],
+    shots: [
+      shot(
+        900,
+        "The beanie replaces it. Nothing silly: granted.",
+        (frame, _, played) => ({
+          hat: frame.look.hat?.id,
+          face: frame.face,
+          bell: sounded(played).at(-1),
+        }),
+        { hat: "beanie", face: "happy", bell: "wish-2" },
+      ),
+      shot(
+        2350,
+        "Now a mustache, which is silly.",
+        (frame) => ({ flying: flyer(frame)?.id, face: frame.face }),
+        { flying: "mustache", face: "wide" },
+      ),
+      shot(
+        2700,
+        "It frowns and shakes. The wish unticks.",
+        (frame, _, played) => ({
+          face: frame.face,
+          shaking: frame.body.turn !== 0,
+          sound: sounded(played).at(-1),
+        }),
+        { face: "cross", shaking: true, sound: "dislike" },
+      ),
+      shot(
+        3300,
+        "Nothing is taken away. The mustache stays on.",
+        (frame) => ({
+          mustache: frame.look.face?.id,
+          face: frame.face,
+          over: frame.over,
+        }),
+        { mustache: "mustache", face: "rest", over: true },
+      ),
+      shot(
+        3600,
+        "Undo, or carry on. It is your call.",
+        (frame, _, played) => ({
+          mustache: frame.look.face,
+          over: frame.over,
+          sounds: sounded(played),
+        }),
+        { mustache: undefined, over: true, sounds: ["undo"] },
       ),
     ],
   },

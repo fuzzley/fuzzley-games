@@ -1,6 +1,7 @@
 // What a change does to the wishes of the visit in play, laid over the
 // moment it plays as from when the change lands, as the sketch's change()
-// and decorate() hand it to their cheer(): the wishes it grants cheered.
+// and decorate() hand it to their cheer(): the wishes it grants cheered,
+// or, where it grants none, the first it breaks minded or sighed over.
 // Undo and Restart change the look or the room quietly, as the sketch's
 // do.
 
@@ -13,6 +14,7 @@ import type { FeelTuning } from "../feel";
 import type { Motion } from "../less_motion";
 import type { Moment } from "../moment";
 import { cheered } from "./cheer";
+import { minded, sighed } from "./minds";
 
 /** Describes a change that may grant or break a visit's wishes. */
 export type WishChange = Extract<Change, { readonly wishes: WishTurn }>;
@@ -27,8 +29,10 @@ const FLAT_SPOTS: ReadonlySet<SpotId> = new Set<SpotId>([
 /**
  * Returns the moment a tap's change plays as with what it did to the
  * wishes of the visit in play laid over it, in a motion: the wishes it
- * grants cheered. A change with no wishes, or one that plays quietly, as
- * Undo and Restart do, or with no visit in play, is left as it is.
+ * grants cheered, or, where it grants none, the visitor minding the first
+ * it breaks, or sighing over it where it doesn't mind. A change with no
+ * wishes, or one that plays quietly, as Undo and Restart do, or with no
+ * visit in play, is left as it is.
  */
 export function withWishes(
   moment: Moment,
@@ -41,15 +45,15 @@ export function withWishes(
   if (!("wishes" in change) || isQuiet(change) || judged === undefined) {
     return moment;
   }
+  const { ticked, unticked } = change.wishes;
   const landedMs = landsAt(change, moment, stage, feel, motion);
-  return cheered(
-    moment,
-    change.wishes.ticked.length,
-    judged,
-    landedMs,
-    feel,
-    motion,
-  );
+  if (ticked.length > 0) {
+    return cheered(moment, ticked.length, judged, landedMs, feel, motion);
+  }
+  if (change.wishes.minded) {
+    return minded(moment, landedMs, feel, motion);
+  }
+  return unticked.length > 0 ? sighed(moment, landedMs, feel) : moment;
 }
 
 /** Returns whether a change plays with its wishes silent: Undo, and Restart, of a look or a room. */

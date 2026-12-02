@@ -351,6 +351,16 @@ const PICTURE = designPart(
 /** The sketch's ring(), which draws a ring widening. */
 const RING = designPart("sketch/room/motion.mjs", "export function ring(", "}");
 
+/** The sketch's dislike(), which plays a thing a visitor won't have. */
+const DISLIKE = designPart(
+  "sketch/room/motion.mjs",
+  "export function dislike(",
+  "}",
+);
+
+/** What the sketch's dislike() writes of the fuzzball's shake. */
+const DISLIKE_SHAKE = `tilt: ${FEEL.dislikeTurn} * Math.sin((2 * Math.PI * ms) / ${FEEL.dislikeSwingMs}) * fade,`;
+
 /** The sketch's wish(), which plays a wish granted. */
 const WISH = designPart("sketch/room/motion.mjs", "export function wish(", "}");
 
@@ -716,6 +726,9 @@ const PLAYED = {
     SURPRISE_PLAYS,
     `lands: FEEL.poof + ${FEEL.surpriseLandsMs},`,
   ],
+  mindAfterMs: [CHEER, `at: landed + ${FEEL.mindAfterMs},`],
+  dislikeTurn: [DISLIKE, DISLIKE_SHAKE],
+  dislikeSwingMs: [DISLIKE, DISLIKE_SHAKE],
   tuftSpeedFrom: [
     FLUFF,
     `speed * (${FEEL.tuftSpeedFrom} + rand() * ${FEEL.tuftSpeedSpread}),`,

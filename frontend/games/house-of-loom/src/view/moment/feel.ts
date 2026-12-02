@@ -107,10 +107,16 @@ export interface FeelTuning {
   readonly ringTo: number;
   /** How long a ring takes to widen and fade. */
   readonly ringMs: number;
-  /** How far into a charge stepped, in its springs, the fur has reached its new level, which the wishes it grants are cheered from. */
+  /** How far into a charge stepped, in its springs, the fur has reached its new level, which the wishes it grants or breaks are played from. */
   readonly chargeLandsFor: number;
-  /** How long after Surprise me shows its new look the look's things have sprung on, which the wishes it grants are cheered from. */
+  /** How long after Surprise me shows its new look the look's things have sprung on, which the wishes it grants or breaks are played from. */
   readonly surpriseLandsMs: number;
+  /** How long after a change lands a visitor minds the wish it breaks. */
+  readonly mindAfterMs: number;
+  /** How far the fuzzball turns each way as it shakes at a thing it won't wear, in degrees, which dies away. */
+  readonly dislikeTurn: number;
+  /** How long a whole swing of its shake takes. */
+  readonly dislikeSwingMs: number;
   /** How long a fuzzball at rest takes to breathe in and out. */
   readonly breathMs: number;
   /** How far apart a fuzzball at rest blinks. */
@@ -533,6 +539,9 @@ export const FEEL: FeelTuning = {
   ringMs: 320,
   chargeLandsFor: 0.5,
   surpriseLandsMs: 420,
+  mindAfterMs: 120,
+  dislikeTurn: 7,
+  dislikeSwingMs: 180,
   breathMs: 3200,
   blinkEveryMs: 4600,
   dropMs: 190,

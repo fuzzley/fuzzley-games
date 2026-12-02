@@ -371,6 +371,49 @@ describe("withWishes", () => {
   });
 });
 
+describe("withWishes, of a wish broken", () => {
+  const stage = tapOn({}, { face: "mustache" }, { tile: TILE, judged: ONE });
+  const mustache = {
+    kind: "wear",
+    slot: "face",
+    was: undefined,
+    is: { id: "mustache" },
+  } as const;
+
+  it("minds the first wish a change breaks where the visitor minds it", () => {
+    const change: Change = {
+      ...mustache,
+      wishes: { ticked: [], unticked: [0], minded: true },
+    };
+
+    expect(
+      soundsOf(withWishes(LANDS_AT_330, change, stage, FEEL, "full")),
+    ).toEqual(["dislike@450"]);
+  });
+
+  it("sighs over a wish broken as the change lands where the visitor doesn't mind", () => {
+    const change: Change = {
+      ...mustache,
+      wishes: { ticked: [], unticked: [0], minded: false },
+    };
+
+    expect(
+      soundsOf(withWishes(LANDS_AT_330, change, stage, FEEL, "full")),
+    ).toEqual(["wish-off@330"]);
+  });
+
+  it("cheers the wish a change grants, though it breaks another", () => {
+    const change: Change = {
+      ...mustache,
+      wishes: { ticked: [0], unticked: [1], minded: false },
+    };
+
+    expect(
+      soundsOf(withWishes(LANDS_AT_330, change, stage, FEEL, "full")),
+    ).toEqual(["wish-1@530"]);
+  });
+});
+
 describe("landsAt", () => {
   it.each(LANDS)(
     "lands $name $atMs after the tap, its moment showing it at 123",
