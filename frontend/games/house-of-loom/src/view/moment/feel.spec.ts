@@ -303,6 +303,66 @@ const PULSE = designPart("sketch/room/game.mjs", "function pulse(", "}");
 /** What the sketch's pulse() writes of how a thing dyed swells. */
 const DYED_SWELL = `const swell = { scale: 1 + ${FEEL.dyedSwell} * motion.wobble(ms / ${FEEL.dyedMs}) };`;
 
+/** The sketch's surprise(), which plays a whole look changed at once. */
+const SURPRISE = designPart(
+  "sketch/room/motion.mjs",
+  "export function surprise(",
+  "}",
+);
+
+/** What the sketch's surprise() writes of its cloud of fluff. */
+const POOF_CLOUD = `fluff(${FEEL.poofSeed}, ms - ${FEEL.poofCloudAtMs}, [0, 0], [FUR], {
+    count: ${FEEL.poofTufts},
+    speed: ${FEEL.poofSpeed},
+    life: ${FEEL.poofCloudMs},`;
+
+/** What the sketch's surprise() writes of how a thing of the new look springs on. */
+const ARRIVING = `: { scale: ${FEEL.arriveFrom} + ${1 - FEEL.arriveFrom} * settle(t), alpha: clamp01(t * ${FEEL.arriveFadeIn}) };`;
+
+/** What the sketch's surprise() writes of the eyes as a new look lands. */
+const SURPRISE_FACE = `face: since < ${FEEL.surpriseBlinkMs} ? "blink" : since < ${FEEL.surpriseHappyUntilMs} ? "happy" : "rest",`;
+
+/** The sketch's act() for Restart, which plays it as surprise() for a while. */
+const RESTART = designPart(
+  "sketch/room/game.mjs",
+  '    case "restart": {',
+  "    }",
+);
+
+/** The sketch's hop(), which plays a hop at a tap. */
+const HOP = designPart("sketch/room/game.mjs", "function hop(", "}");
+
+/** The sketch's refusal(), which plays a shake of the head at a tap that does nothing. */
+const REFUSAL = designPart("sketch/room/game.mjs", "function refusal(", "}");
+
+/** What the sketch's refusal() writes of the head shaking. */
+const HEAD_SHAKE = `tilt: ${FEEL.refusalTurn} * Math.sin(ms / ${FEEL.refusalRadianMs}) * Math.max(0, 1 - ms / ${FEEL.refusalMs}),`;
+
+/** The sketch's picture(), which plays a picture taken. */
+const PICTURE = designPart(
+  "sketch/room/motion.mjs",
+  "export function picture(",
+  "}",
+);
+
+/** The sketch's ring(), which draws a ring widening. */
+const RING = designPart("sketch/room/motion.mjs", "export function ring(", "}");
+
+/** What the sketch's ring() writes of how thick and strong a ring is. */
+const RING_STROKE = `stroke-width="\${r1(${FEEL.ringWidth} * (1 - t) + ${FEEL.ringWidthLeast})}" opacity="\${r1((1 - t) * ${Math.round(FEEL.ringOpacity * 100)}) / 100}"`;
+
+/** What the sketch's crackle() writes of a crackle's sparks' angles. */
+const CRACKLE_ANGLES = `for (const a of [${FEEL.crackleFirstAt}, ${FEEL.crackleSecondAt}, ${FEEL.crackleThirdAt}]) {`;
+
+/** What the sketch's crackle() writes of a spark's start. */
+const CRACKLE_NEAR = `polar(${FEEL.crackleNear} + ${FEEL.crackleNearGrows} * t, a);`;
+
+/** What the sketch's crackle() writes of a spark's bend. */
+const CRACKLE_MID = `polar(${FEEL.crackleMid} + ${FEEL.crackleMidGrows} * t, a + ${FEEL.crackleBend});`;
+
+/** What the sketch's crackle() writes of a spark's end. */
+const CRACKLE_FAR = `polar(${FEEL.crackleFar} + ${FEEL.crackleFarGrows} * t, a - ${FEEL.crackleBendBack});`;
+
 /** What the sketch's tint(), answer() or another of its motion's functions writes with each number of the feel it plays, among them every number the design's table leaves to it. */
 const PLAYED = {
   tintSwell: [
@@ -556,6 +616,119 @@ const PLAYED = {
   ],
   dyedSwell: [PULSE, DYED_SWELL],
   dyedMs: [PULSE, DYED_SWELL],
+  poofSquash: [SURPRISE, `squash: 1 - ${FEEL.poofSquash} * f,`],
+  poofShrink: [
+    SURPRISE,
+    `const away = { scale: 1 - ${FEEL.poofShrink} * f, alpha: 1 - f };`,
+  ],
+  poofCloudAtMs: [SURPRISE, POOF_CLOUD],
+  poofTufts: [SURPRISE, POOF_CLOUD],
+  poofSpeed: [SURPRISE, POOF_CLOUD],
+  poofCloudMs: [SURPRISE, POOF_CLOUD],
+  poofSeed: [SURPRISE, POOF_CLOUD],
+  arriveMs: [
+    SURPRISE,
+    `const t = (since - order * ${FEEL.surpriseGapMs}) / ${FEEL.arriveMs};`,
+  ],
+  arriveFrom: [SURPRISE, ARRIVING],
+  arriveFadeIn: [SURPRISE, ARRIVING],
+  surpriseChargeDrop: [
+    SURPRISE,
+    `Math.max(0, after.charge - ${FEEL.surpriseChargeDrop}),`,
+  ],
+  surpriseSquash: [
+    SURPRISE,
+    `squash: 1 + ${FEEL.surpriseSquash} * wobble(since / ${FEEL.surpriseWobbleMs}),`,
+  ],
+  surpriseWobbleMs: [
+    SURPRISE,
+    `squash: 1 + ${FEEL.surpriseSquash} * wobble(since / ${FEEL.surpriseWobbleMs}),`,
+  ],
+  surpriseBlinkMs: [SURPRISE, SURPRISE_FACE],
+  surpriseHappyUntilMs: [SURPRISE, SURPRISE_FACE],
+  hopLift: [
+    HOP,
+    `pose: { lift: ${FEEL.hopLift} * t * (1 - t), face: t < 1 ? "happy" : "rest" },`,
+  ],
+  refusalTurn: [REFUSAL, HEAD_SHAKE],
+  refusalRadianMs: [REFUSAL, HEAD_SHAKE],
+  refusalMs: [REFUSAL, HEAD_SHAKE],
+  refusalBlinkMs: [
+    HOLD_STARTS,
+    `play(game, now, ${FEEL.refusalBlinkMs}, refusal(before));`,
+  ],
+  pictureHappyMs: [
+    PICTURE,
+    `pose: { face: ms < ${FEEL.pictureHappyMs} ? "happy" : "rest" },`,
+  ],
+  tuftSpeedFrom: [
+    FLUFF,
+    `speed * (${FEEL.tuftSpeedFrom} + rand() * ${FEEL.tuftSpeedSpread}),`,
+  ],
+  tuftSpeedSpread: [
+    FLUFF,
+    `speed * (${FEEL.tuftSpeedFrom} + rand() * ${FEEL.tuftSpeedSpread}),`,
+  ],
+  tuftReachPower: [
+    FLUFF,
+    `const reach = 1 - (1 - t) ** ${FEEL.tuftReachPower};`,
+  ],
+  tuftFall: [
+    FLUFF,
+    `const y = from[1] + vy * reach - up * reach + ${FEEL.tuftFall} * t * t;`,
+  ],
+  tuftSpin: [
+    FLUFF,
+    `const turn = rand() * 360 + t * ${FEEL.tuftSpin} * (rand() - 0.5);`,
+  ],
+  tuftLength: [
+    FLUFF,
+    `const length = ${FEEL.tuftLength} + rand() * ${FEEL.tuftLonger};`,
+  ],
+  tuftLonger: [
+    FLUFF,
+    `const length = ${FEEL.tuftLength} + rand() * ${FEEL.tuftLonger};`,
+  ],
+  tuftWidth: [FLUFF, `${FEEL.tuftWidth} + rand() * ${FEEL.tuftWider},`],
+  tuftWider: [FLUFF, `${FEEL.tuftWidth} + rand() * ${FEEL.tuftWider},`],
+  tuftFadeFrom: [
+    FLUFF,
+    `const alpha = t < ${FEEL.tuftFadeFrom} ? 1 : 1 - (t - ${FEEL.tuftFadeFrom}) / ${(1 - FEEL.tuftFadeFrom).toFixed(2)};`,
+  ],
+  ringWidth: [RING, RING_STROKE],
+  ringWidthLeast: [RING, RING_STROKE],
+  ringOpacity: [RING, RING_STROKE],
+  crackleFirstAt: [CRACKLE, CRACKLE_ANGLES],
+  crackleSecondAt: [CRACKLE, CRACKLE_ANGLES],
+  crackleThirdAt: [CRACKLE, CRACKLE_ANGLES],
+  crackleNear: [CRACKLE, CRACKLE_NEAR],
+  crackleNearGrows: [CRACKLE, CRACKLE_NEAR],
+  crackleMid: [CRACKLE, CRACKLE_MID],
+  crackleMidGrows: [CRACKLE, CRACKLE_MID],
+  crackleBend: [CRACKLE, CRACKLE_MID],
+  crackleFar: [CRACKLE, CRACKLE_FAR],
+  crackleFarGrows: [CRACKLE, CRACKLE_FAR],
+  crackleBendBack: [CRACKLE, CRACKLE_FAR],
+  crackleWidth: [
+    CRACKLE,
+    `return stroke(d.trim(), color, ${FEEL.crackleWidth}, `,
+  ],
+  sparksFlickerMs: [
+    CHARGE,
+    `sparkTurn: Math.floor(ms / ${FEEL.sparksFlickerMs}) * ${FEEL.sparksFlickerTurn},`,
+  ],
+  sparksRestFlickerMs: [
+    IDLE,
+    `sparkTurn: Math.floor(ms / ${FEEL.sparksRestFlickerMs}) * ${FEEL.sparksFlickerTurn},`,
+  ],
+  madeOverHappyUntilMs: [
+    RESTART,
+    `length: FEEL.poof + ${FEEL.madeOverHappyUntilMs},`,
+  ],
+  sparksFlickerTurn: [
+    CHARGE,
+    `sparkTurn: Math.floor(ms / ${FEEL.sparksFlickerMs}) * ${FEEL.sparksFlickerTurn},`,
+  ],
 } as const satisfies Readonly<Record<SketchAlone, readonly [string, string]>> &
   Partial<Readonly<Record<keyof FeelTuning, readonly [string, string]>>>;
 

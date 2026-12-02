@@ -10,7 +10,9 @@ import { cutMoment } from "./dressing/cut";
 import { dyedMoment, soakMoment } from "./dressing/dye";
 import { holdMoment } from "./dressing/hold";
 import { shakeMoment } from "./dressing/shake";
+import { surpriseMoment } from "./dressing/surprise";
 import { takeOffMoment } from "./dressing/take_off";
+import { hopMoment, pictureMoment, refusalMoment } from "./dressing/taps";
 import { wearMoment, wornAtOnce } from "./dressing/wear";
 import type { FeelTuning } from "./feel";
 import type { Moment } from "./moment";
@@ -81,13 +83,25 @@ export function momentOf(
       return stage.held === undefined || motion === "less"
         ? stillMoment(stage.is, feel)
         : letGoMoment(stage.held, stage, feel);
-    case "backdrop":
     case "look":
+      return change.how === "undo" || motion === "less"
+        ? stillMoment(stage.is, feel)
+        : surpriseMoment(change.how, stage, feel);
     case "hop":
+      return motion === "full"
+        ? hopMoment(stage, feel)
+        : stillMoment(stage.is, feel);
+    case "refused":
+      return change.refusal.why === "albumFull" || motion === "less"
+        ? stillMoment(stage.is, feel)
+        : refusalMoment(stage, feel);
     case "picture":
+      return motion === "full"
+        ? pictureMoment(stage, feel)
+        : stillMoment(stage.is, feel);
+    case "backdrop":
     case "kept":
     case "shelf":
-    case "refused":
     case "place":
     case "tint":
     case "decor":

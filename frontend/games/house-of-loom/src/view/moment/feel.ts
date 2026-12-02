@@ -349,6 +349,106 @@ export interface FeelTuning {
   readonly dyedSwell: number;
   /** How long a thing worn, or a clinger, wobbles as it is dyed. */
   readonly dyedMs: number;
+  /** How far the fur squashes as everything puffs away. */
+  readonly poofSquash: number;
+  /** How far everything worn shrinks as it puffs away, as a share of its size. */
+  readonly poofShrink: number;
+  /** How long after the tap the cloud of fluff a look puffs away in flies. */
+  readonly poofCloudAtMs: number;
+  /** How many tufts the cloud of fluff a look puffs away in holds. */
+  readonly poofTufts: number;
+  /** How far the cloud's tufts fly. */
+  readonly poofSpeed: number;
+  /** How long the cloud's tufts take to fall and fade. */
+  readonly poofCloudMs: number;
+  /** The seed the cloud's tufts are scattered from. */
+  readonly poofSeed: number;
+  /** How long each thing of a new look takes to spring on, and its charge to spring up. */
+  readonly arriveMs: number;
+  /** How large each thing of a new look starts, as a share of its size. */
+  readonly arriveFrom: number;
+  /** How many times faster a thing of a new look shows than it springs on. */
+  readonly arriveFadeIn: number;
+  /** How far below its charge a new look's fur springs up from. */
+  readonly surpriseChargeDrop: number;
+  /** How far the fur wobbles as a new look lands. */
+  readonly surpriseSquash: number;
+  /** How long the fur wobbles as a new look lands. */
+  readonly surpriseWobbleMs: number;
+  /** How long the eyes are shut as a new look lands. */
+  readonly surpriseBlinkMs: number;
+  /** How long after a new look lands the eyes are happy until. */
+  readonly surpriseHappyUntilMs: number;
+  /** How far a hop at a tap lifts the fuzzball, four times as high as it rises. */
+  readonly hopLift: number;
+  /** How far the fuzzball shakes its head at a tap that does nothing, in degrees, which dies away. */
+  readonly refusalTurn: number;
+  /** How long its head shake takes to turn a radian. */
+  readonly refusalRadianMs: number;
+  /** How long its head shake takes to die away. */
+  readonly refusalMs: number;
+  /** How long its eyes are shut as it shakes its head. */
+  readonly refusalBlinkMs: number;
+  /** How long the eyes are happy as a picture is taken. */
+  readonly pictureHappyMs: number;
+  /** The least share of its fluff's speed a tuft flies at. */
+  readonly tuftSpeedFrom: number;
+  /** How much more of its fluff's speed a tuft may fly at. */
+  readonly tuftSpeedSpread: number;
+  /** How sharply a tuft slows as it flies, the power its way left is raised to. */
+  readonly tuftReachPower: number;
+  /** How far a tuft falls over its life. */
+  readonly tuftFall: number;
+  /** How far a tuft spins over its life at the most, in degrees. */
+  readonly tuftSpin: number;
+  /** How long a tuft is at the least. */
+  readonly tuftLength: number;
+  /** How much longer a tuft may be. */
+  readonly tuftLonger: number;
+  /** How thick a tuft is at the least. */
+  readonly tuftWidth: number;
+  /** How much thicker a tuft may be. */
+  readonly tuftWider: number;
+  /** How far through its life a tuft starts to fade. */
+  readonly tuftFadeFrom: number;
+  /** How much thicker than its thinnest a ring starts. */
+  readonly ringWidth: number;
+  /** How thick a ring is as it ends. */
+  readonly ringWidthLeast: number;
+  /** How strong a ring starts, as a share. */
+  readonly ringOpacity: number;
+  /** The angle of a crackle's first spark, in degrees clockwise from straight up. */
+  readonly crackleFirstAt: number;
+  /** The angle of a crackle's second spark. */
+  readonly crackleSecondAt: number;
+  /** The angle of a crackle's third spark. */
+  readonly crackleThirdAt: number;
+  /** How far from where it crackles a spark starts. */
+  readonly crackleNear: number;
+  /** How much farther a spark's start reaches over its life. */
+  readonly crackleNearGrows: number;
+  /** How far from where it crackles a spark bends. */
+  readonly crackleMid: number;
+  /** How much farther a spark's bend reaches over its life. */
+  readonly crackleMidGrows: number;
+  /** How far from where it crackles a spark ends. */
+  readonly crackleFar: number;
+  /** How much farther a spark's end reaches over its life. */
+  readonly crackleFarGrows: number;
+  /** How far round a spark bends, in degrees. */
+  readonly crackleBend: number;
+  /** How far back round a spark ends, in degrees. */
+  readonly crackleBendBack: number;
+  /** How thick a spark is. */
+  readonly crackleWidth: number;
+  /** How often the sparks about Frizzy fur flicker as a charge plays. */
+  readonly sparksFlickerMs: number;
+  /** How often they flicker at rest. */
+  readonly sparksRestFlickerMs: number;
+  /** How far round they turn as they flicker, in degrees. */
+  readonly sparksFlickerTurn: number;
+  /** How long after Restart's or the album's look lands the eyes are happy until, as long as the sketch plays them. */
+  readonly madeOverHappyUntilMs: number;
 }
 
 /** The feel as the design sets it, which the game plays at and the debug menu tunes from. */
@@ -522,4 +622,54 @@ export const FEEL: FeelTuning = {
   soakedBlinkUntil: 1.5,
   dyedSwell: 0.16,
   dyedMs: 260,
+  poofSquash: 0.1,
+  poofShrink: 0.5,
+  poofCloudAtMs: 40,
+  poofTufts: 16,
+  poofSpeed: 150,
+  poofCloudMs: 620,
+  poofSeed: 131,
+  arriveMs: 300,
+  arriveFrom: 0.4,
+  arriveFadeIn: 4,
+  surpriseChargeDrop: 1.2,
+  surpriseSquash: 0.06,
+  surpriseWobbleMs: 320,
+  surpriseBlinkMs: 200,
+  surpriseHappyUntilMs: 800,
+  hopLift: 56,
+  refusalTurn: 5,
+  refusalRadianMs: 28,
+  refusalMs: 260,
+  refusalBlinkMs: 300,
+  pictureHappyMs: 520,
+  tuftSpeedFrom: 0.55,
+  tuftSpeedSpread: 0.6,
+  tuftReachPower: 2.6,
+  tuftFall: 26,
+  tuftSpin: 140,
+  tuftLength: 7,
+  tuftLonger: 7,
+  tuftWidth: 5,
+  tuftWider: 2.5,
+  tuftFadeFrom: 0.55,
+  ringWidth: 4,
+  ringWidthLeast: 1,
+  ringOpacity: 0.7,
+  crackleFirstAt: -70,
+  crackleSecondAt: 30,
+  crackleThirdAt: 150,
+  crackleNear: 14,
+  crackleNearGrows: 10,
+  crackleMid: 20,
+  crackleMidGrows: 12,
+  crackleFar: 27,
+  crackleFarGrows: 14,
+  crackleBend: 14,
+  crackleBendBack: 6,
+  crackleWidth: 3,
+  sparksFlickerMs: 60,
+  sparksRestFlickerMs: 120,
+  sparksFlickerTurn: 37,
+  madeOverHappyUntilMs: 700,
 };

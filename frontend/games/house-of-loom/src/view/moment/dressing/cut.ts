@@ -7,9 +7,7 @@ import { MomentDraft, type StageAtTap } from "../build";
 import { eased } from "../easing";
 import type { FeelTuning } from "../feel";
 import type { Moment } from "../moment";
-
-/** The angles trimmings fly between, in degrees clockwise from straight up: every way. */
-const EVERY_WAY = [0, 360] as const;
+import { EVERY_WAY } from "./places";
 
 /** Returns the moment the fur is given a new cut in. */
 export function cutMoment(stage: StageAtTap, feel: FeelTuning): Moment {

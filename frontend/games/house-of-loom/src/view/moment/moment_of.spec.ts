@@ -1,5 +1,5 @@
 import { itemAt } from "@fz/core/records";
-import type { DyedPart } from "../../rules/game/change";
+import type { AllAtOnce, DyedPart } from "../../rules/game/change";
 import { lookOf } from "../../testing/looks";
 import { NO_WISHES, tapOn } from "../../testing/taps";
 import { FEEL } from "./feel";
@@ -368,6 +368,115 @@ describe("momentOf", () => {
       );
 
       expect(moment.untilMs).toBe(0);
+    });
+  });
+
+  describe("a whole look changed at once", () => {
+    const stage = tapOn({ hat: "beanie" }, { hat: "crown" });
+
+    /** Returns the change of the look made over in a way. */
+    function madeOver(how: AllAtOnce) {
+      return {
+        kind: "look",
+        how,
+        was: stage.was.look,
+        is: stage.is.look,
+        wishes: NO_WISHES,
+      } as const;
+    }
+
+    it.each(["surprise", "restart", "album"] as const)(
+      "puffs the old look away and lands the new one for %s in Full motion",
+      (how) => {
+        expect(
+          momentOf(madeOver(how), stage, FEEL, "full").shows.at(-1)?.atMs,
+        ).toBe(FEEL.poofMs);
+      },
+    );
+
+    it("keeps the eyes happy a shorter while for Restart than for Surprise me", () => {
+      const restart = momentOf(madeOver("restart"), stage, FEEL, "full");
+      const surprise = momentOf(madeOver("surprise"), stage, FEEL, "full");
+
+      expect(restart.untilMs).toBeLessThan(surprise.untilMs);
+    });
+
+    it("steps back at once for Undo", () => {
+      expect(momentOf(madeOver("undo"), stage, FEEL, "full").untilMs).toBe(0);
+    });
+
+    it("changes at once with Less motion", () => {
+      expect(momentOf(madeOver("surprise"), stage, FEEL, "less").untilMs).toBe(
+        0,
+      );
+    });
+  });
+
+  describe("a hop", () => {
+    it("hops in Full motion", () => {
+      expect(
+        momentOf({ kind: "hop" }, tapOn({}, {}), FEEL, "full").faces,
+      ).toContainEqual({ atMs: 0, face: "happy" });
+    });
+
+    it("plays nothing with Less motion", () => {
+      expect(
+        momentOf({ kind: "hop" }, tapOn({}, {}), FEEL, "less").untilMs,
+      ).toBe(0);
+    });
+  });
+
+  describe("a refusal", () => {
+    it.each([
+      { why: "locked" },
+      { why: "kept", kept: "fur" },
+      { why: "clingersFull" },
+    ] as const)("shakes the head at a tap refused as $why", (refusal) => {
+      const moment = momentOf(
+        { kind: "refused", refusal },
+        tapOn({}, {}),
+        FEEL,
+        "full",
+      );
+
+      expect(moment.faces[0]).toEqual({ atMs: 0, face: "blink" });
+      expect(sampleAt(moment, 20, frameFor()).body.turn).not.toBe(0);
+    });
+
+    it("plays nothing as the album is full", () => {
+      expect(
+        momentOf(
+          { kind: "refused", refusal: { why: "albumFull" } },
+          tapOn({}, {}),
+          FEEL,
+          "full",
+        ).untilMs,
+      ).toBe(0);
+    });
+
+    it("plays nothing with Less motion", () => {
+      expect(
+        momentOf(
+          { kind: "refused", refusal: { why: "locked" } },
+          tapOn({}, {}),
+          FEEL,
+          "less",
+        ).untilMs,
+      ).toBe(0);
+    });
+  });
+
+  describe("a picture", () => {
+    it("flashes in Full motion", () => {
+      expect(
+        momentOf({ kind: "picture" }, tapOn({}, {}), FEEL, "full").effects,
+      ).toEqual([{ kind: "flash", atMs: 0, lifeMs: FEEL.flashMs }]);
+    });
+
+    it("plays nothing with Less motion", () => {
+      expect(
+        momentOf({ kind: "picture" }, tapOn({}, {}), FEEL, "less").untilMs,
+      ).toBe(0);
     });
   });
 
