@@ -7,8 +7,8 @@ import type { Visit } from "../../rules/visits/visit";
 import { visitLine } from "./visit_words";
 
 /** Returns the line over a visit's result's title, its kind, number and name: "Request 3: Beach day". */
-export function resultLine(visit: Visit, number: number): string {
-  return `${visitLine(visit, number)}: ${visit.name}`;
+export function resultLine(visit: Visit): string {
+  return `${visitLine(visit)}: ${visit.name}`;
 }
 
 /** What is said over a gift woven for a visit that didn't have every wish granted (decision 50). */

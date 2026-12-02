@@ -3,7 +3,7 @@ import { resultLine, thanksOf } from "./result_words";
 
 describe("resultLine", () => {
   it("says a visit by its kind, number and name, over its result", () => {
-    expect(resultLine(visitNamed("request:first-customer"), 1)).toBe(
+    expect(resultLine(visitNamed("request:first-customer"))).toBe(
       "Request 1: First customer",
     );
   });

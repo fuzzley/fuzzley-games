@@ -1,5 +1,4 @@
 import {
-  DOCUMENT,
   DestroyRef,
   type Signal,
   type ViewContainerRef,
@@ -11,7 +10,7 @@ import {
 } from "@angular/core";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { onDemand } from "@fz/ui/on_demand";
-import { PASSING_KEYS } from "../help/help_opening";
+import { goBackWhileLoading } from "../bar/back_while_loading";
 import { HouseArtService } from "../pictures/house_art.service";
 import { GameService } from "../play/game.service";
 import { LOAD_HOUSE_CARD } from "./load_house_card";
@@ -60,37 +59,10 @@ export function houseOpening(
     game.play({ kind: "unshown" });
   };
 
-  const goBack = (): void => {
+  goBackWhileLoading(bar, () => {
     if (!loading()) return;
     loading.set(false);
     game.play({ kind: "unshown" });
-  };
-  const goBackOutsideBar = ({ target }: Event): void => {
-    if (target instanceof Node && bar().contains(target)) return;
-    goBack();
-  };
-
-  const gone = new AbortController();
-  destroyRef.onDestroy(() => {
-    gone.abort();
-  });
-  const page = inject(DOCUMENT);
-  // Heard on their way down, so the key or the press then plays where the
-  // player went back to.
-  page.addEventListener(
-    "keydown",
-    (event) => {
-      if (event.key === "Escape") {
-        goBack();
-      } else if (!PASSING_KEYS.has(event.key)) {
-        goBackOutsideBar(event);
-      }
-    },
-    { capture: true, signal: gone.signal },
-  );
-  page.addEventListener("pointerdown", goBackOutsideBar, {
-    capture: true,
-    signal: gone.signal,
   });
 
   const atCard = computed(() => game.game().place.kind === "houseCard");

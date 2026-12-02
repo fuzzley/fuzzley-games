@@ -134,7 +134,7 @@ export class VisitResultSheetComponent {
     const { entry, judged } = result;
     return {
       open: result.open && shownHere(this.game.game(), entry.data),
-      line: resultLine(entry.data, entry.number),
+      line: resultLine(entry.data),
       wishes: entry.data.wishes,
       granted: judged.granted,
       lit: result.lit,

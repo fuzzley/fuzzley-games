@@ -5,20 +5,30 @@ import {
   keptNotice,
   keptWords,
   visitLine,
+  visitWord,
 } from "./visit_words";
+
+describe("visitWord", () => {
+  it.each([
+    ["request", "Request"],
+    ["guest", "Guest"],
+  ] as const)("says a %s's word before its number", (kind, word) => {
+    expect(visitWord(kind)).toBe(word);
+  });
+});
 
 describe("visitLine", () => {
   it.each([
-    ["request:first-customer", 1, "Request 1"],
-    ["guest:first-guest", 2, "Guest 2"],
-  ] as const)("says %s by its kind and number", (key, number, line) => {
-    expect(visitLine(visitNamed(key), number)).toBe(line);
+    ["request:beach-day", "Request 2"],
+    ["guest:first-guest", "Guest 1"],
+  ] as const)("says %s by its kind and number", (key, line) => {
+    expect(visitLine(visitNamed(key))).toBe(line);
   });
 });
 
 describe("endedWords", () => {
   it("says a visit ended by its kind and number", () => {
-    expect(endedWords(visitNamed("request:beach-day"), 2)).toBe(
+    expect(endedWords(visitNamed("request:beach-day"))).toBe(
       "Request 2 ended.",
     );
   });

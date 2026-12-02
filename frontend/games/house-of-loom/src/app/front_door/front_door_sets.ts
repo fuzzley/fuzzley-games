@@ -8,26 +8,21 @@ import type { Progress } from "../../rules/game/game";
 import { GUESTS } from "../../rules/visits/guests";
 import { requestsIn } from "../../rules/visits/requests";
 import { REQUEST_SETS } from "../../rules/visits/sets";
-import { type VisitKey, keyOf } from "../../rules/visits/visit";
+import { type Visit, type VisitKey, keyOf } from "../../rules/visits/visit";
 import {
   type VisitEntry,
   isVisitOpen,
   starsOf,
 } from "../../rules/visits/visits";
-
-/** The word a request's tile is read by before its number. */
-const REQUEST_WORD = "Request";
-
-/** The word a guest's tile is read by before its number. */
-const GUEST_WORD = "Guest";
+import { visitWord } from "../../view/words/visit_words";
 
 /** The name of the guests' row, under the sets of requests. */
 const GUESTS_NAME = "House guests";
 
-/** Returns a row of visits as the card lists it, by its name and the word for one of its visits, for the stars each has given. */
+/** Returns a row of visits of a kind as the card lists it, by its name, for the stars each has given. */
 function setOf(
   name: string,
-  visitWord: string,
+  kind: Visit["kind"],
   entries: readonly VisitEntry[],
   stars: Progress["stars"],
 ): VisitSet<VisitKey> {
@@ -41,7 +36,7 @@ function setOf(
   return {
     name,
     note: `${String(earned)} of ${String(visits.length * MOST_STARS)} stars`,
-    visitWord,
+    visitWord: visitWord(kind),
     visits,
   };
 }
@@ -51,11 +46,11 @@ export function requestSets(
   stars: Progress["stars"],
 ): readonly VisitSet<VisitKey>[] {
   return REQUEST_SETS.map((set) =>
-    setOf(set.name, REQUEST_WORD, requestsIn(set), stars),
+    setOf(set.name, "request", requestsIn(set), stars),
   );
 }
 
 /** Returns the guests as the front door's card lists them, under the requests, for the stars each guest has given: "House guests", "5 of 18 stars", and the guests, numbered 1 to 6, each opening once the one before has a star. */
 export function guestSet(stars: Progress["stars"]): VisitSet<VisitKey> {
-  return setOf(GUESTS_NAME, GUEST_WORD, GUESTS, stars);
+  return setOf(GUESTS_NAME, "guest", GUESTS, stars);
 }

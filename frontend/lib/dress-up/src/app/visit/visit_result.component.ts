@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from "@angular/core";
 import { DialogComponent } from "@fz/ui/dialog";
 import { IconComponent, type IconName } from "@fz/ui/icon";
-import type { Wishes } from "../../rules/wishes";
+import { MOST_STARS, type Wishes } from "../../rules/wishes";
 import type { ChipWish } from "../wishes/chip_wish";
 import { WishChipsComponent } from "../wishes/wish_chips.component";
 import type { CardButton } from "./card_button";
@@ -75,7 +75,7 @@ export class VisitResultComponent<A extends string> {
   readonly granted = input.required<Wishes<boolean>>();
 
   /** How many of the stars earned are lit: each of them unless the game counts them up. */
-  readonly lit = input(3);
+  readonly lit = input<number>(MOST_STARS);
 
   /** The gift the result shows, or null where it shows none. */
   readonly gift = input<ResultGift | null>(null);

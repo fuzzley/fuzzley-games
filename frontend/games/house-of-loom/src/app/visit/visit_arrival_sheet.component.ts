@@ -13,14 +13,13 @@ import {
   VisitArrivalComponent,
   type VisitPicture,
 } from "@fz/dress-up/app/visit";
-import type { ChipWish } from "@fz/dress-up/app/wishes";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { NOW } from "@fz/game-ui/stopwatch";
 import { visiting } from "../../rules/game/act_visits";
 import { lookWords } from "../../rules/look/look_words";
-import { keepsOf, photoOf } from "../../rules/visits/requests";
-import type { VisitEntry } from "../../rules/visits/visits";
-import { keptWords, visitLine } from "../../view/words/visit_words";
+import { photoOf } from "../../rules/visits/requests";
+import type { Visit } from "../../rules/visits/visit";
+import { visitInPlay } from "../../rules/visits/visits";
 import { DebugService } from "../debug/debug.service";
 import { HouseArtService } from "../pictures/house_art.service";
 import { GameService, type PlayedAt } from "../play/game.service";
@@ -28,22 +27,18 @@ import { StagePaletteService } from "../play/stage_palette.service";
 import { ViewKitService } from "../play/view_kit.service";
 import { sheetSide, shownHere } from "./sheet_place";
 import { SheetTimers } from "./sheet_timers";
+import { type VisitTold, visitTold } from "./visit_panel";
 
 /** Describes the sheet a visit arrives with: the visit, and whether it has risen and not yet been put away. */
 interface ArrivalSheet {
-  readonly entry: VisitEntry;
+  readonly visit: Visit;
   readonly open: boolean;
 }
 
-/** Describes the sheet a visit arrives with as the page shows it. */
-interface ShownArrival {
+/** Describes the sheet a visit arrives with as the page shows it: what the top panel tells of the visit too, which of its wishes are granted, and its photo. */
+interface ShownArrival extends VisitTold {
   readonly open: boolean;
-  readonly line: string;
-  readonly heading: string;
-  readonly says: string;
-  readonly wishes: Wishes<ChipWish>;
   readonly granted: Wishes<boolean>;
-  readonly keeps: string | null;
   readonly photo: VisitPicture | null;
 }
 
@@ -95,7 +90,7 @@ export class VisitArrivalSheetComponent {
    */
   private readonly photo = computed<VisitPicture | null>(() => {
     const sheet = this.arrival();
-    const photo = sheet?.open === true ? photoOf(sheet.entry.data) : undefined;
+    const photo = sheet?.open === true ? photoOf(sheet.visit) : undefined;
     const kit = this.views.kit();
     if (photo === undefined || kit === null) return null;
     const picture = kit.HOUSE_CARD.dressed(
@@ -113,17 +108,13 @@ export class VisitArrivalSheetComponent {
     const sheet = this.arrival();
     if (sheet === null) return null;
     const game = this.game.game();
-    const { data: visit, number } = sheet.entry;
+    const { visit } = sheet;
     const here = shownHere(game, visit);
     const judged = here ? visiting(game)?.judged : undefined;
     return {
+      ...visitTold(visit),
       open: sheet.open && here,
-      line: visitLine(visit, number),
-      heading: visit.name,
-      says: visit.says,
-      wishes: visit.wishes,
       granted: judged?.granted ?? NONE_GRANTED,
-      keeps: keptWords(keepsOf(visit)),
       photo: this.photo(),
     };
   });
@@ -153,13 +144,13 @@ export class VisitArrivalSheetComponent {
       return;
     }
     if (played.change.kind !== "begin") return;
-    const entry = visiting(this.game.game())?.entry;
-    if (entry === undefined) return;
+    const visit = visitInPlay(this.game.game())?.data;
+    if (visit === undefined) return;
     this.timers.clear();
-    this.arrival.set({ entry, open: false });
+    this.arrival.set({ visit, open: false });
     const risesMs = played.moment?.card?.fromMs ?? 0;
     this.timers.after(played.atMs + risesMs - this.now(), () => {
-      this.arrival.set({ entry, open: true });
+      this.arrival.set({ visit, open: true });
     });
   }
 }

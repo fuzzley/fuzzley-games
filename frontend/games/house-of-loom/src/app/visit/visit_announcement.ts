@@ -12,7 +12,7 @@ import { endedWords } from "../../view/words/visit_words";
 /** Returns what is said of a visit ended by a tap, which it was in play before and isn't after: "Request 2 ended.", or nothing. */
 function endedBy(was: Game, is: Game): string {
   const ended = is.visit === undefined ? visitInPlay(was) : undefined;
-  return ended === undefined ? "" : endedWords(ended.data, ended.number);
+  return ended === undefined ? "" : endedWords(ended.data);
 }
 
 /** Returns what is said of the wishes of the visit in play a change granted and broke, "A hat: granted. 1 of 3.", or nothing. */
