@@ -9,6 +9,16 @@ import { type Art, polar, pts, r1, stroke } from "./kit";
 /** Where each spark lies about the fuzzball, in degrees clockwise from straight up. */
 const SPARKS = [-58, 20, 96, 168, 236] as const satisfies readonly number[];
 
+/** The charge past which sparks crackle about the fur, and how much further it rises before they show in full, at Frizzy, as the design's dollSvg() fades them in. */
+const SPARKING = { from: 2.4, rise: 0.6 } as const;
+
+/** Returns how strong the sparks about fur at a charge are, from 0, none, below the charge they start at, to 1 at Frizzy. */
+export function sparkStrength(charge: number): number {
+  return charge > SPARKING.from
+    ? Math.min(1, (charge - SPARKING.from) / SPARKING.rise)
+    : 0;
+}
+
 /** Returns the sparks about a fuzzball, at a strength from 0, none, to 1, turned some degrees to flicker. */
 export function sparks(
   inks: Pick<ArtPalette, "spark">,

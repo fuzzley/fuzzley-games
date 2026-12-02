@@ -8,6 +8,7 @@ import {
   MOCK_STAGES,
   ON_STAGE,
   type StagePlace,
+  fuzzballGround,
   fuzzballPoint,
   stageLayout,
 } from "./stage_layout";
@@ -339,6 +340,18 @@ describe("stageLayout", () => {
       expect(wideMock(1).rounding).toBeCloseTo(30 / (1.44 * 0.9), 9);
     });
   });
+});
+
+describe("fuzzballGround", () => {
+  it.each([
+    ["dressingRoom", { scale: 0.8, drop: 0 }],
+    ["room", { scale: 0.42, drop: 38 }],
+  ] as const)(
+    "sets the fuzzball on the %s's stage as the design's stageSvg() does",
+    (place: StagePlace, ground) => {
+      expect(fuzzballGround(place)).toEqual(ground);
+    },
+  );
 });
 
 describe("fuzzballPoint", () => {

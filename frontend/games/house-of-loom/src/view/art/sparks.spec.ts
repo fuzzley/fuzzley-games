@@ -1,6 +1,6 @@
 import { designPalette, paletteForDesign } from "../../testing/design_palette";
 import { designMarks, portMarks } from "../../testing/design_svg";
-import { sparks } from "./sparks";
+import { sparkStrength, sparks } from "./sparks";
 
 describe("sparks", () => {
   it.each([
@@ -34,4 +34,20 @@ describe("sparks", () => {
   it.each([0, -0.5])("draws none at a strength of %d", (strength) => {
     expect(sparks(designPalette("dark"), strength)).toEqual([]);
   });
+});
+
+describe("sparkStrength", () => {
+  it.each([
+    [0, 0],
+    [2, 0],
+    [2.4, 0],
+    [2.7, 0.5],
+    [3, 1],
+    [3.6, 1],
+  ])(
+    "gives sparks about fur at a charge of %d a strength of %d, as the design's dollSvg() does",
+    (charge, strength) => {
+      expect(sparkStrength(charge)).toBeCloseTo(strength);
+    },
+  );
 });
