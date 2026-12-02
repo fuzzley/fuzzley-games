@@ -1013,20 +1013,21 @@ fuzzball. `research/creatures-and-precedents.md` says where each comes from.
 The sketch is the game in miniature, written for this design and bundled
 into one page. Its parts:
 
-| File                     | Is                                                                                           |
-| ------------------------ | -------------------------------------------------------------------------------------------- |
-| `sketch/rules.mjs`       | What a look is, the 31 kinds of wish for a look and the judge                                |
-| `sketch/solve.mjs`       | The wardrobe at each request, a search for the fewest changes, a random dresser              |
-| `sketch/house.mjs`       | How the rooms start, the judge for the 8 kinds of room wish, a search and a random decorator |
-| `sketch/report.mjs`      | Plays all 36 requests and the 6 guests and writes `sketch/results.md`                        |
-| `sketch/room/motion.mjs` | Every moment as a pure function of time                                                      |
-| `sketch/room/screen.mjs` | The whole screen as one SVG, and where a tap can land                                        |
-| `sketch/room/game.mjs`   | What each tap does, the moment it sets off and the sounds it cues                            |
-| `sketch/room/app.mjs`    | The page: taps, keys, sound, the picture, the save                                           |
-| `sketch/room/trim.mjs`   | The decoration: stitch, trim, wave, padded edge and weave, at 3 strengths                    |
-| `mocks/stories.mjs`      | The mocks as scripts of taps played on the game                                              |
-| `requests/liana.mjs`     | Liana's lines, and which one a game's progress calls for                                     |
-| `art/liana.mjs`          | Liana, whole and as her mark                                                                 |
+| File                     | Is                                                                                                          |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `sketch/rules.mjs`       | What a look is, the 31 kinds of wish for a look and the judge                                               |
+| `sketch/solve.mjs`       | The wardrobe at each request, a search for the fewest changes, a random dresser                             |
+| `sketch/house.mjs`       | How the rooms start, the judge for the 8 kinds of room wish, a search and a random decorator                |
+| `sketch/report.mjs`      | Plays all 36 requests and the 6 guests and writes `sketch/results.md`                                       |
+| `sketch/golden.mjs`      | The judge's answers over looks and rooms drawn at random and made at each wish's edge, for the game's judge |
+| `sketch/room/motion.mjs` | Every moment as a pure function of time                                                                     |
+| `sketch/room/screen.mjs` | The whole screen as one SVG, and where a tap can land                                                       |
+| `sketch/room/game.mjs`   | What each tap does, the moment it sets off and the sounds it cues                                           |
+| `sketch/room/app.mjs`    | The page: taps, keys, sound, the picture, the save                                                          |
+| `sketch/room/trim.mjs`   | The decoration: stitch, trim, wave, padded edge and weave, at 3 strengths                                   |
+| `mocks/stories.mjs`      | The mocks as scripts of taps played on the game                                                             |
+| `requests/liana.mjs`     | Liana's lines, and which one a game's progress calls for                                                    |
+| `art/liana.mjs`          | Liana, whole and as her mark                                                                                |
 
 Because the mocks are the game played by a script, a screen, a storyboard
 frame, a clip and the page all show the same thing.
@@ -1328,6 +1329,7 @@ node docs/fuzz-dress-up/sound/make-sounds.mjs     # sounds, sprite, reels, measu
 node docs/fuzz-dress-up/art/make-art.mjs          # sheets and SVG files
 node docs/fuzz-dress-up/requests/build.mjs        # requests and guests as JSON and words
 node docs/fuzz-dress-up/sketch/report.mjs         # plays requests and guests, writes results.md
+node docs/fuzz-dress-up/sketch/golden.mjs         # the judge's answers the game's judge is held to
 node docs/fuzz-dress-up/sketch/build-page.mjs     # mocks/house-of-loom.html
 node docs/fuzz-dress-up/mocks/make-mocks.mjs      # screens, storyboards, clips
 ```
