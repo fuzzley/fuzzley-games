@@ -164,6 +164,8 @@ export async function designCall(
 }
 
 /** Returns whether a value is a function, which a spec may call with anything. */
-function isFunction(value: unknown): value is (...args: unknown[]) => unknown {
+export function isFunction(
+  value: unknown,
+): value is (...args: unknown[]) => unknown {
   return typeof value === "function";
 }

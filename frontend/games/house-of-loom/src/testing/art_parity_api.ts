@@ -1,15 +1,21 @@
 // What tools/art-parity.mjs holds to the design's own drawings, which it
 // loads through Vite: each drawing the port makes, by the name of the
 // design's file in docs/fuzz-dress-up/art/svg/ that draws it, in the
-// design's dark palette, or Liana in the dark mode's own colors, which are
-// its, and in the box the design's file shows.
+// design's dark palette, a thing worn in the dye the design's wardrobe
+// gives it, or Liana in the dark mode's own colors, which are its, and in
+// the box the design's file shows.
 
+import { keysOf } from "@fz/core/records";
 import { cssHex } from "@fz/phaser/color";
 import { svgOf } from "@fz/phaser/shapes";
 import { CUT_IDS } from "../rules/catalog/cuts";
-import { pictureOf } from "../view/art/drawing";
+import { type DyeId, isDyeId } from "../rules/catalog/dyes";
+import type { ThingId } from "../rules/catalog/wardrobe";
+import { type ThingDrawing, pictureOf } from "../view/art/drawing";
 import { LIANA_PICTURES } from "../view/art/liana";
 import { THING_ART } from "../view/art/things";
+import { NECK_ART } from "../view/art/wardrobe/neck";
+import { designText } from "./design_files";
 import { designPalette } from "./design_palette";
 
 /** Describes a drawing the port makes, by the name of the design's file that draws it, less its `.svg`. */
@@ -50,8 +56,51 @@ function lianaDrawings(): readonly PortDrawing[] {
   ];
 }
 
+/** The design's wardrobe, whose records name the dye each thing comes in. */
+const WARDROBE = designText("art/wardrobe.mjs");
+
+/**
+ * Returns the dye the design's wardrobe gives a thing, which its file is
+ * drawn in.
+ *
+ * @throws {RangeError} Where the wardrobe gives the thing no dye.
+ */
+function designDyeOf(id: ThingId): DyeId {
+  const dye = new RegExp(`id: "${id}",[^}]*?\\bdye: "(\\w+)"`).exec(
+    WARDROBE,
+  )?.[1];
+  if (!isDyeId(dye)) {
+    throw new RangeError(`art/wardrobe.mjs gives ${id} no dye.`);
+  }
+  return dye;
+}
+
+/** Returns each thing worn in a slot, as the design's file of it draws it, named by the slot: its part behind the fuzzball, then its part over it, in its own dye. */
+function wornDrawings<K extends ThingId>(
+  slot: string,
+  art: Readonly<Record<K, ThingDrawing>>,
+): readonly PortDrawing[] {
+  return keysOf(art).map((id) => {
+    const { view, draw, behind } = art[id];
+    const dye = PALETTE.dyes[designDyeOf(id)];
+    return {
+      name: `${slot}-${id}`,
+      svg: svgOf(
+        pictureOf(view, [
+          ...(behind?.(dye, PALETTE) ?? []),
+          ...draw(dye, PALETTE),
+        ]),
+      ),
+    };
+  });
+}
+
 /** What `tools/art-parity.mjs` holds to the design's drawings: the port's, on the design's stage. */
 export const ART_PARITY_API: ArtParityApi = {
   background: cssHex(PALETTE.well),
-  drawings: [...cutDrawings(), ...lianaDrawings()],
+  drawings: [
+    ...cutDrawings(),
+    ...lianaDrawings(),
+    ...wornDrawings("neck", NECK_ART),
+  ],
 };

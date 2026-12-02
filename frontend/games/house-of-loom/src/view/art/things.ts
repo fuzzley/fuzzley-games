@@ -11,6 +11,7 @@ import type { ThingId } from "../../rules/catalog/wardrobe";
 import { body } from "./doll";
 import { type ThingDrawing, standIn } from "./drawing";
 import { eyes } from "./eyes";
+import { NECK_ART } from "./wardrobe/neck";
 
 /** Returns a cut's drawing, as the design's file of it draws it: a fuzzball with that cut, Soft, in the dye, its eyes at rest. */
 function cutDrawing(cut: CutId): ThingDrawing {
@@ -54,15 +55,7 @@ export const THING_ART = {
   goggles: standIn([0, -8.24, 116.48]),
   eyePatch: standIn([0, -14.96, 116.48]),
   visor: standIn([0, -10.48, 116.48]),
-  scarf: standIn([0, 66, 108]),
-  bowTie: standIn([0, 46, 62]),
-  pearls: standIn([0, 54, 90]),
-  garland: standIn([0, 56, 104]),
-  bandana: standIn([0, 62, 104]),
-  medal: standIn([0, 58, 70]),
-  cape: standIn([0, 70, 150]),
-  ruff: standIn([0, 76, 110]),
-  starChain: standIn([0, 56, 84]),
+  ...NECK_ART,
   cheeks: standIn([0, 4, 80]),
   freckles: standIn([0, 4, 80]),
   lashes: standIn([0, -8, 70]),
@@ -144,15 +137,6 @@ export const STAND_INS = [
   "goggles",
   "eyePatch",
   "visor",
-  "scarf",
-  "bowTie",
-  "pearls",
-  "garland",
-  "bandana",
-  "medal",
-  "cape",
-  "ruff",
-  "starChain",
   "cheeks",
   "freckles",
   "lashes",

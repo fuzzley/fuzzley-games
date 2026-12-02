@@ -1,5 +1,14 @@
+import { standIn } from "../view/art/drawing";
 import { boxPath, disc, group, oval } from "../view/art/kit";
-import { designMarks, designSvg, marksOf, portMarks } from "./design_svg";
+import { designPalette } from "./design_palette";
+import {
+  designMarks,
+  designSvg,
+  designThingMarks,
+  marksOf,
+  portMarks,
+  thingMarks,
+} from "./design_svg";
 
 describe("marksOf", () => {
   it("reads each mark of SVG text as a line, its paint in a fixed order", () => {
@@ -98,5 +107,41 @@ describe("designMarks", () => {
     await expect(designMarks("art/kit.mjs", "r1", 1.24)).rejects.toThrow(
       TypeError,
     );
+  });
+});
+
+describe("thingMarks", () => {
+  it("reads a drawing's part over the fuzzball, and none behind it where it has none", () => {
+    const palette = designPalette("dark");
+    const drawing = standIn([0, 0, 10]);
+
+    const marks = thingMarks(drawing, palette.dyes.blue, palette);
+
+    expect(marks).toEqual({
+      over: portMarks(drawing.draw(palette.dyes.blue, palette)),
+      behind: [],
+    });
+  });
+});
+
+describe("designThingMarks", () => {
+  it("reads the marks a thing of the design's wardrobe draws over the fuzzball and behind it", async () => {
+    const marks = await designThingMarks("cape", "violet", "dark");
+
+    expect(marks).toEqual({
+      over: [
+        "path d=M-58,30 L-6,50 L-44,80 Z M58,30 L6,50 L44,80 Z fill=#b892ff stroke=#b892ff width=6",
+        "disc at=0 52 r=8 fill=#f2c53a",
+      ],
+      behind: [
+        "path d=M-70,10 C-146,52 -158,124 -132,152 Q-99,128 -66,152 Q-33,128 0,152 Q33,128 66,152 Q99,128 132,152 C158,124 146,52 70,10 Z fill=#8c73c8",
+      ],
+    });
+  });
+
+  it("reads no marks behind a thing the design draws nothing behind", async () => {
+    const marks = await designThingMarks("scarf", "coral", "dark");
+
+    expect(marks.behind).toEqual([]);
   });
 });

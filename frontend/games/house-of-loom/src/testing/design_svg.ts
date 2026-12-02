@@ -3,9 +3,16 @@
 // writes, mark for mark: each path, disc, rectangle and group in its turn,
 // whatever the two documents differ in that draws nothing different.
 
+import { isRecord } from "@fz/core/json";
 import { type Painting, group, svgOf } from "@fz/phaser/shapes";
+import type { ColorMode } from "@fz/style/themes";
+import type { DyeId } from "../rules/catalog/dyes";
+import type { ThingId } from "../rules/catalog/wardrobe";
+import type { ArtPalette, DyeInks } from "../view/art/art_palette";
+import type { ThingDrawing } from "../view/art/drawing";
 import { boxPath, ovalPath } from "../view/art/kit";
-import { designCall } from "./design_files";
+import { designCall, designExport, isFunction } from "./design_files";
+import { dyeForDesign, paletteForDesign } from "./design_palette";
 
 /** Describes an element of SVG text: its tag, its attributes and what it holds. */
 interface Element {
@@ -296,4 +303,53 @@ export async function designMarks(
   ...args: readonly unknown[]
 ): Promise<readonly string[]> {
   return marksOf(`<svg>${await designSvg(path, name, ...args)}</svg>`);
+}
+
+/** Describes the marks a thing worn draws: its part over the fuzzball, and its part behind it, none where it has no such part. */
+export interface ThingMarks {
+  readonly over: readonly string[];
+  readonly behind: readonly string[];
+}
+
+/** Returns the marks a drawing of a thing worn draws in a dye, on a palette, as `svgOf()` writes them. */
+export function thingMarks(
+  drawing: ThingDrawing,
+  dye: DyeInks,
+  palette: ArtPalette,
+): ThingMarks {
+  return {
+    over: portMarks(drawing.draw(dye, palette)),
+    behind: portMarks(drawing.behind?.(dye, palette) ?? []),
+  };
+}
+
+/**
+ * Returns the marks a thing of the design's wardrobe, art/wardrobe.mjs's
+ * `ITEM`, draws over the fuzzball and behind it, in a dye of the design's
+ * own palette of a mode.
+ *
+ * @throws {TypeError} Where the wardrobe has no such thing, or a part of it
+ *   writes no SVG.
+ */
+export async function designThingMarks(
+  id: ThingId,
+  dye: DyeId,
+  mode: ColorMode,
+): Promise<ThingMarks> {
+  const things = await designExport("art/wardrobe.mjs", "ITEM");
+  const thing = isRecord(things) ? things[id] : undefined;
+  if (!isRecord(thing)) {
+    throw new TypeError(`docs/fuzz-dress-up/art/wardrobe.mjs has no ${id}.`);
+  }
+  const inks = [await dyeForDesign(dye, mode), await paletteForDesign(mode)];
+  const marks = (part: "draw" | "behind"): readonly string[] => {
+    const draw = thing[part];
+    if (draw === undefined) return [];
+    const svg = isFunction(draw) ? draw(...inks) : undefined;
+    if (typeof svg !== "string") {
+      throw new TypeError(`The design's ${id} writes no SVG to ${part}.`);
+    }
+    return marksOf(`<svg>${svg}</svg>`);
+  };
+  return { over: marks("draw"), behind: marks("behind") };
 }

@@ -2,8 +2,10 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { waitedWords, waitingWords } from "@fz/dev/queue";
 import { recordingPrinter } from "@fz/dev/script";
+import { cssHex } from "@fz/phaser/color";
 import { ART_PARITY_API } from "../src/testing/art_parity_api";
 import { designFiles } from "../src/testing/design_files";
+import { designPalette } from "../src/testing/design_palette";
 import {
   APART_LEVELS,
   type Apart,
@@ -159,6 +161,20 @@ describe("ART_PARITY_API", () => {
 
   it("draws them on the design's stage, its dark well", () => {
     expect(ART_PARITY_API.background).toBe("#16253f");
+  });
+
+  it("draws each thing worn in the dye the design's wardrobe gives it", () => {
+    const { dyes } = designPalette("dark");
+    const drawn = (name: string): string =>
+      ART_PARITY_API.drawings.find((drawing) => drawing.name === name)?.svg ??
+      "";
+
+    const [cape, scarf] = [drawn("neck-cape"), drawn("neck-scarf")];
+
+    expect(cape).toContain(cssHex(dyes.violet.main));
+    expect(cape).not.toContain(cssHex(dyes.coral.main));
+    expect(scarf).toContain(cssHex(dyes.coral.main));
+    expect(scarf).not.toContain(cssHex(dyes.violet.main));
   });
 });
 
