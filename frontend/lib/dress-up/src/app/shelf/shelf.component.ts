@@ -7,6 +7,7 @@ import {
   linkedSignal,
   output,
   viewChild,
+  viewChildren,
 } from "@angular/core";
 import { Grid, GridCell, GridCellWidget, GridRow } from "@angular/aria/grid";
 import { Tab, TabList, Tabs } from "@angular/aria/tabs";
@@ -216,6 +217,9 @@ export class ShelfComponent<P extends string, T extends string> {
 
   private readonly tabList = viewChild.required("tabList", { read: TabList });
 
+  /** The page's tiles, each the widget in a cell of the grid. */
+  private readonly tileWidgets = viewChildren(GridCellWidget);
+
   /** The open tab's parts' tab list, which a part chosen is the only one to read: there is one while the open tab has several parts. */
   private readonly partList = viewChild.required("partList", {
     read: TabList,
@@ -325,6 +329,21 @@ export class ShelfComponent<P extends string, T extends string> {
       })),
     };
   });
+
+  /**
+   * Moves the focus to the page's tiles, on the one the grid's single stop
+   * in the tab order rests on, for a game whose control over the tiles
+   * leaves the page with the focus on it.
+   *
+   * Call it while the shelf shows the tiles to focus: the grid sets its
+   * stop as it renders, so in the handler that opens another part or page
+   * it focuses a tile about to leave, or none.
+   */
+  focusTiles(): void {
+    this.tileWidgets()
+      .find((widget) => widget.active())
+      ?.element.focus();
+  }
 
   /** Asks for the first part of the tab Angular Aria's tab list chose, where it isn't open. */
   protected chooseTab(key: string | undefined): void {

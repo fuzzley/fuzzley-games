@@ -1,4 +1,4 @@
-import { Component, computed, signal } from "@angular/core";
+import { Component, computed, signal, viewChild } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
@@ -110,6 +110,7 @@ function cakeTiles(
   `,
 })
 class ShelfHostComponent {
+  readonly shelf = viewChild.required(ShelfComponent);
   readonly tabs = CAKE_TABS;
   readonly part = signal<CakeThingSlot>("topper");
   readonly cake = signal(PLAIN_CAKE);
@@ -396,6 +397,31 @@ describe("ShelfComponent", () => {
           .getAllByRole("button")
           .map((each) => each.getAttribute("tabindex")),
       ).toEqual(["0", "-1", "-1", "-1"]);
+    });
+
+    it("takes the focus on the first tile as the game asks, where no tile has had it", async () => {
+      const { host } = await renderShelf("decorations", {
+        columns: 2,
+        rows: 2,
+      });
+
+      host.shelf().focusTiles();
+
+      expect(tile("Rose")).toHaveFocus();
+    });
+
+    it("takes the focus on the tile the grid's stop rests on as the game asks", async () => {
+      const { host, user } = await renderShelf("decorations", {
+        columns: 2,
+        rows: 2,
+      });
+      tile("Rose").focus();
+      await user.keyboard("{ArrowRight}");
+      tile("Leaf").blur();
+
+      host.shelf().focusTiles();
+
+      expect(tile("Leaf")).toHaveFocus();
     });
 
     it("moves along a row and on to the next on the right arrow", async () => {
