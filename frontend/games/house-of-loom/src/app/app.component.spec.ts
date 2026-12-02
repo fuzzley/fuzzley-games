@@ -95,6 +95,44 @@ describe("AppComponent", () => {
     }).toEqual(TestBed.inject(StagePaletteService).felt());
   });
 
+  describe("the stage's keys", () => {
+    it("play on the fuzzball, which has the focus as the page loads", async () => {
+      await renderApp();
+
+      await userEvent.keyboard("c");
+
+      expect(TestBed.inject(GameService).game().look.charge).toBe(2);
+    });
+
+    it("play still after a press on the panel's words, which keeps the focus in the room", async () => {
+      await renderApp();
+      await userEvent.click(
+        screen.getByRole("heading", { level: 2, name: "Anything goes" }),
+      );
+
+      await userEvent.keyboard("c");
+
+      expect(TestBed.inject(GameService).game().look.charge).toBe(2);
+    });
+
+    it("play once for a key held down", async () => {
+      await renderApp();
+
+      await userEvent.keyboard("{c>3/}");
+
+      expect(TestBed.inject(GameService).game().look.charge).toBe(2);
+    });
+
+    it("play nothing while the focus is in the bar", async () => {
+      await renderApp();
+      screen.getByRole("button", { name: "Sound" }).focus();
+
+      await userEvent.keyboard("c");
+
+      expect(TestBed.inject(GameService).game().look.charge).toBe(1);
+    });
+  });
+
   it("turns the sound off at Sound", async () => {
     await renderApp();
 

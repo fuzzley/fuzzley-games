@@ -1,22 +1,26 @@
-import { Component, inject } from "@angular/core";
+import { Component, type ElementRef, inject, viewChild } from "@angular/core";
 import { BugReportDialogComponent } from "@fz/game-ui/bug_report";
+import { PlayRoomDirective } from "@fz/game-ui/play_room";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { AnnouncerComponent } from "@fz/ui/announcer";
 import { ConfirmDialogComponent } from "@fz/ui/confirm";
 import { BarComponent } from "./bar/bar.component";
 import { FeltClothDirective } from "./panel/felt_cloth.directive";
 import { PanelComponent } from "./panel/panel.component";
+import { GameService } from "./play/game.service";
 import { SavedGameService } from "./play/saved_game.service";
 import { SettingsService } from "./play/settings.service";
 import { StagePaletteService } from "./play/stage_palette.service";
 import { StageComponent } from "./stage/stage.component";
+import { stageTapOf } from "./stage/stage_keys";
 
 /**
  * Shows the game: the top panel and the stage on the cloth of the page,
  * sewn in the thread of the fuzzball's dye, and the bar with Liana's mark
  * and the game's name, beside what the page holds from the start, the live
  * region that says what happens, the question asked before something is
- * lost, and the Report a bug dialog.
+ * lost, and the Report a bug dialog. The stage's keys play wherever the
+ * focus is in the room the game is played in.
  */
 @Component({
   selector: "app-root",
@@ -27,6 +31,7 @@ import { StageComponent } from "./stage/stage.component";
     ConfirmDialogComponent,
     FeltClothDirective,
     PanelComponent,
+    PlayRoomDirective,
     StageComponent,
   ],
   host: {
@@ -38,6 +43,7 @@ import { StageComponent } from "./stage/stage.component";
     "[style.--padded]": "felt()?.padded",
     "[style.--padded-main]": "felt()?.paddedMain",
     "[style.--weave]": "felt()?.weave",
+    "(keydown)": "pressKey($event)",
   },
   templateUrl: "./app.component.html",
   styleUrl: "./app.component.scss",
@@ -45,6 +51,8 @@ import { StageComponent } from "./stage/stage.component";
 export class AppComponent {
   protected readonly viewport = inject(GameViewportService);
   protected readonly settings = inject(SettingsService);
+  private readonly game = inject(GameService);
+  private readonly room = viewChild.required<ElementRef<HTMLElement>>("room");
 
   /** The colors the felt is sewn and padded in, the thread following the fuzzball's dye, or null while the view's parts load. */
   protected readonly felt = inject(StagePaletteService).felt;
@@ -53,6 +61,17 @@ export class AppComponent {
     // The saved game takes the game kept up as it is made, so it is made
     // as the page starts, before anything asks for the game.
     inject(SavedGameService);
+  }
+
+  /** Plays the tap a key pressed in the room plays on the stage, in place of what else the key would do. */
+  protected pressKey(event: KeyboardEvent): void {
+    const { target } = event;
+    if (!(target instanceof Node && this.room().nativeElement.contains(target)))
+      return;
+    const tap = stageTapOf(event);
+    if (tap === null) return;
+    event.preventDefault();
+    this.game.play(tap);
   }
 
   /** Turns the sound on or off. */

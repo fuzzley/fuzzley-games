@@ -3,7 +3,11 @@
   landmark a screen reader can jump to, under the bar.
 -->
 <main class="stage">
-  <div class="room" appFeltCloth>
+  <!--
+    The room the game is played in: the stage's keys play wherever the
+    focus is in it, and a press on what can't take the focus keeps it there.
+  -->
+  <div #room class="room" appFeltCloth fzPlayRoom>
     <app-panel class="panel" />
     <app-stage class="on-stage" />
     <!-- The shelves' room: under the stage upright, beside it on its side. -->

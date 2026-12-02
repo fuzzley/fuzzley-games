@@ -3,6 +3,7 @@ import {
   ElementRef,
   computed,
   inject,
+  signal,
   viewChild,
 } from "@angular/core";
 import {
@@ -12,6 +13,7 @@ import {
   boardHostOptions,
   canvasRoom,
 } from "@fz/phaser/canvas";
+import { refocusWhenUncovered } from "@fz/game-ui/play_room";
 import type { HostOptions } from "@fz/phaser/host";
 import { NO_INSETS } from "@fz/phaser/insets";
 import { cssRectStyle } from "@fz/phaser/layout";
@@ -47,6 +49,9 @@ const CORNER_FACES = {
 /** The id of the line that says how the fuzzball's static is charged. */
 const FUZZBALL_HINT = "fuzzball-hint";
 
+/** The runs of a game with none, a dress-up having no run to begin, so the fuzzball takes the focus only as the page loads and as the last dialog over it closes. */
+const NO_RUNS = signal(0).asReadonly();
+
 /**
  * Shows the stage: the canvas the scene draws it on, loaded by `import()`
  * with the view's parts, which takes no input of its own; a well where the
@@ -59,7 +64,9 @@ const FUZZBALL_HINT = "fuzzball-hint";
  * charging its fur until that pointer lifts, anywhere on the page; a short
  * press hops it, and a touch taken away leaves it as it was. Enter or Space
  * on it, a click with no pointer behind it, steps its static to the next
- * level.
+ * level. The fuzzball takes the focus as the page loads and as the last
+ * dialog over it closes, so the stage's keys play at once, and each button
+ * keeps the focus through the moment its tap plays.
  */
 @Component({
   selector: "app-stage",
@@ -78,6 +85,8 @@ export class StageComponent {
   private readonly palettes = inject(StagePaletteService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly canvas = viewChild.required(PhaserCanvasComponent);
+  private readonly fuzzballButton =
+    viewChild.required<ElementRef<HTMLButtonElement>>("fuzzballButton");
 
   /** The canvas the stage makes, as the host sizes it, which the stage is laid out on. */
   private readonly measured = canvasRoom();
@@ -117,22 +126,27 @@ export class StageComponent {
     };
   });
 
-  /** The buttons over the stage, each where the layout puts it, or null before the canvas is measured. */
-  protected readonly buttons = computed(() => {
+  /** The fuzzball's button: where it lies over the fuzzball, or nowhere before the canvas is measured, and the line that describes it in the dressing room. */
+  protected readonly fuzzball = computed(() => {
     const laid = this.laidOut();
-    if (laid === null) return null;
-    const canUndo = this.game.canUndo();
     const dressing = this.game.onStage().kind === "look";
     return {
-      fuzzball: cssRectStyle(laid.fuzzballBox),
+      style: laid && cssRectStyle(laid.fuzzballBox),
       describedBy: dressing ? FUZZBALL_HINT : null,
-      corners: CORNERS.map((corner) => ({
-        corner,
-        ...CORNER_FACES[corner],
-        style: cssRectStyle(laid.corners[corner].box),
-        disabled: corner === "undo" && !canUndo ? "true" : null,
-      })),
     };
+  });
+
+  /** The corner buttons, each where the layout puts it, or none before the canvas is measured. */
+  protected readonly corners = computed(() => {
+    const laid = this.laidOut();
+    if (laid === null) return [];
+    const canUndo = this.game.canUndo();
+    return CORNERS.map((corner) => ({
+      corner,
+      ...CORNER_FACES[corner],
+      style: cssRectStyle(laid.corners[corner].box),
+      disabled: corner === "undo" && !canUndo ? "true" : null,
+    }));
   });
 
   /**
@@ -155,6 +169,13 @@ export class StageComponent {
   /** The pointer holding the fuzzball, or null while none is. */
   private holdingPointer: number | null = null;
 
+  constructor() {
+    refocusWhenUncovered(
+      computed(() => this.fuzzballButton().nativeElement),
+      NO_RUNS,
+    );
+  }
+
   /** Holds the fuzzball for a press of a finger or the mouse's main button, while no other pointer holds it. */
   protected press(event: PointerEvent): void {
     if (event.button !== 0 || this.holdingPointer !== null) return;
@@ -174,6 +195,11 @@ export class StageComponent {
   protected stepByKey(event: MouseEvent): void {
     if (event.detail !== 0) return;
     this.game.play({ kind: "step" });
+  }
+
+  /** Lets Enter held down on the fuzzball step its static once, as C does, by keeping the click a repeat would make. */
+  protected stepOnce(event: Event): void {
+    if (event instanceof KeyboardEvent && event.repeat) event.preventDefault();
   }
 
   /** Plays a corner button's tap. */

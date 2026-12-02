@@ -1,0 +1,41 @@
+import { type StageKeyPress, stageTapOf } from "./stage_keys";
+
+/** Returns a key pressed by where it lies on the keyboard, once, with no other key held. */
+function pressOf(
+  code: string,
+  more: Partial<StageKeyPress> = {},
+): StageKeyPress {
+  return {
+    code,
+    repeat: false,
+    ctrlKey: false,
+    altKey: false,
+    metaKey: false,
+    ...more,
+  };
+}
+
+describe("stageTapOf", () => {
+  it.each([
+    ["KeyZ", { kind: "undo" }],
+    ["KeyS", { kind: "surprise" }],
+    ["KeyC", { kind: "step" }],
+  ] as const)("plays %s as its tap", (code, tap) => {
+    expect(stageTapOf(pressOf(code))).toEqual(tap);
+  });
+
+  it("plays nothing for a key the stage has no use for", () => {
+    expect(stageTapOf(pressOf("KeyQ"))).toBeNull();
+  });
+
+  it("plays nothing as a key held down repeats", () => {
+    expect(stageTapOf(pressOf("KeyZ", { repeat: true }))).toBeNull();
+  });
+
+  it.each(["ctrlKey", "altKey", "metaKey"] as const)(
+    "leaves a key pressed with %s to the browser",
+    (held) => {
+      expect(stageTapOf(pressOf("KeyZ", { [held]: true }))).toBeNull();
+    },
+  );
+});

@@ -121,13 +121,19 @@ function pressFor(heldMs: number): void {
 }
 
 describe("StageComponent", () => {
-  it("centers the stage's well, with no buttons, until the canvas is measured", async () => {
+  it("centers the stage's well, and lays no button over it, until the canvas is measured", async () => {
     await renderStage("unmeasured");
 
     expect([
       document.querySelector(".well")?.classList.contains("centered"),
-      screen.queryAllByRole("button"),
-    ]).toEqual([true, []]);
+      screen.getAllByRole("button").map((button) => button.style.cssText),
+    ]).toEqual([true, [""]]);
+  });
+
+  it("hands the fuzzball the focus as the page loads, so the stage's keys play at once", async () => {
+    await renderStage("unmeasured");
+
+    expect(fuzzball()).toHaveFocus();
   });
 
   describe("on a canvas measured", () => {
@@ -246,6 +252,34 @@ describe("StageComponent", () => {
       });
     });
 
+    it.each(["Surprise me", "Restart"])(
+      "keeps the focus on %s through the moment it plays",
+      async (name) => {
+        const { game, settle } = await renderStage();
+        game.play({ kind: "thing", id: "crown" });
+        const button = screen.getByRole("button", { name });
+        button.focus();
+
+        await userEvent.keyboard("{Enter}");
+        await settle();
+
+        expect(button).toHaveFocus();
+      },
+    );
+
+    it("keeps the focus on Undo as it goes back its last step", async () => {
+      const { game, settle } = await renderStage();
+      game.play({ kind: "step" });
+      await settle();
+      const undo = screen.getByRole("button", { name: "Undo" });
+      undo.focus();
+
+      await userEvent.keyboard("{Enter}");
+      await settle();
+
+      expect(undo).toHaveFocus();
+    });
+
     it("dresses the fuzzball at random at Surprise me", async () => {
       const { game } = await renderStage();
 
@@ -346,6 +380,15 @@ describe("StageComponent", () => {
         fuzzball().focus();
 
         await userEvent.keyboard("{Enter}");
+
+        expect(game.game().look.charge).toBe(2);
+      });
+
+      it("steps its static once for Enter held down", async () => {
+        const { game } = await renderStage();
+        fuzzball().focus();
+
+        await userEvent.keyboard("{Enter>3/}");
 
         expect(game.game().look.charge).toBe(2);
       });
