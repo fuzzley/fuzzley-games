@@ -64,9 +64,10 @@ interface ShownResult {
  * shelf tile, with Liana's face in its corner and `thanksOf()` under it
  * (decisions 46 and 50).
  *
- * Its buttons are `resultButtons()`'. Next request begins the next visit;
- * Keep dressing and Esc put the sheet away with the visit still in play;
- * Choose a request goes to the front door.
+ * Its buttons are `resultButtons()`'. Next request or Next guest begins
+ * the next visit, a guest in the guest room stripped for it; Keep dressing
+ * or Keep decorating, and Esc, put the sheet away with the visit still in
+ * play; Choose a request or Choose a guest goes to the front door.
  */
 @Component({
   selector: "app-visit-result-sheet",
@@ -173,7 +174,7 @@ export class VisitResultSheetComponent {
     }
   }
 
-  /** Puts the sheet away, the visit still in play, as Keep dressing and Esc do. */
+  /** Puts the sheet away, the visit still in play, as Keep dressing, Keep decorating and Esc do. */
   protected putAway(): void {
     this.timers.clear();
     this.result.update((result) => result && { ...result, open: false });

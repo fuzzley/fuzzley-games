@@ -6,7 +6,7 @@ import type { CardButton } from "@fz/dress-up/app/visit";
 import type { Visit } from "../../rules/visits/visit";
 import { RESULT_WORDS, type ResultAction } from "../../view/words/result_words";
 
-/** Returns a visit's result's buttons: Next request, the main one, and Keep dressing where it earned a star and another follows it; else Keep dressing, the main one, and Choose a request. */
+/** Returns a visit's result's buttons, in its kind's words: Next request or Next guest, the main one, and Keep dressing or Keep decorating where it earned a star and another follows it; else Keep dressing or Keep decorating, the main one, and Choose a request or Choose a guest. */
 export function resultButtons(
   visit: Visit,
   stars: number,

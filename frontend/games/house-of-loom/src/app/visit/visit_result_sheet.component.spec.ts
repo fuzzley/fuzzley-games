@@ -7,10 +7,14 @@ import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { gameBegun } from "../../rules/game/act";
 import type { Game, Progress } from "../../rules/game/game";
+import type { RoomThingId } from "../../rules/catalog/room_things";
+import { ROOMS } from "../../rules/catalog/rooms";
 import type { ThingId } from "../../rules/catalog/wardrobe";
+import { GUEST_ROOM } from "../../rules/house/guest_room";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import { BARE } from "../../rules/look/look";
-import type { VisitKey } from "../../rules/visits/visit";
+import { type VisitKey, keyOf } from "../../rules/visits/visit";
+import { GUESTS } from "../../rules/visits/guests";
 import { NO_PROGRESS } from "../../rules/visits/progress";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
@@ -354,5 +358,122 @@ describe("VisitResultSheetComponent", () => {
     TestBed.tick();
 
     expect(result()).not.toBeInTheDocument();
+  });
+});
+
+describe("VisitResultSheetComponent, for a guest", () => {
+  /** What the first guest's 3 wishes are granted by: a bed, a rug and a window. */
+  const EVERY_GUEST_WISH: readonly RoomThingId[] = [
+    "bed",
+    "roundRug",
+    "squareWindow",
+  ];
+
+  /** Returns the progress of a player who has a star from every guest before one, so it is open. */
+  function guestsOpenTo(number: number): Progress {
+    const stars = GUESTS.slice(0, number - 1).map(
+      ({ data }) => [keyOf(data), 1] as const,
+    );
+    return { ...NO_PROGRESS, stars: Object.fromEntries(stars) };
+  }
+
+  /** Begins a guest's stay, puts what is given in the guest room, presses Done and lets the result rise. */
+  async function stayed(
+    visit: VisitKey,
+    things: readonly RoomThingId[],
+    progress: Progress = NO_PROGRESS,
+  ): Promise<GameService> {
+    const { game } = await renderResult({ progress });
+    game.play({ kind: "visit", visit });
+    for (const id of things) game.play({ kind: "roomThing", id });
+    game.play({ kind: "done" });
+    TestBed.tick();
+    pass(cardOf(game).fromMs);
+    return game;
+  }
+
+  it("raises the result over the guest room, under the guest's number and name", async () => {
+    await stayed("guest:first-guest", ["bed"]);
+
+    expect(shownResult()).toHaveAccessibleName("1 wish granted");
+    expect(shownResult()).toHaveAccessibleDescription(/^Guest 1: First guest/u);
+  });
+
+  it("lights each star as its sound plays", async () => {
+    const game = await stayed("guest:first-guest", EVERY_GUEST_WISH);
+
+    pass((cardOf(game).litMs[2] ?? Number.NaN) - cardOf(game).fromMs);
+
+    expect(litStars()).toBe(3);
+  });
+
+  it("shows the room thing a first star weaves, off the loom, with the guest's thanks where every wish is granted", async () => {
+    const game = await stayed("guest:first-guest", EVERY_GUEST_WISH);
+
+    pass((cardOf(game).giftMs ?? Number.NaN) - cardOf(game).fromMs);
+
+    // The gift is drawn once the house's drawings arrive.
+    await vi.waitFor(() => {
+      TestBed.tick();
+      expect(within(shownResult()).getByText("New: Flower rug")).toBeVisible();
+    });
+    expect(
+      within(shownResult()).getByText(
+        "I slept like a ball of wool. I wove you this. Well, Liana did.",
+      ),
+    ).toBeVisible();
+  });
+
+  it("offers the next guest, or to keep decorating, where a star is earned", async () => {
+    await stayed("guest:first-guest", ["bed"]);
+
+    expect(buttons()).toEqual(["Next guest", "Keep decorating"]);
+  });
+
+  it("offers to keep decorating, or to choose a guest, where no star is earned", async () => {
+    await stayed("guest:first-guest", []);
+
+    expect(buttons()).toEqual(["Keep decorating", "Choose a guest"]);
+  });
+
+  it("offers to keep decorating, or to choose a guest, after the last guest, though a star is earned", async () => {
+    await stayed("guest:the-grand-tour", ["loom"], guestsOpenTo(6));
+
+    expect(shownResult()).toHaveAccessibleName("1 wish granted");
+    expect(buttons()).toEqual(["Keep decorating", "Choose a guest"]);
+  });
+
+  it("begins the next guest at Next guest, in the guest room stripped for it", async () => {
+    const game = await stayed("guest:first-guest", ["bed"]);
+
+    await press("Next guest");
+
+    const { place, visit, house } = game.game();
+    expect([place, visit?.visit, house[GUEST_ROOM]]).toEqual([
+      { kind: "room", room: GUEST_ROOM, part: "big" },
+      "guest:tea-for-two",
+      ROOMS[GUEST_ROOM].decor,
+    ]);
+  });
+
+  it("puts the result away at Keep decorating, the guest still in play in its room", async () => {
+    const game = await stayed("guest:first-guest", ["bed"]);
+
+    await press("Keep decorating");
+
+    const { place, visit } = game.game();
+    expect([result(), place, visit?.visit]).toEqual([
+      null,
+      { kind: "room", room: GUEST_ROOM, part: "big" },
+      "guest:first-guest",
+    ]);
+  });
+
+  it("goes to the front door at Choose a guest", async () => {
+    const game = await stayed("guest:first-guest", []);
+
+    await press("Choose a guest");
+
+    expect(game.game().place.kind).toBe("frontDoor");
   });
 });
