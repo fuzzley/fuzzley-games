@@ -6,7 +6,6 @@
 // beyond its shape, its `more`, is a record: an opacity is a group's alpha,
 // so a stroke, or a shape filled and stroked, shows it once.
 
-import { mixColors } from "@fz/phaser/color";
 import type { Clip, FillRule, PaintCommand } from "@fz/phaser/shapes";
 import * as shapes from "@fz/phaser/shapes";
 
@@ -70,9 +69,18 @@ export function seeded(seed: number): () => number {
   };
 }
 
-/** Returns a color mixed `share` of the way from one color to another. */
+/**
+ * Returns a color mixed `share` of the way from one color to another.
+ *
+ * It rounds as the design's kit does, which `mixColors()`, weighing the two
+ * colors, doesn't for some channels that come to a half.
+ */
 export function mix(from: number, to: number, share: number): number {
-  return mixColors(to, from, share);
+  const channel = (shift: number): number => {
+    const start = (from >> shift) & 0xff;
+    return Math.round(start + (((to >> shift) & 0xff) - start) * share);
+  };
+  return (channel(16) << 16) | (channel(8) << 8) | channel(0);
 }
 
 /** Returns the point a distance from the middle at an angle, the angle in degrees clockwise from straight up. */

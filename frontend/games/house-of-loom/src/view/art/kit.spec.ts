@@ -321,6 +321,14 @@ describe("the kit's numbers", () => {
     );
   });
 
+  it("rounds a channel that comes to a half as the design does", async () => {
+    const mixed = mix(0x010101, 0x242424, 0.3);
+
+    expect(cssHex(mixed)).toBe(
+      await designKit("mix", "#010101", "#242424", 0.3),
+    );
+  });
+
   it("writes a star's path as the design does", async () => {
     expect(starPath(0, 0, 20, 10, 6, 0.5)).toBe(
       await designKit("starPath", 0, 0, 20, 10, 6, 0.5),

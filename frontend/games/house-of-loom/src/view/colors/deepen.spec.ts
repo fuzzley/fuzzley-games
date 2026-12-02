@@ -188,6 +188,8 @@ describe("quiet", () => {
   it.each([
     ["walls", "blue", { base: 0x395988, low: 0x2c466c, high: 0x4c6c9b }],
     ["floor", "coral", { base: 0x945359, low: 0x6c424b, high: 0xa56266 }],
+    // Its seam's green comes to a half, which rounds as the design's does.
+    ["walls", "pink", { base: 0x6a476d, low: 0x4e3a59, high: 0x81597e }],
   ] as const)(
     "mixes the %s' dye into a dark palette's well, its seams toward the page and its pattern toward its tint, as the design's room does",
     (surface, dye, shades) => {
@@ -208,7 +210,7 @@ describe("surfaceBehind", () => {
     ]);
   });
 
-  it("deepens a wall's shade and tint with its main color", () => {
+  it("deepens a wall's shade and tint with its main color, as the design's room does", () => {
     const { main, dark, light } = surfaceBehind(
       FELT.dyes.cotton,
       "walls",
@@ -219,7 +221,7 @@ describe("surfaceBehind", () => {
     expect({ main, dark, light }).toEqual({
       main: 0x7e7f82,
       dark: 0x636567,
-      light: 0x7f8082,
+      light: 0x7e8082,
     });
   });
 

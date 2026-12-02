@@ -7,10 +7,10 @@
 // thing it dyes.
 
 import { recordOf } from "@fz/core/records";
-import { mixColors } from "@fz/phaser/color";
 import type { ColorMode } from "@fz/style/themes";
 import { DYE_IDS, type DyeId } from "../../rules/catalog/dyes";
 import type { DyeInks } from "../art/art_palette";
+import { mix } from "../art/kit";
 
 /** Each dye's main color, in each mode. */
 export const DYE_MAINS = {
@@ -71,8 +71,8 @@ const TINT = 0.42;
 function inksOf(main: number, mode: ColorMode): DyeInks {
   return {
     main,
-    dark: mixColors(SHADE_TOWARD[mode], main, SHADE),
-    light: mixColors(TINT_TOWARD, main, TINT),
+    dark: mix(main, SHADE_TOWARD[mode], SHADE),
+    light: mix(main, TINT_TOWARD, TINT),
   };
 }
 

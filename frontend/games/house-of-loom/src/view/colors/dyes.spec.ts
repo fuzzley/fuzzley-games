@@ -1,6 +1,8 @@
+import { isRecord } from "@fz/core/json";
 import { cssHex } from "@fz/phaser/color";
 import { DYE_IDS } from "../../rules/catalog/dyes";
 import { designColors, designText } from "../../testing/design_files";
+import { dyeForDesign } from "../../testing/design_palette";
 import type { DyeInks } from "../art/art_palette";
 import { BERRY, DYE_MAINS, berryInks, dyeInks } from "./dyes";
 
@@ -43,6 +45,26 @@ describe("dyeInks", () => {
     "shades and tints a %s palette's %s as the design's palette does",
     (mode, dye, colors) => {
       expect(written(dyeInks(mode)[dye])).toEqual(colors);
+    },
+  );
+
+  it.each(["dark", "light"] as const)(
+    "shades and tints every dye of a %s palette as the design's palette does",
+    async (mode) => {
+      const inks = dyeInks(mode);
+
+      const drawn = DYE_IDS.map((dye) => written(inks[dye]));
+
+      expect(drawn).toEqual(
+        await Promise.all(
+          DYE_IDS.map(async (dye) => {
+            const design = await dyeForDesign(dye, mode);
+            return isRecord(design)
+              ? [design["main"], design["dark"], design["light"]]
+              : [];
+          }),
+        ),
+      );
     },
   );
 

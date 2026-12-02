@@ -7,10 +7,10 @@
 // of the house. A dark palette's text is lighter than what it lies on, so
 // there nothing deepens.
 
-import { mixColors } from "@fz/phaser/color";
 import type { ColorMode } from "@fz/style/themes";
 import type { SpotId } from "../../rules/catalog/spots";
 import type { ArtPalette, DyeInks } from "../art/art_palette";
+import { mix } from "../art/kit";
 
 /** How light a color must be, as WCAG reckons it, to count as pale. */
 export const PALE = 0.5;
@@ -120,7 +120,7 @@ export function deeperFor(
 
 /** Returns a color taken a share of the way toward a palette's text. */
 function deepened(color: number, palette: ArtPalette, share: number): number {
-  return mixColors(palette.text, color, share);
+  return mix(color, palette.text, share);
 }
 
 /** Returns how far a surface deepens in a palette behind things of some colors: as {@link deeperFor} finds in a light palette, and not at all in a dark one. */
@@ -150,7 +150,7 @@ export function plateBehind(palette: ArtPalette, thing: number): number {
 /** Returns a color mixed a share of the way into a palette's background, as a wall's or a floor's dye is: its well in a dark palette and its edge in a light one. */
 function quietBase(color: number, palette: ArtPalette, share: number): number {
   const background = palette.mode === "dark" ? palette.well : palette.edge;
-  return mixColors(background, color, share);
+  return mix(color, background, share);
 }
 
 /**
@@ -167,12 +167,8 @@ export function quiet(
   const dark = palette.mode === "dark";
   return {
     base,
-    low: mixColors(dark ? palette.page : dye.dark, base, SEAM[palette.mode]),
-    high: mixColors(
-      dark ? dye.light : palette.panel,
-      base,
-      PATTERN[palette.mode],
-    ),
+    low: mix(base, dark ? palette.page : dye.dark, SEAM[palette.mode]),
+    high: mix(base, dark ? dye.light : palette.panel, PATTERN[palette.mode]),
   };
 }
 
