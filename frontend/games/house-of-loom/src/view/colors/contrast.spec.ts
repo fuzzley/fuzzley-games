@@ -69,15 +69,21 @@ function whiteOnSurfaces(palette: ArtPalette): readonly ContrastPair[] {
 // THING_STANDS_OUT; and Liana's berry against the cards and the bar she is
 // drawn on, and the well of a gift's row her mark on its corner reaches
 // into, and her eyes against her berry. To those the port adds her teal
-// ribbons, whose bows stand out past her fur, against the same three, and
-// the glint against the eyes.
+// ribbons, whose bows stand out past her fur, against the same three, the
+// glint against the eyes, and a spider's eyes, its dye's tint, against its
+// night felt.
 //
 // A mid-tone thing against a wall or a floor keeps less, as the design
 // measured and left: a player may put a blue sofa on a blue wall, and a
 // thing carries a darker shade and stitches of its own. So do Liana's
 // shades, which the design doesn't measure: her dark one, her hair and half
 // her braids, keeps 2.1 to 2.8:1 against those three in the dark palettes,
-// and her light one, the other half, 2.6 to 2.9:1 in the light ones.
+// and her light one, the other half, 2.6 to 2.9:1 in the light ones. So
+// does the night felt of a spider and a ladybug, which the design doesn't
+// measure either: 1.6 to 1.7:1 against a dark palette's well, where a
+// clinger reaches past the fur and where its tile shows it, and 2.2 to
+// 2.7:1 in the light ones against Blue, Green, Violet, Pink and Cocoa fur,
+// and as a ladybug's spots on a ladybug of those dyes.
 describe("the stage's contrast", () => {
   holdContrast(({ id, mode }) => {
     const palette = stagePalette(PALETTES.rolesIn(id, STAGE_ROLES), mode);
@@ -113,6 +119,14 @@ describe("the stage's contrast", () => {
       ]),
       ...against("berry of Liana's fur", berry, [["eyes", palette.eye]]),
       ...against("eyes", palette.eye, [["glint", palette.glint]]),
+      ...against(
+        "spider's night felt",
+        palette.felt.night,
+        DYE_IDS.map((dye) => [
+          `eyes of a ${DYE_NAMES[dye]} spider`,
+          palette.dyes[dye].light,
+        ]),
+      ),
     ];
   });
 });

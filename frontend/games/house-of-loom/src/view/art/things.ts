@@ -11,6 +11,7 @@ import type { ThingId } from "../../rules/catalog/wardrobe";
 import { body } from "./doll";
 import { type ThingDrawing, standIn } from "./drawing";
 import { eyes } from "./eyes";
+import { CLINGER_ART } from "./wardrobe/clingers";
 import { NECK_ART } from "./wardrobe/neck";
 
 /** Returns a cut's drawing, as the design's file of it draws it: a fuzzball with that cut, Soft, in the dye, its eyes at rest. */
@@ -63,21 +64,7 @@ export const THING_ART = {
   starPaint: standIn([30, 10, 60]),
   fangs: standIn([0, 18, 56]),
   brows: standIn([0, -20, 70]),
-  daisy: standIn([0, 0, 24]),
-  leaf: standIn([0, 0, 24]),
-  ladybug: standIn([0, 0, 24]),
-  star: standIn([0, 0, 24]),
-  moon: standIn([0, 0, 24]),
-  bow: standIn([0, 0, 26]),
-  button: standIn([0, 0, 24]),
-  shell: standIn([0, 0, 24]),
-  bolt: standIn([0, 0, 24]),
-  burr: standIn([0, 0, 24]),
-  spider: standIn([0, 0, 26]),
-  pompom: standIn([0, 0, 24]),
-  heart: standIn([0, 0, 24]),
-  feather: standIn([0, 0, 26]),
-  snowflake: standIn([0, 0, 24]),
+  ...CLINGER_ART,
   cushion: standIn([0, 116, 132]),
   stool: standIn([0, 122, 120]),
   skateboard: standIn([0, 122, 132]),
@@ -144,21 +131,6 @@ export const STAND_INS = [
   "starPaint",
   "fangs",
   "brows",
-  "daisy",
-  "leaf",
-  "ladybug",
-  "star",
-  "moon",
-  "bow",
-  "button",
-  "shell",
-  "bolt",
-  "burr",
-  "spider",
-  "pompom",
-  "heart",
-  "feather",
-  "snowflake",
   "cushion",
   "stool",
   "skateboard",

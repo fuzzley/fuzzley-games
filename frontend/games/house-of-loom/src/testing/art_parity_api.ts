@@ -14,6 +14,7 @@ import type { ThingId } from "../rules/catalog/wardrobe";
 import { type ThingDrawing, pictureOf } from "../view/art/drawing";
 import { LIANA_PICTURES } from "../view/art/liana";
 import { THING_ART } from "../view/art/things";
+import { CLINGER_ART } from "../view/art/wardrobe/clingers";
 import { NECK_ART } from "../view/art/wardrobe/neck";
 import { designText } from "./design_files";
 import { designPalette } from "./design_palette";
@@ -102,5 +103,6 @@ export const ART_PARITY_API: ArtParityApi = {
     ...cutDrawings(),
     ...lianaDrawings(),
     ...wornDrawings("neck", NECK_ART),
+    ...wornDrawings("clinger", CLINGER_ART),
   ],
 };
