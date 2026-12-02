@@ -21,7 +21,7 @@ export function takeOffMoment(
   stage: StageAtTap,
   feel: FeelTuning,
 ): Moment {
-  const draft = new MomentDraft(stage.was, feel);
+  const draft = new MomentDraft(stage.was, feel).plays(0, `${slot}-off`);
   const offAt = feel.liftMs;
   const [x, y] = wornAt(thing);
   const worn = draft.worn(slot);

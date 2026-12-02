@@ -11,7 +11,7 @@ import { EVERY_WAY } from "./places";
 
 /** Returns the moment the fur is given a new cut in. */
 export function cutMoment(stage: StageAtTap, feel: FeelTuning): Moment {
-  const draft = new MomentDraft(stage.was, feel);
+  const draft = new MomentDraft(stage.was, feel).plays(0, "cut");
   const inMs = feel.cutInMs;
   const outMs = feel.cutOutMs;
   const was = stage.was.look.charge;

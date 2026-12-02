@@ -152,4 +152,14 @@ describe("clingMoment", () => {
 
     expect(() => clingMoment(DAISY, false, stage, FEEL)).toThrow(RangeError);
   });
+
+  it("sounds as it sticks", () => {
+    expect(daisy().cues).toEqual([{ kind: "play", atMs: 300, sound: "cling" }]);
+  });
+
+  it("sounds at once where it sticks at once", () => {
+    expect(daisy(false, {}).cues).toEqual([
+      { kind: "play", atMs: 0, sound: "cling" },
+    ]);
+  });
 });

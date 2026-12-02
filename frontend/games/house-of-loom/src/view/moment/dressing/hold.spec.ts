@@ -3,7 +3,7 @@ import { tapOn } from "../../../testing/taps";
 import { FEEL } from "../feel";
 import type { Moment, MomentFrame } from "../moment";
 import { frameFor, sampleAt } from "../sample";
-import { holdMoment } from "./hold";
+import { calmHoldMoment, holdMoment } from "./hold";
 
 /** Returns the moment a finger held on the fuzzball plays, from a charge. */
 function hold(from: Charge): Moment {
@@ -112,5 +112,55 @@ describe("holdMoment", () => {
     const moment = hold(1);
 
     expect([moment.untilMs, at(1, 60_000).charge]).toEqual([60_000, 1]);
+  });
+
+  it("sounds charging as the finger goes down", () => {
+    expect(hold(1).cues).toEqual([
+      { kind: "play", atMs: 0, sound: "charging" },
+    ]);
+  });
+
+  it("sounds no charging where the fur is Frizzy already", () => {
+    expect(hold(3).cues).toEqual([]);
+  });
+});
+
+describe("calmHoldMoment", () => {
+  /** Returns the moment a finger held on the fuzzball plays with Less motion, from a charge. */
+  function calm(from: Charge): Moment {
+    return calmHoldMoment(
+      from,
+      tapOn({ charge: from }, { charge: from }),
+      FEEL,
+    );
+  }
+
+  it("still charges the fur a level every 420", () => {
+    expect(sampleAt(calm(1), 630, frameFor()).charge).toBeCloseTo(2.5, 12);
+  });
+
+  it("opens the eyes wide once the hold charges the fur past 2.2", () => {
+    const moment = calm(1);
+
+    expect([
+      sampleAt(moment, 503, frameFor()).face,
+      sampleAt(moment, 505, frameFor()).face,
+    ]).toEqual(["rest", "wide"]);
+  });
+
+  it("squashes, trembles, leans, crackles and flickers nothing", () => {
+    const moment = calm(1);
+
+    expect([moment.body, moment.effects]).toEqual([{}, []]);
+  });
+
+  it("sounds charging as the finger goes down", () => {
+    expect(calm(1).cues).toEqual([
+      { kind: "play", atMs: 0, sound: "charging" },
+    ]);
+  });
+
+  it("plays for as long as a hold does", () => {
+    expect(calm(1).untilMs).toBe(60_000);
   });
 });

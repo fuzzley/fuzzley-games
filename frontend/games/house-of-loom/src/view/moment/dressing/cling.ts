@@ -34,7 +34,7 @@ export function clingMoment(
     );
   }
   if (tile === undefined) {
-    const draft = new MomentDraft(stage.is, feel);
+    const draft = new MomentDraft(stage.is, feel).plays(0, "cling");
     stick(draft, index, to, liked, 0, feel);
     return draft.finish();
   }
@@ -53,7 +53,7 @@ export function clingMoment(
     },
     feel,
   );
-  draft.show(sticksAt, stage.is);
+  draft.show(sticksAt, stage.is).plays(sticksAt, "cling");
   stick(draft, index, to, liked, sticksAt, feel);
   return draft.finish();
 }

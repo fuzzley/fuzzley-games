@@ -28,6 +28,20 @@ describe("hopMoment", () => {
       { atMs: 300, face: "rest" },
     ]);
   });
+
+  it("sounds as it lands", () => {
+    expect(hopMoment(STAGE, FEEL).cues).toEqual([
+      { kind: "play", atMs: 300, sound: "hop" },
+    ]);
+  });
+
+  it("cuts the charging sound short where it lets go of a hold too soon", () => {
+    expect(hopMoment(tapOn({}, {}, { held: 1.2 }), FEEL).cues[0]).toEqual({
+      kind: "stop",
+      atMs: 0,
+      sound: "charging",
+    });
+  });
 });
 
 describe("refusalMoment", () => {
@@ -49,6 +63,12 @@ describe("refusalMoment", () => {
       { atMs: 300, face: "rest" },
     ]);
   });
+
+  it("sounds a miss", () => {
+    expect(refusalMoment(STAGE, FEEL).cues).toEqual([
+      { kind: "play", atMs: 0, sound: "miss" },
+    ]);
+  });
 });
 
 describe("pictureMoment", () => {
@@ -62,6 +82,13 @@ describe("pictureMoment", () => {
     expect(pictureMoment(STAGE, FEEL).faces).toEqual([
       { atMs: 0, face: "happy" },
       { atMs: 520, face: "rest" },
+    ]);
+  });
+
+  it("sounds its shutter, then its print as the flash ends", () => {
+    expect(pictureMoment(STAGE, FEEL).cues).toEqual([
+      { kind: "play", atMs: 0, sound: "shutter" },
+      { kind: "play", atMs: 110, sound: "print" },
     ]);
   });
 });

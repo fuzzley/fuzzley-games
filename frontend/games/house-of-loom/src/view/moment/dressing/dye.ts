@@ -8,10 +8,15 @@ import type { WornSlot } from "../../../rules/catalog/slots";
 import { KeysDraft, MomentDraft, type StageAtTap } from "../build";
 import type { FeelTuning } from "../feel";
 import { AT_REST, type Moment } from "../moment";
+import type { SoundName } from "../../sounds/sounds";
 
-/** Returns the moment a new dye or pattern soaks up the fur in. */
-export function soakMoment(stage: StageAtTap, feel: FeelTuning): Moment {
-  const draft = new MomentDraft(stage.was, feel);
+/** Returns the moment a new dye or pattern soaks up the fur in, sounding as it starts. */
+export function soakMoment(
+  stage: StageAtTap,
+  feel: FeelTuning,
+  sound: Extract<SoundName, "dye" | "pattern">,
+): Moment {
+  const draft = new MomentDraft(stage.was, feel).plays(0, sound);
   const ms = feel.dyeMs;
   draft.soak(
     stage.is.look,
@@ -44,7 +49,7 @@ export function dyedMoment(
   stage: StageAtTap,
   feel: FeelTuning,
 ): Moment {
-  const draft = new MomentDraft(stage.is, feel);
+  const draft = new MomentDraft(stage.is, feel).plays(0, "dye");
   const track =
     part === "clingers"
       ? draft.clinger(stage.is.look.clingers.length - 1)

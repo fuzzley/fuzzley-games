@@ -41,4 +41,20 @@ describe("shakeMoment", () => {
       "rest",
     ]);
   });
+
+  it("sounds each clinger coming off, 70 apart from 90", () => {
+    expect(SHAKE.cues).toEqual([
+      { kind: "play", atMs: 90, sound: "cling-off" },
+      { kind: "play", atMs: 160, sound: "cling-off" },
+    ]);
+  });
+
+  it("sounds no more than 3 clingers coming off", () => {
+    const moment = shakeMoment(
+      tapOn({ clingers: ["star", "daisy", "star", "daisy", "star"] }, {}),
+      FEEL,
+    );
+
+    expect(moment.cues.map((cue) => cue.atMs)).toEqual([90, 160, 230]);
+  });
 });

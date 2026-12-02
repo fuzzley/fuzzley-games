@@ -94,4 +94,8 @@ describe("cutMoment", () => {
   it("is over once its trimmings have fallen", () => {
     expect(cut().untilMs).toBe(820);
   });
+
+  it("sounds as the fur is cut", () => {
+    expect(cut().cues).toEqual([{ kind: "play", atMs: 0, sound: "cut" }]);
+  });
 });

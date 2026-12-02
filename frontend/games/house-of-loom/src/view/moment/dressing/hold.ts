@@ -28,11 +28,7 @@ export function holdMoment(
 ): Moment {
   const draft = new MomentDraft(stage.is, feel);
   const untilMs = feel.holdMostMs;
-  const reaches = (charge: number): number =>
-    Math.max(0, (charge - from) * feel.holdALevelMs);
-  if (from < FRIZZY) {
-    draft.charge.move(0, reaches(FRIZZY), FRIZZY, "linear");
-  }
+  charging(draft, from, feel);
   draft.body
     .of("squash")
     .swing(
@@ -45,21 +41,50 @@ export function holdMoment(
   draft.body
     .of("turn")
     .swing(
-      reaches(FLUFFY),
+      reaches(FLUFFY, from, feel),
       untilMs,
       2 * Math.PI * feel.holdTiltRadianMs,
       0,
       () => feel.holdTilt,
     );
   for (
-    let atMs = reaches(feel.holdCrackleAbove);
+    let atMs = reaches(feel.holdCrackleAbove, from, feel);
     atMs + feel.crackleMs <= untilMs;
     atMs += feel.holdCrackleEveryMs
   ) {
     draft.effect({ kind: "crackle", atMs, at: [0, feel.holdCrackleY] });
   }
   draft.effect({ kind: "sparks", atMs: 0, untilMs });
-  draft.face(reaches(feel.holdWideAbove), "wide");
-  draft.restsAt(untilMs);
   return draft.finish();
+}
+
+/**
+ * Returns the moment a finger held on the fuzzball plays with Less motion
+ * while it stays down: the fur still charging a level at a time up to
+ * Frizzy, and the eyes wide past a little more, nothing squashing,
+ * trembling, leaning, crackling or flickering.
+ */
+export function calmHoldMoment(
+  from: Charge,
+  stage: StageAtTap,
+  feel: FeelTuning,
+): Moment {
+  const draft = new MomentDraft(stage.is, feel);
+  charging(draft, from, feel);
+  return draft.finish();
+}
+
+/** Writes a hold charging the fur from a charge, in either motion: charging sounding where it can rise, the charge rising a level at a time to Frizzy, the eyes wide past a little more, for as long as a hold plays at the most. */
+function charging(draft: MomentDraft, from: Charge, feel: FeelTuning): void {
+  if (from < FRIZZY) {
+    draft.plays(0, "charging");
+    draft.charge.move(0, reaches(FRIZZY, from, feel), FRIZZY, "linear");
+  }
+  draft.face(reaches(feel.holdWideAbove, from, feel), "wide");
+  draft.restsAt(feel.holdMostMs);
+}
+
+/** Returns how long after the touch a hold from a charge reaches another, or at once where it had reached it. */
+function reaches(charge: number, from: Charge, feel: FeelTuning): number {
+  return Math.max(0, (charge - from) * feel.holdALevelMs);
 }

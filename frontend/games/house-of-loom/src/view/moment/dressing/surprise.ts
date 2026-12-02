@@ -10,15 +10,25 @@ import type { AllAtOnce } from "../../../rules/game/change";
 import { MomentDraft, type StageAtTap, type TrackDraft } from "../build";
 import type { FeelTuning } from "../feel";
 import type { Moment } from "../moment";
+import type { SoundName } from "../../sounds/sounds";
 import { EVERY_WAY } from "./places";
 
 /** A way of changing a whole look at once that plays it puffing away and landing anew: all but Undo, which steps back at once. */
 export type MadeOver = Exclude<AllAtOnce, "undo">;
 
+/** The sound each way of changing a whole look at once makes as it starts, or none for a look worn again from the album, its button sounding. */
+export const MADE_OVER_SOUNDS = {
+  undo: "undo",
+  restart: "restart",
+  surprise: "surprise",
+  album: undefined,
+} as const satisfies Readonly<Record<AllAtOnce, SoundName | undefined>>;
+
 /**
  * Returns the moment a whole look is changed in at once, puffing away and
- * landing anew, the eyes happy as long as the sketch plays its way of
- * changing it: Surprise me's longer than Restart's and the album's.
+ * landing anew, sounding as it starts where its way of changing it sounds,
+ * the eyes happy as long as the sketch plays that way: Surprise me's longer
+ * than Restart's and the album's.
  */
 export function surpriseMoment(
   how: MadeOver,
@@ -26,6 +36,10 @@ export function surpriseMoment(
   feel: FeelTuning,
 ): Moment {
   const draft = new MomentDraft(stage.was, feel);
+  const sound = MADE_OVER_SOUNDS[how];
+  if (sound !== undefined) {
+    draft.plays(0, sound);
+  }
   const was = stage.was.look;
   const is = stage.is.look;
   const poofMs = feel.poofMs;

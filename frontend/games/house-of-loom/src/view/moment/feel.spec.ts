@@ -224,6 +224,9 @@ const SHAKE = designPart(
 /** What the sketch's act() writes of how the fuzzball shakes its clingers off. */
 const SHAKE_OFF = `tilt: ${FEEL.shakeOffTurn} * Math.sin(ms / ${FEEL.shakeOffRadianMs}) * Math.max(0, 1 - ms / ${FEEL.shakeOffMs}),`;
 
+/** What the sketch's act() writes of when the clingers shaken off sound. */
+const SHAKE_OFF_CUES = `at: now + ${FEEL.shakeOffCuesFromMs} + i * ${FEEL.shakeOffCuesGapMs},`;
+
 /** What the sketch's cling() writes of how a clinger wobbles once it sticks. */
 const CLING_WOBBLE = `i === clingers.length - 1 ? { turn: ${FEEL.clingWobbleTurn} * w, scale: 1 + ${FEEL.clingWobbleSwell} * w } : {},`;
 
@@ -724,6 +727,12 @@ const PLAYED = {
   madeOverHappyUntilMs: [
     RESTART,
     `length: FEEL.poof + ${FEEL.madeOverHappyUntilMs},`,
+  ],
+  shakeOffCuesFromMs: [SHAKE, SHAKE_OFF_CUES],
+  shakeOffCuesGapMs: [SHAKE, SHAKE_OFF_CUES],
+  shakeOffCuesMost: [
+    SHAKE,
+    `cues: Array.from({ length: Math.min(${FEEL.shakeOffCuesMost}, count) }, (_, i) => ({`,
   ],
   sparksFlickerTurn: [
     CHARGE,

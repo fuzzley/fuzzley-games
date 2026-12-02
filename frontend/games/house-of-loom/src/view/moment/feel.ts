@@ -449,6 +449,12 @@ export interface FeelTuning {
   readonly sparksFlickerTurn: number;
   /** How long after Restart's or the album's look lands the eyes are happy until, as long as the sketch plays them. */
   readonly madeOverHappyUntilMs: number;
+  /** How long after the tap the first clinger shaken off sounds. */
+  readonly shakeOffCuesFromMs: number;
+  /** How long after a clinger shaken off sounds the next does. */
+  readonly shakeOffCuesGapMs: number;
+  /** How many clingers shaken off sound at the most. */
+  readonly shakeOffCuesMost: number;
 }
 
 /** The feel as the design sets it, which the game plays at and the debug menu tunes from. */
@@ -672,4 +678,7 @@ export const FEEL: FeelTuning = {
   sparksRestFlickerMs: 120,
   sparksFlickerTurn: 37,
   madeOverHappyUntilMs: 700,
+  shakeOffCuesFromMs: 90,
+  shakeOffCuesGapMs: 70,
+  shakeOffCuesMost: 3,
 };

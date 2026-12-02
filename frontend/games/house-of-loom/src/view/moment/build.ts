@@ -10,6 +10,7 @@ import { itemAt } from "@fz/core/records";
 import { WORN_SLOTS, type WornSlot } from "../../rules/catalog/slots";
 import type { Worn, Look } from "../../rules/look/look";
 import type { Face } from "../art/faces";
+import type { SoundName } from "../sounds/sounds";
 import { eased } from "./easing";
 import type { FeelTuning } from "./feel";
 import {
@@ -31,12 +32,6 @@ import {
 
 /** Describes what the stage shows: the look, and in a room its decor. */
 export type Showing = Omit<Shown, "atMs">;
-
-/** Every motion a player can set moments to play in: in full, or with Less motion. */
-export const MOTIONS = ["full", "less"] as const satisfies readonly string[];
-
-/** A motion a player sets, such as "less". */
-export type Motion = (typeof MOTIONS)[number];
 
 /** Describes the stage as a tap lands, which the moment it plays as starts from. */
 export interface StageAtTap {
@@ -243,6 +238,16 @@ export class MomentDraft {
     return this;
   }
 
+  /** Starts a sound at a time. */
+  plays(atMs: number, sound: SoundName): this {
+    return this.cue({ kind: "play", atMs, sound });
+  }
+
+  /** Cuts a sound held short at a time. */
+  stops(atMs: number, sound: SoundName): this {
+    return this.cue({ kind: "stop", atMs, sound });
+  }
+
   /** Keeps the moment playing until at least a time, though nothing moves then, and the fur's charge where its keys leave it until then. */
   restsAt(atMs: number): this {
     this.restMs = Math.max(this.restMs, atMs);
@@ -357,7 +362,15 @@ function effectEnd(effect: Effect, feel: FeelTuning): number {
   }
 }
 
-/** Returns a moment in which nothing moves: the stage shows what a tap led to at once. */
-export function stillMoment(showing: Showing, feel: FeelTuning): Moment {
-  return new MomentDraft(showing, feel).finish();
+/** Returns a moment in which nothing moves: the stage shows what a tap led to at once, sounding a sound where one is given. */
+export function stillMoment(
+  showing: Showing,
+  feel: FeelTuning,
+  sound?: SoundName,
+): Moment {
+  const draft = new MomentDraft(showing, feel);
+  if (sound !== undefined) {
+    draft.plays(0, sound);
+  }
+  return draft.finish();
 }

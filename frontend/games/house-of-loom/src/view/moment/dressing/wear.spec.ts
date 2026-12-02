@@ -326,11 +326,22 @@ describe("wearMoment", () => {
 
     expect(sampleAt(moment, 0, frameFor()).look.hat).toEqual({ id: "beanie" });
   });
+
+  it("sounds the slot's note as the thing lands", () => {
+    expect(putOn("glasses", "goggles").cues).toEqual([
+      { kind: "play", atMs: 330, sound: "glasses-on" },
+    ]);
+  });
 });
 
 describe("wornAtOnce", () => {
   it("shows the thing on from the tap, the eyes blinking for 140", () => {
-    const moment = wornAtOnce(false, tapOn({}, { hat: "beanie" }), FEEL);
+    const moment = wornAtOnce(
+      "hat-on",
+      false,
+      tapOn({}, { hat: "beanie" }),
+      FEEL,
+    );
 
     expect([moment.shows, moment.faces]).toEqual([
       [
@@ -348,12 +359,23 @@ describe("wornAtOnce", () => {
   });
 
   it("is happy after its blink where it grants a wish", () => {
-    const moment = wornAtOnce(true, tapOn({}, { hat: "beanie" }), FEEL);
+    const moment = wornAtOnce(
+      "hat-on",
+      true,
+      tapOn({}, { hat: "beanie" }),
+      FEEL,
+    );
 
     expect(moment.faces.map((face) => face.face)).toEqual([
       "blink",
       "happy",
       "rest",
     ]);
+  });
+
+  it("sounds as the thing appears", () => {
+    expect(
+      wornAtOnce("hat-on", false, tapOn({}, { hat: "beanie" }), FEEL).cues,
+    ).toEqual([{ kind: "play", atMs: 0, sound: "hat-on" }]);
   });
 });

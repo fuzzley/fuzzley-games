@@ -17,6 +17,7 @@ import {
   type Channel,
   type Moment,
 } from "../moment";
+import type { SoundName } from "../../sounds/sounds";
 import { flyIn } from "./flight";
 import { wornAt } from "./places";
 
@@ -59,23 +60,25 @@ export function wearMoment(
 ): Moment {
   const { tile } = stage;
   if (tile === undefined) {
-    return wornAtOnce(liked, stage, feel);
+    return wornAtOnce(`${slot}-on`, liked, stage, feel);
   }
   const draft = new MomentDraft(stage.was, feel);
   const landsAt = feel.pressMs + feel.flyMs;
   fly(draft, thing, tile, slot, feel);
   draft.show(landsAt, stage.is);
+  draft.plays(landsAt, `${slot}-on`);
   land(draft, slot, thing, liked, stage, landsAt, feel);
   return draft.finish();
 }
 
-/** Returns the moment a thing goes on in without flying, the eyes blinking as it appears. */
+/** Returns the moment a thing goes on in without flying, sounding as it appears, the eyes blinking, then happy where it grants a wish. */
 export function wornAtOnce(
+  sound: SoundName,
   liked: boolean,
   stage: StageAtTap,
   feel: FeelTuning,
 ): Moment {
-  const draft = new MomentDraft(stage.is, feel);
+  const draft = new MomentDraft(stage.is, feel).plays(0, sound);
   blinkAt(draft, 0, liked, feel);
   return draft.finish();
 }

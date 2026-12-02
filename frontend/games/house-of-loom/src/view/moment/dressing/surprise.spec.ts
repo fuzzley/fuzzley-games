@@ -144,4 +144,19 @@ describe("surpriseMoment", () => {
       expect(moment.faces.at(-1)).toEqual({ atMs: 140 + 700, face: "rest" });
     },
   );
+
+  it.each([
+    ["surprise", ["surprise"]],
+    ["restart", ["restart"]],
+    ["album", []],
+  ] as const)(
+    "sounds %s as it starts, as its way of changing the look does",
+    (how, sounds) => {
+      expect(
+        surpriseMoment(how, tapOn({}, { hat: "crown" }), FEEL).cues.map(
+          (cue) => cue.sound,
+        ),
+      ).toEqual(sounds);
+    },
+  );
 });

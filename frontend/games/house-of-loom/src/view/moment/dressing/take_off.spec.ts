@@ -126,4 +126,8 @@ describe("takeOffMoment", () => {
 
     expect(moment.flying).toEqual([]);
   });
+
+  it("sounds the slot's note falling as the thing lifts", () => {
+    expect(OFF.cues).toEqual([{ kind: "play", atMs: 0, sound: "hat-off" }]);
+  });
 });

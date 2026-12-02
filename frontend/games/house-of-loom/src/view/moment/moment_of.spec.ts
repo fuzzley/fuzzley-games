@@ -3,6 +3,7 @@ import type { AllAtOnce, DyedPart } from "../../rules/game/change";
 import { lookOf } from "../../testing/looks";
 import { NO_WISHES, tapOn } from "../../testing/taps";
 import { FEEL } from "./feel";
+import { lessMomentOf } from "./less_motion";
 import { momentOf } from "./moment_of";
 import { frameFor, sampleAt } from "./sample";
 
@@ -22,14 +23,6 @@ describe("momentOf", () => {
 
     it("flies it in Full motion", () => {
       expect(momentOf(change, stage, FEEL, "full").flying).toHaveLength(1);
-    });
-
-    it("puts it on at once with Less motion", () => {
-      const moment = momentOf(change, stage, FEEL, "less");
-
-      expect(sampleAt(moment, 0, frameFor()).look.hat).toEqual({
-        id: "beanie",
-      });
     });
 
     it("is happy after its blink where it grants a wish", () => {
@@ -56,12 +49,6 @@ describe("momentOf", () => {
 
     it("flies it home in Full motion", () => {
       expect(momentOf(change, stage, FEEL, "full").flying).toHaveLength(1);
-    });
-
-    it("takes it off at once with Less motion", () => {
-      const moment = momentOf(change, stage, FEEL, "less");
-
-      expect(sampleAt(moment, 0, frameFor()).look.hat).toBeUndefined();
     });
   });
 
@@ -109,15 +96,6 @@ describe("momentOf", () => {
       expect(momentOf(change, stage, FEEL, "full").flying).toHaveLength(1);
     });
 
-    it("sticks one in the fur at once with Less motion", () => {
-      const moment = momentOf(change, stage, FEEL, "less");
-
-      expect([
-        sampleAt(moment, 0, frameFor()).look.clingers,
-        moment.untilMs,
-      ]).toEqual([stage.is.look.clingers, 0]);
-    });
-
     it("is happy once it sticks where it grants a wish", () => {
       const moment = momentOf(
         { ...change, wishes: A_WISH_TICKED },
@@ -153,15 +131,6 @@ describe("momentOf", () => {
       const moment = momentOf(change, stage, FEEL, "full");
 
       expect(moment.shows.map((shown) => shown.atMs)).toEqual([0, 150]);
-    });
-
-    it("shakes them off at once with Less motion", () => {
-      const moment = momentOf(change, stage, FEEL, "less");
-
-      expect([
-        sampleAt(moment, 0, frameFor()).look.clingers,
-        moment.untilMs,
-      ]).toEqual([[], 0]);
     });
   });
 
@@ -219,20 +188,6 @@ describe("momentOf", () => {
         itemAt(sampleAt(moment, FEEL.dyedMs / 4, frameFor()).clingers, 0).scale,
       ).toBeGreaterThan(1);
     });
-
-    it("dyes at once with Less motion", () => {
-      const moment = momentOf(
-        goldOn("fur"),
-        tapOn({}, { dye: "gold" }),
-        FEEL,
-        "less",
-      );
-
-      expect([
-        sampleAt(moment, 0, frameFor()).look.dye,
-        moment.untilMs,
-      ]).toEqual(["gold", 0]);
-    });
   });
 
   describe("a pattern", () => {
@@ -249,10 +204,6 @@ describe("momentOf", () => {
         "stripes",
       );
     });
-
-    it("goes on at once with Less motion", () => {
-      expect(momentOf(change, stage, FEEL, "less").untilMs).toBe(0);
-    });
   });
 
   describe("a cut", () => {
@@ -268,10 +219,6 @@ describe("momentOf", () => {
       expect(momentOf(change, stage, FEEL, "full").shows.at(-1)?.atMs).toBe(
         FEEL.cutInMs,
       );
-    });
-
-    it("goes on at once with Less motion", () => {
-      expect(momentOf(change, stage, FEEL, "less").untilMs).toBe(0);
     });
   });
 
@@ -304,19 +251,6 @@ describe("momentOf", () => {
 
       expect(sampleAt(moment, 0, frameFor()).charge).toBe(1.8);
     });
-
-    it("steps at once with Less motion", () => {
-      const moment = momentOf(
-        change,
-        tapOn({ charge: 1 }, { charge: 2 }),
-        FEEL,
-        "less",
-      );
-
-      expect([sampleAt(moment, 0, frameFor()).charge, moment.untilMs]).toEqual([
-        2, 0,
-      ]);
-    });
   });
 
   describe("a hold", () => {
@@ -327,10 +261,6 @@ describe("momentOf", () => {
       const moment = momentOf(change, stage, FEEL, "full");
 
       expect(sampleAt(moment, FEEL.holdALevelMs, frameFor()).charge).toBe(2);
-    });
-
-    it("plays nothing with Less motion", () => {
-      expect(momentOf(change, stage, FEEL, "less").untilMs).toBe(0);
     });
   });
 
@@ -354,17 +284,6 @@ describe("momentOf", () => {
         tapOn({ charge: 1 }, { charge: 1 }),
         FEEL,
         "full",
-      );
-
-      expect(moment.untilMs).toBe(0);
-    });
-
-    it("plays nothing with Less motion", () => {
-      const moment = momentOf(
-        change,
-        tapOn({ charge: 1 }, { charge: 1 }, { held: 1.3 }),
-        FEEL,
-        "less",
       );
 
       expect(moment.untilMs).toBe(0);
@@ -404,12 +323,6 @@ describe("momentOf", () => {
     it("steps back at once for Undo", () => {
       expect(momentOf(madeOver("undo"), stage, FEEL, "full").untilMs).toBe(0);
     });
-
-    it("changes at once with Less motion", () => {
-      expect(momentOf(madeOver("surprise"), stage, FEEL, "less").untilMs).toBe(
-        0,
-      );
-    });
   });
 
   describe("a hop", () => {
@@ -417,12 +330,6 @@ describe("momentOf", () => {
       expect(
         momentOf({ kind: "hop" }, tapOn({}, {}), FEEL, "full").faces,
       ).toContainEqual({ atMs: 0, face: "happy" });
-    });
-
-    it("plays nothing with Less motion", () => {
-      expect(
-        momentOf({ kind: "hop" }, tapOn({}, {}), FEEL, "less").untilMs,
-      ).toBe(0);
     });
   });
 
@@ -453,17 +360,6 @@ describe("momentOf", () => {
         ).untilMs,
       ).toBe(0);
     });
-
-    it("plays nothing with Less motion", () => {
-      expect(
-        momentOf(
-          { kind: "refused", refusal: { why: "locked" } },
-          tapOn({}, {}),
-          FEEL,
-          "less",
-        ).untilMs,
-      ).toBe(0);
-    });
   });
 
   describe("a picture", () => {
@@ -472,11 +368,66 @@ describe("momentOf", () => {
         momentOf({ kind: "picture" }, tapOn({}, {}), FEEL, "full").effects,
       ).toEqual([{ kind: "flash", atMs: 0, lifeMs: FEEL.flashMs }]);
     });
+  });
 
-    it("plays nothing with Less motion", () => {
-      expect(
-        momentOf({ kind: "picture" }, tapOn({}, {}), FEEL, "less").untilMs,
-      ).toBe(0);
+  it("plays Less motion's version of a change with Less motion", () => {
+    const change = {
+      kind: "wear",
+      slot: "hat",
+      was: undefined,
+      is: { id: "beanie" },
+      wishes: NO_WISHES,
+    } as const;
+    const stage = tapOn({}, { hat: "beanie" }, { tile: [-150, 400] });
+
+    expect(momentOf(change, stage, FEEL, "less")).toEqual(
+      lessMomentOf(change, stage, FEEL),
+    );
+  });
+
+  describe("a change that moves nothing in Full motion", () => {
+    const stage = tapOn({ hat: "beanie" }, { hat: "crown" });
+
+    it.each([
+      [
+        "Undo",
+        {
+          kind: "look",
+          how: "undo",
+          was: stage.was.look,
+          is: stage.is.look,
+          wishes: NO_WISHES,
+        },
+        "undo",
+      ],
+      ["a look kept", { kind: "kept" }, "save"],
+      [
+        "a backdrop",
+        { kind: "backdrop", was: "plain", is: "party", wishes: NO_WISHES },
+        "backdrop",
+      ],
+      [
+        "a clinger taken off",
+        {
+          kind: "cling",
+          clingers: [itemAt(lookOf({ clingers: ["daisy"] }).clingers, 0)],
+          on: false,
+          wishes: NO_WISHES,
+        },
+        "cling-off",
+      ],
+      [
+        "a full album",
+        { kind: "refused", refusal: { why: "albumFull" } },
+        "miss",
+      ],
+    ] as const)("shows %s at once, sounding", (_, change, sound) => {
+      const moment = momentOf(change, stage, FEEL, "full");
+
+      expect([moment.untilMs, moment.cues]).toEqual([
+        0,
+        [{ kind: "play", atMs: 0, sound }],
+      ]);
     });
   });
 

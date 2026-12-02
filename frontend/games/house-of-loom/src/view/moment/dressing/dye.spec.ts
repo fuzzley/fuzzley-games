@@ -7,7 +7,7 @@ import { frameFor, sampleAt } from "../sample";
 import { dyedMoment, soakMoment } from "./dye";
 
 /** The moment blue fur is dyed gold in. */
-const GOLD = soakMoment(tapOn({ dye: "blue" }, { dye: "gold" }), FEEL);
+const GOLD = soakMoment(tapOn({ dye: "blue" }, { dye: "gold" }), FEEL, "dye");
 
 /** Returns the frame a moment shows at a time, blue fur dyed gold unless told otherwise. */
 function at(ms: number, moment: Moment = GOLD): MomentFrame {
@@ -81,9 +81,14 @@ describe("soakMoment", () => {
     const moment = soakMoment(
       tapOn({ pattern: "plain" }, { pattern: "stripes", second: "cotton" }),
       FEEL,
+      "pattern",
     );
 
     expect(at(100, moment).soak?.look.pattern).toBe("stripes");
+  });
+
+  it("sounds as the dye starts soaking up", () => {
+    expect(GOLD.cues).toEqual([{ kind: "play", atMs: 0, sound: "dye" }]);
   });
 });
 
@@ -138,5 +143,9 @@ describe("dyedMoment", () => {
     expect(() => dyedMoment("clingers", tapOn({}, {}), FEEL)).toThrow(
       RangeError,
     );
+  });
+
+  it("sounds as the thing is dyed", () => {
+    expect(daisyDyed().cues).toEqual([{ kind: "play", atMs: 0, sound: "dye" }]);
   });
 });

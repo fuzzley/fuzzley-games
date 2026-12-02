@@ -125,6 +125,15 @@ describe("chargeMoment", () => {
   it("plays for as long as its sparks flicker", () => {
     expect(step(2, 3).untilMs).toBe(2.2 * 280);
   });
+
+  it.each([
+    [0, 1, "charge-1"],
+    [1, 3, "charge-3"],
+    [3, 1, "calm"],
+    [2, 0, "calm"],
+  ] as const)("sounds a step from %i to %i as %s", (was, is, sound) => {
+    expect(step(was, is).cues).toEqual([{ kind: "play", atMs: 0, sound }]);
+  });
 });
 
 describe("the charges a moment names", () => {
@@ -181,5 +190,22 @@ describe("letGoMoment", () => {
     expect(letGo(2.8, 3).effects).toEqual([
       { kind: "sparks", atMs: 0, untilMs: 2.2 * 280 },
     ]);
+  });
+
+  it("cuts the charging sound short and sounds the level the fur rose to", () => {
+    expect(letGo(2.4, 2).cues).toEqual([
+      { kind: "stop", atMs: 0, sound: "charging" },
+      { kind: "play", atMs: 0, sound: "charge-2" },
+    ]);
+  });
+
+  it("only cuts the charging sound short where the fur stays at its level", () => {
+    const moment = letGoMoment(
+      1.3,
+      tapOn({ charge: 1 }, { charge: 1 }, { held: 1.3 }),
+      FEEL,
+    );
+
+    expect(moment.cues).toEqual([{ kind: "stop", atMs: 0, sound: "charging" }]);
   });
 });
