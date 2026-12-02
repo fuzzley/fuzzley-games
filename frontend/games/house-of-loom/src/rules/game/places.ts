@@ -3,7 +3,7 @@
 
 import type { Away, Place } from "./game";
 
-/** The dressing room with the hats' shelf open, where a game begins, and what a house card kept with no place under it was opened over. */
+/** The dressing room as a game begins in it, the hats' shelf open. */
 export const DRESSING_ROOM: Away = { kind: "dressingRoom", part: "hat" };
 
 /** Returns the place the page shows: where the player is, or under the house card, the place it was opened over. */

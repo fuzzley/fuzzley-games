@@ -53,6 +53,7 @@ import { type HouseTap, actOnHouse, isHouseTap } from "./act_house";
 import { type VisitTap, actOnVisit, isVisitTap } from "./act_visits";
 import type { Tapped } from "./change";
 import { type Game, type Part, type Place, UNDO_DEPTH } from "./game";
+import { DRESSING_ROOM } from "./places";
 
 /** Describes a tap the page sends, in the dressing room, a room, on the house card or on a visit's cards. */
 export type Tap =
@@ -125,7 +126,7 @@ export const NO_WISHES: WishTurn = { ticked: [], unticked: [], minded: false };
 /** Returns a game begun: the plain fuzzball in the dressing room with the hats' shelf open, the house as it is handed, and nothing played. */
 export function gameBegun(house: House): Game {
   return {
-    place: { kind: "dressingRoom", part: "hat" },
+    place: DRESSING_ROOM,
     look: BARE,
     house,
     visit: undefined,
@@ -445,14 +446,15 @@ function spotTapped(
 function dressedUp(game: Game, room: RoomId): Tapped | null {
   if (guestInPlay(game)) return null;
   const { look, undo } = game;
-  const place: Place = { kind: "dressingRoom", part: "hat" };
   const change = { kind: "dressedUp", room, was: look.backdrop } as const;
   const stood = standOn(look, roomSetting(room));
-  if (stood === null) return { game: { ...game, place }, change };
+  if (stood === null) {
+    return { game: { ...game, place: DRESSING_ROOM }, change };
+  }
   return {
     game: {
       ...game,
-      place,
+      place: DRESSING_ROOM,
       look: stood.look,
       undo: { ...undo, look: withStep(undo.look, look) },
     },
