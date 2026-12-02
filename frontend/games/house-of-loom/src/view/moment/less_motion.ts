@@ -8,9 +8,9 @@
 // at once; a visitor shows at once, with its card, and a visit done shows
 // its card at once. In a room, a thing put in is there at once with the
 // sound it lands with, the eyes happy as long as in Full motion where it
-// grants a wish, and a thing dyed and a room made over show at once,
-// sounding. A change that moves nothing plays this version in Full motion
-// too.
+// grants a wish, a thing dyed and a room made over show at once, sounding,
+// and a room thing answers a tap with its sound alone. A change that moves
+// nothing plays this version in Full motion too.
 
 import type { Change } from "../../rules/game/change";
 import type { Face } from "../art/faces";
@@ -22,6 +22,7 @@ import { MADE_OVER_SOUNDS } from "./dressing/surprise";
 import { wornAtOnce } from "./dressing/wear";
 import type { FeelTuning } from "./feel";
 import type { Moment } from "./moment";
+import { answeredAtOnce } from "./room/answer";
 import { placedAtOnce, takenOutMoment } from "./room/landing";
 import { roomAtOnceMoment } from "./room/made_over";
 import { arrivedAtOnce } from "./visits/arrive";
@@ -113,8 +114,9 @@ export function lessMomentOf(
       return stillMoment(stage.is, feel, "dye");
     case "decor":
       return roomAtOnceMoment(change.how, stage, feel);
-    case "shelf":
     case "answer":
+      return answeredAtOnce(change.answer, stage, feel);
+    case "shelf":
     case "dressedUp":
     case "moved":
       return stillMoment(stage.is, feel);

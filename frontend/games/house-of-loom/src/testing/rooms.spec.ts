@@ -1,6 +1,7 @@
 import { isRecord } from "@fz/core/json";
 import { designJson } from "./design_files";
-import { decorOf } from "./rooms";
+import { ROOM_THINGS } from "../rules/catalog/room_things";
+import { ANSWERING_THINGS, answerOf, decorOf } from "./rooms";
 
 /** Returns the guest room as the design's guests start it, with walls and a floor alone. */
 function designGuestRoom(): unknown {
@@ -43,5 +44,42 @@ describe("decorOf", () => {
     const decor = decorOf({ walls: "paint", floor: "boards", rug: "shag" });
 
     expect(Object.keys(decor)).toEqual(["walls", "floor", "rug"]);
+  });
+});
+
+describe("ANSWERING_THINGS", () => {
+  it("lists each thing that answers a tap, with its spot and how it answers", () => {
+    expect(ANSWERING_THINGS.slice(0, 2)).toEqual([
+      {
+        id: "squareWindow",
+        spot: "window",
+        answer: ROOM_THINGS.squareWindow.answer,
+      },
+      {
+        id: "roundWindow",
+        spot: "window",
+        answer: ROOM_THINGS.roundWindow.answer,
+      },
+    ]);
+  });
+
+  it("leaves out the walls and the floors, which don't answer", () => {
+    const spots = new Set(ANSWERING_THINGS.map((thing) => thing.spot));
+
+    expect([spots.has("walls"), spots.has("floor"), spots.size]).toEqual([
+      false,
+      false,
+      6,
+    ]);
+  });
+});
+
+describe("answerOf", () => {
+  it("returns how a thing answers a tap", () => {
+    expect(answerOf("sofa")).toBe(ROOM_THINGS.sofa.answer);
+  });
+
+  it("throws for a thing that doesn't answer a tap", () => {
+    expect(() => answerOf("paint")).toThrow(RangeError);
   });
 });

@@ -1,9 +1,11 @@
 import { ROOMS } from "../../../rules/catalog/rooms";
+import { ROOM_THINGS } from "../../../rules/catalog/room_things";
 import type { Change } from "../../../rules/game/change";
 import { decorOf, type ShortDecor } from "../../../testing/rooms";
 import { NO_WISHES, tapIn } from "../../../testing/taps";
 import { FEEL } from "../feel";
 import { momentOf } from "../moment_of";
+import { answerMoment } from "./answer";
 import { furnishMoment, takenOutMoment } from "./landing";
 import {
   type RoomMadeOver,
@@ -145,5 +147,25 @@ describe("momentOf in a room", () => {
     );
 
     expect(moment.shows[0].decor).toEqual(decorOf(BOOKSHELF));
+  });
+
+  it("answers a tap on a thing in Full motion", () => {
+    const stage = tapIn(PARLOR, PARLOR);
+
+    expect(
+      momentOf(
+        {
+          kind: "answer",
+          room: "parlor",
+          spot: "big",
+          thing: "sofa",
+          answer: ROOM_THINGS.sofa.answer,
+          lit: undefined,
+        },
+        stage,
+        FEEL,
+        "full",
+      ),
+    ).toEqual(answerMoment("big", ROOM_THINGS.sofa.answer, stage, FEEL));
   });
 });

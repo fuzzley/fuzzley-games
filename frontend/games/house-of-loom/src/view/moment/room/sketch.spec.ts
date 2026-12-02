@@ -1,12 +1,20 @@
 import { isListOf, isRecord } from "@fz/core/json";
 import { ROOMS } from "../../../rules/catalog/rooms";
+import type { Answer, AnswerMove } from "../../../rules/catalog/room_things";
 import { SPOT_IDS, type SpotId, isSpotId } from "../../../rules/catalog/spots";
 import { designExport, isFunction } from "../../../testing/design_files";
-import { type ShortDecor, decorOf } from "../../../testing/rooms";
+import { paletteForDesign } from "../../../testing/design_palette";
+import {
+  ANSWERING_THINGS,
+  type ShortDecor,
+  decorOf,
+} from "../../../testing/rooms";
 import { tapIn } from "../../../testing/taps";
 import { FEEL } from "../feel";
 import type { Moment, MomentFrame, PartFrame, Pivot } from "../moment";
+import { ROOM_ART } from "../../art/room/room_art";
 import { frameFor, sampleAt } from "../sample";
+import { answerMoment } from "./answer";
 import { furnishMoment } from "./landing";
 import { surpriseRoomMoment } from "./made_over";
 import { tintMoment } from "./tint";
@@ -33,6 +41,18 @@ const FIRST_MS = 3;
 
 /** How many decimal places a moment's numbers keep to the sketch's, a curve traced a half frame at a time straying a little from it. */
 const PLACES = 2;
+
+/** Describes how many decimal places some of a frame's numbers keep to the sketch's, fewer than PLACES, by their names. */
+type Loosened = Readonly<Partial<Record<keyof Shift, number>>>;
+
+/** How many decimal places each way of answering loosens its numbers to: a flutter's turn, the quickest curve traced, strays up to 0.02 of a degree between keys half a frame apart. */
+const ANSWER_LOOSENED = {
+  swing: {},
+  rock: {},
+  bounce: {},
+  flutter: { turn: 1 },
+  pulse: {},
+} as const satisfies Readonly<Record<AnswerMove, Loosened>>;
 
 /** Describes how a frame moves a room spot's thing, as the sketch's Shift says it: down, its scale, its turn, how much of it shows, its width and its height, and the point it turns about. */
 interface Shift {
@@ -135,12 +155,17 @@ function poseOf(frame: MomentFrame): Pose {
   };
 }
 
-/** Returns a record whose every number need only be close to its own. */
-function near(record: object): Readonly<Record<string, unknown>> {
+/** Returns a record whose every number need only be close to its own, to PLACES decimal places or as few as it is loosened to. */
+function near(
+  record: object,
+  loosened: Readonly<Partial<Record<string, number>>> = {},
+): Readonly<Record<string, unknown>> {
   return Object.fromEntries(
     Object.entries(record).map(([key, value]: [string, unknown]) => [
       key,
-      typeof value === "number" ? expect.closeTo(value, PLACES) : value,
+      typeof value === "number"
+        ? expect.closeTo(value, loosened[key] ?? PLACES)
+        : value,
     ]),
   );
 }
@@ -153,8 +178,11 @@ function timesUntil(untilMs: number): readonly number[] {
   );
 }
 
+/** Describes how a frame moves the fuzzball and each spot's thing, at its time. */
+type Played = Readonly<Record<string, unknown>>;
+
 /** Returns how a moment moves the fuzzball and each spot's thing at each time until it ends. */
-function played(moment: Moment): readonly unknown[] {
+function played(moment: Moment): readonly Played[] {
   const frame = frameFor();
   return timesUntil(moment.untilMs).map((ms) => {
     sampleAt(moment, ms, frame);
@@ -171,21 +199,35 @@ function played(moment: Moment): readonly unknown[] {
   });
 }
 
-/** Returns how the sketch's frames move the fuzzball and each spot's thing at each time until a moment ends, each number near enough. */
+/** Returns how the sketch's frames move the fuzzball and each spot's thing at each time until a moment ends, a spot's numbers to as few decimal places as they are loosened to. */
 function sketched(
   untilMs: number,
   sketch: (ms: number) => unknown,
-): readonly unknown[] {
+  loosened: Loosened = {},
+): readonly Played[] {
   return timesUntil(untilMs).map((ms) => {
     const drawn = sketch(ms);
     return {
       ms,
       pose: near(sketchPose(drawn)),
       ...Object.fromEntries(
-        SPOT_IDS.map((spot) => [spot, near(sketchShift(drawn, spot))]),
+        SPOT_IDS.map((spot) => [
+          spot,
+          near(sketchShift(drawn, spot), loosened),
+        ]),
       ),
     };
   });
+}
+
+/** Returns how frames move each spot's thing, the fuzzball left out. */
+function spotsIn(frames: readonly Played[]): readonly Played[] {
+  return frames.map(({ pose: _pose, ...spots }) => spots);
+}
+
+/** Returns how a room thing answers a tap, as the sketch's answer() takes it, what flies from it named its fx. */
+function sketchAnswer({ move, effect }: Answer): unknown {
+  return { move, ...(effect === undefined ? {} : { fx: effect }) };
 }
 
 describe("the rooms' moments, held to the sketch's own", () => {
@@ -239,6 +281,32 @@ describe("the rooms' moments, held to the sketch's own", () => {
       expect(played(moment)).toEqual(
         sketched(moment.untilMs, (ms) =>
           furnishAll({ look: {}, spots }, ms - FEEL.poofMs),
+        ),
+      );
+    },
+  );
+
+  it.each(ANSWERING_THINGS)(
+    "moves $id as it answers a tap as the sketch's answer() does",
+    async ({ id, spot, answer: how }) => {
+      const answer = await sketchMotion("answer");
+      const palette = await paletteForDesign("dark");
+      const moment = answerMoment(spot, how, tapIn(PARLOR, PARLOR), FEEL);
+      const now = {
+        look: {},
+        spot,
+        view: ROOM_ART[id].view,
+        how: sketchAnswer(how),
+        palette,
+      };
+
+      expect(spotsIn(played(moment))).toEqual(
+        spotsIn(
+          sketched(
+            moment.untilMs,
+            (ms) => answer(now, ms),
+            ANSWER_LOOSENED[how.move],
+          ),
         ),
       );
     },

@@ -1,8 +1,10 @@
 import { ROOMS } from "../../../rules/catalog/rooms";
+import { ROOM_THINGS } from "../../../rules/catalog/room_things";
 import { decorOf, type ShortDecor } from "../../../testing/rooms";
 import { NO_WISHES, tapIn } from "../../../testing/taps";
 import { FEEL } from "../feel";
 import { lessMomentOf } from "../less_motion";
+import { answeredAtOnce } from "./answer";
 import { placedAtOnce, takenOutMoment } from "./landing";
 import { roomAtOnceMoment } from "./made_over";
 
@@ -105,4 +107,23 @@ describe("lessMomentOf in a room", () => {
       ).toEqual(roomAtOnceMoment(how, stage, FEEL));
     },
   );
+
+  it("answers a tap on a thing with its sound alone", () => {
+    const stage = tapIn(PARLOR, PARLOR);
+
+    expect(
+      lessMomentOf(
+        {
+          kind: "answer",
+          room: "parlor",
+          spot: "big",
+          thing: "sofa",
+          answer: ROOM_THINGS.sofa.answer,
+          lit: undefined,
+        },
+        stage,
+        FEEL,
+      ),
+    ).toEqual(answeredAtOnce(ROOM_THINGS.sofa.answer, stage, FEEL));
+  });
 });
