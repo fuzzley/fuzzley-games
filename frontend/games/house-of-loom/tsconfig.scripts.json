@@ -1,6 +1,10 @@
 {
   // The ESLint and Stylelint configs, and the Node scripts under tools/,
-  // type-checked from their JSDoc.
+  // type-checked from their JSDoc. The DOM's types are for the functions a
+  // script runs in a page.
   "extends": "@fz/dev/tsconfig/scripts.json",
+  "compilerOptions": {
+    "lib": ["es2024", "dom", "dom.iterable"]
+  },
   "include": ["tools/**/*.mjs", "eslint.config.js", "stylelint.config.js"]
 }
