@@ -46,6 +46,7 @@ describe("readLook", () => {
     ["charge", 4],
     ["backdrop", "moon"],
     ["backdrop", "room:attic"],
+    ["backdrop", "home:bath"],
   ] as const)("reads the plain fuzzball's %s for %j", (part, value) => {
     expect(readLook({ ...WHOLE, [part]: value })).toEqual({
       ...WHOLE,
@@ -92,6 +93,7 @@ describe("readLook", () => {
       { id: "fez", ...second },
       { id: "crown", ...second },
       { id: "moon", ...third, out: 0.5 },
+      { id: "moon", ...third, turn: 0 },
       { id: "star", ...first },
       "leaf",
       { id: "bow", dye: "teal", ...second },
