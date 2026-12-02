@@ -1,6 +1,8 @@
 import {
   Component,
+  DestroyRef,
   computed,
+  inject,
   input,
   linkedSignal,
   output,
@@ -24,11 +26,34 @@ export interface ShelfTab<P extends string> {
   readonly parts: readonly [ShelfPart<P>, ...ShelfPart<P>[]];
 }
 
-/** Describes a tile of the open part: the thing it offers, by its id, and the word a player reads on it. */
-export interface ShelfTile<T extends string> {
-  readonly id: T;
-  readonly name: string;
+/** Describes a style's mark, which a tile shows beside its word, such as `style-sunny` beside "Sunny". */
+export interface StyleMark {
+  readonly icon: IconName;
+  readonly word: string;
 }
+
+/** Describes a thing's tile on the open part's shelf. */
+export interface ThingTile<T extends string> {
+  readonly kind: "thing";
+  readonly id: T;
+  /** The word a player reads on it, which names it. */
+  readonly name: string;
+  /** Whether the open part holds it. */
+  readonly worn: boolean;
+  /** Whether it is a gift to come: not yet the player's to wear. */
+  readonly locked: boolean;
+  /** The marks of its styles, each shown beside its word: none where the game shows none. */
+  readonly marks: readonly StyleMark[];
+}
+
+/** Describes the tile that empties the open part, worn while it holds nothing, which a game offers where the part may be bare. */
+export interface NothingTile {
+  readonly kind: "nothing";
+  readonly worn: boolean;
+}
+
+/** Describes a tile of the open part: a thing's, or Nothing. */
+export type ShelfTile<T extends string> = ThingTile<T> | NothingTile;
 
 /** Describes a tab as the shelf shows it, by its first part's id, which Angular Aria's tab list knows it by. */
 interface ShownTab<P extends string> {
@@ -51,10 +76,36 @@ interface PartPanel {
   readonly labelledBy: string | null;
 }
 
-/** Describes a tile of the page shown, with its picture, where one is made. */
-interface ShownTile<T extends string> extends ShelfTile<T> {
+/** Describes a thing's tile on the page shown, with its picture, where one is made, and its shake while it answers a click on it locked. */
+interface ShownThing<T extends string> extends ThingTile<T> {
+  readonly key: string;
   readonly picture: string | undefined;
+  readonly shake: Shake | null;
 }
+
+/**
+ * Which of two shakes a locked tile plays: alike but for their names, a
+ * click playing the other of the two from the one before, so each click
+ * starts a shake afresh.
+ */
+type Shake = "a" | "b";
+
+/** Describes the answer to the last click on a locked tile: its thing, and the shake it plays. */
+interface Refusal<T extends string> {
+  readonly id: T;
+  readonly shake: Shake;
+}
+
+/** Describes the Nothing tile on the page shown. */
+interface ShownNothing extends NothingTile {
+  readonly key: string;
+}
+
+/** Describes a tile on the page shown. */
+type ShownTile<T extends string> = ShownThing<T> | ShownNothing;
+
+/** How long a locked tile shows "A gift to come" once it is clicked, in ms. */
+const REFUSAL_MS = 2000;
 
 /** Describes a dot of the page shown, which shows its page as it is clicked. */
 interface PageDot {
@@ -88,6 +139,12 @@ let nextShelf = 0;
  * has. It holds the page shown, which goes back to the first as another
  * part opens, and keeps its first tile in view as the room a page has
  * changes.
+ *
+ * A tile shows its thing worn with a ring and a check, and says so
+ * (`aria-pressed`). A locked one, a gift to come, shows a gift box, its
+ * name dimmed, and says so in its name; a click on it shakes it and shows
+ * "A gift to come", and still emits its thing, for the game to refuse. A
+ * thing's styles show as marks beside their words.
  *
  * The tabs and the parts are a stop each, as Angular Aria's tab list makes
  * them: the arrow keys move between them, and the one in focus opens. A
@@ -136,8 +193,22 @@ export class ShelfComponent<P extends string, T extends string> {
   /** Emits the part a tab opens as it is chosen, its first where the tab isn't open, or the part chosen of the open tab's. */
   readonly opened = output<P>();
 
-  /** Emits the id of the thing whose tile is clicked. */
-  readonly tapped = output<T>();
+  /** Emits the id of the thing whose tile is clicked, locked or not, or null for Nothing. */
+  readonly tapped = output<T | null>();
+
+  /** The answer to the last click on a locked tile, while it shows: none once another part opens or a page turns. */
+  private readonly refusal = linkedSignal<P, Refusal<T> | null>({
+    source: this.part,
+    computation: () => null,
+  });
+
+  private refusalTimer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.refusalTimer);
+    });
+  }
 
   private readonly tabList = viewChild.required("tabList", { read: TabList });
 
@@ -211,12 +282,22 @@ export class ShelfComponent<P extends string, T extends string> {
     pageShowing(this.pages(), this.firstShown()),
   );
 
-  /** The page shown's tiles, row by row, each with its picture. */
+  /** The page shown's tiles, row by row, each thing's with its picture. */
   protected readonly shownRows = computed<readonly (readonly ShownTile<T>[])[]>(
     () => {
       const pictureOf = this.pictureOf();
+      const refusal = this.refusal();
       return this.shownPage().rows.map((row) =>
-        row.map((tile) => ({ ...tile, picture: pictureOf(tile.id) })),
+        row.map((tile) =>
+          tile.kind === "nothing"
+            ? { ...tile, key: "nothing" }
+            : {
+                ...tile,
+                key: `thing:${tile.id}`,
+                picture: pictureOf(tile.id),
+                shake: refusal?.id === tile.id ? refusal.shake : null,
+              },
+        ),
       );
     },
   );
@@ -264,10 +345,13 @@ export class ShelfComponent<P extends string, T extends string> {
     }
   }
 
-  /** Shows a page, from 0, where the shelf has it. */
+  /** Shows a page, from 0, where the shelf has it, and takes away the answer to a locked tile's click. */
   protected show(index: number): void {
     const page = this.pages()[index];
-    if (page) this.firstShown.set(page.first);
+    if (page) {
+      this.firstShown.set(page.first);
+      this.refusal.set(null);
+    }
   }
 
   /** Shows the page a step back or on from the one shown, where there is one. */
@@ -275,7 +359,20 @@ export class ShelfComponent<P extends string, T extends string> {
     this.show(this.shownIndex() + step);
   }
 
+  /** Emits the thing of a tile clicked, or null for Nothing, and answers a locked one's click with its shake and words. */
   protected tap(tile: ShownTile<T>): void {
+    if (tile.kind === "nothing") {
+      this.tapped.emit(null);
+      return;
+    }
+    if (tile.locked) {
+      const shake = this.refusal()?.shake === "a" ? "b" : "a";
+      this.refusal.set({ id: tile.id, shake });
+      clearTimeout(this.refusalTimer);
+      this.refusalTimer = setTimeout(() => {
+        this.refusal.set(null);
+      }, REFUSAL_MS);
+    }
     this.tapped.emit(tile.id);
   }
 }

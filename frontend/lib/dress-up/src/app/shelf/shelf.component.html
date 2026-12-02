@@ -62,7 +62,9 @@
       The page's tiles, one stop: Angular Aria's grid moves the focus among
       them with the arrow keys, Home and End, from the end of a row to the
       start of the next. Each tile is a button in its cell, named by its
-      words; its picture is decoration.
+      words, its thing's name first, as a voice command reads it; its
+      picture is decoration. Worn, it is pressed, and its ring and check
+      are drawn from that; locked, it is dimmed, and its name says why.
     -->
     <div
       ngGrid
@@ -74,19 +76,68 @@
     >
       @for (row of shownRows(); track $index) {
         <div ngGridRow class="row">
-          @for (tile of row; track tile.id) {
+          @for (tile of row; track tile.key) {
             <div ngGridCell class="cell">
-              <button
-                ngGridCellWidget
-                type="button"
-                class="tile"
-                (click)="tap(tile)"
-              >
-                @if (tile.picture; as picture) {
-                  <img class="picture" alt="" [src]="picture" />
+              <!--
+                The kind in a @let of its own, which narrows the tile in
+                each case, where switching over tile.kind would leave the
+                tile never at the @default, whose kind can't be read.
+              -->
+              @let kind = tile.kind;
+              @switch (kind) {
+                @case ("nothing") {
+                  <button
+                    ngGridCellWidget
+                    type="button"
+                    class="tile"
+                    [attr.aria-pressed]="tile.worn"
+                    (click)="tap(tile)"
+                  >
+                    <fz-icon class="cross" name="close" />
+                    <span class="name">Nothing</span>
+                    <span class="check"><fz-icon name="tick" /></span>
+                  </button>
                 }
-                <span class="name">{{ tile.name }}</span>
-              </button>
+                @case ("thing") {
+                  <button
+                    ngGridCellWidget
+                    type="button"
+                    class="tile"
+                    [attr.data-shake]="tile.shake"
+                    [attr.aria-pressed]="tile.worn"
+                    [attr.aria-disabled]="tile.locked"
+                    (click)="tap(tile)"
+                  >
+                    @if (tile.picture; as picture) {
+                      <img class="picture" alt="" [src]="picture" />
+                    }
+                    <span class="name">{{ tile.name }}</span>
+                    @if (tile.marks.length > 0) {
+                      &ngsp;<span class="marks">
+                        @for (mark of tile.marks; track mark.word) {
+                          @if (!$first) {
+                            &ngsp;
+                          }
+                          <span class="mark"
+                            ><fz-icon [name]="mark.icon" />{{ mark.word }}</span
+                          >
+                        }
+                      </span>
+                    }
+                    @if (tile.locked) {
+                      <span class="fz-visually-hidden">, a gift to come</span>
+                      <fz-icon class="gift" name="gift" />
+                    }
+                    @if (tile.shake) {
+                      <span class="gift-words" aria-hidden="true"
+                        >A gift to come</span
+                      >
+                    }
+                    <span class="check"><fz-icon name="tick" /></span>
+                  </button>
+                }
+                @default never;
+              }
             </div>
           }
         </div>

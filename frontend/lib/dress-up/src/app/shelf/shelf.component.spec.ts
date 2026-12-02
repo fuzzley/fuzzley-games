@@ -1,16 +1,20 @@
 import { Component, computed, signal } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import {
   CAKE_THINGS,
+  type Cake,
   type CakeThingId,
   type CakeThingSlot,
+  PLAIN_CAKE,
 } from "../../testing/made_up/cake";
 import type { PageRoom } from "../../view/pages";
 import {
   ShelfComponent,
   type ShelfTab,
   type ShelfTile,
+  type StyleMark,
 } from "./shelf.component";
 
 /** The made-up cake's shelf: its topper on a tab of its own, its ribbon and decorations under Sides, and its stand. */
@@ -34,11 +38,51 @@ const CAKE_TABS: readonly ShelfTab<CakeThingSlot>[] = [
 /** A phone's room, which every part of the made-up cake fits in. */
 const PHONE: PageRoom = { columns: 4, rows: 2 };
 
-/** Returns the tiles of a part of the made-up cake: each thing in its slot, in the catalog's order. */
-function cakeTiles(part: CakeThingSlot): readonly ShelfTile<CakeThingId>[] {
-  return Object.values(CAKE_THINGS)
+/** The made-up cake's things the player has: all but the tray, a gift to come. */
+const OWNED: ReadonlySet<CakeThingId> = new Set(
+  Object.values(CAKE_THINGS)
+    .map(({ id }) => id)
+    .filter((id) => id !== "tray"),
+);
+
+/** The marks of the made-up cake's things that show their styles: its ribbons'. */
+const MARKS: Partial<Record<CakeThingId, readonly StyleMark[]>> = {
+  bow: [
+    { icon: "style-fancy", word: "Fancy" },
+    { icon: "style-silly", word: "Silly" },
+  ],
+  lace: [{ icon: "style-fancy", word: "Fancy" }],
+};
+
+/** Returns whether a cake has a thing on: in its slot, or among its decorations. */
+function isOn(cake: Cake, part: CakeThingSlot, id: CakeThingId): boolean {
+  return part === "decorations"
+    ? cake.decorations.some((decoration) => decoration.id === id)
+    : cake[part]?.id === id;
+}
+
+/**
+ * Returns the tiles of a part of the made-up cake as it is: each thing in
+ * its slot, in the catalog's order, and Nothing first on the ribbons', the
+ * one shelf the made-up game offers it on.
+ */
+function cakeTiles(
+  part: CakeThingSlot,
+  cake: Cake = PLAIN_CAKE,
+): readonly ShelfTile<CakeThingId>[] {
+  const things = Object.values(CAKE_THINGS)
     .filter((thing) => thing.slot === part)
-    .map(({ id, name }) => ({ id, name }));
+    .map(({ id, name }) => ({
+      kind: "thing" as const,
+      id,
+      name,
+      worn: isOn(cake, part, id),
+      locked: !OWNED.has(id),
+      marks: MARKS[id] ?? [],
+    }));
+  return part === "ribbon"
+    ? [{ kind: "nothing", worn: cake.ribbon === undefined }, ...things]
+    : things;
 }
 
 /**
@@ -67,10 +111,11 @@ function cakeTiles(part: CakeThingSlot): readonly ShelfTile<CakeThingId>[] {
 class ShelfHostComponent {
   readonly tabs = CAKE_TABS;
   readonly part = signal<CakeThingSlot>("topper");
-  readonly tiles = computed(() => cakeTiles(this.part()));
+  readonly cake = signal(PLAIN_CAKE);
+  readonly tiles = computed(() => cakeTiles(this.part(), this.cake()));
   readonly room = signal(PHONE);
   readonly opened: CakeThingSlot[] = [];
-  readonly tapped: CakeThingId[] = [];
+  readonly tapped: (CakeThingId | null)[] = [];
   readonly pictured: CakeThingId[] = [];
   opens = true;
 
@@ -85,15 +130,17 @@ class ShelfHostComponent {
   }
 }
 
-/** Renders the shelf with a part open, in a room, and returns its host and a user to drive it. */
+/** Renders the shelf with a part of a cake open, in a room, and returns its host and a user to drive it. */
 async function renderShelf(
   part: CakeThingSlot,
   room = PHONE,
+  cake = PLAIN_CAKE,
 ): Promise<{ host: ShelfHostComponent; user: UserEvent }> {
   const { fixture } = await render(ShelfHostComponent);
   const host = fixture.componentInstance;
   host.part.set(part);
   host.room.set(room);
+  host.cake.set(cake);
   await fixture.whenStable();
   return { host, user: userEvent.setup() };
 }
@@ -146,8 +193,8 @@ function tileNames(): string[][] {
     );
 }
 
-/** Returns the tile a word names. */
-function tile(name: string): HTMLElement {
+/** Returns the tile its words name. */
+function tile(name: string | RegExp): HTMLElement {
   return within(grid()).getByRole("button", { name });
 }
 
@@ -390,12 +437,174 @@ describe("ShelfComponent", () => {
         columns: 2,
         rows: 1,
       });
-      const decorations = cakeTiles("decorations").map(({ id }) => id);
+      const decorations = Object.values(CAKE_THINGS)
+        .filter((thing) => thing.slot === "decorations")
+        .map(({ id }) => id);
 
       expect(decorations.filter((id) => host.pictured.includes(id))).toEqual([
         "rose",
         "leaf",
       ]);
+    });
+  });
+
+  describe("a tile's states", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("offers Nothing where the game does, named Nothing", async () => {
+      await renderShelf("ribbon");
+
+      expect(within(grid()).getAllByRole("button")[0]).toHaveAccessibleName(
+        "Nothing",
+      );
+    });
+
+    it("presses Nothing while the part holds nothing, and no other tile", async () => {
+      await renderShelf("ribbon");
+
+      expect(
+        within(grid())
+          .getAllByRole("button")
+          .map((each) => each.getAttribute("aria-pressed")),
+      ).toEqual(["true", "false", "false"]);
+    });
+
+    it("presses the thing the part holds, and no other tile", async () => {
+      await renderShelf("ribbon", PHONE, {
+        ...PLAIN_CAKE,
+        ribbon: { id: "lace" },
+      });
+
+      expect(
+        within(grid())
+          .getAllByRole("button")
+          .map((each) => each.getAttribute("aria-pressed")),
+      ).toEqual(["false", "false", "true"]);
+    });
+
+    it("emits null as Nothing is clicked", async () => {
+      const { host, user } = await renderShelf("ribbon");
+
+      await user.click(tile("Nothing"));
+
+      expect(host.tapped).toEqual([null]);
+    });
+
+    it("shows each of a thing's styles as a mark beside its word, read after its name", async () => {
+      await renderShelf("ribbon");
+
+      expect(tile("Bow Fancy Silly")).toBeInTheDocument();
+    });
+
+    it("names a locked tile a gift to come, and dims it", async () => {
+      await renderShelf("stand");
+
+      expect(tile(/^Tray, a gift to come$/)).toHaveAttribute(
+        "aria-disabled",
+        "true",
+      );
+    });
+
+    it("leaves a tile the player has undimmed", async () => {
+      await renderShelf("stand");
+
+      expect(tile("Plate")).toHaveAttribute("aria-disabled", "false");
+    });
+
+    it("emits a locked tile's thing as it is clicked, for the game to refuse", async () => {
+      const { host, user } = await renderShelf("stand");
+
+      await user.click(tile(/^Tray/));
+
+      expect(host.tapped).toEqual(["tray"]);
+    });
+
+    it("shows A gift to come on a locked tile as it is clicked", async () => {
+      const { user } = await renderShelf("stand");
+
+      await user.click(tile(/^Tray/));
+
+      expect(within(tile(/^Tray/)).getByText("A gift to come")).toBeVisible();
+    });
+
+    it("shows nothing more on a tile the player has as it is clicked", async () => {
+      const { user } = await renderShelf("stand");
+
+      await user.click(tile("Plate"));
+
+      expect(screen.queryByText("A gift to come")).not.toBeInTheDocument();
+    });
+
+    it("shakes a locked tile afresh at each click", async () => {
+      const { user } = await renderShelf("stand");
+      await user.click(tile(/^Tray/));
+      const first = tile(/^Tray/).getAttribute("data-shake");
+
+      await user.click(tile(/^Tray/));
+
+      expect(tile(/^Tray/)).toHaveAttribute("data-shake");
+      expect(tile(/^Tray/).getAttribute("data-shake")).not.toBe(first);
+    });
+
+    it("keeps A gift to come up to 2 seconds", async () => {
+      await renderShelf("stand");
+      vi.useFakeTimers();
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      await user.click(tile(/^Tray/));
+
+      await vi.advanceTimersByTimeAsync(1999);
+      TestBed.tick();
+
+      expect(screen.getByText("A gift to come")).toBeInTheDocument();
+    });
+
+    it("takes A gift to come away as another part opens", async () => {
+      const { user } = await renderShelf("stand");
+      await user.click(tile(/^Tray/));
+
+      await user.click(tab("Top"));
+      await user.click(tab("Stand"));
+
+      expect(screen.queryByText("A gift to come")).not.toBeInTheDocument();
+    });
+
+    it("takes A gift to come away as a page turns", async () => {
+      const { user } = await renderShelf("stand", { columns: 1, rows: 1 });
+      await user.click(screen.getByRole("button", { name: "Next page" }));
+      await user.click(tile(/^Tray/));
+
+      await user.click(screen.getByRole("button", { name: "Previous page" }));
+      await user.click(screen.getByRole("button", { name: "Next page" }));
+
+      expect(screen.queryByText("A gift to come")).not.toBeInTheDocument();
+    });
+
+    it("takes A gift to come away after 2 seconds", async () => {
+      await renderShelf("stand");
+      vi.useFakeTimers();
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      await user.click(tile(/^Tray/));
+
+      await vi.advanceTimersByTimeAsync(2000);
+      TestBed.tick();
+
+      expect(screen.queryByText("A gift to come")).not.toBeInTheDocument();
+    });
+
+    it("keeps A gift to come 2 seconds from the last of two clicks", async () => {
+      await renderShelf("stand");
+      vi.useFakeTimers();
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      await user.click(tile(/^Tray/));
+      await vi.advanceTimersByTimeAsync(1500);
+
+      await user.click(tile(/^Tray/));
+      await vi.advanceTimersByTimeAsync(1500);
+      TestBed.tick();
+
+      expect(screen.getByText("A gift to come")).toBeInTheDocument();
     });
   });
 

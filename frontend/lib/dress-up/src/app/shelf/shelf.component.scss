@@ -146,9 +146,72 @@
   &:active {
     scale: 0.94;
   }
+
+  // Worn: ringed in the accent, its check shown, its name bolder.
+  &[aria-pressed="true"] {
+    border-color: var(--fz-accent);
+    box-shadow: inset 0 0 0 1.5px var(--fz-accent);
+
+    .check {
+      display: grid;
+    }
+
+    .name {
+      font-weight: 700;
+    }
+  }
+
+  // Locked, a gift to come: its picture and its name dimmed under a gift
+  // box, though a click still answers.
+  &[aria-disabled="true"] {
+    .picture {
+      opacity: 0.3;
+    }
+
+    .name {
+      color: var(--fz-muted);
+    }
+  }
+
+  // A locked tile clicked shakes, and its words cover its name a while; the
+  // name stays in what a screen reader reads, which says the same. Each
+  // click plays the other of two shakes alike, which starts it afresh.
+  &[data-shake] .name {
+    opacity: 0;
+  }
+
+  &[data-shake="a"] {
+    animation: shake-a 0.42s var(--fz-ease-standard);
+  }
+
+  &[data-shake="b"] {
+    animation: shake-b 0.42s var(--fz-ease-standard);
+  }
 }
 
-// The picture fills what the words below it leave of the tile.
+// A small shake of a tile, as a head shakes no, twice over under two names.
+@each $name in shake-a, shake-b {
+  @keyframes #{$name} {
+    20%,
+    60% {
+      translate: -4px 0;
+    }
+
+    40%,
+    80% {
+      translate: 4px 0;
+    }
+  }
+}
+
+// The picture fills what the words below it leave of the tile, and the
+// Nothing tile's cross and a gift box stand where it does.
+.picture,
+.cross,
+.gift {
+  grid-area: 1 / 1;
+}
+
 .picture {
   width: 72%;
   height: 100%;
@@ -156,14 +219,73 @@
   pointer-events: none;
 }
 
-.name {
-  grid-row: 2;
+.cross {
+  --fz-icon-size: 26px;
+
+  color: var(--fz-muted);
+}
+
+.gift {
+  --fz-icon-size: 22px;
+
+  color: var(--fz-muted);
+}
+
+.name,
+.gift-words {
+  grid-area: 2 / 1;
   max-width: 100%;
   overflow: hidden;
   font-size: var(--fz-font-xs);
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.gift-words {
+  color: var(--fz-text);
+  font-weight: 600;
+}
+
+// The styles' marks in the top left corner, each beside its word.
+.marks {
+  position: absolute;
+  top: var(--fz-space-1);
+  left: var(--fz-space-2);
+  display: grid;
+  justify-items: start;
+  color: var(--fz-muted);
+  font-size: var(--fz-font-2xs);
+  line-height: var(--fz-leading-tight);
+}
+
+.mark {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+
+  fz-icon {
+    --fz-icon-size: 11px;
+  }
+}
+
+// A worn tile's check, in the top right corner, on a disc of the accent.
+.check {
+  position: absolute;
+  top: var(--fz-space-1);
+  right: var(--fz-space-1);
+  display: none;
+  place-items: center;
+  width: 18px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--fz-accent);
+  color: var(--fz-on-accent);
+
+  fz-icon {
+    --fz-icon-size: 12px;
+    --fz-icon-stroke: 3;
+  }
 }
 
 // The arrows either side of a dot for each page.
