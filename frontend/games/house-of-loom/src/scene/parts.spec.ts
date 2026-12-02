@@ -23,6 +23,7 @@ import { clungPose, poseRecord } from "../view/stage/poses";
 import { AT_REST } from "../view/moment/moment";
 import type { StageLayer } from "../view/stage/stage_layers";
 import type { Part } from "./part";
+import { type Fitted, fitted } from "./textures";
 
 /** The fuzzball hopping at a tap on it. */
 const HOP = momentFrom({ kind: "hop" }, {}, {});
@@ -43,6 +44,26 @@ function shownIn(stage: Stage, layer: StageLayer): GameObjects.Image[] {
     (shown): shown is GameObjects.Image =>
       shown instanceof GameObjects.Image && shown.visible,
   );
+}
+
+/**
+ * Returns where a point of a drawing, in its own units, lands in the layer
+ * of the image that shows it, the drawing fitted into the image's texture
+ * at a scale: wherever its painted area lies about the point.
+ */
+function landsAt(
+  image: GameObjects.Image,
+  fit: Fitted,
+  scale: number,
+  [x, y]: readonly [number, number],
+): readonly [number, number] {
+  const point = image
+    .getLocalTransformMatrix()
+    .transformPoint(
+      fit.x + x * scale - image.displayOriginX,
+      fit.y + y * scale - image.displayOriginY,
+    );
+  return [point.x, point.y];
 }
 
 /** Returns the one image a layer of a stage shows. */
@@ -134,12 +155,16 @@ describe("the look's parts", () => {
       playTo(stage, swung, 16);
 
       // The tapestry's middle, 48 units below the top of its spot, swung a
-      // quarter turn about that top.
+      // quarter turn about that top. PICTURES dyes it cocoa.
       const [x, y] = TAPESTRY.view;
-      const middle = shownIn(stage, "behind").at(-1)?.getCenter();
-      expect([middle?.x, middle?.y]).toEqual([
-        expect.closeTo(x - (y - SPOT_BOXES.hanging.y), 0),
-        expect.closeTo(SPOT_BOXES.hanging.y, 0),
+      const { colors } = stage.shell;
+      const { unit } = stage.shell.view().layout;
+      const fit = fitted(TAPESTRY.draw(colors.dyes.cocoa, colors), unit);
+      expect(
+        landsAt(stage.scene.parts.spots.hanging.image, fit, unit, [x, y]),
+      ).toEqual([
+        expect.closeTo(x - (y - SPOT_BOXES.hanging.y)),
+        expect.closeTo(SPOT_BOXES.hanging.y),
       ]);
     });
   });
