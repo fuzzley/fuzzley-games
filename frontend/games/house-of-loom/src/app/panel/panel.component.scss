@@ -38,8 +38,9 @@
   font-weight: 700;
 }
 
-// The line keeps to 2 lines on a phone and 6 beside the stage, as the
-// design's panel does.
+// The line keeps to 2 lines on a phone, and over the stage on its side,
+// and 6 beside the stage, as the design's panel does, and beside it on a
+// short phone held upright too.
 .line {
   display: -webkit-box;
   overflow: hidden;
@@ -51,7 +52,7 @@
   line-clamp: 2;
 }
 
-@container stage (orientation: landscape) {
+@container stage (orientation: landscape) and (width >= #{$two-columns}) {
   .words {
     padding: var(--fz-space-5) var(--fz-space-4);
   }
@@ -64,5 +65,26 @@
     font-size: var(--fz-font-sm);
     -webkit-line-clamp: 6;
     line-clamp: 6;
+  }
+}
+
+// Beside the stage on a short phone held upright, a column narrower than
+// the desk's, with gutters to match.
+@container stage (orientation: portrait) and (height < #{$panel-over}) {
+  .words {
+    padding: var(--fz-space-3);
+  }
+
+  .line {
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+  }
+}
+
+// Over the stage on a phone on its side, a column narrower than the
+// desk's, with gutters to match, and the words as on a phone held upright.
+@container stage (orientation: landscape) and (width < #{$two-columns}) {
+  .words {
+    padding: var(--fz-space-3);
   }
 }

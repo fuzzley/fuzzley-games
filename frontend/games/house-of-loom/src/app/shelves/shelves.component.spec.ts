@@ -367,6 +367,36 @@ describe("ShelvesComponent", () => {
     expect(tiles()).toHaveLength(4);
   });
 
+  it("lays a page's tiles smaller in a room too short for a row of them, as a phone on its side's", async () => {
+    const { host, settle } = await renderShelves();
+
+    resize(host, 308, 122);
+    await settle();
+
+    expect(tiles()).toHaveLength(5);
+  });
+
+  it("keeps the tiles as large as the page asks however short its room", async () => {
+    const { host, settle } = await renderShelves();
+    host.style.setProperty("--least-columns", "4");
+    host.style.setProperty("--least-tile", "72px");
+
+    resize(host, 312, 80);
+    await settle();
+
+    expect(tiles()).toHaveLength(4);
+  });
+
+  it("lays a second row where the gap the page asks for over the tiles leaves room for it", async () => {
+    const { host, settle } = await renderShelves();
+    host.style.setProperty("--fz-shelf-gap", "4px");
+
+    resize(host, 366, 229);
+    await settle();
+
+    expect(tiles()).toHaveLength(8);
+  });
+
   it("lays a page out as the room it is given fits, 3 by 4 at the desk's", async () => {
     const { host, settle } = await renderShelves();
 

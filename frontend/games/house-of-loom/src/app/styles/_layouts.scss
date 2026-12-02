@@ -1,0 +1,16 @@
+// Where the page's layout changes, which the page and the panel both
+// follow.
+
+// How tall a room held upright must be for the top panel over the stage:
+// on one shorter, the panel stands beside the stage.
+$panel-over: 720px;
+
+// How narrow a room on its side is that lays the panel over the stage
+// beside the shelves, as it has no room for 3 columns.
+$two-columns: 720px;
+
+// The least the shelves are across on a screen on its side, as the
+// design's desk has them, where each of the 7 tabs and 7 swatches in a row
+// is a finger's tap across: and so the narrowest that stands the dye's name
+// beside its swatches.
+$least-shelves: 308px;

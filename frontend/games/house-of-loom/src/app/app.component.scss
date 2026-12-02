@@ -1,4 +1,5 @@
 @use "@fz/game-ui" as game-ui;
+@use "sass:math";
 @use "./styles" as *;
 
 // The page is the game: the stage takes what the bar's room leaves of it, a
@@ -9,24 +10,43 @@
 // the design's phone has it, its stitch clearing the 3rd wish.
 $panel-upright: 124px;
 
-// How tall the shelves are over their tiles and their arrows on a screen
-// held upright: the tabs, a row of parts, 2 rows of swatches, and the
-// arrows and dots under the tiles, with the gaps between; and a line for
-// the dye's name over the swatches where the room is too narrow to stand
-// it beside them (--name-over).
-$shelves-over: calc(260px + var(--name-over, 0px));
+// The least the stage is across, in the room each layout leaves it, so the
+// fuzzball stands clear of the round buttons at its corners.
+$least-stage: 160px;
 
-// How narrow a room is whose shelves, 2 gutters narrower, can't stand the
-// dye's name beside its swatches, each a finger's tap across, and the line
-// they give it over them (shelves.component.scss's $narrow and $name-line).
-$narrow: 332px;
+// The least the shelves are across on a screen held upright: room for 7
+// tabs each a finger's tap across (44px), 4 tiles of 72px, and the dye's
+// name beside the swatches.
+$least-across: 312px;
+
+// The gutter round the room on a screen held upright: 12px, and less on a
+// phone under 336px wide, so the shelves are $least-across at 320.
+$gutter: clamp(
+  var(--fz-space-1),
+  50cqw - #{math.div($least-across, 2)},
+  var(--fz-space-3)
+);
+
+// How narrow a room held upright is whose shelves, 2 gutters of 4px
+// narrower, can't stand the dye's name beside its swatches, each a
+// finger's tap across, and the line they give it over them
+// (shelves.component.scss's $narrow and $name-line).
+$narrow: $least-shelves + 2 * 4px;
 $name-over: 18px;
 
-// A tile's side on a screen held upright: 4 across the room's width, and
+// How tall the shelves are over their tiles and their arrows on a screen
+// held upright: the tabs, a row of parts, 2 rows of swatches, and the
+// arrows and dots under the tiles, with the gaps between, as
+// --fz-shelf-gap sets them; and a line for the dye's name over the
+// swatches where the room is too narrow to stand it beside them
+// (--name-over).
+$shelves-over: calc(235px + 3 * var(--fz-shelf-gap) + var(--name-over, 0px));
+
+// A tile's side on a screen held upright: 4 across the shelves' width, and
 // 100px at the most, as the shelves lay them.
 $upright-tile: min(
   100px,
-  calc((100cqw - 2 * var(--fz-space-3) - 3 * var(--fz-space-2)) / 4)
+  calc((100cqw - 2 * #{$gutter} - 3 * var(--fz-space-2)) / 4)
 );
 
 // How tall the shelves are under the stage on a screen held upright: a row
@@ -34,32 +54,68 @@ $upright-tile: min(
 // is tall enough to leave the stage 300px or so beside them. The design's
 // phone, 844px tall, isn't: its shelf of 2 rows is 110px taller than the
 // sketch's, with 44px rows of swatches and parts, and arrows to page by.
-$shelves-upright: calc($shelves-over + $upright-tile);
-$shelves-tall: calc($shelves-over + 2 * $upright-tile + var(--fz-space-2));
+$shelves-upright: calc(#{$shelves-over} + #{$upright-tile});
+$shelves-tall: calc(
+  #{$shelves-over} + 2 * #{$upright-tile} + var(--fz-space-2)
+);
 
 // How tall the room the game is played in must be for 2 rows of tiles.
 $tall-enough: 920px;
 
+// On a short screen held upright, the gutters over and under the room
+// and the gap between the stage and the shelves, and how far across the
+// shelves are: as far as the room, though narrower where that leaves the
+// stage less than its least, as long as they are $least-across, as their
+// tiles are then as tall as the stage leaves them room for.
+$short-gutters: calc(3 * var(--fz-space-1));
+$short-tile-room: calc(
+  100cqh - #{$short-gutters} - #{$least-stage} - #{$shelves-over}
+);
+$short-across: min(
+  100cqw - 2 * #{$gutter},
+  max(#{$least-across}, 4 * #{$short-tile-room} + 3 * var(--fz-space-2))
+);
+
+// A tile's side on a short screen held upright, 4 across the shelves, how
+// tall the shelves are there, and the stage's row beside the panel.
+$short-tile: min(100px, calc((#{$short-across} - 3 * var(--fz-space-2)) / 4));
+$short-shelves: calc(#{$shelves-over} + #{$short-tile});
+$short-stage-row: calc(100cqh - #{$short-gutters} - #{$short-shelves});
+
+// The panel's column and the stage's beside it on a short screen held
+// upright: the stage's as wide as its row is tall, its least at the
+// fewest, and 60% of the room at the most, the panel's the rest.
+$short-columns: minmax(0, 1fr)
+  min(max(#{$least-stage}, #{$short-stage-row}), 60%);
+
 // The columns beside one another on a screen wider than it is tall, in the
-// shares of the design's desk: 308, 576 and 308.
-$desk-columns: minmax(0, 308fr) minmax(0, 576fr) minmax(0, 308fr);
+// shares of the design's desk, 308, 576 and 308, the shelves never
+// narrower than their least.
+$desk-columns: minmax(0, 308fr) minmax(0, 576fr) minmax($least-shelves, 308fr);
+
+// How tall a room on its side is that tightens its gutters and the
+// shelves' gaps, as a phone on its side is.
+$short-side: 480px;
 
 // The top panel, the stage and the shelves on the cloth of the page, as
 // the design's screens lay them out: the panel over the stage and the
 // shelves under it on a screen taller than it is wide, and the three side
-// by side on one wider.
+// by side on one wider. Where a room is too short for all of it, the stage
+// keeps its least, and the shelves scroll.
 .room {
   @include felt-cloth;
+
+  --fz-shelf-gap: var(--fz-space-2);
 
   display: grid;
   box-sizing: border-box;
   height: 100%;
-  padding: var(--fz-space-3);
+  padding: var(--fz-space-3) $gutter;
   gap: var(--fz-space-2);
   grid-template:
     "panel" #{$panel-upright}
-    "on-stage" minmax(0, 1fr)
-    "shelves" #{$shelves-upright} / 100%;
+    "on-stage" minmax($least-stage, 1fr)
+    "shelves" minmax(0, #{$shelves-upright}) / 100%;
 }
 
 .panel {
@@ -71,10 +127,12 @@ $desk-columns: minmax(0, 308fr) minmax(0, 576fr) minmax(0, 308fr);
 }
 
 // Under the stage, the shelves lay a page in 4 columns at the fewest, as
-// the room for their rows is sized; beside it, in as many as keep a tile
-// 100px across.
+// the room for their rows is sized, and never smaller than a phone 320px
+// wide has them; beside it, in as many as keep a tile 100px across, and no
+// taller than their room, though a finger's tap across.
 .shelves {
   --least-columns: 4;
+  --least-tile: 72px;
 
   grid-area: shelves;
 }
@@ -87,7 +145,31 @@ $desk-columns: minmax(0, 308fr) minmax(0, 576fr) minmax(0, 308fr);
 
 @container stage (min-height: #{$tall-enough}) {
   .room {
-    grid-template-rows: #{$panel-upright} minmax(0, 1fr) #{$shelves-tall};
+    grid-template-rows:
+      #{$panel-upright} minmax($least-stage, 1fr)
+      minmax(0, #{$shelves-tall});
+  }
+}
+
+// On a short screen held upright, the panel stands beside the stage, which
+// keeps the larger share of their row, as wide as the row is tall; the
+// gutters over and under, the gap between and the shelves' gaps tighten;
+// and the shelves narrow, where the room is shorter still, to keep the
+// stage its least.
+@container stage (orientation: portrait) and (height < #{$panel-over}) {
+  .room {
+    --fz-shelf-gap: var(--fz-space-1);
+
+    padding-block: var(--fz-space-1);
+    gap: var(--fz-space-1) var(--fz-space-2);
+    grid-template:
+      "panel on-stage" minmax($least-stage, 1fr)
+      "shelves shelves" minmax(0, #{$short-shelves}) / #{$short-columns};
+  }
+
+  .shelves {
+    justify-self: center;
+    width: $short-across;
   }
 }
 
@@ -100,5 +182,26 @@ $desk-columns: minmax(0, 308fr) minmax(0, 576fr) minmax(0, 308fr);
 
   .shelves {
     --least-columns: 1;
+    --least-tile: initial;
+  }
+}
+
+@container stage (orientation: landscape) and (height < #{$short-side}) {
+  .room {
+    --fz-shelf-gap: var(--fz-space-1);
+
+    padding: var(--fz-space-1);
+    gap: var(--fz-space-2);
+  }
+}
+
+// On a phone on its side, too narrow for 3 columns, the panel stands over
+// the stage beside the shelves.
+@container stage (orientation: landscape) and (width < #{$two-columns}) {
+  .room {
+    grid-template:
+      "panel shelves" minmax(0, auto)
+      "on-stage shelves" minmax($least-stage, 1fr) / minmax(0, 1fr)
+      $least-shelves;
   }
 }

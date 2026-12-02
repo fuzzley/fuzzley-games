@@ -21,6 +21,22 @@ describe("pageRoomOf", () => {
     expect(pageRoomOf(296, 100).columns).toBe(3);
   });
 
+  it("lays as many more columns as keep a row in a room shorter than a tile, as a phone on its side's", () => {
+    expect(pageRoomOf(308, 66)).toEqual({ columns: 5, rows: 1 });
+  });
+
+  it("keeps a tile a finger's tap across however short its room", () => {
+    expect(pageRoomOf(308, 20).columns).toBe(6);
+  });
+
+  it("keeps a tile a finger's tap across in a room too short for even what stands over the tiles", () => {
+    expect(pageRoomOf(308, -40).columns).toBe(6);
+  });
+
+  it("keeps a tile as large as the page asks however short its room", () => {
+    expect(pageRoomOf(312, 20, 4, 72).columns).toBe(4);
+  });
+
   it("keeps a row where too little room is left for one", () => {
     expect(pageRoomOf(366, 20).rows).toBe(1);
   });

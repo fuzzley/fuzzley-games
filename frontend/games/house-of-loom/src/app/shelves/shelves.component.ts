@@ -23,7 +23,7 @@ import { GameService } from "../play/game.service";
 import { StagePaletteService } from "../play/stage_palette.service";
 import { ViewKitService } from "../play/view_kit.service";
 import { TilePicturesService } from "../pictures/tile_pictures.service";
-import { TILE_GAP, pageRoomOf } from "./page_room";
+import { LEAST_TILE, pageRoomOf } from "./page_room";
 import { SHELF_TABS } from "./shelf_tabs";
 import { type TileId, tapOf, tilesOf } from "./shelf_tiles";
 import { shelfWords } from "./shelf_words";
@@ -31,8 +31,11 @@ import { shelfWords } from "./shelf_words";
 /** Returns where a point on the page, as a pointer's client coordinates give it, lies in the fuzzball's units, or undefined where the stage can't say yet. */
 export type TileAt = (clientX: number, clientY: number) => At | undefined;
 
-/** How tall the shelf's arrows and dots are under its tiles, with the gap over them, in CSS px, kept for them whether they show or not. */
-const PAGER_ROOM = 48;
+/** How tall the shelf's arrows and dots are under its tiles, in CSS px, kept for them whether they show or not. */
+const PAGER = 44;
+
+/** The gap over the shelf's tiles, in CSS px, where the page sets no `--fz-shelf-gap`: `<fz-shelf>`'s own (`--fz-space-2`). */
+const SHELF_GAP = 8;
 
 /** The room a page has before the shelf is measured: the design's phone's. */
 const PHONE_ROOM: PageRoom = { columns: 4, rows: 1 };
@@ -46,6 +49,22 @@ function leastColumnsOf(element: HTMLElement): number {
   return Number.isNaN(least) ? 1 : least;
 }
 
+/** Returns the least a tile is across where its room is short, in CSS px, as the page's `--least-tile` says, or a finger's tap where it says none. */
+function leastTileOf(element: HTMLElement): number {
+  const least = Number.parseFloat(
+    getComputedStyle(element).getPropertyValue("--least-tile"),
+  );
+  return Number.isNaN(least) ? LEAST_TILE : least;
+}
+
+/** Returns the gap the shelf leaves over its tiles, half of it over its arrows, as its `--fz-shelf-gap` says, or the shelf's own where it says none. */
+function shelfGapOf(element: HTMLElement): number {
+  const gap = Number.parseFloat(
+    getComputedStyle(element).getPropertyValue("--fz-shelf-gap"),
+  );
+  return Number.isNaN(gap) ? SHELF_GAP : gap;
+}
+
 /** Returns the part open in the dressing room, or the hats', where a game begins, while the player is elsewhere. */
 function partOf(place: Place): Part {
   return place.kind === "dressingRoom" ? place.part : "hat";
@@ -56,7 +75,8 @@ function partOf(place: Place): Part {
  * one's parts, and the open part's tiles a page at a time, each a picture
  * of its thing, worn or locked as the game has it, as many to a page as
  * the room the page gives them fits, in the columns its `--least-columns`
- * asks for at the fewest; and over the tiles, what the shelf has on, and
+ * asks for at the fewest, and as small as its `--least-tile` lets them be
+ * to fit a short room; and over the tiles, what the shelf has on, and
  * the part's line, or the swatches that dye what it has on, and Shake off
  * on the clingers' shelf.
  *
@@ -185,11 +205,12 @@ export class ShelvesComponent {
     const element = this.host.nativeElement;
     const shelf = element.getBoundingClientRect();
     const over = this.over().nativeElement.getBoundingClientRect();
-    const top = over.bottom - shelf.top + TILE_GAP;
+    const gap = shelfGapOf(element);
     const room = pageRoomOf(
       shelf.width,
-      shelf.height - top - PAGER_ROOM,
+      shelf.bottom - over.bottom - gap - gap / 2 - PAGER,
       leastColumnsOf(element),
+      leastTileOf(element),
     );
     const was = this.room();
     if (room.columns !== was.columns || room.rows !== was.rows) {

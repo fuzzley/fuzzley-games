@@ -20,9 +20,9 @@ fz-shelf {
 }
 
 // The row over a part of its own stands where a tab's parts would, as
-// tall, so the tiles stand in one place whichever tab is open: a finger's
-// tap, and the 3px of border and padding round <fz-shelf>'s parts each
-// side.
+// tall, and as far over the tiles, so the tiles stand in one place
+// whichever tab is open: a finger's tap, and the 3px of border and padding
+// round <fz-shelf>'s parts each side.
 .title {
   display: flex;
   gap: var(--fz-space-2);
@@ -30,7 +30,7 @@ fz-shelf {
   justify-content: space-between;
   box-sizing: border-box;
   min-height: calc(var(--fz-tap-target) + 6px);
-  margin-bottom: var(--fz-space-2);
+  margin-bottom: var(--fz-shelf-gap, var(--fz-space-2));
 }
 
 .title-words {
@@ -52,9 +52,8 @@ fz-shelf {
 }
 
 // How narrow a shelf is that can't stand the dye's name beside 6
-// swatches, each a finger's tap across: 7 of them, as the design's desk's
-// 308px is.
-$narrow: 308px;
+// swatches, each a finger's tap across: the room for 7 of them.
+$narrow: $least-shelves;
 
 // The line the dye's name takes over the swatches on a shelf narrower,
 // which the page keeps room for (app.component.scss's $name-over).
