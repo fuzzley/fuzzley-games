@@ -158,8 +158,6 @@ function sampleEffect(
     case "steam":
     case "light":
       return;
-    default:
-      effect satisfies never;
   }
 }
 

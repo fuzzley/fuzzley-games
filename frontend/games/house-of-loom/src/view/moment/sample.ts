@@ -13,6 +13,7 @@ import { eased } from "./easing";
 import {
   AT_REST,
   CHANNELS,
+  type FaceAt,
   type FlyingFrame,
   type Key,
   type Moment,
@@ -29,6 +30,9 @@ const NO_KEYS: readonly Key[] = [];
 
 /** The track of a part a moment doesn't move. */
 const NO_TRACK: Track = {};
+
+/** The face the eyes make until a moment's first. */
+const AT_REST_FACE: FaceAt = { atMs: 0, face: "rest" };
 
 /** Returns records a scene can sample moments' frames into, made once, showing the plain fuzzball at rest. */
 export function frameFor(): MomentFrame {
@@ -75,7 +79,7 @@ export function sampleAt(
       "A frame keeps a record for each thing in the air and each clinger a moment moves.",
     );
   }
-  const shown = latestAt(moment.shows, ms) ?? moment.shows[0];
+  const shown = latestAt(moment.shows, ms, moment.shows[0]);
   into.look = shown.look;
   into.decor = shown.decor;
   sampleSoak(moment, ms, into);
@@ -97,7 +101,7 @@ export function sampleAt(
   for (let index = 0; index < into.flying.length; index++) {
     sampleFlying(moment, index, ms, itemAt(into.flying, index));
   }
-  into.face = latestAt(moment.faces, ms)?.face ?? "rest";
+  into.face = latestAt(moment.faces, ms, AT_REST_FACE).face;
   into.gazeX = valueAt(0, moment.gaze.x, ms, eased);
   into.gazeY = valueAt(0, moment.gaze.y, ms, eased);
   into.charge = valueAt(moment.shows[0].look.charge, moment.charge, ms, eased);
@@ -120,12 +124,13 @@ function flyingRecord(): FlyingFrame {
   return { ...AT_REST, thing: undefined };
 }
 
-/** Returns the last of some items in the order they start that has started by a time, or none. */
+/** Returns the last of some items in the order they start that has started by a time, or what stands before the first. */
 function latestAt<T extends { readonly atMs: number }>(
   items: readonly T[],
   ms: number,
-): T | undefined {
-  let latest: T | undefined;
+  before: T,
+): T {
+  let latest = before;
   for (const item of items) {
     if (item.atMs > ms) {
       break;

@@ -37,8 +37,6 @@ function landingSwings(
       return { scale: feel.faceLandSwell };
     case "seat":
       return { y: feel.seatLandDrop, scale: feel.seatLandSwell };
-    default:
-      return slot satisfies never;
   }
 }
 

@@ -150,7 +150,11 @@ describe("clingMoment", () => {
   it("refuses a clinger the look after the tap doesn't wear", () => {
     const stage = tapOn({}, { clingers: ["star"] }, { tile: TILE });
 
-    expect(() => clingMoment(DAISY, false, stage, FEEL)).toThrow(RangeError);
+    expect(() => clingMoment(DAISY, false, stage, FEEL)).toThrow(
+      new RangeError(
+        "A clinger sticks in the look the stage shows after the tap.",
+      ),
+    );
   });
 
   it("sounds as it sticks", () => {

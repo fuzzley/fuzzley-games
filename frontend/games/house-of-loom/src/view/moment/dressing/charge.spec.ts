@@ -131,6 +131,8 @@ describe("chargeMoment", () => {
     [1, 3, "charge-3"],
     [3, 1, "calm"],
     [2, 0, "calm"],
+    // A tile tapped at the level the fur has calms it, as the sketch's does.
+    [2, 2, "calm"],
   ] as const)("sounds a step from %i to %i as %s", (was, is, sound) => {
     expect(step(was, is).cues).toEqual([{ kind: "play", atMs: 0, sound }]);
   });

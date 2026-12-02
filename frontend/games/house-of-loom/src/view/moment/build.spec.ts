@@ -9,6 +9,7 @@ import {
 } from "./build";
 import { eased } from "./easing";
 import { FEEL } from "./feel";
+import type { Effect } from "./moment";
 
 /** The plain fuzzball, showing on the stage. */
 const PLAIN = { look: lookOf({}), decor: undefined };
@@ -152,6 +153,20 @@ describe("MomentDraft", () => {
 
     expect(moment.untilMs).toBe(850);
   });
+
+  it.each<Effect>([
+    { kind: "stars", atMs: 400, spot: "big" },
+    { kind: "drops", atMs: 400, spot: "big" },
+    { kind: "steam", atMs: 400, spot: "big" },
+    { kind: "light", atMs: 400, spot: "big", on: true },
+  ])(
+    "is over as a room thing's $kind starts, which the room's moments wait for",
+    (effect) => {
+      expect(new MomentDraft(PLAIN, FEEL).effect(effect).finish().untilMs).toBe(
+        400,
+      );
+    },
+  );
 
   it("is over once a thing in the air has landed", () => {
     const moment = new MomentDraft(PLAIN, FEEL)

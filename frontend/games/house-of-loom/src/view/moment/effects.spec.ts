@@ -29,6 +29,19 @@ const CLOUD: Effect = {
   seed: 131,
 };
 
+/** A clinger's ring as it sticks. */
+const RING: Effect = {
+  kind: "ring",
+  atMs: 0,
+  at: [0, -20],
+  from: 90,
+  to: 150,
+  lifeMs: 320,
+};
+
+/** A crackle of 3 sparks. */
+const CRACKLE: Effect = { kind: "crackle", atMs: 0, at: [10, 14] };
+
 /** Returns a moment that spawns some effects and nothing else. */
 function spawning(...effects: readonly Effect[]): Moment {
   const draft = new MomentDraft(PLAIN, FEEL);
@@ -93,6 +106,12 @@ describe("sampleEffects", () => {
     },
   );
 
+  it("scatters a fluff seeded 0 as one seeded 1, as the kit's seeded() does", () => {
+    expect(at(300, { ...CLOUD, seed: 0 }).tufts).toEqual(
+      at(300, { ...CLOUD, seed: 1 }).tufts,
+    );
+  });
+
   it("draws a tuft as thick as the sketch's fluff() does", () => {
     expect(itemAt(at(300, CLOUD).tufts, 0).width).toBeCloseTo(7.4, 1);
   });
@@ -135,18 +154,20 @@ describe("sampleEffects", () => {
     expect(at(100, ...fluffs).tuftsDrawn).toBe(POOLS.tufts);
   });
 
+  it("draws no more rings than the pool keeps", () => {
+    const rings = Array.from({ length: POOLS.rings + 1 }, () => RING);
+
+    expect(at(100, ...rings).ringsDrawn).toBe(POOLS.rings);
+  });
+
+  it("draws no more sparks of crackle than the pool keeps", () => {
+    const crackles = Array.from({ length: POOLS.bolts / 3 + 1 }, () => CRACKLE);
+
+    expect(at(90, ...crackles).boltsDrawn).toBe(POOLS.bolts);
+  });
+
   it("draws a ring as the sketch's ring() does", () => {
-    const ring = itemAt(
-      at(100, {
-        kind: "ring",
-        atMs: 0,
-        at: [0, -20],
-        from: 90,
-        to: 150,
-        lifeMs: 320,
-      }).rings,
-      0,
-    );
+    const ring = itemAt(at(100, RING).rings, 0);
 
     // The sketch writes its radius and its thickness to a tenth of a unit.
     expect(
@@ -158,11 +179,7 @@ describe("sampleEffects", () => {
   });
 
   it("draws a crackle's 3 sparks as the sketch's crackle() does", () => {
-    const { bolts, boltsDrawn } = at(90, {
-      kind: "crackle",
-      atMs: 0,
-      at: [10, 14],
-    });
+    const { bolts, boltsDrawn } = at(90, CRACKLE);
     const points = bolts
       .slice(0, boltsDrawn)
       .flatMap((bolt) => [
@@ -215,8 +232,13 @@ describe("sampleEffects", () => {
     );
   });
 
-  it("draws nothing of a room thing's answer, the room's to draw", () => {
-    const frame = at(10, { kind: "steam", atMs: 0, spot: "big" });
+  it.each<Effect>([
+    { kind: "stars", atMs: 0, spot: "big" },
+    { kind: "drops", atMs: 0, spot: "big" },
+    { kind: "steam", atMs: 0, spot: "big" },
+    { kind: "light", atMs: 0, spot: "big", on: true },
+  ])("draws nothing of a room thing's $kind, the room's to draw", (effect) => {
+    const frame = at(10, effect);
 
     expect([frame.tuftsDrawn, frame.ringsDrawn, frame.boltsDrawn]).toEqual([
       0, 0, 0,

@@ -266,7 +266,7 @@ export class MomentDraft {
       ...byStart(this.shows.slice(1)),
     ];
     const first = shows[0].look.charge;
-    const last = shows[shows.length - 1] ?? shows[0];
+    const last = itemAt(shows, shows.length - 1);
     const keys = this.charge.keys();
     if (
       valueAt(first, keys, Number.POSITIVE_INFINITY, eased) !== last.look.charge
@@ -312,7 +312,6 @@ export class MomentDraft {
       ...Object.values(moment.worn),
       ...moment.clingers,
       ...moment.flying.map((flying) => flying.keys),
-      ...Object.values(moment.spots).map((spot) => spot.keys),
     ];
     return Math.max(
       this.restMs,
@@ -357,8 +356,6 @@ function effectEnd(effect: Effect, feel: FeelTuning): number {
     case "steam":
     case "light":
       return effect.atMs;
-    default:
-      return effect satisfies never;
   }
 }
 

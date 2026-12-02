@@ -112,7 +112,5 @@ function fullMomentOf(
     case "begin":
     case "judged":
       return lessMomentOf(change, stage, feel);
-    default:
-      return change satisfies never;
   }
 }

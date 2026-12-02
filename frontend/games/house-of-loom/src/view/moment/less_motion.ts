@@ -102,8 +102,6 @@ export function lessMomentOf(
     case "begin":
     case "judged":
       return stillMoment(stage.is, feel);
-    default:
-      return change satisfies never;
   }
 }
 

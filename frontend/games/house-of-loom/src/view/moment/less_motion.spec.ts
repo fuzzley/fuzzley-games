@@ -313,6 +313,16 @@ describe("lessMomentOf", () => {
     ]);
   });
 
+  it("shows at once, sounding nothing, a change the dressing room doesn't move", () => {
+    const moment = lessMomentOf(
+      { kind: "shelf", part: "glasses" },
+      tapOn({}, {}),
+      FEEL,
+    );
+
+    expect([moment.untilMs, moment.cues]).toEqual([0, []]);
+  });
+
   it("spawns no fluff, flash, crackle or flicker for any change", () => {
     const stage = tapOn({ hat: "beanie" }, { hat: "crown" });
     const changes: readonly Change[] = [
