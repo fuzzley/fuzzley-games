@@ -44,6 +44,7 @@ import { type Restyled, refused } from "../look/restyled";
 import { surpriseLook } from "../look/surprise";
 import { undoLook } from "../look/undo";
 import { shakeOffAll, swatch, takeOff, wear } from "../look/wear";
+import { NO_PROGRESS } from "../visits/progress";
 import type { Kept } from "../visits/visit";
 import type { Tapped } from "./change";
 import { type Game, type Part, type Place, UNDO_DEPTH } from "./game";
@@ -125,7 +126,7 @@ export function gameBegun(house: House): Game {
       look: stepsOf(UNDO_DEPTH),
       rooms: recordOf(ROOM_IDS, () => stepsOf(UNDO_DEPTH)),
     },
-    progress: { stars: {}, woven: undefined },
+    progress: NO_PROGRESS,
     album: [],
   };
 }
