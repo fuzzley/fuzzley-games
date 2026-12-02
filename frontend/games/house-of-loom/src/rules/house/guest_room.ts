@@ -3,9 +3,9 @@
 // last guest left it until the next one rings. Between guests it is a
 // room like the rest.
 
-import { stepsOf } from "@fz/core/undo";
 import { ROOMS, type RoomId } from "../catalog/rooms";
-import { type Game, UNDO_DEPTH } from "../game/game";
+import type { Game } from "../game/game";
+import { roomStepsLetGo } from "../game/undo_steps";
 import { kindOfKey } from "../visits/visit";
 
 /** The room a guest stays in. */
@@ -17,10 +17,7 @@ export function strippedForGuest(game: Game): Game {
   return {
     ...game,
     house: { ...house, [GUEST_ROOM]: ROOMS[GUEST_ROOM].decor },
-    undo: {
-      ...undo,
-      rooms: { ...undo.rooms, [GUEST_ROOM]: stepsOf(UNDO_DEPTH) },
-    },
+    undo: roomStepsLetGo(undo, GUEST_ROOM),
   };
 }
 

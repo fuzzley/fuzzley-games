@@ -1,7 +1,14 @@
 import { NEW_HOUSE } from "../house/new_house";
 import { gameBegun } from "./act";
 import type { Away, Place, ShelfPlace } from "./game";
-import { DRESSING_ROOM, dressingRoomFrom, movedTo, placeShown } from "./places";
+import {
+  DRESSING_ROOM,
+  dressingRoomFrom,
+  movedTo,
+  overOf,
+  placeShown,
+  roomEntered,
+} from "./places";
 
 describe("placeShown", () => {
   it.each<Away>([
@@ -49,6 +56,12 @@ describe("dressingRoomFrom", () => {
     expect(dressingRoomFrom(place)).toBe(place);
   });
 
+  it("keeps the shelf open in the dressing room under the house card opened over it", () => {
+    const over: ShelfPlace = { kind: "dressingRoom", part: "neck" };
+
+    expect(dressingRoomFrom({ kind: "houseCard", over })).toBe(over);
+  });
+
   it.each<Place>([
     { kind: "room", room: "bath", part: "window" },
     { kind: "frontDoor" },
@@ -68,4 +81,42 @@ describe("movedTo", () => {
       change: { kind: "moved", from: DRESSING_ROOM, to },
     });
   });
+});
+
+describe("roomEntered", () => {
+  it("opens the furniture's shelf in the room gone into", () => {
+    expect(roomEntered("bath")).toEqual({
+      kind: "room",
+      room: "bath",
+      part: "big",
+    });
+  });
+});
+
+describe("overOf", () => {
+  it("goes back to the place the house card was opened over", () => {
+    const over: Away = { kind: "frontDoor" };
+
+    expect(overOf({ kind: "houseCard", over })).toBe(over);
+  });
+
+  it("goes back to the place the front door was come to over", () => {
+    const over: ShelfPlace = { kind: "room", room: "bath", part: "rug" };
+
+    expect(overOf({ kind: "frontDoor", over })).toBe(over);
+  });
+
+  it.each<Place>([{ kind: "houseCard" }, { kind: "frontDoor" }])(
+    "goes back to the dressing room with the hats' shelf open from %j, come to over no place",
+    (place) => {
+      expect(overOf(place)).toBe(DRESSING_ROOM);
+    },
+  );
+
+  it.each<Place>([DRESSING_ROOM, { kind: "room", room: "bath", part: "rug" }])(
+    "has no place to go back to from %j",
+    (place) => {
+      expect(overOf(place)).toBeNull();
+    },
+  );
 });

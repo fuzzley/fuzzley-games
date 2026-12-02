@@ -10,15 +10,14 @@
 // house card's, in act_house.ts, opens and closes the card; and a tap that
 // leaves the house card lets go of the gift Liana told of there.
 
-import { recordOf } from "@fz/core/records";
-import { type UndoSteps, stepsOf, withStep } from "@fz/core/undo";
+import { type UndoSteps, withStep } from "@fz/core/undo";
 import type { WishTurn } from "@fz/dress-up/rules/wishes";
 import { isBackdropId } from "../catalog/backdrops";
 import type { Charge } from "../catalog/charges";
 import type { CutId } from "../catalog/cuts";
 import type { DyeId } from "../catalog/dyes";
 import type { PatternId } from "../catalog/patterns";
-import { ROOM_IDS, type RoomId } from "../catalog/rooms";
+import type { RoomId } from "../catalog/rooms";
 import type { RoomThingId } from "../catalog/room_things";
 import { isWornSlot } from "../catalog/slots";
 import type { SpotId } from "../catalog/spots";
@@ -51,8 +50,9 @@ import { type Kept, kindOfKey } from "../visits/visit";
 import { type HouseTap, actOnHouse, isHouseTap } from "./act_house";
 import { type VisitTap, actOnVisit, isVisitTap } from "./act_visits";
 import type { Tapped } from "./change";
-import { type Game, type Part, type Place, UNDO_DEPTH } from "./game";
-import { DRESSING_ROOM, movedTo } from "./places";
+import type { Game, Part, Place } from "./game";
+import { DRESSING_ROOM, movedTo, roomEntered } from "./places";
+import { NO_STEPS, roomStepsLetGo } from "./undo_steps";
 
 /** Describes a tap the page sends, in the dressing room, a room, on the house card or on a visit's cards. */
 export type Tap =
@@ -129,10 +129,7 @@ export function gameBegun(house: House): Game {
     look: BARE,
     house,
     visit: undefined,
-    undo: {
-      look: stepsOf(UNDO_DEPTH),
-      rooms: recordOf(ROOM_IDS, () => stepsOf(UNDO_DEPTH)),
-    },
+    undo: NO_STEPS,
     progress: NO_PROGRESS,
     album: [],
   };
@@ -346,12 +343,8 @@ function enterRoom(game: Game, room: RoomId): Tapped | null {
   const { place, undo } = game;
   if (place.kind === "room" && place.room === room) return null;
   return movedTo(
-    {
-      ...game,
-      visit: undefined,
-      undo: { ...undo, rooms: { ...undo.rooms, [room]: stepsOf(UNDO_DEPTH) } },
-    },
-    { kind: "room", room, part: "big" },
+    { ...game, visit: undefined, undo: roomStepsLetGo(undo, room) },
+    roomEntered(room),
   );
 }
 

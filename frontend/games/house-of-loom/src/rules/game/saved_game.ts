@@ -19,12 +19,14 @@ import { readLook } from "../look/saved_look";
 import { readInPlay } from "../visits/saved_progress";
 import { gameBegun } from "./act";
 import {
+  type Away,
   type Game,
   type InPlay,
   PARTS,
   type Part,
   type Place,
   type Progress,
+  type ShelfPlace,
 } from "./game";
 
 /** The shape a game is kept in; a reader drops any other. */
@@ -64,29 +66,27 @@ export function readSavedGame(
   };
 }
 
-/**
- * Returns a place read back, or null where it names none: the house card
- * with the place it was opened over, and the front door with the place it
- * was come to over, where that can be read back.
- */
+/** Returns a place read back, or null where it names none: the house card with the place it was opened over, where that can be read back, or a place away from the card. */
 function readPlace(value: unknown): Place | null {
+  if (!isRecord(value) || value["kind"] !== "houseCard") return readAway(value);
+  const over = readAway(value["over"]);
+  return over === null ? { kind: "houseCard" } : { kind: "houseCard", over };
+}
+
+/** Returns a place away from the house card read back, or null where it names none: the front door with the place it was come to over, where that can be read back, or a place to dress or decorate in. */
+function readAway(value: unknown): Away | null {
+  if (!isRecord(value) || value["kind"] !== "frontDoor") {
+    return readShelfPlace(value);
+  }
+  const over = readShelfPlace(value["over"]);
+  return over === null ? { kind: "frontDoor" } : { kind: "frontDoor", over };
+}
+
+/** Returns the dressing room or a room read back, with the shelf open there, or null where it names neither. */
+function readShelfPlace(value: unknown): ShelfPlace | null {
   if (!isRecord(value)) return null;
   const { kind, part, room } = value;
   switch (kind) {
-    case "houseCard": {
-      const over = readPlace(value["over"]);
-      return over === null || over.kind === "houseCard"
-        ? { kind }
-        : { kind, over };
-    }
-    case "frontDoor": {
-      const over = readPlace(value["over"]);
-      return over === null ||
-        over.kind === "houseCard" ||
-        over.kind === "frontDoor"
-        ? { kind }
-        : { kind, over };
-    }
     case "dressingRoom":
       return isPart(part) ? { kind, part } : null;
     case "room":

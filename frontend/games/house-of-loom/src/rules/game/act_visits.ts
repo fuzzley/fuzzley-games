@@ -6,7 +6,6 @@
 // of the game's: the visit stays in play as it was, and the shell closes
 // the result.
 
-import { stepsOf } from "@fz/core/undo";
 import type { Judged } from "@fz/dress-up/rules/wishes";
 import { GUEST_ROOM, strippedForGuest } from "../house/guest_room";
 import { judgeLook, judgeRoom } from "../judge/judge";
@@ -21,8 +20,9 @@ import {
   visitInPlay,
 } from "../visits/visits";
 import type { Tapped } from "./change";
-import { type Game, type InPlay, type Place, UNDO_DEPTH } from "./game";
-import { dressingRoomFrom, movedTo, placeShown } from "./places";
+import type { Game, InPlay, Place } from "./game";
+import { dressingRoomFrom, movedTo, placeShown, roomEntered } from "./places";
+import { lookStepsLetGo } from "./undo_steps";
 
 /** Describes a tap on a visit's cards. */
 export type VisitTap =
@@ -88,7 +88,7 @@ function begun(game: Game, entry: VisitEntry): Tapped | null {
     ...game,
     look: visit.arrives,
     visit: inPlay,
-    undo: { ...game.undo, look: stepsOf(UNDO_DEPTH) },
+    undo: lookStepsLetGo(game.undo),
   };
   const change = {
     kind: "begin",
@@ -96,10 +96,10 @@ function begun(game: Game, entry: VisitEntry): Tapped | null {
     left: game.visit === undefined ? undefined : game.look,
   } as const;
   if (visit.kind === "guest") {
-    const place: Place = { kind: "room", room: GUEST_ROOM, part: "big" };
+    const place = roomEntered(GUEST_ROOM);
     return { game: strippedForGuest({ ...arrived, place }), change };
   }
-  const place = dressingRoomFrom(placeShown(game.place));
+  const place = dressingRoomFrom(game.place);
   return { game: { ...arrived, place }, change };
 }
 

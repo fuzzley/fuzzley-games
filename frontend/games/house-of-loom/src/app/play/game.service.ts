@@ -9,6 +9,7 @@ import { visiting } from "../../rules/game/act_visits";
 import type { Game } from "../../rules/game/game";
 import { placeShown } from "../../rules/game/places";
 import { tapRulesOf } from "../../rules/game/tap_rules";
+import { canUndo } from "../../rules/game/undo_steps";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import type { Showing, StageAtTap } from "../../view/moment/build";
 import type { At, Moment } from "../../view/moment/moment";
@@ -136,18 +137,7 @@ export class GameService {
   });
 
   /** Whether Undo has a step to go back through where the player is: the look's in the dressing room, the room's being decorated, and none elsewhere, the house card among them. */
-  readonly canUndo = computed(() => {
-    const { place, undo } = this.state();
-    switch (place.kind) {
-      case "dressingRoom":
-        return undo.look.states.length > 0;
-      case "room":
-        return undo.rooms[place.room].states.length > 0;
-      case "houseCard":
-      case "frontDoor":
-        return false;
-    }
-  });
+  readonly canUndo = computed(() => canUndo(this.state()));
 
   /** Plays a tap: from a tile lying at a place in the fuzzball's units, which a thing put on flies from, or from nowhere but the stage. */
   play(tap: Tap, tile?: At): void {

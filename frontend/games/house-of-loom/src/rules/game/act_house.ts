@@ -7,10 +7,10 @@
 // going to the front door the visits'.
 
 import { isKeyOf } from "@fz/core/records";
-import { stepsOf } from "@fz/core/undo";
 import type { Tapped } from "./change";
-import { type Away, type Game, type Place, UNDO_DEPTH } from "./game";
-import { DRESSING_ROOM, dressingRoomFrom, movedTo, placeShown } from "./places";
+import type { Game } from "./game";
+import { dressingRoomFrom, movedTo, overOf } from "./places";
+import { lookStepsLetGo } from "./undo_steps";
 
 /** Describes a tap that opens, closes or leaves the house card, or leaves the front door. */
 export type HouseTap =
@@ -57,28 +57,10 @@ export function actOnHouse(game: Game, tap: HouseTap): Tapped | null {
     case "unshown":
       if (place.kind !== "houseCard") return null;
       return { game: { ...game, place: over }, change: { kind: "unshown" } };
-    case "dressingRoom": {
-      const { undo } = game;
-      return movedTo(
-        {
-          ...game,
-          visit: undefined,
-          undo: { ...undo, look: stepsOf(UNDO_DEPTH) },
-        },
-        dressingRoomFrom(placeShown(over)),
-      );
-    }
-  }
-}
-
-/** Returns the place the house card or the front door was come to over, which its Close goes back to, or null away from both. */
-function overOf(place: Place): Away | null {
-  switch (place.kind) {
-    case "houseCard":
-    case "frontDoor":
-      return place.over ?? DRESSING_ROOM;
     case "dressingRoom":
-    case "room":
-      return null;
+      return movedTo(
+        { ...game, visit: undefined, undo: lookStepsLetGo(game.undo) },
+        dressingRoomFrom(over),
+      );
   }
 }
