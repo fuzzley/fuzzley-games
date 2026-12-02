@@ -11,6 +11,20 @@
 </fz-phaser-canvas>
 
 <!--
+  In a room, a button over each of its spots, back to front, under the
+  fuzzball's: a tap on one answers with its thing and opens its shelf.
+-->
+@for (shownSpot of spots(); track shownSpot.spot) {
+  <button
+    type="button"
+    class="spot"
+    [attr.aria-label]="shownSpot.name"
+    [style]="shownSpot.style"
+    (click)="playSpot(shownSpot.spot)"
+  ></button>
+}
+
+<!--
   The fuzzball's button is there from the start, so it takes the focus as
   the page loads; it is placed over the fuzzball once the canvas is
   measured. A press is played as it goes down, and its end anywhere on the
@@ -22,18 +36,16 @@
   type="button"
   class="fuzzball"
   aria-label="Fuzzball"
-  [attr.aria-describedby]="shownFuzzball.describedBy"
+  [attr.aria-describedby]="hint"
   [style]="shownFuzzball.style"
   (pointerdown)="press($event)"
   (contextmenu)="$event.preventDefault()"
   (click)="stepByKey($event)"
   (keydown.enter)="stepOnce($event)"
 ></button>
-@if (shownFuzzball.describedBy; as hint) {
-  <span [id]="hint" class="fz-visually-hidden">
-    Hold to build static. Press Enter to change the static.
-  </span>
-}
+<span [id]="hint" class="fz-visually-hidden">
+  {{ shownFuzzball.hint }}
+</span>
 @for (corner of corners(); track corner.corner) {
   <button
     type="button"

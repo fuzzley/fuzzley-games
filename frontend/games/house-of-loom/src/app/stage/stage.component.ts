@@ -19,7 +19,10 @@ import type { HostOptions } from "@fz/phaser/host";
 import { NO_INSETS } from "@fz/phaser/insets";
 import { cssRectStyle } from "@fz/phaser/layout";
 import { type IconName, IconComponent } from "@fz/ui/icon";
+import { SPOT_IDS, type SpotId } from "../../rules/catalog/spots";
+import { decorWords, spotWords } from "../../rules/house/decor_words";
 import type { HouseOfLoomSceneOptions } from "../../scene/house_of_loom_scene";
+import { LEAST_SPOT, spotButtons } from "../../view/house/spot_buttons";
 import type { StagePictures } from "../../scene/parts";
 import type { At } from "../../view/moment/moment";
 import {
@@ -55,7 +58,7 @@ const CORNER_FACES = {
   restart: { label: "Restart", icon: "restart" },
 } as const satisfies Readonly<Record<Corner, CornerFace>>;
 
-/** The id of the line that says how the fuzzball's static is charged. */
+/** The id of the line that describes the fuzzball: how its static is charged, or what the room it stands in holds. */
 const FUZZBALL_HINT = "fuzzball-hint";
 
 /** The runs of a game with none, a dress-up having no run to begin, so the fuzzball takes the focus only as the page loads and as the last dialog over it closes. */
@@ -67,7 +70,8 @@ const NO_RUNS = signal(0).asReadonly();
  * stage will be, until the scene has drawn; the canvas's own cards, that
  * the stage is still loading on a slow connection, or that it couldn't be
  * drawn; and the buttons over it (C2), each where `stageLayout()` puts it
- * (C18): the fuzzball, and Undo, Surprise me and Restart at the corners.
+ * (C18): the fuzzball, Undo, Surprise me and Restart at the corners, and
+ * in a room, a button over each of its spots.
  *
  * A finger or the mouse's main button held on the fuzzball holds it,
  * charging its fur until that pointer lifts, anywhere on the page, or the
@@ -141,14 +145,39 @@ export class StageComponent {
     };
   });
 
-  /** The fuzzball's button: where it lies over the fuzzball, or nowhere before the canvas is measured, and the line that describes it in the dressing room. */
+  /** The room the stage shows the player in, with what it holds, or null where it shows none. */
+  private readonly roomShown = computed(() => {
+    const on = this.game.onStage();
+    return on.kind === "room" ? on : null;
+  });
+
+  /** The id of the line that describes the fuzzball. */
+  protected readonly hint = FUZZBALL_HINT;
+
+  /** The fuzzball's button: where it lies over the fuzzball, or nowhere before the canvas is measured, and the line that describes it: how to charge its fur in the dressing room, or what the room holds in a room. */
   protected readonly fuzzball = computed(() => {
     const laid = this.laidOut();
-    const dressing = this.place() === "dressingRoom";
+    const shown = this.roomShown();
     return {
       style: laid && cssRectStyle(laid.fuzzballBox),
-      describedBy: dressing ? FUZZBALL_HINT : null,
+      hint:
+        shown === null
+          ? "Hold to build static. Press Enter to change the static."
+          : decorWords(shown.room, shown.decor),
     };
+  });
+
+  /** Each of a room's spots' buttons, over the spot, a finger's tap at the least, and named by what it holds, or none on the dressing room's stage or before the canvas is measured. */
+  protected readonly spots = computed(() => {
+    const laid = this.laidOut();
+    const shown = this.roomShown();
+    if (laid?.spots === undefined || shown === null) return [];
+    const boxes = spotButtons(laid.spots, laid.css, LEAST_SPOT);
+    return SPOT_IDS.map((spot) => ({
+      spot,
+      name: spotWords(shown.decor, spot),
+      style: cssRectStyle(boxes[spot]),
+    }));
   });
 
   /** The corner buttons, each where the layout puts it, or none before the canvas is measured. */
@@ -238,6 +267,11 @@ export class StageComponent {
     const { left, top } = this.host.nativeElement.getBoundingClientRect();
     const seated = this.game.game().look.seat !== undefined;
     return fuzzballPoint(laid, clientX - left, clientY - top, seated);
+  }
+
+  /** Plays a spot's tap: its thing answers, where it does, and its shelf opens. */
+  protected playSpot(spot: SpotId): void {
+    this.game.play({ kind: "spot", spot });
   }
 
   /** Plays a corner button's tap. */

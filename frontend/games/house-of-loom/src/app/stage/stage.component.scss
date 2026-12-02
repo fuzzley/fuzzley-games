@@ -43,6 +43,22 @@
   }
 }
 
+// Each spot's button in a room shows nothing but its focus, the scene
+// drawing the room under it.
+.spot {
+  position: absolute;
+  padding: 0;
+  border: none;
+  border-radius: var(--fz-radius-sm);
+  background: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--fz-focus-ring-width) solid var(--fz-focus-ring-color);
+    outline-offset: calc(-1 * var(--fz-focus-ring-width));
+  }
+}
+
 // Each corner's round button, at least a finger's size, at its corner, on
 // its padded edge.
 .corner {

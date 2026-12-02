@@ -19,6 +19,8 @@ import { userEvent } from "@testing-library/user-event";
 import { act, gameBegun } from "../../rules/game/act";
 import type { Game } from "../../rules/game/game";
 import { tapRulesOf } from "../../rules/game/tap_rules";
+import { SPOT_IDS, SPOT_NAMES, type SpotId } from "../../rules/catalog/spots";
+import { decorWords, spotWords } from "../../rules/house/decor_words";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import { BARE } from "../../rules/look/look";
 import { lookOf } from "../../testing/looks";
@@ -80,6 +82,28 @@ async function renderStage(
     fake: TestBed.inject(FakePhaserCanvas),
     settle: () => fixture.whenStable(),
   };
+}
+
+/** A small room for the stage, in CSS px, where a room's rug is under a finger's tap. */
+const SMALL = 200;
+
+/** Returns where a room's spots lie on a stage in a room for it, in CSS px. */
+function roomLaidOut(
+  width: number,
+  height: number,
+): Readonly<Record<SpotId, Area>> {
+  const { spots } = stageLayout(viewport(width, height), "room");
+  if (spots === undefined)
+    throw new Error("A room's stage lays out its spots.");
+  return spots;
+}
+
+/** Returns the buttons over a room's spots, in the order they stand in the page. */
+function spotButtons(): HTMLElement[] {
+  const names = new RegExp(
+    `^(${SPOT_IDS.map((spot) => SPOT_NAMES[spot]).join("|")}): `,
+  );
+  return screen.queryAllByRole("button", { name: names });
 }
 
 /** Returns where the stage and its places lie in the specs' room for it, in the dressing room. */
@@ -281,13 +305,93 @@ describe("StageComponent", () => {
       );
     });
 
-    it("says nothing of charging the fuzzball in a room, where it only hops", async () => {
+    it("describes the fuzzball in a room by what the room holds, where it only hops", async () => {
       const { game, settle } = await renderStage();
 
       game.takeUp(IN_PARLOR);
       await settle();
 
-      expect(fuzzball()).not.toHaveAccessibleDescription();
+      expect(fuzzball()).toHaveAccessibleDescription(
+        decorWords("parlor", NEW_HOUSE.parlor),
+      );
+    });
+
+    describe("a room's spots", () => {
+      it("lay a button over each, back to front, named by what it holds", async () => {
+        const { game, settle } = await renderStage();
+
+        game.takeUp(IN_PARLOR);
+        await settle();
+
+        expect(spotButtons().map((button) => button.ariaLabel)).toEqual(
+          SPOT_IDS.map((spot) => spotWords(NEW_HOUSE.parlor, spot)),
+        );
+      });
+
+      it("lie each over its spot, where the stage lays it", async () => {
+        const { game, settle } = await renderStage();
+
+        game.takeUp(IN_PARLOR);
+        await settle();
+
+        expect(placeOf(screen.getByRole("button", { name: /^Rug: / }))).toEqual(
+          placed(roomLaidOut(ROOM.width, ROOM.height).rug),
+        );
+      });
+
+      it("grow a spot smaller than a finger's tap to one, about its middle, on a small stage", async () => {
+        const { game, host, settle } = await renderStage();
+        game.takeUp(IN_PARLOR);
+
+        resize(host, SMALL, SMALL);
+        await settle();
+
+        const rug = roomLaidOut(SMALL, SMALL).rug;
+        const { top, height } = placeOf(
+          screen.getByRole("button", { name: /^Rug: / }),
+        );
+        expect([
+          rug.height < 44,
+          Number.parseFloat(height),
+          Number.parseFloat(top) + Number.parseFloat(height) / 2,
+        ]).toEqual([true, 44, rug.y + rug.height / 2]);
+      });
+
+      it("lie under the fuzzball's button, which comes after them", async () => {
+        const { game, settle } = await renderStage();
+
+        game.takeUp(IN_PARLOR);
+        await settle();
+
+        expect(
+          spotButtons().every(
+            (button) =>
+              (button.compareDocumentPosition(fuzzball()) &
+                Node.DOCUMENT_POSITION_FOLLOWING) !==
+              0,
+          ),
+        ).toBe(true);
+      });
+
+      it("open a spot's shelf at its button", async () => {
+        const { game, settle } = await renderStage();
+        game.takeUp(IN_PARLOR);
+        await settle();
+
+        await userEvent.click(screen.getByRole("button", { name: /^Rug: / }));
+
+        expect(game.game().place).toEqual({
+          kind: "room",
+          room: "parlor",
+          part: "rug",
+        });
+      });
+
+      it("show none in the dressing room", async () => {
+        await renderStage();
+
+        expect(spotButtons()).toEqual([]);
+      });
     });
 
     describe("Undo", () => {
