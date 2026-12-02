@@ -1,7 +1,7 @@
 // The design's files under docs/fuzz-dress-up/, which specs hold the game
 // to.
 
-import { isRecord } from "@fz/core/json";
+import { isListOf, isRecord } from "@fz/core/json";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
@@ -21,6 +21,19 @@ export function designFiles(folder: string): readonly string[] {
 /** Returns a JSON file of the design's, by its path under docs/fuzz-dress-up/, as it reads. */
 export function designJson(path: string): unknown {
   return JSON.parse(designText(path));
+}
+
+/** Returns a visit of a list in a file of the design's requests/, by its id, as the file writes it, or none where it has no such visit. */
+export function designVisit(
+  file: string,
+  list: "requests" | "guests",
+  id: string,
+): Readonly<Record<string, unknown>> | undefined {
+  const json = designJson(`requests/${file}.json`);
+  const visits = isRecord(json) ? json[list] : undefined;
+  return isListOf(visits, isRecord)
+    ? visits.find((visit) => visit["id"] === id)
+    : undefined;
 }
 
 /**

@@ -3,6 +3,7 @@ import {
   designPart,
   designSounds,
   designView,
+  designVisit,
   idsIn,
 } from "./design_files";
 
@@ -67,5 +68,17 @@ describe("designView", () => {
 
   it("throws where the file has no viewBox", () => {
     expect(() => designView("sound/sprite.json")).toThrow(RangeError);
+  });
+});
+
+describe("designVisit", () => {
+  it("returns a visit of a file's list by its id", () => {
+    expect(
+      designVisit("set-2-static", "requests", "anything-but-pink")?.["name"],
+    ).toBe("Anything but pink");
+  });
+
+  it("returns none for an id the list doesn't hold", () => {
+    expect(designVisit("guests", "guests", "nobody")).toBeUndefined();
   });
 });

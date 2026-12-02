@@ -1,15 +1,5 @@
-import { isListOf, isRecord } from "@fz/core/json";
-import { designJson } from "../../testing/design_files";
+import { designVisit } from "../../testing/design_files";
 import { type GuestVisit, type RequestVisit, keyOf } from "./visit";
-
-/** Returns a visit of a list in a file of the design's, by its id, as the file writes it. */
-function designVisit(file: string, list: string, id: string): unknown {
-  const json = designJson(`requests/${file}.json`);
-  const visits = isRecord(json) ? json[list] : undefined;
-  return isListOf(visits, isRecord)
-    ? visits.find((visit) => visit["id"] === id)
-    : undefined;
-}
 
 /** A request that brings a pattern as its gift, and wishes for any pattern. */
 const EARNING_MY_STRIPES: RequestVisit = {
