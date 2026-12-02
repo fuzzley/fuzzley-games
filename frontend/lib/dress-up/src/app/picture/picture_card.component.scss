@@ -1,0 +1,66 @@
+@use "@fz/style" as fz;
+
+// No scrim or z-index: <fz-dialog> puts the card in the top layer.
+.card {
+  @include fz.dialog-card(420px);
+
+  text-align: center;
+}
+
+// The line over the heading, as a card's line stands over its name.
+.line {
+  margin: 0;
+  color: var(--fz-muted);
+  font-size: var(--fz-font-sm);
+  font-weight: 600;
+}
+
+h2 {
+  margin: var(--fz-space-1) 0 var(--fz-space-5);
+  font-size: var(--fz-font-2xl);
+  font-weight: 700;
+}
+
+// The picture as a print, its caption on its foot, set a little askew,
+// narrow enough that its turn stays inside the card.
+.print {
+  box-sizing: border-box;
+  width: 85%;
+  margin: 0 auto var(--fz-space-5);
+  padding: var(--fz-space-3) var(--fz-space-3) 0;
+  border-radius: var(--fz-radius-sm);
+  background: var(--fz-panel-raised);
+  box-shadow: var(--fz-shadow-card);
+  transform: rotate(-3deg);
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--fz-radius-sm);
+  }
+
+  figcaption {
+    padding: var(--fz-space-3) 0;
+    color: var(--fz-text);
+    font-weight: 700;
+  }
+}
+
+.notice {
+  margin: 0 0 var(--fz-space-4);
+  color: var(--fz-text);
+  font-size: var(--fz-font-sm);
+  font-weight: 700;
+}
+
+// Side by side where they fit, each as wide as its share of the row.
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fz-space-2);
+
+  > button {
+    flex: 1 1 auto;
+  }
+}
