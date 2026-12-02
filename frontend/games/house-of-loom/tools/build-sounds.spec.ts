@@ -16,7 +16,7 @@ import {
 } from "@fz/dev/synth";
 import shipped from "../src/scene/sounds/sprite.json";
 import { designText } from "../src/testing/design_files";
-import { SOUND_NAMES, type SoundName } from "../src/view/sounds/sounds";
+import { SOUND_NAMES } from "../src/view/sounds/sounds";
 import {
   RECIPES,
   type Recipe,
@@ -30,6 +30,7 @@ import {
 } from "./build-sounds.mjs";
 import { RECIPES as ANSWERS } from "./sounds/answers.mjs";
 import { RECIPES as HOUSE } from "./sounds/house.mjs";
+import { RECIPES as REQUESTS } from "./sounds/requests.mjs";
 
 /** Describes a sound by the measures the design's table gives it. */
 interface Measures {
@@ -132,10 +133,10 @@ function measured(recipe: Recipe): Measured {
 }
 
 /**
- * The recipes made ahead of the sprite, which takes them in once every
- * sound is made: the house's and the room things' answers.
+ * The recipes made ahead of the sprite, which takes them in when it is
+ * written again: the requests', the house's and the room things' answers.
  */
-const AHEAD: readonly Recipe[] = [...HOUSE, ...ANSWERS];
+const AHEAD: readonly Recipe[] = [...REQUESTS, ...HOUSE, ...ANSWERS];
 
 /** The names of the recipes made ahead of the sprite. */
 const AHEAD_NAMES: ReadonlySet<string> = new Set(AHEAD.map(({ name }) => name));
@@ -171,9 +172,9 @@ const SCALE: readonly string[] = [
   "C6",
 ];
 
-/** Returns the note of {@link SCALE} a sound rings loudest. */
-function loudestNoteOf(x: Signal): string {
-  const heard = SCALE.map((note) => ({
+/** Returns the note a sound rings loudest, of some notes, or of {@link SCALE} if none are given. */
+function loudestNoteOf(x: Signal, notes = SCALE): string {
+  const heard = notes.map((note) => ({
     note,
     amplitude: amplitudeAt(x, pitch(note)),
   }));
@@ -182,23 +183,8 @@ function loudestNoteOf(x: Signal): string {
   ).note;
 }
 
-/** The design's sounds no recipe makes yet: the requests'. */
-const UNMADE: ReadonlySet<SoundName> = new Set([
-  "bell",
-  "hello",
-  "ta-da",
-  "star-1",
-  "star-2",
-  "star-3",
-  "no-star",
-  "gift",
-  "goodbye",
-]);
-
 /** The view's sounds the sprite's recipes make, in the view's order. */
-const MADE = SOUND_NAMES.filter(
-  (name) => !UNMADE.has(name) && !AHEAD_NAMES.has(name),
-);
+const MADE = SOUND_NAMES.filter((name) => !AHEAD_NAMES.has(name));
 
 /** The sprite the recipes make now. */
 const SPRITE = spriteOf(
@@ -212,19 +198,14 @@ const SPRITE = spriteOf(
 const SPRITE_BUDGET = 420 * 1024;
 
 describe("the recipes", () => {
-  it("make every sound of the view's but the 9 none makes yet and those made ahead of the sprite, each once, in the view's order", () => {
-    expect({
-      names: RECIPES.map(({ name }) => name),
-      unmade: UNMADE.size,
-    }).toEqual({ names: MADE, unmade: 9 });
+  it("make every sound of the view's but those made ahead of the sprite, each once, in the view's order", () => {
+    expect(RECIPES.map(({ name }) => name)).toEqual(MADE);
   });
 
-  it("make ahead of the sprite sounds of the view's none lists as unmade, each once, in the view's order", () => {
+  it("make ahead of the sprite sounds of the view's, each once, in the view's order", () => {
     const names = AHEAD.map(({ name }) => name);
 
-    expect(names).toEqual(
-      SOUND_NAMES.filter((name) => names.includes(name) && !UNMADE.has(name)),
-    );
+    expect(names).toEqual(SOUND_NAMES.filter((name) => names.includes(name)));
   });
 });
 
@@ -376,6 +357,24 @@ describe("the wish ladder", () => {
   ])("rings %s on its bell up the ladder, %s", (sound, note) => {
     expect(loudestNoteOf(measuredOf(sound).x)).toBe(note);
   });
+});
+
+describe("a request", () => {
+  it.each([
+    ["star-1", "C6", "C5"],
+    ["star-2", "E6", "E5"],
+    ["star-3", "G6", "G5"],
+  ])(
+    "lights %s on its bell up the card, %s, the loudest of C6, E6 and G6, over a hum an octave under it, %s, about as strong",
+    (sound, note, hum) => {
+      const { x } = measuredOf(sound);
+
+      expect({
+        note: loudestNoteOf(x, ["C6", "E6", "G6"]),
+        hum: amplitudeAt(x, pitch(hum)) / amplitudeAt(x, pitch(note)),
+      }).toEqual({ note, hum: expect.closeTo(1, 0) as unknown });
+    },
+  );
 });
 
 /**
