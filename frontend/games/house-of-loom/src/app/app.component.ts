@@ -51,7 +51,7 @@ import { stageTapOf } from "./stage/stage_keys";
 export class AppComponent {
   protected readonly viewport = inject(GameViewportService);
   protected readonly settings = inject(SettingsService);
-  private readonly game = inject(GameService);
+  protected readonly game = inject(GameService);
   private readonly room = viewChild.required<ElementRef<HTMLElement>>("room");
 
   /** The colors the felt is sewn and padded in, the thread following the fuzzball's dye, or null while the view's parts load. */

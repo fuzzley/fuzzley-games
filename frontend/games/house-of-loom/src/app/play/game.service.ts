@@ -120,12 +120,14 @@ export class GameService {
    * Holds the fuzzball as a finger goes down on it: its fur charges until
    * it is let go, where the rules take the hold. Where they refuse it, as a
    * request that keeps the fur does, the refusal plays; in a room, where
-   * static isn't charged, nothing plays until the finger lifts.
+   * static isn't charged, nothing plays until the finger lifts. Returns
+   * whether it took the press, which it doesn't while a finger holds it.
    */
-  hold(): void {
-    if (this.pressed !== null) return;
+  hold(): boolean {
+    if (this.pressed !== null) return false;
     const played = this.played({ kind: "hold" }, ON_STAGE);
     this.pressed = { startedMs: this.now(), hold: holdingOf(played) };
+    return true;
   }
 
   /**

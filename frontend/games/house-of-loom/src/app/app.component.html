@@ -5,9 +5,11 @@
 <main class="stage">
   <!--
     The room the game is played in: the stage's keys play wherever the
-    focus is in it, and a press on what can't take the focus keeps it there.
+    focus is in it, a press on what can't take the focus keeps it there,
+    and as the player looks away from it, the game lets go of a hold and
+    lands its moment (C5).
   -->
-  <div #room class="room" appFeltCloth fzPlayRoom>
+  <div #room class="room" appFeltCloth fzPlayRoom (away)="game.lookAway()">
     <app-panel class="panel" />
     <app-stage class="on-stage" />
     <!-- The shelves' room: under the stage upright, beside it on its side. -->

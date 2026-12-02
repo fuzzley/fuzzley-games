@@ -61,8 +61,9 @@ const NO_RUNS = signal(0).asReadonly();
  * (C18): the fuzzball, and Undo, Surprise me and Restart at the corners.
  *
  * A finger or the mouse's main button held on the fuzzball holds it,
- * charging its fur until that pointer lifts, anywhere on the page; a short
- * press hops it, and a touch taken away leaves it as it was. Enter or Space
+ * charging its fur until that pointer lifts, anywhere on the page, or the
+ * player looks away (C5); a short press hops it, and a touch taken away
+ * leaves it as it was. Enter or Space
  * on it, a click with no pointer behind it, steps its static to the next
  * level. The fuzzball takes the focus as the page loads and as the last
  * dialog over it closes, so the stage's keys play at once, and each button
@@ -176,11 +177,18 @@ export class StageComponent {
     );
   }
 
-  /** Holds the fuzzball for a press of a finger or the mouse's main button, while no other pointer holds it. */
+  /**
+   * Holds the fuzzball for a press of a finger or the mouse's main button,
+   * while no other pointer holds it. One whose hold the game has let go of,
+   * as the player looked away, holds it no longer, though it never lifted.
+   * The press moves no focus, so it never takes the focus out of the room,
+   * as a browser that doesn't focus a pressed button, such as Safari, would,
+   * and lets go of the hold it began.
+   */
   protected press(event: PointerEvent): void {
-    if (event.button !== 0 || this.holdingPointer !== null) return;
-    this.holdingPointer = event.pointerId;
-    this.game.hold();
+    if (event.button !== 0) return;
+    event.preventDefault();
+    if (this.game.hold()) this.holdingPointer = event.pointerId;
   }
 
   /** Lets go of the fuzzball as the pointer holding it lifts, or cancels the hold as its touch is taken away, anywhere on the page. */

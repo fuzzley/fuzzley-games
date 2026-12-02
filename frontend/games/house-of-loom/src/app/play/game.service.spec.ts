@@ -399,6 +399,14 @@ describe("GameService", () => {
       expect([game.game(), game.moment()]).toEqual([IN_PARLOR, null]);
     });
 
+    it("takes a press only while no finger holds it", async () => {
+      const game = await gameIn();
+
+      const taken = [game.hold(), game.hold()];
+
+      expect(taken).toEqual([true, false]);
+    });
+
     it("keeps the first finger's hold while it is held again", async () => {
       const game = await gameIn();
       const clock = clockAt(0);

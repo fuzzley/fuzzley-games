@@ -367,6 +367,30 @@ describe("StageComponent", () => {
         expect(game.game().look.charge).toBe(1);
       });
 
+      it("is held again once looking away let go of a hold whose finger never lifted", async () => {
+        const { game } = await renderStage();
+        pressDown();
+        clockMs += 500;
+        game.lookAway();
+
+        pressDown(FINGER + 1);
+        clockMs += 500;
+        fireEvent.pointerUp(window, { pointerId: FINGER + 1 });
+
+        expect(game.game().look.charge).toBe(3);
+      });
+
+      it("keeps the focus where it is as it is pressed, which a browser that focuses no pressed button would take out of the room", async () => {
+        await renderStage();
+
+        const moved = fireEvent.pointerDown(fuzzball(), {
+          pointerId: FINGER,
+          button: 0,
+        });
+
+        expect(moved).toBe(false);
+      });
+
       it("keeps the browser's menu shut at a long press", async () => {
         await renderStage();
 

@@ -6,6 +6,7 @@ import {
   installFakeViewport,
   provideReportPicture,
 } from "@fz/game-ui/testing";
+import { NOW } from "@fz/game-ui/stopwatch";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
 import { paintRoles } from "@fz/style/testing";
@@ -131,6 +132,19 @@ describe("AppComponent", () => {
 
       expect(TestBed.inject(GameService).game().look.charge).toBe(1);
     });
+  });
+
+  it("lets go of a hold as the player looks away from the room", async () => {
+    let clockMs = 0;
+    await renderApp({ provide: NOW, useValue: () => clockMs });
+    await TestBed.inject(ViewKitService).arrived;
+    const game = TestBed.inject(GameService);
+    game.hold();
+    clockMs += 500;
+
+    screen.getByRole("button", { name: "Sound" }).focus();
+
+    expect(game.game().look.charge).toBe(2);
   });
 
   it("turns the sound off at Sound", async () => {
