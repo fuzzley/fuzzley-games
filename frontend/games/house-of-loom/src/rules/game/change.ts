@@ -23,10 +23,11 @@ export type DyedPart = "fur" | "second" | WornSlot | "clingers";
 /** How a whole look or room changed at once: stepped back by Undo, started again, made over by Surprise me, or, for a look, worn again from the album. */
 export type AllAtOnce = "undo" | "restart" | "surprise" | "album";
 
-/** Describes why a tap did nothing: a tile still locked, a part of the look the visitor keeps, or an album already full. */
+/** Describes why a tap did nothing: a tile still locked, a part of the look the visitor keeps, a clinger with no place free in the fur, or an album already full. */
 export type Refusal =
   | { readonly why: "locked" }
   | { readonly why: "kept"; readonly kept: Kept }
+  | { readonly why: "clingersFull" }
   | { readonly why: "albumFull" };
 
 /** Describes what one tap did. */
@@ -39,10 +40,11 @@ export type Change =
       readonly is: Worn | undefined;
       readonly wishes: WishTurn;
     }
-  /** A clinger stuck in the fur, or taken off it. */
+  /** A clinger stuck in the fur, or every one of its kind taken off it. */
   | {
       readonly kind: "cling";
-      readonly clinger: Clung;
+      /** The clinger stuck in, alone, or those of its kind taken off, in the order they stuck: more than one where Surprise me stuck a kind twice. */
+      readonly clingers: readonly [Clung, ...Clung[]];
       readonly on: boolean;
       readonly wishes: WishTurn;
     }
