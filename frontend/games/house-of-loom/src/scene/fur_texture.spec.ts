@@ -34,6 +34,18 @@ const TRIMMED: Moment = {
   trim: [{ atMs: 0, ms: 160, to: 0.5, easing: "linear" }],
 };
 
+/** The fur under a beanie standing up from 32 ms to 160 ms, as a hat landing stands it, the fuzzball hopping. */
+const UNPRESSING: Moment = {
+  ...momentFrom({ kind: "hop" }, { hat: "beanie" }, { hat: "beanie" }),
+  unpressed: { fromMs: 32, untilMs: 160 },
+};
+
+/** The fur, under no hat, standing up from 32 ms to 160 ms, as glasses lifting off stand it. */
+const UNPRESSING_BARE: Moment = {
+  ...HOP,
+  unpressed: { fromMs: 32, untilMs: 160 },
+};
+
 /** The fur dyed gold, the new dye soaking up it. */
 const GOLD = momentFrom(
   { kind: "dye", part: "fur", was: "blue", is: "gold", wishes: NO_WISHES },
@@ -77,7 +89,7 @@ describe("FUR_REACH", () => {
             [-sway, sway].map((swayed) => {
               const look = { ...BARE, cut, pattern, dye };
               const area = paintedArea(
-                furArt(look, palette, charge, swayed, 1),
+                furArt(look, palette, charge, swayed, 1, true),
               );
               return area === null
                 ? 0
@@ -173,6 +185,62 @@ describe("FurTexture", () => {
     stage.run.advance(16);
 
     expect(paintedSinceMarked(stage)).toBe(true);
+  });
+
+  it("is painted again as a hat is put on, pressing it flat", async () => {
+    const stage = await startStage();
+    mark(stage);
+
+    stage.shell.shown = lookOn({ hat: "beanie" });
+    stage.run.advance(16);
+
+    expect(paintedSinceMarked(stage)).toBe(true);
+  });
+
+  it("is painted again as the fur under its hat stands up, unpressed", async () => {
+    const stage = await startStage((shell) => {
+      shell.shown = lookOn({ hat: "beanie" });
+    });
+    playTo(stage, UNPRESSING, 0);
+    mark(stage);
+
+    stage.run.advance(32);
+
+    expect(paintedSinceMarked(stage)).toBe(true);
+  });
+
+  it("is held still as a hat is swapped for one that presses the same span", async () => {
+    const stage = await startStage((shell) => {
+      shell.shown = lookOn({ hat: "beanie" });
+    });
+    mark(stage);
+
+    stage.shell.shown = lookOn({ hat: "nightcap" });
+    stage.run.advance(16);
+
+    expect(paintedSinceMarked(stage)).toBe(false);
+  });
+
+  it("is held still as the fur stands up with no hat pressing it", async () => {
+    const stage = await startStage();
+    playTo(stage, UNPRESSING_BARE, 0);
+    mark(stage);
+
+    stage.run.advance(32);
+
+    expect(paintedSinceMarked(stage)).toBe(false);
+  });
+
+  it("is held still while the fur under its hat stays standing up", async () => {
+    const stage = await startStage((shell) => {
+      shell.shown = lookOn({ hat: "beanie" });
+    });
+    playTo(stage, UNPRESSING, 48);
+    mark(stage);
+
+    stage.run.advance(16);
+
+    expect(paintedSinceMarked(stage)).toBe(false);
   });
 
   it("is painted again in a new palette", async () => {

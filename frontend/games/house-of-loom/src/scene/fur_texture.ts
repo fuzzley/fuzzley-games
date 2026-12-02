@@ -1,6 +1,7 @@
 // The fur, painted into a texture of its own, under a key of its own, each
 // frame its shape moves, and held still at rest: its cut, its dyes, its
-// charge, its sway and its trim, at the palette and the fuzzball's scale.
+// charge, its sway, its trim and the hat that presses it flat, or stands it
+// up as it lands, at the palette and the fuzzball's scale.
 // A new dye or pattern soaks up it as the design's stageSvg() wipes it:
 // the new fur painted over the old, inside a group clipped below a line
 // that rises.
@@ -13,8 +14,9 @@ import type { CutId } from "../rules/catalog/cuts";
 import type { PatternId } from "../rules/catalog/patterns";
 import type { Look } from "../rules/look/look";
 import type { ArtPalette } from "../view/art/art_palette";
+import type { Press } from "../view/art/doll";
 import type { MomentFrame } from "../view/moment/moment";
-import { shownFurArt } from "../view/stage/fur_art";
+import { hatPress, shownFurArt } from "../view/stage/fur_art";
 import { furPose, poseRecord } from "../view/stage/poses";
 import type { PartsShown } from "./parts";
 import type { PartTextures } from "./textures";
@@ -32,9 +34,21 @@ interface FurPainted {
   charge: number;
   sway: number;
   trim: number;
+  /** The span its hat pressed flat, or none. */
+  press: Press | undefined;
   scale: number;
   /** Whether a new look was soaking up it. */
   soaking: boolean;
+}
+
+/** Returns whether two spans of the fur pressed flat are the same, as two hats may press, or both none. */
+function samePress(one: Press | undefined, other: Press | undefined): boolean {
+  return (
+    one === other ||
+    (one !== undefined &&
+      other !== undefined &&
+      one.every((value, at) => value === other[at]))
+  );
 }
 
 /** Paints the fur into a texture of its own as its shape moves, and shows it in the fur's layer. */
@@ -50,6 +64,7 @@ export class FurTexture {
     charge: 0,
     sway: 0,
     trim: 0,
+    press: undefined,
     scale: 0,
     soaking: false,
   };
@@ -78,11 +93,9 @@ export class FurTexture {
    */
   draw(shown: Readonly<PartsShown>, frame: Readonly<MomentFrame>): void {
     const { look, palette, charge, dollScale, soak } = shown;
-    const sway = frame.fur.turn;
-    const { trim } = frame;
     if (
       soak !== undefined ||
-      this.moved(look, palette, charge, sway, trim, dollScale)
+      this.moved(look, palette, charge, frame, dollScale)
     ) {
       this.paint(shown, frame);
     }
@@ -93,13 +106,12 @@ export class FurTexture {
       .setAlpha(pose.alpha);
   }
 
-  /** Returns whether the fur's shape has moved since it was last painted, or a soak it was painted with has ended. */
+  /** Returns whether the fur's shape has moved since it was last painted, its hat pressing another span or none, or a soak it was painted with has ended. */
   private moved(
     look: Look,
     palette: ArtPalette,
     charge: number,
-    sway: number,
-    trim: number,
+    frame: Readonly<MomentFrame>,
     scale: number,
   ): boolean {
     const painted = this.painted;
@@ -111,20 +123,21 @@ export class FurTexture {
       look.second !== painted.second ||
       palette !== painted.palette ||
       charge !== painted.charge ||
-      sway !== painted.sway ||
-      trim !== painted.trim ||
+      frame.fur.turn !== painted.sway ||
+      frame.trim !== painted.trim ||
+      !samePress(hatPress(look, frame.unpressed), painted.press) ||
       scale !== painted.scale
     );
   }
 
-  /** Paints the fur as the frame shows it, a texture large enough to hold it at its farthest, and the soaking look over it, clipped below its line. */
+  /** Paints the fur as the frame shows it, a texture large enough to hold it at its farthest, pressed under its hat as the frame has it, and the soaking look over it, clipped below its line. */
   private paint(
     shown: Readonly<PartsShown>,
     frame: Readonly<MomentFrame>,
   ): void {
     const { look, palette, charge, dollScale: scale, soak } = shown;
     const sway = frame.fur.turn;
-    const { trim } = frame;
+    const { trim, unpressed } = frame;
     const side = Math.ceil(2 * FUR_REACH * scale);
     const middle = side / 2;
     paintTexture(this.scene, this.key, side, side, [
@@ -147,6 +160,7 @@ export class FurTexture {
     painted.charge = charge;
     painted.sway = sway;
     painted.trim = trim;
+    painted.press = hatPress(look, unpressed);
     painted.scale = scale;
     painted.soaking = soak !== undefined;
   }
