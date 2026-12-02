@@ -2,8 +2,7 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { waitedWords, waitingWords } from "@fz/dev/queue";
 import { recordingPrinter } from "@fz/dev/script";
-import { group } from "@fz/phaser/shapes";
-import { ART_PARITY_API, pictureOf } from "../src/testing/art_parity_api";
+import { ART_PARITY_API } from "../src/testing/art_parity_api";
 import { designFiles } from "../src/testing/design_files";
 import {
   APART_LEVELS,
@@ -160,20 +159,6 @@ describe("ART_PARITY_API", () => {
 
   it("draws them on the design's stage, its dark well", () => {
     expect(ART_PARITY_API.background).toBe("#16253f");
-  });
-});
-
-describe("pictureOf", () => {
-  it("shows the box a view gives, the view's middle at the picture's", () => {
-    const commands = [group([], { transform: "scale(2)" })];
-
-    const picture = pictureOf([10, -20, 50], commands);
-
-    expect(picture).toEqual({
-      width: 100,
-      height: 100,
-      commands: [group(commands, { transform: "translate(40 70)" })],
-    });
   });
 });
 

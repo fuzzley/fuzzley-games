@@ -192,6 +192,9 @@ function shapeLine(element: Element): string {
   }
 }
 
+/** The matrix of a transform that moves nothing, as {@link matrixOf} writes it. */
+const UNMOVED = "1 0 0 1 0 0";
+
 /** Returns the lines of a group's mark, its words then its marks', each a depth further in, or its marks' alone where it moves, clips and fades nothing. */
 function groupLines(
   transform: string,
@@ -199,8 +202,9 @@ function groupLines(
   clip: string,
   inner: readonly string[],
 ): readonly string[] {
+  const matrix = transform === "" ? UNMOVED : matrixOf(transform);
   const head = words("group", [
-    ["transform", transform === "" ? "" : matrixOf(transform)],
+    ["transform", matrix === UNMOVED ? "" : matrix],
     ["opacity", opacity === "1" ? "" : opacity],
     ["clip", clip],
   ]);

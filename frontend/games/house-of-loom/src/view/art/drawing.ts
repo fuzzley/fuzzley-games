@@ -1,12 +1,18 @@
 // How a thing of the wardrobe or the house is drawn: the box a tile shows
-// it in, and its shapes in a dye on a palette, in its own units. A thing
+// it in, and its shapes in a dye on a palette, in its own units; and how a
+// drawing is laid in its box as a picture, for a page to show. A thing
 // whose drawing hasn't been made yet is drawn as a stand-in, a felt square
 // stitched with a cross, so a stage or a tile shows something in its place.
 
-import { type PaintCommand, path } from "@fz/phaser/shapes";
+import {
+  type PaintCommand,
+  type Painting,
+  group,
+  path,
+} from "@fz/phaser/shapes";
 import type { ArtPalette, DyeInks } from "./art_palette";
 
-/** Describes the middle of a thing's picture, across and down, and half its width, in its units, for a tile that shows it alone. */
+/** Describes the middle of a picture, across and down, and half its width, in its drawing's units, for a tile or a page that shows it alone. */
 export type View = readonly [x: number, y: number, half: number];
 
 /** Returns a thing's shapes in a dye, on a palette, in its units. */
@@ -65,4 +71,21 @@ export function standIn(view: View): ThingDrawing {
 /** Returns whether a drawing is a stand-in, made by `standIn()`. */
 export function isStandIn(drawing: ThingDrawing): boolean {
   return STAND_INS.has(drawing);
+}
+
+/** Returns a drawing in its units as a picture of the box a view gives, the view's middle at the picture's, for a page to show as `svgOf()` writes it. */
+export function pictureOf(
+  view: View,
+  commands: readonly PaintCommand[],
+): Painting {
+  const [x, y, half] = view;
+  return {
+    width: half * 2,
+    height: half * 2,
+    commands: [
+      group(commands, {
+        transform: `translate(${String(half - x)} ${String(half - y)})`,
+      }),
+    ],
+  };
 }

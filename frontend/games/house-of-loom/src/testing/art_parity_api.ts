@@ -1,17 +1,14 @@
 // What tools/art-parity.mjs holds to the design's own drawings, which it
 // loads through Vite: each drawing the port makes, by the name of the
 // design's file in docs/fuzz-dress-up/art/svg/ that draws it, in the
-// design's dark palette and in the box the design's file shows.
+// design's dark palette, or Liana in the dark mode's own colors, which are
+// its, and in the box the design's file shows.
 
 import { cssHex } from "@fz/phaser/color";
-import {
-  type PaintCommand,
-  type Painting,
-  group,
-  svgOf,
-} from "@fz/phaser/shapes";
+import { svgOf } from "@fz/phaser/shapes";
 import { CUT_IDS } from "../rules/catalog/cuts";
-import type { View } from "../view/art/drawing";
+import { pictureOf } from "../view/art/drawing";
+import { LIANA_PICTURES } from "../view/art/liana";
 import { THING_ART } from "../view/art/things";
 import { designPalette } from "./design_palette";
 
@@ -33,23 +30,6 @@ export interface ArtParityApi {
 /** The design's dark palette, which its files are drawn in. */
 const PALETTE = designPalette("dark");
 
-/** Returns a drawing in its units as a picture of the box a view gives, the view's middle at the picture's. */
-export function pictureOf(
-  view: View,
-  commands: readonly PaintCommand[],
-): Painting {
-  const [x, y, half] = view;
-  return {
-    width: half * 2,
-    height: half * 2,
-    commands: [
-      group(commands, {
-        transform: `translate(${String(half - x)} ${String(half - y)})`,
-      }),
-    ],
-  };
-}
-
 /** Returns each cut's tile, as the design's file draws it: in the Blue dye. */
 function cutDrawings(): readonly PortDrawing[] {
   return CUT_IDS.map((cut) => {
@@ -61,8 +41,17 @@ function cutDrawings(): readonly PortDrawing[] {
   });
 }
 
+/** Returns Liana's two pictures, as the design's files draw them: her whole, and her mark. */
+function lianaDrawings(): readonly PortDrawing[] {
+  const { whole, mark } = LIANA_PICTURES.dark;
+  return [
+    { name: "liana", svg: svgOf(whole) },
+    { name: "liana-mark", svg: svgOf(mark) },
+  ];
+}
+
 /** What `tools/art-parity.mjs` holds to the design's drawings: the port's, on the design's stage. */
 export const ART_PARITY_API: ArtParityApi = {
   background: cssHex(PALETTE.well),
-  drawings: cutDrawings(),
+  drawings: [...cutDrawings(), ...lianaDrawings()],
 };

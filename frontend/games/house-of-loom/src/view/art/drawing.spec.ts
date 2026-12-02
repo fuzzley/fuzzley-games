@@ -1,8 +1,8 @@
 import { recordOf } from "@fz/core/records";
-import type { PaintCommand } from "@fz/phaser/shapes";
+import { type PaintCommand, group } from "@fz/phaser/shapes";
 import { DYE_IDS } from "../../rules/catalog/dyes";
 import { ART_COLORS, type ArtPalette, FELTS } from "./art_palette";
-import { isStandIn, standIn } from "./drawing";
+import { isStandIn, pictureOf, standIn } from "./drawing";
 
 /** A dye's colors, each told apart. */
 const DYE = { main: 0x3366cc, dark: 0x224488, light: 0x99bbee };
@@ -50,5 +50,19 @@ describe("isStandIn", () => {
     const made = standIn([0, 0, 20]);
 
     expect(isStandIn({ view: made.view, draw: made.draw })).toBe(false);
+  });
+});
+
+describe("pictureOf", () => {
+  it("shows the box a view gives, the view's middle at the picture's", () => {
+    const commands = [group([], { transform: "scale(2)" })];
+
+    const picture = pictureOf([10, -20, 50], commands);
+
+    expect(picture).toEqual({
+      width: 100,
+      height: 100,
+      commands: [group(commands, { transform: "translate(40 70)" })],
+    });
   });
 });

@@ -60,6 +60,14 @@ describe("marksOf", () => {
 
     expect(marks).toEqual(["disc at=0 0 r=1 fill=#000000"]);
   });
+
+  it("reads a group whose transform moves nothing as its marks, as svgOf() writes none", () => {
+    const marks = marksOf(
+      `<svg><g transform="translate(0 100) rotate(0) scale(1 1) translate(0 -100)"><circle cx="0" cy="0" r="1" fill="#000000"/></g></svg>`,
+    );
+
+    expect(marks).toEqual(["disc at=0 0 r=1 fill=#000000"]);
+  });
 });
 
 describe("portMarks", () => {
