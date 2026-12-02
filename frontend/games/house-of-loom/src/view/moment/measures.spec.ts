@@ -208,7 +208,7 @@ const VISITS: readonly Tap[] = [
       kind: "judged",
       visit: BEACH_DAY,
       judged: { granted: [true, true, true], stars: 3 },
-      gift: BEACH_DAY.gift,
+      gift: { gift: BEACH_DAY.gift, isNew: true },
     },
     DRESSED,
     DRESSED,

@@ -3,8 +3,10 @@
 // burst of fluff where a wish is granted, happy, and lands with a wobble;
 // the visit's card rises, and its stars are counted one at a time, each
 // lighting as its sound plays. A first star brings a gift: the loom
-// clacks, and then the gift shows on the card. With Less motion the card
-// shows at once and the stars are counted the same.
+// clacks, and then the gift shows on the card. A gift the player has
+// already, shown again where every wish is granted, is on the card as it
+// rises, and the loom is still. With Less motion the card shows at once
+// and the stars are counted the same.
 
 import type { DyeId } from "../../../rules/catalog/dyes";
 import type { Change } from "../../../rules/game/change";
@@ -137,13 +139,13 @@ function countStars(
   STAR_SOUNDS.forEach((sound, index) => {
     draft.plays(starAt(index, feel), index < stars ? sound : "no-star");
   });
-  const giftMs = giftAt(change, feel);
-  if (giftMs !== undefined) {
-    draft.plays(giftMs - feel.giftAfterLoomMs, "loom").plays(giftMs, "gift");
+  if (change.gift?.isNew === true) {
+    const wovenMs = wovenAt(feel);
+    draft.plays(wovenMs - feel.giftAfterLoomMs, "loom").plays(wovenMs, "gift");
   }
 }
 
-/** Returns a visit's card as a visit done shows it: rising from a time over a while, each star earned lit as its sound plays, and the gift woven, where one is, after the loom's clack. */
+/** Returns a visit's card as a visit done shows it: rising from a time over a while, each star earned lit as its sound plays, and its gift, where it shows one. */
 function cardOf(
   change: Judging,
   fromMs: number,
@@ -156,7 +158,7 @@ function cardOf(
     litMs: STAR_SOUNDS.slice(0, change.judged.stars).map((_, index) =>
       starAt(index, feel),
     ),
-    giftMs: giftAt(change, feel),
+    giftMs: giftAt(change, fromMs, feel),
   };
 }
 
@@ -177,9 +179,19 @@ function starsDueAt(feel: FeelTuning): number {
   );
 }
 
-/** Returns when the gift a visit done brings shows on its card, after the loom's clack, or none where it brings none. */
-function giftAt(change: Judging, feel: FeelTuning): number | undefined {
-  return change.gift === undefined
-    ? undefined
-    : starsDueAt(feel) + feel.loomAfterMs + feel.giftAfterLoomMs;
+/** Returns when a visit done's gift shows on its card: a new one after the loom's clack, one the player has already as the card starts to rise, or none where its result shows none. */
+function giftAt(
+  change: Judging,
+  fromMs: number,
+  feel: FeelTuning,
+): number | undefined {
+  if (change.gift === undefined) {
+    return undefined;
+  }
+  return change.gift.isNew ? wovenAt(feel) : fromMs;
+}
+
+/** Returns when a gift woven by a visit's first star shows on its card, a while after the loom clacks. */
+function wovenAt(feel: FeelTuning): number {
+  return starsDueAt(feel) + feel.loomAfterMs + feel.giftAfterLoomMs;
 }

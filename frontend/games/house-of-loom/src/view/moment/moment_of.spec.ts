@@ -494,7 +494,7 @@ describe("momentOf", () => {
       kind: "judged",
       visit: BEACH_DAY,
       judged: { granted: [true, true, true], stars: 3 },
-      gift: undefined,
+      gift: { gift: BEACH_DAY.gift, isNew: false },
     } as const;
 
     it("raises its card a while after the tap in Full motion", () => {

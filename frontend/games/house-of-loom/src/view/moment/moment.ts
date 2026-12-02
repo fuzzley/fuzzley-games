@@ -131,10 +131,11 @@ export interface Span {
   readonly untilMs: number;
 }
 
-/** Describes a visit's card as a moment shows it: from when it starts to rise until it is up, at once where the two are one, when each star it shows lights, and when the gift woven for the visit shows on it, after the loom's clack, where the visit gives one. */
+/** Describes a visit's card as a moment shows it: from when it starts to rise until it is up, at once where the two are one, when each star it shows lights, and when its gift shows on it. */
 export interface CardShown extends Span {
   /** When each star earned lights, in their order, as its sound plays. */
   readonly litMs: readonly number[];
+  /** When its gift shows, where it shows one: a new one after the loom's clack, one the player has already as the card starts to rise. */
   readonly giftMs: number | undefined;
 }
 
