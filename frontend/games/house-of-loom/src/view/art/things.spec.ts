@@ -2,7 +2,17 @@ import { keysOf } from "@fz/core/records";
 import { BACKDROP_IDS } from "../../rules/catalog/backdrops";
 import { CUT_IDS } from "../../rules/catalog/cuts";
 import { THING_IDS } from "../../rules/catalog/wardrobe";
-import { designFiles, designView } from "../../testing/design_files";
+import {
+  designFiles,
+  designText,
+  designView,
+} from "../../testing/design_files";
+import {
+  designPalette,
+  dyeForDesign,
+  paletteForDesign,
+} from "../../testing/design_palette";
+import { designMarks, marksOf, portMarks } from "../../testing/design_svg";
 import { isStandIn } from "./drawing";
 import { STAND_INS, THING_ART, type ThingArtId } from "./things";
 
@@ -28,6 +38,39 @@ describe("THING_ART", () => {
       ...THING_IDS,
       ...CUT_IDS.map((id) => `cut:${id}`),
       ...BACKDROP_IDS.map((id) => `backdrop:${id}`),
+    ]);
+  });
+
+  it.each(CUT_IDS)(
+    "draws the %s cut's tile as the design's file of it does, in Blue",
+    (cut) => {
+      const palette = designPalette("dark");
+
+      const drawn = THING_ART[`cut:${cut}`].draw(palette.dyes.blue, palette);
+
+      expect(portMarks(drawn)).toEqual(
+        marksOf(designText(`art/svg/cut-${cut}.svg`)),
+      );
+    },
+  );
+
+  it("draws a cut's tile in the dye it is given, Gold in the light palette, rimmed, as the design's doll does", async () => {
+    const palette = designPalette("light");
+
+    const drawn = THING_ART["cut:bunches"].draw(palette.dyes.gold, palette);
+
+    expect(portMarks(drawn)).toEqual([
+      ...(await designMarks("art/doll.mjs", "body", {
+        cut: "bunches",
+        charge: 1,
+        dye: await dyeForDesign("gold", "light"),
+      })),
+      ...(await designMarks(
+        "art/doll.mjs",
+        "eyes",
+        "rest",
+        await paletteForDesign("light"),
+      )),
     ]);
   });
 

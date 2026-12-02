@@ -18,7 +18,7 @@ import {
   quiet,
   surfaceBehind,
 } from "./deepen";
-import { berryInks } from "./dyes";
+import { berryInks, dyeInks } from "./dyes";
 import { STAGE_ROLES, stagePalette } from "./palette";
 
 /** The game's palettes, as its global stylesheet sets them. */
@@ -68,16 +68,22 @@ function whiteOnSurfaces(palette: ArtPalette): readonly ContrastPair[] {
 // every dye, and against a tile's plate, each deepened behind it, at
 // THING_STANDS_OUT; and Liana's berry against the cards and the bar she is
 // drawn on, and the well of a gift's row her mark on its corner reaches
-// into, and her eyes against it.
+// into, and her eyes against her berry. To those the port adds her teal
+// ribbons, whose bows stand out past her fur, against the same three, and
+// the glint against the eyes.
 //
 // A mid-tone thing against a wall or a floor keeps less, as the design
 // measured and left: a player may put a blue sofa on a blue wall, and a
-// thing carries a darker shade and stitches of its own.
+// thing carries a darker shade and stitches of its own. So do Liana's
+// shades, which the design doesn't measure: her dark one, her hair and half
+// her braids, keeps 2.1 to 2.8:1 against those three in the dark palettes,
+// and her light one, the other half, 2.6 to 2.9:1 in the light ones.
 describe("the stage's contrast", () => {
   holdContrast(({ id, mode }) => {
     const palette = stagePalette(PALETTES.rolesIn(id, STAGE_ROLES), mode);
     const white = palette.dyes.cotton.main;
     const berry = berryInks(mode).main;
+    const ribbon = dyeInks(mode).teal.main;
     const bar = colorNumber(PALETTES.role(id, "bar"));
     return [
       ...DYE_IDS.flatMap((dye) =>
@@ -93,12 +99,20 @@ describe("the stage's contrast", () => {
         [["white thing", white]],
         THING_STANDS_OUT,
       ),
-      ...against("card", palette.panel, [["berry of Liana's fur", berry]]),
-      ...against("bar", bar, [["berry of Liana's fur", berry]]),
+      ...against("card", palette.panel, [
+        ["berry of Liana's fur", berry],
+        ["teal of Liana's ribbons", ribbon],
+      ]),
+      ...against("bar", bar, [
+        ["berry of Liana's fur", berry],
+        ["teal of Liana's ribbons", ribbon],
+      ]),
       ...against("gift's well", palette.well, [
         ["berry of Liana's fur", berry],
+        ["teal of Liana's ribbons", ribbon],
       ]),
       ...against("berry of Liana's fur", berry, [["eyes", palette.eye]]),
+      ...against("eyes", palette.eye, [["glint", palette.glint]]),
     ];
   });
 });

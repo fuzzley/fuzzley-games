@@ -8,7 +8,20 @@ import type { BackdropId } from "../../rules/catalog/backdrops";
 import type { CutId } from "../../rules/catalog/cuts";
 import type { RoomThingId } from "../../rules/catalog/room_things";
 import type { ThingId } from "../../rules/catalog/wardrobe";
+import { body } from "./doll";
 import { type ThingDrawing, standIn } from "./drawing";
+import { eyes } from "./eyes";
+
+/** Returns a cut's drawing, as the design's file of it draws it: a fuzzball with that cut, Soft, in the dye, its eyes at rest. */
+function cutDrawing(cut: CutId): ThingDrawing {
+  return {
+    view: [0, 0, 180],
+    draw: (dye, palette) => [
+      ...body({ cut, charge: 1, dye }),
+      ...eyes("rest", palette),
+    ],
+  };
+}
 
 /** A drawing of the wardrobe's: a thing worn, by its id, or a cut or a backdrop, by its kind and id, as `start.json` names them. */
 export type ThingArtId = ThingId | `cut:${CutId}` | `backdrop:${BackdropId}`;
@@ -80,18 +93,18 @@ export const THING_ART = {
   swimRing: standIn([0, 102, 132]),
   cauldron: standIn([0, 122, 116]),
   giftBox: standIn([0, 126, 116]),
-  "cut:round": standIn([0, 0, 180]),
-  "cut:spiky": standIn([0, 0, 180]),
-  "cut:topknot": standIn([0, 0, 180]),
-  "cut:curly": standIn([0, 0, 180]),
-  "cut:fringe": standIn([0, 0, 180]),
-  "cut:tufts": standIn([0, 0, 180]),
-  "cut:mohawk": standIn([0, 0, 180]),
-  "cut:shaggy": standIn([0, 0, 180]),
-  "cut:bunches": standIn([0, 0, 180]),
-  "cut:smooth": standIn([0, 0, 180]),
-  "cut:star": standIn([0, 0, 180]),
-  "cut:swirl": standIn([0, 0, 180]),
+  "cut:round": cutDrawing("round"),
+  "cut:spiky": cutDrawing("spiky"),
+  "cut:topknot": cutDrawing("topknot"),
+  "cut:curly": cutDrawing("curly"),
+  "cut:fringe": cutDrawing("fringe"),
+  "cut:tufts": cutDrawing("tufts"),
+  "cut:mohawk": cutDrawing("mohawk"),
+  "cut:shaggy": cutDrawing("shaggy"),
+  "cut:bunches": cutDrawing("bunches"),
+  "cut:smooth": cutDrawing("smooth"),
+  "cut:star": cutDrawing("star"),
+  "cut:swirl": cutDrawing("swirl"),
   "backdrop:plain": standIn([0, 0, 200]),
   "backdrop:beach": standIn([0, 0, 200]),
   "backdrop:snow": standIn([0, 0, 200]),
@@ -170,18 +183,6 @@ export const STAND_INS = [
   "swimRing",
   "cauldron",
   "giftBox",
-  "cut:round",
-  "cut:spiky",
-  "cut:topknot",
-  "cut:curly",
-  "cut:fringe",
-  "cut:tufts",
-  "cut:mohawk",
-  "cut:shaggy",
-  "cut:bunches",
-  "cut:smooth",
-  "cut:star",
-  "cut:swirl",
   "backdrop:plain",
   "backdrop:beach",
   "backdrop:snow",
