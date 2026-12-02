@@ -8,6 +8,7 @@ import type { Look } from "../../rules/look/look";
 import { lookOf } from "../../testing/looks";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
+import { DebugService } from "../debug/debug.service";
 import { GameService } from "../play/game.service";
 import { ViewKitService } from "../play/view_kit.service";
 import { LOAD_VIEW_KIT } from "../tokens";
@@ -140,6 +141,38 @@ describe("ShelvesComponent", () => {
       "src",
       expect.stringMatching(/^data:image\/svg\+xml,/),
     );
+  });
+
+  it("dips a tile pressed as far as the feel says, once the view's parts arrive", async () => {
+    const { host, settle } = await renderShelves();
+
+    const { FEEL } = await TestBed.inject(ViewKitService).arrived;
+    await settle();
+
+    expect(host.style.getPropertyValue("--fz-shelf-press-dip")).toBe(
+      String(FEEL.pressDip),
+    );
+  });
+
+  it("dips a tile pressed as far as the debug menu tunes it", async () => {
+    const { host, settle } = await renderShelves();
+    const { FEEL } = await TestBed.inject(ViewKitService).arrived;
+
+    TestBed.inject(DebugService).tuningFrom(FEEL).tune("pressDip", 0.12);
+    await settle();
+
+    expect(host.style.getPropertyValue("--fz-shelf-press-dip")).toBe("0.12");
+  });
+
+  it("leaves a tile pressed to dip as the shelf's own while the view's parts load", async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: LOAD_VIEW_KIT, useValue: () => new Promise(() => null) },
+      ],
+    });
+    const { host } = await renderShelves();
+
+    expect(host.style.getPropertyValue("--fz-shelf-press-dip")).toBe("");
   });
 
   it("names a tile not yet owned as a gift to come", async () => {

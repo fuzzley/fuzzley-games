@@ -76,13 +76,15 @@ function partOf(place: Place): Part {
  * A tab or a part opens its shelf through the game, and a tile plays its
  * tap there, a locked one too, for the game to refuse; a thing put on
  * flies from its tile, which `tileAt` places on the stage. A page turned
- * sounds through the game.
+ * sounds through the game, and a tile pressed dips as far as the feel the
+ * game plays at says.
  */
 @Component({
   selector: "app-shelves",
   imports: [IconComponent, ShelfComponent, SwatchesComponent],
   templateUrl: "./shelves.component.html",
   styleUrl: "./shelves.component.scss",
+  host: { "[style.--fz-shelf-press-dip]": "pressDip()" },
 })
 export class ShelvesComponent {
   private readonly game = inject(GameService);
@@ -136,6 +138,12 @@ export class ShelvesComponent {
       }));
     },
   );
+
+  /** How far a tile pressed dips, as a share of its size, as the feel the game plays at has it, or null, the shelf's own, while the view's parts load. */
+  protected readonly pressDip = computed(() => {
+    const kit = this.views.kit();
+    return kit === null ? null : this.debug.feelOr(kit.FEEL).pressDip;
+  });
 
   /** The room a page has for its tiles, as the shelf was last measured. */
   protected readonly room = signal<PageRoom>(PHONE_ROOM);
