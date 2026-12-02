@@ -11,7 +11,7 @@ import { CUTS } from "../../rules/catalog/cuts";
 import { DYE_NAMES, type DyeId } from "../../rules/catalog/dyes";
 import { PATTERNS } from "../../rules/catalog/patterns";
 import { ROOMS } from "../../rules/catalog/rooms";
-import { STYLE_NAMES } from "../../rules/catalog/styles";
+import { styleWords } from "../../rules/catalog/styles";
 import { WARDROBE } from "../../rules/catalog/wardrobe";
 import type { Part } from "../../rules/game/game";
 import { secondOf } from "../../rules/look/fur";
@@ -120,7 +120,7 @@ export function shelfWords(part: Part, look: Look): ShelfWords {
         ...said,
         title: {
           name: thing.name,
-          styles: thing.styles.map((style) => STYLE_NAMES[style]).join(", "),
+          styles: styleWords(thing.styles),
         },
         dye: dyeOf(worn),
       };
