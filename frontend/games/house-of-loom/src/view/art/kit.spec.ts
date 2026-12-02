@@ -22,6 +22,7 @@ import {
   pom,
   pts,
   r1,
+  roundBoxPath,
   seeded,
   shape,
   star,
@@ -340,6 +341,20 @@ describe("boxPath", () => {
   it("writes a rectangle's outline from its corner across and down, each number rounded", () => {
     expect(boxPath(-140.04, 20, 280, 140.02)).toBe(
       "M-140 20 H140 V160 H-140 Z",
+    );
+  });
+});
+
+describe("roundBoxPath", () => {
+  it("writes a rectangle's outline with round corners from the top of its left corner clockwise, each number rounded, as SVG strokes one", () => {
+    expect(roundBoxPath(-96.04, 130, 192, 44.02, 10)).toBe(
+      "M-86 130 H86 A10 10 0 0 1 96 140 V164 A10 10 0 0 1 86 174 H-86 A10 10 0 0 1 -96 164 V140 A10 10 0 0 1 -86 130 Z",
+    );
+  });
+
+  it("rounds no corner further than half its shorter side, as SVG rounds a rectangle's", () => {
+    expect(roundBoxPath(0, 0, 40, 10, 8)).toBe(
+      "M5 0 H35 A5 5 0 0 1 40 5 V5 A5 5 0 0 1 35 10 H5 A5 5 0 0 1 0 5 V5 A5 5 0 0 1 5 0 Z",
     );
   });
 });

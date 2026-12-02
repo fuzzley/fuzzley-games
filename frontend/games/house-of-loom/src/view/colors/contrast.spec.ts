@@ -117,6 +117,33 @@ function lanternFace(palette: ArtPalette): readonly ContrastPair[] {
   ];
 }
 
+/**
+ * Returns the house card's Coral roof, its fill and its edge, against the
+ * card, and on the front door's tile the edges a player tells the door and
+ * its bell by, against the wall and the ground they lie on, and the Coral
+ * mat against the ground.
+ */
+function houseCard(palette: ArtPalette): readonly ContrastPair[] {
+  const { coral, teal, gold } = palette.dyes;
+  // The door's wall and ground as house_card.ts's frontDoor mixes them.
+  const wall = mix(palette.well, palette.raised, 0.5);
+  const ground = mix(palette.well, palette.page, 0.6);
+  return [
+    ...against("card", palette.panel, [
+      ["Coral roof of the house", coral.main],
+      ["Coral roof's edge", coral.dark],
+    ]),
+    ...against("front door's wall", wall, [
+      ["Teal front door's frame", teal.dark],
+      ["Gold doorbell's edge", gold.dark],
+    ]),
+    ...against("front door's ground", ground, [
+      ["Teal front door's frame", teal.dark],
+      ["Coral doormat", coral.main],
+    ]),
+  ];
+}
+
 // Every pair the design's Accessibility measures keeps its ratio in every
 // palette of the house, as the stage works it out from the palette in use:
 // the eyes against every dye; every dye's fur against the stage's Plain
@@ -135,6 +162,11 @@ function lanternFace(palette: ArtPalette): readonly ContrastPair[] {
 // inside, and a bath duck's eye against its gold felt; and the face carved
 // in a jack-o'-lantern of its own Orange against its skin. A rocking
 // horse's eye lies on its dye, which the eyes against every dye's fur hold.
+//
+// On the house card the port holds the Coral roof, its fill and its edge,
+// against the card, and on the front door's tile the Teal door's dark frame
+// and the Gold bell's dark edge against the wall and the ground they lie
+// on, and the Coral mat against the ground.
 //
 // A jack-o'-lantern of another dye keeps less, its dye the player's to
 // choose: its face keeps 2.2 to 2.7:1 against Blue, Green, Violet, Pink
@@ -245,6 +277,7 @@ describe("the stage's contrast", () => {
         ["bath duck's eye", palette.eye],
       ]),
       ...lanternFace(palette),
+      ...houseCard(palette),
     ];
   });
 });

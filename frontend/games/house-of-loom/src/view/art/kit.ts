@@ -222,6 +222,31 @@ export function boxPath(
   return `M${pts(left, top)} H${String(r1(left + r1(width)))} V${String(r1(top + r1(height)))} H${String(left)} Z`;
 }
 
+/**
+ * Returns the outline of a rectangle with round corners as SVG strokes a
+ * rectangle's, each of its numbers rounded as the design writes one: from
+ * the top of its left corner clockwise, so a dash along it starts where
+ * the design's does, and its corners no rounder than half its shorter side.
+ */
+export function roundBoxPath(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  corner: number,
+): string {
+  const [left, top] = [r1(x), r1(y)];
+  const [right, bottom] = [r1(left + r1(width)), r1(top + r1(height))];
+  const round = Math.min(r1(corner), (right - left) / 2, (bottom - top) / 2);
+  const arc = `A${pts(round, round)} 0 0 1`;
+  return [
+    `M${pts(left + round, top)} H${pts(right - round)} ${arc} ${pts(right, top + round)}`,
+    `V${pts(bottom - round)} ${arc} ${pts(right - round, bottom)}`,
+    `H${pts(left + round)} ${arc} ${pts(left, bottom - round)}`,
+    `V${pts(top + round)} ${arc} ${pts(left + round, top)} Z`,
+  ].join(" ");
+}
+
 /** Returns a rectangle with round corners, turned about its middle by some degrees clockwise. */
 export function box(
   x: number,
