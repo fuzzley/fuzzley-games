@@ -286,6 +286,39 @@ describe("MomentDraft", () => {
       { turn: [{ atMs: 0, ms: 100, to: 20, easing: "wobble" }] },
     ]);
   });
+
+  it("lists a room spot's track by its spot, with the point it turns about, those it doesn't move left out", () => {
+    const draft = new MomentDraft(PLAIN, FEEL);
+    draft.spot("above", "top").of("turn").move(0, 100, 9, "wobble");
+
+    expect(draft.finish().spots).toEqual({
+      above: {
+        about: "top",
+        keys: { turn: [{ atMs: 0, ms: 100, to: 9, easing: "wobble" }] },
+      },
+    });
+  });
+
+  it("turns a room spot's thing about the point it was given last, its keys kept", () => {
+    const draft = new MomentDraft(PLAIN, FEEL);
+    draft.spot("big", "middle").of("y").jump(0, -34);
+    draft.spot("big", "bottom").of("squash").move(0, 100, 0.84, "wobble");
+
+    expect(draft.finish().spots.big).toEqual({
+      about: "bottom",
+      keys: {
+        y: [{ atMs: 0, ms: 0, to: -34, easing: "linear" }],
+        squash: [{ atMs: 0, ms: 100, to: 0.84, easing: "wobble" }],
+      },
+    });
+  });
+
+  it("is over once a room spot's thing comes to rest", () => {
+    const draft = new MomentDraft(PLAIN, FEEL);
+    draft.spot("rug", "middle").of("scale").move(90, 570, 1, "settle");
+
+    expect(draft.finish().untilMs).toBe(660);
+  });
 });
 
 describe("stillMoment", () => {

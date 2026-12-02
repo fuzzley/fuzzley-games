@@ -9,6 +9,7 @@ import { byStart, valueAt } from "@fz/core/keyframes";
 import { itemAt } from "@fz/core/records";
 import type { Judged } from "@fz/dress-up/rules/wishes";
 import { WORN_SLOTS, type WornSlot } from "../../rules/catalog/slots";
+import { SPOT_IDS, type SpotId } from "../../rules/catalog/spots";
 import type { Worn, Look } from "../../rules/look/look";
 import type { Face } from "../art/faces";
 import type { SoundName } from "../sounds/sounds";
@@ -26,9 +27,11 @@ import {
   type Flying,
   type Key,
   type Moment,
+  type Pivot,
   type Shown,
   type Soak,
   type Span,
+  type SpotTrack,
   type Track,
 } from "./moment";
 
@@ -162,6 +165,9 @@ export class MomentDraft {
   private readonly shows: [Shown, ...Shown[]];
   private readonly wornTracks: Partial<Record<WornSlot, TrackDraft>> = {};
   private readonly clingerTracks: TrackDraft[] = [];
+  private readonly spotTracks: Partial<
+    Record<SpotId, { readonly about: Pivot; readonly track: TrackDraft }>
+  > = {};
   private readonly flights: Flying[] = [];
   private readonly faces: FaceAt[] = [];
   private readonly effects: Effect[] = [];
@@ -198,6 +204,13 @@ export class MomentDraft {
       this.clingerTracks.push(new TrackDraft());
     }
     return itemAt(this.clingerTracks, index);
+  }
+
+  /** Returns the track of a room spot's thing, being written, which it turns and scales about a point of, the point given last. */
+  spot(spot: SpotId, about: Pivot): TrackDraft {
+    const track = this.spotTracks[spot]?.track ?? new TrackDraft();
+    this.spotTracks[spot] = { about, track };
+    return track;
   }
 
   /** Soaks a look up the fur, below a height its keys move, from their first until the stage shows it. */
@@ -294,6 +307,13 @@ export class MomentDraft {
         worn[slot] = track.track();
       }
     }
+    const spots: Partial<Record<SpotId, SpotTrack>> = {};
+    for (const spot of SPOT_IDS) {
+      const drafted = this.spotTracks[spot];
+      if (drafted !== undefined) {
+        spots[spot] = { about: drafted.about, keys: drafted.track.track() };
+      }
+    }
     const moment: Moment = {
       shows,
       soak: this.soaking,
@@ -301,7 +321,7 @@ export class MomentDraft {
       fur: this.fur.track(),
       worn,
       clingers: this.clingerTracks.map((track) => track.track()),
-      spots: {},
+      spots,
       flying: this.flights,
       faces: byStart(this.faces),
       gaze: { x: this.gazeX.keys(), y: this.gazeY.keys() },
@@ -323,6 +343,7 @@ export class MomentDraft {
       moment.fur,
       ...Object.values(moment.worn),
       ...moment.clingers,
+      ...Object.values(moment.spots).map((spot) => spot.keys),
       ...moment.flying.map((flying) => flying.keys),
     ];
     return Math.max(

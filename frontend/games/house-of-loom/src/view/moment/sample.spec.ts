@@ -55,6 +55,15 @@ describe("sampleAt", () => {
     expect([frame.worn.hat.y, frame.worn.hat.scale]).toEqual([2.5, 1]);
   });
 
+  it("moves a room spot's thing by its keys from rest", () => {
+    const draft = new MomentDraft(PLAIN, FEEL);
+    draft.spot("big", "middle").of("y").move(100, 200, -34, "linear");
+
+    const frame = sampleAt(draft.finish(), 150, frameFor());
+
+    expect([frame.spots.big.y, frame.spots.big.fade]).toEqual([-8.5, 0]);
+  });
+
   it("stands every part a moment doesn't move at rest", () => {
     const frame = frameFor();
     frame.body.turn = 12;

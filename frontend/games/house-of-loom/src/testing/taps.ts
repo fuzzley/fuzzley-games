@@ -1,9 +1,10 @@
-// The stage as a tap lands written short, from looks written short, so a
-// moment's spec reads as the design does.
+// The stage as a tap lands written short, from looks and rooms written
+// short, so a moment's spec reads as the design does.
 
 import type { WishTurn } from "@fz/dress-up/rules/wishes";
 import type { StageAtTap } from "../view/moment/build";
 import { type ShortLook, lookOf } from "./looks";
+import { type ShortDecor, decorOf } from "./rooms";
 
 /** A tap that grants no wish and breaks none. */
 export const NO_WISHES: WishTurn = { ticked: [], unticked: [], minded: false };
@@ -28,5 +29,26 @@ export function tapOn(
     held: undefined,
     judged: undefined,
     ...more,
+  };
+}
+
+/**
+ * Returns the stage in a room as a tap lands, from the room as it showed
+ * and as the tap left it, written short, the fuzzball standing in it in a
+ * look written short, the plain one unless given: tapped on no tile,
+ * ending no hold and with no visit in play.
+ */
+export function tapIn(
+  was: ShortDecor,
+  is: ShortDecor,
+  look: ShortLook = {},
+): StageAtTap {
+  const standing = lookOf(look);
+  return {
+    was: { look: standing, decor: decorOf(was) },
+    is: { look: standing, decor: decorOf(is) },
+    tile: undefined,
+    held: undefined,
+    judged: undefined,
   };
 }

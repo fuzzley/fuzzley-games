@@ -174,6 +174,19 @@ const ANSWER = designPart(
   "}",
 );
 
+/** The sketch's landing(), which plays a thing on its way into its spot of a room. */
+const LANDING = designPart("sketch/room/motion.mjs", "function landing(", "}");
+
+/** The sketch's furnish(), which plays a thing landing in its spot of a room. */
+const FURNISH = designPart(
+  "sketch/room/motion.mjs",
+  "export function furnish(",
+  "}",
+);
+
+/** The sketch's denTile(), which plays a tap on one of a room's tiles. */
+const DEN_TILE = designPart("sketch/room/game.mjs", "function denTile(", "}");
+
 /** The sketch's crackle(), which draws the bolts where something touches the fur. */
 const CRACKLE = designPart(
   "sketch/room/motion.mjs",
@@ -511,6 +524,20 @@ const PLAYED = {
   pulseSwell: [
     ANSWER,
     `{ scale: 1 + ${FEEL.pulseSwell} * wobble(ms / length) }`,
+  ],
+  washFrom: [
+    LANDING,
+    `return { alpha: ${FEEL.washFrom} + ${1 - FEEL.washFrom} * easeOut(ms / (FEEL.drop + 140)) };`,
+  ],
+  landFadeInMs: [LANDING, `alpha: clamp01(ms / ${FEEL.landFadeInMs}),`],
+  hangFadeInMs: [LANDING, `alpha: clamp01(ms / ${FEEL.hangFadeInMs}),`],
+  bumpMs: [
+    FURNISH,
+    `...(heavy ? { lift: ${FEEL.bumpUp} * bump((ms - FEEL.drop) / ${FEEL.bumpMs}) } : {}),`,
+  ],
+  furnishRestMs: [
+    DEN_TILE,
+    `length: FEEL.press + FEEL.drop + FEEL.roomSettle + ${FEEL.furnishRestMs},`,
   ],
   crackleMs: [CRACKLE, `if (ms < 0 || ms > ${FEEL.crackleMs}) return "";`],
   breathSquash: [

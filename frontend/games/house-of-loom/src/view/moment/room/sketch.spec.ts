@@ -1,0 +1,192 @@
+import { isRecord } from "@fz/core/json";
+import { ROOMS } from "../../../rules/catalog/rooms";
+import { SPOT_IDS, type SpotId } from "../../../rules/catalog/spots";
+import { designExport, isFunction } from "../../../testing/design_files";
+import { tapIn } from "../../../testing/taps";
+import { FEEL } from "../feel";
+import type { Moment, MomentFrame, PartFrame, Pivot } from "../moment";
+import { frameFor, sampleAt } from "../sample";
+import { furnishMoment } from "./landing";
+
+/** The parlor as a game finds it, a thing in every spot. */
+const PARLOR = ROOMS.parlor.decor;
+
+/** How far apart the times a moment is held to the sketch at are, off the tens every number of the feel falls on, so none falls where a face or a key changes. */
+const EVERY_MS = 10;
+
+/** The first time a moment is held to the sketch at. */
+const FIRST_MS = 3;
+
+/** How many decimal places a moment's numbers keep to the sketch's, a curve traced a half frame at a time straying a little from it. */
+const PLACES = 2;
+
+/** Describes how a frame moves a room spot's thing, as the sketch's Shift says it: down, its scale, its turn, how much of it shows, its width and its height, and the point it turns about. */
+interface Shift {
+  readonly dy: number;
+  readonly scale: number;
+  readonly turn: number;
+  readonly alpha: number;
+  readonly sx: number;
+  readonly sy: number;
+  readonly pivot: Pivot;
+}
+
+/** Describes the fuzzball in a frame as the sketch's pose says it: how far it is lifted, its face and where its eyes look. */
+interface Pose {
+  readonly lift: number;
+  readonly face: string;
+  readonly dx: number;
+  readonly dy: number;
+}
+
+/** Returns a function of the sketch's room motion by its name, which plays a moment's frame at a time. */
+async function sketchMotion(
+  name: string,
+): Promise<(now: unknown, ms: number) => unknown> {
+  const motion = await designExport("sketch/room/motion.mjs", name);
+  if (!isFunction(motion)) {
+    throw new TypeError(`The sketch's ${name} is no function.`);
+  }
+  return (now, ms) => motion(now, ms);
+}
+
+/** Returns a record's number by a key, or what it stands at where the record leaves it out. */
+function numberIn(
+  record: Readonly<Record<string, unknown>>,
+  key: string,
+  at: number,
+): number {
+  const value = record[key];
+  return typeof value === "number" ? value : at;
+}
+
+/** Returns how a frame of the sketch's moves a spot's thing, each number at rest where the frame leaves it out. */
+function sketchShift(frame: unknown, spot: SpotId): Shift {
+  const shifts = isRecord(frame) ? frame["shifts"] : undefined;
+  const shift = isRecord(shifts) && isRecord(shifts[spot]) ? shifts[spot] : {};
+  const pivot = shift["pivot"];
+  return {
+    dy: numberIn(shift, "dy", 0),
+    scale: numberIn(shift, "scale", 1),
+    turn: numberIn(shift, "turn", 0),
+    alpha: numberIn(shift, "alpha", 1),
+    sx: numberIn(shift, "sx", 1),
+    sy: numberIn(shift, "sy", 1),
+    pivot: pivot === "top" || pivot === "bottom" ? pivot : "middle",
+  };
+}
+
+/** Returns how a frame of the sketch's poses the fuzzball, at rest where the frame leaves a number out. */
+function sketchPose(frame: unknown): Pose {
+  const pose = isRecord(frame) && isRecord(frame["pose"]) ? frame["pose"] : {};
+  const gaze = isRecord(pose["gaze"]) ? pose["gaze"] : {};
+  const face = pose["face"];
+  return {
+    lift: numberIn(pose, "lift", 0),
+    face: typeof face === "string" ? face : "rest",
+    dx: numberIn(gaze, "dx", 0),
+    dy: numberIn(gaze, "dy", 0),
+  };
+}
+
+/** Returns how a moment's frame moves a spot's thing, as the sketch's Shift says it. */
+function shiftOf(moment: Moment, part: PartFrame, spot: SpotId): Shift {
+  return {
+    dy: part.y,
+    scale: part.scale,
+    turn: part.turn,
+    alpha: 1 - part.fade,
+    sx: part.widen,
+    sy: part.squash,
+    pivot: moment.spots[spot]?.about ?? "middle",
+  };
+}
+
+/** Returns how a moment's frame poses the fuzzball, as the sketch's pose says it. */
+function poseOf(frame: MomentFrame): Pose {
+  return {
+    lift: -frame.body.y,
+    face: frame.face,
+    dx: frame.gazeX,
+    dy: frame.gazeY,
+  };
+}
+
+/** Returns a record whose every number need only be close to its own. */
+function near(record: object): Readonly<Record<string, unknown>> {
+  return Object.fromEntries(
+    Object.entries(record).map(([key, value]: [string, unknown]) => [
+      key,
+      typeof value === "number" ? expect.closeTo(value, PLACES) : value,
+    ]),
+  );
+}
+
+/** Returns the times a moment is held to the sketch at, until it ends. */
+function timesUntil(untilMs: number): readonly number[] {
+  return Array.from(
+    { length: Math.ceil((untilMs - FIRST_MS) / EVERY_MS) },
+    (_, index) => FIRST_MS + index * EVERY_MS,
+  );
+}
+
+/** Returns how a moment moves the fuzzball and each spot's thing at each time until it ends. */
+function played(moment: Moment): readonly unknown[] {
+  const frame = frameFor();
+  return timesUntil(moment.untilMs).map((ms) => {
+    sampleAt(moment, ms, frame);
+    return {
+      ms,
+      pose: poseOf(frame),
+      ...Object.fromEntries(
+        SPOT_IDS.map((spot) => [
+          spot,
+          shiftOf(moment, frame.spots[spot], spot),
+        ]),
+      ),
+    };
+  });
+}
+
+/** Returns how the sketch's frames move the fuzzball and each spot's thing at each time until a moment ends, each number near enough. */
+function sketched(
+  untilMs: number,
+  sketch: (ms: number) => unknown,
+): readonly unknown[] {
+  return timesUntil(untilMs).map((ms) => {
+    const drawn = sketch(ms);
+    return {
+      ms,
+      pose: near(sketchPose(drawn)),
+      ...Object.fromEntries(
+        SPOT_IDS.map((spot) => [spot, near(sketchShift(drawn, spot))]),
+      ),
+    };
+  });
+}
+
+describe("the rooms' moments, held to the sketch's own", () => {
+  describe.each([false, true])(
+    "a thing landing, granting a wish: %s",
+    (liked) => {
+      it.each(SPOT_IDS)(
+        "lands in %s as the sketch's furnish() does, once its tile has dipped",
+        async (spot) => {
+          const furnish = await sketchMotion("furnish");
+          const moment = furnishMoment(
+            spot,
+            liked,
+            tapIn(PARLOR, PARLOR),
+            FEEL,
+          );
+
+          expect(played(moment)).toEqual(
+            sketched(moment.untilMs, (ms) =>
+              furnish({ look: {}, spot, liked }, ms - FEEL.pressMs),
+            ),
+          );
+        },
+      );
+    },
+  );
+});

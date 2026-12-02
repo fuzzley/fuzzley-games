@@ -213,6 +213,12 @@ export interface FeelTuning {
   readonly roomSettleMs: number;
   /** How far the fuzzball is bumped up as furniture lands beside it. */
   readonly bumpUp: number;
+  /** How long its bump takes. */
+  readonly bumpMs: number;
+  /** How long a room thing, but walls or a floor, takes to show as it starts to land. */
+  readonly landFadeInMs: number;
+  /** How long a thing hung takes to show as it starts to slide down. */
+  readonly hangFadeInMs: number;
   /** How far a thing hung on a wall swings as it lands. */
   readonly hangSwing: number;
   /** How far a thing hung from the ceiling swings as it lands. */
@@ -223,6 +229,10 @@ export interface FeelTuning {
   readonly rugMs: number;
   /** How long walls or a floor take to wash in. */
   readonly washMs: number;
+  /** How much of walls or a floor shows as it starts to wash in, as a share. */
+  readonly washFrom: number;
+  /** How long a thing put in a room plays on once it has settled, the eyes happy where it grants a wish. */
+  readonly furnishRestMs: number;
   /** How far a room thing dyed swells, as a share of its size. */
   readonly tintSwell: number;
   /** How long it takes to settle. */
@@ -672,11 +682,16 @@ export const FEEL: FeelTuning = {
   dropSquash: 0.07,
   roomSettleMs: 380,
   bumpUp: 7,
+  bumpMs: 180,
+  landFadeInMs: 70,
+  hangFadeInMs: 90,
   hangSwing: 5,
   hangSwingAbove: 9,
   rugFrom: 0.55,
   rugMs: 570,
   washMs: 330,
+  washFrom: 0.25,
+  furnishRestMs: 200,
   tintSwell: 0.1,
   tintMs: 300,
   tintBlinkFrom: 0.55,

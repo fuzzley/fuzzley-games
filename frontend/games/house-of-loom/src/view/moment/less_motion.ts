@@ -6,7 +6,9 @@
 // faces; no fluff, no flash, no crackle and no flicker; and every sound as
 // in Full motion, but a thing's or a clinger's, which sounds as it appears,
 // at once; a visitor shows at once, with its card, and a visit done shows
-// its card at once. A change that moves nothing plays this version in Full
+// its card at once. In a room, a thing put in is there at once with the
+// sound it lands with, the eyes happy as long as in Full motion where it
+// grants a wish. A change that moves nothing plays this version in Full
 // motion too.
 
 import type { Change } from "../../rules/game/change";
@@ -19,6 +21,7 @@ import { MADE_OVER_SOUNDS } from "./dressing/surprise";
 import { wornAtOnce } from "./dressing/wear";
 import type { FeelTuning } from "./feel";
 import type { Moment } from "./moment";
+import { placedAtOnce, takenOutMoment } from "./room/landing";
 import { arrivedAtOnce } from "./visits/arrive";
 import { doneAtOnce } from "./visits/done";
 
@@ -95,8 +98,16 @@ export function lessMomentOf(
       return stillMoment(stage.is, feel, "backdrop");
     case "kept":
       return stillMoment(stage.is, feel, "save");
-    case "shelf":
     case "place":
+      return change.is === undefined
+        ? takenOutMoment(change.spot, stage, feel)
+        : placedAtOnce(
+            change.spot,
+            change.wishes.ticked.length > 0,
+            stage,
+            feel,
+          );
+    case "shelf":
     case "tint":
     case "decor":
     case "answer":

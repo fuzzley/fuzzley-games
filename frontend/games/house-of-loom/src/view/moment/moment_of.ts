@@ -18,6 +18,7 @@ import { wearMoment } from "./dressing/wear";
 import type { FeelTuning } from "./feel";
 import { type Motion, lessMomentOf } from "./less_motion";
 import type { Moment } from "./moment";
+import { furnishMoment, takenOutMoment } from "./room/landing";
 import { arriveMoment } from "./visits/arrive";
 import { doneMoment } from "./visits/done";
 import { withWishes } from "./visits/wishes";
@@ -107,10 +108,18 @@ function fullMomentOf(
         : refusalMoment(stage, feel);
     case "picture":
       return pictureMoment(stage, feel);
+    case "place":
+      return change.is === undefined
+        ? takenOutMoment(change.spot, stage, feel)
+        : furnishMoment(
+            change.spot,
+            change.wishes.ticked.length > 0,
+            stage,
+            feel,
+          );
     case "backdrop":
     case "kept":
     case "shelf":
-    case "place":
     case "tint":
     case "decor":
     case "answer":
