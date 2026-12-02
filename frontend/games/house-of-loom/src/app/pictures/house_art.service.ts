@@ -3,12 +3,13 @@ import type { RoomArt } from "../../view/stage/stage_drawing";
 import { LOAD_HOUSE_ART } from "../tokens";
 
 /**
- * Loads the house's drawings the first time a room shows, on the stage or
- * on a tile, and holds them once they have arrived.
+ * Loads the house's drawings the first time the house card or a room is
+ * wanted, on the stage or on a tile, and holds them once they have
+ * arrived.
  *
  * Where they can't be loaded, a room shows bare, and its tile shows no
- * picture, until a room asks for them again, and the app's error handler
- * is told why.
+ * picture, until the house card or a room asks for them again, and the
+ * app's error handler is told why.
  */
 @Injectable({ providedIn: "root" })
 export class HouseArtService {

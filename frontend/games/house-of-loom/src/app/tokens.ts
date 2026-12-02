@@ -12,7 +12,7 @@ export const LOAD_VIEW_KIT = new InjectionToken<() => Promise<ViewKit>>(
   },
 );
 
-/** Loads the house's drawings, as a room first shows: a chunk of their own, or a spec's. */
+/** Loads the house's drawings, as the house card or a room is first wanted: a chunk of their own, or a spec's. */
 export const LOAD_HOUSE_ART = new InjectionToken<() => Promise<RoomArt>>(
   "LOAD_HOUSE_ART",
   {

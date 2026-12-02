@@ -14,7 +14,9 @@ import { fireEvent, render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import type { Place } from "../../rules/game/game";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
+import { ROOM_ART } from "../../view/art/room/room_art";
 import { STAGE_ROLES } from "../../view/colors/palette";
+import { HouseArtService } from "../pictures/house_art.service";
 import { GameService } from "../play/game.service";
 import { HouseCardComponent } from "./house_card.component";
 import { HOUSE_FAILED_WORDS, houseOpening } from "./house_opening";
@@ -107,6 +109,17 @@ describe("houseOpening", () => {
     TestBed.tick();
 
     expect(house()).toHaveAttribute("aria-busy", "true");
+  });
+
+  it("loads the house's drawings as the card loads, not once it has", async () => {
+    await renderPage();
+
+    await userEvent.click(house());
+    TestBed.tick();
+
+    await vi.waitFor(() => {
+      expect(TestBed.inject(HouseArtService).art()).toBe(ROOM_ART);
+    });
   });
 
   it("opens the card once it has loaded", async () => {
