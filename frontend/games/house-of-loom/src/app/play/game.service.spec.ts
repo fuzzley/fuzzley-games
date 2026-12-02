@@ -241,6 +241,50 @@ describe("GameService", () => {
     expect(game.game().look).toStrictEqual(drawn);
   });
 
+  describe("a change that moves nothing on the stage", () => {
+    it("leaves the moment playing, so a thing put on lands as a tab opens", async () => {
+      const game = await gameIn();
+      game.play({ kind: "thing", id: "crown" });
+      const flying = game.moment();
+
+      game.play({ kind: "shelf", part: "glasses" });
+
+      expect(game.moment()).toBe(flying);
+    });
+
+    it("leaves the fur charging as a tab opens during a hold", async () => {
+      const game = await gameIn();
+      clockAt(0);
+      game.hold();
+      const charging = game.moment();
+
+      game.play({ kind: "shelf", part: "glasses" });
+
+      expect(game.moment()).toBe(charging);
+    });
+
+    it("hands the stage its moment as an aside, the tab's sound heard beside the moment playing", async () => {
+      const game = await gameIn();
+      game.play({ kind: "thing", id: "crown" });
+
+      game.play({ kind: "shelf", part: "glasses" });
+
+      const crowned = { look: lookOf({ hat: "crown" }), decor: undefined };
+      const stage = { ...tapOn({}, {}), was: crowned, is: crowned };
+      expect(game.aside()).toStrictEqual(
+        momentOf({ kind: "shelf", part: "glasses" }, stage, FEEL, "full"),
+      );
+    });
+
+    it("hands the stage no aside for a change that moves it", async () => {
+      const game = await gameIn();
+
+      game.play({ kind: "thing", id: "crown" });
+
+      expect(game.aside()).toBeNull();
+    });
+  });
+
   describe("what stands on the stage", () => {
     it("is the look on its backdrop in the dressing room, with the house", async () => {
       const game = await gameIn();
@@ -502,6 +546,15 @@ describe("GameService", () => {
       game.takeUp(IN_PARLOR);
 
       expect([game.game(), game.moment()]).toEqual([IN_PARLOR, null]);
+    });
+
+    it("hands the stage no aside of the game before", async () => {
+      const game = await gameIn();
+      game.play({ kind: "shelf", part: "glasses" });
+
+      game.takeUp(IN_PARLOR);
+
+      expect(game.aside()).toBeNull();
     });
 
     it("lets go of a hold, which no finger lifting ends", async () => {

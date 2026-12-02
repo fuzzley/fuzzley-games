@@ -49,6 +49,13 @@ export interface HouseOfLoomSceneOptions {
    * until it is over, the stage then at rest.
    */
   readonly moment: () => Moment | null;
+  /**
+   * Returns the moment of a change that moved nothing on the stage, or null
+   * before the first: a new value's sounds play from the frame that meets
+   * it, beside the moment playing, which it leaves alone, and nothing of it
+   * is drawn.
+   */
+  readonly aside: () => Moment | null;
   /** Returns the feel the moments were built at, which the fuzzball at rest and the effects are drawn by. */
   readonly feel: () => FeelTuning;
   /** Returns the drawings the stage shows: the wardrobe's, and the house's once they have loaded. */
@@ -61,11 +68,13 @@ export interface HouseOfLoomSceneOptions {
  * Draws Liana's House of Loom's stage: keeps a clock, plays the moment the
  * shell hands it from the frame that meets it, sampling it at the clock
  * into the records it keeps, and, at rest, the fuzzball breathing, blinking
- * and glancing on the clock; draws what the stage shows in its layers, back
- * to front, each laid out where the shell's layout puts the stage, each
- * part painted into a texture of its own and laid where the frame's records
- * put it; and says it is ready once it has drawn. It takes no input: every
- * place a tap lands is a button of the page's, laid over the canvas.
+ * and glancing on the clock; plays the sounds of an aside the shell hands
+ * it beside that moment, from the frame that meets it; draws what the
+ * stage shows in its layers, back to front, each laid out where the
+ * shell's layout puts the stage, each part painted into a texture of its
+ * own and laid where the frame's records put it; and says it is ready once
+ * it has drawn. It takes no input: every place a tap lands is a button of
+ * the page's, laid over the canvas.
  */
 export class HouseOfLoomScene extends Scene {
   /** The key the scene is registered under, which no other shares. */
@@ -80,6 +89,10 @@ export class HouseOfLoomScene extends Scene {
   private playing: Moment | null = null;
   /** When on the scene's clock the moment the stage plays started. */
   private startedMs = 0;
+  /** The aside whose sounds play beside the moment, or null before the first. */
+  private aside: Moment | null = null;
+  /** When on the scene's clock the aside started. */
+  private asideStartedMs = 0;
   /** Whether the frame's records stand where the moment playing left them, over, so they need no sampling again. */
   private sampledOver = false;
   /** Where each frame the layers lay their parts out in lies on the canvas. */
@@ -134,6 +147,11 @@ export class HouseOfLoomScene extends Scene {
     return this.now - this.startedMs;
   }
 
+  /** How far into the aside the frame stands, in milliseconds. */
+  get asideMs(): number {
+    return this.now - this.asideStartedMs;
+  }
+
   /** Whether the stage is at rest: no moment handed yet, or the last one over. */
   get resting(): boolean {
     return this.playing === null || this.frame.over;
@@ -173,12 +191,22 @@ export class HouseOfLoomScene extends Scene {
     });
   }
 
-  /** Moves the clock on by the time the frame took, samples the frame from the moment the shell hands it, plays the sounds the moment cues by then, and draws it. */
+  /** Moves the clock on by the time the frame took, samples the frame from the moment the shell hands it, plays the sounds the moment and the aside cue by then, and draws it. */
   override update(_time: number, deltaMs: number): void {
     this.now += deltaMs;
     this.sample();
-    this.sounds.play(this.options.sound(), this.playing, this.momentMs);
+    this.meetAside();
+    const { sounds, options, playing, aside } = this;
+    sounds.play(options.sound(), playing, this.momentMs, aside, this.asideMs);
     this.draw();
+  }
+
+  /** Takes the aside the shell hands it, a new one from this frame. */
+  private meetAside(): void {
+    const aside = this.options.aside();
+    if (aside === this.aside) return;
+    this.aside = aside;
+    this.asideStartedMs = this.now;
   }
 
   /**

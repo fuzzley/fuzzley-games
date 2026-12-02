@@ -59,6 +59,16 @@ describe("HouseOfLoomScene", () => {
 
       expect(stage.scene.momentMs).toBe(32);
     });
+
+    it("plays an aside from the frame that meets it, the moment playing on", async () => {
+      const stage = await startStage();
+      playTo(stage, HOP, 64);
+
+      stage.shell.heardAside = CUT;
+      stage.run.advance(32);
+
+      expect([stage.scene.momentMs, stage.scene.asideMs]).toEqual([96, 16]);
+    });
   });
 
   describe("its records", () => {

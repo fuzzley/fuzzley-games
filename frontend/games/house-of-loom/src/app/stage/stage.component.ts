@@ -258,6 +258,7 @@ export class StageComponent {
     return {
       view,
       moment: () => this.game.moment(),
+      aside: () => this.game.aside(),
       feel: () => this.debug.feelOr(kit.FEEL),
       pictures: () => pictures(),
       sound: () => this.settings.sound(),

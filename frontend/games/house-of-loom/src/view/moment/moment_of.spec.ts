@@ -402,6 +402,7 @@ describe("momentOf", () => {
         "undo",
       ],
       ["a look kept", { kind: "kept" }, "save"],
+      ["a shelf opened", { kind: "shelf", part: "glasses" }, "tab"],
       [
         "a backdrop",
         { kind: "backdrop", was: "plain", is: "party", wishes: NO_WISHES },

@@ -71,7 +71,9 @@ function showingOf({ place, look, house }: Game): Showing {
  * Plays the game: holds the `Game`, and plays each tap the page sends
  * through the rules once, keeping the game it leads to. Each change is
  * handed to the stage as a moment, built at the player's Less motion once
- * the view's parts have loaded, and to the announcer as words.
+ * the view's parts have loaded, in place of the moment playing, or beside
+ * it, heard alone, where the change moves nothing there; and to the
+ * announcer as words.
  *
  * A dress-up game has no runs and nothing pauses (C5): looking away lets
  * go of a hold, which springs the fur to its nearest level as a lifted
@@ -88,6 +90,7 @@ export class GameService {
 
   private readonly state = signal<Game>(gameBegun(NEW_HOUSE));
   private readonly momentState = signal<Moment | null>(null);
+  private readonly asideState = signal<Moment | null>(null);
 
   /** The finger on the fuzzball, or null while none is. */
   private pressed: Pressed | null = null;
@@ -97,6 +100,9 @@ export class GameService {
 
   /** The moment the stage plays, a new value as each tap plays, or null before the first. */
   readonly moment = this.momentState.asReadonly();
+
+  /** The moment of the last change that moved nothing on the stage, whose sounds alone the stage plays, beside the moment playing, or null before the first. */
+  readonly aside = this.asideState.asReadonly();
 
   /** What stands on the stage at rest: the look on its backdrop, or the fuzzball standing small in the room being decorated. */
   readonly onStage = computed<OnStage>(() => {
@@ -183,6 +189,7 @@ export class GameService {
   takeUp(game: Game): void {
     this.pressed = null;
     this.momentState.set(null);
+    this.asideState.set(null);
     this.state.set(game);
   }
 
@@ -209,15 +216,20 @@ export class GameService {
     if (tapped === null) return null;
     const { game, change } = tapped;
     this.state.set(game);
-    const moment = this.momentOf(change, was, game, side);
-    if (moment !== null) this.momentState.set(moment);
+    const moment = this.handOn(change, was, game, side);
     const words = announcement(change);
     if (words !== null) this.announcer.say(words);
     return { change, moment };
   }
 
-  /** Returns the moment a change plays as, at the player's Less motion, from the game before it to the game after, or null before the view's parts have loaded. */
-  private momentOf(
+  /**
+   * Hands the stage the moment a change plays as, at the player's Less
+   * motion, from the game before it to the game after: in place of the
+   * moment playing, or as an aside, beside it, where the change moves
+   * nothing on the stage; and returns it, or null before the view's parts
+   * have loaded.
+   */
+  private handOn(
     change: Change,
     was: Game,
     is: Game,
@@ -232,6 +244,10 @@ export class GameService {
       judged: undefined,
     };
     const motion = this.settings.lessMotion() ? "less" : "full";
-    return kit.momentOf(change, stage, this.debug.feelOr(kit.FEEL), motion);
+    const feel = this.debug.feelOr(kit.FEEL);
+    const moment = kit.momentOf(change, stage, feel, motion);
+    if (kit.movesNothing(change, stage)) this.asideState.set(moment);
+    else this.momentState.set(moment);
+    return moment;
   }
 }

@@ -18,6 +18,7 @@ import { LIANA_PICTURES } from "../../view/art/liana";
 import { THING_ART } from "../../view/art/things";
 import { STAGE_ROLES, stagePalette } from "../../view/colors/palette";
 import { paddingOf, threadOf, weaveInkOf } from "../../view/colors/thread";
+import { movesNothing } from "../../view/moment/aside";
 import { stillMoment } from "../../view/moment/build";
 import { FEEL } from "../../view/moment/feel";
 import { momentOf } from "../../view/moment/moment_of";
@@ -59,6 +60,7 @@ export const VIEW_KIT = {
   STAGE_ROLES,
   THING_ART,
   momentOf,
+  movesNothing,
   paddingOf,
   stagePalette,
   stillMoment,

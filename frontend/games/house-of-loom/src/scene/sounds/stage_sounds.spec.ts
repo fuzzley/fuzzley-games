@@ -107,6 +107,36 @@ describe("StageSounds", () => {
     expect(played()).toEqual([]);
   });
 
+  describe("an aside", () => {
+    it("plays its cues beside the moment playing, from the frame that meets it", async () => {
+      const { stage, played } = await startHearing();
+      playTo(stage, cueing(play("hop", 0), play("spark", 400)), 100);
+
+      stage.shell.heardAside = cueing(play("tab", 0), play("page", 40));
+      stage.run.advance(16 + 48);
+
+      expect(played()).toEqual([
+        ["hop", 0],
+        ["tab", 0],
+        ["page", 0],
+      ]);
+    });
+
+    it("leaves the moment's cues to come to play as the frame reaches them", async () => {
+      const { stage, played } = await startHearing();
+      playTo(stage, cueing(play("hop", 0), play("spark", 120)), 100);
+
+      stage.shell.heardAside = cueing(play("tab", 0));
+      stage.run.advance(48);
+
+      expect(played()).toEqual([
+        ["hop", 0],
+        ["tab", 0],
+        ["spark", 0],
+      ]);
+    });
+  });
+
   describe("charging", () => {
     it("is held from its cue to play", async () => {
       const { stage, held } = await startHearing();
@@ -131,6 +161,16 @@ describe("StageSounds", () => {
       playTo(stage, cueing(), 0);
 
       expect(held()).toBe(false);
+    });
+
+    it("plays on through an aside", async () => {
+      const { stage, held } = await startHearing();
+      playTo(stage, cueing(play("charging", 0)), 200);
+
+      stage.shell.heardAside = cueing(play("tab", 0));
+      stage.run.advance(16);
+
+      expect(held()).toBe(true);
     });
 
     it("plays on through a new moment that holds it again from its start", async () => {

@@ -307,15 +307,20 @@ describe("lessMomentOf", () => {
       "backdrop",
     ],
     [{ kind: "kept" }, "save"],
+    [{ kind: "shelf", part: "glasses" }, "tab"],
   ] as const)("shows %o at once, sounding %s", (change, sound) => {
     expect(soundsOf(lessMomentOf(change, tapOn({}, {}), FEEL))).toEqual([
       `play ${sound}@0`,
     ]);
   });
 
-  it("shows at once, sounding nothing, a change the dressing room doesn't move", () => {
+  it("shows at once, sounding nothing, a move that leaves the stage as it stood", () => {
     const moment = lessMomentOf(
-      { kind: "shelf", part: "glasses" },
+      {
+        kind: "moved",
+        from: { kind: "dressingRoom", part: "hat" },
+        to: { kind: "frontDoor" },
+      },
       tapOn({}, {}),
       FEEL,
     );

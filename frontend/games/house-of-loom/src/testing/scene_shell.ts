@@ -89,6 +89,8 @@ export class FakeShell implements HouseOfLoomSceneOptions {
   lessMotion = false;
   /** The moment the stage plays, or null before the first. */
   playing: Moment | null = null;
+  /** The aside whose sounds play beside it, or null before the first. */
+  heardAside: Moment | null = null;
   /** The feel the moments are built at. */
   feelTuning: FeelTuning = FEEL;
   /** The canvas the stage is laid out on. */
@@ -123,6 +125,7 @@ export class FakeShell implements HouseOfLoomSceneOptions {
     return this.handed.view;
   };
   readonly moment = (): Moment | null => this.playing;
+  readonly aside = (): Moment | null => this.heardAside;
   readonly feel = (): FeelTuning => this.feelTuning;
   readonly pictures = (): StagePictures => this.drawings;
   readonly sound = (): boolean => this.wantsSound;

@@ -120,6 +120,7 @@ export function lessMomentOf(
     case "dressedUp":
       return stillMoment(stage.is, feel, "door");
     case "shelf":
+      return stillMoment(stage.is, feel, "tab");
     case "moved":
       return stillMoment(stage.is, feel);
     case "begin":
