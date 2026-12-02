@@ -11,7 +11,7 @@
     What the shelf says over its tiles, as tall whatever the part, so the
     tiles stand in one place as the tabs change: over a part of its own,
     the row its tab's parts take on the fur's and the scene's shelves;
-    then the part's line, or the dye in use.
+    then the part's line, or the swatches that dye what the shelf has on.
   -->
   @let said = words();
   <div #over class="over">
@@ -39,8 +39,20 @@
       @if (said.line; as line) {
         <p class="line">{{ line }}</p>
       }
-      @if (said.dyeName; as dyeName) {
-        <p class="dye">{{ dyeName }}</p>
+      <!-- The dye in use named beside the swatches, as a tooltip never shows on a touch screen. -->
+      @if (said.dye; as dye) {
+        <div class="dyeing">
+          <p class="dye-name">{{ dye.name }}</p>
+          @if (swatches(); as swatches) {
+            <fz-swatches
+              [swatches]="swatches"
+              [value]="dye.id"
+              [label]="dye.label"
+              [rows]="2"
+              (chosen)="dyeWith($event)"
+            />
+          }
+        </div>
       }
     </div>
   </div>

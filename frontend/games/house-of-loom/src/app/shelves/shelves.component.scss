@@ -51,14 +51,52 @@ fz-shelf {
   flex: none;
 }
 
+// How narrow a shelf is that can't stand the dye's name beside 6
+// swatches, each a finger's tap across: 7 of them, as the design's desk's
+// 308px is.
+$narrow: 308px;
+
+// The line the dye's name takes over the swatches on a shelf narrower,
+// which the page keeps room for (app.component.scss's $name-over).
+$name-line: 18px;
+
 // The part's line, or its swatches, in 2 rows a finger's tap tall each.
 .under {
   height: calc(2 * var(--fz-tap-target));
 }
 
-.line,
-.dye {
+.line {
   margin: 0;
   color: var(--fz-muted);
   font-size: var(--fz-font-sm);
+}
+
+// The dye in use's name, beside 2 rows of 6 swatches, as narrow as one of
+// them, a name of 2 words in 2 lines.
+.dyeing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 6fr);
+  align-items: center;
+  height: 100%;
+}
+
+.dye-name {
+  margin: 0;
+  font-size: var(--fz-font-xs);
+  font-weight: 700;
+}
+
+@container shelves (width < #{$narrow}) {
+  .under {
+    height: calc(2 * var(--fz-tap-target) + #{$name-line});
+  }
+
+  .dyeing {
+    grid-template-columns: 100%;
+    align-content: start;
+  }
+
+  .dye-name {
+    line-height: $name-line;
+  }
 }

@@ -11,8 +11,16 @@ $panel-upright: 124px;
 
 // How tall the shelves are over their tiles and their arrows on a screen
 // held upright: the tabs, a row of parts, 2 rows of swatches, and the
-// arrows and dots under the tiles, with the gaps between.
-$shelves-over: 260px;
+// arrows and dots under the tiles, with the gaps between; and a line for
+// the dye's name over the swatches where the room is too narrow to stand
+// it beside them (--name-over).
+$shelves-over: calc(260px + var(--name-over, 0px));
+
+// How narrow a room is whose shelves, 2 gutters narrower, can't stand the
+// dye's name beside its swatches, each a finger's tap across, and the line
+// they give it over them (shelves.component.scss's $narrow and $name-line).
+$narrow: 332px;
+$name-over: 18px;
 
 // A tile's side on a screen held upright: 4 across the room's width, and
 // 100px at the most, as the shelves lay them.
@@ -69,6 +77,12 @@ $desk-columns: minmax(0, 308fr) minmax(0, 576fr) minmax(0, 308fr);
   --least-columns: 4;
 
   grid-area: shelves;
+}
+
+@container stage (width < #{$narrow}) {
+  .room {
+    --name-over: #{$name-over};
+  }
 }
 
 @container stage (min-height: #{$tall-enough}) {

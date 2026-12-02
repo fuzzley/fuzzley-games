@@ -39,13 +39,14 @@ describe("shelfWords", () => {
   it("shows the pattern's second dye in place of its line, Cotton white where it was given none", () => {
     expect(shelfWords("pattern", lookOf({ pattern: "tips" }))).toEqual({
       ...SAID,
-      dye: "cotton",
+      dye: { id: "cotton", name: "Cotton white", label: "Pattern color" },
     });
   });
 
   it("shows the pattern's second dye given", () => {
     expect(
-      shelfWords("pattern", lookOf({ pattern: "spots", second: "gold" })).dye,
+      shelfWords("pattern", lookOf({ pattern: "spots", second: "gold" })).dye
+        ?.id,
     ).toBe("gold");
   });
 
@@ -53,13 +54,14 @@ describe("shelfWords", () => {
     expect(shelfWords("hat", lookOf({ hat: "beanie" }))).toEqual({
       ...SAID,
       title: { name: "Beanie", styles: "Cozy, Sporty" },
-      dye: "coral",
+      dye: { id: "coral", name: "Coral", label: "Beanie color" },
     });
   });
 
   it("shows the dye a thing was given", () => {
     expect(
-      shelfWords("neck", lookOf({ neck: { id: "scarf", dye: "teal" } })).dye,
+      shelfWords("neck", lookOf({ neck: { id: "scarf", dye: "teal" } })).dye
+        ?.id,
     ).toBe("teal");
   });
 
@@ -73,7 +75,7 @@ describe("shelfWords", () => {
   it("shows a seat's dye, its tab having no row for its name", () => {
     expect(shelfWords("seat", lookOf({ seat: "cushion" }))).toEqual({
       ...SAID,
-      dye: "coral",
+      dye: { id: "coral", name: "Coral", label: "Cushion color" },
     });
   });
 
@@ -86,7 +88,7 @@ describe("shelfWords", () => {
     ).toEqual({
       ...SAID,
       title: { name: "2 of 8 in the fur", styles: "" },
-      dye: "pink",
+      dye: { id: "pink", name: "Pink", label: "Star color" },
       shake: true,
     });
   });

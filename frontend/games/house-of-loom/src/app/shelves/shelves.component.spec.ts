@@ -10,6 +10,7 @@ import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { GameService } from "../play/game.service";
 import { ViewKitService } from "../play/view_kit.service";
+import { LOAD_VIEW_KIT } from "../tokens";
 import { type TileAt, ShelvesComponent } from "./shelves.component";
 
 /** Describes the shelves rendered, and what a spec does with them. */
@@ -241,6 +242,60 @@ describe("ShelvesComponent", () => {
     );
 
     expect(screen.getByText("Teal")).toBeInTheDocument();
+  });
+
+  it("checks the swatch of the dye in use, in a group named for what it dyes", async () => {
+    const { settle } = await renderShelves(
+      wearing(lookOf({ hat: { id: "crown", dye: "teal" } }), "hat"),
+    );
+    await TestBed.inject(ViewKitService).arrived;
+    await settle();
+
+    expect(
+      within(screen.getByRole("radiogroup", { name: "Crown color" })).getByRole(
+        "radio",
+        { name: "Teal" },
+      ),
+    ).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("dyes what the shelf has on at a swatch", async () => {
+    const { game, settle } = await renderShelves(
+      wearing(lookOf({ hat: "beanie" }), "hat"),
+    );
+    await TestBed.inject(ViewKitService).arrived;
+    await settle();
+
+    await userEvent.click(screen.getByRole("radio", { name: "Lime" }));
+
+    expect(game.game().look.hat).toEqual({ id: "beanie", dye: "lime" });
+  });
+
+  it("dyes the pattern's second color at a swatch on the pattern's shelf", async () => {
+    const { game, settle } = await renderShelves(
+      wearing(lookOf({ pattern: "spots" }), "pattern"),
+    );
+    await TestBed.inject(ViewKitService).arrived;
+    await settle();
+
+    await userEvent.click(
+      within(
+        screen.getByRole("radiogroup", { name: "Pattern color" }),
+      ).getByRole("radio", { name: "Gold" }),
+    );
+
+    expect(game.game().look.second).toBe("gold");
+  });
+
+  it("shows no swatch while the view's parts, whose colors they show, load", async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: LOAD_VIEW_KIT, useValue: () => new Promise(() => null) },
+      ],
+    });
+    await renderShelves(wearing(lookOf({ hat: "beanie" }), "hat"));
+
+    expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
   });
 
   it("says the open part's line where its tab shows its parts", async () => {

@@ -10,13 +10,17 @@ import {
   viewChild,
 } from "@angular/core";
 import { ShelfComponent } from "@fz/dress-up/app/shelf";
+import { type Swatch, SwatchesComponent } from "@fz/dress-up/app/swatches";
+import { cssHex } from "@fz/phaser/color";
 import type { PageRoom } from "@fz/dress-up/view/pages";
 import { IconComponent } from "@fz/ui/icon";
-import { DYE_NAMES } from "../../rules/catalog/dyes";
+import { DYE_IDS, DYE_NAMES, type DyeId } from "../../rules/catalog/dyes";
 import type { Part, Place } from "../../rules/game/game";
 import { ownedTiles } from "../../rules/visits/gifts";
 import type { At } from "../../view/moment/moment";
 import { GameService } from "../play/game.service";
+import { StagePaletteService } from "../play/stage_palette.service";
+import { ViewKitService } from "../play/view_kit.service";
 import { TilePicturesService } from "../pictures/tile_pictures.service";
 import { TILE_GAP, pageRoomOf } from "./page_room";
 import { SHELF_TABS } from "./shelf_tabs";
@@ -49,10 +53,11 @@ function partOf(place: Place): Part {
 /**
  * Shows the dressing room's shelves (`<fz-shelf>`): the 7 tabs, the open
  * one's parts, and the open part's tiles a page at a time, each a picture
- * of its thing, worn or locked as the game has it, as many to a page as the room the page gives
- * them fits, in the columns its `--least-columns` asks for at the fewest;
- * and over the tiles, what the shelf has on, or the part's line, and Shake
- * off on the clingers' shelf.
+ * of its thing, worn or locked as the game has it, as many to a page as
+ * the room the page gives them fits, in the columns its `--least-columns`
+ * asks for at the fewest; and over the tiles, what the shelf has on, and
+ * the part's line, or the swatches that dye what it has on, and Shake off
+ * on the clingers' shelf.
  *
  * A tab or a part opens its shelf through the game, and a tile plays its
  * tap there, a locked one too, for the game to refuse; a thing put on
@@ -60,12 +65,14 @@ function partOf(place: Place): Part {
  */
 @Component({
   selector: "app-shelves",
-  imports: [IconComponent, ShelfComponent],
+  imports: [IconComponent, ShelfComponent, SwatchesComponent],
   templateUrl: "./shelves.component.html",
   styleUrl: "./shelves.component.scss",
 })
 export class ShelvesComponent {
   private readonly game = inject(GameService);
+  private readonly views = inject(ViewKitService);
+  private readonly palettes = inject(StagePaletteService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly over = viewChild.required<ElementRef<HTMLElement>>("over");
 
@@ -93,14 +100,24 @@ export class ShelvesComponent {
     });
   });
 
-  /** What the shelf says over its tiles, and the dye in use's name. */
-  protected readonly words = computed(() => {
-    const words = shelfWords(this.part(), this.game.game().look);
-    return {
-      ...words,
-      dyeName: words.dye === null ? null : DYE_NAMES[words.dye],
-    };
-  });
+  /** What the shelf says over its tiles. */
+  protected readonly words = computed(() =>
+    shelfWords(this.part(), this.game.game().look),
+  );
+
+  /** A swatch for each dye, in its color in the stage's palette, or null while the view's parts load. */
+  protected readonly swatches = computed<readonly Swatch<DyeId>[] | null>(
+    () => {
+      const kit = this.views.kit();
+      if (kit === null) return null;
+      const { dyes } = this.palettes.paletteOf(kit)();
+      return DYE_IDS.map((id) => ({
+        id,
+        name: DYE_NAMES[id],
+        color: cssHex(dyes[id].main),
+      }));
+    },
+  );
 
   /** The room a page has for its tiles, as the shelf was last measured. */
   protected readonly room = signal<PageRoom>(PHONE_ROOM);
@@ -147,6 +164,11 @@ export class ShelvesComponent {
     this.pressedAt = null;
     const at = pressed === null ? undefined : this.tileAt()(...pressed);
     this.game.play(tapOf(id), at);
+  }
+
+  /** Dyes what the open shelf has on with a swatch's dye. */
+  protected dyeWith(dye: DyeId): void {
+    this.game.play({ kind: "swatch", dye });
   }
 
   /** Shakes every clinger off. */
