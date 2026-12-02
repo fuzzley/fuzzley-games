@@ -1,6 +1,6 @@
 ---
 name: fuzzley-ui
-description: Which piece of the shared libraries under frontend/lib/ to reach for (a token, mixin, component, service or helper), how an app adopts them, and what a change to one keeps. Triggers on: @fz/style, @fz/ui, @fz/game-ui, @fz/core, @fz/brick-wall, fz-dialog, fz-icon, design tokens, palette, game bar, settings drawer, RunLifecycle, storedSignal, FieldPlay, shared component.
+description: Which piece of the shared libraries under frontend/lib/ to reach for (a token, mixin, component, service or helper), how an app adopts them, and what a change to one keeps. Triggers on: @fz/style, @fz/ui, @fz/game-ui, @fz/core, @fz/brick-wall, @fz/dress-up, fz-dialog, fz-icon, design tokens, palette, game bar, settings drawer, RunLifecycle, storedSignal, FieldPlay, shared component.
 ---
 
 # The shared UI libraries
@@ -17,6 +17,7 @@ library's own `AGENTS.md` adds the few rules that are its own.
 | `@fz/game-ui`    | Angular games only: the game bar and its menus, Pause and Sound, the viewport and breakpoints, the page frame, the settings drawer, How to play, the stopwatch, the run's lifecycle and the debug menu    | `frontend/lib/game-ui/AGENTS.md`    |
 | `@fz/core`       | A game's code with no framework, its rules above all: the seeded random, readers for stored JSON, a clock of fixed steps, an event log, a field's play, a run's stages and keys, sweeps and the sound mix | `frontend/lib/core/AGENTS.md`       |
 | `@fz/brick-wall` | The wall games' code, laid out in a game's own layers: each entry is taken by the same layer of a game, or one above it                                                                                   | `frontend/lib/brick-wall/AGENTS.md` |
+| `@fz/dress-up`   | A dress-up game's code, laid out in a game's own layers but a scene: each entry is taken by the same layer of a game, or one above it                                                                     | None of its own yet                 |
 | `@fz/phaser`     | Games drawn with Phaser: the canvas component, the host, a scene's helpers, shapes, inks and bricks, and headless Phaser for specs. The `phaser-core` skill covers it                                     | `frontend/lib/phaser/AGENTS.md`     |
 | `@fz/dev`        | Every workspace's checks and builds, never an app's bundle: the ESLint, TypeScript, Vitest and Vite presets, and what `tools/` scripts share                                                              | `frontend/lib/dev/AGENTS.md`        |
 
@@ -204,6 +205,17 @@ library's `testing` entries.
 | A level's certificate found and replayed, over how a game plays a line                           | `solveLine(play)`, `replayLine(play, line)` and `lineHolds(line, played)` from `@fz/brick-wall/testing/solver`, over the game's `LinePlay<K, T, C>` (its `opening`, `shots` by aim, `play()`, `keyOf()`, `score()` and `wallRules`), trying `SEARCHES` in turn within `SOLVER_ROUNDS`; a line found is a `Solved<C>`                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | How often a careless player clears a level, over how a game plays a line                         | `playCarelessly(play, seed)` from `@fz/brick-wall/testing/careless`, over the game's `LinePlay`: the best by its `score()` of `CARELESS_LOOKS` shots drawn from the seed each round, within `CARELESS_ROUNDS`, as a `PlayedCarelessly<C>` with the line it played                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | Every level's certificate and floor held, a spec file a depth or a set and depth                 | `holdEveryCertificate(specFile, certified)` and `holdEveryFloor(specFile, floored)` from `@fz/brick-wall/testing/holders`, the file named as `floorSpecsOf()` says, over a game's `CertifiedLevels` (its certificates, their codec `readShot()`, `linePlayOf()` and par) and `FlooredLevels`; `certificateProblem()`, `floorGames()`                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+
+### A dress-up game's layers: `@fz/dress-up`
+
+An entry names its layer, `@fz/dress-up/<layer>/<entry>`, and is
+`frontend/lib/dress-up/src/<layer>/<entry>.ts`, in the rules, the view,
+the shell (`app`) or the specs' helpers (`testing`): what a dress-up game
+draws is its own, so the library has no scene. A dress-up game passes
+`layered: ["@fz/dress-up"]` to `phaserGameLayers()`, as a wall game passes
+`@fz/brick-wall`. It is for the parts of one dress-up game to share, such
+as its dressing room and its rooms, where the other libraries are for
+several apps. It holds no entry yet.
 
 ### Drawn with Phaser: `@fz/phaser`
 
