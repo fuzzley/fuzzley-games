@@ -152,7 +152,7 @@ export type Effect =
       readonly dyes: readonly DyeId[];
       readonly count: number;
       readonly lifeMs: number;
-      /** How fast they fly, in units a second. */
+      /** How far they fly out over their life, in units, which each tuft scales by a factor of its own. */
       readonly speed: number;
       /** How far up they are flung as well. */
       readonly rise: number;

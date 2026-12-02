@@ -11,16 +11,7 @@ export function shakeMoment(stage: StageAtTap, feel: FeelTuning): Moment {
   const draft = new MomentDraft(stage.was, feel);
   const ms = feel.shakeOffMs;
   draft.show(feel.shakeOffAtMs, stage.is);
-  draft.body
-    .of("turn")
-    .trace(
-      0,
-      ms,
-      (at) =>
-        feel.shakeOffTurn *
-        Math.sin(at / feel.shakeOffRadianMs) *
-        (1 - at / ms),
-    );
+  draft.body.of("turn").sway(ms, feel.shakeOffTurn, feel.shakeOffRadianMs);
   draft.face(0, "blink").face(feel.shakeOffBlinkMs, "rest");
   shakenOff(draft, stage, feel);
   return draft.finish();

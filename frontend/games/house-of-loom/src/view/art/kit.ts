@@ -60,13 +60,16 @@ export function r1(n: number): number {
 export function seeded(seed: number): () => number {
   let state = seed >>> 0 || 1;
   return () => {
-    state ^= state << 13;
-    state >>>= 0;
-    state ^= state >>> 17;
-    state ^= state << 5;
-    state >>>= 0;
+    state = nextSeed(state);
     return state / 4294967296;
   };
+}
+
+/** Returns the state a seeded source of numbers steps to from a state other than 0, by the design's xorshift: a whole number from 1 to 2³² − 1, which `seeded()` divides by 2³² for its number. */
+export function nextSeed(state: number): number {
+  const shifted = (state ^ (state << 13)) >>> 0;
+  const mixed = shifted ^ (shifted >>> 17);
+  return (mixed ^ (mixed << 5)) >>> 0;
 }
 
 /**
@@ -83,12 +86,17 @@ export function mix(from: number, to: number, share: number): number {
   return (channel(16) << 16) | (channel(8) << 8) | channel(0);
 }
 
+/** Returns an angle given in degrees, in radians. */
+export function radians(degrees: number): number {
+  return (degrees * Math.PI) / 180;
+}
+
 /** Returns the point a distance from the middle at an angle, the angle in degrees clockwise from straight up. */
 export function polar(
   radius: number,
   degrees: number,
 ): readonly [x: number, y: number] {
-  const a = (degrees * Math.PI) / 180;
+  const a = radians(degrees);
   return [radius * Math.sin(a), -radius * Math.cos(a)];
 }
 

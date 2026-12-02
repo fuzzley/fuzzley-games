@@ -70,6 +70,28 @@ describe("KeysDraft", () => {
     });
   });
 
+  describe("sway", () => {
+    it("traces a sine from 0 that dies away by its end", () => {
+      const keys = new KeysDraft().sway(300, 6, 20);
+
+      const ends = keys.keys().map((key) => key.atMs + key.ms);
+
+      expect(
+        Math.max(
+          ...ends.map((ms) =>
+            Math.abs(at(keys, ms) - 6 * Math.sin(ms / 20) * (1 - ms / 300)),
+          ),
+        ),
+      ).toBeCloseTo(0, 9);
+    });
+
+    it("comes to rest at 0 at its end", () => {
+      const keys = new KeysDraft().sway(300, 6, 20);
+
+      expect(at(keys, 300)).toBeCloseTo(0, 12);
+    });
+  });
+
   describe("swing", () => {
     it.each([0, 13, 40, 77, 101, 250])(
       "swings a sine about its value where its reach holds, at %i",

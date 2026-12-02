@@ -10,7 +10,7 @@ import { tapRulesOf } from "../../rules/game/tap_rules";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import type { Showing, StageAtTap } from "../../view/moment/build";
 import type { At, Moment } from "../../view/moment/moment";
-import { frameFor, sampleAt } from "../../view/moment/sample";
+import { sampleCharge } from "../../view/moment/sample";
 import type { PressSound } from "../../view/sounds/sounds";
 import type { OnStage } from "../../view/stage/stage_view";
 import { announcement } from "../../view/words/announce";
@@ -57,7 +57,7 @@ function holdingOf(played: Played | null): Holding | null {
 
 /** Returns the charge a hold has reached a while after the finger went down, as the stage shows its moment then, or the charge it began at where the stage played none. */
 function chargeAt({ from, moment }: Holding, heldMs: number): number {
-  return moment === null ? from : sampleAt(moment, heldMs, frameFor()).charge;
+  return moment === null ? from : sampleCharge(moment, heldMs);
 }
 
 /** Returns what the stage shows of a game: the look, and in a room being decorated, its decor. */

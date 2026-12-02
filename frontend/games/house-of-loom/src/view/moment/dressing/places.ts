@@ -3,6 +3,8 @@
 // fuzzball's units.
 
 import type { ClingSpot, Worn } from "../../../rules/look/look";
+import { RADIUS } from "../../art/doll";
+import { polar } from "../../art/kit";
 import { THING_ART } from "../../art/things";
 import type { FeelTuning } from "../feel";
 import type { At } from "../moment";
@@ -10,19 +12,9 @@ import type { At } from "../moment";
 /** The angles fluff flies between to fly every way, in degrees clockwise from straight up. */
 export const EVERY_WAY = [0, 360] as const;
 
-/** The radius of the fuzzball's body, in its units, as the design's doll's RADIUS. */
-export const BODY_RADIUS = 100;
-
-/** Returns an angle in degrees, clockwise from straight up, in radians. */
-export function radians(degrees: number): number {
-  return (degrees * Math.PI) / 180;
-}
-
 /** Returns where a clinger sticks in the fur: its distance out along its angle, in degrees clockwise from straight up. */
 export function clungAt({ at, out }: ClingSpot): At {
-  const angle = radians(at);
-  const reach = out * BODY_RADIUS;
-  return [reach * Math.sin(angle), -reach * Math.cos(angle)];
+  return polar(out * RADIUS, at);
 }
 
 /** Returns where a thing is worn: the middle of its drawing's view, which it is shifted about as it lands or lifts. */

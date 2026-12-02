@@ -137,7 +137,7 @@ export interface FeelTuning {
   readonly doneFluff: number;
   /** How many more fly for each star. */
   readonly doneFluffPerStar: number;
-  /** How fast they fly, in units a second. */
+  /** How far they fly out over their life, in units, which each tuft scales by a factor of its own. */
   readonly doneFluffSpeed: number;
   /** How long they take to fall and fade. */
   readonly doneFluffMs: number;
@@ -153,7 +153,7 @@ export interface FeelTuning {
   readonly doneLateFluff: number;
   /** How many more it holds for each star. */
   readonly doneLateFluffPerStar: number;
-  /** How fast they fly, in units a second. */
+  /** How far they fly out over their life, in units, which each tuft scales by a factor of its own. */
   readonly doneLateFluffSpeed: number;
   /** How long they take to fall and fade. */
   readonly doneLateFluffMs: number;
@@ -411,7 +411,7 @@ export interface FeelTuning {
   readonly fluffMs: number;
   /** How many tufts fly from the fur as a hat lands. */
   readonly hatFluff: number;
-  /** How fast they fly, in units a second. */
+  /** How far they fly out over their life, in units, which each tuft scales by a factor of its own. */
   readonly hatFluffSpeed: number;
   /** How far either side of straight up they fly, in degrees. */
   readonly hatFluffSpread: number;
@@ -423,7 +423,7 @@ export interface FeelTuning {
   readonly hatFluffSeed: number;
   /** How many tufts fly from the fur as the fuzzball lands on a seat. */
   readonly seatFluff: number;
-  /** How fast they fly, in units a second. */
+  /** How far they fly out over their life, in units, which each tuft scales by a factor of its own. */
   readonly seatFluffSpeed: number;
   /** The angle, in degrees clockwise from straight up, from which they fly. */
   readonly seatFluffFrom: number;
@@ -529,7 +529,7 @@ export interface FeelTuning {
   readonly trimmingsAtMs: number;
   /** How far down from the fuzzball's middle its trimmings fly from, up being less. */
   readonly trimmingsY: number;
-  /** How fast its trimmings fly, in units a second. */
+  /** How far its trimmings fly out over their life, in units, which each tuft scales by a factor of its own. */
   readonly trimmingsSpeed: number;
   /** How long its trimmings take to fall and fade. */
   readonly trimmingsMs: number;
@@ -595,9 +595,9 @@ export interface FeelTuning {
   readonly refusalBlinkMs: number;
   /** How long the eyes are happy as a picture is taken. */
   readonly pictureHappyMs: number;
-  /** The least share of its fluff's speed a tuft flies at. */
+  /** The least factor a tuft scales its fluff's distance by. */
   readonly tuftSpeedFrom: number;
-  /** How much more of its fluff's speed a tuft may fly at. */
+  /** How much more a tuft's factor may be. */
   readonly tuftSpeedSpread: number;
   /** How sharply a tuft slows as it flies, the power its way left is raised to. */
   readonly tuftReachPower: number;

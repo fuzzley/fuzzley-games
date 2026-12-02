@@ -6,7 +6,7 @@
 // the level it reached. Each flickers the sparks about Frizzy fur at a
 // charge's pace for as long as the sketch plays it.
 
-import { lerp } from "@fz/core/math";
+import { clamp, lerp } from "@fz/core/math";
 import type { Charge } from "../../../rules/catalog/charges";
 import { MomentDraft, type StageAtTap } from "../build";
 import { eased } from "../easing";
@@ -21,7 +21,7 @@ export const FRIZZY: Charge = 3;
 export const FLUFFY: Charge = 2;
 
 /** The sound the fur's static makes stepping up to each charge, and calming, as it does stepping down to any. */
-export const CHARGE_SOUNDS = [
+const CHARGE_SOUNDS = [
   "calm",
   "charge-1",
   "charge-2",
@@ -37,26 +37,14 @@ export function chargeMoment(stage: StageAtTap, feel: FeelTuning): Moment {
   const ms = feel.chargeMs;
   draft.plays(0, chargeSound(was, is));
   draft.charge.trace(0, ms, (at) =>
-    Math.max(
-      0,
-      Math.min(feel.chargeMost, lerp(was, is, eased("settle", at / ms))),
-    ),
+    clamp(lerp(was, is, eased("settle", at / ms)), 0, feel.chargeMost),
   );
   draft.body
     .of("squash")
     .move(0, ms, 1 + (up ? feel.chargeSquash : -feel.chargeSquash), "wobble");
   if (up && is === FRIZZY) {
     const leanMs = feel.frizzTiltFor * ms;
-    draft.body
-      .of("turn")
-      .trace(
-        0,
-        leanMs,
-        (at) =>
-          feel.frizzTilt *
-          Math.sin(at / feel.frizzTiltRadianMs) *
-          (1 - at / leanMs),
-      );
+    draft.body.of("turn").sway(leanMs, feel.frizzTilt, feel.frizzTiltRadianMs);
     draft.face(0, "wide").face(feel.frizzWideFor * ms, "rest");
   } else if (!up) {
     draft.face(0, "blink").face(feel.calmBlinkFor * ms, "rest");

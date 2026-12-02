@@ -104,7 +104,7 @@ export function sampleAt(
   into.face = latestAt(moment.faces, ms, AT_REST_FACE).face;
   into.gazeX = valueAt(0, moment.gaze.x, ms, eased);
   into.gazeY = valueAt(0, moment.gaze.y, ms, eased);
-  into.charge = valueAt(moment.shows[0].look.charge, moment.charge, ms, eased);
+  into.charge = sampleCharge(moment, ms);
   into.trim = valueAt(1, moment.trim, ms, eased);
   into.unpressed =
     moment.unpressed !== undefined &&
@@ -192,4 +192,9 @@ function sampleSoak(moment: Moment, ms: number, into: MomentFrame): void {
     into.soak.look = soak.look;
     into.soak.fromY = fromY;
   }
+}
+
+/** Returns the fur's charge a moment has reached at a time, in milliseconds from the tap, from its first look's. */
+export function sampleCharge(moment: Moment, ms: number): number {
+  return valueAt(moment.shows[0].look.charge, moment.charge, ms, eased);
 }

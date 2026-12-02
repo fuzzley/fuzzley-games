@@ -2,6 +2,7 @@
 // a share through its time, as the design's motion.mjs moves each, its in,
 // out and in-and-out curves cubic.
 
+import { easeOutCubic } from "@fz/core/math";
 import { wobbleAt, settleAt } from "@fz/core/motion";
 import type { Easing } from "./moment";
 
@@ -17,7 +18,7 @@ export const CLING_WOBBLE_SWINGS = 2;
 /** How far through each easing a key has moved its number, a share through its time. */
 const EASE: Readonly<Record<Easing, (done: number) => number>> = {
   linear: (done) => done,
-  out: (done) => 1 - (1 - done) ** 3,
+  out: easeOutCubic,
   in: (done) => done ** 3,
   inOut: (done) => (done < 0.5 ? 4 * done ** 3 : 1 - (-2 * done + 2) ** 3 / 2),
   bump: (done) => Math.sin(Math.PI * done),

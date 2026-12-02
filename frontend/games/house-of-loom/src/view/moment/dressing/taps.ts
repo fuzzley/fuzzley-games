@@ -27,14 +27,7 @@ export function hopMoment(stage: StageAtTap, feel: FeelTuning): Moment {
 export function refusalMoment(stage: StageAtTap, feel: FeelTuning): Moment {
   const draft = new MomentDraft(stage.is, feel).plays(0, "miss");
   const ms = feel.refusalMs;
-  draft.body
-    .of("turn")
-    .trace(
-      0,
-      ms,
-      (at) =>
-        feel.refusalTurn * Math.sin(at / feel.refusalRadianMs) * (1 - at / ms),
-    );
+  draft.body.of("turn").sway(ms, feel.refusalTurn, feel.refusalRadianMs);
   draft.face(0, "blink").face(feel.refusalBlinkMs, "rest");
   return draft.finish();
 }

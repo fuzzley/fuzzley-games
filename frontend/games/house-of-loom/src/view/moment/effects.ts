@@ -6,11 +6,11 @@
 // room/answer_effects.ts places them; a lamp switched shows in the room's
 // decor, with nothing to sample.
 
-import { lerp } from "@fz/core/math";
+import { fadeAlpha, lerp } from "@fz/core/math";
 import { itemAt } from "@fz/core/records";
 import type { DyeId } from "../../rules/catalog/dyes";
 import { BARE } from "../../rules/look/look";
-import { radians } from "./dressing/places";
+import { nextSeed, radians } from "../art/kit";
 import { eased } from "./easing";
 import type { FeelTuning } from "./feel";
 import type { At, Effect, Moment } from "./moment";
@@ -114,14 +114,7 @@ export function sampleEffects(
   feel: FeelTuning,
   into: EffectsFrame,
 ): EffectsFrame {
-  into.tuftsDrawn = 0;
-  into.ringsDrawn = 0;
-  into.boltsDrawn = 0;
-  into.starsDrawn = 0;
-  into.dropsDrawn = 0;
-  into.puffsDrawn = 0;
-  into.flash = 0;
-  into.sparksTurn = 0;
+  cleared(into);
   for (const effect of moment.effects) {
     if (effect.atMs > ms) {
       break;
@@ -137,6 +130,13 @@ export function effectsAtRest(
   feel: FeelTuning,
   into: EffectsFrame,
 ): EffectsFrame {
+  cleared(into).sparksTurn =
+    Math.floor(ms / feel.sparksRestFlickerMs) * feel.sparksFlickerTurn;
+  return into;
+}
+
+/** Writes nothing drawn into the pools' records, no flash and the sparks still, and returns them. */
+function cleared(into: EffectsFrame): EffectsFrame {
   into.tuftsDrawn = 0;
   into.ringsDrawn = 0;
   into.boltsDrawn = 0;
@@ -144,8 +144,7 @@ export function effectsAtRest(
   into.dropsDrawn = 0;
   into.puffsDrawn = 0;
   into.flash = 0;
-  into.sparksTurn =
-    Math.floor(ms / feel.sparksRestFlickerMs) * feel.sparksFlickerTurn;
+  into.sparksTurn = 0;
   return into;
 }
 
@@ -168,7 +167,7 @@ function sampleEffect(
       return;
     case "flash":
       if (since < effect.lifeMs) {
-        into.flash = Math.max(into.flash, 1 - since / effect.lifeMs);
+        into.flash = Math.max(into.flash, fadeAlpha(since / effect.lifeMs));
       }
       return;
     case "sparks":
@@ -185,13 +184,6 @@ function sampleEffect(
     case "light":
       return;
   }
-}
-
-/** Returns the next state of the sketch's seeded random numbers, its kit's xorshift; the state over `RANDOM_RANGE` is a share from 0 up to 1. */
-function nextRandom(state: number): number {
-  let next = (state ^ (state << 13)) >>> 0;
-  next ^= next >>> 17;
-  return (next ^ (next << 5)) >>> 0;
 }
 
 /**
@@ -225,19 +217,19 @@ function sampleFluff(
     if (into.tuftsDrawn === into.tufts.length) {
       return;
     }
-    state = nextRandom(state);
+    state = nextSeed(state);
     const speed =
       effect.speed *
       (feel.tuftSpeedFrom + (state / RANDOM_RANGE) * feel.tuftSpeedSpread);
-    state = nextRandom(state);
+    state = nextSeed(state);
     const angle = radians(from + (state / RANDOM_RANGE) * (to - from));
-    state = nextRandom(state);
+    state = nextSeed(state);
     const turned = (state / RANDOM_RANGE) * 360;
-    state = nextRandom(state);
+    state = nextSeed(state);
     const turn = turned + t * feel.tuftSpin * (state / RANDOM_RANGE - 0.5);
-    state = nextRandom(state);
+    state = nextSeed(state);
     const length = feel.tuftLength + (state / RANDOM_RANGE) * feel.tuftLonger;
-    state = nextRandom(state);
+    state = nextSeed(state);
     const width = feel.tuftWidth + (state / RANDOM_RANGE) * feel.tuftWider;
     const tuft = itemAt(into.tufts, into.tuftsDrawn);
     tuft.x = effect.at[0] + speed * Math.sin(angle) * reach;

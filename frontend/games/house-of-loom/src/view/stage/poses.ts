@@ -17,7 +17,7 @@ import { RADIUS } from "../art/doll";
 import type { View } from "../art/drawing";
 import { SPOT_BOXES } from "../art/room/plan";
 import { SPARK_PLACES } from "../art/sparks";
-import { radians } from "../moment/dressing/places";
+import { radians } from "../art/kit";
 import type { PartFrame, Pivot } from "../moment/moment";
 import { SHADOWS, shadowScale } from "./stage_parts";
 import { ON_STAGE } from "./stage_layout";

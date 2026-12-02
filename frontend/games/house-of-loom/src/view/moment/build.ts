@@ -87,6 +87,19 @@ export class KeysDraft {
   }
 
   /**
+   * Adds keys that sway the number from 0 one way and the other, a radian
+   * of its swing each `radianMs`, as far as `reach` at first and dying away
+   * to 0 by a time.
+   */
+  sway(untilMs: number, reach: number, radianMs: number): this {
+    return this.trace(
+      0,
+      untilMs,
+      (at) => reach * Math.sin(at / radianMs) * (1 - at / untilMs),
+    );
+  }
+
+  /**
    * Adds keys that swing the number about a value, a whole swing over
    * `periodMs`, out the way `reach` says first, as far as `reach` gives at
    * the middle of each half swing, from a time to another, where it lands

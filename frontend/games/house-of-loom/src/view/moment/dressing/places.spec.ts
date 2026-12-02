@@ -1,14 +1,5 @@
-import { designText } from "../../../testing/design_files";
 import { FEEL } from "../feel";
-import { BODY_RADIUS, clungAt, gazeAt, wornAt } from "./places";
-
-describe("BODY_RADIUS", () => {
-  it("is the design's doll's RADIUS", () => {
-    expect(designText("art/doll.mjs")).toContain(
-      `export const RADIUS = ${String(BODY_RADIUS)};`,
-    );
-  });
-});
+import { clungAt, gazeAt, wornAt } from "./places";
 
 describe("clungAt", () => {
   it("sticks a clinger its distance out, as a share of the body's radius, straight up at 0 degrees", () => {
