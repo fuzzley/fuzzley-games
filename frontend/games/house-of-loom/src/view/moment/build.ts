@@ -46,6 +46,8 @@ export interface StageAtTap {
   readonly is: Showing;
   /** Where the tapped tile lies, in the fuzzball's units, which a thing put on flies from and one taken off flies home to, or none for a tap elsewhere. */
   readonly tile: At | undefined;
+  /** The fur's charge as a hold left it, between levels, where the tap is a finger lifting from the fuzzball or the touch on it taken away, or none for any other tap. */
+  readonly held: number | undefined;
 }
 
 /** How far apart the keys of a traced curve are at the most, in milliseconds: half a frame at 60 a second, so a frame between two strays from the curve by a fraction of what the curve moves in a frame. */
@@ -241,7 +243,7 @@ export class MomentDraft {
     return this;
   }
 
-  /** Keeps the moment playing until at least a time, though nothing moves then. */
+  /** Keeps the moment playing until at least a time, though nothing moves then, and the fur's charge where its keys leave it until then. */
   restsAt(atMs: number): this {
     this.restMs = Math.max(this.restMs, atMs);
     return this;
@@ -250,7 +252,8 @@ export class MomentDraft {
   /**
    * Returns the moment written: everything in the order it starts, the
    * fur's charge brought to the last look's at once where its keys leave
-   * it elsewhere, and over once everything has come to rest.
+   * it elsewhere, once it is shown and the moment no longer rests, and
+   * over once everything has come to rest.
    */
   finish(): Moment {
     const shows: [Shown, ...Shown[]] = [
@@ -263,7 +266,10 @@ export class MomentDraft {
     if (
       valueAt(first, keys, Number.POSITIVE_INFINITY, eased) !== last.look.charge
     ) {
-      this.charge.jump(Math.max(last.atMs, endOf(keys)), last.look.charge);
+      this.charge.jump(
+        Math.max(last.atMs, endOf(keys), this.restMs),
+        last.look.charge,
+      );
     }
     const worn: Partial<Record<WornSlot, Track>> = {};
     for (const slot of WORN_SLOTS) {

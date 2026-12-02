@@ -208,6 +208,18 @@ describe("MomentDraft", () => {
     ]);
   });
 
+  it("keeps the fur's charge where its keys leave it while the moment is told to rest", () => {
+    const draft = new MomentDraft(PLAIN, FEEL).restsAt(900);
+    draft.charge.move(0, 280, 3, "linear");
+
+    expect(draft.finish().charge.at(-1)).toEqual({
+      atMs: 900,
+      ms: 0,
+      to: PLAIN.look.charge,
+      easing: "linear",
+    });
+  });
+
   it("leaves the fur's charge to keys that bring it to the last look's", () => {
     const frizzy = { look: lookOf({ charge: 3 }), decor: undefined };
     const draft = new MomentDraft(PLAIN, FEEL).show(200, frizzy);

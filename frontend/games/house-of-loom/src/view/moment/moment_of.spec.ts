@@ -1,4 +1,5 @@
 import { itemAt } from "@fz/core/records";
+import type { DyedPart } from "../../rules/game/change";
 import { lookOf } from "../../testing/looks";
 import { NO_WISHES, tapOn } from "../../testing/taps";
 import { FEEL } from "./feel";
@@ -161,6 +162,212 @@ describe("momentOf", () => {
         sampleAt(moment, 0, frameFor()).look.clingers,
         moment.untilMs,
       ]).toEqual([[], 0]);
+    });
+  });
+
+  describe("a dye", () => {
+    /** Returns the change of a part of the look given a gold dye. */
+    function goldOn(part: DyedPart) {
+      return {
+        kind: "dye",
+        part,
+        was: "blue",
+        is: "gold",
+        wishes: NO_WISHES,
+      } as const;
+    }
+
+    it.each(["fur", "second"] as const)(
+      "soaks one up the %s in Full motion",
+      (part) => {
+        const moment = momentOf(
+          goldOn(part),
+          tapOn({}, { dye: "gold" }),
+          FEEL,
+          "full",
+        );
+
+        expect(moment.soak?.look.dye).toBe("gold");
+      },
+    );
+
+    it("swells a thing worn dyed in Full motion", () => {
+      const moment = momentOf(
+        goldOn("hat"),
+        tapOn({ hat: "beanie" }, { hat: { id: "beanie", dye: "gold" } }),
+        FEEL,
+        "full",
+      );
+
+      expect(
+        sampleAt(moment, FEEL.dyedMs / 4, frameFor()).worn.hat.scale,
+      ).toBeGreaterThan(1);
+    });
+
+    it("swells the clinger that stuck last dyed in Full motion", () => {
+      const moment = momentOf(
+        goldOn("clingers"),
+        tapOn(
+          { clingers: ["daisy"] },
+          { clingers: [{ id: "daisy", dye: "gold" }] },
+        ),
+        FEEL,
+        "full",
+      );
+
+      expect(
+        itemAt(sampleAt(moment, FEEL.dyedMs / 4, frameFor()).clingers, 0).scale,
+      ).toBeGreaterThan(1);
+    });
+
+    it("dyes at once with Less motion", () => {
+      const moment = momentOf(
+        goldOn("fur"),
+        tapOn({}, { dye: "gold" }),
+        FEEL,
+        "less",
+      );
+
+      expect([
+        sampleAt(moment, 0, frameFor()).look.dye,
+        moment.untilMs,
+      ]).toEqual(["gold", 0]);
+    });
+  });
+
+  describe("a pattern", () => {
+    const change = {
+      kind: "pattern",
+      was: "plain",
+      is: "stripes",
+      wishes: NO_WISHES,
+    } as const;
+    const stage = tapOn({}, { pattern: "stripes", second: "cotton" });
+
+    it("soaks up the fur in Full motion", () => {
+      expect(momentOf(change, stage, FEEL, "full").soak?.look.pattern).toBe(
+        "stripes",
+      );
+    });
+
+    it("goes on at once with Less motion", () => {
+      expect(momentOf(change, stage, FEEL, "less").untilMs).toBe(0);
+    });
+  });
+
+  describe("a cut", () => {
+    const change = {
+      kind: "cut",
+      was: "round",
+      is: "spiky",
+      wishes: NO_WISHES,
+    } as const;
+    const stage = tapOn({}, { cut: "spiky" });
+
+    it("pulls the fur in and springs the new cut out in Full motion", () => {
+      expect(momentOf(change, stage, FEEL, "full").shows.at(-1)?.atMs).toBe(
+        FEEL.cutInMs,
+      );
+    });
+
+    it("goes on at once with Less motion", () => {
+      expect(momentOf(change, stage, FEEL, "less").untilMs).toBe(0);
+    });
+  });
+
+  describe("a charge", () => {
+    const change = {
+      kind: "charge",
+      was: 1,
+      is: 2,
+      wishes: NO_WISHES,
+    } as const;
+
+    it("springs the fur from its old level when stepped in Full motion", () => {
+      const moment = momentOf(
+        change,
+        tapOn({ charge: 1 }, { charge: 2 }),
+        FEEL,
+        "full",
+      );
+
+      expect(sampleAt(moment, 0, frameFor()).charge).toBe(1);
+    });
+
+    it("springs the fur from where a hold left it as the finger lifts in Full motion", () => {
+      const moment = momentOf(
+        change,
+        tapOn({ charge: 1 }, { charge: 2 }, { held: 1.8 }),
+        FEEL,
+        "full",
+      );
+
+      expect(sampleAt(moment, 0, frameFor()).charge).toBe(1.8);
+    });
+
+    it("steps at once with Less motion", () => {
+      const moment = momentOf(
+        change,
+        tapOn({ charge: 1 }, { charge: 2 }),
+        FEEL,
+        "less",
+      );
+
+      expect([sampleAt(moment, 0, frameFor()).charge, moment.untilMs]).toEqual([
+        2, 0,
+      ]);
+    });
+  });
+
+  describe("a hold", () => {
+    const change = { kind: "hold", from: 1 } as const;
+    const stage = tapOn({ charge: 1 }, { charge: 1 });
+
+    it("charges the fur while the finger is down in Full motion", () => {
+      const moment = momentOf(change, stage, FEEL, "full");
+
+      expect(sampleAt(moment, FEEL.holdALevelMs, frameFor()).charge).toBe(2);
+    });
+
+    it("plays nothing with Less motion", () => {
+      expect(momentOf(change, stage, FEEL, "less").untilMs).toBe(0);
+    });
+  });
+
+  describe("a finger let go with the charge unchanged", () => {
+    const change = { kind: "letGo" } as const;
+
+    it("springs the fur back from where the hold left it in Full motion", () => {
+      const moment = momentOf(
+        change,
+        tapOn({ charge: 1 }, { charge: 1 }, { held: 1.3 }),
+        FEEL,
+        "full",
+      );
+
+      expect(sampleAt(moment, 0, frameFor()).charge).toBe(1.3);
+    });
+
+    it("plays nothing where no hold left the fur between levels", () => {
+      const moment = momentOf(
+        change,
+        tapOn({ charge: 1 }, { charge: 1 }),
+        FEEL,
+        "full",
+      );
+
+      expect(moment.untilMs).toBe(0);
+    });
+
+    it("plays nothing with Less motion", () => {
+      const moment = momentOf(
+        change,
+        tapOn({ charge: 1 }, { charge: 1 }, { held: 1.3 }),
+        FEEL,
+        "less",
+      );
+
+      expect(moment.untilMs).toBe(0);
     });
   });
 

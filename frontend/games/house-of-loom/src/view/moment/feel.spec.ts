@@ -1,5 +1,6 @@
 import { keysOf } from "@fz/core/records";
 import { designPart, designText } from "../../testing/design_files";
+import { FLUFFY } from "./dressing/charge";
 import { FEEL, type FeelTuning } from "./feel";
 
 /** The design's words, each run of spaces and line breaks one space, as a table's row reads. */
@@ -242,6 +243,66 @@ const SEAT_FLUFF = `fluff(worn.id.length * ${FEEL.seatFluffSeed}, since, [0, ${F
 /** What the sketch's wear() writes of how far the fur squashes as a thing lands. */
 const LANDING_SQUASH = `FEEL.squash * (slot === "hat" || slot === "seat" ? 1 : ${FEEL.landLight}) * ${FEEL.landWobble} * w,`;
 
+/** The sketch's charge(), which plays the fur's static stepped. */
+const CHARGE = designPart(
+  "sketch/room/motion.mjs",
+  "export function charge(",
+  "}",
+);
+
+/** What the sketch's charge() writes of how the fuzzball leans as its fur goes Frizzy. */
+const FRIZZ_TILT = `tilt: frizz ? ${FEEL.frizzTilt} * Math.sin(ms / ${FEEL.frizzTiltRadianMs}) * Math.max(0, 1 - t / ${FEEL.frizzTiltFor}) : 0,`;
+
+/** What the sketch's charge() writes of the eyes as the fur's static steps. */
+const CHARGE_FACE = `face: frizz && t < ${FEEL.frizzWideFor} ? "wide" : !up && t < ${FEEL.calmBlinkFor} ? "blink" : "rest",`;
+
+/** The sketch's hold(), which plays a finger held on the fuzzball and lifting. */
+const HOLD = designPart("sketch/room/motion.mjs", "export function hold(", "}");
+
+/** What the sketch's hold() writes of the fur trembling under a held finger. */
+const HOLD_TREMBLE = `squash: ${FEEL.holdSquash} + ${FEEL.holdTremble} * Math.sin(ms / ${FEEL.holdTrembleRadianMs}),`;
+
+/** What the sketch's hold() writes of the fuzzball leaning as a hold charges it past Fluffy. */
+const HOLD_TILT = `tilt: raw > ${FLUFFY} ? ${FEEL.holdTilt} * Math.sin(ms / ${FEEL.holdTiltRadianMs}) : 0,`;
+
+/** The sketch's act() for a charge's tile, which steps the fur's static. */
+const CHARGE_PLAYS = designPart(
+  "sketch/room/game.mjs",
+  '    case "charge": {',
+  "    }",
+);
+
+/** The sketch's act() for a tap on the fuzzball, which starts a hold. */
+const HOLD_STARTS = designPart(
+  "sketch/room/game.mjs",
+  '    case "doll":',
+  '    case "picture":',
+);
+
+/** The sketch's cut(), which plays a new cut. */
+const CUT = designPart("sketch/room/motion.mjs", "export function cut(", "}");
+
+/** What the sketch's cut() writes of where its trimmings fly from. */
+const TRIMMINGS = `fluff(after.cut.length * ${FEEL.trimmingsSeed}, ms - ${FEEL.trimmingsAtMs}, [0, ${FEEL.trimmingsY}], [FUR], {`;
+
+/** What the sketch's cut() writes of the eyes as a new cut springs out. */
+const CUT_FACE = `face: t < ${FEEL.cutBlinkFor} ? "blink" : t < ${FEEL.cutHappyFor} ? "happy" : "rest",`;
+
+/** The sketch's dye(), which plays a new dye or pattern soaking up the fur. */
+const DYE = designPart("sketch/room/motion.mjs", "export function dye(", "}");
+
+/** What the sketch's dye() writes of the eyes and the fur as a dye soaks up. */
+const SOAKING = `pose: { gaze: { dx: 0, dy: lerp(${FEEL.soakGazeFrom}, ${FEEL.soakGazeTo}, t) }, squash: 1 + ${FEEL.soakSwell} * bump(t) },`;
+
+/** What the sketch's dye() writes of how far up the fur a dye has soaked. */
+const SOAKED_UP = `wipe: { look: after, fromY: lerp(${FEEL.soakFromY}, ${FEEL.soakToY}, easeInOut(t)) },`;
+
+/** The sketch's pulse(), which plays a thing worn or a clinger dyed. */
+const PULSE = designPart("sketch/room/game.mjs", "function pulse(", "}");
+
+/** What the sketch's pulse() writes of how a thing dyed swells. */
+const DYED_SWELL = `const swell = { scale: 1 + ${FEEL.dyedSwell} * motion.wobble(ms / ${FEEL.dyedMs}) };`;
+
 /** What the sketch's tint(), answer() or another of its motion's functions writes with each number of the feel it plays, among them every number the design's table leaves to it. */
 const PLAYED = {
   tintSwell: [
@@ -439,6 +500,62 @@ const PLAYED = {
   shakeOffRadianMs: [SHAKE, SHAKE_OFF],
   shakeOffMs: [SHAKE, SHAKE_OFF],
   shakeOffBlinkMs: [SHAKE, `length: ${FEEL.shakeOffBlinkMs},`],
+  chargeMost: [
+    CHARGE,
+    `charge: Math.max(0, Math.min(${FEEL.chargeMost}, level)),`,
+  ],
+  chargeSquash: [
+    CHARGE,
+    `squash: 1 + (up ? ${FEEL.chargeSquash} : -${FEEL.chargeSquash}) * wobble(t),`,
+  ],
+  frizzTilt: [CHARGE, FRIZZ_TILT],
+  frizzTiltRadianMs: [CHARGE, FRIZZ_TILT],
+  frizzTiltFor: [CHARGE, FRIZZ_TILT],
+  frizzWideFor: [CHARGE, CHARGE_FACE],
+  calmBlinkFor: [CHARGE, CHARGE_FACE],
+  holdSquash: [HOLD, HOLD_TREMBLE],
+  holdTremble: [HOLD, HOLD_TREMBLE],
+  holdTrembleRadianMs: [HOLD, HOLD_TREMBLE],
+  holdTilt: [HOLD, HOLD_TILT],
+  holdTiltRadianMs: [HOLD, HOLD_TILT],
+  holdCrackleAbove: [HOLD, `(raw > ${FEEL.holdCrackleAbove} ? crackle(`],
+  holdCrackleEveryMs: [
+    HOLD,
+    `crackle((ms % ${FEEL.holdCrackleEveryMs}) * 0.75,`,
+  ],
+  holdCrackleY: [HOLD, `[0, ${FEEL.holdCrackleY}], palette.spark)`],
+  chargeLasts: [CHARGE_PLAYS, `length: FEEL.charge * ${FEEL.chargeLasts},`],
+  holdWideAbove: [HOLD, `face: raw > ${FEEL.holdWideAbove} ? "wide" : "rest",`],
+  holdMostMs: [
+    HOLD_STARTS,
+    `play(game, now, ${FEEL.holdMostMs.toLocaleString("en-US").replaceAll(",", "_")}, (ms) =>`,
+  ],
+  letGoSquash: [HOLD, `squash: 1 + ${FEEL.letGoSquash} * wobble(t),`],
+  letGoWideFor: [
+    HOLD,
+    `face: reached === 3 && t < ${FEEL.letGoWideFor} ? "wide" : "rest",`,
+  ],
+  cutPull: [CUT, `charge: Math.max(0, before.charge - ${FEEL.cutPull} * f),`],
+  cutSquash: [CUT, `squash: 1 - ${FEEL.cutSquash} * f,`],
+  cutBlinkFor: [CUT, CUT_FACE],
+  cutHappyFor: [CUT, CUT_FACE],
+  trimmingsAtMs: [CUT, TRIMMINGS],
+  trimmingsY: [CUT, TRIMMINGS],
+  trimmingsSeed: [CUT, TRIMMINGS],
+  trimmingsSpeed: [CUT, `speed: ${FEEL.trimmingsSpeed},`],
+  trimmingsMs: [CUT, `life: ${FEEL.trimmingsMs},`],
+  soakFromY: [DYE, SOAKED_UP],
+  soakToY: [DYE, SOAKED_UP],
+  soakGazeFrom: [DYE, SOAKING],
+  soakGazeTo: [DYE, SOAKING],
+  soakSwell: [DYE, SOAKING],
+  soakedSquash: [DYE, `squash: 1 + ${FEEL.soakedSquash} * wobble(t - 1),`],
+  soakedBlinkUntil: [
+    DYE,
+    `face: t < ${FEEL.soakedBlinkUntil} ? "blink" : "rest",`,
+  ],
+  dyedSwell: [PULSE, DYED_SWELL],
+  dyedMs: [PULSE, DYED_SWELL],
 } as const satisfies Readonly<Record<SketchAlone, readonly [string, string]>> &
   Partial<Readonly<Record<keyof FeelTuning, readonly [string, string]>>>;
 

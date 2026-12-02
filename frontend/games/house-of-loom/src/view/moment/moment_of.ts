@@ -4,7 +4,11 @@
 
 import type { Change } from "../../rules/game/change";
 import { type Motion, type StageAtTap, stillMoment } from "./build";
+import { chargeMoment, letGoMoment } from "./dressing/charge";
 import { clingMoment } from "./dressing/cling";
+import { cutMoment } from "./dressing/cut";
+import { dyedMoment, soakMoment } from "./dressing/dye";
+import { holdMoment } from "./dressing/hold";
 import { shakeMoment } from "./dressing/shake";
 import { takeOffMoment } from "./dressing/take_off";
 import { wearMoment, wornAtOnce } from "./dressing/wear";
@@ -48,13 +52,37 @@ export function momentOf(
         ? shakeMoment(stage, feel)
         : stillMoment(stage.is, feel);
     case "dye":
-    case "cut":
+      if (motion === "less") {
+        return stillMoment(stage.is, feel);
+      }
+      return change.part === "fur" || change.part === "second"
+        ? soakMoment(stage, feel)
+        : dyedMoment(change.part, stage, feel);
     case "pattern":
+      return motion === "full"
+        ? soakMoment(stage, feel)
+        : stillMoment(stage.is, feel);
+    case "cut":
+      return motion === "full"
+        ? cutMoment(stage, feel)
+        : stillMoment(stage.is, feel);
     case "charge":
+      if (motion === "less") {
+        return stillMoment(stage.is, feel);
+      }
+      return stage.held === undefined
+        ? chargeMoment(stage, feel)
+        : letGoMoment(stage.held, stage, feel);
+    case "hold":
+      return motion === "full"
+        ? holdMoment(change.from, stage, feel)
+        : stillMoment(stage.is, feel);
+    case "letGo":
+      return stage.held === undefined || motion === "less"
+        ? stillMoment(stage.is, feel)
+        : letGoMoment(stage.held, stage, feel);
     case "backdrop":
     case "look":
-    case "hold":
-    case "letGo":
     case "hop":
     case "picture":
     case "kept":

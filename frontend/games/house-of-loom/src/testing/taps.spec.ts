@@ -18,4 +18,12 @@ describe("tapOn", () => {
   it("takes a tile where given", () => {
     expect(tapOn({}, {}, { tile: [10, 20] }).tile).toEqual([10, 20]);
   });
+
+  it("ends no hold unless given the charge one left", () => {
+    expect(tapOn({}, {}).held).toBeUndefined();
+  });
+
+  it("takes the charge a hold left where given", () => {
+    expect(tapOn({}, {}, { held: 2.4 }).held).toBe(2.4);
+  });
 });
