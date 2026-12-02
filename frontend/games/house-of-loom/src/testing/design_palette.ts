@@ -90,3 +90,17 @@ export async function dyeForDesign(
   }
   return dye;
 }
+
+/**
+ * Returns the fur of a dye in the design's own palette of a mode, as its
+ * room takes a fuzzball's fur: the dye's main color.
+ *
+ * @throws {RangeError} Where the design's palette has no such dye.
+ */
+export async function furForDesign(
+  id: DyeId,
+  mode: ColorMode,
+): Promise<unknown> {
+  const dye = await dyeForDesign(id, mode);
+  return isRecord(dye) ? dye["main"] : undefined;
+}

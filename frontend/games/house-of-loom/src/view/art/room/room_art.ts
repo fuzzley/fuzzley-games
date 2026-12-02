@@ -7,16 +7,11 @@
 
 import type { RoomThingId } from "../../../rules/catalog/room_things";
 import { type ThingDrawing, standIn } from "../drawing";
+import { WALLS_ART } from "./walls";
 
 /** The house's drawings, each room thing's in the order the catalog lists them, in a room's units at the place its spot gives it. */
 export const ROOM_ART = {
-  paint: standIn([0, 8, 84]),
-  stripes: standIn([0, 8, 84]),
-  dots: standIn([0, 8, 84]),
-  panels: standIn([0, 8, 84]),
-  woven: standIn([0, 8, 84]),
-  starsWall: standIn([0, 8, 84]),
-  tilesWall: standIn([0, 8, 84]),
+  ...WALLS_ART,
   boards: standIn([0, 145, 55]),
   checkers: standIn([0, 145, 55]),
   carpet: standIn([0, 145, 55]),

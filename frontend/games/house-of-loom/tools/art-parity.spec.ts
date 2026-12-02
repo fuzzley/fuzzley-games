@@ -9,6 +9,7 @@ import { designFiles } from "../src/testing/design_files";
 import { designPalette } from "../src/testing/design_palette";
 import { isStandIn } from "../src/view/art/drawing";
 import { THING_ART } from "../src/view/art/things";
+import { WALL, quiet } from "../src/view/colors/deepen";
 import {
   APART_LEVELS,
   type Apart,
@@ -191,6 +192,25 @@ describe("ART_PARITY_API", () => {
     expect(cape).not.toContain(cssHex(dyes.coral.main));
     expect(scarf).toContain(cssHex(dyes.coral.main));
     expect(scarf).not.toContain(cssHex(dyes.violet.main));
+  });
+
+  it("draws each room thing in the dye the design's room plan gives it", () => {
+    const palette = designPalette("dark");
+    const wallOf = (dye: "lint" | "teal"): string =>
+      cssHex(quiet(palette.dyes[dye], palette, WALL).base);
+    const drawn = (name: string): string =>
+      ART_PARITY_API.drawings.find((drawing) => drawing.name === name)?.svg ??
+      "";
+
+    const [paint, stripes] = [
+      drawn("room-walls-paint"),
+      drawn("room-walls-stripes"),
+    ];
+
+    expect(paint).toContain(wallOf("lint"));
+    expect(paint).not.toContain(wallOf("teal"));
+    expect(stripes).toContain(wallOf("teal"));
+    expect(stripes).not.toContain(wallOf("lint"));
   });
 });
 

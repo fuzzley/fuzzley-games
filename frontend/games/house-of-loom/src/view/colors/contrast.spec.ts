@@ -121,6 +121,11 @@ function lashesOnPlate(palette: ArtPalette): readonly ContrastPair[] {
 // just under 3:1 against the fur seen through them, on Blue, Green,
 // Violet, Pink and Cocoa fur and Coral under the monocle, in the light
 // palettes, where bare they keep 3.1:1 or more.
+//
+// White keeps less against the parts of a wall lighter than its base, by
+// which alone the design deepens it: in the light palettes a wall's
+// pattern and its baseboard keep 1.5 to 1.6:1 against a white thing or
+// white fur, and the Woven walls' strands 1.6 to 1.7:1.
 describe("the stage's contrast", () => {
   holdContrast(({ id, mode }) => {
     const palette = stagePalette(PALETTES.rolesIn(id, STAGE_ROLES), mode);

@@ -2,17 +2,20 @@
 // loads through Vite: each drawing the port makes, by the name of the
 // design's file in docs/fuzz-dress-up/art/svg/ that draws it, in the
 // design's dark palette, a thing worn in the dye the design's wardrobe
-// gives it, or Liana in the dark mode's own colors, which are its, and in
-// the box the design's file shows.
+// gives it and a room thing in the dye its room plan gives it, or Liana in
+// the dark mode's own colors, which are its, and in the box the design's
+// file shows.
 
 import { keysOf } from "@fz/core/records";
 import { cssHex } from "@fz/phaser/color";
 import { svgOf } from "@fz/phaser/shapes";
 import { CUT_IDS } from "../rules/catalog/cuts";
 import { type DyeId, isDyeId } from "../rules/catalog/dyes";
+import { type RoomThingId, isRoomThingId } from "../rules/catalog/room_things";
 import type { ThingId } from "../rules/catalog/wardrobe";
 import { type ThingDrawing, pictureOf } from "../view/art/drawing";
 import { LIANA_PICTURES } from "../view/art/liana";
+import { WALLS_ART } from "../view/art/room/walls";
 import { THING_ART } from "../view/art/things";
 import { CLINGER_ART } from "../view/art/wardrobe/clingers";
 import { FACE_ART } from "../view/art/wardrobe/face";
@@ -64,24 +67,29 @@ function lianaDrawings(): readonly PortDrawing[] {
 /** The design's wardrobe, whose records name the dye each thing comes in. */
 const WARDROBE = designText("art/wardrobe.mjs");
 
+/** The design's room plan, whose catalog names the dye each room thing comes in. */
+const ROOM_PLAN = designText("art/room-plan.mjs");
+
 /**
- * Returns the dye the design's wardrobe gives a thing, which its file is
- * drawn in.
+ * Returns the dye the design's wardrobe gives a thing, or its room plan a
+ * room thing, which its file is drawn in.
  *
- * @throws {RangeError} Where the wardrobe gives the thing no dye.
+ * @throws {RangeError} Where the wardrobe or the room plan gives the thing
+ *   no dye.
  */
-function designDyeOf(id: ThingId): DyeId {
-  const dye = new RegExp(`id: "${id}",[^}]*?\\bdye: "(\\w+)"`).exec(
-    WARDROBE,
-  )?.[1];
+function designDyeOf(id: ThingId | RoomThingId): DyeId {
+  const [path, text] = isRoomThingId(id)
+    ? ["art/room-plan.mjs", ROOM_PLAN]
+    : ["art/wardrobe.mjs", WARDROBE];
+  const dye = new RegExp(`id: "${id}",[^}]*?\\bdye: "(\\w+)"`).exec(text)?.[1];
   if (!isDyeId(dye)) {
-    throw new RangeError(`art/wardrobe.mjs gives ${id} no dye.`);
+    throw new RangeError(`${path} gives ${id} no dye.`);
   }
   return dye;
 }
 
-/** Returns each thing worn in a slot, as the design's file of it draws it, named by the slot: its part behind the fuzzball, then its part over it, in its own dye. */
-function wornDrawings<K extends ThingId>(
+/** Returns each thing worn in a slot, or each room thing in a spot, as the design's file of it draws it, named by the slot or by `room-` and the spot: its part behind the fuzzball, then its part over it or in its spot, in its own dye. */
+function wornDrawings<K extends ThingId | RoomThingId>(
   slot: string,
   art: Readonly<Record<K, ThingDrawing>>,
 ): readonly PortDrawing[] {
@@ -112,5 +120,6 @@ export const ART_PARITY_API: ArtParityApi = {
     ...wornDrawings("face", FACE_ART),
     ...wornDrawings("clinger", CLINGER_ART),
     ...wornDrawings("seat", SEAT_ART),
+    ...wornDrawings("room-walls", WALLS_ART),
   ],
 };

@@ -7,6 +7,7 @@ import { isRecord } from "@fz/core/json";
 import { type Painting, group, svgOf } from "@fz/phaser/shapes";
 import type { ColorMode } from "@fz/style/themes";
 import type { DyeId } from "../rules/catalog/dyes";
+import { type RoomThingId, isRoomThingId } from "../rules/catalog/room_things";
 import type { ThingId } from "../rules/catalog/wardrobe";
 import type { ArtPalette, DyeInks } from "../view/art/art_palette";
 import type { ThingDrawing } from "../view/art/drawing";
@@ -305,13 +306,13 @@ export async function designMarks(
   return marksOf(`<svg>${await designSvg(path, name, ...args)}</svg>`);
 }
 
-/** Describes the marks a thing worn draws: its part over the fuzzball, and its part behind it, none where it has no such part. */
+/** Describes the marks a thing worn or a room thing draws: its part over the fuzzball or in its spot, and its part behind the fuzzball, none where it has no such part. */
 export interface ThingMarks {
   readonly over: readonly string[];
   readonly behind: readonly string[];
 }
 
-/** Returns the marks a drawing of a thing worn draws in a dye, on a palette, as `svgOf()` writes them. */
+/** Returns the marks a drawing of a thing worn or a room thing draws in a dye, on a palette, as `svgOf()` writes them. */
 export function thingMarks(
   drawing: ThingDrawing,
   dye: DyeInks,
@@ -325,21 +326,25 @@ export function thingMarks(
 
 /**
  * Returns the marks a thing of the design's wardrobe, art/wardrobe.mjs's
- * `ITEM`, draws over the fuzzball and behind it, in a dye of the design's
+ * `ITEM`, draws over the fuzzball and behind it, or a thing of its house,
+ * art/room.mjs's `ROOM_THING`, draws in its spot, in a dye of the design's
  * own palette of a mode.
  *
- * @throws {TypeError} Where the wardrobe has no such thing, or a part of it
- *   writes no SVG.
+ * @throws {TypeError} Where the wardrobe or the house has no such thing, or
+ *   a part of it writes no SVG.
  */
 export async function designThingMarks(
-  id: ThingId,
+  id: ThingId | RoomThingId,
   dye: DyeId,
   mode: ColorMode,
 ): Promise<ThingMarks> {
-  const things = await designExport("art/wardrobe.mjs", "ITEM");
+  const [path, name] = isRoomThingId(id)
+    ? ["art/room.mjs", "ROOM_THING"]
+    : ["art/wardrobe.mjs", "ITEM"];
+  const things = await designExport(path, name);
   const thing = isRecord(things) ? things[id] : undefined;
   if (!isRecord(thing)) {
-    throw new TypeError(`docs/fuzz-dress-up/art/wardrobe.mjs has no ${id}.`);
+    throw new TypeError(`docs/fuzz-dress-up/${path} has no ${id}.`);
   }
   const inks = [await dyeForDesign(dye, mode), await paletteForDesign(mode)];
   const marks = (part: "draw" | "behind"): readonly string[] => {

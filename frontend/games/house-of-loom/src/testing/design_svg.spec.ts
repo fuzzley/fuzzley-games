@@ -1,5 +1,8 @@
+import { ROOM_THING_IDS } from "../rules/catalog/room_things";
+import { THING_IDS } from "../rules/catalog/wardrobe";
 import { standIn } from "../view/art/drawing";
 import { boxPath, disc, group, oval } from "../view/art/kit";
+import { designText } from "./design_files";
 import { designPalette } from "./design_palette";
 import {
   designMarks,
@@ -143,5 +146,22 @@ describe("designThingMarks", () => {
     const marks = await designThingMarks("scarf", "coral", "dark");
 
     expect(marks.behind).toEqual([]);
+  });
+
+  it("reads the marks a thing of the design's house draws in its spot, and none behind it", async () => {
+    const marks = await designThingMarks("paint", "lint", "dark");
+
+    expect(marks).toEqual({
+      over: marksOf(designText("art/svg/room-walls-paint.svg")),
+      behind: [],
+    });
+  });
+
+  it("reads a thing by its id alone, which no thing worn shares with a room thing", () => {
+    const rooms = new Set<string>(ROOM_THING_IDS);
+
+    const shared = THING_IDS.filter((id) => rooms.has(id));
+
+    expect(shared).toEqual([]);
   });
 });

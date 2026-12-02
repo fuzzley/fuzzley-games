@@ -1,6 +1,7 @@
 import {
   designPalette,
   dyeForDesign,
+  furForDesign,
   paletteForDesign,
 } from "./design_palette";
 
@@ -50,5 +51,13 @@ describe("dyeForDesign", () => {
     const dye = await dyeForDesign("gold", "light");
 
     expect(dye).toMatchObject({ id: "gold", main: "#cf9300" });
+  });
+});
+
+describe("furForDesign", () => {
+  it("returns the main color of the design's own dye of an id, as its room takes a fuzzball's fur", async () => {
+    const fur = await furForDesign("cotton", "light");
+
+    expect(fur).toBe("#fbfcfe");
   });
 });
