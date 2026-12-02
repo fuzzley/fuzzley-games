@@ -90,7 +90,10 @@ export class AppComponent {
   );
 
   /** Whether the house card is loading, as the player first comes to it. */
-  protected readonly houseLoading = houseOpening(() => this.houseHost());
+  protected readonly houseLoading = houseOpening(
+    () => this.houseHost(),
+    () => this.bar().nativeElement,
+  );
 
   /** Whether the settings are open. */
   protected readonly settingsOpen = signal(false);

@@ -247,6 +247,31 @@ describe("AppComponent", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("goes back to the dressing room at a tile pressed while the house card loads, putting its thing on", async () => {
+    const card = heldLoad(HouseCardComponent);
+    await renderApp({ provide: LOAD_HOUSE_CARD, useValue: card.load });
+    await userEvent.click(screen.getByRole("button", { name: "House" }));
+
+    await userEvent.click(
+      within(screen.getByRole("grid")).getByRole("button", { name: "Beanie" }),
+    );
+
+    const { place, look } = TestBed.inject(GameService).game();
+    expect([place.kind, look.hat]).toEqual(["dressingRoom", { id: "beanie" }]);
+  });
+
+  it("goes back to the dressing room at a stage's key pressed while the house card loads, playing it there", async () => {
+    const card = heldLoad(HouseCardComponent);
+    await renderApp({ provide: LOAD_HOUSE_CARD, useValue: card.load });
+    await userEvent.click(screen.getByRole("button", { name: "House" }));
+    screen.getByRole("button", { name: "Fuzzball" }).focus();
+
+    await userEvent.keyboard("c");
+
+    const { place, look } = TestBed.inject(GameService).game();
+    expect([place.kind, look.charge]).toEqual(["dressingRoom", 2]);
+  });
+
   it("opens the house card at the bar's House, once it has loaded", async () => {
     const { settle } = await renderApp();
 

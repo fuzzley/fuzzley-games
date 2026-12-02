@@ -18,9 +18,9 @@ export const HELP_FAILED_WORDS =
 
 /**
  * The keys that move along the page or only modify another, which leave How
- * to play's opening be wherever they are pressed.
+ * to play's opening, and the house card's, be wherever they are pressed.
  */
-const PASSING_KEYS: ReadonlySet<string> = new Set([
+export const PASSING_KEYS: ReadonlySet<string> = new Set([
   "Tab",
   "Shift",
   "Control",

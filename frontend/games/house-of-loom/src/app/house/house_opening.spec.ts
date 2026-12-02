@@ -1,10 +1,16 @@
-import { Component, ViewContainerRef, inject, viewChild } from "@angular/core";
+import {
+  Component,
+  type ElementRef,
+  ViewContainerRef,
+  inject,
+  viewChild,
+} from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { collectErrors } from "@fz/phaser/testing";
 import { paintRoles } from "@fz/style/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { type HeldLoad, OFFLINE, heldLoad } from "@fz/ui/testing";
-import { render, screen } from "@testing-library/angular";
+import { fireEvent, render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import type { Place } from "../../rules/game/game";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
@@ -17,25 +23,33 @@ import { LOAD_HOUSE_CARD } from "./load_house_card";
 /** The dressing room, the neck's shelf open, where a spec opens the card. */
 const NECKS: Place = { kind: "dressingRoom", part: "neck" };
 
-/** Stands in for the page: House, busy while the card loads, and the place the card goes. */
+/** Stands in for the page: the bar, with House, busy while the card loads, and Sound; a shelf outside it; and the place the card goes. */
 @Component({
   template: `
-    <button
-      type="button"
-      [attr.aria-busy]="loading() || null"
-      (click)="house()"
-    >
-      House
-    </button>
+    <header #bar>
+      <button
+        type="button"
+        [attr.aria-busy]="loading() || null"
+        (click)="house()"
+      >
+        House
+      </button>
+      <button type="button">Sound</button>
+    </header>
+    <button type="button">Beanie</button>
     <ng-container #houseHost />
   `,
 })
 class HousePageComponent {
   private readonly game = inject(GameService);
+  private readonly bar = viewChild.required<ElementRef<HTMLElement>>("bar");
   private readonly houseHost = viewChild.required("houseHost", {
     read: ViewContainerRef,
   });
-  protected readonly loading = houseOpening(() => this.houseHost());
+  protected readonly loading = houseOpening(
+    () => this.houseHost(),
+    () => this.bar().nativeElement,
+  );
 
   /** Opens the house card, as the bar's House does. */
   protected house(): void {
@@ -132,6 +146,98 @@ describe("houseOpening", () => {
     await settle();
 
     expect(openCard()).toBeVisible();
+  });
+
+  describe("while the card loads", () => {
+    /** Renders the page in the dressing room, the necks' shelf open, and opens the card, its chunk held. */
+    async function loadingCard(): Promise<RenderedPage> {
+      const page = await renderPage();
+      const game = TestBed.inject(GameService);
+      game.takeUp({ ...game.game(), place: NECKS });
+      await userEvent.click(house());
+      return page;
+    }
+
+    /** Returns where the player is. */
+    function place(): Place {
+      return TestBed.inject(GameService).game().place;
+    }
+
+    it("goes back where it was opened at Escape", async () => {
+      await loadingCard();
+
+      await userEvent.keyboard("{Escape}");
+
+      expect([place(), house().getAttribute("aria-busy")]).toEqual([
+        NECKS,
+        null,
+      ]);
+    });
+
+    it("goes back where it was opened at a press outside the bar", async () => {
+      await loadingCard();
+
+      fireEvent.pointerDown(screen.getByRole("button", { name: "Beanie" }));
+
+      expect(place()).toEqual(NECKS);
+    });
+
+    it("goes back where it was opened at a key pressed outside the bar", async () => {
+      await loadingCard();
+      screen.getByRole("button", { name: "Beanie" }).focus();
+
+      await userEvent.keyboard("z");
+
+      expect(place()).toEqual(NECKS);
+    });
+
+    it.each([
+      [
+        "a press in the bar",
+        () => userEvent.click(screen.getByRole("button", { name: "Sound" })),
+      ],
+      ["a key pressed in the bar", () => userEvent.keyboard("{Enter}")],
+      ["Tab", () => userEvent.tab()],
+    ])("stays at the card at %s", async (_, press) => {
+      await loadingCard();
+
+      await press();
+
+      expect(place().kind).toBe("houseCard");
+    });
+
+    it("opens no card over where the player went back to, once it has loaded", async () => {
+      const { card, settle } = await loadingCard();
+      await userEvent.keyboard("{Escape}");
+
+      card.arrive();
+      await settle();
+
+      expect(openCard()).toBeNull();
+    });
+
+    it("opens the card it went on loading at once at the next House", async () => {
+      const { card, settle } = await loadingCard();
+      await userEvent.keyboard("{Escape}");
+      card.arrive();
+      await settle();
+
+      await userEvent.click(house());
+      await settle();
+
+      expect(openCard()).toBeVisible();
+    });
+
+    it("says nothing of a load that failed once the player went back", async () => {
+      collectErrors();
+      const { card, settle } = await loadingCard();
+      await userEvent.keyboard("{Escape}");
+
+      card.fail();
+      await settle();
+
+      expect(TestBed.inject(AnnouncerService).message()).toBe("");
+    });
   });
 
   describe("where the card can't be loaded", () => {

@@ -1,6 +1,6 @@
 // The house card's half of the game's rules: the card opened over where the
 // player is, from House in the bar; closed, back where it was opened, or
-// gone back from where it couldn't be shown; and its Dressing room gone to, which ends any visit in play and begins the
+// gone back from before it was shown; and its Dressing room gone to, which ends any visit in play and begins the
 // look's Undo afresh, as the design's act() has it. A room on the card is
 // the rooms' half's, and the front door the visits'.
 
@@ -15,7 +15,7 @@ export type HouseTap =
   | { readonly kind: "house" }
   /** Close on the house card, or Esc, which goes back where it was opened. */
   | { readonly kind: "close" }
-  /** The house card that couldn't be shown, which goes back where it was opened, Liana's news of a gift kept for the next time it shows. */
+  /** The house card not shown, as it couldn't be loaded or the player left while it loaded, which goes back where it was opened, Liana's news of a gift kept for the next time it shows. */
   | { readonly kind: "unshown" }
   /** The house card's Dressing room. */
   | { readonly kind: "dressingRoom" };
