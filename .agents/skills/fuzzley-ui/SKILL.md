@@ -215,7 +215,16 @@ draws is its own, so the library has no scene. A dress-up game passes
 `layered: ["@fz/dress-up"]` to `phaserGameLayers()`, as a wall game passes
 `@fz/brick-wall`. It is for the parts of one dress-up game to share, such
 as its dressing room and its rooms, where the other libraries are for
-several apps. It holds no entry yet.
+several apps. Each piece that names a game's things or slots is generic
+over its ids.
+
+| You need                                                            | Use                                                                                                                 |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| A thing of a catalog: its id, name, slot and the dye it comes in    | `ThingOf<T, S, D>` from `@fz/dress-up/rules/slots`, which a game's record of a thing extends                        |
+| A thing put in a slot, with the dye it was given where not its own  | `Placed<T, D>` from `@fz/dress-up/rules/slots`, which a game extends with what it keeps of a thing, such as a light |
+| Which slots must always hold something                              | `SlotRules<S>` from `@fz/dress-up/rules/slots`, each slot's `must`                                                  |
+| A visit judged: which of its 3 wishes are granted, and its stars    | `Judged` from `@fz/dress-up/rules/wishes`, over `Wishes<T>` (3 of anything, in order) and `Stars`                   |
+| What one tap did to a visit's wishes, and whether the visitor minds | `WishTurn` from `@fz/dress-up/rules/wishes`: `ticked` and `unticked`, each a `WishIndex`, and `minded`              |
 
 ### Drawn with Phaser: `@fz/phaser`
 

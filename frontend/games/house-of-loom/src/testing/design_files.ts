@@ -1,0 +1,54 @@
+// The design's files under docs/fuzz-dress-up/, which specs hold the game
+// to.
+
+import { isRecord } from "@fz/core/json";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+/** The design's folder, from the repository's root. */
+const DESIGN = join(import.meta.dirname, "../../../../../docs/fuzz-dress-up");
+
+/** Returns the text of a file of the design's, by its path under docs/fuzz-dress-up/. */
+export function designText(path: string): string {
+  return readFileSync(join(DESIGN, path), "utf8");
+}
+
+/** Returns a JSON file of the design's, by its path under docs/fuzz-dress-up/, as it reads. */
+export function designJson(path: string): unknown {
+  return JSON.parse(designText(path));
+}
+
+/**
+ * Returns the part of a file of the design's from the first line that
+ * starts with `from`, up to the next that starts with `to`, so a spec reads
+ * one list or one function of it.
+ *
+ * @throws {RangeError} Where the file holds no such line, so a spec whose
+ *   design moved fails rather than reading nothing.
+ */
+export function designPart(path: string, from: string, to: string): string {
+  const lines = designText(path).split("\n");
+  const start = lines.findIndex((line) => line.startsWith(from));
+  const end = lines.findIndex(
+    (line, index) => index > start && line.startsWith(to),
+  );
+  if (start < 0 || end < 0) {
+    throw new RangeError(
+      `docs/fuzz-dress-up/${path} has no lines from "${from}" to "${to}".`,
+    );
+  }
+  return lines.slice(start, end + 1).join("\n");
+}
+
+/** Returns every id a part of the design's names, as `id: "…"`, in its order. */
+export function idsIn(part: string): readonly string[] {
+  return [...part.matchAll(/\bid: "([^"]+)"/g)].map((match) => match[1] ?? "");
+}
+
+/** Returns the names of the design's sounds, in the order its sprite holds them. */
+export function designSounds(): readonly string[] {
+  const sprite = designJson("sound/sprite.json");
+  return isRecord(sprite) && isRecord(sprite["sounds"])
+    ? Object.keys(sprite["sounds"])
+    : [];
+}
