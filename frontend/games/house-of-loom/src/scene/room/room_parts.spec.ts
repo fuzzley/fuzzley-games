@@ -2,6 +2,7 @@ import { paintCommands } from "@fz/phaser/paint";
 import type { PaintCommand } from "@fz/phaser/shapes";
 import { canvasTexture } from "@fz/phaser/testing";
 import type { GameObjects } from "phaser";
+import type { DyeId } from "../../rules/catalog/dyes";
 import { ROOM_THINGS } from "../../rules/catalog/room_things";
 import { SPOT_IDS } from "../../rules/catalog/spots";
 import type { Decor } from "../../rules/house/decor";
@@ -30,7 +31,9 @@ import type { Moment } from "../../view/moment/moment";
 import { momentOf } from "../../view/moment/moment_of";
 import { inksOf } from "../../view/stage/room_inks";
 import { IN_ROOM, ON_STAGE } from "../../view/stage/stage_layout";
+import type { OnStage } from "../../view/stage/stage_view";
 import { type Fitted, fitted } from "../textures";
+import { ROOM_TEXTURES } from "./room_parts";
 
 /** The fuzzball hopping at a tap on it. */
 const HOP = momentFrom({ kind: "hop" }, {}, {});
@@ -543,6 +546,91 @@ describe("a room on the stage", () => {
         image.y,
         image.angle,
       ]).toEqual([true, 0, 0, 0]);
+    });
+  });
+
+  describe("as the backdrop behind a dressed fuzzball", () => {
+    /** A parlor of Cotton white walls, its hanging lamp lit. */
+    const PARLOR: Decor = decorOf({
+      walls: { id: "paint", dye: "cotton" },
+      floor: "boards",
+      big: "sofa",
+      above: { id: "pendant", lit: true },
+    });
+
+    /** The house, its parlor decorated as {@link PARLOR}. */
+    const HOUSE = { ...PLAIN_HOUSE, parlor: PARLOR };
+
+    /** A dressed look standing in the parlor, its fur dyed as given. */
+    function dressedIn(dye: DyeId = "blue"): OnStage {
+      return lookOn({ hat: "beanie", dye, backdrop: "room:parlor" }, HOUSE);
+    }
+
+    it("draws the room as the house keeps it, its lamp lit", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = dressedIn();
+      });
+
+      const { things, lights } = stage.scene.room;
+      expect(behindOf(stage)).toEqual([
+        things.walls.image,
+        things.floor.image,
+        lights.above.image,
+        things.above.image,
+        things.big.image,
+      ]);
+    });
+
+    it("stands the fuzzball at 80% before it, on the stage's ground", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = dressedIn();
+      });
+
+      const { stage: square, unit } = stage.shell.view().layout;
+      const doll = stage.scene.layers.shadow;
+      expect([
+        doll.scaleX / unit,
+        (doll.y - square.y - square.height / 2) / unit,
+      ]).toEqual([
+        expect.closeTo(ON_STAGE.scale),
+        expect.closeTo(
+          ON_STAGE.ground +
+            ON_STAGE.scale * (ON_STAGE.standing - ON_STAGE.ground),
+        ),
+      ]);
+    });
+
+    it("paints its walls a tone deeper in a light palette behind the fuzzball's pale fur", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = dressedIn("cotton");
+      });
+
+      const deeper = viewedWalls(stage, PARLOR);
+      expect({
+        deepened: deeper !== stage.shell.colors.dyes.cotton,
+        inks: wallInks(stage),
+      }).toEqual({ deepened: true, inks: paintInks(stage, deeper) });
+    });
+
+    it("paints none of the room again as Dress up stands the fuzzball before it", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = {
+          kind: "room",
+          room: "parlor",
+          decor: PARLOR,
+          look: lookOf({ hat: "beanie" }),
+        };
+      });
+      const paint = vi.spyOn(stage.scene.partTextures, "paint");
+
+      stage.shell.shown = dressedIn();
+      stage.run.advance(16);
+
+      expect(
+        paint.mock.calls
+          .map(([name]) => name)
+          .filter((name) => name.startsWith(ROOM_TEXTURES)),
+      ).toEqual([]);
     });
   });
 });

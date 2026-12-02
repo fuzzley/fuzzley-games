@@ -1,6 +1,17 @@
+import { imagesShown } from "../testing/images_shown";
 import type { ShortLook } from "../testing/looks";
-import { lookOn, momentFrom, roomOn, startStage } from "../testing/scene_shell";
+import { type ShortDecor, answerOf, decorOf } from "../testing/rooms";
+import {
+  PLAIN_HOUSE,
+  lookOn,
+  momentFrom,
+  roomOn,
+  startStage,
+} from "../testing/scene_shell";
+import { tapIn } from "../testing/taps";
+import { FEEL } from "../view/moment/feel";
 import type { Moment } from "../view/moment/moment";
+import { momentOf } from "../view/moment/moment_of";
 import { MOCK_STAGES } from "../view/stage/stage_layout";
 import { TEXTURE_BUDGET } from "./textures";
 
@@ -54,6 +65,33 @@ const FLOWN: Moment = {
   ],
 };
 
+/** A room with a thing in every spot, its two lamps lit and a starry mirror on its wall. */
+const FILLED: ShortDecor = {
+  walls: "stripes",
+  floor: "boards",
+  window: "roundWindow",
+  hanging: "mirror",
+  above: { id: "pendant", lit: true },
+  rug: "roundRug",
+  big: "sofa",
+  corner: { id: "floorLamp", lit: true },
+};
+
+/** The mirror in that room answering a tap, its stars popping. */
+const STARS: Moment = momentOf(
+  {
+    kind: "answer",
+    room: "parlor",
+    spot: "hanging",
+    thing: "mirror",
+    answer: answerOf("mirror"),
+    lit: undefined,
+  },
+  tapIn(FILLED, FILLED, DRESSED),
+  FEEL,
+  "full",
+);
+
 describe("the stage's textures", () => {
   it.each([
     ["a look wearing everything on its backdrop", lookOn(DRESSED), null],
@@ -80,6 +118,14 @@ describe("the stage's textures", () => {
       ),
       null,
     ],
+    [
+      "a look wearing everything before a room of the house with every spot filled, its lamps lit",
+      lookOn(
+        { ...DRESSED, backdrop: "room:parlor" },
+        { ...PLAIN_HOUSE, parlor: decorOf(FILLED) },
+      ),
+      null,
+    ],
   ])(
     "keep to the budget at the wide mock at 3 device pixels a CSS pixel, for %s",
     async (_, shown, playing) => {
@@ -94,4 +140,24 @@ describe("the stage's textures", () => {
       ]);
     },
   );
+
+  it("keep to the budget at the wide mock at 3 device pixels a CSS pixel, for a look wearing everything in a room with every spot filled, its lamps lit, as a starry thing's stars pop", async () => {
+    const { scene, run } = await startStage((shell) => {
+      shell.shown = roomOn("parlor", FILLED, DRESSED);
+      shell.playing = STARS;
+    }, WIDE_AT_3);
+
+    run.advance(FEEL.starsGapMs * 3 + 16);
+
+    const { count, pixels } = scene.partTextures;
+    expect([
+      imagesShown(scene.layers.roomEffects).length > 0,
+      count,
+      pixels,
+    ]).toEqual([
+      true,
+      expect.toSatisfy((held: number) => held <= TEXTURE_BUDGET.count),
+      expect.toSatisfy((held: number) => held <= TEXTURE_BUDGET.pixels),
+    ]);
+  });
 });
