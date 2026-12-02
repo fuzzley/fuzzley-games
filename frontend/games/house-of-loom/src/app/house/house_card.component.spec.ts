@@ -159,6 +159,20 @@ describe("HouseCardComponent", () => {
     });
   });
 
+  it("draws the house's cutaway behind its tiles, in the palette in use, as an image of its own", async () => {
+    const { kit } = await renderCard();
+
+    const cutaway =
+      card().querySelector<HTMLElement>(".house")?.style.backgroundImage;
+    expect({
+      image: cutaway?.startsWith('url("data:image/svg+xml,'),
+      cutaway,
+    }).toEqual({
+      image: true,
+      cutaway: kit.HOUSE_CARD.cutaway(paletteOf(kit)),
+    });
+  });
+
   it("marks the room it was opened over as where the player is", async () => {
     await renderCard(PARLOR);
 

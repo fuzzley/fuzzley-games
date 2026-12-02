@@ -78,10 +78,10 @@ function roomTileImageOf(...drawn: Parameters<typeof roomTilePicture>): string {
 /**
  * The house card's parts (C15, C24): where it lays its places' tiles in its
  * cutaway and the stars on the door's mat; its pictures as images'
- * addresses, `svgOf()` of the view's drawings, each room's and the
- * dressing room's once the house's drawings have arrived, or null for a
- * fuzzball dressed in a room before; Liana glad; and the thread it is sewn
- * in, her berry.
+ * addresses, `svgOf()` of the view's drawings, the cutaway's as the CSS
+ * image its background takes, each room's and the dressing room's once
+ * the house's drawings have arrived, or null for a fuzzball dressed in a
+ * room before; Liana glad; and the thread it is sewn in, her berry.
  */
 const HOUSE_CARD = {
   box: CUTAWAY_BOX,
@@ -90,7 +90,7 @@ const HOUSE_CARD = {
   rounding: TILE_ROUNDING,
   nameReach: NAME_REACH,
   mat: MAT_ON_DOOR,
-  cutaway: (palette: ArtPalette): string => imageOf(cutawayPicture(palette)),
+  cutaway: (palette: ArtPalette): string => cssImageOf(cutawayPicture(palette)),
   room: (...drawn: Parameters<typeof roomPicture>): string =>
     imageOf(roomPicture(...drawn)),
   dressed: (...drawn: Parameters<typeof dressedPicture>): string | null => {

@@ -45,11 +45,7 @@
             </button>
           } @else {
             <!-- The front door, which opens no card yet: its picture alone. -->
-            <div
-              class="place"
-              [style]="place.style"
-              [attr.aria-current]="place.current"
-            >
+            <div class="place" [style]="place.style">
               <span class="picture">
                 @if (place.picture; as picture) {
                   <img [src]="picture" alt="" />

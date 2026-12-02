@@ -164,7 +164,7 @@ export class HouseCardComponent {
     const palette = this.palette();
     if (!this.open() || kit === null || palette === null) return null;
     return {
-      cutaway: `url("${kit.HOUSE_CARD.cutaway(palette)}")`,
+      cutaway: kit.HOUSE_CARD.cutaway(palette),
       liana: kit.HOUSE_CARD.liana(this.theme.mode()),
       places: {
         ...recordOf(ROOM_IDS, (room) => this.rooms[room]()),
@@ -213,7 +213,7 @@ export class HouseCardComponent {
 
   /** Closes the card, back where it was opened. */
   protected close(): void {
-    this.game.play({ kind: "close" });
+    this.game.play(CLOSE);
   }
 
   /** Returns each place's tile as the card shows it. */
