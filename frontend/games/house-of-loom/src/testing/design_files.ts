@@ -46,6 +46,20 @@ export function designVisit(
     : undefined;
 }
 
+/** Returns every visit of a list in the design's requests/, as its files write them, in order: its requests through its sets in turn, or its guests. */
+export function designVisits(
+  list: "requests" | "guests",
+): readonly Readonly<Record<string, unknown>>[] {
+  const file = list === "requests" ? /^set-.*\.json$/ : /^guests\.json$/;
+  return designFiles("requests")
+    .filter((name) => file.test(name))
+    .flatMap((name) => {
+      const json = designJson(`requests/${name}`);
+      const visits = isRecord(json) ? json[list] : undefined;
+      return isListOf(visits, isRecord) ? visits : [];
+    });
+}
+
 /**
  * Returns the part of a file of the design's from the first line that
  * starts with `from`, up to the next that starts with `to`, so a spec reads

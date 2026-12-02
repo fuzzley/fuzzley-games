@@ -1,5 +1,5 @@
 import { designPart, idsIn } from "../../testing/design_files";
-import { SLOT_IDS, WORN_SLOTS } from "./slots";
+import { SLOT_IDS, WORN_SLOTS, isWornSlot } from "./slots";
 
 /** The fur's shelf and its parts on the sketch's shelves, each the fur's slot. */
 const FUR_PARTS = new Set(["fur", "cut", "color", "pattern", "static"]);
@@ -35,4 +35,17 @@ describe("WORN_SLOTS", () => {
       [...sketch.matchAll(/"(\w+)"/g)].map(([, slot]) => slot),
     );
   });
+});
+
+describe("isWornSlot", () => {
+  it.each(WORN_SLOTS)("takes %s", (slot) => {
+    expect(isWornSlot(slot)).toBe(true);
+  });
+
+  it.each(["clingers", "fur", "backdrop", "Hat", "", 1, null])(
+    "refuses %j",
+    (value) => {
+      expect(isWornSlot(value)).toBe(false);
+    },
+  );
 });

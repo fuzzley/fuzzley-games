@@ -8,6 +8,7 @@ import {
   designSounds,
   designView,
   designVisit,
+  designVisits,
   idsIn,
 } from "./design_files";
 
@@ -109,6 +110,24 @@ describe("designVisit", () => {
 
   it("returns none for an id the list doesn't hold", () => {
     expect(designVisit("guests", "guests", "nobody")).toBeUndefined();
+  });
+});
+
+describe("designVisits", () => {
+  it("returns the design's 36 requests, through its sets in turn", () => {
+    const visits = designVisits("requests");
+
+    expect([visits.length, visits[0]?.["id"], visits[35]?.["id"]]).toEqual([
+      36,
+      "first-customer",
+      "the-fuzz-ball",
+    ]);
+  });
+
+  it("returns the design's 6 guests", () => {
+    const visits = designVisits("guests");
+
+    expect([visits.length, visits[0]?.["id"]]).toEqual([6, "first-guest"]);
   });
 });
 
