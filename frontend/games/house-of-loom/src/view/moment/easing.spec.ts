@@ -5,6 +5,7 @@ import {
   CLING_WOBBLE_SWINGS,
   WOBBLE_SWINGS,
   eased,
+  hopArc,
 } from "./easing";
 
 /** The sketch's motion, whose easings these are. */
@@ -76,5 +77,16 @@ describe("eased", () => {
     expect(SKETCH).toContain(
       `export function settle(t, swings = ${String(SETTLE_SWINGS)}) {`,
     );
+  });
+});
+
+describe("hopArc", () => {
+  it.each([
+    [0, 0],
+    [0.25, 7.5],
+    [0.5, 10],
+    [1, 0],
+  ])("lifts a hop 10 high, %f of the way through, %f", (done, lift) => {
+    expect(hopArc(done, 10)).toBeCloseTo(lift, 12);
   });
 });

@@ -1,6 +1,7 @@
 // The sketch's easings: how far through its way a key has moved its number
 // a share through its time, as the design's motion.mjs moves each, its in,
-// out and in-and-out curves cubic.
+// out and in-and-out curves cubic; and how high a hop lifts, as its hops
+// rise and fall.
 
 import { easeOutCubic } from "@fz/core/math";
 import { wobbleAt, settleAt } from "@fz/core/motion";
@@ -30,4 +31,9 @@ const EASE: Readonly<Record<Easing, (done: number) => number>> = {
 /** Returns how far through its way an easing has moved a number a share through its time, from 0 to 1. */
 export function eased(easing: Easing, done: number): number {
   return EASE[easing](done);
+}
+
+/** Returns how high a hop has lifted something a share through its time, as the sketch's hops rise: up to `high` halfway, and down again. */
+export function hopArc(done: number, high: number): number {
+  return high * 4 * done * (1 - done);
 }

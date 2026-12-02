@@ -13,6 +13,7 @@
 
 import type { Change } from "../../../rules/game/change";
 import { MomentDraft, type StageAtTap } from "../build";
+import { hopArc } from "../easing";
 import type { FeelTuning } from "../feel";
 import type { CardShown, Moment } from "../moment";
 
@@ -107,7 +108,7 @@ function hoppedAt(
       across -= hop.far;
     } else if (t >= 0) {
       across -= hop.far * t;
-      lift = hop.high * 4 * t * (1 - t);
+      lift = hopArc(t, hop.high);
     }
     startMs += hop.ms;
   }

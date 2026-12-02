@@ -11,7 +11,7 @@ import { lerp } from "@fz/core/math";
 import { itemAt } from "@fz/core/records";
 import type { Judged } from "@fz/dress-up/rules/wishes";
 import type { SoundName } from "../../sounds/sounds";
-import { eased } from "../easing";
+import { eased, hopArc } from "../easing";
 import type { FeelTuning } from "../feel";
 import type { Motion } from "../less_motion";
 import type { Moment } from "../moment";
@@ -77,7 +77,7 @@ function cheer(
   const from = yAt(moment, hopsAt);
   draft.body.of("y").trace(hopsAt, landsAt, (ms) => {
     const t = (ms - hopsAt) / feel.hopMs;
-    return lerp(from, 0, t) - feel.hopHeight * 4 * t * (1 - t);
+    return lerp(from, 0, t) - hopArc(t, feel.hopHeight);
   });
   draft.effect({
     kind: "ring",

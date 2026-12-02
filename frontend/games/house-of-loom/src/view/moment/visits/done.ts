@@ -12,7 +12,7 @@ import type { DyeId } from "../../../rules/catalog/dyes";
 import type { Change } from "../../../rules/game/change";
 import type { SoundName } from "../../sounds/sounds";
 import { MomentDraft, type StageAtTap } from "../build";
-import { eased } from "../easing";
+import { eased, hopArc } from "../easing";
 import { EVERY_WAY } from "../dressing/places";
 import type { FeelTuning } from "../feel";
 import type { CardShown, Moment } from "../moment";
@@ -65,7 +65,7 @@ export function doneMoment(
     );
   draft.body.of("y").trace(jumpsAt, landsAt, (ms) => {
     const t = (ms - jumpsAt) / feel.jumpMs;
-    return -feel.jumpHeight * 4 * t * (1 - t);
+    return -hopArc(t, feel.jumpHeight);
   });
   if (stars > 0) {
     flingFluff(draft, stars, feel);
