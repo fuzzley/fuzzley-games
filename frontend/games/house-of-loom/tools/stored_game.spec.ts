@@ -7,9 +7,12 @@ import { readProgress } from "../src/rules/visits/saved_progress";
 import { keptGame } from "../src/testing/kept_game";
 import { lookOf } from "../src/testing/looks";
 import {
+  AT_FRONT_DOOR,
   AT_HOUSE,
+  BEANIE_ON,
   DRESSED,
   IN_PARLOR,
+  IN_REQUEST,
   PROGRESS_KEY,
   SAVED_GAME_KEY,
   loadKeptGame,
@@ -110,6 +113,42 @@ describe("AT_HOUSE", () => {
   it("opens the house card over the dressing room", () => {
     expect(takenUp(AT_HOUSE).place).toEqual({
       kind: "houseCard",
+      over: { kind: "dressingRoom", part: "hat" },
+    });
+  });
+});
+
+describe("IN_REQUEST", () => {
+  it("has request 21 in play in the dressing room, the hats' shelf open", () => {
+    const { place, visit } = takenUp(IN_REQUEST);
+
+    expect({ place, visit: visit?.visit }).toEqual({
+      place: { kind: "dressingRoom", part: "hat" },
+      visit: "request:guess-what-i-like",
+    });
+  });
+});
+
+describe("BEANIE_ON", () => {
+  it("has request 21 in play, its hat granted with a beanie and no star given yet", () => {
+    const { look, visit, progress } = takenUp(BEANIE_ON);
+
+    expect({
+      hat: look.hat,
+      visit: visit?.visit,
+      stars: progress.stars["request:guess-what-i-like"],
+    }).toEqual({
+      hat: { id: "beanie" },
+      visit: "request:guess-what-i-like",
+      stars: undefined,
+    });
+  });
+});
+
+describe("AT_FRONT_DOOR", () => {
+  it("opens the front door's card from the house card over the dressing room", () => {
+    expect(takenUp(AT_FRONT_DOOR).place).toEqual({
+      kind: "frontDoor",
       over: { kind: "dressingRoom", part: "hat" },
     });
   });

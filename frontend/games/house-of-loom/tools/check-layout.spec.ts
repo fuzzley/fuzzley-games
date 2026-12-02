@@ -44,6 +44,12 @@ interface Laid {
   readonly tabWords: readonly (readonly [word: Box, runs: Box])[];
   /** The house card, where it is open. */
   readonly card: HouseLaid | null;
+  /** Done on the top panel, where a request is in play. */
+  readonly done: Box | null;
+  /** A visit's sheet, where one is open. */
+  readonly sheet: Box | null;
+  /** The front door's card, where it is open, and its visits' tiles. */
+  readonly door: { readonly card: Box; readonly visits: readonly Box[] } | null;
 }
 
 /** Describes the house card open, as the inspection reads it. */
@@ -100,7 +106,16 @@ const LAID: Laid = {
   spots: [],
   tabWords: [],
   card: null,
+  done: null,
+  sheet: null,
+  door: null,
 };
+
+/** The front door's card open, whole in the window, a row of tiles 25 CSS px across and 52 down, as 9 in a row leave on the smallest phone. */
+const DOOR = {
+  card: [20, 100, 350, 600],
+  visits: row(9, [36, 220, 25, 52], 29),
+} as const;
 
 /** The house card open on the design's phone: whole in the window, a tile for the parlor and the kitchen whole on its cutaway, their names whole. */
 const CARD: HouseLaid = {
@@ -192,7 +207,7 @@ function lay(laid: Laid): void {
   const words = ["Fur", "Face", "Hats", "Glasses", "Neck", "Clingers", "Scene"];
   document.body.innerHTML = `
     <fz-game-bar>${laid.buttons.map(() => laid.button).join("")}</fz-game-bar>
-    <app-panel></app-panel>
+    <app-panel>${laid.done === null ? "" : '<div class="side"><button class="fz-button">Done</button></div>'}</app-panel>
     <app-stage>
       <fz-phaser-canvas>
         <canvas width="${String(laid.pixels[0])}" height="${String(laid.pixels[1])}"></canvas>
@@ -216,7 +231,15 @@ function lay(laid: Laid): void {
               ${laid.card.places.map((_, i) => `<button class="place"><span class="name">${PLACE_NAMES[i] ?? ""}</span></button>`).join("")}
             </div></div></div></dialog>`
       }
-    </app-house-card>`;
+    </app-house-card>
+    ${laid.sheet === null ? "" : '<app-visit-result-sheet><dialog open><div class="sheet"></div></dialog></app-visit-result-sheet>'}
+    ${
+      laid.door === null
+        ? ""
+        : `<app-front-door><dialog open><div class="card">
+            ${laid.door.visits.map((_, i) => `<button class="visit">Request ${String(i + 1)}</button>`).join("")}
+          </div></dialog></app-front-door>`
+    }`;
   const pairs: [string, readonly Box[]][] = [
     ["fz-game-bar button", laid.buttons],
     ["fz-game-bar", [laid.bar]],
@@ -237,6 +260,10 @@ function lay(laid: Laid): void {
     ["app-house-card .sewn", laid.card === null ? [] : [laid.card.sewn]],
     ["app-house-card .place", laid.card?.places.map(({ tile }) => tile) ?? []],
     ["app-house-card .name", laid.card?.places.map(({ name }) => name) ?? []],
+    ["app-panel .side .fz-button", laid.done === null ? [] : [laid.done]],
+    ["dialog[open] .sheet", laid.sheet === null ? [] : [laid.sheet]],
+    ["app-front-door .card", laid.door === null ? [] : [laid.door.card]],
+    ["app-front-door .visit", laid.door?.visits ?? []],
   ];
   for (const [selector, boxes] of pairs) {
     document.querySelectorAll(selector).forEach((element, index) => {
@@ -440,6 +467,61 @@ describe("inspectPage", () => {
     ).toEqual([said]);
   });
 
+  it("finds nothing wrong with Done whole on the top panel", () => {
+    expect(inspected({ done: [290, 24, 76, 44] })).toEqual([]);
+  });
+
+  it("says Done off the top panel, as where a request's words push it", () => {
+    expect(inspected({ done: [290, 110, 76, 44] })).toEqual([
+      "Done, 76 by 44 CSS px at 290, 110, lies off the top panel.",
+    ]);
+  });
+
+  it("finds nothing wrong with a visit's sheet whole in the window", () => {
+    expect(inspected({ sheet: [20, 380, 350, 440] })).toEqual([]);
+  });
+
+  it("says a visit's sheet that runs out of the window", () => {
+    expect(inspected({ sheet: [20, 380, 350, 480] })).toEqual([
+      "The visit's sheet, 350 by 480 CSS px at 20, 380, runs out of the window.",
+    ]);
+  });
+
+  it("finds nothing wrong with the front door's card whole in the window, its tiles 25 CSS px across", () => {
+    expect(inspected({ door: DOOR })).toEqual([]);
+  });
+
+  it("says the front door's card that runs out of the window", () => {
+    expect(
+      inspected({
+        door: { ...DOOR, card: [20, 100, 350, 760] },
+      }),
+    ).toEqual([
+      "The front door's card, 350 by 760 CSS px at 20, 100, runs out of the window.",
+    ]);
+  });
+
+  it("says a visit's tile that runs past the front door's card, as where 9 don't fit across it", () => {
+    expect(
+      inspected({ door: { ...DOOR, visits: [[360, 220, 25, 52]] } }),
+    ).toEqual([
+      "The Request 1 tile, 25 by 52 CSS px at 360, 220, runs past the front door's card.",
+    ]);
+  });
+
+  it.each<[string, Box]>([
+    ["under 24 CSS px across", [36, 220, 23, 52]],
+    ["under 44 CSS px down", [36, 220, 25, 43]],
+  ])("says a visit's tile %s", (_, tile) => {
+    expect(
+      inspected({
+        door: { ...DOOR, visits: [tile] },
+      }),
+    ).toEqual([
+      `The Request 1 tile is ${String(tile[2])} by ${String(tile[3])} CSS px, under 24 across or 44 down.`,
+    ]);
+  });
+
   it("leaves a button out of sight be, as in a closed dialog", () => {
     expect(inspected({ buttons: [[0, 0, 0, 0]] })).toEqual([]);
   });
@@ -563,6 +645,8 @@ describe("takeUp", () => {
   );
 
   afterEach(() => {
+    vi.useRealTimers();
+    document.body.innerHTML = "";
     if (getContext) {
       Object.defineProperty(
         HTMLCanvasElement.prototype,
@@ -588,6 +672,40 @@ describe("takeUp", () => {
       progress: "[]",
       shelf: { tab: "Clingers", swatches: true },
     });
+  });
+
+  /** Has the page show Done, and returns how often it has been pressed. */
+  function pressesOfDone(): () => number {
+    vi.useFakeTimers();
+    document.body.innerHTML = '<button id="done">Done</button>';
+    let pressed = 0;
+    document.querySelector("#done")?.addEventListener("click", () => {
+      pressed++;
+    });
+    return () => pressed;
+  }
+
+  /** What the specs press: Done, once the stage is drawn. */
+  const DONE_ONCE_DRAWN = { button: "#done", once: "#drawn" } as const;
+
+  it("presses no button given before the page shows what it waits for", () => {
+    const presses = pressesOfDone();
+
+    takeUp({}, { tab: "Hats", swatches: false }, DONE_ONCE_DRAWN);
+    vi.advanceTimersByTime(1000);
+
+    expect(presses()).toBe(0);
+  });
+
+  it("presses the button given once, once the page shows later what it waits for", () => {
+    const presses = pressesOfDone();
+    takeUp({}, { tab: "Hats", swatches: false }, DONE_ONCE_DRAWN);
+    vi.advanceTimersByTime(300);
+    document.body.insertAdjacentHTML("beforeend", '<div id="drawn"></div>');
+
+    vi.advanceTimersByTime(1000);
+
+    expect(presses()).toBe(1);
   });
 
   it("has a canvas drawn with WebGL keep what it drew, and leaves any other's options as they were", () => {

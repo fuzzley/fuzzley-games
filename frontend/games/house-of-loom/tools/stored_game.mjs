@@ -3,7 +3,9 @@
  * through `src/testing/kept_game.ts`, as the game stores one, and the
  * dressed fuzzball they both show. `check-layout.mjs` checks the layout over
  * it, and `capture-screenshots.mjs` shows it. The layout check alone checks
- * the parlor (`IN_PARLOR`) and the house card (`AT_HOUSE`) too.
+ * the parlor (`IN_PARLOR`), the house card (`AT_HOUSE`), a request in play
+ * (`IN_REQUEST`) and its result (`BEANIE_ON`), and the front door's card
+ * (`AT_FRONT_DOOR`) too.
  */
 import { join } from "node:path";
 import { importThroughVite } from "@fz/dev/script";
@@ -101,6 +103,42 @@ export const IN_PARLOR = /** @type {const} */ ({
 export const AT_HOUSE = /** @type {const} */ ({
   granted: 0,
   taps: [{ kind: "house" }],
+});
+
+/**
+ * A game with the design's request 21, "Guess what I like", in play as
+ * the player begins it, its 3 wishes and their chips in the top panel and
+ * Done beside them, the hats' shelf open: a request with a secret wish,
+ * as the `request-phone-dark` and `done-*` mocks have.
+ */
+export const IN_REQUEST = /** @type {const} */ ({
+  granted: 20,
+  taps: [{ kind: "visit", visit: "request:guess-what-i-like" }],
+});
+
+/**
+ * A game with the same request in play, its hat granted with a beanie, so
+ * Done gives its first star and the result shows the gift off the loom,
+ * as the `done-one-star-phone-light` mock has. The page presses Done.
+ */
+export const BEANIE_ON = /** @type {const} */ ({
+  granted: 20,
+  taps: [
+    { kind: "visit", visit: "request:guess-what-i-like" },
+    { kind: "thing", id: "beanie" },
+  ],
+});
+
+/**
+ * A game at the front door, opened from the house card over the dressing
+ * room, its first 13 requests granted: the first set's row of 9 tiles
+ * given in full, the second's given in part, its next open and the rest
+ * locked, and the last 2 sets locked, as the `requests-phone-light` mock
+ * has it.
+ */
+export const AT_FRONT_DOOR = /** @type {const} */ ({
+  granted: 13,
+  taps: [{ kind: "house" }, { kind: "frontDoor" }],
 });
 
 /**

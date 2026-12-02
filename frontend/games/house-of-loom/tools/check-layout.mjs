@@ -28,8 +28,12 @@
  * shelf, and a fuzzball dressed in every slot, kept as the game keeps one
  * (`DRESSED`, in `stored_game.mjs`), seated, on the clingers' shelf with its
  * swatches and Shake off; the parlor as a game finds it (`IN_PARLOR`), each
- * spot's button on the stage; and the house card open (`AT_HOUSE`), whole
- * in the window, each place's tile whole on it and its name not cut short.
+ * spot's button on the stage; the house card open (`AT_HOUSE`), whole in
+ * the window, each place's tile whole on it and its name not cut short; a
+ * request in play (`IN_REQUEST`), Done whole on the top panel; its result,
+ * Done pressed (`BEANIE_ON`), the sheet whole in the window; and the front
+ * door's card (`AT_FRONT_DOOR`), whole in the window, each visit's tile 44
+ * CSS px tall and 24 across, as 9 in a row leave on the smallest phone.
  *
  * It prints what is wrong and fails, or says the layout holds.
  */
@@ -46,9 +50,12 @@ import {
   whenAllSettle,
 } from "@fz/dev/layout";
 import {
+  AT_FRONT_DOOR,
   AT_HOUSE,
+  BEANIE_ON,
   DRESSED,
   IN_PARLOR,
+  IN_REQUEST,
   loadKeptGame,
   storedGame,
 } from "./stored_game.mjs";
@@ -111,6 +118,15 @@ const LAYOUT_TURNS = TURNS.map((turn) => ({
  */
 
 /**
+ * A button the page presses once it shows what it waits for, as a player
+ * would: both as selectors.
+ *
+ * @typedef {object} Press
+ * @property {string} button
+ * @property {string} once
+ */
+
+/**
  * How long a page has to draw the stage: longer than `@fz/dev/layout`'s 10
  * s, as the scene loads Phaser and the art's chunk before it draws, which
  * CI's Chrome, drawing in software, does slowly.
@@ -120,6 +136,12 @@ const READY_TIMEOUT_MS = 20_000;
 /** Matches the house card once it has loaded and opened, which the page takes up at it; its places show once the view's parts have arrived. */
 const HOUSE_CARD_OPEN = "app-house-card dialog[open]";
 
+/** Matches the front door's card once its chunk has loaded and it has opened, which the page takes up at it. */
+const FRONT_DOOR_OPEN = "app-front-door dialog[open]";
+
+/** Matches a request's result once Done has raised it, its stars lit and its gift off the loom. */
+const RESULT_SHOWN = "app-visit-result-sheet dialog[open] .gift-name";
+
 /**
  * Returns what is wrong with the page beside what `@fz/dev/layout` checks
  * of every game: the shelf open not the one the game kept, or no swatches
@@ -127,12 +149,14 @@ const HOUSE_CARD_OPEN = "app-house-card dialog[open]";
  * ratio; the stage out of the window or off the canvas, under 160 CSS px a
  * side, or over the bar, the panel or the shelves; a corner button or a
  * spot's off it; the house card, where it is open, out of the window, a
- * place's tile not whole on it or its name cut short; a button shown under
- * 44 CSS px across or down, a swatch and a spot's among them, but a page's
- * dot; a tile under the least the window's shape asks; a tab under 52 CSS
- * px tall or its word cut short; and the fuzzball's button off the
- * fuzzball the scene drew. It runs in the page, so it uses nothing from
- * this module.
+ * place's tile not whole on it or its name cut short; Done off the top
+ * panel; a visit's sheet out of the window; the front door's card out of
+ * the window, or a visit's tile on it past it either side, or under 24 CSS
+ * px across or 44 down; a button shown under 44 CSS px across or down, a
+ * swatch and a spot's among them, but a page's dot and a visit's tile; a
+ * tile under the least the window's shape asks; a tab under 52 CSS px tall
+ * or its word cut short; and the fuzzball's button off the fuzzball the
+ * scene drew. It runs in the page, so it uses nothing from this module.
  *
  * @returns {string[]}
  */
@@ -349,10 +373,56 @@ export function inspectPage() {
     }
   }
 
+  // A request in play: Done whole on the top panel, which may scroll the
+  // request's words inside itself, never push Done off.
+  const panel = document.querySelector("app-panel")?.getBoundingClientRect();
+  for (const [done, at] of shown("app-panel .side .fz-button")) {
+    if (panel && !inside(at, panel)) {
+      problems.push(`${nameOf(done)}, ${said(at)}, lies off the top panel.`);
+    }
+  }
+
+  // A visit's sheet, where one is open, the one it arrives with or the one
+  // its Done brings: whole in the window, which it may scroll inside.
+  for (const [, at] of shown("dialog[open] .sheet")) {
+    if (!inside(at, new DOMRect(0, 0, innerWidth, innerHeight))) {
+      problems.push(`The visit's sheet, ${said(at)}, runs out of the window.`);
+    }
+  }
+
+  // The front door's card, where it is open: whole in the window, which
+  // it scrolls inside, never the page; and each visit's tile, 9 in a row as
+  // the design's mock lays them, whole across the card, a finger's tap tall
+  // and the least WCAG asks across.
+  const leastVisitAcross = 24;
+  const [door] = shown("app-front-door dialog[open] .card");
+  if (door) {
+    const [, doorAt] = door;
+    if (!inside(doorAt, new DOMRect(0, 0, innerWidth, innerHeight))) {
+      problems.push(
+        `The front door's card, ${said(doorAt)}, runs out of the window.`,
+      );
+    }
+    for (const [visit, at] of shown("app-front-door dialog[open] .visit")) {
+      if (at.left < doorAt.left - 0.5 || at.right > doorAt.right + 0.5) {
+        problems.push(
+          `The ${nameOf(visit)} tile, ${said(at)}, runs past the front door's card.`,
+        );
+      }
+      if (at.width < leastVisitAcross - 0.5 || at.height < leastButton - 0.5) {
+        problems.push(
+          `The ${nameOf(visit)} tile is ${at.width} by ${at.height} CSS px, under ${leastVisitAcross} across or ${leastButton} down.`,
+        );
+      }
+    }
+  }
+
   // A finger's sizes: every button, a swatch among them, but a page's
-  // dots, as the arrows either side of them turn the pages; and the tiles
-  // and the tabs.
-  for (const [button, at] of shown("button:not(.dot)")) {
+  // dots, as the arrows either side of them turn the pages, and the front
+  // door's tiles, checked above; and the tiles and the tabs.
+  for (const [button, at] of shown(
+    "button:not(.dot):not(app-front-door .visit)",
+  )) {
     if (at.width < leastButton - 0.5 || at.height < leastButton - 0.5) {
       problems.push(
         `The ${nameOf(button)} button is ${at.width} by ${at.height} CSS px, under ${leastButton} across or down.`,
@@ -489,15 +559,32 @@ export function inspectPage() {
  * stage's pixels after the frame. It is sent as its source, so it uses
  * nothing from this module.
  *
+ * Where it is given a button to press, it presses it once the page shows
+ * what it waits for, as a player would, such as Done once the stage has
+ * drawn.
+ *
  * @param {Readonly<Record<string, string>>} stored Each entry storage keeps
  *   of the game, by its key, none for a new player's.
  * @param {Shelf} shelf
+ * @param {Press} [press]
  */
-export function takeUp(stored, shelf) {
+export function takeUp(stored, shelf, press) {
   for (const [key, value] of Object.entries(stored)) {
     localStorage.setItem(key, value);
   }
   Reflect.set(window, "keptShelf", shelf);
+  if (press !== undefined) {
+    const pressing = setInterval(() => {
+      const button = document.querySelector(press.button);
+      if (
+        document.querySelector(press.once) !== null &&
+        button instanceof HTMLElement
+      ) {
+        clearInterval(pressing);
+        button.click();
+      }
+    }, 100);
+  }
   const { getContext } = HTMLCanvasElement.prototype;
   /**
    * Returns a canvas's context, a WebGL one keeping what it drew.
@@ -536,10 +623,11 @@ function namedFor(problems, pass) {
 
 /**
  * Checks the layout at each shape and turn as a new player's game begins,
- * and beside them again over the dressed fuzzball kept, in the parlor and
- * at the house card, and returns what is wrong, each later pass's shapes
- * named for it. It keeps the game first,
- * so one that can't be kept fails the check before Chrome opens a page.
+ * and beside them again over the dressed fuzzball kept, in the parlor, at
+ * the house card, with a request in play, at its result and at the front
+ * door, and returns what is wrong, each later pass's shapes named for it.
+ * It keeps the game first, so one that can't be kept fails the check
+ * before Chrome opens a page.
  *
  * @param {DevToolsConnection} devtools
  * @param {string} url
@@ -550,6 +638,9 @@ async function checkEach(devtools, url) {
   const dressed = storedGame(keep, DRESSED);
   const inParlor = storedGame(keep, IN_PARLOR);
   const atHouse = storedGame(keep, AT_HOUSE);
+  const inRequest = storedGame(keep, IN_REQUEST);
+  const beanieOn = storedGame(keep, BEANIE_ON);
+  const atFrontDoor = storedGame(keep, AT_FRONT_DOOR);
   /**
    * Returns the check of a page that takes up what storage keeps.
    *
@@ -557,15 +648,21 @@ async function checkEach(devtools, url) {
    * @param {Shelf} shelf
    * @param {string} [ready] What the page shows once it is ready to check,
    *   the stage drawn unless said.
+   * @param {Press} [press] A button the page presses once it shows what it
+   *   waits for.
    * @returns {LayoutCheck<Parameters<typeof takeUp>>}
    */
-  const takingUp = (stored, shelf, ready = PHASER_CANVAS_READY) => ({
+  const takingUp = (stored, shelf, ready = PHASER_CANVAS_READY, press) => ({
     url,
     ready,
     readyTimeoutMs: READY_TIMEOUT_MS,
     inspect: inspectPage,
-    before: { run: takeUp, args: [stored, shelf] },
+    before: {
+      run: takeUp,
+      args: press === undefined ? [stored, shelf] : [stored, shelf, press],
+    },
   });
+  const hats = { tab: "Hats", swatches: false };
   /**
    * Returns what is wrong at each shape and through each turn.
    *
@@ -579,30 +676,58 @@ async function checkEach(devtools, url) {
         checkTurns(devtools, check, LAYOUT_TURNS),
       ])
     ).flat();
-  const [begun, kept, room, house] = await whenAllSettle([
-    everywhere(takingUp({}, { tab: "Hats", swatches: false })),
-    everywhere(takingUp(dressed, { tab: "Clingers", swatches: true })),
-    everywhere(takingUp(inParlor, { tab: "Furniture", swatches: true })),
-    everywhere(
-      takingUp(
-        atHouse,
-        { tab: "Hats", swatches: false },
-        `body:has(${PHASER_CANVAS_READY}):has(${HOUSE_CARD_OPEN} .place)`,
+  const [begun, kept, room, house, request, result, door] = await whenAllSettle(
+    [
+      everywhere(takingUp({}, hats)),
+      everywhere(takingUp(dressed, { tab: "Clingers", swatches: true })),
+      everywhere(takingUp(inParlor, { tab: "Furniture", swatches: true })),
+      everywhere(
+        takingUp(
+          atHouse,
+          hats,
+          `body:has(${PHASER_CANVAS_READY}):has(${HOUSE_CARD_OPEN} .place)`,
+        ),
       ),
-    ),
-  ]);
+      everywhere(
+        takingUp(
+          inRequest,
+          hats,
+          `body:has(${PHASER_CANVAS_READY}):has(app-panel .side .fz-button)`,
+        ),
+      ),
+      everywhere(
+        takingUp(
+          beanieOn,
+          hats,
+          `body:has(${PHASER_CANVAS_READY}):has(${RESULT_SHOWN})`,
+          { button: "app-panel .side .fz-button", once: PHASER_CANVAS_READY },
+        ),
+      ),
+      everywhere(
+        takingUp(
+          atFrontDoor,
+          hats,
+          `body:has(${PHASER_CANVAS_READY}):has(${FRONT_DOOR_OPEN} .visit)`,
+        ),
+      ),
+    ],
+  );
   return [
     ...begun,
     ...namedFor(kept, "dressed"),
     ...namedFor(room, "in the parlor"),
     ...namedFor(house, "at the house card"),
+    ...namedFor(request, "with a request in play"),
+    ...namedFor(result, "at the request's result"),
+    ...namedFor(door, "at the front door"),
   ];
 }
 
 /**
  * What checks the layout: the stage, the fuzzball's button and the
  * shelves at each shape and turn, as a new player's game begins, over a
- * dressed fuzzball kept, in the parlor and at the house card.
+ * dressed fuzzball kept, in the parlor, at the house card, with a request
+ * in play, at its result and at the front door.
  *
  * @type {LayoutScript}
  */
@@ -610,7 +735,7 @@ const LAYOUT_SCRIPT = {
   game: "Liana's House of Loom",
   root: ROOT,
   check: checkEach,
-  holds: `at each shape and turn, as a game begins, dressed, in the parlor and at the house card: ${[...LAYOUT_SHAPES, ...LAYOUT_TURNS].map(({ name }) => name).join(", ")}`,
+  holds: `at each shape and turn, as a game begins, dressed, in the parlor, at the house card, with a request in play, at its result and at the front door: ${[...LAYOUT_SHAPES, ...LAYOUT_TURNS].map(({ name }) => name).join(", ")}`,
 };
 
 /**
