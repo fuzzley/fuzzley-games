@@ -1,5 +1,7 @@
+import { group, path } from "./paths";
 import {
   type DrawCommand,
+  type PaintCommand,
   circle,
   line,
   polygon,
@@ -9,7 +11,7 @@ import {
   roundRect,
   wash,
 } from "./shapes";
-import { type Drawing, type Painting, svgOf } from "./svg";
+import { type Painting, svgOf } from "./svg";
 
 /** Returns a drawing written as SVG, read back by the browser's parser. */
 function parsed(drawing: Painting): SVGSVGElement {
@@ -28,8 +30,8 @@ function attributesOf(element: Element): Record<string, string> {
   );
 }
 
-/** Returns the one shape a drawing of one command is written as: its name and its attributes. */
-function shapeOf(drawing: Drawing): {
+/** Returns the one shape a picture of one command is written as: its name and its attributes. */
+function shapeOf(drawing: Painting): {
   readonly name: string;
   readonly attributes: Record<string, string>;
 } {
@@ -49,8 +51,8 @@ function opacitiesOf(command: DrawCommand): [string, string][] {
   );
 }
 
-/** Returns a square drawing of one command. */
-function drawingOf(command: DrawCommand): Drawing {
+/** Returns a square picture of one command. */
+function drawingOf(command: PaintCommand): Painting {
   return { width: 40, height: 40, commands: [command] };
 }
 
@@ -410,5 +412,189 @@ describe("svgOf's washes", () => {
     const svg = svgOf(drawingOf(circle({ x: 2, y: 2 }, 1, { color: 0 })));
 
     expect(svg).not.toContain("<defs>");
+  });
+});
+
+describe("svgOf's paths", () => {
+  it("writes a path filled as a <path> of its d as it is given", () => {
+    const d = "M-48,-80 C-50,-138 50,-138 48,-80 Q0,-66 -48,-80 Z";
+
+    const shape = shapeOf(drawingOf(path(d, { fill: { color: 0xecdaa4 } })));
+
+    expect(shape).toEqual({
+      name: "path",
+      attributes: { d, fill: "#ecdaa4" },
+    });
+  });
+
+  it("fills a path by the even-odd rule where it is given it", () => {
+    const shape = shapeOf(
+      drawingOf(
+        path("M0 0 H9 V9 Z M2 2 H6 V6 Z", {
+          fill: { color: 1, rule: "evenodd" },
+        }),
+      ),
+    );
+
+    expect(shape.attributes).toMatchObject({ "fill-rule": "evenodd" });
+  });
+
+  it("writes no rule for a path filled by the non-zero rule, SVG's own", () => {
+    const shape = shapeOf(
+      drawingOf(path("M0 0 H9 V9 Z", { fill: { color: 1, rule: "nonzero" } })),
+    );
+
+    expect(shape.attributes).not.toHaveProperty("fill-rule");
+  });
+
+  it("strokes a path filling nothing, round at its ends and its corners, dashed by its dash", () => {
+    const shape = shapeOf(
+      drawingOf(
+        path("M-98,-74 A98,16 0 0 0 98,-74", {
+          stroke: { color: 0xb79a78, width: 2.2, dash: [5, 6.5] },
+        }),
+      ),
+    );
+
+    expect(shape.attributes).toEqual({
+      d: "M-98,-74 A98,16 0 0 0 98,-74",
+      fill: "none",
+      stroke: "#b79a78",
+      "stroke-width": "2.2",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "stroke-dasharray": "5 6.5",
+    });
+  });
+
+  it("writes a path filled and stroked at its alpha as each one's opacity", () => {
+    const shape = shapeOf(
+      drawingOf(
+        path("M0 0 L9 9", {
+          fill: { color: 1 },
+          stroke: { color: 2, width: 4 },
+          alpha: 1 / 3,
+        }),
+      ),
+    );
+
+    expect(shape.attributes).toMatchObject({
+      "fill-opacity": "0.333",
+      "stroke-opacity": "0.333",
+    });
+  });
+});
+
+describe("svgOf's groups", () => {
+  /** A dot, for a group to hold. */
+  const DOT = circle({ x: 2, y: 3 }, 1, { color: 0x112233 });
+
+  /** Returns the groups a picture is written with, in order, by their attributes. */
+  function groupsOf(painting: Painting): Record<string, string>[] {
+    return Array.from(parsed(painting).querySelectorAll("g"), attributesOf);
+  }
+
+  /** Returns the clips a picture's defs hold, each its id and its path's attributes. */
+  function clipsOf(
+    painting: Painting,
+  ): { readonly id: string; readonly path: Record<string, string> }[] {
+    return Array.from(
+      parsed(painting).querySelectorAll("defs > clipPath"),
+      (clip) => {
+        const [outline, ...rest] = Array.from(clip.children);
+        if (!outline || rest.length > 0) throw new Error("Not one path.");
+        return { id: clip.id, path: attributesOf(outline) };
+      },
+    );
+  }
+
+  it("writes a group as a <g> of its commands, with nothing of its own where it moves, clips and fades nothing", () => {
+    const svg = parsed({ width: 40, height: 40, commands: [group([DOT], {})] });
+
+    const [written] = Array.from(svg.children);
+    expect({
+      name: written?.localName,
+      attributes: written && attributesOf(written),
+      inside: Array.from(written?.children ?? [], (child) => child.localName),
+    }).toEqual({ name: "g", attributes: {}, inside: ["circle"] });
+  });
+
+  it("writes a group's transform as its matrix, the move to a thousandth of a pixel and the rest to a millionth", () => {
+    const turned = group([DOT], {
+      transform: "translate(148.0004 114) rotate(30)",
+    });
+
+    const [written] = groupsOf({ width: 40, height: 40, commands: [turned] });
+
+    expect(written).toEqual({
+      transform: "matrix(0.866025 0.5 -0.5 0.866025 148 114)",
+    });
+  });
+
+  it("writes a group's alpha as its opacity", () => {
+    const [written] = groupsOf({
+      width: 40,
+      height: 40,
+      commands: [group([DOT], { alpha: 0.72 })],
+    });
+
+    expect(written).toEqual({ opacity: "0.72" });
+  });
+
+  it("clips a group by a <clipPath> of its own, of a path of its clip's d by its rule", () => {
+    const d = "M-60 0 A60 60 0 1 0 60 0 A60 60 0 1 0 -60 0 Z";
+    const painting = {
+      width: 40,
+      height: 40,
+      commands: [group([DOT], { clip: { d, rule: "evenodd" } })],
+    } as const;
+
+    expect({ groups: groupsOf(painting), clips: clipsOf(painting) }).toEqual({
+      groups: [{ "clip-path": "url(#clip-0)" }],
+      clips: [{ id: "clip-0", path: { d, "clip-rule": "evenodd" } }],
+    });
+  });
+
+  it("writes no rule for a clip by the non-zero rule, SVG's own", () => {
+    const painting = {
+      width: 40,
+      height: 40,
+      commands: [group([DOT], { clip: { d: "M0 0 H9 V9 Z" } })],
+    };
+
+    expect(clipsOf(painting)[0]?.path).toEqual({ d: "M0 0 H9 V9 Z" });
+  });
+
+  it("writes groups inside groups, each clip and each wash numbered in the order they lie, all in the one defs", () => {
+    const shade = wash(
+      { x: 4, y: 4, radiusX: 3, radiusY: 2, turn: 0 },
+      { stops: [{ at: 0, color: 1, alpha: 1 }] },
+    );
+    const clip = { d: "M0 0 H9 V9 Z" };
+    const painting = {
+      width: 40,
+      height: 40,
+      commands: [
+        shade,
+        group([group([shade], { clip }), shade], { clip }),
+        group([], { clip }),
+      ],
+    };
+
+    const svg = parsed(painting);
+
+    expect({
+      defs: Array.from(svg.querySelectorAll("defs > *"), ({ id }) => id),
+      fills: Array.from(svg.querySelectorAll("ellipse"), (ellipse) =>
+        ellipse.getAttribute("fill"),
+      ),
+      clipped: groupsOf(painting).map((written) => written["clip-path"]),
+      outer: Array.from(svg.children, (child) => child.localName),
+    }).toEqual({
+      defs: ["wash-0", "wash-1", "wash-2", "clip-0", "clip-1", "clip-2"],
+      fills: ["url(#wash-0)", "url(#wash-1)", "url(#wash-2)"],
+      clipped: ["url(#clip-0)", "url(#clip-1)", "url(#clip-2)"],
+      outer: ["defs", "ellipse", "g", "g"],
+    });
   });
 });

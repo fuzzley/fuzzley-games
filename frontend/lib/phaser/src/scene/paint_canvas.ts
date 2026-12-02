@@ -14,6 +14,9 @@ const QUARTER = Math.PI / 2;
  * shape as `atlasFrameOf()` has a `Graphics` draw it on a canvas, call for
  * call, and a wash with the context's own radial gradient, each at its alpha
  * under the context's own.
+ *
+ * @throws {RangeError} At a path or a group, which only `svgOf()` writes
+ *   so far.
  */
 export function paintCommands(
   context: CanvasRenderingContext2D,
@@ -21,7 +24,11 @@ export function paintCommands(
 ): void {
   for (const command of commands) {
     if (command.kind === "wash") paintWash(context, command);
-    else paintShape(context, command);
+    else if (command.kind === "path" || command.kind === "group") {
+      throw new RangeError(
+        `paintCommands() paints no ${command.kind}, which only svgOf() writes so far.`,
+      );
+    } else paintShape(context, command);
   }
 }
 

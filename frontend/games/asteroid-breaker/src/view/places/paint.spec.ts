@@ -98,6 +98,9 @@ describe("placeArt", () => {
         case "polyline":
         case "polygon":
           return { ...command, points: command.points.map(move) };
+        case "path":
+        case "group":
+          throw new Error(`A place's art holds no ${command.kind}.`);
         default:
           return { ...command, ...move(command) };
       }

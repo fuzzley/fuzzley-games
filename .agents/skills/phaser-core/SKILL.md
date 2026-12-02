@@ -89,7 +89,12 @@ without knowing of it, changes its line in the same change, as
   what a scene bakes, as an image or a CSS mask. A wash (`wash()`), an
   ellipse filled with a radial gradient, is a `PaintCommand` and no
   `DrawCommand`, since a `Graphics` draws no gradient: only `svgOf()` and
-  `scene`'s `paintCommands()` and `paintTexture()` take one.
+  `scene`'s `paintCommands()` and `paintTexture()` take one. So are a path
+  (`path()`), kept in SVG's own words, its `d`, filled by either rule and
+  stroked round, and a group (`group()`), commands under an SVG transform,
+  clipped and laid down at one alpha, for art drawn as SVG: `svgOf()`
+  writes them as SVG does, and `paintCommands()` and `paintTexture()` paint
+  neither yet.
 - **`fuzzball` draws `@fz/style`'s fuzzball in `shapes`'s commands:**
   `fuzzballCommands()` its body and fur, `eyesCommands()` its eyes at any
   face, a face's lines no thinner than the `leastLine` its style gives,

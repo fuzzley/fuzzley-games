@@ -4,10 +4,14 @@
 import { cssHex } from "../color";
 import type {
   ArtFrame,
+  Clip,
   DrawCommand,
   FillStyle,
+  GroupCommand,
   LineStyle,
+  Matrix,
   PaintCommand,
+  PathCommand,
   Point,
   WashCommand,
   WashStop,
@@ -33,8 +37,11 @@ export interface Painting {
  * `atlasFrameOf()` plays the commands into a canvas: a line's ends cut
  * straight across and a polyline's corners mitred, as far as a canvas
  * mitres them, a shape at part alpha at its fill's or its stroke's opacity,
- * and a wash as an ellipse filled with a radial gradient of its stops, which
- * the document's `<defs>` hold.
+ * a wash as an ellipse filled with a radial gradient of its stops, a path
+ * as a `<path>` of its `d`, and a group as a `<g>` of its commands, its
+ * transform its matrix and its alpha its opacity, clipped by a `<clipPath>`
+ * of its own: the gradients and the clips are numbered in the order they
+ * lie, and the document's `<defs>` hold them.
  *
  * Its size is in the commands' own pixels, which a page reads as CSS
  * pixels, so a drawing in device pixels is shown at its size over the pixel
@@ -45,20 +52,44 @@ export interface Painting {
 export function svgOf({ width, height, commands }: Painting): string {
   const size = `width="${num(width)}" height="${num(height)}"`;
   const box = `viewBox="0 0 ${num(width)} ${num(height)}"`;
-  const gradients: string[] = [];
-  const shapes = commands.map((command) => {
-    if (command.kind !== "wash") return elementOf(command);
-    const id = `wash-${String(gradients.length)}`;
-    gradients.push(gradientOf(id, command.stops));
-    return washOf(command, id);
-  });
-  const defs = gradients.length > 0 ? `<defs>${gradients.join("")}</defs>` : "";
+  const defs: Defs = { gradients: [], clips: [] };
+  const shapes = writtenAll(commands, defs);
+  const held = [...defs.gradients, ...defs.clips];
+  const written = held.length > 0 ? `<defs>${held.join("")}</defs>` : "";
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" ${size} ${box}>` +
-    defs +
-    shapes.join("") +
+    written +
+    shapes +
     "</svg>"
   );
+}
+
+/** Holds what a document's `<defs>` gather as its commands are written: each wash's gradient and each group's clip, in turn. */
+interface Defs {
+  readonly gradients: string[];
+  readonly clips: string[];
+}
+
+/** Returns commands written as SVG, each after those before it, gathering their gradients and clips into the defs. */
+function writtenAll(commands: readonly PaintCommand[], defs: Defs): string {
+  return commands.map((command) => writtenOne(command, defs)).join("");
+}
+
+/** Returns a command written as SVG, gathering its gradients and clips into the defs. */
+function writtenOne(command: PaintCommand, defs: Defs): string {
+  switch (command.kind) {
+    case "wash": {
+      const id = `wash-${String(defs.gradients.length)}`;
+      defs.gradients.push(gradientOf(id, command.stops));
+      return washOf(command, id);
+    }
+    case "path":
+      return pathOf(command);
+    case "group":
+      return groupOf(command, defs);
+    default:
+      return elementOf(command);
+  }
 }
 
 /** How far a canvas lets a mitred corner reach, in the line's widths, which SVG's own default (4) would cut shorter. */
@@ -143,6 +174,82 @@ function washOf(command: WashCommand, id: string): string {
   });
 }
 
+/**
+ * Returns a path as SVG's `<path>`, its `d` as it is: filled in its color
+ * by its rule, or not filled, and stroked round at its ends and its
+ * corners, dashed where it has a dash, each at its alpha.
+ */
+function pathOf({ d, fill, stroke, alpha }: PathCommand): string {
+  return element("path", {
+    d,
+    ...(fill === undefined ? { fill: "none" } : fillOf(atAlpha(fill, alpha))),
+    ...(fill?.rule === "evenodd" ? { "fill-rule": "evenodd" } : {}),
+    ...(stroke === undefined
+      ? {}
+      : {
+          ...strokeOf(atAlpha(stroke, alpha)),
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          ...(stroke.dash === undefined
+            ? {}
+            : { "stroke-dasharray": stroke.dash.map(num).join(" ") }),
+        }),
+  });
+}
+
+/**
+ * Returns a group as SVG's `<g>` of its commands: moved by its matrix but
+ * where that leaves every point where it is, at its alpha as its opacity,
+ * and clipped by a `<clipPath>` of its own, which the defs gather.
+ */
+function groupOf(command: GroupCommand, defs: Defs): string {
+  const { transform, clip, alpha } = command;
+  const attributes: Attributes = {
+    ...(isIdentity(transform) ? {} : { transform: matrixAttribute(transform) }),
+    ...(alpha === undefined ? {} : { opacity: alpha }),
+    ...(clip === undefined
+      ? {}
+      : { "clip-path": `url(#${clipOf(clip, defs)})` }),
+  };
+  return `<g${attributesOf(attributes)}>${writtenAll(command.commands, defs)}</g>`;
+}
+
+/** Gathers a clip into the defs as a `<clipPath>` of its own, and returns its id. */
+function clipOf({ d, rule }: Clip, defs: Defs): string {
+  const id = `clip-${String(defs.clips.length)}`;
+  const outline = element("path", {
+    d,
+    ...(rule === "evenodd" ? { "clip-rule": "evenodd" } : {}),
+  });
+  defs.clips.push(`<clipPath id="${id}">${outline}</clipPath>`);
+  return id;
+}
+
+/** Returns a path's fill or stroke as a shape's style at the path's alpha, which it leaves out where the path gives none. */
+function atAlpha<Style extends object>(
+  style: Style,
+  alpha: number | undefined,
+): Style & { readonly alpha?: number } {
+  return alpha === undefined ? style : { ...style, alpha };
+}
+
+/** Returns whether a matrix leaves every point where it is. */
+function isIdentity([a, b, c, d, e, f]: Matrix): boolean {
+  return a === 1 && b === 0 && c === 0 && d === 1 && e === 0 && f === 0;
+}
+
+/**
+ * Returns a matrix as SVG's `matrix()` writes it: its move to a thousandth
+ * of a pixel, and the rest to a millionth, so a point a thousand pixels
+ * from the origin lies within a thousandth of one too.
+ */
+function matrixAttribute([a, b, c, d, e, f]: Matrix): string {
+  const turn = [a, b, c, d].map((value) =>
+    String(Math.round(value * 1e6) / 1e6),
+  );
+  return `matrix(${[...turn, num(e), num(f)].join(" ")})`;
+}
+
 /** Returns a radial gradient of an id through a wash's stops. */
 function gradientOf(id: string, stops: readonly WashStop[]): string {
   const written = stops.map(({ at, color, alpha }) =>
@@ -175,13 +282,19 @@ function strokeOf({ color, width, alpha }: LineStyle): Attributes {
   };
 }
 
-/** Returns an empty element of a name with its attributes, each number written as {@link num} writes it. */
+/** Returns an empty element of a name with its attributes. */
 function element(name: string, attributes: Attributes): string {
-  const written = Object.entries(attributes).map(
-    ([key, value]) =>
-      `${key}="${typeof value === "number" ? num(value) : value}"`,
-  );
-  return `<${name} ${written.join(" ")}/>`;
+  return `<${name}${attributesOf(attributes)}/>`;
+}
+
+/** Returns attributes as a tag writes them, each after a space, each number written as {@link num} writes it. */
+function attributesOf(attributes: Attributes): string {
+  return Object.entries(attributes)
+    .map(
+      ([key, value]) =>
+        ` ${key}="${typeof value === "number" ? num(value) : value}"`,
+    )
+    .join("");
 }
 
 /** Returns points as a `points` attribute lists them. */

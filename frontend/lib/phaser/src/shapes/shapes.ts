@@ -1,7 +1,8 @@
 // The vocabulary a game's art is drawn in: each shape of a frame as plain
 // data in device pixels, which the scene's `atlasFrameOf()` plays into a
-// `Graphics`, and a wash, which only `paintCommands()` paints on a canvas,
-// so the art itself knows no Phaser and its specs run without it.
+// `Graphics`, a wash, which only `paintCommands()` paints on a canvas, and a
+// path and a group, which `svgOf()` writes, so the art itself knows no
+// Phaser and its specs run without it.
 
 /** Says where a point of a drawing is, in device pixels. */
 export interface Point {
@@ -144,8 +145,95 @@ export interface WashCommand extends Ellipse, Alpha {
   readonly stops: readonly WashStop[];
 }
 
-/** Describes one shape of a picture painted on a canvas: a shape of a frame's, or a wash. */
-export type PaintCommand = DrawCommand | WashCommand;
+/**
+ * Says which parts of a path are inside it, as SVG's `fill-rule` does:
+ * `"nonzero"`, those its outline winds round more one way than the other,
+ * or `"evenodd"`, those it crosses an odd number of times to reach, so a
+ * shape inside another is a hole in it.
+ */
+export type FillRule = "nonzero" | "evenodd";
+
+/** Says how a path is filled: in a color, inside it by a rule, `"nonzero"` where it gives none. */
+export interface PathFill {
+  readonly color: number;
+  readonly rule?: FillRule;
+}
+
+/**
+ * Says how a path is stroked: in a color, its line as wide as its width,
+ * round at its ends and its corners, and dashed where it has a dash.
+ */
+export interface PathStroke {
+  readonly color: number;
+  readonly width: number;
+  /** Its dashes and the gaps between them, in turn, in its own pixels, as SVG's `stroke-dasharray`, or solid where it gives none. */
+  readonly dash?: readonly number[];
+}
+
+/**
+ * Describes a path, kept in SVG's own words, its `d`: filled, stroked over
+ * its fill, or both, as SVG's `<path>` is, at its alpha, each of its fill
+ * and its stroke on its own, so a stroke at part alpha shows stronger over
+ * its fill.
+ *
+ * A `Graphics` draws no curve of SVG's, so a path is no
+ * {@link DrawCommand}: `svgOf()` writes it, and `@fz/phaser/scene`'s
+ * `paintCommands()` throws at it.
+ */
+export interface PathCommand extends Alpha {
+  readonly kind: "path";
+  /** Its outline, as SVG's `d` writes it, in its commands `M L H V C S Q T A Z`, each absolute or relative. */
+  readonly d: string;
+  /** Its fill, or none. */
+  readonly fill?: PathFill;
+  /** Its stroke, or none. */
+  readonly stroke?: PathStroke;
+}
+
+/**
+ * Describes how a group's commands are moved, turned and scaled, as a 2D
+ * matrix `[a, b, c, d, e, f]` takes a point (x, y) to
+ * (a·x + c·y + e, b·x + d·y + f), as SVG's `matrix()` and a canvas's
+ * `transform()` take its numbers.
+ */
+export type Matrix = readonly [
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+  e: number,
+  f: number,
+];
+
+/** Describes a path a group is clipped to: its `d`, in the group's own space, inside it by a rule, `"nonzero"` where it gives none. */
+export interface Clip {
+  readonly d: string;
+  readonly rule?: FillRule;
+}
+
+/**
+ * Describes commands laid down as one, as SVG's `<g>` is: moved, turned and
+ * scaled by its transform, inside its clip where it has one, which lies in
+ * its space after its transform, and at its alpha as a whole, so where its
+ * commands overlap they show one alpha.
+ *
+ * A group is no {@link DrawCommand}, as a `Graphics` lays down nothing as
+ * one: `svgOf()` writes it, and `@fz/phaser/scene`'s `paintCommands()`
+ * throws at it.
+ */
+export interface GroupCommand extends Alpha {
+  readonly kind: "group";
+  /** Its commands, each over those before it. */
+  readonly commands: readonly PaintCommand[];
+  /** What takes its commands' points to the space it lies in. */
+  readonly transform: Matrix;
+  /** The path it is clipped to, or none. */
+  readonly clip?: Clip;
+}
+
+/** Describes one shape of a picture painted on a canvas: a shape of a frame's, a wash, a path or a group. */
+export type PaintCommand =
+  DrawCommand | WashCommand | PathCommand | GroupCommand;
 
 /** Describes a frame of an atlas drawn in shapes: its name, its size in device pixels and its drawing. */
 export interface ArtFrame {

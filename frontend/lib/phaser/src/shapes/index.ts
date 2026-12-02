@@ -21,19 +21,27 @@ export {
   quadraticPoints,
 } from "./curves";
 export { type FrameSize, atlasSize } from "./packing";
+export { type GroupStyle, type PathStyle, group, path } from "./paths";
 export { diePips, pipRow } from "./pips";
 export {
   type Area,
   type ArtFrame,
   type ArtScale,
   type CircleCommand,
+  type Clip,
   type DrawCommand,
   type Ellipse,
+  type FillRule,
   type FillStyle,
+  type GroupCommand,
   type LineCommand,
   type LineStyle,
+  type Matrix,
   ORIGIN,
   type PaintCommand,
+  type PathCommand,
+  type PathFill,
+  type PathStroke,
   type Point,
   type PolygonCommand,
   type PolylineCommand,

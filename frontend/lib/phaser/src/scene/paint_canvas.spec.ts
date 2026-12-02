@@ -2,7 +2,9 @@ import {
   type DrawCommand,
   type PaintCommand,
   circle,
+  group,
   line,
+  path,
   polygon,
   polyline,
   rect,
@@ -196,6 +198,13 @@ describe("paintCommands", () => {
     ["no height", { ...WASH, radiusY: 0 }],
   ])("paints nothing of a wash of %s", (_name, flat) => {
     expect(paintedCalls([flat])).toEqual([]);
+  });
+
+  it.each([
+    ["a path", path("M0 0 L4 4", { fill: { color: 1 } })],
+    ["a group", group([], {})],
+  ])("throws at %s, which only svgOf() writes so far", (_name, command) => {
+    expect(() => paintedCalls([command])).toThrow(RangeError);
   });
 
   it("paints each command in turn, over those before it", () => {
