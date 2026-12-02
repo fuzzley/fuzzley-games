@@ -1,13 +1,19 @@
 import { itemAt } from "@fz/core/records";
+import { gameBegun } from "../game/act";
 import type { Progress } from "../game/game";
+import { NEW_HOUSE } from "../house/new_house";
+import { BARE } from "../look/look";
 import { GUESTS } from "./guests";
 import { REQUESTS } from "./requests";
 import {
   VISITS,
   type VisitEntry,
+  isVisitKey,
   isVisitOpen,
+  nextOf,
   starsOf,
   visitEntry,
+  visitInPlay,
 } from "./visits";
 
 /** Returns a request in its list by its number, from 1. */
@@ -48,6 +54,53 @@ describe("visitEntry", () => {
       entries.map(({ data }) => visitEntry(`${data.kind}:${data.id}`)),
     ).toEqual(entries);
   });
+});
+
+describe("isVisitKey", () => {
+  it.each(["request:my-lucky-hat", "guest:stargazer"])(
+    "takes %s, a visit's key",
+    (key) => {
+      expect(isVisitKey(key)).toBe(true);
+    },
+  );
+
+  it.each(["request:gone", "stargazer", "guest:", 3, undefined])(
+    "refuses %j, no visit's key",
+    (value) => {
+      expect(isVisitKey(value)).toBe(false);
+    },
+  );
+});
+
+describe("visitInPlay", () => {
+  it("finds the visit in play in its list", () => {
+    const game = {
+      ...gameBegun(NEW_HOUSE),
+      visit: { visit: "guest:stargazer", arrived: BARE },
+    } as const;
+
+    expect(visitInPlay(game)).toBe(guest(4));
+  });
+
+  it("finds none where no visit is in play", () => {
+    expect(visitInPlay(gameBegun(NEW_HOUSE))).toBeUndefined();
+  });
+});
+
+describe("nextOf", () => {
+  it.each([
+    ["request 9", request(9), request(10)],
+    ["guest 5", guest(5), guest(6)],
+  ])("finds the visit after %s in its list", (_, entry, next) => {
+    expect(nextOf(entry)).toBe(next);
+  });
+
+  it.each([request(36), guest(6)])(
+    "finds none after the last of its list, $data.id",
+    (entry) => {
+      expect(nextOf(entry)).toBeUndefined();
+    },
+  );
 });
 
 describe("starsOf", () => {

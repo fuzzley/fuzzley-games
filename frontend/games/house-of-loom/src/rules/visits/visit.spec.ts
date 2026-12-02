@@ -1,5 +1,11 @@
 import { designVisit } from "../../testing/design_files";
-import { type GuestVisit, type RequestVisit, keyOf, numberedIn } from "./visit";
+import {
+  type GuestVisit,
+  type RequestVisit,
+  keyOf,
+  kindOfKey,
+  numberedIn,
+} from "./visit";
 
 /** A request that brings a pattern as its gift, and wishes for any pattern. */
 const EARNING_MY_STRIPES: RequestVisit = {
@@ -204,6 +210,16 @@ describe("keyOf", () => {
     { visit: { ...STARGAZER, kind: "guest" }, key: "guest:stargazer" },
   ] as const)("keys a visit as $key", ({ visit, key }) => {
     expect(keyOf(visit)).toBe(key);
+  });
+});
+
+describe("kindOfKey", () => {
+  it.each([
+    ["request:my-lucky-hat", "request"],
+    ["guest:stargazer", "guest"],
+    ["request:guest:stargazer", "request"],
+  ] as const)("reads %s as a %s's key", (key, kind) => {
+    expect(kindOfKey(key)).toBe(kind);
   });
 });
 

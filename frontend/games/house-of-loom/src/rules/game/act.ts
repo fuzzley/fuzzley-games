@@ -5,7 +5,9 @@
 // did to the visit's wishes. The rooms' half beside it: a room gone into,
 // and a tap in a room played on its decor as the house's rules have it,
 // each change keeping a step in the room's own Undo, and saying what it
-// did to the wishes of a guest staying in the guest room.
+// did to the wishes of a guest staying in the guest room. The visits' half,
+// in act_visits.ts, begins, judges and moves on from a visit; and a tap
+// that leaves the house card lets go of the gift Liana told of there.
 
 import { isOneOf, recordOf } from "@fz/core/records";
 import { type UndoSteps, stepsOf, withStep } from "@fz/core/undo";
@@ -44,13 +46,15 @@ import { type Restyled, refused } from "../look/restyled";
 import { surpriseLook } from "../look/surprise";
 import { undoLook } from "../look/undo";
 import { shakeOffAll, swatch, takeOff, wear } from "../look/wear";
-import { NO_PROGRESS } from "../visits/progress";
-import type { Kept } from "../visits/visit";
+import { NO_PROGRESS, cardLeft } from "../visits/progress";
+import { type Kept, kindOfKey } from "../visits/visit";
+import { type VisitTap, actOnVisit, isVisitTap } from "./act_visits";
 import type { Tapped } from "./change";
 import { type Game, type Part, type Place, UNDO_DEPTH } from "./game";
 
-/** Describes a tap the page sends, in the dressing room or a room. */
+/** Describes a tap the page sends, in the dressing room, a room, or on a visit's cards. */
 export type Tap =
+  | VisitTap
   /** A thing's tile, which puts it on, or takes it off where it is worn. */
   | { readonly kind: "thing"; readonly id: ThingId }
   /** A cut's tile. */
@@ -132,17 +136,32 @@ export function gameBegun(house: House): Game {
 }
 
 /**
- * Returns a tap played, in the dressing room or a room, or a room gone
- * into from anywhere: the game it leads to and what it changed, the game
- * as it was where the tap was refused, or null where the tap changes
- * nothing where the player is.
+ * Returns a tap played, in the dressing room or a room, on a visit's
+ * cards, or a room gone into from anywhere: the game it leads to and what
+ * it changed, the game as it was where the tap was refused, or null where
+ * the tap changes nothing where the player is. A tap that leaves the
+ * house card lets go of the gift Liana told of there.
  *
  * @throws {RangeError} Where Surprise me in the dressing room must draw a
  *   cut, a pattern or a backdrop and the player owns none of that kind,
  *   as `surpriseLook()` does.
  */
 export function act(game: Game, tap: Tap, rules: TapRules): Tapped | null {
+  const tapped = tapPlayed(game, tap, rules);
+  if (tapped === null || !leavesCard(game, tapped.game)) return tapped;
+  const { progress } = tapped.game;
+  return { ...tapped, game: { ...tapped.game, progress: cardLeft(progress) } };
+}
+
+/** Returns whether a tap took the player from the house card to another place. */
+function leavesCard(was: Game, is: Game): boolean {
+  return was.place.kind === "houseCard" && is.place.kind !== "houseCard";
+}
+
+/** Returns a tap played, as `act()` plays it, before the house card is left. */
+function tapPlayed(game: Game, tap: Tap, rules: TapRules): Tapped | null {
   const { place, look } = game;
+  if (isVisitTap(tap)) return actOnVisit(game, tap);
   if (tap.kind === "room") return enterRoom(game, tap.room);
   if (place.kind === "room") return actInRoom(game, place, tap, rules);
   if (place.kind !== "dressingRoom") return null;
@@ -195,19 +214,20 @@ function restyle(
   open: Part,
   tap: Exclude<
     Tap,
-    {
-      readonly kind:
-        | "shelf"
-        | "hold"
-        | "letGo"
-        | "hop"
-        | "undo"
-        | "room"
-        | "spot"
-        | "spotShelf"
-        | "roomThing"
-        | "dressUp";
-    }
+    | VisitTap
+    | {
+        readonly kind:
+          | "shelf"
+          | "hold"
+          | "letGo"
+          | "hop"
+          | "undo"
+          | "room"
+          | "spot"
+          | "spotShelf"
+          | "roomThing"
+          | "dressUp";
+      }
   >,
   rules: TapRules,
   arrived: Look | undefined,
@@ -268,7 +288,7 @@ function restyle(
 
 /** Returns the look the request in play arrived in, or none where no request is in play. */
 function arrivedOf({ visit }: Game): Look | undefined {
-  return visit?.visit.startsWith("request:") === true
+  return visit !== undefined && kindOfKey(visit.visit) === "request"
     ? visit.arrived
     : undefined;
 }
@@ -343,7 +363,7 @@ function enterRoom(game: Game, room: RoomId): Tapped | null {
 function actInRoom(
   game: Game,
   place: InRoom,
-  tap: Exclude<Tap, { readonly kind: "room" }>,
+  tap: Exclude<Tap, VisitTap | { readonly kind: "room" }>,
   rules: TapRules,
 ): Tapped | null {
   const { room, part } = place;

@@ -3,6 +3,7 @@
 // answer, a visit begun or judged. The view builds a moment from it, and
 // the announcer words it.
 
+import type { VisitGift } from "@fz/dress-up/rules/visits";
 import type { Judged, WishTurn } from "@fz/dress-up/rules/wishes";
 import type { Charge } from "../catalog/charges";
 import type { CutId } from "../catalog/cuts";
@@ -163,12 +164,13 @@ export type Change =
       readonly visit: Visit;
       readonly left: Look | undefined;
     }
-  /** A visit judged as the player says it is done, with the gift woven where it gave its first star. */
+  /** A visit judged as the player says it is done. */
   | {
       readonly kind: "judged";
       readonly visit: Visit;
       readonly judged: Judged;
-      readonly gift: Gift | undefined;
+      /** Its gift as its result shows it, where it shows one: new, woven by its first star, or the player's already, where every wish is granted. */
+      readonly gift: VisitGift<Gift> | undefined;
     };
 
 /** Describes a tap played: the game it led to, and what it did. */

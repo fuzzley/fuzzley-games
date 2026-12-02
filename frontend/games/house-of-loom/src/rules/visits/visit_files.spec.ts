@@ -173,6 +173,13 @@ describe("requestSetOf", () => {
       setWith({ ...REQUEST, gift: { kind: "dye", id: "gold", name: "Gold" } }),
     ],
     [
+      "a gift of a kind named for what every object has",
+      setWith({
+        ...REQUEST,
+        gift: { kind: "toString", id: "beanie", name: "Beanie" },
+      }),
+    ],
+    [
       "a gift with no name",
       setWith({ ...REQUEST, gift: { kind: "item", id: "beanie" } }),
     ],

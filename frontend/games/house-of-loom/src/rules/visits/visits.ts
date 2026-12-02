@@ -1,8 +1,11 @@
-// Every visit a game has, found by its key, and whether it may be begun.
+// Every visit a game has, found by its key or as the visit in play, the one
+// after it in its list, the most stars it has given and whether it may be
+// begun.
 
 import { isOpen } from "@fz/core/levels";
+import { isOneOf } from "@fz/core/records";
 import type { Stars } from "@fz/dress-up/rules/wishes";
-import type { Progress } from "../game/game";
+import type { Game, Progress } from "../game/game";
 import { type GuestEntry, GUESTS } from "./guests";
 import { type RequestEntry, REQUESTS } from "./requests";
 import { type Visit, type VisitKey, keyOf } from "./visit";
@@ -18,9 +21,27 @@ const ENTRIES: ReadonlyMap<VisitKey, VisitEntry> = new Map(
   VISITS.map((entry) => [keyOf(entry.data), entry]),
 );
 
+/** Every visit's key. */
+const KEYS: readonly VisitKey[] = [...ENTRIES.keys()];
+
 /** Returns a visit in its list by its key, or none for a key the game has no visit of, as one kept before its file changed may be. */
 export function visitEntry(key: VisitKey): VisitEntry | undefined {
   return ENTRIES.get(key);
+}
+
+/** Returns whether a value read back from storage is the key of a visit the game has. */
+export function isVisitKey(value: unknown): value is VisitKey {
+  return isOneOf(value, KEYS);
+}
+
+/** Returns the visit in play in its list, or none where no visit is in play. */
+export function visitInPlay({ visit }: Game): VisitEntry | undefined {
+  return visit === undefined ? undefined : visitEntry(visit.visit);
+}
+
+/** Returns the visit after one in its list, or none after the last. */
+export function nextOf({ number, data }: VisitEntry): VisitEntry | undefined {
+  return listOf(data)[number];
 }
 
 /** Returns the most stars a visit has given: none where it has never been judged. */

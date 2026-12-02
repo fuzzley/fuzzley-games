@@ -6,6 +6,7 @@
 import { stepsOf } from "@fz/core/undo";
 import { ROOMS, type RoomId } from "../catalog/rooms";
 import { type Game, UNDO_DEPTH } from "../game/game";
+import { kindOfKey } from "../visits/visit";
 
 /** The room a guest stays in. */
 export const GUEST_ROOM = "guestRoom" satisfies RoomId;
@@ -25,5 +26,5 @@ export function strippedForGuest(game: Game): Game {
 
 /** Returns whether a guest is in play, staying in the guest room. */
 export function guestInPlay({ visit }: Game): boolean {
-  return visit?.visit.startsWith("guest:") === true;
+  return visit !== undefined && kindOfKey(visit.visit) === "guest";
 }

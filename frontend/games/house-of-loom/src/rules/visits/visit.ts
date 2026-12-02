@@ -80,6 +80,11 @@ export function keyOf(visit: Visit): VisitKey {
   return `${visit.kind}:${visit.id}`;
 }
 
+/** Returns the kind of visit a key names: a request, or a guest. */
+export function kindOfKey(key: VisitKey): Visit["kind"] {
+  return key.startsWith("guest:") ? "guest" : "request";
+}
+
 /** Returns the visits of sets, numbered from 1 through the sets in their order by `@fz/core/levels`' `levelsOf()`, each beside the set it is in, as handed. */
 export function numberedIn<S, V>(
   sets: readonly S[],
