@@ -2,9 +2,10 @@ import {
   CAKE_RULES,
   CAKE_THINGS,
   type Cake,
+  type OnCake,
   PLAIN_CAKE,
 } from "../testing/made_up/cake";
-import { clearSlot, dyeSlot, tapThing } from "./slots";
+import { clearSlot, dyeOf, dyeSlot, tapThing, withDye } from "./slots";
 
 /** A lemon cake on a tray, wearing a cherry dyed mint and a bow. */
 const DRESSED: Cake = {
@@ -12,6 +13,7 @@ const DRESSED: Cake = {
   topper: { id: "cherry", dye: "mint" },
   ribbon: { id: "bow" },
   stand: { id: "tray" },
+  decorations: [],
 };
 
 describe("tapThing", () => {
@@ -43,6 +45,7 @@ describe("tapThing", () => {
         flavor: "lemon",
         ribbon: { id: "bow" },
         stand: { id: "tray" },
+        decorations: [],
       },
       was: { id: "cherry", dye: "mint" },
       is: undefined,
@@ -79,6 +82,7 @@ describe("clearSlot", () => {
         flavor: "lemon",
         topper: { id: "cherry", dye: "mint" },
         stand: { id: "tray" },
+        decorations: [],
       },
       was: { id: "bow" },
       is: undefined,
@@ -112,6 +116,37 @@ describe("clearSlot", () => {
     clearSlot(DRESSED, "ribbon", CAKE_RULES);
 
     expect(DRESSED).toStrictEqual(before);
+  });
+});
+
+describe("dyeOf", () => {
+  it("returns the dye a thing was given", () => {
+    expect(dyeOf({ id: "bow", dye: "mint" }, CAKE_THINGS)).toBe("mint");
+  });
+
+  it("returns the dye a thing comes in where it was given none", () => {
+    expect(dyeOf({ id: "bow" }, CAKE_THINGS)).toBe("berry");
+  });
+});
+
+describe("withDye", () => {
+  it("gives a thing a dye, keeping the rest of it", () => {
+    const candle: OnCake = { id: "candle", lit: true };
+
+    expect(withDye(candle, "berry", CAKE_THINGS)).toStrictEqual({
+      id: "candle",
+      lit: true,
+      dye: "berry",
+    });
+  });
+
+  it("leaves the dye out where a thing is given its own", () => {
+    const candle: OnCake = { id: "candle", dye: "mint", lit: true };
+
+    expect(withDye(candle, "lemon", CAKE_THINGS)).toStrictEqual({
+      id: "candle",
+      lit: true,
+    });
   });
 });
 

@@ -1,7 +1,7 @@
 // A cake made up for the library's specs, so each piece is tried as another
 // game would use it, never with a game's own catalog: the cake's things,
-// the slots they go in, the dyes they come in, and which slots must hold
-// something.
+// the slots they go in, the dyes they come in, which slots must hold
+// something, and the places its decorations stick.
 
 import type { Placed, SlotRules, ThingOf } from "../../rules/slots";
 
@@ -15,6 +15,9 @@ export const CAKE_SLOTS = [
 /** A slot of the made-up cake that holds one thing, such as "topper". */
 export type CakeSlot = (typeof CAKE_SLOTS)[number];
 
+/** A slot a thing of the made-up cake goes in: one that holds one thing, or its decorations. */
+export type CakeThingSlot = CakeSlot | "decorations";
+
 /** Every dye of the made-up cake, in the order its swatches show them. */
 export const CAKE_DYES = [
   "cream",
@@ -27,7 +30,7 @@ export const CAKE_DYES = [
 /** A dye of the made-up cake, such as "mint". */
 export type CakeDye = (typeof CAKE_DYES)[number];
 
-/** Every thing that goes on the made-up cake, its toppers, ribbons and stands in turn. */
+/** Every thing that goes on the made-up cake, its toppers, ribbons, stands and decorations in turn. */
 export const CAKE_THING_IDS = [
   "candle",
   "cherry",
@@ -36,6 +39,10 @@ export const CAKE_THING_IDS = [
   "lace",
   "plate",
   "tray",
+  "rose",
+  "leaf",
+  "pearl",
+  "heart",
 ] as const satisfies readonly string[];
 
 /** A thing that goes on the made-up cake, such as "candle". */
@@ -50,8 +57,12 @@ export const CAKE_THINGS = {
   lace: { id: "lace", name: "Lace", slot: "ribbon", dye: "cream" },
   plate: { id: "plate", name: "Plate", slot: "stand", dye: "cream" },
   tray: { id: "tray", name: "Tray", slot: "stand", dye: "cocoa" },
+  rose: { id: "rose", name: "Rose", slot: "decorations", dye: "berry" },
+  leaf: { id: "leaf", name: "Leaf", slot: "decorations", dye: "mint" },
+  pearl: { id: "pearl", name: "Pearl", slot: "decorations", dye: "cream" },
+  heart: { id: "heart", name: "Heart", slot: "decorations", dye: "berry" },
 } as const satisfies Readonly<
-  Record<CakeThingId, ThingOf<CakeThingId, CakeSlot, CakeDye>>
+  Record<CakeThingId, ThingOf<CakeThingId, CakeThingSlot, CakeDye>>
 >;
 
 /** Which of the made-up cake's slots must hold something: its stand alone. */
@@ -66,13 +77,34 @@ export interface OnCake extends Placed<CakeThingId, CakeDye> {
   readonly lit?: true;
 }
 
-/** Describes the made-up cake: its flavor, which is no slot's, a thing in each slot that holds one, and its stand always. */
+/** Describes a place on the made-up cake's side a decoration sticks: across and up from its middle. */
+export interface CakeSpot {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** The 3 places a decoration sticks on the made-up cake's side, in the order they fill. */
+export const CAKE_SPOTS = [
+  { x: -1, y: 0 },
+  { x: 1, y: 0 },
+  { x: 0, y: 1 },
+] as const satisfies readonly CakeSpot[];
+
+/** Describes a decoration stuck on the made-up cake, with the dye it was given where not its own, and where. */
+export interface Decoration extends Placed<CakeThingId, CakeDye>, CakeSpot {}
+
+/** Describes the made-up cake: its flavor, which is no slot's, a thing in each slot that holds one, its stand always, and its decorations, in the order they stuck. */
 export interface Cake {
   readonly flavor: "vanilla" | "lemon";
   readonly topper?: OnCake;
   readonly ribbon?: OnCake;
   readonly stand: OnCake;
+  readonly decorations: readonly Decoration[];
 }
 
 /** The plain made-up cake: vanilla, on a plate, with nothing else on it. */
-export const PLAIN_CAKE: Cake = { flavor: "vanilla", stand: { id: "plate" } };
+export const PLAIN_CAKE: Cake = {
+  flavor: "vanilla",
+  stand: { id: "plate" },
+  decorations: [],
+};

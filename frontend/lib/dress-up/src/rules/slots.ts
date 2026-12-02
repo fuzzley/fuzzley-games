@@ -115,10 +115,39 @@ export function clearSlot<
   return { dressable: rest as L, was, is: undefined };
 }
 
+/** Returns the dye a thing put in a slot shows: the one it was given, or else the one it comes in. */
+export function dyeOf<T extends string, D extends string>(
+  placed: Placed<T, D>,
+  catalog: Catalog<T, string, D>,
+): D {
+  return placed.dye ?? catalog[placed.id].dye;
+}
+
 /**
- * Returns a dressable with a slot's thing given a dye, the dye it keeps
- * left out where that is its own, or null where the slot holds nothing or
- * its thing shows that dye already.
+ * Returns a thing put in a slot given a dye, the dye it keeps left out where
+ * that is the one it comes in, as `Placed` says, and the rest of it as it
+ * was.
+ *
+ * A game's thing leaves its dye optional, as `Placed` does, or a thing
+ * dyed back its own would lack a dye its type requires; so too for
+ * `dyeSlot()` and `@fz/dress-up/rules/spots`' `dyeLast()`, which dye with it.
+ */
+export function withDye<
+  T extends string,
+  D extends string,
+  P extends Placed<T, D>,
+>(placed: P, dye: D, catalog: Catalog<T, string, D>): P {
+  if (dye !== catalog[placed.id].dye) return { ...placed, dye };
+  const { dye: _given, ...rest } = placed;
+  // The rest types as Omit<P, "dye">. It is still a P while P leaves its dye
+  // optional, as the doc comment asks.
+  return rest as P;
+}
+
+/**
+ * Returns a dressable with a slot's thing given a dye, as `withDye()` gives
+ * it, or null where the slot holds nothing or its thing shows that dye
+ * already.
  */
 export function dyeSlot<
   S extends string,
@@ -133,10 +162,8 @@ export function dyeSlot<
 ): SlotDyed<L, D> | null {
   const placed = dressable[slot];
   if (placed === undefined) return null;
-  const own = catalog[placed.id].dye;
-  const was = placed.dye ?? own;
+  const was = dyeOf(placed, catalog);
   if (was === dye) return null;
-  const { dye: _was, ...rest } = placed;
-  const is = dye === own ? rest : { ...rest, dye };
+  const is = withDye(placed, dye, catalog);
   return { dressable: { ...dressable, [slot]: is }, was, is: dye };
 }
