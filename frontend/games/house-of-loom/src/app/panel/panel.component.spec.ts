@@ -167,22 +167,6 @@ describe("PanelComponent", () => {
       });
     });
 
-    it("offers Done in place of Dress up in the guest room while a guest is in play there", async () => {
-      const settle = await renderPanel();
-      const game = TestBed.inject(GameService);
-      game.takeUp({
-        ...game.game(),
-        place: { kind: "room", room: GUEST_ROOM, part: "big" },
-        visit: { visit: "guest:first-guest", arrived: BARE },
-      });
-      await settle();
-
-      expect(screen.getByRole("button", { name: "Done" })).toBeInTheDocument();
-      expect(
-        screen.queryByRole("button", { name: "Dress up" }),
-      ).not.toBeInTheDocument();
-    });
-
     it("says the dressing room again once the request ends", async () => {
       const game = await playing("request:first-customer");
 
@@ -192,6 +176,107 @@ describe("PanelComponent", () => {
       expect(
         screen.getByRole("heading", { level: 2, name: "Anything goes" }),
       ).toBeInTheDocument();
+    });
+  });
+
+  describe("with a guest in play", () => {
+    /** Renders the panel in the guest room with a guest staying, the room as it starts and the furniture's shelf open, and returns the game. */
+    async function staying(visit: VisitKey): Promise<GameService> {
+      const settle = await renderPanel();
+      const game = TestBed.inject(GameService);
+      game.takeUp({
+        ...game.game(),
+        place: { kind: "room", room: GUEST_ROOM, part: "big" },
+        visit: { visit, arrived: BARE },
+      });
+      await settle();
+      return game;
+    }
+
+    /** Returns the wishes' chips as a screen reader hears each. */
+    function chips(): readonly string[] {
+      return within(screen.getByRole("list"))
+        .getAllByRole("listitem")
+        .map((chip) => chip.textContent.trim());
+    }
+
+    it("names the guest in a heading under its line", async () => {
+      await staying("guest:first-guest");
+
+      expect(screen.getByText("Guest 1")).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { level: 2, name: "First guest" }),
+      ).toBeInTheDocument();
+    });
+
+    it("shows its wishes as chips, none granted in the room as it starts", async () => {
+      await staying("guest:first-guest");
+
+      expect(chips()).toEqual([
+        "A bed, not granted",
+        "A rug, not granted",
+        "A window, not granted",
+      ]);
+    });
+
+    it("ticks a wish the moment a thing put in the room grants it", async () => {
+      const game = await staying("guest:first-guest");
+
+      game.play({ kind: "roomThing", id: "bed" });
+      TestBed.tick();
+
+      expect(chips()[0]).toBe("A bed, granted");
+    });
+
+    it("unticks a wish the moment the thing that granted it is taken out", async () => {
+      const game = await staying("guest:first-guest");
+      game.play({ kind: "roomThing", id: "bed" });
+
+      game.play({ kind: "nothing" });
+      TestBed.tick();
+
+      expect(chips()[0]).toBe("A bed, not granted");
+    });
+
+    it("unticks a wish as Undo takes back the thing that granted it", async () => {
+      const game = await staying("guest:first-guest");
+      game.play({ kind: "roomThing", id: "bed" });
+
+      game.play({ kind: "undo" });
+      TestBed.tick();
+
+      expect(chips()[0]).toBe("A bed, not granted");
+    });
+
+    it("unticks a wish the moment a thing the guest minds goes in", async () => {
+      const game = await staying("guest:team-colors");
+      const before = chips()[2];
+
+      game.play({ kind: "roomThing", id: "tapestry" });
+      TestBed.tick();
+
+      expect([before, chips()[2]]).toEqual([
+        "Nothing fancy, granted",
+        "Nothing fancy, not granted",
+      ]);
+    });
+
+    it("offers Done in place of Dress up", async () => {
+      await staying("guest:first-guest");
+
+      expect(screen.getByRole("button", { name: "Done" })).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Dress up" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("judges the guest at Done", async () => {
+      const game = await staying("guest:first-guest");
+      game.play({ kind: "roomThing", id: "bed" });
+
+      await userEvent.click(screen.getByRole("button", { name: "Done" }));
+
+      expect(game.game().progress.stars).toEqual({ "guest:first-guest": 1 });
     });
   });
 });

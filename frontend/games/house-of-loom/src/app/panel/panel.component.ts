@@ -16,8 +16,9 @@ import { type PanelWords, dressingPanel } from "./panel_words";
  * Dress up, which dresses the fuzzball standing in it.
  *
  * Where the visit in play is played, it says the visit instead: "Request
- * 2" over its name, what it says beside the stage, its wishes as chips
- * (`<fz-wish-chips>`), each ticked the moment the look grants it, what it
+ * 2" or "Guest 1" over its name, what it says beside the stage, its wishes
+ * as chips (`<fz-wish-chips>`), each ticked the moment the look, or a
+ * guest's room, grants it and unticked the moment it is broken, what it
  * keeps, and Done, which D presses too.
  */
 @Component({

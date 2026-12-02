@@ -7,8 +7,10 @@ import { act, gameBegun } from "../../rules/game/act";
 import type { Change } from "../../rules/game/change";
 import type { Game } from "../../rules/game/game";
 import { tapRulesOf } from "../../rules/game/tap_rules";
+import { GUEST_ROOM } from "../../rules/house/guest_room";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import { BARE } from "../../rules/look/look";
+import type { VisitKey } from "../../rules/visits/visit";
 import { type ShortLook, lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import { NO_WISHES, type TapMore, tapOn } from "../../testing/taps";
@@ -89,6 +91,15 @@ const IN_PARLOR: Game = {
   place: { kind: "room", room: "parlor", part: "big" },
 };
 
+/** A game with a guest staying in the guest room, as the room starts, the furniture's shelf open. */
+function guestStaying(visit: VisitKey): Game {
+  return {
+    ...gameBegun(NEW_HOUSE),
+    place: { kind: "room", room: GUEST_ROOM, part: "big" },
+    visit: { visit, arrived: BARE },
+  };
+}
+
 /** A game with the request that won't have its fur touched in play. */
 const FUR_KEPT: Game = {
   ...gameBegun(NEW_HOUSE),
@@ -164,6 +175,31 @@ describe("GameService", () => {
         .moment()
         ?.cues.some((cue) => cue.kind === "play" && cue.sound === "dislike"),
     ]).toEqual(["mustache", true]);
+  });
+
+  it("cheers a guest's wish a thing put in the guest room grants, ringing its bell", async () => {
+    const game = await gameIn();
+    game.takeUp(guestStaying("guest:first-guest"));
+
+    game.play({ kind: "roomThing", id: "bed" });
+
+    expect(game.moment()?.cues).toContainEqual(
+      expect.objectContaining({ kind: "play", sound: "wish-1" }),
+    );
+  });
+
+  it("has the guest mind a thing it minds, which stays in the room", async () => {
+    const game = await gameIn();
+    game.takeUp(guestStaying("guest:team-colors"));
+
+    game.play({ kind: "roomThing", id: "tapestry" });
+
+    expect([
+      game.game().house[GUEST_ROOM].hanging?.id,
+      game
+        .moment()
+        ?.cues.some((cue) => cue.kind === "play" && cue.sound === "dislike"),
+    ]).toEqual(["tapestry", true]);
   });
 
   it("builds the moment at the feel the debug menu tuned", async () => {
