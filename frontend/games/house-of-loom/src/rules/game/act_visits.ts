@@ -109,33 +109,59 @@ function begun(game: Game, entry: VisitEntry): Tapped | null {
  * gift; or null where no visit is in play, or the player is away from it.
  */
 function done(game: Game): Tapped | null {
-  const { visit: inPlay } = game;
-  if (inPlay === undefined) return null;
-  const playing = visitEntry(inPlay.visit)?.data;
-  if (playing === undefined) return null;
-  const judged = judgedWhere(game, playing, inPlay);
-  if (judged === null) return null;
-  const { progress, result } = withJudged(game.progress, playing, judged);
+  const playing = visiting(game);
+  if (playing === undefined || !playsHere(game, playing.entry.data)) {
+    return null;
+  }
+  const { entry, judged } = playing;
+  const { progress, result } = withJudged(game.progress, entry.data, judged);
   return {
     game: { ...game, progress },
-    change: { kind: "judged", visit: playing, judged, gift: result.gift },
+    change: { kind: "judged", visit: entry.data, judged, gift: result.gift },
   };
 }
 
-/** Returns the visit in play judged where it is played: a request in the dressing room, against the look, for the look it arrived in; a guest in the guest room, against the room; or null elsewhere. */
-function judgedWhere(
-  { place, look, house }: Game,
-  visit: Visit,
-  { arrived }: InPlay,
-): Judged | null {
+/** Describes the visit in play as the game stands: the visit in its list, and its wishes judged. */
+export interface Visiting {
+  readonly entry: VisitEntry;
+  readonly judged: Judged;
+}
+
+/**
+ * Returns the visit in play with its wishes judged as the game stands,
+ * wherever the player is: a request's against the look, for the look it
+ * arrived in, a guest's against the guest room; or none where no visit is
+ * in play, or one the visits' files no longer have.
+ */
+export function visiting(game: Game): Visiting | undefined {
+  const { visit: inPlay } = game;
+  if (inPlay === undefined) return undefined;
+  const entry = visitEntry(inPlay.visit);
+  return entry === undefined
+    ? undefined
+    : { entry, judged: judgedOf(game, entry.data, inPlay) };
+}
+
+/** Returns whether the player is where a visit is played, as Done judges it: a request in the dressing room, a guest in the guest room. */
+export function playsHere({ place }: Game, visit: Visit): boolean {
   switch (visit.kind) {
     case "request":
-      return place.kind === "dressingRoom"
-        ? judgeLook(visit.wishes, look, visitorOf(visit, arrived))
-        : null;
+      return place.kind === "dressingRoom";
     case "guest":
-      return place.kind === "room" && place.room === GUEST_ROOM
-        ? judgeRoom(visit.wishes, house[GUEST_ROOM])
-        : null;
+      return place.kind === "room" && place.room === GUEST_ROOM;
+  }
+}
+
+/** Returns a visit in play judged: a request against the look, for the look it arrived in; a guest against the guest room. */
+function judgedOf(
+  { look, house }: Game,
+  visit: Visit,
+  { arrived }: InPlay,
+): Judged {
+  switch (visit.kind) {
+    case "request":
+      return judgeLook(visit.wishes, look, visitorOf(visit, arrived));
+    case "guest":
+      return judgeRoom(visit.wishes, house[GUEST_ROOM]);
   }
 }

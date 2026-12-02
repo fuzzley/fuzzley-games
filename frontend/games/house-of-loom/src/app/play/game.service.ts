@@ -44,6 +44,11 @@ interface Played {
   readonly moment: Moment | null;
 }
 
+/** Describes a tap played as the page hears of it: what it changed, the moment the stage plays it as, or null before the view's parts have loaded, and when it was played, on the game's clock, which the moment's times count from. */
+export interface PlayedAt extends Played {
+  readonly atMs: number;
+}
+
 /** Describes what of the stage at a tap the shell gives beside the game before and after it: where the tapped tile lies, and the charge a hold left the fur at. */
 type TapSide = Pick<StageAtTap, "tile" | "held">;
 
@@ -102,6 +107,7 @@ export class GameService {
   private readonly state = signal<Game>(gameBegun(NEW_HOUSE));
   private readonly momentState = signal<Moment | null>(null);
   private readonly asideState = signal<Moment | null>(null);
+  private readonly playedState = signal<PlayedAt | null>(null);
 
   /** The finger on the fuzzball, or null while none is. */
   private pressed: Pressed | null = null;
@@ -114,6 +120,9 @@ export class GameService {
 
   /** The moment of the last change that moved nothing on the stage, or of the last press of the page's own, whose sounds alone the stage plays, beside the moment playing, or null before the first. */
   readonly aside = this.asideState.asReadonly();
+
+  /** The last tap played that changed the game, for the page to answer it beyond its words, as a visit's sheets rise with its moment, or null before the first. */
+  readonly lastPlayed = this.playedState.asReadonly();
 
   /** What stands on the stage at rest, under the house card too: the look on its backdrop, or the fuzzball standing small in the room being decorated. */
   readonly onStage = computed<OnStage>(() => {
@@ -222,6 +231,7 @@ export class GameService {
     this.pressed = null;
     this.momentState.set(null);
     this.asideState.set(null);
+    this.playedState.set(null);
     this.state.set(game);
   }
 
@@ -255,6 +265,7 @@ export class GameService {
     const { game, change } = tapped;
     this.state.set(game);
     const moment = this.handOn(change, was, game, side);
+    this.playedState.set({ change, moment, atMs: this.now() });
     const words = announcement(change);
     if (words !== null) this.announcer.say(words);
     return { change, moment };

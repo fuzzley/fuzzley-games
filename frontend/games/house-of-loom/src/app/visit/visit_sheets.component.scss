@@ -1,0 +1,5 @@
+// A visit's sheets are sewn in the thread of the fuzzball's fur, as the
+// page sets it.
+:host {
+  --fz-card-stitch: var(--thread);
+}

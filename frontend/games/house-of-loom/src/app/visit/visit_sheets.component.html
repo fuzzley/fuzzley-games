@@ -1,0 +1,14 @@
+@if (shownArrival(); as arrival) {
+  <fz-visit-arrival
+    [open]="arrival.open"
+    [line]="arrival.line"
+    [heading]="arrival.heading"
+    [says]="arrival.says"
+    [wishes]="arrival.wishes"
+    [granted]="arrival.granted"
+    [keeps]="arrival.keeps"
+    [photo]="arrival.photo"
+    [side]="side()"
+    (started)="start()"
+  />
+}

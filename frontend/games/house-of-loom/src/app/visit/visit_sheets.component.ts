@@ -1,0 +1,174 @@
+import {
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from "@angular/core";
+import type { Wishes } from "@fz/dress-up/rules/wishes";
+import {
+  type SheetSide,
+  VisitArrivalComponent,
+  type VisitPicture,
+} from "@fz/dress-up/app/visit";
+import type { ChipWish } from "@fz/dress-up/app/wishes";
+import { GameViewportService } from "@fz/game-ui/viewport";
+import { NOW } from "@fz/game-ui/stopwatch";
+import { playsHere, visiting } from "../../rules/game/act_visits";
+import type { Game } from "../../rules/game/game";
+import { lookWords } from "../../rules/look/look_words";
+import { keepsOf, photoOf } from "../../rules/visits/requests";
+import { type Visit, keyOf } from "../../rules/visits/visit";
+import type { VisitEntry } from "../../rules/visits/visits";
+import { keptWords, visitLine } from "../../view/words/visit_words";
+import { DebugService } from "../debug/debug.service";
+import { HouseArtService } from "../pictures/house_art.service";
+import { GameService, type PlayedAt } from "../play/game.service";
+import { StagePaletteService } from "../play/stage_palette.service";
+import { ViewKitService } from "../play/view_kit.service";
+
+/** Describes the sheet a visit arrives with: the visit, and whether it has risen and not yet been put away. */
+interface ArrivalSheet {
+  readonly entry: VisitEntry;
+  readonly open: boolean;
+}
+
+/** Describes the sheet a visit arrives with as the page shows it. */
+interface ShownArrival {
+  readonly open: boolean;
+  readonly line: string;
+  readonly heading: string;
+  readonly says: string;
+  readonly wishes: Wishes<ChipWish>;
+  readonly granted: Wishes<boolean>;
+  readonly keeps: string | null;
+  readonly photo: VisitPicture | null;
+}
+
+/** Whether each wish is granted where the visit is no longer in play to judge: none. */
+const NONE_GRANTED: Wishes<boolean> = [false, false, false];
+
+/** Returns whether a visit is the one in play, and the player is where it is played, where its sheets show. */
+function shownHere(game: Game, visit: Visit): boolean {
+  return game.visit?.visit === keyOf(visit) && playsHere(game, visit);
+}
+
+/**
+ * Shows a visit's sheets, rising from the foot of the window as its moment
+ * on the stage has them rise, sewn in the thread of the fuzzball's fur:
+ * as it arrives (`<fz-visit-arrival>`), the line over its name, what it
+ * says beside the photo it brings, its wishes as the look grants them,
+ * what it keeps, and Start, which puts the sheet away.
+ *
+ * A sheet shows only while its visit is in play and the player is where
+ * it is played, so one that rises while the house card is open waits for
+ * the player to come back.
+ */
+@Component({
+  selector: "app-visit-sheets",
+  imports: [VisitArrivalComponent],
+  templateUrl: "./visit_sheets.component.html",
+  styleUrl: "./visit_sheets.component.scss",
+})
+export class VisitSheetsComponent {
+  private readonly game = inject(GameService);
+  private readonly views = inject(ViewKitService);
+  private readonly palettes = inject(StagePaletteService);
+  private readonly house = inject(HouseArtService);
+  private readonly debug = inject(DebugService);
+  private readonly viewport = inject(GameViewportService);
+  private readonly now = inject(NOW);
+
+  private readonly arrival = signal<ArrivalSheet | null>(null);
+  private rising: ReturnType<typeof setTimeout> | undefined;
+
+  /** Where a sheet stands: in the middle on a screen held upright, at the end, beside the stage, on one on its side. */
+  protected readonly side = computed<SheetSide>(() =>
+    this.viewport.isPortrait() ? "middle" : "end",
+  );
+
+  /** The house as it stands, which changes only as a room is decorated. */
+  private readonly houseNow = computed(() => this.game.game().house);
+
+  /**
+   * The photo the visit brings, the look on its backdrop as the stage shows
+   * it at rest, with its words; drawn only while its sheet is up, so a tap
+   * under it draws none, and null for none, or while its picture can't be
+   * made.
+   */
+  private readonly photo = computed<VisitPicture | null>(() => {
+    const sheet = this.arrival();
+    const photo = sheet?.open === true ? photoOf(sheet.entry.data) : undefined;
+    const kit = this.views.kit();
+    if (photo === undefined || kit === null) return null;
+    const picture = kit.HOUSE_CARD.dressed(
+      photo,
+      this.houseNow(),
+      this.palettes.paletteOf(kit)(),
+      this.debug.feelOr(kit.FEEL),
+      this.house.art() ?? undefined,
+    );
+    return picture === null ? null : { picture, words: lookWords(photo) };
+  });
+
+  /** The sheet a visit arrives with, as the page shows it, or null before a visit first arrives. */
+  protected readonly shownArrival = computed<ShownArrival | null>(() => {
+    const sheet = this.arrival();
+    if (sheet === null) return null;
+    const game = this.game.game();
+    const { data: visit, number } = sheet.entry;
+    const here = shownHere(game, visit);
+    return {
+      open: sheet.open && here,
+      line: visitLine(visit, number),
+      heading: visit.name,
+      says: visit.says,
+      wishes: visit.wishes,
+      granted: here
+        ? (visiting(game)?.judged.granted ?? NONE_GRANTED)
+        : NONE_GRANTED,
+      keeps: keptWords(keepsOf(visit)),
+      photo: this.photo(),
+    };
+  });
+
+  constructor() {
+    effect(() => {
+      const played = this.game.lastPlayed();
+      untracked(() => {
+        this.answer(played);
+      });
+    });
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.rising);
+    });
+  }
+
+  /** Puts the sheet a visit arrives with away, as Start or Esc asks. */
+  protected start(): void {
+    this.arrival.update((sheet) => sheet && { ...sheet, open: false });
+  }
+
+  /** Answers a tap played: a visit begun has its sheet rise as its moment has the card rise, at once where it plays none, and a game taken up has none. */
+  private answer(played: PlayedAt | null): void {
+    if (played === null) {
+      clearTimeout(this.rising);
+      this.arrival.set(null);
+      return;
+    }
+    if (played.change.kind !== "begin") return;
+    const entry = visiting(this.game.game())?.entry;
+    if (entry === undefined) return;
+    clearTimeout(this.rising);
+    this.arrival.set({ entry, open: false });
+    const risesMs = played.moment?.card?.fromMs ?? 0;
+    this.rising = setTimeout(
+      () => {
+        this.arrival.set({ entry, open: true });
+      },
+      Math.max(0, played.atMs + risesMs - this.now()),
+    );
+  }
+}

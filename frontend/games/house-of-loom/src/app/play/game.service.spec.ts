@@ -124,6 +124,19 @@ describe("GameService", () => {
     );
   });
 
+  it("says the last tap played, its change, its moment and when, on the game's clock", async () => {
+    const game = await gameIn();
+    clockAt(1200);
+
+    game.play({ kind: "step" });
+
+    expect(game.lastPlayed()).toStrictEqual({
+      change: { kind: "charge", was: 1, is: 2, wishes: NO_WISHES },
+      moment: game.moment(),
+      atMs: 1200,
+    });
+  });
+
   it("builds the moment at the feel the debug menu tuned", async () => {
     const game = await gameIn();
     TestBed.inject(DebugService).tuningFrom(FEEL).tune("chargeMs", 560);
@@ -659,6 +672,15 @@ describe("GameService", () => {
       game.takeUp(IN_PARLOR);
 
       expect(game.aside()).toBeNull();
+    });
+
+    it("has played no tap", async () => {
+      const game = await gameIn();
+      game.play({ kind: "step" });
+
+      game.takeUp(IN_PARLOR);
+
+      expect(game.lastPlayed()).toBeNull();
     });
 
     it("lets go of a hold, which no finger lifting ends", async () => {

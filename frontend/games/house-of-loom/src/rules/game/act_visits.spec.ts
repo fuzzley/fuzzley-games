@@ -10,6 +10,7 @@ import type { Look } from "../look/look";
 import type { Gift, VisitKey } from "../visits/visit";
 import { visitEntry } from "../visits/visits";
 import { NO_WISHES, type Tap, type TapRules, act, gameBegun } from "./act";
+import { playsHere, visiting } from "./act_visits";
 import { type Game, type Place, type Progress, UNDO_DEPTH } from "./game";
 
 /** A house each of whose rooms is painted, on boards, but the guest room, done up for the guest before. */
@@ -440,5 +441,67 @@ describe("act, leaving the house card", () => {
     expect(after(game, { kind: "frontDoor" }).progress).toEqual(
       ON_CARD.progress,
     );
+  });
+});
+
+describe("visiting", () => {
+  it("has no visit while none is in play", () => {
+    expect(visiting(gameAt(DRESSING_ROOM))).toBeUndefined();
+  });
+
+  it("has no visit for one the visits' files no longer have", () => {
+    const game = playing(
+      gameAt(DRESSING_ROOM),
+      "request:long-gone",
+      FIRST_CUSTOMER,
+    );
+
+    expect(visiting(game)).toBeUndefined();
+  });
+
+  it("judges a request against the look wherever the player is, the look it arrived in kept", () => {
+    const game = playing(
+      gameAt(GUEST_ROOM, { hat: "crown" }),
+      "request:first-customer",
+      FIRST_CUSTOMER,
+    );
+
+    const shown = visiting(game);
+
+    expect([shown?.entry.number, shown?.judged.granted]).toEqual([
+      1,
+      [true, false, false],
+    ]);
+  });
+
+  it("judges a guest against the guest room wherever the player is", () => {
+    const game = playing(
+      gameAt(DRESSING_ROOM),
+      "guest:first-guest",
+      FIRST_GUEST,
+    );
+
+    expect(visiting(game)?.judged.granted).toEqual([true, false, false]);
+  });
+});
+
+describe("playsHere", () => {
+  const request = visitEntry("request:first-customer")?.data;
+  const guest = visitEntry("guest:first-guest")?.data;
+
+  it.each<[string, Place, boolean]>([
+    ["the dressing room", DRESSING_ROOM, true],
+    ["the guest room", GUEST_ROOM, false],
+    ["the front door", FRONT_DOOR, false],
+  ])("plays a request in %s: %s", (_, place, here) => {
+    expect(request && playsHere(gameAt(place), request)).toBe(here);
+  });
+
+  it.each<[string, Place, boolean]>([
+    ["the guest room", GUEST_ROOM, true],
+    ["the parlor", { kind: "room", room: "parlor", part: "big" }, false],
+    ["the dressing room", DRESSING_ROOM, false],
+  ])("plays a guest in %s: %s", (_, place, here) => {
+    expect(guest && playsHere(gameAt(place), guest)).toBe(here);
   });
 });
