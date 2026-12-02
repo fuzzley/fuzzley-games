@@ -9,6 +9,7 @@ import type { RoomThingId } from "../../../rules/catalog/room_things";
 import { type ThingDrawing, standIn } from "../drawing";
 import { ABOVE_ART } from "./above";
 import { FLOOR_ART } from "./floors";
+import { RUG_ART } from "./rugs";
 import { HANGING_ART } from "./wall";
 import { WALLS_ART } from "./walls";
 import { WINDOW_ART } from "./windows";
@@ -20,13 +21,7 @@ export const ROOM_ART = {
   ...WINDOW_ART,
   ...HANGING_ART,
   ...ABOVE_ART,
-  roundRug: standIn([0, 154, 134]),
-  braided: standIn([0, 154, 134]),
-  runner: standIn([0, 154, 134]),
-  starRug: standIn([0, 154, 134]),
-  flowerRug: standIn([0, 154, 134]),
-  patchwork: standIn([0, 154, 134]),
-  shag: standIn([0, 154, 134]),
+  ...RUG_ART,
   sofa: standIn([-134, 110, 70]),
   bed: standIn([-134, 98, 70]),
   loom: standIn([-134, 60, 100]),

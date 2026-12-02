@@ -64,13 +64,6 @@ export const THING_ART = {
  * which each art package takes its ids off as it draws them.
  */
 export const STAND_INS = [
-  "room:roundRug",
-  "room:braided",
-  "room:runner",
-  "room:starRug",
-  "room:flowerRug",
-  "room:patchwork",
-  "room:shag",
   "room:sofa",
   "room:bed",
   "room:loom",
