@@ -93,6 +93,7 @@ export class ShelvesComponent {
   private readonly debug = inject(DebugService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly over = viewChild.required<ElementRef<HTMLElement>>("over");
+  private readonly shelf = viewChild.required(ShelfComponent);
 
   /** Places a point on the page on the stage, in the fuzzball's units, which a thing put on flies from. */
   readonly tileAt = input<TileAt>(() => undefined);
@@ -197,9 +198,15 @@ export class ShelvesComponent {
     this.game.play({ kind: "swatch", dye });
   }
 
-  /** Shakes every clinger off. */
-  protected shakeOff(): void {
+  /**
+   * Shakes every clinger off, which takes Shake off from the page; where it
+   * had the focus, the focus moves to the tiles, on the one their single
+   * stop rests on, so a player at the keys keeps their place.
+   */
+  protected shakeOff(button: HTMLElement): void {
+    const focused = button === button.ownerDocument.activeElement;
     this.game.play({ kind: "shake" });
+    if (focused) this.shelf().focusTiles();
   }
 
   /** Sounds a page of the shelf turned. */

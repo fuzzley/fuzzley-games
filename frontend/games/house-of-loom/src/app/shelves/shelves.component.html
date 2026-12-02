@@ -26,9 +26,10 @@
         </p>
         @if (said.shake) {
           <button
+            #shakeButton
             type="button"
             class="fz-button fz-button-secondary shake"
-            (click)="shakeOff()"
+            (click)="shakeOff(shakeButton)"
           >
             <fz-icon name="shake-off" />
             Shake off

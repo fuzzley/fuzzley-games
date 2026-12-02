@@ -1,7 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { resize, watchResizes } from "@fz/phaser/testing";
 import { paintRoles } from "@fz/style/testing";
-import { render, screen, within } from "@testing-library/angular";
+import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import type { Game } from "../../rules/game/game";
 import type { Look } from "../../rules/look/look";
@@ -366,6 +366,30 @@ describe("ShelvesComponent", () => {
     await userEvent.click(screen.getByRole("button", { name: "Shake off" }));
 
     expect(game.game().look.clingers).toEqual([]);
+  });
+
+  it("moves the focus to the tile the tiles' stop rests on as Shake off, pressed from the keys, leaves the page", async () => {
+    await renderShelves(
+      wearing(lookOf({ clingers: ["daisy", "star"] }), "clingers"),
+    );
+    tiles()[0]?.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    screen.getByRole("button", { name: "Shake off" }).focus();
+
+    await userEvent.keyboard("{Enter}");
+
+    expect(tiles()[1]).toHaveFocus();
+  });
+
+  it("leaves the focus be as Shake off is pressed without it", async () => {
+    await renderShelves(
+      wearing(lookOf({ clingers: ["daisy", "star"] }), "clingers"),
+    );
+
+    // A click from user-event focuses the button first, as a mouse does.
+    fireEvent.click(screen.getByRole("button", { name: "Shake off" }));
+
+    expect(document.body).toHaveFocus();
   });
 
   it("offers no Shake off while no clinger is in the fur", async () => {
