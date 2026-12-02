@@ -9,6 +9,8 @@ import { ROOM_THINGS } from "../../rules/catalog/room_things";
 import { SPOT_NAMES } from "../../rules/catalog/spots";
 import type { Change } from "../../rules/game/change";
 import type { Away, Place } from "../../rules/game/game";
+import type { HousePlace } from "../house/house_places";
+import { placeName } from "./place_names";
 
 /** Describes a change in a room, or of the place the player is in, which this file has words for. */
 export type RoomChange = Extract<
@@ -44,13 +46,13 @@ function sameAway(over: Away, place: Place): boolean {
   }
 }
 
-/** Returns the name of a place a tile on the house card goes to, or null for the front door, whose tile goes nowhere yet, and the card itself. */
-function placeName(place: Place): string | null {
+/** Returns the place on the house card whose tile goes to a place, or null for the front door, whose tile goes nowhere yet, and the card itself. */
+function tileTo(place: Place): HousePlace | null {
   switch (place.kind) {
     case "room":
-      return ROOMS[place.room].name;
+      return place.room;
     case "dressingRoom":
-      return "Dressing room";
+      return "dressingRoom";
     case "houseCard":
     case "frontDoor":
       return null;
@@ -82,15 +84,15 @@ export function roomAnnouncement(change: RoomChange): string | null {
       return answered(name, change.answer.does);
     }
     case "dressedUp":
-      return `Dressing room. Standing in ${theRoom(change.room)}.`;
+      return `${placeName("dressingRoom")}. Standing in ${theRoom(change.room)}.`;
     case "moved": {
       // The house card closed goes back to the place it was opened over,
       // which the player sees again as it was.
       const { from, to } = change;
       if (from.kind !== "houseCard") return null;
       if (from.over !== undefined && sameAway(from.over, to)) return null;
-      const name = placeName(to);
-      return name === null ? null : `${name}.`;
+      const tile = tileTo(to);
+      return tile === null ? null : `${placeName(tile)}.`;
     }
   }
 }

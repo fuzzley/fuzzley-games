@@ -2,8 +2,7 @@ import { BARE } from "../../rules/look/look";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import type { Game, Place } from "../../rules/game/game";
 import { gameBegun } from "../../rules/game/act";
-import { HOUSE_PLACES } from "../../view/house/house_places";
-import { placeHere, placeName, placeTap } from "./house_places";
+import { placeHere, placeTap } from "./house_places";
 
 /** A game begun, no visit in play. */
 const BEGUN: Game = gameBegun(NEW_HOUSE);
@@ -18,21 +17,6 @@ function at(place: Place, visiting = false): Game {
       : undefined,
   };
 }
-
-describe("placeName", () => {
-  it("names every place on the card as its tile says it, a room as the catalog does", () => {
-    expect(HOUSE_PLACES.map(placeName)).toEqual([
-      "Loom room",
-      "Guest room",
-      "Bedroom",
-      "Dressing room",
-      "Bath",
-      "Parlor",
-      "Front door",
-      "Kitchen",
-    ]);
-  });
-});
 
 describe("placeTap", () => {
   it("goes into a room at its tile", () => {

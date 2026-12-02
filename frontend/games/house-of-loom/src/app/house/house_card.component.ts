@@ -17,6 +17,7 @@ import type { Tap } from "../../rules/game/act";
 import { lianaSays } from "../../rules/visits/liana_says";
 import type { ArtPalette } from "../../view/art/art_palette";
 import type { HousePlace } from "../../view/house/house_places";
+import { placeName } from "../../view/words/place_names";
 import { DebugService } from "../debug/debug.service";
 import { FeltPatchDirective } from "../panel/felt_patch.directive";
 import { HouseArtService } from "../pictures/house_art.service";
@@ -24,7 +25,7 @@ import { GameService } from "../play/game.service";
 import { StagePaletteService } from "../play/stage_palette.service";
 import type { ViewKit } from "../play/view_kit";
 import { ViewKitService } from "../play/view_kit.service";
-import { placeHere, placeName, placeTap } from "./house_places";
+import { placeHere, placeTap } from "./house_places";
 
 /** Describes a place's tile as the card shows it: its name, where it lies on the cutaway, its picture, the tap it plays (Close where the player is, none for the front door elsewhere), "location" where the player is there, and, on the front door's, where the stars lie on the door's mat. */
 interface ShownPlace {

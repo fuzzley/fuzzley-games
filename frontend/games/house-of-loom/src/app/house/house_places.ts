@@ -1,23 +1,11 @@
-// What the house card says of each place on it, and does: its name, the tap
-// its tile plays, and which place the player is at.
+// What the house card does with each place on it: the tap its tile plays,
+// and which place the player is at.
 
-import { ROOMS, isRoomId } from "../../rules/catalog/rooms";
+import { isRoomId } from "../../rules/catalog/rooms";
 import type { Tap } from "../../rules/game/act";
 import type { Game } from "../../rules/game/game";
 import { placeShown } from "../../rules/game/places";
 import type { HousePlace } from "../../view/house/house_places";
-
-/** Returns the name of a place on the house card, as its tile says it. */
-export function placeName(place: HousePlace): string {
-  switch (place) {
-    case "dressingRoom":
-      return "Dressing room";
-    case "frontDoor":
-      return "Front door";
-    default:
-      return ROOMS[place].name;
-  }
-}
 
 /** Returns the tap a place's tile plays: a room gone into, or the dressing room, or null for the front door, which opens no card yet. */
 export function placeTap(place: HousePlace): Tap | null {
