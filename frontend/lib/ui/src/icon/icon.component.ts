@@ -2,34 +2,54 @@ import { Component, computed, input } from "@angular/core";
 
 /** The icons the library draws, by name. */
 export const ICON_NAMES = [
+  "above",
+  "album",
   "apple",
   "asteroid",
   "back",
   "bricks",
   "bug",
   "bulb",
+  "camera",
   "chevron",
+  "clinger",
   "close",
+  "corner",
+  "dice",
   "drop",
   "eraser",
   "external",
+  "face",
   "fast-forward",
   "flag",
+  "fur",
+  "furniture",
+  "gift",
+  "glasses",
   "grid",
+  "hat",
   "heart",
   "help",
   "home",
+  "house",
   "link",
+  "lock",
   "mine",
   "more",
+  "neck",
   "pause",
   "pencil",
   "play",
   "players",
   "plus",
   "restart",
+  "rug",
+  "save",
+  "scene",
   "search",
   "settings",
+  "shake-off",
+  "share",
   "skip",
   "sound",
   "sound-off",
@@ -39,7 +59,10 @@ export const ICON_NAMES = [
   "time",
   "trophy",
   "undo",
+  "wall-hanging",
+  "walls",
   "warning",
+  "window",
 ] as const;
 
 /** Names an icon the library draws. */
@@ -49,17 +72,25 @@ export type IconName = (typeof ICON_NAMES)[number];
  * The icons drawn filled; the rest are outlines. Minesweeper's flag, mine and
  * heart are among them, since they sit small on a square, where an outline
  * thins away; so is the star, small in a row as the hearts are; and so are
- * pause, fast-forward, drop and skip, beside play.
+ * pause, fast-forward, drop and skip, beside play. So are fur, the hat, the
+ * bow and the clinger's star, solid shapes an outline would thin away, with
+ * shake-off, the same star; and the lock, which sits small on what it locks.
  */
 const FILLED: ReadonlySet<IconName> = new Set([
+  "clinger",
   "drop",
   "fast-forward",
   "flag",
+  "fur",
+  "hat",
   "heart",
+  "lock",
   "mine",
   "more",
+  "neck",
   "pause",
   "play",
+  "shake-off",
   "skip",
   "star",
 ]);

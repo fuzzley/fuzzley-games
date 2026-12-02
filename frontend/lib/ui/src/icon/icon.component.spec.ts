@@ -38,14 +38,20 @@ describe("IconComponent", () => {
   });
 
   it.each([
+    "clinger",
     "drop",
     "fast-forward",
     "flag",
+    "fur",
+    "hat",
     "heart",
+    "lock",
     "mine",
     "more",
+    "neck",
     "pause",
     "play",
+    "shake-off",
     "skip",
     "star",
   ] as const)("fills %s, a solid icon", async (name) => {
