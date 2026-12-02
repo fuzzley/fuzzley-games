@@ -55,6 +55,14 @@ export const ICON_NAMES = [
   "sound-off",
   "star",
   "star-outline",
+  "style-cozy",
+  "style-fancy",
+  "style-garden",
+  "style-silly",
+  "style-spooky",
+  "style-sporty",
+  "style-starry",
+  "style-sunny",
   "tick",
   "time",
   "trophy",
@@ -75,6 +83,8 @@ export type IconName = (typeof ICON_NAMES)[number];
  * pause, fast-forward, drop and skip, beside play. So are fur, the hat, the
  * bow and the clinger's star, solid shapes an outline would thin away, with
  * shake-off, the same star; and the lock, which sits small on what it locks.
+ * So are the styles' marks, all but sporty's ball, which sit small beside
+ * their words.
  */
 const FILLED: ReadonlySet<IconName> = new Set([
   "clinger",
@@ -93,6 +103,13 @@ const FILLED: ReadonlySet<IconName> = new Set([
   "shake-off",
   "skip",
   "star",
+  "style-cozy",
+  "style-fancy",
+  "style-garden",
+  "style-silly",
+  "style-spooky",
+  "style-starry",
+  "style-sunny",
 ]);
 
 /**

@@ -54,6 +54,13 @@ describe("IconComponent", () => {
     "shake-off",
     "skip",
     "star",
+    "style-cozy",
+    "style-fancy",
+    "style-garden",
+    "style-silly",
+    "style-spooky",
+    "style-starry",
+    "style-sunny",
   ] as const)("fills %s, a solid icon", async (name) => {
     const icon = await renderIcon(name);
 
