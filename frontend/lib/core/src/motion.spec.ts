@@ -227,6 +227,23 @@ describe("settleAt", () => {
   ])("stands at %d at %d through it, outside its time", (settled, done) => {
     expect(settleAt(done, 1.25)).toBe(settled);
   });
+
+  it.each([0.25, 0.75, 1.25, 1.75])(
+    "reaches 1 at its end without a step, swinging %d times, an odd number of quarters",
+    (swings) => {
+      expect(settleAt(1 - 1e-9, swings)).toBeCloseTo(1, 6);
+    },
+  );
+
+  it.each([
+    [1, -0.0041],
+    [1.5, 0.0041],
+  ])(
+    "steps onto 1 at its end, swinging %d times, by about 0.004",
+    (swings, step) => {
+      expect(settleAt(1 - 1e-9, swings) - 1).toBeCloseTo(step, 4);
+    },
+  );
 });
 
 describe("blinkShows", () => {

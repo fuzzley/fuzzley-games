@@ -111,6 +111,10 @@ export function wobbleAt(done: number, swings: number): number {
  * its time: from 0, past 1 and back, `swings` times over its time, dying
  * away toward 1, as a thing with give does as it comes to rest. It is 0
  * before it starts and 1 once it is over.
+ *
+ * It reaches 1 at its end without a step only where it swings an odd
+ * number of quarters, such as 1.25; at any other count it steps onto 1
+ * there, by up to about 0.004.
  */
 export function settleAt(done: number, swings: number): number {
   if (done <= 0) return 0;
