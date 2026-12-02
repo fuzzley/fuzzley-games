@@ -13,6 +13,7 @@ import { type ThingDrawing, standIn } from "./drawing";
 import { eyes } from "./eyes";
 import { CLINGER_ART } from "./wardrobe/clingers";
 import { FACE_ART } from "./wardrobe/face";
+import { GLASSES_ART } from "./wardrobe/glasses";
 import { HAT_ART } from "./wardrobe/hats";
 import { NECK_ART } from "./wardrobe/neck";
 import { SEAT_ART } from "./wardrobe/seats";
@@ -37,13 +38,7 @@ export type ArtId = ThingArtId | `room:${RoomThingId}`;
 /** The wardrobe's drawings, each worn thing's in the order the catalog lists them, then each cut's and each backdrop's. */
 export const THING_ART = {
   ...HAT_ART,
-  roundSpecs: standIn([0, -8.24, 107.52]),
-  shades: standIn([0, -8.24, 107.52]),
-  starSpecs: standIn([0, -8.24, 107.52]),
-  monocle: standIn([29.12, 20.88, 87.36]),
-  goggles: standIn([0, -8.24, 116.48]),
-  eyePatch: standIn([0, -14.96, 116.48]),
-  visor: standIn([0, -10.48, 116.48]),
+  ...GLASSES_ART,
   ...NECK_ART,
   ...FACE_ART,
   ...CLINGER_ART,
@@ -76,13 +71,6 @@ export const THING_ART = {
  * which each art package takes its ids off as it draws them.
  */
 export const STAND_INS = [
-  "roundSpecs",
-  "shades",
-  "starSpecs",
-  "monocle",
-  "goggles",
-  "eyePatch",
-  "visor",
   "backdrop:plain",
   "backdrop:beach",
   "backdrop:snow",

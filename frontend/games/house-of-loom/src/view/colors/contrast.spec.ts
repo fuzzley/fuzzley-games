@@ -109,6 +109,18 @@ function lashesOnPlate(palette: ArtPalette): readonly ContrastPair[] {
 // they are left unheld, the cost of §2.4: they keep 1.4 to 1.8:1 against
 // fur of their own dye and as little as 1:1 against another's, both dyes
 // the player's to choose, so on some furs they can't be told from the fur.
+//
+// The glasses keep less too, unmeasured by the design: the frames of the
+// round glasses, the star glasses and the monocle, drawn in their dye's
+// main color alone, 1:1 against fur of their own dye, both dyes the
+// player's to choose; the eye patch's night felt what a spider's does
+// against the fur it lies on; the sunglasses' lenses, night felt at 86%,
+// 2.0 to 2.9:1 against Blue, Coral, Green, Violet, Pink, Teal and Cocoa
+// fur in the light palettes, and 2.8:1 against Cocoa in the dark ones; and
+// the eyes seen through the round glasses' and the monocle's lenses 2.5 to
+// just under 3:1 against the fur seen through them, on Blue, Green,
+// Violet, Pink and Cocoa fur and Coral under the monocle, in the light
+// palettes, where bare they keep 3.1:1 or more.
 describe("the stage's contrast", () => {
   holdContrast(({ id, mode }) => {
     const palette = stagePalette(PALETTES.rolesIn(id, STAGE_ROLES), mode);
