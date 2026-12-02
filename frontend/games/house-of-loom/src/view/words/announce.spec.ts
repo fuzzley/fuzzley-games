@@ -34,6 +34,17 @@ describe("announcement", () => {
     expect(announcement(change)).toBe(words);
   });
 
+  it("says the clingers are shaken off", () => {
+    const shaken = lookOf({ clingers: ["daisy", "star"] }).clingers;
+    const change: Change = {
+      kind: "shake",
+      clingers: shaken,
+      wishes: NO_WISHES,
+    };
+
+    expect(announcement(change)).toBe("Clingers shaken off.");
+  });
+
   it.each<Change>([
     { kind: "hold", from: 1 },
     { kind: "letGo" },

@@ -28,12 +28,13 @@ export function announcement(change: Change): string | null {
       return `Static: ${CHARGE_WORDS[itemAt(CHARGES, change.is)].name}.`;
     case "look":
       return `${ALL_AT_ONCE[change.how]}${lookWords(change.is)}`;
+    case "shake":
+      return "Clingers shaken off.";
     case "hold":
     case "letGo":
     case "hop":
     case "wear":
     case "cling":
-    case "shake":
     case "dye":
     case "cut":
     case "pattern":
