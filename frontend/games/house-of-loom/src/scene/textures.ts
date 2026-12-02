@@ -1,10 +1,10 @@
 // The textures the stage's parts are painted into: each part painted once,
 // into a texture of its own, at its palette and its scale, the first time
 // it shows so, and kept in a cache of those shown most recently, let go
-// past the stage's budget. A part's texture is one of a fixed few keys,
-// each painted again for the part it now holds, so a lost WebGL context
-// restored paints each key again as it was last painted, and no key the
-// cache let go of comes back.
+// past the stage's budget, or as the stage leaves the place they belong
+// to. A part's texture is one of a fixed few keys, each painted again for
+// the part it now holds, so a lost WebGL context restored paints each key
+// again as it was last painted, and no key the cache let go of comes back.
 
 import { paintTexture, whenSceneEnds } from "@fz/phaser/scene";
 import { type PaintCommand, group } from "@fz/phaser/shapes";
@@ -195,6 +195,15 @@ export class PartTextures {
     if (entry?.painted !== painted) return false;
     entry.usedIn = this.frame;
     return true;
+  }
+
+  /** Lets go of every part whose name starts with a prefix, as the stage leaves the place they belong to, but those this frame has shown, so no image loses its texture in the middle of a frame. */
+  letGoOf(prefix: string): void {
+    for (const entry of this.byName.values()) {
+      if (entry.name.startsWith(prefix) && entry.usedIn < this.frame) {
+        this.letGo(entry);
+      }
+    }
   }
 
   /**

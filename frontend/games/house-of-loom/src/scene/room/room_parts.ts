@@ -5,10 +5,13 @@
 // behind a pale thing or pale fur, and each laid about the point its
 // moment turns and scales it about; and a lit lamp's light behind it, over
 // every thing behind that, painted as the view's lightOf() casts it, which
-// stays where it falls as the lamp swings, as the design draws it.
+// stays where it falls as the lamp swings, as the design draws it. Every
+// texture of a room's is let go as the stage leaves the room, so a room
+// left holds none of the stage's budget.
 
 import { recordOf } from "@fz/core/records";
 import type { Scene } from "phaser";
+import type { RoomId } from "../../rules/catalog/rooms";
 import { SPOT_IDS, type SpotId } from "../../rules/catalog/spots";
 import type { Decor, Placed } from "../../rules/house/decor";
 import type { DyeInks } from "../../view/art/art_palette";
@@ -52,6 +55,8 @@ export class RoomParts {
   private inkedFor: RoomInking | null = null;
   /** A pose written for each thing as it is laid. */
   private readonly pose = poseRecord();
+  /** The room of the house the stage last stood before, or null where it stood before none. */
+  private room: RoomId | null = null;
 
   /** Makes each spot's images, hidden, in the layer behind the fuzzball, back to front: its light, then its thing over it. */
   constructor(scene: Scene, layers: StageLayers) {
@@ -63,12 +68,13 @@ export class RoomParts {
     this.things = recordOf(SPOT_IDS, (spot) => parts[spot].thing);
   }
 
-  /** Draws the room standing behind the fuzzball, each thing where the frame lays it and each lit one's light, or hides it where a backdrop stands there or the house's drawings haven't loaded. */
+  /** Draws the room standing behind the fuzzball, each thing where the frame lays it and each lit one's light, or hides it where a backdrop stands there or the house's drawings haven't loaded, having let go of the textures of a room the stage left. */
   draw(
     shown: Readonly<PartsShown>,
     frame: Readonly<MomentFrame>,
     textures: PartTextures,
   ): void {
+    this.leave(shown.room, textures);
     const { behind } = shown;
     const { rooms } = shown.pictures;
     if (typeof behind === "string" || rooms === undefined) {
@@ -83,6 +89,14 @@ export class RoomParts {
       this.drawLight(spot, behind[spot], shown, rooms, textures);
       this.drawThing(spot, shown, frame.spots[spot], rooms, textures);
     }
+  }
+
+  /** Lets go of every texture of a room's, what flies from its things too, where the stage has left the room it last stood before. */
+  private leave(room: RoomId | null, textures: PartTextures): void {
+    if (this.room !== null && room !== this.room) {
+      textures.letGoOf(ROOM_TEXTURES);
+    }
+    this.room = room;
   }
 
   /** Works out the inks each of a room's things is drawn in, where the room, its palette, its things' dyes or the fur before it changed since they last were. */

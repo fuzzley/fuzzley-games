@@ -14,7 +14,7 @@ import type { FeelTuning } from "../view/moment/feel";
 import { idleAt } from "../view/moment/idle";
 import type { Moment, MomentFrame } from "../view/moment/moment";
 import { frameFor, sampleAt } from "../view/moment/sample";
-import { behindOf, pivotIn } from "../view/stage/behind";
+import { behindOf, pivotIn, roomBehind } from "../view/stage/behind";
 import {
   type PartPose,
   bodyPose,
@@ -136,6 +136,7 @@ export class HouseOfLoomScene extends Scene {
     this.shown = {
       look: BARE,
       behind: "plain",
+      room: null,
       pivots: recordOf(SPOT_IDS, () => "middle" as const),
       charge: BARE.charge,
       soak: undefined,
@@ -260,6 +261,7 @@ export class HouseOfLoomScene extends Scene {
     const look = resting ? view.on.look : frame.look;
     shown.look = look;
     shown.behind = behindOf(view.on, look, resting ? undefined : frame.decor);
+    shown.room = roomBehind(view.on, look);
     const moment = resting ? null : playing;
     for (const spot of SPOT_IDS) shown.pivots[spot] = pivotIn(moment, spot);
     shown.charge = resting ? look.charge : frame.charge;

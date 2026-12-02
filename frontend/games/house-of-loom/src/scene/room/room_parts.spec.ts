@@ -72,6 +72,23 @@ const WHITE_WINDOW: ShortDecor = {
   window: { id: "squareWindow", dye: "cotton" },
 };
 
+/** Returns the moment a mirror hung in a parlor answers a tap in, in Full motion, popping its stars. */
+function starsIn(decor: ShortDecor): Moment {
+  return momentOf(
+    {
+      kind: "answer",
+      room: "parlor",
+      spot: "hanging",
+      thing: "mirror",
+      answer: answerOf("mirror"),
+      lit: undefined,
+    },
+    tapIn(decor, decor),
+    FEEL,
+    "full",
+  );
+}
+
 /** Returns the images the layer behind the fuzzball shows, in the order they are drawn. */
 function behindOf(stage: Stage): GameObjects.Image[] {
   return imagesShown(stage.scene.layers.behind);
@@ -631,6 +648,74 @@ describe("a room on the stage", () => {
           .map(([name]) => name)
           .filter((name) => name.startsWith(ROOM_TEXTURES)),
       ).toEqual([]);
+    });
+  });
+
+  describe("as the stage leaves it", () => {
+    /** A parlor with a hanging lamp lit and a mirror that pops stars. */
+    const STARRY: ShortDecor = {
+      walls: "stripes",
+      floor: "boards",
+      hanging: "mirror",
+      above: { id: "pendant", lit: true },
+    };
+
+    /** Returns the width and the height of each texture of some keys a stage holds. */
+    function sizesOf(
+      stage: Stage,
+      keys: readonly string[],
+    ): (readonly [number, number])[] {
+      return keys.map((key) => {
+        const { width, height } = canvasTexture(stage.run.scene, key);
+        return [width, height];
+      });
+    }
+
+    it("leaves each texture of its things and its lights a pixel of nothing as a backdrop stands there instead", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("parlor", STARRY);
+      });
+      const keys = behindOf(stage).map((image) => image.texture.key);
+
+      stage.shell.shown = lookOn({ backdrop: "snow" });
+      stage.run.advance(16);
+
+      expect(sizesOf(stage, keys)).toEqual(keys.map(() => [1, 1]));
+    });
+
+    it("leaves the texture of what flew from its things a pixel of nothing", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("parlor", STARRY);
+      });
+      playTo(stage, starsIn(STARRY), 200);
+      const keys = imagesShown(stage.scene.layers.roomEffects).map(
+        (image) => image.texture.key,
+      );
+
+      stage.shell.playing = null;
+      stage.shell.shown = lookOn({ backdrop: "snow" });
+      stage.run.advance(16);
+
+      expect({ some: keys.length > 0, sizes: sizesOf(stage, keys) }).toEqual({
+        some: true,
+        sizes: keys.map(() => [1, 1]),
+      });
+    });
+
+    it("holds none of its textures as the fuzzball stands small in another room", async () => {
+      const left = await startStage((shell) => {
+        shell.shown = roomOn("parlor", FILLED);
+      });
+      const fresh = await startStage((shell) => {
+        shell.shown = roomOn("bath", STARRY);
+      });
+
+      left.shell.shown = roomOn("bath", STARRY);
+      left.run.advance(16);
+
+      expect(left.scene.partTextures.count).toBe(
+        fresh.scene.partTextures.count,
+      );
     });
   });
 });

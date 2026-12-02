@@ -7,7 +7,7 @@ import { momentOf } from "../moment/moment_of";
 import { FEEL } from "../moment/feel";
 import type { Moment } from "../moment/moment";
 import { tapOn } from "../../testing/taps";
-import { behindOf, pivotIn } from "./behind";
+import { behindOf, pivotIn, roomBehind } from "./behind";
 import type { OnStage } from "./stage_view";
 
 /** A parlor, its walls striped and its floor carpeted. */
@@ -66,6 +66,39 @@ describe("behindOf", () => {
     };
 
     expect(behindOf(on, BARE, CLOCKED)).toBe(CLOCKED);
+  });
+});
+
+describe("roomBehind", () => {
+  it("is the room the fuzzball stands small in", () => {
+    const on: OnStage = {
+      kind: "room",
+      room: "bath",
+      decor: PARLOR,
+      look: lookOf({ backdrop: "room:parlor" }),
+    };
+
+    expect(roomBehind(on, on.look)).toBe("bath");
+  });
+
+  it("is the room of the house a look's backdrop names", () => {
+    const on: OnStage = {
+      kind: "look",
+      look: lookOf({ backdrop: "room:parlor" }),
+      house: HOUSE,
+    };
+
+    expect(roomBehind(on, on.look)).toBe("parlor");
+  });
+
+  it("is none before a backdrop of the wardrobe's", () => {
+    const on: OnStage = {
+      kind: "look",
+      look: lookOf({ backdrop: "snow" }),
+      house: HOUSE,
+    };
+
+    expect(roomBehind(on, on.look)).toBeNull();
   });
 });
 

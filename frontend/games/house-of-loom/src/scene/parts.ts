@@ -13,6 +13,7 @@ import { dyeOf } from "@fz/dress-up/rules/slots";
 import type { GameObjects, Scene } from "phaser";
 import type { BackdropId } from "../rules/catalog/backdrops";
 import type { RoomThing, RoomThingId } from "../rules/catalog/room_things";
+import type { RoomId } from "../rules/catalog/rooms";
 import type { SpotId } from "../rules/catalog/spots";
 import { WARDROBE } from "../rules/catalog/wardrobe";
 import type { Decor } from "../rules/house/decor";
@@ -64,6 +65,8 @@ export interface PartsShown {
   look: Look;
   /** What stands behind the fuzzball: a backdrop of the wardrobe's, or a room. */
   behind: BackdropId | Decor;
+  /** The room of the house that stands behind the fuzzball, or null where a backdrop of the wardrobe's does. */
+  room: RoomId | null;
   /** How each of the room's things turns and scales about, by its spot. */
   readonly pivots: Record<SpotId, Pivot>;
   /** The fur's charge. */
