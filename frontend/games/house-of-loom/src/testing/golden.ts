@@ -1,7 +1,6 @@
 // The judge's goldens: the sketch's own answers over looks and rooms,
 // written down by docs/fuzz-dress-up/sketch/golden.mjs, which the game's
-// judge is held to answer for answer, and what of the design's visits it
-// judges them by.
+// judge is held to answer for answer.
 //
 // A golden line is the sketch's answer, a digit a wish, 1 where it is
 // granted, and the stars, then after a bar a look's parts or a room's:
@@ -17,7 +16,7 @@
 // it was given one.
 
 import { isListOf, isRecord, listOf } from "@fz/core/json";
-import type { Judged, Wishes } from "@fz/dress-up/rules/wishes";
+import type { Judged } from "@fz/dress-up/rules/wishes";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isBackdropId } from "../rules/catalog/backdrops";
@@ -30,16 +29,7 @@ import { type WornSlot, isWornSlot } from "../rules/catalog/slots";
 import { type SpotId, isSpotId } from "../rules/catalog/spots";
 import { isThingId } from "../rules/catalog/wardrobe";
 import type { Decor, Placed } from "../rules/house/decor";
-import { type Visitor, visitorOf } from "../rules/judge/look_wishes";
-import {
-  isLookWish,
-  isRoomWish,
-  readVisitWishes,
-} from "../rules/judge/read_wishes";
-import type { LookWish, RoomWish, VisitWish } from "../rules/judge/wishes";
 import type { Look, Worn } from "../rules/look/look";
-import { readLook } from "../rules/look/saved_look";
-import { designVisits } from "./design_files";
 import { type ShortWorn, lookOf } from "./looks";
 import { decorOf } from "./rooms";
 
@@ -115,6 +105,22 @@ export function goldensOf(file: unknown): Goldens {
     throw new TypeError("judged.json isn't the goldens' shape.");
   }
   return { requests, guests };
+}
+
+/**
+ * Returns a visit's goldens from a list of them, by the visit's id.
+ *
+ * @throws {RangeError} For a visit the list holds none of.
+ */
+export function goldenOf(
+  visits: readonly GoldenVisit[],
+  id: string,
+): GoldenVisit {
+  const golden = visits.find((visit) => visit.id === id);
+  if (golden === undefined) {
+    throw new RangeError(`The goldens hold none for ${id}.`);
+  }
+  return golden;
 }
 
 /** Returns a visit's golden lines: those drawn at random, then each wish's edges, inside and then outside. */
@@ -236,88 +242,4 @@ export function roomIn(line: string): Decor {
   const { walls, floor, ...rest } = spots;
   if (walls === undefined || floor === undefined) unread(line);
   return decorOf({ walls, floor, ...rest });
-}
-
-/** Returns the ids of the design's requests, through its sets in turn, or of its guests, in order. */
-export function designVisitIds(list: "requests" | "guests"): readonly string[] {
-  return designVisits(list).flatMap(({ id }) =>
-    typeof id === "string" ? [id] : [],
-  );
-}
-
-/** Returns a visit of the design's, by its list and id, whichever file of the list holds it. */
-function designVisitById(
-  list: "requests" | "guests",
-  id: string,
-): Readonly<Record<string, unknown>> {
-  const visit = designVisits(list).find((each) => each["id"] === id);
-  if (visit === undefined) {
-    throw new RangeError(`The design has no ${list} ${id}.`);
-  }
-  return visit;
-}
-
-/** Describes what a request of the design's is judged by: its wishes, and the visitor they are judged for. */
-export interface DesignRequest {
-  readonly wishes: Wishes<VisitWish<LookWish>>;
-  readonly visitor: Visitor;
-}
-
-/**
- * Returns what a request of the design's is judged by: its wishes, and the
- * look it arrives in and its photo, read as the game reads them.
- *
- * @throws {RangeError} For a request the design hasn't.
- * @throws {TypeError} For one whose wishes or looks don't read.
- */
-export function designRequest(id: string): DesignRequest {
-  return requestOf(designVisitById("requests", id));
-}
-
-/**
- * Returns what a request is judged by, read from its visit as the design's
- * file writes it.
- *
- * @throws {TypeError} For a visit whose wishes or looks don't read.
- */
-export function requestOf(
-  visit: Readonly<Record<string, unknown>>,
-): DesignRequest {
-  const wishes = readVisitWishes(visit["wishes"], isLookWish);
-  const arrived = readLook(visit["arrives"]);
-  const photo =
-    visit["photo"] === undefined ? undefined : readLook(visit["photo"]);
-  if (wishes === null || arrived === null || photo === null) {
-    throw new TypeError(`The request ${String(visit["id"])} doesn't read.`);
-  }
-  return {
-    wishes,
-    visitor: visitorOf(photo === undefined ? {} : { photo }, arrived),
-  };
-}
-
-/**
- * Returns a guest of the design's wishes, read as the game reads them.
- *
- * @throws {RangeError} For a guest the design hasn't.
- * @throws {TypeError} For one whose wishes don't read.
- */
-export function designGuest(id: string): Wishes<VisitWish<RoomWish>> {
-  return guestOf(designVisitById("guests", id));
-}
-
-/**
- * Returns a guest's wishes, read from its visit as the design's file
- * writes it.
- *
- * @throws {TypeError} For a visit whose wishes don't read.
- */
-export function guestOf(
-  visit: Readonly<Record<string, unknown>>,
-): Wishes<VisitWish<RoomWish>> {
-  const wishes = readVisitWishes(visit["wishes"], isRoomWish);
-  if (wishes === null) {
-    throw new TypeError(`The guest ${String(visit["id"])} doesn't read.`);
-  }
-  return wishes;
 }

@@ -5,6 +5,7 @@
 import { dyeOf } from "@fz/dress-up/rules/slots";
 import { type Wishes, eachWish } from "@fz/dress-up/rules/wishes";
 import { BACKDROPS, isBackdropId } from "../catalog/backdrops";
+import type { DyeId } from "../catalog/dyes";
 import { WORN_SLOTS, type WornSlot } from "../catalog/slots";
 import type { StyleId } from "../catalog/styles";
 import { WARDROBE } from "../catalog/wardrobe";
@@ -49,6 +50,11 @@ export function styledCount(
   return things.filter(({ styles }) => styles.includes(style)).length;
 }
 
+/** Returns how many of the things a look wears show a dye. */
+export function dyedCount(things: readonly ThingShown[], dye: DyeId): number {
+  return things.filter((thing) => thing.dye === dye).length;
+}
+
 /** Returns how many different dyes things show. */
 export function dyeCount(things: readonly ThingShown[]): number {
   return new Set(things.map(({ dye }) => dye)).size;
@@ -73,22 +79,25 @@ function dropsAll(things: readonly ThingShown[], arrived: Look): boolean {
   return things.every(({ id }) => !before.some((thing) => thing.id === id));
 }
 
-/** Returns whether a look holds another thing in every slot the look its visitor arrived in held one in. */
-function allNew(look: Look, arrived: Look): boolean {
-  return WORN_SLOTS.every((slot) => {
-    const before = arrived[slot];
-    const now = look[slot];
-    return before === undefined || (now !== undefined && now.id !== before.id);
-  });
+/** Returns whether a look holds another thing in a slot than the look its visitor arrived in held there, or the visitor held nothing there to change. */
+export function isNewIn(look: Look, arrived: Look, slot: WornSlot): boolean {
+  const before = arrived[slot];
+  const now = look[slot];
+  return before === undefined || (now !== undefined && now.id !== before.id);
 }
 
-/** Returns whether a look grants a wish, for a visitor. */
+/**
+ * Returns whether a look grants a wish, for a visitor.
+ *
+ * @param things What the look wears, as `thingsWorn()` gives it, where the
+ *   caller has it already.
+ */
 export function lookGrants(
   wish: LookWish,
   look: Look,
   { arrived, photo }: Visitor,
+  things: readonly ThingShown[] = thingsWorn(look),
 ): boolean {
-  const things = thingsWorn(look);
   switch (wish.kind) {
     case "slot":
       return look[wish.slot] !== undefined;
@@ -116,7 +125,7 @@ export function lookGrants(
     case "furDye":
       return look.dye === wish.dye;
     case "wornDye":
-      return things.filter(({ dye }) => dye === wish.dye).length >= wish.count;
+      return dyedCount(things, wish.dye) >= wish.count;
     case "notDye":
       return !dyesShown(look).includes(wish.dye);
     case "match":
@@ -151,7 +160,7 @@ export function lookGrants(
     case "dropped":
       return dropsAll(things, arrived);
     case "allNew":
-      return allNew(look, arrived);
+      return WORN_SLOTS.every((slot) => isNewIn(look, arrived, slot));
     case "newPlace":
       return look.backdrop !== arrived.backdrop;
     case "atMost":
@@ -178,5 +187,8 @@ export function lookGranted(
   look: Look,
   visitor: Visitor,
 ): Wishes<boolean> {
-  return eachWish(wishes, ({ wish }) => lookGrants(wish, look, visitor));
+  const things = thingsWorn(look);
+  return eachWish(wishes, ({ wish }) =>
+    lookGrants(wish, look, visitor, things),
+  );
 }

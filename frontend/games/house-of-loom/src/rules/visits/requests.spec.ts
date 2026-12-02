@@ -3,19 +3,14 @@ import { itemAt } from "@fz/core/records";
 import { lookOf } from "../../testing/looks";
 import {
   designExport,
-  designFiles,
   designJson,
+  designSetFiles,
 } from "../../testing/design_files";
 import { GUESTS } from "./guests";
 import { NO_KEEPS, REQUESTS, keepsOf, photoOf, requestsIn } from "./requests";
 import { REQUEST_SETS } from "./sets";
 import type { Visit } from "./visit";
 import { requestSetOf } from "./visit_files";
-
-/** The design's sets' files, in the order the sets are played. */
-const DESIGN_SETS = designFiles("requests").filter((name) =>
-  /^set-.*\.json$/.test(name),
-);
 
 /** Returns a request of the game's by its number, from 1. */
 function requestAt(number: number): Visit {
@@ -37,7 +32,9 @@ async function designNumbers(): Promise<readonly unknown[]> {
 describe("REQUEST_SETS", () => {
   it("are the design's four sets, each as its file reads, in the order they are played", () => {
     expect(REQUEST_SETS).toEqual(
-      DESIGN_SETS.map((name) => requestSetOf(designJson(`requests/${name}`))),
+      designSetFiles().map((name) =>
+        requestSetOf(designJson(`requests/${name}`)),
+      ),
     );
   });
 });

@@ -1,7 +1,10 @@
 import type { Wishes } from "@fz/dress-up/rules/wishes";
 import { type ShortLook, lookOf } from "../../testing/looks";
+import { thingsWorn } from "./look_things";
 import {
   type Visitor,
+  dyedCount,
+  isNewIn,
   lookGranted,
   lookGrants,
   visitorOf,
@@ -708,4 +711,35 @@ describe("visitorOf", () => {
 
     expect(visitorOf({}, arrived)).toStrictEqual({ arrived, photo: arrived });
   });
+});
+
+describe("dyedCount", () => {
+  it("counts the things a look wears that show a dye", () => {
+    const things = thingsWorn(
+      lookOf({
+        hat: { id: "beanie", dye: "gold" },
+        neck: { id: "scarf", dye: "gold" },
+        glasses: { id: "shades", dye: "teal" },
+      }),
+    );
+
+    expect(dyedCount(things, "gold")).toBe(2);
+  });
+});
+
+describe("isNewIn", () => {
+  /** The look a visitor arrived in: a beanie, and nothing else worn. */
+  const ARRIVED = lookOf({ hat: "beanie" });
+
+  it.each([
+    ["another thing where it held one", { hat: "sunHat" }, "hat", true],
+    ["the same thing where it held one", { hat: "beanie" }, "hat", false],
+    ["nothing where it held something", {}, "hat", false],
+    ["nothing where it held nothing", {}, "glasses", true],
+  ] as const)(
+    "says whether a look with %s is new there",
+    (_, look, slot, isNew) => {
+      expect(isNewIn(lookOf(look), ARRIVED, slot)).toBe(isNew);
+    },
+  );
 });

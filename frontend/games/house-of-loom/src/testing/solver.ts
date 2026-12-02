@@ -49,12 +49,15 @@ import {
   COPIED_SLOTS,
   type Visitor,
   dyeCount,
+  dyedCount,
+  isNewIn,
   lookGrants,
   styledCount,
   visitorOf,
 } from "../rules/judge/look_wishes";
 import {
-  dyeIn,
+  dyedSpots,
+  looseFilled,
   roomGrants,
   styledCount as styledInRoom,
 } from "../rules/judge/room_wishes";
@@ -63,7 +66,7 @@ import { CLING_SPOTS, type Look, type Worn } from "../rules/look/look";
 import { idsOwned, surpriseLook } from "../rules/look/surprise";
 import { ownedRoomThings, ownedTiles } from "../rules/visits/gifts";
 import { GUESTS } from "../rules/visits/guests";
-import { REQUESTS } from "../rules/visits/requests";
+import { NO_KEEPS, REQUESTS } from "../rules/visits/requests";
 import {
   type GuestVisit,
   type Kept,
@@ -249,10 +252,9 @@ export function oneChangeFrom(
     const worn = look[slot];
     if (worn !== undefined) {
       out.push(without(look, slot));
+      const shown = dyeOf(worn, WARDROBE);
       for (const dye of DYE_IDS) {
-        if (dye !== dyeOf(worn, WARDROBE)) {
-          out.push(wearing(look, slot, { id: worn.id, dye }));
-        }
+        if (dye !== shown) out.push(wearing(look, slot, { id: worn.id, dye }));
       }
     }
     for (const id of wardrobe.things[slot]) {
@@ -268,8 +270,9 @@ export function oneChangeFrom(
   }
   clingers.forEach((clinger, at) => {
     out.push({ ...look, clingers: clingers.filter((_, each) => each !== at) });
+    const shown = dyeOf(clinger, WARDROBE);
     for (const dye of DYE_IDS) {
-      if (dye !== dyeOf(clinger, WARDROBE)) {
+      if (dye !== shown) {
         out.push({
           ...look,
           clingers: clingers.map((one, each) =>
@@ -307,11 +310,6 @@ function share(have: number, need: number): number {
   return NEAR * Math.min(1, have / need);
 }
 
-/** Returns how many of a look's things show a dye. */
-function dyedCount(things: readonly ThingShown[], dye: DyeId): number {
-  return things.filter((thing) => thing.dye === dye).length;
-}
-
 /** Returns how many things show the dye that the most of them show, none for no things. */
 function mostOfOneDye(things: readonly ThingShown[]): number {
   const counts = new Map<DyeId, number>();
@@ -324,15 +322,18 @@ function mostOfOneDye(things: readonly ThingShown[]): number {
  * the sketch's search reckons it: 1 where it grants it, and otherwise a
  * share of {@link NEAR} for a wish that counts things, so a search can tell
  * progress toward it, or 0 for one it can't.
+ *
+ * @param things What the look wears, as `thingsWorn()` gives it, where the
+ *   caller has it already.
  */
 export function lookNearness(
   { wish }: VisitWish<LookWish>,
   look: Look,
   visitor: Visitor,
+  things: readonly ThingShown[] = thingsWorn(look),
 ): number {
-  if (lookGrants(wish, look, visitor)) return 1;
+  if (lookGrants(wish, look, visitor, things)) return 1;
   const { arrived, photo } = visitor;
-  const things = thingsWorn(look);
   switch (wish.kind) {
     case "style":
       return share(styledCount(things, wish.style), wish.count);
@@ -372,13 +373,7 @@ export function lookNearness(
       );
     case "allNew":
       return share(
-        WORN_SLOTS.filter((slot) => {
-          const before = arrived[slot];
-          const now = look[slot];
-          return (
-            before === undefined || (now !== undefined && now.id !== before.id)
-          );
-        }).length,
+        WORN_SLOTS.filter((slot) => isNewIn(look, arrived, slot)).length,
         WORN_SLOTS.length,
       );
     case "newFur":
@@ -394,7 +389,7 @@ export function lookNearness(
       return share(
         COPIED_SLOTS.filter((slot) => look[slot]?.id === photo[slot]?.id)
           .length,
-        3,
+        COPIED_SLOTS.length,
       );
     case "copyFur":
       return share(
@@ -434,8 +429,9 @@ function lookScore(
   look: Look,
   visitor: Visitor,
 ): number {
+  const things = thingsWorn(look);
   return wishes.reduce(
-    (sum, wish) => sum + lookNearness(wish, look, visitor),
+    (sum, wish) => sum + lookNearness(wish, look, visitor, things),
     0,
   );
 }
@@ -457,7 +453,7 @@ export function fewestChanges(
 ): FoundLook | undefined {
   const arrived = laidOut(request.arrives);
   const visitor = visitorOf(request, request.arrives);
-  const keeps = request.keeps ?? [];
+  const keeps = request.keeps ?? NO_KEEPS;
   const granted = (look: Look): boolean =>
     judgeLook(request.wishes, look, visitor).stars === MOST_STARS;
   if (granted(arrived)) return { changes: 0, look: arrived };
@@ -514,7 +510,7 @@ export function randomDresser(
   const roll = {
     owned,
     arrived: request.arrives,
-    keeps: request.keeps ?? [],
+    keeps: request.keeps ?? NO_KEEPS,
     random,
   };
   const visitor = visitorOf(request, request.arrives);
@@ -523,11 +519,6 @@ export function randomDresser(
     return judgeLook(request.wishes, look, visitor).stars;
   });
   return sharesOf(stars);
-}
-
-/** Returns how many of a room's spots that may be left bare hold something. */
-function looseFilled(decor: Decor): number {
-  return LOOSE_SPOTS.filter((spot) => decor[spot] !== undefined).length;
 }
 
 /**
@@ -545,10 +536,7 @@ export function roomNearness(
     case "style":
       return styledInRoom(decor, wish.style) / wish.count;
     case "dye":
-      return (
-        SPOT_IDS.filter((spot) => dyeIn(decor, spot) === wish.dye).length /
-        wish.count
-      );
+      return dyedSpots(decor, wish.dye) / wish.count;
     case "full":
       return looseFilled(decor) / LOOSE_SPOTS.length;
     case "spot":
@@ -614,12 +602,15 @@ export function playGuest(
   let fewest: FoundRoom | undefined;
   for (let climb = 0; climb < climbs; climb++) {
     let decor = BARE_ROOM;
+    let score = roomScore(guest.wishes, decor);
     for (let step = 0; step < steps; step++) {
       const fresh = surpriseRoom(decor, owned, random).decor;
       const spot = drawFrom(SPOT_IDS, random);
       const next = withSpot(decor, spot, fresh[spot]);
-      if (roomScore(guest.wishes, next) >= roomScore(guest.wishes, decor)) {
+      const nextScore = roomScore(guest.wishes, next);
+      if (nextScore >= score) {
         decor = next;
+        score = nextScore;
       }
     }
     const things = looseFilled(decor);

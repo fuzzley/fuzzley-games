@@ -1,9 +1,9 @@
 import { isListOf, isRecord } from "@fz/core/json";
 import {
   designExport,
-  designFiles,
   designJson,
   designText,
+  designVisits,
   idsIn,
 } from "../../testing/design_files";
 import { STYLE_IDS } from "./styles";
@@ -46,15 +46,8 @@ function designTiles(): readonly unknown[] {
   const start = designJson("requests/start.json");
   const listed = isRecord(start) ? start["things"] : undefined;
   const things: readonly unknown[] = Array.isArray(listed) ? listed : [];
-  const sets = designFiles("requests").filter((file) =>
-    file.startsWith("set-"),
-  );
-  const requests = sets.flatMap((file) => {
-    const set = designJson(`requests/${file}`);
-    const ofSet = isRecord(set) ? set["requests"] : undefined;
-    return isListOf(ofSet, isRecord) ? ofSet : [];
-  });
-  return [...things, ...requests.map(({ gift }) => tileOf(gift))];
+  const gifts = designVisits("requests").map(({ gift }) => tileOf(gift));
+  return [...things, ...gifts];
 }
 
 /** Returns how many of a list's items fall under each key, in the order each key first comes. */

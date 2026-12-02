@@ -1,6 +1,6 @@
 import type { Wishes } from "@fz/dress-up/rules/wishes";
 import { type ShortDecor, decorOf } from "../../testing/rooms";
-import { roomGranted, roomGrants } from "./room_wishes";
+import { dyedSpots, looseFilled, roomGranted, roomGrants } from "./room_wishes";
 import type { RoomWish, VisitWish } from "./wishes";
 
 /** Describes a case of a guest's wish judged: what it is called, the wish, the room written short and whether the room grants it. */
@@ -210,5 +210,25 @@ describe("roomGranted", () => {
     const room = decorOf({ ...STRIPPED, big: "bed", window: "shutters" });
 
     expect(roomGranted(WISHES, room)).toStrictEqual([true, false, true]);
+  });
+});
+
+describe("dyedSpots", () => {
+  it("counts the spots that hold a thing showing a dye", () => {
+    const room = decorOf({
+      walls: { id: "paint", dye: "blue" },
+      floor: { id: "boards", dye: "blue" },
+      rug: { id: "braided", dye: "coral" },
+    });
+
+    expect(dyedSpots(room, "blue")).toBe(2);
+  });
+});
+
+describe("looseFilled", () => {
+  it("counts the spots that may be left bare and hold something, not the walls or the floor", () => {
+    const room = decorOf({ ...STRIPPED, rug: "braided", big: "bed" });
+
+    expect(looseFilled(room)).toBe(2);
   });
 });

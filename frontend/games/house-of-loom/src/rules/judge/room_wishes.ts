@@ -29,6 +29,16 @@ export function styledCount(decor: Decor, style: StyleId): number {
   }).length;
 }
 
+/** Returns how many of a room's spots hold a thing that shows a dye. */
+export function dyedSpots(decor: Decor, dye: DyeId): number {
+  return SPOT_IDS.filter((spot) => dyeIn(decor, spot) === dye).length;
+}
+
+/** Returns how many of a room's spots that may be left bare hold something. */
+export function looseFilled(decor: Decor): number {
+  return LOOSE_SPOTS.filter((spot) => decor[spot] !== undefined).length;
+}
+
 /** Returns whether the 2 spots a wish names hold things that show one dye. */
 function sameDye(
   decor: Decor,
@@ -52,14 +62,11 @@ export function roomGrants(wish: RoomWish, decor: Decor): boolean {
     case "noStyle":
       return styledCount(decor, wish.style) === 0;
     case "dye":
-      return (
-        SPOT_IDS.filter((spot) => dyeIn(decor, spot) === wish.dye).length >=
-        wish.count
-      );
+      return dyedSpots(decor, wish.dye) >= wish.count;
     case "sameDye":
       return sameDye(decor, wish.spots);
     case "full":
-      return LOOSE_SPOTS.every((spot) => decor[spot] !== undefined);
+      return looseFilled(decor) === LOOSE_SPOTS.length;
   }
 }
 

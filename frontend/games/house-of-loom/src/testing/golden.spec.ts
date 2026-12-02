@@ -1,14 +1,10 @@
 import {
   answered,
-  designGuest,
-  designRequest,
-  designVisitIds,
   goldenLines,
+  goldenOf,
   goldens,
   goldensOf,
-  guestOf,
   lookIn,
-  requestOf,
   roomIn,
 } from "./golden";
 import { lookOf } from "./looks";
@@ -74,6 +70,22 @@ describe("goldensOf", () => {
     ["a guest that is words", { requests: [], guests: ["first-guest"] }],
   ])("refuses %s", (_, file) => {
     expect(() => goldensOf(file)).toThrow(TypeError);
+  });
+});
+
+describe("goldenOf", () => {
+  /** A guest's goldens and another's. */
+  const VISITS = [
+    { id: "first-guest", drawn: ["a"], edges: [] },
+    { id: "stargazer", drawn: ["b"], edges: [] },
+  ];
+
+  it("returns a visit's goldens by its id", () => {
+    expect(goldenOf(VISITS, "stargazer")).toBe(VISITS[1]);
+  });
+
+  it("throws for a visit the list holds none of", () => {
+    expect(() => goldenOf(VISITS, "nobody")).toThrow(RangeError);
   });
 });
 
@@ -193,113 +205,5 @@ describe("roomIn", () => {
     ["a spot named twice", "000 0 | walls paint, floor boards, walls stripes"],
   ])("refuses %s", (_, line) => {
     expect(() => roomIn(line)).toThrow(SyntaxError);
-  });
-});
-
-describe("designVisitIds", () => {
-  it("lists the design's 36 requests, its sets in turn", () => {
-    const ids = designVisitIds("requests");
-
-    expect([ids.length, ids[0], ids[35]]).toEqual([
-      36,
-      "first-customer",
-      "the-fuzz-ball",
-    ]);
-  });
-
-  it("lists the design's 6 guests", () => {
-    const ids = designVisitIds("guests");
-
-    expect([ids.length, ids[0]]).toEqual([6, "first-guest"]);
-  });
-});
-
-describe("designRequest", () => {
-  it("judges a request that brings a photo for that photo", () => {
-    const { visitor } = designRequest("like-my-cousin");
-
-    expect(visitor.photo).toStrictEqual(
-      lookOf({
-        cut: "curly",
-        dye: "coral",
-        backdrop: "beach",
-        hat: "sunHat",
-        glasses: "shades",
-        neck: "garland",
-      }),
-    );
-  });
-
-  it("judges a request against the look it arrives in, its photo where it brings none", () => {
-    const { visitor } = designRequest("anything-but-pink");
-
-    expect(visitor).toStrictEqual({
-      arrived: lookOf({ dye: "pink", face: "cheeks", clingers: ["bow"] }),
-      photo: lookOf({ dye: "pink", face: "cheeks", clingers: ["bow"] }),
-    });
-  });
-
-  it("reads a request's wishes, a secret one with its hint", () => {
-    const { wishes } = designRequest("guess-what-i-like");
-
-    expect(wishes[2]).toStrictEqual({
-      words: "Something starry",
-      secret: true,
-      hint: "I stay up late to look at the sky.",
-      wish: { kind: "style", style: "starry", count: 1 },
-    });
-  });
-
-  it("throws for a request the design hasn't", () => {
-    expect(() => designRequest("nobody")).toThrow(RangeError);
-  });
-});
-
-describe("requestOf", () => {
-  /** A request's visit as the design's file writes it. */
-  const VISIT = {
-    id: "a-hat",
-    arrives: {},
-    wishes: [
-      { words: "A hat", wish: { kind: "slot", slot: "hat" } },
-      { words: "Glasses", wish: { kind: "slot", slot: "glasses" } },
-      { words: "Rosy cheeks", wish: { kind: "slot", slot: "face" } },
-    ],
-  };
-
-  it("judges a request against the look it arrives in where it brings no photo", () => {
-    const { visitor } = requestOf(VISIT);
-
-    expect(visitor.photo).toStrictEqual(lookOf({}));
-  });
-
-  it.each([
-    ["2 wishes", { ...VISIT, wishes: VISIT.wishes.slice(1) }],
-    ["a look it arrives in that doesn't read", { ...VISIT, arrives: "round" }],
-    ["a photo that doesn't read", { ...VISIT, photo: [] }],
-  ])("throws for a visit with %s", (_, visit) => {
-    expect(() => requestOf(visit)).toThrow(TypeError);
-  });
-});
-
-describe("guestOf", () => {
-  it("throws for a visit whose wishes don't read", () => {
-    const visit = { id: "a-guest", wishes: [{ words: "A rug" }] };
-
-    expect(() => guestOf(visit)).toThrow(TypeError);
-  });
-});
-
-describe("designGuest", () => {
-  it("reads a guest's wishes", () => {
-    expect(designGuest("first-guest")).toStrictEqual([
-      { words: "A bed", wish: { ask: "thing", id: "bed" } },
-      { words: "A rug", wish: { ask: "spot", spot: "rug" } },
-      { words: "A window", wish: { ask: "spot", spot: "window" } },
-    ]);
-  });
-
-  it("throws for a guest the design hasn't", () => {
-    expect(() => designGuest("nobody")).toThrow(RangeError);
   });
 });

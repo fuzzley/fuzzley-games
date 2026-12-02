@@ -5,6 +5,7 @@ import {
   designFiles,
   designPart,
   designSeeded,
+  designSetFiles,
   designSounds,
   designTable,
   designView,
@@ -79,6 +80,17 @@ describe("designFiles", () => {
 
     expect(files).toContain("guests.json");
     expect(files).toEqual([...files].sort());
+  });
+});
+
+describe("designSetFiles", () => {
+  it("returns the sets' files, in the order the sets are played", () => {
+    expect(designSetFiles()).toEqual([
+      "set-1-opening-day.json",
+      "set-2-static.json",
+      "set-3-picky-customers.json",
+      "set-4-the-fuzz-ball.json",
+    ]);
   });
 });
 
