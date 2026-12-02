@@ -16,13 +16,13 @@ function placedIn(decor: Decor): readonly Placed[] {
 }
 
 /** Returns the dye a spot's thing shows, or none where the spot is bare. */
-function dyeIn(decor: Decor, spot: SpotId): DyeId | undefined {
+export function dyeIn(decor: Decor, spot: SpotId): DyeId | undefined {
   const placed = decor[spot];
   return placed === undefined ? undefined : dyeOf(placed, ROOM_THINGS);
 }
 
 /** Returns how many of the things a room holds have a style. */
-function styledCount(decor: Decor, style: StyleId): number {
+export function styledCount(decor: Decor, style: StyleId): number {
   return placedIn(decor).filter(({ id }) => {
     const styles: readonly StyleId[] = ROOM_THINGS[id].styles;
     return styles.includes(style);

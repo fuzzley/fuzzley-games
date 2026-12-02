@@ -121,7 +121,7 @@ function rollFur(
 }
 
 /** Returns the ids of the tiles of a kind owned, such as the cuts, in the order owned. */
-function idsOwned<I extends string>(
+export function idsOwned<I extends string>(
   owned: readonly WardrobeId[],
   kind: "cut" | "pattern" | "backdrop",
   isId: (id: unknown) => id is I,

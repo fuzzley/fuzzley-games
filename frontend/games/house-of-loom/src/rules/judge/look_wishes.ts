@@ -20,7 +20,7 @@ export interface Visitor {
 }
 
 /** The slots whose things a wish to copy a photo asks for. */
-const COPIED_SLOTS = [
+export const COPIED_SLOTS = [
   "hat",
   "glasses",
   "neck",
@@ -42,12 +42,15 @@ export function visitorOf(
 }
 
 /** Returns how many of the things a look wears have a style. */
-function styledCount(things: readonly ThingShown[], style: StyleId): number {
+export function styledCount(
+  things: readonly ThingShown[],
+  style: StyleId,
+): number {
   return things.filter(({ styles }) => styles.includes(style)).length;
 }
 
 /** Returns how many different dyes things show. */
-function dyeCount(things: readonly ThingShown[]): number {
+export function dyeCount(things: readonly ThingShown[]): number {
   return new Set(things.map(({ dye }) => dye)).size;
 }
 
