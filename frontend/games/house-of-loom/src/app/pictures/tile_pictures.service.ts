@@ -9,11 +9,19 @@ import { type TileId, tileTapOf } from "../shelves/shelf_tiles";
 import { HouseArtService } from "./house_art.service";
 
 /**
+ * How many pictures a tile keeps, its newest: one for each dye, look or
+ * room it showed, as a room's tile on the backdrop's shelf shows the room
+ * as it is decorated, which changes with every tap there.
+ */
+const MOST_KEPT = 4;
+
+/**
  * Makes each tile's picture (C15) the first time its page shows, as an
  * image's address of the view's drawing of it in the palette in use, and
  * keeps it by its palette and what it shows: a thing and its dye, or the
- * look's fur a fur tile shows, or a room's things. A room's tile asks for
- * the house's drawings, and shows its picture once they arrive.
+ * look's fur a fur tile shows, or a room's things, the newest few a tile.
+ * A room's tile asks for the house's drawings, and shows its picture once
+ * they arrive.
  */
 @Injectable({ providedIn: "root" })
 export class TilePicturesService {
@@ -21,7 +29,11 @@ export class TilePicturesService {
   private readonly views = inject(ViewKitService);
   private readonly palettes = inject(StagePaletteService);
   private readonly house = inject(HouseArtService);
-  private readonly kept = new WeakMap<ArtPalette, Map<string, string>>();
+  /** The pictures kept in each palette, by tile, then by what it shows, newest last. */
+  private readonly kept = new WeakMap<
+    ArtPalette,
+    Map<TileId | RoomThingId, Map<string, string>>
+  >();
 
   /**
    * Returns a tile's picture as an image's address, or undefined while the
@@ -36,22 +48,24 @@ export class TilePicturesService {
     const { look, house } = this.game.game();
     const tile = tileTapOf(id);
     const setting = { look, house };
-    const kept = this.keptIn(palette);
-    const key = kit.tileKey(tile, setting);
-    const made = kept.get(key);
-    if (made !== undefined) return made;
-    const art = this.house.art();
-    const image = kit.tileImageOf(
-      tile,
-      setting,
+    const image = this.keptOrMade(
       palette,
-      art === null ? undefined : (thing) => art.drawings[thing],
+      id,
+      kit.tileKey(tile, setting),
+      () => {
+        const art = this.house.art();
+        return kit.tileImageOf(
+          tile,
+          setting,
+          palette,
+          art === null ? undefined : (thing) => art.drawings[thing],
+        );
+      },
     );
     if (image === null) {
       this.house.need();
       return undefined;
     }
-    kept.set(key, image);
     return image;
   };
 
@@ -75,19 +89,38 @@ export class TilePicturesService {
       this.house.need();
       return undefined;
     }
-    const kept = this.keptIn(palette);
-    const key = kit.roomTileKey(id, decor);
-    const made =
-      kept.get(key) ??
-      kit.roomTileImageOf(id, decor, palette, (thing) => art.drawings[thing]);
-    kept.set(key, made);
-    return made;
+    return (
+      this.keptOrMade(palette, id, kit.roomTileKey(id, decor), () =>
+        kit.roomTileImageOf(id, decor, palette, (thing) => art.drawings[thing]),
+      ) ?? undefined
+    );
   };
 
-  /** Returns the pictures kept in a palette, none at first. */
-  private keptIn(palette: ArtPalette): Map<string, string> {
-    const kept = this.kept.get(palette) ?? new Map<string, string>();
-    this.kept.set(palette, kept);
-    return kept;
+  /**
+   * Returns a tile's picture of what it shows, as a key says it, kept in a
+   * palette, or else made, kept as the tile's newest, and the tile's oldest
+   * let go past {@link MOST_KEPT}; or null where none can be made yet.
+   */
+  private keptOrMade(
+    palette: ArtPalette,
+    id: TileId | RoomThingId,
+    key: string,
+    make: () => string | null,
+  ): string | null {
+    const tiles =
+      this.kept.get(palette) ??
+      new Map<TileId | RoomThingId, Map<string, string>>();
+    this.kept.set(palette, tiles);
+    const kept = tiles.get(id) ?? new Map<string, string>();
+    tiles.set(id, kept);
+    const image = kept.get(key) ?? make();
+    if (image === null) return null;
+    kept.delete(key);
+    kept.set(key, image);
+    for (const oldest of kept.keys()) {
+      if (kept.size <= MOST_KEPT) break;
+      kept.delete(oldest);
+    }
+    return image;
   }
 }

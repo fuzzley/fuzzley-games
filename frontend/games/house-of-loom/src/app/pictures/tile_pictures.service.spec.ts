@@ -1,6 +1,9 @@
 import { TestBed } from "@angular/core/testing";
 import { paintRoles } from "@fz/style/testing";
+import type { RoomThingId } from "../../rules/catalog/room_things";
 import type { Game } from "../../rules/game/game";
+import type { House } from "../../rules/house/decor";
+import { NEW_HOUSE } from "../../rules/house/new_house";
 import { lookOf } from "../../testing/looks";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import type { ArtPalette } from "../../view/art/art_palette";
@@ -48,6 +51,10 @@ function palette(): ArtPalette {
 }
 
 describe("TilePicturesService", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("shows no picture while the view's parts load", async () => {
     const { pictures } = await picturesOf({}, "loading");
 
@@ -101,6 +108,77 @@ describe("TilePicturesService", () => {
       undefined,
       expect.stringMatching(/^data:image\/svg\+xml,/),
     ]);
+  });
+
+  describe("a room's tile on the backdrop's shelf", () => {
+    /** Returns the house with the parlor's walls those given. */
+    function walled(walls: RoomThingId): House {
+      return {
+        ...NEW_HOUSE,
+        parlor: { ...NEW_HOUSE.parlor, walls: { id: walls } },
+      };
+    }
+
+    /** Shows the parlor's tile with the parlor walled by each given in turn, once the house's drawings have arrived, and returns how many pictures were made. */
+    async function shownWalled(walls: readonly RoomThingId[]): Promise<number> {
+      const { pictures, game } = await picturesOf();
+      pictures.pictureOf("room:parlor");
+      await vi.waitFor(() => {
+        expect(TestBed.inject(HouseArtService).art()).toBe(HOUSE_ART);
+      });
+      const made = vi.spyOn(VIEW_KIT, "tileImageOf");
+      for (const each of walls) {
+        game.takeUp({ ...game.game(), house: walled(each) });
+        pictures.pictureOf("room:parlor");
+      }
+      return made.mock.calls.length;
+    }
+
+    it("shows the room as it is decorated", async () => {
+      const { pictures, game } = await picturesOf();
+      pictures.pictureOf("room:parlor");
+      await vi.waitFor(() => {
+        expect(TestBed.inject(HouseArtService).art()).toBe(HOUSE_ART);
+      });
+      const before = pictures.pictureOf("room:parlor");
+
+      game.takeUp({ ...game.game(), house: walled("dots") });
+
+      expect(pictures.pictureOf("room:parlor")).not.toBe(before);
+    });
+
+    it("keeps the room as it was decorated lately, made once", async () => {
+      expect(
+        await shownWalled(["paint", "stripes", "dots", "paint", "stripes"]),
+      ).toBe(3);
+    });
+
+    it("keeps a room shown again as its newest, letting the oldest go past 4", async () => {
+      expect(
+        await shownWalled([
+          "paint",
+          "stripes",
+          "dots",
+          "panels",
+          "paint",
+          "woven",
+          "paint",
+        ]),
+      ).toBe(5);
+    });
+
+    it("lets go of the room as it was decorated before its newest 4", async () => {
+      expect(
+        await shownWalled([
+          "paint",
+          "stripes",
+          "dots",
+          "panels",
+          "woven",
+          "paint",
+        ]),
+      ).toBe(6);
+    });
   });
 
   describe("a room thing's tile", () => {

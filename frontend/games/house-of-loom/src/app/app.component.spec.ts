@@ -260,6 +260,29 @@ describe("AppComponent", () => {
     );
   });
 
+  it("stands the fuzzball in the room at Dress up, the wardrobe's shelves back", async () => {
+    const { settle } = await renderApp();
+    const game = TestBed.inject(GameService);
+    game.takeUp({
+      ...game.game(),
+      place: { kind: "room", room: "parlor", part: "rug" },
+    });
+    await settle();
+
+    await userEvent.click(screen.getByRole("button", { name: "Dress up" }));
+    await settle();
+
+    expect([
+      game.game().look.backdrop,
+      screen.getAllByRole("tab").map((tab) => tab.textContent.trim()),
+      screen.getByRole("tab", { selected: true }).textContent.trim(),
+    ]).toEqual([
+      "room:parlor",
+      ["Fur", "Face", "Hats", "Glasses", "Neck", "Clingers", "Scene"],
+      "Hats",
+    ]);
+  });
+
   it("opens the settings at Settings", async () => {
     await renderApp();
 
