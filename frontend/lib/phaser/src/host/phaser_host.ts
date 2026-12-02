@@ -38,8 +38,9 @@ export interface HostOptions {
   readonly background: string;
   /**
    * Overrides Phaser's config, but for what the host sets itself. The
-   * defaults are `type: AUTO`, `autoFocus` and `render` with `antialias` and
-   * `roundPixels`; a game's `render` is merged into the default one.
+   * defaults are `type: AUTO`, `autoFocus` and `render` with `antialias`,
+   * `roundPixels` and a `maxTextures` of 1; a game's `render` is merged into
+   * the default one.
    */
   readonly config?: Omit<
     Types.Core.GameConfig,
@@ -163,6 +164,11 @@ export class PhaserHost {
       render: {
         antialias: true,
         roundPixels: true,
+        // Phaser's shader for many textures picks each fragment's by an
+        // exact comparison with a number interpolated across the triangle,
+        // which a software renderer, such as SwiftShader, misses inside a
+        // turned quad, leaving parts of it undrawn.
+        maxTextures: 1,
         ...config?.render,
       },
       canvasStyle: `display: block; width: 100%; height: 100%;`,

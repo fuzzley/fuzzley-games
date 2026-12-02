@@ -1,4 +1,4 @@
-import { CANVAS, Core, Game, Scene, Scenes, type Types } from "phaser";
+import { CANVAS, Core, Game, Scene, Scenes, type Types, WEBGL } from "phaser";
 import type { Insets } from "../insets";
 import {
   type HostOptions,
@@ -166,6 +166,20 @@ describe("PhaserHost", () => {
     });
   }
 
+  /** Shows a scene in a host, and resolves to what it reads of itself as it is created. */
+  function createdIn<T>(on: PhaserHost, read: (scene: Scene) => T): Promise<T> {
+    return new Promise((resolve) => {
+      void on.show(
+        () =>
+          new (class extends KeyedScene {
+            override create(): void {
+              resolve(read(this));
+            }
+          })(),
+      );
+    });
+  }
+
   /** Shows a scene, and returns what it is told of its surroundings. */
   function surroundingsOf(
     on: PhaserHost,
@@ -204,7 +218,7 @@ describe("PhaserHost", () => {
 
       expect(only().config).toMatchObject({
         autoFocus: true,
-        render: { antialias: true, roundPixels: true },
+        render: { antialias: true, roundPixels: true, maxTextures: 1 },
       });
     });
 
@@ -218,27 +232,28 @@ describe("PhaserHost", () => {
 
       expect(only().config).toMatchObject({
         autoFocus: false,
-        render: { antialias: true, roundPixels: false },
+        render: { antialias: true, roundPixels: false, maxTextures: 1 },
       });
     });
   });
 
   it("boots a game of its own when given no way to make one", async () => {
-    const parent = attached();
-    const real = new PhaserHost(parent, OPTIONS);
+    const real = new PhaserHost(attached(), OPTIONS);
     hosts.push(real);
-    const created = new Promise<void>((resolve) => {
-      void real.show(
-        () =>
-          new (class extends KeyedScene {
-            override create(): void {
-              resolve();
-            }
-          })(),
-      );
-    });
+
+    const created = createdIn(real, () => undefined);
 
     await expect(created).resolves.toBeUndefined();
+    real.destroy();
+  });
+
+  it("boots its game drawing one texture to a batch", async () => {
+    const real = new PhaserHost(attached(), OPTIONS);
+    hosts.push(real);
+
+    const renderer = await createdIn(real, (scene) => scene.sys.renderer);
+
+    expect(renderer).toMatchObject({ type: WEBGL, maxTextures: 1 });
     real.destroy();
   });
 

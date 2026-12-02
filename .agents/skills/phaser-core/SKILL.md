@@ -255,6 +255,11 @@ Only in the folders that draw.
   wider than that, can lose the point where its two edges join, which cuts a
   wedge across it. A 2D canvas drops none, so such a shape is baked into an
   atlas.
+- **Phaser's batch of many textures picks each by a float it compares
+  exactly,** which a software renderer, such as the SwiftShader a headless
+  Chrome without a GPU draws with, misses inside a turned or stretched quad,
+  so strips of it go undrawn. The host draws one texture to a batch
+  (`maxTextures: 1`); a game whose `render` raises it brings the strips back.
 - **A `CanvasTexture` uploads its canvas more often than it looks.** Its
   `setSize()` uploads the canvas blank, its `clear()` reads it back and
   uploads it unless its last argument is `false`, and `createCanvas()`
