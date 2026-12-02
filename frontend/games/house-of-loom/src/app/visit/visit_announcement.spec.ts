@@ -4,6 +4,7 @@ import { tapRulesOf } from "../../rules/game/tap_rules";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import { BARE } from "../../rules/look/look";
 import type { VisitKey } from "../../rules/visits/visit";
+import { guestStaying } from "../../testing/guest_stays";
 import { announcement } from "../../view/words/announce";
 import { visitAnnouncement } from "./visit_announcement";
 
@@ -13,15 +14,6 @@ function gameWith(visit?: VisitKey): Game {
   return visit === undefined
     ? begun
     : { ...begun, visit: { visit, arrived: BARE } };
-}
-
-/** Returns a game with the first guest staying in the guest room as it is handed, its big spot's shelf open. */
-function guestStaying(): Game {
-  return {
-    ...gameBegun(NEW_HOUSE),
-    place: { kind: "room", room: "guestRoom", part: "big" },
-    visit: { visit: "guest:first-guest", arrived: BARE },
-  };
 }
 
 /** Returns what the announcer says of taps played on a game in turn, of the last. */
@@ -102,15 +94,60 @@ describe("visitAnnouncement", () => {
   });
 
   it("says a thing put in the guest room, then the guest's wish it granted", () => {
-    expect(saidOf(guestStaying(), { kind: "roomThing", id: "bed" })).toBe(
-      "Bed in. A bed: granted. 1 of 3.",
+    expect(
+      saidOf(guestStaying("guest:first-guest"), {
+        kind: "roomThing",
+        id: "bed",
+      }),
+    ).toBe("Bed in. A bed: granted. 1 of 3.");
+  });
+
+  it("says a thing taken out of the guest room, then the guest's wish it broke", () => {
+    expect(
+      saidOf(
+        guestStaying("guest:first-guest"),
+        { kind: "roomThing", id: "bed" },
+        { kind: "nothing" },
+      ),
+    ).toBe("Bed out. A bed: no longer granted.");
+  });
+
+  it("says a thing the guest minds put in, then the wish it broke", () => {
+    expect(
+      saidOf(guestStaying("guest:team-colors"), {
+        kind: "roomThing",
+        id: "tapestry",
+      }),
+    ).toBe("Tapestry in. Nothing fancy: no longer granted.");
+  });
+
+  it("says a thing dyed in the guest room, then the guest's wish its color granted", () => {
+    expect(
+      saidOf(
+        guestStaying("guest:stargazer"),
+        { kind: "roomThing", id: "roundRug" },
+        { kind: "spotShelf", spot: "rug" },
+        { kind: "swatch", dye: "lint" },
+      ),
+    ).toBe("Rug: Lint gray. Walls and rug in one color: granted. 1 of 3.");
+  });
+
+  it("says Undo in the guest room, the room as it stands, then the guest's wish it broke", () => {
+    expect(
+      saidOf(
+        guestStaying("guest:first-guest"),
+        { kind: "roomThing", id: "bed" },
+        { kind: "undo" },
+      ),
+    ).toBe(
+      "Undone. The guest room: painted walls, floorboards. A bed: no longer granted.",
     );
   });
 
   it("says the room, then the guest that going into it ended", () => {
     expect(
       saidOf(
-        guestStaying(),
+        guestStaying("guest:first-guest"),
         { kind: "house" },
         { kind: "room", room: "parlor" },
       ),

@@ -3,10 +3,10 @@ import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { ROOMS } from "../../rules/catalog/rooms";
 import type { Place } from "../../rules/game/game";
-import { GUEST_ROOM } from "../../rules/house/guest_room";
 import { BARE } from "../../rules/look/look";
 import { lookWords } from "../../rules/look/look_words";
 import type { VisitKey } from "../../rules/visits/visit";
+import { guestStaying } from "../../testing/guest_stays";
 import { lookOf } from "../../testing/looks";
 import { GameService } from "../play/game.service";
 import { PanelComponent } from "./panel.component";
@@ -184,11 +184,7 @@ describe("PanelComponent", () => {
     async function staying(visit: VisitKey): Promise<GameService> {
       const settle = await renderPanel();
       const game = TestBed.inject(GameService);
-      game.takeUp({
-        ...game.game(),
-        place: { kind: "room", room: GUEST_ROOM, part: "big" },
-        visit: { visit, arrived: BARE },
-      });
+      game.takeUp(guestStaying(visit));
       await settle();
       return game;
     }

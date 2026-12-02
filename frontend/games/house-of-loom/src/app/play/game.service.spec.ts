@@ -10,8 +10,8 @@ import { tapRulesOf } from "../../rules/game/tap_rules";
 import { GUEST_ROOM } from "../../rules/house/guest_room";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import { BARE } from "../../rules/look/look";
-import type { VisitKey } from "../../rules/visits/visit";
 import { type ShortLook, lookOf } from "../../testing/looks";
+import { guestStaying } from "../../testing/guest_stays";
 import { decorOf } from "../../testing/rooms";
 import { NO_WISHES, type TapMore, tapOn } from "../../testing/taps";
 import { stillMoment } from "../../view/moment/build";
@@ -90,15 +90,6 @@ const IN_PARLOR: Game = {
   ...gameBegun(NEW_HOUSE),
   place: { kind: "room", room: "parlor", part: "big" },
 };
-
-/** A game with a guest staying in the guest room, as the room starts, the furniture's shelf open. */
-function guestStaying(visit: VisitKey): Game {
-  return {
-    ...gameBegun(NEW_HOUSE),
-    place: { kind: "room", room: GUEST_ROOM, part: "big" },
-    visit: { visit, arrived: BARE },
-  };
-}
 
 /** A game with the request that won't have its fur touched in play. */
 const FUR_KEPT: Game = {
@@ -301,6 +292,15 @@ describe("GameService", () => {
     game.play({ kind: "thing", id: "beanie" });
 
     expect(said()).toBe("Beanie on. A hat: granted. 1 of 3.");
+  });
+
+  it("says a thing put in the guest room, then what it turned of the guest's wishes", async () => {
+    const game = await gameIn();
+    game.takeUp(guestStaying("guest:first-guest"));
+
+    game.play({ kind: "roomThing", id: "bed" });
+
+    expect(said()).toBe("Bed in. A bed: granted. 1 of 3.");
   });
 
   it("says nothing of a hop, which changes nothing", async () => {
