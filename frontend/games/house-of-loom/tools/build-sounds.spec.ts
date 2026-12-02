@@ -8,6 +8,7 @@ import {
   amplitudeAt,
   mix,
   osc,
+  pitch,
   spectrum,
   wav,
 } from "@fz/dev/synth";
@@ -124,6 +125,42 @@ function measured(recipe: Recipe): Measured {
 /** Every recipe's sound, finished and measured once for every case. */
 const MEASURED = RECIPES.map(measured);
 
+/** Returns a recipe's sound, finished and measured, by its name, or throws for a name no recipe has. */
+function measuredOf(name: string): Measured {
+  const found = MEASURED.find((sound) => sound.name === name);
+  if (found === undefined) throw new Error(`No recipe makes "${name}".`);
+  return found;
+}
+
+/**
+ * The notes of the house's key, `@fz/dev/synth`'s C major pentatonic, from
+ * C4 to C6, by the names the design gives a slot's note.
+ */
+const SCALE: readonly string[] = [
+  "C4",
+  "D4",
+  "E4",
+  "G4",
+  "A4",
+  "C5",
+  "D5",
+  "E5",
+  "G5",
+  "A5",
+  "C6",
+];
+
+/** Returns the note of {@link SCALE} a sound rings loudest. */
+function loudestNoteOf(x: Signal): string {
+  const heard = SCALE.map((note) => ({
+    note,
+    amplitude: amplitudeAt(x, pitch(note)),
+  }));
+  return heard.reduce((most, each) =>
+    each.amplitude > most.amplitude ? each : most,
+  ).note;
+}
+
 describe("the recipes", () => {
   it("are named by the view's sounds, each once, in the view's order", () => {
     const names = RECIPES.map(({ name }) => name);
@@ -184,6 +221,21 @@ describe("each sound, held to the design's measures", () => {
         atZero: x[0] === 0 && x.at(-1) === 0,
         over: peak > -3,
       }).toEqual({ atZero: true, over: false });
+    },
+  );
+});
+
+describe("wearing", () => {
+  it.each([
+    ["hat", "C5"],
+    ["neck", "D5"],
+    ["glasses", "E5"],
+    ["seat", "G4"],
+    ["face", "A5"],
+  ])(
+    "puts a thing on the %s on its note, %s, the note of the scale it rings loudest",
+    (slot, note) => {
+      expect(loudestNoteOf(measuredOf(`${slot}-on`).x)).toBe(note);
     },
   );
 });

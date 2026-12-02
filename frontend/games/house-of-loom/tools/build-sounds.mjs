@@ -26,6 +26,7 @@ import { CONSOLE, isStop, readArgs, stopWith, wrapped } from "@fz/dev/script";
 import { SR, dB, filter, fit, gain, wav } from "@fz/dev/synth";
 import { RECIPES as INTERFACE } from "./sounds/interface.mjs";
 import { room, swelled } from "./sounds/voices.mjs";
+import { RECIPES as WEARING } from "./sounds/wearing.mjs";
 
 /** @import { Printer } from "@fz/dev/script" */
 /** @import { Signal } from "@fz/dev/synth" */
@@ -61,7 +62,7 @@ import { room, swelled } from "./sounds/voices.mjs";
  *
  * @type {readonly Recipe[]}
  */
-export const RECIPES = [...INTERFACE];
+export const RECIPES = [...INTERFACE, ...WEARING];
 
 /** Where the WAVs are written, which git ignores. */
 const WAV_FOLDER = join(import.meta.dirname, "sounds/wav");
