@@ -1,13 +1,5 @@
-import type { Visit, VisitKey } from "../../rules/visits/visit";
-import { visitEntry } from "../../rules/visits/visits";
+import { visitNamed } from "../../testing/visits";
 import { resultButtons } from "./result_buttons";
-
-/** Returns the visit a key names, failing for one the files lack. */
-function visitNamed(key: VisitKey): Visit {
-  const visit = visitEntry(key)?.data;
-  if (visit === undefined) throw new Error(`No visit ${key}`);
-  return visit;
-}
 
 /** Returns a result's buttons' words, the main one marked with a star. */
 function wordsOf(buttons: ReturnType<typeof resultButtons>): string[] {

@@ -3,11 +3,10 @@ import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { ROOMS } from "../../rules/catalog/rooms";
 import type { Place } from "../../rules/game/game";
-import { BARE } from "../../rules/look/look";
 import { lookWords } from "../../rules/look/look_words";
 import type { VisitKey } from "../../rules/visits/visit";
-import { guestStaying } from "../../testing/guest_stays";
 import { lookOf } from "../../testing/looks";
+import { playing } from "../../testing/visits";
 import { GameService } from "../play/game.service";
 import { PanelComponent } from "./panel.component";
 
@@ -15,6 +14,22 @@ import { PanelComponent } from "./panel.component";
 async function renderPanel(): Promise<() => Promise<void>> {
   const { fixture } = await render(PanelComponent);
   return () => fixture.whenStable();
+}
+
+/** Renders the panel with a visit in play where it is played, which arrived bare, and returns the game. */
+async function renderPlaying(visit: VisitKey): Promise<GameService> {
+  const settle = await renderPanel();
+  const game = TestBed.inject(GameService);
+  game.takeUp(playing(visit));
+  await settle();
+  return game;
+}
+
+/** Returns the wishes' chips as a screen reader hears each. */
+function chips(): readonly string[] {
+  return within(screen.getByRole("list"))
+    .getAllByRole("listitem")
+    .map((chip) => chip.textContent.trim());
 }
 
 describe("PanelComponent", () => {
@@ -96,24 +111,8 @@ describe("PanelComponent", () => {
   });
 
   describe("with a request in play", () => {
-    /** Renders the panel in the dressing room with a request in play, which arrived bare, and returns the game. */
-    async function playing(visit: VisitKey): Promise<GameService> {
-      const settle = await renderPanel();
-      const game = TestBed.inject(GameService);
-      game.takeUp({ ...game.game(), visit: { visit, arrived: BARE } });
-      await settle();
-      return game;
-    }
-
-    /** Returns the wishes' chips as a screen reader hears each. */
-    function chips(): readonly string[] {
-      return within(screen.getByRole("list"))
-        .getAllByRole("listitem")
-        .map((chip) => chip.textContent.trim());
-    }
-
     it("names the request in a heading under its line", async () => {
-      await playing("request:first-customer");
+      await renderPlaying("request:first-customer");
 
       expect(screen.getByText("Request 1")).toBeInTheDocument();
       expect(
@@ -122,7 +121,7 @@ describe("PanelComponent", () => {
     });
 
     it("shows its wishes as chips, none granted as it arrives", async () => {
-      await playing("request:first-customer");
+      await renderPlaying("request:first-customer");
 
       expect(chips()).toEqual([
         "A hat, not granted",
@@ -132,7 +131,7 @@ describe("PanelComponent", () => {
     });
 
     it("ticks a wish the moment a tap grants it", async () => {
-      const game = await playing("request:first-customer");
+      const game = await renderPlaying("request:first-customer");
 
       game.play({ kind: "thing", id: "crown" });
       TestBed.tick();
@@ -141,7 +140,7 @@ describe("PanelComponent", () => {
     });
 
     it("unticks a wish the moment a tap breaks it, as a thing the visitor won't wear stays on", async () => {
-      const game = await playing("request:nothing-silly");
+      const game = await renderPlaying("request:nothing-silly");
       game.play({ kind: "thing", id: "crown" });
 
       game.play({ kind: "thing", id: "mustache" });
@@ -151,13 +150,13 @@ describe("PanelComponent", () => {
     });
 
     it("says what the request keeps as it is", async () => {
-      await playing("request:my-lucky-hat");
+      await renderPlaying("request:my-lucky-hat");
 
       expect(screen.getByText("Keeps its hat.")).toBeInTheDocument();
     });
 
     it("judges the request at Done", async () => {
-      const game = await playing("request:first-customer");
+      const game = await renderPlaying("request:first-customer");
       game.play({ kind: "thing", id: "crown" });
 
       await userEvent.click(screen.getByRole("button", { name: "Done" }));
@@ -168,7 +167,7 @@ describe("PanelComponent", () => {
     });
 
     it("says the dressing room again once the request ends", async () => {
-      const game = await playing("request:first-customer");
+      const game = await renderPlaying("request:first-customer");
 
       game.takeUp({ ...game.game(), visit: undefined });
       TestBed.tick();
@@ -180,24 +179,8 @@ describe("PanelComponent", () => {
   });
 
   describe("with a guest in play", () => {
-    /** Renders the panel in the guest room with a guest staying, the room as it starts and the furniture's shelf open, and returns the game. */
-    async function staying(visit: VisitKey): Promise<GameService> {
-      const settle = await renderPanel();
-      const game = TestBed.inject(GameService);
-      game.takeUp(guestStaying(visit));
-      await settle();
-      return game;
-    }
-
-    /** Returns the wishes' chips as a screen reader hears each. */
-    function chips(): readonly string[] {
-      return within(screen.getByRole("list"))
-        .getAllByRole("listitem")
-        .map((chip) => chip.textContent.trim());
-    }
-
     it("names the guest in a heading under its line", async () => {
-      await staying("guest:first-guest");
+      await renderPlaying("guest:first-guest");
 
       expect(screen.getByText("Guest 1")).toBeInTheDocument();
       expect(
@@ -206,7 +189,7 @@ describe("PanelComponent", () => {
     });
 
     it("shows its wishes as chips, none granted in the room as it starts", async () => {
-      await staying("guest:first-guest");
+      await renderPlaying("guest:first-guest");
 
       expect(chips()).toEqual([
         "A bed, not granted",
@@ -216,7 +199,7 @@ describe("PanelComponent", () => {
     });
 
     it("ticks a wish the moment a thing put in the room grants it", async () => {
-      const game = await staying("guest:first-guest");
+      const game = await renderPlaying("guest:first-guest");
 
       game.play({ kind: "roomThing", id: "bed" });
       TestBed.tick();
@@ -225,7 +208,7 @@ describe("PanelComponent", () => {
     });
 
     it("unticks a wish the moment the thing that granted it is taken out", async () => {
-      const game = await staying("guest:first-guest");
+      const game = await renderPlaying("guest:first-guest");
       game.play({ kind: "roomThing", id: "bed" });
 
       game.play({ kind: "nothing" });
@@ -235,7 +218,7 @@ describe("PanelComponent", () => {
     });
 
     it("unticks a wish as Undo takes back the thing that granted it", async () => {
-      const game = await staying("guest:first-guest");
+      const game = await renderPlaying("guest:first-guest");
       game.play({ kind: "roomThing", id: "bed" });
 
       game.play({ kind: "undo" });
@@ -245,7 +228,7 @@ describe("PanelComponent", () => {
     });
 
     it("unticks a wish the moment a thing the guest minds goes in", async () => {
-      const game = await staying("guest:team-colors");
+      const game = await renderPlaying("guest:team-colors");
       const before = chips()[2];
 
       game.play({ kind: "roomThing", id: "tapestry" });
@@ -258,7 +241,7 @@ describe("PanelComponent", () => {
     });
 
     it("offers Done in place of Dress up", async () => {
-      await staying("guest:first-guest");
+      await renderPlaying("guest:first-guest");
 
       expect(screen.getByRole("button", { name: "Done" })).toBeInTheDocument();
       expect(
@@ -267,7 +250,7 @@ describe("PanelComponent", () => {
     });
 
     it("judges the guest at Done", async () => {
-      const game = await staying("guest:first-guest");
+      const game = await renderPlaying("guest:first-guest");
       game.play({ kind: "roomThing", id: "bed" });
 
       await userEvent.click(screen.getByRole("button", { name: "Done" }));

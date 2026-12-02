@@ -11,9 +11,9 @@ import { GUEST_ROOM } from "../../rules/house/guest_room";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import { BARE } from "../../rules/look/look";
 import { type ShortLook, lookOf } from "../../testing/looks";
-import { guestStaying } from "../../testing/guest_stays";
 import { decorOf } from "../../testing/rooms";
 import { NO_WISHES, type TapMore, tapOn } from "../../testing/taps";
+import { playing } from "../../testing/visits";
 import { stillMoment } from "../../view/moment/build";
 import { FEEL } from "../../view/moment/feel";
 import type { Motion } from "../../view/moment/less_motion";
@@ -92,10 +92,7 @@ const IN_PARLOR: Game = {
 };
 
 /** A game with the request that won't have its fur touched in play. */
-const FUR_KEPT: Game = {
-  ...gameBegun(NEW_HOUSE),
-  visit: { visit: "request:dont-touch-the-fur", arrived: BARE },
-};
+const FUR_KEPT: Game = playing("request:dont-touch-the-fur");
 
 describe("GameService", () => {
   it("begins in the dressing room with the plain fuzzball, the hats' shelf open", async () => {
@@ -153,9 +150,8 @@ describe("GameService", () => {
   it("has the visitor mind a thing it won't wear, which stays on, its wish broken", async () => {
     const game = await gameIn();
     game.takeUp({
-      ...gameBegun(NEW_HOUSE),
+      ...playing("request:nothing-silly"),
       look: lookOf({ hat: "crown" }),
-      visit: { visit: "request:nothing-silly", arrived: BARE },
     });
 
     game.play({ kind: "thing", id: "mustache" });
@@ -170,7 +166,7 @@ describe("GameService", () => {
 
   it("cheers a guest's wish a thing put in the guest room grants, ringing its bell", async () => {
     const game = await gameIn();
-    game.takeUp(guestStaying("guest:first-guest"));
+    game.takeUp(playing("guest:first-guest"));
 
     game.play({ kind: "roomThing", id: "bed" });
 
@@ -181,7 +177,7 @@ describe("GameService", () => {
 
   it("has the guest mind a thing it minds, which stays in the room", async () => {
     const game = await gameIn();
-    game.takeUp(guestStaying("guest:team-colors"));
+    game.takeUp(playing("guest:team-colors"));
 
     game.play({ kind: "roomThing", id: "tapestry" });
 
@@ -284,10 +280,7 @@ describe("GameService", () => {
 
   it("says the change, then what it turned of the visit's wishes", async () => {
     const game = await gameIn();
-    game.takeUp({
-      ...gameBegun(NEW_HOUSE),
-      visit: { visit: "request:first-customer", arrived: BARE },
-    });
+    game.takeUp(playing("request:first-customer"));
 
     game.play({ kind: "thing", id: "beanie" });
 
@@ -296,7 +289,7 @@ describe("GameService", () => {
 
   it("says a thing put in the guest room, then what it turned of the guest's wishes", async () => {
     const game = await gameIn();
-    game.takeUp(guestStaying("guest:first-guest"));
+    game.takeUp(playing("guest:first-guest"));
 
     game.play({ kind: "roomThing", id: "bed" });
 

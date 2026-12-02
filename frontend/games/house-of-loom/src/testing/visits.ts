@@ -1,63 +1,47 @@
-// The visits the design's storyboards play, written out as their files
-// write them, so a moment's spec can begin or judge one before the game
-// reads the files.
+// The visits the specs play, found by their keys, the design's storyboards'
+// among them, and a game with a visit in play, for a spec that plays a tap
+// while one is.
 
-import type { Visit } from "../rules/visits/visit";
-import { lookOf } from "./looks";
+import { gameBegun } from "../rules/game/act";
+import type { Game } from "../rules/game/game";
+import { DRESSING_ROOM, roomEntered } from "../rules/game/places";
+import { GUEST_ROOM } from "../rules/house/guest_room";
+import { NEW_HOUSE } from "../rules/house/new_house";
+import { BARE } from "../rules/look/look";
+import { type Visit, type VisitKey, kindOfKey } from "../rules/visits/visit";
+import { visitEntry } from "../rules/visits/visits";
 
-/** Request 2, Beach day, as set 1's file writes it. */
-export const BEACH_DAY: Visit = {
-  kind: "request",
-  number: 2,
-  id: "beach-day",
-  name: "Beach day",
-  says: "I'm off to the beach. Make me sunny, hat and all, and take me somewhere sunny too.",
-  wishes: [
-    {
-      words: "2 sunny things",
-      wish: { kind: "style", style: "sunny", count: 2 },
-    },
-    { words: "A hat", wish: { kind: "slot", slot: "hat" } },
-    { words: "A sunny backdrop", wish: { kind: "place", style: "sunny" } },
-  ],
-  gift: { kind: "item", id: "swimRing", name: "Swim ring" },
-  thanks: "Perfect. Liana wove you a ring too. Mine stays on.",
-  arrives: lookOf({ cut: "curly", dye: "coral" }),
-};
+/**
+ * Returns a visit of the game's by its key.
+ *
+ * @throws {RangeError} For a key the game has no visit of.
+ */
+export function visitNamed(key: VisitKey): Visit {
+  const visit = visitEntry(key)?.data;
+  if (visit === undefined) throw new RangeError(`The game has no ${key}.`);
+  return visit;
+}
 
-/** Request 3, Game day, as set 1's file writes it. */
-export const GAME_DAY: Visit = {
-  kind: "request",
-  number: 3,
-  id: "game-day",
-  name: "Game day",
-  says: "Big game today. I want to look sporty. Something for my neck, and something to ride in on.",
-  wishes: [
-    {
-      words: "2 sporty things",
-      wish: { kind: "style", style: "sporty", count: 2 },
-    },
-    { words: "Something for the neck", wish: { kind: "slot", slot: "neck" } },
-    { words: "A seat", wish: { kind: "slot", slot: "seat" } },
-  ],
-  gift: { kind: "item", id: "medal", name: "Medal" },
-  thanks: "We won! Well, we will. Liana wove you a medal anyway.",
-  arrives: lookOf({ cut: "spiky", dye: "green" }),
-};
+/** Request 2, Beach day, which the design's storyboards play. */
+export const BEACH_DAY: Visit = visitNamed("request:beach-day");
 
-/** Guest 1, First guest, as the guests' file writes it. */
-export const FIRST_GUEST: Visit = {
-  kind: "guest",
-  number: 1,
-  id: "first-guest",
-  name: "First guest",
-  says: "I'm staying the night. A bed, a rug, and a window to look out of. That's all I ask.",
-  wishes: [
-    { words: "A bed", wish: { ask: "thing", id: "bed" } },
-    { words: "A rug", wish: { ask: "spot", spot: "rug" } },
-    { words: "A window", wish: { ask: "spot", spot: "window" } },
-  ],
-  gift: { kind: "room", id: "flowerRug", name: "Flower rug" },
-  thanks: "I slept like a ball of wool. I wove you this. Well, Liana did.",
-  arrives: lookOf({ cut: "curly", dye: "teal", hat: "nightcap" }),
-};
+/** Request 3, Game day, which the design's storyboards play. */
+export const GAME_DAY: Visit = visitNamed("request:game-day");
+
+/** Guest 1, First guest, which the design's storyboards play. */
+export const FIRST_GUEST: Visit = visitNamed("guest:first-guest");
+
+/**
+ * Returns a game begun with a visit in play, which arrived bare, where it
+ * is played: a request in the dressing room with the hats' shelf open, a
+ * guest staying in the guest room as the room starts, the furniture's
+ * shelf open.
+ */
+export function playing(visit: VisitKey): Game {
+  return {
+    ...gameBegun(NEW_HOUSE),
+    place:
+      kindOfKey(visit) === "guest" ? roomEntered(GUEST_ROOM) : DRESSING_ROOM,
+    visit: { visit, arrived: BARE },
+  };
+}

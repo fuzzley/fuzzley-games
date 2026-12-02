@@ -2,12 +2,13 @@ import { recordOf } from "@fz/core/records";
 import { stepsOf, withStep } from "@fz/core/undo";
 import { type ShortLook, lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
+import { visitNamed } from "../../testing/visits";
 import { ROOMS, ROOM_IDS } from "../catalog/rooms";
 import { ROOM_THING_IDS } from "../catalog/room_things";
 import { WARDROBE_IDS } from "../catalog/wardrobe";
 import type { Decor } from "../house/decor";
 import type { Look } from "../look/look";
-import type { Gift, Visit, VisitKey } from "../visits/visit";
+import type { Gift, VisitKey } from "../visits/visit";
 import { visitEntry } from "../visits/visits";
 import { NO_WISHES, type Tap, type TapRules, act, gameBegun } from "./act";
 import { playsIn, visiting } from "./act_visits";
@@ -59,7 +60,7 @@ function gameAt(place: Place, look: ShortLook = { hat: "crown" }): Game {
 }
 
 /** Returns a game with a visit in play, arrived in a look. */
-function playing(game: Game, visit: VisitKey, arrived: Look): Game {
+function withVisit(game: Game, visit: VisitKey, arrived: Look): Game {
   return { ...game, visit: { visit, arrived } };
 }
 
@@ -122,7 +123,7 @@ describe("act, choosing a visit", () => {
   });
 
   it("has the visitor before it hop off, the look it was dressed in", () => {
-    const game = playing(
+    const game = withVisit(
       gameAt(FRONT_DOOR, { hat: "beanie" }),
       "guest:first-guest",
       FIRST_GUEST,
@@ -198,7 +199,7 @@ describe("act, choosing a visit", () => {
 
 describe("act, Done", () => {
   it("judges a request in the dressing room against the look, keeps its stars, and weaves its gift with its first star", () => {
-    const game = playing(
+    const game = withVisit(
       gameAt(DRESSING_ROOM, { hat: "crown", glasses: "shades" }),
       "request:first-customer",
       FIRST_CUSTOMER,
@@ -223,7 +224,7 @@ describe("act, Done", () => {
   });
 
   it("judges a request's wish for something new against the look it was kept arriving in, not its file's", () => {
-    const game = playing(
+    const game = withVisit(
       gameAt(DRESSING_ROOM, { cut: "curly", dye: "green" }),
       "request:new-look",
       lookOf({ cut: "round", dye: "blue" }),
@@ -237,7 +238,7 @@ describe("act, Done", () => {
   });
 
   it("judges a guest in the guest room against the room, and weaves its room thing", () => {
-    const game = playing(
+    const game = withVisit(
       {
         ...gameAt(GUEST_ROOM),
         house: {
@@ -264,7 +265,7 @@ describe("act, Done", () => {
 
   it("keeps the visit in play, and the most stars it gave before, showing its gift again as the player's with every wish granted", () => {
     const game = withProgress(
-      playing(
+      withVisit(
         gameAt(DRESSING_ROOM, {
           hat: "crown",
           glasses: "shades",
@@ -288,7 +289,7 @@ describe("act, Done", () => {
   });
 
   it("leaves the game it is handed as it was", () => {
-    const game = playing(
+    const game = withVisit(
       gameAt(DRESSING_ROOM, { hat: "crown" }),
       "request:first-customer",
       FIRST_CUSTOMER,
@@ -303,15 +304,15 @@ describe("act, Done", () => {
   it.each([
     [
       "a request away from the dressing room",
-      playing(gameAt(FRONT_DOOR), "request:first-customer", FIRST_CUSTOMER),
+      withVisit(gameAt(FRONT_DOOR), "request:first-customer", FIRST_CUSTOMER),
     ],
     [
       "a guest away from the guest room",
-      playing(gameAt(DRESSING_ROOM), "guest:first-guest", FIRST_GUEST),
+      withVisit(gameAt(DRESSING_ROOM), "guest:first-guest", FIRST_GUEST),
     ],
     [
       "a guest in another room",
-      playing(
+      withVisit(
         gameAt({ kind: "room", room: "parlor", part: "big" }),
         "guest:first-guest",
         FIRST_GUEST,
@@ -320,7 +321,7 @@ describe("act, Done", () => {
     ["no visit in play", gameAt(DRESSING_ROOM)],
     [
       "a visit the game has no longer",
-      playing(gameAt(DRESSING_ROOM), "request:gone", FIRST_CUSTOMER),
+      withVisit(gameAt(DRESSING_ROOM), "request:gone", FIRST_CUSTOMER),
     ],
   ])("changes nothing for %s", (_, game) => {
     expect(act(game, { kind: "done" }, FREE)).toBeNull();
@@ -330,7 +331,7 @@ describe("act, Done", () => {
 describe("act, Next", () => {
   it("begins the request after the one in play once it has a star", () => {
     const game = after(
-      playing(
+      withVisit(
         gameAt(DRESSING_ROOM, { hat: "crown" }),
         "request:first-customer",
         FIRST_CUSTOMER,
@@ -350,7 +351,7 @@ describe("act, Next", () => {
 
   it("begins the guest after the one in play once it has a star", () => {
     const game = withProgress(
-      playing(gameAt(GUEST_ROOM), "guest:first-guest", FIRST_GUEST),
+      withVisit(gameAt(GUEST_ROOM), "guest:first-guest", FIRST_GUEST),
       { stars: { "guest:first-guest": 1 }, woven: undefined },
     );
 
@@ -362,12 +363,20 @@ describe("act, Next", () => {
   it.each([
     [
       "a visit with no star",
-      playing(gameAt(DRESSING_ROOM), "request:first-customer", FIRST_CUSTOMER),
+      withVisit(
+        gameAt(DRESSING_ROOM),
+        "request:first-customer",
+        FIRST_CUSTOMER,
+      ),
     ],
     [
       "the last request",
       withProgress(
-        playing(gameAt(DRESSING_ROOM), "request:the-fuzz-ball", FIRST_CUSTOMER),
+        withVisit(
+          gameAt(DRESSING_ROOM),
+          "request:the-fuzz-ball",
+          FIRST_CUSTOMER,
+        ),
         { stars: { "request:the-fuzz-ball": 3 }, woven: undefined },
       ),
     ],
@@ -379,7 +388,7 @@ describe("act, Next", () => {
 
 describe("act, the front door", () => {
   it("goes to the front door over the place the player is at, the visit kept in play", () => {
-    const game = playing(
+    const game = withVisit(
       gameAt(DRESSING_ROOM),
       "request:first-customer",
       FIRST_CUSTOMER,
@@ -450,7 +459,7 @@ describe("visiting", () => {
   });
 
   it("has no visit for one the visits' files no longer have", () => {
-    const game = playing(
+    const game = withVisit(
       gameAt(DRESSING_ROOM),
       "request:long-gone",
       FIRST_CUSTOMER,
@@ -460,7 +469,7 @@ describe("visiting", () => {
   });
 
   it("judges a request against the look wherever the player is, the look it arrived in kept", () => {
-    const game = playing(
+    const game = withVisit(
       gameAt(GUEST_ROOM, { hat: "crown" }),
       "request:first-customer",
       FIRST_CUSTOMER,
@@ -475,7 +484,7 @@ describe("visiting", () => {
   });
 
   it("judges a guest against the guest room wherever the player is", () => {
-    const game = playing(
+    const game = withVisit(
       gameAt(DRESSING_ROOM),
       "guest:first-guest",
       FIRST_GUEST,
@@ -486,13 +495,6 @@ describe("visiting", () => {
 });
 
 describe("playsIn", () => {
-  /** Returns the visit a key names, failing for one the files lack. */
-  function visitNamed(key: VisitKey): Visit {
-    const visit = visitEntry(key)?.data;
-    if (visit === undefined) throw new Error(`No visit ${key}`);
-    return visit;
-  }
-
   it.each<[string, Place, boolean]>([
     ["the dressing room", DRESSING_ROOM, true],
     ["the guest room", GUEST_ROOM, false],

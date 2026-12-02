@@ -1,5 +1,4 @@
-import type { Visit, VisitKey } from "../../rules/visits/visit";
-import { visitEntry } from "../../rules/visits/visits";
+import { visitNamed } from "../../testing/visits";
 import {
   endedWords,
   keptLine,
@@ -7,13 +6,6 @@ import {
   keptWords,
   visitLine,
 } from "./visit_words";
-
-/** Returns the visit a key names, failing for one the files lack. */
-function visitNamed(key: VisitKey): Visit {
-  const visit = visitEntry(key)?.data;
-  if (visit === undefined) throw new Error(`No visit ${key}`);
-  return visit;
-}
 
 describe("visitLine", () => {
   it.each([
