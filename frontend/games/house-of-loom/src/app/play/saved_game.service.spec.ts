@@ -3,6 +3,8 @@ import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
 import { gameBegun } from "../../rules/game/act";
 import type { Game, Progress } from "../../rules/game/game";
 import { NEW_HOUSE } from "../../rules/house/new_house";
+import { lookWords } from "../../rules/look/look_words";
+import G1 from "../../testing/kept/G1.json";
 import { lookOf } from "../../testing/looks";
 import { GameService } from "./game.service";
 import { SavedGameService } from "./saved_game.service";
@@ -106,6 +108,22 @@ describe("SavedGameService", () => {
     });
   });
 
+  it("keeps the house as a tap in a room changes it", () => {
+    const storage = new MemoryStorage();
+    const game = openPage(storage);
+    game.takeUp({
+      ...game.game(),
+      place: { kind: "room", room: "parlor", part: "rug" },
+    });
+
+    game.play({ kind: "roomThing", id: "runner" });
+    TestBed.tick();
+
+    expect(kept(storage, SAVED_GAME_KEY)).toMatchObject({
+      house: { parlor: { ...NEW_HOUSE.parlor, rug: { id: "runner" } } },
+    });
+  });
+
   it("keeps the progress apart as it changes", () => {
     const storage = new MemoryStorage();
     const game = openPage(storage);
@@ -116,6 +134,33 @@ describe("SavedGameService", () => {
     expect(kept(storage, PROGRESS_KEY)).toEqual({
       version: 1,
       stars: TWO_STARS.stars,
+    });
+  });
+
+  describe("the game G1's live build kept", () => {
+    /** Returns a store holding each entry exactly as the live build's `localStorage` held it. */
+    function keptByG1(): MemoryStorage {
+      const storage = new MemoryStorage();
+      for (const [key, value] of Object.entries(G1.storage)) {
+        storage.setItem(key, value);
+      }
+      return storage;
+    }
+
+    it("is taken up whole: the place, the look and the house", () => {
+      const stored: unknown = JSON.parse(G1.storage[SAVED_GAME_KEY]);
+
+      const game = openPage(keptByG1());
+
+      const { place, look, house, visit } = game.game();
+      expect({ version: 1, place, look, house }).toEqual(stored);
+      expect(visit).toBeUndefined();
+    });
+
+    it("shows the fuzzball as the live build did once taken up", () => {
+      const game = openPage(keptByG1());
+
+      expect(lookWords(game.game().look)).toBe(G1.lookAfterReload);
     });
   });
 });

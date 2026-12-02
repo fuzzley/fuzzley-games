@@ -1,5 +1,7 @@
 import type { Change } from "../../rules/game/change";
+import { NEW_HOUSE } from "../../rules/house/new_house";
 import { lookOf } from "../../testing/looks";
+import { decorOf } from "../../testing/rooms";
 import { NO_WISHES } from "../../testing/taps";
 import { announcement } from "./announce";
 
@@ -53,6 +55,41 @@ describe("announcement", () => {
     "says nothing of $kind, which changes nothing it doesn't show",
     (change) => {
       expect(announcement(change)).toBeNull();
+    },
+  );
+
+  it("says a room's change as a room's words have it", () => {
+    const change: Change = {
+      kind: "place",
+      room: "bedroom",
+      spot: "big",
+      was: undefined,
+      is: { id: "bed" },
+      wishes: NO_WISHES,
+    };
+
+    expect(announcement(change)).toBe("Bed in.");
+  });
+
+  it.each([
+    ["undo", "Undone. "],
+    ["restart", "Restarted. "],
+    ["surprise", ""],
+  ] as const)(
+    "says what a room holds once %s changes it at once",
+    (how, said) => {
+      const bare = decorOf({ walls: "paint", floor: "boards" });
+
+      expect(
+        announcement({
+          kind: "decor",
+          how,
+          room: "guestRoom",
+          was: NEW_HOUSE.guestRoom,
+          is: bare,
+          wishes: NO_WISHES,
+        }),
+      ).toBe(`${said}The guest room: painted walls, floorboards.`);
     },
   );
 });
