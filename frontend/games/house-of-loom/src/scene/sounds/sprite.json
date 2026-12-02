@@ -180,29 +180,194 @@
       "end": 12.2501,
       "loop": false
     },
-    "shutter": {
+    "bell": {
       "start": 12.3501,
-      "end": 12.4701,
+      "end": 13.0501,
+      "loop": false
+    },
+    "hello": {
+      "start": 13.1501,
+      "end": 13.5501,
+      "loop": false
+    },
+    "ta-da": {
+      "start": 13.6501,
+      "end": 14.5701,
+      "loop": false
+    },
+    "star-1": {
+      "start": 14.6701,
+      "end": 14.9701,
+      "loop": false
+    },
+    "star-2": {
+      "start": 15.0701,
+      "end": 15.3701,
+      "loop": false
+    },
+    "star-3": {
+      "start": 15.4701,
+      "end": 15.7701,
+      "loop": false
+    },
+    "no-star": {
+      "start": 15.8701,
+      "end": 15.9501,
+      "loop": false
+    },
+    "gift": {
+      "start": 16.0501,
+      "end": 16.7501,
+      "loop": false
+    },
+    "goodbye": {
+      "start": 16.8501,
+      "end": 17.2501,
+      "loop": false
+    },
+    "shutter": {
+      "start": 17.3501,
+      "end": 17.4701,
       "loop": false
     },
     "print": {
-      "start": 12.5701,
-      "end": 12.7901,
+      "start": 17.5701,
+      "end": 17.7901,
       "loop": false
     },
     "save": {
-      "start": 12.8901,
-      "end": 13.0901,
+      "start": 17.8901,
+      "end": 18.0901,
       "loop": false
     },
     "delete": {
-      "start": 13.1901,
-      "end": 13.4301,
+      "start": 18.1901,
+      "end": 18.4301,
       "loop": false
     },
     "surprise": {
-      "start": 13.5301,
-      "end": 13.9401,
+      "start": 18.5301,
+      "end": 18.9401,
+      "loop": false
+    },
+    "house": {
+      "start": 19.0401,
+      "end": 19.6101,
+      "loop": false
+    },
+    "door": {
+      "start": 19.7101,
+      "end": 19.9301,
+      "loop": false
+    },
+    "paint": {
+      "start": 20.0301,
+      "end": 20.3001,
+      "loop": false
+    },
+    "floor-on": {
+      "start": 20.4001,
+      "end": 20.6501,
+      "loop": false
+    },
+    "rug-on": {
+      "start": 20.7501,
+      "end": 21.0401,
+      "loop": false
+    },
+    "rug-off": {
+      "start": 21.1401,
+      "end": 21.3001,
+      "loop": false
+    },
+    "window-on": {
+      "start": 21.4001,
+      "end": 21.6001,
+      "loop": false
+    },
+    "hang": {
+      "start": 21.7001,
+      "end": 21.8651,
+      "loop": false
+    },
+    "above-on": {
+      "start": 21.9651,
+      "end": 22.2251,
+      "loop": false
+    },
+    "place": {
+      "start": 22.3251,
+      "end": 22.5351,
+      "loop": false
+    },
+    "place-off": {
+      "start": 22.6351,
+      "end": 22.7551,
+      "loop": false
+    },
+    "loom": {
+      "start": 22.8551,
+      "end": 23.5851,
+      "loop": false
+    },
+    "answer-swish": {
+      "start": 23.6851,
+      "end": 23.9651,
+      "loop": false
+    },
+    "answer-tink": {
+      "start": 24.0651,
+      "end": 24.2851,
+      "loop": false
+    },
+    "answer-tinkle": {
+      "start": 24.3851,
+      "end": 24.7151,
+      "loop": false
+    },
+    "answer-twinkle": {
+      "start": 24.8151,
+      "end": 25.2351,
+      "loop": false
+    },
+    "answer-tick": {
+      "start": 25.3351,
+      "end": 25.7651,
+      "loop": false
+    },
+    "answer-creak": {
+      "start": 25.8651,
+      "end": 26.2151,
+      "loop": false
+    },
+    "answer-boing": {
+      "start": 26.3151,
+      "end": 26.6251,
+      "loop": false
+    },
+    "answer-rustle": {
+      "start": 26.7251,
+      "end": 27.0251,
+      "loop": false
+    },
+    "answer-click": {
+      "start": 27.1251,
+      "end": 27.4851,
+      "loop": false
+    },
+    "answer-splash": {
+      "start": 27.5851,
+      "end": 27.9351,
+      "loop": false
+    },
+    "answer-whistle": {
+      "start": 28.0351,
+      "end": 28.3551,
+      "loop": false
+    },
+    "answer-clack": {
+      "start": 28.4551,
+      "end": 28.7751,
       "loop": false
     }
   }

@@ -99,10 +99,18 @@ describe("StageSounds", () => {
     ]);
   });
 
-  it("play nothing of a sound the sprite doesn't hold yet, nor stop one not held", async () => {
+  it("play a sound of the house's, as the sprite holds every sound", async () => {
     const { stage, played } = await startHearing();
 
-    playTo(stage, cueing(play("door", 0), stop("hop", 0)), 32);
+    playTo(stage, cueing(play("door", 0)), 32);
+
+    expect(played()).toEqual([["door", 0]]);
+  });
+
+  it("stop nothing at a cue to stop a sound not held", async () => {
+    const { stage, played } = await startHearing();
+
+    playTo(stage, cueing(stop("hop", 0)), 32);
 
     expect(played()).toEqual([]);
   });

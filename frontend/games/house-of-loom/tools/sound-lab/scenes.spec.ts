@@ -33,6 +33,10 @@ function designReels(): ReadonlyMap<string, readonly (readonly unknown[])[]> {
 }
 
 describe("REELS", () => {
+  it("holds every reel of the design's, in the design's order", () => {
+    expect(REELS.map(({ reel }) => reel)).toEqual([...designReels().keys()]);
+  });
+
   it("plays each of its reels as the design's plays it, step for step", () => {
     const design = designReels();
 

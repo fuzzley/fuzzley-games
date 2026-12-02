@@ -22,6 +22,7 @@ import {
   type Recipe,
   SPRITE_DIGEST,
   SPRITE_FOLDER,
+  type Sprite,
   digestOf,
   finished,
   leveled,
@@ -132,20 +133,8 @@ function measured(recipe: Recipe): Measured {
   return { name: recipe.name, x, ...measuresOf(x), design };
 }
 
-/**
- * The recipes made ahead of the sprite, which takes them in when it is
- * written again: the requests', the house's and the room things' answers.
- */
-const AHEAD: readonly Recipe[] = [...REQUESTS, ...HOUSE, ...ANSWERS];
-
-/** The names of the recipes made ahead of the sprite. */
-const AHEAD_NAMES: ReadonlySet<string> = new Set(AHEAD.map(({ name }) => name));
-
-/**
- * Every recipe's sound, finished and measured once for every case: the
- * sprite's, then those made ahead of it.
- */
-const MEASURED = [...RECIPES, ...AHEAD].map(measured);
+/** Every recipe's sound, finished and measured once for every case. */
+const MEASURED = RECIPES.map(measured);
 
 /** Returns a recipe's sound, finished and measured, by its name, or throws for a name no recipe has. */
 function measuredOf(name: string): Measured {
@@ -183,35 +172,45 @@ function loudestNoteOf(x: Signal, notes = SCALE): string {
   ).note;
 }
 
-/** The view's sounds the sprite's recipes make, in the view's order. */
-const MADE = SOUND_NAMES.filter((name) => !AHEAD_NAMES.has(name));
+/** Returns the sprite of some sounds, finished and measured, as the build packs it. */
+function spriteOfSounds(sounds: readonly Measured[]): Sprite {
+  return spriteOf(sounds.map(({ name, x }) => ({ name, takes: [x] })));
+}
 
 /** The sprite the recipes make now. */
-const SPRITE = spriteOf(
-  MEASURED.filter(({ name }) => !AHEAD_NAMES.has(name)).map(({ name, x }) => ({
-    name,
-    takes: [x],
-  })),
-);
+const SPRITE = spriteOfSounds(MEASURED);
+
+/**
+ * The SHA-256 of the WAV of Demo 1's sprite, as `sha256sum` writes it: the
+ * dressing room's 41 sounds, all its recipes made then.
+ */
+const DEMO_1_SPRITE =
+  "28d34464cb4b2fab04e1e297c369fa38968a7fed27ed8f4112ebba9ef1455b6b  sprite.wav\n";
 
 /** The most a format of the sprite may weigh, in bytes. */
 const SPRITE_BUDGET = 420 * 1024;
 
 describe("the recipes", () => {
-  it("make every sound of the view's but those made ahead of the sprite, each once, in the view's order", () => {
-    expect(RECIPES.map(({ name }) => name)).toEqual(MADE);
+  it("make every sound of the view's, each once, in the view's order", () => {
+    expect(RECIPES.map(({ name }) => name)).toEqual(SOUND_NAMES);
   });
 
-  it("make ahead of the sprite sounds of the view's, each once, in the view's order", () => {
-    const names = AHEAD.map(({ name }) => name);
+  it("leave each sound the dressing room plays as Demo 1 shipped it, though the picture's now follow a request's in the sprite: packed alone, they make Demo 1's sprite, sample for sample", () => {
+    const later = new Set(
+      [...REQUESTS, ...HOUSE, ...ANSWERS].map(({ name }) => name),
+    );
 
-    expect(names).toEqual(SOUND_NAMES.filter((name) => names.includes(name)));
+    const demo1 = spriteOfSounds(
+      MEASURED.filter(({ name }) => !later.has(name)),
+    );
+
+    expect(digestOf(demo1.wav)).toBe(DEMO_1_SPRITE);
   });
 });
 
 describe("the shipped sprite", () => {
-  it("holds the sounds the recipes make, by name, in their order", () => {
-    expect(Object.keys(shipped.spritemap)).toEqual(MADE);
+  it("holds every sound of the view's, by name, in its order", () => {
+    expect(Object.keys(shipped.spritemap)).toEqual(SOUND_NAMES);
   });
 
   it("lays each sound where the recipes lay it now, to the byte", () => {

@@ -33,10 +33,13 @@ import { join } from "node:path";
 import { CONSOLE, isStop, readArgs, stopWith, wrapped } from "@fz/dev/script";
 import { encodeSprite, endedByGap, packSoundSprite } from "@fz/dev/sounds";
 import { SR, dB, filter, fit, gain, wav } from "@fz/dev/synth";
+import { RECIPES as ANSWERS } from "./sounds/answers.mjs";
 import { RECIPES as FUR } from "./sounds/fur.mjs";
+import { RECIPES as HOUSE } from "./sounds/house.mjs";
 import { RECIPES as INTERFACE } from "./sounds/interface.mjs";
 import { RECIPES as PICTURE } from "./sounds/picture.mjs";
 import { RECIPES as REACTIONS } from "./sounds/reactions.mjs";
+import { RECIPES as REQUESTS } from "./sounds/requests.mjs";
 import { room, swelled } from "./sounds/voices.mjs";
 import { RECIPES as WEARING } from "./sounds/wearing.mjs";
 
@@ -90,7 +93,10 @@ export const RECIPES = [
   ...WEARING,
   ...FUR,
   ...REACTIONS,
+  ...REQUESTS,
   ...PICTURE,
+  ...HOUSE,
+  ...ANSWERS,
 ];
 
 /**

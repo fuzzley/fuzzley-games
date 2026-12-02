@@ -1,7 +1,7 @@
 // The sound lab's scenes: the design's reels (docs/fuzz-dress-up/sound/
-// make-sounds.mjs, heard in docs/fuzz-dress-up/sound/reels/) of the sounds
-// the game makes, each played from the game's sprite and the same moments
-// on the design's take beside them.
+// make-sounds.mjs, heard in docs/fuzz-dress-up/sound/reels/), each played
+// from the game's sprite and the same moments on the design's take beside
+// them.
 
 import type { LabCue, LabScene } from "@fz/dev/sound-lab-page";
 import type { SoundName } from "../../src/view/sounds/sounds";
@@ -23,7 +23,7 @@ export interface Reel {
   readonly steps: readonly Step[];
 }
 
-/** The design's reels of the sounds the game makes, in the design's order. */
+/** The design's reels, in the design's order. */
 export const REELS: readonly Reel[] = [
   {
     reel: "getting-dressed",
@@ -73,6 +73,31 @@ export const REELS: readonly Reel[] = [
     ],
   },
   {
+    reel: "a-request",
+    name: "A request",
+    what: "A visitor rung in at the door and hopping in, its 3 wishes granted around a thing it won't wear, the look shown off, the 3 stars lit, a gift, and goodbye.",
+    steps: [
+      [0.2, "bell"],
+      [1.0, "hello"],
+      [1.8, "hat-on"],
+      [1.92, "wish-1"],
+      [2.8, "neck-on"],
+      [2.92, "wish-2"],
+      [3.8, "face-on"],
+      [3.9, "dislike"],
+      [4.5, "face-off"],
+      [5.2, "cling"],
+      [5.3, "wish-3"],
+      [5.75, "perfect"],
+      [6.7, "ta-da"],
+      [7.75, "star-1"],
+      [8.1, "star-2"],
+      [8.45, "star-3"],
+      [9.2, "gift"],
+      [10.3, "goodbye"],
+    ],
+  },
+  {
     reel: "a-picture",
     name: "A picture",
     what: "The scene changed, a picture taken and sliding out, and the look kept in the album.",
@@ -111,6 +136,43 @@ export const REELS: readonly Reel[] = [
       [6.3, "cling-off"],
       [7.1, "seat-on"],
       [7.7, "seat-off"],
+    ],
+  },
+  {
+    reel: "decorating-a-room",
+    name: "Decorating a room",
+    what: "A room entered, its walls painted, a floor, a rug, a window and a thing on the wall, furniture set down twice, a thing from the ceiling, and the loom weaving a gift.",
+    steps: [
+      [0.3, "door"],
+      [1.1, "paint"],
+      [1.9, "floor-on"],
+      [2.7, "rug-on"],
+      [3.6, "window-on"],
+      [4.4, "hang"],
+      [5.1, "place"],
+      [5.7, "place", 2],
+      [6.5, "above-on"],
+      [7.5, "loom"],
+      [8.3, "gift"],
+    ],
+  },
+  {
+    reel: "a-room-answers",
+    name: "A room answers",
+    what: "A tap on each kind of room thing: a lamp, cloth, glass, a plant, creaky wood, a padded thing, a clock, a chandelier, stars, a bathtub, a stove and the loom.",
+    steps: [
+      [0.3, "answer-click"],
+      [1.05, "answer-swish"],
+      [1.8, "answer-tink"],
+      [2.5, "answer-rustle"],
+      [3.25, "answer-creak"],
+      [4.0, "answer-boing"],
+      [4.75, "answer-tick"],
+      [5.6, "answer-tinkle"],
+      [6.35, "answer-twinkle"],
+      [7.2, "answer-splash"],
+      [7.95, "answer-whistle"],
+      [8.7, "answer-clack"],
     ],
   },
   {
