@@ -5,10 +5,12 @@ import {
   bodyPose,
   clungPose,
   dollPose,
+  furPose,
   pivotOf,
   poseRecord,
   shadowPose,
   shiftedPose,
+  soakClip,
   sparkPose,
   stagePose,
 } from "./poses";
@@ -164,6 +166,21 @@ describe("poses", () => {
     });
   });
 
+  describe("furPose", () => {
+    it("lays the fur as a frame shifts it, never turned, its sway painted", () => {
+      expect(
+        furPose(moved({ x: 3, turn: 5, scale: 1.1, fade: 0.5 }), poseRecord()),
+      ).toEqual({
+        x: 3,
+        y: 0,
+        turn: 0,
+        scaleX: 1.1,
+        scaleY: 1.1,
+        alpha: 0.5,
+      });
+    });
+  });
+
   describe("clungPose", () => {
     it("lays a clinger at its place in the fur, turned as it sticks, at the size clingers are drawn", () => {
       const pose = clungPose(
@@ -260,6 +277,53 @@ describe("poses", () => {
       expect([pose.x, pose.y, pose.scaleX, pose.scaleY]).toEqual([
         12, 106, 0.5, 0.5,
       ]);
+    });
+  });
+
+  describe("soakClip", () => {
+    /** Returns the corners of a soak's clip, each rounded to a thousandth of a unit, no zero negative. */
+    const corners = (d: string): number[][] =>
+      [...d.matchAll(/(-?[\d.e-]+) (-?[\d.e-]+)/g)].map((match) =>
+        [match[1], match[2]].map(
+          (value) => Math.round(Number(value) * 1000) / 1000 + 0,
+        ),
+      );
+
+    it("is all of the fur below the line, the body and the fur at rest", () => {
+      expect(corners(soakClip(20, AT_REST, AT_REST))).toEqual([
+        [-1000, 20],
+        [1000, 20],
+        [1000, 1020],
+        [-1000, 1020],
+      ]);
+    });
+
+    it("stays level across the stage as the body squashes about its foot", () => {
+      const [left, right] = corners(
+        soakClip(20, moved({ squash: 0.5 }), AT_REST),
+      );
+
+      expect([left?.[1], right?.[1]]).toEqual([-60, -60]);
+    });
+
+    it("stays level across the stage as the body rises", () => {
+      const [left] = corners(soakClip(20, moved({ y: -50 }), AT_REST));
+
+      expect(left?.[1]).toBe(70);
+    });
+
+    it("lies across the body, upright, as the body leans a quarter turn", () => {
+      const [left, right] = corners(
+        soakClip(100, moved({ turn: 90 }), AT_REST),
+      );
+
+      expect([left?.[0], right?.[0]]).toEqual([0, 0]);
+    });
+
+    it("moves with the fur as a frame shifts it in the body", () => {
+      const [left] = corners(soakClip(20, AT_REST, moved({ y: 10, scale: 2 })));
+
+      expect(left?.[1]).toBe(5);
     });
   });
 });

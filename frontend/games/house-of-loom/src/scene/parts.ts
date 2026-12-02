@@ -58,6 +58,8 @@ export interface PartsShown {
   readonly pivots: Record<SpotId, Pivot>;
   /** The fur's charge. */
   charge: number;
+  /** The look a new dye or pattern soaks up the fur as, and the height below which it shows, or none. */
+  soak: MomentFrame["soak"];
   /** How far the sparks about Frizzy fur are turned, in degrees. */
   sparksTurn: number;
   palette: ArtPalette;

@@ -25,7 +25,9 @@ export type LayerFrame = (typeof LAYER_FRAME_IDS)[number];
  * what flies from a room's thing and a picture's flash in the stage's;
  * the shadow, the seat, the fluff and the like and a thing in the air in
  * the fuzzball's, which the body's moves leave where they are; and the
- * body, its fur and everything it wears but its seat in the body's.
+ * body, its fur and everything it wears but its seat in the body's. The
+ * soak's layer stays empty in the scene, which soaks the new look up the
+ * fur's own texture, the only part of it that differs.
  */
 export const LAYER_FRAMES = {
   behind: "stage",

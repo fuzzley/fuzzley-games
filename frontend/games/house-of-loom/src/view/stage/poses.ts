@@ -2,9 +2,11 @@
 // stageSvg() and dollSvg() lay them: the stage about its middle at its
 // unit; the fuzzball about its own middle, where it stands or sits; its
 // body moved, leaning, scaled and squashed about its foot as a moment moves
-// it; each thing it wears shifted about the middle of its drawing's view;
-// each clinger about its place in the fur; each room thing about its
-// middle, or the top or the foot of its spot; and its shadow on its ground.
+// it; its fur about its middle, never turned; each thing it wears shifted
+// about the middle of its drawing's view; each clinger about its place in
+// the fur; each spark moved round it; each room thing about its middle, or
+// the top or the foot of its spot; its shadow on its ground; and the line
+// a new dye soaks up the fur to, level across the stage.
 // Each pose is written into a record the scene keeps, so laying out a frame
 // makes none.
 
@@ -31,6 +33,9 @@ export interface PartPose {
   alpha: number;
 }
 
+/** How far past the fuzzball a soaking look's edge is drawn, in its units, so the edge's ends lie far outside what the fur reaches however the body is laid. */
+const FAR = 1000;
+
 /** Returns a record for a part's pose, laid as it is drawn. */
 export function poseRecord(): PartPose {
   return { x: 0, y: 0, turn: 0, scaleX: 1, scaleY: 1, alpha: 1 };
@@ -53,6 +58,16 @@ function lay(
   into.scaleY = scaleY;
   into.alpha = alpha;
   return into;
+}
+
+/** Returns how far across a frame scales the body as it stands it, its width its widen over the square root of its squash, so it keeps its size. */
+function standAcross(body: Readonly<PartFrame>): number {
+  return (body.scale * body.widen) / Math.sqrt(body.squash);
+}
+
+/** Returns how far down a frame scales the body as it stands it. */
+function standDown(body: Readonly<PartFrame>): number {
+  return body.scale * body.squash;
 }
 
 /** Writes where the stage lies on the canvas: its middle, in device pixels, and the device pixels a unit of it is. */
@@ -104,16 +119,15 @@ export function bodyPose(
 ): PartPose {
   dollPose(layout, seated, into);
   const unit = into.scaleX;
-  const down = body.scale * body.squash;
-  const reach = RADIUS * down;
+  const reach = RADIUS * standDown(body);
   const turn = radians(body.turn);
   return lay(
     into,
     into.x + unit * (body.x + reach * Math.sin(turn)),
     into.y + unit * (RADIUS + body.y - reach * Math.cos(turn)),
     body.turn,
-    (unit * body.scale * body.widen) / Math.sqrt(body.squash),
-    unit * down,
+    unit * standAcross(body),
+    unit * standDown(body),
     1 - body.fade,
   );
 }
@@ -134,6 +148,13 @@ export function shiftedPose(
     shift.scale * shift.squash,
     1 - shift.fade,
   );
+}
+
+/** Writes where the fur is laid in the body as a frame moves it, about the fuzzball's middle: its turn the way its tufts sway, which its painting draws, so the fur itself is never turned. */
+export function furPose(fur: Readonly<PartFrame>, into: PartPose): PartPose {
+  shiftedPose(0, 0, fur, into);
+  into.turn = 0;
+  return into;
 }
 
 /** Writes where a clinger is laid in the body: about its own middle, at its place in the fur, turned as it sticks, at the size clingers are drawn at, as a frame shifts it. */
@@ -190,4 +211,36 @@ export function shadowPose(
     : SHADOWS.standing.y - ON_STAGE.standing;
   const scale = shadowScale(-body.y);
   return lay(into, body.x, below, 0, scale, scale, 1);
+}
+
+/**
+ * Returns the path, in the fur's own units, of what of it lies below a
+ * height in the fuzzball's units, as the design's wipe clips the look a
+ * new dye or pattern soaks up as: the edge level across the stage, however
+ * the frame leans, squashes and moves the body, and moves the fur in it.
+ */
+export function soakClip(
+  fromY: number,
+  body: Readonly<PartFrame>,
+  fur: Readonly<PartFrame>,
+): string {
+  const corners = [
+    [-FAR, fromY],
+    [FAR, fromY],
+    [FAR, fromY + FAR],
+    [-FAR, fromY + FAR],
+  ] as const;
+  const across = standAcross(body);
+  const down = standDown(body);
+  const turn = radians(body.turn);
+  const cos = Math.cos(turn);
+  const sin = Math.sin(turn);
+  const points = corners.map(([x, y]) => {
+    const dx = x - body.x;
+    const dy = y - (RADIUS + body.y);
+    const inBodyX = (dx * cos + dy * sin) / across;
+    const inBodyY = (-dx * sin + dy * cos) / down + RADIUS;
+    return `${String((inBodyX - fur.x) / (fur.scale * fur.widen))} ${String((inBodyY - fur.y) / (fur.scale * fur.squash))}`;
+  });
+  return `M${points.join(" L")} Z`;
 }

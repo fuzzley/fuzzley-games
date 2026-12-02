@@ -23,6 +23,7 @@ import {
   stagePose,
 } from "../view/stage/poses";
 import type { StageView } from "../view/stage/stage_view";
+import { FurTexture } from "./fur_texture";
 import {
   LAYER_FRAME_IDS,
   type LayerFrame,
@@ -89,6 +90,8 @@ export class HouseOfLoomScene extends Scene {
   partTextures!: PartTextures;
   /** Draws the look's parts. */
   parts!: LookParts;
+  /** Paints the fur and shows it. */
+  fur!: FurTexture;
   /** Keeps the stage inside its rounded square. */
   clip!: StageClip;
 
@@ -105,6 +108,7 @@ export class HouseOfLoomScene extends Scene {
       behind: "plain",
       pivots: recordOf(SPOT_IDS, () => "middle" as const),
       charge: BARE.charge,
+      soak: undefined,
       sparksTurn: 0,
       palette: view.palette,
       pictures: options.pictures(),
@@ -133,6 +137,12 @@ export class HouseOfLoomScene extends Scene {
       TEXTURE_BUDGET,
     );
     this.parts = new LookParts(this, this.layers);
+    this.fur = new FurTexture(
+      this,
+      `${this.key}:fur`,
+      this.layers.fur,
+      this.partTextures,
+    );
     this.clip = new StageClip(
       this,
       `${this.key}:clip`,
@@ -197,6 +207,7 @@ export class HouseOfLoomScene extends Scene {
     const moment = resting ? null : playing;
     for (const spot of SPOT_IDS) shown.pivots[spot] = pivotIn(moment, spot);
     shown.charge = resting ? look.charge : frame.charge;
+    shown.soak = resting ? undefined : frame.soak;
     shown.sparksTurn = effects.sparksTurn;
     shown.palette = view.palette;
     shown.pictures = options.pictures();
@@ -211,6 +222,7 @@ export class HouseOfLoomScene extends Scene {
     layOut(this.layers, frames);
     this.partTextures.nextFrame();
     this.parts.draw(shown, frame, this.partTextures);
+    this.fur.draw(shown, frame);
   }
 }
 
