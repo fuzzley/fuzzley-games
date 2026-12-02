@@ -2,6 +2,7 @@
 // comes to stay in a room done up its way. Each is read from the design's
 // JSON as the file writes it, and tagged by the reader with its kind.
 
+import { type NumberedLevel, levelsOf } from "@fz/core/levels";
 import type { Wishes } from "@fz/dress-up/rules/wishes";
 import type { BackdropId } from "../catalog/backdrops";
 import type { CutId } from "../catalog/cuts";
@@ -77,4 +78,14 @@ export type VisitKey = `${Visit["kind"]}:${string}`;
 /** Returns the key a game keeps a visit by. */
 export function keyOf(visit: Visit): VisitKey {
   return `${visit.kind}:${visit.id}`;
+}
+
+/** Returns the visits of sets, numbered from 1 through the sets in their order by `@fz/core/levels`' `levelsOf()`, each beside the set it is in, as handed. */
+export function numberedIn<S, V>(
+  sets: readonly S[],
+  visitsOf: (set: S) => readonly V[],
+): NumberedLevel<S, V>[] {
+  return levelsOf(sets.map((set) => ({ set, levels: visitsOf(set) }))).map(
+    ({ number, set: { set }, data }) => ({ number, set, data }),
+  );
 }

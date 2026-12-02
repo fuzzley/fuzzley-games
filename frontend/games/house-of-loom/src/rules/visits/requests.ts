@@ -1,0 +1,28 @@
+// The requests, numbered 1 to 36 through their 4 sets in the order they
+// are played, and what a request asks of the look beside its wishes: the
+// parts it keeps, and the photo it brings.
+
+import type { NumberedLevel } from "@fz/core/levels";
+import type { Look } from "../look/look";
+import { REQUEST_SETS } from "./sets";
+import { type Kept, type Visit, type VisitOfKind, numberedIn } from "./visit";
+import type { RequestSet } from "./visit_files";
+
+/** Describes a request in the game's list: its number, from 1 through the sets, its set, and the request. */
+export type RequestEntry = NumberedLevel<RequestSet, VisitOfKind<"request">>;
+
+/** Every request, numbered through the sets in the order they are played. */
+export const REQUESTS: readonly RequestEntry[] = numberedIn(
+  REQUEST_SETS,
+  (set) => set.requests,
+);
+
+/** Returns the parts of its look a visit won't have changed: a request's, or none for a guest or where no visit is in play. */
+export function keepsOf(visit: Visit | undefined): readonly Kept[] {
+  return visit?.kind === "request" ? (visit.keeps ?? []) : [];
+}
+
+/** Returns the look in the photo a visit brings to be copied: a request's, or none for a request that brings none, a guest, or where no visit is in play. */
+export function photoOf(visit: Visit | undefined): Look | undefined {
+  return visit?.kind === "request" ? visit.photo : undefined;
+}

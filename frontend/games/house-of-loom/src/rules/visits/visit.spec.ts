@@ -1,5 +1,5 @@
 import { designVisit } from "../../testing/design_files";
-import { type GuestVisit, type RequestVisit, keyOf } from "./visit";
+import { type GuestVisit, type RequestVisit, keyOf, numberedIn } from "./visit";
 
 /** A request that brings a pattern as its gift, and wishes for any pattern. */
 const EARNING_MY_STRIPES: RequestVisit = {
@@ -204,5 +204,25 @@ describe("keyOf", () => {
     { visit: { ...STARGAZER, kind: "guest" }, key: "guest:stargazer" },
   ] as const)("keys a visit as $key", ({ visit, key }) => {
     expect(keyOf(visit)).toBe(key);
+  });
+});
+
+describe("numberedIn", () => {
+  it("numbers the visits of sets from 1 through the sets in their order, each beside the set it is in, as handed", () => {
+    const first = { name: "First", visits: ["a", "b"] };
+    const second = { name: "Second", visits: ["c"] };
+
+    const numbered = numberedIn([first, second], (set) => set.visits);
+
+    expect(numbered).toEqual([
+      { number: 1, set: first, data: "a" },
+      { number: 2, set: first, data: "b" },
+      { number: 3, set: second, data: "c" },
+    ]);
+    expect(numbered.map(({ set }) => set)).toStrictEqual([
+      first,
+      first,
+      second,
+    ]);
   });
 });
