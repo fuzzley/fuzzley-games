@@ -9,6 +9,7 @@
 // and laid each frame from the moment's records.
 
 import { itemAt, recordOf } from "@fz/core/records";
+import { dyeOf } from "@fz/dress-up/rules/slots";
 import type { GameObjects, Scene } from "phaser";
 import type { BackdropId } from "../rules/catalog/backdrops";
 import type { DyeId } from "../rules/catalog/dyes";
@@ -25,7 +26,7 @@ import {
 } from "../rules/look/look";
 import type { ArtPalette } from "../view/art/art_palette";
 import type { ThingDrawing } from "../view/art/drawing";
-import { SPARK_PLACES, sparks } from "../view/art/sparks";
+import { SPARK_PLACES, sparkStrength, sparks } from "../view/art/sparks";
 import type { ThingArtId } from "../view/art/things";
 import type { FeelTuning } from "../view/moment/feel";
 import type { MomentFrame, PartFrame, Pivot } from "../view/moment/moment";
@@ -39,7 +40,7 @@ import {
   shiftedPose,
   sparkPose,
 } from "../view/stage/poses";
-import { SEAT_DROP, shadowArt, sparkStrength } from "../view/stage/stage_parts";
+import { SEAT_DROP, shadowArt } from "../view/stage/stage_parts";
 import type { StageLayers } from "./layers";
 import { Part } from "./part";
 import type { PartTextures } from "./textures";
@@ -96,11 +97,6 @@ const AS_DRAWN: Readonly<PartPose> = poseRecord();
 /** Returns a thing's drawing in the wardrobe's pictures. */
 function drawingOf(pictures: StagePictures, thing: Worn): ThingDrawing {
   return pictures.things[thing.id];
-}
-
-/** Returns the dye a thing worn is drawn in: the one it was given, or its own. */
-function dyeOf(thing: Worn): DyeId {
-  return thing.dye ?? WARDROBE[thing.id].dye;
 }
 
 /** Shows a thing worn in a slot: its part over the fur, and its part behind where it has one. */
@@ -168,7 +164,7 @@ function showThing(
 ): void {
   const { palette } = shown;
   if (!part.needs(thing, palette, scale, textures)) return;
-  const dye = dyeOf(thing);
+  const dye = dyeOf(thing, WARDROBE);
   part.paintedAs(
     textures.paint(`${thing.id}:${dye}:${which}`, palette, scale, () =>
       draw(palette.dyes[dye], palette),

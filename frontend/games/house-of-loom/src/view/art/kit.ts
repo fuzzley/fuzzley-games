@@ -8,6 +8,7 @@
 
 import type { Clip, FillRule, PaintCommand } from "@fz/phaser/shapes";
 import * as shapes from "@fz/phaser/shapes";
+import type { ColorMode } from "@fz/style/themes";
 
 /** A drawing, or a part of one: paint commands, each over those before it. */
 export type Art = readonly PaintCommand[];
@@ -50,6 +51,12 @@ export interface GroupMore extends Pick<More, "opacity"> {
   /** The path it is clipped to, in its space after its transform. */
   readonly clip?: Clip;
 }
+
+/** The ink of a shadow on the ground, the fuzzball's or a standing piece's, by the palette's mode. */
+export const SHADOW_INKS = {
+  dark: 0x050a14,
+  light: 0x3a4658,
+} as const satisfies Readonly<Record<ColorMode, number>>;
 
 /** Returns a number rounded to one decimal place, as it is written into a path. */
 export function r1(n: number): number {

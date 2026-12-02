@@ -7,6 +7,7 @@
 
 import { itemAt } from "@fz/core/records";
 import type { GameObjects, Scene } from "phaser";
+import { radians } from "../../view/art/kit";
 import { ROOM_SIDE } from "../../view/art/room/plan";
 import { type EffectsFrame, POOLS } from "../../view/moment/effects";
 import { EFFECT_INKS, FLASH } from "../../view/stage/stage_parts";
@@ -71,7 +72,7 @@ export class StageEffects {
     let index = 0;
     for (let at = 0; at < tuftsDrawn; at++) {
       const tuft = itemAt(tufts, at);
-      const turn = (tuft.turn * Math.PI) / 180;
+      const turn = radians(tuft.turn);
       const dx = (Math.sin(turn) * tuft.length) / 2;
       const dy = (-Math.cos(turn) * tuft.length) / 2;
       strokes.draw(

@@ -7,7 +7,7 @@
 // doesn't hold plays nothing.
 
 import { FrameSounds } from "@fz/core/frame_sounds";
-import { itemAt, recordOf } from "@fz/core/records";
+import { isKeyOf, isOneOf, itemAt, recordOf } from "@fz/core/records";
 import { type SoundSprite, SpritePlayer } from "@fz/phaser/sound";
 import type { Scene } from "phaser";
 import type { Cue, Moment } from "../../view/moment/moment";
@@ -26,18 +26,15 @@ type SpriteSound = keyof typeof spritemap.spritemap;
 
 /** Returns whether the sprite holds a sound. */
 function inSprite(sound: SoundName): sound is SpriteSound {
-  return Object.hasOwn(spritemap.spritemap, sound);
+  return isKeyOf(sound, spritemap.spritemap);
 }
 
 /** The sounds the sprite holds, in the order the view lists them. */
 const SPRITE_SOUNDS = SOUND_NAMES.filter(inSprite);
 
-/** The sounds played while held, to look a cue's sound up in. */
-const HELD: ReadonlySet<SoundName> = new Set(HELD_SOUNDS);
-
 /** Returns whether a sound is played while held. */
 function isHeld(sound: SoundName): sound is HeldSound {
-  return HELD.has(sound);
+  return isOneOf(sound, HELD_SOUNDS);
 }
 
 /**

@@ -3,10 +3,10 @@
 // it, kept apart from the kit so they load with the room rather than with
 // the dressing room's chunk.
 
-import type { ColorMode } from "@fz/style/themes";
 import type { ArtPalette } from "../art_palette";
 import {
   type Art,
+  SHADOW_INKS,
   disc,
   oval,
   polar,
@@ -16,19 +16,13 @@ import {
   stroke,
 } from "../kit";
 
-/** The ink of the flat shadow a standing piece casts, by the palette's mode, and how much of it shows. */
-const SHADOW = {
-  ink: { dark: 0x050a14, light: 0x3a4658 },
-  opacity: 0.2,
-} as const satisfies {
-  readonly ink: Readonly<Record<ColorMode, number>>;
-  readonly opacity: number;
-};
+/** How much of the flat shadow a standing piece casts shows. */
+const SHADOW_OPACITY = 0.2;
 
 /** Returns the flat shadow a standing piece casts on the floor, about a place across and half a width wide. */
 export function shadow(p: ArtPalette, cx: number, half: number): Art {
-  return oval(cx, 154, half, 6, SHADOW.ink[p.mode], 0, {
-    opacity: SHADOW.opacity,
+  return oval(cx, 154, half, 6, SHADOW_INKS[p.mode], 0, {
+    opacity: SHADOW_OPACITY,
   });
 }
 

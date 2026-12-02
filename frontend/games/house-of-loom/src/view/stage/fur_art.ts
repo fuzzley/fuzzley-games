@@ -6,6 +6,7 @@
 
 import { group } from "@fz/phaser/shapes";
 import type { ThingId } from "../../rules/catalog/wardrobe";
+import { secondOf } from "../../rules/look/fur";
 import type { Look } from "../../rules/look/look";
 import type { ArtPalette } from "../art/art_palette";
 import { type Press, body } from "../art/doll";
@@ -13,9 +14,6 @@ import type { Art } from "../art/kit";
 import { HAT_ART, type HatDrawing } from "../art/wardrobe/hats";
 import type { MomentFrame } from "../moment/moment";
 import { soakClip } from "./poses";
-
-/** The second dye a pattern takes where the look gives none, as dollSvg() dyes it. */
-const SECOND = "cotton";
 
 /** Each hat by its id, as a thing worn by its id may be one, for the fur it presses flat. */
 const HATS: Readonly<Partial<Record<ThingId, HatDrawing>>> = HAT_ART;
@@ -69,7 +67,7 @@ export function furArt(
       charge,
       dye: palette.dyes[look.dye],
       pattern: look.pattern,
-      second: palette.dyes[look.second ?? SECOND],
+      second: palette.dyes[secondOf(look)],
     },
     { sway, charge, pressed: pressesOf(look, trim, unpressed) },
   );

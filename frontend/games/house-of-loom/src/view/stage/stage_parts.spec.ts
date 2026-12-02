@@ -7,7 +7,6 @@ import {
   SHADOWS,
   shadowArt,
   shadowScale,
-  sparkStrength,
 } from "./stage_parts";
 
 /** The design's look.mjs, which draws the stage and the fuzzball. */
@@ -57,6 +56,18 @@ describe("the stage's parts", () => {
         oval(0, 0, 104, 9, 0x050a14, 0, { opacity: 0.22 }),
       );
     });
+
+    it("lies below the fuzzball's ground, where asked, standing", () => {
+      expect(shadowArt(false, "dark", true)).toEqual(
+        oval(0, 110, 84, 11, 0x050a14, 0, { opacity: 0.22 }),
+      );
+    });
+
+    it("lies further below it, where asked, under a seat", () => {
+      expect(shadowArt(true, "light", true)).toEqual(
+        oval(0, 172, 104, 9, 0x3a4658, 0, { opacity: 0.22 }),
+      );
+    });
   });
 
   describe("shadowScale", () => {
@@ -68,18 +79,6 @@ describe("the stage's parts", () => {
       [-15, 1.1],
     ])("is the shadow's size with the fuzzball %d units up", (lift, scale) => {
       expect(shadowScale(lift)).toBeCloseTo(scale);
-    });
-  });
-
-  describe("sparkStrength", () => {
-    it.each([
-      [1, 0],
-      [2.4, 0],
-      [2.7, 0.5],
-      [3, 1],
-      [3.35, 1],
-    ])("is the sparks' strength at a charge of %d", (charge, strength) => {
-      expect(sparkStrength(charge)).toBeCloseTo(strength);
     });
   });
 });
