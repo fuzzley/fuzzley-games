@@ -18,7 +18,7 @@ import { STAGE_ROLES } from "../../view/colors/palette";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../play/settings.service";
 import { ViewKitService } from "../play/view_kit.service";
-import { VisitSheetsComponent } from "./visit_sheets.component";
+import { VisitArrivalSheetComponent } from "./visit_arrival_sheet.component";
 
 /** Describes the sheets rendered: the game they show. */
 interface RenderedSheets {
@@ -36,7 +36,7 @@ function openTo(number: number): Progress {
 /** Renders the sheets on a page painted in a dark palette, the view's parts arrived, in full motion, the clock standing still, the game begun at the front door with any of it given, and time faked from then on. */
 async function renderSheets(game: Partial<Game> = {}): Promise<RenderedSheets> {
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
-  await render(VisitSheetsComponent, {
+  await render(VisitArrivalSheetComponent, {
     providers: [{ provide: NOW, useValue: () => 0 }],
   });
   TestBed.inject(SettingsService).update({ lessMotion: false });
@@ -89,7 +89,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("VisitSheetsComponent, as a visit arrives", () => {
+describe("VisitArrivalSheetComponent, as a visit arrives", () => {
   it("shows no sheet before a visit arrives", async () => {
     await renderSheets();
 

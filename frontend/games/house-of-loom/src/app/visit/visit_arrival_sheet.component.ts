@@ -16,11 +16,9 @@ import {
 import type { ChipWish } from "@fz/dress-up/app/wishes";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { NOW } from "@fz/game-ui/stopwatch";
-import { playsIn, visiting } from "../../rules/game/act_visits";
-import type { Game } from "../../rules/game/game";
+import { visiting } from "../../rules/game/act_visits";
 import { lookWords } from "../../rules/look/look_words";
 import { keepsOf, photoOf } from "../../rules/visits/requests";
-import { type Visit, keyOf } from "../../rules/visits/visit";
 import type { VisitEntry } from "../../rules/visits/visits";
 import { keptWords, visitLine } from "../../view/words/visit_words";
 import { DebugService } from "../debug/debug.service";
@@ -28,6 +26,8 @@ import { HouseArtService } from "../pictures/house_art.service";
 import { GameService, type PlayedAt } from "../play/game.service";
 import { StagePaletteService } from "../play/stage_palette.service";
 import { ViewKitService } from "../play/view_kit.service";
+import { sheetSide, shownHere } from "./sheet_place";
+import { SheetTimers } from "./sheet_timers";
 
 /** Describes the sheet a visit arrives with: the visit, and whether it has risen and not yet been put away. */
 interface ArrivalSheet {
@@ -50,29 +50,24 @@ interface ShownArrival {
 /** Whether each wish is granted where the visit is no longer in play to judge: none. */
 const NONE_GRANTED: Wishes<boolean> = [false, false, false];
 
-/** Returns whether a visit is the one in play, and the player is where it is played, where its sheets show. */
-function shownHere(game: Game, visit: Visit): boolean {
-  return game.visit?.visit === keyOf(visit) && playsIn(game.place, visit);
-}
-
 /**
- * Shows a visit's sheets, rising from the foot of the window as its moment
- * on the stage has them rise, sewn in the thread of the fuzzball's fur:
- * as it arrives (`<fz-visit-arrival>`), the line over its name, what it
- * says beside the photo it brings, its wishes as the look grants them,
- * what it keeps, and Start, which puts the sheet away.
+ * Shows the sheet a visit arrives with (`<fz-visit-arrival>`), rising from
+ * the foot of the window as its moment on the stage has it rise, sewn in
+ * the thread of the fuzzball's fur: the line over its name, what it says
+ * beside the photo it brings, its wishes as the look grants them, what it
+ * keeps, and Start, which puts the sheet away.
  *
- * A sheet shows only while its visit is in play and the player is where
- * it is played, so one that rises while the house card is open waits for
- * the player to come back.
+ * It shows only while its visit is in play and the player is where it is
+ * played, so one that rises while the house card is open waits for the
+ * player to come back.
  */
 @Component({
-  selector: "app-visit-sheets",
+  selector: "app-visit-arrival-sheet",
   imports: [VisitArrivalComponent],
-  templateUrl: "./visit_sheets.component.html",
-  styleUrl: "./visit_sheets.component.scss",
+  templateUrl: "./visit_arrival_sheet.component.html",
+  styleUrl: "./visit_sheet.scss",
 })
-export class VisitSheetsComponent {
+export class VisitArrivalSheetComponent {
   private readonly game = inject(GameService);
   private readonly views = inject(ViewKitService);
   private readonly palettes = inject(StagePaletteService);
@@ -82,11 +77,11 @@ export class VisitSheetsComponent {
   private readonly now = inject(NOW);
 
   private readonly arrival = signal<ArrivalSheet | null>(null);
-  private rising: ReturnType<typeof setTimeout> | undefined;
+  private readonly timers = new SheetTimers();
 
   /** Where a sheet stands: in the middle on a screen held upright, at the end, beside the stage, on one on its side. */
   protected readonly side = computed<SheetSide>(() =>
-    this.viewport.isPortrait() ? "middle" : "end",
+    sheetSide(this.viewport.isPortrait()),
   );
 
   /** The house as it stands, which changes only as a room is decorated. */
@@ -142,7 +137,7 @@ export class VisitSheetsComponent {
       });
     });
     inject(DestroyRef).onDestroy(() => {
-      clearTimeout(this.rising);
+      this.timers.clear();
     });
   }
 
@@ -154,21 +149,18 @@ export class VisitSheetsComponent {
   /** Answers a tap played: a visit begun has its sheet rise as its moment has the card rise, at once where it plays none, and a game taken up has none. */
   private answer(played: PlayedAt | null): void {
     if (played === null) {
-      clearTimeout(this.rising);
+      this.timers.clear();
       this.arrival.set(null);
       return;
     }
     if (played.change.kind !== "begin") return;
     const entry = visiting(this.game.game())?.entry;
     if (entry === undefined) return;
-    clearTimeout(this.rising);
+    this.timers.clear();
     this.arrival.set({ entry, open: false });
     const risesMs = played.moment?.card?.fromMs ?? 0;
-    this.rising = setTimeout(
-      () => {
-        this.arrival.set({ entry, open: true });
-      },
-      Math.max(0, played.atMs + risesMs - this.now()),
-    );
+    this.timers.after(played.atMs + risesMs - this.now(), () => {
+      this.arrival.set({ entry, open: true });
+    });
   }
 }

@@ -1,0 +1,296 @@
+import { TestBed } from "@angular/core/testing";
+import type { Stars } from "@fz/dress-up/rules/wishes";
+import { NOW } from "@fz/game-ui/stopwatch";
+import { paintRoles } from "@fz/style/testing";
+import { render, screen, within } from "@testing-library/angular";
+import { userEvent } from "@testing-library/user-event";
+import { gameBegun } from "../../rules/game/act";
+import type { Game, Progress } from "../../rules/game/game";
+import type { ThingId } from "../../rules/catalog/wardrobe";
+import { NEW_HOUSE } from "../../rules/house/new_house";
+import type { VisitKey } from "../../rules/visits/visit";
+import { NO_PROGRESS } from "../../rules/visits/progress";
+import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
+import { STAGE_ROLES } from "../../view/colors/palette";
+import type { CardShown } from "../../view/moment/moment";
+import { GameService } from "../play/game.service";
+import { SettingsService } from "../play/settings.service";
+import { ViewKitService } from "../play/view_kit.service";
+import { VisitResultSheetComponent } from "./visit_result_sheet.component";
+
+/** What the first request is granted by: a hat, glasses and something for the neck. */
+const EVERY_WISH: readonly ThingId[] = ["crown", "roundSpecs", "scarf"];
+
+/** What a picture drawn in the page is read from: an SVG of its own. */
+const DRAWN = "data:image/svg+xml";
+
+/** Returns progress with stars already earned from the first request. */
+function starred(stars: Stars): Progress {
+  return { ...NO_PROGRESS, stars: { "request:first-customer": stars } };
+}
+
+/** Renders the result on a page painted in a dark palette, the view's parts arrived, in full motion, the clock standing still, the game begun at the front door with any of it given, and time faked from then on. */
+async function renderResult(game: Partial<Game> = {}): Promise<GameService> {
+  paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
+  await render(VisitResultSheetComponent, {
+    providers: [{ provide: NOW, useValue: () => 0 }],
+  });
+  TestBed.inject(SettingsService).update({ lessMotion: false });
+  const service = TestBed.inject(GameService);
+  service.takeUp({
+    ...gameBegun(NEW_HOUSE),
+    place: { kind: "frontDoor" },
+    ...game,
+  });
+  await TestBed.inject(ViewKitService).arrived;
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  return service;
+}
+
+/** Begins a request, dresses its visitor in what is given, and presses Done, letting the page hear of it. */
+function doneIn(
+  game: GameService,
+  visit: VisitKey,
+  wearing: readonly ThingId[],
+): void {
+  game.play({ kind: "visit", visit });
+  for (const id of wearing) game.play({ kind: "thing", id });
+  game.play({ kind: "done" });
+  TestBed.tick();
+}
+
+/** Returns the card Done's moment shows, failing where it shows none. */
+function cardOf(game: GameService): CardShown {
+  const card = game.lastPlayed()?.moment?.card;
+  if (card === undefined) throw new Error("Done's moment shows no card");
+  return card;
+}
+
+/** Lets time pass, and the page answer it. */
+function pass(ms: number): void {
+  vi.advanceTimersByTime(ms);
+  TestBed.tick();
+}
+
+/** Returns the result where it shows, or null. */
+function result(): HTMLElement | null {
+  return screen.queryByRole("dialog");
+}
+
+/** Returns the result, failing where it doesn't show. */
+function shownResult(): HTMLElement {
+  return screen.getByRole("dialog");
+}
+
+/** Returns how many of the result's stars are lit. */
+function litStars(): number {
+  return shownResult().querySelectorAll('[data-lit="true"]').length;
+}
+
+/** Returns the result's buttons' names, in order. */
+function buttons(): string[] {
+  return within(shownResult())
+    .getAllByRole("button")
+    .map((button) => button.textContent.trim());
+}
+
+/** Begins the first request, grants its hat and presses Done, then lets the result rise. */
+async function oneStar(): Promise<GameService> {
+  const game = await renderResult();
+  doneIn(game, "request:first-customer", ["crown"]);
+  pass(cardOf(game).fromMs);
+  return game;
+}
+
+/** Presses one of the result's buttons, by its name, in real time, as user-event waits on it, and lets the page answer. */
+async function press(name: string): Promise<void> {
+  vi.useRealTimers();
+  await userEvent.click(within(shownResult()).getByRole("button", { name }));
+  TestBed.tick();
+}
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("VisitResultSheetComponent", () => {
+  it("shows no result before Done's moment has the card rise", async () => {
+    const game = await renderResult();
+
+    doneIn(game, "request:first-customer", ["crown"]);
+    pass(cardOf(game).fromMs - 1);
+
+    expect(result()).not.toBeInTheDocument();
+  });
+
+  it("raises the result as the card rises, its title by the wishes granted, under the request's number and name", async () => {
+    await oneStar();
+
+    expect(shownResult()).toHaveAccessibleName("1 wish granted");
+    expect(shownResult()).toHaveAccessibleDescription(
+      /^Request 1: First customer/u,
+    );
+  });
+
+  it("raises the result at once with Less motion", async () => {
+    const game = await renderResult();
+    TestBed.inject(SettingsService).update({ lessMotion: true });
+
+    doneIn(game, "request:first-customer", ["crown"]);
+    pass(0);
+
+    expect(result()).toBeVisible();
+  });
+
+  it("lights no star as the card rises", async () => {
+    await oneStar();
+
+    expect(litStars()).toBe(0);
+  });
+
+  it("lights each star as its sound plays", async () => {
+    const game = await renderResult();
+    doneIn(game, "request:first-customer", EVERY_WISH);
+    const card = cardOf(game);
+
+    pass(card.litMs[1] ?? Number.NaN);
+
+    expect(litStars()).toBe(2);
+  });
+
+  it("shows no gift until it is off the loom", async () => {
+    const game = await oneStar();
+
+    pass((cardOf(game).giftMs ?? Number.NaN) - cardOf(game).fromMs - 1);
+
+    expect(within(shownResult()).queryByText(/Monocle/u)).toBeNull();
+  });
+
+  it("shows the gift woven on a first star as New, with Liana's line where a wish isn't granted", async () => {
+    const game = await oneStar();
+
+    pass((cardOf(game).giftMs ?? Number.NaN) - cardOf(game).fromMs);
+
+    const sheet = shownResult();
+    expect(within(sheet).getByText("New: Monocle")).toBeVisible();
+    expect(
+      within(sheet).getByText("Thank you! Liana wove you this."),
+    ).toBeVisible();
+  });
+
+  it("draws the gift as its tile is drawn, Liana's face in its corner", async () => {
+    const game = await oneStar();
+
+    pass((cardOf(game).giftMs ?? Number.NaN) - cardOf(game).fromMs);
+
+    expect(
+      within(shownResult())
+        .getAllByRole("presentation")
+        .map((picture) => picture.getAttribute("src")?.startsWith(DRAWN)),
+    ).toEqual([true, true]);
+  });
+
+  it("shows the gift with the visitor's thanks where every wish is granted", async () => {
+    const game = await renderResult();
+    doneIn(game, "request:first-customer", EVERY_WISH);
+
+    pass(cardOf(game).giftMs ?? Number.NaN);
+
+    expect(
+      within(shownResult()).getByText(
+        "I look like a new fuzzball! Liana wove you this. Look closely.",
+      ),
+    ).toBeVisible();
+  });
+
+  it("shows the gift as Yours where every wish is granted again", async () => {
+    const game = await renderResult({ progress: starred(1) });
+    doneIn(game, "request:first-customer", EVERY_WISH);
+
+    pass(cardOf(game).giftMs ?? Number.NaN);
+
+    expect(within(shownResult()).getByText("Yours: Monocle")).toBeVisible();
+  });
+
+  it("shows no gift where a request already starred has a wish not granted", async () => {
+    const game = await renderResult({ progress: starred(1) });
+    doneIn(game, "request:first-customer", ["crown"]);
+
+    pass(cardOf(game).untilMs);
+
+    expect(within(shownResult()).queryByText(/Monocle/u)).toBeNull();
+  });
+
+  it("offers the next request, or to keep dressing, where a star is earned", async () => {
+    await oneStar();
+
+    expect(buttons()).toEqual(["Next request", "Keep dressing"]);
+  });
+
+  it("offers to keep dressing, or to choose a request, where no star is earned", async () => {
+    const game = await renderResult();
+
+    doneIn(game, "request:first-customer", []);
+    pass(cardOf(game).fromMs);
+
+    expect(buttons()).toEqual(["Keep dressing", "Choose a request"]);
+  });
+
+  it("begins the next request at Next request", async () => {
+    const game = await oneStar();
+
+    await press("Next request");
+
+    expect(game.game().visit?.visit).toBe("request:beach-day");
+  });
+
+  it("puts the result away at Keep dressing, the request still in play", async () => {
+    const game = await oneStar();
+
+    await press("Keep dressing");
+
+    expect(result()).not.toBeInTheDocument();
+    expect(game.game().visit?.visit).toBe("request:first-customer");
+  });
+
+  it("puts the result away at Esc, the request still in play", async () => {
+    const game = await oneStar();
+
+    vi.useRealTimers();
+
+    await userEvent.keyboard("{Escape}");
+    TestBed.tick();
+
+    expect(result()).not.toBeInTheDocument();
+    expect(game.game().visit?.visit).toBe("request:first-customer");
+  });
+
+  it("goes to the front door at Choose a request", async () => {
+    const game = await renderResult();
+    doneIn(game, "request:first-customer", []);
+    pass(cardOf(game).fromMs);
+
+    await press("Choose a request");
+
+    expect(game.game().place.kind).toBe("frontDoor");
+  });
+
+  it("drops the result as a visit is begun, even the same one again", async () => {
+    const game = await oneStar();
+    game.play({ kind: "frontDoor" });
+
+    game.play({ kind: "visit", visit: "request:first-customer" });
+    TestBed.tick();
+
+    expect(result()).not.toBeInTheDocument();
+  });
+
+  it("drops the result as a game is taken up, even with the same request in play", async () => {
+    const game = await oneStar();
+
+    game.takeUp(game.game());
+    TestBed.tick();
+
+    expect(result()).not.toBeInTheDocument();
+  });
+});

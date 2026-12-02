@@ -1,0 +1,25 @@
+// A visit's result's buttons, as the design's drawCard() has them: on to
+// the next visit, or staying with this one; or, where it earned no star or
+// is the last, staying with it, or going to choose another.
+
+import type { CardButton } from "@fz/dress-up/app/visit";
+import type { Visit } from "../../rules/visits/visit";
+import { RESULT_WORDS, type ResultAction } from "../../view/words/result_words";
+
+/** Returns a visit's result's buttons: Next request, the main one, and Keep dressing where it earned a star and another follows it; else Keep dressing, the main one, and Choose a request. */
+export function resultButtons(
+  visit: Visit,
+  stars: number,
+  hasNext: boolean,
+): readonly CardButton<ResultAction>[] {
+  const words = RESULT_WORDS[visit.kind];
+  return stars > 0 && hasNext
+    ? [
+        { action: "next", words: words.next, main: true },
+        { action: "keep", words: words.keep, main: false },
+      ]
+    : [
+        { action: "keep", words: words.keep, main: true },
+        { action: "choose", words: words.choose, main: false },
+      ];
+}

@@ -1,0 +1,14 @@
+@if (shown(); as result) {
+  <fz-visit-result
+    [open]="result.open"
+    [line]="result.line"
+    [wishes]="result.wishes"
+    [granted]="result.granted"
+    [lit]="result.lit"
+    [gift]="result.gift"
+    [buttons]="result.buttons"
+    [side]="side()"
+    (pressed)="press($event)"
+    (closed)="putAway()"
+  />
+}
