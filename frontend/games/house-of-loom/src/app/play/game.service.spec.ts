@@ -537,6 +537,26 @@ describe("GameService", () => {
       expect([game.game(), game.moment()]).toEqual([IN_PARLOR, null]);
     });
 
+    it("is let go of as House takes the player to the house card, the fur springing from the charge it reached", async () => {
+      const game = await gameIn();
+      const clock = clockAt(0);
+      game.hold();
+
+      clock.set(500);
+      game.play({ kind: "house" });
+
+      const held = 1 + 500 / FEEL.holdALevelMs;
+      expect([game.game().place.kind, game.moment()]).toStrictEqual([
+        "houseCard",
+        momentFrom(
+          { kind: "charge", was: 1, is: 2, wishes: NO_WISHES },
+          {},
+          { charge: 2 },
+          { held },
+        ),
+      ]);
+    });
+
     it("takes a press only while no finger holds it", async () => {
       const game = await gameIn();
 

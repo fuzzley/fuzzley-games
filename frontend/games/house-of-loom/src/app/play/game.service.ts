@@ -61,6 +61,11 @@ function chargeAt({ from, moment }: Holding, heldMs: number): number {
   return moment === null ? from : sampleCharge(moment, heldMs);
 }
 
+/** Returns whether a tap took the player out of the dressing room, where a hold charges the fur. */
+function leftDressingRoom(was: Game, is: Game): boolean {
+  return was.place.kind === "dressingRoom" && is.place.kind !== "dressingRoom";
+}
+
 /** Returns what the stage shows of a game: the look, and in a room being decorated, its decor, under the house card too. */
 function showingOf({ place, look, house }: Game): Showing {
   const shown = placeShown(place);
@@ -81,7 +86,9 @@ function showingOf({ place, look, house }: Game): Showing {
  *
  * A dress-up game has no runs and nothing pauses (C5): looking away lets
  * go of a hold, which springs the fur to its nearest level as a lifted
- * finger does, and lands any moment still playing at once.
+ * finger does, and lands any moment still playing at once. A tap that
+ * takes the player out of the dressing room, as House does, lets go of
+ * the hold first too, as its lift would be refused anywhere else.
  */
 @Injectable({ providedIn: "root" })
 export class GameService {
@@ -229,7 +236,9 @@ export class GameService {
    * Plays a tap through the rules once, keeping the game it leads to; hands
    * its change to the stage as a moment, where the view's parts have
    * loaded, and to the announcer as words; and returns it, or null where
-   * the tap changes nothing.
+   * the tap changes nothing. One that would take the player out of the
+   * dressing room during a hold is played again on the game the let go
+   * leaves, its first result dropped.
    */
   private played(tap: Tap, side: TapSide): Played | null {
     const was = this.state();
@@ -239,6 +248,10 @@ export class GameService {
       this.debug.rulesOf(tapRulesOf(was, this.random)),
     );
     if (tapped === null) return null;
+    if (this.pressed !== null && leftDressingRoom(was, tapped.game)) {
+      this.letGo();
+      return this.played(tap, side);
+    }
     const { game, change } = tapped;
     this.state.set(game);
     const moment = this.handOn(change, was, game, side);
