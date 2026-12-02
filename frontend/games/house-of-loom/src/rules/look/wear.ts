@@ -22,7 +22,7 @@ import { CLING_SPOTS, type Look, type Worn } from "./look";
 import { type Restyled, refused } from "./restyled";
 
 /** Which of a look's slots must always hold something: none, since a fuzzball may wear nothing. */
-const WORN_RULES = {
+export const WORN_RULES = {
   hat: { must: false },
   glasses: { must: false },
   neck: { must: false },
