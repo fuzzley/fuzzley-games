@@ -28,6 +28,7 @@ import {
   run,
   spriteOf,
 } from "./build-sounds.mjs";
+import { RECIPES as HOUSE } from "./sounds/house.mjs";
 
 /** Describes a sound by the measures the design's table gives it. */
 interface Measures {
@@ -129,8 +130,20 @@ function measured(recipe: Recipe): Measured {
   return { name: recipe.name, x, ...measuresOf(x), design };
 }
 
-/** Every recipe's sound, finished and measured once for every case. */
-const MEASURED = RECIPES.map(measured);
+/**
+ * The recipes made ahead of the sprite, which takes them in once every
+ * sound is made: the house's.
+ */
+const AHEAD: readonly Recipe[] = HOUSE;
+
+/** The names of the recipes made ahead of the sprite. */
+const AHEAD_NAMES: ReadonlySet<string> = new Set(AHEAD.map(({ name }) => name));
+
+/**
+ * Every recipe's sound, finished and measured once for every case: the
+ * sprite's, then those made ahead of it.
+ */
+const MEASURED = [...RECIPES, ...AHEAD].map(measured);
 
 /** Returns a recipe's sound, finished and measured, by its name, or throws for a name no recipe has. */
 function measuredOf(name: string): Measured {
@@ -169,8 +182,8 @@ function loudestNoteOf(x: Signal): string {
 }
 
 /**
- * The design's sounds no recipe makes yet: the requests', the house's and
- * the room things' answers.
+ * The design's sounds no recipe makes yet: the requests' and the room
+ * things' answers.
  */
 const UNMADE: ReadonlySet<SoundName> = new Set([
   "bell",
@@ -182,18 +195,6 @@ const UNMADE: ReadonlySet<SoundName> = new Set([
   "no-star",
   "gift",
   "goodbye",
-  "house",
-  "door",
-  "paint",
-  "floor-on",
-  "rug-on",
-  "rug-off",
-  "window-on",
-  "hang",
-  "above-on",
-  "place",
-  "place-off",
-  "loom",
   "answer-swish",
   "answer-tink",
   "answer-tinkle",
@@ -208,21 +209,36 @@ const UNMADE: ReadonlySet<SoundName> = new Set([
   "answer-clack",
 ]);
 
-/** The view's sounds the recipes make, in the view's order. */
-const MADE = SOUND_NAMES.filter((name) => !UNMADE.has(name));
+/** The view's sounds the sprite's recipes make, in the view's order. */
+const MADE = SOUND_NAMES.filter(
+  (name) => !UNMADE.has(name) && !AHEAD_NAMES.has(name),
+);
 
 /** The sprite the recipes make now. */
-const SPRITE = spriteOf(MEASURED.map(({ name, x }) => ({ name, takes: [x] })));
+const SPRITE = spriteOf(
+  MEASURED.filter(({ name }) => !AHEAD_NAMES.has(name)).map(({ name, x }) => ({
+    name,
+    takes: [x],
+  })),
+);
 
 /** The most a format of the sprite may weigh, in bytes. */
 const SPRITE_BUDGET = 420 * 1024;
 
 describe("the recipes", () => {
-  it("make every sound of the view's but the 33 none makes yet, each once, in the view's order", () => {
+  it("make every sound of the view's but the 21 none makes yet and those made ahead of the sprite, each once, in the view's order", () => {
     expect({
       names: RECIPES.map(({ name }) => name),
       unmade: UNMADE.size,
-    }).toEqual({ names: MADE, unmade: 33 });
+    }).toEqual({ names: MADE, unmade: 21 });
+  });
+
+  it("make ahead of the sprite sounds of the view's none lists as unmade, each once, in the view's order", () => {
+    const names = AHEAD.map(({ name }) => name);
+
+    expect(names).toEqual(
+      SOUND_NAMES.filter((name) => names.includes(name) && !UNMADE.has(name)),
+    );
   });
 });
 

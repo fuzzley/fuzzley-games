@@ -2,7 +2,8 @@
 // sounds.mjs and synth.mjs) built again of `@fz/dev/synth`'s signals: the
 // envelopes a part of a sound is shaped by, a felt tick and click, a felt
 // thump, thud and pat, a swish of cloth and a puff of fluff, a soft pip,
-// the bells and the small room every sound is heard in.
+// the bells, a wooden knock and a pass of the loom, and the small room every
+// sound is heard in.
 
 import {
   SR,
@@ -14,6 +15,7 @@ import {
   modes,
   noise,
   osc,
+  pitch,
   reverb,
   samples,
   unit,
@@ -76,6 +78,18 @@ const HIGH_BELL = [
  * @type {readonly Partial[]}
  */
 const HUM = [{ ratio: 0.5, gain: 1, decay: 0.5 }];
+
+/**
+ * A wooden bar's partials, uneven and soon gone, which knock rather than
+ * ring.
+ *
+ * @type {readonly Partial[]}
+ */
+const WOOD = [
+  { ratio: 1, gain: 1, decay: 0.16 },
+  { ratio: 2.76, gain: 0.35, decay: 0.06 },
+  { ratio: 5.4, gain: 0.12, decay: 0.03 },
+];
 
 /** How long the small room rings, in seconds, until 60 dB down. */
 const ROOM_DECAY = 0.22;
@@ -388,6 +402,36 @@ export function highBell(freq, seconds) {
   return mix([
     bell(freq, seconds, HIGH_BELL, 0.004),
     bell(freq, seconds, HUM, 0.014),
+  ]);
+}
+
+/**
+ * Returns a soft wooden knock: a short note with a wooden bar's uneven
+ * partials, and a small click on its front.
+ *
+ * @param {number} freq In Hz.
+ * @param {number} seconds
+ * @param {number} seed The click's.
+ * @returns {Signal}
+ */
+export function wood(freq, seconds, seed) {
+  return mix([
+    bell(freq, seconds, WOOD, 0.003),
+    { x: click(freq * 3, 0.015, seed), gain: 0.3 },
+  ]);
+}
+
+/**
+ * Returns one pass of the loom: two wooden clacks, on E4 and G4, with the
+ * shuttle's swish between them.
+ *
+ * @returns {Signal}
+ */
+export function weaving() {
+  return laid(0.31, [
+    { x: wood(pitch("E4"), 0.1, 163), gain: 0.8 },
+    { x: swish(800, 1800, 0.14, 1.2, 0.5, 164), at: 0.05, gain: 0.5 },
+    { x: wood(pitch("G4"), 0.1, 165), at: 0.2, gain: 0.8 },
   ]);
 }
 

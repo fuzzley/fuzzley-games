@@ -1,4 +1,4 @@
-import { SR, type Signal, amplitudeAt, measure } from "@fz/dev/synth";
+import { SR, type Signal, amplitudeAt, measure, pitch } from "@fz/dev/synth";
 import {
   bell,
   click,
@@ -18,6 +18,8 @@ import {
   thump,
   tick,
   tremolo,
+  weaving,
+  wood,
 } from "./voices.mjs";
 
 /** A second of a steady level of 1, to shape. */
@@ -205,6 +207,40 @@ describe("highBell", () => {
     const x = highBell(2000, 0.3);
 
     expect(amplitudeAt(x, 1000) / amplitudeAt(x, 2000)).toBeCloseTo(1, 0);
+  });
+});
+
+describe("wood", () => {
+  it("knocks its note over weaker partials at 2.76 and 5.4 times its pitch, each ringing there and not a little off it", () => {
+    const x = wood(440, 0.05, 1);
+
+    const at = (ratio: number): number => amplitudeAt(x, 440 * ratio);
+    expect({
+      weaker: at(1) > at(2.76) && at(2.76) > at(5.4),
+      onTheirRatios: [2.76, 5.4].every(
+        (ratio) => at(ratio) > 5 * Math.max(at(ratio - 0.2), at(ratio + 0.2)),
+      ),
+    }).toEqual({ weaker: true, onTheirRatios: true });
+  });
+
+  it("dies away nearly whole within a tenth of a second", () => {
+    const x = wood(440, 0.3, 1);
+
+    expect(energyOf(x, Math.round(0.1 * SR)) / energyOf(x)).toBeLessThan(0.01);
+  });
+});
+
+describe("weaving", () => {
+  it("clacks on E4, and again on G4 from 0.2 s, in 0.31 s", () => {
+    const x = weaving();
+
+    const [first, second] = [x.subarray(0, 0.2 * SR), x.subarray(0.2 * SR)];
+    expect({
+      seconds: x.length / SR,
+      first: amplitudeAt(first, pitch("E4")) > amplitudeAt(first, pitch("G4")),
+      second:
+        amplitudeAt(second, pitch("G4")) > amplitudeAt(second, pitch("E4")),
+    }).toEqual({ seconds: 0.31, first: true, second: true });
   });
 });
 
