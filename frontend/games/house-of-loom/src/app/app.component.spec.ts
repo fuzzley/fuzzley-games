@@ -71,6 +71,16 @@ function standInPictureLinks(): void {
   });
 }
 
+/** Takes the player into the parlor, the rug's shelf open, and lets the page settle. */
+async function intoParlor(settle: () => Promise<void>): Promise<void> {
+  const game = TestBed.inject(GameService);
+  game.takeUp({
+    ...game.game(),
+    place: { kind: "room", room: "parlor", part: "rug" },
+  });
+  await settle();
+}
+
 describe("AppComponent", () => {
   watchResizes();
 
@@ -263,11 +273,7 @@ describe("AppComponent", () => {
   it("stands the fuzzball in the room at Dress up, the wardrobe's shelves back", async () => {
     const { settle } = await renderApp();
     const game = TestBed.inject(GameService);
-    game.takeUp({
-      ...game.game(),
-      place: { kind: "room", room: "parlor", part: "rug" },
-    });
-    await settle();
+    await intoParlor(settle);
 
     await userEvent.click(screen.getByRole("button", { name: "Dress up" }));
     await settle();
@@ -281,6 +287,29 @@ describe("AppComponent", () => {
       ["Fur", "Face", "Hats", "Glasses", "Neck", "Clingers", "Scene"],
       "Hats",
     ]);
+  });
+
+  it("hands the fuzzball the focus at Dress up pressed from the keys, so the stage's keys play on", async () => {
+    const { settle } = await renderApp();
+    await intoParlor(settle);
+    screen.getByRole("button", { name: "Dress up" }).focus();
+
+    await userEvent.keyboard("{Enter}");
+    await settle();
+
+    expect(screen.getByRole("button", { name: "Fuzzball" })).toHaveFocus();
+  });
+
+  it("leaves the focus where it is at Dress up pressed where a press takes none", async () => {
+    const { settle } = await renderApp();
+    await intoParlor(settle);
+    const surprise = screen.getByRole("button", { name: "Surprise me" });
+    surprise.focus();
+
+    fireEvent.click(screen.getByRole("button", { name: "Dress up" }));
+    await settle();
+
+    expect(surprise).toHaveFocus();
   });
 
   it("opens the settings at Settings", async () => {

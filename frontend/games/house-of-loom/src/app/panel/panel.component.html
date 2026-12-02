@@ -7,9 +7,10 @@
     @if (said.dressUp) {
       <div class="actions">
         <button
+          #dressUpButton
           type="button"
           class="fz-button fz-button-secondary"
-          (click)="dressUp()"
+          (click)="dressUp(dressUpButton)"
         >
           <fz-icon name="fur" />
           Dress up

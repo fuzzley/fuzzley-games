@@ -119,6 +119,11 @@ export class AppComponent {
     this.game.play(tap);
   }
 
+  /** Hands the fuzzball the focus, as Dress up leaves the page with it, so the stage's keys play on. */
+  protected focusFuzzball(): void {
+    this.stage().focusFuzzball();
+  }
+
   /** Opens the house card, as House in the bar asks. */
   protected openHouse(): void {
     this.game.play({ kind: "house" });

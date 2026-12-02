@@ -61,7 +61,7 @@ const CORNER_FACES = {
 /** The id of the line that describes the fuzzball: how its static is charged, or what the room it stands in holds. */
 const FUZZBALL_HINT = "fuzzball-hint";
 
-/** The runs of a game with none, a dress-up having no run to begin, so the fuzzball takes the focus only as the page loads and as the last dialog over it closes. */
+/** The runs of a game with none, a dress-up having no run to begin, so `refocusWhenUncovered()` hands the fuzzball the focus only as the page loads and as the last dialog over it closes. */
 const NO_RUNS = signal(0).asReadonly();
 
 /**
@@ -78,8 +78,9 @@ const NO_RUNS = signal(0).asReadonly();
  * player looks away (C5); a short press hops it, and a touch taken away
  * leaves it as it was. Enter or Space
  * on it, a click with no pointer behind it, steps its static to the next
- * level. The fuzzball takes the focus as the page loads and as the last
- * dialog over it closes, so the stage's keys play at once, and each button
+ * level. The fuzzball takes the focus as the page loads, as the last
+ * dialog over it closes and as a control in the room that had the focus
+ * leaves the page, so the stage's keys play at once, and each button
  * keeps the focus through the moment its tap plays.
  */
 @Component({
@@ -254,6 +255,11 @@ export class StageComponent {
   /** Lets Enter held down on the fuzzball step its static once, as C does, by keeping the click a repeat would make. */
   protected stepOnce(event: Event): void {
     if (event instanceof KeyboardEvent && event.repeat) event.preventDefault();
+  }
+
+  /** Hands the fuzzball's button the focus, as a control in the room that had it leaves the page. */
+  focusFuzzball(): void {
+    this.fuzzballButton().nativeElement.focus();
   }
 
   /**

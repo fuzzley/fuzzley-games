@@ -1,4 +1,4 @@
-import { Component, computed, inject } from "@angular/core";
+import { Component, computed, inject, output } from "@angular/core";
 import { IconComponent } from "@fz/ui/icon";
 import { placeShown } from "../../rules/game/places";
 import { GameService } from "../play/game.service";
@@ -22,6 +22,9 @@ import { type PanelWords, dressingPanel } from "./panel_words";
 export class PanelComponent {
   private readonly game = inject(GameService);
 
+  /** Emits as Dress up leaves the page with the focus, for the page to hand it on in the room. */
+  readonly focusLeft = output();
+
   /** What the panel says: where the player is, its name and the stage's line, and whether it offers Dress up. */
   protected readonly words = computed<PanelWords>(() => {
     const { place, look } = this.game.game();
@@ -29,8 +32,14 @@ export class PanelComponent {
     return shown.kind === "room" ? roomPanel(shown.room) : dressingPanel(look);
   });
 
-  /** Dresses the fuzzball standing in the room, which goes to the dressing room. */
-  protected dressUp(): void {
+  /**
+   * Dresses the fuzzball standing in the room, which goes to the dressing
+   * room and takes Dress up from the page; where it had the focus, the
+   * page is told, so a player at the keys keeps their place in the room.
+   */
+  protected dressUp(button: HTMLElement): void {
+    const focused = button === button.ownerDocument.activeElement;
     this.game.play({ kind: "dressUp" });
+    if (focused) this.focusLeft.emit();
   }
 }

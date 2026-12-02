@@ -10,7 +10,7 @@
     lands its moment (C5).
   -->
   <div #room class="room" appFeltCloth fzPlayRoom (away)="game.lookAway()">
-    <app-panel class="panel" />
+    <app-panel class="panel" (focusLeft)="focusFuzzball()" />
     <app-stage class="on-stage" />
     <!-- The shelves: under the stage upright, beside it on its side. -->
     <app-shelves class="shelves" [tileAt]="tileAt" />
