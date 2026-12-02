@@ -1,0 +1,104 @@
+import path from "node:path";
+import { colorNumber } from "@fz/phaser/color";
+import { stylesheetPalettes } from "@fz/style/testing";
+import {
+  type ContrastPair,
+  against,
+  holdContrast,
+} from "@fz/style/testing/contrast";
+import { DYE_IDS, DYE_NAMES } from "../../rules/catalog/dyes";
+import type { ArtPalette } from "../art/art_palette";
+import {
+  FUR_STANDS_OUT,
+  QUIET,
+  type Surface,
+  THING_STANDS_OUT,
+  plainBehind,
+  plateBehind,
+  quiet,
+  surfaceBehind,
+} from "./deepen";
+import { berryInks } from "./dyes";
+import { STAGE_ROLES, stagePalette } from "./palette";
+
+/** The game's palettes, as its global stylesheet sets them. */
+const PALETTES = stylesheetPalettes(
+  path.join(import.meta.dirname, "../../app/styles/global.scss"),
+);
+
+/** The surfaces of a room that things stand before. */
+const SURFACES = ["walls", "floor"] as const satisfies readonly Surface[];
+
+/** Returns each dye's fur at its edge, its rim where it wears one, against the Plain backdrop behind it, deepened where the fur is pale. */
+function furOnPlain(palette: ArtPalette): readonly ContrastPair[] {
+  return DYE_IDS.flatMap((dye) => {
+    const { main, rim } = palette.dyes[dye];
+    return against(
+      `Plain backdrop behind ${DYE_NAMES[dye]} fur`,
+      plainBehind(palette, main),
+      [[`${DYE_NAMES[dye]} fur's edge`, rim ?? main]],
+      FUR_STANDS_OUT,
+    );
+  });
+}
+
+/** Returns white, as a white thing or a white fuzzball is dyed, against a room's walls and floor of every dye, each deepened behind it. */
+function whiteOnSurfaces(palette: ArtPalette): readonly ContrastPair[] {
+  const white = palette.dyes.cotton.main;
+  return SURFACES.flatMap((surface) =>
+    DYE_IDS.flatMap((dye) => {
+      const behind = surfaceBehind(palette.dyes[dye], surface, palette, [
+        white,
+      ]);
+      return against(
+        `${DYE_NAMES[dye]} ${surface} behind it`,
+        quiet(behind, palette, QUIET[surface]).base,
+        [["white thing or fur", white]],
+        THING_STANDS_OUT,
+      );
+    }),
+  );
+}
+
+// Every pair the design's Accessibility measures keeps its ratio in every
+// palette of the house, as the stage works it out from the palette in use:
+// the eyes against every dye; every dye's fur against the stage's Plain
+// backdrop at FUR_STANDS_OUT, a mid-tone by its rim and a pale one on the
+// backdrop deepened behind it; white against a room's walls and floor of
+// every dye, and against a tile's plate, each deepened behind it, at
+// THING_STANDS_OUT; and Liana's berry against the cards and the bar she is
+// drawn on, and the well of a gift's row her mark on its corner reaches
+// into, and her eyes against it.
+//
+// A mid-tone thing against a wall or a floor keeps less, as the design
+// measured and left: a player may put a blue sofa on a blue wall, and a
+// thing carries a darker shade and stitches of its own.
+describe("the stage's contrast", () => {
+  holdContrast(({ id, mode }) => {
+    const palette = stagePalette(PALETTES.rolesIn(id, STAGE_ROLES), mode);
+    const white = palette.dyes.cotton.main;
+    const berry = berryInks(mode).main;
+    const bar = colorNumber(PALETTES.role(id, "bar"));
+    return [
+      ...DYE_IDS.flatMap((dye) =>
+        against(`${DYE_NAMES[dye]} fur`, palette.dyes[dye].main, [
+          ["eyes", palette.eye],
+        ]),
+      ),
+      ...furOnPlain(palette),
+      ...whiteOnSurfaces(palette),
+      ...against(
+        "tile's plate behind it",
+        plateBehind(palette, white),
+        [["white thing", white]],
+        THING_STANDS_OUT,
+      ),
+      ...against("card", palette.panel, [["berry of Liana's fur", berry]]),
+      ...against("bar", bar, [["berry of Liana's fur", berry]]),
+      ...against("gift's well", palette.well, [
+        ["berry of Liana's fur", berry],
+      ]),
+      ...against("berry of Liana's fur", berry, [["eyes", palette.eye]]),
+    ];
+  });
+});
