@@ -240,6 +240,42 @@ describe("wearing", () => {
   );
 });
 
+/** Returns a sound's level over each of some equal parts of it, from its first, in dB below full scale. */
+function levelsOf(x: Signal, parts: number): readonly number[] {
+  return Array.from({ length: parts }, (_, k) => {
+    const part = x.subarray(
+      Math.round((k * x.length) / parts),
+      Math.round(((k + 1) * x.length) / parts),
+    );
+    return 10 * Math.log10(sum(part.map((v) => v ** 2)) / part.length);
+  });
+}
+
+describe("the fur", () => {
+  it.each([
+    ["charge-1", "C5"],
+    ["charge-2", "E5"],
+    ["charge-3", "G5"],
+  ])("rises a level of static with %s, landing on %s", (sound, note) => {
+    expect(loudestNoteOf(measuredOf(sound).x)).toBe(note);
+  });
+
+  it("hums while a finger is held, louder each quarter and 6 dB or more louder in its last than its first, with no ending of its own: its last 100 ms within 1 dB of its loudest", () => {
+    const { x } = measuredOf("charging");
+
+    const quarters = levelsOf(x, 4);
+    const steps = levelsOf(x, Math.round((x.length / SR) * 10));
+
+    expect({
+      louderEachQuarter: quarters
+        .slice(1)
+        .every((level, k) => level > (quarters[k] ?? level)),
+      rise: (quarters.at(-1) ?? -Infinity) - (quarters[0] ?? Infinity) >= 6,
+      lastWithin1Db: Math.max(...steps) - (steps.at(-1) ?? -Infinity) <= 1,
+    }).toEqual({ louderEachQuarter: true, rise: true, lastWithin1Db: true });
+  });
+});
+
 describe("leveled", () => {
   it("brings a sound to a level over its whole length where its peak stays under the one given", () => {
     const x = leveled(osc("sine", 440, 0.1), -20, -3);

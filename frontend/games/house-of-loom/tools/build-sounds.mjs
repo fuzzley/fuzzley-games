@@ -24,7 +24,9 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { CONSOLE, isStop, readArgs, stopWith, wrapped } from "@fz/dev/script";
 import { SR, dB, filter, fit, gain, wav } from "@fz/dev/synth";
+import { RECIPES as FUR } from "./sounds/fur.mjs";
 import { RECIPES as INTERFACE } from "./sounds/interface.mjs";
+import { RECIPES as REACTIONS } from "./sounds/reactions.mjs";
 import { room, swelled } from "./sounds/voices.mjs";
 import { RECIPES as WEARING } from "./sounds/wearing.mjs";
 
@@ -62,7 +64,7 @@ import { RECIPES as WEARING } from "./sounds/wearing.mjs";
  *
  * @type {readonly Recipe[]}
  */
-export const RECIPES = [...INTERFACE, ...WEARING];
+export const RECIPES = [...INTERFACE, ...WEARING, ...FUR, ...REACTIONS];
 
 /** Where the WAVs are written, which git ignores. */
 const WAV_FOLDER = join(import.meta.dirname, "sounds/wav");
