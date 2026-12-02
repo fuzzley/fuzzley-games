@@ -1,5 +1,13 @@
 # Liana's House of Loom: a fuzzball dress-up and room-decorating game
 
+The plan to build it is [`implementation-plan.md`](implementation-plan.md),
+the newer of the two where they differ; its §2 gives each call and why. It
+departs from this design in two places: the art is the design's own drawing
+code, ported and painted into textures, with only the moving fur painted
+each frame (C3, C10), and a drag ends with no buzz (C21). It also fixes two
+faults in the sketch, in the sketch as well as the game (§2.4): a dye on a
+slot a request keeps, and lashes that ignore their dye.
+
 A design, not a plan to build. Nothing here is on the site, and nothing in
 `frontend/` was changed. The design began as a dress-up game alone, under the
 working title Dapper Fuzz. The house, its rooms and the name are the owner's
