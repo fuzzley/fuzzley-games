@@ -7,6 +7,7 @@
 
 import type { RoomThingId } from "../../../rules/catalog/room_things";
 import { type ThingDrawing, standIn } from "../drawing";
+import { ABOVE_ART } from "./above";
 import { FLOOR_ART } from "./floors";
 import { HANGING_ART } from "./wall";
 import { WALLS_ART } from "./walls";
@@ -18,13 +19,7 @@ export const ROOM_ART = {
   ...FLOOR_ART,
   ...WINDOW_ART,
   ...HANGING_ART,
-  pendant: standIn([0, -159, 45]),
-  paperLantern: standIn([0, -159, 45]),
-  starMobile: standIn([0, -160, 55]),
-  hangingPlant: standIn([0, -159, 47]),
-  flags: standIn([0, -170, 67]),
-  chandelier: standIn([0, -160, 55]),
-  paperBats: standIn([0, -161, 63]),
+  ...ABOVE_ART,
   roundRug: standIn([0, 154, 134]),
   braided: standIn([0, 154, 134]),
   runner: standIn([0, 154, 134]),

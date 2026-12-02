@@ -15,6 +15,7 @@ import { type RoomThingId, isRoomThingId } from "../rules/catalog/room_things";
 import type { ThingId } from "../rules/catalog/wardrobe";
 import { type ThingDrawing, pictureOf } from "../view/art/drawing";
 import { LIANA_PICTURES } from "../view/art/liana";
+import { ABOVE_ART } from "../view/art/room/above";
 import { FLOOR_ART } from "../view/art/room/floors";
 import { HANGING_ART } from "../view/art/room/wall";
 import { WALLS_ART } from "../view/art/room/walls";
@@ -127,5 +128,6 @@ export const ART_PARITY_API: ArtParityApi = {
     ...wornDrawings("room-floor", FLOOR_ART),
     ...wornDrawings("room-window", WINDOW_ART),
     ...wornDrawings("room-hanging", HANGING_ART),
+    ...wornDrawings("room-above", ABOVE_ART),
   ],
 };
