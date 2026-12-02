@@ -1,3 +1,10 @@
-<main>
+<!-- The stage, a main landmark, takes what the bar leaves of the window. -->
+<main class="stage">
   <h1>Liana's House of Loom</h1>
 </main>
+
+<!-- In the page from the start, so a screen reader is listening to it. -->
+<fz-announcer />
+
+<fz-confirm-dialog />
+<fz-bug-report-dialog [touch]="viewport.isTouchScreen()" />

@@ -1,7 +1,10 @@
-// The page is the game, and its name stands in the middle of it.
-:host {
-  position: fixed;
-  inset: 0;
+@use "@fz/game-ui" as game-ui;
+
+// The page is the game: the stage takes what the bar's room leaves of it, a
+// size container, with the game's name in the middle of it.
+@include game-ui.game-frame;
+
+.stage {
   display: grid;
   place-items: center;
 }
