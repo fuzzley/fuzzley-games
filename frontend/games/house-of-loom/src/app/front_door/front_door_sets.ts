@@ -6,7 +6,7 @@ import type { VisitSet } from "@fz/dress-up/app/visit";
 import { MOST_STARS } from "@fz/dress-up/rules/wishes";
 import type { Progress } from "../../rules/game/game";
 import { GUESTS } from "../../rules/visits/guests";
-import { REQUESTS } from "../../rules/visits/requests";
+import { requestsIn } from "../../rules/visits/requests";
 import { REQUEST_SETS } from "../../rules/visits/sets";
 import { type VisitKey, keyOf } from "../../rules/visits/visit";
 import {
@@ -51,12 +51,7 @@ export function requestSets(
   stars: Progress["stars"],
 ): readonly VisitSet<VisitKey>[] {
   return REQUEST_SETS.map((set) =>
-    setOf(
-      set.name,
-      REQUEST_WORD,
-      REQUESTS.filter((entry) => entry.set === set),
-      stars,
-    ),
+    setOf(set.name, REQUEST_WORD, requestsIn(set), stars),
   );
 }
 

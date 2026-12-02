@@ -28,13 +28,18 @@ export function keptOn(part: Part): Kept | undefined {
   }
 }
 
+/** Returns what of the look a part's shelf changes that the request in play keeps, or none where the shelf may change it. */
+export function keptPart(part: Part, keeps: readonly Kept[]): Kept | undefined {
+  const kept = keptOn(part);
+  return kept !== undefined && keeps.includes(kept) ? kept : undefined;
+}
+
 /** Returns a tap on a shelf refused, the look as it was, where the request in play keeps what the shelf changes, or null where it may change it. */
 export function refusedIfKept(
   look: Look,
   part: Part,
   keeps: readonly Kept[],
 ): Restyled | null {
-  const kept = keptOn(part);
-  if (kept === undefined || !keeps.includes(kept)) return null;
-  return refused(look, { why: "kept", kept });
+  const kept = keptPart(part, keeps);
+  return kept === undefined ? null : refused(look, { why: "kept", kept });
 }

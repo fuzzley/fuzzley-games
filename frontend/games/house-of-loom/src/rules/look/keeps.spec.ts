@@ -1,5 +1,5 @@
 import { lookOf } from "../../testing/looks";
-import { keptOn, refusedIfKept } from "./keeps";
+import { keptOn, keptPart, refusedIfKept } from "./keeps";
 
 describe("keptOn", () => {
   it.each(["cut", "dye", "pattern", "charge"] as const)(
@@ -22,6 +22,17 @@ describe("keptOn", () => {
       expect(keptOn(part)).toBeUndefined();
     },
   );
+});
+
+describe("keptPart", () => {
+  it.each([
+    ["pattern", ["fur"], "fur"],
+    ["hat", ["hat"], "hat"],
+    ["glasses", ["hat"], undefined],
+    ["clingers", ["fur", "hat"], undefined],
+  ] as const)("says the %s's shelf keeps %j as %s", (part, keeps, kept) => {
+    expect(keptPart(part, keeps)).toBe(kept);
+  });
 });
 
 describe("refusedIfKept", () => {

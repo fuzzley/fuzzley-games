@@ -15,6 +15,7 @@ import { ThemeService } from "@fz/ui/theme";
 import { ROOM_IDS, type RoomId } from "../../rules/catalog/rooms";
 import type { Tap } from "../../rules/game/act";
 import { lianaSays } from "../../rules/visits/liana_says";
+import { starsEarned } from "../../rules/visits/progress";
 import type { ArtPalette } from "../../view/art/art_palette";
 import type { HousePlace } from "../../view/house/house_places";
 import { placeName } from "../../view/words/place_names";
@@ -129,9 +130,7 @@ export class HouseCardComponent {
 
   /** The stars the game has earned, which the front door's mat counts, and in words, for a screen reader. */
   protected readonly stars = computed(() => {
-    const earned = Object.values(
-      this.game.game().progress.stars,
-    ).reduce<number>((all, each) => all + each, 0);
+    const earned = starsEarned(this.game.game().progress.stars);
     return { shown: String(earned), said: count(earned, "star", "stars") };
   });
 

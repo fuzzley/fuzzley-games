@@ -17,9 +17,20 @@ export const REQUESTS: readonly RequestEntry[] = numberedIn(
   (set) => set.requests,
 );
 
+/** Returns the requests of a set, in the order they are played, from a list of requests: every request, unless another list is handed in. */
+export function requestsIn(
+  set: RequestSet,
+  requests: readonly RequestEntry[] = REQUESTS,
+): readonly RequestEntry[] {
+  return requests.filter((entry) => entry.set === set);
+}
+
+/** What a visit keeps where it keeps nothing: one list, so a value worked out from it stays the same while nothing is kept. */
+export const NO_KEEPS: readonly Kept[] = [];
+
 /** Returns the parts of its look a visit won't have changed: a request's, or none for a guest or where no visit is in play. */
 export function keepsOf(visit: Visit | undefined): readonly Kept[] {
-  return visit?.kind === "request" ? (visit.keeps ?? []) : [];
+  return visit?.kind === "request" ? (visit.keeps ?? NO_KEEPS) : NO_KEEPS;
 }
 
 /** Returns the look in the photo a visit brings to be copied: a request's, or none for a request that brings none, a guest, or where no visit is in play. */

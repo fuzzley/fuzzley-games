@@ -43,6 +43,11 @@ export function withJudged(
   };
 }
 
+/** Returns how many stars every visit has given, all told, as the front door's mat counts them. */
+export function starsEarned(stars: Progress["stars"]): number {
+  return Object.values(stars).reduce<number>((all, each) => all + each, 0);
+}
+
 /** Returns a game's progress with the gift woven since the house card was last shown let go, as the player leaves the card, or the same progress where none was. */
 export function cardLeft(progress: Progress): Progress {
   return progress.woven === undefined

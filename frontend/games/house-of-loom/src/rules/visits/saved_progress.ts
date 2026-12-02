@@ -7,7 +7,7 @@
 
 import { isRecord } from "@fz/core/json";
 import { isOneOf } from "@fz/core/records";
-import type { Stars } from "@fz/dress-up/rules/wishes";
+import { STARS } from "@fz/dress-up/rules/wishes";
 import type { InPlay, Progress } from "../game/game";
 import { readLook } from "../look/saved_look";
 import { type Gift, keyOf } from "./visit";
@@ -22,9 +22,6 @@ import { VISITS, isVisitKey, isVisitOpen, starsOf, visitEntry } from "./visits";
  * keeps now takes a new version.
  */
 export const PROGRESS_VERSION = 1;
-
-/** The stars a visit may have given, from none to all 3. */
-const STARS = [0, 1, 2, 3] as const satisfies readonly Stars[];
 
 /** Returns a game's progress read back as it was kept, each part it can't trust dropped, and none where it isn't a progress's record at all. */
 export function readProgress(value: unknown): Progress {

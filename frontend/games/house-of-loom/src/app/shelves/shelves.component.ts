@@ -28,6 +28,7 @@ import type { Tap } from "../../rules/game/act";
 import type { Away, Part, Place } from "../../rules/game/game";
 import { placeShown } from "../../rules/game/places";
 import { ownedRoomThings, ownedTiles } from "../../rules/visits/gifts";
+import { keptPart } from "../../rules/look/keeps";
 import { keepsOf } from "../../rules/visits/requests";
 import { visitInPlay } from "../../rules/visits/visits";
 import type { At } from "../../view/moment/moment";
@@ -40,7 +41,7 @@ import { roomTileTap, roomTilesOf } from "../room/room_tiles";
 import { roomWords } from "../room/room_words";
 import { TilePicturesService } from "../pictures/tile_pictures.service";
 import { keptLine } from "../../view/words/visit_words";
-import { keptPart, keptTabs } from "../visit/kept_tabs";
+import { keptTabs } from "../visit/kept_tabs";
 import { LEAST_TILE, pageRoomOf } from "./page_room";
 import { type TileId, tapOf, tilesOf } from "./shelf_tiles";
 import { type ShelfWords, shelfWords } from "./shelf_words";
@@ -134,9 +135,8 @@ export class ShelvesComponent {
   protected readonly decorating = computed(() => this.inRoom() !== null);
 
   /** What the request in play keeps as it is, the same value from tap to tap until it changes. */
-  private readonly keeps = computed(
-    () => keepsOf(visitInPlay(this.game.game())?.data),
-    { equal: (was, is) => was.join() === is.join() },
+  private readonly keeps = computed(() =>
+    keepsOf(visitInPlay(this.game.game())?.data),
   );
 
   /** The tabs: a room's while one shows, else the dressing room's, each part the request in play keeps locked. */

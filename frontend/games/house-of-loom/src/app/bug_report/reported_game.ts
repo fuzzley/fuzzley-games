@@ -14,6 +14,7 @@ import {
   savedGameOf,
 } from "../../rules/game/saved_game";
 import { lookWords } from "../../rules/look/look_words";
+import { starsEarned } from "../../rules/visits/progress";
 import { readProgress } from "../../rules/visits/saved_progress";
 import { SHELF_TABS } from "../shelves/shelf_tabs";
 
@@ -73,13 +74,9 @@ export function placeWords(place: Place): string {
 
 /** Returns a game in one line, as a report's state is summed up: "Dressing room, Hats · A violet fuzzball, wearing: crown. · 4 stars". */
 export function reportSummary({ place, look, progress }: Game): string {
-  const stars = Object.values(progress.stars).reduce<number>(
-    (all, each) => all + each,
-    0,
-  );
   return [
     placeWords(place),
     lookWords(look),
-    count(stars, "star", "stars"),
+    count(starsEarned(progress.stars), "star", "stars"),
   ].join(" · ");
 }

@@ -6,7 +6,7 @@ import type { WishTurn } from "@fz/dress-up/rules/wishes";
 import { lookTurn, roomTurn } from "../judge/judge";
 import { visitorOf } from "../judge/look_wishes";
 import { ownedRoomThings, ownedTiles } from "../visits/gifts";
-import { keepsOf } from "../visits/requests";
+import { NO_KEEPS, keepsOf } from "../visits/requests";
 import { visitEntry } from "../visits/visits";
 import { NO_WISHES, type TapRules } from "./act";
 import type { Game, InPlay } from "./game";
@@ -26,7 +26,11 @@ export function tapRulesOf(game: Game, random: () => number): TapRules {
 type VisitRules = Pick<TapRules, "keeps" | "turn" | "roomTurn">;
 
 /** The rules where no visit is in play: nothing kept, and no wishes to turn. */
-const NO_VISIT: VisitRules = { keeps: [], turn: noTurn, roomTurn: noTurn };
+const NO_VISIT: VisitRules = {
+  keeps: NO_KEEPS,
+  turn: noTurn,
+  roomTurn: noTurn,
+};
 
 /** Returns what of a tap's rules the visit in play gives: a request's parts kept and the turn of its wishes as the look changes, for the look the game kept it arriving in; a guest's as its room changes; or nothing where no visit is, or one the files no longer have. */
 function visitRulesOf(inPlay: InPlay | undefined): VisitRules {

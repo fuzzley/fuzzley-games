@@ -34,8 +34,8 @@ export interface WishTurn {
 /** The most stars a visit gives, one for each of its wishes. */
 export const MOST_STARS = 3 satisfies Stars;
 
-/** The stars a visit gives for how many of its wishes are granted, from none to all 3. */
-const STARS = [0, 1, 2, 3] as const satisfies readonly Stars[];
+/** Every count of stars a visit may give, from none to all 3: how many of its wishes are granted. */
+export const STARS = [0, 1, 2, 3] as const satisfies readonly Stars[];
 
 /** The places of a visit's 3 wishes, in their order. */
 const WISH_INDEXES = [0, 1, 2] as const satisfies readonly WishIndex[];

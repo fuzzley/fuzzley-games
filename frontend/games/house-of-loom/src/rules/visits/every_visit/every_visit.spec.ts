@@ -18,7 +18,7 @@ import { judgeLook, judgeRoom } from "../../judge/judge";
 import { visitorOf } from "../../judge/look_wishes";
 import type { Look } from "../../look/look";
 import { GUESTS } from "../guests";
-import { REQUESTS } from "../requests";
+import { REQUESTS, requestsIn } from "../requests";
 import { REQUEST_SETS } from "../sets";
 import type { Kept } from "../visit";
 
@@ -140,7 +140,7 @@ describe("the report's tables", { timeout: SIM_TIMEOUT_MS }, () => {
   it.each(REQUEST_SETS)(
     "are results.md's for the set $name, byte for byte",
     (set) => {
-      const rows = REQUESTS.filter((entry) => entry.set === set).map((entry) =>
+      const rows = requestsIn(set).map((entry) =>
         requestRow(entry, requestOnce(entry)),
       );
 

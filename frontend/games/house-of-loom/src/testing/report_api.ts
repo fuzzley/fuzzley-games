@@ -9,7 +9,11 @@ import { itemAt } from "@fz/core/records";
 import type { Wishes } from "@fz/dress-up/rules/wishes";
 import type { VisitWish } from "../rules/judge/wishes";
 import { type GuestEntry, GUESTS } from "../rules/visits/guests";
-import { type RequestEntry, REQUESTS } from "../rules/visits/requests";
+import {
+  type RequestEntry,
+  REQUESTS,
+  requestsIn,
+} from "../rules/visits/requests";
 import { REQUEST_SETS } from "../rules/visits/sets";
 import type { RequestSet } from "../rules/visits/visit_files";
 import {
@@ -206,14 +210,6 @@ function playedTable(
   };
 }
 
-/** Returns the visits of a set, in their order. */
-function requestsOf(
-  requests: readonly RequestEntry[],
-  set: RequestSet,
-): readonly RequestEntry[] {
-  return requests.filter((entry) => entry.set === set);
-}
-
 /**
  * Returns the report's tables of some visits, each set's requests and then
  * the guests, each visit played as hard as asked, as the sketch's report
@@ -229,7 +225,7 @@ export function reportApiOf(
     play: () =>
       playedTable(
         REQUEST_HEAD,
-        requestsOf(requests, set).map((entry) => {
+        requestsIn(set, requests).map((entry) => {
           const played = requestPlayed(entry, looks);
           return {
             row: requestRow(entry, played),

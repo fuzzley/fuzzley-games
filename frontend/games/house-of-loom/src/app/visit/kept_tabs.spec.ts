@@ -1,5 +1,5 @@
 import { SHELF_TABS } from "../shelves/shelf_tabs";
-import { keptPart, keptTabs } from "./kept_tabs";
+import { keptTabs } from "./kept_tabs";
 
 /** Returns the words each part of the tabs is kept with, by its id, for the parts kept. */
 function keptParts(
@@ -50,16 +50,5 @@ describe("keptTabs", () => {
         parts.map(({ id }) => id),
       ]),
     );
-  });
-});
-
-describe("keptPart", () => {
-  it.each([
-    ["pattern", ["fur"], "fur"],
-    ["hat", ["hat"], "hat"],
-    ["glasses", ["hat"], undefined],
-    ["clingers", ["fur", "hat"], undefined],
-  ] as const)("says the %s's shelf keeps %j as %s", (part, keeps, kept) => {
-    expect(keptPart(part, keeps)).toBe(kept);
   });
 });

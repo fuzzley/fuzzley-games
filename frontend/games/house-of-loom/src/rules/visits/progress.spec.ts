@@ -2,7 +2,7 @@ import { itemAt } from "@fz/core/records";
 import { judged } from "@fz/dress-up/rules/wishes";
 import type { Progress } from "../game/game";
 import { GUESTS } from "./guests";
-import { NO_PROGRESS, cardLeft, withJudged } from "./progress";
+import { NO_PROGRESS, cardLeft, starsEarned, withJudged } from "./progress";
 import { REQUESTS } from "./requests";
 import type { Gift, Visit } from "./visit";
 
@@ -107,5 +107,17 @@ describe("cardLeft", () => {
     const progress: Progress = { stars: {}, woven: undefined };
 
     expect(cardLeft(progress)).toBe(progress);
+  });
+});
+
+describe("starsEarned", () => {
+  it("counts none in a game begun", () => {
+    expect(starsEarned(NO_PROGRESS.stars)).toBe(0);
+  });
+
+  it("counts the stars every visit has given, all told", () => {
+    expect(
+      starsEarned({ "request:first-customer": 2, "guest:first-guest": 3 }),
+    ).toBe(5);
   });
 });

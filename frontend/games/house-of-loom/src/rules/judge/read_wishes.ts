@@ -2,7 +2,7 @@
 // of a look's 31 kinds and a room's 8, plain or secret. A wish is read only
 // where every field is its kind's, and it has no other.
 
-import { isCount, isListOf, isRecord, listOf } from "@fz/core/json";
+import { isCount, isListOf, isRecord, listOf, unknownKey } from "@fz/core/json";
 import { isOneOf, itemAt } from "@fz/core/records";
 import type { Wishes } from "@fz/dress-up/rules/wishes";
 import { isCharge } from "../catalog/charges";
@@ -151,11 +151,7 @@ export function isVisitWish<W>(
   const { words, wish, secret, hint } = value;
   const fields =
     secret === true && typeof hint === "string" ? SECRET_FIELDS : PLAIN_FIELDS;
-  return (
-    typeof words === "string" &&
-    isWish(wish) &&
-    Object.keys(value).every((key) => Object.hasOwn(fields, key))
-  );
+  return isWords(words) && isWish(wish) && unknownKey(value, fields) === null;
 }
 
 /** Returns a visit's 3 wishes read from JSON, each passing a check of what it asks, or null for a value that isn't 3 such wishes. */
