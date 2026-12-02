@@ -50,8 +50,8 @@ export function answerMs(move: AnswerMove, feel: FeelTuning): number {
   }
 }
 
-/** Traces a thing swaying a turn each way, a radian each radianMs, and dying away until it rests at ms, as a swing and a rock do. */
-function sway(
+/** Traces a thing swaying a turn each way, a radian each radianMs, and dying away by the feel's power until it rests at ms, as a swing and a rock do, where `KeysDraft.sway()` dies away in a line. */
+function swayDyingAway(
   track: TrackDraft,
   ms: number,
   turn: number,
@@ -109,13 +109,12 @@ export function answerMoment(
       "linear",
     )
     .gaze(ms, 0, 0, 0, "linear");
-  const left = (at: number): number => 1 - at / ms;
   switch (move) {
     case "swing":
-      sway(track, ms, feel.swingTurn, feel.swingRadianMs, feel);
+      swayDyingAway(track, ms, feel.swingTurn, feel.swingRadianMs, feel);
       break;
     case "rock":
-      sway(track, ms, feel.rockTurn, feel.rockRadianMs, feel);
+      swayDyingAway(track, ms, feel.rockTurn, feel.rockRadianMs, feel);
       break;
     case "bounce":
       track
@@ -134,14 +133,7 @@ export function answerMoment(
         );
       break;
     case "flutter":
-      track
-        .of("turn")
-        .trace(
-          0,
-          ms,
-          (at) =>
-            feel.flutterTurn * Math.sin(at / feel.flutterRadianMs) * left(at),
-        );
+      track.of("turn").sway(ms, feel.flutterTurn, feel.flutterRadianMs);
       track
         .of("widen")
         .trace(
@@ -151,7 +143,7 @@ export function answerMoment(
             1 +
             feel.flutterWiden *
               Math.sin(at / feel.flutterWidenRadianMs) *
-              left(at),
+              (1 - at / ms),
         );
       break;
     case "pulse":
