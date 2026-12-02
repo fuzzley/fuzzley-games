@@ -1,4 +1,5 @@
-// A visit's cards: the sheet it arrives with, and the sheet it ends with.
+// A visit's cards: the sheet it arrives with, the sheet it ends with, and
+// the card the visits are chosen from.
 
 export { type CardButton } from "./visit/card_button";
 export { type SheetSide, type VisitPicture } from "./visit/sheet";
@@ -7,3 +8,8 @@ export {
   type ResultGift,
   VisitResultComponent,
 } from "./visit/visit_result.component";
+export {
+  type VisitSet,
+  type VisitTile,
+  VisitsCardComponent,
+} from "./visit/visits_card.component";

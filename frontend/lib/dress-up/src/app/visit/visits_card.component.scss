@@ -1,0 +1,104 @@
+@use "@fz/style" as fz;
+@use "sheet";
+
+// No scrim or z-index: <fz-dialog> puts the card in the top layer.
+.card {
+  @include fz.dialog-card(400px);
+  @include sheet.heading;
+
+  h2 {
+    margin-bottom: var(--fz-space-2);
+  }
+}
+
+hgroup {
+  text-align: center;
+}
+
+// A set's name, and its note at the line's end.
+.set-head {
+  display: flex;
+  gap: var(--fz-space-3);
+  align-items: baseline;
+  justify-content: space-between;
+  margin: var(--fz-space-4) 0 var(--fz-space-2);
+
+  h3 {
+    margin: 0;
+    font-size: var(--fz-font-md);
+    font-weight: 700;
+  }
+}
+
+.note {
+  margin: 0;
+  color: var(--fz-muted);
+  font-size: var(--fz-font-sm);
+}
+
+// As many columns as the longest set has, so a short set's tiles stand
+// under the longer sets' first.
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: var(--fz-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    display: grid;
+  }
+}
+
+// A visit's number over its stars, as small as a row of 9 leaves it, a
+// finger's tap tall.
+.visit {
+  @include fz.start-tile;
+
+  align-items: center;
+  justify-content: center;
+  padding: var(--fz-space-1) 0;
+  color: var(--fz-text);
+  text-align: center;
+}
+
+.number {
+  font-size: var(--fz-font-md);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+// A star for each given, in the warning's gold, the rest outlined.
+.stars {
+  display: flex;
+  gap: 1px;
+
+  fz-icon {
+    --fz-icon-size: 9px;
+
+    color: var(--fz-muted);
+  }
+
+  [data-given="true"] {
+    color: var(--fz-warning);
+  }
+}
+
+.lock {
+  --fz-icon-size: 16px;
+
+  color: var(--fz-muted);
+}
+
+// Side by side, alike in width, where they fit.
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fz-space-2);
+  margin-top: var(--fz-space-6);
+
+  > button {
+    flex: 1 1 0;
+  }
+}
