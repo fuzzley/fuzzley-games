@@ -1,5 +1,5 @@
 <fz-shelf
-  [tabs]="tabs"
+  [tabs]="tabs()"
   [part]="part()"
   [tiles]="tiles()"
   [room]="room()"
@@ -11,8 +11,9 @@
   <!--
     What the shelf says over its tiles, as tall whatever the part, so the
     tiles stand in one place as the tabs change: over a part of its own,
-    the row its tab's parts take on the fur's and the scene's shelves;
-    then the part's line, or the swatches that dye what the shelf has on.
+    the row its tab's parts take on the fur's, the scene's and the walls'
+    shelves; then the part's line, or the swatches that dye what the shelf
+    has on.
   -->
   @let said = words();
   <div #over class="over">

@@ -33,3 +33,8 @@ export const STYLE_NAMES = {
 export function isStyleId(value: unknown): value is StyleId {
   return isOneOf(value, STYLE_IDS);
 }
+
+/** Returns a thing's styles as a player reads them beside its name, such as "Sunny, Garden". */
+export function styleWords(styles: readonly StyleId[]): string {
+  return styles.map((style) => STYLE_NAMES[style]).join(", ");
+}

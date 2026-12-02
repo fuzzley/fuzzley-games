@@ -9,13 +9,14 @@ import {
   signal,
   viewChild,
 } from "@angular/core";
-import { ShelfComponent } from "@fz/dress-up/app/shelf";
+import { ShelfComponent, type ShelfTab } from "@fz/dress-up/app/shelf";
 import { type Swatch, SwatchesComponent } from "@fz/dress-up/app/swatches";
 import { cssHex } from "@fz/phaser/color";
 import type { PageRoom } from "@fz/dress-up/view/pages";
 import { IconComponent } from "@fz/ui/icon";
 import { DYE_IDS, DYE_NAMES, type DyeId } from "../../rules/catalog/dyes";
-import type { Part, Place } from "../../rules/game/game";
+import { type SpotId, isSpotId } from "../../rules/catalog/spots";
+import type { Away, Part, Place } from "../../rules/game/game";
 import { placeShown } from "../../rules/game/places";
 import { ownedTiles } from "../../rules/visits/gifts";
 import type { At } from "../../view/moment/moment";
@@ -23,6 +24,8 @@ import { DebugService } from "../debug/debug.service";
 import { GameService } from "../play/game.service";
 import { StagePaletteService } from "../play/stage_palette.service";
 import { ViewKitService } from "../play/view_kit.service";
+import { ROOM_TABS } from "../room/room_tabs";
+import { roomWords } from "../room/room_words";
 import { TilePicturesService } from "../pictures/tile_pictures.service";
 import { LEAST_TILE, pageRoomOf } from "./page_room";
 import { SHELF_TABS } from "./shelf_tabs";
@@ -59,6 +62,12 @@ function shelfGapOf(style: CSSStyleDeclaration): number {
   return Number.isNaN(gap) ? SHELF_GAP : gap;
 }
 
+/** Returns the room shown, under the house card too, with its spot whose shelf is open, or null while the player is in no room. */
+function roomOf(place: Place): Extract<Away, { kind: "room" }> | null {
+  const shown = placeShown(place);
+  return shown.kind === "room" ? shown : null;
+}
+
 /** Returns the part open in the dressing room, under the house card too, or the hats', where a game begins, while the player is elsewhere. */
 function partOf(place: Place): Part {
   const shown = placeShown(place);
@@ -73,7 +82,9 @@ function partOf(place: Place): Part {
  * asks for at the fewest, and as small as its `--least-tile` lets them be
  * to fit a short room; and over the tiles, what the shelf has on, and
  * the part's line, or the swatches that dye what it has on, and Shake off
- * on the clingers' shelf.
+ * on the clingers' shelf. In a room, it shows the room's 7 tabs, the open
+ * one's spots, and over the tiles the thing in the open spot and its
+ * styles, or "Nothing here".
  *
  * A tab or a part opens its shelf through the game, and a tile plays its
  * tap there, a locked one too, for the game to refuse; a thing put on
@@ -100,10 +111,20 @@ export class ShelvesComponent {
   /** Places a point on the page on the stage, in the fuzzball's units, which a thing put on flies from. */
   readonly tileAt = input<TileAt>(() => undefined);
 
-  protected readonly tabs = SHELF_TABS;
+  /** The room shown, with its spot whose shelf is open, or null while the player is in no room. */
+  private readonly inRoom = computed(() => roomOf(this.game.game().place), {
+    equal: (was, is) => was?.room === is?.room && was?.part === is?.part,
+  });
 
-  /** The part whose shelf is open. */
-  protected readonly part = computed(() => partOf(this.game.game().place));
+  /** The tabs: a room's while one shows, else the dressing room's. */
+  protected readonly tabs = computed<readonly ShelfTab<Part | SpotId>[]>(() =>
+    this.inRoom() === null ? SHELF_TABS : ROOM_TABS,
+  );
+
+  /** The part whose shelf is open, or the room's spot. */
+  protected readonly part = computed<Part | SpotId>(
+    () => this.inRoom()?.part ?? partOf(this.game.game().place),
+  );
 
   /** The stars each visit has given, which change only as a visit gives one. */
   private readonly stars = computed(() => this.game.game().progress.stars);
@@ -113,10 +134,11 @@ export class ShelvesComponent {
     this.debug.tilesOwned(ownedTiles(this.stars())),
   );
 
-  /** The open part's tiles. */
+  /** The open part's tiles, none yet in a room. */
   protected readonly tiles = computed(() => {
     const { look, visit } = this.game.game();
-    return tilesOf(this.part(), {
+    if (this.inRoom() !== null) return [];
+    return tilesOf(partOf(this.game.game().place), {
       look,
       owned: this.owned(),
       marked: visit !== undefined,
@@ -124,9 +146,13 @@ export class ShelvesComponent {
   });
 
   /** What the shelf says over its tiles. */
-  protected readonly words = computed(() =>
-    shelfWords(this.part(), this.game.game().look),
-  );
+  protected readonly words = computed(() => {
+    const { place, look, house } = this.game.game();
+    const room = this.inRoom();
+    return room === null
+      ? shelfWords(partOf(place), look)
+      : roomWords(room.part, house[room.room]);
+  });
 
   /** A swatch for each dye, in its color in the stage's palette, or null while the view's parts load. */
   protected readonly swatches = computed<readonly Swatch<DyeId>[] | null>(
@@ -182,9 +208,13 @@ export class ShelvesComponent {
     });
   }
 
-  /** Opens the part a tab or a part's own tab asks for. */
-  protected open(part: Part): void {
-    this.game.play({ kind: "shelf", part });
+  /** Opens the part a tab or a part's own tab asks for, or the room's spot. */
+  protected open(part: Part | SpotId): void {
+    this.game.play(
+      isSpotId(part)
+        ? { kind: "spotShelf", spot: part }
+        : { kind: "shelf", part },
+    );
   }
 
   /** Plays a tile's tap, from where it lies on the stage. */

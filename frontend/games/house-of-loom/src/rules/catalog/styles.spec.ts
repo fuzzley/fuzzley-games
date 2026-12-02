@@ -1,5 +1,5 @@
 import { designPart } from "../../testing/design_files";
-import { STYLE_IDS, STYLE_NAMES, isStyleId } from "./styles";
+import { STYLE_IDS, STYLE_NAMES, isStyleId, styleWords } from "./styles";
 
 /** The design's styles, each its id and its name, in its order. */
 const DESIGN_STYLES = [
@@ -31,4 +31,14 @@ describe("isStyleId", () => {
       expect(isStyleId(value)).toBe(false);
     },
   );
+});
+
+describe("styleWords", () => {
+  it("names each style, in its order, between commas", () => {
+    expect(styleWords(["sunny", "garden"])).toBe("Sunny, Garden");
+  });
+
+  it("says nothing of a thing with no style", () => {
+    expect(styleWords([])).toBe("");
+  });
 });

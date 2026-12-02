@@ -3,14 +3,18 @@ import { resize, watchResizes } from "@fz/phaser/testing";
 import { paintRoles } from "@fz/style/testing";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
+import type { SpotId } from "../../rules/catalog/spots";
 import type { Game } from "../../rules/game/game";
+import { NEW_HOUSE } from "../../rules/house/new_house";
 import type { Look } from "../../rules/look/look";
 import { lookOf } from "../../testing/looks";
+import { decorOf } from "../../testing/rooms";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { DebugService } from "../debug/debug.service";
 import { GameService } from "../play/game.service";
 import { ViewKitService } from "../play/view_kit.service";
+import { NOTHING_HERE } from "../room/room_words";
 import { LOAD_VIEW_KIT } from "../tokens";
 import { type TileAt, ShelvesComponent } from "./shelves.component";
 
@@ -488,5 +492,82 @@ describe("ShelvesComponent", () => {
     await settle();
 
     expect(tiles()).toHaveLength(12);
+  });
+
+  describe("in a room", () => {
+    /** Returns the game in the parlor, a spot's shelf open. */
+    function inParlor(part: SpotId): Partial<Game> {
+      return { place: { kind: "room", room: "parlor", part } };
+    }
+
+    it("stands a room's 7 tabs, the open spot's selected", async () => {
+      await renderShelves(inParlor("rug"));
+
+      expect(
+        screen
+          .getAllByRole("tab")
+          .map((tab) => [
+            tab.textContent.trim(),
+            tab.getAttribute("aria-selected"),
+          ]),
+      ).toEqual([
+        ["Walls", "false"],
+        ["Rug", "true"],
+        ["Window", "false"],
+        ["Wall", "false"],
+        ["Furniture", "false"],
+        ["Corner", "false"],
+        ["Above", "false"],
+      ]);
+    });
+
+    it("opens a spot's shelf at its tab", async () => {
+      const { game } = await renderShelves(inParlor("rug"));
+
+      await userEvent.click(screen.getByRole("tab", { name: "Window" }));
+
+      expect(game.game().place).toEqual({
+        kind: "room",
+        room: "parlor",
+        part: "window",
+      });
+    });
+
+    it("opens the floor's shelf beside the walls'", async () => {
+      const { game } = await renderShelves(inParlor("walls"));
+
+      await userEvent.click(screen.getByRole("tab", { name: "Floor" }));
+
+      expect(game.game().place).toEqual({
+        kind: "room",
+        room: "parlor",
+        part: "floor",
+      });
+    });
+
+    it("says over a bare spot's tiles that nothing is there", async () => {
+      await renderShelves({
+        ...inParlor("corner"),
+        house: {
+          ...NEW_HOUSE,
+          parlor: decorOf({ walls: "paint", floor: "boards" }),
+        },
+      });
+
+      expect(screen.getByText(NOTHING_HERE)).toBeInTheDocument();
+    });
+
+    it("shows the room's under the house card opened over it", async () => {
+      await renderShelves({
+        place: {
+          kind: "houseCard",
+          over: { kind: "room", room: "parlor", part: "corner" },
+        },
+      });
+
+      expect(
+        screen.getByRole("tab", { name: "Corner", selected: true }),
+      ).toBeInTheDocument();
+    });
   });
 });

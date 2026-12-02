@@ -1,7 +1,20 @@
+@let said = words();
 <div class="patch" appFeltPatch>
-  <div class="words">
-    <p class="place">Dressing room</p>
-    <h2 class="name">Anything goes</h2>
-    <p class="line">{{ line() }}</p>
+  <div class="words" [class.acting]="said.dressUp">
+    <p class="place">{{ said.place }}</p>
+    <h2 class="name">{{ said.name }}</h2>
+    <p class="line">{{ said.line }}</p>
+    @if (said.dressUp) {
+      <div class="actions">
+        <button
+          type="button"
+          class="fz-button fz-button-secondary"
+          (click)="dressUp()"
+        >
+          <fz-icon name="fur" />
+          Dress up
+        </button>
+      </div>
+    }
   </div>
 </div>
