@@ -4,13 +4,14 @@
 // house's light palettes cut one, since pale fur on a stage as white as the
 // page could not be deepened into view. The dyes, the felts, the eyes and
 // the sparks, the same in every palette of a mode, are dyes.ts's and
-// inks.ts's.
+// inks.ts's; which dyes wear a rim is the palette's, as rim.ts works it out.
 
 import { colorNumber, mixColors } from "@fz/phaser/color";
 import type { ColorMode, PaletteRole } from "@fz/style/themes";
 import type { ArtPalette } from "../art/art_palette";
 import { dyeInks } from "./dyes";
 import { STAGE_INKS } from "./inks";
+import { rimmed } from "./rim";
 
 /** Describes the palette roles the stage is drawn in, as the page sets them, in hex. */
 export interface StageRoles {
@@ -48,7 +49,8 @@ const RAISED_WASH = 0.05;
 
 /**
  * Returns the stage's colors in a palette's roles, with the dyes, the felts
- * and the eyes of its mode.
+ * and the eyes of its mode, each dye rimmed where its fur would not stand
+ * out from the Plain backdrop.
  *
  * The design's good, the ring a granted wish widens in, is its Green dye in
  * both its palettes, and no role of the house's is one, so it is the Green
@@ -59,11 +61,12 @@ export function stagePalette(roles: StageRoles, mode: ColorMode): ArtPalette {
   const { eye, glint, spark, felt } = STAGE_INKS[mode];
   const panel = colorNumber(roles.panelRaised);
   const text = colorNumber(roles.text);
+  const well = colorNumber(roles.panel);
   return {
     mode,
     page: colorNumber(roles.page),
     panel,
-    well: colorNumber(roles.panel),
+    well,
     raised: mixColors(text, panel, RAISED_WASH),
     edge: colorNumber(roles.line),
     text,
@@ -76,6 +79,6 @@ export function stagePalette(roles: StageRoles, mode: ColorMode): ArtPalette {
     glint,
     spark,
     felt,
-    dyes,
+    dyes: rimmed(dyes, well),
   };
 }

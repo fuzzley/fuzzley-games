@@ -1,6 +1,7 @@
 import { dyeInks } from "./dyes";
 import { STAGE_INKS } from "./inks";
 import { STAGE_ROLES, type StageRoles, stagePalette } from "./palette";
+import { rimmed } from "./rim";
 
 // Each role differs from the others, so a color drawn from the wrong one
 // shows.
@@ -81,13 +82,13 @@ describe("stagePalette", () => {
   );
 
   it.each(["dark", "light"] as const)(
-    "takes the dyes of a %s palette, and says its mode",
+    "takes the dyes of a %s palette, rimmed against its Plain backdrop, and says its mode",
     (mode) => {
       const palette = stagePalette(ROLES, mode);
 
       expect({ mode: palette.mode, dyes: palette.dyes }).toEqual({
         mode,
-        dyes: dyeInks(mode),
+        dyes: rimmed(dyeInks(mode), 0xf0f0f0),
       });
     },
   );
