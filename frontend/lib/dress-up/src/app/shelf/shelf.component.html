@@ -1,0 +1,28 @@
+<!--
+  The tabs, one stop: Angular Aria's tab list moves the focus between them
+  with the arrow keys, Home and End, and opens the one in focus. Each is
+  named by its word; its icon is hidden.
+-->
+<div ngTabs>
+  <div
+    ngTabList
+    class="tabs"
+    [selectedTab]="openTab()?.key"
+    (selectedTabChange)="choose($event)"
+  >
+    @for (tab of shownTabs(); track tab.key) {
+      <button ngTab type="button" class="tab" [id]="tab.id" [value]="tab.key">
+        <fz-icon [name]="tab.icon" />
+        <span class="word">{{ tab.name }}</span>
+      </button>
+    }
+  </div>
+</div>
+
+<!--
+  The open tab's panel, written here rather than as Angular Aria's, whose
+  panel takes a stop of its own in the tab order.
+-->
+<div class="panel" role="tabpanel" [attr.aria-labelledby]="openTab()?.id">
+  <ng-content />
+</div>
