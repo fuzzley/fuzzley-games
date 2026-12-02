@@ -1,0 +1,298 @@
+import { TestBed } from "@angular/core/testing";
+import { resize, watchResizes } from "@fz/phaser/testing";
+import { render, screen, within } from "@testing-library/angular";
+import { userEvent } from "@testing-library/user-event";
+import type { Game } from "../../rules/game/game";
+import type { Look } from "../../rules/look/look";
+import { lookOf } from "../../testing/looks";
+import { GameService } from "../play/game.service";
+import { type TileAt, ShelvesComponent } from "./shelves.component";
+
+/** Describes the shelves rendered, and what a spec does with them. */
+interface RenderedShelves {
+  readonly host: HTMLElement;
+  readonly game: GameService;
+  readonly settle: () => Promise<void>;
+}
+
+/** The room the specs lay the shelves out in, in CSS px: a phone's 4 tiles across, and room for 2 rows of them. */
+const ROOM = { width: 366, height: 240 } as const;
+
+/** Renders the shelves laid out in the specs' room, the game in the dressing room with a look and a part open, the hats' with the plain fuzzball unless given. */
+async function renderShelves(
+  game: Partial<Game> = {},
+  tileAt?: TileAt,
+): Promise<RenderedShelves> {
+  const { fixture } = await render(ShelvesComponent, {
+    inputs: tileAt === undefined ? {} : { tileAt },
+  });
+  const host = fixture.nativeElement as HTMLElement;
+  resize(host, ROOM.width, ROOM.height);
+  const service = TestBed.inject(GameService);
+  service.takeUp({ ...service.game(), ...game });
+  await fixture.whenStable();
+  return {
+    host,
+    game: service,
+    settle: () => fixture.whenStable(),
+  };
+}
+
+/** Returns a game's place in the dressing room, a part's shelf open. */
+function open(
+  part: Game["place"] & { kind: "dressingRoom" },
+): Pick<Game, "place"> {
+  return { place: part };
+}
+
+/** Returns what a game wears and where, with a part's shelf open. */
+function wearing(
+  look: Look,
+  part: (Game["place"] & { kind: "dressingRoom" })["part"],
+): Partial<Game> {
+  return { look, ...open({ kind: "dressingRoom", part }) };
+}
+
+/** Returns the open part's tiles. */
+function tiles(): HTMLElement[] {
+  return within(screen.getByRole("grid")).getAllByRole("button");
+}
+
+/** Returns a tile by its thing's name. */
+function tile(name: string | RegExp): HTMLElement {
+  return within(screen.getByRole("grid")).getByRole("button", { name });
+}
+
+describe("ShelvesComponent", () => {
+  watchResizes();
+
+  it("stands the 7 tabs, the hats' open as a game begins", async () => {
+    await renderShelves();
+
+    expect(
+      screen
+        .getAllByRole("tab")
+        .map((tab) => [
+          tab.textContent.trim(),
+          tab.getAttribute("aria-selected"),
+        ]),
+    ).toEqual([
+      ["Fur", "false"],
+      ["Face", "false"],
+      ["Hats", "true"],
+      ["Glasses", "false"],
+      ["Neck", "false"],
+      ["Clingers", "false"],
+      ["Scene", "false"],
+    ]);
+  });
+
+  it("opens a tab's first part as it is chosen", async () => {
+    const { game } = await renderShelves();
+
+    await userEvent.click(screen.getByRole("tab", { name: "Fur" }));
+
+    expect(game.game().place).toEqual({ kind: "dressingRoom", part: "cut" });
+  });
+
+  it("opens another part of the open tab", async () => {
+    const { game } = await renderShelves(
+      open({ kind: "dressingRoom", part: "cut" }),
+    );
+
+    await userEvent.click(screen.getByRole("tab", { name: "Color" }));
+
+    expect(game.game().place).toEqual({ kind: "dressingRoom", part: "dye" });
+  });
+
+  it("shows the open part's tiles, a page at a time, the one worn pressed", async () => {
+    await renderShelves(wearing(lookOf({ hat: "beanie" }), "hat"));
+
+    expect(
+      tiles().map((each) => [
+        each.textContent.trim(),
+        each.getAttribute("aria-pressed"),
+      ]),
+    ).toEqual([
+      ["Nothing", "false"],
+      ["Beanie", "true"],
+      ["Earmuffs", "false"],
+      [expect.stringMatching(/^Nightcap/), "false"],
+      ["Party hat", "false"],
+      [expect.stringMatching(/^Propeller cap/), "false"],
+      ["Crown", "false"],
+      [expect.stringMatching(/^Top hat/), "false"],
+    ]);
+  });
+
+  it("names a tile not yet owned as a gift to come", async () => {
+    await renderShelves();
+
+    expect(tile(/^Nightcap/)).toHaveAccessibleName("Nightcap, a gift to come");
+  });
+
+  it("puts a thing on at its tile", async () => {
+    const { game } = await renderShelves();
+
+    await userEvent.click(tile("Crown"));
+
+    expect(game.game().look.hat).toEqual({ id: "crown" });
+  });
+
+  it("takes a thing off at Nothing", async () => {
+    const { game } = await renderShelves(
+      wearing(lookOf({ hat: "crown" }), "hat"),
+    );
+
+    await userEvent.click(tile("Nothing"));
+
+    expect(game.game().look.hat).toBeUndefined();
+  });
+
+  it("refuses a tile not yet owned, leaving the look as it was", async () => {
+    const { game } = await renderShelves();
+
+    await userEvent.click(tile(/^Nightcap/));
+
+    expect(game.game().look).toEqual(lookOf({}));
+  });
+
+  it.each([
+    ["the fur's cut", lookOf({ cut: "curly" }), "cut", "Spiky"],
+    ["the fur's dye", lookOf({ dye: "gold" }), "dye", "Teal"],
+    ["the fur's charge", lookOf({}), "charge", "Frizzy"],
+    ["a backdrop", lookOf({}), "backdrop", "Beach"],
+  ] as const)("plays %s at its tile", async (_, look, part, name) => {
+    const { game } = await renderShelves(wearing(look, part));
+    const was = game.game().look;
+
+    await userEvent.click(tile(name));
+
+    expect(game.game().look).not.toEqual(was);
+  });
+
+  it("plays a room as a backdrop at its tile, on the shelf's second page", async () => {
+    const { game, settle } = await renderShelves(
+      open({ kind: "dressingRoom", part: "backdrop" }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Next page" }));
+    await settle();
+
+    await userEvent.click(tile("Bedroom"));
+
+    expect(game.game().look.backdrop).toBe("room:bedroom");
+  });
+
+  it("hands the game the place on the stage a tile lies, which a thing put on flies from", async () => {
+    const tileAt = vi.fn<TileAt>(() => [-120, 340]);
+    const { game } = await renderShelves({}, tileAt);
+    const played = vi.spyOn(game, "play");
+    vi.spyOn(tile("Crown"), "getBoundingClientRect").mockReturnValue(
+      new DOMRect(100, 600, 84, 84),
+    );
+
+    await userEvent.click(tile("Crown"));
+
+    expect(tileAt).toHaveBeenCalledWith(142, 642);
+    expect(played).toHaveBeenCalledWith(
+      { kind: "thing", id: "crown" },
+      [-120, 340],
+    );
+  });
+
+  it("says what the open slot has on, and its styles", async () => {
+    await renderShelves(wearing(lookOf({ hat: "beanie" }), "hat"));
+
+    expect(
+      screen.getByText(
+        (_, element) =>
+          element?.tagName === "P" &&
+          element.textContent.replace(/\s+/g, " ").trim() ===
+            "Beanie Cozy, Sporty",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("says Nothing on over a bare slot's shelf", async () => {
+    await renderShelves();
+
+    expect(screen.getByText("Nothing on")).toBeInTheDocument();
+  });
+
+  it("names the dye in use where the open shelf has something on", async () => {
+    await renderShelves(
+      wearing(lookOf({ hat: { id: "crown", dye: "teal" } }), "hat"),
+    );
+
+    expect(screen.getByText("Teal")).toBeInTheDocument();
+  });
+
+  it("says the open part's line where its tab shows its parts", async () => {
+    await renderShelves(wearing(lookOf({ cut: "curly" }), "cut"));
+
+    expect(screen.getByText("8 big curls.")).toBeInTheDocument();
+  });
+
+  it("counts the clingers in the fur", async () => {
+    await renderShelves(
+      wearing(lookOf({ clingers: ["daisy", "star"] }), "clingers"),
+    );
+
+    expect(screen.getByText("2 of 8 in the fur")).toBeInTheDocument();
+  });
+
+  it("shakes every clinger off at Shake off", async () => {
+    const { game } = await renderShelves(
+      wearing(lookOf({ clingers: ["daisy", "star"] }), "clingers"),
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Shake off" }));
+
+    expect(game.game().look.clingers).toEqual([]);
+  });
+
+  it("offers no Shake off while no clinger is in the fur", async () => {
+    await renderShelves(open({ kind: "dressingRoom", part: "clingers" }));
+
+    expect(
+      screen.queryByRole("button", { name: "Shake off" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("opens the hats' shelf while the player is out of the dressing room", async () => {
+    await renderShelves({ place: { kind: "houseCard" } });
+
+    expect(screen.getByRole("tab", { name: "Hats" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
+  it("lays a page out as the room it is given fits, a row of the phone's 4 where it fits 1", async () => {
+    const { host, settle } = await renderShelves();
+
+    resize(host, 366, 160);
+    await settle();
+
+    expect(tiles()).toHaveLength(4);
+  });
+
+  it("lays a page in as many columns as the page asks for at the fewest", async () => {
+    const { host, settle } = await renderShelves();
+    host.style.setProperty("--least-columns", "4");
+
+    resize(host, 296, 130);
+    await settle();
+
+    expect(tiles()).toHaveLength(4);
+  });
+
+  it("lays a page out as the room it is given fits, 3 by 4 at the desk's", async () => {
+    const { host, settle } = await renderShelves();
+
+    resize(host, 308, 680);
+    await settle();
+
+    expect(tiles()).toHaveLength(12);
+  });
+});

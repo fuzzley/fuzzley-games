@@ -20,9 +20,10 @@ import type { Game } from "../../rules/game/game";
 import { tapRulesOf } from "../../rules/game/tap_rules";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import { BARE } from "../../rules/look/look";
+import { lookOf } from "../../testing/looks";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
-import { stageLayout } from "../../view/stage/stage_layout";
+import { fuzzballPoint, stageLayout } from "../../view/stage/stage_layout";
 import type { StageLayout } from "../../view/stage/stage_view";
 import { GameService } from "../play/game.service";
 import { ViewKitService } from "../play/view_kit.service";
@@ -45,6 +46,7 @@ const IN_PARLOR: Game = {
 
 /** Describes the stage rendered, and what a spec reads of it. */
 interface RenderedStage {
+  readonly stage: StageComponent;
   readonly host: HTMLElement;
   readonly game: GameService;
   readonly fake: FakePhaserCanvas;
@@ -68,6 +70,7 @@ async function renderStage(
   await TestBed.inject(ViewKitService).arrived;
   await fixture.whenStable();
   return {
+    stage: fixture.componentInstance,
     host,
     game: TestBed.inject(GameService),
     fake: TestBed.inject(FakePhaserCanvas),
@@ -136,8 +139,35 @@ describe("StageComponent", () => {
     expect(fuzzball()).toHaveFocus();
   });
 
+  it("finds no point in the fuzzball's units until the canvas is measured", async () => {
+    const { stage } = await renderStage("unmeasured");
+
+    expect(stage.fuzzballPointAt(100, 300)).toBeUndefined();
+  });
+
   describe("on a canvas measured", () => {
     watchResizes();
+
+    it("finds a point of the page in the fuzzball's units, as a thing put on from there flies from", async () => {
+      const { stage, host } = await renderStage();
+      vi.spyOn(host, "getBoundingClientRect").mockReturnValue(
+        new DOMRect(12, 140, ROOM.width, ROOM.height),
+      );
+
+      expect(stage.fuzzballPointAt(100, 300)).toEqual(
+        fuzzballPoint(laidOut(), 88, 160, false),
+      );
+    });
+
+    it("finds a point of the page in the units of the fuzzball on its seat", async () => {
+      const { stage, game, settle } = await renderStage();
+      game.takeUp({ ...game.game(), look: lookOf({ seat: "cushion" }) });
+      await settle();
+
+      expect(stage.fuzzballPointAt(100, 300)).toEqual(
+        fuzzballPoint(laidOut(), 100, 300, true),
+      );
+    });
 
     it("shows the stage on a canvas that hears no keys, mouse or fingers", async () => {
       const { fake } = await renderStage();

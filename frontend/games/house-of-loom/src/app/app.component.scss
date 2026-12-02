@@ -9,10 +9,28 @@
 // the design's phone has it, its stitch clearing the 3rd wish.
 $panel-upright: 124px;
 
-// How tall the shelves' room is under the stage on a screen held upright,
-// as the design's phone has it: the tabs, a row of parts and 2 rows of
-// tiles.
-$shelves-upright: 296px;
+// How tall the shelves are over their tiles and their arrows on a screen
+// held upright: the tabs, a row of parts, 2 rows of swatches, and the
+// arrows and dots under the tiles, with the gaps between.
+$shelves-over: 260px;
+
+// A tile's side on a screen held upright: 4 across the room's width, and
+// 100px at the most, as the shelves lay them.
+$upright-tile: min(
+  100px,
+  calc((100cqw - 2 * var(--fz-space-3) - 3 * var(--fz-space-2)) / 4)
+);
+
+// How tall the shelves are under the stage on a screen held upright: a row
+// of tiles, and 2, as the design's phone has them, only where the screen
+// is tall enough to leave the stage 300px or so beside them. The design's
+// phone, 844px tall, isn't: its shelf of 2 rows is 110px taller than the
+// sketch's, with 44px rows of swatches and parts, and arrows to page by.
+$shelves-upright: calc($shelves-over + $upright-tile);
+$shelves-tall: calc($shelves-over + 2 * $upright-tile + var(--fz-space-2));
+
+// How tall the room the game is played in must be for 2 rows of tiles.
+$tall-enough: 920px;
 
 // The columns beside one another on a screen wider than it is tall, in the
 // shares of the design's desk: 308, 576 and 308.
@@ -44,8 +62,19 @@ $desk-columns: minmax(0, 308fr) minmax(0, 576fr) minmax(0, 308fr);
   grid-area: on-stage;
 }
 
+// Under the stage, the shelves lay a page in 4 columns at the fewest, as
+// the room for their rows is sized; beside it, in as many as keep a tile
+// 100px across.
 .shelves {
+  --least-columns: 4;
+
   grid-area: shelves;
+}
+
+@container stage (min-height: #{$tall-enough}) {
+  .room {
+    grid-template-rows: #{$panel-upright} minmax(0, 1fr) #{$shelves-tall};
+  }
 }
 
 @container stage (orientation: landscape) {
@@ -53,5 +82,9 @@ $desk-columns: minmax(0, 308fr) minmax(0, 576fr) minmax(0, 308fr);
     padding: var(--fz-space-6);
     gap: var(--fz-space-5);
     grid-template: "panel on-stage shelves" 100% / #{$desk-columns};
+  }
+
+  .shelves {
+    --least-columns: 1;
   }
 }

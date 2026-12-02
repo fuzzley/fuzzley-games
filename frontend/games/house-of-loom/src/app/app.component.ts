@@ -11,16 +11,17 @@ import { GameService } from "./play/game.service";
 import { SavedGameService } from "./play/saved_game.service";
 import { SettingsService } from "./play/settings.service";
 import { StagePaletteService } from "./play/stage_palette.service";
+import { ShelvesComponent, type TileAt } from "./shelves/shelves.component";
 import { StageComponent } from "./stage/stage.component";
 import { stageTapOf } from "./stage/stage_keys";
 
 /**
- * Shows the game: the top panel and the stage on the cloth of the page,
- * sewn in the thread of the fuzzball's dye, and the bar with Liana's mark
- * and the game's name, beside what the page holds from the start, the live
- * region that says what happens, the question asked before something is
- * lost, and the Report a bug dialog. The stage's keys play wherever the
- * focus is in the room the game is played in.
+ * Shows the game: the top panel, the stage and the shelves on the cloth
+ * of the page, sewn in the thread of the fuzzball's dye, and the bar with
+ * Liana's mark and the game's name, beside what the page holds from the
+ * start, the live region that says what happens, the question asked before
+ * something is lost, and the Report a bug dialog. The stage's keys play
+ * wherever the focus is in the room the game is played in.
  */
 @Component({
   selector: "app-root",
@@ -32,6 +33,7 @@ import { stageTapOf } from "./stage/stage_keys";
     FeltClothDirective,
     PanelComponent,
     PlayRoomDirective,
+    ShelvesComponent,
     StageComponent,
   ],
   host: {
@@ -53,6 +55,7 @@ export class AppComponent {
   protected readonly settings = inject(SettingsService);
   protected readonly game = inject(GameService);
   private readonly room = viewChild.required<ElementRef<HTMLElement>>("room");
+  private readonly stage = viewChild.required(StageComponent);
 
   /** The colors the felt is sewn and padded in, the thread following the fuzzball's dye, or null while the view's parts load. */
   protected readonly felt = inject(StagePaletteService).felt;
@@ -62,6 +65,10 @@ export class AppComponent {
     // as the page starts, before anything asks for the game.
     inject(SavedGameService);
   }
+
+  /** Places a tile of the shelves on the stage, which a thing put on flies from. */
+  protected readonly tileAt: TileAt = (x, y) =>
+    this.stage().fuzzballPointAt(x, y);
 
   /** Plays the tap a key pressed in the room plays on the stage, in place of what else the key would do. */
   protected pressKey(event: KeyboardEvent): void {

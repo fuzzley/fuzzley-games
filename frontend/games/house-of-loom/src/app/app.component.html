@@ -12,8 +12,8 @@
   <div #room class="room" appFeltCloth fzPlayRoom (away)="game.lookAway()">
     <app-panel class="panel" />
     <app-stage class="on-stage" />
-    <!-- The shelves' room: under the stage upright, beside it on its side. -->
-    <div class="shelves"></div>
+    <!-- The shelves: under the stage upright, beside it on its side. -->
+    <app-shelves class="shelves" [tileAt]="tileAt" />
   </div>
 </main>
 

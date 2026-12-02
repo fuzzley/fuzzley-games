@@ -20,7 +20,12 @@ import { cssRectStyle } from "@fz/phaser/layout";
 import { type IconName, IconComponent } from "@fz/ui/icon";
 import type { HouseOfLoomSceneOptions } from "../../scene/house_of_loom_scene";
 import type { StagePictures } from "../../scene/parts";
-import { placeOf, stageLayout } from "../../view/stage/stage_layout";
+import type { At } from "../../view/moment/moment";
+import {
+  fuzzballPoint,
+  placeOf,
+  stageLayout,
+} from "../../view/stage/stage_layout";
 import {
   CORNERS,
   type Corner,
@@ -208,6 +213,19 @@ export class StageComponent {
   /** Lets Enter held down on the fuzzball step its static once, as C does, by keeping the click a repeat would make. */
   protected stepOnce(event: Event): void {
     if (event instanceof KeyboardEvent && event.repeat) event.preventDefault();
+  }
+
+  /**
+   * Returns where a point on the page, as a pointer's client coordinates
+   * give it, lies in the fuzzball's units, as a thing put on from a tile
+   * there flies from, or undefined before the canvas is measured.
+   */
+  fuzzballPointAt(clientX: number, clientY: number): At | undefined {
+    const laid = this.laidOut();
+    if (laid === null) return undefined;
+    const { left, top } = this.host.nativeElement.getBoundingClientRect();
+    const seated = this.game.game().look.seat !== undefined;
+    return fuzzballPoint(laid, clientX - left, clientY - top, seated);
   }
 
   /** Plays a corner button's tap. */

@@ -1,0 +1,47 @@
+<fz-shelf
+  [tabs]="tabs"
+  [part]="part()"
+  [tiles]="tiles()"
+  [room]="room()"
+  [pictureOf]="pictureOf"
+  (opened)="open($event)"
+  (tapped)="tap($event)"
+>
+  <!--
+    What the shelf says over its tiles, as tall whatever the part, so the
+    tiles stand in one place as the tabs change: over a part of its own,
+    the row its tab's parts take on the fur's and the scene's shelves;
+    then the part's line, or the dye in use.
+  -->
+  @let said = words();
+  <div #over class="over">
+    @if (said.title; as title) {
+      <div class="title">
+        <p class="title-words">
+          <strong>{{ title.name }}</strong>
+          @if (title.styles) {
+            &ngsp;<span class="styles">{{ title.styles }}</span>
+          }
+        </p>
+        @if (said.shake) {
+          <button
+            type="button"
+            class="fz-button fz-button-secondary shake"
+            (click)="shakeOff()"
+          >
+            <fz-icon name="shake-off" />
+            Shake off
+          </button>
+        }
+      </div>
+    }
+    <div class="under">
+      @if (said.line; as line) {
+        <p class="line">{{ line }}</p>
+      }
+      @if (said.dyeName; as dyeName) {
+        <p class="dye">{{ dyeName }}</p>
+      }
+    </div>
+  </div>
+</fz-shelf>

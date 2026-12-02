@@ -1,0 +1,172 @@
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from "@angular/core";
+import { ShelfComponent } from "@fz/dress-up/app/shelf";
+import type { PageRoom } from "@fz/dress-up/view/pages";
+import { IconComponent } from "@fz/ui/icon";
+import { DYE_NAMES } from "../../rules/catalog/dyes";
+import type { Part, Place } from "../../rules/game/game";
+import { ownedTiles } from "../../rules/visits/gifts";
+import type { At } from "../../view/moment/moment";
+import { GameService } from "../play/game.service";
+import { TILE_GAP, pageRoomOf } from "./page_room";
+import { SHELF_TABS } from "./shelf_tabs";
+import { type TileId, tapOf, tilesOf } from "./shelf_tiles";
+import { shelfWords } from "./shelf_words";
+
+/** Returns where a point on the page, as a pointer's client coordinates give it, lies in the fuzzball's units, or undefined where the stage can't say yet. */
+export type TileAt = (clientX: number, clientY: number) => At | undefined;
+
+/** How tall the shelf's arrows and dots are under its tiles, with the gap over them, in CSS px, kept for them whether they show or not. */
+const PAGER_ROOM = 48;
+
+/** The room a page has before the shelf is measured: the design's phone's. */
+const PHONE_ROOM: PageRoom = { columns: 4, rows: 1 };
+
+/** Returns the fewest columns the page lays the shelf's tiles in, as its `--least-columns` says, or 1 where it says none. */
+function leastColumnsOf(element: HTMLElement): number {
+  const least = Number.parseInt(
+    getComputedStyle(element).getPropertyValue("--least-columns"),
+    10,
+  );
+  return Number.isNaN(least) ? 1 : least;
+}
+
+/** Returns the part open in the dressing room, or the hats', where a game begins, while the player is elsewhere. */
+function partOf(place: Place): Part {
+  return place.kind === "dressingRoom" ? place.part : "hat";
+}
+
+/**
+ * Shows the dressing room's shelves (`<fz-shelf>`): the 7 tabs, the open
+ * one's parts, and the open part's tiles a page at a time, each worn or
+ * locked as the game has it, as many to a page as the room the page gives
+ * them fits, in the columns its `--least-columns` asks for at the fewest;
+ * and over the tiles, what the shelf has on, or the part's line, and Shake
+ * off on the clingers' shelf.
+ *
+ * A tab or a part opens its shelf through the game, and a tile plays its
+ * tap there, a locked one too, for the game to refuse; a thing put on
+ * flies from its tile, which `tileAt` places on the stage.
+ */
+@Component({
+  selector: "app-shelves",
+  imports: [IconComponent, ShelfComponent],
+  templateUrl: "./shelves.component.html",
+  styleUrl: "./shelves.component.scss",
+})
+export class ShelvesComponent {
+  private readonly game = inject(GameService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly over = viewChild.required<ElementRef<HTMLElement>>("over");
+
+  /** Places a point on the page on the stage, in the fuzzball's units, which a thing put on flies from. */
+  readonly tileAt = input<TileAt>(() => undefined);
+
+  protected readonly tabs = SHELF_TABS;
+
+  /** The part whose shelf is open. */
+  protected readonly part = computed(() => partOf(this.game.game().place));
+
+  /** The stars each visit has given, which change only as a visit gives one. */
+  private readonly stars = computed(() => this.game.game().progress.stars);
+
+  /** What the player owns to dress with, worked out again only as the stars change. */
+  private readonly owned = computed(() => ownedTiles(this.stars()));
+
+  /** The open part's tiles. */
+  protected readonly tiles = computed(() => {
+    const { look, visit } = this.game.game();
+    return tilesOf(this.part(), {
+      look,
+      owned: this.owned(),
+      marked: visit !== undefined,
+    });
+  });
+
+  /** What the shelf says over its tiles, and the dye in use's name. */
+  protected readonly words = computed(() => {
+    const words = shelfWords(this.part(), this.game.game().look);
+    return {
+      ...words,
+      dyeName: words.dye === null ? null : DYE_NAMES[words.dye],
+    };
+  });
+
+  /** The room a page has for its tiles, as the shelf was last measured. */
+  protected readonly room = signal<PageRoom>(PHONE_ROOM);
+
+  /** Returns no tile's picture, until they are drawn. */
+  protected readonly pictureOf = (_id: TileId): string | undefined => undefined;
+
+  /** The middle of the last button pressed in the shelf, on the page, which a thing put on flies from. */
+  private pressedAt: readonly [x: number, y: number] | null = null;
+
+  constructor() {
+    const element = this.host.nativeElement;
+    // Heard on its way down, before the tile's own click emits its tap.
+    const notePress = (event: Event): void => {
+      const button =
+        event.target instanceof Element ? event.target.closest("button") : null;
+      const box = button?.getBoundingClientRect();
+      this.pressedAt =
+        box === undefined
+          ? null
+          : [box.left + box.width / 2, box.top + box.height / 2];
+    };
+    element.addEventListener("click", notePress, { capture: true });
+    const resized = new ResizeObserver(() => {
+      this.measure();
+    });
+    afterNextRender(() => {
+      resized.observe(element);
+    });
+    inject(DestroyRef).onDestroy(() => {
+      resized.disconnect();
+      element.removeEventListener("click", notePress, { capture: true });
+    });
+  }
+
+  /** Opens the part a tab or a part's own tab asks for. */
+  protected open(part: Part): void {
+    this.game.play({ kind: "shelf", part });
+  }
+
+  /** Plays a tile's tap, from where it lies on the stage. */
+  protected tap(id: TileId | null): void {
+    const pressed = this.pressedAt;
+    this.pressedAt = null;
+    const at = pressed === null ? undefined : this.tileAt()(...pressed);
+    this.game.play(tapOf(id), at);
+  }
+
+  /** Shakes every clinger off. */
+  protected shakeOff(): void {
+    this.game.play({ kind: "shake" });
+  }
+
+  /** Works out the room a page has from the room the shelf has under what it says over its tiles. */
+  private measure(): void {
+    const element = this.host.nativeElement;
+    const shelf = element.getBoundingClientRect();
+    const over = this.over().nativeElement.getBoundingClientRect();
+    const top = over.bottom - shelf.top + TILE_GAP;
+    const room = pageRoomOf(
+      shelf.width,
+      shelf.height - top - PAGER_ROOM,
+      leastColumnsOf(element),
+    );
+    const was = this.room();
+    if (room.columns !== was.columns || room.rows !== was.rows) {
+      this.room.set(room);
+    }
+  }
+}

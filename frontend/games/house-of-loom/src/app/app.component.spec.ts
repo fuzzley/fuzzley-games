@@ -9,6 +9,7 @@ import {
 import { NOW } from "@fz/game-ui/stopwatch";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
+import { watchResizes } from "@fz/phaser/testing";
 import { paintRoles } from "@fz/style/testing";
 import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
@@ -67,6 +68,8 @@ function standInPictureLinks(): void {
 }
 
 describe("AppComponent", () => {
+  watchResizes();
+
   it("names the game in the page's one heading, in the bar", async () => {
     await renderApp();
 
@@ -94,6 +97,27 @@ describe("AppComponent", () => {
       paddedMain: own("--padded-main"),
       weave: own("--weave"),
     }).toEqual(TestBed.inject(StagePaletteService).felt());
+  });
+
+  it("stands the shelves on the page, the hats' open as a game begins", async () => {
+    await renderApp();
+
+    expect(screen.getByRole("tab", { name: "Hats" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
+  it("puts a thing on at its tile in the shelves", async () => {
+    await renderApp();
+
+    await userEvent.click(
+      within(screen.getByRole("grid")).getByRole("button", { name: "Beanie" }),
+    );
+
+    expect(TestBed.inject(GameService).game().look.hat).toEqual({
+      id: "beanie",
+    });
   });
 
   describe("the stage's keys", () => {
