@@ -25,6 +25,7 @@ import {
   isClung,
 } from "../rules/look/look";
 import type { ArtPalette } from "../view/art/art_palette";
+import { backdropBehind } from "../view/art/backdrops";
 import type { ThingDrawing } from "../view/art/drawing";
 import { SPARK_PLACES, sparkStrength, sparks } from "../view/art/sparks";
 import type { ThingArtId } from "../view/art/things";
@@ -51,7 +52,7 @@ export interface RoomPictures {
   readonly catalog: Readonly<Record<RoomThingId, { readonly dye: DyeId }>>;
 }
 
-/** Describes the drawings the stage shows: the wardrobe's, and the house's once they have loaded, or none before. */
+/** Describes the drawings the stage shows what is worn and a room's things in: the wardrobe's, and the house's once they have loaded, or none before; a backdrop is drawn as the view's `backdropBehind()` has it. */
 export interface StagePictures {
   readonly things: Readonly<Record<ThingArtId, ThingDrawing>>;
   readonly rooms: RoomPictures | undefined;
@@ -288,13 +289,13 @@ export class LookParts {
     this.drawFlying(shown, frame, textures);
   }
 
-  /** Draws the backdrop of the wardrobe's, in the fur's dye, or the room the stage shows, its things in their spots back to front. */
+  /** Draws the backdrop of the wardrobe's behind the fur's dye, as `backdropBehind()` has it, or the room the stage shows, its things in their spots back to front. */
   private drawBehind(
     shown: Readonly<PartsShown>,
     frame: Readonly<MomentFrame>,
     textures: PartTextures,
   ): void {
-    const { look, behind, palette, pictures, stageScale } = shown;
+    const { look, behind, palette, stageScale } = shown;
     if (typeof behind !== "string") {
       this.backdrop.hide();
       for (const spot of SPOT_IDS) {
@@ -304,13 +305,12 @@ export class LookParts {
     }
     for (const spot of SPOT_IDS) this.spots[spot].hide();
     if (this.backdrop.needs(look, palette, stageScale, textures)) {
-      const drawing = pictures.things[`backdrop:${behind}`];
       this.backdrop.paintedAs(
         textures.paint(
           `backdrop:${behind}:${look.dye}`,
           palette,
           stageScale,
-          () => drawing.draw(palette.dyes[look.dye], palette),
+          () => backdropBehind(behind, palette, palette.dyes[look.dye].main),
         ),
         look,
         palette,

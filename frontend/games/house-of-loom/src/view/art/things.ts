@@ -1,5 +1,6 @@
 // The wardrobe's drawings by its things' ids: each thing worn, each cut
-// and each backdrop, as a tile shows it and the stage draws it.
+// and each backdrop, as a tile shows it, and each thing worn as the stage
+// draws it too.
 
 import type { BackdropId } from "../../rules/catalog/backdrops";
 import type { CutId } from "../../rules/catalog/cuts";

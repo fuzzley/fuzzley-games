@@ -1,5 +1,9 @@
 import { itemAt } from "@fz/core/records";
+import { paintCommands } from "@fz/phaser/paint";
+import { ORIGIN, type PaintCommand, rect, ring } from "@fz/phaser/shapes";
+import { canvasTexture } from "@fz/phaser/testing";
 import { GameObjects } from "phaser";
+import { BACKDROP_IDS } from "../rules/catalog/backdrops";
 import { BARE, type Worn } from "../rules/look/look";
 import {
   PICTURES,
@@ -13,6 +17,7 @@ import {
 } from "../testing/scene_shell";
 import { designPalette } from "../testing/design_palette";
 import { decorOf } from "../testing/rooms";
+import { BACKDROPS, plainColors } from "../view/art/backdrops";
 import { THING_ART } from "../view/art/things";
 import { ROOM_ART } from "../view/art/room/room_art";
 import { FEEL } from "../view/moment/feel";
@@ -66,6 +71,39 @@ function landsAt(
   return [point.x, point.y];
 }
 
+/** Describes the fill and the stroke a context was last handed to paint in. */
+interface Inks {
+  readonly fill: unknown;
+  readonly stroke: unknown;
+}
+
+/** Returns the fill and the stroke a context was last handed to paint in. */
+function inksOf(context: CanvasRenderingContext2D): Inks {
+  return { fill: context.fillStyle, stroke: context.strokeStyle };
+}
+
+/** Returns the fill and the stroke the last of some commands paint in, painted on a canvas of their own. */
+function paintedInks(commands: readonly PaintCommand[]): Inks {
+  const context = document.createElement("canvas").getContext("2d");
+  if (context === null) throw new Error("A canvas gives no 2D context.");
+  paintCommands(context, commands);
+  return inksOf(context);
+}
+
+/** Returns a fill and a stroke as a context is handed them to paint in. */
+function inks(fill: number, stroke: number): Inks {
+  return paintedInks([
+    rect({ x: 0, y: 0, width: 1, height: 1 }, { color: fill }),
+    ring(ORIGIN, 1, { color: stroke, width: 1 }),
+  ]);
+}
+
+/** Returns the fill and the stroke a stage's backdrop was last painted in: for the Plain backdrop, its floor and its seam. */
+function backdropInks(stage: Stage): Inks {
+  const { key } = onlyIn(stage, "behind").texture;
+  return inksOf(canvasTexture(stage.run.scene, key).getContext());
+}
+
 /** Returns the one image a layer of a stage shows. */
 function onlyIn(stage: Stage, layer: StageLayer): GameObjects.Image {
   const [image, ...more] = shownIn(stage, layer);
@@ -85,6 +123,60 @@ describe("the look's parts", () => {
         onlyIn(stage, "behind").x,
       ]).toEqual([1, 0]);
     });
+
+    it("are the Plain backdrop a tone deeper behind pale fur in a light palette, in the view's colors", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = lookOn({ dye: "cotton" });
+      });
+
+      const { colors } = stage.shell;
+      const deeper = plainColors(colors, colors.dyes.cotton.main);
+      expect({
+        deeper: deeper.wall !== colors.well,
+        inks: backdropInks(stage),
+      }).toEqual({
+        deeper: true,
+        inks: inks(deeper.floor, deeper.seam),
+      });
+    });
+
+    it("are the Plain backdrop as its tile shows it behind fur that stands out from it", async () => {
+      const stage = await startStage();
+
+      const { colors } = stage.shell;
+      const plain = plainColors(colors);
+      expect({
+        stands: plainColors(colors, colors.dyes[BARE.dye].main).wall,
+        inks: backdropInks(stage),
+      }).toEqual({
+        stands: colors.well,
+        inks: inks(plain.floor, plain.seam),
+      });
+    });
+
+    it("are the Plain backdrop painted again a tone deeper as the fur is dyed pale", async () => {
+      const stage = await startStage();
+
+      stage.shell.shown = lookOn({ dye: "cotton" });
+      stage.run.advance(16);
+
+      const { colors } = stage.shell;
+      const deeper = plainColors(colors, colors.dyes.cotton.main);
+      expect(backdropInks(stage)).toEqual(inks(deeper.floor, deeper.seam));
+    });
+
+    it.each(BACKDROP_IDS.filter((id) => id !== "plain"))(
+      "are the %s backdrop as its tile shows it, behind pale fur too",
+      async (backdrop) => {
+        const stage = await startStage((shell) => {
+          shell.shown = lookOn({ backdrop, dye: "cotton" });
+        });
+
+        expect(backdropInks(stage)).toEqual(
+          paintedInks(BACKDROPS[backdrop](stage.shell.colors)),
+        );
+      },
+    );
 
     it("are a room's things in their spots as the fuzzball stands small in it, the backdrop hidden", async () => {
       const stage = await startStage((shell) => {
