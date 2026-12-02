@@ -1,4 +1,4 @@
-import { type Wishes, eachWish, judged, wishTurn } from "./wishes";
+import { MOST_STARS, type Wishes, eachWish, judged, wishTurn } from "./wishes";
 
 /** A kind of wish a made-up visitor makes of a cake: something on top, nothing berry, a candle lit. */
 type CakeWishKind = "topper" | "noBerry" | "lit";
@@ -29,6 +29,12 @@ describe("judged", () => {
       expect(judged(granted)).toStrictEqual({ granted, stars });
     },
   );
+});
+
+describe("MOST_STARS", () => {
+  it("is the stars a visit gives with every wish granted", () => {
+    expect(judged([true, true, true]).stars).toBe(MOST_STARS);
+  });
 });
 
 describe("wishTurn", () => {

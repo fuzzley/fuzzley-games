@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from "@angular/core";
 import { DialogComponent } from "@fz/ui/dialog";
 import { IconComponent, type IconName } from "@fz/ui/icon";
-import type { Stars } from "../../rules/wishes";
+import { MOST_STARS, type Stars } from "../../rules/wishes";
 import type { CardButton } from "./card_button";
 
 /** Describes a visit as the visits card offers it: its id, its number, its stars, and whether it may be chosen. */
@@ -54,9 +54,6 @@ interface ShownSet<V extends string> {
   readonly headingId: string;
   readonly tiles: readonly ShownTile<V>[];
 }
-
-/** The most stars a visit gives, one for each of its wishes. */
-const MOST_STARS = 3;
 
 /** Tells one card's ids apart from another's on the same page. */
 let nextCard = 0;

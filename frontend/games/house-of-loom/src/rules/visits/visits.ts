@@ -10,9 +10,12 @@ import { type Visit, type VisitKey, keyOf } from "./visit";
 /** Describes a visit in its list: a request among the requests, or a guest among the guests. */
 export type VisitEntry = RequestEntry | GuestEntry;
 
+/** Every visit in its list: the requests, then the guests. */
+export const VISITS: readonly VisitEntry[] = [...REQUESTS, ...GUESTS];
+
 /** Every visit in its list, by its key. */
 const ENTRIES: ReadonlyMap<VisitKey, VisitEntry> = new Map(
-  [...REQUESTS, ...GUESTS].map((entry) => [keyOf(entry.data), entry]),
+  VISITS.map((entry) => [keyOf(entry.data), entry]),
 );
 
 /** Returns a visit in its list by its key, or none for a key the game has no visit of, as one kept before its file changed may be. */

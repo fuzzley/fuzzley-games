@@ -2,7 +2,13 @@ import { itemAt } from "@fz/core/records";
 import type { Progress } from "../game/game";
 import { GUESTS } from "./guests";
 import { REQUESTS } from "./requests";
-import { type VisitEntry, isVisitOpen, starsOf, visitEntry } from "./visits";
+import {
+  VISITS,
+  type VisitEntry,
+  isVisitOpen,
+  starsOf,
+  visitEntry,
+} from "./visits";
 
 /** Returns a request in its list by its number, from 1. */
 function request(number: number): VisitEntry {
@@ -13,6 +19,12 @@ function request(number: number): VisitEntry {
 function guest(number: number): VisitEntry {
   return itemAt(GUESTS, number - 1);
 }
+
+describe("VISITS", () => {
+  it("are the requests, then the guests", () => {
+    expect(VISITS).toEqual([...REQUESTS, ...GUESTS]);
+  });
+});
 
 describe("visitEntry", () => {
   it.each([

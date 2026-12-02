@@ -31,6 +31,9 @@ export interface WishTurn {
   readonly minded: boolean;
 }
 
+/** The most stars a visit gives, one for each of its wishes. */
+export const MOST_STARS = 3 satisfies Stars;
+
 /** The stars a visit gives for how many of its wishes are granted, from none to all 3. */
 const STARS = [0, 1, 2, 3] as const satisfies readonly Stars[];
 
