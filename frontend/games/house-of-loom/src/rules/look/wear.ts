@@ -2,7 +2,8 @@
 // on, swapped or taken off, a slot emptied, a clinger stuck in the next
 // place or every one of its kind taken off, every clinger shaken off, and
 // a swatch's dye on what the open shelf has on. Each is @fz/dress-up's
-// rule over the wardrobe.
+// rule over the wardrobe, but a swatch on the pattern's shelf, which is
+// the fur's own.
 
 import {
   type SlotChanged,
@@ -16,6 +17,7 @@ import type { DyeId } from "../catalog/dyes";
 import type { WornSlot } from "../catalog/slots";
 import { type ThingId, WARDROBE } from "../catalog/wardrobe";
 import type { Part } from "../game/game";
+import { dyeSecond } from "./fur";
 import { CLING_SPOTS, type Look, type Worn } from "./look";
 import { type Restyled, refused } from "./restyled";
 
@@ -60,8 +62,9 @@ export function shakeOffAll(look: Look): Restyled | null {
 
 /**
  * Returns a look with a swatch's dye on what the open shelf has on: the
- * thing worn in its slot, or the clinger stuck last, or null where the
- * shelf has nothing on, shows that dye already or dyes nothing.
+ * thing worn in its slot, the clinger stuck last, or the pattern's second
+ * dye, or null where the shelf has nothing on, shows that dye already or
+ * dyes nothing.
  */
 export function swatch(look: Look, part: Part, dye: DyeId): Restyled | null {
   switch (part) {
@@ -85,9 +88,10 @@ export function swatch(look: Look, part: Part, dye: DyeId): Restyled | null {
         change: { kind: "dye", part, was: dyed.was, is: dyed.is },
       };
     }
+    case "pattern":
+      return dyeSecond(look, dye);
     case "cut":
     case "dye":
-    case "pattern":
     case "charge":
     case "backdrop":
       return null;

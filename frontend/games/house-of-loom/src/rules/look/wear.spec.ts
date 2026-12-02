@@ -197,7 +197,16 @@ describe("swatch", () => {
     expect(swatch(lookOf({}), "clingers", "violet")).toBeNull();
   });
 
-  it.each(["cut", "dye", "pattern", "charge", "backdrop"] as const)(
+  it("dyes the pattern's second dye on the pattern's shelf", () => {
+    const look = lookOf({ pattern: "spots" });
+
+    expect(swatch(look, "pattern", "pink")).toEqual({
+      look: lookOf({ pattern: "spots", second: "pink" }),
+      change: { kind: "dye", part: "second", was: "cotton", is: "pink" },
+    });
+  });
+
+  it.each(["cut", "dye", "charge", "backdrop"] as const)(
     "dyes nothing on the %s shelf",
     (part) => {
       expect(swatch(lookOf({ hat: "crown" }), part, "teal")).toBeNull();

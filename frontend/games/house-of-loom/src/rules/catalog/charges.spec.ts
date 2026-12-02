@@ -1,5 +1,11 @@
 import { designModule, designPart, idsIn } from "../../testing/design_files";
-import { CHARGES, CHARGE_WORDS, type Charge, isCharge } from "./charges";
+import {
+  CHARGES,
+  CHARGE_LEVELS,
+  CHARGE_WORDS,
+  type Charge,
+  isCharge,
+} from "./charges";
 
 describe("CHARGES", () => {
   it("lists the design's 4 charges, from Sleek to Frizzy", () => {
@@ -12,6 +18,12 @@ describe("CHARGES", () => {
     expectTypeOf<`${Charge}`>().toEqualTypeOf<
       Exclude<keyof typeof CHARGES, keyof (readonly unknown[])>
     >();
+  });
+});
+
+describe("CHARGE_LEVELS", () => {
+  it("lists each charge's place among the charges, from Sleek to Frizzy", () => {
+    expect(CHARGE_LEVELS).toEqual(CHARGES.map((_, place) => place));
   });
 });
 

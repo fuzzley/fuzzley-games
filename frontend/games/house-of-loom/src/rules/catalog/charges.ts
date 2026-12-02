@@ -1,5 +1,7 @@
 // The 4 charges of static, from fur brushed flat to fur on end.
 
+import { isOneOf } from "@fz/core/records";
+
 /** Every charge, from Sleek, a look's charge 0, to Frizzy, its charge 3. */
 export const CHARGES = [
   "sleek",
@@ -36,15 +38,13 @@ export const CHARGE_WORDS = {
   },
 } as const satisfies Readonly<Record<ChargeName, ChargeWords>>;
 
+/** Every charge a look takes, by its place in {@link CHARGES}, from Sleek to Frizzy. */
+export const CHARGE_LEVELS = [0, 1, 2, 3] as const satisfies readonly number[];
+
 /** A look's charge of static: its charge's place in {@link CHARGES}. */
-export type Charge = 0 | 1 | 2 | 3;
+export type Charge = (typeof CHARGE_LEVELS)[number];
 
 /** Returns whether a value is a look's charge: a whole number from 0 to 3. */
 export function isCharge(value: unknown): value is Charge {
-  return (
-    typeof value === "number" &&
-    Number.isInteger(value) &&
-    value >= 0 &&
-    value < CHARGES.length
-  );
+  return isOneOf(value, CHARGE_LEVELS);
 }
