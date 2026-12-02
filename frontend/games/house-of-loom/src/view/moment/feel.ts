@@ -117,6 +117,56 @@ export interface FeelTuning {
   readonly dislikeTurn: number;
   /** How long a whole swing of its shake takes. */
   readonly dislikeSwingMs: number;
+  /** How far the fuzzball squashes as it crouches for Done, as a share of its height. */
+  readonly crouchSquash: number;
+  /** How far it trembles as it crouches, as a share of its height. */
+  readonly crouchTremble: number;
+  /** How long its trembling takes to turn a radian. */
+  readonly crouchTrembleRadianMs: number;
+  /** How far it stretches as it jumps, as a share of its height, which rises and falls back. */
+  readonly jumpStretch: number;
+  /** How far it squashes as it lands from its jump, as a share of its height, which a wobble eases. */
+  readonly jumpLandSquash: number;
+  /** How long it wobbles as it lands. */
+  readonly jumpLandMs: number;
+  /** The seed the fluff flung from it as it jumps is scattered from. */
+  readonly doneFluffSeed: number;
+  /** How far below its middle the fluff flies from. */
+  readonly doneFluffY: number;
+  /** How many tufts fly with no star given. */
+  readonly doneFluff: number;
+  /** How many more fly for each star. */
+  readonly doneFluffPerStar: number;
+  /** How fast they fly, in units a second. */
+  readonly doneFluffSpeed: number;
+  /** How long they take to fall and fade. */
+  readonly doneFluffMs: number;
+  /** How far up they are flung as well. */
+  readonly doneFluffRise: number;
+  /** How long after the first the second burst of fluff flies as it jumps. */
+  readonly doneLateFluffAfterMs: number;
+  /** The seed the second burst is scattered from. */
+  readonly doneLateFluffSeed: number;
+  /** How far below its middle the second burst flies from. */
+  readonly doneLateFluffY: number;
+  /** How many tufts the second burst holds with no star given. */
+  readonly doneLateFluff: number;
+  /** How many more it holds for each star. */
+  readonly doneLateFluffPerStar: number;
+  /** How fast they fly, in units a second. */
+  readonly doneLateFluffSpeed: number;
+  /** How long they take to fall and fade. */
+  readonly doneLateFluffMs: number;
+  /** How far up they are flung as well. */
+  readonly doneLateFluffRise: number;
+  /** How long after each star is due to light its sound plays, which lights it. */
+  readonly starSoundAfterMs: number;
+  /** How long after the last star is due the loom clacks, where a gift is woven. */
+  readonly loomAfterMs: number;
+  /** How long after the loom clacks the gift shows. */
+  readonly giftAfterLoomMs: number;
+  /** How long after the last star is due the fuzzball stays happy. */
+  readonly doneHappyAfterStarsMs: number;
   /** How long a fuzzball at rest takes to breathe in and out. */
   readonly breathMs: number;
   /** How far apart a fuzzball at rest blinks. */
@@ -542,6 +592,31 @@ export const FEEL: FeelTuning = {
   mindAfterMs: 120,
   dislikeTurn: 7,
   dislikeSwingMs: 180,
+  crouchSquash: 0.08,
+  crouchTremble: 0.006,
+  crouchTrembleRadianMs: 14,
+  jumpStretch: 0.06,
+  jumpLandSquash: 0.1,
+  jumpLandMs: 320,
+  doneFluffSeed: 77,
+  doneFluffY: 40,
+  doneFluff: 8,
+  doneFluffPerStar: 5,
+  doneFluffSpeed: 150,
+  doneFluffMs: 900,
+  doneFluffRise: 60,
+  doneLateFluffAfterMs: 60,
+  doneLateFluffSeed: 91,
+  doneLateFluffY: 20,
+  doneLateFluff: 6,
+  doneLateFluffPerStar: 3,
+  doneLateFluffSpeed: 110,
+  doneLateFluffMs: 800,
+  doneLateFluffRise: 90,
+  starSoundAfterMs: 120,
+  loomAfterMs: 260,
+  giftAfterLoomMs: 620,
+  doneHappyAfterStarsMs: 200,
   breathMs: 3200,
   blinkEveryMs: 4600,
   dropMs: 190,

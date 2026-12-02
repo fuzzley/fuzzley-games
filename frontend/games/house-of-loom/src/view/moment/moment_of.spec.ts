@@ -2,6 +2,7 @@ import { itemAt } from "@fz/core/records";
 import type { AllAtOnce, DyedPart } from "../../rules/game/change";
 import { lookOf } from "../../testing/looks";
 import { NO_WISHES, tapOn } from "../../testing/taps";
+import { BEACH_DAY } from "../../testing/visits";
 import { FEEL } from "./feel";
 import { MOTIONS, lessMomentOf } from "./less_motion";
 import { momentOf } from "./moment_of";
@@ -486,5 +487,26 @@ describe("momentOf", () => {
         ).toContain("wish-1");
       },
     );
+  });
+
+  describe("a visit done", () => {
+    const change = {
+      kind: "judged",
+      visit: BEACH_DAY,
+      judged: { granted: [true, true, true], stars: 3 },
+      gift: undefined,
+    } as const;
+
+    it("raises its card a while after the tap in Full motion", () => {
+      expect(momentOf(change, tapOn({}, {}), FEEL, "full").card?.fromMs).toBe(
+        FEEL.cardAfterMs,
+      );
+    });
+
+    it("shows its card at once with Less motion", () => {
+      expect(momentOf(change, tapOn({}, {}), FEEL, "less").card?.fromMs).toBe(
+        0,
+      );
+    });
   });
 });

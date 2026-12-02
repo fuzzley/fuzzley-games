@@ -17,6 +17,7 @@ import type { FeelTuning } from "./feel";
 import {
   CHANNELS,
   type At,
+  type CardShown,
   type Channel,
   type Cue,
   type Easing,
@@ -167,6 +168,7 @@ export class MomentDraft {
   private readonly cues: Cue[] = [];
   private soaking: Soak | undefined = undefined;
   private unpressing: Span | undefined = undefined;
+  private carding: CardShown | undefined = undefined;
   private restMs = 0;
 
   /** Starts a moment that shows something from the tap. */
@@ -207,6 +209,12 @@ export class MomentDraft {
   /** Stands the fur under a hat up, unpressed, from a time until another. */
   unpress(fromMs: number, untilMs: number): this {
     this.unpressing = { fromMs, untilMs };
+    return this;
+  }
+
+  /** Shows a visit's card, its stars and its gift. */
+  card(card: CardShown): this {
+    this.carding = card;
     return this;
   }
 
@@ -302,6 +310,7 @@ export class MomentDraft {
       unpressed: this.unpressing,
       effects: byStart(this.effects),
       cues: byStart(this.cues),
+      card: this.carding,
       untilMs: 0,
     };
     return { ...moment, untilMs: this.restingAt(moment) };
@@ -328,6 +337,9 @@ export class MomentDraft {
       endOf(moment.trim),
       endOf(moment.soak?.fromY ?? []),
       moment.unpressed?.untilMs ?? 0,
+      moment.card?.untilMs ?? 0,
+      ...(moment.card?.litMs ?? []),
+      moment.card?.giftMs ?? 0,
       ...moment.effects.map((effect) => effectEnd(effect, this.feel)),
       ...moment.cues.map((cue) => cue.atMs),
     );

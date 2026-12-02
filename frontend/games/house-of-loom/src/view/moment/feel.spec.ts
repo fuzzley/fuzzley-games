@@ -361,6 +361,36 @@ const DISLIKE = designPart(
 /** What the sketch's dislike() writes of the fuzzball's shake. */
 const DISLIKE_SHAKE = `tilt: ${FEEL.dislikeTurn} * Math.sin((2 * Math.PI * ms) / ${FEEL.dislikeSwingMs}) * fade,`;
 
+/** The sketch's taDa(), which plays a visit done. */
+const TA_DA = designPart(
+  "sketch/room/motion.mjs",
+  "export function taDa(",
+  "}",
+);
+
+/** What the sketch's taDa() writes of the fuzzball crouching. */
+const CROUCH = `? 1 - ${FEEL.crouchSquash} * easeOut(ms / FEEL.drumRoll) + ${FEEL.crouchTremble} * Math.sin(ms / ${FEEL.crouchTrembleRadianMs})`;
+
+/** What the sketch's taDa() writes of the fuzzball landing from its jump. */
+const JUMP_LANDS = `? 1 - ${FEEL.jumpLandSquash} * ${FEEL.landWobble} * wobble(landed / ${FEEL.jumpLandMs})`;
+
+/** What the sketch's taDa() writes of the fluff flung as the fuzzball jumps. */
+const DONE_FLUFF = `fluff(${FEEL.doneFluffSeed}, ms - FEEL.drumRoll, [0, ${FEEL.doneFluffY}], colors, {
+            count: ${FEEL.doneFluff} + stars * ${FEEL.doneFluffPerStar},
+            speed: ${FEEL.doneFluffSpeed},
+            life: ${FEEL.doneFluffMs},
+            up: ${FEEL.doneFluffRise},`;
+
+/** What the sketch's taDa() writes of the second burst of fluff. */
+const DONE_LATE_FLUFF = `fluff(${FEEL.doneLateFluffSeed}, ms - FEEL.drumRoll - ${FEEL.doneLateFluffAfterMs}, [0, ${FEEL.doneLateFluffY}], colors, {
+            count: ${FEEL.doneLateFluff} + stars * ${FEEL.doneLateFluffPerStar},
+            speed: ${FEEL.doneLateFluffSpeed},
+            life: ${FEEL.doneLateFluffMs},
+            up: ${FEEL.doneLateFluffRise},`;
+
+/** The sketch's count(), which counts a visit's stars and weaves its gift. */
+const COUNT = designPart("sketch/room/game.mjs", "function count(", "}");
+
 /** The sketch's wish(), which plays a wish granted. */
 const WISH = designPart("sketch/room/motion.mjs", "export function wish(", "}");
 
@@ -729,6 +759,43 @@ const PLAYED = {
   mindAfterMs: [CHEER, `at: landed + ${FEEL.mindAfterMs},`],
   dislikeTurn: [DISLIKE, DISLIKE_SHAKE],
   dislikeSwingMs: [DISLIKE, DISLIKE_SHAKE],
+  crouchSquash: [TA_DA, CROUCH],
+  crouchTremble: [TA_DA, CROUCH],
+  crouchTrembleRadianMs: [TA_DA, CROUCH],
+  jumpStretch: [TA_DA, `: 1 + ${FEEL.jumpStretch} * bump(jumping),`],
+  jumpLandSquash: [TA_DA, JUMP_LANDS],
+  jumpLandMs: [TA_DA, JUMP_LANDS],
+  doneFluffSeed: [TA_DA, DONE_FLUFF],
+  doneFluffY: [TA_DA, DONE_FLUFF],
+  doneFluff: [TA_DA, DONE_FLUFF],
+  doneFluffPerStar: [TA_DA, DONE_FLUFF],
+  doneFluffSpeed: [TA_DA, DONE_FLUFF],
+  doneFluffMs: [TA_DA, DONE_FLUFF],
+  doneFluffRise: [TA_DA, DONE_FLUFF],
+  doneLateFluffAfterMs: [TA_DA, DONE_LATE_FLUFF],
+  doneLateFluffSeed: [TA_DA, DONE_LATE_FLUFF],
+  doneLateFluffY: [TA_DA, DONE_LATE_FLUFF],
+  doneLateFluff: [TA_DA, DONE_LATE_FLUFF],
+  doneLateFluffPerStar: [TA_DA, DONE_LATE_FLUFF],
+  doneLateFluffSpeed: [TA_DA, DONE_LATE_FLUFF],
+  doneLateFluffMs: [TA_DA, DONE_LATE_FLUFF],
+  doneLateFluffRise: [TA_DA, DONE_LATE_FLUFF],
+  starSoundAfterMs: [
+    COUNT,
+    `at: now + counted + FEEL.starEvery * (star - 1) + ${FEEL.starSoundAfterMs},`,
+  ],
+  loomAfterMs: [
+    COUNT,
+    `const woven = now + counted + FEEL.starEvery * 3 + ${FEEL.loomAfterMs};`,
+  ],
+  giftAfterLoomMs: [
+    COUNT,
+    `{ name: "gift", at: woven + ${FEEL.giftAfterLoomMs} },`,
+  ],
+  doneHappyAfterStarsMs: [
+    COUNT,
+    `play(game, now, counted + FEEL.starEvery * 3 + ${FEEL.doneHappyAfterStarsMs}, (ms) =>`,
+  ],
   tuftSpeedFrom: [
     FLUFF,
     `speed * (${FEEL.tuftSpeedFrom} + rand() * ${FEEL.tuftSpeedSpread}),`,

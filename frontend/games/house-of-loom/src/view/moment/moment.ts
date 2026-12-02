@@ -130,6 +130,13 @@ export interface Span {
   readonly untilMs: number;
 }
 
+/** Describes a visit's card as a moment shows it: from when it starts to rise until it is up, at once where the two are one, when each star it shows lights, and when the gift woven for the visit shows on it, after the loom's clack, where the visit gives one. */
+export interface CardShown extends Span {
+  /** When each star earned lights, in their order, as its sound plays. */
+  readonly litMs: readonly number[];
+  readonly giftMs: number | undefined;
+}
+
 /** Describes a point in a fuzzball's units. */
 export type At = readonly [x: number, y: number];
 
@@ -209,6 +216,8 @@ export interface Moment {
   readonly unpressed: Span | undefined;
   readonly effects: readonly Effect[];
   readonly cues: readonly Cue[];
+  /** A visit's card, where the moment shows one, as it arrives or is done. */
+  readonly card: CardShown | undefined;
   /** When everything has come to rest. */
   readonly untilMs: number;
 }

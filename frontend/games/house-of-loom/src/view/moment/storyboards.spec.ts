@@ -5,6 +5,7 @@ import type { Worn } from "../../rules/look/look";
 import { designPart } from "../../testing/design_files";
 import { type ShortLook, type ShortWorn, lookOf } from "../../testing/looks";
 import { NO_WISHES, type TapMore, tapOn } from "../../testing/taps";
+import { BEACH_DAY, FIRST_GUEST } from "../../testing/visits";
 import type { StageAtTap } from "./build";
 import { type EffectsFrame, effectsFor, sampleEffects } from "./effects";
 import { FEEL } from "./feel";
@@ -57,9 +58,11 @@ interface ScriptTap {
   readonly written: string;
 }
 
-/** Returns the part of the design's script that writes a storyboard, each run of spaces one space. */
+/** Returns the part of the design's script that writes a storyboard, up to the next or the list's end, each run of spaces one space. */
 function scriptOf(id: string): string {
-  return designPart("mocks/stories.mjs", `    id: "${id}",`, `    id: "`)
+  const stories = designPart("mocks/stories.mjs", `    id: "${id}",`, "];");
+  const next = stories.indexOf(`    id: "`, 1);
+  return (next < 0 ? stories : stories.slice(0, next))
     .replaceAll(/\s+/g, " ")
     .trim();
 }
@@ -123,6 +126,17 @@ function sounded({ moment, ms }: Played): readonly string[] {
   return moment.cues
     .filter((cue) => cue.kind === "play" && cue.atMs <= ms)
     .map((cue) => cue.sound);
+}
+
+/** Returns how many of a visit's stars are lit on its card by a while into a moment. */
+function litStars({ moment, ms }: Played): number {
+  return (moment.card?.litMs ?? []).filter((litMs) => litMs <= ms).length;
+}
+
+/** Returns whether the gift woven shows on a visit's card by a while into a moment. */
+function giftShown({ moment, ms }: Played): boolean {
+  const giftMs = moment.card?.giftMs;
+  return giftMs !== undefined && giftMs <= ms;
 }
 
 /** Returns the thing in the air in a frame, or none. */
@@ -228,6 +242,22 @@ const SERIOUS: ShortLook = { ...NOTHING_SILLY, hat: "beanie" };
 
 /** Its look once a mustache goes on with the beanie. */
 const SILLY: ShortLook = { ...SERIOUS, face: "mustache" };
+
+/** The look Beach day is done in, as the "done" storyboard dresses it. */
+const BEACH_DONE: ShortLook = {
+  cut: "curly",
+  dye: "coral",
+  hat: "sunHat",
+  glasses: "shades",
+  backdrop: "beach",
+};
+
+/** The first guest standing in the guest room it is done with. */
+const FIRST_GUEST_STAYS: ShortLook = {
+  cut: "curly",
+  dye: "teal",
+  hat: "nightcap",
+};
 
 /** The storyboards of the dressing room, each tap and frame as the design's script has it. */
 const STORYBOARDS: readonly Story[] = [
@@ -832,6 +862,100 @@ const STORYBOARDS: readonly Story[] = [
           sounds: sounded(played),
         }),
         { mustache: undefined, over: true, sounds: ["undo"] },
+      ),
+    ],
+  },
+  {
+    id: "done",
+    taps: [
+      tap(
+        300,
+        "done",
+        {
+          kind: "judged",
+          visit: BEACH_DAY,
+          judged: { granted: [true, true, true], stars: 3 },
+          gift: BEACH_DAY.gift,
+        },
+        BEACH_DONE,
+        BEACH_DONE,
+      ),
+    ],
+    shots: [
+      shot(
+        560,
+        "A crouch.",
+        (frame) => ({ crouched: frame.body.squash < 1, face: frame.face }),
+        { crouched: true, face: "wide" },
+      ),
+      shot(
+        820,
+        "A jump, in a burst of fluff.",
+        (frame, effects) => ({
+          jumping: frame.body.y < 0,
+          fluff: effects.tuftsDrawn > 0,
+          face: frame.face,
+        }),
+        { jumping: true, fluff: true, face: "happy" },
+      ),
+      shot(
+        1500,
+        "The card rises. The stars light one at a time.",
+        (_, __, played) => ({
+          risen: (played.moment.card?.untilMs ?? Infinity) <= played.ms,
+          lit: litStars(played),
+        }),
+        // The first star lights with its sound, 80 after this frame.
+        { risen: true, lit: 0 },
+      ),
+      shot(
+        2600,
+        "A first star brings a gift.",
+        (_, __, played) => ({
+          lit: litStars(played),
+          gift: giftShown(played),
+        }),
+        // The design's mock shows the gift on the card from the start, as
+        // the sketch's count() does; its decision 35 has the loom clack
+        // first, 20 after this frame, and the gift show 620 later.
+        { lit: 3, gift: false },
+      ),
+    ],
+  },
+  {
+    id: "liana-weaves-a-gift",
+    taps: [
+      tap(
+        300,
+        "done",
+        {
+          kind: "judged",
+          visit: FIRST_GUEST,
+          judged: { granted: [true, true, true], stars: 3 },
+          gift: FIRST_GUEST.gift,
+        },
+        FIRST_GUEST_STAYS,
+        FIRST_GUEST_STAYS,
+      ),
+    ],
+    shots: [
+      shot(
+        2100,
+        "Done. The stars are counted.",
+        (_, __, played) => ({
+          lit: litStars(played),
+          gift: giftShown(played),
+        }),
+        { lit: 2, gift: false },
+      ),
+      shot(
+        3700,
+        "The loom clacks. A flower rug, from Liana.",
+        (_, __, played) => ({
+          loom: sounded(played).includes("loom"),
+          gift: giftShown(played),
+        }),
+        { loom: true, gift: true },
       ),
     ],
   },

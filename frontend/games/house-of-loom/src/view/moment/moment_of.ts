@@ -18,6 +18,7 @@ import { wearMoment } from "./dressing/wear";
 import type { FeelTuning } from "./feel";
 import { type Motion, lessMomentOf } from "./less_motion";
 import type { Moment } from "./moment";
+import { doneMoment } from "./visits/done";
 import { withWishes } from "./visits/wishes";
 
 /**
@@ -115,7 +116,8 @@ function fullMomentOf(
     case "dressedUp":
     case "moved":
     case "begin":
-    case "judged":
       return lessMomentOf(change, stage, feel);
+    case "judged":
+      return doneMoment(change, stage, feel);
   }
 }

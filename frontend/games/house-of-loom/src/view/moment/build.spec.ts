@@ -194,6 +194,39 @@ describe("MomentDraft", () => {
     expect(moment.untilMs).toBe(520);
   });
 
+  it("shows no visit's card unless told to", () => {
+    expect(new MomentDraft(PLAIN, FEEL).finish().card).toBeUndefined();
+  });
+
+  it("shows a visit's card as it is told to", () => {
+    const card = { fromMs: 900, untilMs: 1160, litMs: [1280], giftMs: 2940 };
+
+    expect(new MomentDraft(PLAIN, FEEL).card(card).finish().card).toEqual(card);
+  });
+
+  it("is over once a visit's card is up", () => {
+    const card = { fromMs: 900, untilMs: 1160, litMs: [], giftMs: undefined };
+
+    expect(new MomentDraft(PLAIN, FEEL).card(card).finish().untilMs).toBe(1160);
+  });
+
+  it("is over once the last star on a visit's card lights", () => {
+    const card = {
+      fromMs: 0,
+      untilMs: 0,
+      litMs: [1280, 1580],
+      giftMs: undefined,
+    };
+
+    expect(new MomentDraft(PLAIN, FEEL).card(card).finish().untilMs).toBe(1580);
+  });
+
+  it("is over once the gift shows on a visit's card", () => {
+    const card = { fromMs: 0, untilMs: 0, litMs: [], giftMs: 2940 };
+
+    expect(new MomentDraft(PLAIN, FEEL).card(card).finish().untilMs).toBe(2940);
+  });
+
   it("keeps playing as long as it is told to rest", () => {
     expect(new MomentDraft(PLAIN, FEEL).restsAt(900).finish().untilMs).toBe(
       900,
