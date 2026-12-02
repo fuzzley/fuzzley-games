@@ -1,5 +1,6 @@
 // The timers a visit's sheet waits on, each run at a time on its moment,
-// all cleared at once as the sheet starts again or the page ends.
+// all cleared at once as the sheet starts again, is dropped, or the page
+// ends.
 
 /** Holds the timers a visit's sheet waits on, which it clears all at once. */
 export class SheetTimers {

@@ -18,15 +18,18 @@ export const FRONT_DOOR_FAILED_WORDS =
   "The front door couldn't be loaded. Check your connection and try again.";
 
 /**
- * Loads the visits' cards on demand, a chunk of their own, as the player
- * first nears a visit: at the house card, a tap from the front door; at
- * the front door; or with a visit in play, whose cards show as it arrives
- * and as it is done. They are made once, and show as the game asks.
+ * Loads the visits' cards, a chunk of their own, the first time the player
+ * nears a visit.
+ *
+ * A visit is near at the house card, a tap from the front door; at the
+ * front door; and with a visit in play, whose cards show as it arrives and
+ * as it is done. The cards are made once, and show as the game asks.
  *
  * While they load at the front door, Esc, or another key or a press
  * outside the bar, goes back where the player came from, as Close would
- * (`goBackWhileLoading()`); the load goes on. A load that fails at the front door is said, and the player
- * goes back; the next place they near a visit from tries again.
+ * (`goBackWhileLoading()`); the load goes on. A load that fails at the
+ * front door is said, and the player goes back; the next place they near a
+ * visit from tries again.
  *
  * Must be called in an injection context: the page's component, whose end
  * the load watches.

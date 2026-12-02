@@ -136,9 +136,13 @@ export class VisitArrivalSheetComponent {
     this.arrival.update((sheet) => sheet && { ...sheet, open: false });
   }
 
-  /** Answers a tap played: a visit begun has its sheet rise as its moment has the card rise, at once where it plays none, and a game taken up has none. */
+  /**
+   * Answers a tap played: a visit begun has its sheet rise as its moment
+   * has the card rise, at once where it plays none; a visit judged, whose
+   * result takes its place, and a game taken up have none.
+   */
   private answer(played: PlayedAt | null): void {
-    if (played === null) {
+    if (played === null || played.change.kind === "judged") {
       this.timers.clear();
       this.arrival.set(null);
       return;

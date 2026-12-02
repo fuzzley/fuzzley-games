@@ -24,13 +24,14 @@ const BUTTONS: readonly CardButton<FrontDoorAction>[] = [
 const DOOR_DYE: DyeId = "teal";
 
 /**
- * Shows the front door's card (`<fz-visits-card>`, C13) while the player is
- * at the front door: "At the front door" under "36 requests and 6 guests",
- * each set of requests a row, numbered 1 to 36 through the sets, then the
- * house guests' row, numbered 1 to 6; each visit's tile its stars, locked
- * until the one before it in its list has a star, the visit in play
- * marked; and its buttons, Dressing room and Close. It is sewn in the
- * door's teal.
+ * Shows the front door's card (`<fz-visits-card>`, C13), sewn in the door's
+ * teal, while the player is at the front door.
+ *
+ * The card is "At the front door" under "36 requests and 6 guests", each
+ * set of requests a row, numbered 1 to 36 through the sets, then the house
+ * guests' row, numbered 1 to 6; each visit's tile its stars, locked until
+ * the one before it in its list has a star, the visit in play marked; and
+ * its buttons, Dressing room and Close.
  *
  * An open visit chosen begins it, a request in the dressing room and a
  * guest in the guest room, stripped for it; Dressing room goes to the

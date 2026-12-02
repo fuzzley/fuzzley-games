@@ -233,6 +233,18 @@ describe("VisitArrivalSheetComponent, as a visit arrives", () => {
     ]);
   });
 
+  it("raises no sheet where the visit is done before it rises", async () => {
+    const { game } = await renderSheets();
+    begin(game, "request:first-customer");
+    const rises = risesMs(game);
+
+    game.play({ kind: "done" });
+    TestBed.tick();
+    pass(rises);
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("raises no sheet for a visit begun before a game is taken up", async () => {
     const { game } = await renderSheets();
     begin(game, "request:first-customer");
