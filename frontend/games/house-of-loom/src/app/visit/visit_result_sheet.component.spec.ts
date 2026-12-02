@@ -1,6 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import type { Stars } from "@fz/dress-up/rules/wishes";
 import { NOW } from "@fz/game-ui/stopwatch";
+import { cssHex } from "@fz/phaser/color";
 import { paintRoles } from "@fz/style/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
@@ -15,6 +16,7 @@ import { STAGE_ROLES } from "../../view/colors/palette";
 import type { CardShown } from "../../view/moment/moment";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../play/settings.service";
+import { StagePaletteService } from "../play/stage_palette.service";
 import { ViewKitService } from "../play/view_kit.service";
 import { VisitResultSheetComponent } from "./visit_result_sheet.component";
 
@@ -29,10 +31,16 @@ function starred(stars: Stars): Progress {
   return { ...NO_PROGRESS, stars: { "request:first-customer": stars } };
 }
 
+/** Describes the result rendered: the game it shows, and its host. */
+interface RenderedResult {
+  readonly game: GameService;
+  readonly host: HTMLElement;
+}
+
 /** Renders the result on a page painted in a dark palette, the view's parts arrived, in full motion, the clock standing still, the game begun at the front door with any of it given, and time faked from then on. */
-async function renderResult(game: Partial<Game> = {}): Promise<GameService> {
+async function renderResult(game: Partial<Game> = {}): Promise<RenderedResult> {
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
-  await render(VisitResultSheetComponent, {
+  const { fixture } = await render(VisitResultSheetComponent, {
     providers: [{ provide: NOW, useValue: () => 0 }],
   });
   TestBed.inject(SettingsService).update({ lessMotion: false });
@@ -44,7 +52,8 @@ async function renderResult(game: Partial<Game> = {}): Promise<GameService> {
   });
   await TestBed.inject(ViewKitService).arrived;
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  return service;
+  TestBed.tick();
+  return { game: service, host: fixture.nativeElement as HTMLElement };
 }
 
 /** Begins a request, dresses its visitor in what is given, and presses Done, letting the page hear of it. */
@@ -96,7 +105,7 @@ function buttons(): string[] {
 
 /** Begins the first request, grants its hat and presses Done, then lets the result rise. */
 async function oneStar(): Promise<GameService> {
-  const game = await renderResult();
+  const { game } = await renderResult();
   doneIn(game, "request:first-customer", ["crown"]);
   pass(cardOf(game).fromMs);
   return game;
@@ -115,7 +124,7 @@ afterEach(() => {
 
 describe("VisitResultSheetComponent", () => {
   it("shows no result before Done's moment has the card rise", async () => {
-    const game = await renderResult();
+    const { game } = await renderResult();
 
     doneIn(game, "request:first-customer", ["crown"]);
     pass(cardOf(game).fromMs - 1);
@@ -133,7 +142,7 @@ describe("VisitResultSheetComponent", () => {
   });
 
   it("raises the result at once with Less motion", async () => {
-    const game = await renderResult();
+    const { game } = await renderResult();
     TestBed.inject(SettingsService).update({ lessMotion: true });
 
     doneIn(game, "request:first-customer", ["crown"]);
@@ -149,7 +158,7 @@ describe("VisitResultSheetComponent", () => {
   });
 
   it("lights each star as its sound plays", async () => {
-    const game = await renderResult();
+    const { game } = await renderResult();
     doneIn(game, "request:first-customer", EVERY_WISH);
     const card = cardOf(game);
 
@@ -191,7 +200,7 @@ describe("VisitResultSheetComponent", () => {
   });
 
   it("shows the gift with the visitor's thanks where every wish is granted", async () => {
-    const game = await renderResult();
+    const { game } = await renderResult();
     doneIn(game, "request:first-customer", EVERY_WISH);
 
     pass(cardOf(game).giftMs ?? Number.NaN);
@@ -204,7 +213,7 @@ describe("VisitResultSheetComponent", () => {
   });
 
   it("shows the gift as Yours where every wish is granted again", async () => {
-    const game = await renderResult({ progress: starred(1) });
+    const { game } = await renderResult({ progress: starred(1) });
     doneIn(game, "request:first-customer", EVERY_WISH);
 
     pass(cardOf(game).giftMs ?? Number.NaN);
@@ -213,7 +222,7 @@ describe("VisitResultSheetComponent", () => {
   });
 
   it("shows no gift where a request already starred has a wish not granted", async () => {
-    const game = await renderResult({ progress: starred(1) });
+    const { game } = await renderResult({ progress: starred(1) });
     doneIn(game, "request:first-customer", ["crown"]);
 
     pass(cardOf(game).untilMs);
@@ -228,7 +237,7 @@ describe("VisitResultSheetComponent", () => {
   });
 
   it("offers to keep dressing, or to choose a request, where no star is earned", async () => {
-    const game = await renderResult();
+    const { game } = await renderResult();
 
     doneIn(game, "request:first-customer", []);
     pass(cardOf(game).fromMs);
@@ -266,13 +275,22 @@ describe("VisitResultSheetComponent", () => {
   });
 
   it("goes to the front door at Choose a request", async () => {
-    const game = await renderResult();
+    const { game } = await renderResult();
     doneIn(game, "request:first-customer", []);
     pass(cardOf(game).fromMs);
 
     await press("Choose a request");
 
     expect(game.game().place.kind).toBe("frontDoor");
+  });
+
+  it("sews the gift in Liana's berry, as the house card is sewn", async () => {
+    const { host } = await renderResult();
+
+    const kit = await TestBed.inject(ViewKitService).arrived;
+    const palette = TestBed.inject(StagePaletteService).paletteOf(kit)();
+    const berry = kit.HOUSE_CARD.thread(palette).stitch;
+    expect(host.style.getPropertyValue("--fz-gift-stitch")).toBe(cssHex(berry));
   });
 
   it("drops the result as a visit is begun, even the same one again", async () => {

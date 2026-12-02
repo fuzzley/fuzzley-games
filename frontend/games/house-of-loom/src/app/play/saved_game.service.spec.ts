@@ -4,7 +4,9 @@ import { gameBegun } from "../../rules/game/act";
 import type { Game, Progress } from "../../rules/game/game";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import { lookWords } from "../../rules/look/look_words";
+import { NO_PROGRESS } from "../../rules/visits/progress";
 import G1 from "../../testing/kept/G1.json";
+import G2 from "../../testing/kept/G2.json";
 import { lookOf } from "../../testing/looks";
 import { GameService } from "./game.service";
 import { SavedGameService } from "./saved_game.service";
@@ -45,6 +47,15 @@ function keeping(entries: Readonly<Record<string, unknown>>): MemoryStorage {
 /** Returns what a store holds under a key, or null for nothing. */
 function kept(storage: MemoryStorage, key: string): unknown {
   return JSON.parse(storage.getItem(key) ?? "null");
+}
+
+/** Returns a store holding each entry exactly as a live build's `localStorage` held it. */
+function keptBy(entries: Readonly<Record<string, string>>): MemoryStorage {
+  const storage = new MemoryStorage();
+  for (const [key, value] of Object.entries(entries)) {
+    storage.setItem(key, value);
+  }
+  return storage;
 }
 
 /** Returns the game as the page opens, its saved game taken up from a store. */
@@ -138,19 +149,10 @@ describe("SavedGameService", () => {
   });
 
   describe("the game G1's live build kept", () => {
-    /** Returns a store holding each entry exactly as the live build's `localStorage` held it. */
-    function keptByG1(): MemoryStorage {
-      const storage = new MemoryStorage();
-      for (const [key, value] of Object.entries(G1.storage)) {
-        storage.setItem(key, value);
-      }
-      return storage;
-    }
-
     it("is taken up whole: the place, the look and the house", () => {
       const stored: unknown = JSON.parse(G1.storage[SAVED_GAME_KEY]);
 
-      const game = openPage(keptByG1());
+      const game = openPage(keptBy(G1.storage));
 
       const { place, look, house, visit } = game.game();
       expect({ version: 1, place, look, house }).toEqual(stored);
@@ -158,9 +160,27 @@ describe("SavedGameService", () => {
     });
 
     it("shows the fuzzball as the live build did once taken up", () => {
-      const game = openPage(keptByG1());
+      const game = openPage(keptBy(G1.storage));
 
       expect(lookWords(game.game().look)).toBe(G1.lookAfterReload);
+    });
+  });
+
+  describe("the game G2's live build kept", () => {
+    it("is taken up whole, with no progress: the place, the look dressed up in the parlor, and the house, the parlor's lamps lit, its round rug and blue sofa", () => {
+      const stored: unknown = JSON.parse(G2.storage[SAVED_GAME_KEY]);
+
+      const game = openPage(keptBy(G2.storage));
+
+      const { place, look, house, visit, progress } = game.game();
+      expect({ version: 1, place, look, house }).toEqual(stored);
+      expect([visit, progress]).toEqual([undefined, NO_PROGRESS]);
+    });
+
+    it("shows the fuzzball as the live build did once taken up", () => {
+      const game = openPage(keptBy(G2.storage));
+
+      expect(lookWords(game.game().look)).toBe(G2.lookAfterReload);
     });
   });
 });

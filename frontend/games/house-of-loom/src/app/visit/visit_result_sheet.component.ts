@@ -18,6 +18,7 @@ import type { Judged, Wishes } from "@fz/dress-up/rules/wishes";
 import type { VisitGift } from "@fz/dress-up/rules/visits";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { NOW } from "@fz/game-ui/stopwatch";
+import { cssHex } from "@fz/phaser/color";
 import { tileOf } from "../../rules/visits/gifts";
 import { type Gift, keyOf } from "../../rules/visits/visit";
 import { type VisitEntry, nextOf, visitEntry } from "../../rules/visits/visits";
@@ -72,6 +73,7 @@ interface ShownResult {
   imports: [VisitResultComponent],
   templateUrl: "./visit_result_sheet.component.html",
   styleUrl: "./visit_sheet.scss",
+  host: { "[style.--fz-gift-stitch]": "giftStitch()" },
 })
 export class VisitResultSheetComponent {
   private readonly game = inject(GameService);
@@ -83,6 +85,13 @@ export class VisitResultSheetComponent {
 
   private readonly result = signal<ResultSheet | null>(null);
   private readonly timers = new SheetTimers();
+
+  /** The thread the gift is sewn in, Liana's berry's, as the house card's, or none while the view's parts load. */
+  protected readonly giftStitch = computed(() => {
+    const kit = this.views.kit();
+    if (kit === null) return null;
+    return cssHex(kit.HOUSE_CARD.thread(this.palettes.paletteOf(kit)()).stitch);
+  });
 
   /** Where the sheet stands, beside the stage on a screen on its side. */
   protected readonly side = computed<SheetSide>(() =>

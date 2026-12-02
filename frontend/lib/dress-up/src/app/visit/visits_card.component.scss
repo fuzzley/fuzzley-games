@@ -8,6 +8,7 @@
   @include fz.dialog-card(400px);
   @include sheet.heading;
   @include sheet.stitch;
+  @include sheet.buttons;
 
   padding-inline: var(--fz-space-4);
 

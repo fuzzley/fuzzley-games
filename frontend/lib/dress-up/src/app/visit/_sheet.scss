@@ -22,22 +22,34 @@
 }
 
 /// Sews a running stitch inside a card's edge, in the color a game sets
-/// around it as `--fz-card-stitch`, and none where it sets none.
-@mixin stitch {
+/// around it as `$thread`, `--fz-card-stitch` unless given, and none where
+/// it sets none.
+@mixin stitch($thread: --fz-card-stitch) {
   // A running stitch as a game's felt patch sews one: 1.6px wide, its
   // middle 4.5px in from the edge, where an outline drawn outward from
   // 5.3px in lies.
-  outline: 1.6px dashed var(--fz-card-stitch, transparent);
+  outline: 1.6px dashed var(#{$thread}, transparent);
   outline-offset: -5.3px;
+}
+
+/// Has a card's buttons stand a finger's tap tall.
+@mixin buttons {
+  .fz-button {
+    min-height: var(--fz-tap-target);
+  }
 }
 
 /// Styles a visit's sheet, rising from the window's foot as it shows, by
 /// the `sheet-rise` that `rise` declares at the stylesheet's top level,
-/// sewn as `stitch` sews it.
+/// sewn as `stitch` sews it, its buttons as `buttons` has them.
 @mixin sheet {
   @include fz.dialog-card(350px);
   @include stitch;
+  @include buttons;
 
+  // Solid in every palette, where a dark one's card is glass: the sheet
+  // lies over the stage, not a dimmed page, which would show through it.
+  background: var(--fz-panel-raised);
   animation: sheet-rise var(--fz-duration-slow) var(--fz-ease-decelerate);
 }
 

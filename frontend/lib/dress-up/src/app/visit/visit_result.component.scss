@@ -59,8 +59,11 @@ fz-wish-chips {
 }
 
 // The gift in a well: its picture, its name over the thanks, and its mark
-// on the well's top right corner.
+// on the well's top right corner, sewn in the thread a game sets as
+// `--fz-gift-stitch`.
 .gift {
+  @include sheet.stitch(--fz-gift-stitch);
+
   position: relative;
   display: flex;
   gap: var(--fz-space-3);
