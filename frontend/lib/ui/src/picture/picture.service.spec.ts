@@ -16,6 +16,8 @@ interface FakeBrowser {
   readonly sheet?: Sheet;
   /** Whether its links download, as they do unless told not to. */
   readonly downloads?: boolean;
+  /** Whether it gives a blob a URL, as it does unless told not to. */
+  readonly urls?: boolean;
 }
 
 /**
@@ -29,11 +31,17 @@ class FakeHandoff implements PictureHandoff {
   readonly shared: ShareData[] = [];
   private readonly sheet: Sheet;
   private readonly downloadsWork: boolean;
+  private readonly urlsWork: boolean;
   private made = 0;
 
-  constructor({ sheet = "shares", downloads = true }: FakeBrowser = {}) {
+  constructor({
+    sheet = "shares",
+    downloads = true,
+    urls = true,
+  }: FakeBrowser = {}) {
     this.sheet = sheet;
     this.downloadsWork = downloads;
+    this.urlsWork = urls;
   }
 
   /** Takes pictures alone, as a sheet takes only the kinds of file it knows. */
@@ -59,6 +67,7 @@ class FakeHandoff implements PictureHandoff {
   }
 
   urlFor(blob: Blob): string {
+    if (!this.urlsWork) throw new Error("Out of memory for URLs");
     const url = `blob:http://localhost/picture-${String(++this.made)}`;
     this.held.set(url, blob);
     return url;
@@ -175,6 +184,18 @@ describe("PictureService", () => {
       const outcome = await pictures.save(PICTURE, "picture.png");
 
       expect(outcome).toBe("failed");
+    });
+
+    it("says it failed where the browser won't give the picture a URL", async () => {
+      const browser = new FakeHandoff({ urls: false });
+      const pictures = serviceOver(browser);
+
+      const outcome = await pictures.save(PICTURE, "picture.png");
+
+      expect({ outcome, downloads: browser.downloads }).toEqual({
+        outcome: "failed",
+        downloads: [],
+      });
     });
 
     it("lets go at once of the URL of a download that failed", async () => {

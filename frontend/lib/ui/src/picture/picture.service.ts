@@ -38,7 +38,8 @@ export class PictureService {
 
   /**
    * Saves a picture under a file's name through a link's download, and
-   * resolves to `saved`, or to `failed` where the browser refuses.
+   * resolves to `saved`, or to `failed` where the browser refuses to give
+   * it a URL or to download it.
    *
    * The page isn't told whether the player went on to keep the file, as a
    * browser that asks where to save it lets them cancel, so `saved` says
@@ -48,11 +49,12 @@ export class PictureService {
     blob: Blob,
     name: string,
   ): Promise<Extract<PictureOutcome, "saved" | "failed">> {
-    const url = this.handoff.urlFor(blob);
+    let url: string | undefined;
     try {
+      url = this.handoff.urlFor(blob);
       this.handoff.download(url, name);
     } catch {
-      this.handoff.letGo(url);
+      if (url !== undefined) this.handoff.letGo(url);
       return Promise.resolve("failed");
     }
     this.holdForDownload(url);
