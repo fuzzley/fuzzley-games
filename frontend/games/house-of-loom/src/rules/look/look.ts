@@ -25,8 +25,11 @@ export interface ClingSpot {
 /** Describes a clinger stuck in the fur, and where. */
 export interface Clung extends Worn, ClingSpot {}
 
-/** Where a look stands: one of the 9 backdrops, or a room of the house as `room:<id>`. */
-export type Setting = BackdropId | `room:${RoomId}`;
+/** Where a look stands in a room of the house, as `room:<id>`. */
+export type RoomSetting = `room:${RoomId}`;
+
+/** Where a look stands: one of the 9 backdrops, or a room of the house. */
+export type Setting = BackdropId | RoomSetting;
 
 /** Describes a look: its fur, a thing in each slot that holds one, its clingers and where it stands. */
 export interface Look {
@@ -68,8 +71,13 @@ export const BARE: Look = {
   backdrop: "plain",
 };
 
+/** Returns where a look stands in a room of the house, as Dress up and the backdrop's shelf name it. */
+export function roomSetting(room: RoomId): RoomSetting {
+  return `room:${room}`;
+}
+
 /** Each setting that names a room of the house, in the order the rooms are listed. */
-const ROOM_SETTINGS = ROOM_IDS.map((room) => `room:${room}` as const);
+const ROOM_SETTINGS = ROOM_IDS.map(roomSetting);
 
 /** Returns whether a value names where a look stands: a backdrop, or a room of the house as `room:<id>`. */
 export function isSetting(value: unknown): value is Setting {
@@ -77,7 +85,7 @@ export function isSetting(value: unknown): value is Setting {
 }
 
 /** Returns the room of the house a setting names. */
-export function roomOf(setting: `room:${RoomId}`): RoomId {
+export function roomOf(setting: RoomSetting): RoomId {
   return itemAt(ROOM_IDS, ROOM_SETTINGS.indexOf(setting));
 }
 

@@ -15,10 +15,10 @@ import type { Decor } from "./decor";
 import type { Redecorated } from "./redecorated";
 
 /** The share of the spots that may be bare a roll fills. */
-export const SPOTS_FILLED = 0.6;
+const SPOTS_FILLED = 0.6;
 
 /** The share of the things a roll puts in that it gives a dye drawn from the 12, the rest keeping their own. */
-export const THINGS_DYED = 0.35;
+const THINGS_DYED = 0.35;
 
 /**
  * Returns a room made over by Surprise me: each spot, back to front, rolled

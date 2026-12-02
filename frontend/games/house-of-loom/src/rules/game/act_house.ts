@@ -1,13 +1,15 @@
 // The house card's half of the game's rules: the card opened over where the
 // player is, from House in the bar; closed, back where it was opened, or
-// gone back from before it was shown; and its Dressing room gone to, which ends any visit in play and begins the
-// look's Undo afresh, as the design's act() has it. A room on the card is
-// the rooms' half's, and the front door the visits'.
+// gone back from before it was shown; and its Dressing room gone to,
+// which ends any visit in play and begins the look's Undo afresh, as the
+// design's act() has it. A room on the card is the rooms' half's, and the
+// front door the visits'.
 
+import { isKeyOf } from "@fz/core/records";
 import { stepsOf } from "@fz/core/undo";
 import type { Tapped } from "./change";
-import { type Game, type Place, UNDO_DEPTH } from "./game";
-import { DRESSING_ROOM } from "./places";
+import { type Game, UNDO_DEPTH } from "./game";
+import { dressingRoomFrom, movedTo, placeShown } from "./places";
 
 /** Describes a tap that opens, closes or leaves the house card. */
 export type HouseTap =
@@ -30,7 +32,7 @@ const HOUSE_TAPS = {
 
 /** Returns whether a tap is one that opens, closes or leaves the house card. */
 export function isHouseTap(tap: { readonly kind: string }): tap is HouseTap {
-  return Object.hasOwn(HOUSE_TAPS, tap.kind);
+  return isKeyOf(tap.kind, HOUSE_TAPS);
 }
 
 /**
@@ -46,30 +48,14 @@ export function actOnHouse(game: Game, tap: HouseTap): Tapped | null {
     return movedTo(game, { kind: "houseCard", over: place });
   }
   if (place.kind !== "houseCard") return null;
-  const over = place.over ?? DRESSING_ROOM;
+  const over = placeShown(place);
   if (tap.kind === "close") return movedTo(game, over);
   if (tap.kind === "unshown") {
     return { game: { ...game, place: over }, change: { kind: "unshown" } };
   }
-  const moved = movedTo(
-    game,
-    over.kind === "dressingRoom" ? over : DRESSING_ROOM,
+  const { undo } = game;
+  return movedTo(
+    { ...game, visit: undefined, undo: { ...undo, look: stepsOf(UNDO_DEPTH) } },
+    dressingRoomFrom(over),
   );
-  const { undo } = moved.game;
-  return {
-    ...moved,
-    game: {
-      ...moved.game,
-      visit: undefined,
-      undo: { ...undo, look: stepsOf(UNDO_DEPTH) },
-    },
-  };
-}
-
-/** Returns the player moved from where they are to another place. */
-function movedTo(game: Game, to: Place): Tapped {
-  return {
-    game: { ...game, place: to },
-    change: { kind: "moved", from: game.place, to },
-  };
 }

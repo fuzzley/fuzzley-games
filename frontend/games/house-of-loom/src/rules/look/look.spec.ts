@@ -1,6 +1,6 @@
 import { designPart } from "../../testing/design_files";
 import { ROOM_IDS } from "../catalog/rooms";
-import { BARE, CLING_SPOTS, isClung, roomOf } from "./look";
+import { BARE, CLING_SPOTS, isClung, roomOf, roomSetting } from "./look";
 
 describe("CLING_SPOTS", () => {
   it("lists the design's 8 places a clinger sticks, in the order they fill", () => {
@@ -32,6 +32,12 @@ describe("BARE", () => {
       clingers: [],
       backdrop: /backdrop: "(\w+)"/.exec(design)?.[1],
     });
+  });
+});
+
+describe("roomSetting", () => {
+  it("names a room as a look stands in it", () => {
+    expect(roomSetting("guestRoom")).toBe("room:guestRoom");
   });
 });
 

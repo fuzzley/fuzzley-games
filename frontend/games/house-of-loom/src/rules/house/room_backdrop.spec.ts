@@ -2,7 +2,7 @@ import { lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import type { House } from "./decor";
 import { NEW_HOUSE } from "./new_house";
-import { decorBehind, roomSetting } from "./room_backdrop";
+import { decorBehind } from "./room_backdrop";
 
 /** The house as a game finds it, its bath done over with a lamp lit. */
 const HOUSE: House = {
@@ -13,12 +13,6 @@ const HOUSE: House = {
     corner: { id: "floorLamp", lit: true },
   }),
 };
-
-describe("roomSetting", () => {
-  it("names a room as a look stands in it", () => {
-    expect(roomSetting("guestRoom")).toBe("room:guestRoom");
-  });
-});
 
 describe("decorBehind", () => {
   it("gives the room a look stands in, as the house has it, lamps lit", () => {

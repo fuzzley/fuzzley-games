@@ -28,7 +28,6 @@ import { answerTap, clearSpot, placeThing, tintSpot } from "../house/decorate";
 import { GUEST_ROOM, guestInPlay } from "../house/guest_room";
 import type { Redecorated } from "../house/redecorated";
 import { restartRoom } from "../house/restart";
-import { roomSetting } from "../house/room_backdrop";
 import { surpriseRoom } from "../house/surprise";
 import { undoRoom } from "../house/undo";
 import { standOn } from "../look/backdrop";
@@ -41,7 +40,7 @@ import {
   stepCharge,
 } from "../look/fur";
 import { refusedIfKept } from "../look/keeps";
-import { BARE, type Look, type Setting } from "../look/look";
+import { BARE, type Look, type Setting, roomSetting } from "../look/look";
 import { restart } from "../look/restart";
 import { type Restyled, refused } from "../look/restyled";
 import { surpriseLook } from "../look/surprise";
@@ -53,7 +52,7 @@ import { type HouseTap, actOnHouse, isHouseTap } from "./act_house";
 import { type VisitTap, actOnVisit, isVisitTap } from "./act_visits";
 import type { Tapped } from "./change";
 import { type Game, type Part, type Place, UNDO_DEPTH } from "./game";
-import { DRESSING_ROOM } from "./places";
+import { DRESSING_ROOM, movedTo } from "./places";
 
 /** Describes a tap the page sends, in the dressing room, a room, on the house card or on a visit's cards. */
 export type Tap =
@@ -346,16 +345,14 @@ type InRoom = Extract<Place, { readonly kind: "room" }>;
 function enterRoom(game: Game, room: RoomId): Tapped | null {
   const { place, undo } = game;
   if (place.kind === "room" && place.room === room) return null;
-  const to: Place = { kind: "room", room, part: "big" };
-  return {
-    game: {
+  return movedTo(
+    {
       ...game,
-      place: to,
       visit: undefined,
       undo: { ...undo, rooms: { ...undo.rooms, [room]: stepsOf(UNDO_DEPTH) } },
     },
-    change: { kind: "moved", from: place, to },
-  };
+    { kind: "room", room, part: "big" },
+  );
 }
 
 /**
