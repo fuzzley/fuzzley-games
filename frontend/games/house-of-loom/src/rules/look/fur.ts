@@ -10,8 +10,8 @@ import type { PatternId } from "../catalog/patterns";
 import type { Look } from "./look";
 import type { Restyled } from "./restyled";
 
-/** The second dye a pattern takes where it was given none. */
-const SECOND_DYE = "cotton" satisfies DyeId;
+/** The second dye a pattern takes where it was given none, which a look leaves out. */
+export const SECOND_DYE = "cotton" satisfies DyeId;
 
 /** Returns a look with its fur given a cut, or null where it has that cut already. */
 export function cutFur(look: Look, cut: CutId): Restyled | null {
