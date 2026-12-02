@@ -13,6 +13,7 @@ import { type ThingDrawing, standIn } from "./drawing";
 import { eyes } from "./eyes";
 import { CLINGER_ART } from "./wardrobe/clingers";
 import { NECK_ART } from "./wardrobe/neck";
+import { SEAT_ART } from "./wardrobe/seats";
 
 /** Returns a cut's drawing, as the design's file of it draws it: a fuzzball with that cut, Soft, in the dye, its eyes at rest. */
 function cutDrawing(cut: CutId): ThingDrawing {
@@ -65,14 +66,7 @@ export const THING_ART = {
   fangs: standIn([0, 18, 56]),
   brows: standIn([0, -20, 70]),
   ...CLINGER_ART,
-  cushion: standIn([0, 116, 132]),
-  stool: standIn([0, 122, 120]),
-  skateboard: standIn([0, 122, 132]),
-  cloud: standIn([0, 116, 128]),
-  flowerpot: standIn([0, 118, 110]),
-  swimRing: standIn([0, 102, 132]),
-  cauldron: standIn([0, 122, 116]),
-  giftBox: standIn([0, 126, 116]),
+  ...SEAT_ART,
   "cut:round": cutDrawing("round"),
   "cut:spiky": cutDrawing("spiky"),
   "cut:topknot": cutDrawing("topknot"),
@@ -131,14 +125,6 @@ export const STAND_INS = [
   "starPaint",
   "fangs",
   "brows",
-  "cushion",
-  "stool",
-  "skateboard",
-  "cloud",
-  "flowerpot",
-  "swimRing",
-  "cauldron",
-  "giftBox",
   "backdrop:plain",
   "backdrop:beach",
   "backdrop:snow",

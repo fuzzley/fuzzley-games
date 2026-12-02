@@ -83,7 +83,14 @@ function whiteOnSurfaces(palette: ArtPalette): readonly ContrastPair[] {
 // measure either: 1.6 to 1.7:1 against a dark palette's well, where a
 // clinger reaches past the fur and where its tile shows it, and 2.2 to
 // 2.7:1 in the light ones against Blue, Green, Violet, Pink and Cocoa fur,
-// and as a ladybug's spots on a ladybug of those dyes.
+// and as a ladybug's spots on a ladybug of those dyes. So does a seat on
+// the stage, unmeasured too: the cauldron's pot, night felt, keeps 1.6 to
+// 1.7:1 against a dark palette's well, and its rim 2.5 to 2.6:1, and in
+// the light ones keeps what a spider does against the fur it holds; a seat
+// of a dye whose fur wears a rim keeps 2.2 to 2.9:1 against a light
+// palette's well, the seat carrying its dye's shade and no rim; and a
+// Cotton white seat, as the cloud comes, 1.1 to 1.2:1 against a light
+// palette's, which the design deepens behind white fur alone.
 describe("the stage's contrast", () => {
   holdContrast(({ id, mode }) => {
     const palette = stagePalette(PALETTES.rolesIn(id, STAGE_ROLES), mode);

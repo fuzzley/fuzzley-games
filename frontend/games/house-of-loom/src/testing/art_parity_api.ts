@@ -16,6 +16,7 @@ import { LIANA_PICTURES } from "../view/art/liana";
 import { THING_ART } from "../view/art/things";
 import { CLINGER_ART } from "../view/art/wardrobe/clingers";
 import { NECK_ART } from "../view/art/wardrobe/neck";
+import { SEAT_ART } from "../view/art/wardrobe/seats";
 import { designText } from "./design_files";
 import { designPalette } from "./design_palette";
 
@@ -104,5 +105,6 @@ export const ART_PARITY_API: ArtParityApi = {
     ...lianaDrawings(),
     ...wornDrawings("neck", NECK_ART),
     ...wornDrawings("clinger", CLINGER_ART),
+    ...wornDrawings("seat", SEAT_ART),
   ],
 };
