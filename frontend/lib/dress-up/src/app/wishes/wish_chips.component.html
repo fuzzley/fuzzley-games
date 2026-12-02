@@ -1,0 +1,28 @@
+<!-- `role="list"`, as Safari's VoiceOver stops calling a list with no markers one. -->
+<ul class="chips" role="list">
+  @for (chip of chips(); track $index) {
+    <!--
+      Read as its words then its state, "A hat, granted": its mark is
+      drawn from the same state, and hidden.
+    -->
+    <li class="chip" [attr.data-mark]="chip.mark">
+      <span class="mark">
+        @let mark = chip.mark;
+        @switch (mark) {
+          @case ("granted") {
+            <fz-icon name="tick" />
+          }
+          @case ("secret") {
+            <fz-icon name="help" />
+          }
+          @case ("open") {}
+          @default never;
+        }
+      </span>
+      <span class="words">{{ chip.words }}</span><span
+        class="fz-visually-hidden"
+        >{{ chip.state }}</span
+      >
+    </li>
+  }
+</ul>
