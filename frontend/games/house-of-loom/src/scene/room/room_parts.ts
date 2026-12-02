@@ -19,9 +19,10 @@ import { lightCast, lightOf } from "../../view/art/room/lights";
 import type { MomentFrame, PartFrame } from "../../view/moment/moment";
 import { pivotOf, poseRecord, shiftedPose } from "../../view/stage/poses";
 import { type RoomInking, inksOf } from "../../view/stage/room_inks";
+import type { RoomArt } from "../../view/stage/stage_drawing";
 import type { StageLayers } from "../layers";
 import { Part } from "../part";
-import { AS_DRAWN, type PartsShown, type RoomPictures } from "../parts";
+import { AS_DRAWN, type PartsShown } from "../parts";
 import type { PartTextures } from "../textures";
 
 /** How the name of every texture of a room's starts. */
@@ -77,8 +78,8 @@ export class RoomParts {
   ): void {
     this.leave(shown.room, textures);
     const { behind } = shown;
-    const { rooms } = shown.pictures;
-    if (typeof behind === "string" || rooms === undefined) {
+    const { roomArt } = shown.pictures;
+    if (typeof behind === "string" || roomArt === undefined) {
       for (const spot of SPOT_IDS) {
         this.lights[spot].hide();
         this.things[spot].hide();
@@ -87,8 +88,8 @@ export class RoomParts {
     }
     this.inkFor(behind, shown);
     for (const spot of SPOT_IDS) {
-      this.drawLight(spot, behind[spot], shown, rooms, textures);
-      this.drawThing(spot, shown, frame.spots[spot], rooms, textures);
+      this.drawLight(spot, behind[spot], shown, roomArt, textures);
+      this.drawThing(spot, shown, frame.spots[spot], roomArt, textures);
     }
   }
 
@@ -131,7 +132,7 @@ export class RoomParts {
     spot: SpotId,
     placed: Placed | undefined,
     shown: Readonly<PartsShown>,
-    rooms: RoomPictures,
+    roomArt: RoomArt,
     textures: PartTextures,
   ): void {
     const part = this.lights[spot];
@@ -141,7 +142,7 @@ export class RoomParts {
       return;
     }
     const { palette, stageScale } = shown;
-    const drawing = rooms.drawings[placed.id];
+    const drawing = roomArt[placed.id];
     if (part.needs(drawing, palette, stageScale, textures)) {
       part.paintedAs(
         textures.paint(
@@ -163,7 +164,7 @@ export class RoomParts {
     spot: SpotId,
     shown: Readonly<PartsShown>,
     shift: Readonly<PartFrame>,
-    rooms: RoomPictures,
+    roomArt: RoomArt,
     textures: PartTextures,
   ): void {
     const part = this.things[spot];
@@ -173,7 +174,7 @@ export class RoomParts {
       return;
     }
     const { palette, stageScale } = shown;
-    const drawing = rooms.drawings[inked.placed.id];
+    const drawing = roomArt[inked.placed.id];
     if (part.needs(inked, palette, stageScale, textures)) {
       part.paintedAs(
         textures.paint(inked.name, palette, stageScale, () =>

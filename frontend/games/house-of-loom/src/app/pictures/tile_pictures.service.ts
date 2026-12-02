@@ -54,12 +54,7 @@ export class TilePicturesService {
       kit.tileKey(tile, setting),
       () => {
         const art = this.house.art();
-        return kit.tileImageOf(
-          tile,
-          setting,
-          palette,
-          art === null ? undefined : (thing) => art.drawings[thing],
-        );
+        return kit.tileImageOf(tile, setting, palette, art ?? undefined);
       },
     );
     if (image === null) {
@@ -91,7 +86,7 @@ export class TilePicturesService {
       return undefined;
     }
     return this.keptOrMade(palette, id, kit.roomTileKey(id, decor), () =>
-      kit.roomTileImageOf(id, decor, palette, (thing) => art.drawings[thing]),
+      kit.roomTileImageOf(id, decor, palette, art),
     );
   };
 

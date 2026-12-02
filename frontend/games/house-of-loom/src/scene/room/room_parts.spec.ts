@@ -238,7 +238,7 @@ describe("a room on the stage", () => {
   it("draws none of a room's things until the house's drawings have loaded", async () => {
     const stage = await startStage((shell) => {
       shell.shown = roomOn("parlor", { walls: "stripes", floor: "carpet" });
-      shell.drawings = { ...PICTURES, rooms: undefined };
+      shell.drawings = { ...PICTURES, roomArt: undefined };
     });
 
     expect(behindOf(stage)).toHaveLength(0);

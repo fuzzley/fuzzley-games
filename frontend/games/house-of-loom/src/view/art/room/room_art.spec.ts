@@ -11,7 +11,7 @@ import {
   paletteForDesign,
 } from "../../../testing/design_palette";
 import { designMarks, marksOf, portMarks } from "../../../testing/design_svg";
-import { type RoomArtOf, roomDrawing } from "../../stage/stage_drawing";
+import { roomDrawing } from "../../stage/stage_drawing";
 import { ROOM_ART } from "./room_art";
 
 /** The design's drawings, each written as an SVG file in art/svg/. */
@@ -24,9 +24,6 @@ function designViewOf(id: string): readonly number[] {
   );
   return designView(`art/svg/${file ?? `<no file for ${id}>`}`);
 }
-
-/** Each room thing's drawing, as the shell hands ROOM_ART in once it has loaded it. */
-const ROOM_ART_OF: RoomArtOf = (id) => ROOM_ART[id];
 
 describe("ROOM_ART", () => {
   it("draws each room thing, in the catalog's order", () => {
@@ -46,7 +43,7 @@ describe("ROOM_ART in the rooms as a game finds them", () => {
     (id) => {
       const palette = designPalette("dark");
 
-      const drawn = roomDrawing(ROOMS[id].decor, palette, ROOM_ART_OF);
+      const drawn = roomDrawing(ROOMS[id].decor, palette, ROOM_ART);
 
       expect(portMarks(drawn)).toEqual(
         marksOf(designText(`art/svg/house-${id}.svg`)),
@@ -60,7 +57,7 @@ describe("ROOM_ART in the rooms as a game finds them", () => {
       const palette = designPalette("light");
       const { decor } = ROOMS[id];
 
-      const drawn = roomDrawing(decor, palette, ROOM_ART_OF);
+      const drawn = roomDrawing(decor, palette, ROOM_ART);
 
       expect(portMarks(drawn)).toEqual(
         await designMarks(

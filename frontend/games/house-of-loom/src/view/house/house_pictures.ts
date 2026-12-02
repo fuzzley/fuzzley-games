@@ -18,7 +18,7 @@ import { berryInks } from "../colors/dyes";
 import { type Thread, threadOf } from "../colors/thread";
 import type { FeelTuning } from "../moment/feel";
 import {
-  type RoomArtOf,
+  type RoomArt,
   roomDrawing,
   stageDrawing,
 } from "../stage/stage_drawing";
@@ -40,9 +40,9 @@ export function cutawayPicture(palette: ArtPalette): Painting {
 export function roomPicture(
   decor: Decor,
   palette: ArtPalette,
-  artOf: RoomArtOf,
+  roomArt: RoomArt,
 ): Painting {
-  return pictureOf(WHOLE, roomDrawing(decor, palette, artOf));
+  return pictureOf(WHOLE, roomDrawing(decor, palette, roomArt));
 }
 
 /**
@@ -55,15 +55,15 @@ export function dressedPicture(
   house: House,
   palette: ArtPalette,
   feel: FeelTuning,
-  artOf: RoomArtOf | undefined,
+  roomArt: RoomArt | undefined,
 ): Painting | null {
-  if (artOf === undefined && decorBehind(look, house) !== null) return null;
+  if (roomArt === undefined && decorBehind(look, house) !== null) return null;
   return pictureOf(
     WHOLE,
     stageDrawing({ kind: "look", look, house }, palette, {
       rounding: 0,
       feel,
-      ...(artOf === undefined ? {} : { roomArt: artOf }),
+      ...(roomArt === undefined ? {} : { roomArt }),
     }),
   );
 }

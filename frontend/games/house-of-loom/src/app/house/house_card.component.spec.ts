@@ -256,13 +256,7 @@ describe("HouseCardComponent", () => {
 
     expect([before, pictureOn(button("Dressing room"))]).toEqual([
       null,
-      kit.HOUSE_CARD.dressed(
-        look,
-        NEW_HOUSE,
-        paletteOf(kit),
-        kit.FEEL,
-        (id) => art.drawings[id],
-      ),
+      kit.HOUSE_CARD.dressed(look, NEW_HOUSE, paletteOf(kit), kit.FEEL, art),
     ]);
   });
 
@@ -275,11 +269,7 @@ describe("HouseCardComponent", () => {
 
     expect([before, pictureOn(button("Parlor"))]).toEqual([
       null,
-      kit.HOUSE_CARD.room(
-        NEW_HOUSE.parlor,
-        paletteOf(kit),
-        (id) => art.drawings[id],
-      ),
+      kit.HOUSE_CARD.room(NEW_HOUSE.parlor, paletteOf(kit), art),
     ]);
   });
 

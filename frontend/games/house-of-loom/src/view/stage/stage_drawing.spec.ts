@@ -15,7 +15,6 @@ import type { Face } from "../art/faces";
 import { FEEL } from "../moment/feel";
 import {
   DOLL_LAYERS,
-  type RoomArtOf,
   dollLayers,
   roomDrawing,
   stageDrawing,
@@ -27,9 +26,6 @@ import type { OnStage } from "./stage_view";
 
 /** The design's look, whose doll and stage the port's are held to. */
 const LOOK = "art/look.mjs";
-
-/** Each room thing's drawing, as the shell hands ROOM_ART in once it has loaded it. */
-const ROOM_ART_OF: RoomArtOf = (id) => ROOM_ART[id];
 
 /** Looks the doll is held to the design in, by name: bare, dressed in every slot, seated and Frizzy, and dyed things. */
 const LOOKS = {
@@ -230,7 +226,7 @@ describe("roomDrawing", () => {
     const palette = designPalette("light");
     const white = palette.dyes.cotton.main;
 
-    const drawn = roomDrawing(SHELL, palette, ROOM_ART_OF, white);
+    const drawn = roomDrawing(SHELL, palette, ROOM_ART, white);
 
     expect(portMarks(drawn)).toEqual(
       await designMarks(
@@ -249,7 +245,7 @@ describe("roomDrawing", () => {
     async (mode) => {
       const palette = designPalette(mode);
 
-      const drawn = roomDrawing(SHELL, palette, ROOM_ART_OF);
+      const drawn = roomDrawing(SHELL, palette, ROOM_ART);
 
       expect(portMarks(drawn)).toEqual(
         await designMarks(
@@ -266,13 +262,13 @@ describe("roomDrawing", () => {
     const palette = designPalette("dark");
     const lit = decorOf({ walls: { id: "paint", lit: true }, floor: "boards" });
 
-    const drawn = roomDrawing(lit, palette, ROOM_ART_OF);
+    const drawn = roomDrawing(lit, palette, ROOM_ART);
 
     expect(drawn).toEqual(
       roomDrawing(
         decorOf({ walls: "paint", floor: "boards" }),
         palette,
-        ROOM_ART_OF,
+        ROOM_ART,
       ),
     );
   });
@@ -311,7 +307,7 @@ describe("stageDrawing", () => {
     const drawn = stageDrawing(on, palette, {
       rounding: 0,
       feel: FEEL,
-      roomArt: ROOM_ART_OF,
+      roomArt: ROOM_ART,
     });
 
     expect(portMarks(drawn)).toEqual(
@@ -331,7 +327,7 @@ describe("stageDrawing", () => {
     const drawn = stageDrawing(on, palette, {
       rounding: 0,
       feel: FEEL,
-      roomArt: ROOM_ART_OF,
+      roomArt: ROOM_ART,
     });
 
     expect(portMarks(drawn)).toEqual(
@@ -410,7 +406,7 @@ describe("stageDrawing", () => {
       const drawn = stageDrawing(on, palette, {
         rounding: 0,
         feel: FEEL,
-        roomArt: ROOM_ART_OF,
+        roomArt: ROOM_ART,
       });
 
       expect(dollMatrix(drawn)).toEqual(

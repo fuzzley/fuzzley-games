@@ -45,13 +45,9 @@ const MOST_BYTES = 16 * 1024;
 /** A plain fuzzball in the house as a game finds it. */
 const PLAIN: TileSetting = { look: lookOf({}), house: NEW_HOUSE };
 
-/** Returns a room thing's drawing, as the house's art gives it. */
-const roomArt = (id: keyof typeof ROOM_ART): (typeof ROOM_ART)[typeof id] =>
-  ROOM_ART[id];
-
 /** Returns how many bytes a picture is as SVG. */
 function bytesOf(tile: TileTap, mode: ColorMode): number {
-  const picture = tilePicture(tile, PLAIN, designPalette(mode), roomArt);
+  const picture = tilePicture(tile, PLAIN, designPalette(mode), ROOM_ART);
   return picture === null ? 0 : new TextEncoder().encode(svgOf(picture)).length;
 }
 
@@ -212,7 +208,7 @@ describe("tilePicture", () => {
       { kind: "backdrop", id },
       PLAIN,
       designPalette("dark"),
-      roomArt,
+      ROOM_ART,
     );
 
     expect([picture?.width, picture?.height]).toEqual([400, SCENE_CUT.height]);

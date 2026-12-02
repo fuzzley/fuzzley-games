@@ -1,12 +1,12 @@
 import { TestBed } from "@angular/core/testing";
 import { collectErrors } from "@fz/phaser/testing";
-import type { RoomPictures } from "../../scene/parts";
-import { HOUSE_ART } from "./house_art";
+import { ROOM_ART } from "../../view/art/room/room_art";
+import type { RoomArt } from "../../view/stage/stage_drawing";
 import { LOAD_HOUSE_ART } from "../tokens";
 import { HouseArtService } from "./house_art.service";
 
 /** Returns the service, loading the house's drawings as a spec's loader does, or as the game does where none is given. */
-function houseLoadedBy(load?: () => Promise<RoomPictures>): HouseArtService {
+function houseLoadedBy(load?: () => Promise<RoomArt>): HouseArtService {
   if (load !== undefined) {
     TestBed.configureTestingModule({
       providers: [{ provide: LOAD_HOUSE_ART, useValue: load }],
@@ -17,7 +17,7 @@ function houseLoadedBy(load?: () => Promise<RoomPictures>): HouseArtService {
 
 describe("HouseArtService", () => {
   it("loads nothing until a room shows", () => {
-    const load = vi.fn(() => Promise.resolve(HOUSE_ART));
+    const load = vi.fn(() => Promise.resolve(ROOM_ART));
     const house = houseLoadedBy(load);
 
     expect([house.art(), load.mock.calls.length]).toEqual([null, 0]);
@@ -29,12 +29,12 @@ describe("HouseArtService", () => {
     house.need();
 
     await vi.waitFor(() => {
-      expect(house.art()).toBe(HOUSE_ART);
+      expect(house.art()).toBe(ROOM_ART);
     });
   });
 
   it("loads them once, however often a room asks", () => {
-    const load = vi.fn(() => Promise.resolve(HOUSE_ART));
+    const load = vi.fn(() => Promise.resolve(ROOM_ART));
     const house = houseLoadedBy(load);
 
     house.need();
@@ -47,9 +47,9 @@ describe("HouseArtService", () => {
     collectErrors();
     const failed = Promise.reject(new Error("offline"));
     const load = vi
-      .fn<() => Promise<RoomPictures>>()
+      .fn<() => Promise<RoomArt>>()
       .mockReturnValueOnce(failed)
-      .mockResolvedValue(HOUSE_ART);
+      .mockResolvedValue(ROOM_ART);
     const house = houseLoadedBy(load);
     house.need();
     await failed.catch(() => undefined);
@@ -57,7 +57,7 @@ describe("HouseArtService", () => {
     house.need();
 
     await vi.waitFor(() => {
-      expect(house.art()).toBe(HOUSE_ART);
+      expect(house.art()).toBe(ROOM_ART);
     });
   });
 

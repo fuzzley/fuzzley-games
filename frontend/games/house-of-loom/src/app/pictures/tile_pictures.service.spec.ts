@@ -15,7 +15,7 @@ import { StagePaletteService } from "../play/stage_palette.service";
 import { VIEW_KIT } from "../play/view_kit";
 import { ViewKitService } from "../play/view_kit.service";
 import { LOAD_VIEW_KIT } from "../tokens";
-import { HOUSE_ART } from "./house_art";
+import { ROOM_ART } from "../../view/art/room/room_art";
 import { HouseArtService } from "./house_art.service";
 import { TilePicturesService } from "./tile_pictures.service";
 
@@ -101,7 +101,7 @@ describe("TilePicturesService", () => {
     const before = pictures.pictureOf("room:bath");
 
     await vi.waitFor(() => {
-      expect(house.art()).toBe(HOUSE_ART);
+      expect(house.art()).toBe(ROOM_ART);
     });
 
     expect([before, pictures.pictureOf("room:bath")]).toEqual([
@@ -124,7 +124,7 @@ describe("TilePicturesService", () => {
       const { pictures, game } = await picturesOf();
       pictures.pictureOf("room:parlor");
       await vi.waitFor(() => {
-        expect(TestBed.inject(HouseArtService).art()).toBe(HOUSE_ART);
+        expect(TestBed.inject(HouseArtService).art()).toBe(ROOM_ART);
       });
       const made = vi.spyOn(VIEW_KIT, "tileImageOf");
       for (const each of walls) {
@@ -138,7 +138,7 @@ describe("TilePicturesService", () => {
       const { pictures, game } = await picturesOf();
       pictures.pictureOf("room:parlor");
       await vi.waitFor(() => {
-        expect(TestBed.inject(HouseArtService).art()).toBe(HOUSE_ART);
+        expect(TestBed.inject(HouseArtService).art()).toBe(ROOM_ART);
       });
       const before = pictures.pictureOf("room:parlor");
 
@@ -193,7 +193,7 @@ describe("TilePicturesService", () => {
       const before = pictures.roomPictureOf("braided");
 
       await vi.waitFor(() => {
-        expect(house.art()).toBe(HOUSE_ART);
+        expect(house.art()).toBe(ROOM_ART);
       });
 
       expect([before, pictures.roomPictureOf("braided")]).toEqual([
@@ -202,7 +202,7 @@ describe("TilePicturesService", () => {
           "braided",
           game.game().house.parlor,
           palette(),
-          (id) => HOUSE_ART.drawings[id],
+          ROOM_ART,
         ),
       ]);
     });

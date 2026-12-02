@@ -28,7 +28,7 @@ import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { fuzzballPoint, stageLayout } from "../../view/stage/stage_layout";
 import type { StageLayout } from "../../view/stage/stage_view";
-import { HOUSE_ART } from "../pictures/house_art";
+import { ROOM_ART } from "../../view/art/room/room_art";
 import { HouseArtService } from "../pictures/house_art.service";
 import { LOAD_HOUSE_ART } from "../tokens";
 import { GameService } from "../play/game.service";
@@ -176,7 +176,7 @@ describe("StageComponent", () => {
   });
 
   it("asks for no house's drawings while a backdrop shows", async () => {
-    const load = vi.fn(() => Promise.resolve(HOUSE_ART));
+    const load = vi.fn(() => Promise.resolve(ROOM_ART));
     TestBed.configureTestingModule({
       providers: [{ provide: LOAD_HOUSE_ART, useValue: load }],
     });
@@ -237,7 +237,7 @@ describe("StageComponent", () => {
       const bare = await texturesHeld(run.scene);
 
       await vi.waitFor(() => {
-        expect(TestBed.inject(HouseArtService).art()).toBe(HOUSE_ART);
+        expect(TestBed.inject(HouseArtService).art()).toBe(ROOM_ART);
       });
       run.advance(FRAME_MS);
 

@@ -154,7 +154,7 @@ export class HouseCardComponent {
       house,
       palette,
       this.debug.feelOr(kit.FEEL),
-      art === null ? undefined : (id) => art.drawings[id],
+      art ?? undefined,
     );
   });
 
@@ -242,7 +242,7 @@ export class HouseCardComponent {
       const palette = this.palette();
       const art = this.house.art();
       if (kit === null || palette === null || art === null) return null;
-      return kit.HOUSE_CARD.room(decor(), palette, (id) => art.drawings[id]);
+      return kit.HOUSE_CARD.room(decor(), palette, art);
     });
   }
 }

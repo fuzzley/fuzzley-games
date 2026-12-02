@@ -22,7 +22,7 @@ import { eyes } from "../art/eyes";
 import { type Art, group, roundBoxPath } from "../art/kit";
 import { platedPicture } from "../art/plates";
 import { THING_ART } from "../art/things";
-import { type RoomArtOf, roomDrawing } from "../stage/stage_drawing";
+import { type RoomArt, roomDrawing } from "../stage/stage_drawing";
 
 /** A tile of the dressing room's shelves, as the tap it plays: a thing worn, a cut, a dye, a pattern, a charge, or a backdrop or a room to stand in. */
 export type TileTap = Extract<
@@ -137,7 +137,7 @@ export function tilePicture(
   tile: TileTap,
   { look, house }: TileSetting,
   palette: ArtPalette,
-  roomArt: RoomArtOf | undefined,
+  roomArt: RoomArt | undefined,
 ): Painting | null {
   const fur = palette.dyes[look.dye];
   switch (tile.kind) {

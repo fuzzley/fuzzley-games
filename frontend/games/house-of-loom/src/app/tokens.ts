@@ -1,5 +1,5 @@
 import { InjectionToken } from "@angular/core";
-import type { RoomPictures } from "../scene/parts";
+import type { RoomArt } from "../view/stage/stage_drawing";
 import type { ViewKit } from "./play/view_kit";
 
 /** Loads the view's parts the shell plays the game with: a chunk of their own, or a spec's. */
@@ -13,11 +13,11 @@ export const LOAD_VIEW_KIT = new InjectionToken<() => Promise<ViewKit>>(
 );
 
 /** Loads the house's drawings, as a room first shows: a chunk of their own, or a spec's. */
-export const LOAD_HOUSE_ART = new InjectionToken<() => Promise<RoomPictures>>(
+export const LOAD_HOUSE_ART = new InjectionToken<() => Promise<RoomArt>>(
   "LOAD_HOUSE_ART",
   {
     providedIn: "root",
     factory: () => () =>
-      import("./pictures/house_art").then(({ HOUSE_ART }) => HOUSE_ART),
+      import("../view/art/room/room_art").then(({ ROOM_ART }) => ROOM_ART),
   },
 );

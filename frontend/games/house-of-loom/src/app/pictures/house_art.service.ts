@@ -1,5 +1,5 @@
 import { ErrorHandler, Injectable, inject, signal } from "@angular/core";
-import type { RoomPictures } from "../../scene/parts";
+import type { RoomArt } from "../../view/stage/stage_drawing";
 import { LOAD_HOUSE_ART } from "../tokens";
 
 /**
@@ -14,7 +14,7 @@ import { LOAD_HOUSE_ART } from "../tokens";
 export class HouseArtService {
   private readonly load = inject(LOAD_HOUSE_ART);
   private readonly errors = inject(ErrorHandler);
-  private readonly loaded = signal<RoomPictures | null>(null);
+  private readonly loaded = signal<RoomArt | null>(null);
   /** Whether a load is under way or has arrived, so a room's ask starts none. */
   private asked = false;
 

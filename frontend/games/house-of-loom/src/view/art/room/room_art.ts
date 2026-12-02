@@ -1,7 +1,8 @@
 // The house's drawings by its room things' ids, as a tile shows each and a
-// room draws it in its spot. It is a module of its own, which the shell and
-// the scene load by `import()` as the house card or a room first shows, so
-// what a demo downloads doesn't grow with the house.
+// room draws it in its spot. It is a module of its own, which the shell
+// loads by `import()` (LOAD_HOUSE_ART) as the house card or a room first
+// shows, and hands to the scene and the view, which name it by its type,
+// RoomArt, alone; so what a demo downloads doesn't grow with the house.
 
 import type { RoomThingId } from "../../../rules/catalog/room_things";
 import type { ThingDrawing } from "../drawing";

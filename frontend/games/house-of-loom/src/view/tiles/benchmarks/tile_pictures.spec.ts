@@ -81,12 +81,7 @@ function timesOf(page: readonly TileTap[]): readonly number[] {
     for (let build = 0; build < BUILDS; build++) {
       const before = performance.now();
       for (const tile of shown) {
-        const picture = tilePicture(
-          tile,
-          SETTING,
-          palette,
-          (id) => ROOM_ART[id],
-        );
+        const picture = tilePicture(tile, SETTING, palette, ROOM_ART);
         if (picture !== null) encodeURIComponent(svgOf(picture));
       }
       if (round > 0) times.push(performance.now() - before);

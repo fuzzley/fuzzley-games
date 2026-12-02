@@ -5,9 +5,8 @@
 // stage at the scale and on the ground stageLayout() places it by, the
 // whole clipped to the stage's round corners. It knows no Phaser and no
 // page: the shell paints it as the picture and shows it, and a room alone,
-// as a tile of the house card. A room's things are drawn through a
-// function handed in, which gives ROOM_ART's drawings, so the room's
-// module is loaded only where a room shows.
+// as a tile of the house card. A room's things are drawn from ROOM_ART
+// handed in, so the room's module is loaded only where a room shows.
 
 import { dyeOf } from "@fz/dress-up/rules/slots";
 import type { RoomThingId } from "../../rules/catalog/room_things";
@@ -36,8 +35,8 @@ import type { StageLayer } from "./stage_layers";
 import { ON_STAGE, fuzzballGround, placeOf } from "./stage_layout";
 import type { OnStage } from "./stage_view";
 
-/** Returns a room thing's drawing, as ROOM_ART gives it: handed in by whoever loaded ROOM_ART's module, so the room's chunk stays out of the main one. */
-export type RoomArtOf = (id: RoomThingId) => ThingDrawing;
+/** Describes the house's drawings, by each room thing's id, as ROOM_ART holds them: handed in by whoever loaded ROOM_ART's module, so the room's chunk stays out of the main one. */
+export type RoomArt = Readonly<Record<RoomThingId, ThingDrawing>>;
 
 /** Says how the stage is drawn at rest, beyond what stands on it and its palette. */
 export interface StageOptions {
@@ -48,7 +47,7 @@ export interface StageOptions {
   /** The face the fuzzball makes, its eyes at rest where it gives none. */
   readonly face?: Face;
   /** Each room thing's drawing, for a stage that shows a room. */
-  readonly roomArt?: RoomArtOf;
+  readonly roomArt?: RoomArt;
 }
 
 /** The layers of the stage the fuzzball and what it wears are drawn in, back to front: the run of STAGE_LAYERS from a seat's part behind to its part in front, which its spec holds it to. */
@@ -127,14 +126,14 @@ export function dollLayers(
 export function roomDrawing(
   decor: Decor,
   palette: ArtPalette,
-  artOf: RoomArtOf,
+  roomArt: RoomArt,
   fur?: number,
 ): Art {
   const room: RoomInking = { decor, palette, fur };
   return SPOT_IDS.flatMap((spot) => {
     const placed = decor[spot];
     if (placed === undefined) return [];
-    const drawing = artOf(placed.id);
+    const drawing = roomArt[placed.id];
     return [
       ...lightOf(drawing.view, lightCast(placed), palette),
       ...drawing.draw(inksOf(placed, spot, room), palette),
@@ -153,7 +152,7 @@ function behindArt(
   on: OnStage,
   palette: ArtPalette,
   fur: number,
-  roomArt: RoomArtOf | undefined,
+  roomArt: RoomArt | undefined,
 ): Art {
   const behind = behindOf(on, on.look, undefined);
   if (typeof behind === "string") return backdropBehind(behind, palette, fur);

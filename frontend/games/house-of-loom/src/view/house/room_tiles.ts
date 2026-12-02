@@ -9,7 +9,7 @@ import { ROOM_THINGS, type RoomThingId } from "../../rules/catalog/room_things";
 import type { Decor } from "../../rules/house/decor";
 import type { ArtPalette } from "../art/art_palette";
 import { platedPicture } from "../art/plates";
-import type { RoomArtOf } from "../stage/stage_drawing";
+import type { RoomArt } from "../stage/stage_drawing";
 
 /** Returns the dye a room thing's tile shows it in: the one the room shows it in, where it is in its spot, or else its own. */
 function dyeOnTile(id: RoomThingId, decor: Decor): DyeId {
@@ -27,10 +27,10 @@ export function roomTilePicture(
   id: RoomThingId,
   decor: Decor,
   palette: ArtPalette,
-  roomArt: RoomArtOf,
+  roomArt: RoomArt,
 ): Painting {
   return platedPicture(
-    roomArt(id),
+    roomArt[id],
     palette.dyes[dyeOnTile(id, decor)],
     palette,
   );

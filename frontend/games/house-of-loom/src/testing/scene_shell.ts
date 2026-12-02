@@ -35,7 +35,7 @@ export const PLAIN_HOUSE: House = recordOf(ROOM_IDS, () =>
 /** The wardrobe's drawings and the house's, as the shell hands them once the house's have loaded. */
 export const PICTURES: StagePictures = {
   things: THING_ART,
-  rooms: { drawings: ROOM_ART },
+  roomArt: ROOM_ART,
 };
 
 /** Returns a look on its backdrop, written short, in a house, the plain house unless given another. */

@@ -296,7 +296,7 @@ export class StageComponent {
     }));
     const pictures = computed<StagePictures>(() => ({
       things: kit.THING_ART,
-      rooms: this.house.art() ?? undefined,
+      roomArt: this.house.art() ?? undefined,
     }));
     return {
       view,

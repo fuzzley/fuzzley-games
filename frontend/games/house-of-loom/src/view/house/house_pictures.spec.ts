@@ -22,10 +22,6 @@ import { CUTAWAY_BOX, CUTAWAY_PLACE } from "./house_places";
 /** The design's dark palette, as the house card is drawn in its mock. */
 const PALETTE = designPalette("dark");
 
-/** Returns the house's drawing of a room thing. */
-const artOf = (id: keyof typeof ROOM_ART): (typeof ROOM_ART)[typeof id] =>
-  ROOM_ART[id];
-
 /** A fuzzball in a crown, standing in the parlor. */
 const IN_THE_PARLOR = lookOf({ hat: "crown", backdrop: "room:parlor" });
 
@@ -42,8 +38,8 @@ describe("roomPicture", () => {
   it("draws a room whole as it is decorated", () => {
     const decor = NEW_HOUSE.bedroom;
 
-    expect(roomPicture(decor, PALETTE, artOf)).toEqual(
-      pictureOf([0, 0, 200], roomDrawing(decor, PALETTE, artOf)),
+    expect(roomPicture(decor, PALETTE, ROOM_ART)).toEqual(
+      pictureOf([0, 0, 200], roomDrawing(decor, PALETTE, ROOM_ART)),
     );
   });
 
@@ -59,8 +55,8 @@ describe("roomPicture", () => {
       above: { id: "pendant", lit: true },
     });
 
-    expect(svgOf(roomPicture(lit, PALETTE, artOf))).not.toBe(
-      svgOf(roomPicture(unlit, PALETTE, artOf)),
+    expect(svgOf(roomPicture(lit, PALETTE, ROOM_ART))).not.toBe(
+      svgOf(roomPicture(unlit, PALETTE, ROOM_ART)),
     );
   });
 });
@@ -82,14 +78,14 @@ describe("dressedPicture", () => {
 
   it("draws the fuzzball standing in the room of the house it is dressed in", () => {
     expect(
-      dressedPicture(IN_THE_PARLOR, NEW_HOUSE, PALETTE, FEEL, artOf),
+      dressedPicture(IN_THE_PARLOR, NEW_HOUSE, PALETTE, FEEL, ROOM_ART),
     ).toEqual(
       pictureOf(
         [0, 0, 200],
         stageDrawing(
           { kind: "look", look: IN_THE_PARLOR, house: NEW_HOUSE },
           PALETTE,
-          { rounding: 0, feel: FEEL, roomArt: artOf },
+          { rounding: 0, feel: FEEL, roomArt: ROOM_ART },
         ),
       ),
     );

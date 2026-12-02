@@ -98,7 +98,7 @@ function roomDrawings(): readonly PortDrawing[] {
     svg: svgOf(
       pictureOf(
         [0, 0, ROOM_SIDE / 2],
-        roomDrawing(ROOMS[id].decor, PALETTE, (thing) => ROOM_ART[thing]),
+        roomDrawing(ROOMS[id].decor, PALETTE, ROOM_ART),
       ),
     ),
   }));
