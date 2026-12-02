@@ -23,6 +23,7 @@ import {
   stagePose,
 } from "../view/stage/poses";
 import type { StageView } from "../view/stage/stage_view";
+import { StageEffects } from "./effects/stage_effects";
 import { Eyes } from "./eyes";
 import { FurTexture } from "./fur_texture";
 import {
@@ -95,6 +96,8 @@ export class HouseOfLoomScene extends Scene {
   fur!: FurTexture;
   /** Paints the eyes and shows them. */
   eyes!: Eyes;
+  /** Draws the effects a moment spawns. */
+  stageEffects!: StageEffects;
   /** Keeps the stage inside its rounded square. */
   clip!: StageClip;
 
@@ -152,6 +155,7 @@ export class HouseOfLoomScene extends Scene {
       this.layers.eyes,
       this.partTextures,
     );
+    this.stageEffects = new StageEffects(this, this.layers);
     this.clip = new StageClip(
       this,
       `${this.key}:clip`,
@@ -233,6 +237,7 @@ export class HouseOfLoomScene extends Scene {
     this.parts.draw(shown, frame, this.partTextures);
     this.fur.draw(shown, frame);
     this.eyes.draw(shown, frame);
+    this.stageEffects.draw(shown, effects, this.partTextures);
   }
 }
 

@@ -1,6 +1,8 @@
 import { designText } from "../../testing/design_files";
 import { oval } from "../art/kit";
 import {
+  EFFECT_INKS,
+  FLASH,
   SEAT_DROP,
   SHADOWS,
   shadowArt,
@@ -10,6 +12,10 @@ import {
 
 /** The design's look.mjs, which draws the stage and the fuzzball. */
 const LOOK = designText("art/look.mjs");
+
+/** The sketch's screen and motion, which draw the effects. */
+const SKETCH =
+  designText("sketch/room/screen.mjs") + designText("sketch/room/motion.mjs");
 
 describe("the stage's parts", () => {
   it("keep the design's numbers", () => {
@@ -26,6 +32,16 @@ describe("the stage's parts", () => {
         "charge > 2.4",
         "Math.min(1, (charge - 2.4) / 0.6)",
       ].filter((line) => !LOOK.includes(line)),
+    ).toEqual([]);
+  });
+
+  it("draw the effects in the sketch's inks, and its flash as strong", () => {
+    expect(
+      [
+        `ring(ms - 40, [0, 0], palette.${EFFECT_INKS.ring})`,
+        `crackle(since, to, palette.${EFFECT_INKS.crackle})`,
+        `frame.flash * ${String(FLASH.opacity * 100)}`,
+      ].filter((line) => !SKETCH.includes(line)),
     ).toEqual([]);
   });
 

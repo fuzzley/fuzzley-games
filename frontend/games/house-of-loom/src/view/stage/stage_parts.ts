@@ -1,9 +1,11 @@
 // The stage's own parts, which no catalog lists, as the design's look.mjs
 // and the sketch's screen draw them about the fuzzball: its shadow on its
-// ground, the drop a seat is drawn at below it, and how strong the sparks
-// about its fur are at a charge.
+// ground, the drop a seat is drawn at below it, how strong the sparks
+// about its fur are at a charge, the inks the effects are drawn in, and how
+// strongly a picture's flash whitens the stage.
 
 import type { ColorMode } from "@fz/style/themes";
+import type { ArtColor } from "../art/art_palette";
 import { type Art, oval } from "../art/kit";
 
 /** How far below the fuzzball's middle a seat is drawn, in its units, as the design's dollSvg() drops one. */
@@ -62,3 +64,12 @@ export function sparkStrength(charge: number): number {
     ? Math.min(1, (charge - SPARKS_FROM) / SPARKS_GROW_OVER)
     : 0;
 }
+
+/** The palette's role each effect but fluff is drawn in, as the sketch draws them: a wish's ring in its good, a crackle in its spark; fluff takes the dye of the fur it flies from. */
+export const EFFECT_INKS = {
+  ring: "good",
+  crackle: "spark",
+} as const satisfies Readonly<Record<string, ArtColor>>;
+
+/** Describes how a picture's flash whitens the whole stage: at its peak, as strongly as the sketch lays its white box over it. */
+export const FLASH = { opacity: 0.85 } as const;
