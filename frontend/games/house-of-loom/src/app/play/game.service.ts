@@ -6,6 +6,7 @@ import type { Charge } from "../../rules/catalog/charges";
 import type { Change } from "../../rules/game/change";
 import { type Tap, act, gameBegun } from "../../rules/game/act";
 import type { Game } from "../../rules/game/game";
+import { placeShown } from "../../rules/game/places";
 import { tapRulesOf } from "../../rules/game/tap_rules";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import type { Showing, StageAtTap } from "../../view/moment/build";
@@ -60,11 +61,12 @@ function chargeAt({ from, moment }: Holding, heldMs: number): number {
   return moment === null ? from : sampleCharge(moment, heldMs);
 }
 
-/** Returns what the stage shows of a game: the look, and in a room being decorated, its decor. */
+/** Returns what the stage shows of a game: the look, and in a room being decorated, its decor, under the house card too. */
 function showingOf({ place, look, house }: Game): Showing {
+  const shown = placeShown(place);
   return {
     look,
-    decor: place.kind === "room" ? house[place.room] : undefined,
+    decor: shown.kind === "room" ? house[shown.room] : undefined,
   };
 }
 
@@ -106,19 +108,27 @@ export class GameService {
   /** The moment of the last change that moved nothing on the stage, or of the last press of the page's own, whose sounds alone the stage plays, beside the moment playing, or null before the first. */
   readonly aside = this.asideState.asReadonly();
 
-  /** What stands on the stage at rest: the look on its backdrop, or the fuzzball standing small in the room being decorated. */
+  /** What stands on the stage at rest, under the house card too: the look on its backdrop, or the fuzzball standing small in the room being decorated. */
   readonly onStage = computed<OnStage>(() => {
     const { place, look, house } = this.state();
-    return place.kind === "room"
-      ? { kind: "room", room: place.room, decor: house[place.room], look }
+    const shown = placeShown(place);
+    return shown.kind === "room"
+      ? { kind: "room", room: shown.room, decor: house[shown.room], look }
       : { kind: "look", look, house };
   });
 
-  /** Whether Undo has a step to go back through where the player is: the look's, or the room's being decorated. */
+  /** Whether Undo has a step to go back through where the player is: the look's in the dressing room, the room's being decorated, and none elsewhere, the house card among them. */
   readonly canUndo = computed(() => {
     const { place, undo } = this.state();
-    const steps = place.kind === "room" ? undo.rooms[place.room] : undo.look;
-    return steps.states.length > 0;
+    switch (place.kind) {
+      case "dressingRoom":
+        return undo.look.states.length > 0;
+      case "room":
+        return undo.rooms[place.room].states.length > 0;
+      case "houseCard":
+      case "frontDoor":
+        return false;
+    }
   });
 
   /** Plays a tap: from a tile lying at a place in the fuzzball's units, which a thing put on flies from, or from nowhere but the stage. */

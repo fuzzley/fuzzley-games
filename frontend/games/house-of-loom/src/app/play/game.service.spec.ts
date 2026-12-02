@@ -334,6 +334,31 @@ describe("GameService", () => {
         look: BARE,
       });
     });
+
+    it("is the room the house card was opened in, under the card", async () => {
+      const game = await gameIn();
+      game.takeUp(IN_PARLOR);
+
+      game.play({ kind: "house" });
+
+      expect(game.onStage()).toStrictEqual({
+        kind: "room",
+        room: "parlor",
+        decor: NEW_HOUSE.parlor,
+        look: BARE,
+      });
+    });
+
+    it("hands the stage no move to play where the house card opens over the stage as it was, sounding it beside", async () => {
+      const game = await gameIn();
+
+      game.play({ kind: "house" });
+
+      expect([game.moment(), game.aside()?.cues]).toEqual([
+        null,
+        [{ kind: "play", sound: "house", atMs: 0 }],
+      ]);
+    });
   });
 
   describe("Undo", () => {
@@ -356,6 +381,24 @@ describe("GameService", () => {
       game.play({ kind: "step" });
 
       game.takeUp({ ...game.game(), place: IN_PARLOR.place });
+
+      expect(game.canUndo()).toBe(false);
+    });
+
+    it("has nothing to go back through at the house card", async () => {
+      const game = await gameIn();
+      game.play({ kind: "step" });
+
+      game.play({ kind: "house" });
+
+      expect(game.canUndo()).toBe(false);
+    });
+
+    it("has nothing to go back through at the front door", async () => {
+      const game = await gameIn();
+      game.play({ kind: "step" });
+
+      game.takeUp({ ...game.game(), place: { kind: "frontDoor" } });
 
       expect(game.canUndo()).toBe(false);
     });

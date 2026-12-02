@@ -64,12 +64,20 @@ export function readSavedGame(
   };
 }
 
-/** Returns a place read back, or null where it names none. */
+/**
+ * Returns a place read back, or null where it names none: the house card
+ * with the place it was opened over, where that can be read back.
+ */
 function readPlace(value: unknown): Place | null {
   if (!isRecord(value)) return null;
   const { kind, part, room } = value;
   switch (kind) {
-    case "houseCard":
+    case "houseCard": {
+      const over = readPlace(value["over"]);
+      return over === null || over.kind === "houseCard"
+        ? { kind }
+        : { kind, over };
+    }
     case "frontDoor":
       return { kind };
     case "dressingRoom":

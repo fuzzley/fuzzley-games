@@ -33,6 +33,17 @@
     fzBarActions
     type="button"
     class="fz-button fz-button-secondary fz-button-circle action"
+    title="House"
+    [attr.aria-busy]="houseLoading() || null"
+    (click)="openHouse.emit()"
+  >
+    <fz-icon name="house" />
+  </button>
+
+  <button
+    fzBarActions
+    type="button"
+    class="fz-button fz-button-secondary fz-button-circle action"
     title="How to play"
     [attr.aria-busy]="helpLoading() || null"
     (click)="openHelp.emit()"

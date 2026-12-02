@@ -148,4 +148,18 @@ describe("LIANA_PICTURES", () => {
       expect(picture).toEqual(pictureOf(view, lianaMark(mode, x, y, half)));
     },
   );
+
+  it.each(MODES)(
+    "shows her mark glad in the %s mode in the box of her mark at rest, as the house card greets with",
+    (mode) => {
+      const view = designView("art/svg/liana-mark.svg");
+      const [x, y, half] = view;
+
+      const picture = LIANA_PICTURES[mode].glad;
+
+      expect(picture).toEqual(
+        pictureOf(view, lianaMark(mode, x, y, half, "happy")),
+      );
+    },
+  );
 });

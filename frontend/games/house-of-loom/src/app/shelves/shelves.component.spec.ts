@@ -401,9 +401,23 @@ describe("ShelvesComponent", () => {
   });
 
   it("opens the hats' shelf while the player is out of the dressing room", async () => {
-    await renderShelves({ place: { kind: "houseCard" } });
+    await renderShelves({ place: { kind: "frontDoor" } });
 
     expect(screen.getByRole("tab", { name: "Hats" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
+  it("keeps the shelf open as it was under the house card opened over the dressing room", async () => {
+    await renderShelves({
+      place: {
+        kind: "houseCard",
+        over: { kind: "dressingRoom", part: "neck" },
+      },
+    });
+
+    expect(screen.getByRole("tab", { name: "Neck" })).toHaveAttribute(
       "aria-selected",
       "true",
     );

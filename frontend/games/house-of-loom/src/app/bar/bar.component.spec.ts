@@ -9,26 +9,29 @@ import { ViewKitService } from "../play/view_kit.service";
 import { LOAD_VIEW_KIT } from "../tokens";
 import { BarComponent } from "./bar.component";
 
-/** Describes how a spec renders the bar: the sound on or off, How to play loading or not, the view's parts arrived or still loading, and the palette chosen. */
+/** Describes how a spec renders the bar: the sound on or off, How to play and the house card loading or not, the view's parts arrived or still loading, and the palette chosen. */
 interface BarState {
   readonly soundOn?: boolean;
   readonly helpLoading?: boolean;
+  readonly houseLoading?: boolean;
   readonly kit?: "arrived" | "loading";
   readonly theme?: ThemeId;
 }
 
-/** Renders the bar, the sound on, How to play not loading, the view's parts arrived and the system's palette unless a spec says otherwise, and returns what it asks for. */
+/** Renders the bar, the sound on, nothing loading, the view's parts arrived and the system's palette unless a spec says otherwise, and returns what it asks for. */
 async function renderBar({
   soundOn = true,
   helpLoading = false,
+  houseLoading = false,
   kit = "arrived",
   theme,
 }: BarState = {}): Promise<string[]> {
   const asked: string[] = [];
   const { fixture } = await render(BarComponent, {
-    inputs: { soundOn, helpLoading },
+    inputs: { soundOn, helpLoading, houseLoading },
     on: {
       toggleSound: () => asked.push("toggleSound"),
+      openHouse: () => asked.push("openHouse"),
       openHelp: () => asked.push("openHelp"),
       openSettings: () => asked.push("openSettings"),
     },
@@ -85,6 +88,7 @@ describe("BarComponent", () => {
 
   it.each([
     ["the sound", "Sound", "toggleSound"],
+    ["the house card", "House", "openHouse"],
     ["How to play", "How to play", "openHelp"],
     ["the settings", "Settings", "openSettings"],
   ])("asks for %s", async (_, name, output) => {
@@ -123,11 +127,25 @@ describe("BarComponent", () => {
     ).toBe(busy);
   });
 
-  it("offers Sound, How to play and Settings in a roomy window", async () => {
+  it.each([
+    [true, "true"],
+    [false, null],
+  ])(
+    "shows House busy while the house card loads: %s",
+    async (houseLoading, busy) => {
+      await renderBar({ houseLoading });
+
+      expect(
+        screen.getByRole("button", { name: "House" }).getAttribute("aria-busy"),
+      ).toBe(busy);
+    },
+  );
+
+  it("offers Sound, House, How to play and Settings in a roomy window", async () => {
     await renderBar();
 
     expect(screen.getAllByRole("button").map((button) => button.title)).toEqual(
-      ["Sound", "How to play", "Settings"],
+      ["Sound", "House", "How to play", "Settings"],
     );
   });
 
@@ -144,12 +162,12 @@ describe("BarComponent", () => {
       );
     });
 
-    it("keeps Sound and How to play in the bar, beside the menu", async () => {
+    it("keeps Sound, House and How to play in the bar, beside the menu", async () => {
       await renderBar();
 
       expect(
         screen.getAllByRole("button").map((button) => button.title),
-      ).toEqual(["Sound", "How to play", "More actions"]);
+      ).toEqual(["Sound", "House", "How to play", "More actions"]);
     });
 
     it("moves Settings into the menu", async () => {

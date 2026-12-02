@@ -21,6 +21,8 @@ import { AppComponent } from "./app.component";
 import { provideHouseOfLoomBugReports } from "./bug_report/house_of_loom_bug_reports";
 import { HelpComponent } from "./help/help.component";
 import { LOAD_HELP } from "./help/load_help";
+import { HouseCardComponent } from "./house/house_card.component";
+import { LOAD_HOUSE_CARD } from "./house/load_house_card";
 import { GameService } from "./play/game.service";
 import { SettingsService } from "./play/settings.service";
 import { StagePaletteService } from "./play/stage_palette.service";
@@ -233,6 +235,29 @@ describe("AppComponent", () => {
     expect(
       screen.queryByRole("dialog", { name: "How to play" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("opens the house card at the bar's House, once it has loaded", async () => {
+    const { settle } = await renderApp();
+
+    await userEvent.click(screen.getByRole("button", { name: "House" }));
+    await settle();
+
+    expect(screen.getByRole("dialog", { name: "The house" })).toBeVisible();
+  });
+
+  it("shows the bar's House busy while the house card loads", async () => {
+    const card = heldLoad(HouseCardComponent);
+    await renderApp({ provide: LOAD_HOUSE_CARD, useValue: card.load });
+
+    await userEvent.click(screen.getByRole("button", { name: "House" }));
+    // Not settled, as the page settles only once the load is in.
+    TestBed.tick();
+
+    expect(screen.getByRole("button", { name: "House" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
   });
 
   it("opens the settings at Settings", async () => {

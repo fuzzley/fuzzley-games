@@ -328,6 +328,38 @@ describe("lessMomentOf", () => {
     expect([moment.untilMs, moment.cues]).toEqual([0, []]);
   });
 
+  it.each([
+    [
+      "the house card opened",
+      "house",
+      { kind: "dressingRoom", part: "hat" },
+      { kind: "houseCard", over: { kind: "dressingRoom", part: "hat" } },
+    ],
+    [
+      "a room gone into",
+      "door",
+      { kind: "houseCard" },
+      { kind: "room", room: "bath", part: "big" },
+    ],
+    [
+      "the house card closed",
+      "button",
+      { kind: "houseCard" },
+      { kind: "dressingRoom", part: "hat" },
+    ],
+  ] as const)("shows %s at once, sounding %s", (_, sound, from, to) => {
+    const moment = lessMomentOf(
+      { kind: "moved", from, to },
+      tapOn({}, {}),
+      FEEL,
+    );
+
+    expect([moment.untilMs, soundsOf(moment)]).toEqual([
+      0,
+      [`play ${sound}@0`],
+    ]);
+  });
+
   it("spawns no fluff, flash, crackle or flicker for any change", () => {
     const stage = tapOn({ hat: "beanie" }, { hat: "crown" });
     const changes: readonly Change[] = [

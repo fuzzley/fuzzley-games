@@ -6,8 +6,9 @@
 // and a tap in a room played on its decor as the house's rules have it,
 // each change keeping a step in the room's own Undo, and saying what it
 // did to the wishes of a guest staying in the guest room. The visits' half,
-// in act_visits.ts, begins, judges and moves on from a visit; and a tap
-// that leaves the house card lets go of the gift Liana told of there.
+// in act_visits.ts, begins, judges and moves on from a visit, and the
+// house card's, in act_house.ts, opens and closes the card; and a tap that
+// leaves the house card lets go of the gift Liana told of there.
 
 import { recordOf } from "@fz/core/records";
 import { type UndoSteps, stepsOf, withStep } from "@fz/core/undo";
@@ -48,13 +49,15 @@ import { undoLook } from "../look/undo";
 import { shakeOffAll, swatch, takeOff, wear } from "../look/wear";
 import { NO_PROGRESS, cardLeft } from "../visits/progress";
 import { type Kept, kindOfKey } from "../visits/visit";
+import { type HouseTap, actOnHouse, isHouseTap } from "./act_house";
 import { type VisitTap, actOnVisit, isVisitTap } from "./act_visits";
 import type { Tapped } from "./change";
 import { type Game, type Part, type Place, UNDO_DEPTH } from "./game";
 
-/** Describes a tap the page sends, in the dressing room, a room, or on a visit's cards. */
+/** Describes a tap the page sends, in the dressing room, a room, on the house card or on a visit's cards. */
 export type Tap =
   | VisitTap
+  | HouseTap
   /** A thing's tile, which puts it on, or takes it off where it is worn. */
   | { readonly kind: "thing"; readonly id: ThingId }
   /** A cut's tile. */
@@ -136,11 +139,12 @@ export function gameBegun(house: House): Game {
 }
 
 /**
- * Returns a tap played, in the dressing room or a room, on a visit's
- * cards, or a room gone into from anywhere: the game it leads to and what
- * it changed, the game as it was where the tap was refused, or null where
- * the tap changes nothing where the player is. A tap that leaves the
- * house card lets go of the gift Liana told of there.
+ * Returns a tap played, in the dressing room or a room, on the house card
+ * or a visit's cards, or a room gone into from anywhere: the game it leads
+ * to and what it changed, the game as it was where the tap was refused, or
+ * null where the tap changes nothing where the player is. A tap that leaves
+ * the house card lets go of the gift Liana told of there, but where the
+ * card couldn't be shown.
  *
  * @throws {RangeError} Where Surprise me in the dressing room must draw a
  *   cut, a pattern or a backdrop and the player owns none of that kind,
@@ -148,7 +152,8 @@ export function gameBegun(house: House): Game {
  */
 export function act(game: Game, tap: Tap, rules: TapRules): Tapped | null {
   const tapped = tapPlayed(game, tap, rules);
-  if (tapped === null || !leavesCard(game, tapped.game)) return tapped;
+  if (tapped === null || tap.kind === "unshown") return tapped;
+  if (!leavesCard(game, tapped.game)) return tapped;
   const { progress } = tapped.game;
   return { ...tapped, game: { ...tapped.game, progress: cardLeft(progress) } };
 }
@@ -162,6 +167,7 @@ function leavesCard(was: Game, is: Game): boolean {
 function tapPlayed(game: Game, tap: Tap, rules: TapRules): Tapped | null {
   const { place, look } = game;
   if (isVisitTap(tap)) return actOnVisit(game, tap);
+  if (isHouseTap(tap)) return actOnHouse(game, tap);
   if (tap.kind === "room") return enterRoom(game, tap.room);
   if (place.kind === "room") return actInRoom(game, place, tap, rules);
   if (place.kind !== "dressingRoom") return null;
@@ -215,6 +221,7 @@ function restyle(
   tap: Exclude<
     Tap,
     | VisitTap
+    | HouseTap
     | {
         readonly kind:
           | "shelf"
@@ -331,7 +338,9 @@ type InRoom = Extract<Place, { readonly kind: "room" }>;
 /**
  * Returns the player gone into a room from wherever they are, the
  * furniture's shelf open, the room's steps for Undo begun afresh and any
- * visit in play ended, or null where they are in that room already.
+ * visit in play ended, or null where they are in that room already, not
+ * under the house card, where the card's tile for the room they are in
+ * closes it instead.
  */
 function enterRoom(game: Game, room: RoomId): Tapped | null {
   const { place, undo } = game;
@@ -356,7 +365,7 @@ function enterRoom(game: Game, room: RoomId): Tapped | null {
 function actInRoom(
   game: Game,
   place: InRoom,
-  tap: Exclude<Tap, VisitTap | { readonly kind: "room" }>,
+  tap: Exclude<Tap, VisitTap | HouseTap | { readonly kind: "room" }>,
   rules: TapRules,
 ): Tapped | null {
   const { room, part } = place;

@@ -20,7 +20,9 @@
 <app-bar
   [soundOn]="settings.sound()"
   [helpLoading]="help.loading()"
+  [houseLoading]="houseLoading()"
   (toggleSound)="toggleSound()"
+  (openHouse)="openHouse()"
   (openHelp)="help.ask()"
   (openSettings)="settingsOpen.set(true)"
 />
@@ -30,6 +32,8 @@
 
 <!-- How to play, a chunk of its own, put here as it first opens. -->
 <ng-container #helpHost />
+<!-- The house card, a chunk of its own, put here as the player first comes to it. -->
+<ng-container #houseHost />
 <app-settings [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
 <fz-confirm-dialog />
 <fz-bug-report-dialog [touch]="viewport.isTouchScreen()" />

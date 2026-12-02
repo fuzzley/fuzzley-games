@@ -11,10 +11,13 @@
 // grants a wish, a thing dyed and a room made over show at once, sounding,
 // and a room thing answers a tap with its sound alone, a lamp it switches
 // lit at once; Dress up stands the look in the room at once, through a
-// door. A change that moves nothing plays this version in Full motion too.
+// door. A move to another place shows it at once, with the house's sound
+// at the house card and a door's into a room. A change that moves nothing
+// plays this version in Full motion too.
 
 import type { Change } from "../../rules/game/change";
 import type { Face } from "../art/faces";
+import type { SoundName } from "../sounds/sounds";
 import { MomentDraft, type StageAtTap, stillMoment } from "./build";
 import { chargeSound, letGoSounds, stopsCharging } from "./dressing/charge";
 import { calmHoldMoment } from "./dressing/hold";
@@ -122,12 +125,26 @@ export function lessMomentOf(
     case "shelf":
       return stillMoment(stage.is, feel, "tab");
     case "moved":
-      return stillMoment(stage.is, feel);
+      return stillMoment(stage.is, feel, movedSound(change));
     case "begin":
       return arrivedAtOnce(change, stage, feel);
     case "judged":
       return doneAtOnce(change, stage, feel);
   }
+}
+
+/**
+ * Returns the sound a move to another place makes, as the design's act()
+ * cues it: the house's as the house card opens, a door's into a room, a
+ * button's from the card anywhere else, and none for any other move.
+ */
+function movedSound({
+  from,
+  to,
+}: Extract<Change, { readonly kind: "moved" }>): SoundName | undefined {
+  if (to.kind === "houseCard") return "house";
+  if (to.kind === "room") return "door";
+  return from.kind === "houseCard" ? "button" : undefined;
 }
 
 /** Returns a moment being written in which the eyes make a face for a while, nothing moving. */

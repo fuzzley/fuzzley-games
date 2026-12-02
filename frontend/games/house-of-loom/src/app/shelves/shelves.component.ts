@@ -16,6 +16,7 @@ import type { PageRoom } from "@fz/dress-up/view/pages";
 import { IconComponent } from "@fz/ui/icon";
 import { DYE_IDS, DYE_NAMES, type DyeId } from "../../rules/catalog/dyes";
 import type { Part, Place } from "../../rules/game/game";
+import { placeShown } from "../../rules/game/places";
 import { ownedTiles } from "../../rules/visits/gifts";
 import type { At } from "../../view/moment/moment";
 import { DebugService } from "../debug/debug.service";
@@ -58,9 +59,10 @@ function shelfGapOf(style: CSSStyleDeclaration): number {
   return Number.isNaN(gap) ? SHELF_GAP : gap;
 }
 
-/** Returns the part open in the dressing room, or the hats', where a game begins, while the player is elsewhere. */
+/** Returns the part open in the dressing room, under the house card too, or the hats', where a game begins, while the player is elsewhere. */
 function partOf(place: Place): Part {
-  return place.kind === "dressingRoom" ? place.part : "hat";
+  const shown = placeShown(place);
+  return shown.kind === "dressingRoom" ? shown.part : "hat";
 }
 
 /**

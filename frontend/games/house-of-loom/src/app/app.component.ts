@@ -13,6 +13,7 @@ import { AnnouncerComponent } from "@fz/ui/announcer";
 import { ConfirmDialogComponent } from "@fz/ui/confirm";
 import { BarComponent } from "./bar/bar.component";
 import { helpOpening } from "./help/help_opening";
+import { houseOpening } from "./house/house_opening";
 import { FeltClothDirective } from "./panel/felt_cloth.directive";
 import { PanelComponent } from "./panel/panel.component";
 import { GameService } from "./play/game.service";
@@ -33,7 +34,9 @@ import { stageTapOf } from "./stage/stage_keys";
  * wherever the focus is in the room the game is played in.
  *
  * How to play and the settings open as the bar asks, How to play a chunk
- * of its own loaded as it first opens (`helpOpening()`).
+ * of its own loaded as it first opens (`helpOpening()`); and the house
+ * card as the player comes to it, a chunk of its own too
+ * (`houseOpening()`).
  */
 @Component({
   selector: "app-root",
@@ -76,12 +79,18 @@ export class AppComponent {
   private readonly helpHost = viewChild.required("helpHost", {
     read: ViewContainerRef,
   });
+  private readonly houseHost = viewChild.required("houseHost", {
+    read: ViewContainerRef,
+  });
 
   /** How to play's opening, as the bar asks for it. */
   protected readonly help = helpOpening(
     () => this.helpHost(),
     () => this.bar().nativeElement,
   );
+
+  /** Whether the house card is loading, as the player first comes to it. */
+  protected readonly houseLoading = houseOpening(() => this.houseHost());
 
   /** Whether the settings are open. */
   protected readonly settingsOpen = signal(false);
@@ -108,6 +117,11 @@ export class AppComponent {
     if (tap === null) return;
     event.preventDefault();
     this.game.play(tap);
+  }
+
+  /** Opens the house card, as House in the bar asks. */
+  protected openHouse(): void {
+    this.game.play({ kind: "house" });
   }
 
   /** Turns the sound on or off, with the button's sound, heard only as it turns on. */

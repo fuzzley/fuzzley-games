@@ -121,6 +121,8 @@ describe("readSavedGame", () => {
 
   it.each<Place>([
     { kind: "houseCard" },
+    { kind: "houseCard", over: { kind: "room", room: "bath", part: "rug" } },
+    { kind: "houseCard", over: { kind: "dressingRoom", part: "neck" } },
     { kind: "frontDoor" },
     { kind: "dressingRoom", part: "hat" },
     { kind: "dressingRoom", part: "charge" },
@@ -143,6 +145,15 @@ describe("readSavedGame", () => {
     expect(withPlace(place).place).toStrictEqual({
       kind: "dressingRoom",
       part: "hat",
+    });
+  });
+
+  it.each([
+    ["a place it can't read", { kind: "room", room: "attic", part: "rug" }],
+    ["another house card", { kind: "houseCard" }],
+  ])("reads the house card over %s as over no place", (_, over) => {
+    expect(withPlace({ kind: "houseCard", over }).place).toStrictEqual({
+      kind: "houseCard",
     });
   });
 });

@@ -32,16 +32,21 @@ export const PARTS: readonly Part[] = [
 ];
 
 /**
- * Describes where the player is, and in the dressing room or a room, the
- * part whose shelf is open.
+ * Describes where the player is away from the house card, and in the
+ * dressing room or a room, the part whose shelf is open.
  *
  * The page a shelf shows is the shell's, not the game's.
  */
-export type Place =
-  | { readonly kind: "houseCard" }
+export type Away =
   | { readonly kind: "dressingRoom"; readonly part: Part }
   | { readonly kind: "room"; readonly room: RoomId; readonly part: SpotId }
   | { readonly kind: "frontDoor" };
+
+/**
+ * Describes where the player is: away from the house card, or at it, over
+ * the place it was opened in, which its Close goes back to.
+ */
+export type Place = { readonly kind: "houseCard"; readonly over?: Away } | Away;
 
 /** Describes a visit in play: the visit, by its key, and the look it arrived in. */
 export interface InPlay {

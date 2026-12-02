@@ -1,7 +1,8 @@
 // The view's parts the shell plays the game with: the moments a tap plays
 // as, at the design's feel, the stage's colors and the wardrobe's drawings
 // the scene draws it in, the felt's masks and the colors it is sewn and
-// padded in, Liana's mark, and the shelves' tiles' pictures.
+// padded in, Liana's mark, the shelves' tiles' pictures, and the house
+// card's.
 // The shell loads this file with import(), and takes it by type alone
 // elsewhere, so only a chunk of its own carries the moments' and the art's
 // code, as the art's module is the shelf's pictures' and the scene's.
@@ -14,9 +15,24 @@ import {
   waveShape,
   weaveShape,
 } from "../../view/art/felt";
+import type { ArtPalette } from "../../view/art/art_palette";
 import { LIANA_PICTURES } from "../../view/art/liana";
 import { THING_ART } from "../../view/art/things";
 import { STAGE_ROLES, stagePalette } from "../../view/colors/palette";
+import {
+  cutawayPicture,
+  doorPicture,
+  dressedPicture,
+  houseThread,
+  roomPicture,
+} from "../../view/house/house_pictures";
+import {
+  CUTAWAY_BOX,
+  HOUSE_PLACES,
+  HOUSE_TILES,
+  MAT_ON_DOOR,
+  TILE_ROUNDING,
+} from "../../view/house/house_places";
 import { paddingOf, threadOf, weaveInkOf } from "../../view/colors/thread";
 import { movesNothing } from "../../view/moment/aside";
 import { stillMoment } from "../../view/moment/build";
@@ -52,10 +68,37 @@ function tileImageOf(...drawn: Parameters<typeof tilePicture>): string | null {
   return picture === null ? null : imageOf(picture);
 }
 
+/**
+ * The house card's parts (C15, C24): where it lays its places' tiles in its
+ * cutaway and the stars on the door's mat; its pictures as images'
+ * addresses, `svgOf()` of the view's drawings, each room's and the
+ * dressing room's once the house's drawings have arrived, or null for a
+ * fuzzball dressed in a room before; Liana glad; and the thread it is sewn
+ * in, her berry.
+ */
+const HOUSE_CARD = {
+  box: CUTAWAY_BOX,
+  places: HOUSE_PLACES,
+  tiles: HOUSE_TILES,
+  rounding: TILE_ROUNDING,
+  mat: MAT_ON_DOOR,
+  cutaway: (palette: ArtPalette): string => imageOf(cutawayPicture(palette)),
+  room: (...drawn: Parameters<typeof roomPicture>): string =>
+    imageOf(roomPicture(...drawn)),
+  dressed: (...drawn: Parameters<typeof dressedPicture>): string | null => {
+    const picture = dressedPicture(...drawn);
+    return picture === null ? null : imageOf(picture);
+  },
+  door: (palette: ArtPalette): string => imageOf(doorPicture(palette)),
+  liana: (mode: ColorMode): string => imageOf(LIANA_PICTURES[mode].glad),
+  thread: houseThread,
+} as const;
+
 /** The view's parts the shell plays the game with. */
 export const VIEW_KIT = {
   FEEL,
   FELT_MASKS,
+  HOUSE_CARD,
   LIANA_MARKS,
   STAGE_ROLES,
   THING_ART,

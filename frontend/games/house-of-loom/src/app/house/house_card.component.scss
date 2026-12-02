@@ -1,0 +1,236 @@
+@use "../styles" as *;
+
+// How far the roof's eaves reach past the card's words and Close, as the
+// design's card lays the tiles 14 inside them.
+$eaves: 14px;
+
+// The card's side margins, and how much of the window's height its words,
+// Close and its gaps take on a phone held upright or a desk, and beside the
+// house on a phone on its side, so the house is scaled down to fit a
+// short window rather than make the card scroll.
+$card-gutter: var(--fz-space-5);
+$beside-house: 212px;
+$beside-house-on-its-side: 64px;
+
+// The card, a felt patch sewn in Liana's berry over the dimmed page: as
+// wide as the design's desk, narrower on a phone.
+.card {
+  @include felt-patch;
+
+  box-sizing: border-box;
+  width: 446px;
+  max-width: calc(100vw - 2 * var(--fz-space-4));
+  box-shadow:
+    0 0 0 1px var(--fz-line),
+    var(--fz-shadow-card);
+  color: var(--fz-text);
+}
+
+// What the card says, its house and Close, top to bottom, scrolling inside
+// the stitch where the window is too short for them all, as the trim that
+// hangs under the card would be cut off by the card's own scrolling.
+.sewn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fz-space-3);
+  max-height: calc(100dvh - 2 * var(--fz-space-4));
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: $card-gutter;
+}
+
+// Liana, beside her name over her line.
+.greeting {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: var(--fz-space-3);
+  align-items: center;
+}
+
+.liana {
+  grid-row: 1 / 3;
+  width: 60px;
+  height: 60px;
+
+  > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.who,
+.line {
+  margin: 0;
+}
+
+.who {
+  align-self: end;
+  color: var(--fz-muted);
+  font-size: var(--fz-font-xs);
+  font-weight: 600;
+}
+
+.line {
+  align-self: start;
+  font-size: var(--fz-font-md);
+  font-weight: 600;
+}
+
+// The cutaway, scaled to the card, reaching past its words to the eaves, or
+// smaller where the window is too short for it; each place's tile laid on
+// it where the view lays it. Its shape (`aspect-ratio` and
+// `--cutaway-ratio`, its width over its height) and how round a tile's
+// picture is (`--tile-rounding`) are the view's, set by the card.
+.house {
+  container-type: inline-size;
+  position: relative;
+  justify-self: center;
+  width: min(
+    calc(100% + 2 * #{$eaves}),
+    calc((100dvh - #{$beside-house}) * var(--cutaway-ratio))
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+// A place's tile: its picture over its name, a finger's to tap whole.
+.place {
+  display: flex;
+  position: absolute;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--fz-muted);
+  font: inherit;
+}
+
+button.place {
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--fz-focus-ring-width) solid var(--fz-focus-ring-color);
+    outline-offset: var(--fz-focus-ring-offset);
+  }
+}
+
+// The place's picture, its frame a hairline, or the accent's ring where the
+// player is, on a padded edge where it can be pressed (C17).
+.picture {
+  display: block;
+  position: relative;
+  flex: none;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--tile-rounding);
+  background-color: var(--fz-panel);
+  box-shadow: 0 0 0 1px var(--fz-line);
+
+  > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+button.place .picture {
+  box-shadow:
+    0 0 0 1px var(--fz-line),
+    #{padded-shadow()};
+}
+
+.place[aria-current] {
+  color: var(--fz-text);
+
+  .picture {
+    box-shadow:
+      0 0 0 3px var(--fz-accent),
+      #{padded-shadow()};
+  }
+
+  .name {
+    font-weight: 700;
+  }
+}
+
+// The name, centered under the picture, scaled with the house as the
+// design's card sets it, though never too small to read.
+.name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(var(--fz-font-2xs), 3.4cqi, var(--fz-font-sm));
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+// The stars a game has earned, on the door's mat.
+.mat {
+  --fz-icon-size: 1em;
+
+  display: flex;
+  position: absolute;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15em;
+  color: var(--fz-text);
+  font-size: clamp(var(--fz-font-2xs), 3cqi, var(--fz-font-sm));
+  font-weight: 700;
+
+  > fz-icon {
+    color: var(--fz-warning);
+  }
+}
+
+.close {
+  @include padded-edge(true);
+
+  min-height: var(--fz-tap-target);
+}
+
+// On a narrower window, the design's phone's card.
+@include below("tablet") {
+  .card {
+    width: 350px;
+  }
+}
+
+// On a phone on its side, Liana and Close beside the house, which is as
+// tall as the card lets it be.
+@include phone-landscape {
+  .card {
+    width: auto;
+  }
+
+  .sewn {
+    grid-template-columns: minmax(160px, 220px) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .greeting {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    row-gap: var(--fz-space-2);
+  }
+
+  .liana {
+    grid-row: auto;
+  }
+
+  .house {
+    grid-row: 1 / 4;
+    grid-column: 2;
+    width: calc((100dvh - #{$beside-house-on-its-side}) * var(--cutaway-ratio));
+  }
+
+  .close {
+    grid-row: 3;
+    grid-column: 1;
+  }
+}

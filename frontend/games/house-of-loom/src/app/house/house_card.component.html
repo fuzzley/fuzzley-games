@@ -1,0 +1,78 @@
+<fz-dialog
+  [open]="open()"
+  label="The house"
+  [describedBy]="says"
+  (closed)="close()"
+>
+  @let shown = card();
+  @let shownStars = stars();
+  <div class="card" appFeltPatch [style]="thread()">
+    <div class="sewn">
+      <!-- Liana glad, a picture with no name of its own, beside her line. -->
+      <div class="greeting">
+        <span class="liana">
+          @if (shown.liana; as liana) {
+            <img [src]="liana" alt="" />
+          }
+        </span>
+        <p class="who">Liana</p>
+        <p class="line" [id]="says">{{ line() }}</p>
+      </div>
+
+      <!-- The cutaway, each place's tile laid on it, scaled as one. -->
+      <div class="house" [style]="shown.house">
+        @for (place of shown.places; track place.id) {
+          @if (place.tap; as tap) {
+            <button
+              type="button"
+              class="place"
+              [style]="place.style"
+              [attr.aria-current]="place.current"
+              (click)="go(tap)"
+            >
+              <span class="picture">
+                @if (place.picture; as picture) {
+                  <img [src]="picture" alt="" />
+                  @if (place.mat) {
+                    <span class="mat" aria-hidden="true" [style]="mat()">
+                      <fz-icon name="star" />
+                      {{ shownStars.shown }}
+                    </span>
+                  }
+                }
+              </span>
+              <span class="name">{{ place.name }}</span>
+            </button>
+          } @else {
+            <!-- The front door, which opens no card yet: its picture alone. -->
+            <div
+              class="place"
+              [style]="place.style"
+              [attr.aria-current]="place.current"
+            >
+              <span class="picture">
+                @if (place.picture; as picture) {
+                  <img [src]="picture" alt="" />
+                  @if (place.mat) {
+                    <span class="mat" aria-hidden="true" [style]="mat()">
+                      <fz-icon name="star" />
+                      {{ shownStars.shown }}
+                    </span>
+                  }
+                }
+              </span>
+              <span class="name">{{ place.name }}</span>
+            </div>
+          }
+          @if (place.mat) {
+            <span class="fz-visually-hidden">{{ shownStars.said }}</span>
+          }
+        }
+      </div>
+
+      <button type="button" class="fz-button close" (click)="close()">
+        Close
+      </button>
+    </div>
+  </div>
+</fz-dialog>

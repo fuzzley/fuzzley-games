@@ -1,0 +1,264 @@
+import { TestBed } from "@angular/core/testing";
+import { cssHex } from "@fz/phaser/color";
+import { paintRoles } from "@fz/style/testing";
+import { render, screen, within } from "@testing-library/angular";
+import { userEvent } from "@testing-library/user-event";
+import { gameBegun } from "../../rules/game/act";
+import type { Away, Game } from "../../rules/game/game";
+import { NEW_HOUSE } from "../../rules/house/new_house";
+import { BARE } from "../../rules/look/look";
+import { LIANA_SAYS } from "../../rules/visits/liana_says";
+import { lookOf } from "../../testing/looks";
+import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
+import { STAGE_ROLES } from "../../view/colors/palette";
+import { HouseArtService } from "../pictures/house_art.service";
+import { GameService } from "../play/game.service";
+import { StagePaletteService } from "../play/stage_palette.service";
+import type { ViewKit } from "../play/view_kit";
+import { ViewKitService } from "../play/view_kit.service";
+import { HouseCardComponent } from "./house_card.component";
+
+/** Describes the card rendered, and what a spec does with it. */
+interface RenderedCard {
+  readonly game: GameService;
+  readonly kit: ViewKit;
+  readonly settle: () => Promise<void>;
+}
+
+/** The parlor, its rug's shelf open. */
+const PARLOR: Away = { kind: "room", room: "parlor", part: "rug" };
+
+/** The dressing room, the neck's shelf open. */
+const NECKS: Away = { kind: "dressingRoom", part: "neck" };
+
+/** The first request, in play, as it arrived. */
+const FIRST_IN_PLAY = {
+  visit: "request:first-customer",
+  arrived: BARE,
+} as const satisfies Game["visit"];
+
+/** Renders the card on a page painted in a dark palette, the view's parts arrived, the game begun, with any of it given, and the card opened over the place given, or none. */
+async function renderCard(
+  over?: Away,
+  game: Partial<Game> = {},
+): Promise<RenderedCard> {
+  paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
+  const { fixture } = await render(HouseCardComponent);
+  const service = TestBed.inject(GameService);
+  service.takeUp({
+    ...gameBegun(NEW_HOUSE),
+    ...game,
+    place:
+      over === undefined ? { kind: "houseCard" } : { kind: "houseCard", over },
+  });
+  const kit = await TestBed.inject(ViewKitService).arrived;
+  await fixture.whenStable();
+  return { game: service, kit, settle: () => fixture.whenStable() };
+}
+
+/** Returns the open card. */
+function card(): HTMLElement {
+  return screen.getByRole("dialog", { name: "The house" });
+}
+
+/** Returns a button on the card, a place's tile or Close, by its name. */
+function button(name: string): HTMLElement {
+  return within(card()).getByRole("button", { name });
+}
+
+/** Returns the picture on a place's tile, or null where it shows none. */
+function pictureOn(tile: HTMLElement): string | null {
+  return tile.querySelector("img")?.getAttribute("src") ?? null;
+}
+
+/** Returns the stage's colors in the palette in use. */
+function paletteOf(
+  kit: ViewKit,
+): ReturnType<ReturnType<StagePaletteService["paletteOf"]>> {
+  return TestBed.inject(StagePaletteService).paletteOf(kit)();
+}
+
+/** Waits for the house's drawings, which the card asks for as it opens. */
+async function houseArtArrived(): Promise<
+  NonNullable<ReturnType<HouseArtService["art"]>>
+> {
+  const house = TestBed.inject(HouseArtService);
+  await vi.waitFor(() => {
+    expect(house.art()).not.toBeNull();
+  });
+  const art = house.art();
+  if (art === null) throw new Error("The house's drawings never arrived.");
+  return art;
+}
+
+describe("HouseCardComponent", () => {
+  it("shows nothing while the player is away from the card", async () => {
+    await render(HouseCardComponent);
+
+    expect(
+      screen.queryByRole("dialog", { name: "The house" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("opens at the house card, Liana's line saying what it is about", async () => {
+    await renderCard();
+
+    expect(card()).toHaveAccessibleDescription(LIANA_SAYS.hello);
+  });
+
+  it("says Liana's line for how far the game has come", async () => {
+    await renderCard(undefined, {
+      progress: { stars: { "request:first-customer": 2 }, woven: undefined },
+    });
+
+    expect(card()).toHaveAccessibleDescription(LIANA_SAYS.waiting);
+  });
+
+  it("shows a tile to go to each place in the house, the front door's a picture alone, then Close", async () => {
+    await renderCard();
+
+    expect(
+      within(card())
+        .getAllByRole("button")
+        .map((button) => button.textContent.trim()),
+    ).toEqual([
+      "Loom room",
+      "Guest room",
+      "Bedroom",
+      "Dressing room",
+      "Bath",
+      "Parlor",
+      "Kitchen",
+      "Close",
+    ]);
+  });
+
+  it("says the stars the game has earned at the front door", async () => {
+    await renderCard(undefined, {
+      progress: { stars: { "request:first-customer": 2 }, woven: undefined },
+    });
+
+    expect(within(card()).getByText("2 stars")).toBeInTheDocument();
+  });
+
+  it("marks the room it was opened over as where the player is", async () => {
+    await renderCard(PARLOR);
+
+    expect(
+      within(card())
+        .getAllByRole("button")
+        .filter((button) => button.getAttribute("aria-current") === "location")
+        .map((button) => button.textContent.trim()),
+    ).toEqual(["Parlor"]);
+  });
+
+  it("goes into a room at its tile", async () => {
+    const { game, settle } = await renderCard();
+
+    await userEvent.click(button("Kitchen"));
+    await settle();
+
+    expect(game.game().place).toMatchObject({ kind: "room", room: "kitchen" });
+  });
+
+  it("goes to the dressing room at its tile", async () => {
+    const { game, settle } = await renderCard(PARLOR);
+
+    await userEvent.click(button("Dressing room"));
+    await settle();
+
+    expect(game.game().place).toEqual({ kind: "dressingRoom", part: "hat" });
+  });
+
+  it("goes back where it was opened at the tile of the room the player is in, its Undo kept", async () => {
+    const { game, settle } = await renderCard(PARLOR);
+    const undo = game.game().undo;
+
+    await userEvent.click(button("Parlor"));
+    await settle();
+
+    expect([game.game().place, game.game().undo]).toEqual([PARLOR, undo]);
+  });
+
+  it("goes back to the visit in play at the front door's tile", async () => {
+    const { game, settle } = await renderCard(NECKS, { visit: FIRST_IN_PLAY });
+
+    await userEvent.click(button("Front door"));
+    await settle();
+
+    expect([game.game().place, game.game().visit]).toEqual([
+      NECKS,
+      FIRST_IN_PLAY,
+    ]);
+  });
+
+  it("goes back where it was opened at Close", async () => {
+    const { game, settle } = await renderCard(PARLOR);
+
+    await userEvent.click(button("Close"));
+    await settle();
+
+    expect([game.game().place, screen.queryByRole("dialog")]).toEqual([
+      PARLOR,
+      null,
+    ]);
+  });
+
+  it("goes back where it was opened at Esc", async () => {
+    const { game, settle } = await renderCard(PARLOR);
+
+    await userEvent.keyboard("{Escape}");
+    await settle();
+
+    expect(game.game().place).toEqual(PARLOR);
+  });
+
+  it("draws the dressing room's tile as the fuzzball is dressed", async () => {
+    const look = lookOf({ hat: "crown" });
+    const { kit } = await renderCard(undefined, { look });
+
+    expect(pictureOn(button("Dressing room"))).toBe(
+      kit.HOUSE_CARD.dressed(
+        look,
+        NEW_HOUSE,
+        paletteOf(kit),
+        kit.FEEL,
+        undefined,
+      ),
+    );
+  });
+
+  it("draws a room's tile as it is decorated once the house's drawings, which it asks for as it opens, arrive", async () => {
+    const { kit, settle } = await renderCard();
+    const before = pictureOn(button("Parlor"));
+
+    const art = await houseArtArrived();
+    await settle();
+
+    expect([before, pictureOn(button("Parlor"))]).toEqual([
+      null,
+      kit.HOUSE_CARD.room(
+        NEW_HOUSE.parlor,
+        paletteOf(kit),
+        (id) => art.drawings[id],
+      ),
+    ]);
+  });
+
+  it("sews the card in Liana's berry, in the palette's colors", async () => {
+    const { kit } = await renderCard();
+
+    // The felt patch the dialog holds, which wears the thread's colors.
+    const felt = card().firstElementChild as HTMLElement;
+    const { stitch, felt: cloth, tint } = kit.HOUSE_CARD.thread(paletteOf(kit));
+    expect({
+      thread: felt.style.getPropertyValue("--thread"),
+      threadFelt: felt.style.getPropertyValue("--thread-felt"),
+      threadTint: felt.style.getPropertyValue("--thread-tint"),
+    }).toEqual({
+      thread: cssHex(stitch),
+      threadFelt: cssHex(cloth),
+      threadTint: cssHex(tint),
+    });
+  });
+});

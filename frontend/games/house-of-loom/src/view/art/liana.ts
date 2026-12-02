@@ -324,28 +324,31 @@ export function lianaMark(
   );
 }
 
-/** Describes Liana's two pictures: her whole, and her mark. */
+/** Describes Liana's pictures: her whole, her mark, and her mark glad, as the house card greets the player with. */
 export interface LianaPictures {
   readonly whole: Painting;
   readonly mark: Painting;
+  readonly glad: Painting;
 }
 
 /** The boxes her pictures show, in the doll's units, as the design's files of her show them. */
 const LIANA_VIEWS = {
   whole: [0, -6, 190],
   mark: [0, 0, 128],
+  glad: [0, 0, 128],
 } as const satisfies Readonly<Record<keyof LianaPictures, View>>;
 
-/** Returns Liana's pictures in a mode, at rest: her whole, and her mark as large as her picture's box. */
+/** Returns Liana's pictures in a mode: her whole at rest, and her mark as large as her picture's box, at rest and glad. */
 function picturesIn(mode: ColorMode): LianaPictures {
   const [x, y, half] = LIANA_VIEWS.mark;
   return {
     whole: pictureOf(LIANA_VIEWS.whole, liana(mode)),
     mark: pictureOf(LIANA_VIEWS.mark, lianaMark(mode, x, y, half)),
+    glad: pictureOf(LIANA_VIEWS.glad, lianaMark(mode, x, y, half, "happy")),
   };
 }
 
-/** Liana's pictures in each mode, at rest, each drawn once, for the shell to show as `svgOf()` writes them. */
+/** Liana's pictures in each mode, each drawn once, for the shell to show as `svgOf()` writes them. */
 export const LIANA_PICTURES = {
   dark: picturesIn("dark"),
   light: picturesIn("light"),
