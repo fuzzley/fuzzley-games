@@ -43,8 +43,8 @@ const CORNER_RADII = { phone: 20, wide: 24 } as const;
 /** How far a corner button's edge keeps from the stage's edges, in CSS pixels. */
 const CORNER_GAP_CSS_PX = 12;
 
-/** The side of the box a tap on a corner button lands in, in CSS pixels, the least a finger needs, or the button's own where it is drawn larger. */
-const CORNER_HIT_CSS_PX = 44;
+/** The least side a button's tap box is grown to, in CSS pixels: a finger's tap, as @fz/style's `--fz-tap-target` is. */
+export const FINGER_CSS_PX = 44;
 
 /** The box a tap on the fuzzball lands in on each place's stage, in the stage's units from its middle. */
 const FUZZBALL_BOXES = {
@@ -178,7 +178,7 @@ function cornerButton(
   const y =
     Math.round(top ? stage.y + inset : stage.y + stage.height - inset) /
     pixelRatio;
-  const side = Math.max(CORNER_HIT_CSS_PX, radius * 2);
+  const side = Math.max(FINGER_CSS_PX, radius * 2);
   return {
     x,
     y,

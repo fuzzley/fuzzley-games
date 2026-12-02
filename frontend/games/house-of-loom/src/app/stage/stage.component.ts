@@ -22,7 +22,7 @@ import { type IconName, IconComponent } from "@fz/ui/icon";
 import { SPOT_IDS, type SpotId } from "../../rules/catalog/spots";
 import { decorWords, spotWords } from "../../rules/house/decor_words";
 import type { HouseOfLoomSceneOptions } from "../../scene/house_of_loom_scene";
-import { LEAST_SPOT, spotButtons } from "../../view/house/spot_buttons";
+import { spotButtons } from "../../view/house/spot_buttons";
 import type { StagePictures } from "../../scene/parts";
 import type { At } from "../../view/moment/moment";
 import {
@@ -173,7 +173,7 @@ export class StageComponent {
     const laid = this.laidOut();
     const shown = this.roomShown();
     if (laid?.spots === undefined || shown === null) return [];
-    const boxes = spotButtons(laid.spots, laid.css, LEAST_SPOT);
+    const boxes = spotButtons(laid.spots, laid.css);
     return SPOT_IDS.map((spot) => ({
       spot,
       name: spotWords(shown.decor, spot),
