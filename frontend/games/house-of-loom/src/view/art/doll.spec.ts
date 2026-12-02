@@ -1,7 +1,7 @@
-import { isRecord } from "@fz/core/json";
 import { CUT_IDS } from "../../rules/catalog/cuts";
+import { PATTERN_IDS } from "../../rules/catalog/patterns";
 import { designCall, designExport } from "../../testing/design_files";
-import { designPalette } from "../../testing/design_palette";
+import { designPalette, dyeForDesign } from "../../testing/design_palette";
 import { designMarks, portMarks } from "../../testing/design_svg";
 import { type Press, RADIUS, body, furOf } from "./doll";
 
@@ -11,22 +11,24 @@ const DOLL = "art/doll.mjs";
 /** The design's dark palette, as the port takes it. */
 const PALETTE = designPalette("dark");
 
+/** The design's light palette, as the port takes it, whose mid-tone dyes wear a rim. */
+const LIGHT = designPalette("light");
+
+/** Each pair of dyes a pattern is held in in the light palette: the fur's rimmed, the second's rimmed, and both. */
+const RIMMED = [
+  ["gold", "blue"],
+  ["blue", "lime"],
+  ["gold", "lime"],
+] as const;
+
 /** The charges each cut is held at: the 4 levels, and places between two. */
-const CHARGES = [0, 1, 2, 3, 0.4, 1.5, 2.25, 2.8];
+const CHARGES: readonly number[] = [0, 1, 2, 3, 0.4, 1.5, 2.25, 2.8];
 
 /** The spans the hats press flat, the most and the least of the design's. */
 const PRESSES: readonly Press[] = [
   [-42, 42, 0.3],
   [-58, 58, 0.75],
 ];
-
-/** Returns the design's dye of an id in its dark palette, as its drawings take one. */
-async function designDye(id: string): Promise<unknown> {
-  const palettes = await designExport("art/palette.mjs", "PALETTES");
-  const midnight = isRecord(palettes) ? palettes["midnight"] : undefined;
-  const dyes = isRecord(midnight) ? midnight["dyes"] : undefined;
-  return isRecord(dyes) ? dyes[id] : undefined;
-}
 
 describe("RADIUS", () => {
   it("is the design's", async () => {
@@ -60,7 +62,7 @@ describe("body", () => {
       expect(portMarks(drawn)).toEqual(
         await designMarks(DOLL, "body", {
           ...coat,
-          dye: await designDye("blue"),
+          dye: await dyeForDesign("blue", "dark"),
         }),
       );
     },
@@ -77,7 +79,7 @@ describe("body", () => {
         await designMarks(
           DOLL,
           "body",
-          { ...coat, dye: await designDye("coral") },
+          { ...coat, dye: await dyeForDesign("coral", "dark") },
           { sway: -11 },
         ),
       );
@@ -97,12 +99,84 @@ describe("body", () => {
         await designMarks(
           DOLL,
           "body",
-          { ...coat, dye: await designDye("violet") },
+          { ...coat, dye: await dyeForDesign("violet", "dark") },
           { pressed: [press] },
         ),
       );
     },
   );
+
+  it.each(
+    PATTERN_IDS.flatMap((pattern) =>
+      CUT_IDS.flatMap((cut) =>
+        [1, 2.6].map((charge) => [pattern, cut, charge] as const),
+      ),
+    ),
+  )(
+    "draws %s on %s fur at a charge of %d as the design does",
+    async (pattern, cut, charge) => {
+      const coat = { cut, charge, pattern };
+      const dyes = { dye: PALETTE.dyes.pink, second: PALETTE.dyes.teal };
+
+      const drawn = body({ ...coat, ...dyes });
+
+      expect(portMarks(drawn)).toEqual(
+        await designMarks(DOLL, "body", {
+          ...coat,
+          dye: await dyeForDesign("pink", "dark"),
+          second: await dyeForDesign("teal", "dark"),
+        }),
+      );
+    },
+  );
+
+  it.each(
+    PATTERN_IDS.flatMap((pattern) =>
+      RIMMED.flatMap(([dye, second]) =>
+        CUT_IDS.map((cut) => [pattern, dye, second, cut] as const),
+      ),
+    ),
+  )(
+    "draws %s in %s and %s on %s fur on the rims the design does",
+    async (pattern, dye, second, cut) => {
+      const coat = { cut, charge: 2, pattern };
+
+      const drawn = body({
+        ...coat,
+        dye: LIGHT.dyes[dye],
+        second: LIGHT.dyes[second],
+      });
+
+      expect(portMarks(drawn)).toEqual(
+        await designMarks(DOLL, "body", {
+          ...coat,
+          dye: await dyeForDesign(dye, "light"),
+          second: await dyeForDesign(second, "light"),
+        }),
+      );
+    },
+  );
+
+  it("holds the patterns in the light palette on gold fur, which wears a rim, lime, which does too, and blue, which doesn't", () => {
+    const rimmed = (["gold", "lime", "blue"] as const).map(
+      (dye) => LIGHT.dyes[dye].rim !== undefined,
+    );
+
+    expect(rimmed).toEqual([true, true, false]);
+  });
+
+  it("draws a pattern given no second dye in the fur's own", async () => {
+    const coat = { cut: "round", charge: 1, pattern: "stripes" } as const;
+
+    const drawn = body({ ...coat, dye: LIGHT.dyes.gold });
+
+    expect(portMarks(drawn)).toEqual(
+      await designMarks(DOLL, "body", {
+        ...coat,
+        dye: await dyeForDesign("gold", "light"),
+      }),
+    );
+  });
 
   it("draws the charge the motion gives where it is between two, as the fur springs", () => {
     const coat = { cut: "round", charge: 1, dye: PALETTE.dyes.blue } as const;

@@ -1,4 +1,8 @@
-import { designPalette } from "./design_palette";
+import {
+  designPalette,
+  dyeForDesign,
+  paletteForDesign,
+} from "./design_palette";
 
 describe("designPalette", () => {
   it("takes each color the art takes by role from the design's Midnight blue", () => {
@@ -30,5 +34,21 @@ describe("designPalette", () => {
       blue: undefined,
       gold: dyes.gold.dark,
     });
+  });
+});
+
+describe("paletteForDesign", () => {
+  it("returns the design's own palette of a mode, as its drawings take one", async () => {
+    const palette = await paletteForDesign("light");
+
+    expect(palette).toMatchObject({ id: "felt", mode: "light" });
+  });
+});
+
+describe("dyeForDesign", () => {
+  it("returns the design's own dye of an id in its palette of a mode", async () => {
+    const dye = await dyeForDesign("gold", "light");
+
+    expect(dye).toMatchObject({ id: "gold", main: "#cf9300" });
   });
 });

@@ -1,13 +1,28 @@
 // The fuzzball as a doll, docs/fuzz-dress-up/art/doll.mjs ported line for
 // line on the kit: a disc of one color with fur drawn as round-ended
-// strokes, in 12 cuts and at any charge of static from Sleek to Frizzy.
-// The fuzzball's disc is 100 units across its radius, its middle at the
-// origin, y down.
+// strokes, in 12 cuts and at any charge of static from Sleek to Frizzy,
+// dyed in 6 patterns, on a thin rim wherever the dye at the fur's edge has
+// one. The fuzzball's disc is 100 units across its radius, its middle at
+// the origin, y down.
 
-import type { PaintCommand } from "@fz/phaser/shapes";
+import { type PaintCommand, rect } from "@fz/phaser/shapes";
 import type { CutId } from "../../rules/catalog/cuts";
+import type { PatternId } from "../../rules/catalog/patterns";
 import type { DyeInks } from "./art_palette";
-import { type Art, disc, polar, pts, r1, seeded, shape, stroke } from "./kit";
+import {
+  type Art,
+  boxPath,
+  disc,
+  group,
+  oval,
+  ovalPath,
+  polar,
+  pts,
+  r1,
+  seeded,
+  shape,
+  stroke,
+} from "./kit";
 
 /** The radius of the fuzzball's disc, the unit everything worn is drawn to. */
 export const RADIUS = 100;
@@ -76,6 +91,10 @@ export interface Coat {
   /** From 0, Sleek, to 3, Frizzy. */
   readonly charge: number;
   readonly dye: DyeInks;
+  /** Its pattern, Plain where it gives none. */
+  readonly pattern?: PatternId;
+  /** The second dye its pattern takes, its first where it gives none. */
+  readonly second?: DyeInks;
 }
 
 /** Returns tufts spaced evenly round a span of the edge, each made from its angle and its place in the row. */
@@ -441,7 +460,89 @@ function drawTufts(
   return out;
 }
 
-/** Returns the fuzzball's body: its fur and its disc, in its dye. */
+/** How far a dye's rim reaches beyond the fur, in the doll's units. */
+const RIM = 3;
+
+/** Where the stripes of Stripes lie, each 20 units tall, across the disc. */
+const STRIPES = [-70, 26, 62] as const satisfies readonly number[];
+
+/** Where each spot of Spots lies, and how big it is. */
+const SPOTS = [
+  [-54, -46, 13],
+  [42, -58, 10],
+  [64, 22, 14],
+  [-62, 32, 11],
+  [-10, 62, 13],
+  [32, 68, 9],
+] as const satisfies readonly (readonly [x: number, y: number, size: number])[];
+
+/** Returns whether a tuft lies in the fur's lower half, which Dipped dyes. */
+function low(tuft: Tuft): boolean {
+  return tuft.kind === "dot" ? tuft.y > 18 : inSpan(tuft.a - 180, -78, 78);
+}
+
+/** Returns whether a tuft's end takes the second dye in Tips: all but a bunch's middle. */
+function tipped(tuft: Tuft): boolean {
+  return tuft.kind !== "dot" || tuft.w < 30;
+}
+
+/** Returns which tufts a pattern ends in its second dye, whose rim is that dye's. */
+function endsIn(pattern: PatternId): (tuft: Tuft) => boolean {
+  switch (pattern) {
+    case "tips":
+      return tipped;
+    case "dipped":
+      return low;
+    case "plain":
+    case "stripes":
+    case "spots":
+    case "patch":
+      return () => false;
+  }
+}
+
+/** Describes fur as it is drawn for a frame: its tufts and its radius, and the degrees it leans. */
+interface SwayingFur extends Fur {
+  readonly sway: number;
+}
+
+/** Returns what a pattern draws over the fur and the disc, in its second dye, `stripes`, `patch` and `dipped` clipped to the disc. */
+function patternOver(pattern: PatternId, fur: SwayingFur, second: number): Art {
+  const { tufts, radius, sway } = fur;
+  const onDisc = (inner: Art): Art =>
+    group("", inner, {
+      clip: { d: ovalPath(0, 0, radius - 0.5, radius - 0.5) },
+    });
+  switch (pattern) {
+    case "plain":
+      return [];
+    case "tips":
+      return drawTufts(tufts.filter(tipped), radius, sway, second, 0.58);
+    case "stripes":
+      return onDisc(
+        STRIPES.map((y) =>
+          rect({ x: -120, y, width: 240, height: 20 }, { color: second }),
+        ),
+      );
+    case "spots":
+      return SPOTS.flatMap(([x, y, size]) => disc(x, y, size, second));
+    case "patch":
+      return onDisc(oval(0, 62, 56, 46, second));
+    case "dipped":
+      return onDisc([
+        rect({ x: -120, y: 20, width: 240, height: 120 }, { color: second }),
+      ]);
+  }
+}
+
+/**
+ * Returns the fuzzball's body: its fur, its disc and its pattern, on a
+ * thin rim wherever the dye at the fur's edge has one.
+ *
+ * Every rim is drawn before any fur, so no rim lies over a neighbor; the
+ * tufts a pattern ends in its second dye wear that dye's rim, and Dipped's
+ * lower half of the disc shows its rim between the tufts.
+ */
 export function body(coat: Coat, motion: FurMotion = {}): Art {
   const charge = motion.charge ?? coat.charge;
   const sway = motion.sway ?? 0;
@@ -449,5 +550,52 @@ export function body(coat: Coat, motion: FurMotion = {}): Art {
   const { radius } = fur;
   const tufts = fur.tufts.map((tuft) => pressedBy(tuft, motion.pressed ?? []));
   const main = coat.dye.main;
-  return [...drawTufts(tufts, radius, sway, main), ...disc(0, 0, radius, main)];
+  const other = coat.second ?? coat.dye;
+  const second = other.main;
+  const pattern = coat.pattern ?? "plain";
+  const ends = endsIn(pattern);
+  const rim = coat.dye.rim;
+  const endRim = other.rim ?? rim;
+  const out: PaintCommand[] = [];
+  if (rim !== undefined) {
+    out.push(
+      ...drawTufts(
+        tufts.filter((tuft) => !ends(tuft)),
+        radius,
+        sway,
+        rim,
+        0,
+        RIM,
+      ),
+      ...disc(0, 0, radius + RIM, rim),
+    );
+  }
+  if (endRim !== undefined) {
+    out.push(...drawTufts(tufts.filter(ends), radius, sway, endRim, 0, RIM));
+  }
+  if (pattern === "dipped" && other.rim !== undefined) {
+    out.push(
+      ...group("", disc(0, 0, radius + RIM, other.rim), {
+        clip: { d: boxPath(-140, 20, 280, 140) },
+      }),
+    );
+  }
+  if (pattern === "dipped") {
+    out.push(
+      ...drawTufts(
+        tufts.filter((tuft) => !low(tuft)),
+        radius,
+        sway,
+        main,
+      ),
+      ...drawTufts(tufts.filter(low), radius, sway, second),
+    );
+  } else {
+    out.push(...drawTufts(tufts, radius, sway, main));
+  }
+  out.push(
+    ...disc(0, 0, radius, main),
+    ...patternOver(pattern, { tufts, radius, sway }, second),
+  );
+  return out;
 }
