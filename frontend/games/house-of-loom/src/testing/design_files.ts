@@ -5,6 +5,7 @@ import { isListOf, isRecord } from "@fz/core/json";
 import type { ColorMode } from "@fz/style/themes";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 /** The design's folder, from the repository's root. */
 const DESIGN = join(import.meta.dirname, "../../../../../docs/fuzz-dress-up");
@@ -114,4 +115,47 @@ export function designSounds(): readonly string[] {
   return isRecord(sprite) && isRecord(sprite["sounds"])
     ? Object.keys(sprite["sounds"])
     : [];
+}
+
+/**
+ * Returns what a module of the design's exports by a name, by the module's
+ * path under docs/fuzz-dress-up/, as it is, for a spec to hold the game to
+ * what the design's own code gives.
+ *
+ * @throws {RangeError} Where the module exports nothing by that name.
+ */
+export async function designExport(
+  path: string,
+  name: string,
+): Promise<unknown> {
+  const module: unknown = await import(pathToFileURL(join(DESIGN, path)).href);
+  const exported = isRecord(module) ? module[name] : undefined;
+  if (exported === undefined) {
+    throw new RangeError(`docs/fuzz-dress-up/${path} exports no ${name}.`);
+  }
+  return exported;
+}
+
+/**
+ * Returns what a function a module of the design's exports returns, called
+ * with some arguments, by the module's path under docs/fuzz-dress-up/ and
+ * the function's name: SVG text, from a drawing of the design's.
+ *
+ * @throws {TypeError} Where the module exports no function by that name.
+ */
+export async function designCall(
+  path: string,
+  name: string,
+  ...args: readonly unknown[]
+): Promise<unknown> {
+  const exported = await designExport(path, name);
+  if (!isFunction(exported)) {
+    throw new TypeError(`docs/fuzz-dress-up/${path}'s ${name} is no function.`);
+  }
+  return exported(...args);
+}
+
+/** Returns whether a value is a function, which a spec may call with anything. */
+function isFunction(value: unknown): value is (...args: unknown[]) => unknown {
+  return typeof value === "function";
 }

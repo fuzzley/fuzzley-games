@@ -1,5 +1,7 @@
 import {
+  designCall,
   designColors,
+  designExport,
   designFiles,
   designPart,
   designSounds,
@@ -96,5 +98,29 @@ describe("designVisit", () => {
 
   it("returns none for an id the list doesn't hold", () => {
     expect(designVisit("guests", "guests", "nobody")).toBeUndefined();
+  });
+});
+
+describe("designExport", () => {
+  it("returns what a module of the design's exports by a name", async () => {
+    expect(await designExport("art/doll.mjs", "RADIUS")).toBe(100);
+  });
+
+  it("throws where the module exports nothing by that name", async () => {
+    await expect(designExport("art/doll.mjs", "DIAMETER")).rejects.toThrow(
+      RangeError,
+    );
+  });
+});
+
+describe("designCall", () => {
+  it("returns what a function of the design's returns, called with some arguments", async () => {
+    expect(await designCall("art/kit.mjs", "r1", 12.34)).toBe(12.3);
+  });
+
+  it("throws where the module's export of that name is no function", async () => {
+    await expect(designCall("art/doll.mjs", "RADIUS")).rejects.toThrow(
+      TypeError,
+    );
   });
 });
