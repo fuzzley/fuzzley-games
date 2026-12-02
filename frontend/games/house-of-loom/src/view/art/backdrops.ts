@@ -14,7 +14,7 @@ import { rect } from "@fz/phaser/shapes";
 import type { BackdropId } from "../../rules/catalog/backdrops";
 import { plainBehind } from "../colors/deepen";
 import type { ArtPalette } from "./art_palette";
-import type { ThingDrawing, View } from "./drawing";
+import type { ThingDrawing } from "./drawing";
 import {
   type Art,
   box,
@@ -28,12 +28,10 @@ import {
   stitch,
   stroke,
 } from "./kit";
+import { WHOLE_VIEW } from "./room/plan";
 
 /** Draws a scene in a palette. */
 type Scene = (palette: ArtPalette) => Art;
-
-/** The view a backdrop is shown whole in, as the stage is: 400 units square about its middle. */
-export const WHOLE_VIEW: View = [0, 0, 200];
 
 /**
  * How far the Plain backdrop's floor and its seam are taken from its wall

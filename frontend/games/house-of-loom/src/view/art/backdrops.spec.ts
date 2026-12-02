@@ -11,12 +11,8 @@ import {
 } from "../../testing/design_files";
 import { designPalette, paletteForDesign } from "../../testing/design_palette";
 import { designMarks, marksOf, portMarks } from "../../testing/design_svg";
-import {
-  BACKDROPS,
-  BACKDROP_ART,
-  WHOLE_VIEW,
-  backdropBehind,
-} from "./backdrops";
+import { BACKDROPS, BACKDROP_ART, backdropBehind } from "./backdrops";
+import { WHOLE_VIEW } from "./room/plan";
 
 /** The design's backdrops, whose scenes the port's are held to. */
 const DESIGN = "art/backdrops.mjs";

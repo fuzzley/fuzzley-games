@@ -16,7 +16,7 @@ import {
 import { ROOM_SIDE } from "../art/room/plan";
 
 /** The house card's floors, top to bottom, each place's tile on it left to right: each room of the house, the dressing room and the front door. */
-export const HOUSE_FLOORS = [
+const HOUSE_FLOORS = [
   ["loomRoom", "guestRoom"],
   ["bedroom", "dressingRoom", "bath"],
   ["parlor", "frontDoor", "kitchen"],
@@ -70,14 +70,8 @@ export const CUTAWAY_BOX = {
 /** How tall the line of each floor's names is, the top floor's first. */
 const NAME_LINES = [FLOORS.attic, FLOORS.nameLine, FLOORS.nameLine] as const;
 
-/** Describes where a place's tile lies in the cutaway, in its units: the whole tile, its picture over its name, and the square its picture fills. */
-export interface HouseTile {
-  readonly tile: Area;
-  readonly picture: Area;
-}
-
-/** Returns where a place's tile lies: on its floor, the floor's tiles centered on the cutaway a gap apart, reaching down over its name to 4 short of the next floor. */
-function tileOf(place: HousePlace): HouseTile {
+/** Returns where a place's tile lies, its picture over its name: on its floor, the floor's tiles centered on the cutaway a gap apart, its picture as wide as tall, reaching down over its name to 4 short of the next floor. */
+function tileOf(place: HousePlace): Area {
   const { size, gap } = CUTAWAY_PLACE;
   const row = HOUSE_FLOORS.findIndex((floor) =>
     floor.some((each) => each === place),
@@ -88,14 +82,11 @@ function tileOf(place: HousePlace): HouseTile {
     CUTAWAY_BOX.width / 2 - width / 2 + floor.indexOf(place) * (size + gap);
   const y = itemAt(TOPS, row);
   const name = itemAt(NAME_LINES, row) - SHORT_OF_NEXT;
-  return {
-    tile: { x, y, width: size, height: size + name },
-    picture: { x, y, width: size, height: size },
-  };
+  return { x, y, width: size, height: size + name };
 }
 
-/** Where each place's tile lies in the cutaway, in its units. */
-export const HOUSE_TILES: Readonly<Record<HousePlace, HouseTile>> = recordOf(
+/** Where each place's tile lies in the cutaway, in its units, its picture over its name. */
+export const HOUSE_TILES: Readonly<Record<HousePlace, Area>> = recordOf(
   HOUSE_PLACES,
   tileOf,
 );

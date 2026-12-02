@@ -227,7 +227,7 @@ export class HouseCardComponent {
     return places.map((id) => ({
       id,
       name: placeName(id),
-      style: shareOf(tiles[id].tile, box),
+      style: shareOf(tiles[id], box),
       picture: pictures?.[id] ?? null,
       tap: id === here ? CLOSE : placeTap(id),
       current: id === here ? "location" : null,

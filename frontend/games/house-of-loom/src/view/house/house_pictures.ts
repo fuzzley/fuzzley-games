@@ -13,7 +13,7 @@ import type { Look } from "../../rules/look/look";
 import type { ArtPalette } from "../art/art_palette";
 import { pictureOf } from "../art/drawing";
 import { cutaway, frontDoor } from "../art/house_card";
-import { ROOM_SIDE } from "../art/room/plan";
+import { WHOLE_VIEW } from "../art/room/plan";
 import { berryInks } from "../colors/dyes";
 import { type Thread, threadOf } from "../colors/thread";
 import type { FeelTuning } from "../moment/feel";
@@ -23,13 +23,6 @@ import {
   stageDrawing,
 } from "../stage/stage_drawing";
 import { CUTAWAY_BOX, CUTAWAY_PLACE } from "./house_places";
-
-/** The view of a room's picture, or the stage's, the whole of its square about its middle. */
-const WHOLE: readonly [x: number, y: number, half: number] = [
-  0,
-  0,
-  ROOM_SIDE / 2,
-];
 
 /** Returns the cutaway the house card's tiles lie in, its box the picture's: the roof over the top floor and the walls about the two below it. */
 export function cutawayPicture(palette: ArtPalette): Painting {
@@ -42,7 +35,7 @@ export function roomPicture(
   palette: ArtPalette,
   roomArt: RoomArt,
 ): Painting {
-  return pictureOf(WHOLE, roomDrawing(decor, palette, roomArt));
+  return pictureOf(WHOLE_VIEW, roomDrawing(decor, palette, roomArt));
 }
 
 /**
@@ -59,7 +52,7 @@ export function dressedPicture(
 ): Painting | null {
   if (roomArt === undefined && decorBehind(look, house) !== null) return null;
   return pictureOf(
-    WHOLE,
+    WHOLE_VIEW,
     stageDrawing({ kind: "look", look, house }, palette, {
       rounding: 0,
       feel,
@@ -70,7 +63,7 @@ export function dressedPicture(
 
 /** Returns the front door, where requests and guests arrive, as its tile shows it. */
 export function doorPicture(palette: ArtPalette): Painting {
-  return pictureOf(WHOLE, frontDoor(palette));
+  return pictureOf(WHOLE_VIEW, frontDoor(palette));
 }
 
 /** Returns the colors the house card is sewn in: Liana's berry's, as a fuzzball's dye sews a panel. */

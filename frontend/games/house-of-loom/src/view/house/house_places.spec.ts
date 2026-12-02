@@ -48,37 +48,32 @@ async function phoneHits(): Promise<
 
 describe("HOUSE_TILES", () => {
   it.each(HOUSE_PLACES)(
-    "lays the %s's tile where the design's phone lays it in its cutaway",
+    "lays the %s's tile where the design's phone lays it in its cutaway, as wide as its picture",
     async (place) => {
       const hit = (await phoneHits()).get(ACTS[place]);
-      const { picture } = HOUSE_TILES[place];
+      const { x, y, width } = HOUSE_TILES[place];
 
-      expect(picture).toEqual({
+      expect({ x, y, width }).toEqual({
         x: Number(hit?.["x"]) - PHONE_CUTAWAY.x,
         y: Number(hit?.["y"]) - PHONE_CUTAWAY.y,
         width: CUTAWAY_PLACE.size,
-        height: CUTAWAY_PLACE.size,
       });
     },
   );
 
   it.each(HOUSE_PLACES)(
-    "reaches the %s's tile down over its name, as tall as the design's or taller",
+    "reaches the %s's tile down past its picture over its name, as tall as the design's or taller",
     async (place) => {
       const hit = (await phoneHits()).get(ACTS[place]);
-      const { tile, picture } = HOUSE_TILES[place];
+      const { height } = HOUSE_TILES[place];
 
-      expect([tile.x, tile.y, tile.width]).toEqual([
-        picture.x,
-        picture.y,
-        picture.width,
-      ]);
-      expect(tile.height).toBeGreaterThanOrEqual(Number(hit?.["h"]));
+      expect(height).toBeGreaterThan(CUTAWAY_PLACE.size);
+      expect(height).toBeGreaterThanOrEqual(Number(hit?.["h"]));
     },
   );
 
   it("lays no tile over another's, nor past the cutaway's walls", () => {
-    const tiles = HOUSE_PLACES.map((place) => HOUSE_TILES[place].tile);
+    const tiles = HOUSE_PLACES.map((place) => HOUSE_TILES[place]);
     const overlapping = tiles.filter((a, i) =>
       tiles.some(
         (b, j) =>

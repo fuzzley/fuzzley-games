@@ -26,7 +26,7 @@ import { ABOVE_ART } from "../view/art/room/above";
 import { CORNER_ART } from "../view/art/room/corner";
 import { FLOOR_ART } from "../view/art/room/floors";
 import { FURNITURE_ART } from "../view/art/room/furniture";
-import { ROOM_SIDE } from "../view/art/room/plan";
+import { WHOLE_VIEW } from "../view/art/room/plan";
 import { ROOM_ART } from "../view/art/room/room_art";
 import { RUG_ART } from "../view/art/room/rugs";
 import { HANGING_ART } from "../view/art/room/wall";
@@ -96,10 +96,7 @@ function roomDrawings(): readonly PortDrawing[] {
   return ROOM_IDS.map((id) => ({
     name: `house-${id}`,
     svg: svgOf(
-      pictureOf(
-        [0, 0, ROOM_SIDE / 2],
-        roomDrawing(ROOMS[id].decor, PALETTE, ROOM_ART),
-      ),
+      pictureOf(WHOLE_VIEW, roomDrawing(ROOMS[id].decor, PALETTE, ROOM_ART)),
     ),
   }));
 }

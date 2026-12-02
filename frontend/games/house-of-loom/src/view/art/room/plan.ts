@@ -5,9 +5,13 @@
 
 import type { Area } from "@fz/phaser/shapes";
 import type { SpotId } from "../../../rules/catalog/spots";
+import type { View } from "../drawing";
 
 /** How wide and tall a room is, in its units. */
 export const ROOM_SIDE = 400;
+
+/** The view the stage's whole square is drawn in, a room, a backdrop or the front door: its middle, and half its side each way. */
+export const WHOLE_VIEW: View = [0, 0, ROOM_SIDE / 2];
 
 /** How far below a room's middle its wall meets its floor. */
 export const FLOOR_LINE = 90;
