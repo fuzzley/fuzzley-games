@@ -1,5 +1,5 @@
-// Paths and groups kept in SVG's own words, so art drawn as SVG is held in
-// the shapes' commands, which `svgOf()` writes back as SVG.
+// Paths and groups kept in SVG's own words, so art drawn as SVG is painted
+// on a canvas, and written back by `svgOf()`, from the same commands.
 
 import type {
   Clip,

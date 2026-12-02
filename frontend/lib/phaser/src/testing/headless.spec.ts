@@ -113,6 +113,23 @@ describe("installHeadlessPhaser", () => {
     expect(context).toBeNull();
   });
 
+  it.each([
+    ["path data", "M0 0 L4 4", "M0 0 L4 4"],
+    ["another path", new Path2D("M1 2 H3 Z"), "M1 2 H3 Z"],
+    ["nothing", undefined, ""],
+  ])(
+    "gives the page a Path2D that keeps the path data it is made from, %s",
+    (_name, from, data) => {
+      expect(new Path2D(from)).toEqual(
+        Object.assign(new Path2D(), { d: data }),
+      );
+    },
+  );
+
+  it("gives the page a Path2D that tells paths of other data apart", () => {
+    expect(new Path2D("M0 0 L4 4")).not.toEqual(new Path2D("M0 0 L4 5"));
+  });
+
   it("says the window has WebGL and the 2D canvas, as Phaser asks before it tries", () => {
     expect([
       "WebGLRenderingContext" in window,

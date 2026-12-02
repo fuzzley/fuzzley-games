@@ -1,8 +1,8 @@
 // The vocabulary a game's art is drawn in: each shape of a frame as plain
 // data in device pixels, which the scene's `atlasFrameOf()` plays into a
-// `Graphics`, a wash, which only `paintCommands()` paints on a canvas, and a
-// path and a group, which `svgOf()` writes, so the art itself knows no
-// Phaser and its specs run without it.
+// `Graphics`, and a wash, a path and a group, which only `paintCommands()`
+// paints on a canvas, so the art itself knows no Phaser and its specs run
+// without it.
 
 /** Says where a point of a drawing is, in device pixels. */
 export interface Point {
@@ -136,7 +136,7 @@ export interface Ellipse {
  * the whole at its alpha.
  *
  * A `Graphics` draws no gradient, so a wash is no {@link DrawCommand}: only
- * `svgOf()` and `@fz/phaser/scene`'s `paintCommands()`, which paints on a
+ * `svgOf()` and `@fz/phaser/paint`'s `paintCommands()`, which paints on a
  * canvas, take it.
  */
 export interface WashCommand extends Ellipse, Alpha {
@@ -177,8 +177,9 @@ export interface PathStroke {
  * its fill.
  *
  * A `Graphics` draws no curve of SVG's, so a path is no
- * {@link DrawCommand}: `svgOf()` writes it, and `@fz/phaser/scene`'s
- * `paintCommands()` throws at it.
+ * {@link DrawCommand}: only `svgOf()` and `@fz/phaser/paint`'s
+ * `paintCommands()`, which paints it through the canvas's own `Path2D`,
+ * take it.
  */
 export interface PathCommand extends Alpha {
   readonly kind: "path";
@@ -218,8 +219,7 @@ export interface Clip {
  * commands overlap they show one alpha.
  *
  * A group is no {@link DrawCommand}, as a `Graphics` lays down nothing as
- * one: `svgOf()` writes it, and `@fz/phaser/scene`'s `paintCommands()`
- * throws at it.
+ * one: only `svgOf()` and `@fz/phaser/paint`'s `paintCommands()` take it.
  */
 export interface GroupCommand extends Alpha {
   readonly kind: "group";

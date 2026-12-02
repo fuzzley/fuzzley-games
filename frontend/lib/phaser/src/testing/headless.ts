@@ -1,4 +1,5 @@
 import { blankWebGLContext } from "./blank_webgl";
+import { RecordedPath2D } from "./recorded_path";
 import { installServedFiles } from "./served_files";
 
 /** Whether {@link installHeadlessPhaser} has run. */
@@ -7,7 +8,8 @@ let installed = false;
 /**
  * Lets real Phaser load, boot and run its WebGL renderer in jsdom, which can
  * draw nothing and fetches nothing: a 2D context and a WebGL context that draw
- * nothing ({@link blankWebGLContext}), and requests and images answered as a
+ * nothing ({@link blankWebGLContext}), a `Path2D` that keeps the path data it
+ * was made from ({@link RecordedPath2D}), and requests and images answered as a
  * browser answers them, from the files a run serves ({@link
  * installServedFiles}), since Phaser boots only once its default textures,
  * written as `data:` URLs, have loaded.
@@ -53,6 +55,15 @@ export function installHeadlessPhaser(): void {
       value: function RenderingContext(): never {
         throw new TypeError("Illegal constructor");
       },
+    });
+  }
+
+  // jsdom has no Path2D, which a 2D context fills, strokes and clips by.
+  if (!("Path2D" in globalThis)) {
+    Object.defineProperty(globalThis, "Path2D", {
+      configurable: true,
+      writable: true,
+      value: RecordedPath2D,
     });
   }
 

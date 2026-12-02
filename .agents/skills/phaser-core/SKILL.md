@@ -88,13 +88,18 @@ without knowing of it, changes its line in the same change, as
   `rimIn()`). `svgOf()` writes a drawing as an SVG document, so a page shows
   what a scene bakes, as an image or a CSS mask. A wash (`wash()`), an
   ellipse filled with a radial gradient, is a `PaintCommand` and no
-  `DrawCommand`, since a `Graphics` draws no gradient: only `svgOf()` and
-  `scene`'s `paintCommands()` and `paintTexture()` take one. So are a path
+  `DrawCommand`, since a `Graphics` draws no gradient: only `svgOf()`,
+  `paint` and `scene`'s `paintTexture()` take one. So are a path
   (`path()`), kept in SVG's own words, its `d`, filled by either rule and
   stroked round, and a group (`group()`), commands under an SVG transform,
-  clipped and laid down at one alpha, for art drawn as SVG: `svgOf()`
-  writes them as SVG does, and `paintCommands()` and `paintTexture()` paint
-  neither yet.
+  clipped and laid down at one alpha, for art drawn as SVG, which the
+  canvas and `svgOf()` each draw as the browser draws SVG.
+- **`paint` paints `shapes`' paint commands on a canvas,** with no Phaser:
+  `paintCommands()` on a 2D context, a path through the canvas's own
+  `Path2D` and a group at part alpha on a canvas of its own, laid down at
+  its alpha, and `paintedCanvas(painting, width, height)` a picture on a
+  new canvas, as large as fits, as an image of its `svgOf()` shows it, for
+  a shell to save. It makes canvases, so a game's view can't import it.
 - **`fuzzball` draws `@fz/style`'s fuzzball in `shapes`'s commands:**
   `fuzzballCommands()` its body and fur, `eyesCommands()` its eyes at any
   face, a face's lines no thinner than the `leastLine` its style gives,
@@ -287,10 +292,11 @@ scene without shutting it down first, so the end is whichever comes first.
   it is made, and again at `bakeFor(palette, layout)` only for a new
   palette or scale, retaking every frame.
 - **A gradient is painted once, never drawn each frame.** `paintTexture()`
-  paints paint commands, washes among them, into a canvas texture, and again
-  after a lost context. `softDisc()` paints a white disc fading to nothing,
-  which a scene shows as a halo: an image tinted, scaled and faded under
-  plain alpha. An additive blend would show nothing on a white field.
+  paints paint commands, washes among them, into a canvas texture with
+  `paint`'s `paintCommands()`, and again after a lost context. `softDisc()`
+  paints a white disc fading to nothing, which a scene shows as a halo: an
+  image tinted, scaled and faded under plain alpha. An additive blend would
+  show nothing on a white field.
 - **A baked frame shown in the page,** as How to play shows one, comes from
   `picturesWhenAsked()`, which encodes the frames only once they are asked
   for. A scene hands its shell a new one at each bake. A board takes it as it
@@ -344,7 +350,9 @@ testing skill has its fixtures.
   of the `frameMs` given, and moves the clock Phaser's tweens read, so a spec
   fakes no `Date`. Filters, dynamic textures and gradients work as in a
   browser, and a 2D context measures text as a font whose every character is
-  alike.
+  alike. jsdom has no `Path2D`: the harness's keeps the path data it was
+  made from, so a spec compares what a context was handed with a
+  `new Path2D(d)`.
 - **A scene run as a board shows it takes `runKeyedScene(make, options)`,**
   which resolves to `{ run, keys }`: `keys` is the element of the page
   Phaser's keyboard listens on, which takes the focus. It destroys the run

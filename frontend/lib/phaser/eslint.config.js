@@ -170,6 +170,42 @@ export default defineConfig(
     },
   },
   {
+    // What paints the shapes' commands on a canvas knows no Phaser and no
+    // framework, so the scene and the shell both take it. It makes canvases,
+    // which reads the page, so it is no pure entry, and a game's view, which
+    // paints nothing, can't take it. Of the library it takes only the
+    // insets, the colors, the layout and the shapes.
+    files: ["src/paint/**/*.ts"],
+    ignores: ["**/*.spec.ts"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "phaser",
+                "@angular/*",
+                "@fz/*",
+                "rxjs",
+                "rxjs/*",
+                "../*",
+                "!../insets",
+                "!../color",
+                "!../layout",
+                "!../shapes",
+                // An entry through its index alone, never its files.
+                "../*/*",
+              ],
+              message:
+                "The paint entry knows no Phaser and no framework, and of the library only the insets, the colors, the layout and the shapes, so the scene and the shell both take it.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // A test setup imports the testing entry before installHeadlessPhaser()
     // has given Phaser the page it needs to load, so the entry takes Phaser,
     // and the entries that load it, by type alone, and loads Phaser with

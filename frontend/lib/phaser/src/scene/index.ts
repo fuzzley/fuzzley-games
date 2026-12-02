@@ -4,7 +4,7 @@ export { type AtlasBaking, type AtlasFrames, BakedAtlas } from "./baked_atlas";
 export { type DrawCanvas, drawCanvasTexture } from "./canvas_texture";
 export { dynamicTexture } from "./dynamic_texture";
 export { type KeyListener, onKeyDown, onKeyUp } from "./keys";
-export { paintCommands, paintTexture } from "./paint_canvas";
+export { paintTexture } from "./paint_canvas";
 export { type Pictured, picturesWhenAsked } from "./pictures";
 export { retakeFrames } from "./retake_frames";
 export { uniqueSceneKey } from "./scene_key";
