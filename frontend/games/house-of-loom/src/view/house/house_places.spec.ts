@@ -8,6 +8,7 @@ import {
   HOUSE_TILES,
   type HousePlace,
   MAT_ON_DOOR,
+  NAME_REACH,
   TILE_ROUNDING,
 } from "./house_places";
 
@@ -110,6 +111,12 @@ describe("CUTAWAY_BOX", () => {
 describe("TILE_ROUNDING", () => {
   it("rounds a tile's picture 10 of the cutaway's units on its side of 98, as the design's card does", () => {
     expect(TILE_ROUNDING).toBe(10 / 98);
+  });
+});
+
+describe("NAME_REACH", () => {
+  it("lets a tile's name reach half the gap of 8 past its picture of 98 each side", () => {
+    expect(NAME_REACH).toBe(4 / 98);
   });
 });
 

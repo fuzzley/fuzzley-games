@@ -2,7 +2,8 @@
  * What the scripts store for a page to take up: a game kept by the rules
  * through `src/testing/kept_game.ts`, as the game stores one, and the
  * dressed fuzzball they both show. `check-layout.mjs` checks the layout over
- * it, and `capture-screenshots.mjs` shows it.
+ * it, and `capture-screenshots.mjs` shows it. The layout check alone checks
+ * the parlor (`IN_PARLOR`) and the house card (`AT_HOUSE`) too.
  */
 import { join } from "node:path";
 import { importThroughVite } from "@fz/dev/script";
@@ -81,6 +82,25 @@ export const DRESSED = /** @type {const} */ ({
     { kind: "thing", id: "heart" },
     { kind: "thing", id: "bow" },
   ],
+});
+
+/**
+ * A game begun, gone into the parlor as the house card goes into it: the
+ * room as a game finds it, every spot holding a thing, the furniture's
+ * shelf open with its swatches, a button over each spot.
+ */
+export const IN_PARLOR = /** @type {const} */ ({
+  granted: 0,
+  taps: [{ kind: "room", room: "parlor" }],
+});
+
+/**
+ * A game begun, the house card opened over the dressing room, as House in
+ * the bar opens it.
+ */
+export const AT_HOUSE = /** @type {const} */ ({
+  granted: 0,
+  taps: [{ kind: "house" }],
 });
 
 /**

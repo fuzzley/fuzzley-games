@@ -27,7 +27,9 @@
  * It checks the page a new player opens, the plain fuzzball on the hats'
  * shelf, and a fuzzball dressed in every slot, kept as the game keeps one
  * (`DRESSED`, in `stored_game.mjs`), seated, on the clingers' shelf with its
- * swatches and Shake off.
+ * swatches and Shake off; the parlor as a game finds it (`IN_PARLOR`), each
+ * spot's button on the stage; and the house card open (`AT_HOUSE`), whole
+ * in the window, each place's tile whole on it and its name not cut short.
  *
  * It prints what is wrong and fails, or says the layout holds.
  */
@@ -43,7 +45,13 @@ import {
   shapesAt,
   whenAllSettle,
 } from "@fz/dev/layout";
-import { DRESSED, loadKeptGame, storedGame } from "./stored_game.mjs";
+import {
+  AT_HOUSE,
+  DRESSED,
+  IN_PARLOR,
+  loadKeptGame,
+  storedGame,
+} from "./stored_game.mjs";
 
 /** @import { DevToolsConnection } from "@fz/dev/chrome" */
 /** @import { LayoutCheck, LayoutProblem, LayoutScript, LayoutScriptOptions, Shape, Turn } from "@fz/dev/layout" */
@@ -109,16 +117,21 @@ const LAYOUT_TURNS = TURNS.map((turn) => ({
  */
 const READY_TIMEOUT_MS = 20_000;
 
+/** Matches the house card once it has loaded and opened, which the page takes up at it; its places show once the view's parts have arrived. */
+const HOUSE_CARD_OPEN = "app-house-card dialog[open]";
+
 /**
  * Returns what is wrong with the page beside what `@fz/dev/layout` checks
  * of every game: the shelf open not the one the game kept, or no swatches
  * where it shows them; the stage's canvas not drawn at the window's pixel
  * ratio; the stage out of the window or off the canvas, under 160 CSS px a
- * side, or over the bar, the panel or the shelves; a corner button off it;
- * a button shown under 44 CSS px across or down, a swatch among them, but
- * a page's dot; a tile under the least the window's shape asks; a tab
- * under 52 CSS px tall; and the fuzzball's button off the fuzzball the
- * scene drew. It runs in the page, so it uses nothing from this module.
+ * side, or over the bar, the panel or the shelves; a corner button or a
+ * spot's off it; the house card, where it is open, out of the window, a
+ * place's tile not whole on it or its name cut short; a button shown under
+ * 44 CSS px across or down, a swatch and a spot's among them, but a page's
+ * dot; a tile under the least the window's shape asks; a tab under 52 CSS
+ * px tall; and the fuzzball's button off the fuzzball the scene drew. It
+ * runs in the page, so it uses nothing from this module.
  *
  * @returns {string[]}
  */
@@ -276,6 +289,48 @@ export function inspectPage() {
   for (const [corner, at] of shown("app-stage .corner")) {
     if (!inside(at, stage)) {
       problems.push(`The ${nameOf(corner)} button lies off the stage.`);
+    }
+  }
+  // In a room, each spot's button on the stage too, as every button, a
+  // finger's size.
+  for (const [spot, at] of shown("app-stage .spot")) {
+    if (!inside(at, stage)) {
+      problems.push(`The button for "${nameOf(spot)}" lies off the stage.`);
+    }
+  }
+
+  // The house card, where it is open: whole in the window, and each
+  // place's tile whole on the cutaway and in the part of the card shown,
+  // and so in the window too, its name's words not past it either side.
+  // The words are measured themselves, as a name centers them, and an
+  // element's scroll width leaves out what runs past its start.
+  const card = document.querySelector("app-house-card dialog[open] .card");
+  if (card) {
+    const cardAt = card.getBoundingClientRect();
+    if (!inside(cardAt, new DOMRect(0, 0, innerWidth, innerHeight))) {
+      problems.push(`The house card, ${said(cardAt)}, runs out of the window.`);
+    }
+    const house = card.querySelector(".house")?.getBoundingClientRect();
+    const sewn = card.querySelector(".sewn")?.getBoundingClientRect();
+    for (const place of card.querySelectorAll(".place")) {
+      const at = place.getBoundingClientRect();
+      const name = place.querySelector(".name");
+      const words = name?.textContent.trim() ?? "";
+      if ((house && !inside(at, house)) || (sewn && !inside(at, sewn))) {
+        problems.push(
+          `The ${words} tile, ${said(at)}, isn't whole on the card.`,
+        );
+      }
+      if (!name) continue;
+      const range = document.createRange();
+      range.selectNodeContents(name);
+      const run = range.getBoundingClientRect();
+      const box = name.getBoundingClientRect();
+      if (run.left < box.left - 0.5 || run.right > box.right + 0.5) {
+        problems.push(
+          `The ${words} tile's name runs ${run.width} CSS px, past its ${box.width}.`,
+        );
+      }
     }
   }
 
@@ -459,8 +514,9 @@ function namedFor(problems, pass) {
 
 /**
  * Checks the layout at each shape and turn as a new player's game begins,
- * and beside them again over the dressed fuzzball kept, and returns what is
- * wrong, the second pass's shapes named for it. It keeps the game first,
+ * and beside them again over the dressed fuzzball kept, in the parlor and
+ * at the house card, and returns what is wrong, each later pass's shapes
+ * named for it. It keeps the game first,
  * so one that can't be kept fails the check before Chrome opens a page.
  *
  * @param {DevToolsConnection} devtools
@@ -468,17 +524,22 @@ function namedFor(problems, pass) {
  * @returns {Promise<LayoutProblem[]>}
  */
 async function checkEach(devtools, url) {
-  const dressed = storedGame(await loadKeptGame(), DRESSED);
+  const keep = await loadKeptGame();
+  const dressed = storedGame(keep, DRESSED);
+  const inParlor = storedGame(keep, IN_PARLOR);
+  const atHouse = storedGame(keep, AT_HOUSE);
   /**
    * Returns the check of a page that takes up what storage keeps.
    *
    * @param {Readonly<Record<string, string>>} stored
    * @param {Shelf} shelf
+   * @param {string} [ready] What the page shows once it is ready to check,
+   *   the stage drawn unless said.
    * @returns {LayoutCheck<Parameters<typeof takeUp>>}
    */
-  const takingUp = (stored, shelf) => ({
+  const takingUp = (stored, shelf, ready = PHASER_CANVAS_READY) => ({
     url,
-    ready: PHASER_CANVAS_READY,
+    ready,
     readyTimeoutMs: READY_TIMEOUT_MS,
     inspect: inspectPage,
     before: { run: takeUp, args: [stored, shelf] },
@@ -496,17 +557,30 @@ async function checkEach(devtools, url) {
         checkTurns(devtools, check, LAYOUT_TURNS),
       ])
     ).flat();
-  const [begun, kept] = await whenAllSettle([
+  const [begun, kept, room, house] = await whenAllSettle([
     everywhere(takingUp({}, { tab: "Hats", swatches: false })),
     everywhere(takingUp(dressed, { tab: "Clingers", swatches: true })),
+    everywhere(takingUp(inParlor, { tab: "Furniture", swatches: true })),
+    everywhere(
+      takingUp(
+        atHouse,
+        { tab: "Hats", swatches: false },
+        `body:has(${PHASER_CANVAS_READY}):has(${HOUSE_CARD_OPEN} .place)`,
+      ),
+    ),
   ]);
-  return [...begun, ...namedFor(kept, "dressed")];
+  return [
+    ...begun,
+    ...namedFor(kept, "dressed"),
+    ...namedFor(room, "in the parlor"),
+    ...namedFor(house, "at the house card"),
+  ];
 }
 
 /**
  * What checks the layout: the stage, the fuzzball's button and the
- * shelves at each shape and turn, as a new player's game begins and over a
- * dressed fuzzball kept.
+ * shelves at each shape and turn, as a new player's game begins, over a
+ * dressed fuzzball kept, in the parlor and at the house card.
  *
  * @type {LayoutScript}
  */
@@ -514,7 +588,7 @@ const LAYOUT_SCRIPT = {
   game: "Liana's House of Loom",
   root: ROOT,
   check: checkEach,
-  holds: `at each shape and turn, as a game begins and dressed: ${[...LAYOUT_SHAPES, ...LAYOUT_TURNS].map(({ name }) => name).join(", ")}`,
+  holds: `at each shape and turn, as a game begins, dressed, in the parlor and at the house card: ${[...LAYOUT_SHAPES, ...LAYOUT_TURNS].map(({ name }) => name).join(", ")}`,
 };
 
 /**

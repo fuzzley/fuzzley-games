@@ -157,10 +157,13 @@ button.place .picture {
 }
 
 // The name, centered under the picture, scaled with the house as the
-// design's card sets it, though never too small to read.
+// design's card sets it, though never too small to read, and reaching into
+// half the gap either side where it is wider than the picture
+// (`--name-reach`, set by the card).
 .name {
   display: flex;
   flex: 1;
+  margin-inline: calc(-1 * var(--name-reach, 0%));
   align-items: center;
   justify-content: center;
   font-size: clamp(var(--fz-font-2xs), 3.4cqi, var(--fz-font-sm));

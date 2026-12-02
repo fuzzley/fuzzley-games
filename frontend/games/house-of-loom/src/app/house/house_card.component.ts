@@ -68,15 +68,16 @@ function shareOf(
   };
 }
 
-/** Returns the house's style: the cutaway's shape, which it keeps as it is scaled, how round a tile's picture is, and the cutaway's picture, where it is made. */
+/** Returns the house's style: the cutaway's shape, which it keeps as it is scaled, how round a tile's picture is, how far its name reaches past it, and the cutaway's picture, where it is made. */
 function houseStyle(
-  { HOUSE_CARD: { box, rounding } }: ViewKit,
+  { HOUSE_CARD: { box, rounding, nameReach } }: ViewKit,
   cutaway: string | null,
 ): Readonly<Record<string, string | null>> {
   return {
     "aspect-ratio": `${String(box.width)} / ${String(box.height)}`,
     "--cutaway-ratio": String(box.width / box.height),
     "--tile-rounding": `${String(rounding * 100)}%`,
+    "--name-reach": `${String(nameReach * 100)}%`,
     "background-image": cutaway,
   };
 }

@@ -38,6 +38,25 @@ interface Laid {
   readonly button: string;
   /** A dot of the shelf's pages, where they show. */
   readonly dot: Box | null;
+  /** In a room, each spot's button on the stage. */
+  readonly spots: readonly Box[];
+  /** The house card, where it is open. */
+  readonly card: HouseLaid | null;
+}
+
+/** Describes the house card open, as the inspection reads it. */
+interface HouseLaid {
+  readonly card: Box;
+  /** The cutaway the tiles lie on. */
+  readonly house: Box;
+  /** The part of the card shown inside its stitch, which scrolls where the window is too short. */
+  readonly sewn: Box;
+  /** Each place's tile, its name, and where the name's words run. */
+  readonly places: readonly {
+    readonly tile: Box;
+    readonly name: Box;
+    readonly words: Box;
+  }[];
 }
 
 /** Returns so many boxes in a row, each so far from the last and so large. */
@@ -76,7 +95,31 @@ const LAID: Laid = {
   buttons: [[290, 792, 44, 44]],
   button: '<button title="Sound"></button>',
   dot: null,
+  spots: [],
+  card: null,
 };
+
+/** The house card open on the design's phone: whole in the window, a tile for the parlor and the kitchen whole on its cutaway, their names whole. */
+const CARD: HouseLaid = {
+  card: [20, 100, 350, 600],
+  house: [26, 220, 338, 414],
+  sewn: [20, 100, 350, 600],
+  places: [
+    {
+      tile: [40, 400, 80, 96],
+      name: [37, 480, 86, 16],
+      words: [50, 480, 60, 16],
+    },
+    {
+      tile: [130, 520, 80, 96],
+      name: [127, 600, 86, 16],
+      words: [135, 600, 70, 16],
+    },
+  ],
+};
+
+/** The words on each place's tile in the house card laid out. */
+const PLACE_NAMES = ["Parlor", "Kitchen"];
 
 /** The color the scene draws the stage's backdrop in, and the fur's, as RGB. */
 const BACKDROP = [27, 42, 74] as const;
@@ -154,13 +197,23 @@ function lay(laid: Laid): void {
       </fz-phaser-canvas>
       <button class="fuzzball" aria-label="Fuzzball"></button>
       ${["Undo", "Surprise me", "Restart"].map((title) => `<button class="corner" title="${title}"></button>`).join("")}
+      ${laid.spots.map(() => '<button class="spot" aria-label="Rug"></button>').join("")}
     </app-stage>
     <app-shelves>
       ${laid.tabs.map((_, i) => `<button class="tab" aria-selected="${String(words[i] === laid.open)}"><span class="word">${words[i] ?? ""}</span></button>`).join("")}
       ${laid.swatches.map(() => '<button class="swatch" title="Pink"></button>').join("")}
       ${laid.tiles.map(() => '<button class="tile"><span class="name">Star</span></button>').join("")}
       ${laid.dot === null ? "" : '<button class="dot" aria-label="Page 1 of 2"></button>'}
-    </app-shelves>`;
+    </app-shelves>
+    <app-house-card>
+      ${
+        laid.card === null
+          ? ""
+          : `<dialog open><div class="card"><div class="sewn"><div class="house">
+              ${laid.card.places.map((_, i) => `<button class="place"><span class="name">${PLACE_NAMES[i] ?? ""}</span></button>`).join("")}
+            </div></div></div></dialog>`
+      }
+    </app-house-card>`;
   const pairs: [string, readonly Box[]][] = [
     ["fz-game-bar button", laid.buttons],
     ["fz-game-bar", [laid.bar]],
@@ -174,12 +227,33 @@ function lay(laid: Laid): void {
     ["app-shelves .swatch", laid.swatches],
     ["app-shelves .tile", laid.tiles],
     ["app-shelves .dot", laid.dot === null ? [] : [laid.dot]],
+    ["app-stage .spot", laid.spots],
+    ["app-house-card .card", laid.card === null ? [] : [laid.card.card]],
+    ["app-house-card .house", laid.card === null ? [] : [laid.card.house]],
+    ["app-house-card .sewn", laid.card === null ? [] : [laid.card.sewn]],
+    ["app-house-card .place", laid.card?.places.map(({ tile }) => tile) ?? []],
+    ["app-house-card .name", laid.card?.places.map(({ name }) => name) ?? []],
   ];
   for (const [selector, boxes] of pairs) {
     document.querySelectorAll(selector).forEach((element, index) => {
       measure(element, boxes[index] ?? [0, 0, 0, 0]);
     });
   }
+  const runs = new Map<Node, Box>();
+  document.querySelectorAll("app-house-card .name").forEach((name, index) => {
+    runs.set(name, laid.card?.places[index]?.words ?? [0, 0, 0, 0]);
+  });
+  // jsdom measures no range: this stands in for Chrome's measure of the
+  // words of a name the range holds.
+  Object.defineProperty(Range.prototype, "getBoundingClientRect", {
+    configurable: true,
+    value(this: Range): DOMRect {
+      const [left, top, width, height] = runs.get(this.startContainer) ?? [
+        0, 0, 0, 0,
+      ];
+      return new DOMRect(left, top, width, height);
+    },
+  });
   drawStage(laid);
   Reflect.set(window, "keptShelf", laid.kept);
 }
@@ -191,6 +265,7 @@ function inspected(laid: Partial<Laid>): string[] {
 }
 
 afterEach(() => {
+  Reflect.deleteProperty(Range.prototype, "getBoundingClientRect");
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   Reflect.deleteProperty(window, "keptShelf");
@@ -285,6 +360,78 @@ describe("inspectPage", () => {
       ]);
     },
   );
+
+  it("finds nothing wrong with a room's spots' buttons on the stage", () => {
+    expect(
+      inspected({
+        spots: [
+          [100, 200, 44, 44],
+          [200, 300, 56, 56],
+        ],
+      }),
+    ).toEqual([]);
+  });
+
+  it("says a spot's button off the stage", () => {
+    expect(inspected({ spots: [[300, 200, 44, 44]] })).toEqual([
+      'The button for "Rug" lies off the stage.',
+    ]);
+  });
+
+  it("says a spot's button under 44 CSS px across or down, as it says every button", () => {
+    expect(inspected({ spots: [[100, 200, 44, 43]] })).toEqual([
+      "The Rug button is 44 by 43 CSS px, under 44 across or down.",
+    ]);
+  });
+
+  it("finds nothing wrong with the house card open whole in the window, each tile whole on it", () => {
+    expect(inspected({ card: CARD })).toEqual([]);
+  });
+
+  it("says a house card that runs out of the window", () => {
+    expect(inspected({ card: { ...CARD, card: [20, 100, 350, 800] } })).toEqual(
+      ["The house card, 350 by 800 CSS px at 20, 100, runs out of the window."],
+    );
+  });
+
+  it.each<[string, Partial<HouseLaid>, string]>([
+    [
+      "off the cutaway",
+      { house: [50, 220, 314, 414] },
+      "The Parlor tile, 80 by 96 CSS px at 40, 400, isn't whole on the card.",
+    ],
+    [
+      "past the part of the card shown, as where it scrolls",
+      { sewn: [20, 100, 350, 500] },
+      "The Kitchen tile, 80 by 96 CSS px at 130, 520, isn't whole on the card.",
+    ],
+  ])("says a place's tile %s, as not whole on the card", (_, laid, said) => {
+    expect(inspected({ card: { ...CARD, ...laid } })).toEqual([said]);
+  });
+
+  it.each<[string, Box, string]>([
+    [
+      "past both sides, as a name centers its words",
+      [35, 480, 90, 16],
+      "The Parlor tile's name runs 90 CSS px, past its 86.",
+    ],
+    [
+      "past its start alone",
+      [30, 480, 60, 16],
+      "The Parlor tile's name runs 60 CSS px, past its 86.",
+    ],
+  ])("says a place's name whose words run %s, as cut short", (_, run, said) => {
+    const [parlor, kitchen] = CARD.places;
+    if (parlor === undefined || kitchen === undefined) {
+      throw new Error("The card laid out has no parlor and kitchen.");
+    }
+
+    expect(
+      inspected({
+        card: { ...CARD, places: [{ ...parlor, words: run }, kitchen] },
+      }),
+    ).toEqual([said]);
+  });
 
   it("leaves a button out of sight be, as in a closed dialog", () => {
     expect(inspected({ buttons: [[0, 0, 0, 0]] })).toEqual([]);

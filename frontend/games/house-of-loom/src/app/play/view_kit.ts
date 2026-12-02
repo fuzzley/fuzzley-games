@@ -31,6 +31,7 @@ import {
   HOUSE_PLACES,
   HOUSE_TILES,
   MAT_ON_DOOR,
+  NAME_REACH,
   TILE_ROUNDING,
 } from "../../view/house/house_places";
 import { paddingOf, threadOf, weaveInkOf } from "../../view/colors/thread";
@@ -87,6 +88,7 @@ const HOUSE_CARD = {
   places: HOUSE_PLACES,
   tiles: HOUSE_TILES,
   rounding: TILE_ROUNDING,
+  nameReach: NAME_REACH,
   mat: MAT_ON_DOOR,
   cutaway: (palette: ArtPalette): string => imageOf(cutawayPicture(palette)),
   room: (...drawn: Parameters<typeof roomPicture>): string =>

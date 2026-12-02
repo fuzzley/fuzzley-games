@@ -46,6 +46,9 @@ const TILE_CORNER = 10;
 /** How round a tile's picture is, as a share of its side. */
 export const TILE_ROUNDING = TILE_CORNER / CUTAWAY_PLACE.size;
 
+/** How far a tile's name may reach past its picture each side, as a share of its side: half the gap to the next tile, as the design's card centers a name under its tile. */
+export const NAME_REACH = CUTAWAY_PLACE.gap / 2 / CUTAWAY_PLACE.size;
+
 /** How far the walls reach past the ground floor's names, in the cutaway's units, as the eaves reach past the top floor's tiles. */
 const WALLS_PAST = 6;
 
