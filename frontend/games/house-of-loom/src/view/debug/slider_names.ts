@@ -257,7 +257,7 @@ export const SLIDER_NAMES: Readonly<Record<keyof FeelTuning, string>> = {
   holdCrackleY: "Hold: crackles below the middle",
   chargeLasts: "Static stepped: plays for",
   holdWideAbove: "Hold: wide eyes past",
-  holdMostMs: "Hold: plays at the most",
+  holdMostMs: "Hold: trembles at the most",
   letGoSquash: "Let go: wobble",
   letGoWideFor: "Let go: wide eyes at Frizzy",
   cutPull: "New cut: pull",

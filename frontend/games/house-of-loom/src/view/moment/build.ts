@@ -285,7 +285,7 @@ export class MomentDraft {
     return this.cue({ kind: "stop", atMs, sound });
   }
 
-  /** Keeps the moment playing until at least a time, though nothing moves then, and the fur's charge where its keys leave it until then. */
+  /** Keeps the moment playing until at least a time, though nothing moves then, and the fur's charge where its keys leave it until then: given infinity, until the next moment takes its place. */
   restsAt(atMs: number): this {
     this.restMs = Math.max(this.restMs, atMs);
     return this;

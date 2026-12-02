@@ -391,6 +391,7 @@ describe("GameService", () => {
     it.each([
       [500, 2, "Static: Fluffy."],
       [2000, 3, "Static: Frizzy."],
+      [FEEL.holdMostMs * 2, 3, "Static: Frizzy."],
     ])(
       "springs the fur to the level nearest the one a hold of %i ms reached",
       async (heldMs, charge, words) => {

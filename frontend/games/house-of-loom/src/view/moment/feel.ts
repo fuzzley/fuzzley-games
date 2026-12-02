@@ -511,7 +511,7 @@ export interface FeelTuning {
   readonly chargeLasts: number;
   /** The charge past which a hold opens the eyes wide. */
   readonly holdWideAbove: number;
-  /** How long a hold plays at the most, the finger still down. */
+  /** How long a hold trembles, crackles and flickers at the most, the finger still down, before it rests as it left the fur. */
   readonly holdMostMs: number;
   /** How far the fur wobbles as a finger lifts from it, as a share of its height. */
   readonly letGoSquash: number;

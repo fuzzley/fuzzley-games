@@ -108,10 +108,19 @@ describe("holdMoment", () => {
     expect(at(3, 10).body.turn).toBeCloseTo(1.2 * Math.sin(10 / 19), 12);
   });
 
-  it("plays for a minute at the most, the fur's charge back as the look's once it ends", () => {
-    const moment = hold(1);
+  it("rests as it left the fur past the longest a hold plays, Frizzy and the eyes wide, until the finger lifts", () => {
+    const frame = at(1, FEEL.holdMostMs * 2);
 
-    expect([moment.untilMs, at(1, 60_000).charge]).toEqual([60_000, 1]);
+    expect([frame.charge, frame.face, frame.over]).toEqual([3, "wide", false]);
+  });
+
+  it("stops trembling and leaning once it has played its longest, the fur still squashed under the finger", () => {
+    const { body } = at(1, FEEL.holdMostMs * 2);
+
+    expect([body.squash, body.turn]).toEqual([
+      expect.closeTo(FEEL.holdSquash, 12),
+      expect.closeTo(0, 12),
+    ]);
   });
 
   it("sounds charging as the finger goes down", () => {
@@ -160,7 +169,9 @@ describe("calmHoldMoment", () => {
     ]);
   });
 
-  it("plays for as long as a hold does", () => {
-    expect(calm(1).untilMs).toBe(60_000);
+  it("rests as it left the fur, Frizzy and the eyes wide, until the finger lifts, however long it is held", () => {
+    const frame = sampleAt(calm(1), FEEL.holdMostMs * 2, frameFor());
+
+    expect([frame.charge, frame.face, frame.over]).toEqual([3, "wide", false]);
   });
 });

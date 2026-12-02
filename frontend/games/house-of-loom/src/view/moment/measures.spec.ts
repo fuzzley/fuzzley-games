@@ -3,7 +3,7 @@ import type { Change } from "../../rules/game/change";
 import { type ShortLook, lookOf } from "../../testing/looks";
 import { NO_WISHES, type TapMore, tapOn } from "../../testing/taps";
 import { BEACH_DAY, FIRST_GUEST, GAME_DAY } from "../../testing/visits";
-import type { StageAtTap } from "./build";
+import { type StageAtTap, effectEnd } from "./build";
 import { type EffectsFrame, POOLS, effectsFor, sampleEffects } from "./effects";
 import { FEEL } from "./feel";
 import { MOTIONS } from "./less_motion";
@@ -255,11 +255,15 @@ function roomyEffects(): EffectsFrame {
   };
 }
 
-/** Returns the most tufts, rings and sparks of crackle a moment's effects draw at once at any frame, however many the pools hold. */
+/** Returns the most tufts, rings and sparks of crackle a moment's effects draw at once at any frame until the last is over, however many the pools hold: a hold's moment, never over, spawns nothing past then. */
 function mostPiecesOf(moment: Moment): Pieces {
   const into = roomyEffects();
   const most: Pieces = { tufts: 0, rings: 0, bolts: 0 };
-  for (let ms = 0; ms <= moment.untilMs; ms += 1000 / 60) {
+  const overMs = Math.max(
+    0,
+    ...moment.effects.map((effect) => effectEnd(effect, FEEL)),
+  );
+  for (let ms = 0; ms <= overMs; ms += 1000 / 60) {
     sampleEffects(moment, ms, FEEL, into);
     most.tufts = Math.max(most.tufts, into.tuftsDrawn);
     most.rings = Math.max(most.rings, into.ringsDrawn);
