@@ -42,6 +42,36 @@ const RING: Effect = {
 /** A crackle of 3 sparks. */
 const CRACKLE: Effect = { kind: "crackle", atMs: 0, at: [10, 14] };
 
+/** Where a room thing's picture lies in a room, the stove's: its middle and half its width. */
+const A_VIEW = [-134, 90, 72] as const;
+
+/** A starry thing's stars popping as it answers. */
+const STARS: Effect = {
+  kind: "stars",
+  atMs: 0,
+  spot: "hanging",
+  view: A_VIEW,
+  untilMs: 2000,
+};
+
+/** The bath's drops splashing as it answers. */
+const DROPS: Effect = {
+  kind: "drops",
+  atMs: 0,
+  spot: "big",
+  view: A_VIEW,
+  untilMs: 2000,
+};
+
+/** The kettle's steam rising as it answers. */
+const STEAM: Effect = {
+  kind: "steam",
+  atMs: 0,
+  spot: "big",
+  view: A_VIEW,
+  untilMs: 2000,
+};
+
 /** Returns a moment that spawns some effects and nothing else. */
 function spawning(...effects: readonly Effect[]): Moment {
   const draft = new MomentDraft(PLAIN, FEEL);
@@ -232,17 +262,17 @@ describe("sampleEffects", () => {
     );
   });
 
-  it.each<Effect>([
-    { kind: "stars", atMs: 0, spot: "big" },
-    { kind: "drops", atMs: 0, spot: "big" },
-    { kind: "steam", atMs: 0, spot: "big" },
-    { kind: "light", atMs: 0, spot: "big", on: true },
-  ])("draws nothing of a room thing's $kind, the room's to draw", (effect) => {
-    const frame = at(10, effect);
+  it("draws nothing of a lamp switched, which the room's decor shows", () => {
+    const frame = at(10, { kind: "light", atMs: 0, spot: "big", on: true });
 
-    expect([frame.tuftsDrawn, frame.ringsDrawn, frame.boltsDrawn]).toEqual([
-      0, 0, 0,
-    ]);
+    expect([
+      frame.tuftsDrawn,
+      frame.ringsDrawn,
+      frame.boltsDrawn,
+      frame.starsDrawn,
+      frame.dropsDrawn,
+      frame.puffsDrawn,
+    ]).toEqual([0, 0, 0, 0, 0, 0]);
   });
 
   it("draws nothing it drew before once its effects are over", () => {
@@ -251,6 +281,89 @@ describe("sampleEffects", () => {
     sampleEffects(spawning(CLOUD), 700, FEEL, frame);
 
     expect(frame.tuftsDrawn).toBe(0);
+  });
+});
+
+describe("sampleEffects in a room", () => {
+  it("keeps 24 stars, 10 drops and 6 puffs of steam, none drawn", () => {
+    const frame = effectsFor();
+
+    expect([
+      frame.stars.length,
+      frame.drops.length,
+      frame.puffs.length,
+      frame.starsDrawn + frame.dropsDrawn + frame.puffsDrawn,
+    ]).toEqual([24, 10, 6, 0]);
+  });
+
+  it.each([
+    ["stars", 2, 0, 0],
+    ["drops", 0, 3, 0],
+    ["steam", 0, 0, 1],
+  ] as const)(
+    "draws a room thing's %s as it answers, each piece as it leaves",
+    (kind, stars, drops, puffs) => {
+      const frame = at(100, {
+        kind,
+        atMs: 0,
+        spot: "big",
+        view: A_VIEW,
+        untilMs: 2000,
+      });
+
+      expect([frame.starsDrawn, frame.dropsDrawn, frame.puffsDrawn]).toEqual([
+        stars,
+        drops,
+        puffs,
+      ]);
+    },
+  );
+
+  it.each([
+    ["stars", 7, "starsDrawn", POOLS.stars],
+    ["drops", 3, "dropsDrawn", POOLS.drops],
+    ["steam", 3, "puffsDrawn", POOLS.puffs],
+  ] as const)(
+    "draws no more %s than the pool keeps",
+    (kind, things, drawn, pool) => {
+      const effects = Array.from({ length: things }, (): Effect => ({
+        kind,
+        atMs: 0,
+        spot: "big",
+        view: A_VIEW,
+        untilMs: 2000,
+      }));
+
+      expect(at(300, ...effects)[drawn]).toBe(pool);
+    },
+  );
+
+  it.each([
+    [459, 3],
+    [460, 0],
+  ])(
+    "cuts the kettle's steam as it stops answering at 460: at %i, %i puffs",
+    (ms, puffs) => {
+      const steam: Effect = {
+        kind: "steam",
+        atMs: 0,
+        spot: "big",
+        view: A_VIEW,
+        untilMs: 460,
+      };
+
+      expect(at(ms, steam).puffsDrawn).toBe(puffs);
+    },
+  );
+
+  it("draws none of what a room thing answered with once every piece is over, the thing still answering", () => {
+    const frame = at(300, STARS, DROPS, STEAM);
+
+    sampleEffects(spawning(STARS, DROPS, STEAM), 1500, FEEL, frame);
+
+    expect([frame.starsDrawn, frame.dropsDrawn, frame.puffsDrawn]).toEqual([
+      0, 0, 0,
+    ]);
   });
 });
 
@@ -265,5 +378,15 @@ describe("effectsAtRest", () => {
     effectsAtRest(1000, FEEL, frame);
 
     expect(frame.tuftsDrawn).toBe(0);
+  });
+
+  it("draws none of what a room thing answered with", () => {
+    const frame = at(300, STARS, DROPS, STEAM);
+
+    effectsAtRest(1000, FEEL, frame);
+
+    expect([frame.starsDrawn, frame.dropsDrawn, frame.puffsDrawn]).toEqual([
+      0, 0, 0,
+    ]);
   });
 });

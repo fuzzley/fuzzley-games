@@ -16,6 +16,7 @@ import type { WornSlot } from "../../rules/catalog/slots";
 import type { SpotId } from "../../rules/catalog/spots";
 import type { Decor } from "../../rules/house/decor";
 import type { Look, Worn } from "../../rules/look/look";
+import type { View } from "../art/drawing";
 import type { Face } from "../art/faces";
 import type { SoundName } from "../sounds/sounds";
 
@@ -179,6 +180,10 @@ export type Effect =
       readonly kind: AnswerEffect;
       readonly atMs: number;
       readonly spot: SpotId;
+      /** The middle of the thing's picture and half its width, in a room's units, about which it flies. */
+      readonly view: View;
+      /** When the thing stops answering, from the tap, where what still flies is cut, as the sketch draws it only while the thing answers. */
+      readonly untilMs: number;
     }
   /** A spot's light switched on or off, with no fade. */
   | {

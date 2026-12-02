@@ -127,7 +127,7 @@ function fullMomentOf(
         ? surpriseRoomMoment(change.is, stage, feel)
         : roomAtOnceMoment(change.how, stage, feel);
     case "answer":
-      return answerMoment(change.spot, change.answer, stage, feel);
+      return answerMoment(change, stage, feel);
     case "backdrop":
     case "kept":
     case "shelf":

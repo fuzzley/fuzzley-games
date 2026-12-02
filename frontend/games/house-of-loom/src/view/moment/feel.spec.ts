@@ -174,6 +174,30 @@ const ANSWER = designPart(
   "}",
 );
 
+/** The sketch's flying(), which draws what flies from a room thing as it answers a tap. */
+const FLYING = designPart("sketch/room/motion.mjs", "function flying(", "}");
+
+/** What the sketch's flying() writes of when each star, drop or puff of steam starts and how long it lasts. */
+const FLIES_FOR = `(ms - i * (fx === "drops" ? ${FEEL.splashGapMs} : ${FEEL.steamGapMs})) / (fx === "drops" ? ${FEEL.splashMs} : ${FEEL.steamMs});`;
+
+/** What the sketch's flying() writes of how many drops and puffs of steam fly. */
+const HOW_MANY_FLY = `for (let i = 0; i < (fx === "drops" ? ${FEEL.splashDrops} : ${FEEL.steamPuffs}); i++) {`;
+
+/** What the sketch's answer() writes of where the eyes look across toward a thing that answers. */
+const ANSWER_GAZE_ACROSS = `dx: Math.max(-${FEEL.answerGazeAcrossMost}, Math.min(${FEEL.answerGazeAcrossMost}, view[0] / ${FEEL.answerGazeAcross})),`;
+
+/** What the sketch's answer() writes of where the eyes look down toward a thing that answers. */
+const ANSWER_GAZE_DOWN = `dy: Math.max(-${FEEL.answerGazeUpMost}, Math.min(${FEEL.answerGazeDownMost}, (view[1] - ${FEEL.answerGazeLevel}) / ${FEEL.answerGazeDown})),`;
+
+/** What the sketch's flying() writes of how a drop spreads from the bath. */
+const SPLASH_ACROSS = `cx + (i - ${(FEEL.splashDrops - 1) / 2}) * half * ${FEEL.splashSpread} * (${FEEL.splashSpreadFrom} + t),`;
+
+/** What the sketch's flying() writes of how a drop arcs up from the bath. */
+const SPLASH_UP = `cy - half * (${FEEL.splashFrom} + ${FEEL.splashArc} * t * (1 - t)),`;
+
+/** What the sketch's flying() writes of how a puff of steam sways as it rises. */
+const STEAM_SWAY = `cx + half * (${FEEL.steamAcross} + ${FEEL.steamSway} * Math.sin(i * ${FEEL.steamSwayEach} + t * ${FEEL.steamSwayRadians})),`;
+
 /** The sketch's landing(), which plays a thing on its way into its spot of a room. */
 const LANDING = designPart("sketch/room/motion.mjs", "function landing(", "}");
 
@@ -532,6 +556,64 @@ const PLAYED = {
     ANSWER,
     `{ scale: 1 + ${FEEL.pulseSwell} * wobble(ms / length) }`,
   ],
+  starsGapMs: [
+    FLYING,
+    `const t = (ms - i * ${FEEL.starsGapMs}) / ${FEEL.starMs};`,
+  ],
+  starMs: [FLYING, `const t = (ms - i * ${FEEL.starsGapMs}) / ${FEEL.starMs};`],
+  starSize: [
+    FLYING,
+    `Math.max(${FEEL.starLeast}, half * ${FEEL.starSize} * bump(t)),`,
+  ],
+  starLeast: [
+    FLYING,
+    `Math.max(${FEEL.starLeast}, half * ${FEEL.starSize} * bump(t)),`,
+  ],
+  starTurnEach: [FLYING, `${FEEL.starTurnEach} * i + ${FEEL.starSpin} * t,`],
+  starSpin: [FLYING, `${FEEL.starTurnEach} * i + ${FEEL.starSpin} * t,`],
+  starFirstX: [FLYING, `[${FEEL.starFirstX}, ${FEEL.starFirstY}],`],
+  starFirstY: [FLYING, `[${FEEL.starFirstX}, ${FEEL.starFirstY}],`],
+  starSecondX: [FLYING, `[${FEEL.starSecondX}, ${FEEL.starSecondY}],`],
+  starSecondY: [FLYING, `[${FEEL.starSecondX}, ${FEEL.starSecondY}],`],
+  starThirdX: [FLYING, `[${FEEL.starThirdX}, ${FEEL.starThirdY}],`],
+  starThirdY: [FLYING, `[${FEEL.starThirdX}, ${FEEL.starThirdY}],`],
+  starFourthX: [FLYING, `[${FEEL.starFourthX}, ${FEEL.starFourthY}],`],
+  starFourthY: [FLYING, `[${FEEL.starFourthX}, ${FEEL.starFourthY}],`],
+  splashDrops: [FLYING, HOW_MANY_FLY],
+  splashGapMs: [FLYING, FLIES_FOR],
+  splashMs: [FLYING, FLIES_FOR],
+  splashSpread: [FLYING, SPLASH_ACROSS],
+  splashSpreadFrom: [FLYING, SPLASH_ACROSS],
+  splashFrom: [FLYING, SPLASH_UP],
+  splashArc: [FLYING, SPLASH_UP],
+  splashDropSize: [FLYING, `half * ${FEEL.splashDropSize},`],
+  steamPuffs: [FLYING, HOW_MANY_FLY],
+  steamGapMs: [FLYING, FLIES_FOR],
+  steamMs: [FLYING, FLIES_FOR],
+  steamAcross: [FLYING, STEAM_SWAY],
+  steamSway: [FLYING, STEAM_SWAY],
+  steamSwayEach: [FLYING, STEAM_SWAY],
+  steamSwayRadians: [FLYING, STEAM_SWAY],
+  steamFrom: [
+    FLYING,
+    `cy - half * (${FEEL.steamFrom} + ${FEEL.steamRise} * t),`,
+  ],
+  steamRise: [
+    FLYING,
+    `cy - half * (${FEEL.steamFrom} + ${FEEL.steamRise} * t),`,
+  ],
+  steamSize: [FLYING, `half * (${FEEL.steamSize} + ${FEEL.steamGrows} * t),`],
+  steamGrows: [FLYING, `half * (${FEEL.steamSize} + ${FEEL.steamGrows} * t),`],
+  steamOpacity: [
+    FLYING,
+    `opacity="\${r1((1 - t) * ${Math.round(FEEL.steamOpacity * 100)}) / 100}"`,
+  ],
+  answerGazeAcross: [ANSWER, ANSWER_GAZE_ACROSS],
+  answerGazeAcrossMost: [ANSWER, ANSWER_GAZE_ACROSS],
+  answerGazeLevel: [ANSWER, ANSWER_GAZE_DOWN],
+  answerGazeDown: [ANSWER, ANSWER_GAZE_DOWN],
+  answerGazeUpMost: [ANSWER, ANSWER_GAZE_DOWN],
+  answerGazeDownMost: [ANSWER, ANSWER_GAZE_DOWN],
   washFrom: [
     LANDING,
     `return { alpha: ${FEEL.washFrom} + ${1 - FEEL.washFrom} * easeOut(ms / (FEEL.drop + 140)) };`,

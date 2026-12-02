@@ -3,18 +3,19 @@ import { ROOMS } from "../../../rules/catalog/rooms";
 import type { Answer, AnswerMove } from "../../../rules/catalog/room_things";
 import { SPOT_IDS, type SpotId, isSpotId } from "../../../rules/catalog/spots";
 import { designExport, isFunction } from "../../../testing/design_files";
-import { paletteForDesign } from "../../../testing/design_palette";
 import {
   ANSWERING_THINGS,
+  type AnsweringThing,
   type ShortDecor,
   decorOf,
 } from "../../../testing/rooms";
 import { tapIn } from "../../../testing/taps";
+import { type EffectsFrame, effectsFor, sampleEffects } from "../effects";
 import { FEEL } from "../feel";
 import type { Moment, MomentFrame, PartFrame, Pivot } from "../moment";
 import { ROOM_ART } from "../../art/room/room_art";
 import { frameFor, sampleAt } from "../sample";
-import { answerMoment } from "./answer";
+import { type Answered, answerMoment } from "./answer";
 import { furnishMoment } from "./landing";
 import { surpriseRoomMoment } from "./made_over";
 import { tintMoment } from "./tint";
@@ -220,15 +221,121 @@ function sketched(
   });
 }
 
-/** Returns how frames move each spot's thing, the fuzzball left out. */
-function spotsIn(frames: readonly Played[]): readonly Played[] {
-  return frames.map(({ pose: _pose, ...spots }) => spots);
-}
-
 /** Returns how a room thing answers a tap, as the sketch's answer() takes it, what flies from it named its fx. */
 function sketchAnswer({ move, effect }: Answer): unknown {
   return { move, ...(effect === undefined ? {} : { fx: effect }) };
 }
+
+/** A palette for the sketch's answer() to color what flies with, each color named for what it fills, which the scene colors and a moment leaves alone. */
+const FLYING_FILLS = {
+  warning: "star",
+  dyes: { blue: { light: "drop" }, cotton: { main: "steam" } },
+} as const;
+
+/** Returns a tap on a thing in its spot of the parlor's, which it answers, switching no lamp. */
+function tapOnThing({ id, spot, answer }: AnsweringThing): Answered {
+  return {
+    kind: "answer",
+    room: "parlor",
+    spot,
+    thing: id,
+    answer,
+    lit: undefined,
+  };
+}
+
+/** Returns the moment a room thing answers a tap in, in its spot of the parlor's. */
+function answeredInParlor(thing: AnsweringThing): Moment {
+  return answerMoment(tapOnThing(thing), tapIn(PARLOR, PARLOR), FEEL);
+}
+
+/** Returns the sketch's answer() for a room thing, which plays its frame at a time, its view as the house's art draws it. */
+async function sketchAnswering({
+  id,
+  spot,
+  answer,
+}: AnsweringThing): Promise<(ms: number) => unknown> {
+  const answering = await sketchMotion("answer");
+  const now = {
+    look: {},
+    spot,
+    view: ROOM_ART[id].view,
+    how: sketchAnswer(answer),
+    palette: FLYING_FILLS,
+  };
+  return (ms) => answering(now, ms);
+}
+
+/** Returns what a frame of the sketch's draws over the room, in its units, or nothing where it draws nothing. */
+function sketchRoomFx(frame: unknown): string {
+  const fx = isRecord(frame) ? frame["roomFx"] : undefined;
+  return typeof fx === "string" ? fx : "";
+}
+
+/** Draws SVG text as a drawing of the design's kit does, from its numbers and a fill. */
+type KitDrawing = (...args: readonly (number | string)[]) => string;
+
+/** Returns a drawing of the design's kit by its name. */
+async function kitDrawing(name: string): Promise<KitDrawing> {
+  const drawing = await designExport("art/kit.mjs", name);
+  if (!isFunction(drawing)) {
+    throw new TypeError(`The kit's ${name} is no function.`);
+  }
+  return (...args) => {
+    const drawn = drawing(...args);
+    if (typeof drawn !== "string") {
+      throw new TypeError(`The kit's ${name} drew no text.`);
+    }
+    return drawn;
+  };
+}
+
+/** Returns the design's kit's rounding to a tenth, with which the sketch writes a puff's opacity. */
+async function kitTenth(): Promise<(value: number) => number> {
+  const r1 = await designExport("art/kit.mjs", "r1");
+  if (!isFunction(r1)) {
+    throw new TypeError("The kit's r1 is no function.");
+  }
+  return (value) => {
+    const rounded = r1(value);
+    if (typeof rounded !== "number") {
+      throw new TypeError("The kit's r1 gave no number.");
+    }
+    return rounded;
+  };
+}
+
+/** Returns a function that draws what flies from a room thing in a frame of effects as the sketch's flying() draws it, with the design's kit: stars, then drops, then puffs of steam, each filled as FLYING_FILLS names it. */
+async function flyingDrawn(): Promise<(effects: EffectsFrame) => string> {
+  const star = await kitDrawing("star");
+  const disc = await kitDrawing("disc");
+  const tenth = await kitTenth();
+  return (effects) =>
+    [
+      ...effects.stars
+        .slice(0, effects.starsDrawn)
+        .map(({ x, y, radius, turn }) => star(x, y, radius, "star", turn)),
+      ...effects.drops
+        .slice(0, effects.dropsDrawn)
+        .map(({ x, y, radius }) => disc(x, y, radius, "drop")),
+      ...effects.puffs
+        .slice(0, effects.puffsDrawn)
+        .map(({ x, y, radius, fade }) =>
+          disc(
+            x,
+            y,
+            radius,
+            "steam",
+            `opacity="${tenth((1 - fade) * 100) / 100}"`,
+          ),
+        ),
+    ].join("");
+}
+
+/** Every room thing that answers a tap with something flying from it, in the catalog's order. */
+const FLYING_THINGS = ANSWERING_THINGS.filter(
+  ({ answer }) => answer.effect !== undefined,
+);
 
 describe("the rooms' moments, held to the sketch's own", () => {
   describe.each([false, true])(
@@ -287,27 +394,31 @@ describe("the rooms' moments, held to the sketch's own", () => {
   );
 
   it.each(ANSWERING_THINGS)(
-    "moves $id as it answers a tap as the sketch's answer() does",
-    async ({ id, spot, answer: how }) => {
-      const answer = await sketchMotion("answer");
-      const palette = await paletteForDesign("dark");
-      const moment = answerMoment(spot, how, tapIn(PARLOR, PARLOR), FEEL);
-      const now = {
-        look: {},
-        spot,
-        view: ROOM_ART[id].view,
-        how: sketchAnswer(how),
-        palette,
-      };
+    "moves $id and the fuzzball's eyes as it answers a tap as the sketch's answer() does",
+    async (thing) => {
+      const sketch = await sketchAnswering(thing);
+      const moment = answeredInParlor(thing);
 
-      expect(spotsIn(played(moment))).toEqual(
-        spotsIn(
-          sketched(
-            moment.untilMs,
-            (ms) => answer(now, ms),
-            ANSWER_LOOSENED[how.move],
-          ),
+      expect(played(moment)).toEqual(
+        sketched(moment.untilMs, sketch, ANSWER_LOOSENED[thing.answer.move]),
+      );
+    },
+  );
+
+  it.each(FLYING_THINGS)(
+    "sets what flies from $id flying as it answers a tap as the sketch's answer() draws it",
+    async (thing) => {
+      const sketch = await sketchAnswering(thing);
+      const drawn = await flyingDrawn();
+      const moment = answeredInParlor(thing);
+      const effects = effectsFor();
+
+      expect(
+        timesUntil(moment.untilMs).map((ms) =>
+          drawn(sampleEffects(moment, ms, FEEL, effects)),
         ),
+      ).toEqual(
+        timesUntil(moment.untilMs).map((ms) => sketchRoomFx(sketch(ms))),
       );
     },
   );

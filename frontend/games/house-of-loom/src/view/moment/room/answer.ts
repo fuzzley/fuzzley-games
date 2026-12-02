@@ -2,20 +2,23 @@
 // from its top and a rock on its base, each swaying and dying away; a
 // bounce on its base, squashing and widening twice; a flutter from its top,
 // shivering and dying away; or a swell about its middle and back; each
-// sounding as it is tapped. With Less motion an answer is its sound alone.
+// sounding as it is tapped, with stars, drops or steam flying from a thing
+// that has them, cut as it stops, and the fuzzball looking its way while it
+// answers. A lamp the tap switches lights or goes out at once. With Less
+// motion an answer is its sound alone, and a lamp still lights.
 
+import { clamp } from "@fz/core/math";
 import { wobbleAt } from "@fz/core/motion";
 import type { Answer, AnswerMove } from "../../../rules/catalog/room_things";
-import type { SpotId } from "../../../rules/catalog/spots";
-import {
-  MomentDraft,
-  type StageAtTap,
-  type TrackDraft,
-  stillMoment,
-} from "../build";
+import type { Change } from "../../../rules/game/change";
+import { MomentDraft, type StageAtTap, type TrackDraft } from "../build";
 import type { FeelTuning } from "../feel";
 import type { Moment, Pivot } from "../moment";
 import type { SoundName } from "../../sounds/sounds";
+import { ROOM_VIEWS } from "./views";
+
+/** Describes a room thing answering a tap, the change that plays as an answer. */
+export type Answered = Extract<Change, { readonly kind: "answer" }>;
 
 /** The point of a thing each way of answering turns and scales it about: a swing and a flutter its top, a rock and a bounce its base, and a swell its middle. */
 const ANSWERS_ABOUT = {
@@ -65,17 +68,47 @@ function sway(
     );
 }
 
-/** Returns the moment a spot's thing answers a tap in, sounding as it is tapped. */
+/** Writes into a moment the lamp a tap switched lighting or going out as it is tapped, where the tap switched one. */
+function switchLight(draft: MomentDraft, { spot, lit }: Answered): void {
+  if (lit !== undefined) {
+    draft.effect({ kind: "light", atMs: 0, spot, on: lit });
+  }
+}
+
+/** Returns the moment a spot's thing answers a tap in, sounding as it is tapped, its lamp switched at once, and the fuzzball looking its way until it rests. */
 export function answerMoment(
-  spot: SpotId,
-  answer: Answer,
+  change: Answered,
   stage: StageAtTap,
   feel: FeelTuning,
 ): Moment {
+  const { spot, answer } = change;
+  const view = ROOM_VIEWS[change.thing];
+  const [x, y] = view;
   const draft = new MomentDraft(stage.is, feel).plays(0, answerSound(answer));
-  const { move } = answer;
+  const { move, effect } = answer;
   const track = draft.spot(spot, ANSWERS_ABOUT[move]);
   const ms = answerMs(move, feel);
+  switchLight(draft, change);
+  if (effect !== undefined) {
+    draft.effect({ kind: effect, atMs: 0, spot, view, untilMs: ms });
+  }
+  draft
+    .gaze(
+      0,
+      0,
+      clamp(
+        x / feel.answerGazeAcross,
+        -feel.answerGazeAcrossMost,
+        feel.answerGazeAcrossMost,
+      ),
+      clamp(
+        (y - feel.answerGazeLevel) / feel.answerGazeDown,
+        -feel.answerGazeUpMost,
+        feel.answerGazeDownMost,
+      ),
+      "linear",
+    )
+    .gaze(ms, 0, 0, 0, "linear");
   const left = (at: number): number => 1 - at / ms;
   switch (move) {
     case "swing":
@@ -128,11 +161,16 @@ export function answerMoment(
   return draft.finish();
 }
 
-/** Returns the moment a spot's thing answers a tap in with Less motion: its sound alone. */
+/** Returns the moment a spot's thing answers a tap in with Less motion: its sound alone, and its lamp switched at once. */
 export function answeredAtOnce(
-  answer: Answer,
+  change: Answered,
   stage: StageAtTap,
   feel: FeelTuning,
 ): Moment {
-  return stillMoment(stage.is, feel, answerSound(answer));
+  const draft = new MomentDraft(stage.is, feel).plays(
+    0,
+    answerSound(change.answer),
+  );
+  switchLight(draft, change);
+  return draft.finish();
 }

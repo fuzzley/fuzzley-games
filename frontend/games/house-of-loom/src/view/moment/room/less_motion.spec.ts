@@ -110,20 +110,17 @@ describe("lessMomentOf in a room", () => {
 
   it("answers a tap on a thing with its sound alone", () => {
     const stage = tapIn(PARLOR, PARLOR);
+    const change = {
+      kind: "answer",
+      room: "parlor",
+      spot: "big",
+      thing: "sofa",
+      answer: ROOM_THINGS.sofa.answer,
+      lit: undefined,
+    } as const;
 
-    expect(
-      lessMomentOf(
-        {
-          kind: "answer",
-          room: "parlor",
-          spot: "big",
-          thing: "sofa",
-          answer: ROOM_THINGS.sofa.answer,
-          lit: undefined,
-        },
-        stage,
-        FEEL,
-      ),
-    ).toEqual(answeredAtOnce(ROOM_THINGS.sofa.answer, stage, FEEL));
+    expect(lessMomentOf(change, stage, FEEL)).toEqual(
+      answeredAtOnce(change, stage, FEEL),
+    );
   });
 });

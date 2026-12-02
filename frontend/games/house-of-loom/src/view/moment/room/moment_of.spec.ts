@@ -151,21 +151,17 @@ describe("momentOf in a room", () => {
 
   it("answers a tap on a thing in Full motion", () => {
     const stage = tapIn(PARLOR, PARLOR);
+    const change = {
+      kind: "answer",
+      room: "parlor",
+      spot: "big",
+      thing: "sofa",
+      answer: ROOM_THINGS.sofa.answer,
+      lit: undefined,
+    } as const;
 
-    expect(
-      momentOf(
-        {
-          kind: "answer",
-          room: "parlor",
-          spot: "big",
-          thing: "sofa",
-          answer: ROOM_THINGS.sofa.answer,
-          lit: undefined,
-        },
-        stage,
-        FEEL,
-        "full",
-      ),
-    ).toEqual(answerMoment("big", ROOM_THINGS.sofa.answer, stage, FEEL));
+    expect(momentOf(change, stage, FEEL, "full")).toEqual(
+      answerMoment(change, stage, FEEL),
+    );
   });
 });

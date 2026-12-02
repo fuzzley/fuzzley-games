@@ -281,6 +281,86 @@ export interface FeelTuning {
   readonly pulseSwell: number;
   /** How long it takes to swell and come back. */
   readonly pulseMs: number;
+  /** How far apart the 4 stars a starry room thing answers with pop. */
+  readonly starsGapMs: number;
+  /** How long a star takes to pop and shrink away. */
+  readonly starMs: number;
+  /** How large a star grows at the most, as a share of half its thing's width. */
+  readonly starSize: number;
+  /** How small a star is at the least, in a room's units. */
+  readonly starLeast: number;
+  /** How far round each star after the first is turned, in degrees. */
+  readonly starTurnEach: number;
+  /** How far a star turns as it pops, in degrees. */
+  readonly starSpin: number;
+  /** Where the first star pops, across from its thing's middle, as a share of half its width. */
+  readonly starFirstX: number;
+  /** Where the first star pops, down from its thing's middle, as a share of half its width. */
+  readonly starFirstY: number;
+  /** Where the second star pops, across. */
+  readonly starSecondX: number;
+  /** Where the second star pops, down. */
+  readonly starSecondY: number;
+  /** Where the third star pops, across. */
+  readonly starThirdX: number;
+  /** Where the third star pops, down. */
+  readonly starThirdY: number;
+  /** Where the fourth star pops, across. */
+  readonly starFourthX: number;
+  /** Where the fourth star pops, down. */
+  readonly starFourthY: number;
+  /** How many drops the bath splashes. */
+  readonly splashDrops: number;
+  /** How far apart they leave it. */
+  readonly splashGapMs: number;
+  /** How long a drop takes to arc up and fall. */
+  readonly splashMs: number;
+  /** How far apart the drops spread as they leave, as a share of half the bath's width, which grows as they fly. */
+  readonly splashSpread: number;
+  /** How much of their spread the drops start with, the rest growing over their arc. */
+  readonly splashSpreadFrom: number;
+  /** How far above the bath's middle a drop starts, as a share of half its width. */
+  readonly splashFrom: number;
+  /** How high a drop's arc rises, as a share of half the bath's width, 4 times as high as at its top. */
+  readonly splashArc: number;
+  /** How large a drop is, as a share of half the bath's width. */
+  readonly splashDropSize: number;
+  /** How many puffs of steam the kettle puffs. */
+  readonly steamPuffs: number;
+  /** How far apart they puff. */
+  readonly steamGapMs: number;
+  /** How long a puff takes to rise and fade. */
+  readonly steamMs: number;
+  /** How far right of the stove's middle a puff rises, as a share of half its width. */
+  readonly steamAcross: number;
+  /** How far a puff sways either way as it rises, as a share of half the stove's width. */
+  readonly steamSway: number;
+  /** How far round its sway each puff after the first starts, in radians. */
+  readonly steamSwayEach: number;
+  /** How many radians a puff sways through over its life. */
+  readonly steamSwayRadians: number;
+  /** How far above the stove's middle a puff starts, as a share of half its width. */
+  readonly steamFrom: number;
+  /** How far it rises over its life, as a share of half the stove's width. */
+  readonly steamRise: number;
+  /** How large a puff starts, as a share of half the stove's width. */
+  readonly steamSize: number;
+  /** How much larger it grows over its life, as a share of half the stove's width. */
+  readonly steamGrows: number;
+  /** How strong a puff starts, as a share, fading to nothing. */
+  readonly steamOpacity: number;
+  /** How far across a room a thing that answers lies, in a room's units, for each unit the eyes look across toward it. */
+  readonly answerGazeAcross: number;
+  /** How far across the eyes look toward it at the most, either way. */
+  readonly answerGazeAcrossMost: number;
+  /** How far below a room's middle a thing lies that the eyes look level at. */
+  readonly answerGazeLevel: number;
+  /** How far below that a thing lies for each unit the eyes look down toward it. */
+  readonly answerGazeDown: number;
+  /** How far up the eyes look toward it at the most. */
+  readonly answerGazeUpMost: number;
+  /** How far down they look toward it at the most. */
+  readonly answerGazeDownMost: number;
   /** How long the crackle where something touches the fur lasts. */
   readonly crackleMs: number;
   /** How far a fuzzball at rest swells and squashes as it breathes, as a share of its height. */
@@ -718,6 +798,46 @@ export const FEEL: FeelTuning = {
   flutterMs: 560,
   pulseSwell: 0.08,
   pulseMs: 460,
+  starsGapMs: 90,
+  starMs: 420,
+  starSize: 0.2,
+  starLeast: 0.5,
+  starTurnEach: 20,
+  starSpin: 40,
+  starFirstX: -0.72,
+  starFirstY: -0.62,
+  starSecondX: 0.78,
+  starSecondY: -0.34,
+  starThirdX: -0.4,
+  starThirdY: 0.66,
+  starFourthX: 0.56,
+  starFourthY: 0.72,
+  splashDrops: 5,
+  splashGapMs: 45,
+  splashMs: 520,
+  splashSpread: 0.26,
+  splashSpreadFrom: 0.4,
+  splashFrom: 0.25,
+  splashArc: 1.5,
+  splashDropSize: 0.06,
+  steamPuffs: 3,
+  steamGapMs: 130,
+  steamMs: 700,
+  steamAcross: 0.3,
+  steamSway: 0.1,
+  steamSwayEach: 2,
+  steamSwayRadians: 5,
+  steamFrom: 0.7,
+  steamRise: 0.7,
+  steamSize: 0.08,
+  steamGrows: 0.1,
+  steamOpacity: 0.6,
+  answerGazeAcross: 26,
+  answerGazeAcrossMost: 7,
+  answerGazeLevel: 120,
+  answerGazeDown: 40,
+  answerGazeUpMost: 6,
+  answerGazeDownMost: 3,
   crackleMs: 180,
   breathSquash: 0.012,
   blinkAfterMs: 4200,

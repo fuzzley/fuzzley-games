@@ -372,11 +372,7 @@ export function endOf(keys: readonly Key[]): number {
   return keys.reduce((end, key) => Math.max(end, key.atMs + key.ms), 0);
 }
 
-/**
- * Returns when an effect is over: a room's answers' effects at once, as no
- * moment of the dressing room spawns one, the room's moments waiting for
- * them by lifetimes of their own.
- */
+/** Returns when an effect is over: a lamp switched at once, and what flies from a room thing as the thing stops answering, where it is cut. */
 export function effectEnd(effect: Effect, feel: FeelTuning): number {
   switch (effect.kind) {
     case "fluff":
@@ -386,10 +382,10 @@ export function effectEnd(effect: Effect, feel: FeelTuning): number {
     case "crackle":
       return effect.atMs + feel.crackleMs;
     case "sparks":
-      return effect.untilMs;
     case "stars":
     case "drops":
     case "steam":
+      return effect.untilMs;
     case "light":
       return effect.atMs;
   }

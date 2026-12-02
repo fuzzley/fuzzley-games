@@ -9,8 +9,9 @@
 // its card at once. In a room, a thing put in is there at once with the
 // sound it lands with, the eyes happy as long as in Full motion where it
 // grants a wish, a thing dyed and a room made over show at once, sounding,
-// and a room thing answers a tap with its sound alone. A change that moves
-// nothing plays this version in Full motion too.
+// and a room thing answers a tap with its sound alone, a lamp it switches
+// lit at once. A change that moves nothing plays this version in Full
+// motion too.
 
 import type { Change } from "../../rules/game/change";
 import type { Face } from "../art/faces";
@@ -115,7 +116,7 @@ export function lessMomentOf(
     case "decor":
       return roomAtOnceMoment(change.how, stage, feel);
     case "answer":
-      return answeredAtOnce(change.answer, stage, feel);
+      return answeredAtOnce(change, stage, feel);
     case "shelf":
     case "dressedUp":
     case "moved":

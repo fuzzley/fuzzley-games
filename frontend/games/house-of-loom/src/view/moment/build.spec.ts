@@ -155,18 +155,25 @@ describe("MomentDraft", () => {
   });
 
   it.each<Effect>([
-    { kind: "stars", atMs: 400, spot: "big" },
-    { kind: "drops", atMs: 400, spot: "big" },
-    { kind: "steam", atMs: 400, spot: "big" },
-    { kind: "light", atMs: 400, spot: "big", on: true },
+    { kind: "stars", atMs: 400, spot: "big", view: [0, 0, 10], untilMs: 900 },
+    { kind: "drops", atMs: 400, spot: "big", view: [0, 0, 10], untilMs: 900 },
+    { kind: "steam", atMs: 400, spot: "big", view: [0, 0, 10], untilMs: 900 },
   ])(
-    "is over as a room thing's $kind starts, which the room's moments wait for",
+    "is over as a room thing's $kind is cut, the thing done answering",
     (effect) => {
       expect(new MomentDraft(PLAIN, FEEL).effect(effect).finish().untilMs).toBe(
-        400,
+        900,
       );
     },
   );
+
+  it("is over as a lamp is switched", () => {
+    expect(
+      new MomentDraft(PLAIN, FEEL)
+        .effect({ kind: "light", atMs: 400, spot: "big", on: true })
+        .finish().untilMs,
+    ).toBe(400);
+  });
 
   it("is over once a thing in the air has landed", () => {
     const moment = new MomentDraft(PLAIN, FEEL)

@@ -2,7 +2,9 @@
 // crackle() draw them, and the flash and the flicker of the sparks about
 // Frizzy fur: each piece written into a record of a pool the scene keeps,
 // so a frame makes no records, and the pools sized from the busiest moment.
-// The room's answers' stars, drops, steam and light are the room's to draw.
+// The stars, drops and steam a room thing answers with are written as
+// room/answer_effects.ts places them; a lamp switched shows in the room's
+// decor, with nothing to sample.
 
 import { lerp } from "@fz/core/math";
 import { itemAt } from "@fz/core/records";
@@ -12,12 +14,22 @@ import { radians } from "./dressing/places";
 import { eased } from "./easing";
 import type { FeelTuning } from "./feel";
 import type { At, Effect, Moment } from "./moment";
+import {
+  type AnswerEffectsFrame,
+  dropRecord,
+  puffRecord,
+  sampleFlying,
+  starRecord,
+} from "./room/answer_effects";
 
-/** How many pieces of each effect the scene draws at once at the most: tufts of fluff, rings and a crackle's sparks, as the busiest moment shows them. */
+/** How many pieces of each effect the scene draws at once at the most: tufts of fluff, rings and a crackle's sparks, as the busiest moment shows them, and the stars, drops and puffs of steam a room thing answers with. */
 export const POOLS = {
   tufts: 120,
   rings: 6,
   bolts: 24,
+  stars: 24,
+  drops: 10,
+  puffs: 6,
 } as const satisfies Readonly<Record<string, number>>;
 
 /** Describes a tuft of fluff at a frame: a stroke, its middle, its turn in degrees clockwise from straight up, its length, its thickness, how far it has faded and its dye. */
@@ -53,7 +65,7 @@ export interface BoltFrame {
 }
 
 /** Describes the effects at a frame, records the scene keeps and sampling writes into: the pools' pieces, how many of each are drawn, how strong the flash is and how far the sparks about Frizzy fur are turned. */
-export interface EffectsFrame {
+export interface EffectsFrame extends AnswerEffectsFrame {
   readonly tufts: readonly TuftFrame[];
   tuftsDrawn: number;
   readonly rings: readonly RingFrame[];
@@ -78,6 +90,12 @@ export function effectsFor(): EffectsFrame {
     ringsDrawn: 0,
     bolts: Array.from({ length: POOLS.bolts }, boltRecord),
     boltsDrawn: 0,
+    stars: Array.from({ length: POOLS.stars }, starRecord),
+    starsDrawn: 0,
+    drops: Array.from({ length: POOLS.drops }, dropRecord),
+    dropsDrawn: 0,
+    puffs: Array.from({ length: POOLS.puffs }, puffRecord),
+    puffsDrawn: 0,
     flash: 0,
     sparksTurn: 0,
   };
@@ -99,6 +117,9 @@ export function sampleEffects(
   into.tuftsDrawn = 0;
   into.ringsDrawn = 0;
   into.boltsDrawn = 0;
+  into.starsDrawn = 0;
+  into.dropsDrawn = 0;
+  into.puffsDrawn = 0;
   into.flash = 0;
   into.sparksTurn = 0;
   for (const effect of moment.effects) {
@@ -119,6 +140,9 @@ export function effectsAtRest(
   into.tuftsDrawn = 0;
   into.ringsDrawn = 0;
   into.boltsDrawn = 0;
+  into.starsDrawn = 0;
+  into.dropsDrawn = 0;
+  into.puffsDrawn = 0;
   into.flash = 0;
   into.sparksTurn =
     Math.floor(ms / feel.sparksRestFlickerMs) * feel.sparksFlickerTurn;
@@ -156,6 +180,8 @@ function sampleEffect(
     case "stars":
     case "drops":
     case "steam":
+      sampleFlying(effect, since, feel, into);
+      return;
     case "light":
       return;
   }

@@ -7,17 +7,40 @@ import {
 import type { SpotId } from "../../../rules/catalog/spots";
 import { answerOf } from "../../../testing/rooms";
 import { tapIn } from "../../../testing/taps";
-import { FEEL } from "../feel";
+import { FEEL, type FeelTuning } from "../feel";
 import type { Moment, MomentFrame } from "../moment";
 import { frameFor, sampleAt } from "../sample";
-import { answerMoment, answerMs, answeredAtOnce } from "./answer";
+import {
+  type Answered,
+  answerMoment,
+  answerMs,
+  answeredAtOnce,
+} from "./answer";
+import { ROOM_VIEWS } from "./views";
 
 /** The parlor as a game finds it, a thing in every spot. */
 const PARLOR = ROOMS.parlor.decor;
 
-/** Returns the moment a thing of the parlor's answers a tap in. */
-function answered(spot: SpotId, id: RoomThingId): Moment {
-  return answerMoment(spot, answerOf(id), tapIn(PARLOR, PARLOR), FEEL);
+/** Returns a tap on a thing in a spot of the parlor's, which it answers, switching its lamp on or off where lit says. */
+function tapOnThing(spot: SpotId, id: RoomThingId, lit?: boolean): Answered {
+  return {
+    kind: "answer",
+    room: "parlor",
+    spot,
+    thing: id,
+    answer: answerOf(id),
+    lit,
+  };
+}
+
+/** Returns the moment a thing in a spot of the parlor's answers a tap in, switching its lamp on or off where lit says. */
+function answered(spot: SpotId, id: RoomThingId, lit?: boolean): Moment {
+  return answerMoment(tapOnThing(spot, id, lit), tapIn(PARLOR, PARLOR), FEEL);
+}
+
+/** Returns the moment a thing in a spot of the parlor's answers a tap in, as a feel plays it. */
+function answeredBy(spot: SpotId, id: RoomThingId, feel: FeelTuning): Moment {
+  return answerMoment(tapOnThing(spot, id), tapIn(PARLOR, PARLOR), feel);
 }
 
 /** Returns the frame a moment shows at a time. */
@@ -131,6 +154,70 @@ describe("answerMoment", () => {
   it("moves no other spot's thing", () => {
     expect(Object.keys(answered("big", "sofa").spots)).toEqual(["big"]);
   });
+
+  it.each([
+    ["above", "pendant", 0, -6, 1300],
+    ["corner", "floorLamp", 148 / 26, (82 - 120) / 40, 1000],
+    ["big", "stove", -134 / 26, (90 - 120) / 40, 460],
+  ] as const)(
+    "looks toward the thing in %s as it answers, a unit across each 26 from the middle and down each 40 below 120, up 6 at the most, until it rests",
+    (spot, id, gazeX, gazeY, untilMs) => {
+      const moment = answered(spot, id);
+      const answering = at(moment, 100);
+      const rested = at(moment, untilMs);
+
+      expect([
+        answering.gazeX,
+        answering.gazeY,
+        rested.gazeX,
+        rested.gazeY,
+      ]).toEqual([expect.closeTo(gazeX, 12), expect.closeTo(gazeY, 12), 0, 0]);
+    },
+  );
+
+  it.each([
+    ["corner", "floorLamp", 7, (82 - 120) / 10],
+    ["big", "stove", -7, (90 - 120) / 10],
+    ["rug", "starRug", 0, 3],
+  ] as const)(
+    "looks no further across than 7 either way, nor further down than 3, at the thing in %s",
+    (spot, id, gazeX, gazeY) => {
+      const feel = { ...FEEL, answerGazeAcross: 10, answerGazeDown: 10 };
+
+      const frame = at(answeredBy(spot, id, feel), 100);
+
+      expect([frame.gazeX, frame.gazeY]).toEqual([
+        expect.closeTo(gazeX, 12),
+        expect.closeTo(gazeY, 12),
+      ]);
+    },
+  );
+
+  it.each([
+    ["stars", "window", "moonWindow", 460],
+    ["drops", "big", "tub", 620],
+    ["steam", "big", "stove", 460],
+  ] as const)(
+    "sets %s flying from the thing in %s as it is tapped, about its picture, until it stops answering",
+    (kind, spot, id, untilMs) => {
+      expect(answered(spot, id).effects).toEqual([
+        { kind, atMs: 0, spot, view: ROOM_VIEWS[id], untilMs },
+      ]);
+    },
+  );
+
+  it("sets nothing flying from a thing with nothing to fly", () => {
+    expect(answered("big", "sofa").effects).toEqual([]);
+  });
+
+  it.each([true, false])(
+    "switches a lamp as it is tapped, lighting it: %s",
+    (lit) => {
+      expect(answered("above", "pendant", lit).effects).toEqual([
+        { kind: "light", atMs: 0, spot: "above", on: lit },
+      ]);
+    },
+  );
 });
 
 describe("answerMs", () => {
@@ -146,17 +233,38 @@ describe("answerMs", () => {
 });
 
 describe("answeredAtOnce", () => {
-  it("answers with its sound alone", () => {
+  it("answers with its sound alone, setting nothing flying", () => {
     const moment = answeredAtOnce(
-      answerOf("sofa"),
+      tapOnThing("window", "moonWindow"),
       tapIn(PARLOR, PARLOR),
       FEEL,
     );
 
-    expect([moment.untilMs, moment.spots, moment.cues]).toEqual([
+    expect([
+      moment.untilMs,
+      moment.spots,
+      moment.gaze,
+      moment.effects,
+      moment.cues,
+    ]).toEqual([
       0,
       {},
-      [{ kind: "play", atMs: 0, sound: "answer-boing" }],
+      { x: [], y: [] },
+      [],
+      [{ kind: "play", atMs: 0, sound: "answer-twinkle" }],
+    ]);
+  });
+
+  it("still switches a lamp as it is tapped", () => {
+    const moment = answeredAtOnce(
+      tapOnThing("above", "pendant", true),
+      tapIn(PARLOR, PARLOR),
+      FEEL,
+    );
+
+    expect([moment.untilMs, moment.effects]).toEqual([
+      0,
+      [{ kind: "light", atMs: 0, spot: "above", on: true }],
     ]);
   });
 });
