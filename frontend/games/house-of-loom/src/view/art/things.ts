@@ -13,6 +13,7 @@ import { type ThingDrawing, standIn } from "./drawing";
 import { eyes } from "./eyes";
 import { CLINGER_ART } from "./wardrobe/clingers";
 import { FACE_ART } from "./wardrobe/face";
+import { HAT_ART } from "./wardrobe/hats";
 import { NECK_ART } from "./wardrobe/neck";
 import { SEAT_ART } from "./wardrobe/seats";
 
@@ -35,22 +36,7 @@ export type ArtId = ThingArtId | `room:${RoomThingId}`;
 
 /** The wardrobe's drawings, each worn thing's in the order the catalog lists them, then each cut's and each backdrop's. */
 export const THING_ART = {
-  beanie: standIn([0, -115.6, 93.6]),
-  earmuffs: standIn([0, -50, 130]),
-  nightcap: standIn([26.4, -110.8, 120]),
-  partyHat: standIn([0, -132.4, 100.8]),
-  propeller: standIn([0, -120.4, 88.8]),
-  crown: standIn([0, -115.6, 91.2]),
-  topHat: standIn([0, -125.2, 98.4]),
-  beret: standIn([4.8, -103.6, 93.6]),
-  sunHat: standIn([0, -103.6, 144]),
-  witchHat: standIn([0, -137.2, 115.2]),
-  pumpkin: standIn([0, -113.2, 91.2]),
-  cap: standIn([26.4, -106, 117.6]),
-  sweatband: standIn([0, -54, 104]),
-  flowerCrown: standIn([0, -76, 96]),
-  sprout: standIn([0, -137.2, 72]),
-  antennae: standIn([0, -116, 76]),
+  ...HAT_ART,
   roundSpecs: standIn([0, -8.24, 107.52]),
   shades: standIn([0, -8.24, 107.52]),
   starSpecs: standIn([0, -8.24, 107.52]),
@@ -90,22 +76,6 @@ export const THING_ART = {
  * which each art package takes its ids off as it draws them.
  */
 export const STAND_INS = [
-  "beanie",
-  "earmuffs",
-  "nightcap",
-  "partyHat",
-  "propeller",
-  "crown",
-  "topHat",
-  "beret",
-  "sunHat",
-  "witchHat",
-  "pumpkin",
-  "cap",
-  "sweatband",
-  "flowerCrown",
-  "sprout",
-  "antennae",
   "roundSpecs",
   "shades",
   "starSpecs",

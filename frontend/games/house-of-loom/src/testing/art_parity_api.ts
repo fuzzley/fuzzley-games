@@ -16,6 +16,7 @@ import { LIANA_PICTURES } from "../view/art/liana";
 import { THING_ART } from "../view/art/things";
 import { CLINGER_ART } from "../view/art/wardrobe/clingers";
 import { FACE_ART } from "../view/art/wardrobe/face";
+import { HAT_ART } from "../view/art/wardrobe/hats";
 import { NECK_ART } from "../view/art/wardrobe/neck";
 import { SEAT_ART } from "../view/art/wardrobe/seats";
 import { designText } from "./design_files";
@@ -104,6 +105,7 @@ export const ART_PARITY_API: ArtParityApi = {
   drawings: [
     ...cutDrawings(),
     ...lianaDrawings(),
+    ...wornDrawings("hat", HAT_ART),
     ...wornDrawings("neck", NECK_ART),
     ...wornDrawings("face", FACE_ART),
     ...wornDrawings("clinger", CLINGER_ART),
