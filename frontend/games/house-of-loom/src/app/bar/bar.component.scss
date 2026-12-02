@@ -1,0 +1,33 @@
+@use "../styles" as *;
+
+:host {
+  display: block;
+}
+
+@include bar-title;
+@include bar-actions;
+
+// Liana's mark beside the game's name, as the design's bar has her.
+.name {
+  display: flex;
+  gap: var(--fz-space-2);
+  align-items: center;
+  min-width: 0;
+}
+
+.mark {
+  flex: none;
+  width: var(--fz-space-8);
+  height: var(--fz-space-8);
+
+  > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+// A rail stands the mark alone over its buttons.
+:host(.rail) .name {
+  justify-content: center;
+}

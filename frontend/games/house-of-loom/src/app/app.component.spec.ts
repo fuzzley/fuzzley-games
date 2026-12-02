@@ -15,6 +15,7 @@ import { lookOf } from "../testing/looks";
 import { AppComponent } from "./app.component";
 import { provideHouseOfLoomBugReports } from "./bug_report/house_of_loom_bug_reports";
 import { GameService } from "./play/game.service";
+import { SettingsService } from "./play/settings.service";
 
 /** Describes the game rendered, and what a spec reads of it. */
 interface RenderedApp {
@@ -58,15 +59,23 @@ function standInPictureLinks(): void {
 }
 
 describe("AppComponent", () => {
-  it("names the game in the heading of the page's main landmark", async () => {
+  it("names the game in the page's one heading, in the bar", async () => {
     await renderApp();
 
     expect(
-      within(screen.getByRole("main")).getByRole("heading", {
+      within(screen.getByRole("banner")).getByRole("heading", {
         level: 1,
         name: "Liana's House of Loom",
       }),
     ).toBeInTheDocument();
+  });
+
+  it("turns the sound off at Sound", async () => {
+    await renderApp();
+
+    await userEvent.click(screen.getByRole("button", { name: "Sound" }));
+
+    expect(TestBed.inject(SettingsService).sound()).toBe(false);
   });
 
   it("frames a roomy window with the bar's room across the top", async () => {
