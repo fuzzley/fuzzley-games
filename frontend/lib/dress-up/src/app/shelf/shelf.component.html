@@ -5,10 +5,11 @@
 -->
 <div ngTabs>
   <div
+    #tabList
     ngTabList
     class="tabs"
     [selectedTab]="openTab()?.key"
-    (selectedTabChange)="choose($event)"
+    (selectedTabChange)="chooseTab($event)"
   >
     @for (tab of shownTabs(); track tab.key) {
       <button ngTab type="button" class="tab" [id]="tab.id" [value]="tab.key">
@@ -20,9 +21,113 @@
 </div>
 
 <!--
-  The open tab's panel, written here rather than as Angular Aria's, whose
-  panel takes a stop of its own in the tab order.
+  The open tab's panel, and the open part's within it where the tab has
+  several, written here rather than as Angular Aria's, whose panel takes a
+  stop of its own in the tab order.
 -->
 <div class="panel" role="tabpanel" [attr.aria-labelledby]="openTab()?.id">
-  <ng-content />
+  @if (showsParts()) {
+    <div ngTabs>
+      <div
+        #partList
+        ngTabList
+        class="parts"
+        [attr.aria-labelledby]="openTab()?.id"
+        [selectedTab]="part()"
+        (selectedTabChange)="choosePart($event)"
+      >
+        @for (each of partTabs(); track each.id) {
+          <button
+            ngTab
+            type="button"
+            class="part"
+            [id]="each.tabId"
+            [value]="each.id"
+          >
+            {{ each.name }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <div
+    class="part-panel"
+    [attr.role]="partPanel().role"
+    [attr.aria-labelledby]="partPanel().labelledBy"
+  >
+    <ng-content />
+
+    <!--
+      The page's tiles, one stop: Angular Aria's grid moves the focus among
+      them with the arrow keys, Home and End, from the end of a row to the
+      start of the next. Each tile is a button in its cell, named by its
+      words; its picture is decoration.
+    -->
+    <div
+      ngGrid
+      class="tiles"
+      colWrap="continuous"
+      rowWrap="nowrap"
+      [attr.aria-label]="partName()"
+      [style.--columns]="room().columns"
+    >
+      @for (row of shownRows(); track $index) {
+        <div ngGridRow class="row">
+          @for (tile of row; track tile.id) {
+            <div ngGridCell class="cell">
+              <button
+                ngGridCellWidget
+                type="button"
+                class="tile"
+                (click)="tap(tile)"
+              >
+                @if (tile.picture; as picture) {
+                  <img class="picture" alt="" [src]="picture" />
+                }
+                <span class="name">{{ tile.name }}</span>
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    @if (pager(); as pages) {
+      <!--
+        The arrows turn the pages from the keyboard. The dots take a click
+        alone, out of the tab order, which they would fill a stop a page.
+      -->
+      <div class="pager">
+        <button
+          type="button"
+          class="arrow back"
+          title="Previous page"
+          [attr.aria-disabled]="pages.backDimmed"
+          (click)="turn(-1)"
+        >
+          <fz-icon name="chevron" />
+        </button>
+        @for (dot of pages.dots; track dot.index) {
+          <button
+            type="button"
+            class="dot"
+            tabindex="-1"
+            [attr.aria-label]="dot.name"
+            [attr.aria-current]="dot.current"
+            (click)="show(dot.index)"
+          ></button>
+        }
+        <button
+          type="button"
+          class="arrow on"
+          title="Next page"
+          [attr.aria-disabled]="pages.onDimmed"
+          (click)="turn(1)"
+        >
+          <fz-icon name="chevron" />
+        </button>
+      </div>
+    }
+  </div>
 </div>
