@@ -42,7 +42,7 @@ export interface FuzzballPlacing {
   readonly seated: Placing;
 }
 
-/** Describes a round button at a corner of the stage, in CSS pixels: its middle, the radius it is drawn at, and the box a tap on it lands in. */
+/** Describes a round button at a corner of the stage, in CSS pixels: its middle, the radius it is drawn at, and the box a tap on it lands in, the button's own where it is drawn larger than a finger needs. */
 export interface CornerButton {
   readonly x: number;
   readonly y: number;
@@ -62,6 +62,8 @@ export interface StageLayout {
   readonly pixelRatio: number;
   /** How round the stage's corners are, as a radius in its units. */
   readonly rounding: number;
+  /** How round the stage's corners are, as a radius in CSS pixels, as a well the page shows in its place rounds them. */
+  readonly roundingCss: number;
   /** Where the fuzzball's middle stands, in the stage's units from its middle, unlike the boxes after it. */
   readonly fuzzball: FuzzballPlacing;
   /** The box a tap on the fuzzball lands in, in CSS pixels. */

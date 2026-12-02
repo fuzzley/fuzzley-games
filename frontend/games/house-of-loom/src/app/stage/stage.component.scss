@@ -1,0 +1,54 @@
+@use "../styles" as *;
+
+// The stage takes the room the page gives it, and the canvas fills it. The
+// scene lays the stage out in it (`stageLayout()`), and the component works
+// out where, so the well and the buttons sit where the scene draws; until
+// the canvas is measured, the well is centered, as large as it fits.
+:host {
+  @include canvas-board-host;
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+}
+
+// The stage's well, the panel's color, rounded as the scene rounds it.
+.well {
+  position: absolute;
+  border-radius: var(--fz-radius-2xl);
+  background-color: var(--fz-panel);
+
+  &.centered {
+    inset: 0;
+    width: min(100cqw, 100cqh);
+    height: min(100cqw, 100cqh);
+    margin: auto;
+  }
+}
+
+// The fuzzball's button shows nothing but its focus, the scene drawing the
+// fuzzball under it.
+.fuzzball {
+  position: absolute;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--fz-focus-ring-width) solid var(--fz-focus-ring-color);
+    outline-offset: var(--fz-focus-ring-offset);
+  }
+}
+
+// Each corner's round button, at least a finger's size, at its corner.
+.corner {
+  position: absolute;
+  padding: 0;
+}
+
+.cards {
+  @include board-card-layer;
+}

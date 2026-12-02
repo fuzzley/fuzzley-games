@@ -2,7 +2,13 @@
   The stage first and the bar after it, as in the other games: a <main>
   landmark a screen reader can jump to, under the bar.
 -->
-<main class="stage"></main>
+<main class="stage">
+  <div class="room">
+    <app-stage class="on-stage" />
+    <!-- The shelves' room: under the stage upright, beside it on its side. -->
+    <div class="shelves"></div>
+  </div>
+</main>
 
 <app-bar [soundOn]="settings.sound()" (toggleSound)="toggleSound()" />
 

@@ -43,7 +43,7 @@ const CORNER_RADII = { phone: 20, wide: 24 } as const;
 /** How far a corner button's edge keeps from the stage's edges, in CSS pixels. */
 const CORNER_GAP_CSS_PX = 12;
 
-/** The side of the box a tap on a corner button lands in, in CSS pixels, the least a finger needs. */
+/** The side of the box a tap on a corner button lands in, in CSS pixels, the least a finger needs, or the button's own where it is drawn larger. */
 const CORNER_HIT_CSS_PX = 44;
 
 /** The box a tap on the fuzzball lands in on each place's stage, in the stage's units from its middle. */
@@ -82,6 +82,7 @@ export function stageLayout(room: Viewport, place: StagePlace): StageLayout {
   };
   const css = cssRectOf(stage, pixelRatio);
   const perUnit = css.width / ROOM_SIDE;
+  const rounding = ROUNDING / Math.max(1, perUnit * ROUNDING_GIVES);
   const inUnits = (area: Area): Area => ({
     x: css.x + css.width / 2 + area.x * perUnit,
     y: css.y + css.height / 2 + area.y * perUnit,
@@ -93,7 +94,8 @@ export function stageLayout(room: Viewport, place: StagePlace): StageLayout {
     unit: side / ROOM_SIDE,
     css,
     pixelRatio,
-    rounding: ROUNDING / Math.max(1, perUnit * ROUNDING_GIVES),
+    rounding,
+    roundingCss: rounding * perUnit,
     fuzzball: fuzzballPlacing(place),
     fuzzballBox: inUnits(FUZZBALL_BOXES[place]),
     spots:
@@ -176,16 +178,11 @@ function cornerButton(
   const y =
     Math.round(top ? stage.y + inset : stage.y + stage.height - inset) /
     pixelRatio;
-  const half = CORNER_HIT_CSS_PX / 2;
+  const side = Math.max(CORNER_HIT_CSS_PX, radius * 2);
   return {
     x,
     y,
     radius,
-    box: {
-      x: x - half,
-      y: y - half,
-      width: CORNER_HIT_CSS_PX,
-      height: CORNER_HIT_CSS_PX,
-    },
+    box: { x: x - side / 2, y: y - side / 2, width: side, height: side },
   };
 }

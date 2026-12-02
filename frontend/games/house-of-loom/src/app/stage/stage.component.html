@@ -1,0 +1,50 @@
+<fz-phaser-canvas [scene]="scene" [options]="hostOptions">
+  <!-- The stage's well, where the scene will draw it, until it does. -->
+  <div fzCanvasPlaceholder class="placeholder" aria-hidden="true">
+    @let shownWell = well();
+    <div
+      class="well"
+      [class.centered]="shownWell.centered"
+      [style]="shownWell.style"
+    ></div>
+  </div>
+</fz-phaser-canvas>
+
+@if (buttons(); as shown) {
+  <!--
+    A press is played as it goes down, and its end anywhere on the page; a
+    click from a key, which no pointer is behind, steps the static.
+  -->
+  <button
+    type="button"
+    class="fuzzball"
+    aria-label="Fuzzball"
+    [attr.aria-describedby]="shown.describedBy"
+    [style]="shown.fuzzball"
+    (pointerdown)="press($event)"
+    (contextmenu)="$event.preventDefault()"
+    (click)="stepByKey($event)"
+  ></button>
+  @if (shown.describedBy; as hint) {
+    <span [id]="hint" class="fz-visually-hidden">
+      Hold to build static. Press Enter to change the static.
+    </span>
+  }
+  @for (corner of shown.corners; track corner.corner) {
+    <button
+      type="button"
+      class="fz-button fz-button-secondary fz-button-circle corner"
+      [title]="corner.label"
+      [attr.aria-disabled]="corner.disabled"
+      [style]="corner.style"
+      (click)="playCorner(corner.corner)"
+    >
+      <fz-icon [name]="corner.icon" />
+    </button>
+  }
+}
+
+<div class="cards">
+  <!-- Still loading, and couldn't be drawn: the canvas's own cards. -->
+  <fz-canvas-cards [canvas]="canvas()" />
+</div>

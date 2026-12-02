@@ -6,6 +6,7 @@ import { ConfirmDialogComponent } from "@fz/ui/confirm";
 import { BarComponent } from "./bar/bar.component";
 import { SavedGameService } from "./play/saved_game.service";
 import { SettingsService } from "./play/settings.service";
+import { StageComponent } from "./stage/stage.component";
 
 /**
  * Shows the game: the stage, and the bar with Liana's mark and the game's
@@ -20,6 +21,7 @@ import { SettingsService } from "./play/settings.service";
     BarComponent,
     BugReportDialogComponent,
     ConfirmDialogComponent,
+    StageComponent,
   ],
   host: {
     "[class.compact]": "viewport.isCompact()",

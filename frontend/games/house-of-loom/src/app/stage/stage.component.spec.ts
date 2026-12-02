@@ -1,0 +1,374 @@
+import { TestBed } from "@angular/core/testing";
+import { createRandom } from "@fz/core/random";
+import { FRAME_MS } from "@fz/core/testing";
+import { GAME_RANDOM } from "@fz/game-ui/random";
+import { NOW } from "@fz/game-ui/stopwatch";
+import type { Area } from "@fz/phaser/shapes";
+import {
+  FakePhaserCanvas,
+  provideFakePhaserCanvas,
+  resize,
+  runShownScene,
+  watchResizes,
+} from "@fz/phaser/testing";
+import { viewport } from "@fz/phaser/testing/pure";
+import { paintRoles } from "@fz/style/testing";
+import { fireEvent, render, screen } from "@testing-library/angular";
+import { userEvent } from "@testing-library/user-event";
+import { act, gameBegun } from "../../rules/game/act";
+import type { Game } from "../../rules/game/game";
+import { tapRulesOf } from "../../rules/game/tap_rules";
+import { NEW_HOUSE } from "../../rules/house/new_house";
+import { BARE } from "../../rules/look/look";
+import { STAGE_ROLES, type StageRoles } from "../../view/colors/palette";
+import { stageLayout } from "../../view/stage/stage_layout";
+import type { StageLayout } from "../../view/stage/stage_view";
+import { GameService } from "../play/game.service";
+import { ViewKitService } from "../play/view_kit.service";
+import { StageComponent } from "./stage.component";
+
+/** The seed of the random Surprise me draws from in a spec's game. */
+const SEED = 3;
+
+/** The size the specs lay the stage out at, in CSS pixels: a phone's room for it. */
+const ROOM = { width: 366, height: 456 } as const;
+
+/** The roles the stage is drawn in, as a dark palette paints them. */
+const MIDNIGHT: StageRoles = {
+  page: "#0f1729",
+  panel: "#16253f",
+  panelRaised: "#1e3050",
+  line: "#2b3f63",
+  text: "#e9eef8",
+  muted: "#9aa9c4",
+  accent: "#4cc3ff",
+  onAccent: "#08121f",
+  warning: "#ffb347",
+};
+
+/** The time on the clock a spec's game times a hold by, in milliseconds. */
+let clockMs = 0;
+
+/** A game in the parlor, its steps for Undo begun afresh. */
+const IN_PARLOR: Game = {
+  ...gameBegun(NEW_HOUSE),
+  place: { kind: "room", room: "parlor", part: "big" },
+};
+
+/** Describes the stage rendered, and what a spec reads of it. */
+interface RenderedStage {
+  readonly host: HTMLElement;
+  readonly game: GameService;
+  readonly fake: FakePhaserCanvas;
+  readonly settle: () => Promise<void>;
+}
+
+/** Renders the stage on a fake canvas, the view's parts arrived, Surprise me drawing from a seeded random and a hold timed by the spec's clock, at a phone's room for it unless the canvas is left unmeasured. */
+async function renderStage(
+  measured: "measured" | "unmeasured" = "measured",
+): Promise<RenderedStage> {
+  clockMs = 0;
+  const { fixture } = await render(StageComponent, {
+    providers: [
+      provideFakePhaserCanvas(),
+      { provide: GAME_RANDOM, useValue: createRandom(SEED) },
+      { provide: NOW, useValue: () => clockMs },
+    ],
+  });
+  const host = fixture.nativeElement as HTMLElement;
+  if (measured === "measured") resize(host, ROOM.width, ROOM.height);
+  await TestBed.inject(ViewKitService).arrived;
+  await fixture.whenStable();
+  return {
+    host,
+    game: TestBed.inject(GameService),
+    fake: TestBed.inject(FakePhaserCanvas),
+    settle: () => fixture.whenStable(),
+  };
+}
+
+/** Returns where the stage and its places lie in the specs' room for it, in the dressing room. */
+function laidOut(): StageLayout {
+  return stageLayout(viewport(ROOM.width, ROOM.height), "dressingRoom");
+}
+
+/** Describes a place and a size as a style writes them. */
+interface Placed {
+  readonly left: string;
+  readonly top: string;
+  readonly width: string;
+  readonly height: string;
+}
+
+/** Returns an element's place and size as its style writes them. */
+function placeOf(element: HTMLElement): Placed {
+  const { left, top, width, height } = element.style;
+  return { left, top, width, height };
+}
+
+/** Returns an area's place and size, in CSS pixels, as a style writes them. */
+function placed({ x, y, width, height }: Area): Placed {
+  const px = (value: number): string => `${String(value)}px`;
+  return { left: px(x), top: px(y), width: px(width), height: px(height) };
+}
+
+/** Returns the fuzzball's button. */
+function fuzzball(): HTMLElement {
+  return screen.getByRole("button", { name: "Fuzzball" });
+}
+
+/** The pointer a spec presses the fuzzball with. */
+const FINGER = 1;
+
+/** Presses the fuzzball with a pointer, the mouse's main button or a finger, the specs' unless given. */
+function pressDown(pointerId = FINGER, button = 0): void {
+  fireEvent.pointerDown(fuzzball(), { pointerId, button });
+}
+
+/** Presses the fuzzball and lifts the pointer a while later, anywhere on the page. */
+function pressFor(heldMs: number): void {
+  pressDown();
+  clockMs += heldMs;
+  fireEvent.pointerUp(window, { pointerId: FINGER });
+}
+
+describe("StageComponent", () => {
+  it("centers the stage's well, with no buttons, until the canvas is measured", async () => {
+    await renderStage("unmeasured");
+
+    expect([
+      document.querySelector(".well")?.classList.contains("centered"),
+      screen.queryAllByRole("button"),
+    ]).toEqual([true, []]);
+  });
+
+  describe("on a canvas measured", () => {
+    watchResizes();
+
+    it("shows the stage on a canvas that hears no keys, mouse or fingers", async () => {
+      const { fake } = await renderStage();
+
+      expect(fake.host.options.config?.input).toEqual({
+        keyboard: false,
+        mouse: false,
+        touch: false,
+        gamepad: false,
+      });
+    });
+
+    it("draws the stage once its scene runs", async () => {
+      paintRoles(STAGE_ROLES, MIDNIGHT);
+      const { fake, host } = await renderStage();
+      const run = await runShownScene(fake, host);
+
+      run.advance(FRAME_MS);
+
+      expect(run.ready).toBe(true);
+    });
+
+    it("lays the stage's well where the scene draws the stage, rounded as it is", async () => {
+      await renderStage();
+
+      const { css, roundingCss } = laidOut();
+      const well = document.querySelector<HTMLElement>(".well");
+      expect(
+        well && [placeOf(well), Number.parseFloat(well.style.borderRadius)],
+      ).toEqual([placed(css), expect.closeTo(roundingCss, 9)]);
+    });
+
+    it("lays the fuzzball's button over the fuzzball", async () => {
+      await renderStage();
+
+      expect(placeOf(fuzzball())).toEqual(placed(laidOut().fuzzballBox));
+    });
+
+    it.each([
+      ["Undo", "undo"],
+      ["Surprise me", "surprise"],
+      ["Restart", "restart"],
+    ] as const)(
+      "lays %s at its corner, a finger's size",
+      async (name, corner) => {
+        await renderStage();
+
+        const { box } = laidOut().corners[corner];
+        expect(placeOf(screen.getByRole("button", { name }))).toEqual(
+          placed(box),
+        );
+      },
+    );
+
+    it("lays the corner buttons at the wide mock's size on a stage nearer its side", async () => {
+      const { host, settle } = await renderStage();
+
+      resize(host, 576, 576);
+      await settle();
+
+      expect(
+        placeOf(screen.getByRole("button", { name: "Undo" })),
+      ).toMatchObject({ width: "48px", height: "48px" });
+    });
+
+    it("describes the fuzzball by how its static is built in the dressing room", async () => {
+      await renderStage();
+
+      expect(fuzzball()).toHaveAccessibleDescription(
+        "Hold to build static. Press Enter to change the static.",
+      );
+    });
+
+    it("says nothing of charging the fuzzball in a room, where it only hops", async () => {
+      const { game, settle } = await renderStage();
+
+      game.takeUp(IN_PARLOR);
+      await settle();
+
+      expect(fuzzball()).not.toHaveAccessibleDescription();
+    });
+
+    describe("Undo", () => {
+      it("shows itself dimmed while it has nothing to go back through", async () => {
+        await renderStage();
+
+        expect(screen.getByRole("button", { name: "Undo" })).toHaveAttribute(
+          "aria-disabled",
+          "true",
+        );
+      });
+
+      it("shows itself whole once it has a step to go back through", async () => {
+        const { game, settle } = await renderStage();
+
+        game.play({ kind: "step" });
+        await settle();
+
+        expect(
+          screen.getByRole("button", { name: "Undo" }),
+        ).not.toHaveAttribute("aria-disabled");
+      });
+
+      it("goes back a step", async () => {
+        const { game, settle } = await renderStage();
+        game.play({ kind: "step" });
+        await settle();
+
+        await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+
+        expect(game.game().look.charge).toBe(1);
+      });
+    });
+
+    it("dresses the fuzzball at random at Surprise me", async () => {
+      const { game } = await renderStage();
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "Surprise me" }),
+      );
+
+      const begun = gameBegun(NEW_HOUSE);
+      const rules = tapRulesOf(begun, createRandom(SEED));
+      const rolled = act(begun, { kind: "surprise" }, rules)?.game.look;
+      expect(game.game().look).toStrictEqual(rolled);
+    });
+
+    it("takes everything off at Restart", async () => {
+      const { game } = await renderStage();
+      game.play({ kind: "thing", id: "crown" });
+
+      await userEvent.click(screen.getByRole("button", { name: "Restart" }));
+
+      expect(game.game().look).toStrictEqual(BARE);
+    });
+
+    describe("the fuzzball", () => {
+      it("hops at a press short enough to be a tap", async () => {
+        const { game } = await renderStage();
+
+        pressFor(100);
+
+        expect([game.game().look.charge, game.moment() !== null]).toEqual([
+          1,
+          true,
+        ]);
+      });
+
+      it("charges its fur for a press held, to the level nearest the one it reached", async () => {
+        const { game } = await renderStage();
+
+        pressFor(500);
+
+        expect(game.game().look.charge).toBe(2);
+      });
+
+      it("leaves its fur as it was where the touch is taken away", async () => {
+        const { game } = await renderStage();
+        pressDown();
+        clockMs += 1000;
+
+        fireEvent.pointerCancel(window, { pointerId: FINGER });
+
+        expect(game.game().look.charge).toBe(1);
+      });
+
+      it("is not held by the mouse's other buttons", async () => {
+        const { game } = await renderStage();
+        pressDown(FINGER, 2);
+        clockMs += 1000;
+
+        fireEvent.pointerUp(window, { pointerId: FINGER });
+
+        expect([game.game().look.charge, game.moment()]).toEqual([1, null]);
+      });
+
+      it.each([
+        ["lifts", "pointerUp"],
+        ["is taken away", "pointerCancel"],
+      ] as const)("keeps its hold while another finger %s", async (_, end) => {
+        const { game } = await renderStage();
+        pressDown();
+        clockMs += 1000;
+
+        fireEvent[end](window, { pointerId: FINGER + 1 });
+        fireEvent.pointerUp(window, { pointerId: FINGER });
+
+        expect(game.game().look.charge).toBe(3);
+      });
+
+      it("is held by one finger at a time", async () => {
+        const { game } = await renderStage();
+        pressDown();
+        clockMs += 1000;
+
+        pressDown(FINGER + 1);
+        fireEvent.pointerUp(window, { pointerId: FINGER + 1 });
+
+        expect(game.game().look.charge).toBe(1);
+      });
+
+      it("keeps the browser's menu shut at a long press", async () => {
+        await renderStage();
+
+        const shown = fireEvent.contextMenu(fuzzball());
+
+        expect(shown).toBe(false);
+      });
+
+      it("steps its static up a level at Enter", async () => {
+        const { game } = await renderStage();
+        fuzzball().focus();
+
+        await userEvent.keyboard("{Enter}");
+
+        expect(game.game().look.charge).toBe(2);
+      });
+
+      it("plays a mouse's click as the press it was, not a step", async () => {
+        const { game } = await renderStage();
+
+        await userEvent.click(fuzzball());
+
+        expect(game.game().look).toStrictEqual(BARE);
+      });
+    });
+  });
+});

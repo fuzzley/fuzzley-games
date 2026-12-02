@@ -295,7 +295,7 @@ describe("stageLayout", () => {
     );
 
     it.each(MOCK_RATIOS)(
-      "sets them as the wide mock does, 24 across, 36 in from the stage's edges, at a ratio of %f",
+      "sets them as the wide mock does, 24 across, 36 in from the stage's edges, a tap landing on all 48 of each, at a ratio of %f",
       (ratio) => {
         const { corners } = wideMock(ratio);
 
@@ -345,6 +345,12 @@ describe("stageLayout", () => {
     it("round fewer units on a larger stage, so its corners round a little more in pixels", () => {
       // A unit is 1.44 CSS pixels on the wide mock's stage.
       expect(wideMock(1).rounding).toBeCloseTo(30 / (1.44 * 0.9), 9);
+    });
+
+    it("round as many CSS pixels as their units come to on the stage", () => {
+      const { rounding, roundingCss } = wideMock(1);
+
+      expect(roundingCss).toBeCloseTo(rounding * 1.44, 9);
     });
   });
 });
@@ -406,9 +412,15 @@ describe("fuzzballPoint", () => {
   });
 });
 
-/** Returns a corner button with its middle at a place, drawn at a radius, a tap landing 22 CSS pixels round its middle. */
+/** Returns a corner button with its middle at a place, drawn at a radius, a tap landing 22 CSS pixels round its middle, or as far as its radius where it is drawn larger. */
 function button(x: number, y: number, radius: number) {
-  return { x, y, radius, box: { x: x - 22, y: y - 22, width: 44, height: 44 } };
+  const side = Math.max(44, radius * 2);
+  return {
+    x,
+    y,
+    radius,
+    box: { x: x - side / 2, y: y - side / 2, width: side, height: side },
+  };
 }
 
 describe("placeOf", () => {
