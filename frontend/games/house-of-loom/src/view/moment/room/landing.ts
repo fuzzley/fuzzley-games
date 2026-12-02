@@ -110,6 +110,21 @@ function showsFrom(track: TrackDraft, fromMs: number, ms: number): void {
   track.of("fade").jump(0, 1).move(fromMs, ms, 0, "linear");
 }
 
+/** Returns when, from the tap, a thing put in a spot starts to come in: once its tile has dipped. */
+function comesInAtMs(feel: FeelTuning): number {
+  return feel.pressMs;
+}
+
+/** Returns when, from the tap, a thing put in a spot has had a drop's while to come in: when furniture has dropped, a thing hung has come down, and any thing put in settles from. */
+function droppedAtMs(feel: FeelTuning): number {
+  return comesInAtMs(feel) + feel.dropMs;
+}
+
+/** Returns when, from the tap, a thing put in a spot has landed, which its sound and a visit's cheer play from: as it starts to come in where it lies flat, and once it has dropped where not, as the sketch's denTile() has it. */
+export function landedAtMs(spot: SpotId, feel: FeelTuning): number {
+  return liesFlat(spot) ? comesInAtMs(feel) : droppedAtMs(feel);
+}
+
 /**
  * Returns the moment a thing is put in its spot in, in place of what the
  * spot held, which is gone at the tap: landing once its tile has dipped,
@@ -124,11 +139,11 @@ export function furnishMoment(
   feel: FeelTuning,
 ): Moment {
   const draft = new MomentDraft(stage.is, feel);
-  const fromMs = feel.pressMs;
-  const landsAt = fromMs + feel.dropMs;
+  const fromMs = comesInAtMs(feel);
+  const landsAt = droppedAtMs(feel);
   const endsAt = landsAt + feel.roomSettleMs + feel.furnishRestMs;
   landIn(draft, spot, fromMs, feel);
-  draft.plays(liesFlat(spot) ? fromMs : landsAt, LANDING_SOUNDS[spot]);
+  draft.plays(landedAtMs(spot, feel), LANDING_SOUNDS[spot]);
   if (LANDS_BY[spot] === "drop") {
     draft.body.of("y").move(landsAt, feel.bumpMs, -feel.bumpUp, "bump");
   }

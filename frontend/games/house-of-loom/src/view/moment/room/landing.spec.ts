@@ -11,6 +11,7 @@ import { frameFor, sampleAt } from "../sample";
 import {
   LANDING_SOUNDS,
   furnishMoment,
+  landedAtMs,
   liesFlat,
   placedAtOnce,
   takenOutMoment,
@@ -209,6 +210,22 @@ describe("LANDING_SOUNDS", () => {
       corner: "place",
     });
   });
+});
+
+describe("landedAtMs", () => {
+  it.each(["walls", "floor", "rug"] as const)(
+    "lands a thing in %s as its tile has dipped, at 90",
+    (spot) => {
+      expect(landedAtMs(spot, FEEL)).toBe(90);
+    },
+  );
+
+  it.each(["window", "hanging", "above", "big", "corner"] as const)(
+    "lands a thing in %s once it has dropped, at 280",
+    (spot) => {
+      expect(landedAtMs(spot, FEEL)).toBe(280);
+    },
+  );
 });
 
 describe("liesFlat", () => {

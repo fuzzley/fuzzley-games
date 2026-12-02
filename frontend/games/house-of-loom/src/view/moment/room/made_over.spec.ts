@@ -3,7 +3,11 @@ import { tapIn } from "../../../testing/taps";
 import { FEEL } from "../feel";
 import type { Moment, MomentFrame } from "../moment";
 import { frameFor, sampleAt } from "../sample";
-import { roomAtOnceMoment, surpriseRoomMoment } from "./made_over";
+import {
+  roomAtOnceMoment,
+  roomSurprisedAtMs,
+  surpriseRoomMoment,
+} from "./made_over";
 
 /** The guest room as a game finds it: bare walls and a floor. */
 const BARE: ShortDecor = { walls: "paint", floor: "boards" };
@@ -95,6 +99,18 @@ describe("surpriseRoomMoment", () => {
       850,
     ]);
   });
+});
+
+describe("roomSurprisedAtMs", () => {
+  it.each([
+    { name: "the bare room", room: BARE, ms: 140 + 2 * 70 + 190 },
+    { name: "the rolled room", room: ROLLED, ms: 140 + 5 * 70 + 190 },
+  ])(
+    "makes $name over once its last thing has landed and a gap more, at $ms",
+    ({ room, ms }) => {
+      expect(roomSurprisedAtMs(decorOf(room), FEEL)).toBe(ms);
+    },
+  );
 });
 
 describe("roomAtOnceMoment", () => {

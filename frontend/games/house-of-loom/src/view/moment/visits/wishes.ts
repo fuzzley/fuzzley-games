@@ -6,25 +6,18 @@
 // do.
 
 import type { WishTurn } from "@fz/dress-up/rules/wishes";
-import { SPOT_IDS, type SpotId } from "../../../rules/catalog/spots";
-import type { Decor } from "../../../rules/house/decor";
 import type { Change } from "../../../rules/game/change";
 import type { StageAtTap } from "../build";
 import type { FeelTuning } from "../feel";
 import type { Motion } from "../less_motion";
 import type { Moment } from "../moment";
+import { landedAtMs } from "../room/landing";
+import { roomSurprisedAtMs } from "../room/made_over";
 import { cheered } from "./cheer";
 import { minded, sighed } from "./minds";
 
 /** Describes a change that may grant or break a visit's wishes. */
 export type WishChange = Extract<Change, { readonly wishes: WishTurn }>;
-
-/** The spots a thing lands in flat, with no drop, as the sketch's denTile() has them: the walls, the floor and a rug. */
-const FLAT_SPOTS: ReadonlySet<SpotId> = new Set<SpotId>([
-  "walls",
-  "floor",
-  "rug",
-]);
 
 /**
  * Returns the moment a tap's change plays as with what it did to the
@@ -69,9 +62,8 @@ function isQuiet(change: WishChange): boolean {
  * the wishes plays from: in the dressing room as the moment it plays as
  * shows it, but for a charge stepped, which shows at once, as its spring
  * reaches the level, and Surprise me, once its new look's things have
- * sprung on, as the sketch's act() has them; in a room, where a thing
- * shows as it starts to drop, once it has dropped, as the sketch's act()
- * has it.
+ * sprung on, as the sketch's act() has them; in a room, as the room's
+ * moments land a thing put in, or once Surprise me has made it over.
  */
 export function landsAt(
   change: WishChange,
@@ -97,14 +89,10 @@ export function landsAt(
       if (change.is === undefined) {
         return shownMs;
       }
-      return FLAT_SPOTS.has(change.spot)
-        ? feel.pressMs
-        : feel.pressMs + feel.dropMs;
+      return landedAtMs(change.spot, feel);
     case "decor":
       return change.how === "surprise"
-        ? feel.poofMs +
-            filledSpots(change.is) * feel.roomSurpriseGapMs +
-            feel.dropMs
+        ? roomSurprisedAtMs(change.is, feel)
         : shownMs;
     case "wear":
     case "cling":
@@ -116,9 +104,4 @@ export function landsAt(
     case "tint":
       return shownMs;
   }
-}
-
-/** Returns how many of a room's spots hold something, its walls and floor among them. */
-function filledSpots(decor: Decor): number {
-  return SPOT_IDS.filter((spot) => decor[spot] !== undefined).length;
 }
