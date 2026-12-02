@@ -7,8 +7,10 @@ import {
   holdContrast,
 } from "@fz/style/testing/contrast";
 import { DYE_IDS, DYE_NAMES, type DyeId } from "../../rules/catalog/dyes";
+import { ROOM_THINGS } from "../../rules/catalog/room_things";
 import type { ArtPalette } from "../art/art_palette";
 import { plainColors } from "../art/backdrops";
+import { mix } from "../art/kit";
 import {
   FUR_STANDS_OUT,
   QUIET,
@@ -100,6 +102,21 @@ function lashesOnPlate(palette: ArtPalette): readonly ContrastPair[] {
   });
 }
 
+/** Returns the carved face of a jack-o'-lantern in the dye it comes in, night felt, against its skin and its lit middle. */
+function lanternFace(palette: ArtPalette): readonly ContrastPair[] {
+  const { dye } = ROOM_THINGS.jackLantern;
+  const { main, light } = palette.dyes[dye];
+  const lantern = `${DYE_NAMES[dye]} jack-o'-lantern`;
+  const face: readonly [string, number][] = [
+    [`${lantern}'s face`, palette.felt.night],
+  ];
+  return [
+    ...against(`${lantern}'s skin`, main, face),
+    // Its middle as corner.ts's jackLantern mixes it.
+    ...against(`${lantern}'s lit middle`, mix(main, light, 0.3), face),
+  ];
+}
+
 // Every pair the design's Accessibility measures keeps its ratio in every
 // palette of the house, as the stage works it out from the palette in use:
 // the eyes against every dye; every dye's fur against the stage's Plain
@@ -115,7 +132,14 @@ function lashesOnPlate(palette: ArtPalette): readonly ContrastPair[] {
 // backdrop's floor line, against its floor, a pale one's deepened with the
 // wall behind it, but for the 4 below. It adds the eyes of the furniture
 // too: the glint of the eyes peeking out of a wardrobe against its dark
-// inside, and a bath duck's eye against its gold felt.
+// inside, and a bath duck's eye against its gold felt; and the face carved
+// in a jack-o'-lantern of its own Orange against its skin. A rocking
+// horse's eye lies on its dye, which the eyes against every dye's fur hold.
+//
+// A jack-o'-lantern of another dye keeps less, its dye the player's to
+// choose: its face keeps 2.2 to 2.7:1 against Blue, Green, Violet, Pink
+// and Cocoa skin in the light palettes, and 2.9:1 against a Cocoa one's
+// lit middle.
 //
 // A mid-tone thing against a wall or a floor keeps less, as the design
 // measured and left: a player may put a blue sofa on a blue wall, and a
@@ -220,6 +244,7 @@ describe("the stage's contrast", () => {
       ...against("bath duck's gold felt", palette.felt.gold, [
         ["bath duck's eye", palette.eye],
       ]),
+      ...lanternFace(palette),
     ];
   });
 });

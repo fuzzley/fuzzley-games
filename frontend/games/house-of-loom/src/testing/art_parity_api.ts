@@ -17,6 +17,7 @@ import type { ThingId } from "../rules/catalog/wardrobe";
 import { type ThingDrawing, pictureOf } from "../view/art/drawing";
 import { LIANA_PICTURES } from "../view/art/liana";
 import { ABOVE_ART } from "../view/art/room/above";
+import { CORNER_ART } from "../view/art/room/corner";
 import { FLOOR_ART } from "../view/art/room/floors";
 import { FURNITURE_ART } from "../view/art/room/furniture";
 import { RUG_ART } from "../view/art/room/rugs";
@@ -145,6 +146,7 @@ export const ART_PARITY_API: ArtParityApi = {
     ...wornDrawings("room-above", ABOVE_ART),
     ...wornDrawings("room-rug", RUG_ART),
     ...wornDrawings("room-big", FURNITURE_ART),
+    ...wornDrawings("room-corner", CORNER_ART),
     ...backdropDrawings(),
   ],
 };

@@ -63,14 +63,4 @@ export const THING_ART = {
  * Every drawing still a stand-in, of the wardrobe's and of the house's,
  * which each art package takes its ids off as it draws them.
  */
-export const STAND_INS = [
-  "room:floorLamp",
-  "room:plant",
-  "room:yarnBasket",
-  "room:vase",
-  "room:cactus",
-  "room:telescope",
-  "room:jackLantern",
-  "room:ballBin",
-  "room:rockingHorse",
-] as const satisfies readonly ArtId[];
+export const STAND_INS: readonly ArtId[] = [];
