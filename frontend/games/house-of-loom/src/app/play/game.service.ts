@@ -1,0 +1,227 @@
+import { Injectable, computed, inject, signal } from "@angular/core";
+import { GAME_RANDOM } from "@fz/game-ui/random";
+import { NOW } from "@fz/game-ui/stopwatch";
+import { AnnouncerService } from "@fz/ui/announcer";
+import type { Charge } from "../../rules/catalog/charges";
+import type { Change } from "../../rules/game/change";
+import { type Tap, act, gameBegun } from "../../rules/game/act";
+import type { Game } from "../../rules/game/game";
+import { tapRulesOf } from "../../rules/game/tap_rules";
+import { NEW_HOUSE } from "../../rules/house/new_house";
+import type { Showing, StageAtTap } from "../../view/moment/build";
+import type { At, Moment } from "../../view/moment/moment";
+import { frameFor, sampleAt } from "../../view/moment/sample";
+import type { OnStage } from "../../view/stage/stage_view";
+import { announcement } from "../../view/words/announce";
+import { SettingsService } from "./settings.service";
+import { ViewKitService } from "./view_kit.service";
+
+/**
+ * The longest a press on the fuzzball lasts and still counts as a tap,
+ * which hops it, in milliseconds, as the design's release() has it: held
+ * any longer, its fur springs to the level the hold reached.
+ */
+export const TAP_MOST_MS = 180;
+
+/** Describes a finger on the fuzzball: when it went down, and the hold the rules took it as, or null where they took none, as in a room or where the fur is kept. */
+interface Pressed {
+  readonly startedMs: number;
+  readonly hold: Holding | null;
+}
+
+/** Describes the fuzzball held: the charge its fur had, and the moment the stage plays it charging in, or null where the stage plays none. */
+interface Holding {
+  readonly from: Charge;
+  readonly moment: Moment | null;
+}
+
+/** Describes a tap played: what it changed, and the moment the stage plays it as, or null before the view's parts have loaded. */
+interface Played {
+  readonly change: Change;
+  readonly moment: Moment | null;
+}
+
+/** Describes what of the stage at a tap the shell gives beside the game before and after it: where the tapped tile lies, and the charge a hold left the fur at. */
+type TapSide = Pick<StageAtTap, "tile" | "held">;
+
+/** A tap from nowhere but the stage, ending no hold. */
+const ON_STAGE: TapSide = { tile: undefined, held: undefined };
+
+/** Returns the hold a tap played as, where the rules took it as one. */
+function holdingOf(played: Played | null): Holding | null {
+  if (played?.change.kind !== "hold") return null;
+  return { from: played.change.from, moment: played.moment };
+}
+
+/** Returns the charge a hold has reached a while after the finger went down, as the stage shows its moment then, or the charge it began at where the stage played none. */
+function chargeAt({ from, moment }: Holding, heldMs: number): number {
+  return moment === null ? from : sampleAt(moment, heldMs, frameFor()).charge;
+}
+
+/** Returns what the stage shows of a game: the look, and in a room being decorated, its decor. */
+function showingOf({ place, look, house }: Game): Showing {
+  return {
+    look,
+    decor: place.kind === "room" ? house[place.room] : undefined,
+  };
+}
+
+/**
+ * Plays the game: holds the `Game`, and plays each tap the page sends
+ * through the rules once, keeping the game it leads to. Each change is
+ * handed to the stage as a moment, built at the player's Less motion once
+ * the view's parts have loaded, and to the announcer as words.
+ *
+ * A dress-up game has no runs and nothing pauses (C5): looking away lets
+ * go of a hold, which springs the fur to its nearest level as a lifted
+ * finger does, and lands any moment still playing at once.
+ */
+@Injectable({ providedIn: "root" })
+export class GameService {
+  private readonly settings = inject(SettingsService);
+  private readonly views = inject(ViewKitService);
+  private readonly announcer = inject(AnnouncerService);
+  private readonly random = inject(GAME_RANDOM);
+  private readonly now = inject(NOW);
+
+  private readonly state = signal<Game>(gameBegun(NEW_HOUSE));
+  private readonly momentState = signal<Moment | null>(null);
+
+  /** The finger on the fuzzball, or null while none is. */
+  private pressed: Pressed | null = null;
+
+  /** The game, a new value as each tap changes it. */
+  readonly game = this.state.asReadonly();
+
+  /** The moment the stage plays, a new value as each tap plays, or null before the first. */
+  readonly moment = this.momentState.asReadonly();
+
+  /** What stands on the stage at rest: the look on its backdrop, or the fuzzball standing small in the room being decorated. */
+  readonly onStage = computed<OnStage>(() => {
+    const { place, look, house } = this.state();
+    return place.kind === "room"
+      ? { kind: "room", room: place.room, decor: house[place.room], look }
+      : { kind: "look", look, house };
+  });
+
+  /** Whether Undo has a step to go back through where the player is: the look's, or the room's being decorated. */
+  readonly canUndo = computed(() => {
+    const { place, undo } = this.state();
+    const steps = place.kind === "room" ? undo.rooms[place.room] : undo.look;
+    return steps.states.length > 0;
+  });
+
+  /** Plays a tap: from a tile lying at a place in the fuzzball's units, which a thing put on flies from, or from nowhere but the stage. */
+  play(tap: Tap, tile?: At): void {
+    this.played(tap, { tile, held: undefined });
+  }
+
+  /**
+   * Holds the fuzzball as a finger goes down on it: its fur charges until
+   * it is let go, where the rules take the hold. Where they refuse it, as a
+   * request that keeps the fur does, the refusal plays; in a room, where
+   * static isn't charged, nothing plays until the finger lifts.
+   */
+  hold(): void {
+    if (this.pressed !== null) return;
+    const played = this.played({ kind: "hold" }, ON_STAGE);
+    this.pressed = { startedMs: this.now(), hold: holdingOf(played) };
+  }
+
+  /**
+   * Lets go of the fuzzball as the finger lifts: a press short enough to be
+   * a tap, or any press the rules took as no hold, hops it, and a longer
+   * hold springs its fur to the level nearest the one it reached.
+   */
+  letGo(): void {
+    const pressed = this.takePress();
+    if (pressed === null) return;
+    const heldMs = this.now() - pressed.startedMs;
+    const { hold } = pressed;
+    if (hold === null) {
+      this.played({ kind: "hop" }, ON_STAGE);
+      return;
+    }
+    const held = chargeAt(hold, heldMs);
+    if (heldMs <= TAP_MOST_MS) {
+      this.played({ kind: "hop" }, { tile: undefined, held });
+    } else {
+      this.played({ kind: "letGo", reached: held }, { tile: undefined, held });
+    }
+  }
+
+  /** Lets go of the fuzzball as the touch on it is taken away, leaving its fur at the charge it had. */
+  cancelHold(): void {
+    const pressed = this.takePress();
+    if (!pressed?.hold) return;
+    const { hold, startedMs } = pressed;
+    const held = chargeAt(hold, this.now() - startedMs);
+    this.played(
+      { kind: "letGo", reached: hold.from },
+      { tile: undefined, held },
+    );
+  }
+
+  /**
+   * Answers the player looking away (C5): lets go of a hold, as a finger
+   * lifting does, and lands any moment still playing at once.
+   */
+  lookAway(): void {
+    this.letGo();
+    const kit = this.views.kit();
+    if (kit === null) return;
+    this.momentState.set(kit.stillMoment(showingOf(this.state()), kit.FEEL));
+  }
+
+  /** Takes up a game kept from before, at rest, as the page loads. */
+  takeUp(game: Game): void {
+    this.pressed = null;
+    this.momentState.set(null);
+    this.state.set(game);
+  }
+
+  /** Returns the finger on the fuzzball and lifts it, or null where none is. */
+  private takePress(): Pressed | null {
+    const { pressed } = this;
+    this.pressed = null;
+    return pressed;
+  }
+
+  /**
+   * Plays a tap through the rules once, keeping the game it leads to; hands
+   * its change to the stage as a moment, where the view's parts have
+   * loaded, and to the announcer as words; and returns it, or null where
+   * the tap changes nothing.
+   */
+  private played(tap: Tap, side: TapSide): Played | null {
+    const was = this.state();
+    const tapped = act(was, tap, tapRulesOf(was, this.random));
+    if (tapped === null) return null;
+    const { game, change } = tapped;
+    this.state.set(game);
+    const moment = this.momentOf(change, was, game, side);
+    if (moment !== null) this.momentState.set(moment);
+    const words = announcement(change);
+    if (words !== null) this.announcer.say(words);
+    return { change, moment };
+  }
+
+  /** Returns the moment a change plays as, at the player's Less motion, from the game before it to the game after, or null before the view's parts have loaded. */
+  private momentOf(
+    change: Change,
+    was: Game,
+    is: Game,
+    side: TapSide,
+  ): Moment | null {
+    const kit = this.views.kit();
+    if (kit === null) return null;
+    const stage: StageAtTap = {
+      was: showingOf(was),
+      is: showingOf(is),
+      ...side,
+      judged: undefined,
+    };
+    const motion = this.settings.lessMotion() ? "less" : "full";
+    return kit.momentOf(change, stage, kit.FEEL, motion);
+  }
+}

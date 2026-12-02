@@ -1,0 +1,485 @@
+import { TestBed } from "@angular/core/testing";
+import { createRandom } from "@fz/core/random";
+import { GAME_RANDOM } from "@fz/game-ui/random";
+import { NOW } from "@fz/game-ui/stopwatch";
+import { AnnouncerService } from "@fz/ui/announcer";
+import { act, gameBegun } from "../../rules/game/act";
+import type { Change } from "../../rules/game/change";
+import type { Game } from "../../rules/game/game";
+import { tapRulesOf } from "../../rules/game/tap_rules";
+import { NEW_HOUSE } from "../../rules/house/new_house";
+import { BARE } from "../../rules/look/look";
+import { type ShortLook, lookOf } from "../../testing/looks";
+import { decorOf } from "../../testing/rooms";
+import { NO_WISHES, type TapMore, tapOn } from "../../testing/taps";
+import { stillMoment } from "../../view/moment/build";
+import { FEEL } from "../../view/moment/feel";
+import type { Motion } from "../../view/moment/less_motion";
+import type { Moment } from "../../view/moment/moment";
+import { momentOf } from "../../view/moment/moment_of";
+import { LOAD_VIEW_KIT } from "../tokens";
+import { GameService, TAP_MOST_MS } from "./game.service";
+import { SettingsService } from "./settings.service";
+import { VIEW_KIT } from "./view_kit";
+import { ViewKitService } from "./view_kit.service";
+
+/** The seed of the random Surprise me draws from in a spec's game. */
+const SEED = 7;
+
+/** Says whether the view's parts have arrived for a spec's game, or are still loading. */
+type KitState = "arrived" | "loading";
+
+/** Returns the game service, the view's parts arrived unless a spec says they are still loading, in full motion unless a spec asks for less, Surprise me drawing from a seeded random and a hold timed by the spec's clock. */
+async function gameIn(
+  kit: KitState = "arrived",
+  motion: Motion = "full",
+): Promise<GameService> {
+  TestBed.configureTestingModule({
+    providers: [
+      {
+        provide: LOAD_VIEW_KIT,
+        useValue: () =>
+          kit === "arrived"
+            ? Promise.resolve(VIEW_KIT)
+            : new Promise<never>(() => undefined),
+      },
+      { provide: GAME_RANDOM, useValue: createRandom(SEED) },
+      { provide: NOW, useValue: () => clockMs },
+    ],
+  });
+  TestBed.inject(SettingsService).update({ lessMotion: motion === "less" });
+  const game = TestBed.inject(GameService);
+  if (kit === "arrived") await TestBed.inject(ViewKitService).arrived;
+  return game;
+}
+
+/** Returns the moment a change plays as in the dressing room, from a look to another, written short, tapped where a spec says, in a motion. */
+function momentFrom(
+  change: Change,
+  was: ShortLook,
+  is: ShortLook,
+  more: TapMore = {},
+  motion: Motion = "full",
+): Moment {
+  return momentOf(change, tapOn(was, is, more), FEEL, motion);
+}
+
+/** Returns what the announcer last said. */
+function said(): string {
+  return TestBed.inject(AnnouncerService).message();
+}
+
+/** The time on the clock a spec's game times a hold by, in milliseconds, which stands still until a spec moves it. */
+let clockMs = 0;
+
+/** Stands the clock a spec's game times a hold by at a time, in milliseconds, and returns a way to move it on. */
+function clockAt(ms: number): { set: (to: number) => void } {
+  clockMs = ms;
+  return {
+    set: (to) => {
+      clockMs = to;
+    },
+  };
+}
+
+/** A game in the parlor, its steps for Undo begun afresh, as going into a room begins them. */
+const IN_PARLOR: Game = {
+  ...gameBegun(NEW_HOUSE),
+  place: { kind: "room", room: "parlor", part: "big" },
+};
+
+/** A game with the request that won't have its fur touched in play. */
+const FUR_KEPT: Game = {
+  ...gameBegun(NEW_HOUSE),
+  visit: { visit: "request:dont-touch-the-fur", arrived: BARE },
+};
+
+describe("GameService", () => {
+  it("begins in the dressing room with the plain fuzzball, the hats' shelf open", async () => {
+    const game = await gameIn();
+
+    expect(game.game()).toStrictEqual(gameBegun(NEW_HOUSE));
+  });
+
+  it("plays a tap through the rules once, keeping the game it leads to", async () => {
+    const game = await gameIn();
+
+    game.play({ kind: "step" });
+
+    expect(game.game().look.charge).toBe(2);
+  });
+
+  it("hands the stage the moment a tap's change plays as", async () => {
+    const game = await gameIn();
+
+    game.play({ kind: "step" });
+
+    expect(game.moment()).toStrictEqual(
+      momentFrom(
+        { kind: "charge", was: 1, is: 2, wishes: NO_WISHES },
+        {},
+        { charge: 2 },
+      ),
+    );
+  });
+
+  it("builds the moment with Less motion where the player asks for less", async () => {
+    const game = await gameIn("arrived", "less");
+
+    game.play({ kind: "step" });
+
+    expect(game.moment()).toStrictEqual(
+      momentFrom(
+        { kind: "charge", was: 1, is: 2, wishes: NO_WISHES },
+        {},
+        { charge: 2 },
+        {},
+        "less",
+      ),
+    );
+  });
+
+  it("has a thing put on fly from the tile tapped", async () => {
+    const game = await gameIn();
+
+    game.play({ kind: "thing", id: "crown" }, [40, 300]);
+
+    expect(game.moment()).toStrictEqual(
+      momentFrom(
+        {
+          kind: "wear",
+          slot: "hat",
+          was: undefined,
+          is: { id: "crown" },
+          wishes: NO_WISHES,
+        },
+        {},
+        { hat: "crown" },
+        { tile: [40, 300] },
+      ),
+    );
+  });
+
+  it("hands the stage the decor of the room being decorated", async () => {
+    const game = await gameIn();
+    game.takeUp(IN_PARLOR);
+
+    game.play({ kind: "restart" });
+
+    const decor = NEW_HOUSE.parlor;
+    const bare = decorOf({ walls: decor.walls, floor: decor.floor });
+    expect(game.moment()?.shows[0].decor).toStrictEqual(bare);
+  });
+
+  it("plays a tap with no moment while the view's parts load", async () => {
+    const game = await gameIn("loading");
+
+    game.play({ kind: "step" });
+
+    expect([game.game().look.charge, game.moment()]).toEqual([2, null]);
+  });
+
+  it("says the change", async () => {
+    const game = await gameIn();
+
+    game.play({ kind: "step" });
+
+    expect(said()).toBe("Static: Fluffy.");
+  });
+
+  it("says nothing of a hop, which changes nothing", async () => {
+    const game = await gameIn();
+
+    game.play({ kind: "hop" });
+
+    expect(said()).toBe("");
+  });
+
+  it("changes nothing for a tap the rules play as nothing", async () => {
+    const game = await gameIn();
+    const begun = game.game();
+
+    game.play({ kind: "undo" });
+
+    expect([game.game(), game.moment()]).toEqual([begun, null]);
+  });
+
+  it("draws Surprise me from the game's random", async () => {
+    const game = await gameIn();
+
+    game.play({ kind: "surprise" });
+
+    const begun = gameBegun(NEW_HOUSE);
+    const rules = tapRulesOf(begun, createRandom(SEED));
+    const drawn = act(begun, { kind: "surprise" }, rules)?.game.look;
+    expect(game.game().look).toStrictEqual(drawn);
+  });
+
+  describe("what stands on the stage", () => {
+    it("is the look on its backdrop in the dressing room, with the house", async () => {
+      const game = await gameIn();
+
+      game.play({ kind: "thing", id: "crown" });
+
+      expect(game.onStage()).toStrictEqual({
+        kind: "look",
+        look: lookOf({ hat: "crown" }),
+        house: NEW_HOUSE,
+      });
+    });
+
+    it("is the fuzzball standing in the room being decorated", async () => {
+      const game = await gameIn();
+
+      game.takeUp(IN_PARLOR);
+
+      expect(game.onStage()).toStrictEqual({
+        kind: "room",
+        room: "parlor",
+        decor: NEW_HOUSE.parlor,
+        look: BARE,
+      });
+    });
+  });
+
+  describe("Undo", () => {
+    it("has nothing to go back through as a game begins", async () => {
+      const game = await gameIn();
+
+      expect(game.canUndo()).toBe(false);
+    });
+
+    it("has a step once the look has changed", async () => {
+      const game = await gameIn();
+
+      game.play({ kind: "step" });
+
+      expect(game.canUndo()).toBe(true);
+    });
+
+    it("goes back through the room's steps in a room, not the look's", async () => {
+      const game = await gameIn();
+      game.play({ kind: "step" });
+
+      game.takeUp({ ...game.game(), place: IN_PARLOR.place });
+
+      expect(game.canUndo()).toBe(false);
+    });
+  });
+
+  describe("a hold", () => {
+    it("charges the fur as the finger stays down", async () => {
+      const game = await gameIn();
+      clockAt(0);
+
+      game.hold();
+
+      expect(game.moment()).toStrictEqual(
+        momentFrom({ kind: "hold", from: 1 }, {}, {}),
+      );
+    });
+
+    it("hops the fuzzball where the finger lifts soon enough to be a tap", async () => {
+      const game = await gameIn();
+      const clock = clockAt(0);
+      game.hold();
+
+      clock.set(TAP_MOST_MS);
+      game.letGo();
+
+      const held = 1 + TAP_MOST_MS / FEEL.holdALevelMs;
+      expect([game.game().look.charge, game.moment()]).toStrictEqual([
+        1,
+        momentFrom({ kind: "hop" }, {}, {}, { held }),
+      ]);
+    });
+
+    it.each([
+      [500, 2, "Static: Fluffy."],
+      [2000, 3, "Static: Frizzy."],
+    ])(
+      "springs the fur to the level nearest the one a hold of %i ms reached",
+      async (heldMs, charge, words) => {
+        const game = await gameIn();
+        const clock = clockAt(0);
+        game.hold();
+
+        clock.set(heldMs);
+        game.letGo();
+
+        expect([game.game().look.charge, said()]).toEqual([charge, words]);
+      },
+    );
+
+    it("plays the fur springing from the charge the hold reached", async () => {
+      const game = await gameIn();
+      const clock = clockAt(0);
+      game.hold();
+
+      clock.set(500);
+      game.letGo();
+
+      const held = 1 + 500 / FEEL.holdALevelMs;
+      expect(game.moment()).toStrictEqual(
+        momentFrom(
+          { kind: "charge", was: 1, is: 2, wishes: NO_WISHES },
+          {},
+          { charge: 2 },
+          { held },
+        ),
+      );
+    });
+
+    it("leaves the fur as it was where the touch on it is taken away", async () => {
+      const game = await gameIn();
+      const clock = clockAt(0);
+      game.hold();
+
+      clock.set(500);
+      game.cancelHold();
+
+      const held = 1 + 500 / FEEL.holdALevelMs;
+      expect([game.game().look.charge, game.moment()]).toStrictEqual([
+        1,
+        momentFrom({ kind: "letGo" }, {}, {}, { held }),
+      ]);
+    });
+
+    it("leaves the fur as it was where the stage played no charging", async () => {
+      const game = await gameIn("loading");
+      const clock = clockAt(0);
+      game.hold();
+
+      clock.set(2000);
+      game.letGo();
+
+      expect(game.game().look.charge).toBe(1);
+    });
+
+    it("is refused where the request in play keeps the fur, so a lift does nothing", async () => {
+      const game = await gameIn();
+      game.takeUp(FUR_KEPT);
+      const clock = clockAt(0);
+      game.hold();
+      const refused = game.moment();
+
+      clock.set(2000);
+      game.letGo();
+
+      expect([game.game().look.charge, game.moment()]).toEqual([1, refused]);
+    });
+
+    it.each([50, 2000])(
+      "hops the fuzzball in a room, where static isn't charged, for a press of %i ms",
+      async (heldMs) => {
+        const game = await gameIn();
+        game.takeUp(IN_PARLOR);
+        const clock = clockAt(0);
+        game.hold();
+
+        clock.set(heldMs);
+        game.letGo();
+
+        const standing = { look: BARE, decor: NEW_HOUSE.parlor };
+        const stage = { ...tapOn({}, {}), was: standing, is: standing };
+        expect(game.moment()).toStrictEqual(
+          momentOf({ kind: "hop" }, stage, FEEL, "full"),
+        );
+      },
+    );
+
+    it("plays nothing in a room as the touch on the fuzzball is taken away", async () => {
+      const game = await gameIn();
+      game.takeUp(IN_PARLOR);
+      clockAt(0);
+      game.hold();
+
+      game.cancelHold();
+
+      expect([game.game(), game.moment()]).toEqual([IN_PARLOR, null]);
+    });
+
+    it("keeps the first finger's hold while it is held again", async () => {
+      const game = await gameIn();
+      const clock = clockAt(0);
+      game.hold();
+
+      clock.set(400);
+      game.hold();
+      clock.set(1000);
+      game.letGo();
+
+      expect(game.game().look.charge).toBe(3);
+    });
+
+    it.each([
+      ["a lift", "letGo"],
+      ["a touch taken away", "cancelHold"],
+    ] as const)("plays nothing for %s with no hold", async (_, lift) => {
+      const game = await gameIn();
+
+      game[lift]();
+
+      expect([game.game(), game.moment()]).toEqual([
+        gameBegun(NEW_HOUSE),
+        null,
+      ]);
+    });
+  });
+
+  describe("looking away", () => {
+    it("lets go of a hold, springing the fur as a lifted finger does", async () => {
+      const game = await gameIn();
+      const clock = clockAt(0);
+      game.hold();
+
+      clock.set(500);
+      game.lookAway();
+
+      expect(game.game().look.charge).toBe(2);
+    });
+
+    it("lands the moment playing at once", async () => {
+      const game = await gameIn();
+      game.play({ kind: "surprise" });
+
+      game.lookAway();
+
+      const { look } = game.game();
+      expect(game.moment()).toStrictEqual(
+        stillMoment({ look, decor: undefined }, FEEL),
+      );
+    });
+
+    it("plays no moment while the view's parts load", async () => {
+      const game = await gameIn("loading");
+
+      game.lookAway();
+
+      expect(game.moment()).toBeNull();
+    });
+  });
+
+  describe("a game taken up", () => {
+    it("is the game in play, at rest", async () => {
+      const game = await gameIn();
+      game.play({ kind: "step" });
+
+      game.takeUp(IN_PARLOR);
+
+      expect([game.game(), game.moment()]).toEqual([IN_PARLOR, null]);
+    });
+
+    it("lets go of a hold, which no finger lifting ends", async () => {
+      const game = await gameIn();
+      const clock = clockAt(0);
+      game.hold();
+
+      game.takeUp(gameBegun(NEW_HOUSE));
+      clock.set(2000);
+      game.letGo();
+
+      expect(game.game().look.charge).toBe(1);
+    });
+  });
+});

@@ -1,0 +1,90 @@
+// A game as storage keeps it, and read back: where the player is, with the
+// shelf open there, the look, the house with every lamp, and the visit in
+// play with the look it arrived in. The progress is kept apart, and a game
+// is read back with it. The album, which a key of its own keeps, is left
+// out. Undo's steps are not kept, so a game taken up has none, as the
+// design's page had none after a reload. Each part it can't
+// trust is dropped, as the readers of the look, the house and the visit
+// drop theirs, and a place it can't read is the dressing room with the
+// hats' shelf open, where a game begins.
+
+import { isRecord } from "@fz/core/json";
+import { isOneOf } from "@fz/core/records";
+import { isRoomId } from "../catalog/rooms";
+import { SLOT_IDS } from "../catalog/slots";
+import { isSpotId } from "../catalog/spots";
+import type { House } from "../house/decor";
+import { readHouse } from "../house/saved_house";
+import type { Look } from "../look/look";
+import { readLook } from "../look/saved_look";
+import { readInPlay } from "../visits/saved_progress";
+import { gameBegun } from "./act";
+import {
+  FUR_PARTS,
+  type Game,
+  type InPlay,
+  type Part,
+  type Place,
+  type Progress,
+} from "./game";
+
+/** The shape a game is kept in; a reader drops any other. */
+export const SAVED_GAME_VERSION = 1;
+
+/** Describes a game as storage keeps it: where the player is, the look, the house, and the visit in play, where one is. */
+export interface SavedGame {
+  readonly place: Place;
+  readonly look: Look;
+  readonly house: House;
+  readonly visit?: InPlay;
+}
+
+/** Returns what storage keeps of a game. */
+export function savedGameOf({ place, look, house, visit }: Game): SavedGame {
+  return { place, look, house, ...(visit === undefined ? {} : { visit }) };
+}
+
+/**
+ * Returns a game taken up from what storage kept of it, with the progress
+ * read back apart, an empty album and no steps for Undo; each part it can't trust is
+ * dropped: the look's, the house's and the visit's as their readers drop
+ * them, and a place it can't read the dressing room with the hats' shelf
+ * open.
+ */
+export function readSavedGame(
+  saved: Readonly<Record<string, unknown>>,
+  progress: Progress,
+): Game {
+  const begun = gameBegun(readHouse(saved["house"]));
+  return {
+    ...begun,
+    place: readPlace(saved["place"]) ?? begun.place,
+    look: readLook(saved["look"]) ?? begun.look,
+    visit: readInPlay(saved["visit"], progress.stars),
+    progress,
+  };
+}
+
+/** Returns a place read back, or null where it names none. */
+function readPlace(value: unknown): Place | null {
+  if (!isRecord(value)) return null;
+  const { kind, part, room } = value;
+  switch (kind) {
+    case "houseCard":
+    case "frontDoor":
+      return { kind };
+    case "dressingRoom":
+      return isPart(part) ? { kind, part } : null;
+    case "room":
+      return isRoomId(room) && isSpotId(part) ? { kind, room, part } : null;
+    default:
+      return null;
+  }
+}
+
+/** Returns whether a value names a part of the dressing room's shelves: one of the fur's, or a slot but the fur. */
+function isPart(value: unknown): value is Part {
+  return (
+    isOneOf(value, FUR_PARTS) || (value !== "fur" && isOneOf(value, SLOT_IDS))
+  );
+}

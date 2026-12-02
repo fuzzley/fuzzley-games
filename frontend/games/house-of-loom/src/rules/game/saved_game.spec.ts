@@ -1,0 +1,148 @@
+import { itemAt } from "@fz/core/records";
+import { withStep } from "@fz/core/undo";
+import { lookOf } from "../../testing/looks";
+import { decorOf } from "../../testing/rooms";
+import type { House } from "../house/decor";
+import { NEW_HOUSE } from "../house/new_house";
+import { BARE } from "../look/look";
+import { NO_PROGRESS } from "../visits/progress";
+import { REQUESTS } from "../visits/requests";
+import { keyOf } from "../visits/visit";
+import { gameBegun } from "./act";
+import type { Game, InPlay, Place, Progress } from "./game";
+import { readSavedGame, savedGameOf } from "./saved_game";
+
+/** A look dressed up, as the player left it. */
+const DRESSED = lookOf({
+  cut: "curly",
+  dye: "violet",
+  hat: "crown",
+  glasses: { id: "roundSpecs", dye: "gold" },
+  clingers: ["star", "heart"],
+  backdrop: "party",
+});
+
+/** The house as a game finds it, its parlor done up and its lamp lit. */
+const DONE_UP: House = {
+  ...NEW_HOUSE,
+  parlor: decorOf({
+    walls: { id: "dots", dye: "gold" },
+    floor: "carpet",
+    above: { id: "chandelier", lit: true },
+  }),
+};
+
+/** A game played a while: the player on the fur's shelf, dressed up, the parlor done up and a step kept for Undo. */
+const PLAYED: Game = {
+  ...gameBegun(DONE_UP),
+  place: { kind: "dressingRoom", part: "pattern" },
+  look: DRESSED,
+  undo: {
+    ...gameBegun(DONE_UP).undo,
+    look: withStep(gameBegun(DONE_UP).undo.look, BARE),
+  },
+};
+
+/** The first request, open from the start, in play, arrived in a top hat. */
+const FIRST_REQUEST: InPlay = {
+  visit: "request:first-customer",
+  arrived: lookOf({ hat: "topHat" }),
+};
+
+/** The progress of a game that has given the first request 2 stars. */
+const TWO_STARS: Progress = {
+  stars: { "request:first-customer": 2 },
+  woven: undefined,
+};
+
+/** Returns a value as storage hands it back: written as JSON and read again. */
+function storedAs(value: unknown): Readonly<Record<string, unknown>> {
+  return JSON.parse(JSON.stringify(value)) as Readonly<Record<string, unknown>>;
+}
+
+/** Returns the game read back with its place kept as written. */
+function withPlace(place: unknown): Game {
+  return readSavedGame(
+    storedAs({ ...savedGameOf(PLAYED), place }),
+    NO_PROGRESS,
+  );
+}
+
+describe("savedGameOf", () => {
+  it("keeps where the player is, the look and the house, and no step for Undo", () => {
+    expect(savedGameOf(PLAYED)).toStrictEqual({
+      place: { kind: "dressingRoom", part: "pattern" },
+      look: DRESSED,
+      house: DONE_UP,
+    });
+  });
+
+  it("keeps the visit in play, with the look it arrived in", () => {
+    expect(savedGameOf({ ...PLAYED, visit: FIRST_REQUEST }).visit).toBe(
+      FIRST_REQUEST,
+    );
+  });
+});
+
+describe("readSavedGame", () => {
+  it("takes the game up as it was kept, with the progress kept apart and no step for Undo", () => {
+    const saved = savedGameOf({ ...PLAYED, visit: FIRST_REQUEST });
+
+    expect(readSavedGame(storedAs(saved), TWO_STARS)).toStrictEqual({
+      ...gameBegun(DONE_UP),
+      place: PLAYED.place,
+      look: DRESSED,
+      visit: FIRST_REQUEST,
+      progress: TWO_STARS,
+    });
+  });
+
+  it("takes up a game that kept nothing as one begun", () => {
+    expect(readSavedGame({}, NO_PROGRESS)).toStrictEqual(gameBegun(NEW_HOUSE));
+  });
+
+  it("reads a look it can't read at all as the plain fuzzball", () => {
+    const saved = { ...savedGameOf(PLAYED), look: "violet" };
+
+    expect(readSavedGame(storedAs(saved), NO_PROGRESS).look).toStrictEqual(
+      BARE,
+    );
+  });
+
+  it("drops a visit in play the progress doesn't open", () => {
+    const locked: InPlay = {
+      ...FIRST_REQUEST,
+      visit: keyOf(itemAt(REQUESTS, 9).data),
+    };
+    const saved = savedGameOf({ ...PLAYED, visit: locked });
+
+    expect(readSavedGame(storedAs(saved), NO_PROGRESS).visit).toBeUndefined();
+  });
+
+  it.each<Place>([
+    { kind: "houseCard" },
+    { kind: "frontDoor" },
+    { kind: "dressingRoom", part: "hat" },
+    { kind: "dressingRoom", part: "charge" },
+    { kind: "room", room: "parlor", part: "rug" },
+  ])("reads back the place %j", (place) => {
+    expect(withPlace(place).place).toStrictEqual(place);
+  });
+
+  it.each([
+    ["a value that isn't a record", "dressingRoom"],
+    ["a kind it doesn't know", { kind: "attic" }],
+    ["a shelf the dressing room lacks", { kind: "dressingRoom", part: "rug" }],
+    [
+      "the fur, a slot whose parts are its shelves",
+      { kind: "dressingRoom", part: "fur" },
+    ],
+    ["a room the house lacks", { kind: "room", room: "attic", part: "rug" }],
+    ["a spot a room lacks", { kind: "room", room: "parlor", part: "hat" }],
+  ])("reads %s as the dressing room with the hats' shelf open", (_, place) => {
+    expect(withPlace(place).place).toStrictEqual({
+      kind: "dressingRoom",
+      part: "hat",
+    });
+  });
+});

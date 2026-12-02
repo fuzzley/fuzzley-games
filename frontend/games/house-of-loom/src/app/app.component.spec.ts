@@ -8,10 +8,13 @@ import {
 } from "@fz/game-ui/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
+import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
+import { lookOf } from "../testing/looks";
 import { AppComponent } from "./app.component";
 import { provideHouseOfLoomBugReports } from "./bug_report/house_of_loom_bug_reports";
+import { GameService } from "./play/game.service";
 
 /** Describes the game rendered, and what a spec reads of it. */
 interface RenderedApp {
@@ -86,6 +89,19 @@ describe("AppComponent", () => {
       compact: host.classList.contains("compact"),
       bar: host.dataset["bar"],
     }).toEqual({ compact: true, bar: "bottom" });
+  });
+
+  it("takes up the game kept as the page loads", async () => {
+    const storage = new MemoryStorage();
+    const crowned = lookOf({ hat: "crown" });
+    storage.setItem(
+      "house-of-loom-game",
+      JSON.stringify({ version: 1, look: crowned }),
+    );
+
+    await renderApp(provideMemoryStorage(storage));
+
+    expect(TestBed.inject(GameService).game().look).toStrictEqual(crowned);
   });
 
   it("says what the game announces in a live region", async () => {
