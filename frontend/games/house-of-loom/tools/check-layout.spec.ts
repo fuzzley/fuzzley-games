@@ -1,0 +1,490 @@
+// @vitest-environment jsdom
+import { recordingPrinter } from "@fz/dev/script";
+import {
+  LAYOUT_SHAPES,
+  checkLayout,
+  inspectPage,
+  takeUp,
+} from "./check-layout.mjs";
+
+/** A rectangle, in CSS px from the window's top left: its left, top, width and height. */
+type Box = readonly [left: number, top: number, width: number, height: number];
+
+/** Describes a page as the inspection reads it, each rectangle as Chrome measures it. */
+interface Laid {
+  /** The window, across and down, in CSS px. */
+  readonly window: readonly [width: number, height: number];
+  /** What the check said the page shows, before its own scripts: the shelf open and whether its swatches show. */
+  readonly kept: { readonly tab: string; readonly swatches: boolean } | null;
+  /** The tab whose shelf is open, by its word. */
+  readonly open: string;
+  /** The stage's canvas, and the pixels it draws across and down. */
+  readonly canvas: Box;
+  readonly pixels: readonly [width: number, height: number];
+  /** The stage's well, where the scene draws the stage. */
+  readonly stage: Box;
+  readonly fuzzball: Box;
+  /** Where the scene drew the fur, in its one color, on the stage's backdrop; none where it drew nothing. */
+  readonly fur: Box | null;
+  readonly corners: readonly Box[];
+  readonly bar: Box;
+  readonly panel: Box;
+  readonly shelves: Box;
+  readonly tabs: readonly Box[];
+  readonly tiles: readonly Box[];
+  readonly swatches: readonly Box[];
+  /** The bar's buttons, each written as `button` is. */
+  readonly buttons: readonly Box[];
+  readonly button: string;
+  /** A dot of the shelf's pages, where they show. */
+  readonly dot: Box | null;
+}
+
+/** Returns so many boxes in a row, each so far from the last and so large. */
+function row(
+  count: number,
+  [left, top, width, height]: Box,
+  step: number,
+): Box[] {
+  return Array.from(
+    { length: count },
+    (_, i) => [left + i * step, top, width, height] as const,
+  );
+}
+
+/** A page laid out as the check asks, on a phone 390 by 844 held upright: the panel over the stage, the shelves under it, the bar at the foot. */
+const LAID: Laid = {
+  window: [390, 844],
+  kept: { tab: "Clingers", swatches: true },
+  open: "Clingers",
+  canvas: [12, 144, 366, 275],
+  pixels: [366, 275],
+  stage: [58, 144, 275, 275],
+  fuzzball: [130, 243, 132, 132],
+  fur: [128, 240, 136, 130],
+  corners: [
+    [68, 154, 44, 44],
+    [279, 154, 44, 44],
+    [68, 365, 44, 44],
+  ],
+  bar: [0, 784, 390, 60],
+  panel: [12, 12, 366, 124],
+  shelves: [12, 427, 366, 344],
+  tabs: row(7, [12, 427, 52, 52], 52),
+  tiles: row(4, [12, 560, 86, 86], 93),
+  swatches: row(7, [12, 500, 52, 44], 52),
+  buttons: [[290, 792, 44, 44]],
+  button: '<button title="Sound"></button>',
+  dot: null,
+};
+
+/** The color the scene draws the stage's backdrop in, and the fur's, as RGB. */
+const BACKDROP = [27, 42, 74] as const;
+const FUR = [139, 85, 210] as const;
+
+/** Measures an element as Chrome would. */
+function measure(
+  element: Element | null,
+  [left, top, width, height]: Box,
+): void {
+  if (element === null) throw new Error("Nothing to measure.");
+  vi.spyOn(element, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(left, top, width, height),
+  );
+}
+
+/**
+ * Has a canvas copy what the stage's canvas drew, as Chrome's does: the
+ * backdrop over the stage, and the fur where the scene drew it, opaque,
+ * and nothing past the stage.
+ */
+function drawStage(laid: Laid): void {
+  const [width, height] = laid.pixels;
+  const scale = width / laid.canvas[2];
+  const data = new Uint8ClampedArray(width * height * 4);
+  /** Paints a box of the window, as the canvas lies in it, in a color. */
+  const paint = (
+    [left, top, across, down]: Box,
+    color: readonly number[],
+  ): void => {
+    const x0 = Math.round((left - laid.canvas[0]) * scale);
+    const y0 = Math.round((top - laid.canvas[1]) * scale);
+    for (
+      let y = Math.max(0, y0);
+      y < Math.min(height, y0 + down * scale);
+      y++
+    ) {
+      for (
+        let x = Math.max(0, x0);
+        x < Math.min(width, x0 + across * scale);
+        x++
+      ) {
+        data.set([...color, 255], (y * width + x) * 4);
+      }
+    }
+  };
+  if (laid.fur !== null) {
+    paint(laid.stage, BACKDROP);
+    paint(laid.fur, FUR);
+  }
+  const context = {
+    drawImage: (): void => undefined,
+    getImageData: (): { data: Uint8ClampedArray } => ({ data }),
+  };
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+    // jsdom draws nothing on a canvas: this stands in for Chrome's 2D
+    // context, giving the pixels the stage's canvas drew.
+    context as unknown as CanvasRenderingContext2D,
+  );
+}
+
+/** Lays a page out in the document, the window its size, and says which shelf the check kept, as the check says it before the page loads. */
+function lay(laid: Laid): void {
+  const [innerWidth, innerHeight] = laid.window;
+  vi.stubGlobal("innerWidth", innerWidth);
+  vi.stubGlobal("innerHeight", innerHeight);
+  const words = ["Fur", "Face", "Hats", "Glasses", "Neck", "Clingers", "Scene"];
+  document.body.innerHTML = `
+    <fz-game-bar>${laid.buttons.map(() => laid.button).join("")}</fz-game-bar>
+    <app-panel></app-panel>
+    <app-stage>
+      <fz-phaser-canvas>
+        <canvas width="${String(laid.pixels[0])}" height="${String(laid.pixels[1])}"></canvas>
+        <div class="placeholder"><div class="well"></div></div>
+      </fz-phaser-canvas>
+      <button class="fuzzball" aria-label="Fuzzball"></button>
+      ${["Undo", "Surprise me", "Restart"].map((title) => `<button class="corner" title="${title}"></button>`).join("")}
+    </app-stage>
+    <app-shelves>
+      ${laid.tabs.map((_, i) => `<button class="tab" aria-selected="${String(words[i] === laid.open)}"><span class="word">${words[i] ?? ""}</span></button>`).join("")}
+      ${laid.swatches.map(() => '<button class="swatch" title="Pink"></button>').join("")}
+      ${laid.tiles.map(() => '<button class="tile"><span class="name">Star</span></button>').join("")}
+      ${laid.dot === null ? "" : '<button class="dot" aria-label="Page 1 of 2"></button>'}
+    </app-shelves>`;
+  const pairs: [string, readonly Box[]][] = [
+    ["fz-game-bar button", laid.buttons],
+    ["fz-game-bar", [laid.bar]],
+    ["app-panel", [laid.panel]],
+    ["app-stage canvas", [laid.canvas]],
+    ["app-stage .well", [laid.stage]],
+    ["app-stage .fuzzball", [laid.fuzzball]],
+    ["app-stage .corner", laid.corners],
+    ["app-shelves", [laid.shelves]],
+    ["app-shelves .tab", laid.tabs],
+    ["app-shelves .swatch", laid.swatches],
+    ["app-shelves .tile", laid.tiles],
+    ["app-shelves .dot", laid.dot === null ? [] : [laid.dot]],
+  ];
+  for (const [selector, boxes] of pairs) {
+    document.querySelectorAll(selector).forEach((element, index) => {
+      measure(element, boxes[index] ?? [0, 0, 0, 0]);
+    });
+  }
+  drawStage(laid);
+  Reflect.set(window, "keptShelf", laid.kept);
+}
+
+/** Returns what the inspection finds wrong with a page laid out as given. */
+function inspected(laid: Partial<Laid>): string[] {
+  lay({ ...LAID, ...laid });
+  return inspectPage();
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  Reflect.deleteProperty(window, "keptShelf");
+  document.body.innerHTML = "";
+});
+
+describe("inspectPage", () => {
+  it("finds nothing wrong with a page laid out as the check asks", () => {
+    expect(inspected({})).toEqual([]);
+  });
+
+  it("says where nothing said which shelf the page shows", () => {
+    expect(inspected({ kept: null })).toEqual([
+      "Nothing said which shelf the page shows.",
+    ]);
+  });
+
+  it("says a shelf open other than the one the game kept", () => {
+    expect(inspected({ kept: { tab: "Hats", swatches: false } })).toEqual([
+      "The shelves open Clingers, where the game kept Hats.",
+    ]);
+  });
+
+  it("says no swatches where the shelf the game kept shows them", () => {
+    expect(inspected({ swatches: [] })).toEqual([
+      "The Clingers shelf shows no swatches.",
+    ]);
+  });
+
+  it("finds nothing wrong with no swatches where the shelf the game kept shows none", () => {
+    expect(
+      inspected({
+        kept: { tab: "Hats", swatches: false },
+        open: "Hats",
+        swatches: [],
+      }),
+    ).toEqual([]);
+  });
+
+  it("says a stage's canvas that draws other than its size at the window's pixel ratio", () => {
+    expect(inspected({ pixels: [732, 550] })).toEqual([
+      "The stage's canvas draws 732 by 550 pixels for 366 by 275 CSS px at 1×.",
+    ]);
+  });
+
+  it("says a stage run out of the window and off its canvas", () => {
+    expect(inspected({ stage: [-2, 144, 335, 275] })).toEqual([
+      "The stage, 335 by 275 CSS px at -2, 144, runs out of the window.",
+      "The stage, 335 by 275 CSS px at -2, 144, runs off its canvas.",
+    ]);
+  });
+
+  it("says a stage under 160 CSS px a side", () => {
+    expect(inspected({ stage: [116, 200, 159, 159], corners: [] })).toEqual([
+      "The stage is 159 by 159 CSS px, under 160 a side.",
+    ]);
+  });
+
+  it.each<[string, Partial<Laid>]>([
+    ["bar", { bar: [0, 400, 390, 60] }],
+    ["panel", { panel: [12, 12, 366, 140] }],
+    ["shelves", { shelves: [12, 410, 366, 344] }],
+  ])("says a stage under the %s", (name, laid) => {
+    expect(inspected(laid)).toEqual([`The stage lies under the ${name}.`]);
+  });
+
+  it("says a corner button off the stage", () => {
+    expect(
+      inspected({
+        corners: [
+          [68, 154, 44, 44],
+          [300, 154, 44, 44],
+          [68, 365, 44, 44],
+        ],
+      }),
+    ).toEqual(["The Surprise me button lies off the stage."]);
+  });
+
+  it.each([
+    [
+      "its tooltip, where it has no words",
+      '<button title="Sound"></button>',
+      "Sound",
+    ],
+    ["its label", '<button aria-label="Close"><b>x</b></button>', "Close"],
+    ["its words", "<button>Shake off</button>", "Shake off"],
+  ])(
+    "says a button under 44 CSS px across or down, named by %s, as a screen reader does",
+    (_, button, name) => {
+      expect(inspected({ buttons: [[290, 792, 44, 42]], button })).toEqual([
+        `The ${name} button is 44 by 42 CSS px, under 44 across or down.`,
+      ]);
+    },
+  );
+
+  it("leaves a button out of sight be, as in a closed dialog", () => {
+    expect(inspected({ buttons: [[0, 0, 0, 0]] })).toEqual([]);
+  });
+
+  it("leaves a page's dot be, as the arrows either side of the dots turn the pages", () => {
+    expect(inspected({ dot: [180, 740, 7, 7] })).toEqual([]);
+  });
+
+  /** Each shape of window, and the least a tile is across and down on it. */
+  const LEAST_TILES: readonly [string, readonly [number, number], number][] = [
+    ["the design's phone", [390, 844], 84],
+    ["a desk", [1280, 800], 84],
+    ["a phone 320 wide", [320, 568], 72],
+    ["a phone 390 wide too short for the panel over the stage", [390, 700], 72],
+    ["a phone on its side", [844, 390], 44],
+  ];
+
+  // The page is laid out for the design's phone, so in another window more
+  // than its tiles may be wrong.
+  it.each(LEAST_TILES)(
+    "says a tile under its least on %s",
+    (_, window, least) => {
+      const tiles = row(1, [12, 560, least - 1, least], 0);
+
+      expect(inspected({ window, tiles })).toContainEqual(
+        `The Star tile is ${String(least - 1)} by ${String(least)} CSS px, under ${String(least)} across or down.`,
+      );
+    },
+  );
+
+  it.each(LEAST_TILES)(
+    "finds nothing wrong with a tile of its least on %s",
+    (_, window, least) => {
+      const tiles = row(1, [12, 560, least, least], 0);
+
+      expect(inspected({ window, tiles })).not.toContainEqual(
+        expect.stringContaining(" tile "),
+      );
+    },
+  );
+
+  it("says a shelf that shows no tiles", () => {
+    expect(inspected({ tiles: [] })).toEqual(["The shelf shows no tiles."]);
+  });
+
+  it("says shelves that show no tabs, and so none open", () => {
+    expect(inspected({ tabs: [] })).toEqual([
+      "The shelves open none, where the game kept Clingers.",
+      "The shelves show no tabs.",
+    ]);
+  });
+
+  it("says a tab under 52 CSS px tall", () => {
+    expect(inspected({ tabs: row(7, [12, 427, 52, 50], 52) })).toEqual(
+      ["Fur", "Face", "Hats", "Glasses", "Neck", "Clingers", "Scene"].map(
+        (word) => `The ${word} tab is 50 CSS px tall, under 52.`,
+      ),
+    );
+  });
+
+  it("says a swatch under 44 CSS px across or down, as it says every button", () => {
+    expect(inspected({ swatches: row(1, [12, 500, 43, 44], 0) })).toEqual([
+      "The Pink button is 43 by 44 CSS px, under 44 across or down.",
+    ]);
+  });
+
+  it("says a fuzzball's button off the fuzzball the scene drew, past its fur by more than 15% of its width", () => {
+    expect(inspected({ fur: [108, 240, 136, 130] })).toEqual([
+      "The fuzzball's button, 132 by 132 CSS px at 130, 243, lies off the fuzzball, whose fur is 136 by 130 CSS px at 108, 240.",
+    ]);
+  });
+
+  it("says a canvas that shows nothing under the fuzzball's button", () => {
+    expect(inspected({ fur: null })).toEqual([
+      "The stage's canvas shows nothing under the fuzzball's button.",
+    ]);
+  });
+
+  it("says a page with no stage's canvas, and checks nothing of the stage", () => {
+    lay(LAID);
+    document.querySelector("app-stage canvas")?.remove();
+
+    expect(inspectPage()).toEqual(["Found no stage's canvas in app-stage."]);
+  });
+
+  it("says a page with no fuzzball's button", () => {
+    lay(LAID);
+    document.querySelector("app-stage .fuzzball")?.remove();
+
+    expect(inspectPage()).toEqual(["Found no fuzzball's button."]);
+  });
+});
+
+describe("takeUp", () => {
+  /** How a canvas makes its context before `takeUp()` has it keep what it drew. */
+  const getContext = Object.getOwnPropertyDescriptor(
+    HTMLCanvasElement.prototype,
+    "getContext",
+  );
+
+  afterEach(() => {
+    if (getContext) {
+      Object.defineProperty(
+        HTMLCanvasElement.prototype,
+        "getContext",
+        getContext,
+      );
+    }
+    localStorage.clear();
+  });
+
+  it("keeps each entry storage keeps of the game, and says which shelf the page shows", () => {
+    takeUp(
+      { "house-of-loom-game": "{}", "house-of-loom-progress": "[]" },
+      { tab: "Clingers", swatches: true },
+    );
+
+    expect({
+      game: localStorage.getItem("house-of-loom-game"),
+      progress: localStorage.getItem("house-of-loom-progress"),
+      shelf: Reflect.get(window, "keptShelf") as unknown,
+    }).toEqual({
+      game: "{}",
+      progress: "[]",
+      shelf: { tab: "Clingers", swatches: true },
+    });
+  });
+
+  it("has a canvas drawn with WebGL keep what it drew, and leaves any other's options as they were", () => {
+    const asked = vi
+      .spyOn(HTMLCanvasElement.prototype, "getContext")
+      .mockReturnValue(null);
+    takeUp({}, { tab: "Hats", swatches: false });
+    const canvas = document.createElement("canvas");
+
+    canvas.getContext("webgl2", { antialias: true });
+    canvas.getContext("webgl");
+    canvas.getContext("2d", { alpha: false });
+
+    expect(asked.mock.calls).toEqual([
+      ["webgl2", { antialias: true, preserveDrawingBuffer: true }],
+      ["webgl", { preserveDrawingBuffer: true }],
+      ["2d", { alpha: false }],
+    ]);
+  });
+});
+
+describe("LAYOUT_SHAPES", () => {
+  it("are the shapes the shelves were laid out for, each at twice the pixels", () => {
+    expect(
+      LAYOUT_SHAPES.map(
+        ({ viewport: { width, height, deviceScaleFactor } }) =>
+          `${String(width)} by ${String(height)} at ${String(deviceScaleFactor)}×`,
+      ),
+    ).toEqual([
+      "1280 by 800 at 2×",
+      "390 by 844 at 2×",
+      "844 by 390 at 2×",
+      "375 by 553 at 2×",
+      "568 by 320 at 2×",
+      "320 by 480 at 2×",
+      "320 by 568 at 2×",
+      "360 by 640 at 2×",
+      "375 by 667 at 2×",
+      "412 by 915 at 2×",
+    ]);
+  });
+});
+
+describe("checkLayout", () => {
+  it("prints the usage asked for, naming the game, and exits with 0", async () => {
+    const printer = recordingPrinter();
+
+    const code = await checkLayout(["--help"], printer);
+
+    expect({ code, out: printer.out, err: printer.err }).toEqual({
+      code: 0,
+      out: [
+        expect.stringMatching(
+          /^Usage: yarn check:layout[^]*Checks Liana's House of Loom's layout/,
+        ) as unknown,
+      ],
+      err: [],
+    });
+  });
+
+  it("prints what is wrong with a command line and the usage as an error, and exits with 2, before Chrome starts", async () => {
+    const printer = recordingPrinter();
+
+    const code = await checkLayout(["--pages", "0"], printer);
+
+    expect({ code, out: printer.out, err: printer.err }).toEqual({
+      code: 2,
+      out: [],
+      err: [
+        expect.stringMatching(
+          /^--pages takes a whole number from 1, not "0"\.\n\nUsage: yarn check:layout/,
+        ) as unknown,
+      ],
+    });
+  });
+});

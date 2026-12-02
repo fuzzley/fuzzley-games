@@ -1,0 +1,114 @@
+/**
+ * What the scripts store for a page to take up: a game kept by the rules
+ * through `src/testing/kept_game.ts`, as the game stores one, and a dressed
+ * fuzzball. `check-layout.mjs` checks the layout over it.
+ */
+import { join } from "node:path";
+import { importThroughVite } from "@fz/dev/script";
+
+/**
+ * A game the scripts keep for a page to take up, as `keptGame()` in
+ * `src/testing/kept_game.ts` takes one: how many requests the player has
+ * granted in full, from the first, and each tap played since the game
+ * began, as the rules write a tap.
+ *
+ * `tools/stored_game.spec.ts` holds the game's `keptGame()` to it, and
+ * `DRESSED` to the rules' taps.
+ *
+ * @typedef {object} KeptGame
+ * @property {number} granted
+ * @property {readonly object[]} taps
+ */
+
+/**
+ * A game as storage keeps it, as `keptGame()` returns it: the game and the
+ * progress, each as the shell writes it under its own key.
+ *
+ * @typedef {object} StoredGame
+ * @property {object} game
+ * @property {object} progress
+ */
+
+const ROOT = join(import.meta.dirname, "..");
+
+/**
+ * Where the game keeps the game in play and the progress: copies of
+ * `SAVED_GAME_KEY` and `PROGRESS_KEY` in
+ * `src/app/play/saved_game.service.ts`, the shell's, which the scripts'
+ * entry, fenced as the rules are, can't import.
+ */
+export const SAVED_GAME_KEY = "house-of-loom-game";
+export const PROGRESS_KEY = "house-of-loom-progress";
+
+/**
+ * The fuzzball of the design's `room-phone-dark` mock, dressed in the
+ * dressing room with every slot filled: violet, cut in tufts, tipped in
+ * gold, with a Static charge; the crown, the round glasses, the bow tie,
+ * the rosy cheeks and the cushion; a star, a heart and a bow stuck in the
+ * fur; at a party, with the clingers' shelf open, where Shake off and the
+ * swatches show beside the tiles. The player has granted the first 12
+ * requests, as the mock's has, so each thing is theirs and a few tiles are
+ * gifts to come. Its taps are each as the rules write a tap, held to them
+ * where `tools/stored_game.spec.ts` hands them to `keptGame()`.
+ */
+export const DRESSED = /** @type {const} */ ({
+  granted: 12,
+  taps: [
+    { kind: "shelf", part: "cut" },
+    { kind: "cut", id: "tufts" },
+    { kind: "shelf", part: "dye" },
+    { kind: "dye", id: "violet" },
+    { kind: "shelf", part: "pattern" },
+    { kind: "pattern", id: "tips" },
+    { kind: "swatch", dye: "gold" },
+    { kind: "shelf", part: "charge" },
+    { kind: "charge", id: 2 },
+    { kind: "shelf", part: "face" },
+    { kind: "thing", id: "cheeks" },
+    { kind: "shelf", part: "hat" },
+    { kind: "thing", id: "crown" },
+    { kind: "shelf", part: "glasses" },
+    { kind: "thing", id: "roundSpecs" },
+    { kind: "shelf", part: "neck" },
+    { kind: "thing", id: "bowTie" },
+    { kind: "shelf", part: "seat" },
+    { kind: "thing", id: "cushion" },
+    { kind: "shelf", part: "backdrop" },
+    { kind: "backdrop", id: "party" },
+    { kind: "shelf", part: "clingers" },
+    { kind: "thing", id: "star" },
+    { kind: "thing", id: "heart" },
+    { kind: "thing", id: "bow" },
+  ],
+});
+
+/**
+ * Returns what the scripts take from the game's own code, `keptGame()` in
+ * `src/testing/kept_game.ts`, loaded through Vite.
+ *
+ * @returns {Promise<(kept: KeptGame) => StoredGame>}
+ */
+export async function loadKeptGame() {
+  const module = await importThroughVite(
+    join(ROOT, "src/testing/kept_game.ts"),
+    ROOT,
+  );
+  return /** @type {(kept: KeptGame) => StoredGame} */ (module["keptGame"]);
+}
+
+/**
+ * Returns a game kept by the rules as a page's storage holds it: the game
+ * and the progress, each as JSON under the key the shell keeps it under.
+ *
+ * @template {KeptGame} K
+ * @param {(kept: K) => StoredGame} keep `keptGame()`.
+ * @param {K} kept
+ * @returns {Record<string, string>}
+ */
+export function storedGame(keep, kept) {
+  const { game, progress } = keep(kept);
+  return {
+    [SAVED_GAME_KEY]: JSON.stringify(game),
+    [PROGRESS_KEY]: JSON.stringify(progress),
+  };
+}

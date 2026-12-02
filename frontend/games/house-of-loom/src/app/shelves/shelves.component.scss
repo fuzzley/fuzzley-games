@@ -49,6 +49,9 @@ fz-shelf {
   @include padded-edge;
 
   flex: none;
+
+  // A finger's tap tall, where a .fz-button is 42px.
+  min-height: var(--fz-tap-target);
 }
 
 // How narrow a shelf is that can't stand the dye's name beside 6

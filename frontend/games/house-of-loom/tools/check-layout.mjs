@@ -1,0 +1,536 @@
+#!/usr/bin/env node
+/**
+ * Checks Liana's House of Loom's layout in a headless Chrome, which jsdom
+ * can't: the build is served as `yarn preview` serves it and opened at each
+ * shape the dressing room is laid out for, at twice the pixels, and turned
+ * from upright to its side and back.
+ *
+ *   yarn build
+ *   yarn check:layout
+ *
+ * The shapes are `@fz/dev/layout`'s, the smallest phone among them, and the
+ * phones held upright between: 320 by 568, 360 by 640, 375 by 667 and 412
+ * by 915. At each the page must report no error and not scroll, though the
+ * shelves may scroll inside themselves, as they do on the smallest; and
+ * every control of the bar must lie in the window. The stage must be drawn
+ * on its canvas at the window's pixel ratio, lie whole in the window and on
+ * the canvas, at least 160 CSS px a side, off the bar, the panel and the
+ * shelves, its corner buttons on it. Every button shown must be at least 44
+ * CSS px across and down, but a page's dot, beside the arrows that turn the
+ * pages; a tile at least 84 on the design's phone and a desk, 72 on a
+ * shorter or narrower phone held upright, and 44 on a phone on its side; a
+ * tab 52 tall; and a swatch 44 across and down. The fuzzball's button must
+ * lie over the fuzzball the scene drew: the fur of the color most of its
+ * middle shows must reach the button's edges, and no further, to within
+ * 15% of its width.
+ *
+ * It checks the page a new player opens, the plain fuzzball on the hats'
+ * shelf, and a fuzzball dressed in every slot, kept as the game keeps one
+ * (`DRESSED`, in `stored_game.mjs`), seated, on the clingers' shelf with its
+ * swatches and Shake off.
+ *
+ * It prints what is wrong and fails, or says the layout holds.
+ */
+import { join } from "node:path";
+import {
+  PHASER_CANVAS_READY,
+  SHAPES,
+  SMALLEST,
+  TURNS,
+  checkLayout as checkShapes,
+  checkTurns,
+  runLayoutScript,
+  shapesAt,
+  whenAllSettle,
+} from "@fz/dev/layout";
+import { DRESSED, loadKeptGame, storedGame } from "./stored_game.mjs";
+
+/** @import { DevToolsConnection } from "@fz/dev/chrome" */
+/** @import { LayoutCheck, LayoutProblem, LayoutScript, LayoutScriptOptions, Shape, Turn } from "@fz/dev/layout" */
+
+const ROOT = join(import.meta.dirname, "..");
+
+/** The device pixels to a CSS pixel every shape and turn is checked at, so the canvas's backing size is tested. */
+const RATIO = 2;
+
+/**
+ * The shapes the dressing room is checked at, as its shelves were laid out
+ * for them: every game's, the smallest phone, and the phones held upright
+ * between them.
+ *
+ * @type {readonly Shape[]}
+ */
+export const LAYOUT_SHAPES = shapesAt(RATIO, [
+  ...SHAPES,
+  SMALLEST,
+  {
+    name: "phone portrait, 320 by 568",
+    viewport: { width: 320, height: 568, deviceScaleFactor: 1 },
+  },
+  {
+    name: "phone portrait, 360 by 640",
+    viewport: { width: 360, height: 640, deviceScaleFactor: 1 },
+  },
+  {
+    name: "phone portrait, 375 by 667",
+    viewport: { width: 375, height: 667, deviceScaleFactor: 1 },
+  },
+  {
+    name: "large phone portrait",
+    viewport: { width: 412, height: 915, deviceScaleFactor: 1 },
+  },
+]);
+
+/**
+ * The turns the dressing room is checked through, at the shapes' pixel
+ * ratio.
+ *
+ * @type {readonly Turn[]}
+ */
+const LAYOUT_TURNS = TURNS.map((turn) => ({
+  ...turn,
+  from: { ...turn.from, deviceScaleFactor: RATIO },
+  to: { ...turn.to, deviceScaleFactor: RATIO },
+}));
+
+/**
+ * What a page should show of the game it took up: the shelf open, by its
+ * tab's word, and whether its swatches show.
+ *
+ * @typedef {object} Shelf
+ * @property {string} tab
+ * @property {boolean} swatches
+ */
+
+/**
+ * How long a page has to draw the stage: longer than `@fz/dev/layout`'s 10
+ * s, as the scene loads Phaser and the art's chunk before it draws, which
+ * CI's Chrome, drawing in software, does slowly.
+ */
+const READY_TIMEOUT_MS = 20_000;
+
+/**
+ * Returns what is wrong with the page beside what `@fz/dev/layout` checks
+ * of every game: the shelf open not the one the game kept, or no swatches
+ * where it shows them; the stage's canvas not drawn at the window's pixel
+ * ratio; the stage out of the window or off the canvas, under 160 CSS px a
+ * side, or over the bar, the panel or the shelves; a corner button off it;
+ * a button shown under 44 CSS px across or down, a swatch among them, but
+ * a page's dot; a tile under the least the window's shape asks; a tab
+ * under 52 CSS px tall; and the fuzzball's button off the fuzzball the
+ * scene drew. It runs in the page, so it uses nothing from this module.
+ *
+ * @returns {string[]}
+ */
+export function inspectPage() {
+  /** @type {string[]} */
+  const problems = [];
+  const leastButton = 44;
+  const leastStage = 160;
+  const leastTab = 52;
+  // The plan's tile: 84 on the design's phone, 390 wide and tall enough for
+  // the panel over the stage, and on a desk; 72 on a phone held upright
+  // shorter or narrower than that, as on one 320 wide; and a finger's 44 on
+  // a phone on its side, whose tiles shrink with its height.
+  const onItsSide = innerWidth > innerHeight && innerHeight < 720;
+  const designs = innerWidth >= 390 && innerHeight >= 720;
+  const leastTile = onItsSide ? leastButton : designs ? 84 : 72;
+  // How far the fur under the fuzzball's button may run from its edges, as
+  // a share of its width: the fuzzball breathes, and its fluff and a seat
+  // move it a little in its box.
+  const furSlack = 0.15;
+
+  /**
+   * Returns whether a rectangle lies inside another, to half a pixel.
+   *
+   * @param {DOMRect} inner
+   * @param {DOMRect} outer
+   * @returns {boolean}
+   */
+  const inside = (inner, outer) =>
+    inner.left >= outer.left - 0.5 &&
+    inner.top >= outer.top - 0.5 &&
+    inner.right <= outer.right + 0.5 &&
+    inner.bottom <= outer.bottom + 0.5;
+
+  /**
+   * Returns whether two rectangles share more than half a pixel's width.
+   *
+   * @param {DOMRect} a
+   * @param {DOMRect} b
+   * @returns {boolean}
+   */
+  const overlaps = (a, b) =>
+    a.left < b.right - 0.5 &&
+    b.left < a.right - 0.5 &&
+    a.top < b.bottom - 0.5 &&
+    b.top < a.bottom - 0.5;
+
+  /**
+   * Returns a rectangle as the problems say it.
+   *
+   * @param {{ left: number, top: number, width: number, height: number }} at
+   * @returns {string}
+   */
+  const said = ({ left, top, width, height }) =>
+    `${width} by ${height} CSS px at ${left}, ${top}`;
+
+  /**
+   * Returns a button's name, as a screen reader says it: its label, its
+   * words, its tooltip.
+   *
+   * @param {Element} button
+   * @returns {string}
+   */
+  const nameOf = (button) =>
+    button.getAttribute("aria-label") ??
+    (button.textContent.trim() || (button.getAttribute("title") ?? ""));
+
+  /**
+   * Returns the buttons a selector matches that the page shows, out of
+   * sight as in a closed dialog taking no room, each with where it lies.
+   *
+   * @param {string} selector
+   * @returns {[Element, DOMRect][]}
+   */
+  const shown = (selector) =>
+    [...document.querySelectorAll(selector)]
+      .map(
+        (element) =>
+          /** @type {[Element, DOMRect]} */ ([
+            element,
+            element.getBoundingClientRect(),
+          ]),
+      )
+      .filter(([, at]) => at.width > 0 && at.height > 0);
+
+  // The shelf the game kept open, and its swatches where it shows them.
+  /** @type {unknown} */
+  const kept = Reflect.get(window, "keptShelf");
+  if (
+    typeof kept !== "object" ||
+    kept === null ||
+    typeof Reflect.get(kept, "tab") !== "string"
+  ) {
+    problems.push("Nothing said which shelf the page shows.");
+  } else {
+    const tab = String(Reflect.get(kept, "tab"));
+    const open = document
+      .querySelector('app-shelves .tab[aria-selected="true"]')
+      ?.textContent.trim();
+    if (open !== tab) {
+      problems.push(
+        `The shelves open ${open ?? "none"}, where the game kept ${tab}.`,
+      );
+    }
+    if (
+      Reflect.get(kept, "swatches") === true &&
+      shown("app-shelves .swatch").length === 0
+    ) {
+      problems.push(`The ${tab} shelf shows no swatches.`);
+    }
+  }
+
+  // The stage, where the well its placeholder lays out lies, which the
+  // scene draws over: whole on its canvas and in the window, and clear of
+  // the bar, the panel and the shelves.
+  const well = document.querySelector("app-stage .well");
+  const canvas = document.querySelector("app-stage fz-phaser-canvas canvas");
+  if (!well || !(canvas instanceof HTMLCanvasElement)) {
+    problems.push("Found no stage's canvas in app-stage.");
+    return problems;
+  }
+  const stage = well.getBoundingClientRect();
+  const drawn = canvas.getBoundingClientRect();
+  if (
+    Math.abs(canvas.width - drawn.width * devicePixelRatio) > 1 ||
+    Math.abs(canvas.height - drawn.height * devicePixelRatio) > 1
+  ) {
+    problems.push(
+      `The stage's canvas draws ${canvas.width} by ${canvas.height} pixels for ${drawn.width} by ${drawn.height} CSS px at ${devicePixelRatio}×.`,
+    );
+  }
+  if (!inside(stage, new DOMRect(0, 0, innerWidth, innerHeight))) {
+    problems.push(`The stage, ${said(stage)}, runs out of the window.`);
+  }
+  if (!inside(stage, drawn)) {
+    problems.push(`The stage, ${said(stage)}, runs off its canvas.`);
+  }
+  if (stage.width < leastStage - 0.5 || stage.height < leastStage - 0.5) {
+    problems.push(
+      `The stage is ${stage.width} by ${stage.height} CSS px, under ${leastStage} a side.`,
+    );
+  }
+  /** @type {[name: string, selector: string][]} */
+  const others = [
+    ["bar", "fz-game-bar"],
+    ["panel", "app-panel"],
+    ["shelves", "app-shelves"],
+  ];
+  for (const [name, selector] of others) {
+    const other = document.querySelector(selector)?.getBoundingClientRect();
+    if (other && overlaps(stage, other)) {
+      problems.push(`The stage lies under the ${name}.`);
+    }
+  }
+  for (const [corner, at] of shown("app-stage .corner")) {
+    if (!inside(at, stage)) {
+      problems.push(`The ${nameOf(corner)} button lies off the stage.`);
+    }
+  }
+
+  // A finger's sizes: every button, a swatch among them, but a page's
+  // dots, as the arrows either side of them turn the pages; and the tiles
+  // and the tabs.
+  for (const [button, at] of shown("button:not(.dot)")) {
+    if (at.width < leastButton - 0.5 || at.height < leastButton - 0.5) {
+      problems.push(
+        `The ${nameOf(button)} button is ${at.width} by ${at.height} CSS px, under ${leastButton} across or down.`,
+      );
+    }
+  }
+  const tiles = shown("app-shelves .tile");
+  if (tiles.length === 0) problems.push("The shelf shows no tiles.");
+  for (const [tile, at] of tiles) {
+    if (at.width < leastTile - 0.5 || at.height < leastTile - 0.5) {
+      problems.push(
+        `The ${nameOf(tile)} tile is ${at.width} by ${at.height} CSS px, under ${leastTile} across or down.`,
+      );
+    }
+  }
+  const tabs = shown("app-shelves .tab");
+  if (tabs.length === 0) problems.push("The shelves show no tabs.");
+  for (const [tab, at] of tabs) {
+    if (at.height < leastTab - 0.5) {
+      problems.push(
+        `The ${nameOf(tab)} tab is ${at.height} CSS px tall, under ${leastTab}.`,
+      );
+    }
+  }
+
+  // The fuzzball's button over the fuzzball the scene drew: the color most
+  // of the button's middle shows is the fur's, and the pixels of that
+  // color on the canvas reach the button's edges and no further. The
+  // canvas keeps what it drew, as the page was set up to (`takeUp()`).
+  const fuzzball = document.querySelector("app-stage .fuzzball");
+  if (!fuzzball) {
+    problems.push("Found no fuzzball's button.");
+    return problems;
+  }
+  const button = fuzzball.getBoundingClientRect();
+  const copy = document.createElement("canvas");
+  copy.width = canvas.width;
+  copy.height = canvas.height;
+  const context = copy.getContext("2d");
+  context?.drawImage(canvas, 0, 0);
+  const pixels = context?.getImageData(0, 0, copy.width, copy.height).data;
+  const scale = canvas.width / drawn.width;
+  // The button's middle, and half its radius, in the canvas's pixels.
+  const middleX = (button.left + button.width / 2 - drawn.left) * scale;
+  const middleY = (button.top + button.height / 2 - drawn.top) * scale;
+  const reach = (button.width / 4) * scale;
+  /** @type {Map<number, number>} */
+  const counts = new Map();
+  for (
+    let y = Math.max(0, Math.floor(middleY - reach));
+    y < Math.min(copy.height, Math.ceil(middleY + reach));
+    y++
+  ) {
+    for (
+      let x = Math.max(0, Math.floor(middleX - reach));
+      x < Math.min(copy.width, Math.ceil(middleX + reach));
+      x++
+    ) {
+      const i = (y * copy.width + x) * 4;
+      if (
+        !pixels ||
+        pixels[i + 3] !== 255 ||
+        (x + 0.5 - middleX) ** 2 + (y + 0.5 - middleY) ** 2 > reach ** 2
+      ) {
+        continue;
+      }
+      const color =
+        ((pixels[i] ?? 0) << 16) |
+        ((pixels[i + 1] ?? 0) << 8) |
+        (pixels[i + 2] ?? 0);
+      counts.set(color, (counts.get(color) ?? 0) + 1);
+    }
+  }
+  const [fur] = [...counts].reduce(
+    (most, each) => (each[1] > most[1] ? each : most),
+    [-1, 0],
+  );
+  if (!pixels || fur < 0) {
+    problems.push(
+      "The stage's canvas shows nothing under the fuzzball's button.",
+    );
+    return problems;
+  }
+  /** @type {number[]} */
+  const furChannels = [fur >> 16, (fur >> 8) & 255, fur & 255];
+  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (let y = 0; y < copy.height; y++) {
+    for (let x = 0; x < copy.width; x++) {
+      const i = (y * copy.width + x) * 4;
+      const near = furChannels.every(
+        (channel, c) => Math.abs((pixels[i + c] ?? 0) - channel) <= 12,
+      );
+      if (pixels[i + 3] !== 255 || !near) continue;
+      left = Math.min(left, x);
+      top = Math.min(top, y);
+      right = Math.max(right, x + 1);
+      bottom = Math.max(bottom, y + 1);
+    }
+  }
+  const furAt = new DOMRect(
+    drawn.left + left / scale,
+    drawn.top + top / scale,
+    (right - left) / scale,
+    (bottom - top) / scale,
+  );
+  const slack = button.width * furSlack;
+  if (
+    Math.max(
+      Math.abs(furAt.left - button.left),
+      Math.abs(furAt.top - button.top),
+      Math.abs(furAt.right - button.right),
+      Math.abs(furAt.bottom - button.bottom),
+    ) > slack
+  ) {
+    problems.push(
+      `The fuzzball's button, ${said(button)}, lies off the fuzzball, whose fur is ${said(furAt)}.`,
+    );
+  }
+  return problems;
+}
+
+/**
+ * Keeps a game where the game keeps one, and says which shelf it shows for
+ * the inspection to read, in the page before its own scripts; and has a
+ * canvas drawn with WebGL keep what it drew, as the inspection reads the
+ * stage's pixels after the frame. It is sent as its source, so it uses
+ * nothing from this module.
+ *
+ * @param {Readonly<Record<string, string>>} stored Each entry storage keeps
+ *   of the game, by its key, none for a new player's.
+ * @param {Shelf} shelf
+ */
+export function takeUp(stored, shelf) {
+  for (const [key, value] of Object.entries(stored)) {
+    localStorage.setItem(key, value);
+  }
+  Reflect.set(window, "keptShelf", shelf);
+  const { getContext } = HTMLCanvasElement.prototype;
+  /**
+   * Returns a canvas's context, a WebGL one keeping what it drew.
+   *
+   * @this {HTMLCanvasElement}
+   * @param {string} type
+   * @param {unknown} [options]
+   * @returns {RenderingContext | null}
+   */
+  function keeping(type, options) {
+    const kept =
+      type === "webgl" || type === "webgl2"
+        ? {
+            ...(typeof options === "object" ? options : {}),
+            preserveDrawingBuffer: true,
+          }
+        : options;
+    return getContext.call(this, type, kept);
+  }
+  Reflect.set(HTMLCanvasElement.prototype, "getContext", keeping);
+}
+
+/**
+ * Returns the problems a pass found, each shape named for the pass.
+ *
+ * @param {LayoutProblem[]} problems
+ * @param {string} pass
+ * @returns {LayoutProblem[]}
+ */
+function namedFor(problems, pass) {
+  return problems.map(({ shape, problem }) => ({
+    shape: `${shape}, ${pass}`,
+    problem,
+  }));
+}
+
+/**
+ * Checks the layout at each shape and turn as a new player's game begins,
+ * and beside them again over the dressed fuzzball kept, and returns what is
+ * wrong, the second pass's shapes named for it. It keeps the game first,
+ * so one that can't be kept fails the check before Chrome opens a page.
+ *
+ * @param {DevToolsConnection} devtools
+ * @param {string} url
+ * @returns {Promise<LayoutProblem[]>}
+ */
+async function checkEach(devtools, url) {
+  const dressed = storedGame(await loadKeptGame(), DRESSED);
+  /**
+   * Returns the check of a page that takes up what storage keeps.
+   *
+   * @param {Readonly<Record<string, string>>} stored
+   * @param {Shelf} shelf
+   * @returns {LayoutCheck<Parameters<typeof takeUp>>}
+   */
+  const takingUp = (stored, shelf) => ({
+    url,
+    ready: PHASER_CANVAS_READY,
+    readyTimeoutMs: READY_TIMEOUT_MS,
+    inspect: inspectPage,
+    before: { run: takeUp, args: [stored, shelf] },
+  });
+  /**
+   * Returns what is wrong at each shape and through each turn.
+   *
+   * @param {LayoutCheck<Parameters<typeof takeUp>>} check
+   * @returns {Promise<LayoutProblem[]>}
+   */
+  const everywhere = async (check) =>
+    (
+      await whenAllSettle([
+        checkShapes(devtools, check, LAYOUT_SHAPES),
+        checkTurns(devtools, check, LAYOUT_TURNS),
+      ])
+    ).flat();
+  const [begun, kept] = await whenAllSettle([
+    everywhere(takingUp({}, { tab: "Hats", swatches: false })),
+    everywhere(takingUp(dressed, { tab: "Clingers", swatches: true })),
+  ]);
+  return [...begun, ...namedFor(kept, "dressed")];
+}
+
+/**
+ * What checks the layout: the stage, the fuzzball's button and the
+ * shelves at each shape and turn, as a new player's game begins and over a
+ * dressed fuzzball kept.
+ *
+ * @type {LayoutScript}
+ */
+const LAYOUT_SCRIPT = {
+  game: "Liana's House of Loom",
+  root: ROOT,
+  check: checkEach,
+  holds: `at each shape and turn, as a game begins and dressed: ${[...LAYOUT_SHAPES, ...LAYOUT_TURNS].map(({ name }) => name).join(", ")}`,
+};
+
+/**
+ * Checks the layout of the build in `dist/` as a command line asks, or
+ * prints its usage, and returns the code to exit with: 0 where it holds, 1
+ * where it doesn't, or 2 for a command line it can't read, before Chrome
+ * starts. It throws where it can't check at all, as for no build.
+ *
+ * @param {readonly string[]} args
+ * @param {Omit<LayoutScriptOptions, "args">} [options] What runs Chrome and
+ *   where it prints, where a spec stands in for them.
+ * @returns {Promise<number>}
+ */
+export function checkLayout(args, options = {}) {
+  return runLayoutScript(LAYOUT_SCRIPT, { ...options, args });
+}
+
+if (import.meta.main) {
+  process.exitCode = await checkLayout(process.argv.slice(2));
+}
