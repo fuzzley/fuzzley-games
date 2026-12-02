@@ -18,6 +18,7 @@ import {
   stroke,
 } from "../kit";
 import { along, crescent } from "./shell_kit";
+import { ROOM_VIEWS } from "./views";
 
 /** The path of a paper bat about its own middle, 46 units from tip to tip. */
 const BAT =
@@ -26,7 +27,7 @@ const BAT =
 /** The things that hang from the ceiling, by their ids, in the order the shelf shows them. */
 export const ABOVE_ART = {
   pendant: {
-    view: [0, -159, 45],
+    view: ROOM_VIEWS.pendant,
     draw: (c, p) => [
       ...stroke("M0,-200 V-166", p.felt.taupe, 2.6),
       ...disc(0, -126, 9, p.spark),
@@ -39,7 +40,7 @@ export const ABOVE_ART = {
     ],
   },
   paperLantern: {
-    view: [0, -159, 45],
+    view: ROOM_VIEWS.paperLantern,
     draw: (c, p) => [
       ...stroke("M0,-200 V-186", p.felt.taupe, 2.6),
       ...stroke("M0,-128 V-119", c.dark, 4.4),
@@ -55,7 +56,7 @@ export const ABOVE_ART = {
     ],
   },
   starMobile: {
-    view: [0, -160, 55],
+    view: ROOM_VIEWS.starMobile,
     draw: (c, p) => [
       ...stroke(
         "M0,-200 V-187 M-42,-182 V-170 M-21,-185.5 V-140 M0,-187 V-162 M21,-185.5 V-136 M42,-182 V-168",
@@ -71,7 +72,7 @@ export const ABOVE_ART = {
     ],
   },
   hangingPlant: {
-    view: [0, -159, 47],
+    view: ROOM_VIEWS.hangingPlant,
     draw: (c, p) => [
       ...stroke(
         "M0,-200 V-188 L-24,-152 M0,-188 L24,-152 M0,-188 V-152",
@@ -97,7 +98,7 @@ export const ABOVE_ART = {
     ],
   },
   flags: {
-    view: [0, -170, 67],
+    view: ROOM_VIEWS.flags,
     draw: (c, p) => [
       ...stroke("M-62,-200 Q0,-144 62,-200", p.felt.taupe, 2.4),
       ...[0, 1, 2, 3, 4].flatMap((i) => {
@@ -119,7 +120,7 @@ export const ABOVE_ART = {
     ],
   },
   chandelier: {
-    view: [0, -160, 55],
+    view: ROOM_VIEWS.chandelier,
     draw: (c, p) => [
       ...stitch("M0,-200 V-186", c.dark, 3, "3 5"),
       ...stroke(
@@ -140,7 +141,7 @@ export const ABOVE_ART = {
     ],
   },
   paperBats: {
-    view: [0, -161, 63],
+    view: ROOM_VIEWS.paperBats,
     draw: (c, p) => [
       ...stroke(
         "M-38,-200 V-178 M0,-200 V-142 M38,-200 V-170",

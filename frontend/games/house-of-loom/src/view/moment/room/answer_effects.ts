@@ -17,10 +17,10 @@ import {
   type RoomThing,
 } from "../../../rules/catalog/room_things";
 import type { View } from "../../art/drawing";
+import { ROOM_VIEWS } from "../../art/room/views";
 import { eased } from "../easing";
 import type { FeelTuning } from "../feel";
 import type { Effect } from "../moment";
-import { ROOM_VIEWS } from "./views";
 
 /** Describes what flies from a room thing as it answers a tap, as a moment spawns it. */
 export type Flying = Extract<Effect, { readonly kind: AnswerEffect }>;

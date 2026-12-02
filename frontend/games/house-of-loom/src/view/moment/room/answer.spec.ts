@@ -7,6 +7,7 @@ import {
 import type { SpotId } from "../../../rules/catalog/spots";
 import { answerOf } from "../../../testing/rooms";
 import { tapIn } from "../../../testing/taps";
+import { ROOM_VIEWS } from "../../art/room/views";
 import { FEEL, type FeelTuning } from "../feel";
 import type { Moment, MomentFrame } from "../moment";
 import { frameFor, sampleAt } from "../sample";
@@ -16,7 +17,6 @@ import {
   answerMs,
   answeredAtOnce,
 } from "./answer";
-import { ROOM_VIEWS } from "./views";
 
 /** The parlor as a game finds it, a thing in every spot. */
 const PARLOR = ROOMS.parlor.decor;

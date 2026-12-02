@@ -23,6 +23,7 @@ import {
   stroke,
 } from "../kit";
 import { shadow, soccerBall, soft, yarn } from "./floor_kit";
+import { ROOM_VIEWS } from "./views";
 
 /** Returns a leaf that grows from a place, straight up before it is turned some degrees clockwise. */
 function leaf(
@@ -56,7 +57,7 @@ function pot(p: ArtPalette, cx: number): Art {
 /** The corner pieces, by their ids, in the order the shelf shows them. */
 export const CORNER_ART = {
   floorLamp: {
-    view: [148, 82, 78],
+    view: ROOM_VIEWS.floorLamp,
     draw: (c, p) => [
       ...shadow(p, 148, 28),
       ...box(145.5, 50, 5, 98, 2.5, p.felt.steel),
@@ -70,7 +71,7 @@ export const CORNER_ART = {
     ],
   },
   plant: {
-    view: [148, 88, 70],
+    view: ROOM_VIEWS.plant,
     draw: (c, p) => [
       ...shadow(p, 148, 30),
       ...leaf(148, 114, 58, 15, -52, c.dark),
@@ -84,7 +85,7 @@ export const CORNER_ART = {
     ],
   },
   yarnBasket: {
-    view: [148, 112, 52],
+    view: ROOM_VIEWS.yarnBasket,
     draw: (c, p) => [
       ...shadow(p, 148, 40),
       ...yarn(132, 97, 16, c.main, c.dark),
@@ -101,7 +102,7 @@ export const CORNER_ART = {
     ],
   },
   vase: {
-    view: [148, 90, 68],
+    view: ROOM_VIEWS.vase,
     draw: (c, p) => [
       ...shadow(p, 148, 28),
       ...stroke(
@@ -121,7 +122,7 @@ export const CORNER_ART = {
     ],
   },
   cactus: {
-    view: [148, 92, 68],
+    view: ROOM_VIEWS.cactus,
     draw: (c, p) => [
       ...shadow(p, 148, 30),
       ...stroke("M140,92 H123 V70 M156,100 H175 V64", c.main, 13),
@@ -132,7 +133,7 @@ export const CORNER_ART = {
     ],
   },
   telescope: {
-    view: [148, 85, 76],
+    view: ROOM_VIEWS.telescope,
     draw: (c, p) => [
       ...shadow(p, 148, 34),
       ...stroke(
@@ -150,7 +151,7 @@ export const CORNER_ART = {
     ],
   },
   jackLantern: {
-    view: [148, 116, 54],
+    view: ROOM_VIEWS.jackLantern,
     draw: (c, p) => [
       ...shadow(p, 148, 44),
       ...stroke("M148,98 C147,90 150,84 157,82", p.felt.leaf, 7),
@@ -165,7 +166,7 @@ export const CORNER_ART = {
     ],
   },
   ballBin: {
-    view: [148, 104, 56],
+    view: ROOM_VIEWS.ballBin,
     draw: (c, p) => [
       ...shadow(p, 148, 40),
       ...disc(148, 74, 12, p.dyes.lime.main),
@@ -183,7 +184,7 @@ export const CORNER_ART = {
     ],
   },
   rockingHorse: {
-    view: [148, 104, 56],
+    view: ROOM_VIEWS.rockingHorse,
     draw: (c, p) => [
       ...shadow(p, 148, 42),
       ...stroke("M108,136 Q148,166 188,136", p.felt.red, 7),

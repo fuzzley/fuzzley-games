@@ -21,6 +21,7 @@ import {
   stroke,
 } from "../kit";
 import { FLOOR_LINE } from "./plan";
+import { ROOM_VIEWS } from "./views";
 
 /** Returns a floor from the wall's foot to the room's near edge, with a pattern on it. */
 function floor(fill: number, pattern: Art = []): Art {
@@ -30,7 +31,7 @@ function floor(fill: number, pattern: Art = []): Art {
 /** The floors, by their ids, in the order the shelf shows them. */
 export const FLOOR_ART = {
   boards: {
-    view: [0, 145, 55],
+    view: ROOM_VIEWS.boards,
     draw: (c, p) => {
       const t = quiet(c, p, GROUND);
       return floor(t.base, [
@@ -47,7 +48,7 @@ export const FLOOR_ART = {
     },
   },
   checkers: {
-    view: [0, 145, 55],
+    view: ROOM_VIEWS.checkers,
     draw: (c, p) => {
       const t = quiet(c, p, GROUND);
       const side = 400 / 14;
@@ -64,7 +65,7 @@ export const FLOOR_ART = {
     },
   },
   carpet: {
-    view: [0, 145, 55],
+    view: ROOM_VIEWS.carpet,
     draw: (c, p) => {
       const t = quiet(c, p, GROUND);
       const rand = seeded(23);
@@ -87,7 +88,7 @@ export const FLOOR_ART = {
     },
   },
   mat: {
-    view: [0, 145, 55],
+    view: ROOM_VIEWS.mat,
     draw: (c, p) => {
       const t = quiet(c, p, GROUND);
       const rows = (odd: number): string =>

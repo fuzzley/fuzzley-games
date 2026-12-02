@@ -1,13 +1,14 @@
 // Where each room thing's picture lies in a room, as the house's art draws
-// it: the middle of its view and half its width, in a room's units. A
-// moment places what flies from a thing that answers by it, and turns the
-// eyes toward it, without loading the house's drawings, which the shell
-// and the scene load apart as a room first shows.
+// it: the middle of its view and half its width, in a room's units. Each
+// drawing takes its view from here, and a moment places what flies from a
+// thing that answers by it, and turns the eyes toward it, without loading
+// the drawings, which the shell and the scene load apart as a room first
+// shows.
 
 import type { RoomThingId } from "../../../rules/catalog/room_things";
-import type { View } from "../../art/drawing";
+import type { View } from "../drawing";
 
-/** The view each room thing's picture is drawn in, as ROOM_ART draws it, by its id in the catalog's order. */
+/** The view each room thing's picture is drawn in, by its id in the catalog's order. */
 export const ROOM_VIEWS = {
   paint: [0, 8, 84],
   stripes: [0, 8, 84],

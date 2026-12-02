@@ -26,6 +26,7 @@ import {
   stroke,
 } from "../kit";
 import { along, crescent } from "./shell_kit";
+import { ROOM_VIEWS } from "./views";
 
 /** Returns a ball of yarn: a disc with 3 strands wound across it in another color, the winding turned some degrees. */
 function yarnBall(
@@ -52,7 +53,7 @@ function yarnBall(
 /** The things that hang on the wall, by their ids, in the order the shelf shows them. */
 export const HANGING_ART = {
   tapestry: {
-    view: [110, -110, 52],
+    view: ROOM_VIEWS.tapestry,
     draw: (c, p) => {
       let fringe = "";
       for (let x = 74; x < 148; x += 8) fringe += `M${String(x)},-80 V-65 `;
@@ -73,7 +74,7 @@ export const HANGING_ART = {
     },
   },
   portrait: {
-    view: [110, -106, 54],
+    view: ROOM_VIEWS.portrait,
     // A Violet portrait shows a Teal fuzzball and any other a Violet one, as
     // the design's does; a dye is told by its main color, since a drawing is
     // handed its colors and not its id.
@@ -96,7 +97,7 @@ export const HANGING_ART = {
     ],
   },
   clock: {
-    view: [110, -106, 50],
+    view: ROOM_VIEWS.clock,
     draw: (c, p) => {
       const marks = (hours: readonly number[]): string =>
         hours
@@ -122,7 +123,7 @@ export const HANGING_ART = {
     },
   },
   yarnShelf: {
-    view: [111, -105, 57],
+    view: ROOM_VIEWS.yarnShelf,
     draw: (c, p) => [
       ...shape(
         "M70,-83 L86,-83 L70,-67 Z M150,-83 L134,-83 L150,-67 Z",
@@ -140,7 +141,7 @@ export const HANGING_ART = {
     ],
   },
   bunting: {
-    view: [112, -122, 60],
+    view: ROOM_VIEWS.bunting,
     draw: (c, p) => [
       ...stroke("M60,-148 Q112,-104 164,-148", p.felt.taupe, 2.4),
       ...[c.main, c.light, c.dark, c.light, c.main].flatMap((fill, i) => {
@@ -156,7 +157,7 @@ export const HANGING_ART = {
     ],
   },
   mirror: {
-    view: [110, -105, 56],
+    view: ROOM_VIEWS.mirror,
     draw: (c, p) => [
       ...pom(110, -148, 9, c.light, 7),
       ...disc(110, -59, 4.5, c.light),
@@ -179,7 +180,7 @@ export const HANGING_ART = {
     ],
   },
   cobweb: {
-    view: [106, -108, 55],
+    view: ROOM_VIEWS.cobweb,
     draw: (c, p) => {
       const reach = [48, 54, 52, 50, 46, 52, 54, 50].map((r) => r * 0.88);
       const at = (i: number, share: number): readonly [number, number] => {
@@ -216,7 +217,7 @@ export const HANGING_ART = {
     },
   },
   pennant: {
-    view: [113, -108, 56],
+    view: ROOM_VIEWS.pennant,
     draw: (c, p) => [
       ...shape("M63,-152 L164,-128 L63,-104 Z", c.main, {
         stroke: { color: c.main, width: 4 },
@@ -231,7 +232,7 @@ export const HANGING_ART = {
     ],
   },
   starMap: {
-    view: [110, -108, 54],
+    view: ROOM_VIEWS.starMap,
     draw: (c, p) => [
       ...box(64, -150, 92, 84, 3, mix(c.main, p.eye, 0.6)),
       ...stitch(

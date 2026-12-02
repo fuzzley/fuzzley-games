@@ -22,6 +22,7 @@ import {
   stroke,
 } from "../kit";
 import { crescent } from "./shell_kit";
+import { ROOM_VIEWS } from "./views";
 
 /** Describes the colors a window looks out on. */
 interface Outside {
@@ -93,7 +94,7 @@ function outlook(
 /** The windows, by their ids, in the order the shelf shows them. */
 export const WINDOW_ART = {
   squareWindow: {
-    view: [-108, -98, 64],
+    view: ROOM_VIEWS.squareWindow,
     draw: (c, p) => {
       const at = (side: number, out: number): string =>
         String(r1(-108 + side * out));
@@ -125,7 +126,7 @@ export const WINDOW_ART = {
     },
   },
   roundWindow: {
-    view: [-108, -98, 62],
+    view: ROOM_VIEWS.roundWindow,
     draw: (c, p) => {
       const out = outside(p);
       return [
@@ -148,7 +149,7 @@ export const WINDOW_ART = {
     },
   },
   archedWindow: {
-    view: [-108, -95, 59],
+    view: ROOM_VIEWS.archedWindow,
     draw: (c, p) => [
       ...shape("M-150,-46 V-108 A42,42 0 0 1 -66,-108 V-46 Z", c.main),
       ...shape("M-141,-54 V-108 A33,33 0 0 1 -75,-108 V-54 Z", outside(p).sky),
@@ -167,7 +168,7 @@ export const WINDOW_ART = {
     ],
   },
   shutters: {
-    view: [-108, -98, 66],
+    view: ROOM_VIEWS.shutters,
     draw: (c, p) => {
       let slats = "";
       for (let y = -139; y < -60; y += 13) {
@@ -186,7 +187,7 @@ export const WINDOW_ART = {
     },
   },
   moonWindow: {
-    view: [-108, -98, 60],
+    view: ROOM_VIEWS.moonWindow,
     draw: (c, p) => {
       const { sky, moon } = MOON_NIGHT[p.mode];
       return [
@@ -207,7 +208,7 @@ export const WINDOW_ART = {
     },
   },
   windowBox: {
-    view: [-108, -98, 61],
+    view: ROOM_VIEWS.windowBox,
     draw: (c, p) => {
       const leaf = mix(p.felt.leaf, p.felt.night, 0.34);
       return [

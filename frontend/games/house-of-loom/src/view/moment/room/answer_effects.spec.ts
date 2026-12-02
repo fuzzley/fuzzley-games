@@ -1,5 +1,6 @@
 import { itemAt } from "@fz/core/records";
 import type { View } from "../../art/drawing";
+import { ROOM_VIEWS } from "../../art/room/views";
 import type { AnswerEffect } from "../../../rules/catalog/room_things";
 import { ANSWERING_THINGS } from "../../../testing/rooms";
 import { FEEL } from "../feel";
@@ -12,7 +13,6 @@ import {
   sampleFlying,
   starRecord,
 } from "./answer_effects";
-import { ROOM_VIEWS } from "./views";
 
 /** A room thing's picture whose middle lies off the room's, half of it 100 across, so a share of it reads as a hundredth. */
 const PICTURE: View = [10, 20, 100];

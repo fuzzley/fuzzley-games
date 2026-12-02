@@ -21,11 +21,12 @@ import {
   stroke,
 } from "../kit";
 import { shadow, soccerBall, soft, yarn } from "./floor_kit";
+import { ROOM_VIEWS } from "./views";
 
 /** The furniture, by its ids, in the order the shelf shows it. */
 export const FURNITURE_ART = {
   sofa: {
-    view: [-134, 110, 70],
+    view: ROOM_VIEWS.sofa,
     draw: (c, p) => [
       ...shadow(p, -134, 66),
       ...box(-186, 142, 10, 12, 3, p.felt.wood),
@@ -41,7 +42,7 @@ export const FURNITURE_ART = {
     ],
   },
   bed: {
-    view: [-134, 98, 70],
+    view: ROOM_VIEWS.bed,
     draw: (c, p) => [
       ...shadow(p, -134, 66),
       ...box(-197, 44, 19, 110, 9.5, p.felt.wood),
@@ -61,7 +62,7 @@ export const FURNITURE_ART = {
     ],
   },
   loom: {
-    view: [-134, 60, 100],
+    view: ROOM_VIEWS.loom,
     draw: (c, p) => {
       const wood = p.felt.wood;
       const deep = mix(wood, p.felt.night, 0.3);
@@ -94,7 +95,7 @@ export const FURNITURE_ART = {
     },
   },
   stove: {
-    view: [-134, 90, 72],
+    view: ROOM_VIEWS.stove,
     draw: (c, p) => [
       ...shadow(p, -134, 60),
       ...box(-178, 142, 12, 12, 4, p.felt.night),
@@ -118,7 +119,7 @@ export const FURNITURE_ART = {
     ],
   },
   tub: {
-    view: [-134, 104, 70],
+    view: ROOM_VIEWS.tub,
     draw: (c, p) => {
       const foam = mix(p.felt.glass, p.felt.white, 0.55);
       return [
@@ -151,7 +152,7 @@ export const FURNITURE_ART = {
     },
   },
   bookshelf: {
-    view: [-134, 60, 100],
+    view: ROOM_VIEWS.bookshelf,
     draw: (c, p) => {
       const rand = seeded(5);
       const inks = [
@@ -201,7 +202,7 @@ export const FURNITURE_ART = {
     },
   },
   teaTable: {
-    view: [-134, 106, 66],
+    view: ROOM_VIEWS.teaTable,
     draw: (c, p) => [
       ...shadow(p, -134, 40),
       ...box(-140, 114, 12, 34, 0, p.felt.wood),
@@ -222,7 +223,7 @@ export const FURNITURE_ART = {
     ],
   },
   toyChest: {
-    view: [-134, 102, 68],
+    view: ROOM_VIEWS.toyChest,
     draw: (c, p) => [
       ...shadow(p, -134, 62),
       ...soft("M-186,104 L-182,56 H-86 L-82,104 Z", c.main, 8),
@@ -240,7 +241,7 @@ export const FURNITURE_ART = {
     ],
   },
   wardrobe: {
-    view: [-134, 60, 100],
+    view: ROOM_VIEWS.wardrobe,
     draw: (c, p) => [
       ...shadow(p, -134, 56),
       ...group("rotate(2.5 -134 152)", [
@@ -266,7 +267,7 @@ export const FURNITURE_ART = {
     ],
   },
   goal: {
-    view: [-134, 106, 70],
+    view: ROOM_VIEWS.goal,
     draw: (c, p) => {
       let net = "";
       for (let x = -176; x <= -92; x += 14) net += `M${x},72 V150 `;
@@ -280,7 +281,7 @@ export const FURNITURE_ART = {
     },
   },
   deckChair: {
-    view: [-132, 96, 68],
+    view: ROOM_VIEWS.deckChair,
     draw: (c, p) => {
       /** Returns a place along the sling, and the step from its middle to its edge. */
       const along = (

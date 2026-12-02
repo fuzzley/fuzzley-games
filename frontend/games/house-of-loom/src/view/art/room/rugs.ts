@@ -22,6 +22,7 @@ import {
   stroke,
 } from "../kit";
 import { soft } from "./floor_kit";
+import { ROOM_VIEWS } from "./views";
 
 /** Returns the path of an oval, for a row of stitches to follow. */
 function ring(cx: number, cy: number, rx: number, ry: number): string {
@@ -62,7 +63,7 @@ function patch(from: number, to: number, far = 0, near = 1): string {
 /** The rugs, by their ids, in the order the shelf shows them. */
 export const RUG_ART = {
   roundRug: {
-    view: [0, 154, 134],
+    view: ROOM_VIEWS.roundRug,
     draw: (c) => [
       ...mat(c, 120, 30),
       ...oval(0, 154, 94, 22.5, c.light),
@@ -71,7 +72,7 @@ export const RUG_ART = {
     ],
   },
   braided: {
-    view: [0, 154, 134],
+    view: ROOM_VIEWS.braided,
     draw: (c, p) =>
       (
         [
@@ -91,7 +92,7 @@ export const RUG_ART = {
       }),
   },
   runner: {
-    view: [0, 154, 134],
+    view: ROOM_VIEWS.runner,
     draw: (c, p) => {
       let light = "";
       let dark = "";
@@ -112,7 +113,7 @@ export const RUG_ART = {
     },
   },
   starRug: {
-    view: [0, 154, 134],
+    view: ROOM_VIEWS.starRug,
     draw: (c, p) => [
       ...mat(c, 124, 32),
       ...oval(0, 154, 111, 27.5, p.felt.night),
@@ -126,7 +127,7 @@ export const RUG_ART = {
     ],
   },
   flowerRug: {
-    view: [0, 154, 134],
+    view: ROOM_VIEWS.flowerRug,
     draw: (c, p) => {
       const petals: Art[] = [];
       for (let i = 0; i < 8; i++) {
@@ -143,7 +144,7 @@ export const RUG_ART = {
     },
   },
   patchwork: {
-    view: [0, 154, 134],
+    view: ROOM_VIEWS.patchwork,
     draw: (c, p) => {
       const fills = [c.main, p.felt.cream, c.dark, c.light];
       const order = [0, 1, 2, 3, 0, 1, 3, 2, 0, 1, 2, 3];
@@ -168,7 +169,7 @@ export const RUG_ART = {
     },
   },
   shag: {
-    view: [0, 154, 134],
+    view: ROOM_VIEWS.shag,
     draw: (c) => {
       const rand = seeded(11);
       let tufts = "";

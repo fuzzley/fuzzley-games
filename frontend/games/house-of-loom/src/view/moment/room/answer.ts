@@ -11,11 +11,11 @@ import { clamp } from "@fz/core/math";
 import { wobbleAt } from "@fz/core/motion";
 import type { Answer, AnswerMove } from "../../../rules/catalog/room_things";
 import type { Change } from "../../../rules/game/change";
+import { ROOM_VIEWS } from "../../art/room/views";
+import type { SoundName } from "../../sounds/sounds";
 import { MomentDraft, type StageAtTap, type TrackDraft } from "../build";
 import type { FeelTuning } from "../feel";
 import type { Moment, Pivot } from "../moment";
-import type { SoundName } from "../../sounds/sounds";
-import { ROOM_VIEWS } from "./views";
 
 /** Describes a room thing answering a tap, the change that plays as an answer. */
 export type Answered = Extract<Change, { readonly kind: "answer" }>;

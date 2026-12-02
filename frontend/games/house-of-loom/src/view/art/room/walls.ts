@@ -21,6 +21,7 @@ import {
   stroke,
 } from "../kit";
 import { FLOOR_LINE } from "./plan";
+import { ROOM_VIEWS } from "./views";
 
 /** Returns a wall from the ceiling to the floor, a pattern on it and a baseboard along its foot. */
 function wall(t: Shades, pattern: Art = []): Art {
@@ -40,14 +41,14 @@ function wall(t: Shades, pattern: Art = []): Art {
 /** The walls, by their ids, in the order the shelf shows them. */
 export const WALLS_ART = {
   paint: {
-    view: [0, 8, 84],
+    view: ROOM_VIEWS.paint,
     draw: (c, p) => {
       const t = quiet(c, p, WALL);
       return wall(t, stitch("M-194,-176 L194,-176", t.low, 2, "6 7"));
     },
   },
   stripes: {
-    view: [0, 8, 84],
+    view: ROOM_VIEWS.stripes,
     draw: (c, p) => {
       const t = quiet(c, p, WALL);
       let d = "";
@@ -58,7 +59,7 @@ export const WALLS_ART = {
     },
   },
   dots: {
-    view: [0, 8, 84],
+    view: ROOM_VIEWS.dots,
     draw: (c, p) => {
       const t = quiet(c, p, WALL);
       let d = "";
@@ -71,7 +72,7 @@ export const WALLS_ART = {
     },
   },
   panels: {
-    view: [0, 8, 84],
+    view: ROOM_VIEWS.panels,
     draw: (c, p) => {
       const t = quiet(c, p, WALL);
       const boards: Art[] = [];
@@ -88,7 +89,7 @@ export const WALLS_ART = {
     },
   },
   woven: {
-    view: [0, 8, 84],
+    view: ROOM_VIEWS.woven,
     draw: (c, p) => {
       const t = quiet(c, p, WALL);
       // A strand is one dashed line, a dash and a gap to every 2 cells, and
@@ -116,7 +117,7 @@ export const WALLS_ART = {
     },
   },
   starsWall: {
-    view: [0, 8, 84],
+    view: ROOM_VIEWS.starsWall,
     draw: (c, p) => {
       const t = quiet(c, p, WALL);
       const rand = seeded(41);
@@ -140,7 +141,7 @@ export const WALLS_ART = {
     },
   },
   tilesWall: {
-    view: [0, 8, 84],
+    view: ROOM_VIEWS.tilesWall,
     draw: (c, p) => {
       const t = quiet(c, p, WALL);
       const rand = seeded(9);
