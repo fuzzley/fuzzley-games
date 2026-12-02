@@ -5,6 +5,7 @@ import {
   designFiles,
   designModule,
   designPart,
+  designSeeded,
   designSounds,
   designView,
   designVisit,
@@ -152,5 +153,16 @@ describe("designCall", () => {
     await expect(designCall("art/doll.mjs", "RADIUS")).rejects.toThrow(
       TypeError,
     );
+  });
+});
+
+describe("designSeeded", () => {
+  it("draws the design's seeded numbers for a seed, each from 0 up to 1", async () => {
+    const random = await designSeeded(1017);
+
+    expect([random(), random()]).toEqual([
+      261839622 / 2 ** 32,
+      4220421659 / 2 ** 32,
+    ]);
   });
 });

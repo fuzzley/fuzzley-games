@@ -183,3 +183,28 @@ export function isFunction(
 ): value is (...args: unknown[]) => unknown {
   return typeof value === "function";
 }
+
+/**
+ * Returns the design's own seeded numbers for a seed, from `seeded()` in
+ * art/kit.mjs, which its sketch draws its looks and rooms from at random.
+ *
+ * @throws {TypeError} Where `seeded()` returns no function, or a draw is no
+ *   number.
+ */
+export async function designSeeded(seed: number): Promise<() => number> {
+  const random = await designCall("art/kit.mjs", "seeded", seed);
+  if (!isFunction(random)) {
+    throw new TypeError(
+      "docs/fuzz-dress-up/art/kit.mjs's seeded() returns no function.",
+    );
+  }
+  return () => {
+    const next = random();
+    if (typeof next !== "number") {
+      throw new TypeError(
+        "docs/fuzz-dress-up/art/kit.mjs's seeded() drew no number.",
+      );
+    }
+    return next;
+  };
+}
