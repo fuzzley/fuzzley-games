@@ -1,10 +1,12 @@
 @use "@fz/style" as fz;
 
-// Two custom properties a game sets around the shelf: --fz-shelf-shadow, a
-// shadow under each tile and the open tab and part, as a raised edge
+// Three custom properties a game sets around the shelf: --fz-shelf-shadow,
+// a shadow under each tile and the open tab and part, as a raised edge
 // (never `none`, which would take a worn tile's ring with it: left unset,
-// there is no shadow), and --fz-shelf-word-size, the size of a tab's word,
-// smaller where a layout leaves the tabs narrow.
+// there is no shadow); --fz-shelf-word-size, the size of a tab's word,
+// smaller where a layout leaves the tabs narrow; and --fz-shelf-gap, the
+// gap over the tiles and under the parts, half of it under the tabs and
+// over the arrows, smaller where a layout leaves the shelf short.
 :host {
   display: block;
 }
@@ -68,13 +70,13 @@
 }
 
 .panel {
-  margin-top: var(--fz-space-1);
+  margin-top: calc(var(--fz-shelf-gap, var(--fz-space-2)) / 2);
 }
 
 // The open tab's parts, side by side in a well, the open one raised.
 .parts {
   display: flex;
-  margin-bottom: var(--fz-space-2);
+  margin-bottom: var(--fz-shelf-gap, var(--fz-space-2));
   padding: 2px;
   border: 1px solid var(--fz-edge-2);
   border-radius: var(--fz-radius-pill);
@@ -114,7 +116,7 @@
 .tiles {
   display: grid;
   gap: var(--fz-space-2);
-  margin-top: var(--fz-space-2);
+  margin-top: var(--fz-shelf-gap, var(--fz-space-2));
 }
 
 .row {
@@ -304,7 +306,7 @@
   gap: var(--fz-space-1);
   align-items: center;
   justify-content: center;
-  margin-top: var(--fz-space-1);
+  margin-top: calc(var(--fz-shelf-gap, var(--fz-space-2)) / 2);
 }
 
 .arrow {
