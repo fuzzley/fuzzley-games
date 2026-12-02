@@ -1,0 +1,343 @@
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { recordingPrinter } from "@fz/dev/script";
+import {
+  SR,
+  type Signal,
+  amplitudeAt,
+  mix,
+  osc,
+  spectrum,
+  wav,
+} from "@fz/dev/synth";
+import { designText } from "../src/testing/design_files";
+import { SOUND_NAMES } from "../src/view/sounds/sounds";
+import {
+  RECIPES,
+  type Recipe,
+  finished,
+  leveled,
+  run,
+} from "./build-sounds.mjs";
+
+/** Describes a sound by the measures the design's table gives it. */
+interface Measures {
+  readonly ms: number;
+  /** Its loudest sample, in dB below full scale. */
+  readonly peak: number;
+  /** Its level over its whole length, in dB below full scale. */
+  readonly rms: number;
+  /** The mean frequency of its power, in Hz. */
+  readonly centroid: number;
+  /** The share of its energy from 250 to 900 Hz, from 0 to 1. */
+  readonly mid: number;
+  /** The share of its energy above 6 kHz, from 0 to 1. */
+  readonly high: number;
+}
+
+/** A row of the design's table: a sound's name and its six measures. */
+const ROW =
+  /^\| ([\w-]+) +\| +(\d+) \| +(-?[\d.]+) \| +(-?[\d.]+) \| +(\d+) \| +([\d.]+)% \| +([\d.]+)% \|$/;
+
+/** Returns the sounds of the design's table, by name, from its text. */
+function designMeasures(table: string): ReadonlyMap<string, Measures> {
+  return new Map(
+    table.split("\n").flatMap((line) => {
+      const row = ROW.exec(line);
+      if (row === null) return [];
+      const [, name = "", ms, peak, rms, centroid, mid, high] = row;
+      return [
+        [
+          name,
+          {
+            ms: Number(ms),
+            peak: Number(peak),
+            rms: Number(rms),
+            centroid: Number(centroid),
+            mid: Number(mid) / 100,
+            high: Number(high) / 100,
+          },
+        ],
+      ];
+    }),
+  );
+}
+
+/** The design's measures of its sounds, by name, from its table. */
+const DESIGN = designMeasures(designText("sound/measures.md"));
+
+/** Returns an amplitude in dB. */
+function decibels(amplitude: number): number {
+  return 20 * Math.log10(amplitude);
+}
+
+/** Returns the sum of some numbers. */
+function sum(values: Iterable<number>): number {
+  let total = 0;
+  for (const value of values) total += value;
+  return total;
+}
+
+/**
+ * Returns a sound measured as the design's table measures one: its power
+ * read by one transform over its whole length, padded with silence to a
+ * power of two, so its numbers mean the same.
+ */
+function measuresOf(x: Signal): Measures {
+  const size = 2 ** Math.ceil(Math.log2(x.length));
+  const padded = new Float64Array(size);
+  padded.set(x);
+  const bins = [...spectrum(padded)]
+    .map((magnitude, bin) => ({ hz: (bin * SR) / size, power: magnitude ** 2 }))
+    .slice(1);
+  const total = sum(bins.map(({ power }) => power));
+  const shareWhere = (within: (hz: number) => boolean): number =>
+    sum(bins.filter(({ hz }) => within(hz)).map(({ power }) => power)) / total;
+  return {
+    ms: (x.length / SR) * 1000,
+    peak: decibels(x.reduce((most, v) => Math.max(most, Math.abs(v)), 0)),
+    rms: 10 * Math.log10(sum(x.map((v) => v ** 2)) / x.length),
+    centroid: sum(bins.map(({ hz, power }) => hz * power)) / total,
+    mid: shareWhere((hz) => hz >= 250 && hz <= 900),
+    high: shareWhere((hz) => hz > 6000),
+  };
+}
+
+/** Describes a recipe's sound, finished and measured, beside the design's measures of it. */
+interface Measured extends Measures {
+  readonly name: string;
+  readonly x: Signal;
+  readonly design: Measures;
+}
+
+/** Returns a recipe's sound, finished and measured, or throws for one the design has no measures of. */
+function measured(recipe: Recipe): Measured {
+  const design = DESIGN.get(recipe.name);
+  if (design === undefined) {
+    throw new Error(`The design measures no sound "${recipe.name}".`);
+  }
+  const x = finished(recipe);
+  return { name: recipe.name, x, ...measuresOf(x), design };
+}
+
+/** Every recipe's sound, finished and measured once for every case. */
+const MEASURED = RECIPES.map(measured);
+
+describe("the recipes", () => {
+  it("are named by the view's sounds, each once, in the view's order", () => {
+    const names = RECIPES.map(({ name }) => name);
+
+    expect(names).toEqual(SOUND_NAMES.filter((name) => names.includes(name)));
+  });
+});
+
+describe("each sound, held to the design's measures", () => {
+  it.each(MEASURED)(
+    "$name lasts as long as the design's, within 10%",
+    ({ ms, design }) => {
+      expect(Math.abs(ms / design.ms - 1)).toBeLessThanOrEqual(0.1);
+    },
+  );
+
+  it.each(MEASURED)(
+    "$name peaks at the design's peak, within 1 dB",
+    ({ peak, design }) => {
+      expect(Math.abs(peak - design.peak)).toBeLessThanOrEqual(1);
+    },
+  );
+
+  it.each(MEASURED)(
+    "$name sits at the design's level, within 1 dB",
+    ({ rms, design }) => {
+      expect(Math.abs(rms - design.rms)).toBeLessThanOrEqual(1);
+    },
+  );
+
+  it.each(MEASURED)(
+    "$name centers its energy where the design's does, within 15%",
+    ({ centroid, design }) => {
+      expect(Math.abs(centroid / design.centroid - 1)).toBeLessThanOrEqual(
+        0.15,
+      );
+    },
+  );
+
+  it.each(MEASURED)(
+    "$name keeps as much of its energy from 250 to 900 Hz as the design's, within 10 points",
+    ({ mid, design }) => {
+      expect(Math.abs(mid - design.mid)).toBeLessThanOrEqual(0.1);
+    },
+  );
+
+  it.each(MEASURED)(
+    "$name keeps under 3% of its energy above 6 kHz",
+    ({ high }) => {
+      expect(high).toBeLessThan(0.03);
+    },
+  );
+
+  it.each(MEASURED)(
+    "$name starts and ends at zero, and never peaks above -3 dBFS",
+    ({ x, peak }) => {
+      expect({
+        atZero: x[0] === 0 && x.at(-1) === 0,
+        over: peak > -3,
+      }).toEqual({ atZero: true, over: false });
+    },
+  );
+});
+
+describe("leveled", () => {
+  it("brings a sound to a level over its whole length where its peak stays under the one given", () => {
+    const x = leveled(osc("sine", 440, 0.1), -20, -3);
+
+    expect(measuresOf(x).rms).toBeCloseTo(-20, 6);
+  });
+
+  it("brings a sound no higher than the peak given, short of its level", () => {
+    const x = leveled(osc("sine", 440, 0.1), -3, -6);
+
+    expect(measuresOf(x).peak).toBeCloseTo(-6, 6);
+  });
+
+  it("throws for a sound that is silent", () => {
+    expect(() => leveled(new Float64Array(10), -20, -3)).toThrow(/silent/);
+  });
+});
+
+describe("finished", () => {
+  /** A steady tone of a second, off the middle, as loud at its end as at its start. */
+  const make = (): Signal => osc("sine", 1000, 1).map((v) => v + 0.5);
+
+  it("cuts a sound to its length, starting and ending at zero, at its level", () => {
+    const x = finished({ name: "tone", seconds: 0.3, rms: -20, make });
+
+    expect({
+      ms: measuresOf(x).ms,
+      atZero: x[0] === 0 && x.at(-1) === 0,
+      rms: measuresOf(x).rms,
+    }).toEqual({
+      ms: expect.closeTo(300, 6) as unknown,
+      atZero: true,
+      rms: expect.closeTo(-20, 6) as unknown,
+    });
+  });
+
+  it("brings no sound past the shared peak, of -3.5 dB, whatever its level", () => {
+    const x = finished({ name: "tone", seconds: 0.3, rms: 0, make });
+
+    expect(measuresOf(x).peak).toBeCloseTo(-3.5, 6);
+  });
+
+  it("hears a sound in more of the room as its recipe asks: its tail past a short tone more than twice as loud at twice the room's level", () => {
+    const tone = (): Signal => osc("sine", 600, 0.1);
+    const tailOf = (inRoom: Pick<Recipe, "room">): number => {
+      const x = finished({
+        name: "tone",
+        seconds: 0.3,
+        rms: -20,
+        make: tone,
+        ...inRoom,
+      });
+      const energy = (from: number): number =>
+        sum(x.subarray(from).map((v) => v ** 2));
+      return energy(Math.round(0.1 * SR)) / energy(0);
+    };
+
+    expect(tailOf({ room: 2 }) / tailOf({})).toBeGreaterThan(2);
+  });
+
+  it("cuts a sound's rumble gently, by 9 to 12 dB at 30 Hz, and its highs steeply, by 30 dB or more at 12 kHz", () => {
+    // Three tones as loud: under the rumble's cut, in the middle, and well
+    // over the highs' cut.
+    const tones = [30, 600, 12000];
+    const make = (): Signal => mix(tones.map((freq) => osc("sine", freq, 0.5)));
+
+    const x = finished({ name: "tones", seconds: 0.5, rms: -20, make });
+
+    const [rumble = 0, middle = 0, highs = 0] = tones.map((freq) =>
+      decibels(amplitudeAt(x, freq)),
+    );
+    expect({
+      rumbleCutBy9To12: middle - rumble >= 9 && middle - rumble <= 12,
+      highsCutBy30: middle - highs >= 30,
+    }).toEqual({ rumbleCutBy9To12: true, highsCutBy30: true });
+  });
+});
+
+/** A short, low tone, which a spec builds in place of the game's sounds. */
+const LOW: Recipe = {
+  name: "low",
+  seconds: 0.05,
+  rms: -20,
+  make: () => osc("sine", 500, 0.05),
+};
+
+/** A shorter, higher tone. */
+const HIGH: Recipe = {
+  name: "high",
+  seconds: 0.03,
+  rms: -24,
+  make: () => osc("sine", 700, 0.03),
+};
+
+describe("run", () => {
+  let wavFolder = "";
+
+  beforeEach(async () => {
+    wavFolder = await mkdtemp(join(tmpdir(), "house-of-loom-sounds-"));
+  });
+
+  afterEach(async () => {
+    await rm(wavFolder, { recursive: true, force: true });
+  });
+
+  /** Runs the build over the spec's tones, into its folder. */
+  async function build(args: readonly string[]) {
+    const printer = recordingPrinter();
+    const code = await run(args, {
+      ...printer,
+      recipes: [LOW, HIGH],
+      wavFolder,
+    });
+    return { code, out: printer.out, err: printer.err };
+  }
+
+  it("writes each sound, finished, as a WAV named for it", async () => {
+    const { code, out } = await build([]);
+
+    const high = await readFile(join(wavFolder, "high.wav"));
+    expect({
+      code,
+      out,
+      wavs: (await readdir(wavFolder)).sort(),
+      high: high.equals(wav(finished(HIGH))),
+    }).toEqual({
+      code: 0,
+      out: [`Wrote 2 sounds to ${wavFolder}.`],
+      wavs: ["high.wav", "low.wav"],
+      high: true,
+    });
+  });
+
+  it("prints the usage asked for and exits with 0, writing nothing", async () => {
+    const { code, out } = await build(["--help"]);
+
+    expect({
+      code,
+      usage: out.join("\n").startsWith("Usage: yarn build:sounds"),
+      wavs: await readdir(wavFolder),
+    }).toEqual({ code: 0, usage: true, wavs: [] });
+  });
+
+  it("prints what is wrong with a command line and the usage as an error, and exits with 2, writing nothing", async () => {
+    const { code, err } = await build(["--only", "tab"]);
+
+    expect({
+      code,
+      err: /^Unknown option '--only'[^]*\n\nUsage:/.test(err.join("\n")),
+      wavs: await readdir(wavFolder),
+    }).toEqual({ code: 2, err: true, wavs: [] });
+  });
+});
