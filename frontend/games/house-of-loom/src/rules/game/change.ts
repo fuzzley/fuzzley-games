@@ -156,6 +156,8 @@ export type Change =
   | { readonly kind: "shelf"; readonly part: Part | SpotId }
   /** The player gone to another kind of place, or another room. */
   | { readonly kind: "moved"; readonly from: Place; readonly to: Place }
+  /** The player back where the house card was opened, the card never shown. */
+  | { readonly kind: "unshown" }
   /** A tap that did nothing, and why. */
   | { readonly kind: "refused"; readonly refusal: Refusal }
   /** A visit begun, the fuzzball before it, where one was in play, hopping off first. */

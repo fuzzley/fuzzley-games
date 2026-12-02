@@ -37,9 +37,10 @@ interface Inked {
 /**
  * Draws the room that stands behind the fuzzball each frame, in the stage's
  * layer behind it, from the records the scene writes over: what the room
- * holds, and where the moment's records lay each of its things. Its images
- * are made as it is, two for each spot: the light its thing casts, then
- * the thing.
+ * holds, and where the moment's records lay each of its things.
+ *
+ * Its images are made as it is, two for each spot: the light its thing
+ * casts, then the thing.
  */
 export class RoomParts {
   /** Each spot's thing, back to front. */

@@ -276,6 +276,22 @@ describe("GameService", () => {
       );
     });
 
+    it.each([
+      ["the dressing room", gameBegun(NEW_HOUSE)],
+      ["a room", IN_PARLOR],
+    ])(
+      "sounds nothing as the player goes back to %s from a house card never shown, whose failure the page says",
+      async (_, opened) => {
+        const game = await gameIn();
+        game.takeUp(opened);
+        game.play({ kind: "house" });
+
+        game.play({ kind: "unshown" });
+
+        expect(game.aside()?.cues).toEqual([]);
+      },
+    );
+
     it("hands the stage no aside for a change that moves it", async () => {
       const game = await gameIn();
 

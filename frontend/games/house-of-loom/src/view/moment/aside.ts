@@ -10,13 +10,15 @@ import type { StageAtTap } from "./build";
 
 /**
  * Returns whether a change moves nothing on the stage, so the moment it
- * plays as is an aside: a shelf opened, a look kept, a full album's
- * refusal, or a move that leaves the stage showing what it showed.
+ * plays as is an aside: a shelf opened, a look kept, a house card never
+ * shown left, a full album's refusal, or a move that leaves the stage
+ * showing what it showed.
  */
 export function movesNothing(change: Change, { was, is }: StageAtTap): boolean {
   switch (change.kind) {
     case "shelf":
     case "kept":
+    case "unshown":
       return true;
     case "refused":
       return change.refusal.why === "albumFull";

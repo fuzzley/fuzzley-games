@@ -72,9 +72,10 @@ export class TilePicturesService {
   /**
    * Returns a room thing's tile's picture as an image's address, in the dye
    * the room shown shows it in, or undefined while the view's parts or the
-   * house's drawings load, which it asks for. Read in a reactive context,
-   * it is asked again as the palette or the room changes, or the drawings
-   * arrive.
+   * house's drawings load, which it asks for.
+   *
+   * Read in a reactive context, it is asked again as the palette or the
+   * room changes, or the drawings arrive.
    */
   readonly roomPictureOf = (id: RoomThingId): string | undefined => {
     const kit = this.views.kit();

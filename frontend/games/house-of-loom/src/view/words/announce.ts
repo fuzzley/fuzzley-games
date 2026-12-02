@@ -20,9 +20,11 @@ const ALL_AT_ONCE: Readonly<Record<AllAtOnce, string>> = {
 /**
  * Returns what the announcer says of a tap's change, or null for one it
  * says nothing of: a hold, which says its charge as it is let go, a let go
- * or a hop, which change nothing, and the changes whose words are still to
- * be written. A room changed at once says what it holds; a room's other
- * changes, and a move about the house, are `roomAnnouncement()`'s.
+ * or a hop, which change nothing, a house card never shown left, and the
+ * changes whose words are still to be written.
+ *
+ * A room changed at once says what it holds; a room's other changes, and
+ * a move about the house, are `roomAnnouncement()`'s.
  */
 export function announcement(change: Change): string | null {
   switch (change.kind) {
@@ -49,6 +51,7 @@ export function announcement(change: Change): string | null {
     case "refused":
     case "begin":
     case "judged":
+    case "unshown":
       return null;
     case "place":
     case "tint":

@@ -35,8 +35,9 @@ export function isHouseTap(tap: { readonly kind: string }): tap is HouseTap {
 
 /**
  * Returns a tap on the house card, or on House, played: the game it leads
- * to and the move it made, or null where it changes nothing, as House at
- * the card, or Close or the Dressing room away from it.
+ * to and the move it made, or that it went back from a card never shown,
+ * or null where it changes nothing, as House at the card, or Close or the
+ * Dressing room away from it.
  */
 export function actOnHouse(game: Game, tap: HouseTap): Tapped | null {
   const { place } = game;
@@ -46,8 +47,9 @@ export function actOnHouse(game: Game, tap: HouseTap): Tapped | null {
   }
   if (place.kind !== "houseCard") return null;
   const over = place.over ?? DRESSING_ROOM;
-  if (tap.kind === "close" || tap.kind === "unshown") {
-    return movedTo(game, over);
+  if (tap.kind === "close") return movedTo(game, over);
+  if (tap.kind === "unshown") {
+    return { game: { ...game, place: over }, change: { kind: "unshown" } };
   }
   const moved = movedTo(
     game,

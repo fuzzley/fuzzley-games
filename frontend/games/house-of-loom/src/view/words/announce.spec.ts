@@ -58,6 +58,10 @@ describe("announcement", () => {
     },
   );
 
+  it("says nothing of a house card never shown left, whose failure the page says", () => {
+    expect(announcement({ kind: "unshown" })).toBeNull();
+  });
+
   it("says a room's change as a room's words have it", () => {
     const change: Change = {
       kind: "place",

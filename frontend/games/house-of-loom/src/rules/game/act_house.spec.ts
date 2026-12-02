@@ -82,7 +82,7 @@ describe("act, on the house card", () => {
 
     expect(act(at(card), { kind: "unshown" }, FREE)).toEqual({
       game: at(PARLOR),
-      change: { kind: "moved", from: card, to: PARLOR },
+      change: { kind: "unshown" },
     });
   });
 

@@ -133,6 +133,7 @@ function fullMomentOf(
     case "shelf":
     case "dressedUp":
     case "moved":
+    case "unshown":
       return lessMomentOf(change, stage, feel);
     case "begin":
       return arriveMoment(change, stage, feel);

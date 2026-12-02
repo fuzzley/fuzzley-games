@@ -15,15 +15,17 @@ import {
 } from "../art/house_card";
 import { ROOM_SIDE } from "../art/room/plan";
 
-/** A place the house card shows a tile for: a room of the house, the dressing room or the front door. */
-export type HousePlace = RoomId | "dressingRoom" | "frontDoor";
-
-/** The house card's floors, top to bottom, each place's tile on it left to right. */
+/** The house card's floors, top to bottom, each place's tile on it left to right: each room of the house, the dressing room and the front door. */
 export const HOUSE_FLOORS = [
   ["loomRoom", "guestRoom"],
   ["bedroom", "dressingRoom", "bath"],
   ["parlor", "frontDoor", "kitchen"],
-] as const satisfies readonly (readonly HousePlace[])[];
+] as const satisfies readonly (readonly (
+  RoomId | "dressingRoom" | "frontDoor"
+)[])[];
+
+/** A place the house card shows a tile for, on one of its floors. */
+export type HousePlace = (typeof HOUSE_FLOORS)[number][number];
 
 /** Every place the house card shows, floor by floor, top to bottom. */
 export const HOUSE_PLACES: readonly HousePlace[] = HOUSE_FLOORS.flat();
