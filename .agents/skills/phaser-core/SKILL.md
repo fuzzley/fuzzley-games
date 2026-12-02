@@ -59,9 +59,12 @@ without knowing of it, changes its line in the same change, as
   `create()` so the scene never waits for its sprite, plays the sprite's
   sounds by name (`play()`), mutes the game while the player wants no sound
   (`follow()`), sums the two ears into one while they want mono
-  (`followMono()`) and loops a sound while a scene holds it (`hold()`). Its
-  `playRisen()` and `playAt()` are functions made once, for a scene to hand
-  `@fz/core/frame_sounds`'s `FrameSounds.playEach()` each frame. Handed a mix
+  (`followMono()`), loops a sound while a scene holds it (`hold()`), and
+  plays one once from its start while a scene holds it, faded out as it is
+  let go before its end (`playWhileHeld()`), for a sound that rises with no
+  ending of its own. Its `playRisen()` and `playAt()` are functions made
+  once, for a scene to hand `@fz/core/frame_sounds`'s
+  `FrameSounds.playEach()` each frame. Handed a mix
   (`@fz/core/sound_mix`'s `SoundMix`), it varies, pans, limits and ducks its
   sounds by it. `LayerPlayer` loops layers of sound on one bar line, such as
   a bed and the layers over it. A game's `tools/build-sounds.mjs` makes its

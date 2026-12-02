@@ -1,6 +1,8 @@
 import { LIMITER } from "@fz/core/sound_mix";
-import { Sound } from "phaser";
-import { limitSound, playMono, soundTime } from "./output";
+import { Events, Sound } from "phaser";
+import type { HostedScene } from "../host";
+import { type SceneRun, runBareScene } from "../testing";
+import { fadeOut, limitSound, playMono, soundTime } from "./output";
 
 /** Stands in for an audio node, keeping what it is connected to. */
 class FakeNode {
@@ -198,5 +200,113 @@ describe("soundTime", () => {
 
   it("reads the time handed in, in seconds, where it plays otherwise", () => {
     expect(soundTime(noAudio(), 4000)).toBe(4);
+  });
+});
+
+/** Stands in for a gain's level, keeping what it is told, in turn. */
+class FakeLevel {
+  readonly calls: (readonly [string, ...number[]])[] = [];
+
+  constructor(readonly value: number) {}
+
+  cancelScheduledValues(time: number): void {
+    this.calls.push(["cancelScheduledValues", time]);
+  }
+
+  setValueAtTime(value: number, time: number): void {
+    this.calls.push(["setValueAtTime", value, time]);
+  }
+
+  linearRampToValueAtTime(value: number, time: number): void {
+    this.calls.push(["linearRampToValueAtTime", value, time]);
+  }
+}
+
+/** Describes a sound played through Web Audio, as these specs fake it. */
+interface FakeWebAudioSound {
+  readonly sound: Sound.WebAudioSound;
+  readonly level: FakeLevel;
+  /** When its source was told to stop, in turn, in the context's seconds. */
+  readonly stops: number[];
+  /** Whether it was dropped. */
+  readonly dropped: () => boolean;
+}
+
+/**
+ * Returns a Web Audio sound over fake nodes, playing or not, its volume's
+ * level at 0.8 on a context whose clock reads 12.5 s: jsdom has no Web
+ * Audio, so the headless game makes no sound like it.
+ */
+function fakeWebAudioSound(playing: boolean): FakeWebAudioSound {
+  const level = new FakeLevel(0.8);
+  const stops: number[] = [];
+  let dropped = false;
+  // Phaser's own, but for the nodes it would build on a context of its own,
+  // and an emitter of its own for the events it hears.
+  const sound = Object.assign(
+    Object.create(Sound.WebAudioSound.prototype) as Sound.WebAudioSound,
+    new Events.EventEmitter(),
+    {
+      isPlaying: playing,
+      volumeNode: { gain: level, context: { currentTime: 12.5 } },
+      source: { stop: (time: number) => stops.push(time) },
+      destroy: () => {
+        dropped = true;
+      },
+    },
+  );
+  return { sound, level, stops, dropped: () => dropped };
+}
+
+describe("fadeOut", () => {
+  let run: SceneRun<HostedScene> | null = null;
+
+  afterEach(() => {
+    run?.destroy();
+    run = null;
+  });
+
+  it("fades a sound playing through Web Audio from where it stands to nothing over the seconds, and stops its source then", () => {
+    const { sound, level, stops } = fakeWebAudioSound(true);
+
+    fadeOut(sound, 0.01);
+
+    expect({ level: level.calls, stops }).toEqual({
+      level: [
+        ["cancelScheduledValues", 12.5],
+        ["setValueAtTime", 0.8, 12.5],
+        ["linearRampToValueAtTime", 0, 12.51],
+      ],
+      stops: [12.51],
+    });
+  });
+
+  it("drops a sound it fades only once it has ended", () => {
+    const { sound, dropped } = fakeWebAudioSound(true);
+    fadeOut(sound, 0.01);
+    const before = dropped();
+
+    sound.emit(Sound.Events.COMPLETE, sound);
+
+    expect([before, dropped()]).toEqual([false, true]);
+  });
+
+  it("drops a Web Audio sound that isn't playing at once", () => {
+    const { sound, level, dropped } = fakeWebAudioSound(false);
+
+    fadeOut(sound, 0.01);
+
+    expect([dropped(), level.calls]).toEqual([true, []]);
+  });
+
+  it("drops a sound playing other than through Web Audio at once", async () => {
+    run = await runBareScene();
+    const sound = run.scene.sound.add("a sound");
+    // The headless game's sounds never play, so this one says it does.
+    Object.assign(sound, { isPlaying: true });
+
+    fadeOut(sound, 0.01);
+
+    expect(sound.pendingRemove).toBe(true);
   });
 });

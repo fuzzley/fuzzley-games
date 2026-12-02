@@ -60,3 +60,29 @@ export function soundTime(
     ? manager.context.currentTime
     : elseMs / 1000;
 }
+
+/**
+ * Stops a sound and lets the game's sound manager drop it: faded out over
+ * some seconds where it plays through Web Audio, so it ends without the
+ * click of a wave cut off mid-swing, and dropped once it has; or else, or
+ * where it isn't playing, at once.
+ */
+export function fadeOut(
+  sound: Sound.WebAudioSound | Sound.HTML5AudioSound | Sound.NoAudioSound,
+  seconds: number,
+): void {
+  if (!(sound instanceof Sound.WebAudioSound) || !sound.isPlaying) {
+    sound.destroy();
+    return;
+  }
+  const { currentTime } = sound.volumeNode.context;
+  const { gain } = sound.volumeNode;
+  gain.cancelScheduledValues(currentTime);
+  gain.setValueAtTime(gain.value, currentTime);
+  gain.linearRampToValueAtTime(0, currentTime + seconds);
+  // Phaser ends a sound whose source has stopped at its next update.
+  sound.source?.stop(currentTime + seconds);
+  sound.once(Sound.Events.COMPLETE, () => {
+    sound.destroy();
+  });
+}

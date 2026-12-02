@@ -17,7 +17,7 @@ import {
 } from "@fz/core/sound_mix";
 import { type Scene, Sound, type Types } from "phaser";
 import { whenSceneEnds } from "../scene";
-import { limitSound, playMono } from "./output";
+import { fadeOut, limitSound, playMono } from "./output";
 
 /**
  * Describes a sound sprite: one file of sounds, and where each lies in it,
@@ -47,6 +47,13 @@ export interface SpriteMixing<Name extends string> {
 
 /** How a held sound plays: on a loop, until it is let go. */
 const LOOP: Types.Sound.SoundConfig = { loop: true };
+
+/**
+ * How long a sound played while held takes to fade out once it is let go,
+ * in seconds: long enough that it ends without a click, too short to hear
+ * as a fade.
+ */
+export const LET_GO_SECONDS = 0.01;
 
 /**
  * The most plays of one sound of a sprite that sound at once: one more
@@ -103,6 +110,27 @@ interface Played {
  * audio, Phaser's stand-in, which acts as a `BaseSound` but isn't one.
  */
 type MadeSound = ReturnType<Sound.BaseSoundManager["addAudioSprite"]>;
+
+/**
+ * Describes a way of holding a sound: the sounds held so, by name, the
+ * config each plays in, and how each is let go, whether by the scene or
+ * as the player turns sound off or the scene ends.
+ */
+interface Holding<Name extends string> {
+  readonly sounds: Map<Name, MadeSound>;
+  readonly config: Types.Sound.SoundConfig | undefined;
+  readonly letGo: (sound: MadeSound) => void;
+}
+
+/** Lets go of a sound held on a loop: destroyed, it stops, and the game's sound manager drops it. */
+function stopAtOnce(sound: MadeSound): void {
+  sound.destroy();
+}
+
+/** Lets go of a sound played while held: faded out, and then dropped. */
+function fadeAway(sound: MadeSound): void {
+  fadeOut(sound, LET_GO_SECONDS);
+}
 
 /** Describes a sound made once to play one sound of a sprite, again and again: a voice while it sounds. */
 interface Pooled extends Voice {
@@ -161,8 +189,19 @@ export class SpritePlayer<Name extends string> {
   /** Whether the player wanted the ears summed when last asked, or null before. */
   private mono: boolean | null = null;
 
-  /** The sounds held, each looping until it is let go, by name. */
-  private readonly heldSounds = new Map<Name, MadeSound>();
+  /** How a sound held on a loop is kept, and let go: stopped at once. */
+  private readonly looping: Holding<Name> = {
+    sounds: new Map(),
+    config: LOOP,
+    letGo: stopAtOnce,
+  };
+
+  /** How a sound played once while held is kept, and let go: faded out. */
+  private readonly playedOnce: Holding<Name> = {
+    sounds: new Map(),
+    config: undefined,
+    letGo: fadeAway,
+  };
 
   /** How a risen sound is played, made once and changed for each: Phaser copies it as the sound starts. */
   private readonly risen: Types.Sound.SoundConfig = { detune: 0 };
@@ -337,17 +376,24 @@ export class SpritePlayer<Name extends string> {
    * take, neither varied nor ducked, and counts among no voices.
    */
   hold(name: Name, held: boolean): void {
-    const sound = this.heldSounds.get(name);
-    if (!held) {
-      // Destroyed, it stops, and the game's sound manager drops it.
-      sound?.destroy();
-      this.heldSounds.delete(name);
-      return;
-    }
-    if (sound || !this.wanted || !this.loaded) return;
-    const looping = this.scene.sound.addAudioSprite(this.sprite.key);
-    looping.play(this.playedOf(name).markers[0] ?? name, LOOP);
-    this.heldSounds.set(name, looping);
+    this.keepWhileHeld(this.looping, name, held);
+  }
+
+  /**
+   * Plays a sound once from its start while it is held, and fades it out
+   * over a few milliseconds once it is let go before its end, as a sound
+   * that rises for as long as a finger stays down, with no ending of its
+   * own; a scene calls it each frame with whether it is held, as it calls
+   * `hold()`.
+   *
+   * A sound held starts once the sprite has loaded, while the player wants
+   * sound, and fades out as they turn sound off or the scene ends; held on
+   * past its end, it stays silent until it is let go and held again. With
+   * a mix, it plays its first take, neither varied nor ducked, and counts
+   * among no voices.
+   */
+  playWhileHeld(name: Name, held: boolean): void {
+    this.keepWhileHeld(this.playedOnce, name, held);
   }
 
   /**
@@ -355,7 +401,31 @@ export class SpritePlayer<Name extends string> {
    * while the player wanted sound, and not let go since.
    */
   holds(name: Name): boolean {
-    return this.heldSounds.has(name);
+    return this.looping.sounds.has(name);
+  }
+
+  /**
+   * Starts a sound held, its first take played in a way of holding's
+   * config, keeping it among that way's sounds by its name, once the
+   * sprite has loaded and while the player wants sound, unless it is kept
+   * there already; or lets it go as that way does once it is no longer
+   * held.
+   */
+  private keepWhileHeld(
+    { sounds, config, letGo }: Holding<Name>,
+    name: Name,
+    held: boolean,
+  ): void {
+    const sound = sounds.get(name);
+    if (!held) {
+      if (sound) letGo(sound);
+      sounds.delete(name);
+      return;
+    }
+    if (sound || !this.wanted || !this.loaded) return;
+    const made = this.scene.sound.addAudioSprite(this.sprite.key);
+    made.play(this.playedOf(name).markers[0] ?? name, config);
+    sounds.set(name, made);
   }
 
   /** Works out how each sound of a mix plays, and checks the sprite holds every take it names. */
@@ -446,10 +516,12 @@ export class SpritePlayer<Name extends string> {
     return mixed;
   }
 
-  /** Stops every sound held. */
+  /** Lets go of every sound held, each as a sound let go by the scene is. */
   private letGoOfAll(): void {
-    for (const sound of this.heldSounds.values()) sound.destroy();
-    this.heldSounds.clear();
+    for (const { sounds, letGo } of [this.looping, this.playedOnce]) {
+      for (const sound of sounds.values()) letGo(sound);
+      sounds.clear();
+    }
   }
 
   /**
