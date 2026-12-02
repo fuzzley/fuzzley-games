@@ -3,6 +3,8 @@
 // drawing is laid in its box as a picture, for a page to show. A thing
 // whose drawing hasn't been made yet is drawn as a stand-in, a felt square
 // stitched with a cross, so a stage or a tile shows something in its place.
+// A hat or a pair of glasses is grown about a point, its box with it, as
+// the design grows them to read on the fuzzball.
 
 import {
   type PaintCommand,
@@ -11,6 +13,7 @@ import {
   path,
 } from "@fz/phaser/shapes";
 import type { ArtPalette, DyeInks } from "./art_palette";
+import * as kit from "./kit";
 
 /** Describes the middle of a picture, across and down, and half its width, in its drawing's units, for a tile or a page that shows it alone. */
 export type View = readonly [x: number, y: number, half: number];
@@ -71,6 +74,37 @@ export function standIn(view: View): ThingDrawing {
 /** Returns whether a drawing is a stand-in, made by `standIn()`. */
 export function isStandIn(drawing: ThingDrawing): boolean {
   return STAND_INS.has(drawing);
+}
+
+/**
+ * Returns a drawing grown some times its size about a point, its view with
+ * it, as the design grows a hat or a pair of glasses so it reads on the
+ * fuzzball.
+ *
+ * Unlike the design's, it grows whatever it is handed: whether a hat is
+ * fitted to the head is the catalog's to say, and `HAT_ART` leaves those
+ * hats ungrown.
+ */
+export function grown<D extends ThingDrawing>(
+  drawing: D,
+  by: number,
+  cx: number,
+  cy: number,
+): Omit<D, "view" | "draw" | "behind"> & ThingDrawing {
+  const about = `translate(${cx} ${cy}) scale(${by}) translate(${-cx} ${-cy})`;
+  const [x, y, half] = drawing.view;
+  const { draw, behind } = drawing;
+  return {
+    ...drawing,
+    view: [cx + (x - cx) * by, cy + (y - cy) * by, half * by],
+    draw: (dye, palette) => kit.group(about, draw(dye, palette)),
+    ...(behind === undefined
+      ? {}
+      : {
+          behind: (dye: DyeInks, palette: ArtPalette) =>
+            kit.group(about, behind(dye, palette)),
+        }),
+  };
 }
 
 /** Returns a drawing in its units as a picture of the box a view gives, the view's middle at the picture's, for a page to show as `svgOf()` writes it. */
