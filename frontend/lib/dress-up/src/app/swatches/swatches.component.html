@@ -1,0 +1,26 @@
+<!--
+  Each swatch is named by its title, which shows as its tooltip too, so a
+  color is never told by itself.
+-->
+<div
+  class="swatches"
+  fzRadioGroup
+  [attr.aria-label]="label()"
+  [style.--columns]="columns()"
+>
+  @for (swatch of shown(); track swatch.id) {
+    <button
+      type="button"
+      class="swatch"
+      role="radio"
+      [title]="swatch.name"
+      [attr.aria-checked]="swatch.checked"
+      [style.--dye]="swatch.color"
+      (click)="chosen.emit(swatch.id)"
+    >
+      @if (swatch.checked) {
+        <span class="mark"><fz-icon name="tick" /></span>
+      }
+    </button>
+  }
+</div>

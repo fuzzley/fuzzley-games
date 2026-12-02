@@ -1,0 +1,70 @@
+@use "@fz/style" as fz;
+
+:host {
+  display: block;
+}
+
+// As many columns as fill the rows the game asks for, each swatch a
+// finger's tap tall however narrow its column.
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+}
+
+.swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: var(--fz-tap-target);
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+
+  // The disc of the dye's color, edged in a tint of the text, so a pale one
+  // shows on a light panel and a deep one on a dark panel.
+  &::before {
+    @include fz.transition(scale);
+
+    width: min(26px, 100% - 4px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--dye);
+    box-shadow: inset 0 0 0 1px var(--fz-edge-3);
+    content: "";
+  }
+
+  // The dye in use: its disc larger and ringed in the text's color, a
+  // little apart from it.
+  &[aria-checked="true"]::before {
+    outline: 2.5px solid var(--fz-text);
+    outline-offset: 2px;
+    scale: 1.18;
+  }
+}
+
+// A swatch under the pointer grows a little, where a pointer hovers: on a
+// touch screen the hover would stay on the swatch last tapped.
+@media (hover: hover) {
+  .swatch:hover:not([aria-checked="true"])::before {
+    scale: 1.1;
+  }
+}
+
+// The tick on the dye in use, on a disc of the panel's own so it shows on
+// every dye.
+.mark {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--fz-panel);
+  color: var(--fz-text);
+
+  fz-icon {
+    --fz-icon-size: 12px;
+    --fz-icon-stroke: 3;
+  }
+}
