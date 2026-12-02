@@ -141,6 +141,24 @@ describe("HouseCardComponent", () => {
     expect(within(card()).getByText("2 stars")).toBeInTheDocument();
   });
 
+  it("lays the stars on the front door's mat, where its picture draws the mat", async () => {
+    const { kit } = await renderCard();
+
+    const mat = card().querySelector<HTMLElement>(".mat");
+    const { x, y, width, height } = kit.HOUSE_CARD.mat;
+    expect({
+      left: mat?.style.left,
+      top: mat?.style.top,
+      width: mat?.style.width,
+      height: mat?.style.height,
+    }).toEqual({
+      left: `${String(x * 100)}%`,
+      top: `${String(y * 100)}%`,
+      width: `${String(width * 100)}%`,
+      height: `${String(height * 100)}%`,
+    });
+  });
+
   it("marks the room it was opened over as where the player is", async () => {
     await renderCard(PARLOR);
 
@@ -226,6 +244,26 @@ describe("HouseCardComponent", () => {
         undefined,
       ),
     );
+  });
+
+  it("draws the dressing room's tile of a fuzzball standing in a room once the house's drawings arrive", async () => {
+    const look = lookOf({ backdrop: "room:parlor" });
+    const { kit, settle } = await renderCard(undefined, { look });
+    const before = pictureOn(button("Dressing room"));
+
+    const art = await houseArtArrived();
+    await settle();
+
+    expect([before, pictureOn(button("Dressing room"))]).toEqual([
+      null,
+      kit.HOUSE_CARD.dressed(
+        look,
+        NEW_HOUSE,
+        paletteOf(kit),
+        kit.FEEL,
+        (id) => art.drawings[id],
+      ),
+    ]);
   });
 
   it("draws a room's tile as it is decorated once the house's drawings, which it asks for as it opens, arrive", async () => {

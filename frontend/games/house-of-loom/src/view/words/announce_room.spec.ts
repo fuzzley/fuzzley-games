@@ -6,6 +6,9 @@ import { roomAnnouncement } from "./announce_room";
 /** The parlor, its rug's shelf open. */
 const PARLOR: Away = { kind: "room", room: "parlor", part: "rug" };
 
+/** The front door. */
+const FRONT_DOOR: Away = { kind: "frontDoor" };
+
 describe("roomAnnouncement", () => {
   it("says a thing put in its spot is in", () => {
     expect(
@@ -44,6 +47,19 @@ describe("roomAnnouncement", () => {
         wishes: NO_WISHES,
       }),
     ).toBe("Braided rug out.");
+  });
+
+  it("says nothing of a spot left empty", () => {
+    expect(
+      roomAnnouncement({
+        kind: "place",
+        room: "parlor",
+        spot: "corner",
+        was: undefined,
+        is: undefined,
+        wishes: NO_WISHES,
+      }),
+    ).toBeNull();
   });
 
   it("says a spot's thing dyed by the spot and its dye", () => {
@@ -94,32 +110,65 @@ describe("roomAnnouncement", () => {
     ).toBe("Dressing room. Standing in the parlor.");
   });
 
-  it.each<[string, Place, string]>([
-    ["a room", { kind: "room", room: "kitchen", part: "big" }, "Kitchen."],
+  it.each<[string, Away, Place, string]>([
+    [
+      "a room",
+      PARLOR,
+      { kind: "room", room: "kitchen", part: "big" },
+      "Kitchen.",
+    ],
     [
       "the dressing room",
+      PARLOR,
       { kind: "dressingRoom", part: "hat" },
       "Dressing room.",
     ],
-  ])("names %s a tile on the house card goes to", (_, to, said) => {
-    expect(
-      roomAnnouncement({
-        kind: "moved",
-        from: { kind: "houseCard", over: PARLOR },
-        to,
-      }),
-    ).toBe(said);
-  });
+    [
+      "a room, the card opened over the front door",
+      FRONT_DOOR,
+      { kind: "room", room: "kitchen", part: "big" },
+      "Kitchen.",
+    ],
+  ])(
+    "names the place a tile on the house card goes to: %s",
+    (_, over, to, said) => {
+      expect(
+        roomAnnouncement({
+          kind: "moved",
+          from: { kind: "houseCard", over },
+          to,
+        }),
+      ).toBe(said);
+    },
+  );
 
-  it("says nothing of the house card closed, back where it was opened", () => {
-    expect(
-      roomAnnouncement({
-        kind: "moved",
-        from: { kind: "houseCard", over: PARLOR },
-        to: { ...PARLOR },
-      }),
-    ).toBeNull();
-  });
+  it.each<[string, Away]>([
+    ["a room", PARLOR],
+    ["the front door", FRONT_DOOR],
+  ])(
+    "says nothing of the house card closed, back where it was opened, at %s",
+    (_, over) => {
+      expect(
+        roomAnnouncement({
+          kind: "moved",
+          from: { kind: "houseCard", over },
+          to: { ...over },
+        }),
+      ).toBeNull();
+    },
+  );
+
+  it.each<[string, Place]>([
+    ["the front door", FRONT_DOOR],
+    ["the house card", { kind: "houseCard" }],
+  ])(
+    "says nothing of a move from the house card to %s, where no tile goes",
+    (_, to) => {
+      expect(
+        roomAnnouncement({ kind: "moved", from: { kind: "houseCard" }, to }),
+      ).toBeNull();
+    },
+  );
 
   it("says nothing of the house card opening, whose dialog says itself", () => {
     expect(

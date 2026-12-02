@@ -26,7 +26,7 @@ import type { ViewKit } from "../play/view_kit";
 import { ViewKitService } from "../play/view_kit.service";
 import { placeHere, placeName, placeTap } from "./house_places";
 
-/** Describes a place's tile as the card shows it: its name, where it lies on the cutaway, its picture, the tap it plays (Close where the player is, none for the front door elsewhere), "location" where the player is there, and whether it shows the stars on the door's mat. */
+/** Describes a place's tile as the card shows it: its name, where it lies on the cutaway, its picture, the tap it plays (Close where the player is, none for the front door elsewhere), "location" where the player is there, and, on the front door's, where the stars lie on the door's mat. */
 interface ShownPlace {
   readonly id: HousePlace;
   readonly name: string;
@@ -34,7 +34,7 @@ interface ShownPlace {
   readonly picture: string | null;
   readonly tap: Tap | null;
   readonly current: "location" | null;
-  readonly mat: boolean;
+  readonly mat: Readonly<Record<string, string>> | null;
 }
 
 /** Describes the card's pictures in the palette in use, made while it is open. */
@@ -133,12 +133,6 @@ export class HouseCardComponent {
     return { shown: String(earned), said: count(earned, "star", "stars") };
   });
 
-  /** Where the front door's mat lies on its picture, or nowhere while the view's parts load. */
-  protected readonly mat = computed(() => {
-    const kit = this.views.kit();
-    return kit === null ? null : shareOf(kit.HOUSE_CARD.mat, WHOLE);
-  });
-
   /** The palette in use, read through the view's parts, or null while they load. */
   private readonly palette = computed<ArtPalette | null>(() => {
     const kit = this.views.kit();
@@ -228,7 +222,7 @@ export class HouseCardComponent {
     here: HousePlace,
     pictures: Pictures["places"] | null,
   ): readonly ShownPlace[] {
-    const { box, places, tiles } = kit.HOUSE_CARD;
+    const { box, places, tiles, mat } = kit.HOUSE_CARD;
     return places.map((id) => ({
       id,
       name: placeName(id),
@@ -236,7 +230,7 @@ export class HouseCardComponent {
       picture: pictures?.[id] ?? null,
       tap: id === here ? CLOSE : placeTap(id),
       current: id === here ? "location" : null,
-      mat: id === "frontDoor",
+      mat: id === "frontDoor" ? shareOf(mat, WHOLE) : null,
     }));
   }
 

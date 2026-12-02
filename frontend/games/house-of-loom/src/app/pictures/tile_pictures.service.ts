@@ -89,24 +89,23 @@ export class TilePicturesService {
       this.house.need();
       return undefined;
     }
-    return (
-      this.keptOrMade(palette, id, kit.roomTileKey(id, decor), () =>
-        kit.roomTileImageOf(id, decor, palette, (thing) => art.drawings[thing]),
-      ) ?? undefined
+    return this.keptOrMade(palette, id, kit.roomTileKey(id, decor), () =>
+      kit.roomTileImageOf(id, decor, palette, (thing) => art.drawings[thing]),
     );
   };
 
   /**
    * Returns a tile's picture of what it shows, as a key says it, kept in a
    * palette, or else made, kept as the tile's newest, and the tile's oldest
-   * let go past {@link MOST_KEPT}; or null where none can be made yet.
+   * let go past {@link MOST_KEPT}; or null where none can be made yet, as
+   * `make` may say.
    */
-  private keptOrMade(
+  private keptOrMade<Made extends string | null>(
     palette: ArtPalette,
     id: TileId | RoomThingId,
     key: string,
-    make: () => string | null,
-  ): string | null {
+    make: () => Made,
+  ): string | Made {
     const tiles =
       this.kept.get(palette) ??
       new Map<TileId | RoomThingId, Map<string, string>>();
@@ -114,7 +113,7 @@ export class TilePicturesService {
     const kept = tiles.get(id) ?? new Map<string, string>();
     tiles.set(id, kept);
     const image = kept.get(key) ?? make();
-    if (image === null) return null;
+    if (image === null) return image;
     kept.delete(key);
     kept.set(key, image);
     for (const oldest of kept.keys()) {
