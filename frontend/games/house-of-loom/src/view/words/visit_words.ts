@@ -1,5 +1,6 @@
 // What a visit's cards say of a visit beside its own words: the line over
-// its name, and what a request keeps as it is.
+// its name, and what a request keeps as it is, as its cards say it and as
+// the shelf of a part it keeps does.
 
 import type { Kept, Visit } from "../../rules/visits/visit";
 
@@ -11,6 +12,16 @@ const KEPT_NAMES = {
   neck: "neck",
   face: "face",
   seat: "seat",
+} as const satisfies Readonly<Record<Kept, string>>;
+
+/** What a tile of a part a request keeps shows as it shakes its head, a notice whose subject is the part. */
+const KEPT_NOTICES = {
+  fur: "Fur stays as is",
+  hat: "Hat stays as is",
+  glasses: "Glasses stay as is",
+  neck: "Neck stays as is",
+  face: "Face stays as is",
+  seat: "Seat stays as is",
 } as const satisfies Readonly<Record<Kept, string>>;
 
 /** The word for a visit of each kind, before its number. */
@@ -28,4 +39,14 @@ export function visitLine(visit: Visit, number: number): string {
 export function keptWords(keeps: readonly Kept[]): string | null {
   if (keeps.length === 0) return null;
   return `Keeps its ${keeps.map((kept) => KEPT_NAMES[kept]).join(" and ")}.`;
+}
+
+/** Returns what a tile of a part a request keeps shows as it is clicked: "Hat stays as is". */
+export function keptNotice(kept: Kept): string {
+  return KEPT_NOTICES[kept];
+}
+
+/** Returns what the shelf of a part a request keeps says in place of its swatches: "This request keeps its hat." */
+export function keptLine(kept: Kept): string {
+  return `This request keeps its ${KEPT_NAMES[kept]}.`;
 }

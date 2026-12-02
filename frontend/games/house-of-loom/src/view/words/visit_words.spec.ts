@@ -1,14 +1,36 @@
+import type { Visit, VisitKey } from "../../rules/visits/visit";
 import { visitEntry } from "../../rules/visits/visits";
-import { keptWords, visitLine } from "./visit_words";
+import { keptLine, keptNotice, keptWords, visitLine } from "./visit_words";
+
+/** Returns the visit a key names, failing for one the files lack. */
+function visitNamed(key: VisitKey): Visit {
+  const visit = visitEntry(key)?.data;
+  if (visit === undefined) throw new Error(`No visit ${key}`);
+  return visit;
+}
 
 describe("visitLine", () => {
   it.each([
     ["request:first-customer", 1, "Request 1"],
     ["guest:first-guest", 2, "Guest 2"],
   ] as const)("says %s by its kind and number", (key, number, line) => {
-    const visit = visitEntry(key)?.data;
+    expect(visitLine(visitNamed(key), number)).toBe(line);
+  });
+});
 
-    expect(visit && visitLine(visit, number)).toBe(line);
+describe("keptNotice", () => {
+  it.each([
+    ["hat", "Hat stays as is"],
+    ["glasses", "Glasses stay as is"],
+    ["fur", "Fur stays as is"],
+  ] as const)("says a tile of the %s's shelf stays as it is", (kept, words) => {
+    expect(keptNotice(kept)).toBe(words);
+  });
+});
+
+describe("keptLine", () => {
+  it("says on the shelf that the request keeps the part", () => {
+    expect(keptLine("hat")).toBe("This request keeps its hat.");
   });
 });
 

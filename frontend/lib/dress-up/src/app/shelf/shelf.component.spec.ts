@@ -35,6 +35,28 @@ const CAKE_TABS: readonly ShelfTab<CakeThingSlot>[] = [
   },
 ];
 
+/** The made-up cake's shelf while the game keeps its topper and its ribbon as they are, and not its decorations. */
+const KEPT_TABS: readonly ShelfTab<CakeThingSlot>[] = [
+  {
+    name: "Top",
+    icon: "hat",
+    parts: [{ id: "topper", name: "Toppers", kept: "Topper stays as is" }],
+  },
+  {
+    name: "Sides",
+    icon: "clinger",
+    parts: [
+      { id: "ribbon", name: "Ribbons", kept: "Ribbon stays as is" },
+      { id: "decorations", name: "Decorations" },
+    ],
+  },
+  {
+    name: "Stand",
+    icon: "furniture",
+    parts: [{ id: "stand", name: "Stands" }],
+  },
+];
+
 /** A phone's room, which every part of the made-up cake fits in. */
 const PHONE: PageRoom = { columns: 4, rows: 2 };
 
@@ -96,7 +118,7 @@ function cakeTiles(
   imports: [ShelfComponent],
   template: `
     <fz-shelf
-      [tabs]="tabs"
+      [tabs]="tabs()"
       [part]="part()"
       [tiles]="tiles()"
       [room]="room()"
@@ -111,7 +133,7 @@ function cakeTiles(
 })
 class ShelfHostComponent {
   readonly shelf = viewChild.required(ShelfComponent);
-  readonly tabs = CAKE_TABS;
+  readonly tabs = signal(CAKE_TABS);
   readonly part = signal<CakeThingSlot>("topper");
   readonly cake = signal(PLAIN_CAKE);
   readonly tiles = computed(() => cakeTiles(this.part(), this.cake()));
@@ -633,6 +655,86 @@ describe("ShelfComponent", () => {
       TestBed.tick();
 
       expect(screen.getByText("A gift to come")).toBeInTheDocument();
+    });
+  });
+
+  describe("a part the game keeps", () => {
+    /** Renders the shelf with a part of the cake open while the game keeps its topper and its ribbon, and returns its host and a user. */
+    async function renderKept(
+      part: CakeThingSlot,
+    ): Promise<{ host: ShelfHostComponent; user: UserEvent }> {
+      const rendered = await renderShelf(part);
+      rendered.host.tabs.set(KEPT_TABS);
+      TestBed.tick();
+      return rendered;
+    }
+
+    it("reads a tab the game keeps all of as locked", async () => {
+      await renderKept("topper");
+
+      expect(tab("Top, locked")).toBeInTheDocument();
+    });
+
+    it("reads a part the game keeps as locked, and its tab as it is where it keeps another part not", async () => {
+      await renderKept("ribbon");
+
+      expect(tab("Sides")).toBeInTheDocument();
+      expect(tab("Ribbons, locked")).toBeInTheDocument();
+    });
+
+    it("reads a kept part's tiles as locked", async () => {
+      await renderKept("ribbon");
+
+      expect(
+        screen.getByRole("grid", { name: "Ribbons, locked" }),
+      ).toBeInTheDocument();
+    });
+
+    it("dims each tile of a part it keeps, Nothing too", async () => {
+      await renderKept("ribbon");
+
+      expect(
+        within(grid())
+          .getAllByRole("button")
+          .map((each) => each.getAttribute("aria-disabled")),
+      ).toEqual(["true", "true", "true"]);
+    });
+
+    it("leaves Nothing undimmed on a part it doesn't keep", async () => {
+      await renderShelf("ribbon");
+
+      expect(tile("Nothing")).not.toHaveAttribute("aria-disabled");
+    });
+
+    it("emits a kept part's tile as it is clicked, for the game to refuse", async () => {
+      const { host, user } = await renderKept("topper");
+
+      await user.click(tile("Cherry"));
+
+      expect(host.tapped).toEqual(["cherry"]);
+    });
+
+    it("shakes a kept part's tile as it is clicked, and shows the part's words", async () => {
+      const { user } = await renderKept("topper");
+
+      await user.click(tile("Cherry"));
+
+      expect(tile("Cherry")).toHaveAttribute("data-shake");
+      expect(
+        within(tile("Cherry")).getByText("Topper stays as is"),
+      ).toBeVisible();
+    });
+
+    it("shakes Nothing on a kept part as it is clicked, shows the part's words and emits it", async () => {
+      const { host, user } = await renderKept("ribbon");
+
+      await user.click(tile("Nothing"));
+
+      expect(tile("Nothing")).toHaveAttribute("data-shake");
+      expect(
+        within(tile("Nothing")).getByText("Ribbon stays as is"),
+      ).toBeVisible();
+      expect(host.tapped).toEqual([null]);
     });
   });
 

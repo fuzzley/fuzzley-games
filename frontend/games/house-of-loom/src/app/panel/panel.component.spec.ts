@@ -140,6 +140,16 @@ describe("PanelComponent", () => {
       expect(chips()[0]).toBe("A hat, granted");
     });
 
+    it("unticks a wish the moment a tap breaks it, as a thing the visitor won't wear stays on", async () => {
+      const game = await playing("request:nothing-silly");
+      game.play({ kind: "thing", id: "crown" });
+
+      game.play({ kind: "thing", id: "mustache" });
+      TestBed.tick();
+
+      expect(chips()[0]).toBe("Nothing silly, not granted");
+    });
+
     it("says what the request keeps as it is", async () => {
       await playing("request:my-lucky-hat");
 

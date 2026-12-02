@@ -18,6 +18,13 @@ import { type PageRoom, pageShowing, pagesOf } from "../../view/pages";
 export interface ShelfPart<P extends string> {
   readonly id: P;
   readonly name: string;
+  /**
+   * The words a click on one of its tiles shows where the game keeps the
+   * part as it is, such as "Hat stays as is": its tiles shake at a click and
+   * still emit, for the game to refuse, and its tab shows a lock, as the
+   * shelf's tab does where every part of it is kept.
+   */
+  readonly kept?: string;
 }
 
 /** Describes a tab of a shelf: its name, its icon and its parts, the first of which it opens. */
@@ -63,12 +70,16 @@ interface ShownTab<P extends string> {
   readonly id: string;
   readonly name: string;
   readonly icon: IconName;
+  /** Whether the game keeps every part of it, which shows a lock. */
+  readonly locked: boolean;
 }
 
 /** Describes a part of the open tab as the shelf shows it, a tab of its own where the open tab has several. */
 interface ShownPart<P extends string> extends ShelfPart<P> {
   /** The id of its element, which names the part's panel while it is open. */
   readonly tabId: string;
+  /** Whether the game keeps it, which shows a lock. */
+  readonly locked: boolean;
 }
 
 /** Describes what names the open part's panel: the part's own tab where the open tab has several, else nothing, the tab's panel being the part's. */
@@ -77,36 +88,47 @@ interface PartPanel {
   readonly labelledBy: string | null;
 }
 
-/** Describes a thing's tile on the page shown, with its picture, where one is made, and its shake while it answers a click on it locked. */
+/** Describes the answer a tile shows to a click on it refused: its shake, and the words that cover its name. */
+interface Refused {
+  readonly shake: Shake;
+  readonly words: string;
+}
+
+/** Describes a thing's tile on the page shown, with its picture, where one is made, whether it is refused, a gift to come or on a part the game keeps, and its answer while it shows. */
 interface ShownThing<T extends string> extends ThingTile<T> {
   readonly key: string;
   readonly picture: string | undefined;
-  readonly shake: Shake | null;
+  readonly refused: boolean;
+  readonly answer: Refused | null;
 }
 
 /**
- * Which of two shakes a locked tile plays: alike but for their names, a
+ * Which of two shakes a refused tile plays: alike but for their names, a
  * click playing the other of the two from the one before, so each click
  * starts a shake afresh.
  */
 type Shake = "a" | "b";
 
-/** Describes the answer to the last click on a locked tile: its thing, and the shake it plays. */
-interface Refusal<T extends string> {
-  readonly id: T;
-  readonly shake: Shake;
+/** Describes the answer to the last click on a refused tile: its key, and the answer it shows. */
+interface Refusal extends Refused {
+  readonly key: string;
 }
 
-/** Describes the Nothing tile on the page shown. */
+/** Describes the Nothing tile on the page shown, whether it is refused, on a part the game keeps, and its answer while it shows. */
 interface ShownNothing extends NothingTile {
   readonly key: string;
+  readonly refused: boolean;
+  readonly answer: Refused | null;
 }
 
 /** Describes a tile on the page shown. */
 type ShownTile<T extends string> = ShownThing<T> | ShownNothing;
 
-/** How long a locked tile shows "A gift to come" once it is clicked, in ms. */
+/** How long a refused tile shows its words once it is clicked, in ms. */
 const REFUSAL_MS = 2000;
+
+/** The words a gift to come shows as it is clicked. */
+const GIFT_WORDS = "A gift to come";
 
 /** Describes a dot of the page shown, which shows its page as it is clicked. */
 interface PageDot {
@@ -146,7 +168,11 @@ let nextShelf = 0;
  * (`aria-pressed`). A locked one, a gift to come, shows a gift box, its
  * name dimmed, and says so in its name; a click on it shakes it and shows
  * "A gift to come", and still emits its thing, for the game to refuse. A
- * thing's styles show as marks beside their words.
+ * part the game keeps as it is, as a visitor keeps its hat, shows a lock
+ * on its tab, read as locked, as the tab of a shelf all of whose parts are
+ * kept does, and its tiles' grid is read as locked; each of its tiles,
+ * Nothing too, is dimmed, and a click on it shakes it and shows the part's
+ * words, such as "Hat stays as is", and still emits. A thing's styles show as marks beside their words.
  *
  * The tabs and the parts are a stop each, as Angular Aria's tab list makes
  * them: the arrow keys move between them, and the one in focus opens. A
@@ -201,8 +227,8 @@ export class ShelfComponent<P extends string, T extends string> {
   /** Emits the place of the page a dot or an arrow shows, from 0, and nothing for an arrow dimmed, which shows no other. */
   readonly turned = output<number>();
 
-  /** The answer to the last click on a locked tile, while it shows: none once another part opens or a page turns. */
-  private readonly refusal = linkedSignal<P, Refusal<T> | null>({
+  /** The answer to the last click on a refused tile, while it shows: none once another part opens or a page turns. */
+  private readonly refusal = linkedSignal<P, Refusal | null>({
     source: this.part,
     computation: () => null,
   });
@@ -231,6 +257,7 @@ export class ShelfComponent<P extends string, T extends string> {
       id: `${this.shelfId}-tab-${String(index)}`,
       name: tab.name,
       icon: tab.icon,
+      locked: tab.parts.every((part) => part.kept !== undefined),
     })),
   );
 
@@ -253,6 +280,7 @@ export class ShelfComponent<P extends string, T extends string> {
       ? parts.map((part, index) => ({
           ...part,
           tabId: `${this.shelfId}-part-${String(index)}`,
+          locked: part.kept !== undefined,
         }))
       : [];
   });
@@ -269,13 +297,19 @@ export class ShelfComponent<P extends string, T extends string> {
       : { role: "tabpanel", labelledBy: tabId };
   });
 
-  /** The open part's name, which names its grid of tiles. */
-  protected readonly partName = computed(
-    () =>
-      this.tabs()
-        .flatMap((tab) => tab.parts)
-        .find((part) => part.id === this.part())?.name,
+  /** The open part, as the game hands it in, or undefined where no tab holds it. */
+  private readonly openPart = computed(() =>
+    this.tabs()
+      .flatMap((tab) => tab.parts)
+      .find((part) => part.id === this.part()),
   );
+
+  /** The open part's name, which names its grid of tiles, read as locked where the game keeps the part, as its tab is. */
+  protected readonly partName = computed(() => {
+    const part = this.openPart();
+    if (part === undefined) return undefined;
+    return part.kept === undefined ? part.name : `${part.name}, locked`;
+  });
 
   /** The place on the shelf of the first tile shown, which a page turned moves and another part opened puts back. */
   private readonly firstShown = linkedSignal({
@@ -295,15 +329,24 @@ export class ShelfComponent<P extends string, T extends string> {
     () => {
       const pictureOf = this.pictureOf();
       const refusal = this.refusal();
+      const kept = this.openPart()?.kept !== undefined;
+      const answerOf = (key: string): Refused | null =>
+        refusal?.key === key ? refusal : null;
       return this.shownPage().rows.map((row) =>
         row.map((tile) =>
           tile.kind === "nothing"
-            ? { ...tile, key: "nothing" }
+            ? {
+                ...tile,
+                key: "nothing",
+                refused: kept,
+                answer: answerOf("nothing"),
+              }
             : {
                 ...tile,
                 key: `thing:${tile.id}`,
                 picture: pictureOf(tile.id),
-                shake: refusal?.id === tile.id ? refusal.shake : null,
+                refused: kept || tile.locked,
+                answer: answerOf(`thing:${tile.id}`),
               },
         ),
       );
@@ -383,20 +426,20 @@ export class ShelfComponent<P extends string, T extends string> {
     this.show(this.shownIndex() + step);
   }
 
-  /** Emits the thing of a tile clicked, or null for Nothing, and answers a locked one's click with its shake and words. */
+  /** Emits the thing of a tile clicked, or null for Nothing, and answers a refused one's click with its shake and words: a gift to come's, or those of the part the game keeps. */
   protected tap(tile: ShownTile<T>): void {
-    if (tile.kind === "nothing") {
-      this.tapped.emit(null);
-      return;
-    }
-    if (tile.locked) {
-      const shake = this.refusal()?.shake === "a" ? "b" : "a";
-      this.refusal.set({ id: tile.id, shake });
+    if (tile.refused) {
+      const kept = this.openPart()?.kept;
+      this.refusal.set({
+        key: tile.key,
+        shake: this.refusal()?.shake === "a" ? "b" : "a",
+        words: kept ?? GIFT_WORDS,
+      });
       clearTimeout(this.refusalTimer);
       this.refusalTimer = setTimeout(() => {
         this.refusal.set(null);
       }, REFUSAL_MS);
     }
-    this.tapped.emit(tile.id);
+    this.tapped.emit(tile.kind === "nothing" ? null : tile.id);
   }
 }

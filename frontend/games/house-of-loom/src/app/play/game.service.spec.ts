@@ -148,6 +148,24 @@ describe("GameService", () => {
     );
   });
 
+  it("has the visitor mind a thing it won't wear, which stays on, its wish broken", async () => {
+    const game = await gameIn();
+    game.takeUp({
+      ...gameBegun(NEW_HOUSE),
+      look: lookOf({ hat: "crown" }),
+      visit: { visit: "request:nothing-silly", arrived: BARE },
+    });
+
+    game.play({ kind: "thing", id: "mustache" });
+
+    expect([
+      game.game().look.face?.id,
+      game
+        .moment()
+        ?.cues.some((cue) => cue.kind === "play" && cue.sound === "dislike"),
+    ]).toEqual(["mustache", true]);
+  });
+
   it("builds the moment at the feel the debug menu tuned", async () => {
     const game = await gameIn();
     TestBed.inject(DebugService).tuningFrom(FEEL).tune("chargeMs", 560);

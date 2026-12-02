@@ -1,7 +1,8 @@
 <!--
   The tabs, one stop: Angular Aria's tab list moves the focus between them
   with the arrow keys, Home and End, and opens the one in focus. Each is
-  named by its word; its icon is hidden.
+  named by its word, and as locked where the game keeps all of it; its
+  icons are hidden.
 -->
 <div ngTabs>
   <div
@@ -15,6 +16,11 @@
       <button ngTab type="button" class="tab" [id]="tab.id" [value]="tab.key">
         <fz-icon [name]="tab.icon" />
         <span class="word">{{ tab.name }}</span>
+        @if (tab.locked) {
+          <fz-icon class="lock" name="lock" /><span class="fz-visually-hidden"
+            >, locked</span
+          >
+        }
       </button>
     }
   </div>
@@ -44,7 +50,13 @@
             [id]="each.tabId"
             [value]="each.id"
           >
-            {{ each.name }}
+            <span>{{ each.name }}</span>
+            @if (each.locked) {
+              <fz-icon class="lock" name="lock" /><span
+                class="fz-visually-hidden"
+                >, locked</span
+              >
+            }
           </button>
         }
       </div>
@@ -64,7 +76,8 @@
       start of the next. Each tile is a button in its cell, named by its
       words, its thing's name first, as a voice command reads it; its
       picture is decoration. Worn, it is pressed, and its ring and check
-      are drawn from that; locked, it is dimmed, and its name says why.
+      are drawn from that; locked, it is dimmed, and its name says why; on
+      a part the game keeps, it is dimmed, and its tab says why.
     -->
     <div
       ngGrid
@@ -90,11 +103,18 @@
                     ngGridCellWidget
                     type="button"
                     class="tile"
+                    [attr.data-shake]="tile.answer?.shake"
                     [attr.aria-pressed]="tile.worn"
+                    [attr.aria-disabled]="tile.refused || null"
                     (click)="tap(tile)"
                   >
                     <fz-icon class="cross" name="close" />
                     <span class="name">Nothing</span>
+                    @if (tile.answer; as answer) {
+                      <span class="refusal-words" aria-hidden="true">{{
+                        answer.words
+                      }}</span>
+                    }
                     <span class="check"><fz-icon name="tick" /></span>
                   </button>
                 }
@@ -103,9 +123,9 @@
                     ngGridCellWidget
                     type="button"
                     class="tile"
-                    [attr.data-shake]="tile.shake"
+                    [attr.data-shake]="tile.answer?.shake"
                     [attr.aria-pressed]="tile.worn"
-                    [attr.aria-disabled]="tile.locked"
+                    [attr.aria-disabled]="tile.refused"
                     (click)="tap(tile)"
                   >
                     @if (tile.picture; as picture) {
@@ -128,10 +148,10 @@
                       <span class="fz-visually-hidden">, a gift to come</span>
                       <fz-icon class="gift" name="gift" />
                     }
-                    @if (tile.shake) {
-                      <span class="gift-words" aria-hidden="true"
-                        >A gift to come</span
-                      >
+                    @if (tile.answer; as answer) {
+                      <span class="refusal-words" aria-hidden="true">{{
+                        answer.words
+                      }}</span>
                     }
                     <span class="check"><fz-icon name="tick" /></span>
                   </button>

@@ -28,6 +28,8 @@ import type { Tap } from "../../rules/game/act";
 import type { Away, Part, Place } from "../../rules/game/game";
 import { placeShown } from "../../rules/game/places";
 import { ownedRoomThings, ownedTiles } from "../../rules/visits/gifts";
+import { keepsOf } from "../../rules/visits/requests";
+import { visitInPlay } from "../../rules/visits/visits";
 import type { At } from "../../view/moment/moment";
 import { DebugService } from "../debug/debug.service";
 import { GameService } from "../play/game.service";
@@ -37,10 +39,11 @@ import { ROOM_TABS } from "../room/room_tabs";
 import { roomTileTap, roomTilesOf } from "../room/room_tiles";
 import { roomWords } from "../room/room_words";
 import { TilePicturesService } from "../pictures/tile_pictures.service";
+import { keptLine } from "../../view/words/visit_words";
+import { keptPart, keptTabs } from "../visit/kept_tabs";
 import { LEAST_TILE, pageRoomOf } from "./page_room";
-import { SHELF_TABS } from "./shelf_tabs";
 import { type TileId, tapOf, tilesOf } from "./shelf_tiles";
-import { shelfWords } from "./shelf_words";
+import { type ShelfWords, shelfWords } from "./shelf_words";
 
 /** Returns where a point on the page, as a pointer's client coordinates give it, lies in the fuzzball's units, or undefined where the stage can't say yet. */
 export type TileAt = (clientX: number, clientY: number) => At | undefined;
@@ -130,9 +133,15 @@ export class ShelvesComponent {
   /** Whether a room's tabs show, whose words are set a little smaller. */
   protected readonly decorating = computed(() => this.inRoom() !== null);
 
-  /** The tabs: a room's while one shows, else the dressing room's. */
+  /** What the request in play keeps as it is, the same value from tap to tap until it changes. */
+  private readonly keeps = computed(
+    () => keepsOf(visitInPlay(this.game.game())?.data),
+    { equal: (was, is) => was.join() === is.join() },
+  );
+
+  /** The tabs: a room's while one shows, else the dressing room's, each part the request in play keeps locked. */
   protected readonly tabs = computed<readonly ShelfTab<Part | SpotId>[]>(() =>
-    this.decorating() ? ROOM_TABS : SHELF_TABS,
+    this.decorating() ? ROOM_TABS : keptTabs(this.keeps()),
   );
 
   /** The part whose shelf is open, or the room's spot. */
@@ -173,13 +182,17 @@ export class ShelvesComponent {
     });
   });
 
-  /** What the shelf says over its tiles. */
-  protected readonly words = computed(() => {
+  /** What the shelf says over its tiles: on a part the request in play keeps, that it keeps it, in place of the swatches, which would dye nothing. */
+  protected readonly words = computed<ShelfWords>(() => {
     const { place, look, house } = this.game.game();
     const room = this.inRoom();
-    return room === null
-      ? shelfWords(partOf(place), look)
-      : roomWords(room.part, house[room.room]);
+    if (room !== null) return roomWords(room.part, house[room.room]);
+    const part = partOf(place);
+    const said = shelfWords(part, look);
+    const kept = keptPart(part, this.keeps());
+    return kept === undefined
+      ? said
+      : { ...said, line: keptLine(kept), dye: null };
   });
 
   /** A swatch for each dye, in its color in the stage's palette, or null while the view's parts load. */

@@ -501,6 +501,69 @@ describe("ShelvesComponent", () => {
     expect(tiles()).toHaveLength(12);
   });
 
+  describe("with a request in play that keeps its hat", () => {
+    /** The request that keeps its witch hat, in play as it arrived, its hats' shelf open. */
+    const LUCKY: Partial<Game> = {
+      ...wearing(lookOf({ hat: "witchHat" }), "hat"),
+      visit: {
+        visit: "request:my-lucky-hat",
+        arrived: lookOf({ hat: "witchHat" }),
+      },
+    };
+
+    it("locks the hats' tab", async () => {
+      await renderShelves(LUCKY);
+
+      expect(
+        screen.getByRole("tab", { name: "Hats, locked" }),
+      ).toBeInTheDocument();
+    });
+
+    it("leaves the other tabs open", async () => {
+      await renderShelves(LUCKY);
+
+      expect(screen.getByRole("tab", { name: "Glasses" })).toBeInTheDocument();
+    });
+
+    it("keeps the hat on at a hat's tile, which shakes and says so", async () => {
+      const { game, settle } = await renderShelves(LUCKY);
+
+      await userEvent.click(tile("Beanie Cozy Sporty"));
+      await settle();
+
+      expect(game.game().look.hat?.id).toBe("witchHat");
+      expect(
+        within(tile("Beanie Cozy Sporty")).getByText("Hat stays as is"),
+      ).toBeVisible();
+    });
+
+    it("says the request keeps its hat in place of the swatches, which would dye nothing", async () => {
+      await renderShelves(LUCKY);
+
+      expect(
+        screen.getByText("This request keeps its hat."),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
+    });
+
+    it("names the hats' tiles locked", async () => {
+      await renderShelves(LUCKY);
+
+      expect(
+        screen.getByRole("grid", { name: "Hats, locked" }),
+      ).toBeInTheDocument();
+    });
+
+    it("opens every tab again once the request ends", async () => {
+      const { game, settle } = await renderShelves(LUCKY);
+
+      game.takeUp({ ...game.game(), visit: undefined });
+      await settle();
+
+      expect(screen.getByRole("tab", { name: "Hats" })).toBeInTheDocument();
+    });
+  });
+
   describe("in a room", () => {
     /** Returns the game in the parlor, a spot's shelf open. */
     function inParlor(part: SpotId): Partial<Game> {
