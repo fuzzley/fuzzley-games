@@ -110,8 +110,9 @@ export class AppComponent {
     this.game.play(tap);
   }
 
-  /** Turns the sound on or off. */
+  /** Turns the sound on or off, with the button's sound, heard only as it turns on. */
   protected toggleSound(): void {
     this.settings.update({ sound: !this.settings.sound() });
+    this.game.soundPress("button");
   }
 }

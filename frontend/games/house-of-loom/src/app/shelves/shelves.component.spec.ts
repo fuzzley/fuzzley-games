@@ -200,6 +200,19 @@ describe("ShelvesComponent", () => {
     expect(game.game().look.backdrop).toBe("room:bedroom");
   });
 
+  it("sounds a page turned through the game, beside the moment playing", async () => {
+    const { game } = await renderShelves(
+      open({ kind: "dressingRoom", part: "backdrop" }),
+    );
+    await TestBed.inject(ViewKitService).arrived;
+
+    await userEvent.click(screen.getByRole("button", { name: "Next page" }));
+
+    expect(game.aside()?.cues).toEqual([
+      { kind: "play", atMs: 0, sound: "page" },
+    ]);
+  });
+
   it("hands the game the place on the stage a tile lies, which a thing put on flies from", async () => {
     const tileAt = vi.fn<TileAt>(() => [-120, 340]);
     const { game } = await renderShelves({}, tileAt);

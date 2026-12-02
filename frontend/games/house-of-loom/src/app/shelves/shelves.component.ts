@@ -82,7 +82,8 @@ function partOf(place: Place): Part {
  *
  * A tab or a part opens its shelf through the game, and a tile plays its
  * tap there, a locked one too, for the game to refuse; a thing put on
- * flies from its tile, which `tileAt` places on the stage.
+ * flies from its tile, which `tileAt` places on the stage. A page turned
+ * sounds through the game.
  */
 @Component({
   selector: "app-shelves",
@@ -198,6 +199,11 @@ export class ShelvesComponent {
   /** Shakes every clinger off. */
   protected shakeOff(): void {
     this.game.play({ kind: "shake" });
+  }
+
+  /** Sounds a page of the shelf turned. */
+  protected soundPage(): void {
+    this.game.soundPress("page");
   }
 
   /** Works out the room a page has from the room the shelf has under what it says over its tiles. */

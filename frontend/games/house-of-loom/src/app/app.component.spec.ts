@@ -181,6 +181,20 @@ describe("AppComponent", () => {
     expect(TestBed.inject(SettingsService).sound()).toBe(false);
   });
 
+  it("turns the sound on at Sound, sounding the button beside the moment playing", async () => {
+    await renderApp();
+    const settings = TestBed.inject(SettingsService);
+    settings.update({ sound: false });
+    await TestBed.inject(ViewKitService).arrived;
+
+    await userEvent.click(screen.getByRole("button", { name: "Sound" }));
+
+    expect([
+      settings.sound(),
+      TestBed.inject(GameService).aside()?.cues,
+    ]).toEqual([true, [{ kind: "play", atMs: 0, sound: "button" }]]);
+  });
+
   it("opens How to play at the bar's How to play, once it has loaded", async () => {
     const { settle } = await renderApp();
 

@@ -11,6 +11,7 @@ import { NEW_HOUSE } from "../../rules/house/new_house";
 import type { Showing, StageAtTap } from "../../view/moment/build";
 import type { At, Moment } from "../../view/moment/moment";
 import { frameFor, sampleAt } from "../../view/moment/sample";
+import type { PressSound } from "../../view/sounds/sounds";
 import type { OnStage } from "../../view/stage/stage_view";
 import { announcement } from "../../view/words/announce";
 import { DebugService } from "../debug/debug.service";
@@ -73,7 +74,8 @@ function showingOf({ place, look, house }: Game): Showing {
  * handed to the stage as a moment, built at the player's Less motion once
  * the view's parts have loaded, in place of the moment playing, or beside
  * it, heard alone, where the change moves nothing there; and to the
- * announcer as words.
+ * announcer as words. A press of the page's own that changes nothing in
+ * the game, such as a page of the shelf turned, is heard beside it too.
  *
  * A dress-up game has no runs and nothing pauses (C5): looking away lets
  * go of a hold, which springs the fur to its nearest level as a lifted
@@ -101,7 +103,7 @@ export class GameService {
   /** The moment the stage plays, a new value as each tap plays, or null before the first. */
   readonly moment = this.momentState.asReadonly();
 
-  /** The moment of the last change that moved nothing on the stage, whose sounds alone the stage plays, beside the moment playing, or null before the first. */
+  /** The moment of the last change that moved nothing on the stage, or of the last press of the page's own, whose sounds alone the stage plays, beside the moment playing, or null before the first. */
   readonly aside = this.asideState.asReadonly();
 
   /** What stands on the stage at rest: the look on its backdrop, or the fuzzball standing small in the room being decorated. */
@@ -183,6 +185,14 @@ export class GameService {
     this.momentState.set(
       kit.stillMoment(showingOf(this.state()), this.debug.feelOr(kit.FEEL)),
     );
+  }
+
+  /** Sounds a press of the page's own that changes nothing in the game as an aside, beside the moment playing: a page of the shelf turned, or a button, such as Sound. */
+  soundPress(sound: PressSound): void {
+    const kit = this.views.kit();
+    if (kit === null) return;
+    const feel = this.debug.feelOr(kit.FEEL);
+    this.asideState.set(kit.stillMoment(showingOf(this.state()), feel, sound));
   }
 
   /** Takes up a game kept from before, at rest, as the page loads. */

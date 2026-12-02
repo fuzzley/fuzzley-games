@@ -103,6 +103,7 @@ function cakeTiles(
       [pictureOf]="pictureOf"
       (opened)="open($event)"
       (tapped)="tapped.push($event)"
+      (turned)="turned.push($event)"
     >
       <p>What the game shows</p>
     </fz-shelf>
@@ -116,6 +117,7 @@ class ShelfHostComponent {
   readonly room = signal(PHONE);
   readonly opened: CakeThingSlot[] = [];
   readonly tapped: (CakeThingId | null)[] = [];
+  readonly turned: number[] = [];
   readonly pictured: CakeThingId[] = [];
   opens = true;
 
@@ -683,6 +685,29 @@ describe("ShelfComponent", () => {
       await user.click(screen.getByRole("button", { name: "Page 3 of 3" }));
 
       expect(tileNames()).toEqual([["Flag"]]);
+    });
+
+    it("emits the page an arrow or a dot shows, for the game to sound", async () => {
+      const { host, user } = await renderShelf("topper", {
+        columns: 1,
+        rows: 1,
+      });
+
+      await user.click(screen.getByRole("button", { name: "Next page" }));
+      await user.click(screen.getByRole("button", { name: "Page 3 of 3" }));
+
+      expect(host.turned).toEqual([1, 2]);
+    });
+
+    it("emits nothing for an arrow dimmed, which shows no other page", async () => {
+      const { host, user } = await renderShelf("topper", {
+        columns: 1,
+        rows: 1,
+      });
+
+      await user.click(screen.getByRole("button", { name: "Previous page" }));
+
+      expect(host.turned).toEqual([]);
     });
 
     it("leaves the dots out of the tab order, where the arrows turn the pages", async () => {

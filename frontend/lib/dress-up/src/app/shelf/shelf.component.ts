@@ -138,7 +138,8 @@ let nextShelf = 0;
  * tab's first, and opens it; the tab chosen is selected only once the game
  * has. It holds the page shown, which goes back to the first as another
  * part opens, and keeps its first tile in view as the room a page has
- * changes.
+ * changes; and says through `turned` which page a dot or an arrow shows,
+ * for the game to sound.
  *
  * A tile shows its thing worn with a ring and a check, and says so
  * (`aria-pressed`). A locked one, a gift to come, shows a gift box, its
@@ -195,6 +196,9 @@ export class ShelfComponent<P extends string, T extends string> {
 
   /** Emits the id of the thing whose tile is clicked, locked or not, or null for Nothing. */
   readonly tapped = output<T | null>();
+
+  /** Emits the place of the page a dot or an arrow shows, from 0, and nothing for an arrow dimmed, which shows no other. */
+  readonly turned = output<number>();
 
   /** The answer to the last click on a locked tile, while it shows: none once another part opens or a page turns. */
   private readonly refusal = linkedSignal<P, Refusal<T> | null>({
@@ -345,12 +349,13 @@ export class ShelfComponent<P extends string, T extends string> {
     }
   }
 
-  /** Shows a page, from 0, where the shelf has it, and takes away the answer to a locked tile's click. */
+  /** Shows a page, from 0, where the shelf has it, takes away the answer to a locked tile's click, and says which it shows. */
   protected show(index: number): void {
     const page = this.pages()[index];
     if (page) {
       this.firstShown.set(page.first);
       this.refusal.set(null);
+      this.turned.emit(index);
     }
   }
 

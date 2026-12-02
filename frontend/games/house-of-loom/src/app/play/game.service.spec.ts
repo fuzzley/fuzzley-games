@@ -285,6 +285,30 @@ describe("GameService", () => {
     });
   });
 
+  describe("a press of the page's own", () => {
+    it("is heard as an aside, beside the moment playing", async () => {
+      const game = await gameIn();
+      game.play({ kind: "thing", id: "crown" });
+      const flying = game.moment();
+
+      game.soundPress("page");
+
+      const crowned = { look: lookOf({ hat: "crown" }), decor: undefined };
+      expect([game.moment(), game.aside()]).toStrictEqual([
+        flying,
+        stillMoment(crowned, FEEL, "page"),
+      ]);
+    });
+
+    it("is heard not at all while the view's parts load", async () => {
+      const game = await gameIn("loading");
+
+      game.soundPress("button");
+
+      expect(game.aside()).toBeNull();
+    });
+  });
+
   describe("what stands on the stage", () => {
     it("is the look on its backdrop in the dressing room, with the house", async () => {
       const game = await gameIn();
