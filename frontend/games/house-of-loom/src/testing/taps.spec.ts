@@ -26,4 +26,14 @@ describe("tapOn", () => {
   it("takes the charge a hold left where given", () => {
     expect(tapOn({}, {}, { held: 2.4 }).held).toBe(2.4);
   });
+
+  it("has no visit in play unless given one judged", () => {
+    expect(tapOn({}, {}).judged).toBeUndefined();
+  });
+
+  it("takes a visit's wishes judged where given", () => {
+    const judged = { granted: [true, false, true], stars: 2 } as const;
+
+    expect(tapOn({}, {}, { judged }).judged).toEqual(judged);
+  });
 });

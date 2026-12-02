@@ -7,6 +7,7 @@
 
 import { byStart, valueAt } from "@fz/core/keyframes";
 import { itemAt } from "@fz/core/records";
+import type { Judged } from "@fz/dress-up/rules/wishes";
 import { WORN_SLOTS, type WornSlot } from "../../rules/catalog/slots";
 import type { Worn, Look } from "../../rules/look/look";
 import type { Face } from "../art/faces";
@@ -43,6 +44,8 @@ export interface StageAtTap {
   readonly tile: At | undefined;
   /** The fur's charge as a hold left it, between levels, where the tap is a finger lifting from the fuzzball or the touch on it taken away, or none for any other tap. */
   readonly held: number | undefined;
+  /** The wishes of the visit in play judged once the tap's change has landed, which the bells of the wishes it grants count up by, or none where no visit is in play. */
+  readonly judged: Judged | undefined;
 }
 
 /** How far apart the keys of a traced curve are at the most, in milliseconds: half a frame at 60 a second, so a frame between two strays from the curve by a fraction of what the curve moves in a frame. */
@@ -332,7 +335,7 @@ export class MomentDraft {
 }
 
 /** Returns when the last of some keys ends, or 0 for none. */
-function endOf(keys: readonly Key[]): number {
+export function endOf(keys: readonly Key[]): number {
   return keys.reduce((end, key) => Math.max(end, key.atMs + key.ms), 0);
 }
 
@@ -341,7 +344,7 @@ function endOf(keys: readonly Key[]): number {
  * moment of the dressing room spawns one, the room's moments waiting for
  * them by lifetimes of their own.
  */
-function effectEnd(effect: Effect, feel: FeelTuning): number {
+export function effectEnd(effect: Effect, feel: FeelTuning): number {
   switch (effect.kind) {
     case "fluff":
     case "ring":

@@ -9,12 +9,12 @@ import { type ShortLook, lookOf } from "./looks";
 export const NO_WISHES: WishTurn = { ticked: [], unticked: [], minded: false };
 
 /** Describes what of the stage at a tap a spec may give beside its looks. */
-export type TapMore = Partial<Pick<StageAtTap, "tile" | "held">>;
+export type TapMore = Partial<Pick<StageAtTap, "tile" | "held" | "judged">>;
 
 /**
  * Returns the stage on the dressing room's floor as a tap lands, from the
  * look it showed and the look the tap led to, written short: tapped on no
- * tile and ending no hold, unless given.
+ * tile, ending no hold and with no visit in play, unless given.
  */
 export function tapOn(
   was: ShortLook,
@@ -26,6 +26,7 @@ export function tapOn(
     is: { look: lookOf(is), decor: undefined },
     tile: undefined,
     held: undefined,
+    judged: undefined,
     ...more,
   };
 }

@@ -3,7 +3,7 @@ import type { AllAtOnce, DyedPart } from "../../rules/game/change";
 import { lookOf } from "../../testing/looks";
 import { NO_WISHES, tapOn } from "../../testing/taps";
 import { FEEL } from "./feel";
-import { lessMomentOf } from "./less_motion";
+import { MOTIONS, lessMomentOf } from "./less_motion";
 import { momentOf } from "./moment_of";
 import { frameFor, sampleAt } from "./sample";
 
@@ -459,5 +459,32 @@ describe("momentOf", () => {
     expect(moment.shows).toEqual([
       { atMs: 0, look: tapOn({}, { hat: "beanie" }).is.look, decor: undefined },
     ]);
+  });
+
+  describe("a visit's wishes", () => {
+    const change = {
+      kind: "wear",
+      slot: "hat",
+      was: undefined,
+      is: { id: "beanie" },
+      wishes: A_WISH_TICKED,
+    } as const;
+    const stage = tapOn(
+      {},
+      { hat: "beanie" },
+      {
+        tile: [-150, 400],
+        judged: { granted: [false, true, false], stars: 1 },
+      },
+    );
+
+    it.each(MOTIONS)(
+      "cheers a wish a change grants in %s motion, its bell ringing",
+      (motion) => {
+        expect(
+          momentOf(change, stage, FEEL, motion).cues.map((cue) => cue.sound),
+        ).toContain("wish-1");
+      },
+    );
   });
 });

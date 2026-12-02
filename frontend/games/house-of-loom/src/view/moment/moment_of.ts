@@ -1,6 +1,7 @@
 // The moment a tap plays as, built from what it changed before it plays:
 // each kind of change by the builder of its kind in Full motion, or its
-// version with Less motion, each at the feel handed in.
+// version with Less motion, each at the feel handed in, with what it did
+// to the wishes of the visit in play laid over it.
 
 import type { Change } from "../../rules/game/change";
 import type { StageAtTap } from "./build";
@@ -17,10 +18,12 @@ import { wearMoment } from "./dressing/wear";
 import type { FeelTuning } from "./feel";
 import { type Motion, lessMomentOf } from "./less_motion";
 import type { Moment } from "./moment";
+import { withWishes } from "./visits/wishes";
 
 /**
  * Returns the moment a tap's change plays as, from the stage as the tap
- * landed, at a feel, in a motion, its version chosen as it is built.
+ * landed, at a feel, in a motion, its version chosen as it is built, with
+ * what it did to the wishes of the visit in play laid over it.
  */
 export function momentOf(
   change: Change,
@@ -28,9 +31,11 @@ export function momentOf(
   feel: FeelTuning,
   motion: Motion,
 ): Moment {
-  return motion === "less"
-    ? lessMomentOf(change, stage, feel)
-    : fullMomentOf(change, stage, feel);
+  const moment =
+    motion === "less"
+      ? lessMomentOf(change, stage, feel)
+      : fullMomentOf(change, stage, feel);
+  return withWishes(moment, change, stage, feel, motion);
 }
 
 /**

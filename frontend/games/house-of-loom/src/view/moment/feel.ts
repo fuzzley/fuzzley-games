@@ -87,6 +87,30 @@ export interface FeelTuning {
   readonly hopInSecondMs: number;
   /** How long the third takes, shorter and lower again. */
   readonly hopInThirdMs: number;
+  /** How long the fuzzball crouches before the hop a wish granted gives. */
+  readonly cheerCrouchMs: number;
+  /** How far it squashes as it crouches, as a share of its height. */
+  readonly cheerCrouch: number;
+  /** How far it wobbles as it lands from the hop, as a share of its height. */
+  readonly cheerLandSquash: number;
+  /** How long it wobbles as it lands from the hop. */
+  readonly cheerLandMs: number;
+  /** How much longer than the feel's happy its eyes stay happy as a wish is granted. */
+  readonly cheerHappyMoreMs: number;
+  /** How far apart the wishes one change grants are each cheered. */
+  readonly cheerGapMs: number;
+  /** How long after the last of them is cheered the chord sounds, where they leave all 3 granted. */
+  readonly perfectAfterMs: number;
+  /** How large a ring's radius starts. */
+  readonly ringFrom: number;
+  /** How large it ends. */
+  readonly ringTo: number;
+  /** How long a ring takes to widen and fade. */
+  readonly ringMs: number;
+  /** How far into a charge stepped, in its springs, the fur has reached its new level, which the wishes it grants are cheered from. */
+  readonly chargeLandsFor: number;
+  /** How long after Surprise me shows its new look the look's things have sprung on, which the wishes it grants are cheered from. */
+  readonly surpriseLandsMs: number;
   /** How long a fuzzball at rest takes to breathe in and out. */
   readonly breathMs: number;
   /** How far apart a fuzzball at rest blinks. */
@@ -497,6 +521,18 @@ export const FEEL: FeelTuning = {
   hopInFirstMs: 260,
   hopInSecondMs: 220,
   hopInThirdMs: 180,
+  cheerCrouchMs: 40,
+  cheerCrouch: 0.04,
+  cheerLandSquash: 0.05,
+  cheerLandMs: 260,
+  cheerHappyMoreMs: 100,
+  cheerGapMs: 240,
+  perfectAfterMs: 200,
+  ringFrom: 90,
+  ringTo: 150,
+  ringMs: 320,
+  chargeLandsFor: 0.5,
+  surpriseLandsMs: 420,
   breathMs: 3200,
   blinkEveryMs: 4600,
   dropMs: 190,

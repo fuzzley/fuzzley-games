@@ -351,6 +351,25 @@ const PICTURE = designPart(
 /** The sketch's ring(), which draws a ring widening. */
 const RING = designPart("sketch/room/motion.mjs", "export function ring(", "}");
 
+/** The sketch's wish(), which plays a wish granted. */
+const WISH = designPart("sketch/room/motion.mjs", "export function wish(", "}");
+
+/** What the sketch's wish() writes of the fuzzball landing from the hop a wish granted gives. */
+const CHEER_LANDS = `: 1 + ${FEEL.cheerLandSquash} * wobble((ms - ${FEEL.cheerCrouchMs} - FEEL.hop) / ${FEEL.cheerLandMs}),`;
+
+/** The sketch's cheer(), which plays the wishes a change grants, and minds one it breaks. */
+const CHEER = designPart("sketch/room/game.mjs", "function cheer(", "}");
+
+/** What the sketch's ring() writes of how a ring widens and how long it takes. */
+const RING_SIZES = `const { from = ${FEEL.ringFrom}, to = ${FEEL.ringTo}, life = ${FEEL.ringMs} } = options;`;
+
+/** The sketch's act() for Surprise me, which lands a new look or room. */
+const SURPRISE_PLAYS = designPart(
+  "sketch/room/game.mjs",
+  '    case "surprise": {',
+  "    }",
+);
+
 /** What the sketch's ring() writes of how thick and strong a ring is. */
 const RING_STROKE = `stroke-width="\${r1(${FEEL.ringWidth} * (1 - t) + ${FEEL.ringWidthLeast})}" opacity="\${r1((1 - t) * ${Math.round(FEEL.ringOpacity * 100)}) / 100}"`;
 
@@ -663,6 +682,39 @@ const PLAYED = {
   pictureHappyMs: [
     PICTURE,
     `pose: { face: ms < ${FEEL.pictureHappyMs} ? "happy" : "rest" },`,
+  ],
+  cheerCrouchMs: [
+    WISH,
+    `const t = clamp01((ms - ${FEEL.cheerCrouchMs}) / FEEL.hop);`,
+  ],
+  cheerCrouch: [
+    WISH,
+    `? 1 - ${FEEL.cheerCrouch} * (ms / ${FEEL.cheerCrouchMs})`,
+  ],
+  cheerLandSquash: [WISH, CHEER_LANDS],
+  cheerLandMs: [WISH, CHEER_LANDS],
+  cheerHappyMoreMs: [
+    WISH,
+    `face: ms < FEEL.happy + ${FEEL.cheerHappyMoreMs} ? "happy" : "rest",`,
+  ],
+  cheerGapMs: [
+    CHEER,
+    `const at = landed + CHEER_AFTER + k * ${FEEL.cheerGapMs};`,
+  ],
+  perfectAfterMs: [
+    CHEER,
+    `at: landed + CHEER_AFTER + won.length * ${FEEL.cheerGapMs} + ${FEEL.perfectAfterMs},`,
+  ],
+  ringFrom: [RING, RING_SIZES],
+  ringTo: [RING, RING_SIZES],
+  ringMs: [RING, RING_SIZES],
+  chargeLandsFor: [
+    CHARGE_PLAYS,
+    `lands: FEEL.charge * ${FEEL.chargeLandsFor},`,
+  ],
+  surpriseLandsMs: [
+    SURPRISE_PLAYS,
+    `lands: FEEL.poof + ${FEEL.surpriseLandsMs},`,
   ],
   tuftSpeedFrom: [
     FLUFF,

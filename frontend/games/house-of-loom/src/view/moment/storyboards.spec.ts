@@ -26,15 +26,22 @@ interface Tap {
   readonly stage: StageAtTap;
 }
 
-/** Describes a frame of a storyboard: when, its caption, what it reads of the frame the moment of the tap before it shows then, and what the caption says that is. */
+/** Describes a frame of a storyboard: when, its caption, what it reads of the frame the moment of the tap before it shows then, or of the moment, and what the caption says that is. */
 interface Shot {
   readonly atMs: number;
   readonly caption: string;
   readonly reads: (
     frame: MomentFrame,
     effects: EffectsFrame,
+    played: Played,
   ) => Readonly<Record<string, unknown>>;
   readonly shows: Readonly<Record<string, unknown>>;
+}
+
+/** Describes the moment of the tap before a frame, and how far into it the frame is. */
+interface Played {
+  readonly moment: Moment;
+  readonly ms: number;
 }
 
 /** Describes a storyboard of the dressing room: its file's name, the taps of its script whose moments its frames show, and its frames. */
@@ -109,6 +116,13 @@ function hat(
     is: is === undefined ? undefined : { id: is },
     wishes: liked ? A_WISH : NO_WISHES,
   };
+}
+
+/** Returns the sounds a moment has played by a while into it, in order. */
+function sounded({ moment, ms }: Played): readonly string[] {
+  return moment.cues
+    .filter((cue) => cue.kind === "play" && cue.atMs <= ms)
+    .map((cue) => cue.sound);
 }
 
 /** Returns the thing in the air in a frame, or none. */
@@ -217,7 +231,7 @@ const STORYBOARDS: readonly Story[] = [
         hat(undefined, "beanie", true),
         {},
         { hat: "beanie" },
-        { tile: TILE },
+        { tile: TILE, judged: { granted: [false, true, false], stars: 1 } },
       ),
     ],
     shots: [
@@ -250,8 +264,12 @@ const STORYBOARDS: readonly Story[] = [
       shot(
         900,
         "A wish is granted. A hop and a bell.",
-        (frame) => ({ face: frame.face }),
-        { face: "happy" },
+        (frame, _, played) => ({
+          face: frame.face,
+          hopping: frame.body.y < 0,
+          bell: sounded(played).at(-1),
+        }),
+        { face: "happy", hopping: true, bell: "wish-1" },
       ),
       shot(
         1700,
@@ -724,14 +742,18 @@ function lastTap(story: Story, atMs: number): Tap {
   return last;
 }
 
-/** Returns the frame and the effects the moment of the last tap before a time shows then. */
-function showing(story: Story, atMs: number): [MomentFrame, EffectsFrame] {
+/** Returns the frame and the effects the moment of the last tap before a time shows then, and the moment playing. */
+function showing(
+  story: Story,
+  atMs: number,
+): [MomentFrame, EffectsFrame, Played] {
   const last = lastTap(story, atMs);
   const moment: Moment = momentOf(last.change, last.stage, FEEL, "full");
   const ms = atMs - last.atMs;
   return [
     sampleAt(moment, ms, frameFor()),
     sampleEffects(moment, ms, FEEL, effectsFor()),
+    { moment, ms },
   ];
 }
 
