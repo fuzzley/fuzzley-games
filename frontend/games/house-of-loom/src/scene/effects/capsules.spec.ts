@@ -68,6 +68,15 @@ describe("Capsules", () => {
     ]).toEqual([expect.closeTo(2), expect.closeTo(2)]);
   });
 
+  it("draws the longest tuft at the size its capsule is painted at", async () => {
+    const { layer, capsules } = await capsulesIn();
+
+    capsules.draw(0, 0, 0, 14, 0, 7, INK, 1);
+
+    const [image] = imagesShown(layer);
+    expect([image?.scaleX, image?.scaleY]).toEqual([0.5, 0.5]);
+  });
+
   it("hides the strokes a frame leaves undrawn", async () => {
     const { layer, capsules } = await capsulesIn();
     capsules.draw(0, 0, 0, 10, 0, 4, INK, 1);

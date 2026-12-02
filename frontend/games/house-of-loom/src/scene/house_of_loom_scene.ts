@@ -34,6 +34,7 @@ import {
   makeLayers,
 } from "./layers";
 import { LookParts, type PartsShown, type StagePictures } from "./parts";
+import { RoomEffects } from "./room/room_effects";
 import { RoomParts } from "./room/room_parts";
 import { StageSounds } from "./sounds/stage_sounds";
 import { StageClip } from "./stage_clip";
@@ -117,6 +118,8 @@ export class HouseOfLoomScene extends Scene {
   eyes!: Eyes;
   /** Draws the effects a moment spawns. */
   stageEffects!: StageEffects;
+  /** Draws what flies from a room thing as it answers a tap. */
+  roomEffects!: RoomEffects;
   /** Plays each moment's sounds. */
   sounds!: StageSounds;
   /** Keeps the stage inside its rounded square. */
@@ -184,6 +187,7 @@ export class HouseOfLoomScene extends Scene {
     );
     this.sounds = new StageSounds(this);
     this.stageEffects = new StageEffects(this, this.layers);
+    this.roomEffects = new RoomEffects(this, this.layers);
     this.clip = new StageClip(
       this,
       `${this.key}:clip`,
@@ -278,6 +282,7 @@ export class HouseOfLoomScene extends Scene {
     this.fur.draw(shown, frame);
     this.eyes.draw(shown, frame);
     this.stageEffects.draw(shown, effects, this.partTextures);
+    this.roomEffects.draw(shown, effects, this.partTextures);
   }
 }
 

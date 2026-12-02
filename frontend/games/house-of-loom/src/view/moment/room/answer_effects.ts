@@ -4,14 +4,23 @@
 // kettle, each placed about the thing's picture in a room's units and
 // written into a record of a pool the scene keeps, so a frame makes no
 // records. What still flies as the thing stops answering is cut, as the
-// sketch draws it only while the thing answers.
+// sketch draws it only while the thing answers. How large each grows at
+// the most, about the widest thing that answers with it, is the size the
+// scene paints its shape at.
 
-import { itemAt } from "@fz/core/records";
-import type { AnswerEffect } from "../../../rules/catalog/room_things";
+import { itemAt, recordOf } from "@fz/core/records";
+import {
+  ANSWER_EFFECTS,
+  type AnswerEffect,
+  ROOM_THINGS,
+  ROOM_THING_IDS,
+  type RoomThing,
+} from "../../../rules/catalog/room_things";
 import type { View } from "../../art/drawing";
 import { eased } from "../easing";
 import type { FeelTuning } from "../feel";
 import type { Effect } from "../moment";
+import { ROOM_VIEWS } from "./views";
 
 /** Describes what flies from a room thing as it answers a tap, as a moment spawns it. */
 export type Flying = Extract<Effect, { readonly kind: AnswerEffect }>;
@@ -47,6 +56,33 @@ export interface AnswerEffectsFrame {
   dropsDrawn: number;
   readonly puffs: readonly PuffFrame[];
   puffsDrawn: number;
+}
+
+/** Half the width of the widest picture of a thing that answers a tap with each effect, in a room's units. */
+const WIDEST = recordOf(ANSWER_EFFECTS, (effect) =>
+  Math.max(
+    ...ROOM_THING_IDS.filter((id) => {
+      const thing: RoomThing = ROOM_THINGS[id];
+      return thing.answer?.effect === effect;
+    }).map((id) => ROOM_VIEWS[id][2]),
+  ),
+);
+
+/**
+ * Returns the radius, in a room's units, the largest piece of an effect
+ * grows to about any thing that answers with it, at a feel: a star at its
+ * height, a drop, or a puff of steam as it fades away.
+ */
+export function largestFlying(effect: AnswerEffect, feel: FeelTuning): number {
+  const half = WIDEST[effect];
+  switch (effect) {
+    case "stars":
+      return Math.max(feel.starLeast, half * feel.starSize);
+    case "drops":
+      return half * feel.splashDropSize;
+    case "steam":
+      return half * (feel.steamSize + feel.steamGrows);
+  }
 }
 
 /** Returns a record for a star, none drawn. */

@@ -9,7 +9,7 @@ import { BARE } from "../../rules/look/look";
 import { designPalette } from "../../testing/design_palette";
 import { imagesShown } from "../../testing/images_shown";
 import { lookOf } from "../../testing/looks";
-import { type ShortDecor, decorOf } from "../../testing/rooms";
+import { type ShortDecor, answerOf, decorOf } from "../../testing/rooms";
 import {
   PICTURES,
   PLAIN_HOUSE,
@@ -20,10 +20,13 @@ import {
   roomOn,
   startStage,
 } from "../../testing/scene_shell";
+import { NO_WISHES, tapIn } from "../../testing/taps";
 import type { DyeInks } from "../../view/art/art_palette";
 import { SPOT_BOXES } from "../../view/art/room/plan";
 import { ROOM_ART } from "../../view/art/room/room_art";
+import { FEEL } from "../../view/moment/feel";
 import type { Moment } from "../../view/moment/moment";
+import { momentOf } from "../../view/moment/moment_of";
 import { inksOf } from "../../view/stage/room_inks";
 import { IN_ROOM, ON_STAGE } from "../../view/stage/stage_layout";
 import { type Fitted, fitted } from "../textures";
@@ -326,6 +329,80 @@ describe("a room on the stage", () => {
         deepened: deeper !== stage.shell.colors.dyes.cotton,
         inks: wallInks(stage),
       }).toEqual({ deepened: true, inks: paintInks(stage, deeper) });
+    });
+  });
+
+  describe("as a moment moves its things", () => {
+    /** A parlor with a sofa. */
+    const SOFA: ShortDecor = { walls: "stripes", floor: "boards", big: "sofa" };
+
+    /** The same parlor with a bookshelf where its sofa was. */
+    const BOOKSHELF: ShortDecor = { ...SOFA, big: "bookshelf" };
+
+    it("drops furniture into its spot from above, fading in, as it lands", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("parlor", BOOKSHELF);
+      });
+      const landing = momentOf(
+        {
+          kind: "place",
+          room: "parlor",
+          spot: "big",
+          was: { id: "sofa" },
+          is: { id: "bookshelf" },
+          wishes: NO_WISHES,
+        },
+        tapIn(SOFA, BOOKSHELF),
+        FEEL,
+        "full",
+      );
+
+      playTo(stage, landing, FEEL.pressMs + FEEL.landFadeInMs / 2);
+
+      const { y, fade } = stage.scene.frame.spots.big;
+      const { image } = stage.scene.room.things.big;
+      expect([y < 0 && fade > 0, image.y, image.alpha]).toEqual([
+        true,
+        expect.closeTo(ROOM_ART.bookshelf.view[1] + y),
+        expect.closeTo(1 - fade),
+      ]);
+    });
+
+    it("bounces a thing on its base as it answers a tap", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("parlor", SOFA);
+      });
+      const bounce = momentOf(
+        {
+          kind: "answer",
+          room: "parlor",
+          spot: "big",
+          thing: "sofa",
+          answer: answerOf("sofa"),
+          lit: undefined,
+        },
+        tapIn(SOFA, SOFA),
+        FEEL,
+        "full",
+      );
+
+      playTo(stage, bounce, FEEL.bounceMs / 4);
+
+      const { squash, widen } = stage.scene.frame.spots.big;
+      const { image } = stage.scene.room.things.big;
+      const { unit } = stage.shell.view().layout;
+      const box = SPOT_BOXES.big;
+      expect([
+        squash !== 1,
+        image.y,
+        image.scaleY * unit,
+        image.scaleX * unit,
+      ]).toEqual([
+        true,
+        box.y + box.height,
+        expect.closeTo(squash),
+        expect.closeTo(widen),
+      ]);
     });
   });
 });

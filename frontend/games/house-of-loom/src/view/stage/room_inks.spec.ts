@@ -3,7 +3,7 @@ import { designPalette } from "../../testing/design_palette";
 import { type ShortDecor, decorOf } from "../../testing/rooms";
 import type { ArtPalette, DyeInks } from "../art/art_palette";
 import { luminance } from "../colors/deepen";
-import { type RoomInking, inksOf } from "./room_inks";
+import { type RoomInking, answerInk, inksOf } from "./room_inks";
 
 /** Returns a room as its things are inked, in the catalog's dyes, its decor written short, with the fur of a fuzzball standing in it where one does. */
 function inking(
@@ -116,5 +116,17 @@ describe("inksOf", () => {
     expect(inksOf({ id: "roundRug", dye: "cotton" }, "rug", room)).toBe(
       light.dyes.cotton,
     );
+  });
+});
+
+describe("answerInk", () => {
+  const palette = designPalette("dark");
+
+  it.each([
+    ["stars", palette.warning],
+    ["drops", palette.dyes.blue.light],
+    ["steam", palette.dyes.cotton.main],
+  ] as const)("draws %s as the sketch's flying() draws them", (effect, ink) => {
+    expect(answerInk(effect, palette)).toBe(ink);
   });
 });

@@ -1,15 +1,18 @@
 import { itemAt } from "@fz/core/records";
 import type { View } from "../../art/drawing";
 import type { AnswerEffect } from "../../../rules/catalog/room_things";
+import { ANSWERING_THINGS } from "../../../testing/rooms";
 import { FEEL } from "../feel";
 import {
   type AnswerEffectsFrame,
   type Flying,
   dropRecord,
+  largestFlying,
   puffRecord,
   sampleFlying,
   starRecord,
 } from "./answer_effects";
+import { ROOM_VIEWS } from "./views";
 
 /** A room thing's picture whose middle lies off the room's, half of it 100 across, so a share of it reads as a hundredth. */
 const PICTURE: View = [10, 20, 100];
@@ -218,4 +221,52 @@ describe("sampleFlying as a thing stops answering", () => {
 
     expect(into.starsDrawn).toBe(0);
   });
+});
+
+/** Returns the largest radius any piece that flies from a thing reaches, sampled every 5 over the first second after it answered, as it flies about the thing's picture. */
+function largestSampled(effect: AnswerEffect, view: View): number {
+  let largest = 0;
+  for (let since = 0; since < 1000; since += 5) {
+    const into = recordsFor(8);
+    sampleFlying(flying(effect, view), since, FEEL, into);
+    for (const piece of [
+      ...into.stars.slice(0, into.starsDrawn),
+      ...into.drops.slice(0, into.dropsDrawn),
+      ...into.puffs.slice(0, into.puffsDrawn),
+    ]) {
+      largest = Math.max(largest, piece.radius);
+    }
+  }
+  return largest;
+}
+
+/** Every thing that answers a tap with something that flies from it, and what flies. */
+const FLYING_FROM = ANSWERING_THINGS.flatMap(({ id, answer }) =>
+  answer.effect === undefined ? [] : [[id, answer.effect] as const],
+);
+
+describe("largestFlying", () => {
+  it.each([
+    ["stars", ROOM_VIEWS.starRug[2] * FEEL.starSize],
+    ["drops", ROOM_VIEWS.tub[2] * FEEL.splashDropSize],
+    ["steam", ROOM_VIEWS.stove[2] * (FEEL.steamSize + FEEL.steamGrows)],
+  ] as const)(
+    "is as large as %s grow about the widest thing that answers with them",
+    (effect, radius) => {
+      expect(largestFlying(effect, FEEL)).toBeCloseTo(radius);
+    },
+  );
+
+  it("is as large as the least a star is drawn, where that is larger", () => {
+    expect(largestFlying("stars", { ...FEEL, starLeast: 100 })).toBe(100);
+  });
+
+  it.each(FLYING_FROM)(
+    "is never smaller than a piece that flies from the %s",
+    (id, effect) => {
+      expect(largestSampled(effect, ROOM_VIEWS[id])).toBeLessThanOrEqual(
+        largestFlying(effect, FEEL),
+      );
+    },
+  );
 });
