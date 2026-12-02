@@ -1,0 +1,10 @@
+@use "@fz/style" as fz;
+
+// A setting in a settings drawer's content, among the game's own.
+:host {
+  display: block;
+}
+
+// The settings as the drawer draws them, whose rules stop at this
+// component's edge.
+@include fz.setting-fields;

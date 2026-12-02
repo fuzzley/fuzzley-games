@@ -1,6 +1,7 @@
 import { Injectable, computed, inject } from "@angular/core";
 import { booleanOr } from "@fz/core/json";
 import { isOneOf } from "@fz/core/records";
+import { lessMotionOf } from "@fz/game-ui/motion";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { type StoredFields, storedSignal } from "@fz/ui/storage";
 import { SPEEDS, type Speed } from "../../view/timeline/pace";
@@ -46,8 +47,8 @@ export class SettingsService {
    * Whether Less motion is on: as the player set it, or, until they do,
    * where the system asks for less motion (C7).
    */
-  readonly lessMotion = computed(
-    () => this.state().lessMotion ?? !this.viewport.allowsMotion(),
+  readonly lessMotion = computed(() =>
+    lessMotionOf(this.state().lessMotion, this.viewport.allowsMotion()),
   );
 
   /** Changes some of the settings, and keeps them. */

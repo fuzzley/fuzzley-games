@@ -12,6 +12,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
+import { LessMotionSettingComponent } from "@fz/game-ui/motion";
 import { SettingsDrawerComponent } from "@fz/game-ui/settings_drawer";
 import { AnnouncerComponent, AnnouncerService } from "@fz/ui/announcer";
 import { onDemand } from "@fz/ui/on_demand";
@@ -54,6 +55,7 @@ const SPEED_CHOICES: readonly ChoiceOption<Speed>[] = SPEEDS.map((id) => ({
   imports: [
     AnnouncerComponent,
     ChoiceListComponent,
+    LessMotionSettingComponent,
     SettingsDrawerComponent,
     ThemePickerComponent,
   ],
@@ -131,7 +133,7 @@ export class SettingsComponent {
     this.store.update({ speed });
   }
 
-  /** Turns Less motion on or off, as its checkbox says. */
+  /** Turns Less motion on or off, as its setting says. */
   protected setLessMotion(lessMotion: boolean): void {
     this.store.update({ lessMotion });
   }

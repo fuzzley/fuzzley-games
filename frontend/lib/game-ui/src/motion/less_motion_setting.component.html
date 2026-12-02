@@ -1,0 +1,15 @@
+<div class="setting">
+  <span class="setting-label" aria-hidden="true">Motion</span>
+  <div class="setting-check">
+    <input
+      #box
+      type="checkbox"
+      [id]="boxId"
+      [attr.aria-describedby]="lineId"
+      [checked]="on()"
+      (change)="changed.emit(box.checked)"
+    />
+    <label [for]="boxId">Less motion</label>
+    <p class="setting-desc" [id]="lineId"><ng-content /></p>
+  </div>
+</div>
