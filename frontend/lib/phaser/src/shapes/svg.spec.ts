@@ -1,7 +1,9 @@
 import { group, path } from "./paths";
 import {
   type DrawCommand,
+  type GroupCommand,
   type PaintCommand,
+  type PathCommand,
   circle,
   line,
   polygon,
@@ -467,6 +469,34 @@ describe("svgOf's paths", () => {
     });
   });
 
+  it.each([
+    ["no width", 0],
+    ["a width below nothing", -2],
+    ["a width that is no number", NaN],
+  ])(
+    "writes no stroke for a path made by hand with a stroke of %s, as paint strokes none",
+    (_name, width) => {
+      const byHand: PathCommand = {
+        kind: "path",
+        d: "M0 0 L9 9",
+        stroke: { color: 1, width },
+      };
+
+      const shape = shapeOf(drawingOf(byHand));
+
+      expect(shape.attributes).toEqual({ d: "M0 0 L9 9", fill: "none" });
+    },
+  );
+
+  it("writes a path's d made by hand as it is, its ampersands, angle brackets and quotes and all", () => {
+    const d = 'M0 0 L9 9" fill="red" a="<b>&amp;';
+    const byHand: PathCommand = { kind: "path", d, fill: { color: 1 } };
+
+    const shape = shapeOf(drawingOf(byHand));
+
+    expect(shape.attributes).toEqual({ d, fill: "#000001" });
+  });
+
   it("writes a path filled and stroked at its alpha as each one's opacity", () => {
     const shape = shapeOf(
       drawingOf(
@@ -553,6 +583,20 @@ describe("svgOf's groups", () => {
       groups: [{ "clip-path": "url(#clip-0)" }],
       clips: [{ id: "clip-0", path: { d, "clip-rule": "evenodd" } }],
     });
+  });
+
+  it("writes a clip's d made by hand as it is, its ampersands, angle brackets and quotes and all", () => {
+    const d = 'M0 0 H9 V9 Z" clip-rule="evenodd" a="<b>&amp;';
+    const byHand: GroupCommand = {
+      kind: "group",
+      commands: [DOT],
+      transform: [1, 0, 0, 1, 0, 0],
+      clip: { d },
+    };
+
+    const [clip] = clipsOf({ width: 40, height: 40, commands: [byHand] });
+
+    expect(clip?.path).toEqual({ d });
   });
 
   it("writes no rule for a clip by the non-zero rule, SVG's own", () => {

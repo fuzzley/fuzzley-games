@@ -177,23 +177,26 @@ function washOf(command: WashCommand, id: string): string {
 /**
  * Returns a path as SVG's `<path>`, its `d` as it is: filled in its color
  * by its rule, or not filled, and stroked round at its ends and its
- * corners, dashed where it has a dash, each at its alpha.
+ * corners, dashed where it has a dash, each at its alpha. A stroke whose
+ * width is not above 0 is left out, as `paint` leaves it, since SVG takes a
+ * width below nothing, or one that is no number, as none given, and
+ * strokes it 1 wide.
  */
 function pathOf({ d, fill, stroke, alpha }: PathCommand): string {
   return element("path", {
     d,
     ...(fill === undefined ? { fill: "none" } : fillOf(atAlpha(fill, alpha))),
     ...(fill?.rule === "evenodd" ? { "fill-rule": "evenodd" } : {}),
-    ...(stroke === undefined
-      ? {}
-      : {
+    ...(stroke !== undefined && stroke.width > 0
+      ? {
           ...strokeOf(atAlpha(stroke, alpha)),
           "stroke-linecap": "round",
           "stroke-linejoin": "round",
           ...(stroke.dash === undefined
             ? {}
             : { "stroke-dasharray": stroke.dash.map(num).join(" ") }),
-        }),
+        }
+      : {}),
   });
 }
 
@@ -287,14 +290,27 @@ function element(name: string, attributes: Attributes): string {
   return `<${name}${attributesOf(attributes)}/>`;
 }
 
-/** Returns attributes as a tag writes them, each after a space, each number written as {@link num} writes it. */
+/**
+ * Returns attributes as a tag writes them, each after a space, each number
+ * written as {@link num} writes it, and each value's `&`, `<` and `"`
+ * escaped, so a path's `d` made by hand, which `path()` never checked, can't
+ * break the document.
+ */
 function attributesOf(attributes: Attributes): string {
   return Object.entries(attributes)
     .map(
       ([key, value]) =>
-        ` ${key}="${typeof value === "number" ? num(value) : value}"`,
+        ` ${key}="${escaped(typeof value === "number" ? num(value) : value)}"`,
     )
     .join("");
+}
+
+/** Returns text with its `&`, `<` and `"` escaped, as an attribute's value in double quotes holds them. */
+function escaped(text: string): string {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll('"', "&quot;");
 }
 
 /** Returns points as a `points` attribute lists them. */

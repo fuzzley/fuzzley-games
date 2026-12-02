@@ -28,30 +28,18 @@ const QUARTER = Math.PI / 2;
  * canvas's own `Path2D` of its `d`, and a group through the context's
  * transform and clip, each at its alpha under the context's own.
  *
- * A group at part alpha is painted on a canvas of its own, the context's
- * size, and laid down on the context at its alpha, so where its commands
+ * A group at part alpha is painted on a canvas apart, the context's size,
+ * and laid down on the context at its alpha, so where its commands
  * overlap, as a stroke's joints or a path's fill and stroke do, they show
- * one alpha, as SVG's `<g>` at an opacity does.
+ * one alpha, as SVG's `<g>` at an opacity does. A call makes one such
+ * canvas for each depth of groups at part alpha inside one another, and
+ * clears it for each group it paints there.
  */
 export function paintCommands(
   context: CanvasRenderingContext2D,
   commands: readonly PaintCommand[],
 ): void {
-  for (const command of commands) {
-    switch (command.kind) {
-      case "wash":
-        paintWash(context, command);
-        break;
-      case "path":
-        paintPath(context, command);
-        break;
-      case "group":
-        paintGroup(context, command);
-        break;
-      default:
-        paintShape(context, command);
-    }
-  }
+  paintAll(context, commands, [], 0);
 }
 
 /**
@@ -77,6 +65,40 @@ export function paintedCanvas(
   context.scale(scale, scale);
   paintCommands(context, painting.commands);
   return canvas;
+}
+
+/** A canvas and its 2D context. */
+interface Surface {
+  readonly canvas: HTMLCanvasElement;
+  readonly context: CanvasRenderingContext2D;
+}
+
+/**
+ * Paints commands on a context as `paintCommands()` does, each group at
+ * part alpha among them on the painting's canvas apart at a depth, which
+ * it makes where `apart`, the painting's canvases by depth, has none yet.
+ */
+function paintAll(
+  context: CanvasRenderingContext2D,
+  commands: readonly PaintCommand[],
+  apart: Surface[],
+  depth: number,
+): void {
+  for (const command of commands) {
+    switch (command.kind) {
+      case "wash":
+        paintWash(context, command);
+        break;
+      case "path":
+        paintPath(context, command);
+        break;
+      case "group":
+        paintGroup(context, command, apart, depth);
+        break;
+      default:
+        paintShape(context, command);
+    }
+  }
 }
 
 /**
@@ -182,7 +204,9 @@ function paintWash(context: CanvasRenderingContext2D, wash: WashCommand): void {
  * Paints a path through a `Path2D` of its `d`: filled in its color by its
  * rule, then stroked over that, round at its ends and its corners and
  * dashed where it has a dash, each at its alpha, leaving the context's
- * line as it was.
+ * line as it was. A stroke whose width is not above 0 is left out, as
+ * `svgOf()` leaves it, since a context keeps its last width for such a
+ * width.
  */
 function paintPath(
   context: CanvasRenderingContext2D,
@@ -194,7 +218,7 @@ function paintPath(
     context.fillStyle = rgbaOf(fill.color, alpha);
     context.fill(outline, fill.rule ?? "nonzero");
   }
-  if (stroke !== undefined) {
+  if (stroke !== undefined && stroke.width > 0) {
     strokeIn(context, stroke.width, stroke.color, alpha);
     context.lineCap = "round";
     context.lineJoin = "round";
@@ -207,42 +231,57 @@ function paintPath(
 /**
  * Paints a group's commands under its transform and inside its clip: on
  * the context itself where it is at whole alpha, nowhere at no alpha, as
- * SVG draws none, or else on a canvas of its own, laid down on the context
- * at its alpha.
+ * SVG draws none, or else on the painting's canvas apart of its depth,
+ * cleared, and laid down on the context at its alpha.
+ *
+ * A canvas apart's context is changed only between its `save()` and its
+ * `restore()`, so each group finds it as a new canvas's, its transform the
+ * identity and nothing clipped.
  */
 function paintGroup(
   context: CanvasRenderingContext2D,
   group: GroupCommand,
+  apart: Surface[],
+  depth: number,
 ): void {
   const alpha = group.alpha ?? 1;
   if (alpha <= 0) return;
   if (alpha === 1) {
     context.save();
-    layDown(context, group);
+    layDown(context, group, apart, depth);
     context.restore();
     return;
   }
   const { width, height } = context.canvas;
-  const apart = newCanvas(width, height);
-  apart.context.setTransform(context.getTransform());
-  layDown(apart.context, group);
+  const own = (apart[depth] ??= newCanvas(width, height));
+  own.context.save();
+  own.context.clearRect(0, 0, width, height);
+  own.context.setTransform(context.getTransform());
+  layDown(own.context, group, apart, depth + 1);
+  own.context.restore();
   context.save();
   context.setTransform(1, 0, 0, 1, 0, 0);
   context.globalAlpha *= alpha;
-  context.drawImage(apart.canvas, 0, 0);
+  context.drawImage(own.canvas, 0, 0);
   context.restore();
 }
 
-/** Paints a group's commands on a context, moved by its transform and inside its clip, from where the context stands. */
+/**
+ * Paints a group's commands on a context, moved by its transform and
+ * inside its clip, from where the context stands, a group at part alpha
+ * among them on the painting's canvas apart of a depth.
+ */
 function layDown(
   context: CanvasRenderingContext2D,
   { transform, clip, commands }: GroupCommand,
+  apart: Surface[],
+  depth: number,
 ): void {
   context.transform(...transform);
   if (clip !== undefined) {
     context.clip(new Path2D(clip.d), clip.rule ?? "nonzero");
   }
-  paintCommands(context, commands);
+  paintAll(context, commands, apart, depth);
 }
 
 /**
@@ -250,13 +289,7 @@ function layDown(
  *
  * @throws {Error} Where the page gives it none.
  */
-function newCanvas(
-  width: number,
-  height: number,
-): {
-  readonly canvas: HTMLCanvasElement;
-  readonly context: CanvasRenderingContext2D;
-} {
+function newCanvas(width: number, height: number): Surface {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;

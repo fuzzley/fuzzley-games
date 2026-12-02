@@ -1,6 +1,7 @@
 import {
   type DrawCommand,
   type PaintCommand,
+  type PathCommand,
   circle,
   group,
   line,
@@ -330,6 +331,31 @@ describe("paintCommands", () => {
     expect(calls).toEqual([["save"], ["restore"]]);
   });
 
+  it.each([
+    ["no width", 0],
+    ["a width below nothing", -2],
+    ["a width that is no number", NaN],
+  ])(
+    "strokes nothing of a path made by hand with a stroke of %s, as svgOf() writes none",
+    (_name, width) => {
+      const byHand: PathCommand = {
+        kind: "path",
+        d: "M0 0 L9 9",
+        fill: { color: 0x112233 },
+        stroke: { color: 0x445566, width },
+      };
+
+      const calls = paintedCalls([byHand]);
+
+      expect(calls).toEqual([
+        ["save"],
+        ["fillStyle=", "rgba(17,34,51,1)"],
+        ["fill", new Path2D("M0 0 L9 9"), "nonzero"],
+        ["restore"],
+      ]);
+    },
+  );
+
   it("paints a group's commands on the context, moved by its transform and inside its clip, then sets the context back", () => {
     const dot = circle({ x: 2, y: 3 }, 1, { color: 0x112233 });
     const clip = { d: "M0 0 H9 V9 Z M2 2 H6 V6 Z", rule: "evenodd" } as const;
@@ -362,7 +388,7 @@ describe("paintCommands", () => {
     });
   });
 
-  it("paints a group at part alpha on a canvas of its own, the context's size and where it stands, and lays that down at its alpha", () => {
+  it("paints a group at part alpha on a canvas apart, the context's size, cleared and where the context stands, and lays that down at its alpha", () => {
     const dot = circle({ x: 2, y: 3 }, 1, { color: 0x112233 });
     const canvases = recordCanvases();
     const { context, calls } = recordingContext();
@@ -382,12 +408,90 @@ describe("paintCommands", () => {
       ],
       apart: [
         [
+          ["save"],
+          ["clearRect", 0, 0, 64, 48],
           ["setTransform", TRANSFORM],
           ["transform", 1, 0, 0, 1, 4, 5],
           ...paintedCalls([dot]),
+          ["restore"],
         ],
       ],
     });
+  });
+
+  it("paints groups at part alpha side by side on the one canvas apart, cleared for each and set back after", () => {
+    const dot = circle({ x: 2, y: 3 }, 1, { color: 0x112233 });
+    const square = rect({ x: 1, y: 1, width: 4, height: 4 }, { color: 1 });
+    const canvases = recordCanvases();
+
+    paintedCalls([
+      group([dot], { alpha: 0.5 }),
+      group([square], { clip: { d: "M0 0 H9 V9 Z" }, alpha: 0.25 }),
+    ]);
+
+    expect(canvases).toEqual([
+      [
+        ["save"],
+        ["clearRect", 0, 0, 64, 48],
+        ["setTransform", TRANSFORM],
+        ["transform", 1, 0, 0, 1, 0, 0],
+        ...paintedCalls([dot]),
+        ["restore"],
+        ["save"],
+        ["clearRect", 0, 0, 64, 48],
+        ["setTransform", TRANSFORM],
+        ["transform", 1, 0, 0, 1, 0, 0],
+        ["clip", new Path2D("M0 0 H9 V9 Z"), "nonzero"],
+        ...paintedCalls([square]),
+        ["restore"],
+      ],
+    ]);
+  });
+
+  it("makes one canvas apart for each depth of groups at part alpha inside one another, however many lie at each", () => {
+    const dot = circle({ x: 2, y: 3 }, 1, { color: 0x112233 });
+    const faded = (commands: readonly PaintCommand[]): PaintCommand =>
+      group(commands, { alpha: 0.5 });
+    const canvases = recordCanvases();
+
+    paintedCalls([
+      faded([faded([dot]), faded([dot])]),
+      group([faded([dot])], {}),
+      faded([group([faded([dot])], {})]),
+    ]);
+
+    expect(canvases).toHaveLength(2);
+  });
+
+  it("lays a group at part alpha inside another down on the other's canvas apart", () => {
+    const dot = circle({ x: 2, y: 3 }, 1, { color: 0x112233 });
+    const canvases = recordCanvases();
+
+    paintedCalls([group([group([dot], { alpha: 0.5 })], { alpha: 0.5 })]);
+
+    expect(canvases.map(sized)).toEqual([
+      [
+        ["save"],
+        ["clearRect", 0, 0, 64, 48],
+        ["setTransform", TRANSFORM],
+        ["transform", 1, 0, 0, 1, 0, 0],
+        ["getTransform"],
+        ["save"],
+        ["setTransform", 1, 0, 0, 1, 0, 0],
+        ["globalAlpha=", 0.5],
+        ["drawImage", "a canvas of 64 × 48", 0, 0],
+        ["restore"],
+        ["restore"],
+      ],
+      [
+        ["save"],
+        ["clearRect", 0, 0, 64, 48],
+        ["setTransform", TRANSFORM],
+        ["transform", 1, 0, 0, 1, 0, 0],
+        ...paintedCalls([dot]),
+        ["restore"],
+      ],
+    ]);
   });
 
   it.each([

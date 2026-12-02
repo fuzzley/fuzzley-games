@@ -99,10 +99,11 @@ without knowing of it, changes its line in the same change, as
   canvas and `svgOf()` each draw as the browser draws SVG.
 - **`paint` paints `shapes`' paint commands on a canvas,** with no Phaser:
   `paintCommands()` on a 2D context, a path through the canvas's own
-  `Path2D` and a group at part alpha on a canvas of its own, laid down at
-  its alpha, and `paintedCanvas(painting, width, height)` a picture on a
-  new canvas, as large as fits, as an image of its `svgOf()` shows it, for
-  a shell to save. It makes canvases, so a game's view can't import it.
+  `Path2D` and a group at part alpha on a canvas apart, one a call keeps
+  for each depth, laid down at its alpha, and
+  `paintedCanvas(painting, width, height)` a picture on a new canvas, as
+  large as fits, as an image of its `svgOf()` shows it, for a shell to
+  save. It makes canvases, so a game's view can't import it.
 - **`fuzzball` draws `@fz/style`'s fuzzball in `shapes`'s commands:**
   `fuzzballCommands()` its body and fur, `eyesCommands()` its eyes at any
   face, a face's lines no thinner than the `leastLine` its style gives,
