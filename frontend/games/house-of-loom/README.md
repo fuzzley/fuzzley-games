@@ -1,0 +1,26 @@
+# Liana's House of Loom
+
+Dress a fuzzball, decorate its house, and grant every visitor's 3 wishes.
+
+Liana's House of Loom is still being built. It is an
+[Angular](https://angular.dev/) app on the Fuzzley Games shared libraries
+(`frontend/lib/`), its stage to be drawn by [Phaser](https://phaser.io/)
+through `@fz/phaser`, built with [Vite](https://vite.dev/) and tested with
+[Vitest](https://vitest.dev/). Its rules, look and sound are designed in
+`docs/fuzz-dress-up/`.
+
+## Development
+
+Liana's House of Loom is a Yarn workspace of the Fuzzley Games frontend. Run
+these from `frontend/`:
+
+```sh
+yarn install                        # install dependencies, once per clone
+yarn workspace house-of-loom dev    # dev server on http://localhost:9009
+yarn workspace house-of-loom test   # unit tests
+yarn workspace house-of-loom build  # production build in dist/
+```
+
+## License
+
+This project source code is licensed under the [GNU General Public License v3.0 or later](LICENSE).
