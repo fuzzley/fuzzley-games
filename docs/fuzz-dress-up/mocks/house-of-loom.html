@@ -11429,6 +11429,12 @@
         }
         function swatch(game2, dye3, now) {
           const before = game2.look;
+          const keeps = requestOf(game2)?.keeps ?? [];
+          const kept = game2.part === "pattern" ? "fur" : game2.part;
+          if (keeps.some((part2) => part2 === kept)) {
+            play(game2, now, 300, refusal(before));
+            return [{ name: "miss", at: now }];
+          }
           const cues = [{ name: "dye", at: now }];
           if (game2.part === "pattern") {
             const after2 = { ...before, second: dye3 };

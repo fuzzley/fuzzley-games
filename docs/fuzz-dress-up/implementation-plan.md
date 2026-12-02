@@ -772,7 +772,7 @@ games/house-of-loom/src/
   rules/
     catalog/      dyes.ts, styles.ts, slots.ts, cuts.ts, patterns.ts, charges.ts, wardrobe.ts (89 things),
                   start.json and start.ts (what a game starts with), spots.ts, room_things.ts (60), rooms.ts (6)
-    look/         look.ts, wear.ts, fur.ts, keeps.ts, restart.ts, look_words.ts, saved_look.ts
+    look/         look.ts, restyled.ts, wear.ts, fur.ts, keeps.ts, restart.ts, undo.ts, look_words.ts, saved_look.ts
     house/        decor.ts, decorate.ts, lights.ts, guest_room.ts, decor_words.ts, saved_house.ts
     judge/        look_wishes.ts, room_wishes.ts, minds.ts
     visits/       sets.ts, requests.ts, guests.ts, <set>.json, guests.json, progress.ts, gifts.ts,

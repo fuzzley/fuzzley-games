@@ -745,7 +745,9 @@ function tile(game, index, now) {
 }
 
 /**
- * Plays a tap on a dye swatch, which dyes the thing the open shelf has on.
+ * Plays a tap on a dye swatch, which dyes the thing the open shelf has on,
+ * or refuses it where a request keeps that thing, or keeps the fur whose
+ * pattern it would dye.
  *
  * @param {Game} game
  * @param {string} dye
@@ -754,6 +756,12 @@ function tile(game, index, now) {
  */
 function swatch(game, dye, now) {
   const before = game.look;
+  const keeps = requestOf(game)?.keeps ?? [];
+  const kept = game.part === "pattern" ? "fur" : game.part;
+  if (keeps.some((part) => part === kept)) {
+    play(game, now, 300, refusal(before));
+    return [{ name: "miss", at: now }];
+  }
   const cues = [{ name: "dye", at: now }];
   if (game.part === "pattern") {
     const after = { ...before, second: dye };

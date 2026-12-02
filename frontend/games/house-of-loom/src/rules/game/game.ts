@@ -48,6 +48,9 @@ export interface InPlay {
   readonly arrived: Look;
 }
 
+/** How many changes Undo goes back through, the look's and each room's. */
+export const UNDO_DEPTH = 40;
+
 /** Describes the steps Undo goes back through: the look's, and each room's. */
 export interface Undo {
   readonly look: UndoSteps<Look>;
