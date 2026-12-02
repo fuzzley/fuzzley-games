@@ -113,7 +113,9 @@ function lashesOnPlate(palette: ArtPalette): readonly ContrastPair[] {
 // glint against the eyes, a spider's eyes, its dye's tint, against its
 // night felt, and every dye's fur's foot, which reaches past the Plain
 // backdrop's floor line, against its floor, a pale one's deepened with the
-// wall behind it, but for the 4 below.
+// wall behind it, but for the 4 below. It adds the eyes of the furniture
+// too: the glint of the eyes peeking out of a wardrobe against its dark
+// inside, and a bath duck's eye against its gold felt.
 //
 // A mid-tone thing against a wall or a floor keeps less, as the design
 // measured and left: a player may put a blue sofa on a blue wall, and a
@@ -212,6 +214,12 @@ describe("the stage's contrast", () => {
         ]),
       ),
       ...lashesOnPlate(palette),
+      ...against("wardrobe's dark inside", palette.felt.night, [
+        ["glint of the eyes peeking out", palette.glint],
+      ]),
+      ...against("bath duck's gold felt", palette.felt.gold, [
+        ["bath duck's eye", palette.eye],
+      ]),
     ];
   });
 });
