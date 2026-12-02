@@ -263,6 +263,36 @@ describe("PartTextures", () => {
     });
   });
 
+  describe("parts let go of as another fuzzball takes the stage", () => {
+    it("are each part the frame hasn't shown", async () => {
+      const { cache } = await texturesIn();
+      const hat = cache.paint("hat", PALETTE, 1, disc(5));
+      const wall = cache.paint("room:wall", PALETTE, 1, disc(5));
+      cache.nextFrame();
+      const rug = cache.paint("room:rug", PALETTE, 1, disc(5));
+
+      cache.letGoOfUnshown();
+
+      expect([
+        cache.keep(hat),
+        cache.keep(wall),
+        cache.keep(rug),
+        cache.count,
+      ]).toEqual([false, false, true, 1]);
+    });
+
+    it("leave their textures a pixel of nothing", async () => {
+      const { run, cache } = await texturesIn();
+      const hat = cache.paint("hat", PALETTE, 1, disc(10));
+      cache.nextFrame();
+
+      cache.letGoOfUnshown();
+
+      const texture = canvasTexture(run.scene, hat.key);
+      expect([texture.width, texture.height]).toEqual([1, 1]);
+    });
+  });
+
   it("paints each texture again as it was last painted once a lost context is restored", async () => {
     const { run, cache } = await texturesIn();
     const painted = cache.paint("dot", PALETTE, 2, disc(5, 0x445566));

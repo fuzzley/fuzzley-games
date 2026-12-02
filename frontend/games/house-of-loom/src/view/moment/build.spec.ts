@@ -223,6 +223,16 @@ describe("MomentDraft", () => {
     expect(moment.untilMs).toBe(520);
   });
 
+  it("has no other fuzzball stand on the stage unless told to", () => {
+    expect(new MomentDraft(PLAIN, FEEL).finish().arrivalMs).toBeUndefined();
+  });
+
+  it("has another fuzzball stand on the stage from the time it is told", () => {
+    expect(new MomentDraft(PLAIN, FEEL).arrives(440).finish().arrivalMs).toBe(
+      440,
+    );
+  });
+
   it("shows no visit's card unless told to", () => {
     expect(new MomentDraft(PLAIN, FEEL).finish().card).toBeUndefined();
   });

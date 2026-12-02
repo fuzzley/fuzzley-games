@@ -206,6 +206,13 @@ export class PartTextures {
     }
   }
 
+  /** Lets go of every part this frame hasn't shown, as another fuzzball takes the stage. */
+  letGoOfUnshown(): void {
+    for (const entry of this.byName.values()) {
+      if (entry.usedIn < this.frame) this.letGo(entry);
+    }
+  }
+
   /**
    * Counts a texture painted outside the cache, by its key, at a size,
    * among those its limits hold, until it is counted at another, and hands

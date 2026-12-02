@@ -7,6 +7,7 @@
 // lands with a wobble, happy a while, and its card rises. The stage shows
 // the room the visit is played in from the tap, as the sketch's does, so a
 // guest hops into the Guest room, past the one before hopping off there.
+// The visitor takes the stage as it first shows, the one before gone.
 // With Less motion the visitor shows at once, its card with it, and the
 // eyes and the sounds play as in Full motion.
 
@@ -34,13 +35,13 @@ export function arriveMoment(
   const { left } = change;
   const hops = hopsIn(feel);
   if (left === undefined) {
-    const draft = new MomentDraft(stage.is, feel);
+    const draft = new MomentDraft(stage.is, feel).arrives(0);
     hopIn(draft, 0, hops, feel);
     return draft.finish();
   }
   const draft = new MomentDraft({ look: left, decor: stage.is.decor }, feel);
   hopOff(draft, hops, feel);
-  draft.show(feel.leaveMs, stage.is);
+  draft.show(feel.leaveMs, stage.is).arrives(feel.leaveMs);
   hopIn(draft, feel.leaveMs, hops, feel);
   return draft.finish();
 }
@@ -51,7 +52,7 @@ export function arrivedAtOnce(
   stage: StageAtTap,
   feel: FeelTuning,
 ): Moment {
-  const draft = new MomentDraft(stage.is, feel);
+  const draft = new MomentDraft(stage.is, feel).arrives(0);
   let atMs = 0;
   if (change.left !== undefined) {
     draft.plays(0, "goodbye");

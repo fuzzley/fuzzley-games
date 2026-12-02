@@ -188,6 +188,7 @@ export class MomentDraft {
   private soaking: Soak | undefined = undefined;
   private unpressing: Span | undefined = undefined;
   private carding: CardShown | undefined = undefined;
+  private arriving: number | undefined = undefined;
   private restMs = 0;
 
   /** Starts a moment that shows something from the tap. */
@@ -241,6 +242,12 @@ export class MomentDraft {
   /** Shows a visit's card, its stars and its gift. */
   card(card: CardShown): this {
     this.carding = card;
+    return this;
+  }
+
+  /** Has a fuzzball other than the one the stage showed before stand on it from a time, the one before gone. */
+  arrives(atMs: number): this {
+    this.arriving = atMs;
     return this;
   }
 
@@ -344,6 +351,7 @@ export class MomentDraft {
       effects: byStart(this.effects),
       cues: byStart(this.cues),
       card: this.carding,
+      arrivalMs: this.arriving,
       untilMs: 0,
     };
     return { ...moment, untilMs: this.restingAt(moment) };

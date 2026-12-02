@@ -39,6 +39,7 @@ import { RoomParts } from "./room/room_parts";
 import { StageSounds } from "./sounds/stage_sounds";
 import { StageClip } from "./stage_clip";
 import { PartTextures, TEXTURE_BUDGET } from "./textures";
+import { Arrivals } from "./visits/arrivals";
 
 /** What the scene asks of the shell, each a plain function it calls each frame. */
 export interface HouseOfLoomSceneOptions {
@@ -124,6 +125,8 @@ export class HouseOfLoomScene extends Scene {
   sounds!: StageSounds;
   /** Keeps the stage inside its rounded square. */
   clip!: StageClip;
+  /** Lets go of a fuzzball's textures as a visitor takes the stage from it. */
+  private readonly arrivals = new Arrivals();
 
   constructor(
     private readonly options: HouseOfLoomSceneOptions,
@@ -251,7 +254,8 @@ export class HouseOfLoomScene extends Scene {
    * the moment's: clips the stage to where the shell's layout puts it,
    * lays each layer out in its frame, there and where the frame moves the
    * fuzzball's body, and has the look's parts and the room behind the
-   * fuzzball drawn in them, painted at the layout's scale.
+   * fuzzball drawn in them, painted at the layout's scale; and, as a
+   * visitor takes the stage, lets go of what the one before it showed.
    */
   private draw(): void {
     const { options, frame, effects, shown, frames, playing } = this;
@@ -285,6 +289,7 @@ export class HouseOfLoomScene extends Scene {
     this.eyes.draw(shown, frame);
     this.stageEffects.draw(shown, effects, this.partTextures);
     this.roomEffects.draw(shown, effects, this.partTextures);
+    this.arrivals.reach(playing, this.momentMs, this.partTextures);
   }
 }
 

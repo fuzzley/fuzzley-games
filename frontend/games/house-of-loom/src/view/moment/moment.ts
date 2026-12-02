@@ -224,6 +224,8 @@ export interface Moment {
   readonly cues: readonly Cue[];
   /** A visit's card, where the moment shows one, as it arrives or is done. */
   readonly card: CardShown | undefined;
+  /** When a fuzzball other than the one the stage showed before the moment stands on it, the one before gone, as a visitor arrives; or none, where the stage's fuzzball stays. */
+  readonly arrivalMs: number | undefined;
   /** When everything has come to rest: never, for a moment that rests until the next takes its place, as a hold does. */
   readonly untilMs: number;
 }

@@ -121,6 +121,10 @@ describe("arriveMoment, with no visit in play", () => {
   it("is over once its card is up", () => {
     expect(arriveMoment(ALONE, STAGE, FEEL).untilMs).toBe(1120);
   });
+
+  it("stands the visitor on the stage from the tap", () => {
+    expect(arriveMoment(ALONE, STAGE, FEEL).arrivalMs).toBe(0);
+  });
 });
 
 describe("arriveMoment, after a visit", () => {
@@ -151,6 +155,10 @@ describe("arriveMoment, after a visit", () => {
     expect([frame.body.squash, frame.body.turn, frame.fur.turn]).toEqual([
       1.04, 5, 10,
     ]);
+  });
+
+  it("stands the visitor on the stage once the one before has gone, 440 after the tap", () => {
+    expect(arriveMoment(AFTER, STAGE, FEEL).arrivalMs).toBe(440);
   });
 
   it("starts the visitor from the side as the one before is gone", () => {
@@ -208,6 +216,16 @@ describe("arrivedAtOnce", () => {
       { atMs: 0, ...STAGE.is },
     ]);
   });
+
+  it.each([
+    ["with no visit in play", ALONE],
+    ["after a visit", AFTER],
+  ] as const)(
+    "stands the visitor on the stage from the tap %s",
+    (_, change) => {
+      expect(arrivedAtOnce(change, STAGE, FEEL).arrivalMs).toBe(0);
+    },
+  );
 
   it("moves nothing", () => {
     const moment = arrivedAtOnce(AFTER, STAGE, FEEL);
