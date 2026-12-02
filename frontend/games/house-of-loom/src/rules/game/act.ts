@@ -41,6 +41,7 @@ import { refusedIfKept } from "../look/keeps";
 import { BARE, type Look, type Setting } from "../look/look";
 import { restart } from "../look/restart";
 import { type Restyled, refused } from "../look/restyled";
+import { surpriseLook } from "../look/surprise";
 import { undoLook } from "../look/undo";
 import { shakeOffAll, swatch, takeOff, wear } from "../look/wear";
 import type { Kept } from "../visits/visit";
@@ -96,7 +97,7 @@ export type Tap =
 
 /** Describes what a tap reads beside the game: what the player owns, what the request in play keeps, the random Surprise me draws from, and what a change of the look or the guest room does to the visit's wishes. */
 export interface TapRules {
-  /** The wardrobe's tiles the player owns, the rest locked. */
+  /** The wardrobe's tiles the player owns, the rest locked, in the order they were owned in, as `ownedOf()` keeps them, since Surprise me draws in that order. */
   readonly owned: ReadonlySet<WardrobeId>;
   /** What the request in play keeps, none where no request is in play. */
   readonly keeps: readonly Kept[];
@@ -134,6 +135,10 @@ export function gameBegun(house: House): Game {
  * into from anywhere: the game it leads to and what it changed, the game
  * as it was where the tap was refused, or null where the tap changes
  * nothing where the player is.
+ *
+ * @throws {RangeError} Where Surprise me in the dressing room must draw a
+ *   cut, a pattern or a backdrop and the player owns none of that kind,
+ *   as `surpriseLook()` does.
  */
 export function act(game: Game, tap: Tap, rules: TapRules): Tapped | null {
   const { place, look } = game;
@@ -170,12 +175,11 @@ export function act(game: Game, tap: Tap, rules: TapRules): Tapped | null {
       const undo = { ...game.undo, look: undone.steps };
       return restyled(game, undone.restyled, rules, undo);
     }
-    // A room's taps; and Surprise me, which has no roll of a look yet.
+    // A room's taps.
     case "spot":
     case "spotShelf":
     case "roomThing":
     case "dressUp":
-    case "surprise":
       return null;
     default: {
       const played = restyle(look, place.part, tap, rules, arrivedOf(game));
@@ -201,8 +205,7 @@ function restyle(
         | "spot"
         | "spotShelf"
         | "roomThing"
-        | "dressUp"
-        | "surprise";
+        | "dressUp";
     }
   >,
   rules: TapRules,
@@ -250,6 +253,15 @@ function restyle(
       return shakeOffAll(look);
     case "restart":
       return restart(look, arrived);
+    case "surprise":
+      // A roll that lands on the look shown plays all the same, keeping a
+      // step for Undo, as the design's act() does.
+      return surpriseLook(look, {
+        owned,
+        arrived,
+        keeps,
+        random: rules.random,
+      });
   }
 }
 

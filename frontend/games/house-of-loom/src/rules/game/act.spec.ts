@@ -1,3 +1,4 @@
+import { createRandom } from "@fz/core/random";
 import { recordOf } from "@fz/core/records";
 import { stepsOf, withStep } from "@fz/core/undo";
 import type { WishTurn } from "@fz/dress-up/rules/wishes";
@@ -5,8 +6,10 @@ import { type ShortLook, lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import { ROOM_IDS } from "../catalog/rooms";
 import { ROOM_THING_IDS } from "../catalog/room_things";
+import { START } from "../catalog/start";
 import { WARDROBE_IDS, type WardrobeId } from "../catalog/wardrobe";
 import { BARE, type Look } from "../look/look";
+import { surpriseLook } from "../look/surprise";
 import type { Kept } from "../visits/visit";
 import { NO_WISHES, type Tap, type TapRules, act, gameBegun } from "./act";
 import { type Game, type Part, UNDO_DEPTH } from "./game";
@@ -415,6 +418,76 @@ describe("act", () => {
     });
   });
 
+  describe("Surprise me", () => {
+    it("makes the look over from what is owned, by the random handed, keeping a step for Undo", () => {
+      const game = gameOf({ hat: "crown", clingers: ["star"] });
+      const owned = new Set(START.things);
+      const rolled = surpriseLook(game.look, {
+        owned,
+        arrived: undefined,
+        keeps: [],
+        random: createRandom(13),
+      });
+      const rules: TapRules = { ...FREE, owned, random: createRandom(13) };
+
+      const tapped = act(game, { kind: "surprise" }, rules);
+
+      expect(tapped).toEqual({
+        game: {
+          ...game,
+          look: rolled.look,
+          undo: { ...game.undo, look: withStep(game.undo.look, game.look) },
+        },
+        change: { ...rolled.change, wishes: NO_WISHES },
+      });
+    });
+
+    it("makes over the look a request arrived in, leaving what it keeps as it came", () => {
+      const arrived = lookOf({ cut: "fringe", dye: "lint", hat: "witchHat" });
+      const game: Game = {
+        ...gameOf({ cut: "mohawk", dye: "gold" }),
+        visit: { visit: "request:witch", arrived },
+      };
+
+      const tapped = act(game, { kind: "surprise" }, keeping("fur", "hat"));
+
+      expect(tapped?.game.look).toEqual(
+        surpriseLook(game.look, {
+          owned: FREE.owned,
+          arrived,
+          keeps: ["fur", "hat"],
+          random: () => 0.5,
+        }).look,
+      );
+      expect(tapped?.game.look).toMatchObject({
+        cut: "fringe",
+        dye: "lint",
+        hat: { id: "witchHat" },
+      });
+    });
+
+    it("plays a roll that lands on the look shown, keeping a step for Undo, as the design does", () => {
+      const shown = surpriseLook(BARE, {
+        owned: FREE.owned,
+        arrived: undefined,
+        keeps: [],
+        random: () => 0.5,
+      }).look;
+      const game: Game = { ...gameOf({}), look: shown };
+
+      const tapped = act(game, { kind: "surprise" }, FREE);
+
+      expect(tapped?.game.undo.look.states).toEqual([shown]);
+      expect(tapped?.change).toEqual({
+        kind: "look",
+        how: "surprise",
+        was: shown,
+        is: shown,
+        wishes: NO_WISHES,
+      });
+    });
+  });
+
   describe("Undo", () => {
     it("steps the look back before its last change, keeping no step of its own", () => {
       const begun = gameOf({});
@@ -441,6 +514,16 @@ describe("act", () => {
     it("steps back over Restart, to the look it started again", () => {
       const game = played(gameOf({ hat: "crown", clingers: ["star"] }), {
         kind: "restart",
+      });
+
+      expect(act(game, { kind: "undo" }, FREE)?.game.look).toEqual(
+        lookOf({ hat: "crown", clingers: ["star"] }),
+      );
+    });
+
+    it("steps back over Surprise me, to the look it made over", () => {
+      const game = played(gameOf({ hat: "crown", clingers: ["star"] }), {
+        kind: "surprise",
       });
 
       expect(act(game, { kind: "undo" }, FREE)?.game.look).toEqual(
@@ -484,6 +567,7 @@ describe("act", () => {
     act(game, { kind: "thing", id: "moon" }, FREE);
     act(game, { kind: "swatch", dye: "teal" }, FREE);
     act(game, { kind: "restart" }, FREE);
+    act(game, { kind: "surprise" }, FREE);
     act(game, { kind: "shelf", part: "hat" }, FREE);
 
     expect(game).toEqual(before);

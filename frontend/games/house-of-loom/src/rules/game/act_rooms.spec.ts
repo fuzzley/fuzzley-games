@@ -533,7 +533,6 @@ describe("act, in the dressing room", () => {
     { kind: "spotShelf", spot: "rug" },
     { kind: "roomThing", id: "sofa" },
     { kind: "dressUp" },
-    { kind: "surprise" },
   ] as const)("plays no tap of a room's, such as %j", (tap) => {
     const game: Game = {
       ...gameBegun(HOUSE),
