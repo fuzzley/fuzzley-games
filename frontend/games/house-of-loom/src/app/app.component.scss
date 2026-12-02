@@ -1,8 +1,13 @@
 @use "@fz/game-ui" as game-ui;
+@use "./styles" as *;
 
 // The page is the game: the stage takes what the bar's room leaves of it, a
 // size container.
 @include game-ui.game-frame;
+
+// How tall the top panel is over the stage on a screen held upright, as
+// the design's phone has it, its stitch clearing the 3rd wish.
+$panel-upright: 124px;
 
 // How tall the shelves' room is under the stage on a screen held upright,
 // as the design's phone has it: the tabs, a row of parts and 2 rows of
@@ -13,16 +18,26 @@ $shelves-upright: 296px;
 // shares of the design's desk: 308, 576 and 308.
 $desk-columns: minmax(0, 308fr) minmax(0, 576fr) minmax(0, 308fr);
 
-// The stage and the shelves, as the design's screens lay them out: the
-// shelves under the stage on a screen taller than it is wide, and beside it
-// on one wider.
+// The top panel, the stage and the shelves on the cloth of the page, as
+// the design's screens lay them out: the panel over the stage and the
+// shelves under it on a screen taller than it is wide, and the three side
+// by side on one wider.
 .room {
+  @include felt-cloth;
+
   display: grid;
   box-sizing: border-box;
   height: 100%;
   padding: var(--fz-space-3);
   gap: var(--fz-space-2);
-  grid-template: "on-stage" minmax(0, 1fr) "shelves" #{$shelves-upright} / 100%;
+  grid-template:
+    "panel" #{$panel-upright}
+    "on-stage" minmax(0, 1fr)
+    "shelves" #{$shelves-upright} / 100%;
+}
+
+.panel {
+  grid-area: panel;
 }
 
 .on-stage {
@@ -37,6 +52,6 @@ $desk-columns: minmax(0, 308fr) minmax(0, 576fr) minmax(0, 308fr);
   .room {
     padding: var(--fz-space-6);
     gap: var(--fz-space-5);
-    grid-template: ". on-stage shelves" 100% / #{$desk-columns};
+    grid-template: "panel on-stage shelves" 100% / #{$desk-columns};
   }
 }

@@ -1,3 +1,4 @@
 // The toolkit every component stylesheet imports, as `@use "../styles" as *;`:
-// `@fz/game-ui/toolkit`, mixins alone, no CSS.
+// `@fz/game-ui/toolkit` and the game's felt, mixins alone, no CSS.
 @forward "@fz/game-ui/toolkit";
+@forward "felt";

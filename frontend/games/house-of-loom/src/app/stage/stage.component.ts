@@ -16,7 +16,6 @@ import type { HostOptions } from "@fz/phaser/host";
 import { NO_INSETS } from "@fz/phaser/insets";
 import { cssRectStyle } from "@fz/phaser/layout";
 import { type IconName, IconComponent } from "@fz/ui/icon";
-import { ThemeService } from "@fz/ui/theme";
 import type { HouseOfLoomSceneOptions } from "../../scene/house_of_loom_scene";
 import type { StagePictures } from "../../scene/parts";
 import { placeOf, stageLayout } from "../../view/stage/stage_layout";
@@ -28,6 +27,7 @@ import {
 } from "../../view/stage/stage_view";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../play/settings.service";
+import { StagePaletteService } from "../play/stage_palette.service";
 import type { ViewKit } from "../play/view_kit";
 import { ViewKitService } from "../play/view_kit.service";
 
@@ -75,7 +75,7 @@ export class StageComponent {
   protected readonly game = inject(GameService);
   private readonly settings = inject(SettingsService);
   private readonly views = inject(ViewKitService);
-  private readonly theme = inject(ThemeService);
+  private readonly palettes = inject(StagePaletteService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly canvas = viewChild.required(PhaserCanvasComponent);
 
@@ -183,10 +183,7 @@ export class StageComponent {
 
   /** Returns what the scene asks of the shell, read through the view's parts. */
   private sceneOptions(kit: ViewKit): HouseOfLoomSceneOptions {
-    const roles = this.theme.roles(kit.STAGE_ROLES);
-    const palette = computed(() =>
-      kit.stagePalette(roles(), this.theme.mode()),
-    );
+    const palette = this.palettes.paletteOf(kit);
     const view = computed<StageView>(() => ({
       on: this.game.onStage(),
       palette: palette(),

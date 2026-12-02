@@ -23,6 +23,7 @@ import {
 } from "./deepen";
 import { berryInks, dyeInks } from "./dyes";
 import { STAGE_ROLES, stagePalette } from "./palette";
+import { READS, threadOf } from "./thread";
 
 /** The game's palettes, as its global stylesheet sets them. */
 const PALETTES = stylesheetPalettes(
@@ -115,6 +116,18 @@ function lanternFace(palette: ArtPalette): readonly ContrastPair[] {
     // Its middle as corner.ts's jackLantern mixes it.
     ...against(`${lantern}'s lit middle`, mix(main, light, 0.3), face),
   ];
+}
+
+/** Returns a panel's dimmer text against the wave along its foot, sewn in each dye's thread, which a panel's words may lie on. */
+function dimTextOnWaves(palette: ArtPalette): readonly ContrastPair[] {
+  return DYE_IDS.flatMap((dye) =>
+    against(
+      `${DYE_NAMES[dye]} wave`,
+      threadOf(palette, palette.dyes[dye]).tint,
+      [["dimmer text", palette.dim]],
+      READS,
+    ),
+  );
 }
 
 /**
@@ -240,6 +253,7 @@ describe("the stage's contrast", () => {
       ),
       ...furOnPlain(palette),
       ...furFootOnPlainFloor(palette),
+      ...dimTextOnWaves(palette),
       ...whiteOnSurfaces(palette),
       ...against(
         "tile's plate behind it",

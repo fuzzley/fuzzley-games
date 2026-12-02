@@ -1,0 +1,87 @@
+import { TestBed } from "@angular/core/testing";
+import { cssHex } from "@fz/phaser/color";
+import { ThemeService } from "@fz/ui/theme";
+import { paintRoles } from "@fz/style/testing";
+import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
+import { STAGE_ROLES, stagePalette } from "../../view/colors/palette";
+import { paddingOf, threadOf, weaveInkOf } from "../../view/colors/thread";
+import { LOAD_VIEW_KIT } from "../tokens";
+import { GameService } from "./game.service";
+import { StagePaletteService } from "./stage_palette.service";
+import { VIEW_KIT } from "./view_kit";
+import { ViewKitService } from "./view_kit.service";
+
+/** Returns the service in a page painted in a dark palette, the view's parts arrived unless they're still loading. */
+async function palettesIn(
+  kit: "arrived" | "loading" = "arrived",
+): Promise<StagePaletteService> {
+  paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
+  if (kit === "loading") {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: LOAD_VIEW_KIT, useValue: () => new Promise(() => null) },
+      ],
+    });
+  } else {
+    await TestBed.inject(ViewKitService).arrived;
+  }
+  return TestBed.inject(StagePaletteService);
+}
+
+describe("StagePaletteService", () => {
+  it("holds the stage's colors in the page's palette", async () => {
+    const palettes = await palettesIn();
+
+    const palette = palettes.paletteOf(VIEW_KIT)();
+
+    expect(palette).toStrictEqual(
+      stagePalette(MIDNIGHT_ROLES, TestBed.inject(ThemeService).mode()),
+    );
+  });
+
+  it("hands every caller the same palette", async () => {
+    const palettes = await palettesIn();
+
+    const again = palettes.paletteOf(VIEW_KIT);
+
+    expect(again).toBe(palettes.paletteOf(VIEW_KIT));
+  });
+
+  it("sews the felt in the thread of the fuzzball's dye, and pads it and prints the page's weave in the palette's colors", async () => {
+    const palettes = await palettesIn();
+
+    const felt = palettes.felt();
+
+    const palette = stagePalette(
+      MIDNIGHT_ROLES,
+      TestBed.inject(ThemeService).mode(),
+    );
+    const { stitch, felt: trim, tint } = threadOf(palette, palette.dyes.blue);
+    const { raised, main } = paddingOf(palette);
+    expect(felt).toEqual({
+      thread: cssHex(stitch),
+      threadFelt: cssHex(trim),
+      threadTint: cssHex(tint),
+      padded: cssHex(raised),
+      paddedMain: cssHex(main),
+      weave: cssHex(weaveInkOf(palette)),
+    });
+  });
+
+  it("follows the fuzzball as it is dyed", async () => {
+    const palettes = await palettesIn();
+
+    TestBed.inject(GameService).play({ kind: "dye", id: "teal" });
+
+    const palette = palettes.paletteOf(VIEW_KIT)();
+    expect(palettes.felt()?.thread).toBe(
+      cssHex(threadOf(palette, palette.dyes.teal).stitch),
+    );
+  });
+
+  it("sews nothing while the view's parts load", async () => {
+    const palettes = await palettesIn("loading");
+
+    expect(palettes.felt()).toBeNull();
+  });
+});

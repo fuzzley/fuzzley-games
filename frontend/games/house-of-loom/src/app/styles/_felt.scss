@@ -1,0 +1,100 @@
+// The felt the design decorates the shell with, at Some (C17): every panel
+// a patch of felt sewn onto the cloth of the page, as the design's
+// sketch/room/trim.mjs draws them, each flat, with no gradient, blur or
+// glow. The thread follows the fuzzball's dye through custom properties
+// the shell sets: --thread for a running stitch, --thread-felt for a trim,
+// --thread-tint for a wave, --padded and --padded-main for a padded edge,
+// and --weave for the page's weave. Each falls back to a quiet role until
+// they're set.
+@use "sass:math";
+
+// How far in from a patch's edge its running stitch runs, to its middle.
+$-stitch-inset: 4.5px;
+
+// How wide a running stitch is.
+$-stitch-width: 1.6px;
+
+// A felt patch: a panel's fill with a hairline edge, a running stitch
+// inside the edge, a soft wave along its foot and a trim of felt hanging
+// under it. Its element takes `FeltPatchDirective`, which cuts the trim and
+// the wave to its size, and holds one child, which pads what the patch
+// says. The trim lies behind the patch, on what holds it, so a
+// `felt-cloth` (or another stacking context with nothing opaque between
+// them) holds the patch.
+@mixin felt-patch($corner: var(--fz-radius-xl)) {
+  display: grid;
+  position: relative;
+  border-radius: $corner;
+  background-color: var(--fz-panel-raised);
+
+  // The edge is a ring outside the patch rather than a border, so the box
+  // the directive measures is the one the wave fills.
+  box-shadow: 0 0 0 1px var(--fz-line);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+
+  // The wave and the child share the patch's one cell. The wave's mask
+  // makes it a stacking context, which a browser paints over anything not
+  // positioned, so the child is positioned to lie over it, and sews the
+  // stitch, which runs over the wave too.
+  &::before,
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  > * {
+    position: relative;
+    border-radius: inherit;
+    outline: $-stitch-width dashed var(--thread, var(--fz-line));
+    outline-offset: -($-stitch-inset + math.div($-stitch-width, 2));
+  }
+
+  &.felt-shaped::before {
+    content: "";
+    background-color: var(--thread-tint, transparent);
+    pointer-events: none;
+    mask: var(--felt-wave) no-repeat;
+  }
+
+  &.felt-shaped::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: 0;
+    bottom: calc(-1 * var(--felt-drop));
+    left: 0;
+    height: var(--felt-trim-height);
+    background-color: var(--thread-felt, var(--fz-line));
+    pointer-events: none;
+    mask: var(--felt-trim) no-repeat;
+  }
+}
+
+// The cloth everything is sewn onto: a faint weave of small crosses behind
+// whatever the element holds, a stacking context, so a patch's trim lies on
+// the weave and under the patch. Its element takes `FeltClothDirective`,
+// which prints the weave once it has arrived (`.felt-woven`).
+@mixin felt-cloth {
+  position: relative;
+  isolation: isolate;
+
+  &.felt-woven::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background-color: var(--weave, transparent);
+    pointer-events: none;
+    mask: var(--felt-weave) repeat;
+  }
+}
+
+// The padded edge under a thing that can be pressed: a flat edge a few
+// pixels deep, lighter than the page in a dark palette and darker in a
+// light one, or a deeper shade of the accent under a main button.
+@mixin padded-edge($main: false, $deep: 2.5px) {
+  @if $main {
+    box-shadow: 0 $deep 0 var(--padded-main, var(--fz-line));
+  } @else {
+    box-shadow: 0 $deep 0 var(--padded, var(--fz-line));
+  }
+}

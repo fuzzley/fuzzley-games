@@ -20,7 +20,8 @@ import type { Game } from "../../rules/game/game";
 import { tapRulesOf } from "../../rules/game/tap_rules";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import { BARE } from "../../rules/look/look";
-import { STAGE_ROLES, type StageRoles } from "../../view/colors/palette";
+import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
+import { STAGE_ROLES } from "../../view/colors/palette";
 import { stageLayout } from "../../view/stage/stage_layout";
 import type { StageLayout } from "../../view/stage/stage_view";
 import { GameService } from "../play/game.service";
@@ -32,19 +33,6 @@ const SEED = 3;
 
 /** The size the specs lay the stage out at, in CSS pixels: a phone's room for it. */
 const ROOM = { width: 366, height: 456 } as const;
-
-/** The roles the stage is drawn in, as a dark palette paints them. */
-const MIDNIGHT: StageRoles = {
-  page: "#0f1729",
-  panel: "#16253f",
-  panelRaised: "#1e3050",
-  line: "#2b3f63",
-  text: "#e9eef8",
-  muted: "#9aa9c4",
-  accent: "#4cc3ff",
-  onAccent: "#08121f",
-  warning: "#ffb347",
-};
 
 /** The time on the clock a spec's game times a hold by, in milliseconds. */
 let clockMs = 0;
@@ -157,7 +145,7 @@ describe("StageComponent", () => {
     });
 
     it("draws the stage once its scene runs", async () => {
-      paintRoles(STAGE_ROLES, MIDNIGHT);
+      paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
       const { fake, host } = await renderStage();
       const run = await runShownScene(fake, host);
 

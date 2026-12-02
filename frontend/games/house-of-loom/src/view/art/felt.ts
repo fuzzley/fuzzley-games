@@ -1,6 +1,7 @@
 // The felt patch's shapes, as the design's sketch/room/trim.mjs draws a
-// panel at Some: the row of scallops its trim hangs in under it, and the
-// soft hills of the wave along the foot of its background. The shell writes
+// panel at Some: the row of scallops its trim hangs in under it, the soft
+// hills of the wave along the foot of its background, and the crosses of
+// the weave the page is printed with. The shell writes
 // each with svgOf() as a CSS mask, which it colors with the thread, so each
 // is exact at a patch's size and needs no image file. A mask reads only how
 // opaque a drawing is, so each is drawn in one opaque color.
@@ -30,6 +31,15 @@ const SPILL = 14;
 
 /** How far below a patch's foot the wave's hills stand. */
 const SINK = 2;
+
+/** How far apart the weave's crosses repeat, across and down. */
+export const WEAVE = 30;
+
+/** How far each arm of a cross of the weave reaches from its middle, across and down. */
+const ARM = 2;
+
+/** How wide the weave's threads are. */
+const WEAVE_THREAD = 1.2;
 
 /** The color each shape is filled in, as a mask reads it: opaque. */
 const MASK = 0x000000;
@@ -117,6 +127,27 @@ export function waveShape(
     commands: [
       group([path(hills, { fill: { color: MASK } })], {
         clip: { d: roundedBox(width, height, corner) },
+      }),
+    ],
+  };
+}
+
+/**
+ * Returns the faint weave the page is printed with, as a tile that repeats:
+ * 2 small crosses in a square {@link WEAVE} a side, drawn as the design's
+ * cloth() draws them.
+ */
+export function weaveShape(): Painting {
+  const cross = (x: number, y: number): string =>
+    `M${String(x - ARM)} ${String(y - ARM)}l${String(ARM * 2)} ${String(ARM * 2)}` +
+    `M${String(x + ARM)} ${String(y - ARM)}l${String(-ARM * 2)} ${String(ARM * 2)}`;
+  const quarter = WEAVE / 4;
+  return {
+    width: WEAVE,
+    height: WEAVE,
+    commands: [
+      path(cross(quarter, quarter) + cross(quarter * 3, quarter * 3), {
+        stroke: { color: MASK, width: WEAVE_THREAD },
       }),
     ],
   };

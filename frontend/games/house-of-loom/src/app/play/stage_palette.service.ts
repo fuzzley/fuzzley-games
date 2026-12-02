@@ -1,0 +1,68 @@
+import { Injectable, type Signal, computed, inject } from "@angular/core";
+import { cssHex } from "@fz/phaser/color";
+import { ThemeService } from "@fz/ui/theme";
+import type { ArtPalette } from "../../view/art/art_palette";
+import { GameService } from "./game.service";
+import type { ViewKit } from "./view_kit";
+import { ViewKitService } from "./view_kit.service";
+
+/** Describes the colors the felt is sewn and padded in, as CSS writes them. */
+export interface FeltColors {
+  /** The running stitch inside a patch's edge. */
+  readonly thread: string;
+  /** The trim of felt that hangs under a patch. */
+  readonly threadFelt: string;
+  /** The soft wave along the foot of a patch's background. */
+  readonly threadTint: string;
+  /** The padded edge under a raised thing. */
+  readonly padded: string;
+  /** The padded edge under a main button. */
+  readonly paddedMain: string;
+  /** The faint weave the page is printed with. */
+  readonly weave: string;
+}
+
+/**
+ * Holds the stage's colors in the palette in use, read through the view's
+ * parts, and the colors the felt is sewn in, its thread following the
+ * fuzzball's dye (C17).
+ */
+@Injectable({ providedIn: "root" })
+export class StagePaletteService {
+  private readonly theme = inject(ThemeService);
+  private readonly views = inject(ViewKitService);
+  private readonly game = inject(GameService);
+  private readonly palettes = new WeakMap<ViewKit, Signal<ArtPalette>>();
+
+  /** The colors the felt is sewn and padded in, or null while the view's parts load. */
+  readonly felt = computed<FeltColors | null>(() => {
+    const kit = this.views.kit();
+    if (kit === null) return null;
+    const palette = this.paletteOf(kit)();
+    const { stitch, felt, tint } = kit.threadOf(
+      palette,
+      palette.dyes[this.game.game().look.dye],
+    );
+    const { raised, main } = kit.paddingOf(palette);
+    return {
+      thread: cssHex(stitch),
+      threadFelt: cssHex(felt),
+      threadTint: cssHex(tint),
+      padded: cssHex(raised),
+      paddedMain: cssHex(main),
+      weave: cssHex(kit.weaveInkOf(palette)),
+    };
+  });
+
+  /** Returns the stage's colors in the palette in use, read through the view's parts, one signal for every caller. */
+  paletteOf(kit: ViewKit): Signal<ArtPalette> {
+    const made = this.palettes.get(kit);
+    if (made !== undefined) return made;
+    const roles = this.theme.roles(kit.STAGE_ROLES);
+    const palette = computed(() =>
+      kit.stagePalette(roles(), this.theme.mode()),
+    );
+    this.palettes.set(kit, palette);
+    return palette;
+  }
+}

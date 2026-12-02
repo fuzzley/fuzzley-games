@@ -8,14 +8,19 @@ import {
 } from "@fz/game-ui/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
+import { paintRoles } from "@fz/style/testing";
 import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { lookOf } from "../testing/looks";
+import { MIDNIGHT_ROLES } from "../testing/stage_roles";
+import { STAGE_ROLES } from "../view/colors/palette";
 import { AppComponent } from "./app.component";
 import { provideHouseOfLoomBugReports } from "./bug_report/house_of_loom_bug_reports";
 import { GameService } from "./play/game.service";
 import { SettingsService } from "./play/settings.service";
+import { StagePaletteService } from "./play/stage_palette.service";
+import { ViewKitService } from "./play/view_kit.service";
 
 /** Describes the game rendered, and what a spec reads of it. */
 interface RenderedApp {
@@ -27,9 +32,11 @@ interface RenderedApp {
 
 /**
  * Renders the game, with the bug reports main.ts provides and any providers
- * given.
+ * given, on a page painted in a dark palette, whose colors the felt is
+ * sewn in.
  */
 async function renderApp(...providers: Provider[]): Promise<RenderedApp> {
+  paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
   const { fixture } = await render(AppComponent, {
     providers: [provideHouseOfLoomBugReports(), ...providers],
   });
@@ -68,6 +75,24 @@ describe("AppComponent", () => {
         name: "Liana's House of Loom",
       }),
     ).toBeInTheDocument();
+  });
+
+  it("sews the felt in the thread of the fuzzball's dye, padded and woven in the palette's colors", async () => {
+    const { host, settle } = await renderApp();
+
+    await TestBed.inject(ViewKitService).arrived;
+    await settle();
+
+    const own = (property: string): string =>
+      host.style.getPropertyValue(property);
+    expect({
+      thread: own("--thread"),
+      threadFelt: own("--thread-felt"),
+      threadTint: own("--thread-tint"),
+      padded: own("--padded"),
+      paddedMain: own("--padded-main"),
+      weave: own("--weave"),
+    }).toEqual(TestBed.inject(StagePaletteService).felt());
   });
 
   it("turns the sound off at Sound", async () => {

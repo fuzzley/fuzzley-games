@@ -43,8 +43,11 @@
   }
 }
 
-// Each corner's round button, at least a finger's size, at its corner.
+// Each corner's round button, at least a finger's size, at its corner, on
+// its padded edge.
 .corner {
+  @include padded-edge;
+
   position: absolute;
   padding: 0;
 }

@@ -1,5 +1,5 @@
 import { svgOf } from "@fz/phaser/shapes";
-import { DROP, TUCK, trimShape, waveShape } from "./felt";
+import { DROP, TUCK, WEAVE, trimShape, waveShape, weaveShape } from "./felt";
 
 describe("trimShape", () => {
   it("hangs a row of scallops under a patch from 0.55 of its corner in from each side, each about 15 wide and as deep as the trim, filled opaque", () => {
@@ -89,5 +89,21 @@ describe("waveShape", () => {
         },
       },
     ]);
+  });
+});
+
+describe("weaveShape", () => {
+  it("crosses a tile 30 a side twice, at a quarter and three quarters of the way, in opaque threads 1.2 wide", () => {
+    expect(weaveShape()).toEqual({
+      width: WEAVE,
+      height: WEAVE,
+      commands: [
+        {
+          kind: "path",
+          d: "M5.5 5.5l4 4M9.5 5.5l-4 4M20.5 20.5l4 4M24.5 20.5l-4 4",
+          stroke: { color: 0x000000, width: 1.2 },
+        },
+      ],
+    });
   });
 });
