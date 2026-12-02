@@ -3,7 +3,7 @@
 // in its photo. A secret wish is judged by the wish it keeps, as a plain one is.
 
 import { dyeOf } from "@fz/dress-up/rules/slots";
-import type { Wishes } from "@fz/dress-up/rules/wishes";
+import { type Wishes, eachWish } from "@fz/dress-up/rules/wishes";
 import { BACKDROPS, isBackdropId } from "../catalog/backdrops";
 import { WORN_SLOTS, type WornSlot } from "../catalog/slots";
 import type { StyleId } from "../catalog/styles";
@@ -175,8 +175,5 @@ export function lookGranted(
   look: Look,
   visitor: Visitor,
 ): Wishes<boolean> {
-  const [first, second, third] = wishes;
-  const grants = ({ wish }: VisitWish<LookWish>): boolean =>
-    lookGrants(wish, look, visitor);
-  return [grants(first), grants(second), grants(third)];
+  return eachWish(wishes, ({ wish }) => lookGrants(wish, look, visitor));
 }

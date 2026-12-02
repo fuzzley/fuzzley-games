@@ -2,7 +2,7 @@
 // wish asks, a function of the room's decor alone.
 
 import { dyeOf } from "@fz/dress-up/rules/slots";
-import type { Wishes } from "@fz/dress-up/rules/wishes";
+import { type Wishes, eachWish } from "@fz/dress-up/rules/wishes";
 import type { DyeId } from "../catalog/dyes";
 import { ROOM_THINGS } from "../catalog/room_things";
 import { LOOSE_SPOTS, SPOT_IDS, type SpotId } from "../catalog/spots";
@@ -68,8 +68,5 @@ export function roomGranted(
   wishes: Wishes<VisitWish<RoomWish>>,
   decor: Decor,
 ): Wishes<boolean> {
-  const [first, second, third] = wishes;
-  const grants = ({ wish }: VisitWish<RoomWish>): boolean =>
-    roomGrants(wish, decor);
-  return [grants(first), grants(second), grants(third)];
+  return eachWish(wishes, ({ wish }) => roomGrants(wish, decor));
 }
