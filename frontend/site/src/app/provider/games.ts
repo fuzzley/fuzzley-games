@@ -310,6 +310,17 @@ export const GAMES: readonly Game[] = [
     inDevelopment: true,
   },
   {
+    slug: "house-of-loom",
+    name: "Liana’s House of Loom",
+    category: "classics",
+    blurb:
+      "Dress a fuzzball, decorate its house, and grant every visitor’s 3 wishes.",
+    players: SOLO,
+    minutes: 10,
+    play: { build: "house-of-loom" },
+    inDevelopment: true,
+  },
+  {
     slug: "minesweeper",
     name: "Minesweeper",
     category: "classics",

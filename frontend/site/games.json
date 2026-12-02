@@ -11,6 +11,9 @@
   "fuzz-flux": {
     "workspace": "games/fuzz-flux"
   },
+  "house-of-loom": {
+    "workspace": "games/house-of-loom"
+  },
   "minesweeper": {
     "workspace": "games/minesweeper"
   },
