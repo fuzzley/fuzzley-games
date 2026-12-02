@@ -4,6 +4,7 @@
 
 import type { Area } from "@fz/phaser/shapes";
 import type { RoomId } from "../../rules/catalog/rooms";
+import type { SpotId } from "../../rules/catalog/spots";
 import type { Decor, House } from "../../rules/house/decor";
 import type { Look } from "../../rules/look/look";
 import type { ArtPalette } from "../art/art_palette";
@@ -18,12 +19,57 @@ export type OnStage =
       readonly look: Look;
     };
 
+/** Every button at a corner of the stage, each named for what it does: Undo at its top left, Surprise me at its top right and Restart at its foot's left. */
+export const CORNERS = [
+  "undo",
+  "surprise",
+  "restart",
+] as const satisfies readonly string[];
+
+/** A button at a corner of the stage, such as "undo". */
+export type Corner = (typeof CORNERS)[number];
+
+/** Describes where a drawing in the design's units stands on the stage: its origin, in the stage's units from the stage's middle, y down, and how many of the stage's units one of its own is. */
+export interface Placing {
+  readonly x: number;
+  readonly y: number;
+  readonly scale: number;
+}
+
+/** Describes where the fuzzball's middle stands on the stage: standing on its ground, or sitting on a seat, which lifts it. */
+export interface FuzzballPlacing {
+  readonly standing: Placing;
+  readonly seated: Placing;
+}
+
+/** Describes a round button at a corner of the stage, in CSS pixels: its middle, the radius it is drawn at, and the box a tap on it lands in. */
+export interface CornerButton {
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly box: Area;
+}
+
 /** Describes where the stage lies on the canvas. */
 export interface StageLayout {
   /** The stage's square, in device pixels, its edges on whole pixels. */
   readonly stage: Area;
   /** How many device pixels one of the design's units is, the scale a drawing is placed at. */
   readonly unit: number;
+  /** The stage's square, in CSS pixels. */
+  readonly css: Area;
+  /** How many device pixels a CSS pixel is. */
+  readonly pixelRatio: number;
+  /** How round the stage's corners are, as a radius in its units. */
+  readonly rounding: number;
+  /** Where the fuzzball's middle stands, in the stage's units from its middle, unlike the boxes after it. */
+  readonly fuzzball: FuzzballPlacing;
+  /** The box a tap on the fuzzball lands in, in CSS pixels. */
+  readonly fuzzballBox: Area;
+  /** The box of each of a room's spots, in CSS pixels, or none on the dressing room's stage. */
+  readonly spots: Readonly<Record<SpotId, Area>> | undefined;
+  /** Each corner button, in CSS pixels. */
+  readonly corners: Readonly<Record<Corner, CornerButton>>;
 }
 
 /** Describes the stage at rest. */
