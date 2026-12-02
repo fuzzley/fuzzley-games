@@ -1,5 +1,6 @@
+import { itemAt } from "@fz/core/records";
 import { GameObjects } from "phaser";
-import { BARE } from "../rules/look/look";
+import { BARE, type Worn } from "../rules/look/look";
 import {
   PICTURES,
   PLAIN_HOUSE,
@@ -18,7 +19,10 @@ import { FEEL } from "../view/moment/feel";
 import { SPOT_BOXES } from "../view/art/room/plan";
 import type { Moment } from "../view/moment/moment";
 import { shadowScale } from "../view/stage/stage_parts";
+import { clungPose, poseRecord } from "../view/stage/poses";
+import { AT_REST } from "../view/moment/moment";
 import type { StageLayer } from "../view/stage/stage_layers";
+import type { Part } from "./part";
 
 /** The fuzzball hopping at a tap on it. */
 const HOP = momentFrom({ kind: "hop" }, {}, {});
@@ -352,5 +356,89 @@ describe("the look's parts", () => {
         ).toBeCloseTo(1, 2);
       },
     );
+  });
+
+  describe("a thing in the air", () => {
+    /** Returns a moment with a thing in the air from its start until 500 ms, 30 units right of where it lands, over at 600 ms. */
+    const flown = (thing: Worn): Moment => ({
+      ...HOP,
+      untilMs: 600,
+      flying: [
+        {
+          thing,
+          fromMs: 0,
+          untilMs: 500,
+          keys: { x: [{ atMs: 0, ms: 0, to: 30, easing: "linear" }] },
+        },
+      ],
+    });
+
+    it("is drawn about the middle of its drawing, where the frame has it fly", async () => {
+      const stage = await startStage();
+
+      playTo(stage, flown({ id: "beanie" }), 32);
+
+      const [x, y] = THING_ART.beanie.view;
+      expect([onlyIn(stage, "flying").x, onlyIn(stage, "flying").y]).toEqual([
+        x + 30,
+        y,
+      ]);
+    });
+
+    it("draws its part behind under its part over it", async () => {
+      const stage = await startStage();
+
+      playTo(stage, flown({ id: "cape" }), 32);
+
+      const { behind, front } = itemAt(stage.scene.parts.flying, 0);
+      const layer = stage.scene.layers.flying;
+      const depth = (part: Part | null): number =>
+        part === null ? -1 : layer.getIndex(part.image);
+      expect([
+        behind?.image.visible,
+        front.image.visible,
+        depth(behind) < depth(front),
+      ]).toEqual([true, true, true]);
+    });
+
+    it("is a clinger drawn about its place in the fur, at the feel's size", async () => {
+      const stage = await startStage();
+      const stuck = lookOn({ clingers: ["daisy"] }).look;
+      const daisy = itemAt(stuck.clingers, 0);
+
+      playTo(
+        stage,
+        {
+          ...flown(daisy),
+          shows: [{ atMs: 0, look: stuck, decor: undefined }],
+        },
+        32,
+      );
+
+      const flying = onlyIn(stage, "flying");
+      const clung = onlyIn(stage, "clingers");
+      const { layers } = stage.scene;
+      const place = clungPose(daisy, AT_REST, 1, poseRecord());
+      expect([
+        flying.x,
+        flying.y,
+        flying.angle,
+        (flying.displayWidth * layers.flying.scaleX) /
+          (clung.displayWidth * layers.clingers.scaleX),
+      ]).toEqual([
+        expect.closeTo(place.x + 30),
+        expect.closeTo(place.y),
+        expect.closeTo(daisy.turn),
+        expect.closeTo(1, 1),
+      ]);
+    });
+
+    it("is gone once it lands", async () => {
+      const stage = await startStage();
+
+      playTo(stage, flown({ id: "beanie" }), 500);
+
+      expect(shownIn(stage, "flying")).toHaveLength(0);
+    });
   });
 });

@@ -37,6 +37,43 @@ export interface Painted {
   readonly height: number;
 }
 
+/** Describes where a drawing was painted in a texture just large enough to hold it: where its origin lies in the texture, in its pixels, and the texture's size. */
+export interface Fitted {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Returns where a drawing's commands are painted at a scale in a texture just large enough to hold them, with a little room about them, and the texture's size. */
+export function fitted(
+  commands: readonly PaintCommand[],
+  scale: number,
+): Fitted {
+  const area = paintedArea(commands) ?? { x: 0, y: 0, width: 0, height: 0 };
+  return {
+    x: PAD - area.x * scale,
+    y: PAD - area.y * scale,
+    width: Math.ceil(area.width * scale) + 2 * PAD,
+    height: Math.ceil(area.height * scale) + 2 * PAD,
+  };
+}
+
+/** Paints a drawing's commands at a scale into the canvas texture of a key, where and at the size `fitted()` fits them. */
+export function paintFitted(
+  scene: Scene,
+  key: string,
+  scale: number,
+  commands: readonly PaintCommand[],
+  { x, y, width, height }: Fitted,
+): void {
+  paintTexture(scene, key, width, height, [
+    group(commands, {
+      transform: `translate(${String(x)} ${String(y)}) scale(${String(scale)})`,
+    }),
+  ]);
+}
+
 /** Describes a part the cache holds: what it is called, its painting, the slot it is painted in, and the frame it was last shown in. */
 interface Entry {
   readonly name: string;
@@ -130,18 +167,11 @@ export class PartTextures {
       return known.painted;
     }
     const commands = art();
-    const area = paintedArea(commands) ?? { x: 0, y: 0, width: 0, height: 0 };
-    const width = Math.ceil(area.width * scale) + 2 * PAD;
-    const height = Math.ceil(area.height * scale) + 2 * PAD;
+    const fit = fitted(commands, scale);
+    const { x, y, width, height } = fit;
     const slot = this.slotFor(width * height);
     const key = this.keyOf(slot);
-    const x = PAD - area.x * scale;
-    const y = PAD - area.y * scale;
-    paintTexture(this.scene, key, width, height, [
-      group(commands, {
-        transform: `translate(${String(x)} ${String(y)}) scale(${String(scale)})`,
-      }),
-    ]);
+    paintFitted(this.scene, key, scale, commands, fit);
     const painted: Painted = {
       key,
       version: ++this.paintings,

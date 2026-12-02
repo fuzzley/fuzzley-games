@@ -75,3 +75,8 @@ const ROOM_SETTINGS = ROOM_IDS.map((room) => `room:${room}` as const);
 export function roomOf(setting: `room:${RoomId}`): RoomId {
   return itemAt(ROOM_IDS, ROOM_SETTINGS.indexOf(setting));
 }
+
+/** Returns whether a thing worn is a clinger, stuck in a place in the fur, or flying to one. */
+export function isClung(thing: Worn): thing is Clung {
+  return "at" in thing && "out" in thing && "turn" in thing;
+}

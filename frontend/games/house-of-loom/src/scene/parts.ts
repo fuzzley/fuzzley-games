@@ -3,7 +3,8 @@
 // its spots back to front; the fuzzball's shadow on its ground; a seat's
 // part behind it and its part in front; a cape's cloth behind the fur and
 // the rest of it over; the face, the glasses and the hat; each clinger in
-// its place in the fur; and the sparks about Frizzy fur. Each is painted
+// its place in the fur; the sparks about Frizzy fur; and a thing in the
+// air, where the moment flies it. Each is painted
 // into a texture through the cache, at its palette and its layer's scale,
 // and laid each frame from the moment's records.
 
@@ -15,13 +16,20 @@ import type { RoomThingId } from "../rules/catalog/room_things";
 import { SPOT_IDS, type SpotId } from "../rules/catalog/spots";
 import { WARDROBE } from "../rules/catalog/wardrobe";
 import type { Decor, Placed } from "../rules/house/decor";
-import { CLING_SPOTS, type Look, type Worn } from "../rules/look/look";
+import {
+  CLING_SPOTS,
+  type Clung,
+  type Look,
+  type Worn,
+  isClung,
+} from "../rules/look/look";
 import type { ArtPalette } from "../view/art/art_palette";
 import type { ThingDrawing } from "../view/art/drawing";
 import { SPARK_PLACES, sparks } from "../view/art/sparks";
 import type { ThingArtId } from "../view/art/things";
 import type { FeelTuning } from "../view/moment/feel";
 import type { MomentFrame, PartFrame, Pivot } from "../view/moment/moment";
+import { IN_THE_AIR } from "../view/moment/sample";
 import {
   type PartPose,
   clungPose,
@@ -100,13 +108,14 @@ class WornParts {
   readonly front: Part;
   readonly behind: Part | null;
 
+  /** Makes the thing's parts, hidden, the one behind first, so it lies under the one over it where both share a layer. */
   constructor(
     scene: Scene,
     front: GameObjects.Container,
     behind: GameObjects.Container | null,
   ) {
-    this.front = new Part(scene, front);
     this.behind = behind === null ? null : new Part(scene, behind);
+    this.front = new Part(scene, front);
   }
 
   /** Shows a thing, or hides both parts for none, its point the middle of its drawing's view, moved down by some units, where a frame shifts it. */
@@ -170,6 +179,29 @@ function showThing(
   );
 }
 
+/** Shows a clinger about its place in the fur, as a frame shifts it, at the size the feel draws clingers, painted at that size. */
+function showClung(
+  part: Part,
+  clung: Clung,
+  shift: Readonly<PartFrame>,
+  shown: Readonly<PartsShown>,
+  textures: PartTextures,
+  pose: PartPose,
+): void {
+  const { pictures, feel, dollScale } = shown;
+  const size = feel.clingerSize;
+  showThing(
+    part,
+    clung,
+    "draw",
+    drawingOf(pictures, clung).draw,
+    shown,
+    textures,
+    dollScale * size,
+  );
+  part.show(0, 0, clungPose(clung, shift, size, pose));
+}
+
 /**
  * Draws the look's parts in their layers each frame, from the records the
  * scene writes over: what it shows, and where the moment's records lay
@@ -189,6 +221,8 @@ export class LookParts {
   readonly worn: Readonly<Record<BodySlot, WornParts>>;
   /** A part for each place a clinger sticks, in the order they fill. */
   readonly clingers: readonly Part[];
+  /** The parts of each thing that can be in the air at once. */
+  readonly flying: readonly WornParts[];
   /** Each spark about Frizzy fur. */
   readonly sparks: readonly Part[];
   /** A pose written for each part as it is laid. */
@@ -208,6 +242,10 @@ export class LookParts {
     };
     this.clingers = CLING_SPOTS.map(() => new Part(scene, layers.clingers));
     this.sparks = SPARK_PLACES.map(() => new Part(scene, layers.sparks));
+    this.flying = Array.from(
+      { length: IN_THE_AIR },
+      () => new WornParts(scene, layers.flying, layers.flying),
+    );
   }
 
   /** Draws each part of the look the stage shows, where the frame lays it. */
@@ -251,6 +289,7 @@ export class LookParts {
     }
     this.drawClingers(shown, frame, textures);
     this.drawSparks(shown, textures);
+    this.drawFlying(shown, frame, textures);
   }
 
   /** Draws the backdrop of the wardrobe's, in the fur's dye, or the room the stage shows, its things in their spots back to front. */
@@ -323,7 +362,7 @@ export class LookParts {
     frame: Readonly<MomentFrame>,
     textures: PartTextures,
   ): void {
-    const { look, pictures, feel } = shown;
+    const { look } = shown;
     for (let index = 0; index < this.clingers.length; index++) {
       const part = itemAt(this.clingers, index);
       const clung = look.clingers[index];
@@ -331,25 +370,33 @@ export class LookParts {
         part.hide();
         continue;
       }
-      showThing(
+      showClung(
         part,
         clung,
-        "draw",
-        drawingOf(pictures, clung).draw,
+        itemAt(frame.clingers, index),
         shown,
         textures,
-        shown.dollScale * feel.clingerSize,
+        this.pose,
       );
-      part.show(
-        0,
-        0,
-        clungPose(
-          clung,
-          itemAt(frame.clingers, index),
-          feel.clingerSize,
-          this.pose,
-        ),
-      );
+    }
+  }
+
+  /** Draws each thing in the air where the frame has it fly, a clinger about its place in the fur and anything else about the middle of its drawing's view, or hides it where none is. */
+  private drawFlying(
+    shown: Readonly<PartsShown>,
+    frame: Readonly<MomentFrame>,
+    textures: PartTextures,
+  ): void {
+    for (let index = 0; index < this.flying.length; index++) {
+      const parts = itemAt(this.flying, index);
+      const flying = itemAt(frame.flying, index);
+      const { thing } = flying;
+      if (thing === undefined || !isClung(thing)) {
+        parts.draw(thing, flying, 0, shown, textures, this.pose);
+        continue;
+      }
+      parts.behind?.hide();
+      showClung(parts.front, thing, flying, shown, textures, this.pose);
     }
   }
 
