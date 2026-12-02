@@ -10,11 +10,7 @@
 // module is loaded only where a room shows.
 
 import { dyeOf } from "@fz/dress-up/rules/slots";
-import {
-  ROOM_THINGS,
-  type RoomThing,
-  type RoomThingId,
-} from "../../rules/catalog/room_things";
+import { ROOM_THINGS, type RoomThingId } from "../../rules/catalog/room_things";
 import type { WornSlot } from "../../rules/catalog/slots";
 import { SPOT_IDS } from "../../rules/catalog/spots";
 import { WARDROBE } from "../../rules/catalog/wardrobe";
@@ -27,7 +23,7 @@ import type { ThingDrawing } from "../art/drawing";
 import { eyes } from "../art/eyes";
 import type { Face } from "../art/faces";
 import { type Art, boxPath, group, polar, r1 } from "../art/kit";
-import { lightOf } from "../art/room/lights";
+import { lightCast, lightOf } from "../art/room/lights";
 import { ROOM_SIDE } from "../art/room/plan";
 import { sparkStrength, sparks } from "../art/sparks";
 import { THING_ART } from "../art/things";
@@ -139,11 +135,8 @@ export function roomDrawing(
     const placed = decor[spot];
     if (placed === undefined) return [];
     const drawing = artOf(placed.id);
-    const thing: RoomThing = ROOM_THINGS[placed.id];
     return [
-      ...(placed.lit === true
-        ? lightOf(drawing.view, thing.answer?.light, palette)
-        : []),
+      ...lightOf(drawing.view, lightCast(placed, ROOM_THINGS), palette),
       ...drawing.draw(inksOf(placed, spot, room), palette),
     ];
   });

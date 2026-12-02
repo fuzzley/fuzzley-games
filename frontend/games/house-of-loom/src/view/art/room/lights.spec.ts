@@ -9,7 +9,7 @@ import {
   paletteForDesign,
 } from "../../../testing/design_palette";
 import { designMarks, portMarks } from "../../../testing/design_svg";
-import { lightOf } from "./lights";
+import { lightCast, lightOf } from "./lights";
 import { ROOM_ART } from "./room_art";
 
 /** The things a tap lights, in the catalog's order. */
@@ -70,5 +70,21 @@ describe("lightOf", () => {
     );
 
     expect(lit).toEqual(LAMPS);
+  });
+});
+
+describe("lightCast", () => {
+  it("is where a lit thing's light falls, as the catalog has it", () => {
+    expect(lightCast({ id: "pendant", lit: true }, ROOM_THINGS)).toEqual(
+      thingOf("pendant").answer?.light,
+    );
+  });
+
+  it("is none while the thing is unlit", () => {
+    expect(lightCast({ id: "pendant" }, ROOM_THINGS)).toBeUndefined();
+  });
+
+  it("is none from a lit thing that has no light to cast", () => {
+    expect(lightCast({ id: "sofa", lit: true }, ROOM_THINGS)).toBeUndefined();
   });
 });

@@ -8,7 +8,7 @@ import { ROOM_THINGS } from "../../rules/catalog/room_things";
 import type { RoomPictures } from "../../scene/parts";
 import { ROOM_ART } from "../../view/art/room/room_art";
 
-/** The house's drawings, by each room thing's id, and the dye each comes in. */
+/** The house's drawings, by each room thing's id, and the dye each comes in and how it answers a tap. */
 export const HOUSE_ART = {
   drawings: ROOM_ART,
   catalog: ROOM_THINGS,

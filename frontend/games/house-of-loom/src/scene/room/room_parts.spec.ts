@@ -22,6 +22,7 @@ import {
 } from "../../testing/scene_shell";
 import { NO_WISHES, tapIn } from "../../testing/taps";
 import type { DyeInks } from "../../view/art/art_palette";
+import { lightOf } from "../../view/art/room/lights";
 import { SPOT_BOXES } from "../../view/art/room/plan";
 import { ROOM_ART } from "../../view/art/room/room_art";
 import { FEEL } from "../../view/moment/feel";
@@ -403,6 +404,145 @@ describe("a room on the stage", () => {
         expect.closeTo(squash),
         expect.closeTo(widen),
       ]);
+    });
+  });
+
+  describe("a lit lamp's light", () => {
+    /** A parlor with a hanging lamp, its light off. */
+    const DARK: ShortDecor = {
+      walls: "stripes",
+      floor: "boards",
+      above: "pendant",
+    };
+
+    /** The same parlor, the hanging lamp lit. */
+    const LIT: ShortDecor = { ...DARK, above: { id: "pendant", lit: true } };
+
+    /** Returns the moment the hanging lamp answers a tap in, in Full motion, switching its light. */
+    function switched(was: ShortDecor, is: ShortDecor, lit: boolean): Moment {
+      return momentOf(
+        {
+          kind: "answer",
+          room: "parlor",
+          spot: "above",
+          thing: "pendant",
+          answer: answerOf("pendant"),
+          lit,
+        },
+        tapIn(was, is),
+        FEEL,
+        "full",
+      );
+    }
+
+    it("lies behind the lamp, over every thing behind it", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("parlor", LIT);
+      });
+
+      const { things, lights } = stage.scene.room;
+      expect(behindOf(stage)).toEqual([
+        things.walls.image,
+        things.floor.image,
+        lights.above.image,
+        things.above.image,
+      ]);
+    });
+
+    it("is painted from the view's lightOf(), where the light falls", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("parlor", LIT);
+      });
+
+      const [lx, ly, wide] = answerOf("pendant").light ?? [0, 0, 0];
+      const [cx, cy, half] = ROOM_ART.pendant.view;
+      const { unit } = stage.shell.view().layout;
+      const fit = fitted(
+        lightOf(ROOM_ART.pendant.view, [lx, ly, wide], stage.shell.colors),
+        unit,
+      );
+      const { image } = stage.scene.room.lights.above;
+      const texture = canvasTexture(stage.run.scene, image.texture.key);
+      expect([
+        texture.width,
+        texture.height,
+        ...landsAt(image, fit, unit, [cx + lx * half, cy + ly * half]),
+      ]).toEqual([
+        fit.width,
+        fit.height,
+        expect.closeTo(cx + lx * half),
+        expect.closeTo(cy + ly * half),
+      ]);
+    });
+
+    it("is none while the lamp is off", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("parlor", DARK);
+      });
+
+      expect(stage.scene.room.lights.above.image.visible).toBe(false);
+    });
+
+    it.each([
+      ["a backdrop takes the room's place", lookOn({ backdrop: "beach" })],
+      ["the stage leaves for another room", roomOn("bath", DARK)],
+    ])("goes as %s", async (_, shown) => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("parlor", LIT);
+      });
+
+      stage.shell.shown = shown;
+      stage.run.advance(16);
+
+      expect(stage.scene.room.lights.above.image.visible).toBe(false);
+    });
+
+    it("is none from a thing that has no light to cast", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("parlor", {
+          ...DARK,
+          walls: { id: "stripes", lit: true },
+        });
+      });
+
+      expect(stage.scene.room.lights.walls.image.visible).toBe(false);
+    });
+
+    it("comes on at once as a tap switches the lamp on", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("parlor", DARK);
+      });
+
+      playTo(stage, switched(DARK, LIT, true), 0);
+
+      expect(stage.scene.room.lights.above.image.visible).toBe(true);
+    });
+
+    it("goes out at once as a tap switches the lamp off", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("parlor", LIT);
+      });
+
+      playTo(stage, switched(LIT, DARK, false), 0);
+
+      expect(stage.scene.room.lights.above.image.visible).toBe(false);
+    });
+
+    it("stays where it falls as the lamp swings", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = roomOn("parlor", LIT);
+      });
+
+      playTo(stage, switched(LIT, LIT, true), FEEL.swingMs / 8);
+
+      const { lights, things } = stage.scene.room;
+      const { image } = lights.above;
+      expect([
+        things.above.image.angle !== 0,
+        image.x,
+        image.y,
+        image.angle,
+      ]).toEqual([true, 0, 0, 0]);
     });
   });
 });

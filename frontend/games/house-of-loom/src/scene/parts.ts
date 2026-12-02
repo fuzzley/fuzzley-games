@@ -12,7 +12,7 @@ import { itemAt } from "@fz/core/records";
 import { dyeOf } from "@fz/dress-up/rules/slots";
 import type { GameObjects, Scene } from "phaser";
 import type { BackdropId } from "../rules/catalog/backdrops";
-import type { RoomThingId } from "../rules/catalog/room_things";
+import type { RoomThing, RoomThingId } from "../rules/catalog/room_things";
 import type { SpotId } from "../rules/catalog/spots";
 import { WARDROBE } from "../rules/catalog/wardrobe";
 import type { Decor } from "../rules/house/decor";
@@ -39,16 +39,17 @@ import {
   shiftedPose,
   sparkPose,
 } from "../view/stage/poses";
-import type { RoomDyes } from "../view/stage/room_inks";
 import { SEAT_DROP, shadowArt } from "../view/stage/stage_parts";
 import type { StageLayers } from "./layers";
 import { Part } from "./part";
 import type { PartTextures } from "./textures";
 
-/** Describes the house's drawings, and the dye each room thing comes in, as the shell hands them once they have loaded. */
+/** Describes the house's drawings, and the dye each room thing comes in and how it answers a tap, its light among it, as the shell hands them once they have loaded. */
 export interface RoomPictures {
   readonly drawings: Readonly<Record<RoomThingId, ThingDrawing>>;
-  readonly catalog: RoomDyes;
+  readonly catalog: Readonly<
+    Record<RoomThingId, Pick<RoomThing, "dye" | "answer">>
+  >;
 }
 
 /** Describes the drawings the stage shows what is worn and a room's things in: the wardrobe's, and the house's once they have loaded, or none before; a backdrop is drawn as the view's `backdropBehind()` has it. */
@@ -92,7 +93,7 @@ const BODY_SLOTS = [
 type BodySlot = (typeof BODY_SLOTS)[number];
 
 /** The pose of a part laid as it is drawn, at the origin. */
-const AS_DRAWN: Readonly<PartPose> = poseRecord();
+export const AS_DRAWN: Readonly<PartPose> = poseRecord();
 
 /** Returns a thing's drawing in the wardrobe's pictures. */
 function drawingOf(pictures: StagePictures, thing: Worn): ThingDrawing {
