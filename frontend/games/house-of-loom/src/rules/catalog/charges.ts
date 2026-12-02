@@ -11,6 +11,31 @@ export const CHARGES = [
 /** A charge by its name, such as "fluffy". */
 export type ChargeName = (typeof CHARGES)[number];
 
+/** Describes the words a player reads of a charge, as the catalog lists them: its name and its line. */
+export interface ChargeWords {
+  readonly id: ChargeName;
+  /** The word a player reads on its tile. */
+  readonly name: string;
+  /** The line a player reads of it on its shelf. */
+  readonly line: string;
+}
+
+/** The words a player reads of each charge, by its name, from Sleek to Frizzy. */
+export const CHARGE_WORDS = {
+  sleek: { id: "sleek", name: "Sleek", line: "Fur brushed down flat." },
+  soft: { id: "soft", name: "Soft", line: "Fur at rest." },
+  fluffy: {
+    id: "fluffy",
+    name: "Fluffy",
+    line: "Fur puffed up with a little static.",
+  },
+  frizzy: {
+    id: "frizzy",
+    name: "Frizzy",
+    line: "Fur standing on end, with sparks.",
+  },
+} as const satisfies Readonly<Record<ChargeName, ChargeWords>>;
+
 /** A look's charge of static: its charge's place in {@link CHARGES}. */
 export type Charge = 0 | 1 | 2 | 3;
 

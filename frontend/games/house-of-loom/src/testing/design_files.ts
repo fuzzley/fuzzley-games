@@ -25,6 +25,14 @@ export function designJson(path: string): unknown {
   return JSON.parse(designText(path));
 }
 
+/** Returns what a module of the design exports, by its path under docs/fuzz-dress-up/. */
+export async function designModule(
+  path: string,
+): Promise<Readonly<Record<string, unknown>>> {
+  const exports: unknown = await import(join(DESIGN, path));
+  return isRecord(exports) ? exports : {};
+}
+
 /** Returns a visit of a list in a file of the design's requests/, by its id, as the file writes it, or none where it has no such visit. */
 export function designVisit(
   file: string,

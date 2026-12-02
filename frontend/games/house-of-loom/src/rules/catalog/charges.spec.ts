@@ -1,5 +1,5 @@
-import { designPart, idsIn } from "../../testing/design_files";
-import { CHARGES, type Charge, isCharge } from "./charges";
+import { designModule, designPart, idsIn } from "../../testing/design_files";
+import { CHARGES, CHARGE_WORDS, type Charge, isCharge } from "./charges";
 
 describe("CHARGES", () => {
   it("lists the design's 4 charges, from Sleek to Frizzy", () => {
@@ -12,6 +12,14 @@ describe("CHARGES", () => {
     expectTypeOf<`${Charge}`>().toEqualTypeOf<
       Exclude<keyof typeof CHARGES, keyof (readonly unknown[])>
     >();
+  });
+});
+
+describe("CHARGE_WORDS", () => {
+  it("lists each charge as the design does, with its name and its line, from Sleek to Frizzy", async () => {
+    const { CHARGES: design } = await designModule("art/doll.mjs");
+
+    expect(CHARGES.map((name) => CHARGE_WORDS[name])).toEqual(design);
   });
 });
 
