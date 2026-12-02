@@ -100,6 +100,16 @@ describe("act, choosing a visit", () => {
     });
   });
 
+  it("leaves the shelf open where the front door was come to over the dressing room", () => {
+    const tapped = act(
+      gameAt({ kind: "frontDoor", over: DRESSING_ROOM }),
+      { kind: "visit", visit: "request:first-customer" },
+      FREE,
+    );
+
+    expect(tapped?.game.place).toEqual(DRESSING_ROOM);
+  });
+
   it("leaves the shelf open where the player is in the dressing room", () => {
     const tapped = act(
       gameAt(DRESSING_ROOM),
@@ -367,16 +377,26 @@ describe("act, Next", () => {
 });
 
 describe("act, the front door", () => {
-  it("goes to the front door, the visit kept in play", () => {
+  it("goes to the front door over the place the player is at, the visit kept in play", () => {
     const game = playing(
       gameAt(DRESSING_ROOM),
       "request:first-customer",
       FIRST_CUSTOMER,
     );
+    const to: Place = { kind: "frontDoor", over: DRESSING_ROOM };
 
     expect(act(game, { kind: "frontDoor" }, FREE)).toEqual({
-      game: { ...game, place: FRONT_DOOR },
-      change: { kind: "moved", from: DRESSING_ROOM, to: FRONT_DOOR },
+      game: { ...game, place: to },
+      change: { kind: "moved", from: DRESSING_ROOM, to },
+    });
+  });
+
+  it("goes to the front door from the house card over the place the card was opened over", () => {
+    const card: Place = { kind: "houseCard", over: GUEST_ROOM };
+
+    expect(after(gameAt(card), { kind: "frontDoor" }).place).toEqual({
+      kind: "frontDoor",
+      over: GUEST_ROOM,
     });
   });
 

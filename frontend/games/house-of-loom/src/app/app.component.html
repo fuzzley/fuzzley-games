@@ -34,6 +34,8 @@
 <ng-container #helpHost />
 <!-- The house card, a chunk of its own, put here as the player first comes to it. -->
 <ng-container #houseHost />
+<!-- The visits' cards, a chunk of their own, put here as the player first nears a visit. -->
+<ng-container #visitsHost />
 <app-settings [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
 <fz-confirm-dialog />
 <fz-bug-report-dialog [touch]="viewport.isTouchScreen()" />

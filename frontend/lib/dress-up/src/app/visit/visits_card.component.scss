@@ -1,10 +1,15 @@
 @use "@fz/style" as fz;
 @use "sheet";
 
-// No scrim or z-index: <fz-dialog> puts the card in the top layer.
+// No scrim or z-index: <fz-dialog> puts the card in the top layer. Its
+// sides are narrower than a dialog's, so a row of 9 tiles stays wide
+// enough to tap on the smallest phone.
 .card {
   @include fz.dialog-card(400px);
   @include sheet.heading;
+  @include sheet.stitch;
+
+  padding-inline: var(--fz-space-4);
 
   h2 {
     margin-bottom: var(--fz-space-2);

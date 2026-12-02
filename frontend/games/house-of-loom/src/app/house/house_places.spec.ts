@@ -27,8 +27,8 @@ describe("placeTap", () => {
     expect(placeTap("dressingRoom")).toEqual({ kind: "dressingRoom" });
   });
 
-  it("plays nothing at the front door, which opens no card yet", () => {
-    expect(placeTap("frontDoor")).toBeNull();
+  it("goes to the front door at its tile", () => {
+    expect(placeTap("frontDoor")).toEqual({ kind: "frontDoor" });
   });
 });
 
@@ -50,6 +50,17 @@ describe("placeHere", () => {
     [
       "the front door the card was opened over",
       at({ kind: "houseCard", over: { kind: "frontDoor" } }),
+      "frontDoor",
+    ],
+    [
+      "the front door the card was opened over, come to over a room",
+      at({
+        kind: "houseCard",
+        over: {
+          kind: "frontDoor",
+          over: { kind: "room", room: "bath", part: "rug" },
+        },
+      }),
       "frontDoor",
     ],
     [

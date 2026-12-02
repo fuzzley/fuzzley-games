@@ -32,15 +32,23 @@ export const PARTS: readonly Part[] = [
 ];
 
 /**
- * Describes where the player is away from the house card, and in the
- * dressing room or a room, the part whose shelf is open.
+ * Describes a place the player dresses the fuzzball or decorates a room
+ * in, the dressing room or a room, with the part whose shelf is open.
  *
  * The page a shelf shows is the shell's, not the game's.
  */
-export type Away =
+export type ShelfPlace =
   | { readonly kind: "dressingRoom"; readonly part: Part }
-  | { readonly kind: "room"; readonly room: RoomId; readonly part: SpotId }
-  | { readonly kind: "frontDoor" };
+  | { readonly kind: "room"; readonly room: RoomId; readonly part: SpotId };
+
+/**
+ * Describes where the player is away from the house card: the dressing
+ * room or a room, or the front door, with the place it was come to over,
+ * which its Close goes back to, the dressing room with the hats' shelf
+ * open where it names none.
+ */
+export type Away =
+  ShelfPlace | { readonly kind: "frontDoor"; readonly over?: ShelfPlace };
 
 /**
  * Describes where the player is: away from the house card, or at it, over

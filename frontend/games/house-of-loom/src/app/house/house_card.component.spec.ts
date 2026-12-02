@@ -114,23 +114,22 @@ describe("HouseCardComponent", () => {
     expect(card()).toHaveAccessibleDescription(LIANA_SAYS.waiting);
   });
 
-  it("shows a tile to go to each place in the house, the front door's a picture alone, then Close", async () => {
+  it("shows a tile to go to each place in the house, then Close", async () => {
     await renderCard();
 
-    expect(
-      within(card())
-        .getAllByRole("button")
-        .map((button) => button.textContent.trim()),
-    ).toEqual([
-      "Loom room",
-      "Guest room",
-      "Bedroom",
-      "Dressing room",
-      "Bath",
-      "Parlor",
-      "Kitchen",
-      "Close",
-    ]);
+    expect(within(card()).getAllByRole("button")).toEqual(
+      [
+        "Loom room",
+        "Guest room",
+        "Bedroom",
+        "Dressing room",
+        "Bath",
+        "Parlor",
+        "Front door",
+        "Kitchen",
+        "Close",
+      ].map((name) => within(card()).getByRole("button", { name })),
+    );
   });
 
   it("says the stars the game has earned at the front door", async () => {
@@ -212,14 +211,23 @@ describe("HouseCardComponent", () => {
     expect([game.game().place, game.game().undo]).toEqual([PARLOR, undo]);
   });
 
-  it("goes back to the visit in play at the front door's tile", async () => {
+  it("goes to the front door at its tile, over the place it was opened over", async () => {
+    const { game, settle } = await renderCard(PARLOR);
+
+    await userEvent.click(button("Front door"));
+    await settle();
+
+    expect(game.game().place).toEqual({ kind: "frontDoor", over: PARLOR });
+  });
+
+  it("goes to the front door at its tile while a visit is in play there, the visit kept", async () => {
     const { game, settle } = await renderCard(NECKS, { visit: FIRST_IN_PLAY });
 
     await userEvent.click(button("Front door"));
     await settle();
 
     expect([game.game().place, game.game().visit]).toEqual([
-      NECKS,
+      { kind: "frontDoor", over: NECKS },
       FIRST_IN_PLAY,
     ]);
   });

@@ -5,7 +5,13 @@ import { WARDROBE_IDS } from "../catalog/wardrobe";
 import { NEW_HOUSE } from "../house/new_house";
 import { BARE } from "../look/look";
 import { NO_WISHES, type TapRules, act, gameBegun } from "./act";
-import { type Away, type Game, type Place, UNDO_DEPTH } from "./game";
+import {
+  type Away,
+  type Game,
+  type Place,
+  type ShelfPlace,
+  UNDO_DEPTH,
+} from "./game";
 
 /** The rules of a player who owns everything, with no visit in play. */
 const FREE: TapRules = {
@@ -18,10 +24,10 @@ const FREE: TapRules = {
 };
 
 /** The parlor, with its rug's shelf open. */
-const PARLOR: Away = { kind: "room", room: "parlor", part: "rug" };
+const PARLOR: ShelfPlace = { kind: "room", room: "parlor", part: "rug" };
 
 /** The dressing room, with the neck's shelf open. */
-const NECKS: Away = { kind: "dressingRoom", part: "neck" };
+const NECKS: ShelfPlace = { kind: "dressingRoom", part: "neck" };
 
 /** A game played a while: a crown on, a step kept for Undo, the first request in play and a gift woven. */
 const PLAYED: Game = {
@@ -123,7 +129,62 @@ describe("act, on the house card", () => {
     ["Close", { kind: "close" }],
     ["a card unshown", { kind: "unshown" }],
     ["the Dressing room", { kind: "dressingRoom" }],
-  ] as const)("does nothing at %s away from the house card", (_, tap) => {
-    expect(act(at(PARLOR), tap, FREE)).toBeNull();
+  ] as const)(
+    "does nothing at %s away from the house card and the front door",
+    (_, tap) => {
+      expect(act(at(PARLOR), tap, FREE)).toBeNull();
+    },
+  );
+
+  it("closes the house card opened over the front door back at the front door", () => {
+    const door: Place = { kind: "frontDoor", over: PARLOR };
+
+    expect(
+      act(at({ kind: "houseCard", over: door }), { kind: "close" }, FREE)?.game
+        .place,
+    ).toEqual(door);
+  });
+});
+
+describe("act, leaving the front door", () => {
+  it.each<ShelfPlace>([NECKS, PARLOR])(
+    "closes the front door, back to %j as it was, the visit kept in play",
+    (over) => {
+      const door: Place = { kind: "frontDoor", over };
+
+      expect(act(at(door), { kind: "close" }, FREE)).toEqual({
+        game: at(over),
+        change: { kind: "moved", from: door, to: over },
+      });
+    },
+  );
+
+  it("closes a front door come to over no place into the dressing room with the hats' shelf open", () => {
+    const tapped = act(at({ kind: "frontDoor" }), { kind: "close" }, FREE);
+
+    expect(tapped?.game.place).toEqual({ kind: "dressingRoom", part: "hat" });
+  });
+
+  it("goes to the dressing room with its shelf as it was, the visit ended and the look's Undo begun afresh", () => {
+    const door: Place = { kind: "frontDoor", over: NECKS };
+
+    expect(act(at(door), { kind: "dressingRoom" }, FREE)).toEqual({
+      game: { ...at(NECKS), visit: undefined, undo: gameBegun(NEW_HOUSE).undo },
+      change: { kind: "moved", from: door, to: NECKS },
+    });
+  });
+
+  it("goes to the dressing room with the hats' shelf open from a front door come to over a room", () => {
+    const door: Place = { kind: "frontDoor", over: PARLOR };
+
+    const tapped = act(at(door), { kind: "dressingRoom" }, FREE);
+
+    expect(tapped?.game.place).toEqual({ kind: "dressingRoom", part: "hat" });
+  });
+
+  it("does nothing at a card unshown, which only the house card is", () => {
+    expect(
+      act(at({ kind: "frontDoor", over: NECKS }), { kind: "unshown" }, FREE),
+    ).toBeNull();
   });
 });

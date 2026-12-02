@@ -66,7 +66,8 @@ export function readSavedGame(
 
 /**
  * Returns a place read back, or null where it names none: the house card
- * with the place it was opened over, where that can be read back.
+ * with the place it was opened over, and the front door with the place it
+ * was come to over, where that can be read back.
  */
 function readPlace(value: unknown): Place | null {
   if (!isRecord(value)) return null;
@@ -78,8 +79,14 @@ function readPlace(value: unknown): Place | null {
         ? { kind }
         : { kind, over };
     }
-    case "frontDoor":
-      return { kind };
+    case "frontDoor": {
+      const over = readPlace(value["over"]);
+      return over === null ||
+        over.kind === "houseCard" ||
+        over.kind === "frontDoor"
+        ? { kind }
+        : { kind, over };
+    }
     case "dressingRoom":
       return isPart(part) ? { kind, part } : null;
     case "room":

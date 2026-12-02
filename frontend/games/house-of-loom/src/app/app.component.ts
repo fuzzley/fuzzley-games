@@ -24,6 +24,7 @@ import { SettingsComponent } from "./settings/settings.component";
 import { ShelvesComponent, type TileAt } from "./shelves/shelves.component";
 import { StageComponent } from "./stage/stage.component";
 import { stageTapOf } from "./stage/stage_keys";
+import { visitCardsOpening } from "./visit/visit_cards_opening";
 
 /**
  * Shows the game: the top panel, the stage and the shelves on the cloth
@@ -34,9 +35,10 @@ import { stageTapOf } from "./stage/stage_keys";
  * wherever the focus is in the room the game is played in.
  *
  * How to play and the settings open as the bar asks, How to play a chunk
- * of its own loaded as it first opens (`helpOpening()`); and the house
- * card as the player comes to it, a chunk of its own too
- * (`houseOpening()`).
+ * of its own loaded as it first opens (`helpOpening()`); the house card
+ * as the player comes to it, a chunk of its own too (`houseOpening()`);
+ * and the visits' cards, the front door's among them, a chunk of their
+ * own loaded as the player first nears a visit (`visitCardsOpening()`).
  */
 @Component({
   selector: "app-root",
@@ -82,6 +84,9 @@ export class AppComponent {
   private readonly houseHost = viewChild.required("houseHost", {
     read: ViewContainerRef,
   });
+  private readonly visitsHost = viewChild.required("visitsHost", {
+    read: ViewContainerRef,
+  });
 
   /** How to play's opening, as the bar asks for it. */
   protected readonly help = helpOpening(
@@ -105,6 +110,10 @@ export class AppComponent {
     // The saved game takes the game kept up as it is made, so it is made
     // as the page starts, before anything asks for the game.
     inject(SavedGameService);
+    visitCardsOpening(
+      () => this.visitsHost(),
+      () => this.bar().nativeElement,
+    );
   }
 
   /** Places a tile of the shelves on the stage, which a thing put on flies from. */

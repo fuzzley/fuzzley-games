@@ -1,15 +1,32 @@
 import { NEW_HOUSE } from "../house/new_house";
 import { gameBegun } from "./act";
-import type { Away, Place } from "./game";
+import type { Away, Place, ShelfPlace } from "./game";
 import { DRESSING_ROOM, dressingRoomFrom, movedTo, placeShown } from "./places";
 
 describe("placeShown", () => {
   it.each<Away>([
     { kind: "dressingRoom", part: "seat" },
     { kind: "room", room: "bath", part: "window" },
-    { kind: "frontDoor" },
   ])("shows the place the player is at, %j", (place) => {
     expect(placeShown(place)).toBe(place);
+  });
+
+  it("shows the place the front door was come to over under it", () => {
+    const over: ShelfPlace = { kind: "room", room: "kitchen", part: "rug" };
+
+    expect(placeShown({ kind: "frontDoor", over })).toBe(over);
+  });
+
+  it("shows the dressing room with the hats' shelf open under a front door come to over no place", () => {
+    expect(placeShown({ kind: "frontDoor" })).toEqual(DRESSING_ROOM);
+  });
+
+  it("shows the place under the front door under a house card opened over it", () => {
+    const over: ShelfPlace = { kind: "dressingRoom", part: "neck" };
+
+    expect(
+      placeShown({ kind: "houseCard", over: { kind: "frontDoor", over } }),
+    ).toBe(over);
   });
 
   it("shows the place the house card was opened over under it", () => {

@@ -27,13 +27,13 @@ import type { ViewKit } from "../play/view_kit";
 import { ViewKitService } from "../play/view_kit.service";
 import { placeHere, placeTap } from "./house_places";
 
-/** Describes a place's tile as the card shows it: its name, where it lies on the cutaway, its picture, the tap it plays (Close where the player is, none for the front door elsewhere), "location" where the player is there, and, on the front door's, where the stars lie on the door's mat. */
+/** Describes a place's tile as the card shows it: its name, where it lies on the cutaway, its picture, the tap it plays (Close where the player is, but at the front door, which opens it always), "location" where the player is there, and, on the front door's, where the stars lie on the door's mat. */
 interface ShownPlace {
   readonly id: HousePlace;
   readonly name: string;
   readonly style: Readonly<Record<string, string>>;
   readonly picture: string | null;
-  readonly tap: Tap | null;
+  readonly tap: Tap;
   readonly current: "location" | null;
   readonly mat: Readonly<Record<string, string>> | null;
 }
@@ -92,10 +92,11 @@ function houseStyle(
  * keeps them, the Dressing room's the fuzzball as it is dressed (C15), and
  * the front door with the stars a game has earned on its mat; and Close.
  *
- * A room's tile goes into the room and the Dressing room's to the dressing
- * room; Close, Esc, a click beside the card and the tile of the place the
- * player is at go back where it was opened. The front door opens no card
- * yet, so its tile is a picture alone, but where a visit is in play.
+ * A room's tile goes into the room, the Dressing room's to the dressing
+ * room and the front door's to the front door, where the visits are
+ * chosen, as the design's card has it, whether or not the player is
+ * there; Close, Esc, a click beside the card and the tile of any other
+ * place the player is at go back where it was opened.
  * The pictures are made while the card is open, each again only as what
  * it shows changes, a room's once the house's drawings have arrived, which
  * the card asks for as it opens.
@@ -207,7 +208,7 @@ export class HouseCardComponent {
     });
   }
 
-  /** Plays a place's tap, where its tile plays one. */
+  /** Plays a place's tap. */
   protected go(tap: Tap): void {
     this.game.play(tap);
   }
@@ -229,7 +230,7 @@ export class HouseCardComponent {
       name: placeName(id),
       style: shareOf(tiles[id], box),
       picture: pictures?.[id] ?? null,
-      tap: id === here ? CLOSE : placeTap(id),
+      tap: id === here && id !== "frontDoor" ? CLOSE : placeTap(id),
       current: id === here ? "location" : null,
       mat: id === "frontDoor" ? shareOf(mat, WHOLE) : null,
     }));

@@ -46,7 +46,7 @@ function sameAway(over: Away, place: Place): boolean {
   }
 }
 
-/** Returns the place on the house card whose tile goes to a place, or null for the front door, whose tile goes nowhere yet, and the card itself. */
+/** Returns the place on the house card whose tile goes to a place, or null for the house card itself and the front door, whose cards say where the player is. */
 function tileTo(place: Place): HousePlace | null {
   switch (place.kind) {
     case "room":

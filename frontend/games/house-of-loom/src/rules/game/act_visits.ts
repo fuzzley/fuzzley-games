@@ -1,7 +1,8 @@
 // The visits' half of the game's rules: a visit begun, chosen at the front
 // door or as the next after the one in play; Done, which judges the visit
 // in play where it is played and keeps its stars; and the front door,
-// which Choose on a visit's result goes to. Keep, on a result, is no tap
+// come to over the place the page shows, which Choose on a visit's result
+// goes to. Keep, on a result, is no tap
 // of the game's: the visit stays in play as it was, and the shell closes
 // the result.
 
@@ -21,6 +22,7 @@ import {
 } from "../visits/visits";
 import type { Tapped } from "./change";
 import { type Game, type InPlay, type Place, UNDO_DEPTH } from "./game";
+import { dressingRoomFrom, movedTo, placeShown } from "./places";
 
 /** Describes a tap on a visit's cards. */
 export type VisitTap =
@@ -40,9 +42,6 @@ const VISIT_TAPS = {
   next: true,
   frontDoor: true,
 } as const satisfies Readonly<Record<VisitTap["kind"], true>>;
-
-/** The front door, where the visits are chosen. */
-const FRONT_DOOR = { kind: "frontDoor" } as const satisfies Place;
 
 /** Returns whether a tap is one on a visit's cards. */
 export function isVisitTap(tap: { readonly kind: string }): tap is VisitTap {
@@ -70,10 +69,7 @@ export function actOnVisit(game: Game, tap: VisitTap): Tapped | null {
     }
     case "frontDoor":
       if (game.place.kind === "frontDoor") return null;
-      return {
-        game: { ...game, place: FRONT_DOOR },
-        change: { kind: "moved", from: game.place, to: FRONT_DOOR },
-      };
+      return movedTo(game, { kind: "frontDoor", over: placeShown(game.place) });
   }
 }
 
@@ -81,7 +77,7 @@ export function actOnVisit(game: Game, tap: VisitTap): Tapped | null {
  * Returns a visit begun where it is open, or null where it is locked: the
  * fuzzball before it hopping off where a visit was in play, the visitor on
  * the stage as it arrives, Undo's steps for the look let go; a request in
- * the dressing room, the shelf left open where the player is there, and a
+ * the dressing room, the shelf left open where the page shows it, and a
  * guest in the guest room, stripped for it, the furniture's shelf open.
  */
 function begun(game: Game, entry: VisitEntry): Tapped | null {
@@ -103,10 +99,7 @@ function begun(game: Game, entry: VisitEntry): Tapped | null {
     const place: Place = { kind: "room", room: GUEST_ROOM, part: "big" };
     return { game: strippedForGuest({ ...arrived, place }), change };
   }
-  const place: Place =
-    game.place.kind === "dressingRoom"
-      ? game.place
-      : { kind: "dressingRoom", part: "hat" };
+  const place = dressingRoomFrom(placeShown(game.place));
   return { game: { ...arrived, place }, change };
 }
 

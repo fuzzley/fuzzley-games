@@ -1,0 +1,11 @@
+<fz-visits-card
+  [open]="open()"
+  heading="At the front door"
+  [line]="line"
+  [sets]="sets()"
+  [current]="current()"
+  [buttons]="buttons"
+  (chosen)="choose($event)"
+  (pressed)="press($event)"
+  (closed)="close()"
+/>
