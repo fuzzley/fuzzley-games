@@ -1,0 +1,209 @@
+{
+  "spritemap": {
+    "tab": {
+      "start": 0,
+      "end": 0.055,
+      "loop": false
+    },
+    "button": {
+      "start": 0.155,
+      "end": 0.225,
+      "loop": false
+    },
+    "page": {
+      "start": 0.325,
+      "end": 0.415,
+      "loop": false
+    },
+    "undo": {
+      "start": 0.515,
+      "end": 0.64,
+      "loop": false
+    },
+    "restart": {
+      "start": 0.74,
+      "end": 1.02,
+      "loop": false
+    },
+    "lift": {
+      "start": 1.12,
+      "end": 1.18,
+      "loop": false
+    },
+    "miss": {
+      "start": 1.28,
+      "end": 1.38,
+      "loop": false
+    },
+    "hat-on": {
+      "start": 1.48,
+      "end": 1.645,
+      "loop": false
+    },
+    "hat-off": {
+      "start": 1.745,
+      "end": 1.855,
+      "loop": false
+    },
+    "glasses-on": {
+      "start": 1.955,
+      "end": 2.145,
+      "loop": false
+    },
+    "glasses-off": {
+      "start": 2.245,
+      "end": 2.365,
+      "loop": false
+    },
+    "neck-on": {
+      "start": 2.465,
+      "end": 2.65,
+      "loop": false
+    },
+    "neck-off": {
+      "start": 2.75,
+      "end": 2.87,
+      "loop": false
+    },
+    "face-on": {
+      "start": 2.97,
+      "end": 3.0451,
+      "loop": false
+    },
+    "face-off": {
+      "start": 3.1451,
+      "end": 3.2001,
+      "loop": false
+    },
+    "cling": {
+      "start": 3.3001,
+      "end": 3.4101,
+      "loop": false
+    },
+    "cling-off": {
+      "start": 3.5101,
+      "end": 3.6001,
+      "loop": false
+    },
+    "seat-on": {
+      "start": 3.7001,
+      "end": 3.9251,
+      "loop": false
+    },
+    "seat-off": {
+      "start": 4.0251,
+      "end": 4.1051,
+      "loop": false
+    },
+    "backdrop": {
+      "start": 4.2051,
+      "end": 4.5151,
+      "loop": false
+    },
+    "cut": {
+      "start": 4.6151,
+      "end": 4.8601,
+      "loop": false
+    },
+    "dye": {
+      "start": 4.9601,
+      "end": 5.1601,
+      "loop": false
+    },
+    "pattern": {
+      "start": 5.2601,
+      "end": 5.5051,
+      "loop": false
+    },
+    "charge-1": {
+      "start": 5.6051,
+      "end": 5.8751,
+      "loop": false
+    },
+    "charge-2": {
+      "start": 5.9751,
+      "end": 6.2751,
+      "loop": false
+    },
+    "charge-3": {
+      "start": 6.3751,
+      "end": 6.7151,
+      "loop": false
+    },
+    "calm": {
+      "start": 6.8151,
+      "end": 7.0751,
+      "loop": false
+    },
+    "charging": {
+      "start": 7.1751,
+      "end": 8.5751,
+      "loop": false
+    },
+    "spark": {
+      "start": 8.6751,
+      "end": 8.7151,
+      "loop": false
+    },
+    "hop": {
+      "start": 8.8151,
+      "end": 8.8751,
+      "loop": false
+    },
+    "wish-1": {
+      "start": 8.9751,
+      "end": 9.5751,
+      "loop": false
+    },
+    "wish-2": {
+      "start": 9.6751,
+      "end": 10.2751,
+      "loop": false
+    },
+    "wish-3": {
+      "start": 10.3751,
+      "end": 10.9751,
+      "loop": false
+    },
+    "wish-off": {
+      "start": 11.0751,
+      "end": 11.2401,
+      "loop": false
+    },
+    "dislike": {
+      "start": 11.3401,
+      "end": 11.5301,
+      "loop": false
+    },
+    "perfect": {
+      "start": 11.6301,
+      "end": 12.2501,
+      "loop": false
+    },
+    "shutter": {
+      "start": 12.3501,
+      "end": 12.4701,
+      "loop": false
+    },
+    "print": {
+      "start": 12.5701,
+      "end": 12.7901,
+      "loop": false
+    },
+    "save": {
+      "start": 12.8901,
+      "end": 13.0901,
+      "loop": false
+    },
+    "delete": {
+      "start": 13.1901,
+      "end": 13.4301,
+      "loop": false
+    },
+    "surprise": {
+      "start": 13.5301,
+      "end": 13.9401,
+      "loop": false
+    }
+  }
+}

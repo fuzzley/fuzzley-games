@@ -1,7 +1,9 @@
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { readFileSync, statSync } from "node:fs";
+import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { recordingPrinter } from "@fz/dev/script";
+import { type RunProgram, fakeFfmpeg, missingFfmpeg } from "@fz/dev/sounds";
 import {
   SR,
   type Signal,
@@ -12,14 +14,19 @@ import {
   spectrum,
   wav,
 } from "@fz/dev/synth";
+import shipped from "../src/scene/sounds/sprite.json";
 import { designText } from "../src/testing/design_files";
-import { SOUND_NAMES } from "../src/view/sounds/sounds";
+import { SOUND_NAMES, type SoundName } from "../src/view/sounds/sounds";
 import {
   RECIPES,
   type Recipe,
+  SPRITE_DIGEST,
+  SPRITE_FOLDER,
+  digestOf,
   finished,
   leveled,
   run,
+  spriteOf,
 } from "./build-sounds.mjs";
 
 /** Describes a sound by the measures the design's table gives it. */
@@ -161,12 +168,95 @@ function loudestNoteOf(x: Signal): string {
   ).note;
 }
 
-describe("the recipes", () => {
-  it("are named by the view's sounds, each once, in the view's order", () => {
-    const names = RECIPES.map(({ name }) => name);
+/**
+ * The design's sounds no recipe makes yet: the requests', the house's and
+ * the room things' answers.
+ */
+const UNMADE: ReadonlySet<SoundName> = new Set([
+  "bell",
+  "hello",
+  "ta-da",
+  "star-1",
+  "star-2",
+  "star-3",
+  "no-star",
+  "gift",
+  "goodbye",
+  "house",
+  "door",
+  "paint",
+  "floor-on",
+  "rug-on",
+  "rug-off",
+  "window-on",
+  "hang",
+  "above-on",
+  "place",
+  "place-off",
+  "loom",
+  "answer-swish",
+  "answer-tink",
+  "answer-tinkle",
+  "answer-twinkle",
+  "answer-tick",
+  "answer-creak",
+  "answer-boing",
+  "answer-rustle",
+  "answer-click",
+  "answer-splash",
+  "answer-whistle",
+  "answer-clack",
+]);
 
-    expect(names).toEqual(SOUND_NAMES.filter((name) => names.includes(name)));
+/** The view's sounds the recipes make, in the view's order. */
+const MADE = SOUND_NAMES.filter((name) => !UNMADE.has(name));
+
+/** The sprite the recipes make now. */
+const SPRITE = spriteOf(MEASURED.map(({ name, x }) => ({ name, takes: [x] })));
+
+/** The most a format of the sprite may weigh, in bytes. */
+const SPRITE_BUDGET = 420 * 1024;
+
+describe("the recipes", () => {
+  it("make every sound of the view's but the 33 none makes yet, each once, in the view's order", () => {
+    expect({
+      names: RECIPES.map(({ name }) => name),
+      unmade: UNMADE.size,
+    }).toEqual({ names: MADE, unmade: 33 });
   });
+});
+
+describe("the shipped sprite", () => {
+  it("holds the sounds the recipes make, by name, in their order", () => {
+    expect(Object.keys(shipped.spritemap)).toEqual(MADE);
+  });
+
+  it("lays each sound where the recipes lay it now, to the byte", () => {
+    expect(SPRITE.packed.json).toBe(
+      readFileSync(join(SPRITE_FOLDER, "sprite.json"), "utf8"),
+    );
+  });
+
+  it("was encoded from the sprite the recipes make now: once a recipe changes, `yarn build:sounds` encodes it again", () => {
+    expect(digestOf(SPRITE.wav)).toBe(
+      readFileSync(join(SPRITE_FOLDER, SPRITE_DIGEST), "utf8"),
+    );
+  });
+
+  it("loops none of its sounds: `charging` plays once while a finger is held", () => {
+    expect(Object.values(shipped.spritemap).filter(({ loop }) => loop)).toEqual(
+      [],
+    );
+  });
+
+  it.each(["sprite.ogg", "sprite.m4a"])(
+    "is encoded as %s, in 420 KB or less",
+    (file) => {
+      expect(statSync(join(SPRITE_FOLDER, file)).size).toBeLessThanOrEqual(
+        SPRITE_BUDGET,
+      );
+    },
+  );
 });
 
 describe("each sound, held to the design's measures", () => {
@@ -380,42 +470,101 @@ const HIGH: Recipe = {
   make: () => osc("sine", 700, 0.03),
 };
 
+describe("digestOf", () => {
+  it("writes a file's SHA-256 as `sha256sum` does, for the sprite's WAV", () => {
+    expect(digestOf(Buffer.alloc(0))).toBe(
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  sprite.wav\n",
+    );
+  });
+});
+
 describe("run", () => {
   let wavFolder = "";
+  let spriteFolder = "";
 
   beforeEach(async () => {
     wavFolder = await mkdtemp(join(tmpdir(), "house-of-loom-sounds-"));
+    spriteFolder = await mkdtemp(join(tmpdir(), "house-of-loom-sprite-"));
   });
 
   afterEach(async () => {
     await rm(wavFolder, { recursive: true, force: true });
+    await rm(spriteFolder, { recursive: true, force: true });
   });
 
-  /** Runs the build over the spec's tones, into its folder. */
-  async function build(args: readonly string[]) {
+  /** Runs the build over the spec's tones, into its folders, with an ffmpeg that runs or none, as where it isn't on the path. */
+  async function build(
+    args: readonly string[],
+    runFfmpeg: RunProgram = missingFfmpeg,
+  ) {
     const printer = recordingPrinter();
     const code = await run(args, {
       ...printer,
       recipes: [LOW, HIGH],
       wavFolder,
+      spriteFolder,
+      runFfmpeg,
     });
     return { code, out: printer.out, err: printer.err };
   }
 
-  it("writes each sound, finished, as a WAV named for it", async () => {
+  it("writes each sound, finished, as a WAV named for it, and the sprite of them with its map, leaving the game's as it is without ffmpeg", async () => {
+    await writeFile(join(spriteFolder, "sprite.ogg"), "the game's sprite");
+
     const { code, out } = await build([]);
 
     const high = await readFile(join(wavFolder, "high.wav"));
+    const spriteWav = await readFile(join(wavFolder, "sprite.wav"));
     expect({
       code,
       out,
       wavs: (await readdir(wavFolder)).sort(),
       high: high.equals(wav(finished(HIGH))),
+      spriteBytes: spriteWav.length,
+      map: Object.keys(
+        (
+          JSON.parse(
+            await readFile(join(wavFolder, "sprite.json"), "utf8"),
+          ) as { spritemap: object }
+        ).spritemap,
+      ),
+      game: await readdir(spriteFolder),
+      ogg: await readFile(join(spriteFolder, "sprite.ogg"), "utf8"),
     }).toEqual({
       code: 0,
-      out: [`Wrote 2 sounds to ${wavFolder}.`],
-      wavs: ["high.wav", "low.wav"],
+      out: [
+        `Wrote 2 sounds to ${wavFolder}.`,
+        `The sprite: 0.2 s, in ${join(wavFolder, "sprite.wav")}.`,
+        expect.stringContaining("ffmpeg isn't on the path") as unknown,
+      ],
+      wavs: ["high.wav", "low.wav", "sprite.json", "sprite.wav"],
       high: true,
+      // The two tones, and a tenth of a second after each, the last's too.
+      spriteBytes: 44 + 2 * (0.05 * SR + 0.1 * SR + 0.03 * SR + 0.1 * SR),
+      map: ["low", "high"],
+      game: ["sprite.ogg"],
+      ogg: "the game's sprite",
+    });
+  });
+
+  it("encodes the sprite into the game's sounds with ffmpeg, AAC at 96 kb/s as the design's was, its map and its WAV's digest beside it", async () => {
+    const { code } = await build([], fakeFfmpeg);
+
+    const spriteWav = await readFile(join(wavFolder, "sprite.wav"));
+    const shippedText = (file: string): Promise<string> =>
+      readFile(join(spriteFolder, file), "utf8");
+    expect({
+      code,
+      game: (await readdir(spriteFolder)).sort(),
+      m4a: await shippedText("sprite.m4a"),
+      map: await shippedText("sprite.json"),
+      digest: await shippedText(SPRITE_DIGEST),
+    }).toEqual({
+      code: 0,
+      game: ["sprite.json", "sprite.m4a", "sprite.ogg", SPRITE_DIGEST],
+      m4a: expect.stringContaining(" -b:a 96k ") as unknown,
+      map: await readFile(join(wavFolder, "sprite.json"), "utf8"),
+      digest: digestOf(spriteWav),
     });
   });
 

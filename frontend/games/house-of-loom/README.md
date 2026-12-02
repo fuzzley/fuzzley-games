@@ -19,6 +19,7 @@ yarn install                        # install dependencies, once per clone
 yarn workspace house-of-loom dev    # dev server on http://localhost:9009
 yarn workspace house-of-loom test   # unit tests
 yarn workspace house-of-loom build  # production build in dist/
+yarn workspace house-of-loom build:sounds  # write the sounds again
 ```
 
 ## License
