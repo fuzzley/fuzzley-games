@@ -81,3 +81,9 @@ export const SOUND_NAMES = [
 
 /** A sound, such as "hat-on". */
 export type SoundName = (typeof SOUND_NAMES)[number];
+
+/** The sounds that play while they are held, from a moment's cue to play them until its cue to stop, or the next moment: the charging that rises for as long as a finger stays on the fuzzball, with no ending of its own. */
+export const HELD_SOUNDS = ["charging"] as const satisfies readonly SoundName[];
+
+/** A sound that plays while it is held, such as "charging". */
+export type HeldSound = (typeof HELD_SOUNDS)[number];

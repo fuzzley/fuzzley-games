@@ -95,6 +95,8 @@ export class FakeShell implements HouseOfLoomSceneOptions {
   canvas: Canvas = CANVAS;
   /** The drawings the stage shows. */
   drawings: StagePictures = PICTURES;
+  /** Whether the player wants sound. */
+  wantsSound = true;
 
   /** The view last handed over, and what it was made of, or null before the first. */
   private handed: { readonly view: StageView; readonly of: unknown[] } | null =
@@ -123,6 +125,7 @@ export class FakeShell implements HouseOfLoomSceneOptions {
   readonly moment = (): Moment | null => this.playing;
   readonly feel = (): FeelTuning => this.feelTuning;
   readonly pictures = (): StagePictures => this.drawings;
+  readonly sound = (): boolean => this.wantsSound;
 }
 
 /** Describes the scene run for a shell. */

@@ -34,6 +34,7 @@ import {
   makeLayers,
 } from "./layers";
 import { LookParts, type PartsShown, type StagePictures } from "./parts";
+import { StageSounds } from "./sounds/stage_sounds";
 import { StageClip } from "./stage_clip";
 import { PartTextures, TEXTURE_BUDGET } from "./textures";
 
@@ -52,6 +53,8 @@ export interface HouseOfLoomSceneOptions {
   readonly feel: () => FeelTuning;
   /** Returns the drawings the stage shows: the wardrobe's, and the house's once they have loaded. */
   readonly pictures: () => StagePictures;
+  /** Returns whether the player wants sound, as the Sound setting says. */
+  readonly sound: () => boolean;
 }
 
 /**
@@ -98,6 +101,8 @@ export class HouseOfLoomScene extends Scene {
   eyes!: Eyes;
   /** Draws the effects a moment spawns. */
   stageEffects!: StageEffects;
+  /** Plays each moment's sounds. */
+  sounds!: StageSounds;
   /** Keeps the stage inside its rounded square. */
   clip!: StageClip;
 
@@ -155,6 +160,7 @@ export class HouseOfLoomScene extends Scene {
       this.layers.eyes,
       this.partTextures,
     );
+    this.sounds = new StageSounds(this);
     this.stageEffects = new StageEffects(this, this.layers);
     this.clip = new StageClip(
       this,
@@ -167,10 +173,11 @@ export class HouseOfLoomScene extends Scene {
     });
   }
 
-  /** Moves the clock on by the time the frame took, samples the frame from the moment the shell hands it, and draws it. */
+  /** Moves the clock on by the time the frame took, samples the frame from the moment the shell hands it, plays the sounds the moment cues by then, and draws it. */
   override update(_time: number, deltaMs: number): void {
     this.now += deltaMs;
     this.sample();
+    this.sounds.play(this.options.sound(), this.playing, this.momentMs);
     this.draw();
   }
 
