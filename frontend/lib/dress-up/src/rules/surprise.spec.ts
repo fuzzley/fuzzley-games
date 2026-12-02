@@ -189,6 +189,24 @@ describe("rollSlots", () => {
     });
   });
 
+  it("reads what is owned once a roll, so it may be handed as an iterator, read once", () => {
+    const dice = diceOf(0.1, 0, 0.9, 0.1, 0, 0.9);
+    const roll = { ...EVERY_SLOT, slots: ["topper", "ribbon"] } as const;
+
+    const rolled = rollSlots(
+      PLAIN_CAKE,
+      roll,
+      { ...DRAWS, owned: OWNED.values() },
+      dice.random,
+    );
+
+    expect(rolled).toStrictEqual({
+      ...PLAIN_CAKE,
+      topper: { id: "candle" },
+      ribbon: { id: "bow" },
+    });
+  });
+
   it("dresses each slot only with a thing owned of it, over many seeded rolls", () => {
     const random = createRandom(7919);
 
