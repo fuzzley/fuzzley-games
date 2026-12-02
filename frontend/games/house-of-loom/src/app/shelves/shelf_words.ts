@@ -56,7 +56,7 @@ export const NOTHING_ON = "Nothing on";
 const PATTERN_COLOR = "Pattern color";
 
 /** Returns what the swatches dye with a dye: its name, and what names them. */
-function dyeing(id: DyeId, label: string): ShelfDye {
+export function dyeing(id: DyeId, label: string): ShelfDye {
   return { id, name: DYE_NAMES[id], label };
 }
 

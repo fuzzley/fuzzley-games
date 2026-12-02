@@ -43,7 +43,7 @@ export interface ShelfOf {
 const MOST_MARKS = 2;
 
 /** Returns the marks of a thing's styles, its first 2, or none where the shelf shows none. */
-function marksOf(
+export function marksOf(
   styles: readonly StyleId[],
   marked: boolean,
 ): readonly StyleMark[] {

@@ -59,6 +59,11 @@ export class DebugService {
     return this.everything() ? EVERY_TILE : owned;
   }
 
+  /** Returns the room things a room's shelf opens: every one where the menu owns everything, or else those given. */
+  roomThingsOwned(owned: ReadonlySet<RoomThingId>): ReadonlySet<RoomThingId> {
+    return this.everything() ? EVERY_ROOM_THING : owned;
+  }
+
   /** Returns the rules a tap is played by, everything owned where the menu says so. */
   rulesOf(rules: TapRules): TapRules {
     return this.everything()

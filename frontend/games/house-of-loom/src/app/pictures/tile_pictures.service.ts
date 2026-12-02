@@ -1,4 +1,6 @@
 import { Injectable, inject } from "@angular/core";
+import type { RoomThingId } from "../../rules/catalog/room_things";
+import { placeShown } from "../../rules/game/places";
 import type { ArtPalette } from "../../view/art/art_palette";
 import { GameService } from "../play/game.service";
 import { StagePaletteService } from "../play/stage_palette.service";
@@ -51,6 +53,35 @@ export class TilePicturesService {
     }
     kept.set(key, image);
     return image;
+  };
+
+  /**
+   * Returns a room thing's tile's picture as an image's address, in the dye
+   * the room shown shows it in, or undefined while the view's parts or the
+   * house's drawings load, which it asks for. Read in a reactive context,
+   * it is asked again as the palette or the room changes, or the drawings
+   * arrive.
+   */
+  readonly roomPictureOf = (id: RoomThingId): string | undefined => {
+    const kit = this.views.kit();
+    if (kit === null) return undefined;
+    const palette = this.palettes.paletteOf(kit)();
+    const { place, house } = this.game.game();
+    const shown = placeShown(place);
+    const decor = shown.kind === "room" ? house[shown.room] : null;
+    const art = this.house.art();
+    if (decor === null) return undefined;
+    if (art === null) {
+      this.house.need();
+      return undefined;
+    }
+    const kept = this.keptIn(palette);
+    const key = kit.roomTileKey(id, decor);
+    const made =
+      kept.get(key) ??
+      kit.roomTileImageOf(id, decor, palette, (thing) => art.drawings[thing]);
+    kept.set(key, made);
+    return made;
   };
 
   /** Returns the pictures kept in a palette, none at first. */

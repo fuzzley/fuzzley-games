@@ -12,6 +12,7 @@ import { decorOf } from "../../testing/rooms";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { DebugService } from "../debug/debug.service";
+import { HouseArtService } from "../pictures/house_art.service";
 import { GameService } from "../play/game.service";
 import { ViewKitService } from "../play/view_kit.service";
 import { NOTHING_HERE } from "../room/room_words";
@@ -555,6 +556,77 @@ describe("ShelvesComponent", () => {
       });
 
       expect(screen.getByText(NOTHING_HERE)).toBeInTheDocument();
+    });
+
+    it("shows the open spot's tiles, the thing in it pressed", async () => {
+      await renderShelves(inParlor("rug"));
+
+      expect(
+        tiles()
+          .slice(0, 4)
+          .map((each) => [
+            each.textContent.trim(),
+            each.getAttribute("aria-pressed"),
+          ]),
+      ).toEqual([
+        ["Nothing", "false"],
+        ["Round rug", "false"],
+        ["Braided rug", "true"],
+        ["Striped runner", "false"],
+      ]);
+    });
+
+    it("puts a thing in its spot at its tile", async () => {
+      const { game } = await renderShelves(inParlor("rug"));
+
+      await userEvent.click(tile("Striped runner"));
+
+      expect(game.game().house.parlor.rug).toEqual({ id: "runner" });
+    });
+
+    it("takes the thing out of its spot at its tile again", async () => {
+      const { game } = await renderShelves(inParlor("rug"));
+
+      await userEvent.click(tile("Braided rug"));
+
+      expect(game.game().house.parlor.rug).toBeUndefined();
+    });
+
+    it("keeps the walls at their tile again, as walls are never bare", async () => {
+      const { game } = await renderShelves(inParlor("walls"));
+
+      await userEvent.click(tile("Striped walls"));
+
+      expect(game.game().house.parlor.walls).toEqual({ id: "stripes" });
+    });
+
+    it("dyes the thing in the open spot at a swatch", async () => {
+      const { game } = await renderShelves(inParlor("rug"));
+      await TestBed.inject(ViewKitService).arrived;
+
+      await userEvent.click(screen.getByRole("radio", { name: "Lime" }));
+
+      expect(game.game().house.parlor.rug).toEqual({
+        id: "braided",
+        dye: "lime",
+      });
+    });
+
+    it("shows a thing's tile's picture once the house's drawings, which it asks for, arrive", async () => {
+      const { settle } = await renderShelves(inParlor("rug"));
+      await TestBed.inject(ViewKitService).arrived;
+      await settle();
+      const before = tile("Braided rug").querySelector("img");
+
+      await vi.waitFor(() => {
+        expect(TestBed.inject(HouseArtService).art()).not.toBeNull();
+      });
+      await settle();
+
+      expect([
+        before,
+        tile("Braided rug").querySelector("img")?.getAttribute("src"),
+      ]).toEqual([null, expect.stringMatching(/^data:image\/svg\+xml,/)]);
     });
 
     it("shows the room's under the house card opened over it", async () => {

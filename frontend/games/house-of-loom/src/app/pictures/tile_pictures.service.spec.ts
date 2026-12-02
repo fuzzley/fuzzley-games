@@ -102,4 +102,43 @@ describe("TilePicturesService", () => {
       expect.stringMatching(/^data:image\/svg\+xml,/),
     ]);
   });
+
+  describe("a room thing's tile", () => {
+    /** The parlor, its rug's shelf open. */
+    const IN_PARLOR: Partial<Game> = {
+      place: { kind: "room", room: "parlor", part: "rug" },
+    };
+
+    it("shows once the house's drawings, which it asks for, arrive, as the view draws it in the room's dye", async () => {
+      const { pictures, game } = await picturesOf(IN_PARLOR);
+      const house = TestBed.inject(HouseArtService);
+      const before = pictures.roomPictureOf("braided");
+
+      await vi.waitFor(() => {
+        expect(house.art()).toBe(HOUSE_ART);
+      });
+
+      expect([before, pictures.roomPictureOf("braided")]).toEqual([
+        undefined,
+        VIEW_KIT.roomTileImageOf(
+          "braided",
+          game.game().house.parlor,
+          palette(),
+          (id) => HOUSE_ART.drawings[id],
+        ),
+      ]);
+    });
+
+    it("shows no picture while the player is in no room", async () => {
+      const { pictures } = await picturesOf();
+
+      expect(pictures.roomPictureOf("braided")).toBeUndefined();
+    });
+
+    it("shows no picture while the view's parts load", async () => {
+      const { pictures } = await picturesOf(IN_PARLOR, "loading");
+
+      expect(pictures.roomPictureOf("braided")).toBeUndefined();
+    });
+  });
 });

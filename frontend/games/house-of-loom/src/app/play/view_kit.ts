@@ -38,6 +38,7 @@ import { movesNothing } from "../../view/moment/aside";
 import { stillMoment } from "../../view/moment/build";
 import { FEEL } from "../../view/moment/feel";
 import { momentOf } from "../../view/moment/moment_of";
+import { roomTileKey, roomTilePicture } from "../../view/house/room_tiles";
 import { tileKey, tilePicture } from "../../view/tiles/tile_pictures";
 import { cssImageOf, imageOf } from "./image_of";
 
@@ -66,6 +67,11 @@ const FELT_MASKS = {
 function tileImageOf(...drawn: Parameters<typeof tilePicture>): string | null {
   const picture = tilePicture(...drawn);
   return picture === null ? null : imageOf(picture);
+}
+
+/** Returns a room thing's tile's picture as an image's address, `svgOf()` of the view's drawing. */
+function roomTileImageOf(...drawn: Parameters<typeof roomTilePicture>): string {
+  return imageOf(roomTilePicture(...drawn));
 }
 
 /**
@@ -105,6 +111,8 @@ export const VIEW_KIT = {
   momentOf,
   movesNothing,
   paddingOf,
+  roomTileImageOf,
+  roomTileKey,
   stagePalette,
   stillMoment,
   threadOf,

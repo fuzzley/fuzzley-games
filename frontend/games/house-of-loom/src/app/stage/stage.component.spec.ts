@@ -387,6 +387,47 @@ describe("StageComponent", () => {
         });
       });
 
+      it("are made over at Surprise me", async () => {
+        const { game, settle } = await renderStage();
+        game.takeUp(IN_PARLOR);
+        await settle();
+
+        await userEvent.click(
+          screen.getByRole("button", { name: "Surprise me" }),
+        );
+
+        expect(game.game().house.parlor).not.toEqual(NEW_HOUSE.parlor);
+      });
+
+      it("are emptied at Restart, but for the walls and the floor", async () => {
+        const { game, settle } = await renderStage();
+        game.takeUp(IN_PARLOR);
+        await settle();
+
+        await userEvent.click(screen.getByRole("button", { name: "Restart" }));
+
+        expect(game.game().house.parlor).toEqual({
+          walls: NEW_HOUSE.parlor.walls,
+          floor: NEW_HOUSE.parlor.floor,
+        });
+      });
+
+      it("go back a step at Undo, which the room's own steps light", async () => {
+        const { game, settle } = await renderStage();
+        game.takeUp(IN_PARLOR);
+        game.play({ kind: "restart" });
+        await settle();
+        const undo = screen.getByRole("button", { name: "Undo" });
+        const lit = !undo.hasAttribute("aria-disabled");
+
+        await userEvent.click(undo);
+
+        expect([lit, game.game().house.parlor]).toEqual([
+          true,
+          NEW_HOUSE.parlor,
+        ]);
+      });
+
       it("show none in the dressing room", async () => {
         await renderStage();
 

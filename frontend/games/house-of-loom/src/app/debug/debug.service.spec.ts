@@ -43,6 +43,18 @@ describe("DebugService", () => {
     expect([...debug().tilesOwned(STARTING)]).toEqual(WARDROBE_IDS);
   });
 
+  it("opens only the room things given until the menu owns everything", () => {
+    const given = new Set(START.roomThings);
+
+    expect(debug().roomThingsOwned(given)).toBe(given);
+  });
+
+  it("opens every room thing once the menu owns everything", () => {
+    debug().ownEverything(true);
+
+    expect([...debug().roomThingsOwned(new Set())]).toEqual(ROOM_THING_IDS);
+  });
+
   it("plays a tap by the rules given until the menu owns everything", () => {
     const rules = tapRulesOf(gameBegun(NEW_HOUSE), Math.random);
 

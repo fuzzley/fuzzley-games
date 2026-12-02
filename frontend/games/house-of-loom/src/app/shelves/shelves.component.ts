@@ -9,22 +9,32 @@ import {
   signal,
   viewChild,
 } from "@angular/core";
-import { ShelfComponent, type ShelfTab } from "@fz/dress-up/app/shelf";
+import {
+  ShelfComponent,
+  type ShelfTab,
+  type ShelfTile,
+} from "@fz/dress-up/app/shelf";
 import { type Swatch, SwatchesComponent } from "@fz/dress-up/app/swatches";
 import { cssHex } from "@fz/phaser/color";
 import type { PageRoom } from "@fz/dress-up/view/pages";
 import { IconComponent } from "@fz/ui/icon";
 import { DYE_IDS, DYE_NAMES, type DyeId } from "../../rules/catalog/dyes";
+import {
+  type RoomThingId,
+  isRoomThingId,
+} from "../../rules/catalog/room_things";
 import { type SpotId, isSpotId } from "../../rules/catalog/spots";
+import type { Tap } from "../../rules/game/act";
 import type { Away, Part, Place } from "../../rules/game/game";
 import { placeShown } from "../../rules/game/places";
-import { ownedTiles } from "../../rules/visits/gifts";
+import { ownedRoomThings, ownedTiles } from "../../rules/visits/gifts";
 import type { At } from "../../view/moment/moment";
 import { DebugService } from "../debug/debug.service";
 import { GameService } from "../play/game.service";
 import { StagePaletteService } from "../play/stage_palette.service";
 import { ViewKitService } from "../play/view_kit.service";
 import { ROOM_TABS } from "../room/room_tabs";
+import { roomTileTap, roomTilesOf } from "../room/room_tiles";
 import { roomWords } from "../room/room_words";
 import { TilePicturesService } from "../pictures/tile_pictures.service";
 import { LEAST_TILE, pageRoomOf } from "./page_room";
@@ -83,8 +93,8 @@ function partOf(place: Place): Part {
  * to fit a short room; and over the tiles, what the shelf has on, and
  * the part's line, or the swatches that dye what it has on, and Shake off
  * on the clingers' shelf. In a room, it shows the room's 7 tabs, the open
- * one's spots, and over the tiles the thing in the open spot and its
- * styles, or "Nothing here".
+ * one's spots and the open spot's tiles, and over them the thing in it and
+ * its styles, or "Nothing here", and the swatches that dye it.
  *
  * A tab or a part opens its shelf through the game, and a tile plays its
  * tap there, a locked one too, for the game to refuse; a thing put on
@@ -104,6 +114,7 @@ export class ShelvesComponent {
   private readonly views = inject(ViewKitService);
   private readonly palettes = inject(StagePaletteService);
   private readonly debug = inject(DebugService);
+  private readonly pictures = inject(TilePicturesService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly over = viewChild.required<ElementRef<HTMLElement>>("over");
   private readonly shelf = viewChild.required(ShelfComponent);
@@ -134,10 +145,24 @@ export class ShelvesComponent {
     this.debug.tilesOwned(ownedTiles(this.stars())),
   );
 
-  /** The open part's tiles, none yet in a room. */
-  protected readonly tiles = computed(() => {
-    const { look, visit } = this.game.game();
-    if (this.inRoom() !== null) return [];
+  /** The room things the player owns, worked out again only as the stars change, or every one where the debug menu owns everything. */
+  private readonly ownedInRooms = computed(() =>
+    this.debug.roomThingsOwned(ownedRoomThings(this.stars())),
+  );
+
+  /** The open part's tiles, or the open spot's in a room. */
+  protected readonly tiles = computed<
+    readonly ShelfTile<TileId | RoomThingId>[]
+  >(() => {
+    const { look, visit, house } = this.game.game();
+    const room = this.inRoom();
+    if (room !== null) {
+      return roomTilesOf(room.part, {
+        decor: house[room.room],
+        owned: this.ownedInRooms(),
+        marked: visit !== undefined,
+      });
+    }
     return tilesOf(partOf(this.game.game().place), {
       look,
       owned: this.owned(),
@@ -177,8 +202,13 @@ export class ShelvesComponent {
   /** The room a page has for its tiles, as the shelf was last measured. */
   protected readonly room = signal<PageRoom>(PHONE_ROOM);
 
-  /** Returns a tile's picture, made the first time its page shows, and kept. */
-  protected readonly pictureOf = inject(TilePicturesService).pictureOf;
+  /** Returns a tile's picture, a room thing's too, by the id it shows, made the first time its page shows, and kept. */
+  protected readonly pictureOf = (
+    id: TileId | RoomThingId,
+  ): string | undefined =>
+    isRoomThingId(id)
+      ? this.pictures.roomPictureOf(id)
+      : this.pictures.pictureOf(id);
 
   /** The middle of the last button pressed in the shelf, on the page, which a thing put on flies from. */
   private pressedAt: readonly [x: number, y: number] | null = null;
@@ -217,12 +247,18 @@ export class ShelvesComponent {
     );
   }
 
-  /** Plays a tile's tap, from where it lies on the stage. */
-  protected tap(id: TileId | null): void {
+  /** Plays a tile's tap, a room's in a room, from where it lies on the stage. */
+  protected tap(id: TileId | RoomThingId | null): void {
     const pressed = this.pressedAt;
     this.pressedAt = null;
     const at = pressed === null ? undefined : this.tileAt()(...pressed);
-    this.game.play(tapOf(id), at);
+    let tap: Tap | null = null;
+    if (this.inRoom() !== null) {
+      tap = roomTileTap(id);
+    } else if (id === null || !isRoomThingId(id)) {
+      tap = tapOf(id);
+    }
+    if (tap !== null) this.game.play(tap, at);
   }
 
   /** Dyes what the open shelf has on with a swatch's dye. */
