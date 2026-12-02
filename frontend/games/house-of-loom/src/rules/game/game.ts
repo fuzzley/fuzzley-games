@@ -1,0 +1,76 @@
+// The whole state of a game: where the player is, the look, the house, the
+// visit in play, Undo's steps, the progress and the album. A game is kept
+// as it changes, and nothing but the rules' own functions makes a new one.
+
+import type { UndoSteps } from "@fz/core/undo";
+import type { Stars } from "@fz/dress-up/rules/wishes";
+import type { RoomId } from "../catalog/rooms";
+import type { SlotId } from "../catalog/slots";
+import type { SpotId } from "../catalog/spots";
+import type { Decor, House } from "../house/decor";
+import type { Look } from "../look/look";
+import type { Gift, VisitKey } from "../visits/visit";
+
+/** The fur's parts, each a tab of the fur's shelf: its cut, its dye, its pattern and its charge. */
+export const FUR_PARTS = [
+  "cut",
+  "dye",
+  "pattern",
+  "charge",
+] as const satisfies readonly string[];
+
+/** A part of the fur, such as "pattern". */
+export type FurPart = (typeof FUR_PARTS)[number];
+
+/** A part of the dressing room's shelves: one of the fur's, or any other slot. */
+export type Part = FurPart | Exclude<SlotId, "fur">;
+
+/**
+ * Describes where the player is, and in the dressing room or a room, the
+ * part whose shelf is open.
+ *
+ * The page a shelf shows is the shell's, not the game's.
+ */
+export type Place =
+  | { readonly kind: "houseCard" }
+  | { readonly kind: "dressingRoom"; readonly part: Part }
+  | { readonly kind: "room"; readonly room: RoomId; readonly part: SpotId }
+  | { readonly kind: "frontDoor" };
+
+/** Describes a visit in play: the visit, by its key, and the look it arrived in. */
+export interface InPlay {
+  readonly visit: VisitKey;
+  /**
+   * The look it arrived in, which a wish for something new is judged
+   * against: kept with the game, so a game taken up after the visit's file
+   * has changed judges against the look the player saw arrive.
+   */
+  readonly arrived: Look;
+}
+
+/** Describes the steps Undo goes back through: the look's, and each room's. */
+export interface Undo {
+  readonly look: UndoSteps<Look>;
+  readonly rooms: Readonly<Record<RoomId, UndoSteps<Decor>>>;
+}
+
+/** Describes how far the player has come: the most stars each visit has given, and the gift woven since the house card last opened. */
+export interface Progress {
+  /** The most stars each visit has given, by its key, where it has been played. */
+  readonly stars: Readonly<Record<VisitKey, Stars>>;
+  /** The gift woven since the house card was last shown, which Liana tells of there, cleared as the player leaves the card. */
+  readonly woven: Gift | undefined;
+}
+
+/** Describes a game: everything the player has done that a later tap reads. */
+export interface Game {
+  readonly place: Place;
+  /** The look in the dressing room, the fuzzball standing in a room. */
+  readonly look: Look;
+  readonly house: House;
+  readonly visit: InPlay | undefined;
+  readonly undo: Undo;
+  readonly progress: Progress;
+  /** The looks kept in the album, oldest first. */
+  readonly album: readonly Look[];
+}
