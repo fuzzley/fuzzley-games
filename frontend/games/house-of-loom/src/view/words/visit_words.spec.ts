@@ -1,6 +1,12 @@
 import type { Visit, VisitKey } from "../../rules/visits/visit";
 import { visitEntry } from "../../rules/visits/visits";
-import { keptLine, keptNotice, keptWords, visitLine } from "./visit_words";
+import {
+  endedWords,
+  keptLine,
+  keptNotice,
+  keptWords,
+  visitLine,
+} from "./visit_words";
 
 /** Returns the visit a key names, failing for one the files lack. */
 function visitNamed(key: VisitKey): Visit {
@@ -15,6 +21,14 @@ describe("visitLine", () => {
     ["guest:first-guest", 2, "Guest 2"],
   ] as const)("says %s by its kind and number", (key, number, line) => {
     expect(visitLine(visitNamed(key), number)).toBe(line);
+  });
+});
+
+describe("endedWords", () => {
+  it("says a visit ended by its kind and number", () => {
+    expect(endedWords(visitNamed("request:beach-day"), 2)).toBe(
+      "Request 2 ended.",
+    );
   });
 });
 

@@ -255,6 +255,18 @@ describe("GameService", () => {
     expect(said()).toBe("Static: Fluffy.");
   });
 
+  it("says the change, then what it turned of the visit's wishes", async () => {
+    const game = await gameIn();
+    game.takeUp({
+      ...gameBegun(NEW_HOUSE),
+      visit: { visit: "request:first-customer", arrived: BARE },
+    });
+
+    game.play({ kind: "thing", id: "beanie" });
+
+    expect(said()).toBe("Beanie on. A hat: granted. 1 of 3.");
+  });
+
   it("says nothing of a hop, which changes nothing", async () => {
     const game = await gameIn();
 

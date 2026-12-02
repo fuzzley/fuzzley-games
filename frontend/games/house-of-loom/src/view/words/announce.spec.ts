@@ -1,5 +1,7 @@
+import type { ThingId } from "../../rules/catalog/wardrobe";
 import type { Change } from "../../rules/game/change";
 import { NEW_HOUSE } from "../../rules/house/new_house";
+import type { Clung } from "../../rules/look/look";
 import { lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import { NO_WISHES } from "../../testing/taps";
@@ -7,6 +9,13 @@ import { announcement } from "./announce";
 
 /** A violet fuzzball in a crown and round glasses. */
 const CROWNED = lookOf({ dye: "violet", hat: "crown", glasses: "roundSpecs" });
+
+/** Returns a clinger stuck in the fur, as a look sticks it. */
+function clung(id: ThingId): Clung {
+  const [first] = lookOf({ clingers: [id] }).clingers;
+  if (first === undefined) throw new Error(`${id} didn't stick`);
+  return first;
+}
 
 describe("announcement", () => {
   it.each([
@@ -34,6 +43,114 @@ describe("announcement", () => {
     };
 
     expect(announcement(change)).toBe(words);
+  });
+
+  it.each<[string, Change, string]>([
+    [
+      "put on",
+      {
+        kind: "wear",
+        slot: "hat",
+        was: undefined,
+        is: { id: "beanie" },
+        wishes: NO_WISHES,
+      },
+      "Beanie on.",
+    ],
+    [
+      "swapped in",
+      {
+        kind: "wear",
+        slot: "hat",
+        was: { id: "crown" },
+        is: { id: "beanie" },
+        wishes: NO_WISHES,
+      },
+      "Beanie on.",
+    ],
+    [
+      "taken off",
+      {
+        kind: "wear",
+        slot: "hat",
+        was: { id: "beanie" },
+        is: undefined,
+        wishes: NO_WISHES,
+      },
+      "Beanie off.",
+    ],
+  ])("says a thing %s by its name", (_, change, words) => {
+    expect(announcement(change)).toBe(words);
+  });
+
+  it.each([
+    ["stuck in", true, "Daisy on."],
+    ["taken off", false, "Daisy off."],
+  ] as const)("says a clinger %s", (_, on, words) => {
+    const change: Change = {
+      kind: "cling",
+      clingers: [clung("daisy")],
+      on,
+      wishes: NO_WISHES,
+    };
+
+    expect(announcement(change)).toBe(words);
+  });
+
+  it.each([
+    ["fur", "Color: Coral."],
+    ["second", "Pattern color: Coral."],
+    ["hat", "Hat: Coral."],
+    ["seat", "Seat: Coral."],
+    ["clingers", "Clinger: Coral."],
+  ] as const)("says a dye put on the %s by the part", (part, words) => {
+    const change: Change = {
+      kind: "dye",
+      part,
+      was: "violet",
+      is: "coral",
+      wishes: NO_WISHES,
+    };
+
+    expect(announcement(change)).toBe(words);
+  });
+
+  it.each<[Change, string]>([
+    [
+      { kind: "cut", was: "round", is: "spiky", wishes: NO_WISHES },
+      "Cut: Spiky.",
+    ],
+    [
+      { kind: "pattern", was: "plain", is: "stripes", wishes: NO_WISHES },
+      "Pattern: Stripes.",
+    ],
+    [
+      { kind: "backdrop", was: "plain", is: "beach", wishes: NO_WISHES },
+      "Backdrop: Beach.",
+    ],
+    [
+      { kind: "backdrop", was: "plain", is: "room:parlor", wishes: NO_WISHES },
+      "Backdrop: Parlor.",
+    ],
+  ])("says what the look is given: %j", (change, words) => {
+    expect(announcement(change)).toBe(words);
+  });
+
+  it("says a tap a request's kept part refuses as its tile shows it", () => {
+    expect(
+      announcement({
+        kind: "refused",
+        refusal: { why: "kept", kept: "hat" },
+      }),
+    ).toBe("Hat stays as is.");
+  });
+
+  it.each<Change>([
+    { kind: "refused", refusal: { why: "locked" } },
+    { kind: "refused", refusal: { why: "clingersFull" } },
+    { kind: "refused", refusal: { why: "albumFull" } },
+  ])("says nothing yet of a tap refused for $refusal.why", (change) => {
+    expect(announcement(change)).toBeNull();
   });
 
   it("says the clingers are shaken off", () => {

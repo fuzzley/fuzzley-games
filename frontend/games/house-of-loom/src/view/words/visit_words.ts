@@ -1,6 +1,6 @@
 // What a visit's cards say of a visit beside its own words: the line over
 // its name, and what a request keeps as it is, as its cards say it and as
-// the shelf of a part it keeps does.
+// the shelf of a part it keeps does; and what is said as a visit ends.
 
 import type { Kept, Visit } from "../../rules/visits/visit";
 
@@ -33,6 +33,11 @@ const VISIT_WORDS = {
 /** Returns the line over a visit's name, its kind and its number in its list: "Request 3" or "Guest 2". */
 export function visitLine(visit: Visit, number: number): string {
   return `${VISIT_WORDS[visit.kind]} ${String(number)}`;
+}
+
+/** Returns what is said as a visit ends with the player leaving it: "Request 2 ended." */
+export function endedWords(visit: Visit, number: number): string {
+  return `${visitLine(visit, number)} ended.`;
 }
 
 /** Returns what a request keeps as it is, as its cards say it, "Keeps its hat.", or null where it keeps nothing. */

@@ -17,6 +17,7 @@ import type { PressSound } from "../../view/sounds/sounds";
 import type { OnStage } from "../../view/stage/stage_view";
 import { announcement } from "../../view/words/announce";
 import { DebugService } from "../debug/debug.service";
+import { visitAnnouncement } from "../visit/visit_announcement";
 import { SettingsService } from "./settings.service";
 import { ViewKitService } from "./view_kit.service";
 
@@ -267,7 +268,7 @@ export class GameService {
     this.state.set(game);
     const moment = this.handOn(change, was, game, side);
     this.playedState.set({ change, moment, atMs: this.now() });
-    const words = announcement(change);
+    const words = visitAnnouncement(announcement(change), change, was, game);
     if (words !== null) this.announcer.say(words);
     return { change, moment };
   }
