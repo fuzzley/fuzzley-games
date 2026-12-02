@@ -61,6 +61,12 @@ export type Visit =
   | (RequestVisit & { readonly kind: "request" })
   | (GuestVisit & { readonly kind: "guest" });
 
+/** Describes a visit of one kind, tagged with it, such as a request. */
+export type VisitOfKind<K extends Visit["kind"]> = Extract<
+  Visit,
+  { readonly kind: K }
+>;
+
 /**
  * A visit named by its kind and its id, as `request:<id>` or `guest:<id>`:
  * what a game keeps of a visit, so a visit's words, wishes and gift are

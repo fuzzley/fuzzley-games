@@ -1,0 +1,282 @@
+{
+  "id": "picky-customers",
+  "name": "Picky customers",
+  "brings": "Things a fuzzball won't wear, things it keeps on, and secret wishes",
+  "requests": [
+    {
+      "number": 19,
+      "id": "nothing-silly",
+      "name": "Nothing silly",
+      "says": "I have a meeting. A hat, glasses, and nothing silly. Nothing.",
+      "wishes": [
+        {
+          "words": "Nothing silly",
+          "wish": { "kind": "notStyle", "style": "silly" }
+        },
+        { "words": "A hat", "wish": { "kind": "slot", "slot": "hat" } },
+        { "words": "Glasses", "wish": { "kind": "slot", "slot": "glasses" } }
+      ],
+      "gift": { "kind": "item", "id": "topHat", "name": "Top hat" },
+      "thanks": "Very serious. Good. Liana wove a hat for serious occasions only.",
+      "arrives": {
+        "cut": "round",
+        "dye": "cocoa",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain",
+        "hat": { "id": "partyHat" }
+      }
+    },
+    {
+      "number": 20,
+      "id": "my-lucky-hat",
+      "name": "My lucky hat",
+      "says": "The hat stays on. It's lucky. But I'm going to the beach, so make the rest of me sunny. And I'll need a seat.",
+      "keeps": ["hat"],
+      "wishes": [
+        {
+          "words": "3 sunny things",
+          "wish": { "kind": "style", "style": "sunny", "count": 3 }
+        },
+        {
+          "words": "A sunny backdrop",
+          "wish": { "kind": "place", "style": "sunny" }
+        },
+        { "words": "A seat", "wish": { "kind": "slot", "slot": "seat" } }
+      ],
+      "gift": { "kind": "cut", "id": "bunches", "name": "Bunches cut" },
+      "thanks": "The hat worked. It always does. Liana has a cut for a sunny day.",
+      "arrives": {
+        "cut": "curly",
+        "dye": "green",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain",
+        "hat": { "id": "witchHat" }
+      }
+    },
+    {
+      "number": 21,
+      "id": "guess-what-i-like",
+      "name": "Guess what I like",
+      "says": "Dress me cozy, with a hat. There's one more thing, but I'm too shy to say. I stay up late to look at the sky.",
+      "wishes": [
+        {
+          "words": "2 cozy things",
+          "wish": { "kind": "style", "style": "cozy", "count": 2 }
+        },
+        { "words": "A hat", "wish": { "kind": "slot", "slot": "hat" } },
+        {
+          "words": "Something starry",
+          "secret": true,
+          "hint": "I stay up late to look at the sky.",
+          "wish": { "kind": "style", "style": "starry", "count": 1 }
+        }
+      ],
+      "gift": { "kind": "item", "id": "nightcap", "name": "Nightcap" },
+      "thanks": "You guessed! Liana wove a nightcap. I don't sleep much. Take it.",
+      "arrives": {
+        "cut": "topknot",
+        "dye": "violet",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 22,
+      "id": "sensitive",
+      "name": "Sensitive",
+      "says": "Scarves itch. Glasses pinch. Hats squash. I'd still like 4 things, and 2 of them cozy.",
+      "wishes": [
+        {
+          "words": "Nothing on head, eyes or neck",
+          "wish": { "kind": "bare", "slots": ["hat", "glasses", "neck"] }
+        },
+        {
+          "words": "4 things or more",
+          "wish": { "kind": "atLeast", "count": 4 }
+        },
+        {
+          "words": "2 cozy things",
+          "wish": { "kind": "style", "style": "cozy", "count": 2 }
+        }
+      ],
+      "gift": { "kind": "item", "id": "snowflake", "name": "Snowflake" },
+      "thanks": "Nothing itches! Liana wove you a snowflake. It never melts.",
+      "arrives": {
+        "cut": "round",
+        "dye": "pink",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 23,
+      "id": "spooky-but-cute",
+      "name": "Spooky, but cute",
+      "says": "I want to be scary. But not too scary. Something spooky, a heart, and rosy cheeks.",
+      "wishes": [
+        {
+          "words": "Something spooky",
+          "wish": { "kind": "style", "style": "spooky", "count": 1 }
+        },
+        {
+          "words": "A heart",
+          "wish": { "kind": "item", "id": "heart", "words": "A heart" }
+        },
+        {
+          "words": "Rosy cheeks",
+          "wish": { "kind": "item", "id": "cheeks", "words": "Rosy cheeks" }
+        }
+      ],
+      "gift": { "kind": "item", "id": "fangs", "name": "Fangs" },
+      "thanks": "Boo! Did I scare you? No? Liana wove these. Try them.",
+      "arrives": {
+        "cut": "tufts",
+        "dye": "orange",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 24,
+      "id": "dont-touch-the-fur",
+      "name": "Don't touch the fur",
+      "says": "I just had my fur done. Don't touch it. I need a hat that matches it, though. And 2 fancy things.",
+      "keeps": ["fur"],
+      "wishes": [
+        { "words": "A hat", "wish": { "kind": "slot", "slot": "hat" } },
+        {
+          "words": "A hat to match the fur",
+          "wish": { "kind": "match", "slot": "hat" }
+        },
+        {
+          "words": "2 fancy things",
+          "wish": { "kind": "style", "style": "fancy", "count": 2 }
+        }
+      ],
+      "gift": { "kind": "cut", "id": "swirl", "name": "Swirl cut" },
+      "thanks": "Not a strand out of place. Liana does this cut too.",
+      "arrives": {
+        "cut": "fringe",
+        "dye": "lint",
+        "pattern": "plain",
+        "charge": 3,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 25,
+      "id": "two-secrets",
+      "name": "Two secrets",
+      "says": "I'm going stargazing, so 2 starry things. I like shiny gold things. And heights make me dizzy.",
+      "wishes": [
+        {
+          "words": "2 starry things",
+          "wish": { "kind": "style", "style": "starry", "count": 2 }
+        },
+        {
+          "words": "Something gold",
+          "secret": true,
+          "hint": "I like shiny gold things.",
+          "wish": { "kind": "wornDye", "dye": "gold", "count": 1 }
+        },
+        {
+          "words": "No seat",
+          "secret": true,
+          "hint": "Heights make me dizzy.",
+          "wish": { "kind": "bare", "slots": ["seat"] }
+        }
+      ],
+      "gift": { "kind": "item", "id": "moon", "name": "Moon" },
+      "thanks": "You read my mind. Liana caught this on her loom last night.",
+      "arrives": {
+        "cut": "spiky",
+        "dye": "teal",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain",
+        "seat": { "id": "skateboard" }
+      }
+    },
+    {
+      "number": 26,
+      "id": "the-critic",
+      "name": "The critic",
+      "says": "The monocle stays, obviously. Nothing sporty. Nothing silly. 4 fancy things. Impress me.",
+      "keeps": ["glasses"],
+      "wishes": [
+        {
+          "words": "Nothing sporty",
+          "wish": { "kind": "notStyle", "style": "sporty" }
+        },
+        {
+          "words": "Nothing silly",
+          "wish": { "kind": "notStyle", "style": "silly" }
+        },
+        {
+          "words": "4 fancy things",
+          "wish": { "kind": "style", "style": "fancy", "count": 4 }
+        }
+      ],
+      "gift": {
+        "kind": "backdrop",
+        "id": "stage",
+        "name": "On stage backdrop"
+      },
+      "thanks": "Hm. Acceptable. Liana may weave you a stage.",
+      "arrives": {
+        "cut": "curly",
+        "dye": "cocoa",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain",
+        "glasses": { "id": "monocle" }
+      }
+    },
+    {
+      "number": 27,
+      "id": "midnight-snack",
+      "name": "Midnight snack",
+      "says": "I'm sneaking to the kitchen at midnight. Something cozy and starry at once. Cover my eyes. And fur that crackles would give me away.",
+      "wishes": [
+        {
+          "words": "Something cozy and starry",
+          "wish": { "kind": "both", "styles": ["cozy", "starry"] }
+        },
+        { "words": "Glasses", "wish": { "kind": "slot", "slot": "glasses" } },
+        {
+          "words": "Sleek fur",
+          "secret": true,
+          "hint": "Fur that crackles would give me away.",
+          "wish": { "kind": "charge", "is": 0 }
+        }
+      ],
+      "gift": {
+        "kind": "backdrop",
+        "id": "moonlit",
+        "name": "Moonlit night backdrop"
+      },
+      "thanks": "Nobody saw a thing. The moon was lovely. Liana wove it for you.",
+      "arrives": {
+        "cut": "round",
+        "dye": "violet",
+        "pattern": "plain",
+        "charge": 2,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    }
+  ]
+}

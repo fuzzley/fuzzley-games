@@ -1,0 +1,243 @@
+{
+  "id": "opening-day",
+  "name": "Opening day",
+  "brings": "The shelves, the 8 styles, clingers, seats, backdrops and dye",
+  "requests": [
+    {
+      "number": 1,
+      "id": "first-customer",
+      "name": "First customer",
+      "says": "Hello! I've never worn anything before. Can I try a hat? And glasses. And something for my neck.",
+      "wishes": [
+        { "words": "A hat", "wish": { "kind": "slot", "slot": "hat" } },
+        { "words": "Glasses", "wish": { "kind": "slot", "slot": "glasses" } },
+        {
+          "words": "Something for the neck",
+          "wish": { "kind": "slot", "slot": "neck" }
+        }
+      ],
+      "gift": { "kind": "item", "id": "monocle", "name": "Monocle" },
+      "thanks": "I look like a new fuzzball! Liana wove you this. Look closely.",
+      "arrives": {
+        "cut": "round",
+        "dye": "blue",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 2,
+      "id": "beach-day",
+      "name": "Beach day",
+      "says": "I'm off to the beach. Make me sunny, hat and all, and take me somewhere sunny too.",
+      "wishes": [
+        {
+          "words": "2 sunny things",
+          "wish": { "kind": "style", "style": "sunny", "count": 2 }
+        },
+        { "words": "A hat", "wish": { "kind": "slot", "slot": "hat" } },
+        {
+          "words": "A sunny backdrop",
+          "wish": { "kind": "place", "style": "sunny" }
+        }
+      ],
+      "gift": { "kind": "item", "id": "swimRing", "name": "Swim ring" },
+      "thanks": "Perfect. Liana wove you a ring too. Mine stays on.",
+      "arrives": {
+        "cut": "curly",
+        "dye": "coral",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 3,
+      "id": "game-day",
+      "name": "Game day",
+      "says": "Big game today. I want to look sporty. Something for my neck, and something to ride in on.",
+      "wishes": [
+        {
+          "words": "2 sporty things",
+          "wish": { "kind": "style", "style": "sporty", "count": 2 }
+        },
+        {
+          "words": "Something for the neck",
+          "wish": { "kind": "slot", "slot": "neck" }
+        },
+        { "words": "A seat", "wish": { "kind": "slot", "slot": "seat" } }
+      ],
+      "gift": { "kind": "item", "id": "medal", "name": "Medal" },
+      "thanks": "We won! Well, we will. Liana wove you a medal anyway.",
+      "arrives": {
+        "cut": "spiky",
+        "dye": "green",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 4,
+      "id": "stuck-on-you",
+      "name": "Stuck on you",
+      "says": "I love it when things stick in my fur. Flowers, mostly. 3 clingers, please, and one of them a daisy.",
+      "wishes": [
+        { "words": "3 clingers", "wish": { "kind": "clingers", "count": 3 } },
+        {
+          "words": "A daisy",
+          "wish": { "kind": "item", "id": "daisy", "words": "A daisy" }
+        },
+        {
+          "words": "2 garden things",
+          "wish": { "kind": "style", "style": "garden", "count": 2 }
+        }
+      ],
+      "gift": { "kind": "item", "id": "burr", "name": "Burr" },
+      "thanks": "This one stuck to me on the way here. Liana wove you its twin.",
+      "arrives": {
+        "cut": "tufts",
+        "dye": "pink",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 5,
+      "id": "birthday",
+      "name": "Birthday",
+      "says": "It's my birthday! I want to look silly from top to bottom. Something on my face, too. And a party behind me.",
+      "wishes": [
+        {
+          "words": "3 silly things",
+          "wish": { "kind": "style", "style": "silly", "count": 3 }
+        },
+        {
+          "words": "A silly backdrop",
+          "wish": { "kind": "place", "style": "silly" }
+        },
+        {
+          "words": "Something on the face",
+          "wish": { "kind": "slot", "slot": "face" }
+        }
+      ],
+      "gift": { "kind": "item", "id": "propeller", "name": "Propeller cap" },
+      "thanks": "Best birthday ever. Liana wove 2 of these. One is yours.",
+      "arrives": {
+        "cut": "topknot",
+        "dye": "gold",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 6,
+      "id": "no-hats-thanks",
+      "name": "No hats, thanks",
+      "says": "Hats flatten my fur, so no hat. But I'd still like to look fancy. With glasses, if you have some.",
+      "wishes": [
+        { "words": "No hat", "wish": { "kind": "bare", "slots": ["hat"] } },
+        {
+          "words": "2 fancy things",
+          "wish": { "kind": "style", "style": "fancy", "count": 2 }
+        },
+        { "words": "Glasses", "wish": { "kind": "slot", "slot": "glasses" } }
+      ],
+      "gift": { "kind": "item", "id": "ruff", "name": "Ruff" },
+      "thanks": "Very fancy. Liana wove me a ruff. It never suited me. You have it.",
+      "arrives": {
+        "cut": "fringe",
+        "dye": "violet",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 7,
+      "id": "going-gold",
+      "name": "Going gold",
+      "says": "Gold is my color. Gold fur, and something gold to wear. Something starry would be nice as well.",
+      "wishes": [
+        { "words": "Gold fur", "wish": { "kind": "furDye", "dye": "gold" } },
+        {
+          "words": "Something gold",
+          "wish": { "kind": "wornDye", "dye": "gold", "count": 1 }
+        },
+        {
+          "words": "Something starry",
+          "wish": { "kind": "style", "style": "starry", "count": 1 }
+        }
+      ],
+      "gift": { "kind": "item", "id": "starChain", "name": "Star necklace" },
+      "thanks": "I shine! Liana wove a necklace to match.",
+      "arrives": {
+        "cut": "round",
+        "dye": "blue",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    },
+    {
+      "number": 8,
+      "id": "new-look",
+      "name": "New look",
+      "says": "I've looked like this for years. A new cut, a new color, and take off everything I came in.",
+      "wishes": [
+        { "words": "A new cut", "wish": { "kind": "newCut" } },
+        { "words": "A new fur color", "wish": { "kind": "newDye" } },
+        { "words": "Nothing it came in", "wish": { "kind": "dropped" } }
+      ],
+      "gift": { "kind": "cut", "id": "mohawk", "name": "Mohawk cut" },
+      "thanks": "Who is that? Oh, it's me. Liana knows a cut you should try.",
+      "arrives": {
+        "cut": "curly",
+        "dye": "green",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain",
+        "hat": { "id": "beanie" },
+        "neck": { "id": "scarf" }
+      }
+    },
+    {
+      "number": 9,
+      "id": "garden-party",
+      "name": "Garden party",
+      "says": "It's a garden party, so 3 garden things, please. No glasses, they pinch. And I'd like somewhere to sit.",
+      "wishes": [
+        {
+          "words": "3 garden things",
+          "wish": { "kind": "style", "style": "garden", "count": 3 }
+        },
+        {
+          "words": "No glasses",
+          "wish": { "kind": "bare", "slots": ["glasses"] }
+        },
+        { "words": "A seat", "wish": { "kind": "slot", "slot": "seat" } }
+      ],
+      "gift": { "kind": "item", "id": "sprout", "name": "Sprout" },
+      "thanks": "Lovely. Something started growing on me. Liana wove you one.",
+      "arrives": {
+        "cut": "tufts",
+        "dye": "pink",
+        "pattern": "plain",
+        "charge": 1,
+        "clingers": [],
+        "backdrop": "plain"
+      }
+    }
+  ]
+}
