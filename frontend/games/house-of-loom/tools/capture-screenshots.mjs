@@ -7,15 +7,16 @@
  *   yarn capture:screenshots
  *
  * Writes `preview.webp`, the whole page, and `thumb.webp`, the stage, to
- * `public/docs/screenshots/house-of-loom/`. Both show the fuzzball the
- * layout check dresses (`DRESSED`, in `stored_game.mjs`), kept as the game
- * keeps one and taken up on load: the design's room-phone-dark mock, every
- * slot filled, seated at a party, with the clingers' shelf open. The page
- * runs on a clock of steady frames from before its own scripts, which
- * stands still until the stage has drawn, and is held a number of frames
- * on, its eyes open between blinks; and its `Math.random` runs from a seed,
- * so the fuzzball stands at the same breath every time. The palette is
- * Midnight blue, the design's own dark one, which its mocks are drawn in.
+ * `public/docs/screenshots/house-of-loom/`. Both show a request in play
+ * (`BEACH_DAY`, in `stored_game.mjs`), kept as the game keeps one and taken
+ * up on load: the design's request 2, "Beach day", as its
+ * request-phone-dark mock has it but on the beach, its 3 wishes granted,
+ * with the hats' shelf open. The page runs on a clock of steady frames
+ * from before its own scripts, which stands still until the stage has
+ * drawn, and is held a number of frames on, its eyes open between blinks;
+ * and its `Math.random` runs from a seed, so the fuzzball stands at the
+ * same breath every time. The palette is Midnight blue, the design's own
+ * dark one, which its mocks are drawn in.
  */
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -31,7 +32,7 @@ import {
   thumbRegionAround,
 } from "@fz/dev/screenshots";
 import { CONSOLE } from "@fz/dev/script";
-import { DRESSED, loadKeptGame, storedGame } from "./stored_game.mjs";
+import { BEACH_DAY, loadKeptGame, storedGame } from "./stored_game.mjs";
 
 /** @import { Page } from "@fz/dev/chrome" */
 /** @import { Missed, Region, ScreenshotScript, Shot } from "@fz/dev/screenshots" */
@@ -51,7 +52,7 @@ const THEME = "midnight";
 const SEED = 9;
 
 /** The tab whose shelf the game kept open, by its word. */
-const SHELF = "Clingers";
+const SHELF = "Hats";
 
 /**
  * How long the stage has to draw, in ms, timed in Node, since the page's
@@ -189,7 +190,7 @@ export async function describeStage() {
 }
 
 /**
- * Opens the dressed fuzzball on a page of its own and returns the
+ * Opens the request in play on a page of its own and returns the
  * screenshot, or why it could not be taken.
  *
  * @param {Page} page
@@ -218,7 +219,7 @@ async function capture(page, url, stored) {
   return {
     png: await page.screenshot(),
     thumbRegion: thumbRegionAround(shown.stage, SCREENSHOT_VIEWPORT),
-    says: `Took up the dressed fuzzball on the ${SHELF} shelf and held it ${String(FRAMES)} frames on.`,
+    says: `Took up Beach day in play on the ${SHELF} shelf and held it ${String(FRAMES)} frames on.`,
   };
 }
 
@@ -234,7 +235,7 @@ function scriptLoading(load) {
     root: ROOT,
     port: PORT,
     capture: async (devtools, { url, force }, printer) => {
-      const stored = storedGame(await load(), DRESSED);
+      const stored = storedGame(await load(), BEACH_DAY);
       const shot = await withPage(devtools, SCREENSHOT_VIEWPORT, (page) =>
         capture(page, url, stored),
       );
@@ -246,7 +247,7 @@ function scriptLoading(load) {
 /**
  * Captures the screenshots a command line asks for, or prints its usage,
  * and returns the code to exit with: 0, 1 if nothing answers at the server
- * or the fuzzball couldn't be captured, or 2 for a command line it can't
+ * or the request couldn't be captured, or 2 for a command line it can't
  * read, before Chrome starts.
  *
  * @param {readonly string[]} args

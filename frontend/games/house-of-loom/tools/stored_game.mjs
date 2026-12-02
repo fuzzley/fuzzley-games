@@ -1,11 +1,11 @@
 /**
  * What the scripts store for a page to take up: a game kept by the rules
- * through `src/testing/kept_game.ts`, as the game stores one, and the
- * dressed fuzzball they both show. `check-layout.mjs` checks the layout over
- * it, and `capture-screenshots.mjs` shows it. The layout check alone checks
+ * through `src/testing/kept_game.ts`, as the game stores one.
+ * `capture-screenshots.mjs` shows a request in play (`BEACH_DAY`), and
+ * `check-layout.mjs` checks the layout over a dressed fuzzball (`DRESSED`),
  * the parlor (`IN_PARLOR`), the house card (`AT_HOUSE`), a request in play
  * (`IN_REQUEST`) and its result (`BEANIE_ON`), the front door's card
- * (`AT_FRONT_DOOR`) and a guest in its room (`IN_GUEST`) too.
+ * (`AT_FRONT_DOOR`) and a guest in its room (`IN_GUEST`).
  */
 import { join } from "node:path";
 import { importThroughVite } from "@fz/dev/script";
@@ -17,7 +17,7 @@ import { importThroughVite } from "@fz/dev/script";
  * out, and each tap played since the game began, as the rules write a tap.
  *
  * `tools/stored_game.spec.ts` holds the game's `keptGame()` to it, and
- * `DRESSED` to the rules' taps.
+ * each stored game below to the rules' taps.
  *
  * @typedef {object} KeptGame
  * @property {number} granted
@@ -84,6 +84,26 @@ export const DRESSED = /** @type {const} */ ({
     { kind: "thing", id: "star" },
     { kind: "thing", id: "heart" },
     { kind: "thing", id: "bow" },
+  ],
+});
+
+/**
+ * A game with the design's request 2, "Beach day", in play, as the
+ * `request-phone-dark` mock has it but on the beach: the coral fuzzball
+ * the request brings, in a sun hat and shades, so all 3 of its wishes are
+ * granted, with the hats' shelf open. The player has granted the first
+ * request, so it is open.
+ */
+export const BEACH_DAY = /** @type {const} */ ({
+  granted: 1,
+  taps: [
+    { kind: "visit", visit: "request:beach-day" },
+    { kind: "thing", id: "sunHat" },
+    { kind: "shelf", part: "glasses" },
+    { kind: "thing", id: "shades" },
+    { kind: "shelf", part: "backdrop" },
+    { kind: "backdrop", id: "beach" },
+    { kind: "shelf", part: "hat" },
   ],
 });
 

@@ -11,6 +11,7 @@ import { lookOf } from "../src/testing/looks";
 import {
   AT_FRONT_DOOR,
   AT_HOUSE,
+  BEACH_DAY,
   BEANIE_ON,
   DRESSED,
   IN_GUEST,
@@ -98,6 +99,34 @@ describe("DRESSED", () => {
     );
 
     expect(locked.length).toBeGreaterThan(0);
+  });
+});
+
+describe("BEACH_DAY", () => {
+  it("has request 2 in play in the dressing room, in a sun hat and shades on the beach, the hats' shelf open", () => {
+    const { place, look, visit } = takenUp(BEACH_DAY);
+
+    expect({
+      place,
+      visit: visit?.visit,
+      hat: look.hat?.id,
+      glasses: look.glasses?.id,
+      backdrop: look.backdrop,
+    }).toEqual({
+      place: { kind: "dressingRoom", part: "hat" },
+      visit: "request:beach-day",
+      hat: "sunHat",
+      glasses: "shades",
+      backdrop: "beach",
+    });
+  });
+
+  it("grants all 3 of its wishes", () => {
+    expect(visiting(takenUp(BEACH_DAY))?.judged.granted).toEqual([
+      true,
+      true,
+      true,
+    ]);
   });
 });
 
