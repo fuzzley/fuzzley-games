@@ -1,4 +1,10 @@
-import { designPart, designSounds, idsIn } from "./design_files";
+import {
+  designFiles,
+  designPart,
+  designSounds,
+  designView,
+  idsIn,
+} from "./design_files";
 
 describe("designPart", () => {
   it("returns a file's lines from the first that starts with one text to the next that starts with another, both kept", () => {
@@ -42,5 +48,24 @@ describe("designSounds", () => {
 
     expect(sounds).toHaveLength(74);
     expect([sounds[0], sounds.at(-1)]).toEqual(["tab", "answer-clack"]);
+  });
+});
+
+describe("designFiles", () => {
+  it("returns the names of a folder's files, in order", () => {
+    const files = designFiles("requests");
+
+    expect(files).toContain("guests.json");
+    expect(files).toEqual([...files].sort());
+  });
+});
+
+describe("designView", () => {
+  it("returns the middle of a drawing's viewBox and half its width", () => {
+    expect(designView("art/svg/hat-beanie.svg")).toEqual([0, -115.6, 93.6]);
+  });
+
+  it("throws where the file has no viewBox", () => {
+    expect(() => designView("sound/sprite.json")).toThrow(RangeError);
   });
 });

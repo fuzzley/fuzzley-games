@@ -2,7 +2,7 @@
 // to.
 
 import { isRecord } from "@fz/core/json";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 /** The design's folder, from the repository's root. */
@@ -11,6 +11,11 @@ const DESIGN = join(import.meta.dirname, "../../../../../docs/fuzz-dress-up");
 /** Returns the text of a file of the design's, by its path under docs/fuzz-dress-up/. */
 export function designText(path: string): string {
   return readFileSync(join(DESIGN, path), "utf8");
+}
+
+/** Returns the names of the files in a folder of the design's, by its path under docs/fuzz-dress-up/, in order. */
+export function designFiles(folder: string): readonly string[] {
+  return readdirSync(join(DESIGN, folder)).sort();
 }
 
 /** Returns a JSON file of the design's, by its path under docs/fuzz-dress-up/, as it reads. */
@@ -43,6 +48,24 @@ export function designPart(path: string, from: string, to: string): string {
 /** Returns every id a part of the design's names, as `id: "…"`, in its order. */
 export function idsIn(part: string): readonly string[] {
   return [...part.matchAll(/\bid: "([^"]+)"/g)].map((match) => match[1] ?? "");
+}
+
+/**
+ * Returns the view a drawing of the design's is drawn in, by its SVG file's
+ * path under docs/fuzz-dress-up/: its viewBox's middle, across and down, and
+ * half its width.
+ *
+ * @throws {RangeError} Where the file has no viewBox.
+ */
+export function designView(
+  path: string,
+): readonly [x: number, y: number, half: number] {
+  const box = /viewBox="([^"]+)"/.exec(designText(path))?.[1];
+  if (box === undefined) {
+    throw new RangeError(`docs/fuzz-dress-up/${path} has no viewBox.`);
+  }
+  const [x = 0, y = 0, width = 0, height = 0] = box.split(" ").map(Number);
+  return [x + width / 2, y + height / 2, width / 2];
 }
 
 /** Returns the names of the design's sounds, in the order its sprite holds them. */
