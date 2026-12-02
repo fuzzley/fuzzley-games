@@ -276,6 +276,16 @@ describe("the fur", () => {
   });
 });
 
+describe("the wish ladder", () => {
+  it.each([
+    ["wish-1", "C5"],
+    ["wish-2", "E5"],
+    ["wish-3", "G5"],
+  ])("rings %s on its bell up the ladder, %s", (sound, note) => {
+    expect(loudestNoteOf(measuredOf(sound).x)).toBe(note);
+  });
+});
+
 describe("leveled", () => {
   it("brings a sound to a level over its whole length where its peak stays under the one given", () => {
     const x = leveled(osc("sine", 440, 0.1), -20, -3);
