@@ -3,6 +3,7 @@ import { basename, join } from "node:path";
 import { waitedWords, waitingWords } from "@fz/dev/queue";
 import { recordingPrinter } from "@fz/dev/script";
 import { cssHex } from "@fz/phaser/color";
+import { ROOM_IDS } from "../src/rules/catalog/rooms";
 import { THING_IDS } from "../src/rules/catalog/wardrobe";
 import { ART_PARITY_API } from "../src/testing/art_parity_api";
 import { designFiles } from "../src/testing/design_files";
@@ -168,6 +169,18 @@ describe("ART_PARITY_API", () => {
       .filter((id) => id !== undefined);
 
     expect(worn).toEqual(drawn);
+  });
+
+  it("draws each room of the house as a game finds it, in the catalog's order, each its own", () => {
+    const rooms = ART_PARITY_API.drawings.filter(({ name }) =>
+      name.startsWith("house-"),
+    );
+
+    const names = rooms.map(({ name }) => name);
+    const svgs = new Set(rooms.map(({ svg }) => svg));
+
+    expect(names).toEqual(ROOM_IDS.map((id) => `house-${id}`));
+    expect(svgs.size).toBe(ROOM_IDS.length);
   });
 
   it("writes each drawing as an SVG document", () => {

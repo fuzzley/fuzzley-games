@@ -4,7 +4,8 @@
 // design's dark palette, a thing worn in the dye the design's wardrobe
 // gives it and a room thing in the dye its room plan gives it, Liana in
 // the dark mode's own colors, which are its, or a backdrop at dusk, and in
-// the box the design's file shows.
+// the box the design's file shows; and each room of the house as a game
+// finds it, drawn whole.
 
 import { keysOf } from "@fz/core/records";
 import { cssHex } from "@fz/phaser/color";
@@ -13,6 +14,7 @@ import { BACKDROP_IDS } from "../rules/catalog/backdrops";
 import { CUT_IDS } from "../rules/catalog/cuts";
 import { type DyeId, isDyeId } from "../rules/catalog/dyes";
 import { type RoomThingId, isRoomThingId } from "../rules/catalog/room_things";
+import { ROOM_IDS, ROOMS } from "../rules/catalog/rooms";
 import type { ThingId } from "../rules/catalog/wardrobe";
 import { type ThingDrawing, pictureOf } from "../view/art/drawing";
 import { LIANA_PICTURES } from "../view/art/liana";
@@ -20,6 +22,8 @@ import { ABOVE_ART } from "../view/art/room/above";
 import { CORNER_ART } from "../view/art/room/corner";
 import { FLOOR_ART } from "../view/art/room/floors";
 import { FURNITURE_ART } from "../view/art/room/furniture";
+import { ROOM_SIDE } from "../view/art/room/plan";
+import { ROOM_ART } from "../view/art/room/room_art";
 import { RUG_ART } from "../view/art/room/rugs";
 import { HANGING_ART } from "../view/art/room/wall";
 import { WALLS_ART } from "../view/art/room/walls";
@@ -31,6 +35,7 @@ import { GLASSES_ART } from "../view/art/wardrobe/glasses";
 import { HAT_ART } from "../view/art/wardrobe/hats";
 import { NECK_ART } from "../view/art/wardrobe/neck";
 import { SEAT_ART } from "../view/art/wardrobe/seats";
+import { roomDrawing } from "../view/stage/stage_drawing";
 import { designText } from "./design_files";
 import { designPalette } from "./design_palette";
 
@@ -81,6 +86,19 @@ function backdropDrawings(): readonly PortDrawing[] {
       svg: svgOf(pictureOf(view, draw(PALETTE.dyes.blue, PALETTE))),
     };
   });
+}
+
+/** Returns each room of the house as a game finds it, as the design's file of it draws it: whole, 400 units a side about its middle. */
+function roomDrawings(): readonly PortDrawing[] {
+  return ROOM_IDS.map((id) => ({
+    name: `house-${id}`,
+    svg: svgOf(
+      pictureOf(
+        [0, 0, ROOM_SIDE / 2],
+        roomDrawing(ROOMS[id].decor, PALETTE, (thing) => ROOM_ART[thing]),
+      ),
+    ),
+  }));
 }
 
 /** The design's wardrobe, whose records name the dye each thing comes in. */
@@ -148,5 +166,6 @@ export const ART_PARITY_API: ArtParityApi = {
     ...wornDrawings("room-big", FURNITURE_ART),
     ...wornDrawings("room-corner", CORNER_ART),
     ...backdropDrawings(),
+    ...roomDrawings(),
   ],
 };

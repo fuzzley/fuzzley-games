@@ -1,6 +1,17 @@
 import { keysOf } from "@fz/core/records";
 import { ROOM_THING_IDS } from "../../../rules/catalog/room_things";
-import { designFiles, designView } from "../../../testing/design_files";
+import { ROOM_IDS, ROOMS } from "../../../rules/catalog/rooms";
+import {
+  designFiles,
+  designText,
+  designView,
+} from "../../../testing/design_files";
+import {
+  designPalette,
+  paletteForDesign,
+} from "../../../testing/design_palette";
+import { designMarks, marksOf, portMarks } from "../../../testing/design_svg";
+import { type RoomArtOf, roomDrawing } from "../../stage/stage_drawing";
 import { isStandIn } from "../drawing";
 import { STAND_INS } from "../things";
 import { ROOM_ART } from "./room_art";
@@ -15,6 +26,9 @@ function designViewOf(id: string): readonly number[] {
   );
   return designView(`art/svg/${file ?? `<no file for ${id}>`}`);
 }
+
+/** Each room thing's drawing, as the shell hands ROOM_ART in once it has loaded it. */
+const ROOM_ART_OF: RoomArtOf = (id) => ROOM_ART[id];
 
 describe("ROOM_ART", () => {
   it("draws each room thing, in the catalog's order", () => {
@@ -36,4 +50,38 @@ describe("STAND_INS", () => {
         .map((id) => `room:${id}`),
     );
   });
+});
+
+describe("ROOM_ART in the rooms as a game finds them", () => {
+  it.each(ROOM_IDS)(
+    "draws the %s whole as the design's file of it does",
+    (id) => {
+      const palette = designPalette("dark");
+
+      const drawn = roomDrawing(ROOMS[id].decor, palette, ROOM_ART_OF);
+
+      expect(portMarks(drawn)).toEqual(
+        marksOf(designText(`art/svg/house-${id}.svg`)),
+      );
+    },
+  );
+
+  it.each(ROOM_IDS)(
+    "draws the %s whole on the light palette as the design's room does",
+    async (id) => {
+      const palette = designPalette("light");
+      const { decor } = ROOMS[id];
+
+      const drawn = roomDrawing(decor, palette, ROOM_ART_OF);
+
+      expect(portMarks(drawn)).toEqual(
+        await designMarks(
+          "art/room.mjs",
+          "roomSvg",
+          decor,
+          await paletteForDesign("light"),
+        ),
+      );
+    },
+  );
 });
