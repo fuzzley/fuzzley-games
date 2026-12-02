@@ -186,6 +186,42 @@ const IDLE = designPart("sketch/room/motion.mjs", "export function idle(", "}");
 /** What the sketch's idle() writes of when a fuzzball at rest glances aside. */
 const GLANCE = `Math.floor(ms / ${FEEL.blinkEveryMs}) % ${FEEL.glanceEvery} === ${FEEL.glanceIn} && since > ${FEEL.glanceFromMs} && since < ${FEEL.glanceUntilMs};`;
 
+/** The sketch's wear(), which plays a thing put on. */
+const WEAR = designPart("sketch/room/motion.mjs", "export function wear(", "}");
+
+/** The sketch's takeOff(), which plays a thing coming off. */
+const TAKE_OFF = designPart(
+  "sketch/room/motion.mjs",
+  "export function takeOff(",
+  "}",
+);
+
+/** The sketch's gazeAt(), which turns the eyes toward a place. */
+const GAZE_AT = designPart("sketch/room/motion.mjs", "function gazeAt(", "}");
+
+/** The sketch's fluff(), which draws tufts flung and falling. */
+const FLUFF = designPart(
+  "sketch/room/motion.mjs",
+  "export function fluff(",
+  "}",
+);
+
+/** What the sketch's wear() writes of a hat's fluff. */
+const HAT_FLUFF = `fluff(worn.id.length * ${FEEL.hatFluffSeed}, since, [0, ${FEEL.hatFluffY}], [furColor(after)], {
+          count: ${FEEL.hatFluff},
+          speed: ${FEEL.hatFluffSpeed},
+          spread: [-${FEEL.hatFluffSpread}, ${FEEL.hatFluffSpread}],
+          up: ${FEEL.hatFluffRise},`;
+
+/** What the sketch's wear() writes of a seat's fluff. */
+const SEAT_FLUFF = `fluff(worn.id.length * ${FEEL.seatFluffSeed}, since, [0, ${FEEL.seatFluffY}], [furColor(after)], {
+            count: ${FEEL.seatFluff},
+            speed: ${FEEL.seatFluffSpeed},
+            spread: [${FEEL.seatFluffFrom}, ${FEEL.seatFluffTo}],`;
+
+/** What the sketch's wear() writes of how far the fur squashes as a thing lands. */
+const LANDING_SQUASH = `FEEL.squash * (slot === "hat" || slot === "seat" ? 1 : ${FEEL.landLight}) * ${FEEL.landWobble} * w,`;
+
 /** What the sketch's tint(), answer() or another of its motion's functions writes with each number of the feel it plays, among them every number the design's table leaves to it. */
 const PLAYED = {
   tintSwell: [
@@ -268,6 +304,96 @@ const PLAYED = {
     IDLE,
     `gaze: glance ? { dx: ${FEEL.glanceX}, dy: ${FEEL.glanceY} } : { dx: 0, dy: 0 },`,
   ],
+  flyTurn: [WEAR, `turn: lerp(${FEEL.flyTurn}, 0, f),`],
+  seatLift: [
+    WEAR,
+    `...(slot === "seat" ? { lift: ${FEEL.seatLift} * bump(f) } : {}),`,
+  ],
+  landWobble: [WEAR, LANDING_SQUASH],
+  landLight: [WEAR, LANDING_SQUASH],
+  hatLandShrink: [
+    WEAR,
+    `hat: { dy: FEEL.sink * ${FEEL.landWobble} * w, scale: 1 - ${FEEL.hatLandShrink} * w },`,
+  ],
+  glassesLandSwell: [
+    WEAR,
+    `glasses: { scale: 1 + ${FEEL.glassesLandSwell} * w, dy: ${FEEL.glassesLandDrop} * w },`,
+  ],
+  glassesLandDrop: [
+    WEAR,
+    `glasses: { scale: 1 + ${FEEL.glassesLandSwell} * w, dy: ${FEEL.glassesLandDrop} * w },`,
+  ],
+  neckLandTurn: [
+    WEAR,
+    `neck: { turn: ${FEEL.neckLandTurn} * w, scale: 1 + ${FEEL.neckLandSwell} * w },`,
+  ],
+  neckLandSwell: [
+    WEAR,
+    `neck: { turn: ${FEEL.neckLandTurn} * w, scale: 1 + ${FEEL.neckLandSwell} * w },`,
+  ],
+  faceLandSwell: [WEAR, `face: { scale: 1 + ${FEEL.faceLandSwell} * w },`],
+  seatLandDrop: [
+    WEAR,
+    `seat: { dy: ${FEEL.seatLandDrop} * w, scale: 1 + ${FEEL.seatLandSwell} * w },`,
+  ],
+  seatLandSwell: [
+    WEAR,
+    `seat: { dy: ${FEEL.seatLandDrop} * w, scale: 1 + ${FEEL.seatLandSwell} * w },`,
+  ],
+  hatGlanceUp: [
+    WEAR,
+    `slot === "hat" && since < ${FEEL.hatGlanceMs} ? { dx: 0, dy: -${FEEL.hatGlanceUp} } : { dx: 0, dy: 0 },`,
+  ],
+  hatGlanceMs: [
+    WEAR,
+    `slot === "hat" && since < ${FEEL.hatGlanceMs} ? { dx: 0, dy: -${FEEL.hatGlanceUp} } : { dx: 0, dy: 0 },`,
+  ],
+  fluffMs: [FLUFF, `life = ${FEEL.fluffMs},`],
+  hatFluff: [WEAR, HAT_FLUFF],
+  hatFluffSpeed: [WEAR, HAT_FLUFF],
+  hatFluffSpread: [WEAR, HAT_FLUFF],
+  hatFluffRise: [WEAR, HAT_FLUFF],
+  hatFluffY: [WEAR, HAT_FLUFF],
+  hatFluffSeed: [WEAR, HAT_FLUFF],
+  seatFluff: [WEAR, SEAT_FLUFF],
+  seatFluffSpeed: [WEAR, SEAT_FLUFF],
+  seatFluffFrom: [WEAR, SEAT_FLUFF],
+  seatFluffTo: [WEAR, SEAT_FLUFF],
+  seatFluffY: [WEAR, SEAT_FLUFF],
+  seatFluffSeed: [WEAR, SEAT_FLUFF],
+  gazeMost: [
+    GAZE_AT,
+    `const reach = Math.min(${FEEL.gazeMost}, far / ${FEEL.gazeNear});`,
+  ],
+  gazeNear: [
+    GAZE_AT,
+    `const reach = Math.min(${FEEL.gazeMost}, far / ${FEEL.gazeNear});`,
+  ],
+  eyesBelow: [
+    GAZE_AT,
+    `const far = Math.hypot(x, y + ${FEEL.eyesBelow}) || 1;`,
+  ],
+  liftHeight: [
+    TAKE_OFF,
+    `worn: { [slot]: { dy: -${FEEL.liftHeight} * f, scale: 1 + ${FEEL.liftSwell} * f } },`,
+  ],
+  liftSwell: [
+    TAKE_OFF,
+    `worn: { [slot]: { dy: -${FEEL.liftHeight} * f, scale: 1 + ${FEEL.liftSwell} * f } },`,
+  ],
+  liftGlanceAbove: [
+    TAKE_OFF,
+    `gaze: gazeAt(item.view[0], item.view[1] - ${FEEL.liftGlanceAbove}),`,
+  ],
+  offSquash: [
+    TAKE_OFF,
+    `squash: 1 + ${FEEL.offSquash} * wobble(since / ${FEEL.offSettleMs}),`,
+  ],
+  offSettleMs: [
+    TAKE_OFF,
+    `squash: 1 + ${FEEL.offSquash} * wobble(since / ${FEEL.offSettleMs}),`,
+  ],
+  flyHomeTurn: [TAKE_OFF, `turn: lerp(0, ${FEEL.flyHomeTurn}, f),`],
 } as const satisfies Readonly<Record<SketchAlone, readonly [string, string]>> &
   Partial<Readonly<Record<keyof FeelTuning, readonly [string, string]>>>;
 

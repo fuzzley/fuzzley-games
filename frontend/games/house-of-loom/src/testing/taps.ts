@@ -1,0 +1,30 @@
+// The stage as a tap lands written short, from looks written short, so a
+// moment's spec reads as the design does.
+
+import type { WishTurn } from "@fz/dress-up/rules/wishes";
+import type { StageAtTap } from "../view/moment/build";
+import { type ShortLook, lookOf } from "./looks";
+
+/** A tap that grants no wish and breaks none. */
+export const NO_WISHES: WishTurn = { ticked: [], unticked: [], minded: false };
+
+/** Describes what of the stage at a tap a spec may give beside its looks. */
+export type TapMore = Partial<Pick<StageAtTap, "tile">>;
+
+/**
+ * Returns the stage on the dressing room's floor as a tap lands, from the
+ * look it showed and the look the tap led to, written short: tapped on no
+ * tile, unless given.
+ */
+export function tapOn(
+  was: ShortLook,
+  is: ShortLook,
+  more: TapMore = {},
+): StageAtTap {
+  return {
+    was: { look: lookOf(was), decor: undefined },
+    is: { look: lookOf(is), decor: undefined },
+    tile: undefined,
+    ...more,
+  };
+}

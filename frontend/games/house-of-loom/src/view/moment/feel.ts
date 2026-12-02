@@ -175,6 +175,78 @@ export interface FeelTuning {
   readonly glanceX: number;
   /** How far down it glances. */
   readonly glanceY: number;
+  /** How far a thing flying to the fuzzball is turned as it leaves its tile, in degrees, coming straight as it lands. */
+  readonly flyTurn: number;
+  /** How far the fuzzball rises as a seat flies in under it. */
+  readonly seatLift: number;
+  /** How far past a landing's squash or shift its wobble is scaled, as a wobble's first swing reaches a little over half its size. */
+  readonly landWobble: number;
+  /** How much of the squash a thing that lands lightly gives the fur, anything but a hat or a seat, as a share. */
+  readonly landLight: number;
+  /** How far a hat shrinks as it sinks into the fur, as a share of its size. */
+  readonly hatLandShrink: number;
+  /** How far glasses swell as they land, as a share of their size. */
+  readonly glassesLandSwell: number;
+  /** How far glasses drop as they land. */
+  readonly glassesLandDrop: number;
+  /** How far a neck thing turns as it lands, in degrees. */
+  readonly neckLandTurn: number;
+  /** How far a neck thing swells as it lands, as a share of its size. */
+  readonly neckLandSwell: number;
+  /** How far a face thing swells as it lands, as a share of its size. */
+  readonly faceLandSwell: number;
+  /** How far a seat drops as the fuzzball lands on it. */
+  readonly seatLandDrop: number;
+  /** How far a seat swells as the fuzzball lands on it, as a share of its size. */
+  readonly seatLandSwell: number;
+  /** How far up the eyes look at a hat as it lands. */
+  readonly hatGlanceUp: number;
+  /** How long they look up at it. */
+  readonly hatGlanceMs: number;
+  /** How long fluff takes to fly and fall, where a moment doesn't say. */
+  readonly fluffMs: number;
+  /** How many tufts fly from the fur as a hat lands. */
+  readonly hatFluff: number;
+  /** How fast they fly, in units a second. */
+  readonly hatFluffSpeed: number;
+  /** How far either side of straight up they fly, in degrees. */
+  readonly hatFluffSpread: number;
+  /** How far up they are flung as well. */
+  readonly hatFluffRise: number;
+  /** How far below the fuzzball's middle they fly from, up being less than 0. */
+  readonly hatFluffY: number;
+  /** What the length of a hat's id is multiplied by for the seed its fluff is scattered from. */
+  readonly hatFluffSeed: number;
+  /** How many tufts fly from the fur as the fuzzball lands on a seat. */
+  readonly seatFluff: number;
+  /** How fast they fly, in units a second. */
+  readonly seatFluffSpeed: number;
+  /** The angle, in degrees clockwise from straight up, from which they fly. */
+  readonly seatFluffFrom: number;
+  /** The angle to which they fly. */
+  readonly seatFluffTo: number;
+  /** How far below the fuzzball's middle they fly from. */
+  readonly seatFluffY: number;
+  /** What the length of a seat's id is multiplied by for the seed its fluff is scattered from. */
+  readonly seatFluffSeed: number;
+  /** How far the eyes look toward a place at the most. */
+  readonly gazeMost: number;
+  /** How far a place is for each unit the eyes look toward it, where they look less than their most. */
+  readonly gazeNear: number;
+  /** How far below the fuzzball's middle its eyes look from. */
+  readonly eyesBelow: number;
+  /** How far a thing taken off lifts before it flies home. */
+  readonly liftHeight: number;
+  /** How far it swells as it lifts, as a share of its size. */
+  readonly liftSwell: number;
+  /** How far above a thing lifting off the eyes look. */
+  readonly liftGlanceAbove: number;
+  /** How far the fur swells as a thing comes off it, as a share of its height. */
+  readonly offSquash: number;
+  /** How long the fur takes to settle as a thing comes off it. */
+  readonly offSettleMs: number;
+  /** How far a thing flying home turns by the time it reaches its tile, in degrees. */
+  readonly flyHomeTurn: number;
 }
 
 /** The feel as the design sets it, which the game plays at and the debug menu tunes from. */
@@ -261,4 +333,40 @@ export const FEEL: FeelTuning = {
   glanceUntilMs: 2600,
   glanceX: 4,
   glanceY: 1,
+  flyTurn: -16,
+  seatLift: 34,
+  landWobble: 1.6,
+  landLight: 0.4,
+  hatLandShrink: 0.05,
+  glassesLandSwell: 0.16,
+  glassesLandDrop: 3,
+  neckLandTurn: 6,
+  neckLandSwell: 0.08,
+  faceLandSwell: 0.3,
+  seatLandDrop: 6,
+  seatLandSwell: 0.04,
+  hatGlanceUp: 5,
+  hatGlanceMs: 260,
+  fluffMs: 520,
+  hatFluff: 6,
+  hatFluffSpeed: 62,
+  hatFluffSpread: 110,
+  hatFluffRise: 4,
+  hatFluffY: -78,
+  hatFluffSeed: 97,
+  seatFluff: 6,
+  seatFluffSpeed: 70,
+  seatFluffFrom: 60,
+  seatFluffTo: 300,
+  seatFluffY: 104,
+  seatFluffSeed: 53,
+  gazeMost: 6,
+  gazeNear: 14,
+  eyesBelow: 6,
+  liftHeight: 18,
+  liftSwell: 0.06,
+  liftGlanceAbove: 30,
+  offSquash: 0.035,
+  offSettleMs: 280,
+  flyHomeTurn: 14,
 };

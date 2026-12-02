@@ -82,7 +82,15 @@ export interface SpotTrack {
   readonly keys: Track;
 }
 
-/** Describes a thing in the air, flying to the fuzzball or home to its tile: what it is, from when it shows until it is gone, and its track about its place worn. */
+/**
+ * Describes a thing in the air, flying to the fuzzball or home to its tile:
+ * what it is, from when it shows until it is gone, and its track about its
+ * place worn.
+ *
+ * Its track moves it as a thing worn is shifted, about where it is drawn
+ * worn: across and down from there, its turn added to the one it is worn
+ * at and its scale times the one it is drawn at, as a clinger's 1.5.
+ */
 export interface Flying {
   readonly thing: Worn;
   readonly fromMs: number;
@@ -113,6 +121,12 @@ export interface Shown {
 export interface Soak {
   readonly look: Look;
   readonly fromY: readonly Key[];
+}
+
+/** Describes a while in a moment, from a time until another, in milliseconds from the tap. */
+export interface Span {
+  readonly fromMs: number;
+  readonly untilMs: number;
 }
 
 /** Describes a point in a fuzzball's units. */
@@ -190,6 +204,8 @@ export interface Moment {
   readonly charge: readonly Key[];
   /** The keys of how far the fur stands out, from 1, as it grows, to 0, pulled in to the body for a cut. */
   readonly trim: readonly Key[];
+  /** While the fur under a hat stands up, unpressed, as a hat lands or arrives, or as anything lifts off, as the sketch's takeOff() has it, or none. */
+  readonly unpressed: Span | undefined;
   readonly effects: readonly Effect[];
   readonly cues: readonly Cue[];
   /** When everything has come to rest. */
@@ -227,6 +243,8 @@ export interface MomentFrame {
   gazeY: number;
   charge: number;
   trim: number;
+  /** Whether the fur under a hat stands up, unpressed, at the frame. */
+  unpressed: boolean;
   /** Whether the moment is over at the frame. */
   over: boolean;
 }

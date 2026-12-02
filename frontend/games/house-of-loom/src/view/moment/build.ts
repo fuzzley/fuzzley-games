@@ -3,7 +3,7 @@
 // key before left it, and the eyes, the effects and the sounds beside them,
 // each at a time in milliseconds from the tap. A curve no single easing
 // draws, such as a thing's arc as it flies or the eyes following it, is
-// traced as straight keys a frame apart.
+// traced as straight keys half a frame apart.
 
 import { byStart, valueAt } from "@fz/core/keyframes";
 import { itemAt } from "@fz/core/records";
@@ -14,6 +14,7 @@ import { eased } from "./easing";
 import type { FeelTuning } from "./feel";
 import {
   CHANNELS,
+  type At,
   type Channel,
   type Cue,
   type Easing,
@@ -24,14 +25,31 @@ import {
   type Moment,
   type Shown,
   type Soak,
+  type Span,
   type Track,
 } from "./moment";
 
 /** Describes what the stage shows: the look, and in a room its decor. */
 export type Showing = Omit<Shown, "atMs">;
 
-/** How far apart the keys of a traced curve are at the most, in milliseconds: a frame at 60 a second. */
-export const TRACE_MS = 1000 / 60;
+/** Every motion a player can set moments to play in: in full, or with Less motion. */
+export const MOTIONS = ["full", "less"] as const satisfies readonly string[];
+
+/** A motion a player sets, such as "less". */
+export type Motion = (typeof MOTIONS)[number];
+
+/** Describes the stage as a tap lands, which the moment it plays as starts from. */
+export interface StageAtTap {
+  /** What the stage showed as the tap landed. */
+  readonly was: Showing;
+  /** What it shows once the tap's change has landed. */
+  readonly is: Showing;
+  /** Where the tapped tile lies, in the fuzzball's units, which a thing put on flies from and one taken off flies home to, or none for a tap elsewhere. */
+  readonly tile: At | undefined;
+}
+
+/** How far apart the keys of a traced curve are at the most, in milliseconds: half a frame at 60 a second, so a frame between two strays from the curve by a fraction of what the curve moves in a frame. */
+export const TRACE_MS = 1000 / 120;
 
 /** Writes the keys of one number of a part, in the order they start. */
 export class KeysDraft {
@@ -148,6 +166,7 @@ export class MomentDraft {
   private readonly effects: Effect[] = [];
   private readonly cues: Cue[] = [];
   private soaking: Soak | undefined = undefined;
+  private unpressing: Span | undefined = undefined;
   private restMs = 0;
 
   /** Starts a moment that shows something from the tap. */
@@ -182,6 +201,12 @@ export class MomentDraft {
   /** Soaks a look up the fur, below a height its keys move, from their first until the stage shows it. */
   soak(look: Look, fromY: readonly Key[]): this {
     this.soaking = { look, fromY };
+    return this;
+  }
+
+  /** Stands the fur under a hat up, unpressed, from a time until another. */
+  unpress(fromMs: number, untilMs: number): this {
+    this.unpressing = { fromMs, untilMs };
     return this;
   }
 
@@ -260,6 +285,7 @@ export class MomentDraft {
       gaze: { x: this.gazeX.keys(), y: this.gazeY.keys() },
       charge: this.charge.keys(),
       trim: this.trim.keys(),
+      unpressed: this.unpressing,
       effects: byStart(this.effects),
       cues: byStart(this.cues),
       untilMs: 0,
@@ -288,6 +314,7 @@ export class MomentDraft {
       endOf(moment.charge),
       endOf(moment.trim),
       endOf(moment.soak?.fromY ?? []),
+      moment.unpressed?.untilMs ?? 0,
       ...moment.effects.map((effect) => effectEnd(effect, this.feel)),
       ...moment.cues.map((cue) => cue.atMs),
     );

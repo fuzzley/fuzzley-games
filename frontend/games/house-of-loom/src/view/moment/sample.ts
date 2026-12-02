@@ -47,6 +47,7 @@ export function frameFor(): MomentFrame {
     gazeY: 0,
     charge: BARE.charge,
     trim: 1,
+    unpressed: false,
     over: true,
   };
 }
@@ -101,6 +102,10 @@ export function sampleAt(
   into.gazeY = valueAt(0, moment.gaze.y, ms, eased);
   into.charge = valueAt(moment.shows[0].look.charge, moment.charge, ms, eased);
   into.trim = valueAt(1, moment.trim, ms, eased);
+  into.unpressed =
+    moment.unpressed !== undefined &&
+    moment.unpressed.fromMs <= ms &&
+    ms < moment.unpressed.untilMs;
   into.over = ms >= moment.untilMs;
   return into;
 }
