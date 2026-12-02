@@ -1,0 +1,9 @@
+@use "../styles" as *;
+
+// The settings as the drawer draws them, for the controls this component
+// projects into the menu, whose rules stop at its edge.
+@include setting-fields;
+
+:host {
+  display: block;
+}

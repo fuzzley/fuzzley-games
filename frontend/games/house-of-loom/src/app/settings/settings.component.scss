@@ -6,3 +6,9 @@
 .new-game {
   @include padded-edge;
 }
+
+// Where the debug menu goes, while it loads.
+.menu-loading {
+  color: var(--fz-muted);
+  font-size: var(--fz-font-sm);
+}

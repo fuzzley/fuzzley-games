@@ -45,4 +45,13 @@
       New game
     </button>
   </div>
+
+  <!--
+    The debug menu, where it is offered: a chunk of its own, which a page
+    that offers no menu never loads.
+  -->
+  @if (menuLoading()) {
+    <p class="menu-loading">Loading the debug menu…</p>
+  }
+  <ng-container #menuHost />
 </fz-settings-drawer>

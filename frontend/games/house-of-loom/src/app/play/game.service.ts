@@ -13,6 +13,7 @@ import type { At, Moment } from "../../view/moment/moment";
 import { frameFor, sampleAt } from "../../view/moment/sample";
 import type { OnStage } from "../../view/stage/stage_view";
 import { announcement } from "../../view/words/announce";
+import { DebugService } from "../debug/debug.service";
 import { SettingsService } from "./settings.service";
 import { ViewKitService } from "./view_kit.service";
 
@@ -83,6 +84,7 @@ export class GameService {
   private readonly announcer = inject(AnnouncerService);
   private readonly random = inject(GAME_RANDOM);
   private readonly now = inject(NOW);
+  private readonly debug = inject(DebugService);
 
   private readonly state = signal<Game>(gameBegun(NEW_HOUSE));
   private readonly momentState = signal<Moment | null>(null);
@@ -172,7 +174,9 @@ export class GameService {
     this.letGo();
     const kit = this.views.kit();
     if (kit === null) return;
-    this.momentState.set(kit.stillMoment(showingOf(this.state()), kit.FEEL));
+    this.momentState.set(
+      kit.stillMoment(showingOf(this.state()), this.debug.feelOr(kit.FEEL)),
+    );
   }
 
   /** Takes up a game kept from before, at rest, as the page loads. */
@@ -197,7 +201,11 @@ export class GameService {
    */
   private played(tap: Tap, side: TapSide): Played | null {
     const was = this.state();
-    const tapped = act(was, tap, tapRulesOf(was, this.random));
+    const tapped = act(
+      was,
+      tap,
+      this.debug.rulesOf(tapRulesOf(was, this.random)),
+    );
     if (tapped === null) return null;
     const { game, change } = tapped;
     this.state.set(game);
@@ -224,6 +232,6 @@ export class GameService {
       judged: undefined,
     };
     const motion = this.settings.lessMotion() ? "less" : "full";
-    return kit.momentOf(change, stage, kit.FEEL, motion);
+    return kit.momentOf(change, stage, this.debug.feelOr(kit.FEEL), motion);
   }
 }

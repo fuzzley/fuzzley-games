@@ -17,6 +17,7 @@ import { FEEL } from "../../view/moment/feel";
 import type { Motion } from "../../view/moment/less_motion";
 import type { Moment } from "../../view/moment/moment";
 import { momentOf } from "../../view/moment/moment_of";
+import { DebugService } from "../debug/debug.service";
 import { LOAD_VIEW_KIT } from "../tokens";
 import { GameService, TAP_MOST_MS } from "./game.service";
 import { SettingsService } from "./settings.service";
@@ -121,6 +122,31 @@ describe("GameService", () => {
         { charge: 2 },
       ),
     );
+  });
+
+  it("builds the moment at the feel the debug menu tuned", async () => {
+    const game = await gameIn();
+    TestBed.inject(DebugService).tuningFrom(FEEL).tune("chargeMs", 560);
+
+    game.play({ kind: "step" });
+
+    expect(game.moment()).toStrictEqual(
+      momentOf(
+        { kind: "charge", was: 1, is: 2, wishes: NO_WISHES },
+        tapOn({}, { charge: 2 }),
+        { ...FEEL, chargeMs: 560 },
+        "full",
+      ),
+    );
+  });
+
+  it("puts on a gift to come where the debug menu owns everything", async () => {
+    const game = await gameIn();
+    TestBed.inject(DebugService).ownEverything(true);
+
+    game.play({ kind: "thing", id: "nightcap" });
+
+    expect(game.game().look.hat).toEqual({ id: "nightcap" });
   });
 
   it("builds the moment with Less motion where the player asks for less", async () => {

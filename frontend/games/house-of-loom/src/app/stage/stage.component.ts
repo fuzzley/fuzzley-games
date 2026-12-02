@@ -34,6 +34,7 @@ import {
   type StageView,
   decorOnStage,
 } from "../../view/stage/stage_view";
+import { DebugService } from "../debug/debug.service";
 import { HouseArtService } from "../pictures/house_art.service";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../play/settings.service";
@@ -93,6 +94,7 @@ export class StageComponent {
   private readonly views = inject(ViewKitService);
   private readonly palettes = inject(StagePaletteService);
   private readonly house = inject(HouseArtService);
+  private readonly debug = inject(DebugService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly canvas = viewChild.required(PhaserCanvasComponent);
   private readonly fuzzballButton =
@@ -256,7 +258,7 @@ export class StageComponent {
     return {
       view,
       moment: () => this.game.moment(),
-      feel: () => kit.FEEL,
+      feel: () => this.debug.feelOr(kit.FEEL),
       pictures: () => pictures(),
       sound: () => this.settings.sound(),
     };

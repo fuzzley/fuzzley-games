@@ -1,15 +1,34 @@
+import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { installFakeViewport } from "@fz/game-ui/testing";
+import { packState } from "@fz/game-ui/bug_report";
+import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
+import {
+  installCompressionStreams,
+  installFakeViewport,
+} from "@fz/game-ui/testing";
+import { collectErrors } from "@fz/phaser/testing";
+import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmDialogComponent } from "@fz/ui/confirm";
+import { type HeldLoad, OFFLINE, heldLoad, loadsSettled } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { gameBegun } from "../../rules/game/act";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import { lookOf } from "../../testing/looks";
 import { provideHouseOfLoomBugReports } from "../bug_report/house_of_loom_bug_reports";
+import { REPORT_TAG, reportedGameOf } from "../bug_report/reported_game";
+import { DebugMenuComponent } from "../debug/debug_menu.component";
+import { LOAD_DEBUG_MENU } from "../debug/load_debug_menu";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../play/settings.service";
-import { SettingsComponent } from "./settings.component";
+import { MENU_FAILED_WORDS, SettingsComponent } from "./settings.component";
+
+/** Says whether the drawer offers the debug menu, as a build for players doesn't, and how its chunk loads. */
+interface DebugOptions {
+  readonly debugMenu?: boolean;
+  /** The menu's load, held until the spec lets it arrive or fail, or the chunk itself where not given. */
+  readonly menu?: HeldLoad;
+}
 
 /** Describes the drawer rendered, and what a spec does with it. */
 interface RenderedSettings {
@@ -17,20 +36,51 @@ interface RenderedSettings {
   readonly closed: ReturnType<typeof vi.fn>;
   /** The game the drawer's New game starts again. */
   readonly game: GameService;
+  /** Opens or shuts it. */
+  readonly setOpen: (open: boolean) => void;
+  /** Lets the page settle, the menu's load among what it waits for. */
+  readonly settle: () => Promise<void>;
 }
 
-/** Renders the settings drawer, open, beside the question asked before something is lost, with the bug reports main.ts provides. */
-async function renderSettings(): Promise<RenderedSettings> {
+/**
+ * Renders the settings drawer, open, beside the question asked before
+ * something is lost, with the bug reports main.ts provides. The drawer
+ * offers no debug menu, as a build for players doesn't, unless asked to.
+ * A menu offered is waited for, but one whose load is held.
+ */
+async function renderSettings({
+  debugMenu = false,
+  menu,
+}: DebugOptions = {}): Promise<RenderedSettings> {
   const closed = vi.fn();
-  await render(
-    `<app-settings [open]="true" (closed)="closed()" /><fz-confirm-dialog />`,
+  const open = signal(true);
+  const { fixture } = await render(
+    `<app-settings [open]="open()" (closed)="closed()" /><fz-confirm-dialog />`,
     {
       imports: [SettingsComponent, ConfirmDialogComponent],
-      componentProperties: { closed },
-      providers: [provideHouseOfLoomBugReports()],
+      componentProperties: { closed, open },
+      providers: [
+        provideHouseOfLoomBugReports(),
+        { provide: DEBUG_MENU, useValue: debugMenu },
+        ...(menu ? [{ provide: LOAD_DEBUG_MENU, useValue: menu.load }] : []),
+      ],
     },
   );
-  return { closed, game: TestBed.inject(GameService) };
+  // A held load would keep the page from settling.
+  if (menu) {
+    fixture.detectChanges();
+  } else {
+    await loadsSettled(fixture);
+  }
+  return {
+    closed,
+    game: TestBed.inject(GameService),
+    setOpen: (shown) => {
+      open.set(shown);
+      fixture.detectChanges();
+    },
+    settle: () => loadsSettled(fixture),
+  };
 }
 
 /** Returns the settings in use. */
@@ -161,6 +211,152 @@ describe("SettingsComponent", () => {
       );
 
       expect([game.game(), closed.mock.calls.length]).toEqual([crowned, 0]);
+    });
+  });
+
+  describe("the debug menu", () => {
+    installCompressionStreams();
+
+    it("is offered in the drawer where DEBUG_MENU says so", async () => {
+      await renderSettings({ debugMenu: true });
+
+      expect(
+        within(screen.getByRole("dialog", { name: "Settings" })).getByRole(
+          "region",
+          { name: "Debug" },
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it("asks to close once the menu has put a reported game in play", async () => {
+      const { closed } = await renderSettings({ debugMenu: true });
+
+      await userEvent.click(
+        screen.getByRole("textbox", { name: "Load game state" }),
+      );
+      await userEvent.paste(
+        await packState(REPORT_TAG, reportedGameOf(gameBegun(NEW_HOUSE))),
+      );
+      await userEvent.click(screen.getByRole("button", { name: "Load" }));
+
+      await vi.waitFor(() => {
+        expect(closed).toHaveBeenCalledOnce();
+      });
+    });
+
+    it("isn't offered in a build for players, nor a reported state to load", async () => {
+      await renderSettings();
+
+      expect([
+        screen.queryByRole("region", { name: "Debug" }),
+        screen.queryByRole("textbox", { name: "Load game state" }),
+      ]).toEqual([null, null]);
+    });
+
+    describe("on a slow connection", () => {
+      it("says the menu is loading while its chunk is on its way", async () => {
+        await renderSettings({
+          debugMenu: true,
+          menu: heldLoad(DebugMenuComponent),
+        });
+
+        expect(
+          within(screen.getByRole("dialog", { name: "Settings" })).getByText(
+            "Loading the debug menu…",
+          ),
+        ).toBeVisible();
+      });
+
+      it("shows the menu in its place once it has loaded", async () => {
+        const menu = heldLoad(DebugMenuComponent);
+        const { settle } = await renderSettings({ debugMenu: true, menu });
+
+        menu.arrive();
+        await settle();
+
+        expect({
+          loading: screen.queryByText("Loading the debug menu…"),
+          menu: screen.getByRole("region", { name: "Debug" }),
+        }).toEqual({
+          loading: null,
+          menu: expect.toBeInTheDocument() as unknown,
+        });
+      });
+
+      it("says in the drawer's own live region, as the drawer hides the page's, that it couldn't be loaded, as the app's error handler is told why", async () => {
+        const errors = collectErrors();
+        const menu = heldLoad(DebugMenuComponent);
+        const { settle } = await renderSettings({ debugMenu: true, menu });
+
+        menu.fail();
+        await settle();
+
+        expect({
+          said: await within(
+            screen.getByRole("dialog", { name: "Settings" }),
+          ).findByText(MENU_FAILED_WORDS),
+          loading: screen.queryByText("Loading the debug menu…"),
+          menu: screen.queryByRole("region", { name: "Debug" }),
+          errors,
+        }).toEqual({
+          said: expect.toHaveAttribute("aria-live", "polite") as unknown,
+          loading: null,
+          menu: null,
+          errors: [OFFLINE],
+        });
+      });
+
+      it("says nothing of a load that failed while the drawer was shut, as the player asked for nothing", async () => {
+        collectErrors();
+        const menu = heldLoad(DebugMenuComponent);
+        const { setOpen, settle } = await renderSettings({
+          debugMenu: true,
+          menu,
+        });
+        setOpen(false);
+
+        menu.fail();
+        await settle();
+
+        expect(TestBed.inject(AnnouncerService).message()).toBe("");
+      });
+
+      it("says nothing is loading as the drawer opens again once the menu is in it", async () => {
+        const menu = heldLoad(DebugMenuComponent);
+        const { setOpen, settle } = await renderSettings({
+          debugMenu: true,
+          menu,
+        });
+        menu.arrive();
+        await settle();
+        setOpen(false);
+
+        setOpen(true);
+
+        expect(
+          screen.queryByText("Loading the debug menu…"),
+        ).not.toBeInTheDocument();
+      });
+
+      it("loads it again as the drawer opens again after a load failed", async () => {
+        collectErrors();
+        const menu = heldLoad(DebugMenuComponent);
+        const { setOpen, settle } = await renderSettings({
+          debugMenu: true,
+          menu,
+        });
+        menu.fail();
+        await settle();
+
+        setOpen(false);
+        setOpen(true);
+        menu.arrive();
+        await settle();
+
+        expect(
+          screen.getByRole("region", { name: "Debug" }),
+        ).toBeInTheDocument();
+      });
     });
   });
 });

@@ -58,6 +58,12 @@ describe("shelfWords", () => {
     });
   });
 
+  it("titles the face's shelf with what the face has on", () => {
+    expect(shelfWords("face", lookOf({ face: "freckles" })).title?.name).toBe(
+      "Freckles",
+    );
+  });
+
   it("shows the dye a thing was given", () => {
     expect(
       shelfWords("neck", lookOf({ neck: { id: "scarf", dye: "teal" } })).dye

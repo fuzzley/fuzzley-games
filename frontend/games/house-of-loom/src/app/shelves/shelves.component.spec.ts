@@ -348,6 +348,15 @@ describe("ShelvesComponent", () => {
     expect(tiles()).toHaveLength(4);
   });
 
+  it("keeps the page as it is where the room changes by less than a tile", async () => {
+    const { host, settle } = await renderShelves();
+
+    resize(host, ROOM.width + 4, ROOM.height + 4);
+    await settle();
+
+    expect(tiles()).toHaveLength(8);
+  });
+
   it("lays a page in as many columns as the page asks for at the fewest", async () => {
     const { host, settle } = await renderShelves();
     host.style.setProperty("--least-columns", "4");

@@ -18,6 +18,7 @@ import { DYE_IDS, DYE_NAMES, type DyeId } from "../../rules/catalog/dyes";
 import type { Part, Place } from "../../rules/game/game";
 import { ownedTiles } from "../../rules/visits/gifts";
 import type { At } from "../../view/moment/moment";
+import { DebugService } from "../debug/debug.service";
 import { GameService } from "../play/game.service";
 import { StagePaletteService } from "../play/stage_palette.service";
 import { ViewKitService } from "../play/view_kit.service";
@@ -73,6 +74,7 @@ export class ShelvesComponent {
   private readonly game = inject(GameService);
   private readonly views = inject(ViewKitService);
   private readonly palettes = inject(StagePaletteService);
+  private readonly debug = inject(DebugService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly over = viewChild.required<ElementRef<HTMLElement>>("over");
 
@@ -87,8 +89,10 @@ export class ShelvesComponent {
   /** The stars each visit has given, which change only as a visit gives one. */
   private readonly stars = computed(() => this.game.game().progress.stars);
 
-  /** What the player owns to dress with, worked out again only as the stars change. */
-  private readonly owned = computed(() => ownedTiles(this.stars()));
+  /** What the player owns to dress with, worked out again only as the stars change, or everything where the debug menu owns it. */
+  private readonly owned = computed(() =>
+    this.debug.tilesOwned(ownedTiles(this.stars())),
+  );
 
   /** The open part's tiles. */
   protected readonly tiles = computed(() => {
