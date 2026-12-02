@@ -23,7 +23,7 @@ describe("tapSpots", () => {
 
     expect(tapped).toStrictEqual({
       things: [stuck("rose", 0)],
-      thing: stuck("rose", 0),
+      moved: [stuck("rose", 0)],
       on: true,
     });
   });
@@ -60,12 +60,12 @@ describe("tapSpots", () => {
 
     expect(tapped).toStrictEqual({
       things: [stuck("leaf", 1)],
-      thing: stuck("rose", 0, "mint"),
+      moved: [stuck("rose", 0, "mint")],
       on: false,
     });
   });
 
-  it("takes out every thing of the kind tapped, saying the first", () => {
+  it("takes out every thing of the kind tapped, saying each in the order they went in", () => {
     const tapped = tapSpots(
       [stuck("rose", 0), stuck("leaf", 1), stuck("rose", 2, "lemon")],
       "rose",
@@ -74,7 +74,7 @@ describe("tapSpots", () => {
 
     expect(tapped).toStrictEqual({
       things: [stuck("leaf", 1)],
-      thing: stuck("rose", 0),
+      moved: [stuck("rose", 0), stuck("rose", 2, "lemon")],
       on: false,
     });
   });
@@ -105,7 +105,7 @@ describe("tapSpots", () => {
     // @ts-expect-error A thing that must have a dye can't go in in its own.
     const tapped = tapSpots(painted, "rose", CAKE_SPOTS);
 
-    expect(tapped?.thing).not.toHaveProperty("dye");
+    expect(tapped?.moved[0]).not.toHaveProperty("dye");
   });
 
   it("leaves the things it is handed as they were", () => {

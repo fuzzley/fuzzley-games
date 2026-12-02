@@ -2,8 +2,7 @@
 // 12 cuts, the 12 dyes, the 6 patterns and the 4 charges of the fur; each
 // worn slot's things after Nothing; the clingers; and the 9 backdrops, then
 // the 6 rooms of the house. A tile is worn where the look has it on, and
-// locked where the player doesn't own it yet: a dye, a charge and a room
-// never are. And the tap each tile plays.
+// locked where the rules lock its tap. And the tap each tile plays.
 
 import type { NothingTile, ShelfTile, StyleMark } from "@fz/dress-up/app/shelf";
 import {
@@ -12,10 +11,9 @@ import {
   type BackdropId,
 } from "../../rules/catalog/backdrops";
 import {
-  CHARGES,
   CHARGE_LEVELS,
-  CHARGE_WORDS,
   type Charge,
+  chargeWordsOf,
 } from "../../rules/catalog/charges";
 import { CUTS, CUT_IDS, type CutId } from "../../rules/catalog/cuts";
 import { DYE_IDS, DYE_NAMES, type DyeId } from "../../rules/catalog/dyes";
@@ -33,7 +31,7 @@ import {
   WARDROBE,
   type WardrobeId,
 } from "../../rules/catalog/wardrobe";
-import type { Tap } from "../../rules/game/act";
+import { type Tap, isLocked } from "../../rules/game/act";
 import type { Part } from "../../rules/game/game";
 import type { Look } from "../../rules/look/look";
 import type { TileTap } from "../../view/tiles/tile_pictures";
@@ -70,9 +68,16 @@ function marksOf(
   }));
 }
 
-/** Returns a tile that is never locked and shows no marks, worn where the look has it on. */
-function openTile(id: TileId, name: string, worn: boolean): ShelfTile<TileId> {
-  return { kind: "thing", id, name, worn, locked: false, marks: [] };
+/** Returns a tile, worn where the look has it on, locked where the rules lock its tap, with the marks it shows. */
+function tileOf(
+  id: TileId,
+  name: string,
+  worn: boolean,
+  owned: ReadonlySet<WardrobeId>,
+  marks: readonly StyleMark[] = [],
+): ShelfTile<TileId> {
+  const locked = isLocked(tileTapOf(id), owned);
+  return { kind: "thing", id, name, worn, locked, marks };
 }
 
 /** Returns the things worn in a slot, in the order its shelf shows them. */
@@ -90,42 +95,43 @@ export function tilesOf(
 ): readonly ShelfTile<TileId>[] {
   switch (part) {
     case "cut":
-      return CUT_IDS.map((id) => ({
-        ...openTile(`cut:${id}`, CUTS[id].name, look.cut === id),
-        locked: !owned.has(`cut:${id}`),
-      }));
+      return CUT_IDS.map((id) =>
+        tileOf(`cut:${id}`, CUTS[id].name, look.cut === id, owned),
+      );
     case "dye":
       return DYE_IDS.map((id) =>
-        openTile(`dye:${id}`, DYE_NAMES[id], look.dye === id),
+        tileOf(`dye:${id}`, DYE_NAMES[id], look.dye === id, owned),
       );
     case "pattern":
-      return PATTERN_IDS.map((id) => ({
-        ...openTile(`pattern:${id}`, PATTERNS[id].name, look.pattern === id),
-        locked: !owned.has(`pattern:${id}`),
-      }));
+      return PATTERN_IDS.map((id) =>
+        tileOf(`pattern:${id}`, PATTERNS[id].name, look.pattern === id, owned),
+      );
     case "charge":
       return CHARGE_LEVELS.map((level) =>
-        openTile(
+        tileOf(
           `charge:${level}`,
-          CHARGE_WORDS[CHARGES[level]].name,
+          chargeWordsOf(level).name,
           look.charge === level,
+          owned,
         ),
       );
     case "backdrop":
       return [
-        ...BACKDROP_IDS.map((id) => ({
-          kind: "thing" as const,
-          id: `backdrop:${id}` as const,
-          name: BACKDROPS[id].name,
-          worn: look.backdrop === id,
-          locked: !owned.has(`backdrop:${id}`),
-          marks: marksOf(BACKDROPS[id].styles, marked),
-        })),
+        ...BACKDROP_IDS.map((id) =>
+          tileOf(
+            `backdrop:${id}`,
+            BACKDROPS[id].name,
+            look.backdrop === id,
+            owned,
+            marksOf(BACKDROPS[id].styles, marked),
+          ),
+        ),
         ...ROOM_IDS.map((id) =>
-          openTile(
+          tileOf(
             `room:${id}`,
             ROOMS[id].name,
             look.backdrop === `room:${id}`,
+            owned,
           ),
         ),
       ];
@@ -158,22 +164,15 @@ export function tilesOf(
   }
 }
 
-/** Returns a thing's tile, locked where the player doesn't own it, its styles' marks shown where the shelf shows them. */
+/** Returns a thing's tile, its styles' marks shown where the shelf shows them. */
 function thingTile(
   id: ThingId,
   owned: ReadonlySet<WardrobeId>,
   marked: boolean,
   worn: boolean,
 ): ShelfTile<TileId> {
-  const thing = WARDROBE[id];
-  return {
-    kind: "thing",
-    id,
-    name: thing.name,
-    worn,
-    locked: !owned.has(id),
-    marks: marksOf(thing.styles, marked),
-  };
+  const { name, styles } = WARDROBE[id];
+  return tileOf(id, name, worn, owned, marksOf(styles, marked));
 }
 
 /** Each tile's tap, by its id. */

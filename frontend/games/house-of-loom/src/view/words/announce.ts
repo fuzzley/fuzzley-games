@@ -3,8 +3,7 @@
 // says nothing, and the changes whose words are still to be written say
 // nothing yet.
 
-import { itemAt } from "@fz/core/records";
-import { CHARGES, CHARGE_WORDS } from "../../rules/catalog/charges";
+import { chargeWordsOf } from "../../rules/catalog/charges";
 import type { AllAtOnce, Change } from "../../rules/game/change";
 import { lookWords } from "../../rules/look/look_words";
 
@@ -25,7 +24,7 @@ const ALL_AT_ONCE: Readonly<Record<AllAtOnce, string>> = {
 export function announcement(change: Change): string | null {
   switch (change.kind) {
     case "charge":
-      return `Static: ${CHARGE_WORDS[itemAt(CHARGES, change.is)].name}.`;
+      return `Static: ${chargeWordsOf(change.is).name}.`;
     case "look":
       return `${ALL_AT_ONCE[change.how]}${lookWords(change.is)}`;
     case "shake":

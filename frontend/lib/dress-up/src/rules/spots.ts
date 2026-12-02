@@ -19,11 +19,11 @@ export type PlaceOf<X extends Placed<string, string>> = Omit<
   keyof Placed<string, string>
 >;
 
-/** Describes a thing tapped on a slot of many's shelf: the things it leads to, the thing put in or taken out, and which. */
+/** Describes a thing tapped on a slot of many's shelf: the things it leads to, the things put in or taken out, and which. */
 export interface SpotsTapped<X> {
   readonly things: readonly X[];
-  /** The thing put in, or the one taken out, the first of its kind where there were more. */
-  readonly thing: X;
+  /** The thing put in, or every one of its kind taken out, in the order they went in. */
+  readonly moved: readonly [X, ...X[]];
   /** Whether the thing went in, rather than came out. */
   readonly on: boolean;
 }
@@ -54,23 +54,24 @@ export function tapSpots<X extends Placed<string, string>>(
   // are refused.
   places: undefined extends X["dye"] ? readonly PlaceOf<X>[] : never,
 ): SpotsTapped<X> | null {
-  const taken = things.find((thing) => thing.id === id);
+  const [taken, ...more] = things.filter((thing) => thing.id === id);
   if (taken !== undefined) {
     return {
       things: things.filter((thing) => thing.id !== id),
-      thing: taken,
+      moved: [taken, ...more],
       on: false,
     };
   }
+  const fields = things.map(fieldsOf);
   const place = places.find(
-    (free) => !things.some((thing) => fills(thing, free)),
+    (free) => !fields.some((filled) => fills(filled, free)),
   );
   if (place === undefined) return null;
   // A thing in its own dye in a place is its id beside its place's fields:
   // all an X must have, since PlaceOf<X> holds the rest of it and the
   // places' type refuses an X that must have a dye.
   const thing = { id, ...place } as X;
-  return { things: [...things, thing], thing, on: true };
+  return { things: [...things, thing], moved: [thing], on: true };
 }
 
 /**
@@ -100,12 +101,13 @@ export function shakeOff<X>(things: readonly X[]): ShakenOff<X> | null {
   return { things: [], off: things };
 }
 
-/** Returns whether a thing fills a place: whether each of the place's fields is the thing's too. */
-function fills<X extends Placed<string, string>>(
-  thing: X,
-  place: PlaceOf<X>,
-): boolean {
-  const fields = new Map<string, unknown>(Object.entries(thing));
+/** Returns a thing's fields, by name. */
+function fieldsOf(thing: object): ReadonlyMap<string, unknown> {
+  return new Map<string, unknown>(Object.entries(thing));
+}
+
+/** Returns whether a thing, by its fields, fills a place: whether each of the place's fields is the thing's too. */
+function fills(fields: ReadonlyMap<string, unknown>, place: object): boolean {
   return Object.entries(place).every(
     ([field, value]) => fields.get(field) === value,
   );

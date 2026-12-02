@@ -9,7 +9,7 @@
 // in act_visits.ts, begins, judges and moves on from a visit; and a tap
 // that leaves the house card lets go of the gift Liana told of there.
 
-import { isOneOf, recordOf } from "@fz/core/records";
+import { recordOf } from "@fz/core/records";
 import { type UndoSteps, stepsOf, withStep } from "@fz/core/undo";
 import type { WishTurn } from "@fz/dress-up/rules/wishes";
 import { isBackdropId } from "../catalog/backdrops";
@@ -19,7 +19,7 @@ import type { DyeId } from "../catalog/dyes";
 import type { PatternId } from "../catalog/patterns";
 import { ROOM_IDS, type RoomId } from "../catalog/rooms";
 import type { RoomThingId } from "../catalog/room_things";
-import { WORN_SLOTS } from "../catalog/slots";
+import { isWornSlot } from "../catalog/slots";
 import type { SpotId } from "../catalog/spots";
 import { type ThingId, WARDROBE, type WardrobeId } from "../catalog/wardrobe";
 import type { Decor, House } from "../house/decor";
@@ -233,39 +233,26 @@ function restyle(
   arrived: Look | undefined,
 ): Restyled | null {
   const { owned, keeps } = rules;
+  if (isLocked(tap, owned)) return refused(look, { why: "locked" });
   switch (tap.kind) {
     case "thing":
       return (
-        locked(look, owned, tap.id) ??
-        refusedIfKept(look, WARDROBE[tap.id].slot, keeps) ??
-        wear(look, tap.id)
+        refusedIfKept(look, WARDROBE[tap.id].slot, keeps) ?? wear(look, tap.id)
       );
     case "cut":
-      return (
-        locked(look, owned, `cut:${tap.id}`) ??
-        refusedIfKept(look, "cut", keeps) ??
-        cutFur(look, tap.id)
-      );
+      return refusedIfKept(look, "cut", keeps) ?? cutFur(look, tap.id);
     case "dye":
       return refusedIfKept(look, "dye", keeps) ?? dyeFur(look, tap.id);
     case "pattern":
-      return (
-        locked(look, owned, `pattern:${tap.id}`) ??
-        refusedIfKept(look, "pattern", keeps) ??
-        patternFur(look, tap.id)
-      );
+      return refusedIfKept(look, "pattern", keeps) ?? patternFur(look, tap.id);
     case "charge":
       return refusedIfKept(look, "charge", keeps) ?? chargeFur(look, tap.id);
     case "step":
       return refusedIfKept(look, "charge", keeps) ?? stepCharge(look);
     case "backdrop":
-      return (
-        (isBackdropId(tap.id)
-          ? locked(look, owned, `backdrop:${tap.id}`)
-          : null) ?? standOn(look, tap.id)
-      );
+      return standOn(look, tap.id);
     case "nothing":
-      return isOneOf(open, WORN_SLOTS)
+      return isWornSlot(open)
         ? (refusedIfKept(look, open, keeps) ?? takeOff(look, open))
         : null;
     case "swatch":
@@ -293,13 +280,26 @@ function arrivedOf({ visit }: Game): Look | undefined {
     : undefined;
 }
 
-/** Returns a tile's tap refused, the look as it was, where the player doesn't own the tile, or null where they do. */
-function locked(
-  look: Look,
-  owned: ReadonlySet<WardrobeId>,
-  tile: WardrobeId,
-): Restyled | null {
-  return owned.has(tile) ? null : refused(look, { why: "locked" });
+/** Returns whether a tap is on a tile the player doesn't own yet: a thing's, a cut's, a pattern's or a backdrop's, since a dye, a charge and a room are never locked. */
+export function isLocked(tap: Tap, owned: ReadonlySet<WardrobeId>): boolean {
+  const tile = wardrobeTileOf(tap);
+  return tile !== null && !owned.has(tile);
+}
+
+/** Returns the wardrobe's tile a tap is on, or null for a tap on none. */
+function wardrobeTileOf(tap: Tap): WardrobeId | null {
+  switch (tap.kind) {
+    case "thing":
+      return tap.id;
+    case "cut":
+      return `cut:${tap.id}`;
+    case "pattern":
+      return `pattern:${tap.id}`;
+    case "backdrop":
+      return isBackdropId(tap.id) ? `backdrop:${tap.id}` : null;
+    default:
+      return null;
+  }
 }
 
 /**
@@ -312,24 +312,17 @@ function restyled(
   game: Game,
   { look, change }: Restyled,
   rules: TapRules,
-  undo: Game["undo"] = {
-    ...game.undo,
-    look: withStep(game.undo.look, game.look),
-  },
+  undo?: Game["undo"],
 ): Tapped {
   if (change.kind === "refused") return { game, change };
-  return {
-    game: { ...game, look, undo },
-    change: withWishes(change, rules.turn(game.look, look)),
+  const steps = undo ?? {
+    ...game.undo,
+    look: withStep(game.undo.look, game.look),
   };
-}
-
-/** Returns a change of the look with what it did to the visit's wishes. */
-function withWishes<C extends object>(
-  change: C,
-  wishes: WishTurn,
-): C & { readonly wishes: WishTurn } {
-  return { ...change, wishes };
+  return {
+    game: { ...game, look, undo: steps },
+    change: { ...change, wishes: rules.turn(game.look, look) },
+  };
 }
 
 /** Describes the player in a room, with the part whose shelf is open. */

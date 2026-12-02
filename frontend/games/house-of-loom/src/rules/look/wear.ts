@@ -112,11 +112,9 @@ function slotChange(
 function cling(look: Look, id: ThingId): Restyled {
   const tapped = tapSpots(look.clingers, id, CLING_SPOTS);
   if (tapped === null) return refused(look, { why: "clingersFull" });
-  const { thing, things, on } = tapped;
-  // A tap takes off every one of its kind; tapSpots() names the first.
-  const alike = on ? [] : look.clingers.filter((clung) => clung.id === id);
+  const { moved, things, on } = tapped;
   return {
     look: { ...look, clingers: things },
-    change: { kind: "cling", clingers: [thing, ...alike.slice(1)], on },
+    change: { kind: "cling", clingers: moved, on },
   };
 }

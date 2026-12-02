@@ -53,10 +53,17 @@ export function secondOf(look: Look): DyeId {
 export function dyeSecond(look: Look, dye: DyeId): Restyled | null {
   const was = secondOf(look);
   if (look.pattern === "plain" || was === dye) return null;
-  const change = { kind: "dye", part: "second", was, is: dye } as const;
-  if (dye !== SECOND_DYE) return { look: { ...look, second: dye }, change };
+  return {
+    look: withSecond(look, dye),
+    change: { kind: "dye", part: "second", was, is: dye },
+  };
+}
+
+/** Returns a look with its pattern's second dye, left out where it is Cotton white. */
+export function withSecond(look: Look, dye: DyeId): Look {
+  if (dye !== SECOND_DYE) return { ...look, second: dye };
   const { second: _given, ...ungiven } = look;
-  return { look: ungiven, change };
+  return ungiven;
 }
 
 /** Returns a look with its fur at a charge, as a charge's tile puts it, or null where it is at that charge already. */

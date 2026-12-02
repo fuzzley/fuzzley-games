@@ -11,7 +11,6 @@
 import { isRecord } from "@fz/core/json";
 import { isOneOf } from "@fz/core/records";
 import { isRoomId } from "../catalog/rooms";
-import { SLOT_IDS } from "../catalog/slots";
 import { isSpotId } from "../catalog/spots";
 import type { House } from "../house/decor";
 import { readHouse } from "../house/saved_house";
@@ -20,9 +19,9 @@ import { readLook } from "../look/saved_look";
 import { readInPlay } from "../visits/saved_progress";
 import { gameBegun } from "./act";
 import {
-  FUR_PARTS,
   type Game,
   type InPlay,
+  PARTS,
   type Part,
   type Place,
   type Progress,
@@ -82,9 +81,7 @@ function readPlace(value: unknown): Place | null {
   }
 }
 
-/** Returns whether a value names a part of the dressing room's shelves: one of the fur's, or a slot but the fur. */
+/** Returns whether a value names a part of the dressing room's shelves. */
 function isPart(value: unknown): value is Part {
-  return (
-    isOneOf(value, FUR_PARTS) || (value !== "fur" && isOneOf(value, SLOT_IDS))
-  );
+  return isOneOf(value, PARTS);
 }

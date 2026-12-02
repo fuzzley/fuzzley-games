@@ -6,7 +6,7 @@
 // a backdrop's name is on its tile, ringed.
 
 import { isBackdropId } from "../../rules/catalog/backdrops";
-import { CHARGES, CHARGE_WORDS } from "../../rules/catalog/charges";
+import { chargeWordsOf } from "../../rules/catalog/charges";
 import { CUTS } from "../../rules/catalog/cuts";
 import { DYE_NAMES, type DyeId } from "../../rules/catalog/dyes";
 import { PATTERNS } from "../../rules/catalog/patterns";
@@ -81,7 +81,7 @@ export function shelfWords(part: Part, look: Look): ShelfWords {
     case "charge":
       return {
         ...said,
-        line: `${CHARGE_WORDS[CHARGES[look.charge]].line} Hold the fuzzball to charge its fur.`,
+        line: `${chargeWordsOf(look.charge).line} Hold the fuzzball to charge its fur.`,
       };
     case "backdrop":
       return isBackdropId(look.backdrop)

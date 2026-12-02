@@ -6,12 +6,11 @@
 // here too, so a look read back is written as the rules write it.
 
 import { isRecord } from "@fz/core/json";
-import { isBackdropId } from "../catalog/backdrops";
+import { withDye } from "@fz/dress-up/rules/slots";
 import { isCharge } from "../catalog/charges";
 import { isCutId } from "../catalog/cuts";
 import { isDyeId } from "../catalog/dyes";
 import { isPatternId } from "../catalog/patterns";
-import { isRoomId } from "../catalog/rooms";
 import type { WornSlot } from "../catalog/slots";
 import { WARDROBE, isThingId } from "../catalog/wardrobe";
 import { SECOND_DYE } from "./fur";
@@ -20,8 +19,8 @@ import {
   CLING_SPOTS,
   type Clung,
   type Look,
-  type Setting,
   type Worn,
+  isSetting,
 } from "./look";
 
 /**
@@ -45,16 +44,6 @@ export function readLook(value: unknown): Look | null {
     clingers: clingersOf(value["clingers"]),
     backdrop: isSetting(backdrop) ? backdrop : BARE.backdrop,
   };
-}
-
-/** Returns whether a value names where a look stands: a backdrop, or a room of the house as `room:<id>`. */
-function isSetting(value: unknown): value is Setting {
-  return (
-    isBackdropId(value) ||
-    (typeof value === "string" &&
-      value.startsWith("room:") &&
-      isRoomId(value.slice("room:".length)))
-  );
 }
 
 /** Returns a slot's thing read back, as a record to spread into a look, or none where it can't be trusted. */
@@ -99,5 +88,6 @@ function clungOf(value: unknown): Clung | null {
 function thingOf(stored: Readonly<Record<string, unknown>>): Worn | null {
   const { id, dye } = stored;
   if (!isThingId(id)) return null;
-  return isDyeId(dye) && dye !== WARDROBE[id].dye ? { id, dye } : { id };
+  const worn: Worn = { id };
+  return isDyeId(dye) ? withDye(worn, dye, WARDROBE) : worn;
 }

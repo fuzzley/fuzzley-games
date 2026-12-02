@@ -48,3 +48,8 @@ export type Charge = (typeof CHARGE_LEVELS)[number];
 export function isCharge(value: unknown): value is Charge {
   return isOneOf(value, CHARGE_LEVELS);
 }
+
+/** Returns the words a player reads of a look's charge. */
+export function chargeWordsOf(charge: Charge): ChargeWords {
+  return CHARGE_WORDS[CHARGES[charge]];
+}

@@ -5,7 +5,7 @@
 import type { UndoSteps } from "@fz/core/undo";
 import type { Stars } from "@fz/dress-up/rules/wishes";
 import type { RoomId } from "../catalog/rooms";
-import type { SlotId } from "../catalog/slots";
+import { SLOT_IDS, type SlotId } from "../catalog/slots";
 import type { SpotId } from "../catalog/spots";
 import type { Decor, House } from "../house/decor";
 import type { Look } from "../look/look";
@@ -24,6 +24,12 @@ export type FurPart = (typeof FUR_PARTS)[number];
 
 /** A part of the dressing room's shelves: one of the fur's, or any other slot. */
 export type Part = FurPart | Exclude<SlotId, "fur">;
+
+/** Every part of the dressing room's shelves: the fur's, then every other slot, in the order the shelves take them. */
+export const PARTS: readonly Part[] = [
+  ...FUR_PARTS,
+  ...SLOT_IDS.filter((slot) => slot !== "fur"),
+];
 
 /**
  * Describes where the player is, and in the dressing room or a room, the

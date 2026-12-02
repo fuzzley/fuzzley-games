@@ -1,17 +1,10 @@
 import type { ShelfTile } from "@fz/dress-up/app/shelf";
 import { START } from "../../rules/catalog/start";
 import type { WardrobeId } from "../../rules/catalog/wardrobe";
-import { FUR_PARTS, type Part } from "../../rules/game/game";
-import { SLOT_IDS } from "../../rules/catalog/slots";
+import { PARTS, type Part } from "../../rules/game/game";
 import type { Look } from "../../rules/look/look";
 import { lookOf } from "../../testing/looks";
 import { type ShelfOf, type TileId, tapOf, tilesOf } from "./shelf_tiles";
-
-/** Every part of the dressing room's shelves. */
-const PARTS: readonly Part[] = [
-  ...FUR_PARTS,
-  ...SLOT_IDS.filter((slot) => slot !== "fur"),
-];
 
 /** What a game owns as it starts. */
 const STARTING: ReadonlySet<WardrobeId> = new Set(START.things);

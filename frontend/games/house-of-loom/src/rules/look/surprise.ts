@@ -14,7 +14,7 @@ import { type PatternId, isPatternId } from "../catalog/patterns";
 import { WORN_SLOTS } from "../catalog/slots";
 import { WARDROBE, type WardrobeId, isThingId } from "../catalog/wardrobe";
 import type { Kept } from "../visits/visit";
-import { SECOND_DYE } from "./fur";
+import { withSecond } from "./fur";
 import { CLING_SPOTS, type Look } from "./look";
 import type { Restyled } from "./restyled";
 import { WORN_RULES } from "./wear";
@@ -110,14 +110,7 @@ function rollFur(
       : drawFrom(idsOwned(owned, "pattern", isPatternId), random);
   const second = drawFrom(DYE_IDS, random);
   const charge = drawFrom(CHARGE_LEVELS, random);
-  return {
-    ...rest,
-    cut,
-    dye,
-    pattern,
-    ...(second === SECOND_DYE ? {} : { second }),
-    charge,
-  };
+  return withSecond({ ...rest, cut, dye, pattern, charge }, second);
 }
 
 /** Returns the ids of the tiles of a kind owned, such as the cuts, in the order owned. */
