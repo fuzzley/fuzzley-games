@@ -4,8 +4,8 @@
  * dressed fuzzball they both show. `check-layout.mjs` checks the layout over
  * it, and `capture-screenshots.mjs` shows it. The layout check alone checks
  * the parlor (`IN_PARLOR`), the house card (`AT_HOUSE`), a request in play
- * (`IN_REQUEST`) and its result (`BEANIE_ON`), and the front door's card
- * (`AT_FRONT_DOOR`) too.
+ * (`IN_REQUEST`) and its result (`BEANIE_ON`), the front door's card
+ * (`AT_FRONT_DOOR`) and a guest in its room (`IN_GUEST`) too.
  */
 import { join } from "node:path";
 import { importThroughVite } from "@fz/dev/script";
@@ -13,14 +13,15 @@ import { importThroughVite } from "@fz/dev/script";
 /**
  * A game the scripts keep for a page to take up, as `keptGame()` in
  * `src/testing/kept_game.ts` takes one: how many requests the player has
- * granted in full, from the first, and each tap played since the game
- * began, as the rules write a tap.
+ * granted in full, from the first, and how many guests, none where left
+ * out, and each tap played since the game began, as the rules write a tap.
  *
  * `tools/stored_game.spec.ts` holds the game's `keptGame()` to it, and
  * `DRESSED` to the rules' taps.
  *
  * @typedef {object} KeptGame
  * @property {number} granted
+ * @property {number} [grantedGuests]
  * @property {readonly object[]} taps
  */
 
@@ -139,6 +140,32 @@ export const BEANIE_ON = /** @type {const} */ ({
 export const AT_FRONT_DOOR = /** @type {const} */ ({
   granted: 13,
   taps: [{ kind: "house" }, { kind: "frontDoor" }],
+});
+
+/**
+ * A game with the design's guest 4, "Stargazer", staying in the guest
+ * room, as the `guest-wide-dark` mock has it but in blue: starry walls, a
+ * moon window, a star mobile and a star rug, the walls and the rug dyed
+ * blue to match, so all 3 of its wishes are granted, and the rug's shelf
+ * open with its swatches; a room with its spots' buttons under the top
+ * panel's 3 chips and Done. The mock's walls and rug are violet, the
+ * guest's own fur, which the layout check would take for the fuzzball's.
+ * The player has granted the first 3 guests, so it is open.
+ */
+export const IN_GUEST = /** @type {const} */ ({
+  granted: 0,
+  grantedGuests: 3,
+  taps: [
+    { kind: "visit", visit: "guest:stargazer" },
+    { kind: "roomThing", id: "starsWall" },
+    { kind: "spotShelf", spot: "walls" },
+    { kind: "swatch", dye: "blue" },
+    { kind: "roomThing", id: "moonWindow" },
+    { kind: "roomThing", id: "starMobile" },
+    { kind: "roomThing", id: "starRug" },
+    { kind: "spotShelf", spot: "rug" },
+    { kind: "swatch", dye: "blue" },
+  ],
 });
 
 /**

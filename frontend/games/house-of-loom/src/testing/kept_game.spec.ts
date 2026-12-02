@@ -2,6 +2,7 @@ import { isRecord } from "@fz/core/json";
 import { gameBegun } from "../rules/game/act";
 import { readSavedGame, SAVED_GAME_VERSION } from "../rules/game/saved_game";
 import { NEW_HOUSE } from "../rules/house/new_house";
+import { GUESTS } from "../rules/visits/guests";
 import { NO_PROGRESS } from "../rules/visits/progress";
 import { REQUESTS } from "../rules/visits/requests";
 import { PROGRESS_VERSION, readProgress } from "../rules/visits/saved_progress";
@@ -35,6 +36,16 @@ describe("keptGame", () => {
     }).toEqual({
       version: PROGRESS_VERSION,
       stars: { "request:first-customer": 3, "request:beach-day": 3 },
+    });
+  });
+
+  it("keeps the progress of the guests granted, from the first, each at 3 stars, beside the requests', as the shell reads it back", () => {
+    const { progress } = keptGame({ granted: 1, grantedGuests: 2, taps: [] });
+
+    expect(readProgress(asStored(progress)).stars).toEqual({
+      "request:first-customer": 3,
+      "guest:first-guest": 3,
+      "guest:tea-for-two": 3,
     });
   });
 
@@ -84,6 +95,28 @@ describe("keptGame", () => {
 
     expect(Object.keys(progress.stars)).toEqual(
       REQUESTS.map(({ data }) => keyOf(data)),
+    );
+  });
+
+  it("grants every guest the game has", () => {
+    const { progress } = keptGame({
+      granted: 0,
+      grantedGuests: GUESTS.length,
+      taps: [],
+    });
+
+    expect(Object.keys(progress.stars)).toEqual(
+      GUESTS.map(({ data }) => keyOf(data)),
+    );
+  });
+
+  it("throws for more guests granted than the game has", () => {
+    const more = GUESTS.length + 1;
+
+    expect(() =>
+      keptGame({ granted: 0, grantedGuests: more, taps: [] }),
+    ).toThrow(
+      `The game has ${String(GUESTS.length)} guests, not ${String(more)} to grant.`,
     );
   });
 

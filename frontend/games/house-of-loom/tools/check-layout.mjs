@@ -31,9 +31,11 @@
  * spot's button on the stage; the house card open (`AT_HOUSE`), whole in
  * the window, each place's tile whole on it and its name not cut short; a
  * request in play (`IN_REQUEST`), Done whole on the top panel; its result,
- * Done pressed (`BEANIE_ON`), the sheet whole in the window; and the front
+ * Done pressed (`BEANIE_ON`), the sheet whole in the window; the front
  * door's card (`AT_FRONT_DOOR`), whole in the window, each visit's tile 44
- * CSS px tall and 24 across, as 9 in a row leave on the smallest phone.
+ * CSS px tall and 24 across, as 9 in a row leave on the smallest phone;
+ * and a guest staying in the guest room (`IN_GUEST`), each spot's button
+ * on the stage and Done whole on the top panel over its 3 wishes.
  *
  * It prints what is wrong and fails, or says the layout holds.
  */
@@ -54,6 +56,7 @@ import {
   AT_HOUSE,
   BEANIE_ON,
   DRESSED,
+  IN_GUEST,
   IN_PARLOR,
   IN_REQUEST,
   loadKeptGame,
@@ -624,8 +627,9 @@ function namedFor(problems, pass) {
 /**
  * Checks the layout at each shape and turn as a new player's game begins,
  * and beside them again over the dressed fuzzball kept, in the parlor, at
- * the house card, with a request in play, at its result and at the front
- * door, and returns what is wrong, each later pass's shapes named for it.
+ * the house card, with a request in play, at its result, at the front
+ * door and with a guest in its room, and returns what is wrong, each later
+ * pass's shapes named for it.
  * It keeps the game first, so one that can't be kept fails the check
  * before Chrome opens a page.
  *
@@ -641,6 +645,7 @@ async function checkEach(devtools, url) {
   const inRequest = storedGame(keep, IN_REQUEST);
   const beanieOn = storedGame(keep, BEANIE_ON);
   const atFrontDoor = storedGame(keep, AT_FRONT_DOOR);
+  const inGuest = storedGame(keep, IN_GUEST);
   /**
    * Returns the check of a page that takes up what storage keeps.
    *
@@ -676,8 +681,10 @@ async function checkEach(devtools, url) {
         checkTurns(devtools, check, LAYOUT_TURNS),
       ])
     ).flat();
-  const [begun, kept, room, house, request, result, door] = await whenAllSettle(
-    [
+  /** What the page shows once a visit in play is said on the top panel, with Done, and the stage has drawn. */
+  const visitShown = `body:has(${PHASER_CANVAS_READY}):has(app-panel .side .fz-button)`;
+  const [begun, kept, room, house, request, result, door, guest] =
+    await whenAllSettle([
       everywhere(takingUp({}, hats)),
       everywhere(takingUp(dressed, { tab: "Clingers", swatches: true })),
       everywhere(takingUp(inParlor, { tab: "Furniture", swatches: true })),
@@ -688,13 +695,7 @@ async function checkEach(devtools, url) {
           `body:has(${PHASER_CANVAS_READY}):has(${HOUSE_CARD_OPEN} .place)`,
         ),
       ),
-      everywhere(
-        takingUp(
-          inRequest,
-          hats,
-          `body:has(${PHASER_CANVAS_READY}):has(app-panel .side .fz-button)`,
-        ),
-      ),
+      everywhere(takingUp(inRequest, hats, visitShown)),
       everywhere(
         takingUp(
           beanieOn,
@@ -710,8 +711,8 @@ async function checkEach(devtools, url) {
           `body:has(${PHASER_CANVAS_READY}):has(${FRONT_DOOR_OPEN} .visit)`,
         ),
       ),
-    ],
-  );
+      everywhere(takingUp(inGuest, { tab: "Rug", swatches: true }, visitShown)),
+    ]);
   return [
     ...begun,
     ...namedFor(kept, "dressed"),
@@ -720,6 +721,7 @@ async function checkEach(devtools, url) {
     ...namedFor(request, "with a request in play"),
     ...namedFor(result, "at the request's result"),
     ...namedFor(door, "at the front door"),
+    ...namedFor(guest, "with a guest in its room"),
   ];
 }
 
@@ -727,7 +729,7 @@ async function checkEach(devtools, url) {
  * What checks the layout: the stage, the fuzzball's button and the
  * shelves at each shape and turn, as a new player's game begins, over a
  * dressed fuzzball kept, in the parlor, at the house card, with a request
- * in play, at its result and at the front door.
+ * in play, at its result, at the front door and with a guest in its room.
  *
  * @type {LayoutScript}
  */
@@ -735,7 +737,7 @@ const LAYOUT_SCRIPT = {
   game: "Liana's House of Loom",
   root: ROOT,
   check: checkEach,
-  holds: `at each shape and turn, as a game begins, dressed, in the parlor, at the house card, with a request in play, at its result and at the front door: ${[...LAYOUT_SHAPES, ...LAYOUT_TURNS].map(({ name }) => name).join(", ")}`,
+  holds: `at each shape and turn, as a game begins, dressed, in the parlor, at the house card, with a request in play, at its result, at the front door and with a guest in its room: ${[...LAYOUT_SHAPES, ...LAYOUT_TURNS].map(({ name }) => name).join(", ")}`,
 };
 
 /**

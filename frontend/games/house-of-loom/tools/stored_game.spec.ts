@@ -1,6 +1,8 @@
 import { isRecord } from "@fz/core/json";
 import { THING_IDS, WARDROBE } from "../src/rules/catalog/wardrobe";
+import { visiting } from "../src/rules/game/act_visits";
 import { readSavedGame } from "../src/rules/game/saved_game";
+import { GUEST_ROOM } from "../src/rules/house/guest_room";
 import { NEW_HOUSE } from "../src/rules/house/new_house";
 import { ownedTiles } from "../src/rules/visits/gifts";
 import { readProgress } from "../src/rules/visits/saved_progress";
@@ -11,6 +13,7 @@ import {
   AT_HOUSE,
   BEANIE_ON,
   DRESSED,
+  IN_GUEST,
   IN_PARLOR,
   IN_REQUEST,
   PROGRESS_KEY,
@@ -151,5 +154,24 @@ describe("AT_FRONT_DOOR", () => {
       kind: "frontDoor",
       over: { kind: "dressingRoom", part: "hat" },
     });
+  });
+});
+
+describe("IN_GUEST", () => {
+  it("has guest 4 in play in the guest room, the rug's shelf open", () => {
+    const { place, visit } = takenUp(IN_GUEST);
+
+    expect({ place, visit: visit?.visit }).toEqual({
+      place: { kind: "room", room: GUEST_ROOM, part: "rug" },
+      visit: "guest:stargazer",
+    });
+  });
+
+  it("grants all 3 of its wishes, as the guest-wide-dark mock has them", () => {
+    expect(visiting(takenUp(IN_GUEST))?.judged.granted).toEqual([
+      true,
+      true,
+      true,
+    ]);
   });
 });
