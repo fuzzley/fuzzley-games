@@ -9,7 +9,7 @@ import type { VisitKey } from "../../rules/visits/visit";
 import { GameService } from "../play/game.service";
 import { StagePaletteService } from "../play/stage_palette.service";
 import { ViewKitService } from "../play/view_kit.service";
-import { requestSets } from "./front_door_sets";
+import { guestSet, requestSets } from "./front_door_sets";
 
 /** What the front door's buttons do: go to the dressing room, or go back where the player came from. */
 type FrontDoorAction = Extract<HouseTap["kind"], "dressingRoom" | "close">;
@@ -26,14 +26,16 @@ const DOOR_DYE: DyeId = "teal";
 /**
  * Shows the front door's card (`<fz-visits-card>`, C13) while the player is
  * at the front door: "At the front door" under "36 requests and 6 guests",
- * each set of requests a row, numbered 1 to 36 through the sets, each
- * request's tile its stars, locked until the one before it has a star,
- * the request in play marked; and its buttons, Dressing room and Close.
- * It is sewn in the door's teal.
+ * each set of requests a row, numbered 1 to 36 through the sets, then the
+ * house guests' row, numbered 1 to 6; each visit's tile its stars, locked
+ * until the one before it in its list has a star, the visit in play
+ * marked; and its buttons, Dressing room and Close. It is sewn in the
+ * door's teal.
  *
- * An open request chosen begins it; Dressing room goes to the dressing
- * room, ending any visit in play; Close, Esc and a click beside the card
- * go back where the player came from.
+ * An open visit chosen begins it, a request in the dressing room and a
+ * guest in the guest room, stripped for it; Dressing room goes to the
+ * dressing room, ending any visit in play; Close, Esc and a click beside
+ * the card go back where the player came from.
  */
 @Component({
   selector: "app-front-door",
@@ -60,8 +62,11 @@ export class FrontDoorComponent {
   /** The stars each visit has given, which change only as a visit gives one. */
   private readonly stars = computed(() => this.game.game().progress.stars);
 
-  /** Each set of requests, as the card lists it. */
-  protected readonly sets = computed(() => requestSets(this.stars()));
+  /** Each set of requests, then the house guests, as the card lists them. */
+  protected readonly sets = computed(() => {
+    const stars = this.stars();
+    return [...requestSets(stars), guestSet(stars)];
+  });
 
   /** The visit in play, by its key, or null for none. */
   protected readonly current = computed(
@@ -76,7 +81,7 @@ export class FrontDoorComponent {
     return cssHex(kit.threadOf(palette, palette.dyes[DOOR_DYE]).stitch);
   });
 
-  /** Begins a request chosen. */
+  /** Begins a visit chosen. */
   protected choose(visit: VisitKey): void {
     this.game.play({ kind: "visit", visit });
   }

@@ -48,7 +48,7 @@ describe("HelpComponent", () => {
     ).toEqual([
       "Tap a thing to put it on. Tap it again, or tap Nothing, to take it off.",
       "Hold the fuzzball to charge its fur. Let go when you like what you see.",
-      "A request has 3 wishes. Each wish you grant earns a star. Tap Done when you're happy.",
+      "A request or a guest has 3 wishes. Each wish you grant earns a star. Tap Done when you're happy.",
     ]);
   });
 

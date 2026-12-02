@@ -60,7 +60,7 @@ async function renderSheets(
   return { game: service };
 }
 
-/** Begins a request, and lets the page hear of it. */
+/** Begins a visit, and lets the page hear of it. */
 function begin(game: GameService, visit: VisitKey): void {
   game.play({ kind: "visit", visit });
   TestBed.tick();
@@ -183,6 +183,19 @@ describe("VisitArrivalSheetComponent, as a visit arrives", () => {
         name: lookWords(photoIn("request:like-my-cousin")),
       }),
     ).toHaveAttribute("src", expect.stringMatching(/^data:image\/svg/u));
+  });
+
+  it("raises a guest's sheet: its line, name, words and wishes, keeping nothing", async () => {
+    const { game } = await renderSheets();
+
+    begin(game, "guest:first-guest");
+    pass(risesMs(game));
+
+    const sheet = shownArrival("First guest");
+    expect(within(sheet).getByText("Guest 1")).toBeVisible();
+    expect(sheet).toHaveAccessibleDescription(
+      "I'm staying the night. A bed, a rug, and a window to look out of. That's all I ask. A bed, not granted A rug, not granted A window, not granted",
+    );
   });
 
   it.each([

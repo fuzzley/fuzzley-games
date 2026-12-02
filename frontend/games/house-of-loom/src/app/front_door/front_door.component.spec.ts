@@ -5,7 +5,9 @@ import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { gameBegun } from "../../rules/game/act";
 import type { Game, ShelfPlace } from "../../rules/game/game";
+import { GUEST_ROOM } from "../../rules/house/guest_room";
 import { NEW_HOUSE } from "../../rules/house/new_house";
+import { ROOMS } from "../../rules/catalog/rooms";
 import { BARE } from "../../rules/look/look";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
@@ -20,6 +22,12 @@ const PARLOR: ShelfPlace = { kind: "room", room: "parlor", part: "rug" };
 /** The first request, in play, as it arrived. */
 const FIRST_IN_PLAY = {
   visit: "request:first-customer",
+  arrived: BARE,
+} as const satisfies Game["visit"];
+
+/** The first guest, in play, as it arrived. */
+const FIRST_GUEST_IN_PLAY = {
+  visit: "guest:first-guest",
   arrived: BARE,
 } as const satisfies Game["visit"];
 
@@ -130,6 +138,94 @@ describe("FrontDoorComponent", () => {
       "dressingRoom",
       "request:first-customer",
     ]);
+  });
+
+  it("lists the house guests under the 4 sets of requests", async () => {
+    await renderDoor();
+
+    expect(
+      within(card())
+        .getAllByRole("heading", { level: 3 })
+        .map((heading) => heading.textContent),
+    ).toEqual([
+      "Opening day",
+      "Static",
+      "Picky customers",
+      "The Fuzz Ball",
+      "House guests",
+    ]);
+  });
+
+  it("notes the stars the house guests have given", async () => {
+    await renderDoor({
+      progress: { stars: { "guest:first-guest": 2 }, woven: undefined },
+    });
+
+    expect(
+      within(
+        within(card()).getByRole("region", { name: "House guests" }),
+      ).getByText(/of 18 stars$/u),
+    ).toHaveTextContent("2 of 18 stars");
+  });
+
+  it("offers the guests open, each by its number and stars, the rest locked", async () => {
+    await renderDoor({
+      progress: { stars: { "guest:first-guest": 1 }, woven: undefined },
+    });
+
+    expect([
+      button("Guest 1, 1 of 3 stars"),
+      button("Guest 2, 0 of 3 stars"),
+      button("Guest 3, locked"),
+    ]).toEqual([
+      expect.not.objectContaining({ ariaDisabled: "true" }),
+      expect.not.objectContaining({ ariaDisabled: "true" }),
+      expect.objectContaining({ ariaDisabled: "true" }),
+    ]);
+  });
+
+  it("marks the guest in play", async () => {
+    await renderDoor({ visit: FIRST_GUEST_IN_PLAY });
+
+    expect(button("Guest 1, 0 of 3 stars")).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+  });
+
+  it("begins a guest chosen in the guest room, the furniture's shelf open", async () => {
+    const { game, settle } = await renderDoor();
+
+    await userEvent.click(button("Guest 1, 0 of 3 stars"));
+    await settle();
+
+    expect([game.game().place, game.game().visit?.visit]).toEqual([
+      { kind: "room", room: GUEST_ROOM, part: "big" },
+      "guest:first-guest",
+    ]);
+  });
+
+  it("strips the guest room to its walls and floor for a guest chosen", async () => {
+    const { game, settle } = await renderDoor({
+      house: {
+        ...NEW_HOUSE,
+        [GUEST_ROOM]: { ...ROOMS[GUEST_ROOM].decor, big: { id: "bed" } },
+      },
+    });
+
+    await userEvent.click(button("Guest 1, 0 of 3 stars"));
+    await settle();
+
+    expect(game.game().house[GUEST_ROOM]).toEqual(ROOMS[GUEST_ROOM].decor);
+  });
+
+  it("has the stage play the guest hopping in", async () => {
+    const { game, settle } = await renderDoor();
+
+    await userEvent.click(button("Guest 1, 0 of 3 stars"));
+    await settle();
+
+    expect(game.lastPlayed()?.moment?.arrivalMs).toEqual(expect.any(Number));
   });
 
   it("begins nothing at a locked request", async () => {

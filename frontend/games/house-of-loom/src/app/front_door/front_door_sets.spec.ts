@@ -1,4 +1,4 @@
-import { requestSets } from "./front_door_sets";
+import { guestSet, requestSets } from "./front_door_sets";
 
 describe("requestSets", () => {
   it("lists the 4 sets of requests by name, in the order they are played", () => {
@@ -59,6 +59,52 @@ describe("requestSets", () => {
       [1, 1],
       [2, 1],
       [3, 0],
+    ]);
+  });
+});
+
+describe("guestSet", () => {
+  it("lists the house guests, numbered 1 to 6", () => {
+    const set = guestSet({});
+
+    expect([set.name, set.visits.map((visit) => visit.number)]).toEqual([
+      "House guests",
+      [1, 2, 3, 4, 5, 6],
+    ]);
+  });
+
+  it("reads each guest by the word for one, keyed as the game keeps it", () => {
+    const set = guestSet({});
+
+    expect([set.visitWord, set.visits[0]?.id]).toEqual([
+      "Guest",
+      "guest:first-guest",
+    ]);
+  });
+
+  it("notes the stars the guests have given of the most they can, apart from the requests'", () => {
+    const set = guestSet({
+      "request:first-customer": 3,
+      "guest:first-guest": 2,
+      "guest:tea-for-two": 1,
+    });
+
+    expect(set.note).toBe("3 of 18 stars");
+  });
+
+  it("opens the first guest, and each after one with a star", () => {
+    const set = guestSet({
+      "request:first-customer": 1,
+      "guest:first-guest": 2,
+    });
+
+    expect(
+      set.visits
+        .filter((visit) => visit.open)
+        .map((visit) => [visit.number, visit.stars]),
+    ).toEqual([
+      [1, 2],
+      [2, 0],
     ]);
   });
 });
