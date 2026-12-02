@@ -1,7 +1,7 @@
 // The view's parts the shell plays the game with: the moments a tap plays
 // as, at the design's feel, the stage's colors and the wardrobe's drawings
 // the scene draws it in, the felt's masks and the colors it is sewn and
-// padded in, and Liana's mark.
+// padded in, Liana's mark, and the shelves' tiles' pictures.
 // The shell loads this file with import(), and takes it by type alone
 // elsewhere, so only a chunk of its own carries the moments' and the art's
 // code, as the art's module is the shelf's pictures' and the scene's.
@@ -21,6 +21,7 @@ import { paddingOf, threadOf, weaveInkOf } from "../../view/colors/thread";
 import { stillMoment } from "../../view/moment/build";
 import { FEEL } from "../../view/moment/feel";
 import { momentOf } from "../../view/moment/moment_of";
+import { tileKey, tilePicture } from "../../view/tiles/tile_pictures";
 import { cssImageOf, imageOf } from "./image_of";
 
 /** Liana's mark in each mode as an image's address, written once, as the bar shows it. */
@@ -44,6 +45,12 @@ const FELT_MASKS = {
   tuck: TUCK,
 } as const;
 
+/** Returns a tile's picture as an image's address, `svgOf()` of the view's drawing, or null for a room's while the house's drawings load. */
+function tileImageOf(...drawn: Parameters<typeof tilePicture>): string | null {
+  const picture = tilePicture(...drawn);
+  return picture === null ? null : imageOf(picture);
+}
+
 /** The view's parts the shell plays the game with. */
 export const VIEW_KIT = {
   FEEL,
@@ -56,6 +63,8 @@ export const VIEW_KIT = {
   stagePalette,
   stillMoment,
   threadOf,
+  tileImageOf,
+  tileKey,
   weaveInkOf,
 } as const;
 

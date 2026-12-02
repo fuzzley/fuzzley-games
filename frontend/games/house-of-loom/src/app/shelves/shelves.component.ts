@@ -17,6 +17,7 @@ import type { Part, Place } from "../../rules/game/game";
 import { ownedTiles } from "../../rules/visits/gifts";
 import type { At } from "../../view/moment/moment";
 import { GameService } from "../play/game.service";
+import { TilePicturesService } from "../pictures/tile_pictures.service";
 import { TILE_GAP, pageRoomOf } from "./page_room";
 import { SHELF_TABS } from "./shelf_tabs";
 import { type TileId, tapOf, tilesOf } from "./shelf_tiles";
@@ -47,8 +48,8 @@ function partOf(place: Place): Part {
 
 /**
  * Shows the dressing room's shelves (`<fz-shelf>`): the 7 tabs, the open
- * one's parts, and the open part's tiles a page at a time, each worn or
- * locked as the game has it, as many to a page as the room the page gives
+ * one's parts, and the open part's tiles a page at a time, each a picture
+ * of its thing, worn or locked as the game has it, as many to a page as the room the page gives
  * them fits, in the columns its `--least-columns` asks for at the fewest;
  * and over the tiles, what the shelf has on, or the part's line, and Shake
  * off on the clingers' shelf.
@@ -104,8 +105,8 @@ export class ShelvesComponent {
   /** The room a page has for its tiles, as the shelf was last measured. */
   protected readonly room = signal<PageRoom>(PHONE_ROOM);
 
-  /** Returns no tile's picture, until they are drawn. */
-  protected readonly pictureOf = (_id: TileId): string | undefined => undefined;
+  /** Returns a tile's picture, made the first time its page shows, and kept. */
+  protected readonly pictureOf = inject(TilePicturesService).pictureOf;
 
   /** The middle of the last button pressed in the shelf, on the page, which a thing put on flies from. */
   private pressedAt: readonly [x: number, y: number] | null = null;

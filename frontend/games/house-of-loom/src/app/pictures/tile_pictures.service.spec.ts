@@ -1,0 +1,105 @@
+import { TestBed } from "@angular/core/testing";
+import { paintRoles } from "@fz/style/testing";
+import type { Game } from "../../rules/game/game";
+import { lookOf } from "../../testing/looks";
+import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
+import type { ArtPalette } from "../../view/art/art_palette";
+import { STAGE_ROLES } from "../../view/colors/palette";
+import { tilePicture } from "../../view/tiles/tile_pictures";
+import { imageOf } from "../play/image_of";
+import { GameService } from "../play/game.service";
+import { StagePaletteService } from "../play/stage_palette.service";
+import { VIEW_KIT } from "../play/view_kit";
+import { ViewKitService } from "../play/view_kit.service";
+import { LOAD_VIEW_KIT } from "../tokens";
+import { HOUSE_ART } from "./house_art";
+import { HouseArtService } from "./house_art.service";
+import { TilePicturesService } from "./tile_pictures.service";
+
+/** Describes the service, and the game whose look its pictures show. */
+interface Pictures {
+  readonly pictures: TilePicturesService;
+  readonly game: GameService;
+}
+
+/** Returns the service on a page painted in a dark palette, the view's parts arrived unless they're still loading, and the game's look given. */
+async function picturesOf(
+  game: Partial<Game> = {},
+  kit: "arrived" | "loading" = "arrived",
+): Promise<Pictures> {
+  paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
+  if (kit === "loading") {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: LOAD_VIEW_KIT, useValue: () => new Promise(() => null) },
+      ],
+    });
+  } else {
+    await TestBed.inject(ViewKitService).arrived;
+  }
+  const service = TestBed.inject(GameService);
+  service.takeUp({ ...service.game(), ...game });
+  return { pictures: TestBed.inject(TilePicturesService), game: service };
+}
+
+/** Returns the stage's palette in the page's colors. */
+function palette(): ArtPalette {
+  return TestBed.inject(StagePaletteService).paletteOf(VIEW_KIT)();
+}
+
+describe("TilePicturesService", () => {
+  it("shows no picture while the view's parts load", async () => {
+    const { pictures } = await picturesOf({}, "loading");
+
+    expect(pictures.pictureOf("crown")).toBeUndefined();
+  });
+
+  it("shows a tile's picture as the view draws it, in the palette in use", async () => {
+    const { pictures, game } = await picturesOf();
+    const { look, house } = game.game();
+
+    const shown = pictures.pictureOf("cut:curly");
+
+    const drawn = tilePicture(
+      { kind: "cut", id: "curly" },
+      { look, house },
+      palette(),
+      undefined,
+    );
+    expect(shown).toBe(drawn && imageOf(drawn));
+  });
+
+  it("keeps a picture once made, for the next time its page shows", async () => {
+    const { pictures } = await picturesOf();
+    const first = pictures.pictureOf("crown");
+    const kit = vi.spyOn(VIEW_KIT, "tileImageOf");
+
+    const again = pictures.pictureOf("crown");
+
+    expect([again, kit.mock.calls.length]).toEqual([first, 0]);
+  });
+
+  it("makes a fur's tile again as the look's fur changes", async () => {
+    const { pictures, game } = await picturesOf();
+    const blue = pictures.pictureOf("cut:curly");
+
+    game.takeUp({ ...game.game(), look: lookOf({ dye: "gold" }) });
+
+    expect(pictures.pictureOf("cut:curly")).not.toBe(blue);
+  });
+
+  it("shows a room's tile once the house's drawings, which it asks for, arrive", async () => {
+    const { pictures } = await picturesOf();
+    const house = TestBed.inject(HouseArtService);
+    const before = pictures.pictureOf("room:bath");
+
+    await vi.waitFor(() => {
+      expect(house.art()).toBe(HOUSE_ART);
+    });
+
+    expect([before, pictures.pictureOf("room:bath")]).toEqual([
+      undefined,
+      expect.stringMatching(/^data:image\/svg\+xml,/),
+    ]);
+  });
+});

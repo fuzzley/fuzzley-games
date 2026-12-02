@@ -20,7 +20,6 @@ import type { WornSlot } from "../../rules/catalog/slots";
 import { SPOT_IDS, type SpotId } from "../../rules/catalog/spots";
 import { type ThingId, WARDROBE } from "../../rules/catalog/wardrobe";
 import type { Decor, Placed } from "../../rules/house/decor";
-import { decorBehind } from "../../rules/house/room_backdrop";
 import type { Look, Worn } from "../../rules/look/look";
 import type { ArtPalette, DyeInks } from "../art/art_palette";
 import { backdropBehind } from "../art/backdrops";
@@ -37,7 +36,7 @@ import { type Surface, surfaceBehind } from "../colors/deepen";
 import type { FeelTuning } from "../moment/feel";
 import type { StageLayer } from "./stage_layers";
 import { ON_STAGE, fuzzballGround } from "./stage_layout";
-import type { OnStage } from "./stage_view";
+import { type OnStage, decorOnStage } from "./stage_view";
 
 /** Returns a room thing's drawing, as ROOM_ART gives it: handed in by whoever loaded ROOM_ART's module, so the room's chunk stays out of the main one. */
 export type RoomArtOf = (id: RoomThingId) => ThingDrawing;
@@ -252,7 +251,7 @@ function behindOf(
   fur: number,
   roomArt: RoomArtOf | undefined,
 ): Art {
-  const decor = on.kind === "room" ? on.decor : decorBehind(on.look, on.house);
+  const decor = decorOnStage(on);
   if (decor === null) {
     const { backdrop } = on.look;
     return backdropBehind(

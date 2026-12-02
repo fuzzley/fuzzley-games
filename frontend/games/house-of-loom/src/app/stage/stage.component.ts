@@ -2,6 +2,7 @@ import {
   Component,
   ElementRef,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
@@ -31,7 +32,9 @@ import {
   type Corner,
   type StageLayout,
   type StageView,
+  decorOnStage,
 } from "../../view/stage/stage_view";
+import { HouseArtService } from "../pictures/house_art.service";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../play/settings.service";
 import { StagePaletteService } from "../play/stage_palette.service";
@@ -89,6 +92,7 @@ export class StageComponent {
   private readonly settings = inject(SettingsService);
   private readonly views = inject(ViewKitService);
   private readonly palettes = inject(StagePaletteService);
+  private readonly house = inject(HouseArtService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly canvas = viewChild.required(PhaserCanvasComponent);
   private readonly fuzzballButton =
@@ -180,6 +184,9 @@ export class StageComponent {
       computed(() => this.fuzzballButton().nativeElement),
       NO_RUNS,
     );
+    effect(() => {
+      if (decorOnStage(this.game.onStage()) !== null) this.house.need();
+    });
   }
 
   /**
@@ -242,12 +249,15 @@ export class StageComponent {
       lessMotion: this.settings.lessMotion(),
       layout: this.layout(),
     }));
-    const pictures: StagePictures = { things: kit.THING_ART, rooms: undefined };
+    const pictures = computed<StagePictures>(() => ({
+      things: kit.THING_ART,
+      rooms: this.house.art() ?? undefined,
+    }));
     return {
       view,
       moment: () => this.game.moment(),
       feel: () => kit.FEEL,
-      pictures: () => pictures,
+      pictures: () => pictures(),
       sound: () => this.settings.sound(),
     };
   }

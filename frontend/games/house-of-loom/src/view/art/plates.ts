@@ -1,9 +1,11 @@
-// A room thing shown alone on its tile, on a plate that is the palette's
-// well, the tile it lies on, or, in a light palette behind a pale thing, a
-// tone deeper, as decision 42 has it, so a white bathtub, shaggy rug, goal
-// or cobweb shows on its tile. Its color is as the design's shelf and its
-// sheets give it, and its box as the sheets draw it, square about the
-// thing. A thing worn is shown on no plate, as the design's shelf shows it.
+// A thing shown alone on its tile, a room thing or a thing worn, on a plate
+// that is the palette's well, the tile it lies on, or, in a light palette
+// behind a pale thing, a tone deeper, as decision 42 has it, so a white
+// bathtub, shaggy rug, goal or cobweb, or a white daisy, shows on its
+// tile. Its color is as the design's shelf and its sheets give it, and its
+// box as the sheets draw it, square about the thing. The design's shelf
+// draws a thing worn on no plate, which in a light palette left a white
+// one unseen on its tile.
 
 import type { Painting } from "@fz/phaser/shapes";
 import { plateBehind } from "../colors/deepen";
@@ -20,7 +22,7 @@ import { type Art, box } from "./kit";
 export const PLATE = { reach: 200 / 172, corner: 44 / 172 } as const;
 
 /**
- * Returns the plate a room thing of a color is shown on alone, in its
+ * Returns the plate a thing of a color is shown on alone, in its
  * view's units: none where the palette's well, the tile it lies on, shows
  * it, and a box a tone deeper where it is too pale to.
  */
@@ -43,7 +45,7 @@ export function plateUnder(
   );
 }
 
-/** Returns a room thing shown alone in a dye as its tile's picture: on its plate, whose box is the picture's. */
+/** Returns a thing shown alone in a dye as its tile's picture: on its plate, whose box is the picture's. */
 export function platedPicture(
   drawing: ThingDrawing,
   dye: DyeInks,

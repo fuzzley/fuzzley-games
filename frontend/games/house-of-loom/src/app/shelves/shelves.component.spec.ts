@@ -1,11 +1,15 @@
 import { TestBed } from "@angular/core/testing";
 import { resize, watchResizes } from "@fz/phaser/testing";
+import { paintRoles } from "@fz/style/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import type { Game } from "../../rules/game/game";
 import type { Look } from "../../rules/look/look";
 import { lookOf } from "../../testing/looks";
+import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
+import { STAGE_ROLES } from "../../view/colors/palette";
 import { GameService } from "../play/game.service";
+import { ViewKitService } from "../play/view_kit.service";
 import { type TileAt, ShelvesComponent } from "./shelves.component";
 
 /** Describes the shelves rendered, and what a spec does with them. */
@@ -18,11 +22,12 @@ interface RenderedShelves {
 /** The room the specs lay the shelves out in, in CSS px: a phone's 4 tiles across, and room for 2 rows of them. */
 const ROOM = { width: 366, height: 240 } as const;
 
-/** Renders the shelves laid out in the specs' room, the game in the dressing room with a look and a part open, the hats' with the plain fuzzball unless given. */
+/** Renders the shelves laid out in the specs' room, on a page painted in a dark palette, which their pictures are drawn in, the game in the dressing room with a look and a part open, the hats' with the plain fuzzball unless given. */
 async function renderShelves(
   game: Partial<Game> = {},
   tileAt?: TileAt,
 ): Promise<RenderedShelves> {
+  paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
   const { fixture } = await render(ShelvesComponent, {
     inputs: tileAt === undefined ? {} : { tileAt },
   });
@@ -123,6 +128,17 @@ describe("ShelvesComponent", () => {
       ["Crown", "false"],
       [expect.stringMatching(/^Top hat/), "false"],
     ]);
+  });
+
+  it("shows each tile's picture once the view's parts arrive", async () => {
+    const { settle } = await renderShelves();
+    await TestBed.inject(ViewKitService).arrived;
+    await settle();
+
+    expect(within(tile("Crown")).getByRole("presentation")).toHaveAttribute(
+      "src",
+      expect.stringMatching(/^data:image\/svg\+xml,/),
+    );
   });
 
   it("names a tile not yet owned as a gift to come", async () => {

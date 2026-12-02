@@ -36,6 +36,7 @@ import {
 import type { Tap } from "../../rules/game/act";
 import type { Part } from "../../rules/game/game";
 import type { Look } from "../../rules/look/look";
+import type { TileTap } from "../../view/tiles/tile_pictures";
 
 /** A tile of the dressing room's shelves: a thing worn, by its id, or a cut, a dye, a pattern, a charge, a backdrop or a room, by its kind and id. */
 export type TileId =
@@ -176,32 +177,36 @@ function thingTile(
 }
 
 /** Each tile's tap, by its id. */
-const TAPS: ReadonlyMap<TileId, Tap> = new Map<TileId, Tap>([
-  ...THING_IDS.map((id): [TileId, Tap] => [id, { kind: "thing", id }]),
-  ...CUT_IDS.map((id): [TileId, Tap] => [`cut:${id}`, { kind: "cut", id }]),
-  ...DYE_IDS.map((id): [TileId, Tap] => [`dye:${id}`, { kind: "dye", id }]),
-  ...PATTERN_IDS.map((id): [TileId, Tap] => [
+const TAPS: ReadonlyMap<TileId, TileTap> = new Map<TileId, TileTap>([
+  ...THING_IDS.map((id): [TileId, TileTap] => [id, { kind: "thing", id }]),
+  ...CUT_IDS.map((id): [TileId, TileTap] => [`cut:${id}`, { kind: "cut", id }]),
+  ...DYE_IDS.map((id): [TileId, TileTap] => [`dye:${id}`, { kind: "dye", id }]),
+  ...PATTERN_IDS.map((id): [TileId, TileTap] => [
     `pattern:${id}`,
     { kind: "pattern", id },
   ]),
-  ...CHARGE_LEVELS.map((id): [TileId, Tap] => [
+  ...CHARGE_LEVELS.map((id): [TileId, TileTap] => [
     `charge:${id}`,
     { kind: "charge", id },
   ]),
-  ...BACKDROP_IDS.map((id): [TileId, Tap] => [
+  ...BACKDROP_IDS.map((id): [TileId, TileTap] => [
     `backdrop:${id}`,
     { kind: "backdrop", id },
   ]),
-  ...ROOM_IDS.map((id): [TileId, Tap] => [
+  ...ROOM_IDS.map((id): [TileId, TileTap] => [
     `room:${id}`,
     { kind: "backdrop", id: `room:${id}` },
   ]),
 ]);
 
-/** Returns the tap a tile plays, or Nothing's, for null. */
-export function tapOf(id: TileId | null): Tap {
-  if (id === null) return { kind: "nothing" };
+/** Returns the tap a tile plays, which says what its picture shows. */
+export function tileTapOf(id: TileId): TileTap {
   const tap = TAPS.get(id);
   if (tap === undefined) throw new RangeError(`No tile is ${id}.`);
   return tap;
+}
+
+/** Returns the tap a tile plays, or Nothing's, for null. */
+export function tapOf(id: TileId | null): Tap {
+  return id === null ? { kind: "nothing" } : tileTapOf(id);
 }

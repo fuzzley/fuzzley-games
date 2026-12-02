@@ -6,6 +6,7 @@ import type { Area } from "@fz/phaser/shapes";
 import type { RoomId } from "../../rules/catalog/rooms";
 import type { SpotId } from "../../rules/catalog/spots";
 import type { Decor, House } from "../../rules/house/decor";
+import { decorBehind } from "../../rules/house/room_backdrop";
 import type { Look } from "../../rules/look/look";
 import type { ArtPalette } from "../art/art_palette";
 
@@ -18,6 +19,11 @@ export type OnStage =
       readonly decor: Decor;
       readonly look: Look;
     };
+
+/** Returns the room the stage shows behind the fuzzball: the one being decorated, or the one a look stands in, or null where a backdrop shows. */
+export function decorOnStage(on: OnStage): Decor | null {
+  return on.kind === "room" ? on.decor : decorBehind(on.look, on.house);
+}
 
 /** Every button at a corner of the stage, each named for what it does: Undo at its top left, Surprise me at its top right and Restart at its foot's left. */
 export const CORNERS = [

@@ -3,6 +3,7 @@ import { createRandom } from "@fz/core/random";
 import { FRAME_MS } from "@fz/core/testing";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { NOW } from "@fz/game-ui/stopwatch";
+import type { HostedScene } from "@fz/phaser/host";
 import type { Area } from "@fz/phaser/shapes";
 import {
   FakePhaserCanvas,
@@ -25,6 +26,9 @@ import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { fuzzballPoint, stageLayout } from "../../view/stage/stage_layout";
 import type { StageLayout } from "../../view/stage/stage_view";
+import { HOUSE_ART } from "../pictures/house_art";
+import { HouseArtService } from "../pictures/house_art.service";
+import { LOAD_HOUSE_ART } from "../tokens";
 import { GameService } from "../play/game.service";
 import { ViewKitService } from "../play/view_kit.service";
 import { StageComponent } from "./stage.component";
@@ -116,6 +120,14 @@ function pressDown(pointerId = FINGER, button = 0): void {
   fireEvent.pointerDown(fuzzball(), { pointerId, button });
 }
 
+/** Returns how many textures the stage's scene has painted its parts into. */
+async function texturesHeld(hosted: HostedScene): Promise<number> {
+  const { HouseOfLoomScene } = await import("../../scene/house_of_loom_scene");
+  if (!(hosted instanceof HouseOfLoomScene))
+    throw new Error("Not the stage's scene.");
+  return hosted.partTextures.count;
+}
+
 /** Presses the fuzzball and lifts the pointer a while later, anywhere on the page. */
 function pressFor(heldMs: number): void {
   pressDown();
@@ -137,6 +149,17 @@ describe("StageComponent", () => {
     await renderStage("unmeasured");
 
     expect(fuzzball()).toHaveFocus();
+  });
+
+  it("asks for no house's drawings while a backdrop shows", async () => {
+    const load = vi.fn(() => Promise.resolve(HOUSE_ART));
+    TestBed.configureTestingModule({
+      providers: [{ provide: LOAD_HOUSE_ART, useValue: load }],
+    });
+
+    await renderStage("unmeasured");
+
+    expect(load).not.toHaveBeenCalled();
   });
 
   it("finds no point in the fuzzball's units until the canvas is measured", async () => {
@@ -178,6 +201,23 @@ describe("StageComponent", () => {
         touch: false,
         gamepad: false,
       });
+    });
+
+    it("hands the scene the house's drawings, which it draws a room shown behind the fuzzball in", async () => {
+      paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
+      const { fake, host, game, settle } = await renderStage();
+      const run = await runShownScene(fake, host);
+      game.takeUp({ ...game.game(), look: lookOf({ backdrop: "room:bath" }) });
+      await settle();
+      run.advance(FRAME_MS);
+      const bare = await texturesHeld(run.scene);
+
+      await vi.waitFor(() => {
+        expect(TestBed.inject(HouseArtService).art()).toBe(HOUSE_ART);
+      });
+      run.advance(FRAME_MS);
+
+      expect(await texturesHeld(run.scene)).toBeGreaterThan(bare);
     });
 
     it("draws the stage once its scene runs", async () => {
