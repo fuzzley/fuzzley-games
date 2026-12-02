@@ -24,6 +24,7 @@ import {
 import { berryInks, dyeInks } from "./dyes";
 import { STAGE_ROLES, stagePalette } from "./palette";
 import { READS, threadOf } from "./thread";
+import { wishInks } from "./wish_inks";
 
 /** The game's palettes, as its global stylesheet sets them. */
 const PALETTES = stylesheetPalettes(
@@ -128,6 +129,22 @@ function dimTextOnWaves(palette: ArtPalette): readonly ContrastPair[] {
       READS,
     ),
   );
+}
+
+/** Returns a granted wish's mark against the panel or card it lies on, and against each dye's wave along a panel's foot, and its check against it. */
+function grantedWish(palette: ArtPalette): readonly ContrastPair[] {
+  const { granted, onGranted } = wishInks(palette);
+  return [
+    ...against("card", palette.panel, [["granted wish's mark", granted]]),
+    ...DYE_IDS.flatMap((dye) =>
+      against(
+        `${DYE_NAMES[dye]} wave`,
+        threadOf(palette, palette.dyes[dye]).tint,
+        [["granted wish's mark", granted]],
+      ),
+    ),
+    ...against("granted wish's mark", granted, [["its check", onGranted]]),
+  ];
 }
 
 /**
@@ -292,6 +309,7 @@ describe("the stage's contrast", () => {
       ]),
       ...lanternFace(palette),
       ...houseCard(palette),
+      ...grantedWish(palette),
     ];
   });
 });

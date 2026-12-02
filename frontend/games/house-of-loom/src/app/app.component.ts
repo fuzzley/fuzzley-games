@@ -63,6 +63,8 @@ import { visitCardsOpening } from "./visit/visit_cards_opening";
     "[style.--padded]": "felt()?.padded",
     "[style.--padded-main]": "felt()?.paddedMain",
     "[style.--weave]": "felt()?.weave",
+    "[style.--fz-wish-granted]": "wish()?.granted",
+    "[style.--fz-wish-on-granted]": "wish()?.onGranted",
     "(keydown)": "pressKey($event)",
   },
   templateUrl: "./app.component.html",
@@ -105,6 +107,9 @@ export class AppComponent {
 
   /** The colors the felt is sewn and padded in, the thread following the fuzzball's dye, or null while the view's parts load. */
   protected readonly felt = inject(StagePaletteService).felt;
+
+  /** The colors a granted wish's mark is drawn in wherever the page shows a visit's wishes, or null while the view's parts load. */
+  protected readonly wish = inject(StagePaletteService).wish;
 
   constructor() {
     // The saved game takes the game kept up as it is made, so it is made

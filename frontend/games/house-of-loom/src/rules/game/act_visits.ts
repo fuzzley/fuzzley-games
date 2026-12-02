@@ -110,7 +110,7 @@ function begun(game: Game, entry: VisitEntry): Tapped | null {
  */
 function done(game: Game): Tapped | null {
   const playing = visiting(game);
-  if (playing === undefined || !playsHere(game, playing.entry.data)) {
+  if (playing === undefined || !playsIn(game.place, playing.entry.data)) {
     return null;
   }
   const { entry, judged } = playing;
@@ -142,8 +142,8 @@ export function visiting(game: Game): Visiting | undefined {
     : { entry, judged: judgedOf(game, entry.data, inPlay) };
 }
 
-/** Returns whether the player is where a visit is played, as Done judges it: a request in the dressing room, a guest in the guest room. */
-export function playsHere({ place }: Game, visit: Visit): boolean {
+/** Returns whether a visit is played in a place, as Done judges it: a request in the dressing room, a guest in the guest room. */
+export function playsIn(place: Place, visit: Visit): boolean {
   switch (visit.kind) {
     case "request":
       return place.kind === "dressingRoom";

@@ -22,6 +22,12 @@ export interface FeltColors {
   readonly weave: string;
 }
 
+/** Describes the colors a granted wish's mark is drawn in, as CSS writes them: its disc, and the check on it. */
+export interface WishColors {
+  readonly granted: string;
+  readonly onGranted: string;
+}
+
 /**
  * Holds the stage's colors in the palette in use, read through the view's
  * parts, and the colors the felt is sewn in, its thread following the
@@ -55,6 +61,14 @@ export class StagePaletteService {
       paddedMain: cssHex(main),
       weave: cssHex(kit.weaveInkOf(palette)),
     };
+  });
+
+  /** The colors a granted wish's mark is drawn in, the design's green, or null while the view's parts load. */
+  readonly wish = computed<WishColors | null>(() => {
+    const kit = this.views.kit();
+    if (kit === null) return null;
+    const { granted, onGranted } = kit.wishInks(this.paletteOf(kit)());
+    return { granted: cssHex(granted), onGranted: cssHex(onGranted) };
   });
 
   /** Returns the stage's colors in the palette in use, read through the view's parts, one signal for every caller. */

@@ -19,6 +19,7 @@ describe("stageTapOf", () => {
   it.each([
     ["KeyZ", { kind: "undo" }],
     ["KeyS", { kind: "surprise" }],
+    ["KeyD", { kind: "done" }],
     ["KeyC", { kind: "step" }],
   ] as const)("plays %s as its tap", (code, tap) => {
     expect(stageTapOf(pressOf(code))).toEqual(tap);

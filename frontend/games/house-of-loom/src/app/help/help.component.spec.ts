@@ -36,7 +36,7 @@ describe("HelpComponent", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("opens with the design's first two lines, putting a thing on and charging the fur", async () => {
+  it("opens with the design's lines on putting a thing on, charging the fur and a request's wishes", async () => {
     await renderHelp();
 
     expect(
@@ -48,6 +48,7 @@ describe("HelpComponent", () => {
     ).toEqual([
       "Tap a thing to put it on. Tap it again, or tap Nothing, to take it off.",
       "Hold the fuzzball to charge its fur. Let go when you like what you see.",
+      "A request has 3 wishes. Each wish you grant earns a star. Tap Done when you're happy.",
     ]);
   });
 
@@ -60,6 +61,7 @@ describe("HelpComponent", () => {
       "Build static | Hold the fuzzball | Hold the fuzzball | C",
       "Undo | Undo | Undo | Z",
       "Surprise me | Surprise me | Surprise me | S",
+      "Done | Done | Done | D",
       "Move along the shelf |  |  | Arrow keys",
     ]);
   });

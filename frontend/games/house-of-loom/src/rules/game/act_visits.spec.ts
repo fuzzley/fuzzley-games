@@ -7,10 +7,10 @@ import { ROOM_THING_IDS } from "../catalog/room_things";
 import { WARDROBE_IDS } from "../catalog/wardrobe";
 import type { Decor } from "../house/decor";
 import type { Look } from "../look/look";
-import type { Gift, VisitKey } from "../visits/visit";
+import type { Gift, Visit, VisitKey } from "../visits/visit";
 import { visitEntry } from "../visits/visits";
 import { NO_WISHES, type Tap, type TapRules, act, gameBegun } from "./act";
-import { playsHere, visiting } from "./act_visits";
+import { playsIn, visiting } from "./act_visits";
 import { type Game, type Place, type Progress, UNDO_DEPTH } from "./game";
 
 /** A house each of whose rooms is painted, on boards, but the guest room, done up for the guest before. */
@@ -485,16 +485,20 @@ describe("visiting", () => {
   });
 });
 
-describe("playsHere", () => {
-  const request = visitEntry("request:first-customer")?.data;
-  const guest = visitEntry("guest:first-guest")?.data;
+describe("playsIn", () => {
+  /** Returns the visit a key names, failing for one the files lack. */
+  function visitNamed(key: VisitKey): Visit {
+    const visit = visitEntry(key)?.data;
+    if (visit === undefined) throw new Error(`No visit ${key}`);
+    return visit;
+  }
 
   it.each<[string, Place, boolean]>([
     ["the dressing room", DRESSING_ROOM, true],
     ["the guest room", GUEST_ROOM, false],
     ["the front door", FRONT_DOOR, false],
   ])("plays a request in %s: %s", (_, place, here) => {
-    expect(request && playsHere(gameAt(place), request)).toBe(here);
+    expect(playsIn(place, visitNamed("request:first-customer"))).toBe(here);
   });
 
   it.each<[string, Place, boolean]>([
@@ -502,6 +506,6 @@ describe("playsHere", () => {
     ["the parlor", { kind: "room", room: "parlor", part: "big" }, false],
     ["the dressing room", DRESSING_ROOM, false],
   ])("plays a guest in %s: %s", (_, place, here) => {
-    expect(guest && playsHere(gameAt(place), guest)).toBe(here);
+    expect(playsIn(place, visitNamed("guest:first-guest"))).toBe(here);
   });
 });

@@ -1,6 +1,7 @@
 // The stage's keys, as the design lists them (C19): Z is Undo, S is Surprise
-// me and C charges the fur a level, read by where the key lies on the
-// keyboard, `event.code`, so they sit in the same place on every layout.
+// me, D is Done and C charges the fur a level, read by where the key lies
+// on the keyboard, `event.code`, so they sit in the same place on every
+// layout.
 // Enter on the fuzzball, a click, is the fuzzball's button's own.
 
 import { type ShortcutModifiers, isShortcut } from "@fz/core/keys";
@@ -18,6 +19,9 @@ const UNDO: Tap = { kind: "undo" };
 /** The tap S plays: Surprise me. */
 const SURPRISE: Tap = { kind: "surprise" };
 
+/** The tap D plays: Done, which judges the visit in play where it is played, and does nothing elsewhere. */
+const DONE: Tap = { kind: "done" };
+
 /** The tap C plays: the fur's static a level up, as Enter on the fuzzball steps it. */
 const STEP: Tap = { kind: "step" };
 
@@ -33,6 +37,8 @@ export function stageTapOf(press: StageKeyPress): Tap | null {
       return UNDO;
     case "KeyS":
       return SURPRISE;
+    case "KeyD":
+      return DONE;
     case "KeyC":
       return STEP;
     default:

@@ -137,6 +137,17 @@ describe("GameService", () => {
     });
   });
 
+  it("cheers a wish a tap grants, ringing its bell, as the visit in play judges it", async () => {
+    const game = await gameIn();
+    game.play({ kind: "visit", visit: "request:first-customer" });
+
+    game.play({ kind: "thing", id: "crown" });
+
+    expect(game.moment()?.cues).toContainEqual(
+      expect.objectContaining({ kind: "play", sound: "wish-1" }),
+    );
+  });
+
   it("builds the moment at the feel the debug menu tuned", async () => {
     const game = await gameIn();
     TestBed.inject(DebugService).tuningFrom(FEEL).tune("chargeMs", 560);

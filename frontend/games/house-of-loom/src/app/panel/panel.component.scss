@@ -141,3 +141,139 @@
     @include -actions-under;
   }
 }
+
+// A visit, as the design's phone has it over the stage: "Request 2" over
+// its name and its wishes, and beside them what it keeps and Done. Beside
+// the stage, as its desk has it, they stand over what it keeps and Done,
+// with what it says between, on a desk alone. A panel shorter than its
+// wishes scrolls them inside itself, Done staying in view.
+.words.visit {
+  display: grid;
+  box-sizing: border-box;
+  height: 100%;
+  padding-block: var(--fz-space-3) var(--fz-space-2);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+  gap: var(--fz-space-3);
+}
+
+// The words keep to their own leading, tight, so 3 wishes clear the
+// stitch at the foot of the panel over the stage. Where they scroll, as at
+// 568 by 320 alone, Chrome and Firefox take the focus into them from the
+// keys, and Safari doesn't: a tab stop of their own on every shape, where
+// they scroll so rarely and a screen reader reads them whole, costs more
+// than it gives.
+.about {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  line-height: var(--fz-leading-tight);
+
+  > p {
+    margin: 0;
+  }
+}
+
+.says {
+  display: none;
+  color: var(--fz-muted);
+  font-size: var(--fz-font-sm);
+}
+
+.wishes {
+  font-size: var(--fz-font-xs);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--fz-space-2);
+
+  > .fz-button {
+    @include padded-edge($main: true);
+
+    min-height: var(--fz-tap-target);
+  }
+}
+
+// What a visit keeps, under Done beside its wishes, over it where Done
+// stands at the foot.
+.keeps {
+  display: flex;
+  align-items: center;
+  order: 1;
+  margin: 0;
+  color: var(--fz-muted);
+  font-size: var(--fz-font-xs);
+  gap: var(--fz-space-1);
+}
+
+@mixin -visit-in-a-column {
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+
+  > .side {
+    align-items: stretch;
+
+    > .keeps {
+      order: 0;
+    }
+  }
+}
+
+@container stage (orientation: landscape) and (width >= #{$two-columns}) {
+  .words.visit {
+    @include -visit-in-a-column;
+
+    padding-block: var(--fz-space-5);
+  }
+
+  .about {
+    gap: var(--fz-space-1);
+  }
+
+  .says {
+    display: block;
+    margin-top: var(--fz-space-2);
+  }
+
+  .wishes {
+    margin-top: var(--fz-space-4);
+    font-size: var(--fz-font-sm);
+  }
+}
+
+// Beside the stage on a short phone held upright, and over it on a phone
+// on its side, the panel is too small for all of it, so "Request 2" is
+// left to the visit's sheet and a screen reader, the name is smaller, and
+// Done stands at the foot.
+@mixin -visit-squeezed {
+  .words.visit {
+    @include -visit-in-a-column;
+
+    padding-block: var(--fz-space-2);
+    gap: var(--fz-space-2);
+
+    .place {
+      @include visually-hidden;
+    }
+
+    .name {
+      font-size: var(--fz-font-md);
+    }
+  }
+
+  .wishes {
+    margin-top: var(--fz-space-1);
+  }
+}
+
+@container stage (orientation: portrait) and (height < #{$panel-over}) {
+  @include -visit-squeezed;
+}
+
+@container stage (orientation: landscape) and (width < #{$two-columns}) {
+  @include -visit-squeezed;
+}

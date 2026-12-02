@@ -5,6 +5,7 @@ import { paintRoles } from "@fz/style/testing";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES, stagePalette } from "../../view/colors/palette";
 import { paddingOf, threadOf, weaveInkOf } from "../../view/colors/thread";
+import { wishInks } from "../../view/colors/wish_inks";
 import { LOAD_VIEW_KIT } from "../tokens";
 import { GameService } from "./game.service";
 import { StagePaletteService } from "./stage_palette.service";
@@ -92,5 +93,25 @@ describe("StagePaletteService", () => {
     const palettes = await palettesIn("loading");
 
     expect(palettes.felt()).toBeNull();
+  });
+
+  it("draws a granted wish's mark in the palette's colors for it", async () => {
+    const palettes = await palettesIn();
+
+    const wish = palettes.wish();
+
+    const { granted, onGranted } = wishInks(
+      stagePalette(MIDNIGHT_ROLES, TestBed.inject(ThemeService).mode()),
+    );
+    expect(wish).toEqual({
+      granted: cssHex(granted),
+      onGranted: cssHex(onGranted),
+    });
+  });
+
+  it("draws no granted wish's mark while the view's parts load", async () => {
+    const palettes = await palettesIn("loading");
+
+    expect(palettes.wish()).toBeNull();
   });
 });

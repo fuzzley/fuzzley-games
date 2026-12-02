@@ -1,6 +1,10 @@
 <fz-help-dialog [open]="open()" (closed)="closed.emit()">
   <p>Tap a thing to put it on. Tap it again, or tap Nothing, to take it off.</p>
   <p>Hold the fuzzball to charge its fur. Let go when you like what you see.</p>
+  <p>
+    A request has 3 wishes. Each wish you grant earns a star. Tap Done when
+    you're happy.
+  </p>
 
   <table aria-label="Controls">
     <thead>
@@ -35,6 +39,12 @@
         <td>Surprise me</td>
         <td>Surprise me</td>
         <td><kbd>S</kbd></td>
+      </tr>
+      <tr>
+        <th scope="row">Done</th>
+        <td>Done</td>
+        <td>Done</td>
+        <td><kbd>D</kbd></td>
       </tr>
       <tr>
         <th scope="row">Move along the shelf</th>

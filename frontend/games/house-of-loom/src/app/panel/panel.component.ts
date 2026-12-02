@@ -1,8 +1,10 @@
 import { Component, computed, inject, output } from "@angular/core";
+import { WishChipsComponent } from "@fz/dress-up/app/wishes";
 import { IconComponent } from "@fz/ui/icon";
 import { placeShown } from "../../rules/game/places";
 import { GameService } from "../play/game.service";
 import { roomPanel } from "../room/room_panel";
+import { type VisitPanel, visitPanel } from "../visit/visit_panel";
 import { FeltPatchDirective } from "./felt_patch.directive";
 import { type PanelWords, dressingPanel } from "./panel_words";
 
@@ -12,10 +14,15 @@ import { type PanelWords, dressingPanel } from "./panel_words";
  * "Anything goes", and the stage's line, the fuzzball's color and what it
  * wears; or in a room, "The house", the room's name and its line, and
  * Dress up, which dresses the fuzzball standing in it.
+ *
+ * Where the visit in play is played, it says the visit instead: "Request
+ * 2" over its name, what it says beside the stage, its wishes as chips
+ * (`<fz-wish-chips>`), each ticked the moment the look grants it, what it
+ * keeps, and Done, which D presses too.
  */
 @Component({
   selector: "app-panel",
-  imports: [FeltPatchDirective, IconComponent],
+  imports: [FeltPatchDirective, IconComponent, WishChipsComponent],
   templateUrl: "./panel.component.html",
   styleUrl: "./panel.component.scss",
 })
@@ -31,6 +38,16 @@ export class PanelComponent {
     const shown = placeShown(place);
     return shown.kind === "room" ? roomPanel(shown.room) : dressingPanel(look);
   });
+
+  /** What the panel says of the visit in play where it is played, or null where it says the place. */
+  protected readonly visit = computed<VisitPanel | null>(() =>
+    visitPanel(this.game.game()),
+  );
+
+  /** Says the visit is done, to be judged. */
+  protected done(): void {
+    this.game.play({ kind: "done" });
+  }
 
   /**
    * Dresses the fuzzball standing in the room, which goes to the dressing

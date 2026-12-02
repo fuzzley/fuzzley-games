@@ -1,8 +1,8 @@
 // The view's parts the shell plays the game with: the moments a tap plays
 // as, at the design's feel, the stage's colors and the wardrobe's drawings
 // the scene draws it in, the felt's masks and the colors it is sewn and
-// padded in, Liana's mark, the shelves' tiles' pictures, and the house
-// card's.
+// padded in, the colors a granted wish's mark is drawn in, Liana's mark,
+// the shelves' tiles' pictures, and the house card's.
 // The shell loads this file with import(), and takes it by type alone
 // elsewhere, so only a chunk of its own carries the moments' and the art's
 // code, as the art's module is the shelf's pictures' and the scene's.
@@ -35,6 +35,7 @@ import {
   TILE_ROUNDING,
 } from "../../view/house/house_places";
 import { paddingOf, threadOf, weaveInkOf } from "../../view/colors/thread";
+import { wishInks } from "../../view/colors/wish_inks";
 import { movesNothing } from "../../view/moment/aside";
 import { stillMoment } from "../../view/moment/build";
 import { FEEL } from "../../view/moment/feel";
@@ -121,6 +122,7 @@ export const VIEW_KIT = {
   tileImageOf,
   tileKey,
   weaveInkOf,
+  wishInks,
 } as const;
 
 /** Describes the view's parts the shell plays the game with, as {@link VIEW_KIT} holds them. */

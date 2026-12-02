@@ -5,6 +5,7 @@ import { AnnouncerService } from "@fz/ui/announcer";
 import type { Charge } from "../../rules/catalog/charges";
 import type { Change } from "../../rules/game/change";
 import { type Tap, act, gameBegun } from "../../rules/game/act";
+import { visiting } from "../../rules/game/act_visits";
 import type { Game } from "../../rules/game/game";
 import { placeShown } from "../../rules/game/places";
 import { tapRulesOf } from "../../rules/game/tap_rules";
@@ -290,7 +291,7 @@ export class GameService {
       was: showingOf(was),
       is: showingOf(is),
       ...side,
-      judged: undefined,
+      judged: visiting(is)?.judged,
     };
     const motion = this.settings.lessMotion() ? "less" : "full";
     const feel = this.debug.feelOr(kit.FEEL);

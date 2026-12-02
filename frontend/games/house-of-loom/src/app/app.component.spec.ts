@@ -113,6 +113,18 @@ describe("AppComponent", () => {
     }).toEqual(TestBed.inject(StagePaletteService).felt());
   });
 
+  it("draws a granted wish's mark in the palette's colors for it, wherever the page shows a visit's wishes", async () => {
+    const { host, settle } = await renderApp();
+
+    await TestBed.inject(ViewKitService).arrived;
+    await settle();
+
+    expect({
+      granted: host.style.getPropertyValue("--fz-wish-granted"),
+      onGranted: host.style.getPropertyValue("--fz-wish-on-granted"),
+    }).toEqual(TestBed.inject(StagePaletteService).wish());
+  });
+
   it("stands the shelves on the page, the hats' open as a game begins", async () => {
     await renderApp();
 

@@ -16,7 +16,7 @@ import {
 import type { ChipWish } from "@fz/dress-up/app/wishes";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { NOW } from "@fz/game-ui/stopwatch";
-import { playsHere, visiting } from "../../rules/game/act_visits";
+import { playsIn, visiting } from "../../rules/game/act_visits";
 import type { Game } from "../../rules/game/game";
 import { lookWords } from "../../rules/look/look_words";
 import { keepsOf, photoOf } from "../../rules/visits/requests";
@@ -52,7 +52,7 @@ const NONE_GRANTED: Wishes<boolean> = [false, false, false];
 
 /** Returns whether a visit is the one in play, and the player is where it is played, where its sheets show. */
 function shownHere(game: Game, visit: Visit): boolean {
-  return game.visit?.visit === keyOf(visit) && playsHere(game, visit);
+  return game.visit?.visit === keyOf(visit) && playsIn(game.place, visit);
 }
 
 /**
