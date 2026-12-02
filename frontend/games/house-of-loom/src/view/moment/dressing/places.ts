@@ -2,10 +2,20 @@
 // a place, as the sketch's wear() and gazeAt() find them, each in the
 // fuzzball's units.
 
-import type { Worn } from "../../../rules/look/look";
+import type { ClingSpot, Worn } from "../../../rules/look/look";
 import { THING_ART } from "../../art/things";
 import type { FeelTuning } from "../feel";
 import type { At } from "../moment";
+
+/** The radius of the fuzzball's body, in its units, as the design's doll's RADIUS. */
+export const BODY_RADIUS = 100;
+
+/** Returns where a clinger sticks in the fur: its distance out along its angle, in degrees clockwise from straight up. */
+export function clungAt({ at, out }: ClingSpot): At {
+  const angle = (at * Math.PI) / 180;
+  const reach = out * BODY_RADIUS;
+  return [reach * Math.sin(angle), -reach * Math.cos(angle)];
+}
 
 /** Returns where a thing is worn: the middle of its drawing's view, which it is shifted about as it lands or lifts. */
 export function wornAt(thing: Worn): At {

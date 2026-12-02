@@ -247,6 +247,32 @@ export interface FeelTuning {
   readonly offSettleMs: number;
   /** How far a thing flying home turns by the time it reaches its tile, in degrees. */
   readonly flyHomeTurn: number;
+  /** How high the arc a clinger flies on rises. */
+  readonly clingArc: number;
+  /** How large a clinger starts its flight, as a share of its drawing. */
+  readonly clingFlyFrom: number;
+  /** How large a clinger is drawn stuck in the fur, as a share of its drawing, which its flight grows to. */
+  readonly clingerSize: number;
+  /** How far a clinger is turned as it leaves its tile, in degrees, spinning to its own turn as it sticks. */
+  readonly clingSpin: number;
+  /** How long the eyes look at a clinger once it sticks. */
+  readonly clingGlanceMs: number;
+  /** How far the fur sways as a clinger sticks, in degrees. */
+  readonly clingSway: number;
+  /** How far a clinger turns as it wobbles, in degrees. */
+  readonly clingWobbleTurn: number;
+  /** How far it swells as it wobbles, as a share of its size. */
+  readonly clingWobbleSwell: number;
+  /** How long after the tap Shake off's clingers are gone. */
+  readonly shakeOffAtMs: number;
+  /** How far the fuzzball leans as it shakes them off, in degrees, dying away. */
+  readonly shakeOffTurn: number;
+  /** How long its shake takes to turn through a radian, a whole shake taking 2π as long. */
+  readonly shakeOffRadianMs: number;
+  /** How long its shake takes to die away. */
+  readonly shakeOffMs: number;
+  /** How long its eyes are shut as it shakes. */
+  readonly shakeOffBlinkMs: number;
 }
 
 /** The feel as the design sets it, which the game plays at and the debug menu tunes from. */
@@ -369,4 +395,17 @@ export const FEEL: FeelTuning = {
   offSquash: 0.035,
   offSettleMs: 280,
   flyHomeTurn: 14,
+  clingArc: 38,
+  clingFlyFrom: 0.9,
+  clingerSize: 1.5,
+  clingSpin: -120,
+  clingGlanceMs: 300,
+  clingSway: 5,
+  clingWobbleTurn: 26,
+  clingWobbleSwell: 0.24,
+  shakeOffAtMs: 150,
+  shakeOffTurn: 9,
+  shakeOffRadianMs: 24,
+  shakeOffMs: 380,
+  shakeOffBlinkMs: 400,
 };

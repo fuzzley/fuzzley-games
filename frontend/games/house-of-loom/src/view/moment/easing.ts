@@ -11,6 +11,9 @@ export const WOBBLE_SWINGS = 1.5;
 /** How many times the sketch's settle() swings past its end and back over its time where it is not told. */
 export const SETTLE_SWINGS = 1.25;
 
+/** How many times a clinger's wobble swings as it sticks, as the sketch's cling() tells its wobble(). */
+export const CLING_WOBBLE_SWINGS = 2;
+
 /** How far through each easing a key has moved its number, a share through its time. */
 const EASE: Readonly<Record<Easing, (done: number) => number>> = {
   linear: (done) => done,
@@ -20,6 +23,7 @@ const EASE: Readonly<Record<Easing, (done: number) => number>> = {
   bump: (done) => Math.sin(Math.PI * done),
   wobble: (done) => wobbleAt(done, WOBBLE_SWINGS),
   settle: (done) => settleAt(done, SETTLE_SWINGS),
+  wobbleTwice: (done) => wobbleAt(done, CLING_WOBBLE_SWINGS),
 };
 
 /** Returns how far through its way an easing has moved a number a share through its time, from 0 to 1. */

@@ -206,6 +206,26 @@ const FLUFF = designPart(
   "}",
 );
 
+/** The sketch's cling(), which plays a clinger tossed into the fur. */
+const CLING = designPart(
+  "sketch/room/motion.mjs",
+  "export function cling(",
+  "}",
+);
+
+/** The sketch's act() for Shake off. */
+const SHAKE = designPart(
+  "sketch/room/game.mjs",
+  '    case "shake": {',
+  "    }",
+);
+
+/** What the sketch's act() writes of how the fuzzball shakes its clingers off. */
+const SHAKE_OFF = `tilt: ${FEEL.shakeOffTurn} * Math.sin(ms / ${FEEL.shakeOffRadianMs}) * Math.max(0, 1 - ms / ${FEEL.shakeOffMs}),`;
+
+/** What the sketch's cling() writes of how a clinger wobbles once it sticks. */
+const CLING_WOBBLE = `i === clingers.length - 1 ? { turn: ${FEEL.clingWobbleTurn} * w, scale: 1 + ${FEEL.clingWobbleSwell} * w } : {},`;
+
 /** What the sketch's wear() writes of a hat's fluff. */
 const HAT_FLUFF = `fluff(worn.id.length * ${FEEL.hatFluffSeed}, since, [0, ${FEEL.hatFluffY}], [furColor(after)], {
           count: ${FEEL.hatFluff},
@@ -394,6 +414,31 @@ const PLAYED = {
     `squash: 1 + ${FEEL.offSquash} * wobble(since / ${FEEL.offSettleMs}),`,
   ],
   flyHomeTurn: [TAKE_OFF, `turn: lerp(0, ${FEEL.flyHomeTurn}, f),`],
+  clingArc: [
+    CLING,
+    `const y = lerp(from[1], to[1], f) - ${FEEL.clingArc} * bump(f);`,
+  ],
+  clingFlyFrom: [
+    CLING,
+    `scale: lerp(${FEEL.clingFlyFrom}, ${FEEL.clingerSize}, f),`,
+  ],
+  clingerSize: [
+    CLING,
+    `scale: lerp(${FEEL.clingFlyFrom}, ${FEEL.clingerSize}, f),`,
+  ],
+  clingSpin: [CLING, `turn: lerp(${FEEL.clingSpin}, last.turn ?? 0, f),`],
+  clingGlanceMs: [
+    CLING,
+    `gaze: since < ${FEEL.clingGlanceMs} ? gazeAt(...to) : { dx: 0, dy: 0 },`,
+  ],
+  clingSway: [CLING, `sway: ${FEEL.clingSway} * w,`],
+  clingWobbleTurn: [CLING, CLING_WOBBLE],
+  clingWobbleSwell: [CLING, CLING_WOBBLE],
+  shakeOffAtMs: [SHAKE, `look: ms < ${FEEL.shakeOffAtMs} ? before : after,`],
+  shakeOffTurn: [SHAKE, SHAKE_OFF],
+  shakeOffRadianMs: [SHAKE, SHAKE_OFF],
+  shakeOffMs: [SHAKE, SHAKE_OFF],
+  shakeOffBlinkMs: [SHAKE, `length: ${FEEL.shakeOffBlinkMs},`],
 } as const satisfies Readonly<Record<SketchAlone, readonly [string, string]>> &
   Partial<Readonly<Record<keyof FeelTuning, readonly [string, string]>>>;
 

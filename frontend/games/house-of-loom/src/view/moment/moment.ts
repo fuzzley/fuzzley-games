@@ -19,7 +19,7 @@ import type { Look, Worn } from "../../rules/look/look";
 import type { Face } from "../art/faces";
 import type { SoundName } from "../sounds/sounds";
 
-/** Every easing a key moves by, the sketch's: a straight line, out, in, in and out, a rise that falls back, a wobble that dies away, and a spring that settles past its end and back. */
+/** Every easing a key moves by, the sketch's: a straight line, out, in, in and out, a rise that falls back, a wobble that dies away, a spring that settles past its end and back, and a wobble that swings twice, as a clinger's. */
 export const EASINGS = [
   "linear",
   "out",
@@ -28,6 +28,7 @@ export const EASINGS = [
   "bump",
   "wobble",
   "settle",
+  "wobbleTwice",
 ] as const satisfies readonly string[];
 
 /** An easing, such as "settle". */

@@ -1,6 +1,11 @@
 import { settleAt, wobbleAt } from "@fz/core/motion";
 import { designText } from "../../testing/design_files";
-import { SETTLE_SWINGS, WOBBLE_SWINGS, eased } from "./easing";
+import {
+  SETTLE_SWINGS,
+  CLING_WOBBLE_SWINGS,
+  WOBBLE_SWINGS,
+  eased,
+} from "./easing";
 
 /** The sketch's motion, whose easings these are. */
 const SKETCH = designText("sketch/room/motion.mjs");
@@ -50,6 +55,19 @@ describe("eased", () => {
       expect(eased("settle", done)).toBe(settleAt(done, SETTLE_SWINGS));
     },
   );
+
+  it.each([0.1, 0.35, 0.6, 0.9])(
+    "wobbles twice as the sketch's cling() wobbles a clinger, at %f",
+    (done) => {
+      expect(eased("wobbleTwice", done)).toBe(wobbleAt(done, 2));
+    },
+  );
+
+  it("wobbles a clinger as many times as the sketch's cling() does", () => {
+    expect(SKETCH).toContain(
+      `const w = wobble(since / FEEL.clingWobble, ${String(CLING_WOBBLE_SWINGS)});`,
+    );
+  });
 
   it("swings as many times as the sketch's wobble() and settle() do where they aren't told", () => {
     expect(SKETCH).toContain(

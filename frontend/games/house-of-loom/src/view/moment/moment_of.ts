@@ -4,6 +4,8 @@
 
 import type { Change } from "../../rules/game/change";
 import { type Motion, type StageAtTap, stillMoment } from "./build";
+import { clingMoment } from "./dressing/cling";
+import { shakeMoment } from "./dressing/shake";
 import { takeOffMoment } from "./dressing/take_off";
 import { wearMoment, wornAtOnce } from "./dressing/wear";
 import type { FeelTuning } from "./feel";
@@ -33,7 +35,18 @@ export function momentOf(
         : takeOffMoment(slot, was, stage, feel);
     }
     case "cling":
+      return change.on && motion === "full"
+        ? clingMoment(
+            change.clingers[0],
+            change.wishes.ticked.length > 0,
+            stage,
+            feel,
+          )
+        : stillMoment(stage.is, feel);
     case "shake":
+      return motion === "full"
+        ? shakeMoment(stage, feel)
+        : stillMoment(stage.is, feel);
     case "dye":
     case "cut":
     case "pattern":

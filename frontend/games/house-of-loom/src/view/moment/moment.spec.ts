@@ -12,6 +12,7 @@ const SKETCH_EASINGS = {
   bump: "const bump = (t) =>",
   wobble: "export function wobble(t, swings = 1.5) {",
   settle: "export function settle(t, swings = 1.25) {",
+  wobbleTwice: "const w = wobble(since / FEEL.clingWobble, 2);",
 } as const satisfies Readonly<Record<Exclude<Easing, "linear">, string>>;
 
 describe("EASINGS", () => {

@@ -5,10 +5,9 @@
 // sinking in and tufts flying, the eyes blinking and, where it grants a
 // wish, happy.
 
-import { lerp } from "@fz/core/math";
 import type { WornSlot } from "../../../rules/catalog/slots";
 import type { Worn } from "../../../rules/look/look";
-import { MomentDraft, type StageAtTap, TrackDraft } from "../build";
+import { MomentDraft, type StageAtTap } from "../build";
 import { eased } from "../easing";
 import type { FeelTuning } from "../feel";
 import {
@@ -18,7 +17,8 @@ import {
   type Channel,
   type Moment,
 } from "../moment";
-import { gazeAt, wornAt } from "./places";
+import { flyIn } from "./flight";
+import { wornAt } from "./places";
 
 /** Returns how far each of a slot's thing's numbers swings past rest as it lands, which a wobble eases. */
 function landingSwings(
@@ -80,7 +80,7 @@ export function wornAtOnce(
   return draft.finish();
 }
 
-/** Writes a thing flying from its tile to where it is worn, the eyes on the tile as it is pressed and following it as it flies. */
+/** Writes a thing flying from its tile to where it is worn, the fuzzball rising to meet a seat. */
 function fly(
   draft: MomentDraft,
   thing: Worn,
@@ -88,44 +88,25 @@ function fly(
   slot: WornSlot,
   feel: FeelTuning,
 ): void {
-  const fromMs = feel.pressMs;
-  const untilMs = fromMs + feel.flyMs;
-  const to = wornAt(thing);
-  const along = (ms: number): number =>
-    eased("inOut", (ms - fromMs) / feel.flyMs);
-  const placeAt = (ms: number): At => {
-    const f = along(ms);
-    return [
-      lerp(tile[0], to[0], f),
-      lerp(tile[1], to[1], f) - feel.flyArc * eased("bump", f),
-    ];
-  };
-  const track = new TrackDraft();
-  track
-    .of("x")
-    .jump(fromMs, tile[0] - to[0])
-    .move(fromMs, feel.flyMs, 0, "inOut");
-  track.of("y").trace(fromMs, untilMs, (ms) => placeAt(ms)[1] - to[1]);
-  track
-    .of("scale")
-    .jump(fromMs, feel.flyFrom)
-    .move(fromMs, feel.flyMs, 1, "inOut");
-  track
-    .of("turn")
-    .jump(fromMs, feel.flyTurn)
-    .move(fromMs, feel.flyMs, 0, "inOut");
-  draft.fly(thing, fromMs, untilMs, track.track());
-  const [gazeX, gazeY] = gazeAt(tile, feel);
-  draft.gaze(0, 0, gazeX, gazeY, "linear");
-  draft.gazeX.trace(fromMs, untilMs, (ms) => gazeAt(placeAt(ms), feel)[0]);
-  draft.gazeY.trace(fromMs, untilMs, (ms) => gazeAt(placeAt(ms), feel)[1]);
-  draft.face(fromMs, "wide");
+  const along = flyIn(
+    draft,
+    thing,
+    tile,
+    wornAt(thing),
+    {
+      ms: feel.flyMs,
+      arc: feel.flyArc,
+      scale: feel.flyFrom,
+      turn: feel.flyTurn,
+    },
+    feel,
+  );
   if (slot === "seat") {
     draft.body
       .of("y")
       .trace(
-        fromMs,
-        untilMs,
+        feel.pressMs,
+        feel.pressMs + feel.flyMs,
         (ms) => -feel.seatLift * eased("bump", along(ms)),
       );
   }
