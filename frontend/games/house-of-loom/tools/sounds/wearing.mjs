@@ -3,12 +3,13 @@
 // A5), the note rising to it as a thing goes on and falling from it as it
 // comes off, a clinger in the fur and out, and the scene changing.
 
-import { SR, glide, mix, osc, pitch } from "@fz/dev/synth";
+import { glide, mix, osc, pitch } from "@fz/dev/synth";
 import {
   click,
   enveloped,
   laid,
   plucked,
+  sprung,
   swelled,
   swish,
   thud,
@@ -31,24 +32,6 @@ function highPip(from, to, bend, seconds) {
   const top = osc("sine", glide(from, to, bend, seconds), seconds);
   const hum = osc("sine", glide(from / 2, to / 2, bend, seconds), seconds);
   return mix([plucked(top, 0.004), { x: plucked(hum, 0.012), gain: 0.95 }]);
-}
-
-/**
- * Returns a pitch, in Hz a sample, that springs about another as it comes
- * to rest.
- *
- * @param {Signal} center
- * @param {number} depth The first swing, as a share of the center.
- * @param {number} speed Swings a second.
- * @param {number} settle Seconds for the swing to fall to about a third.
- * @returns {Signal}
- */
-function sprung(center, depth, speed, settle) {
-  return center.map((freq, i) => {
-    const t = i / SR;
-    const swing = depth * Math.exp(-t / settle);
-    return freq * (1 + swing * Math.sin(2 * Math.PI * speed * t));
-  });
 }
 
 /**

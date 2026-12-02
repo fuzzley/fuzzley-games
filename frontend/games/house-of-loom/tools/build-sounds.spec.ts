@@ -28,6 +28,7 @@ import {
   run,
   spriteOf,
 } from "./build-sounds.mjs";
+import { RECIPES as ANSWERS } from "./sounds/answers.mjs";
 import { RECIPES as HOUSE } from "./sounds/house.mjs";
 
 /** Describes a sound by the measures the design's table gives it. */
@@ -132,9 +133,9 @@ function measured(recipe: Recipe): Measured {
 
 /**
  * The recipes made ahead of the sprite, which takes them in once every
- * sound is made: the house's.
+ * sound is made: the house's and the room things' answers.
  */
-const AHEAD: readonly Recipe[] = HOUSE;
+const AHEAD: readonly Recipe[] = [...HOUSE, ...ANSWERS];
 
 /** The names of the recipes made ahead of the sprite. */
 const AHEAD_NAMES: ReadonlySet<string> = new Set(AHEAD.map(({ name }) => name));
@@ -181,10 +182,7 @@ function loudestNoteOf(x: Signal): string {
   ).note;
 }
 
-/**
- * The design's sounds no recipe makes yet: the requests' and the room
- * things' answers.
- */
+/** The design's sounds no recipe makes yet: the requests'. */
 const UNMADE: ReadonlySet<SoundName> = new Set([
   "bell",
   "hello",
@@ -195,18 +193,6 @@ const UNMADE: ReadonlySet<SoundName> = new Set([
   "no-star",
   "gift",
   "goodbye",
-  "answer-swish",
-  "answer-tink",
-  "answer-tinkle",
-  "answer-twinkle",
-  "answer-tick",
-  "answer-creak",
-  "answer-boing",
-  "answer-rustle",
-  "answer-click",
-  "answer-splash",
-  "answer-whistle",
-  "answer-clack",
 ]);
 
 /** The view's sounds the sprite's recipes make, in the view's order. */
@@ -226,11 +212,11 @@ const SPRITE = spriteOf(
 const SPRITE_BUDGET = 420 * 1024;
 
 describe("the recipes", () => {
-  it("make every sound of the view's but the 21 none makes yet and those made ahead of the sprite, each once, in the view's order", () => {
+  it("make every sound of the view's but the 9 none makes yet and those made ahead of the sprite, each once, in the view's order", () => {
     expect({
       names: RECIPES.map(({ name }) => name),
       unmade: UNMADE.size,
-    }).toEqual({ names: MADE, unmade: 21 });
+    }).toEqual({ names: MADE, unmade: 9 });
   });
 
   it("make ahead of the sprite sounds of the view's none lists as unmade, each once, in the view's order", () => {
@@ -390,6 +376,109 @@ describe("the wish ladder", () => {
   ])("rings %s on its bell up the ladder, %s", (sound, note) => {
     expect(loudestNoteOf(measuredOf(sound).x)).toBe(note);
   });
+});
+
+/**
+ * Transforms a signal to its spectrum in place, by a radix-2 fast Fourier
+ * transform, its real and imaginary parts each a power of two long. Handed
+ * a spectrum with its imaginary part negated, it leaves the signal, times
+ * its length, in the real part.
+ */
+function transform(real: Float64Array, imaginary: Float64Array): void {
+  const size = real.length;
+  for (let i = 1, j = 0; i < size; i++) {
+    let bit = size >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      [real[i], real[j]] = [real[j] ?? 0, real[i] ?? 0];
+      [imaginary[i], imaginary[j]] = [imaginary[j] ?? 0, imaginary[i] ?? 0];
+    }
+  }
+  for (let span = 2; span <= size; span *= 2) {
+    const half = span / 2;
+    for (let start = 0; start < size; start += span) {
+      for (let k = 0; k < half; k++) {
+        const turnReal = Math.cos((-2 * Math.PI * k) / span);
+        const turnImaginary = Math.sin((-2 * Math.PI * k) / span);
+        const low = start + k;
+        const high = low + half;
+        const [highReal = 0, highImaginary = 0] = [real[high], imaginary[high]];
+        const [lowReal = 0, lowImaginary = 0] = [real[low], imaginary[low]];
+        const partReal = highReal * turnReal - highImaginary * turnImaginary;
+        const partImaginary =
+          highReal * turnImaginary + highImaginary * turnReal;
+        real[high] = lowReal - partReal;
+        imaginary[high] = lowImaginary - partImaginary;
+        real[low] = lowReal + partReal;
+        imaginary[low] = lowImaginary + partImaginary;
+      }
+    }
+  }
+}
+
+/** Returns the gain of the A-weighting curve at a frequency, in Hz, which follows how well the ear hears each. */
+function aWeighting(hz: number): number {
+  const square = hz * hz;
+  const mids = Math.sqrt((square + 107.7 ** 2) * (square + 737.9 ** 2));
+  const ends = (square + 20.6 ** 2) * (square + 12194 ** 2);
+  return (1.2589 * 12194 ** 2 * square * square) / (ends * mids);
+}
+
+/**
+ * Returns how loud a sound is heard, as the design judges it: the energy of
+ * its loudest 200 ms, A-weighted, in dB.
+ */
+function heardOf(x: Signal): number {
+  const size = 2 ** Math.ceil(Math.log2(x.length));
+  const real = new Float64Array(size);
+  const imaginary = new Float64Array(size);
+  real.set(x);
+  transform(real, imaginary);
+  for (let bin = 0; bin < size; bin++) {
+    const weight = aWeighting((Math.min(bin, size - bin) * SR) / size);
+    real[bin] = (real[bin] ?? 0) * weight;
+    imaginary[bin] = -(imaginary[bin] ?? 0) * weight;
+  }
+  transform(real, imaginary);
+  const span = Math.round(0.2 * SR);
+  const powerAt = (i: number): number => ((real[i] ?? 0) / size) ** 2;
+  let energy = 0;
+  let most = 0;
+  for (let i = 0; i < x.length; i++) {
+    energy += powerAt(i) - (i >= span ? powerAt(i - span) : 0);
+    most = Math.max(most, energy);
+  }
+  return 10 * Math.log10(most / span);
+}
+
+describe("heardOf", () => {
+  it("hears a steady tone at 1 kHz at its level, and one at 100 Hz about 19 dB under it, as the A-weighting does", () => {
+    const tone = (hz: number): Signal => osc("sine", hz, 0.5);
+
+    expect([heardOf(tone(1000)), heardOf(tone(100))]).toEqual([
+      expect.closeTo(-3, 1),
+      expect.closeTo(-3 - 19.1, 0),
+    ]);
+  });
+
+  it("hears a tone of a tenth of a second 3 dB under a longer one, its energy spread over 200 ms", () => {
+    const tone = (seconds: number): Signal => osc("sine", 1000, seconds);
+
+    expect(heardOf(tone(0.1)) - heardOf(tone(0.5))).toBeCloseTo(-3, 1);
+  });
+});
+
+describe("the room things' answers", () => {
+  /** How loud furniture set down is heard. */
+  const place = heardOf(measuredOf("place").x);
+
+  it.each(ANSWERS.map(({ name }) => measuredOf(name)))(
+    "$name is heard no louder than `place`, by its loudest 200 ms",
+    ({ x }) => {
+      expect(heardOf(x)).toBeLessThanOrEqual(place);
+    },
+  );
 });
 
 describe("leveled", () => {

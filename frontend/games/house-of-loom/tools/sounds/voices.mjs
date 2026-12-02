@@ -1,9 +1,9 @@
 // What the recipes share, each the design's own (docs/fuzz-dress-up/sound/
 // sounds.mjs and synth.mjs) built again of `@fz/dev/synth`'s signals: the
-// envelopes a part of a sound is shaped by, a felt tick and click, a felt
-// thump, thud and pat, a swish of cloth and a puff of fluff, a soft pip,
-// the bells, a wooden knock and a pass of the loom, and the small room every
-// sound is heard in.
+// envelopes a part of a sound is shaped by, a pitch that springs, a felt
+// tick and click, a felt thump, thud and pat, a swish of cloth, a puff of
+// fluff and static crackle, a soft pip and a bloop, the bells, a wooden
+// knock and a pass of the loom, and the small room every sound is heard in.
 
 import {
   SR,
@@ -18,6 +18,7 @@ import {
   pitch,
   reverb,
   samples,
+  scatter,
   unit,
 } from "@fz/dev/synth";
 
@@ -224,6 +225,24 @@ export function tremolo(x, depth, speed) {
 }
 
 /**
+ * Returns a pitch, in Hz a sample, that springs about another as it comes
+ * to rest.
+ *
+ * @param {Signal} center
+ * @param {number} depth The first swing, as a share of the center.
+ * @param {number} speed Swings a second.
+ * @param {number} settle Seconds for the swing to fall to about a third.
+ * @returns {Signal}
+ */
+export function sprung(center, depth, speed, settle) {
+  return center.map((freq, i) => {
+    const t = i / SR;
+    const swing = depth * Math.exp(-t / settle);
+    return freq * (1 + swing * Math.sin(2 * Math.PI * speed * t));
+  });
+}
+
+/**
  * Returns a felt tick: a breath of band-passed noise over a muted note that
  * settles from just above its pitch.
  *
@@ -335,6 +354,35 @@ export function puff(seconds, seed) {
 }
 
 /**
+ * Returns static crackle at full scale: tiny bursts of noise at seeded
+ * moments, each of its own length and loudness, through a narrow band.
+ *
+ * @param {number} seconds
+ * @param {number} count How many bursts.
+ * @param {number} lean Above 1, it crowds them toward its end.
+ * @param {number} seed
+ * @returns {Signal}
+ */
+export function crackle(seconds, count, lean, seed) {
+  const ticks = scatter({
+    count,
+    seconds: seconds - 0.016,
+    seed,
+    bias: 1 / lean,
+    grain: (_, random) => {
+      const burst = noise(
+        "white",
+        0.006 + 0.008 * random(),
+        Math.floor(random() * 2 ** 32),
+      );
+      return gain(plucked(burst, 0.0007), 0.35 + 0.65 * random());
+    },
+  });
+  const narrow = filter(fit(ticks, seconds), "bp", 2600, 1.2);
+  return unit(filter(narrow, "lp", 4000, 0.7));
+}
+
+/**
  * Returns a plain soft pip on one note: a sine with a little of a triangle
  * and of its octave.
  *
@@ -351,6 +399,34 @@ export function pip(freq, seconds) {
     ]),
     0.005,
   );
+}
+
+/**
+ * Returns a bloop: a sine that falls, then turns up as a bubble's plop
+ * does, each pitch in Hz.
+ *
+ * @param {number} from
+ * @param {number} low The pitch it falls to.
+ * @param {number} lift The pitch the plop ends on.
+ * @param {number} seconds
+ * @returns {Signal}
+ */
+export function bloop(from, low, lift, seconds) {
+  const fallEnds = seconds * 0.6;
+  const liftEnds = seconds * 0.85;
+  /**
+   * Returns the bloop's pitch at a time, moving by equal ratios in equal
+   * times, as a pitch does.
+   *
+   * @param {number} t
+   * @returns {number}
+   */
+  const bend = (t) =>
+    t < fallEnds
+      ? from * (low / from) ** (t / fallEnds)
+      : low *
+        (lift / low) ** Math.min(1, (t - fallEnds) / (liftEnds - fallEnds));
+  return swelled(osc("sine", bend, seconds), 0.008, seconds * 0.3);
 }
 
 /**

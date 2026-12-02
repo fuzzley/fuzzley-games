@@ -1,7 +1,9 @@
 import { SR, type Signal, amplitudeAt, measure, pitch } from "@fz/dev/synth";
 import {
   bell,
+  bloop,
   click,
+  crackle,
   enveloped,
   highBell,
   laid,
@@ -13,6 +15,7 @@ import {
   room,
   softBell,
   softSquare,
+  sprung,
   swelled,
   swish,
   thump,
@@ -166,11 +169,46 @@ describe("puff", () => {
   });
 });
 
+describe("crackle", () => {
+  it("crackles at full scale, its energy centered in its band, about 2.6 kHz", () => {
+    const x = crackle(0.3, 40, 1, 1);
+
+    expect({
+      peak: Math.max(...x.map(Math.abs)),
+      centeredInBand: Math.abs(centroidOf(x, 0, 0.3) / 2600 - 1) < 0.2,
+    }).toEqual({ peak: 1, centeredInBand: true });
+  });
+
+  it("crowds its bursts toward its end by a lean above 1", () => {
+    const x = crackle(0.3, 40, 3, 1);
+
+    const half = Math.round(0.15 * SR);
+    expect(energyOf(x, half)).toBeGreaterThan(2 * energyOf(x, 0, half));
+  });
+});
+
 describe("pip", () => {
   it("rings its note above its octave", () => {
     const x = pip(440, 0.2);
 
     expect(amplitudeAt(x, 440)).toBeGreaterThan(2 * amplitudeAt(x, 880));
+  });
+});
+
+describe("bloop", () => {
+  it("falls from its pitch to its low by 0.6 of its length, then plops up to its lift", () => {
+    const x = bloop(880, 440, 660, 0.2);
+
+    const loudestOf = (from: number, to: number): number => {
+      const stretch = x.subarray(Math.round(from * SR), Math.round(to * SR));
+      const heard = [880, 440, 660].map((freq) => amplitudeAt(stretch, freq));
+      return [880, 440, 660][heard.indexOf(Math.max(...heard))] ?? 0;
+    };
+    expect([
+      loudestOf(0, 0.02),
+      loudestOf(0.1, 0.13),
+      loudestOf(0.17, 0.2),
+    ]).toEqual([880, 440, 660]);
   });
 });
 
@@ -280,6 +318,18 @@ describe("softSquare", () => {
       second: second < 0.001,
       third: third / first > 0.05 && third / first < 1 / 3,
     }).toEqual({ second: true, third: true });
+  });
+});
+
+describe("sprung", () => {
+  it("swings about its middle, the swing falling to a third each `settle`, and comes to rest on it", () => {
+    const x = sprung(new Float64Array(SR).fill(440), 0.1, 5, 0.05);
+
+    // A quarter of a swing in, at its height.
+    expect([levelAt(x, 0.05), x.at(-1)]).toEqual([
+      expect.closeTo(440 * (1 + 0.1 / Math.E), 6),
+      expect.closeTo(440, 6),
+    ]);
   });
 });
 

@@ -2,22 +2,12 @@
 // to each of Soft, Fluffy and Frizzy and going down one, the hum of a
 // finger held on the fuzzball, and an idle spark.
 
+import { filter, gain, glide, mix, osc, pitch } from "@fz/dev/synth";
 import {
-  filter,
-  fit,
-  gain,
-  glide,
-  mix,
-  noise,
-  osc,
-  pitch,
-  scatter,
-  unit,
-} from "@fz/dev/synth";
-import {
+  bloop,
   click,
+  crackle,
   laid,
-  plucked,
   puff,
   ramp,
   softBell,
@@ -28,35 +18,6 @@ import {
 
 /** @import { Recipe } from "../build-sounds.mjs" */
 /** @import { Signal } from "@fz/dev/synth" */
-
-/**
- * Returns static crackle at full scale: tiny bursts of noise at seeded
- * moments, each of its own length and loudness, through a narrow band.
- *
- * @param {number} seconds
- * @param {number} count How many bursts.
- * @param {number} lean Above 1, it crowds them toward its end.
- * @param {number} seed
- * @returns {Signal}
- */
-function crackle(seconds, count, lean, seed) {
-  const ticks = scatter({
-    count,
-    seconds: seconds - 0.016,
-    seed,
-    bias: 1 / lean,
-    grain: (_, random) => {
-      const burst = noise(
-        "white",
-        0.006 + 0.008 * random(),
-        Math.floor(random() * 2 ** 32),
-      );
-      return gain(plucked(burst, 0.0007), 0.35 + 0.65 * random());
-    },
-  });
-  const narrow = filter(fit(ticks, seconds), "bp", 2600, 1.2);
-  return unit(filter(narrow, "lp", 4000, 0.7));
-}
 
 /**
  * Returns static rising one level: crackle over a hum that climbs from one
@@ -91,34 +52,6 @@ function snip(seed) {
     { x: swish(2000, 3400, 0.028, 2.5, 0.5, seed), gain: 0.9 },
     { x: click(3000, 0.018, seed + 1), at: 0.022, gain: 0.8 },
   ]);
-}
-
-/**
- * Returns a bloop: a sine that falls, then turns up as a bubble's plop
- * does, each pitch in Hz.
- *
- * @param {number} from
- * @param {number} low The pitch it falls to.
- * @param {number} lift The pitch the plop ends on.
- * @param {number} seconds
- * @returns {Signal}
- */
-function bloop(from, low, lift, seconds) {
-  const fallEnds = seconds * 0.6;
-  const liftEnds = seconds * 0.85;
-  /**
-   * Returns the bloop's pitch at a time, moving by equal ratios in equal
-   * times, as a pitch does.
-   *
-   * @param {number} t
-   * @returns {number}
-   */
-  const bend = (t) =>
-    t < fallEnds
-      ? from * (low / from) ** (t / fallEnds)
-      : low *
-        (lift / low) ** Math.min(1, (t - fallEnds) / (liftEnds - fallEnds));
-  return swelled(osc("sine", bend, seconds), 0.008, seconds * 0.3);
 }
 
 /**
