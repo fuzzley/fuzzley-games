@@ -1,6 +1,6 @@
 import { lookOf } from "./looks";
 import { decorOf } from "./rooms";
-import { tapIn, tapOn } from "./taps";
+import { dressedUpIn, tapIn, tapOn } from "./taps";
 
 describe("tapOn", () => {
   it("shows each look written short in full, in no room", () => {
@@ -67,6 +67,34 @@ describe("tapIn", () => {
     const stage = tapIn(BARE_ROOM, BARE_ROOM);
 
     expect([stage.tile, stage.held, stage.judged]).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
+});
+
+describe("dressedUpIn", () => {
+  /** A bare room. */
+  const BARE_ROOM = { walls: "paint", floor: "boards" } as const;
+
+  it("stands the look in the room, then in the dressing room with the room its backdrop", () => {
+    const stage = dressedUpIn("guestRoom", BARE_ROOM, { hat: "crown" });
+
+    expect([stage.was, stage.is]).toEqual([
+      { look: lookOf({ hat: "crown" }), decor: decorOf(BARE_ROOM) },
+      {
+        look: lookOf({ hat: "crown", backdrop: "room:guestRoom" }),
+        decor: undefined,
+      },
+    ]);
+  });
+
+  it("stands the plain fuzzball unless given a look, tapped on no tile, ending no hold and with no visit in play", () => {
+    const stage = dressedUpIn("parlor", BARE_ROOM);
+
+    expect([stage.was.look, stage.tile, stage.held, stage.judged]).toEqual([
+      lookOf({}),
       undefined,
       undefined,
       undefined,

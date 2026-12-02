@@ -10,8 +10,8 @@
 // sound it lands with, the eyes happy as long as in Full motion where it
 // grants a wish, a thing dyed and a room made over show at once, sounding,
 // and a room thing answers a tap with its sound alone, a lamp it switches
-// lit at once. A change that moves nothing plays this version in Full
-// motion too.
+// lit at once; Dress up stands the look in the room at once, through a
+// door. A change that moves nothing plays this version in Full motion too.
 
 import type { Change } from "../../rules/game/change";
 import type { Face } from "../art/faces";
@@ -117,8 +117,9 @@ export function lessMomentOf(
       return roomAtOnceMoment(change.how, stage, feel);
     case "answer":
       return answeredAtOnce(change, stage, feel);
-    case "shelf":
     case "dressedUp":
+      return stillMoment(stage.is, feel, "door");
+    case "shelf":
     case "moved":
       return stillMoment(stage.is, feel);
     case "begin":

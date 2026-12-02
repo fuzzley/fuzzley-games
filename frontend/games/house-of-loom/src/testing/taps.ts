@@ -2,6 +2,7 @@
 // short, so a moment's spec reads as the design does.
 
 import type { WishTurn } from "@fz/dress-up/rules/wishes";
+import type { RoomId } from "../rules/catalog/rooms";
 import type { StageAtTap } from "../view/moment/build";
 import { type ShortLook, lookOf } from "./looks";
 import { type ShortDecor, decorOf } from "./rooms";
@@ -47,6 +48,27 @@ export function tapIn(
   return {
     was: { look: standing, decor: decorOf(was) },
     is: { look: standing, decor: decorOf(is) },
+    tile: undefined,
+    held: undefined,
+    judged: undefined,
+  };
+}
+
+/**
+ * Returns the stage as Dress up lands, from the room the fuzzball stood in,
+ * written short, and its look written short, the plain one unless given:
+ * the look then in the dressing room, the room its backdrop, tapped on no
+ * tile, ending no hold and with no visit in play.
+ */
+export function dressedUpIn(
+  room: RoomId,
+  decor: ShortDecor,
+  look: ShortLook = {},
+): StageAtTap {
+  const standing = lookOf(look);
+  return {
+    was: { look: standing, decor: decorOf(decor) },
+    is: { look: { ...standing, backdrop: `room:${room}` }, decor: undefined },
     tile: undefined,
     held: undefined,
     judged: undefined,

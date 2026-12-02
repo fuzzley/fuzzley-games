@@ -2,9 +2,10 @@ import { ROOMS } from "../../../rules/catalog/rooms";
 import { ROOM_THINGS } from "../../../rules/catalog/room_things";
 import type { Change } from "../../../rules/game/change";
 import { decorOf, type ShortDecor } from "../../../testing/rooms";
-import { NO_WISHES, tapIn } from "../../../testing/taps";
+import { NO_WISHES, dressedUpIn, tapIn } from "../../../testing/taps";
 import { FEEL } from "../feel";
 import { momentOf } from "../moment_of";
+import { frameFor, sampleAt } from "../sample";
 import { answerMoment } from "./answer";
 import { furnishMoment, takenOutMoment } from "./landing";
 import {
@@ -163,5 +164,43 @@ describe("momentOf in a room", () => {
     expect(momentOf(change, stage, FEEL, "full")).toEqual(
       answerMoment(change, stage, FEEL),
     );
+  });
+
+  describe("the fuzzball standing in it", () => {
+    const stage = tapIn(PARLOR, PARLOR, { charge: 3 });
+
+    it("hops it at a tap, lifting it 14 at the most and landing over 300, the room shown", () => {
+      const moment = momentOf({ kind: "hop" }, stage, FEEL, "full");
+      const frame = sampleAt(moment, 150, frameFor());
+
+      expect([frame.body.y, frame.decor, moment.cues]).toEqual([
+        expect.closeTo(-14, 9),
+        decorOf(PARLOR),
+        [{ kind: "play", atMs: 300, sound: "hop" }],
+      ]);
+    });
+
+    it("leaves its fur's charge alone as it hops, static charged in the dressing room only", () => {
+      const moment = momentOf({ kind: "hop" }, stage, FEEL, "full");
+
+      expect([moment.fur, moment.effects]).toEqual([{}, []]);
+    });
+  });
+
+  it("stands the look in the room at once for Dress up, through a door", () => {
+    const stage = dressedUpIn("parlor", PARLOR, { charge: 3 });
+
+    const moment = momentOf(
+      { kind: "dressedUp", room: "parlor", was: "plain" },
+      stage,
+      FEEL,
+      "full",
+    );
+
+    expect([moment.untilMs, moment.shows, moment.cues]).toEqual([
+      0,
+      [{ atMs: 0, ...stage.is }],
+      [{ kind: "play", atMs: 0, sound: "door" }],
+    ]);
   });
 });

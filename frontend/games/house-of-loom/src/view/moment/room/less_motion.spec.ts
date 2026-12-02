@@ -1,7 +1,7 @@
 import { ROOMS } from "../../../rules/catalog/rooms";
 import { ROOM_THINGS } from "../../../rules/catalog/room_things";
 import { decorOf, type ShortDecor } from "../../../testing/rooms";
-import { NO_WISHES, tapIn } from "../../../testing/taps";
+import { NO_WISHES, dressedUpIn, tapIn } from "../../../testing/taps";
 import { FEEL } from "../feel";
 import { lessMomentOf } from "../less_motion";
 import { answeredAtOnce } from "./answer";
@@ -122,5 +122,37 @@ describe("lessMomentOf in a room", () => {
     expect(lessMomentOf(change, stage, FEEL)).toEqual(
       answeredAtOnce(change, stage, FEEL),
     );
+  });
+
+  it("keeps a hop's happy face in a room, sounding as it would land, the room shown", () => {
+    const stage = tapIn(PARLOR, PARLOR);
+
+    const moment = lessMomentOf({ kind: "hop" }, stage, FEEL);
+
+    expect([moment.body, moment.faces, moment.shows, moment.cues]).toEqual([
+      {},
+      [
+        { atMs: 0, face: "happy" },
+        { atMs: 300, face: "rest" },
+      ],
+      [{ atMs: 0, ...stage.is }],
+      [{ kind: "play", atMs: 300, sound: "hop" }],
+    ]);
+  });
+
+  it("stands the look in the room at once for Dress up, through a door", () => {
+    const stage = dressedUpIn("parlor", PARLOR);
+
+    const moment = lessMomentOf(
+      { kind: "dressedUp", room: "parlor", was: "plain" },
+      stage,
+      FEEL,
+    );
+
+    expect([moment.untilMs, moment.shows, moment.cues]).toEqual([
+      0,
+      [{ atMs: 0, ...stage.is }],
+      [{ kind: "play", atMs: 0, sound: "door" }],
+    ]);
   });
 });
