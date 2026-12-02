@@ -9,8 +9,10 @@ import {
   easeOutBack,
   flareScale,
   ringScale,
+  settleAt,
   shakeOf,
   swellScale,
+  wobbleAt,
 } from "./motion";
 
 /** Shares through a flourish's time, a fiftieth apart, from 0 to 1. */
@@ -24,6 +26,46 @@ const MOST = 6;
 
 /** Times through the specs' shake, a millisecond apart. */
 const MS = Array.from({ length: LENGTH_MS }, (_, i) => i);
+
+/**
+ * What the House of Loom sketch's `wobble(t, swings)`, in
+ * `docs/fuzz-dress-up/sketch/room/motion.mjs`, gives at a dozen points, at
+ * the swings its moments wobble by, as `[done, swings, wobble]`.
+ */
+const WOBBLE_PINS: readonly (readonly [number, number, number])[] = [
+  [0, 1.5, 0],
+  [0.05, 1.5, 0.34439283834446766],
+  [0.1, 1.5, 0.4642668096785102],
+  [0.2, 1.5, 0.30933657937936015],
+  [0.3, 1.5, 0.05607675231603998],
+  [0.45, 1.5, -0.0646840564881792],
+  [0.6, 1.5, -0.015800963704471545],
+  [0.8, 1.5, 0.005197280856587549],
+  [1, 1.5, 0],
+  [0.15, 2, 0.41160105188747687],
+  [0.4, 2, -0.09432515086769046],
+  [0.7, 2, 0.007556354460543688],
+];
+
+/**
+ * What the same sketch's `settle(t, swings)` gives at a dozen points, at
+ * the swings its moments settle by and two others, as
+ * `[done, swings, settle]`.
+ */
+const SETTLE_PINS: readonly (readonly [number, number, number])[] = [
+  [0, 1.25, 0],
+  [0.05, 1.25, 0.29824686188631067],
+  [0.1, 1.25, 0.5920348766756651],
+  [0.2, 1.25, 1],
+  [0.3, 1.25, 1.135799792711992],
+  [0.4, 1.25, 1.110803158362334],
+  [0.5, 1.25, 1.0452038241660153],
+  [0.65, 1.25, 0.9892789607055514],
+  [0.9, 1.25, 0.99499127351235],
+  [1, 1.25, 1],
+  [0.25, 2, 1.2528395958047465],
+  [0.6, 0.5, 1.0113975255333592],
+];
 
 /** Returns the farthest a shake moves a thing, across or up, over some times, as far as `most` each way as it starts and dying away in a straight line. */
 function farthest(times: readonly number[], most: number): number {
@@ -152,6 +194,38 @@ describe("shakeOf", () => {
     const shift: Shift = { x: 0, y: 0 };
 
     expect(shakeOf(10, LENGTH_MS, MOST, fadeAlpha, shift)).toBe(shift);
+  });
+});
+
+describe("wobbleAt", () => {
+  it.each(WOBBLE_PINS)(
+    "keeps the sketch's wobble %d through it, swinging %d times",
+    (done, swings, wobble) => {
+      expect(wobbleAt(done, swings)).toBeCloseTo(wobble, 12);
+    },
+  );
+
+  it.each([-0.25, 1.5])(
+    "rests at 0 at %d through it, outside its time",
+    (done) => {
+      expect(wobbleAt(done, 1.5)).toBe(0);
+    },
+  );
+});
+
+describe("settleAt", () => {
+  it.each(SETTLE_PINS)(
+    "keeps the sketch's settle %d through it, swinging %d times",
+    (done, swings, settle) => {
+      expect(settleAt(done, swings)).toBeCloseTo(settle, 12);
+    },
+  );
+
+  it.each([
+    [0, -1],
+    [1, 2],
+  ])("stands at %d at %d through it, outside its time", (settled, done) => {
+    expect(settleAt(done, 1.25)).toBe(settled);
   });
 });
 

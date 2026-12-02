@@ -85,6 +85,41 @@ export function shakeOf(
   return into;
 }
 
+/** How fast a wobble dies away: the power of e it loses over its whole time, beside its straight fall to 0 at its end. */
+const WOBBLE_DAMPING = 4.5;
+
+/** How fast a settle's swing past its end dies away: the power of e it loses over its whole time. */
+const SETTLE_DAMPING = 5.5;
+
+/**
+ * Returns how far a wobble swings, as a share of its size, a share through
+ * its time: from 0, out one way and back past 0, `swings` times over its
+ * time, dying away to rest at 0 by its end, as a soft thing does after it
+ * lands. It is 0 before it starts and once it is over.
+ */
+export function wobbleAt(done: number, swings: number): number {
+  if (done <= 0 || done >= 1) return 0;
+  return (
+    Math.exp(-WOBBLE_DAMPING * done) *
+    Math.sin(2 * Math.PI * swings * done) *
+    (1 - done)
+  );
+}
+
+/**
+ * Returns how far a settle has gone, as a share of its way, a share through
+ * its time: from 0, past 1 and back, `swings` times over its time, dying
+ * away toward 1, as a thing with give does as it comes to rest. It is 0
+ * before it starts and 1 once it is over.
+ */
+export function settleAt(done: number, swings: number): number {
+  if (done <= 0) return 0;
+  if (done >= 1) return 1;
+  return (
+    1 - Math.exp(-SETTLE_DAMPING * done) * Math.cos(2 * Math.PI * swings * done)
+  );
+}
+
 /**
  * The most times a second a cue may blink, since a flash more often than
  * three times a second can bring on a seizure.
