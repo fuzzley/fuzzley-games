@@ -1,0 +1,56 @@
+@use "@fz/style" as fz;
+
+// A visit's sheet: a card at the foot of the window, which rises as it
+// opens and leaves the stage above it in view.
+
+/// Styles the room a visit's sheet stands in, the whole of its dialog: the
+/// sheet at its foot, in the middle, or at the end where `data-side` says,
+/// over a veil half the scrim's, so the stage stays in sight but is seen
+/// to wait.
+@mixin place {
+  display: grid;
+  place-items: end center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: var(--fz-space-5);
+  background: color-mix(in srgb, var(--fz-scrim) 50%, transparent);
+
+  &[data-side="end"] {
+    justify-items: end;
+  }
+}
+
+/// Styles a visit's sheet, rising from the window's foot as it shows, by
+/// the `sheet-rise` that `rise` declares at the stylesheet's top level.
+@mixin sheet {
+  @include fz.dialog-card(350px);
+
+  animation: sheet-rise var(--fz-duration-slow) var(--fz-ease-decelerate);
+}
+
+/// Declares the rise a sheet shows with, in each stylesheet that styles a
+/// sheet, as Angular renames a component's `@keyframes` after it.
+@mixin rise {
+  @keyframes sheet-rise {
+    from {
+      translate: 0 calc(100% + var(--fz-space-4));
+    }
+  }
+}
+
+/// Styles a sheet's line over its heading, and its heading.
+@mixin heading {
+  .line {
+    margin: 0;
+    color: var(--fz-muted);
+    font-size: var(--fz-font-sm);
+    font-weight: 600;
+  }
+
+  h2 {
+    margin: var(--fz-space-1) 0 var(--fz-space-4);
+    font-size: var(--fz-font-2xl);
+    font-weight: 700;
+  }
+}

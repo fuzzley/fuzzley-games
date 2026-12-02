@@ -1,0 +1,42 @@
+<fz-dialog
+  [open]="open()"
+  [label]="heading()"
+  [describedBy]="describedBy()"
+  backdrop="clear"
+  [closesOnBackdrop]="false"
+  (closed)="started.emit()"
+>
+  <div class="place" [attr.data-side]="side()">
+    <div class="sheet">
+      <hgroup>
+        <p class="line">{{ line() }}</p>
+        <h2>{{ heading() }}</h2>
+      </hgroup>
+
+      <div class="says">
+        <p [id]="saysId">{{ says() }}</p>
+        @if (photo(); as brought) {
+          <img class="photo" [src]="brought.picture" [alt]="brought.words" />
+        }
+      </div>
+
+      <fz-wish-chips
+        [id]="wishesId"
+        [wishes]="wishes()"
+        [granted]="granted()"
+      />
+
+      @if (keeps(); as kept) {
+        <p class="keeps" [id]="keepsId"><fz-icon name="lock" />{{ kept }}</p>
+      }
+
+      <button
+        type="button"
+        class="fz-button fz-button-block"
+        (click)="started.emit()"
+      >
+        Start
+      </button>
+    </div>
+  </div>
+</fz-dialog>
