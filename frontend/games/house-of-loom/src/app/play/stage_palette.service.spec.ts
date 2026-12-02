@@ -68,6 +68,15 @@ describe("StagePaletteService", () => {
     });
   });
 
+  it("keeps the felt's colors through a tap that leaves the dye", async () => {
+    const palettes = await palettesIn();
+    const before = palettes.felt();
+
+    TestBed.inject(GameService).play({ kind: "step" });
+
+    expect(palettes.felt()).toBe(before);
+  });
+
   it("follows the fuzzball as it is dyed", async () => {
     const palettes = await palettesIn();
 

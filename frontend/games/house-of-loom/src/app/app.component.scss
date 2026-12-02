@@ -30,9 +30,8 @@ $gutter: clamp(
 // How narrow a room held upright is whose shelves, 2 gutters of 4px
 // narrower, can't stand the dye's name beside its swatches, each a
 // finger's tap across, and the line they give it over them
-// (shelves.component.scss's $narrow and $name-line).
+// (shelves.component.scss's $narrow, and _layouts.scss's $name-line).
 $narrow: $least-shelves + 2 * 4px;
-$name-over: 18px;
 
 // How tall the shelves are over their tiles and their arrows on a screen
 // held upright: the tabs, a row of parts, 2 rows of swatches, and the
@@ -139,7 +138,7 @@ $short-side: 480px;
 
 @container stage (width < #{$narrow}) {
   .room {
-    --name-over: #{$name-over};
+    --name-over: #{$name-line};
   }
 }
 

@@ -41,27 +41,20 @@ const SHELF_GAP = 8;
 const PHONE_ROOM: PageRoom = { columns: 4, rows: 1 };
 
 /** Returns the fewest columns the page lays the shelf's tiles in, as its `--least-columns` says, or 1 where it says none. */
-function leastColumnsOf(element: HTMLElement): number {
-  const least = Number.parseInt(
-    getComputedStyle(element).getPropertyValue("--least-columns"),
-    10,
-  );
+function leastColumnsOf(style: CSSStyleDeclaration): number {
+  const least = Number.parseInt(style.getPropertyValue("--least-columns"), 10);
   return Number.isNaN(least) ? 1 : least;
 }
 
 /** Returns the least a tile is across where its room is short, in CSS px, as the page's `--least-tile` says, or a finger's tap where it says none. */
-function leastTileOf(element: HTMLElement): number {
-  const least = Number.parseFloat(
-    getComputedStyle(element).getPropertyValue("--least-tile"),
-  );
+function leastTileOf(style: CSSStyleDeclaration): number {
+  const least = Number.parseFloat(style.getPropertyValue("--least-tile"));
   return Number.isNaN(least) ? LEAST_TILE : least;
 }
 
 /** Returns the gap the shelf leaves over its tiles, half of it over its arrows, as its `--fz-shelf-gap` says, or the shelf's own where it says none. */
-function shelfGapOf(element: HTMLElement): number {
-  const gap = Number.parseFloat(
-    getComputedStyle(element).getPropertyValue("--fz-shelf-gap"),
-  );
+function shelfGapOf(style: CSSStyleDeclaration): number {
+  const gap = Number.parseFloat(style.getPropertyValue("--fz-shelf-gap"));
   return Number.isNaN(gap) ? SHELF_GAP : gap;
 }
 
@@ -211,12 +204,13 @@ export class ShelvesComponent {
     const element = this.host.nativeElement;
     const shelf = element.getBoundingClientRect();
     const over = this.over().nativeElement.getBoundingClientRect();
-    const gap = shelfGapOf(element);
+    const style = getComputedStyle(element);
+    const gap = shelfGapOf(style);
     const room = pageRoomOf(
       shelf.width,
       shelf.bottom - over.bottom - gap - gap / 2 - PAGER,
-      leastColumnsOf(element),
-      leastTileOf(element),
+      leastColumnsOf(style),
+      leastTileOf(style),
     );
     const was = this.room();
     if (room.columns !== was.columns || room.rows !== was.rows) {

@@ -18,8 +18,6 @@ import { AnnouncerComponent, AnnouncerService } from "@fz/ui/announcer";
 import { type ConfirmRequest, ConfirmService } from "@fz/ui/confirm";
 import { onDemand } from "@fz/ui/on_demand";
 import { ThemePickerComponent } from "@fz/ui/theme";
-import { gameBegun } from "../../rules/game/act";
-import { NEW_HOUSE } from "../../rules/house/new_house";
 import { LOAD_DEBUG_MENU } from "../debug/load_debug_menu";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../play/settings.service";
@@ -139,7 +137,7 @@ export class SettingsComponent {
   /** Asks before starting a new game, and on a yes starts one with nothing kept. */
   protected async newGame(): Promise<void> {
     if (!(await this.confirm.ask(NEW_GAME_QUESTION))) return;
-    this.game.takeUp(gameBegun(NEW_HOUSE));
+    this.game.newGame();
     this.closed.emit();
   }
 }

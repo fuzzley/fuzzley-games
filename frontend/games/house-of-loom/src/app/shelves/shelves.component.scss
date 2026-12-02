@@ -13,7 +13,7 @@
 // tab's word fits its tab, 7 to the shelves' width, as the design's desk
 // sets it smaller.
 fz-shelf {
-  --fz-shelf-shadow: 0 2.5px 0 var(--padded, var(--fz-line));
+  --fz-shelf-shadow: #{padded-shadow()};
   --fz-shelf-word-size: clamp(8px, 3.1cqi, var(--fz-font-xs));
 
   height: 100%;
@@ -57,10 +57,6 @@ fz-shelf {
 // How narrow a shelf is that can't stand the dye's name beside 6
 // swatches, each a finger's tap across: the room for 7 of them.
 $narrow: $least-shelves;
-
-// The line the dye's name takes over the swatches on a shelf narrower,
-// which the page keeps room for (app.component.scss's $name-over).
-$name-line: 18px;
 
 // The part's line, or its swatches, in 2 rows a finger's tap tall each.
 .under {

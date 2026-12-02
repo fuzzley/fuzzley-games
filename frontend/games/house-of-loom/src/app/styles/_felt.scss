@@ -88,13 +88,20 @@ $-stitch-width: 1.6px;
   }
 }
 
-// The padded edge under a thing that can be pressed: a flat edge a few
-// pixels deep, lighter than the page in a dark palette and darker in a
-// light one, or a deeper shade of the accent under a main button.
-@mixin padded-edge($main: false, $deep: 2.5px) {
+// The shadow that draws a padded edge under a thing that can be pressed:
+// a flat edge a few pixels deep, lighter than the page in a dark palette
+// and darker in a light one, or a deeper shade of the accent under a main
+// button.
+@function padded-shadow($main: false, $deep: 2.5px) {
   @if $main {
-    box-shadow: 0 $deep 0 var(--padded-main, var(--fz-line));
-  } @else {
-    box-shadow: 0 $deep 0 var(--padded, var(--fz-line));
+    @return 0 $deep 0 var(--padded-main, var(--fz-line));
   }
+
+  @return 0 $deep 0 var(--padded, var(--fz-line));
+}
+
+// The padded edge under a thing that can be pressed, as padded-shadow()
+// draws it.
+@mixin padded-edge($main: false, $deep: 2.5px) {
+  box-shadow: padded-shadow($main, $deep);
 }

@@ -593,4 +593,19 @@ describe("GameService", () => {
       expect(game.game().look.charge).toBe(1);
     });
   });
+
+  describe("a new game", () => {
+    it("begins as a game begins, at rest", async () => {
+      const game = await gameIn();
+      game.takeUp(IN_PARLOR);
+      game.play({ kind: "step" });
+
+      game.newGame();
+
+      expect([game.game(), game.moment()]).toEqual([
+        gameBegun(NEW_HOUSE),
+        null,
+      ]);
+    });
+  });
 });

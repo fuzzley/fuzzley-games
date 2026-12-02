@@ -103,10 +103,13 @@ export class StageComponent {
   /** The canvas the stage makes, as the host sizes it, which the stage is laid out on. */
   private readonly measured = canvasRoom();
 
+  /** Where the stage stands, which lays it out: the dressing room or a room, the same value from tap to tap until it changes. */
+  private readonly place = computed(() => placeOf(this.game.onStage()));
+
   /** Where the stage and its places lie on the canvas, or null before the canvas is measured. */
   private readonly laidOut = computed<StageLayout | null>(() => {
     const room = this.measured.viewport();
-    return room && stageLayout(room, placeOf(this.game.onStage()));
+    return room && stageLayout(room, this.place());
   });
 
   /** Where the stage and its places lie, the scene drawing it a pixel wide until the canvas is measured. */
@@ -120,7 +123,7 @@ export class StageComponent {
           pixelRatio: this.measured.pixelRatio(),
           insets: NO_INSETS,
         },
-        placeOf(this.game.onStage()),
+        this.place(),
       ),
   );
 
@@ -141,7 +144,7 @@ export class StageComponent {
   /** The fuzzball's button: where it lies over the fuzzball, or nowhere before the canvas is measured, and the line that describes it in the dressing room. */
   protected readonly fuzzball = computed(() => {
     const laid = this.laidOut();
-    const dressing = this.game.onStage().kind === "look";
+    const dressing = this.place() === "dressingRoom";
     return {
       style: laid && cssRectStyle(laid.fuzzballBox),
       describedBy: dressing ? FUZZBALL_HINT : null,
@@ -257,11 +260,11 @@ export class StageComponent {
     }));
     return {
       view,
-      moment: () => this.game.moment(),
-      aside: () => this.game.aside(),
+      moment: this.game.moment,
+      aside: this.game.aside,
       feel: () => this.debug.feelOr(kit.FEEL),
-      pictures: () => pictures(),
-      sound: () => this.settings.sound(),
+      pictures,
+      sound: this.settings.sound,
     };
   }
 }

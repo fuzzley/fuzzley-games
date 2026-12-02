@@ -1,5 +1,5 @@
-// Where the page's layout changes, which the page and the panel both
-// follow.
+// The sizes the page's layout turns on, which the page, the panel and the
+// shelves follow.
 
 // How tall a room held upright must be for the top panel over the stage:
 // on one shorter, the panel stands beside the stage.
@@ -14,3 +14,7 @@ $two-columns: 720px;
 // is a finger's tap across: and so the narrowest that stands the dye's name
 // beside its swatches.
 $least-shelves: 308px;
+
+// The line the dye's name takes over the swatches on shelves narrower
+// than that, which the page keeps room for over them.
+$name-line: 18px;

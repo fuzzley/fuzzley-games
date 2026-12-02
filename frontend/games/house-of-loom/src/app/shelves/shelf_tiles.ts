@@ -5,23 +5,15 @@
 // locked where the rules lock its tap. And the tap each tile plays.
 
 import type { NothingTile, ShelfTile, StyleMark } from "@fz/dress-up/app/shelf";
-import {
-  BACKDROPS,
-  BACKDROP_IDS,
-  type BackdropId,
-} from "../../rules/catalog/backdrops";
+import { BACKDROPS, BACKDROP_IDS } from "../../rules/catalog/backdrops";
 import {
   CHARGE_LEVELS,
   type Charge,
   chargeWordsOf,
 } from "../../rules/catalog/charges";
-import { CUTS, CUT_IDS, type CutId } from "../../rules/catalog/cuts";
+import { CUTS, CUT_IDS } from "../../rules/catalog/cuts";
 import { DYE_IDS, DYE_NAMES, type DyeId } from "../../rules/catalog/dyes";
-import {
-  PATTERNS,
-  PATTERN_IDS,
-  type PatternId,
-} from "../../rules/catalog/patterns";
+import { PATTERNS, PATTERN_IDS } from "../../rules/catalog/patterns";
 import { ROOMS, ROOM_IDS, type RoomId } from "../../rules/catalog/rooms";
 import type { ThingSlot } from "../../rules/catalog/slots";
 import { STYLE_NAMES, type StyleId } from "../../rules/catalog/styles";
@@ -36,15 +28,9 @@ import type { Part } from "../../rules/game/game";
 import type { Look } from "../../rules/look/look";
 import type { TileTap } from "../../view/tiles/tile_pictures";
 
-/** A tile of the dressing room's shelves: a thing worn, by its id, or a cut, a dye, a pattern, a charge, a backdrop or a room, by its kind and id. */
+/** A tile of the dressing room's shelves: a tile of the wardrobe, which may be locked, or a dye, a charge or a room, by its kind and id. */
 export type TileId =
-  | ThingId
-  | `cut:${CutId}`
-  | `dye:${DyeId}`
-  | `pattern:${PatternId}`
-  | `charge:${Charge}`
-  | `backdrop:${BackdropId}`
-  | `room:${RoomId}`;
+  WardrobeId | `dye:${DyeId}` | `charge:${Charge}` | `room:${RoomId}`;
 
 /** Describes what a shelf's tiles are worked out from: the look, the wardrobe's tiles the player owns, and whether a tile shows its styles' marks, as it does while a visit is in play. */
 export interface ShelfOf {

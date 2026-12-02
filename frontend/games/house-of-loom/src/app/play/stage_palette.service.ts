@@ -34,6 +34,9 @@ export class StagePaletteService {
   private readonly game = inject(GameService);
   private readonly palettes = new WeakMap<ViewKit, Signal<ArtPalette>>();
 
+  /** The fuzzball's dye, which the thread follows, the same value from tap to tap until it changes. */
+  private readonly dye = computed(() => this.game.game().look.dye);
+
   /** The colors the felt is sewn and padded in, or null while the view's parts load. */
   readonly felt = computed<FeltColors | null>(() => {
     const kit = this.views.kit();
@@ -41,7 +44,7 @@ export class StagePaletteService {
     const palette = this.paletteOf(kit)();
     const { stitch, felt, tint } = kit.threadOf(
       palette,
-      palette.dyes[this.game.game().look.dye],
+      palette.dyes[this.dye()],
     );
     const { raised, main } = kit.paddingOf(palette);
     return {

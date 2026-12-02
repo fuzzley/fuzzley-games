@@ -195,6 +195,11 @@ export class GameService {
     this.asideState.set(kit.stillMoment(showingOf(this.state()), feel, sound));
   }
 
+  /** Begins a new game, with nothing kept, at rest. */
+  newGame(): void {
+    this.takeUp(gameBegun(NEW_HOUSE));
+  }
+
   /** Takes up a game kept from before, at rest, as the page loads. */
   takeUp(game: Game): void {
     this.pressed = null;
