@@ -161,6 +161,17 @@ describe("ART_PARITY_API", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
+  // So one run with no drawing named holds every one the design draws.
+  it("draws every file of the design's drawings", () => {
+    const files = designFiles("art/svg");
+
+    const names = new Set(ART_PARITY_API.drawings.map(({ name }) => name));
+
+    expect(files.filter((file) => !names.has(basename(file, ".svg")))).toEqual(
+      [],
+    );
+  });
+
   it("draws each thing worn that is no stand-in, by its slot and its id, in the catalog's order", () => {
     const drawn = THING_IDS.filter((id) => !isStandIn(THING_ART[id]));
 
