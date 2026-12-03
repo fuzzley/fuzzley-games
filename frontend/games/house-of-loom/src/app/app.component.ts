@@ -31,6 +31,7 @@ import {
 import { StageComponent } from "./stage/stage.component";
 import { stageTapOf } from "./stage/stage_keys";
 import { visitCardsOpening } from "./visit/visit_cards_opening";
+import { welcomeOpening } from "./welcome/welcome_opening";
 
 /**
  * Shows the game: the top panel, the stage and the shelves on the cloth
@@ -50,7 +51,9 @@ import { visitCardsOpening } from "./visit/visit_cards_opening";
  * own loaded as the player first nears a visit (`visitCardsOpening()`).
  * Looks opens as the top panel asks, a chunk of its own loaded as it first
  * opens (`looksOpening()`), and Your picture as each picture is taken, a
- * chunk of its own loaded as the first is (`pictureOpening()`).
+ * chunk of its own loaded as the first is (`pictureOpening()`). Liana's
+ * welcome is a chunk of its own too, loaded only for a game it waits on
+ * (`welcomeOpening()`).
  * The page's stylesheets keep to Less motion, as the stage does
  * (`followLessMotion()`).
  */
@@ -115,6 +118,9 @@ export class AppComponent {
   private readonly pictureHost = viewChild.required("pictureHost", {
     read: ViewContainerRef,
   });
+  private readonly welcomeHost = viewChild.required("welcomeHost", {
+    read: ViewContainerRef,
+  });
 
   /** How to play's opening, as the bar asks for it. */
   protected readonly help = helpOpening(
@@ -156,6 +162,7 @@ export class AppComponent {
       () => this.bar().nativeElement,
     );
     pictureOpening(() => this.pictureHost());
+    welcomeOpening(() => this.welcomeHost());
   }
 
   /** Places a tile of the shelves on the stage, which a thing put on flies from. */

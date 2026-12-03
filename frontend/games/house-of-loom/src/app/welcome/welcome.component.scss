@@ -1,0 +1,336 @@
+@use "../styles" as *;
+
+// Liana's picture, a square, how far it stands over the card's top edge,
+// and how far into the card the words begin: as the design's mock has her,
+// drawn 78 px over the edge and 73 into the card, inside her picture's
+// margins.
+$liana: 216px;
+$over-edge: 107px;
+$into-card: 84px;
+
+// On a phone on its side: Liana's picture, smaller, how far it stands over
+// the card's top edge and how far into the card her words begin, and the
+// column her words and the hint take, which she stands over.
+$liana-on-its-side: 140px;
+$over-edge-on-its-side: 69px;
+$into-card-on-its-side: 52px;
+$words-on-its-side: 200px;
+
+// The card, a felt patch sewn in Liana's berry over the dimmed page, as the
+// house card is: as wide as the design's phone allows, no wider at a desk,
+// room left above it for Liana.
+.card {
+  @include felt-patch;
+
+  position: relative;
+  box-sizing: border-box;
+  width: 350px;
+  max-width: calc(100vw - 2 * var(--fz-space-4));
+  margin-top: $over-edge;
+  box-shadow:
+    0 0 0 1px var(--fz-line),
+    var(--fz-shadow-card);
+  color: var(--fz-text);
+  animation: welcome-rise 0.35s var(--fz-ease-decelerate) both;
+}
+
+// Liana over the card's top edge, hopping up a moment after it rises,
+// then breathing while the welcome waits. Named as the card's own, as the
+// felt names what it holds, to stand apart from the words it lies beside
+// and leave the stitch the felt sews round them to them alone. Taps pass
+// through her to what scrolls under her on the card, but for her part over
+// its edge, which takes them, so one on her head doesn't fall through to
+// the dialog beside the card, which a tap closes.
+.card > .liana {
+  position: absolute;
+  z-index: 1;
+  top: -$over-edge;
+  left: 50%;
+  width: $liana;
+  height: $liana;
+  margin-left: -0.5 * $liana;
+  outline: none;
+  pointer-events: none;
+  animation: welcome-hop 0.9s var(--fz-ease-standard) both;
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: $over-edge;
+    pointer-events: auto;
+  }
+
+  > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 90%;
+    animation: welcome-breathe 1.6s ease-in-out 0.9s infinite alternate;
+  }
+}
+
+// What the card says, its choices and its hint, top to bottom, scrolling
+// inside the stitch where the window is too short for them all.
+.sewn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fz-space-4);
+  max-height: calc(100dvh - #{$over-edge} - 2 * var(--fz-space-4));
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: $into-card var(--fz-space-5) var(--fz-space-5);
+}
+
+// Her name, her hello and her question, coming in once she has hopped up.
+.words {
+  display: grid;
+  gap: var(--fz-space-1);
+  text-align: center;
+  animation: welcome-words 0.9s var(--fz-ease-standard) both;
+
+  > p {
+    margin: 0;
+  }
+}
+
+.who {
+  color: var(--fz-muted);
+  font-size: var(--fz-font-xs);
+  font-weight: 600;
+}
+
+.hello {
+  font-size: var(--fz-font-md);
+  font-weight: 700;
+}
+
+.question {
+  color: var(--fz-muted);
+  font-size: var(--fz-font-sm);
+}
+
+// The 2 choices side by side, each popping in after her words, the first
+// before the second.
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--fz-space-3);
+}
+
+// A choice: its picture over its title and its line, one button, on its
+// padded edge, pressing in as it is taken. Its sides are narrow, so the
+// line keeps to 2 rows on the design's phone; the picture keeps its inset.
+.choice {
+  @include padded-edge;
+
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--fz-space-1);
+  padding: var(--fz-space-3) var(--fz-space-1);
+  border: 1px solid var(--fz-edge-3);
+  border-radius: var(--fz-radius-lg);
+  background: var(--fz-wash-2);
+  color: var(--fz-text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+
+  // Backwards alone, so once it has popped in, it presses in as it is taken.
+  animation: welcome-pop 1s var(--fz-ease-spring) backwards;
+  transition: transform var(--fz-duration-fast) var(--fz-ease-standard);
+
+  &:nth-child(2) {
+    animation-duration: 1.1s;
+  }
+
+  &:hover {
+    background: var(--fz-wash-3);
+  }
+
+  &:focus-visible {
+    outline: var(--fz-focus-ring-width) solid var(--fz-focus-ring-color);
+    outline-offset: var(--fz-focus-ring-offset);
+  }
+
+  &.pressed {
+    transform: translateY(2px) scale(0.97);
+  }
+}
+
+// A choice's picture, square, the house card's own drawing of the place.
+.picture {
+  display: block;
+  margin-inline: var(--fz-space-2);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--fz-radius-md);
+  background: var(--fz-wash-1);
+
+  > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.title {
+  margin-top: var(--fz-space-1);
+  font-size: var(--fz-font-md);
+  font-weight: 700;
+}
+
+.line {
+  color: var(--fz-muted);
+  font-size: var(--fz-font-xs);
+}
+
+// The hint about House, beside House's own round berry and its icon.
+.hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fz-space-2);
+  margin: 0;
+  color: var(--fz-muted);
+  font-size: var(--fz-font-sm);
+  animation: welcome-words 1.1s var(--fz-ease-standard) both;
+}
+
+.house {
+  --fz-icon-size: 16px;
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--berry, var(--fz-wash-3));
+  color: var(--on-berry, var(--fz-text));
+}
+
+// On a phone on its side, too short for Liana over her words over the
+// choices: Liana, smaller, over her words and the hint on the left, and
+// the choices beside them, their pictures as small as the window's height
+// asks.
+@include phone-landscape {
+  .card {
+    width: 600px;
+    margin-top: $over-edge-on-its-side;
+  }
+
+  .card > .liana {
+    top: -$over-edge-on-its-side;
+    left: calc(var(--fz-space-5) + #{0.5 * $words-on-its-side});
+    width: $liana-on-its-side;
+    height: $liana-on-its-side;
+    margin-left: -0.5 * $liana-on-its-side;
+  }
+
+  .card > .liana::before {
+    height: $over-edge-on-its-side;
+  }
+
+  .sewn {
+    grid-template-columns: $words-on-its-side minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--fz-space-3) var(--fz-space-5);
+    max-height: calc(
+      100dvh - #{$over-edge-on-its-side} - 2 * var(--fz-space-4)
+    );
+    padding: var(--fz-space-5);
+  }
+
+  .words {
+    padding-top: calc(#{$into-card-on-its-side} - var(--fz-space-5));
+  }
+
+  .choices {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    align-self: center;
+  }
+
+  .hint {
+    grid-column: 1;
+    align-self: end;
+  }
+
+  .picture {
+    width: min(96px, 24dvh);
+    margin-inline: auto;
+  }
+}
+
+// Each part's motion runs from the welcome's opening, a stretch at its start
+// holding still for what comes before it, rather than by a delay, so Less
+// motion, which collapses every duration, shows each in place at once.
+// Liana's breathing alone waits by a delay, for her hop, and Less motion
+// leaves it a breath too short to see.
+@keyframes welcome-rise {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+@keyframes welcome-hop {
+  0%,
+  22% {
+    opacity: 0;
+    transform: translateY(56px) scale(0.9);
+  }
+
+  55% {
+    opacity: 1;
+    transform: translateY(-14px) rotate(-3deg);
+  }
+
+  78% {
+    transform: translateY(3px) rotate(2deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes welcome-breathe {
+  to {
+    transform: scale(1.025, 0.985);
+  }
+}
+
+@keyframes welcome-words {
+  0%,
+  60% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes welcome-pop {
+  0%,
+  68% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+
+  86% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+
+  100% {
+    transform: none;
+  }
+}

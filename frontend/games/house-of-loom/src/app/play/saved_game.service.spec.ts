@@ -35,9 +35,10 @@ const TWO_STARS: Progress = {
   woven: undefined,
 };
 
-/** A game played a while: the player in the parlor, dressed in a crown, the first request in play. */
+/** A game played a while: its welcome answered, the player in the parlor, dressed in a crown, the first request in play. */
 const PLAYED: Game = {
   ...gameBegun(NEW_HOUSE),
+  welcomed: true,
   place: { kind: "room", room: "parlor", part: "rug" },
   look: lookOf({ hat: "crown" }),
   visit: {
@@ -116,7 +117,7 @@ describe("SavedGameService", () => {
     });
   });
 
-  it("keeps the game as a tap changes it, without Undo's steps", () => {
+  it("keeps the game as a tap changes it, without Undo's steps, its welcome still waiting", () => {
     const storage = new MemoryStorage();
     const game = openPage(storage);
 
@@ -128,6 +129,7 @@ describe("SavedGameService", () => {
       place: { kind: "dressingRoom", part: "hat" },
       look: lookOf({ hat: "crown" }),
       house: NEW_HOUSE,
+      welcomed: false,
     });
   });
 

@@ -322,6 +322,12 @@ describe("lessMomentOf", () => {
     expect([moment.untilMs, moment.cues]).toEqual([0, []]);
   });
 
+  it("shows at once, sounding nothing, Liana's welcome closed with no choice", () => {
+    const moment = lessMomentOf({ kind: "welcomed" }, tapOn({}, {}), FEEL);
+
+    expect([moment.untilMs, moment.cues]).toEqual([0, []]);
+  });
+
   it("shows at once, sounding nothing, a move that leaves the stage as it stood", () => {
     const moment = lessMomentOf(
       {

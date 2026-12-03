@@ -129,6 +129,7 @@ export function lessMomentOf(
     case "moved":
       return stillMoment(stage.is, feel, movedSound(change));
     case "unshown":
+    case "welcomed":
       return stillMoment(stage.is, feel);
     case "begin":
       return arrivedAtOnce(change, stage, feel);

@@ -112,6 +112,7 @@ export function announcement(change: Change): string | null {
     case "begin":
     case "judged":
     case "unshown":
+    case "welcomed":
       return null;
     case "place":
     case "tint":

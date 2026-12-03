@@ -32,9 +32,10 @@ const DONE_UP: House = {
   }),
 };
 
-/** A game played a while: the player on the fur's shelf, dressed up, the parlor done up and a step kept for Undo. */
+/** A game played a while: Liana's welcome answered, the player on the fur's shelf, dressed up, the parlor done up and a step kept for Undo. */
 const PLAYED: Game = {
   ...gameBegun(DONE_UP),
+  welcomed: true,
   place: { kind: "dressingRoom", part: "pattern" },
   look: DRESSED,
   undo: {
@@ -69,7 +70,7 @@ function withPlace(place: unknown): Game {
 }
 
 describe("savedGameOf", () => {
-  it("keeps where the player is, the look and the house, and no step for Undo", () => {
+  it("keeps where the player is, the look and the house, and no step for Undo, nor Liana's welcome once answered", () => {
     expect(savedGameOf(PLAYED)).toStrictEqual({
       place: { kind: "dressingRoom", part: "pattern" },
       look: DRESSED,
@@ -81,6 +82,10 @@ describe("savedGameOf", () => {
     expect(savedGameOf({ ...PLAYED, visit: FIRST_REQUEST }).visit).toBe(
       FIRST_REQUEST,
     );
+  });
+
+  it("keeps Liana's welcome waiting while it waits on the player", () => {
+    expect(savedGameOf(gameBegun(NEW_HOUSE)).welcomed).toBe(false);
   });
 });
 
@@ -94,12 +99,31 @@ describe("readSavedGame", () => {
       look: DRESSED,
       visit: FIRST_REQUEST,
       progress: TWO_STARS,
+      welcomed: true,
     });
   });
 
-  it("takes up a game that kept nothing as one begun", () => {
-    expect(readSavedGame({}, NO_PROGRESS)).toStrictEqual(gameBegun(NEW_HOUSE));
+  it("takes up a game that kept nothing as one begun, its welcome answered, as every game kept before the welcome came", () => {
+    expect(readSavedGame({}, NO_PROGRESS)).toStrictEqual({
+      ...gameBegun(NEW_HOUSE),
+      welcomed: true,
+    });
   });
+
+  it("takes up a game kept with Liana's welcome waiting with it waiting still", () => {
+    const saved = savedGameOf(gameBegun(NEW_HOUSE));
+
+    expect(readSavedGame(storedAs(saved), NO_PROGRESS).welcomed).toBe(false);
+  });
+
+  it.each([true, "no", 0, null])(
+    "takes a welcome kept as %j as answered",
+    (welcomed) => {
+      const saved = { ...savedGameOf(PLAYED), welcomed };
+
+      expect(readSavedGame(storedAs(saved), NO_PROGRESS).welcomed).toBe(true);
+    },
+  );
 
   it("reads a look it can't read at all as the plain fuzzball", () => {
     const saved = { ...savedGameOf(PLAYED), look: "violet" };

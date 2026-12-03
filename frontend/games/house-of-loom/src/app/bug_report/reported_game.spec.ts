@@ -11,7 +11,7 @@ import {
   reportedGameOf,
 } from "./reported_game";
 
-/** A game played a while: on the Static shelf, crowned, the parlor done up, a request given 2 stars and in play, and a look kept. */
+/** A game played a while: Liana's welcome answered, on the Static shelf, crowned, the parlor done up, a request given 2 stars and in play, and a look kept. */
 const PLAYED: Game = {
   ...gameBegun({
     ...NEW_HOUSE,
@@ -21,6 +21,7 @@ const PLAYED: Game = {
       above: { id: "chandelier", lit: true },
     }),
   }),
+  welcomed: true,
   place: { kind: "dressingRoom", part: "charge" },
   look: lookOf({ dye: "violet", hat: "crown", glasses: "roundSpecs" }),
   visit: { visit: "request:first-customer", arrived: lookOf({}) },
@@ -57,6 +58,12 @@ describe("readReportedGame", () => {
       undo: gameBegun(PLAYED.house).undo,
       album: [],
     });
+  });
+
+  it("takes a game reported while Liana's welcome waited back with it answered, so it never stands over the game", () => {
+    const waiting = reportedGameOf({ ...PLAYED, welcomed: false });
+
+    expect(readReportedGame(reportedAs(waiting)).welcomed).toBe(true);
   });
 
   it("drops a part this build can't trust, as storage's reader does", () => {

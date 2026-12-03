@@ -348,6 +348,32 @@ function picturesIn(mode: ColorMode): LianaPictures {
   };
 }
 
+/** Every face Liana makes at her welcome: at rest, blinking, glad as a choice is made, and looking at the choice on the left, Grant wishes, or on the right, Just play. */
+export const WELCOME_FACES = [
+  "rest",
+  "blink",
+  "glad",
+  "left",
+  "right",
+] as const satisfies readonly string[];
+
+/** A face Liana makes at her welcome, such as "glad". */
+export type WelcomeFace = (typeof WELCOME_FACES)[number];
+
+/** Her pose for each face of her welcome, her eyes moved as far aside as the design's sheet of her moves them, and down, to look at a choice under her. */
+const WELCOME_POSES = {
+  rest: {},
+  blink: { face: "blink" },
+  glad: { face: "happy" },
+  left: { gaze: { dx: -7, dy: 4 } },
+  right: { gaze: { dx: 7, dy: 4 } },
+} as const satisfies Readonly<Record<WelcomeFace, LianaPose>>;
+
+/** Returns Liana whole at her welcome in a mode, making one of its faces, in the box her whole picture shows. */
+export function lianaWelcoming(mode: ColorMode, face: WelcomeFace): Painting {
+  return pictureOf(LIANA_VIEWS.whole, liana(mode, WELCOME_POSES[face]));
+}
+
 /** Liana's pictures in each mode, each drawn once, for the shell to show as `svgOf()` writes them. */
 export const LIANA_PICTURES = {
   dark: picturesIn("dark"),

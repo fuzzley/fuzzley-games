@@ -135,6 +135,7 @@ function fullMomentOf(
     case "dressedUp":
     case "moved":
     case "unshown":
+    case "welcomed":
       return lessMomentOf(change, stage, feel);
     case "begin":
       return arriveMoment(change, stage, feel);

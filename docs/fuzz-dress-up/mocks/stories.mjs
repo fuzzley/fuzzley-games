@@ -299,7 +299,7 @@ export const SCREENS = {
   "house-first-visit-phone-light": () =>
     newGame({
       palette: "felt",
-      card: { kind: "house", stars: 0, says: LIANA_SAYS.hello },
+      card: { kind: "house", stars: 0, says: LIANA_SAYS.rooms },
     }),
   "house-wide-light": () =>
     inRoom(20, {

@@ -2,13 +2,14 @@
 // as, at the design's feel, the stage's colors and the wardrobe's drawings
 // the scene draws it in, the felt's masks and the colors it is sewn and
 // padded in, the colors a granted wish's mark is drawn in and House is,
-// Liana's mark, the shelves' tiles' pictures, the house card's, the
-// album's looks', the picture the player takes, and where a tile dragged
-// lands on the fuzzball.
+// Liana's mark, the shelves' tiles' pictures, the house card's, Liana's at
+// her welcome, the album's looks', the picture the player takes, and where
+// a tile dragged lands on the fuzzball.
 // The shell loads this file with import(), and takes it by type alone
 // elsewhere, so only a chunk of its own carries the moments' and the art's
 // code, as the art's module is the shelf's pictures' and the scene's.
 
+import { recordOf } from "@fz/core/records";
 import { svgCssImageOf, svgImageOf } from "@fz/phaser/shapes";
 import type { ColorMode } from "@fz/style/themes";
 import {
@@ -19,7 +20,12 @@ import {
   weaveShape,
 } from "../../view/art/felt";
 import type { ArtPalette } from "../../view/art/art_palette";
-import { LIANA_PICTURES } from "../../view/art/liana";
+import {
+  LIANA_PICTURES,
+  WELCOME_FACES,
+  type WelcomeFace,
+  lianaWelcoming,
+} from "../../view/art/liana";
 import { THING_ART } from "../../view/art/things";
 import { STAGE_ROLES, stagePalette } from "../../view/colors/palette";
 import {
@@ -120,6 +126,23 @@ const HOUSE_CARD = {
   thread: houseThread,
 } as const;
 
+/** Liana at her welcome in each mode, making each of its faces, as images' addresses, `svgOf()` of the view's drawings, written once a mode as the welcome first asks. */
+const WELCOME_LIANA = new Map<
+  ColorMode,
+  Readonly<Record<WelcomeFace, string>>
+>();
+
+/** Returns Liana at her welcome in a mode, each of its faces as an image's address, written once. */
+function welcomeLiana(mode: ColorMode): Readonly<Record<WelcomeFace, string>> {
+  const made = WELCOME_LIANA.get(mode);
+  if (made !== undefined) return made;
+  const pictures = recordOf(WELCOME_FACES, (face) =>
+    svgImageOf(lianaWelcoming(mode, face)),
+  );
+  WELCOME_LIANA.set(mode, pictures);
+  return pictures;
+}
+
 /** The picture the player takes (C16): how many pixels a side it is painted, and the stage at rest it shows, for the shell to paint on the device. */
 const PICTURE = { side: PICTURE_SIDE, of: yourPicture } as const;
 
@@ -146,6 +169,7 @@ export const VIEW_KIT = {
   tileImageOf,
   tileKey,
   weaveInkOf,
+  welcomeLiana,
   wishInks,
 } as const;
 

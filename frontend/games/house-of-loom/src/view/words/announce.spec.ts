@@ -178,6 +178,10 @@ describe("announcement", () => {
     expect(announcement({ kind: "unshown" })).toBeNull();
   });
 
+  it("says nothing of Liana's welcome closed with no choice, which leaves the player where they were", () => {
+    expect(announcement({ kind: "welcomed" })).toBeNull();
+  });
+
   it.each<Change>([
     { kind: "kept" },
     { kind: "deleted" },

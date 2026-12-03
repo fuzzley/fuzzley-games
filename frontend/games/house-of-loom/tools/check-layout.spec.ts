@@ -60,6 +60,8 @@ interface Laid {
   readonly looks: CardLaid | null;
   /** Your picture, where it is open. */
   readonly picture: CardLaid | null;
+  /** Liana's welcome, where it is open. */
+  readonly welcome: WelcomeLaid | null;
 }
 
 /** Some words on the page, their box and where they run. */
@@ -77,6 +79,17 @@ interface CardLaid {
   readonly card: Box;
   readonly holds: number;
   readonly scrolls: boolean;
+}
+
+/** Describes Liana's welcome open, as the inspection reads it: its card, Liana over its top edge, and inside its stitch, how tall what it says runs, in CSS px, and whether it scrolls. */
+interface WelcomeLaid {
+  readonly card: Box;
+  readonly liana: Box;
+  readonly sewn: CardLaid;
+  /** What a tap on Liana's head, over the card's edge, lands on, as Chrome finds it: her, or the dialog behind her, where she lets it through. */
+  readonly head: "liana" | "dialog";
+  /** What a tap on her over the card lands on: what scrolls under her, or her, where she takes it. */
+  readonly body: "card" | "liana";
 }
 
 /** Describes the house card open, as the inspection reads it. */
@@ -163,6 +176,7 @@ const LAID: Laid = {
   door: null,
   looks: null,
   picture: null,
+  welcome: null,
 };
 
 /** The front door's card open, whole in the window, a row of tiles 25 CSS px across and 52 down, as 9 in a row leave on the smallest phone. */
@@ -204,6 +218,15 @@ const OPEN_CARD: CardLaid = {
   scrolls: true,
 };
 
+/** Liana's welcome open on the design's phone, as it comes to rest: whole in the window, Liana over its top edge, and what it says shown whole inside its stitch, which scrolls. */
+const WELCOME: WelcomeLaid = {
+  card: [20, 220, 350, 520],
+  liana: [121, 136, 148, 148],
+  sewn: { card: [20, 220, 350, 520], holds: 520, scrolls: true },
+  head: "liana",
+  body: "card",
+};
+
 /** Returns Looks or Your picture, open as laid out, as the page has it: a card in its host's open dialog, which scrolls what it holds where laid out to. */
 function cardIn(host: string, laid: CardLaid | null): string {
   return laid === null
@@ -211,12 +234,30 @@ function cardIn(host: string, laid: CardLaid | null): string {
     : `<${host}><dialog open><div class="card" style="overflow-y: ${laid.scrolls ? "auto" : "visible"}"></div></dialog></${host}>`;
 }
 
-/** Has a card hold so much, as Chrome measures what it holds, and show its own height of it. */
-function holding(host: string, laid: CardLaid | null): void {
-  const card = document.querySelector(`${host} .card`);
+/** Has what scrolls a card, by its selector, hold so much, as Chrome measures what it holds, and show its own height of it. */
+function holding(selector: string, laid: CardLaid | null): void {
+  const card = document.querySelector(selector);
   if (card === null || laid === null) return;
   Object.defineProperty(card, "scrollHeight", { value: laid.holds });
   Object.defineProperty(card, "clientHeight", { value: laid.card[3] });
+}
+
+/** Has a tap on Liana land where laid out, on her head over the card's edge or on her over the card, as Chrome finds what lies at a point. */
+function tapping(laid: WelcomeLaid | null): void {
+  if (laid === null) return;
+  const liana = document.querySelector("app-welcome .liana");
+  const head =
+    laid.head === "liana"
+      ? liana
+      : document.querySelector("app-welcome dialog");
+  const body =
+    laid.body === "liana" ? liana : document.querySelector("app-welcome .sewn");
+  const [, cardTop] = laid.card;
+  // jsdom finds nothing at a point: this stands in for Chrome's hit test.
+  Object.defineProperty(document, "elementFromPoint", {
+    configurable: true,
+    value: (_: number, y: number) => (y < cardTop ? head : body),
+  });
 }
 
 /** Measures an element as Chrome would. */
@@ -349,7 +390,15 @@ function lay(laid: Laid): void {
           </div></dialog></app-front-door>`
     }
     ${cardIn("app-looks", laid.looks)}
-    ${cardIn("app-your-picture", laid.picture)}`;
+    ${cardIn("app-your-picture", laid.picture)}
+    ${
+      laid.welcome === null
+        ? ""
+        : `<app-welcome><dialog open><div class="card">
+            <span class="liana"><img alt="" /></span>
+            <div class="sewn" style="overflow-y: ${laid.welcome.sewn.scrolls ? "auto" : "visible"}"></div>
+          </div></dialog></app-welcome>`
+    }`;
   const pairs: [string, readonly Box[]][] = [
     ["fz-game-bar button", laid.buttons],
     ["fz-game-bar", [laid.bar]],
@@ -384,6 +433,12 @@ function lay(laid: Laid): void {
       "app-your-picture .card",
       laid.picture === null ? [] : [laid.picture.card],
     ],
+    ["app-welcome .card", laid.welcome === null ? [] : [laid.welcome.card]],
+    ["app-welcome .liana", laid.welcome === null ? [] : [laid.welcome.liana]],
+    [
+      "app-welcome .sewn",
+      laid.welcome === null ? [] : [laid.welcome.sewn.card],
+    ],
   ];
   for (const [selector, boxes] of pairs) {
     document.querySelectorAll(selector).forEach((element, index) => {
@@ -413,8 +468,10 @@ function lay(laid: Laid): void {
       return new DOMRect(left, top, width, height);
     },
   });
-  holding("app-looks", laid.looks);
-  holding("app-your-picture", laid.picture);
+  holding("app-looks .card", laid.looks);
+  holding("app-your-picture .card", laid.picture);
+  holding("app-welcome .sewn", laid.welcome?.sewn ?? null);
+  tapping(laid.welcome);
   drawStage(laid);
   Reflect.set(window, "keptShelf", laid.kept);
 }
@@ -427,6 +484,7 @@ function inspected(laid: Partial<Laid>): string[] {
 
 afterEach(() => {
   Reflect.deleteProperty(Range.prototype, "getBoundingClientRect");
+  Reflect.deleteProperty(document, "elementFromPoint");
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   Reflect.deleteProperty(window, "keptShelf");
@@ -725,6 +783,57 @@ describe("inspectPage", () => {
     it("says it holds more than it shows without scrolling inside itself", () => {
       expect(inspected({ [open]: { ...OPEN_CARD, scrolls: false } })).toEqual([
         `${name} holds 1400 CSS px in 764, and doesn't scroll inside itself.`,
+      ]);
+    });
+  });
+
+  describe("with Liana's welcome open", () => {
+    it("finds nothing wrong with it whole in the window, Liana over it, scrolling what it says inside its stitch", () => {
+      expect(
+        inspected({
+          welcome: { ...WELCOME, sewn: { ...WELCOME.sewn, holds: 700 } },
+        }),
+      ).toEqual([]);
+    });
+
+    it("says it runs out of the window", () => {
+      expect(
+        inspected({ welcome: { ...WELCOME, card: [20, 220, 350, 640] } }),
+      ).toEqual([
+        "Liana's welcome, 350 by 640 CSS px at 20, 220, runs out of the window.",
+      ]);
+    });
+
+    it("says Liana runs out of the window over it", () => {
+      expect(
+        inspected({ welcome: { ...WELCOME, liana: [121, -10, 148, 148] } }),
+      ).toEqual([
+        "Liana, 148 by 148 CSS px at 121, -10, runs out of the window over her welcome.",
+      ]);
+    });
+
+    it("says a tap on Liana's head lands beside it, on the dialog, which closes it", () => {
+      expect(inspected({ welcome: { ...WELCOME, head: "dialog" } })).toEqual([
+        "A tap on Liana's head, at 195, 180, lands beside her welcome, which closes it.",
+      ]);
+    });
+
+    it("says Liana takes a tap over it, which should pass through her to what scrolls under her", () => {
+      expect(inspected({ welcome: { ...WELCOME, body: "liana" } })).toEqual([
+        "Liana takes a tap at 195, 230, over her welcome, where what scrolls under her should.",
+      ]);
+    });
+
+    it("says what it says runs taller than it shows without scrolling inside its stitch", () => {
+      expect(
+        inspected({
+          welcome: {
+            ...WELCOME,
+            sewn: { ...WELCOME.sewn, holds: 700, scrolls: false },
+          },
+        }),
+      ).toEqual([
+        "Liana's welcome holds 700 CSS px in 520, and doesn't scroll inside itself.",
       ]);
     });
   });

@@ -112,6 +112,7 @@ describe("DebugMenuComponent", () => {
   it("puts a reported game in play from the field that loads one, and says so", async () => {
     const reported: Game = {
       ...gameBegun(NEW_HOUSE),
+      welcomed: true,
       look: lookOf({ dye: "pink", hat: "crown" }),
     };
     const { played } = await renderMenu();

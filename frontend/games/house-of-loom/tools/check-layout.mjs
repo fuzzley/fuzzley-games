@@ -28,22 +28,26 @@
  * button's edges, and no further, to within 15% of its width.
  *
  * It checks the page a new player opens, the plain fuzzball on the hats'
- * shelf, and a fuzzball dressed in every slot, kept as the game keeps one
+ * shelf, Liana's welcome open over it with Less motion on, so it is measured
+ * where it comes to rest: its card whole in the window, Liana whole over its
+ * top edge, taking a tap on her head and letting one over the card through,
+ * and what it says scrolling inside its stitch where it runs taller. It
+ * checks a fuzzball dressed in every slot, kept as the game keeps one
  * (`DRESSED`, in `stored_game.mjs`), seated, on the clingers' shelf with its
  * swatches and Shake off; the parlor as a game finds it (`IN_PARLOR`), each
- * spot's button on the stage; the house card open (`AT_HOUSE`), whole in
- * the window, each place's tile whole on it and its name not cut short; a
+ * spot's button on the stage; the house card open (`AT_HOUSE`), whole in the
+ * window, each place's tile whole on it and its name not cut short; a
  * request in play (`IN_REQUEST`), Done whole on the top panel; its result,
  * Done pressed with Less motion on (`BEANIE_ON`), the sheet whole in the
- * window; the front door's card (`AT_FRONT_DOOR`), whole in the window,
- * each visit's tile 44 CSS px tall and 24 across, as 9 in a row leave on
- * the smallest phone; and a guest staying in the guest room (`IN_GUEST`),
- * each spot's button on the stage and Done whole on the top panel over its
- * 3 wishes. At a desk's height, a phone's and a phone's on its side, it
- * checks Looks over 24 looks kept (`ALBUM_FULL`, its fuzzball at Frizzy),
- * Looks pressed, and Your picture of the dressed fuzzball, Picture pressed
- * with Less motion on: each card whole in the window, scrolling inside
- * itself where what it holds runs taller.
+ * window; the front door's card (`AT_FRONT_DOOR`), whole in the window, each
+ * visit's tile 44 CSS px tall and 24 across, as 9 in a row leave on the
+ * smallest phone; and a guest staying in the guest room (`IN_GUEST`), each
+ * spot's button on the stage and Done whole on the top panel over its 3
+ * wishes. At a desk's height, a phone's and a phone's on its side, it checks
+ * Looks over 24 looks kept (`ALBUM_FULL`, its fuzzball at Frizzy), Looks
+ * pressed, and Your picture of the dressed fuzzball, Picture pressed with
+ * Less motion on: each card whole in the window, scrolling inside itself
+ * where what it holds runs taller.
  *
  * It prints what is wrong and fails, or says the layout holds.
  */
@@ -190,8 +194,12 @@ const LOOKS_SHOWN = "app-looks dialog[open] li:nth-child(25) img";
 /** Matches Your picture once it has opened, its print showing the picture painted, which takes the room of its square before it loads. */
 const PICTURE_SHOWN = "app-your-picture dialog[open] .print img";
 
+/** Matches Liana's welcome once its chunk has loaded and it has opened over a new player's game, Liana drawn over it once the view's parts have arrived. */
+const WELCOME_SHOWN = "app-welcome dialog[open] .liana img";
+
 /**
- * The settings, Less motion on, as storage keeps them for the check of a
+ * The settings, Less motion on, as storage keeps them for the checks of
+ * Liana's welcome, whose card rises and whose choices pop in, and of a
  * request's result.
  *
  * Done's jump plays on under the result, and in a Chrome whose frames come
@@ -208,24 +216,26 @@ const LESS_MOTION = {
 };
 
 /**
- * Returns what is wrong with the page beside what `@fz/dev/layout` checks
- * of every game: the shelf open not the one the game kept, or no swatches
- * where it shows them; the stage's canvas not drawn at the window's pixel
- * ratio; the stage out of the window or off the canvas, under 160 CSS px a
- * side, or over the bar, the panel or the shelves; a corner button or a
- * spot's off it; the house card, where it is open, out of the window, a
- * place's tile not whole on it or its name cut short; a place's words or
- * a button on the top panel off it, or over one another; Done off the top
- * panel; a visit's sheet out of the window; the front door's card out of
- * the window, or a visit's tile on it past it either side, or under 24 CSS
- * px across or 44 down; Looks or Your picture, where one is open, out of
- * the window, or holding more than it shows without scrolling; a button
- * shown under 44 CSS px across or down, a swatch and a spot's among them,
- * but a page's dot and a visit's tile; a tile under the least the
- * window's shape asks; a tab under 52 CSS px tall or its word cut short; a
- * corner of the stage the scene drew square; and the fuzzball's button off
- * the fuzzball the scene drew. It runs in the page, so it uses nothing
- * from this module.
+ * Returns what is wrong with the page beside what `@fz/dev/layout` checks of
+ * every game: the shelf open not the one the game kept, or no swatches where
+ * it shows them; the stage's canvas not drawn at the window's pixel ratio;
+ * the stage out of the window or off the canvas, under 160 CSS px a side, or
+ * over the bar, the panel or the shelves; a corner button or a spot's off
+ * it; the house card, where it is open, out of the window, a place's tile
+ * not whole on it or its name cut short; a place's words or a button on the
+ * top panel off it, or over one another; Done off the top panel; a visit's
+ * sheet out of the window; the front door's card out of the window, or a
+ * visit's tile on it past it either side, or under 24 CSS px across or 44
+ * down; Looks or Your picture, where one is open, out of the window, or
+ * holding more than it shows without scrolling; Liana's welcome, where it is
+ * open, or Liana over it, out of the window, a tap on her head falling
+ * through to the dialog, or one on her over the card taken, or what it says
+ * running taller than it shows without scrolling; a button shown under 44
+ * CSS px across or down, a swatch and a spot's among them, but a page's dot
+ * and a visit's tile; a tile under the least the window's shape asks; a tab
+ * under 52 CSS px tall or its word cut short; a corner of the stage the
+ * scene drew square; and the fuzzball's button off the fuzzball the scene
+ * drew. It runs in the page, so it uses nothing from this module.
  *
  * @returns {string[]}
  */
@@ -557,6 +567,56 @@ export function inspectPage() {
     }
   }
 
+  // Liana's welcome, where it is open: its card whole in the window, and
+  // Liana over its top edge, taking a tap on her head and letting one over
+  // the card through, and what it says scrolling inside its stitch where it
+  // runs taller, never the page.
+  const [welcome] = shown("app-welcome dialog[open] .card");
+  if (welcome) {
+    const [card, at] = welcome;
+    if (!inside(at, new DOMRect(0, 0, innerWidth, innerHeight))) {
+      problems.push(`Liana's welcome, ${said(at)}, runs out of the window.`);
+    }
+    for (const [liana, lianaAt] of shown("app-welcome dialog[open] .liana")) {
+      if (!inside(lianaAt, new DOMRect(0, 0, innerWidth, innerHeight))) {
+        problems.push(
+          `Liana, ${said(lianaAt)}, runs out of the window over her welcome.`,
+        );
+      }
+      // A tap on her head, over the card's top edge, lands on her, not on
+      // the dialog beside the card, which a tap closes.
+      const x = Math.round(lianaAt.left + lianaAt.width / 2);
+      const y = Math.round(lianaAt.top + lianaAt.height * 0.3);
+      const tapped = document.elementFromPoint(x, y);
+      if (tapped === null || !liana.contains(tapped)) {
+        problems.push(
+          `A tap on Liana's head, at ${x}, ${y}, lands beside her welcome, which closes it.`,
+        );
+      }
+      // One on her over the card passes through her to what scrolls under
+      // her there.
+      const overCard = Math.round(at.top + 10);
+      const under = document.elementFromPoint(x, overCard);
+      if (under !== null && liana.contains(under)) {
+        problems.push(
+          `Liana takes a tap at ${x}, ${overCard}, over her welcome, where what scrolls under her should.`,
+        );
+      }
+    }
+    const sewn = card.querySelector(".sewn");
+    const { overflowY } = sewn ? getComputedStyle(sewn) : { overflowY: "" };
+    if (
+      sewn &&
+      sewn.scrollHeight > sewn.clientHeight &&
+      overflowY !== "auto" &&
+      overflowY !== "scroll"
+    ) {
+      problems.push(
+        `Liana's welcome holds ${sewn.scrollHeight} CSS px in ${sewn.clientHeight}, and doesn't scroll inside itself.`,
+      );
+    }
+  }
+
   // A finger's sizes: every button, a swatch among them, but a page's
   // dots, as the arrows either side of them turn the pages, and the front
   // door's tiles, checked above; and the tiles and the tabs.
@@ -794,13 +854,12 @@ function namedFor(problems, pass) {
 }
 
 /**
- * Checks the layout at each shape and turn as a new player's game begins,
- * and beside them again over the dressed fuzzball kept, in the parlor, at
- * the house card, with a request in play, at its result, at the front
- * door and with a guest in its room; and at a desk's height, a phone's
- * and a phone's on its side at Looks with 24 looks kept and at Your
- * picture; and returns what is wrong, each later pass's shapes named for
- * it.
+ * Checks the layout at each shape and turn as a new player's game begins, at
+ * Liana's welcome, and beside them again over the dressed fuzzball kept, in
+ * the parlor, at the house card, with a request in play, at its result, at
+ * the front door and with a guest in its room; and at a desk's height, a
+ * phone's and a phone's on its side at Looks with 24 looks kept and at Your
+ * picture; and returns what is wrong, each later pass's shapes named for it.
  * It keeps the game first, so one that can't be kept fails the check
  * before Chrome opens a page.
  *
@@ -871,7 +930,13 @@ async function checkEach(devtools, url) {
     looks,
     picture,
   ] = await whenAllSettle([
-    everywhere(takingUp({}, hats)),
+    everywhere(
+      takingUp(
+        LESS_MOTION,
+        hats,
+        `body:has(${PHASER_CANVAS_READY}):has(${WELCOME_SHOWN})`,
+      ),
+    ),
     everywhere(takingUp(dressed, clingers)),
     everywhere(takingUp(inParlor, { tab: "Furniture", swatches: true })),
     everywhere(
@@ -935,9 +1000,10 @@ async function checkEach(devtools, url) {
 
 /**
  * What checks the layout: the stage, the fuzzball's button and the
- * shelves at each shape and turn, as a new player's game begins, over a
- * dressed fuzzball kept, in the parlor, at the house card, with a request
- * in play, at its result, at the front door and with a guest in its room;
+ * shelves at each shape and turn, as a new player's game begins at Liana's
+ * welcome, over a dressed fuzzball kept, in the parlor, at the house card,
+ * with a request in play, at its result, at the front door and with a
+ * guest in its room;
  * and at a desk's height, a phone's and a phone's on its side, at Looks
  * with 24 looks kept and at Your picture.
  *
@@ -947,7 +1013,7 @@ const LAYOUT_SCRIPT = {
   game: "Liana's House of Loom",
   root: ROOT,
   check: checkEach,
-  holds: `at each shape and turn, as a game begins, dressed, in the parlor, at the house card, with a request in play, at its result, at the front door and with a guest in its room: ${[...LAYOUT_SHAPES, ...LAYOUT_TURNS].map(({ name }) => name).join(", ")}; and at Looks with 24 kept and at Your picture: ${CARD_SHAPES.map(({ name }) => name).join(", ")}`,
+  holds: `at each shape and turn, as a game begins at Liana's welcome, dressed, in the parlor, at the house card, with a request in play, at its result, at the front door and with a guest in its room: ${[...LAYOUT_SHAPES, ...LAYOUT_TURNS].map(({ name }) => name).join(", ")}; and at Looks with 24 kept and at Your picture: ${CARD_SHAPES.map(({ name }) => name).join(", ")}`,
 };
 
 /**

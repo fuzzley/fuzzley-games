@@ -1,10 +1,10 @@
 // A game as storage keeps it, and read back: where the player is, with the
-// shelf open there, the look, the house with every lamp, and the visit in
-// play with the look it arrived in. The progress is kept apart, and a game
-// is read back with it. The album, which a key of its own keeps, is left
-// out. Undo's steps are not kept, so a game taken up has none, as the
-// design's page had none after a reload. Each part it can't
-// trust is dropped, as the readers of the look, the house and the visit
+// shelf open there, the look, the house with every lamp, the visit in
+// play with the look it arrived in, and Liana's welcome while it waits.
+// The progress is kept apart, and a game is read back with it. The album,
+// which a key of its own keeps, is left out. Undo's steps are not kept, so
+// a game taken up has none, as the design's page had none after a reload.
+// Each part it can't trust is dropped, as the readers of the look, the house and the visit
 // drop theirs, and a place it can't read is the dressing room with the
 // hats' shelf open, where a game begins.
 
@@ -32,22 +32,37 @@ import {
 /** The shape a game is kept in; a reader drops any other. */
 export const SAVED_GAME_VERSION = 1;
 
-/** Describes a game as storage keeps it: where the player is, the look, the house, and the visit in play, where one is. */
+/** Describes a game as storage keeps it: where the player is, the look, the house, the visit in play, where one is, and Liana's welcome, where it waits on the player. */
 export interface SavedGame {
   readonly place: Place;
   readonly look: Look;
   readonly house: House;
   readonly visit?: InPlay;
+  /** False while Liana's welcome waits on the player, and left out once it is answered, as every game kept before the welcome came was. */
+  readonly welcomed?: false;
 }
 
 /** Returns what storage keeps of a game. */
-export function savedGameOf({ place, look, house, visit }: Game): SavedGame {
-  return { place, look, house, ...(visit === undefined ? {} : { visit }) };
+export function savedGameOf({
+  place,
+  look,
+  house,
+  visit,
+  welcomed,
+}: Game): SavedGame {
+  return {
+    place,
+    look,
+    house,
+    ...(visit === undefined ? {} : { visit }),
+    ...(welcomed ? {} : { welcomed: false }),
+  };
 }
 
 /**
  * Returns a game taken up from what storage kept of it, with the progress
- * read back apart, an empty album and no steps for Undo; each part it can't trust is
+ * read back apart, an empty album and no steps for Undo, and Liana's
+ * welcome answered unless it is kept waiting; each part it can't trust is
  * dropped: the look's, the house's and the visit's as their readers drop
  * them, and a place it can't read the dressing room with the hats' shelf
  * open.
@@ -63,6 +78,7 @@ export function readSavedGame(
     look: readLook(saved["look"]) ?? begun.look,
     visit: readInPlay(saved["visit"], progress.stars),
     progress,
+    welcomed: saved["welcomed"] !== false,
   };
 }
 

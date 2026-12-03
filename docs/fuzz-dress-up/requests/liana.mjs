@@ -1,6 +1,6 @@
 /**
- * What Liana, the fuzzball who keeps the house and weaves its gifts, says on
- * the house card.
+ * What Liana, the fuzzball who keeps the house and weaves its gifts, says:
+ * her hello, as she welcomes a new player, and on the house card.
  */
 
 /**
@@ -12,9 +12,10 @@
  *   was last open.
  */
 
-/** Liana's lines, each for one state of a game. */
+/** Liana's lines: her hello, which her welcome says, and one for each state of a game on the house card. */
 export const LIANA_SAYS = {
   hello: "Hi, I'm Liana. Welcome to my house!",
+  rooms: "Tap any room to go in.",
   woven: (/** @type {string} */ gift) => `New off my loom: ${gift}. Try it!`,
   waiting: "Someone's at the front door.",
   seen: "Everyone has a star. Can you grant every wish?",
@@ -22,14 +23,15 @@ export const LIANA_SAYS = {
 };
 
 /**
- * Returns the line Liana greets a player with.
+ * Returns the line Liana greets a player with on the house card: until a
+ * star, how to go into a room, as her welcome has said hello.
  *
  * @param {Progress} progress
  * @returns {string}
  */
 export function lianaSays({ stars, seen, visitors, woven }) {
   if (woven) return LIANA_SAYS.woven(woven.toLowerCase());
-  if (!stars) return LIANA_SAYS.hello;
+  if (!stars) return LIANA_SAYS.rooms;
   if (seen < visitors) return LIANA_SAYS.waiting;
   return stars < visitors * 3 ? LIANA_SAYS.seen : LIANA_SAYS.all;
 }

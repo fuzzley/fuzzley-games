@@ -7191,6 +7191,7 @@
         // docs/fuzz-dress-up/requests/liana.mjs
         var LIANA_SAYS = {
           hello: "Hi, I'm Liana. Welcome to my house!",
+          rooms: "Tap any room to go in.",
           woven: (gift2) => `New off my loom: ${gift2}. Try it!`,
           waiting: "Someone's at the front door.",
           seen: "Everyone has a star. Can you grant every wish?",
@@ -7198,7 +7199,7 @@
         };
         function lianaSays({ stars, seen, visitors, woven }) {
           if (woven) return LIANA_SAYS.woven(woven.toLowerCase());
-          if (!stars) return LIANA_SAYS.hello;
+          if (!stars) return LIANA_SAYS.rooms;
           if (seen < visitors) return LIANA_SAYS.waiting;
           return stars < visitors * 3 ? LIANA_SAYS.seen : LIANA_SAYS.all;
         }

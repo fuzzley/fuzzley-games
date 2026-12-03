@@ -1,6 +1,7 @@
 // The whole state of a game: where the player is, the look, the house, the
-// visit in play, Undo's steps, the progress and the album. A game is kept
-// as it changes, and nothing but the rules' own functions makes a new one.
+// visit in play, Undo's steps, the progress, the album and whether Liana's
+// welcome is answered. A game is kept as it changes, and nothing but the
+// rules' own functions makes a new one.
 
 import type { UndoSteps } from "@fz/core/undo";
 import type { Stars } from "@fz/dress-up/rules/wishes";
@@ -102,4 +103,6 @@ export interface Game {
   readonly progress: Progress;
   /** The looks kept in the album, oldest first. */
   readonly album: readonly Look[];
+  /** Whether Liana's welcome is answered, as every game is but one begun anew, until the player answers it. */
+  readonly welcomed: boolean;
 }

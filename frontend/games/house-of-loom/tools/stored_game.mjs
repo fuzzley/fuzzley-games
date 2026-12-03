@@ -121,8 +121,8 @@ export const IN_PARLOR = /** @type {const} */ ({
 });
 
 /**
- * A game begun, the house card opened over the dressing room, as House in
- * the bar opens it.
+ * A game begun, the house card opened over the dressing room, as House on
+ * the stage opens it.
  */
 export const AT_HOUSE = /** @type {const} */ ({
   granted: 0,

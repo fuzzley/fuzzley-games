@@ -57,7 +57,7 @@ function played(game: Game, ...taps: readonly Tap[]): Game {
 }
 
 describe("gameBegun", () => {
-  it("begins in the dressing room, the hats' shelf open, the plain fuzzball on the stage, the house as handed and nothing played", () => {
+  it("begins in the dressing room, the hats' shelf open, the plain fuzzball on the stage, the house as handed, nothing played and Liana's welcome waiting", () => {
     expect(gameBegun(HOUSE)).toEqual({
       place: { kind: "dressingRoom", part: "hat" },
       look: BARE,
@@ -69,6 +69,7 @@ describe("gameBegun", () => {
       },
       progress: { stars: {}, woven: undefined },
       album: [],
+      welcomed: false,
     });
   });
 });

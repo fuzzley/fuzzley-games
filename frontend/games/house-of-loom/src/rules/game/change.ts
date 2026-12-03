@@ -160,6 +160,8 @@ export type Change =
   | { readonly kind: "moved"; readonly from: Place; readonly to: Place }
   /** The player back where the house card was opened, the card never shown. */
   | { readonly kind: "unshown" }
+  /** Liana's welcome answered with nothing else changed: closed with no choice, or Just play at the house card already open, the player left where they are. */
+  | { readonly kind: "welcomed" }
   /** A tap that did nothing, and why. */
   | { readonly kind: "refused"; readonly refusal: Refusal }
   /** A visit begun, the fuzzball before it, where one was in play, hopping off first. */

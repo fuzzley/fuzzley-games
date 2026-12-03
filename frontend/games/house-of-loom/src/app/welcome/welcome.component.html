@@ -1,0 +1,56 @@
+<fz-dialog
+  [open]="open()"
+  [label]="hello"
+  [describedBy]="question"
+  (closed)="close()"
+>
+  <div class="card" appFeltPatch [style]="thread()">
+    <!-- Liana over the card's top edge, a picture with no name of its own. -->
+    <span class="liana">
+      @if (liana(); as picture) {
+        <img [src]="picture" alt="" />
+      }
+    </span>
+
+    <div class="sewn">
+      <div class="words">
+        <p class="who">Liana</p>
+        <p class="hello">{{ hello }}</p>
+        <p class="question" [id]="question">{{ words.question }}</p>
+      </div>
+
+      <!-- Each choice one button, named by its title, its line describing it. -->
+      <div class="choices">
+        @for (shown of choices(); track shown.choice) {
+          <button
+            type="button"
+            class="choice"
+            [class.pressed]="shown.pressed"
+            [attr.aria-labelledby]="shown.titleId"
+            [attr.aria-describedby]="shown.lineId"
+            (click)="choose(shown.choice)"
+            (pointerenter)="pointAt(shown.choice)"
+            (pointerleave)="pointAt(null)"
+            (focus)="focusOn(shown.choice)"
+            (blur)="focusOn(null)"
+          >
+            <span class="picture">
+              @if (shown.picture; as picture) {
+                <img [src]="picture" alt="" />
+              }
+            </span>
+            <span class="title" [id]="shown.titleId">{{ shown.title }}</span>
+            <span class="line" [id]="shown.lineId">{{ shown.line }}</span>
+          </button>
+        }
+      </div>
+
+      <p class="hint">
+        <span class="house" [style]="houseColors()">
+          <fz-icon name="house" />
+        </span>
+        {{ words.hint }}
+      </p>
+    </div>
+  </div>
+</fz-dialog>

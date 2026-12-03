@@ -12,6 +12,7 @@ import { paintRoles } from "@fz/style/testing";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
+import { provideWelcomedGame } from "../../testing/welcomed";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { AppComponent } from "../app.component";
 import { provideHouseOfLoomBugReports } from "../bug_report/house_of_loom_bug_reports";
@@ -51,7 +52,8 @@ function layOut(name: string, { x, y, width, height }: Box): void {
 }
 
 /**
- * Renders the game in the dressing room, the hats' shelf open, on a page
+ * Renders the game in the dressing room, Liana's welcome answered, the
+ * hats' shelf open, on a page
  * painted in a dark palette, at full motion, the stage and the shelves
  * laid out as a phone lays them out, the stage on a fake canvas, and the
  * shelf's pictures shown.
@@ -59,7 +61,11 @@ function layOut(name: string, { x, y, width, height }: Box): void {
 async function renderApp(): Promise<void> {
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
   const { fixture } = await render(AppComponent, {
-    providers: [provideHouseOfLoomBugReports(), provideFakePhaserCanvas()],
+    providers: [
+      provideHouseOfLoomBugReports(),
+      provideFakePhaserCanvas(),
+      provideWelcomedGame(),
+    ],
   });
   TestBed.inject(SettingsService).update({ lessMotion: false });
   await TestBed.inject(ViewKitService).arrived;

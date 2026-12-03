@@ -20,6 +20,7 @@ describe("movesNothing", () => {
     { kind: "kept" },
     { kind: "deleted" },
     { kind: "unshown" },
+    { kind: "welcomed" },
     { kind: "refused", refusal: { why: "albumFull" } },
   ])("holds for $kind, which leaves the stage as it stood", (change) => {
     expect(movesNothing(change, stageFrom(CROWNED, CROWNED))).toBe(true);

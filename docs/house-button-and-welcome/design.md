@@ -1,8 +1,9 @@
 # Liana's House of Loom: House in the game, and Liana's welcome
 
-A design, not a plan to build. Nothing in `frontend/` was changed. It changes
-two things in Liana's House of Loom as it is on the site, whose own design
-is [`docs/fuzz-dress-up/design.md`](../fuzz-dress-up/design.md):
+A design, built the same day: [As built](#as-built) says where the build
+differs. It changes two things in Liana's House of Loom as it is on the
+site, whose own design is
+[`docs/fuzz-dress-up/design.md`](../fuzz-dress-up/design.md):
 
 - **House moves into the game.** The button that opens the house card, where
   a player picks a room, leaves the bar and sits on the stage, with an icon
@@ -31,15 +32,15 @@ art stands in the build.
 
 ## What was asked, and where it is answered
 
-| Asked for                                                       | Answered in                                                                    |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| The button that chooses a room is in the game, not the outer UI | [Where House sits](#where-house-sits)                                          |
-| A unique, themed icon, not the site's Home                      | [The icon](#the-icon)                                                          |
-| Easy to reach                                                   | [Where House sits](#where-house-sits), [How House behaves](#how-house-behaves) |
-| When a player first starts, an animated dialog with Liana       | [Liana's welcome](#lianas-welcome), [How it moves](#how-it-moves)              |
-| It asks for the more challenging door mode or free-form play    | [What each choice does](#what-each-choice-does)                                |
-| Mock both, and let the owner choose where there are options     | `mocks/`, and [What the owner decided](#what-the-owner-decided)                |
-| Design, do not implement                                        | Nothing outside this folder was written                                        |
+| Asked for                                                       | Answered in                                                                          |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| The button that chooses a room is in the game, not the outer UI | [Where House sits](#where-house-sits)                                                |
+| A unique, themed icon, not the site's Home                      | [The icon](#the-icon)                                                                |
+| Easy to reach                                                   | [Where House sits](#where-house-sits), [How House behaves](#how-house-behaves)       |
+| When a player first starts, an animated dialog with Liana       | [Liana's welcome](#lianas-welcome), [How it moves](#how-it-moves)                    |
+| It asks for the more challenging door mode or free-form play    | [What each choice does](#what-each-choice-does)                                      |
+| Mock both, and let the owner choose where there are options     | `mocks/`, and [What the owner decided](#what-the-owner-decided)                      |
+| Design, do not implement                                        | This folder, written first. The owner then asked for it built: [As built](#as-built) |
 
 ## What the owner decided
 
@@ -55,6 +56,48 @@ recommended.
 
 [The options not chosen](#the-options-not-chosen) keeps each of the others
 and why it lost.
+
+## As built
+
+Built on 2026-12-03, at the owner's word, as designed but for these:
+
+- **The welcome opens silent.** A browser lets a page sound only after a
+  tap, and the welcome opens as the page loads, before any. The house
+  card's sound and the hop are left out. A choice still sounds the button's
+  press.
+- **After Clear history it opens as the settings close,** not over them.
+  It waits for whatever card is open.
+- **On a phone on its side** the card is wider and shorter: Liana, smaller,
+  stands over her words and the hint on the left, and the choices stand
+  beside them, as the house card sets Liana beside its house there. The
+  mock is a phone held upright, where the card would have to scroll.
+- **Less motion shows the card at once,** rather than fading it in. The
+  game's Less motion stills every motion on the page.
+- **Liana is one picture.** Her plaits don't swing apart from her: she
+  tilts a little as she lands from the hop. Her eyes turn to the choice she
+  looks at.
+- **Just play's picture is the player's parlor,** as the house card draws
+  it.
+- **House on the light stage.** On the Plain backdrop's floor House keeps 3
+  to 1 or more behind every fur but Cotton white. Behind white fur the light
+  palettes deepen the floor toward the berry, and House keeps 1.4 to 1.5 to
+  1, its white icon and padded edge left to show it. Against the 8 other
+  backdrops and a room's floor, whose colors are the player's, it is held
+  to nothing.
+- **A welcome that can't be loaded,** as offline, is left out, and the game
+  plays on, its welcome still waiting. It is tried again as the page next
+  loads.
+- **Grant wishes' line** reads "Grant 3 wishes for each request at the
+  front door.", talking to the player and naming them as the game does,
+  rather than the first draft's "Visitors come to the door with 3 wishes
+  each.", which the mocks keep.
+- **Esc, or a tap beside the card, leaves the player where they are:** the
+  Dressing room in a new game, or wherever a game kept while its welcome
+  waited, as one whose welcome couldn't be loaded, stood.
+- **The game's design keeps its pictures.** The sketch and mocks in
+  `docs/fuzz-dress-up/` still draw House in the bar, as its design says
+  where it lists them. Drawing them again would add every picture to the
+  repository's history a second time.
 
 ## Why House is hard to find today
 
@@ -103,7 +146,7 @@ Restart bottom left. House takes the one corner left.
   the berry's deep shade: `#b11e57` dark, `#98173d` light.
 - **Contrast.** The white icon stands at 4.3 to 1 on the dark palette's
   berry and 5.9 to 1 on the light's. The button stands at 3.7 to 1 on the
-  dark stage. The light stage is to be measured in the build.
+  dark stage. [As built](#as-built) has the light stage's.
 - **No word on it.** Its name is House, said by a tooltip and to a screen
   reader. The welcome's last line and How to play teach it.
 
@@ -174,14 +217,14 @@ width and sits in the middle.
 
 ### The words
 
-| Part          | Words                                                          |
-| ------------- | -------------------------------------------------------------- |
-| Her name      | Liana                                                          |
-| Her hello     | Hi, I'm Liana. Welcome to my house!                            |
-| Her question  | What would you like to do first?                               |
-| First choice  | **Grant wishes** Visitors come to the door with 3 wishes each. |
-| Second choice | **Just play** Dress up and decorate. Anything goes.            |
-| Hint          | Tap House any time to change rooms.                            |
+| Part          | Words                                                               |
+| ------------- | ------------------------------------------------------------------- |
+| Her name      | Liana                                                               |
+| Her hello     | Hi, I'm Liana. Welcome to my house!                                 |
+| Her question  | What would you like to do first?                                    |
+| First choice  | **Grant wishes** Grant 3 wishes for each request at the front door. |
+| Second choice | **Just play** Dress up and decorate. Anything goes.                 |
+| Hint          | Tap House any time to change rooms.                                 |
 
 Her hello is the line the game has. "Anything goes" is what the Dressing
 room's panel already says of free play. The words are a first draft, and
@@ -233,7 +276,7 @@ Under a second from the page dimming to both choices in place.
 No new sound. The welcome uses 3 the game has: the house card's as it
 opens, a hop as Liana comes up, and a button's press on a choice. The bell
 and the hello that follow Grant wishes are Request 1's own. With Sound off
-it is silent.
+it is silent. As built, it opens silent: [As built](#as-built) says why.
 
 ### Accessibility
 
@@ -314,7 +357,7 @@ overturn.
 
 ## What this changes in the game's design
 
-When this is built, `docs/fuzz-dress-up/design.md` changes in these places:
+As built, `docs/fuzz-dress-up/design.md` changed in these places:
 
 - **Decision 40,** "The bar has House and no Requests button", becomes:
   House is on the stage's fourth corner, and the bar has no button for

@@ -9,9 +9,11 @@ import { watchResizes } from "@fz/phaser/testing";
 import { paintRoles } from "@fz/style/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
+import { LIANA_SAYS } from "../rules/visits/liana_says";
 import { lookOf } from "../testing/looks";
 import { layShelvesOut } from "../testing/shelves_laid";
 import { MIDNIGHT_ROLES } from "../testing/stage_roles";
+import { provideWelcomedGame } from "../testing/welcomed";
 import { STAGE_ROLES } from "../view/colors/palette";
 import { AppComponent } from "./app.component";
 import { provideHouseOfLoomBugReports } from "./bug_report/house_of_loom_bug_reports";
@@ -30,10 +32,11 @@ const CARDS_AT_HAND: Provider = {
 
 /**
  * Renders the game on a page painted in a dark palette, its shelves laid out
- * as the design's phone lays them, with Less motion on, so each sheet rises
- * at once, the fuzzball in a beanie on the hats' shelf, whose swatches dye
- * it, and the fuzzball holding the focus, as the page hands it as it loads;
- * and returns a function that lets the page settle.
+ * as the design's phone lays them, Liana's welcome answered, with Less
+ * motion on, so each sheet rises at once, the fuzzball in a beanie on the
+ * hats' shelf, whose swatches dye it, and the fuzzball holding the focus,
+ * as the page hands it as it loads; and returns a function that lets the
+ * page settle.
  */
 async function renderApp(): Promise<() => Promise<void>> {
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
@@ -41,6 +44,7 @@ async function renderApp(): Promise<() => Promise<void>> {
     providers: [
       provideHouseOfLoomBugReports(),
       provideHouseOfLoomHistory(),
+      provideWelcomedGame(),
       CARDS_AT_HAND,
     ],
   });
@@ -142,8 +146,29 @@ async function requestDone(): Promise<void> {
   await screen.findByRole("button", { name: "Keep dressing" });
 }
 
+/** Begins a new game, as Clear history does, Liana's welcome open over it. */
+async function welcomedAnew(settle: () => Promise<void>): Promise<void> {
+  TestBed.inject(GameService).newGame();
+  await settle();
+  await screen.findByRole("dialog", { name: LIANA_SAYS.hello });
+}
+
+/** Opens the settings at Settings, and clears the history at Clear history and its question's, the settings left open. */
+async function clearHistory(): Promise<void> {
+  await userEvent.click(screen.getByRole("button", { name: "Settings" }));
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Clear history" }),
+  );
+  await userEvent.click(
+    within(await screen.findByRole("alertdialog")).getByRole("button", {
+      name: "Clear history",
+    }),
+  );
+}
+
 /** Each card the page opens, and how the player opens it. */
 const CARDS: readonly (readonly [card: string, open: Opening])[] = [
+  ["Liana's welcome", welcomedAnew],
   ["How to play", opening("How to play", "How to play")],
   ["Settings", opening("Settings", "Settings")],
   ["the house card", opening("House", "The house")],
@@ -264,6 +289,30 @@ describe("the page's keys (C19)", () => {
       ]).toEqual([null, "Fuzzball"]);
     },
   );
+
+  it("leave Liana's welcome to wait at Clear history while the settings are open", async () => {
+    const settle = await renderApp();
+
+    await clearHistory();
+    await settle();
+
+    expect(
+      screen.queryByRole("dialog", { name: LIANA_SAYS.hello }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("show Liana's welcome as the settings close at Esc after Clear history, Grant wishes taking the focus", async () => {
+    const settle = await renderApp();
+    await clearHistory();
+    await settle();
+
+    await userEvent.keyboard("{Escape}");
+    await settle();
+
+    expect(
+      await screen.findByRole("button", { name: "Grant wishes" }),
+    ).toHaveFocus();
+  });
 
   it("close Clear history's question at Esc, back to the settings", async () => {
     const settle = await renderApp();

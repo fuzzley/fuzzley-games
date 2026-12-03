@@ -372,6 +372,12 @@ describe("momentOf", () => {
     });
   });
 
+  it("shows Liana's welcome closed with no choice at once, sounding nothing, in Full motion as in Less", () => {
+    const moment = momentOf({ kind: "welcomed" }, tapOn({}, {}), FEEL, "full");
+
+    expect([moment.untilMs, moment.cues]).toEqual([0, []]);
+  });
+
   it("plays Less motion's version of a change with Less motion", () => {
     const change = {
       kind: "wear",

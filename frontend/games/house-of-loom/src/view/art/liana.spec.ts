@@ -4,7 +4,13 @@ import { paletteForDesign } from "../../testing/design_palette";
 import { designMarks, portMarks } from "../../testing/design_svg";
 import { pictureOf } from "./drawing";
 import { FACES } from "./faces";
-import { LIANA_PICTURES, type LianaPose, liana, lianaMark } from "./liana";
+import {
+  LIANA_PICTURES,
+  type LianaPose,
+  liana,
+  lianaMark,
+  lianaWelcoming,
+} from "./liana";
 
 /** The design's Liana, whom the port's is held to. */
 const LIANA = "art/liana.mjs";
@@ -159,6 +165,46 @@ describe("LIANA_PICTURES", () => {
 
       expect(picture).toEqual(
         pictureOf(view, lianaMark(mode, x, y, half, "happy")),
+      );
+    },
+  );
+});
+
+describe("lianaWelcoming", () => {
+  it.each([
+    ["rest", {}],
+    ["blink", { face: "blink" }],
+    ["glad", { face: "happy" }],
+    ["left", { gaze: { dx: -7, dy: 4 } }],
+    ["right", { gaze: { dx: 7, dy: 4 } }],
+  ] as const)(
+    "shows her whole at her welcome with the %s face, as the design draws her posed %j, in the box of her whole",
+    (face, pose: LianaPose) => {
+      const picture = lianaWelcoming("dark", face);
+
+      expect(picture).toEqual(
+        pictureOf(designView("art/svg/liana.svg"), liana("dark", pose)),
+      );
+    },
+  );
+
+  it.each(
+    MODES.flatMap((mode) => [
+      [mode, { gaze: { dx: -7, dy: 4 } }] as const,
+      [mode, { gaze: { dx: 7, dy: 4 } }] as const,
+    ]),
+  )(
+    "draws her in the %s mode looking at a choice, posed %j, as the design does",
+    async (mode, pose) => {
+      const drawn = liana(mode, pose);
+
+      expect(portMarks(drawn)).toEqual(
+        await designMarks(
+          LIANA,
+          "lianaSvg",
+          await paletteForDesign(mode),
+          pose,
+        ),
       );
     },
   );

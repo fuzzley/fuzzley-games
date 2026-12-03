@@ -7,9 +7,10 @@
 // each change keeping a step in the room's own Undo, and saying what it
 // did to the wishes of a guest staying in the guest room. The visits' half,
 // in act_visits.ts, begins, judges and moves on from a visit, the house
-// card's, in act_house.ts, opens and closes the card, and the looks', in
-// act_looks.ts, keeps, puts on and deletes the album's looks; and a tap
-// that leaves the house card lets go of the gift Liana told of there.
+// card's, in act_house.ts, opens and closes the card, the looks', in
+// act_looks.ts, keeps, puts on and deletes the album's looks, and the
+// welcome's, in act_welcome.ts, answers Liana's welcome; and a tap that
+// leaves the house card lets go of the gift Liana told of there.
 
 import { type UndoSteps, withStep } from "@fz/core/undo";
 import { NO_TURN, type WishTurn } from "@fz/dress-up/rules/wishes";
@@ -51,6 +52,7 @@ import type { Kept } from "../visits/visit";
 import { type HouseTap, actOnHouse, isHouseTap } from "./act_house";
 import { type LooksTap, actOnLooks, isLooksTap } from "./act_looks";
 import { type VisitTap, actOnVisit, isVisitTap } from "./act_visits";
+import { type WelcomeTap, actOnWelcome } from "./act_welcome";
 import type { Tapped } from "./change";
 import { type Game, type Part, type Place, requestInPlay } from "./game";
 import { DRESSING_ROOM, movedTo, roomEntered } from "./places";
@@ -58,6 +60,7 @@ import { NO_STEPS, roomStepsLetGo } from "./undo_steps";
 
 /** Describes a tap the page sends, in the dressing room, a room, on the house card, on a visit's cards or on the album. */
 export type Tap =
+  | WelcomeTap
   | VisitTap
   | HouseTap
   | LooksTap
@@ -122,7 +125,7 @@ export interface TapRules {
   readonly roomTurn: (was: Decor, is: Decor) => WishTurn;
 }
 
-/** Returns a game begun: the plain fuzzball in the dressing room with the hats' shelf open, the house as it is handed, and nothing played. */
+/** Returns a game begun: the plain fuzzball in the dressing room with the hats' shelf open, the house as it is handed, nothing played, and Liana's welcome waiting. */
 export function gameBegun(house: House): Game {
   return {
     place: DRESSING_ROOM,
@@ -132,6 +135,7 @@ export function gameBegun(house: House): Game {
     undo: NO_STEPS,
     progress: NO_PROGRESS,
     album: [],
+    welcomed: false,
   };
 }
 
@@ -163,6 +167,7 @@ function leavesCard(was: Game, is: Game): boolean {
 /** Returns a tap played, as `act()` plays it, before the house card is left. */
 function tapPlayed(game: Game, tap: Tap, rules: TapRules): Tapped | null {
   const { place, look } = game;
+  if (tap.kind === "welcome") return actOnWelcome(game, tap.answer);
   if (isVisitTap(tap)) return actOnVisit(game, tap);
   if (isHouseTap(tap)) return actOnHouse(game, tap);
   if (isLooksTap(tap)) return actOnLooks(game, tap, rules.turn);
@@ -218,6 +223,7 @@ function restyle(
   open: Part,
   tap: Exclude<
     Tap,
+    | WelcomeTap
     | VisitTap
     | HouseTap
     | LooksTap
@@ -356,7 +362,10 @@ function enterRoom(game: Game, room: RoomId): Tapped | null {
 function actInRoom(
   game: Game,
   place: InRoom,
-  tap: Exclude<Tap, VisitTap | HouseTap | LooksTap | { readonly kind: "room" }>,
+  tap: Exclude<
+    Tap,
+    WelcomeTap | VisitTap | HouseTap | LooksTap | { readonly kind: "room" }
+  >,
   rules: TapRules,
 ): Tapped | null {
   const { room, part } = place;

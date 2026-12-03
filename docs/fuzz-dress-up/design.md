@@ -317,10 +317,13 @@ chose. 49 to 52 are the owner's answers to what was still open.
     the color of the fuzzball's fur. What can be pressed has a padded edge.
     Small things stay plain. Of the 3 strengths drawn, the owner chose
     Some.
-49. **Liana stays as she is drawn, and is seen in 3 places:** on the bar as
-    the game's mark, at the top of the house card, and on the corner of a
-    gift. She is not on the stage or in a room, where the fuzzball is yours
-    or a visitor's.
+49. **Liana stays as she is drawn, and is seen in 4 places:** on the bar as
+    the game's mark, at her welcome to a new player, at the top of the
+    house card, and on the corner of a gift. She is not on the stage or in
+    a room, where the fuzzball is yours or a visitor's. The welcome came on
+    2026-12-03, as
+    [Liana's welcome](../house-button-and-welcome/design.md#lianas-welcome)
+    designs it.
 50. **A visitor's thanks shows whenever all 3 wishes are granted.** The
     line is said over the gift, so the result shows the gift each time:
     "New: Nightcap" the first time, and "Yours: Nightcap" after. A gift that comes
@@ -386,6 +389,10 @@ Where she is seen:
 - **The bar.** Her face is the game's mark, beside the title. At that size
   the mark leaves out her lashes and cheeks and draws her eyes, plaits and
   bows larger.
+- **Her welcome.** A new game begins with her looking over the top of a
+  card that asks whether to grant wishes at the front door or just play.
+  She hops up, breathes and blinks, looks at the choice under a finger and
+  beams at the one taken.
 - **The house card.** She is at the top with one line of words.
 - **A gift.** Her face is on the corner of the gift on the result card.
 
@@ -397,7 +404,8 @@ the card.
 
 | When                                         | She says                                         |
 | -------------------------------------------- | ------------------------------------------------ |
-| Until you earn a star                        | "Hi, I'm Liana. Welcome to my house!"            |
+| Her welcome, to a new game                   | "Hi, I'm Liana. Welcome to my house!"            |
+| On the house card, until you earn a star     | "Tap any room to go in."                         |
 | A gift was woven since you last saw the card | "New off my loom: flower rug. Try it!"           |
 | A request or a guest has no star yet         | "Someone's at the front door."                   |
 | Every request and guest has a star           | "Everyone has a star. Can you grant every wish?" |
@@ -824,13 +832,15 @@ sounds. It is kept in case music is wanted later, and nothing plays it.
 - **A locked tile** shows a gift box and its name dimmed. A tap on it gets a
   small shake of the head.
 - **Cards.** A request's or a guest's arrival and its result are sheets that
-  rise from the bottom and leave the fuzzball in view. The house, At the
-  front door, Looks and Your picture are cards in the middle.
+  rise from the bottom and leave the fuzzball in view. Liana's welcome, The
+  house, At the front door, Looks and Your picture are cards in the middle.
+  A new game begins at the welcome, over the dressing room.
 
 The words on the cards:
 
 | Card                       | Words                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Liana's welcome            | "Liana", "Hi, I'm Liana. Welcome to my house!", "What would you like to do first?". Buttons: Grant wishes, "Grant 3 wishes for each request at the front door."; Just play, "Dress up and decorate. Anything goes." Then "Tap House any time to change rooms."                                                                                                                                                                                                                               |
 | The house                  | "Liana" and her line, then each place by name: Loom room, Guest room, Bedroom, Dressing room, Bath, Parlor, Front door, Kitchen. Button: Close                                                                                                                                                                                                                                                                                                                                               |
 | At the front door          | "36 requests and 6 guests", each set's name and "23 of 27 stars", "House guests" and "5 of 18 stars". Buttons: Dressing room, Close                                                                                                                                                                                                                                                                                                                                                          |
 | A request or guest arrives | "Request 3" or "Guest 2", its name, what it says, its 3 wishes, "Keeps its hat." where it does. Button: Start                                                                                                                                                                                                                                                                                                                                                                                |

@@ -80,7 +80,7 @@ async function designLines(gift: string): Promise<unknown> {
 }
 
 describe("LIANA_SAYS", () => {
-  it("holds the design's 5 lines, in its words", async () => {
+  it("holds the design's 6 lines, in its words", async () => {
     const design = await designLines("flower rug");
 
     expect({ ...LIANA_SAYS, woven: LIANA_SAYS.woven("flower rug") }).toEqual(
@@ -91,13 +91,10 @@ describe("LIANA_SAYS", () => {
 
 describe("lianaSays", () => {
   it.each([
-    ["a game begun", "Hi, I'm Liana. Welcome to my house!"],
+    ["a game begun", "Tap any room to go in."],
     ["a gift woven", "New off my loom: outer space backdrop. Try it!"],
-    ["visits judged with no star", "Hi, I'm Liana. Welcome to my house!"],
-    [
-      "a star from a visit no longer in the game",
-      "Hi, I'm Liana. Welcome to my house!",
-    ],
+    ["visits judged with no star", "Tap any room to go in."],
+    ["a star from a visit no longer in the game", "Tap any room to go in."],
     ["a star", "Someone's at the front door."],
     ["a visit with no star yet", "Someone's at the front door."],
     ["a star on every visit", "Everyone has a star. Can you grant every wish?"],

@@ -103,7 +103,7 @@ describe("HouseCardComponent", () => {
   it("opens at the house card, Liana's line saying what it is about", async () => {
     await renderCard();
 
-    expect(card()).toHaveAccessibleDescription(LIANA_SAYS.hello);
+    expect(card()).toHaveAccessibleDescription(LIANA_SAYS.rooms);
   });
 
   it("says Liana's line for how far the game has come", async () => {

@@ -16,9 +16,10 @@ import {
 } from "./house_of_loom_bug_reports";
 import { reportedGameOf } from "./reported_game";
 
-/** A game played a while: on the Static shelf, crowned, a request given 2 stars. */
+/** A game played a while: its welcome answered, on the Static shelf, crowned, a request given 2 stars. */
 const PLAYED: Game = {
   ...gameBegun(NEW_HOUSE),
+  welcomed: true,
   place: { kind: "dressingRoom", part: "charge" },
   look: lookOf({ dye: "violet", hat: "crown" }),
   progress: { stars: { "request:first-customer": 2 }, woven: undefined },

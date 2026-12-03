@@ -23,9 +23,11 @@ import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { decorWords } from "../rules/house/decor_words";
 import { lookWords } from "../rules/look/look_words";
+import { LIANA_SAYS } from "../rules/visits/liana_says";
 import { lookOf } from "../testing/looks";
 import { layShelvesOut } from "../testing/shelves_laid";
 import { MIDNIGHT_ROLES } from "../testing/stage_roles";
+import { provideWelcomedGame } from "../testing/welcomed";
 import { STAGE_ROLES } from "../view/colors/palette";
 import { LOAD_LOOKS } from "./album/load_looks";
 import { LooksComponent } from "./album/looks.component";
@@ -58,12 +60,17 @@ interface RenderedApp {
 /**
  * Renders the game, with the bug reports main.ts provides and any providers
  * given, on a page painted in a dark palette, whose colors the felt is
- * sewn in, its shelves laid out as the design's phone lays them.
+ * sewn in, its shelves laid out as the design's phone lays them, over a
+ * game kept with Liana's welcome answered, but where a store is given.
  */
 async function renderApp(...providers: Provider[]): Promise<RenderedApp> {
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
   const { fixture } = await render(AppComponent, {
-    providers: [provideHouseOfLoomBugReports(), ...providers],
+    providers: [
+      provideHouseOfLoomBugReports(),
+      provideWelcomedGame(),
+      ...providers,
+    ],
   });
   layShelvesOut();
   await fixture.whenStable();
@@ -627,6 +634,27 @@ describe("AppComponent", () => {
     await renderApp(provideMemoryStorage(storage));
 
     expect(TestBed.inject(GameService).game().look).toStrictEqual(crowned);
+  });
+
+  it("greets a new player with Liana's welcome as the page loads", async () => {
+    await renderApp(provideMemoryStorage());
+
+    expect(
+      await screen.findByRole("dialog", { name: LIANA_SAYS.hello }),
+    ).toBeVisible();
+  });
+
+  it("opens the house card at the welcome's Just play, once it has loaded", async () => {
+    const { settle } = await renderApp(provideMemoryStorage());
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Just play" }),
+    );
+    await settle();
+
+    expect(
+      await screen.findByRole("dialog", { name: "The house" }),
+    ).toBeVisible();
   });
 
   it("says what the game announces in a live region", async () => {

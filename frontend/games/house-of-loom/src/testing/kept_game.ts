@@ -47,6 +47,7 @@ const SEED = 1;
 
 /**
  * Returns a game as storage keeps it, for a page to take up: begun with
+ * Liana's welcome answered, as a player who has played a while has it,
  * the first requests, and the first guests, granted in full, and each tap
  * played by the rules, as the player's taps are, with what that progress
  * owns, the looks Keep this look kept in the album.
@@ -69,7 +70,7 @@ export function keptGame(kept: KeptGame): StoredGame {
   }
   const progress = progressOf(kept.granted, guests);
   const random = createXorshift(SEED);
-  let game: Game = { ...gameBegun(NEW_HOUSE), progress };
+  let game: Game = { ...gameBegun(NEW_HOUSE), progress, welcomed: true };
   for (const [index, tap] of kept.taps.entries()) {
     const said = `Tap ${String(index + 1)}, ${JSON.stringify(tap)},`;
     const tapped = act(game, tap, tapRulesOf(game, random));

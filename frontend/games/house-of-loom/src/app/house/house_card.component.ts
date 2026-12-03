@@ -7,7 +7,6 @@ import {
 } from "@angular/core";
 import { count } from "@fz/core/format";
 import { recordOf } from "@fz/core/records";
-import { cssHex } from "@fz/phaser/color";
 import type { Area } from "@fz/phaser/shapes";
 import { DialogComponent } from "@fz/ui/dialog";
 import { IconComponent } from "@fz/ui/icon";
@@ -21,6 +20,7 @@ import type { HousePlace } from "../../view/house/house_places";
 import { placeName } from "../../view/words/place_names";
 import { DebugService } from "../debug/debug.service";
 import { FeltPatchDirective } from "../panel/felt_patch.directive";
+import { threadStyle } from "../panel/thread_style";
 import { HouseArtService } from "../pictures/house_art.service";
 import { GameService } from "../play/game.service";
 import { StagePaletteService } from "../play/stage_palette.service";
@@ -180,12 +180,7 @@ export class HouseCardComponent {
     const kit = this.views.kit();
     const palette = this.palette();
     if (kit === null || palette === null) return null;
-    const { stitch, felt, tint } = kit.HOUSE_CARD.thread(palette);
-    return {
-      "--thread": cssHex(stitch),
-      "--thread-felt": cssHex(felt),
-      "--thread-tint": cssHex(tint),
-    };
+    return threadStyle(kit.HOUSE_CARD.thread(palette));
   });
 
   /** What the card shows: the house, as the cutaway's shape and its picture, made while it is open, Liana's picture, and each place's tile, none while the view's parts load. */

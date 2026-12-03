@@ -19,13 +19,16 @@ function asStored(value: object): Record<string, unknown> {
 }
 
 describe("keptGame", () => {
-  it("keeps a game begun, the plain fuzzball on the hats' shelf, as the shell reads it back", () => {
+  it("keeps a game begun, the plain fuzzball on the hats' shelf and Liana's welcome answered, as the shell reads it back", () => {
     const { game } = keptGame({ granted: 0, taps: [] });
 
     expect({
       version: game.version,
       game: readSavedGame(asStored(game), NO_PROGRESS),
-    }).toEqual({ version: SAVED_GAME_VERSION, game: gameBegun(NEW_HOUSE) });
+    }).toEqual({
+      version: SAVED_GAME_VERSION,
+      game: { ...gameBegun(NEW_HOUSE), welcomed: true },
+    });
   });
 
   it("keeps the progress of the requests granted, from the first, each at 3 stars, as the shell reads it back", () => {
