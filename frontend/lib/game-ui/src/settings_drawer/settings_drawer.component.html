@@ -13,9 +13,18 @@
     </div>
 
     <div class="drawer-content">
+      <!--
+        The live region the announcer speaks through while the drawer is open,
+        as a modal hides the page's own from a screen reader.
+      -->
+      <fz-announcer />
+
       <ng-content />
       @if (reportsBugs) {
         <fz-report-bug-button (chosen)="closed.emit()" />
+      }
+      @if (keepsHistory) {
+        <fz-clear-history-button />
       }
       <fz-build-info />
     </div>

@@ -54,4 +54,9 @@ export class StatsService {
     if (!level) return;
     this.state.set(withLevelPoints(this.state(), level.data, speed, points));
   }
+
+  /** Forgets every speed's stats and every level's best points, as Clear history does. */
+  clear(): void {
+    this.state.forget();
+  }
 }

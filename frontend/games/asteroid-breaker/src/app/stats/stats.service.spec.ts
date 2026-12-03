@@ -47,6 +47,15 @@ describe("StatsService", () => {
     });
   });
 
+  it("forgets every record as they are cleared, here and in storage", () => {
+    const stats = TestBed.inject(StatsService);
+    stats.record(runRecords({ ended: ended(900, 4) }));
+
+    stats.clear();
+
+    expect([stats.stats().speeds.normal.best, stored()]).toEqual([0, null]);
+  });
+
   it("calls a score above the best a new best, and keeps it", () => {
     const stats = TestBed.inject(StatsService);
     stats.record(runRecords({ started: true }));

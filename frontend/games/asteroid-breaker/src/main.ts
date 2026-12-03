@@ -8,6 +8,7 @@ import { THEME_COLOR_ROLE } from "@fz/ui/theme";
 import { AppComponent } from "./app/app.component";
 import { provideAsteroidBreakerBugReports } from "./app/bug_report/asteroid_breaker_bug_reports";
 import { SavedGameService } from "./app/play/saved_game.service";
+import { provideAsteroidBreakerHistory } from "./app/stats/history";
 import "./app/styles/global.scss";
 
 // The browser's toolbar takes the page's color: on a phone the bar stands at
@@ -18,6 +19,8 @@ bootstrapApplication(AppComponent, {
     { provide: THEME_COLOR_ROLE, useValue: "page" },
     // The settings drawer offers Report a bug, filed with the run's state.
     provideAsteroidBreakerBugReports(),
+    // The settings drawer offers Clear history, which forgets the records.
+    provideAsteroidBreakerHistory(),
     // Takes up the run a reload interrupted, before the board first shows.
     provideAppInitializer(() => {
       inject(SavedGameService);

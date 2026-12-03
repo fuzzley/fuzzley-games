@@ -56,6 +56,15 @@ describe("ProgressService", () => {
     expect(stored()).toEqual({ version: 1, reached: ["far", "endless"] });
   });
 
+  it("forgets every sector reached as it is cleared, here and in storage", () => {
+    const progress = TestBed.inject(ProgressService);
+    progress.record({ reached: ["far"] });
+
+    progress.clear();
+
+    expect([progress.isOpen("far"), stored()]).toEqual([false, null]);
+  });
+
   it("stores nothing for a sector already reached", () => {
     store({ reached: ["far"] });
     const progress = TestBed.inject(ProgressService);

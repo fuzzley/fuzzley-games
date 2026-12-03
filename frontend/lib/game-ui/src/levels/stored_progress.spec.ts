@@ -91,6 +91,15 @@ describe("StoredProgress", () => {
     expect(stored()).toEqual(elsewhere);
   });
 
+  it("forgets every level cleared as it is cleared, here and in storage", () => {
+    const progress = TestBed.inject(Progress);
+    progress.recordCleared("a");
+
+    progress.clear();
+
+    expect([progress.isOpen(2), stored()]).toEqual([false, null]);
+  });
+
   it("reads the levels cleared as stored, of the levels the game has", () => {
     store({ version: 2, cleared: ["b", "gone"] });
 

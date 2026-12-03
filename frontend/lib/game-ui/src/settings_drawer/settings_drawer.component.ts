@@ -1,8 +1,10 @@
 import { Component, inject, input, output } from "@angular/core";
+import { AnnouncerComponent } from "@fz/ui/announcer";
 import { DialogComponent } from "@fz/ui/dialog";
 import { IconComponent } from "@fz/ui/icon";
 import { BUG_REPORT_SOURCE, ReportBugButtonComponent } from "../bug_report";
 import { BuildInfoComponent } from "../build_info";
+import { ClearHistoryButtonComponent, GAME_HISTORY } from "../history";
 
 /**
  * Shows a game's settings in a drawer down the right of the window, a
@@ -17,12 +19,16 @@ import { BuildInfoComponent } from "../build_info";
  *
  * Where the game provides `BUG_REPORT_SOURCE`, it offers Report a bug above
  * the version, and asks to close as it is pressed, so the report's picture
- * shows the game rather than the drawer.
+ * shows the game rather than the drawer. Where it provides `GAME_HISTORY`,
+ * it offers Clear history below that. It holds the live region the
+ * announcer speaks through while it is open, so a game's settings add none.
  */
 @Component({
   selector: "fz-settings-drawer",
   imports: [
+    AnnouncerComponent,
     BuildInfoComponent,
+    ClearHistoryButtonComponent,
     DialogComponent,
     IconComponent,
     ReportBugButtonComponent,
@@ -40,4 +46,8 @@ export class SettingsDrawerComponent {
   /** Whether the game takes bug reports, which the drawer then offers. */
   protected readonly reportsBugs =
     inject(BUG_REPORT_SOURCE, { optional: true }) !== null;
+
+  /** Whether the game keeps a history, which the drawer then offers to clear. */
+  protected readonly keepsHistory =
+    inject(GAME_HISTORY, { optional: true }) !== null;
 }

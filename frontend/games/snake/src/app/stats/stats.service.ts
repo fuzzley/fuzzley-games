@@ -56,6 +56,11 @@ export class StatsService {
     return score > before;
   }
 
+  /** Forgets every speed's stats, as Clear history does. */
+  clear(): void {
+    this.state.forget();
+  }
+
   private change(
     speed: Speed,
     update: (stats: SpeedStats) => SpeedStats,

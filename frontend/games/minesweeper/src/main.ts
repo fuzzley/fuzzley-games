@@ -9,6 +9,7 @@ import { THEME_COLOR_ROLE } from "@fz/ui/theme";
 import { AppComponent } from "./app/app.component";
 import { MinesweeperReports } from "./app/bug_report/minesweeper_reports";
 import { SavedGameService } from "./app/play/saved_game.service";
+import { provideMinesweeperHistory } from "./app/stats/history";
 import "./app/styles/global.scss";
 
 // The browser's toolbar takes the page's color: on a phone the bar stands at
@@ -20,6 +21,8 @@ bootstrapApplication(AppComponent, {
     // The settings drawer offers Report a bug, and, at DEBUG_MENU, loads a
     // reported game.
     { provide: BUG_REPORT_SOURCE, useExisting: MinesweeperReports },
+    // The settings drawer offers Clear history, which forgets the records.
+    provideMinesweeperHistory(),
     // Takes up the game a reload interrupted, before the board first shows.
     provideAppInitializer(() => {
       inject(SavedGameService);

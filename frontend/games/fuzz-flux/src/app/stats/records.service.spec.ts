@@ -69,6 +69,15 @@ describe("RecordsService", () => {
     });
   });
 
+  it("forgets every level's record as they are cleared, here and in storage, so each begins on its first deal", () => {
+    const storage = stored({ "1": { nextDeal: 3, stars: 2, spare: 3 } });
+    const kept = records(storage);
+
+    kept.clear();
+
+    expect([kept.nextDeal(LEVEL), keptIn(storage)]).toEqual([1, null]);
+  });
+
   it("reads records that aren't a record as none", () => {
     expect(records(stored("deals")).nextDeal(LEVEL)).toBe(1);
   });

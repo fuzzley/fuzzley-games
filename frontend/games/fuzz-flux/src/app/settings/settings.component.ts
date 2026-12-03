@@ -14,7 +14,7 @@ import {
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
 import { LessMotionSettingComponent } from "@fz/game-ui/motion";
 import { SettingsDrawerComponent } from "@fz/game-ui/settings_drawer";
-import { AnnouncerComponent, AnnouncerService } from "@fz/ui/announcer";
+import { AnnouncerService } from "@fz/ui/announcer";
 import { onDemand } from "@fz/ui/on_demand";
 import { ChoiceListComponent, type ChoiceOption } from "@fz/ui/radio_group";
 import { ThemePickerComponent } from "@fz/ui/theme";
@@ -53,7 +53,6 @@ const SPEED_CHOICES: readonly ChoiceOption<Speed>[] = SPEEDS.map((id) => ({
 @Component({
   selector: "app-settings",
   imports: [
-    AnnouncerComponent,
     ChoiceListComponent,
     LessMotionSettingComponent,
     SettingsDrawerComponent,

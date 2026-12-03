@@ -7,6 +7,7 @@ export {
 } from "./local_storage.service";
 export { type StoredAt } from "./stored_at";
 export {
+  type StoredSignal,
   type StoredSignalOptions,
   type StoredSignalWriting,
   storedSignal,

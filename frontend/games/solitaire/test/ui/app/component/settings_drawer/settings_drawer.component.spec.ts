@@ -6,10 +6,12 @@ import { BugReportService } from "@fz/game-ui/bug_report";
 import { BUILD_INFO } from "@fz/game-ui/build_info";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
 import { installCompressionStreams } from "@fz/game-ui/testing";
+import { ConfirmService } from "@fz/ui/confirm";
 import { ThemeService } from "@fz/ui/theme";
 import { SettingsDrawerComponent } from "@/ui/app/component/settings_drawer/settings_drawer.component";
 import { DebugPanelComponent } from "@/ui/app/component/debug_panel/debug_panel.component";
 import { GameDocumentationService } from "@/ui/app/service/game_documentation.service";
+import { RecentGamesService } from "@/ui/app/service/recent_games.service";
 import { configureUiTestBed, type UiHarness } from "@test/support/ui/testbed";
 import {
   clickElement,
@@ -613,6 +615,38 @@ describe("SettingsDrawerComponent", () => {
       expect(
         new URL(reports.report()?.url ?? "").searchParams.get("game"),
       ).toBe("Klondike · Draw Mode: Draw 3");
+    });
+  });
+
+  describe("clearing the history", () => {
+    /** Presses Clear history. */
+    function pressClear(): void {
+      within(queryRequired(fixture, ".drawer-content"))
+        .getByRole("button", { name: "Clear history" })
+        .click();
+    }
+
+    it("asks first, saying the recent games are lost for good", () => {
+      openDrawer();
+
+      pressClear();
+
+      expect(TestBed.inject(ConfirmService).prompt().message).toBe(
+        "You'll lose your list of recent games. You can't undo this.",
+      );
+    });
+
+    it("forgets the recent games once the player says so", async () => {
+      const recent = TestBed.inject(RecentGamesService);
+      harness.catalog.catalog.select("freecell");
+      TestBed.tick();
+      openDrawer();
+      pressClear();
+
+      TestBed.inject(ConfirmService).accept();
+      await flushMicrotasks();
+
+      expect(recent.games()).toEqual([]);
     });
   });
 

@@ -62,6 +62,11 @@ export class RecentGamesService {
     });
   }
 
+  /** Forgets every game played, as Clear history does. */
+  clear(): void {
+    this.recent.forget();
+  }
+
   /** Puts a game first, dropping any earlier record of it by the same rules. */
   private remember(played: RecentGame): void {
     const recent = this.recent();

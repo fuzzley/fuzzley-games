@@ -136,6 +136,24 @@ describe("RecentGamesService", () => {
     expect(ids(harness)).toEqual(["klondike"]);
   });
 
+  it("forgets every game played as they are cleared, here and in storage", () => {
+    const harness = start();
+    harness.catalog.catalog.select("freecell");
+    TestBed.tick();
+
+    harness.recent.clear();
+
+    expect([ids(harness), storage.getItem(STORAGE_KEY)]).toEqual([[], null]);
+  });
+
+  it("forgets the bare list builds before versions stored as they are cleared", () => {
+    const harness = start([{ gameId: "freecell", values: {} }]);
+
+    harness.recent.clear();
+
+    expect(ids(harness)).toEqual([]);
+  });
+
   it("drops the oldest game once it remembers eight", () => {
     // Eight FreeCell games told apart by a rule, the last the oldest.
     const stored = Array.from({ length: 8 }, (_, age) => ({

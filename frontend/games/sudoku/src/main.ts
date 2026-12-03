@@ -9,6 +9,7 @@ import { THEME_COLOR_ROLE } from "@fz/ui/theme";
 import { AppComponent } from "./app/app.component";
 import { SudokuReports } from "./app/bug_report/sudoku_reports";
 import { SavedGameService } from "./app/play/saved_game.service";
+import { provideSudokuHistory } from "./app/stats/history";
 import "./app/styles/global.scss";
 
 // The browser's toolbar takes the page's color: on a phone the bar stands at
@@ -20,6 +21,8 @@ bootstrapApplication(AppComponent, {
     // The settings drawer offers Report a bug, and, at DEBUG_MENU, loads a
     // reported game.
     { provide: BUG_REPORT_SOURCE, useExisting: SudokuReports },
+    // The settings drawer offers Clear history, which forgets the records.
+    provideSudokuHistory(),
     // Takes up the game a reload interrupted, before the board first shows.
     provideAppInitializer(() => {
       inject(SavedGameService);

@@ -76,6 +76,18 @@ describe("StatsService", () => {
     expect(stats.stats().slow).toEqual(NONE);
   });
 
+  it("forgets every speed's stats as they are cleared, here and in storage", () => {
+    const stats = TestBed.inject(StatsService);
+    stats.recordEnd("slow", 4, 7);
+
+    stats.clear();
+
+    expect([stats.stats().slow, storage.getItem(STATS_KEY)]).toEqual([
+      NONE,
+      null,
+    ]);
+  });
+
   it("keeps the stats for the next visit", () => {
     TestBed.inject(StatsService).recordEnd("slow", 4, 7);
 

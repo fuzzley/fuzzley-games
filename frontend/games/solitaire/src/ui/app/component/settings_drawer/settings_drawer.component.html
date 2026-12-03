@@ -13,6 +13,12 @@
     </div>
 
     <div class="drawer-content">
+      <!--
+        The live region the announcer speaks through while the drawer is open,
+        as a modal hides the page's own from a screen reader.
+      -->
+      <fz-announcer />
+
       <!-- Whatever rules the game on the table lets a player choose -->
       @for (option of catalog.ruleOptions(); track option.id) {
         <app-option-group
@@ -208,6 +214,9 @@
 
       <!-- Report a bug, which closes the drawer before the report is taken -->
       <fz-report-bug-button (chosen)="closed.emit()" />
+
+      <!-- Clear history, which asks first, and forgets the recent games -->
+      <fz-clear-history-button />
 
       <!--
         Debug options, where the game offers its debug menu (a development

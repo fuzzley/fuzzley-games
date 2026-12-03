@@ -1,10 +1,10 @@
-import type { Signal, WritableSignal } from "@angular/core";
+import type { Signal } from "@angular/core";
 import {
   type IdentifiedLevel,
   clearedOf,
   isOpen as isLevelOpen,
 } from "@fz/core/levels";
-import { type StoredAt, storedSignal } from "@fz/ui/storage";
+import { type StoredAt, type StoredSignal, storedSignal } from "@fz/ui/storage";
 
 /**
  * Keeps the levels a game's player has cleared, which open the levels
@@ -15,7 +15,7 @@ import { type StoredAt, storedSignal } from "@fz/ui/storage";
  * cleared on the record.
  */
 export abstract class StoredProgress {
-  private readonly state: WritableSignal<ReadonlySet<string>>;
+  private readonly state: StoredSignal<ReadonlySet<string>>;
 
   /** The ids of the levels cleared. */
   readonly cleared: Signal<ReadonlySet<string>>;
@@ -41,5 +41,10 @@ export abstract class StoredProgress {
   recordCleared(id: string): void {
     if (this.state().has(id)) return;
     this.state.update((cleared) => new Set([...cleared, id]));
+  }
+
+  /** Forgets every level cleared, as Clear history does, which leaves the first alone open. */
+  clear(): void {
+    this.state.forget();
   }
 }

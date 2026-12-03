@@ -7,6 +7,7 @@ import {
   type BugReportSource,
 } from "../bug_report";
 import { BUILD_INFO, type BuildInfo } from "../build_info";
+import { GAME_HISTORY, type GameHistory } from "../history";
 import { installCompressionStreams, provideReportPicture } from "../testing";
 import { SettingsDrawerComponent } from "./settings_drawer.component";
 
@@ -66,6 +67,30 @@ async function renderReportingDrawer(): Promise<RenderedDrawer> {
     },
   );
   return { user: userEvent.setup(), closed };
+}
+
+/** Snake's history, as far as the drawer needs it. */
+const HISTORY: GameHistory = {
+  lost: "You'll lose your best scores.",
+  clear: () => undefined,
+};
+
+/** Renders the drawer, open, in a game that takes bug reports and keeps a history. */
+async function renderKeepingDrawer(): Promise<void> {
+  await render(
+    `<fz-settings-drawer [open]="true">
+      <label><input type="checkbox" /> Play sounds</label>
+    </fz-settings-drawer>`,
+    {
+      imports: [SettingsDrawerComponent],
+      providers: [
+        { provide: BUILD_INFO, useValue: BUILD },
+        { provide: BUG_REPORT_SOURCE, useValue: SOURCE },
+        { provide: GAME_HISTORY, useValue: HISTORY },
+        provideReportPicture(),
+      ],
+    },
+  );
 }
 
 /** Returns the drawer's native dialog, which jsdom hides from role queries when shut. */
@@ -161,6 +186,37 @@ describe("SettingsDrawerComponent", () => {
     expect(
       screen.queryByRole("button", { name: "Report a bug" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("offers no Clear history in a game that keeps none", async () => {
+    await renderDrawer();
+
+    expect(
+      screen.queryByRole("button", { name: "Clear history" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("holds a live region of its own, which speaks while it is open", async () => {
+    await renderDrawer();
+
+    expect(dialog().querySelector("[aria-live]")).toBeInTheDocument();
+  });
+
+  it("offers Clear history in a game that keeps a history, between Report a bug and the version", async () => {
+    await renderKeepingDrawer();
+
+    const report = screen.getByRole("button", { name: "Report a bug" });
+    const clear = screen.getByRole("button", { name: "Clear history" });
+    const version = screen.getByRole("link", {
+      name: "549c93a (opens in a new tab)",
+    });
+
+    expect(report.compareDocumentPosition(clear)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(clear.compareDocumentPosition(version)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
   });
 
   describe("in a game that takes bug reports", () => {

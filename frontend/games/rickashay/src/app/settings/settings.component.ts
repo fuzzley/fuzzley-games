@@ -16,7 +16,7 @@ import type { PointerAiming } from "@fz/brick-wall/view/aim_settings";
 import { isOneOf } from "@fz/core/records";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
 import { SettingsDrawerComponent } from "@fz/game-ui/settings_drawer";
-import { AnnouncerComponent, AnnouncerService } from "@fz/ui/announcer";
+import { AnnouncerService } from "@fz/ui/announcer";
 import { onDemand } from "@fz/ui/on_demand";
 import { ChoiceListComponent, type ChoiceOption } from "@fz/ui/radio_group";
 import { ThemePickerComponent } from "@fz/ui/theme";
@@ -82,12 +82,7 @@ const FAST_FORWARD = `Plays every shot ${String(FLIGHT_PACE.fastForward)} times 
  */
 @Component({
   selector: "app-settings",
-  imports: [
-    AnnouncerComponent,
-    ChoiceListComponent,
-    SettingsDrawerComponent,
-    ThemePickerComponent,
-  ],
+  imports: [ChoiceListComponent, SettingsDrawerComponent, ThemePickerComponent],
   templateUrl: "./settings.component.html",
   styleUrl: "./settings.component.scss",
 })

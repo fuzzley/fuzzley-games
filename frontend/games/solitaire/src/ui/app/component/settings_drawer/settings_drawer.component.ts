@@ -2,7 +2,9 @@ import { Component, computed, inject, input, output } from "@angular/core";
 import { ReportBugButtonComponent } from "@fz/game-ui/bug_report";
 import { BuildInfoComponent } from "@fz/game-ui/build_info";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
+import { ClearHistoryButtonComponent } from "@fz/game-ui/history";
 import { THEMES } from "@fz/style/themes";
+import { AnnouncerComponent } from "@fz/ui/announcer";
 import { DialogComponent } from "@fz/ui/dialog";
 import { IconComponent } from "@fz/ui/icon";
 import { RadioGroupDirective } from "@fz/ui/radio_group";
@@ -198,13 +200,15 @@ interface FeltSwatch {
 
 /**
  * Offers the running game's rules, the card back, style and deck, the palette
- * and the felt, the rules page and Report a bug, over the version of the game
- * that is running.
+ * and the felt, the rules page, Report a bug and Clear history, over the
+ * version of the game that is running.
  */
 @Component({
   selector: "app-settings-drawer",
   imports: [
+    AnnouncerComponent,
     BuildInfoComponent,
+    ClearHistoryButtonComponent,
     DebugPanelComponent,
     OptionGroupComponent,
     DialogComponent,

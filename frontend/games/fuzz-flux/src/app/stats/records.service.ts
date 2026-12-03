@@ -59,4 +59,9 @@ export class RecordsService {
       levels: withCleared(levels, level, stars, spare),
     }));
   }
+
+  /** Forgets every level's record, so each begins on its first deal again, as Clear history does. */
+  clear(): void {
+    this.records.forget();
+  }
 }

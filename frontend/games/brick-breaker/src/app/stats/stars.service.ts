@@ -46,4 +46,9 @@ export class StarsService {
     this.state.set(withStars(this.state(), id, won));
     return starsIn(won).filter((star) => !held.includes(star));
   }
+
+  /** Forgets every star won, but the first star of a level the progress still holds cleared, as Clear history does. */
+  clear(): void {
+    this.state.forget();
+  }
 }

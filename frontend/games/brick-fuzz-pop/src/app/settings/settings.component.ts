@@ -13,7 +13,7 @@ import {
 } from "@angular/core";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
 import { SettingsDrawerComponent } from "@fz/game-ui/settings_drawer";
-import { AnnouncerComponent, AnnouncerService } from "@fz/ui/announcer";
+import { AnnouncerService } from "@fz/ui/announcer";
 import { onDemand } from "@fz/ui/on_demand";
 import { ChoiceListComponent, type ChoiceOption } from "@fz/ui/radio_group";
 import { ThemePickerComponent } from "@fz/ui/theme";
@@ -88,12 +88,7 @@ const FLIGHT_SPEED_CHOICES: readonly ChoiceOption<FlightSpeed>[] =
  */
 @Component({
   selector: "app-settings",
-  imports: [
-    AnnouncerComponent,
-    ChoiceListComponent,
-    SettingsDrawerComponent,
-    ThemePickerComponent,
-  ],
+  imports: [ChoiceListComponent, SettingsDrawerComponent, ThemePickerComponent],
   templateUrl: "./settings.component.html",
   styleUrl: "./settings.component.scss",
 })

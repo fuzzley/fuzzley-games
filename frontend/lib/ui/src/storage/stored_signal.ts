@@ -27,6 +27,15 @@ export interface StoredSignalWriting<T> extends StoredSignalOptions<T> {
   readonly write: (value: T) => Unversioned;
 }
 
+/** Holds the value kept under a key, and keeps every change made to it. */
+export interface StoredSignal<T> extends WritableSignal<T> {
+  /**
+   * Forgets what is kept under the key, and holds what `read` makes of
+   * nothing: the value a player starts with.
+   */
+  forget(): void;
+}
+
 /**
  * Returns a signal of the value kept under a key, read as it is made, which
  * keeps every change made to it.
@@ -36,17 +45,16 @@ export interface StoredSignalWriting<T> extends StoredSignalOptions<T> {
  */
 export function storedSignal<T>(
   options: StoredSignalWriting<T>,
-): WritableSignal<T>;
+): StoredSignal<T>;
 export function storedSignal<T extends Unversioned>(
   options: StoredSignalOptions<T>,
-): WritableSignal<T>;
+): StoredSignal<T>;
 export function storedSignal<T>({
   key,
   version,
   read,
   write = asStored,
-}: StoredSignalOptions<T> &
-  Partial<StoredSignalWriting<T>>): WritableSignal<T> {
+}: StoredSignalOptions<T> & Partial<StoredSignalWriting<T>>): StoredSignal<T> {
   assertInInjectionContext(storedSignal);
   const storage = inject(LocalStorageService);
   const stored = signal(read(storage.readVersioned(key, version)));
@@ -60,7 +68,13 @@ export function storedSignal<T>({
   stored.update = (change: (value: T) => T): void => {
     stored.set(change(untracked(stored)));
   };
-  return stored;
+  const forget = (): void => {
+    // First, so a read that falls back to an older entry under the key, as
+    // one from before versions were stored does, finds none.
+    storage.remove(key);
+    hold(untracked(() => read(null)));
+  };
+  return Object.assign(stored, { forget });
 }
 
 /**

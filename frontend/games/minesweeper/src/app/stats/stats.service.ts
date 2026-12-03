@@ -69,6 +69,11 @@ export class StatsService {
     return difficulty !== "custom" && (before === null || seconds < before);
   }
 
+  /** Forgets every difficulty's stats, as Clear history does. */
+  clear(): void {
+    this.state.forget();
+  }
+
   private change(
     difficulty: DifficultyId,
     update: (stats: DifficultyStats) => DifficultyStats,

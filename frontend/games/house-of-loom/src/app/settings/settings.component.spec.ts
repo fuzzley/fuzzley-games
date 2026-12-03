@@ -20,6 +20,7 @@ import { REPORT_TAG, reportedGameOf } from "../bug_report/reported_game";
 import { DebugMenuComponent } from "../debug/debug_menu.component";
 import { LOAD_DEBUG_MENU } from "../debug/load_debug_menu";
 import { GameService } from "../play/game.service";
+import { provideHouseOfLoomHistory } from "../play/history";
 import { SettingsService } from "../play/settings.service";
 import { MENU_FAILED_WORDS, SettingsComponent } from "./settings.component";
 
@@ -34,7 +35,7 @@ interface DebugOptions {
 interface RenderedSettings {
   /** How often it asked to close. */
   readonly closed: ReturnType<typeof vi.fn>;
-  /** The game the drawer's New game starts again. */
+  /** The game the drawer's Clear history starts again. */
   readonly game: GameService;
   /** Opens or shuts it. */
   readonly setOpen: (open: boolean) => void;
@@ -44,7 +45,7 @@ interface RenderedSettings {
 
 /**
  * Renders the settings drawer, open, beside the question asked before
- * something is lost, with the bug reports main.ts provides. The drawer
+ * something is lost, with the bug reports and the history main.ts provides. The drawer
  * offers no debug menu, as a build for players doesn't, unless asked to.
  * A menu offered is waited for, but one whose load is held.
  */
@@ -61,6 +62,7 @@ async function renderSettings({
       componentProperties: { closed, open },
       providers: [
         provideHouseOfLoomBugReports(),
+        provideHouseOfLoomHistory(),
         { provide: DEBUG_MENU, useValue: debugMenu },
         ...(menu ? [{ provide: LOAD_DEBUG_MENU, useValue: menu.load }] : []),
       ],
@@ -88,10 +90,10 @@ function settings(): SettingsService {
   return TestBed.inject(SettingsService);
 }
 
-/** Returns New game's question, once asked. */
-async function newGameQuestion(): Promise<HTMLElement> {
-  await userEvent.click(screen.getByRole("button", { name: "New game" }));
-  return screen.findByRole("alertdialog", { name: "Start a new game?" });
+/** Returns Clear history's question, once asked. */
+async function clearQuestion(): Promise<HTMLElement> {
+  await userEvent.click(screen.getByRole("button", { name: "Clear history" }));
+  return screen.findByRole("alertdialog", { name: "Clear your history?" });
 }
 
 describe("SettingsComponent", () => {
@@ -170,17 +172,17 @@ describe("SettingsComponent", () => {
     expect(closed).toHaveBeenCalledOnce();
   });
 
-  describe("New game", () => {
-    it("asks first, saying what is lost", async () => {
+  describe("Clear history", () => {
+    it("asks first, saying what is lost and that it can't be undone", async () => {
       await renderSettings();
 
-      expect(await newGameQuestion()).toHaveAccessibleDescription(
-        "You'll lose your looks, your house and your stars.",
+      expect(await clearQuestion()).toHaveAccessibleDescription(
+        "You'll start a new game and lose your looks, house and stars. You can't undo this.",
       );
     });
 
-    it("starts again with nothing kept once the player says so, and closes the drawer", async () => {
-      const { game, closed } = await renderSettings();
+    it("starts again with nothing kept once the player says so", async () => {
+      const { game } = await renderSettings();
       game.takeUp({
         ...game.game(),
         look: lookOf({ hat: "crown" }),
@@ -189,29 +191,26 @@ describe("SettingsComponent", () => {
       });
 
       await userEvent.click(
-        within(await newGameQuestion()).getByRole("button", {
-          name: "New game",
+        within(await clearQuestion()).getByRole("button", {
+          name: "Clear history",
         }),
       );
 
-      expect([game.game(), closed.mock.calls.length]).toEqual([
-        gameBegun(NEW_HOUSE),
-        1,
-      ]);
+      expect(game.game()).toEqual(gameBegun(NEW_HOUSE));
     });
 
-    it("keeps the game, and the drawer open, at Cancel", async () => {
-      const { game, closed } = await renderSettings();
+    it("keeps the game at Cancel", async () => {
+      const { game } = await renderSettings();
       const crowned = { ...game.game(), look: lookOf({ hat: "crown" }) };
       game.takeUp(crowned);
 
       await userEvent.click(
-        within(await newGameQuestion()).getByRole("button", {
+        within(await clearQuestion()).getByRole("button", {
           name: "Cancel",
         }),
       );
 
-      expect([game.game(), closed.mock.calls.length]).toEqual([crowned, 0]);
+      expect(game.game()).toEqual(crowned);
     });
   });
 

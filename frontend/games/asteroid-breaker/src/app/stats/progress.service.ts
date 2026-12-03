@@ -40,4 +40,9 @@ export class ProgressService {
     if (added.length === 0) return;
     this.state.set(new Set([...known, ...added]));
   }
+
+  /** Forgets every sector reached, which leaves the first alone open, as Clear history does. */
+  clear(): void {
+    this.state.forget();
+  }
 }

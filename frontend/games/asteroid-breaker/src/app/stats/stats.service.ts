@@ -52,4 +52,9 @@ export class StatsService {
     this.state.set(withRecords(this.state(), records));
     return newBest;
   }
+
+  /** Forgets every record at every speed, as Clear history does. */
+  clear(): void {
+    this.state.forget();
+  }
 }

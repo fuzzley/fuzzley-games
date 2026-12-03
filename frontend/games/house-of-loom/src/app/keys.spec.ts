@@ -15,6 +15,7 @@ import { MIDNIGHT_ROLES } from "../testing/stage_roles";
 import { STAGE_ROLES } from "../view/colors/palette";
 import { AppComponent } from "./app.component";
 import { provideHouseOfLoomBugReports } from "./bug_report/house_of_loom_bug_reports";
+import { provideHouseOfLoomHistory } from "./play/history";
 import { GameService } from "./play/game.service";
 import { SettingsService } from "./play/settings.service";
 import { ViewKitService } from "./play/view_kit.service";
@@ -37,7 +38,11 @@ const CARDS_AT_HAND: Provider = {
 async function renderApp(): Promise<() => Promise<void>> {
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
   const { fixture } = await render(AppComponent, {
-    providers: [provideHouseOfLoomBugReports(), CARDS_AT_HAND],
+    providers: [
+      provideHouseOfLoomBugReports(),
+      provideHouseOfLoomHistory(),
+      CARDS_AT_HAND,
+    ],
   });
   layShelvesOut();
   TestBed.inject(SettingsService).update({ lessMotion: true });
@@ -245,11 +250,11 @@ describe("the page's keys (C19)", () => {
     },
   );
 
-  it("close New game's question at Esc, back to the settings", async () => {
+  it("close Clear history's question at Esc, back to the settings", async () => {
     const settle = await renderApp();
     await userEvent.click(screen.getByRole("button", { name: "Settings" }));
     await userEvent.click(
-      await screen.findByRole("button", { name: "New game" }),
+      await screen.findByRole("button", { name: "Clear history" }),
     );
     await screen.findByRole("alertdialog");
 

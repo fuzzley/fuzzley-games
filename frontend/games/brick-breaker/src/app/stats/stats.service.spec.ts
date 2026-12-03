@@ -97,6 +97,23 @@ describe("StatsService", () => {
     expect(stored()).toEqual(elsewhere);
   });
 
+  it("forgets every speed's stats and level's points as they are cleared, here and in storage", () => {
+    const stats = TestBed.inject(StatsService);
+    stats.recordEnd(endedRun("normal", 4400, 3));
+    stats.recordLevel("wide", "relaxed", 1200);
+
+    stats.clear();
+
+    expect([stats.stats(), stored()]).toEqual([
+      {
+        speeds: { relaxed: NONE, normal: NONE, fast: NONE, custom: NONE },
+        levels: {},
+        layouts: {},
+      },
+      null,
+    ]);
+  });
+
   it("keeps the stats for the next visit", () => {
     TestBed.inject(StatsService).recordLevel("wide", "relaxed", 1200);
 

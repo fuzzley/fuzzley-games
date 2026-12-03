@@ -65,6 +65,11 @@ export class StatsService {
     return counts && (before === null || seconds < before);
   }
 
+  /** Forgets every level's stats, as Clear history does. */
+  clear(): void {
+    this.state.forget();
+  }
+
   private change(
     level: Level,
     update: (stats: LevelStats) => LevelStats,

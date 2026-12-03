@@ -5,22 +5,23 @@ look here first. When you settle a new one, add it.
 
 ## Actions and their labels
 
-| Use            | For                                          | Not                        |
-| -------------- | -------------------------------------------- | -------------------------- |
-| New game       | starting a fresh game                        | Start over, Begin, New run |
-| Restart        | the same board or level again from the start | Reset, Start again         |
-| Try again      | another go after losing                      | Retry, Replay              |
-| Play again     | another game after winning                   |                            |
-| Next level     | going on after a level is cleared            | Continue, Go on            |
-| Pause, Paused  | stopping the clock                           | Hold                       |
-| Resume         | coming back from a pause                     | Go on, Continue, Carry on  |
-| Cancel         | backing out of a dialog or an action         | Call off, Never mind       |
-| Close          | shutting a dialog or a panel                 | Put away, Dismiss          |
-| Undo, Redo     | taking back a move                           |                            |
-| Hint           | asking for help with a move                  |                            |
-| Settings       | the settings panel                           | Options, Preferences       |
-| How to play    | the help                                     | Help, Rules, Instructions  |
-| Choose a level | the level list                               | Pick, Select               |
+| Use            | For                                            | Not                        |
+| -------------- | ---------------------------------------------- | -------------------------- |
+| New game       | starting a fresh game                          | Start over, Begin, New run |
+| Restart        | the same board or level again from the start   | Reset, Start again         |
+| Try again      | another go after losing                        | Retry, Replay              |
+| Play again     | another game after winning                     |                            |
+| Next level     | going on after a level is cleared              | Continue, Go on            |
+| Pause, Paused  | stopping the clock                             | Hold                       |
+| Resume         | coming back from a pause                       | Go on, Continue, Carry on  |
+| Cancel         | backing out of a dialog or an action           | Call off, Never mind       |
+| Close          | shutting a dialog or a panel                   | Put away, Dismiss          |
+| Undo, Redo     | taking back a move                             |                            |
+| Hint           | asking for help with a move                    |                            |
+| Settings       | the settings panel                             | Options, Preferences       |
+| How to play    | the help                                       | Help, Rules, Instructions  |
+| Choose a level | the level list                                 | Pick, Select               |
+| Clear history  | forgetting a game's records, from its settings | Reset stats, Erase data    |
 
 ## Things on the screen
 

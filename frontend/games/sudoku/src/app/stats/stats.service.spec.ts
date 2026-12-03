@@ -82,6 +82,18 @@ describe("StatsService", () => {
     expect(stats.stats().expert.played).toBe(1);
   });
 
+  it("forgets every level's stats as they are cleared, here and in storage", () => {
+    const stats = TestBed.inject(StatsService);
+    stats.recordSolve("easy", 95, 0);
+
+    stats.clear();
+
+    expect([stats.stats().easy, storage.getItem(STATS_KEY)]).toEqual([
+      { played: 0, solved: 0, best: null },
+      null,
+    ]);
+  });
+
   it("keeps the stats for the next visit", () => {
     TestBed.inject(StatsService).recordStart("medium");
 

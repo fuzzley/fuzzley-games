@@ -82,6 +82,18 @@ describe("StatsService", () => {
     expect(stats.stats().easy).toEqual({ played: 1, won: 1, best: 95 });
   });
 
+  it("forgets every difficulty's stats as they are cleared, here and in storage", () => {
+    const stats = TestBed.inject(StatsService);
+    stats.recordWin("easy", 95);
+
+    stats.clear();
+
+    expect([stats.stats().easy, storage.getItem(STATS_KEY)]).toEqual([
+      { played: 0, won: 0, best: null },
+      null,
+    ]);
+  });
+
   it("keeps the stats for the next visit", () => {
     TestBed.inject(StatsService).recordWin("hard", 300);
 

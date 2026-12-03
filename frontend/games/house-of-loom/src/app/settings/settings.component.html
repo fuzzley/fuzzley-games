@@ -1,10 +1,4 @@
 <fz-settings-drawer [open]="open()" (closed)="closed.emit()">
-  <!--
-    The live region the announcer speaks through while the drawer is open,
-    as a modal hides the page's own from a screen reader.
-  -->
-  <fz-announcer />
-
   <fz-less-motion-setting
     [on]="store.lessMotion()"
     (changed)="setLessMotion($event)"
@@ -34,16 +28,6 @@
   <div class="setting">
     <span class="setting-label" aria-hidden="true">Theme</span>
     <fz-theme-picker />
-  </div>
-
-  <div class="setting">
-    <button
-      type="button"
-      class="fz-button fz-button-secondary new-game"
-      (click)="newGame()"
-    >
-      New game
-    </button>
   </div>
 
   <!--

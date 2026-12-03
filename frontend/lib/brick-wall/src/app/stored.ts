@@ -3,12 +3,13 @@
 // every player's; what is stored under each, and how it is read back, is
 // the game's own, in the rules and readers it hands in.
 
-import { type Signal, type WritableSignal, computed } from "@angular/core";
+import { type Signal, computed } from "@angular/core";
 import type { IdentifiedLevel } from "@fz/core/levels";
 import type { RunStage } from "@fz/core/run";
 import {
   type StoredAt,
   type StoredFields,
+  type StoredSignal,
   type Unversioned,
   keepSaved,
   storedSignal,
@@ -36,7 +37,7 @@ import {
  * injection context. Hand it only runs played on the record.
  */
 export abstract class StoredStats<L, R extends L> {
-  private readonly state: WritableSignal<Stats<L>>;
+  private readonly state: StoredSignal<Stats<L>>;
 
   /** The records so far. */
   readonly stats: Signal<Stats<L>>;
@@ -75,6 +76,11 @@ export abstract class StoredStats<L, R extends L> {
   /** Keeps what a level cleared brings its record, by the level's id, where it beats any of it. */
   recordLevel(id: string, result: R): void {
     this.state.set(withLevelCleared(this.state(), id, result, this.rules));
+  }
+
+  /** Forgets every record, as Clear history does. */
+  clear(): void {
+    this.state.forget();
   }
 }
 

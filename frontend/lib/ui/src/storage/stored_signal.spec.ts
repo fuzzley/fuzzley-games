@@ -1,8 +1,7 @@
-import type { WritableSignal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { MemoryStorage, provideMemoryStorage } from "../testing";
 import type { StoredFields } from "./local_storage.service";
-import { storedSignal } from "./stored_signal";
+import { type StoredSignal, storedSignal } from "./stored_signal";
 
 /** What the specs keep: a count of lives. */
 interface Lives {
@@ -19,14 +18,14 @@ function livesFrom(saved: StoredFields | null): Lives {
 }
 
 /** Returns a signal of the lives kept under `key` at version 2. */
-function storedLives(): WritableSignal<Lives> {
+function storedLives(): StoredSignal<Lives> {
   return TestBed.runInInjectionContext(() =>
     storedSignal({ key: "key", version: 2, read: livesFrom }),
   );
 }
 
 /** Returns a signal of a set of names, none to start with, kept under `key` as a list. */
-function storedNames(): WritableSignal<ReadonlySet<string>> {
+function storedNames(): StoredSignal<ReadonlySet<string>> {
   return TestBed.runInInjectionContext(() =>
     storedSignal({
       key: "key",
@@ -157,6 +156,49 @@ describe("storedSignal", () => {
       });
 
       expect(storedLives()()).toEqual({ lives: 1 });
+    });
+  });
+
+  describe("forgetting", () => {
+    it("holds what a player starts with", () => {
+      store({ version: 2, lives: 5 });
+      const lives = storedLives();
+
+      lives.forget();
+
+      expect(lives()).toBe(FRESH);
+    });
+
+    it("removes what was stored", () => {
+      store({ version: 2, lives: 5 });
+
+      storedLives().forget();
+
+      expect(storage.getItem("key")).toBeNull();
+    });
+
+    it("leaves nothing for a read that falls back to an older entry", () => {
+      store({ version: 1, lives: 5 });
+      const older = TestBed.runInInjectionContext(() =>
+        storedSignal({
+          key: "key",
+          version: 2,
+          read: () => ({ found: storage.getItem("key") !== null }),
+        }),
+      );
+
+      older.forget();
+
+      expect(older()).toEqual({ found: false });
+    });
+
+    it("stores the next value set", () => {
+      const lives = storedLives();
+      lives.forget();
+
+      lives.set({ lives: 1 });
+
+      expect(stored()).toEqual({ version: 2, lives: 1 });
     });
   });
 });

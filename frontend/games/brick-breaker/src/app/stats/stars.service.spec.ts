@@ -74,6 +74,28 @@ describe("StarsService", () => {
     ]);
   });
 
+  it("forgets every star won as they are cleared, here and in storage", () => {
+    const stars = TestBed.inject(StarsService);
+    stars.recordWon("blasts", STAR.clear | STAR.clean);
+
+    stars.clear();
+
+    expect([stars.heldBy("blasts"), storage.getItem(STARS_KEY)]).toEqual([
+      [],
+      null,
+    ]);
+  });
+
+  it("keeps the first star of a level the progress still holds cleared as they are cleared", () => {
+    store(PROGRESS_KEY, { version: 1, cleared: ["steel"] });
+    const stars = TestBed.inject(StarsService);
+    stars.recordWon("steel", STAR.clear | STAR.clean);
+
+    stars.clear();
+
+    expect(stars.heldBy("steel")).toEqual(["clear"]);
+  });
+
   it("returns the stars a play won that the level didn't hold before", () => {
     const stars = TestBed.inject(StarsService);
     stars.recordWon("blasts", STAR.clear | STAR.clean);

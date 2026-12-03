@@ -159,6 +159,19 @@ describe("StoredStats", () => {
     expect(stored("stats")).toEqual(elsewhere);
   });
 
+  it("forgets every record as it is cleared, here and in storage", () => {
+    const records = TestBed.inject(Records);
+    records.recordStart();
+    records.recordEnd(ended(4400, 3));
+
+    records.clear();
+
+    expect([records.stats(), stored(STATS_AT.key)]).toEqual([
+      { runs: 0, best: 0, furthest: 0, levels: {} },
+      null,
+    ]);
+  });
+
   it("keeps the records under the game's key and version, for the next visit", () => {
     TestBed.inject(Records).recordLevel("c", { points: 1200 });
 
