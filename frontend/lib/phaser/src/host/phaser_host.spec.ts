@@ -1,4 +1,12 @@
-import { CANVAS, Core, Game, Scene, Scenes, type Types, WEBGL } from "phaser";
+import {
+  CANVAS,
+  Core,
+  Game,
+  Renderer,
+  Scene,
+  Scenes,
+  type Types,
+} from "phaser";
 import type { Insets } from "../insets";
 import {
   type HostOptions,
@@ -218,7 +226,7 @@ describe("PhaserHost", () => {
 
       expect(only().config).toMatchObject({
         autoFocus: true,
-        render: { antialias: true, roundPixels: true, maxTextures: 1 },
+        render: { antialias: true, roundPixels: true },
       });
     });
 
@@ -232,7 +240,7 @@ describe("PhaserHost", () => {
 
       expect(only().config).toMatchObject({
         autoFocus: false,
-        render: { antialias: true, roundPixels: false, maxTextures: 1 },
+        render: { antialias: true, roundPixels: false },
       });
     });
   });
@@ -247,13 +255,38 @@ describe("PhaserHost", () => {
     real.destroy();
   });
 
-  it("boots its game drawing one texture to a batch", async () => {
-    const real = new PhaserHost(attached(), OPTIONS);
+  it("boots its game drawing one texture to a batch, its renderer keeping the units Phaser gives it", async () => {
+    // Phaser takes jsdom for a phone and gives a phone's batches one texture
+    // itself, so the game boots as a desktop, whose batches it gives every unit.
+    const desktop = { ...OPTIONS.config, autoMobileTextures: false };
+    const real = new PhaserHost(attached(), { ...OPTIONS, config: desktop });
     hosts.push(real);
 
-    const renderer = await createdIn(real, (scene) => scene.sys.renderer);
+    const drawing = await createdIn(real, ({ sys: { renderer } }) => {
+      if (!(renderer instanceof Renderer.WebGL.WebGLRenderer)) {
+        return null;
+      }
+      const { renderNodes } = renderer;
+      // The camera's batch is made as the renderer boots, before the host
+      // sets its limit; a strip's, which nothing has drawn yet, on asking.
+      const batches = ["BatchHandlerQuadSingle", "BatchHandlerStrip"].map(
+        (name) => {
+          const node = renderNodes.getNode(name);
+          return node instanceof Renderer.WebGL.RenderNodes.BatchHandler
+            ? node.maxTexturesPerBatch
+            : null;
+        },
+      );
+      return {
+        manager: renderNodes.maxParallelTextureUnits,
+        batches,
+        units: renderer.maxTextures,
+        phasersUnits: Renderer.WebGL.Utils.checkShaderMax(renderer.gl, -1),
+      };
+    });
 
-    expect(renderer).toMatchObject({ type: WEBGL, maxTextures: 1 });
+    expect(drawing).toMatchObject({ manager: 1, batches: [1, 1] });
+    expect(drawing?.units).toBe(drawing?.phasersUnits);
     real.destroy();
   });
 

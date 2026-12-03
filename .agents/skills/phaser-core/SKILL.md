@@ -258,8 +258,12 @@ Only in the folders that draw.
 - **Phaser's batch of many textures picks each by a float it compares
   exactly,** which a software renderer, such as the SwiftShader a headless
   Chrome without a GPU draws with, misses inside a turned or stretched quad,
-  so strips of it go undrawn. The host draws one texture to a batch
-  (`maxTextures: 1`); a game whose `render` raises it brings the strips back.
+  so strips of it go undrawn. The host has a batch choose from one texture,
+  as Phaser has a phone's (`renderNodes.setMaxParallelTextureUnits(1)`), and
+  leaves the renderer its units. Never set `render.maxTextures` to 1 for
+  it: a mask binds a second unit, which that takes away, and the stage it
+  clips is drawn square. A game that raises a batch's units brings the
+  strips back.
 - **A `CanvasTexture` uploads its canvas more often than it looks.** Its
   `setSize()` uploads the canvas blank, its `clear()` reads it back and
   uploads it unless its last argument is `false`, and `createCanvas()`

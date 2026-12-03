@@ -38,9 +38,9 @@ export interface HostOptions {
   readonly background: string;
   /**
    * Overrides Phaser's config, but for what the host sets itself. The
-   * defaults are `type: AUTO`, `autoFocus` and `render` with `antialias`,
-   * `roundPixels` and a `maxTextures` of 1; a game's `render` is merged into
-   * the default one.
+   * defaults are `type: AUTO`, `autoFocus` and `render` with `antialias`
+   * and `roundPixels`; a game's `render` is merged into the default one.
+   * However it is set, a batch on WebGL draws one texture.
    */
   readonly config?: Omit<
     Types.Core.GameConfig,
@@ -59,6 +59,24 @@ export type CreateGame = (config: Types.Core.GameConfig) => Phaser.Game;
 
 /** Builds a Phaser game. */
 const createPhaserGame: CreateGame = (config) => new Phaser.Game(config);
+
+/**
+ * Has each batch a WebGL renderer draws choose from one texture, as Phaser
+ * has a phone's (`autoMobileTextures`), before the game's first frame.
+ *
+ * Phaser's shader for a batch of many textures picks each fragment's by an
+ * exact comparison with a number interpolated across the triangle, which a
+ * software renderer, such as SwiftShader, misses inside a turned quad,
+ * leaving parts of it undrawn; one texture needs no comparison. Only the
+ * batch's choice is narrowed: the renderer keeps its texture units, which a
+ * filter binding a second texture, such as a mask, needs.
+ */
+function drawOneTextureABatch(game: Phaser.Game): void {
+  const { renderer } = game;
+  if (renderer instanceof Phaser.Renderer.WebGL.WebGLRenderer) {
+    renderer.renderNodes.setMaxParallelTextureUnits(1);
+  }
+}
 
 /** How long {@link PhaserHost.frame} waits for a frame, in milliseconds. */
 const FRAME_TIMEOUT_MS = 1_000;
@@ -164,11 +182,6 @@ export class PhaserHost {
       render: {
         antialias: true,
         roundPixels: true,
-        // Phaser's shader for many textures picks each fragment's by an
-        // exact comparison with a number interpolated across the triangle,
-        // which a software renderer, such as SwiftShader, misses inside a
-        // turned quad, leaving parts of it undrawn.
-        maxTextures: 1,
         ...config?.render,
       },
       canvasStyle: `display: block; width: 100%; height: 100%;`,
@@ -181,6 +194,7 @@ export class PhaserHost {
       // A game destroyed while booting may still finish booting.
       if (this.game !== game) return;
       this.booted = true;
+      drawOneTextureABatch(game);
       const pending = this.pending;
       this.pending = undefined;
       // Phaser starts the game's loop only once this listener returns, so
