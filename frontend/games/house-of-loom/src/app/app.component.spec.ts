@@ -24,6 +24,7 @@ import { userEvent } from "@testing-library/user-event";
 import { decorWords } from "../rules/house/decor_words";
 import { lookWords } from "../rules/look/look_words";
 import { lookOf } from "../testing/looks";
+import { layShelvesOut } from "../testing/shelves_laid";
 import { MIDNIGHT_ROLES } from "../testing/stage_roles";
 import { STAGE_ROLES } from "../view/colors/palette";
 import { LOAD_LOOKS } from "./album/load_looks";
@@ -55,13 +56,15 @@ interface RenderedApp {
 /**
  * Renders the game, with the bug reports main.ts provides and any providers
  * given, on a page painted in a dark palette, whose colors the felt is
- * sewn in.
+ * sewn in, its shelves laid out as the design's phone lays them.
  */
 async function renderApp(...providers: Provider[]): Promise<RenderedApp> {
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
   const { fixture } = await render(AppComponent, {
     providers: [provideHouseOfLoomBugReports(), ...providers],
   });
+  layShelvesOut();
+  await fixture.whenStable();
   return {
     settle: () => fixture.whenStable(),
     host: fixture.nativeElement as HTMLElement,

@@ -316,8 +316,14 @@ export class ShelvesComponent {
       this.measure();
       readScrolls();
     });
-    afterNextRender(() => {
-      resized.observe(element);
+    // Measured as the page first renders, so the tiles are first painted
+    // where they stay: the render a resize observer's first report asks
+    // for comes after the first paint.
+    afterNextRender({
+      read: () => {
+        this.measure();
+        resized.observe(element);
+      },
     });
     afterRenderEffect({
       read: () => {

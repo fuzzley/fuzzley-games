@@ -687,6 +687,24 @@ describe("ShelvesComponent", () => {
     expect(tiles()).toHaveLength(8);
   });
 
+  it("lays its first page out for the room it first renders in, before the browser paints and any resize is reported, so its tiles never move as the page loads", async () => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: Element): DOMRect {
+        return this.localName === "app-shelves"
+          ? new DOMRect(0, 0, 308, 680)
+          : new DOMRect();
+      },
+    );
+    paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
+
+    const { fixture } = await render("<app-shelves />", {
+      imports: [ShelvesComponent],
+    });
+    await fixture.whenStable();
+
+    expect(tiles()).toHaveLength(12);
+  });
+
   it("lays a page out as the room it is given fits, 3 by 4 at the desk's", async () => {
     const { host, settle } = await renderShelves();
 

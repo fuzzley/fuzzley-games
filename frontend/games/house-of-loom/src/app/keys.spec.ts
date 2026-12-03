@@ -10,6 +10,7 @@ import { paintRoles } from "@fz/style/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { lookOf } from "../testing/looks";
+import { layShelvesOut } from "../testing/shelves_laid";
 import { MIDNIGHT_ROLES } from "../testing/stage_roles";
 import { STAGE_ROLES } from "../view/colors/palette";
 import { AppComponent } from "./app.component";
@@ -27,17 +28,18 @@ const CARDS_AT_HAND: Provider = {
 };
 
 /**
- * Renders the game on a page painted in a dark palette, with Less motion
- * on, so each sheet rises at once, the fuzzball in a beanie on the hats'
- * shelf, whose swatches dye it, and the fuzzball holding the focus, as the
- * page hands it as it loads; and returns a function that lets the page
- * settle.
+ * Renders the game on a page painted in a dark palette, its shelves laid out
+ * as the design's phone lays them, with Less motion on, so each sheet rises
+ * at once, the fuzzball in a beanie on the hats' shelf, whose swatches dye
+ * it, and the fuzzball holding the focus, as the page hands it as it loads;
+ * and returns a function that lets the page settle.
  */
 async function renderApp(): Promise<() => Promise<void>> {
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
   const { fixture } = await render(AppComponent, {
     providers: [provideHouseOfLoomBugReports(), CARDS_AT_HAND],
   });
+  layShelvesOut();
   TestBed.inject(SettingsService).update({ lessMotion: true });
   await TestBed.inject(ViewKitService).arrived;
   const game = TestBed.inject(GameService);

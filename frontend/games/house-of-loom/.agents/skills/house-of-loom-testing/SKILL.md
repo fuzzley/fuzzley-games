@@ -199,6 +199,10 @@ the port's fault until the sketch is shown wrong.
   (`WHOLE_AREA`).
 - **The shell's keys:** `src/app/keys.spec.ts` holds every key and Tab
   stop through the page.
+- **A spec that renders the whole page lays the shelves out:**
+  `layShelvesOut()` (`src/testing/shelves_laid.ts`) gives them the
+  design's phone's room, since they measure it as the page first renders
+  and jsdom gives them none, which shows a single tile.
 - **The scripts take up games the rules keep:** `check:layout` and
   `capture:screenshots` store the games of `tools/stored_game.mjs` through
   `keptGame()` (`src/testing/kept_game.ts`), and
