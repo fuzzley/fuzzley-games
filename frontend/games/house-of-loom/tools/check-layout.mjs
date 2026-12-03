@@ -19,10 +19,12 @@
  * CSS px across and down, but a page's dot, beside the arrows that turn the
  * pages; a tile at least 84 on the design's phone and a desk, 72 on a
  * shorter or narrower phone held upright, and 44 on a phone on its side; a
- * tab 52 tall; and a swatch 44 across and down. The fuzzball's button must
- * lie over the fuzzball the scene drew: the fur of the color most of its
- * middle shows must reach the button's edges, and no further, to within
- * 15% of its width.
+ * tab 52 tall; and a swatch 44 across and down. The stage's corners must
+ * be drawn round, as its well rounds them: the canvas shows nothing a
+ * sixth of the way along the radius in from each. The fuzzball's button
+ * must lie over the fuzzball the scene drew: the fur of the color most of
+ * its middle shows must reach the button's edges, and no further, to
+ * within 15% of its width.
  *
  * It checks the page a new player opens, the plain fuzzball on the hats'
  * shelf, and a fuzzball dressed in every slot, kept as the game keeps one
@@ -176,8 +178,9 @@ const LESS_MOTION = {
  * px across or 44 down; a button shown under 44 CSS px across or down, a
  * swatch and a spot's among them, but a page's dot and a visit's tile; a
  * tile under the least the window's shape asks; a tab under 52 CSS px tall
- * or its word cut short; and the fuzzball's button off the fuzzball the
- * scene drew. It runs in the page, so it uses nothing from this module.
+ * or its word cut short; a corner of the stage the scene drew square; and
+ * the fuzzball's button off the fuzzball the scene drew. It runs in the
+ * page, so it uses nothing from this module.
  *
  * @returns {string[]}
  */
@@ -476,16 +479,8 @@ export function inspectPage() {
     }
   }
 
-  // The fuzzball's button over the fuzzball the scene drew: the color most
-  // of the button's middle shows is the fur's, and the pixels of that
-  // color on the canvas reach the button's edges and no further. The
-  // canvas keeps what it drew, as the page was set up to (`takeUp()`).
-  const fuzzball = document.querySelector("app-stage .fuzzball");
-  if (!fuzzball) {
-    problems.push("Found no fuzzball's button.");
-    return problems;
-  }
-  const button = fuzzball.getBoundingClientRect();
+  // What the scene drew, which the canvas keeps, as the page was set up
+  // to (`takeUp()`).
   const copy = document.createElement("canvas");
   copy.width = canvas.width;
   copy.height = canvas.height;
@@ -493,6 +488,46 @@ export function inspectPage() {
   context?.drawImage(canvas, 0, 0);
   const pixels = context?.getImageData(0, 0, copy.width, copy.height).data;
   const scale = canvas.width / drawn.width;
+
+  // The stage's corners drawn round, as its well rounds them: a sixth of
+  // the way along the radius in from each corner lies past the curve, where
+  // the canvas shows the page through it, and a stage drawn square its
+  // backdrop. A corner off the canvas, said above, isn't looked at.
+  const radius = parseFloat(getComputedStyle(well).borderTopLeftRadius) || 0;
+  const inset = radius / 6;
+  /** @type {readonly (readonly [name: string, x: number, y: number])[]} */
+  const stageCorners = [
+    ["top left", stage.left + inset, stage.top + inset],
+    ["top right", stage.right - inset, stage.top + inset],
+    ["bottom right", stage.right - inset, stage.bottom - inset],
+    ["bottom left", stage.left + inset, stage.bottom - inset],
+  ];
+  if (radius > 0 && pixels) {
+    for (const [name, x, y] of stageCorners) {
+      const pixelX = Math.floor((x - drawn.left) * scale);
+      const pixelY = Math.floor((y - drawn.top) * scale);
+      const onCanvas =
+        pixelX >= 0 &&
+        pixelX < copy.width &&
+        pixelY >= 0 &&
+        pixelY < copy.height;
+      if (onCanvas && pixels[(pixelY * copy.width + pixelX) * 4 + 3] !== 0) {
+        problems.push(
+          `The stage's ${name} corner is drawn square, where its well rounds it ${radius} CSS px.`,
+        );
+      }
+    }
+  }
+
+  // The fuzzball's button over the fuzzball the scene drew: the color most
+  // of the button's middle shows is the fur's, and the pixels of that
+  // color on the canvas reach the button's edges and no further.
+  const fuzzball = document.querySelector("app-stage .fuzzball");
+  if (!fuzzball) {
+    problems.push("Found no fuzzball's button.");
+    return problems;
+  }
+  const button = fuzzball.getBoundingClientRect();
   // The button's middle, and half its radius, in the canvas's pixels.
   const middleX = (button.left + button.width / 2 - drawn.left) * scale;
   const middleY = (button.top + button.height / 2 - drawn.top) * scale;

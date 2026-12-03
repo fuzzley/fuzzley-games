@@ -23,6 +23,10 @@ interface Laid {
   readonly pixels: readonly [width: number, height: number];
   /** The stage's well, where the scene draws the stage. */
   readonly stage: Box;
+  /** How round the well is, its corners' radius in CSS px. */
+  readonly rounding: number;
+  /** Whether the scene drew the stage's corners round, as the well rounds them, or square. */
+  readonly drawnRound: boolean;
   readonly fuzzball: Box;
   /** Where the scene drew the fur, in its one color, on the stage's backdrop; none where it drew nothing. */
   readonly fur: Box | null;
@@ -87,6 +91,8 @@ const LAID: Laid = {
   canvas: [12, 144, 366, 275],
   pixels: [366, 275],
   stage: [58, 144, 275, 275],
+  rounding: 12,
+  drawnRound: true,
   fuzzball: [130, 243, 132, 132],
   fur: [128, 240, 136, 130],
   corners: [
@@ -154,16 +160,30 @@ function measure(
   );
 }
 
+/** Returns whether a point of the window lies outside a box whose corners are rounded by a radius. */
+function outsideRounded(
+  x: number,
+  y: number,
+  [left, top, across, down]: Box,
+  radius: number,
+): boolean {
+  const nearestX = Math.min(Math.max(x, left + radius), left + across - radius);
+  const nearestY = Math.min(Math.max(y, top + radius), top + down - radius);
+  return (x - nearestX) ** 2 + (y - nearestY) ** 2 > radius ** 2;
+}
+
 /**
  * Has a canvas copy what the stage's canvas drew, as Chrome's does: the
- * backdrop over the stage, and the fur where the scene drew it, opaque,
- * and nothing past the stage.
+ * backdrop over the stage, its corners rounded where the scene drew them
+ * so, and the fur where the scene drew it, opaque, and nothing past the
+ * stage.
  */
 function drawStage(laid: Laid): void {
   const [width, height] = laid.pixels;
   const scale = width / laid.canvas[2];
   const data = new Uint8ClampedArray(width * height * 4);
-  /** Paints a box of the window, as the canvas lies in it, in a color. */
+  const rounding = laid.drawnRound ? laid.rounding : 0;
+  /** Paints a box of the window, as the canvas lies in it, in a color, only inside the stage, its corners rounded where the scene drew them so. */
   const paint = (
     [left, top, across, down]: Box,
     color: readonly number[],
@@ -180,6 +200,9 @@ function drawStage(laid: Laid): void {
         x < Math.min(width, x0 + across * scale);
         x++
       ) {
+        const atX = laid.canvas[0] + (x + 0.5) / scale;
+        const atY = laid.canvas[1] + (y + 0.5) / scale;
+        if (outsideRounded(atX, atY, laid.stage, rounding)) continue;
         data.set([...color, 255], (y * width + x) * 4);
       }
     }
@@ -211,7 +234,7 @@ function lay(laid: Laid): void {
     <app-stage>
       <fz-phaser-canvas>
         <canvas width="${String(laid.pixels[0])}" height="${String(laid.pixels[1])}"></canvas>
-        <div class="placeholder"><div class="well"></div></div>
+        <div class="placeholder"><div class="well" style="border-radius: ${String(laid.rounding)}px"></div></div>
       </fz-phaser-canvas>
       <button class="fuzzball" aria-label="Fuzzball"></button>
       ${["Undo", "Surprise me", "Restart"].map((title) => `<button class="corner" title="${title}"></button>`).join("")}
@@ -614,6 +637,35 @@ describe("inspectPage", () => {
     expect(inspected({ fur: [108, 240, 136, 130] })).toEqual([
       "The fuzzball's button, 132 by 132 CSS px at 130, 243, lies off the fuzzball, whose fur is 136 by 130 CSS px at 108, 240.",
     ]);
+  });
+
+  it("says each corner of the stage the scene drew square, where its well rounds it", () => {
+    expect(inspected({ drawnRound: false })).toEqual(
+      ["top left", "top right", "bottom right", "bottom left"].map(
+        (corner) =>
+          `The stage's ${corner} corner is drawn square, where its well rounds it 12 CSS px.`,
+      ),
+    );
+  });
+
+  it("says each corner of the stage the scene drew square on a canvas drawing at another pixel ratio", () => {
+    expect(inspected({ pixels: [732, 550], drawnRound: false })).toEqual([
+      "The stage's canvas draws 732 by 550 pixels for 366 by 275 CSS px at 1×.",
+      ...["top left", "top right", "bottom right", "bottom left"].map(
+        (corner) =>
+          `The stage's ${corner} corner is drawn square, where its well rounds it 12 CSS px.`,
+      ),
+    ]);
+  });
+
+  it("says nothing of the corners of a stage run off its canvas that the scene drew round", () => {
+    expect(inspected({ stage: [58, 140, 275, 275] })).toEqual([
+      "The stage, 275 by 275 CSS px at 58, 140, runs off its canvas.",
+    ]);
+  });
+
+  it("finds nothing wrong with a stage drawn square where its well is square", () => {
+    expect(inspected({ rounding: 0, drawnRound: false })).toEqual([]);
   });
 
   it("says a canvas that shows nothing under the fuzzball's button", () => {
