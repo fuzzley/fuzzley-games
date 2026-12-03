@@ -14,6 +14,7 @@ import {
 } from "../testing/scene_shell";
 import { designPalette } from "../testing/design_palette";
 import { BACKDROPS, plainColors } from "../view/art/backdrops";
+import { ROOM_SIDE } from "../view/art/room/plan";
 import { THING_ART } from "../view/art/things";
 import { FEEL } from "../view/moment/feel";
 import type { Moment } from "../view/moment/moment";
@@ -140,6 +141,25 @@ describe("the look's parts", () => {
         );
       },
     );
+
+    it("are Space's backdrop painted no larger than the stage's square, its middle at the texture's, though its moon reaches far past it", async () => {
+      const stage = await startStage((shell) => {
+        shell.shown = lookOn({ backdrop: "space" });
+      });
+
+      const { unit } = stage.shell.view().layout;
+      const side = Math.ceil(ROOM_SIDE * unit) + 4;
+      const { width, height, displayOriginX, displayOriginY } = onlyIn(
+        stage,
+        "behind",
+      );
+      expect([width, height, displayOriginX, displayOriginY]).toEqual([
+        side,
+        side,
+        side / 2,
+        side / 2,
+      ]);
+    });
   });
 
   describe("the shadow", () => {

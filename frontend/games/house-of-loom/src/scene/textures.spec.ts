@@ -38,6 +38,35 @@ describe("PartTextures", () => {
       expect([texture.width, texture.height]).toEqual([24, 24]);
     });
 
+    it("is painted, where an area is given, into a texture just large enough for what of it lies inside", async () => {
+      const { run, cache } = await texturesIn();
+
+      const painted = cache.paint("dot", PALETTE, 2, disc(5), {
+        x: 0,
+        y: -10,
+        width: 20,
+        height: 13,
+      });
+
+      const texture = canvasTexture(run.scene, painted.key);
+      expect([texture.width, texture.height, painted.x, painted.y]).toEqual([
+        14, 20, 2, 12,
+      ]);
+    });
+
+    it("is painted as a texture of its padding alone where none of it lies inside the area given", async () => {
+      const { cache } = await texturesIn();
+
+      const painted = cache.paint("dot", PALETTE, 2, disc(5), {
+        x: 20,
+        y: 20,
+        width: 10,
+        height: 10,
+      });
+
+      expect([painted.width, painted.height]).toEqual([4, 4]);
+    });
+
     it("says where its origin lies in its texture", async () => {
       const { cache } = await texturesIn();
 

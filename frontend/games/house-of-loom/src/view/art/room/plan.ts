@@ -13,6 +13,14 @@ export const ROOM_SIDE = 400;
 /** The view the stage's whole square is drawn in, a room, a backdrop or the front door: its middle, and half its side each way. */
 export const WHOLE_VIEW: View = [0, 0, ROOM_SIDE / 2];
 
+/** The stage's whole square as an area, in its units about its middle: all of it the stage shows. */
+export const WHOLE_AREA: Area = {
+  x: -ROOM_SIDE / 2,
+  y: -ROOM_SIDE / 2,
+  width: ROOM_SIDE,
+  height: ROOM_SIDE,
+};
+
 /** How far below a room's middle its wall meets its floor. */
 export const FLOOR_LINE = 90;
 

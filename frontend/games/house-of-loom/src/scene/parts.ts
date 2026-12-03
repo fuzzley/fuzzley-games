@@ -26,6 +26,7 @@ import {
 import type { ArtPalette } from "../view/art/art_palette";
 import { backdropBehind } from "../view/art/backdrops";
 import type { ThingDrawing } from "../view/art/drawing";
+import { WHOLE_AREA } from "../view/art/room/plan";
 import { SPARK_PLACES, sparkStrength, sparks } from "../view/art/sparks";
 import type { ThingArtId } from "../view/art/things";
 import type { FeelTuning } from "../view/moment/feel";
@@ -281,7 +282,7 @@ export class LookParts {
     this.drawFlying(shown, frame, textures);
   }
 
-  /** Draws the backdrop of the wardrobe's behind the fur's dye, as `backdropBehind()` has it, or hides it where a room stands behind the fuzzball. */
+  /** Draws the backdrop of the wardrobe's behind the fur's dye, as `backdropBehind()` has it, painted no further than the stage's square, though it may reach far past it, as Space's moon does, or hides it where a room stands behind the fuzzball. */
   private drawBehind(
     shown: Readonly<PartsShown>,
     textures: PartTextures,
@@ -298,6 +299,7 @@ export class LookParts {
           palette,
           stageScale,
           () => backdropBehind(behind, palette, palette.dyes[look.dye].main),
+          WHOLE_AREA,
         ),
         look,
         palette,

@@ -7,7 +7,7 @@
 // again as it was last painted, and no key the cache let go of comes back.
 
 import { paintTexture, whenSceneEnds } from "@fz/phaser/scene";
-import { type PaintCommand, group } from "@fz/phaser/shapes";
+import { type Area, type PaintCommand, group } from "@fz/phaser/shapes";
 import type { Scene } from "phaser";
 import { paintedArea } from "./painted_area";
 
@@ -45,17 +45,39 @@ export interface Fitted {
   readonly height: number;
 }
 
-/** Returns where a drawing's commands are painted at a scale in a texture just large enough to hold them, with a little room about them, and the texture's size. */
+/** Returns where a drawing's commands are painted at a scale in a texture just large enough to hold them, or what of them lies inside an area where one is given, with a little room about them, and the texture's size. */
 export function fitted(
   commands: readonly PaintCommand[],
   scale: number,
+  within?: Area,
 ): Fitted {
-  const area = paintedArea(commands) ?? { x: 0, y: 0, width: 0, height: 0 };
+  const drawn = paintedArea(commands);
+  const area = (drawn && within ? overlapOf(drawn, within) : drawn) ?? {
+    x: 0,
+    y: 0,
+    width: 0,
+    height: 0,
+  };
   return {
     x: PAD - area.x * scale,
     y: PAD - area.y * scale,
     width: Math.ceil(area.width * scale) + 2 * PAD,
     height: Math.ceil(area.height * scale) + 2 * PAD,
+  };
+}
+
+/** Returns the part of one area that lies inside another, nothing across or down where none does. */
+function overlapOf(one: Area, other: Area): Area {
+  const x = Math.max(one.x, other.x);
+  const y = Math.max(one.y, other.y);
+  return {
+    x,
+    y,
+    width: Math.max(0, Math.min(one.x + one.width, other.x + other.width) - x),
+    height: Math.max(
+      0,
+      Math.min(one.y + one.height, other.y + other.height) - y,
+    ),
   };
 }
 
@@ -151,14 +173,17 @@ export class PartTextures {
    * Returns a part painted at a scale in a palette, by a name that says
    * what it is: the painting the cache holds, kept through the frame, or a
    * new one of the part's commands, in a texture just large enough at the
-   * scale, in a slot the cache has room for or lets go of the part shown
-   * least recently to make.
+   * scale for them, or for what of them lies inside an area where one is
+   * given, in a slot the cache has room for or lets go of the part shown
+   * least recently to make. A name is painted inside the same area each
+   * time, or none, since the cache knows a painting by its name alone.
    */
   paint(
     name: string,
     palette: object,
     scale: number,
     art: () => readonly PaintCommand[],
+    within?: Area,
   ): Painted {
     const full = `${name}@${String(paletteNumber(palette))}@${String(scale)}`;
     const known = this.byName.get(full);
@@ -167,7 +192,7 @@ export class PartTextures {
       return known.painted;
     }
     const commands = art();
-    const fit = fitted(commands, scale);
+    const fit = fitted(commands, scale, within);
     const { x, y, width, height } = fit;
     const slot = this.slotFor(width * height);
     const key = this.keyOf(slot);
