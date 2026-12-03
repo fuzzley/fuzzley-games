@@ -1,9 +1,9 @@
 import { itemAt } from "@fz/core/records";
-import type { Judged, WishTurn } from "@fz/dress-up/rules/wishes";
+import { type Judged, NO_TURN, type WishTurn } from "@fz/dress-up/rules/wishes";
 import type { Change } from "../../../rules/game/change";
 import { lookOf } from "../../../testing/looks";
 import { decorOf } from "../../../testing/rooms";
-import { NO_WISHES, type TapMore, tapOn } from "../../../testing/taps";
+import { type TapMore, tapOn } from "../../../testing/taps";
 import { MomentDraft, stillMoment } from "../build";
 import { FEEL } from "../feel";
 import type { Moment } from "../moment";
@@ -373,13 +373,7 @@ describe("withWishes", () => {
     const stage = tapOn({}, { hat: "beanie" }, { tile: TILE, judged: ONE });
 
     expect(
-      withWishes(
-        STILL,
-        { ...BEANIE_ON, wishes: NO_WISHES },
-        stage,
-        FEEL,
-        "full",
-      ),
+      withWishes(STILL, { ...BEANIE_ON, wishes: NO_TURN }, stage, FEEL, "full"),
     ).toBe(STILL);
   });
 });

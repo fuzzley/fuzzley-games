@@ -1,5 +1,5 @@
 import { stepsOf, withStep } from "@fz/core/undo";
-import type { WishTurn } from "@fz/dress-up/rules/wishes";
+import { NO_TURN, type WishTurn } from "@fz/dress-up/rules/wishes";
 import { lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import type { RoomId } from "../catalog/rooms";
@@ -9,7 +9,7 @@ import { WARDROBE_IDS } from "../catalog/wardrobe";
 import type { Decor, House } from "../house/decor";
 import { NEW_HOUSE } from "../house/new_house";
 import { surpriseRoom } from "../house/surprise";
-import { NO_WISHES, type Tap, type TapRules, act, gameBegun } from "./act";
+import { type Tap, type TapRules, act, gameBegun } from "./act";
 import { type Game, type Place, UNDO_DEPTH } from "./game";
 
 /** A wish granted by a change, as a guest's rules say it. */
@@ -19,10 +19,10 @@ const GRANTED: WishTurn = { ticked: [0], unticked: [], minded: false };
 const FREE: TapRules = {
   owned: new Set(WARDROBE_IDS),
   keeps: [],
-  turn: () => NO_WISHES,
+  turn: () => NO_TURN,
   ownedRoomThings: new Set(ROOM_THING_IDS),
   random: () => 0.5,
-  roomTurn: () => NO_WISHES,
+  roomTurn: () => NO_TURN,
 };
 
 /** The rules of a guest in play whom every change of a room pleases. */
@@ -159,7 +159,7 @@ describe("act, in a room", () => {
         ...FREE,
         roomTurn: (was, is) => {
           turns.push([was, is]);
-          return NO_WISHES;
+          return NO_TURN;
         },
       };
 
@@ -184,7 +184,7 @@ describe("act, in a room", () => {
         PLEASED,
       );
 
-      expect(tapped?.change).toMatchObject({ wishes: NO_WISHES });
+      expect(tapped?.change).toMatchObject({ wishes: NO_TURN });
     });
 
     it("refuses a room thing still locked, the game as it was", () => {
@@ -222,7 +222,7 @@ describe("act, in a room", () => {
         spot: "rug",
         was: { id: "shag" },
         is: undefined,
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       });
     });
 
@@ -240,7 +240,7 @@ describe("act, in a room", () => {
         spot: "big",
         was: ROOM_THINGS.tub.dye,
         is: "gold",
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       });
     });
 
@@ -285,7 +285,7 @@ describe("act, in a room", () => {
       expect(tapped?.change).toEqual({
         ...rolled.change,
         room: "bath",
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       });
     });
 
@@ -302,7 +302,7 @@ describe("act, in a room", () => {
         room: "bath",
         was: changed.house.bath,
         is: HOUSE.bath,
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       });
     });
 

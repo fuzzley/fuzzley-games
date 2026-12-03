@@ -5,7 +5,7 @@
 // stage shows it, cut to the tile. Each is a picture in its drawing's own
 // units, which the shell writes as an SVG image once and keeps by its key.
 
-import { dyeOf } from "@fz/dress-up/rules/slots";
+import { dyeShown } from "@fz/dress-up/rules/slots";
 import type { Painting } from "@fz/phaser/shapes";
 import { isBackdropId } from "../../rules/catalog/backdrops";
 import type { DyeId } from "../../rules/catalog/dyes";
@@ -68,7 +68,7 @@ function dyeOnTile(id: ThingId, look: Look): DyeId {
     thing.slot === "clingers"
       ? look.clingers.filter((clung) => clung.id === id).at(-1)
       : look[thing.slot];
-  return on?.id === id ? dyeOf(on, WARDROBE) : thing.dye;
+  return dyeShown(id, on, WARDROBE);
 }
 
 /**

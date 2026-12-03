@@ -1,10 +1,10 @@
+import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import type { ThingId } from "../../rules/catalog/wardrobe";
 import type { Change } from "../../rules/game/change";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import type { Clung } from "../../rules/look/look";
 import { lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
-import { NO_WISHES } from "../../testing/taps";
 import { announcement } from "./announce";
 
 /** A violet fuzzball in a crown and round glasses. */
@@ -23,7 +23,7 @@ describe("announcement", () => {
     [2, "Static: Fluffy."],
     [3, "Static: Frizzy."],
   ] as const)("says the charge the fur takes, %i, by its name", (is, words) => {
-    const change: Change = { kind: "charge", was: 1, is, wishes: NO_WISHES };
+    const change: Change = { kind: "charge", was: 1, is, wishes: NO_TURN };
 
     expect(announcement(change)).toBe(words);
   });
@@ -38,7 +38,7 @@ describe("announcement", () => {
       how,
       was: lookOf({}),
       is: CROWNED,
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     };
 
     expect(announcement(change)).toBe(words);
@@ -52,7 +52,7 @@ describe("announcement", () => {
         slot: "hat",
         was: undefined,
         is: { id: "beanie" },
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       },
       "Beanie on.",
     ],
@@ -63,7 +63,7 @@ describe("announcement", () => {
         slot: "hat",
         was: { id: "crown" },
         is: { id: "beanie" },
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       },
       "Beanie on.",
     ],
@@ -74,7 +74,7 @@ describe("announcement", () => {
         slot: "hat",
         was: { id: "beanie" },
         is: undefined,
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       },
       "Beanie off.",
     ],
@@ -90,7 +90,7 @@ describe("announcement", () => {
       kind: "cling",
       clingers: [clung("daisy")],
       on,
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     };
 
     expect(announcement(change)).toBe(words);
@@ -108,7 +108,7 @@ describe("announcement", () => {
       part,
       was: "violet",
       is: "coral",
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     };
 
     expect(announcement(change)).toBe(words);
@@ -116,19 +116,19 @@ describe("announcement", () => {
 
   it.each<[Change, string]>([
     [
-      { kind: "cut", was: "round", is: "spiky", wishes: NO_WISHES },
+      { kind: "cut", was: "round", is: "spiky", wishes: NO_TURN },
       "Cut: Spiky.",
     ],
     [
-      { kind: "pattern", was: "plain", is: "stripes", wishes: NO_WISHES },
+      { kind: "pattern", was: "plain", is: "stripes", wishes: NO_TURN },
       "Pattern: Stripes.",
     ],
     [
-      { kind: "backdrop", was: "plain", is: "beach", wishes: NO_WISHES },
+      { kind: "backdrop", was: "plain", is: "beach", wishes: NO_TURN },
       "Backdrop: Beach.",
     ],
     [
-      { kind: "backdrop", was: "plain", is: "room:parlor", wishes: NO_WISHES },
+      { kind: "backdrop", was: "plain", is: "room:parlor", wishes: NO_TURN },
       "Backdrop: Parlor.",
     ],
   ])("says what the look is given: %j", (change, words) => {
@@ -157,7 +157,7 @@ describe("announcement", () => {
     const change: Change = {
       kind: "shake",
       clingers: shaken,
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     };
 
     expect(announcement(change)).toBe("Clingers shaken off.");
@@ -186,7 +186,7 @@ describe("announcement", () => {
       how: "album",
       was: lookOf({}),
       is: CROWNED,
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     },
   ])("says nothing of $kind from the album, which the album says", (change) => {
     expect(announcement(change)).toBeNull();
@@ -199,7 +199,7 @@ describe("announcement", () => {
       spot: "big",
       was: undefined,
       is: { id: "bed" },
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     };
 
     expect(announcement(change)).toBe("Bed in.");
@@ -221,7 +221,7 @@ describe("announcement", () => {
           room: "guestRoom",
           was: NEW_HOUSE.guestRoom,
           is: bare,
-          wishes: NO_WISHES,
+          wishes: NO_TURN,
         }),
       ).toBe(`${said}The guest room: painted walls, floorboards.`);
     },

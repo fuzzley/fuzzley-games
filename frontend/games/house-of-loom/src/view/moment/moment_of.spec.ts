@@ -1,7 +1,8 @@
 import { itemAt } from "@fz/core/records";
+import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import type { AllAtOnce, DyedPart } from "../../rules/game/change";
 import { lookOf } from "../../testing/looks";
-import { NO_WISHES, tapOn } from "../../testing/taps";
+import { tapOn } from "../../testing/taps";
 import { BEACH_DAY, GAME_DAY } from "../../testing/visits";
 import { FEEL } from "./feel";
 import { MOTIONS, lessMomentOf } from "./less_motion";
@@ -18,7 +19,7 @@ describe("momentOf", () => {
       slot: "hat",
       was: undefined,
       is: { id: "beanie" },
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     } as const;
     const stage = tapOn({}, { hat: "beanie" }, { tile: [-150, 400] });
 
@@ -44,7 +45,7 @@ describe("momentOf", () => {
       slot: "hat",
       was: { id: "crown" },
       is: undefined,
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     } as const;
     const stage = tapOn({ hat: "crown" }, {}, { tile: [-150, 400] });
 
@@ -59,7 +60,7 @@ describe("momentOf", () => {
       slot: "hat",
       was: { id: "beanie" },
       is: { id: "crown" },
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     } as const;
     const stage = tapOn(
       { hat: "beanie" },
@@ -89,7 +90,7 @@ describe("momentOf", () => {
       kind: "cling",
       clingers: [itemAt(lookOf({ clingers: ["daisy"] }).clingers, 0)],
       on: true,
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     } as const;
     const stage = tapOn({}, { clingers: ["daisy"] }, { tile: [-150, 400] });
 
@@ -124,7 +125,7 @@ describe("momentOf", () => {
     const change = {
       kind: "shake",
       clingers: lookOf({ clingers: ["daisy"] }).clingers,
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     } as const;
     const stage = tapOn({ clingers: ["daisy"] }, {});
 
@@ -143,7 +144,7 @@ describe("momentOf", () => {
         part,
         was: "blue",
         is: "gold",
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       } as const;
     }
 
@@ -196,7 +197,7 @@ describe("momentOf", () => {
       kind: "pattern",
       was: "plain",
       is: "stripes",
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     } as const;
     const stage = tapOn({}, { pattern: "stripes", second: "cotton" });
 
@@ -212,7 +213,7 @@ describe("momentOf", () => {
       kind: "cut",
       was: "round",
       is: "spiky",
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     } as const;
     const stage = tapOn({}, { cut: "spiky" });
 
@@ -228,7 +229,7 @@ describe("momentOf", () => {
       kind: "charge",
       was: 1,
       is: 2,
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     } as const;
 
     it("springs the fur from its old level when stepped in Full motion", () => {
@@ -301,7 +302,7 @@ describe("momentOf", () => {
         how,
         was: stage.was.look,
         is: stage.is.look,
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       } as const;
     }
 
@@ -377,7 +378,7 @@ describe("momentOf", () => {
       slot: "hat",
       was: undefined,
       is: { id: "beanie" },
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     } as const;
     const stage = tapOn({}, { hat: "beanie" }, { tile: [-150, 400] });
 
@@ -397,7 +398,7 @@ describe("momentOf", () => {
           how: "undo",
           was: stage.was.look,
           is: stage.is.look,
-          wishes: NO_WISHES,
+          wishes: NO_TURN,
         },
         "undo",
       ],
@@ -406,7 +407,7 @@ describe("momentOf", () => {
       ["a shelf opened", { kind: "shelf", part: "glasses" }, "tab"],
       [
         "a backdrop",
-        { kind: "backdrop", was: "plain", is: "party", wishes: NO_WISHES },
+        { kind: "backdrop", was: "plain", is: "party", wishes: NO_TURN },
         "backdrop",
       ],
       [
@@ -415,7 +416,7 @@ describe("momentOf", () => {
           kind: "cling",
           clingers: [itemAt(lookOf({ clingers: ["daisy"] }).clingers, 0)],
           on: false,
-          wishes: NO_WISHES,
+          wishes: NO_TURN,
         },
         "cling-off",
       ],
@@ -441,7 +442,7 @@ describe("momentOf", () => {
         slot: "hat",
         was: undefined,
         is: undefined,
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       },
       tapOn({}, {}),
       FEEL,

@@ -1,12 +1,12 @@
 import { withStep } from "@fz/core/undo";
-import type { WishTurn } from "@fz/dress-up/rules/wishes";
+import { NO_TURN, type WishTurn } from "@fz/dress-up/rules/wishes";
 import { lookOf } from "../../testing/looks";
 import { ROOM_THING_IDS } from "../catalog/room_things";
 import { WARDROBE_IDS } from "../catalog/wardrobe";
 import { NEW_HOUSE } from "../house/new_house";
 import { ALBUM_MOST } from "../look/album";
 import { BARE, type Look } from "../look/look";
-import { NO_WISHES, type TapRules, act, gameBegun } from "./act";
+import { type TapRules, act, gameBegun } from "./act";
 import { isLooksTap } from "./act_looks";
 import type { Game, Place } from "./game";
 
@@ -14,10 +14,10 @@ import type { Game, Place } from "./game";
 const FREE: TapRules = {
   owned: new Set(WARDROBE_IDS),
   keeps: [],
-  turn: () => NO_WISHES,
+  turn: () => NO_TURN,
   ownedRoomThings: new Set(ROOM_THING_IDS),
   random: () => 0.5,
-  roomTurn: () => NO_WISHES,
+  roomTurn: () => NO_TURN,
 };
 
 /** A look kept first, in a beanie. */
@@ -89,7 +89,7 @@ describe("act, on the album", () => {
           how: "album",
           was: SPECS,
           is: CROWN,
-          wishes: NO_WISHES,
+          wishes: NO_TURN,
         },
       });
     });

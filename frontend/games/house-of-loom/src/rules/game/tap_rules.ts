@@ -2,13 +2,13 @@
 // owns, what the request in play keeps, and what a change does to the
 // wishes of the visit in play, as the judge says it.
 
-import type { WishTurn } from "@fz/dress-up/rules/wishes";
+import { NO_TURN, type WishTurn } from "@fz/dress-up/rules/wishes";
 import { lookTurn, roomTurn } from "../judge/judge";
 import { visitorOf } from "../judge/look_wishes";
 import { ownedRoomThings, ownedTiles } from "../visits/gifts";
 import { NO_KEEPS, keepsOf } from "../visits/requests";
 import { visitEntry } from "../visits/visits";
-import { NO_WISHES, type TapRules } from "./act";
+import type { TapRules } from "./act";
 import type { Game, InPlay } from "./game";
 
 /** Returns the rules a tap on a game is played by, with the random Surprise me draws from: what the player owns, what the request in play keeps, and the turns of its wishes, or of the guest's in the guest room. */
@@ -52,5 +52,5 @@ function visitRulesOf(inPlay: InPlay | undefined): VisitRules {
 
 /** Returns what a change does where no visit's wishes are in play: nothing. */
 function noTurn(): WishTurn {
-  return NO_WISHES;
+  return NO_TURN;
 }

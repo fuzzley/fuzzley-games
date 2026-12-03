@@ -12,7 +12,7 @@
 // that leaves the house card lets go of the gift Liana told of there.
 
 import { type UndoSteps, withStep } from "@fz/core/undo";
-import type { WishTurn } from "@fz/dress-up/rules/wishes";
+import { NO_TURN, type WishTurn } from "@fz/dress-up/rules/wishes";
 import { isBackdropId } from "../catalog/backdrops";
 import type { Charge } from "../catalog/charges";
 import type { CutId } from "../catalog/cuts";
@@ -121,9 +121,6 @@ export interface TapRules {
   /** Returns what a change of the guest room does to the wishes of the guest staying in it, none where no guest is. */
   readonly roomTurn: (was: Decor, is: Decor) => WishTurn;
 }
-
-/** What a change does to the wishes where no visit is in play: it grants none and breaks none. */
-export const NO_WISHES: WishTurn = { ticked: [], unticked: [], minded: false };
 
 /** Returns a game begun: the plain fuzzball in the dressing room with the hats' shelf open, the house as it is handed, and nothing played. */
 export function gameBegun(house: House): Game {
@@ -488,6 +485,6 @@ function redecorated(
     // A thing with no light answers in the room as it was, keeping no step.
     return { game: decor === was ? game : next, change: { ...change, room } };
   }
-  const wishes = room === GUEST_ROOM ? rules.roomTurn(was, decor) : NO_WISHES;
+  const wishes = room === GUEST_ROOM ? rules.roomTurn(was, decor) : NO_TURN;
   return { game: next, change: { ...change, room, wishes } };
 }

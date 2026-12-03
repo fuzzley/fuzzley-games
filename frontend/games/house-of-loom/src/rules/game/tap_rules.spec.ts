@@ -1,11 +1,12 @@
 import { recordOf } from "@fz/core/records";
+import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import { ROOM_IDS } from "../catalog/rooms";
 import { START } from "../catalog/start";
 import type { Look } from "../look/look";
 import type { VisitKey } from "../visits/visit";
-import { NO_WISHES, gameBegun } from "./act";
+import { gameBegun } from "./act";
 import type { Game } from "./game";
 import { tapRulesOf } from "./tap_rules";
 
@@ -38,14 +39,7 @@ describe("tapRulesOf", () => {
       rules.random,
       rules.turn(lookOf({}), lookOf({ hat: "crown" })),
       rules.roomTurn(BARE_ROOM, decorOf({ ...BARE_ROOM, big: "bed" })),
-    ]).toEqual([
-      START.things,
-      START.roomThings,
-      [],
-      random,
-      NO_WISHES,
-      NO_WISHES,
-    ]);
+    ]).toEqual([START.things, START.roomThings, [], random, NO_TURN, NO_TURN]);
   });
 
   it("hands on what the player owns by the progress: each gift of a visit with a star", () => {
@@ -98,7 +92,7 @@ describe("tapRulesOf", () => {
     expect([
       rules.roomTurn(BARE_ROOM, decorOf({ ...BARE_ROOM, big: "bed" })),
       rules.turn(lookOf({}), lookOf({ hat: "crown" })),
-    ]).toEqual([{ ticked: [0], unticked: [], minded: false }, NO_WISHES]);
+    ]).toEqual([{ ticked: [0], unticked: [], minded: false }, NO_TURN]);
   });
 
   it("hands a visit the game has no longer nothing to keep and no wishes to turn", () => {
@@ -107,6 +101,6 @@ describe("tapRulesOf", () => {
     expect([
       rules.keeps,
       rules.turn(lookOf({}), lookOf({ hat: "crown" })),
-    ]).toEqual([[], NO_WISHES]);
+    ]).toEqual([[], NO_TURN]);
   });
 });

@@ -1,7 +1,8 @@
+import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { ROOMS } from "../../../rules/catalog/rooms";
 import { ROOM_THINGS } from "../../../rules/catalog/room_things";
 import { decorOf, type ShortDecor } from "../../../testing/rooms";
-import { NO_WISHES, dressedUpIn, tapIn } from "../../../testing/taps";
+import { dressedUpIn, tapIn } from "../../../testing/taps";
 import { FEEL } from "../feel";
 import { lessMomentOf } from "../less_motion";
 import { answeredAtOnce } from "./answer";
@@ -22,7 +23,7 @@ const A_WISH = { ticked: [1], unticked: [], minded: false } as const;
 
 describe("lessMomentOf in a room", () => {
   it.each([
-    ["granting no wish", NO_WISHES, false],
+    ["granting no wish", NO_TURN, false],
     ["granting a wish", A_WISH, true],
   ] as const)(
     "puts a thing in its spot at once, sounding, %s",
@@ -57,7 +58,7 @@ describe("lessMomentOf in a room", () => {
           spot: "big",
           was: { id: "sofa" },
           is: undefined,
-          wishes: NO_WISHES,
+          wishes: NO_TURN,
         },
         stage,
         FEEL,
@@ -73,7 +74,7 @@ describe("lessMomentOf in a room", () => {
         spot: "big",
         was: "teal",
         is: "coral",
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       },
       tapIn(PARLOR, { ...PARLOR, big: { id: "sofa", dye: "coral" } }),
       FEEL,
@@ -99,7 +100,7 @@ describe("lessMomentOf in a room", () => {
             room: "parlor",
             was: PARLOR,
             is: decorOf(BOOKSHELF),
-            wishes: NO_WISHES,
+            wishes: NO_TURN,
           },
           stage,
           FEEL,

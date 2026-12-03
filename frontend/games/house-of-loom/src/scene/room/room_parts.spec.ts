@@ -1,3 +1,4 @@
+import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { paintCommands } from "@fz/phaser/paint";
 import type { PaintCommand } from "@fz/phaser/shapes";
 import { canvasTexture } from "@fz/phaser/testing";
@@ -21,7 +22,7 @@ import {
   roomOn,
   startStage,
 } from "../../testing/scene_shell";
-import { NO_WISHES, tapIn } from "../../testing/taps";
+import { tapIn } from "../../testing/taps";
 import type { DyeInks } from "../../view/art/art_palette";
 import { lightOf } from "../../view/art/room/lights";
 import { SPOT_BOXES } from "../../view/art/room/plan";
@@ -371,7 +372,7 @@ describe("a room on the stage", () => {
           spot: "big",
           was: { id: "sofa" },
           is: { id: "bookshelf" },
-          wishes: NO_WISHES,
+          wishes: NO_TURN,
         },
         tapIn(SOFA, BOOKSHELF),
         FEEL,

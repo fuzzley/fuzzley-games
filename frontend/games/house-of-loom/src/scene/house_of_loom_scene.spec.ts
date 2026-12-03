@@ -1,5 +1,5 @@
+import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { momentFrom, playTo, startStage } from "../testing/scene_shell";
-import { NO_WISHES } from "../testing/taps";
 import {
   effectsAtRest,
   effectsFor,
@@ -14,7 +14,7 @@ const HOP = momentFrom({ kind: "hop" }, {}, {});
 
 /** The fur given a new cut, its trimmings flying. */
 const CUT = momentFrom(
-  { kind: "cut", was: "round", is: "spiky", wishes: NO_WISHES },
+  { kind: "cut", was: "round", is: "spiky", wishes: NO_TURN },
   {},
   { cut: "spiky" },
 );

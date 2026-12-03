@@ -1,10 +1,11 @@
 import { stepsOf, withStep } from "@fz/core/undo";
+import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { lookOf } from "../../testing/looks";
 import { ROOM_THING_IDS } from "../catalog/room_things";
 import { WARDROBE_IDS } from "../catalog/wardrobe";
 import { NEW_HOUSE } from "../house/new_house";
 import { BARE } from "../look/look";
-import { NO_WISHES, type TapRules, act, gameBegun } from "./act";
+import { type TapRules, act, gameBegun } from "./act";
 import {
   type Away,
   type Game,
@@ -17,10 +18,10 @@ import {
 const FREE: TapRules = {
   owned: new Set(WARDROBE_IDS),
   keeps: [],
-  turn: () => NO_WISHES,
+  turn: () => NO_TURN,
   ownedRoomThings: new Set(ROOM_THING_IDS),
   random: () => 0.5,
-  roomTurn: () => NO_WISHES,
+  roomTurn: () => NO_TURN,
 };
 
 /** The parlor, with its rug's shelf open. */

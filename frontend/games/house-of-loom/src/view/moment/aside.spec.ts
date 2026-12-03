@@ -1,7 +1,8 @@
+import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import type { Change } from "../../rules/game/change";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import { lookOf } from "../../testing/looks";
-import { NO_WISHES, tapOn } from "../../testing/taps";
+import { tapOn } from "../../testing/taps";
 import type { Showing, StageAtTap } from "./build";
 import { movesNothing } from "./aside";
 
@@ -51,7 +52,7 @@ describe("movesNothing", () => {
       slot: "hat",
       was: undefined,
       is: { id: "crown" },
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     },
     { kind: "hold", from: 1 },
     { kind: "letGo" },

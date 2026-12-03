@@ -1,4 +1,4 @@
-import { NO_WISHES } from "../../rules/game/act";
+import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import type { Away, Place } from "../../rules/game/game";
 import { answerOf } from "../../testing/rooms";
 import { roomAnnouncement } from "./announce_room";
@@ -18,7 +18,7 @@ describe("roomAnnouncement", () => {
         spot: "big",
         was: undefined,
         is: { id: "bed" },
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       }),
     ).toBe("Bed in.");
   });
@@ -31,7 +31,7 @@ describe("roomAnnouncement", () => {
         spot: "rug",
         was: { id: "braided" },
         is: { id: "runner" },
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       }),
     ).toBe("Striped runner in.");
   });
@@ -44,7 +44,7 @@ describe("roomAnnouncement", () => {
         spot: "rug",
         was: { id: "braided" },
         is: undefined,
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       }),
     ).toBe("Braided rug out.");
   });
@@ -57,7 +57,7 @@ describe("roomAnnouncement", () => {
         spot: "corner",
         was: undefined,
         is: undefined,
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       }),
     ).toBeNull();
   });
@@ -70,7 +70,7 @@ describe("roomAnnouncement", () => {
         spot: "rug",
         was: "green",
         is: "coral",
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       }),
     ).toBe("Rug: Coral.");
   });

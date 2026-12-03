@@ -1,4 +1,11 @@
-import { MOST_STARS, type Wishes, eachWish, judged, wishTurn } from "./wishes";
+import {
+  MOST_STARS,
+  NO_TURN,
+  type Wishes,
+  eachWish,
+  judged,
+  wishTurn,
+} from "./wishes";
 
 /** A kind of wish a made-up visitor makes of a cake: something on top, nothing berry, a candle lit. */
 type CakeWishKind = "topper" | "noBerry" | "lit";
@@ -38,6 +45,17 @@ describe("MOST_STARS", () => {
 });
 
 describe("wishTurn", () => {
+  it("turns no wish where a change granted and broke none", () => {
+    const turn = wishTurn(
+      [true, false, true],
+      [true, false, true],
+      KINDS,
+      MINDS,
+    );
+
+    expect(turn).toStrictEqual(NO_TURN);
+  });
+
   it("ticks the wishes a change granted, in their order", () => {
     const turn = wishTurn(
       [false, true, false],

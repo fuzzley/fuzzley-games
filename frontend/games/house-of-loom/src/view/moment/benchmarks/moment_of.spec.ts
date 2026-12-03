@@ -1,10 +1,11 @@
 import { SIM_TIMEOUT_MS, described } from "@fz/core/testing";
+import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { ROOMS } from "../../../rules/catalog/rooms";
 import { ROOM_THINGS } from "../../../rules/catalog/room_things";
 import type { Change } from "../../../rules/game/change";
 import { type ShortLook, lookOf } from "../../../testing/looks";
 import { type ShortDecor, decorOf } from "../../../testing/rooms";
-import { NO_WISHES, tapIn, tapOn } from "../../../testing/taps";
+import { tapIn, tapOn } from "../../../testing/taps";
 import type { StageAtTap } from "../build";
 import { FEEL } from "../feel";
 import { momentOf } from "../moment_of";
@@ -56,7 +57,7 @@ describe("momentOf's time", { timeout: SIM_TIMEOUT_MS }, () => {
         how: "surprise",
         was: lookOf(DRESSED),
         is: lookOf(EIGHT_CLINGERS),
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       },
       tapOn(DRESSED, EIGHT_CLINGERS),
     );
@@ -104,7 +105,7 @@ describe("momentOf's time in a room", { timeout: SIM_TIMEOUT_MS }, () => {
         room: "parlor",
         was: decorOf(BARE),
         is: PARLOR,
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       },
       tapIn(BARE, PARLOR),
     );

@@ -1,7 +1,8 @@
 import { itemAt } from "@fz/core/records";
+import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import type { Change } from "../../rules/game/change";
 import { type ShortLook, lookOf } from "../../testing/looks";
-import { NO_WISHES, type TapMore, tapOn } from "../../testing/taps";
+import { type TapMore, tapOn } from "../../testing/taps";
 import { BEACH_DAY, FIRST_GUEST, GAME_DAY } from "../../testing/visits";
 import { type StageAtTap, effectEnd } from "./build";
 import { type EffectsFrame, POOLS, effectsFor, sampleEffects } from "./effects";
@@ -56,7 +57,7 @@ function madeOver(
     how,
     was: lookOf(was),
     is: lookOf(is),
-    wishes: NO_WISHES,
+    wishes: NO_TURN,
   };
 }
 
@@ -69,7 +70,7 @@ const PUTS_ON: readonly Tap[] = [
       slot: "hat",
       was: undefined,
       is: { id: "crown" },
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     },
     {},
     { hat: "crown" },
@@ -82,7 +83,7 @@ const PUTS_ON: readonly Tap[] = [
       slot: "hat",
       was: { id: "beanie" },
       is: { id: "crown" },
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     },
     { hat: "beanie" },
     { hat: "crown" },
@@ -95,7 +96,7 @@ const PUTS_ON: readonly Tap[] = [
       slot: "hat",
       was: { id: "crown" },
       is: undefined,
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     },
     { hat: "crown" },
     {},
@@ -107,7 +108,7 @@ const PUTS_ON: readonly Tap[] = [
       kind: "cling",
       clingers: [itemAt(lookOf({ clingers: ["daisy"] }).clingers, 0)],
       on: true,
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     },
     {},
     { clingers: ["daisy"] },
@@ -115,43 +116,43 @@ const PUTS_ON: readonly Tap[] = [
   ),
   tap(
     "Shake off",
-    { kind: "shake", clingers: lookOf(EIGHT).clingers, wishes: NO_WISHES },
+    { kind: "shake", clingers: lookOf(EIGHT).clingers, wishes: NO_TURN },
     EIGHT,
     {},
   ),
   tap(
     "a dye",
-    { kind: "dye", part: "fur", was: "blue", is: "gold", wishes: NO_WISHES },
+    { kind: "dye", part: "fur", was: "blue", is: "gold", wishes: NO_TURN },
     {},
     { dye: "gold" },
   ),
   tap(
     "a hat dyed",
-    { kind: "dye", part: "hat", was: "blue", is: "gold", wishes: NO_WISHES },
+    { kind: "dye", part: "hat", was: "blue", is: "gold", wishes: NO_TURN },
     { hat: "crown" },
     { hat: { id: "crown", dye: "gold" } },
   ),
   tap(
     "a pattern",
-    { kind: "pattern", was: "plain", is: "tips", wishes: NO_WISHES },
+    { kind: "pattern", was: "plain", is: "tips", wishes: NO_TURN },
     {},
     { pattern: "tips", second: "cotton" },
   ),
   tap(
     "a cut",
-    { kind: "cut", was: "round", is: "mohawk", wishes: NO_WISHES },
+    { kind: "cut", was: "round", is: "mohawk", wishes: NO_TURN },
     {},
     { cut: "mohawk" },
   ),
   tap(
     "a charge",
-    { kind: "charge", was: 0, is: 3, wishes: NO_WISHES },
+    { kind: "charge", was: 0, is: 3, wishes: NO_TURN },
     { charge: 0 },
     { charge: 3 },
   ),
   tap(
     "a finger lifted",
-    { kind: "charge", was: 1, is: 3, wishes: NO_WISHES },
+    { kind: "charge", was: 1, is: 3, wishes: NO_TURN },
     { charge: 1 },
     { charge: 3 },
     { held: 3 },

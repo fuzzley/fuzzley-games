@@ -1,7 +1,8 @@
 import { itemAt } from "@fz/core/records";
+import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import type { Change } from "../../rules/game/change";
 import { lookOf } from "../../testing/looks";
-import { NO_WISHES, tapOn } from "../../testing/taps";
+import { tapOn } from "../../testing/taps";
 import { FEEL } from "./feel";
 import { lessMomentOf } from "./less_motion";
 import type { Moment } from "./moment";
@@ -16,7 +17,7 @@ const BEANIE_ON = {
   slot: "hat",
   was: undefined,
   is: { id: "beanie" },
-  wishes: NO_WISHES,
+  wishes: NO_TURN,
 } as const;
 
 /** The stage as a beanie is put on a plain fuzzball. */
@@ -27,7 +28,7 @@ const DAISY_ON = {
   kind: "cling",
   clingers: [itemAt(lookOf({ clingers: ["daisy"] }).clingers, 0)],
   on: true,
-  wishes: NO_WISHES,
+  wishes: NO_TURN,
 } as const;
 
 /** Returns the sounds a moment plays, in order. */
@@ -125,7 +126,7 @@ describe("lessMomentOf", () => {
       {
         kind: "shake",
         clingers: lookOf({ clingers: ["star", "daisy"] }).clingers,
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       },
       tapOn({ clingers: ["star", "daisy"] }, {}),
       FEEL,
@@ -144,7 +145,7 @@ describe("lessMomentOf", () => {
         part: "fur",
         was: "blue",
         is: "gold",
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       },
       "dye",
     ],
@@ -153,11 +154,11 @@ describe("lessMomentOf", () => {
         kind: "pattern",
         was: "plain",
         is: "stripes",
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       },
       "pattern",
     ],
-    [{ kind: "cut", was: "round", is: "spiky", wishes: NO_WISHES }, "cut"],
+    [{ kind: "cut", was: "round", is: "spiky", wishes: NO_TURN }, "cut"],
   ] as const)("changes the fur at once: %o sounds %s", (change, sound) => {
     const moment = lessMomentOf(change, tapOn({}, {}), FEEL);
 
@@ -169,7 +170,7 @@ describe("lessMomentOf", () => {
 
   it("steps the fur's charge at once, sounding its new level", () => {
     const moment = lessMomentOf(
-      { kind: "charge", was: 1, is: 2, wishes: NO_WISHES },
+      { kind: "charge", was: 1, is: 2, wishes: NO_TURN },
       tapOn({ charge: 1 }, { charge: 2 }),
       FEEL,
     );
@@ -182,7 +183,7 @@ describe("lessMomentOf", () => {
 
   it("brings the fur to the level a hold reached at once as the finger lifts", () => {
     const moment = lessMomentOf(
-      { kind: "charge", was: 1, is: 2, wishes: NO_WISHES },
+      { kind: "charge", was: 1, is: 2, wishes: NO_TURN },
       tapOn({ charge: 1 }, { charge: 2 }, { held: 1.8 }),
       FEEL,
     );
@@ -291,7 +292,7 @@ describe("lessMomentOf", () => {
           how,
           was: stage.was.look,
           is: stage.is.look,
-          wishes: NO_WISHES,
+          wishes: NO_TURN,
         },
         stage,
         FEEL,
@@ -303,7 +304,7 @@ describe("lessMomentOf", () => {
 
   it.each([
     [
-      { kind: "backdrop", was: "plain", is: "party", wishes: NO_WISHES },
+      { kind: "backdrop", was: "plain", is: "party", wishes: NO_TURN },
       "backdrop",
     ],
     [{ kind: "kept" }, "save"],
@@ -372,8 +373,8 @@ describe("lessMomentOf", () => {
     const changes: readonly Change[] = [
       BEANIE_ON,
       DAISY_ON,
-      { kind: "cut", was: "round", is: "spiky", wishes: NO_WISHES },
-      { kind: "charge", was: 2, is: 3, wishes: NO_WISHES },
+      { kind: "cut", was: "round", is: "spiky", wishes: NO_TURN },
+      { kind: "charge", was: 2, is: 3, wishes: NO_TURN },
       { kind: "hold", from: 1 },
       { kind: "picture" },
       {
@@ -381,7 +382,7 @@ describe("lessMomentOf", () => {
         how: "surprise",
         was: stage.was.look,
         is: stage.is.look,
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       },
     ];
 

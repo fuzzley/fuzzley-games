@@ -6,8 +6,6 @@ import type { StageAtTap } from "../view/moment/build";
 import { type ShortLook, lookOf } from "./looks";
 import { type ShortDecor, decorOf } from "./rooms";
 
-export { NO_WISHES } from "../rules/game/act";
-
 /** Describes what of the stage at a tap a spec may give beside its looks. */
 export type TapMore = Partial<Pick<StageAtTap, "tile" | "held" | "judged">>;
 

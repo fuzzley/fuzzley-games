@@ -1,7 +1,7 @@
 import { createRandom } from "@fz/core/random";
 import { recordOf } from "@fz/core/records";
 import { stepsOf, withStep } from "@fz/core/undo";
-import type { WishTurn } from "@fz/dress-up/rules/wishes";
+import { NO_TURN, type WishTurn } from "@fz/dress-up/rules/wishes";
 import { type ShortLook, lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import { ROOM_IDS } from "../catalog/rooms";
@@ -11,7 +11,7 @@ import { WARDROBE_IDS, type WardrobeId } from "../catalog/wardrobe";
 import { BARE, type Look } from "../look/look";
 import { ownedByKind, surpriseLook } from "../look/surprise";
 import type { Kept } from "../visits/visit";
-import { NO_WISHES, type Tap, type TapRules, act, gameBegun } from "./act";
+import { type Tap, type TapRules, act, gameBegun } from "./act";
 import { type Game, type Part, UNDO_DEPTH } from "./game";
 
 /** A house each of whose rooms is painted, on boards. */
@@ -23,10 +23,10 @@ const HOUSE = recordOf(ROOM_IDS, () =>
 const FREE: TapRules = {
   owned: new Set(WARDROBE_IDS),
   keeps: [],
-  turn: () => NO_WISHES,
+  turn: () => NO_TURN,
   ownedRoomThings: new Set(ROOM_THING_IDS),
   random: () => 0.5,
-  roomTurn: () => NO_WISHES,
+  roomTurn: () => NO_TURN,
 };
 
 /** Returns a game begun, in the dressing room with a part's shelf open, its look written short. */
@@ -89,7 +89,7 @@ describe("act", () => {
           slot: "hat",
           was: undefined,
           is: { id: "beanie" },
-          wishes: NO_WISHES,
+          wishes: NO_TURN,
         },
       });
     });
@@ -286,7 +286,7 @@ describe("act", () => {
         part: "seat",
         was: "cotton",
         is: "pink",
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       });
     });
 
@@ -343,7 +343,7 @@ describe("act", () => {
         kind: "charge",
         was: 1,
         is: 3,
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       });
     });
 
@@ -438,7 +438,7 @@ describe("act", () => {
           look: rolled.look,
           undo: { ...game.undo, look: withStep(game.undo.look, game.look) },
         },
-        change: { ...rolled.change, wishes: NO_WISHES },
+        change: { ...rolled.change, wishes: NO_TURN },
       });
     });
 
@@ -483,7 +483,7 @@ describe("act", () => {
         how: "surprise",
         was: shown,
         is: shown,
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       });
     });
   });
@@ -507,7 +507,7 @@ describe("act", () => {
         how: "undo",
         was: lookOf({ hat: "crown", neck: "scarf" }),
         is: lookOf({ hat: "crown" }),
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       });
     });
 

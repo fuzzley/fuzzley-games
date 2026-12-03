@@ -1,3 +1,4 @@
+import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { ROOMS } from "../../../rules/catalog/rooms";
 import { SPOT_IDS } from "../../../rules/catalog/spots";
 import type { Change } from "../../../rules/game/change";
@@ -6,7 +7,7 @@ import {
   type ShortDecor,
   decorOf,
 } from "../../../testing/rooms";
-import { NO_WISHES, dressedUpIn, tapIn } from "../../../testing/taps";
+import { dressedUpIn, tapIn } from "../../../testing/taps";
 import type { StageAtTap } from "../build";
 import {
   type EffectsFrame,
@@ -58,7 +59,7 @@ const ROOM_TAPS: readonly Tap[] = [
     spot: "big",
     was: { id: "sofa" },
     is: undefined,
-    wishes: NO_WISHES,
+    wishes: NO_TURN,
   }),
   ...SPOT_IDS.map((spot) =>
     tap(`${spot} dyed`, {
@@ -67,7 +68,7 @@ const ROOM_TAPS: readonly Tap[] = [
       spot,
       was: "teal",
       is: "coral",
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     }),
   ),
   ...(["surprise", "restart", "undo"] as const).map((how) =>
@@ -79,7 +80,7 @@ const ROOM_TAPS: readonly Tap[] = [
         room: "parlor",
         was: decorOf(BARE),
         is: PARLOR,
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       },
       tapIn(BARE, PARLOR),
     ),

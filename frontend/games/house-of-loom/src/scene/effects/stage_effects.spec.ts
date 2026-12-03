@@ -1,3 +1,4 @@
+import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import type { GameObjects } from "phaser";
 import { imagesShown } from "../../testing/images_shown";
 import {
@@ -6,7 +7,6 @@ import {
   playTo,
   startStage,
 } from "../../testing/scene_shell";
-import { NO_WISHES } from "../../testing/taps";
 import { ROOM_SIDE } from "../../view/art/room/plan";
 import type { Effect, Moment } from "../../view/moment/moment";
 import { FLASH } from "../../view/stage/stage_parts";
@@ -16,7 +16,7 @@ const HOP = momentFrom({ kind: "hop" }, {}, {});
 
 /** The fur given a new cut, its trimmings flying. */
 const CUT = momentFrom(
-  { kind: "cut", was: "round", is: "spiky", wishes: NO_WISHES },
+  { kind: "cut", was: "round", is: "spiky", wishes: NO_TURN },
   {},
   { cut: "spiky" },
 );

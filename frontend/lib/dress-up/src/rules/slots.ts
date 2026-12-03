@@ -123,6 +123,15 @@ export function dyeOf<T extends string, D extends string>(
   return placed.dye ?? catalog[placed.id].dye;
 }
 
+/** Returns the dye a thing's tile shows it in: the one it was given where it is the thing placed in its slot, or else the one it comes in. */
+export function dyeShown<T extends string, D extends string>(
+  id: T,
+  placed: Placed<T, D> | undefined,
+  catalog: Catalog<T, string, D>,
+): D {
+  return placed?.id === id ? dyeOf(placed, catalog) : catalog[id].dye;
+}
+
 /**
  * Returns a thing put in a slot given a dye, the dye it keeps left out where
  * that is the one it comes in, as `Placed` says, and the rest of it as it

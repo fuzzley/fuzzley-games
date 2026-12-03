@@ -31,6 +31,9 @@ export interface WishTurn {
   readonly minded: boolean;
 }
 
+/** The turn of a tap that granted and broke no wish, as one played with no visit in play does. */
+export const NO_TURN: WishTurn = { ticked: [], unticked: [], minded: false };
+
 /** The most stars a visit gives, one for each of its wishes. */
 export const MOST_STARS = 3 satisfies Stars;
 

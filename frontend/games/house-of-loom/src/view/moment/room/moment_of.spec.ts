@@ -1,8 +1,9 @@
+import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { ROOMS } from "../../../rules/catalog/rooms";
 import { ROOM_THINGS } from "../../../rules/catalog/room_things";
 import type { Change } from "../../../rules/game/change";
 import { decorOf, type ShortDecor } from "../../../testing/rooms";
-import { NO_WISHES, dressedUpIn, tapIn } from "../../../testing/taps";
+import { dressedUpIn, tapIn } from "../../../testing/taps";
 import { FEEL } from "../feel";
 import { momentOf } from "../moment_of";
 import { frameFor, sampleAt } from "../sample";
@@ -38,7 +39,7 @@ describe("momentOf in a room", () => {
         spot: "big",
         was: { id: "sofa" },
         is: { id: "bookshelf" },
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       } as const;
 
       expect(momentOf(change, stage, FEEL, "full")).toEqual(
@@ -70,7 +71,7 @@ describe("momentOf in a room", () => {
       spot: "big",
       was: { id: "sofa" },
       is: undefined,
-      wishes: NO_WISHES,
+      wishes: NO_TURN,
     } as const;
 
     expect(momentOf(change, stage, FEEL, "full")).toEqual(
@@ -92,7 +93,7 @@ describe("momentOf in a room", () => {
           spot: "big",
           was: "teal",
           is: "coral",
-          wishes: NO_WISHES,
+          wishes: NO_TURN,
         },
         stage,
         FEEL,
@@ -112,7 +113,7 @@ describe("momentOf in a room", () => {
         room: "parlor",
         was: PARLOR,
         is: decorOf(BOOKSHELF),
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       };
     }
 
@@ -140,7 +141,7 @@ describe("momentOf in a room", () => {
         spot: "big",
         was: { id: "sofa" },
         is: { id: "bookshelf" },
-        wishes: NO_WISHES,
+        wishes: NO_TURN,
       },
       tapIn(PARLOR, BOOKSHELF),
       FEEL,

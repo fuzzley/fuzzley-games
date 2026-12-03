@@ -1,5 +1,9 @@
 import { itemAt } from "@fz/core/records";
-import type { Judged, WishIndex } from "@fz/dress-up/rules/wishes";
+import {
+  type Judged,
+  NO_TURN,
+  type WishIndex,
+} from "@fz/dress-up/rules/wishes";
 import type { DyeId } from "../../rules/catalog/dyes";
 import { ROOMS, type RoomId } from "../../rules/catalog/rooms";
 import type { RoomThingId } from "../../rules/catalog/room_things";
@@ -12,13 +16,7 @@ import type { Visit } from "../../rules/visits/visit";
 import { designPart } from "../../testing/design_files";
 import { type ShortLook, type ShortWorn, lookOf } from "../../testing/looks";
 import { type ShortDecor, answerOf } from "../../testing/rooms";
-import {
-  NO_WISHES,
-  type TapMore,
-  dressedUpIn,
-  tapIn,
-  tapOn,
-} from "../../testing/taps";
+import { type TapMore, dressedUpIn, tapIn, tapOn } from "../../testing/taps";
 import { BEACH_DAY, FIRST_GUEST, GAME_DAY } from "../../testing/visits";
 import type { StageAtTap } from "./build";
 import { type EffectsFrame, effectsFor, sampleEffects } from "./effects";
@@ -131,7 +129,7 @@ function hat(
     slot: "hat",
     was: was === undefined ? undefined : { id: was },
     is: is === undefined ? undefined : { id: is },
-    wishes: liked ? A_WISH : NO_WISHES,
+    wishes: liked ? A_WISH : NO_TURN,
   };
 }
 
@@ -224,7 +222,7 @@ function cling(clingers: readonly ShortWorn[], liked: boolean): Change {
     kind: "cling",
     clingers: [itemAt(stuck, stuck.length - 1)],
     on: true,
-    wishes: liked ? A_WISH : NO_WISHES,
+    wishes: liked ? A_WISH : NO_TURN,
   };
 }
 
@@ -239,7 +237,7 @@ function madeOver(
     how,
     was: lookOf(was),
     is: lookOf(is),
-    wishes: NO_WISHES,
+    wishes: NO_TURN,
   };
 }
 
@@ -601,7 +599,7 @@ const STORYBOARDS: readonly Story[] = [
       tap(
         200,
         "tile=mohawk",
-        { kind: "cut", was: "round", is: "mohawk", wishes: NO_WISHES },
+        { kind: "cut", was: "round", is: "mohawk", wishes: NO_TURN },
         { cut: "round" },
         { cut: "mohawk" },
       ),
@@ -613,7 +611,7 @@ const STORYBOARDS: readonly Story[] = [
           part: "fur",
           was: "blue",
           is: "pink",
-          wishes: NO_WISHES,
+          wishes: NO_TURN,
         },
         { cut: "mohawk" },
         { cut: "mohawk", dye: "pink" },
@@ -621,7 +619,7 @@ const STORYBOARDS: readonly Story[] = [
       tap(
         3000,
         "tile=tips",
-        { kind: "pattern", was: "plain", is: "tips", wishes: NO_WISHES },
+        { kind: "pattern", was: "plain", is: "tips", wishes: NO_TURN },
         { cut: "mohawk", dye: "pink" },
         { cut: "mohawk", dye: "pink", pattern: "tips", second: "cotton" },
       ),
@@ -633,7 +631,7 @@ const STORYBOARDS: readonly Story[] = [
           part: "second",
           was: "cotton",
           is: "gold",
-          wishes: NO_WISHES,
+          wishes: NO_TURN,
         },
         { cut: "mohawk", dye: "pink", pattern: "tips", second: "cotton" },
         { cut: "mohawk", dye: "pink", pattern: "tips", second: "gold" },
@@ -776,7 +774,7 @@ const STORYBOARDS: readonly Story[] = [
           part: "hat",
           was: "blue",
           is: "teal",
-          wishes: NO_WISHES,
+          wishes: NO_TURN,
         },
         { ...VIOLET, hat: "crown" },
         TEAL_CROWN,
@@ -789,7 +787,7 @@ const STORYBOARDS: readonly Story[] = [
           slot: "neck",
           was: undefined,
           is: { id: "bowTie" },
-          wishes: NO_WISHES,
+          wishes: NO_TURN,
         },
         SPECS,
         BOW_TIE,
@@ -803,7 +801,7 @@ const STORYBOARDS: readonly Story[] = [
           part: "clingers",
           was: "blue",
           is: "coral",
-          wishes: NO_WISHES,
+          wishes: NO_TURN,
         },
         { ...BOW_TIE, clingers: ["star", "bow"] },
         CORAL_BOW,
@@ -811,7 +809,7 @@ const STORYBOARDS: readonly Story[] = [
       tap(
         9800,
         "tile=party",
-        { kind: "backdrop", was: "plain", is: "party", wishes: NO_WISHES },
+        { kind: "backdrop", was: "plain", is: "party", wishes: NO_TURN },
         { ...AT_A_PARTY, backdrop: "plain" },
         AT_A_PARTY,
       ),
@@ -1370,13 +1368,13 @@ function furnished(
     spot,
     was,
     is,
-    wishes: NO_WISHES,
+    wishes: NO_TURN,
   };
 }
 
 /** Returns a change of a room that gives a spot's thing a dye, granting no wish. */
 function tinted(room: RoomId, spot: SpotId, was: DyeId, is: DyeId): Change {
-  return { kind: "tint", room, spot, was, is, wishes: NO_WISHES };
+  return { kind: "tint", room, spot, was, is, wishes: NO_TURN };
 }
 
 /** Returns a change of the parlor whose spot's thing answers a tap, switching its lamp on or off where lit says. */
@@ -1659,7 +1657,7 @@ const ROOM_STORYBOARDS: readonly Story[] = [
           kind: "backdrop",
           was: "room:loomRoom",
           is: "room:bedroom",
-          wishes: NO_WISHES,
+          wishes: NO_TURN,
         },
         CROWNED,
         { ...CROWNED, backdrop: "room:bedroom" },

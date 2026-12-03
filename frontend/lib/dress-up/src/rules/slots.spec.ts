@@ -5,7 +5,14 @@ import {
   type OnCake,
   PLAIN_CAKE,
 } from "../testing/made_up/cake";
-import { clearSlot, dyeOf, dyeSlot, tapThing, withDye } from "./slots";
+import {
+  clearSlot,
+  dyeOf,
+  dyeShown,
+  dyeSlot,
+  tapThing,
+  withDye,
+} from "./slots";
 
 /** A lemon cake on a tray, wearing a cherry dyed mint and a bow. */
 const DRESSED: Cake = {
@@ -126,6 +133,24 @@ describe("dyeOf", () => {
 
   it("returns the dye a thing comes in where it was given none", () => {
     expect(dyeOf({ id: "bow" }, CAKE_THINGS)).toBe("berry");
+  });
+});
+
+describe("dyeShown", () => {
+  it("returns the dye a thing was given where it is the thing placed", () => {
+    expect(dyeShown("bow", { id: "bow", dye: "mint" }, CAKE_THINGS)).toBe(
+      "mint",
+    );
+  });
+
+  it("returns a thing's own dye where another is placed in its slot", () => {
+    expect(dyeShown("bow", { id: "lace", dye: "mint" }, CAKE_THINGS)).toBe(
+      "berry",
+    );
+  });
+
+  it("returns a thing's own dye where nothing is placed in its slot", () => {
+    expect(dyeShown("bow", undefined, CAKE_THINGS)).toBe("berry");
   });
 });
 

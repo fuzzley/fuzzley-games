@@ -2,7 +2,7 @@
 // drawTile() draws it: a room thing, on its plate, in the dye the room
 // shows it in where it is in its spot, or else its own.
 
-import { dyeOf } from "@fz/dress-up/rules/slots";
+import { dyeShown } from "@fz/dress-up/rules/slots";
 import type { Painting } from "@fz/phaser/shapes";
 import type { DyeId } from "../../rules/catalog/dyes";
 import { ROOM_THINGS, type RoomThingId } from "../../rules/catalog/room_things";
@@ -13,8 +13,7 @@ import type { RoomArt } from "../stage/stage_drawing";
 
 /** Returns the dye a room thing's tile shows it in: the one the room shows it in, where it is in its spot, or else its own. */
 function dyeOnTile(id: RoomThingId, decor: Decor): DyeId {
-  const placed = decor[ROOM_THINGS[id].slot];
-  return placed?.id === id ? dyeOf(placed, ROOM_THINGS) : ROOM_THINGS[id].dye;
+  return dyeShown(id, decor[ROOM_THINGS[id].slot], ROOM_THINGS);
 }
 
 /** Returns what a room thing's tile's picture shows beside the palette, as a key it is kept by: the thing and its dye. */

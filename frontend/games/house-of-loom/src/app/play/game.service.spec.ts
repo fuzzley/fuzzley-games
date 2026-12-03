@@ -1,5 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { createRandom } from "@fz/core/random";
+import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { NOW } from "@fz/game-ui/stopwatch";
 import { AnnouncerService } from "@fz/ui/announcer";
@@ -12,7 +13,7 @@ import { NEW_HOUSE } from "../../rules/house/new_house";
 import { BARE } from "../../rules/look/look";
 import { type ShortLook, lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
-import { NO_WISHES, type TapMore, tapOn } from "../../testing/taps";
+import { type TapMore, tapOn } from "../../testing/taps";
 import { playing } from "../../testing/visits";
 import { stillMoment } from "../../view/moment/build";
 import { FEEL } from "../../view/moment/feel";
@@ -116,7 +117,7 @@ describe("GameService", () => {
 
     expect(game.moment()).toStrictEqual(
       momentFrom(
-        { kind: "charge", was: 1, is: 2, wishes: NO_WISHES },
+        { kind: "charge", was: 1, is: 2, wishes: NO_TURN },
         {},
         { charge: 2 },
       ),
@@ -130,7 +131,7 @@ describe("GameService", () => {
     game.play({ kind: "step" });
 
     expect(game.lastPlayed()).toStrictEqual({
-      change: { kind: "charge", was: 1, is: 2, wishes: NO_WISHES },
+      change: { kind: "charge", was: 1, is: 2, wishes: NO_TURN },
       moment: game.moment(),
       atMs: 1200,
     });
@@ -197,7 +198,7 @@ describe("GameService", () => {
 
     expect(game.moment()).toStrictEqual(
       momentOf(
-        { kind: "charge", was: 1, is: 2, wishes: NO_WISHES },
+        { kind: "charge", was: 1, is: 2, wishes: NO_TURN },
         tapOn({}, { charge: 2 }),
         { ...FEEL, chargeMs: 560 },
         "full",
@@ -221,7 +222,7 @@ describe("GameService", () => {
 
     expect(game.moment()).toStrictEqual(
       momentFrom(
-        { kind: "charge", was: 1, is: 2, wishes: NO_WISHES },
+        { kind: "charge", was: 1, is: 2, wishes: NO_TURN },
         {},
         { charge: 2 },
         {},
@@ -242,7 +243,7 @@ describe("GameService", () => {
           slot: "hat",
           was: undefined,
           is: { id: "crown" },
-          wishes: NO_WISHES,
+          wishes: NO_TURN,
         },
         {},
         { hat: "crown" },
@@ -559,7 +560,7 @@ describe("GameService", () => {
       const held = 1 + 500 / FEEL.holdALevelMs;
       expect(game.moment()).toStrictEqual(
         momentFrom(
-          { kind: "charge", was: 1, is: 2, wishes: NO_WISHES },
+          { kind: "charge", was: 1, is: 2, wishes: NO_TURN },
           {},
           { charge: 2 },
           { held },
@@ -648,7 +649,7 @@ describe("GameService", () => {
       expect([game.game().place.kind, game.moment()]).toStrictEqual([
         "houseCard",
         momentFrom(
-          { kind: "charge", was: 1, is: 2, wishes: NO_WISHES },
+          { kind: "charge", was: 1, is: 2, wishes: NO_TURN },
           {},
           { charge: 2 },
           { held },

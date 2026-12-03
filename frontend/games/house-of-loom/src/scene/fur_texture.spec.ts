@@ -1,4 +1,5 @@
 import { itemAt } from "@fz/core/records";
+import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { canvasTexture } from "@fz/phaser/testing";
 import { CUT_IDS } from "../rules/catalog/cuts";
 import { DYE_IDS } from "../rules/catalog/dyes";
@@ -12,7 +13,6 @@ import {
   playTo,
   startStage,
 } from "../testing/scene_shell";
-import { NO_WISHES } from "../testing/taps";
 import { FEEL } from "../view/moment/feel";
 import type { Moment } from "../view/moment/moment";
 import { furArt } from "../view/stage/fur_art";
@@ -48,7 +48,7 @@ const UNPRESSING_BARE: Moment = {
 
 /** The fur dyed gold, the new dye soaking up it. */
 const GOLD = momentFrom(
-  { kind: "dye", part: "fur", was: "blue", is: "gold", wishes: NO_WISHES },
+  { kind: "dye", part: "fur", was: "blue", is: "gold", wishes: NO_TURN },
   {},
   { dye: "gold" },
 );

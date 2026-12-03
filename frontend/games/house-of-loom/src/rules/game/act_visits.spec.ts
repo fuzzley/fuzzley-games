@@ -1,5 +1,6 @@
 import { recordOf } from "@fz/core/records";
 import { stepsOf, withStep } from "@fz/core/undo";
+import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { type ShortLook, lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import { visitNamed } from "../../testing/visits";
@@ -10,7 +11,7 @@ import type { Decor } from "../house/decor";
 import type { Look } from "../look/look";
 import type { Gift, VisitKey } from "../visits/visit";
 import { visitEntry } from "../visits/visits";
-import { NO_WISHES, type Tap, type TapRules, act, gameBegun } from "./act";
+import { type Tap, type TapRules, act, gameBegun } from "./act";
 import { playsIn, visiting } from "./act_visits";
 import { type Game, type Place, type Progress, UNDO_DEPTH } from "./game";
 
@@ -24,10 +25,10 @@ const HOUSE = {
 const FREE: TapRules = {
   owned: new Set(WARDROBE_IDS),
   keeps: [],
-  turn: () => NO_WISHES,
+  turn: () => NO_TURN,
   ownedRoomThings: new Set(ROOM_THING_IDS),
   random: () => 0.5,
-  roomTurn: () => NO_WISHES,
+  roomTurn: () => NO_TURN,
 };
 
 /** The monocle, the first request's gift. */
