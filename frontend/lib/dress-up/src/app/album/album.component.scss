@@ -120,6 +120,9 @@ h2 {
 
     --fz-icon-size: 14px;
 
+    // Sizes the cross alone, as the reset's border-box would take the
+    // ring's padding and border out of its 14px and leave none.
+    box-sizing: content-box;
     padding: 6px;
     border: 1px solid var(--fz-edge-3);
     border-radius: 50%;
