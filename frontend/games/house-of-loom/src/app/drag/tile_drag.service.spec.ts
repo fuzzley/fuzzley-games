@@ -28,10 +28,10 @@ interface Tile {
 
 /**
  * Puts a tile with its picture on the page, a press on which begins a
- * drag, the view's parts loaded and the game played at full motion, and
- * returns it.
+ * drag, the view's parts loaded and the game played at full motion, on
+ * shelves that scroll only where `scrolls` says so, and returns it.
  */
-async function tileOnPage(): Promise<Tile> {
+async function tileOnPage(scrolls = false): Promise<Tile> {
   await TestBed.inject(ViewKitService).arrived;
   TestBed.inject(SettingsService).update({ lessMotion: false });
   const button = document.createElement("button");
@@ -45,6 +45,7 @@ async function tileOnPage(): Promise<Tile> {
     wear: (x, y) => {
       tile.worn.push([x, y]);
     },
+    scrolls,
   };
   button.addEventListener("pointerdown", (event) => {
     TestBed.inject(TileDragService).begin(event, picture, drop);
@@ -80,6 +81,23 @@ function letGoAt(across: number): void {
     pointerId: FINGER,
     clientX: FROM + across,
     clientY: FROM,
+  });
+}
+
+/** Presses a tile with a finger and moves it so far across and down the page, as a touch screen sends them. */
+function fingerBy(tile: Tile, across: number, down: number): void {
+  fireEvent.pointerDown(tile.picture, {
+    pointerId: FINGER,
+    pointerType: "touch",
+    button: 0,
+    clientX: FROM,
+    clientY: FROM,
+  });
+  fireEvent.pointerMove(window, {
+    pointerId: FINGER,
+    pointerType: "touch",
+    clientX: FROM + across,
+    clientY: FROM + down,
   });
 }
 
@@ -124,6 +142,53 @@ describe("TileDragService", () => {
     moveBy(LIFT_CSS_PX);
 
     expect(TestBed.inject(TileDragService).lifted()).toBeNull();
+  });
+
+  describe("on shelves that scroll", () => {
+    it("leaves a finger moved more up or down than across to the shelves, which it scrolls, lifting nothing", async () => {
+      const tile = await tileOnPage(true);
+
+      fingerBy(tile, 4, -(LIFT_CSS_PX + 4));
+
+      expect(TestBed.inject(TileDragService).lifted()).toBeNull();
+    });
+
+    it("lifts a tile's picture for a finger moved across first", async () => {
+      const tile = await tileOnPage(true);
+
+      fingerBy(tile, LIFT_CSS_PX + 4, -4);
+
+      expect(TestBed.inject(TileDragService).lifted()).not.toBeNull();
+    });
+
+    it("lifts a tile's picture for the mouse moved up, which scrolls nothing", async () => {
+      const tile = await tileOnPage(true);
+      fireEvent.pointerDown(tile.picture, {
+        pointerId: FINGER,
+        pointerType: "mouse",
+        button: 0,
+        clientX: FROM,
+        clientY: FROM,
+      });
+
+      fireEvent.pointerMove(window, {
+        pointerId: FINGER,
+        pointerType: "mouse",
+        buttons: 1,
+        clientX: FROM,
+        clientY: FROM - LIFT_CSS_PX - 4,
+      });
+
+      expect(TestBed.inject(TileDragService).lifted()).not.toBeNull();
+    });
+  });
+
+  it("lifts a tile's picture for a finger moved up where the shelves don't scroll", async () => {
+    const tile = await tileOnPage(false);
+
+    fingerBy(tile, 4, -(LIFT_CSS_PX + 4));
+
+    expect(TestBed.inject(TileDragService).lifted()).not.toBeNull();
   });
 
   it("lifts nothing for the mouse's other buttons", async () => {

@@ -7,12 +7,14 @@ import { ViewKitService } from "../play/view_kit.service";
 /** How far a press on a tile moves before it lifts its thing's picture, in CSS pixels: past the wobble of a finger's tap, so a tap stays a tap. */
 export const LIFT_CSS_PX = 8;
 
-/** Describes where a tile dragged may be dropped, and what a drop on the fuzzball does. */
+/** Describes where a tile dragged may be dropped, what a drop on the fuzzball does, and whether the shelves it stands on scroll. */
 export interface TileDrop {
   /** Returns whether a point of the page, as a pointer's client coordinates give it, lands on the fuzzball. */
   readonly lands: (clientX: number, clientY: number) => boolean;
   /** Puts the tile's thing on, as its tap does, the thing flying from a point of the page. */
   readonly wear: (clientX: number, clientY: number) => void;
+  /** Whether the shelves the tile stands on scroll up and down, so a finger moved more that way than across scrolls them, which the browser takes over, rather than lifting the tile. */
+  readonly scrolls: boolean;
 }
 
 /** Describes the picture of a tile's thing lifted: its address and size, where its middle stands on the page, in CSS pixels, whether it is over the fuzzball, and how long it takes to fly home, or null while it is held. */
@@ -39,7 +41,9 @@ interface Press {
 /**
  * Drags a tile's thing onto the fuzzball (C21), the same as its tap, never
  * the only way: a press on a tile that moves past `LIFT_CSS_PX` lifts a
- * picture of its thing, sounding `lift`, which follows the pointer; let go
+ * picture of its thing, sounding `lift`, which follows the pointer, though
+ * on shelves that scroll a finger moved more up or down than across
+ * scrolls them instead and lifts nothing; let go
  * on the fuzzball, it puts the thing on as the tile's tap does, flying
  * from there; let go anywhere else, or taken away, or as the player looks
  * away from the page, it flies home to its tile, at once with Less motion.
@@ -138,7 +142,17 @@ export class TileDragService {
     }
     const { clientX: x, clientY: y } = event;
     if (!press.lifted) {
-      if (Math.hypot(x - press.fromX, y - press.fromY) <= LIFT_CSS_PX) return;
+      const across = Math.abs(x - press.fromX);
+      const down = Math.abs(y - press.fromY);
+      if (Math.hypot(across, down) <= LIFT_CSS_PX) return;
+      if (
+        press.drop.scrolls &&
+        event.pointerType !== "mouse" &&
+        down > across
+      ) {
+        this.end(press, null);
+        return;
+      }
       press.lifted = true;
       clearTimeout(this.homeTimer);
       const { width, height } = press.picture.getBoundingClientRect();

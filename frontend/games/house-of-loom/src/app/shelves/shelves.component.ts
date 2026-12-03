@@ -3,6 +3,7 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
+  afterRenderEffect,
   computed,
   inject,
   input,
@@ -125,7 +126,9 @@ function partOf(place: Place): Part {
  * In the dressing room, a thing's tile can be dragged onto the fuzzball
  * (C21), which `onFuzzball` says a point lands on: let go there, it plays
  * the tile's tap, the thing flying from where it was let go. A finger
- * dragging a tile drags it rather than scrolling the shelves.
+ * dragging a tile drags it rather than scrolling the shelves, but where
+ * they scroll, as on the smallest phone, a finger moved up or down scrolls
+ * them, and one moved across first drags the tile.
  */
 @Component({
   selector: "app-shelves",
@@ -161,10 +164,19 @@ export class ShelvesComponent {
   /** Whether a room's tabs show, whose words are set a little smaller. */
   protected readonly decorating = computed(() => this.inRoom() !== null);
 
-  /** What a finger may do from a tile: in the dressing room, nothing of the browser's own, so it drags the tile, or the shelf's own where a room's tiles, which aren't dragged, show. */
-  protected readonly tileTouch = computed(() =>
-    this.decorating() ? null : "none",
-  );
+  /** Whether the shelves run taller than the room the page leaves them, and scroll inside themselves. */
+  private readonly scrolls = signal(false);
+
+  /**
+   * What a finger may do from a tile: in the dressing room, nothing of the
+   * browser's own, so it drags the tile, but scroll the shelves up and down
+   * where they scroll; or the shelf's own where a room's tiles, which
+   * aren't dragged, show.
+   */
+  protected readonly tileTouch = computed(() => {
+    if (this.decorating()) return null;
+    return this.scrolls() ? "pan-y" : "none";
+  });
 
   /** What the request in play keeps as it is, the same value from tap to tap until it changes. */
   private readonly keeps = computed(() =>
@@ -285,6 +297,7 @@ export class ShelvesComponent {
       const picture = draggedPicture(event.target);
       if (picture === null) return;
       drag.begin(event, picture, {
+        scrolls: this.scrolls(),
         lands: (x, y) => this.onFuzzball()(x, y),
         wear: (x, y) => {
           this.droppedAt = [x, y];
@@ -294,11 +307,28 @@ export class ShelvesComponent {
       });
     };
     element.addEventListener("pointerdown", beginDrag);
+    // Whether the shelves scroll, read as they change size, though no tile
+    // changes, and as what they hold changes, though they keep their size.
+    const readScrolls = (): void => {
+      this.scrolls.set(element.scrollHeight > element.clientHeight);
+    };
     const resized = new ResizeObserver(() => {
       this.measure();
+      readScrolls();
     });
     afterNextRender(() => {
       resized.observe(element);
+    });
+    afterRenderEffect({
+      read: () => {
+        this.tabs();
+        this.part();
+        this.words();
+        this.tiles();
+        this.swatches();
+        this.room();
+        readScrolls();
+      },
     });
     inject(DestroyRef).onDestroy(() => {
       resized.disconnect();

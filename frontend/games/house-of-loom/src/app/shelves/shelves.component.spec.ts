@@ -405,6 +405,61 @@ describe("ShelvesComponent", () => {
       expect(host.style.getPropertyValue("--fz-shelf-tile-touch")).toBe("none");
     });
 
+    it("lets a finger scroll the shelves up and down where they run taller than the room the page leaves them", async () => {
+      const { host, game, settle } = await renderShelves();
+      Object.defineProperties(host, {
+        scrollHeight: { value: 318, configurable: true },
+        clientHeight: { value: 248, configurable: true },
+      });
+
+      game.play({ kind: "shelf", part: "glasses" });
+      await settle();
+
+      expect(host.style.getPropertyValue("--fz-shelf-tile-touch")).toBe(
+        "pan-y",
+      );
+    });
+
+    it("leaves a finger moved up a tile to the shelves where they scroll, lifting nothing", async () => {
+      const { host, game, settle } = await renderShelves();
+      Object.defineProperties(host, {
+        scrollHeight: { value: 318, configurable: true },
+        clientHeight: { value: 248, configurable: true },
+      });
+      game.play({ kind: "shelf", part: "glasses" });
+      await settle();
+      const picture = within(tile(/^Round glasses/)).getByRole("presentation");
+
+      fireEvent.pointerDown(picture, {
+        pointerId: 1,
+        pointerType: "touch",
+        button: 0,
+      });
+      fireEvent.pointerMove(window, {
+        pointerId: 1,
+        pointerType: "touch",
+        clientX: 0,
+        clientY: -(LIFT_CSS_PX + 4),
+      });
+
+      expect(TestBed.inject(TileDragService).lifted()).toBeNull();
+    });
+
+    it("reads that the shelves scroll as they change size, though no tile changes", async () => {
+      const { host, settle } = await renderShelves();
+      Object.defineProperties(host, {
+        scrollHeight: { value: 318, configurable: true },
+        clientHeight: { value: 248, configurable: true },
+      });
+
+      resize(host, ROOM.width, ROOM.height - 70);
+      await settle();
+
+      expect(host.style.getPropertyValue("--fz-shelf-tile-touch")).toBe(
+        "pan-y",
+      );
+    });
+
     it("leaves a finger on a room's tile to the browser", async () => {
       const { host } = await renderShelves({
         place: { kind: "room", room: "parlor", part: "rug" },

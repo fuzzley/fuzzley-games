@@ -33,7 +33,11 @@ async function renderLifted(): Promise<Rendered> {
   TestBed.inject(TileDragService).begin(
     new PointerEvent("pointerdown", { pointerId: 1, clientX: 30, clientY: 40 }),
     picture,
-    { lands: (x) => x > FUZZBALL_LEFT, wear: () => undefined },
+    {
+      lands: (x) => x > FUZZBALL_LEFT,
+      wear: () => undefined,
+      scrolls: false,
+    },
   );
   return { settle: () => fixture.whenStable() };
 }
