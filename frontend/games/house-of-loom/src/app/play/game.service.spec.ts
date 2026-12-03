@@ -32,7 +32,7 @@ const SEED = 7;
 /** Says whether the view's parts have arrived for a spec's game, or are still loading. */
 type KitState = "arrived" | "loading";
 
-/** Returns the game service, the view's parts arrived unless a spec says they are still loading, in full motion unless a spec asks for less, Surprise me drawing from a seeded random and a hold timed by the spec's clock. */
+/** Returns the game service, the view's parts arrived unless a spec says they are still loading, in full motion unless a spec asks for less, Surprise me drawing from a seeded random, and a hold and a visit's result timed by the spec's clock. */
 async function gameIn(
   kit: KitState = "arrived",
   motion: Motion = "full",
@@ -72,10 +72,10 @@ function said(): string {
   return TestBed.inject(AnnouncerService).message();
 }
 
-/** The time on the clock a spec's game times a hold by, in milliseconds, which stands still until a spec moves it. */
+/** The time on the clock a spec's game times a hold and a visit's result by, in milliseconds, which stands still until a spec moves it. */
 let clockMs = 0;
 
-/** Stands the clock a spec's game times a hold by at a time, in milliseconds, and returns a way to move it on. */
+/** Stands the clock a spec's game times a hold and a visit's result by at a time, in milliseconds, and returns a way to move it on. */
 function clockAt(ms: number): { set: (to: number) => void } {
   clockMs = ms;
   return {
@@ -689,6 +689,94 @@ describe("GameService", () => {
         gameBegun(NEW_HOUSE),
         null,
       ]);
+    });
+  });
+
+  describe("a visit done", () => {
+    it("plays no tap until its result rises over the room", async () => {
+      const game = await gameIn();
+      const clock = clockAt(0);
+      game.takeUp(playing("request:first-customer"));
+      game.play({ kind: "done" });
+      const done = game.game();
+
+      clock.set(FEEL.cardAfterMs - 1);
+      game.play({ kind: "thing", id: "crown" });
+
+      expect(game.game()).toBe(done);
+    });
+
+    it("takes no hold until its result rises over the room", async () => {
+      const game = await gameIn();
+      const clock = clockAt(0);
+      game.takeUp(playing("request:first-customer"));
+      game.play({ kind: "done" });
+
+      clock.set(FEEL.cardAfterMs - 1);
+      const took = game.hold();
+
+      expect(took).toBe(false);
+    });
+
+    it("lets go of a hold held through it to nothing, the look as it was judged", async () => {
+      const game = await gameIn();
+      const clock = clockAt(0);
+      game.takeUp(playing("request:first-customer"));
+      game.hold();
+      game.play({ kind: "done" });
+      const done = game.game();
+
+      clock.set(FEEL.cardAfterMs + 1000);
+      game.letGo();
+
+      expect(game.game()).toBe(done);
+    });
+
+    it("plays taps where the clock is set back before it", async () => {
+      const game = await gameIn();
+      const clock = clockAt(10_000);
+      game.takeUp(playing("request:first-customer"));
+      game.play({ kind: "done" });
+
+      clock.set(5000);
+      game.play({ kind: "thing", id: "crown" });
+
+      expect(game.game().look.hat?.id).toBe("crown");
+    });
+
+    it("plays taps again as its result rises", async () => {
+      const game = await gameIn();
+      const clock = clockAt(0);
+      game.takeUp(playing("request:first-customer"));
+      game.play({ kind: "done" });
+
+      clock.set(FEEL.cardAfterMs);
+      game.play({ kind: "thing", id: "crown" });
+
+      expect(game.game().look.hat?.id).toBe("crown");
+    });
+
+    it("plays taps at once with Less motion, its result shown at once", async () => {
+      const game = await gameIn("arrived", "less");
+      clockAt(0);
+      game.takeUp(playing("request:first-customer"));
+      game.play({ kind: "done" });
+
+      game.play({ kind: "thing", id: "crown" });
+
+      expect(game.game().look.hat?.id).toBe("crown");
+    });
+
+    it("plays taps at once in a game taken up after it", async () => {
+      const game = await gameIn();
+      clockAt(0);
+      game.takeUp(playing("request:first-customer"));
+      game.play({ kind: "done" });
+
+      game.takeUp(playing("request:first-customer"));
+      game.play({ kind: "thing", id: "crown" });
+
+      expect(game.game().look.hat?.id).toBe("crown");
     });
   });
 

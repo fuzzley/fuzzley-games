@@ -58,6 +58,12 @@ type TapSide = Pick<StageAtTap, "tile" | "held">;
 /** A tap from nowhere but the stage, ending no hold. */
 const ON_STAGE: TapSide = { tile: undefined, held: undefined };
 
+/** Describes when a visit done's result rises: when the visit was done, on the game's clock, and how long after. */
+interface ResultDue {
+  readonly doneAtMs: number;
+  readonly risesAfterMs: number;
+}
+
 /** Returns the hold a tap played as, where the rules took it as one. */
 function holdingOf(played: Played | null): Holding | null {
   if (played?.change.kind !== "hold") return null;
@@ -92,6 +98,10 @@ function showingOf({ place, look, house }: Game): Showing {
  * announcer as words. A press of the page's own that changes nothing in
  * the game, such as a page of the shelf turned, is heard beside it too.
  *
+ * From Done until its result rises over the room, no tap plays, and a
+ * finger held through Done lifts to nothing, as the design's card takes
+ * every tap from Done on, so the result shows the visit as it was judged.
+ *
  * A dress-up game has no runs and nothing pauses (C5): looking away lets
  * go of a hold, which springs the fur to its nearest level as a lifted
  * finger does, and lands any moment still playing at once. A tap that
@@ -114,6 +124,9 @@ export class GameService {
 
   /** The finger on the fuzzball, or null while none is. */
   private pressed: Pressed | null = null;
+
+  /** When the last visit was done, on the game's clock, and how long after its result rises over the room, no tap playing until then, or null where none is to rise. */
+  private resultDue: ResultDue | null = null;
 
   /** The game, a new value as each tap changes it. */
   readonly game = this.state.asReadonly();
@@ -149,10 +162,11 @@ export class GameService {
    * it is let go, where the rules take the hold. Where they refuse it, as a
    * request that keeps the fur does, the refusal plays; in a room, where
    * static isn't charged, nothing plays until the finger lifts. Returns
-   * whether it took the press, which it doesn't while a finger holds it.
+   * whether it took the press, which it doesn't while a finger holds it or
+   * before a visit done's result rises.
    */
   hold(): boolean {
-    if (this.pressed !== null) return false;
+    if (this.pressed !== null || this.awaitsResult()) return false;
     const played = this.played({ kind: "hold" }, ON_STAGE);
     this.pressed = { startedMs: this.now(), hold: holdingOf(played) };
     return true;
@@ -221,10 +235,23 @@ export class GameService {
   /** Takes up a game kept from before, at rest, as the page loads. */
   takeUp(game: Game): void {
     this.pressed = null;
+    this.resultDue = null;
     this.momentState.set(null);
     this.asideState.set(null);
     this.playedState.set(null);
     this.state.set(game);
+  }
+
+  /**
+   * Returns whether a visit done's result is still to rise over the room:
+   * not where the clock reads before Done, as a wall clock set back does,
+   * so that no tap waits on it.
+   */
+  private awaitsResult(): boolean {
+    const due = this.resultDue;
+    if (due === null) return false;
+    const sinceMs = this.now() - due.doneAtMs;
+    return sinceMs >= 0 && sinceMs < due.risesAfterMs;
   }
 
   /** Returns the finger on the fuzzball and lifts it, or null where none is. */
@@ -238,11 +265,13 @@ export class GameService {
    * Plays a tap through the rules once, keeping the game it leads to; hands
    * its change to the stage as a moment, where the view's parts have
    * loaded, and to the announcer as words; and returns it, or null where
-   * the tap changes nothing. One that would take the player out of the
-   * dressing room during a hold is played again on the game the let go
-   * leaves, its first result dropped.
+   * the tap changes nothing or comes before a visit done's result rises.
+   * One that would take the player out of the dressing room during a hold
+   * is played again on the game the let go leaves, its first result
+   * dropped.
    */
   private played(tap: Tap, side: TapSide): Played | null {
+    if (this.awaitsResult()) return null;
     const was = this.state();
     const tapped = act(
       was,
@@ -257,7 +286,16 @@ export class GameService {
     const { game, change } = tapped;
     this.state.set(game);
     const moment = this.handOn(change, was, game, side);
-    this.playedState.set({ change, moment, atMs: this.now() });
+    const atMs = this.now();
+    this.playedState.set({ change, moment, atMs });
+    if (change.kind === "judged") {
+      // A finger held through Done lifts to nothing, as the look is judged.
+      this.pressed = null;
+      this.resultDue = {
+        doneAtMs: atMs,
+        risesAfterMs: moment?.card?.fromMs ?? 0,
+      };
+    }
     const words = visitAnnouncement(announcement(change), change, was, game);
     if (words !== null) this.announcer.say(words);
     return { change, moment };

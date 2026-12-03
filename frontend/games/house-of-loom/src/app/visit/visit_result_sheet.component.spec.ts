@@ -43,15 +43,19 @@ interface RenderedResult {
   readonly host: HTMLElement;
 }
 
-/** Renders the result on a page painted in a dark palette, the view's parts arrived unless a spec holds them, in full motion, the clock standing still, the game begun at the front door with any of it given, and time faked from then on. */
+/** The time on the game's clock, in milliseconds, which moves only as a spec lets time pass. */
+let clockMs = 0;
+
+/** Renders the result on a page painted in a dark palette, the view's parts arrived unless a spec holds them, in full motion, the game begun at the front door with any of it given, and time faked from then on, the game's clock at 0 until time passes. */
 async function renderResult(
   game: Partial<Game> = {},
   kit: "arrived" | "loading" = "arrived",
 ): Promise<RenderedResult> {
+  clockMs = 0;
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
   const { fixture } = await render(VisitResultSheetComponent, {
     providers: [
-      { provide: NOW, useValue: () => 0 },
+      { provide: NOW, useValue: () => clockMs },
       ...(kit === "loading"
         ? [{ provide: LOAD_VIEW_KIT, useValue: () => new Promise(() => null) }]
         : []),
@@ -89,8 +93,9 @@ function cardOf(game: GameService): CardShown {
   return card;
 }
 
-/** Lets time pass, and the page answer it. */
+/** Lets time pass, on the game's clock too, and the page answer it. */
 function pass(ms: number): void {
+  clockMs += ms;
   vi.advanceTimersByTime(ms);
   TestBed.tick();
 }
