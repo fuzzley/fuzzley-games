@@ -13,11 +13,11 @@ import { createXorshift, drawFrom } from "@fz/core/random";
 import { itemAt } from "@fz/core/records";
 import { clearSlot, dyeOf } from "@fz/dress-up/rules/slots";
 import { MOST_STARS, type Wishes } from "@fz/dress-up/rules/wishes";
-import { type BackdropId, isBackdropId } from "../rules/catalog/backdrops";
+import type { BackdropId } from "../rules/catalog/backdrops";
 import { CHARGE_LEVELS } from "../rules/catalog/charges";
-import { type CutId, isCutId } from "../rules/catalog/cuts";
+import type { CutId } from "../rules/catalog/cuts";
 import { DYE_IDS, type DyeId } from "../rules/catalog/dyes";
-import { type PatternId, isPatternId } from "../rules/catalog/patterns";
+import type { PatternId } from "../rules/catalog/patterns";
 import type { RoomThingId } from "../rules/catalog/room_things";
 import {
   type ThingSlot,
@@ -34,7 +34,6 @@ import {
   type ThingId,
   WARDROBE,
   type WardrobeId,
-  isThingId,
 } from "../rules/catalog/wardrobe";
 import type { Progress } from "../rules/game/game";
 import type { Decor, Placed } from "../rules/house/decor";
@@ -63,7 +62,7 @@ import {
 } from "../rules/judge/room_wishes";
 import type { LookWish, RoomWish, VisitWish } from "../rules/judge/wishes";
 import { CLING_SPOTS, type Look, type Worn } from "../rules/look/look";
-import { idsOwned, surpriseLook } from "../rules/look/surprise";
+import { ownedByKind, surpriseLook } from "../rules/look/surprise";
 import { ownedRoomThings, ownedTiles } from "../rules/visits/gifts";
 import { GUESTS } from "../rules/visits/guests";
 import { NO_KEEPS, REQUESTS } from "../rules/visits/requests";
@@ -168,14 +167,13 @@ function starsBefore(
 
 /** Returns the wardrobe the sketch's solver dresses from, laid out from the tiles owned, each kind in the order owned. */
 export function wardrobeOf(owned: Iterable<WardrobeId>): Wardrobe {
-  const tiles = [...owned];
-  const things = tiles.filter(isThingId);
+  const { things, cuts, patterns, backdrops } = ownedByKind(owned);
   const inSlot = (slot: ThingSlot): readonly ThingId[] =>
     things.filter((id) => WARDROBE[id].slot === slot);
   return {
-    cuts: idsOwned(tiles, "cut", isCutId),
-    patterns: idsOwned(tiles, "pattern", isPatternId),
-    backdrops: idsOwned(tiles, "backdrop", isBackdropId),
+    cuts,
+    patterns,
+    backdrops,
     things: {
       hat: inSlot("hat"),
       glasses: inSlot("glasses"),
@@ -507,7 +505,7 @@ export function randomDresser(
 ): StarShares {
   const random = createXorshift(request.id.length * SEED_PRIME + looks);
   const roll = {
-    owned,
+    owned: ownedByKind(owned),
     arrived: request.arrives,
     keeps: request.keeps ?? NO_KEEPS,
     random,

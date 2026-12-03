@@ -7,13 +7,18 @@
 
 import { drawFrom } from "@fz/core/random";
 import { rollSlots, rollSpots } from "@fz/dress-up/rules/surprise";
-import { isBackdropId } from "../catalog/backdrops";
+import { type BackdropId, isBackdropId } from "../catalog/backdrops";
 import { CHARGE_LEVELS } from "../catalog/charges";
-import { isCutId } from "../catalog/cuts";
+import { type CutId, isCutId } from "../catalog/cuts";
 import { DYE_IDS } from "../catalog/dyes";
 import { type PatternId, isPatternId } from "../catalog/patterns";
 import { WORN_SLOTS } from "../catalog/slots";
-import { WARDROBE, type WardrobeId, isThingId } from "../catalog/wardrobe";
+import {
+  type ThingId,
+  WARDROBE,
+  type WardrobeId,
+  isThingId,
+} from "../catalog/wardrobe";
 import type { Kept } from "../visits/visit";
 import { withSecond } from "./fur";
 import { CLING_SPOTS, type Look } from "./look";
@@ -32,13 +37,26 @@ const THINGS_DYED = 0.3;
 /** The most clingers a roll sticks in the fur. */
 const MOST_CLINGERS = 4;
 
+/**
+ * Describes the wardrobe's tiles a player owns, laid out by their kind, as
+ * Surprise me draws from them: the things, the cuts, the patterns and the
+ * backdrops, each in the order owned.
+ */
+export interface OwnedByKind {
+  readonly things: readonly ThingId[];
+  readonly cuts: readonly CutId[];
+  readonly patterns: readonly PatternId[];
+  readonly backdrops: readonly BackdropId[];
+}
+
 /** Describes what Surprise me rolls a look from: what the player owns, the request in play, and the random it draws from. */
 export interface LookRoll {
   /**
-   * The wardrobe's tiles the player owns, in the order a roll draws from:
-   * the order they were owned in, as `ownedOf()` keeps them.
+   * The tiles the player owns, laid out by `ownedByKind()` in the order
+   * owned, as `ownedOf()` keeps them; lay them out once for many rolls from
+   * the same tiles.
    */
-  readonly owned: Iterable<WardrobeId>;
+  readonly owned: OwnedByKind;
   /** The look the request in play arrived in, none where no request is in play. */
   readonly arrived: Look | undefined;
   /** What the request in play keeps, none where no request is in play. */
@@ -62,12 +80,11 @@ export interface LookRoll {
  *   with some of each.
  */
 export function surpriseLook(look: Look, roll: LookRoll): Restyled {
-  const { keeps, random } = roll;
-  const owned = [...roll.owned];
+  const { owned, keeps, random } = roll;
   const from = roll.arrived ?? look;
   const furred = keeps.includes("fur") ? from : rollFur(from, owned, random);
   const draws = {
-    owned: owned.filter(isThingId),
+    owned: owned.things,
     catalog: WARDROBE,
     dyes: DYE_IDS,
     dyed: THINGS_DYED,
@@ -87,7 +104,7 @@ export function surpriseLook(look: Look, roll: LookRoll): Restyled {
     draws,
     random,
   );
-  const backdrop = drawFrom(idsOwned(owned, "backdrop", isBackdropId), random);
+  const backdrop = drawFrom(owned.backdrops, random);
   const is: Look = { ...worn, clingers, backdrop };
   return { look: is, change: { kind: "look", how: "surprise", was: look, is } };
 }
@@ -97,25 +114,30 @@ export function surpriseLook(look: Look, roll: LookRoll): Restyled {
  * pattern, plain at a half or else one owned, a second dye, left out where
  * it is Cotton white, and a charge.
  */
-function rollFur(
-  look: Look,
-  owned: readonly WardrobeId[],
-  random: () => number,
-): Look {
+function rollFur(look: Look, owned: OwnedByKind, random: () => number): Look {
   const { second: _rolledAgain, ...rest } = look;
-  const cut = drawFrom(idsOwned(owned, "cut", isCutId), random);
+  const cut = drawFrom(owned.cuts, random);
   const dye = drawFrom(DYE_IDS, random);
   const pattern: PatternId =
-    random() < FUR_PLAIN
-      ? "plain"
-      : drawFrom(idsOwned(owned, "pattern", isPatternId), random);
+    random() < FUR_PLAIN ? "plain" : drawFrom(owned.patterns, random);
   const second = drawFrom(DYE_IDS, random);
   const charge = drawFrom(CHARGE_LEVELS, random);
   return withSecond({ ...rest, cut, dye, pattern, charge }, second);
 }
 
+/** Returns the wardrobe's tiles a player owns laid out by their kind, each kind in the order owned. */
+export function ownedByKind(owned: Iterable<WardrobeId>): OwnedByKind {
+  const tiles = [...owned];
+  return {
+    things: tiles.filter(isThingId),
+    cuts: idsOwned(tiles, "cut", isCutId),
+    patterns: idsOwned(tiles, "pattern", isPatternId),
+    backdrops: idsOwned(tiles, "backdrop", isBackdropId),
+  };
+}
+
 /** Returns the ids of the tiles of a kind owned, such as the cuts, in the order owned. */
-export function idsOwned<I extends string>(
+function idsOwned<I extends string>(
   owned: readonly WardrobeId[],
   kind: "cut" | "pattern" | "backdrop",
   isId: (id: unknown) => id is I,

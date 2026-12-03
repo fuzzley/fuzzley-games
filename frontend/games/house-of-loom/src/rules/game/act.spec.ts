@@ -9,7 +9,7 @@ import { ROOM_THING_IDS } from "../catalog/room_things";
 import { START } from "../catalog/start";
 import { WARDROBE_IDS, type WardrobeId } from "../catalog/wardrobe";
 import { BARE, type Look } from "../look/look";
-import { surpriseLook } from "../look/surprise";
+import { ownedByKind, surpriseLook } from "../look/surprise";
 import type { Kept } from "../visits/visit";
 import { NO_WISHES, type Tap, type TapRules, act, gameBegun } from "./act";
 import { type Game, type Part, UNDO_DEPTH } from "./game";
@@ -423,7 +423,7 @@ describe("act", () => {
       const game = gameOf({ hat: "crown", clingers: ["star"] });
       const owned = new Set(START.things);
       const rolled = surpriseLook(game.look, {
-        owned,
+        owned: ownedByKind(owned),
         arrived: undefined,
         keeps: [],
         random: createRandom(13),
@@ -453,7 +453,7 @@ describe("act", () => {
 
       expect(tapped?.game.look).toEqual(
         surpriseLook(game.look, {
-          owned: FREE.owned,
+          owned: ownedByKind(FREE.owned),
           arrived,
           keeps: ["fur", "hat"],
           random: () => 0.5,
@@ -468,7 +468,7 @@ describe("act", () => {
 
     it("plays a roll that lands on the look shown, keeping a step for Undo, as the design does", () => {
       const shown = surpriseLook(BARE, {
-        owned: FREE.owned,
+        owned: ownedByKind(FREE.owned),
         arrived: undefined,
         keeps: [],
         random: () => 0.5,

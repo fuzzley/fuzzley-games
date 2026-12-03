@@ -10,7 +10,7 @@ import { type WardrobeId, isWardrobeId } from "../catalog/wardrobe";
 import type { Kept } from "../visits/visit";
 import { BARE, type Look } from "./look";
 import { readLook } from "./saved_look";
-import { type LookRoll, surpriseLook } from "./surprise";
+import { type LookRoll, ownedByKind, surpriseLook } from "./surprise";
 
 /** Describes a request of the design's as the specs roll it: its number, the look it arrives in as the design writes it, what it keeps and its gift. */
 interface DesignRequest {
@@ -63,7 +63,7 @@ function diceOf(...numbers: number[]): Dice {
 
 /** Returns a roll from {@link FEW} with no request in play, by a random. */
 function freeRoll(random: () => number): LookRoll {
-  return { owned: FEW, arrived: undefined, keeps: [], random };
+  return { owned: ownedByKind(FEW), arrived: undefined, keeps: [], random };
 }
 
 /** Returns the design's 36 requests, each as the specs roll it. */
@@ -143,7 +143,7 @@ describe("surpriseLook", () => {
       SEEDS.map(
         (seed) =>
           surpriseLook(BARE, {
-            owned: ownedAt(requests, request.number),
+            owned: ownedByKind(ownedAt(requests, request.number)),
             arrived: gameLook(request.arrives),
             keeps: request.keeps,
             random: createRandom(seed),
@@ -177,7 +177,7 @@ describe("surpriseLook", () => {
         seeds.map(
           (seed) =>
             surpriseLook(BARE, {
-              owned: ownedAt(requests, number),
+              owned: ownedByKind(ownedAt(requests, number)),
               arrived: gameLook(arrives),
               keeps,
               random: createRandom(seed),
@@ -203,7 +203,7 @@ describe("surpriseLook", () => {
       seeds.map(
         (seed) =>
           surpriseLook(gameLook(arrives), {
-            owned: ownedAt(requests, everything),
+            owned: ownedByKind(ownedAt(requests, everything)),
             arrived: undefined,
             keeps: [],
             random: createRandom(seed),
@@ -354,7 +354,9 @@ describe("surpriseLook", () => {
   });
 
   it("throws a RangeError where it rolls a backdrop and the player owns none", () => {
-    const owned = FEW.filter((tile) => !tile.startsWith("backdrop:"));
+    const owned = ownedByKind(
+      FEW.filter((tile) => !tile.startsWith("backdrop:")),
+    );
 
     expect(() => surpriseLook(BARE, { ...freeRoll(() => 0.5), owned })).toThrow(
       RangeError,
@@ -371,5 +373,18 @@ describe("surpriseLook", () => {
     );
 
     expect(look).toStrictEqual(before);
+  });
+});
+
+describe("ownedByKind", () => {
+  it("lays out the tiles owned by their kind, each kind in the order owned", () => {
+    const laidOut = ownedByKind(["backdrop:snow", ...FEW, "cut:swirl"]);
+
+    expect(laidOut).toEqual({
+      things: ["crown", "beanie", "scarf", "star"],
+      cuts: ["curly", "mohawk", "swirl"],
+      patterns: ["plain", "spots"],
+      backdrops: ["snow", "space", "beach"],
+    });
   });
 });

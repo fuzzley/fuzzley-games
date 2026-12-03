@@ -43,7 +43,7 @@ import { refusedIfKept } from "../look/keeps";
 import { BARE, type Look, type Setting, roomSetting } from "../look/look";
 import { restart } from "../look/restart";
 import { type Restyled, refused } from "../look/restyled";
-import { surpriseLook } from "../look/surprise";
+import { ownedByKind, surpriseLook } from "../look/surprise";
 import { undoLook } from "../look/undo";
 import { shakeOffAll, swatch, takeOff, wear } from "../look/wear";
 import { NO_PROGRESS, cardLeft } from "../visits/progress";
@@ -274,7 +274,7 @@ function restyle(
       // A roll that lands on the look shown plays all the same, keeping a
       // step for Undo, as the design's act() does.
       return surpriseLook(look, {
-        owned,
+        owned: ownedByKind(owned),
         arrived,
         keeps,
         random: rules.random,
