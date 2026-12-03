@@ -2,6 +2,10 @@
   <p>Tap a thing to put it on. Tap it again, or tap Nothing, to take it off.</p>
   <p>Hold the fuzzball to charge its fur. Let go when you like what you see.</p>
   <p>
+    Tap House, then tap a room. Tap a thing on the shelf to put it in the room.
+    Tap a color to dye it. Tap a thing in the room to see what it does.
+  </p>
+  <p>
     A request or a guest has 3 wishes. Each wish you grant earns a star. Tap
     Done when you're happy.
   </p>
@@ -23,7 +27,7 @@
         <td><kbd>Space</kbd> or <kbd>Enter</kbd></td>
       </tr>
       <tr>
-        <th scope="row">Build static</th>
+        <th scope="row">Charge the fur</th>
         <td>Hold the fuzzball</td>
         <td>Hold the fuzzball</td>
         <td><kbd>C</kbd></td>
@@ -54,4 +58,16 @@
       </tr>
     </tbody>
   </table>
+
+  <p>
+    <strong>Styles.</strong> There are 8 styles, and most things have 1 or 2 of
+    them. A wish can ask for one, such as "2 cozy things" or "Nothing silly".
+    While a request or a guest is in play, you'll see these marks on the tiles.
+  </p>
+  <!-- `role="list"`, as Safari's VoiceOver stops calling a list with no markers one. -->
+  <ul class="styles" role="list" aria-label="Styles">
+    @for (style of styles; track style.icon) {
+      <li><fz-icon [name]="style.icon" />{{ style.word }}</li>
+    }
+  </ul>
 </fz-help-dialog>

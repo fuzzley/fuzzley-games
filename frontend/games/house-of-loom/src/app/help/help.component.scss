@@ -1,3 +1,35 @@
 @use "../styles" as *;
 @include help-text;
 @include help-controls;
+
+// A paragraph after the table keeps as far from it as from those above.
+table {
+  margin-bottom: var(--fz-space-4);
+}
+
+// The 8 styles, 4 to a row where a word fits beside its mark, else 3, each
+// mark beside its word, as a tile shows it.
+.styles {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(max(4.5rem, 25% - var(--fz-space-1)), 1fr)
+  );
+  gap: var(--fz-space-2) var(--fz-space-1);
+  margin: 0;
+  padding: 0;
+  font-size: var(--fz-font-sm);
+  list-style: none;
+
+  > li {
+    display: flex;
+    gap: var(--fz-space-1);
+    align-items: center;
+  }
+
+  fz-icon {
+    --fz-icon-size: 18px;
+
+    color: var(--fz-muted);
+  }
+}

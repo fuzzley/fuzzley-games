@@ -42,16 +42,18 @@ export interface ShelfOf {
 /** The most marks a tile shows, as the design's tile shows a thing's first 2 styles. */
 const MOST_MARKS = 2;
 
+/** Returns a style's mark, as a tile shows it beside its word. */
+export function styleMarkOf(style: StyleId): StyleMark {
+  return { icon: `style-${style}`, word: STYLE_NAMES[style] };
+}
+
 /** Returns the marks of a thing's styles, its first 2, or none where the shelf shows none. */
 export function marksOf(
   styles: readonly StyleId[],
   marked: boolean,
 ): readonly StyleMark[] {
   if (!marked) return [];
-  return styles.slice(0, MOST_MARKS).map((style) => ({
-    icon: `style-${style}`,
-    word: STYLE_NAMES[style],
-  }));
+  return styles.slice(0, MOST_MARKS).map(styleMarkOf);
 }
 
 /** Returns a tile, worn where the look has it on, locked where the rules lock its tap, with the marks it shows. */

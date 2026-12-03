@@ -36,7 +36,7 @@ describe("HelpComponent", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("opens with the design's lines on putting a thing on, charging the fur and a request's wishes", async () => {
+  it("opens with the design's lines on putting a thing on, charging the fur, decorating a room and a visit's wishes, then the styles", async () => {
     await renderHelp();
 
     expect(
@@ -48,7 +48,9 @@ describe("HelpComponent", () => {
     ).toEqual([
       "Tap a thing to put it on. Tap it again, or tap Nothing, to take it off.",
       "Hold the fuzzball to charge its fur. Let go when you like what you see.",
+      "Tap House, then tap a room. Tap a thing on the shelf to put it in the room. Tap a color to dye it. Tap a thing in the room to see what it does.",
       "A request or a guest has 3 wishes. Each wish you grant earns a star. Tap Done when you're happy.",
+      'Styles. There are 8 styles, and most things have 1 or 2 of them. A wish can ask for one, such as "2 cozy things" or "Nothing silly". While a request or a guest is in play, you\'ll see these marks on the tiles.',
     ]);
   });
 
@@ -58,11 +60,35 @@ describe("HelpComponent", () => {
     expect(controls()).toEqual([
       " | Touch | Mouse | Keyboard",
       "Put on or take off | Tap a thing | Click a thing | Space or Enter",
-      "Build static | Hold the fuzzball | Hold the fuzzball | C",
+      "Charge the fur | Hold the fuzzball | Hold the fuzzball | C",
       "Undo | Undo | Undo | Z",
       "Surprise me | Surprise me | Surprise me | S",
       "Done | Done | Done | D",
       "Move along the shelf |  |  | Arrow keys",
+    ]);
+  });
+
+  it("lists the 8 styles, each by its word beside its mark", async () => {
+    await renderHelp();
+
+    const styles = within(
+      screen.getByRole("list", { name: "Styles" }),
+    ).getAllByRole("listitem");
+
+    expect(
+      styles.map((item) => [
+        textOf(item),
+        item.querySelectorAll("fz-icon svg").length,
+      ]),
+    ).toEqual([
+      ["Sunny", 1],
+      ["Cozy", 1],
+      ["Fancy", 1],
+      ["Spooky", 1],
+      ["Sporty", 1],
+      ["Silly", 1],
+      ["Starry", 1],
+      ["Garden", 1],
     ]);
   });
 
