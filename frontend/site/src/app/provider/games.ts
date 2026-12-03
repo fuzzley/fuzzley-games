@@ -307,7 +307,6 @@ export const GAMES: readonly Game[] = [
     players: SOLO,
     minutes: 3,
     play: { build: "fuzz-flux" },
-    inDevelopment: true,
   },
   {
     slug: "house-of-loom",

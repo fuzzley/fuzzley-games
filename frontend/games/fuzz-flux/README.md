@@ -2,8 +2,7 @@
 
 Swap fuzzballs to line up 3 of a kind. Meet each goal before your moves run
 out. There are 36 levels, with no timer and no lives. Play it at
-https://fuzzley.games/play/fuzz-flux/. It is still being built, so it may
-change.
+https://fuzzley.games/play/fuzz-flux/.
 
 It is an [Angular](https://angular.dev/) app on the Fuzzley Games shared
 libraries (`frontend/lib/`), built with [Vite](https://vite.dev/) and tested
