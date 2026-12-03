@@ -26,7 +26,12 @@ import { BARE } from "../../rules/look/look";
 import { lookOf } from "../../testing/looks";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
-import { fuzzballPoint, stageLayout } from "../../view/stage/stage_layout";
+import { ROOM_SIDE } from "../../view/art/room/plan";
+import {
+  ON_STAGE,
+  fuzzballPoint,
+  stageLayout,
+} from "../../view/stage/stage_layout";
 import type { StageLayout } from "../../view/stage/stage_view";
 import { ROOM_ART } from "../../view/art/room/room_art";
 import { HouseArtService } from "../pictures/house_art.service";
@@ -131,6 +136,16 @@ function placed({ x, y, width, height }: Area): Placed {
   return { left: px(x), top: px(y), width: px(width), height: px(height) };
 }
 
+/** Returns the point of the specs' stage, in CSS px, so far right of the fuzzball's middle, in its units, standing in the dressing room. */
+function besideFuzzball(across: number): readonly [number, number] {
+  const { css, fuzzball } = laidOut();
+  const perUnit = css.width / ROOM_SIDE;
+  return [
+    css.x + css.width / 2 + across * ON_STAGE.scale * perUnit,
+    css.y + css.height / 2 + fuzzball.standing.y * perUnit,
+  ];
+}
+
 /** Returns the fuzzball's button. */
 function fuzzball(): HTMLElement {
   return screen.getByRole("button", { name: "Fuzzball" });
@@ -186,6 +201,12 @@ describe("StageComponent", () => {
     expect(load).not.toHaveBeenCalled();
   });
 
+  it("takes no drop on the fuzzball until the canvas is measured", async () => {
+    const { stage } = await renderStage("unmeasured");
+
+    expect(stage.landsOnFuzzball(...besideFuzzball(0))).toBe(false);
+  });
+
   it("finds no point in the fuzzball's units until the canvas is measured", async () => {
     const { stage } = await renderStage("unmeasured");
 
@@ -205,6 +226,24 @@ describe("StageComponent", () => {
         fuzzballPoint(laidOut(), 88, 160, false),
       );
     });
+
+    it.each([
+      [3, true],
+      [0, false],
+    ] as const)(
+      "takes a drop beside its button on the fur, which reaches there charged to %s: %s",
+      async (charge, lands) => {
+        const { stage, host, game, settle } = await renderStage();
+        game.takeUp({ ...game.game(), look: lookOf({ charge }) });
+        await settle();
+        vi.spyOn(host, "getBoundingClientRect").mockReturnValue(
+          new DOMRect(12, 140, ROOM.width, ROOM.height),
+        );
+        const [x, y] = besideFuzzball(140);
+
+        expect(stage.landsOnFuzzball(x + 12, y + 140)).toBe(lands);
+      },
+    );
 
     it("finds a point of the page in the units of the fuzzball on its seat", async () => {
       const { stage, game, settle } = await renderStage();

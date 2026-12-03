@@ -1,0 +1,24 @@
+// The picture lifted lies on the page's window, whatever is under the
+// pointer taking the pointer's events, and stands a little larger than its
+// tile's, larger again over the fuzzball, and back to its tile's size as it
+// flies home. It stands where it is by `translate`, not `transform`, which
+// `scale` would scale as well, moving the picture off the pointer.
+.lifted {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transition: scale var(--fz-duration-fast) var(--fz-ease-standard);
+  scale: 1.1;
+
+  &[data-over] {
+    scale: 1.25;
+  }
+
+  &.home {
+    transition:
+      translate var(--home-ms) var(--fz-ease-standard),
+      scale var(--home-ms) var(--fz-ease-standard);
+    scale: 1;
+  }
+}

@@ -18,7 +18,7 @@
     />
     <app-stage class="on-stage" />
     <!-- The shelves: under the stage upright, beside it on its side. -->
-    <app-shelves class="shelves" [tileAt]="tileAt" />
+    <app-shelves class="shelves" [tileAt]="tileAt" [onFuzzball]="onFuzzball" />
   </div>
 </main>
 
@@ -48,3 +48,5 @@
 <app-settings [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
 <fz-confirm-dialog />
 <fz-bug-report-dialog [touch]="viewport.isTouchScreen()" />
+<!-- A tile's thing lifted to drag it onto the fuzzball, last, so it lies over the page. -->
+<app-lifted />

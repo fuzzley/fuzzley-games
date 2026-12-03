@@ -1,0 +1,10 @@
+@if (shown(); as lifted) {
+  <img
+    class="lifted"
+    alt=""
+    [src]="lifted.picture"
+    [class.home]="lifted.home"
+    [attr.data-over]="lifted.over"
+    [style]="lifted.style"
+  />
+}

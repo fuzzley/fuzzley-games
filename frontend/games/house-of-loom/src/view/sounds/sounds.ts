@@ -8,7 +8,7 @@ export const SOUND_NAMES = [
   "page",
   "undo",
   "restart",
-  // A tile lifted to drag it (C21), which nothing cues until the drag is built.
+  // A tile lifted to drag it (C21).
   "lift",
   "miss",
   "hat-on",
@@ -83,8 +83,8 @@ export const SOUND_NAMES = [
 /** A sound, such as "hat-on". */
 export type SoundName = (typeof SOUND_NAMES)[number];
 
-/** A sound a press of the page's own makes, beside the moment playing, as the design's act() cues it: a page of the shelf turned, or a button, such as Sound. */
-export type PressSound = Extract<SoundName, "page" | "button">;
+/** A sound a press of the page's own makes, beside the moment playing, as the design's act() cues it: a page of the shelf turned, a button, such as Sound, or a tile lifted to drag it (C21). */
+export type PressSound = Extract<SoundName, "page" | "button" | "lift">;
 
 /** The sounds that play while they are held, from a moment's cue to play them until its cue to stop, or the next moment: the charging that rises for as long as a finger stays on the fuzzball, with no ending of its own. */
 export const HELD_SOUNDS = ["charging"] as const satisfies readonly SoundName[];

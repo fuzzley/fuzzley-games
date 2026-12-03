@@ -12,12 +12,17 @@ import { decorOf } from "../../testing/rooms";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { DebugService } from "../debug/debug.service";
+import { LIFT_CSS_PX, TileDragService } from "../drag/tile_drag.service";
 import { HouseArtService } from "../pictures/house_art.service";
 import { GameService } from "../play/game.service";
 import { ViewKitService } from "../play/view_kit.service";
 import { NOTHING_HERE } from "../room/room_words";
 import { LOAD_VIEW_KIT } from "../tokens";
-import { type TileAt, ShelvesComponent } from "./shelves.component";
+import {
+  type OnFuzzball,
+  type TileAt,
+  ShelvesComponent,
+} from "./shelves.component";
 
 /** Describes the shelves rendered, and what a spec does with them. */
 interface RenderedShelves {
@@ -29,14 +34,18 @@ interface RenderedShelves {
 /** The room the specs lay the shelves out in, in CSS px: a phone's 4 tiles across, and room for 2 rows of them. */
 const ROOM = { width: 366, height: 240 } as const;
 
-/** Renders the shelves laid out in the specs' room, on a page painted in a dark palette, which their pictures are drawn in, the game in the dressing room with a look and a part open, the hats' with the plain fuzzball unless given. */
+/** Renders the shelves laid out in the specs' room, on a page painted in a dark palette, which their pictures are drawn in, the game in the dressing room with a look and a part open, the hats' with the plain fuzzball unless given, and where a tile lies on the stage and a drop lands on the fuzzball, where given. */
 async function renderShelves(
   game: Partial<Game> = {},
   tileAt?: TileAt,
+  onFuzzball?: OnFuzzball,
 ): Promise<RenderedShelves> {
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
   const { fixture } = await render(ShelvesComponent, {
-    inputs: tileAt === undefined ? {} : { tileAt },
+    inputs: {
+      ...(tileAt === undefined ? {} : { tileAt }),
+      ...(onFuzzball === undefined ? {} : { onFuzzball }),
+    },
   });
   const host = fixture.nativeElement as HTMLElement;
   resize(host, ROOM.width, ROOM.height);
@@ -73,6 +82,30 @@ function tiles(): HTMLElement[] {
 /** Returns a tile by its thing's name. */
 function tile(name: string | RegExp): HTMLElement {
   return within(screen.getByRole("grid")).getByRole("button", { name });
+}
+
+/** Lets the shelves' tiles show their pictures, once the view's parts arrive. */
+async function picturesShown(settle: () => Promise<void>): Promise<void> {
+  await TestBed.inject(ViewKitService).arrived;
+  await settle();
+}
+
+/** Presses a tile's picture with the mouse and moves it past a tap's wobble, which lifts it where it can be dragged. */
+function pressAndMove(name: string | RegExp): void {
+  const picture = within(tile(name)).getByRole("presentation");
+  fireEvent.pointerDown(picture, { pointerId: 1, button: 0 });
+  fireEvent.pointerMove(window, {
+    pointerId: 1,
+    clientX: LIFT_CSS_PX + 1,
+    clientY: 0,
+  });
+}
+
+/** Drags a tile by its picture with the mouse to a point of the page, and lets go there. */
+function dragTile(name: string | RegExp, toX: number, toY: number): void {
+  pressAndMove(name);
+  fireEvent.pointerMove(window, { pointerId: 1, clientX: toX, clientY: toY });
+  fireEvent.pointerUp(window, { pointerId: 1, clientX: toX, clientY: toY });
 }
 
 describe("ShelvesComponent", () => {
@@ -296,6 +329,89 @@ describe("ShelvesComponent", () => {
       { kind: "thing", id: "crown" },
       [-120, 340],
     );
+  });
+
+  describe("dragging a tile (C21)", () => {
+    it("puts its thing on, let go on the fuzzball, flying from where it was let go", async () => {
+      const tileAt = vi.fn<TileAt>(() => [-120, 340]);
+      const { game, settle } = await renderShelves({}, tileAt, () => true);
+      await picturesShown(settle);
+      const played = vi.spyOn(game, "play");
+
+      dragTile("Crown", 200, 50);
+
+      expect(tileAt).toHaveBeenCalledWith(200, 50);
+      expect(played).toHaveBeenCalledWith(
+        { kind: "thing", id: "crown" },
+        [-120, 340],
+      );
+    });
+
+    it("lifts the picture of a thing's tile in the dressing room", async () => {
+      const { settle } = await renderShelves({}, undefined, () => true);
+      await picturesShown(settle);
+
+      pressAndMove("Crown");
+
+      expect(TestBed.inject(TileDragService).lifted()?.picture).toBe(
+        within(tile("Crown")).getByRole("presentation").getAttribute("src"),
+      );
+    });
+
+    it("leaves the look as it was, let go anywhere else", async () => {
+      const { game, settle } = await renderShelves({}, undefined, () => false);
+      await picturesShown(settle);
+
+      dragTile("Crown", 200, 50);
+
+      expect(game.game().look).toEqual(lookOf({}));
+    });
+
+    it.each([
+      ["worn", wearing(lookOf({ hat: "crown" }), "hat"), "Crown"],
+      ["a gift to come", {}, /^Nightcap/],
+    ] as const)(
+      "lifts nothing from a tile %s, its tap its only answer",
+      async (_, game, name) => {
+        const { settle } = await renderShelves(game, undefined, () => true);
+        await picturesShown(settle);
+
+        pressAndMove(name);
+
+        expect(TestBed.inject(TileDragService).lifted()).toBeNull();
+      },
+    );
+
+    it("lifts nothing from a room's tile, a room's things standing in their spots", async () => {
+      const { settle } = await renderShelves(
+        { place: { kind: "room", room: "parlor", part: "rug" } },
+        undefined,
+        () => true,
+      );
+      await picturesShown(settle);
+      await vi.waitFor(() => {
+        expect(TestBed.inject(HouseArtService).art()).not.toBeNull();
+      });
+      await settle();
+
+      pressAndMove(/^Round rug/);
+
+      expect(TestBed.inject(TileDragService).lifted()).toBeNull();
+    });
+
+    it("has a finger drag a tile in the dressing room, rather than scroll the shelves", async () => {
+      const { host } = await renderShelves();
+
+      expect(host.style.getPropertyValue("--fz-shelf-tile-touch")).toBe("none");
+    });
+
+    it("leaves a finger on a room's tile to the browser", async () => {
+      const { host } = await renderShelves({
+        place: { kind: "room", room: "parlor", part: "rug" },
+      });
+
+      expect(host.style.getPropertyValue("--fz-shelf-tile-touch")).toBe("");
+    });
   });
 
   it("says what the open slot has on, and its styles", async () => {

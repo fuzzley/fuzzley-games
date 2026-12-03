@@ -2,8 +2,8 @@
 // as, at the design's feel, the stage's colors and the wardrobe's drawings
 // the scene draws it in, the felt's masks and the colors it is sewn and
 // padded in, the colors a granted wish's mark is drawn in, Liana's mark,
-// the shelves' tiles' pictures, the house card's, the album's looks', and
-// the picture the player takes.
+// the shelves' tiles' pictures, the house card's, the album's looks', the
+// picture the player takes, and where a tile dragged lands on the fuzzball.
 // The shell loads this file with import(), and takes it by type alone
 // elsewhere, so only a chunk of its own carries the moments' and the art's
 // code, as the art's module is the shelf's pictures' and the scene's.
@@ -44,6 +44,7 @@ import { momentOf } from "../../view/moment/moment_of";
 import { roomTileKey, roomTilePicture } from "../../view/house/room_tiles";
 import { PICTURE_SIDE, yourPicture } from "../../view/stage/picture";
 import { tileKey, tilePicture } from "../../view/tiles/tile_pictures";
+import { takesDrop } from "../../view/drag/drop";
 import { cssImageOf, imageOf } from "./image_of";
 
 /** Liana's mark in each mode as an image's address, written once, as the bar shows it. */
@@ -136,6 +137,7 @@ export const VIEW_KIT = {
   roomTileKey,
   stagePalette,
   stillMoment,
+  takesDrop,
   threadOf,
   tileImageOf,
   tileKey,

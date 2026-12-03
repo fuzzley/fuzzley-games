@@ -33,6 +33,7 @@ import { keepsOf } from "../../rules/visits/requests";
 import { visitInPlay } from "../../rules/visits/visits";
 import type { At } from "../../view/moment/moment";
 import { DebugService } from "../debug/debug.service";
+import { TileDragService } from "../drag/tile_drag.service";
 import { GameService } from "../play/game.service";
 import { StagePaletteService } from "../play/stage_palette.service";
 import { ViewKitService } from "../play/view_kit.service";
@@ -48,6 +49,21 @@ import { type ShelfWords, shelfWords } from "./shelf_words";
 
 /** Returns where a point on the page, as a pointer's client coordinates give it, lies in the fuzzball's units, or undefined where the stage can't say yet. */
 export type TileAt = (clientX: number, clientY: number) => At | undefined;
+
+/** Returns whether a point on the page, as a pointer's client coordinates give it, lands on the fuzzball, as a tile dragged there does. */
+export type OnFuzzball = (clientX: number, clientY: number) => boolean;
+
+/** Returns the picture of a tile of the dressing room's shelf a press went down on, whose thing a drag can put on, or null for a press elsewhere: on a room's tile, Nothing, a tile worn or one refused, as a gift to come or on a part kept is. */
+function draggedPicture(target: EventTarget | null): HTMLImageElement | null {
+  const tile =
+    target instanceof Element
+      ? target.closest('[role="grid"] button:not([aria-pressed="true"])')
+      : null;
+  if (tile === null || tile.getAttribute("aria-disabled") === "true") {
+    return null;
+  }
+  return tile.querySelector("img");
+}
 
 /** How tall the shelf's arrows and dots are under its tiles, in CSS px, kept for them whether they show or not. */
 const PAGER = 44;
@@ -105,13 +121,21 @@ function partOf(place: Place): Part {
  * flies from its tile, which `tileAt` places on the stage. A page turned
  * sounds through the game, and a tile pressed dips as far as the feel the
  * game plays at says.
+ *
+ * In the dressing room, a thing's tile can be dragged onto the fuzzball
+ * (C21), which `onFuzzball` says a point lands on: let go there, it plays
+ * the tile's tap, the thing flying from where it was let go. A finger
+ * dragging a tile drags it rather than scrolling the shelves.
  */
 @Component({
   selector: "app-shelves",
   imports: [IconComponent, ShelfComponent, SwatchesComponent],
   templateUrl: "./shelves.component.html",
   styleUrl: "./shelves.component.scss",
-  host: { "[style.--fz-shelf-press-dip]": "pressDip()" },
+  host: {
+    "[style.--fz-shelf-press-dip]": "pressDip()",
+    "[style.--fz-shelf-tile-touch]": "tileTouch()",
+  },
 })
 export class ShelvesComponent {
   private readonly game = inject(GameService);
@@ -126,6 +150,9 @@ export class ShelvesComponent {
   /** Places a point on the page on the stage, in the fuzzball's units, which a thing put on flies from. */
   readonly tileAt = input<TileAt>(() => undefined);
 
+  /** Says whether a point on the page lands on the fuzzball, as a tile dragged there does. */
+  readonly onFuzzball = input<OnFuzzball>(() => false);
+
   /** The room shown, with its spot whose shelf is open, or null while the player is in no room. */
   private readonly inRoom = computed(() => roomOf(this.game.game().place), {
     equal: (was, is) => was?.room === is?.room && was?.part === is?.part,
@@ -133,6 +160,11 @@ export class ShelvesComponent {
 
   /** Whether a room's tabs show, whose words are set a little smaller. */
   protected readonly decorating = computed(() => this.inRoom() !== null);
+
+  /** What a finger may do from a tile: in the dressing room, nothing of the browser's own, so it drags the tile, or the shelf's own where a room's tiles, which aren't dragged, show. */
+  protected readonly tileTouch = computed(() =>
+    this.decorating() ? null : "none",
+  );
 
   /** What the request in play keeps as it is, the same value from tap to tap until it changes. */
   private readonly keeps = computed(() =>
@@ -229,6 +261,9 @@ export class ShelvesComponent {
   /** The middle of the last button pressed in the shelf, on the page, which a thing put on flies from. */
   private pressedAt: readonly [x: number, y: number] | null = null;
 
+  /** Where a tile dragged onto the fuzzball was let go, on the page, which its thing flies from in place of the tile's middle, until its tap is played. */
+  private droppedAt: readonly [x: number, y: number] | null = null;
+
   constructor() {
     const element = this.host.nativeElement;
     // Heard on its way down, before the tile's own click emits its tap.
@@ -237,11 +272,28 @@ export class ShelvesComponent {
         event.target instanceof Element ? event.target.closest("button") : null;
       const box = button?.getBoundingClientRect();
       this.pressedAt =
-        box === undefined
+        this.droppedAt ??
+        (box === undefined
           ? null
-          : [box.left + box.width / 2, box.top + box.height / 2];
+          : [box.left + box.width / 2, box.top + box.height / 2]);
+      this.droppedAt = null;
     };
     element.addEventListener("click", notePress, { capture: true });
+    const drag = inject(TileDragService);
+    const beginDrag = (event: PointerEvent): void => {
+      if (this.decorating()) return;
+      const picture = draggedPicture(event.target);
+      if (picture === null) return;
+      drag.begin(event, picture, {
+        lands: (x, y) => this.onFuzzball()(x, y),
+        wear: (x, y) => {
+          this.droppedAt = [x, y];
+          picture.closest("button")?.click();
+          this.droppedAt = null;
+        },
+      });
+    };
+    element.addEventListener("pointerdown", beginDrag);
     const resized = new ResizeObserver(() => {
       this.measure();
     });
@@ -251,6 +303,7 @@ export class ShelvesComponent {
     inject(DestroyRef).onDestroy(() => {
       resized.disconnect();
       element.removeEventListener("click", notePress, { capture: true });
+      element.removeEventListener("pointerdown", beginDrag);
     });
   }
 

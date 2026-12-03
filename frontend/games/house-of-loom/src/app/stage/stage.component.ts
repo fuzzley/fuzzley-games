@@ -275,6 +275,26 @@ export class StageComponent {
     return fuzzballPoint(laid, clientX - left, clientY - top, seated);
   }
 
+  /**
+   * Returns whether a point on the page, as a pointer's client coordinates
+   * give it, lands on the fuzzball, as a tile dragged there does (C21): on
+   * its button, or on the fur drawn about it, which reaches past the
+   * button as its static charges; never before the canvas is measured or
+   * the view's parts have loaded.
+   */
+  landsOnFuzzball(clientX: number, clientY: number): boolean {
+    const laid = this.laidOut();
+    const kit = this.views.kit();
+    if (laid === null || kit === null) return false;
+    const { left, top } = this.host.nativeElement.getBoundingClientRect();
+    return kit.takesDrop(
+      laid,
+      clientX - left,
+      clientY - top,
+      this.game.game().look,
+    );
+  }
+
   /** Plays a spot's tap: its thing answers, where it does, and its shelf opens. */
   protected playSpot(spot: SpotId): void {
     this.game.play({ kind: "spot", spot });

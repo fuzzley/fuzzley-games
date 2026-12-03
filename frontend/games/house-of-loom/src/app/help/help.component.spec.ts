@@ -59,7 +59,8 @@ describe("HelpComponent", () => {
 
     expect(controls()).toEqual([
       " | Touch | Mouse | Keyboard",
-      "Put on or take off | Tap a thing | Click a thing | Space or Enter",
+      "Put on | Tap a thing, or drag it onto the fuzzball | Click a thing, or drag it onto the fuzzball | Space or Enter",
+      "Take off | Tap it again, or tap Nothing | Click it again, or click Nothing | Space or Enter",
       "Charge the fur | Hold the fuzzball | Hold the fuzzball | C",
       "Undo | Undo | Undo | Z",
       "Surprise me | Surprise me | Surprise me | S",

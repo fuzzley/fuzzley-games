@@ -14,6 +14,7 @@ import { AnnouncerComponent } from "@fz/ui/announcer";
 import { ConfirmDialogComponent } from "@fz/ui/confirm";
 import { looksOpening } from "./album/looks_opening";
 import { BarComponent } from "./bar/bar.component";
+import { LiftedComponent } from "./drag/lifted.component";
 import { helpOpening } from "./help/help_opening";
 import { houseOpening } from "./house/house_opening";
 import { FeltClothDirective } from "./panel/felt_cloth.directive";
@@ -24,7 +25,11 @@ import { SavedGameService } from "./play/saved_game.service";
 import { SettingsService } from "./play/settings.service";
 import { StagePaletteService } from "./play/stage_palette.service";
 import { SettingsComponent } from "./settings/settings.component";
-import { ShelvesComponent, type TileAt } from "./shelves/shelves.component";
+import {
+  type OnFuzzball,
+  ShelvesComponent,
+  type TileAt,
+} from "./shelves/shelves.component";
 import { StageComponent } from "./stage/stage.component";
 import { stageTapOf } from "./stage/stage_keys";
 import { visitCardsOpening } from "./visit/visit_cards_opening";
@@ -35,7 +40,9 @@ import { visitCardsOpening } from "./visit/visit_cards_opening";
  * Liana's mark and the game's name, beside what the page holds from the
  * start, the live region that says what happens, the question asked before
  * something is lost, and the Report a bug dialog. The stage's keys play
- * wherever the focus is in the room the game is played in.
+ * wherever the focus is in the room the game is played in. A tile's thing
+ * dragged onto the fuzzball (C21) is put on where the stage says it lands,
+ * its picture lifted over the page.
  *
  * How to play and the settings open as the bar asks, How to play a chunk
  * of its own loaded as it first opens (`helpOpening()`); the house card
@@ -56,6 +63,7 @@ import { visitCardsOpening } from "./visit/visit_cards_opening";
     BugReportDialogComponent,
     ConfirmDialogComponent,
     FeltClothDirective,
+    LiftedComponent,
     PanelComponent,
     PlayRoomDirective,
     SettingsComponent,
@@ -150,6 +158,10 @@ export class AppComponent {
   /** Places a tile of the shelves on the stage, which a thing put on flies from. */
   protected readonly tileAt: TileAt = (x, y) =>
     this.stage().fuzzballPointAt(x, y);
+
+  /** Says whether a tile of the shelves dragged to a point on the page lands on the fuzzball. */
+  protected readonly onFuzzball: OnFuzzball = (x, y) =>
+    this.stage().landsOnFuzzball(x, y);
 
   /** Plays the tap a key pressed in the room plays on the stage, in place of what else the key would do. */
   protected pressKey(event: KeyboardEvent): void {

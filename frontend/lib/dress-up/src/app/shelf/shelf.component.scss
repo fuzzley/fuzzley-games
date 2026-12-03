@@ -169,6 +169,10 @@
   font: inherit;
   cursor: pointer;
 
+  // What a finger may do from it, which a game that drags its tiles takes
+  // for itself.
+  touch-action: var(--fz-shelf-tile-touch, auto);
+
   &:hover {
     border-color: var(--fz-edge-3);
     background: var(--fz-wash-2);
