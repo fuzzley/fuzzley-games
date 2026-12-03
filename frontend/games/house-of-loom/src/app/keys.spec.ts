@@ -150,31 +150,38 @@ const CARDS: readonly (readonly [card: string, open: Opening])[] = [
 describe("the page's keys (C19)", () => {
   watchResizes();
 
-  it("take Tab from the fuzzball through the corners, the shelf's rows, the page's arrows, the bar and the top panel back to the fuzzball, a stop for each row", async () => {
-    await renderApp();
+  // Seventeen presses of Tab, in the first case to render the page, take
+  // about a second alone. On a machine busy with other suites, they have
+  // run past the 5 s a case is given.
+  it(
+    "take Tab from the fuzzball through the corners, the shelf's rows, the page's arrows, the bar and the top panel back to the fuzzball, a stop for each row",
+    { timeout: 15_000 },
+    async () => {
+      await renderApp();
 
-    const stops = await tabStops(17);
+      const stops = await tabStops(17);
 
-    expect(stops).toEqual([
-      "Undo",
-      "Surprise me",
-      "Restart",
-      "the tabs",
-      "the swatches",
-      "the tiles",
-      "Previous page",
-      "Next page",
-      "Fuzzley Games",
-      "Sound",
-      "House",
-      "How to play",
-      "Settings",
-      "the page's end",
-      "Looks",
-      "Picture",
-      "Fuzzball",
-    ]);
-  });
+      expect(stops).toEqual([
+        "Undo",
+        "Surprise me",
+        "Restart",
+        "the tabs",
+        "the swatches",
+        "the tiles",
+        "Previous page",
+        "Next page",
+        "Fuzzley Games",
+        "Sound",
+        "House",
+        "How to play",
+        "Settings",
+        "the page's end",
+        "Looks",
+        "Picture",
+        "Fuzzball",
+      ]);
+    },
+  );
 
   it.each(["the tabs", "the swatches", "the tiles"] as const)(
     "move along %s to the next with the arrow keys",
