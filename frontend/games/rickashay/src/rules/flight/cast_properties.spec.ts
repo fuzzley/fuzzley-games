@@ -1,6 +1,6 @@
 import { AIMS } from "@fz/brick-wall/rules/aims";
 import { COLUMNS, RADIUS } from "@fz/brick-wall/rules/field";
-import { createRandom } from "@fz/core/random";
+import { createRandom, drawFrom } from "@fz/core/random";
 import {
   castByScan,
   castOf,
@@ -40,7 +40,7 @@ function flightsOf(seed: number): readonly Flight[] {
       flownByCast(
         field,
         RADIUS + random() * (COLUMNS - 2 * RADIUS),
-        AIMS[Math.floor(random() * AIMS.length)]!,
+        drawFrom(AIMS, random),
         MOVES,
       ),
     ),

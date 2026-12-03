@@ -5,7 +5,7 @@
 // sector's last wave until wave 60, and holds there.
 
 import { lerp } from "@fz/core/math";
-import { createRandom, mixSeed } from "@fz/core/random";
+import { createRandom, drawFrom, mixSeed } from "@fz/core/random";
 import { PICKUP_IDS } from "../catalog/pickups";
 import type { Span } from "../tuning";
 import {
@@ -142,8 +142,7 @@ export function endlessWave(seed: number, number: number): Wave {
     boulders > 0 || laid > GATHERED_MOST ? SPREAD_FORMATIONS : FORMATIONS;
   return {
     rocks,
-    formation:
-      formations[Math.floor(random() * formations.length)] ?? "scatter",
+    formation: drawFrom(formations, random),
     pace: climbed(ENDLESS_PACE, past),
     waveKind: "stone",
     drops: ENDLESS.drops,

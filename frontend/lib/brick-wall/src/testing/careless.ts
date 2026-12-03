@@ -4,7 +4,7 @@
 // certificates are, so this is held as the rules are (eslint.config.js), to
 // their fence and their exact arithmetic.
 
-import { createRandom } from "@fz/core/random";
+import { createRandom, drawFrom } from "@fz/core/random";
 import { lowestNeededRow } from "../rules/wall";
 import type {
   Line,
@@ -92,7 +92,6 @@ function lookedAt<K extends string, T extends WallStart<K>, C>(
   start: T,
   random: () => number,
 ): Look<T, C> {
-  // A game's play gives one shot at least, so a draw always finds one.
-  const shot = shots[Math.floor(random() * shots.length)]!;
+  const shot = drawFrom(shots, random);
   return { shot, round: play.play(start, shot) };
 }

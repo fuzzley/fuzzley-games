@@ -14,13 +14,7 @@ import {
   type OnCake,
   PLAIN_CAKE,
 } from "../testing/made_up/cake";
-import {
-  type Draws,
-  type SlotsRoll,
-  drawFrom,
-  rollSlots,
-  rollSpots,
-} from "./surprise";
+import { type Draws, type SlotsRoll, rollSlots, rollSpots } from "./surprise";
 
 /** What the specs' player owns: neither the flag, the lace nor the heart. */
 const OWNED: readonly CakeThingId[] = [
@@ -309,15 +303,5 @@ describe("rollSpots", () => {
     const things = rollSpots(roll, drawsWithout("decorations"), dice.random);
 
     expect(things).toStrictEqual([]);
-  });
-});
-
-describe("drawFrom", () => {
-  it("draws the item as far along the list as the random's number says", () => {
-    expect(drawFrom(["a", "b", "c", "d"], diceOf(0.5).random)).toBe("c");
-  });
-
-  it("throws a RangeError for an empty list", () => {
-    expect(() => drawFrom([], diceOf(0.5).random)).toThrow(RangeError);
   });
 });

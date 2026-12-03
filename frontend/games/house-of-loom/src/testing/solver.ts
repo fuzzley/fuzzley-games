@@ -9,10 +9,9 @@
 // (tools/report-visits.mjs) loads it through Vite, so this is held as the
 // rules are (eslint.config.js), to their fence.
 
-import { createXorshift } from "@fz/core/random";
+import { createXorshift, drawFrom } from "@fz/core/random";
 import { itemAt } from "@fz/core/records";
 import { clearSlot, dyeOf } from "@fz/dress-up/rules/slots";
-import { drawFrom } from "@fz/dress-up/rules/surprise";
 import { MOST_STARS, type Wishes } from "@fz/dress-up/rules/wishes";
 import { type BackdropId, isBackdropId } from "../rules/catalog/backdrops";
 import { CHARGE_LEVELS } from "../rules/catalog/charges";

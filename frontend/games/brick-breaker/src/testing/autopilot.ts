@@ -1,6 +1,6 @@
 import { clamp } from "@fz/core/math";
-import { createRandom } from "@fz/core/random";
-import { isPlated } from "../rules/bricks/bricks";
+import { createRandom, drawFrom } from "@fz/core/random";
+import { type Brick, isPlated } from "../rules/bricks/bricks";
 import type { Falling } from "../rules/bricks/capsules";
 import { isNeeded } from "../rules/catalog/bricks";
 import { capsule } from "../rules/catalog/capsules";
@@ -288,8 +288,8 @@ function chooseAim(
   aim.cell = -1;
   if (random() >= AIM_AT_BRICK) return;
   const seen = field.bricks.filter(
-    (brick) =>
-      brick &&
+    (brick): brick is Brick =>
+      brick !== null &&
       !brick.broken &&
       isNeeded(brick.kind) &&
       !isPlated(brick) &&
@@ -299,7 +299,7 @@ function chooseAim(
       inSight(field.solid, landing, paddleLine(field), brick.cell),
   );
   if (seen.length > 0) {
-    aim.cell = seen[Math.floor(random() * seen.length)]?.cell ?? -1;
+    aim.cell = drawFrom(seen, random).cell;
   }
 }
 

@@ -62,11 +62,6 @@ export function between(
   return least + (most - least) * random();
 }
 
-/** Returns one of a list's entries, drawn evenly. */
-export function pick<T>(random: () => number, list: readonly [T, ...T[]]): T {
-  return list[Math.floor(random() * list.length)] ?? list[0];
-}
-
 /** Returns the point at an angle and a distance from a middle; a quarter turn points down, as a screen's y does. */
 export function polar(angle: number, reach: number, middle: Point): Point {
   return {

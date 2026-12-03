@@ -1,9 +1,10 @@
+import { drawFrom } from "@fz/core/random";
 import type { Point } from "@fz/phaser/shapes";
 import type { Place } from "../../rules/torus";
 import { TURN } from "../../rules/angles";
 import { CONSTELLATION } from "../art/pilot_art";
 import { CONSTELLATION_SIZE } from "../field/specks";
-import { between, pick } from "./globes";
+import { between } from "./globes";
 import {
   type Mark,
   SHORT_SIDE,
@@ -130,7 +131,7 @@ export function endless(site: Site, laid: Readonly<Place> | null): Scenery {
         rx: r,
         ry: r * between(strewn, 0.3, 0.5),
         turn: between(strewn, 0, 180) * DEGREE,
-        tint: pick(strewn, ["text", "violet", "blue"]),
+        tint: drawFrom(["text", "violet", "blue"], strewn),
         strength: between(strewn, 0.6, 1),
         small: true,
       };

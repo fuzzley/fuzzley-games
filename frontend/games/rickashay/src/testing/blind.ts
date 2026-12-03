@@ -12,7 +12,7 @@ import type { Aim } from "@fz/brick-wall/rules/aims";
 import { lowestNeededRow } from "@fz/brick-wall/rules/wall";
 import { CARELESS_ROUNDS } from "@fz/brick-wall/testing/careless";
 import type { Line, LinePlayed } from "@fz/brick-wall/testing/solver";
-import { createRandom } from "@fz/core/random";
+import { createRandom, drawFrom } from "@fz/core/random";
 import type { RoundPlay } from "./line_play";
 
 /** How many games the blind player plays a level on a depth its ceiling is held on. */
@@ -41,8 +41,7 @@ export function playBlind(play: RoundPlay, seed: number): PlayedBlind {
   let jumps = 0;
   let leastRow = Number.POSITIVE_INFINITY;
   for (let rounds = 1; rounds <= CARELESS_ROUNDS; rounds++) {
-    // A game's play gives one shot at least, so a draw always finds one.
-    const aim = shots[Math.floor(random() * shots.length)]!;
+    const aim = drawFrom(shots, random);
     const { outcome, next } = play.play(start, aim);
     line.push(aim);
     jumps += outcome.jumped ? 1 : 0;

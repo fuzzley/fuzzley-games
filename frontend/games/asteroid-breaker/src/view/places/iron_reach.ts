@@ -1,4 +1,5 @@
 import { lerp } from "@fz/core/math";
+import { drawFrom } from "@fz/core/random";
 import type { Point } from "@fz/phaser/shapes";
 import { TURN } from "../../rules/angles";
 import {
@@ -8,7 +9,6 @@ import {
   crater,
   globe,
   onRing,
-  pick,
   polar,
   rotated,
 } from "./globes";
@@ -209,7 +209,7 @@ export function ironReach(site: Site): Scenery {
   const filings = Math.round((FILINGS_PER_AREA * width * height) / 2880);
   for (let tries = 0; air.length < filings && tries < FILING_TRIES; tries++) {
     const reach =
-      pick(strewn, [0.95, 1.3, 1.7]) * S + between(strewn, -1.6, 1.6);
+      drawFrom([0.95, 1.3, 1.7], strewn) * S + between(strewn, -1.6, 1.6);
     const angle = between(strewn, 0, TURN);
     const at = polar(angle, reach, ring.middle);
     if (at.x < 0 || at.x > width || at.y < 0 || at.y > height) continue;

@@ -1,7 +1,7 @@
 // A random player's games: a deal of a level, and moves drawn at random
 // from those its board allows, played to the level's end.
 
-import { itemAt } from "@fz/core/records";
+import { drawFrom } from "@fz/core/random";
 import type { Game } from "../rules/board/board";
 import { deal } from "../rules/board/deal";
 import { onScreen } from "../rules/board/orientation";
@@ -38,7 +38,7 @@ export function randomGame(
     if (legal.length === 0) {
       break;
     }
-    const drawn = itemAt(legal, Math.floor(random() * legal.length));
+    const drawn = drawFrom(legal, random);
     const from = onScreen(game, drawn.from);
     const to = onScreen(game, drawn.to);
     const played = play(game, from, to, rules, wind);

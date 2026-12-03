@@ -1,6 +1,7 @@
+import { drawFrom } from "@fz/core/random";
 import type { Point } from "@fz/phaser/shapes";
 import { TURN } from "../../rules/angles";
-import { between, forked, pick } from "./globes";
+import { between, forked } from "./globes";
 import {
   type Bank,
   type Flicker,
@@ -160,7 +161,7 @@ export function storm(site: Site): Scenery {
         length: between(strewn, 9, 19),
         width: between(strewn, 0.06, 0.11),
         turn: (-13 + between(strewn, -2.5, 2.5)) * DEGREE,
-        tint: pick(strewn, ["text", "text", "crystal"]),
+        tint: drawFrom(["text", "text", "crystal"], strewn),
         strength: between(strewn, 0.5, 1),
       };
     },

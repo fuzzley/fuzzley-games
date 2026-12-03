@@ -1,5 +1,5 @@
 import { AIMS } from "@fz/brick-wall/rules/aims";
-import { createRandom } from "@fz/core/random";
+import { createRandom, drawFrom } from "@fz/core/random";
 import { SIM_TIMEOUT_MS, described } from "@fz/core/testing";
 import { levelOpenings, unflown } from "../../../testing/cast_reference";
 import { TRAIT_RULES } from "../../bricks/trait_rules";
@@ -20,11 +20,10 @@ describe("fly's time", { timeout: SIM_TIMEOUT_MS }, () => {
   it("is printed at its median and 99th percentile over the levels' openings at aims drawn from a seed", () => {
     const random = createRandom(2026);
     const starts = levelOpenings();
-    const shots = Array.from({ length: FLIGHTS }, () => {
-      const start = starts[Math.floor(random() * starts.length)];
-      const aim = Math.floor(random() * AIMS.length);
-      return start === undefined ? [] : [{ start, aim }];
-    }).flat();
+    const shots = Array.from({ length: FLIGHTS }, () => ({
+      start: drawFrom(starts, random),
+      aim: Math.floor(random() * AIMS.length),
+    }));
     const times: number[] = [];
     const firsts: number[] = [];
 

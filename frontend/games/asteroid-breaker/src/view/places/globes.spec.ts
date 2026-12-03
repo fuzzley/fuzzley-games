@@ -9,7 +9,6 @@ import {
   globe,
   lightOn,
   onRing,
-  pick,
   polar,
   rotated,
 } from "./globes";
@@ -63,15 +62,6 @@ describe("lightOn", () => {
 describe("between", () => {
   it("draws a number from a span", () => {
     expect([between(() => 0, 2, 4), between(() => 0.5, 2, 4)]).toEqual([2, 3]);
-  });
-});
-
-describe("pick", () => {
-  it("draws one of a list's entries", () => {
-    expect([
-      pick(() => 0, ["a", "b", "c"]),
-      pick(() => 0.99, ["a", "b", "c"]),
-    ]).toEqual(["a", "c"]);
   });
 });
 

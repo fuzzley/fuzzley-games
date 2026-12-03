@@ -3,6 +3,7 @@ import {
   createRandom,
   createXorshift,
   drawAt,
+  drawFrom,
   hashOf,
   hashShareOf,
   mixSeed,
@@ -222,6 +223,25 @@ describe("hashShareOf", () => {
 describe("randomSeed", () => {
   it("makes a whole number of 32 bits from the source given", () => {
     expect(randomSeed(() => 0.5)).toBe(-2147483648);
+  });
+});
+
+describe("drawFrom", () => {
+  it("draws the item as far along the list as the random's number says", () => {
+    expect(drawFrom(["a", "b", "c", "d"], () => 0.5)).toBe("c");
+  });
+
+  it("draws the first item and the last from the ends of the random's numbers", () => {
+    const list = ["a", "b", "c"];
+
+    expect([drawFrom(list, () => 0), drawFrom(list, () => 0.99)]).toEqual([
+      "a",
+      "c",
+    ]);
+  });
+
+  it("throws a RangeError for an empty list", () => {
+    expect(() => drawFrom([], () => 0.5)).toThrow(RangeError);
   });
 });
 

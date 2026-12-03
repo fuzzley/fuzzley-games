@@ -4,7 +4,7 @@
 // slots, things, places and dyes, so the library knows nothing of what is
 // worn or where.
 
-import { itemAt } from "@fz/core/records";
+import { drawFrom } from "@fz/core/random";
 import {
   type Catalog,
   type Dressable,
@@ -116,15 +116,6 @@ export function rollSpots<
   return roll.places
     .slice(0, count)
     .map((place) => ({ ...drawThing(things, draws, random), ...place }));
-}
-
-/**
- * Returns an item drawn from a list by the next number of a random.
- *
- * @throws {RangeError} For an empty list.
- */
-export function drawFrom<I>(items: readonly I[], random: () => number): I {
-  return itemAt(items, Math.floor(random() * items.length));
 }
 
 /** Returns the things owned of a slot, in the order handed. */

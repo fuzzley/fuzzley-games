@@ -1,3 +1,5 @@
+import { itemAt } from "./records";
+
 /**
  * Returns numbers from 0 up to 1, the same sequence for the same seed.
  *
@@ -136,6 +138,16 @@ export function hashShareOf(
 /** Returns a seed for a new deal. */
 export function randomSeed(random: () => number = Math.random): number {
   return Math.floor(random() * 2 ** 32) | 0;
+}
+
+/**
+ * Returns an item drawn from a list by the next number of a random, each as
+ * likely.
+ *
+ * @throws {RangeError} For an empty list.
+ */
+export function drawFrom<I>(items: readonly I[], random: () => number): I {
+  return itemAt(items, Math.floor(random() * items.length));
 }
 
 /** Returns a list's items in a random order. */

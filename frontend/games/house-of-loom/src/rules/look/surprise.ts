@@ -5,7 +5,8 @@
 // clingers are @fz/dress-up's rolls, each thing in its own dye or, by a
 // share, one drawn from the 12.
 
-import { drawFrom, rollSlots, rollSpots } from "@fz/dress-up/rules/surprise";
+import { drawFrom } from "@fz/core/random";
+import { rollSlots, rollSpots } from "@fz/dress-up/rules/surprise";
 import { isBackdropId } from "../catalog/backdrops";
 import { CHARGE_LEVELS } from "../catalog/charges";
 import { isCutId } from "../catalog/cuts";
