@@ -172,9 +172,12 @@
       <path d="M6.5 9.5V19a1 1 0 0 0 1 1h3v-5h3v5h3a1 1 0 0 0 1-1V9.5" />
     }
     @case ("house") {
-      <!-- Home's house with a chimney, so the two tell apart in one bar. -->
-      <path d="M3.5 11.5 12 4l8.5 7.5M15.5 7.1V4.5h2.5v4.8" />
-      <path d="M6 10v9.5h12V10M10.2 19.5v-5h3.6v5" />
+      <!--
+        A dollhouse: a roof over a house cut open, a floor across it and a
+        wall under that, so it shows rooms and never reads as Home.
+      -->
+      <path d="M2.5 11 12 3.5l9.5 7.5" />
+      <path d="M5 9.5v11h14v-11M5 15h14M12 15v5.5" />
     }
     @case ("link") {
       <path d="M10 13.5a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1" />
