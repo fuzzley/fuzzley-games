@@ -28,7 +28,6 @@ import { LOOKS_FAILED_WORDS, looksOpening } from "./looks_opening";
       >
         Looks
       </button>
-      <button type="button">Picture</button>
     </section>
     <button type="button">Crown</button>
     <ng-container #looksHost />
@@ -127,6 +126,24 @@ describe("looksOpening", () => {
     expect(looksDialogs()).toEqual([openLooks()]);
   });
 
+  it("opens the one it loaded at once, its button never busy", async () => {
+    const { settle } = await renderPage();
+    await userEvent.click(panelButton("Looks"));
+    await settle();
+    const looks = openLooks();
+    if (looks === null) throw new Error("Looks never opened.");
+    await userEvent.click(within(looks).getByRole("button", { name: "Close" }));
+    await settle();
+
+    fireEvent.click(panelButton("Looks"));
+    TestBed.tick();
+
+    expect({
+      busy: panelButton("Looks").getAttribute("aria-busy"),
+      open: openLooks(),
+    }).toEqual({ busy: null, open: looks });
+  });
+
   describe("on a slow connection", () => {
     it("shows the panel's Looks busy while it loads", async () => {
       await renderHeldLooks();
@@ -188,11 +205,22 @@ describe("looksOpening", () => {
       expect(openLooks()).not.toBeInTheDocument();
     });
 
+    it("drops the opening as the focus leaves the panel, as Your picture takes it", async () => {
+      const { looks, settle } = await renderHeldLooks();
+      await userEvent.click(panelButton("Looks"));
+
+      tile().focus();
+      looks.arrive();
+      await settle();
+
+      expect(openLooks()).not.toBeInTheDocument();
+    });
+
     it("keeps the opening at a press in the panel", async () => {
       const { looks, settle } = await renderHeldLooks();
       fireEvent.click(panelButton("Looks"));
 
-      fireEvent.pointerDown(panelButton("Picture"));
+      fireEvent.pointerDown(screen.getByRole("region", { name: "Panel" }));
       looks.arrive();
       await settle();
 

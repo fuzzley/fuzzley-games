@@ -35,6 +35,8 @@ import { HelpComponent } from "./help/help.component";
 import { LOAD_HELP } from "./help/load_help";
 import { HouseCardComponent } from "./house/house_card.component";
 import { LOAD_HOUSE_CARD } from "./house/load_house_card";
+import { LOAD_YOUR_PICTURE } from "./picture/load_your_picture";
+import { YourPictureComponent } from "./picture/your_picture.component";
 import { GameService } from "./play/game.service";
 import { SettingsService } from "./play/settings.service";
 import { LOAD_SETTINGS } from "./settings/load_settings";
@@ -373,6 +375,27 @@ describe("AppComponent", () => {
     expect(
       screen.queryByRole("dialog", { name: "Looks" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("drops Looks' opening at Picture while both load, so only Your picture opens", async () => {
+    const looks = heldLoad(LooksComponent);
+    const picture = heldLoad(YourPictureComponent);
+    const { settle } = await renderApp(
+      { provide: LOAD_LOOKS, useValue: looks.load },
+      { provide: LOAD_YOUR_PICTURE, useValue: picture.load },
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Looks" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Picture" }));
+    TestBed.tick();
+    looks.arrive();
+    picture.arrive();
+    await settle();
+
+    expect([
+      screen.queryByRole("dialog", { name: "Looks" }),
+      await screen.findByRole("dialog", { name: "Your picture" }),
+    ]).toEqual([null, expect.any(HTMLElement)]);
   });
 
   it("shows Your picture at the panel's Picture, once its flash is over", async () => {

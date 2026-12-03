@@ -106,6 +106,15 @@ describe("PanelComponent", () => {
     expect(game.lastPlayed()?.change).toEqual({ kind: "picture" });
   });
 
+  it("tells the page Picture was pressed", async () => {
+    const picturePressed = vi.fn();
+    await render(PanelComponent, { on: { picturePressed } });
+
+    await userEvent.click(screen.getByRole("button", { name: "Picture" }));
+
+    expect(picturePressed).toHaveBeenCalledOnce();
+  });
+
   describe("in a room", () => {
     /** Renders the panel with the player in the kitchen, under the house card where asked, and returns the game. */
     async function inTheKitchen(underCard = false): Promise<GameService> {

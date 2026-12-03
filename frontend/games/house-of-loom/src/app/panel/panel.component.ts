@@ -41,6 +41,9 @@ export class PanelComponent {
   /** Emits as Looks is pressed, for the page to open it. */
   readonly openLooks = output();
 
+  /** Emits as Picture is pressed, for the page to drop Looks' opening, so Looks never opens with Your picture. */
+  readonly picturePressed = output();
+
   /** What the panel says: where the player is, its name and the stage's line, and whether it offers Dress up. */
   protected readonly words = computed<PanelWords>(() => {
     const { place, look } = this.game.game();
@@ -59,9 +62,10 @@ export class PanelComponent {
     this.openLooks.emit();
   }
 
-  /** Takes a picture of the stage at rest. */
+  /** Takes a picture of the stage at rest, and tells the page Picture was pressed. */
   protected takePicture(): void {
     this.game.play({ kind: "picture" });
+    this.picturePressed.emit();
   }
 
   /** Says the visit is done, to be judged. */
