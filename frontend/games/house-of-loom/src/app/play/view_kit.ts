@@ -45,7 +45,7 @@ import { momentOf } from "../../view/moment/moment_of";
 import { roomTileKey, roomTilePicture } from "../../view/house/room_tiles";
 import { PICTURE_SIDE, yourPicture } from "../../view/stage/picture";
 import { tileKey, tilePicture } from "../../view/tiles/tile_pictures";
-import { takesDrop } from "../../view/drag/drop";
+import { fuzzballTapBox, takesDrop } from "../../view/drag/drop";
 
 /** Liana's mark in each mode as an image's address, written once, as the bar shows it. */
 const LIANA_MARKS = {
@@ -130,6 +130,7 @@ export const VIEW_KIT = {
   PICTURE,
   STAGE_ROLES,
   THING_ART,
+  fuzzballTapBox,
   lookImageOf,
   momentOf,
   movesNothing,

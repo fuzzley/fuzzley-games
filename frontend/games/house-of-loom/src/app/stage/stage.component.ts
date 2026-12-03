@@ -155,12 +155,22 @@ export class StageComponent {
   /** The id of the line that describes the fuzzball. */
   protected readonly hint = FUZZBALL_HINT;
 
-  /** The fuzzball's button: where it lies over the fuzzball, or nowhere before the canvas is measured, and the line that describes it: how to charge its fur in the dressing room, or what the room holds in a room. */
+  /**
+   * The fuzzball's button: where it lies over the fuzzball, grown to take
+   * in the fur drawn about it once the view's parts have loaded, or
+   * nowhere before the canvas is measured, and the line that describes it:
+   * how to charge its fur in the dressing room, or what the room holds in a
+   * room.
+   */
   protected readonly fuzzball = computed(() => {
     const laid = this.laidOut();
+    const kit = this.views.kit();
     const shown = this.roomShown();
+    const box =
+      laid &&
+      (kit?.fuzzballTapBox(laid, this.game.onStage().look) ?? laid.fuzzballBox);
     return {
-      style: laid && cssRectStyle(laid.fuzzballBox),
+      style: box && cssRectStyle(box),
       hint:
         shown === null
           ? "Hold to build static. Press Enter to change the static."

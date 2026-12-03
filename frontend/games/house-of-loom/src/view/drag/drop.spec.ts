@@ -2,7 +2,7 @@ import { viewport } from "@fz/phaser/testing/pure";
 import type { Look } from "../../rules/look/look";
 import { lookOf } from "../../testing/looks";
 import { ON_STAGE, stageLayout } from "../stage/stage_layout";
-import { furReach, takesDrop } from "./drop";
+import { furReach, fuzzballTapBox, takesDrop } from "./drop";
 
 /** A stage 400 CSS pixels a side, a unit to a pixel, the dressing room's. */
 const STAGE = stageLayout(viewport(400, 400), "dressingRoom");
@@ -76,5 +76,67 @@ describe("takesDrop", () => {
       lands(lookOf({ charge: 3, seat: "cushion" }), 0, -138, true),
       lands(lookOf({ charge: 3 }), 0, -138 - higher),
     ]).toEqual([true, false]);
+  });
+});
+
+describe("fuzzballTapBox", () => {
+  it("keeps the layout's box where the fur lies inside it, smooth fur at Sleek", () => {
+    expect(fuzzballTapBox(STAGE, lookOf({ cut: "smooth", charge: 0 }))).toEqual(
+      STAGE.fuzzballBox,
+    );
+  });
+
+  it("grows the box about a quarter across at Frizzy, round fur standing on end, either side", () => {
+    const box = fuzzballTapBox(STAGE, lookOf({ charge: 3 }));
+    const { x, width } = STAGE.fuzzballBox;
+
+    expect(box.width / width).toBeGreaterThan(1.2);
+    expect(box.width / width).toBeLessThan(1.3);
+    expect([box.x < x, box.x + box.width > x + width]).toEqual([true, true]);
+  });
+
+  it("takes in the fur at its tips, as far as a drop on it lands", () => {
+    const look = lookOf({ charge: 3 });
+    const box = fuzzballTapBox(STAGE, look);
+    const [, middle] = fromMiddle(0, 0);
+    const right = box.x + box.width;
+
+    expect([
+      takesDrop(STAGE, right - 1, middle, look),
+      takesDrop(STAGE, right + 4, middle, look),
+    ]).toEqual([true, false]);
+  });
+
+  it("takes a drop on the button's corner at Frizzy, past the fur's reach that way, as a tap there lands", () => {
+    const look = lookOf({ charge: 3 });
+    const box = fuzzballTapBox(STAGE, look);
+
+    expect(takesDrop(STAGE, box.x + 1, box.y + 1, look)).toBe(true);
+  });
+
+  it("grows it up for a mohawk standing straight up, and not across", () => {
+    const box = fuzzballTapBox(STAGE, lookOf({ cut: "mohawk", charge: 1 }));
+
+    expect([
+      box.y < STAGE.fuzzballBox.y,
+      box.x === STAGE.fuzzballBox.x,
+    ]).toEqual([true, true]);
+  });
+
+  it("leaves out the fur a hat presses flat, under the hat, which the layout's box takes in", () => {
+    const bare = fuzzballTapBox(STAGE, lookOf({ charge: 3 }));
+    const hatted = fuzzballTapBox(STAGE, lookOf({ charge: 3, hat: "beanie" }));
+
+    expect([hatted.y, hatted.width]).toEqual([STAGE.fuzzballBox.y, bare.width]);
+  });
+
+  it("grows it about a fuzzball on its seat, which stands higher", () => {
+    const standing = fuzzballTapBox(STAGE, lookOf({ charge: 3 }));
+    const seated = fuzzballTapBox(
+      STAGE,
+      lookOf({ charge: 3, seat: "cushion" }),
+    );
+
+    expect(seated.y).toBeLessThan(standing.y);
   });
 });

@@ -34,8 +34,9 @@ import {
 } from "../../view/stage/stage_layout";
 import type { StageLayout } from "../../view/stage/stage_view";
 import { ROOM_ART } from "../../view/art/room/room_art";
+import { fuzzballTapBox } from "../../view/drag/drop";
 import { HouseArtService } from "../pictures/house_art.service";
-import { LOAD_HOUSE_ART } from "../tokens";
+import { LOAD_HOUSE_ART, LOAD_VIEW_KIT } from "../tokens";
 import { GameService } from "../play/game.service";
 import { ViewKitService } from "../play/view_kit.service";
 import { StageComponent } from "./stage.component";
@@ -134,6 +135,19 @@ function placeOf(element: HTMLElement): Placed {
 function placed({ x, y, width, height }: Area): Placed {
   const px = (value: number): string => `${String(value)}px`;
   return { left: px(x), top: px(y), width: px(width), height: px(height) };
+}
+
+/** Returns an element's place and size as its style writes them, in CSS pixels. */
+function boxOf(element: HTMLElement): number[] {
+  const { left, top, width, height } = placeOf(element);
+  return [left, top, width, height].map(Number.parseFloat);
+}
+
+/** Matches an area's place and size, as {@link boxOf} reads them, to a hundredth of a pixel, as a style keeps them to a thousandth. */
+function near({ x, y, width, height }: Area): unknown[] {
+  return [x, y, width, height].map((value): unknown =>
+    expect.closeTo(value, 2),
+  );
 }
 
 /** Returns the point of the specs' stage, in CSS px, so far right of the fuzzball's middle, in its units, standing in the dressing room. */
@@ -304,9 +318,40 @@ describe("StageComponent", () => {
     });
 
     it("lays the fuzzball's button over the fuzzball", async () => {
-      await renderStage();
+      const { game } = await renderStage();
 
-      expect(placeOf(fuzzball())).toEqual(placed(laidOut().fuzzballBox));
+      expect(boxOf(fuzzball())).toEqual(
+        near(fuzzballTapBox(laidOut(), game.game().look)),
+      );
+    });
+
+    it("lays the fuzzball's button on the layout's box until the view's parts arrive", async () => {
+      const { fixture } = await render(StageComponent, {
+        providers: [
+          provideFakePhaserCanvas(),
+          {
+            provide: LOAD_VIEW_KIT,
+            useValue: () => new Promise<never>(() => undefined),
+          },
+        ],
+      });
+
+      resize(fixture.nativeElement as HTMLElement, ROOM.width, ROOM.height);
+      await fixture.whenStable();
+
+      expect(boxOf(fuzzball())).toEqual(near(laidOut().fuzzballBox));
+    });
+
+    it("grows the fuzzball's button over the fur as it stands on end at Frizzy, so a tap on the outer fur lands", async () => {
+      const { game, settle } = await renderStage();
+      const frizzy = lookOf({ charge: 3 });
+
+      game.takeUp({ ...game.game(), look: frizzy });
+      await settle();
+
+      expect(boxOf(fuzzball())).toEqual(
+        near(fuzzballTapBox(laidOut(), frizzy)),
+      );
     });
 
     it.each([

@@ -1,13 +1,15 @@
-// Where a tile dragged onto the stage lands on the fuzzball (C21): the
-// whole fuzzball takes the drop, as the design has it, so a drop lands on
-// the fuzzball's button or anywhere on the fur drawn about it, which at
-// Frizzy reaches about a quarter past the button.
+// Where a tap or a tile dragged onto the stage lands on the fuzzball
+// (C21): the whole fuzzball takes the drop, as the design has it, so a
+// drop lands on the fuzzball's button, which grows to take in the fur that
+// at Frizzy reaches about a quarter past the layout's box, so a tap there
+// lands too, or anywhere else on the fur.
 
 import type { Area } from "@fz/phaser/shapes";
 import type { CutId } from "../../rules/catalog/cuts";
 import type { Look } from "../../rules/look/look";
-import { type Tuft, furOf, tuftPath } from "../art/doll";
-import { fuzzballPoint } from "../stage/stage_layout";
+import { type Tuft, furOf, pressedBy, tuftPath } from "../art/doll";
+import { hatPress } from "../stage/fur_art";
+import { fuzzballCssPoint, fuzzballPoint } from "../stage/stage_layout";
 import type { StageLayout } from "../stage/stage_view";
 
 /** How far either side of a tuft's farthest point a point is taken as lying toward it, in degrees: a little more than the gap between a cut's round tufts. */
@@ -75,10 +77,47 @@ function inArea(
 }
 
 /**
+ * Returns the box the fuzzball's button covers for a look, in CSS pixels
+ * from the stage's canvas's corner: the layout's, grown to take in the fur
+ * drawn about the fuzzball, which reaches past it as its static charges,
+ * read off each tuft's farthest point at rest, standing or seated. A tuft
+ * a hat presses flat lies under the hat and is left out, so the button
+ * keeps to the fur the stage shows.
+ */
+export function fuzzballTapBox(layout: StageLayout, look: Look): Area {
+  const { tufts, radius } = furOf(look.cut, look.charge);
+  const press = hatPress(look, false);
+  let [left, top, right, bottom] = [-radius, -radius, radius, radius];
+  for (const tuft of tufts) {
+    if (press !== undefined && pressedBy(tuft, [press]) !== tuft) continue;
+    const { reach, angle } = reachOf(tuft, radius);
+    const turn = (angle * Math.PI) / 180;
+    const [x, y] = [reach * Math.sin(turn), -reach * Math.cos(turn)];
+    [left, top] = [Math.min(left, x), Math.min(top, y)];
+    [right, bottom] = [Math.max(right, x), Math.max(bottom, y)];
+  }
+  const seated = look.seat !== undefined;
+  const [furLeft, furTop] = fuzzballCssPoint(layout, [left, top], seated);
+  const [furRight, furBottom] = fuzzballCssPoint(
+    layout,
+    [right, bottom],
+    seated,
+  );
+  const { x, y, width, height } = layout.fuzzballBox;
+  const [boxLeft, boxTop] = [Math.min(x, furLeft), Math.min(y, furTop)];
+  return {
+    x: boxLeft,
+    y: boxTop,
+    width: Math.max(x + width, furRight) - boxLeft,
+    height: Math.max(y + height, furBottom) - boxTop,
+  };
+}
+
+/**
  * Returns whether a thing dropped at a point of the stage, in CSS pixels
  * from the stage's canvas's corner, lands on the fuzzball a look dresses:
- * on its button, or on the fur drawn about it, which reaches past the
- * button as its static charges.
+ * on its button, as a tap does, or on the fur drawn about it, which reaches
+ * past the button's corners as its static charges.
  */
 export function takesDrop(
   layout: StageLayout,
@@ -86,7 +125,7 @@ export function takesDrop(
   cssY: number,
   look: Look,
 ): boolean {
-  if (inArea(layout.fuzzballBox, cssX, cssY)) return true;
+  if (inArea(fuzzballTapBox(layout, look), cssX, cssY)) return true;
   const [x, y] = fuzzballPoint(layout, cssX, cssY, look.seat !== undefined);
   return Math.hypot(x, y) <= furReach(look.cut, look.charge, angleOf(x, y));
 }

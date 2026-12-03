@@ -46,7 +46,7 @@ const CORNER_GAP_CSS_PX = 12;
 /** The least side a button's tap box is grown to, in CSS pixels: a finger's tap, as @fz/style's `--fz-tap-target` is. */
 export const FINGER_CSS_PX = 44;
 
-/** The box a tap on the fuzzball lands in on each place's stage, in the stage's units from its middle. */
+/** The least box a tap on the fuzzball lands in on each place's stage, in the stage's units from its middle, which the view's `fuzzballTapBox()` grows over its fur. */
 const FUZZBALL_BOXES = {
   dressingRoom: { x: -96, y: -56, width: 192, height: 192 },
   room: { x: -60, y: 52, width: 120, height: 120 },
@@ -125,6 +125,21 @@ export function fuzzballPoint(
   return [
     ((cssX - css.x - css.width / 2) / perUnit - placing.x) / placing.scale,
     ((cssY - css.y - css.height / 2) / perUnit - placing.y) / placing.scale,
+  ];
+}
+
+/** Returns where a point in the fuzzball's units lies on the canvas, in CSS pixels, standing or seated: as `fuzzballPoint()` turns back. */
+export function fuzzballCssPoint(
+  layout: StageLayout,
+  [x, y]: At,
+  seated: boolean,
+): At {
+  const { css, fuzzball } = layout;
+  const perUnit = css.width / ROOM_SIDE;
+  const placing = seated ? fuzzball.seated : fuzzball.standing;
+  return [
+    css.x + css.width / 2 + (placing.x + x * placing.scale) * perUnit,
+    css.y + css.height / 2 + (placing.y + y * placing.scale) * perUnit,
   ];
 }
 

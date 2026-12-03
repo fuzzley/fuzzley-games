@@ -12,6 +12,7 @@ import {
   ON_STAGE,
   type StagePlace,
   fuzzballGround,
+  fuzzballCssPoint,
   fuzzballPoint,
   placeOf,
   stageLayout,
@@ -410,6 +411,21 @@ describe("fuzzballPoint", () => {
     expect(x).toBeCloseTo(0, 9);
     expect(y).toBeCloseTo(0, 9);
   });
+});
+
+describe("fuzzballCssPoint", () => {
+  it.each([false, true])(
+    "turns a point in the fuzzball's units back to where fuzzballPoint() found it, seated: %s",
+    (seated) => {
+      const layout = phoneMock(2, "dressingRoom");
+      const found = fuzzballPoint(layout, 301, 770, seated);
+
+      const [x, y] = fuzzballCssPoint(layout, found, seated);
+
+      expect(x).toBeCloseTo(301, 9);
+      expect(y).toBeCloseTo(770, 9);
+    },
+  );
 });
 
 /** Returns a corner button with its middle at a place, drawn at a radius, a tap landing 22 CSS pixels round its middle, or as far as its radius where it is drawn larger. */

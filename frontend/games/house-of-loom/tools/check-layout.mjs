@@ -39,10 +39,10 @@
  * the smallest phone; and a guest staying in the guest room (`IN_GUEST`),
  * each spot's button on the stage and Done whole on the top panel over its
  * 3 wishes. At a desk's height, a phone's and a phone's on its side, it
- * checks Looks over 24 looks kept (`ALBUM_FULL`), Looks pressed, and Your
- * picture of the dressed fuzzball, Picture pressed with Less motion on:
- * each card whole in the window, scrolling inside itself where what it
- * holds runs taller.
+ * checks Looks over 24 looks kept (`ALBUM_FULL`, its fuzzball at Frizzy),
+ * Looks pressed, and Your picture of the dressed fuzzball, Picture pressed
+ * with Less motion on: each card whole in the window, scrolling inside
+ * itself where what it holds runs taller.
  *
  * It prints what is wrong and fails, or says the layout holds.
  */

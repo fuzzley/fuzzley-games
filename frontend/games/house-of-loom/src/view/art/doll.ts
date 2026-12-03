@@ -320,7 +320,7 @@ function inSpan(a: number, from: number, to: number): boolean {
 }
 
 /** Returns a tuft pressed flat by what is worn over the spans of the edge it lies in, a dot as it is. */
-function pressedBy(tuft: Tuft, pressed: readonly Press[]): Tuft {
+export function pressedBy(tuft: Tuft, pressed: readonly Press[]): Tuft {
   let len = tuft.len;
   for (const [from, to, share] of pressed) {
     if (tuft.kind === "dot" || !inSpan(tuft.a, from, to)) continue;

@@ -211,7 +211,7 @@ describe("IN_GUEST", () => {
 });
 
 describe("ALBUM_FULL", () => {
-  it("keeps all the album keeps, a fuzzball wearing nothing, its fur flat, on the plain backdrop in the dressing room, on the hats' shelf", () => {
+  it("keeps all the album keeps, a fuzzball wearing nothing, its fur at Frizzy as the last roll left it, on the plain backdrop in the dressing room, on the hats' shelf", () => {
     const stored = storedGame(keptGame, ALBUM_FULL);
     const { place, look } = takenUp(ALBUM_FULL);
 
@@ -227,7 +227,7 @@ describe("ALBUM_FULL", () => {
       place: { kind: "dressingRoom", part: "hat" },
       worn: [undefined, undefined, undefined, undefined, undefined],
       clingers: [],
-      charge: 1,
+      charge: 3,
       backdrop: "plain",
     });
   });

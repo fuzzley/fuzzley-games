@@ -195,11 +195,11 @@ export const IN_GUEST = /** @type {const} */ ({
  * A game in the dressing room with 24 looks kept, all the album keeps,
  * each a look Surprise me rolled from what the first 12 requests' gifts
  * own, kept with Keep this look, so Looks shows 8 rows of pictures under
- * Keep this look and scrolls inside itself. Restart, the fur's charge as
- * a game begins and the plain backdrop then leave the last fuzzball rolled
- * wearing nothing on the stage, its fur no fuller than a new game's, so
- * the layout check finds the fur alone under its button, on the hats'
- * shelf.
+ * Keep this look and scrolls inside itself. Restart and the plain backdrop
+ * then leave the last fuzzball rolled wearing nothing on the stage, its
+ * fur at Frizzy as the roll left it, standing on end, so the layout check
+ * finds the fur alone under its button, which grows to take it in, on the
+ * hats' shelf.
  */
 export const ALBUM_FULL = /** @type {const} */ ({
   granted: 12,
@@ -209,8 +209,6 @@ export const ALBUM_FULL = /** @type {const} */ ({
       () => /** @type {const} */ ([{ kind: "surprise" }, { kind: "keep" }]),
     ).flat(),
     { kind: "restart" },
-    { kind: "shelf", part: "charge" },
-    { kind: "charge", id: 1 },
     { kind: "shelf", part: "backdrop" },
     { kind: "backdrop", id: "plain" },
     { kind: "shelf", part: "hat" },

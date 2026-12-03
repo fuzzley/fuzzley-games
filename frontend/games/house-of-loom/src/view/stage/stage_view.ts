@@ -72,7 +72,7 @@ export interface StageLayout {
   readonly roundingCss: number;
   /** Where the fuzzball's middle stands, in the stage's units from its middle, unlike the boxes after it. */
   readonly fuzzball: FuzzballPlacing;
-  /** The box a tap on the fuzzball lands in, in CSS pixels. */
+  /** The least box a tap on the fuzzball lands in, in CSS pixels, which the view's `fuzzballTapBox()` grows over its fur. */
   readonly fuzzballBox: Area;
   /** The box of each of a room's spots, in CSS pixels, or none on the dressing room's stage. */
   readonly spots: Readonly<Record<SpotId, Area>> | undefined;
