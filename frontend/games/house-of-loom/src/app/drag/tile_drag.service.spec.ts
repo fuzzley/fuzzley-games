@@ -306,6 +306,58 @@ describe("TileDragService", () => {
     );
   });
 
+  it("drops no click before the pointer lets go, once the player has looked away from the page", async () => {
+    const tile = await tileOnPage();
+    const clicked = vi.fn();
+    tile.button.addEventListener("click", clicked);
+    lift(tile);
+    fireEvent.blur(window);
+
+    fireEvent.click(tile.button, { detail: 1 });
+
+    expect(clicked).toHaveBeenCalledOnce();
+  });
+
+  it("drops the click after the pointer lets go, once the player has looked away from the page", async () => {
+    const tile = await tileOnPage();
+    const clicked = vi.fn();
+    tile.button.addEventListener("click", clicked);
+    lift(tile);
+    fireEvent.blur(window);
+
+    letGoAt(0);
+    fireEvent.click(tile.button, { detail: 1 });
+
+    expect(clicked).not.toHaveBeenCalled();
+  });
+
+  it("leaves a tap's click alone, once the player has looked away from a drag and pressed again", async () => {
+    const tile = await tileOnPage();
+    const clicked = vi.fn();
+    tile.button.addEventListener("click", clicked);
+    lift(tile);
+    fireEvent.blur(window);
+    press(tile);
+
+    letGoAt(0);
+    fireEvent.click(tile.button, { detail: 1 });
+
+    expect(clicked).toHaveBeenCalledOnce();
+  });
+
+  it("drops no click after another pointer lets go, once the player has looked away from the page", async () => {
+    const tile = await tileOnPage();
+    const clicked = vi.fn();
+    tile.button.addEventListener("click", clicked);
+    lift(tile);
+    fireEvent.blur(window);
+
+    fireEvent.pointerUp(window, { pointerId: FINGER + 1 });
+    fireEvent.click(tile.button, { detail: 1 });
+
+    expect(clicked).toHaveBeenCalledOnce();
+  });
+
   it("lets go of a press as the mouse moves with its button up, its letting go unheard, flying the picture home and dropping no click", async () => {
     const tile = await tileOnPage();
     const clicked = vi.fn();

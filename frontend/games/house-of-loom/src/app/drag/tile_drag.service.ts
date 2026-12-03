@@ -123,10 +123,12 @@ export class TileDragService {
       },
       { signal: gone },
     );
+    // A page that has lost the focus may hear neither the letting go nor
+    // its click, so only a click after the letting go is dropped.
     view?.addEventListener(
       "blur",
       () => {
-        this.end(press, null);
+        this.end(press, null, "later");
       },
       { signal: gone },
     );
@@ -188,13 +190,14 @@ export class TileDragService {
 
   /**
    * Ends the press, let go at a point of the page, or taken away, and drops
-   * the click a drag ends in, unless its letting go went unheard, when no
-   * click follows it.
+   * the click a drag ends in: the next where its letting go was heard, the
+   * one after it where it is still to come, as when the page looked away,
+   * and none where it went unheard, when no click follows it.
    */
   private end(
     press: Press,
     at: readonly [x: number, y: number] | null,
-    letGo: "heard" | "unheard" = "heard",
+    letGo: "heard" | "later" | "unheard" = "heard",
   ): void {
     this.press = null;
     this.listening?.abort();
@@ -208,9 +211,12 @@ export class TileDragService {
     }
     this.dropping?.abort();
     this.dropping =
-      letGo === "heard"
-        ? dropNextClick(press.picture.ownerDocument.defaultView)
-        : null;
+      letGo === "unheard"
+        ? null
+        : dropNextClick(
+            press.picture.ownerDocument.defaultView,
+            letGo === "later" ? press.pointerId : null,
+          );
   }
 
   /** Flies the picture lifted home to the tile it was lifted from, at once with Less motion. */
@@ -247,28 +253,46 @@ export class TileDragService {
  * or their nearest common parent, or a finger's that moved no further than
  * the browser's slop for a tap, which may come a while after the touch
  * ends. Heard first, on its way down, until it comes or the next press
- * begins, and returns what takes its listeners away. A click from the
- * keys, or one the page makes itself, counts no press and passes.
+ * begins, and returns what takes its listeners away. Where a pointer's
+ * letting go is still to come, only a click after it is dropped. A click
+ * from the keys, or one the page makes itself, counts no press and passes.
  */
-function dropNextClick(view: Window | null): AbortController | null {
+function dropNextClick(
+  view: Window | null,
+  awaitedPointerId: number | null,
+): AbortController | null {
   if (view === null) return null;
   const dropped = new AbortController();
-  view.addEventListener(
-    "click",
-    (click) => {
-      if (click.detail === 0) return;
-      click.stopImmediatePropagation();
-      click.preventDefault();
-      dropped.abort();
-    },
-    { capture: true, signal: dropped.signal },
-  );
+  const { signal } = dropped;
+  const dropClick = (): void => {
+    view.addEventListener(
+      "click",
+      (click) => {
+        if (click.detail === 0) return;
+        click.stopImmediatePropagation();
+        click.preventDefault();
+        dropped.abort();
+      },
+      { capture: true, signal },
+    );
+  };
+  if (awaitedPointerId === null) {
+    dropClick();
+  } else {
+    view.addEventListener(
+      "pointerup",
+      ({ pointerId }) => {
+        if (pointerId === awaitedPointerId) dropClick();
+      },
+      { capture: true, signal },
+    );
+  }
   view.addEventListener(
     "pointerdown",
     () => {
       dropped.abort();
     },
-    { capture: true, signal: dropped.signal },
+    { capture: true, signal },
   );
   return dropped;
 }
