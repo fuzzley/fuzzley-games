@@ -25,11 +25,12 @@
 <app-bar
   [soundOn]="settings.sound()"
   [helpLoading]="help.loading()"
+  [settingsLoading]="settingsCard.loading()"
   [houseLoading]="houseLoading()"
   (toggleSound)="toggleSound()"
   (openHouse)="openHouse()"
-  (openHelp)="help.ask()"
-  (openSettings)="settingsOpen.set(true)"
+  (openHelp)="openHelp()"
+  (openSettings)="openSettings()"
 />
 
 <!-- In the page from the start, so a screen reader is listening to it. -->
@@ -37,6 +38,8 @@
 
 <!-- How to play, a chunk of its own, put here as it first opens. -->
 <ng-container #helpHost />
+<!-- The settings and the Report a bug dialog, a chunk of their own, put here as Settings first opens. -->
+<ng-container #settingsHost />
 <!-- The house card, a chunk of its own, put here as the player first comes to it. -->
 <ng-container #houseHost />
 <!-- The visits' cards, a chunk of their own, put here as the player first nears a visit. -->
@@ -45,8 +48,6 @@
 <ng-container #looksHost />
 <!-- Your picture, a chunk of its own, put here as the first picture is taken. -->
 <ng-container #pictureHost />
-<app-settings [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
 <fz-confirm-dialog />
-<fz-bug-report-dialog [touch]="viewport.isTouchScreen()" />
 <!-- A tile's thing lifted to drag it onto the fuzzball, last, so it lies over the page. -->
 <app-lifted />

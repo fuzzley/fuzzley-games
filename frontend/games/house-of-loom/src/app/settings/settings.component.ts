@@ -11,9 +11,11 @@ import {
   untracked,
   viewChild,
 } from "@angular/core";
+import { BugReportDialogComponent } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
 import { LessMotionSettingComponent } from "@fz/game-ui/motion";
 import { SettingsDrawerComponent } from "@fz/game-ui/settings_drawer";
+import { GameViewportService } from "@fz/game-ui/viewport";
 import { AnnouncerComponent, AnnouncerService } from "@fz/ui/announcer";
 import { type ConfirmRequest, ConfirmService } from "@fz/ui/confirm";
 import { onDemand } from "@fz/ui/on_demand";
@@ -39,7 +41,9 @@ const NEW_GAME_QUESTION: ConfirmRequest = {
  * Report a bug and the build's line): Less motion, the sound and the
  * palette, each taken at once and kept for the next visit; and New game,
  * which asks first, and on a yes starts again with nothing kept and
- * closes the drawer.
+ * closes the drawer. Beside the drawer stands the Report a bug dialog,
+ * which the drawer's Report a bug opens, so the two load together, as
+ * Settings first opens (`settingsOpening()`).
  *
  * Where `DEBUG_MENU` offers it, the debug menu (`<app-debug-menu>`) stands
  * below them, loaded once the drawer is first drawn (`onDemand()`), so a
@@ -51,6 +55,7 @@ const NEW_GAME_QUESTION: ConfirmRequest = {
   selector: "app-settings",
   imports: [
     AnnouncerComponent,
+    BugReportDialogComponent,
     LessMotionSettingComponent,
     SettingsDrawerComponent,
     ThemePickerComponent,
@@ -60,6 +65,7 @@ const NEW_GAME_QUESTION: ConfirmRequest = {
 })
 export class SettingsComponent {
   protected readonly store = inject(SettingsService);
+  protected readonly viewport = inject(GameViewportService);
   private readonly game = inject(GameService);
   private readonly confirm = inject(ConfirmService);
   private readonly announcer = inject(AnnouncerService);

@@ -55,6 +55,7 @@
     <fz-bar-overflow
       fzBarActions
       [items]="overflowItems()"
+      [busy]="settingsLoading()"
       (choose)="openSettings.emit()"
     />
   } @else {
@@ -63,6 +64,7 @@
       type="button"
       class="fz-button fz-button-secondary fz-button-circle action settings"
       title="Settings"
+      [attr.aria-busy]="settingsLoading() || null"
       (click)="openSettings.emit()"
     >
       <fz-icon name="settings" />

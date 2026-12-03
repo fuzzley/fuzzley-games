@@ -1,19 +1,20 @@
 import type { Provider } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { BugReportService } from "@fz/game-ui/bug_report";
 import {
   installCompressionStreams,
   installFakeViewport,
+  openBarMenu,
   provideReportPicture,
 } from "@fz/game-ui/testing";
 import { LESS_MOTION_ATTRIBUTE } from "@fz/game-ui/motion";
 import { NOW } from "@fz/game-ui/stopwatch";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
-import { watchResizes } from "@fz/phaser/testing";
+import { collectErrors, watchResizes } from "@fz/phaser/testing";
 import { paintRoles } from "@fz/style/testing";
 import {
   MemoryStorage,
+  OFFLINE,
   heldLoad,
   installObjectUrls,
   provideMemoryStorage,
@@ -35,6 +36,9 @@ import { HouseCardComponent } from "./house/house_card.component";
 import { LOAD_HOUSE_CARD } from "./house/load_house_card";
 import { GameService } from "./play/game.service";
 import { SettingsService } from "./play/settings.service";
+import { LOAD_SETTINGS } from "./settings/load_settings";
+import { SETTINGS_FAILED_WORDS } from "./settings/settings_opening";
+import { SettingsComponent } from "./settings/settings.component";
 import { StagePaletteService } from "./play/stage_palette.service";
 import { ViewKitService } from "./play/view_kit.service";
 import { LOAD_VISIT_CARDS } from "./visit/load_visit_cards";
@@ -62,6 +66,26 @@ async function renderApp(...providers: Provider[]): Promise<RenderedApp> {
     settle: () => fixture.whenStable(),
     host: fixture.nativeElement as HTMLElement,
   };
+}
+
+/**
+ * Opens the settings at the bar's Settings, or at its menu's on a compact
+ * bar, and presses their Report a bug, returning the report's dialog once
+ * it opens.
+ */
+async function reportABug(
+  { fromMenu }: { readonly fromMenu: boolean } = { fromMenu: false },
+): Promise<HTMLElement> {
+  const user = userEvent.setup();
+  if (fromMenu) await openBarMenu(user);
+  await user.click(
+    screen.getByRole(fromMenu ? "menuitem" : "button", { name: "Settings" }),
+  );
+  const drawer = await screen.findByRole("dialog", { name: "Settings" });
+  await user.click(
+    within(drawer).getByRole("button", { name: "Report a bug" }),
+  );
+  return screen.findByRole("dialog", { name: "Report a bug" });
 }
 
 /** Takes the player into the parlor, the rug's shelf open, and lets the page settle. */
@@ -473,6 +497,67 @@ describe("AppComponent", () => {
     ).toBeVisible();
   });
 
+  it("leaves the settings and the Report a bug dialog out of the page until Settings first opens, as they load only then", async () => {
+    await renderApp();
+
+    expect(document.querySelector("app-settings, fz-bug-report-dialog")).toBe(
+      null,
+    );
+  });
+
+  it("says the settings couldn't be loaded, and opens none, as the app's error handler is told why", async () => {
+    const errors = collectErrors();
+    const settings = heldLoad(SettingsComponent);
+    const { settle } = await renderApp({
+      provide: LOAD_SETTINGS,
+      useValue: settings.load,
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Settings" }));
+
+    settings.fail();
+    await settle();
+
+    expect({
+      said: TestBed.inject(AnnouncerService).message(),
+      open: screen.queryByRole("dialog", { name: "Settings" }),
+      errors,
+    }).toEqual({ said: SETTINGS_FAILED_WORDS, open: null, errors: [OFFLINE] });
+  });
+
+  it("drops How to play's opening as Settings is asked for while both load, so only the settings open", async () => {
+    const help = heldLoad(HelpComponent);
+    const settings = heldLoad(SettingsComponent);
+    const { settle } = await renderApp(
+      { provide: LOAD_HELP, useValue: help.load },
+      { provide: LOAD_SETTINGS, useValue: settings.load },
+    );
+    fireEvent.click(screen.getByRole("button", { name: "How to play" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    help.arrive();
+    settings.arrive();
+    await settle();
+
+    expect([
+      screen.queryByRole("dialog", { name: "How to play" }),
+      screen.getByRole("dialog", { name: "Settings" }),
+    ]).toEqual([null, expect.any(HTMLElement)]);
+  });
+
+  it("shows the bar's Settings busy while the settings load", async () => {
+    const settings = heldLoad(SettingsComponent);
+    await renderApp({ provide: LOAD_SETTINGS, useValue: settings.load });
+
+    await userEvent.click(screen.getByRole("button", { name: "Settings" }));
+    // Not settled, as the page settles only once the load is in.
+    TestBed.tick();
+
+    expect(screen.getByRole("button", { name: "Settings" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+  });
+
   it("frames a roomy window with the bar's room across the top", async () => {
     installFakeViewport(1280, 800);
 
@@ -514,10 +599,10 @@ describe("AppComponent", () => {
     TestBed.inject(AnnouncerService).say("Picture saved");
     await settle();
 
-    // The page's, not the one the settings drawer speaks through while open.
-    expect(
-      screen.getByText("Picture saved", { ignore: "app-settings *" }),
-    ).toHaveAttribute("aria-live", "polite");
+    expect(screen.getByText("Picture saved")).toHaveAttribute(
+      "aria-live",
+      "polite",
+    );
   });
 
   it("asks before something is lost, and hands the answer back", async () => {
@@ -541,13 +626,10 @@ describe("AppComponent", () => {
   describe("a bug report", () => {
     installCompressionStreams();
 
-    it("opens filed as Liana's House of Loom's", async () => {
+    it("opens filed as Liana's House of Loom's, from the settings' Report a bug", async () => {
       await renderApp();
 
-      await TestBed.inject(BugReportService).start();
-      const report = await screen.findByRole("dialog", {
-        name: "Report a bug",
-      });
+      const report = await reportABug();
 
       const link = within(report).getByRole("link", { name: /^Open GitHub/ });
       expect(
@@ -561,10 +643,7 @@ describe("AppComponent", () => {
       const picture = new Blob(["png"], { type: "image/png" });
       await renderApp(provideReportPicture(picture));
 
-      await TestBed.inject(BugReportService).start();
-      const report = await screen.findByRole("dialog", {
-        name: "Report a bug",
-      });
+      const report = await reportABug({ fromMenu: true });
 
       expect(report).toHaveAccessibleDescription(
         "Tap Save picture, then Open GitHub, and add the picture under Screenshot.",

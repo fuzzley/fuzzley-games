@@ -3,10 +3,8 @@ import {
   ElementRef,
   ViewContainerRef,
   inject,
-  signal,
   viewChild,
 } from "@angular/core";
-import { BugReportDialogComponent } from "@fz/game-ui/bug_report";
 import { followLessMotion } from "@fz/game-ui/motion";
 import { PlayRoomDirective } from "@fz/game-ui/play_room";
 import { GameViewportService } from "@fz/game-ui/viewport";
@@ -24,7 +22,7 @@ import { GameService } from "./play/game.service";
 import { SavedGameService } from "./play/saved_game.service";
 import { SettingsService } from "./play/settings.service";
 import { StagePaletteService } from "./play/stage_palette.service";
-import { SettingsComponent } from "./settings/settings.component";
+import { settingsOpening } from "./settings/settings_opening";
 import {
   type OnFuzzball,
   ShelvesComponent,
@@ -38,14 +36,15 @@ import { visitCardsOpening } from "./visit/visit_cards_opening";
  * Shows the game: the top panel, the stage and the shelves on the cloth
  * of the page, sewn in the thread of the fuzzball's dye, and the bar with
  * Liana's mark and the game's name, beside what the page holds from the
- * start, the live region that says what happens, the question asked before
- * something is lost, and the Report a bug dialog. The stage's keys play
+ * start, the live region that says what happens and the question asked
+ * before something is lost. The stage's keys play
  * wherever the focus is in the room the game is played in. A tile's thing
  * dragged onto the fuzzball (C21) is put on where the stage says it lands,
  * its picture lifted over the page.
  *
- * How to play and the settings open as the bar asks, How to play a chunk
- * of its own loaded as it first opens (`helpOpening()`); the house card
+ * How to play and the settings open as the bar asks, each a chunk of its
+ * own loaded as it first opens (`helpOpening()`, `settingsOpening()`), the
+ * settings' with the Report a bug dialog their drawer opens; the house card
  * as the player comes to it, a chunk of its own too (`houseOpening()`);
  * and the visits' cards, the front door's among them, a chunk of their
  * own loaded as the player first nears a visit (`visitCardsOpening()`).
@@ -60,13 +59,11 @@ import { visitCardsOpening } from "./visit/visit_cards_opening";
   imports: [
     AnnouncerComponent,
     BarComponent,
-    BugReportDialogComponent,
     ConfirmDialogComponent,
     FeltClothDirective,
     LiftedComponent,
     PanelComponent,
     PlayRoomDirective,
-    SettingsComponent,
     ShelvesComponent,
     StageComponent,
   ],
@@ -103,6 +100,9 @@ export class AppComponent {
   private readonly helpHost = viewChild.required("helpHost", {
     read: ViewContainerRef,
   });
+  private readonly settingsHost = viewChild.required("settingsHost", {
+    read: ViewContainerRef,
+  });
   private readonly houseHost = viewChild.required("houseHost", {
     read: ViewContainerRef,
   });
@@ -134,8 +134,11 @@ export class AppComponent {
     () => this.panel().nativeElement,
   );
 
-  /** Whether the settings are open. */
-  protected readonly settingsOpen = signal(false);
+  /** The settings' opening, as the bar asks for them. */
+  protected readonly settingsCard = settingsOpening(
+    () => this.settingsHost(),
+    () => this.bar().nativeElement,
+  );
 
   /** The colors the felt is sewn and padded in, the thread following the fuzzball's dye, or null while the view's parts load. */
   protected readonly felt = inject(StagePaletteService).felt;
@@ -177,6 +180,18 @@ export class AppComponent {
   /** Hands the fuzzball the focus, as Dress up leaves the page with it, so the stage's keys play on. */
   protected focusFuzzball(): void {
     this.stage().focusFuzzball();
+  }
+
+  /** Opens How to play, as the bar asks, dropping the settings' opening while they load, so the two never open at once. */
+  protected openHelp(): void {
+    this.settingsCard.drop();
+    void this.help.ask();
+  }
+
+  /** Opens the settings, as the bar asks, dropping How to play's opening while it loads, so the two never open at once. */
+  protected openSettings(): void {
+    this.help.drop();
+    void this.settingsCard.ask();
   }
 
   /** Opens the house card, as House in the bar asks. */

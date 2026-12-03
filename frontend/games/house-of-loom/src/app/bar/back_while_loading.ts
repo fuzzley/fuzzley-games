@@ -5,9 +5,8 @@
 import { DOCUMENT, DestroyRef, inject } from "@angular/core";
 
 /**
- * The keys that move along the page or only modify another, which leave How
- * to play's opening, and a card's while it loads, be wherever they are
- * pressed.
+ * The keys that move along the page or only modify another, which leave a
+ * card's opening, while the card loads, be wherever they are pressed.
  */
 export const PASSING_KEYS: ReadonlySet<string> = new Set([
   "Tab",

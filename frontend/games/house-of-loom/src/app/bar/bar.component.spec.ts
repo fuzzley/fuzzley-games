@@ -9,10 +9,11 @@ import { ViewKitService } from "../play/view_kit.service";
 import { LOAD_VIEW_KIT } from "../tokens";
 import { BarComponent } from "./bar.component";
 
-/** Describes how a spec renders the bar: the sound on or off, How to play and the house card loading or not, the view's parts arrived or still loading, and the palette chosen. */
+/** Describes how a spec renders the bar: the sound on or off, How to play, the settings and the house card loading or not, the view's parts arrived or still loading, and the palette chosen. */
 interface BarState {
   readonly soundOn?: boolean;
   readonly helpLoading?: boolean;
+  readonly settingsLoading?: boolean;
   readonly houseLoading?: boolean;
   readonly kit?: "arrived" | "loading";
   readonly theme?: ThemeId;
@@ -22,13 +23,14 @@ interface BarState {
 async function renderBar({
   soundOn = true,
   helpLoading = false,
+  settingsLoading = false,
   houseLoading = false,
   kit = "arrived",
   theme,
 }: BarState = {}): Promise<string[]> {
   const asked: string[] = [];
   const { fixture } = await render(BarComponent, {
-    inputs: { soundOn, helpLoading, houseLoading },
+    inputs: { soundOn, helpLoading, settingsLoading, houseLoading },
     on: {
       toggleSound: () => asked.push("toggleSound"),
       openHouse: () => asked.push("openHouse"),
@@ -141,6 +143,22 @@ describe("BarComponent", () => {
     },
   );
 
+  it.each([
+    [true, "true"],
+    [false, null],
+  ])(
+    "shows Settings busy while the settings load: %s",
+    async (settingsLoading, busy) => {
+      await renderBar({ settingsLoading });
+
+      expect(
+        screen
+          .getByRole("button", { name: "Settings" })
+          .getAttribute("aria-busy"),
+      ).toBe(busy);
+    },
+  );
+
   it("offers Sound, House, How to play and Settings in a roomy window", async () => {
     await renderBar();
 
@@ -186,6 +204,14 @@ describe("BarComponent", () => {
       await user.click(screen.getByRole("menuitem", { name: "Settings" }));
 
       expect(asked).toEqual(["openSettings"]);
+    });
+
+    it("shows the menu's button busy while the settings load", async () => {
+      await renderBar({ settingsLoading: true });
+
+      expect(
+        screen.getByRole("button", { name: "More actions" }),
+      ).toHaveAttribute("aria-busy", "true");
     });
 
     it("moves the link home into the menu where there is no room for it", async () => {

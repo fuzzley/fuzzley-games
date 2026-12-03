@@ -51,6 +51,9 @@ export class BarComponent {
   /** Whether How to play is loading after a press, which shows its button busy. */
   readonly helpLoading = input(false);
 
+  /** Whether the settings are loading after a press, which shows Settings busy, or the overflow menu's button that holds it. */
+  readonly settingsLoading = input(false);
+
   /** Whether the house card is loading after a press, which shows House busy. */
   readonly houseLoading = input(false);
 
