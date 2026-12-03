@@ -509,7 +509,11 @@ async function openReport(timeoutMs) {
 async function loadState(state, timeoutMs) {
   try {
     const drawer = await openSettings(timeoutMs);
-    const label = shownNamed(drawer, "label", "Load game state");
+    // A game may load its debug menu as its settings first open.
+    const label = await waitFor(
+      () => shownNamed(drawer, "label", "Load game state"),
+      timeoutMs,
+    );
     const field = label instanceof HTMLLabelElement ? label.control : null;
     if (!(field instanceof HTMLTextAreaElement)) {
       return { problem: "The settings at ?debug offer no Load game state." };
