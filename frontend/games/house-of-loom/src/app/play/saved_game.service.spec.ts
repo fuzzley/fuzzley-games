@@ -1,12 +1,15 @@
 import { TestBed } from "@angular/core/testing";
 import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
 import { gameBegun } from "../../rules/game/act";
+import { visiting } from "../../rules/game/act_visits";
 import type { Game, Progress } from "../../rules/game/game";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import { lookWords } from "../../rules/look/look_words";
+import { ownedRoomThings, ownedTiles } from "../../rules/visits/gifts";
 import { NO_PROGRESS } from "../../rules/visits/progress";
 import G1 from "../../testing/kept/G1.json";
 import G2 from "../../testing/kept/G2.json";
+import G3 from "../../testing/kept/G3.json";
 import { lookOf } from "../../testing/looks";
 import { GameService } from "./game.service";
 import { SavedGameService } from "./saved_game.service";
@@ -16,6 +19,15 @@ const SAVED_GAME_KEY = "house-of-loom-game";
 
 /** Where the progress is kept, in its own words, so a rename fails. */
 const PROGRESS_KEY = "house-of-loom-progress";
+
+/** Where the album is kept, in its own words, so a rename fails. */
+const ALBUM_KEY = "house-of-loom-album";
+
+/** Two looks kept, oldest first: a beanie, then a gold fuzzball in a crown in the parlor. */
+const TWO_LOOKS = [
+  lookOf({ hat: "beanie" }),
+  lookOf({ dye: "gold", hat: "crown", backdrop: "room:parlor" }),
+];
 
 /** The progress of a game that has given the first request, open from the start, 2 stars. */
 const TWO_STARS: Progress = {
@@ -135,6 +147,67 @@ describe("SavedGameService", () => {
     });
   });
 
+  it("takes up the looks kept apart, oldest first, beside the game", () => {
+    const storage = keeping({
+      [SAVED_GAME_KEY]: {
+        version: 1,
+        place: PLAYED.place,
+        look: PLAYED.look,
+        house: PLAYED.house,
+        visit: PLAYED.visit,
+      },
+      [PROGRESS_KEY]: { version: 1, stars: TWO_STARS.stars },
+      [ALBUM_KEY]: { version: 1, looks: TWO_LOOKS },
+    });
+
+    const game = openPage(storage);
+
+    expect(game.game()).toStrictEqual({ ...PLAYED, album: TWO_LOOKS });
+  });
+
+  it("keeps the looks where the game's own entry was lost", () => {
+    const storage = keeping({
+      [ALBUM_KEY]: { version: 1, looks: TWO_LOOKS },
+    });
+
+    const game = openPage(storage);
+
+    expect(game.game().album).toStrictEqual(TWO_LOOKS);
+  });
+
+  it("drops looks kept under another version", () => {
+    const storage = keeping({
+      [ALBUM_KEY]: { version: 2, looks: TWO_LOOKS },
+    });
+
+    const game = openPage(storage);
+
+    expect(game.game().album).toStrictEqual([]);
+  });
+
+  it("keeps the album apart as a look is kept", () => {
+    const storage = new MemoryStorage();
+    const game = openPage(storage);
+
+    game.play({ kind: "thing", id: "crown" });
+    game.play({ kind: "keep" });
+    TestBed.tick();
+
+    expect(kept(storage, ALBUM_KEY)).toEqual({
+      version: 1,
+      looks: [lookOf({ hat: "crown" })],
+    });
+  });
+
+  it("keeps nothing of the album until it changes", () => {
+    const storage = new MemoryStorage();
+    openPage(storage);
+
+    TestBed.tick();
+
+    expect(storage.getItem(ALBUM_KEY)).toBeNull();
+  });
+
   it("keeps the progress apart as it changes", () => {
     const storage = new MemoryStorage();
     const game = openPage(storage);
@@ -181,6 +254,42 @@ describe("SavedGameService", () => {
       const game = openPage(keptBy(G2.storage));
 
       expect(lookWords(game.game().look)).toBe(G2.lookAfterReload);
+    });
+  });
+
+  describe("the game G3's live build kept", () => {
+    it("is taken up whole, with its progress: the place, the look in the sun hat, the house and Request 2 in play with the look it arrived in", () => {
+      const stored: unknown = JSON.parse(G3.storage[SAVED_GAME_KEY]);
+      const storedProgress: unknown = JSON.parse(G3.storage[PROGRESS_KEY]);
+
+      const game = openPage(keptBy(G3.storage));
+
+      const { place, look, house, visit, progress } = game.game();
+      expect({ version: 1, place, look, house, visit }).toStrictEqual(stored);
+      expect({ version: 1, stars: progress.stars }).toStrictEqual(
+        storedProgress,
+      );
+      expect(progress.woven).toBeUndefined();
+    });
+
+    it("has Request 2 in play as the live build showed it, A hat granted and its other 2 wishes not", () => {
+      const game = openPage(keptBy(G3.storage));
+
+      const playing = visiting(game.game());
+
+      expect({
+        name: playing?.entry.data.name,
+        granted: playing?.judged.granted,
+      }).toEqual({ name: "Beach day", granted: [false, true, false] });
+    });
+
+    it("owns the gifts its 3-star visits wove: the Monocle and the Flower rug", () => {
+      const { stars } = openPage(keptBy(G3.storage)).game().progress;
+
+      expect([
+        ownedTiles(stars).has("monocle"),
+        ownedRoomThings(stars).has("flowerRug"),
+      ]).toEqual([true, true]);
     });
   });
 });

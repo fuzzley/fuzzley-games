@@ -152,6 +152,8 @@ export type Change =
   | { readonly kind: "picture" }
   /** The look kept in the album, its newest. */
   | { readonly kind: "kept" }
+  /** A look kept deleted from the album. */
+  | { readonly kind: "deleted" }
   /** Another part's shelf opened in the same place, the dressing room or a room. */
   | { readonly kind: "shelf"; readonly part: Part | SpotId }
   /** The player gone to another kind of place, or another room. */

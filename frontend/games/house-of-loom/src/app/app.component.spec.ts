@@ -18,6 +18,8 @@ import { userEvent } from "@testing-library/user-event";
 import { lookOf } from "../testing/looks";
 import { MIDNIGHT_ROLES } from "../testing/stage_roles";
 import { STAGE_ROLES } from "../view/colors/palette";
+import { LOAD_LOOKS } from "./album/load_looks";
+import { LooksComponent } from "./album/looks.component";
 import { AppComponent } from "./app.component";
 import { provideHouseOfLoomBugReports } from "./bug_report/house_of_loom_bug_reports";
 import { HelpComponent } from "./help/help.component";
@@ -329,6 +331,32 @@ describe("AppComponent", () => {
 
     expect(
       screen.queryByRole("dialog", { name: "How to play" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("opens Looks at the panel's Looks, once it has loaded", async () => {
+    const { settle } = await renderApp();
+
+    await userEvent.click(screen.getByRole("button", { name: "Looks" }));
+    await settle();
+
+    expect(screen.getByRole("dialog", { name: "Looks" })).toBeVisible();
+  });
+
+  it("drops Looks' opening at a press on the stage while it loads", async () => {
+    const looks = heldLoad(LooksComponent);
+    const { settle } = await renderApp({
+      provide: LOAD_LOOKS,
+      useValue: looks.load,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Looks" }));
+
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Surprise me" }));
+    looks.arrive();
+    await settle();
+
+    expect(
+      screen.queryByRole("dialog", { name: "Looks" }),
     ).not.toBeInTheDocument();
   });
 

@@ -10,7 +10,12 @@
     lands its moment (C5).
   -->
   <div #room class="room" appFeltCloth fzPlayRoom (away)="game.lookAway()">
-    <app-panel class="panel" (focusLeft)="focusFuzzball()" />
+    <app-panel
+      class="panel"
+      [looksLoading]="looks.loading()"
+      (focusLeft)="focusFuzzball()"
+      (openLooks)="looks.ask()"
+    />
     <app-stage class="on-stage" />
     <!-- The shelves: under the stage upright, beside it on its side. -->
     <app-shelves class="shelves" [tileAt]="tileAt" />
@@ -36,6 +41,8 @@
 <ng-container #houseHost />
 <!-- The visits' cards, a chunk of their own, put here as the player first nears a visit. -->
 <ng-container #visitsHost />
+<!-- Looks, a chunk of its own, put here as it first opens. -->
+<ng-container #looksHost />
 <app-settings [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
 <fz-confirm-dialog />
 <fz-bug-report-dialog [touch]="viewport.isTouchScreen()" />

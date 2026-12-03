@@ -1,0 +1,10 @@
+<fz-album
+  [open]="open()"
+  heading="Looks"
+  [looks]="looks()"
+  [most]="most"
+  (keep)="keep()"
+  (wear)="wear($event)"
+  (delete)="delete($event)"
+  (closed)="closed.emit()"
+/>

@@ -1,4 +1,4 @@
-import { Component, computed, inject, output } from "@angular/core";
+import { Component, computed, inject, input, output } from "@angular/core";
 import { WishChipsComponent } from "@fz/dress-up/app/wishes";
 import { IconComponent } from "@fz/ui/icon";
 import { placeShown } from "../../rules/game/places";
@@ -11,9 +11,10 @@ import { type PanelWords, dressingPanel } from "./panel_words";
 /**
  * Shows the top panel, a felt patch over the stage on a phone and beside it
  * on a wider screen: where the player is, "Dressing room", its name,
- * "Anything goes", and the stage's line, the fuzzball's color and what it
- * wears; or in a room, "The house", the room's name and its line, and
- * Dress up, which dresses the fuzzball standing in it.
+ * "Anything goes", the stage's line, the fuzzball's color and what it
+ * wears, and Looks, which the page opens; or in a room, "The house", the
+ * room's name and its line, and Dress up, which dresses the fuzzball
+ * standing in it.
  *
  * Where the visit in play is played, it says the visit instead: "Request
  * 2" or "Guest 1" over its name, what it says beside the stage, its wishes
@@ -33,6 +34,12 @@ export class PanelComponent {
   /** Emits as Dress up leaves the page with the focus, for the page to hand it on in the room. */
   readonly focusLeft = output();
 
+  /** Whether Looks is loading after a press, which shows its button busy. */
+  readonly looksLoading = input(false);
+
+  /** Emits as Looks is pressed, for the page to open it. */
+  readonly openLooks = output();
+
   /** What the panel says: where the player is, its name and the stage's line, and whether it offers Dress up. */
   protected readonly words = computed<PanelWords>(() => {
     const { place, look } = this.game.game();
@@ -44,6 +51,12 @@ export class PanelComponent {
   protected readonly visit = computed<VisitPanel | null>(() =>
     visitPanel(this.game.game()),
   );
+
+  /** Asks the page to open Looks, with the button's sound. */
+  protected looks(): void {
+    this.game.soundPress("button");
+    this.openLooks.emit();
+  }
 
   /** Says the visit is done, to be judged. */
   protected done(): void {

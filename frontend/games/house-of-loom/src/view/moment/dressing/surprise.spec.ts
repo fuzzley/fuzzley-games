@@ -148,7 +148,7 @@ describe("surpriseMoment", () => {
   it.each([
     ["surprise", ["surprise"]],
     ["restart", ["restart"]],
-    ["album", []],
+    ["album", ["button"]],
   ] as const)(
     "sounds %s as it starts, as its way of changing the look does",
     (how, sounds) => {

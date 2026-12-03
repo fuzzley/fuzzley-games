@@ -89,21 +89,19 @@
   }
 }
 
-// In a room, Dress up: beside the place and its name over the stage, as
-// the design's phone has it, and under the words, as wide as they are,
-// beside it, as its desk has it.
+// The panel's buttons, those the place offers: in a row beside the place
+// and its name over the stage, as the design's phone has them, and under
+// the words, as wide as they are, one over another, beside it, as its desk
+// has them.
 @mixin -actions-under {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto auto minmax(0, 1fr) auto;
 
   > .actions {
+    flex-direction: column;
     grid-row: 5;
     grid-column: 1;
     align-self: end;
-
-    > .fz-button {
-      width: 100%;
-    }
   }
 }
 
@@ -124,10 +122,15 @@
   }
 }
 
-.actions > .fz-button {
-  @include padded-edge;
+.actions {
+  display: flex;
+  gap: var(--fz-space-2);
 
-  min-height: var(--fz-tap-target);
+  > .fz-button {
+    @include padded-edge;
+
+    min-height: var(--fz-tap-target);
+  }
 }
 
 @container stage (orientation: landscape) and (width >= #{$two-columns}) {

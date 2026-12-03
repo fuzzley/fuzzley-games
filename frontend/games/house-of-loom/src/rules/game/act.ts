@@ -6,9 +6,10 @@
 // and a tap in a room played on its decor as the house's rules have it,
 // each change keeping a step in the room's own Undo, and saying what it
 // did to the wishes of a guest staying in the guest room. The visits' half,
-// in act_visits.ts, begins, judges and moves on from a visit, and the
-// house card's, in act_house.ts, opens and closes the card; and a tap that
-// leaves the house card lets go of the gift Liana told of there.
+// in act_visits.ts, begins, judges and moves on from a visit, the house
+// card's, in act_house.ts, opens and closes the card, and the looks', in
+// act_looks.ts, keeps, puts on and deletes the album's looks; and a tap
+// that leaves the house card lets go of the gift Liana told of there.
 
 import { type UndoSteps, withStep } from "@fz/core/undo";
 import type { WishTurn } from "@fz/dress-up/rules/wishes";
@@ -46,18 +47,20 @@ import { surpriseLook } from "../look/surprise";
 import { undoLook } from "../look/undo";
 import { shakeOffAll, swatch, takeOff, wear } from "../look/wear";
 import { NO_PROGRESS, cardLeft } from "../visits/progress";
-import { type Kept, kindOfKey } from "../visits/visit";
+import type { Kept } from "../visits/visit";
 import { type HouseTap, actOnHouse, isHouseTap } from "./act_house";
+import { type LooksTap, actOnLooks, isLooksTap } from "./act_looks";
 import { type VisitTap, actOnVisit, isVisitTap } from "./act_visits";
 import type { Tapped } from "./change";
-import type { Game, Part, Place } from "./game";
+import { type Game, type Part, type Place, requestInPlay } from "./game";
 import { DRESSING_ROOM, movedTo, roomEntered } from "./places";
 import { NO_STEPS, roomStepsLetGo } from "./undo_steps";
 
-/** Describes a tap the page sends, in the dressing room, a room, on the house card or on a visit's cards. */
+/** Describes a tap the page sends, in the dressing room, a room, on the house card, on a visit's cards or on the album. */
 export type Tap =
   | VisitTap
   | HouseTap
+  | LooksTap
   /** A thing's tile, which puts it on, or takes it off where it is worn. */
   | { readonly kind: "thing"; readonly id: ThingId }
   /** A cut's tile. */
@@ -165,6 +168,7 @@ function tapPlayed(game: Game, tap: Tap, rules: TapRules): Tapped | null {
   const { place, look } = game;
   if (isVisitTap(tap)) return actOnVisit(game, tap);
   if (isHouseTap(tap)) return actOnHouse(game, tap);
+  if (isLooksTap(tap)) return actOnLooks(game, tap, rules.turn);
   if (tap.kind === "room") return enterRoom(game, tap.room);
   if (place.kind === "room") return actInRoom(game, place, tap, rules);
   if (place.kind !== "dressingRoom") return null;
@@ -219,6 +223,7 @@ function restyle(
     Tap,
     | VisitTap
     | HouseTap
+    | LooksTap
     | {
         readonly kind:
           | "shelf"
@@ -278,10 +283,8 @@ function restyle(
 }
 
 /** Returns the look the request in play arrived in, or none where no request is in play. */
-function arrivedOf({ visit }: Game): Look | undefined {
-  return visit !== undefined && kindOfKey(visit.visit) === "request"
-    ? visit.arrived
-    : undefined;
+function arrivedOf(game: Game): Look | undefined {
+  return requestInPlay(game)?.arrived;
 }
 
 /** Returns whether a tap is on a tile the player doesn't own yet: a thing's, a cut's, a pattern's or a backdrop's, since a dye, a charge and a room are never locked. */
@@ -356,7 +359,7 @@ function enterRoom(game: Game, room: RoomId): Tapped | null {
 function actInRoom(
   game: Game,
   place: InRoom,
-  tap: Exclude<Tap, VisitTap | HouseTap | { readonly kind: "room" }>,
+  tap: Exclude<Tap, VisitTap | HouseTap | LooksTap | { readonly kind: "room" }>,
   rules: TapRules,
 ): Tapped | null {
   const { room, part } = place;

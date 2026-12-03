@@ -280,7 +280,7 @@ describe("lessMomentOf", () => {
     ["surprise", ["play surprise@0"]],
     ["restart", ["play restart@0"]],
     ["undo", ["play undo@0"]],
-    ["album", []],
+    ["album", ["play button@0"]],
   ] as const)(
     "changes a whole look at once for %s, sounding as its way does",
     (how, sounds) => {
@@ -307,6 +307,7 @@ describe("lessMomentOf", () => {
       "backdrop",
     ],
     [{ kind: "kept" }, "save"],
+    [{ kind: "deleted" }, "delete"],
     [{ kind: "shelf", part: "glasses" }, "tab"],
   ] as const)("shows %o at once, sounding %s", (change, sound) => {
     expect(soundsOf(lessMomentOf(change, tapOn({}, {}), FEEL))).toEqual([

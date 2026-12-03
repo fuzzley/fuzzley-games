@@ -130,6 +130,7 @@ function fullMomentOf(
       return answerMoment(change, stage, feel);
     case "backdrop":
     case "kept":
+    case "deleted":
     case "shelf":
     case "dressedUp":
     case "moved":

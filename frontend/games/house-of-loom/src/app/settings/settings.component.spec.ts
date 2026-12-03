@@ -175,7 +175,7 @@ describe("SettingsComponent", () => {
       await renderSettings();
 
       expect(await newGameQuestion()).toHaveAccessibleDescription(
-        "You'll lose the look you've made.",
+        "You'll lose your looks, your house and your stars.",
       );
     });
 
@@ -185,6 +185,7 @@ describe("SettingsComponent", () => {
         ...game.game(),
         look: lookOf({ hat: "crown" }),
         progress: { stars: { "request:1": 3 }, woven: undefined },
+        album: [lookOf({ hat: "beanie" })],
       });
 
       await userEvent.click(

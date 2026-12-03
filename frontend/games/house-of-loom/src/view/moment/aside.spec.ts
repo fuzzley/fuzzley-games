@@ -17,6 +17,7 @@ describe("movesNothing", () => {
   it.each<Change>([
     { kind: "shelf", part: "glasses" },
     { kind: "kept" },
+    { kind: "deleted" },
     { kind: "unshown" },
     { kind: "refused", refusal: { why: "albumFull" } },
   ])("holds for $kind, which leaves the stage as it stood", (change) => {

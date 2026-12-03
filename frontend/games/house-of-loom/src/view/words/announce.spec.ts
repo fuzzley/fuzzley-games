@@ -32,7 +32,6 @@ describe("announcement", () => {
     ["undo", "Undone. A violet fuzzball, wearing: crown, round glasses."],
     ["restart", "Restarted. A violet fuzzball, wearing: crown, round glasses."],
     ["surprise", "A violet fuzzball, wearing: crown, round glasses."],
-    ["album", "A violet fuzzball, wearing: crown, round glasses."],
   ] as const)("says the whole look as %s changes it", (how, words) => {
     const change: Change = {
       kind: "look",
@@ -177,6 +176,20 @@ describe("announcement", () => {
 
   it("says nothing of a house card never shown left, whose failure the page says", () => {
     expect(announcement({ kind: "unshown" })).toBeNull();
+  });
+
+  it.each<Change>([
+    { kind: "kept" },
+    { kind: "deleted" },
+    {
+      kind: "look",
+      how: "album",
+      was: lookOf({}),
+      is: CROWNED,
+      wishes: NO_WISHES,
+    },
+  ])("says nothing of $kind from the album, which the album says", (change) => {
+    expect(announcement(change)).toBeNull();
   });
 
   it("says a room's change as a room's words have it", () => {

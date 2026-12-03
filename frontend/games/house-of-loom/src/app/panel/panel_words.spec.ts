@@ -3,7 +3,7 @@ import { lookOf } from "../../testing/looks";
 import { dressingPanel } from "./panel_words";
 
 describe("dressingPanel", () => {
-  it("says the dressing room, its name and the stage's line, with no Dress up", () => {
+  it("says the dressing room, its name and the stage's line, with Looks and no Dress up", () => {
     const look = lookOf({ hat: "crown" });
 
     expect(dressingPanel(look)).toEqual({
@@ -11,6 +11,7 @@ describe("dressingPanel", () => {
       name: "Anything goes",
       line: lookWords(look),
       dressUp: false,
+      looks: true,
     });
   });
 });

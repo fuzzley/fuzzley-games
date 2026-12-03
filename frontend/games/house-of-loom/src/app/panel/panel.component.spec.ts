@@ -8,6 +8,7 @@ import type { VisitKey } from "../../rules/visits/visit";
 import { lookOf } from "../../testing/looks";
 import { playing } from "../../testing/visits";
 import { GameService } from "../play/game.service";
+import { ViewKitService } from "../play/view_kit.service";
 import { PanelComponent } from "./panel.component";
 
 /** Renders the panel, and returns a function that lets it settle. */
@@ -66,6 +67,36 @@ describe("PanelComponent", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("asks the page to open Looks at Looks, in the dressing room", async () => {
+    const openLooks = vi.fn();
+    await render(PanelComponent, { on: { openLooks } });
+
+    await userEvent.click(screen.getByRole("button", { name: "Looks" }));
+
+    expect(openLooks).toHaveBeenCalledOnce();
+  });
+
+  it("shows Looks busy while the page loads it", async () => {
+    await render(PanelComponent, { inputs: { looksLoading: true } });
+
+    expect(screen.getByRole("button", { name: "Looks" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+  });
+
+  it("sounds the button as Looks is pressed", async () => {
+    await renderPanel();
+    const game = TestBed.inject(GameService);
+    await TestBed.inject(ViewKitService).arrived;
+
+    await userEvent.click(screen.getByRole("button", { name: "Looks" }));
+
+    expect(game.aside()?.cues).toEqual([
+      { atMs: 0, kind: "play", sound: "button" },
+    ]);
+  });
+
   describe("in a room", () => {
     /** Renders the panel with the player in the kitchen, under the house card where asked, and returns the game. */
     async function inTheKitchen(underCard = false): Promise<GameService> {
@@ -98,6 +129,14 @@ describe("PanelComponent", () => {
       ).toBeInTheDocument();
     });
 
+    it("offers no Looks", async () => {
+      await inTheKitchen();
+
+      expect(
+        screen.queryByRole("button", { name: "Looks" }),
+      ).not.toBeInTheDocument();
+    });
+
     it("dresses the fuzzball standing in the room at Dress up", async () => {
       const game = await inTheKitchen();
 
@@ -111,6 +150,14 @@ describe("PanelComponent", () => {
   });
 
   describe("with a request in play", () => {
+    it("offers no Looks, which would change the look it is judged on", async () => {
+      await renderPlaying("request:first-customer");
+
+      expect(
+        screen.queryByRole("button", { name: "Looks" }),
+      ).not.toBeInTheDocument();
+    });
+
     it("names the request in a heading under its line", async () => {
       await renderPlaying("request:first-customer");
 

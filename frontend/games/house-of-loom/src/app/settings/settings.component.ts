@@ -29,7 +29,7 @@ export const MENU_FAILED_WORDS =
 /** What New game asks before it throws away everything the player has. */
 const NEW_GAME_QUESTION: ConfirmRequest = {
   title: "Start a new game?",
-  message: "You'll lose the look you've made.",
+  message: "You'll lose your looks, your house and your stars.",
   confirmLabel: "New game",
   tone: "danger",
 };

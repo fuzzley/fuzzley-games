@@ -2,7 +2,7 @@
 // as, at the design's feel, the stage's colors and the wardrobe's drawings
 // the scene draws it in, the felt's masks and the colors it is sewn and
 // padded in, the colors a granted wish's mark is drawn in, Liana's mark,
-// the shelves' tiles' pictures, and the house card's.
+// the shelves' tiles' pictures, the house card's, and the album's looks'.
 // The shell loads this file with import(), and takes it by type alone
 // elsewhere, so only a chunk of its own carries the moments' and the art's
 // code, as the art's module is the shelf's pictures' and the scene's.
@@ -71,6 +71,20 @@ function tileImageOf(...drawn: Parameters<typeof tilePicture>): string | null {
   return picture === null ? null : imageOf(picture);
 }
 
+/**
+ * Returns the fuzzball at rest as it is dressed, on its backdrop or in the
+ * room of the house it stands in, as the Dressing room's tile and a look
+ * kept in the album show it, as an image's address, `svgOf()` of the
+ * view's drawing, or null for one in a room while the house's drawings
+ * load.
+ */
+function lookImageOf(
+  ...drawn: Parameters<typeof dressedPicture>
+): string | null {
+  const picture = dressedPicture(...drawn);
+  return picture === null ? null : imageOf(picture);
+}
+
 /** Returns a room thing's tile's picture as an image's address, `svgOf()` of the view's drawing. */
 function roomTileImageOf(...drawn: Parameters<typeof roomTilePicture>): string {
   return imageOf(roomTilePicture(...drawn));
@@ -94,10 +108,7 @@ const HOUSE_CARD = {
   cutaway: (palette: ArtPalette): string => cssImageOf(cutawayPicture(palette)),
   room: (...drawn: Parameters<typeof roomPicture>): string =>
     imageOf(roomPicture(...drawn)),
-  dressed: (...drawn: Parameters<typeof dressedPicture>): string | null => {
-    const picture = dressedPicture(...drawn);
-    return picture === null ? null : imageOf(picture);
-  },
+  dressed: lookImageOf,
   door: (palette: ArtPalette): string => imageOf(doorPicture(palette)),
   liana: (mode: ColorMode): string => imageOf(LIANA_PICTURES[mode].glad),
   thread: houseThread,
@@ -111,6 +122,7 @@ export const VIEW_KIT = {
   LIANA_MARKS,
   STAGE_ROLES,
   THING_ART,
+  lookImageOf,
   momentOf,
   movesNothing,
   paddingOf,

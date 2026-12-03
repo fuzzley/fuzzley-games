@@ -28,12 +28,12 @@
       </div>
     </div>
   } @else {
-    <div class="words" [class.acting]="said.dressUp">
+    <div class="words acting">
       <p class="place">{{ said.place }}</p>
       <h2 class="name">{{ said.name }}</h2>
       <p class="line">{{ said.line }}</p>
-      @if (said.dressUp) {
-        <div class="actions">
+      <div class="actions">
+        @if (said.dressUp) {
           <button
             #dressUpButton
             type="button"
@@ -43,8 +43,19 @@
             <fz-icon name="fur" />
             Dress up
           </button>
-        </div>
-      }
+        }
+        @if (said.looks) {
+          <button
+            type="button"
+            class="fz-button fz-button-secondary"
+            [attr.aria-busy]="looksLoading() || null"
+            (click)="looks()"
+          >
+            <fz-icon name="album" />
+            Looks
+          </button>
+        }
+      </div>
     </div>
   }
 </div>

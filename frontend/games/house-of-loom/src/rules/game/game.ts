@@ -9,7 +9,7 @@ import { SLOT_IDS, type SlotId } from "../catalog/slots";
 import type { SpotId } from "../catalog/spots";
 import type { Decor, House } from "../house/decor";
 import type { Look } from "../look/look";
-import type { Gift, VisitKey } from "../visits/visit";
+import { type Gift, type VisitKey, kindOfKey } from "../visits/visit";
 
 /** The fur's parts, each a tab of the fur's shelf: its cut, its dye, its pattern and its charge. */
 export const FUR_PARTS = [
@@ -65,6 +65,13 @@ export interface InPlay {
    * has changed judges against the look the player saw arrive.
    */
   readonly arrived: Look;
+}
+
+/** Returns the request in play, which keeps the look it is judged on, or none where no request is. */
+export function requestInPlay({ visit }: Game): InPlay | undefined {
+  return visit !== undefined && kindOfKey(visit.visit) === "request"
+    ? visit
+    : undefined;
 }
 
 /** How many changes Undo goes back through, the look's and each room's. */

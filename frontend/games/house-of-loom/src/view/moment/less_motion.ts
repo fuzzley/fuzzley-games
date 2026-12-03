@@ -105,6 +105,8 @@ export function lessMomentOf(
       return stillMoment(stage.is, feel, "backdrop");
     case "kept":
       return stillMoment(stage.is, feel, "save");
+    case "deleted":
+      return stillMoment(stage.is, feel, "delete");
     case "place":
       return change.is === undefined
         ? takenOutMoment(change.spot, stage, feel)

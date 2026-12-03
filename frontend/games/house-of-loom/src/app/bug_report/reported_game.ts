@@ -1,7 +1,9 @@
 // A game as a bug report carries it, under `hl1`: the game as storage keeps
 // it and its progress, which storage keeps apart, as `SavedGameService`
 // keeps them; read back as storage's are, each part this build can't trust
-// dropped. The album and Undo's steps stay out, as storage leaves them out.
+// dropped. Undo's steps stay out, as storage leaves them out, and so does
+// the album, which storage keeps under a key of its own: a reported game
+// is taken up with none, as its load asks first.
 
 import { count } from "@fz/core/format";
 import { isRecord } from "@fz/core/json";

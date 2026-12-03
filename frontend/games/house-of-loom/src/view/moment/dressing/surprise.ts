@@ -16,17 +16,17 @@ import { EVERY_WAY } from "./places";
 /** A way of changing a whole look at once that plays it puffing away and landing anew: all but Undo, which steps back at once. */
 export type MadeOver = Exclude<AllAtOnce, "undo">;
 
-/** The sound each way of changing a whole look at once makes as it starts, or none for a look worn again from the album, its button sounding. */
+/** The sound each way of changing a whole look at once makes as it starts: a look worn again from the album sounds as its button. */
 export const MADE_OVER_SOUNDS = {
   undo: "undo",
   restart: "restart",
   surprise: "surprise",
-  album: undefined,
-} as const satisfies Readonly<Record<AllAtOnce, SoundName | undefined>>;
+  album: "button",
+} as const satisfies Readonly<Record<AllAtOnce, SoundName>>;
 
 /**
  * Returns the moment a whole look is changed in at once, puffing away and
- * landing anew, sounding as it starts where its way of changing it sounds,
+ * landing anew, sounding as it starts as its way of changing it does,
  * the eyes happy as long as the sketch plays that way: Surprise me's longer
  * than Restart's and the album's.
  */
@@ -36,10 +36,7 @@ export function surpriseMoment(
   feel: FeelTuning,
 ): Moment {
   const draft = new MomentDraft(stage.was, feel);
-  const sound = MADE_OVER_SOUNDS[how];
-  if (sound !== undefined) {
-    draft.plays(0, sound);
-  }
+  draft.plays(0, MADE_OVER_SOUNDS[how]);
   const was = stage.was.look;
   const is = stage.is.look;
   const poofMs = feel.poofMs;

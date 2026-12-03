@@ -1,8 +1,13 @@
 @use "@fz/style" as fz;
+@use "../visit/sheet";
 
-// No scrim or z-index: <fz-dialog> puts the card in the top layer.
+// No scrim or z-index: <fz-dialog> puts the card in the top layer. It is
+// sewn as a visit's sheet is, where the game sets `--fz-card-stitch`, and
+// its buttons stand a finger's tap tall.
 .card {
   @include fz.dialog-card(420px);
+  @include sheet.stitch;
+  @include sheet.buttons;
 
   text-align: center;
 }

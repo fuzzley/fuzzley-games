@@ -12,6 +12,7 @@ import { PlayRoomDirective } from "@fz/game-ui/play_room";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { AnnouncerComponent } from "@fz/ui/announcer";
 import { ConfirmDialogComponent } from "@fz/ui/confirm";
+import { looksOpening } from "./album/looks_opening";
 import { BarComponent } from "./bar/bar.component";
 import { helpOpening } from "./help/help_opening";
 import { houseOpening } from "./house/house_opening";
@@ -40,6 +41,8 @@ import { visitCardsOpening } from "./visit/visit_cards_opening";
  * as the player comes to it, a chunk of its own too (`houseOpening()`);
  * and the visits' cards, the front door's among them, a chunk of their
  * own loaded as the player first nears a visit (`visitCardsOpening()`).
+ * Looks opens as the top panel asks, a chunk of its own loaded as it first
+ * opens (`looksOpening()`).
  * The page's stylesheets keep to Less motion, as the stage does
  * (`followLessMotion()`).
  */
@@ -83,6 +86,10 @@ export class AppComponent {
     BarComponent,
     ElementRef<HTMLElement>
   >(BarComponent, { read: ElementRef });
+  private readonly panel = viewChild.required<
+    PanelComponent,
+    ElementRef<HTMLElement>
+  >(PanelComponent, { read: ElementRef });
   private readonly helpHost = viewChild.required("helpHost", {
     read: ViewContainerRef,
   });
@@ -90,6 +97,9 @@ export class AppComponent {
     read: ViewContainerRef,
   });
   private readonly visitsHost = viewChild.required("visitsHost", {
+    read: ViewContainerRef,
+  });
+  private readonly looksHost = viewChild.required("looksHost", {
     read: ViewContainerRef,
   });
 
@@ -103,6 +113,12 @@ export class AppComponent {
   protected readonly houseLoading = houseOpening(
     () => this.houseHost(),
     () => this.bar().nativeElement,
+  );
+
+  /** Looks' opening, as the top panel asks for it. */
+  protected readonly looks = looksOpening(
+    () => this.looksHost(),
+    () => this.panel().nativeElement,
   );
 
   /** Whether the settings are open. */
