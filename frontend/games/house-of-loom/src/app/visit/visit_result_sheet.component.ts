@@ -16,6 +16,7 @@ import {
 import type { ChipWish } from "@fz/dress-up/app/wishes";
 import type { Judged, Wishes } from "@fz/dress-up/rules/wishes";
 import type { VisitGift } from "@fz/dress-up/rules/visits";
+import { RoomSheetDirective } from "@fz/game-ui/play_room";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { NOW } from "@fz/game-ui/stopwatch";
 import { cssHex } from "@fz/phaser/color";
@@ -71,7 +72,7 @@ interface ShownResult {
  */
 @Component({
   selector: "app-visit-result-sheet",
-  imports: [VisitResultComponent],
+  imports: [RoomSheetDirective, VisitResultComponent],
   templateUrl: "./visit_result_sheet.component.html",
   styleUrl: "./visit_sheet.scss",
   host: { "[style.--fz-gift-stitch]": "giftStitch()" },

@@ -3,10 +3,14 @@ import { setPageVisibility } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { type FakeViewport, installFakeViewport } from "../testing";
-import { type AwayReason, PlayRoomDirective } from "./play_room.directive";
+import {
+  type AwayReason,
+  PlayRoomDirective,
+  RoomSheetDirective,
+} from "./play_room.directive";
 
 @Component({
-  imports: [PlayRoomDirective],
+  imports: [PlayRoomDirective, RoomSheetDirective],
   template: `
     <div fzPlayRoom (away)="reasons.push($event)">
       <div role="application" aria-label="Board" tabindex="0"></div>
@@ -15,6 +19,9 @@ import { type AwayReason, PlayRoomDirective } from "./play_room.directive";
     </div>
     <p>Score 10</p>
     <button type="button">Settings</button>
+    <section fzRoomSheet aria-label="Level cleared">
+      <button type="button">Next level</button>
+    </section>
   `,
 })
 class TestRoomHostComponent {
@@ -63,6 +70,33 @@ describe("PlayRoomDirective", () => {
       const { reasons, board } = await renderRoom();
 
       board.blur();
+
+      expect(reasons).toEqual(["focus"]);
+    });
+
+    it("stays while it moves into a sheet the game raises over the room", async () => {
+      const { reasons } = await renderRoom();
+
+      screen.getByRole("button", { name: "Next level" }).focus();
+
+      expect(reasons).toEqual([]);
+    });
+
+    it("stays while it moves back from that sheet into the room", async () => {
+      const { reasons, board } = await renderRoom();
+      screen.getByRole("button", { name: "Next level" }).focus();
+
+      board.focus();
+
+      expect(reasons).toEqual([]);
+    });
+
+    it("is away once it leaves that sheet for another window", async () => {
+      const { reasons } = await renderRoom();
+      const next = screen.getByRole("button", { name: "Next level" });
+      next.focus();
+
+      next.blur();
 
       expect(reasons).toEqual(["focus"]);
     });

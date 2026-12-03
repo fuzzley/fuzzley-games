@@ -27,6 +27,8 @@ import { GameService } from "./play/game.service";
 import { SettingsService } from "./play/settings.service";
 import { StagePaletteService } from "./play/stage_palette.service";
 import { ViewKitService } from "./play/view_kit.service";
+import { LOAD_VISIT_CARDS } from "./visit/load_visit_cards";
+import { VisitCardsComponent } from "./visit/visit_cards.component";
 
 /** Describes the game rendered, and what a spec reads of it. */
 interface RenderedApp {
@@ -79,6 +81,30 @@ async function intoParlor(settle: () => Promise<void>): Promise<void> {
     place: { kind: "room", room: "parlor", part: "rug" },
   });
   await settle();
+}
+
+/** Hands the visits' cards over as soon as they are asked for, their chunk taken up with the spec's, so no fetch of it outlasts a spec's wait on a busy machine. */
+const CARDS_AT_HAND: Provider = {
+  provide: LOAD_VISIT_CARDS,
+  useValue: () => Promise.resolve(VisitCardsComponent),
+};
+
+/**
+ * Begins the first request from the front door with Less motion, so each
+ * of its sheets rises at once, puts its sheet away at Start, and hands the
+ * fuzzball the focus, returning the game.
+ */
+async function inRequest(): Promise<GameService> {
+  TestBed.inject(SettingsService).update({ lessMotion: true });
+  await TestBed.inject(ViewKitService).arrived;
+  const game = TestBed.inject(GameService);
+  game.play({ kind: "house" });
+  game.play({ kind: "frontDoor" });
+  await screen.findByRole("dialog", { name: "At the front door" });
+  game.play({ kind: "visit", visit: "request:first-customer" });
+  await userEvent.click(await screen.findByRole("button", { name: "Start" }));
+  screen.getByRole("button", { name: "Fuzzball" }).focus();
+  return game;
 }
 
 describe("AppComponent", () => {
@@ -195,6 +221,38 @@ describe("AppComponent", () => {
     screen.getByRole("button", { name: "Sound" }).focus();
 
     expect(game.game().look.charge).toBe(2);
+  });
+
+  it("plays Done's moment on as its result rises over the room and takes the focus", async () => {
+    await renderApp(CARDS_AT_HAND);
+    const game = await inRequest();
+
+    game.play({ kind: "done" });
+    const done = game.moment();
+    const result = await screen.findByRole("dialog");
+
+    expect({
+      focused: result.contains(document.activeElement),
+      playing: game.moment() === done,
+    }).toEqual({ focused: true, playing: true });
+  });
+
+  it("plays the next visit's moment on as its sheet rises over the room and takes the focus", async () => {
+    await renderApp(CARDS_AT_HAND);
+    const game = await inRequest();
+    game.play({ kind: "thing", id: "crown" });
+    game.play({ kind: "done" });
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Next request" }),
+    );
+    const begun = game.moment();
+    const arrival = await screen.findByRole("dialog");
+
+    expect({
+      focused: arrival.contains(document.activeElement),
+      playing: game.moment() === begun,
+    }).toEqual({ focused: true, playing: true });
   });
 
   it("turns the sound off at Sound", async () => {

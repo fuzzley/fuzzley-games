@@ -31,11 +31,12 @@
  * spot's button on the stage; the house card open (`AT_HOUSE`), whole in
  * the window, each place's tile whole on it and its name not cut short; a
  * request in play (`IN_REQUEST`), Done whole on the top panel; its result,
- * Done pressed (`BEANIE_ON`), the sheet whole in the window; the front
- * door's card (`AT_FRONT_DOOR`), whole in the window, each visit's tile 44
- * CSS px tall and 24 across, as 9 in a row leave on the smallest phone;
- * and a guest staying in the guest room (`IN_GUEST`), each spot's button
- * on the stage and Done whole on the top panel over its 3 wishes.
+ * Done pressed with Less motion on (`BEANIE_ON`), the sheet whole in the
+ * window; the front door's card (`AT_FRONT_DOOR`), whole in the window,
+ * each visit's tile 44 CSS px tall and 24 across, as 9 in a row leave on
+ * the smallest phone; and a guest staying in the guest room (`IN_GUEST`),
+ * each spot's button on the stage and Done whole on the top panel over its
+ * 3 wishes.
  *
  * It prints what is wrong and fails, or says the layout holds.
  */
@@ -144,6 +145,23 @@ const FRONT_DOOR_OPEN = "app-front-door dialog[open]";
 
 /** Matches a request's result once Done has raised it, its stars lit and its gift off the loom. */
 const RESULT_SHOWN = "app-visit-result-sheet dialog[open] .gift-name";
+
+/**
+ * The settings, Less motion on, as storage keeps them for the check of a
+ * request's result.
+ *
+ * Done's jump plays on under the result, and in a Chrome whose frames come
+ * slowly, as CI's software WebGL does while other checks run, the fuzzball
+ * is still in the air, off its button, as the gift shows. The key and the
+ * version are copies of `SETTINGS_KEY` and `SETTINGS_VERSION` in
+ * `src/app/play/settings.service.ts`, the shell's, which the scripts can't
+ * import; the shell drops settings stored under another version.
+ *
+ * @type {Readonly<Record<string, string>>}
+ */
+const LESS_MOTION = {
+  "house-of-loom-settings": JSON.stringify({ version: 1, lessMotion: true }),
+};
 
 /**
  * Returns what is wrong with the page beside what `@fz/dev/layout` checks
@@ -643,7 +661,7 @@ async function checkEach(devtools, url) {
   const inParlor = storedGame(keep, IN_PARLOR);
   const atHouse = storedGame(keep, AT_HOUSE);
   const inRequest = storedGame(keep, IN_REQUEST);
-  const beanieOn = storedGame(keep, BEANIE_ON);
+  const beanieOn = { ...storedGame(keep, BEANIE_ON), ...LESS_MOTION };
   const atFrontDoor = storedGame(keep, AT_FRONT_DOOR);
   const inGuest = storedGame(keep, IN_GUEST);
   /**

@@ -13,6 +13,7 @@ import {
   VisitArrivalComponent,
   type VisitPicture,
 } from "@fz/dress-up/app/visit";
+import { RoomSheetDirective } from "@fz/game-ui/play_room";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { NOW } from "@fz/game-ui/stopwatch";
 import { visiting } from "../../rules/game/act_visits";
@@ -58,7 +59,7 @@ const NONE_GRANTED: Wishes<boolean> = [false, false, false];
  */
 @Component({
   selector: "app-visit-arrival-sheet",
-  imports: [VisitArrivalComponent],
+  imports: [RoomSheetDirective, VisitArrivalComponent],
   templateUrl: "./visit_arrival_sheet.component.html",
   styleUrl: "./visit_sheet.scss",
 })

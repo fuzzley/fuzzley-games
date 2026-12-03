@@ -18,14 +18,29 @@ export type AwayReason = "focus" | "hidden" | "turned";
 /** What can take the focus, which a press on it moves there. */
 const FOCUSABLE = "button, a[href], input, select, textarea, [tabindex]";
 
+/** What marks a sheet the game raises over its room (`[fzRoomSheet]`). */
+const ROOM_SHEET = "[data-fz-room-sheet]";
+
+/**
+ * Marks a sheet a game raises over its play room by itself, such as a
+ * visit's result rising after Done, so the focus it takes is play going
+ * on, not the player looking away (`[fzPlayRoom]`).
+ */
+@Directive({
+  selector: "[fzRoomSheet]",
+  host: { "data-fz-room-sheet": "" },
+})
+export class RoomSheetDirective {}
+
 /**
  * Marks the room a game is played in, and says through `away` whenever the
  * player looks away from it.
  *
  * The room is the board and the controls whose keys steer it. The player
- * looks away when the focus leaves the room, the page is hidden, or the
- * screen turns, which moves the board while they can't watch it; pausing is
- * the app's. While the focus is in the room, a press anywhere on the page
+ * looks away when the focus leaves the room, or a sheet the game raises
+ * over it (`[fzRoomSheet]`), for anywhere else, the page is hidden, or the
+ * screen turns, which moves the board while they can't watch it; pausing
+ * is the app's. While the focus is in the room, a press anywhere on the page
  * on what can't take the focus, such as the space beside the board or the
  * bar's text, keeps it there, rather than leaving it on the page and
  * stranding the keys.
@@ -33,7 +48,7 @@ const FOCUSABLE = "button, a[href], input, select, textarea, [tabindex]";
 @Directive({
   selector: "[fzPlayRoom]",
   host: {
-    "(focusout)": "noticeFocusLeaving($event)",
+    "(document:focusout)": "noticeFocusLeaving($event)",
     "(document:visibilitychange)": "noticePageHidden()",
     "(document:pointerdown)": "keepFocus($event)",
   },
@@ -62,11 +77,22 @@ export class PlayRoomDirective {
     });
   }
 
-  /** Says the player looked away once the focus leaves the room, for anywhere. */
+  /**
+   * Says the player looked away once the focus leaves the room, or a sheet
+   * the game raised over it, for anywhere else.
+   */
   protected noticeFocusLeaving(event: FocusEvent): void {
-    const to = event.relatedTarget;
-    if (to instanceof Node && this.room.nativeElement.contains(to)) return;
+    if (!this.holds(event.target) || this.holds(event.relatedTarget)) return;
     this.away.emit("focus");
+  }
+
+  /** Returns whether what the focus moves from or to is in the room, or in a sheet the game raised over it. */
+  private holds(target: EventTarget | null): boolean {
+    if (!(target instanceof Element)) return false;
+    return (
+      this.room.nativeElement.contains(target) ||
+      target.closest(ROOM_SHEET) !== null
+    );
   }
 
   /** Says the player looked away as the page goes out of sight. */
