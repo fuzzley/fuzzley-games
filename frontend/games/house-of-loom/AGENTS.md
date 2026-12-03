@@ -24,9 +24,10 @@ These rules are Liana's House of Loom's own. Every game's, in
   `tools/build-sounds.spec.ts` stays as it is: a drawing or a sound past
   either is ported again.
 - **Before adding or changing a thing worn, a room thing, a request, a
-  guest or a kind of wish, read the `house-of-loom-content` skill.** A
-  drawing such a change adds or moves is held to the design's only by
-  `yarn art:parity`, which no check runs.
+  guest or a kind of wish, read the `house-of-loom-content` skill.** Run
+  `yarn art:parity` on each drawing such a change adds or changes: beside
+  the specs of its marks, parity alone checks its pixels, and no check
+  runs it.
 - **Before writing or changing a spec, read the `house-of-loom-testing`
   skill.** It has the three Vitest projects, the helpers that write a
   look, a room and a tap short, what the goldens, the report and the
