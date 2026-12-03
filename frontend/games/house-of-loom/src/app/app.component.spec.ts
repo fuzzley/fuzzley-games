@@ -448,7 +448,7 @@ describe("AppComponent", () => {
     expect([place.kind, look.charge]).toEqual(["dressingRoom", 2]);
   });
 
-  it("opens the house card at the bar's House, once it has loaded", async () => {
+  it("opens the house card at the stage's House, once it has loaded", async () => {
     const { settle } = await renderApp();
 
     await userEvent.click(screen.getByRole("button", { name: "House" }));
@@ -457,7 +457,17 @@ describe("AppComponent", () => {
     expect(screen.getByRole("dialog", { name: "The house" })).toBeVisible();
   });
 
-  it("shows the bar's House busy while the house card loads", async () => {
+  it("stays at the house card at a second press on House while it loads", async () => {
+    const card = heldLoad(HouseCardComponent);
+    await renderApp({ provide: LOAD_HOUSE_CARD, useValue: card.load });
+    await userEvent.click(screen.getByRole("button", { name: "House" }));
+
+    await userEvent.click(screen.getByRole("button", { name: "House" }));
+
+    expect(TestBed.inject(GameService).game().place.kind).toBe("houseCard");
+  });
+
+  it("shows the stage's House busy while the house card loads", async () => {
     const card = heldLoad(HouseCardComponent);
     await renderApp({ provide: LOAD_HOUSE_CARD, useValue: card.load });
 

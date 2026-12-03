@@ -122,10 +122,10 @@ export class AppComponent {
     () => this.bar().nativeElement,
   );
 
-  /** Whether the house card is loading, as the player first comes to it. */
+  /** Whether the house card is loading, as the player first comes to it, which shows House on the stage busy. */
   protected readonly houseLoading = houseOpening(
     () => this.houseHost(),
-    () => this.bar().nativeElement,
+    () => this.stage().houseElement(),
   );
 
   /** Looks' opening, as the top panel asks for it. */
@@ -192,11 +192,6 @@ export class AppComponent {
   protected openSettings(): void {
     this.help.drop();
     void this.settingsCard.ask();
-  }
-
-  /** Opens the house card, as House in the bar asks. */
-  protected openHouse(): void {
-    this.game.play({ kind: "house" });
   }
 
   /** Turns the sound on or off, with the button's sound, heard only as it turns on. */

@@ -21,6 +21,7 @@ describe("stageTapOf", () => {
     ["KeyS", { kind: "surprise" }],
     ["KeyD", { kind: "done" }],
     ["KeyC", { kind: "step" }],
+    ["KeyH", { kind: "house" }],
   ] as const)("plays %s as its tap", (code, tap) => {
     expect(stageTapOf(pressOf(code))).toEqual(tap);
   });
@@ -37,6 +38,13 @@ describe("stageTapOf", () => {
     "leaves a key pressed with %s to the browser",
     (held) => {
       expect(stageTapOf(pressOf("KeyZ", { [held]: true }))).toBeNull();
+    },
+  );
+
+  it.each(["ctrlKey", "altKey", "metaKey"] as const)(
+    "leaves H pressed with %s to the browser, as a history's or a window's shortcut",
+    (held) => {
+      expect(stageTapOf(pressOf("KeyH", { [held]: true }))).toBeNull();
     },
   );
 });

@@ -43,6 +43,16 @@ const CORNER_RADII = { phone: 20, wide: 24 } as const;
 /** How far a corner button's edge keeps from the stage's edges, in CSS pixels. */
 const CORNER_GAP_CSS_PX = 12;
 
+/** The sides of the stage each corner button stands against: its left or its right, and its top or its foot. */
+const CORNER_SIDES = {
+  undo: { left: true, top: true },
+  surprise: { left: false, top: true },
+  restart: { left: true, top: false },
+  house: { left: false, top: false },
+} as const satisfies Readonly<
+  Record<Corner, { readonly left: boolean; readonly top: boolean }>
+>;
+
 /** The least side a button's tap box is grown to, in CSS pixels: a finger's tap, as @fz/style's `--fz-tap-target` is. */
 export const FINGER_CSS_PX = 44;
 
@@ -185,8 +195,7 @@ function cornerButton(
       ? CORNER_RADII.wide
       : CORNER_RADII.phone;
   const inset = (radius + CORNER_GAP_CSS_PX) * pixelRatio;
-  const left = corner !== "surprise";
-  const top = corner !== "restart";
+  const { left, top } = CORNER_SIDES[corner];
   const x =
     Math.round(left ? stage.x + inset : stage.x + stage.width - inset) /
     pixelRatio;

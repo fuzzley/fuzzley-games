@@ -22,6 +22,7 @@ import {
   surfaceBehind,
 } from "./deepen";
 import { berryInks, dyeInks } from "./dyes";
+import { houseButtonInks } from "./house_button";
 import { STAGE_ROLES, stagePalette } from "./palette";
 import { READS, threadOf } from "./thread";
 import { wishInks } from "./wish_inks";
@@ -74,6 +75,20 @@ function furFootOnPlainFloor(palette: ArtPalette): readonly ContrastPair[] {
       FUR_STANDS_OUT,
     );
   });
+}
+
+/** Returns House's berry against the Plain backdrop's floor the stage's fourth corner lies on, behind fur of every dye but Cotton white in a light palette, which keeps less, as the note below records. */
+function houseOnPlainFloor(palette: ArtPalette): readonly ContrastPair[] {
+  const { face } = houseButtonInks(palette.mode);
+  return DYE_IDS.filter(
+    (dye) => palette.mode === "dark" || dye !== "cotton",
+  ).flatMap((dye) =>
+    against(
+      `Plain backdrop's floor behind ${DYE_NAMES[dye]} fur`,
+      plainColors(palette, palette.dyes[dye].main).floor,
+      [["berry of House", face]],
+    ),
+  );
 }
 
 /** Returns white, as a white thing or a white fuzzball is dyed, against a room's walls and floor of every dye, each deepened behind it. */
@@ -184,8 +199,10 @@ function houseCard(palette: ArtPalette): readonly ContrastPair[] {
 // drawn on, and the well of a gift's row her mark on its corner reaches
 // into, and her eyes against her berry. To those the port adds her teal
 // ribbons, whose bows stand out past her fur, against the same three, the
-// glint against the eyes, a spider's eyes, its dye's tint, against its
-// night felt, and every dye's fur's foot, which reaches past the Plain
+// glint against the eyes, House's white icon against the berry it wears
+// and that berry against the Plain backdrop's floor its corner lies on, a
+// spider's eyes, its dye's tint, against its night felt, and every dye's
+// fur's foot, which reaches past the Plain
 // backdrop's floor line, against its floor, a pale one's deepened with the
 // wall behind it, but for the 4 below. It adds the eyes of the furniture
 // too: the glint of the eyes peeking out of a wardrobe against its dark
@@ -248,6 +265,12 @@ function houseCard(palette: ArtPalette): readonly ContrastPair[] {
 // or white fur, the Woven walls' strands 1.6 to 1.7:1, and a floor's
 // lighter boards, checks, flecks and strands 1.6 to 2.1:1.
 //
+// House keeps less where the stage behind it is the player's to choose:
+// against the Plain backdrop's floor deepened behind Cotton white fur in
+// the light palettes, 1.4 to 1.5:1, its white icon and its padded edge
+// left to show it; against the 8 other backdrops; and against a room's
+// floor, whose dye is the player's.
+//
 // A mid-tone fur's foot keeps less against the Plain backdrop's floor, a
 // step deeper than its wall: 2.7 to 3.0:1 for Orange and Lint gray in
 // Classic felt and Coral and Teal in Soft pastel, those 4 held in the
@@ -261,6 +284,7 @@ describe("the stage's contrast", () => {
     const white = palette.dyes.cotton.main;
     const berry = berryInks(mode).main;
     const ribbon = dyeInks(mode).teal.main;
+    const house = houseButtonInks(mode);
     const bar = colorNumber(PALETTES.role(id, "bar"));
     return [
       ...DYE_IDS.flatMap((dye) =>
@@ -291,6 +315,8 @@ describe("the stage's contrast", () => {
         ["teal of Liana's ribbons", ribbon],
       ]),
       ...against("berry of Liana's fur", berry, [["eyes", palette.eye]]),
+      ...against("berry of House", house.face, [["House's icon", house.icon]]),
+      ...houseOnPlainFloor(palette),
       ...against("eyes", palette.eye, [["glint", palette.glint]]),
       ...against(
         "spider's night felt",

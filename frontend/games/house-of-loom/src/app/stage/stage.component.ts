@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   inject,
+  input,
   signal,
   viewChild,
 } from "@angular/core";
@@ -53,12 +54,20 @@ interface CornerFace {
   readonly icon: IconName;
 }
 
-/** Each corner button's name and icon, as the design's screen draws them. */
-const CORNER_FACES = {
+/** A corner button that changes the look or the room, each a tool beside the others, unlike House. */
+type ToolCorner = Exclude<Corner, "house">;
+
+/** Each tool's corner button's name and icon, as the design's screen draws them. */
+const TOOL_FACES = {
   undo: { label: "Undo", icon: "undo" },
   surprise: { label: "Surprise me", icon: "dice" },
   restart: { label: "Restart", icon: "restart" },
-} as const satisfies Readonly<Record<Corner, CornerFace>>;
+} as const satisfies Readonly<Record<ToolCorner, CornerFace>>;
+
+/** The tools' corner buttons, in the order the page takes them: Undo, Surprise me and Restart, before House. */
+const TOOLS = CORNERS.filter(
+  (corner): corner is ToolCorner => corner !== "house",
+);
 
 /** The id of the line that describes the fuzzball: how its static is charged, or what the room it stands in holds. */
 const FUZZBALL_HINT = "fuzzball-hint";
@@ -72,8 +81,9 @@ const NO_RUNS = signal(0).asReadonly();
  * stage will be, until the scene has drawn; the canvas's own cards, that
  * the stage is still loading on a slow connection, or that it couldn't be
  * drawn; and the buttons over it (C2), each where `stageLayout()` puts it
- * (C18): the fuzzball, Undo, Surprise me and Restart at the corners, and
- * in a room, a button over each of its spots.
+ * (C18): the fuzzball, Undo, Surprise me and Restart at the corners,
+ * House at the fourth in Liana's berry, busy while the house card loads,
+ * and in a room, a button over each of its spots.
  *
  * A finger or the mouse's main button held on the fuzzball holds it,
  * charging its fur until that pointer lifts, anywhere on the page, or the
@@ -106,6 +116,11 @@ export class StageComponent {
   protected readonly canvas = viewChild.required(PhaserCanvasComponent);
   private readonly fuzzballButton =
     viewChild.required<ElementRef<HTMLButtonElement>>("fuzzballButton");
+  private readonly houseButton =
+    viewChild.required<ElementRef<HTMLButtonElement>>("houseButton");
+
+  /** Whether the house card is loading after House asked for it, which shows House busy. */
+  readonly houseLoading = input(false);
 
   /** The canvas the stage makes, as the host sizes it, which the stage is laid out on. */
   private readonly measured = canvasRoom();
@@ -201,17 +216,37 @@ export class StageComponent {
     }));
   });
 
-  /** The corner buttons, each where the layout puts it, or none before the canvas is measured. */
+  /** The tools' corner buttons, each where the layout puts it, or none before the canvas is measured. */
   protected readonly corners = computed(() => {
     const laid = this.laidOut();
     if (laid === null) return [];
     const canUndo = this.game.canUndo();
-    return CORNERS.map((corner) => ({
+    return TOOLS.map((corner) => ({
       corner,
-      ...CORNER_FACES[corner],
+      ...TOOL_FACES[corner],
       style: cssRectStyle(laid.corners[corner].box),
       disabled: corner === "undo" && !canUndo ? "true" : null,
     }));
+  });
+
+  /** House: where the layout puts it, in Liana's berry once the view's parts have arrived, or hidden before the canvas is measured, and whether it is busy, while the house card loads. */
+  protected readonly houseCorner = computed(() => {
+    const laid = this.laidOut();
+    const colors = this.palettes.houseButton();
+    return {
+      hidden: laid === null,
+      busy: this.houseLoading() ? "true" : null,
+      style: {
+        ...(laid === null ? {} : cssRectStyle(laid.corners.house.box)),
+        ...(colors === null
+          ? {}
+          : {
+              "--berry": colors.face,
+              "--berry-edge": colors.edge,
+              "--on-berry": colors.icon,
+            }),
+      },
+    };
   });
 
   /**
@@ -277,6 +312,11 @@ export class StageComponent {
     if (event instanceof KeyboardEvent && event.repeat) event.preventDefault();
   }
 
+  /** Returns House's button, which the house card's opening takes a press inside for no going back. */
+  houseElement(): HTMLElement {
+    return this.houseButton().nativeElement;
+  }
+
   /** Hands the fuzzball's button the focus, as a control in the room that had it leaves the page. */
   focusFuzzball(): void {
     this.fuzzballButton().nativeElement.focus();
@@ -317,7 +357,7 @@ export class StageComponent {
     this.game.play({ kind: "spot", spot });
   }
 
-  /** Plays a corner button's tap. */
+  /** Plays a corner button's tap: a tool's, or House's, which opens the house card. */
   protected playCorner(corner: Corner): void {
     this.game.play({ kind: corner });
   }

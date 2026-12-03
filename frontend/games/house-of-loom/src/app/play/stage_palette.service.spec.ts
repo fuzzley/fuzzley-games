@@ -4,6 +4,7 @@ import { ThemeService } from "@fz/ui/theme";
 import { paintRoles } from "@fz/style/testing";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES, stagePalette } from "../../view/colors/palette";
+import { houseButtonInks } from "../../view/colors/house_button";
 import { paddingOf, threadOf, weaveInkOf } from "../../view/colors/thread";
 import { wishInks } from "../../view/colors/wish_inks";
 import { LOAD_VIEW_KIT } from "../tokens";
@@ -113,5 +114,26 @@ describe("StagePaletteService", () => {
     const palettes = await palettesIn("loading");
 
     expect(palettes.wish()).toBeNull();
+  });
+
+  it("draws House in the palette's berry", async () => {
+    const palettes = await palettesIn();
+
+    const house = palettes.houseButton();
+
+    const { face, edge, icon } = houseButtonInks(
+      TestBed.inject(ThemeService).mode(),
+    );
+    expect(house).toEqual({
+      face: cssHex(face),
+      edge: cssHex(edge),
+      icon: cssHex(icon),
+    });
+  });
+
+  it("draws House in no colors of its own while the view's parts load", async () => {
+    const palettes = await palettesIn("loading");
+
+    expect(palettes.houseButton()).toBeNull();
   });
 });

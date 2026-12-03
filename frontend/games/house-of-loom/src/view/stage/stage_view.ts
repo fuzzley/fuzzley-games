@@ -25,11 +25,12 @@ export function decorOnStage(on: OnStage): Decor | null {
   return on.kind === "room" ? on.decor : decorBehind(on.look, on.house);
 }
 
-/** Every button at a corner of the stage, each named for what it does: Undo at its top left, Surprise me at its top right and Restart at its foot's left. */
+/** Every button at a corner of the stage, each named for what it does: Undo at its top left, Surprise me at its top right, Restart at its foot's left and House, which opens the house card, at its foot's right. */
 export const CORNERS = [
   "undo",
   "surprise",
   "restart",
+  "house",
 ] as const satisfies readonly string[];
 
 /** A button at a corner of the stage, such as "undo". */

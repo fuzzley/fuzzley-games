@@ -17,7 +17,7 @@
       (openLooks)="looks.ask()"
       (picturePressed)="looks.drop()"
     />
-    <app-stage class="on-stage" />
+    <app-stage class="on-stage" [houseLoading]="houseLoading()" />
     <!-- The shelves: under the stage upright, beside it on its side. -->
     <app-shelves class="shelves" [tileAt]="tileAt" [onFuzzball]="onFuzzball" />
   </div>
@@ -27,9 +27,7 @@
   [soundOn]="settings.sound()"
   [helpLoading]="help.loading()"
   [settingsLoading]="settingsCard.loading()"
-  [houseLoading]="houseLoading()"
   (toggleSound)="toggleSound()"
-  (openHouse)="openHouse()"
   (openHelp)="openHelp()"
   (openSettings)="openSettings()"
 />

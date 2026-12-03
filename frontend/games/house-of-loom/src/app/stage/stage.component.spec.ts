@@ -1,5 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { createRandom } from "@fz/core/random";
+import { cssHex } from "@fz/phaser/color";
 import { FRAME_MS } from "@fz/core/testing";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { NOW } from "@fz/game-ui/stopwatch";
@@ -15,6 +16,7 @@ import {
 import { viewport } from "@fz/phaser/testing/pure";
 import { paintRoles } from "@fz/style/testing";
 import { fireEvent, render, screen } from "@testing-library/angular";
+import { ThemeService } from "@fz/ui/theme";
 import { userEvent } from "@testing-library/user-event";
 import { act, gameBegun } from "../../rules/game/act";
 import type { Game } from "../../rules/game/game";
@@ -25,6 +27,7 @@ import { NEW_HOUSE } from "../../rules/house/new_house";
 import { BARE } from "../../rules/look/look";
 import { lookOf } from "../../testing/looks";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
+import { houseButtonInks } from "../../view/colors/house_button";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { ROOM_SIDE } from "../../view/art/room/plan";
 import {
@@ -65,12 +68,14 @@ interface RenderedStage {
   readonly settle: () => Promise<void>;
 }
 
-/** Renders the stage on a fake canvas, the view's parts arrived, Surprise me drawing from a seeded random and a hold timed by the spec's clock, at a phone's room for it unless the canvas is left unmeasured. */
+/** Renders the stage on a fake canvas, the view's parts arrived, Surprise me drawing from a seeded random and a hold timed by the spec's clock, at a phone's room for it unless the canvas is left unmeasured, and the house card loading where a spec says so. */
 async function renderStage(
   measured: "measured" | "unmeasured" = "measured",
+  houseLoading = false,
 ): Promise<RenderedStage> {
   clockMs = 0;
   const { fixture } = await render(StageComponent, {
+    inputs: { houseLoading },
     providers: [
       provideFakePhaserCanvas(),
       { provide: GAME_RANDOM, useValue: createRandom(SEED) },
@@ -369,6 +374,7 @@ describe("StageComponent", () => {
       ["Undo", "undo"],
       ["Surprise me", "surprise"],
       ["Restart", "restart"],
+      ["House", "house"],
     ] as const)(
       "lays %s at its corner, a finger's size",
       async (name, corner) => {
@@ -559,6 +565,66 @@ describe("StageComponent", () => {
         await userEvent.click(screen.getByRole("button", { name: "Undo" }));
 
         expect(game.game().look.charge).toBe(1);
+      });
+    });
+
+    describe("House", () => {
+      it("opens the house card over where the player is", async () => {
+        const { game } = await renderStage();
+
+        await userEvent.click(screen.getByRole("button", { name: "House" }));
+
+        expect(game.game().place).toEqual({
+          kind: "houseCard",
+          over: gameBegun(NEW_HOUSE).place,
+        });
+      });
+
+      it("is never dimmed, having somewhere to go while Undo has nothing", async () => {
+        await renderStage();
+
+        expect([
+          screen.getByRole("button", { name: "Undo" }).ariaDisabled,
+          screen.getByRole("button", { name: "House" }).ariaDisabled,
+        ]).toEqual(["true", null]);
+      });
+
+      it.each([
+        [true, "true"],
+        [false, null],
+      ])(
+        "shows itself busy while the house card loads: %s",
+        async (houseLoading, busy) => {
+          await renderStage("measured", houseLoading);
+
+          expect(
+            screen
+              .getByRole("button", { name: "House" })
+              .getAttribute("aria-busy"),
+          ).toBe(busy);
+        },
+      );
+
+      it("wears Liana's berry, its padded edge her berry's shade and its icon white", async () => {
+        await renderStage();
+
+        const { face, edge, icon } = houseButtonInks(
+          TestBed.inject(ThemeService).mode(),
+        );
+        const { style } = screen.getByRole("button", { name: "House" });
+        expect([
+          style.getPropertyValue("--berry"),
+          style.getPropertyValue("--berry-edge"),
+          style.getPropertyValue("--on-berry"),
+        ]).toEqual([cssHex(face), cssHex(edge), cssHex(icon)]);
+      });
+
+      it("is the button the house card's opening takes a press on for no going back", async () => {
+        const { stage } = await renderStage();
+
+        expect(stage.houseElement()).toBe(
+          screen.getByRole("button", { name: "House" }),
+        );
       });
     });
 

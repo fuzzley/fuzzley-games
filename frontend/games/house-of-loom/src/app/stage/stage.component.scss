@@ -68,6 +68,19 @@
   padding: 0;
 }
 
+// House wears Liana's berry, which the view hands it, its icon white and
+// its padded edge her berry's shade: the corners' wash until the view's
+// parts arrive. Nothing shows of it before the canvas is measured.
+.house {
+  --fz-button-fill: var(--berry, var(--fz-wash-3));
+  --fz-button-label: var(--on-berry, var(--fz-text));
+  --padded: var(--berry-edge, var(--fz-line));
+
+  &[hidden] {
+    display: none;
+  }
+}
+
 .cards {
   @include board-card-layer;
 }

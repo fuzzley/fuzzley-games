@@ -25,35 +25,34 @@ import { LOAD_HOUSE_CARD } from "./load_house_card";
 /** The dressing room, the neck's shelf open, where a spec opens the card. */
 const NECKS: Place = { kind: "dressingRoom", part: "neck" };
 
-/** Stands in for the page: the bar, with House, busy while the card loads, and Sound; a shelf outside it; and the place the card goes. */
+/** Stands in for the page: House, busy while the card loads; a shelf beside it; and the place the card goes. */
 @Component({
   template: `
-    <header #bar>
-      <button
-        type="button"
-        [attr.aria-busy]="loading() || null"
-        (click)="house()"
-      >
-        House
-      </button>
-      <button type="button">Sound</button>
-    </header>
+    <button
+      #houseButton
+      type="button"
+      [attr.aria-busy]="loading() || null"
+      (click)="house()"
+    >
+      House
+    </button>
     <button type="button">Beanie</button>
     <ng-container #houseHost />
   `,
 })
 class HousePageComponent {
   private readonly game = inject(GameService);
-  private readonly bar = viewChild.required<ElementRef<HTMLElement>>("bar");
+  private readonly houseButton =
+    viewChild.required<ElementRef<HTMLElement>>("houseButton");
   private readonly houseHost = viewChild.required("houseHost", {
     read: ViewContainerRef,
   });
   protected readonly loading = houseOpening(
     () => this.houseHost(),
-    () => this.bar().nativeElement,
+    () => this.houseButton().nativeElement,
   );
 
-  /** Opens the house card, as the bar's House does. */
+  /** Opens the house card, as the stage's House does. */
   protected house(): void {
     this.game.play({ kind: "house" });
   }
@@ -187,7 +186,7 @@ describe("houseOpening", () => {
       ]);
     });
 
-    it("goes back where it was opened at a press outside the bar", async () => {
+    it("goes back where it was opened at a press anywhere but House", async () => {
       await loadingCard();
 
       fireEvent.pointerDown(screen.getByRole("button", { name: "Beanie" }));
@@ -195,7 +194,7 @@ describe("houseOpening", () => {
       expect(place()).toEqual(NECKS);
     });
 
-    it("goes back where it was opened at a key pressed outside the bar", async () => {
+    it("goes back where it was opened at a key pressed anywhere but on House", async () => {
       await loadingCard();
       screen.getByRole("button", { name: "Beanie" }).focus();
 
@@ -205,11 +204,8 @@ describe("houseOpening", () => {
     });
 
     it.each([
-      [
-        "a press in the bar",
-        () => userEvent.click(screen.getByRole("button", { name: "Sound" })),
-      ],
-      ["a key pressed in the bar", () => userEvent.keyboard("{Enter}")],
+      ["a second press on House", () => userEvent.click(house())],
+      ["a key pressed on House", () => userEvent.keyboard("{Enter}")],
       ["Tab", () => userEvent.tab()],
     ])("stays at the card at %s", async (_, press) => {
       await loadingCard();

@@ -58,6 +58,24 @@
     <fz-icon [name]="corner.icon" />
   </button>
 }
+<!--
+  House, at the fourth corner, last of them: it opens the house card. It
+  is in the page from the start, so the card's opening always knows it,
+  and hidden until the canvas is measured places it.
+-->
+@let shownHouse = houseCorner();
+<button
+  #houseButton
+  type="button"
+  class="fz-button fz-button-circle corner house"
+  title="House"
+  [hidden]="shownHouse.hidden"
+  [attr.aria-busy]="shownHouse.busy"
+  [style]="shownHouse.style"
+  (click)="playCorner('house')"
+>
+  <fz-icon name="house" />
+</button>
 
 <div class="cards">
   <!-- Still loading, and couldn't be drawn: the canvas's own cards. -->

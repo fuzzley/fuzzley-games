@@ -161,7 +161,7 @@ describe("the page's keys (C19)", () => {
   // about a second alone. On a machine busy with other suites, they have
   // run past the 5 s a case is given.
   it(
-    "take Tab from the fuzzball through the corners, the shelf's rows, the page's arrows, the bar and the top panel back to the fuzzball, a stop for each row",
+    "take Tab from the fuzzball through the corners, House last, the shelf's rows, the page's arrows, the bar and the top panel back to the fuzzball, a stop for each row",
     { timeout: 15_000 },
     async () => {
       await renderApp();
@@ -172,6 +172,7 @@ describe("the page's keys (C19)", () => {
         "Undo",
         "Surprise me",
         "Restart",
+        "House",
         "the tabs",
         "the swatches",
         "the tiles",
@@ -179,7 +180,6 @@ describe("the page's keys (C19)", () => {
         "Next page",
         "Fuzzley Games",
         "Sound",
-        "House",
         "How to play",
         "Settings",
         "the page's end",
@@ -218,6 +218,21 @@ describe("the page's keys (C19)", () => {
         TestBed.inject(GameService).game().look.charge,
         stopOf(document.activeElement),
       ]).toEqual([2, row]);
+    },
+  );
+
+  it.each(["the tabs", "the swatches", "the tiles"] as const)(
+    "open the house card at H from %s",
+    async (row) => {
+      const settle = await renderApp();
+      rowStop(row).focus();
+
+      await userEvent.keyboard("h");
+      await settle();
+
+      expect(
+        await screen.findByRole("dialog", { name: "The house" }),
+      ).toBeVisible();
     },
   );
 

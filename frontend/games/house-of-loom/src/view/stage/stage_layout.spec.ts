@@ -283,7 +283,7 @@ describe("stageLayout", () => {
     });
 
     it.each(MOCK_RATIOS)(
-      "sets them as the phone mock does, 20 across, 32 in from the stage's edges, at a ratio of %f",
+      "sets them as the phone mock does, 20 across, 32 in from the stage's edges, House in the fourth corner, at a ratio of %f",
       (ratio) => {
         const { corners } = phoneMock(ratio, "dressingRoom");
 
@@ -291,12 +291,13 @@ describe("stageLayout", () => {
           undo: button(62, 222, 20),
           surprise: button(328, 222, 20),
           restart: button(62, 488, 20),
+          house: button(328, 488, 20),
         });
       },
     );
 
     it.each(MOCK_RATIOS)(
-      "sets them as the wide mock does, 24 across, 36 in from the stage's edges, a tap landing on all 48 of each, at a ratio of %f",
+      "sets them as the wide mock does, 24 across, 36 in from the stage's edges, a tap landing on all 48 of each, House in the fourth corner, at a ratio of %f",
       (ratio) => {
         const { corners } = wideMock(ratio);
 
@@ -304,6 +305,7 @@ describe("stageLayout", () => {
           undo: button(388, 112, 24),
           surprise: button(892, 112, 24),
           restart: button(388, 616, 24),
+          house: button(892, 616, 24),
         });
       },
     );

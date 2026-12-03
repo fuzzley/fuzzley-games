@@ -1,9 +1,10 @@
 // The view's parts the shell plays the game with: the moments a tap plays
 // as, at the design's feel, the stage's colors and the wardrobe's drawings
 // the scene draws it in, the felt's masks and the colors it is sewn and
-// padded in, the colors a granted wish's mark is drawn in, Liana's mark,
-// the shelves' tiles' pictures, the house card's, the album's looks', the
-// picture the player takes, and where a tile dragged lands on the fuzzball.
+// padded in, the colors a granted wish's mark is drawn in and House is,
+// Liana's mark, the shelves' tiles' pictures, the house card's, the
+// album's looks', the picture the player takes, and where a tile dragged
+// lands on the fuzzball.
 // The shell loads this file with import(), and takes it by type alone
 // elsewhere, so only a chunk of its own carries the moments' and the art's
 // code, as the art's module is the shelf's pictures' and the scene's.
@@ -36,6 +37,7 @@ import {
   NAME_REACH,
   TILE_ROUNDING,
 } from "../../view/house/house_places";
+import { houseButtonInks } from "../../view/colors/house_button";
 import { paddingOf, threadOf, weaveInkOf } from "../../view/colors/thread";
 import { wishInks } from "../../view/colors/wish_inks";
 import { movesNothing } from "../../view/moment/aside";
@@ -131,6 +133,7 @@ export const VIEW_KIT = {
   STAGE_ROLES,
   THING_ART,
   fuzzballDrop,
+  houseButtonInks,
   lookImageOf,
   momentOf,
   movesNothing,

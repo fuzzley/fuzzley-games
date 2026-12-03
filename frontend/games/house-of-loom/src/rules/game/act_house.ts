@@ -1,5 +1,5 @@
 // The house card's half of the game's rules: the card opened over where the
-// player is, from House in the bar; closed, back where it was opened, or
+// player is, from House on the stage; closed, back where it was opened, or
 // gone back from before it was shown; and its Dressing room gone to,
 // which ends any visit in play and begins the look's Undo afresh, as the
 // design's act() has it. The front door's Close and Dressing room do the
@@ -14,7 +14,7 @@ import { lookStepsLetGo } from "./undo_steps";
 
 /** Describes a tap that opens, closes or leaves the house card, or leaves the front door. */
 export type HouseTap =
-  /** House, in the bar, which opens the house card over where the player is. */
+  /** House, on the stage's fourth corner or at H, which opens the house card over where the player is. */
   | { readonly kind: "house" }
   /** Close on the house card or the front door, or Esc, which goes back where it was come to over. */
   | { readonly kind: "close" }

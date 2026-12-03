@@ -163,7 +163,7 @@ each is now a decision.
 | How the wardrobe and the house open          | Gifts for first stars. 53 of 89 things to wear and 54 of 60 room things from the start                             | Decision 37                                            |
 | A thing a fuzzball won't wear                | It stays, the fuzzball frowns and shakes, and the wish unticks                                                     | Decision 38                                            |
 | The Guest room between guests                | Stripped to painted walls and floorboards for each guest                                                           | Decision 39                                            |
-| The bar's button for getting about           | House only                                                                                                         | Decision 40                                            |
+| The button for getting about                 | House, on the stage's fourth corner                                                                                | Decision 40                                            |
 | Music                                        | None in the first build                                                                                            | Decision 41                                            |
 | Pale things in the light palette             | What is behind them deepens                                                                                        | Decision 42, [Accessibility](#accessibility)           |
 | Which later feature moves to the first build | Room things answer a tap. The others stay later                                                                    | Decision 43, [What answers a tap](#what-answers-a-tap) |
@@ -289,9 +289,12 @@ chose. 49 to 52 are the owner's answers to what was still open.
 39. **The Guest room is stripped for each guest,** to painted walls and
     floorboards, so its 3 wishes start ungranted. It keeps the last guest's
     look until the next one rings.
-40. **The bar has House and no Requests button.** The front door is on the
-    house card, 2 taps from anywhere. Next request and Next guest keep a run
-    going without it.
+40. **House is on the stage's fourth corner, and the bar has no button for
+    getting about.** House began in the bar, and moved to the stage with an
+    icon of its own on 2026-12-03, as
+    [House in the game](../house-button-and-welcome/design.md) designs it.
+    The front door is on the house card, 2 taps from anywhere. Next request
+    and Next guest keep a run going without it.
 41. **No music in the first build.** The draft loop stays in `sound/` as a
     draft.
 42. **What is behind a pale thing deepens,** in the light palette. The Plain
@@ -515,9 +518,9 @@ thread" and "It ticks, tocks and chimes". They are in `ANSWERS` in
 | Hold the fuzzball             | Charges the fur a level every 420 ms. Let go and it springs to the nearest level |
 | Tap the fuzzball              | A small hop                                                                      |
 | Tap Shake off                 | Every clinger flies off                                                          |
-| Undo, Surprise me, Restart    | The stage's 3 corner buttons                                                     |
+| Undo, Surprise me, Restart    | 3 of the stage's 4 corner buttons                                                |
 | Done                          | Shows the look or the room off and counts the stars                              |
-| Tap House in the bar          | Opens the house card                                                             |
+| Tap House                     | Opens the house card. House is the stage's fourth corner button                  |
 | Tap a place on the house card | Goes to that room, to the Dressing room or to the Front door                     |
 | In a room: tap a thing        | It answers, and its shelf opens. A lamp's light goes on or off                   |
 | In a room: tap a bare spot    | Opens that spot's shelf, as its tab does                                         |
@@ -531,13 +534,13 @@ thread" and "It ticks, tocks and chimes". They are in `ANSWERS` in
 Keys, for the build: Tab moves between the bar, the request, the stage's
 buttons, the tabs and the shelf. Each row of tabs, tiles and swatches is one
 stop, and the arrows move inside it. Enter or Space wears what is focused. Z
-is Undo, S is Surprise me, D is Done, C charges the fur a level, Esc closes a
-card. In the sketch every place a tap can land is a real button, so Tab, Enter
-and a screen reader already work, without the arrow keys or letters. A thing
-worn, the dye in use, the open tab and the room you are in are said as
-pressed. Enter on the fuzzball steps its static up a level, since a key
-can't be held as a finger can, and a request that keeps the fur refuses it
-as it refuses a hold.
+is Undo, S is Surprise me, D is Done, C charges the fur a level, H opens the
+house card, Esc closes a card. In the sketch every place a tap can land is a
+real button, so Tab, Enter and a screen reader already work, without the
+arrow keys or letters. A thing worn, the dye in use, the open tab and the
+room you are in are said as pressed. Enter on the fuzzball steps its static
+up a level, since a key can't be held as a finger can, and a request that
+keeps the fur refuses it as it refuses a hold.
 
 ### Requests and judging
 
@@ -812,10 +815,12 @@ sounds. It is kept in case music is wanted later, and nothing plays it.
   where the request does, the room is on the stage with the fuzzball in it,
   and there is a tab for each spot. Dress up and Picture are its 2 buttons.
 - **The bar** in the mocks is a stand-in for the site's game bar: Liana's
-  face and the title, then Sound, House, How to play and, at desk size,
-  Settings. House is its one button for getting about.
+  face and the title, then Sound, How to play and, at desk size, Settings.
+  The mocks still show House in it, where it stood until decision 40 moved
+  it to the stage.
 - **The stage's corners:** Undo top left, Surprise me top right, Restart
-  bottom left.
+  bottom left, and House bottom right, in Liana's berry with a dollhouse
+  for its icon.
 - **A locked tile** shows a gift box and its name dimmed. A tap on it gets a
   small shake of the head.
 - **Cards.** A request's or a guest's arrival and its result are sheets that
@@ -1030,7 +1035,9 @@ into one page. Its parts:
 | `art/liana.mjs`          | Liana, whole and as her mark                                                                                |
 
 Because the mocks are the game played by a script, a screen, a storyboard
-frame, a clip and the page all show the same thing.
+frame, a clip and the page all show the same thing. They show House in the
+bar, as the game first had it: `../house-button-and-welcome/` has the
+mocks of House on the stage and of Liana's welcome.
 
 **What the solver found.** All 36 requests can be granted in full with the
 wardrobe a player has on reaching them. The fewest changes run from 2 to 11.
@@ -1170,8 +1177,8 @@ showed "Monocle" with the same thanks. It gave no console messages.
   fancy"), and none that uses a cutaway house as its menu.
 - **The fuzzball is small in a room.** At 42% a hat still reads on a phone,
   but glasses and clingers are specks. The picture of a room is of the room.
-- **Requests are a tap further away.** The bar's House button replaced its
-  Requests button, so the front door is 2 taps from anywhere. Next request
+- **Requests are a tap further away.** House replaced the bar's Requests
+  button, so the front door is 2 taps from anywhere. Next request
   and Next guest keep a run going without it. It is the owner's decision,
   and still worth watching in a first test.
 - **Liana has been seen by nobody but her maker.** Whether she reads as a

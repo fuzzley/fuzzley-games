@@ -17,8 +17,8 @@ type MenuAction = "settings";
 
 /**
  * Shows the game bar (`<fz-game-bar>`): the link home, Liana's mark (C24)
- * and the game's name, then Sound, House, How to play and Settings, asking
- * the app for each.
+ * and the game's name, then Sound, How to play and Settings, asking the app
+ * for each. House is the stage's, at its fourth corner.
  *
  * A compact bar leaves the name to a screen reader, as it has no room for
  * it beside the buttons, and moves Settings into the overflow menu, as on
@@ -54,14 +54,8 @@ export class BarComponent {
   /** Whether the settings are loading after a press, which shows Settings busy, or the overflow menu's button that holds it. */
   readonly settingsLoading = input(false);
 
-  /** Whether the house card is loading after a press, which shows House busy. */
-  readonly houseLoading = input(false);
-
   /** Emitted for Sound, to turn the sound on or off. */
   readonly toggleSound = output();
-
-  /** Emitted for House, to open the house card. */
-  readonly openHouse = output();
 
   /** Emitted for How to play. */
   readonly openHelp = output();

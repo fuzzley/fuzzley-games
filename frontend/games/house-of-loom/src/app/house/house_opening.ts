@@ -26,7 +26,7 @@ export const HOUSE_FAILED_WORDS =
  * The card is loaded on demand, a chunk of its own, beside the house's
  * drawings its rooms' tiles show, and made once, after which it opens and
  * closes as the player comes and goes. While it loads, Esc, or another key
- * or a press outside the bar, goes back where the card was opened, as
+ * or a press anywhere but House, goes back where the card was opened, as
  * Close would, so a slow connection never leaves the page refusing every
  * tap; the load goes on, for the next House. A load that fails is said,
  * and the player goes back, keeping Liana's news for the card, unless they
@@ -37,7 +37,7 @@ export const HOUSE_FAILED_WORDS =
  */
 export function houseOpening(
   host: () => ViewContainerRef,
-  bar: () => HTMLElement,
+  house: () => HTMLElement,
 ): Signal<boolean> {
   const game = inject(GameService);
   const announcer = inject(AnnouncerService);
@@ -59,7 +59,7 @@ export function houseOpening(
     game.play({ kind: "unshown" });
   };
 
-  goBackWhileLoading(bar, () => {
+  goBackWhileLoading(house, () => {
     if (!loading()) return;
     loading.set(false);
     game.play({ kind: "unshown" });

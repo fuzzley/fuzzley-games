@@ -65,6 +65,7 @@ describe("HelpComponent", () => {
       "Undo | Undo | Undo | Z",
       "Surprise me | Surprise me | Surprise me | S",
       "Done | Done | Done | D",
+      "Change rooms | House | House | H",
       "Move along the shelf |  |  | Arrow keys",
     ]);
   });

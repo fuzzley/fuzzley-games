@@ -22,6 +22,13 @@ export interface FeltColors {
   readonly weave: string;
 }
 
+/** Describes the colors House, the stage's corner button that opens the house card, is drawn in, as CSS writes them: its face, the padded edge under it, and its icon. */
+export interface HouseButtonColors {
+  readonly face: string;
+  readonly edge: string;
+  readonly icon: string;
+}
+
 /** Describes the colors a granted wish's mark is drawn in, as CSS writes them: its disc, and the check on it. */
 export interface WishColors {
   readonly granted: string;
@@ -69,6 +76,14 @@ export class StagePaletteService {
     if (kit === null) return null;
     const { granted, onGranted } = kit.wishInks(this.paletteOf(kit)());
     return { granted: cssHex(granted), onGranted: cssHex(onGranted) };
+  });
+
+  /** The colors House is drawn in, Liana's berry, or null while the view's parts load. */
+  readonly houseButton = computed<HouseButtonColors | null>(() => {
+    const kit = this.views.kit();
+    if (kit === null) return null;
+    const { face, edge, icon } = kit.houseButtonInks(this.theme.mode());
+    return { face: cssHex(face), edge: cssHex(edge), icon: cssHex(icon) };
   });
 
   /** Returns the stage's colors in the palette in use, read through the view's parts, one signal for every caller. */
