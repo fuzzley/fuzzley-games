@@ -115,24 +115,16 @@ function setNamed(name: string): HTMLElement {
   return within(card()).getByRole("region", { name });
 }
 
-/** Returns the names of a set's visits, in order. */
-function visitsIn(name: string): string[] {
+/** Returns the labels that name a set's visits, in order. */
+function visitsIn(name: string): (string | null)[] {
   return within(setNamed(name))
     .getAllByRole("button")
-    .map((visit) => visit.textContent.replace(/\s+/g, " ").trim());
+    .map((visit) => visit.getAttribute("aria-label"));
 }
 
-/**
- * Returns a visit's tile, by its name, such as "Order 14, locked". An open
- * tile's name runs its word into its number in jsdom, where a browser
- * reads a space between them, so the space after the word is matched as
- * `\s*`.
- */
+/** Returns a visit's tile, by its name, such as "Order 14, locked". */
 function visit(name: string): HTMLElement {
-  const [word = "", ...rest] = name.split(" ");
-  return within(card()).getByRole("button", {
-    name: new RegExp(`^${word}\\s*${rest.join(" ")}$`),
-  });
+  return within(card()).getByRole("button", { name });
 }
 
 /** Returns one of the game's buttons, by its words. */

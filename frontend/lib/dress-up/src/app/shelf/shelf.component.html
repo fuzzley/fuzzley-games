@@ -1,8 +1,8 @@
 <!--
   The tabs, one stop: Angular Aria's tab list moves the focus between them
   with the arrow keys, Home and End, and opens the one in focus. Each is
-  named by its word, and as locked where the game keeps all of it; its
-  icons are hidden.
+  named by its word, and as locked where the game keeps all of it, in one
+  phrase; its icons are hidden.
 -->
 <div ngTabs>
   <div
@@ -13,13 +13,18 @@
     (selectedTabChange)="chooseTab($event)"
   >
     @for (tab of shownTabs(); track tab.key) {
-      <button ngTab type="button" class="tab" [id]="tab.id" [value]="tab.key">
+      <button
+        ngTab
+        type="button"
+        class="tab"
+        [id]="tab.id"
+        [value]="tab.key"
+        [attr.aria-label]="tab.label"
+      >
         <fz-icon [name]="tab.icon" />
         <span class="word">{{ tab.name }}</span>
         @if (tab.locked) {
-          <fz-icon class="lock" name="lock" /><span class="fz-visually-hidden"
-            >, locked</span
-          >
+          <fz-icon class="lock" name="lock" />
         }
       </button>
     }
@@ -49,13 +54,11 @@
             class="part"
             [id]="each.tabId"
             [value]="each.id"
+            [attr.aria-label]="each.label"
           >
             <span>{{ each.name }}</span>
             @if (each.locked) {
-              <fz-icon class="lock" name="lock" /><span
-                class="fz-visually-hidden"
-                >, locked</span
-              >
+              <fz-icon class="lock" name="lock" />
             }
           </button>
         }
@@ -74,10 +77,11 @@
       The page's tiles, one stop: Angular Aria's grid moves the focus among
       them with the arrow keys, Home and End, from the end of a row to the
       start of the next. Each tile is a button in its cell, named by its
-      words, its thing's name first, as a voice command reads it; its
-      picture is decoration. Worn, it is pressed, and its ring and check
-      are drawn from that; locked, it is dimmed, and its name says why; on
-      a part the game keeps, it is dimmed, and its tab says why.
+      words in one phrase, its thing's name first, as a voice command
+      reads it; its picture is decoration. Worn, it is pressed, and its
+      ring and check are drawn from that; locked, it is dimmed, and its
+      name says why; on a part the game keeps, it is dimmed, and its tab
+      says why.
     -->
     <div
       ngGrid
@@ -124,6 +128,7 @@
                     type="button"
                     class="tile"
                     [attr.data-shake]="tile.answer?.shake"
+                    [attr.aria-label]="tile.label"
                     [attr.aria-pressed]="tile.worn"
                     [attr.aria-disabled]="tile.refused"
                     (click)="tap(tile)"
@@ -145,7 +150,6 @@
                       </span>
                     }
                     @if (tile.locked) {
-                      <span class="fz-visually-hidden">, a gift to come</span>
                       <fz-icon class="gift" name="gift" />
                     }
                     @if (tile.answer; as answer) {

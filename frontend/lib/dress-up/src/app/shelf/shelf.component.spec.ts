@@ -207,8 +207,8 @@ function grid(): HTMLElement {
   return screen.getByRole("grid");
 }
 
-/** Returns the names of the tiles of the page shown, row by row. */
-function tileNames(): string[][] {
+/** Returns the words the tiles of the page shown show, row by row. */
+function tileWords(): string[][] {
   return within(grid())
     .getAllByRole("row")
     .map((row) =>
@@ -408,7 +408,7 @@ describe("ShelfComponent", () => {
     it("lays a page's tiles out in rows of the room's columns, the last left short", async () => {
       await renderShelf("decorations", { columns: 3, rows: 2 });
 
-      expect(tileNames()).toEqual([["Rose", "Leaf", "Pearl"], ["Heart"]]);
+      expect(tileWords()).toEqual([["Rose", "Leaf", "Pearl"], ["Heart"]]);
     });
 
     it("puts one tile alone in the tab order", async () => {
@@ -545,7 +545,7 @@ describe("ShelfComponent", () => {
     it("shows each of a thing's styles as a mark beside its word, read after its name", async () => {
       await renderShelf("ribbon");
 
-      expect(tile("Bow Fancy Silly")).toBeInTheDocument();
+      expect(tile("Bow, Fancy, Silly")).toBeInTheDocument();
     });
 
     it("names a locked tile a gift to come, and dims it", async () => {
@@ -682,6 +682,18 @@ describe("ShelfComponent", () => {
       expect(tab("Ribbons, locked")).toBeInTheDocument();
     });
 
+    it.each([
+      ["topper", "Top, locked"],
+      ["ribbon", "Ribbons, locked"],
+    ] as const)(
+      "names the open panel of a %s the game keeps as its tab is read, %s",
+      async (part, name) => {
+        await renderKept(part);
+
+        expect(screen.getByRole("tabpanel", { name })).toBeInTheDocument();
+      },
+    );
+
     it("reads a kept part's tiles as locked", async () => {
       await renderKept("ribbon");
 
@@ -764,7 +776,7 @@ describe("ShelfComponent", () => {
 
       await user.click(screen.getByRole("button", { name: "Next page" }));
 
-      expect(tileNames()).toEqual([["Pearl", "Heart"]]);
+      expect(tileWords()).toEqual([["Pearl", "Heart"]]);
       expect(dots()[1]).toEqual(["Page 2 of 2", "page"]);
     });
 
@@ -777,7 +789,7 @@ describe("ShelfComponent", () => {
 
       await user.click(screen.getByRole("button", { name: "Previous page" }));
 
-      expect(tileNames()).toEqual([["Rose", "Leaf"]]);
+      expect(tileWords()).toEqual([["Rose", "Leaf"]]);
     });
 
     it("dims Previous page on the first page, which it doesn't leave", async () => {
@@ -790,7 +802,7 @@ describe("ShelfComponent", () => {
       await user.click(back);
 
       expect(back).toHaveAttribute("aria-disabled", "true");
-      expect(tileNames()).toEqual([["Rose", "Leaf"]]);
+      expect(tileWords()).toEqual([["Rose", "Leaf"]]);
     });
 
     it("dims Next page on the last page, which it doesn't leave", async () => {
@@ -804,7 +816,7 @@ describe("ShelfComponent", () => {
       await user.click(on);
 
       expect(on).toHaveAttribute("aria-disabled", "true");
-      expect(tileNames()).toEqual([["Pearl", "Heart"]]);
+      expect(tileWords()).toEqual([["Pearl", "Heart"]]);
     });
 
     it("shows a page as its dot is clicked", async () => {
@@ -812,7 +824,7 @@ describe("ShelfComponent", () => {
 
       await user.click(screen.getByRole("button", { name: "Page 3 of 3" }));
 
-      expect(tileNames()).toEqual([["Flag"]]);
+      expect(tileWords()).toEqual([["Flag"]]);
     });
 
     it("emits the page an arrow or a dot shows, for the game to sound", async () => {
@@ -857,7 +869,7 @@ describe("ShelfComponent", () => {
 
       await user.click(tab("Top"));
 
-      expect(tileNames()).toEqual([["Candle", "Cherry"]]);
+      expect(tileWords()).toEqual([["Candle", "Cherry"]]);
     });
 
     it("keeps the first tile shown in view as the room changes", async () => {
@@ -870,7 +882,7 @@ describe("ShelfComponent", () => {
       host.room.set({ columns: 2, rows: 1 });
       await screen.findByRole("button", { name: "Page 2 of 2" });
 
-      expect(tileNames()).toEqual([["Candle", "Cherry"]]);
+      expect(tileWords()).toEqual([["Candle", "Cherry"]]);
     });
   });
 });

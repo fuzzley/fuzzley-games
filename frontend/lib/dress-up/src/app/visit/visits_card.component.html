@@ -23,18 +23,18 @@
               <!--
                 A locked visit is marked `aria-disabled` rather than
                 disabled, so it is still found and read. Its number shows
-                while it is open, and is read either way, "Request 12, 2
-                of 3 stars" or "Request 22, locked"; its marks are hidden.
+                while it is open, and is read either way, in one phrase,
+                "Request 12, 2 of 3 stars" or "Request 22, locked"; its
+                marks are hidden.
               -->
               <button
                 type="button"
                 class="visit"
+                [attr.aria-label]="tile.label"
                 [attr.aria-current]="tile.current"
                 [attr.aria-disabled]="tile.locked"
                 (click)="choose(tile)"
               >
-                <!-- `&ngsp;` keeps the space after the word, which a template otherwise drops. -->
-                <span class="fz-visually-hidden">{{ tile.before }}</span>&ngsp;
                 @if (tile.open) {
                   <span class="number">{{ tile.number }}</span>
                   <span class="stars">
@@ -48,7 +48,6 @@
                 } @else {
                   <fz-icon class="lock" name="lock" />
                 }
-                <span class="fz-visually-hidden">{{ tile.after }}</span>
               </button>
             </li>
           }

@@ -40,10 +40,8 @@ interface ShownTile<V extends string> {
   readonly number: number;
   /** A mark for each of the 3 stars, filled for each given. */
   readonly marks: readonly StarMark[];
-  /** What a screen reader hears before what it shows, such as "Request", the number being shown while it is open. */
-  readonly before: string;
-  /** What a screen reader hears after what it shows: its stars while open, its number and "locked" while not. */
-  readonly after: string;
+  /** What names it, in one phrase: its word and number, then its stars while open, or "locked" while not, such as "Request 12, 2 of 3 stars". */
+  readonly label: string;
 }
 
 /** Describes a set as the card lays it out: a section its heading names. */
@@ -150,9 +148,8 @@ function shownTile<V extends string>(
       given: at < stars,
       icon: at < stars ? "star" : "star-outline",
     })),
-    before: open ? visitWord : "",
-    after: open
-      ? `, ${String(stars)} of ${String(MOST_STARS)} stars`
-      : `${visitWord} ${String(number)}, locked`,
+    label: `${visitWord} ${String(number)}, ${
+      open ? `${String(stars)} of ${String(MOST_STARS)} stars` : "locked"
+    }`,
   };
 }

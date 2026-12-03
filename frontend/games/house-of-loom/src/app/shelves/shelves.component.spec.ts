@@ -235,7 +235,7 @@ describe("ShelvesComponent", () => {
     game.play({ kind: "done" });
     await settle();
 
-    expect(tile(/^Monocle/)).toHaveAccessibleName("Monocle Fancy");
+    expect(tile(/^Monocle/)).toHaveAccessibleName("Monocle, Fancy");
   });
 
   it("puts a gift on at its tile once its request has a star", async () => {
@@ -668,12 +668,12 @@ describe("ShelvesComponent", () => {
     it("keeps the hat on at a hat's tile, which shakes and says so", async () => {
       const { game, settle } = await renderShelves(LUCKY);
 
-      await userEvent.click(tile("Beanie Cozy Sporty"));
+      await userEvent.click(tile("Beanie, Cozy, Sporty"));
       await settle();
 
       expect(game.game().look.hat?.id).toBe("witchHat");
       expect(
-        within(tile("Beanie Cozy Sporty")).getByText("Hat stays as is"),
+        within(tile("Beanie, Cozy, Sporty")).getByText("Hat stays as is"),
       ).toBeVisible();
     });
 
@@ -770,7 +770,7 @@ describe("ShelvesComponent", () => {
       game.play({ kind: "done" });
       await settle();
 
-      expect(tile(/^Flower rug/)).toHaveAccessibleName("Flower rug Garden");
+      expect(tile(/^Flower rug/)).toHaveAccessibleName("Flower rug, Garden");
     });
 
     it("says over a bare spot's tiles that nothing is there", async () => {

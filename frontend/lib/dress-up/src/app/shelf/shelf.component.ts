@@ -72,6 +72,8 @@ interface ShownTab<P extends string> {
   readonly icon: IconName;
   /** Whether the game keeps every part of it, which shows a lock. */
   readonly locked: boolean;
+  /** What names it, its name read as locked where it is. */
+  readonly label: string;
 }
 
 /** Describes a part of the open tab as the shelf shows it, a tab of its own where the open tab has several. */
@@ -80,6 +82,8 @@ interface ShownPart<P extends string> extends ShelfPart<P> {
   readonly tabId: string;
   /** Whether the game keeps it, which shows a lock. */
   readonly locked: boolean;
+  /** What names it, its name read as locked where it is. */
+  readonly label: string;
 }
 
 /** Describes what names the open part's panel: the part's own tab where the open tab has several, else nothing, the tab's panel being the part's. */
@@ -97,6 +101,8 @@ interface Refused {
 /** Describes a thing's tile on the page shown, with its picture, where one is made, whether it is refused, a gift to come or on a part the game keeps, and its answer while it shows. */
 interface ShownThing<T extends string> extends ThingTile<T> {
   readonly key: string;
+  /** What names it: its name, then its marks' words, then whether it is a gift to come. */
+  readonly label: string;
   readonly picture: string | undefined;
   readonly refused: boolean;
   readonly answer: Refused | null;
@@ -252,13 +258,17 @@ export class ShelfComponent<P extends string, T extends string> {
   });
 
   protected readonly shownTabs = computed<readonly ShownTab<P>[]>(() =>
-    this.tabs().map((tab, index) => ({
-      key: tab.parts[0].id,
-      id: `${this.shelfId}-tab-${String(index)}`,
-      name: tab.name,
-      icon: tab.icon,
-      locked: tab.parts.every((part) => part.kept !== undefined),
-    })),
+    this.tabs().map((tab, index) => {
+      const locked = tab.parts.every((part) => part.kept !== undefined);
+      return {
+        key: tab.parts[0].id,
+        id: `${this.shelfId}-tab-${String(index)}`,
+        name: tab.name,
+        icon: tab.icon,
+        locked,
+        label: phrase(tab.name, locked && "locked"),
+      };
+    }),
   );
 
   /** The place of the open tab among the tabs: the one holding the open part. */
@@ -277,11 +287,15 @@ export class ShelfComponent<P extends string, T extends string> {
   protected readonly partTabs = computed<readonly ShownPart<P>[]>(() => {
     const parts = this.tabs()[this.openIndex()]?.parts ?? [];
     return parts.length > 1
-      ? parts.map((part, index) => ({
-          ...part,
-          tabId: `${this.shelfId}-part-${String(index)}`,
-          locked: part.kept !== undefined,
-        }))
+      ? parts.map((part, index) => {
+          const locked = part.kept !== undefined;
+          return {
+            ...part,
+            tabId: `${this.shelfId}-part-${String(index)}`,
+            locked,
+            label: phrase(part.name, locked && "locked"),
+          };
+        })
       : [];
   });
 
@@ -308,7 +322,7 @@ export class ShelfComponent<P extends string, T extends string> {
   protected readonly partName = computed(() => {
     const part = this.openPart();
     if (part === undefined) return undefined;
-    return part.kept === undefined ? part.name : `${part.name}, locked`;
+    return phrase(part.name, part.kept !== undefined && "locked");
   });
 
   /** The place on the shelf of the first tile shown, which a page turned moves and another part opened puts back. */
@@ -344,6 +358,11 @@ export class ShelfComponent<P extends string, T extends string> {
             : {
                 ...tile,
                 key: `thing:${tile.id}`,
+                label: phrase(
+                  tile.name,
+                  ...tile.marks.map((mark) => mark.word),
+                  tile.locked && "a gift to come",
+                ),
                 picture: pictureOf(tile.id),
                 refused: kept || tile.locked,
                 answer: answerOf(`thing:${tile.id}`),
@@ -442,4 +461,14 @@ export class ShelfComponent<P extends string, T extends string> {
     }
     this.tapped.emit(tile.kind === "nothing" ? null : tile.id);
   }
+}
+
+/**
+ * Returns the words that name a tab or a tile, its name first, joined as
+ * one phrase, "Bow, Fancy, Silly" or "Tray, a gift to come", leaving out
+ * what is false: one string, as a browser reads it, where words in parts
+ * of their own may read with a space before each comma.
+ */
+function phrase(...words: readonly (string | false)[]): string {
+  return words.filter((word) => word !== false).join(", ");
 }
