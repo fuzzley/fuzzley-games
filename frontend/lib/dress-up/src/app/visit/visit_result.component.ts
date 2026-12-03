@@ -1,4 +1,13 @@
-import { Component, computed, input, output } from "@angular/core";
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  untracked,
+} from "@angular/core";
+import { AnnouncerComponent, AnnouncerService } from "@fz/ui/announcer";
 import { DialogComponent } from "@fz/ui/dialog";
 import { IconComponent, type IconName } from "@fz/ui/icon";
 import { MOST_STARS, type Wishes } from "../../rules/wishes";
@@ -50,14 +59,21 @@ let nextResult = 0;
  * Its words are the game's, but the title, the hint's "A hint:", and the
  * gift's "New:" or "Yours:". It is a modal `<fz-dialog>` with the page
  * behind it in sight, named by its title and described by its line, the
- * hint and the gift, so a screen reader hears what was won. A button
- * pressed hands on its action through `pressed`, for the game to
- * do and close the sheet; Esc emits `closed`; a click beside it does
- * nothing, as the stage is still in sight.
+ * hint and the gift, so a screen reader hears what was won; a gift that
+ * shows once it is open, as one off the loom does, is said, its name and
+ * the thanks, from a live region of its own. A button pressed hands on its
+ * action through `pressed`, for the game to do and close the sheet; Esc
+ * emits `closed`; a click beside it does nothing, as the stage is still in
+ * sight.
  */
 @Component({
   selector: "fz-visit-result",
-  imports: [DialogComponent, IconComponent, WishChipsComponent],
+  imports: [
+    AnnouncerComponent,
+    DialogComponent,
+    IconComponent,
+    WishChipsComponent,
+  ],
   templateUrl: "./visit_result.component.html",
   styleUrl: "./visit_result.component.scss",
 })
@@ -144,6 +160,23 @@ export class VisitResultComponent<A extends string> {
       ...(this.shownGift() === null ? [] : [this.giftId]),
     ].join(" "),
   );
+
+  constructor() {
+    const announcer = inject(AnnouncerService);
+    // Whether the sheet is open with no gift: one shown next is said, where
+    // one shown as the sheet opens is in the description read with it.
+    let openBare = false;
+    effect(() => {
+      const open = this.open();
+      const gift = this.shownGift();
+      if (open && gift !== null && openBare) {
+        untracked(() => {
+          announcer.say(`${gift.label}. ${gift.thanks}`);
+        });
+      }
+      openBare = open && gift === null;
+    });
+  }
 }
 
 /** Returns a result's title by how many of its wishes are granted. */

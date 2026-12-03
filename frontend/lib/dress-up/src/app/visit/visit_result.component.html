@@ -37,6 +37,9 @@
         </div>
       }
 
+      <!-- The page behind a modal is hidden from a screen reader. -->
+      <fz-announcer />
+
       <div class="actions">
         @for (button of buttons(); track button.action) {
           <button

@@ -1,3 +1,5 @@
+import { TestBed } from "@angular/core/testing";
+import { AnnouncerService } from "@fz/ui/announcer";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import type { Wishes } from "../../rules/wishes";
@@ -27,6 +29,9 @@ const ROSE: ResultGift = {
   isNew: true,
   thanks: "A whole garden! The baker iced you a rose.",
 };
+
+/** What the card says as the rose shows once it is open: its label, then the thanks, each said once, as the announcer marks a line said again. */
+const GIFT_SAID = "New: Rose. A whole garden! The baker iced you a rose.";
 
 /** The buttons the result card ends with: Next order, the main one, and Keep icing. */
 const SHOP_BUTTONS: readonly CardButton<ShopAction>[] = [
@@ -78,7 +83,10 @@ async function showResult({
     user: userEvent.setup(),
     pressed,
     closed,
-    rerender: async (inputs) => rerender({ partialUpdate: true, inputs }),
+    rerender: async (inputs) => {
+      await rerender({ partialUpdate: true, inputs });
+      TestBed.tick();
+    },
   };
 }
 
@@ -209,6 +217,51 @@ describe("VisitResultComponent", () => {
         .getAllByRole("presentation")
         .map((picture) => picture.getAttribute("src")),
     ).toEqual([ROSE.picture, ROSE.mark]);
+  });
+
+  it("says a gift shown once it is open, its name and the thanks, from a region of its own", async () => {
+    const { rerender } = await showResult();
+
+    await rerender({ gift: ROSE });
+
+    expect(
+      await within(card()).findByText(GIFT_SAID, { selector: "fz-announcer" }),
+    ).toBeInTheDocument();
+  });
+
+  it("says nothing of a gift shown as it opens, which describes it", async () => {
+    const { rerender } = await showResult({ open: false });
+
+    await rerender({ open: true, gift: ROSE });
+
+    expect(TestBed.inject(AnnouncerService).message()).toBe("");
+  });
+
+  it("says nothing of a gift shown as it shuts", async () => {
+    const { rerender } = await showResult();
+
+    await rerender({ open: false, gift: ROSE });
+
+    expect(TestBed.inject(AnnouncerService).message()).toBe("");
+  });
+
+  it("says a gift once, however often the game hands it again while open", async () => {
+    const { rerender } = await showResult();
+    await rerender({ gift: ROSE });
+
+    await rerender({ gift: { ...ROSE } });
+
+    expect(TestBed.inject(AnnouncerService).message()).toBe(GIFT_SAID);
+  });
+
+  it("says a gift once, though it shuts and opens again over it", async () => {
+    const { rerender } = await showResult();
+    await rerender({ gift: ROSE });
+    await rerender({ open: false });
+
+    await rerender({ open: true });
+
+    expect(TestBed.inject(AnnouncerService).message()).toBe(GIFT_SAID);
   });
 
   it("shows no gift where it is given none", async () => {
