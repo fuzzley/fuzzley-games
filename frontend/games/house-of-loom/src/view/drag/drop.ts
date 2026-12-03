@@ -35,9 +35,11 @@ interface TuftReach {
 /**
  * Returns how far a tuft reaches from the fuzzball's middle, read off the
  * points of its path as `tuftPath()` draws it unswayed, so the drop keeps
- * to the doll as it is drawn. A curve's bend point bounds it, so a bowed
- * strand reaches a little past what is drawn, never short of it; a dot's
- * step, the one relative one, lies by the middle and counts for nothing.
+ * to the doll as it is drawn.
+ *
+ * A curve's bend point bounds it, so a bowed strand reaches a little past
+ * what is drawn, never short of it; a dot's step, the one relative one,
+ * lies by the middle and counts for nothing.
  */
 function reachOf(tuft: Tuft, radius: number): TuftReach {
   const { d, width } = tuftPath(tuft, radius, 0);
@@ -80,9 +82,10 @@ function inArea(
  * Returns the box the fuzzball's button covers for a look, in CSS pixels
  * from the stage's canvas's corner: the layout's, grown to take in the fur
  * drawn about the fuzzball, which reaches past it as its static charges,
- * read off each tuft's farthest point at rest, standing or seated. A tuft
- * a hat presses flat lies under the hat and is left out, so the button
- * keeps to the fur the stage shows.
+ * read off each tuft's farthest point at rest, standing or seated.
+ *
+ * A tuft a hat presses flat lies under the hat and is left out, so the
+ * button keeps to the fur the stage shows.
  */
 export function fuzzballTapBox(layout: StageLayout, look: Look): Area {
   const { tufts, radius } = furOf(look.cut, look.charge);

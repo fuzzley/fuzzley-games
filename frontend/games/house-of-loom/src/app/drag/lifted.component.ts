@@ -5,10 +5,10 @@ import { TileDragService } from "./tile_drag.service";
  * Shows the picture of a tile's thing lifted to drag it onto the fuzzball
  * (C21), over the page, following the pointer, a little larger over the
  * fuzzball, then flying home to its tile where it isn't dropped there.
- * It is decoration: the tile it was lifted from says what it is.
  *
- * It stands last in the page, outside the shelves, which hold what they
- * show inside themselves, so it lies over the stage, the panel and the bar.
+ * It is decoration: the tile it was lifted from says what it is. It stands
+ * last in the page, outside the shelves, which hold what they show inside
+ * themselves, so it lies over the stage, the panel and the bar.
  */
 @Component({
   selector: "app-lifted",

@@ -40,15 +40,17 @@ interface Press {
 
 /**
  * Drags a tile's thing onto the fuzzball (C21), the same as its tap, never
- * the only way: a press on a tile that moves past `LIFT_CSS_PX` lifts a
- * picture of its thing, sounding `lift`, which follows the pointer, though
- * on shelves that scroll a finger moved more up or down than across
- * scrolls them instead and lifts nothing; let go
- * on the fuzzball, it puts the thing on as the tile's tap does, flying
- * from there; let go anywhere else, or taken away, or as the player looks
- * away from the page, it flies home to its tile, at once with Less motion.
- * A press that lifts nothing stays a tap, and the click a drag ends in is
- * dropped, so a drag is never a tap as well.
+ * the only way.
+ *
+ * A press on a tile that moves past `LIFT_CSS_PX` lifts a picture of its
+ * thing, sounding `lift`, which follows the pointer, though on shelves
+ * that scroll a finger moved more up or down than across scrolls them
+ * instead and lifts nothing. Let go on the fuzzball, it puts the thing on
+ * as the tile's tap does, flying from there; let go anywhere else, or
+ * taken away, or as the player looks away from the page, it flies home to
+ * its tile, at once with Less motion. A press that lifts nothing stays a
+ * tap, and the click a drag ends in is dropped, so a drag is never a tap
+ * as well.
  */
 @Injectable({ providedIn: "root" })
 export class TileDragService {
@@ -83,6 +85,7 @@ export class TileDragService {
    * Begins a press on a tile whose thing can be dragged, its picture shown
    * on it, which lifts the picture once it moves far enough: a press of
    * the mouse's main button or a finger, while no other presses a tile.
+   *
    * A press of the pointer the last one followed ends that one, whose
    * letting go went unheard.
    */
@@ -249,13 +252,15 @@ export class TileDragService {
 
 /**
  * Drops the click a browser makes of a drag let go, so the drag isn't a
- * tap as well: a mouse's, where it went down and came up on one element,
- * or their nearest common parent, or a finger's that moved no further than
- * the browser's slop for a tap, which may come a while after the touch
- * ends. Heard first, on its way down, until it comes or the next press
- * begins, and returns what takes its listeners away. Where a pointer's
- * letting go is still to come, only a click after it is dropped. A click
- * from the keys, or one the page makes itself, counts no press and passes.
+ * tap as well, and returns what takes its listeners away.
+ *
+ * A browser makes one of a mouse's press, where it went down and came up
+ * on one element, or their nearest common parent, or of a finger's that
+ * moved no further than its slop for a tap, which may come a while after
+ * the touch ends. It is heard first, on its way down, until it comes or
+ * the next press begins. Where a pointer's letting go is still to come,
+ * only a click after it is dropped. A click from the keys, or one the page
+ * makes itself, counts no press and passes.
  */
 function dropNextClick(
   view: Window | null,
