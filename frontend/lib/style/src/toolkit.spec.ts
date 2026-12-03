@@ -54,6 +54,12 @@ describe("the toolkit's mixins", () => {
     ).toBe(".it{transition:width 1s linear}");
   });
 
+  it("collapse motion to almost nothing, over any rule's own", () => {
+    expect(compiled("@include fz.collapsed-motion;")).toBe(
+      ".it{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}",
+    );
+  });
+
   it("frost glass for Safari too", () => {
     expect(compiled("@include fz.glass(12px);")).toBe(
       ".it{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}",

@@ -7,6 +7,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { BugReportDialogComponent } from "@fz/game-ui/bug_report";
+import { followLessMotion } from "@fz/game-ui/motion";
 import { PlayRoomDirective } from "@fz/game-ui/play_room";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { AnnouncerComponent } from "@fz/ui/announcer";
@@ -39,6 +40,8 @@ import { visitCardsOpening } from "./visit/visit_cards_opening";
  * as the player comes to it, a chunk of its own too (`houseOpening()`);
  * and the visits' cards, the front door's among them, a chunk of their
  * own loaded as the player first nears a visit (`visitCardsOpening()`).
+ * The page's stylesheets keep to Less motion, as the stage does
+ * (`followLessMotion()`).
  */
 @Component({
   selector: "app-root",
@@ -115,6 +118,7 @@ export class AppComponent {
     // The saved game takes the game kept up as it is made, so it is made
     // as the page starts, before anything asks for the game.
     inject(SavedGameService);
+    followLessMotion(this.settings.lessMotion);
     visitCardsOpening(
       () => this.visitsHost(),
       () => this.bar().nativeElement,

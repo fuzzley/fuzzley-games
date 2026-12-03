@@ -125,7 +125,9 @@ is.
 - **Controls that steer it with a finger or a mouse keep the focus on the
   board** (on-screen arrows, Pause, Sound), so the keys keep working.
 - **Its effects follow `prefers-reduced-motion`** (`GameViewportService`'s
-  `allowsMotion`): no shake, no crumbs, and the result shown at once.
+  `allowsMotion`): no shake, no crumbs, and the result shown at once. For a
+  game's stylesheets to keep to its Less motion setting too, call
+  `followLessMotion()` from `@fz/game-ui/motion` in the app's constructor.
 
 ### 5. Color & Contrast
 

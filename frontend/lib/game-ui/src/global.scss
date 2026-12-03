@@ -4,6 +4,7 @@
 // @fz/style's cascade layers, so a game's own win over them.
 
 @use "@fz/style/global";
+@use "@fz/style" as fz;
 @use "index" as game-ui;
 
 // The bar's size, which a game's board lays itself out around.
@@ -18,6 +19,19 @@
 @layer fz.base {
   :root {
     overscroll-behavior: none;
+  }
+
+  // Motion collapses where the game's Less motion is on, as @fz/style's
+  // document rule collapses it where the system asks for less, and, being
+  // `!important`, over a game's own rules too, as that one does
+  // (`followLessMotion()` in `@fz/game-ui/motion` marks the root).
+  :root[data-fz-less-motion] {
+    &,
+    *,
+    *::before,
+    *::after {
+      @include fz.collapsed-motion;
+    }
   }
 }
 

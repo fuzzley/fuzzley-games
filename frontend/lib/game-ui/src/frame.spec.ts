@@ -19,13 +19,13 @@ function compiled(stylesheet: string): string {
   return compileStylesheet(path.join(import.meta.dirname, stylesheet));
 }
 
-/** Returns the rules directly inside a container, in order. */
+/** Returns the rules directly inside a container, in order, each with its selectors joined by ", ". */
 function rulesIn(container: Container): readonly CompiledRule[] {
   const rules: CompiledRule[] = [];
   container.each((node) => {
     if (node.type !== "rule") return;
     rules.push({
-      selector: node.selector,
+      selector: node.selectors.join(", "),
       declarations: Object.fromEntries(
         node.nodes.flatMap((child) =>
           child.type === "decl" ? [[child.prop, child.value]] : [],
@@ -57,7 +57,7 @@ describe("the games' global stylesheet", () => {
     expect(gameGlobal.startsWith(styleGlobal)).toBe(true);
   });
 
-  it("then publishes the bar's size, keeps the page still and rings a busy round button, in layers alone", () => {
+  it("then publishes the bar's size, keeps the page still, stills motion under the game's Less motion and rings a busy round button, in layers alone", () => {
     expect(added).toEqual([
       {
         layer: "fz.tokens",
@@ -77,6 +77,20 @@ describe("the games' global stylesheet", () => {
           {
             selector: ":root",
             declarations: { "overscroll-behavior": "none" },
+          },
+          {
+            selector: [
+              ":root[data-fz-less-motion]",
+              ":root[data-fz-less-motion] *",
+              ":root[data-fz-less-motion] *::before",
+              ":root[data-fz-less-motion] *::after",
+            ].join(", "),
+            declarations: {
+              "animation-duration": "0.01ms",
+              "animation-iteration-count": "1",
+              "transition-duration": "0.01ms",
+              "scroll-behavior": "auto",
+            },
           },
         ],
       },

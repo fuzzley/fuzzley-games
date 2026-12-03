@@ -6,6 +6,7 @@ import {
   installFakeViewport,
   provideReportPicture,
 } from "@fz/game-ui/testing";
+import { LESS_MOTION_ATTRIBUTE } from "@fz/game-ui/motion";
 import { NOW } from "@fz/game-ui/stopwatch";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
@@ -254,6 +255,20 @@ describe("AppComponent", () => {
       playing: game.moment() === begun,
     }).toEqual({ focused: true, playing: true });
   });
+
+  it.each([true, false])(
+    "has the page's stylesheets keep to Less motion, set %s",
+    async (on) => {
+      await renderApp();
+
+      TestBed.inject(SettingsService).update({ lessMotion: on });
+      TestBed.tick();
+
+      expect(document.documentElement.hasAttribute(LESS_MOTION_ATTRIBUTE)).toBe(
+        on,
+      );
+    },
+  );
 
   it("turns the sound off at Sound", async () => {
     await renderApp();
