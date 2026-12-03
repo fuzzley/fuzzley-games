@@ -10,7 +10,7 @@ import { AnnouncerService } from "@fz/ui/announcer";
 import { onDemand } from "@fz/ui/on_demand";
 import type { Place } from "../../rules/game/game";
 import { goBackWhileLoading } from "../bar/back_while_loading";
-import { GameService } from "../play/game.service";
+import { GameService, type PlayedAt } from "../play/game.service";
 import { LOAD_VISIT_CARDS } from "./load_visit_cards";
 
 /** What the announcer says where the front door's card couldn't be loaded. */
@@ -28,8 +28,9 @@ export const FRONT_DOOR_FAILED_WORDS =
  * While they load at the front door, Esc, or another key or a press
  * outside the bar, goes back where the player came from, as Close would
  * (`goBackWhileLoading()`); the load goes on. A load that fails at the
- * front door is said, and the player goes back; the next place they near a
- * visit from tries again.
+ * front door is said, and the player goes back; one that fails elsewhere
+ * is not. Either is tried again from the next place a visit nears from,
+ * and as a visit is done, since the cards hold its result.
  *
  * Must be called in an injection context: the page's component, whose end
  * the load watches.
@@ -46,8 +47,16 @@ export function visitCardsOpening(
 
   const atFrontDoor = (): boolean => game.game().place.kind === "frontDoor";
 
+  // Whether a visit was done since a tap played, its result left to show.
+  const doneSince = (played: PlayedAt | null): boolean => {
+    const last = game.lastPlayed();
+    return last !== played && last?.change.kind === "judged";
+  };
+
   const open = async (): Promise<void> => {
+    const played = game.lastPlayed();
     made = await load();
+    if (!made && doneSince(played)) made = await load();
     if (made || destroyRef.destroyed || !atFrontDoor()) return;
     announcer.say(FRONT_DOOR_FAILED_WORDS);
     game.play({ kind: "close" });
@@ -70,6 +79,14 @@ export function visitCardsOpening(
   });
   effect(() => {
     if (near() === null || made) return;
+    untracked(() => {
+      void open();
+    });
+  });
+  // A visit done shows its result from the cards, which a visit in play
+  // whose load failed would leave unshown.
+  effect(() => {
+    if (game.lastPlayed()?.change.kind !== "judged" || made) return;
     untracked(() => {
       void open();
     });

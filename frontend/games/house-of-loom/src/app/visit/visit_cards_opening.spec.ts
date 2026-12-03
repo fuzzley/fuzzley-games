@@ -94,6 +94,22 @@ function frontDoor(): HTMLElement | null {
   return screen.queryByRole("dialog", { name: "At the front door" });
 }
 
+/** Lets what the page started run until the next task, as a load that failed hands on to the next, which `whenStable()` would wait for too. */
+function nextTask(): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve);
+  });
+}
+
+/** Waits for the result of the first request done bare, which grants none of its wishes, and returns it. */
+function doneResult(): Promise<HTMLElement> {
+  return screen.findByRole(
+    "dialog",
+    { name: "No wishes granted" },
+    { timeout: 3000 },
+  );
+}
+
 describe("visitCardsOpening", () => {
   it("loads nothing while no visit is near", async () => {
     const { loads } = await renderPage();
@@ -233,6 +249,36 @@ describe("visitCardsOpening", () => {
       await settle();
 
       expect(TestBed.inject(AnnouncerService).message()).toBe("");
+    });
+
+    it("tries again as the visit in play is done, and shows its result", async () => {
+      collectErrors();
+      const { cards, settle } = await renderPage();
+      takeUp({ visit: { visit: "request:first-customer", arrived: BARE } });
+      cards.fail();
+      await settle();
+
+      TestBed.inject(GameService).play({ kind: "done" });
+      TestBed.tick();
+      cards.arrive();
+      await settle();
+
+      expect(await doneResult()).toBeVisible();
+    });
+
+    it("tries again where the load on its way as the visit is done fails, and shows its result", async () => {
+      collectErrors();
+      const { cards, settle } = await renderPage();
+      takeUp({ visit: { visit: "request:first-customer", arrived: BARE } });
+      TestBed.inject(GameService).play({ kind: "done" });
+      TestBed.tick();
+
+      cards.fail();
+      await nextTask();
+      cards.arrive();
+      await settle();
+
+      expect(await doneResult()).toBeVisible();
     });
 
     it("tries again at the next place a visit nears from", async () => {
