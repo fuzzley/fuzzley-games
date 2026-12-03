@@ -138,6 +138,14 @@ describe("PanelComponent", () => {
       ).toBeInTheDocument();
     });
 
+    it("takes a picture at Picture", async () => {
+      const game = await inTheKitchen();
+
+      await userEvent.click(screen.getByRole("button", { name: "Picture" }));
+
+      expect(game.lastPlayed()?.change).toEqual({ kind: "picture" });
+    });
+
     it("offers no Looks", async () => {
       await inTheKitchen();
 

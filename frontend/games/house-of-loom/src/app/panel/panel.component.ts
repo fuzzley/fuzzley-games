@@ -12,9 +12,10 @@ import { type PanelWords, dressingPanel } from "./panel_words";
  * Shows the top panel, a felt patch over the stage on a phone and beside it
  * on a wider screen: where the player is, "Dressing room", its name,
  * "Anything goes", the stage's line, the fuzzball's color and what it
- * wears, Looks, which the page opens, and Picture, which takes a picture
- * of the stage; or in a room, "The house", the room's name and its line,
- * and Dress up, which dresses the fuzzball standing in it.
+ * wears, and Looks, which the page opens; or in a room, "The house", the
+ * room's name and its line, and Dress up, which dresses the fuzzball
+ * standing in it; and in either, Picture, which takes a picture of the
+ * stage.
  *
  * Where the visit in play is played, it says the visit instead: "Request
  * 2" or "Guest 1" over its name, what it says beside the stage, its wishes

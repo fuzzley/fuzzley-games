@@ -9,7 +9,6 @@ describe("roomPanel", () => {
       line: ROOMS.kitchen.line,
       dressUp: true,
       looks: false,
-      picture: false,
     });
   });
 });

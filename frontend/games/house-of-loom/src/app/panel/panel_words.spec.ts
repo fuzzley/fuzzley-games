@@ -12,7 +12,6 @@ describe("dressingPanel", () => {
       line: lookWords(look),
       dressUp: false,
       looks: true,
-      picture: true,
     });
   });
 });

@@ -6,6 +6,7 @@ import { AnnouncerComponent, AnnouncerService } from "@fz/ui/announcer";
 import { PICTURE_HANDOFF, type PictureHandoff } from "@fz/ui/picture";
 import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
+import { decorWords } from "../../rules/house/decor_words";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import type { Look } from "../../rules/look/look";
 import { lookWords } from "../../rules/look/look_words";
@@ -13,6 +14,7 @@ import { lookOf } from "../../testing/looks";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { FEEL } from "../../view/moment/feel";
+import type { OnStage } from "../../view/stage/stage_view";
 import { ViewKitService } from "../play/view_kit.service";
 import { LOAD_HOUSE_ART } from "../tokens";
 import type { TakenPicture } from "./picture_opening";
@@ -30,6 +32,14 @@ const IN_THE_PARLOR = lookOf({
   hat: "sunHat",
   backdrop: "room:parlor",
 });
+
+/** The parlor being decorated, the same fuzzball standing small in it. */
+const DECORATING: OnStage = {
+  kind: "room",
+  room: "parlor",
+  decor: NEW_HOUSE.parlor,
+  look: BEACH,
+};
 
 /** A download the fake browser began: the file's name and what its link held. */
 interface Download {
@@ -112,10 +122,10 @@ async function renderPage(handoff = new FakeHandoff()): Promise<RenderedPage> {
 /** How long after a picture is taken its print rises, as its moment's flash is over. */
 const PRINT_AFTER_MS = FEEL.flashMs;
 
-/** Takes a picture of a look on the stage, now, its print rising as the flash is over. */
-function take(page: PicturePageComponent, look: Look = BEACH): void {
+/** Takes a picture of a look on the stage, or of what else stands on it, now, its print rising as the flash is over. */
+function take(page: PicturePageComponent, on: Look | OnStage = BEACH): void {
   page.taken.set({
-    on: { kind: "look", look, house: NEW_HOUSE },
+    on: "kind" in on ? on : { kind: "look", look: on, house: NEW_HOUSE },
     printsAtMs: Date.now() + PRINT_AFTER_MS,
   });
 }
@@ -256,6 +266,19 @@ describe("YourPictureComponent", () => {
 
     await vi.waitFor(() => {
       expect(card()).toBeVisible();
+    });
+  });
+
+  it("shows a room being decorated, the fuzzball standing in it, its alt the room and then the look", async () => {
+    const { page, settle } = await renderPage();
+
+    take(page, DECORATING);
+    await settle();
+
+    await vi.waitFor(() => {
+      expect(within(card()).getByRole("img")).toHaveAccessibleName(
+        `${decorWords("parlor", NEW_HOUSE.parlor)} ${lookWords(BEACH)}`,
+      );
     });
   });
 

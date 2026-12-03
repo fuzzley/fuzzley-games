@@ -29,6 +29,9 @@ const CROWN = lookOf({ dye: "gold", hat: "crown" });
 /** The look on the stage, in round glasses. */
 const SPECS = lookOf({ glasses: "roundSpecs" });
 
+/** The parlor, its rug's shelf open. */
+const IN_THE_PARLOR: Place = { kind: "room", room: "parlor", part: "rug" };
+
 /** A game in the dressing room, the fuzzball in round glasses, 2 looks kept, oldest first. */
 const KEPT: Game = {
   ...gameBegun(NEW_HOUSE),
@@ -165,20 +168,34 @@ describe("act, on the album", () => {
 
       expect(act(game, { kind: "picture" }, FREE)?.game).toBe(game);
     });
+
+    it("takes one in a room, the fuzzball standing in it, the game as it was", () => {
+      const game: Game = { ...KEPT, place: IN_THE_PARLOR };
+
+      expect(act(game, { kind: "picture" }, FREE)).toEqual({
+        game,
+        change: { kind: "picture" },
+      });
+    });
+
+    it.each<Place>([
+      { kind: "houseCard", over: IN_THE_PARLOR },
+      { kind: "frontDoor" },
+    ])("takes none at $kind, a card over the stage", (place) => {
+      expect(act({ ...KEPT, place }, { kind: "picture" }, FREE)).toBeNull();
+    });
   });
 
-  it.each<Place>([
-    { kind: "room", room: "parlor", part: "rug" },
-    { kind: "houseCard" },
-    { kind: "frontDoor" },
-  ])("changes nothing away from the dressing room, at $kind", (place) => {
-    const game: Game = { ...KEPT, place };
+  it.each<Place>([IN_THE_PARLOR, { kind: "houseCard" }, { kind: "frontDoor" }])(
+    "changes nothing in the album away from the dressing room, at $kind",
+    (place) => {
+      const game: Game = { ...KEPT, place };
 
-    expect([
-      act(game, { kind: "keep" }, FREE),
-      act(game, { kind: "wearKept", at: 0 }, FREE),
-      act(game, { kind: "deleteKept", at: 0 }, FREE),
-      act(game, { kind: "picture" }, FREE),
-    ]).toEqual([null, null, null, null]);
-  });
+      expect([
+        act(game, { kind: "keep" }, FREE),
+        act(game, { kind: "wearKept", at: 0 }, FREE),
+        act(game, { kind: "deleteKept", at: 0 }, FREE),
+      ]).toEqual([null, null, null]);
+    },
+  );
 });

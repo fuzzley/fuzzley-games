@@ -15,6 +15,8 @@ import { paintRoles } from "@fz/style/testing";
 import { MemoryStorage, heldLoad, provideMemoryStorage } from "@fz/ui/testing";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
+import { decorWords } from "../rules/house/decor_words";
+import { lookWords } from "../rules/look/look_words";
 import { lookOf } from "../testing/looks";
 import { MIDNIGHT_ROLES } from "../testing/stage_roles";
 import { STAGE_ROLES } from "../view/colors/palette";
@@ -369,6 +371,20 @@ describe("AppComponent", () => {
     expect(
       await screen.findByRole("dialog", { name: "Your picture" }),
     ).toBeVisible();
+  });
+
+  it("shows Your picture of the room at Picture in it, the fuzzball standing in it", async () => {
+    const { settle } = await renderApp();
+    const { game } = TestBed.inject(GameService);
+    await intoParlor(settle);
+
+    await userEvent.click(screen.getByRole("button", { name: "Picture" }));
+    await settle();
+
+    const picture = await screen.findByRole("dialog", { name: "Your picture" });
+    expect(within(picture).getByRole("img")).toHaveAccessibleName(
+      `${decorWords("parlor", game().house.parlor)} ${lookWords(game().look)}`,
+    );
   });
 
   it("goes back to the dressing room at a tile pressed while the house card loads, putting its thing on", async () => {
