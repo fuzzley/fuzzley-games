@@ -20,6 +20,7 @@ import {
   figure,
   figureValue,
   heldLoad,
+  installObjectUrls,
   loadsSettled,
   provideMemoryStorage,
   setPageVisibility,
@@ -169,25 +170,6 @@ function leaveRoom(): void {
   const board = screen.getByRole("application");
   board.focus();
   board.blur();
-}
-
-/**
- * Stands in for the links a page shows a picture from, which jsdom lacks,
- * until the test finishes.
- */
-function standInPictureLinks(): void {
-  Object.defineProperty(URL, "createObjectURL", {
-    configurable: true,
-    value: (): string => "blob:http://localhost/picture",
-  });
-  Object.defineProperty(URL, "revokeObjectURL", {
-    configurable: true,
-    value: (): void => undefined,
-  });
-  onTestFinished(() => {
-    Reflect.deleteProperty(URL, "createObjectURL");
-    Reflect.deleteProperty(URL, "revokeObjectURL");
-  });
 }
 
 /** Returns one of the bar's buttons by its name. */
@@ -547,7 +529,7 @@ describe("AppComponent", () => {
 
     it("says to save the picture first on a touch screen", async () => {
       installFakeViewport(1280).setCoarsePointer(true);
-      standInPictureLinks();
+      installObjectUrls();
       const picture = new Blob(["png"], { type: "image/png" });
       const { user } = await renderAppWith([
         { provide: REPORT_PICTURE, useValue: () => Promise.resolve(picture) },

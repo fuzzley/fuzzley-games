@@ -264,12 +264,12 @@ Each library keeps its specs' helpers in its `testing` entry. The
 `angular-testing` skill says what each does.
 
 - `@fz/ui/testing`: `installDialogPolyfill()`, `installFakeViewport()`,
-  `provideMemoryStorage()`, `setPageVisibility()`, `figure()`,
-  `figureValue()` and `figures()` for a bar's or a card's figures,
-  `heldLoad()` for a load `onDemand()` takes that a spec lets `arrive()` or
-  `fail()` with `OFFLINE`, and `loadsSettled(stabilizing)`, over a fixture
-  or the app, for a page that settles, loads what no pending task holds,
-  and settles again.
+  `provideMemoryStorage()`, `setPageVisibility()`, `installObjectUrls()` for
+  a picture's links, `figure()`, `figureValue()` and `figures()` for a bar's
+  or a card's figures, `heldLoad()` for a load `onDemand()` takes that a
+  spec lets `arrive()` or `fail()` with `OFFLINE`, and
+  `loadsSettled(stabilizing)`, over a fixture or the app, for a page that
+  settles, loads what no pending task holds, and settles again.
 - `@fz/game-ui/testing`: `installFakeViewport()` too, and `barChoice()`,
   `chooseInBar()` and `openBarMenu()` for the bar's menus, and
   `installCompressionStreams()`, called at a spec file's top or in a

@@ -100,14 +100,16 @@ Each library's `testing` entry holds what specs need of it. Beside those
 above:
 
 - **`@fz/ui/testing`:** `setPageVisibility()` hides the page or shows it
-  again, as switching tabs does, until the test finishes. `figure()`,
-  `figureValue()` and `figures()` read a bar's or a card's figures by their
-  terms, and throw when a term is missing. `heldLoad()` holds a load
-  `onDemand()` takes until the spec lets it `arrive()`, or `fail()` with
-  `OFFLINE`, as a slow or a lost connection would. `loadsSettled()` waits
-  for a fixture or the app to settle, for a load no pending task holds,
-  such as the files a debug menu loads once it is there, and for it to
-  settle again.
+  again, as switching tabs does, until the test finishes.
+  `installObjectUrls()` makes the object URLs a picture is shown or saved
+  through, which jsdom can't, until the test finishes, and returns those not
+  yet let go. `figure()`, `figureValue()` and `figures()` read a bar's or a
+  card's figures by their terms, and throw when a term is missing.
+  `heldLoad()` holds a load `onDemand()` takes until the spec lets it
+  `arrive()`, or `fail()` with `OFFLINE`, as a slow or a lost connection
+  would. `loadsSettled()` waits for a fixture or the app to settle, for a
+  load no pending task holds, such as the files a debug menu loads once it
+  is there, and for it to settle again.
 - **`@fz/game-ui/testing`:** `barChoice()`, `chooseInBar()` and
   `openBarMenu()` drive the bar's choice and overflow menus as a player
   does.

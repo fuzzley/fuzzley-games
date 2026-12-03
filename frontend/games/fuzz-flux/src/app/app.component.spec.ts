@@ -26,6 +26,7 @@ import {
   type HeldLoad,
   OFFLINE,
   heldLoad,
+  installObjectUrls,
   setPageVisibility,
 } from "@fz/ui/testing";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
@@ -102,25 +103,6 @@ function helpDialogs(): HTMLElement[] {
 /** Returns How to play's dialog where it is open, or null. */
 function openHelp(): HTMLElement | null {
   return screen.queryByRole("dialog", { name: "How to play" });
-}
-
-/**
- * Stands in for the links a page shows a picture from, which jsdom lacks,
- * until the test finishes.
- */
-function standInPictureLinks(): void {
-  Object.defineProperty(URL, "createObjectURL", {
-    configurable: true,
-    value: (): string => "blob:http://localhost/picture",
-  });
-  Object.defineProperty(URL, "revokeObjectURL", {
-    configurable: true,
-    value: (): void => undefined,
-  });
-  onTestFinished(() => {
-    Reflect.deleteProperty(URL, "createObjectURL");
-    Reflect.deleteProperty(URL, "revokeObjectURL");
-  });
 }
 
 /** Makes the line of blue's move on the board by two taps, as a player would. */
@@ -653,7 +635,7 @@ describe("AppComponent", () => {
 
     it("says to save the picture first on a touch screen", async () => {
       installFakeViewport(390, 844).setCoarsePointer(true);
-      standInPictureLinks();
+      installObjectUrls();
       const picture = new Blob(["png"], { type: "image/png" });
       await renderApp(provideReportPicture(picture));
 

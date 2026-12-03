@@ -12,7 +12,12 @@ import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
 import { watchResizes } from "@fz/phaser/testing";
 import { paintRoles } from "@fz/style/testing";
-import { MemoryStorage, heldLoad, provideMemoryStorage } from "@fz/ui/testing";
+import {
+  MemoryStorage,
+  heldLoad,
+  installObjectUrls,
+  provideMemoryStorage,
+} from "@fz/ui/testing";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { decorWords } from "../rules/house/decor_words";
@@ -57,25 +62,6 @@ async function renderApp(...providers: Provider[]): Promise<RenderedApp> {
     settle: () => fixture.whenStable(),
     host: fixture.nativeElement as HTMLElement,
   };
-}
-
-/**
- * Stands in for the links a page shows a picture from, which jsdom lacks,
- * until the test finishes.
- */
-function standInPictureLinks(): void {
-  Object.defineProperty(URL, "createObjectURL", {
-    configurable: true,
-    value: (): string => "blob:http://localhost/picture",
-  });
-  Object.defineProperty(URL, "revokeObjectURL", {
-    configurable: true,
-    value: (): void => undefined,
-  });
-  onTestFinished(() => {
-    Reflect.deleteProperty(URL, "createObjectURL");
-    Reflect.deleteProperty(URL, "revokeObjectURL");
-  });
 }
 
 /** Takes the player into the parlor, the rug's shelf open, and lets the page settle. */
@@ -571,7 +557,7 @@ describe("AppComponent", () => {
 
     it("says to save the picture first on a touch screen", async () => {
       installFakeViewport(390, 844).setCoarsePointer(true);
-      standInPictureLinks();
+      installObjectUrls();
       const picture = new Blob(["png"], { type: "image/png" });
       await renderApp(provideReportPicture(picture));
 

@@ -3,5 +3,6 @@ export { type FakeViewport, installFakeViewport } from "./fake_viewport";
 export { figure, figureValue, figures } from "./figures";
 export { type HeldLoad, OFFLINE, heldLoad } from "./held_load";
 export { MemoryStorage, provideMemoryStorage } from "./memory_storage";
+export { installObjectUrls } from "./object_urls";
 export { setPageVisibility } from "./page_visibility";
 export { type Stabilizing, loadsSettled } from "./settled";

@@ -1,4 +1,5 @@
 import { TestBed } from "@angular/core/testing";
+import { installObjectUrls } from "../testing";
 import { PICTURE_HANDOFF } from "./picture_handoff";
 
 /** A link the page clicked: where it led, the name it saved under, and whether it was in the page. */
@@ -41,31 +42,6 @@ function installShare(): ShareData[] {
     Reflect.deleteProperty(navigator, "share");
   });
   return shared;
-}
-
-/**
- * Gives the page the object URLs jsdom lacks, and returns those not yet let
- * go, by their blobs, until the test finishes.
- */
-function installObjectUrls(): Map<string, Blob> {
-  const held = new Map<string, Blob>();
-  Object.defineProperty(URL, "createObjectURL", {
-    configurable: true,
-    value: (blob: Blob): string => {
-      const url = `blob:http://localhost/${String(held.size + 1)}`;
-      held.set(url, blob);
-      return url;
-    },
-  });
-  Object.defineProperty(URL, "revokeObjectURL", {
-    configurable: true,
-    value: (url: string) => held.delete(url),
-  });
-  onTestFinished(() => {
-    Reflect.deleteProperty(URL, "createObjectURL");
-    Reflect.deleteProperty(URL, "revokeObjectURL");
-  });
-  return held;
 }
 
 /** A picture's file, as a game shares one. */
