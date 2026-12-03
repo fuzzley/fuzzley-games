@@ -15,6 +15,9 @@ const FINGER = 1;
 /** Where a spec's press on a tile goes down, on the page. */
 const FROM = 100;
 
+/** How far a touch on a touch screen may move and still be a tap that Chromium makes a click of, in CSS pixels: its `max_touch_move_in_pixels_for_click`. */
+const CHROMIUM_TAP_SLOP_PX = 15;
+
 /** Where the fuzzball lies on the spec's page: right of this, a drop lands on it. */
 const FUZZBALL_LEFT = 300;
 
@@ -145,6 +148,14 @@ describe("TileDragService", () => {
     press(tile);
 
     moveBy(LIFT_CSS_PX);
+
+    expect(TestBed.inject(TileDragService).lifted()).toBeNull();
+  });
+
+  it("lifts nothing for a finger's tap that wobbles as far as Chromium still makes a click of on a touch screen", async () => {
+    const tile = await tileOnPage();
+
+    fingerBy(tile, CHROMIUM_TAP_SLOP_PX, 0);
 
     expect(TestBed.inject(TileDragService).lifted()).toBeNull();
   });

@@ -4,8 +4,8 @@ import { GameService } from "../play/game.service";
 import { SettingsService } from "../play/settings.service";
 import { ViewKitService } from "../play/view_kit.service";
 
-/** How far a press on a tile moves before it lifts its thing's picture, in CSS pixels: past the wobble of a finger's tap, so a tap stays a tap. */
-export const LIFT_CSS_PX = 8;
+/** How far a press on a tile moves before it lifts its thing's picture, in CSS pixels: past the 15 Chromium still makes a click of on a touch screen, wider than Android's own slop, so a wobbly tap the browser takes for a tap stays one. */
+export const LIFT_CSS_PX = 16;
 
 /** Returns whether a point of the page, as a pointer's client coordinates give it, lands on the fuzzball. */
 export type Lands = (clientX: number, clientY: number) => boolean;
