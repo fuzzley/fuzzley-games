@@ -18,6 +18,7 @@ import { helpOpening } from "./help/help_opening";
 import { houseOpening } from "./house/house_opening";
 import { FeltClothDirective } from "./panel/felt_cloth.directive";
 import { PanelComponent } from "./panel/panel.component";
+import { pictureOpening } from "./picture/picture_opening";
 import { GameService } from "./play/game.service";
 import { SavedGameService } from "./play/saved_game.service";
 import { SettingsService } from "./play/settings.service";
@@ -42,7 +43,8 @@ import { visitCardsOpening } from "./visit/visit_cards_opening";
  * and the visits' cards, the front door's among them, a chunk of their
  * own loaded as the player first nears a visit (`visitCardsOpening()`).
  * Looks opens as the top panel asks, a chunk of its own loaded as it first
- * opens (`looksOpening()`).
+ * opens (`looksOpening()`), and Your picture as each picture is taken, a
+ * chunk of its own loaded as the first is (`pictureOpening()`).
  * The page's stylesheets keep to Less motion, as the stage does
  * (`followLessMotion()`).
  */
@@ -102,6 +104,9 @@ export class AppComponent {
   private readonly looksHost = viewChild.required("looksHost", {
     read: ViewContainerRef,
   });
+  private readonly pictureHost = viewChild.required("pictureHost", {
+    read: ViewContainerRef,
+  });
 
   /** How to play's opening, as the bar asks for it. */
   protected readonly help = helpOpening(
@@ -139,6 +144,7 @@ export class AppComponent {
       () => this.visitsHost(),
       () => this.bar().nativeElement,
     );
+    pictureOpening(() => this.pictureHost());
   }
 
   /** Places a tile of the shelves on the stage, which a thing put on flies from. */

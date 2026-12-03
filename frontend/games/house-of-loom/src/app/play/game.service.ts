@@ -137,7 +137,7 @@ export class GameService {
   /** The moment of the last change that moved nothing on the stage, or of the last press of the page's own, whose sounds alone the stage plays, beside the moment playing, or null before the first. */
   readonly aside = this.asideState.asReadonly();
 
-  /** The last tap played that changed the game, for the page to answer it beyond its words, as a visit's sheets rise with its moment, or null before the first. */
+  /** The last tap the rules took, for the page to answer it beyond its words, as a visit's sheets rise with its moment and a picture's card with its print, or null before the first. */
   readonly lastPlayed = this.playedState.asReadonly();
 
   /** What stands on the stage at rest, under the house card too: the look on its backdrop, or the fuzzball standing small in the room being decorated. */

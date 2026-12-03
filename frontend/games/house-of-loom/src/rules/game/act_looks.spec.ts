@@ -42,11 +42,14 @@ function albumFull(): Game {
 }
 
 describe("isLooksTap", () => {
-  it.each(["keep", "wearKept", "deleteKept"])("holds for %s", (kind) => {
-    expect(isLooksTap({ kind })).toBe(true);
-  });
+  it.each(["keep", "wearKept", "deleteKept", "picture"])(
+    "holds for %s",
+    (kind) => {
+      expect(isLooksTap({ kind })).toBe(true);
+    },
+  );
 
-  it.each(["thing", "picture", "toString"])("doesn't hold for %s", (kind) => {
+  it.each(["thing", "shelf", "toString"])("doesn't hold for %s", (kind) => {
     expect(isLooksTap({ kind })).toBe(false);
   });
 });
@@ -146,6 +149,24 @@ describe("act, on the album", () => {
     });
   });
 
+  describe("Picture", () => {
+    it("takes a picture of the stage at rest, the game as it was", () => {
+      expect(act(KEPT, { kind: "picture" }, FREE)).toEqual({
+        game: KEPT,
+        change: { kind: "picture" },
+      });
+    });
+
+    it("takes one with a request in play, the request as it was", () => {
+      const game: Game = {
+        ...KEPT,
+        visit: { visit: "request:first-customer", arrived: BARE },
+      };
+
+      expect(act(game, { kind: "picture" }, FREE)?.game).toBe(game);
+    });
+  });
+
   it.each<Place>([
     { kind: "room", room: "parlor", part: "rug" },
     { kind: "houseCard" },
@@ -157,6 +178,7 @@ describe("act, on the album", () => {
       act(game, { kind: "keep" }, FREE),
       act(game, { kind: "wearKept", at: 0 }, FREE),
       act(game, { kind: "deleteKept", at: 0 }, FREE),
-    ]).toEqual([null, null, null]);
+      act(game, { kind: "picture" }, FREE),
+    ]).toEqual([null, null, null, null]);
   });
 });

@@ -72,4 +72,30 @@ describe("HouseArtService", () => {
 
     expect([house.art(), errors]).toEqual([null, [offline]]);
   });
+
+  it("hands its drawings to an ask once they have arrived", async () => {
+    const house = houseLoadedBy();
+
+    expect(await house.drawings()).toBe(ROOM_ART);
+  });
+
+  it("hands an ask the load a room's ask began, starting none", async () => {
+    const load = vi.fn(() => Promise.resolve(ROOM_ART));
+    const house = houseLoadedBy(load);
+    house.need();
+
+    const art = await house.drawings();
+
+    expect([art, load.mock.calls.length]).toEqual([ROOM_ART, 1]);
+  });
+
+  it("hands an ask none where they can't be loaded, as the app's error handler is told", async () => {
+    const errors = collectErrors();
+    const offline = new Error("offline");
+    const house = houseLoadedBy(() => Promise.reject(offline));
+
+    const art = await house.drawings();
+
+    expect([art, errors]).toEqual([null, [offline]]);
+  });
 });

@@ -1,7 +1,8 @@
 @use "@fz/style" as fz;
 
 // A visit's sheet: a card at the foot of the window, which rises as it
-// opens and leaves the stage above it in view.
+// opens and leaves the stage above it in view. Its stitch and its buttons
+// sew and size the album's and the picture's cards too.
 
 /// Styles the room a visit's sheet stands in, the whole of its dialog: the
 /// sheet at its foot, in the middle, or at the end where `data-side` says,

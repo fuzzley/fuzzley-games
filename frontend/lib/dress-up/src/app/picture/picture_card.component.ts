@@ -69,7 +69,9 @@ let nextCard = 0;
  * announcer.
  *
  * The card shows while `picture` holds one, and asks to close through
- * `closed`, for the game to hand it null.
+ * `closed`, for the game to hand it null. Set around it, `--fz-print-rise`
+ * says how long it rises as it opens, and `--fz-card-stitch` the color of
+ * the running stitch sewn inside its edge.
  */
 @Component({
   selector: "fz-picture-card",

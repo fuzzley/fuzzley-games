@@ -97,6 +97,15 @@ describe("PanelComponent", () => {
     ]);
   });
 
+  it("takes a picture of the stage at Picture, in the dressing room", async () => {
+    await renderPanel();
+    const game = TestBed.inject(GameService);
+
+    await userEvent.click(screen.getByRole("button", { name: "Picture" }));
+
+    expect(game.lastPlayed()?.change).toEqual({ kind: "picture" });
+  });
+
   describe("in a room", () => {
     /** Renders the panel with the player in the kitchen, under the house card where asked, and returns the game. */
     async function inTheKitchen(underCard = false): Promise<GameService> {

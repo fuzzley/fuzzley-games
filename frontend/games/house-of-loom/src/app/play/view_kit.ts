@@ -2,7 +2,8 @@
 // as, at the design's feel, the stage's colors and the wardrobe's drawings
 // the scene draws it in, the felt's masks and the colors it is sewn and
 // padded in, the colors a granted wish's mark is drawn in, Liana's mark,
-// the shelves' tiles' pictures, the house card's, and the album's looks'.
+// the shelves' tiles' pictures, the house card's, the album's looks', and
+// the picture the player takes.
 // The shell loads this file with import(), and takes it by type alone
 // elsewhere, so only a chunk of its own carries the moments' and the art's
 // code, as the art's module is the shelf's pictures' and the scene's.
@@ -41,6 +42,7 @@ import { stillMoment } from "../../view/moment/build";
 import { FEEL } from "../../view/moment/feel";
 import { momentOf } from "../../view/moment/moment_of";
 import { roomTileKey, roomTilePicture } from "../../view/house/room_tiles";
+import { PICTURE_SIDE, yourPicture } from "../../view/stage/picture";
 import { tileKey, tilePicture } from "../../view/tiles/tile_pictures";
 import { cssImageOf, imageOf } from "./image_of";
 
@@ -114,12 +116,16 @@ const HOUSE_CARD = {
   thread: houseThread,
 } as const;
 
+/** The picture the player takes (C16): how many pixels a side it is painted, and the stage at rest it shows, for the shell to paint on the device. */
+const PICTURE = { side: PICTURE_SIDE, of: yourPicture } as const;
+
 /** The view's parts the shell plays the game with. */
 export const VIEW_KIT = {
   FEEL,
   FELT_MASKS,
   HOUSE_CARD,
   LIANA_MARKS,
+  PICTURE,
   STAGE_ROLES,
   THING_ART,
   lookImageOf,

@@ -1,10 +1,27 @@
 @use "@fz/style" as fz;
+@use "../visit/sheet";
 
-// No scrim or z-index: <fz-dialog> puts the card in the top layer.
+// How long the card takes to rise as it opens, and its print to turn to
+// its slant, where the game sets none: its moment's own, such as the print
+// rising over 320 ms after a flash.
+$-rise: var(--fz-print-rise, var(--fz-duration-slow));
+
+// No scrim or z-index: <fz-dialog> puts the card in the top layer. It is
+// sewn as a visit's sheet is, where the game sets `--fz-card-stitch`, its
+// buttons stand a finger's tap tall, and it rises as it opens.
 .card {
   @include fz.dialog-card(420px);
+  @include sheet.stitch;
+  @include sheet.buttons;
 
   text-align: center;
+  animation: print-rise $-rise var(--fz-ease-decelerate);
+}
+
+@keyframes print-rise {
+  from {
+    translate: 0 60px;
+  }
 }
 
 // The line over the heading, as a card's line stands over its name.
@@ -32,18 +49,29 @@ h2 {
   background: var(--fz-panel-raised);
   box-shadow: var(--fz-shadow-card);
   transform: rotate(-3deg);
+  animation: print-turn $-rise var(--fz-ease-decelerate);
 
+  // Square until the picture has loaded, as a game's are, so the card is
+  // laid out whole from the start and nothing moves as it arrives.
   img {
     display: block;
     width: 100%;
     height: auto;
     border-radius: var(--fz-radius-sm);
+    aspect-ratio: auto 1;
   }
 
   figcaption {
     padding: var(--fz-space-3) 0;
     color: var(--fz-text);
     font-weight: 700;
+  }
+}
+
+// From upright, its `rotate` undoing the slant its `transform` gives it.
+@keyframes print-turn {
+  from {
+    rotate: 3deg;
   }
 }
 

@@ -1,8 +1,8 @@
-// The timers a visit's sheet waits on, each run at a time on its moment,
-// all cleared at once as the sheet starts again, is dropped, or the page
-// ends.
+// The timers a visit's sheet, or Your picture, waits on, each run at a
+// time on its moment, all cleared at once as the sheet starts again, is
+// dropped, or the page ends.
 
-/** Holds the timers a visit's sheet waits on, which it clears all at once. */
+/** Holds the timers a visit's sheet, or Your picture, waits on, which it clears all at once. */
 export class SheetTimers {
   private readonly pending = new Set<ReturnType<typeof setTimeout>>();
 

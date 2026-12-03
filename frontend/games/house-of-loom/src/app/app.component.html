@@ -43,6 +43,8 @@
 <ng-container #visitsHost />
 <!-- Looks, a chunk of its own, put here as it first opens. -->
 <ng-container #looksHost />
+<!-- Your picture, a chunk of its own, put here as the first picture is taken. -->
+<ng-container #pictureHost />
 <app-settings [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
 <fz-confirm-dialog />
 <fz-bug-report-dialog [touch]="viewport.isTouchScreen()" />

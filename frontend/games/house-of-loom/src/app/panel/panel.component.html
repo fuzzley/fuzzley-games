@@ -55,6 +55,16 @@
             Looks
           </button>
         }
+        @if (said.picture) {
+          <button
+            type="button"
+            class="fz-button fz-button-primary"
+            (click)="takePicture()"
+          >
+            <fz-icon name="camera" />
+            Picture
+          </button>
+        }
       </div>
     </div>
   }

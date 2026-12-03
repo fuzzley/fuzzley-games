@@ -360,6 +360,17 @@ describe("AppComponent", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows Your picture at the panel's Picture, once its flash is over", async () => {
+    const { settle } = await renderApp();
+
+    await userEvent.click(screen.getByRole("button", { name: "Picture" }));
+    await settle();
+
+    expect(
+      await screen.findByRole("dialog", { name: "Your picture" }),
+    ).toBeVisible();
+  });
+
   it("goes back to the dressing room at a tile pressed while the house card loads, putting its thing on", async () => {
     const card = heldLoad(HouseCardComponent);
     await renderApp({ provide: LOAD_HOUSE_CARD, useValue: card.load });

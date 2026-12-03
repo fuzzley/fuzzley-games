@@ -131,6 +131,10 @@
 
     min-height: var(--fz-tap-target);
   }
+
+  > .fz-button-primary {
+    @include padded-edge($main: true);
+  }
 }
 
 @container stage (orientation: landscape) and (width >= #{$two-columns}) {
