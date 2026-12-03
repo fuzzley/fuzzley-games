@@ -34,7 +34,7 @@ import { keepsOf } from "../../rules/visits/requests";
 import { visitInPlay } from "../../rules/visits/visits";
 import type { At } from "../../view/moment/moment";
 import { DebugService } from "../debug/debug.service";
-import { TileDragService } from "../drag/tile_drag.service";
+import { type Lands, TileDragService } from "../drag/tile_drag.service";
 import { GameService } from "../play/game.service";
 import { StagePaletteService } from "../play/stage_palette.service";
 import { ViewKitService } from "../play/view_kit.service";
@@ -51,8 +51,8 @@ import { type ShelfWords, shelfWords } from "./shelf_words";
 /** Returns where a point on the page, as a pointer's client coordinates give it, lies in the fuzzball's units, or undefined where the stage can't say yet. */
 export type TileAt = (clientX: number, clientY: number) => At | undefined;
 
-/** Returns whether a point on the page, as a pointer's client coordinates give it, lands on the fuzzball, as a tile dragged there does. */
-export type OnFuzzball = (clientX: number, clientY: number) => boolean;
+/** Returns what says whether a point on the page, as a pointer's client coordinates give it, lands on the fuzzball, as a tile dragged there does, the page as it lies when it is called. */
+export type OnFuzzball = () => Lands;
 
 /** Returns the picture of a tile of the dressing room's shelf a press went down on, whose thing a drag can put on, or null for a press elsewhere: on a room's tile, Nothing, a tile worn or one refused, as a gift to come or on a part kept is. */
 function draggedPicture(target: EventTarget | null): HTMLImageElement | null {
@@ -153,8 +153,8 @@ export class ShelvesComponent {
   /** Places a point on the page on the stage, in the fuzzball's units, which a thing put on flies from. */
   readonly tileAt = input<TileAt>(() => undefined);
 
-  /** Says whether a point on the page lands on the fuzzball, as a tile dragged there does. */
-  readonly onFuzzball = input<OnFuzzball>(() => false);
+  /** Returns what says whether a point on the page lands on the fuzzball, as a tile dragged there does. */
+  readonly onFuzzball = input<OnFuzzball>(() => () => false);
 
   /** The room shown, with its spot whose shelf is open, or null while the player is in no room. */
   private readonly inRoom = computed(() => roomOf(this.game.game().place), {
@@ -298,7 +298,7 @@ export class ShelvesComponent {
       if (picture === null) return;
       drag.begin(event, picture, {
         scrolls: this.scrolls(),
-        lands: (x, y) => this.onFuzzball()(x, y),
+        landing: () => this.onFuzzball()(),
         wear: (x, y) => {
           this.droppedAt = [x, y];
           picture.closest("button")?.click();

@@ -34,7 +34,7 @@ async function renderLifted(): Promise<Rendered> {
     new PointerEvent("pointerdown", { pointerId: 1, clientX: 30, clientY: 40 }),
     picture,
     {
-      lands: (x) => x > FUZZBALL_LEFT,
+      landing: () => (x) => x > FUZZBALL_LEFT,
       wear: () => undefined,
       scrolls: false,
     },

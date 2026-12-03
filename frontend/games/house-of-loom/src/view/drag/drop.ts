@@ -2,12 +2,12 @@
 // (C21): the whole fuzzball takes the drop, as the design has it, so a
 // drop lands on the fuzzball's button, which grows to take in the fur that
 // at Frizzy reaches about a quarter past the layout's box, so a tap there
-// lands too, or anywhere else on the fur.
+// lands too, or anywhere else on the fur. Each is worked out once for a
+// look, as reading the fur's paths is too slow for every move of a drag.
 
 import type { Area } from "@fz/phaser/shapes";
-import type { CutId } from "../../rules/catalog/cuts";
 import type { Look } from "../../rules/look/look";
-import { type Tuft, furOf, pressedBy, tuftPath } from "../art/doll";
+import { type Fur, type Tuft, furOf, pressedBy, tuftPath } from "../art/doll";
 import { hatPress } from "../stage/fur_art";
 import { fuzzballCssPoint, fuzzballPoint } from "../stage/stage_layout";
 import type { StageLayout } from "../stage/stage_view";
@@ -53,20 +53,24 @@ function reachOf(tuft: Tuft, radius: number): TuftReach {
 }
 
 /**
- * Returns how far the fur of a cut at a charge reaches from the fuzzball's
- * middle toward an angle, in degrees clockwise from straight up, in the
- * doll's units: as far as the farthest tuft standing near that way, or the
- * disc's edge where none does; never short of what is drawn, a little past
- * it where a tuft leans or curls back in.
+ * Returns how far a fur reaches from the fuzzball's middle toward an
+ * angle, in degrees clockwise from straight up, in the doll's units, its
+ * tufts read once: as far as the farthest tuft standing near that way, or
+ * the disc's edge where none does.
+ *
+ * It is never short of what is drawn, and a little past it where a tuft
+ * leans or curls back in.
  */
-export function furReach(cut: CutId, charge: number, angle: number): number {
-  const { tufts, radius } = furOf(cut, charge);
-  return tufts.reduce((reach, tuft) => {
-    const tip = reachOf(tuft, radius);
-    return apart(tip.angle, angle) <= TUFT_SPAN
-      ? Math.max(reach, tip.reach)
-      : reach;
-  }, radius);
+export function furReach({ tufts, radius }: Fur): (angle: number) => number {
+  const tips = tufts.map((tuft) => reachOf(tuft, radius));
+  return (angle) =>
+    tips.reduce(
+      (reach, tip) =>
+        apart(tip.angle, angle) <= TUFT_SPAN
+          ? Math.max(reach, tip.reach)
+          : reach,
+      radius,
+    );
 }
 
 /** Returns whether a point lies in an area, its edges in. */
@@ -79,16 +83,19 @@ function inArea(
 }
 
 /**
- * Returns the box the fuzzball's button covers for a look, in CSS pixels
- * from the stage's canvas's corner: the layout's, grown to take in the fur
- * drawn about the fuzzball, which reaches past it as its static charges,
- * read off each tuft's farthest point at rest, standing or seated.
+ * Returns the box the fuzzball's button covers for a look and its fur, in
+ * CSS pixels from the stage's canvas's corner: the layout's, grown to take
+ * in the fur drawn about the fuzzball, which reaches past it as its static
+ * charges, read off each tuft's farthest point at rest, standing or seated.
  *
  * A tuft a hat presses flat lies under the hat and is left out, so the
  * button keeps to the fur the stage shows.
  */
-export function fuzzballTapBox(layout: StageLayout, look: Look): Area {
-  const { tufts, radius } = furOf(look.cut, look.charge);
+function fuzzballTapBox(
+  layout: StageLayout,
+  look: Look,
+  { tufts, radius }: Fur,
+): Area {
   const press = hatPress(look, false);
   let [left, top, right, bottom] = [-radius, -radius, radius, radius];
   for (const tuft of tufts) {
@@ -116,19 +123,26 @@ export function fuzzballTapBox(layout: StageLayout, look: Look): Area {
   };
 }
 
-/**
- * Returns whether a thing dropped at a point of the stage, in CSS pixels
- * from the stage's canvas's corner, lands on the fuzzball a look dresses:
- * on its button, as a tap does, or on the fur drawn about it, which reaches
- * past the button's corners as its static charges.
- */
-export function takesDrop(
-  layout: StageLayout,
-  cssX: number,
-  cssY: number,
-  look: Look,
-): boolean {
-  if (inArea(fuzzballTapBox(layout, look), cssX, cssY)) return true;
-  const [x, y] = fuzzballPoint(layout, cssX, cssY, look.seat !== undefined);
-  return Math.hypot(x, y) <= furReach(look.cut, look.charge, angleOf(x, y));
+/** Describes where the fuzzball a look dresses takes a tap and a drop on a stage, worked out once for the look. */
+export interface FuzzballDrop {
+  /** The box the fuzzball's button covers, in CSS pixels from the stage's canvas's corner. */
+  readonly box: Area;
+  /** Returns whether a thing dropped at a point of the stage, in CSS pixels from the canvas's corner, lands on the fuzzball: on its button, as a tap does, or on the fur drawn about it, which reaches past the button's corners as its static charges. */
+  readonly takes: (cssX: number, cssY: number) => boolean;
+}
+
+/** Returns where the fuzzball a look dresses takes a tap and a drop on a stage, its fur read once. */
+export function fuzzballDrop(layout: StageLayout, look: Look): FuzzballDrop {
+  const fur = furOf(look.cut, look.charge);
+  const box = fuzzballTapBox(layout, look, fur);
+  const reach = furReach(fur);
+  const seated = look.seat !== undefined;
+  return {
+    box,
+    takes: (cssX, cssY) => {
+      if (inArea(box, cssX, cssY)) return true;
+      const [x, y] = fuzzballPoint(layout, cssX, cssY, seated);
+      return Math.hypot(x, y) <= reach(angleOf(x, y));
+    },
+  };
 }

@@ -18,12 +18,14 @@ const FROM = 100;
 /** Where the fuzzball lies on the spec's page: right of this, a drop lands on it. */
 const FUZZBALL_LEFT = 300;
 
-/** Describes a tile on the page, and what a drop of it did. */
+/** Describes a tile on the page, what a drop of it did, and where the page has the fuzzball lie. */
 interface Tile {
   readonly button: HTMLButtonElement;
   readonly picture: HTMLImageElement;
   /** Where each drop on the fuzzball put the tile's thing on from, on the page. */
   readonly worn: (readonly [number, number])[];
+  /** Where the fuzzball lies on the page as it is measured: right of this, a drop lands on it. */
+  fuzzballLeft: number;
 }
 
 /**
@@ -39,9 +41,12 @@ async function tileOnPage(scrolls = false): Promise<Tile> {
   picture.src = "data:image/png;base64,AA==";
   button.append(picture);
   document.body.append(button);
-  const tile: Tile = { button, picture, worn: [] };
+  const tile: Tile = { button, picture, worn: [], fuzzballLeft: FUZZBALL_LEFT };
   const drop: TileDrop = {
-    lands: (x) => x > FUZZBALL_LEFT,
+    landing: () => {
+      const left = tile.fuzzballLeft;
+      return (x) => x > left;
+    },
     wear: (x, y) => {
       tile.worn.push([x, y]);
     },
@@ -233,6 +238,55 @@ describe("TileDragService", () => {
 
     const lifted = TestBed.inject(TileDragService).lifted();
     expect([lifted?.x, lifted?.over]).toEqual([FROM + FUZZBALL_LEFT, true]);
+  });
+
+  it("reads where the fuzzball lies on the page once, as the picture lifts, for every move after", async () => {
+    const tile = await tileOnPage();
+    lift(tile);
+    tile.fuzzballLeft = FROM + FUZZBALL_LEFT;
+
+    moveBy(FUZZBALL_LEFT);
+
+    expect(TestBed.inject(TileDragService).lifted()?.over).toBe(true);
+  });
+
+  it.each([
+    ["resized", (): void => void fireEvent(window, new Event("resize"))],
+    ["scrolled", (): void => void fireEvent.scroll(document.body)],
+  ])(
+    "reads where the fuzzball lies again as the page is %s under the picture lifted",
+    async (_, moved) => {
+      const tile = await tileOnPage();
+      lift(tile);
+      tile.fuzzballLeft = FROM + FUZZBALL_LEFT;
+
+      moved();
+      moveBy(FUZZBALL_LEFT);
+
+      expect(TestBed.inject(TileDragService).lifted()?.over).toBe(false);
+    },
+  );
+
+  it("shows the picture over the fuzzball no more as the page is resized from under it, the pointer still", async () => {
+    const tile = await tileOnPage();
+    lift(tile);
+    moveBy(FUZZBALL_LEFT);
+    tile.fuzzballLeft = FROM + FUZZBALL_LEFT;
+
+    fireEvent(window, new Event("resize"));
+
+    expect(TestBed.inject(TileDragService).lifted()?.over).toBe(false);
+  });
+
+  it("reads where the fuzzball lies as the picture lifts, the page resized before it", async () => {
+    const tile = await tileOnPage();
+    press(tile);
+    tile.fuzzballLeft = FROM + FUZZBALL_LEFT;
+    fireEvent(window, new Event("resize"));
+
+    moveBy(FUZZBALL_LEFT);
+
+    expect(TestBed.inject(TileDragService).lifted()?.over).toBe(false);
   });
 
   it("puts the tile's thing on where it is let go on the fuzzball, showing it lifted no more", async () => {

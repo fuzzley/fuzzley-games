@@ -22,6 +22,7 @@ import { type IconName, IconComponent } from "@fz/ui/icon";
 import { SPOT_IDS, type SpotId } from "../../rules/catalog/spots";
 import { decorWords, spotWords } from "../../rules/house/decor_words";
 import type { HouseOfLoomSceneOptions } from "../../scene/house_of_loom_scene";
+import type { FuzzballDrop } from "../../view/drag/drop";
 import { spotButtons } from "../../view/house/spot_buttons";
 import type { StagePictures } from "../../scene/parts";
 import type { At } from "../../view/moment/moment";
@@ -38,6 +39,7 @@ import {
   decorOnStage,
 } from "../../view/stage/stage_view";
 import { DebugService } from "../debug/debug.service";
+import type { Lands } from "../drag/tile_drag.service";
 import { HouseArtService } from "../pictures/house_art.service";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../play/settings.service";
@@ -155,6 +157,17 @@ export class StageComponent {
   /** The id of the line that describes the fuzzball. */
   protected readonly hint = FUZZBALL_HINT;
 
+  /** The look on the stage, the same value from tap to tap until it changes. */
+  private readonly look = computed(() => this.game.game().look);
+
+  /** Where the fuzzball takes a tap and a drop, worked out once for each look and layout, or null before the canvas is measured or the view's parts have loaded. */
+  private readonly drop = computed<FuzzballDrop | null>(() => {
+    const laid = this.laidOut();
+    const kit = this.views.kit();
+    if (laid === null || kit === null) return null;
+    return kit.fuzzballDrop(laid, this.look());
+  });
+
   /**
    * The fuzzball's button: where it lies over the fuzzball, grown to take
    * in the fur drawn about it once the view's parts have loaded, or
@@ -164,11 +177,8 @@ export class StageComponent {
    */
   protected readonly fuzzball = computed(() => {
     const laid = this.laidOut();
-    const kit = this.views.kit();
     const shown = this.roomShown();
-    const box =
-      laid &&
-      (kit?.fuzzballTapBox(laid, this.game.onStage().look) ?? laid.fuzzballBox);
+    const box = laid && (this.drop()?.box ?? laid.fuzzballBox);
     return {
       style: box && cssRectStyle(box),
       hint:
@@ -286,23 +296,20 @@ export class StageComponent {
   }
 
   /**
-   * Returns whether a point on the page, as a pointer's client coordinates
-   * give it, lands on the fuzzball, as a tile dragged there does (C21): on
-   * its button, or on the fur drawn about it, which reaches past the
-   * button as its static charges; never before the canvas is measured or
-   * the view's parts have loaded.
+   * Returns what says whether a point on the page, as a pointer's client
+   * coordinates give it, lands on the fuzzball, as a tile dragged there
+   * does (C21): on its button, or on the fur drawn about it, which reaches
+   * past the button as its static charges; never before the canvas is
+   * measured or the view's parts have loaded.
+   *
+   * It reads where the stage lies on the page as it is called, once for
+   * all of a drag's moves, so it is called again where the page may have
+   * moved under the drag.
    */
-  landsOnFuzzball(clientX: number, clientY: number): boolean {
-    const laid = this.laidOut();
-    const kit = this.views.kit();
-    if (laid === null || kit === null) return false;
+  fuzzballLanding(): Lands {
     const { left, top } = this.host.nativeElement.getBoundingClientRect();
-    return kit.takesDrop(
-      laid,
-      clientX - left,
-      clientY - top,
-      this.game.game().look,
-    );
+    return (clientX, clientY) =>
+      this.drop()?.takes(clientX - left, clientY - top) ?? false;
   }
 
   /** Plays a spot's tap: its thing answers, where it does, and its shelf opens. */

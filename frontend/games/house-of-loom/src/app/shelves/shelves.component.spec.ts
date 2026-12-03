@@ -334,7 +334,11 @@ describe("ShelvesComponent", () => {
   describe("dragging a tile (C21)", () => {
     it("puts its thing on, let go on the fuzzball, flying from where it was let go", async () => {
       const tileAt = vi.fn<TileAt>(() => [-120, 340]);
-      const { game, settle } = await renderShelves({}, tileAt, () => true);
+      const { game, settle } = await renderShelves(
+        {},
+        tileAt,
+        () => () => true,
+      );
       await picturesShown(settle);
       const played = vi.spyOn(game, "play");
 
@@ -348,7 +352,7 @@ describe("ShelvesComponent", () => {
     });
 
     it("lifts the picture of a thing's tile in the dressing room", async () => {
-      const { settle } = await renderShelves({}, undefined, () => true);
+      const { settle } = await renderShelves({}, undefined, () => () => true);
       await picturesShown(settle);
 
       pressAndMove("Crown");
@@ -359,7 +363,11 @@ describe("ShelvesComponent", () => {
     });
 
     it("leaves the look as it was, let go anywhere else", async () => {
-      const { game, settle } = await renderShelves({}, undefined, () => false);
+      const { game, settle } = await renderShelves(
+        {},
+        undefined,
+        () => () => false,
+      );
       await picturesShown(settle);
 
       dragTile("Crown", 200, 50);
@@ -373,7 +381,11 @@ describe("ShelvesComponent", () => {
     ] as const)(
       "lifts nothing from a tile %s, its tap its only answer",
       async (_, game, name) => {
-        const { settle } = await renderShelves(game, undefined, () => true);
+        const { settle } = await renderShelves(
+          game,
+          undefined,
+          () => () => true,
+        );
         await picturesShown(settle);
 
         pressAndMove(name);
@@ -386,7 +398,7 @@ describe("ShelvesComponent", () => {
       const { settle } = await renderShelves(
         { place: { kind: "room", room: "parlor", part: "rug" } },
         undefined,
-        () => true,
+        () => () => true,
       );
       await picturesShown(settle);
       await vi.waitFor(() => {

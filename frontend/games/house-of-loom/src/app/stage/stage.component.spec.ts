@@ -34,7 +34,7 @@ import {
 } from "../../view/stage/stage_layout";
 import type { StageLayout } from "../../view/stage/stage_view";
 import { ROOM_ART } from "../../view/art/room/room_art";
-import { fuzzballTapBox } from "../../view/drag/drop";
+import { fuzzballDrop } from "../../view/drag/drop";
 import { HouseArtService } from "../pictures/house_art.service";
 import { LOAD_HOUSE_ART, LOAD_VIEW_KIT } from "../tokens";
 import { GameService } from "../play/game.service";
@@ -218,7 +218,7 @@ describe("StageComponent", () => {
   it("takes no drop on the fuzzball until the canvas is measured", async () => {
     const { stage } = await renderStage("unmeasured");
 
-    expect(stage.landsOnFuzzball(...besideFuzzball(0))).toBe(false);
+    expect(stage.fuzzballLanding()(...besideFuzzball(0))).toBe(false);
   });
 
   it("finds no point in the fuzzball's units until the canvas is measured", async () => {
@@ -255,9 +255,20 @@ describe("StageComponent", () => {
         );
         const [x, y] = besideFuzzball(140);
 
-        expect(stage.landsOnFuzzball(x + 12, y + 140)).toBe(lands);
+        expect(stage.fuzzballLanding()(x + 12, y + 140)).toBe(lands);
       },
     );
+
+    it("keeps where the stage lay on the page as a drag asked, for each of its moves", async () => {
+      const { stage, host } = await renderStage();
+      const read = vi.spyOn(host, "getBoundingClientRect");
+      read.mockReturnValue(new DOMRect(12, 140, ROOM.width, ROOM.height));
+      const lands = stage.fuzzballLanding();
+      read.mockReturnValue(new DOMRect(500, 500, ROOM.width, ROOM.height));
+      const [x, y] = besideFuzzball(0);
+
+      expect(lands(x + 12, y + 140)).toBe(true);
+    });
 
     it("finds a point of the page in the units of the fuzzball on its seat", async () => {
       const { stage, game, settle } = await renderStage();
@@ -321,7 +332,7 @@ describe("StageComponent", () => {
       const { game } = await renderStage();
 
       expect(boxOf(fuzzball())).toEqual(
-        near(fuzzballTapBox(laidOut(), game.game().look)),
+        near(fuzzballDrop(laidOut(), game.game().look).box),
       );
     });
 
@@ -350,7 +361,7 @@ describe("StageComponent", () => {
       await settle();
 
       expect(boxOf(fuzzball())).toEqual(
-        near(fuzzballTapBox(laidOut(), frizzy)),
+        near(fuzzballDrop(laidOut(), frizzy).box),
       );
     });
 

@@ -46,7 +46,7 @@ const CORNER_GAP_CSS_PX = 12;
 /** The least side a button's tap box is grown to, in CSS pixels: a finger's tap, as @fz/style's `--fz-tap-target` is. */
 export const FINGER_CSS_PX = 44;
 
-/** The least box a tap on the fuzzball lands in on each place's stage, in the stage's units from its middle, which the view's `fuzzballTapBox()` grows over its fur. */
+/** The least box a tap on the fuzzball lands in on each place's stage, in the stage's units from its middle, which the view's `fuzzballDrop()` grows over its fur. */
 const FUZZBALL_BOXES = {
   dressingRoom: { x: -96, y: -56, width: 192, height: 192 },
   room: { x: -60, y: 52, width: 120, height: 120 },

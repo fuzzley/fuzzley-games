@@ -162,9 +162,9 @@ export class AppComponent {
   protected readonly tileAt: TileAt = (x, y) =>
     this.stage().fuzzballPointAt(x, y);
 
-  /** Says whether a tile of the shelves dragged to a point on the page lands on the fuzzball. */
-  protected readonly onFuzzball: OnFuzzball = (x, y) =>
-    this.stage().landsOnFuzzball(x, y);
+  /** Returns what says whether a tile of the shelves dragged to a point on the page lands on the fuzzball, the stage's place read once for a drag. */
+  protected readonly onFuzzball: OnFuzzball = () =>
+    this.stage().fuzzballLanding();
 
   /** Plays the tap a key pressed in the room plays on the stage, in place of what else the key would do. */
   protected pressKey(event: KeyboardEvent): void {

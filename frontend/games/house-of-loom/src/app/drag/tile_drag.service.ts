@@ -7,10 +7,13 @@ import { ViewKitService } from "../play/view_kit.service";
 /** How far a press on a tile moves before it lifts its thing's picture, in CSS pixels: past the wobble of a finger's tap, so a tap stays a tap. */
 export const LIFT_CSS_PX = 8;
 
+/** Returns whether a point of the page, as a pointer's client coordinates give it, lands on the fuzzball. */
+export type Lands = (clientX: number, clientY: number) => boolean;
+
 /** Describes where a tile dragged may be dropped, what a drop on the fuzzball does, and whether the shelves it stands on scroll. */
 export interface TileDrop {
-  /** Returns whether a point of the page, as a pointer's client coordinates give it, lands on the fuzzball. */
-  readonly lands: (clientX: number, clientY: number) => boolean;
+  /** Returns what says whether a point of the page lands on the fuzzball, the page measured as it is called, which a drag does as it lifts and again as the page moves under it. */
+  readonly landing: () => Lands;
   /** Puts the tile's thing on, as its tap does, the thing flying from a point of the page. */
   readonly wear: (clientX: number, clientY: number) => void;
   /** Whether the shelves the tile stands on scroll up and down, so a finger moved more that way than across scrolls them, which the browser takes over, rather than lifting the tile. */
@@ -28,14 +31,14 @@ export interface Lifted {
   readonly homeMs: number | null;
 }
 
-/** Describes a press on a tile that can be dragged: its pointer, where it went down, its tile and the tile's picture, where it may be dropped, and whether it has lifted the picture. */
+/** Describes a press on a tile that can be dragged: its pointer, where it went down, its tile and the tile's picture, where it may be dropped, and, once it has lifted the picture, what says where a point lands, or null before. */
 interface Press {
   readonly pointerId: number;
   readonly fromX: number;
   readonly fromY: number;
   readonly picture: HTMLImageElement;
   readonly drop: TileDrop;
-  lifted: boolean;
+  lands: Lands | null;
 }
 
 /**
@@ -99,7 +102,7 @@ export class TileDragService {
       fromY: event.clientY,
       picture,
       drop,
-      lifted: false,
+      lands: null,
     };
     this.press = press;
     this.listening = new AbortController();
@@ -126,6 +129,22 @@ export class TileDragService {
       },
       { signal: gone },
     );
+    // The page moved under a lifted picture, the fuzzball's place on it is
+    // read again, and whether the picture lies over it.
+    const measure = (): void => {
+      if (press.lands === null) return;
+      const lands = drop.landing();
+      press.lands = lands;
+      this.liftedState.update(
+        (lifted) => lifted && { ...lifted, over: lands(lifted.x, lifted.y) },
+      );
+    };
+    view?.addEventListener("resize", measure, { signal: gone });
+    view?.addEventListener("scroll", measure, {
+      capture: true,
+      passive: true,
+      signal: gone,
+    });
     // A page that has lost the focus may hear neither the letting go nor
     // its click, so only a click after the letting go is dropped.
     view?.addEventListener(
@@ -146,7 +165,7 @@ export class TileDragService {
       return;
     }
     const { clientX: x, clientY: y } = event;
-    if (!press.lifted) {
+    if (press.lands === null) {
       const across = Math.abs(x - press.fromX);
       const down = Math.abs(y - press.fromY);
       if (Math.hypot(across, down) <= LIFT_CSS_PX) return;
@@ -158,7 +177,7 @@ export class TileDragService {
         this.end(press, null);
         return;
       }
-      press.lifted = true;
+      press.lands = press.drop.landing();
       clearTimeout(this.homeTimer);
       const { width, height } = press.picture.getBoundingClientRect();
       this.liftedState.set({
@@ -172,8 +191,9 @@ export class TileDragService {
       });
       this.game.soundPress("lift");
     }
+    const { lands } = press;
     this.liftedState.update(
-      (lifted) => lifted && { ...lifted, x, y, over: press.drop.lands(x, y) },
+      (lifted) => lifted && { ...lifted, x, y, over: lands(x, y) },
     );
   }
 
@@ -205,8 +225,8 @@ export class TileDragService {
     this.press = null;
     this.listening?.abort();
     this.listening = null;
-    if (!press.lifted) return;
-    if (at !== null && press.drop.lands(...at)) {
+    if (press.lands === null) return;
+    if (at !== null && press.lands(...at)) {
       this.liftedState.set(null);
       press.drop.wear(...at);
     } else {
