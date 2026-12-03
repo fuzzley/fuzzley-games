@@ -1,6 +1,10 @@
 # Liana's House of Loom: the implementation plan
 
-**Not started.** Written 2026-12-01, as a companion to
+**Built** from 2026-12-01 to 03 and merged into `main`, as "As built"
+below says. The game is live in the catalog, marked "In development" until
+you take the mark off (§11).
+
+Written 2026-12-01, as a companion to
 [`design.md`](design.md). The design says what the game is: its 52
 decisions, its wardrobe and rooms, its requests and guests, its numbers,
 its look, its sounds and Liana. This file says how to build it:
@@ -66,6 +70,114 @@ Paths are relative to `frontend/` unless they start with `docs/`,
   resetting Wed Dec 02, 02:00 UTC, a week's allowance about $2,531 by the
   account's readings. The ledger's last build, Fuzz Flux's game, cost
   $1,037 for 179 commits, $5.79 a commit.
+
+## As built (2026-12-03)
+
+Built from 2026-12-01 to 03 by the `multi-agent-build` skill, five phases
+each pushed to `main` as this plan's §6.8 has it, every commit reviewed.
+It came to 276 commits from `main`'s 94c5cf0d, the gates' own fixes and
+passes among them, against §1's "about 200 commits in 40 packages" besides
+the gates' own, and the game is live at https://fuzzley.games, still "In
+development". A package named for a gate (G0F, G1F, G1G, G2F, G3F, G3G,
+G4F) answered that gate's whole-phase review, and Za to Zc and Z1 were
+§6's health passes. The work log (§7) stays on its branch,
+`house-of-loom-log`, until you say it can go.
+
+| Gate | Pushed                                   | Commits | What it carried                                                                                                                                                                                                                             |
+| ---- | ---------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G0   | 12-02 03:22 UTC, 1ccbde2f                | 14      | Phase 1: the libraries' new pieces (LS, LM, LU) and G0F's answers to the phase's review; every game's main chunk about 2% larger, as Q1 measured it (8,271 bytes, the 31 new icons), kept at your word of 12-02 ("just keep the 2% growth") |
+| G1   | 12-02 15:22 UTC, 75d4052ec               | 155     | Demo 1, the dressing room: K1, K2 and Phase 2's 14 other packages, and R1F, the 10 packages landed ahead for Phases 3 to 5, Za's health pass, G1F and G1G                                                                                   |
+| G2   | 12-02 19:31 UTC, c9eb5d4d1               | 36      | Demo 2, the house and its 6 rooms: N2, S2, U3, Zb, G2F, a retaken preview                                                                                                                                                                   |
+| G3   | 12-03 02:14 UTC, e5e6e5a83               | 34      | Demo 3, requests and guests: S3, U4, U5, Zc, G3F, G3G                                                                                                                                                                                       |
+| G4   | 12-03, the commit that adds this section | 37      | The finish: U6, U7, Z1, D4, F1, G4F, a wait in `check-report` for a debug menu that loads with the settings, and this section                                                                                                               |
+
+G3's own Verify run was cancelled, not failed: 50e5cef85, a change to the
+site's list from outside the build, reached `main` two minutes later, and
+its run passed and deployed G3 with it. G4 was rebased onto it.
+
+**At the tip, measured there:**
+
+- The game runs 8,524 specs and `@fz/dress-up` 320, every coverage floor
+  holding; every golden judgment matches the sketch's;
+  `yarn report:visits` prints all 42 rows of the sketch's `results.md` as
+  it has them; `yarn art:parity` holds all 151 drawings within §9's bound,
+  the most apart the hanging mirror at 0.07%; the games kept under Demos 1
+  to 3 load back whole.
+- The main chunk with its preloads is 466.2 kB against §9's 403.5 kB.
+  F1 moved the settings and the bug report out of it (488.1 to 463.5 kB,
+  b2377f845). It is yours to weigh.
+- The textures: at most 48, and a device-pixel peak under 16 million
+  (15.998M, 387e9b5db), from 23.9M before F1 cut a backdrop's texture to
+  the stage.
+- `sim` on one worker: 10.6 s (Z1), under §9's 60 s.
+- Layout shift on load 0; every control named in Chrome's accessibility
+  tree; `check:layout` at every shape for the dressing room, a room, the
+  house card, a request and its result, the front door, a guest, Looks
+  with 24 kept and the picture's card, the stage's corners and the panel.
+
+**From F1's report,** measured before G4F, on the log's branch and not
+taken again at the tip:
+
+- A frame at six times CPU throttle: medians within §9's 4 ms at rest, a
+  room's Surprise me and a guest arriving; 4.1 to 4.3 ms at Surprise me,
+  4.5 to 4.8 at a hold, 5.1 to 5.4 with every room thing tapped in turn,
+  4.5 to 5.1 at Done. The fur is painted in 8 of a hold's 180 frames but
+  takes 45 to 89% of each of those, over §9's half; baking its in-between
+  frames is the lever.
+- Of the main chunk, Angular Aria's tabs and menus are about 28 kB, the
+  visits' records about 25 kB and the catalogs about 21 kB.
+
+**What the build did that the plan doesn't say:**
+
+- **`@fz/phaser`'s host batches one texture at a time on every game**
+  (G3F, G3G): Phaser 4's shader for a batch of many textures left strips
+  of a turned quad undrawn on a software renderer. The host calls
+  `renderNodes.setMaxParallelTextureUnits(1)` at `READY`, as Phaser does
+  on a phone; a first fix, `render.maxTextures: 1`, left the stage's mask
+  unbound, which the screenshots caught before G3's push. Fuzz Flux at its
+  busiest draws about 4 calls a frame where it drew 3, at the same speed.
+- **`@fz/game-ui/motion`'s `followLessMotion()`** (G3F): a game's Less
+  motion reaches the page's CSS motion, under `data-fz-less-motion`, as
+  the system's does. Only House of Loom calls it; Fuzz Flux could.
+- **`[fzRoomSheet]` in `@fz/game-ui`'s play room** (G3F): a sheet the game
+  raises over the room isn't the player looking away.
+- **Z1's lifts:** `svgImageOf()`/`svgCssImageOf()` in `@fz/phaser/shapes`,
+  the sketches' xorshift and `drawFrom()` in `@fz/core/random` (eleven
+  copies, `@fz/dress-up`'s own, four games' and `@fz/brick-wall`'s, onto
+  it, each drawing the same), `installObjectUrls()` in `@fz/ui/testing`, `dyeShown()` and
+  `NO_TURN` in `@fz/dress-up`. What it left, and why, is in its report in
+  the log.
+- **One fuzzball on the stage at a time:** a visitor takes the place of
+  the one before, as the sketch's `hopIn()` has it (decision 21), where
+  §5.4's S3 spoke of two at once.
+- **The picture's flash** is a flat white over the stage, rounded by its
+  clip, as the design draws it, not §5.2's soft disc.
+- **The Plain backdrop's floor and seam** are worked out from the palette,
+  at most 15 levels from the design's colors.
+- **The front door's tiles** are 24 px across on a phone 320 wide, as the
+  mock's 9 in a row needs, under §9's 44 for a button and 72 for a shelf's
+  tile.
+- **Choices left open, made by the packages:** New game empties the album
+  too and its question says so; a kept look can't be worn while a request
+  is in play; Picture is the main button on a desk too; a dressing-room
+  tile lifts after 16 px, never a worn, locked, kept or Nothing tile, and
+  rooms have no drag; Stargazer's walls and rug are blue, since a violet
+  rug matched the fur. U7 lifted a tile after 8 px, and G4F took it to 16:
+  Chromium on a touch screen makes a click of a touch that moves up to
+  15 px.
+- **No mutation pass over Phase 5's rules and view.** §6.6 asked for none
+  there, and the build kept to it; D4's `house-of-loom-testing` skill now
+  asks for one after any change to the rules or the view, so U6's album
+  rules, F1's stage layout and the drag's `drop.ts` are first in line for
+  one.
+
+**What Z2 leaves for you** is §11's list as it stands, with these from the
+build: the owner's list on the demo page (contrast pairs written down,
+not held; words past their budgets; layout against the mocks), the main
+chunk and the frame budget above, the 6 pools against §9's 7 (crackle
+and sparks are one pool, `bolts`, since Frizzy's sparks are one drawing
+turned), and which of `@fz/dress-up`'s parts are
+this game's own and might move into it.
 
 ## Your rules for this build
 
