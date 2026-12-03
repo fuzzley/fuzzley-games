@@ -105,6 +105,24 @@
   }
 }
 
+// Makes each of the panel's buttons a circle a finger's tap across, its
+// icon alone and its words heard but not seen, as a `.fz-button-circle`
+// is, though larger: where the panel is too small for their words, over
+// the stage on a phone on its side and beside it on a phone held upright
+// shorter than $panel-words.
+@mixin -circle-actions {
+  .actions > .fz-button {
+    --fz-icon-size: 18px;
+
+    width: var(--fz-tap-target);
+    padding: 0;
+  }
+
+  .label {
+    @include visually-hidden;
+  }
+}
+
 .words.acting {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -147,6 +165,33 @@
   .words.acting {
     @include -actions-under;
   }
+}
+
+// Over the stage on a phone on its side, the circles stand one over
+// another beside the words, which keep the rest of the panel's width.
+@container stage (orientation: landscape) and (width < #{$two-columns}) {
+  .words.acting {
+    > .line {
+      grid-column: 1;
+    }
+
+    > .actions {
+      flex-direction: column;
+      grid-row: 1 / span 3;
+    }
+  }
+
+  @include -circle-actions;
+}
+
+// Beside the stage on a phone held upright too short for their words, the
+// circles stand in a row at the foot.
+@container stage (orientation: portrait) and (height < #{$panel-words}) {
+  .words.acting > .actions {
+    flex-direction: row;
+  }
+
+  @include -circle-actions;
 }
 
 // A visit, as the design's phone has it over the stage: "Request 2" over

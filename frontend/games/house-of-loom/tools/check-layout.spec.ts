@@ -48,6 +48,8 @@ interface Laid {
   readonly tabWords: readonly (readonly [word: Box, runs: Box])[];
   /** The house card, where it is open. */
   readonly card: HouseLaid | null;
+  /** The top panel saying the place, where no request is in play. */
+  readonly acting: ActingLaid | null;
   /** Done on the top panel, where a request is in play. */
   readonly done: Box | null;
   /** A visit's sheet, where one is open. */
@@ -58,6 +60,16 @@ interface Laid {
   readonly looks: CardLaid | null;
   /** Your picture, where it is open. */
   readonly picture: CardLaid | null;
+}
+
+/** Some words on the page, their box and where they run. */
+type Words = readonly [box: Box, runs: Box];
+
+/** Describes the top panel saying the dressing room, as the inspection reads it. */
+interface ActingLaid {
+  /** The place, its name and the stage's line, each with where its words run. */
+  readonly words: readonly [place: Words, name: Words, line: Words];
+  readonly buttons: readonly [looks: Box, picture: Box];
 }
 
 /** Describes Looks or Your picture open, as the inspection reads it: the card, how tall what it holds runs, in CSS px, and whether it scrolls inside itself. */
@@ -94,6 +106,28 @@ function row(
   );
 }
 
+/** The top panel on the design's phone: the place and its name beside Looks and Picture, and the stage's line under them. */
+const ACTING: ActingLaid = {
+  words: [
+    [
+      [28, 28, 110, 17],
+      [28, 28, 90, 17],
+    ],
+    [
+      [28, 49, 110, 28],
+      [28, 49, 105, 28],
+    ],
+    [
+      [28, 85, 334, 34],
+      [28, 85, 300, 17],
+    ],
+  ],
+  buttons: [
+    [150, 28, 96, 44],
+    [254, 28, 108, 44],
+  ],
+};
+
 /** A page laid out as the check asks, on a phone 390 by 844 held upright: the panel over the stage, the shelves under it, the bar at the foot. */
 const LAID: Laid = {
   window: [390, 844],
@@ -123,6 +157,7 @@ const LAID: Laid = {
   spots: [],
   tabWords: [],
   card: null,
+  acting: ACTING,
   done: null,
   sheet: null,
   door: null,
@@ -265,7 +300,22 @@ function lay(laid: Laid): void {
   const words = ["Fur", "Face", "Hats", "Glasses", "Neck", "Clingers", "Scene"];
   document.body.innerHTML = `
     <fz-game-bar>${laid.buttons.map(() => laid.button).join("")}</fz-game-bar>
-    <app-panel>${laid.done === null ? "" : '<div class="side"><button class="fz-button">Done</button></div>'}</app-panel>
+    <app-panel>
+      ${
+        laid.acting === null
+          ? ""
+          : `<div class="words acting">
+              <p class="place">Dressing room</p>
+              <h2 class="name">Anything goes</h2>
+              <p class="line" style="overflow: hidden">A blue fuzzball.</p>
+              <div class="actions">
+                <button class="fz-button fz-button-secondary"><span class="label">Looks</span></button>
+                <button class="fz-button fz-button-primary"><span class="label">Picture</span></button>
+              </div>
+            </div>`
+      }
+      ${laid.done === null ? "" : '<div class="side"><button class="fz-button">Done</button></div>'}
+    </app-panel>
     <app-stage>
       <fz-phaser-canvas>
         <canvas width="${String(laid.pixels[0])}" height="${String(laid.pixels[1])}"></canvas>
@@ -320,6 +370,11 @@ function lay(laid: Laid): void {
     ["app-house-card .sewn", laid.card === null ? [] : [laid.card.sewn]],
     ["app-house-card .place", laid.card?.places.map(({ tile }) => tile) ?? []],
     ["app-house-card .name", laid.card?.places.map(({ name }) => name) ?? []],
+    [
+      "app-panel .acting > :is(.place, .name, .line)",
+      laid.acting?.words.map(([box]) => box) ?? [],
+    ],
+    ["app-panel .actions .fz-button", laid.acting?.buttons ?? []],
     ["app-panel .side .fz-button", laid.done === null ? [] : [laid.done]],
     ["dialog[open] .sheet", laid.sheet === null ? [] : [laid.sheet]],
     ["app-front-door .card", laid.door === null ? [] : [laid.door.card]],
@@ -342,6 +397,11 @@ function lay(laid: Laid): void {
   document.querySelectorAll("app-shelves .tab .word").forEach((word, index) => {
     runs.set(word, laid.tabWords[index]?.[1] ?? [0, 0, 0, 0]);
   });
+  document
+    .querySelectorAll("app-panel .acting > :is(.place, .name, .line)")
+    .forEach((words, index) => {
+      runs.set(words, laid.acting?.words[index]?.[1] ?? [0, 0, 0, 0]);
+    });
   // jsdom measures no range: this stands in for Chrome's measure of the
   // words of a name the range holds.
   Object.defineProperty(Range.prototype, "getBoundingClientRect", {
@@ -532,6 +592,57 @@ describe("inspectPage", () => {
         card: { ...CARD, places: [{ ...parlor, words: run }, kitchen] },
       }),
     ).toEqual([said]);
+  });
+
+  it("says a button off the top panel, as where the panel is too small for its words", () => {
+    const [looks] = ACTING.buttons;
+    expect(
+      inspected({
+        acting: { ...ACTING, buttons: [looks, [254, 124, 108, 44]] },
+      }),
+    ).toEqual([
+      "Picture, 108 by 44 CSS px at 254, 124, lies off the top panel.",
+    ]);
+  });
+
+  it("says a place's words that run off the top panel, where they run past their own box", () => {
+    const [place, name, line] = ACTING.words;
+    expect(
+      inspected({
+        acting: {
+          ...ACTING,
+          words: [place, [name[0], [4, 49, 105, 28]], line],
+        },
+      }),
+    ).toEqual([
+      '"Anything goes", 134 by 28 CSS px at 4, 49, lies off the top panel.',
+    ]);
+  });
+
+  it("says a place's words that run under a button on the top panel", () => {
+    const [place, name, line] = ACTING.words;
+    expect(
+      inspected({
+        acting: {
+          ...ACTING,
+          words: [[place[0], [28, 28, 140, 17]], name, line],
+        },
+      }),
+    ).toEqual([
+      '"Dressing room" and Looks lie over one another on the top panel.',
+    ]);
+  });
+
+  it("finds nothing wrong with the stage's line past its box, which it cuts short", () => {
+    const [place, name, line] = ACTING.words;
+    expect(
+      inspected({
+        acting: {
+          ...ACTING,
+          words: [place, name, [line[0], [28, 85, 400, 51]]],
+        },
+      }),
+    ).toEqual([]);
   });
 
   it("finds nothing wrong with Done whole on the top panel", () => {
@@ -870,6 +981,7 @@ describe("LAYOUT_SHAPES", () => {
       "360 by 640 at 2×",
       "375 by 667 at 2×",
       "412 by 915 at 2×",
+      "667 by 375 at 2×",
     ]);
   });
 });

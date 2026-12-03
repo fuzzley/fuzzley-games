@@ -5,6 +5,12 @@
 // on one shorter, the panel stands beside the stage.
 $panel-over: 720px;
 
+// How tall a room held upright must be, where the panel stands beside the
+// stage, for the panel's buttons to show their words and leave the stage's
+// line a line of its own, from 320 to 430 CSS px across: in one shorter,
+// they show their icons alone.
+$panel-words: 576px;
+
 // How narrow a room on its side is that lays the panel over the stage
 // beside the shelves, as it has no room for 3 columns.
 $two-columns: 720px;

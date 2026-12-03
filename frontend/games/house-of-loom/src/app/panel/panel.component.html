@@ -41,7 +41,7 @@
             (click)="dressUp(dressUpButton)"
           >
             <fz-icon name="fur" />
-            Dress up
+            <span class="label">Dress up</span>
           </button>
         }
         @if (said.looks) {
@@ -52,7 +52,7 @@
             (click)="looks()"
           >
             <fz-icon name="album" />
-            Looks
+            <span class="label">Looks</span>
           </button>
         }
         <button
@@ -61,7 +61,7 @@
           (click)="takePicture()"
         >
           <fz-icon name="camera" />
-          Picture
+          <span class="label">Picture</span>
         </button>
       </div>
     </div>

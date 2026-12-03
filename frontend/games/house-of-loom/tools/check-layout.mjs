@@ -8,23 +8,24 @@
  *   yarn build
  *   yarn check:layout
  *
- * The shapes are `@fz/dev/layout`'s, the smallest phone among them, and the
- * phones held upright between: 320 by 568, 360 by 640, 375 by 667 and 412
- * by 915. At each the page must report no error and not scroll, though the
- * shelves may scroll inside themselves, as they do on the smallest; and
- * every control of the bar must lie in the window. The stage must be drawn
- * on its canvas at the window's pixel ratio, lie whole in the window and on
- * the canvas, at least 160 CSS px a side, off the bar, the panel and the
- * shelves, its corner buttons on it. Every button shown must be at least 44
- * CSS px across and down, but a page's dot, beside the arrows that turn the
- * pages; a tile at least 84 on the design's phone and a desk, 72 on a
- * shorter or narrower phone held upright, and 44 on a phone on its side; a
- * tab 52 tall; and a swatch 44 across and down. The stage's corners must
- * be drawn round, as its well rounds them: the canvas shows nothing a
- * sixth of the way along the radius in from each. The fuzzball's button
- * must lie over the fuzzball the scene drew: the fur of the color most of
- * its middle shows must reach the button's edges, and no further, to
- * within 15% of its width.
+ * The shapes are `@fz/dev/layout`'s, the smallest phone among them, the
+ * phones held upright between, 320 by 568, 360 by 640, 375 by 667 and 412 by
+ * 915, and a phone on its side, 667 by 375. At each the page must report no
+ * error and not scroll, though the shelves may scroll inside themselves, as
+ * they do on the smallest; and every control of the bar must lie in the
+ * window. The stage must be drawn on its canvas at the window's pixel ratio,
+ * lie whole in the window and on the canvas, at least 160 CSS px a side, off
+ * the bar, the panel and the shelves, its corner buttons on it. The top
+ * panel's words and buttons, where it says the place, must lie whole on it,
+ * none over another. Every button shown must be at least 44 CSS px across
+ * and down, but a page's dot, beside the arrows that turn the pages; a tile
+ * at least 84 on the design's phone and a desk, 72 on a shorter or narrower
+ * phone held upright, and 44 on a phone on its side; a tab 52 tall; and a
+ * swatch 44 across and down. The stage's corners must be drawn round, as its
+ * well rounds them: the canvas shows nothing a sixth of the way along the
+ * radius in from each. The fuzzball's button must lie over the fuzzball the
+ * scene drew: the fur of the color most of its middle shows must reach the
+ * button's edges, and no further, to within 15% of its width.
  *
  * It checks the page a new player opens, the plain fuzzball on the hats'
  * shelf, and a fuzzball dressed in every slot, kept as the game keeps one
@@ -81,8 +82,9 @@ const RATIO = 2;
 
 /**
  * The shapes the dressing room is checked at, as its shelves were laid out
- * for them: every game's, the smallest phone, and the phones held upright
- * between them.
+ * for them: every game's, the smallest phone, the phones held upright
+ * between them, and a phone on its side 667 by 375, whose top panel lies
+ * over the stage, as the small one's does, but wider.
  *
  * @type {readonly Shape[]}
  */
@@ -104,6 +106,10 @@ export const LAYOUT_SHAPES = shapesAt(RATIO, [
   {
     name: "large phone portrait",
     viewport: { width: 412, height: 915, deviceScaleFactor: 1 },
+  },
+  {
+    name: "phone landscape, 667 by 375",
+    viewport: { width: 667, height: 375, deviceScaleFactor: 1 },
   },
 ]);
 
@@ -208,7 +214,8 @@ const LESS_MOTION = {
  * ratio; the stage out of the window or off the canvas, under 160 CSS px a
  * side, or over the bar, the panel or the shelves; a corner button or a
  * spot's off it; the house card, where it is open, out of the window, a
- * place's tile not whole on it or its name cut short; Done off the top
+ * place's tile not whole on it or its name cut short; a place's words or
+ * a button on the top panel off it, or over one another; Done off the top
  * panel; a visit's sheet out of the window; the front door's card out of
  * the window, or a visit's tile on it past it either side, or under 24 CSS
  * px across or 44 down; Looks or Your picture, where one is open, out of
@@ -284,6 +291,24 @@ export function inspectPage() {
     return run.left < box.left - 0.5 || run.right > box.right + 0.5
       ? { run, box }
       : null;
+  };
+
+  /**
+   * Returns where an element's words show: its box, widened to where they
+   * run past it either side, unless it clips them.
+   *
+   * @param {Element} element
+   * @returns {DOMRect}
+   */
+  const wordsAt = (element) => {
+    const box = element.getBoundingClientRect();
+    if (getComputedStyle(element).overflowX !== "visible") return box;
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const run = range.getBoundingClientRect();
+    const left = Math.min(box.left, run.left);
+    const right = Math.max(box.right, run.right);
+    return new DOMRect(left, box.top, right - left, box.height);
   };
 
   /**
@@ -443,6 +468,33 @@ export function inspectPage() {
       problems.push(`${nameOf(done)}, ${said(at)}, lies off the top panel.`);
     }
   }
+
+  // A place's words on the top panel, where they run, and its buttons: each
+  // whole on the panel, and none over another.
+  const acting = [
+    ...shown("app-panel .acting > :is(.place, .name, .line)").map(
+      ([words]) =>
+        /** @type {[string, DOMRect]} */ ([
+          `"${words.textContent.trim()}"`,
+          wordsAt(words),
+        ]),
+    ),
+    ...shown("app-panel .acting .actions .fz-button").map(
+      ([button, at]) => /** @type {[string, DOMRect]} */ ([nameOf(button), at]),
+    ),
+  ];
+  acting.forEach(([name, at], index) => {
+    if (panel && !inside(at, panel)) {
+      problems.push(`${name}, ${said(at)}, lies off the top panel.`);
+    }
+    for (const [other, otherAt] of acting.slice(index + 1)) {
+      if (overlaps(at, otherAt)) {
+        problems.push(
+          `${name} and ${other} lie over one another on the top panel.`,
+        );
+      }
+    }
+  });
 
   // A visit's sheet, where one is open, the one it arrives with or the one
   // its Done brings: whole in the window, which it may scroll inside.
