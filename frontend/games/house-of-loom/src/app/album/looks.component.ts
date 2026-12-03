@@ -9,7 +9,7 @@ import { GameService } from "../play/game.service";
 import { StagePaletteService } from "../play/stage_palette.service";
 import { ViewKitService } from "../play/view_kit.service";
 
-/** A picture of nothing, which a look kept in a room shows while the house's drawings load. */
+/** A picture of nothing, which a look kept shows while the view's parts, or the house's drawings a look in a room needs, load. */
 const NOTHING_SHOWN = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>',
 )}`;
@@ -30,6 +30,8 @@ interface Drawing {
  * A look's picture is drawn the first time Looks shows it, and again only
  * as the palette, the house or the feel changes, a look in a room once the
  * house's drawings have arrived, which Looks asks for where one needs them.
+ * Until the view's parts arrive, every look kept shows a picture of
+ * nothing, so the count and a keep read the album all the same.
  */
 @Component({
   selector: "app-looks",
@@ -77,9 +79,8 @@ export class LooksComponent {
   protected readonly looks = computed<readonly AlbumLook[]>(() => {
     if (!this.open()) return [];
     const drawing = this.drawing();
-    if (drawing === null) return [];
     return this.album().map((look) => ({
-      picture: this.pictureOf(look, drawing),
+      picture: drawing === null ? NOTHING_SHOWN : this.pictureOf(look, drawing),
       words: lookWords(look),
     }));
   });

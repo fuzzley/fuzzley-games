@@ -17,7 +17,9 @@ import { STAGE_ROLES } from "../../view/colors/palette";
 import { HouseArtService } from "../pictures/house_art.service";
 import { GameService } from "../play/game.service";
 import { StagePaletteService } from "../play/stage_palette.service";
+import { VIEW_KIT, type ViewKit } from "../play/view_kit";
 import { ViewKitService } from "../play/view_kit.service";
+import { LOAD_VIEW_KIT } from "../tokens";
 import { LooksComponent } from "./looks.component";
 
 /** The look kept first: a beanie. */
@@ -54,20 +56,40 @@ interface RenderedLooks {
   readonly game: GameService;
   readonly page: LooksPageComponent;
   readonly settle: () => Promise<void>;
+  /** Lets the view's parts arrive, where they were still loading, and the page settle. */
+  readonly kitArrives: () => Promise<void>;
 }
 
-/** Renders Looks open over a game, the view's parts arrived, on a page painted in a dark palette. */
-async function renderLooks(game: Game = KEPT): Promise<RenderedLooks> {
+/** Renders Looks open over a game, the view's parts arrived or still loading, on a page painted in a dark palette. */
+async function renderLooks(
+  game: Game = KEPT,
+  kit: "arrived" | "loading" = "arrived",
+): Promise<RenderedLooks> {
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
-  const { fixture } = await render(LooksPageComponent);
+  let arrive: (arrived: ViewKit) => void = () => undefined;
+  const held = new Promise<ViewKit>((resolve) => {
+    arrive = resolve;
+  });
+  const { fixture } = await render(LooksPageComponent, {
+    providers:
+      kit === "loading"
+        ? [{ provide: LOAD_VIEW_KIT, useValue: () => held }]
+        : [],
+  });
   const service = TestBed.inject(GameService);
   service.takeUp(game);
-  await TestBed.inject(ViewKitService).arrived;
+  const arrived = TestBed.inject(ViewKitService).arrived;
+  if (kit === "arrived") await arrived;
   await fixture.whenStable();
   return {
     game: service,
     page: fixture.componentInstance,
     settle: () => fixture.whenStable(),
+    kitArrives: async () => {
+      arrive(VIEW_KIT);
+      await arrived;
+      await fixture.whenStable();
+    },
   };
 }
 
@@ -193,5 +215,49 @@ describe("LooksComponent", () => {
     await settle();
 
     expect(game.game().album).toEqual([BEANIE]);
+  });
+
+  describe("while the view's parts load", () => {
+    it("counts every look kept", async () => {
+      await renderLooks(KEPT, "loading");
+
+      expect(looks()).toHaveAccessibleDescription(
+        `2 of ${String(ALBUM_MOST)} kept`,
+      );
+    });
+
+    it("shows every look kept, named by its words", async () => {
+      await renderLooks(KEPT, "loading");
+
+      expect(pictures().map((image) => image.alt)).toEqual([
+        lookWords(CROWN),
+        lookWords(BEANIE),
+      ]);
+    });
+
+    it("draws each look kept once they arrive", async () => {
+      const { kitArrives } = await renderLooks(KEPT, "loading");
+
+      await kitArrives();
+
+      expect(pictures()[1]?.getAttribute("src")).toBe(pictureOf(BEANIE));
+    });
+
+    it("keeps the look shown at Keep this look, and says so", async () => {
+      const { game, settle } = await renderLooks(KEPT, "loading");
+
+      await userEvent.click(
+        within(looks()).getByRole("button", { name: "Keep this look" }),
+      );
+      await settle();
+
+      expect({
+        album: game.game().album,
+        said: TestBed.inject(AnnouncerService).message(),
+      }).toEqual({
+        album: [BEANIE, CROWN, SPECS],
+        said: `Look kept. 3 of ${String(ALBUM_MOST)}.`,
+      });
+    });
   });
 });
