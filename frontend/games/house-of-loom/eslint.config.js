@@ -16,7 +16,6 @@ import { defineConfig } from "eslint/config";
 // src/testing/ off this list is held only to the helpers' fence below.
 /** @type {readonly string[]} */
 export const HELD_AS_RULES = [
-  "src/testing/dice.ts",
   "src/testing/solver.ts",
   "src/testing/report_api.ts",
   "src/testing/kept_game.ts",

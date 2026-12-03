@@ -1,3 +1,4 @@
+import { createXorshift } from "@fz/core/random";
 import { cssHex } from "@fz/phaser/color";
 import { designCall, designSeeded } from "../../testing/design_files";
 import {
@@ -23,7 +24,6 @@ import {
   pts,
   r1,
   roundBoxPath,
-  seeded,
   shape,
   star,
   starPath,
@@ -280,22 +280,6 @@ describe("the kit's numbers", () => {
     expect(polar(100, 30)).toEqual(await designKit("polar", 100, 30));
   });
 
-  it("gives the numbers the design's seeded source gives, in turn", async () => {
-    const draws = await designSeeded(7 + 5 * 131);
-    const mine = seeded(7 + 5 * 131);
-
-    const numbers = [mine(), mine(), mine()];
-
-    expect(numbers).toEqual([draws(), draws(), draws()]);
-  });
-
-  it("starts a seeded source of 0 as the design does, from 1", () => {
-    const fromNothing = seeded(0);
-    const fromOne = seeded(1);
-
-    expect(fromNothing()).toBe(fromOne());
-  });
-
   it("mixes two colors as the design does", async () => {
     const mixed = mix(0xea2066, 0x0e1a2b, 0.26);
 
@@ -347,4 +331,28 @@ describe("ovalPath", () => {
       "M-56 62 A56 46 0 1 0 56 62 A56 46 0 1 0 -56 62 Z",
     );
   });
+});
+
+/** The seeds the design's numbers are drawn from: those its art and the sketch's report draw from, and a few beside them. */
+const SEEDS: readonly number[] = [
+  1,
+  7 + 5 * 131,
+  1017,
+  "first-customer".length * 7919 + 4000,
+  7919 * 6 + 4000,
+  2 ** 31 - 1,
+];
+
+describe("createXorshift, as the design draws", () => {
+  it.each(SEEDS)(
+    "draws the design's numbers from the seed %i",
+    async (seed) => {
+      const design = await designSeeded(seed);
+      const mine = createXorshift(seed);
+
+      const numbers = Array.from({ length: 1000 }, () => mine());
+
+      expect(numbers).toEqual(Array.from({ length: 1000 }, () => design()));
+    },
+  );
 });

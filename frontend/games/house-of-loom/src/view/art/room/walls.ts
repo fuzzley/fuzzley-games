@@ -6,6 +6,7 @@
 // behind a pale thing or pale fur deepens the whole wall, as the design's
 // room does.
 
+import { createXorshift } from "@fz/core/random";
 import type { RoomThingId } from "../../../rules/catalog/room_things";
 import { type Shades, WALL, quiet } from "../../colors/deepen";
 import type { ThingDrawing } from "../drawing";
@@ -14,7 +15,6 @@ import {
   box,
   mix,
   pts,
-  seeded,
   shape,
   starPath,
   stitch,
@@ -120,7 +120,7 @@ export const WALLS_ART = {
     view: ROOM_VIEWS.starsWall,
     draw: (c, p) => {
       const t = quiet(c, p, WALL);
-      const rand = seeded(41);
+      const rand = createXorshift(41);
       let stars = "";
       let dots = "";
       for (let i = 0; i < 20; i++) {
@@ -144,7 +144,7 @@ export const WALLS_ART = {
     view: ROOM_VIEWS.tilesWall,
     draw: (c, p) => {
       const t = quiet(c, p, WALL);
-      const rand = seeded(9);
+      const rand = createXorshift(9);
       let tiles = "";
       for (let i = 0; i < 9; i++) {
         const x = -200 + Math.floor(rand() * 10) * 40;

@@ -4,6 +4,7 @@
 // goal and a deck chair, each standing in its dye and the palette's felts
 // at the left of the floor, its shadow under it.
 
+import { createXorshift } from "@fz/core/random";
 import type { RoomThingId } from "../../../rules/catalog/room_things";
 import type { ThingDrawing } from "../drawing";
 import {
@@ -14,7 +15,6 @@ import {
   oval,
   pom,
   pts,
-  seeded,
   shape,
   star,
   stitch,
@@ -154,7 +154,7 @@ export const FURNITURE_ART = {
   bookshelf: {
     view: ROOM_VIEWS.bookshelf,
     draw: (c, p) => {
-      const rand = seeded(5);
+      const rand = createXorshift(5);
       const inks = [
         p.dyes.coral.main,
         p.dyes.teal.main,

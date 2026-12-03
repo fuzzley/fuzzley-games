@@ -4,6 +4,7 @@
 // rug, a patchwork rug and a shaggy rug, each lying flat in its dye in the
 // middle of the floor, under the fuzzball.
 
+import { createXorshift } from "@fz/core/random";
 import type { RoomThingId } from "../../../rules/catalog/room_things";
 import type { DyeInks } from "../art_palette";
 import type { ThingDrawing } from "../drawing";
@@ -15,7 +16,6 @@ import {
   oval,
   polar,
   pts,
-  seeded,
   shape,
   star,
   stitch,
@@ -171,7 +171,7 @@ export const RUG_ART = {
   shag: {
     view: ROOM_VIEWS.shag,
     draw: (c) => {
-      const rand = seeded(11);
+      const rand = createXorshift(11);
       let tufts = "";
       for (let i = 0; i < 44; i++) {
         const a = ((i + rand() * 0.6) / 44) * 2 * Math.PI;

@@ -4,6 +4,7 @@
 // the rules play them, so it is held as the rules are (eslint.config.js),
 // to their fence.
 
+import { createXorshift } from "@fz/core/random";
 import { type Tap, act, gameBegun } from "../rules/game/act";
 import type { Game, Progress } from "../rules/game/game";
 import {
@@ -23,7 +24,6 @@ import { NO_PROGRESS } from "../rules/visits/progress";
 import { REQUESTS } from "../rules/visits/requests";
 import { PROGRESS_VERSION } from "../rules/visits/saved_progress";
 import { keyOf } from "../rules/visits/visit";
-import { seeded } from "./dice";
 
 /** Describes a game to keep: how far the player has come, and the taps played since the game began. */
 export interface KeptGame {
@@ -68,7 +68,7 @@ export function keptGame(kept: KeptGame): StoredGame {
     );
   }
   const progress = progressOf(kept.granted, guests);
-  const random = seeded(SEED);
+  const random = createXorshift(SEED);
   let game: Game = { ...gameBegun(NEW_HOUSE), progress };
   for (const [index, tap] of kept.taps.entries()) {
     const said = `Tap ${String(index + 1)}, ${JSON.stringify(tap)},`;

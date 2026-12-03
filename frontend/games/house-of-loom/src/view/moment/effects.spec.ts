@@ -136,7 +136,7 @@ describe("sampleEffects", () => {
     },
   );
 
-  it("scatters a fluff seeded 0 as one seeded 1, as the kit's seeded() does", () => {
+  it("scatters a fluff seeded 0 as one seeded 1, as `createXorshift()` does", () => {
     expect(at(300, { ...CLOUD, seed: 0 }).tufts).toEqual(
       at(300, { ...CLOUD, seed: 1 }).tufts,
     );

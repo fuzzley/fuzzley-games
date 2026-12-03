@@ -4,7 +4,8 @@
 // returns SVG text, so a drawing ports line for line, its `+` a spread.
 // Colors are the numbers Phaser takes. What the design writes on an element
 // beyond its shape, its `more`, is a record: an opacity is a group's alpha,
-// so a stroke, or a shape filled and stroked, shows it once.
+// so a stroke, or a shape filled and stroked, shows it once. The design's
+// seeded() is @fz/core/random's createXorshift().
 
 import type { Clip, FillRule, PaintCommand } from "@fz/phaser/shapes";
 import * as shapes from "@fz/phaser/shapes";
@@ -61,22 +62,6 @@ export const SHADOW_INKS = {
 /** Returns a number rounded to one decimal place, as it is written into a path. */
 export function r1(n: number): number {
   return Math.round(n * 10) / 10;
-}
-
-/** Returns a seeded source of numbers from 0 up to 1, so a drawing comes out the same every time. */
-export function seeded(seed: number): () => number {
-  let state = seed >>> 0 || 1;
-  return () => {
-    state = nextSeed(state);
-    return state / 4294967296;
-  };
-}
-
-/** Returns the state a seeded source of numbers steps to from a state other than 0, by the design's xorshift: a whole number from 1 to 2³² − 1, which `seeded()` divides by 2³² for its number. */
-export function nextSeed(state: number): number {
-  const shifted = (state ^ (state << 13)) >>> 0;
-  const mixed = shifted ^ (shifted >>> 17);
-  return (mixed ^ (mixed << 5)) >>> 0;
 }
 
 /**

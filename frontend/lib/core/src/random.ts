@@ -16,6 +16,44 @@ export function createRandom(seed: number): () => number {
 }
 
 /**
+ * Returns numbers from 0 up to 1, the same sequence for the same seed, as
+ * the games' design sketches draw them: a 32-bit xorshift, started at
+ * {@link xorshiftSeed}'s state.
+ *
+ * Its numbers never change, since a game ported from its sketch is held to
+ * the sketch's own draws, and `random.spec.ts` pins its first numbers.
+ */
+export function createXorshift(seed: number): () => number {
+  let state = xorshiftSeed(seed);
+  return () => {
+    state = nextXorshift(state);
+    return state / 4294967296;
+  };
+}
+
+/**
+ * Returns the state a 32-bit xorshift starts from for a seed: its low 32
+ * bits, or 1 for 0, since a xorshift from 0 steps to nothing but 0.
+ */
+export function xorshiftSeed(seed: number): number {
+  return seed >>> 0 || 1;
+}
+
+/**
+ * Returns the state a 32-bit xorshift steps to from a state
+ * {@link xorshiftSeed} starts, or one it stepped to: a whole number from 1 up
+ * to 2³², which {@link createXorshift} divides by 2³² for its number.
+ *
+ * It keeps to shifts and exclusive ors, which every engine works alike, as
+ * a game's rules that step it, held to exact arithmetic, need.
+ */
+export function nextXorshift(state: number): number {
+  const shifted = (state ^ (state << 13)) >>> 0;
+  const mixed = shifted ^ (shifted >>> 17);
+  return (mixed ^ (mixed << 5)) >>> 0;
+}
+
+/**
  * Returns a number from 0 up to 1 for a seed and a count of draws: the first
  * number of `createRandom()` seeded with the two mixed in the `"draw"`
  * stream, so no draw needs those before it.

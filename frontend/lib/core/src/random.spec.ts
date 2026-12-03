@@ -1,12 +1,15 @@
 import {
   type SeedStream,
   createRandom,
+  createXorshift,
   drawAt,
   hashOf,
   hashShareOf,
   mixSeed,
+  nextXorshift,
   randomSeed,
   shuffled,
+  xorshiftSeed,
 } from "./random";
 import { keysOf } from "./records";
 
@@ -76,6 +79,63 @@ describe("createRandom", () => {
     const numbers = Array.from({ length: 1000 }, random);
 
     expect(numbers.every((n) => n >= 0 && n < 1)).toBe(true);
+  });
+});
+
+/** Returns so many numbers from a source of them. */
+function draws(random: () => number, count: number): number[] {
+  return Array.from({ length: count }, () => random());
+}
+
+describe("createXorshift", () => {
+  it("keeps the sketches' xorshift sequence, which their ports rely on", () => {
+    const numbers = draws(createXorshift(1017), 4).map((n) => n * 2 ** 32);
+
+    expect(numbers).toEqual([261839622, 4220421659, 1123255325, 2088212869]);
+  });
+
+  it("takes a seed of 0 as 1", () => {
+    expect(draws(createXorshift(0), 3)).toEqual(draws(createXorshift(1), 3));
+  });
+
+  it.each([
+    [2 ** 32 + 1017, 1017],
+    [-1, 2 ** 32 - 1],
+  ])("takes a seed of %i by its low 32 bits, as %i", (seed, low) => {
+    expect(draws(createXorshift(seed), 3)).toEqual(
+      draws(createXorshift(low), 3),
+    );
+  });
+
+  it("gives numbers from 0 up to 1", () => {
+    const numbers = draws(createXorshift(7), 1000);
+
+    expect(numbers.every((n) => n >= 0 && n < 1)).toBe(true);
+  });
+});
+
+describe("xorshiftSeed", () => {
+  it.each([
+    [1017, 1017],
+    [0, 1],
+    [2 ** 32 + 1017, 1017],
+    [-1, 2 ** 32 - 1],
+  ])("starts the seed %i at the state %i", (seed, state) => {
+    expect(xorshiftSeed(seed)).toBe(state);
+  });
+});
+
+describe("nextXorshift", () => {
+  it("steps a state as the sketches' xorshift does", () => {
+    const first = nextXorshift(1017);
+
+    expect([first, nextXorshift(first)]).toEqual([261839622, 4220421659]);
+  });
+
+  it("steps the largest state to another whole number below 2³²", () => {
+    const next = nextXorshift(2 ** 32 - 1);
+
+    expect(Number.isInteger(next) && next > 0 && next < 2 ** 32).toBe(true);
   });
 });
 

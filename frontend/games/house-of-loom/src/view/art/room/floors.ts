@@ -6,20 +6,11 @@
 // pale thing or pale fur deepens the whole floor, as the design's room
 // does.
 
+import { createXorshift } from "@fz/core/random";
 import type { RoomThingId } from "../../../rules/catalog/room_things";
 import { GROUND, quiet } from "../../colors/deepen";
 import type { ThingDrawing } from "../drawing";
-import {
-  type Art,
-  box,
-  mix,
-  pts,
-  r1,
-  seeded,
-  shape,
-  stitch,
-  stroke,
-} from "../kit";
+import { type Art, box, mix, pts, r1, shape, stitch, stroke } from "../kit";
 import { FLOOR_LINE } from "./plan";
 import { ROOM_VIEWS } from "./views";
 
@@ -68,7 +59,7 @@ export const FLOOR_ART = {
     view: ROOM_VIEWS.carpet,
     draw: (c, p) => {
       const t = quiet(c, p, GROUND);
-      const rand = seeded(23);
+      const rand = createXorshift(23);
       let darker = "";
       let lighter = "";
       for (let i = 0; i < 60; i++) {

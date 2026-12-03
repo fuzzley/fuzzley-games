@@ -4,6 +4,8 @@
 // held as the rules are (eslint.config.js), to their fence and their exact
 // arithmetic.
 
+import { nextXorshift, xorshiftSeed } from "@fz/core/random";
+
 /** Rolls a die of so many sides, returning the side it lands on, counted from 0. */
 export type Dice = (sides: number) => number;
 
@@ -13,13 +15,9 @@ export type Dice = (sides: number) => number;
  * xorshift from 0 rolls nothing but 0.
  */
 export function seededDice(seed: number): Dice {
-  let state = seed >>> 0 || 1;
+  let state = xorshiftSeed(seed);
   return (sides) => {
-    state ^= state << 13;
-    state >>>= 0;
-    state ^= state >>> 17;
-    state ^= state << 5;
-    state >>>= 0;
+    state = nextXorshift(state);
     return state % sides;
   };
 }

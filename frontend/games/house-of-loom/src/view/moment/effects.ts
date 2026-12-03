@@ -7,10 +7,11 @@
 // decor, with nothing to sample.
 
 import { fadeAlpha, lerp } from "@fz/core/math";
+import { nextXorshift, xorshiftSeed } from "@fz/core/random";
 import { itemAt } from "@fz/core/records";
 import type { DyeId } from "../../rules/catalog/dyes";
 import { BARE } from "../../rules/look/look";
-import { nextSeed, radians } from "../art/kit";
+import { radians } from "../art/kit";
 import { eased } from "./easing";
 import type { FeelTuning } from "./feel";
 import type { At, Effect, Moment } from "./moment";
@@ -191,9 +192,9 @@ function sampleEffect(
  * sketch's fluff() scatters them from its seed: each flung out, slowing,
  * falling and spinning, fading late in its life.
  *
- * The sketch's own random numbers scatter them, rather than `@fz/core`'s,
- * so a moment's fluff lands where the design's storyboards draw it, and
- * walking them takes no records.
+ * The sketch's xorshift scatters them, rather than `createRandom()`, so a
+ * moment's fluff lands where the design's storyboards draw it, and its bare
+ * state, stepped by `nextXorshift()`, takes no records.
  */
 function sampleFluff(
   effect: Extract<Effect, { kind: "fluff" }>,
@@ -212,24 +213,24 @@ function sampleFluff(
       : (t - feel.tuftFadeFrom) / (1 - feel.tuftFadeFrom);
   const from = effect.spread[0];
   const to = effect.spread[1];
-  let state = effect.seed >>> 0 || 1;
+  let state = xorshiftSeed(effect.seed);
   for (let index = 0; index < effect.count; index++) {
     if (into.tuftsDrawn === into.tufts.length) {
       return;
     }
-    state = nextSeed(state);
+    state = nextXorshift(state);
     const speed =
       effect.speed *
       (feel.tuftSpeedFrom + (state / RANDOM_RANGE) * feel.tuftSpeedSpread);
-    state = nextSeed(state);
+    state = nextXorshift(state);
     const angle = radians(from + (state / RANDOM_RANGE) * (to - from));
-    state = nextSeed(state);
+    state = nextXorshift(state);
     const turned = (state / RANDOM_RANGE) * 360;
-    state = nextSeed(state);
+    state = nextXorshift(state);
     const turn = turned + t * feel.tuftSpin * (state / RANDOM_RANGE - 0.5);
-    state = nextSeed(state);
+    state = nextXorshift(state);
     const length = feel.tuftLength + (state / RANDOM_RANGE) * feel.tuftLonger;
-    state = nextSeed(state);
+    state = nextXorshift(state);
     const width = feel.tuftWidth + (state / RANDOM_RANGE) * feel.tuftWider;
     const tuft = itemAt(into.tufts, into.tuftsDrawn);
     tuft.x = effect.at[0] + speed * Math.sin(angle) * reach;

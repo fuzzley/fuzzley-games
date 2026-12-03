@@ -5,6 +5,7 @@
 // one. The fuzzball's disc is 100 units across its radius, its middle at
 // the origin, y down.
 
+import { createXorshift } from "@fz/core/random";
 import { type PaintCommand, rect } from "@fz/phaser/shapes";
 import type { CutId } from "../../rules/catalog/cuts";
 import type { PatternId } from "../../rules/catalog/patterns";
@@ -19,7 +20,6 @@ import {
   polar,
   pts,
   r1,
-  seeded,
   shape,
   stroke,
 } from "./kit";
@@ -284,7 +284,7 @@ function charged(tuft: Tuft, charge: number): Tuft {
 
 /** Returns the fur of a cut at a charge of static, from 0, Sleek, to 3, Frizzy, which may lie between two. */
 export function furOf(cutId: CutId, charge: number): Fur {
-  const rand = seeded(7 + cutId.length * 131);
+  const rand = createXorshift(7 + cutId.length * 131);
   const fluff = Math.max(0, Math.min(1, charge - 1));
   const frizz = Math.max(0, Math.min(1, charge - 2));
   const tufts = CUT_TUFTS[cutId](rand).map((tuft) => charged(tuft, charge));

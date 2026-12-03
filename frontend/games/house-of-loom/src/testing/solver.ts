@@ -9,6 +9,7 @@
 // (tools/report-visits.mjs) loads it through Vite, so this is held as the
 // rules are (eslint.config.js), to their fence.
 
+import { createXorshift } from "@fz/core/random";
 import { itemAt } from "@fz/core/records";
 import { clearSlot, dyeOf } from "@fz/dress-up/rules/slots";
 import { drawFrom } from "@fz/dress-up/rules/surprise";
@@ -74,7 +75,6 @@ import {
   type Visit,
   keyOf,
 } from "../rules/visits/visit";
-import { seeded } from "./dice";
 
 /** Describes what a player has to dress a fuzzball with, as the sketch's solver lays it out: the cuts, patterns and backdrops owned, and the things of each slot, each in the order owned. */
 export interface Wardrobe {
@@ -506,7 +506,7 @@ export function randomDresser(
   owned: readonly WardrobeId[],
   looks = RANDOM_TRIES,
 ): StarShares {
-  const random = seeded(request.id.length * SEED_PRIME + looks);
+  const random = createXorshift(request.id.length * SEED_PRIME + looks);
   const roll = {
     owned,
     arrived: request.arrives,
@@ -592,7 +592,7 @@ export function playGuest(
     steps = CLIMB_STEPS,
   }: GuestLimits = {},
 ): GuestPlayed {
-  const random = seeded(SEED_PRIME * guest.number + rooms);
+  const random = createXorshift(SEED_PRIME * guest.number + rooms);
   const stars = Array.from(
     { length: rooms },
     () =>
