@@ -54,6 +54,17 @@ interface Laid {
   readonly sheet: Box | null;
   /** The front door's card, where it is open, and its visits' tiles. */
   readonly door: { readonly card: Box; readonly visits: readonly Box[] } | null;
+  /** Looks, where it is open. */
+  readonly looks: CardLaid | null;
+  /** Your picture, where it is open. */
+  readonly picture: CardLaid | null;
+}
+
+/** Describes Looks or Your picture open, as the inspection reads it: the card, how tall what it holds runs, in CSS px, and whether it scrolls inside itself. */
+interface CardLaid {
+  readonly card: Box;
+  readonly holds: number;
+  readonly scrolls: boolean;
 }
 
 /** Describes the house card open, as the inspection reads it. */
@@ -115,6 +126,8 @@ const LAID: Laid = {
   done: null,
   sheet: null,
   door: null,
+  looks: null,
+  picture: null,
 };
 
 /** The front door's card open, whole in the window, a row of tiles 25 CSS px across and 52 down, as 9 in a row leave on the smallest phone. */
@@ -148,6 +161,28 @@ const PLACE_NAMES = ["Parlor", "Kitchen"];
 /** The color the scene draws the stage's backdrop in, and the fur's, as RGB. */
 const BACKDROP = [27, 42, 74] as const;
 const FUR = [139, 85, 210] as const;
+
+/** Looks open on the design's phone, whole in the window, its 24 looks kept running past it, which it scrolls inside itself. */
+const OPEN_CARD: CardLaid = {
+  card: [20, 40, 350, 764],
+  holds: 1400,
+  scrolls: true,
+};
+
+/** Returns Looks or Your picture, open as laid out, as the page has it: a card in its host's open dialog, which scrolls what it holds where laid out to. */
+function cardIn(host: string, laid: CardLaid | null): string {
+  return laid === null
+    ? ""
+    : `<${host}><dialog open><div class="card" style="overflow-y: ${laid.scrolls ? "auto" : "visible"}"></div></dialog></${host}>`;
+}
+
+/** Has a card hold so much, as Chrome measures what it holds, and show its own height of it. */
+function holding(host: string, laid: CardLaid | null): void {
+  const card = document.querySelector(`${host} .card`);
+  if (card === null || laid === null) return;
+  Object.defineProperty(card, "scrollHeight", { value: laid.holds });
+  Object.defineProperty(card, "clientHeight", { value: laid.card[3] });
+}
 
 /** Measures an element as Chrome would. */
 function measure(
@@ -262,7 +297,9 @@ function lay(laid: Laid): void {
         : `<app-front-door><dialog open><div class="card">
             ${laid.door.visits.map((_, i) => `<button class="visit">Request ${String(i + 1)}</button>`).join("")}
           </div></dialog></app-front-door>`
-    }`;
+    }
+    ${cardIn("app-looks", laid.looks)}
+    ${cardIn("app-your-picture", laid.picture)}`;
   const pairs: [string, readonly Box[]][] = [
     ["fz-game-bar button", laid.buttons],
     ["fz-game-bar", [laid.bar]],
@@ -287,6 +324,11 @@ function lay(laid: Laid): void {
     ["dialog[open] .sheet", laid.sheet === null ? [] : [laid.sheet]],
     ["app-front-door .card", laid.door === null ? [] : [laid.door.card]],
     ["app-front-door .visit", laid.door?.visits ?? []],
+    ["app-looks .card", laid.looks === null ? [] : [laid.looks.card]],
+    [
+      "app-your-picture .card",
+      laid.picture === null ? [] : [laid.picture.card],
+    ],
   ];
   for (const [selector, boxes] of pairs) {
     document.querySelectorAll(selector).forEach((element, index) => {
@@ -311,6 +353,8 @@ function lay(laid: Laid): void {
       return new DOMRect(left, top, width, height);
     },
   });
+  holding("app-looks", laid.looks);
+  holding("app-your-picture", laid.picture);
   drawStage(laid);
   Reflect.set(window, "keptShelf", laid.kept);
 }
@@ -543,6 +587,35 @@ describe("inspectPage", () => {
     ).toEqual([
       `The Request 1 tile is ${String(tile[2])} by ${String(tile[3])} CSS px, under 24 across or 44 down.`,
     ]);
+  });
+
+  describe.each([
+    ["Looks", "looks"],
+    ["Your picture", "picture"],
+  ] as const)("with %s open", (name, open) => {
+    it("finds nothing wrong with it whole in the window, scrolling what it holds inside itself", () => {
+      expect(inspected({ [open]: OPEN_CARD })).toEqual([]);
+    });
+
+    it("finds nothing wrong with it showing all it holds, scrolling or not", () => {
+      expect(
+        inspected({ [open]: { ...OPEN_CARD, holds: 700, scrolls: false } }),
+      ).toEqual([]);
+    });
+
+    it("says it runs out of the window", () => {
+      expect(
+        inspected({ [open]: { ...OPEN_CARD, card: [20, 40, 350, 900] } }),
+      ).toEqual([
+        `${name}, 350 by 900 CSS px at 20, 40, runs out of the window.`,
+      ]);
+    });
+
+    it("says it holds more than it shows without scrolling inside itself", () => {
+      expect(inspected({ [open]: { ...OPEN_CARD, scrolls: false } })).toEqual([
+        `${name} holds 1400 CSS px in 764, and doesn't scroll inside itself.`,
+      ]);
+    });
   });
 
   it("leaves a button out of sight be, as in a closed dialog", () => {

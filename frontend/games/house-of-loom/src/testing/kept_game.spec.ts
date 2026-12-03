@@ -2,6 +2,7 @@ import { isRecord } from "@fz/core/json";
 import { gameBegun } from "../rules/game/act";
 import { readSavedGame, SAVED_GAME_VERSION } from "../rules/game/saved_game";
 import { NEW_HOUSE } from "../rules/house/new_house";
+import { ALBUM_VERSION, readAlbum } from "../rules/look/album";
 import { GUESTS } from "../rules/visits/guests";
 import { NO_PROGRESS } from "../rules/visits/progress";
 import { REQUESTS } from "../rules/visits/requests";
@@ -46,6 +47,25 @@ describe("keptGame", () => {
       "request:first-customer": 3,
       "guest:first-guest": 3,
       "guest:tea-for-two": 3,
+    });
+  });
+
+  it("keeps the looks Keep this look kept in the album, oldest first, as the shell reads it back", () => {
+    const { album } = keptGame({
+      granted: 0,
+      taps: [
+        { kind: "keep" },
+        { kind: "thing", id: "beanie" },
+        { kind: "keep" },
+      ],
+    });
+
+    expect({
+      version: album.version,
+      looks: readAlbum(asStored(album)),
+    }).toEqual({
+      version: ALBUM_VERSION,
+      looks: [lookOf({}), lookOf({ hat: "beanie" })],
     });
   });
 

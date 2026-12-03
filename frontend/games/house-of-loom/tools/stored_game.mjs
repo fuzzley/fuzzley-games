@@ -5,7 +5,8 @@
  * `check-layout.mjs` checks the layout over a dressed fuzzball (`DRESSED`),
  * the parlor (`IN_PARLOR`), the house card (`AT_HOUSE`), a request in play
  * (`IN_REQUEST`) and its result (`BEANIE_ON`), the front door's card
- * (`AT_FRONT_DOOR`) and a guest in its room (`IN_GUEST`).
+ * (`AT_FRONT_DOOR`), a guest in its room (`IN_GUEST`) and Looks over an
+ * album that holds all it keeps (`ALBUM_FULL`).
  */
 import { join } from "node:path";
 import { importThroughVite } from "@fz/dev/script";
@@ -26,24 +27,26 @@ import { importThroughVite } from "@fz/dev/script";
  */
 
 /**
- * A game as storage keeps it, as `keptGame()` returns it: the game and the
- * progress, each as the shell writes it under its own key.
+ * A game as storage keeps it, as `keptGame()` returns it: the game, the
+ * progress and the album, each as the shell writes it under its own key.
  *
  * @typedef {object} StoredGame
  * @property {object} game
  * @property {object} progress
+ * @property {object} album
  */
 
 const ROOT = join(import.meta.dirname, "..");
 
 /**
- * Where the game keeps the game in play and the progress: copies of
- * `SAVED_GAME_KEY` and `PROGRESS_KEY` in
+ * Where the game keeps the game in play, the progress and the album:
+ * copies of `SAVED_GAME_KEY`, `PROGRESS_KEY` and `ALBUM_KEY` in
  * `src/app/play/saved_game.service.ts`, the shell's, which the scripts'
  * entry, fenced as the rules are, can't import.
  */
 export const SAVED_GAME_KEY = "house-of-loom-game";
 export const PROGRESS_KEY = "house-of-loom-progress";
+export const ALBUM_KEY = "house-of-loom-album";
 
 /**
  * The fuzzball of the design's `room-phone-dark` mock, dressed in the
@@ -189,6 +192,32 @@ export const IN_GUEST = /** @type {const} */ ({
 });
 
 /**
+ * A game in the dressing room with 24 looks kept, all the album keeps,
+ * each a look Surprise me rolled from what the first 12 requests' gifts
+ * own, kept with Keep this look, so Looks shows 8 rows of pictures under
+ * Keep this look and scrolls inside itself. Restart, the fur's charge as
+ * a game begins and the plain backdrop then leave the last fuzzball rolled
+ * wearing nothing on the stage, its fur no fuller than a new game's, so
+ * the layout check finds the fur alone under its button, on the hats'
+ * shelf.
+ */
+export const ALBUM_FULL = /** @type {const} */ ({
+  granted: 12,
+  taps: [
+    ...Array.from(
+      { length: 24 },
+      () => /** @type {const} */ ([{ kind: "surprise" }, { kind: "keep" }]),
+    ).flat(),
+    { kind: "restart" },
+    { kind: "shelf", part: "charge" },
+    { kind: "charge", id: 1 },
+    { kind: "shelf", part: "backdrop" },
+    { kind: "backdrop", id: "plain" },
+    { kind: "shelf", part: "hat" },
+  ],
+});
+
+/**
  * Returns what the scripts take from the game's own code, `keptGame()` in
  * `src/testing/kept_game.ts`, loaded through Vite.
  *
@@ -203,8 +232,9 @@ export async function loadKeptGame() {
 }
 
 /**
- * Returns a game kept by the rules as a page's storage holds it: the game
- * and the progress, each as JSON under the key the shell keeps it under.
+ * Returns a game kept by the rules as a page's storage holds it: the game,
+ * the progress and the album, each as JSON under the key the shell keeps
+ * it under.
  *
  * @template {KeptGame} K
  * @param {(kept: K) => StoredGame} keep `keptGame()`.
@@ -212,9 +242,10 @@ export async function loadKeptGame() {
  * @returns {Record<string, string>}
  */
 export function storedGame(keep, kept) {
-  const { game, progress } = keep(kept);
+  const { game, progress, album } = keep(kept);
   return {
     [SAVED_GAME_KEY]: JSON.stringify(game),
     [PROGRESS_KEY]: JSON.stringify(progress),
+    [ALBUM_KEY]: JSON.stringify(album),
   };
 }

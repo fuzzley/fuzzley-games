@@ -13,6 +13,11 @@ import {
 } from "../rules/game/saved_game";
 import { tapRulesOf } from "../rules/game/tap_rules";
 import { NEW_HOUSE } from "../rules/house/new_house";
+import {
+  ALBUM_VERSION,
+  type SavedAlbum,
+  savedAlbumOf,
+} from "../rules/look/album";
 import { GUESTS } from "../rules/visits/guests";
 import { NO_PROGRESS } from "../rules/visits/progress";
 import { REQUESTS } from "../rules/visits/requests";
@@ -30,10 +35,11 @@ export interface KeptGame {
   readonly taps: readonly Tap[];
 }
 
-/** Describes a game as storage keeps it, each part as the shell writes it under its own key: the game, and the progress kept apart. */
+/** Describes a game as storage keeps it, each part as the shell writes it under its own key: the game, and the progress and the album kept apart. */
 export interface StoredGame {
   readonly game: SavedGame & { readonly version: number };
   readonly progress: Progress & { readonly version: number };
+  readonly album: SavedAlbum & { readonly version: number };
 }
 
 /** The seed of the random a tap that draws, such as Surprise me, draws from, so a game kept is the same every time. */
@@ -43,7 +49,7 @@ const SEED = 1;
  * Returns a game as storage keeps it, for a page to take up: begun with
  * the first requests, and the first guests, granted in full, and each tap
  * played by the rules, as the player's taps are, with what that progress
- * owns.
+ * owns, the looks Keep this look kept in the album.
  *
  * @throws {Error} For more requests or guests granted than the game has,
  *   and for a tap the rules refuse or that changes nothing, which no
@@ -77,6 +83,7 @@ export function keptGame(kept: KeptGame): StoredGame {
   return {
     game: { ...savedGameOf(game), version: SAVED_GAME_VERSION },
     progress: { ...game.progress, version: PROGRESS_VERSION },
+    album: { ...savedAlbumOf(game.album), version: ALBUM_VERSION },
   };
 }
 

@@ -4,11 +4,14 @@ import { visiting } from "../src/rules/game/act_visits";
 import { readSavedGame } from "../src/rules/game/saved_game";
 import { GUEST_ROOM } from "../src/rules/house/guest_room";
 import { NEW_HOUSE } from "../src/rules/house/new_house";
+import { ALBUM_MOST, readAlbum } from "../src/rules/look/album";
 import { ownedTiles } from "../src/rules/visits/gifts";
 import { readProgress } from "../src/rules/visits/saved_progress";
 import { keptGame } from "../src/testing/kept_game";
 import { lookOf } from "../src/testing/looks";
 import {
+  ALBUM_FULL,
+  ALBUM_KEY,
   AT_FRONT_DOOR,
   AT_HOUSE,
   BEACH_DAY,
@@ -43,7 +46,7 @@ function takenUp(
 }
 
 describe("storedGame", () => {
-  it("stores the game and the progress kept, each as JSON under the shell's key", () => {
+  it("stores the game, the progress and the album kept, each as JSON under the shell's key", () => {
     const kept = keptGame(DRESSED);
 
     const stored = storedGame(keptGame, DRESSED);
@@ -51,11 +54,13 @@ describe("storedGame", () => {
     expect({
       game: readBack(stored, SAVED_GAME_KEY),
       progress: readBack(stored, PROGRESS_KEY),
+      album: readBack(stored, ALBUM_KEY),
       keys: Object.keys(stored),
     }).toEqual({
       game: kept.game,
       progress: kept.progress,
-      keys: [SAVED_GAME_KEY, PROGRESS_KEY],
+      album: kept.album,
+      keys: [SAVED_GAME_KEY, PROGRESS_KEY, ALBUM_KEY],
     });
   });
 });
@@ -202,5 +207,38 @@ describe("IN_GUEST", () => {
       true,
       true,
     ]);
+  });
+});
+
+describe("ALBUM_FULL", () => {
+  it("keeps all the album keeps, a fuzzball wearing nothing, its fur flat, on the plain backdrop in the dressing room, on the hats' shelf", () => {
+    const stored = storedGame(keptGame, ALBUM_FULL);
+    const { place, look } = takenUp(ALBUM_FULL);
+
+    expect({
+      looks: readAlbum(readBack(stored, ALBUM_KEY)).length,
+      place,
+      worn: [look.hat, look.glasses, look.neck, look.face, look.seat],
+      clingers: look.clingers,
+      charge: look.charge,
+      backdrop: look.backdrop,
+    }).toEqual({
+      looks: ALBUM_MOST,
+      place: { kind: "dressingRoom", part: "hat" },
+      worn: [undefined, undefined, undefined, undefined, undefined],
+      clingers: [],
+      charge: 1,
+      backdrop: "plain",
+    });
+  });
+
+  it("keeps looks unlike each other, as Surprise me rolled them", () => {
+    const looks = readAlbum(
+      readBack(storedGame(keptGame, ALBUM_FULL), ALBUM_KEY),
+    );
+
+    expect(
+      new Set(looks.map((look) => JSON.stringify(look))).size,
+    ).toBeGreaterThan(ALBUM_MOST / 2);
   });
 });

@@ -38,7 +38,11 @@
  * each visit's tile 44 CSS px tall and 24 across, as 9 in a row leave on
  * the smallest phone; and a guest staying in the guest room (`IN_GUEST`),
  * each spot's button on the stage and Done whole on the top panel over its
- * 3 wishes.
+ * 3 wishes. At a desk's height, a phone's and a phone's on its side, it
+ * checks Looks over 24 looks kept (`ALBUM_FULL`), Looks pressed, and Your
+ * picture of the dressed fuzzball, Picture pressed with Less motion on:
+ * each card whole in the window, scrolling inside itself where what it
+ * holds runs taller.
  *
  * It prints what is wrong and fails, or says the layout holds.
  */
@@ -55,6 +59,7 @@ import {
   whenAllSettle,
 } from "@fz/dev/layout";
 import {
+  ALBUM_FULL,
   AT_FRONT_DOOR,
   AT_HOUSE,
   BEANIE_ON,
@@ -103,6 +108,25 @@ export const LAYOUT_SHAPES = shapesAt(RATIO, [
 ]);
 
 /**
+ * The shapes Looks and Your picture are checked at, a desk's, a phone's
+ * height and the least height a phone on its side leaves, where even Your
+ * picture scrolls inside itself; every check of the other passes holds
+ * there too. A name `@fz/dev/layout` no longer has fails the check as it
+ * loads, rather than checking at fewer shapes.
+ *
+ * @type {readonly Shape[]}
+ */
+const CARD_SHAPES = ["roomy", "phone portrait", "small phone landscape"].map(
+  (name) => {
+    const shape = LAYOUT_SHAPES.find((each) => each.name === name);
+    if (shape === undefined) {
+      throw new Error(`The layout check has no shape named ${name}.`);
+    }
+    return shape;
+  },
+);
+
+/**
  * The turns the dressing room is checked through, at the shapes' pixel
  * ratio.
  *
@@ -148,6 +172,18 @@ const FRONT_DOOR_OPEN = "app-front-door dialog[open]";
 /** Matches a request's result once Done has raised it, its stars lit and its gift off the loom. */
 const RESULT_SHOWN = "app-visit-result-sheet dialog[open] .gift-name";
 
+/** Matches the top panel's Looks, the dressing room's one secondary button. */
+const LOOKS_BUTTON = "app-panel .actions .fz-button-secondary";
+
+/** Matches the top panel's Picture, its main button. */
+const PICTURE_BUTTON = "app-panel .actions .fz-button-primary";
+
+/** Matches Looks once its chunk has loaded and it has opened, the picture of the 24th look kept, after Keep this look, drawn. */
+const LOOKS_SHOWN = "app-looks dialog[open] li:nth-child(25) img";
+
+/** Matches Your picture once it has opened, its print showing the picture painted, which takes the room of its square before it loads. */
+const PICTURE_SHOWN = "app-your-picture dialog[open] .print img";
+
 /**
  * The settings, Less motion on, as storage keeps them for the check of a
  * request's result.
@@ -175,12 +211,14 @@ const LESS_MOTION = {
  * place's tile not whole on it or its name cut short; Done off the top
  * panel; a visit's sheet out of the window; the front door's card out of
  * the window, or a visit's tile on it past it either side, or under 24 CSS
- * px across or 44 down; a button shown under 44 CSS px across or down, a
- * swatch and a spot's among them, but a page's dot and a visit's tile; a
- * tile under the least the window's shape asks; a tab under 52 CSS px tall
- * or its word cut short; a corner of the stage the scene drew square; and
- * the fuzzball's button off the fuzzball the scene drew. It runs in the
- * page, so it uses nothing from this module.
+ * px across or 44 down; Looks or Your picture, where one is open, out of
+ * the window, or holding more than it shows without scrolling; a button
+ * shown under 44 CSS px across or down, a swatch and a spot's among them,
+ * but a page's dot and a visit's tile; a tile under the least the
+ * window's shape asks; a tab under 52 CSS px tall or its word cut short; a
+ * corner of the stage the scene drew square; and the fuzzball's button off
+ * the fuzzball the scene drew. It runs in the page, so it uses nothing
+ * from this module.
  *
  * @returns {string[]}
  */
@@ -441,6 +479,32 @@ export function inspectPage() {
     }
   }
 
+  // Looks and Your picture, where one is open: whole in the window, and
+  // where what they hold runs taller than they stand, scrolling inside
+  // themselves, never the page.
+  /** @type {[name: string, selector: string][]} */
+  const cards = [
+    ["Looks", "app-looks dialog[open] .card"],
+    ["Your picture", "app-your-picture dialog[open] .card"],
+  ];
+  for (const [name, selector] of cards) {
+    for (const [card, at] of shown(selector)) {
+      if (!inside(at, new DOMRect(0, 0, innerWidth, innerHeight))) {
+        problems.push(`${name}, ${said(at)}, runs out of the window.`);
+      }
+      const { overflowY } = getComputedStyle(card);
+      if (
+        card.scrollHeight > card.clientHeight &&
+        overflowY !== "auto" &&
+        overflowY !== "scroll"
+      ) {
+        problems.push(
+          `${name} holds ${card.scrollHeight} CSS px in ${card.clientHeight}, and doesn't scroll inside itself.`,
+        );
+      }
+    }
+  }
+
   // A finger's sizes: every button, a swatch among them, but a page's
   // dots, as the arrows either side of them turn the pages, and the front
   // door's tiles, checked above; and the tiles and the tabs.
@@ -681,8 +745,10 @@ function namedFor(problems, pass) {
  * Checks the layout at each shape and turn as a new player's game begins,
  * and beside them again over the dressed fuzzball kept, in the parlor, at
  * the house card, with a request in play, at its result, at the front
- * door and with a guest in its room, and returns what is wrong, each later
- * pass's shapes named for it.
+ * door and with a guest in its room; and at a desk's height, a phone's
+ * and a phone's on its side at Looks with 24 looks kept and at Your
+ * picture; and returns what is wrong, each later pass's shapes named for
+ * it.
  * It keeps the game first, so one that can't be kept fails the check
  * before Chrome opens a page.
  *
@@ -699,6 +765,10 @@ async function checkEach(devtools, url) {
   const beanieOn = { ...storedGame(keep, BEANIE_ON), ...LESS_MOTION };
   const atFrontDoor = storedGame(keep, AT_FRONT_DOOR);
   const inGuest = storedGame(keep, IN_GUEST);
+  const albumFull = storedGame(keep, ALBUM_FULL);
+  // Less motion, so no frame of the flash is left on the stage as the
+  // inspection reads it in a Chrome whose frames come slowly.
+  const pictured = { ...dressed, ...LESS_MOTION };
   /**
    * Returns the check of a page that takes up what storage keeps.
    *
@@ -736,36 +806,67 @@ async function checkEach(devtools, url) {
     ).flat();
   /** What the page shows once a visit in play is said on the top panel, with Done, and the stage has drawn. */
   const visitShown = `body:has(${PHASER_CANVAS_READY}):has(app-panel .side .fz-button)`;
-  const [begun, kept, room, house, request, result, door, guest] =
-    await whenAllSettle([
-      everywhere(takingUp({}, hats)),
-      everywhere(takingUp(dressed, { tab: "Clingers", swatches: true })),
-      everywhere(takingUp(inParlor, { tab: "Furniture", swatches: true })),
-      everywhere(
-        takingUp(
-          atHouse,
-          hats,
-          `body:has(${PHASER_CANVAS_READY}):has(${HOUSE_CARD_OPEN} .place)`,
-        ),
+  const clingers = { tab: "Clingers", swatches: true };
+  const [
+    begun,
+    kept,
+    room,
+    house,
+    request,
+    result,
+    door,
+    guest,
+    looks,
+    picture,
+  ] = await whenAllSettle([
+    everywhere(takingUp({}, hats)),
+    everywhere(takingUp(dressed, clingers)),
+    everywhere(takingUp(inParlor, { tab: "Furniture", swatches: true })),
+    everywhere(
+      takingUp(
+        atHouse,
+        hats,
+        `body:has(${PHASER_CANVAS_READY}):has(${HOUSE_CARD_OPEN} .place)`,
       ),
-      everywhere(takingUp(inRequest, hats, visitShown)),
-      everywhere(
-        takingUp(
-          beanieOn,
-          hats,
-          `body:has(${PHASER_CANVAS_READY}):has(${RESULT_SHOWN})`,
-          { button: "app-panel .side .fz-button", once: PHASER_CANVAS_READY },
-        ),
+    ),
+    everywhere(takingUp(inRequest, hats, visitShown)),
+    everywhere(
+      takingUp(
+        beanieOn,
+        hats,
+        `body:has(${PHASER_CANVAS_READY}):has(${RESULT_SHOWN})`,
+        { button: "app-panel .side .fz-button", once: PHASER_CANVAS_READY },
       ),
-      everywhere(
-        takingUp(
-          atFrontDoor,
-          hats,
-          `body:has(${PHASER_CANVAS_READY}):has(${FRONT_DOOR_OPEN} .visit)`,
-        ),
+    ),
+    everywhere(
+      takingUp(
+        atFrontDoor,
+        hats,
+        `body:has(${PHASER_CANVAS_READY}):has(${FRONT_DOOR_OPEN} .visit)`,
       ),
-      everywhere(takingUp(inGuest, { tab: "Rug", swatches: true }, visitShown)),
-    ]);
+    ),
+    everywhere(takingUp(inGuest, { tab: "Rug", swatches: true }, visitShown)),
+    checkShapes(
+      devtools,
+      takingUp(
+        albumFull,
+        hats,
+        `body:has(${PHASER_CANVAS_READY}):has(${LOOKS_SHOWN})`,
+        { button: LOOKS_BUTTON, once: PHASER_CANVAS_READY },
+      ),
+      CARD_SHAPES,
+    ),
+    checkShapes(
+      devtools,
+      takingUp(
+        pictured,
+        clingers,
+        `body:has(${PHASER_CANVAS_READY}):has(${PICTURE_SHOWN})`,
+        { button: PICTURE_BUTTON, once: PHASER_CANVAS_READY },
+      ),
+      CARD_SHAPES,
+    ),
+  ]);
   return [
     ...begun,
     ...namedFor(kept, "dressed"),
@@ -775,6 +876,8 @@ async function checkEach(devtools, url) {
     ...namedFor(result, "at the request's result"),
     ...namedFor(door, "at the front door"),
     ...namedFor(guest, "with a guest in its room"),
+    ...namedFor(looks, "at Looks, 24 kept"),
+    ...namedFor(picture, "at Your picture"),
   ];
 }
 
@@ -782,7 +885,9 @@ async function checkEach(devtools, url) {
  * What checks the layout: the stage, the fuzzball's button and the
  * shelves at each shape and turn, as a new player's game begins, over a
  * dressed fuzzball kept, in the parlor, at the house card, with a request
- * in play, at its result, at the front door and with a guest in its room.
+ * in play, at its result, at the front door and with a guest in its room;
+ * and at a desk's height, a phone's and a phone's on its side, at Looks
+ * with 24 looks kept and at Your picture.
  *
  * @type {LayoutScript}
  */
@@ -790,7 +895,7 @@ const LAYOUT_SCRIPT = {
   game: "Liana's House of Loom",
   root: ROOT,
   check: checkEach,
-  holds: `at each shape and turn, as a game begins, dressed, in the parlor, at the house card, with a request in play, at its result, at the front door and with a guest in its room: ${[...LAYOUT_SHAPES, ...LAYOUT_TURNS].map(({ name }) => name).join(", ")}`,
+  holds: `at each shape and turn, as a game begins, dressed, in the parlor, at the house card, with a request in play, at its result, at the front door and with a guest in its room: ${[...LAYOUT_SHAPES, ...LAYOUT_TURNS].map(({ name }) => name).join(", ")}; and at Looks with 24 kept and at Your picture: ${CARD_SHAPES.map(({ name }) => name).join(", ")}`,
 };
 
 /**
