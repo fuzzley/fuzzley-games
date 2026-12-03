@@ -14,7 +14,7 @@ const NOTHING_SHOWN = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>',
 )}`;
 
-/** Describes how the album's pictures are drawn: a look's, as an image's address, or null while the house's drawings it needs load, and those drawn so far, by the look each shows. */
+/** Describes how the album's pictures are drawn: a look's, as an image's address, or null while the house's drawings it needs load, and those drawn so far of the looks the album keeps, by the look each shows. */
 interface Drawing {
   readonly draw: (look: Look) => string | null;
   readonly drawn: Map<Look, string>;
@@ -79,7 +79,9 @@ export class LooksComponent {
   protected readonly looks = computed<readonly AlbumLook[]>(() => {
     if (!this.open()) return [];
     const drawing = this.drawing();
-    return this.album().map((look) => ({
+    const album = this.album();
+    if (drawing !== null) forgetDeleted(drawing.drawn, album);
+    return album.map((look) => ({
       picture: drawing === null ? NOTHING_SHOWN : this.pictureOf(look, drawing),
       words: lookWords(look),
     }));
@@ -112,5 +114,12 @@ export class LooksComponent {
     }
     drawn.set(look, picture);
     return picture;
+  }
+}
+
+/** Lets go of the pictures drawn of looks the album keeps no more, so a look deleted holds on to no picture. */
+function forgetDeleted(drawn: Map<Look, string>, album: readonly Look[]): void {
+  for (const look of drawn.keys()) {
+    if (!album.includes(look)) drawn.delete(look);
   }
 }

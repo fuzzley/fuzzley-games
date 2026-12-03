@@ -149,6 +149,23 @@ describe("LooksComponent", () => {
     expect(pictures()[0]?.getAttribute("src")).toBe(pictureOf(CROWN));
   });
 
+  it("lets go of a look's picture as it is deleted, so it is drawn anew should it be kept again", async () => {
+    const { game, settle } = await renderLooks({ ...KEPT, album: [BEANIE] });
+    game.play({ kind: "keep" });
+    await settle();
+    game.play({ kind: "deleteKept", at: 1 });
+    await settle();
+    const drawn = vi.spyOn(VIEW_KIT, "lookImageOf");
+    onTestFinished(() => {
+      drawn.mockRestore();
+    });
+
+    game.play({ kind: "keep" });
+    await settle();
+
+    expect(drawn.mock.calls.map(([look]) => look)).toEqual([SPECS]);
+  });
+
   it("draws nothing while Looks is shut", async () => {
     const { page, settle } = await renderLooks();
 
