@@ -1,13 +1,14 @@
 # Liana's House of Loom
 
 Dress a fuzzball, decorate its house, and grant every visitor's 3 wishes.
+Play it at https://fuzzley.games/play/house-of-loom/. It is still being
+built, so it may change.
 
-Liana's House of Loom is still being built. It is an
-[Angular](https://angular.dev/) app on the Fuzzley Games shared libraries
-(`frontend/lib/`), its stage to be drawn by [Phaser](https://phaser.io/)
-through `@fz/phaser`, built with [Vite](https://vite.dev/) and tested with
-[Vitest](https://vitest.dev/). Its rules, look and sound are designed in
-`docs/fuzz-dress-up/`.
+It is an [Angular](https://angular.dev/) app on the Fuzzley Games shared
+libraries (`frontend/lib/`). [Phaser](https://phaser.io/) draws its stage,
+through `@fz/phaser`. It is built with [Vite](https://vite.dev/) and tested
+with [Vitest](https://vitest.dev/). Its rules, look and sound are designed
+in `docs/fuzz-dress-up/`.
 
 ## Development
 

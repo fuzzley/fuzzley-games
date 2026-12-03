@@ -173,7 +173,7 @@ export class StageComponent {
       style: box && cssRectStyle(box),
       hint:
         shown === null
-          ? "Hold to build static. Press Enter to change the static."
+          ? "Hold it, or press Enter, to charge its fur."
           : decorWords(shown.room, shown.decor),
     };
   });

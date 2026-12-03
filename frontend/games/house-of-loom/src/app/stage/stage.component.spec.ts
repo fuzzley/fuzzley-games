@@ -381,11 +381,11 @@ describe("StageComponent", () => {
       ).toMatchObject({ width: "48px", height: "48px" });
     });
 
-    it("describes the fuzzball by how its static is built in the dressing room", async () => {
+    it("describes the fuzzball by how its fur is charged in the dressing room, as the design's mock does", async () => {
       await renderStage();
 
       expect(fuzzball()).toHaveAccessibleDescription(
-        "Hold to build static. Press Enter to change the static.",
+        "Hold it, or press Enter, to charge its fur.",
       );
     });
 
