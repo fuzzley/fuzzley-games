@@ -1,9 +1,9 @@
 import { Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
+import { svgCssImageOf } from "@fz/phaser/shapes";
 import { resize, watchResizes } from "@fz/phaser/testing";
 import { render, screen } from "@testing-library/angular";
 import { DROP, TUCK, trimShape, waveShape } from "../../view/art/felt";
-import { cssImageOf } from "../play/image_of";
 import { ViewKitService } from "../play/view_kit.service";
 import { LOAD_VIEW_KIT } from "../tokens";
 import { FeltPatchDirective } from "./felt_patch.directive";
@@ -61,8 +61,8 @@ describe("FeltPatchDirective", () => {
     await layOut(300, 124);
 
     expect([own(patch, "--felt-trim"), own(patch, "--felt-wave")]).toEqual([
-      cssImageOf(trimShape(300, CORNER)),
-      cssImageOf(waveShape(300, 124, CORNER)),
+      svgCssImageOf(trimShape(300, CORNER)),
+      svgCssImageOf(waveShape(300, 124, CORNER)),
     ]);
   });
 
@@ -73,7 +73,7 @@ describe("FeltPatchDirective", () => {
     await layOut(308, 600);
 
     expect(own(patch, "--felt-wave")).toBe(
-      cssImageOf(waveShape(308, 600, CORNER)),
+      svgCssImageOf(waveShape(308, 600, CORNER)),
     );
   });
 

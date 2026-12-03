@@ -17,7 +17,7 @@ import {
   polygon,
   rect,
   stroke,
-  svgOf,
+  svgImageOf,
 } from "@fz/phaser/shapes";
 import {
   ROCK_KIND_IDS,
@@ -594,7 +594,6 @@ export function rockPictures(
         color: inLight(command.color, litBy(facing, 0, palette.rockLight)),
       }),
     );
-    const svg = svgOf(centered(rockFrame(rock), lit));
-    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+    return svgImageOf(centered(rockFrame(rock), lit));
   });
 }

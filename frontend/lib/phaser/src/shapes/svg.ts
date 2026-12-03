@@ -46,7 +46,7 @@ export interface Painting {
  * Its size is in the commands' own pixels, which a page reads as CSS
  * pixels, so a drawing in device pixels is shown at its size over the pixel
  * ratio; and its colors are written `#rrggbb`, so it goes into a `data:` URL
- * through `encodeURIComponent()`. Its numbers are written to a thousandth
+ * through `encodeURIComponent()`, as {@link svgImageOf} writes it. Its numbers are written to a thousandth
  * of a pixel.
  */
 export function svgOf({ width, height, commands }: Painting): string {
@@ -62,6 +62,16 @@ export function svgOf({ width, height, commands }: Painting): string {
     shapes +
     "</svg>"
   );
+}
+
+/** Returns a painting as an image's address, `svgOf()` written into a `data:` URL, as an `<img>`'s `src` takes it. */
+export function svgImageOf(painting: Painting): string {
+  return `data:image/svg+xml,${encodeURIComponent(svgOf(painting))}`;
+}
+
+/** Returns a painting as a CSS image, `url()` of {@link svgImageOf}, as a mask or a background takes it. */
+export function svgCssImageOf(painting: Painting): string {
+  return `url("${svgImageOf(painting)}")`;
 }
 
 /** Holds what a document's `<defs>` gather as its commands are written: each wash's gradient and each group's clip, in turn. */

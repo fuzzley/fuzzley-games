@@ -8,6 +8,7 @@
 // elsewhere, so only a chunk of its own carries the moments' and the art's
 // code, as the art's module is the shelf's pictures' and the scene's.
 
+import { svgCssImageOf, svgImageOf } from "@fz/phaser/shapes";
 import type { ColorMode } from "@fz/style/themes";
 import {
   DROP,
@@ -45,12 +46,11 @@ import { roomTileKey, roomTilePicture } from "../../view/house/room_tiles";
 import { PICTURE_SIDE, yourPicture } from "../../view/stage/picture";
 import { tileKey, tilePicture } from "../../view/tiles/tile_pictures";
 import { takesDrop } from "../../view/drag/drop";
-import { cssImageOf, imageOf } from "./image_of";
 
 /** Liana's mark in each mode as an image's address, written once, as the bar shows it. */
 const LIANA_MARKS = {
-  dark: imageOf(LIANA_PICTURES.dark.mark),
-  light: imageOf(LIANA_PICTURES.light.mark),
+  dark: svgImageOf(LIANA_PICTURES.dark.mark),
+  light: svgImageOf(LIANA_PICTURES.light.mark),
 } as const satisfies Readonly<Record<ColorMode, string>>;
 
 /**
@@ -60,10 +60,10 @@ const LIANA_MARKS = {
  */
 const FELT_MASKS = {
   trim: (width: number, corner: number): string =>
-    cssImageOf(trimShape(width, corner)),
+    svgCssImageOf(trimShape(width, corner)),
   wave: (width: number, height: number, corner: number): string =>
-    cssImageOf(waveShape(width, height, corner)),
-  weave: cssImageOf(weaveShape()),
+    svgCssImageOf(waveShape(width, height, corner)),
+  weave: svgCssImageOf(weaveShape()),
   drop: DROP,
   tuck: TUCK,
 } as const;
@@ -71,7 +71,7 @@ const FELT_MASKS = {
 /** Returns a tile's picture as an image's address, `svgOf()` of the view's drawing, or null for a room's while the house's drawings load. */
 function tileImageOf(...drawn: Parameters<typeof tilePicture>): string | null {
   const picture = tilePicture(...drawn);
-  return picture === null ? null : imageOf(picture);
+  return picture === null ? null : svgImageOf(picture);
 }
 
 /**
@@ -85,12 +85,12 @@ function lookImageOf(
   ...drawn: Parameters<typeof dressedPicture>
 ): string | null {
   const picture = dressedPicture(...drawn);
-  return picture === null ? null : imageOf(picture);
+  return picture === null ? null : svgImageOf(picture);
 }
 
 /** Returns a room thing's tile's picture as an image's address, `svgOf()` of the view's drawing. */
 function roomTileImageOf(...drawn: Parameters<typeof roomTilePicture>): string {
-  return imageOf(roomTilePicture(...drawn));
+  return svgImageOf(roomTilePicture(...drawn));
 }
 
 /**
@@ -108,12 +108,13 @@ const HOUSE_CARD = {
   rounding: TILE_ROUNDING,
   nameReach: NAME_REACH,
   mat: MAT_ON_DOOR,
-  cutaway: (palette: ArtPalette): string => cssImageOf(cutawayPicture(palette)),
+  cutaway: (palette: ArtPalette): string =>
+    svgCssImageOf(cutawayPicture(palette)),
   room: (...drawn: Parameters<typeof roomPicture>): string =>
-    imageOf(roomPicture(...drawn)),
+    svgImageOf(roomPicture(...drawn)),
   dressed: lookImageOf,
-  door: (palette: ArtPalette): string => imageOf(doorPicture(palette)),
-  liana: (mode: ColorMode): string => imageOf(LIANA_PICTURES[mode].glad),
+  door: (palette: ArtPalette): string => svgImageOf(doorPicture(palette)),
+  liana: (mode: ColorMode): string => svgImageOf(LIANA_PICTURES[mode].glad),
   thread: houseThread,
 } as const;
 

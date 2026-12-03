@@ -1,4 +1,4 @@
-import { svgOf } from "@fz/phaser/shapes";
+import { svgCssImageOf } from "@fz/phaser/shapes";
 import type { Place } from "../../rules/levels/levels";
 import type { FieldMetrics } from "../field/field_metrics";
 import { PLACE_ART, type PlaceInks, placeInks, placeTile } from "./places";
@@ -39,7 +39,7 @@ export function backdropStyle(
   const tile = placeTile(place, metrics, MASK_INKS);
   const { x, y } = metrics.css;
   return {
-    "--place-tile": `url("data:image/svg+xml,${encodeURIComponent(svgOf(tile))}")`,
+    "--place-tile": svgCssImageOf(tile),
     "--place-size": `${String(tile.width / metrics.pixelRatio)}px`,
     "--place-at": `${String(x)}px ${String(y)}px`,
     "--place-wash": PLACE_ART[place].page,

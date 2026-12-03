@@ -64,7 +64,13 @@ export {
   wash,
   widthOf,
 } from "./shapes";
-export { type Drawing, type Painting, svgOf } from "./svg";
+export {
+  type Drawing,
+  type Painting,
+  svgCssImageOf,
+  svgImageOf,
+  svgOf,
+} from "./svg";
 export { discIn, dotIn, rimIn, symbolLineStyle } from "./symbols";
 export {
   bounded,

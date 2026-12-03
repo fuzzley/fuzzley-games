@@ -1,4 +1,5 @@
 import { TestBed } from "@angular/core/testing";
+import { svgImageOf } from "@fz/phaser/shapes";
 import { paintRoles } from "@fz/style/testing";
 import type { RoomThingId } from "../../rules/catalog/room_things";
 import type { Game } from "../../rules/game/game";
@@ -9,7 +10,6 @@ import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import type { ArtPalette } from "../../view/art/art_palette";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { tilePicture } from "../../view/tiles/tile_pictures";
-import { imageOf } from "../play/image_of";
 import { GameService } from "../play/game.service";
 import { StagePaletteService } from "../play/stage_palette.service";
 import { VIEW_KIT } from "../play/view_kit";
@@ -73,7 +73,7 @@ describe("TilePicturesService", () => {
       palette(),
       undefined,
     );
-    expect(shown).toBe(drawn && imageOf(drawn));
+    expect(shown).toBe(drawn && svgImageOf(drawn));
   });
 
   it("keeps a picture once made, for the next time its page shows", async () => {

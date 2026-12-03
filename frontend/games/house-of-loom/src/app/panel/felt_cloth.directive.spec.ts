@@ -1,8 +1,8 @@
 import { Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
+import { svgCssImageOf } from "@fz/phaser/shapes";
 import { render, screen } from "@testing-library/angular";
 import { weaveShape } from "../../view/art/felt";
-import { cssImageOf } from "../play/image_of";
 import { ViewKitService } from "../play/view_kit.service";
 import { LOAD_VIEW_KIT } from "../tokens";
 import { FeltClothDirective } from "./felt_cloth.directive";
@@ -38,7 +38,7 @@ describe("FeltClothDirective", () => {
     expect([
       cloth.style.getPropertyValue("--felt-weave"),
       cloth.classList.contains("felt-woven"),
-    ]).toEqual([cssImageOf(weaveShape()), true]);
+    ]).toEqual([svgCssImageOf(weaveShape()), true]);
   });
 
   it("prints no weave while the view's parts load", async () => {

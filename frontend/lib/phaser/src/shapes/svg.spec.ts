@@ -13,7 +13,7 @@ import {
   roundRect,
   wash,
 } from "./shapes";
-import { type Painting, svgOf } from "./svg";
+import { type Painting, svgCssImageOf, svgImageOf, svgOf } from "./svg";
 
 /** Returns a drawing written as SVG, read back by the browser's parser. */
 function parsed(drawing: Painting): SVGSVGElement {
@@ -640,5 +640,28 @@ describe("svgOf's groups", () => {
       clipped: ["url(#clip-0)", "url(#clip-1)", "url(#clip-2)"],
       outer: ["defs", "ellipse", "g", "g"],
     });
+  });
+});
+
+/** A painting of one small square, filled. */
+const SQUARE = drawingOf(
+  rect({ x: 0, y: 0, width: 4, height: 4 }, { color: 0x112233 }),
+);
+
+describe("svgImageOf", () => {
+  it("writes a painting's SVG into an image's address", () => {
+    const address = svgImageOf(SQUARE);
+
+    expect(address).toBe(
+      `data:image/svg+xml,${encodeURIComponent(svgOf(SQUARE))}`,
+    );
+  });
+});
+
+describe("svgCssImageOf", () => {
+  it("writes a painting's address as a CSS image", () => {
+    const image = svgCssImageOf(SQUARE);
+
+    expect(image).toBe(`url("${svgImageOf(SQUARE)}")`);
   });
 });

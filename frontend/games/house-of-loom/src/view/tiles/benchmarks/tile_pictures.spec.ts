@@ -4,7 +4,7 @@ import {
   quantile,
   sortedTimes,
 } from "@fz/core/testing";
-import { svgOf } from "@fz/phaser/shapes";
+import { svgImageOf } from "@fz/phaser/shapes";
 import { BACKDROP_IDS } from "../../../rules/catalog/backdrops";
 import { CHARGE_LEVELS } from "../../../rules/catalog/charges";
 import { CUT_IDS } from "../../../rules/catalog/cuts";
@@ -82,7 +82,7 @@ function timesOf(page: readonly TileTap[]): readonly number[] {
       const before = performance.now();
       for (const tile of shown) {
         const picture = tilePicture(tile, SETTING, palette, ROOM_ART);
-        if (picture !== null) encodeURIComponent(svgOf(picture));
+        if (picture !== null) svgImageOf(picture);
       }
       if (round > 0) times.push(performance.now() - before);
     }

@@ -89,7 +89,8 @@ without knowing of it, changes its line in the same change, as
   (`bandAlong()`), a brick's pips (`diePips()`,
   `pipRow()`) and a symbol's dots and rims (`dotIn()`, `discIn()`,
   `rimIn()`). `svgOf()` writes a drawing as an SVG document, so a page shows
-  what a scene bakes, as an image or a CSS mask. A wash (`wash()`), an
+  what a scene bakes, as an image or a CSS mask: `svgImageOf()` writes it
+  as an image's address, `svgCssImageOf()` as a CSS image. A wash (`wash()`), an
   ellipse filled with a radial gradient, is a `PaintCommand` and no
   `DrawCommand`, since a `Graphics` draws no gradient: only `svgOf()`,
   `paint` and `scene`'s `paintTexture()` take one. So are a path
