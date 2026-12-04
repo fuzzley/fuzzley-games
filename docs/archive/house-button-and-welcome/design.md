@@ -3,7 +3,7 @@
 A design, built the same day: [As built](#as-built) says where the build
 differs. It changes two things in Liana's House of Loom as it is on the
 site, whose own design is
-[`docs/archive/fuzz-dress-up/design.md`](../archive/fuzz-dress-up/design.md):
+[`docs/archive/fuzz-dress-up/design.md`](../fuzz-dress-up/design.md):
 
 - **House moves into the game.** The button that opens the house card, where
   a player picks a room, leaves the bar and sits on the stage, with an icon
@@ -416,11 +416,11 @@ From the repository's root, with `frontend/`'s packages installed:
 
 ```sh
 # Every picture, or only the ones named
-node docs/house-button-and-welcome/mocks/make-mocks.mjs
-node docs/house-button-and-welcome/mocks/make-mocks.mjs icons welcome-a-card
+node docs/archive/house-button-and-welcome/mocks/make-mocks.mjs
+node docs/archive/house-button-and-welcome/mocks/make-mocks.mjs icons welcome-a-card
 
 # A picture as the one line of code a Claude Docs widget is made from
-node docs/house-button-and-welcome/mocks/make-mocks.mjs --widget icons
+node docs/archive/house-button-and-welcome/mocks/make-mocks.mjs --widget icons
 ```
 
 Each picture is one module in `mocks/widgets/`, written as the JSX such a

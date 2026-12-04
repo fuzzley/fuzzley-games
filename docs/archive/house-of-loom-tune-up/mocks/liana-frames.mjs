@@ -4,16 +4,16 @@
  * rest with her eyes open, blinking, and each frame of a wobble, gentle and
  * lively, from the design's own drawing of her.
  *
- *   node docs/house-of-loom-tune-up/mocks/liana-frames.mjs > frames.json
+ *   node docs/archive/house-of-loom-tune-up/mocks/liana-frames.mjs > frames.json
  *
  * It prints one JSON object: `rest` and `blink`, each an SVG, and `gentle`
  * and `lively`, each a list of SVGs, one a frame at `FPS`.
  */
-import { svg } from "../../archive/fuzz-dress-up/art/kit.mjs";
-import { lianaMark } from "../../archive/fuzz-dress-up/art/liana.mjs";
-import { PALETTES } from "../../archive/fuzz-dress-up/art/palette.mjs";
+import { svg } from "../../fuzz-dress-up/art/kit.mjs";
+import { lianaMark } from "../../fuzz-dress-up/art/liana.mjs";
+import { PALETTES } from "../../fuzz-dress-up/art/palette.mjs";
 
-/** @import { LianaPose } from "../../archive/fuzz-dress-up/art/liana.mjs" */
+/** @import { LianaPose } from "../../fuzz-dress-up/art/liana.mjs" */
 
 /** How many frames a second a wobble is drawn at. */
 export const FPS = 30;

@@ -182,7 +182,7 @@ owner answered them the same day.
 | How much decoration                                | Some                                                                                                             | Decision 48, [Decoration](#decoration)       |
 
 On 2026-12-04 the owner changed 2 rules of the built game and the look of
-its house card, as [the tune-up](../../house-of-loom-tune-up/design.md) records.
+its house card, as [the tune-up](../house-of-loom-tune-up/design.md) records.
 
 | Was asked                                  | Decided                                                                        | Now in                                                           |
 | ------------------------------------------ | ------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
@@ -305,7 +305,7 @@ chose. 49 to 52 are the owner's answers to what was still open.
 40. **House is on the stage's fourth corner, and the bar has no button for
     getting about.** House began in the bar, and moved to the stage with an
     icon of its own on 2026-12-03, as
-    [House in the game](../../house-button-and-welcome/design.md) designs it.
+    [House in the game](../house-button-and-welcome/design.md) designs it.
     The front door is on the house card, 2 taps from anywhere. Next request
     and Next guest keep a run going without it.
 41. **No music in the first build.** The draft loop stays in `sound/` as a
@@ -335,7 +335,7 @@ chose. 49 to 52 are the owner's answers to what was still open.
     house card, and on the corner of a gift. She is not on the stage or in
     a room, where the fuzzball is yours or a visitor's. The welcome came on
     2026-12-03, as
-    [Liana's welcome](../../house-button-and-welcome/design.md#lianas-welcome)
+    [Liana's welcome](../house-button-and-welcome/design.md#lianas-welcome)
     designs it.
 50. **A visitor's thanks shows whenever all 3 wishes are granted.** The
     line is said over the gift, so the result shows the gift each time:

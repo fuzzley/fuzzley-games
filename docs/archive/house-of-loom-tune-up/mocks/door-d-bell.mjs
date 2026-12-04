@@ -4,7 +4,7 @@
  * fast every few seconds as if it rang, for the owner's mock of option D: a
  * ring of its own color round the tile and the bell ringing.
  *
- *   node docs/house-of-loom-tune-up/mocks/door-d-bell.mjs > door-d-bell.svg
+ *   node docs/archive/house-of-loom-tune-up/mocks/door-d-bell.mjs > door-d-bell.svg
  *
  * The door is the house card's own drawing, copied from the game in light
  * felt; the bell, its hook and its clapper turn about the hook's top, each

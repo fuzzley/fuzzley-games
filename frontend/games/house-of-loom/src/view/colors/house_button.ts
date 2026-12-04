@@ -1,5 +1,5 @@
 // The colors House is drawn in, the stage's corner button that opens the
-// house card, as docs/house-button-and-welcome/design.md gives them:
+// house card, as docs/archive/house-button-and-welcome/design.md gives them:
 // Liana's berry, which no other button wears, its padded edge her berry's
 // shade, and its icon white.
 

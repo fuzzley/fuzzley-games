@@ -2,8 +2,8 @@
 /**
  * Draws this design's mocks from the modules in `widgets/`.
  *
- *   node docs/house-button-and-welcome/mocks/make-mocks.mjs [name…]
- *   node docs/house-button-and-welcome/mocks/make-mocks.mjs --widget [name…]
+ *   node docs/archive/house-button-and-welcome/mocks/make-mocks.mjs [name…]
+ *   node docs/archive/house-button-and-welcome/mocks/make-mocks.mjs --widget [name…]
  *
  * Each module is one picture, written as the JSX a Claude Docs widget takes,
  * so the same code draws the mock in the owner's doc and here. A module
@@ -19,7 +19,9 @@ import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 
-const require = createRequire(new URL("../../../frontend/", import.meta.url));
+const require = createRequire(
+  new URL("../../../../frontend/", import.meta.url),
+);
 /** @type {typeof import("esbuild")} */
 const esbuild = require("esbuild");
 /** @type {typeof import("sharp")} */
