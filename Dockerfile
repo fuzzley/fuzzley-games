@@ -3,7 +3,7 @@
 # Both base images are pinned by version and digest, so a rebuild of the same
 # commit gets the same image; Dependabot proposes the updates. The Node major
 # version here matches .node-version, which verify.yml checks.
-FROM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS build
+FROM node:26.14.0-alpine3.24@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS build
 
 ARG COMMIT_SHA
 ARG GITHUB_SHA
@@ -24,7 +24,7 @@ RUN npm install -g corepack@0.36.0 && corepack enable && yarn install --immutabl
 RUN yarn build
 
 # Stage 2: Serve the application using Nginx
-FROM nginx:1.31.9-alpine3.24@sha256:fb4658584bd9a916ffb6f6e365f97c25cfdb2923801f551ea08356e695f14ff7
+FROM nginx:1.31.10-alpine3.24@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
 
 # Copy the build output to Nginx's default public directory
 COPY --from=build /app/frontend/site/dist /usr/share/nginx/html
