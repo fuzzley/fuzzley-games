@@ -309,7 +309,7 @@ export function liana(mode: ColorMode, pose: LianaPose = {}): Art {
 /**
  * Returns Liana small in a mode's colors, for a bar or a card: her whole
  * silhouette, braids and bows included, inside a square `half` from its
- * middle at (cx, cy) to each side, making a face.
+ * middle at (cx, cy) to each side, making a face, in a pose.
  */
 export function lianaMark(
   mode: ColorMode,
@@ -317,14 +317,15 @@ export function lianaMark(
   cy: number,
   half: number,
   face: Face = "rest",
+  pose: LianaPose = {},
 ): Art {
   return group(
     `translate(${pts(cx, cy)}) scale(${String(r1((half / MARK.half) * 1000) / 1000)}) translate(0 ${String(-MARK.y)})`,
-    figure(lianaInks(mode), { face }, SMALL),
+    figure(lianaInks(mode), { ...pose, face }, SMALL),
   );
 }
 
-/** Describes Liana's pictures: her whole, her mark, and her mark glad, as the house card greets the player with. */
+/** Describes Liana's pictures: her whole, her mark, and her mark glad, as a visit's result shows with its gift. */
 export interface LianaPictures {
   readonly whole: Painting;
   readonly mark: Painting;
@@ -379,3 +380,67 @@ export const LIANA_PICTURES = {
   dark: picturesIn("dark"),
   light: picturesIn("light"),
 } as const satisfies Readonly<Record<ColorMode, LianaPictures>>;
+
+/**
+ * How Liana moves on the house card, as the owner chose (the gentle
+ * wobble): how many frames a second her wobble is drawn at, how long it
+ * lasts, the most she leans and her braids swing, in degrees, and how far
+ * she squashes as it begins, as a share; how long she waits, at least and
+ * at most, before each blink and each wobble, how long a blink shuts her
+ * eyes, and how soon her first wobble comes as the card opens, in
+ * milliseconds.
+ */
+export const CARD_MOVES = {
+  wobble: {
+    fps: 30,
+    ms: 900,
+    tilt: 5,
+    sway: 9,
+    squash: 0.03,
+    everyMs: { least: 6000, most: 10_000 },
+    firstMs: 1200,
+  },
+  blink: { everyMs: { least: 3000, most: 6000 }, forMs: 150 },
+} as const;
+
+/** How far her picture on the house card reaches, a side as a share of her mark's, so a braid swung out isn't cut off. */
+export const CARD_REACH = 150 / 128;
+
+/**
+ * Returns her pose a share of the way through her wobble on the house
+ * card: she leans one way and the other, less each time, her braids
+ * swinging a beat behind her, and she squashes as it begins.
+ */
+export function wobblePose(t: number): LianaPose {
+  const { tilt, sway, squash } = CARD_MOVES.wobble;
+  const turns = 2.2 * 2 * Math.PI;
+  return {
+    tilt: tilt * Math.exp(-3.2 * t) * Math.sin(turns * t),
+    sway: sway * Math.exp(-2.6 * t) * Math.sin(turns * t - 0.9),
+    squash: 1 - squash * Math.exp(-5 * t) * Math.cos(turns * 2 * t),
+  };
+}
+
+/** Describes Liana's pictures on the house card: at rest with her eyes open, blinking, and each frame of her wobble, in turn. */
+export interface LianaOnCard {
+  readonly rest: Painting;
+  readonly blink: Painting;
+  readonly wobble: readonly Painting[];
+}
+
+/** Returns Liana's pictures on the house card in a mode, her mark in a box `CARD_REACH` as wide, about its middle. */
+export function lianaOnCard(mode: ColorMode): LianaOnCard {
+  const [x, y, half] = LIANA_VIEWS.mark;
+  const view: View = [x, y, half * CARD_REACH];
+  const frame = (face: Face, pose: LianaPose = {}): Painting =>
+    pictureOf(view, lianaMark(mode, x, y, half, face, pose));
+  const { fps, ms } = CARD_MOVES.wobble;
+  const last = Math.round((ms / 1000) * fps);
+  return {
+    rest: frame("rest"),
+    blink: frame("blink"),
+    wobble: Array.from({ length: last + 1 }, (_, i) =>
+      frame("rest", wobblePose(i / last)),
+    ),
+  };
+}

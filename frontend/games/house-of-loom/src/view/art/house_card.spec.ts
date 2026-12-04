@@ -3,7 +3,13 @@ import type { ColorMode } from "@fz/style/themes";
 import { designExport, isFunction } from "../../testing/design_files";
 import { designPalette } from "../../testing/design_palette";
 import { marksOf, portMarks } from "../../testing/design_svg";
-import { type CutawayPlace, cutaway, floorTops, frontDoor } from "./house_card";
+import {
+  type CutawayPlace,
+  cutaway,
+  doorParts,
+  floorTops,
+  frontDoor,
+} from "./house_card";
 import { ovalPath, roundBoxPath } from "./kit";
 
 /** Describes a mock of the design's that shows the house card: its screen, its palette's mode, and where the sketch lays the card's tiles on it. */
@@ -138,4 +144,25 @@ describe("frontDoor", () => {
       ).toEqual(["group", "path", "text"]);
     },
   );
+});
+
+describe("doorParts", () => {
+  it("parts the door whole, in the order the sketch draws it, into the door, the bell, its clapper and the mat", () => {
+    const palette = designPalette("light");
+    const { door, bell, clapper, mat } = doorParts(palette);
+
+    expect([...door, ...bell, ...clapper, ...mat]).toEqual(frontDoor(palette));
+  });
+
+  it("draws the bell as its hook and its body, and the clapper as a disc", () => {
+    const { bell, clapper } = doorParts(designPalette("light"));
+
+    expect({
+      bell: portMarks(bell).map((mark) => mark.split(" ")[0]),
+      clapper: portMarks(clapper).map((mark) => mark.split(" ")[0]),
+    }).toEqual({
+      bell: ["path", "path"],
+      clapper: ["disc"],
+    });
+  });
 });

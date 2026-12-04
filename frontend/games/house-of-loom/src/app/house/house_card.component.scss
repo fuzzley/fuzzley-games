@@ -1,3 +1,5 @@
+@use "sass:list";
+@use "sass:math";
 @use "../styles" as *;
 
 // How far the roof's eaves reach past the card's words and Close, as the
@@ -11,6 +13,29 @@ $eaves: 14px;
 $card-gutter: var(--fz-space-5);
 $beside-house: 212px;
 $beside-house-on-its-side: 64px;
+
+// How the front door's bell rings, as the owner chose: how long a ring and
+// the rest after it last, how long the bell shakes, how long it waits as
+// the card opens, each swing from rest in degrees, and how far its clapper
+// swings against it, and how far behind. Fixed when the game is built, the
+// keyframes are made from them here, where Liana's frames, which the view
+// draws, are the view's to time.
+$ring-every: 3.5s;
+$ring-for: 0.75s;
+$ring-after: 0.6s;
+$bell-swings:
+  0,
+  18,
+  -16,
+  14,
+  -12,
+  9,
+  -7,
+  4,
+  -2,
+  0;
+$clapper-swings: -0.6;
+$clapper-behind: 0.06s;
 
 // The card, a felt patch sewn in Liana's berry over the dimmed page: as
 // wide as the design's desk, narrower on a phone.
@@ -48,6 +73,9 @@ $beside-house-on-its-side: 64px;
   align-items: center;
 }
 
+// Liana's square, her picture reaching past it on every side
+// (`--liana-reach`, its side as a share of the square's, set by the card),
+// so a braid swung out isn't cut off.
 .liana {
   grid-row: 1 / 3;
   width: 60px;
@@ -55,8 +83,9 @@ $beside-house-on-its-side: 64px;
 
   > img {
     display: block;
-    width: 100%;
-    height: 100%;
+    width: calc(100% * var(--liana-reach, 1));
+    height: calc(100% * var(--liana-reach, 1));
+    margin: calc(50% * (1 - var(--liana-reach, 1)));
   }
 }
 
@@ -142,6 +171,17 @@ button.place .picture {
     #{padded-shadow()};
 }
 
+// The front door's picture, ringed in its bell's Gold (`--ring`, set by the
+// card), as the first place to play, with a hairline in its dark shade
+// outside it (`--ring-rim`), which tells it from a light palette's walls;
+// but where the player is there.
+.place.ringed .picture {
+  box-shadow:
+    0 0 0 3px var(--ring),
+    0 0 0 4px var(--ring-rim),
+    #{padded-shadow()};
+}
+
 .place[aria-current] {
   color: var(--fz-text);
 
@@ -171,6 +211,52 @@ button.place .picture {
   line-height: 1;
   white-space: nowrap;
 }
+
+// The door's bell, ringing now and then, laid over the door's picture as
+// the tile whole, and turning about its crown (`--bell-turns-at`, set by
+// the card), its clapper over its body, as the door's drawing lays them,
+// turning a beat behind it.
+.bell {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--bell-turns-at);
+  animation: bell-ring $ring-every linear $ring-after infinite;
+
+  > img {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  > .clapper {
+    transform-origin: var(--bell-turns-at);
+    animation: clapper-ring $ring-every linear ($ring-after + $clapper-behind)
+      infinite;
+  }
+}
+
+// Turns a part of the bell through each of its swings, scaled, over the
+// time it shakes, then holds it at rest for the rest of the ring.
+@mixin -ringing($name, $scale) {
+  $last: list.length($bell-swings) - 1;
+
+  @keyframes #{$name} {
+    @for $i from 0 through $last {
+      #{math.div($i, $last) * math.div($ring-for, $ring-every) * 100%} {
+        transform: rotate(#{list.nth($bell-swings, $i + 1) * $scale}deg);
+      }
+    }
+
+    100% {
+      transform: none;
+    }
+  }
+}
+
+@include -ringing(bell-ring, 1);
+@include -ringing(clapper-ring, $clapper-swings);
 
 // The stars a game has earned, on the door's mat.
 .mat {

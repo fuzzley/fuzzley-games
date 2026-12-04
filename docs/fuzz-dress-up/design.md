@@ -181,13 +181,15 @@ owner answered them the same day.
 | Which other later feature moves to the first build | None                                                                                                             | Decision 52                                  |
 | How much decoration                                | Some                                                                                                             | Decision 48, [Decoration](#decoration)       |
 
-On 2026-12-04 the owner changed 2 rules of the built game, along with its
-look, as [the tune-up](../house-of-loom-tune-up/design.md) records.
+On 2026-12-04 the owner changed 2 rules of the built game and the look of
+its house card, as [the tune-up](../house-of-loom-tune-up/design.md) records.
 
-| Was asked                                  | Decided                                                                        | Now in                                                     |
-| ------------------------------------------ | ------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| What a visit leaves when you go            | Nothing. Your look and your house come back as you left them                   | Decision 53, [Requests and judging](#requests-and-judging) |
-| Whether things answer in the Dressing room | Yes, those of the room behind the fuzzball, as in the room, but no shelf opens | Decision 54, [What answers a tap](#what-answers-a-tap)     |
+| Was asked                                  | Decided                                                                        | Now in                                                           |
+| ------------------------------------------ | ------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| What a visit leaves when you go            | Nothing. Your look and your house come back as you left them                   | Decision 53, [Requests and judging](#requests-and-judging)       |
+| Whether things answer in the Dressing room | Yes, those of the room behind the fuzzball, as in the room, but no shelf opens | Decision 54, [What answers a tap](#what-answers-a-tap)           |
+| How the house card shows the Front door    | Ringed in its bell's Gold, its size kept, its bell ringing every 3.5 seconds   | Decision 55, [The house and its rooms](#the-house-and-its-rooms) |
+| Whether Liana moves on the house card      | Gently: she blinks, and her head and plaits wobble, now and then               | Decision 55, [Liana](#liana)                                     |
 
 ## Decisions
 
@@ -355,6 +357,15 @@ chose. 49 to 52 are the owner's answers to what was still open.
     on 2026-12-04. With a room as the backdrop, a tap on a thing behind the
     fuzzball answers as it does in the room, and a lamp goes on or off and
     stays so in the room. No shelf opens, and Undo does not take it back.
+55. **The house card rings the Front door, and Liana moves on it.** The
+    owner asked for both on 2026-12-04. The Front door's tile keeps its
+    size, ringed in its bell's Gold with a thin rim in Gold's dark shade,
+    which a light palette's walls are too pale to show the Gold alone
+    against. Every 3.5 seconds its bell shakes for 0.75 seconds, its
+    clapper a beat behind. Liana is at rest on the card, her eyes open, in
+    place of her glad face, as the mocks the owner chose from showed her.
+    She blinks now and then, and her head and plaits wobble gently now and
+    then. Less motion stills the bell and the wobble, and keeps the blinks.
 
 ## Design reference
 
@@ -413,7 +424,9 @@ Where she is seen:
   card that asks whether to grant wishes at the front door or just play.
   She hops up, breathes and blinks, looks at the choice under a finger and
   beams at the one taken.
-- **The house card.** She is at the top with one line of words.
+- **The house card.** She is at the top with one line of words, at rest.
+  She blinks now and then, and her head and plaits wobble gently now and
+  then (decision 55).
 - **A gift.** Her face is on the corner of the gift on the result card.
 
 She is never on the stage and never in a room. She is not dressed, and no
@@ -463,7 +476,8 @@ room and the Guest room are under the
 roof, the Bedroom, the Dressing room and the Bath on the floor below, and the
 Parlor, the Front door and the Kitchen on the ground. A tap on a room goes
 there. The Dressing room's tile shows your fuzzball as it is dressed, and the
-Front door's mat counts your stars.
+Front door's mat counts your stars. The Front door's tile is ringed in its
+bell's Gold, and its bell rings now and then (decision 55).
 
 | Room       | Starts with                                                                                     | Its line                                                     |
 | ---------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
@@ -1077,9 +1091,11 @@ into one page. Its parts:
 
 Because the mocks are the game played by a script, a screen, a storyboard
 frame, a clip and the page all show the same thing. They show House in the
-bar, as the game first had it, and a visit's tiles with their marks, with
-no Hint: `../house-button-and-welcome/` has the mocks of House on the stage
-and of Liana's welcome.
+bar, as the game first had it, a visit's tiles with their marks, with no
+Hint, and the house card as it first was, its Front door unringed and
+Liana glad and still. `../house-button-and-welcome/` has the mocks of House
+on the stage and of Liana's welcome, and `../house-of-loom-tune-up/` those
+of the Front door.
 
 **What the solver found.** All 36 requests can be granted in full with the
 wardrobe a player has on reaching them. The fewest changes run from 2 to 11.

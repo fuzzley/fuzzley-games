@@ -2,14 +2,15 @@
 // as, at the design's feel, the stage's colors and the wardrobe's drawings
 // the scene draws it in, the felt's masks and the colors it is sewn and
 // padded in, the colors a granted wish's mark is drawn in and House is,
-// Liana's mark, the shelves' tiles' pictures, the house card's, Liana's at
-// her welcome, the album's looks', the picture the player takes, and where
-// a tile dragged lands on the fuzzball.
+// Liana's mark, the shelves' tiles' pictures, the house card's, Liana's on
+// it and at her welcome, the album's looks', the picture the player takes,
+// and where a tile dragged lands on the fuzzball.
 // The shell loads this file with import(), and takes it by type alone
 // elsewhere, so only a chunk of its own carries the moments' and the art's
 // code, as the art's module is the shelf's pictures' and the scene's.
 
 import { recordOf } from "@fz/core/records";
+import { cssHex } from "@fz/phaser/color";
 import { svgCssImageOf, svgImageOf } from "@fz/phaser/shapes";
 import type { ColorMode } from "@fz/style/themes";
 import {
@@ -21,18 +22,24 @@ import {
 } from "../../view/art/felt";
 import type { ArtPalette } from "../../view/art/art_palette";
 import {
+  CARD_MOVES,
+  CARD_REACH,
   LIANA_PICTURES,
   WELCOME_FACES,
   type WelcomeFace,
+  lianaOnCard,
   lianaWelcoming,
 } from "../../view/art/liana";
 import { THING_ART } from "../../view/art/things";
 import { STAGE_ROLES, stagePalette } from "../../view/colors/palette";
 import {
+  BELL_TURNS_AT,
   cutawayPicture,
   doorPicture,
+  doorRing,
   dressedPicture,
   houseThread,
+  ringingDoorPictures,
   roomPicture,
 } from "../../view/house/house_pictures";
 import {
@@ -59,6 +66,12 @@ import { fuzzballDrop } from "../../view/drag/drop";
 const LIANA_MARKS = {
   dark: svgImageOf(LIANA_PICTURES.dark.mark),
   light: svgImageOf(LIANA_PICTURES.light.mark),
+} as const satisfies Readonly<Record<ColorMode, string>>;
+
+/** Liana's mark glad in each mode as an image's address, written once, as a visit's result shows with its gift. */
+const LIANA_GLAD = {
+  dark: svgImageOf(LIANA_PICTURES.dark.glad),
+  light: svgImageOf(LIANA_PICTURES.light.glad),
 } as const satisfies Readonly<Record<ColorMode, string>>;
 
 /**
@@ -101,13 +114,58 @@ function roomTileImageOf(...drawn: Parameters<typeof roomTilePicture>): string {
   return svgImageOf(roomTilePicture(...drawn));
 }
 
+/** Describes Liana's pictures on the house card as images' addresses: at rest, blinking, and each frame of her wobble, in turn. */
+export interface CardLiana {
+  readonly rest: string;
+  readonly blink: string;
+  readonly wobble: readonly string[];
+}
+
+/** Liana on the house card in each mode, as images' addresses, `svgOf()` of the view's drawings, written once a mode as the card first asks. */
+const CARD_LIANA = new Map<ColorMode, CardLiana>();
+
+/** Returns Liana's pictures on the house card in a mode, written once. */
+function cardLiana(mode: ColorMode): CardLiana {
+  const made = CARD_LIANA.get(mode);
+  if (made !== undefined) return made;
+  const { rest, blink, wobble } = lianaOnCard(mode);
+  const pictures = {
+    rest: svgImageOf(rest),
+    blink: svgImageOf(blink),
+    wobble: wobble.map(svgImageOf),
+  };
+  CARD_LIANA.set(mode, pictures);
+  return pictures;
+}
+
+/** Describes the front door's tile as the house card shows it, as images' addresses: the door and its mat, the bell's hook and body, and its clapper, each the tile whole. */
+export interface RingingDoorImages {
+  readonly door: string;
+  readonly bell: string;
+  readonly clapper: string;
+}
+
+/** Returns the front door's tile as the house card shows it, its bell apart for the card to ring, as images' addresses. */
+function ringingDoorImages(palette: ArtPalette): RingingDoorImages {
+  const { door, bell, clapper } = ringingDoorPictures(palette);
+  return {
+    door: svgImageOf(door),
+    bell: svgImageOf(bell),
+    clapper: svgImageOf(clapper),
+  };
+}
+
 /**
  * The house card's parts (C15, C24): where it lays its places' tiles in its
  * cutaway and the stars on the door's mat; its pictures as images'
  * addresses, `svgOf()` of the view's drawings, the cutaway's as the CSS
  * image its background takes, each room's and the dressing room's once
  * the house's drawings have arrived, or null for a fuzzball dressed in a
- * room before; Liana glad; and the thread it is sewn in, her berry.
+ * room before; the front door whole, as Grant wishes shows it, and with
+ * its bell apart, where the bell turns as it rings, and the Gold its tile
+ * is ringed in, as CSS writes it; Liana's pictures, how she moves and how
+ * far her picture reaches past her mark; and the thread it is sewn in,
+ * her berry.
  */
 const HOUSE_CARD = {
   box: CUTAWAY_BOX,
@@ -122,7 +180,15 @@ const HOUSE_CARD = {
     svgImageOf(roomPicture(...drawn)),
   dressed: lookImageOf,
   door: (palette: ArtPalette): string => svgImageOf(doorPicture(palette)),
-  liana: (mode: ColorMode): string => svgImageOf(LIANA_PICTURES[mode].glad),
+  ringingDoor: ringingDoorImages,
+  bellTurnsAt: BELL_TURNS_AT,
+  doorRing: (palette: ArtPalette): { ring: string; rim: string } => {
+    const { ring, rim } = doorRing(palette);
+    return { ring: cssHex(ring), rim: cssHex(rim) };
+  },
+  liana: cardLiana,
+  lianaMoves: CARD_MOVES,
+  lianaReach: CARD_REACH,
   thread: houseThread,
 } as const;
 
@@ -151,6 +217,7 @@ export const VIEW_KIT = {
   FEEL,
   FELT_MASKS,
   HOUSE_CARD,
+  LIANA_GLAD,
   LIANA_MARKS,
   PICTURE,
   STAGE_ROLES,

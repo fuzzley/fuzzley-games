@@ -164,19 +164,23 @@ function grantedWish(palette: ArtPalette): readonly ContrastPair[] {
 
 /**
  * Returns the house card's Coral roof, its fill and its edge, against the
- * card, and on the front door's tile the edges a player tells the door and
- * its bell by, against the wall and the ground they lie on, and the Coral
- * mat against the ground.
+ * card; the dark rim of the Gold ring round the front door's tile against
+ * the house's walls behind it; and on the front door's tile the edges a
+ * player tells the door and its bell by, against the wall and the ground
+ * they lie on, and the Coral mat against the ground.
  */
 function houseCard(palette: ArtPalette): readonly ContrastPair[] {
   const { coral, teal, gold } = palette.dyes;
-  // The door's wall and ground as house_card.ts's frontDoor mixes them.
+  // The door's wall and ground as house_card.ts's doorParts mixes them.
   const wall = mix(palette.well, palette.raised, 0.5);
   const ground = mix(palette.well, palette.page, 0.6);
   return [
     ...against("card", palette.panel, [
       ["Coral roof of the house", coral.main],
       ["Coral roof's edge", coral.dark],
+    ]),
+    ...against("house's walls behind its tiles", palette.well, [
+      ["dark rim of the front door's Gold ring", gold.dark],
     ]),
     ...against("front door's wall", wall, [
       ["Teal front door's frame", teal.dark],
@@ -211,7 +215,9 @@ function houseCard(palette: ArtPalette): readonly ContrastPair[] {
 // horse's eye lies on its dye, which the eyes against every dye's fur hold.
 //
 // On the house card the port holds the Coral roof, its fill and its edge,
-// against the card, and on the front door's tile the Teal door's dark frame
+// against the card, the Gold ring round the front door's tile by its dark
+// rim against the house's walls, as a light palette's walls are too pale
+// for the Gold alone, and on the front door's tile the Teal door's dark frame
 // and the Gold bell's dark edge against the wall and the ground they lie
 // on, and the Coral mat against the ground.
 //

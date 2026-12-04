@@ -84,34 +84,57 @@ export const DOOR_MAT = {
   height: 44,
 } as const satisfies Area;
 
+/** Describes the front door's parts, each 400 units a side about its middle: the door in its frame, the bell's hook and body, the bell's clapper, and the mat. */
+export interface DoorParts {
+  readonly door: Art;
+  readonly bell: Art;
+  readonly clapper: Art;
+  readonly mat: Art;
+}
+
+/** The point the front door's bell turns about as it rings, its crown, where its hook meets it, in the door's units. */
+export const BELL_PIVOT = { x: 150, y: -112 } as const;
+
 /**
- * Returns the front door, 400 units a side about its middle as a room is:
- * a Teal door with a round window in its frame, a Gold knob and bell, and
- * a Coral mat stitched round.
+ * Returns the front door's parts: a Teal door with a round window in its
+ * frame and a Gold knob, a Gold bell on its hook, the bell's clapper, and a
+ * Coral mat stitched round.
  */
-export function frontDoor(p: ArtPalette): Art {
+export function doorParts(p: ArtPalette): DoorParts {
   const door = p.dyes.teal;
   const brass = p.dyes.gold;
   const mat = p.dyes.coral;
   const { x, y, width, height } = DOOR_MAT;
-  return [
-    ...box(-200, -200, 400, 400, 0, mix(p.well, p.raised, 0.5)),
-    ...box(-200, 120, 400, 80, 0, mix(p.well, p.page, 0.6)),
-    ...box(-92, -150, 184, 276, 14, door.dark),
-    ...shape("M-80 120V-70A80 80 0 0 1 80 -70V120Z", door.main, {
-      stroke: { color: door.dark, width: 5 },
-    }),
-    ...disc(0, -74, 34, mix(p.page, door.light, 0.35)),
-    ...stroke(ovalPath(0, -74, 34, 34), door.dark, 5),
-    ...stroke("M0 -108V-40M-34 -74H34", door.dark, 4),
-    ...disc(52, 26, 10, brass.main),
-    ...stroke(ovalPath(52, 26, 10, 10), brass.dark, 3),
-    ...stroke("M132 -112q0 -22 18 -22", brass.dark, 5),
-    ...shape("M126 -66q0 -44 24 -44q24 0 24 44l8 14h-64Z", brass.main, {
-      stroke: { color: brass.dark, width: 3 },
-    }),
-    ...disc(150, -46, 7, brass.dark),
-    ...box(x, y, width, height, 10, mat.main),
-    ...stitch(roundBoxPath(x, y, width, height, 10), mat.dark, 4, "2 9"),
-  ];
+  return {
+    door: [
+      ...box(-200, -200, 400, 400, 0, mix(p.well, p.raised, 0.5)),
+      ...box(-200, 120, 400, 80, 0, mix(p.well, p.page, 0.6)),
+      ...box(-92, -150, 184, 276, 14, door.dark),
+      ...shape("M-80 120V-70A80 80 0 0 1 80 -70V120Z", door.main, {
+        stroke: { color: door.dark, width: 5 },
+      }),
+      ...disc(0, -74, 34, mix(p.page, door.light, 0.35)),
+      ...stroke(ovalPath(0, -74, 34, 34), door.dark, 5),
+      ...stroke("M0 -108V-40M-34 -74H34", door.dark, 4),
+      ...disc(52, 26, 10, brass.main),
+      ...stroke(ovalPath(52, 26, 10, 10), brass.dark, 3),
+    ],
+    bell: [
+      ...stroke("M132 -112q0 -22 18 -22", brass.dark, 5),
+      ...shape("M126 -66q0 -44 24 -44q24 0 24 44l8 14h-64Z", brass.main, {
+        stroke: { color: brass.dark, width: 3 },
+      }),
+    ],
+    clapper: disc(150, -46, 7, brass.dark),
+    mat: [
+      ...box(x, y, width, height, 10, mat.main),
+      ...stitch(roundBoxPath(x, y, width, height, 10), mat.dark, 4, "2 9"),
+    ],
+  };
+}
+
+/** Returns the front door whole, 400 units a side about its middle as a room is, its parts in the order the sketch draws them. */
+export function frontDoor(p: ArtPalette): Art {
+  const { door, bell, clapper, mat } = doorParts(p);
+  return [...door, ...bell, ...clapper, ...mat];
 }

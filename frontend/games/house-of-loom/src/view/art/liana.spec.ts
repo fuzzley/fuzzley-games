@@ -5,11 +5,15 @@ import { designMarks, portMarks } from "../../testing/design_svg";
 import { pictureOf } from "./drawing";
 import { FACES } from "./faces";
 import {
+  CARD_MOVES,
+  CARD_REACH,
   LIANA_PICTURES,
   type LianaPose,
   liana,
   lianaMark,
+  lianaOnCard,
   lianaWelcoming,
+  wobblePose,
 } from "./liana";
 
 /** The design's Liana, whom the port's is held to. */
@@ -115,6 +119,28 @@ describe("lianaMark", () => {
     },
   );
 
+  it.each(MODES.flatMap((mode) => POSES.map((pose) => [mode, pose] as const)))(
+    "draws her mark in the %s mode posed %j as the design does",
+    async (mode, pose) => {
+      const face = pose.face ?? "rest";
+
+      const drawn = lianaMark(mode, 0, 0, 128, face, pose);
+
+      expect(portMarks(drawn)).toEqual(
+        await designMarks(
+          LIANA,
+          "lianaMark",
+          await paletteForDesign(mode),
+          0,
+          0,
+          128,
+          face,
+          pose,
+        ),
+      );
+    },
+  );
+
   it("draws her mark at rest given no face", async () => {
     const drawn = lianaMark("light", 10, 20, 64);
 
@@ -208,4 +234,70 @@ describe("lianaWelcoming", () => {
       );
     },
   );
+});
+
+describe("wobblePose", () => {
+  /** Her pose at each frame of her wobble on the house card, as it is drawn. */
+  const FRAMES = Array.from({ length: 28 }, (_, i) => wobblePose(i / 27));
+
+  it("begins with her upright, squashed and her braids swung back, as if jolted", () => {
+    const { tilt, sway, squash } = wobblePose(0);
+
+    expect([tilt, sway, squash]).toEqual([
+      0,
+      expect.closeTo(CARD_MOVES.wobble.sway * Math.sin(-0.9), 9),
+      expect.closeTo(1 - CARD_MOVES.wobble.squash, 9),
+    ]);
+  });
+
+  it("leans her one way and the other, never past the wobble's lean", () => {
+    const tilts = FRAMES.map(({ tilt }) => tilt ?? 0);
+
+    expect({
+      most: Math.max(...tilts) <= CARD_MOVES.wobble.tilt,
+      least: Math.min(...tilts) >= -CARD_MOVES.wobble.tilt,
+      bothWays: Math.max(...tilts) > 3 && Math.min(...tilts) < -1,
+    }).toEqual({ most: true, least: true, bothWays: true });
+  });
+
+  it("settles her within half a degree and a thousandth of her height as it ends", () => {
+    const { tilt = 0, sway = 0, squash = 1 } = wobblePose(1);
+
+    expect({
+      tilt: Math.abs(tilt) < 0.5,
+      sway: Math.abs(sway) < 0.5,
+      squash: Math.abs(squash - 1) < 0.001,
+    }).toEqual({ tilt: true, sway: true, squash: true });
+  });
+});
+
+describe("lianaOnCard", () => {
+  /** The box her pictures on the card show: her mark's, as wide again as `CARD_REACH` asks. */
+  const VIEW = [0, 0, 128 * CARD_REACH] as const;
+
+  it.each(MODES)(
+    "draws her at rest with her eyes open, and blinking, in the %s mode, her mark in a box wider than its own",
+    (mode) => {
+      const { rest, blink } = lianaOnCard(mode);
+
+      expect({ rest, blink, side: rest.width }).toEqual({
+        rest: pictureOf(VIEW, lianaMark(mode, 0, 0, 128, "rest")),
+        blink: pictureOf(VIEW, lianaMark(mode, 0, 0, 128, "blink")),
+        side: 300,
+      });
+    },
+  );
+
+  it("draws a frame of her wobble for each 30th of a second of it, and one more as it ends, each posed as far through it", () => {
+    const { wobble } = lianaOnCard("light");
+
+    expect(wobble).toEqual(
+      Array.from({ length: 28 }, (_, i) =>
+        pictureOf(
+          VIEW,
+          lianaMark("light", 0, 0, 128, "rest", wobblePose(i / 27)),
+        ),
+      ),
+    );
+  });
 });

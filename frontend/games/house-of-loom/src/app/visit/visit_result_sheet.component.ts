@@ -114,7 +114,7 @@ export class VisitResultSheetComponent {
     if (picture === undefined) return null;
     return {
       picture,
-      mark: kit.HOUSE_CARD.liana(palette.mode),
+      mark: kit.LIANA_GLAD[palette.mode],
       name: gift.name,
       isNew,
       thanks: thanksOf(result.entry.data, result.judged.granted.every(Boolean)),

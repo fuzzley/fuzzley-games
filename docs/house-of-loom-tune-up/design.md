@@ -3,8 +3,9 @@
 Six changes the owner asked for on 2026-12-04 in Liana's House of Loom as it
 is on the site, built the same day. The game's own design is
 [`docs/fuzz-dress-up/design.md`](../fuzz-dress-up/design.md), whose
-decisions 53 and 54 hold the two rules that changed, and Liana's welcome's
-is [`docs/house-button-and-welcome/design.md`](../house-button-and-welcome/design.md).
+decisions 53 and 54 hold the two rules that changed and decision 55 the
+house card's new look, and Liana's welcome's is
+[`docs/house-button-and-welcome/design.md`](../house-button-and-welcome/design.md).
 
 What is in this folder:
 
@@ -33,8 +34,9 @@ proposed a fourth, D, which they chose:
 - **D, chosen.** A ring in a color of its own round the Front door's
   picture, the tile kept its size, and the door's bell shaking fast now and
   then, as if it rang. The owner chose Gold, the bell's own gold
-  (`#cf9300`, the palette's gold dye), and a ring every 3.5 seconds, a
-  second sooner than the mock's 4.5. The bell shakes for 0.75 seconds and
+  (`#cf9300`, the palette's gold dye), rimmed in its dark shade so a light
+  palette's pale walls show it, and a ring every 3.5 seconds, a second
+  sooner than the mock's 4.5. The bell shakes for 0.75 seconds and
   its clapper swings a beat behind it. Less motion stills it. Where the
   player is at the front door, the accent's ring shows instead.
 - **A, "Answer the door".** A wide button under the house, the card's first

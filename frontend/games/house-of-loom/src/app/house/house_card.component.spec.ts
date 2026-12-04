@@ -1,6 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { cssHex } from "@fz/phaser/color";
 import { paintRoles } from "@fz/style/testing";
+import { ThemeService } from "@fz/ui/theme";
 import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { gameBegun } from "../../rules/game/act";
@@ -13,6 +14,7 @@ import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { HouseArtService } from "../pictures/house_art.service";
 import { GameService } from "../play/game.service";
+import { SettingsService } from "../play/settings.service";
 import { StagePaletteService } from "../play/stage_palette.service";
 import type { ViewKit } from "../play/view_kit";
 import { ViewKitService } from "../play/view_kit.service";
@@ -76,6 +78,36 @@ function paletteOf(
   kit: ViewKit,
 ): ReturnType<ReturnType<StagePaletteService["paletteOf"]>> {
   return TestBed.inject(StagePaletteService).paletteOf(kit)();
+}
+
+/** Returns Liana's picture on the card, or null while it is made. */
+function lianasPicture(): string | null {
+  return card().querySelector(".liana img")?.getAttribute("src") ?? null;
+}
+
+/** Returns Liana's pictures on the card in the mode in use. */
+function lianaPictures(
+  kit: ViewKit,
+): ReturnType<ViewKit["HOUSE_CARD"]["liana"]> {
+  return kit.HOUSE_CARD.liana(TestBed.inject(ThemeService).mode());
+}
+
+/** Renders the card, as {@link renderCard} does, on timers a spec moves on itself, with Less motion on or off, each wait Liana takes the least she may. */
+async function renderCardMoving(lessMotion: boolean): Promise<RenderedCard> {
+  vi.useFakeTimers({
+    toFake: ["setInterval", "clearInterval", "setTimeout", "clearTimeout"],
+  });
+  vi.spyOn(Math, "random").mockReturnValue(0);
+  const rendered = await renderCard();
+  TestBed.inject(SettingsService).update({ lessMotion });
+  TestBed.tick();
+  return rendered;
+}
+
+/** Moves the timers on, and has the card show where they leave it. */
+function after(ms: number): void {
+  vi.advanceTimersByTime(ms);
+  TestBed.tick();
 }
 
 /** Waits for the house's drawings, which the card asks for as it opens. */
@@ -184,6 +216,113 @@ describe("HouseCardComponent", () => {
       top: `${String(y * 100)}%`,
       width: `${String(width * 100)}%`,
       height: `${String(height * 100)}%`,
+    });
+  });
+
+  it("rings the front door's tile in its bell's Gold, rimmed in its dark shade, as the first place to play, and no other", async () => {
+    const { kit } = await renderCard();
+
+    const ringed = within(card())
+      .getAllByRole("button")
+      .filter((tile) => tile.classList.contains("ringed"));
+    const { ring, rim } = kit.HOUSE_CARD.doorRing(paletteOf(kit));
+    expect(
+      ringed.map((tile) => [
+        tile.querySelector(".name")?.textContent.trim(),
+        tile.style.getPropertyValue("--ring"),
+        tile.style.getPropertyValue("--ring-rim"),
+      ]),
+    ).toEqual([["Front door", ring, rim]]);
+  });
+
+  it("draws the front door's tile with its bell apart, its clapper over it as the door lays them, turning about the bell's crown", async () => {
+    const { kit } = await renderCard();
+
+    const door = button("Front door");
+    const {
+      door: picture,
+      bell,
+      clapper,
+    } = kit.HOUSE_CARD.ringingDoor(paletteOf(kit));
+    const { x, y } = kit.HOUSE_CARD.bellTurnsAt;
+    expect({
+      picture: pictureOn(door),
+      bell: [...door.querySelectorAll(".bell img")].map((img) =>
+        img.getAttribute("src"),
+      ),
+      turnsAt: door.style.getPropertyValue("--bell-turns-at"),
+    }).toEqual({
+      picture,
+      bell: [bell, clapper],
+      turnsAt: `${String(x * 100)}% ${String(y * 100)}%`,
+    });
+  });
+
+  it("shows Liana at rest with her eyes open, her picture reaching past her square so her braids aren't cut off", async () => {
+    const { kit } = await renderCard();
+
+    expect({
+      picture: lianasPicture(),
+      reach: card()
+        .querySelector<HTMLElement>(".liana")
+        ?.style.getPropertyValue("--liana-reach"),
+    }).toEqual({
+      picture: lianaPictures(kit).rest,
+      reach: String(kit.HOUSE_CARD.lianaReach),
+    });
+  });
+
+  describe("Liana moving", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+
+    it("has her blink now and then, her eyes shut a moment", async () => {
+      const { kit } = await renderCardMoving(true);
+      const { blink } = kit.HOUSE_CARD.lianaMoves;
+      const pictures = lianaPictures(kit);
+
+      after(blink.everyMs.least);
+      const blinking = lianasPicture();
+      after(blink.forMs);
+
+      expect([blinking, lianasPicture()]).toEqual([
+        pictures.blink,
+        pictures.rest,
+      ]);
+    });
+
+    it("has her wobble soon after the card opens, a frame at a time, where motion is allowed", async () => {
+      const { kit } = await renderCardMoving(false);
+      const { wobble } = kit.HOUSE_CARD.lianaMoves;
+      const pictures = lianaPictures(kit);
+
+      after(wobble.firstMs);
+      const first = lianasPicture();
+      after(1000 / wobble.fps);
+
+      expect([first, lianasPicture()]).toEqual(pictures.wobble.slice(0, 2));
+    });
+
+    it("keeps her from wobbling with Less motion on", async () => {
+      const { kit } = await renderCardMoving(true);
+
+      after(kit.HOUSE_CARD.lianaMoves.wobble.firstMs);
+
+      expect(lianasPicture()).toBe(lianaPictures(kit).rest);
+    });
+
+    it("shows her at rest again as the card opens anew", async () => {
+      const { kit, game } = await renderCardMoving(false);
+      after(kit.HOUSE_CARD.lianaMoves.wobble.firstMs);
+
+      game.play({ kind: "close" });
+      TestBed.tick();
+      game.play({ kind: "house" });
+      TestBed.tick();
+
+      expect(lianasPicture()).toBe(lianaPictures(kit).rest);
     });
   });
 

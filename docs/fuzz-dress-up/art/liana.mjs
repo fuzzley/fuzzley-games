@@ -336,11 +336,13 @@ export function lianaSvg(palette, pose = {}) {
  * @param {number} cy
  * @param {number} half
  * @param {Face} [face]
+ * @param {LianaPose} [pose] The rest of her pose: how her braids swing and
+ *   she leans, squashes and lifts.
  * @returns {string}
  */
-export function lianaMark(palette, cx, cy, half, face = "rest") {
+export function lianaMark(palette, cx, cy, half, face = "rest", pose = {}) {
   return group(
     `translate(${r1(cx)} ${r1(cy)}) scale(${r1((half / MARK.half) * 1000) / 1000}) translate(0 ${-MARK.y})`,
-    figure(palette, { face }, SMALL),
+    figure(palette, { ...pose, face }, SMALL),
   );
 }

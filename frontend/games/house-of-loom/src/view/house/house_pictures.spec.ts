@@ -4,17 +4,20 @@ import { designPalette } from "../../testing/design_palette";
 import { lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import { pictureOf } from "../art/drawing";
-import { cutaway, frontDoor } from "../art/house_card";
+import { cutaway, doorParts, frontDoor } from "../art/house_card";
 import { ROOM_ART } from "../art/room/room_art";
 import { berryInks } from "../colors/dyes";
 import { threadOf } from "../colors/thread";
 import { FEEL } from "../moment/feel";
 import { roomDrawing, stageDrawing } from "../stage/stage_drawing";
 import {
+  BELL_TURNS_AT,
   cutawayPicture,
   doorPicture,
+  doorRing,
   dressedPicture,
   houseThread,
+  ringingDoorPictures,
   roomPicture,
 } from "./house_pictures";
 import { CUTAWAY_BOX, CUTAWAY_PLACE } from "./house_places";
@@ -104,6 +107,38 @@ describe("doorPicture", () => {
       pictureOf([0, 0, 200], frontDoor(PALETTE)),
     );
   });
+});
+
+describe("ringingDoorPictures", () => {
+  it("draws the door and its mat, the bell's hook and body, and its clapper, each a picture of the tile whole", () => {
+    const { door, bell, clapper, mat } = doorParts(PALETTE);
+
+    expect(ringingDoorPictures(PALETTE)).toEqual({
+      door: pictureOf([0, 0, 200], [...door, ...mat]),
+      bell: pictureOf([0, 0, 200], bell),
+      clapper: pictureOf([0, 0, 200], clapper),
+    });
+  });
+});
+
+describe("BELL_TURNS_AT", () => {
+  it("turns the bell about its crown, 150 units right of the door's middle and 112 up, as a share of the tile", () => {
+    expect(BELL_TURNS_AT).toEqual({ x: 350 / 400, y: 88 / 400 });
+  });
+});
+
+describe("doorRing", () => {
+  it.each(["dark", "light"] as const)(
+    "rings the front door's tile in its bell's Gold, rimmed in its dark shade, in the %s palette",
+    (mode) => {
+      const palette = designPalette(mode);
+
+      expect(doorRing(palette)).toEqual({
+        ring: palette.dyes.gold.main,
+        rim: palette.dyes.gold.dark,
+      });
+    },
+  );
 });
 
 describe("houseThread", () => {

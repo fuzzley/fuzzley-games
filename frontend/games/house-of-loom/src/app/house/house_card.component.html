@@ -8,11 +8,11 @@
   @let shownStars = stars();
   <div class="card" appFeltPatch [style]="thread()">
     <div class="sewn">
-      <!-- Liana glad, a picture with no name of its own, beside her line. -->
+      <!-- Liana as she moves, a picture with no name of its own, beside her line. -->
       <div class="greeting">
-        <span class="liana">
-          @if (shown.liana; as liana) {
-            <img [src]="liana" alt="" />
+        <span class="liana" [style]="lianaReach()">
+          @if (liana(); as picture) {
+            <img [src]="picture" alt="" />
           }
         </span>
         <p class="who">Liana</p>
@@ -25,6 +25,7 @@
           <button
             type="button"
             class="place"
+            [class.ringed]="place.ringed"
             [style]="place.style"
             [attr.aria-current]="place.current"
             (click)="go(place.tap)"
@@ -32,6 +33,13 @@
             <span class="picture">
               @if (place.picture; as picture) {
                 <img [src]="picture" alt="" />
+                <!-- The door's bell, its clapper over it as the door's drawing lays them, each turning on its own as it rings. -->
+                @if (place.bell; as bell) {
+                  <span class="bell">
+                    <img [src]="bell.body" alt="" />
+                    <img class="clapper" [src]="bell.clapper" alt="" />
+                  </span>
+                }
                 @if (place.mat; as mat) {
                   <span class="mat" aria-hidden="true" [style]="mat">
                     <fz-icon name="star" />
