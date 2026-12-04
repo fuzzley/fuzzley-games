@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { DevToolsConnection, Page } from "./chrome.ts";
-import { barOutOfWindow } from "./layout_page.ts";
+import { barOutOfWindow, settleTurn } from "./layout_page.ts";
 import { settled } from "./screenshots.ts";
 import { FakeBrowser } from "./testing/fake_browser.ts";
 
@@ -66,6 +66,79 @@ describe("settle, as settled() sends it", () => {
     await vi.advanceTimersByTimeAsync(600);
 
     expect(await settles).toBe(false);
+  });
+});
+
+// settleTurn() runs as the page runs it, from its source alone, with the
+// page's clock faked and its frames drawn a set time apart.
+describe("settleTurn, as a page runs it", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  /**
+   * Starts settleTurn() in the page, from the source a page is sent, waiting
+   * 500 ms and 14 frames, its frames drawn `frameMs` apart, and returns a
+   * function that says whether it has resolved yet.
+   */
+  async function settlingTurn(
+    frameMs: number,
+  ): Promise<{ readonly hasResolved: () => boolean }> {
+    const browser = new FakeBrowser();
+    await new Page(new DevToolsConnection(browser), "page").evaluate(
+      settleTurn,
+      500,
+      14,
+    );
+    const expression = String(
+      browser.last("Runtime.evaluate")?.params["expression"],
+    );
+    vi.useFakeTimers({ toFake: ["setTimeout", "performance"] });
+    vi.stubGlobal("requestAnimationFrame", (draw: FrameRequestCallback) =>
+      setTimeout(() => {
+        draw(performance.now());
+      }, frameMs),
+    );
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the page runs it as source too.
+    const run = new Function(`return ${expression}`) as () => Promise<unknown>;
+    let resolved = false;
+    void run().then(() => {
+      resolved = true;
+    });
+    return { hasResolved: () => resolved };
+  }
+
+  it("is still waiting one frame past its time, where frames come quickly", async () => {
+    const { hasResolved } = await settlingTurn(16);
+
+    await vi.advanceTimersByTimeAsync(515);
+
+    expect(hasResolved()).toBe(false);
+  });
+
+  it("resolves two frames past its time, where frames come quickly", async () => {
+    const { hasResolved } = await settlingTurn(16);
+
+    await vi.advanceTimersByTimeAsync(532);
+
+    expect(hasResolved()).toBe(true);
+  });
+
+  it("is still waiting at its 13th frame, though its time has passed, where frames come slowly", async () => {
+    const { hasResolved } = await settlingTurn(200);
+
+    await vi.advanceTimersByTimeAsync(2700);
+
+    expect(hasResolved()).toBe(false);
+  });
+
+  it("resolves at its 14th frame, where frames come slowly", async () => {
+    const { hasResolved } = await settlingTurn(200);
+
+    await vi.advanceTimersByTimeAsync(2800);
+
+    expect(hasResolved()).toBe(true);
   });
 });
 

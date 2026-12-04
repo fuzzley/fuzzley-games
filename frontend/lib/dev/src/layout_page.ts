@@ -1,7 +1,7 @@
 // The functions a layout check runs in the page, each sent as its source, so
 // each uses nothing from outside itself; a screenshot script waits for its
 // page to draw with settle() too. Only a browser runs the rest, so the specs'
-// coverage leaves this file out, though its spec runs settle() in jsdom.
+// coverage leaves this file out, though its spec runs its waits in jsdom.
 
 /**
  * Resolves to true once the page matches a selector, its fonts have loaded
@@ -33,18 +33,29 @@ export function settle(selector: string, timeoutMs: number): Promise<boolean> {
 }
 
 /**
- * Resolves once a page has had time to lay itself out again after its window
- * changed, and has drawn twice more. It runs in the page.
+ * Resolves once a page whose window changed has drawn twice since a time
+ * passed, and a number of frames in all, however long they take. It runs in
+ * the page.
+ *
+ * A game moves what follows the window only as it draws, so where its frames
+ * come slowly, as in a Chrome drawing WebGL in software, time alone can run
+ * out before it has.
  */
-export function settleTurn(ms: number): Promise<void> {
+export function settleTurn(ms: number, frames: number): Promise<void> {
   return new Promise((resolve) => {
-    setTimeout(() => {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          resolve();
-        });
-      });
-    }, ms);
+    const started = performance.now();
+    let drawn = 0;
+    let drawnSince = 0;
+    const count = (): void => {
+      drawn += 1;
+      if (performance.now() - started >= ms) drawnSince += 1;
+      if (drawn >= frames && drawnSince >= 2) {
+        resolve();
+        return;
+      }
+      requestAnimationFrame(count);
+    };
+    requestAnimationFrame(count);
   });
 }
 

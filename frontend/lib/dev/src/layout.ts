@@ -214,10 +214,19 @@ export interface LayoutProblem {
 const READY_TIMEOUT_MS = 10_000;
 
 /**
- * How long a game has to lay itself out again after a turn: longer than a
- * frame, since what follows the window may wait a frame or two to move.
+ * The least time a game has to lay itself out again after a turn: longer
+ * than a frame, since what follows the window may wait a frame or two to
+ * move.
  */
 const TURN_SETTLE_MS = 500;
+
+/**
+ * How many frames a game draws after a turn before it is looked at, however
+ * long they take: twice as many as Liana's House of Loom took to follow a
+ * turn at its slowest, in a Chrome drawing WebGL in software as CI's does,
+ * where a frame can take a fifth of a second.
+ */
+const TURN_SETTLE_FRAMES = 14;
 
 /**
  * How a check opens its pages: a page that fails ends the run, so it has
@@ -282,7 +291,7 @@ export async function checkTurns<A extends unknown[] = []>(
             ...turn.to,
             mobile: false,
           });
-          await page.evaluate(settleTurn, TURN_SETTLE_MS);
+          await page.evaluate(settleTurn, TURN_SETTLE_MS, TURN_SETTLE_FRAMES);
           const wrong = await inspect(page, check);
           return [...errors, ...wrong].map((problem) => ({
             shape: turn.name,
