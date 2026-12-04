@@ -66,7 +66,8 @@ export interface SceneRun<S extends HostedScene> {
   readonly ready: boolean;
   /**
    * Steps the game `ms` forward, a frame of `frameMs` at a time, moving the
-   * clock Phaser's tweens read with it.
+   * clock Phaser's tweens read with it. The scene's time starts at a whole
+   * millisecond, so frames of whole milliseconds sum exactly.
    */
   advance(ms: number, frameMs?: number): void;
   /**

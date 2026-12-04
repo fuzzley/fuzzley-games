@@ -362,7 +362,8 @@ testing skill has its fixtures.
   the spec calls when it is done. The run draws no frame until the spec
   steps one: `advance(ms)` steps the game on, a frame of 16 ms at a time or
   of the `frameMs` given, and moves the clock Phaser's tweens read, so a spec
-  fakes no `Date`. Filters, dynamic textures and gradients work as in a
+  fakes no `Date`. The scene's clock starts at a whole millisecond, so
+  frames of whole milliseconds add up exactly. Filters, dynamic textures and gradients work as in a
   browser, and a 2D context measures text as a font whose every character is
   alike. jsdom has no `Path2D`: the harness's keeps the path data it was
   made from, so a spec compares what a context was handed with a

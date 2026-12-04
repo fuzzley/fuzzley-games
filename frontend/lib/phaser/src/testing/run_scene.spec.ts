@@ -15,6 +15,10 @@ import { type FileServer, pngOfSize } from "./served_files";
 class ProbeScene extends Scene implements HostedScene {
   readonly key = "probe";
   frames = 0;
+  /** The time each frame was handed. */
+  times: number[] = [];
+  /** The scene's clock as the scene was made, or NaN before. */
+  createdAt = NaN;
   timerFired = false;
   keys: string[] = [];
   /** Each key pressed, as Phaser handed it over. */
@@ -37,6 +41,7 @@ class ProbeScene extends Scene implements HostedScene {
   }
 
   create(): void {
+    this.createdAt = this.time.now;
     this.box = this.add.rectangle(0, 0, 10, 10, 0xff0000);
     this.tweens.add({ targets: this.box, alpha: 0, duration: 100 });
     this.time.delayedCall(50, () => {
@@ -78,8 +83,9 @@ class ProbeScene extends Scene implements HostedScene {
     });
   }
 
-  override update(): void {
+  override update(time: number): void {
     this.frames++;
+    this.times.push(time);
   }
 }
 
@@ -173,6 +179,25 @@ describe("runScene", () => {
     run.advance(40, 16);
 
     expect(run.scene.frames - before).toBe(3);
+    run.destroy();
+  });
+
+  it("hands each frame a whole millisecond, so frames of whole milliseconds sum exactly", async () => {
+    const run = await runProbe();
+    const before = run.scene.times.length;
+
+    run.advance(300, 16);
+
+    expect(
+      run.scene.times.slice(before).filter((time) => !Number.isInteger(time)),
+    ).toEqual([]);
+    run.destroy();
+  });
+
+  it("starts the scene's clock at a whole millisecond, as its frames are", async () => {
+    const run = await runProbe();
+
+    expect(Number.isInteger(run.scene.createdAt)).toBe(true);
     run.destroy();
   });
 

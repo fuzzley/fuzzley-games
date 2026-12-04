@@ -6,7 +6,7 @@ export type SpecGameConfig = Omit<Types.Core.GameConfig, "type" | "parent">;
 /**
  * Starts a WebGL game, drawing on a context that draws nothing, on a parent
  * of its own in the page, and resolves once it has booted, its loop asleep
- * for a spec to step.
+ * for a spec to step, its time at a whole millisecond.
  *
  * Call {@link installHeadlessPhaser} first, from the test setup.
  */
@@ -33,6 +33,11 @@ export async function startGame(config: SpecGameConfig = {}): Promise<Game> {
     });
   });
   game.loop.sleep();
+  // A scene's clock starts at the loop's time, and a spec steps on from it.
+  // From the fraction a real frame ends at, frames of whole milliseconds
+  // would add up with a rounding that changes from run to run, and a
+  // timing's last frame fall a hair short of its end.
+  game.loop.time = Math.ceil(game.loop.time);
   return game;
 }
 
