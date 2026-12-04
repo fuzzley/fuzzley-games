@@ -24,9 +24,11 @@
 </main>
 
 <app-bar
+  [hints]="hints()"
   [soundOn]="settings.sound()"
   [helpLoading]="help.loading()"
   [settingsLoading]="settingsCard.loading()"
+  (toggleHints)="toggleHints()"
   (toggleSound)="toggleSound()"
   (openHelp)="openHelp()"
   (openSettings)="openSettings()"

@@ -52,14 +52,16 @@ export class HouseOfLoomBugReports implements BugReportSource {
 
   /**
    * Returns the settings the game plays by, named as Settings names them,
-   * Less motion saying where it follows the device's setting.
+   * Less motion saying where it follows the device's setting, and Hint, on
+   * the bar, which decides whether a tile shows its styles.
    */
   settings(): readonly string[] {
-    const { lessMotion, sound } = this.store.settings();
+    const { lessMotion, sound, hints } = this.store.settings();
     const motion = onOrOff("Less motion", this.store.lessMotion());
     return [
       lessMotion === null ? `${motion} (device setting)` : motion,
       onOrOff("Play sounds", sound),
+      onOrOff("Hint", hints),
     ];
   }
 

@@ -9,8 +9,9 @@ import { ViewKitService } from "../play/view_kit.service";
 import { LOAD_VIEW_KIT } from "../tokens";
 import { BarComponent } from "./bar.component";
 
-/** Describes how a spec renders the bar: the sound on or off, How to play and the settings loading or not, the view's parts arrived or still loading, and the palette chosen. */
+/** Describes how a spec renders the bar: Hint pressed or not, or left out with no visit in play, the sound on or off, How to play and the settings loading or not, the view's parts arrived or still loading, and the palette chosen. */
 interface BarState {
+  readonly hints?: boolean | null;
   readonly soundOn?: boolean;
   readonly helpLoading?: boolean;
   readonly settingsLoading?: boolean;
@@ -18,8 +19,9 @@ interface BarState {
   readonly theme?: ThemeId;
 }
 
-/** Renders the bar, the sound on, nothing loading, the view's parts arrived and the system's palette unless a spec says otherwise, and returns what it asks for. */
+/** Renders the bar, no visit in play, the sound on, nothing loading, the view's parts arrived and the system's palette unless a spec says otherwise, and returns what it asks for. */
 async function renderBar({
+  hints = null,
   soundOn = true,
   helpLoading = false,
   settingsLoading = false,
@@ -28,8 +30,9 @@ async function renderBar({
 }: BarState = {}): Promise<string[]> {
   const asked: string[] = [];
   const { fixture } = await render(BarComponent, {
-    inputs: { soundOn, helpLoading, settingsLoading },
+    inputs: { hints, soundOn, helpLoading, settingsLoading },
     on: {
+      toggleHints: () => asked.push("toggleHints"),
       toggleSound: () => asked.push("toggleSound"),
       openHelp: () => asked.push("openHelp"),
       openSettings: () => asked.push("openSettings"),
@@ -95,6 +98,37 @@ describe("BarComponent", () => {
     await userEvent.click(screen.getByRole("button", { name }));
 
     expect(asked).toEqual([output]);
+  });
+
+  it("asks for the hints at Hint", async () => {
+    const asked = await renderBar({ hints: false });
+
+    await userEvent.click(screen.getByRole("button", { name: "Hint" }));
+
+    expect(asked).toEqual(["toggleHints"]);
+  });
+
+  it.each([
+    [true, "true"],
+    [false, "false"],
+  ])(
+    "shows Hint pressed while the hints are on: %s",
+    async (hints, pressed) => {
+      await renderBar({ hints });
+
+      expect(screen.getByRole("button", { name: "Hint" })).toHaveAttribute(
+        "aria-pressed",
+        pressed,
+      );
+    },
+  );
+
+  it("offers Hint first while a visit is in play, its tooltip saying what it shows", async () => {
+    await renderBar({ hints: false });
+
+    expect(screen.getAllByRole("button").map((button) => button.title)).toEqual(
+      ["Show the styles on each tile", "Sound", "How to play", "Settings"],
+    );
   });
 
   it.each([

@@ -2,6 +2,7 @@ import {
   Component,
   ElementRef,
   ViewContainerRef,
+  computed,
   inject,
   viewChild,
 } from "@angular/core";
@@ -152,6 +153,11 @@ export class AppComponent {
   /** The colors a granted wish's mark is drawn in wherever the page shows a visit's wishes, or null while the view's parts load. */
   protected readonly wish = inject(StagePaletteService).wish;
 
+  /** Whether Hint is pressed, each tile showing its thing's styles, or null while no visit is in play, which leaves it off the bar. */
+  protected readonly hints = computed(() =>
+    this.game.game().visit === undefined ? null : this.settings.hints(),
+  );
+
   constructor() {
     // The saved game takes the game kept up as it is made, so it is made
     // as the page starts, before anything asks for the game.
@@ -199,6 +205,12 @@ export class AppComponent {
   protected openSettings(): void {
     this.help.drop();
     void this.settingsCard.ask();
+  }
+
+  /** Presses Hint, or lets it go, with the button's sound, and keeps it so. */
+  protected toggleHints(): void {
+    this.game.soundPress("button");
+    this.settings.update({ hints: !this.settings.hints() });
   }
 
   /** Turns the sound on or off, with the button's sound, heard only as it turns on. */

@@ -17,8 +17,9 @@ type MenuAction = "settings";
 
 /**
  * Shows the game bar (`<fz-game-bar>`): the link home, Liana's mark (C24)
- * and the game's name, then Sound, How to play and Settings, asking the app
- * for each. House is the stage's, at its fourth corner.
+ * and the game's name, then Hint while a visit is in play, Sound, How to
+ * play and Settings, asking the app for each. House is the stage's, at its
+ * fourth corner.
  *
  * A compact bar leaves the name to a screen reader, as it has no room for
  * it beside the buttons, and moves Settings into the overflow menu, as on
@@ -45,6 +46,9 @@ export class BarComponent {
   private readonly theme = inject(ThemeService);
   private readonly views = inject(ViewKitService);
 
+  /** Whether Hint is pressed, each tile showing its thing's styles, or null while no visit is in play, which leaves Hint out. */
+  readonly hints = input<boolean | null>(null);
+
   /** Whether the player wants sound. */
   readonly soundOn = input.required<boolean>();
 
@@ -54,6 +58,9 @@ export class BarComponent {
   /** Whether the settings are loading after a press, which shows Settings busy, or the overflow menu's button that holds it. */
   readonly settingsLoading = input(false);
 
+  /** Emitted for Hint, to show each tile's styles or hide them. */
+  readonly toggleHints = output();
+
   /** Emitted for Sound, to turn the sound on or off. */
   readonly toggleSound = output();
 
@@ -62,6 +69,9 @@ export class BarComponent {
 
   /** Emitted for Settings. */
   readonly openSettings = output();
+
+  /** Whether Hint shows, as it does while a visit is in play. */
+  protected readonly hintShown = computed(() => this.hints() !== null);
 
   /** Whether the bar stands down a side of the window, as narrow as a button. */
   protected readonly rail = computed(() => {

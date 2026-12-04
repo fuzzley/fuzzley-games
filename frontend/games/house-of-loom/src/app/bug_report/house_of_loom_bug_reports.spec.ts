@@ -88,20 +88,29 @@ describe("HouseOfLoomBugReports", () => {
     expect(source.game()).toBe("Liana's House of Loom · Dressing room, Static");
   });
 
-  it("lists the settings as Settings names them, Less motion following the device until set", () => {
+  it("lists the settings as Settings names them, Less motion following the device until set, and Hint", () => {
     const { source } = reports();
 
     expect(source.settings()).toEqual([
       "Less motion: Off (device setting)",
       "Play sounds: On",
+      "Hint: Off",
     ]);
   });
 
-  it("lists Less motion as the player set it", () => {
+  it("lists Less motion as the player set it, and Hint as pressed", () => {
     const { source } = reports();
-    TestBed.inject(SettingsService).update({ lessMotion: true, sound: false });
+    TestBed.inject(SettingsService).update({
+      lessMotion: true,
+      sound: false,
+      hints: true,
+    });
 
-    expect(source.settings()).toEqual(["Less motion: On", "Play sounds: Off"]);
+    expect(source.settings()).toEqual([
+      "Less motion: On",
+      "Play sounds: Off",
+      "Hint: On",
+    ]);
   });
 
   it("takes the game as it is kept, summed up in a line", () => {

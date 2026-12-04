@@ -296,6 +296,54 @@ describe("AppComponent", () => {
     },
   );
 
+  it("leaves Hint off the bar while no visit is in play", async () => {
+    await renderApp();
+
+    expect(screen.queryByRole("button", { name: "Hint" })).toBeNull();
+  });
+
+  it("offers Hint on the bar while a visit is in play, off at first", async () => {
+    await renderApp();
+
+    TestBed.inject(GameService).play({
+      kind: "visit",
+      visit: "request:first-customer",
+    });
+    TestBed.tick();
+
+    expect(screen.getByRole("button", { name: "Hint" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+
+  it("turns the hints on at Hint", async () => {
+    await renderApp();
+    TestBed.inject(GameService).play({
+      kind: "visit",
+      visit: "request:first-customer",
+    });
+    TestBed.tick();
+
+    await userEvent.click(screen.getByRole("button", { name: "Hint" }));
+
+    expect(TestBed.inject(SettingsService).hints()).toBe(true);
+  });
+
+  it("turns the hints off at Hint pressed again", async () => {
+    await renderApp();
+    TestBed.inject(GameService).play({
+      kind: "visit",
+      visit: "request:first-customer",
+    });
+    TestBed.inject(SettingsService).update({ hints: true });
+    TestBed.tick();
+
+    await userEvent.click(screen.getByRole("button", { name: "Hint" }));
+
+    expect(TestBed.inject(SettingsService).hints()).toBe(false);
+  });
+
   it("turns the sound off at Sound", async () => {
     await renderApp();
 

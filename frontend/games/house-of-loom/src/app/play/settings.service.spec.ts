@@ -22,22 +22,33 @@ function stored(settings: Readonly<Record<string, unknown>>): MemoryStorage {
 }
 
 describe("SettingsService", () => {
-  it("plays with sound, Less motion following the system, at first", () => {
-    expect(settingsIn().settings()).toEqual({ lessMotion: null, sound: true });
+  it("plays with sound, Less motion following the system and no hints, at first", () => {
+    expect(settingsIn().settings()).toEqual({
+      lessMotion: null,
+      sound: true,
+      hints: false,
+    });
   });
 
   it("reads the settings as a visit before kept them", () => {
-    const kept = { lessMotion: true, sound: false };
+    const kept = { lessMotion: true, sound: false, hints: true };
 
     expect(settingsIn(stored(kept)).settings()).toEqual(kept);
   });
 
+  it("reads the settings a visit kept before Hint came with no hints", () => {
+    const kept = { lessMotion: true, sound: false };
+
+    expect(settingsIn(stored(kept)).hints()).toBe(false);
+  });
+
   it("reads each setting that makes no sense as its default", () => {
-    const kept = { lessMotion: "yes", sound: 1 };
+    const kept = { lessMotion: "yes", sound: 1, hints: "on" };
 
     expect(settingsIn(stored(kept)).settings()).toEqual({
       lessMotion: null,
       sound: true,
+      hints: false,
     });
   });
 

@@ -201,9 +201,11 @@ owner answered them the same day.
    row of swatches under the shelf dyes whatever the open shelf has on.
 7. **Exactly 3 wishes a request,** each a chip that stays on screen, each
    worth 1 star. No weights, no hidden numbers, no item scores.
-8. **Styles are shown.** Each thing has 1 or 2 of 8 styles, and its tile
-   carries their marks. The game closest in judging hides its tags, and
-   players guess them from names.
+8. **Styles are shown when you ask.** Each thing has 1 or 2 of 8 styles,
+   and its tile carries their marks while Hint is pressed. The game closest
+   in judging hides its tags, and players guess them from names. The marks
+   showed through every visit until the owner asked on 2026-12-04 for them
+   to wait for Hint, on the bar while a visit is in play.
 9. **A wish is ticked the moment it is granted,** with a hop and a bell, and
    unticked the moment it is broken. You never press Done to find out.
 10. **Extra things never cost a star.** What you add beyond the wishes is
@@ -528,6 +530,7 @@ thread" and "It ticks, tocks and chimes". They are in `ANSWERS` in
 | Tap Shake off                 | Every clinger flies off                                                          |
 | Undo, Surprise me, Restart    | 3 of the stage's 4 corner buttons                                                |
 | Done                          | Shows the look or the room off and counts the stars                              |
+| Tap Hint, in a visit          | Shows each tile's style marks, or hides them again                               |
 | Tap House                     | Opens the house card. House is the stage's fourth corner button                  |
 | Tap a place on the house card | Goes to that room, to the Dressing room or to the Front door                     |
 | In a room: tap a thing        | It answers, and its shelf opens. A lamp's light goes on or off                   |
@@ -1046,8 +1049,9 @@ into one page. Its parts:
 
 Because the mocks are the game played by a script, a screen, a storyboard
 frame, a clip and the page all show the same thing. They show House in the
-bar, as the game first had it: `../house-button-and-welcome/` has the
-mocks of House on the stage and of Liana's welcome.
+bar, as the game first had it, and a visit's tiles with their marks, with
+no Hint: `../house-button-and-welcome/` has the mocks of House on the stage
+and of Liana's welcome.
 
 **What the solver found.** All 36 requests can be granted in full with the
 wardrobe a player has on reaching them. The fewest changes run from 2 to 11.

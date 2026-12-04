@@ -20,6 +20,21 @@
     </h1>
   </div>
 
+  <!-- Hint, a toggle while a visit is in play: pressed, each tile shows its thing's styles. -->
+  @if (hintShown()) {
+    <button
+      fzBarActions
+      type="button"
+      class="fz-button fz-button-secondary fz-button-circle action hint"
+      aria-label="Hint"
+      title="Show the styles on each tile"
+      [attr.aria-pressed]="hints()"
+      (click)="toggleHints.emit()"
+    >
+      <fz-icon name="bulb" />
+    </button>
+  }
+
   <button
     fzBarActions
     fzBarSound

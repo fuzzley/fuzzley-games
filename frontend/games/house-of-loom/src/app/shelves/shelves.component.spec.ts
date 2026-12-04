@@ -15,6 +15,7 @@ import { DebugService } from "../debug/debug.service";
 import { LIFT_CSS_PX, TileDragService } from "../drag/tile_drag.service";
 import { HouseArtService } from "../pictures/house_art.service";
 import { GameService } from "../play/game.service";
+import { SettingsService } from "../play/settings.service";
 import { ViewKitService } from "../play/view_kit.service";
 import { NOTHING_HERE } from "../room/room_words";
 import { LOAD_VIEW_KIT } from "../tokens";
@@ -225,10 +226,11 @@ describe("ShelvesComponent", () => {
     expect(tile(/^Nightcap/)).toHaveAccessibleName("Nightcap, a gift to come");
   });
 
-  it("unlocks the tile of a gift a request's first star weaves, named with its style while the request stays", async () => {
+  it("unlocks the tile of a gift a request's first star weaves, named with its style while the request stays and Hint is on", async () => {
     const { game, settle } = await renderShelves(
       open({ kind: "dressingRoom", part: "glasses" }),
     );
+    TestBed.inject(SettingsService).update({ hints: true });
     game.play({ kind: "visit", visit: "request:first-customer" });
     game.play({ kind: "thing", id: "crown" });
 
@@ -236,6 +238,42 @@ describe("ShelvesComponent", () => {
     await settle();
 
     expect(tile(/^Monocle/)).toHaveAccessibleName("Monocle, Fancy");
+  });
+
+  it("names a tile without its styles while a request stays and Hint is off, as it is at first", async () => {
+    const { game, settle } = await renderShelves(
+      open({ kind: "dressingRoom", part: "glasses" }),
+    );
+
+    game.play({ kind: "visit", visit: "request:first-customer" });
+    await settle();
+
+    expect(tile(/^Round glasses/)).toHaveAccessibleName("Round glasses");
+  });
+
+  it("names a tile with its styles as Hint is turned on while a request stays", async () => {
+    const { game, settle } = await renderShelves(
+      open({ kind: "dressingRoom", part: "glasses" }),
+    );
+    game.play({ kind: "visit", visit: "request:first-customer" });
+
+    TestBed.inject(SettingsService).update({ hints: true });
+    await settle();
+
+    expect(tile(/^Round glasses/)).toHaveAccessibleName(
+      "Round glasses, Cozy, Fancy",
+    );
+  });
+
+  it("names a tile without its styles while no visit is in play, though Hint is on", async () => {
+    const { settle } = await renderShelves(
+      open({ kind: "dressingRoom", part: "glasses" }),
+    );
+
+    TestBed.inject(SettingsService).update({ hints: true });
+    await settle();
+
+    expect(tile(/^Round glasses/)).toHaveAccessibleName("Round glasses");
   });
 
   it("puts a gift on at its tile once its request has a star", async () => {
@@ -753,13 +791,11 @@ describe("ShelvesComponent", () => {
     it("keeps the hat on at a hat's tile, which shakes and says so", async () => {
       const { game, settle } = await renderShelves(LUCKY);
 
-      await userEvent.click(tile("Beanie, Cozy, Sporty"));
+      await userEvent.click(tile("Beanie"));
       await settle();
 
       expect(game.game().look.hat?.id).toBe("witchHat");
-      expect(
-        within(tile("Beanie, Cozy, Sporty")).getByText("Hat stays as is"),
-      ).toBeVisible();
+      expect(within(tile("Beanie")).getByText("Hat stays as is")).toBeVisible();
     });
 
     it("says the request keeps its hat in place of the swatches, which would dye nothing", async () => {
@@ -846,8 +882,9 @@ describe("ShelvesComponent", () => {
       });
     });
 
-    it("unlocks the tile of a gift a guest's first star weaves, named with its style while the guest stays", async () => {
+    it("unlocks the tile of a gift a guest's first star weaves, named with its style while the guest stays and Hint is on", async () => {
       const { game, settle } = await renderShelves(inParlor("rug"));
+      TestBed.inject(SettingsService).update({ hints: true });
       game.play({ kind: "visit", visit: "guest:first-guest" });
       game.play({ kind: "spotShelf", spot: "rug" });
       game.play({ kind: "roomThing", id: "roundRug" });

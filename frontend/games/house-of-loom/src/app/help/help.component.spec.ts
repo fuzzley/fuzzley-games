@@ -50,7 +50,7 @@ describe("HelpComponent", () => {
       "Hold the fuzzball to charge its fur. Let go when you like what you see.",
       "Tap House, then tap a room. Tap a thing on the shelf to put it in the room. Tap a color to dye it. Tap a thing in the room to see what it does.",
       "A request or a guest has 3 wishes. Each wish you grant earns a star. Tap Done when you're happy.",
-      'Styles. There are 8 styles, and most things have 1 or 2 of them. A wish can ask for one, such as "2 cozy things" or "Nothing silly". While a request or a guest is in play, you\'ll see these marks on the tiles.',
+      'Styles. There are 8 styles, and most things have 1 or 2 of them. A wish can ask for one, such as "2 cozy things" or "Nothing silly". While a request or a guest is in play, tap the lightbulb to see these marks on the tiles.',
     ]);
   });
 

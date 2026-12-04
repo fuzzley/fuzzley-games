@@ -16,10 +16,16 @@ export interface Settings {
   readonly lessMotion: boolean | null;
   /** Whether the stage plays its sounds. */
   readonly sound: boolean;
+  /** Whether a tile shows its thing's styles while a visit is in play, as Hint asks. */
+  readonly hints: boolean;
 }
 
 /** The settings a player starts with. */
-const DEFAULT_SETTINGS: Settings = { lessMotion: null, sound: true };
+const DEFAULT_SETTINGS: Settings = {
+  lessMotion: null,
+  sound: true,
+  hints: false,
+};
 
 /** Holds and keeps the player's settings. */
 @Injectable({ providedIn: "root" })
@@ -43,6 +49,9 @@ export class SettingsService {
   /** Whether the player wants sound. */
   readonly sound = computed(() => this.state().sound);
 
+  /** Whether the player asked Hint for each tile's styles while a visit is in play. */
+  readonly hints = computed(() => this.state().hints);
+
   /** Changes some of the settings, and keeps them. */
   update(change: Partial<Settings>): void {
     this.state.update((settings) => ({ ...settings, ...change }));
@@ -52,9 +61,10 @@ export class SettingsService {
 /** Returns the settings stored, each one that makes sense, else the default. */
 function settingsFrom(saved: StoredFields | null): Settings {
   if (!saved) return DEFAULT_SETTINGS;
-  const { lessMotion, sound } = saved;
+  const { lessMotion, sound, hints } = saved;
   return {
     lessMotion: typeof lessMotion === "boolean" ? lessMotion : null,
     sound: booleanOr(sound, DEFAULT_SETTINGS.sound),
+    hints: booleanOr(hints, DEFAULT_SETTINGS.hints),
   };
 }

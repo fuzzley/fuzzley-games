@@ -36,6 +36,7 @@ import type { At } from "../../view/moment/moment";
 import { DebugService } from "../debug/debug.service";
 import { type Lands, TileDragService } from "../drag/tile_drag.service";
 import { GameService } from "../play/game.service";
+import { SettingsService } from "../play/settings.service";
 import { StagePaletteService } from "../play/stage_palette.service";
 import { ViewKitService } from "../play/view_kit.service";
 import { ROOM_TABS } from "../room/room_tabs";
@@ -145,6 +146,7 @@ export class ShelvesComponent {
   private readonly views = inject(ViewKitService);
   private readonly palettes = inject(StagePaletteService);
   private readonly debug = inject(DebugService);
+  private readonly settings = inject(SettingsService);
   private readonly pictures = inject(TilePicturesService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly over = viewChild.required<ElementRef<HTMLElement>>("over");
@@ -206,23 +208,28 @@ export class ShelvesComponent {
     this.debug.roomThingsOwned(ownedRoomThings(this.stars())),
   );
 
+  /** Whether a tile shows its thing's styles: while a visit is in play and Hint is pressed. */
+  private readonly marked = computed(
+    () => this.game.game().visit !== undefined && this.settings.hints(),
+  );
+
   /** The open part's tiles, or the open spot's in a room. */
   protected readonly tiles = computed<
     readonly ShelfTile<TileId | RoomThingId>[]
   >(() => {
-    const { look, visit, house } = this.game.game();
+    const { look, house } = this.game.game();
     const room = this.inRoom();
     if (room !== null) {
       return roomTilesOf(room.part, {
         decor: house[room.room],
         owned: this.ownedInRooms(),
-        marked: visit !== undefined,
+        marked: this.marked(),
       });
     }
     return tilesOf(partOf(this.game.game().place), {
       look,
       owned: this.owned(),
-      marked: visit !== undefined,
+      marked: this.marked(),
     });
   });
 

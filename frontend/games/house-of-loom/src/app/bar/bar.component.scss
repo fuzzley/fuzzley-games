@@ -27,6 +27,14 @@
   }
 }
 
+// Hint wearing the accent while pressed.
+.hint[aria-pressed="true"] {
+  --fz-button-fill: var(--fz-accent);
+  --fz-button-label: var(--fz-on-accent);
+  --fz-button-edge: transparent;
+  --fz-button-hover: color-mix(in srgb, var(--fz-accent) 86%, var(--fz-text));
+}
+
 // A rail stands the mark alone over its buttons.
 :host(.rail) .name {
   justify-content: center;
