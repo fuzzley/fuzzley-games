@@ -17,6 +17,12 @@
   padding: var(--fz-space-5);
   background: color-mix(in srgb, var(--fz-scrim) 50%, transparent);
 
+  // Clip, not hidden, which is still a scroll container: the sheet rising
+  // from below the window then gives the dialog nothing to scroll to as it
+  // focuses the sheet's first button, which would show the sheet high, then
+  // drop it to its place as the rise ends.
+  overflow: clip;
+
   &[data-side="end"] {
     justify-items: end;
   }
