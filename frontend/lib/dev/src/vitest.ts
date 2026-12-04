@@ -6,7 +6,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
-import angular, { type PluginOptions } from "@analogjs/vite-plugin-angular";
+import angular, {
+  type AnalogIntegrationPlugin,
+} from "@analogjs/vite-plugin-angular";
 import { type Plugin, normalizePath } from "vite";
 import {
   type TestProjectInlineConfiguration,
@@ -138,7 +140,7 @@ export function angularTests({
   });
   if (projects === undefined) {
     return {
-      plugins: [angular(), phaserFromCommonJs()],
+      plugins: [angular(), rawLeftToVite(), phaserFromCommonJs()],
       test: { ...angularSpecs(), coverage: measured },
     };
   }
@@ -199,7 +201,9 @@ function angularProjects({
     {
       extends: false,
       plugins: [
-        angular(compilers.analog),
+        angular(),
+        compilers.analog,
+        rawLeftToVite(),
         phaserFromCommonJs(),
         forwardAddedAndRemoved(),
         keyedBy(
@@ -252,17 +256,55 @@ function compilersOf(
   root: string,
   pure: readonly string[],
 ): {
-  readonly analog: Required<Pick<PluginOptions, "transformFilter">>;
+  readonly analog: AnalogIntegrationPlugin;
   readonly oxc: { readonly include: RegExp };
 } {
   const shared = new RegExp(
     `^${escaped(normalizePath(root))}/(?:${pure.map(escaped).join("|")})/.*\\.ts$`,
   );
   return {
-    analog: { transformFilter: (_code, id) => !shared.test(id) },
+    analog: passedByAnalog(shared),
     // Analog's plugin turns oxc off unless a config sets it, so this turns
     // it back on for the code the plugin passes by.
     oxc: { include: shared },
+  };
+}
+
+/**
+ * Returns a plugin that has Analog's plugin pass by the files whose path a
+ * pattern matches, through the `analog.setup()` hook Analog runs on every
+ * plugin in its config.
+ */
+function passedByAnalog(files: RegExp): AnalogIntegrationPlugin {
+  return {
+    name: "passed-by-analog",
+    analog: {
+      setup(context) {
+        context.registerTransformFilter((_code, id) => !files.test(id));
+      },
+    },
+  };
+}
+
+/**
+ * Returns a plugin that has Analog's plugin leave a `?raw` import to Vite,
+ * which makes it the file's text.
+ *
+ * Analog 3.0.1 compiles a `?raw` import of a `.ts` file as TypeScript,
+ * which loses the text, a regression fixed in analogjs/analog#2904 but not
+ * yet released. This can go once a release holds the fix.
+ */
+function rawLeftToVite(): AnalogIntegrationPlugin {
+  return {
+    name: "raw-left-to-vite",
+    analog: {
+      setup(context) {
+        // The ids Vite's asset plugin loads as a file's text.
+        context.registerTransformFilter(
+          (_code, id) => !/[?&]raw(?:&|$)/.test(id),
+        );
+      },
+    },
   };
 }
 

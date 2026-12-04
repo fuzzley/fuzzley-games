@@ -2,7 +2,7 @@ import { realpathSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
-import { type Plugin, createServer, normalizePath } from "vite";
+import { type Plugin, createServer, normalizePath, resolveConfig } from "vite";
 import type {
   TestProjectInlineConfiguration,
   ViteUserConfig,
@@ -67,12 +67,27 @@ function pluginOf(
 /**
  * Returns what a project's Analog plugin makes of a decorated class at a
  * path, and what it warns of, outside any program it has compiled.
+ *
+ * Vite resolves the project's config first, since Analog's plugin takes in
+ * the plugins that narrow what it compiles only once a config is resolved.
  */
 async function analogCompiled(
   project: TestProjectInlineConfiguration | undefined,
   id: string,
 ): Promise<{ compiled: unknown; warnings: string[] }> {
-  const hook = pluginOf(project, "@analogjs/vite-plugin-angular").transform;
+  const { plugins } = await resolveConfig(
+    {
+      configFile: false,
+      root: ROOT,
+      logLevel: "silent",
+      plugins: project?.plugins ?? [],
+    },
+    "serve",
+  );
+  const hook = pluginOf(
+    { plugins: [...plugins] },
+    "@analogjs/vite-plugin-angular",
+  ).transform;
   const handler = typeof hook === "function" ? hook : hook?.handler;
   if (handler === undefined) {
     throw new Error("Analog's plugin compiles nothing.");
@@ -397,6 +412,17 @@ describe("angularTests", () => {
     );
   });
 
+  it("has Analog's plugin leave a ?raw import to Vite, but look at the file itself", async () => {
+    const config = angularTests({ thresholds: THRESHOLDS });
+    const project = { plugins: config.plugins ?? [] };
+
+    const raw = await analogCompiled(project, `${ROOT}/src/app/board.ts?raw`);
+    const looked = await analogCompiled(project, `${ROOT}/src/app/board.ts`);
+
+    expect(raw).toEqual({ compiled: undefined, warnings: [] });
+    expect(looked.warnings).toHaveLength(1);
+  });
+
   it("loads Phaser from its CommonJS build", () => {
     const config = angularTests({ thresholds: THRESHOLDS });
 
@@ -536,6 +562,16 @@ describe("angularTests, given projects", () => {
 
     expect(passed).toEqual({ compiled: undefined, warnings: [] });
     expect(looked.warnings).toHaveLength(1);
+  });
+
+  it("has Analog's plugin in dom leave a ?raw import to Vite", async () => {
+    const dom = projectsOf(
+      angularTests({ thresholds: THRESHOLDS, projects: PROJECTS }),
+    ).get("dom");
+
+    const raw = await analogCompiled(dom, `${ROOT}/src/app/board.ts?raw`);
+
+    expect(raw).toEqual({ compiled: undefined, warnings: [] });
   });
 
   it("keys dom's cached modules by the code it leaves to oxc", () => {
