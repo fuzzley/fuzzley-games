@@ -24,7 +24,7 @@ export const SHELF_TABS = [
     icon: "glasses",
     parts: [{ id: "glasses", name: "Glasses" }],
   },
-  { name: "Neck", icon: "neck", parts: [{ id: "neck", name: "Neck" }] },
+  { name: "Neck", icon: "scarf", parts: [{ id: "neck", name: "Neck" }] },
   {
     name: "Clingers",
     icon: "clinger",

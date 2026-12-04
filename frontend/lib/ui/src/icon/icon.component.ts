@@ -36,7 +36,6 @@ export const ICON_NAMES = [
   "lock",
   "mine",
   "more",
-  "neck",
   "pause",
   "pencil",
   "play",
@@ -45,6 +44,7 @@ export const ICON_NAMES = [
   "restart",
   "rug",
   "save",
+  "scarf",
   "scene",
   "search",
   "settings",
@@ -81,7 +81,7 @@ export type IconName = (typeof ICON_NAMES)[number];
  * heart are among them, since they sit small on a square, where an outline
  * thins away; so is the star, small in a row as the hearts are; and so are
  * pause, fast-forward, drop and skip, beside play. So are fur, the hat, the
- * bow and the clinger's star, solid shapes an outline would thin away, with
+ * scarf and the clinger's star, solid shapes an outline would thin away, with
  * shake-off, the same star; and the lock, which sits small on what it locks.
  * So are the styles' marks, all but sporty's ball, which sit small beside
  * their words.
@@ -97,9 +97,9 @@ const FILLED: ReadonlySet<IconName> = new Set([
   "lock",
   "mine",
   "more",
-  "neck",
   "pause",
   "play",
+  "scarf",
   "shake-off",
   "skip",
   "star",
