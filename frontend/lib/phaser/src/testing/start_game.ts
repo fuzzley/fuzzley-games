@@ -1,12 +1,16 @@
 import type { Game, Types } from "phaser";
 
-/** Phaser's config for a game a spec starts, but for what the harness sets. */
-export type SpecGameConfig = Omit<Types.Core.GameConfig, "type" | "parent">;
+/**
+ * Phaser's config for a game a spec starts, but for its parent, which the
+ * harness sets.
+ */
+export type SpecGameConfig = Omit<Types.Core.GameConfig, "parent">;
 
 /**
- * Starts a WebGL game, drawing on a context that draws nothing, on a parent
- * of its own in the page, and resolves once it has booted, its loop asleep
- * for a spec to step, its time at a whole millisecond.
+ * Starts a game, drawn with WebGL unless the config's `type` names Phaser's
+ * Canvas renderer, on a context that draws nothing, on a parent of its own in
+ * the page, and resolves once it has booted, its loop asleep for a spec to
+ * step, its time at a whole millisecond.
  *
  * Call {@link installHeadlessPhaser} first, from the test setup.
  */
@@ -16,7 +20,7 @@ export async function startGame(config: SpecGameConfig = {}): Promise<Game> {
   const { Core, Game, WEBGL } = await import("phaser");
   const parent = document.createElement("div");
   document.body.append(parent);
-  const { input = {}, ...rest } = config;
+  const { input = {}, type = WEBGL, ...rest } = config;
   const game = new Game({
     banner: false,
     autoFocus: false,
@@ -24,7 +28,7 @@ export async function startGame(config: SpecGameConfig = {}): Promise<Game> {
     ...rest,
     // Phaser listens for touches only where it thinks the device has them.
     input: typeof input === "boolean" ? input : { touch: true, ...input },
-    type: WEBGL,
+    type,
     parent,
   });
   await new Promise<void>((resolve) => {

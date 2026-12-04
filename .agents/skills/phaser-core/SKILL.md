@@ -265,6 +265,12 @@ Only in the folders that draw.
   it: a mask binds a second unit, which that takes away, and the stage it
   clips is drawn square. A game that raises a batch's units brings the
   strips back.
+- **A `Gradient` or a `Shader` throws as it is made on the Canvas
+  renderer,** which Phaser falls back to in a browser without WebGL, so a
+  scene that adds one stays on its loading card there. Such a scene adds
+  something else where `scene.renderer` isn't a `WebGLRenderer`, as the
+  Solitaire Collection's `TableLight` paints its gradient into a canvas
+  texture, and a spec runs it on the Canvas renderer too.
 - **A `CanvasTexture` uploads its canvas more often than it looks.** Its
   `setSize()` uploads the canvas blank, its `clear()` reads it back and
   uploads it unless its last argument is `false`, and `createCanvas()`
@@ -365,9 +371,10 @@ testing skill has its fixtures.
   fakes no `Date`. The scene's clock starts at a whole millisecond, so
   frames of whole milliseconds add up exactly. Filters, dynamic textures and gradients work as in a
   browser, and a 2D context measures text as a font whose every character is
-  alike. jsdom has no `Path2D`: the harness's keeps the path data it was
-  made from, so a spec compares what a context was handed with a
-  `new Path2D(d)`.
+  alike. A `config` of `{ type: CANVAS }` runs the scene on Phaser's Canvas
+  renderer instead, as a browser without WebGL does. jsdom has no `Path2D`:
+  the harness's keeps the path data it was made from, so a spec compares
+  what a context was handed with a `new Path2D(d)`.
 - **A scene run as a board shows it takes `runKeyedScene(make, options)`,**
   which resolves to `{ run, keys }`: `keys` is the element of the page
   Phaser's keyboard listens on, which takes the focus. It destroys the run

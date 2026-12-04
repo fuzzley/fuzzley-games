@@ -1,4 +1,5 @@
 import {
+  CANVAS,
   type Game,
   type GameObjects,
   type Input,
@@ -428,6 +429,21 @@ describe("runScene", () => {
     const run = await runProbe();
 
     expect(run.game.renderer.type).toBe(WEBGL);
+    run.destroy();
+  });
+
+  it("runs the scene with Phaser's Canvas renderer where the config asks", async () => {
+    const run = await runScene((surroundings) => new ProbeScene(surroundings), {
+      config: { type: CANVAS },
+    });
+    const before = run.scene.frames;
+
+    run.advance(32);
+
+    expect([run.game.renderer.type, run.scene.frames - before]).toEqual([
+      CANVAS,
+      2,
+    ]);
     run.destroy();
   });
 

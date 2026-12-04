@@ -23,10 +23,14 @@ export interface SceneRunOptions {
    * left it, such as with textures loaded.
    */
   readonly prepare?: (game: Game) => void | Promise<void>;
-  /** Phaser's config, beyond what the harness sets, such as `input`. */
+  /**
+   * Phaser's config, beyond what the harness sets, such as `input`, or
+   * `type: CANVAS` for Phaser's Canvas renderer, which a browser without
+   * WebGL draws with.
+   */
   readonly config?: Omit<
     Types.Core.GameConfig,
-    "type" | "parent" | "width" | "height" | "scene"
+    "parent" | "width" | "height" | "scene"
   >;
 }
 
@@ -54,8 +58,8 @@ export type KeyModifiers = Pick<
 >;
 
 /**
- * A scene running in a WebGL game that draws nothing, whose frames a spec
- * steps by hand.
+ * A scene running in a game that draws nothing, whose frames a spec steps by
+ * hand.
  */
 export interface SceneRun<S extends HostedScene> {
   /** The game the scene runs in. */
@@ -119,7 +123,8 @@ export interface SceneRun<S extends HostedScene> {
   loaded(): Promise<void>;
   /**
    * Loses the game's WebGL context, as a browser may, through the context's
-   * own `WEBGL_lose_context`, and resolves once Phaser has heard.
+   * own `WEBGL_lose_context`, and resolves once Phaser has heard. It rejects
+   * in a game on the Canvas renderer, which has no such context.
    */
   loseContext(): Promise<void>;
   /**
@@ -144,8 +149,9 @@ const BUTTON_BITS: Readonly<Record<MouseButton, number>> = {
 const START_TIMEOUT_MS = 5_000;
 
 /**
- * Runs a scene in a WebGL game, for a spec to step frame by frame: real
- * Phaser, its renderer included, drawing on a context that draws nothing.
+ * Runs a scene in a game, for a spec to step frame by frame: real Phaser, its
+ * renderer included, drawing with WebGL unless the config says otherwise, on
+ * a context that draws nothing.
  *
  * Call {@link installHeadlessPhaser} first, from the test setup. A spec
  * asserts on the scene's game objects, never on pixels, and fakes no `Date`:

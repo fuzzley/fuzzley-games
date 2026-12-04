@@ -8,7 +8,7 @@ import {
   afterEach,
   type MockInstance,
 } from "vitest";
-import { GameObjects, Scenes, Textures } from "phaser";
+import { CANVAS, GameObjects, Scenes, Textures } from "phaser";
 import type { FileServer, SceneRun } from "@fz/phaser/testing";
 import { BoardScene } from "@/engine/render/phaser/scene/board_scene";
 import { BoardDeckLoader } from "@/engine/render/phaser/deck/board_deck_loader";
@@ -89,6 +89,11 @@ interface BoardStart {
   readonly loaded?: readonly CardAtlas[];
   /** The scale the board is laid out at; 1 when not given. */
   readonly layoutScale?: number;
+  /**
+   * Whether the board is drawn with Phaser's Canvas renderer, as a browser
+   * without WebGL draws it; with WebGL when not given.
+   */
+  readonly withoutWebGL?: boolean;
 }
 
 /**
@@ -156,7 +161,10 @@ describe("BoardScene", () => {
     run = await runFakeTableBoard(fakeGame, presentation, {
       width: DESIGN.width * layoutScale,
       height: DESIGN.height * layoutScale,
-      config: { zoom: 1 / layoutScale },
+      config: {
+        zoom: 1 / layoutScale,
+        ...(start.withoutWebGL ? { type: CANVAS } : {}),
+      },
       serve,
       prepare: async (game) => {
         await loadAtlases(game, loaded);
@@ -232,6 +240,19 @@ describe("BoardScene", () => {
       (object) => object instanceof GameObjects.Gradient,
     );
     if (!light) throw new Error("The felt has no light");
+    return light;
+  }
+
+  /** Returns the light the scene painted on its felt, drawn without WebGL. */
+  function paintedLight(): GameObjects.Image {
+    const light = run.scene.children.list.find(
+      (object) =>
+        object instanceof GameObjects.Image &&
+        object.texture.key === TableLight.PAINTED_TEXTURE_KEY,
+    );
+    if (!(light instanceof GameObjects.Image)) {
+      throw new Error("The felt has no painted light");
+    }
     return light;
   }
 
@@ -1037,6 +1058,37 @@ describe("BoardScene", () => {
       expect([light.x, light.y, light.width, light.height]).toEqual([
         500, 256, 2500, 1680,
       ]);
+    });
+  });
+
+  describe("drawn without WebGL", () => {
+    beforeEach(async () => {
+      run.destroy();
+      await drawBoard({ withoutWebGL: true });
+    });
+
+    it("draws the board and says it is ready", () => {
+      run.advance(16);
+
+      expect(run.ready).toBe(true);
+    });
+
+    it("lights the felt beneath every placeholder and card", () => {
+      expect(paintedLight().depth).toBeLessThan(
+        depthFor(RenderLayer.PILE_BACKGROUND),
+      );
+    });
+
+    it("spreads the light over the canvas again when it resizes", () => {
+      run.game.scale.resize(1000, 800);
+
+      const light = paintedLight();
+      expect([
+        light.x,
+        light.y,
+        light.displayWidth,
+        light.displayHeight,
+      ]).toEqual([500, 256, 2500, 1680]);
     });
   });
 
