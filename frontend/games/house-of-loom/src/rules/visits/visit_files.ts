@@ -1,11 +1,10 @@
-// The visits' files read: a set of requests, and the guests with the room
-// they stay in. Each JSON file beside this one, the four sets' and
-// guests.json, is the design's, from docs/fuzz-dress-up/requests/, copied
-// as it is and formatted, so a visit is changed in the design's requests/
-// code, its JSON written again and copied here, never edited here alone.
-// A reader takes each visit as its file writes it, tagged with its kind,
-// and refuses a file the game can't read whole rather than dropping what
-// it can't trust.
+// The visits' files read: a set of requests, and the guests with the room they
+// stay in. Each JSON file beside this one, the four sets' and guests.json, is
+// the design's, from docs/archive/fuzz-dress-up/requests/, copied as it is and
+// formatted, so a visit is changed in the design's requests/ code, its JSON
+// written again and copied here, never edited here alone. A reader takes each
+// visit as its file writes it, tagged with its kind, and refuses a file the
+// game can't read whole rather than dropping what it can't trust.
 
 import { isListOf, isRecord, isWhole, unknownKey } from "@fz/core/json";
 import { isKeyOf } from "@fz/core/records";

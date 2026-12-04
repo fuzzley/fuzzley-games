@@ -5,12 +5,12 @@ description: What adding or changing a thing worn, a room thing, a request or a 
 
 # Adding to Liana's House of Loom
 
-What each addition to the game takes. How the specs run, and what to do
-when the goldens, the report or a drawing's parity fails, are the
-[`house-of-loom-testing`](../house-of-loom-testing/SKILL.md) skill's. Paths
-are relative to `frontend/games/house-of-loom/`, where the game's commands
-run, but for the design's, under `docs/fuzz-dress-up/`, whose scripts run
-from the repository's root.
+What each addition to the game takes. How the specs run, and what to do when the
+goldens, the report or a drawing's parity fails, are the
+[`house-of-loom-testing`](../house-of-loom-testing/SKILL.md) skill's. Paths are
+relative to `frontend/games/house-of-loom/`, where the game's commands run, but
+for the design's, under `docs/archive/fuzz-dress-up/`, whose scripts run from
+the repository's root.
 
 ## The Design First
 
@@ -21,34 +21,35 @@ design, at the owner's word, and its scripts are run before the game
 takes it in.
 
 1. **Its code in the design:**
-   - a thing worn in `docs/fuzz-dress-up/art/wardrobe.mjs`: its drawing in
-     its slot's list (`HATS` to `SEATS`), with its id, name, slot, styles
-     and dye, and for a hat its `press` and whether it is `fitted`;
-   - a room thing in `docs/fuzz-dress-up/art/room-plan.mjs`, its record in
-     `CATALOG` and its answer to a tap in `ANSWERS`, and its drawing in
-     `docs/fuzz-dress-up/art/decor-shell.mjs` (walls, floors, windows, the
-     wall and above) or `docs/fuzz-dress-up/art/decor-floor.mjs` (rugs,
-     furniture and corners);
+   - a thing worn in `docs/archive/fuzz-dress-up/art/wardrobe.mjs`: its drawing
+     in its slot's list (`HATS` to `SEATS`), with its id, name, slot, styles and
+     dye, and for a hat its `press` and whether it is `fitted`;
+   - a room thing in `docs/archive/fuzz-dress-up/art/room-plan.mjs`, its record
+     in `CATALOG` and its answer to a tap in `ANSWERS`, and its drawing in
+     `docs/archive/fuzz-dress-up/art/decor-shell.mjs` (walls, floors, windows,
+     the wall and above) or `docs/archive/fuzz-dress-up/art/decor-floor.mjs`
+     (rugs, furniture and corners);
    - a request in its set's `requests` in
-     `docs/fuzz-dress-up/requests/requests.mjs`, and a guest in `GUESTS`
-     in `docs/fuzz-dress-up/requests/guests.mjs`.
+     `docs/archive/fuzz-dress-up/requests/requests.mjs`, and a guest in `GUESTS`
+     in `docs/archive/fuzz-dress-up/requests/guests.mjs`.
 2. **Where a player gets it.** Each tile of the wardrobe is owned once,
    from the start (`START` in `requests.mjs`) or as one request's gift,
    which the sketch's report checks. A room thing is owned from the start
    unless a guest gives it.
 3. **The design's scripts,** each that reads what changed, in the order of
-   design.md's "Regenerating": `docs/fuzz-dress-up/art/make-art.mjs` (the
-   sheets, and each drawing's SVG in `docs/fuzz-dress-up/art/svg/`),
-   `docs/fuzz-dress-up/requests/build.mjs` (`start.json`, each set's JSON,
-   `guests.json`, and every word a visitor says in `requests.md` and
-   `guests.md`), `docs/fuzz-dress-up/sketch/report.mjs` (`results.md`; it
-   exits with 1 at a draft's fault or a visit it can't grant in full),
-   `docs/fuzz-dress-up/sketch/golden.mjs` (the game's
+   design.md's "Regenerating": `docs/archive/fuzz-dress-up/art/make-art.mjs`
+   (the sheets, and each drawing's SVG in
+   `docs/archive/fuzz-dress-up/art/svg/`),
+   `docs/archive/fuzz-dress-up/requests/build.mjs` (`start.json`, each set's
+   JSON, `guests.json`, and every word a visitor says in `requests.md` and
+   `guests.md`), `docs/archive/fuzz-dress-up/sketch/report.mjs` (`results.md`;
+   it exits with 1 at a draft's fault or a visit it can't grant in full),
+   `docs/archive/fuzz-dress-up/sketch/golden.mjs` (the game's
    `src/rules/visits/golden/judged.json`), then
-   `docs/fuzz-dress-up/sketch/build-page.mjs` and
-   `docs/fuzz-dress-up/mocks/make-mocks.mjs`, whose page and mocks play
-   the sketch. Read each diff: a thing a player owns moves the random
-   players' draws from then on, and so the report and the goldens.
+   `docs/archive/fuzz-dress-up/sketch/build-page.mjs` and
+   `docs/archive/fuzz-dress-up/mocks/make-mocks.mjs`, whose page and mocks play
+   the sketch. Read each diff: a thing a player owns moves the random players'
+   draws from then on, and so the report and the goldens.
 
 The game then takes it in, below, and the specs that read what the scripts
 wrote hold it: the goldens and the report pass unchanged where the port is
@@ -65,7 +66,7 @@ right.
    slot's spec holds it to the design's mark for mark, in every dye on
    both palettes.
 3. **Its parity:** `yarn art:parity <slot>-<id>`, its file's name in
-   `docs/fuzz-dress-up/art/svg/`, as the `house-of-loom-testing` skill
+   `docs/archive/fuzz-dress-up/art/svg/`, as the `house-of-loom-testing` skill
    says.
 4. **Its words:** its name, which its tile, the announcer and a gift's card
    show, is player text, written in the design with the `player-text`
@@ -79,8 +80,8 @@ right.
    as Prettier does and the specs hold them equal.
 
 A cut, a pattern or a backdrop takes the same path from the design's
-`CUTS` and `PATTERNS` (`docs/fuzz-dress-up/art/doll.mjs`) or `BACKDROPS`
-(`docs/fuzz-dress-up/art/backdrops.mjs`) through its own catalog
+`CUTS` and `PATTERNS` (`docs/archive/fuzz-dress-up/art/doll.mjs`) or `BACKDROPS`
+(`docs/archive/fuzz-dress-up/art/backdrops.mjs`) through its own catalog
 (`src/rules/catalog/cuts.ts`, `patterns.ts`, `backdrops.ts`) and drawing
 (`src/view/art/doll.ts`, `src/view/art/backdrops.ts`). Its parity is
 `cut-<id>` or `backdrop-<id>`, a pattern having no file of its own to be
@@ -110,11 +111,11 @@ held to, and its sound its kind's, `cut`, `pattern` or `backdrop`.
 
 ## A Sound
 
-A thing's sound is one the design already has, but for a room thing that
-answers in a new way. A new sound is the design's first: its recipe in
-`docs/fuzz-dress-up/sound/sounds.mjs`, made by
-`docs/fuzz-dress-up/sound/make-sounds.mjs`, which writes its measures and
-the sprite's order. Then, in the game:
+A thing's sound is one the design already has, but for a room thing that answers
+in a new way. A new sound is the design's first: its recipe in
+`docs/archive/fuzz-dress-up/sound/sounds.mjs`, made by
+`docs/archive/fuzz-dress-up/sound/make-sounds.mjs`, which writes its measures
+and the sprite's order. Then, in the game:
 
 1. its name in `SOUND_NAMES` in the sprite's order, and for an answer in
    `ANSWER_SOUNDS`;
@@ -159,19 +160,19 @@ thing (`room:<id>`). `guests.json` is copied over
 
 ## A Kind of Wish
 
-The sketch's first: a look's in `docs/fuzz-dress-up/sketch/rules.mjs`
+The sketch's first: a look's in `docs/archive/fuzz-dress-up/sketch/rules.mjs`
 (its type, `grants()` and `wishWords()`) and its search's `nearness()` in
 `solve.mjs`, or a room's in `guests.mjs` (`RoomAsk` and `wordsOf()`) and
 `house.mjs` (`roomGrants()`, `nearness()`); `MINDS` or `ROOM_MINDS` in
-`docs/fuzz-dress-up/sketch/room/game.mjs` where a visitor minds seeing it
-broken; and its edges in `golden.mjs`' `lookEdges()` or `roomEdges()`.
-Then the game: its type in `src/rules/judge/wishes.ts`, in the JSON's
-shape, its reader in `src/rules/judge/read_wishes.ts`, its grant in
-`lookGrants()` (`src/rules/judge/look_wishes.ts`) or `roomGrants()`
+`docs/archive/fuzz-dress-up/sketch/room/game.mjs` where a visitor minds seeing
+it broken; and its edges in `golden.mjs`' `lookEdges()` or `roomEdges()`. Then
+the game: its type in `src/rules/judge/wishes.ts`, in the JSON's shape, its
+reader in `src/rules/judge/read_wishes.ts`, its grant in `lookGrants()`
+(`src/rules/judge/look_wishes.ts`) or `roomGrants()`
 (`src/rules/judge/room_wishes.ts`), `MINDS` or `ROOM_MINDS`
-(`src/rules/judge/minds.ts`) as the sketch's, and the solver's
-`lookNearness()` or `roomNearness()` (`src/testing/solver.ts`). Lint asks
-for its case in each `switch`.
+(`src/rules/judge/minds.ts`) as the sketch's, and the solver's `lookNearness()`
+or `roomNearness()` (`src/testing/solver.ts`). Lint asks for its case in each
+`switch`.
 
 ## Specs That Count
 

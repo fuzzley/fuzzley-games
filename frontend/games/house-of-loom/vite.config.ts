@@ -5,7 +5,7 @@ import { defineConfig, mergeConfig, searchForWorkspaceRoot } from "vite";
 
 /** The design's sounds, outside the workspace, whose take the sound lab plays beside the game's. */
 const DESIGN_SOUNDS = fileURLToPath(
-  new URL("../../../docs/fuzz-dress-up/sound", import.meta.url),
+  new URL("../../../docs/archive/fuzz-dress-up/sound", import.meta.url),
 );
 
 export default defineConfig(

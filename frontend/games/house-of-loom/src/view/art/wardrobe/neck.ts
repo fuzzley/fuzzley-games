@@ -1,4 +1,4 @@
-// The 9 things worn at the neck, docs/fuzz-dress-up/art/wardrobe.mjs's
+// The 9 things worn at the neck, docs/archive/fuzz-dress-up/art/wardrobe.mjs's
 // NECK ported line for line on the kit, each over the fur at the bottom of
 // the fuzzball's disc: a scarf, a bow tie, pearls, a flower garland, a
 // bandana, a medal, a cape, a ruff and a star necklace. The cape alone has

@@ -3,7 +3,7 @@
 A design, built the same day: [As built](#as-built) says where the build
 differs. It changes two things in Liana's House of Loom as it is on the
 site, whose own design is
-[`docs/fuzz-dress-up/design.md`](../fuzz-dress-up/design.md):
+[`docs/archive/fuzz-dress-up/design.md`](../archive/fuzz-dress-up/design.md):
 
 - **House moves into the game.** The button that opens the house card, where
   a player picks a room, leaves the bar and sits on the stage, with an icon
@@ -95,7 +95,7 @@ Built on 2026-12-03, at the owner's word, as designed but for these:
   Dressing room in a new game, or wherever a game kept while its welcome
   waited, as one whose welcome couldn't be loaded, stood.
 - **The game's design keeps its pictures.** The sketch and mocks in
-  `docs/fuzz-dress-up/` still draw House in the bar, as its design says
+  `docs/archive/fuzz-dress-up/` still draw House in the bar, as its design says
   where it lists them. Drawing them again would add every picture to the
   repository's history a second time.
 
@@ -363,7 +363,7 @@ overturn.
 
 ## What this changes in the game's design
 
-As built, `docs/fuzz-dress-up/design.md` changed in these places:
+As built, `docs/archive/fuzz-dress-up/design.md` changed in these places:
 
 - **Decision 40,** "The bar has House and no Requests button", becomes:
   House is on the stage's fourth corner, and the bar has no button for

@@ -1,4 +1,4 @@
-// The 9 backdrops a fuzzball can stand before, docs/fuzz-dress-up/art/
+// The 9 backdrops a fuzzball can stand before, docs/archive/fuzz-dress-up/art/
 // backdrops.mjs ported line for line on the kit: each a felt scene 400
 // units square with its middle at the origin, drawn at dusk in a dark
 // palette and by day in a light one. The Plain backdrop is the stage's own

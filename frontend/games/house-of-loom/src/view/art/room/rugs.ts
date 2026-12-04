@@ -1,4 +1,4 @@
-// A room's 7 rugs, docs/fuzz-dress-up/art/decor-floor.mjs's RUGS ported
+// A room's 7 rugs, docs/archive/fuzz-dress-up/art/decor-floor.mjs's RUGS ported
 // line for line on the kit, with its `ring()`, `mat()`, `onBand()` and
 // `patch()`: a round rug, a braided rug, a runner, a star rug, a flower
 // rug, a patchwork rug and a shaggy rug, each lying flat in its dye in the

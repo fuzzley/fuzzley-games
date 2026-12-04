@@ -1,7 +1,7 @@
-// A lit lamp's light, as docs/fuzz-dress-up/art/room.mjs's roomSvg() casts
-// it behind the lamp: 2 flat discs of pale gold about where its light
-// falls, the outer as wide as the light and the inner a share as wide,
-// each faint, the more so in a dark palette.
+// A lit lamp's light, as docs/archive/fuzz-dress-up/art/room.mjs's roomSvg()
+// casts it behind the lamp: 2 flat discs of pale gold about where its light
+// falls, the outer as wide as the light and the inner a share as wide, each
+// faint, the more so in a dark palette.
 
 import {
   type Answer,

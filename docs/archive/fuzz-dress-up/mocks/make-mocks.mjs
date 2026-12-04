@@ -4,8 +4,8 @@
  * the sketch's own game played by a script, drawn by the sketch's own
  * renderer, with the sounds the game cues.
  *
- * Run it as `node docs/fuzz-dress-up/mocks/make-mocks.mjs`, with `screens`,
- * `storyboards` or `clips` after it to draw only those.
+ * Run it as `node docs/archive/fuzz-dress-up/mocks/make-mocks.mjs`, with
+ * `screens`, `storyboards` or `clips` after it to draw only those.
  */
 
 /**
@@ -31,7 +31,7 @@ import { TRIMS } from "../sketch/room/trim.mjs";
 import { render } from "../sound/sounds.mjs";
 import { SCREENS, STORIES } from "./stories.mjs";
 
-const sharp = createRequire(new URL("../../../frontend/", import.meta.url))(
+const sharp = createRequire(new URL("../../../../frontend/", import.meta.url))(
   "sharp",
 );
 const HERE = fileURLToPath(new URL(".", import.meta.url));

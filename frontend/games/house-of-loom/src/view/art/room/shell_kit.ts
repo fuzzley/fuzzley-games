@@ -1,4 +1,4 @@
-// The helpers docs/fuzz-dress-up/art/decor-shell.mjs's drawings of a
+// The helpers docs/archive/fuzz-dress-up/art/decor-shell.mjs's drawings of a
 // room's shell share beyond the kit, ported line for line on it, kept apart
 // from the kit so they load with the room rather than with the dressing
 // room's chunk.

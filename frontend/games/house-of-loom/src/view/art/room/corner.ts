@@ -1,4 +1,4 @@
-// A room's 9 corner pieces, docs/fuzz-dress-up/art/decor-floor.mjs's
+// A room's 9 corner pieces, docs/archive/fuzz-dress-up/art/decor-floor.mjs's
 // CORNER ported line for line on the kit, with its `leaf()` and `pot()`: a
 // floor lamp, a plant, a yarn basket, a vase, a cactus, a telescope, a
 // jack-o'-lantern, a ball bin and a rocking horse, each standing in its dye

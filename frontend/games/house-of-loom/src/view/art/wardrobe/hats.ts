@@ -1,10 +1,10 @@
-// The 16 hats, docs/fuzz-dress-up/art/wardrobe.mjs's `HATS` ported line for
-// line on the kit, with the helpers they are drawn with: a rim lower at the
-// front than at the sides, and a band that follows it. Each is drawn in its
-// dye in the fuzzball's units, sitting on the top of its head, with the
-// span of the fur's edge it presses flat where it presses any, and every
-// hat but those the catalog fits to the head grown as the design grows
-// them to read on the fuzzball.
+// The 16 hats, docs/archive/fuzz-dress-up/art/wardrobe.mjs's `HATS` ported line
+// for line on the kit, with the helpers they are drawn with: a rim lower at the
+// front than at the sides, and a band that follows it. Each is drawn in its dye
+// in the fuzzball's units, sitting on the top of its head, with the span of the
+// fur's edge it presses flat where it presses any, and every hat but those the
+// catalog fits to the head grown as the design grows them to read on the
+// fuzzball.
 
 import { keysOf, recordOf } from "@fz/core/records";
 import { type ThingId, WARDROBE } from "../../../rules/catalog/wardrobe";

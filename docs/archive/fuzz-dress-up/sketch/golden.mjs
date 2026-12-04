@@ -3,15 +3,14 @@
  * over looks and rooms drawn at random and made at each wish's edge, which
  * the game's judge is held to, answer for answer.
  *
- * `node docs/fuzz-dress-up/sketch/golden.mjs`, from the repository's root,
- * writes from scratch the game's `src/rules/visits/golden/judged.json`: for
- * each request, 300 looks its random dresser draws from the wardrobe a
- * player has on reaching it, and for each of its wishes a look made to sit
- * just inside the wish and one just outside; for each guest, 300 rooms its
- * random decorator draws from the room things a player has by then, and
- * each of its wishes' edges the same way. Each look or room is a line of
- * text, as `lookLine()` and `roomLine()` write it, after the sketch's
- * answer.
+ * `node docs/archive/fuzz-dress-up/sketch/golden.mjs`, from the repository's
+ * root, writes from scratch the game's `src/rules/visits/golden/judged.json`:
+ * for each request, 300 looks its random dresser draws from the wardrobe a
+ * player has on reaching it, and for each of its wishes a look made to sit just
+ * inside the wish and one just outside; for each guest, 300 rooms its random
+ * decorator draws from the room things a player has by then, and each of its
+ * wishes' edges the same way. Each look or room is a line of text, as
+ * `lookLine()` and `roomLine()` write it, after the sketch's answer.
  */
 
 /** @import { Look, Worn } from "../art/look.mjs" */
@@ -19,7 +18,7 @@
 /** @import { Item, Style } from "../art/wardrobe.mjs" */
 /** @import { Guest, RoomWish } from "../requests/guests.mjs" */
 /** @import { PlainWish, Request } from "./rules.mjs" */
-/** @import { Printer } from "../../../frontend/lib/dev/src/script.ts" */
+/** @import { Printer } from "../../../../frontend/lib/dev/src/script.ts" */
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -29,7 +28,7 @@ import {
   isStop,
   readArgs,
   stopWith,
-} from "../../../frontend/lib/dev/src/script.ts";
+} from "../../../../frontend/lib/dev/src/script.ts";
 import { BACKDROPS } from "../art/backdrops.mjs";
 import { CUTS, PATTERNS } from "../art/doll.mjs";
 import { seeded } from "../art/kit.mjs";
@@ -58,10 +57,10 @@ export const DRAWN = 300;
 /** The file the goldens are written to. */
 const JUDGED = join(
   import.meta.dirname,
-  "../../../frontend/games/house-of-loom/src/rules/visits/golden/judged.json",
+  "../../../../frontend/games/house-of-loom/src/rules/visits/golden/judged.json",
 );
 
-const USAGE = `Usage: node docs/fuzz-dress-up/sketch/golden.mjs
+const USAGE = `Usage: node docs/archive/fuzz-dress-up/sketch/golden.mjs
 
 Judges looks and rooms with the sketch's judge() and judgeRoom(), drawn at
 random and made at each wish's edge, and writes them with the sketch's

@@ -273,8 +273,8 @@ export function portMarks(commands: Painting["commands"]): readonly string[] {
 }
 
 /**
- * Returns the SVG text a drawing of the design's writes, by its module's
- * path under docs/fuzz-dress-up/ and its function's name, called with some
+ * Returns the SVG text a drawing of the design's writes, by its module's path
+ * under docs/archive/fuzz-dress-up/ and its function's name, called with some
  * arguments.
  *
  * @throws {TypeError} Where the function returns anything but SVG text.
@@ -286,14 +286,16 @@ export async function designSvg(
 ): Promise<string> {
   const svg = await designCall(path, name, ...args);
   if (typeof svg !== "string") {
-    throw new TypeError(`docs/fuzz-dress-up/${path}'s ${name} wrote no SVG.`);
+    throw new TypeError(
+      `docs/archive/fuzz-dress-up/${path}'s ${name} wrote no SVG.`,
+    );
   }
   return svg;
 }
 
 /**
  * Returns the marks a drawing of the design's draws, by its module's path
- * under docs/fuzz-dress-up/ and its function's name, called with some
+ * under docs/archive/fuzz-dress-up/ and its function's name, called with some
  * arguments.
  *
  * @throws {TypeError} Where the function returns anything but SVG text.
@@ -344,7 +346,7 @@ export async function designThingMarks(
   const things = await designExport(path, name);
   const thing = isRecord(things) ? things[id] : undefined;
   if (!isRecord(thing)) {
-    throw new TypeError(`docs/fuzz-dress-up/${path} has no ${id}.`);
+    throw new TypeError(`docs/archive/fuzz-dress-up/${path} has no ${id}.`);
   }
   const inks = [await dyeForDesign(dye, mode), await paletteForDesign(mode)];
   const marks = (part: "draw" | "behind"): readonly string[] => {

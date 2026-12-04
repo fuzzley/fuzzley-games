@@ -1,4 +1,4 @@
-// A room's 4 floors, docs/fuzz-dress-up/art/decor-shell.mjs's floor
+// A room's 4 floors, docs/archive/fuzz-dress-up/art/decor-shell.mjs's floor
 // DRAWINGS ported line for line on the kit, with its `floor()`: each from
 // the floor line to the room's near edge, a quiet pattern in the shades
 // `quiet()` mixes from its dye. Every shade is mixed from the dye it is

@@ -29,8 +29,8 @@ const MS = Array.from({ length: LENGTH_MS }, (_, i) => i);
 
 /**
  * What the House of Loom sketch's `wobble(t, swings)`, in
- * `docs/fuzz-dress-up/sketch/room/motion.mjs`, gives at a dozen points, at
- * the swings its moments wobble by, as `[done, swings, wobble]`.
+ * `docs/archive/fuzz-dress-up/sketch/room/motion.mjs`, gives at a dozen points,
+ * at the swings its moments wobble by, as `[done, swings, wobble]`.
  */
 const WOBBLE_PINS: readonly (readonly [number, number, number])[] = [
   [0, 1.5, 0],

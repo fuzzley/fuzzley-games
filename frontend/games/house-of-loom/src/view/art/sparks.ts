@@ -1,6 +1,6 @@
 // The sparks of static about a fuzzball whose fur is on end,
-// docs/fuzz-dress-up/art/doll.mjs's sparks() ported line for line on the
-// kit: 5 zigzags in a ring about the fuzzball, fading in as the fur passes
+// docs/archive/fuzz-dress-up/art/doll.mjs's sparks() ported line for line on
+// the kit: 5 zigzags in a ring about the fuzzball, fading in as the fur passes
 // Fluffy and flickering as the ring turns.
 
 import type { ArtPalette } from "./art_palette";

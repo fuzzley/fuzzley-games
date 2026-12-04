@@ -4,7 +4,7 @@
  * wardrobe and the room things a game starts with, and `requests.md` and
  * `guests.md` with every word a fuzzball says.
  *
- * Run it as `node docs/fuzz-dress-up/requests/build.mjs`.
+ * Run it as `node docs/archive/fuzz-dress-up/requests/build.mjs`.
  */
 
 import { writeFile } from "node:fs/promises";

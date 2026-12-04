@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Holds the game's drawings to the design's own: each drawing the port
- * makes, written as SVG by `svgOf()`, beside the design's file that draws
- * it in `docs/fuzz-dress-up/art/svg/`, both drawn in headless Chrome at 256
- * px on the design's dark stage, and the share of the pixels either inks
- * that lie more than 24 levels apart in any channel.
+ * Holds the game's drawings to the design's own: each drawing the port makes,
+ * written as SVG by `svgOf()`, beside the design's file that draws it in
+ * `docs/archive/fuzz-dress-up/art/svg/`, both drawn in headless Chrome at 256
+ * px on the design's dark stage, and the share of the pixels either inks that
+ * lie more than 24 levels apart in any channel.
  *
  *   yarn art:parity [--out <folder>] [<drawing> ...]
  *
@@ -151,7 +151,7 @@ const VIEWPORT = { width: 1200, height: 900, deviceScaleFactor: 1 };
 const USAGE = `Usage: yarn art:parity [options] [<drawing> ...]
 
 Draws each drawing the port makes beside the design's file in
-docs/fuzz-dress-up/art/svg/, both at ${String(SIZE)} px in headless Chrome, and
+docs/archive/fuzz-dress-up/art/svg/, both at ${String(SIZE)} px in headless Chrome, and
 prints the share of their pixels more than ${String(APART_LEVELS)} levels apart. Names a
 drawing by the design's file, less its .svg, as cut-round; every one
 unless given.

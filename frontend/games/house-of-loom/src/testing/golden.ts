@@ -1,6 +1,6 @@
-// The judge's goldens: the sketch's own answers over looks and rooms,
-// written down by docs/fuzz-dress-up/sketch/golden.mjs, which the game's
-// judge is held to answer for answer.
+// The judge's goldens: the sketch's own answers over looks and rooms, written
+// down by docs/archive/fuzz-dress-up/sketch/golden.mjs, which the game's judge
+// is held to answer for answer.
 //
 // A golden line is the sketch's answer, a digit a wish, 1 where it is
 // granted, and the stars, then after a bar a look's parts or a room's:

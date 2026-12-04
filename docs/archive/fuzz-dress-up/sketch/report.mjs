@@ -1,8 +1,8 @@
 /**
  * Plays every draft request and guest and writes `results.md`: each one's
- * wishes, the fewest changes found that grant all 3, and how a random
- * dresser or decorator does.
- * Run with `node docs/fuzz-dress-up/sketch/report.mjs` from the repository's
+ * wishes, the fewest changes found that grant all 3, and how a random dresser
+ * or decorator does. Run with
+ * `node docs/archive/fuzz-dress-up/sketch/report.mjs` from the repository's
  * root.
  */
 

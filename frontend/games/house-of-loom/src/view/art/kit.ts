@@ -1,4 +1,4 @@
-// The design's drawing kit, docs/fuzz-dress-up/art/kit.mjs, ported on
+// The design's drawing kit, docs/archive/fuzz-dress-up/art/kit.mjs, ported on
 // @fz/phaser/shapes' paths and groups: each function of the same name and
 // arguments as the design's, returning paint commands where the design's
 // returns SVG text, so a drawing ports line for line, its `+` a spread.

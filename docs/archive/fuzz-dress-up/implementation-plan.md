@@ -2,7 +2,8 @@
 
 **Built** from 2026-12-01 to 03 and merged into `main`, as "As built"
 below says. The game is live in the catalog, marked "In development" until
-you take the mark off (§11).
+you take the mark off (§11). **Archived** with the design on 2026-12-04, at
+your word: "Since the build", at the end of "As built", says what moved.
 
 Written 2026-12-01, as a companion to
 [`design.md`](design.md). The design says what the game is: its 52
@@ -58,7 +59,7 @@ Paths are relative to `frontend/` unless they start with `docs/`,
 - Fuzz Flux, the newest game, as built: its workspace, configs, floors and
   CI part, its timeline (`src/view/timeline/`), its settings' Less motion,
   and its plan's "Part 2, as built"
-  ([`implementation-plan.md`](../archive/fuzz-flux/implementation-plan.md)),
+  ([`implementation-plan.md`](../fuzz-flux/implementation-plan.md)),
   whose layout this plan keeps, and whose lessons it takes (§10).
 - The site's catalog (`site/src/app/provider/games.ts`, `categories.ts`,
   `site/games.json`), and `.github/workflows/verify.yml`'s test parts.
@@ -80,8 +81,8 @@ passes among them, against §1's "about 200 commits in 40 packages" besides
 the gates' own, and the game is live at https://fuzzley.games, still "In
 development". A package named for a gate (G0F, G1F, G1G, G2F, G3F, G3G,
 G4F) answered that gate's whole-phase review, and Za to Zc and Z1 were
-§6's health passes. The work log (§7) stays on its branch,
-`house-of-loom-log`, until you say it can go.
+§6's health passes. The work log (§7) stayed on its branch,
+`house-of-loom-log`, until you said it could go, on 2026-12-04.
 
 | Gate | Pushed                                   | Commits | What it carried                                                                                                                                                                                                                             |
 | ---- | ---------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -187,6 +188,16 @@ pages in `src/view/tiles/pages.ts`; its shell's pieces in `src/app/`, as
 `app-` components; and its made-up cake in `src/testing/made_up/`. A path
 under `lib/dress-up/` in this plan is where a piece was built, not where
 it is.
+
+The same day, at your word, the work log's branch and its worktree were
+deleted, and this folder moved from `docs/fuzz-dress-up/` to
+`docs/archive/fuzz-dress-up/`, every path that names it following it,
+among them the game's specs, tools, skills, `AGENTS.md` and README, its
+Vite config, the two designs that came after it, and the design's own
+scripts, whose paths to `frontend/` climb one folder more. Run from here,
+the design's scripts write the goldens, the report, the requests and the
+page byte for byte as they were. This plan's own text keeps the paths it
+was written with.
 
 ## Your rules for this build
 

@@ -10,7 +10,7 @@ that holds the game to its design fails. The patterns of every Angular
 workspace's specs are the `angular-testing` skill's, and the headless
 Phaser harness is `phaser-core`'s. Paths are relative to
 `frontend/games/house-of-loom/`, where the commands run, but for the
-design's, under `docs/fuzz-dress-up/`, whose scripts run from the
+design's, under `docs/archive/fuzz-dress-up/`, whose scripts run from the
 repository's root.
 
 ## Projects and Coverage
@@ -49,13 +49,13 @@ Then:
 - **Never edit a file a script writes, or one a player's game wrote.**
   Change what the script reads, and run it:
   - `src/rules/visits/golden/judged.json`, which
-    `docs/fuzz-dress-up/sketch/golden.mjs` writes, and
-    `docs/fuzz-dress-up/sketch/results.md`, which `report.mjs` beside it
+    `docs/archive/fuzz-dress-up/sketch/golden.mjs` writes, and
+    `docs/archive/fuzz-dress-up/sketch/results.md`, which `report.mjs` beside it
     writes;
   - `src/rules/catalog/start.json`, and the sets' JSON and `guests.json` in
     `src/rules/visits/`, each the design's file in
-    `docs/fuzz-dress-up/requests/`, which `build.mjs` there writes, copied
-    as it is, and held equal to it by `start.spec.ts` and
+    `docs/archive/fuzz-dress-up/requests/`, which `build.mjs` there writes,
+    copied as it is, and held equal to it by `start.spec.ts` and
     `visit_files.spec.ts`;
   - the sound sprite in `src/scene/sounds/`, which `yarn build:sounds`
     writes;
@@ -78,14 +78,14 @@ Then:
 
 ## The Judge's Goldens
 
-`node docs/fuzz-dress-up/sketch/golden.mjs` judges, with the sketch's own
-`judge()` and `judgeRoom()`, 300 looks drawn for each request from what a
-player owns on reaching it, 300 rooms for each guest, and a look or a room
-just inside and just outside each wish (`lookEdges()`, `roomEdges()`), and
-writes each as a line after its answer to `judged.json`.
-`src/rules/visits/golden/golden.spec.ts` judges each line's look or room
-by the game's judge, for the game's own visits, and holds the line, the
-game's answer in place of the sketch's, to the file's.
+`node docs/archive/fuzz-dress-up/sketch/golden.mjs` judges, with the sketch's
+own `judge()` and `judgeRoom()`, 300 looks drawn for each request from what a
+player owns on reaching it, 300 rooms for each guest, and a look or a room just
+inside and just outside each wish (`lookEdges()`, `roomEdges()`), and writes
+each as a line after its answer to `judged.json`.
+`src/rules/visits/golden/golden.spec.ts` judges each line's look or room by the
+game's judge, for the game's own visits, and holds the line, the game's answer
+in place of the sketch's, to the file's.
 
 - **A line** is a digit a wish, 1 where it is granted, and the stars, then
   after a bar what was judged:
@@ -115,15 +115,14 @@ spec holds its parts to the sketch's own `solve.mjs`.
 Each of these holds the game to the sketch's own answers, so a failure is
 the port's fault until the sketch is shown wrong.
 
-1. **A golden line.** The spec's diff shows the line with the game's
-   answer. The digit that differs names the wish, its visit's file gives
-   the wish's kind, and the line after the bar what was judged. Read the
-   game's grant of that kind (`lookGrants()`,
-   `src/rules/judge/look_wishes.ts`, or `roomGrants()`,
+1. **A golden line.** The spec's diff shows the line with the game's answer. The
+   digit that differs names the wish, its visit's file gives the wish's kind,
+   and the line after the bar what was judged. Read the game's grant of that
+   kind (`lookGrants()`, `src/rules/judge/look_wishes.ts`, or `roomGrants()`,
    `src/rules/judge/room_wishes.ts`) beside the sketch's (`grants()` in
-   `docs/fuzz-dress-up/sketch/rules.mjs`, `roomGrants()` in
-   `docs/fuzz-dress-up/sketch/house.mjs`). Give the wish's spec in `pure`
-   a case of that look or room that fails as the line did, then fix the
+   `docs/archive/fuzz-dress-up/sketch/rules.mjs`, `roomGrants()` in
+   `docs/archive/fuzz-dress-up/sketch/house.mjs`). Give the wish's spec in
+   `pure` a case of that look or room that fails as the line did, then fix the
    rule.
 2. **A report row, or a visit not granted in full.** With the goldens
    passing, the judge is right, and the fault is a player's or in what is
@@ -155,14 +154,14 @@ the port's fault until the sketch is shown wrong.
   `src/view/moment/dressing/`, `room/` and `visits/`, and Less motion is a
   version of it (`motion: "less"`), which its spec plays too.
 - **The moments are held to the design four ways:**
-  `src/view/moment/feel.spec.ts` holds every number of `FeelTuning` to the
-  row of design.md's "The feel in numbers" that sets it (`WRITTEN`), or to
-  the sketch's `docs/fuzz-dress-up/sketch/room/motion.mjs` (`FROM_FEEL`,
-  `FROM_ANSWERS`, `PLAYED`), so a number with words in neither has no
-  place; `storyboards.spec.ts` plays each storyboard's taps from
-  `docs/fuzz-dress-up/mocks/stories.mjs` and reads each frame its caption
-  tells of; `room/sketch.spec.ts` calls the sketch's own motion for each of
-  a room's moments; and the measures specs (`measures.spec.ts`,
+  `src/view/moment/feel.spec.ts` holds every number of `FeelTuning` to the row
+  of design.md's "The feel in numbers" that sets it (`WRITTEN`), or to the
+  sketch's `docs/archive/fuzz-dress-up/sketch/room/motion.mjs` (`FROM_FEEL`,
+  `FROM_ANSWERS`, `PLAYED`), so a number with words in neither has no place;
+  `storyboards.spec.ts` plays each storyboard's taps from
+  `docs/archive/fuzz-dress-up/mocks/stories.mjs` and reads each frame its
+  caption tells of; `room/sketch.spec.ts` calls the sketch's own motion for each
+  of a room's moments; and the measures specs (`measures.spec.ts`,
   `room/measures.spec.ts`) hold the design's limits, among them a thing on
   within 330 ms of its tap and no more effects at once than `POOLS` hold.
 
@@ -178,12 +177,12 @@ the port's fault until the sketch is shown wrong.
 - **`yarn art:parity [<drawing> ...]`** draws the port's drawing and the
   design's file of it in headless Chrome and fails one past `BOUND`. No
   check runs it, so run it on each drawing a change touches, named as its
-  file in `docs/fuzz-dress-up/art/svg/` is, and give the rows in the
+  file in `docs/archive/fuzz-dress-up/art/svg/` is, and give the rows in the
   commit's body. `tools/art-parity.spec.ts` holds that it draws every
   file there.
-- **The sounds:** `tools/build-sounds.spec.ts` holds each recipe to the
-  design's `docs/fuzz-dress-up/sound/measures.md`, and the shipped sprite
-  to what the recipes make now, so a recipe changed is built again with
+- **The sounds:** `tools/build-sounds.spec.ts` holds each recipe to the design's
+  `docs/archive/fuzz-dress-up/sound/measures.md`, and the shipped sprite to what
+  the recipes make now, so a recipe changed is built again with
   `yarn build:sounds`, which needs ffmpeg.
 
 ## The Scene and the Shell

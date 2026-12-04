@@ -49,7 +49,7 @@ import {
  * @typedef {[number, string, number?]} Step
  */
 
-const sharp = createRequire(new URL("../../../frontend/", import.meta.url))(
+const sharp = createRequire(new URL("../../../../frontend/", import.meta.url))(
   "sharp",
 );
 const run = promisify(execFile);

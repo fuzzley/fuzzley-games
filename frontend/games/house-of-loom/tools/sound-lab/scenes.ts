@@ -1,7 +1,7 @@
-// The sound lab's scenes: the design's reels (docs/fuzz-dress-up/sound/
-// make-sounds.mjs, heard in docs/fuzz-dress-up/sound/reels/), each played
-// from the game's sprite and the same moments on the design's take beside
-// them.
+// The sound lab's scenes: the design's reels (docs/archive/fuzz-dress-up/sound/
+// make-sounds.mjs, heard in docs/archive/fuzz-dress-up/sound/reels/), each
+// played from the game's sprite and the same moments on the design's take
+// beside them.
 
 import type { LabCue, LabScene } from "@fz/dev/sound-lab-page";
 import type { SoundName } from "../../src/view/sounds/sounds";

@@ -1,4 +1,4 @@
-// The helpers docs/fuzz-dress-up/art/decor-floor.mjs's drawings of the
+// The helpers docs/archive/fuzz-dress-up/art/decor-floor.mjs's drawings of the
 // things on a room's floor share beyond the kit, ported line for line on
 // it, kept apart from the kit so they load with the room rather than with
 // the dressing room's chunk.

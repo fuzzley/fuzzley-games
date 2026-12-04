@@ -1,9 +1,9 @@
 # Liana's House of Loom: a tune-up
 
-Six changes the owner asked for on 2026-12-04 in Liana's House of Loom as it
-is on the site, built the same day. The game's own design is
-[`docs/fuzz-dress-up/design.md`](../fuzz-dress-up/design.md), whose
-decisions 53 and 54 hold the two rules that changed and decision 55 the
+Six changes the owner asked for on 2026-12-04 in Liana's House of Loom as it is
+on the site, built the same day. The game's own design is
+[`docs/archive/fuzz-dress-up/design.md`](../archive/fuzz-dress-up/design.md),
+whose decisions 53 and 54 hold the two rules that changed and decision 55 the
 house card's new look, and Liana's welcome's is
 [`docs/house-button-and-welcome/design.md`](../house-button-and-welcome/design.md).
 

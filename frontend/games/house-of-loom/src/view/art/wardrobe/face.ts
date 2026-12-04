@@ -1,4 +1,4 @@
-// The 7 things worn on the face, docs/fuzz-dress-up/art/wardrobe.mjs's
+// The 7 things worn on the face, docs/archive/fuzz-dress-up/art/wardrobe.mjs's
 // `FACE` ported line for line on the kit: rosy cheeks, freckles, lashes, a
 // mustache, star paint, fangs and big brows, each drawn in its dye in the
 // fuzzball's units, about the design's eyes. The lashes are drawn in their

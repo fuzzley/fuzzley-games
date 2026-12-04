@@ -1,6 +1,6 @@
 // What tools/art-parity.mjs holds to the design's own drawings, which it
 // loads through Vite: each drawing the port makes, by the name of the
-// design's file in docs/fuzz-dress-up/art/svg/ that draws it, in the
+// design's file in docs/archive/fuzz-dress-up/art/svg/ that draws it, in the
 // design's dark palette, a thing worn or a room thing in the dye its
 // catalog gives it, which the catalog's specs hold to the design's, Liana in
 // the dark mode's own colors, which are its, or a backdrop at dusk, and in

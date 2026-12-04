@@ -1,10 +1,11 @@
-// Liana, the fuzzball who keeps the house, docs/fuzz-dress-up/art/liana.mjs
-// ported line for line on the kit: a little girl of the family, her fur
-// brushed into a fringe and two braids, with three ribbons, lashes and rosy
-// cheeks. Her color and her cut are on no shelf, so no player's fuzzball
-// can look like her. She is drawn in her mode's colors alone, none of the
-// palette's roles, so each of her pictures is drawn once in each mode: the
-// shell shows `svgOf()` of one as an image, and the scene never draws her.
+// Liana, the fuzzball who keeps the house,
+// docs/archive/fuzz-dress-up/art/liana.mjs ported line for line on the kit: a
+// little girl of the family, her fur brushed into a fringe and two braids, with
+// three ribbons, lashes and rosy cheeks. Her color and her cut are on no shelf,
+// so no player's fuzzball can look like her. She is drawn in her mode's colors
+// alone, none of the palette's roles, so each of her pictures is drawn once in
+// each mode: the shell shows `svgOf()` of one as an image, and the scene never
+// draws her.
 
 import type { PaintCommand, Painting } from "@fz/phaser/shapes";
 import type { ColorMode } from "@fz/style/themes";

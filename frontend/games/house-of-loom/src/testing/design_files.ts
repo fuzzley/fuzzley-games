@@ -1,5 +1,5 @@
-// The design's files under docs/fuzz-dress-up/, which specs hold the game
-// to.
+// The design's files under docs/archive/fuzz-dress-up/, which specs hold the
+// game to.
 
 import { isListOf, isRecord } from "@fz/core/json";
 import type { ColorMode } from "@fz/style/themes";
@@ -8,19 +8,22 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 /** The design's folder, from the repository's root. */
-const DESIGN = join(import.meta.dirname, "../../../../../docs/fuzz-dress-up");
+const DESIGN = join(
+  import.meta.dirname,
+  "../../../../../docs/archive/fuzz-dress-up",
+);
 
-/** Returns the text of a file of the design's, by its path under docs/fuzz-dress-up/. */
+/** Returns the text of a file of the design's, by its path under docs/archive/fuzz-dress-up/. */
 export function designText(path: string): string {
   return readFileSync(join(DESIGN, path), "utf8");
 }
 
-/** Returns the names of the files in a folder of the design's, by its path under docs/fuzz-dress-up/, in order. */
+/** Returns the names of the files in a folder of the design's, by its path under docs/archive/fuzz-dress-up/, in order. */
 export function designFiles(folder: string): readonly string[] {
   return readdirSync(join(DESIGN, folder)).sort();
 }
 
-/** Returns a JSON file of the design's, by its path under docs/fuzz-dress-up/, as it reads. */
+/** Returns a JSON file of the design's, by its path under docs/archive/fuzz-dress-up/, as it reads. */
 export function designJson(path: string): unknown {
   return JSON.parse(designText(path));
 }
@@ -71,7 +74,7 @@ export function designPart(path: string, from: string, to: string): string {
   );
   if (start < 0 || end < 0) {
     throw new RangeError(
-      `docs/fuzz-dress-up/${path} has no lines from "${from}" to "${to}".`,
+      `docs/archive/fuzz-dress-up/${path} has no lines from "${from}" to "${to}".`,
     );
   }
   return lines.slice(start, end + 1).join("\n");
@@ -110,8 +113,8 @@ export function idsIn(part: string): readonly string[] {
 
 /**
  * Returns the view a drawing of the design's is drawn in, by its SVG file's
- * path under docs/fuzz-dress-up/: its viewBox's middle, across and down, and
- * half its width.
+ * path under docs/archive/fuzz-dress-up/: its viewBox's middle, across and
+ * down, and half its width.
  *
  * @throws {RangeError} Where the file has no viewBox.
  */
@@ -120,7 +123,7 @@ export function designView(
 ): readonly [x: number, y: number, half: number] {
   const box = /viewBox="([^"]+)"/.exec(designText(path))?.[1];
   if (box === undefined) {
-    throw new RangeError(`docs/fuzz-dress-up/${path} has no viewBox.`);
+    throw new RangeError(`docs/archive/fuzz-dress-up/${path} has no viewBox.`);
   }
   const [x = 0, y = 0, width = 0, height = 0] = box.split(" ").map(Number);
   return [x + width / 2, y + height / 2, width / 2];
@@ -135,8 +138,8 @@ export function designSounds(): readonly string[] {
 }
 
 /**
- * Returns what a module of the design's exports by a name, by the module's
- * path under docs/fuzz-dress-up/, as it is, for a spec to hold the game to
+ * Returns what a module of the design's exports by a name, by the module's path
+ * under docs/archive/fuzz-dress-up/, as it is, for a spec to hold the game to
  * what the design's own code gives.
  *
  * @throws {RangeError} Where the module exports nothing by that name.
@@ -148,14 +151,16 @@ export async function designExport(
   const module: unknown = await import(pathToFileURL(join(DESIGN, path)).href);
   const exported = isRecord(module) ? module[name] : undefined;
   if (exported === undefined) {
-    throw new RangeError(`docs/fuzz-dress-up/${path} exports no ${name}.`);
+    throw new RangeError(
+      `docs/archive/fuzz-dress-up/${path} exports no ${name}.`,
+    );
   }
   return exported;
 }
 
 /**
- * Returns what a function a module of the design's exports returns, called
- * with some arguments, by the module's path under docs/fuzz-dress-up/ and
+ * Returns what a function a module of the design's exports returns, called with
+ * some arguments, by the module's path under docs/archive/fuzz-dress-up/ and
  * the function's name: SVG text, from a drawing of the design's.
  *
  * @throws {TypeError} Where the module exports no function by that name.
@@ -167,7 +172,9 @@ export async function designCall(
 ): Promise<unknown> {
   const exported = await designExport(path, name);
   if (!isFunction(exported)) {
-    throw new TypeError(`docs/fuzz-dress-up/${path}'s ${name} is no function.`);
+    throw new TypeError(
+      `docs/archive/fuzz-dress-up/${path}'s ${name} is no function.`,
+    );
   }
   return exported(...args);
 }
@@ -190,14 +197,14 @@ export async function designSeeded(seed: number): Promise<() => number> {
   const random = await designCall("art/kit.mjs", "seeded", seed);
   if (!isFunction(random)) {
     throw new TypeError(
-      "docs/fuzz-dress-up/art/kit.mjs's seeded() returns no function.",
+      "docs/archive/fuzz-dress-up/art/kit.mjs's seeded() returns no function.",
     );
   }
   return () => {
     const next = random();
     if (typeof next !== "number") {
       throw new TypeError(
-        "docs/fuzz-dress-up/art/kit.mjs's seeded() drew no number.",
+        "docs/archive/fuzz-dress-up/art/kit.mjs's seeded() drew no number.",
       );
     }
     return next;
@@ -206,9 +213,9 @@ export async function designSeeded(seed: number): Promise<() => number> {
 
 /**
  * Returns the lines of the Markdown table under a heading of a file of the
- * design's, by the file's path under docs/fuzz-dress-up/ and the heading's
- * words: its headings' line, its rule and its rows, as the file writes
- * them.
+ * design's, by the file's path under docs/archive/fuzz-dress-up/ and the
+ * heading's words: its headings' line, its rule and its rows, as the file
+ * writes them.
  *
  * @throws {RangeError} Where the file has no such heading, or no table
  *   under it, so a spec whose design moved fails rather than reading
@@ -222,7 +229,7 @@ export function designTable(path: string, heading: string): readonly string[] {
   const nextHeading = after.findIndex((line) => line.startsWith("#"));
   if (at < 0 || first < 0 || (nextHeading >= 0 && nextHeading < first)) {
     throw new RangeError(
-      `docs/fuzz-dress-up/${path} has no table under "${heading}".`,
+      `docs/archive/fuzz-dress-up/${path} has no table under "${heading}".`,
     );
   }
   const end = after.findIndex(

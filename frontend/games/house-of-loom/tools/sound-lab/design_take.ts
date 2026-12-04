@@ -1,14 +1,14 @@
-// The design's take of the game's sounds, made in the page from the
-// design's own recipes (docs/fuzz-dress-up/sound/sounds.mjs): each of its
-// 74 sounds, in its order, a tenth of a second apart, with the words the
-// design gives each.
+// The design's take of the game's sounds, made in the page from the design's
+// own recipes (docs/archive/fuzz-dress-up/sound/sounds.mjs): each of its 74
+// sounds, in its order, a tenth of a second apart, with the words the design
+// gives each.
 
 import type { LabSounds } from "@fz/dev/sound-lab-page";
 import {
   SOUNDS,
   render,
-} from "../../../../../docs/fuzz-dress-up/sound/sounds.mjs";
-import { RATE } from "../../../../../docs/fuzz-dress-up/sound/synth.mjs";
+} from "../../../../../docs/archive/fuzz-dress-up/sound/sounds.mjs";
+import { RATE } from "../../../../../docs/archive/fuzz-dress-up/sound/synth.mjs";
 import { SOUND_NAMES, type SoundName } from "../../src/view/sounds/sounds";
 
 /** The silence before each take in the sprite, and after the last, in samples. */

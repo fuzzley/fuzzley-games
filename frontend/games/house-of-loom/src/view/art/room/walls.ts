@@ -1,4 +1,4 @@
-// A room's 7 walls, docs/fuzz-dress-up/art/decor-shell.mjs's first 7
+// A room's 7 walls, docs/archive/fuzz-dress-up/art/decor-shell.mjs's first 7
 // DRAWINGS ported line for line on the kit, with its `wall()`: each a quiet
 // pattern from the ceiling to the floor, in the shades `quiet()` mixes from
 // its dye, and a baseboard along its foot. Every shade is mixed from the dye

@@ -2,7 +2,7 @@
  * Builds the sketch as one page that plays from disk, with nothing loaded
  * from anywhere else: `mocks/house-of-loom.html`.
  *
- * Run it as `node docs/fuzz-dress-up/sketch/build-page.mjs`.
+ * Run it as `node docs/archive/fuzz-dress-up/sketch/build-page.mjs`.
  */
 
 import { execFile } from "node:child_process";
@@ -16,7 +16,7 @@ const here = (/** @type {string} */ path) =>
   fileURLToPath(new URL(path, import.meta.url));
 
 const { stdout } = await run(
-  here("../../../frontend/node_modules/.bin/esbuild"),
+  here("../../../../frontend/node_modules/.bin/esbuild"),
   [here("room/app.mjs"), "--bundle", "--format=iife", "--target=es2022"],
   { maxBuffer: 16 * 1024 * 1024 },
 );

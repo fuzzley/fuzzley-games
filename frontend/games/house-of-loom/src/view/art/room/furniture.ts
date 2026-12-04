@@ -1,8 +1,9 @@
-// A room's 11 pieces of furniture, docs/fuzz-dress-up/art/decor-floor.mjs's
-// FURNITURE ported line for line on the kit: a sofa, a bed, a loom, a
-// stove, a bathtub, a bookshelf, a tea table, a toy chest, a wardrobe, a
-// goal and a deck chair, each standing in its dye and the palette's felts
-// at the left of the floor, its shadow under it.
+// A room's 11 pieces of furniture,
+// docs/archive/fuzz-dress-up/art/decor-floor.mjs's FURNITURE ported line for
+// line on the kit: a sofa, a bed, a loom, a stove, a bathtub, a bookshelf, a
+// tea table, a toy chest, a wardrobe, a goal and a deck chair, each standing in
+// its dye and the palette's felts at the left of the floor, its shadow under
+// it.
 
 import { createXorshift } from "@fz/core/random";
 import type { RoomThingId } from "../../../rules/catalog/room_things";

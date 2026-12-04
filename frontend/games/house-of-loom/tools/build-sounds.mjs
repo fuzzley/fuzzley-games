@@ -5,7 +5,7 @@
  *
  *   yarn build:sounds
  *
- * The recipes are the design's (docs/fuzz-dress-up/sound/sounds.mjs),
+ * The recipes are the design's (docs/archive/fuzz-dress-up/sound/sounds.mjs),
  * written again on `@fz/dev/synth`, a module of them for each of the
  * design's groups in tools/sounds/, with what they share in
  * tools/sounds/voices.mjs. A recipe's noise is seeded as the design's is,
@@ -15,7 +15,7 @@
  * faded in and out, and brought to its loudness under the shared peak. It
  * writes each as a WAV into tools/sounds/wav/, which git ignores, and
  * `tools/build-sounds.spec.ts` holds each to the design's measures,
- * `docs/fuzz-dress-up/sound/measures.md`.
+ * `docs/archive/fuzz-dress-up/sound/measures.md`.
  *
  * It then packs them into one sprite, in the design's order, a tenth of a
  * second apart, and writes it there too, with its map. With ffmpeg on the

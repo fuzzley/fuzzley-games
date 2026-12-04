@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * Plays every request and guest as the design's sketch's report plays its
- * drafts, and prints the sketch's tables of `docs/fuzz-dress-up/sketch/results.md`
- * row for row: each set's requests, then the guests, each under its heading.
+ * drafts, and prints the sketch's tables of
+ * `docs/archive/fuzz-dress-up/sketch/results.md` row for row: each set's
+ * requests, then the guests, each under its heading.
  *
  *   yarn report:visits
  *
@@ -94,7 +95,7 @@ const ROOT = join(import.meta.dirname, "..");
 const USAGE = `Usage: yarn report:visits
 
 Plays every request and guest as the design's sketch's report plays them,
-and prints the sketch's tables of docs/fuzz-dress-up/sketch/results.md,
+and prints the sketch's tables of docs/archive/fuzz-dress-up/sketch/results.md,
 row for row.
 
   -h, --help      Show this message`;

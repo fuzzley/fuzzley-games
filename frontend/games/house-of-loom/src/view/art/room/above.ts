@@ -1,4 +1,4 @@
-// The 7 things that hang from a room's ceiling, docs/fuzz-dress-up/art/
+// The 7 things that hang from a room's ceiling, docs/archive/fuzz-dress-up/art/
 // decor-shell.mjs's last DRAWINGS ported line for line on the kit, with
 // its `BAT`: a hanging lamp, a paper lantern, a star mobile, a hanging
 // plant, a string of flags, a chandelier and paper bats, each in its dye

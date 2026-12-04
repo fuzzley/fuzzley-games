@@ -6,7 +6,7 @@ These rules are Liana's House of Loom's own. Every game's, in
 
 - **The design is the oracle.** The rules, the art, the visits, the feel
   and the sounds are a port of the design's sketch, art, requests and
-  sound in `docs/fuzz-dress-up/`, and where the game and the design
+  sound in `docs/archive/fuzz-dress-up/`, and where the game and the design
   differ, the port is at fault until shown otherwise. A rule changes only
   at the owner's word, and a rule so changed, or a fault shown in the
   design, is changed there in the same commit as in the game, the
@@ -14,7 +14,7 @@ These rules are Liana's House of Loom's own. Every game's, in
   commit's body.
 - **A failed golden judgment or report row is the port's bug, never a file
   to write again.** `src/rules/visits/golden/judged.json` and
-  `docs/fuzz-dress-up/sketch/results.md` are the sketch's own answers.
+  `docs/archive/fuzz-dress-up/sketch/results.md` are the sketch's own answers.
   Neither is edited by hand, nor the sketch changed to match the game so
   that its scripts write them again: find the fault in the port, as the
   `house-of-loom-testing` skill's "When One Fails" says.

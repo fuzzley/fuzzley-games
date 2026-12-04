@@ -36,21 +36,21 @@ from nothing. [Regenerating](#regenerating) lists the commands.
 
 ## What was asked, and where it is answered
 
-| Asked for                                                    | Answered in                                                                     |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| A dress-up game heavily themed after the fuzzball            | [The game in brief](#the-game-in-brief), [Fuzzley flavor](#fuzzley-flavor)      |
-| Decorating rooms in a house, as part of dress-up             | [The house and its rooms](#the-house-and-its-rooms), [Guests](#guests)          |
-| The game is Liana's House of Loom                            | [The name](#the-name)                                                           |
-| Use the name, and come back for the rest                     | [What the owner decided](#what-the-owner-decided), and [Liana](#liana)          |
-| Panels more playful and decorated, without much visual noise | [Decoration](#decoration)                                                       |
-| Research existing games for mechanics and features           | `research/`, summed up in [What other games teach](#what-other-games-teach)     |
-| Do not look at any code, do not reuse any assets             | [How the limits were kept](#how-the-limits-were-kept)                           |
-| All assets and code original                                 | The same section. Every shape is a path written here, every sound is arithmetic |
-| Mocks                                                        | `mocks/`, listed in [The sketch and the mocks](#the-sketch-and-the-mocks)       |
-| Visual assets                                                | `art/`, described in [Look](#look)                                              |
-| Audio assets                                                 | `sound/`, described in [Sound](#sound)                                          |
-| Everything in a `docs` subfolder                             | `docs/fuzz-dress-up/`. Nothing was written anywhere else in the repository      |
-| Ideas for a name                                             | [The name](#the-name), which keeps the ideas from before the name was given     |
+| Asked for                                                    | Answered in                                                                        |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| A dress-up game heavily themed after the fuzzball            | [The game in brief](#the-game-in-brief), [Fuzzley flavor](#fuzzley-flavor)         |
+| Decorating rooms in a house, as part of dress-up             | [The house and its rooms](#the-house-and-its-rooms), [Guests](#guests)             |
+| The game is Liana's House of Loom                            | [The name](#the-name)                                                              |
+| Use the name, and come back for the rest                     | [What the owner decided](#what-the-owner-decided), and [Liana](#liana)             |
+| Panels more playful and decorated, without much visual noise | [Decoration](#decoration)                                                          |
+| Research existing games for mechanics and features           | `research/`, summed up in [What other games teach](#what-other-games-teach)        |
+| Do not look at any code, do not reuse any assets             | [How the limits were kept](#how-the-limits-were-kept)                              |
+| All assets and code original                                 | The same section. Every shape is a path written here, every sound is arithmetic    |
+| Mocks                                                        | `mocks/`, listed in [The sketch and the mocks](#the-sketch-and-the-mocks)          |
+| Visual assets                                                | `art/`, described in [Look](#look)                                                 |
+| Audio assets                                                 | `sound/`, described in [Sound](#sound)                                             |
+| Everything in a `docs` subfolder                             | `docs/archive/fuzz-dress-up/`. Nothing was written anywhere else in the repository |
+| Ideas for a name                                             | [The name](#the-name), which keeps the ideas from before the name was given        |
 
 ## The game in brief
 
@@ -182,7 +182,7 @@ owner answered them the same day.
 | How much decoration                                | Some                                                                                                             | Decision 48, [Decoration](#decoration)       |
 
 On 2026-12-04 the owner changed 2 rules of the built game and the look of
-its house card, as [the tune-up](../house-of-loom-tune-up/design.md) records.
+its house card, as [the tune-up](../../house-of-loom-tune-up/design.md) records.
 
 | Was asked                                  | Decided                                                                        | Now in                                                           |
 | ------------------------------------------ | ------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
@@ -305,7 +305,7 @@ chose. 49 to 52 are the owner's answers to what was still open.
 40. **House is on the stage's fourth corner, and the bar has no button for
     getting about.** House began in the bar, and moved to the stage with an
     icon of its own on 2026-12-03, as
-    [House in the game](../house-button-and-welcome/design.md) designs it.
+    [House in the game](../../house-button-and-welcome/design.md) designs it.
     The front door is on the house card, 2 taps from anywhere. Next request
     and Next guest keep a run going without it.
 41. **No music in the first build.** The draft loop stays in `sound/` as a
@@ -335,7 +335,7 @@ chose. 49 to 52 are the owner's answers to what was still open.
     house card, and on the corner of a gift. She is not on the stage or in
     a room, where the fuzzball is yours or a visitor's. The welcome came on
     2026-12-03, as
-    [Liana's welcome](../house-button-and-welcome/design.md#lianas-welcome)
+    [Liana's welcome](../../house-button-and-welcome/design.md#lianas-welcome)
     designs it.
 50. **A visitor's thanks shows whenever all 3 wishes are granted.** The
     line is said over the gift, so the result shows the gift each time:
@@ -1390,13 +1390,13 @@ From the repository's root, in this order. Each script removes what it wrote
 before.
 
 ```sh
-node docs/fuzz-dress-up/sound/make-sounds.mjs     # sounds, sprite, reels, measures
-node docs/fuzz-dress-up/art/make-art.mjs          # sheets and SVG files
-node docs/fuzz-dress-up/requests/build.mjs        # requests and guests as JSON and words
-node docs/fuzz-dress-up/sketch/report.mjs         # plays requests and guests, writes results.md
-node docs/fuzz-dress-up/sketch/golden.mjs         # the judge's answers the game's judge is held to
-node docs/fuzz-dress-up/sketch/build-page.mjs     # mocks/house-of-loom.html
-node docs/fuzz-dress-up/mocks/make-mocks.mjs      # screens, storyboards, clips
+node docs/archive/fuzz-dress-up/sound/make-sounds.mjs     # sounds, sprite, reels, measures
+node docs/archive/fuzz-dress-up/art/make-art.mjs          # sheets and SVG files
+node docs/archive/fuzz-dress-up/requests/build.mjs        # requests and guests as JSON and words
+node docs/archive/fuzz-dress-up/sketch/report.mjs         # plays requests and guests, writes results.md
+node docs/archive/fuzz-dress-up/sketch/golden.mjs         # the judge's answers the game's judge is held to
+node docs/archive/fuzz-dress-up/sketch/build-page.mjs     # mocks/house-of-loom.html
+node docs/archive/fuzz-dress-up/mocks/make-mocks.mjs      # screens, storyboards, clips
 ```
 
 They need Node, `ffmpeg`, and the `sharp`, `esbuild` and `prettier` already

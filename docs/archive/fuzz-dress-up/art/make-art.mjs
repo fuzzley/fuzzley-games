@@ -4,7 +4,7 @@
  * the house, the things that go in them and the guests, each in both
  * palettes, and every thing as an SVG file of its own.
  *
- * Run it as `node docs/fuzz-dress-up/art/make-art.mjs`.
+ * Run it as `node docs/archive/fuzz-dress-up/art/make-art.mjs`.
  */
 
 /**
@@ -37,7 +37,7 @@ import {
 import { SPOTS, SPOT_ORDER } from "./room-plan.mjs";
 import { ITEMS, SLOTS, STYLES, itemsOf } from "./wardrobe.mjs";
 
-const sharp = createRequire(new URL("../../../frontend/", import.meta.url))(
+const sharp = createRequire(new URL("../../../../frontend/", import.meta.url))(
   "sharp",
 );
 const HERE = fileURLToPath(new URL(".", import.meta.url));

@@ -135,7 +135,7 @@
     </dialog>
     <script>
       (() => {
-        // docs/fuzz-dress-up/art/kit.mjs
+        // docs/archive/fuzz-dress-up/art/kit.mjs
         function r1(n) {
           return Math.round(n * 10) / 10;
         }
@@ -305,7 +305,7 @@
           return share;
         }
 
-        // docs/fuzz-dress-up/art/backdrops.mjs
+        // docs/archive/fuzz-dress-up/art/backdrops.mjs
         var across = (from, to, fill) =>
           `<rect x="-200" y="${from}" width="400" height="${to - from}" fill="${fill}"/>`;
         var tone = (p, dusk, day) => (p.mode === "dark" ? dusk : day);
@@ -652,7 +652,7 @@
           );
         }
 
-        // docs/fuzz-dress-up/art/decor-floor.mjs
+        // docs/archive/fuzz-dress-up/art/decor-floor.mjs
         function shadow(p, cx, half) {
           return oval(
             cx,
@@ -1271,7 +1271,7 @@
         };
         var DRAWINGS = { ...RUGS, ...FURNITURE, ...CORNER };
 
-        // docs/fuzz-dress-up/art/doll.mjs
+        // docs/archive/fuzz-dress-up/art/doll.mjs
         var RADIUS = 100;
         function ring2(count2, make, from = 0, to = 360) {
           const whole = to - from >= 360;
@@ -1865,7 +1865,7 @@
           return out;
         }
 
-        // docs/fuzz-dress-up/art/decor-shell.mjs
+        // docs/archive/fuzz-dress-up/art/decor-shell.mjs
         var FLOOR = 90;
         var WALL = 0.62;
         var GROUND = 0.46;
@@ -2654,7 +2654,7 @@
           },
         };
 
-        // docs/fuzz-dress-up/art/palette.mjs
+        // docs/archive/fuzz-dress-up/art/palette.mjs
         var DYE_NAMES = {
           blue: "Blue",
           coral: "Coral",
@@ -2810,7 +2810,7 @@
           return dye3;
         }
 
-        // docs/fuzz-dress-up/art/room-plan.mjs
+        // docs/archive/fuzz-dress-up/art/room-plan.mjs
         var SPOTS =
           /** @type {const} */
           {
@@ -3423,7 +3423,7 @@
           rockingHorse: { move: "rock", sound: "creak", does: "It rocks." },
         };
 
-        // docs/fuzz-dress-up/art/room.mjs
+        // docs/archive/fuzz-dress-up/art/room.mjs
         function standIn(entry) {
           const [x, y, w, h] = SPOTS[entry.spot].box;
           return {
@@ -3637,7 +3637,7 @@
           return `The ${name.toLowerCase()}: ${things.join(", ")}.`;
         }
 
-        // docs/fuzz-dress-up/art/wardrobe.mjs
+        // docs/archive/fuzz-dress-up/art/wardrobe.mjs
         var STYLES =
           /** @type {const} */
           {
@@ -4755,7 +4755,7 @@
           return ITEMS.filter((item2) => item2.slot === slot);
         }
 
-        // docs/fuzz-dress-up/art/look.mjs
+        // docs/archive/fuzz-dress-up/art/look.mjs
         var CLING_SPOTS = [
           { at: -62, out: 0.98, turn: -14 },
           { at: 64, out: 0.96, turn: 12 },
@@ -4930,7 +4930,7 @@
           return `${a} ${dye3} fuzzball${things.length ? ", wearing: " + things.join(", ") : ""}.`;
         }
 
-        // docs/fuzz-dress-up/sound/synth.mjs
+        // docs/archive/fuzz-dress-up/sound/synth.mjs
         var RATE = 44100;
         var TAU = 2 * Math.PI;
         var SEMITONES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -5259,7 +5259,7 @@
           return gain(buffer, Math.min(byLoudness, byPeak));
         }
 
-        // docs/fuzz-dress-up/sound/sounds.mjs
+        // docs/archive/fuzz-dress-up/sound/sounds.mjs
         var PEAK_DB = -3.5;
         var ROOM_MIX = 0.14;
         var ROOM_DECAY = 0.22;
@@ -6436,7 +6436,7 @@
           return SOUNDS[name].make(rate);
         }
 
-        // docs/fuzz-dress-up/requests/requests.mjs
+        // docs/archive/fuzz-dress-up/requests/requests.mjs
         var START = [
           "cut:round",
           "cut:spiky",
@@ -7028,7 +7028,7 @@
           };
         });
 
-        // docs/fuzz-dress-up/requests/guests.mjs
+        // docs/archive/fuzz-dress-up/requests/guests.mjs
         var IN_SPOT = {
           walls: "Walls",
           floor: "A floor",
@@ -7188,7 +7188,7 @@
           },
         ];
 
-        // docs/fuzz-dress-up/requests/liana.mjs
+        // docs/archive/fuzz-dress-up/requests/liana.mjs
         var LIANA_SAYS = {
           hello: "Hi, I'm Liana. Welcome to my house!",
           rooms: "Tap any room to go in.",
@@ -7204,7 +7204,7 @@
           return stars < visitors * 3 ? LIANA_SAYS.seen : LIANA_SAYS.all;
         }
 
-        // docs/fuzz-dress-up/sketch/house.mjs
+        // docs/archive/fuzz-dress-up/sketch/house.mjs
         var GUEST_ROOM = "guestRoom";
         var LOOSE_SPOTS = SPOT_ORDER.filter((spot) => !SPOTS[spot].must);
         function newHouse() {
@@ -7282,7 +7282,7 @@
           return decor;
         }
 
-        // docs/fuzz-dress-up/sketch/rules.mjs
+        // docs/archive/fuzz-dress-up/sketch/rules.mjs
         var WORN_SLOTS =
           /** @type {const} */
           ["hat", "glasses", "neck", "face", "seat"];
@@ -7591,7 +7591,7 @@
           return { kind, id, name: ITEM[id].name };
         }
 
-        // docs/fuzz-dress-up/sketch/solve.mjs
+        // docs/archive/fuzz-dress-up/sketch/solve.mjs
         var DYES = PALETTES.midnight.dyeOrder;
         function wardrobeAt(number) {
           const have = [
@@ -7651,7 +7651,7 @@
           return look;
         }
 
-        // docs/fuzz-dress-up/sketch/room/motion.mjs
+        // docs/archive/fuzz-dress-up/sketch/room/motion.mjs
         var FEEL = {
           press: 90,
           fly: 240,
@@ -8407,7 +8407,7 @@
           };
         }
 
-        // docs/fuzz-dress-up/art/liana.mjs
+        // docs/archive/fuzz-dress-up/art/liana.mjs
         var BERRY = { dark: "#ea2066", light: "#c51648" };
         var RIBBON = "teal";
         var CUT = "round";
@@ -8568,7 +8568,7 @@
           );
         }
 
-        // docs/fuzz-dress-up/sketch/room/icons.mjs
+        // docs/archive/fuzz-dress-up/sketch/room/icons.mjs
         var line = (d, color, width = 2) => stroke(d, color, width);
         var ICONS = {
           fur: (c) => {
@@ -8805,7 +8805,7 @@
         }
         var ICON_NAMES = Object.keys(ICONS);
 
-        // docs/fuzz-dress-up/sketch/room/trim.mjs
+        // docs/archive/fuzz-dress-up/sketch/room/trim.mjs
         var TRIMS =
           /** @type {const} */
           ["plain", "stitched", "fancy"];
@@ -8925,7 +8925,7 @@
           );
         }
 
-        // docs/fuzz-dress-up/sketch/room/screen.mjs
+        // docs/archive/fuzz-dress-up/sketch/room/screen.mjs
         var TITLE = "Liana's House of Loom";
         var trimOf = (room2) => room2.trim ?? "stitched";
         var furThread = (room2) =>
@@ -10954,7 +10954,7 @@
           };
         }
 
-        // docs/fuzz-dress-up/sketch/room/game.mjs
+        // docs/archive/fuzz-dress-up/sketch/room/game.mjs
         var MINDS = /* @__PURE__ */ new Set([
           "notStyle",
           "notDye",
@@ -11998,7 +11998,7 @@
           });
         }
 
-        // docs/fuzz-dress-up/sketch/room/app.mjs
+        // docs/archive/fuzz-dress-up/sketch/room/app.mjs
         var KEY = "house-of-loom-sketch";
         function part(id) {
           const found = document.getElementById(id);

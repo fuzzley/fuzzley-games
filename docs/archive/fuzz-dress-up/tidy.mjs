@@ -6,7 +6,7 @@
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
-const prettier = createRequire(new URL("../../frontend/", import.meta.url))(
+const prettier = createRequire(new URL("../../../frontend/", import.meta.url))(
   "prettier",
 );
 
