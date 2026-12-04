@@ -62,6 +62,10 @@ interface Laid {
   readonly picture: CardLaid | null;
   /** Liana's welcome, where it is open. */
   readonly welcome: WelcomeLaid | null;
+  /** What has yet to begin what it plays to come into place, by its selector, and where it stands until then. */
+  readonly rising: readonly (readonly [selector: string, from: Box])[];
+  /** What plays something on and on, by its selector. */
+  readonly playingOn: readonly string[];
 }
 
 /** Some words on the page, their box and where they run. */
@@ -177,6 +181,8 @@ const LAID: Laid = {
   looks: null,
   picture: null,
   welcome: null,
+  rising: [],
+  playingOn: [],
 };
 
 /** The front door's card open, whole in the window, a row of tiles 25 CSS px across and 52 down, as 9 in a row leave on the smallest phone. */
@@ -240,6 +246,36 @@ function holding(selector: string, laid: CardLaid | null): void {
   if (card === null || laid === null) return;
   Object.defineProperty(card, "scrollHeight", { value: laid.holds });
   Object.defineProperty(card, "clientHeight", { value: laid.card[3] });
+}
+
+/** Has the element a selector matches stand where it rises from until its rise is finished, then where it was laid out to rest, as Chrome measures one whose rise has yet to begin. */
+function rising(selector: string, from: Box): void {
+  const element = document.querySelector(selector);
+  if (element === null)
+    throw new Error(`Nothing laid out to rise: ${selector}.`);
+  const { left, top, width, height } = element.getBoundingClientRect();
+  measure(element, from);
+  const rise = {
+    effect: { getComputedTiming: () => ({ endTime: 320 }) },
+    finish: () => {
+      measure(element, [left, top, width, height]);
+    },
+  };
+  Object.defineProperty(element, "getAnimations", { value: () => [rise] });
+}
+
+/** Has the element a selector matches play something on and on, which Chrome refuses to finish. */
+function playingOn(selector: string): void {
+  const element = document.querySelector(selector);
+  if (element === null)
+    throw new Error(`Nothing laid out to play: ${selector}.`);
+  const onAndOn = {
+    effect: { getComputedTiming: () => ({ endTime: Infinity }) },
+    finish: () => {
+      throw new DOMException("It plays on and on.", "InvalidStateError");
+    },
+  };
+  Object.defineProperty(element, "getAnimations", { value: () => [onAndOn] });
 }
 
 /** Has a tap on Liana land where laid out, on her head over the card's edge or on her over the card, as Chrome finds what lies at a point. */
@@ -471,6 +507,13 @@ function lay(laid: Laid): void {
   holding("app-looks .card", laid.looks);
   holding("app-your-picture .card", laid.picture);
   holding("app-welcome .sewn", laid.welcome?.sewn ?? null);
+  // jsdom animates nothing: nothing plays but what is laid out to.
+  Object.defineProperty(Element.prototype, "getAnimations", {
+    configurable: true,
+    value: () => [],
+  });
+  for (const [selector, from] of laid.rising) rising(selector, from);
+  for (const selector of laid.playingOn) playingOn(selector);
   tapping(laid.welcome);
   drawStage(laid);
   Reflect.set(window, "keptShelf", laid.kept);
@@ -484,6 +527,7 @@ function inspected(laid: Partial<Laid>): string[] {
 
 afterEach(() => {
   Reflect.deleteProperty(Range.prototype, "getBoundingClientRect");
+  Reflect.deleteProperty(Element.prototype, "getAnimations");
   Reflect.deleteProperty(document, "elementFromPoint");
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -784,6 +828,25 @@ describe("inspectPage", () => {
       expect(inspected({ [open]: { ...OPEN_CARD, scrolls: false } })).toEqual([
         `${name} holds 1400 CSS px in 764, and doesn't scroll inside itself.`,
       ]);
+    });
+  });
+
+  describe.each([
+    ["a visit's sheet", "dialog[open] .sheet", { sheet: [20, 380, 350, 440] }],
+    ["the front door's card", "app-front-door .card", { door: DOOR }],
+    ["Looks", "app-looks .card", { looks: OPEN_CARD }],
+    ["Your picture", "app-your-picture .card", { picture: OPEN_CARD }],
+    ["Liana's welcome", "app-welcome .card", { welcome: WELCOME }],
+    ["Liana", "app-welcome .liana", { welcome: WELCOME }],
+  ] as const)("with %s shown", (_, selector, shown) => {
+    it("finds nothing wrong with it whole in the window where it comes to rest, measured before what it plays to come into place has begun", () => {
+      expect(
+        inspected({ ...shown, rising: [[selector, [20, 900, 350, 400]]] }),
+      ).toEqual([]);
+    });
+
+    it("finds nothing wrong with it whole in the window, playing something on and on", () => {
+      expect(inspected({ ...shown, playingOn: [selector] })).toEqual([]);
     });
   });
 

@@ -27,27 +27,28 @@
  * scene drew: the fur of the color most of its middle shows must reach the
  * button's edges, and no further, to within 15% of its width.
  *
- * It checks the page a new player opens, the plain fuzzball on the hats'
- * shelf, Liana's welcome open over it with Less motion on, so it is measured
- * where it comes to rest: its card whole in the window, Liana whole over its
- * top edge, taking a tap on her head and letting one over the card through,
- * and what it says scrolling inside its stitch where it runs taller. It
- * checks a fuzzball dressed in every slot, kept as the game keeps one
- * (`DRESSED`, in `stored_game.mjs`), seated, on the clingers' shelf with its
- * swatches and Shake off; the parlor as a game finds it (`IN_PARLOR`), each
- * spot's button on the stage; the house card open (`AT_HOUSE`), whole in the
- * window, each place's tile whole on it and its name not cut short; a
- * request in play (`IN_REQUEST`), Done whole on the top panel; its result,
- * Done pressed with Less motion on (`BEANIE_ON`), the sheet whole in the
- * window; the front door's card (`AT_FRONT_DOOR`), whole in the window, each
- * visit's tile 44 CSS px tall and 24 across, as 9 in a row leave on the
- * smallest phone; and a guest staying in the guest room (`IN_GUEST`), each
- * spot's button on the stage and Done whole on the top panel over its 3
- * wishes. At a desk's height, a phone's and a phone's on its side, it checks
- * Looks over 24 looks kept (`ALBUM_FULL`, its fuzzball at Frizzy), Looks
- * pressed, and Your picture of the dressed fuzzball, Picture pressed with
- * Less motion on: each card whole in the window, scrolling inside itself
- * where what it holds runs taller.
+ * It checks the page a new player opens, the plain fuzzball on the hats' shelf,
+ * Liana's welcome open over it with Less motion on: its card whole in the
+ * window, Liana whole over its top edge, taking a tap on her head and letting
+ * one over the card through, and what it says scrolling inside its stitch where
+ * it runs taller. It checks a fuzzball dressed in every slot, kept as the game
+ * keeps one (`DRESSED`, in `stored_game.mjs`), seated, on the clingers' shelf
+ * with its swatches and Shake off; the parlor as a game finds it (`IN_PARLOR`),
+ * each spot's button on the stage; the house card open (`AT_HOUSE`), whole in
+ * the window, each place's tile whole on it and its name not cut short; a
+ * request in play (`IN_REQUEST`), Done whole on the top panel; its result, Done
+ * pressed with Less motion on (`BEANIE_ON`), the sheet whole in the window; the
+ * front door's card (`AT_FRONT_DOOR`), whole in the window, each visit's tile
+ * 44 CSS px tall and 24 across, as 9 in a row leave on the smallest phone; and
+ * a guest staying in the guest room (`IN_GUEST`), each spot's button on the
+ * stage and Done whole on the top panel over its 3 wishes. At a desk's height,
+ * a phone's and a phone's on its side, it checks Looks over 24 looks kept
+ * (`ALBUM_FULL`, its fuzzball at Frizzy), Looks pressed, and Your picture of
+ * the dressed fuzzball, Picture pressed with Less motion on: each card whole in
+ * the window, scrolling inside itself where what it holds runs taller. Each
+ * card, sheet and Liana is measured where it comes to rest, what it plays to
+ * come into place finished first, as a Chrome drawing slowly may not have begun
+ * it even with Less motion.
  *
  * It prints what is wrong and fails, or says the layout holds.
  */
@@ -359,6 +360,28 @@ export function inspectPage() {
       )
       .filter(([, at]) => at.width > 0 && at.height > 0);
 
+  /**
+   * Returns what a selector matches that the page shows, each with where it
+   * lies once what it plays to come into place, such as a card's rise as it
+   * opens, has finished.
+   *
+   * Anything it plays on and on is left playing: a browser refuses to finish
+   * it, which would stop the check.
+   *
+   * @param {string} selector
+   * @returns {[Element, DOMRect][]}
+   */
+  const atRest = (selector) => {
+    for (const element of document.querySelectorAll(selector)) {
+      for (const playing of element.getAnimations()) {
+        if (playing.effect?.getComputedTiming().endTime !== Infinity) {
+          playing.finish();
+        }
+      }
+    }
+    return shown(selector);
+  };
+
   // The shelf the game kept open, and its swatches where it shows them.
   /** @type {unknown} */
   const kept = Reflect.get(window, "keptShelf");
@@ -508,7 +531,7 @@ export function inspectPage() {
 
   // A visit's sheet, where one is open, the one it arrives with or the one
   // its Done brings: whole in the window, which it may scroll inside.
-  for (const [, at] of shown("dialog[open] .sheet")) {
+  for (const [, at] of atRest("dialog[open] .sheet")) {
     if (!inside(at, new DOMRect(0, 0, innerWidth, innerHeight))) {
       problems.push(`The visit's sheet, ${said(at)}, runs out of the window.`);
     }
@@ -519,7 +542,7 @@ export function inspectPage() {
   // the design's mock lays them, whole across the card, a finger's tap tall
   // and the least WCAG asks across.
   const leastVisitAcross = 24;
-  const [door] = shown("app-front-door dialog[open] .card");
+  const [door] = atRest("app-front-door dialog[open] .card");
   if (door) {
     const [, doorAt] = door;
     if (!inside(doorAt, new DOMRect(0, 0, innerWidth, innerHeight))) {
@@ -550,7 +573,7 @@ export function inspectPage() {
     ["Your picture", "app-your-picture dialog[open] .card"],
   ];
   for (const [name, selector] of cards) {
-    for (const [card, at] of shown(selector)) {
+    for (const [card, at] of atRest(selector)) {
       if (!inside(at, new DOMRect(0, 0, innerWidth, innerHeight))) {
         problems.push(`${name}, ${said(at)}, runs out of the window.`);
       }
@@ -571,13 +594,13 @@ export function inspectPage() {
   // Liana over its top edge, taking a tap on her head and letting one over
   // the card through, and what it says scrolling inside its stitch where it
   // runs taller, never the page.
-  const [welcome] = shown("app-welcome dialog[open] .card");
+  const [welcome] = atRest("app-welcome dialog[open] .card");
   if (welcome) {
     const [card, at] = welcome;
     if (!inside(at, new DOMRect(0, 0, innerWidth, innerHeight))) {
       problems.push(`Liana's welcome, ${said(at)}, runs out of the window.`);
     }
-    for (const [liana, lianaAt] of shown("app-welcome dialog[open] .liana")) {
+    for (const [liana, lianaAt] of atRest("app-welcome dialog[open] .liana")) {
       if (!inside(lianaAt, new DOMRect(0, 0, innerWidth, innerHeight))) {
         problems.push(
           `Liana, ${said(lianaAt)}, runs out of the window over her welcome.`,
