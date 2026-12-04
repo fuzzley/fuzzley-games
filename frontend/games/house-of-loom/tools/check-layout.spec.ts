@@ -1052,6 +1052,12 @@ describe("takeUp", () => {
     "getContext",
   );
 
+  // `takeUp()` presses on an interval, which on real timers would run on
+  // after a spec, and after the file's page is gone.
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
   afterEach(() => {
     vi.useRealTimers();
     document.body.innerHTML = "";
@@ -1085,7 +1091,6 @@ describe("takeUp", () => {
 
   /** Has the page show buttons by their ids, and returns the ids of those pressed, in the order pressed. */
   function pressesOf(...ids: readonly string[]): () => readonly string[] {
-    vi.useFakeTimers();
     const pressed: string[] = [];
     for (const id of ids) {
       document.body.insertAdjacentHTML(
@@ -1187,7 +1192,6 @@ describe("takeUp", () => {
   });
 
   it("marks the page taken at once where it is given no button to press", () => {
-    vi.useFakeTimers();
     takeUp({}, { tab: "Hats", swatches: false });
 
     vi.advanceTimersByTime(100);
