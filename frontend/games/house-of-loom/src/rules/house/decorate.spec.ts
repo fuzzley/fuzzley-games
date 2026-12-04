@@ -1,6 +1,12 @@
 import { type ShortDecor, decorOf } from "../../testing/rooms";
 import { ROOM_THINGS } from "../catalog/room_things";
-import { answerTap, clearSpot, placeThing, tintSpot } from "./decorate";
+import {
+  answerTap,
+  answersTap,
+  clearSpot,
+  placeThing,
+  tintSpot,
+} from "./decorate";
 
 /** The bare room every room's walls and floor start a spec from. */
 const BARE: ShortDecor = { walls: "paint", floor: "boards" };
@@ -203,6 +209,23 @@ describe("answerTap", () => {
 
   it("has a bare spot do nothing", () => {
     expect(answerTap(decorOf(BARE), "rug")).toBeNull();
+  });
+});
+
+describe("answersTap", () => {
+  it("says a thing that answers a tap does", () => {
+    expect(answersTap(decorOf({ ...BARE, big: "sofa" }), "big")).toBe(true);
+  });
+
+  it.each(["walls", "floor"] as const)(
+    "says the %s, which don't answer, don't",
+    (spot) => {
+      expect(answersTap(decorOf(BARE), spot)).toBe(false);
+    },
+  );
+
+  it("says a bare spot doesn't", () => {
+    expect(answersTap(decorOf(BARE), "rug")).toBe(false);
   });
 });
 

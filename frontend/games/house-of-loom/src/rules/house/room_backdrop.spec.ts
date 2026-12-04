@@ -2,7 +2,7 @@ import { lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import type { House } from "./decor";
 import { NEW_HOUSE } from "./new_house";
-import { decorBehind } from "./room_backdrop";
+import { decorBehind, roomStoodIn } from "./room_backdrop";
 
 /** The house as a game finds it, its bath done over with a lamp lit. */
 const HOUSE: House = {
@@ -13,6 +13,16 @@ const HOUSE: House = {
     corner: { id: "floorLamp", lit: true },
   }),
 };
+
+describe("roomStoodIn", () => {
+  it("names the room of the house a look stands in", () => {
+    expect(roomStoodIn(lookOf({ backdrop: "room:bath" }))).toBe("bath");
+  });
+
+  it("names none for a look on a backdrop", () => {
+    expect(roomStoodIn(lookOf({ backdrop: "space" }))).toBeNull();
+  });
+});
 
 describe("decorBehind", () => {
   it("gives the room a look stands in, as the house has it, lamps lit", () => {

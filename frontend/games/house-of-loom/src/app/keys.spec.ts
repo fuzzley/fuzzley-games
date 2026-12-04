@@ -3,7 +3,11 @@
 // it, the stage's keys from wherever the focus is in the room, and Esc
 // closing every card the page opens.
 
-import type { Provider } from "@angular/core";
+import {
+  type Provider,
+  inject,
+  provideEnvironmentInitializer,
+} from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { watchResizes } from "@fz/phaser/testing";
 import { paintRoles } from "@fz/style/testing";
@@ -13,12 +17,13 @@ import { LIANA_SAYS } from "../rules/visits/liana_says";
 import { lookOf } from "../testing/looks";
 import { layShelvesOut } from "../testing/shelves_laid";
 import { MIDNIGHT_ROLES } from "../testing/stage_roles";
-import { provideWelcomedGame } from "../testing/welcomed";
+import { WELCOME_CLOSED } from "../testing/welcomed";
 import { STAGE_ROLES } from "../view/colors/palette";
 import { AppComponent } from "./app.component";
 import { provideHouseOfLoomBugReports } from "./bug_report/house_of_loom_bug_reports";
 import { provideHouseOfLoomHistory } from "./play/history";
 import { GameService } from "./play/game.service";
+import { SavedGameService } from "./play/saved_game.service";
 import { SettingsService } from "./play/settings.service";
 import { ViewKitService } from "./play/view_kit.service";
 import { LOAD_VISIT_CARDS } from "./visit/load_visit_cards";
@@ -44,8 +49,13 @@ async function renderApp(): Promise<() => Promise<void>> {
     providers: [
       provideHouseOfLoomBugReports(),
       provideHouseOfLoomHistory(),
-      provideWelcomedGame(),
       CARDS_AT_HAND,
+      // Liana's welcome waits as every page loads: answered as the game is
+      // taken up, before the page renders, it never loads.
+      provideEnvironmentInitializer(() => {
+        inject(SavedGameService);
+        inject(GameService).play(WELCOME_CLOSED);
+      }),
     ],
   });
   layShelvesOut();

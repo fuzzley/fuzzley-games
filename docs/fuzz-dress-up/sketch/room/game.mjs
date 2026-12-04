@@ -36,7 +36,14 @@ import { ALBUM, giftOf, judge } from "../rules.mjs";
 import { DYES, randomLook, wardrobeAt } from "../solve.mjs";
 import * as motion from "./motion.mjs";
 import { FEEL } from "./motion.mjs";
-import { layoutOf, shelfOf, tabsOf, tilePlace, toDoll } from "./screen.mjs";
+import {
+  layoutOf,
+  roomStood,
+  shelfOf,
+  tabsOf,
+  tilePlace,
+  toDoll,
+} from "./screen.mjs";
 
 /**
  * @typedef {object} Playing A moment in flight.
@@ -71,6 +78,9 @@ import { layoutOf, shelfOf, tabsOf, tilePlace, toDoll } from "./screen.mjs";
  *   is.
  * @property {number | undefined} guest The number of the guest being put up.
  * @property {number[]} guestStars The most stars each guest has given.
+ * @property {{look: Look, house: House} | undefined} home The look and the
+ *   house the player left as the first of the visits in a row began: each
+ *   visit begins in that house, and the last gives both back as it ends.
  * @property {Decor[]} undoDecor The rooms Undo goes back through in a room.
  * @property {string} [woven] The name of a gift woven since the house card
  *   was last open.
@@ -140,6 +150,7 @@ export function newGame(saved = {}) {
     held: undefined,
     den: undefined,
     guest: undefined,
+    home: undefined,
     ...saved,
   };
 }
@@ -551,8 +562,9 @@ const LEAVING = 440;
  */
 function visit(game, number, now) {
   const alone = game.visit === undefined && game.guest === undefined;
+  const home = homeOf(game);
   leaveDen(game);
-  game.visit = number;
+  Object.assign(game, { home, house: home.house, visit: number });
   return hopIn(game, REQUESTS[number - 1].request.arrives, now, !alone);
 }
 
@@ -567,13 +579,42 @@ function visit(game, number, now) {
  */
 function stay(game, number, now) {
   const alone = game.visit === undefined && game.guest === undefined;
+  const home = homeOf(game);
   Object.assign(game, { tab: "big", part: "big", page: 0 });
   game.visit = undefined;
   game.guest = number;
   game.den = GUEST_ROOM;
-  game.house = { ...game.house, [GUEST_ROOM]: ROOM[GUEST_ROOM].decor };
+  game.home = home;
+  game.house = { ...home.house, [GUEST_ROOM]: ROOM[GUEST_ROOM].decor };
   game.undoDecor = [];
   return hopIn(game, GUESTS[number - 1].arrives, now, !alone);
+}
+
+/**
+ * Returns what the player left at home: as the visits in play keep it, or
+ * the look and the house as they are where none is.
+ *
+ * @param {Game} game
+ * @returns {{look: Look, house: House}}
+ */
+function homeOf(game) {
+  return game.home ?? { look: game.look, house: game.house };
+}
+
+/**
+ * Ends the visit or the stay in play, giving back the look and the house
+ * the player left at home for it, with Undo let go, so it can't bring back
+ * the visit's.
+ *
+ * @param {Game} game
+ * @returns {void}
+ */
+function leaveVisit(game) {
+  if (game.home) {
+    const { look, house } = game.home;
+    Object.assign(game, { look, house, undo: [], undoDecor: [] });
+  }
+  Object.assign(game, { visit: undefined, guest: undefined, home: undefined });
 }
 
 /**
@@ -862,6 +903,57 @@ function denSwatch(game, dye, now) {
 }
 
 /**
+ * Returns the moment a placed thing answers a tap in, and its sound.
+ *
+ * @param {Game} game
+ * @param {{id: string, lit?: boolean}} placed
+ * @param {Spot} spot
+ * @param {number} now
+ * @returns {{moment: {frame: () => (ms: number) => Frame, length: number}, cues: Cue[]}}
+ */
+function answering(game, placed, spot, now) {
+  const how = ANSWERS[placed.id];
+  const { view } = ROOM_THING[placed.id];
+  const palette = PALETTES[game.palette];
+  const look = game.look;
+  return {
+    moment: {
+      frame: () => (ms) =>
+        motion.answer({ look, spot, view, how, palette }, ms),
+      length: motion.ANSWERS_FOR[how.move],
+    },
+    cues: [{ name: `answer-${how.sound}`, at: now }],
+  };
+}
+
+/**
+ * Plays a tap on a thing in the room the look stands in, behind the
+ * fuzzball in the dressing room: it answers, as in its room, and a light
+ * is turned on or off and kept with the room, no step kept for Undo, which
+ * goes back through the look's.
+ *
+ * @param {Game} game
+ * @param {Spot} spot
+ * @param {number} now
+ * @returns {Cue[]}
+ */
+function backdropAnswers(game, spot, now) {
+  const room = roomStood(game.look);
+  const placed = room ? game.house[room][spot] : undefined;
+  if (!room || !placed || !ANSWERS[placed.id]) return [];
+  const { moment, cues } = answering(game, placed, spot, now);
+  if (ANSWERS[placed.id].light) {
+    const lit = { ...placed, lit: !placed.lit };
+    game.house = {
+      ...game.house,
+      [room]: { ...game.house[room], [spot]: lit },
+    };
+  }
+  play(game, now, moment.length, moment.frame());
+  return cues;
+}
+
+/**
  * Returns a moment in which the fuzzball hops on the spot.
  *
  * @param {Look} look
@@ -964,22 +1056,16 @@ export function act(game, name, now) {
       return [{ name: "tab", at: now }];
     }
     case "spot": {
+      const spot = /** @type {Spot} */ (arg);
+      if (!decor) return backdropAnswers(game, spot, now);
       const tab = tabsOf(game).find((t) => t.parts.some((p) => p.id === arg));
-      if (!decor || !tab) return [];
+      if (!tab) return [];
       const opened = arg !== game.part;
       if (opened) Object.assign(game, { tab: tab.id, part: arg, page: 0 });
-      const spot = /** @type {Spot} */ (arg);
       const placed = decor[spot];
       const how = placed ? ANSWERS[placed.id] : undefined;
       if (!placed || !how) return opened ? [{ name: "tab", at: now }] : [];
-      const { view } = ROOM_THING[placed.id];
-      const palette = PALETTES[game.palette];
-      const moment = {
-        frame: () => (/** @type {number} */ ms) =>
-          motion.answer({ look: before, spot, view, how, palette }, ms),
-        length: motion.ANSWERS_FOR[how.move],
-      };
-      const cues = [{ name: `answer-${how.sound}`, at: now }];
+      const { moment, cues } = answering(game, placed, spot, now);
       if (how.light) {
         const lit = { ...placed, lit: !placed.lit };
         return decorate(game, { ...decor, [spot]: lit }, now, {
@@ -1184,8 +1270,8 @@ export function act(game, name, now) {
     }
     case "room":
       if (!ROOM[arg]) return [];
-      Object.assign(game, { tab: "big", part: "big", page: 0 });
-      Object.assign(game, { den: arg, visit: undefined, guest: undefined });
+      leaveVisit(game);
+      Object.assign(game, { tab: "big", part: "big", page: 0, den: arg });
       Object.assign(game, { card: undefined, playing: [], undoDecor: [] });
       return [{ name: "door", at: now }];
     case "dress": {
@@ -1210,7 +1296,7 @@ export function act(game, name, now) {
       }
       if (arg === "room" || arg === "dress") {
         leaveDen(game);
-        game.visit = undefined;
+        leaveVisit(game);
         game.undo = [];
       }
       if (arg === "save" || arg === "share") return button;

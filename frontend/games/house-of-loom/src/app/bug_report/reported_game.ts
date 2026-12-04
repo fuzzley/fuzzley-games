@@ -1,9 +1,10 @@
-// A game as a bug report carries it, under `hl1`: the game as storage keeps
-// it and its progress, which storage keeps apart, as `SavedGameService`
-// keeps them; read back as storage's are, each part this build can't trust
-// dropped. Undo's steps stay out, as storage leaves them out, and so does
-// the album, which storage keeps under a key of its own: a reported game
-// is taken up with none, as its load asks first.
+// A game as a bug report carries it, under `hl1`: the game as it stands,
+// the visit in play kept, which storage leaves out, and its progress, which
+// storage keeps apart, as `SavedGameService` keeps it; read back as
+// storage's are, each part this build can't trust dropped. Undo's steps
+// stay out, as storage leaves them out, and so does the album, which
+// storage keeps under a key of its own: a reported game is taken up with
+// none, as its load asks first.
 
 import { count } from "@fz/core/format";
 import { isRecord } from "@fz/core/json";
@@ -12,8 +13,8 @@ import { SPOT_NAMES } from "../../rules/catalog/spots";
 import type { Game, Place, Progress } from "../../rules/game/game";
 import {
   type SavedGame,
+  playedGameOf,
   readSavedGame,
-  savedGameOf,
 } from "../../rules/game/saved_game";
 import { lookWords } from "../../rules/look/look_words";
 import { starsEarned } from "../../rules/visits/progress";
@@ -43,13 +44,13 @@ const PART_NAMES = Object.fromEntries(
 
 /** Returns what a report carries of a game. */
 export function reportedGameOf(game: Game): ReportedGame {
-  return { game: savedGameOf(game), progress: game.progress };
+  return { game: playedGameOf(game), progress: game.progress };
 }
 
 /**
  * Returns a game read back from a report's state, as storage's is read: an
- * empty album, no steps for Undo, and each part this build can't trust
- * dropped, but with Liana's welcome answered.
+ * empty album, no steps for Undo, Liana's welcome answered, as the reader
+ * leaves it, and each part this build can't trust dropped.
  *
  * @throws Error where the state is not a report's game at all.
  */
@@ -57,11 +58,7 @@ export function readReportedGame(value: unknown): Game {
   if (!isRecord(value) || !isRecord(value["game"])) {
     throw new Error("The state holds no House of Loom game.");
   }
-  // The welcome would stand over the very game the report shows.
-  return {
-    ...readSavedGame(value["game"], readProgress(value["progress"])),
-    welcomed: true,
-  };
+  return readSavedGame(value["game"], readProgress(value["progress"]));
 }
 
 /** Returns where the player is, as a report names it: "Dressing room, Hats", "Bedroom, Rug", "The house" or "At the front door". */

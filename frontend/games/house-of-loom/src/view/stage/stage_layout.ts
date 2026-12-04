@@ -108,10 +108,7 @@ export function stageLayout(room: Viewport, place: StagePlace): StageLayout {
     roundingCss: rounding * perUnit,
     fuzzball: fuzzballPlacing(place),
     fuzzballBox: inUnits(FUZZBALL_BOXES[place]),
-    spots:
-      place === "room"
-        ? recordOf(keysOf(SPOT_BOXES), (spot) => inUnits(SPOT_BOXES[spot]))
-        : undefined,
+    spots: recordOf(keysOf(SPOT_BOXES), (spot) => inUnits(SPOT_BOXES[spot])),
     corners: recordOf(CORNERS, (corner) =>
       cornerButton(corner, stage, pixelRatio),
     ),

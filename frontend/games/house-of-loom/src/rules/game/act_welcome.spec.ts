@@ -31,7 +31,7 @@ describe("act, at Liana's welcome", () => {
     expect(BEGUN.welcomed).toBe(false);
   });
 
-  it("begins the first request at Grant wishes, in the dressing room, as its tile at the front door does", () => {
+  it("begins the first request at Grant wishes, in the dressing room, as its tile at the front door does, for a player with no star", () => {
     const first = REQUESTS[0]?.data;
 
     const tapped = act(BEGUN, { kind: "welcome", answer: "grantWishes" }, FREE);
@@ -40,10 +40,36 @@ describe("act, at Liana's welcome", () => {
       game: {
         ...BEGUN,
         look: first?.arrives,
-        visit: { visit: "request:first-customer", arrived: first?.arrives },
+        visit: {
+          visit: "request:first-customer",
+          arrived: first?.arrives,
+          home: { look: BEGUN.look, house: BEGUN.house },
+        },
         welcomed: true,
       },
       change: { kind: "begin", visit: first, left: undefined },
+    });
+  });
+
+  it("goes to the front door at Grant wishes for a player with a star, over the place they are at", () => {
+    const starred: Game = {
+      ...BEGUN,
+      progress: {
+        ...BEGUN.progress,
+        stars: { "request:first-customer": 1 },
+      },
+    };
+
+    const tapped = act(
+      starred,
+      { kind: "welcome", answer: "grantWishes" },
+      FREE,
+    );
+
+    expect(tapped?.game).toEqual({
+      ...starred,
+      place: { kind: "frontDoor", over: DRESSING_ROOM },
+      welcomed: true,
     });
   });
 

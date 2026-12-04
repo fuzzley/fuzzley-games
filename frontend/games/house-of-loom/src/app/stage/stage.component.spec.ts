@@ -23,6 +23,7 @@ import type { Game } from "../../rules/game/game";
 import { tapRulesOf } from "../../rules/game/tap_rules";
 import { SPOT_IDS, SPOT_NAMES, type SpotId } from "../../rules/catalog/spots";
 import { decorWords, spotWords } from "../../rules/house/decor_words";
+import { answersTap } from "../../rules/house/decorate";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import { BARE } from "../../rules/look/look";
 import { lookOf } from "../../testing/looks";
@@ -57,6 +58,12 @@ let clockMs = 0;
 const IN_PARLOR: Game = {
   ...gameBegun(NEW_HOUSE),
   place: { kind: "room", room: "parlor", part: "big" },
+};
+
+/** A game in the dressing room, the look standing in the parlor as the house has it. */
+const STANDING_IN_PARLOR: Game = {
+  ...gameBegun(NEW_HOUSE),
+  look: lookOf({ backdrop: "room:parlor" }),
 };
 
 /** Describes the stage rendered, and what a spec reads of it. */
@@ -103,10 +110,7 @@ function roomLaidOut(
   width: number,
   height: number,
 ): Readonly<Record<SpotId, Area>> {
-  const { spots } = stageLayout(viewport(width, height), "room");
-  if (spots === undefined)
-    throw new Error("A room's stage lays out its spots.");
-  return spots;
+  return stageLayout(viewport(width, height), "room").spots;
 }
 
 /** Returns the buttons over a room's spots, in the order they stand in the page. */
@@ -529,10 +533,41 @@ describe("StageComponent", () => {
         ]);
       });
 
-      it("show none in the dressing room", async () => {
+      it("show none in the dressing room over a backdrop of the wardrobe's", async () => {
         await renderStage();
 
         expect(spotButtons()).toEqual([]);
+      });
+
+      it("lay a button in the dressing room over each spot of the room the look stands in whose thing answers a tap", async () => {
+        const { game, settle } = await renderStage();
+
+        game.takeUp(STANDING_IN_PARLOR);
+        await settle();
+
+        expect(spotButtons().map((button) => button.ariaLabel)).toEqual(
+          SPOT_IDS.filter((spot) => answersTap(NEW_HOUSE.parlor, spot)).map(
+            (spot) => spotWords(NEW_HOUSE.parlor, spot),
+          ),
+        );
+      });
+
+      it("have a thing of the room the look stands in answer at its button in the dressing room, as its lamp lights", async () => {
+        const { game, settle } = await renderStage();
+        game.takeUp(STANDING_IN_PARLOR);
+        await settle();
+
+        await userEvent.click(
+          screen.getByRole("button", { name: /^Corner: / }),
+        );
+
+        expect({
+          place: game.game().place.kind,
+          lamp: game.game().house.parlor.corner,
+        }).toEqual({
+          place: "dressingRoom",
+          lamp: { id: "floorLamp", lit: true },
+        });
       });
     });
 

@@ -20,7 +20,7 @@ import {
 } from "../catalog/room_things";
 import { SPOT_RULES, type SpotId } from "../catalog/spots";
 import type { Decor, Placed } from "./decor";
-import type { Redecorated } from "./redecorated";
+import type { Answering, Redecorated } from "./redecorated";
 
 /**
  * Returns a room with a thing's tile tapped: put in its spot in place of
@@ -52,6 +52,14 @@ export function tintSpot(
   };
 }
 
+/** Returns whether a spot's thing answers a tap, as 49 of the 60 room things do, the walls and the floors none of them. */
+export function answersTap(decor: Decor, spot: SpotId): boolean {
+  const placed = decor[spot];
+  if (placed === undefined) return false;
+  const thing: RoomThing = ROOM_THINGS[placed.id];
+  return thing.answer !== undefined;
+}
+
 /**
  * Returns a room with the thing in a spot tapped: it answers, and where it
  * has a light, the light is turned on or off and kept so; or null where the
@@ -59,7 +67,7 @@ export function tintSpot(
  *
  * A thing with no light answers in a room left as it was, the same decor.
  */
-export function answerTap(decor: Decor, spot: SpotId): Redecorated | null {
+export function answerTap(decor: Decor, spot: SpotId): Answering | null {
   const placed = decor[spot];
   if (placed === undefined) return null;
   const thing: RoomThing = ROOM_THINGS[placed.id];

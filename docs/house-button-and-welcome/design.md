@@ -186,6 +186,10 @@ Dollhouse takes its name, `house`, in the shared icon set.
 
 ### When it shows
 
+On 2026-12-04 the owner changed this: the welcome opens as every page
+loads, over the place the player left, and a visit in play is not kept
+for the next load. The rules below are the first build's.
+
 - **To a player with nothing kept.** The page loads, finds no game on the
   device, and the welcome opens over the Dressing room.
 - **Until it is answered.** A player who reloads before choosing sees it
@@ -239,7 +243,9 @@ the house card is where Just play lands.
 - **Grant wishes** opens Request 1, First customer, as tapping its tile at
   the front door does: the bell, the fuzzball at the door, its 3 wishes and
   Start. It does not open the front door's list, where 40 of 42 tiles are
-  locked on a first visit.
+  locked on a first visit. Since the welcome opens on every load
+  (2026-12-04), a player with a star already goes to the front door's list
+  instead.
 - **Just play** opens the house card, where the player picks any room, the
   Dressing room among them. It shows the whole house once, which is what
   House opens from then on.

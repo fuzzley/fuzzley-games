@@ -60,13 +60,15 @@ const game = newGame({
 act(game, "house", 0);
 
 /**
- * Keeps what should outlast the page on this device.
+ * Keeps what should outlast the page on this device: no visit in play, but
+ * the look and the house the player left at home for it.
  *
  * @returns {void}
  */
 function save() {
-  const { palette, look, stars, looks, sound, lessMotion, rolls } = game;
-  const { house, guestStars, trim } = game;
+  const { palette, stars, looks, sound, lessMotion, rolls } = game;
+  const { guestStars, trim } = game;
+  const { look, house } = game.home ?? game;
   try {
     localStorage.setItem(
       KEY,

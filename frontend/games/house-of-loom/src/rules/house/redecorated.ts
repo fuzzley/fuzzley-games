@@ -22,3 +22,8 @@ export interface Redecorated {
   readonly decor: Decor;
   readonly change: DecorChange;
 }
+
+/** Describes a thing in a room answering a tap: the decor it leads to, its lamp switched where it has one, and the answer. */
+export interface Answering extends Redecorated {
+  readonly change: Extract<DecorChange, { readonly kind: "answer" }>;
+}

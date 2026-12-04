@@ -75,8 +75,8 @@ export interface StageLayout {
   readonly fuzzball: FuzzballPlacing;
   /** The least box a tap on the fuzzball lands in, in CSS pixels, which the view's `fuzzballDrop()` grows over its fur. */
   readonly fuzzballBox: Area;
-  /** The box of each of a room's spots, in CSS pixels, or none on the dressing room's stage. */
-  readonly spots: Readonly<Record<SpotId, Area>> | undefined;
+  /** The box of each of a room's spots, in CSS pixels, the room being decorated or the room a look stands in. */
+  readonly spots: Readonly<Record<SpotId, Area>>;
   /** Each corner button, in CSS pixels. */
   readonly corners: Readonly<Record<Corner, CornerButton>>;
 }

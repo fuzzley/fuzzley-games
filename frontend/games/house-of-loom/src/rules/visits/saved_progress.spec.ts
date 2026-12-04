@@ -1,5 +1,6 @@
 import { lookOf } from "../../testing/looks";
 import type { Progress } from "../game/game";
+import { NEW_HOUSE } from "../house/new_house";
 import { NO_PROGRESS } from "./progress";
 import { readInPlay, readProgress } from "./saved_progress";
 import { type Gift, keyOf } from "./visit";
@@ -124,5 +125,28 @@ describe("readInPlay", () => {
     ],
   ])("reads back no visit in play from %s", (_, value) => {
     expect(readInPlay(value, {})).toBeUndefined();
+  });
+
+  it("reads back what the player left at home for the visit, as kept", () => {
+    const inPlay = {
+      visit: "request:first-customer",
+      arrived: lookOf({}),
+      home: { look: lookOf({ hat: "beanie" }), house: NEW_HOUSE },
+    };
+
+    expect(readInPlay(kept(inPlay), ALL_OPEN)).toEqual(inPlay);
+  });
+
+  it("drops what was left at home where its look can't be read, as kept before the game kept it", () => {
+    const stored = {
+      visit: "request:first-customer",
+      arrived: lookOf({}),
+      home: { look: "round", house: NEW_HOUSE },
+    };
+
+    expect(readInPlay(kept(stored), ALL_OPEN)).toEqual({
+      visit: "request:first-customer",
+      arrived: lookOf({}),
+    });
   });
 });

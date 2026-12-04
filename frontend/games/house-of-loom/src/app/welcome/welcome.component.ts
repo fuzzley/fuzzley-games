@@ -61,18 +61,19 @@ const BLINK = { everyMs: 4000, forMs: 160 } as const;
 const BEAM_MS = 320;
 
 /**
- * Shows Liana's welcome while the game waits on it, once no other dialog is
- * open, as one that Clear history began under the settings: a card sewn
- * in Liana's berry, as the house card is, Liana looking over its top edge,
- * her hello naming it and her question describing it, two choices, each a
- * picture of the house card's, its title naming it and its line describing
- * it, and a hint about House.
+ * Shows Liana's welcome while the game waits on it, as every page loads,
+ * once no other dialog is open, as one that Clear history began under the
+ * settings: a card sewn in Liana's berry, as the house card is, Liana
+ * looking over its top edge, her hello naming it and her question
+ * describing it, two choices, each a picture of the house card's, its
+ * title naming it and its line describing it, and a hint about House.
  *
- * Grant wishes begins the first request and Just play opens the house
- * card, each after Liana beams a moment, the button's sound heard at the
- * press; Esc, or a tap beside the card, closes it where the player is.
- * She breathes and blinks while it waits, and looks at the choice under a
- * pointer, or else the one with the focus. The pictures are made while it is open, the
+ * Grant wishes begins the first request, or goes to the front door once
+ * the player has a star, and Just play opens the house card, each after
+ * Liana beams a moment, the button's sound heard at the press; Esc, or a
+ * tap beside the card, closes it where the player is. She breathes and
+ * blinks while it waits, and looks at the choice under a pointer, or else
+ * the one with the focus. The pictures are made while it is open, the
  * room's once the house's drawings have arrived; it asks for them, and
  * starts the house card's and the visits' cards' chunks loading, as it is
  * made, since either choice opens one.

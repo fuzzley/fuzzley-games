@@ -1,12 +1,13 @@
 // The house card's half of the game's rules: the card opened over where the
 // player is, from House on the stage; closed, back where it was opened, or
 // gone back from before it was shown; and its Dressing room gone to,
-// which ends any visit in play and begins the look's Undo afresh, as the
-// design's act() has it. The front door's Close and Dressing room do the
-// same from the front door. A room on the card is the rooms' half's, and
-// going to the front door the visits'.
+// which ends any visit in play, giving back the look and the house the
+// player left at home, and begins the look's Undo afresh. The front door's
+// Close and Dressing room do the same from the front door. A room on the
+// card is the rooms' half's, and going to the front door the visits'.
 
 import { isKeyOf } from "@fz/core/records";
+import { visitLeft } from "./act_visits";
 import type { Tapped } from "./change";
 import type { Game } from "./game";
 import { dressingRoomFrom, movedTo, overOf } from "./places";
@@ -57,10 +58,12 @@ export function actOnHouse(game: Game, tap: HouseTap): Tapped | null {
     case "unshown":
       if (place.kind !== "houseCard") return null;
       return { game: { ...game, place: over }, change: { kind: "unshown" } };
-    case "dressingRoom":
+    case "dressingRoom": {
+      const left = visitLeft(game);
       return movedTo(
-        { ...game, visit: undefined, undo: lookStepsLetGo(game.undo) },
+        { ...left, undo: lookStepsLetGo(left.undo) },
         dressingRoomFrom(over),
       );
+    }
   }
 }

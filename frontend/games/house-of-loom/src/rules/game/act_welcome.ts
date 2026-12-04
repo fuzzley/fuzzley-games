@@ -1,9 +1,11 @@
-// Liana's welcome's half of the game's rules: a game begun anew waits on
-// it, and the player answers it once. Grant wishes begins the first
-// request, as its tile at the front door does; Just play opens the house
-// card; and the welcome closed with neither leaves the player where they
-// are.
+// Liana's welcome's half of the game's rules: a game waits on it as every
+// page loads, and the player answers it once. Grant wishes begins the
+// first request, as its tile at the front door does, for a player with no
+// star yet, and goes to the front door for one with a star; Just play
+// opens the house card; and the welcome closed with neither leaves the
+// player where they are.
 
+import { starsEarned } from "../visits/progress";
 import type { VisitKey } from "../visits/visit";
 import type { Tapped } from "./change";
 import type { Game } from "./game";
@@ -32,9 +34,11 @@ export interface WelcomeTap {
 /**
  * Returns Liana's welcome answered: the game it leads to, the welcome no
  * longer waiting, and what it changed, or null where it waits no longer.
- * Grant wishes begins the first request and Just play opens the house
- * card, each as the tap that does so elsewhere; the welcome closed, or an
- * answer that leads nowhere, changes nothing but the welcome.
+ * Grant wishes begins the first request for a player with no star yet,
+ * and goes to the front door, where they choose a visit, for one with a
+ * star; Just play opens the house card; each as the tap that does so
+ * elsewhere. The welcome closed, or an answer that leads nowhere, changes
+ * nothing but the welcome.
  */
 export function actOnWelcome(game: Game, answer: WelcomeAnswer): Tapped | null {
   if (game.welcomed) return null;
@@ -51,7 +55,9 @@ export function actOnWelcome(game: Game, answer: WelcomeAnswer): Tapped | null {
 function answered(game: Game, answer: WelcomeAnswer): Tapped | null {
   switch (answer) {
     case "grantWishes":
-      return actOnVisit(game, { kind: "visit", visit: FIRST_REQUEST });
+      return starsEarned(game.progress.stars) === 0
+        ? actOnVisit(game, { kind: "visit", visit: FIRST_REQUEST })
+        : actOnVisit(game, { kind: "frontDoor" });
     case "justPlay":
       return actOnHouse(game, { kind: "house" });
     case "close":

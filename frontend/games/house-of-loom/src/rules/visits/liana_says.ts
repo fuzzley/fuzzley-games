@@ -1,6 +1,6 @@
 // What Liana, the fuzzball who keeps the house and weaves its gifts, says:
-// her hello, as she welcomes a new player, and on the house card one line,
-// for how far a game has come.
+// her hello, as she welcomes the player as each page loads, and on the
+// house card one line, for how far a game has come.
 
 import { MOST_STARS } from "@fz/dress-up/rules/wishes";
 import type { Progress } from "../game/game";

@@ -20,11 +20,11 @@ import type { HostOptions } from "@fz/phaser/host";
 import { NO_INSETS } from "@fz/phaser/insets";
 import { cssRectStyle } from "@fz/phaser/layout";
 import { type IconName, IconComponent } from "@fz/ui/icon";
-import { SPOT_IDS, type SpotId } from "../../rules/catalog/spots";
+import type { SpotId } from "../../rules/catalog/spots";
 import { decorWords, spotWords } from "../../rules/house/decor_words";
 import type { HouseOfLoomSceneOptions } from "../../scene/house_of_loom_scene";
 import type { FuzzballDrop } from "../../view/drag/drop";
-import { spotButtons } from "../../view/house/spot_buttons";
+import { pressedSpots, spotButtons } from "../../view/house/spot_buttons";
 import type { StagePictures } from "../../scene/parts";
 import type { At } from "../../view/moment/moment";
 import {
@@ -83,7 +83,9 @@ const NO_RUNS = signal(0).asReadonly();
  * drawn; and the buttons over it (C2), each where `stageLayout()` puts it
  * (C18): the fuzzball, Undo, Surprise me and Restart at the corners,
  * House at the fourth in Liana's berry, busy while the house card loads,
- * and in a room, a button over each of its spots.
+ * and a button over each spot pressed: every spot in a room, and in the
+ * dressing room each spot of the room behind the fuzzball whose thing
+ * answers a tap.
  *
  * A finger or the mouse's main button held on the fuzzball holds it,
  * charging its fur until that pointer lifts, anywhere on the page, or the
@@ -203,15 +205,26 @@ export class StageComponent {
     };
   });
 
-  /** Each of a room's spots' buttons, over the spot, a finger's tap at the least, and named by what it holds, or none on the dressing room's stage or before the canvas is measured. */
+  /** The spots pressed on the stage, with the room that holds them, the same value from tap to tap until the room or what stands behind the fuzzball changes. */
+  private readonly pressed = computed(() => pressedSpots(this.game.onStage()), {
+    equal: (was, is) =>
+      was?.decor === is?.decor && was?.spots.join() === is?.spots.join(),
+  });
+
+  /**
+   * Each spot's button, over the spot, a finger's tap at the least, and
+   * named by what it holds: every spot of a room, and in the dressing room
+   * each of the room behind the fuzzball whose thing answers a tap; or
+   * none before the canvas is measured.
+   */
   protected readonly spots = computed(() => {
     const laid = this.laidOut();
-    const shown = this.roomShown();
-    if (laid?.spots === undefined || shown === null) return [];
+    const pressed = this.pressed();
+    if (laid === null || pressed === null) return [];
     const boxes = spotButtons(laid.spots, laid.css);
-    return SPOT_IDS.map((spot) => ({
+    return pressed.spots.map((spot) => ({
       spot,
-      name: spotWords(shown.decor, spot),
+      name: spotWords(pressed.decor, spot),
       style: cssRectStyle(boxes[spot]),
     }));
   });
@@ -352,7 +365,7 @@ export class StageComponent {
       this.drop()?.takes(clientX - left, clientY - top) ?? false;
   }
 
-  /** Plays a spot's tap: its thing answers, where it does, and its shelf opens. */
+  /** Plays a spot's tap: its thing answers, where it does, and in a room its shelf opens. */
   protected playSpot(spot: SpotId): void {
     this.game.play({ kind: "spot", spot });
   }

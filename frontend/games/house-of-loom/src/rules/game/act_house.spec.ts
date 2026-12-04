@@ -113,6 +113,21 @@ describe("act, on the house card", () => {
     });
   });
 
+  it("gives back the look and the house left at home as it ends the visit", () => {
+    const home = { look: lookOf({ hat: "beanie" }), house: NEW_HOUSE };
+    const game: Game = {
+      ...at({ kind: "houseCard", over: NECKS }),
+      house: { ...NEW_HOUSE, guestRoom: NEW_HOUSE.parlor },
+      visit: { visit: "request:first-customer", arrived: BARE, home },
+    };
+
+    const tapped = act(game, { kind: "dressingRoom" }, FREE);
+
+    expect({ look: tapped?.game.look, house: tapped?.game.house }).toEqual(
+      home,
+    );
+  });
+
   it.each<Place>([
     { kind: "houseCard", over: PARLOR },
     { kind: "houseCard", over: { kind: "frontDoor" } },

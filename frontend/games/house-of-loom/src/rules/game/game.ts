@@ -1,7 +1,8 @@
 // The whole state of a game: where the player is, the look, the house, the
-// visit in play, Undo's steps, the progress, the album and whether Liana's
-// welcome is answered. A game is kept as it changes, and nothing but the
-// rules' own functions makes a new one.
+// visit in play with what the player left at home for it, Undo's steps,
+// the progress, the album and whether Liana's welcome is answered. A game
+// is kept as it changes, and nothing but the rules' own functions makes a
+// new one.
 
 import type { UndoSteps } from "@fz/core/undo";
 import type { Stars } from "@fz/dress-up/rules/wishes";
@@ -57,7 +58,13 @@ export type Away =
  */
 export type Place = { readonly kind: "houseCard"; readonly over?: Away } | Away;
 
-/** Describes a visit in play: the visit, by its key, and the look it arrived in. */
+/** Describes what the player left at home for a visit: the look in the dressing room, and the house, each room as they decorated it. */
+export interface Home {
+  readonly look: Look;
+  readonly house: House;
+}
+
+/** Describes a visit in play: the visit, by its key, the look it arrived in, and what the player left at home for it. */
 export interface InPlay {
   readonly visit: VisitKey;
   /**
@@ -66,6 +73,14 @@ export interface InPlay {
    * has changed judges against the look the player saw arrive.
    */
   readonly arrived: Look;
+  /**
+   * The look and the house the player left as the first of the visits in
+   * a row began: each visit begins in that house, in the look it arrives
+   * in, and the last gives both back as it ends. Left out of a visit kept
+   * before the game kept them, which ends leaving the look and the house
+   * as they are.
+   */
+  readonly home?: Home;
 }
 
 /** Returns the request in play, which keeps the look it is judged on, or none where no request is. */
@@ -103,6 +118,6 @@ export interface Game {
   readonly progress: Progress;
   /** The looks kept in the album, oldest first. */
   readonly album: readonly Look[];
-  /** Whether Liana's welcome is answered, as every game is but one begun anew, until the player answers it. */
+  /** Whether Liana's welcome is answered: not as a page loads, or a game begins anew, until the player answers it. */
   readonly welcomed: boolean;
 }

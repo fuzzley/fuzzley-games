@@ -2,7 +2,8 @@
 // the dressing room played to the next game and what it changed. A tile
 // still locked is refused, then a tap on a shelf the request in play
 // keeps; each change of the look keeps a step for Undo, and says what it
-// did to the visit's wishes. The rooms' half beside it: a room gone into,
+// did to the visit's wishes; and a thing in the room the look stands in
+// answers a tap, as in its room. The rooms' half beside it: a room gone into,
 // and a tap in a room played on its decor as the house's rules have it,
 // each change keeping a step in the room's own Undo, and saying what it
 // did to the wishes of a guest staying in the guest room. The visits' half,
@@ -29,6 +30,7 @@ import { answerTap, clearSpot, placeThing, tintSpot } from "../house/decorate";
 import { GUEST_ROOM, guestInPlay } from "../house/guest_room";
 import type { Redecorated } from "../house/redecorated";
 import { restartRoom } from "../house/restart";
+import { roomStoodIn } from "../house/room_backdrop";
 import { surpriseRoom } from "../house/surprise";
 import { undoRoom } from "../house/undo";
 import { standOn } from "../look/backdrop";
@@ -51,7 +53,7 @@ import { NO_PROGRESS, cardLeft } from "../visits/progress";
 import type { Kept } from "../visits/visit";
 import { type HouseTap, actOnHouse, isHouseTap } from "./act_house";
 import { type LooksTap, actOnLooks, isLooksTap } from "./act_looks";
-import { type VisitTap, actOnVisit, isVisitTap } from "./act_visits";
+import { type VisitTap, actOnVisit, isVisitTap, visitLeft } from "./act_visits";
 import { type WelcomeTap, actOnWelcome } from "./act_welcome";
 import type { Tapped } from "./change";
 import { type Game, type Part, type Place, requestInPlay } from "./game";
@@ -98,7 +100,7 @@ export type Tap =
   | { readonly kind: "shelf"; readonly part: Part }
   /** A room on the house card, which the player goes into. */
   | { readonly kind: "room"; readonly room: RoomId }
-  /** A spot in the room: its thing answers, where it does, and its shelf opens. */
+  /** A spot in the room, or in the room behind the fuzzball in the dressing room: its thing answers, where it does, and in a room its shelf opens. */
   | { readonly kind: "spot"; readonly spot: SpotId }
   /** Another spot's tab in a room, which opens its shelf. */
   | { readonly kind: "spotShelf"; readonly spot: SpotId }
@@ -204,8 +206,9 @@ function tapPlayed(game: Game, tap: Tap, rules: TapRules): Tapped | null {
       const undo = { ...game.undo, look: undone.steps };
       return restyled(game, undone.restyled, rules, undo);
     }
-    // A room's taps.
     case "spot":
+      return backdropAnswered(game, tap.spot);
+    // A room's taps.
     case "spotShelf":
     case "roomThing":
     case "dressUp":
@@ -341,15 +344,17 @@ type InRoom = Extract<Place, { readonly kind: "room" }>;
 /**
  * Returns the player gone into a room from wherever they are, the
  * furniture's shelf open, the room's steps for Undo begun afresh and any
- * visit in play ended, or null where they are in that room already, not
- * under the house card, where the card's tile for the room they are in
- * closes it instead.
+ * visit in play ended, giving back the look and the house the player left
+ * at home, or null where they are in that room already, not under the
+ * house card, where the card's tile for the room they are in closes it
+ * instead.
  */
 function enterRoom(game: Game, room: RoomId): Tapped | null {
-  const { place, undo } = game;
+  const { place } = game;
   if (place.kind === "room" && place.room === room) return null;
+  const left = visitLeft(game);
   return movedTo(
-    { ...game, visit: undefined, undo: roomStepsLetGo(undo, room) },
+    { ...left, undo: roomStepsLetGo(left.undo, room) },
     roomEntered(room),
   );
 }
@@ -439,6 +444,26 @@ function spotTapped(
   if (answered !== null) return redecorated(opened, room, answered, rules);
   if (spot === place.part) return null;
   return { game: opened, change: { kind: "shelf", part: spot } };
+}
+
+/**
+ * Returns a thing in the room the look stands in, behind the fuzzball in
+ * the dressing room, tapped: it answers, as it does in its room, and where
+ * it has a light, the light is turned on or off and kept with the room, no
+ * step kept for Undo, which goes back through the look's, and the game as
+ * it was where it has none; or null where the look stands on a backdrop,
+ * or the spot holds nothing that answers.
+ */
+function backdropAnswered(game: Game, spot: SpotId): Tapped | null {
+  const room = roomStoodIn(game.look);
+  const answered = room === null ? null : answerTap(game.house[room], spot);
+  if (room === null || answered === null) return null;
+  const { decor, change } = answered;
+  const house = { ...game.house, [room]: decor };
+  return {
+    game: decor === game.house[room] ? game : { ...game, house },
+    change: { ...change, room },
+  };
 }
 
 /** Returns the look stood in the room the player is in, and the player back in the dressing room with the hats' shelf open, a step kept for Undo where the look moved, or null while a guest stays, who is there to have the room decorated. */

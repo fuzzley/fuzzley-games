@@ -1,6 +1,7 @@
 // What a game keeps of its visits, read back from storage or a bug report:
 // its progress, each visit's most stars and the gift woven since the house
-// card was last shown, and the visit in play with the look it arrived in.
+// card was last shown, and the visit in play with the look it arrived in
+// and what the player left at home for it.
 // Each part it can't trust is dropped: a key of a visit the files no
 // longer have, stars that aren't 0 to 3, a gift woven that no visit with
 // a star gives, a visit in play the progress doesn't open.
@@ -8,7 +9,8 @@
 import { isRecord } from "@fz/core/json";
 import { isOneOf } from "@fz/core/records";
 import { STARS } from "@fz/dress-up/rules/wishes";
-import type { InPlay, Progress } from "../game/game";
+import type { Home, InPlay, Progress } from "../game/game";
+import { readHouse } from "../house/saved_house";
 import { readLook } from "../look/saved_look";
 import { type Gift, keyOf } from "./visit";
 import { VISITS, isVisitKey, isVisitOpen, starsOf, visitEntry } from "./visits";
@@ -32,10 +34,11 @@ export function readProgress(value: unknown): Progress {
 
 /**
  * Returns the visit in play read back as it was kept: its key, where it
- * names a visit the game has that the progress read back opens, and the
- * look it arrived in, as the visit's file has it where that can't be read;
- * or none where no visit can be, as where the progress was kept apart and
- * lost.
+ * names a visit the game has that the progress read back opens, the look
+ * it arrived in, as the visit's file has it where that can't be read, and
+ * what the player left at home for it, left out where its look can't be
+ * read; or none where no visit can be, as where the progress was kept
+ * apart and lost.
  */
 export function readInPlay(
   value: unknown,
@@ -45,10 +48,19 @@ export function readInPlay(
   const { visit, arrived } = value;
   const entry = isVisitKey(visit) ? visitEntry(visit) : undefined;
   if (entry === undefined || !isVisitOpen(stars, entry)) return undefined;
+  const home = readHome(value["home"]);
   return {
     visit: keyOf(entry.data),
     arrived: readLook(arrived) ?? entry.data.arrives,
+    ...(home === undefined ? {} : { home }),
   };
+}
+
+/** Returns what the player left at home for a visit read back, the house's parts it can't trust dropped as its reader drops them, or none where its look can't be read. */
+function readHome(value: unknown): Home | undefined {
+  if (!isRecord(value)) return undefined;
+  const look = readLook(value["look"]);
+  return look === null ? undefined : { look, house: readHouse(value["house"]) };
 }
 
 /** Returns each visit's most stars read back, by its key, leaving out a visit the game has no longer and stars that aren't 0 to 3. */

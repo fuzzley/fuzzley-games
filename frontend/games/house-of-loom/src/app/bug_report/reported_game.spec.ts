@@ -11,7 +11,7 @@ import {
   reportedGameOf,
 } from "./reported_game";
 
-/** A game played a while: Liana's welcome answered, on the Static shelf, crowned, the parlor done up, a request given 2 stars and in play, and a look kept. */
+/** A game played a while: Liana's welcome answered, on the Static shelf, crowned, the parlor done up, a request given 2 stars and in play over a home dressed in a beanie, and a look kept. */
 const PLAYED: Game = {
   ...gameBegun({
     ...NEW_HOUSE,
@@ -24,7 +24,11 @@ const PLAYED: Game = {
   welcomed: true,
   place: { kind: "dressingRoom", part: "charge" },
   look: lookOf({ dye: "violet", hat: "crown", glasses: "roundSpecs" }),
-  visit: { visit: "request:first-customer", arrived: lookOf({}) },
+  visit: {
+    visit: "request:first-customer",
+    arrived: lookOf({}),
+    home: { look: lookOf({ hat: "beanie" }), house: NEW_HOUSE },
+  },
   progress: {
     stars: { "request:first-customer": 2, "guest:first-guest": 1 },
     woven: undefined,
@@ -38,7 +42,7 @@ function reportedAs(value: unknown): unknown {
 }
 
 describe("reportedGameOf", () => {
-  it("carries the game as storage keeps it, and its progress, but no album", () => {
+  it("carries the game with the visit in play and the home left for it, and its progress, but no album", () => {
     expect(reportedGameOf(PLAYED)).toStrictEqual({
       game: {
         place: PLAYED.place,

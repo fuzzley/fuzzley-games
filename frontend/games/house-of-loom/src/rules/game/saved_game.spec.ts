@@ -10,7 +10,12 @@ import { REQUESTS } from "../visits/requests";
 import { keyOf } from "../visits/visit";
 import { gameBegun } from "./act";
 import type { Game, InPlay, Place, Progress } from "./game";
-import { readSavedGame, savedGameOf } from "./saved_game";
+import {
+  playedGameOf,
+  readSavedGame,
+  savedGameOf,
+  takenUpAfresh,
+} from "./saved_game";
 
 /** A look dressed up, as the player left it. */
 const DRESSED = lookOf({
@@ -50,6 +55,16 @@ const FIRST_REQUEST: InPlay = {
   arrived: lookOf({ hat: "topHat" }),
 };
 
+/** The look and the house the player left at home for the first request: a beanie, and the house as a game finds it. */
+const HOME = { look: lookOf({ hat: "beanie" }), house: NEW_HOUSE } as const;
+
+/** The game played a while, with the first request in play, the player in the dressing room with the house card open over it, the player having left a beanie and the house as a game finds it at home. */
+const VISITING: Game = {
+  ...PLAYED,
+  place: { kind: "houseCard", over: { kind: "dressingRoom", part: "hat" } },
+  visit: { ...FIRST_REQUEST, home: HOME },
+};
+
 /** The progress of a game that has given the first request 2 stars. */
 const TWO_STARS: Progress = {
   stars: { "request:first-customer": 2 },
@@ -78,26 +93,69 @@ describe("savedGameOf", () => {
     });
   });
 
-  it("keeps the visit in play, with the look it arrived in", () => {
-    expect(savedGameOf({ ...PLAYED, visit: FIRST_REQUEST }).visit).toBe(
-      FIRST_REQUEST,
-    );
+  it("keeps no visit in play, but the look and the house the player left at home for it, and the place the page showed, off the house card", () => {
+    expect(savedGameOf(VISITING)).toStrictEqual({
+      place: { kind: "dressingRoom", part: "hat" },
+      look: HOME.look,
+      house: HOME.house,
+    });
+  });
+});
+
+describe("playedGameOf", () => {
+  it("carries where the player is, the look, the house, and the visit in play with what the player left at home for it, as the game stands", () => {
+    expect(playedGameOf(VISITING)).toStrictEqual({
+      place: VISITING.place,
+      look: DRESSED,
+      house: DONE_UP,
+      visit: { ...FIRST_REQUEST, home: HOME },
+    });
   });
 
-  it("keeps Liana's welcome waiting while it waits on the player", () => {
-    expect(savedGameOf(gameBegun(NEW_HOUSE)).welcomed).toBe(false);
+  it("carries no visit where none is in play", () => {
+    expect(playedGameOf(PLAYED)).toStrictEqual(savedGameOf(PLAYED));
+  });
+});
+
+describe("takenUpAfresh", () => {
+  it("leaves the visit in play, giving back what the player left at home for it, takes the player off the house card, and has Liana's welcome wait", () => {
+    const { place, look, house, visit, welcomed } = takenUpAfresh(VISITING);
+
+    expect({ place, look, house, visit, welcomed }).toStrictEqual({
+      place: { kind: "dressingRoom", part: "hat" },
+      look: HOME.look,
+      house: HOME.house,
+      visit: undefined,
+      welcomed: false,
+    });
+  });
+
+  it("takes the player off the front door to the place it was come to over", () => {
+    const atDoor: Game = {
+      ...PLAYED,
+      place: {
+        kind: "frontDoor",
+        over: { kind: "room", room: "bath", part: "rug" },
+      },
+    };
+
+    expect(takenUpAfresh(atDoor).place).toStrictEqual({
+      kind: "room",
+      room: "bath",
+      part: "rug",
+    });
   });
 });
 
 describe("readSavedGame", () => {
-  it("takes the game up as it was kept, with the progress kept apart and no step for Undo", () => {
-    const saved = savedGameOf({ ...PLAYED, visit: FIRST_REQUEST });
+  it("takes the game up as a bug report carried it, with the progress kept apart and no step for Undo", () => {
+    const saved = playedGameOf(VISITING);
 
     expect(readSavedGame(storedAs(saved), TWO_STARS)).toStrictEqual({
       ...gameBegun(DONE_UP),
-      place: PLAYED.place,
+      place: VISITING.place,
       look: DRESSED,
-      visit: FIRST_REQUEST,
+      visit: { ...FIRST_REQUEST, home: HOME },
       progress: TWO_STARS,
       welcomed: true,
     });
@@ -110,20 +168,11 @@ describe("readSavedGame", () => {
     });
   });
 
-  it("takes up a game kept with Liana's welcome waiting with it waiting still", () => {
-    const saved = savedGameOf(gameBegun(NEW_HOUSE));
+  it("takes a welcome kept as waiting as answered, as a fresh load sets it waiting again", () => {
+    const saved = { ...savedGameOf(PLAYED), welcomed: false };
 
-    expect(readSavedGame(storedAs(saved), NO_PROGRESS).welcomed).toBe(false);
+    expect(readSavedGame(storedAs(saved), NO_PROGRESS).welcomed).toBe(true);
   });
-
-  it.each([true, "no", 0, null])(
-    "takes a welcome kept as %j as answered",
-    (welcomed) => {
-      const saved = { ...savedGameOf(PLAYED), welcomed };
-
-      expect(readSavedGame(storedAs(saved), NO_PROGRESS).welcomed).toBe(true);
-    },
-  );
 
   it("reads a look it can't read at all as the plain fuzzball", () => {
     const saved = { ...savedGameOf(PLAYED), look: "violet" };
@@ -138,7 +187,7 @@ describe("readSavedGame", () => {
       ...FIRST_REQUEST,
       visit: keyOf(itemAt(REQUESTS, 9).data),
     };
-    const saved = savedGameOf({ ...PLAYED, visit: locked });
+    const saved = playedGameOf({ ...PLAYED, visit: locked });
 
     expect(readSavedGame(storedAs(saved), NO_PROGRESS).visit).toBeUndefined();
   });

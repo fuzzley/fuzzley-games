@@ -1,6 +1,7 @@
 // A game as storage keeps it, each tap played by the rules, for the scripts
 // under `tools/` to hand a page to take up: `check-layout.mjs` checks the
-// layout over it, and `capture-screenshots.mjs` shows it. It plays taps as
+// layout over it, and `capture-screenshots.mjs` shows it. A page takes it
+// up as every load does, the visit in play and any card left. It plays taps as
 // the rules play them, so it is held as the rules are (eslint.config.js),
 // to their fence.
 
@@ -69,23 +70,39 @@ export function keptGame(kept: KeptGame): StoredGame {
     );
   }
   const progress = progressOf(kept.granted, guests);
-  const random = createXorshift(SEED);
-  let game: Game = { ...gameBegun(NEW_HOUSE), progress, welcomed: true };
-  for (const [index, tap] of kept.taps.entries()) {
-    const said = `Tap ${String(index + 1)}, ${JSON.stringify(tap)},`;
-    const tapped = act(game, tap, tapRulesOf(game, random));
-    if (tapped === null) throw new Error(`${said} changes nothing.`);
-    const { change } = tapped;
-    if (change.kind === "refused") {
-      throw new Error(`${said} is refused: ${change.refusal.why}.`);
-    }
-    game = tapped.game;
-  }
+  const game = tapsPlayed(
+    { ...gameBegun(NEW_HOUSE), progress, welcomed: true },
+    kept.taps,
+  );
   return {
     game: { ...savedGameOf(game), version: SAVED_GAME_VERSION },
     progress: { ...game.progress, version: PROGRESS_VERSION },
     album: { ...savedAlbumOf(game.album), version: ALBUM_VERSION },
   };
+}
+
+/**
+ * Returns a game with each tap played on it by the rules, in turn, as the
+ * player's taps are, a tap that draws, such as Surprise me, drawing from
+ * the seeded random, so it plays the same every time.
+ *
+ * @throws {Error} For a tap the rules refuse or that changes nothing,
+ *   which no player's game keeps.
+ */
+export function tapsPlayed(game: Game, taps: readonly Tap[]): Game {
+  const random = createXorshift(SEED);
+  let played = game;
+  for (const [index, tap] of taps.entries()) {
+    const said = `Tap ${String(index + 1)}, ${JSON.stringify(tap)},`;
+    const tapped = act(played, tap, tapRulesOf(played, random));
+    if (tapped === null) throw new Error(`${said} changes nothing.`);
+    const { change } = tapped;
+    if (change.kind === "refused") {
+      throw new Error(`${said} is refused: ${change.refusal.why}.`);
+    }
+    played = tapped.game;
+  }
+  return played;
 }
 
 /** Returns the progress of a player who has granted so many requests and so many guests in full, each from the first. */

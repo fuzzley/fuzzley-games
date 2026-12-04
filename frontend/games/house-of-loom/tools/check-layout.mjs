@@ -31,17 +31,19 @@
  * Liana's welcome open over it with Less motion on: its card whole in the
  * window, Liana whole over its top edge, taking a tap on her head and letting
  * one over the card through, and what it says scrolling inside its stitch where
- * it runs taller. It checks a fuzzball dressed in every slot, kept as the game
- * keeps one (`DRESSED`, in `stored_game.mjs`), seated, on the clingers' shelf
- * with its swatches and Shake off; the parlor as a game finds it (`IN_PARLOR`),
- * each spot's button on the stage; the house card open (`AT_HOUSE`), whole in
- * the window, each place's tile whole on it and its name not cut short; a
- * request in play (`IN_REQUEST`), Done whole on the top panel; its result, Done
- * pressed with Less motion on (`BEANIE_ON`), the sheet whole in the window; the
- * front door's card (`AT_FRONT_DOOR`), whole in the window, each visit's tile
- * 44 CSS px tall and 24 across, as 9 in a row leave on the smallest phone; and
- * a guest staying in the guest room (`IN_GUEST`), each spot's button on the
- * stage and Done whole on the top panel over its 3 wishes. At a desk's height,
+ * it runs taller. Each other page takes up a game kept as the game keeps one
+ * (in `stored_game.mjs`) and presses its way from Liana's welcome, as a player
+ * would, to: a fuzzball dressed in every slot (`DRESSED`), seated, on the
+ * clingers' shelf with its swatches and Shake off; the parlor as a game finds
+ * it (`IN_PARLOR`), each spot's button on the stage; the house card open
+ * (`AT_HOUSE`), whole in the window, each place's tile whole on it and its
+ * name not cut short; a request in play (`IN_REQUEST`), Hint and Done whole on
+ * the top panel; its result, Done pressed with Less motion on (`BEANIE_ON`),
+ * the sheet whole in the window; the front door's card (`AT_FRONT_DOOR`),
+ * whole in the window, each visit's tile 44 CSS px tall and 24 across, as 9
+ * in a row leave on the smallest phone; and a guest staying in the guest room
+ * (`IN_GUEST`), each spot's button on the stage and Hint and Done whole on
+ * the top panel over its 3 wishes. At a desk's height,
  * a phone's and a phone's on its side, it checks Looks over 24 looks kept
  * (`ALBUM_FULL`, its fuzzball at Frizzy), Looks pressed, and Your picture of
  * the dressed fuzzball, Picture pressed with Less motion on: each card whole in
@@ -78,6 +80,7 @@ import {
 } from "./stored_game.mjs";
 
 /** @import { DevToolsConnection } from "@fz/dev/chrome" */
+/** @import { Press } from "./stored_game.mjs" */
 /** @import { LayoutCheck, LayoutProblem, LayoutScript, LayoutScriptOptions, Shape, Turn } from "@fz/dev/layout" */
 
 const ROOT = join(import.meta.dirname, "..");
@@ -159,25 +162,24 @@ const LAYOUT_TURNS = TURNS.map((turn) => ({
  */
 
 /**
- * A button the page presses once it shows what it waits for, as a player
- * would: both as selectors.
- *
- * @typedef {object} Press
- * @property {string} button
- * @property {string} once
- */
-
-/**
  * How long a page has to draw the stage: longer than `@fz/dev/layout`'s 10
  * s, as the scene loads Phaser and the art's chunk before it draws, which
  * CI's Chrome, drawing in software, does slowly.
  */
 const READY_TIMEOUT_MS = 20_000;
 
-/** Matches the house card once it has loaded and opened, which the page takes up at it; its places show once the view's parts have arrived. */
+/**
+ * Matches the page once it has pressed every button it was given, and
+ * neither Liana's welcome nor a visit's arrival, which a press closed, is
+ * open still, as one closing is for a moment.
+ */
+export const PRESSED =
+  "html[data-taken]:not(:has(app-welcome dialog[open], fz-visit-arrival dialog[open]))";
+
+/** Matches the house card once it has loaded and opened, which Just play opens; its places show once the view's parts have arrived. */
 const HOUSE_CARD_OPEN = "app-house-card dialog[open]";
 
-/** Matches the front door's card once its chunk has loaded and it has opened, which the page takes up at it. */
+/** Matches the front door's card once its chunk has loaded and it has opened, which Grant wishes opens. */
 const FRONT_DOOR_OPEN = "app-front-door dialog[open]";
 
 /** Matches a request's result once Done has raised it, its stars lit and its gift off the loom. */
@@ -188,6 +190,9 @@ const LOOKS_BUTTON = "app-panel .actions .fz-button-secondary";
 
 /** Matches the top panel's Picture, its main button. */
 const PICTURE_BUTTON = "app-panel .actions .fz-button-primary";
+
+/** Matches Done, on the top panel while a visit is in play. */
+const DONE_BUTTON = "app-panel .side .fz-button-primary";
 
 /** Matches Looks once its chunk has loaded and it has opened, the picture of the 24th look kept, after Keep this look, drawn. */
 const LOOKS_SHOWN = "app-looks dialog[open] li:nth-child(25) img";
@@ -200,12 +205,13 @@ const WELCOME_SHOWN = "app-welcome dialog[open] .liana img";
 
 /**
  * The settings, Less motion on, as storage keeps them for the checks of
- * Liana's welcome, whose card rises and whose choices pop in, and of a
- * request's result.
+ * Liana's welcome, whose card rises and whose choices pop in, of a request
+ * begun, whose visitor hops in once Start is pressed, and of its result.
  *
- * Done's jump plays on under the result, and in a Chrome whose frames come
- * slowly, as CI's software WebGL does while other checks run, the fuzzball
- * is still in the air, off its button, as the gift shows. The key and the
+ * The visitor's hops, and Done's jump under the result, play on as the
+ * page is checked, and in a Chrome whose frames come slowly, as CI's
+ * software WebGL does while other checks run, the fuzzball is still in the
+ * air, off its button. The key and the
  * version are copies of `SETTINGS_KEY` and `SETTINGS_VERSION` in
  * `src/app/play/settings.service.ts`, the shell's, which the scripts can't
  * import; the shell drops settings stored under another version.
@@ -814,32 +820,42 @@ export function inspectPage() {
  * stage's pixels after the frame. It is sent as its source, so it uses
  * nothing from this module.
  *
- * Where it is given a button to press, it presses it once the page shows
- * what it waits for, as a player would, such as Done once the stage has
- * drawn.
+ * It presses each button it is given in turn, as a player would, each once
+ * the page shows what it waits for, such as Done once the stage has drawn,
+ * pressing the button it turns with while the button isn't there, and marks
+ * the page's root `data-taken` once it has pressed the last, or at once
+ * where it is given none.
  *
  * @param {Readonly<Record<string, string>>} stored Each entry storage keeps
  *   of the game, by its key, none for a new player's.
  * @param {Shelf} shelf
- * @param {Press} [press]
+ * @param {readonly Press[]} [presses]
  */
-export function takeUp(stored, shelf, press) {
+export function takeUp(stored, shelf, presses = []) {
   for (const [key, value] of Object.entries(stored)) {
     localStorage.setItem(key, value);
   }
   Reflect.set(window, "keptShelf", shelf);
-  if (press !== undefined) {
-    const pressing = setInterval(() => {
-      const button = document.querySelector(press.button);
-      if (
-        document.querySelector(press.once) !== null &&
-        button instanceof HTMLElement
-      ) {
-        clearInterval(pressing);
-        button.click();
-      }
-    }, 100);
-  }
+  let next = 0;
+  const pressing = setInterval(() => {
+    const press = presses[next];
+    if (press === undefined) {
+      clearInterval(pressing);
+      document.documentElement.toggleAttribute("data-taken", true);
+      return;
+    }
+    const button = document.querySelector(press.button);
+    if (
+      button instanceof HTMLElement &&
+      document.querySelector(press.once ?? press.button) !== null
+    ) {
+      button.click();
+      next++;
+    } else if (button === null && press.turn !== undefined) {
+      const turn = document.querySelector(press.turn);
+      if (turn instanceof HTMLElement) turn.click();
+    }
+  }, 100);
   const { getContext } = HTMLCanvasElement.prototype;
   /**
    * Returns a canvas's context, a WebGL one keeping what it drew.
@@ -895,7 +911,7 @@ async function checkEach(devtools, url) {
   const dressed = storedGame(keep, DRESSED);
   const inParlor = storedGame(keep, IN_PARLOR);
   const atHouse = storedGame(keep, AT_HOUSE);
-  const inRequest = storedGame(keep, IN_REQUEST);
+  const inRequest = { ...storedGame(keep, IN_REQUEST), ...LESS_MOTION };
   const beanieOn = { ...storedGame(keep, BEANIE_ON), ...LESS_MOTION };
   const atFrontDoor = storedGame(keep, AT_FRONT_DOOR);
   const inGuest = storedGame(keep, IN_GUEST);
@@ -908,21 +924,18 @@ async function checkEach(devtools, url) {
    *
    * @param {Readonly<Record<string, string>>} stored
    * @param {Shelf} shelf
-   * @param {string} [ready] What the page shows once it is ready to check,
-   *   the stage drawn unless said.
-   * @param {Press} [press] A button the page presses once it shows what it
-   *   waits for.
+   * @param {readonly Press[]} presses The buttons the page presses, in
+   *   turn.
+   * @param {string} [ready] What the page shows once it has pressed them
+   *   and is ready to check, the stage drawn unless said.
    * @returns {LayoutCheck<Parameters<typeof takeUp>>}
    */
-  const takingUp = (stored, shelf, ready = PHASER_CANVAS_READY, press) => ({
+  const takingUp = (stored, shelf, presses, ready = PHASER_CANVAS_READY) => ({
     url,
-    ready,
+    ready: presses.length === 0 ? ready : `${PRESSED} ${ready}`,
     readyTimeoutMs: READY_TIMEOUT_MS,
     inspect: inspectPage,
-    before: {
-      run: takeUp,
-      args: press === undefined ? [stored, shelf] : [stored, shelf, press],
-    },
+    before: { run: takeUp, args: [stored, shelf, presses] },
   });
   const hats = { tab: "Hats", swatches: false };
   /**
@@ -939,7 +952,15 @@ async function checkEach(devtools, url) {
       ])
     ).flat();
   /** What the page shows once a visit in play is said on the top panel, with Done, and the stage has drawn. */
-  const visitShown = `body:has(${PHASER_CANVAS_READY}):has(app-panel .side .fz-button)`;
+  const visitShown = `body:has(${PHASER_CANVAS_READY}):has(${DONE_BUTTON})`;
+  /**
+   * Returns a press of a button once the stage has drawn: Done, Looks or
+   * Picture.
+   *
+   * @param {string} button
+   * @returns {Press}
+   */
+  const once = (button) => ({ button, once: PHASER_CANVAS_READY });
   const clingers = { tab: "Clingers", swatches: true };
   const [
     begun,
@@ -957,42 +978,58 @@ async function checkEach(devtools, url) {
       takingUp(
         LESS_MOTION,
         hats,
+        [],
         `body:has(${PHASER_CANVAS_READY}):has(${WELCOME_SHOWN})`,
       ),
     ),
-    everywhere(takingUp(dressed, clingers)),
-    everywhere(takingUp(inParlor, { tab: "Furniture", swatches: true })),
+    everywhere(takingUp(dressed, clingers, DRESSED.presses)),
+    everywhere(
+      takingUp(
+        inParlor,
+        { tab: "Furniture", swatches: true },
+        IN_PARLOR.presses,
+      ),
+    ),
     everywhere(
       takingUp(
         atHouse,
         hats,
+        AT_HOUSE.presses,
         `body:has(${PHASER_CANVAS_READY}):has(${HOUSE_CARD_OPEN} .place)`,
       ),
     ),
-    everywhere(takingUp(inRequest, hats, visitShown)),
+    everywhere(takingUp(inRequest, hats, IN_REQUEST.presses, visitShown)),
     everywhere(
       takingUp(
         beanieOn,
         hats,
+        [...BEANIE_ON.presses, once(DONE_BUTTON)],
         `body:has(${PHASER_CANVAS_READY}):has(${RESULT_SHOWN})`,
-        { button: "app-panel .side .fz-button", once: PHASER_CANVAS_READY },
       ),
     ),
     everywhere(
       takingUp(
         atFrontDoor,
         hats,
+        AT_FRONT_DOOR.presses,
         `body:has(${PHASER_CANVAS_READY}):has(${FRONT_DOOR_OPEN} .visit)`,
       ),
     ),
-    everywhere(takingUp(inGuest, { tab: "Rug", swatches: true }, visitShown)),
+    everywhere(
+      takingUp(
+        inGuest,
+        { tab: "Rug", swatches: true },
+        IN_GUEST.presses,
+        visitShown,
+      ),
+    ),
     checkShapes(
       devtools,
       takingUp(
         albumFull,
         hats,
+        [...ALBUM_FULL.presses, once(LOOKS_BUTTON)],
         `body:has(${PHASER_CANVAS_READY}):has(${LOOKS_SHOWN})`,
-        { button: LOOKS_BUTTON, once: PHASER_CANVAS_READY },
       ),
       CARD_SHAPES,
     ),
@@ -1001,8 +1038,8 @@ async function checkEach(devtools, url) {
       takingUp(
         pictured,
         clingers,
+        [...DRESSED.presses, once(PICTURE_BUTTON)],
         `body:has(${PHASER_CANVAS_READY}):has(${PICTURE_SHOWN})`,
-        { button: PICTURE_BUTTON, once: PHASER_CANVAS_READY },
       ),
       CARD_SHAPES,
     ),

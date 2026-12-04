@@ -8,14 +8,19 @@ import {
 import { TestBed } from "@angular/core/testing";
 import { collectErrors } from "@fz/phaser/testing";
 import { paintRoles } from "@fz/style/testing";
-import { type HeldLoad, heldLoad } from "@fz/ui/testing";
+import {
+  type HeldLoad,
+  MemoryStorage,
+  heldLoad,
+  provideMemoryStorage,
+} from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
+import { SAVED_GAME_VERSION } from "../../rules/game/saved_game";
 import { LIANA_SAYS } from "../../rules/visits/liana_says";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
-import { provideWelcomedGame } from "../../testing/welcomed";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { GameService } from "../play/game.service";
-import { SavedGameService } from "../play/saved_game.service";
+import { SAVED_GAME_KEY, SavedGameService } from "../play/saved_game.service";
 import { LOAD_WELCOME } from "./load_welcome";
 import { WelcomeComponent } from "./welcome.component";
 import { welcomeOpening } from "./welcome_opening";
@@ -85,10 +90,18 @@ function beginAnew(): void {
 }
 
 describe("welcomeOpening", () => {
-  it("loads nothing over a game kept with its welcome answered", async () => {
-    const { loads } = await renderPage(provideWelcomedGame());
+  it("shows the welcome over a game kept, as every page loads, once it has loaded", async () => {
+    const storage = new MemoryStorage();
+    storage.setItem(
+      SAVED_GAME_KEY,
+      JSON.stringify({ version: SAVED_GAME_VERSION }),
+    );
+    const { welcome, settle } = await renderPage(provideMemoryStorage(storage));
 
-    expect(loads()).toBe(0);
+    welcome.arrive();
+    await settle();
+
+    expect(shownWelcome()).toBeVisible();
   });
 
   it("shows the welcome over a game begun anew, once it has loaded", async () => {

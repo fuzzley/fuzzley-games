@@ -1,13 +1,15 @@
 import { isRecord } from "@fz/core/json";
 import { THING_IDS, WARDROBE } from "../src/rules/catalog/wardrobe";
+import type { Tap } from "../src/rules/game/act";
 import { visiting } from "../src/rules/game/act_visits";
-import { readSavedGame } from "../src/rules/game/saved_game";
+import type { Game } from "../src/rules/game/game";
+import { readSavedGame, takenUpAfresh } from "../src/rules/game/saved_game";
 import { GUEST_ROOM } from "../src/rules/house/guest_room";
 import { NEW_HOUSE } from "../src/rules/house/new_house";
 import { ALBUM_MOST, readAlbum } from "../src/rules/look/album";
 import { ownedTiles } from "../src/rules/visits/gifts";
 import { readProgress } from "../src/rules/visits/saved_progress";
-import { keptGame } from "../src/testing/kept_game";
+import { keptGame, tapsPlayed } from "../src/testing/kept_game";
 import { lookOf } from "../src/testing/looks";
 import {
   ALBUM_FULL,
@@ -36,13 +38,42 @@ function readBack(
   return read;
 }
 
-/** Returns a game kept as given, as the shell takes it up. */
-function takenUp(
-  kept: Parameters<typeof keptGame>[0],
-): ReturnType<typeof readSavedGame> {
+/** Describes a game kept with the buttons a page presses once it has taken it up, each with the tap it plays, where it plays one. */
+type Pressed = Parameters<typeof keptGame>[0] & {
+  readonly presses: readonly {
+    readonly button: string;
+    readonly tap?: Tap;
+  }[];
+};
+
+/** Every game the scripts store. */
+const STORED: readonly (readonly [string, Pressed])[] = [
+  ["DRESSED", DRESSED],
+  ["BEACH_DAY", BEACH_DAY],
+  ["IN_PARLOR", IN_PARLOR],
+  ["AT_HOUSE", AT_HOUSE],
+  ["IN_REQUEST", IN_REQUEST],
+  ["BEANIE_ON", BEANIE_ON],
+  ["AT_FRONT_DOOR", AT_FRONT_DOOR],
+  ["IN_GUEST", IN_GUEST],
+  ["ALBUM_FULL", ALBUM_FULL],
+];
+
+/** Returns a game kept as given, as the shell takes it up as a page loads. */
+function takenUp(kept: Parameters<typeof keptGame>[0]): Game {
   const stored = storedGame(keptGame, kept);
   const progress = readProgress(readBack(stored, PROGRESS_KEY));
-  return readSavedGame(readBack(stored, SAVED_GAME_KEY), progress);
+  return takenUpAfresh(
+    readSavedGame(readBack(stored, SAVED_GAME_KEY), progress),
+  );
+}
+
+/** Returns a game kept as given, taken up, with the tap each of its presses plays played on it by the rules. */
+function pressed(kept: Pressed): Game {
+  const taps = kept.presses.flatMap(({ tap }) =>
+    tap === undefined ? [] : [tap],
+  );
+  return tapsPlayed(takenUp(kept), taps);
 }
 
 describe("storedGame", () => {
@@ -73,11 +104,27 @@ describe("loadKeptGame", () => {
   });
 });
 
-describe("DRESSED", () => {
-  it("dresses the fuzzball of the design's room-phone-dark mock, on the clingers' shelf", () => {
-    const { place, look } = takenUp(DRESSED);
+describe.each(STORED)("%s", (_, kept) => {
+  it("is taken up with Liana's welcome waiting, no visit in play and no card open, as every page load takes a game up", () => {
+    const { welcomed, visit, place } = takenUp(kept);
 
-    expect({ place, look }).toEqual({
+    expect({ welcomed, visit }).toEqual({ welcomed: false, visit: undefined });
+    expect(["dressingRoom", "room"]).toContain(place.kind);
+  });
+
+  it("answers Liana's welcome with its first press", () => {
+    const [first] = kept.presses;
+
+    expect(first?.tap?.kind).toBe("welcome");
+  });
+});
+
+describe("DRESSED", () => {
+  it("dresses the fuzzball of the design's room-phone-dark mock, on the clingers' shelf, its welcome closed", () => {
+    const { place, look, welcomed } = pressed(DRESSED);
+
+    expect({ place, look, welcomed }).toEqual({
+      welcomed: true,
       place: { kind: "dressingRoom", part: "clingers" },
       look: lookOf({
         cut: "tufts",
@@ -109,7 +156,7 @@ describe("DRESSED", () => {
 
 describe("BEACH_DAY", () => {
   it("has request 2 in play in the dressing room, in a sun hat and shades on the beach, the hats' shelf open", () => {
-    const { place, look, visit } = takenUp(BEACH_DAY);
+    const { place, look, visit } = pressed(BEACH_DAY);
 
     expect({
       place,
@@ -127,7 +174,7 @@ describe("BEACH_DAY", () => {
   });
 
   it("grants all 3 of its wishes", () => {
-    expect(visiting(takenUp(BEACH_DAY))?.judged.granted).toEqual([
+    expect(visiting(pressed(BEACH_DAY))?.judged.granted).toEqual([
       true,
       true,
       true,
@@ -137,7 +184,7 @@ describe("BEACH_DAY", () => {
 
 describe("IN_PARLOR", () => {
   it("goes into the parlor as a game finds it, the furniture's shelf open", () => {
-    const { place, house } = takenUp(IN_PARLOR);
+    const { place, house } = pressed(IN_PARLOR);
 
     expect({ place, parlor: house.parlor }).toEqual({
       place: { kind: "room", room: "parlor", part: "big" },
@@ -148,7 +195,7 @@ describe("IN_PARLOR", () => {
 
 describe("AT_HOUSE", () => {
   it("opens the house card over the dressing room", () => {
-    expect(takenUp(AT_HOUSE).place).toEqual({
+    expect(pressed(AT_HOUSE).place).toEqual({
       kind: "houseCard",
       over: { kind: "dressingRoom", part: "hat" },
     });
@@ -157,7 +204,7 @@ describe("AT_HOUSE", () => {
 
 describe("IN_REQUEST", () => {
   it("has request 21 in play in the dressing room, the hats' shelf open", () => {
-    const { place, visit } = takenUp(IN_REQUEST);
+    const { place, visit } = pressed(IN_REQUEST);
 
     expect({ place, visit: visit?.visit }).toEqual({
       place: { kind: "dressingRoom", part: "hat" },
@@ -168,7 +215,7 @@ describe("IN_REQUEST", () => {
 
 describe("BEANIE_ON", () => {
   it("has request 21 in play, its hat granted with a beanie and no star given yet", () => {
-    const { look, visit, progress } = takenUp(BEANIE_ON);
+    const { look, visit, progress } = pressed(BEANIE_ON);
 
     expect({
       hat: look.hat,
@@ -183,8 +230,8 @@ describe("BEANIE_ON", () => {
 });
 
 describe("AT_FRONT_DOOR", () => {
-  it("opens the front door's card from the house card over the dressing room", () => {
-    expect(takenUp(AT_FRONT_DOOR).place).toEqual({
+  it("opens the front door's card over the dressing room", () => {
+    expect(pressed(AT_FRONT_DOOR).place).toEqual({
       kind: "frontDoor",
       over: { kind: "dressingRoom", part: "hat" },
     });
@@ -193,7 +240,7 @@ describe("AT_FRONT_DOOR", () => {
 
 describe("IN_GUEST", () => {
   it("has guest 4 in play in the guest room, the rug's shelf open", () => {
-    const { place, visit } = takenUp(IN_GUEST);
+    const { place, visit } = pressed(IN_GUEST);
 
     expect({ place, visit: visit?.visit }).toEqual({
       place: { kind: "room", room: GUEST_ROOM, part: "rug" },
@@ -202,7 +249,7 @@ describe("IN_GUEST", () => {
   });
 
   it("grants all 3 of its wishes, as the guest-wide-dark mock has them", () => {
-    expect(visiting(takenUp(IN_GUEST))?.judged.granted).toEqual([
+    expect(visiting(pressed(IN_GUEST))?.judged.granted).toEqual([
       true,
       true,
       true,
@@ -213,7 +260,7 @@ describe("IN_GUEST", () => {
 describe("ALBUM_FULL", () => {
   it("keeps all the album keeps, a fuzzball wearing nothing, its fur at Frizzy as the last roll left it, on the plain backdrop in the dressing room, on the hats' shelf", () => {
     const stored = storedGame(keptGame, ALBUM_FULL);
-    const { place, look } = takenUp(ALBUM_FULL);
+    const { place, look } = pressed(ALBUM_FULL);
 
     expect({
       looks: readAlbum(readBack(stored, ALBUM_KEY)).length,

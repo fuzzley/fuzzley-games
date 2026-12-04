@@ -1063,6 +1063,7 @@ describe("takeUp", () => {
       );
     }
     localStorage.clear();
+    document.documentElement.removeAttribute("data-taken");
   });
 
   it("keeps each entry storage keeps of the game, and says which shelf the page shows", () => {
@@ -1082,38 +1083,116 @@ describe("takeUp", () => {
     });
   });
 
-  /** Has the page show Done, and returns how often it has been pressed. */
-  function pressesOfDone(): () => number {
+  /** Has the page show buttons by their ids, and returns the ids of those pressed, in the order pressed. */
+  function pressesOf(...ids: readonly string[]): () => readonly string[] {
     vi.useFakeTimers();
-    document.body.innerHTML = '<button id="done">Done</button>';
-    let pressed = 0;
-    document.querySelector("#done")?.addEventListener("click", () => {
-      pressed++;
-    });
+    const pressed: string[] = [];
+    for (const id of ids) {
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        `<button id="${id}">${id}</button>`,
+      );
+      document.querySelector(`#${id}`)?.addEventListener("click", () => {
+        pressed.push(id);
+      });
+    }
     return () => pressed;
   }
 
   /** What the specs press: Done, once the stage is drawn. */
   const DONE_ONCE_DRAWN = { button: "#done", once: "#drawn" } as const;
 
-  it("presses no button given before the page shows what it waits for", () => {
-    const presses = pressesOfDone();
+  /** Returns whether the page's root is marked taken. */
+  const taken = (): boolean =>
+    document.documentElement.hasAttribute("data-taken");
 
-    takeUp({}, { tab: "Hats", swatches: false }, DONE_ONCE_DRAWN);
+  it("presses no button given before the page shows what it waits for, and marks nothing taken", () => {
+    const presses = pressesOf("done");
+
+    takeUp({}, { tab: "Hats", swatches: false }, [DONE_ONCE_DRAWN]);
     vi.advanceTimersByTime(1000);
 
-    expect(presses()).toBe(0);
+    expect({ pressed: presses(), taken: taken() }).toEqual({
+      pressed: [],
+      taken: false,
+    });
   });
 
-  it("presses the button given once, once the page shows later what it waits for", () => {
-    const presses = pressesOfDone();
-    takeUp({}, { tab: "Hats", swatches: false }, DONE_ONCE_DRAWN);
+  it("presses the button given once, once the page shows later what it waits for, then marks the page taken", () => {
+    const presses = pressesOf("done");
+    takeUp({}, { tab: "Hats", swatches: false }, [DONE_ONCE_DRAWN]);
     vi.advanceTimersByTime(300);
     document.body.insertAdjacentHTML("beforeend", '<div id="drawn"></div>');
 
     vi.advanceTimersByTime(1000);
 
-    expect(presses()).toBe(1);
+    expect({ pressed: presses(), taken: taken() }).toEqual({
+      pressed: ["done"],
+      taken: true,
+    });
+  });
+
+  it("presses each button given once, in turn, where it is given nothing else to wait for", () => {
+    const presses = pressesOf("done", "hat", "start");
+    takeUp({}, { tab: "Hats", swatches: false }, [
+      { button: "#start" },
+      { button: "#hat" },
+      { button: "#done" },
+    ]);
+
+    vi.advanceTimersByTime(1000);
+
+    expect(presses()).toEqual(["start", "hat", "done"]);
+  });
+
+  it("presses the button it turns with while the button given isn't there, and the button once it is", () => {
+    const presses = pressesOf("next");
+    document.querySelector("#next")?.addEventListener("click", () => {
+      if (presses().length === 2) {
+        document.body.insertAdjacentHTML(
+          "beforeend",
+          '<button id="star">star</button>',
+        );
+        document.querySelector("#star")?.addEventListener("click", () => {
+          document.body.dataset["pressed"] = "star";
+        });
+      }
+    });
+    takeUp({}, { tab: "Rug", swatches: true }, [
+      { button: "#star", turn: "#next" },
+    ]);
+
+    vi.advanceTimersByTime(1000);
+
+    expect({
+      turned: presses().length,
+      pressed: document.body.dataset["pressed"],
+      taken: taken(),
+    }).toEqual({ turned: 2, pressed: "star", taken: true });
+  });
+
+  it("waits, pressing nothing, while neither the button given nor the one it turns with is there", () => {
+    const presses = pressesOf("done");
+    takeUp({}, { tab: "Rug", swatches: true }, [
+      { button: "#star", turn: "#next" },
+      { button: "#done" },
+    ]);
+
+    vi.advanceTimersByTime(1000);
+
+    expect({ pressed: presses(), taken: taken() }).toEqual({
+      pressed: [],
+      taken: false,
+    });
+  });
+
+  it("marks the page taken at once where it is given no button to press", () => {
+    vi.useFakeTimers();
+    takeUp({}, { tab: "Hats", swatches: false });
+
+    vi.advanceTimersByTime(100);
+
+    expect(taken()).toBe(true);
   });
 
   it("has a canvas drawn with WebGL keep what it drew, and leaves any other's options as they were", () => {

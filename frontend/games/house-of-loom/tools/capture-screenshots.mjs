@@ -8,8 +8,9 @@
  *
  * Writes `preview.webp`, the whole page, and `thumb.webp`, the stage, to
  * `public/docs/screenshots/house-of-loom/`. Both show a request in play
- * (`BEACH_DAY`, in `stored_game.mjs`), kept as the game keeps one and taken
- * up on load: the design's request 2, "Beach day", as its
+ * (`BEACH_DAY`, in `stored_game.mjs`), the game kept as the game keeps one
+ * and taken up on load, the page pressing its way from Liana's welcome as
+ * a player would: the design's request 2, "Beach day", as its
  * request-phone-dark mock has it but on the beach, its 3 wishes granted,
  * with the hats' shelf open. The page runs on a clock of steady frames
  * from before its own scripts, which stands still until the stage has
@@ -32,6 +33,7 @@ import {
   thumbRegionAround,
 } from "@fz/dev/screenshots";
 import { CONSOLE } from "@fz/dev/script";
+import { PRESSED, takeUp } from "./check-layout.mjs";
 import { BEACH_DAY, loadKeptGame, storedGame } from "./stored_game.mjs";
 
 /** @import { Page } from "@fz/dev/chrome" */
@@ -190,8 +192,20 @@ export async function describeStage() {
 }
 
 /**
- * Opens the request in play on a page of its own and returns the
- * screenshot, or why it could not be taken.
+ * Lets go of the focus the page's presses leave, whose ring a player's taps
+ * would not show. Runs in the page.
+ *
+ * @returns {void}
+ */
+function letGoOfFocus() {
+  const focused = document.activeElement;
+  if (focused instanceof HTMLElement) focused.blur();
+}
+
+/**
+ * Opens the request in play on a page of its own, the page pressing its
+ * way to it from Liana's welcome, and returns the screenshot, or why it
+ * could not be taken.
  *
  * @param {Page} page
  * @param {string} url
@@ -201,9 +215,15 @@ export async function describeStage() {
 async function capture(page, url, stored) {
   await page.beforeLoad(steadyFrames, FRAME_MS);
   await setUpPage(page, { theme: THEME, stored, seed: SEED });
+  await page.beforeLoad(
+    takeUp,
+    {},
+    { tab: SHELF, swatches: false },
+    BEACH_DAY.presses,
+  );
   await page.navigate(url);
   const drew = await Promise.race([
-    settled(page, PHASER_CANVAS_SETTLED),
+    settled(page, `${PRESSED} ${PHASER_CANVAS_SETTLED}`),
     delay(DRAW_TIMEOUT_MS, false, { ref: false }),
   ]);
   if (!drew) return { problem: "the stage did not draw" };
@@ -213,6 +233,7 @@ async function capture(page, url, stored) {
     return { problem: `the game was not taken up: ${shown.shelf} is open` };
   }
   if (shown.stage === null) return { problem: "the stage is missing" };
+  await page.evaluate(letGoOfFocus);
   if (!(await page.evaluate(holdAfter, FRAMES))) {
     return { problem: `the page didn't draw ${String(FRAMES)} frames` };
   }

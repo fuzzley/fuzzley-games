@@ -8,7 +8,7 @@ import { NO_PROGRESS } from "../rules/visits/progress";
 import { REQUESTS } from "../rules/visits/requests";
 import { PROGRESS_VERSION, readProgress } from "../rules/visits/saved_progress";
 import { keyOf } from "../rules/visits/visit";
-import { keptGame } from "./kept_game";
+import { keptGame, tapsPlayed } from "./kept_game";
 import { lookOf } from "./looks";
 
 /** Returns a value as storage hands it back: written as JSON, and read. */
@@ -17,6 +17,33 @@ function asStored(value: object): Record<string, unknown> {
   if (!isRecord(read)) throw new Error("Storage kept no record.");
   return read;
 }
+
+describe("tapsPlayed", () => {
+  it("plays each tap by the rules on the game given, in turn", () => {
+    const game = { ...gameBegun(NEW_HOUSE), welcomed: true };
+
+    const played = tapsPlayed(game, [
+      { kind: "shelf", part: "glasses" },
+      { kind: "thing", id: "roundSpecs" },
+    ]);
+
+    expect({ place: played.place, look: played.look }).toEqual({
+      place: { kind: "dressingRoom", part: "glasses" },
+      look: lookOf({ glasses: "roundSpecs" }),
+    });
+  });
+
+  it("throws for a tap that changes nothing, saying which", () => {
+    const game = gameBegun(NEW_HOUSE);
+
+    expect(() =>
+      tapsPlayed(game, [
+        { kind: "welcome", answer: "close" },
+        { kind: "welcome", answer: "close" },
+      ]),
+    ).toThrow('Tap 2, {"kind":"welcome","answer":"close"}, changes nothing.');
+  });
+});
 
 describe("keptGame", () => {
   it("keeps a game begun, the plain fuzzball on the hats' shelf and Liana's welcome answered, as the shell reads it back", () => {

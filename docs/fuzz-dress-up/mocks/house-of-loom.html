@@ -8561,10 +8561,10 @@
               ),
           );
         }
-        function lianaMark(palette, cx, cy, half, face = "rest") {
+        function lianaMark(palette, cx, cy, half, face = "rest", pose = {}) {
           return group(
             `translate(${r1(cx)} ${r1(cy)}) scale(${r1((half / MARK.half) * 1e3) / 1e3}) translate(0 ${-MARK.y})`,
-            figure(palette, { face }, SMALL),
+            figure(palette, { ...pose, face }, SMALL),
           );
         }
 
@@ -10072,6 +10072,11 @@
           }
           return out;
         }
+        function roomStood(look) {
+          return look.backdrop?.startsWith("room:")
+            ? look.backdrop.slice(5)
+            : void 0;
+        }
         function drawStage(room2, hits2) {
           const p = room2.palette;
           const { stage } = layoutOf(room2.shape);
@@ -10093,22 +10098,22 @@
               fx: dyedFx(frame2?.fx ?? "", fur),
               ...(frame2?.wipe ? { wipe: frame2.wipe } : {}),
               ...(room2.house ? { house: room2.house } : {}),
+              ...(frame2?.shifts ? { shifts: frame2.shifts } : {}),
+              ...(frame2?.roomFx ? { roomFx: frame2.roomFx } : {}),
               ...(room2.den
                 ? {
                     room: room2.house?.[room2.den] ?? ROOM[room2.den].decor,
                     small: true,
-                    ...(frame2?.shifts ? { shifts: frame2.shifts } : {}),
-                    ...(frame2?.roomFx ? { roomFx: frame2.roomFx } : {}),
                   }
                 : {}),
             }),
           );
-          if (room2.den) {
-            const decor = room2.house?.[room2.den] ?? ROOM[room2.den].decor;
+          const spotHits = (decor, answering2) => {
             for (const spot of SPOT_ORDER) {
               const [left, top, width, height] = SPOTS[spot].box;
               const placed = decor[spot];
               const thing = placed ? ROOM_THING[placed.id] : void 0;
+              if (answering2 && !(placed && ANSWERS[placed.id])) continue;
               hits2.push({
                 x: cx + left * k,
                 y: cy + top * k,
@@ -10120,7 +10125,9 @@
                   : `${SPOTS[spot].name}: nothing`,
               });
             }
-          }
+          };
+          if (room2.den)
+            spotHits(room2.house?.[room2.den] ?? ROOM[room2.den].decor, false);
           hits2.push(
             room2.den
               ? {
@@ -10140,6 +10147,8 @@
                   name: "The fuzzball. Hold it, or press Enter, to charge its fur.",
                 },
           );
+          const stood = room2.den ? void 0 : roomStood(look);
+          if (stood) spotHits(room2.house?.[stood] ?? ROOM[stood].decor, true);
           if (frame2?.flash) {
             out += box(
               stage.x,
@@ -10996,6 +11005,7 @@
             held: void 0,
             den: void 0,
             guest: void 0,
+            home: void 0,
             ...saved2,
           };
         }
@@ -11254,8 +11264,9 @@
         var LEAVING = 440;
         function visit(game2, number, now) {
           const alone = game2.visit === void 0 && game2.guest === void 0;
+          const home = homeOf(game2);
           leaveDen(game2);
-          game2.visit = number;
+          Object.assign(game2, { home, house: home.house, visit: number });
           return hopIn(
             game2,
             REQUESTS[number - 1].request.arrives,
@@ -11265,16 +11276,30 @@
         }
         function stay(game2, number, now) {
           const alone = game2.visit === void 0 && game2.guest === void 0;
+          const home = homeOf(game2);
           Object.assign(game2, { tab: "big", part: "big", page: 0 });
           game2.visit = void 0;
           game2.guest = number;
           game2.den = GUEST_ROOM;
-          game2.house = {
-            ...game2.house,
-            [GUEST_ROOM]: ROOM[GUEST_ROOM].decor,
-          };
+          game2.home = home;
+          game2.house = { ...home.house, [GUEST_ROOM]: ROOM[GUEST_ROOM].decor };
           game2.undoDecor = [];
           return hopIn(game2, GUESTS[number - 1].arrives, now, !alone);
+        }
+        function homeOf(game2) {
+          return game2.home ?? { look: game2.look, house: game2.house };
+        }
+        function leaveVisit(game2) {
+          if (game2.home) {
+            const { look, house: house2 } = game2.home;
+            Object.assign(game2, {
+              look,
+              house: house2,
+              undo: [],
+              undoDecor: [],
+            });
+          }
+          Object.assign(game2, { visit: void 0, guest: void 0, home: void 0 });
         }
         function hopIn(game2, look, now, after) {
           const leaving = after ? LEAVING : 0;
@@ -11537,6 +11562,35 @@
             },
           );
         }
+        function answering(game2, placed, spot, now) {
+          const how = ANSWERS[placed.id];
+          const { view } = ROOM_THING[placed.id];
+          const palette = PALETTES[game2.palette];
+          const look = game2.look;
+          return {
+            moment: {
+              frame: () => (ms) =>
+                answer({ look, spot, view, how, palette }, ms),
+              length: ANSWERS_FOR[how.move],
+            },
+            cues: [{ name: `answer-${how.sound}`, at: now }],
+          };
+        }
+        function backdropAnswers(game2, spot, now) {
+          const room2 = roomStood(game2.look);
+          const placed = room2 ? game2.house[room2][spot] : void 0;
+          if (!room2 || !placed || !ANSWERS[placed.id]) return [];
+          const { moment, cues } = answering(game2, placed, spot, now);
+          if (ANSWERS[placed.id].light) {
+            const lit = { ...placed, lit: !placed.lit };
+            game2.house = {
+              ...game2.house,
+              [room2]: { ...game2.house[room2], [spot]: lit },
+            };
+          }
+          play(game2, now, moment.length, moment.frame());
+          return cues;
+        }
         function hop2(look) {
           return (ms) => {
             const t = Math.min(1, ms / FEEL.hop);
@@ -11617,28 +11671,22 @@
               return [{ name: "tab", at: now }];
             }
             case "spot": {
-              const tab2 = tabsOf(game2).find((t) =>
-                t.parts.some((p) => p.id === arg),
-              );
-              if (!decor || !tab2) return [];
-              const opened = arg !== game2.part;
-              if (opened)
-                Object.assign(game2, { tab: tab2.id, part: arg, page: 0 });
               const spot =
                 /** @type {Spot} */
                 arg;
+              if (!decor) return backdropAnswers(game2, spot, now);
+              const tab2 = tabsOf(game2).find((t) =>
+                t.parts.some((p) => p.id === arg),
+              );
+              if (!tab2) return [];
+              const opened = arg !== game2.part;
+              if (opened)
+                Object.assign(game2, { tab: tab2.id, part: arg, page: 0 });
               const placed = decor[spot];
               const how = placed ? ANSWERS[placed.id] : void 0;
               if (!placed || !how)
                 return opened ? [{ name: "tab", at: now }] : [];
-              const { view } = ROOM_THING[placed.id];
-              const palette = PALETTES[game2.palette];
-              const moment = {
-                frame: () => (ms) =>
-                  answer({ look: before, spot, view, how, palette }, ms),
-                length: ANSWERS_FOR[how.move],
-              };
-              const cues = [{ name: `answer-${how.sound}`, at: now }];
+              const { moment, cues } = answering(game2, placed, spot, now);
               if (how.light) {
                 const lit = { ...placed, lit: !placed.lit };
                 return decorate(game2, { ...decor, [spot]: lit }, now, {
@@ -11858,8 +11906,13 @@
             }
             case "room":
               if (!ROOM[arg]) return [];
-              Object.assign(game2, { tab: "big", part: "big", page: 0 });
-              Object.assign(game2, { den: arg, visit: void 0, guest: void 0 });
+              leaveVisit(game2);
+              Object.assign(game2, {
+                tab: "big",
+                part: "big",
+                page: 0,
+                den: arg,
+              });
               Object.assign(game2, {
                 card: void 0,
                 playing: [],
@@ -11901,7 +11954,7 @@
               }
               if (arg === "room" || arg === "dress") {
                 leaveDen(game2);
-                game2.visit = void 0;
+                leaveVisit(game2);
                 game2.undo = [];
               }
               if (arg === "save" || arg === "share") return button3;
@@ -11976,9 +12029,9 @@
         });
         act(game, "house", 0);
         function save2() {
-          const { palette, look, stars, looks, sound, lessMotion, rolls } =
-            game;
-          const { house: house2, guestStars, trim } = game;
+          const { palette, stars, looks, sound, lessMotion, rolls } = game;
+          const { guestStars, trim } = game;
+          const { look, house: house2 } = game.home ?? game;
           try {
             localStorage.setItem(
               KEY,

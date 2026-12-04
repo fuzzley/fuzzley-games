@@ -94,6 +94,21 @@ describe("act, going into a room", () => {
     expect(tapped?.game.visit).toBeUndefined();
   });
 
+  it("gives back the look and the house left at home as it ends the visit in play", () => {
+    const home = { look: lookOf({ hat: "beanie" }), house: NEW_HOUSE };
+    const game: Game = {
+      ...gameBegun(HOUSE),
+      place: { kind: "houseCard" },
+      visit: { visit: "request:first-customer", arrived: lookOf({}), home },
+    };
+
+    const tapped = act(game, { kind: "room", room: "bedroom" }, FREE);
+
+    expect({ look: tapped?.game.look, house: tapped?.game.house }).toEqual(
+      home,
+    );
+  });
+
   it("begins the room's steps for Undo afresh, and keeps the other rooms' and the look's", () => {
     const game = played(
       { ...gameBegun(HOUSE), place: { kind: "dressingRoom", part: "hat" } },
@@ -540,6 +555,52 @@ describe("act, in the dressing room", () => {
     };
 
     expect(act(game, tap, FREE)).toBeNull();
+  });
+
+  it("has a thing of the room the look stands in answer a tap on its spot, a lamp's light turned off, with no step for Undo", () => {
+    const game: Game = {
+      ...gameBegun(HOUSE),
+      place: { kind: "dressingRoom", part: "hat" },
+      look: lookOf({ backdrop: "room:parlor" }),
+    };
+
+    expect(act(game, { kind: "spot", spot: "above" }, FREE)).toEqual({
+      game: {
+        ...game,
+        house: {
+          ...HOUSE,
+          parlor: { ...HOUSE.parlor, above: { id: "pendant" } },
+        },
+      },
+      change: {
+        kind: "answer",
+        room: "parlor",
+        spot: "above",
+        thing: "pendant",
+        answer: ROOM_THINGS.pendant.answer,
+        lit: false,
+      },
+    });
+  });
+
+  it("leaves the game as it was as a thing with no light answers in the room the look stands in", () => {
+    const game: Game = {
+      ...gameBegun(HOUSE),
+      place: { kind: "dressingRoom", part: "hat" },
+      look: lookOf({ backdrop: "room:parlor" }),
+    };
+
+    expect(act(game, { kind: "spot", spot: "big" }, FREE)?.game).toBe(game);
+  });
+
+  it("changes nothing at a spot of the room the look stands in whose thing doesn't answer", () => {
+    const game: Game = {
+      ...gameBegun(HOUSE),
+      place: { kind: "dressingRoom", part: "hat" },
+      look: lookOf({ backdrop: "room:parlor" }),
+    };
+
+    expect(act(game, { kind: "spot", spot: "walls" }, FREE)).toBeNull();
   });
 
   it("goes into a room", () => {

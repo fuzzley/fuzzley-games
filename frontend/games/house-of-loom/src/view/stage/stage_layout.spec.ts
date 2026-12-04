@@ -253,8 +253,10 @@ describe("stageLayout", () => {
   });
 
   describe("the spots", () => {
-    it("boxes none on the dressing room's stage", () => {
-      expect(phoneMock(1, "dressingRoom").spots).toBeUndefined();
+    it("boxes each on the dressing room's stage too, as a room stood in as a backdrop answers there", () => {
+      expect(phoneMock(1, "dressingRoom").spots).toEqual(
+        phoneMock(1, "room").spots,
+      );
     });
 
     it.each(keysOf(SPOT_BOXES))(
@@ -263,12 +265,12 @@ describe("stageLayout", () => {
         const k = MOCK_STAGES.phone / 400;
         const box = SPOT_BOXES[spot];
 
-        const shown = phoneMock(2, "room").spots?.[spot];
+        const shown = phoneMock(2, "room").spots[spot];
 
-        expect(shown?.x).toBeCloseTo(195 + box.x * k, 9);
-        expect(shown?.y).toBeCloseTo(355 + box.y * k, 9);
-        expect(shown?.width).toBeCloseTo(box.width * k, 9);
-        expect(shown?.height).toBeCloseTo(box.height * k, 9);
+        expect(shown.x).toBeCloseTo(195 + box.x * k, 9);
+        expect(shown.y).toBeCloseTo(355 + box.y * k, 9);
+        expect(shown.width).toBeCloseTo(box.width * k, 9);
+        expect(shown.height).toBeCloseTo(box.height * k, 9);
       },
     );
   });

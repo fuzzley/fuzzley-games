@@ -11,9 +11,9 @@ import { LOAD_WELCOME } from "./load_welcome";
 
 /**
  * Loads Liana's welcome, a chunk of its own, the first time a game's
- * welcome waits on the player: as a new player's page loads, or as Clear
- * history begins a new game. The welcome is made once, and shows itself
- * whenever its game waits on it.
+ * welcome waits on the player: as the page loads, or as Clear history
+ * begins a new game. The welcome is made once, and shows itself whenever
+ * its game waits on it.
  *
  * A load that fails leaves the game to play without it, its welcome still
  * waiting, and is tried again the next time a game's welcome comes to wait,

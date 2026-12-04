@@ -1,10 +1,11 @@
 // The visits' half of the game's rules: a visit begun, chosen at the front
-// door or as the next after the one in play; Done, which judges the visit
-// in play where it is played and keeps its stars; and the front door,
-// come to over the place the page shows, which Choose on a visit's result
-// goes to. Keep, on a result, is no tap
-// of the game's: the visit stays in play as it was, and the shell closes
-// the result.
+// door or as the next after the one in play, from the look and the house
+// the player left at home; Done, which judges the visit in play where it
+// is played and keeps its stars; the front door, come to over the place
+// the page shows, which Choose on a visit's result goes to; and a visit
+// left, which gives back what the player left at home. Keep, on a result,
+// is no tap of the game's: the visit stays in play as it was, and the
+// shell closes the result.
 
 import type { Judged } from "@fz/dress-up/rules/wishes";
 import { GUEST_ROOM, strippedForGuest } from "../house/guest_room";
@@ -20,9 +21,9 @@ import {
   visitInPlay,
 } from "../visits/visits";
 import type { Tapped } from "./change";
-import type { Game, InPlay, Place } from "./game";
+import type { Game, Home, InPlay, Place } from "./game";
 import { dressingRoomFrom, movedTo, placeShown, roomEntered } from "./places";
-import { lookStepsLetGo } from "./undo_steps";
+import { lookStepsLetGo, roomStepsLetGo } from "./undo_steps";
 
 /** Describes a tap on a visit's cards. */
 export type VisitTap =
@@ -76,17 +77,20 @@ export function actOnVisit(game: Game, tap: VisitTap): Tapped | null {
 /**
  * Returns a visit begun where it is open, or null where it is locked: the
  * fuzzball before it hopping off where a visit was in play, the visitor on
- * the stage as it arrives, Undo's steps for the look let go; a request in
- * the dressing room, the shelf left open where the page shows it, and a
- * guest in the guest room, stripped for it, the furniture's shelf open.
+ * the stage as it arrives, the house as the player left it at home, Undo's
+ * steps for the look let go; a request in the dressing room, the shelf
+ * left open where the page shows it, and a guest in the guest room,
+ * stripped for it, the furniture's shelf open.
  */
 function begun(game: Game, entry: VisitEntry): Tapped | null {
   if (!isVisitOpen(game.progress.stars, entry)) return null;
   const { data: visit } = entry;
-  const inPlay: InPlay = { visit: keyOf(visit), arrived: visit.arrives };
+  const home = homeOf(game);
+  const inPlay: InPlay = { visit: keyOf(visit), arrived: visit.arrives, home };
   const arrived: Game = {
     ...game,
     look: visit.arrives,
+    house: home.house,
     visit: inPlay,
     undo: lookStepsLetGo(game.undo),
   };
@@ -101,6 +105,32 @@ function begun(game: Game, entry: VisitEntry): Tapped | null {
   }
   const place = dressingRoomFrom(game.place);
   return { game: { ...arrived, place }, change };
+}
+
+/** Returns what the player left at home: as the visit in play keeps it, or the look and the house as they are where none is, or one kept without it. */
+function homeOf({ visit, look, house }: Game): Home {
+  return visit?.home ?? { look, house };
+}
+
+/**
+ * Returns a game with the visit in play ended, the look and the house the
+ * player left at home for it given back, with Undo's steps for the look and
+ * the guest room let go, so Undo can't bring back the visit's; or the game
+ * as it is where no visit is in play. A visit kept without a home ends
+ * leaving the look and the house as they are.
+ */
+export function visitLeft(game: Game): Game {
+  const { visit, undo } = game;
+  if (visit === undefined) return game;
+  const { home } = visit;
+  if (home === undefined) return { ...game, visit: undefined };
+  return {
+    ...game,
+    look: home.look,
+    house: home.house,
+    visit: undefined,
+    undo: roomStepsLetGo(lookStepsLetGo(undo), GUEST_ROOM),
+  };
 }
 
 /**

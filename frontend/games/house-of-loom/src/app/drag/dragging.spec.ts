@@ -2,6 +2,7 @@
 // shelf and let go on the fuzzball the stage lays out, or anywhere else,
 // and a tap on a tile, which stays a tap.
 
+import { inject, provideEnvironmentInitializer } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import {
   provideFakePhaserCanvas,
@@ -12,11 +13,12 @@ import { paintRoles } from "@fz/style/testing";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
-import { provideWelcomedGame } from "../../testing/welcomed";
+import { WELCOME_CLOSED } from "../../testing/welcomed";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { AppComponent } from "../app.component";
 import { provideHouseOfLoomBugReports } from "../bug_report/house_of_loom_bug_reports";
 import { GameService } from "../play/game.service";
+import { SavedGameService } from "../play/saved_game.service";
 import { SettingsService } from "../play/settings.service";
 import { ViewKitService } from "../play/view_kit.service";
 import { LIFT_CSS_PX, TileDragService } from "./tile_drag.service";
@@ -64,7 +66,12 @@ async function renderApp(): Promise<void> {
     providers: [
       provideHouseOfLoomBugReports(),
       provideFakePhaserCanvas(),
-      provideWelcomedGame(),
+      // Liana's welcome waits as every page loads: answered as the game is
+      // taken up, before the page renders, it never loads.
+      provideEnvironmentInitializer(() => {
+        inject(SavedGameService);
+        inject(GameService).play(WELCOME_CLOSED);
+      }),
     ],
   });
   TestBed.inject(SettingsService).update({ lessMotion: false });

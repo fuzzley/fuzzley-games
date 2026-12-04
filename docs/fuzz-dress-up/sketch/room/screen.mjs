@@ -31,7 +31,7 @@ import {
   roomSvg,
   thingsIn,
 } from "../../art/room.mjs";
-import { SPOTS, SPOT_ORDER } from "../../art/room-plan.mjs";
+import { ANSWERS, SPOTS, SPOT_ORDER } from "../../art/room-plan.mjs";
 import { ITEM, STYLES, itemsOf } from "../../art/wardrobe.mjs";
 import { GUESTS } from "../../requests/guests.mjs";
 import { LIANA_SAYS } from "../../requests/liana.mjs";
@@ -1327,6 +1327,19 @@ function drawStrip(room, hits) {
 }
 
 /**
+ * Returns the room of the house a look stands in, or none where it stands
+ * on a backdrop.
+ *
+ * @param {Look} look
+ * @returns {string | undefined}
+ */
+export function roomStood(look) {
+  return look.backdrop?.startsWith("room:")
+    ? look.backdrop.slice(5)
+    : undefined;
+}
+
+/**
  * Draws the stage and the buttons at its corners.
  *
  * @param {Room} room
@@ -1350,22 +1363,27 @@ function drawStage(room, hits) {
       fx: dyedFx(frame?.fx ?? "", fur),
       ...(frame?.wipe ? { wipe: frame.wipe } : {}),
       ...(room.house ? { house: room.house } : {}),
+      ...(frame?.shifts ? { shifts: frame.shifts } : {}),
+      ...(frame?.roomFx ? { roomFx: frame.roomFx } : {}),
       ...(room.den
-        ? {
-            room: room.house?.[room.den] ?? ROOM[room.den].decor,
-            small: true,
-            ...(frame?.shifts ? { shifts: frame.shifts } : {}),
-            ...(frame?.roomFx ? { roomFx: frame.roomFx } : {}),
-          }
+        ? { room: room.house?.[room.den] ?? ROOM[room.den].decor, small: true }
         : {}),
     }),
   );
-  if (room.den) {
-    const decor = room.house?.[room.den] ?? ROOM[room.den].decor;
+  /**
+   * Adds a button over each of a room's spots, or those whose thing
+   * answers a tap.
+   *
+   * @param {Decor} decor
+   * @param {boolean} answering Whether only spots whose thing answers get one.
+   * @returns {void}
+   */
+  const spotHits = (decor, answering) => {
     for (const spot of SPOT_ORDER) {
       const [left, top, width, height] = SPOTS[spot].box;
       const placed = decor[spot];
       const thing = placed ? ROOM_THING[placed.id] : undefined;
+      if (answering && !(placed && ANSWERS[placed.id])) continue;
       hits.push({
         x: cx + left * k,
         y: cy + top * k,
@@ -1377,7 +1395,8 @@ function drawStage(room, hits) {
           : `${SPOTS[spot].name}: nothing`,
       });
     }
-  }
+  };
+  if (room.den) spotHits(room.house?.[room.den] ?? ROOM[room.den].decor, false);
   hits.push(
     room.den
       ? {
@@ -1397,6 +1416,10 @@ function drawStage(room, hits) {
           name: "The fuzzball. Hold it, or press Enter, to charge its fur.",
         },
   );
+  // In the dressing room, the things of the room the look stands in that
+  // answer a tap, under the fuzzball.
+  const stood = room.den ? undefined : roomStood(look);
+  if (stood) spotHits(room.house?.[stood] ?? ROOM[stood].decor, true);
   if (frame?.flash) {
     out += box(
       stage.x,

@@ -181,6 +181,14 @@ owner answered them the same day.
 | Which other later feature moves to the first build | None                                                                                                             | Decision 52                                  |
 | How much decoration                                | Some                                                                                                             | Decision 48, [Decoration](#decoration)       |
 
+On 2026-12-04 the owner changed 2 rules of the built game, along with its
+look, as [the tune-up](../house-of-loom-tune-up/design.md) records.
+
+| Was asked                                  | Decided                                                                        | Now in                                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| What a visit leaves when you go            | Nothing. Your look and your house come back as you left them                   | Decision 53, [Requests and judging](#requests-and-judging) |
+| Whether things answer in the Dressing room | Yes, those of the room behind the fuzzball, as in the room, but no shelf opens | Decision 54, [What answers a tap](#what-answers-a-tap)     |
+
 ## Decisions
 
 1. **Toys first, goals second.** The dressing room and the rooms work alone,
@@ -290,7 +298,8 @@ chose. 49 to 52 are the owner's answers to what was still open.
     guest minds a room thing the same way.
 39. **The Guest room is stripped for each guest,** to painted walls and
     floorboards, so its 3 wishes start ungranted. It keeps the last guest's
-    look until the next one rings.
+    look until the next one rings. Since 2026-12-04, leaving the visits
+    gives it back as you had it, as decision 53 says.
 40. **House is on the stage's fourth corner, and the bar has no button for
     getting about.** House began in the bar, and moved to the stage with an
     icon of its own on 2026-12-03, as
@@ -337,6 +346,15 @@ chose. 49 to 52 are the owner's answers to what was still open.
 52. **Nothing more moves into the first build.** A daily request, 2
     fuzzballs in a picture, your look as your mark and more rooms stay
     later.
+53. **A visit leaves nothing behind.** The owner asked for it on
+    2026-12-04. Your look and your house are kept as visits begin. Each
+    visit begins in the house as you left it, in the look it arrives in,
+    and going to a room or the Dressing room gives both back. A visit in
+    play is not kept when the page closes, only its stars.
+54. **Room things answer in the Dressing room too.** The owner asked for it
+    on 2026-12-04. With a room as the backdrop, a tap on a thing behind the
+    fuzzball answers as it does in the room, and a lamp goes on or off and
+    stays so in the room. No shelf opens, and Undo does not take it back.
 
 ## Design reference
 
@@ -510,6 +528,11 @@ Some do more:
 - **The Bathtub splashes 5 drops, and the kettle on the Stove puffs steam.**
 - **The fuzzball looks toward** whatever answered.
 
+In the Dressing room, with a room as the backdrop, the things behind the
+fuzzball answer a tap too, as in their room (decision 54). No shelf opens,
+since the wardrobe is out, and a lamp turned on or off stays so in the
+room.
+
 Each thing has a line for what it does, such as "The spider bobs on its
 thread" and "It ticks, tocks and chimes". They are in `ANSWERS` in
 `art/room-plan.mjs`, with each thing's motion, sound and light.
@@ -540,6 +563,7 @@ thread" and "It ticks, tocks and chimes". They are in `ANSWERS` in
 | In a room: tap a swatch       | Dyes the thing in the open shelf's spot                                          |
 | In a room: tap the fuzzball   | A small hop. Static is charged in the dressing room only                         |
 | In a room: tap Dress up       | Makes the room the backdrop and brings back the wardrobe                         |
+| A room behind: tap a thing    | It answers, as in the room. A lamp's light goes on or off. No shelf opens        |
 | Drag a tile onto the fuzzball | The same as a tap. The whole fuzzball takes the drop. Not in the sketch          |
 
 Keys, for the build: Tab moves between the bar, the request, the stage's
@@ -584,6 +608,10 @@ The 4 sets, 9 requests each:
 
 Every request in words is in `requests/requests.md`, and how each plays is in
 `sketch/results.md`.
+
+A request begins in the look it arrives in, with the house as you left it.
+When you go to a room or the Dressing room, your look and your house come
+back as you left them (decision 53).
 
 ### Guests
 

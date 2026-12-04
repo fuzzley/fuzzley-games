@@ -1,7 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
 import { gameBegun } from "../../rules/game/act";
-import { visiting } from "../../rules/game/act_visits";
 import type { Game, Progress } from "../../rules/game/game";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import { lookWords } from "../../rules/look/look_words";
@@ -35,17 +34,20 @@ const TWO_STARS: Progress = {
   woven: undefined,
 };
 
-/** A game played a while: its welcome answered, the player in the parlor, dressed in a crown, the first request in play. */
+/** A game played a while, as the page takes it up: Liana's welcome waiting, the player in the parlor, dressed in a crown, with 2 stars. */
 const PLAYED: Game = {
   ...gameBegun(NEW_HOUSE),
-  welcomed: true,
   place: { kind: "room", room: "parlor", part: "rug" },
   look: lookOf({ hat: "crown" }),
-  visit: {
-    visit: "request:first-customer",
-    arrived: lookOf({ hat: "topHat" }),
-  },
   progress: TWO_STARS,
+};
+
+/** What storage keeps of the game played. */
+const PLAYED_KEPT = {
+  version: 1,
+  place: PLAYED.place,
+  look: PLAYED.look,
+  house: PLAYED.house,
 };
 
 /** Returns a store holding entries, as a visit before kept them, by key. */
@@ -87,14 +89,27 @@ describe("SavedGameService", () => {
     expect(game.game()).toStrictEqual(gameBegun(NEW_HOUSE));
   });
 
-  it("takes up the game kept as the page loads, with its progress", () => {
+  it("takes up the game kept as the page loads, with its progress, Liana's welcome waiting", () => {
+    const storage = keeping({
+      [SAVED_GAME_KEY]: PLAYED_KEPT,
+      [PROGRESS_KEY]: { version: 1, stars: TWO_STARS.stars },
+    });
+
+    const game = openPage(storage);
+
+    expect(game.game()).toStrictEqual(PLAYED);
+  });
+
+  it("leaves a visit an earlier build kept in play, giving back what the player left at home for it", () => {
     const storage = keeping({
       [SAVED_GAME_KEY]: {
-        version: 1,
-        place: PLAYED.place,
-        look: PLAYED.look,
-        house: PLAYED.house,
-        visit: PLAYED.visit,
+        ...PLAYED_KEPT,
+        look: lookOf({ hat: "topHat" }),
+        visit: {
+          visit: "request:first-customer",
+          arrived: lookOf({ hat: "topHat" }),
+          home: { look: PLAYED.look, house: PLAYED.house },
+        },
       },
       [PROGRESS_KEY]: { version: 1, stars: TWO_STARS.stars },
     });
@@ -117,7 +132,7 @@ describe("SavedGameService", () => {
     });
   });
 
-  it("keeps the game as a tap changes it, without Undo's steps, its welcome still waiting", () => {
+  it("keeps the game as a tap changes it, without Undo's steps or Liana's welcome", () => {
     const storage = new MemoryStorage();
     const game = openPage(storage);
 
@@ -129,7 +144,20 @@ describe("SavedGameService", () => {
       place: { kind: "dressingRoom", part: "hat" },
       look: lookOf({ hat: "crown" }),
       house: NEW_HOUSE,
-      welcomed: false,
+    });
+  });
+
+  it("keeps no visit in play, but the look and the house the player left at home for it, in the dressing room the request is played in", () => {
+    const storage = new MemoryStorage();
+    const game = openPage(storage);
+    game.takeUp({ ...PLAYED, welcomed: true });
+
+    game.play({ kind: "visit", visit: "request:first-customer" });
+    TestBed.tick();
+
+    expect(kept(storage, SAVED_GAME_KEY)).toEqual({
+      ...PLAYED_KEPT,
+      place: { kind: "dressingRoom", part: "hat" },
     });
   });
 
@@ -151,13 +179,7 @@ describe("SavedGameService", () => {
 
   it("takes up the looks kept apart, oldest first, beside the game", () => {
     const storage = keeping({
-      [SAVED_GAME_KEY]: {
-        version: 1,
-        place: PLAYED.place,
-        look: PLAYED.look,
-        house: PLAYED.house,
-        visit: PLAYED.visit,
-      },
+      [SAVED_GAME_KEY]: PLAYED_KEPT,
       [PROGRESS_KEY]: { version: 1, stars: TWO_STARS.stars },
       [ALBUM_KEY]: { version: 1, looks: TWO_LOOKS },
     });
@@ -260,29 +282,19 @@ describe("SavedGameService", () => {
   });
 
   describe("the game G3's live build kept", () => {
-    it("is taken up whole, with its progress: the place, the look in the sun hat, the house and Request 2 in play with the look it arrived in", () => {
+    it("is taken up with its progress: the place, the look in the sun hat and the house, Request 2, which it kept in play with nothing left at home, left as they were", () => {
       const stored: unknown = JSON.parse(G3.storage[SAVED_GAME_KEY]);
       const storedProgress: unknown = JSON.parse(G3.storage[PROGRESS_KEY]);
 
       const game = openPage(keptBy(G3.storage));
 
       const { place, look, house, visit, progress } = game.game();
-      expect({ version: 1, place, look, house, visit }).toStrictEqual(stored);
+      expect(stored).toMatchObject({ version: 1, place, look, house });
+      expect(visit).toBeUndefined();
       expect({ version: 1, stars: progress.stars }).toStrictEqual(
         storedProgress,
       );
       expect(progress.woven).toBeUndefined();
-    });
-
-    it("has Request 2 in play as the live build showed it, A hat granted and its other 2 wishes not", () => {
-      const game = openPage(keptBy(G3.storage));
-
-      const playing = visiting(game.game());
-
-      expect({
-        name: playing?.entry.data.name,
-        granted: playing?.judged.granted,
-      }).toEqual({ name: "Beach day", granted: [false, true, false] });
     });
 
     it("owns the gifts its 3-star visits wove: the Monocle and the Flower rug", () => {

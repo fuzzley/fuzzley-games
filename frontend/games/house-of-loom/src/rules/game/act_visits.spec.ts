@@ -12,7 +12,7 @@ import type { Look } from "../look/look";
 import type { Gift, VisitKey } from "../visits/visit";
 import { visitEntry } from "../visits/visits";
 import { type Tap, type TapRules, act, gameBegun } from "./act";
-import { playsIn, visiting } from "./act_visits";
+import { playsIn, visitLeft, visiting } from "./act_visits";
 import { type Game, type Place, type Progress, UNDO_DEPTH } from "./game";
 
 /** A house each of whose rooms is painted, on boards, but the guest room, done up for the guest before. */
@@ -96,7 +96,11 @@ describe("act, choosing a visit", () => {
         ...game,
         place: { kind: "dressingRoom", part: "hat" },
         look: FIRST_CUSTOMER,
-        visit: { visit: "request:first-customer", arrived: FIRST_CUSTOMER },
+        visit: {
+          visit: "request:first-customer",
+          arrived: FIRST_CUSTOMER,
+          home: { look: game.look, house: game.house },
+        },
         undo: { ...game.undo, look: stepsOf(UNDO_DEPTH) },
       },
       change: { kind: "begin", visit, left: undefined },
@@ -157,11 +161,37 @@ describe("act, choosing a visit", () => {
       place: GUEST_ROOM,
       look: FIRST_GUEST,
       house: { ...game.house, guestRoom },
-      visit: { visit: "guest:first-guest", arrived: FIRST_GUEST },
+      visit: {
+        visit: "guest:first-guest",
+        arrived: FIRST_GUEST,
+        home: { look: game.look, house: game.house },
+      },
       undo: {
         look: stepsOf(UNDO_DEPTH),
         rooms: { ...game.undo.rooms, guestRoom: stepsOf(UNDO_DEPTH) },
       },
+    });
+  });
+
+  it("begins a visit from what the player left at home for the visit before it, and keeps it for the next to give back", () => {
+    const home = { look: lookOf({ hat: "crown" }), house: HOUSE };
+    const game: Game = {
+      ...gameAt(FRONT_DOOR, { cut: "curly", dye: "teal", hat: "nightcap" }),
+      house: {
+        ...HOUSE,
+        guestRoom: decorOf({ walls: "paint", floor: "boards", rug: "starRug" }),
+      },
+      visit: { visit: "guest:first-guest", arrived: FIRST_GUEST, home },
+    };
+
+    const begun = after(game, {
+      kind: "visit",
+      visit: "request:first-customer",
+    });
+
+    expect({ house: begun.house, home: begun.visit?.home }).toEqual({
+      house: HOUSE,
+      home,
     });
   });
 
@@ -451,6 +481,59 @@ describe("act, leaving the house card", () => {
     expect(after(game, { kind: "frontDoor" }).progress).toEqual(
       ON_CARD.progress,
     );
+  });
+});
+
+describe("visitLeft", () => {
+  it("ends the visit in play, giving back the look and the house left at home, and lets go of Undo's steps for the look and the guest room", () => {
+    const home = { look: lookOf({ hat: "crown" }), house: HOUSE };
+    const begun = gameAt(GUEST_ROOM, {
+      cut: "curly",
+      dye: "teal",
+      hat: "nightcap",
+    });
+    const game: Game = {
+      ...begun,
+      house: {
+        ...HOUSE,
+        guestRoom: decorOf({ walls: "paint", floor: "boards", rug: "starRug" }),
+      },
+      visit: { visit: "guest:first-guest", arrived: FIRST_GUEST, home },
+      undo: {
+        look: withStep(begun.undo.look, lookOf({})),
+        rooms: {
+          ...begun.undo.rooms,
+          guestRoom: withStep(begun.undo.rooms.guestRoom, HOUSE.guestRoom),
+        },
+      },
+    };
+
+    expect(visitLeft(game)).toEqual({
+      ...game,
+      look: home.look,
+      house: HOUSE,
+      visit: undefined,
+      undo: {
+        look: stepsOf(UNDO_DEPTH),
+        rooms: { ...game.undo.rooms, guestRoom: stepsOf(UNDO_DEPTH) },
+      },
+    });
+  });
+
+  it("ends a visit kept with nothing left at home, the look and the house left as they are", () => {
+    const game = withVisit(
+      gameAt(DRESSING_ROOM, { hat: "beanie" }),
+      "request:first-customer",
+      FIRST_CUSTOMER,
+    );
+
+    expect(visitLeft(game)).toEqual({ ...game, visit: undefined });
+  });
+
+  it("leaves a game with no visit in play as it is", () => {
+    const game = gameAt(DRESSING_ROOM);
+
+    expect(visitLeft(game)).toBe(game);
   });
 });
 

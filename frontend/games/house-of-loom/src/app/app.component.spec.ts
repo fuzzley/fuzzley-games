@@ -1,4 +1,9 @@
-import type { Provider } from "@angular/core";
+import {
+  type EnvironmentProviders,
+  type Provider,
+  inject,
+  provideEnvironmentInitializer,
+} from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import {
   installCompressionStreams,
@@ -27,7 +32,7 @@ import { LIANA_SAYS } from "../rules/visits/liana_says";
 import { lookOf } from "../testing/looks";
 import { layShelvesOut } from "../testing/shelves_laid";
 import { MIDNIGHT_ROLES } from "../testing/stage_roles";
-import { provideWelcomedGame } from "../testing/welcomed";
+import { WELCOME_CLOSED } from "../testing/welcomed";
 import { STAGE_ROLES } from "../view/colors/palette";
 import { LOAD_LOOKS } from "./album/load_looks";
 import { LooksComponent } from "./album/looks.component";
@@ -40,6 +45,7 @@ import { LOAD_HOUSE_CARD } from "./house/load_house_card";
 import { LOAD_YOUR_PICTURE } from "./picture/load_your_picture";
 import { YourPictureComponent } from "./picture/your_picture.component";
 import { GameService } from "./play/game.service";
+import { SavedGameService } from "./play/saved_game.service";
 import { SettingsService } from "./play/settings.service";
 import { LOAD_SETTINGS } from "./settings/load_settings";
 import { SETTINGS_FAILED_WORDS } from "./settings/settings_opening";
@@ -57,20 +63,24 @@ interface RenderedApp {
   readonly host: HTMLElement;
 }
 
+/** Answers Liana's welcome, which waits as every page loads, as the game is taken up, before the page renders, so it never loads to stand over a page a spec is about. */
+const WELCOME_ANSWERED = provideEnvironmentInitializer(() => {
+  inject(SavedGameService);
+  inject(GameService).play(WELCOME_CLOSED);
+});
+
 /**
  * Renders the game, with the bug reports main.ts provides and any providers
  * given, on a page painted in a dark palette, whose colors the felt is
- * sewn in, its shelves laid out as the design's phone lays them, over a
- * game kept with Liana's welcome answered, but where a store is given.
+ * sewn in, its shelves laid out as the design's phone lays them, Liana's
+ * welcome waiting, as every page loads.
  */
-async function renderApp(...providers: Provider[]): Promise<RenderedApp> {
+async function renderAppAtWelcome(
+  ...providers: (Provider | EnvironmentProviders)[]
+): Promise<RenderedApp> {
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
   const { fixture } = await render(AppComponent, {
-    providers: [
-      provideHouseOfLoomBugReports(),
-      provideWelcomedGame(),
-      ...providers,
-    ],
+    providers: [provideHouseOfLoomBugReports(), ...providers],
   });
   layShelvesOut();
   await fixture.whenStable();
@@ -78,6 +88,11 @@ async function renderApp(...providers: Provider[]): Promise<RenderedApp> {
     settle: () => fixture.whenStable(),
     host: fixture.nativeElement as HTMLElement,
   };
+}
+
+/** Renders the game as {@link renderAppAtWelcome} does, Liana's welcome answered before the page renders. */
+async function renderApp(...providers: Provider[]): Promise<RenderedApp> {
+  return renderAppAtWelcome(WELCOME_ANSWERED, ...providers);
 }
 
 /**
@@ -684,8 +699,8 @@ describe("AppComponent", () => {
     expect(TestBed.inject(GameService).game().look).toStrictEqual(crowned);
   });
 
-  it("greets a new player with Liana's welcome as the page loads", async () => {
-    await renderApp(provideMemoryStorage());
+  it("greets the player with Liana's welcome as the page loads", async () => {
+    await renderAppAtWelcome();
 
     expect(
       await screen.findByRole("dialog", { name: LIANA_SAYS.hello }),
@@ -693,7 +708,7 @@ describe("AppComponent", () => {
   });
 
   it("opens the house card at the welcome's Just play, once it has loaded", async () => {
-    const { settle } = await renderApp(provideMemoryStorage());
+    const { settle } = await renderAppAtWelcome();
 
     await userEvent.click(
       await screen.findByRole("button", { name: "Just play" }),
