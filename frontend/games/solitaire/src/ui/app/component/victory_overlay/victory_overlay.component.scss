@@ -2,18 +2,14 @@
 
 // No scrim or z-index: <fz-dialog> puts this in the top layer.
 .victory-card {
-  background: var(--fz-float);
-  border: 1px solid var(--fz-edge-3);
+  @include dialog-card(420px);
+
   border-radius: var(--fz-radius-2xl);
   padding: var(--fz-space-10);
-  width: 420px;
-  max-width: calc(100vw - var(--fz-space-8));
-  box-sizing: border-box;
   text-align: center;
   box-shadow:
     var(--fz-shadow-card),
     0 0 100px var(--warning-glow);
-  color: var(--fz-text);
   user-select: none;
   transform: scale(1);
   animation: pop-in 0.5s var(--fz-ease-spring);

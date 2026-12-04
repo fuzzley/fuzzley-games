@@ -12,7 +12,12 @@
   padding: 0;
   border: none;
   background: transparent;
-  overflow: hidden;
+
+  // Clip, not hidden, which is still a scroll container: one would scroll
+  // to the button a card rising from below the window holds as the dialog
+  // focuses it, and drop back as the rise ends. A card that may outgrow
+  // the window scrolls itself, as `fz.dialog-card` does.
+  overflow: clip;
 
   // Only laid out when open, so the closed dialog is not a full-screen
   // invisible box swallowing pointer events.
