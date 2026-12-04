@@ -1,0 +1,118 @@
+@use "sheet";
+
+// No scrim or z-index: <fz-dialog> puts the sheet in the top layer.
+.place {
+  @include sheet.place;
+}
+
+.sheet {
+  @include sheet.sheet;
+  @include sheet.heading;
+
+  text-align: center;
+
+  h2 {
+    margin-bottom: var(--fz-space-2);
+  }
+}
+
+@include sheet.rise;
+
+// A star for each wish, in the warning's gold once lit, an outline until.
+.stars {
+  display: flex;
+  gap: var(--fz-space-3);
+  justify-content: center;
+  margin-bottom: var(--fz-space-4);
+
+  fz-icon {
+    --fz-icon-size: 34px;
+
+    color: var(--fz-muted);
+  }
+
+  [data-lit="true"] {
+    color: var(--fz-warning);
+    animation: star-lit var(--fz-duration-slow) var(--fz-ease-spring);
+  }
+}
+
+// A star lighting grows into its place.
+@keyframes star-lit {
+  from {
+    scale: 0.6;
+  }
+}
+
+app-wish-chips {
+  font-size: var(--fz-font-md);
+  text-align: start;
+}
+
+// The hint at a secret wish not granted, as the visitor said it.
+.hint {
+  margin: var(--fz-space-3) 0 0;
+  color: var(--fz-muted);
+  font-size: var(--fz-font-sm);
+  font-style: italic;
+  text-align: start;
+}
+
+// The gift in a well: its picture, its name over the thanks, and its mark
+// on the well's top right corner, sewn in the thread the game sets as
+// `--gift-stitch`.
+.gift {
+  @include sheet.stitch(--gift-stitch);
+
+  position: relative;
+  display: flex;
+  gap: var(--fz-space-3);
+  align-items: center;
+  margin-top: var(--fz-space-4);
+  padding: var(--fz-space-3) var(--fz-space-4);
+  border: 1px solid var(--fz-edge-2);
+  border-radius: var(--fz-radius-xl);
+  background: var(--fz-well);
+  text-align: start;
+
+  p {
+    margin: 0;
+  }
+}
+
+.picture {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+
+.gift-name {
+  font-weight: 700;
+}
+
+.thanks {
+  color: var(--fz-muted);
+  font-size: var(--fz-font-sm);
+  line-height: var(--fz-leading-tight);
+}
+
+.mark {
+  position: absolute;
+  top: calc(-1 * var(--fz-space-3));
+  inset-inline-end: var(--fz-space-2);
+  width: 32px;
+  height: 32px;
+}
+
+// Side by side, alike in width, where they fit.
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fz-space-2);
+  margin-top: var(--fz-space-5);
+
+  > button {
+    flex: 1 1 0;
+  }
+}

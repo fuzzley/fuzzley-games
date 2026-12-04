@@ -2,8 +2,8 @@
 // owns, what the request in play keeps, and what a change does to the
 // wishes of the visit in play, as the judge says it.
 
-import { NO_TURN, type WishTurn } from "@fz/dress-up/rules/wishes";
 import { lookTurn, roomTurn } from "../judge/judge";
+import { NO_TURN, type WishTurn } from "../judge/judged";
 import { visitorOf } from "../judge/look_wishes";
 import { ownedRoomThings, ownedTiles } from "../visits/gifts";
 import { NO_KEEPS, keepsOf } from "../visits/requests";

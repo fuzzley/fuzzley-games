@@ -10,10 +10,6 @@ import {
   signal,
   untracked,
 } from "@angular/core";
-import {
-  type HandedPicture,
-  PictureCardComponent,
-} from "@fz/dress-up/app/picture";
 import { NOW } from "@fz/game-ui/stopwatch";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { type OnStage, decorOnStage } from "../../view/stage/stage_view";
@@ -24,6 +20,10 @@ import { StagePaletteService } from "../play/stage_palette.service";
 import { ViewKitService } from "../play/view_kit.service";
 import { SheetTimers } from "../visit/sheet_timers";
 import { paintedPicture } from "./paint_picture";
+import {
+  type HandedPicture,
+  PictureCardComponent,
+} from "./picture_card.component";
 import type { TakenPicture } from "./picture_opening";
 
 /** What the announcer says where the picture couldn't be painted. */
@@ -33,7 +33,7 @@ export const PAINT_FAILED_WORDS = "Your picture couldn't be made. Try again.";
 const FILE_NAME = "house-of-loom.png";
 
 /**
- * Shows Your picture (decision 19, C16), `<fz-picture-card>` in the game's
+ * Shows Your picture (decision 19, C16), `<app-picture-card>` in the game's
  * words, sewn in the thread of the fuzzball's dye: the stage at rest as it
  * stood when the picture was taken, the fuzzball happy, painted on the
  * device 600 pixels a side in the palette in use as it is painted, its alt
@@ -49,7 +49,7 @@ const FILE_NAME = "house-of-loom.png";
   imports: [PictureCardComponent],
   templateUrl: "./your_picture.component.html",
   styleUrl: "./your_picture.component.scss",
-  host: { "[style.--fz-print-rise]": "riseMs()" },
+  host: { "[style.--print-rise]": "riseMs()" },
 })
 export class YourPictureComponent {
   private readonly views = inject(ViewKitService);

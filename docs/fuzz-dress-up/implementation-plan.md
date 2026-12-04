@@ -179,6 +179,15 @@ and sparks are one pool, `bolts`, since Frizzy's sparks are one drawing
 turned), and which of `@fz/dress-up`'s parts are
 this game's own and might move into it.
 
+**Since the build:** at your word of 2026-12-04, the whole of `@fz/dress-up`
+moved into the game and the library is gone. Its rules are in
+`src/rules/slots/` (slots, spots and their rolls), `judge/judged.ts`,
+`look/kept_looks.ts`, `visits/owned.ts` and `visits/visit_result.ts`; its
+pages in `src/view/tiles/pages.ts`; its shell's pieces in `src/app/`, as
+`app-` components; and its made-up cake in `src/testing/made_up/`. A path
+under `lib/dress-up/` in this plan is where a piece was built, not where
+it is.
+
 ## Your rules for this build
 
 You set these on 2026-12-01, asking for this plan. Each is written into

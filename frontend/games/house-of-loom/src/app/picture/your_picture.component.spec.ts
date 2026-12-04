@@ -243,7 +243,7 @@ describe("YourPictureComponent", () => {
     expect(
       document
         .querySelector<HTMLElement>("app-your-picture")
-        ?.style.getPropertyValue("--fz-print-rise"),
+        ?.style.getPropertyValue("--print-rise"),
     ).toBe(`${String(FEEL.printMs)}ms`);
   });
 

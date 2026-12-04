@@ -1,4 +1,4 @@
-<fz-shelf
+<app-shelf
   [class.room-tabs]="decorating()"
   [tabs]="tabs()"
   [part]="part()"
@@ -48,7 +48,7 @@
         <div class="dyeing">
           <p class="dye-name">{{ dye.name }}</p>
           @if (swatches(); as swatches) {
-            <fz-swatches
+            <app-swatches
               [swatches]="swatches"
               [value]="dye.id"
               [label]="dye.label"
@@ -60,4 +60,4 @@
       }
     </div>
   </div>
-</fz-shelf>
+</app-shelf>

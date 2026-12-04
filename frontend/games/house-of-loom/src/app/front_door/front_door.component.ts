@@ -1,5 +1,4 @@
 import { Component, computed, inject } from "@angular/core";
-import { type CardButton, VisitsCardComponent } from "@fz/dress-up/app/visit";
 import { cssHex } from "@fz/phaser/color";
 import type { DyeId } from "../../rules/catalog/dyes";
 import type { HouseTap } from "../../rules/game/act_house";
@@ -9,6 +8,8 @@ import type { VisitKey } from "../../rules/visits/visit";
 import { GameService } from "../play/game.service";
 import { StagePaletteService } from "../play/stage_palette.service";
 import { ViewKitService } from "../play/view_kit.service";
+import type { CardButton } from "../visit/card_button";
+import { VisitsCardComponent } from "../visit/visits_card.component";
 import { guestSet, requestSets } from "./front_door_sets";
 
 /** What the front door's buttons do: go to the dressing room, or go back where the player came from. */
@@ -24,7 +25,7 @@ const BUTTONS: readonly CardButton<FrontDoorAction>[] = [
 const DOOR_DYE: DyeId = "teal";
 
 /**
- * Shows the front door's card (`<fz-visits-card>`, C13), sewn in the door's
+ * Shows the front door's card (`<app-visits-card>`, C13), sewn in the door's
  * teal, while the player is at the front door.
  *
  * The card is "At the front door" under "36 requests and 6 guests", each
@@ -42,7 +43,7 @@ const DOOR_DYE: DyeId = "teal";
   selector: "app-front-door",
   imports: [VisitsCardComponent],
   templateUrl: "./front_door.component.html",
-  host: { "[style.--fz-card-stitch]": "stitch()" },
+  host: { "[style.--card-stitch]": "stitch()" },
 })
 export class FrontDoorComponent {
   private readonly game = inject(GameService);

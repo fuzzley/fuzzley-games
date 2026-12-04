@@ -2,10 +2,10 @@
 // guest room, and what a change of either did to them, as a tap's rules
 // take it.
 
-import type { Judged, WishTurn, Wishes } from "@fz/dress-up/rules/wishes";
-import { eachWish, judged, wishTurn } from "@fz/dress-up/rules/wishes";
 import type { Decor } from "../house/decor";
 import type { Look } from "../look/look";
+import type { Judged, WishTurn, Wishes } from "./judged";
+import { eachWish, judged, wishTurn } from "./judged";
 import { type Visitor, lookGranted } from "./look_wishes";
 import { MINDS, ROOM_MINDS } from "./minds";
 import { roomGranted } from "./room_wishes";

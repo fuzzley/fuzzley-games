@@ -1,13 +1,13 @@
 // What a guest's wish asks of the guest room: each of the 8 things a room's
 // wish asks, a function of the room's decor alone.
 
-import { dyeOf } from "@fz/dress-up/rules/slots";
-import { type Wishes, eachWish } from "@fz/dress-up/rules/wishes";
 import type { DyeId } from "../catalog/dyes";
 import { ROOM_THINGS } from "../catalog/room_things";
 import { LOOSE_SPOTS, SPOT_IDS, type SpotId } from "../catalog/spots";
 import type { StyleId } from "../catalog/styles";
 import type { Decor, Placed } from "../house/decor";
+import { dyeOf } from "../slots/slots";
+import { type Wishes, eachWish } from "./judged";
 import type { RoomWish, VisitWish } from "./wishes";
 
 /** Returns the things a room holds, back to front. */

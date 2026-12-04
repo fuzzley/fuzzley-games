@@ -64,7 +64,6 @@
     "@angular/core": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@fz/core": "workspace:*",
-    "@fz/dress-up": "workspace:*",
     "@fz/game-ui": "workspace:*",
     "@fz/phaser": "workspace:*",
     "@fz/style": "workspace:*",

@@ -1,6 +1,6 @@
 import { itemAt } from "@fz/core/records";
-import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import type { Change } from "../../rules/game/change";
+import { NO_TURN } from "../../rules/judge/judged";
 import { type ShortLook, lookOf } from "../../testing/looks";
 import { type TapMore, tapOn } from "../../testing/taps";
 import { BEACH_DAY, FIRST_GUEST, GAME_DAY } from "../../testing/visits";

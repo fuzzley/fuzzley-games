@@ -6,7 +6,7 @@
 // their fence.
 
 import { itemAt } from "@fz/core/records";
-import type { Wishes } from "@fz/dress-up/rules/wishes";
+import type { Wishes } from "../rules/judge/judged";
 import type { VisitWish } from "../rules/judge/wishes";
 import { type GuestEntry, GUESTS } from "../rules/visits/guests";
 import {

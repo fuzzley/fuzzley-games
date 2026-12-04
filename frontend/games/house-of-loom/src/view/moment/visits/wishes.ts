@@ -5,8 +5,8 @@
 // Undo and Restart change the look or the room quietly, as the sketch's
 // do.
 
-import type { WishTurn } from "@fz/dress-up/rules/wishes";
 import type { Change } from "../../../rules/game/change";
+import type { WishTurn } from "../../../rules/judge/judged";
 import type { StageAtTap } from "../build";
 import type { FeelTuning } from "../feel";
 import type { Motion } from "../less_motion";

@@ -2,7 +2,7 @@
 // how one answers a tap. A thing's drawing is the view's.
 
 import { isOneOf } from "@fz/core/records";
-import type { ThingOf } from "@fz/dress-up/rules/slots";
+import type { ThingOf } from "../slots/slots";
 import type { DyeId } from "./dyes";
 import type { SpotId } from "./spots";
 import type { StyleId } from "./styles";

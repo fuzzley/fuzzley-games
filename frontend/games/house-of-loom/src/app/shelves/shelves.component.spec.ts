@@ -136,7 +136,7 @@ describe("ShelvesComponent", () => {
   it("leaves the dressing room's tabs' words their own size", async () => {
     const { host } = await renderShelves();
 
-    expect(host.querySelector("fz-shelf")).not.toHaveClass("room-tabs");
+    expect(host.querySelector("app-shelf")).not.toHaveClass("room-tabs");
   });
 
   it("opens a tab's first part as it is chosen", async () => {
@@ -194,7 +194,7 @@ describe("ShelvesComponent", () => {
     const { FEEL } = await TestBed.inject(ViewKitService).arrived;
     await settle();
 
-    expect(host.style.getPropertyValue("--fz-shelf-press-dip")).toBe(
+    expect(host.style.getPropertyValue("--shelf-press-dip")).toBe(
       String(FEEL.pressDip),
     );
   });
@@ -206,7 +206,7 @@ describe("ShelvesComponent", () => {
     TestBed.inject(DebugService).tuningFrom(FEEL).tune("pressDip", 0.12);
     await settle();
 
-    expect(host.style.getPropertyValue("--fz-shelf-press-dip")).toBe("0.12");
+    expect(host.style.getPropertyValue("--shelf-press-dip")).toBe("0.12");
   });
 
   it("leaves a tile pressed to dip as the shelf's own while the view's parts load", async () => {
@@ -217,7 +217,7 @@ describe("ShelvesComponent", () => {
     });
     const { host } = await renderShelves();
 
-    expect(host.style.getPropertyValue("--fz-shelf-press-dip")).toBe("");
+    expect(host.style.getPropertyValue("--shelf-press-dip")).toBe("");
   });
 
   it("names a tile not yet owned as a gift to come", async () => {
@@ -452,7 +452,7 @@ describe("ShelvesComponent", () => {
     it("has a finger drag a tile in the dressing room, rather than scroll the shelves", async () => {
       const { host } = await renderShelves();
 
-      expect(host.style.getPropertyValue("--fz-shelf-tile-touch")).toBe("none");
+      expect(host.style.getPropertyValue("--shelf-tile-touch")).toBe("none");
     });
 
     it("lets a finger scroll the shelves up and down where they run taller than the room the page leaves them", async () => {
@@ -465,9 +465,7 @@ describe("ShelvesComponent", () => {
       game.play({ kind: "shelf", part: "glasses" });
       await settle();
 
-      expect(host.style.getPropertyValue("--fz-shelf-tile-touch")).toBe(
-        "pan-y",
-      );
+      expect(host.style.getPropertyValue("--shelf-tile-touch")).toBe("pan-y");
     });
 
     it("leaves a finger moved up a tile to the shelves where they scroll, lifting nothing", async () => {
@@ -505,9 +503,7 @@ describe("ShelvesComponent", () => {
       resize(host, ROOM.width, ROOM.height - 70);
       await settle();
 
-      expect(host.style.getPropertyValue("--fz-shelf-tile-touch")).toBe(
-        "pan-y",
-      );
+      expect(host.style.getPropertyValue("--shelf-tile-touch")).toBe("pan-y");
     });
 
     it("leaves a finger on a room's tile to the browser", async () => {
@@ -515,7 +511,7 @@ describe("ShelvesComponent", () => {
         place: { kind: "room", room: "parlor", part: "rug" },
       });
 
-      expect(host.style.getPropertyValue("--fz-shelf-tile-touch")).toBe("");
+      expect(host.style.getPropertyValue("--shelf-tile-touch")).toBe("");
     });
   });
 
@@ -729,7 +725,7 @@ describe("ShelvesComponent", () => {
 
   it("lays a second row where the gap the page asks for over the tiles leaves room for it", async () => {
     const { host, settle } = await renderShelves();
-    host.style.setProperty("--fz-shelf-gap", "4px");
+    host.style.setProperty("--shelf-gap", "4px");
 
     resize(host, 366, 229);
     await settle();
@@ -834,7 +830,7 @@ describe("ShelvesComponent", () => {
     it("sets a room's tabs' words smaller, so Furniture fits its tab", async () => {
       const { host } = await renderShelves(inParlor("rug"));
 
-      expect(host.querySelector("fz-shelf")).toHaveClass("room-tabs");
+      expect(host.querySelector("app-shelf")).toHaveClass("room-tabs");
     });
 
     it("stands a room's 7 tabs, the open spot's selected", async () => {

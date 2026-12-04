@@ -3,8 +3,6 @@
 // answer, a visit begun or judged. The view builds a moment from it, and
 // the announcer words it.
 
-import type { VisitGift } from "@fz/dress-up/rules/visits";
-import type { Judged, WishTurn } from "@fz/dress-up/rules/wishes";
 import type { Charge } from "../catalog/charges";
 import type { CutId } from "../catalog/cuts";
 import type { DyeId } from "../catalog/dyes";
@@ -14,8 +12,10 @@ import type { Answer, RoomThingId } from "../catalog/room_things";
 import type { WornSlot } from "../catalog/slots";
 import type { SpotId } from "../catalog/spots";
 import type { Decor, Placed } from "../house/decor";
+import type { Judged, WishTurn } from "../judge/judged";
 import type { Clung, Look, Setting, Worn } from "../look/look";
 import type { Gift, Kept, Visit } from "../visits/visit";
+import type { VisitGift } from "../visits/visit_result";
 import type { Game, Part, Place } from "./game";
 
 /** A part of a look a dye is put on: its fur, its pattern's second dye, a slot's thing, or the clinger that stuck last. */

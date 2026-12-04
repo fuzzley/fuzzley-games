@@ -2,8 +2,8 @@
 // its word, with its spots: the walls' 2, and one a tab for the rest,
 // named as its spot is.
 
-import type { ShelfTab } from "@fz/dress-up/app/shelf";
 import { SPOT_NAMES, type SpotId } from "../../rules/catalog/spots";
+import type { ShelfTab } from "../shelves/shelf.component";
 
 /** A room's tabs, in the order they stand, each with its spots, the first of which it opens. */
 export const ROOM_TABS = [

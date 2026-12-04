@@ -3,7 +3,6 @@
 // out is one that holds nothing.
 
 import { isOneOf, itemAt } from "@fz/core/records";
-import type { Placed as PlacedOf } from "@fz/dress-up/rules/slots";
 import { type BackdropId, isBackdropId } from "../catalog/backdrops";
 import type { Charge } from "../catalog/charges";
 import type { CutId } from "../catalog/cuts";
@@ -11,6 +10,7 @@ import type { DyeId } from "../catalog/dyes";
 import type { PatternId } from "../catalog/patterns";
 import { ROOM_IDS, type RoomId } from "../catalog/rooms";
 import type { ThingId } from "../catalog/wardrobe";
+import type { Placed as PlacedOf } from "../slots/slots";
 
 /** Describes a thing worn in a slot, with the dye it was given where that is not the one it comes in. */
 export type Worn = PlacedOf<ThingId, DyeId>;

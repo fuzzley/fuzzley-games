@@ -1,13 +1,13 @@
 // What a look's wishes count: the different things it wears, each with the
 // dye it shows and its styles, and every dye the look shows.
 
-import { dyeOf } from "@fz/dress-up/rules/slots";
 import type { DyeId } from "../catalog/dyes";
 import { WORN_SLOTS } from "../catalog/slots";
 import type { StyleId } from "../catalog/styles";
 import { type ThingId, WARDROBE } from "../catalog/wardrobe";
 import { secondOf } from "../look/fur";
 import type { Look, Worn } from "../look/look";
+import { dyeOf } from "../slots/slots";
 
 /** Describes one different thing a look wears: its id, the dye it shows and its styles. */
 export interface ThingShown {

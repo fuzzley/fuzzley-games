@@ -2,10 +2,10 @@
 // each is judged, and the gift woven since the house card was last shown,
 // which Liana tells of there and which is let go as the player leaves it.
 
-import { type VisitResult, visitResult } from "@fz/dress-up/rules/visits";
-import type { Judged } from "@fz/dress-up/rules/wishes";
 import type { Progress } from "../game/game";
+import type { Judged } from "../judge/judged";
 import { type Gift, type Visit, keyOf } from "./visit";
+import { type VisitResult, visitResult } from "./visit_result";
 import { starsOf } from "./visits";
 
 /** Describes a visit judged into a game's progress: the progress it leads to, and the visit's result. */

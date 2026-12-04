@@ -3,11 +3,11 @@
 // is" as they shake their heads, and its shelf saying "This request keeps
 // its hat." in place of its swatches.
 
-import type { ShelfPart, ShelfTab } from "@fz/dress-up/app/shelf";
 import type { Part } from "../../rules/game/game";
 import { keptPart } from "../../rules/look/keeps";
 import type { Kept } from "../../rules/visits/visit";
 import { keptNotice } from "../../view/words/visit_words";
+import type { ShelfPart, ShelfTab } from "../shelves/shelf.component";
 import { SHELF_TABS } from "../shelves/shelf_tabs";
 
 /** Returns the dressing room's tabs with each part a request keeps locked, with its notice, or the tabs as they stand where it keeps none. */

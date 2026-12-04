@@ -1,0 +1,57 @@
+<fz-dialog
+  [open]="open()"
+  [label]="title()"
+  [describedBy]="describedBy()"
+  backdrop="clear"
+  [closesOnBackdrop]="false"
+  (closed)="closed.emit()"
+>
+  <div class="place" [attr.data-side]="side()">
+    <div class="sheet">
+      <hgroup>
+        <p class="line" [id]="lineId">{{ line() }}</p>
+        <h2>{{ title() }}</h2>
+      </hgroup>
+
+      <!-- Hidden from a screen reader, which hears the title. -->
+      <div class="stars" aria-hidden="true">
+        @for (star of stars(); track $index) {
+          <fz-icon [name]="star.icon" [attr.data-lit]="star.lit" />
+        }
+      </div>
+
+      <app-wish-chips [wishes]="wishes()" [granted]="granted()" />
+
+      @if (hint(); as said) {
+        <p class="hint" [id]="hintId">{{ said }}</p>
+      }
+
+      @if (shownGift(); as given) {
+        <div class="gift" [id]="giftId">
+          <img class="picture" alt="" [src]="given.picture" />
+          <div class="gift-words">
+            <p class="gift-name">{{ given.label }}</p>
+            <p class="thanks">{{ given.thanks }}</p>
+          </div>
+          <img class="mark" alt="" [src]="given.mark" />
+        </div>
+      }
+
+      <!-- The page behind a modal is hidden from a screen reader. -->
+      <fz-announcer />
+
+      <div class="actions">
+        @for (button of buttons(); track button.action) {
+          <button
+            type="button"
+            class="fz-button"
+            [class.fz-button-secondary]="!button.main"
+            (click)="pressed.emit(button.action)"
+          >
+            {{ button.words }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+</fz-dialog>

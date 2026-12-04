@@ -7,15 +7,15 @@ import {
   signal,
   untracked,
 } from "@angular/core";
+import type { Judged, Wishes } from "../../rules/judge/judged";
+import type { VisitGift } from "../../rules/visits/visit_result";
+import type { ChipWish } from "../wishes/chip_wish";
+import type { CardButton } from "./card_button";
 import {
-  type CardButton,
   type ResultGift,
-  type SheetSide,
   VisitResultComponent,
-} from "@fz/dress-up/app/visit";
-import type { ChipWish } from "@fz/dress-up/app/wishes";
-import type { Judged, Wishes } from "@fz/dress-up/rules/wishes";
-import type { VisitGift } from "@fz/dress-up/rules/visits";
+} from "./visit_result.component";
+import type { SheetSide } from "./sheet";
 import { RoomSheetDirective } from "@fz/game-ui/play_room";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { NOW } from "@fz/game-ui/stopwatch";
@@ -58,7 +58,7 @@ interface ShownResult {
 }
 
 /**
- * Shows the sheet a visit's Done brings (`<fz-visit-result>`), rising as
+ * Shows the sheet a visit's Done brings (`<app-visit-result>`), rising as
  * Done's moment has its card rise: the visit's line over the title its
  * stars give, each star lit as its sound plays, its wishes as judged, and
  * the gift a first star weaves, once it is off the loom, drawn as its
@@ -75,7 +75,7 @@ interface ShownResult {
   imports: [RoomSheetDirective, VisitResultComponent],
   templateUrl: "./visit_result_sheet.component.html",
   styleUrl: "./visit_sheet.scss",
-  host: { "[style.--fz-gift-stitch]": "giftStitch()" },
+  host: { "[style.--gift-stitch]": "giftStitch()" },
 })
 export class VisitResultSheetComponent {
   private readonly game = inject(GameService);

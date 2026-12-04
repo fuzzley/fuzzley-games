@@ -3,13 +3,13 @@
 // JSON as the file writes it, and tagged by the reader with its kind.
 
 import { type NumberedLevel, levelsOf } from "@fz/core/levels";
-import type { Wishes } from "@fz/dress-up/rules/wishes";
 import type { BackdropId } from "../catalog/backdrops";
 import type { CutId } from "../catalog/cuts";
 import type { PatternId } from "../catalog/patterns";
 import type { RoomThingId } from "../catalog/room_things";
 import type { WornSlot } from "../catalog/slots";
 import type { ThingId } from "../catalog/wardrobe";
+import type { Wishes } from "../judge/judged";
 import type { LookWish, RoomWish, VisitWish } from "../judge/wishes";
 import type { Look } from "../look/look";
 

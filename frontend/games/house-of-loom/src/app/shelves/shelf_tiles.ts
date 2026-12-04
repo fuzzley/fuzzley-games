@@ -4,7 +4,6 @@
 // the 6 rooms of the house. A tile is worn where the look has it on, and
 // locked where the rules lock its tap. And the tap each tile plays.
 
-import type { NothingTile, ShelfTile, StyleMark } from "@fz/dress-up/app/shelf";
 import { BACKDROPS, BACKDROP_IDS } from "../../rules/catalog/backdrops";
 import {
   CHARGE_LEVELS,
@@ -27,6 +26,7 @@ import { type Tap, isLocked } from "../../rules/game/act";
 import type { Part } from "../../rules/game/game";
 import type { Look } from "../../rules/look/look";
 import type { TileTap } from "../../view/tiles/tile_pictures";
+import type { NothingTile, ShelfTile, StyleMark } from "./shelf.component";
 
 /** A tile of the dressing room's shelves: a tile of the wardrobe, which may be locked, or a dye, a charge or a room, by its kind and id. */
 export type TileId =

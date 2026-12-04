@@ -6,13 +6,13 @@
 // here too, so a look read back is written as the rules write it.
 
 import { isRecord } from "@fz/core/json";
-import { withDye } from "@fz/dress-up/rules/slots";
 import { isCharge } from "../catalog/charges";
 import { isCutId } from "../catalog/cuts";
 import { isDyeId } from "../catalog/dyes";
 import { isPatternId } from "../catalog/patterns";
 import type { WornSlot } from "../catalog/slots";
 import { WARDROBE, isThingId } from "../catalog/wardrobe";
+import { withDye } from "../slots/slots";
 import { SECOND_DYE } from "./fur";
 import {
   BARE,

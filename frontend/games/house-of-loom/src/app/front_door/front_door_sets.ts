@@ -2,9 +2,8 @@
 // house guests, each its name, the stars it has given of the most it can,
 // and each visit's number, its stars and whether it may be begun.
 
-import type { VisitSet } from "@fz/dress-up/app/visit";
-import { MOST_STARS } from "@fz/dress-up/rules/wishes";
 import type { Progress } from "../../rules/game/game";
+import { MOST_STARS } from "../../rules/judge/judged";
 import { GUESTS } from "../../rules/visits/guests";
 import { requestsIn } from "../../rules/visits/requests";
 import { REQUEST_SETS } from "../../rules/visits/sets";
@@ -15,6 +14,7 @@ import {
   starsOf,
 } from "../../rules/visits/visits";
 import { visitWord } from "../../view/words/visit_words";
+import type { VisitSet } from "../visit/visits_card.component";
 
 /** The name of the guests' row, under the sets of requests. */
 const GUESTS_NAME = "House guests";

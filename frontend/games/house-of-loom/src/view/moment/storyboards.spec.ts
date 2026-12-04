@@ -1,9 +1,4 @@
 import { itemAt } from "@fz/core/records";
-import {
-  type Judged,
-  NO_TURN,
-  type WishIndex,
-} from "@fz/dress-up/rules/wishes";
 import type { DyeId } from "../../rules/catalog/dyes";
 import { ROOMS, type RoomId } from "../../rules/catalog/rooms";
 import type { RoomThingId } from "../../rules/catalog/room_things";
@@ -11,6 +6,7 @@ import { SPOT_IDS, type SpotId } from "../../rules/catalog/spots";
 import type { ThingId } from "../../rules/catalog/wardrobe";
 import type { Change } from "../../rules/game/change";
 import type { Decor, Placed } from "../../rules/house/decor";
+import { type Judged, NO_TURN, type WishIndex } from "../../rules/judge/judged";
 import type { Worn } from "../../rules/look/look";
 import type { Visit } from "../../rules/visits/visit";
 import { designPart } from "../../testing/design_files";

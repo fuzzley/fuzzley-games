@@ -279,6 +279,6 @@ describe("FrontDoorComponent", () => {
     const kit = await TestBed.inject(ViewKitService).arrived;
     const palette = TestBed.inject(StagePaletteService).paletteOf(kit)();
     const teal = kit.threadOf(palette, palette.dyes.teal).stitch;
-    expect(host.style.getPropertyValue("--fz-card-stitch")).toBe(cssHex(teal));
+    expect(host.style.getPropertyValue("--card-stitch")).toBe(cssHex(teal));
   });
 });

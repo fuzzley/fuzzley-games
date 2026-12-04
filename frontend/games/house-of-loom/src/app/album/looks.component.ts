@@ -1,5 +1,4 @@
 import { Component, computed, inject, input, output } from "@angular/core";
-import { type AlbumLook, AlbumComponent } from "@fz/dress-up/app/album";
 import { ALBUM_MOST } from "../../rules/look/album";
 import type { Look } from "../../rules/look/look";
 import { lookWords } from "../../rules/look/look_words";
@@ -8,6 +7,7 @@ import { HouseArtService } from "../pictures/house_art.service";
 import { GameService } from "../play/game.service";
 import { StagePaletteService } from "../play/stage_palette.service";
 import { ViewKitService } from "../play/view_kit.service";
+import { type AlbumLook, AlbumComponent } from "./album.component";
 
 /** A picture of nothing, which a look kept shows while the view's parts, or the house's drawings a look in a room needs, load. */
 const NOTHING_SHOWN = `data:image/svg+xml,${encodeURIComponent(
@@ -21,7 +21,7 @@ interface Drawing {
 }
 
 /**
- * Shows Looks (decision 18), `<fz-album>` in the game's words, sewn in the
+ * Shows Looks (decision 18), `<app-album>` in the game's words, sewn in the
  * thread of the fuzzball's dye: "5 of 24 kept", Keep this look, which keeps
  * the look shown, and the looks kept, newest first, each a picture of the
  * fuzzball at rest as it was dressed (C15), which puts it on again and

@@ -8,9 +8,9 @@
 
 import { isRecord } from "@fz/core/json";
 import { isOneOf } from "@fz/core/records";
-import { STARS } from "@fz/dress-up/rules/wishes";
 import type { Home, InPlay, Progress } from "../game/game";
 import { readHouse } from "../house/saved_house";
+import { STARS } from "../judge/judged";
 import { readLook } from "../look/saved_look";
 import { type Gift, keyOf } from "./visit";
 import { VISITS, isVisitKey, isVisitOpen, starsOf, visitEntry } from "./visits";

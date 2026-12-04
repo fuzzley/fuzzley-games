@@ -1,8 +1,8 @@
 import { Component, input, output } from "@angular/core";
 import { HelpDialogComponent } from "@fz/game-ui/help_dialog";
-import type { StyleMark } from "@fz/dress-up/app/shelf";
 import { IconComponent } from "@fz/ui/icon";
 import { STYLE_IDS } from "../../rules/catalog/styles";
+import type { StyleMark } from "../shelves/shelf.component";
 import { styleMarkOf } from "../shelves/shelf_tiles";
 
 /** Each of the 8 styles as How to play lists it: its mark, as a tile shows it, beside its word. */

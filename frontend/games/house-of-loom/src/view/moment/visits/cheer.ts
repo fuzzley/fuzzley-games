@@ -9,7 +9,7 @@
 import { valueAt } from "@fz/core/keyframes";
 import { lerp } from "@fz/core/math";
 import { itemAt } from "@fz/core/records";
-import type { Judged } from "@fz/dress-up/rules/wishes";
+import type { Judged } from "../../../rules/judge/judged";
 import type { SoundName } from "../../sounds/sounds";
 import { eased, hopArc } from "../easing";
 import type { FeelTuning } from "../feel";

@@ -14,7 +14,6 @@
 // leaves the house card lets go of the gift Liana told of there.
 
 import { type UndoSteps, withStep } from "@fz/core/undo";
-import { NO_TURN, type WishTurn } from "@fz/dress-up/rules/wishes";
 import { isBackdropId } from "../catalog/backdrops";
 import type { Charge } from "../catalog/charges";
 import type { CutId } from "../catalog/cuts";
@@ -33,6 +32,7 @@ import { restartRoom } from "../house/restart";
 import { roomStoodIn } from "../house/room_backdrop";
 import { surpriseRoom } from "../house/surprise";
 import { undoRoom } from "../house/undo";
+import { NO_TURN, type WishTurn } from "../judge/judged";
 import { standOn } from "../look/backdrop";
 import {
   chargeFur,

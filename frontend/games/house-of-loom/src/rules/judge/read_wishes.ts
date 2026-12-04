@@ -4,7 +4,6 @@
 
 import { isCount, isListOf, isRecord, listOf, unknownKey } from "@fz/core/json";
 import { isOneOf, itemAt } from "@fz/core/records";
-import type { Wishes } from "@fz/dress-up/rules/wishes";
 import { isCharge } from "../catalog/charges";
 import { isDyeId } from "../catalog/dyes";
 import { isPatternId } from "../catalog/patterns";
@@ -13,6 +12,7 @@ import { isWornSlot } from "../catalog/slots";
 import { isSpotId } from "../catalog/spots";
 import { isStyleId } from "../catalog/styles";
 import { isThingId } from "../catalog/wardrobe";
+import type { Wishes } from "./judged";
 import {
   LOOK_WISH_KINDS,
   type LookWish,

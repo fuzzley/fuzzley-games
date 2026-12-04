@@ -2,11 +2,11 @@
 // drawTile() draws it: a room thing, on its plate, in the dye the room
 // shows it in where it is in its spot, or else its own.
 
-import { dyeShown } from "@fz/dress-up/rules/slots";
 import type { Painting } from "@fz/phaser/shapes";
 import type { DyeId } from "../../rules/catalog/dyes";
 import { ROOM_THINGS, type RoomThingId } from "../../rules/catalog/room_things";
 import type { Decor } from "../../rules/house/decor";
+import { dyeShown } from "../../rules/slots/slots";
 import type { ArtPalette } from "../art/art_palette";
 import { platedPicture } from "../art/plates";
 import type { RoomArt } from "../stage/stage_drawing";

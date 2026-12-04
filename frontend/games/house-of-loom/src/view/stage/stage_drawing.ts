@@ -8,13 +8,13 @@
 // as a tile of the house card. A room's things are drawn from ROOM_ART
 // handed in, so the room's module is loaded only where a room shows.
 
-import { dyeOf } from "@fz/dress-up/rules/slots";
 import type { RoomThingId } from "../../rules/catalog/room_things";
 import type { WornSlot } from "../../rules/catalog/slots";
 import { SPOT_IDS } from "../../rules/catalog/spots";
 import { WARDROBE } from "../../rules/catalog/wardrobe";
 import type { Decor } from "../../rules/house/decor";
 import type { Look, Worn } from "../../rules/look/look";
+import { dyeOf } from "../../rules/slots/slots";
 import type { ArtPalette, DyeInks } from "../art/art_palette";
 import { backdropBehind } from "../art/backdrops";
 import { RADIUS } from "../art/doll";

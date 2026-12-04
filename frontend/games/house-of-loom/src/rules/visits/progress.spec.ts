@@ -1,6 +1,6 @@
 import { itemAt } from "@fz/core/records";
-import { judged } from "@fz/dress-up/rules/wishes";
 import type { Progress } from "../game/game";
+import { judged } from "../judge/judged";
 import { GUESTS } from "./guests";
 import { NO_PROGRESS, cardLeft, starsEarned, withJudged } from "./progress";
 import { REQUESTS } from "./requests";

@@ -2,12 +2,12 @@
 // a visit is in play or was: the wishes the tap granted and broke, as the
 // chips show them, and a visit the player ended by leaving it.
 
-import { wishTurnWords } from "@fz/dress-up/app/wishes";
 import { visiting } from "../../rules/game/act_visits";
 import type { Change } from "../../rules/game/change";
 import type { Game } from "../../rules/game/game";
 import { visitInPlay } from "../../rules/visits/visits";
 import { endedWords } from "../../view/words/visit_words";
+import { wishTurnWords } from "../wishes/chip_wish";
 
 /** Returns what is said of a visit ended by a tap, which it was in play before and isn't after: "Request 2 ended.", or nothing. */
 function endedBy(was: Game, is: Game): string {

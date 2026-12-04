@@ -7,12 +7,9 @@ import {
   signal,
   untracked,
 } from "@angular/core";
-import type { Wishes } from "@fz/dress-up/rules/wishes";
-import {
-  type SheetSide,
-  VisitArrivalComponent,
-  type VisitPicture,
-} from "@fz/dress-up/app/visit";
+import type { Wishes } from "../../rules/judge/judged";
+import type { SheetSide, VisitPicture } from "./sheet";
+import { VisitArrivalComponent } from "./visit_arrival.component";
 import { RoomSheetDirective } from "@fz/game-ui/play_room";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { NOW } from "@fz/game-ui/stopwatch";
@@ -47,7 +44,7 @@ interface ShownArrival extends VisitTold {
 const NONE_GRANTED: Wishes<boolean> = [false, false, false];
 
 /**
- * Shows the sheet a visit arrives with (`<fz-visit-arrival>`), rising from
+ * Shows the sheet a visit arrives with (`<app-visit-arrival>`), rising from
  * the foot of the window as its moment on the stage has it rise, sewn in
  * the thread of the fuzzball's fur: the line over its name, what it says
  * beside the photo it brings, its wishes as the look grants them, what it

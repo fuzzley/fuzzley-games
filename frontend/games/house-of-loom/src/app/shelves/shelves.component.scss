@@ -12,23 +12,23 @@
 // Each tile and the open tab and part stand on a padded edge (C17), and a
 // tab's word fits its tab, 7 to the shelves' width, as the design's desk
 // sets it smaller.
-fz-shelf {
-  --fz-shelf-shadow: #{padded-shadow()};
-  --fz-shelf-word-size: clamp(8px, 3.1cqi, var(--fz-font-xs));
+app-shelf {
+  --shelf-shadow: #{padded-shadow()};
+  --shelf-word-size: clamp(8px, 3.1cqi, var(--fz-font-xs));
 
   height: 100%;
 
   // A room's tabs' words a little smaller still, so the longest,
   // Furniture, fits its tab whole, as the design's rooms show it.
   &.room-tabs {
-    --fz-shelf-word-size: clamp(8px, 2.8cqi, var(--fz-font-xs));
+    --shelf-word-size: clamp(8px, 2.8cqi, var(--fz-font-xs));
   }
 }
 
 // The row over a part of its own stands where a tab's parts would, as
 // tall, and as far over the tiles, so the tiles stand in one place
 // whichever tab is open: a finger's tap, and the 3px of border and padding
-// round <fz-shelf>'s parts each side.
+// round <app-shelf>'s parts each side.
 .title {
   display: flex;
   gap: var(--fz-space-2);
@@ -36,7 +36,7 @@ fz-shelf {
   justify-content: space-between;
   box-sizing: border-box;
   min-height: calc(var(--fz-tap-target) + 6px);
-  margin-bottom: var(--fz-shelf-gap, var(--fz-space-2));
+  margin-bottom: var(--shelf-gap, var(--fz-space-2));
 }
 
 .title-words {

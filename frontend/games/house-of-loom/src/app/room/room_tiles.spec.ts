@@ -1,9 +1,9 @@
-import type { ShelfTile, ThingTile } from "@fz/dress-up/app/shelf";
 import {
   ROOM_THING_IDS,
   type RoomThingId,
 } from "../../rules/catalog/room_things";
 import { decorOf } from "../../testing/rooms";
+import type { ShelfTile, ThingTile } from "../shelves/shelf.component";
 import { roomTileTap, roomTilesOf } from "./room_tiles";
 
 /** A room with a braided rug, its corner bare. */

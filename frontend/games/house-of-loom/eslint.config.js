@@ -45,14 +45,12 @@ export default defineConfig(
   scripts({
     files: ["tools/**/*.mjs", "eslint.config.js", "stylelint.config.js"],
   }),
-  // Each layer imports only the layers below it, and @fz/dress-up's entries
-  // of its own layer and those below, and the rules and the view read only
-  // what they are handed. The view needs no `viewAllows`, its fuzzball's
-  // eyes being the design's own. Nothing here is certified in one engine and
-  // replayed in another, so the rules may use ordinary arithmetic: `exact` is
-  // off.
+  // Each layer imports only the layers below it, and the rules and the view
+  // read only what they are handed. The view needs no `viewAllows`, its
+  // fuzzball's eyes being the design's own. Nothing here is certified in one
+  // engine and replayed in another, so the rules may use ordinary
+  // arithmetic: `exact` is off.
   phaserGameLayers({
-    layered: ["@fz/dress-up"],
     heldAsRules: { root: import.meta.dirname, files: HELD_AS_RULES },
   }),
   // The specs' helpers take Angular by type alone, so they declare nothing

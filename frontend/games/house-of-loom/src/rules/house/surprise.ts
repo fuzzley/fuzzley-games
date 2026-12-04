@@ -1,9 +1,9 @@
 // Surprise me in a room: every spot rolled from the room things a player
-// owns, by a random the game hands in, as @fz/dress-up's `rollSlots()`
-// rolls them: the walls and the floor always, each other spot by a share,
-// each thing in its own dye or, by a share, one drawn from the 12.
+// owns, by a random the game hands in, as `rollSlots()` in
+// `rules/slots/rolls.ts` rolls them: the walls and the floor always,
+// each other spot by a share, each thing in its own dye or, by a share,
+// one drawn from the 12.
 
-import { rollSlots } from "@fz/dress-up/rules/surprise";
 import { DYE_IDS } from "../catalog/dyes";
 import {
   ROOM_THINGS,
@@ -11,6 +11,7 @@ import {
   type RoomThingId,
 } from "../catalog/room_things";
 import { SPOT_IDS, SPOT_RULES } from "../catalog/spots";
+import { rollSlots } from "../slots/rolls";
 import type { Decor } from "./decor";
 import type { Redecorated } from "./redecorated";
 

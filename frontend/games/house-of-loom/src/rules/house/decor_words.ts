@@ -1,11 +1,11 @@
 // A room in words, for a screen reader: what a spot holds, as its button's
 // name, and what the whole room holds, as its picture's alt text.
 
-import { dyeOf } from "@fz/dress-up/rules/slots";
 import { DYE_NAMES } from "../catalog/dyes";
 import { ROOMS, type RoomId } from "../catalog/rooms";
 import { ROOM_THINGS } from "../catalog/room_things";
 import { SPOT_IDS, SPOT_NAMES, type SpotId } from "../catalog/spots";
+import { dyeOf } from "../slots/slots";
 import type { Decor } from "./decor";
 
 /**

@@ -1,6 +1,6 @@
-import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import type { Change } from "../../rules/game/change";
 import { NEW_HOUSE } from "../../rules/house/new_house";
+import { NO_TURN } from "../../rules/judge/judged";
 import { lookOf } from "../../testing/looks";
 import { tapOn } from "../../testing/taps";
 import type { Showing, StageAtTap } from "./build";

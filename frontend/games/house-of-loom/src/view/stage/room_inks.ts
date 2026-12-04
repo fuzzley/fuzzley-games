@@ -6,13 +6,13 @@
 // and the color of what flies from a thing as it answers a tap, as the
 // sketch's flying() draws it.
 
-import { dyeOf } from "@fz/dress-up/rules/slots";
 import {
   type AnswerEffect,
   ROOM_THINGS,
 } from "../../rules/catalog/room_things";
 import type { SpotId } from "../../rules/catalog/spots";
 import type { Decor, Placed } from "../../rules/house/decor";
+import { dyeOf } from "../../rules/slots/slots";
 import type { ArtPalette, DyeInks } from "../art/art_palette";
 import { type Surface, surfaceBehind } from "../colors/deepen";
 

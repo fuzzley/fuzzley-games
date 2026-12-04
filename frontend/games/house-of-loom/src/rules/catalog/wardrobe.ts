@@ -2,7 +2,7 @@
 // is listed with. A thing's drawing is the view's.
 
 import { isOneOf } from "@fz/core/records";
-import type { ThingOf } from "@fz/dress-up/rules/slots";
+import type { ThingOf } from "../slots/slots";
 import { BACKDROP_IDS, type BackdropId } from "./backdrops";
 import { CUT_IDS, type CutId } from "./cuts";
 import type { DyeId } from "./dyes";

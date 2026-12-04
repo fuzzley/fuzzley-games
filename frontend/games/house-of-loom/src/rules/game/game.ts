@@ -5,11 +5,11 @@
 // new one.
 
 import type { UndoSteps } from "@fz/core/undo";
-import type { Stars } from "@fz/dress-up/rules/wishes";
 import type { RoomId } from "../catalog/rooms";
 import { SLOT_IDS, type SlotId } from "../catalog/slots";
 import type { SpotId } from "../catalog/spots";
 import type { Decor, House } from "../house/decor";
+import type { Stars } from "../judge/judged";
 import type { Look } from "../look/look";
 import { type Gift, type VisitKey, kindOfKey } from "../visits/visit";
 

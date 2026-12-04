@@ -1,5 +1,5 @@
-import type { Wishes } from "@fz/dress-up/rules/wishes";
 import { type ShortLook, lookOf } from "../../testing/looks";
+import type { Wishes } from "./judged";
 import { thingsWorn } from "./look_things";
 import {
   type Visitor,

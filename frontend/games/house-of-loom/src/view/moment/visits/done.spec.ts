@@ -1,4 +1,4 @@
-import type { Judged } from "@fz/dress-up/rules/wishes";
+import type { Judged } from "../../../rules/judge/judged";
 import { designPart } from "../../../testing/design_files";
 import { tapOn } from "../../../testing/taps";
 import { BEACH_DAY } from "../../../testing/visits";

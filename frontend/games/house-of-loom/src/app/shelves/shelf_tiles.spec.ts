@@ -1,9 +1,9 @@
-import type { ShelfTile } from "@fz/dress-up/app/shelf";
 import { START } from "../../rules/catalog/start";
 import type { WardrobeId } from "../../rules/catalog/wardrobe";
 import { PARTS, type Part } from "../../rules/game/game";
 import type { Look } from "../../rules/look/look";
 import { lookOf } from "../../testing/looks";
+import type { ShelfTile } from "./shelf.component";
 import { type ShelfOf, type TileId, tapOf, tilesOf } from "./shelf_tiles";
 
 /** What a game owns as it starts. */

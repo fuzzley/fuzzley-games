@@ -188,8 +188,8 @@ describe("AppComponent", () => {
     await settle();
 
     expect({
-      granted: host.style.getPropertyValue("--fz-wish-granted"),
-      onGranted: host.style.getPropertyValue("--fz-wish-on-granted"),
+      granted: host.style.getPropertyValue("--wish-granted"),
+      onGranted: host.style.getPropertyValue("--wish-on-granted"),
     }).toEqual(TestBed.inject(StagePaletteService).wish());
   });
 

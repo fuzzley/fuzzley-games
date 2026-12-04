@@ -11,8 +11,6 @@
 
 import { createXorshift, drawFrom } from "@fz/core/random";
 import { itemAt } from "@fz/core/records";
-import { clearSlot, dyeOf } from "@fz/dress-up/rules/slots";
-import { MOST_STARS, type Wishes } from "@fz/dress-up/rules/wishes";
 import type { BackdropId } from "../rules/catalog/backdrops";
 import { CHARGE_LEVELS } from "../rules/catalog/charges";
 import type { CutId } from "../rules/catalog/cuts";
@@ -39,6 +37,7 @@ import type { Progress } from "../rules/game/game";
 import type { Decor, Placed } from "../rules/house/decor";
 import { surpriseRoom } from "../rules/house/surprise";
 import { judgeLook, judgeRoom } from "../rules/judge/judge";
+import { MOST_STARS, type Wishes } from "../rules/judge/judged";
 import {
   type ThingShown,
   dyesShown,
@@ -63,6 +62,7 @@ import {
 import type { LookWish, RoomWish, VisitWish } from "../rules/judge/wishes";
 import { CLING_SPOTS, type Look, type Worn } from "../rules/look/look";
 import { ownedByKind, surpriseLook } from "../rules/look/surprise";
+import { clearSlot, dyeOf } from "../rules/slots/slots";
 import { ownedRoomThings, ownedTiles } from "../rules/visits/gifts";
 import { GUESTS } from "../rules/visits/guests";
 import { NO_KEEPS, REQUESTS } from "../rules/visits/requests";

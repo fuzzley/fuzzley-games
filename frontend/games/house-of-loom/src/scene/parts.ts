@@ -9,7 +9,6 @@
 // its layer's scale, and laid each frame from the moment's records.
 
 import { itemAt } from "@fz/core/records";
-import { dyeOf } from "@fz/dress-up/rules/slots";
 import type { GameObjects, Scene } from "phaser";
 import type { BackdropId } from "../rules/catalog/backdrops";
 import type { RoomId } from "../rules/catalog/rooms";
@@ -23,6 +22,7 @@ import {
   type Worn,
   isClung,
 } from "../rules/look/look";
+import { dyeOf } from "../rules/slots/slots";
 import type { ArtPalette } from "../view/art/art_palette";
 import { backdropBehind } from "../view/art/backdrops";
 import type { ThingDrawing } from "../view/art/drawing";

@@ -1,11 +1,11 @@
 import { isRecord } from "@fz/core/json";
-import type { Stars } from "@fz/dress-up/rules/wishes";
 import {
   designCall,
   designExport,
   isFunction,
 } from "../../testing/design_files";
 import type { Progress } from "../game/game";
+import type { Stars } from "../judge/judged";
 import { LIANA_SAYS, lianaSays } from "./liana_says";
 import { type Gift, keyOf } from "./visit";
 import { VISITS } from "./visits";

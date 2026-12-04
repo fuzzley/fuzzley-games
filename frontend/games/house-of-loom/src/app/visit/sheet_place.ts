@@ -3,10 +3,10 @@
 // waits there; and where on the page, as its layout leaves the stage in
 // view.
 
-import type { SheetSide } from "@fz/dress-up/app/visit";
 import { playsIn } from "../../rules/game/act_visits";
 import type { Game } from "../../rules/game/game";
 import { type Visit, keyOf } from "../../rules/visits/visit";
+import type { SheetSide } from "./sheet";
 
 /** Returns whether a visit's sheets may show: it is the one in play, and the player is where it is played. */
 export function shownHere(game: Game, visit: Visit): boolean {

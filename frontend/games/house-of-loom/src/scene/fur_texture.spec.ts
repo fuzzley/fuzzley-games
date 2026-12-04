@@ -1,9 +1,9 @@
 import { itemAt } from "@fz/core/records";
-import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { canvasTexture } from "@fz/phaser/testing";
 import { CUT_IDS } from "../rules/catalog/cuts";
 import { DYE_IDS } from "../rules/catalog/dyes";
 import { PATTERN_IDS } from "../rules/catalog/patterns";
+import { NO_TURN } from "../rules/judge/judged";
 import { BARE } from "../rules/look/look";
 import { designPalette } from "../testing/design_palette";
 import {

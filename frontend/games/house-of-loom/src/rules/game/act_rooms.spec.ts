@@ -1,5 +1,4 @@
 import { stepsOf, withStep } from "@fz/core/undo";
-import { NO_TURN, type WishTurn } from "@fz/dress-up/rules/wishes";
 import { lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import type { RoomId } from "../catalog/rooms";
@@ -9,6 +8,7 @@ import { WARDROBE_IDS } from "../catalog/wardrobe";
 import type { Decor, House } from "../house/decor";
 import { NEW_HOUSE } from "../house/new_house";
 import { surpriseRoom } from "../house/surprise";
+import { NO_TURN, type WishTurn } from "../judge/judged";
 import { type Tap, type TapRules, act, gameBegun } from "./act";
 import { type Game, type Place, UNDO_DEPTH } from "./game";
 

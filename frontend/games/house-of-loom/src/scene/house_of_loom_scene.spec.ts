@@ -1,4 +1,4 @@
-import { NO_TURN } from "@fz/dress-up/rules/wishes";
+import { NO_TURN } from "../rules/judge/judged";
 import { momentFrom, playTo, startStage } from "../testing/scene_shell";
 import {
   effectsAtRest,

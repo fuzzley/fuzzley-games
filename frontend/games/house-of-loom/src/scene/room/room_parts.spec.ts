@@ -1,4 +1,3 @@
-import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { paintCommands } from "@fz/phaser/paint";
 import type { PaintCommand } from "@fz/phaser/shapes";
 import { canvasTexture } from "@fz/phaser/testing";
@@ -7,6 +6,7 @@ import type { DyeId } from "../../rules/catalog/dyes";
 import { ROOM_THINGS } from "../../rules/catalog/room_things";
 import { SPOT_IDS } from "../../rules/catalog/spots";
 import type { Decor } from "../../rules/house/decor";
+import { NO_TURN } from "../../rules/judge/judged";
 import { BARE } from "../../rules/look/look";
 import { designPalette } from "../../testing/design_palette";
 import { imagesShown } from "../../testing/images_shown";

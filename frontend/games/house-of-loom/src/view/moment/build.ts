@@ -7,9 +7,9 @@
 
 import { byStart, valueAt } from "@fz/core/keyframes";
 import { itemAt } from "@fz/core/records";
-import type { Judged } from "@fz/dress-up/rules/wishes";
 import { WORN_SLOTS, type WornSlot } from "../../rules/catalog/slots";
 import { SPOT_IDS, type SpotId } from "../../rules/catalog/spots";
+import type { Judged } from "../../rules/judge/judged";
 import type { Worn, Look } from "../../rules/look/look";
 import type { Face } from "../art/faces";
 import type { SoundName } from "../sounds/sounds";

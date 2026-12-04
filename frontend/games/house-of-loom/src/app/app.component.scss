@@ -36,10 +36,10 @@ $narrow: $least-shelves + 2 * 4px;
 // How tall the shelves are over their tiles and their arrows on a screen
 // held upright: the tabs, a row of parts, 2 rows of swatches, and the
 // arrows and dots under the tiles, with the gaps between, as
-// --fz-shelf-gap sets them; and a line for the dye's name over the
+// --shelf-gap sets them; and a line for the dye's name over the
 // swatches where the room is too narrow to stand it beside them
 // (--name-over).
-$shelves-over: calc(235px + 3 * var(--fz-shelf-gap) + var(--name-over, 0px));
+$shelves-over: calc(235px + 3 * var(--shelf-gap) + var(--name-over, 0px));
 
 // A tile's side on a screen held upright: 4 across the shelves' width, and
 // 100px at the most, as the shelves lay them.
@@ -104,7 +104,7 @@ $short-side: 480px;
 .room {
   @include felt-cloth;
 
-  --fz-shelf-gap: var(--fz-space-2);
+  --shelf-gap: var(--fz-space-2);
 
   display: grid;
   box-sizing: border-box;
@@ -157,7 +157,7 @@ $short-side: 480px;
 // stage its least.
 @container stage (orientation: portrait) and (height < #{$panel-over}) {
   .room {
-    --fz-shelf-gap: var(--fz-space-1);
+    --shelf-gap: var(--fz-space-1);
 
     padding-block: var(--fz-space-1);
     gap: var(--fz-space-1) var(--fz-space-2);
@@ -187,7 +187,7 @@ $short-side: 480px;
 
 @container stage (orientation: landscape) and (height < #{$short-side}) {
   .room {
-    --fz-shelf-gap: var(--fz-space-1);
+    --shelf-gap: var(--fz-space-1);
 
     padding: var(--fz-space-1);
     gap: var(--fz-space-2);

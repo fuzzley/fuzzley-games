@@ -4,14 +4,14 @@
 // they stand, and what it keeps; all but its wishes' standing as the sheet
 // it arrives with says them too.
 
-import type { ChipWish } from "@fz/dress-up/app/wishes";
-import type { Wishes } from "@fz/dress-up/rules/wishes";
 import { playsIn, visiting } from "../../rules/game/act_visits";
 import type { Game } from "../../rules/game/game";
 import { placeShown } from "../../rules/game/places";
+import type { Wishes } from "../../rules/judge/judged";
 import { keepsOf } from "../../rules/visits/requests";
 import type { Visit } from "../../rules/visits/visit";
 import { keptWords, visitLine } from "../../view/words/visit_words";
+import type { ChipWish } from "../wishes/chip_wish";
 
 /** Describes what the top panel and the sheet a visit arrives with both say of it: "Request 2" over its name, what it says, its wishes, and what it keeps, or null where it keeps nothing. */
 export interface VisitTold {

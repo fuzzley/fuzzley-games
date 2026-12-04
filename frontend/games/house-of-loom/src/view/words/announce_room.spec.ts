@@ -1,5 +1,5 @@
-import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import type { Away, Place } from "../../rules/game/game";
+import { NO_TURN } from "../../rules/judge/judged";
 import { answerOf } from "../../testing/rooms";
 import { roomAnnouncement } from "./announce_room";
 

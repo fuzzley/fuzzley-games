@@ -1,7 +1,7 @@
-import type { Wishes } from "@fz/dress-up/rules/wishes";
 import { lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import { judgeLook, judgeRoom, lookTurn, roomTurn } from "./judge";
+import type { Wishes } from "./judged";
 import { visitorOf } from "./look_wishes";
 import type { LookWish, RoomWish, VisitWish } from "./wishes";
 

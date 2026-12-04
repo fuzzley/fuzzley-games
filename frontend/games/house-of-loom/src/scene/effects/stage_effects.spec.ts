@@ -1,5 +1,5 @@
-import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import type { GameObjects } from "phaser";
+import { NO_TURN } from "../../rules/judge/judged";
 import { imagesShown } from "../../testing/images_shown";
 import {
   type Stage,

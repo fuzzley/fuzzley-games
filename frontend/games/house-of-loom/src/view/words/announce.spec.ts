@@ -1,7 +1,7 @@
-import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import type { ThingId } from "../../rules/catalog/wardrobe";
 import type { Change } from "../../rules/game/change";
 import { NEW_HOUSE } from "../../rules/house/new_house";
+import { NO_TURN } from "../../rules/judge/judged";
 import type { Clung } from "../../rules/look/look";
 import { lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";

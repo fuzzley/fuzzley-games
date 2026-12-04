@@ -1,6 +1,5 @@
 import { TestBed } from "@angular/core/testing";
 import { createRandom } from "@fz/core/random";
-import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { NOW } from "@fz/game-ui/stopwatch";
 import { AnnouncerService } from "@fz/ui/announcer";
@@ -10,6 +9,7 @@ import type { Game } from "../../rules/game/game";
 import { tapRulesOf } from "../../rules/game/tap_rules";
 import { GUEST_ROOM } from "../../rules/house/guest_room";
 import { NEW_HOUSE } from "../../rules/house/new_house";
+import { NO_TURN } from "../../rules/judge/judged";
 import { BARE } from "../../rules/look/look";
 import { type ShortLook, lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";

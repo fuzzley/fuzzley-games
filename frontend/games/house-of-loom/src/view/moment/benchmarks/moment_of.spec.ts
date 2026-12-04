@@ -1,8 +1,8 @@
 import { SIM_TIMEOUT_MS, described } from "@fz/core/testing";
-import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { ROOMS } from "../../../rules/catalog/rooms";
 import { ROOM_THINGS } from "../../../rules/catalog/room_things";
 import type { Change } from "../../../rules/game/change";
+import { NO_TURN } from "../../../rules/judge/judged";
 import { type ShortLook, lookOf } from "../../../testing/looks";
 import { type ShortDecor, decorOf } from "../../../testing/rooms";
 import { tapIn, tapOn } from "../../../testing/taps";

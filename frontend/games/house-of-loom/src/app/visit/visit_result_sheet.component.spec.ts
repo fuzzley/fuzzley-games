@@ -1,5 +1,4 @@
 import { TestBed } from "@angular/core/testing";
-import type { Stars } from "@fz/dress-up/rules/wishes";
 import { NOW } from "@fz/game-ui/stopwatch";
 import { cssHex } from "@fz/phaser/color";
 import { paintRoles } from "@fz/style/testing";
@@ -12,6 +11,7 @@ import { ROOMS } from "../../rules/catalog/rooms";
 import type { ThingId } from "../../rules/catalog/wardrobe";
 import { GUEST_ROOM } from "../../rules/house/guest_room";
 import { NEW_HOUSE } from "../../rules/house/new_house";
+import type { Stars } from "../../rules/judge/judged";
 import { BARE } from "../../rules/look/look";
 import { type VisitKey, keyOf } from "../../rules/visits/visit";
 import { GUESTS } from "../../rules/visits/guests";
@@ -343,7 +343,7 @@ describe("VisitResultSheetComponent", () => {
     const kit = await TestBed.inject(ViewKitService).arrived;
     const palette = TestBed.inject(StagePaletteService).paletteOf(kit)();
     const berry = kit.HOUSE_CARD.thread(palette).stitch;
-    expect(host.style.getPropertyValue("--fz-gift-stitch")).toBe(cssHex(berry));
+    expect(host.style.getPropertyValue("--gift-stitch")).toBe(cssHex(berry));
   });
 
   it("drops the result as a visit is begun, even the same one again", async () => {

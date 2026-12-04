@@ -7,7 +7,7 @@ import { ROOM_THINGS } from "../../rules/catalog/room_things";
 import type { SpotId } from "../../rules/catalog/spots";
 import { styleWords } from "../../rules/catalog/styles";
 import type { Decor } from "../../rules/house/decor";
-import { dyeOf } from "@fz/dress-up/rules/slots";
+import { dyeOf } from "../../rules/slots/slots";
 import { type ShelfWords, dyeing } from "../shelves/shelf_words";
 import { ROOM_TABS } from "./room_tabs";
 

@@ -4,9 +4,9 @@
 // and as many rows of those tiles as fit, up to 4: 4 by 1 on the design's
 // phone, 3 by 4 at its desk.
 
-import type { PageRoom } from "@fz/dress-up/view/pages";
+import type { PageRoom } from "../../view/tiles/pages";
 
-/** The gap between 2 tiles, in CSS px, as `<fz-shelf>` lays them out (`--fz-space-2`). */
+/** The gap between 2 tiles, in CSS px, as `<app-shelf>` lays them out (`--fz-space-2`). */
 export const TILE_GAP = 8;
 
 /** The most a tile is across, in CSS px, as the design's desk has them. */

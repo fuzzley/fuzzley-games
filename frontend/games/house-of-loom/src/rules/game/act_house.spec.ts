@@ -1,9 +1,9 @@
 import { stepsOf, withStep } from "@fz/core/undo";
-import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { lookOf } from "../../testing/looks";
 import { ROOM_THING_IDS } from "../catalog/room_things";
 import { WARDROBE_IDS } from "../catalog/wardrobe";
 import { NEW_HOUSE } from "../house/new_house";
+import { NO_TURN } from "../judge/judged";
 import { BARE } from "../look/look";
 import { type TapRules, act, gameBegun } from "./act";
 import {

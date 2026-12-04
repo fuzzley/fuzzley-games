@@ -3,12 +3,12 @@
 // owned in, as Surprise me in the dressing room draws from them. It is
 // worked out from the progress, never kept.
 
-import { ownedOf } from "@fz/dress-up/rules/owned";
 import type { RoomThingId } from "../catalog/room_things";
 import { START } from "../catalog/start";
 import type { WardrobeId } from "../catalog/wardrobe";
 import type { Progress } from "../game/game";
 import { GUESTS } from "./guests";
+import { ownedOf } from "./owned";
 import { REQUESTS } from "./requests";
 import type { RequestVisit } from "./visit";
 import { starsOf } from "./visits";

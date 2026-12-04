@@ -1,13 +1,13 @@
 import { createRandom } from "@fz/core/random";
 import { recordOf } from "@fz/core/records";
 import { stepsOf, withStep } from "@fz/core/undo";
-import { NO_TURN, type WishTurn } from "@fz/dress-up/rules/wishes";
 import { type ShortLook, lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import { ROOM_IDS } from "../catalog/rooms";
 import { ROOM_THING_IDS } from "../catalog/room_things";
 import { START } from "../catalog/start";
 import { WARDROBE_IDS, type WardrobeId } from "../catalog/wardrobe";
+import { NO_TURN, type WishTurn } from "../judge/judged";
 import { BARE, type Look } from "../look/look";
 import { ownedByKind, surpriseLook } from "../look/surprise";
 import type { Kept } from "../visits/visit";

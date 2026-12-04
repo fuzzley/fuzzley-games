@@ -1,12 +1,12 @@
 import { isListOf, isRecord, listOf } from "@fz/core/json";
 import { createRandom } from "@fz/core/random";
 import { isOneOf, itemAt } from "@fz/core/records";
-import { ownedOf } from "@fz/dress-up/rules/owned";
 import { designCall, designExport } from "../../testing/design_files";
 import { lookOf } from "../../testing/looks";
 import { WORN_SLOTS } from "../catalog/slots";
 import { START } from "../catalog/start";
 import { type WardrobeId, isWardrobeId } from "../catalog/wardrobe";
+import { ownedOf } from "../visits/owned";
 import type { Kept } from "../visits/visit";
 import { BARE, type Look } from "./look";
 import { readLook } from "./saved_look";

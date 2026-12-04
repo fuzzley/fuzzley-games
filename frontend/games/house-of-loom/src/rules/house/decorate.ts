@@ -2,16 +2,10 @@
 // spot in place of what the spot held, or taken out where the spot holds
 // it, a spot emptied by Nothing, a swatch's dye on the open spot's thing,
 // and a thing tapped in the room answering, a lamp's light turned on or off
-// and kept so. Each but a thing's answer is @fz/dress-up's rule over the
-// house's catalog, under spot rules that never leave the walls or the
+// and kept so. Each but a thing's answer is a rule of `rules/slots/` over
+// the house's catalog, under spot rules that never leave the walls or the
 // floor bare.
 
-import {
-  type SlotChanged,
-  clearSlot,
-  dyeSlot,
-  tapThing,
-} from "@fz/dress-up/rules/slots";
 import type { DyeId } from "../catalog/dyes";
 import {
   ROOM_THINGS,
@@ -19,6 +13,7 @@ import {
   type RoomThingId,
 } from "../catalog/room_things";
 import { SPOT_RULES, type SpotId } from "../catalog/spots";
+import { type SlotChanged, clearSlot, dyeSlot, tapThing } from "../slots/slots";
 import type { Decor, Placed } from "./decor";
 import type { Answering, Redecorated } from "./redecorated";
 

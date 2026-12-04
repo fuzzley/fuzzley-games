@@ -1,4 +1,4 @@
-import type { Judged } from "@fz/dress-up/rules/wishes";
+import type { Judged } from "../../../rules/judge/judged";
 import { designPart, designText } from "../../../testing/design_files";
 import { lookOf } from "../../../testing/looks";
 import { MomentDraft, stillMoment } from "../build";

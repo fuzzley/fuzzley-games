@@ -1,7 +1,7 @@
-import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { ROOMS } from "../../../rules/catalog/rooms";
 import { SPOT_IDS } from "../../../rules/catalog/spots";
 import type { Change } from "../../../rules/game/change";
+import { NO_TURN } from "../../../rules/judge/judged";
 import {
   ANSWERING_THINGS,
   type ShortDecor,

@@ -2,11 +2,10 @@
 // owns, by a random the game hands in, as the design's randomLook() rolls
 // it: the fur, then each slot, then the clingers, then the backdrop, a
 // part the request in play keeps left as it arrived. Its slots and its
-// clingers are @fz/dress-up's rolls, each thing in its own dye or, by a
-// share, one drawn from the 12.
+// clingers are rolled by `rules/slots/rolls.ts`, each thing in its own
+// dye or, by a share, one drawn from the 12.
 
 import { drawFrom } from "@fz/core/random";
-import { rollSlots, rollSpots } from "@fz/dress-up/rules/surprise";
 import { type BackdropId, isBackdropId } from "../catalog/backdrops";
 import { CHARGE_LEVELS } from "../catalog/charges";
 import { type CutId, isCutId } from "../catalog/cuts";
@@ -19,6 +18,7 @@ import {
   type WardrobeId,
   isThingId,
 } from "../catalog/wardrobe";
+import { rollSlots, rollSpots } from "../slots/rolls";
 import type { Kept } from "../visits/visit";
 import { withSecond } from "./fur";
 import { CLING_SPOTS, type Look } from "./look";

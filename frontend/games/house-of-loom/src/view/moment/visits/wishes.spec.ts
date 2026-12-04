@@ -1,6 +1,10 @@
 import { itemAt } from "@fz/core/records";
-import { type Judged, NO_TURN, type WishTurn } from "@fz/dress-up/rules/wishes";
 import type { Change } from "../../../rules/game/change";
+import {
+  type Judged,
+  NO_TURN,
+  type WishTurn,
+} from "../../../rules/judge/judged";
 import { lookOf } from "../../../testing/looks";
 import { decorOf } from "../../../testing/rooms";
 import { type TapMore, tapOn } from "../../../testing/taps";

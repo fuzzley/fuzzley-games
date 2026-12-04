@@ -10,14 +10,14 @@ import {
   signal,
   viewChild,
 } from "@angular/core";
+import type { PageRoom } from "../../view/tiles/pages";
+import { type Swatch, SwatchesComponent } from "../swatches/swatches.component";
 import {
   ShelfComponent,
   type ShelfTab,
   type ShelfTile,
-} from "@fz/dress-up/app/shelf";
-import { type Swatch, SwatchesComponent } from "@fz/dress-up/app/swatches";
+} from "./shelf.component";
 import { cssHex } from "@fz/phaser/color";
-import type { PageRoom } from "@fz/dress-up/view/pages";
 import { IconComponent } from "@fz/ui/icon";
 import { DYE_IDS, DYE_NAMES, type DyeId } from "../../rules/catalog/dyes";
 import {
@@ -70,7 +70,7 @@ function draggedPicture(target: EventTarget | null): HTMLImageElement | null {
 /** How tall the shelf's arrows and dots are under its tiles, in CSS px, kept for them whether they show or not. */
 const PAGER = 44;
 
-/** The gap over the shelf's tiles, in CSS px, where the page sets no `--fz-shelf-gap`: `<fz-shelf>`'s own (`--fz-space-2`). */
+/** The gap over the shelf's tiles, in CSS px, where the page sets no `--shelf-gap`: `<app-shelf>`'s own (`--fz-space-2`). */
 const SHELF_GAP = 8;
 
 /** The room a page has before the shelf is measured: the design's phone's. */
@@ -88,9 +88,9 @@ function leastTileOf(style: CSSStyleDeclaration): number {
   return Number.isNaN(least) ? LEAST_TILE : least;
 }
 
-/** Returns the gap the shelf leaves over its tiles, half of it over its arrows, as its `--fz-shelf-gap` says, or the shelf's own where it says none. */
+/** Returns the gap the shelf leaves over its tiles, half of it over its arrows, as its `--shelf-gap` says, or the shelf's own where it says none. */
 function shelfGapOf(style: CSSStyleDeclaration): number {
-  const gap = Number.parseFloat(style.getPropertyValue("--fz-shelf-gap"));
+  const gap = Number.parseFloat(style.getPropertyValue("--shelf-gap"));
   return Number.isNaN(gap) ? SHELF_GAP : gap;
 }
 
@@ -107,7 +107,7 @@ function partOf(place: Place): Part {
 }
 
 /**
- * Shows the dressing room's shelves (`<fz-shelf>`): the 7 tabs, the open
+ * Shows the dressing room's shelves (`<app-shelf>`): the 7 tabs, the open
  * one's parts, and the open part's tiles a page at a time, each a picture
  * of its thing, worn or locked as the game has it, as many to a page as
  * the room the page gives them fits, in the columns its `--least-columns`
@@ -137,8 +137,8 @@ function partOf(place: Place): Part {
   templateUrl: "./shelves.component.html",
   styleUrl: "./shelves.component.scss",
   host: {
-    "[style.--fz-shelf-press-dip]": "pressDip()",
-    "[style.--fz-shelf-tile-touch]": "tileTouch()",
+    "[style.--shelf-press-dip]": "pressDip()",
+    "[style.--shelf-tile-touch]": "tileTouch()",
   },
 })
 export class ShelvesComponent {

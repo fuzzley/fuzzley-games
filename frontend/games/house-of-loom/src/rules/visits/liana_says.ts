@@ -2,8 +2,8 @@
 // her hello, as she welcomes the player as each page loads, and on the
 // house card one line, for how far a game has come.
 
-import { MOST_STARS } from "@fz/dress-up/rules/wishes";
 import type { Progress } from "../game/game";
+import { MOST_STARS } from "../judge/judged";
 import { VISITS, starsOf } from "./visits";
 
 /** Liana's lines: her hello, which her welcome says, then one for each state of a game on the house card: how to go into a room, a gift woven, someone waiting, every visit with a star, and every wish granted. */

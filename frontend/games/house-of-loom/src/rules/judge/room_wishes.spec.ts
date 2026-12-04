@@ -1,5 +1,5 @@
-import type { Wishes } from "@fz/dress-up/rules/wishes";
 import { type ShortDecor, decorOf } from "../../testing/rooms";
+import type { Wishes } from "./judged";
 import { dyedSpots, looseFilled, roomGranted, roomGrants } from "./room_wishes";
 import type { RoomWish, VisitWish } from "./wishes";
 

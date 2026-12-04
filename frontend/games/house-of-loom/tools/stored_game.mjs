@@ -110,7 +110,7 @@ function visitBegun(tile, visit) {
       button: `app-front-door dialog[open] button.visit[aria-label^="${tile},"]`,
       tap: { kind: "visit", visit },
     },
-    { button: "fz-visit-arrival dialog[open] .fz-button-block" },
+    { button: "app-visit-arrival dialog[open] .fz-button-block" },
   ];
 }
 

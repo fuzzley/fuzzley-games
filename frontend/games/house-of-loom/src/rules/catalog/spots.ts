@@ -1,7 +1,7 @@
 // The 8 spots of a room, each a box its things are drawn in, back to front.
 
 import { isOneOf } from "@fz/core/records";
-import type { SlotRules } from "@fz/dress-up/rules/slots";
+import type { SlotRules } from "../slots/slots";
 
 /** Every spot of a room, in the order a room is drawn, back to front. */
 export const SPOT_IDS = [

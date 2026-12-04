@@ -174,7 +174,7 @@ const READY_TIMEOUT_MS = 20_000;
  * open still, as one closing is for a moment.
  */
 export const PRESSED =
-  "html[data-taken]:not(:has(app-welcome dialog[open], fz-visit-arrival dialog[open]))";
+  "html[data-taken]:not(:has(app-welcome dialog[open], app-visit-arrival dialog[open]))";
 
 /** Matches the house card once it has loaded and opened, which Just play opens; its places show once the view's parts have arrived. */
 const HOUSE_CARD_OPEN = "app-house-card dialog[open]";

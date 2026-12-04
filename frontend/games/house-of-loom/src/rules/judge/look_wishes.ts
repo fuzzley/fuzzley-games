@@ -2,15 +2,15 @@
 // wish, a function of the look, the look the visitor arrived in and the look
 // in its photo. A secret wish is judged by the wish it keeps, as a plain one is.
 
-import { dyeOf } from "@fz/dress-up/rules/slots";
-import { type Wishes, eachWish } from "@fz/dress-up/rules/wishes";
 import { BACKDROPS, isBackdropId } from "../catalog/backdrops";
 import type { DyeId } from "../catalog/dyes";
 import { WORN_SLOTS, type WornSlot } from "../catalog/slots";
 import type { StyleId } from "../catalog/styles";
 import { WARDROBE } from "../catalog/wardrobe";
 import type { Look } from "../look/look";
+import { dyeOf } from "../slots/slots";
 import type { RequestVisit } from "../visits/visit";
+import { type Wishes, eachWish } from "./judged";
 import { type ThingShown, dyesShown, thingsWorn } from "./look_things";
 import type { LookWish, VisitWish } from "./wishes";
 

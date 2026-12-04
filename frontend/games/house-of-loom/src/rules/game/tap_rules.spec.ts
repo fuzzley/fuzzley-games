@@ -1,9 +1,9 @@
 import { recordOf } from "@fz/core/records";
-import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import { ROOM_IDS } from "../catalog/rooms";
 import { START } from "../catalog/start";
+import { NO_TURN } from "../judge/judged";
 import type { Look } from "../look/look";
 import type { VisitKey } from "../visits/visit";
 import { gameBegun } from "./act";

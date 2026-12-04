@@ -1,6 +1,5 @@
 import { recordOf } from "@fz/core/records";
 import { stepsOf, withStep } from "@fz/core/undo";
-import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { type ShortLook, lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import { visitNamed } from "../../testing/visits";
@@ -8,6 +7,7 @@ import { ROOMS, ROOM_IDS } from "../catalog/rooms";
 import { ROOM_THING_IDS } from "../catalog/room_things";
 import { WARDROBE_IDS } from "../catalog/wardrobe";
 import type { Decor } from "../house/decor";
+import { NO_TURN } from "../judge/judged";
 import type { Look } from "../look/look";
 import type { Gift, VisitKey } from "../visits/visit";
 import { visitEntry } from "../visits/visits";

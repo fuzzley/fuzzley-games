@@ -9,8 +9,8 @@
 
 import { isKeyOf } from "@fz/core/records";
 import { withStep } from "@fz/core/undo";
-import { deleteLook, keepLook } from "@fz/dress-up/rules/album";
 import { ALBUM_MOST } from "../look/album";
+import { deleteLook, keepLook } from "../look/kept_looks";
 import type { Look } from "../look/look";
 import type { TapRules } from "./act";
 import type { Tapped } from "./change";

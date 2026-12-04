@@ -4,8 +4,8 @@
 
 import { isOpen } from "@fz/core/levels";
 import { isOneOf } from "@fz/core/records";
-import type { Stars } from "@fz/dress-up/rules/wishes";
 import type { Game, Progress } from "../game/game";
+import type { Stars } from "../judge/judged";
 import { type GuestEntry, GUESTS } from "./guests";
 import { type RequestEntry, REQUESTS } from "./requests";
 import { type Visit, type VisitKey, keyOf } from "./visit";

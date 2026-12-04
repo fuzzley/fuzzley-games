@@ -16,7 +16,6 @@
 // it was given one.
 
 import { isListOf, isRecord, listOf } from "@fz/core/json";
-import type { Judged } from "@fz/dress-up/rules/wishes";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isBackdropId } from "../rules/catalog/backdrops";
@@ -29,6 +28,7 @@ import { type WornSlot, isWornSlot } from "../rules/catalog/slots";
 import { type SpotId, isSpotId } from "../rules/catalog/spots";
 import { isThingId } from "../rules/catalog/wardrobe";
 import type { Decor, Placed } from "../rules/house/decor";
+import type { Judged } from "../rules/judge/judged";
 import type { Look, Worn } from "../rules/look/look";
 import { type ShortWorn, lookOf } from "./looks";
 import { decorOf } from "./rooms";

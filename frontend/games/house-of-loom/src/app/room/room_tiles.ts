@@ -4,7 +4,6 @@
 // where the room has it in its spot, and locked where the player doesn't
 // own it yet. And the tap each tile plays.
 
-import type { ShelfTile } from "@fz/dress-up/app/shelf";
 import {
   ROOM_THINGS,
   ROOM_THING_IDS,
@@ -14,6 +13,7 @@ import {
 import { SPOT_RULES, type SpotId } from "../../rules/catalog/spots";
 import type { Tap } from "../../rules/game/act";
 import type { Decor } from "../../rules/house/decor";
+import type { ShelfTile } from "../shelves/shelf.component";
 import { marksOf } from "../shelves/shelf_tiles";
 
 /** Describes what a room's shelf's tiles are worked out from: the room as it is decorated, the room things the player owns, and whether a tile shows its styles' marks, as it does while a guest stays. */

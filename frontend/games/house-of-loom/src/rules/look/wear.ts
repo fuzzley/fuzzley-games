@@ -1,22 +1,22 @@
 // What the wardrobe's shelves do to the things a look wears: a thing put
 // on, swapped or taken off, a slot emptied, a clinger stuck in the next
 // place or every one of its kind taken off, every clinger shaken off, and
-// a swatch's dye on what the open shelf has on. Each is @fz/dress-up's
-// rule over the wardrobe, but a swatch on the pattern's shelf, which is
-// the fur's own.
+// a swatch's dye on what the open shelf has on. Each is a rule of
+// `rules/slots/` over the wardrobe, but a swatch on the pattern's shelf,
+// which is the fur's own.
 
+import type { DyeId } from "../catalog/dyes";
+import type { WornSlot } from "../catalog/slots";
+import { type ThingId, WARDROBE } from "../catalog/wardrobe";
+import type { Part } from "../game/game";
 import {
   type SlotChanged,
   type SlotRulesOf,
   clearSlot,
   dyeSlot,
   tapThing,
-} from "@fz/dress-up/rules/slots";
-import { dyeLast, shakeOff, tapSpots } from "@fz/dress-up/rules/spots";
-import type { DyeId } from "../catalog/dyes";
-import type { WornSlot } from "../catalog/slots";
-import { type ThingId, WARDROBE } from "../catalog/wardrobe";
-import type { Part } from "../game/game";
+} from "../slots/slots";
+import { dyeLast, shakeOff, tapSpots } from "../slots/spots";
 import { dyeSecond } from "./fur";
 import { CLING_SPOTS, type Look, type Worn } from "./look";
 import { type Restyled, refused } from "./restyled";

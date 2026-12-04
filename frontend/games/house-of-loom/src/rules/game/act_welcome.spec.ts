@@ -1,7 +1,7 @@
-import { NO_TURN } from "@fz/dress-up/rules/wishes";
 import { ROOM_THING_IDS } from "../catalog/room_things";
 import { WARDROBE_IDS } from "../catalog/wardrobe";
 import { NEW_HOUSE } from "../house/new_house";
+import { NO_TURN } from "../judge/judged";
 import { REQUESTS } from "../visits/requests";
 import { type TapRules, act, gameBegun } from "./act";
 import { WELCOME_ANSWERS, type WelcomeAnswer } from "./act_welcome";

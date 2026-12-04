@@ -5,7 +5,6 @@
 // stage shows it, cut to the tile. Each is a picture in its drawing's own
 // units, which the shell writes as an SVG image once and keeps by its key.
 
-import { dyeShown } from "@fz/dress-up/rules/slots";
 import type { Painting } from "@fz/phaser/shapes";
 import { isBackdropId } from "../../rules/catalog/backdrops";
 import type { DyeId } from "../../rules/catalog/dyes";
@@ -14,6 +13,7 @@ import type { Tap } from "../../rules/game/act";
 import type { House } from "../../rules/house/decor";
 import { secondOf } from "../../rules/look/fur";
 import { type Look, roomOf } from "../../rules/look/look";
+import { dyeShown } from "../../rules/slots/slots";
 import type { ArtPalette } from "../art/art_palette";
 import { BACKDROP_ART } from "../art/backdrops";
 import { type Coat, body } from "../art/doll";

@@ -7,9 +7,9 @@
 // is no tap of the game's: the visit stays in play as it was, and the
 // shell closes the result.
 
-import type { Judged } from "@fz/dress-up/rules/wishes";
 import { GUEST_ROOM, strippedForGuest } from "../house/guest_room";
 import { judgeLook, judgeRoom } from "../judge/judge";
+import type { Judged } from "../judge/judged";
 import { visitorOf } from "../judge/look_wishes";
 import { withJudged } from "../visits/progress";
 import { type Visit, type VisitKey, keyOf } from "../visits/visit";

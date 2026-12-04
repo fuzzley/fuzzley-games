@@ -1,10 +1,10 @@
 import { Component, computed, inject, input, output } from "@angular/core";
-import { WishChipsComponent } from "@fz/dress-up/app/wishes";
 import { IconComponent } from "@fz/ui/icon";
 import { placeShown } from "../../rules/game/places";
 import { GameService } from "../play/game.service";
 import { roomPanel } from "../room/room_panel";
 import { type VisitPanel, visitPanel } from "../visit/visit_panel";
+import { WishChipsComponent } from "../wishes/wish_chips.component";
 import { FeltPatchDirective } from "./felt_patch.directive";
 import { type PanelWords, dressingPanel } from "./panel_words";
 
@@ -19,7 +19,7 @@ import { type PanelWords, dressingPanel } from "./panel_words";
  *
  * Where the visit in play is played, it says the visit instead: "Request
  * 2" or "Guest 1" over its name, what it says beside the stage, its wishes
- * as chips (`<fz-wish-chips>`), each ticked the moment the look, or a
+ * as chips (`<app-wish-chips>`), each ticked the moment the look, or a
  * guest's room, grants it and unticked the moment it is broken, what it
  * keeps, and Done, which D presses too.
  */
