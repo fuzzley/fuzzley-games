@@ -9,6 +9,7 @@ import { gameBegun } from "../../rules/game/act";
 import type { Game } from "../../rules/game/game";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import { LIANA_SAYS } from "../../rules/visits/liana_says";
+import { CHUNK_WAIT } from "../../testing/chunk_wait";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { LOAD_HOUSE_CARD } from "../house/load_house_card";
@@ -244,7 +245,7 @@ describe("WelcomeComponent", () => {
     const art = TestBed.inject(HouseArtService);
     await vi.waitFor(() => {
       expect(art.art()).not.toBeNull();
-    });
+    }, CHUNK_WAIT);
     await settle();
 
     const palette = TestBed.inject(StagePaletteService).paletteOf(kit)();

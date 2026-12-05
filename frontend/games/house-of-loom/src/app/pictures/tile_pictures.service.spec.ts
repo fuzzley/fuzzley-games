@@ -5,6 +5,7 @@ import type { RoomThingId } from "../../rules/catalog/room_things";
 import type { Game } from "../../rules/game/game";
 import type { House } from "../../rules/house/decor";
 import { NEW_HOUSE } from "../../rules/house/new_house";
+import { CHUNK_WAIT } from "../../testing/chunk_wait";
 import { lookOf } from "../../testing/looks";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import type { ArtPalette } from "../../view/art/art_palette";
@@ -102,7 +103,7 @@ describe("TilePicturesService", () => {
 
     await vi.waitFor(() => {
       expect(house.art()).toBe(ROOM_ART);
-    });
+    }, CHUNK_WAIT);
 
     expect([before, pictures.pictureOf("room:bath")]).toEqual([
       undefined,
@@ -125,7 +126,7 @@ describe("TilePicturesService", () => {
       pictures.pictureOf("room:parlor");
       await vi.waitFor(() => {
         expect(TestBed.inject(HouseArtService).art()).toBe(ROOM_ART);
-      });
+      }, CHUNK_WAIT);
       const made = vi.spyOn(VIEW_KIT, "tileImageOf");
       for (const each of walls) {
         game.takeUp({ ...game.game(), house: walled(each) });
@@ -139,7 +140,7 @@ describe("TilePicturesService", () => {
       pictures.pictureOf("room:parlor");
       await vi.waitFor(() => {
         expect(TestBed.inject(HouseArtService).art()).toBe(ROOM_ART);
-      });
+      }, CHUNK_WAIT);
       const before = pictures.pictureOf("room:parlor");
 
       game.takeUp({ ...game.game(), house: walled("dots") });
@@ -194,7 +195,7 @@ describe("TilePicturesService", () => {
 
       await vi.waitFor(() => {
         expect(house.art()).toBe(ROOM_ART);
-      });
+      }, CHUNK_WAIT);
 
       expect([before, pictures.roomPictureOf("braided")]).toEqual([
         undefined,

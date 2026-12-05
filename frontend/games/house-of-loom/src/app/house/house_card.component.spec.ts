@@ -9,6 +9,7 @@ import type { Away, Game } from "../../rules/game/game";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import { BARE } from "../../rules/look/look";
 import { LIANA_SAYS } from "../../rules/visits/liana_says";
+import { CHUNK_WAIT } from "../../testing/chunk_wait";
 import { lookOf } from "../../testing/looks";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
@@ -117,7 +118,7 @@ async function houseArtArrived(): Promise<
   const house = TestBed.inject(HouseArtService);
   await vi.waitFor(() => {
     expect(house.art()).not.toBeNull();
-  });
+  }, CHUNK_WAIT);
   const art = house.art();
   if (art === null) throw new Error("The house's drawings never arrived.");
   return art;

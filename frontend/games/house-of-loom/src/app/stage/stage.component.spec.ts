@@ -26,6 +26,7 @@ import { decorWords, spotWords } from "../../rules/house/decor_words";
 import { answersTap } from "../../rules/house/decorate";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import { BARE } from "../../rules/look/look";
+import { CHUNK_WAIT } from "../../testing/chunk_wait";
 import { lookOf } from "../../testing/looks";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { houseButtonInks } from "../../view/colors/house_button";
@@ -311,7 +312,7 @@ describe("StageComponent", () => {
 
       await vi.waitFor(() => {
         expect(TestBed.inject(HouseArtService).art()).toBe(ROOM_ART);
-      });
+      }, CHUNK_WAIT);
       run.advance(FRAME_MS);
 
       expect(await texturesHeld(run.scene)).toBeGreaterThan(bare);

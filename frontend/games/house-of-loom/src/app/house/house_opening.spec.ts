@@ -13,6 +13,7 @@ import { type HeldLoad, OFFLINE, heldLoad } from "@fz/ui/testing";
 import { fireEvent, render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import type { Place } from "../../rules/game/game";
+import { CHUNK_WAIT } from "../../testing/chunk_wait";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { ROOM_ART } from "../../view/art/room/room_art";
 import { STAGE_ROLES } from "../../view/colors/palette";
@@ -118,7 +119,7 @@ describe("houseOpening", () => {
 
     await vi.waitFor(() => {
       expect(TestBed.inject(HouseArtService).art()).toBe(ROOM_ART);
-    });
+    }, CHUNK_WAIT);
   });
 
   it("opens the card once it has loaded", async () => {

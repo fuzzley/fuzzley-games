@@ -9,7 +9,9 @@ import { userEvent } from "@testing-library/user-event";
 import { gameBegun } from "../../rules/game/act";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import { lookWords } from "../../rules/look/look_words";
+import { CHUNK_WAIT } from "../../testing/chunk_wait";
 import { lookOf } from "../../testing/looks";
+import { painted } from "../../testing/painted";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { FEEL } from "../../view/moment/feel";
@@ -101,7 +103,10 @@ function pictureDialogs(): HTMLElement[] {
 
 /** Waits for Your picture to show, and returns it. */
 async function shownPicture(): Promise<HTMLElement> {
-  return vi.waitFor(() => screen.getByRole("dialog", { name: "Your picture" }));
+  return vi.waitFor(
+    () => screen.getByRole("dialog", { name: "Your picture" }),
+    CHUNK_WAIT,
+  );
 }
 
 describe("pictureOpening", () => {
@@ -151,6 +156,7 @@ describe("pictureOpening", () => {
 
     page.game.play({ kind: "picture" });
     TestBed.tick();
+    await painted();
     await vi.advanceTimersByTimeAsync(FEEL.flashMs - 1);
     TestBed.tick();
 
@@ -166,6 +172,7 @@ describe("pictureOpening", () => {
 
     page.game.play({ kind: "picture" });
     TestBed.tick();
+    await painted();
     await vi.advanceTimersByTimeAsync(FEEL.flashMs);
     TestBed.tick();
 

@@ -3,6 +3,7 @@ import { TestBed } from "@angular/core/testing";
 import { packState } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
 import {
+  REPORT_WAIT,
   installCompressionStreams,
   installFakeViewport,
 } from "@fz/game-ui/testing";
@@ -241,7 +242,7 @@ describe("SettingsComponent", () => {
 
       await vi.waitFor(() => {
         expect(closed).toHaveBeenCalledOnce();
-      });
+      }, REPORT_WAIT);
     });
 
     it("isn't offered in a build for players, nor a reported state to load", async () => {

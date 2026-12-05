@@ -103,11 +103,7 @@ function nextTask(): Promise<void> {
 
 /** Waits for the result of the first request done bare, which grants none of its wishes, and returns it. */
 function doneResult(): Promise<HTMLElement> {
-  return screen.findByRole(
-    "dialog",
-    { name: "No wishes granted" },
-    { timeout: 3000 },
-  );
+  return screen.findByRole("dialog", { name: "No wishes granted" });
 }
 
 describe("visitCardsOpening", () => {

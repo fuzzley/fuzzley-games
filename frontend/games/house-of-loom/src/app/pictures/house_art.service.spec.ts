@@ -1,5 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { collectErrors } from "@fz/phaser/testing";
+import { CHUNK_WAIT } from "../../testing/chunk_wait";
 import { ROOM_ART } from "../../view/art/room/room_art";
 import type { RoomArt } from "../../view/stage/stage_drawing";
 import { LOAD_HOUSE_ART } from "../tokens";
@@ -30,7 +31,7 @@ describe("HouseArtService", () => {
 
     await vi.waitFor(() => {
       expect(house.art()).toBe(ROOM_ART);
-    });
+    }, CHUNK_WAIT);
   });
 
   it("loads them once, however often a room asks", () => {

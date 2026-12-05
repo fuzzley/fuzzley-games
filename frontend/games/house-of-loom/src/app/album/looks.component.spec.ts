@@ -11,6 +11,7 @@ import { NEW_HOUSE } from "../../rules/house/new_house";
 import { ALBUM_MOST } from "../../rules/look/album";
 import type { Look } from "../../rules/look/look";
 import { lookWords } from "../../rules/look/look_words";
+import { CHUNK_WAIT } from "../../testing/chunk_wait";
 import { lookOf } from "../../testing/looks";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
@@ -143,7 +144,7 @@ describe("LooksComponent", () => {
 
     await vi.waitFor(() => {
       expect(TestBed.inject(HouseArtService).art()).not.toBeNull();
-    });
+    }, CHUNK_WAIT);
     await settle();
 
     expect(pictures()[0]?.getAttribute("src")).toBe(pictureOf(CROWN));

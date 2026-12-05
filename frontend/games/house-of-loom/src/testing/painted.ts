@@ -1,0 +1,32 @@
+// A picture taken, painted for a spec: the setup's canvas hands it over on a
+// task of the page's own timer, as a browser's does, which a spec's fake
+// timers leave running.
+
+/**
+ * The page's own timer, taken as the setup loads, before a spec can fake
+ * it: the setup's canvas hands its pictures over on it, and `painted()`
+ * waits on it.
+ */
+export const { setTimeout: pageTimeout } = globalThis;
+
+/** Waits out a task of the page's own timer. */
+function nextTask(): Promise<void> {
+  return new Promise((resolve) => {
+    pageTimeout(resolve);
+  });
+}
+
+/**
+ * Waits for a picture just taken to be painted, the spec's fake clock
+ * standing still meanwhile: the canvas hands it over on a task of its own,
+ * which the promises the picture set going ask for only after this asks
+ * for its first, so it waits out a second.
+ *
+ * Only a picture whose parts have arrived is painted so soon. One of a
+ * room waits for the house's drawings first, which a spec awaits before
+ * this.
+ */
+export async function painted(): Promise<void> {
+  await nextTask();
+  await nextTask();
+}

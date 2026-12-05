@@ -10,7 +10,9 @@ import { decorWords } from "../../rules/house/decor_words";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import type { Look } from "../../rules/look/look";
 import { lookWords } from "../../rules/look/look_words";
+import { CHUNK_WAIT } from "../../testing/chunk_wait";
 import { lookOf } from "../../testing/looks";
+import { painted } from "../../testing/painted";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { FEEL } from "../../view/moment/feel";
@@ -130,7 +132,7 @@ function take(page: PicturePageComponent, on: Look | OnStage = BEACH): void {
   });
 }
 
-/** Renders the page with time standing still, takes a picture of a look, and lets the time pass until its print rises. */
+/** Renders the page with time standing still, takes a picture of a look, lets it be painted, and lets the time pass until its print rises. */
 async function renderShown(handoff?: FakeHandoff): Promise<RenderedPage> {
   const rendered = await renderPage(handoff);
   vi.useFakeTimers();
@@ -139,6 +141,7 @@ async function renderShown(handoff?: FakeHandoff): Promise<RenderedPage> {
   });
   take(rendered.page);
   TestBed.tick();
+  await painted();
   await vi.advanceTimersByTimeAsync(PRINT_AFTER_MS);
   TestBed.tick();
   return rendered;
@@ -165,6 +168,7 @@ describe("YourPictureComponent", () => {
 
     take(page);
     TestBed.tick();
+    await painted();
     await vi.advanceTimersByTimeAsync(PRINT_AFTER_MS - 1);
     TestBed.tick();
 
@@ -182,6 +186,7 @@ describe("YourPictureComponent", () => {
 
     page.taken.set(null);
     TestBed.tick();
+    await painted();
     await vi.advanceTimersByTimeAsync(PRINT_AFTER_MS);
     TestBed.tick();
 
@@ -266,7 +271,7 @@ describe("YourPictureComponent", () => {
 
     await vi.waitFor(() => {
       expect(card()).toBeVisible();
-    });
+    }, CHUNK_WAIT);
   });
 
   it("shows a room being decorated, the fuzzball standing in it, its alt the room and then the look", async () => {
@@ -279,7 +284,7 @@ describe("YourPictureComponent", () => {
       expect(within(card()).getByRole("img")).toHaveAccessibleName(
         `${decorWords("parlor", NEW_HOUSE.parlor)} ${lookWords(BEACH)}`,
       );
-    });
+    }, CHUNK_WAIT);
   });
 
   it("says it couldn't make the picture where the house's drawings can't be loaded, and asks to close", async () => {

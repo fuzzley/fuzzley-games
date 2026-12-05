@@ -16,6 +16,7 @@ import { BARE } from "../../rules/look/look";
 import { type VisitKey, keyOf } from "../../rules/visits/visit";
 import { GUESTS } from "../../rules/visits/guests";
 import { NO_PROGRESS } from "../../rules/visits/progress";
+import { CHUNK_WAIT } from "../../testing/chunk_wait";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import type { CardShown } from "../../view/moment/moment";
@@ -244,7 +245,7 @@ describe("VisitResultSheetComponent", () => {
     await vi.waitFor(() => {
       TestBed.tick();
       expect(within(shownResult()).getByText("New: Flower rug")).toBeVisible();
-    });
+    }, CHUNK_WAIT);
     expect(
       within(shownResult())
         .getAllByRole("presentation")
@@ -421,7 +422,7 @@ describe("VisitResultSheetComponent, for a guest", () => {
     await vi.waitFor(() => {
       TestBed.tick();
       expect(within(shownResult()).getByText("New: Flower rug")).toBeVisible();
-    });
+    }, CHUNK_WAIT);
     expect(
       within(shownResult()).getByText(
         "I slept like a ball of wool. I wove you this. Well, Liana did.",

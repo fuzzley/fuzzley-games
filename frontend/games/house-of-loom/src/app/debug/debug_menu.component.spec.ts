@@ -1,7 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { packState } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
-import { installCompressionStreams } from "@fz/game-ui/testing";
+import { REPORT_WAIT, installCompressionStreams } from "@fz/game-ui/testing";
 import { fireEvent, render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { gameBegun } from "../../rules/game/act";
@@ -129,6 +129,6 @@ describe("DebugMenuComponent", () => {
         TestBed.inject(GameService).game(),
         played.mock.calls.length,
       ]).toEqual([reported, 1]);
-    });
+    }, REPORT_WAIT);
   });
 });

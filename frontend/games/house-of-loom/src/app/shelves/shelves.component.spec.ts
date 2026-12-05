@@ -7,6 +7,7 @@ import type { SpotId } from "../../rules/catalog/spots";
 import type { Game } from "../../rules/game/game";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import type { Look } from "../../rules/look/look";
+import { CHUNK_WAIT } from "../../testing/chunk_wait";
 import { lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
@@ -441,7 +442,7 @@ describe("ShelvesComponent", () => {
       await picturesShown(settle);
       await vi.waitFor(() => {
         expect(TestBed.inject(HouseArtService).art()).not.toBeNull();
-      });
+      }, CHUNK_WAIT);
       await settle();
 
       pressAndMove(/^Round rug/);
@@ -965,7 +966,7 @@ describe("ShelvesComponent", () => {
 
       await vi.waitFor(() => {
         expect(TestBed.inject(HouseArtService).art()).not.toBeNull();
-      });
+      }, CHUNK_WAIT);
       await settle();
 
       expect([
