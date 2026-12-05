@@ -197,6 +197,9 @@ describe("CertificateLineService", () => {
 
   it("says where a set's file fails to load, and why in the console, and offers none", async () => {
     const said = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    onTestFinished(() => {
+      said.mockRestore();
+    });
     const { certificates } = await offered({
       small: () => Promise.reject(new Error("offline")),
     });

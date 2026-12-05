@@ -236,7 +236,12 @@ describe("DebugMenuComponent", () => {
   ])(
     "says it is %s, and offers none to play",
     async (_, certificates: () => Promise<unknown>, words) => {
-      vi.spyOn(console, "error").mockImplementation(() => undefined);
+      const said = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => undefined);
+      onTestFinished(() => {
+        said.mockRestore();
+      });
       await renderMenu({ certificates });
 
       expect({
