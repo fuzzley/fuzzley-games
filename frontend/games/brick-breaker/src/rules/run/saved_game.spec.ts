@@ -1,4 +1,5 @@
 import { levelsOf } from "@fz/core/levels";
+import { SIM_TIMEOUT_MS } from "@fz/core/testing";
 import { playWithoutBall, stepTimes } from "../../testing/field_picture";
 import { type Brick, hitBrick } from "../bricks/bricks";
 import { catchCapsule } from "../bricks/capsules";
@@ -401,28 +402,35 @@ describe("restoreGame", () => {
     ).not.toBeNull();
   });
 
-  it("takes up a run and its field at any step of their play as they stood", () => {
-    let run = startLevel(
-      createRun({ id: 1, seed: 5, speed: "normal", lastLevel: 3, level: 3 }),
-    );
-    const field = fieldFor(run);
-    // Its effect isn't kept, but the points it pays are.
-    catchCapsule(field, "fast", 0, 0);
-    const misses: number[] = [];
-    const seen = new Set<string>();
+  // Each take plays on from the last, and the states seen gather across all
+  // three hundred, so no batch can split them; coverage slows pure two or
+  // three times over.
+  it(
+    "takes up a run and its field at any step of their play as they stood",
+    { timeout: SIM_TIMEOUT_MS },
+    () => {
+      let run = startLevel(
+        createRun({ id: 1, seed: 5, speed: "normal", lastLevel: 3, level: 3 }),
+      );
+      const field = fieldFor(run);
+      // Its effect isn't kept, but the points it pays are.
+      catchCapsule(field, "fast", 0, 0);
+      const misses: number[] = [];
+      const seen = new Set<string>();
 
-    for (let take = 0; take < TAKES; take++) {
-      playOn(field, STRIDE, aimOf(field, take));
-      run = catchUp(run, field);
-      for (const state of statesOf(field)) seen.add(state);
-      if (!keptAsItStands(run, field)) misses.push(take);
-    }
+      for (let take = 0; take < TAKES; take++) {
+        playOn(field, STRIDE, aimOf(field, take));
+        run = catchUp(run, field);
+        for (const state of statesOf(field)) seen.add(state);
+        if (!keptAsItStands(run, field)) misses.push(take);
+      }
 
-    expect({ misses, seen: [...seen].sort() }).toEqual({
-      misses: [],
-      seen: PLAYED_STATES,
-    });
-  });
+      expect({ misses, seen: [...seen].sort() }).toEqual({
+        misses: [],
+        seen: PLAYED_STATES,
+      });
+    },
+  );
 
   it.each<[string, (saved: Record<string, unknown>) => unknown]>([
     ["not an object", () => "saved"],

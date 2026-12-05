@@ -93,7 +93,8 @@ Run these from `frontend/games/brick-breaker/`.
   gains a brick that comes to the state, `statesOf()` names the state, and
   `PLAYED_STATES` lists it. The round trip keeps, reads back and takes up
   the run every 7 steps of the crowd's play, and fails for a take-up that
-  differs or a state never reached.
+  differs or a state never reached. It takes `SIM_TIMEOUT_MS`, as no batch
+  can split its takes.
 - **A refusal is a row.** A spoiled entry is `stored()`, a stored game
   read back from JSON, with one thing changed (`withField()`,
   `withBricks()`), and `restoreGame()` is expected to refuse it.
