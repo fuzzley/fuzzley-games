@@ -16,8 +16,9 @@ import { WALL_LEGEND } from "../rules/levels/legend";
 import { LEVELS } from "../rules/levels/levels";
 import { FLIGHT_RULES, PAR_SHARE } from "../rules/tuning";
 import { CERTIFY_API, MARK_GAMES, certifiedOn, markGames } from "./certify_api";
+import { CHECK_DEPTHS, MARKS, RALLY_LINES, certificateOf } from "./every_level";
 import { type RoundPlay, levelPlayOf, linePlayOf } from "./line_play";
-import { rallyMarkFrom } from "./rally_mark";
+import { type RallyMark, rallyMarkFrom } from "./rally_mark";
 
 /** A level of a row of plain bricks on a field 11 deep, which the solver clears greedily in 3 rounds. */
 const A_ROW = linePlayOf(wallFrom(["ooooooooo"], WALL_LEGEND), 11);
@@ -35,6 +36,20 @@ const GAMES: readonly { line: readonly Aim[] }[] = [
   { line: [0, 230] },
   { line: [0, 210] },
 ];
+
+/** The first level, First bounce, of Warm-up. */
+const FIRST_BOUNCE = LEVELS[0]!;
+
+/** The depth Warm-up is checked on, where `every_check/` holds each level's kept rally mark and line to those its floor games set. */
+const CHECKED = CHECK_DEPTHS["warm-up"];
+
+/** Returns First bounce's rally mark on {@link CHECKED} and the line that reaches it, as `yarn certify:levels` kept them. */
+function keptRally(): RallyMark {
+  return {
+    mark: MARKS.rally[FIRST_BOUNCE.data.id]![String(CHECKED)]!,
+    line: certificateOf(FIRST_BOUNCE, CHECKED, RALLY_LINES)!,
+  };
+}
 
 /** Returns a play that plays a start and an aim as the one handed in does the first time, and loses the level each time after. */
 function forgetful(play: RoundPlay): RoundPlay {
@@ -64,11 +79,12 @@ describe("MARK_GAMES", () => {
 
 describe("markGames", () => {
   it("plays a level's floor games, from the seeds the holders play them from", () => {
-    const [entry] = LEVELS;
+    // Level 3, whose seeds hang on its number as level 1's would not.
+    const entry = LEVELS[2]!;
 
-    const games = markGames(levelPlayOf(entry!, 13), entry!.number);
+    const games = markGames(A_ROW, entry.number);
 
-    expect(games).toEqual(floorGames(levelPlayOf, entry!, 13));
+    expect(games).toEqual(floorGames(() => A_ROW, entry, 11));
   });
 });
 
@@ -115,18 +131,12 @@ describe("CERTIFY_API", () => {
     expect([CERTIFY_API.levels, CERTIFY_API.depths]).toEqual([LEVELS, DEPTHS]);
   });
 
-  it("certifies a level by its number through the game's play, its rally mark set by its floor games", () => {
-    const [entry] = LEVELS;
-    const play = levelPlayOf(entry!, 22);
-    const { line, search } = solveLine(play)!;
+  it("certifies a level by its number through the game's play, with the rally mark and line kept for it", () => {
+    const { line, search } = solveLine(levelPlayOf(FIRST_BOUNCE, CHECKED))!;
 
-    const certified = CERTIFY_API.solve(1, 22);
+    const certified = CERTIFY_API.solve(FIRST_BOUNCE.number, CHECKED);
 
-    expect(certified).toStrictEqual({
-      line,
-      search,
-      rally: rallyMarkFrom(play, floorGames(levelPlayOf, entry!, 22)),
-    });
+    expect(certified).toStrictEqual({ line, search, rally: keptRally() });
   });
 
   it("sets par at PAR_SHARE of a line's rounds, rounded up", () => {

@@ -1,10 +1,6 @@
 import { DEPTHS } from "@fz/brick-wall/rules/field";
 import { wallFrom } from "@fz/brick-wall/rules/level_picture";
-import {
-  FLOOR_SEEDS,
-  SEED_STRIDE,
-  floorGames,
-} from "@fz/brick-wall/testing/holders";
+import { playCarelessly } from "@fz/brick-wall/testing/careless";
 import { solveLine } from "@fz/brick-wall/testing/solver";
 import { WALL_LEGEND } from "../rules/levels/legend";
 import { LEVELS } from "../rules/levels/levels";
@@ -60,21 +56,19 @@ describe("figuresOfPlay", () => {
     );
   });
 
-  it("plays a level's floor games from its own seeds, counting those cleared, their rounds and each game's longest rally", () => {
-    const play = levelPlayOf(FIRST_BOUNCE, 13);
-    const games = floorGames(levelPlayOf, FIRST_BOUNCE, 13);
+  it("plays the careless player's games from the seeds handed in, counting those cleared, their rounds and each game's longest rally", () => {
+    const games = Array.from({ length: 20 }, (_, game) =>
+      playCarelessly(A_ROW, 1000 + game),
+    );
     const won = games.filter(({ cleared }) => cleared);
 
-    const figures = figuresOfPlay(
-      play,
-      FIRST_BOUNCE.number * SEED_STRIDE,
-      FLOOR_SEEDS,
-    );
+    const figures = figuresOfPlay(A_ROW, 1000, 20);
 
     expect(figures).toMatchObject({
-      cleared: won.length,
+      // Two of the twenty are lost, so the count leaves some out.
+      cleared: 18,
       clearedRounds: won.reduce((sum, { rounds }) => sum + rounds, 0),
-      bests: games.map(({ line }) => Math.max(...ralliesOf(play, line))),
+      bests: games.map(({ line }) => Math.max(...ralliesOf(A_ROW, line))),
     });
   });
 });
