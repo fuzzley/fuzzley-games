@@ -1,10 +1,11 @@
 import type { Nudge } from "@fz/brick-wall/view/aiming";
 import type { RunStage } from "@fz/core/run";
 import { installFakeViewport, openBarMenu } from "@fz/game-ui/testing";
-import { figure, figureValue } from "@fz/ui/testing";
+import { figure, figureValue, renderOnceFirst } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import type { Mock } from "vitest";
+import { testProviders } from "../../testing/test_providers";
 import { BarComponent } from "./bar.component";
 
 /** What the bar is handed, as a level stands while a shot is aimed. */
@@ -139,6 +140,10 @@ const ROOMY_ACTIONS = [
 ] as const;
 
 describe("BarComponent", () => {
+  // Angular compiles the bar as it first renders, which on a busy machine
+  // can outlast a test's 5 s; rendered once first, it is no test's.
+  renderOnceFirst(() => renderBar(), testProviders());
+
   describe("on a roomy screen", () => {
     it("names the page with one heading", async () => {
       await renderBar();

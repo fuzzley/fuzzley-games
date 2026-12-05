@@ -24,11 +24,11 @@ import {
 import { viewport } from "@fz/phaser/testing/pure";
 import { paintRoles } from "@fz/style/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
-import { figure } from "@fz/ui/testing";
+import { figure, renderOnceFirst } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { JUMP_WORDS, describeAim, rowsWaiting } from "../../rules/run/describe";
-import { PALETTES } from "../../testing/roles";
+import { PALETTES, renderPainted } from "../../testing/roles";
 import {
   STILL,
   playUntilCard,
@@ -36,6 +36,7 @@ import {
   release,
   scriptedRounds,
 } from "../../testing/spec_play";
+import { testProviders } from "../../testing/test_providers";
 import { FIELD_ROLES } from "../../view/colors/palette";
 import { CALL_MS } from "../../view/effects/timing";
 import { GameService } from "../play/game.service";
@@ -161,6 +162,14 @@ function playToCard(rendered: RenderedBoard): void {
 }
 
 describe("BoardComponent", () => {
+  // Angular compiles the board as it first renders, and the board loads its
+  // scene, and Phaser with it, as the canvas first asks, either of which on
+  // a busy machine can outlast a test's 5 s; done first, they are no test's.
+  renderOnceFirst(() => renderPainted(renderBoard), testProviders());
+  beforeAll(async () => {
+    await import("../../scene/rickashay_scene");
+  }, 30_000);
+
   beforeEach(() => {
     // The board draws its field in the palette's inks, which jsdom has no
     // stylesheet to give it.

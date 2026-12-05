@@ -6,12 +6,17 @@ import { REPORT_WAIT, installCompressionStreams } from "@fz/game-ui/testing";
 import { collectErrors, provideFakePhaserCanvas } from "@fz/phaser/testing";
 import { paintRoles } from "@fz/style/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
-import { type HeldLoad, OFFLINE, heldLoad } from "@fz/ui/testing";
+import {
+  type HeldLoad,
+  OFFLINE,
+  heldLoad,
+  renderOnceFirst,
+} from "@fz/ui/testing";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { KIND_IDS } from "../rules/catalog/kinds";
 import type { Pictures } from "../scene/pictures";
-import { PALETTES } from "../testing/roles";
+import { PALETTES, renderPainted } from "../testing/roles";
 import {
   type SpecRound,
   playUntilCard,
@@ -19,6 +24,7 @@ import {
   release,
   scriptedRounds,
 } from "../testing/spec_play";
+import { testProviders } from "../testing/test_providers";
 import { FIELD_ROLES } from "../view/colors/palette";
 import { AppComponent, HELP_FAILED_WORDS } from "./app.component";
 import {
@@ -130,6 +136,10 @@ function playToEnd({ game, detectChanges }: RenderedApp): void {
 }
 
 describe("AppComponent", () => {
+  // Angular compiles the game's shell as it first renders, which on a busy
+  // machine can outlast a test's 5 s; rendered once first, it is no test's.
+  renderOnceFirst(() => renderPainted(renderApp), testProviders());
+
   beforeEach(() => {
     // The board draws its field in the palette's inks, which jsdom has no
     // stylesheet to give it.

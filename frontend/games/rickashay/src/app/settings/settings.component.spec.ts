@@ -12,11 +12,13 @@ import {
   heldLoad,
   loadsSettled,
   provideMemoryStorage,
+  renderOnceFirst,
 } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { filesHolding } from "../../testing/lines";
 import { provideSpecPlay } from "../../testing/spec_play";
+import { testProviders } from "../../testing/test_providers";
 import {
   REPORT_TAG,
   RickashayReports,
@@ -138,6 +140,10 @@ function stored(storage: MemoryStorage): unknown {
 }
 
 describe("SettingsComponent", () => {
+  // Angular compiles the drawer as it first renders, which on a busy
+  // machine can outlast a test's 5 s; rendered once first, it is no test's.
+  renderOnceFirst(() => renderSettings(), testProviders());
+
   it("stays shut until asked to open", async () => {
     await render(SettingsComponent, { inputs: { open: false } });
 

@@ -1,4 +1,4 @@
-import { TestBed } from "@angular/core/testing";
+import { type ComponentFixture, TestBed } from "@angular/core/testing";
 import { aimToward } from "@fz/brick-wall/view/aiming";
 import { STRAIGHT_UP } from "@fz/brick-wall/view/aim_settings";
 import { RADIUS } from "@fz/brick-wall/rules/field";
@@ -21,16 +21,18 @@ import {
 } from "@fz/phaser/testing";
 import { viewport } from "@fz/phaser/testing/pure";
 import { paintRoles } from "@fz/style/testing";
+import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import type { Shot } from "../rules/shot";
-import { PALETTES } from "../testing/roles";
+import { PALETTES, renderPainted } from "../testing/roles";
 import {
   SPEC_LEVELS,
   type SpecRound,
   provideSpecPlay,
   scriptedRounds,
 } from "../testing/spec_play";
+import { testProviders } from "../testing/test_providers";
 import { FIELD_ROLES } from "../view/colors/palette";
 import { AppComponent } from "./app.component";
 import { provideBugReports } from "./bug_report/bug_report_source";
@@ -63,14 +65,10 @@ interface PlayedApp {
   readonly detectChanges: () => void;
 }
 
-/**
- * Renders the app on a fake canvas, its rounds played as {@link THROUGH}
- * says, and runs the scene the board loads, for real, on an upright
- * phone's canvas, laid out as a browser lays the board out, its first frame
- * drawn.
- */
-async function playApp(): Promise<PlayedApp> {
-  const shots: Shot[] = [];
+/** Renders the app on a fake canvas, its rounds played as {@link THROUGH} says, each shot the round player is handed kept in `shots`. */
+async function renderApp(
+  shots: Shot[] = [],
+): Promise<ComponentFixture<AppComponent>> {
   const play = scriptedRounds(...THROUGH);
   const { fixture } = await render(AppComponent, {
     providers: [
@@ -84,6 +82,17 @@ async function playApp(): Promise<PlayedApp> {
     ],
   });
   await fixture.whenStable();
+  return fixture;
+}
+
+/**
+ * Renders the app as {@link renderApp} does, and runs the scene the board
+ * loads, for real, on an upright phone's canvas, laid out as a browser
+ * lays the board out, its first frame drawn.
+ */
+async function playApp(): Promise<PlayedApp> {
+  const shots: Shot[] = [];
+  const fixture = await renderApp(shots);
   const host = (
     fixture.nativeElement as HTMLElement
   ).querySelector<HTMLElement>("fz-wall-board")!;
@@ -182,6 +191,14 @@ function playedThrough({ game, shots }: PlayedApp): PlayedThrough {
 }
 
 describe("a level played through", () => {
+  // Angular compiles the app as it first renders, and the board loads its
+  // scene, and Phaser with it, as the canvas first asks, either of which on
+  // a busy machine can outlast a test's 5 s; done first, they are no test's.
+  renderOnceFirst(() => renderPainted(renderApp), testProviders());
+  beforeAll(async () => {
+    await import("../scene/rickashay_scene");
+  }, 30_000);
+
   beforeEach(() => {
     // The board draws its field in the palette's inks, which jsdom has no
     // stylesheet to give it.
