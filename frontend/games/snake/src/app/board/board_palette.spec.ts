@@ -16,6 +16,13 @@ function themeIn(id: ThemeId): ThemeService {
 }
 
 describe("boardPalette", () => {
+  // The palettes are read from the global stylesheet, compiled with Sass as
+  // they are first asked for, which on a busy machine outlasts a test's 5 s;
+  // compiled here, it is no test's cost.
+  beforeAll(() => {
+    PALETTES.palette("classic");
+  }, 30_000);
+
   afterEach(() => {
     Reflect.deleteProperty(document.documentElement.dataset, "theme");
   });

@@ -1,5 +1,5 @@
 import type { Game } from "phaser";
-import { afterEach, describe, it, expect } from "vitest";
+import { afterEach, beforeAll, describe, it, expect } from "vitest";
 import { FakeDisplay } from "../testing/fake_display";
 import { startGame, stopGame } from "../testing/start_game";
 import {
@@ -43,6 +43,12 @@ class FakeWindow extends FakeDisplay implements ScalerWindow {
 
 /** The games the specs started, to stop after each. */
 const games: Game[] = [];
+
+// Phaser loads with the first game a spec starts, which on a busy machine
+// outlasts a test's 5 s; loaded here, it is no test's cost.
+beforeAll(async () => {
+  await import("phaser");
+}, 30_000);
 
 afterEach(() => {
   for (const game of games.splice(0)) stopGame(game);

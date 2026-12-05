@@ -342,6 +342,14 @@ describe("BoardComponent", () => {
   });
 
   describe("with the scene it loads", () => {
+    // The board loads its scene, and Phaser with it, as the canvas first
+    // asks, which on a busy machine outlasts a test's 5 s; loaded here, it
+    // is no test's cost.
+    beforeAll(async () => {
+      await import("phaser");
+      await import("../../scene/snake_scene");
+    }, 30_000);
+
     beforeEach(() => {
       paintRoles(BOARD_ROLES, ROLES);
     });
