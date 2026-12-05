@@ -769,7 +769,7 @@ describe("BoardComponent", () => {
 
     describe("on a slow connection", () => {
       beforeEach(() => {
-        vi.useFakeTimers({ shouldAdvanceTime: true });
+        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       });
 
       afterEach(() => {
@@ -939,6 +939,14 @@ describe("BoardComponent", () => {
   });
 
   describe("with the scene it loads", () => {
+    // The board loads its scene, and Phaser with it, as the canvas first
+    // asks, which on a busy machine outlasts a test's 5 s; loaded here, it
+    // is no test's cost.
+    beforeAll(async () => {
+      await import("phaser");
+      await import("../../scene/bricks_scene");
+    }, 30_000);
+
     /** Runs the scene the board hands its canvas, as Phaser would, on a canvas of a size in CSS px. */
     async function runBoardScene(
       canvas: { width?: number; height?: number } = {},
