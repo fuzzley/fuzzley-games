@@ -102,11 +102,12 @@ and certified again.
   Vitest's 5 s, as each game's random walls are: `yarn test:coverage` runs
   `pure` two or three times slower. Only a search no batch can split hands
   its hook or its test `SIM_TIMEOUT_MS`.
-- **The benchmarks hold one time only.** A game's flight benchmarks, in
-  `sim`, print their times at the median and the 99th percentile
-  (`described()`, `@fz/core/testing`) and hold none of them, as no
-  runner times anything alike twice. Only `guide.spec.ts` holds one,
-  `guideOf()`'s 99th percentile, under a generous bound.
+- **The benchmarks hold no time.** A game's flight benchmarks, in `sim`,
+  print their times at the median and the 99th percentile (`described()`,
+  `@fz/core/testing`) and hold none of them, as no runner times anything
+  alike twice: each checks only that it timed what it set out to. Brick
+  Fuzz Pop's `random_rounds.spec.ts`, beside them, times nothing: it plays
+  ten thousand seeded random shots and checks each flies clear.
   `yarn vitest run --project sim --reporter=verbose src/rules/flight/benchmarks`,
   from the game's folder, shows the times without the replays and the
   floors.
