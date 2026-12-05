@@ -1409,12 +1409,18 @@ function twinned(wall: Wall): Wall {
 describe("fly, on random walls", () => {
   // Seeded random walls of every kind the hooks serve, and a shot at each
   // from anywhere on the floor, along any aim, with any charge and boon:
-  // 2,000 in four batches, so each keeps well inside a spec's time.
-  it.each([20261111, 20261112, 20261113, 20261114])(
+  // 2,000 in ten batches, so each keeps well inside a spec's time under
+  // coverage on a busy runner. Neither these nor the dropped flights take a
+  // seed of the other's or of `benchmarks/random_rounds.spec.ts`, so no
+  // batch flies the walls another flies.
+  it.each([
+    20261111, 20261112, 20261113, 20261114, 20261130, 20261131, 20261132,
+    20261133, 20261134, 20261135,
+  ])(
     "ends every flight, in order and clear of the bricks, the caps never reached (seed %i)",
     (seed) => {
       const random = createRandom(seed);
-      const flights = Array.from({ length: 500 }, () => randomFlight(random));
+      const flights = Array.from({ length: 200 }, () => randomFlight(random));
 
       const problems = flights.flatMap(({ start, rules }) => {
         const { flight, wall } = fly(start, rules);
@@ -1436,12 +1442,15 @@ describe("fly, dropped on random walls", () => {
   // units, so a fuzzball is often on its way home at the drop, each dropped
   // at a moment drawn in it and at the moment of one of its events, drawn
   // too, so a drop often falls with a launch, a turn, a split or a zap:
-  // 1,000 flights in four batches, each flown three times.
-  it.each([20261115, 20261116, 20261117, 20261118])(
+  // 1,000 flights in eight batches, each flown three times.
+  it.each([
+    20261115, 20261116, 20261117, 20261118, 20261136, 20261137, 20261138,
+    20261139,
+  ])(
     "is the whole flight to the drop, each fuzzball in the air dropping then and none leaving after, in order and clear of the bricks (seed %i)",
     (seed) => {
       const random = createRandom(seed);
-      const flights = Array.from({ length: 250 }, () => randomFlight(random));
+      const flights = Array.from({ length: 125 }, () => randomFlight(random));
 
       const problems = flights.flatMap(({ start, rules: drawn }, index) => {
         const bored = 1 + random() * 15;
