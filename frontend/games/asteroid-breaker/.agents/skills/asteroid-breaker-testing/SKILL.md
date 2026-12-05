@@ -26,7 +26,8 @@ Run these from `frontend/games/asteroid-breaker/`.
     shell's.
 - **What needs a page is the scene's or the shell's to test.** A spec of
   the rules, the view or `src/testing/` runs in Node, with no DOM, TestBed
-  or Phaser game.
+  or Phaser game, but for one of a helper that reads the page, which sets
+  jsdom in its first line (`// @vitest-environment jsdom`).
 - **`yarn test` runs the whole suite, which takes minutes,** most of them
   the autopilot's. `yarn test:coverage`, which CI runs, measures `dom` and
   `pure`, then runs `sim` without coverage.

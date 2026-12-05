@@ -21,7 +21,8 @@ run.
 `vitest.config.ts` sets a spec's project by its folder:
 
 - **`pure`, in Node:** `src/rules/`, `src/view/`, `src/testing/` and
-  `tools/`, but for `sim`'s folders.
+  `tools/`, but for `sim`'s folders. A spec there that sets jsdom in its
+  first line (`// @vitest-environment jsdom`) runs in jsdom.
 - **`sim`, in Node, never with coverage:** the replays in
   `src/rules/levels/every_level/`, the floors in
   `src/rules/levels/every_floor/` and the benchmarks of `cast()`, `fly()`,
