@@ -135,25 +135,31 @@ function reachedBy(...files: string[]): string[] {
   ].sort();
 }
 
-/** Options for `tasksOf()` on a budget of some cores, and memory enough. */
+/** Options for `tasksOf()` on a budget of some cores, and memory and Chromes enough. */
 function optionsOn(cores: number): TaskOptions {
-  return { coverage: false, budget: { cores, memoryGb: 64 } };
+  return { coverage: false, budget: { cores, memoryGb: 64, chromes: 8 } };
 }
 
 /** A budget roomy enough that only the cores bound it, for the specs of tasks. */
-const ROOMY: Budget = { cores: 8, memoryGb: 64 };
+const ROOMY: Budget = { cores: 8, memoryGb: 64, chromes: 8 };
 
 /**
- * Returns a task of a name, on a core and a GB unless given, waiting on
- * nothing unless given.
+ * Returns a task of a name, on a core and a GB and no Chrome unless given,
+ * waiting on nothing unless given.
  */
 function taskOf(
   name: string,
   {
     cores = 1,
     memoryGb = 1,
+    chromes = 0,
     after = [],
-  }: { cores?: number; memoryGb?: number; after?: readonly string[] } = {},
+  }: {
+    cores?: number;
+    memoryGb?: number;
+    chromes?: number;
+    after?: readonly string[];
+  } = {},
 ): Task {
   return {
     name,
@@ -161,6 +167,7 @@ function taskOf(
     command: name,
     cores,
     memoryGb,
+    chromes,
     after,
     keepsCompileCache: false,
   };
@@ -378,6 +385,7 @@ describe("tasksOf", () => {
         command: `yarn run ${script}`,
         cores: 1,
         memoryGb: 1,
+        chromes: 0,
         after: [],
         keepsCompileCache: false,
       })),
@@ -411,7 +419,7 @@ describe("tasksOf", () => {
   it("gives the tests no more workers than three quarters of the memory holds", () => {
     const tasks = tasksOf(workspacesIn(ROOT), ROOT, new Set(["@fz/ui"]), {
       ...optionsOn(24),
-      budget: { cores: 24, memoryGb: 8 },
+      budget: { cores: 24, memoryGb: 8, chromes: 8 },
     });
 
     expect(
@@ -451,6 +459,24 @@ describe("tasksOf", () => {
     expect(
       tasks.find(({ name }) => name === "@fz/core test:coverage")?.command,
     ).toBe("yarn run test:coverage --maxWorkers=6");
+  });
+
+  it("claims a Chrome for each game's layout check, and none for any other step", () => {
+    const tasks = tasksOf(
+      workspacesIn(ROOT),
+      ROOT,
+      new Set(["snake", "snake-two"]),
+      optionsOn(8),
+    );
+
+    expect(
+      tasks
+        .filter(({ chromes }) => chromes > 0)
+        .map(({ name, chromes }) => [name, chromes]),
+    ).toEqual([
+      ["snake check:layout", 1],
+      ["snake-two check:layout", 1],
+    ]);
   });
 
   it("checks a game's layout after its build, and builds the site after the games it builds", () => {
@@ -515,13 +541,16 @@ describe("runTasks", () => {
   ): Promise<{
     readonly mostCores: number;
     readonly mostMemoryGb: number;
+    readonly mostChromes: number;
     readonly outcomes: Awaited<ReturnType<typeof runTasks>>;
   }> {
     let clock = 0;
     let cores = 0;
     let memoryGb = 0;
+    let chromes = 0;
     let mostCores = 0;
     let mostMemoryGb = 0;
+    let mostChromes = 0;
     const ticksOf = (task: Task): number =>
       Number(/\d+/.exec(task.name)?.[0] ?? 1);
     const outcomes = await runTasks(
@@ -531,19 +560,22 @@ describe("runTasks", () => {
       async (task) => {
         cores += task.cores;
         memoryGb += task.memoryGb;
+        chromes += task.chromes;
         mostCores = Math.max(mostCores, cores);
         mostMemoryGb = Math.max(mostMemoryGb, memoryGb);
+        mostChromes = Math.max(mostChromes, chromes);
         for (let tick = ticksOf(task); tick > 0; tick--) {
           await new Promise((resolve) => setImmediate(resolve));
           clock += 1;
         }
         cores -= task.cores;
         memoryGb -= task.memoryGb;
+        chromes -= task.chromes;
         return codes[task.name] ?? 0;
       },
       () => clock,
     );
-    return { mostCores, mostMemoryGb, outcomes };
+    return { mostCores, mostMemoryGb, mostChromes, outcomes };
   }
 
   it("never claims more cores at once than the budget", async () => {
@@ -551,7 +583,7 @@ describe("runTasks", () => {
       taskOf(name, { cores: 2 }),
     );
 
-    const { mostCores } = await runTimed(tasks, { cores: 4, memoryGb: 64 });
+    const { mostCores } = await runTimed(tasks, { ...ROOMY, cores: 4 });
 
     expect(mostCores).toBe(4);
   });
@@ -561,15 +593,43 @@ describe("runTasks", () => {
       taskOf(name, { memoryGb: 3 }),
     );
 
-    const { mostMemoryGb } = await runTimed(tasks, { cores: 8, memoryGb: 7 });
+    const { mostMemoryGb } = await runTimed(tasks, { ...ROOMY, memoryGb: 7 });
 
     expect(mostMemoryGb).toBe(6);
+  });
+
+  it("hands a Chrome on once its task ends, so a layout check waiting starts beside one still running", async () => {
+    const tasks = ["a1", "b3", "c1"].map((name) =>
+      taskOf(name, { chromes: 1 }),
+    );
+
+    const { outcomes } = await runTimed(tasks, { ...ROOMY, chromes: 2 });
+
+    const spans = new Map(
+      outcomes.map(({ task, startedMs, tookMs }) => [
+        task.name,
+        { startedMs, endedMs: startedMs + tookMs },
+      ]),
+    );
+    expect(spans.get("c1")?.startedMs).toBeLessThan(
+      spans.get("b3")?.endedMs ?? 0,
+    );
+  });
+
+  it("never runs more Chromes at once than the budget, as layout checks claim them", async () => {
+    const tasks = ["a3", "b2", "c4", "d1", "e2"].map((name) =>
+      taskOf(name, { chromes: 1 }),
+    );
+
+    const { mostChromes } = await runTimed(tasks, { ...ROOMY, chromes: 2 });
+
+    expect(mostChromes).toBe(2);
   });
 
   it("starts the tasks with the longest way to the end first", async () => {
     const tasks = [taskOf("lint 2"), taskOf("test 5"), taskOf("typecheck 3")];
 
-    const { outcomes } = await runTimed(tasks, { cores: 1, memoryGb: 64 });
+    const { outcomes } = await runTimed(tasks, { ...ROOMY, cores: 1 });
 
     expect(startedInOrder(outcomes)).toEqual([
       "test 5",
@@ -585,7 +645,7 @@ describe("runTasks", () => {
       taskOf("layout 6", { after: ["build 1"] }),
     ];
 
-    const { outcomes } = await runTimed(tasks, { cores: 1, memoryGb: 64 });
+    const { outcomes } = await runTimed(tasks, { ...ROOMY, cores: 1 });
 
     expect(startedInOrder(outcomes)).toEqual(["build 1", "layout 6", "lint 5"]);
   });
@@ -594,8 +654,8 @@ describe("runTasks", () => {
     const tasks = [taskOf("small 1"), taskOf("big 2", { cores: 8 })];
 
     const { mostCores, outcomes } = await runTimed(tasks, {
+      ...ROOMY,
       cores: 4,
-      memoryGb: 64,
     });
 
     expect({ mostCores, codes: outcomes.map(({ code }) => code) }).toEqual({
@@ -914,7 +974,7 @@ describe("runVerifyChanged", () => {
 
     expect({ code, budget: printer.out[1] }).toEqual({
       code: 0,
-      budget: "The budget: 1 core and 13 GB.",
+      budget: "The budget: 1 core, 13 GB and 2 Chromes.",
     });
   });
 
@@ -932,9 +992,14 @@ describe("runVerifyChanged", () => {
     });
 
     expect({ code, ran: shell.ran.length }).toEqual({ code: 0, ran: 0 });
-    expect(printer.out.slice(1, 2)).toEqual(["The budget: 8 cores and 13 GB."]);
-    expect(printer.out).toContain(
-      "snake check:layout: yarn run check:layout, on 2 cores and 1.5 GB, after snake build",
+    expect(printer.out.slice(1, 2)).toEqual([
+      "The budget: 8 cores, 13 GB and 2 Chromes.",
+    ]);
+    expect(printer.out).toEqual(
+      expect.arrayContaining([
+        "snake check:layout: yarn run check:layout, on 2 cores, 1.5 GB and 1 Chrome, after snake build",
+        "snake lint: yarn run lint, on 1 core and 2 GB",
+      ]),
     );
   });
 

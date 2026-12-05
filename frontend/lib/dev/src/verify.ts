@@ -1,7 +1,7 @@
 // Verifies what a branch changed, each workspace's steps side by side under
-// a budget of cores and memory, one run at a time across the repository's
-// worktrees among the scripts that take the whole machine: the root's
-// `yarn verify:changed`, through its `tools/verify-changed.mjs`.
+// a budget of cores, memory and Chromes, one run at a time across the
+// repository's worktrees among the scripts that take the whole machine: the
+// root's `yarn verify:changed`, through its `tools/verify-changed.mjs`.
 
 import { execFile } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -45,16 +45,22 @@ export interface Task {
   readonly cores: number;
   /** How much of the budget's memory it claims while it runs, in GB. */
   readonly memoryGb: number;
+  /** How many of the budget's Chromes it claims while it runs: one for a game's layout check. */
+  readonly chromes: number;
   /** The tasks that must pass before it starts, by name. */
   readonly after: readonly string[];
   /** Whether it keeps Node's compile cache, as a workspace's `test` does. */
   readonly keepsCompileCache: boolean;
 }
 
-/** How many cores, and how much memory in GB, the tasks may claim at once. */
+/**
+ * How many cores, how much memory in GB and how many Chromes the tasks may
+ * claim at once.
+ */
 export interface Budget {
   readonly cores: number;
   readonly memoryGb: number;
+  readonly chromes: number;
 }
 
 /** Says how `tasksOf()` makes the tasks. */
@@ -181,8 +187,16 @@ const STEP_MEMORY_GB = {
  */
 const WORKER_MEMORY_GB = 1;
 
-/** The cores and the memory, in GB, each of the root's scripts claims. */
-const ROOT_CLAIM = { cores: 1, memoryGb: 1 } as const;
+/** The cores, the memory, in GB, and the Chromes each of the root's scripts claims. */
+const ROOT_CLAIM = { cores: 1, memoryGb: 1, chromes: 0 } as const;
+
+/**
+ * How many layout checks run at once, each in a Chrome of its own with four
+ * pages open. Each page draws WebGL, and a check's waits count its frames,
+ * which come the slower the more pages draw at once, beside the tests and
+ * the builds.
+ */
+const CHROMES_AT_ONCE = 2;
 
 /**
  * The memory left free whatever the tasks claim, in GB: what the audit's
@@ -221,13 +235,14 @@ that depend on them, or every workspace for a change to what all of them
 read, such as yarn.lock; Markdown reaches none. It runs the root's lint,
 typecheck and Prettier's check, and each of those workspaces' lint,
 typecheck, tests, build and layout check where it has them, side by side,
-as many at once as the cores and the free memory allow, those with the
-longest way to go first; a layout check after its game's build, and the
-site's build after the games'. It prints each task's output once it ends,
-then when each started and how long it ran, and fails if any fails. A run
-takes the whole machine, so it waits for any run of it, or of another script
-that takes the whole machine, that started before it in the repository's
-worktrees, saying how many, and then how long it waited.
+as many at once as the cores and the free memory allow, and no more than
+${String(CHROMES_AT_ONCE)} layout checks, those with the longest way to go first; a layout
+check after its game's build, and the site's build after the games'. It
+prints each task's output once it ends, then when each started and how
+long it ran, and fails if any fails. A run takes the whole machine, so it
+waits for any run of it, or of another script that takes the whole
+machine, that started before it in the repository's worktrees, saying how
+many, and then how long it waited.
 yarn verify still verifies everything.
 
       --base <ref>   What the branch is compared with (origin/main)
@@ -406,6 +421,7 @@ export function tasksOf(
         cores: step === "test" ? workers : STEP_CORES[step],
         memoryGb:
           step === "test" ? workers * WORKER_MEMORY_GB : STEP_MEMORY_GB[step],
+        chromes: step === "check:layout" ? 1 : 0,
         after: afterOf(workspace, step, workspace === site ? gamesBuilt : []),
         keepsCompileCache: script === "test",
       });
@@ -418,8 +434,8 @@ export function tasksOf(
  * Runs tasks as a budget allows, and returns what each came to, in the
  * order they finished.
  *
- * A task starts once those it waits on have passed and
- * its cores and memory are free, or at once where nothing else runs; those
+ * A task starts once those it waits on have passed and its cores, memory
+ * and Chromes are free, or at once where nothing else runs; those
  * with the longest way to the end first, each taken to run as long as
  * `secondsOf` says. A task waiting on one that didn't pass is skipped; every
  * other runs, whatever another's comes to, so one run finds every failure.
@@ -438,22 +454,27 @@ export async function runTasks(
   const first = now();
   let cores = budget.cores;
   let memoryGb = budget.memoryGb;
+  let chromes = budget.chromes;
   while (waiting.length > 0) {
     for (const task of [...waiting]) {
       const ready = task.after.every((name) => codes.get(name) === 0);
       const fits =
-        (task.cores <= cores && task.memoryGb <= memoryGb) ||
+        (task.cores <= cores &&
+          task.memoryGb <= memoryGb &&
+          task.chromes <= chromes) ||
         running.size === 0;
       if (!(ready && fits)) continue;
       waiting.splice(waiting.indexOf(task), 1);
       const started = now();
       cores -= task.cores;
       memoryGb -= task.memoryGb;
+      chromes -= task.chromes;
       const ran: Promise<void> = run(task)
         .catch(() => 1)
         .then((code) => {
           cores += task.cores;
           memoryGb += task.memoryGb;
+          chromes += task.chromes;
           codes.set(task.name, code);
           const tookMs = now() - started;
           outcomes.push({ task, code, startedMs: started - first, tookMs });
@@ -527,6 +548,7 @@ export async function runVerifyChanged(
     const budget = {
       cores,
       memoryGb: Math.max(0, Math.floor(spareGb * 10) / 10),
+      chromes: CHROMES_AT_ONCE,
     };
     const tasks = tasksOf(workspaces, root, reach.names, {
       coverage: read.values.coverage === true,
@@ -542,13 +564,11 @@ export async function runVerifyChanged(
     GUESSED_OTHERWISE_SECONDS;
   if (read.values["dry-run"] === true) {
     const { budget, tasks } = planned();
-    print(`The budget: ${coresIn(budget.cores)} and ${budget.memoryGb} GB.`);
+    print(`The budget: ${claimIn(budget)}.`);
     for (const task of inOrder(tasks, secondsOf)) {
       const after =
         task.after.length > 0 ? `, after ${task.after.join(", ")}` : "";
-      print(
-        `${task.name}: ${task.command}, on ${coresIn(task.cores)} and ${task.memoryGb} GB${after}`,
-      );
+      print(`${task.name}: ${task.command}, on ${claimIn(task)}${after}`);
     }
     return 0;
   }
@@ -672,6 +692,17 @@ function noteOf(code: number | "skipped"): string {
 /** Returns a count of cores in words, such as "1 core" or "8 cores". */
 function coresIn(count: number): string {
   return count === 1 ? "1 core" : `${String(count)} cores`;
+}
+
+/**
+ * Returns what a budget holds, or a task claims, in words, such as "2 cores
+ * and 1.5 GB", or "2 cores, 1.5 GB and 1 Chrome".
+ */
+function claimIn({ cores, memoryGb, chromes }: Budget): string {
+  const memory = `${String(memoryGb)} GB`;
+  if (chromes === 0) return `${coresIn(cores)} and ${memory}`;
+  const chromeWords = chromes === 1 ? "1 Chrome" : `${String(chromes)} Chromes`;
+  return `${coresIn(cores)}, ${memory} and ${chromeWords}`;
 }
 
 /** Returns a path with `/` between its parts, as git writes one. */
