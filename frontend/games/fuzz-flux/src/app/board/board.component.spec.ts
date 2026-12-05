@@ -24,9 +24,11 @@ import {
 } from "@fz/phaser/layout";
 import { fireEvent, render, screen } from "@testing-library/angular";
 import { paintRoles } from "@fz/style/testing";
+import { renderOnceFirst } from "@fz/ui/testing";
 import type { LevelEntry } from "../../rules/levels/levels";
 import { ART_ROLES } from "../../testing/art_frames";
 import { GAPPED_LEVELS, SMALL_LEVELS } from "../../testing/small_levels";
+import { testProviders } from "../../testing/test_providers";
 import { boardMetrics } from "../../view/board/metrics";
 import { BOARD_ROLES } from "../../view/colors/palette";
 import { GameService } from "../play/game.service";
@@ -104,6 +106,18 @@ function panelsIn(room: Viewport): SidePanels {
 }
 
 describe("BoardComponent", () => {
+  renderOnceFirst(() => renderBoard(), testProviders());
+
+  // The board loads its scene and the view's kit, and Phaser with them, as
+  // the canvas first asks, which on a busy machine outlasts a test's 5 s;
+  // loaded here, for every describe whose tests run the scene, it is no
+  // test's cost.
+  beforeAll(async () => {
+    await import("phaser");
+    await import("../../scene/fuzz_flux_scene");
+    await import("../play/view_kit");
+  }, 30_000);
+
   describe("the board", () => {
     it("hears the keys on its own element, through Phaser", async () => {
       const { host, fake } = await renderBoard();

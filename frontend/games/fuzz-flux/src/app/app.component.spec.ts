@@ -28,6 +28,7 @@ import {
   OFFLINE,
   heldLoad,
   installObjectUrls,
+  renderOnceFirst,
   setPageVisibility,
 } from "@fz/ui/testing";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
@@ -35,6 +36,7 @@ import { userEvent } from "@testing-library/user-event";
 import { squareOf } from "../rules/board/cells";
 import { BoardFrames } from "../testing/board_frames";
 import { BLUE_LINE, SMALL_LEVELS } from "../testing/small_levels";
+import { testProviders } from "../testing/test_providers";
 import { boardMetrics } from "../view/board/metrics";
 import { AppComponent, HELP_FAILED_WORDS } from "./app.component";
 import { BoardComponent } from "./board/board.component";
@@ -134,6 +136,8 @@ function layOutWide(): void {
 }
 
 describe("AppComponent", () => {
+  renderOnceFirst(() => renderApp(), testProviders());
+
   it("names the game in the page's one heading, in the bar", async () => {
     await renderApp();
 

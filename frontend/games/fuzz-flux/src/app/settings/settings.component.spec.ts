@@ -3,10 +3,17 @@ import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
 import { installFakeViewport } from "@fz/game-ui/testing";
 import { collectErrors } from "@fz/phaser/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
-import { type HeldLoad, OFFLINE, heldLoad, loadsSettled } from "@fz/ui/testing";
+import {
+  type HeldLoad,
+  OFFLINE,
+  heldLoad,
+  loadsSettled,
+  renderOnceFirst,
+} from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { SMALL_LEVELS } from "../../testing/small_levels";
+import { testProviders } from "../../testing/test_providers";
 import { DebugMenuComponent } from "../debug/debug_menu.component";
 import { LOAD_DEBUG_MENU } from "../debug/load_debug_menu";
 import { GAME_LEVELS } from "../tokens";
@@ -74,6 +81,8 @@ function settings(): SettingsService {
 }
 
 describe("SettingsComponent", () => {
+  renderOnceFirst(() => renderSettings(), testProviders());
+
   beforeEach(() => {
     // A system that allows motion, which jsdom alone doesn't say.
     installFakeViewport(390, 844);
