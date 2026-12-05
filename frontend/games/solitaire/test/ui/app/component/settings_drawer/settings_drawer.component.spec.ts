@@ -5,14 +5,16 @@ import { By } from "@angular/platform-browser";
 import { BugReportService } from "@fz/game-ui/bug_report";
 import { BUILD_INFO } from "@fz/game-ui/build_info";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
-import { installCompressionStreams } from "@fz/game-ui/testing";
+import { REPORT_WAIT, installCompressionStreams } from "@fz/game-ui/testing";
 import { ConfirmService } from "@fz/ui/confirm";
 import { ThemeService } from "@fz/ui/theme";
 import { SettingsDrawerComponent } from "@/ui/app/component/settings_drawer/settings_drawer.component";
 import { DebugPanelComponent } from "@/ui/app/component/debug_panel/debug_panel.component";
 import { GameDocumentationService } from "@/ui/app/service/game_documentation.service";
 import { RecentGamesService } from "@/ui/app/service/recent_games.service";
+import { renderOnceFirst } from "@fz/ui/testing";
 import { configureUiTestBed, type UiHarness } from "@test/support/ui/testbed";
+import { specProviders } from "@test/support/spec_providers";
 import {
   clickElement,
   query,
@@ -33,6 +35,17 @@ describe("SettingsDrawerComponent", () => {
   // A report started packs the game for its link.
   installCompressionStreams();
 
+  /** Takes the palette the drawer puts on the page off it, for the next test. */
+  function clearPage(): void {
+    delete document.documentElement.dataset["theme"];
+  }
+
+  renderOnceFirst(async () => {
+    await configureUiTestBed(SettingsDrawerComponent);
+    TestBed.createComponent(SettingsDrawerComponent).detectChanges();
+    clearPage();
+  }, specProviders());
+
   beforeEach(async () => {
     harness = await configureUiTestBed(SettingsDrawerComponent);
     TestBed.overrideProvider(BUILD_INFO, {
@@ -44,7 +57,7 @@ describe("SettingsDrawerComponent", () => {
   });
 
   afterEach(() => {
-    delete document.documentElement.dataset["theme"];
+    clearPage();
   });
 
   /** Opens the drawer and renders it. */
@@ -611,7 +624,7 @@ describe("SettingsDrawerComponent", () => {
 
       await vi.waitFor(() => {
         expect(reports.report()?.title).toBe("[Solitaire Collection] ");
-      });
+      }, REPORT_WAIT);
       expect(
         new URL(reports.report()?.url ?? "").searchParams.get("game"),
       ).toBe("Klondike · Draw Mode: Draw 3");

@@ -8,12 +8,26 @@ import { AppComponent } from "@/ui/app/component/app/app.component";
 import { HeaderBarComponent } from "@/ui/app/component/header_bar/header_bar.component";
 import { SettingsDrawerComponent } from "@/ui/app/component/settings_drawer/settings_drawer.component";
 import { GameBrowserService } from "@/ui/app/service/game_browser.service";
+import { renderOnceFirst } from "@fz/ui/testing";
 import { configureUiTestBed, type UiHarness } from "@test/support/ui/testbed";
+import { specProviders } from "@test/support/spec_providers";
 import { query, queryRequired } from "@test/support/dom";
 
 describe("AppComponent Composition", () => {
   let fixture: ComponentFixture<AppComponent>;
   let harness: UiHarness;
+
+  /** Takes off what the shell puts on the page, for the next test. */
+  function clearPage(): void {
+    delete document.documentElement.dataset["theme"];
+    document.head.querySelector('meta[name="theme-color"]')?.remove();
+  }
+
+  renderOnceFirst(async () => {
+    await configureUiTestBed(AppComponent);
+    TestBed.createComponent(AppComponent).detectChanges();
+    clearPage();
+  }, specProviders());
 
   beforeEach(async () => {
     harness = await configureUiTestBed(AppComponent);
@@ -23,8 +37,7 @@ describe("AppComponent Composition", () => {
   });
 
   afterEach(() => {
-    delete document.documentElement.dataset["theme"];
-    document.head.querySelector('meta[name="theme-color"]')?.remove();
+    clearPage();
   });
 
   /** Puts the palette on the page, as a player choosing it does. */

@@ -28,3 +28,11 @@ export function installCompressionStreams(): void {
     vi.unstubAllGlobals();
   });
 }
+
+/**
+ * How long a spec waits, with `vi.waitFor()`, on a bug report it starts or
+ * loads, which packs or unpacks the game's state with gzip: `vi.waitFor()`
+ * gives up after 1 s, which a busy runner can take over that, and reads
+ * none of Testing Library's settings.
+ */
+export const REPORT_WAIT = { timeout: 3000 } as const;

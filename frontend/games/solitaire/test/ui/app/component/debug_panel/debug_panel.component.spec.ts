@@ -4,7 +4,7 @@ import { TestBed, type ComponentFixture } from "@angular/core/testing";
 import { DebugPanelComponent } from "@/ui/app/component/debug_panel/debug_panel.component";
 import { packState } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU, DEV_BUILD } from "@fz/game-ui/debug_menu";
-import { installCompressionStreams } from "@fz/game-ui/testing";
+import { REPORT_WAIT, installCompressionStreams } from "@fz/game-ui/testing";
 import { POSITION_TAG } from "@/ui/app/model/game_position";
 import { configureUiTestBed, type UiHarness } from "@test/support/ui/testbed";
 import { within } from "@testing-library/dom";
@@ -94,7 +94,7 @@ describe("DebugPanelComponent", () => {
 
       await vi.waitFor(() => {
         expect(harness.model.restore).toHaveBeenCalledOnce();
-      });
+      }, REPORT_WAIT);
     });
 
     it("says when the game is loaded, so the drawer can close", async () => {
@@ -106,7 +106,7 @@ describe("DebugPanelComponent", () => {
 
       await vi.waitFor(() => {
         expect(loaded).toHaveBeenCalledOnce();
-      });
+      }, REPORT_WAIT);
     });
 
     it("says why pasted text could not be loaded", async () => {
@@ -117,7 +117,7 @@ describe("DebugPanelComponent", () => {
         expect(
           within(rootElement(fixture)).getByRole("status").textContent,
         ).toBe("There is no game state in that text.");
-      });
+      }, REPORT_WAIT);
     });
   });
 });

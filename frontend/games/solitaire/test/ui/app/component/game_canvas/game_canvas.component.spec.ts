@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 import { TestBed, type ComponentFixture } from "@angular/core/testing";
+import { provideLocationMocks } from "@angular/common/testing";
+import { provideRouter } from "@angular/router";
 import { GameCanvasComponent } from "@/ui/app/component/game_canvas/game_canvas.component";
 import { GameCatalogService } from "@/ui/app/service/game_catalog.service";
 import { PresentationSettingsService } from "@/ui/app/service/presentation_settings.service";
@@ -27,13 +29,16 @@ describe("GameCanvasComponent", () => {
   let run: SceneRun<BoardScene> | undefined;
 
   beforeEach(async () => {
-    location.hash = "";
-
     await TestBed.configureTestingModule({
       imports: [GameCanvasComponent],
       providers: [
         GameCatalogService,
         provideFakePhaserCanvas({ readyAtOnce: false }),
+        // A route for any game, on a location of the spec's own, so choosing
+        // one routes there, rather than failing and logging it, and leaves
+        // the page's URL alone.
+        provideRouter([{ path: "**", children: [] }]),
+        provideLocationMocks(),
       ],
     }).compileComponents();
 

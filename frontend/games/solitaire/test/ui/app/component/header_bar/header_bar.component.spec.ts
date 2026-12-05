@@ -18,6 +18,7 @@ import {
 import { configureUiTestBed, type UiHarness } from "@test/support/ui/testbed";
 import {
   type FakeViewport,
+  REPORT_WAIT,
   installCompressionStreams,
   installFakeViewport,
 } from "@fz/game-ui/testing";
@@ -92,7 +93,7 @@ describe("HeaderBarComponent", () => {
     const reports = TestBed.inject(BugReportService);
     await vi.waitFor(() => {
       expect(reports.report()).not.toBeNull();
-    });
+    }, REPORT_WAIT);
     return reports.report()?.title;
   }
 
@@ -372,7 +373,7 @@ describe("HeaderBarComponent", () => {
 
       await vi.waitFor(() => {
         expect(handled).toHaveBeenCalledWith(problem);
-      });
+      }, REPORT_WAIT);
     });
 
     it("names the icon-only bug report button once, by its tooltip", () => {

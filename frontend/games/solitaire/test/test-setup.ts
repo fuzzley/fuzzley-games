@@ -1,9 +1,12 @@
 import "@angular/compiler";
 import { TestBed } from "@angular/core/testing";
 import { setupTestBed } from "@analogjs/vitest-angular/setup-testbed";
-import { provideReportPicture } from "@fz/game-ui/testing";
+import { createRandom } from "@fz/core/random";
 import { installHeadlessPhaser } from "@fz/phaser/testing";
-import { installDialogPolyfill, provideMemoryStorage } from "@fz/ui/testing";
+import { installDialogPolyfill } from "@fz/ui/testing";
+import { configure } from "@testing-library/dom";
+import type { MockInstance } from "vitest";
+import { specProviders } from "./support/spec_providers";
 
 setupTestBed({
   zoneless: true,
@@ -18,11 +21,23 @@ if (typeof window !== "undefined") {
   installHeadlessPhaser();
 }
 
-// Each test's app stores in a store of its own, so nothing it keeps leaks
-// into the next. A bug report takes no picture, which over jsdom takes long
-// enough to time a spec out.
+// Testing Library's `findBy*` and `waitFor` give up after 1 s, which a busy
+// runner can take to render and settle a page. 3 s leaves a test with one
+// such wait room to fail inside its 5 s, with what the page showed.
+configure({ asyncUtilTimeout: 3000 });
+
+// A game deals from `Math.random` unless it is handed a source, so each test
+// draws from a seeded one, and deals the same cards on every run.
+let seeded: MockInstance<() => number> | undefined;
+
 beforeEach(() => {
-  TestBed.configureTestingModule({
-    providers: [provideMemoryStorage(), provideReportPicture()],
-  });
+  seeded = vi.spyOn(Math, "random").mockImplementation(createRandom(1));
+});
+
+afterEach(() => {
+  seeded?.mockRestore();
+});
+
+beforeEach(() => {
+  TestBed.configureTestingModule({ providers: specProviders() });
 });

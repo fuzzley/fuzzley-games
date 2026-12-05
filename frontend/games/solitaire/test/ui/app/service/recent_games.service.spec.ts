@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { TestBed } from "@angular/core/testing";
 import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
 import {
@@ -24,6 +24,11 @@ beforeEach(() => {
   TestBed.configureTestingModule({
     providers: [provideMemoryStorage(storage)],
   });
+});
+
+// A test that hushes a warning gives the console back after it.
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 /** Klondike by the mock catalog's starting rules. */

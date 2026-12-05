@@ -6,6 +6,7 @@ import {
   beforeAll,
   afterAll,
   beforeEach,
+  afterEach,
   vi,
 } from "vitest";
 import { TestBed, type ComponentFixture } from "@angular/core/testing";
@@ -16,10 +17,15 @@ import { ConfirmService } from "@fz/ui/confirm";
 import { configureUiTestBed, type UiHarness } from "@test/support/ui/testbed";
 import type { MockGameModelOverrides } from "@test/support/ui/game_mock";
 import { installFakeViewport } from "@fz/game-ui/testing";
-import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
+import {
+  MemoryStorage,
+  provideMemoryStorage,
+  renderOnceFirst,
+} from "@fz/ui/testing";
 import { query, queryAll, queryRequired, queryText } from "@test/support/dom";
 import { isDialogOpen, pressEscape } from "@test/support/dialog";
 import { flushMicrotasks } from "@test/support/async";
+import { specProviders } from "@test/support/spec_providers";
 
 /** What the player's browser keeps, empty for each test. */
 let storage: MemoryStorage;
@@ -37,6 +43,9 @@ const WIDE = 1280;
 /** A phone's width, which shows the list and the preview one at a time. */
 const NARROW = 390;
 
+/** How long typing pauses before the browser announces what it found. */
+const TYPING_PAUSE_MS = 500;
+
 describe("GameBrowserComponent", () => {
   let fixture: ComponentFixture<GameBrowserComponent>;
   let harness: UiHarness;
@@ -50,6 +59,11 @@ describe("GameBrowserComponent", () => {
   afterAll(() => {
     Reflect.deleteProperty(Element.prototype, "scrollIntoView");
   });
+
+  renderOnceFirst(async () => {
+    await configureUiTestBed(GameBrowserComponent);
+    TestBed.createComponent(GameBrowserComponent).detectChanges();
+  }, specProviders());
 
   /** Builds the browser at a width, over a game in the given state. */
   async function build(
@@ -224,6 +238,10 @@ describe("GameBrowserComponent", () => {
       open();
     });
 
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
     it("shows the shortcut that opens it in the empty field", () => {
       expect(queryText(fixture, ".search-shortcut")).toBe("Ctrl K");
     });
@@ -304,28 +322,28 @@ describe("GameBrowserComponent", () => {
       expect(listed()).toHaveLength(3);
     });
 
-    it("announces how many games match once typing pauses", async () => {
+    it("announces how many games match once typing pauses", () => {
+      vi.useFakeTimers();
       type("free");
 
-      await vi.waitFor(() => {
-        fixture.detectChanges();
-        expect(queryText(fixture, '[aria-live="polite"]')).toBe("1 game.");
-      });
+      vi.advanceTimersByTime(TYPING_PAUSE_MS);
+      fixture.detectChanges();
+
+      expect(queryText(fixture, '[aria-live="polite"]')).toBe("1 game.");
     });
 
-    it("falls silent once the search is cleared", async () => {
+    it("falls silent once the search is cleared", () => {
+      vi.useFakeTimers();
       type("free");
-      await vi.waitFor(() => {
-        fixture.detectChanges();
-        expect(queryText(fixture, '[aria-live="polite"]')).toBe("1 game.");
-      });
+      vi.advanceTimersByTime(TYPING_PAUSE_MS);
+      fixture.detectChanges();
+      expect(queryText(fixture, '[aria-live="polite"]')).toBe("1 game.");
 
       type("");
+      vi.advanceTimersByTime(TYPING_PAUSE_MS);
+      fixture.detectChanges();
 
-      await vi.waitFor(() => {
-        fixture.detectChanges();
-        expect(queryText(fixture, '[aria-live="polite"]')).toBe("");
-      });
+      expect(queryText(fixture, '[aria-live="polite"]')).toBe("");
     });
 
     it("announces from inside the dialog, which hides the page behind it", () => {

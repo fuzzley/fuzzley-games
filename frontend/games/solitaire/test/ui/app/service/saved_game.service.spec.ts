@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { TestBed } from "@angular/core/testing";
 import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
 import { SavedGameService } from "@/ui/app/service/saved_game.service";
@@ -42,6 +42,11 @@ beforeEach(() => {
   TestBed.configureTestingModule({
     providers: [provideMemoryStorage(storage)],
   });
+});
+
+// A test that hushes a warning gives the console back after it.
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 interface Harness {

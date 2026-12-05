@@ -242,7 +242,10 @@ Each library keeps its specs' helpers in its `testing` entry. The
   `installCompressionStreams()`, called at a spec file's top or in a
   describe, for a spec that packs a bug report's state, since jsdom has no
   compression streams; it takes off every stubbed global after each test, so
-  such a spec stubs its own in a test or a `beforeEach`. And
+  such a spec stubs its own in a test or a `beforeEach`. `REPORT_WAIT`
+  gives a `vi.waitFor()` on such a report 3 s: `vi.waitFor()` gives up
+  after 1 s, which a busy runner's gzip can take, and reads none of
+  Testing Library's settings. And
   `provideReportPicture()`, given to each test in the setup file of a game
   that takes reports, since snapdom can't draw a page in jsdom and fails
   slowly enough to time a spec out.
