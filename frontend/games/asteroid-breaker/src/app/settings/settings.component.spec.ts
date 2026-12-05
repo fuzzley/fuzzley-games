@@ -2,7 +2,7 @@ import { TestBed } from "@angular/core/testing";
 import { FRAME_MS } from "@fz/core/testing";
 import { packState } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
-import { installCompressionStreams } from "@fz/game-ui/testing";
+import { REPORT_WAIT, installCompressionStreams } from "@fz/game-ui/testing";
 import { ConfirmService } from "@fz/ui/confirm";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
@@ -407,9 +407,10 @@ describe("SettingsComponent", () => {
       await user.paste(await packState(REPORT_TAG, state));
       await user.click(screen.getByRole("button", { name: "Load" }));
 
+      // The report unpacks through gzip, on real time.
       await vi.waitFor(() => {
         expect(closed).toHaveBeenCalledOnce();
-      });
+      }, REPORT_WAIT);
     });
   });
 });
