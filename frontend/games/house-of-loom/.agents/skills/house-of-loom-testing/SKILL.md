@@ -22,7 +22,7 @@ repository's root.
 - **`sim`, in Node, never with coverage:** the judge's goldens
   (`src/rules/visits/golden/`), every visit played by the solver
   (`src/rules/visits/every_visit/`), and the benchmarks, in a `benchmarks/`
-  folder of any layer, some of which hold a time.
+  folder of any layer, which print their times and hold none.
 - **`dom`, in jsdom:** every other spec under `src/`, the scene's and the
   shell's.
 
