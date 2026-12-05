@@ -397,9 +397,10 @@ describe("runTestsScript", () => {
 
   it.each([
     [6, 2],
+    [8, 2],
     [1, 1],
   ])(
-    "shares %i cores out by the workspaces run at once, as %i each, rounded as Vitest rounds a share",
+    "shares %i cores out by the workspaces run at once, as %i each, rounded down to no fewer than one, so they add up to no more than the cores",
     async (cores, workers) => {
       const root = await rootOfThree();
       const commands = fakeCommands();

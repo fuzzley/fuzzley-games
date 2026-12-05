@@ -52,8 +52,9 @@ to `frontend/`.
   raised as they rise.
 - **A script that runs Vitest twice hands each run its arguments (`"$@"`).**
   Yarn adds them to a script's last command alone, so the first run would
-  miss the root's `--maxWorkers`, take every core beside three other
-  suites, and time their specs out: flaky, and no check fails.
+  miss the root's `--maxWorkers`, take the config's own workers, on CI all
+  but one core, beside three other suites, and time their specs out:
+  flaky, and no check fails.
 - **A workspace's step reads nothing another workspace's step writes.** The
   root runs every workspace's `lint`, `typecheck`, `test` and `build` side
   by side, so none may wait on another's.

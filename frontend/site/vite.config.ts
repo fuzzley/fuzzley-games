@@ -1,5 +1,10 @@
 import { angularPlugins } from "@fz/dev/vite";
-import { angularSpecs, coverage, nodeSpecs } from "@fz/dev/vitest";
+import {
+  angularSpecs,
+  coverage,
+  nodeSpecs,
+  rootSettings,
+} from "@fz/dev/vitest";
 import { fuzzleyStyle } from "@fz/style/vite";
 import { defineConfig } from "vitest/config";
 import {
@@ -32,6 +37,9 @@ export default defineConfig({
     host: true,
   },
   test: {
+    // Both projects take its workers, as neither is declared with
+    // `extends: false`.
+    ...rootSettings(),
     coverage: coverage({
       include: ["src/**/*.ts", "tools/**/*.{ts,mjs}"],
       exclude: ["src/app/main.ts", "src/test-setup.ts", "src/app/testing/**"],

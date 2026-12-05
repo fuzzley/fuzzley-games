@@ -1,6 +1,6 @@
 import { realpathSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { devNull, tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { type Plugin, createServer, normalizePath, resolveConfig } from "vite";
 import type {
@@ -9,6 +9,7 @@ import type {
 } from "vitest/config";
 import {
   type CacheKeyIdGeneratorContext,
+  type CliOptions,
   type Vitest,
   type VitestPluginContext,
   createVitest,
@@ -21,6 +22,8 @@ import {
   nodeSpecs,
   nodeTests,
   phaserFromCommonJs,
+  rootSettings,
+  workers,
 } from "./vitest.ts";
 
 /** Floors a suite would set. */
@@ -239,16 +242,22 @@ function oxcCodeOf(
   return include;
 }
 
+/** Returns a folder of its own holding the files, each empty. */
+async function folderWith(files: readonly string[]): Promise<string> {
+  const root = await mkdtemp(join(tmpdir(), "fz-dev-projects-"));
+  for (const file of files) {
+    await written(root, file, "");
+  }
+  return root;
+}
+
 /** Writes files into a folder of their own, hands it to `use` and removes it. */
 async function inFolder<T>(
   files: readonly string[],
   use: (root: string) => Promise<T>,
 ): Promise<T> {
-  const root = await mkdtemp(join(tmpdir(), "fz-dev-projects-"));
+  const root = await folderWith(files);
   try {
-    for (const file of files) {
-      await written(root, file, "");
-    }
     return await use(root);
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -265,49 +274,60 @@ async function written(
   await writeFile(join(root, file), text);
 }
 
+/** Vitest, started on a folder of its own, and that folder. */
+interface Started {
+  readonly vitest: Vitest;
+  readonly root: string;
+}
+
 /**
- * Starts Vitest, given the projects, on a folder of its own holding the
- * files, hands it to `use` and closes it.
+ * Starts Vitest, given the projects and the options a command line would
+ * hand it, on a folder of its own holding the files, for {@link stopped} to
+ * close and remove. Where it can't start, it removes the folder itself.
  */
-async function withVitest<T>(
+async function started(
   files: readonly string[],
   projects: Omit<Projects, "root">,
-  use: (vitest: Vitest, root: string) => T | Promise<T>,
-): Promise<T> {
-  return inFolder(files, async (root) => {
+  options: Pick<CliOptions, "maxWorkers">,
+): Promise<Started> {
+  const root = await folderWith(files);
+  try {
     const config = angularTests({
       thresholds: THRESHOLDS,
       projects: { ...projects, root },
     });
     const vitest = await createVitest(
-      { config: false, root, watch: false },
+      { config: false, root, watch: false, ...options },
       { ...config, logLevel: "silent" },
     );
-    try {
-      return await use(vitest, root);
-    } finally {
-      await vitest.close();
-    }
-  });
+    return { vitest, root };
+  } catch (error) {
+    await rm(root, { recursive: true, force: true });
+    throw error;
+  }
+}
+
+/** Closes the Vitest {@link started} started, and removes its folder. */
+async function stopped({ vitest, root }: Started): Promise<void> {
+  await vitest.close();
+  await rm(root, { recursive: true, force: true });
 }
 
 /**
  * Returns the projects each spec runs in, by its path, as Vitest places the
  * files, so a spec run twice, or in none, shows.
  */
-async function placed(
-  files: readonly string[],
-  projects: Omit<Projects, "root">,
-): Promise<Record<string, string[]>> {
-  return withVitest(files, projects, async (vitest, root) => {
-    const specs = await vitest.globTestSpecifications();
-    const placements: Record<string, string[]> = {};
-    for (const spec of specs) {
-      const path = normalizePath(relative(root, spec.moduleId));
-      placements[path] = [...(placements[path] ?? []), spec.project.name];
-    }
-    return placements;
-  });
+async function placements({
+  vitest,
+  root,
+}: Started): Promise<Record<string, string[]>> {
+  const specs = await vitest.globTestSpecifications();
+  const placed: Record<string, string[]> = {};
+  for (const spec of specs) {
+    const path = normalizePath(relative(root, spec.moduleId));
+    placed[path] = [...(placed[path] ?? []), spec.project.name];
+  }
+  return placed;
 }
 
 describe("coverage", () => {
@@ -435,6 +455,12 @@ describe("angularTests", () => {
     expect(config.test).toMatchObject(angularSpecs());
   });
 
+  it("runs the specs on the root's settings", () => {
+    const config = angularTests({ thresholds: THRESHOLDS });
+
+    expect(config.test).toMatchObject(rootSettings());
+  });
+
   it("leaves the setup file out of coverage, with the files it is given", () => {
     const config = angularTests({
       exclude: ["src/main.ts"],
@@ -449,7 +475,11 @@ describe("angularTests", () => {
 });
 
 describe("angularTests, given projects", () => {
-  it("measures the projects together, with no plugin of its own", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("measures the projects together, on the root's settings, with no plugin of its own", () => {
     const config = angularTests({
       exclude: ["src/main.ts"],
       thresholds: THRESHOLDS,
@@ -458,6 +488,7 @@ describe("angularTests, given projects", () => {
 
     expect(config).toMatchObject({
       test: {
+        ...rootSettings(),
         coverage: coverage({
           exclude: ["src/test-setup.ts", "src/main.ts"],
           thresholds: THRESHOLDS,
@@ -609,28 +640,29 @@ describe("angularTests, given projects", () => {
     expect(new Set(keys).size).toBe(3);
   });
 
-  it("hands dom's server each file added to or removed from the config's, which Vitest watches through", async () => {
-    const seen = await withVitest([], PROJECTS, (vitest) => {
-      const events: string[][] = [];
-      const dom = vitest.projects.find((project) => project.name === "dom");
-      dom?.vite.watcher.on("add", (file: string) => events.push(["add", file]));
-      dom?.vite.watcher.on("unlink", (file: string) =>
-        events.push(["unlink", file]),
-      );
+  it("hands each project the workers it takes off CI, as the root has them, which it would not inherit", () => {
+    vi.stubEnv("CI", "");
 
-      vitest.vite.watcher.emit("add", "src/app/new.component.ts");
-      vitest.vite.watcher.emit("unlink", "src/app/old.component.ts");
-      return events;
-    });
+    const config = angularTests({ thresholds: THRESHOLDS, projects: PROJECTS });
 
-    expect(seen).toEqual([
-      ["add", "src/app/new.component.ts"],
-      ["unlink", "src/app/old.component.ts"],
-    ]);
+    const { maxWorkers } = workers({});
+    expect([
+      config.test?.maxWorkers,
+      ...[...projectsOf(config).values()].map(
+        (project) => project.test?.maxWorkers,
+      ),
+    ]).toEqual([maxWorkers, maxWorkers, maxWorkers, maxWorkers]);
   });
+});
 
-  it("runs each spec once: those of pure's folders in pure, the simulations in sim and every other in dom", async () => {
-    const projects = await placed(
+describe("angularTests, given projects, as Vitest starts them", () => {
+  // One Vitest serves every case, as starting one takes a while and none
+  // changes what it made of the config. It is stopped once they end, unless
+  // it never started.
+  let run: Started;
+
+  beforeAll(async () => {
+    run = await started(
       [
         "src/app/app.component.spec.ts",
         "src/scene/scene.spec.ts",
@@ -641,7 +673,32 @@ describe("angularTests, given projects", () => {
         "tools/report.spec.ts",
       ],
       PROJECTS,
+      // As `yarn verify` and the root's `yarn test` hand it.
+      { maxWorkers: 3 },
     );
+    return () => stopped(run);
+  });
+
+  it("hands dom's server each file added to or removed from the config's, which Vitest watches through", () => {
+    const { vitest } = run;
+    const seen: string[][] = [];
+    const dom = vitest.projects.find((project) => project.name === "dom");
+    dom?.vite.watcher.on("add", (file: string) => seen.push(["add", file]));
+    dom?.vite.watcher.on("unlink", (file: string) =>
+      seen.push(["unlink", file]),
+    );
+
+    vitest.vite.watcher.emit("add", "src/app/new.component.ts");
+    vitest.vite.watcher.emit("unlink", "src/app/old.component.ts");
+
+    expect(seen).toEqual([
+      ["add", "src/app/new.component.ts"],
+      ["unlink", "src/app/old.component.ts"],
+    ]);
+  });
+
+  it("runs each spec once: those of pure's folders in pure, the simulations in sim and every other in dom", async () => {
+    const projects = await placements(run);
 
     expect(projects).toEqual({
       "src/app/app.component.spec.ts": ["dom"],
@@ -652,6 +709,14 @@ describe("angularTests, given projects", () => {
       "src/testing/picture.spec.ts": ["pure"],
       "tools/report.spec.ts": ["pure"],
     });
+  });
+
+  it("runs every project on the workers a command line's --maxWorkers gives, over the config's", () => {
+    const { vitest } = run;
+
+    const counts = vitest.projects.map((project) => project.config.maxWorkers);
+
+    expect(counts).toEqual([3, 3, 3]);
   });
 });
 
@@ -682,11 +747,51 @@ describe("phaserFromCommonJs", () => {
 });
 
 describe("nodeTests", () => {
-  it("runs the specs in Node, held to its floors", () => {
+  it("runs the specs in Node, on the root's settings, where git reads neither the machine's config nor its user's, held to its floors", () => {
     const config = nodeTests({ thresholds: THRESHOLDS });
 
     expect(config).toEqual({
-      test: { ...nodeSpecs(), coverage: coverage({ thresholds: THRESHOLDS }) },
+      test: {
+        ...nodeSpecs(),
+        ...rootSettings(),
+        env: { GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: "1" },
+        coverage: coverage({ thresholds: THRESHOLDS }),
+      },
     });
+  });
+});
+
+describe("workers", () => {
+  it.each([
+    [24, 6],
+    [6, 2],
+    [1, 1],
+  ])(
+    "gives a run off CI on %i cores about a quarter of them, %i, as the machine is shared",
+    (cores, count) => {
+      const settings = workers({}, cores);
+
+      expect(settings).toEqual({ maxWorkers: count });
+    },
+  );
+
+  it("leaves the workers to Vitest on CI", () => {
+    const settings = workers({ CI: "true" }, 24);
+
+    expect(settings).toEqual({});
+  });
+});
+
+describe("rootSettings", () => {
+  it("holds a vm pool's worker to 512 MB, and a run off CI to its workers", () => {
+    const settings = rootSettings({});
+
+    expect(settings).toEqual({ ...workers({}), vmMemoryLimit: "512MB" });
+  });
+
+  it("leaves the workers to Vitest on CI", () => {
+    const settings = rootSettings({ CI: "true" });
+
+    expect(settings).toEqual({ vmMemoryLimit: "512MB" });
   });
 });

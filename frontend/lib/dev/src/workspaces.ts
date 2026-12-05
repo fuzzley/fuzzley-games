@@ -261,11 +261,13 @@ export function shellQuoted(
  * Each workspace's Vitest is handed its share of the cores as a number,
  * never as a share such as 25%, which Windows' shell reads as the start of
  * a variable, and the cores are shared by the workspaces that run at once,
- * so one run alone gets them all. Off CI, where a runner starts with no
- * cache, each run of `test` keeps Node's compile cache under the root's
- * `node_modules/.cache/`, which Vitest doesn't turn on itself, as tsc,
- * ESLint, Vite and Prettier do. A run of `test:coverage` doesn't, as Node
- * says coverage can be less precise in code read from the cache.
+ * rounded down to no fewer than one each, so their workers add up to no
+ * more than the cores, and one run alone gets them all. Off CI, where a
+ * runner starts with no cache, each run of `test` keeps Node's compile
+ * cache under the root's `node_modules/.cache/`, which Vitest doesn't turn
+ * on itself, as tsc, ESLint, Vite and Prettier do. A run of
+ * `test:coverage` doesn't, as Node says coverage can be less precise in
+ * code read from the cache.
  */
 export async function runTestsScript(
   args: readonly string[],
@@ -314,7 +316,7 @@ export async function runTestsScript(
   if (isStop(chosen)) return stopWith(chosen, printer);
 
   const lanes = Math.min(jobs, chosen.length);
-  const workers = Math.max(1, Math.round(cores / lanes));
+  const workers = Math.max(1, Math.floor(cores / lanes));
   const command = [`yarn run ${script} --maxWorkers=${workers}`, ...quoted];
   const testsEnv = script === "test" ? compileCached(env, root) : env;
   const outcomes = await runInLanes(

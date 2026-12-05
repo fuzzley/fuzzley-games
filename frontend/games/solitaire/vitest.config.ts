@@ -1,7 +1,7 @@
 import { defineConfig } from "vitest/config";
 import path from "path";
 import angular from "@analogjs/vite-plugin-angular";
-import { coverage, phaserFromCommonJs } from "@fz/dev/vitest";
+import { coverage, phaserFromCommonJs, rootSettings } from "@fz/dev/vitest";
 
 export default defineConfig({
   plugins: [angular(), phaserFromCommonJs()],
@@ -10,6 +10,7 @@ export default defineConfig({
     environment: "node",
     setupFiles: ["test/test-setup.ts"],
     include: ["test/**/*.spec.ts", "tools/**/*.spec.ts"],
+    ...rootSettings(),
     coverage: coverage({
       thresholds: {
         // A floor a little under the suite's real figures; raise it as they

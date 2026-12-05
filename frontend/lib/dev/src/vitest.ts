@@ -5,6 +5,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { availableParallelism, devNull } from "node:os";
 import { join } from "node:path";
 import angular, {
   type AnalogIntegrationPlugin,
@@ -79,12 +80,50 @@ export type Specs = Pick<
 >;
 
 /**
+ * The environment the settings are read from, each variable by its name.
+ * Every workspace's config type-checks this file, so it imports no module
+ * of its own library, whose `.ts` name some can't take.
+ */
+type Env = Readonly<Record<string, string | undefined>>;
+
+/** How many workers a workspace's specs run on, where a config says. */
+export type Workers = Pick<InlineConfig, "maxWorkers">;
+
+/** The settings a workspace's root config holds for every run of its specs. */
+export type RootSettings = Workers & Pick<InlineConfig, "vmMemoryLimit">;
+
+/**
+ * The heap a worker of a vm pool, which runs the Angular specs, may hold
+ * after a spec file before Vitest starts a fresh one. Left alone, it is the
+ * machine's memory over the workers, the whole of it for a run on one, and
+ * a worker grows toward it file by file.
+ *
+ * Measured with `--logHeapUsage`, House of Loom's 85 specs in jsdom on four
+ * workers left a worker about 160 MB after its first file and some 25 MB
+ * more after each, near 700 MB by its 21st. 512 MB keeps a worker within
+ * the 1 GB `yarn verify` counts for each, with room for what a file holds
+ * while it runs and what a worker keeps outside its heap.
+ */
+const VM_MEMORY_LIMIT = "512MB";
+
+/**
+ * The environment the specs of a workspace that runs in Node see: git reads
+ * neither the machine's config nor its user's, whose hooks, signing or
+ * default branch could fail a spec that runs it. A spec that commits names
+ * its own author.
+ */
+const NODE_SPECS_ENV: Readonly<Record<string, string>> = {
+  GIT_CONFIG_GLOBAL: devNull,
+  GIT_CONFIG_NOSYSTEM: "1",
+};
+
+/**
  * Returns the V8 coverage settings, reported as text, and as HTML too unless
  * `CI` is `true`, since nothing on CI reads it.
  */
 export function coverage(
   { include = ["src/**/*.ts"], exclude, thresholds }: Coverage,
-  env: Readonly<Record<string, string | undefined>> = process.env,
+  env: Env = process.env,
 ): NonNullable<InlineConfig["coverage"]> {
   return {
     provider: "v8",
@@ -94,6 +133,31 @@ export function coverage(
     ...(exclude === undefined ? {} : { exclude: [...exclude] }),
     thresholds,
   };
+}
+
+/**
+ * Returns how many workers a run started in one workspace gets: off CI,
+ * where the machine is shared, about a quarter of its cores, rather than
+ * Vitest's all but one; on CI, Vitest's. The root's `yarn test` and
+ * `yarn verify` hand each Vitest its share with `--maxWorkers`, which wins
+ * over a config's.
+ */
+export function workers(
+  env: Env = process.env,
+  cores: number = availableParallelism(),
+): Workers {
+  return env["CI"] === "true" ? {} : { maxWorkers: Math.ceil(cores / 4) };
+}
+
+/**
+ * Returns the settings a workspace's root config holds for every run of its
+ * specs: the {@link workers}, which a project declared with
+ * `extends: false` doesn't take from it and must be handed too, and how far
+ * a vm pool's worker grows before a fresh one starts, which Vitest reads
+ * from the root config alone.
+ */
+export function rootSettings(env: Env = process.env): RootSettings {
+  return { ...workers(env), vmMemoryLimit: VM_MEMORY_LIMIT };
 }
 
 /**
@@ -126,8 +190,8 @@ export function nodeSpecs(
 /**
  * Returns the config of a workspace whose specs test Angular code, with
  * Analog's plugin to compile it and Phaser loaded from its CommonJS build,
- * in one project or in those it names. Coverage leaves out
- * `src/test-setup.ts`.
+ * in one project or in those it names, with {@link rootSettings}. Coverage
+ * leaves out `src/test-setup.ts`.
  */
 export function angularTests({
   exclude = [],
@@ -141,15 +205,31 @@ export function angularTests({
   if (projects === undefined) {
     return {
       plugins: [angular(), rawLeftToVite(), phaserFromCommonJs()],
-      test: { ...angularSpecs(), coverage: measured },
+      test: { ...angularSpecs(), ...rootSettings(), coverage: measured },
     };
   }
-  return { test: { coverage: measured, projects: angularProjects(projects) } };
+  return {
+    test: {
+      ...rootSettings(),
+      coverage: measured,
+      projects: angularProjects(projects),
+    },
+  };
 }
 
-/** Returns the config of a workspace whose specs run in Node. */
+/**
+ * Returns the config of a workspace whose specs run in Node, with
+ * {@link rootSettings}, where git reads no config of the machine's.
+ */
 export function nodeTests(settings: Coverage): ViteUserConfig {
-  return { test: { ...nodeSpecs(), coverage: coverage(settings) } };
+  return {
+    test: {
+      ...nodeSpecs(),
+      ...rootSettings(),
+      env: NODE_SPECS_ENV,
+      coverage: coverage(settings),
+    },
+  };
 }
 
 /**
@@ -188,7 +268,9 @@ export function phaserFromCommonJs(): Plugin {
 /**
  * Returns the Vitest projects an Angular workspace's specs run in, each a
  * config of its own, so each starts only what its specs need: `dom`,
- * `pure` and, where it has simulations, `sim`.
+ * `pure` and, where it has simulations, `sim`. Each is handed the
+ * {@link workers} the root has, which it would not take from it, and which
+ * Vitest needs alike in each to run them side by side.
  */
 function angularProjects({
   root,
@@ -197,6 +279,7 @@ function angularProjects({
 }: Projects): TestProjectInlineConfiguration[] {
   const compilers = compilersOf(root, pure);
   const simulations = specsIn(sim);
+  const shared = workers();
   const projects: TestProjectInlineConfiguration[] = [
     {
       extends: false,
@@ -220,6 +303,7 @@ function angularProjects({
       test: {
         name: "dom",
         ...angularSpecs(),
+        ...shared,
         // Every spec under `src/` the other two don't run, so none there
         // runs in neither.
         exclude: [...configDefaults.exclude, ...simulations, ...specsIn(pure)],
@@ -230,6 +314,7 @@ function angularProjects({
       test: {
         name: "pure",
         ...nodeSpecs(specsIn(pure)),
+        ...shared,
         exclude: [...configDefaults.exclude, ...simulations],
       },
     },
@@ -237,7 +322,7 @@ function angularProjects({
   if (sim.length > 0) {
     projects.push({
       extends: false,
-      test: { name: "sim", ...nodeSpecs(simulations) },
+      test: { name: "sim", ...nodeSpecs(simulations), ...shared },
     });
   }
   return projects;
