@@ -238,16 +238,47 @@ function isUsageError(error: unknown): error is Error {
 }
 
 /**
+ * The loads through Vite under way or done, each by its root and the module
+ * asked for, as the promise of the module.
+ */
+const loadsThroughVite = new Map<string, Promise<unknown>>();
+
+/**
  * Returns a module of a workspace's TypeScript, by its path or its package's
  * name, loaded through Vite with none of the workspace's config, since Node
  * can't load an app's code as it is: it names its modules without
  * extensions and imports JSON, and `@fz/core` isn't written for Node to
  * strip its types.
  *
+ * Each module is loaded once for each root and id, as given, since a load
+ * starts Vite and transforms the module and all it imports, which can take
+ * a second or more on a busy machine: a second call, even one made before
+ * the first's load is done, has the first's module, and one made after a
+ * load failed loads it again. So its callers share the module, and none may
+ * change it, and a module changed after its load is not loaded again in the
+ * same process.
+ */
+export function importThroughVite<Module = Record<string, unknown>>(
+  id: string,
+  root: string,
+): Promise<Module> {
+  const key = JSON.stringify([root, id]);
+  const loaded = loadsThroughVite.get(key);
+  if (loaded !== undefined) return loaded as Promise<Module>;
+  const loading = loadThroughVite<Module>(id, root);
+  loadsThroughVite.set(key, loading);
+  loading.catch(() => {
+    loadsThroughVite.delete(key);
+  });
+  return loading;
+}
+
+/**
+ * Loads a module through Vite afresh, for {@link importThroughVite} to keep.
  * Vite is loaded only here, so a script that loads nothing through it
  * doesn't wait on it.
  */
-export async function importThroughVite<Module = Record<string, unknown>>(
+async function loadThroughVite<Module>(
   id: string,
   root: string,
 ): Promise<Module> {

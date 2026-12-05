@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -290,5 +290,56 @@ describe("importThroughVite", () => {
       speeds: ["slow", "fast"],
       shouted: "FAST",
     });
+  });
+
+  it("loads a module once for its root, for a call made while the first loads and for one made after", async () => {
+    const id = join(root, "rules.ts");
+    await writeFile(id, 'export const RULES: string = "kept";');
+
+    const [first, meanwhile] = await Promise.all([
+      importThroughVite(id, root),
+      importThroughVite(id, root),
+    ]);
+    const after = await importThroughVite(id, root);
+
+    expect(meanwhile).toBe(first);
+    expect(after).toBe(first);
+  });
+
+  it("loads a module again for another root, where its name may be another file's", async () => {
+    const other = join(root, "other");
+    await mkdir(other);
+    await writeFile(
+      join(root, "rules.ts"),
+      'export const WHICH: string = "first";',
+    );
+    await writeFile(
+      join(other, "rules.ts"),
+      'export const WHICH: string = "other";',
+    );
+
+    const loaded = await Promise.all([
+      importThroughVite("./rules.ts", root),
+      importThroughVite("./rules.ts", other),
+    ]);
+
+    expect(loaded.map((module) => module["WHICH"])).toEqual(["first", "other"]);
+  });
+
+  it("loads a module again once its load has failed", async () => {
+    const id = join(root, "rules.ts");
+    await writeFile(
+      id,
+      'import { SPEEDS } from "./speeds";\nexport const RULES: string[] = SPEEDS;',
+    );
+    await expect(importThroughVite(id, root)).rejects.toThrow(/\.\/speeds/);
+    await writeFile(
+      join(root, "speeds.ts"),
+      'export const SPEEDS: string[] = ["slow", "fast"];',
+    );
+
+    const loaded = await importThroughVite(id, root);
+
+    expect(loaded["RULES"]).toEqual(["slow", "fast"]);
   });
 });
