@@ -4,6 +4,7 @@ import { provideReportPicture } from "@fz/game-ui/testing";
 import { ConfirmService } from "@fz/ui/confirm";
 import {
   MemoryStorage,
+  loadsSettled,
   provideMemoryStorage,
   renderOnceFirst,
 } from "@fz/ui/testing";
@@ -45,11 +46,19 @@ interface MenuOptions {
   readonly sliders?: boolean;
 }
 
-/** Renders the debug menu, the game on the third of the small levels, dealt on seeds unlike their numbers and opened by the second cleared, its set's certificates loaded as given, its sliders left out unless asked for, and returns how often it said it played something. */
+/** Describes the debug menu rendered, and what a spec does with it. */
+interface RenderedMenu {
+  /** How often it said it played something. */
+  readonly played: ReturnType<typeof vi.fn>;
+  /** Waits for the page, and the promises a press set going, to settle. */
+  readonly settle: () => Promise<void>;
+}
+
+/** Renders the debug menu, the game on the third of the small levels, dealt on seeds unlike their numbers and opened by the second cleared, its set's certificates loaded as given, its sliders left out unless asked for. */
 async function renderMenu({
   certificates = () => Promise.resolve(SMALL_CERTIFICATES),
   sliders = false,
-}: MenuOptions = {}): Promise<{ played: ReturnType<typeof vi.fn> }> {
+}: MenuOptions = {}): Promise<RenderedMenu> {
   const played = vi.fn();
   if (!sliders) {
     TestBed.overrideTemplate(DebugTuningComponent, "<ng-content />");
@@ -72,7 +81,7 @@ async function renderMenu({
   TestBed.inject(ProgressService).recordCleared("2");
   await game.startLevel(3);
   await fixture.whenStable();
-  return { played };
+  return { played, settle: () => loadsSettled(fixture) };
 }
 
 /** Returns the slider of a number of the feel, by the label it shows, not its role and name, which would work out every slider's name. */
@@ -175,7 +184,7 @@ describe("DebugMenuComponent", () => {
   });
 
   it("keeps the drawer open where the player keeps the moves made", async () => {
-    const { played } = await renderMenu();
+    const { played, settle } = await renderMenu();
     const game = TestBed.inject(GameService);
     new BoardFrames(game).tap(
       squareOf(BLUE_LINE.from, 5),
@@ -187,9 +196,7 @@ describe("DebugMenuComponent", () => {
       screen.getByRole("button", { name: "Play the deal" }),
     );
     confirm.cancel();
-    await vi.waitFor(() => {
-      expect(confirm.isOpen()).toBe(false);
-    });
+    await settle();
 
     expect({
       played: played.mock.calls.length,
@@ -265,7 +272,7 @@ describe("DebugMenuComponent", () => {
   });
 
   it("keeps the drawer open where the player keeps the moves made, at Play the certificate", async () => {
-    const { played } = await renderMenu();
+    const { played, settle } = await renderMenu();
     const game = TestBed.inject(GameService);
     new BoardFrames(game).tap(
       squareOf(BLUE_LINE.from, 5),
@@ -277,9 +284,7 @@ describe("DebugMenuComponent", () => {
       await screen.findByRole("button", { name: "Play the certificate" }),
     );
     confirm.cancel();
-    await vi.waitFor(() => {
-      expect(confirm.isOpen()).toBe(false);
-    });
+    await settle();
 
     expect({
       played: played.mock.calls.length,
