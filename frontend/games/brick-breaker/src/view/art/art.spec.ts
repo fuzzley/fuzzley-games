@@ -163,20 +163,23 @@ function sizesOf(command: DrawCommand): number[] {
 }
 
 describe("atlasFrames at every unit down to a device pixel", () => {
-  it.each([1, 1.25, 1.5, 2, 3])(
-    "draws nothing at a size below nothing, at %f device pixels to a CSS pixel",
-    (pixelRatio) => {
-      const units = Array.from({ length: 16 }, (_, i) => i + 1);
+  // A case for each scale, so each atlas baked has its own 5 s: sixteen in
+  // one case run near a second on CI's four cores.
+  const scales: readonly ArtScale[] = [1, 1.25, 1.5, 2, 3].flatMap(
+    (pixelRatio) =>
+      Array.from({ length: 16 }, (_, i) => ({ unit: i + 1, pixelRatio })),
+  );
 
-      const negative = units.flatMap((unit) =>
-        atlasFrames(ART_PALETTE, { unit, pixelRatio })
-          .filter((frame) =>
-            frame.commands.some((command) =>
-              sizesOf(command).some((size) => size < 0),
-            ),
-          )
-          .map((frame) => `${frame.name} at ${String(unit)}`),
-      );
+  it.each(scales)(
+    "draws nothing at a size below nothing, at a unit of $unit device pixels, $pixelRatio to a CSS pixel",
+    (scale) => {
+      const negative = atlasFrames(ART_PALETTE, scale)
+        .filter((frame) =>
+          frame.commands.some((command) =>
+            sizesOf(command).some((size) => size < 0),
+          ),
+        )
+        .map((frame) => frame.name);
 
       expect(negative).toEqual([]);
     },
