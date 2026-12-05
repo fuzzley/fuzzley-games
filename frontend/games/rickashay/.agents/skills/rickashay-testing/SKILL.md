@@ -27,8 +27,9 @@ specs are the `angular-testing` skill's, the headless Phaser harness is
 - **`sim`, in Node, never with coverage:** the replays in
   `src/rules/levels/every_level/`, the floors in
   `src/rules/levels/every_floor/`, the checks in
-  `src/rules/levels/every_check/` and the benchmarks in
-  `src/rules/flight/benchmarks/`.
+  `src/rules/levels/every_check/`, the benchmarks in
+  `src/rules/flight/benchmarks/`, and First bounce's rally marks set
+  beside the sketch's in `src/testing/as_sketched/`.
 - **`dom`, in jsdom:** every other spec under `src/`, the scene's and the
   shell's. A spec in a new folder outside those runs here until the config
   names its folder.

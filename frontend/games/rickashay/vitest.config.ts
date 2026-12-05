@@ -46,14 +46,16 @@ export default defineConfig(
       // jsdom.
       pure: ["src/rules", "src/view", "src/testing", "tools"],
       // The specs that replay every level's certificates, hold the careless
-      // player to its floors, check every level, and time the flight,
-      // without the coverage that would slow them several times over: the
-      // other rules specs alone hold the rules to their floor.
+      // player to its floors, check every level, time the flight, and set
+      // First bounce's rally marks beside the sketch's, without the coverage
+      // that would slow them several times over: the other specs alone hold
+      // the rules and the helpers to their floor.
       sim: [
         "src/rules/levels/every_level",
         "src/rules/levels/every_floor",
         "src/rules/levels/every_check",
         "src/rules/flight/benchmarks",
+        "src/testing/as_sketched",
       ],
     },
   }),

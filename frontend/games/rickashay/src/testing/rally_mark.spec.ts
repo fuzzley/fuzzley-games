@@ -1,11 +1,12 @@
 import type { Aim } from "@fz/brick-wall/rules/aims";
 import { wallFrom } from "@fz/brick-wall/rules/level_picture";
-import type { PlayedCarelessly } from "@fz/brick-wall/testing/careless";
-import { floorGames } from "@fz/brick-wall/testing/holders";
+import {
+  type PlayedCarelessly,
+  playCarelessly,
+} from "@fz/brick-wall/testing/careless";
 import type { Line } from "@fz/brick-wall/testing/solver";
 import { WALL_LEGEND } from "../rules/levels/legend";
-import { LEVELS } from "../rules/levels/levels";
-import { levelPlayOf, linePlayOf } from "./line_play";
+import { linePlayOf } from "./line_play";
 import { ralliesOf, rallyLineHolds, rallyMarkFrom } from "./rally_mark";
 
 /**
@@ -22,9 +23,6 @@ function gamesOf(
 ): readonly Pick<PlayedCarelessly<Aim>, "line">[] {
   return lines.map((line) => ({ line }));
 }
-
-/** The first level, First bounce, whose best rallies the sketch measured too. */
-const FIRST_BOUNCE = LEVELS[0]!;
 
 describe("ralliesOf", () => {
   it("gives the rally of each round a line plays from the level's opening, in turn", () => {
@@ -73,27 +71,15 @@ describe("rallyMarkFrom", () => {
     expect(() => rallyMarkFrom(A_ROW, [])).toThrow(RangeError);
   });
 
-  it("sets First bounce's marks on fields 11 and 16 deep from its floor games where the sketch's games did", () => {
-    // docs/rickashay/sketch/results.md: a game's best rally, at the middle,
-    // 18 on a field 11 deep and 24 on one 16 deep.
-    const marks = [11, 16].map(
-      (depth) =>
-        rallyMarkFrom(
-          levelPlayOf(FIRST_BOUNCE, depth),
-          floorGames(levelPlayOf, FIRST_BOUNCE, depth),
-        ).mark,
+  it("keeps a line that holds, its last flight at the mark or over, from the careless player's games", () => {
+    // Twenty games, as a floor plays, from seeds any would do.
+    const games = Array.from({ length: 20 }, (_, game) =>
+      playCarelessly(A_ROW, 1000 + game),
     );
 
-    expect(marks).toEqual([18, 24]);
-  });
+    const { mark, line } = rallyMarkFrom(A_ROW, games);
 
-  it("keeps a line that holds, its last flight at the mark or over", () => {
-    const play = levelPlayOf(FIRST_BOUNCE, 16);
-    const games = floorGames(levelPlayOf, FIRST_BOUNCE, 16);
-
-    const { mark, line } = rallyMarkFrom(play, games);
-
-    expect(rallyLineHolds(line, ralliesOf(play, line), mark)).toBe(true);
+    expect(rallyLineHolds(line, ralliesOf(A_ROW, line), mark)).toBe(true);
   });
 });
 
