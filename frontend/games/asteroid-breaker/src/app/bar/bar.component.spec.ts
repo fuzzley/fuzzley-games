@@ -12,12 +12,14 @@ import { paintRoles } from "@fz/style/testing";
 import { ConfirmService } from "@fz/ui/confirm";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
-import { figure, figureValue, figures } from "@fz/ui/testing";
+import { figure, figureValue, figures, renderOnceFirst } from "@fz/ui/testing";
 import { STILL } from "../../rules/ship/ship";
 import { STATIC_STEPS } from "../../rules/tuning";
 import type { WaveEntry } from "../../rules/waves/waves";
 import { inkOf, pilotsIn, poseIn, posesIn } from "../../testing/pilots";
+import { inFieldRoles } from "../../testing/painted_roles";
 import { ROLES } from "../../testing/roles";
+import { testProviders } from "../../testing/test_providers";
 import {
   SPEC_WAVE,
   STRAY_WAVES,
@@ -46,12 +48,10 @@ interface RenderedBar {
 }
 
 /**
- * Renders the bar over the specs' waves, or those given, in the field's
- * colors a stylesheet would give the page, which the face cam draws in, and
- * listens to what it asks for.
+ * Renders the bar over the specs' waves, or those given, and listens to what
+ * it asks for.
  */
 async function renderBar(waves?: readonly WaveEntry[]): Promise<RenderedBar> {
-  paintRoles(FIELD_ROLES, ROLES);
   const openSectors = vi.fn();
   const openHelp = vi.fn();
   const openSettings = vi.fn();
@@ -124,6 +124,14 @@ function pips(): boolean[] {
 }
 
 describe("BarComponent", () => {
+  renderOnceFirst(() => inFieldRoles(renderBar), testProviders());
+
+  // The field's colors, as a stylesheet would give the page, which the face
+  // cam draws in.
+  beforeEach(() => {
+    paintRoles(FIELD_ROLES, ROLES);
+  });
+
   describe("on a roomy screen", () => {
     // A browser reads a tooltip that says what an `aria-label` says again,
     // as the description, so each round button is named by its tooltip.

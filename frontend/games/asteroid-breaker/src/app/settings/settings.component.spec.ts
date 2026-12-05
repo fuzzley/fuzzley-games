@@ -4,6 +4,7 @@ import { packState } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
 import { REPORT_WAIT, installCompressionStreams } from "@fz/game-ui/testing";
 import { ConfirmService } from "@fz/ui/confirm";
+import { renderOnceFirst } from "@fz/ui/testing";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import {
@@ -12,6 +13,7 @@ import {
   provideSpecWaves,
   shoot,
 } from "../../testing/play";
+import { testProviders } from "../../testing/test_providers";
 import { TUNED, tuningLines } from "../../view/debug_tuning";
 import {
   AsteroidBreakerBugReports,
@@ -67,6 +69,8 @@ const PARTS = SOUND_BOXES.filter(
 );
 
 describe("SettingsComponent", () => {
+  renderOnceFirst(renderSettings, testProviders());
+
   it("stays shut until asked to open", async () => {
     await render(SettingsComponent, {
       inputs: { open: false },

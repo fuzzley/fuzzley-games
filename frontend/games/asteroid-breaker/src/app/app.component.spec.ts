@@ -19,6 +19,7 @@ import { userEvent } from "@testing-library/user-event";
 import {
   MemoryStorage,
   provideMemoryStorage,
+  renderOnceFirst,
   setPageVisibility,
 } from "@fz/ui/testing";
 import { Textures } from "phaser";
@@ -29,6 +30,7 @@ import { STILL } from "../rules/ship/ship";
 import { FIELD_SHORT_SIDE } from "../rules/tuning";
 import { parseWave, waveEntryOf } from "../rules/waves/waves";
 import { stepTimes } from "../testing/field_picture";
+import { testProviders } from "../testing/test_providers";
 import {
   SPEC_WAVE,
   SPEC_WAVES,
@@ -39,6 +41,7 @@ import {
 } from "../testing/play";
 import { paintRoles } from "@fz/style/testing";
 import { FIELD_ROLES } from "./board/field_roles";
+import { inFieldRoles } from "../testing/painted_roles";
 import { ROLES } from "../testing/roles";
 import { AppComponent } from "./app.component";
 import { provideAsteroidBreakerBugReports } from "./bug_report/asteroid_breaker_bug_reports";
@@ -138,6 +141,8 @@ async function settle(): Promise<void> {
 }
 
 describe("AppComponent", () => {
+  renderOnceFirst(() => inFieldRoles(renderApp), testProviders());
+
   afterEach(() => {
     vi.restoreAllMocks();
   });
