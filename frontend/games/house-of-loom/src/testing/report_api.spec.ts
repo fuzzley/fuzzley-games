@@ -1,5 +1,6 @@
 import { isListOf, isRecord } from "@fz/core/json";
 import { itemAt } from "@fz/core/records";
+import { SIM_TIMEOUT_MS } from "@fz/core/testing";
 import type { GuestEntry } from "../rules/visits/guests";
 import { GUESTS } from "../rules/visits/guests";
 import { REQUESTS } from "../rules/visits/requests";
@@ -187,13 +188,20 @@ describe("guestRow", () => {
 });
 
 describe("requestPlayed", () => {
-  it("plays a request as the sketch's report does, its row results.md's", () => {
-    const entry = requestEntry(3);
+  // A search and 4,000 looks, one play no batch can split: it stays in
+  // `pure`, whose coverage reaches the number drawn where none is given,
+  // which slows it two or three times over.
+  it(
+    "plays a request as the sketch's report does, its row results.md's",
+    { timeout: SIM_TIMEOUT_MS },
+    () => {
+      const entry = requestEntry(3);
 
-    expect(requestRow(entry, requestPlayed(entry))).toEqual(
-      resultsRow("Opening day", 3),
-    );
-  });
+      expect(requestRow(entry, requestPlayed(entry))).toEqual(
+        resultsRow("Opening day", 3),
+      );
+    },
+  );
 
   it("draws as many looks at random as it is told, as the design's random dresser does", async () => {
     const requests = await designExport("requests/requests.mjs", "REQUESTS");
@@ -210,13 +218,20 @@ describe("requestPlayed", () => {
 });
 
 describe("guestPlayed", () => {
-  it("plays a guest as the sketch's report does, its row results.md's", () => {
-    const entry = guestEntry(3);
+  // 4,000 rooms and a search, one play no batch can split, which takes a
+  // second alone: it stays in `pure`, whose coverage reaches the number
+  // played where none is given, which slows it two or three times over.
+  it(
+    "plays a guest as the sketch's report does, its row results.md's",
+    { timeout: SIM_TIMEOUT_MS },
+    () => {
+      const entry = guestEntry(3);
 
-    expect(guestRow(entry, guestPlayed(entry))).toEqual(
-      resultsRow(GUESTS_HEADING, 3),
-    );
-  });
+      expect(guestRow(entry, guestPlayed(entry))).toEqual(
+        resultsRow(GUESTS_HEADING, 3),
+      );
+    },
+  );
 
   it("plays a guest as hard as it is told", () => {
     const { fewest } = guestPlayed(guestEntry(1), { rooms: 1, climbs: 0 });

@@ -1,5 +1,6 @@
 import { isListOf, isRecord } from "@fz/core/json";
 import { itemAt } from "@fz/core/records";
+import { SIM_TIMEOUT_MS } from "@fz/core/testing";
 import { DYE_IDS } from "../rules/catalog/dyes";
 import type { RoomThingId } from "../rules/catalog/room_things";
 import { START } from "../rules/catalog/start";
@@ -529,16 +530,23 @@ describe("randomDresser", () => {
     expect(() => randomDresser(request(1), tilesAt(1), 0)).toThrow(RangeError);
   });
 
-  it("draws 4,000 looks where it is told no number, as the design's report does", async () => {
-    const design = await designCall(
-      "sketch/solve.mjs",
-      "randomDresser",
-      await designRequest(3),
-      await designWardrobe(3),
-    );
+  // 4,000 looks, drawn by the design and by the port, each one call no
+  // batch can split: it stays in `pure`, whose coverage reaches the number
+  // drawn where none is given, which slows it two or three times over.
+  it(
+    "draws 4,000 looks where it is told no number, as the design's report does",
+    { timeout: SIM_TIMEOUT_MS },
+    async () => {
+      const design = await designCall(
+        "sketch/solve.mjs",
+        "randomDresser",
+        await designRequest(3),
+        await designWardrobe(3),
+      );
 
-    expect(randomDresser(request(3), tilesAt(3))).toEqual(design);
-  });
+      expect(randomDresser(request(3), tilesAt(3))).toEqual(design);
+    },
+  );
 });
 
 describe("roomNearness", () => {
@@ -655,16 +663,24 @@ describe("playGuest", () => {
     ).toBeUndefined();
   });
 
-  it("plays 4,000 rooms where it is told no number, as the design's report does", async () => {
-    const played = await designCall(
-      "sketch/house.mjs",
-      "playGuest",
-      3,
-      DYE_IDS,
-    );
+  // 4,000 rooms, played by the design and by the port, one search no batch
+  // can split, which takes a second alone: it stays in `pure`, whose
+  // coverage reaches the number played where none is given, which slows it
+  // two or three times over.
+  it(
+    "plays 4,000 rooms where it is told no number, as the design's report does",
+    { timeout: SIM_TIMEOUT_MS },
+    async () => {
+      const played = await designCall(
+        "sketch/house.mjs",
+        "playGuest",
+        3,
+        DYE_IDS,
+      );
 
-    const { atLeast, fewest } = playGuest(guest(4), roomThingsAt(4));
+      const { atLeast, fewest } = playGuest(guest(4), roomThingsAt(4));
 
-    expect({ atLeast, fewest: fewest?.things }).toEqual(played);
-  });
+      expect({ atLeast, fewest: fewest?.things }).toEqual(played);
+    },
+  );
 });
