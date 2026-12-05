@@ -32,7 +32,7 @@ import { viewport } from "@fz/phaser/testing/pure";
 import { fireEvent, render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { FIELD_SHORT_SIDE } from "../../rules/tuning";
-import type { WaveEntry } from "../../rules/waves/waves";
+import { type WaveEntry, wavesOf } from "../../rules/waves/waves";
 import { SOUNDS_KEY } from "../../scene/belt_scene";
 import { humsIn } from "../../testing/belt_board";
 import {
@@ -63,6 +63,29 @@ import { BoardComponent, POINTS_FACE_WAIT_MS } from "./board.component";
 
 /** The longest the scene plays a wave for before a spec gives up on it. */
 const WAVE_LIMIT_MS = 30_000;
+
+/**
+ * A wave of four large volatiles in a cluster, which blast one another
+ * apart, for a spec that plays a wave to its end in the scene: a ship
+ * turning and firing clears it in about a second of the scene's time.
+ */
+const VOLATILE_WAVES: readonly WaveEntry[] = wavesOf([
+  {
+    id: "volatiles",
+    name: "Volatiles",
+    drops: 0,
+    waves: [
+      {
+        id: "volatiles",
+        name: "Volatiles",
+        rocks: [{ kind: "volatile", size: "large", count: 4 }],
+        formation: "cluster",
+        drops: 0,
+        strays: 0,
+      },
+    ],
+  },
+]);
 
 /** How the board lays the field out on a compact touch screen, its deck showing. */
 const TOUCH: BoardSetting = {
@@ -573,7 +596,7 @@ describe("BoardComponent", () => {
 
     describe("on a slow connection", () => {
       beforeEach(() => {
-        vi.useFakeTimers({ shouldAdvanceTime: true });
+        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       });
 
       afterEach(() => {
@@ -601,10 +624,11 @@ describe("BoardComponent", () => {
 
     /**
      * Runs the scene the board hands its canvas, as Phaser would, on a canvas
-     * of a size in CSS px.
+     * of a size in CSS px, over the specs' waves or those given.
      */
     async function runBoardScene(
       canvas: { width?: number; height?: number } = {},
+      waves?: readonly WaveEntry[],
     ): Promise<{
       board: HTMLElement;
       component: BoardComponent;
@@ -612,8 +636,10 @@ describe("BoardComponent", () => {
       run: SceneRun<HostedScene>;
       detectChanges: () => void;
     }> {
-      const { board, component, game, fake, detectChanges } =
-        await renderBoard();
+      const { board, component, game, fake, detectChanges } = await renderBoard(
+        {},
+        waves,
+      );
       const run = await runShownScene(fake, board, canvas);
       run.advance(FRAME_MS);
       return { board, component, game, run, detectChanges };
@@ -990,17 +1016,7 @@ describe("BoardComponent", () => {
 
     it("goes on from the Cleared card at one key, which starts the next wave", async () => {
       const { game, run } = await runBoardScene();
-      run.key("keydown", "ArrowLeft", "ArrowLeft");
-      run.key("keydown", "Space", " ");
-      for (
-        let ms = 0;
-        ms < WAVE_LIMIT_MS && !game.clearedOpen();
-        ms += FRAME_MS
-      ) {
-        run.advance(FRAME_MS);
-      }
-      run.key("keyup", "ArrowLeft", "ArrowLeft");
-      run.key("keyup", "Space", " ");
+      clearIn(game);
       run.advance(FRAME_MS);
 
       run.key("keydown", "Space", " ");
@@ -1032,7 +1048,7 @@ describe("BoardComponent", () => {
     });
 
     it("plays a wave to its end in the scene's time, by the keys", async () => {
-      const { game, run } = await runBoardScene();
+      const { game, run } = await runBoardScene({}, VOLATILE_WAVES);
       run.key("keydown", "ArrowLeft", "ArrowLeft");
       run.key("keydown", "Space", " ");
 
