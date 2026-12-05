@@ -477,13 +477,16 @@ describe("cast", () => {
 describe("cast, against a scan of every brick", () => {
   // Seeded random walls of every shape of brick, and four shots at each, on
   // the floor and in the field, a third of them on quarter units, touching
-  // faces, seams and corners: 2,000 walls in four batches, so each keeps
-  // well inside a spec's time.
-  it.each([20261115, 20261116, 20261117, 20261118])(
-    "meets what the scan meets, at the same moments, on 500 walls (seed %i)",
+  // faces, seams and corners: 2,000 walls in ten batches, so each keeps
+  // well inside a spec's time under coverage on a busy runner.
+  it.each([
+    20261115, 20261116, 20261117, 20261118, 20261119, 20261120, 20261121,
+    20261122, 20261123, 20261124,
+  ])(
+    "meets what the scan meets, at the same moments, on 200 walls (seed %i)",
     (seed) => {
       const random = createRandom(seed);
-      const shots = Array.from({ length: 500 }, () =>
+      const shots = Array.from({ length: 200 }, () =>
         randomField(random),
       ).flatMap((field) =>
         Array.from({ length: 4 }, () => randomShot(field, random)),
