@@ -1033,7 +1033,11 @@ describe("phaserGameLayers({ exact })", () => {
   /** The rule each of exact arithmetic's refusals breaks. */
   const SYNTAX = "no-restricted-syntax";
 
-  it.each([
+  /** A row of a table: what it names, and a module of the rules that uses it. */
+  type Row = readonly [name: string, code: string];
+
+  /** What exact arithmetic keeps off the rules. */
+  const KEPT_OFF: readonly Row[] = [
     ["Math.sin()", "export const read = Math.sin(1);\n"],
     ["Math.cos()", "export const read = Math.cos(1);\n"],
     ["Math.tan()", "export const read = Math.tan(1);\n"],
@@ -1064,16 +1068,10 @@ describe("phaserGameLayers({ exact })", () => {
     ["Math named again", "const M = Math;\nexport const read = M.sqrt(4);\n"],
     ["**", "export const read = 2 ** 3;\n"],
     ["**=", "let read = 2;\nread **= 3;\nexport { read };\n"],
-  ])("keeps the rules off %s", async (_, code) => {
-    const problems = await lint(
-      { "src/rules/run.ts": code },
-      phaserGameLayers({ exact: true }),
-    );
+  ];
 
-    expect(problems["src/rules/run.ts"]).toEqual([SYNTAX]);
-  });
-
-  it.each([
+  /** What exact arithmetic lets the rules use. */
+  const LET_BY: readonly Row[] = [
     ...[
       "abs",
       "ceil",
@@ -1085,18 +1083,51 @@ describe("phaserGameLayers({ exact })", () => {
       "sign",
       "sqrt",
       "trunc",
-    ].map((name) => [
+    ].map((name): Row => [
       `Math.${name}()`,
       `export const read = Math.${name}(-1.5);\n`,
     ]),
     ["+ - * /", "export const read = ((1 + 2 - 3) * 4) / 5;\n"],
-  ])("lets the rules use %s", async (_, code) => {
-    const problems = await lint(
-      { "src/rules/run.ts": code },
-      phaserGameLayers({ exact: true }),
-    );
+  ];
 
-    expect(problems["src/rules/run.ts"]).toEqual([]);
+  /**
+   * Returns the file of the rules a row's module is written to, named by its
+   * place in its table.
+   */
+  function rowFile(row: number): string {
+    return `src/rules/row_${String(row)}.ts`;
+  }
+
+  /** Returns a table's modules, each in its row's file. */
+  function rowFiles(table: readonly Row[]): Readonly<Record<string, string>> {
+    return Object.fromEntries(
+      table.map(([, code], row) => [rowFile(row), code]),
+    );
+  }
+
+  /** Returns a table's rows' names, each with its row's file. */
+  function rowCases(table: readonly Row[]): [string, string][] {
+    return table.map(([name], row) => [name, rowFile(row)]);
+  }
+
+  let keptOff: Record<string, string[]> = {};
+  let letBy: Record<string, string[]> = {};
+
+  // Each table is linted once, as one program with each row's module a file
+  // of its own, so its cases share a lint rather than taking one each. The
+  // two lints can take longer than a case's 5 s on a busy machine, so they
+  // run before the cases, under a limit of their own.
+  beforeAll(async () => {
+    keptOff = await lint(rowFiles(KEPT_OFF), phaserGameLayers({ exact: true }));
+    letBy = await lint(rowFiles(LET_BY), phaserGameLayers({ exact: true }));
+  }, 30_000);
+
+  it.each(rowCases(KEPT_OFF))("keeps the rules off %s", (_, file) => {
+    expect(keptOff[file]).toEqual([SYNTAX]);
+  });
+
+  it.each(rowCases(LET_BY))("lets the rules use %s", (_, file) => {
+    expect(letBy[file]).toEqual([]);
   });
 
   it("holds the files a game names as the rules are to exact arithmetic too", async () => {
