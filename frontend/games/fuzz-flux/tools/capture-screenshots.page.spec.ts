@@ -19,6 +19,9 @@ describe("makeMove", () => {
   const BEFORE = 3;
   const IN = 2;
 
+  /** How long a frame of the page takes, in milliseconds. */
+  const FRAME_MS = 16;
+
   /** Describes a page of a board on the clock of steady frames, and each key its cell heard, with the frame it heard it in. */
   interface BoardPage {
     readonly clock: SteadyClock;
@@ -30,10 +33,10 @@ describe("makeMove", () => {
 
   /**
    * Lays out a page of a board 8 squares across, a cell over the square
-   * the move picks up, as level 12 in play, its frames drawn every few
-   * milliseconds as Phaser asks for them, on {@link steadyFrames}' clock;
-   * the game keeps a move it is given by the keys, a Space and an arrow,
-   * as storage keeps one.
+   * the move picks up, as level 12 in play, its frames drawn every
+   * {@link FRAME_MS} of the spec's fake clock as Phaser asks for them, on
+   * {@link steadyFrames}' clock; the game keeps a move it is given by the
+   * keys, a Space and an arrow, as storage keeps one.
    */
   function boardPage(): BoardPage {
     document.body.innerHTML = `
@@ -44,11 +47,11 @@ describe("makeMove", () => {
     let drawn = 0;
     vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
       setTimeout(() => {
-        callback((drawn += 16));
-      }, 2),
+        callback((drawn += FRAME_MS));
+      }, FRAME_MS),
     );
     vi.stubGlobal("performance", { now: () => 0 });
-    steadyFrames(16);
+    steadyFrames(FRAME_MS);
     const clock = Reflect.get(window, "steadyClock") as SteadyClock;
     drawing = true;
     const ask = (): void => {
@@ -73,7 +76,15 @@ describe("makeMove", () => {
     return { clock, heard };
   }
 
+  // The frames, and the waits makeMove() makes between them, run only as
+  // the spec moves the clock on, so no test's result hangs on how soon a
+  // busy machine runs a timer.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  });
+
   afterEach(() => {
+    vi.useRealTimers();
     drawing = false;
     vi.unstubAllGlobals();
     Reflect.deleteProperty(window, "steadyClock");
@@ -84,10 +95,11 @@ describe("makeMove", () => {
   it("presses Space and the arrow on the cell picked up once the frames before have run, and holds the page the frames into the move", async () => {
     const page = boardPage();
 
-    const held = await makeMove(KEY, [FROM, FROM + 8], BEFORE, IN);
+    const making = makeMove(KEY, [FROM, FROM + 8], BEFORE, IN);
+    await vi.runAllTimersAsync();
 
     expect({
-      held,
+      held: await making,
       heard: page.heard,
       heldAfter: page.clock.heldAfter,
     }).toEqual({
