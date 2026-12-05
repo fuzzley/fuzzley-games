@@ -50,11 +50,25 @@ import {
 } from "./bug_report/bug_report_source";
 import { CERTIFICATE_FILES } from "./debug/certificates.service";
 import { DebugService } from "./debug/debug.service";
+import { DebugMenuComponent } from "./debug/debug_menu.component";
 import { HelpComponent } from "./help/help.component";
 import { GameService } from "./play/game.service";
 import { ProgressService } from "./stats/progress.service";
 import { StatsService } from "./stats/stats.service";
-import { LOAD_HELP } from "./tokens";
+import { LOAD_DEBUG_MENU, LOAD_HELP } from "./tokens";
+
+/**
+ * Hands How to play and the debug menu over as soon as they are asked for,
+ * their chunks taken up with the spec's, so no fetch of one outlasts a
+ * spec's wait on a busy machine.
+ */
+const PARTS_AT_HAND: readonly Provider[] = [
+  { provide: LOAD_HELP, useValue: () => Promise.resolve(HelpComponent) },
+  {
+    provide: LOAD_DEBUG_MENU,
+    useValue: () => Promise.resolve(DebugMenuComponent),
+  },
+];
 
 /** What a spec gets back from rendering the app. */
 interface RenderedApp {
@@ -103,6 +117,7 @@ async function renderAppWith(
       ...provideSpecPlay(scriptedRounds(...script)),
       ...provideBugReports(),
       { provide: DEBUG_MENU, useValue: false },
+      ...PARTS_AT_HAND,
       ...providers,
     ],
   });
@@ -129,6 +144,7 @@ async function renderCertifiedApp(): Promise<RenderedApp> {
       ...provideSpecPlay(),
       ...provideBugReports(),
       { provide: DEBUG_MENU, useValue: true },
+      ...PARTS_AT_HAND,
       {
         provide: CERTIFICATE_FILES,
         useValue: filesCertifying(

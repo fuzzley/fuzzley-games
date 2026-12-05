@@ -45,7 +45,7 @@ interface RenderedSettings {
 interface DebugOptions {
   readonly debugMenu?: boolean;
   readonly files?: CertificateFiles;
-  /** The menu's load, held until the spec lets it arrive or fail; the menu's own chunk, loaded at once, if none. */
+  /** The menu's load, held until the spec lets it arrive or fail; if none, the menu is handed over at once. */
   readonly menu?: HeldLoad;
 }
 
@@ -78,7 +78,10 @@ async function renderSettings(
       ...provideBugReports(),
       { provide: DEBUG_MENU, useValue: debugMenu },
       { provide: CERTIFICATE_FILES, useValue: files },
-      ...(menu ? [{ provide: LOAD_DEBUG_MENU, useValue: menu.load }] : []),
+      {
+        provide: LOAD_DEBUG_MENU,
+        useValue: menu?.load ?? (() => Promise.resolve(DebugMenuComponent)),
+      },
     ],
   });
   // The menu, loaded where it is offered, then the certificates it loads;
