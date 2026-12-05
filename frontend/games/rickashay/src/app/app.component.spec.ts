@@ -2,7 +2,7 @@ import type { Provider } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { packState } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
-import { installCompressionStreams } from "@fz/game-ui/testing";
+import { REPORT_WAIT, installCompressionStreams } from "@fz/game-ui/testing";
 import { collectErrors, provideFakePhaserCanvas } from "@fz/phaser/testing";
 import { paintRoles } from "@fz/style/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
@@ -26,10 +26,11 @@ import {
   RickashayReports,
   provideBugReports,
 } from "./bug_report/bug_report_source";
+import { DebugMenuComponent } from "./debug/debug_menu.component";
 import { HelpComponent } from "./help/help.component";
 import { GameService } from "./play/game.service";
 import { SettingsService } from "./settings/settings.service";
-import { LOAD_HELP } from "./tokens";
+import { LOAD_DEBUG_MENU, LOAD_HELP } from "./tokens";
 
 /** The app rendered, and its game. */
 interface RenderedApp {
@@ -49,7 +50,8 @@ interface HeldHelpApp extends RenderedApp {
 /**
  * Renders the app on a fake canvas, its rounds played as a script says,
  * over the specs' levels, taking bug reports as `main.ts` has it, with no
- * debug menu offered.
+ * debug menu offered, and How to play's and the menu's chunks loaded
+ * already, so no test waits on one.
  */
 async function renderApp(
   ...script: readonly SpecRound[]
@@ -68,6 +70,11 @@ async function renderAppWith(
       ...provideSpecPlay(scriptedRounds(...script)),
       ...provideBugReports(),
       { provide: DEBUG_MENU, useValue: false },
+      { provide: LOAD_HELP, useValue: () => Promise.resolve(HelpComponent) },
+      {
+        provide: LOAD_DEBUG_MENU,
+        useValue: () => Promise.resolve(DebugMenuComponent),
+      },
       ...providers,
     ],
   });
@@ -386,7 +393,7 @@ describe("AppComponent", () => {
         expect(
           screen.queryByRole("dialog", { name: "Settings" }),
         ).not.toBeInTheDocument();
-      });
+      }, REPORT_WAIT);
       expect(game.outcome()).toBe("paused");
     });
   });

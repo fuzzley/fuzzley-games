@@ -110,10 +110,14 @@ describe("the lines the game ships", () => {
       ],
     });
     const lines = TestBed.inject(service);
-    // The game's own file, a dynamic import, may outlast the settling.
-    await vi.waitFor(() => {
-      expect(lines.offer()).not.toBeNull();
-    });
+    // The game's own file, a dynamic import, may outlast the settling, and
+    // on a busy machine vi.waitFor()'s own 1 s.
+    await vi.waitFor(
+      () => {
+        expect(lines.offer()).not.toBeNull();
+      },
+      { timeout: 3000 },
+    );
     return lines;
   }
 

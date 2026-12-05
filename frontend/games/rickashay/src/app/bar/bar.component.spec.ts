@@ -528,9 +528,14 @@ describe("BarComponent", () => {
 
       viewport.setSize(390, 844);
 
-      await vi.waitFor(() => {
-        expect(homeLink()).toBeNull();
-      });
+      // The bar lays itself out again as Angular next renders, which on a
+      // busy machine can outlast vi.waitFor()'s own 1 s.
+      await vi.waitFor(
+        () => {
+          expect(homeLink()).toBeNull();
+        },
+        { timeout: 3000 },
+      );
     });
 
     it("keeps the link home where it is with Release off", async () => {

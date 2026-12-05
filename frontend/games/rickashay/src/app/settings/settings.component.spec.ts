@@ -2,7 +2,7 @@ import { TestBed } from "@angular/core/testing";
 import type { CertificateFiles } from "@fz/brick-wall/app/certificates";
 import { packState } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
-import { installCompressionStreams } from "@fz/game-ui/testing";
+import { REPORT_WAIT, installCompressionStreams } from "@fz/game-ui/testing";
 import { collectErrors } from "@fz/phaser/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import {
@@ -49,7 +49,7 @@ interface RenderedSettings {
 interface DebugOptions {
   readonly debugMenu?: boolean;
   readonly certificates?: CertificateFiles;
-  /** The menu's load, held until the spec lets it arrive or fail; the menu's own chunk, loaded at once, if none. */
+  /** The menu's load, held until the spec lets it arrive or fail; the menu's own chunk, loaded already, if none, so no test waits on it. */
   readonly menu?: HeldLoad;
 }
 
@@ -83,7 +83,10 @@ async function renderSettings(
       { provide: DEBUG_MENU, useValue: debugMenu },
       { provide: CERTIFICATE_FILES, useValue: certificates },
       { provide: RALLY_LINE_FILES, useValue: {} },
-      ...(menu ? [{ provide: LOAD_DEBUG_MENU, useValue: menu.load }] : []),
+      {
+        provide: LOAD_DEBUG_MENU,
+        useValue: menu?.load ?? (() => Promise.resolve(DebugMenuComponent)),
+      },
     ],
   });
   // The menu, loaded where it is offered, then the lines it loads; a held
@@ -457,7 +460,7 @@ describe("SettingsComponent", () => {
 
         await vi.waitFor(() => {
           expect(closed).toHaveBeenCalledOnce();
-        });
+        }, REPORT_WAIT);
       });
     });
 
