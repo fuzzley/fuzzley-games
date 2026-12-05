@@ -16,7 +16,7 @@ import { SettingsService } from "./settings.service";
 /** Says whether the drawer offers the debug menu, as a build for players doesn't, and how its chunk loads. */
 interface DebugOptions {
   readonly debugMenu?: boolean;
-  /** The menu's load, held until the spec lets it arrive or fail, or the chunk itself where not given. */
+  /** The menu's load, held until the spec lets it arrive or fail, or one that hands it over at once, already imported, where not given. */
   readonly menu?: HeldLoad;
 }
 
@@ -46,7 +46,10 @@ async function renderSettings({
     providers: [
       { provide: GAME_LEVELS, useValue: SMALL_LEVELS },
       { provide: DEBUG_MENU, useValue: debugMenu },
-      ...(menu ? [{ provide: LOAD_DEBUG_MENU, useValue: menu.load }] : []),
+      {
+        provide: LOAD_DEBUG_MENU,
+        useValue: menu?.load ?? (() => Promise.resolve(DebugMenuComponent)),
+      },
     ],
   });
   // A held load would keep the page from settling.

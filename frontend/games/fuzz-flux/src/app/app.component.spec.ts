@@ -2,6 +2,7 @@ import type { Provider } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { BugReportService } from "@fz/game-ui/bug_report";
+import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
 import { PhaserCanvasComponent } from "@fz/phaser/canvas";
 import {
   installCompressionStreams,
@@ -56,7 +57,11 @@ interface RenderedApp {
 
 /**
  * Renders the game on a fake canvas, the game on the small levels, with
- * the bug reports main.ts provides and any providers given.
+ * the bug reports main.ts provides and any providers given. How to play
+ * loads at once, already imported, so no test waits on its chunk. The
+ * settings offer no debug menu, as a build for players doesn't, so no
+ * test renders its hundreds of sliders: the settings' spec holds the menu
+ * offered.
  */
 async function renderApp(...providers: Provider[]): Promise<RenderedApp> {
   const { fixture } = await render(AppComponent, {
@@ -64,6 +69,8 @@ async function renderApp(...providers: Provider[]): Promise<RenderedApp> {
       provideFakePhaserCanvas(),
       { provide: GAME_LEVELS, useValue: SMALL_LEVELS },
       provideFuzzFluxBugReports(),
+      { provide: LOAD_HELP, useValue: () => Promise.resolve(HelpComponent) },
+      { provide: DEBUG_MENU, useValue: false },
       ...providers,
     ],
   });
