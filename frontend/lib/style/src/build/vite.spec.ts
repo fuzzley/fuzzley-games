@@ -1,7 +1,8 @@
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { promisify } from "node:util";
 import sharp from "sharp";
 import { type Plugin, type Rolldown, build, createServer } from "vite";
 import { fuzzballSvg } from "../fuzzball.ts";
@@ -98,19 +99,25 @@ async function built(
 }
 
 describe("fuzzleyStyle", () => {
-  it("loads in Node as it is, as an app's Vite config loads it", () => {
+  // A Node of its own loads the plugin and all it imports, Vite and sharp
+  // among them, which a busy machine can take seconds over. The process's
+  // limit falls short of the case's, so a hang fails with what it printed
+  // rather than a bare timeout.
+  it("loads in Node as it is, as an app's Vite config loads it", async ({
+    signal,
+  }) => {
     const plugin = new URL("vite.ts", import.meta.url).href;
     const script = `const { fuzzleyStyle } = await import(${JSON.stringify(plugin)});
       process.stdout.write(fuzzleyStyle().map((p) => p.name).join());`;
 
-    const names = execFileSync(
+    const { stdout } = await promisify(execFile)(
       process.execPath,
       ["--input-type=module", "--eval", script],
-      { encoding: "utf8" },
+      { encoding: "utf8", signal, timeout: 12_000 },
     );
 
-    expect(names).toBe("fz-theme-bootstrap,fz-icons,fz-head-tags");
-  });
+    expect(stdout).toBe("fz-theme-bootstrap,fz-icons,fz-head-tags");
+  }, 15_000);
 });
 
 describe("themeBootstrap", () => {
