@@ -22,5 +22,15 @@ export default defineConfig(
         lines: 100,
       },
     },
+    projects: {
+      root: import.meta.dirname,
+      // The rules touch no page. The specs' helpers stay with `dom`, as
+      // some hand the game Angular's providers.
+      pure: ["src/rules"],
+      // The checks of every puzzle in the bank, without the coverage that
+      // would slow them several times over: the other rules specs alone
+      // hold the rules to their floor.
+      sim: ["src/rules/bank"],
+    },
   }),
 );

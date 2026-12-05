@@ -12,6 +12,10 @@ the frontend's and the repository's apply too.
   (`src/rules/cells.ts`), never with a fallback of their own.
   `noUncheckedIndexedAccess` makes every read of a list a branch, and a
   fallback no spec can reach counts against the branch floor.
+- **A rules spec goes beside the rules, never into `src/rules/bank/`,**
+  whose specs run in the `sim` project, which `yarn test:coverage` runs
+  without coverage: a spec there holds nothing to the floor. The rest of
+  `src/rules/` runs in `pure`, in Node, and every other spec in `dom`.
 - **A spec reaches the hint's short form only with a `ResizeObserver`,**
   which jsdom lacks, so the hint's words always fit their room there. Stub
   the global with `FakeResizeObserver` (`src/testing/resize_observer.ts`)
@@ -24,7 +28,7 @@ the frontend's and the repository's apply too.
   is, anything `generate()` in `src/rules/generate.ts` runs, with
   `yarn generate:puzzles`. The game deals only from `src/rules/bank/`, so
   players go on getting the puzzles made before the change.
-  `src/rules/bank.spec.ts` can pass all the same: it holds each puzzle to
+  `src/rules/bank/bank.spec.ts` can pass all the same: it holds each puzzle to
   the grader, not the bank to what the script would write, so a changed
   generator, or a new technique no puzzle needs, fails nothing.
 - **A one-key shortcut works only while a square has the focus.** A new one
