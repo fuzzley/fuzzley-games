@@ -1,14 +1,21 @@
+import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { appConfig } from "../../app.config";
 import { AppComponent } from "./app.component";
 
-describe("AppComponent", () => {
-  it("shows the site header and footer around the routed page", async () => {
-    const { navigate } = await render(AppComponent, {
-      providers: appConfig.providers,
-    });
+/** Renders the site as main.ts boots it, at an address. */
+async function renderAt(url: string): Promise<void> {
+  const { navigate } = await render(AppComponent, {
+    providers: appConfig.providers,
+  });
+  await navigate(url);
+}
 
-    await navigate("/");
+describe("AppComponent", () => {
+  renderOnceFirst(() => renderAt("/"), []);
+
+  it("shows the site header and footer around the routed page", async () => {
+    await renderAt("/");
 
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(
@@ -18,11 +25,7 @@ describe("AppComponent", () => {
   });
 
   it("announces through a live region every page shares", async () => {
-    const { navigate } = await render(AppComponent, {
-      providers: appConfig.providers,
-    });
-
-    await navigate("/?q=no-such-game");
+    await renderAt("/?q=no-such-game");
 
     expect(
       screen.getByText("No games match.", {

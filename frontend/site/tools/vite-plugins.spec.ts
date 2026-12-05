@@ -96,7 +96,11 @@ describe("forward", () => {
 
   /** Starts a server on a free port and returns its address. */
   async function listen(handler: http.RequestListener): Promise<string> {
-    const server = http.createServer(handler);
+    return start(http.createServer(handler));
+  }
+
+  /** Starts a server on a free port, till the test ends, and returns its address. */
+  async function start(server: Server): Promise<string> {
     servers.push(server);
     await new Promise<void>((resolve) => {
       server.listen(0, "127.0.0.1", resolve);
@@ -135,11 +139,16 @@ describe("forward", () => {
     );
   });
 
-  it("answers 502 when the server isn't there", async () => {
-    const gone = await listen(() => undefined);
-    await new Promise((resolve) => servers.pop()?.close(resolve));
+  it("answers 502 when the server doesn't answer", async () => {
+    // It hangs up on every caller, as a server that isn't there fails them,
+    // and keeps its port, which once closed another process could take.
+    const hangingUp = http.createServer();
+    hangingUp.on("connection", (socket) => {
+      socket.destroy();
+    });
+    const silent = await start(hangingUp);
     const site = await listen((req, res) => {
-      forward(gone, req, res);
+      forward(silent, req, res);
     });
 
     const answer = await fetch(`${site}/play/minesweeper/`);
@@ -210,8 +219,16 @@ describe("missingImages", () => {
 });
 
 describe("loadCatalog", () => {
-  it("loads the site's games, and the pictures each shows, through Vite", async () => {
-    const { games, imagesOf } = await loadCatalog();
+  let catalog: Catalog;
+
+  // It loads the app's files through Vite, which a busy runner has taken
+  // longer over than a test may.
+  beforeAll(async () => {
+    catalog = await loadCatalog();
+  }, 30_000);
+
+  it("loads the site's games, and the pictures each shows, through Vite", () => {
+    const { games, imagesOf } = catalog;
 
     const klondike = games.find((game) => game.slug === "klondike");
     expect(klondike && imagesOf(klondike)).toEqual([
