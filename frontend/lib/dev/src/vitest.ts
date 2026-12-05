@@ -10,6 +10,10 @@ import { join } from "node:path";
 import angular, {
   type AnalogIntegrationPlugin,
 } from "@analogjs/vite-plugin-angular";
+// Every workspace's config type-checks this file, and some can't take a
+// module's `.ts` name, so it imports its own library's by the package's.
+import { type Env, onCi } from "@fz/dev/script";
+import { SlowTests } from "@fz/dev/slow-tests";
 import { type Plugin, normalizePath } from "vite";
 import {
   type TestProjectInlineConfiguration,
@@ -79,18 +83,12 @@ export type Specs = Pick<
   "globals" | "environment" | "setupFiles" | "include" | "pool"
 >;
 
-/**
- * The environment the settings are read from, each variable by its name.
- * Every workspace's config type-checks this file, so it imports no module
- * of its own library, whose `.ts` name some can't take.
- */
-type Env = Readonly<Record<string, string | undefined>>;
-
 /** How many workers a workspace's specs run on, where a config says. */
 export type Workers = Pick<InlineConfig, "maxWorkers">;
 
 /** The settings a workspace's root config holds for every run of its specs. */
-export type RootSettings = Workers & Pick<InlineConfig, "vmMemoryLimit">;
+export type RootSettings = Workers &
+  Pick<InlineConfig, "vmMemoryLimit" | "reporters" | "includeTaskLocation">;
 
 /**
  * The heap a worker of a vm pool, which runs the Angular specs, may hold
@@ -127,7 +125,7 @@ export function coverage(
 ): NonNullable<InlineConfig["coverage"]> {
   return {
     provider: "v8",
-    reporter: env["CI"] === "true" ? ["text"] : ["text", "html"],
+    reporter: onCi(env) ? ["text"] : ["text", "html"],
     include: [...include],
     // Left out when there is nothing to leave out, so Vitest's own stand.
     ...(exclude === undefined ? {} : { exclude: [...exclude] }),
@@ -146,18 +144,25 @@ export function workers(
   env: Env = process.env,
   cores: number = availableParallelism(),
 ): Workers {
-  return env["CI"] === "true" ? {} : { maxWorkers: Math.ceil(cores / 4) };
+  return onCi(env) ? {} : { maxWorkers: Math.ceil(cores / 4) };
 }
 
 /**
  * Returns the settings a workspace's root config holds for every run of its
  * specs: the {@link workers}, which a project declared with
- * `extends: false` doesn't take from it and must be handed too, and how far
- * a vm pool's worker grows before a fresh one starts, which Vitest reads
- * from the root config alone.
+ * `extends: false` doesn't take from it and must be handed too; and, which
+ * Vitest reads from the root config alone, how far a vm pool's worker grows
+ * before a fresh one starts, and Vitest's own reporters with
+ * {@link SlowTests}, which annotates each test at the line Vitest is asked
+ * to find.
  */
 export function rootSettings(env: Env = process.env): RootSettings {
-  return { ...workers(env), vmMemoryLimit: VM_MEMORY_LIMIT };
+  return {
+    ...workers(env),
+    vmMemoryLimit: VM_MEMORY_LIMIT,
+    reporters: [...configDefaults.reporters, new SlowTests({ env })],
+    includeTaskLocation: true,
+  };
 }
 
 /**

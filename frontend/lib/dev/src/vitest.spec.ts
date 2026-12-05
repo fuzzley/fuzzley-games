@@ -3,9 +3,10 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { devNull, tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { type Plugin, createServer, normalizePath, resolveConfig } from "vite";
-import type {
-  TestProjectInlineConfiguration,
-  ViteUserConfig,
+import {
+  type TestProjectInlineConfiguration,
+  type ViteUserConfig,
+  configDefaults,
 } from "vitest/config";
 import {
   type CacheKeyIdGeneratorContext,
@@ -14,6 +15,7 @@ import {
   type VitestPluginContext,
   createVitest,
 } from "vitest/node";
+import { SlowTests } from "./slow_tests.ts";
 import {
   type Projects,
   angularSpecs,
@@ -784,14 +786,27 @@ describe("workers", () => {
 
 describe("rootSettings", () => {
   it("holds a vm pool's worker to 512 MB, and a run off CI to its workers", () => {
-    const settings = rootSettings({});
+    const { maxWorkers, vmMemoryLimit } = rootSettings({});
 
-    expect(settings).toEqual({ ...workers({}), vmMemoryLimit: "512MB" });
+    expect({ maxWorkers, vmMemoryLimit }).toEqual({
+      ...workers({}),
+      vmMemoryLimit: "512MB",
+    });
   });
 
   it("leaves the workers to Vitest on CI", () => {
     const settings = rootSettings({ CI: "true" });
 
-    expect(settings).toEqual({ vmMemoryLimit: "512MB" });
+    expect(settings).not.toHaveProperty("maxWorkers");
+  });
+
+  it("reports as Vitest would, then names the slow tests, at the lines it has Vitest find", () => {
+    const { reporters, includeTaskLocation } = rootSettings({});
+
+    expect(reporters).toEqual([
+      ...configDefaults.reporters,
+      expect.any(SlowTests),
+    ]);
+    expect(includeTaskLocation).toBe(true);
   });
 });

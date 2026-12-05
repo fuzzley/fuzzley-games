@@ -8,6 +8,7 @@
   "exports": {
     "./eslint": "./src/eslint.ts",
     "./vitest": "./src/vitest.ts",
+    "./slow-tests": "./src/slow_tests.ts",
     "./vite": "./src/vite.ts",
     "./build-info": "./src/build_info.ts",
     "./game-manifest": "./src/game_manifest.ts",

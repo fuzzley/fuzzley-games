@@ -18,7 +18,7 @@ library's own `AGENTS.md` adds the few rules that are its own.
 | `@fz/core`       | A game's code with no framework, its rules above all: the seeded random, readers for stored JSON, a clock of fixed steps, an event log, a field's play, a run's stages and keys, sweeps and the sound mix | `frontend/lib/core/AGENTS.md`       |
 | `@fz/brick-wall` | The wall games' code, laid out in a game's own layers: each entry is taken by the same layer of a game, or one above it                                                                                   | `frontend/lib/brick-wall/AGENTS.md` |
 | `@fz/phaser`     | Games drawn with Phaser: the canvas component, the host, a scene's helpers, shapes, inks and bricks, and headless Phaser for specs. The `phaser-core` skill covers it                                     | `frontend/lib/phaser/AGENTS.md`     |
-| `@fz/dev`        | Every workspace's checks and builds, never an app's bundle: the ESLint, TypeScript, Vitest and Vite presets, and what `tools/` scripts share                                                              | `frontend/lib/dev/AGENTS.md`        |
+| `@fz/dev`        | Every workspace's checks and builds, never an app's bundle: the ESLint, TypeScript, Vitest and Vite presets, a reporter of slow tests, and what `tools/` scripts share                                    | `frontend/lib/dev/AGENTS.md`        |
 
 An entry maps into its library's `src/`, as the `exports` of its
 `package.json` say: `@fz/ui/dialog` is `frontend/lib/ui/src/dialog/`, and

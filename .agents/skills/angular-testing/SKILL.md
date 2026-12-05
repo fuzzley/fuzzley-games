@@ -22,9 +22,12 @@ are relative to the repository's root.
   same file's pieces, in `frontend/site/vite.config.ts`, and the Solitaire
   Collection keeps a config of its own, with its specs under `test/`.
 - **A run started in one workspace off CI takes about a quarter of the
-  cores, and a jsdom worker starts afresh once its heap passes 512 MB:**
-  `rootSettings()`, which a config of its own spreads into its root `test`
-  block, as Vitest reads the limit from no project's.
+  cores, a jsdom worker starts afresh once its heap passes 512 MB, and a
+  test that passes over 40% of its time limit is named once the run ends,
+  and annotated on CI** (`@fz/dev/slow-tests`), unless a command line
+  names its own `--reporter`: `rootSettings()`, which a config of its own
+  spreads into its root `test` block, as Vitest reads the limit and the
+  reporters from no project's.
 - **Where the config names `projects`, a spec's folder sets where it runs:**
   in Node, with no page, under a folder the config lists as `pure` or
   `sim`, such as a game's rules and view, and in jsdom (`dom`) anywhere
