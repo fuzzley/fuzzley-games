@@ -1,4 +1,4 @@
-import { variantOfSpec } from "@fz/core/testing";
+import { SIM_TIMEOUT_MS, variantOfSpec } from "@fz/core/testing";
 import { type Field, type WaveSetup, fieldFor } from "../rules/field/field";
 import { fillFor } from "../rules/field/fill";
 import { stepRocks } from "../rules/rocks/rocks";
@@ -71,7 +71,10 @@ export function nearness(field: Field): Nearness {
  */
 export function holdEveryLayout(specFile: string): void {
   const speed = variantOfSpec(specFile, SPEEDS, "every_layout");
-  describe("layOut", () => {
+  // A case lays a wave out from twelve seeds, flying each field's rocks on,
+  // up to 0.4 s on CI's four cores, which a busy machine can stretch past a
+  // test's 5 s.
+  describe("layOut", { timeout: SIM_TIMEOUT_MS }, () => {
     const cases = WAVES.flatMap((entry) =>
       FORMATIONS.flatMap((formation) =>
         FIELDS.map(

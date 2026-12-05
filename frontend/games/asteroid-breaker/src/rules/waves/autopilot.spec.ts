@@ -22,6 +22,7 @@ import {
   shipOf,
   wholeRocks,
 } from "../../testing/field_picture";
+import { specWave, specWaveEntry } from "../../testing/spec_waves";
 import type { Field } from "../field/field";
 import type { Crew } from "../ship/pilots";
 import { type Rock, isLastFew } from "../rocks/rocks";
@@ -39,38 +40,7 @@ import {
   STRAY_SPEED,
   TOP_SPEED,
 } from "../tuning";
-import {
-  type SectorData,
-  type Wave,
-  type WaveData,
-  type WaveEntry,
-  parseWave,
-} from "./waves";
-
-/** The seeds a spec plays from, to judge the autopilot by more than one game. */
-const SEEDS = Array.from({ length: 8 }, (_, i) => i + 1);
-
-/** The sector of the specs' waves, whose chance of a pickup is 0.05. */
-const SECTOR: SectorData = { id: "spec", name: "Spec", drops: 0.05, waves: [] };
-
-/** Returns a wave the specs write, numbered the game's third so a stray crosses it, changed as given: three large stones, scattered. */
-function entryOf(changes: Partial<WaveData> = {}): WaveEntry {
-  return {
-    number: 3,
-    sector: SECTOR,
-    data: {
-      id: "spec",
-      name: "Spec",
-      rocks: [{ kind: "stone", size: "large", count: 3 }],
-      ...changes,
-    },
-  };
-}
-
-/** Returns a wave the specs write, changed as given, parsed. */
-function waveOf(changes: Partial<WaveData> = {}): Wave {
-  return parseWave(entryOf(changes));
-}
+import { parseWave } from "./waves";
 
 /** A picture of the ship alone, at 18 by 18, its nose up. */
 const SHIP_ALONE: readonly string[] = ["", "", "", "", "....^"];
@@ -149,25 +119,15 @@ function onlyRock(field: Field): Rock {
 
 describe("the autopilot", () => {
   it("clears a wave, taking no hit", () => {
-    const report = autoplay(waveOf(), "normal", 1);
+    const report = autoplay(specWave(), "normal", 1);
 
     expect(report).toMatchObject({ cleared: true, hits: 0 });
   });
 
   it("stops at its limit on a wave it can't clear in time", () => {
-    const report = autoplay(waveOf(), "normal", 1, { limit: 120 });
+    const report = autoplay(specWave(), "normal", 1, { limit: 120 });
 
     expect(report).toMatchObject({ cleared: false, steps: 120 });
-  });
-
-  it("plays a wave alike from the same seed", () => {
-    const wave = waveOf({ drops: 0.5, comets: { every: [3, 4] } });
-
-    const [first, second] = [1, 1].map((seed) =>
-      autoplay(wave, "fast", seed, { torus: WIDEST }),
-    );
-
-    expect(first).toEqual(second);
   });
 
   it("plays an Endless wave made from the seed it is played from", () => {
@@ -180,7 +140,7 @@ describe("the autopilot", () => {
   });
 
   it("plays one of the game's waves on the narrowest field from its number, unless given a seed or a field", () => {
-    const entry = entryOf({ drops: 0.5 });
+    const entry = specWaveEntry({ drops: 0.5 });
     const wave = parseWave(entry);
 
     const plays = [
@@ -309,27 +269,8 @@ describe("the autopilot", () => {
     expect(report).toMatchObject({ cleared: false, steps: 0 });
   });
 
-  // Twenty large iron rocks, and all they break into, outlast both strays'
-  // coming, the second 8 s after the first has gone. Playing each seed's wave that long takes a
-  // busy machine past the five seconds a case is given.
-  it("brings most of the strays that cross home", { timeout: 20_000 }, () => {
-    const wave = waveOf({
-      rocks: [{ kind: "iron", size: "large", count: 20 }],
-      strays: 2,
-    });
-
-    const plays = SEEDS.map((seed) =>
-      autoplay(wave, "normal", seed, { invulnerable: true }),
-    );
-
-    const sent = plays.reduce((sum, play) => sum + play.straysSent, 0);
-    const home = plays.reduce((sum, play) => sum + play.straysHome, 0);
-    expect(sent).toBeGreaterThan(SEEDS.length);
-    expect(home).toBeGreaterThan(sent / 2);
-  });
-
   it("counts the burrs a wave sends", () => {
-    const wave = waveOf({
+    const wave = specWave({
       rocks: [{ kind: "iron", size: "large", count: 6 }],
       burrs: 2,
     });
@@ -367,17 +308,6 @@ describe("the autopilot", () => {
     const report = playField(field, { untilStep: stepsIn(1000) });
 
     expect(report.mostStatic).toBe(SPARK_STATIC);
-  });
-
-  it("catches pickups it has time for", () => {
-    const wave = waveOf({ drops: 1 });
-
-    const caught = SEEDS.reduce(
-      (sum, seed) => sum + autoplay(wave, "normal", seed).caught,
-      0,
-    );
-
-    expect(caught).toBeGreaterThan(SEEDS.length);
   });
 });
 

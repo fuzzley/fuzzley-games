@@ -43,12 +43,14 @@ export default defineConfig(
       // page, but for the helpers that run the scene or read a page, which
       // have no spec of their own.
       pure: ["src/rules", "src/view", "src/testing", "tools"],
-      // The specs that play every wave or lay every wave out, without the
-      // coverage that would triple their time: the other rules specs alone
-      // hold the rules to their floor.
+      // The specs that play every wave or lay every wave out, and the
+      // autopilot's that play whole waves, without the coverage that would
+      // triple their time: the other rules specs alone hold the rules to
+      // their floor.
       sim: [
         "src/rules/waves/every_wave",
         "src/rules/waves/every_endless_wave",
+        "src/rules/waves/whole_waves",
         "src/rules/field/every_layout",
       ],
     },

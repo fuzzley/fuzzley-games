@@ -20,7 +20,8 @@ Run these from `frontend/games/asteroid-breaker/`.
   - `pure`, in Node: `src/rules/`, `src/view/`, `src/testing/` and `tools/`;
   - `sim`, in Node: the folders that play or lay out every wave,
     `src/rules/waves/every_wave/`, `src/rules/waves/every_endless_wave/`
-    and `src/rules/field/every_layout/`;
+    and `src/rules/field/every_layout/`, and the autopilot's cases that
+    play whole waves, `src/rules/waves/whole_waves/`;
   - `dom`, in jsdom: every other spec under `src/`, the scene's and the
     shell's.
 - **What needs a page is the scene's or the shell's to test.** A spec of
@@ -97,7 +98,11 @@ Run these from `frontend/games/asteroid-breaker/`.
   return an `AutopilotReport`.
 - **The autopilot's own spec is `src/rules/waves/autopilot.spec.ts`.** A
   spec of one frame of it draws a field and reads the steering `pilot()`
-  gives it.
+  gives it. A case that plays whole waves, from many seeds, goes in
+  `src/rules/waves/whole_waves/`, in `sim`, its describe given
+  `@fz/core/testing`'s `SIM_TIMEOUT_MS`, and `autopilot.spec.ts` keeps a
+  case for any branch only it reaches. Both write their waves with
+  `specWave()` (`src/testing/spec_waves.ts`).
 - **`yarn report:waves` plays the same games, for tuning:** `--seeds <n>`
   many more, `--field wide` or `--field tall` on the larger fields, and
   `--endless` Endless's. The `asteroid-breaker-content` skill says what to

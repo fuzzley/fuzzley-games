@@ -1,4 +1,4 @@
-import { variantOfSpec } from "@fz/core/testing";
+import { SIM_TIMEOUT_MS, variantOfSpec } from "@fz/core/testing";
 import { SPEEDS } from "../rules/speed";
 import { WAVES, type WaveEntry, parseWave } from "../rules/waves/waves";
 import { AUTOPILOT_LIMIT, ENDLESS_PLAYED, FIELDS, playWave } from "./autopilot";
@@ -30,7 +30,9 @@ function playsOf(waves: readonly WaveEntry[]) {
  */
 export function holdEveryWave(specFile: string): void {
   const speed = variantOfSpec(specFile, SPEEDS, "every_wave");
-  describe("every wave", () => {
+  // A case plays a whole wave, up to 0.7 s on CI's four cores, which a busy
+  // machine can stretch past a test's 5 s.
+  describe("every wave", { timeout: SIM_TIMEOUT_MS }, () => {
     it.each(playsOf(WAVES))(
       `is cleared, %s at ${speed} on a field %s, within four minutes of game time, meeting a comet, a stray and a burr if it sends them, its tally adding up`,
       (_, __, entry, torus) => {
@@ -70,26 +72,32 @@ export function holdEveryWave(specFile: string): void {
  */
 export function holdEveryEndlessWave(specFile: string): void {
   const speed = variantOfSpec(specFile, SPEEDS, "every_endless_wave");
-  describe("every Endless wave the autopilot is held to", () => {
-    it.each(playsOf(ENDLESS_PLAYED))(
-      `can be cleared, wave %s at ${speed} on a field %s, within four minutes of game time, meeting a comet and a stray, its tally adding up`,
-      (_, __, entry, torus) => {
-        const report = playWave(entry, speed, { torus, invulnerable: true });
+  // A case plays a whole Endless wave, up to 1.1 s on CI's four cores, which
+  // a busy machine can stretch past a test's 5 s.
+  describe(
+    "every Endless wave the autopilot is held to",
+    { timeout: SIM_TIMEOUT_MS },
+    () => {
+      it.each(playsOf(ENDLESS_PLAYED))(
+        `can be cleared, wave %s at ${speed} on a field %s, within four minutes of game time, meeting a comet and a stray, its tally adding up`,
+        (_, __, entry, torus) => {
+          const report = playWave(entry, speed, { torus, invulnerable: true });
 
-        expect({
-          cleared: report.cleared,
-          inTime: report.steps < AUTOPILOT_LIMIT,
-          metComet: report.cometsCrossed > 0,
-          metStray: report.straysSent > 0,
-          tallyAddsUp: report.tallyAddsUp,
-        }).toEqual({
-          cleared: true,
-          inTime: true,
-          metComet: true,
-          metStray: true,
-          tallyAddsUp: true,
-        });
-      },
-    );
-  });
+          expect({
+            cleared: report.cleared,
+            inTime: report.steps < AUTOPILOT_LIMIT,
+            metComet: report.cometsCrossed > 0,
+            metStray: report.straysSent > 0,
+            tallyAddsUp: report.tallyAddsUp,
+          }).toEqual({
+            cleared: true,
+            inTime: true,
+            metComet: true,
+            metStray: true,
+            tallyAddsUp: true,
+          });
+        },
+      );
+    },
+  );
 }
