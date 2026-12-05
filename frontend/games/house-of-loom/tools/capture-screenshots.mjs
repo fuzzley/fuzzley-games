@@ -37,8 +37,7 @@ import { PRESSED, takeUp } from "./check-layout.mjs";
 import { BEACH_DAY, loadKeptGame, storedGame } from "./stored_game.mjs";
 
 /** @import { Page } from "@fz/dev/chrome" */
-/** @import { Missed, Region, ScreenshotScript, Shot } from "@fz/dev/screenshots" */
-/** @import { ScriptIo } from "@fz/dev/script" */
+/** @import { Missed, Region, ScreenshotScript, ScreenshotScriptIo, Shot } from "@fz/dev/screenshots" */
 /** @import { KeptGame, StoredGame } from "./stored_game.mjs" */
 
 const ROOT = join(import.meta.dirname, "..");
@@ -272,18 +271,24 @@ function scriptLoading(load) {
  * read, before Chrome starts.
  *
  * @param {readonly string[]} args
- * @param {ScriptIo<(kept: KeptGame) => StoredGame>} [io]
+ * @param {ScreenshotScriptIo<(kept: KeptGame) => StoredGame>} [io]
  * @returns {Promise<number>}
  */
 export function run(
   args,
   {
     load = loadKeptGame,
+    answers,
     print = CONSOLE.print,
     printError = CONSOLE.printError,
   } = {},
 ) {
-  return runScreenshotScript(scriptLoading(load), { args, print, printError });
+  return runScreenshotScript(scriptLoading(load), {
+    args,
+    answers,
+    print,
+    printError,
+  });
 }
 
 if (import.meta.main) process.exitCode = await run(process.argv.slice(2));

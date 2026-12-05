@@ -16,13 +16,17 @@ import {
 
 /**
  * Returns the code the script exits with for a command line that captures
- * nothing, and the lines it printed, as its output and as what went wrong.
+ * nothing, where no server answers, and the lines it printed, as its output
+ * and as what went wrong.
  */
 async function ran(
   args: readonly string[],
 ): Promise<{ code: number; out: readonly string[]; err: readonly string[] }> {
   const printer = recordingPrinter();
-  const code = await run(args, printer);
+  const code = await run(args, {
+    ...printer,
+    answers: () => Promise.resolve(false),
+  });
   return { code, out: printer.out, err: printer.err };
 }
 
@@ -64,11 +68,11 @@ describe("run", () => {
   });
 
   it("exits with 1 when nothing answers at the server, saying so, before Chrome starts", async () => {
-    expect(await ran(["--url", "http://127.0.0.1:9/"])).toEqual({
+    expect(await ran(["--url", "http://game.test/"])).toEqual({
       code: 1,
       out: [],
       err: [
-        "Nothing answers at http://127.0.0.1:9/; start the game with yarn dev.",
+        "Nothing answers at http://game.test/; start the game with yarn dev.",
       ],
     });
   });

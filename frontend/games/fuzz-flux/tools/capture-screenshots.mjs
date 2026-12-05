@@ -40,8 +40,7 @@ import { CONSOLE } from "@fz/dev/script";
 import { SAVED_GAME_KEY, loadScreenshotApi, storedRun } from "./stored_run.mjs";
 
 /** @import { Page } from "@fz/dev/chrome" */
-/** @import { Missed, ScreenshotScript, Shot } from "@fz/dev/screenshots" */
-/** @import { ScriptIo } from "@fz/dev/script" */
+/** @import { Missed, ScreenshotScript, ScreenshotScriptIo, Shot } from "@fz/dev/screenshots" */
 /** @import { ScreenshotApi, ScriptMove, ScriptRun } from "../src/testing/script_api.ts" */
 
 const ROOT = join(import.meta.dirname, "..");
@@ -364,18 +363,24 @@ function scriptLoading(load) {
  * read, before Chrome starts.
  *
  * @param {readonly string[]} args
- * @param {ScriptIo<ScreenshotApi>} [io]
+ * @param {ScreenshotScriptIo<ScreenshotApi>} [io]
  * @returns {Promise<number>}
  */
 export function run(
   args,
   {
     load = loadScreenshotApi,
+    answers,
     print = CONSOLE.print,
     printError = CONSOLE.printError,
   } = {},
 ) {
-  return runScreenshotScript(scriptLoading(load), { args, print, printError });
+  return runScreenshotScript(scriptLoading(load), {
+    args,
+    answers,
+    print,
+    printError,
+  });
 }
 
 if (import.meta.main) process.exitCode = await run(process.argv.slice(2));

@@ -29,6 +29,7 @@ import { type PageSetup, preparePage } from "./screenshot_page.ts";
 import {
   CONSOLE,
   type Printer,
+  type ScriptIo,
   type Stop,
   isStop,
   misread,
@@ -407,25 +408,31 @@ export interface Missed {
   readonly problem: string;
 }
 
+/** Says how a shot's images are written. */
+export interface KeepShotOptions {
+  /** Writes every image, even one that looks unchanged. */
+  readonly force?: boolean;
+  /** Writes the images, `writeSiteImages()` by default. */
+  readonly write?: typeof writeSiteImages;
+}
+
 /**
  * Writes the site's images of a shot into a folder, printing what it shows
  * and each image's size, or that it was kept, or prints why it was missed,
  * and returns the code to exit with.
- *
- * @param options `force` writes every image, even one that looks unchanged.
  */
 export async function keepShot(
   shot: Shot | Missed,
   folder: string,
   { print, printError }: Printer,
-  { force }: { readonly force?: boolean } = {},
+  { force, write = writeSiteImages }: KeepShotOptions = {},
 ): Promise<number> {
   if ("problem" in shot) {
     printError(`Not captured: ${shot.problem}.`);
     return 1;
   }
   print(shot.says);
-  const written = await writeSiteImages(shot.png, folder, {
+  const written = await write(shot.png, folder, {
     thumbRegion: shot.thumbRegion,
     force,
   });
@@ -482,6 +489,21 @@ export interface ScreenshotScriptOptions extends Partial<Printer> {
   readonly args?: readonly string[];
   /** Starts the headless Chrome, `withChrome()` by default. */
   readonly runChrome?: typeof withChrome;
+  /**
+   * Returns whether a server answers at an address: by default, whether
+   * anything does, on the network, within five seconds.
+   */
+  readonly answers?: ((url: string) => Promise<boolean>) | undefined;
+}
+
+/**
+ * Says where a game's screenshot script prints, what it loads from the
+ * game, and how it asks whether the server answers, each the script's own
+ * unless a spec hands it another.
+ */
+export interface ScreenshotScriptIo<Api> extends ScriptIo<Api> {
+  /** Returns whether a server answers at an address, as `runScreenshotScript()` asks. */
+  readonly answers?: NonNullable<ScreenshotScriptOptions["answers"]>;
 }
 
 /**
@@ -489,16 +511,17 @@ export interface ScreenshotScriptOptions extends Partial<Printer> {
  * exit code: it checks a server answers at `--url`, then starts a headless
  * Chrome and hands it to the script's capture, which says what it captured
  * and returns the code. It returns 1, before Chrome starts, where nothing
- * answers within five seconds, and 2 for a command line it can't read or a
- * `--url` that is no http or https address. It throws where it can't
- * capture at all, such as for no Chrome to run, or a function the capture
- * runs in the page that throws.
+ * answers, and 2 for a command line it can't read or a `--url` that is no
+ * http or https address. It throws where it can't capture at all, such as
+ * for no Chrome to run, or a function the capture runs in the page that
+ * throws.
  */
 export async function runScreenshotScript(
   script: ScreenshotScript,
   {
     args = process.argv.slice(2),
     runChrome = withChrome,
+    answers = answersInTime,
     print = CONSOLE.print,
     printError = CONSOLE.printError,
   }: ScreenshotScriptOptions = {},
@@ -573,8 +596,8 @@ ${wrapped(about)}
 /** How long a server has to answer before a screenshot script gives up on it. */
 const ANSWER_TIMEOUT_MS = 5_000;
 
-/** Returns whether anything answers at an address in time. */
-async function answers(url: string): Promise<boolean> {
+/** Returns whether anything answers at an address, on the network, in time. */
+async function answersInTime(url: string): Promise<boolean> {
   return fetch(url, { signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS) }).then(
     async (response) => {
       await response.body?.cancel();

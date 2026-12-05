@@ -1,5 +1,4 @@
 import {
-  access,
   mkdtemp,
   readFile,
   rm,
@@ -28,6 +27,7 @@ import type { Settled } from "./layout_page.ts";
 import {
   type ScreenshotRequest,
   type ScreenshotScript,
+  type SiteImageOptions,
   type WrittenImage,
   SCREENSHOT_VIEWPORT,
   SITE_IMAGES,
@@ -629,83 +629,103 @@ describe("takenUpBoard", () => {
 });
 
 describe("keepShot", () => {
-  it("writes the site's images of a shot, the thumbnail cropped, and says what it shows and how large each is", async () => {
-    const images = join(folder, "kept");
+  /** A shot of a page, its capture no image, since nothing is written. */
+  const SHOT = {
+    png: Buffer.from("capture"),
+    thumbRegion: BOARD,
+    says: "Took up the run.",
+  };
+
+  /** What a stand-in for `writeSiteImages()` was asked to write. */
+  interface Asked {
+    readonly capture: string | Buffer;
+    readonly folder: string;
+    readonly options: SiteImageOptions | undefined;
+  }
+
+  /**
+   * Returns a stand-in for `writeSiteImages()`, which writes nothing, says
+   * it did with the thumbnail and the preview as given, and keeps what it
+   * was asked to write.
+   */
+  function writing(
+    thumb: WrittenImage,
+    preview: WrittenImage,
+    asked: Asked[] = [],
+  ): typeof writeSiteImages {
+    return (capture, folder, options) => {
+      asked.push({ capture, folder, options });
+      return Promise.resolve(
+        new Map([
+          ["thumb.webp", thumb],
+          ["preview.webp", preview],
+        ]),
+      );
+    };
+  }
+
+  it("writes the site's images of a shot into the folder, the thumbnail cropped to its region, and says what it shows and what it did with each", async () => {
+    const asked: Asked[] = [];
     const printer = recordingPrinter();
 
-    const code = await keepShot(
-      { png: await capture(), thumbRegion: BOARD, says: "Took up the run." },
-      images,
-      printer,
-    );
+    const code = await keepShot(SHOT, "kept", printer, {
+      write: writing(
+        { kept: false, bytes: 20 * 1024, moved: undefined },
+        { kept: true, bytes: 300 * 1024, moved: 3 },
+        asked,
+      ),
+    });
 
-    const [red] = await topMiddle(join(images, "thumb.webp"));
-    expect({ code, out: printer.out, err: printer.err, red }).toEqual({
+    expect({ code, out: printer.out, err: printer.err, asked }).toEqual({
       code: 0,
       out: [
         "Took up the run.",
-        expect.stringMatching(/^thumb\.webp: \d+ KB$/) as unknown,
-        expect.stringMatching(/^preview\.webp: \d+ KB$/) as unknown,
+        "thumb.webp: 20 KB",
+        "preview.webp: kept, moved at most 3 of 255",
       ],
       err: [],
-      red: expect.any(Number) as unknown,
+      asked: [
+        { capture: SHOT.png, folder: "kept", options: { thumbRegion: BOARD } },
+      ],
     });
-    expect(red).toBeLessThan(50);
   });
 
-  it("says it kept each image of a shot taken again of the same page", async () => {
-    const images = join(folder, "kept-twice");
-    const shot = {
-      png: await capture(),
-      thumbRegion: BOARD,
-      says: "Took up the run.",
-    };
-    await keepShot(shot, images, recordingPrinter());
+  it("writes every image of a shot when forced, and says how large each is", async () => {
+    const asked: Asked[] = [];
     const printer = recordingPrinter();
+    const written = { kept: false, bytes: 2048, moved: undefined } as const;
 
-    await keepShot(shot, images, printer);
+    await keepShot(SHOT, "forced", printer, {
+      force: true,
+      write: writing(written, written, asked),
+    });
 
-    expect(printer.out).toEqual([
-      "Took up the run.",
-      "thumb.webp: kept, moved at most 0 of 255",
-      "preview.webp: kept, moved at most 0 of 255",
-    ]);
-  });
-
-  it("writes each image of a shot taken again of the same page when forced, and says how large it is", async () => {
-    const images = join(folder, "forced");
-    const shot = {
-      png: await capture(),
-      thumbRegion: BOARD,
-      says: "Took up the run.",
-    };
-    await keepShot(shot, images, recordingPrinter());
-    const printer = recordingPrinter();
-
-    await keepShot(shot, images, printer, { force: true });
-
-    expect(printer.out).toEqual([
-      "Took up the run.",
-      expect.stringMatching(/^thumb\.webp: \d+ KB$/) as unknown,
-      expect.stringMatching(/^preview\.webp: \d+ KB$/) as unknown,
-    ]);
+    expect({
+      out: printer.out,
+      forced: asked.map((a) => a.options?.force),
+    }).toEqual({
+      out: ["Took up the run.", "thumb.webp: 2 KB", "preview.webp: 2 KB"],
+      forced: [true],
+    });
   });
 
   it("says why a shot was missed, writes nothing, and fails", async () => {
-    const images = join(folder, "missed");
+    const asked: Asked[] = [];
+    const written = { kept: false, bytes: 2048, moved: undefined } as const;
     const printer = recordingPrinter();
 
     const code = await keepShot(
       { problem: "the board did not draw" },
-      images,
+      "missed",
       printer,
+      { write: writing(written, written, asked) },
     );
 
-    await expect(access(images)).rejects.toThrow();
-    expect({ code, out: printer.out, err: printer.err }).toEqual({
+    expect({ code, out: printer.out, err: printer.err, asked }).toEqual({
       code: 1,
       out: [],
       err: ["Not captured: the board did not draw."],
+      asked: [],
     });
   });
 });
@@ -731,14 +751,20 @@ describe("runScreenshotScript", () => {
   });
   // Takes each request and never answers it.
   const silent = createServer(() => {});
+  // Let go once it holds a port, so nothing holds that port: a connection
+  // to it is refused at once, where one to port 9 may hang.
+  const shut = createServer();
   let url = "";
   let silentUrl = "";
+  let shutUrl = "";
 
   beforeAll(async () => {
-    [url, silentUrl] = await Promise.all([
+    [url, silentUrl, shutUrl] = await Promise.all([
       listening(server),
       listening(silent),
+      listening(shut),
     ]);
+    await stopped(shut);
   });
 
   afterAll(async () => {
@@ -776,10 +802,26 @@ describe("runScreenshotScript", () => {
     };
   }
 
-  /** Runs a script on a command line, and returns its code, what it printed and the Chromes it started. */
+  /**
+   * Returns a stand-in for the network, which says nothing answers at any
+   * address, and keeps each address it was asked about.
+   */
+  function nothingAnswers(asked: string[]): (url: string) => Promise<boolean> {
+    return (address) => {
+      asked.push(address);
+      return Promise.resolve(false);
+    };
+  }
+
+  /**
+   * Runs a script on a command line, and returns its code, what it printed
+   * and the Chromes it started. It asks the network whether a server
+   * answers unless given what to ask.
+   */
   async function ran(
     args: readonly string[],
     of: ScreenshotScript = script(),
+    answers?: (url: string) => Promise<boolean>,
   ): Promise<{
     code: number;
     out: readonly string[];
@@ -791,6 +833,7 @@ describe("runScreenshotScript", () => {
     const code = await runScreenshotScript(of, {
       args,
       runChrome: fakeChrome(started),
+      answers,
       ...printer,
     });
     return { code, out: printer.out, err: printer.err, started };
@@ -906,12 +949,26 @@ Captures the screenshots the site shows of Snake from a running server.
   );
 
   it("exits with 1 when nothing answers at the server, saying so, before Chrome starts", async () => {
-    expect(await ran(["--url", "http://127.0.0.1:9/"])).toEqual({
+    const asked: string[] = [];
+
+    const result = await ran(["--url", url], script(), nothingAnswers(asked));
+
+    expect({ result, asked }).toEqual({
+      result: {
+        code: 1,
+        out: [],
+        err: [`Nothing answers at ${url}; start the game with yarn dev.`],
+        started: [],
+      },
+      asked: [url],
+    });
+  });
+
+  it("finds nothing answers, on the network, at a port no server holds", async () => {
+    expect(await ran(["--url", shutUrl])).toEqual({
       code: 1,
       out: [],
-      err: [
-        "Nothing answers at http://127.0.0.1:9/; start the game with yarn dev.",
-      ],
+      err: [`Nothing answers at ${shutUrl}; start the game with yarn dev.`],
       started: [],
     });
   });
@@ -938,10 +995,10 @@ Captures the screenshots the site shows of Snake from a running server.
   });
 
   it("asks the game's own server by default", async () => {
-    const { err } = await ran([], script({ port: 9 }));
+    const asked: string[] = [];
 
-    expect(err).toEqual([
-      "Nothing answers at http://localhost:9/; start the game with yarn dev.",
-    ]);
+    await ran([], script(), nothingAnswers(asked));
+
+    expect(asked).toEqual(["http://localhost:9003/"]);
   });
 });
