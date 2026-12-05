@@ -1,4 +1,5 @@
 import { execFile, execFileSync } from "node:child_process";
+import { once } from "node:events";
 import { existsSync } from "node:fs";
 import {
   mkdir,
@@ -8,6 +9,7 @@ import {
   rm,
   writeFile,
 } from "node:fs/promises";
+import { type AddressInfo, type Socket, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -29,6 +31,8 @@ import { shellQuoted } from "./workspaces.ts";
 const made: string[] = [];
 
 afterEach(async () => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
   await Promise.all(
     made
       .splice(0)
@@ -176,6 +180,27 @@ async function pass(
 /** Returns a line of the pass's table. */
 function row(verdict: string, name: string): string {
   return `  ${verdict.padEnd("matched more than once".length)}  ${name}`;
+}
+
+/** The signals a pass stops on. */
+const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+
+/** Returns the first listener a spy on `process.on()` was handed for a signal. */
+function listenerFor(
+  spy: { readonly mock: { readonly calls: readonly (readonly unknown[])[] } },
+  signal: NodeJS.Signals,
+): ((signal: NodeJS.Signals) => void) | undefined {
+  const listener = spy.mock.calls.find(([event]) => event === signal)?.[1];
+  return typeof listener === "function"
+    ? (listener as (signal: NodeJS.Signals) => void)
+    : undefined;
+}
+
+/** Returns the signals a pass stops on whose listeners include one. */
+function heldBy(listener: unknown): NodeJS.Signals[] {
+  return SIGNALS.filter((signal) =>
+    process.listeners(signal).some((held) => held === listener),
+  );
 }
 
 describe("runMutants", () => {
@@ -564,26 +589,30 @@ describe("runMutants", () => {
     }).toEqual({ code: 0, places: [] });
   });
 
+  // The process's listeners are the worker's, which anything else in it can
+  // add to, so the spec hears the one the pass itself gives `process.on()`.
   it("hears by default a signal the process is sent while it runs, and stops hearing once done", async () => {
     const root = await frontend();
-    const before = process.listenerCount("SIGTERM");
-    let during = 0;
+    const on = vi.spyOn(process, "on");
+    let given: ((signal: NodeJS.Signals) => void) | undefined;
+    let during: NodeJS.Signals[] = [];
 
     const code = await runMutants([WORKSPACE, await listOf([BOUND])], root, {
       ...recordingPrinter(),
       queue: () => Promise.resolve(() => {}),
       run: (_, __, ___, stop) => {
-        during = process.listenerCount("SIGTERM");
-        process.listeners("SIGTERM").at(-1)?.("SIGTERM");
+        given = listenerFor(on, "SIGTERM");
+        during = heldBy(given);
+        given?.("SIGTERM");
         return Promise.resolve(stop.aborted ? "stopped" : "passed");
       },
     });
 
-    expect({
-      code,
-      during,
-      after: process.listenerCount("SIGTERM"),
-    }).toEqual({ code: 143, during: before + 1, after: before });
+    expect({ code, during, after: heldBy(given) }).toEqual({
+      code: 143,
+      during: [...SIGNALS],
+      after: [],
+    });
   });
 
   it("waits in the queue of the frontend's folder, and leaves it once done", async () => {
@@ -814,6 +843,59 @@ describe("runUntil", () => {
     return { command: [node, "script.mjs", ...args].join(" "), folder };
   }
 
+  /**
+   * Listens on the loopback address for a process to connect, as one a
+   * command starts does to say it is running, and returns the port, a
+   * promise that settles once it has, and whether its connection has closed
+   * since, as it does once the process ends.
+   */
+  async function awaitingProcess(): Promise<{
+    port: number;
+    running: Promise<void>;
+    ended: () => boolean;
+  }> {
+    const server = createServer();
+    let connection: Socket | undefined;
+    onTestFinished(() => {
+      server.close();
+      connection?.destroy();
+    });
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    let ended = false;
+    const running = new Promise<void>((resolvePromise) => {
+      server.once("connection", (socket) => {
+        connection = socket;
+        socket.on("close", () => {
+          ended = true;
+        });
+        // A reset ends the connection as a close does, and is no error.
+        socket.on("error", () => undefined);
+        resolvePromise();
+      });
+    });
+    const { port } = server.address() as AddressInfo;
+    return { port, running, ended: () => ended };
+  }
+
+  /**
+   * Resolves once a process a command starts is running, or rejects, saying
+   * so, where the command ends first.
+   */
+  function runningBefore(
+    running: Promise<void>,
+    ran: Promise<RunEnd>,
+  ): Promise<void> {
+    return Promise.race([
+      running,
+      ran.then((end) => {
+        throw new Error(
+          `The command ended (${end}) before the process it starts was running.`,
+        );
+      }),
+    ]);
+  }
+
   it.each([
     [0, "passed"],
     [3, "failed"],
@@ -838,29 +920,32 @@ describe("runUntil", () => {
     expect(existsSync(join(folder, "here.txt"))).toBe(true);
   });
 
+  // The limit is a timer of the spec's, so it comes only once the process
+  // the script starts is running, however long a busy machine takes to
+  // start it.
   it("ends a command at its limit, and every process it started, and says it timed out", async () => {
-    // The script starts a process that would write a file in a second, and
-    // never ends itself.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const started = await awaitingProcess();
+    // The script starts a process that connects to the spec's port, and
+    // neither ends itself.
     const { command, folder } = await nodeRunning(
       [
         'import { spawn } from "node:child_process";',
-        "spawn(process.execPath, [\"-e\", \"setTimeout(() => require('node:fs').writeFileSync('late.txt', ''), 1000)\"], { stdio: \"ignore\" });",
+        'spawn(process.execPath, ["-e", "require(\'node:net\').connect(Number(process.argv[1]), \'127.0.0.1\')", process.argv[2]], { stdio: "ignore" });',
         "setInterval(() => {}, 1000);",
       ].join("\n"),
+      String(started.port),
     );
 
-    const end = await runUntil(
-      command,
-      folder,
-      300,
-      new AbortController().signal,
-    );
-    await new Promise((done) => setTimeout(done, 1500));
+    const ran = runUntil(command, folder, 300, new AbortController().signal);
+    await runningBefore(started.running, ran);
+    vi.advanceTimersByTime(300);
+    const end = await ran;
 
-    expect({ end, late: existsSync(join(folder, "late.txt")) }).toEqual({
-      end: "timed out",
-      late: false,
-    });
+    expect(end).toBe("timed out");
+    await expect
+      .poll(started.ended, { message: "The process it started ended" })
+      .toBe(true);
   });
 
   it("ends a command when stopped, and says so", async () => {
