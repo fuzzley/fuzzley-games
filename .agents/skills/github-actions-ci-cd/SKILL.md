@@ -47,9 +47,14 @@ the Yarn it downloads and Yarn's package cache, each restored with
    a workspace added later lands.
 5. **`build`** — `yarn build`, which builds the games in
    `frontend/games/` and copies the ones `frontend/site/games.json` lists
-   into the site, then `yarn check:layout`, which opens each game's build
-   that has a layout check in the runner's Chrome, at a roomy window and a
-   large and a small phone, upright and on its side (`@fz/dev/layout`).
+   into the site, then each game's `check:layout`, which opens its build in
+   the runner's Chrome, at a roomy window and a large and a small phone,
+   upright and on its side (`@fz/dev/layout`). It checks one game at a
+   time: the runner's Chrome draws WebGL in software, and the root's
+   `yarn check:layout` checks two games there, four pages on four cores,
+   which slows each game's frames, and the checks' waits count them. House
+   of Loom, the heaviest, goes first, and the step stops at the first game
+   that fails, so a failure there ends it without waiting on the rest.
 6. **`docker`** — builds the `Dockerfile` with `COMMIT_SHA` and runs
    `check-image.sh` on it, which serves the image with a placeholder
    analytics ID and requests its pages: the Angular routes answer with
@@ -142,10 +147,11 @@ passes on `main` moves it forward again.
 
 - **A check's failure.** Reproduce it in `frontend/` with the job's own
   command (`yarn lint`, `yarn typecheck`, the `test` job's
-  `node tools/run-tests.mjs test:coverage …`, or `yarn build` and then
-  `yarn check:layout`, which needs Chrome: `CHROME_PATH`, or the usual
-  install location), or all of them with `yarn verify:full` and
-  `yarn check:layout`. CI's runner has four cores, so
+  `node tools/run-tests.mjs test:coverage …`, or `yarn build` and then the
+  game's `yarn workspace <game> run check:layout`, which needs Chrome:
+  `CHROME_PATH`, or the usual install location), or all of them with
+  `yarn verify:full` and `yarn check:layout`, which checks several games
+  at once where CI checks one. CI's runner has four cores, so
   `CI=true taskset -c 0-3 <command>` on Linux comes closest to it. CI's
   Chrome draws WebGL in software, so a layout check that fails there and
   passes here wants a Chrome that does too: a script that runs it with

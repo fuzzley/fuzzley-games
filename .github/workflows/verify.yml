@@ -153,7 +153,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Room for the layout check, which checks one game at a time.
+    timeout-minutes: 25
 
     steps:
       - name: Checkout fuzzley-games
@@ -169,10 +170,18 @@ jobs:
         run: yarn build
 
       # jsdom has no layout, so each game with a layout check opens its build
-      # in the runner's Chrome at the shapes a game takes.
+      # in the runner's Chrome at the shapes a game takes, one game at a
+      # time: the runner's Chrome draws WebGL in software, and the root's
+      # `yarn check:layout` checks two games here, four pages on four cores,
+      # which slows each game's frames till the checks' waits run out. House
+      # of Loom, the heaviest, goes first, and `foreach` without `--parallel`
+      # stops at the first game that fails, so a failure there ends the step
+      # without waiting on the rest.
       - name: Check the games' layout in Chrome
         working-directory: frontend
-        run: yarn check:layout
+        run: |
+          yarn workspace house-of-loom run check:layout
+          yarn workspaces foreach --all --include "games/*" --exclude house-of-loom run check:layout
 
   # Build the image Cloud Run will build, serve it, and request its pages and
   # games.
