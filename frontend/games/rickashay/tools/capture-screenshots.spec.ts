@@ -9,6 +9,7 @@ import { describeAim } from "../src/rules/run/describe";
 import { SAVED_GAME_VERSION, restoreGame } from "../src/rules/run/saved_game";
 import { FLIGHT_RULES } from "../src/rules/tuning";
 import { MARKS, certificateOf } from "../src/testing/every_level";
+import { SCREENSHOT_API } from "../src/testing/screenshot_api";
 import viteConfig from "../vite.config";
 import {
   AIM,
@@ -21,7 +22,6 @@ import {
   steadyFrames,
 } from "./capture-screenshots.mjs";
 import type { SteadyClock } from "./capture-screenshots.mjs";
-import { loadScreenshotApi } from "./stored_run.mjs";
 
 /**
  * Returns the code the script exits with for a command line that captures
@@ -72,8 +72,8 @@ function steadyPage(): { clock: SteadyClock; draw: (time: number) => void } {
 }
 
 /** Returns the run shown as a page takes it up, by the levels' marks. */
-async function takenUp(): Promise<ReturnType<typeof restoreGame>> {
-  const { stored } = shownRun(await loadScreenshotApi());
+function takenUp(): ReturnType<typeof restoreGame> {
+  const { stored } = shownRun(SCREENSHOT_API);
   return restoreGame(JSON.parse(stored), LEVELS, 2, MARKS);
 }
 
@@ -118,11 +118,11 @@ describe("run", () => {
 });
 
 describe("shownRun", () => {
-  it("stamps the run kept with the version the shell takes it up under, paused two rounds into its level", async () => {
-    const { stored } = shownRun(await loadScreenshotApi());
+  it("stamps the run kept with the version the shell takes it up under, paused two rounds into its level", () => {
+    const { stored } = shownRun(SCREENSHOT_API);
 
     const kept = JSON.parse(stored) as Record<string, unknown>;
-    const page = await takenUp();
+    const page = takenUp();
     expect({
       version: kept["version"],
       level: page?.run.level,
@@ -136,15 +136,15 @@ describe("shownRun", () => {
     });
   });
 
-  it("writes the run's score as the game writes points", async () => {
-    const shown = shownRun(await loadScreenshotApi());
+  it("writes the run's score as the game writes points", () => {
+    const shown = shownRun(SCREENSHOT_API);
 
     const stored = JSON.parse(shown.stored) as { score: number };
     expect(shown.score).toBe(formatPoints(stored.score));
   });
 
-  it("says the aim the keys give the next shot as the game says it", async () => {
-    const shown = shownRun(await loadScreenshotApi());
+  it("says the aim the keys give the next shot as the game says it", () => {
+    const shown = shownRun(SCREENSHOT_API);
 
     expect(shown.aimed).toBe(describeAim(AIM));
   });
@@ -247,8 +247,8 @@ describe("RUN", () => {
 });
 
 describe("AIM", () => {
-  it("lets fly, from where the run's next round starts, a hot shot that rallies 13 and keeps the level on", async () => {
-    const start = (await takenUp())?.start;
+  it("lets fly, from where the run's next round starts, a hot shot that rallies 13 and keeps the level on", () => {
+    const start = takenUp()?.start;
     if (!start) throw new Error("The run shown keeps no start.");
 
     const { outcome } = playRound(start, { aim: AIM }, FLIGHT_RULES);

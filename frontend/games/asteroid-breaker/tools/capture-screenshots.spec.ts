@@ -2,8 +2,8 @@ import { formatPoints } from "@fz/core/format";
 import { recordingPrinter } from "@fz/dev/script";
 import { SAVED_GAME_VERSION, restoreGame } from "../src/rules/run/saved_game";
 import { WAVES } from "../src/rules/waves/waves";
+import { SCREENSHOT_API } from "../src/testing/screenshot_api";
 import { RUN, run, shownRun } from "./capture-screenshots.mjs";
-import { loadScreenshotApi } from "./stored_run.mjs";
 
 /** A field on its side, as a page of 1280 by 720 lays one out. */
 const FIELD = { width: 72, height: 40 };
@@ -69,8 +69,8 @@ describe("run", () => {
 });
 
 describe("shownRun", () => {
-  it("stamps the run kept on the page's field with the version the shell takes it up under, paused on its wave", async () => {
-    const shown = shownRun(await loadScreenshotApi(), FIELD);
+  it("stamps the run kept on the page's field with the version the shell takes it up under, paused on its wave", () => {
+    const shown = shownRun(SCREENSHOT_API, FIELD);
 
     const stored = JSON.parse(shown.stored) as Record<string, unknown>;
     const takenUp = restoreGame(stored, WAVES, 2);
@@ -85,8 +85,8 @@ describe("shownRun", () => {
     });
   });
 
-  it("writes the run's score as the game writes points", async () => {
-    const shown = shownRun(await loadScreenshotApi(), FIELD);
+  it("writes the run's score as the game writes points", () => {
+    const shown = shownRun(SCREENSHOT_API, FIELD);
 
     const stored = JSON.parse(shown.stored) as { score: number };
     expect(shown.score).toBe(formatPoints(stored.score));

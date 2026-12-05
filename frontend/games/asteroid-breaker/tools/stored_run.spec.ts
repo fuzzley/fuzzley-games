@@ -10,6 +10,8 @@ import { stepsIn } from "../src/rules/stepper";
 import { NEW_SHIP_GUARD_MS } from "../src/rules/tuning";
 import { waveToPlay } from "../src/rules/waves/endless";
 import { WAVES, waveEntryOf } from "../src/rules/waves/waves";
+import { SCREENSHOT_API } from "../src/testing/screenshot_api";
+import type { ScreenshotApi } from "../src/testing/script_api";
 import { CLEARING_RUN, loadScreenshotApi, storedRun } from "./stored_run.mjs";
 
 /** How long a volatile rock's fuse burns, in steps, as its blast says. */
@@ -25,14 +27,23 @@ function takenUpField(stored: string): Field {
 }
 
 describe("loadScreenshotApi", () => {
-  it("loads what the scripts take from the game through Vite, as they load it", async () => {
-    const api = await loadScreenshotApi();
+  let api: ScreenshotApi;
 
+  // Vite starts and transforms the game's rules, which takes seconds on a
+  // busy machine, so the load runs in a beforeAll, under its own 30 s, and
+  // the other specs import SCREENSHOT_API.
+  beforeAll(async () => {
+    api = await loadScreenshotApi();
+  }, 30_000);
+
+  it("loads what the scripts take from the game through Vite, as the specs import it", () => {
     expect({
+      cleared: api.clearingRun(CLEARING_RUN),
       points: api.formatPoints(4250),
       guardMs: api.newShipGuardMs,
       version: api.savedGameVersion,
     }).toEqual({
+      cleared: SCREENSHOT_API.clearingRun(CLEARING_RUN),
       points: "4,250",
       guardMs: NEW_SHIP_GUARD_MS,
       version: SAVED_GAME_VERSION,
@@ -41,10 +52,8 @@ describe("loadScreenshotApi", () => {
 });
 
 describe("storedRun", () => {
-  it("stores the run kept, stamped with the version the shell takes it up under", async () => {
-    const api = await loadScreenshotApi();
-
-    const stored = storedRun(api, { score: 120 });
+  it("stores the run kept, stamped with the version the shell takes it up under", () => {
+    const stored = storedRun(SCREENSHOT_API, { score: 120 });
 
     expect(JSON.parse(stored)).toEqual({
       version: SAVED_GAME_VERSION,
@@ -54,10 +63,11 @@ describe("storedRun", () => {
 });
 
 describe("CLEARING_RUN", () => {
-  it("is kept on the last written wave, the trophy's, paused with its field", async () => {
-    const api = await loadScreenshotApi();
-
-    const stored = storedRun(api, api.clearingRun(CLEARING_RUN));
+  it("is kept on the last written wave, the trophy's, paused with its field", () => {
+    const stored = storedRun(
+      SCREENSHOT_API,
+      SCREENSHOT_API.clearingRun(CLEARING_RUN),
+    );
 
     const takenUp = restoreGame(JSON.parse(stored), WAVES, 2);
     expect({
@@ -71,9 +81,10 @@ describe("CLEARING_RUN", () => {
     });
   });
 
-  it("clears its wave as the page goes on with it, the ship spared, as its fuse burns down", async () => {
-    const api = await loadScreenshotApi();
-    const field = takenUpField(storedRun(api, api.clearingRun(CLEARING_RUN)));
+  it("clears its wave as the page goes on with it, the ship spared, as its fuse burns down", () => {
+    const field = takenUpField(
+      storedRun(SCREENSHOT_API, SCREENSHOT_API.clearingRun(CLEARING_RUN)),
+    );
 
     for (let step = 0; step < FUSE_STEPS; step++) stepField(field);
 

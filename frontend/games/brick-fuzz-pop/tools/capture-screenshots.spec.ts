@@ -5,6 +5,7 @@ import { LEVELS } from "../src/rules/levels/levels";
 import { describeShot } from "../src/rules/run/describe";
 import { SAVED_GAME_VERSION, restoreGame } from "../src/rules/run/saved_game";
 import { certificateOf } from "../src/testing/every_level";
+import { SCREENSHOT_API } from "../src/testing/screenshot_api";
 import {
   AIMING,
   RUN,
@@ -12,7 +13,6 @@ import {
   run,
   shownRun,
 } from "./capture-screenshots.mjs";
-import { loadScreenshotApi } from "./stored_run.mjs";
 
 /**
  * Returns the code the script exits with for a command line that captures
@@ -75,8 +75,8 @@ describe("run", () => {
 });
 
 describe("shownRun", () => {
-  it("stamps the run kept with the version the shell takes it up under, paused a round into its level", async () => {
-    const shown = shownRun(await loadScreenshotApi());
+  it("stamps the run kept with the version the shell takes it up under, paused a round into its level", () => {
+    const shown = shownRun(SCREENSHOT_API);
 
     const stored = JSON.parse(shown.stored) as Record<string, unknown>;
     const takenUp = restoreGame(stored, LEVELS, 2);
@@ -93,15 +93,15 @@ describe("shownRun", () => {
     });
   });
 
-  it("writes the run's score as the game writes points", async () => {
-    const shown = shownRun(await loadScreenshotApi());
+  it("writes the run's score as the game writes points", () => {
+    const shown = shownRun(SCREENSHOT_API);
 
     const stored = JSON.parse(shown.stored) as { score: number };
     expect(shown.score).toBe(formatPoints(stored.score));
   });
 
-  it("says the aim the keys give the next shot as the game says it", async () => {
-    const shown = shownRun(await loadScreenshotApi());
+  it("says the aim the keys give the next shot as the game says it", () => {
+    const shown = shownRun(SCREENSHOT_API);
 
     // 110 degrees is aim 408: 4 aims a degree, from 8 degrees.
     expect([AIMING, shown.aimed]).toEqual([
