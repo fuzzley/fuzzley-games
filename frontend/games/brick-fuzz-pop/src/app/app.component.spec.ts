@@ -24,6 +24,7 @@ import {
   installObjectUrls,
   loadsSettled,
   provideMemoryStorage,
+  renderOnceFirst,
   setPageVisibility,
 } from "@fz/ui/testing";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
@@ -41,6 +42,8 @@ import {
   scriptedRounds,
 } from "../testing/play";
 import { filesCertifying } from "../testing/certificates";
+import { withFieldPainted } from "../testing/painted_field";
+import { specProviders } from "../testing/providers";
 import { PALETTES } from "../testing/roles";
 import { AppComponent, HELP_FAILED_WORDS } from "./app.component";
 import {
@@ -195,6 +198,8 @@ function barButton(name: string): HTMLElement {
 }
 
 describe("AppComponent", () => {
+  renderOnceFirst(withFieldPainted(renderApp), specProviders());
+
   beforeEach(() => {
     // The board draws its field in the palette's inks, which jsdom has no
     // stylesheet to give it.

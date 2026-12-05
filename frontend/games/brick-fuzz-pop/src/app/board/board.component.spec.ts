@@ -39,6 +39,7 @@ import {
 import { viewport } from "@fz/phaser/testing/pure";
 import { paintRoles } from "@fz/style/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
+import { renderOnceFirst } from "@fz/ui/testing";
 import {
   isInaccessible,
   render,
@@ -64,6 +65,8 @@ import {
   release,
   scriptedRounds,
 } from "../../testing/play";
+import { withFieldPainted } from "../../testing/painted_field";
+import { specProviders } from "../../testing/providers";
 import { PALETTES } from "../../testing/roles";
 import { FRAMES, INKS } from "../../view/art/frames";
 import { brickColor } from "../../view/colors/brick_colors";
@@ -239,6 +242,16 @@ function clearingAndFreeing(): RoundPlayer {
 }
 
 describe("BoardComponent", () => {
+  // The board loads its scene, and Phaser with it, as the canvas first
+  // asks, which on a busy machine outlasts a test's 5 s; loaded here, it
+  // is no test's cost.
+  beforeAll(async () => {
+    await import("phaser");
+    await import("../../scene/wall_scene");
+  }, 30_000);
+
+  renderOnceFirst(withFieldPainted(renderBoard), specProviders());
+
   beforeEach(() => {
     paintRoles(FIELD_ROLES, PALETTES.rolesIn("classic", FIELD_ROLES));
   });

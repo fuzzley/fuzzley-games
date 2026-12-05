@@ -12,11 +12,13 @@ import {
   heldLoad,
   loadsSettled,
   provideMemoryStorage,
+  renderOnceFirst,
 } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { filesCertifying } from "../../testing/certificates";
 import { provideSpecPlay } from "../../testing/play";
+import { specProviders } from "../../testing/providers";
 import {
   BrickFuzzPopReports,
   REPORT_TAG,
@@ -120,6 +122,11 @@ function checkbox(name: string): HTMLElement {
 }
 
 describe("SettingsComponent", () => {
+  renderOnceFirst(
+    () => renderSettings({}, { debugMenu: true }),
+    specProviders(),
+  );
+
   it("stays shut until asked to open", async () => {
     await render(SettingsComponent, { inputs: { open: false } });
 
