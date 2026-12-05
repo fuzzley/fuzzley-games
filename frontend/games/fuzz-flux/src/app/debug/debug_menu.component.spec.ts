@@ -1,7 +1,12 @@
 import { TestBed } from "@angular/core/testing";
-import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
+import { DEBUG_MENU, DebugTuningComponent } from "@fz/game-ui/debug_menu";
+import { provideReportPicture } from "@fz/game-ui/testing";
 import { ConfirmService } from "@fz/ui/confirm";
-import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
+import {
+  MemoryStorage,
+  provideMemoryStorage,
+  renderOnceFirst,
+} from "@fz/ui/testing";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { squareOf } from "../../rules/board/cells";
@@ -28,12 +33,27 @@ const SMALL_CERTIFICATES = {
   },
 };
 
-/** Renders the debug menu, the game on the third of the small levels, dealt on seeds unlike their numbers and opened by the second cleared, its set's certificates loaded as given, and returns how often it said it played something. */
-async function renderMenu(
-  certificates: () => Promise<unknown> = () =>
-    Promise.resolve(SMALL_CERTIFICATES),
-): Promise<{ played: ReturnType<typeof vi.fn> }> {
+/**
+ * Describes how the debug menu is rendered: its set's certificates, loaded
+ * as given, and whether it shows its sliders. Unless a test asks for them,
+ * `<fz-debug-tuning>` shows only what the menu puts in it: its hundreds of
+ * sliders, each named, make every query of the page slow enough to outlast
+ * a test on a busy machine.
+ */
+interface MenuOptions {
+  readonly certificates?: () => Promise<unknown>;
+  readonly sliders?: boolean;
+}
+
+/** Renders the debug menu, the game on the third of the small levels, dealt on seeds unlike their numbers and opened by the second cleared, its set's certificates loaded as given, its sliders left out unless asked for, and returns how often it said it played something. */
+async function renderMenu({
+  certificates = () => Promise.resolve(SMALL_CERTIFICATES),
+  sliders = false,
+}: MenuOptions = {}): Promise<{ played: ReturnType<typeof vi.fn> }> {
   const played = vi.fn();
+  if (!sliders) {
+    TestBed.overrideTemplate(DebugTuningComponent, "<ng-content />");
+  }
   const { fixture } = await render(DebugMenuComponent, {
     on: { played },
     providers: [
@@ -55,14 +75,19 @@ async function renderMenu(
   return { played };
 }
 
-/** Returns the slider of a number of the feel, by the name it shows. */
+/** Returns the slider of a number of the feel, by the label it shows, not its role and name, which would work out every slider's name. */
 function slider(name: string): HTMLInputElement {
-  return screen.getByRole<HTMLInputElement>("slider", { name });
+  return screen.getByLabelText<HTMLInputElement>(name);
 }
 
 describe("DebugMenuComponent", () => {
+  renderOnceFirst(
+    () => renderMenu({ sliders: true }),
+    [provideMemoryStorage(), provideReportPicture()],
+  );
+
   it("offers a slider for each number of the feel, at the design's", async () => {
-    await renderMenu();
+    await renderMenu({ sliders: true });
 
     expect({
       sliders: screen.getAllByRole("slider").length,
@@ -71,7 +96,7 @@ describe("DebugMenuComponent", () => {
   });
 
   it("tunes a number as its slider moves, and says the level keeps no records", async () => {
-    await renderMenu();
+    await renderMenu({ sliders: true });
 
     fireEvent.input(slider("Swap: time"), { target: { value: "200" } });
 
@@ -82,7 +107,7 @@ describe("DebugMenuComponent", () => {
   });
 
   it("puts every number back at Reset the numbers", async () => {
-    await renderMenu();
+    await renderMenu({ sliders: true });
     fireEvent.input(slider("Swap: time"), { target: { value: "200" } });
 
     await userEvent.click(
@@ -93,7 +118,7 @@ describe("DebugMenuComponent", () => {
   });
 
   it("writes the numbers moved as the lines of FEEL they would replace, each by its id", async () => {
-    await renderMenu();
+    await renderMenu({ sliders: true });
 
     fireEvent.input(slider("Swap: time"), { target: { value: "200" } });
 
@@ -186,7 +211,9 @@ describe("DebugMenuComponent", () => {
   });
 
   it("says a line of one move clears its level in one", async () => {
-    await renderMenu(() => Promise.resolve({ "3": { "7": [[12, 13]] } }));
+    await renderMenu({
+      certificates: () => Promise.resolve({ "3": { "7": [[12, 13]] } }),
+    });
 
     expect(
       await screen.findByRole("button", { name: "Play the certificate" }),
@@ -210,7 +237,7 @@ describe("DebugMenuComponent", () => {
     "says it is %s, and offers none to play",
     async (_, certificates: () => Promise<unknown>, words) => {
       vi.spyOn(console, "error").mockImplementation(() => undefined);
-      await renderMenu(certificates);
+      await renderMenu({ certificates });
 
       expect({
         said: await screen.findByText(words),
