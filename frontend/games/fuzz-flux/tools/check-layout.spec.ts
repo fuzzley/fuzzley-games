@@ -332,6 +332,16 @@ describe("inspectPage", () => {
 });
 
 describe("what the page runs before its own scripts", () => {
+  // keepEndingRun() waits for the board on timers it sets itself: faked
+  // before each test starts, and given back after it, which drops any it
+  // left waiting. Each test starts on an empty page that keeps no level.
+  beforeEach(() => {
+    vi.useFakeTimers();
+    document.body.innerHTML = "";
+    Reflect.deleteProperty(window, "keptLevel");
+    Reflect.deleteProperty(window, "keptOutcome");
+  });
+
   afterEach(() => {
     vi.useRealTimers();
     localStorage.clear();
@@ -347,9 +357,6 @@ describe("what the page runs before its own scripts", () => {
   });
 
   it("keeps a level in play where the game keeps one, and says which, and how it ends", () => {
-    vi.useFakeTimers();
-    document.body.innerHTML = "";
-
     keepEndingRun(
       "fuzz-flux-game",
       "{}",
@@ -391,7 +398,6 @@ describe("what the page runs before its own scripts", () => {
   }
 
   it("makes no move while the board is drawn only in CSS, as the scene loads", () => {
-    vi.useFakeTimers();
     const heard = boardHearing(false);
     keepEndingRun(
       "fuzz-flux-game",
@@ -418,7 +424,6 @@ describe("what the page runs before its own scripts", () => {
   ])(
     "makes the last move by the keys once the board is drawn, the fuzzball picked up and swapped %s",
     (_, last, arrow) => {
-      vi.useFakeTimers();
       const heard = boardHearing(false);
       keepEndingRun(
         "fuzz-flux-game",
@@ -451,7 +456,6 @@ describe("what the page runs before its own scripts", () => {
   );
 
   it("looks away once the rules have played the move, the focus moved out of the room", () => {
-    vi.useFakeTimers();
     boardHearing(true);
     keepEndingRun(
       "fuzz-flux-game",
