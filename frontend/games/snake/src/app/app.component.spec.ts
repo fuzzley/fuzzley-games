@@ -13,6 +13,7 @@ import {
   setPageVisibility,
 } from "@fz/ui/testing";
 import { playToTheEnd, provideFixedSeed } from "../testing/play";
+import { warmUp } from "../testing/warm_up";
 import { AppComponent } from "./app.component";
 import { provideSnakeBugReports } from "./bug_report/snake_bug_reports";
 import { GameService } from "./play/game.service";
@@ -60,6 +61,12 @@ function wantArrows(arrows: Arrows): void {
     JSON.stringify({ version: 1, ...DEFAULT_SETTINGS, arrows }),
   );
 }
+
+// Angular compiles the game as it first renders, which on a busy machine can
+// outlast a test's 5 s; rendered once here, it is no test's cost.
+beforeAll(async () => {
+  await warmUp(renderApp);
+}, 30_000);
 
 describe("AppComponent", () => {
   /** Makes the window a phone's, pointed at with a finger. */

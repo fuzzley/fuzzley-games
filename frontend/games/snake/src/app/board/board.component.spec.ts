@@ -20,6 +20,7 @@ import { fireEvent, render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { stepMs } from "../../rules/speed";
 import { playToTheEnd, provideFixedSeed } from "../../testing/play";
+import { warmUp } from "../../testing/warm_up";
 import { GameService } from "../play/game.service";
 import { BoardComponent } from "./board.component";
 import { BOARD_ROLES } from "./board_roles";
@@ -65,6 +66,12 @@ async function renderBoard(
     },
   };
 }
+
+// Angular compiles the board as it first renders, which on a busy machine can
+// outlast a test's 5 s; rendered once here, it is no test's cost.
+beforeAll(async () => {
+  await warmUp(renderBoard);
+}, 30_000);
 
 describe("BoardComponent", () => {
   describe("the board", () => {

@@ -5,6 +5,7 @@ import { installCompressionStreams } from "@fz/game-ui/testing";
 import { ConfirmService } from "@fz/ui/confirm";
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
+import { warmUp } from "../../testing/warm_up";
 import {
   SnakeBugReports,
   provideSnakeBugReports,
@@ -30,6 +31,12 @@ async function renderSettings(): Promise<RenderedSettings> {
 function settings(): Settings {
   return TestBed.inject(SettingsService).settings();
 }
+
+// Angular compiles the settings as it first renders, which on a busy machine
+// can outlast a test's 5 s; rendered once here, it is no test's cost.
+beforeAll(async () => {
+  await warmUp(renderSettings);
+}, 30_000);
 
 describe("SettingsComponent", () => {
   it("stays shut until asked to open", async () => {
