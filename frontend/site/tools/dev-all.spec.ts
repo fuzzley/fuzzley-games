@@ -3,6 +3,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import {
   GAME_SERVERS_ENV,
+  type Printer,
+  type Running,
   type Server,
   gameArgs,
   gameServers,
@@ -23,6 +25,18 @@ const MANIFEST = {
 /** Returns a server that runs a line of JavaScript. */
 function nodeServer(name: string, code: string): Server {
   return { name, cwd: tmpdir(), args: ["-e", code], env: {} };
+}
+
+/**
+ * Starts servers as `runServers()` does, and stops any still running once
+ * the case ends, whatever it came to.
+ */
+function started(servers: Server[], printer: Printer): Running {
+  const running = runServers(servers, printer);
+  onTestFinished(() => {
+    running.stop();
+  });
+  return running;
 }
 
 /** A server that runs until it is stopped. */
@@ -165,14 +179,17 @@ describe("viteBin", () => {
   });
 });
 
-describe("runServers", () => {
+// Each case starts Node processes, two at once in some, and waits for them
+// to end. Nothing bounds how long that takes on a machine busy with every
+// workspace's suite, so they get more than Vitest's 5 s.
+describe("runServers", { timeout: 15_000 }, () => {
   it("labels each line a server prints with its name", async () => {
     const printer = recorder();
     const servers = [
       nodeServer("site", "console.log('ready'); console.error('careful')"),
     ];
 
-    await runServers(servers, printer).done;
+    await started(servers, printer).done;
 
     expect(printer.out).toEqual(["[site] ready"]);
     expect(printer.err).toContain("[site] careful");
@@ -182,7 +199,7 @@ describe("runServers", () => {
     const printer = recorder();
     const servers = [nodeServer("site", LASTING), nodeServer("game", "")];
 
-    const code = await runServers(servers, printer).done;
+    const code = await started(servers, printer).done;
 
     expect(code).toBe(1);
     expect(printer.err).toEqual([
@@ -192,7 +209,7 @@ describe("runServers", () => {
 
   it("stops every server when asked, and succeeds", async () => {
     const printer = recorder();
-    const running = runServers(
+    const running = started(
       [nodeServer("site", LASTING), nodeServer("game", LASTING)],
       printer,
     );
