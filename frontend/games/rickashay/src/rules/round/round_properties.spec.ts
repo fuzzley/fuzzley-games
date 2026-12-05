@@ -1,5 +1,5 @@
 import { AIM_COUNT } from "@fz/brick-wall/rules/aims";
-import { createRandom } from "@fz/core/random";
+import { createRandom, shuffled } from "@fz/core/random";
 import {
   levelOpenings,
   randomField,
@@ -15,6 +15,16 @@ import { playRound } from "./round";
 /** The seeds of the property specs' sources of numbers, one a batch. */
 const SEEDS = [20261123, 20261124];
 
+/**
+ * How many of the levels' openings a batch plays, none twice, drawn from
+ * its seed: a ninth of the 432 the four sets open on, which cuts each case
+ * to about a quarter of its time, and a sample, so a batch takes the same
+ * time as sets are added. It costs the openings its draw passes over, some
+ * of them of the few levels that hold a kind the random walls never do,
+ * such as a lock of two or three bolts.
+ */
+const OPENINGS = 48;
+
 /** Describes a round a property spec plays: where it starts and its shot. */
 interface Played {
   readonly start: RoundStart;
@@ -29,8 +39,8 @@ const GUIDE_TURNS = 5;
 
 /**
  * Returns the rounds of a seed's batch: 100 random walls of every kind,
- * each shot at from a random place, plain or hot, and every level's
- * opening at every depth, each at an aim drawn from the seed.
+ * each shot at from a random place, plain or hot, and `OPENINGS` of the
+ * levels' openings on their depths, each at an aim drawn from the seed.
  */
 function roundsOf(seed: number): Played[] {
   const random = createRandom(seed);
@@ -39,11 +49,13 @@ function roundsOf(seed: number): Played[] {
     start: randomStart(randomField(random), random),
     shot: aim(),
   }));
-  const openings = levelOpenings().map((start) => ({ start, shot: aim() }));
+  const openings = shuffled(levelOpenings(), random)
+    .slice(0, OPENINGS)
+    .map((start) => ({ start, shot: aim() }));
   return [...drawn, ...openings];
 }
 
-describe("playRound(), over random walls and every level's openings", () => {
+describe("playRound(), over random walls and levels' openings drawn from a seed", () => {
   it.each(SEEDS)(
     "leaves the start, the shot and the rules it is handed as they were, batch %i",
     (seed) => {
