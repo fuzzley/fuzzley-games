@@ -69,9 +69,10 @@ export interface SceneRun<S extends HostedScene> {
   /** Whether the scene has said it drew its first frame. */
   readonly ready: boolean;
   /**
-   * Steps the game `ms` forward, a frame of `frameMs` at a time, moving the
-   * clock Phaser's tweens read with it. The scene's time starts at a whole
-   * millisecond, so frames of whole milliseconds sum exactly.
+   * Steps the game `ms` forward, a frame of `frameMs` at a time, moving
+   * Phaser's loop, and the clock its tweens read, with it. The game's time
+   * starts at 1,000 ms whatever the real time, so a run is the same each
+   * time, and frames of whole milliseconds sum exactly.
    */
   advance(ms: number, frameMs?: number): void;
   /**
@@ -155,7 +156,8 @@ const START_TIMEOUT_MS = 5_000;
  *
  * Call {@link installHeadlessPhaser} first, from the test setup. A spec
  * asserts on the scene's game objects, never on pixels, and fakes no `Date`:
- * the harness moves the clock Phaser's tweens read itself.
+ * the harness moves the clock Phaser's tweens read itself, and stamps every
+ * event it sends from the game's time.
  */
 export async function runScene<S extends HostedScene>(
   make: (surroundings: SceneSurroundings) => S,
@@ -176,7 +178,14 @@ export async function runScene<S extends HostedScene>(
 
   let time = game.loop.time;
   let wall = Date.now();
-  let stamp = 0;
+  /** The key event sent last, by what Phaser compares the next one with. */
+  let lastKey:
+    | {
+        readonly keyCode: number;
+        readonly type: string;
+        readonly stamp: number;
+      }
+    | undefined;
   let held = 0;
   const now = Object.getOwnPropertyDescriptor(Date, "now");
 
@@ -191,11 +200,26 @@ export async function runScene<S extends HostedScene>(
         const delta = Math.min(frameMs, ms - passed);
         time += delta;
         wall += delta;
+        // Phaser's loop sleeps, so only the harness moves the time its keys
+        // and pointers count how long a press was held by.
+        game.loop.time = time;
+        game.loop.now = time;
+        game.loop.delta = delta;
         game.step(time, delta);
       }
     } finally {
       if (now) Object.defineProperty(Date, "now", now);
     }
+  };
+
+  /**
+   * Stamps an event from the game's time, as a browser stamps each from the
+   * clock its frames read. jsdom stamps one from the real clock, by which
+   * Phaser would count how long a press was held.
+   */
+  const stamped = <E extends Event>(event: E, stamp = time): E => {
+    Object.defineProperty(event, "timeStamp", { value: stamp });
+    return event;
   };
 
   return {
@@ -207,42 +231,53 @@ export async function runScene<S extends HostedScene>(
     advance,
     key(type, code, key = code, modifiers = {}) {
       const target = (game.input.keyboard?.target ?? window) as EventTarget;
+      const pressed = browserKey(code, key);
+      // Phaser drops a key event of the keyCode, type and stamp of the one
+      // before it, as a system's double of it; a browser stamps two such
+      // events a fraction of a millisecond apart.
+      const stamp =
+        lastKey?.keyCode === pressed.keyCode &&
+        lastKey.type === type &&
+        lastKey.stamp >= time
+          ? lastKey.stamp + 0.001
+          : time;
+      lastKey = { keyCode: pressed.keyCode, type, stamp };
       const event = new KeyboardEvent(type, {
         ...modifiers,
-        ...browserKey(code, key),
+        ...pressed,
         bubbles: true,
         cancelable: true,
       });
-      // Phaser drops an event of the key and stamp of the one before it, which
-      // jsdom stamps to the millisecond, and a browser to a fraction of one.
-      stamp = Math.max(performance.now(), stamp + 0.001);
-      Object.defineProperty(event, "timeStamp", { value: stamp });
-      target.dispatchEvent(event);
+      target.dispatchEvent(stamped(event, stamp));
     },
     pointer(type, x, y, { on = game.canvas, button = 0 } = {}) {
       if (type === "down") held |= BUTTON_BITS[button];
       if (type === "up") held &= ~BUTTON_BITS[button];
       on.dispatchEvent(
-        new MouseEvent(`mouse${type}`, {
-          clientX: x,
-          clientY: y,
-          button: type === "move" ? 0 : button,
-          buttons: held,
-          bubbles: true,
-          cancelable: true,
-        }),
+        stamped(
+          new MouseEvent(`mouse${type}`, {
+            clientX: x,
+            clientY: y,
+            button: type === "move" ? 0 : button,
+            buttons: held,
+            bubbles: true,
+            cancelable: true,
+          }),
+        ),
       );
     },
     wheel(deltaY, x, y) {
       game.canvas.dispatchEvent(
-        new WheelEvent("wheel", {
-          deltaY,
-          clientX: x,
-          clientY: y,
-          buttons: held,
-          bubbles: true,
-          cancelable: true,
-        }),
+        stamped(
+          new WheelEvent("wheel", {
+            deltaY,
+            clientX: x,
+            clientY: y,
+            buttons: held,
+            bubbles: true,
+            cancelable: true,
+          }),
+        ),
       );
     },
     touch(type, x, y) {
@@ -270,7 +305,7 @@ export async function runScene<S extends HostedScene>(
         touches: { value: down },
         targetTouches: { value: down },
       });
-      canvas.dispatchEvent(event);
+      canvas.dispatchEvent(stamped(event));
     },
     async loaded() {
       while (scene.load.isLoading()) {

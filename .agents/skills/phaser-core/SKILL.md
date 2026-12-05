@@ -368,8 +368,11 @@ testing skill has its fixtures.
   the spec calls when it is done. The run draws no frame until the spec
   steps one: `advance(ms)` steps the game on, a frame of 16 ms at a time or
   of the `frameMs` given, and moves the clock Phaser's tweens read, so a spec
-  fakes no `Date`. The scene's clock starts at a whole millisecond, so
-  frames of whole milliseconds add up exactly. Filters, dynamic textures and gradients work as in a
+  fakes no `Date`. The game's clock starts at 1,000 ms whatever the real
+  time, and moves, Phaser's loop with it, only as the spec steps it, so a
+  run is the same each time and frames of whole milliseconds add up
+  exactly. Every event the run sends is stamped from it, so a press held
+  across `advance(ms)` is held `ms` long. Filters, dynamic textures and gradients work as in a
   browser, and a 2D context measures text as a font whose every character is
   alike. A `config` of `{ type: CANVAS }` runs the scene on Phaser's Canvas
   renderer instead, as a browser without WebGL does. jsdom has no `Path2D`:

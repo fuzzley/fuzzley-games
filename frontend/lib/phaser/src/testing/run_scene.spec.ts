@@ -35,6 +35,8 @@ class ProbeScene extends Scene implements HostedScene {
   wheels: string[] = [];
   /** The buttons held at each move. */
   moved: number[] = [];
+  /** How long each press was held, as Phaser counts it at its release. */
+  held: number[] = [];
   box!: GameObjects.Rectangle;
 
   constructor(private readonly surroundings: SceneSurroundings) {
@@ -67,6 +69,7 @@ class ProbeScene extends Scene implements HostedScene {
       this.touched.push(pointer.wasTouch);
       this.buttons.push(`${pointer.button} of ${pointer.buttons}`);
       this.canceled.push(pointer.wasCanceled);
+      this.held.push(pointer.getDuration());
     });
     this.input.on(
       "wheel",
@@ -183,22 +186,29 @@ describe("runScene", () => {
     run.destroy();
   });
 
-  it("hands each frame a whole millisecond, so frames of whole milliseconds sum exactly", async () => {
+  it("starts the scene's clock at 1,000 ms, whatever the real time, and hands each frame the time stepped to", async () => {
     const run = await runProbe();
     const before = run.scene.times.length;
 
-    run.advance(300, 16);
+    run.advance(32);
 
-    expect(
-      run.scene.times.slice(before).filter((time) => !Number.isInteger(time)),
-    ).toEqual([]);
+    expect([run.scene.createdAt, run.scene.times.slice(before)]).toEqual([
+      1_000,
+      [1_016, 1_032],
+    ]);
     run.destroy();
   });
 
-  it("starts the scene's clock at a whole millisecond, as its frames are", async () => {
+  it("moves Phaser's loop with the frames, so keys held read as held as long as the frames stepped", async () => {
     const run = await runProbe();
+    const keyboard = run.scene.input.keyboard!;
+    const keys = [keyboard.addKey("UP"), keyboard.addKey("W")];
 
-    expect(Number.isInteger(run.scene.createdAt)).toBe(true);
+    run.key("keydown", "ArrowUp");
+    run.key("keydown", "KeyW", "w");
+    run.advance(100);
+
+    expect(keys.map((key) => key.getDuration())).toEqual([100, 100]);
     run.destroy();
   });
 
@@ -344,6 +354,38 @@ describe("runScene", () => {
     run.pointer("up", 60, 25);
 
     expect(run.scene.pointers).toEqual(["down 10,20", "up 60,25 from 10,20"]);
+    run.destroy();
+  });
+
+  it("stamps a press and its release from the game's clock, however long they took in real time", async () => {
+    const run = await runProbe();
+
+    run.pointer("down", 10, 20);
+    run.advance(100);
+    run.pointer("up", 10, 20);
+    run.touch("start", 10, 20);
+    run.advance(300);
+    run.touch("end", 10, 20);
+
+    expect(run.scene.held).toEqual([100, 300]);
+    run.destroy();
+  });
+
+  it("stamps a pointer's, a wheel's and a finger's events from the game's clock", async () => {
+    const run = await runProbe();
+    const stamps: number[] = [];
+    for (const type of ["mousedown", "wheel", "touchstart"]) {
+      run.game.canvas.addEventListener(type, (event) => {
+        stamps.push(event.timeStamp);
+      });
+    }
+
+    run.advance(50);
+    run.pointer("down", 10, 20);
+    run.wheel(120, 10, 20);
+    run.touch("start", 10, 20);
+
+    expect(stamps).toEqual([1_050, 1_050, 1_050]);
     run.destroy();
   });
 

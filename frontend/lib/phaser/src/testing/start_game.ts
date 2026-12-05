@@ -1,6 +1,12 @@
 import type { Game, Types } from "phaser";
 
 /**
+ * The time a spec's game starts at, in milliseconds: a whole one, and well
+ * after 0, the time Phaser gives a key or a pointer never pressed or let go.
+ */
+const START_MS = 1_000;
+
+/**
  * Phaser's config for a game a spec starts, but for its parent, which the
  * harness sets.
  */
@@ -10,7 +16,7 @@ export type SpecGameConfig = Omit<Types.Core.GameConfig, "parent">;
  * Starts a game, drawn with WebGL unless the config's `type` names Phaser's
  * Canvas renderer, on a context that draws nothing, on a parent of its own in
  * the page, and resolves once it has booted, its loop asleep for a spec to
- * step, its time at a whole millisecond.
+ * step, its time at 1,000 ms.
  *
  * Call {@link installHeadlessPhaser} first, from the test setup.
  */
@@ -38,10 +44,12 @@ export async function startGame(config: SpecGameConfig = {}): Promise<Game> {
   });
   game.loop.sleep();
   // A scene's clock starts at the loop's time, and a spec steps on from it.
-  // From the fraction a real frame ends at, frames of whole milliseconds
-  // would add up with a rounding that changes from run to run, and a
-  // timing's last frame fall a hair short of its end.
-  game.loop.time = Math.ceil(game.loop.time);
+  // From the time a real frame ends at, a fraction that changes from run to
+  // run, frames of whole milliseconds would add up with a rounding that
+  // changes too, and whatever a scene works out from the time as a whole
+  // would differ from run to run.
+  game.loop.time = START_MS;
+  game.loop.now = START_MS;
   return game;
 }
 
