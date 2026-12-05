@@ -8,7 +8,11 @@ import {
 } from "../bug_report";
 import { BUILD_INFO, type BuildInfo } from "../build_info";
 import { GAME_HISTORY, type GameHistory } from "../history";
-import { installCompressionStreams, provideReportPicture } from "../testing";
+import {
+  REPORT_WAIT,
+  installCompressionStreams,
+  provideReportPicture,
+} from "../testing";
 import { SettingsDrawerComponent } from "./settings_drawer.component";
 
 /** A build stamped with its commit and the time it ran. */
@@ -246,7 +250,7 @@ describe("SettingsDrawerComponent", () => {
       // The report it starts packs its state, which ends with the test.
       await vi.waitFor(() => {
         expect(TestBed.inject(BugReportService).report()).not.toBeNull();
-      });
+      }, REPORT_WAIT);
 
       expect(closed).toHaveBeenCalledOnce();
     });

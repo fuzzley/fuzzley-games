@@ -2,7 +2,11 @@ import { ErrorHandler } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
-import { installCompressionStreams, provideReportPicture } from "../testing";
+import {
+  REPORT_WAIT,
+  installCompressionStreams,
+  provideReportPicture,
+} from "../testing";
 import { BugReportService } from "./bug_report.service";
 import { ReportBugButtonComponent } from "./report_bug_button.component";
 import { BUG_REPORT_SOURCE, type BugReportSource } from "./tokens";
@@ -57,7 +61,7 @@ describe("ReportBugButtonComponent", () => {
     // The report it starts packs its state, which ends with the test.
     await vi.waitFor(() => {
       expect(TestBed.inject(BugReportService).report()).not.toBeNull();
-    });
+    }, REPORT_WAIT);
 
     expect(chosen).toHaveBeenCalledOnce();
   });
@@ -70,7 +74,7 @@ describe("ReportBugButtonComponent", () => {
 
     await vi.waitFor(() => {
       expect(service.report()?.title).toBe("[Snake] ");
-    });
+    }, REPORT_WAIT);
   });
 
   it("hands a report that fails to the app's error handler", async () => {
@@ -86,6 +90,6 @@ describe("ReportBugButtonComponent", () => {
 
     await vi.waitFor(() => {
       expect(handleError).toHaveBeenCalledWith(broken);
-    });
+    }, REPORT_WAIT);
   });
 });

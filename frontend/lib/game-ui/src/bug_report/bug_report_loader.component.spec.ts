@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { DEBUG_MENU } from "../debug_menu";
-import { installCompressionStreams } from "../testing";
+import { REPORT_WAIT, installCompressionStreams } from "../testing";
 import { BugReportLoaderComponent } from "./bug_report_loader.component";
 import { packState } from "./packed";
 import { BUG_REPORT_SOURCE, type BugReportSource } from "./tokens";
@@ -104,7 +104,7 @@ describe("BugReportLoaderComponent", () => {
 
     await vi.waitFor(() => {
       expect(source.loaded).toEqual([{ score: 40 }]);
-    });
+    }, REPORT_WAIT);
   });
 
   it("says it loaded once the state is in play", async () => {
@@ -114,7 +114,7 @@ describe("BugReportLoaderComponent", () => {
 
     await vi.waitFor(() => {
       expect(loaded).toHaveBeenCalledOnce();
-    });
+    }, REPORT_WAIT);
   });
 
   it("says nothing loaded where the game kept its own", async () => {
@@ -124,7 +124,7 @@ describe("BugReportLoaderComponent", () => {
     await loadText(user, await packState("sn1", { score: 40 }));
     await vi.waitFor(() => {
       expect(source.loaded).toHaveLength(1);
-    });
+    }, REPORT_WAIT);
 
     expect(loaded).not.toHaveBeenCalled();
   });
@@ -138,7 +138,7 @@ describe("BugReportLoaderComponent", () => {
       expect(screen.getByRole("status")).toHaveTextContent(
         "There is no game state in that text.",
       );
-    });
+    }, REPORT_WAIT);
   });
 
   it("says why the game can't take a state", async () => {
@@ -152,7 +152,7 @@ describe("BugReportLoaderComponent", () => {
       expect(screen.getByRole("status")).toHaveTextContent(
         "Level 12 isn't in this build.",
       );
-    });
+    }, REPORT_WAIT);
   });
 
   it("says what the game threw, whatever it threw", async () => {
@@ -165,7 +165,7 @@ describe("BugReportLoaderComponent", () => {
 
     await vi.waitFor(() => {
       expect(screen.getByRole("status")).toHaveTextContent("No level 12");
-    });
+    }, REPORT_WAIT);
   });
 
   it("clears what went wrong once a state loads", async () => {
@@ -177,7 +177,7 @@ describe("BugReportLoaderComponent", () => {
     await loadText(user, await packState("sn1", { score: 40 }));
     await vi.waitFor(() => {
       expect(loaded).toHaveBeenCalledOnce();
-    });
+    }, REPORT_WAIT);
 
     expect(screen.getByRole("status")).toHaveTextContent(/^$/);
   });

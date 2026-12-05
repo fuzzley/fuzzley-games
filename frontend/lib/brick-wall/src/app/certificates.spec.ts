@@ -199,6 +199,11 @@ function earlyFile(
 const CERTIFYING = earlyFile({ first: { "11": LINE } });
 
 describe("DebugCertificates", () => {
+  // Gives back the console a test hushes, even where the test fails.
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("offers the level in play's certificate on the field's depth", async () => {
     const { certificates } = await certifiedWith(CERTIFYING);
 

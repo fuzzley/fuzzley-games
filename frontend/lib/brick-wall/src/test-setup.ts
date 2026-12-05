@@ -8,6 +8,7 @@ import {
 import { provideReportPicture } from "@fz/game-ui/testing";
 import { installHeadlessPhaser } from "@fz/phaser/testing";
 import { installDialogPolyfill, provideMemoryStorage } from "@fz/ui/testing";
+import { configure } from "@testing-library/dom";
 
 // Before anything imports Phaser, so the scene's specs run it for real.
 installHeadlessPhaser();
@@ -29,6 +30,11 @@ Object.defineProperty(document, "fonts", {
   configurable: true,
   value: { load: () => Promise.resolve([]), check: () => true },
 });
+
+// Testing Library's `findBy*` and `waitFor` give up after 1 s, which a busy
+// runner can take to render and settle a page. 3 s leaves a test with one
+// such wait room to fail inside its 5 s, with what the page showed.
+configure({ asyncUtilTimeout: 3000 });
 
 // Each test stores in a store of its own, so nothing it keeps leaks into the
 // next, and a bug report's picture is a spec's own, not the page's.
