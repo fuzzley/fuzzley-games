@@ -1,7 +1,6 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { setTimeout } from "node:timers/promises";
 import {
   type ChromeOptions,
   DevToolsConnection,
@@ -30,7 +29,11 @@ import {
   readRect,
 } from "./board_page.ts";
 import { recordingPrinter } from "./script.ts";
-import { type Command, FakeBrowser } from "./testing/fake_browser.ts";
+import {
+  type Command,
+  FakeBrowser,
+  stepsTaken,
+} from "./testing/fake_browser.ts";
 
 /** Words only the game's inspection holds, for the fake browser to spot. */
 const OWN = "the game's own inspection";
@@ -94,11 +97,23 @@ function browserFinding(
 }
 
 /**
+ * Says which page a fake browser lays out last: the one at a width, laid
+ * out only once so many other pages have closed.
+ */
+interface Slow {
+  readonly width: number;
+  readonly afterClosing: number;
+}
+
+/**
  * Returns a fake browser whose pages find what the game's inspection, the
  * check of its bar and the inspections of its board and its deck each find,
  * and nothing else wrong, once they have drawn, as they do unless `drawn`
  * says otherwise, and which refuses to lay a page out at `refusedWidth`,
- * and lays one out late at `slowWidth`, where they name one.
+ * and lays one out last as `slow` says, where they name one.
+ *
+ * The slow page waits forever where fewer other pages close, so a spec
+ * whose check opens fewer than it says times out.
  */
 function browserFindingIn(
   found: {
@@ -108,17 +123,24 @@ function browserFindingIn(
     readonly deck?: readonly string[];
     readonly drawn?: boolean;
     readonly refusedWidth?: number;
-    readonly slowWidth?: number;
+    readonly slow?: Slow;
   },
   ...events: readonly object[]
 ): FakeBrowser {
+  const othersClosed = Promise.withResolvers<undefined>();
+  let closed = 0;
   const browser: FakeBrowser = new FakeBrowser({
     "Emulation.setDeviceMetricsOverride": (command: Command) => {
       const width = command.params["width"];
       if (width === found.refusedWidth) return { error: "No such width." };
-      if (width === found.slowWidth) {
-        return setTimeout(5).then(() => ({ result: {} }));
+      if (width === found.slow?.width) {
+        return othersClosed.promise.then(() => ({ result: {} }));
       }
+      return { result: {} };
+    },
+    "Target.disposeBrowserContext": () => {
+      closed += 1;
+      if (closed === found.slow?.afterClosing) othersClosed.resolve(undefined);
       return { result: {} };
     },
     "Page.navigate": (command: Command) => {
@@ -360,7 +382,10 @@ describe("checkLayout", () => {
   it("reports what is wrong in the shapes' order, though the first shape's page finishes last", async () => {
     const browser = browserFindingIn({
       own: ["Askew."],
-      slowWidth: SHAPES[0]!.viewport.width,
+      slow: {
+        width: SHAPES[0]!.viewport.width,
+        afterClosing: SHAPES.length - 1,
+      },
     });
     const devtools = new DevToolsConnection(browser, 3);
 
@@ -690,9 +715,10 @@ describe("checkPhaserLayout", () => {
   });
 
   it("reports the shapes before the turns, by the names it says it checks at, though the shapes finish last", async () => {
+    const pages = SHAPES.length + 1 + TURNS.length;
     const browser = browserFindingIn({
       own: ["The board is drawn small."],
-      slowWidth: SHAPES[0]!.viewport.width,
+      slow: { width: SHAPES[0]!.viewport.width, afterClosing: pages - 1 },
     });
     const devtools = new DevToolsConnection(browser, 4);
 
@@ -706,31 +732,38 @@ describe("checkPhaserLayout", () => {
 
 describe("whenAllSettle", () => {
   it("returns what each check found, in their order", async () => {
-    const slow = setTimeout(5, "slow");
+    const slow = Promise.withResolvers<string>();
 
-    expect(await whenAllSettle([slow, Promise.resolve(2)])).toEqual([
-      "slow",
-      2,
-    ]);
+    const found = whenAllSettle([slow.promise, Promise.resolve(2)]);
+    await stepsTaken();
+    slow.resolve("slow");
+
+    expect(await found).toEqual(["slow", 2]);
   });
 
   it("throws the first to fail in their order, not the first to fail", async () => {
-    const late = setTimeout(5).then(() => {
-      throw new Error("The first failed.");
-    });
+    const late = Promise.withResolvers<never>();
     const early = Promise.reject(new Error("The second failed."));
 
-    await expect(whenAllSettle([late, early])).rejects.toThrow(
-      "The first failed.",
-    );
+    const checked = whenAllSettle([late.promise, early]);
+    await stepsTaken();
+    late.reject(new Error("The first failed."));
+
+    await expect(checked).rejects.toThrow("The first failed.");
   });
 
   it("throws only once every check has settled", async () => {
     const settled: string[] = [];
+    const slow = Promise.withResolvers<undefined>();
     const failing = Promise.reject(new Error("Failed."));
-    const slow = setTimeout(5).then(() => settled.push("the slow check"));
 
-    await whenAllSettle([failing, slow]).catch(() => settled.push("thrown"));
+    const checked = whenAllSettle([failing, slow.promise]).catch(() =>
+      settled.push("thrown"),
+    );
+    await stepsTaken();
+    settled.push("the slow check");
+    slow.resolve(undefined);
+    await checked;
 
     expect(settled).toEqual(["the slow check", "thrown"]);
   });

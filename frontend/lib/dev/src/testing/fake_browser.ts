@@ -143,3 +143,14 @@ function asMessage(answer: Answer): object {
 
 /** A viewport for the pages the specs open. */
 export const VIEWPORT = { width: 800, height: 600, deviceScaleFactor: 2 };
+
+/**
+ * Resolves once every step already under way has run as far as it can, the
+ * fake browser's answers among them, as they come on the microtask queue,
+ * which runs dry before the next turn of the event loop.
+ */
+export function stepsTaken(): Promise<void> {
+  return new Promise((resolve) => {
+    setImmediate(resolve);
+  });
+}

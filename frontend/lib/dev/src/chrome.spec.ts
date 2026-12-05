@@ -1,7 +1,6 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { setTimeout } from "node:timers/promises";
 import { runInNewContext } from "node:vm";
 import {
   type ChromeSearch,
@@ -11,7 +10,12 @@ import {
   withChrome,
   withPage,
 } from "./chrome.ts";
-import { FakeBrowser, VIEWPORT } from "./testing/fake_browser.ts";
+import {
+  type Answer,
+  FakeBrowser,
+  VIEWPORT,
+  stepsTaken,
+} from "./testing/fake_browser.ts";
 
 /** Opens a page on a fake browser and hands it to `use`. */
 async function onPage<T>(
@@ -199,10 +203,13 @@ describe("withPage", () => {
   it("closes the context each page opened, whichever closes first", async () => {
     const browser = new FakeBrowser();
     const devtools = new DevToolsConnection(browser, 2);
+    const firstUsed = Promise.withResolvers<undefined>();
 
     await Promise.all([
-      withPage(devtools, VIEWPORT, () => setTimeout(5)),
-      withPage(devtools, VIEWPORT, () => Promise.resolve()),
+      withPage(devtools, VIEWPORT, () => firstUsed.promise),
+      withPage(devtools, VIEWPORT, () => Promise.resolve()).then(() => {
+        firstUsed.resolve(undefined);
+      }),
     ]);
 
     expect(disposed(browser)).toEqual(["ctx-2", "ctx-1"]);
@@ -267,10 +274,11 @@ describe("withPage", () => {
   });
 
   it("has its connection open no more pages before it disposes of its context, as another may close meanwhile", async () => {
+    const firstDisposed = Promise.withResolvers<Answer>();
     const browser = new FakeBrowser({
       "Target.disposeBrowserContext": (command) =>
         command.params["browserContextId"] === "ctx-1"
-          ? setTimeout(5).then(() => ({ result: {} }))
+          ? firstDisposed.promise
           : { result: {} },
     });
     const devtools = new DevToolsConnection(browser, 2);
@@ -283,7 +291,12 @@ describe("withPage", () => {
         () => Promise.reject(new Error("broken")),
         stopping,
       ),
-      withPage(devtools, VIEWPORT, () => Promise.resolve(), stopping),
+      // The first page's context is disposed of only once this one closes.
+      withPage(devtools, VIEWPORT, () => Promise.resolve(), stopping).finally(
+        () => {
+          firstDisposed.resolve({ result: {} });
+        },
+      ),
       withPage(devtools, VIEWPORT, () => Promise.resolve(), stopping),
     ]);
 
@@ -291,24 +304,30 @@ describe("withPage", () => {
   });
 
   it("holds its place till its context is disposed of", async () => {
+    const disposing = Promise.withResolvers<undefined>();
     const browser = new FakeBrowser({
       "Target.disposeBrowserContext": () =>
-        setTimeout(5).then(() => ({ result: {} })),
+        disposing.promise.then(() => ({ result: {} })),
     });
 
-    await openAtOnce(new DevToolsConnection(browser), 2);
+    const opening = openAtOnce(new DevToolsConnection(browser), 2);
+    await stepsTaken();
+    disposing.resolve(undefined);
+    await opening;
 
     expect(browser.mostContextsOpen()).toBe(1);
   });
 
   it("refuses the pages waiting their turn once its connection opens no more, the page open going on", async () => {
     const devtools = new DevToolsConnection(new FakeBrowser());
-    const open = withPage(devtools, VIEWPORT, () => setTimeout(5, "done"));
+    const used = Promise.withResolvers<string>();
+    const open = withPage(devtools, VIEWPORT, () => used.promise);
     const waiting = withPage(devtools, VIEWPORT, () => Promise.resolve());
 
     devtools.stopOpeningPages(new Error("A page failed."));
 
     await expect(waiting).rejects.toThrow("A page failed.");
+    used.resolve("done");
     expect(await open).toBe("done");
   });
 
@@ -335,7 +354,7 @@ describe("DevToolsConnection.reservePage", () => {
 
     closed();
     closed();
-    await setTimeout(0);
+    await stepsTaken();
 
     expect(opened).toEqual(["second"]);
   });
