@@ -1,4 +1,4 @@
-import { variantOfSpec } from "@fz/core/testing";
+import { SIM_TIMEOUT_MS, variantOfSpec } from "@fz/core/testing";
 import { LEVELS } from "../rules/levels/levels";
 import { PRESET_SPEEDS } from "../rules/speed";
 import { TALLEST_FIELD } from "../rules/tuning";
@@ -21,7 +21,10 @@ import {
  */
 export function holdEveryLevel(specFile: string): void {
   const speed = variantOfSpec(specFile, PRESET_SPEEDS, "every_level");
-  describe("every level", () => {
+  // Each case plays a level for minutes of the game's time: the slowest run
+  // past half a second alone on CI's four cores, and slower beside the
+  // other suites.
+  describe("every level", { timeout: SIM_TIMEOUT_MS }, () => {
     const plays = LEVELS.map((entry) => [entry.data.name, entry] as const);
 
     it.each(plays)(
