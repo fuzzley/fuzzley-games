@@ -12,6 +12,7 @@ import {
 import { paintRoles } from "@fz/style/testing";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
+import { provideChunksAtHand } from "../../testing/chunks_at_hand";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { WELCOME_CLOSED } from "../../testing/welcomed";
 import { STAGE_ROLES } from "../../view/colors/palette";
@@ -54,17 +55,18 @@ function layOut(name: string, { x, y, width, height }: Box): void {
 }
 
 /**
- * Renders the game in the dressing room, Liana's welcome answered, the
- * hats' shelf open, on a page
- * painted in a dark palette, at full motion, the stage and the shelves
- * laid out as a phone lays them out, the stage on a fake canvas, and the
- * shelf's pictures shown.
+ * Renders the game in the dressing room, every chunk it loads on demand at
+ * hand, Liana's welcome answered, the hats' shelf open, on a page painted
+ * in a dark palette, at full motion, the stage and the shelves laid out as
+ * a phone lays them out, the stage on a fake canvas, and the shelf's
+ * pictures shown.
  */
 async function renderApp(): Promise<void> {
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
   const { fixture } = await render(AppComponent, {
     providers: [
       provideHouseOfLoomBugReports(),
+      ...provideChunksAtHand(),
       provideFakePhaserCanvas(),
       // Liana's welcome waits as every page loads: answered as the game is
       // taken up, before the page renders, it never loads.

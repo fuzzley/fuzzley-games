@@ -29,6 +29,7 @@ import { userEvent } from "@testing-library/user-event";
 import { decorWords } from "../rules/house/decor_words";
 import { lookWords } from "../rules/look/look_words";
 import { LIANA_SAYS } from "../rules/visits/liana_says";
+import { provideChunksAtHand } from "../testing/chunks_at_hand";
 import { lookOf } from "../testing/looks";
 import { layShelvesOut } from "../testing/shelves_laid";
 import { printRisen } from "../testing/painted";
@@ -55,8 +56,6 @@ import { SETTINGS_FAILED_WORDS } from "./settings/settings_opening";
 import { SettingsComponent } from "./settings/settings.component";
 import { StagePaletteService } from "./play/stage_palette.service";
 import { ViewKitService } from "./play/view_kit.service";
-import { LOAD_VISIT_CARDS } from "./visit/load_visit_cards";
-import { VisitCardsComponent } from "./visit/visit_cards.component";
 
 /** Describes the game rendered, and what a spec reads of it. */
 interface RenderedApp {
@@ -73,17 +72,22 @@ const WELCOME_ANSWERED = provideEnvironmentInitializer(() => {
 });
 
 /**
- * Renders the game, with the bug reports main.ts provides and any providers
- * given, on a page painted in a dark palette, whose colors the felt is
- * sewn in, its shelves laid out as the design's phone lays them, Liana's
- * welcome waiting, as every page loads.
+ * Renders the game, with the bug reports main.ts provides, every chunk it
+ * loads on demand at hand and any providers given, on a page painted in a
+ * dark palette, whose colors the felt is sewn in, its shelves laid out as
+ * the design's phone lays them, Liana's welcome waiting, as every page
+ * loads.
  */
 async function renderAppAtWelcome(
   ...providers: (Provider | EnvironmentProviders)[]
 ): Promise<RenderedApp> {
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
   const { fixture } = await render(AppComponent, {
-    providers: [provideHouseOfLoomBugReports(), ...providers],
+    providers: [
+      provideHouseOfLoomBugReports(),
+      ...provideChunksAtHand(),
+      ...providers,
+    ],
   });
   layShelvesOut();
   await fixture.whenStable();
@@ -127,12 +131,6 @@ async function intoParlor(settle: () => Promise<void>): Promise<void> {
   });
   await settle();
 }
-
-/** Hands the visits' cards over as soon as they are asked for, their chunk taken up with the spec's, so no fetch of it outlasts a spec's wait on a busy machine. */
-const CARDS_AT_HAND: Provider = {
-  provide: LOAD_VISIT_CARDS,
-  useValue: () => Promise.resolve(VisitCardsComponent),
-};
 
 /**
  * Begins the first request from the front door with Less motion, so each
@@ -269,7 +267,7 @@ describe("AppComponent", () => {
   });
 
   it("plays Done's moment on as its result rises over the room and takes the focus", async () => {
-    await renderApp(CARDS_AT_HAND);
+    await renderApp();
     const game = await inRequest();
 
     game.play({ kind: "done" });
@@ -283,7 +281,7 @@ describe("AppComponent", () => {
   });
 
   it("plays the next visit's moment on as its sheet rises over the room and takes the focus", async () => {
-    await renderApp(CARDS_AT_HAND);
+    await renderApp();
     const game = await inRequest();
     game.play({ kind: "thing", id: "crown" });
     game.play({ kind: "done" });

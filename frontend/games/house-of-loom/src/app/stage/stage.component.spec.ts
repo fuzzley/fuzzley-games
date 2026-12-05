@@ -199,6 +199,17 @@ function pressFor(heldMs: number): void {
 }
 
 describe("StageComponent", () => {
+  // The chunks the stage loads, fetched before the tests, given 30 s: the
+  // view's parts, which every render waits for, and the scene's, Phaser
+  // with it, which the canvas asks for. The first test to need each
+  // fetched it inside its own 5 s.
+  beforeAll(async () => {
+    await Promise.all([
+      import("../play/view_kit"),
+      import("../../scene/house_of_loom_scene"),
+    ]);
+  }, 30_000);
+
   it("centers the stage's well, and lays no button over it, until the canvas is measured", async () => {
     await renderStage("unmeasured");
 

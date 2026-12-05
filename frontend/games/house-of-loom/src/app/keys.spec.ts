@@ -3,17 +3,14 @@
 // it, the stage's keys from wherever the focus is in the room, and Esc
 // closing every card the page opens.
 
-import {
-  type Provider,
-  inject,
-  provideEnvironmentInitializer,
-} from "@angular/core";
+import { inject, provideEnvironmentInitializer } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { watchResizes } from "@fz/phaser/testing";
 import { paintRoles } from "@fz/style/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { LIANA_SAYS } from "../rules/visits/liana_says";
+import { provideChunksAtHand } from "../testing/chunks_at_hand";
 import { lookOf } from "../testing/looks";
 import { layShelvesOut } from "../testing/shelves_laid";
 import { MIDNIGHT_ROLES } from "../testing/stage_roles";
@@ -26,22 +23,14 @@ import { GameService } from "./play/game.service";
 import { SavedGameService } from "./play/saved_game.service";
 import { SettingsService } from "./play/settings.service";
 import { ViewKitService } from "./play/view_kit.service";
-import { LOAD_VISIT_CARDS } from "./visit/load_visit_cards";
-import { VisitCardsComponent } from "./visit/visit_cards.component";
-
-/** Hands the visits' cards over as soon as they are asked for, their chunk taken up with the spec's. */
-const CARDS_AT_HAND: Provider = {
-  provide: LOAD_VISIT_CARDS,
-  useValue: () => Promise.resolve(VisitCardsComponent),
-};
 
 /**
- * Renders the game on a page painted in a dark palette, its shelves laid out
- * as the design's phone lays them, Liana's welcome answered, with Less
- * motion on, so each sheet rises at once, the fuzzball in a beanie on the
- * hats' shelf, whose swatches dye it, and the fuzzball holding the focus,
- * as the page hands it as it loads; and returns a function that lets the
- * page settle.
+ * Renders the game on a page painted in a dark palette, every chunk it
+ * loads on demand at hand, its shelves laid out as the design's phone lays
+ * them, Liana's welcome answered, with Less motion on, so each sheet rises
+ * at once, the fuzzball in a beanie on the hats' shelf, whose swatches dye
+ * it, and the fuzzball holding the focus, as the page hands it as it
+ * loads; and returns a function that lets the page settle.
  */
 async function renderApp(): Promise<() => Promise<void>> {
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
@@ -49,7 +38,7 @@ async function renderApp(): Promise<() => Promise<void>> {
     providers: [
       provideHouseOfLoomBugReports(),
       provideHouseOfLoomHistory(),
-      CARDS_AT_HAND,
+      ...provideChunksAtHand(),
       // Liana's welcome waits as every page loads: answered as the game is
       // taken up, before the page renders, it never loads.
       provideEnvironmentInitializer(() => {
@@ -189,41 +178,38 @@ const CARDS: readonly (readonly [card: string, open: Opening])[] = [
   ["its result", requestDone],
 ];
 
-describe("the page's keys (C19)", () => {
+// Each case renders the whole page and plays it with the keys, some
+// through several cards: the seventeen presses of Tab alone take about a
+// second, and have run past the 5 s a case is given on a machine busy
+// with other suites.
+describe("the page's keys (C19)", { timeout: 15_000 }, () => {
   watchResizes();
 
-  // Seventeen presses of Tab, in the first case to render the page, take
-  // about a second alone. On a machine busy with other suites, they have
-  // run past the 5 s a case is given.
-  it(
-    "take Tab from the fuzzball through the corners, House last, the shelf's rows, the page's arrows, the bar and the top panel back to the fuzzball, a stop for each row",
-    { timeout: 15_000 },
-    async () => {
-      await renderApp();
+  it("take Tab from the fuzzball through the corners, House last, the shelf's rows, the page's arrows, the bar and the top panel back to the fuzzball, a stop for each row", async () => {
+    await renderApp();
 
-      const stops = await tabStops(17);
+    const stops = await tabStops(17);
 
-      expect(stops).toEqual([
-        "Undo",
-        "Surprise me",
-        "Restart",
-        "House",
-        "the tabs",
-        "the swatches",
-        "the tiles",
-        "Previous page",
-        "Next page",
-        "Fuzzley Games",
-        "Sound",
-        "How to play",
-        "Settings",
-        "the page's end",
-        "Looks",
-        "Picture",
-        "Fuzzball",
-      ]);
-    },
-  );
+    expect(stops).toEqual([
+      "Undo",
+      "Surprise me",
+      "Restart",
+      "House",
+      "the tabs",
+      "the swatches",
+      "the tiles",
+      "Previous page",
+      "Next page",
+      "Fuzzley Games",
+      "Sound",
+      "How to play",
+      "Settings",
+      "the page's end",
+      "Looks",
+      "Picture",
+      "Fuzzball",
+    ]);
+  });
 
   it.each(["the tabs", "the swatches", "the tiles"] as const)(
     "move along %s to the next with the arrow keys",
