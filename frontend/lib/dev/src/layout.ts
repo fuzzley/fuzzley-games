@@ -4,6 +4,7 @@ import { preview } from "vite";
 import {
   type BoardBox,
   type BoardInspection,
+  PHASER_CANVAS_FAILED,
   type PhaserBoard,
   inspectPhaserBoard,
   inspectPhaserDeck,
@@ -20,7 +21,9 @@ import {
   withPage,
 } from "./chrome.ts";
 import {
+  type Patience,
   barOutOfWindow,
+  patienceFor,
   scrolling,
   settle,
   settleTurn,
@@ -166,9 +169,11 @@ export interface LayoutCheck<A extends unknown[] = []> {
   /** A selector the page matches once the game has drawn. */
   readonly ready: string;
   /**
-   * How long the page has to match {@link ready} before the check gives up
-   * on it, 10 s unless given: longer for a page that plays some way first,
-   * which a slow machine's Chrome, drawing WebGL in software, plays slowly.
+   * The least time the page has to match {@link ready} before the check
+   * gives up on it, 10 s unless given: longer for a page that plays some way
+   * first. The check waits too for as many frames as that time holds at 60
+   * a second, up to three times that time, as a slow machine's Chrome,
+   * drawing WebGL in software, draws and plays slowly.
    */
   readonly readyTimeoutMs?: number;
   /**
@@ -208,25 +213,22 @@ export interface LayoutProblem {
 }
 
 /**
- * How long a game has to draw before a check gives up on it, unless the
- * check gives it longer ({@link LayoutCheck.readyTimeoutMs}).
+ * The least time a game has to draw before a check gives up on it, unless
+ * the check gives it longer ({@link LayoutCheck.readyTimeoutMs}), beside as
+ * many frames as it holds at 60 a second, up to three times as long.
  */
 const READY_TIMEOUT_MS = 10_000;
 
 /**
- * The least time a game has to lay itself out again after a turn: longer
- * than a frame, since what follows the window may wait a frame or two to
- * move.
+ * How long a game has to lay itself out again after a turn: half a second
+ * at least, longer than a frame, since what follows the window may wait a
+ * frame or two to move; 14 frames at least, however long they take, twice
+ * as many as Liana's House of Loom took to follow a turn at its slowest, in
+ * a Chrome drawing WebGL in software as CI's does, where a frame can take a
+ * fifth of a second; and half a minute at most, for a page that stops
+ * drawing.
  */
-const TURN_SETTLE_MS = 500;
-
-/**
- * How many frames a game draws after a turn before it is looked at, however
- * long they take: twice as many as Liana's House of Loom took to follow a
- * turn at its slowest, in a Chrome drawing WebGL in software as CI's does,
- * where a frame can take a fifth of a second.
- */
-const TURN_SETTLE_FRAMES = 14;
+const TURN_PATIENCE: Patience = { ms: 500, frames: 14, capMs: 30_000 };
 
 /**
  * How a check opens its pages: a page that fails ends the run, so it has
@@ -291,7 +293,16 @@ export async function checkTurns<A extends unknown[] = []>(
             ...turn.to,
             mobile: false,
           });
-          await page.evaluate(settleTurn, TURN_SETTLE_MS, TURN_SETTLE_FRAMES);
+          const { outcome, ms, frames } = await page.evaluateFor(
+            TURN_PATIENCE.capMs,
+            settleTurn,
+            TURN_PATIENCE,
+          );
+          if (outcome !== "ready") {
+            throw new Error(
+              `The page didn't settle after the turn in ${String(ms)} ms, drawing ${String(frames)} frames, where it settles in ${String(TURN_PATIENCE.frames)}, the last two ${String(TURN_PATIENCE.ms)} ms after it.${reported(errors)}`,
+            );
+          }
           const wrong = await inspect(page, check);
           return [...errors, ...wrong].map((problem) => ({
             shape: turn.name,
@@ -458,6 +469,9 @@ Checks ${game}'s layout in headless Chrome, on the build yarn build made.
 /**
  * Loads the game on a page and waits for it to draw, and returns the list of
  * errors the page reports, which goes on filling.
+ *
+ * It throws, quoting those errors, where the page doesn't match the check's
+ * selector in time, and at once where its board fails to draw.
  */
 async function load<A extends unknown[]>(
   page: Page,
@@ -468,13 +482,31 @@ async function load<A extends unknown[]>(
   if (typeof before === "function") await page.beforeLoad(before);
   else if (before) await page.beforeLoad(before.run, ...before.args);
   await page.navigate(check.url);
-  const timeoutMs = check.readyTimeoutMs ?? READY_TIMEOUT_MS;
-  if (!(await page.evaluateFor(timeoutMs, settle, check.ready, timeoutMs))) {
+  const patience = patienceFor(check.readyTimeoutMs ?? READY_TIMEOUT_MS);
+  const { outcome, ms, frames } = await page.evaluateFor(
+    patience.capMs,
+    settle,
+    check.ready,
+    PHASER_CANVAS_FAILED,
+    patience,
+  );
+  if (outcome === "failed") {
     throw new Error(
-      `Nothing matched ${check.ready} in ${String(timeoutMs)} ms.`,
+      `The board failed to draw before the page matched ${check.ready}.${reported(errors)}`,
+    );
+  }
+  if (outcome === "timeout") {
+    throw new Error(
+      `Nothing matched ${check.ready}, or the page stopped drawing once it did, in ${String(ms)} ms, the page drawing ${String(frames)} frames.${reported(errors)}`,
     );
   }
   return errors;
+}
+
+/** Returns what an error adds of what the page reported, or nothing where it reported nothing. */
+function reported(errors: readonly string[]): string {
+  if (errors.length === 0) return "";
+  return ` The page reported:\n${errors.map((error) => `  ${error}`).join("\n")}`;
 }
 
 /**

@@ -160,7 +160,9 @@ const CLEARED_AT = shapesAt(2, [...SHAPES, SMALLEST]);
 const CLEARED_CARD = "app-board .card.cleared";
 
 /**
- * How long a page has to show the Cleared card: some 90 frames after it
+ * The least time a page has to show the Cleared card, the check waiting
+ * too for as many frames as it holds at 60 a second, up to three minutes.
+ * The card comes some 90 frames after it
  * goes on with the run, as Phaser counts each of a game's first 120 frames
  * as a 60th of a second at most, and any frame slower than a fifth of a
  * second as the last it counted, and Chrome drawing WebGL in software, as

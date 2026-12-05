@@ -1,15 +1,29 @@
 // @vitest-environment jsdom
 import { DevToolsConnection, Page } from "./chrome.ts";
-import { barOutOfWindow, settleTurn } from "./layout_page.ts";
+import { type Answer, FakeBrowser } from "./testing/fake_browser.ts";
+import {
+  type Patience,
+  type Settled,
+  barOutOfWindow,
+  patienceFor,
+  settleTurn,
+} from "./layout_page.ts";
 import { settled } from "./screenshots.ts";
-import { FakeBrowser } from "./testing/fake_browser.ts";
 
-/** Returns the expression `settled()` has the page run to wait for a selector. */
+/** What a fake page answers a wait with, so the script that sent it goes on. */
+const READY: Answer = {
+  result: { result: { value: { outcome: "ready", ms: 0, frames: 0 } } },
+};
+
+/**
+ * Returns the expression `settled()` has the page run to wait for a
+ * selector for a least time.
+ */
 async function sentExpression(
   selector: string,
   timeoutMs: number,
 ): Promise<string> {
-  const browser = new FakeBrowser();
+  const browser = new FakeBrowser({ "Runtime.evaluate": READY });
   await settled(
     new Page(new DevToolsConnection(browser), "page"),
     selector,
@@ -18,127 +32,215 @@ async function sentExpression(
   return String(browser.last("Runtime.evaluate")?.params["expression"]);
 }
 
+/**
+ * Has the page's frames drawn a set time apart, on the faked clock, or none
+ * drawn at all.
+ */
+function drawingEvery(frameMs: number | "never"): void {
+  vi.stubGlobal("requestAnimationFrame", (draw: FrameRequestCallback) =>
+    frameMs === "never"
+      ? 0
+      : setTimeout(() => {
+          draw(performance.now());
+        }, frameMs),
+  );
+}
+
+/**
+ * Runs an expression as the page runs it, from its source alone, and
+ * returns what it has resolved to so far.
+ */
+function running(expression: string): () => Settled | undefined {
+  // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the page runs it as source too.
+  const run = new Function(`return ${expression}`) as () => Promise<Settled>;
+  let result: Settled | undefined;
+  void run().then((settledAs) => {
+    result = settledAs;
+  });
+  return () => result;
+}
+
+describe("patienceFor", () => {
+  it("waits as many frames as its time holds at 60 a second, and three times its time at most", () => {
+    expect(patienceFor(10_000)).toEqual({
+      ms: 10_000,
+      frames: 600,
+      capMs: 30_000,
+    });
+  });
+});
+
 // settle() runs as the page runs it, from its source alone, so it fails if
-// it reaches for anything outside itself, with the page's frames and clock
-// faked and its fonts loaded.
+// it reaches for anything outside itself, with the page's clock faked, its
+// frames drawn a set time apart and its fonts loaded.
 describe("settle, as settled() sends it", () => {
   beforeEach(() => {
     Object.defineProperty(document, "fonts", {
       configurable: true,
       value: { ready: Promise.resolve() },
     });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
   });
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
     document.body.innerHTML = "";
   });
 
   /**
-   * Starts settle() in the page, from the source settled() sends, under the
-   * page's faked frames and clock, and returns what it resolves to.
+   * Starts settle() in the page, from the source settled() sends, waiting
+   * for a selector at least 500 ms and 30 frames, at most 1500 ms, with
+   * frames drawn `frameMs` apart, and returns what it has resolved to so
+   * far.
    */
   async function settling(
     selector: string,
-    timeoutMs: number,
-  ): Promise<{ readonly settles: Promise<unknown> }> {
-    const expression = await sentExpression(selector, timeoutMs);
-    vi.useFakeTimers({ toFake: ["requestAnimationFrame", "performance"] });
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the page runs it as source too.
-    const run = new Function(`return ${expression}`) as () => Promise<unknown>;
-    return { settles: run() };
+    frameMs: number | "never" = 16,
+  ): Promise<() => Settled | undefined> {
+    const expression = await sentExpression(selector, 500);
+    drawingEvery(frameMs);
+    return running(expression);
   }
 
-  it("resolves to true once the page matches the selector and has drawn twice more", async () => {
-    const { settles } = await settling("main.ready", 500);
+  it("resolves as ready once the page matches the selector and has drawn twice more", async () => {
+    const settledAs = await settling("main.ready");
     await vi.advanceTimersByTimeAsync(100);
 
     document.body.innerHTML = '<main class="ready"></main>';
     await vi.advanceTimersByTimeAsync(100);
 
-    expect(await settles).toBe(true);
+    expect(settledAs()?.outcome).toBe("ready");
   });
 
-  it("resolves to false once its time has passed with nothing matched", async () => {
+  it("resolves as failed, at once, once the page's board has failed to draw", async () => {
+    const settledAs = await settling("main.ready");
+    await vi.advanceTimersByTimeAsync(100);
+
+    document.body.innerHTML =
+      '<fz-phaser-canvas data-state="failed"></fz-phaser-canvas>';
+    await vi.advanceTimersByTimeAsync(20);
+
+    expect(settledAs()?.outcome).toBe("failed");
+  });
+
+  it("resolves as ready for a selector that matches a board that failed too, as a script reading which way it went waits", async () => {
+    const settledAs = await settling("fz-phaser-canvas[data-state]");
+
+    document.body.innerHTML =
+      '<fz-phaser-canvas data-state="failed"></fz-phaser-canvas>';
+    await vi.advanceTimersByTimeAsync(100);
+
+    expect(settledAs()?.outcome).toBe("ready");
+  });
+
+  it("times out once its least time and frames have passed with nothing matched, saying how long and how many", async () => {
     document.body.innerHTML = "<main></main>";
-    const { settles } = await settling("main.ready", 500);
+    const settledAs = await settling("main.ready", 10);
 
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(520);
 
-    expect(await settles).toBe(false);
+    expect(settledAs()).toEqual({ outcome: "timeout", ms: 500, frames: 50 });
+  });
+
+  it("still waits past its least time where frames come slowly, as it plays as slowly", async () => {
+    const settledAs = await settling("main.ready", 200);
+
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(settledAs()).toBeUndefined();
+  });
+
+  it("times out at its most time, however few frames the page drew", async () => {
+    const settledAs = await settling("main.ready", 200);
+
+    await vi.advanceTimersByTimeAsync(1500);
+
+    expect(settledAs()).toEqual({ outcome: "timeout", ms: 1500, frames: 7 });
+  });
+
+  it("times out at its most time where the page draws no frame at all", async () => {
+    const settledAs = await settling("main.ready", "never");
+
+    await vi.advanceTimersByTimeAsync(1500);
+
+    expect(settledAs()).toEqual({ outcome: "timeout", ms: 1500, frames: 0 });
   });
 });
 
 // settleTurn() runs as the page runs it, from its source alone, with the
 // page's clock faked and its frames drawn a set time apart.
 describe("settleTurn, as a page runs it", () => {
+  /** Waits 500 ms and 14 frames at least, 5 s at most. */
+  const TURN: Patience = { ms: 500, frames: 14, capMs: 5000 };
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+  });
+
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
   /**
-   * Starts settleTurn() in the page, from the source a page is sent, waiting
-   * 500 ms and 14 frames, its frames drawn `frameMs` apart, and returns a
-   * function that says whether it has resolved yet.
+   * Starts settleTurn() in the page, from the source a page is sent, its
+   * frames drawn `frameMs` apart, and returns what it has resolved to so
+   * far.
    */
   async function settlingTurn(
-    frameMs: number,
-  ): Promise<{ readonly hasResolved: () => boolean }> {
-    const browser = new FakeBrowser();
+    frameMs: number | "never",
+  ): Promise<() => Settled | undefined> {
+    const browser = new FakeBrowser({ "Runtime.evaluate": READY });
     await new Page(new DevToolsConnection(browser), "page").evaluate(
       settleTurn,
-      500,
-      14,
+      TURN,
     );
     const expression = String(
       browser.last("Runtime.evaluate")?.params["expression"],
     );
-    vi.useFakeTimers({ toFake: ["setTimeout", "performance"] });
-    vi.stubGlobal("requestAnimationFrame", (draw: FrameRequestCallback) =>
-      setTimeout(() => {
-        draw(performance.now());
-      }, frameMs),
-    );
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the page runs it as source too.
-    const run = new Function(`return ${expression}`) as () => Promise<unknown>;
-    let resolved = false;
-    void run().then(() => {
-      resolved = true;
-    });
-    return { hasResolved: () => resolved };
+    drawingEvery(frameMs);
+    return running(expression);
   }
 
   it("is still waiting one frame past its time, where frames come quickly", async () => {
-    const { hasResolved } = await settlingTurn(16);
+    const settledAs = await settlingTurn(16);
 
     await vi.advanceTimersByTimeAsync(515);
 
-    expect(hasResolved()).toBe(false);
+    expect(settledAs()).toBeUndefined();
   });
 
   it("resolves two frames past its time, where frames come quickly", async () => {
-    const { hasResolved } = await settlingTurn(16);
+    const settledAs = await settlingTurn(16);
 
     await vi.advanceTimersByTimeAsync(532);
 
-    expect(hasResolved()).toBe(true);
+    expect(settledAs()?.outcome).toBe("ready");
   });
 
   it("is still waiting at its 13th frame, though its time has passed, where frames come slowly", async () => {
-    const { hasResolved } = await settlingTurn(200);
+    const settledAs = await settlingTurn(200);
 
     await vi.advanceTimersByTimeAsync(2700);
 
-    expect(hasResolved()).toBe(false);
+    expect(settledAs()).toBeUndefined();
   });
 
   it("resolves at its 14th frame, where frames come slowly", async () => {
-    const { hasResolved } = await settlingTurn(200);
+    const settledAs = await settlingTurn(200);
 
     await vi.advanceTimersByTimeAsync(2800);
 
-    expect(hasResolved()).toBe(true);
+    expect(settledAs()).toEqual({ outcome: "ready", ms: 2800, frames: 14 });
+  });
+
+  it("times out at its most time where the page draws no frame at all", async () => {
+    const settledAs = await settlingTurn("never");
+
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(settledAs()).toEqual({ outcome: "timeout", ms: 5000, frames: 0 });
   });
 });
 

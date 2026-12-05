@@ -162,9 +162,10 @@ const LAYOUT_TURNS = TURNS.map((turn) => ({
  */
 
 /**
- * How long a page has to draw the stage: longer than `@fz/dev/layout`'s 10
- * s, as the scene loads Phaser and the art's chunk before it draws, which
- * CI's Chrome, drawing in software, does slowly.
+ * The least time a page has to draw the stage, the check waiting too for as
+ * many frames as it holds at 60 a second, up to a minute: longer than
+ * `@fz/dev/layout`'s 10 s, as the scene loads Phaser and the art's chunk
+ * before it draws, which CI's Chrome, drawing in software, does slowly.
  */
 const READY_TIMEOUT_MS = 20_000;
 

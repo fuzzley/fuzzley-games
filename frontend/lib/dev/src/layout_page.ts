@@ -1,56 +1,145 @@
 // The functions a layout check runs in the page, each sent as its source, so
-// each uses nothing from outside itself; a screenshot script waits for its
-// page to draw with settle() too. Only a browser runs the rest, so the specs'
-// coverage leaves this file out, though its spec runs its waits in jsdom.
+// each uses nothing from outside itself, and the patience its waits are
+// given; a screenshot script waits for its page to draw with settle() too.
+// Only a browser runs the functions, so the specs' coverage leaves this file
+// out, though its spec runs its waits in jsdom.
 
 /**
- * Resolves to true once the page matches a selector, its fonts have loaded
- * and it has drawn twice more, or to false once a time has passed with
- * nothing matched. It runs in the page.
+ * Says how long a page is waited for: till both its least time and its
+ * least frames have passed, as a page whose frames come slowly, as in a
+ * Chrome drawing WebGL in software on a busy machine, does its work slowly,
+ * or till its most time has, however few frames it drew, as a page that
+ * stops drawing would be waited for forever.
  */
-export function settle(selector: string, timeoutMs: number): Promise<boolean> {
+export interface Patience {
+  /** The least time, in milliseconds. */
+  readonly ms: number;
+  /** The least frames the page draws. */
+  readonly frames: number;
+  /** The most time, in milliseconds. */
+  readonly capMs: number;
+}
+
+/**
+ * Returns the patience for work that takes a page some time at full speed:
+ * that time, as many frames as it holds at 60 a second, the least a game
+ * counts each frame as, and three times that time at most.
+ */
+export function patienceFor(ms: number): Patience {
+  return { ms, frames: Math.ceil((ms * 60) / 1000), capMs: ms * 3 };
+}
+
+/** What a page's wait came to, how long it took and the frames drawn in it. */
+export interface Settled {
+  /**
+   * `ready` once the page is ready, `failed` once it can never be, or
+   * `timeout` once its patience has run out.
+   */
+  readonly outcome: "ready" | "failed" | "timeout";
+  /** How long it waited, in whole milliseconds. */
+  readonly ms: number;
+  /** How many frames the page drew as it waited. */
+  readonly frames: number;
+}
+
+/**
+ * Resolves once the page matches a selector, its fonts have loaded and it
+ * has drawn twice more, as `ready`; once it matches `failed` instead, as
+ * `failed`; or once its patience has run out with neither matched, or its
+ * most time with the page matched but no longer drawing, as `timeout`. It
+ * runs in the page.
+ *
+ * It tests `failed` only once `ready` doesn't match, so a selector that
+ * matches a failure on purpose, to read which way the page went, resolves
+ * as ready.
+ */
+export function settle(
+  ready: string,
+  failed: string,
+  patience: Patience,
+): Promise<Settled> {
   return new Promise((resolve) => {
     const started = performance.now();
+    let drawn = 0;
+    let done = false;
+    const settled = (outcome: Settled["outcome"]): void => {
+      done = true;
+      clearTimeout(cap);
+      resolve({
+        outcome,
+        ms: Math.round(performance.now() - started),
+        frames: drawn,
+      });
+    };
+    const cap = setTimeout(() => {
+      settled("timeout");
+    }, patience.capMs);
     const look = (): void => {
-      if (document.querySelector(selector)) {
+      if (done) return;
+      if (document.querySelector(ready)) {
         void document.fonts.ready.then(() => {
           requestAnimationFrame(() => {
             requestAnimationFrame(() => {
-              resolve(true);
+              settled("ready");
             });
           });
         });
         return;
       }
-      if (performance.now() - started > timeoutMs) {
-        resolve(false);
+      if (document.querySelector(failed)) {
+        settled("failed");
         return;
       }
-      requestAnimationFrame(look);
+      if (
+        performance.now() - started >= patience.ms &&
+        drawn >= patience.frames
+      ) {
+        settled("timeout");
+        return;
+      }
+      requestAnimationFrame(() => {
+        drawn += 1;
+        look();
+      });
     };
     look();
   });
 }
 
 /**
- * Resolves once a page whose window changed has drawn twice since a time
- * passed, and a number of frames in all, however long they take. It runs in
- * the page.
+ * Resolves, as `ready`, once a page whose window changed has drawn twice
+ * since its patience's least time passed, and its least frames in all,
+ * however long they take; or, as `timeout`, once its most time has passed.
+ * It runs in the page.
  *
  * A game moves what follows the window only as it draws, so where its frames
  * come slowly, as in a Chrome drawing WebGL in software, time alone can run
  * out before it has.
  */
-export function settleTurn(ms: number, frames: number): Promise<void> {
+export function settleTurn(patience: Patience): Promise<Settled> {
   return new Promise((resolve) => {
     const started = performance.now();
     let drawn = 0;
     let drawnSince = 0;
+    let done = false;
+    const settled = (outcome: Settled["outcome"]): void => {
+      done = true;
+      clearTimeout(cap);
+      resolve({
+        outcome,
+        ms: Math.round(performance.now() - started),
+        frames: drawn,
+      });
+    };
+    const cap = setTimeout(() => {
+      settled("timeout");
+    }, patience.capMs);
     const count = (): void => {
+      if (done) return;
       drawn += 1;
-      if (performance.now() - started >= ms) drawnSince += 1;
-      if (drawn >= frames && drawnSince >= 2) {
-        resolve();
+      if (performance.now() - started >= patience.ms) drawnSince += 1;
+      if (drawn >= patience.frames && drawnSince >= 2) {
+        settled("ready");
         return;
       }
       requestAnimationFrame(count);

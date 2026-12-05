@@ -19,7 +19,12 @@ import {
   Page,
   type withChrome,
 } from "./chrome.ts";
-import { PHASER_CANVAS_SETTLED, type PhaserPageState } from "./board_page.ts";
+import {
+  PHASER_CANVAS_FAILED,
+  PHASER_CANVAS_SETTLED,
+  type PhaserPageState,
+} from "./board_page.ts";
+import type { Settled } from "./layout_page.ts";
 import {
   type ScreenshotRequest,
   type ScreenshotScript,
@@ -39,7 +44,11 @@ import {
   writeSiteImages,
 } from "./screenshots.ts";
 import { recordingPrinter } from "./script.ts";
-import { type Reply, FakeBrowser } from "./testing/fake_browser.ts";
+import {
+  type Answer,
+  type Reply,
+  FakeBrowser,
+} from "./testing/fake_browser.ts";
 
 // One thread per image, so encoding the 2560 × 1440 preview doesn't starve
 // the specs running beside these.
@@ -480,11 +489,14 @@ function escaped(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/** Returns a fake page's answer to a wait that came to an outcome. */
+function settledAs(outcome: Settled["outcome"]): Answer {
+  return { result: { result: { value: { outcome, ms: 500, frames: 30 } } } };
+}
+
 describe("settled", () => {
-  it("waits in the page for the selector to match, and says it did", async () => {
-    const { page, browser } = pageAnswering({
-      result: { result: { value: true } },
-    });
+  it("waits in the page for the selector to match, before a board's failure, as long as it is given, and says it did", async () => {
+    const { page, browser } = pageAnswering(settledAs("ready"));
 
     const drawn = await settled(page, "main.ready", 500);
 
@@ -494,16 +506,27 @@ describe("settled", () => {
     expect({ drawn, expression }).toEqual({
       drawn: true,
       expression: expect.stringMatching(
-        /^\(function settle[^]*\)\(\.\.\.\["main\.ready",500\]\)$/,
+        new RegExp(
+          `^\\(function settle[^]*\\)\\(\\.\\.\\.${escaped(
+            JSON.stringify([
+              "main.ready",
+              PHASER_CANVAS_FAILED,
+              { ms: 500, frames: 30, capMs: 1500 },
+            ]),
+          )}\\)$`,
+        ),
       ) as unknown,
     });
   });
 
-  it("says the page didn't settle where nothing matched in time", async () => {
-    const { page } = pageAnswering({ result: { result: { value: false } } });
+  it.each<Settled["outcome"]>(["timeout", "failed"])(
+    "says the page didn't settle where its wait came to %s",
+    async (outcome) => {
+      const { page } = pageAnswering(settledAs(outcome));
 
-    expect(await settled(page, "main.ready", 500)).toBe(false);
-  });
+      expect(await settled(page, "main.ready", 500)).toBe(false);
+    },
+  );
 
   it("throws what else went wrong in the page", async () => {
     const { page } = pageAnswering({
@@ -553,7 +576,7 @@ describe("takenUpBoard", () => {
       const expression = String(command.params["expression"]);
       const value = expression.includes("function describePhaserPage")
         ? { ...TAKEN_UP, ...shown }
-        : true;
+        : { outcome: "ready", ms: 100, frames: 6 };
       return { result: { result: { value } } };
     });
   }
@@ -574,7 +597,11 @@ describe("takenUpBoard", () => {
       .map(({ params }) => String(params["expression"]));
     expect(expressions).toEqual([
       expect.stringContaining(
-        `(...${JSON.stringify([PHASER_CANVAS_SETTLED, 20_000])})`,
+        `(...${JSON.stringify([
+          PHASER_CANVAS_SETTLED,
+          PHASER_CANVAS_FAILED,
+          { ms: 20_000, frames: 1200, capMs: 60_000 },
+        ])})`,
       ) as unknown,
       expect.stringMatching(
         new RegExp(

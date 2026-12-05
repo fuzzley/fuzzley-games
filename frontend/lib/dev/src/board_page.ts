@@ -17,6 +17,9 @@
 /** Matches a board's `<fz-phaser-canvas>` once its scene has drawn. */
 export const PHASER_CANVAS_READY = 'fz-phaser-canvas[data-state="ready"]';
 
+/** Matches a board's `<fz-phaser-canvas>` once its scene has failed to draw. */
+export const PHASER_CANVAS_FAILED = 'fz-phaser-canvas[data-state="failed"]';
+
 /**
  * Matches a board's `<fz-phaser-canvas>` once its scene has drawn or failed
  * to, so a script can say which.

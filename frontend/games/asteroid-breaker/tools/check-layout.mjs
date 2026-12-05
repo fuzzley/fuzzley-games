@@ -117,7 +117,9 @@ const CLEARED_AT = shapesAt(2, [...SHAPES, SMALLEST]);
 const CLEARED_CARD = "app-board .card.cleared";
 
 /**
- * How long a page has to show the Cleared card, from its load.
+ * The least time a page has to show the Cleared card, from its load: the
+ * check waits too for as many frames as it holds at 60 a second, up to
+ * three times as long, three minutes, which a slow runner has needed.
  *
  * Past its first draw, the fuse's beat and the card's wait are just under
  * a second of the game's time, some 55 frames, as Phaser counts each of a
@@ -127,7 +129,7 @@ const CLEARED_CARD = "app-board .card.cleared";
  * the pixels a few frames a second, fewer on a slow runner with other
  * pages drawing beside it.
  */
-const CLEARED_TIMEOUT_MS = 180_000;
+const CLEARED_TIMEOUT_MS = 60_000;
 
 /**
  * Keeps a run where the game keeps one and the settings the check plays

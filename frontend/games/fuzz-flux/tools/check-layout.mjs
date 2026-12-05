@@ -437,7 +437,9 @@ function namedFor(problems, pass) {
 }
 
 /**
- * How long a page has to show a level's card: long enough for the frames
+ * The least time a page has to show a level's card, the check waiting too
+ * for as many frames as it holds at 60 a second, up to three minutes: long
+ * enough for the frames
  * the move takes to land after it is looked away from, which CI's Chrome
  * draws in software a few a second.
  */

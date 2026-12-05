@@ -12,6 +12,7 @@ import sharp from "sharp";
 import type { Region, ResizeOptions } from "sharp";
 import { THEME_STORAGE_KEY } from "@fz/style/themes";
 import {
+  PHASER_CANVAS_FAILED,
   PHASER_CANVAS_SETTLED,
   type PhaserBoard,
   describePhaserPage,
@@ -23,7 +24,7 @@ import {
   type Viewport,
   withChrome,
 } from "./chrome.ts";
-import { settle } from "./layout_page.ts";
+import { patienceFor, settle } from "./layout_page.ts";
 import { type PageSetup, preparePage } from "./screenshot_page.ts";
 import {
   CONSOLE,
@@ -330,21 +331,34 @@ export async function setUpPage(page: Page, setup: PageSetup): Promise<void> {
   await page.beforeLoad(preparePage, setup, THEME_STORAGE_KEY);
 }
 
-/** How long a game has to draw before a screenshot gives up on it. */
+/**
+ * The least time a game has to draw before a screenshot gives up on it,
+ * beside as many frames as it holds at 60 a second, up to three times as
+ * long.
+ */
 const DRAW_TIMEOUT_MS = 20_000;
 
 /**
  * Waits for a page to match a selector, as a game's page does once it has
  * drawn, its fonts loaded and drawn twice more, as the layout check waits,
- * and returns whether it did in time. It throws for anything else that goes
- * wrong in the page.
+ * and returns whether it did in time; false at once where its board fails
+ * to draw, unless the selector matches that too. It throws for anything
+ * else that goes wrong in the page.
  */
-export function settled(
+export async function settled(
   page: Page,
   selector: string,
   timeoutMs = DRAW_TIMEOUT_MS,
 ): Promise<boolean> {
-  return page.evaluateFor(timeoutMs, settle, selector, timeoutMs);
+  const patience = patienceFor(timeoutMs);
+  const { outcome } = await page.evaluateFor(
+    patience.capMs,
+    settle,
+    selector,
+    PHASER_CANVAS_FAILED,
+    patience,
+  );
+  return outcome === "ready";
 }
 
 /**

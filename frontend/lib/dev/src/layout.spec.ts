@@ -28,6 +28,7 @@ import {
   readNamedRects,
   readRect,
 } from "./board_page.ts";
+import type { Settled } from "./layout_page.ts";
 import { recordingPrinter } from "./script.ts";
 import {
   type Command,
@@ -75,6 +76,12 @@ const BOARD_INSPECTION = "function inspectPhaserBoard";
 /** Words only the wait for the page to draw holds: its name. */
 const SETTLE = "function settle(";
 
+/** Words only the wait for the page to lay itself out after a turn holds: its name. */
+const SETTLE_TURN = "function settleTurn(";
+
+/** What a page's wait came to where it is ready. */
+const READY: Settled = { outcome: "ready", ms: 120, frames: 7 };
+
 /** Words only the inspection of a board's deck holds: its name. */
 const DECK_INSPECTION = "function inspectPhaserDeck";
 
@@ -108,9 +115,10 @@ interface Slow {
 /**
  * Returns a fake browser whose pages find what the game's inspection, the
  * check of its bar and the inspections of its board and its deck each find,
- * and nothing else wrong, once they have drawn, as they do unless `drawn`
- * says otherwise, and which refuses to lay a page out at `refusedWidth`,
- * and lays one out last as `slow` says, where they name one.
+ * and nothing else wrong, once they have drawn, or what `drawn` says their
+ * wait came to, and what `turned` says their wait after a turn came to, and
+ * which refuses to lay a page out at `refusedWidth`, and lays one out last
+ * as `slow` says, where they name one.
  *
  * The slow page waits forever where fewer other pages close, so a spec
  * whose check opens fewer than it says times out.
@@ -121,7 +129,8 @@ function browserFindingIn(
     readonly bar?: readonly string[];
     readonly board?: BoardInspection;
     readonly deck?: readonly string[];
-    readonly drawn?: boolean;
+    readonly drawn?: Settled;
+    readonly turned?: Settled;
     readonly refusedWidth?: number;
     readonly slow?: Slow;
   },
@@ -152,7 +161,8 @@ function browserFindingIn(
     "Runtime.evaluate": (command: Command) => {
       const expression = String(command.params["expression"]);
       const answers: readonly (readonly [string, unknown])[] = [
-        [SETTLE, found.drawn ?? true],
+        [SETTLE, found.drawn ?? READY],
+        [SETTLE_TURN, found.turned ?? READY],
         [OWN, found.own ?? []],
         [BAR, found.bar ?? []],
         [BOARD_INSPECTION, found.board ?? { problems: [] }],
@@ -216,14 +226,36 @@ describe("checkLayout", () => {
     );
   });
 
-  it("throws where nothing matches the check's selector in time, saying so", async () => {
-    const devtools = new DevToolsConnection(browserFindingIn({ drawn: false }));
+  it("throws where nothing matches the check's selector in time, saying how long it waited and how many frames the page drew", async () => {
+    const devtools = new DevToolsConnection(
+      browserFindingIn({
+        drawn: { outcome: "timeout", ms: 30_000, frames: 41 },
+      }),
+    );
 
     const checking = checkLayout(devtools, CHECK, ROOMY);
 
     await expect(checking).rejects.toThrow(
-      new Error("Nothing matched main in 10000 ms."),
+      new Error(
+        "Nothing matched main, or the page stopped drawing once it did, in 30000 ms, the page drawing 41 frames.",
+      ),
     );
+  });
+
+  it("waits for the check's selector 10 s and 600 frames at least, 30 s at most, before the board's failure", async () => {
+    const browser = browserFinding([]);
+
+    await checkLayout(new DevToolsConnection(browser), CHECK, ROOMY);
+
+    expect(evaluatedWith(browser, SETTLE)).toEqual([
+      expect.stringContaining(
+        JSON.stringify([
+          "main",
+          'fz-phaser-canvas[data-state="failed"]',
+          { ms: 10_000, frames: 600, capMs: 30_000 },
+        ]),
+      ),
+    ]);
   });
 
   it("waits for the check's selector as long as the check gives the page", async () => {
@@ -236,21 +268,38 @@ describe("checkLayout", () => {
     );
 
     expect(evaluatedWith(browser, SETTLE)).toEqual([
-      expect.stringContaining(JSON.stringify(["main", 60_000])),
+      expect.stringContaining(
+        JSON.stringify({ ms: 60_000, frames: 3600, capMs: 180_000 }),
+      ),
     ]);
   });
 
-  it("throws where nothing matches the check's selector in the time it gives, saying so", async () => {
-    const devtools = new DevToolsConnection(browserFindingIn({ drawn: false }));
-
-    const checking = checkLayout(
-      devtools,
-      { ...CHECK, readyTimeoutMs: 60_000 },
-      ROOMY,
+  it("throws at once where the board fails to draw, saying what the page reported", async () => {
+    const devtools = new DevToolsConnection(
+      browserFindingIn(
+        { drawn: { outcome: "failed", ms: 900, frames: 50 } },
+        {
+          method: "Runtime.exceptionThrown",
+          params: {
+            exceptionDetails: {
+              text: "Uncaught",
+              exception: { description: "Error: no WebGL" },
+            },
+          },
+        },
+        {
+          method: "Log.entryAdded",
+          params: { entry: { level: "error", text: "Refused to load" } },
+        },
+      ),
     );
 
+    const checking = checkLayout(devtools, CHECK, ROOMY);
+
     await expect(checking).rejects.toThrow(
-      new Error("Nothing matched main in 60000 ms."),
+      new Error(
+        "The board failed to draw before the page matched main. The page reported:\n  Uncaught: Error: no WebGL\n  Refused to load",
+      ),
     );
   });
 
@@ -648,6 +697,34 @@ describe("checkTurns", () => {
     await checkTurns(new DevToolsConnection(browser, 2), CHECK);
 
     expect(browser.mostContextsOpen()).toBe(2);
+  });
+
+  it("waits after a turn for 500 ms and 14 frames at least, 30 s at most", async () => {
+    const browser = browserFinding([]);
+
+    await checkTurns(new DevToolsConnection(browser), CHECK, TURNS.slice(0, 1));
+
+    expect(evaluatedWith(browser, SETTLE_TURN)).toEqual([
+      expect.stringContaining(
+        JSON.stringify([{ ms: 500, frames: 14, capMs: 30_000 }]),
+      ),
+    ]);
+  });
+
+  it("throws where the page stops drawing after a turn, saying how far it got", async () => {
+    const devtools = new DevToolsConnection(
+      browserFindingIn({
+        turned: { outcome: "timeout", ms: 30_000, frames: 3 },
+      }),
+    );
+
+    const checking = checkTurns(devtools, CHECK, TURNS.slice(0, 1));
+
+    await expect(checking).rejects.toThrow(
+      new Error(
+        "The page didn't settle after the turn in 30000 ms, drawing 3 frames, where it settles in 14, the last two 500 ms after it.",
+      ),
+    );
   });
 
   it("reports what is wrong after the turn, by the turn", async () => {
