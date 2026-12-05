@@ -20,6 +20,7 @@ import { userEvent } from "@testing-library/user-event";
 import {
   MemoryStorage,
   provideMemoryStorage,
+  renderOnceFirst,
   setPageVisibility,
 } from "@fz/ui/testing";
 import { Textures } from "phaser";
@@ -37,6 +38,7 @@ import {
 } from "../testing/play";
 import { paintRoles } from "@fz/style/testing";
 import { FIELD_ROLES } from "./board/field_roles";
+import { specProviders } from "../testing/providers";
 import { ROLES } from "../testing/roles";
 import { AppComponent } from "./app.component";
 import { provideBrickBreakerBugReports } from "./bug_report/brick_breaker_bug_reports";
@@ -46,12 +48,13 @@ import { SAVED_GAME_KEY, SavedGameService } from "./play/saved_game.service";
 /** What the player's browser keeps, empty for each test. */
 let storage: MemoryStorage;
 
+/** The game's bug reports, which the root template's bug report dialog needs, as `main.ts` provides them. */
+const BUG_REPORTS = provideBrickBreakerBugReports();
+
 beforeEach(() => {
   storage = new MemoryStorage();
   TestBed.configureTestingModule({
-    // The bug report's dialog in the root template needs the game's
-    // reports, as `main.ts` provides them.
-    providers: [provideMemoryStorage(storage), provideBrickBreakerBugReports()],
+    providers: [provideMemoryStorage(storage), BUG_REPORTS],
   });
 });
 
@@ -117,6 +120,8 @@ async function settle(): Promise<void> {
 }
 
 describe("AppComponent", () => {
+  renderOnceFirst(renderApp, [...specProviders(), BUG_REPORTS]);
+
   afterEach(() => {
     vi.useRealTimers();
   });

@@ -16,6 +16,7 @@ import {
   figureValue,
   MemoryStorage,
   provideMemoryStorage,
+  renderOnceFirst,
 } from "@fz/ui/testing";
 import {
   SPEC_LEVEL,
@@ -24,6 +25,7 @@ import {
   provideSpecLevels,
   under,
 } from "../../testing/play";
+import { specProviders } from "../../testing/providers";
 import { GameService } from "../play/game.service";
 import { SETTINGS_KEY, SettingsService } from "../settings/settings.service";
 import { BarComponent } from "./bar.component";
@@ -87,6 +89,8 @@ function terms(): string[] {
 }
 
 describe("BarComponent", () => {
+  renderOnceFirst(renderBar, specProviders());
+
   describe("on a roomy screen", () => {
     // A browser reads a tooltip that says what an `aria-label` says again,
     // as the description, so each round button is named by its tooltip.
