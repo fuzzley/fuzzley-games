@@ -1,3 +1,4 @@
+import { realSetTimeout } from "./real_timers";
 import { WEBGL_CONSTANTS } from "./webgl_constants";
 
 /** Each constant's name by its number, the first name where two share one. */
@@ -68,7 +69,7 @@ export function blankWebGLContext(
     loseContext: (): void => {
       if (lost) return;
       lost = true;
-      setTimeout(() => {
+      realSetTimeout(() => {
         canvas.dispatchEvent(
           new Event("webglcontextlost", { cancelable: true }),
         );
@@ -77,7 +78,7 @@ export function blankWebGLContext(
     restoreContext: (): void => {
       if (!lost || restoring) return;
       restoring = true;
-      setTimeout(() => {
+      realSetTimeout(() => {
         lost = false;
         restoring = false;
         canvas.dispatchEvent(new Event("webglcontextrestored"));

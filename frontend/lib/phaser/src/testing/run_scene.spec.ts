@@ -239,6 +239,19 @@ describe("runScene", () => {
     run.destroy();
   });
 
+  it("gives back between steps a clock the spec faked once the scene had started", async () => {
+    const run = await runProbe();
+    vi.useFakeTimers({ now: 5_000 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+
+    run.advance(100);
+
+    expect(Date.now()).toBe(5_000);
+    run.destroy();
+  });
+
   it("tells the scene the insets it was given", async () => {
     let told: SceneSurroundings | undefined;
 
@@ -523,6 +536,30 @@ describe("runScene", () => {
     run.destroy();
   });
 
+  it("loses and restores the game's WebGL context under a spec's fake timers", async () => {
+    const run = await runProbe();
+    const heard: string[] = [];
+    for (const event of [
+      Renderer.Events.LOSE_WEBGL,
+      Renderer.Events.RESTORE_WEBGL,
+    ]) {
+      run.game.renderer.on(event, () => heard.push(event));
+    }
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+
+    await run.loseContext();
+    await run.restoreContext();
+
+    expect(heard).toEqual([
+      Renderer.Events.LOSE_WEBGL,
+      Renderer.Events.RESTORE_WEBGL,
+    ]);
+    run.destroy();
+  });
+
   it("serves the scene the files it loads", async () => {
     const run = await runLoading((url) =>
       url.pathname === "/apple.png" ? pngOfSize(24, 16) : undefined,
@@ -541,6 +578,20 @@ describe("runScene", () => {
       false,
       ["apple"],
     ]);
+    run.destroy();
+  });
+
+  it("starts a scene, and serves the files it loads, under a spec's fake timers", async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+
+    const run = await runLoading((url) =>
+      url.pathname === "/apple.png" ? pngOfSize(24, 16) : undefined,
+    );
+
+    expect(run.scene.textures.exists("apple")).toBe(true);
     run.destroy();
   });
 

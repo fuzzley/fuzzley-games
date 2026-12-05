@@ -126,6 +126,38 @@ describe("served files", () => {
     expect(answer.status).toBe(404);
   });
 
+  it("answers a request, and loads an image, under a spec's fake timers", async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    serveFrom(serving("/apple.json", "{}"));
+
+    const [answer, image] = await Promise.all([
+      request("/apple.json"),
+      loadImage(dataUrl(pngOfSize(4, 6))),
+    ]);
+
+    expect([answer.status, image.naturalWidth]).toEqual([200, 4]);
+  });
+
+  it("stops only the server it set, not one set since", async () => {
+    const stopFirst = serveFrom(serving("/apple.json", "{}"));
+    serveFrom(serving("/apple.json", "[]"));
+
+    stopFirst();
+
+    expect((await request("/apple.json")).response).toBe("[]");
+  });
+
+  it("answers with a 404 once the server it set is stopped", async () => {
+    const stop = serveFrom(serving("/apple.json", "{}"));
+
+    stop();
+
+    expect((await request("/apple.json")).status).toBe(404);
+  });
+
   it("answers every request with a 404 while nothing serves", async () => {
     const answer = await request("/apple.json");
 

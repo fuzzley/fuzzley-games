@@ -1,3 +1,5 @@
+import { realSetTimeout } from "./real_timers";
+
 /** A file served to a game: text, such as JSON, or bytes, such as a PNG's. */
 export type ServedFile = string | Uint8Array;
 
@@ -22,9 +24,20 @@ const objects = new Map<string, Blob>();
 /** The images that have loaded, whose `decode()` resolves at once. */
 const loaded = new WeakSet<HTMLImageElement>();
 
-/** Serves a game's requests from a server, or answers each with a 404. */
-export function serveFrom(serve: FileServer | undefined): void {
-  server = serve ?? NOTHING;
+/**
+ * Serves a game's requests from a server, or answers each with a 404, and
+ * returns what stops it, which answers each with a 404 again unless another
+ * server has been set since.
+ */
+export function serveFrom(serve: FileServer | undefined): () => void {
+  // A function of this call's own, so a stop can tell it from a later
+  // call's, even where both are handed the same server.
+  const answer = serve ?? NOTHING;
+  const serving: FileServer = (url) => answer(url);
+  server = serving;
+  return () => {
+    if (server === serving) server = NOTHING;
+  };
 }
 
 /**
@@ -75,7 +88,7 @@ export function installServedFiles(): void {
         naturalWidth: { configurable: true, value: width },
         naturalHeight: { configurable: true, value: height },
       });
-      setTimeout(() => {
+      realSetTimeout(() => {
         loaded.add(this);
         this.dispatchEvent(new Event("load"));
       });
@@ -168,7 +181,7 @@ class ServedRequest extends EventTarget {
   send(): void {
     const url = new URL(this.url, document.baseURI);
     const file = server(url);
-    setTimeout(() => {
+    realSetTimeout(() => {
       if (this.aborted) return;
       this.responseURL = url.href;
       this.readyState = ServedRequest.DONE;

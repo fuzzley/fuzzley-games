@@ -368,7 +368,7 @@ testing skill has its fixtures.
   the spec calls when it is done. The run draws no frame until the spec
   steps one: `advance(ms)` steps the game on, a frame of 16 ms at a time or
   of the `frameMs` given, and moves the clock Phaser's tweens read, so a spec
-  fakes no `Date`. The game's clock starts at 1,000 ms whatever the real
+  needs to fake no `Date`. The game's clock starts at 1,000 ms whatever the real
   time, and moves, Phaser's loop with it, only as the spec steps it, so a
   run is the same each time and frames of whole milliseconds add up
   exactly. Every event the run sends is stamped from it, so a press held
@@ -436,6 +436,10 @@ testing skill has its fixtures.
   runs, and `prepare` readies the game before the scene is added, such as
   with textures loaded. An image decodes at the size its PNG or WebP header
   gives, so a spec serves a real one from disk. Nothing reaches the network.
+  The harness waits, answers and loses the context on the real clock, so
+  a spec may fake timers, `Date` among them, while it runs a scene: the
+  scene's own time moves only with `advance()`, and a clock faked after
+  the start is given back between steps.
 - **A spec in Node, of a game's view, takes `@fz/phaser/testing/pure`,**
   which loads no Phaser: `viewport()` makes a canvas's `Viewport`, and
   `frameNamed()` and `drawnIn()` read the frames of a game's atlas.

@@ -1,6 +1,7 @@
 import type { Game, Types } from "phaser";
 import type { HostedScene, SceneSurroundings } from "../host";
 import { type Insets, NO_INSETS } from "../insets";
+import { realClearTimeout, realSetTimeout } from "./real_timers";
 import { type FileServer, serveFrom } from "./served_files";
 import { startGame, stopGame } from "./start_game";
 
@@ -146,8 +147,13 @@ const BUTTON_BITS: Readonly<Record<MouseButton, number>> = {
   4: 16,
 };
 
-/** How long a scene may take to start before {@link runScene} gives up. */
-const START_TIMEOUT_MS = 5_000;
+/**
+ * How long a scene may take to start before {@link runScene} gives up:
+ * longer than a test's 5 s, so a slow start in a test runs to the test's own
+ * timeout, and short enough of a hook's 10 s that one in a hook fails here,
+ * naming the scene.
+ */
+const START_TIMEOUT_MS = 8_000;
 
 /**
  * Runs a scene in a game, for a spec to step frame by frame: real Phaser, its
@@ -155,9 +161,9 @@ const START_TIMEOUT_MS = 5_000;
  * a context that draws nothing.
  *
  * Call {@link installHeadlessPhaser} first, from the test setup. A spec
- * asserts on the scene's game objects, never on pixels, and fakes no `Date`:
- * the harness moves the clock Phaser's tweens read itself, and stamps every
- * event it sends from the game's time.
+ * asserts on the scene's game objects, never on pixels, and needs to fake
+ * no `Date`: the harness moves the clock Phaser's tweens read itself, and
+ * stamps every event it sends from the game's time.
  */
 export async function runScene<S extends HostedScene>(
   make: (surroundings: SceneSurroundings) => S,
@@ -165,7 +171,7 @@ export async function runScene<S extends HostedScene>(
 ): Promise<SceneRun<S>> {
   const { insets = NO_INSETS } = options;
   let ready = false;
-  const { game, scene } = await setUp(
+  const { game, scene, stopServing } = await setUp(
     make,
     {
       insets: () => insets,
@@ -187,9 +193,10 @@ export async function runScene<S extends HostedScene>(
       }
     | undefined;
   let held = 0;
-  const now = Object.getOwnPropertyDescriptor(Date, "now");
 
   const advance = (ms: number, frameMs = 16): void => {
+    // Read at each step, as a spec may have faked the clock since the last.
+    const now = Object.getOwnPropertyDescriptor(Date, "now");
     Object.defineProperty(Date, "now", {
       configurable: true,
       writable: true,
@@ -326,7 +333,7 @@ export async function runScene<S extends HostedScene>(
     },
     destroy() {
       stopGame(game);
-      serveFrom(undefined);
+      stopServing();
     },
   };
 }
@@ -352,17 +359,22 @@ export async function runBareScene(
 
 /**
  * Starts a game serving the files the options give, and the scene `make`
- * builds in it, running; or, if any of it throws, lets go of the game and
- * the files, so a spec that fails here leaves nothing to the next.
+ * builds in it, running, with what stops serving them; or, if any of it
+ * throws, lets go of the game and the files, so a spec that fails here
+ * leaves nothing to the next.
  */
 async function setUp<S extends HostedScene>(
   make: (surroundings: SceneSurroundings) => S,
   surroundings: SceneSurroundings,
   options: SceneRunOptions,
-): Promise<{ readonly game: Game; readonly scene: S }> {
+): Promise<{
+  readonly game: Game;
+  readonly scene: S;
+  readonly stopServing: () => void;
+}> {
   const { Scenes } = await import("phaser");
   const { width = 400, height = 400 } = options;
-  serveFrom(options.serve);
+  const stopServing = serveFrom(options.serve);
   let game: Game | undefined;
   try {
     game = await startGame({ ...options.config, width, height });
@@ -370,9 +382,11 @@ async function setUp<S extends HostedScene>(
     const scene = make(surroundings);
     game.scene.add(scene.key, scene, true);
     await started(scene, Scenes.RUNNING);
-    return { game, scene };
+    return { game, scene, stopServing };
   } catch (error) {
-    serveFrom(undefined);
+    // A setup that fails after its test has timed out stops only its own
+    // serving, not that of the run a later test has started.
+    stopServing();
     try {
       if (game) stopGame(game);
     } catch {
@@ -444,7 +458,7 @@ function loseContextOf(game: Game): WEBGL_lose_context {
 
 /** Resolves on a later task, once the tasks queued before it have run. */
 async function nextTask(): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve));
+  await new Promise((resolve) => realSetTimeout(resolve));
 }
 
 /** Resolves once the game's canvas has raised an event. */
@@ -462,11 +476,16 @@ async function canvasEvent(game: Game, type: string): Promise<void> {
 
 /** Waits for a scene to start running, which a scene that loads files takes a while to. */
 async function started(scene: HostedScene, running: number): Promise<void> {
-  const deadline = Date.now() + START_TIMEOUT_MS;
-  while (scene.sys.settings.status < running) {
-    if (Date.now() > deadline) {
-      throw new Error(`Scene "${scene.key}" didn't start`);
+  let late = false;
+  const deadline = realSetTimeout(() => {
+    late = true;
+  }, START_TIMEOUT_MS);
+  try {
+    while (scene.sys.settings.status < running) {
+      if (late) throw new Error(`Scene "${scene.key}" didn't start`);
+      await nextTask();
     }
-    await nextTask();
+  } finally {
+    realClearTimeout(deadline);
   }
 }
