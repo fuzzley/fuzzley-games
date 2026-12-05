@@ -1,10 +1,12 @@
 import { TestBed } from "@angular/core/testing";
 import { BUG_REPORT_SOURCE } from "@fz/game-ui/bug_report";
 import { installCompressionStreams } from "@fz/game-ui/testing";
+import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen, waitFor, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { pictureOf } from "../testing/field_picture";
 import { pauseAtEnd, playOn } from "../testing/game";
+import { specProviders } from "../testing/providers";
 import { AppComponent } from "./app.component";
 import { MinesweeperReports } from "./bug_report/minesweeper_reports";
 import { GameService } from "./play/game.service";
@@ -31,16 +33,22 @@ function announcer(): HTMLElement {
   return region;
 }
 
+/** The bug reports' source, as main.ts provides it. */
+const REPORT_SOURCE = {
+  provide: BUG_REPORT_SOURCE,
+  useExisting: MinesweeperReports,
+};
+
 describe("AppComponent", () => {
   installCompressionStreams();
 
-  // As main.ts provides it.
+  renderOnceFirst(
+    () => render(AppComponent),
+    [...specProviders(), REPORT_SOURCE],
+  );
+
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: BUG_REPORT_SOURCE, useExisting: MinesweeperReports },
-      ],
-    });
+    TestBed.configureTestingModule({ providers: [REPORT_SOURCE] });
   });
 
   it("names the page with one heading", async () => {
