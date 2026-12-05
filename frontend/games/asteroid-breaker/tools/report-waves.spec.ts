@@ -1,7 +1,6 @@
 import { recordingPrinter } from "@fz/dev/script";
 import { SPEEDS } from "../src/rules/speed";
-import { WAVES, waveEntryOf } from "../src/rules/waves/waves";
-import { WIDEST, playWave } from "../src/testing/autopilot";
+import { WAVES } from "../src/rules/waves/waves";
 import type {
   ReportApi,
   ReportPlay,
@@ -332,16 +331,25 @@ describe("tenthsOf", () => {
 });
 
 describe("loadReportApi", () => {
-  it("loads what the report plays through Vite, as the script does, a wave played as the autopilot plays it", async () => {
+  // Which wave a number plays, and how, is report_api.spec.ts's to hold, so
+  // this plays the shortest, the first at Fast on the narrowest field, only
+  // to see the autopilot clear it through Vite.
+  it("loads what the report plays through Vite, as the script does, the autopilot clearing a wave in time", async () => {
     const api = await loadReportApi();
-    const how = { seed: 1, torus: WIDEST, invulnerable: true };
+    const how = { seed: 1, torus: api.fields.narrow, invulnerable: true };
 
-    const played = api.playWave(1, "relaxed", how);
+    const played = api.playWave(1, "fast", how);
 
-    expect({ speeds: api.speeds, waves: api.waves.length, played }).toEqual({
+    expect({
+      speeds: api.speeds,
+      waves: api.waves.length,
+      cleared: played.cleared,
+      inTime: played.steps < api.limit,
+    }).toEqual({
       speeds: SPEEDS,
       waves: WAVES.length,
-      played: playWave(waveEntryOf(WAVES, 1), "relaxed", how),
+      cleared: true,
+      inTime: true,
     });
   });
 });

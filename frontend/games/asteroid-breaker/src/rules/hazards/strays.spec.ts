@@ -206,21 +206,27 @@ describe("a wave's strays", () => {
     });
   });
 
-  it.each([
-    ["the narrowest field", { width: 40, height: 40 }],
-    ["the widest field", { width: 88, height: 40 }],
-  ])("keeps every stray on %s long enough to fly to", (_, torus) => {
-    const onField = SEEDS.map((seed) => {
+  // A case for each field and seed, so each stray's flight across the field
+  // has a test's time of its own.
+  it.each(
+    [
+      ["the narrowest field", { width: 40, height: 40 }] as const,
+      ["the widest field", { width: 88, height: 40 }] as const,
+    ].flatMap(([name, torus]) =>
+      SEEDS.map((seed) => [name, seed, torus] as const),
+    ),
+  )(
+    "keeps the stray on %s from seed %d long enough to fly to",
+    (_, seed, torus) => {
       const field = strayDue({ seed, torus });
       field.ship = null;
       stepField(field);
-      return stepsOnField(field);
-    });
 
-    expect(Math.min(...onField)).toBeGreaterThanOrEqual(
-      stepsIn(LONG_ENOUGH_MS),
-    );
-  });
+      const onField = stepsOnField(field);
+
+      expect(onField).toBeGreaterThanOrEqual(stepsIn(LONG_ENOUGH_MS));
+    },
+  );
 
   it("curves a stray's crossing to one side or the other, within its span", () => {
     const turns = SEEDS.map((seed) => {

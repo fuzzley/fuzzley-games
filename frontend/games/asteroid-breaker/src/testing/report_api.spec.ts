@@ -1,18 +1,51 @@
 import { SPEEDS } from "../rules/speed";
+import { stepsIn } from "../rules/stepper";
 import { STEP_S } from "../rules/tuning";
-import { WAVES, waveEntryOf } from "../rules/waves/waves";
+import { WAVES } from "../rules/waves/waves";
 import {
   AUTOPILOT_LIMIT,
   ENDLESS_PLAYED,
   NARROWEST,
   TALLEST,
   WIDEST,
-  playWave,
 } from "./autopilot";
-import { REPORT_API } from "./report_api";
+import { REPORT_API, type WavePlayer, reportApiOf } from "./report_api";
+import type { ReportApi, WavePlayed } from "./script_api";
 
 /** A play on the widest field, on its side, from seed 7, with nothing able to take the ship. */
 const HOW = { seed: 7, torus: WIDEST, invulnerable: true };
+
+/** How a spec's autopilot says it played every wave: cleared in half a minute, its tail 5 s. */
+const PLAYED: WavePlayed = {
+  cleared: true,
+  steps: stepsIn(30_000),
+  tailSteps: stepsIn(5_000),
+  knocked: 0,
+  floated: 0,
+  mostStatic: 0,
+  straysSent: 0,
+  straysHome: 0,
+  burrsSent: 0,
+  burrsClung: 0,
+};
+
+/**
+ * Returns a report's API whose autopilot plays no wave, but answers each
+ * with {@link PLAYED}, and the waves it was handed, each with its speed and
+ * how it was to be played, so a spec sees which wave a number finds
+ * without playing it.
+ */
+function apiKeepingWaves(): {
+  api: ReportApi;
+  handed: readonly Parameters<WavePlayer>[];
+} {
+  const handed: Parameters<WavePlayer>[] = [];
+  const api = reportApiOf((...wave) => {
+    handed.push(wave);
+    return PLAYED;
+  });
+  return { api, handed };
+}
 
 describe("REPORT_API", () => {
   it("hands the report every written wave and Endless's the autopilot's spec plays", () => {
@@ -37,18 +70,25 @@ describe("REPORT_API", () => {
       tall: TALLEST,
     });
   });
+});
 
-  it("plays a written wave by its number as the autopilot plays it", () => {
-    const played = REPORT_API.playWave(9, "normal", HOW);
+describe("reportApiOf", () => {
+  it("hands its autopilot the written wave a number names, at the speed and as it is to be played, answering with its play", () => {
+    const { api, handed } = apiKeepingWaves();
 
-    expect(played).toEqual(playWave(waveEntryOf(WAVES, 9), "normal", HOW));
+    const played = api.playWave(9, "normal", HOW);
+
+    expect({ played, handed }).toEqual({
+      played: PLAYED,
+      handed: [[WAVES[8], "normal", HOW]],
+    });
   });
 
-  it("plays Endless's first wave, 31, by its number as the autopilot's spec plays it", () => {
-    const played = REPORT_API.playWave(31, "fast", HOW);
+  it("hands its autopilot for 31 Endless's first wave, as the autopilot's spec plays it", () => {
+    const { api, handed } = apiKeepingWaves();
 
-    expect([played]).toEqual(
-      ENDLESS_PLAYED.slice(0, 1).map((entry) => playWave(entry, "fast", HOW)),
-    );
+    api.playWave(31, "fast", HOW);
+
+    expect(handed).toEqual([[ENDLESS_PLAYED[0], "fast", HOW]]);
   });
 });
