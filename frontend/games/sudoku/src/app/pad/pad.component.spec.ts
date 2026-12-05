@@ -1,10 +1,12 @@
 import { TestBed } from "@angular/core/testing";
+import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { at } from "../../rules/cells";
 import { digitsIn } from "../../rules/digits";
 import { type GameOptions, playOn } from "../../testing/game";
 import { solvedBut } from "../../testing/grid_picture";
+import { specProviders } from "../../testing/providers";
 import { GameService } from "../play/game.service";
 import { PadComponent } from "./pad.component";
 
@@ -41,6 +43,8 @@ function button(name: string | RegExp): HTMLElement {
 }
 
 describe("PadComponent", () => {
+  renderOnceFirst(renderPad, specProviders());
+
   it("names each digit's key with how many are left to place", async () => {
     await renderPad();
 

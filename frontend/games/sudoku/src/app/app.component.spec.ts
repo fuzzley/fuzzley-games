@@ -2,10 +2,12 @@ import { TestBed } from "@angular/core/testing";
 import { BUG_REPORT_SOURCE } from "@fz/game-ui/bug_report";
 import { StopwatchService } from "@fz/game-ui/stopwatch";
 import { installCompressionStreams } from "@fz/game-ui/testing";
+import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen, waitFor, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { playOn } from "../testing/game";
 import { solvedBut, squareAt } from "../testing/grid_picture";
+import { specProviders } from "../testing/providers";
 import { FakeResizeObserver } from "../testing/resize_observer";
 import { AppComponent } from "./app.component";
 import { SudokuReports } from "./bug_report/sudoku_reports";
@@ -39,14 +41,22 @@ async function renderCramped(): Promise<{
   return rendered;
 }
 
+/** The bug reports' source, as main.ts provides it. */
+const REPORT_SOURCE = {
+  provide: BUG_REPORT_SOURCE,
+  useExisting: SudokuReports,
+};
+
 describe("AppComponent", () => {
   installCompressionStreams();
 
-  // As main.ts provides it.
+  renderOnceFirst(
+    () => render(AppComponent),
+    [...specProviders(), REPORT_SOURCE],
+  );
+
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [{ provide: BUG_REPORT_SOURCE, useExisting: SudokuReports }],
-    });
+    TestBed.configureTestingModule({ providers: [REPORT_SOURCE] });
   });
 
   afterEach(() => {

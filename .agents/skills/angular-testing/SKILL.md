@@ -109,7 +109,11 @@ above:
   `arrive()`, or `fail()` with `OFFLINE`, as a slow or a lost connection
   would. `loadsSettled()` waits for a fixture or the app to settle, for a
   load no pending task holds, such as the files a debug menu loads once it
-  is there, and for it to settle again.
+  is there, and for it to settle again. `renderOnceFirst()`, called in a
+  describe with a render and the providers the setup file hands each test,
+  renders once before its tests, given 30 s, so the first isn't left
+  compiling every template: a spec file whose first test runs far over the
+  rest takes one.
 - **`@fz/game-ui/testing`:** `barChoice()`, `chooseInBar()` and
   `openBarMenu()` drive the bar's choice and overflow menus as a player
   does.

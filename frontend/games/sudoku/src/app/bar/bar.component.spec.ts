@@ -10,8 +10,9 @@ import {
 import { ConfirmService } from "@fz/ui/confirm";
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
-import { figure } from "@fz/ui/testing";
+import { figure, renderOnceFirst } from "@fz/ui/testing";
 import { playOn } from "../../testing/game";
+import { specProviders } from "../../testing/providers";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
 import { BarComponent } from "./bar.component";
@@ -36,6 +37,8 @@ async function renderBar(): Promise<RenderedBar> {
 }
 
 describe("BarComponent", () => {
+  renderOnceFirst(renderBar, specProviders());
+
   describe("on a roomy screen", () => {
     // A browser reads a tooltip that says what an `aria-label` says again,
     // as the description, so each round button is named by its tooltip.

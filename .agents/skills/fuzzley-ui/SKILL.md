@@ -235,6 +235,8 @@ Each library keeps its specs' helpers in its `testing` entry. The
   spec lets `arrive()` or `fail()` with `OFFLINE`, and
   `loadsSettled(stabilizing)`, over a fixture or the app, for a page that
   settles, loads what no pending task holds, and settles again.
+  `renderOnceFirst(render, providers)`, in a describe, renders once before
+  its tests, so the first doesn't compile every template the render shows.
 - `@fz/game-ui/testing`: `installFakeViewport()` too, and `barChoice()`,
   `chooseInBar()` and `openBarMenu()` for the bar's menus, and
   `installCompressionStreams()`, called at a spec file's top or in a
