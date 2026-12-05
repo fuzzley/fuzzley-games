@@ -41,17 +41,27 @@ describe("CERTIFY_GAME", () => {
     });
   });
 
-  it("hands the pool the game's API, of the pool's type, as each of its threads loads it through Vite", async () => {
-    const api: CertifyApi = CERTIFY_API;
+  describe("loaded through Vite", () => {
+    let loaded: CertifyApi;
 
-    const loaded = await loadCertifyApi(CERTIFY_GAME);
+    // Vite starts and transforms the game's rules, which takes seconds on a
+    // busy machine, so the load runs in a beforeAll, under its own 30 s.
+    beforeAll(async () => {
+      loaded = await loadCertifyApi(CERTIFY_GAME);
+    }, 30_000);
 
-    expect({ levels: loaded.levels.length, depths: loaded.depths }).toEqual({
-      levels: api.levels.length,
-      depths: api.depths,
+    it("hands the pool the game's API, of the pool's type, as each of its threads loads it", () => {
+      const api: CertifyApi = CERTIFY_API;
+
+      expect({ levels: loaded.levels.length, depths: loaded.depths }).toEqual({
+        levels: api.levels.length,
+        depths: api.depths,
+      });
     });
   });
 
+  // 30 s, as its thread starts a Vite of its own, which transforms the
+  // solver, before it searches the level: seconds on a busy machine.
   it("certifies a level on a thread loading the solver through Vite, its line clearing the level with a row to spare", async () => {
     const files = memoryFiles();
     const [entry] = LEVELS;
@@ -78,11 +88,13 @@ describe("CERTIFY_GAME", () => {
 });
 
 describe("CERTIFY_API", () => {
+  // On the depth whose search of level 2 is its quickest, as each solve is
+  // a search no batch can split.
   it("solves a level by its number on a depth, as the solver solves that level there", () => {
     const [, entry] = LEVELS;
-    const solved = solveLevel(parseLevel(entry!.data), 22);
+    const solved = solveLevel(parseLevel(entry!.data), 21);
 
-    const certified = CERTIFY_API.solve(2, 22);
+    const certified = CERTIFY_API.solve(2, 21);
 
     expect(certified).toStrictEqual(solved);
   });

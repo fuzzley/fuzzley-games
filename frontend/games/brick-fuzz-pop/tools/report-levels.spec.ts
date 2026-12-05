@@ -250,8 +250,15 @@ describe("run", () => {
 });
 
 describe("loadReportApi", () => {
-  it("loads what the report plays through Vite, a game played as the careless player plays it", async () => {
-    const api = await loadReportApi();
+  let api: ReportApi;
+
+  // Vite starts and transforms the game's rules, which takes seconds on a
+  // busy machine, so the load runs in a beforeAll, under its own 30 s.
+  beforeAll(async () => {
+    api = await loadReportApi();
+  }, 30_000);
+
+  it("loads what the report plays through Vite, a game played as the careless player plays it", () => {
     const [entry] = LEVELS;
 
     const played = api.playCasually(1, 22, 1000);
