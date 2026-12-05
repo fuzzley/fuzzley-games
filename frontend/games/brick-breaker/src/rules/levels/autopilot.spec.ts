@@ -4,61 +4,16 @@ import {
   AUTOPILOT_LIMIT,
   ENDGAME,
   ENDGAME_LIMIT,
+  SEEDS,
   autoplay,
   limitsOf,
   playLevel,
 } from "../../testing/autopilot";
+import { entryOf, levelOf } from "../../testing/drawn_level";
 import { GLOW_BRICKS } from "../../view/effects/timing";
 import { PRESET_SPEEDS } from "../speed";
-import { stepsIn } from "../stepper";
-import { COLUMNS, FIELD_HEIGHT, SEEKER_LEND, TALLEST_FIELD } from "../tuning";
-import type { Level } from "./level";
-import { type LevelData, type LevelEntry, parseLevel } from "./levels";
-
-/** The seeds a spec plays a level from, to judge the autopilot by more than one game. */
-const SEEDS = Array.from({ length: 20 }, (_, i) => i + 1);
-
-/**
- * How long the spec that plays every seed through a level whose one brick
- * sits behind steel may take. Each play can run to minutes of the game's
- * time, and on CI's runner, with coverage, the twenty have taken 5.3 s,
- * past Vitest's 5 s.
- */
-const BEHIND_STEEL_TIMEOUT_MS = 20_000;
-
-/** Returns the first level of the bricks drawn, each row filled out with gaps, drawing from the capsules given. */
-function entryOf(
-  rows: readonly string[],
-  capsules: readonly string[] = [],
-): LevelEntry {
-  const bricks = rows.map((row) => row.padEnd(COLUMNS, "."));
-  const data: LevelData = {
-    id: "spec",
-    name: "Spec",
-    mark: 5,
-    bricks,
-    capsules,
-  };
-  return {
-    number: 1,
-    set: {
-      id: "spec",
-      name: "Spec",
-      place: "playroom",
-      drops: 0,
-      levels: [data],
-    },
-    data,
-  };
-}
-
-/** Returns a level of the bricks drawn, as {@link entryOf} lays it out, ready to play. */
-function levelOf(
-  rows: readonly string[],
-  capsules: readonly string[] = [],
-): Level {
-  return parseLevel(entryOf(rows, capsules));
-}
+import { FIELD_HEIGHT, SEEKER_LEND, TALLEST_FIELD } from "../tuning";
+import { parseLevel } from "./levels";
 
 describe("the autopilot", () => {
   it("clears a level", () => {
@@ -175,35 +130,6 @@ describe("the autopilot", () => {
     );
 
     expect(Math.max(...bounces)).toBeLessThanOrEqual(8);
-  });
-
-  // Sent straight at the brick, the ball would meet the shelf under it time
-  // after time; sent about, it finds the gap.
-  it(
-    "aims only at a brick it can see, so one behind steel holds it up no longer than chance",
-    { timeout: BEHIND_STEEL_TIMEOUT_MS },
-    () => {
-      const level = levelOf(["", "", "o", "", "", "############."]);
-
-      const steps = SEEDS.reduce(
-        (sum, seed) => sum + autoplay(level, "normal", seed).steps,
-        0,
-      );
-
-      expect(steps).toBeLessThan(stepsIn(30 * 60_000));
-    },
-  );
-
-  it("catches most of the good capsules that fall", () => {
-    // Each gift lets one fall, six a play.
-    const level = levelOf(["", "", "??????", "oooooo"], ["wide", "multi"]);
-
-    const caught = SEEDS.reduce(
-      (sum, seed) => sum + autoplay(level, "normal", seed).caught,
-      0,
-    );
-
-    expect(caught).toBeGreaterThan((SEEDS.length * 6) / 2);
   });
 });
 

@@ -49,6 +49,12 @@ export const AUTOPILOT_LIMIT = stepsIn(8 * 60_000);
  */
 export const ENDGAME_LIMIT = stepsIn(60_000);
 
+/** The seeds a spec plays a level from, to judge the autopilot by more than one game. */
+export const SEEDS: readonly number[] = Array.from(
+  { length: 20 },
+  (_, i) => i + 1,
+);
+
 /** Says the longest the autopilot may take over a level, in steps. */
 export interface AutopilotLimits {
   /** Over the whole level. */

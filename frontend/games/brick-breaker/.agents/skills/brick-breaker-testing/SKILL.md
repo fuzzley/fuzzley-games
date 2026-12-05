@@ -25,8 +25,8 @@ Run these from `frontend/games/brick-breaker/`.
   functions and lines and 95% of branches, in `vitest.config.ts`. The
   scene and the shell have none.
 - **Coverage counts `dom` and `pure`, not `sim`.** What only the
-  autopilot's plays of every level reach counts as untested, so a rule
-  gets a spec of its own.
+  autopilot's plays in `sim` reach counts as untested, so a rule gets a
+  spec of its own.
 
 ## Setup
 
@@ -34,13 +34,14 @@ Run these from `frontend/games/brick-breaker/`.
 
   | Project | Its specs                                                                 | Runs in                                          |
   | ------- | ------------------------------------------------------------------------- | ------------------------------------------------ |
-  | `pure`  | `src/rules/`, but for the folder below, `src/view/` and `tools/`          | Node, with no setup file and no Angular compiler |
-  | `sim`   | `src/rules/levels/every_level/`                                           | Node, never with coverage                        |
+  | `pure`  | `src/rules/`, but for the folders below, `src/view/` and `tools/`         | Node, with no setup file and no Angular compiler |
+  | `sim`   | `src/rules/levels/every_level/` and `src/rules/levels/many_seeds/`        | Node, never with coverage                        |
   | `dom`   | Every other spec under `src/`: the scene's, the shell's, `src/testing/`'s | jsdom, after `src/test-setup.ts`                 |
 
-- **A spec sits beside the file it tests, named after it,** but for
-  `src/rules/levels/autopilot.spec.ts`, which tests
-  `src/testing/autopilot.ts` in `pure`.
+- **A spec sits beside the file it tests, named after it,** but for the
+  autopilot's, which test `src/testing/autopilot.ts`:
+  `src/rules/levels/autopilot.spec.ts` in `pure` and
+  `src/rules/levels/many_seeds/autopilot.spec.ts` in `sim`.
 - **A spec of the rules or the view has no page:** no `document` and no
   TestBed. What needs one is the scene's or the shell's to test.
 - **In `dom`, `src/test-setup.ts` installs headless Phaser** before
@@ -70,9 +71,12 @@ Run these from `frontend/games/brick-breaker/`.
 - **`src/testing/autopilot.ts` plays a level as a good player would.**
   `playLevel(entry, speed, options)` plays one of the game's, from its
   number as the seed, and `autoplay(level, speed, seed, options)` any
-  level, such as one a spec draws (`levelOf()` in
-  `src/rules/levels/autopilot.spec.ts`). Each returns an
-  `AutopilotReport`.
+  level, such as one a spec draws with `levelOf()`
+  (`src/testing/drawn_level.ts`). Each returns an `AutopilotReport`.
+- **A spec of the autopilot whose plays from many seeds run near half a
+  second alone goes in `src/rules/levels/many_seeds/`,** in `sim`, under
+  `SIM_TIMEOUT_MS`: on CI's runner, coverage slows them about four times,
+  and one that took a second alone has taken five.
 - **`src/rules/levels/every_level/` keeps a file for each preset speed,**
   each handing its own name to `holdEveryLevel()`
   (`src/testing/every_level.ts`), since Vitest plays a file's specs one
