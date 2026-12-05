@@ -8,6 +8,7 @@ import {
 } from "@angular/core";
 import { count } from "@fz/core/format";
 import { recordOf } from "@fz/core/records";
+import { GAME_RANDOM } from "@fz/game-ui/random";
 import type { Area } from "@fz/phaser/shapes";
 import { DialogComponent } from "@fz/ui/dialog";
 import { IconComponent } from "@fz/ui/icon";
@@ -140,6 +141,7 @@ export class HouseCardComponent {
   private readonly house = inject(HouseArtService);
   private readonly debug = inject(DebugService);
   private readonly settings = inject(SettingsService);
+  private readonly random = inject(GAME_RANDOM);
 
   protected readonly says = SAYS;
 
@@ -264,6 +266,7 @@ export class HouseCardComponent {
         (frame) => {
           this.lianaFrame.set(frame);
         },
+        this.random,
       );
       onCleanup(() => {
         stop();

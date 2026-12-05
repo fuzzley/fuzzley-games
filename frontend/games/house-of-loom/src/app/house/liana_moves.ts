@@ -25,7 +25,8 @@ export interface LianaMoves {
  * Moves Liana on the card until the function it returns is called: shows
  * her blinking now and then, and, where she `wobbles`, each of the
  * `frames` of her wobble in turn now and then, the first soon after she
- * begins, and at rest between.
+ * begins, and at rest between. Each wait before a blink, and before each
+ * wobble after her first, is drawn from `random`.
  *
  * A blink due while she wobbles waits for the next; a wobble cuts a blink
  * short.
@@ -35,7 +36,7 @@ export function moveLiana(
   frames: number,
   wobbles: boolean,
   show: (frame: LianaFrame) => void,
-  random: () => number = Math.random,
+  random: () => number,
 ): () => void {
   const timers = new Set<ReturnType<typeof setTimeout>>();
   let shown: LianaFrame = "rest";

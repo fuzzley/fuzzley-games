@@ -1,4 +1,5 @@
 import { TestBed } from "@angular/core/testing";
+import { GAME_RANDOM } from "@fz/game-ui/random";
 import { cssHex } from "@fz/phaser/color";
 import { paintRoles } from "@fz/style/testing";
 import { ThemeService } from "@fz/ui/theme";
@@ -93,12 +94,14 @@ function lianaPictures(
   return kit.HOUSE_CARD.liana(TestBed.inject(ThemeService).mode());
 }
 
-/** Renders the card, as {@link renderCard} does, on timers a spec moves on itself, with Less motion on or off, each wait Liana takes the least she may. */
+/** Renders the card, as {@link renderCard} does, on timers a spec moves on itself, with Less motion on or off, the game's random drawing 0 each time, so each wait Liana takes is the least she may. */
 async function renderCardMoving(lessMotion: boolean): Promise<RenderedCard> {
   vi.useFakeTimers({
     toFake: ["setInterval", "clearInterval", "setTimeout", "clearTimeout"],
   });
-  vi.spyOn(Math, "random").mockReturnValue(0);
+  TestBed.configureTestingModule({
+    providers: [{ provide: GAME_RANDOM, useValue: () => 0 }],
+  });
   const rendered = await renderCard();
   TestBed.inject(SettingsService).update({ lessMotion });
   TestBed.tick();
@@ -276,7 +279,6 @@ describe("HouseCardComponent", () => {
   describe("Liana moving", () => {
     afterEach(() => {
       vi.useRealTimers();
-      vi.restoreAllMocks();
     });
 
     it("has her blink now and then, her eyes shut a moment", async () => {
