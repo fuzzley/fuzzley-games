@@ -469,7 +469,7 @@ async function load<A extends unknown[]>(
   else if (before) await page.beforeLoad(before.run, ...before.args);
   await page.navigate(check.url);
   const timeoutMs = check.readyTimeoutMs ?? READY_TIMEOUT_MS;
-  if (!(await page.evaluate(settle, check.ready, timeoutMs))) {
+  if (!(await page.evaluateFor(timeoutMs, settle, check.ready, timeoutMs))) {
     throw new Error(
       `Nothing matched ${check.ready} in ${String(timeoutMs)} ms.`,
     );

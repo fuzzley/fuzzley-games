@@ -34,6 +34,11 @@ export class FakeBrowser implements DevToolsSocket {
    */
   private readonly contextChanges: number[] = [];
   private listener: ((event: { readonly data: unknown }) => void) | undefined;
+  /** What hears the socket end, by how it ends. */
+  private readonly enders: {
+    readonly type: "close" | "error";
+    readonly listener: (event: { readonly data: unknown }) => void;
+  }[] = [];
 
   constructor(answers: Readonly<Record<string, Reply>> = {}) {
     const numbered = (prefix: string, key: string): Reply => {
@@ -50,10 +55,16 @@ export class FakeBrowser implements DevToolsSocket {
   }
 
   addEventListener(
-    _type: "message",
+    type: "message",
+    listener: (event: { readonly data: unknown }) => void,
+  ): void;
+  addEventListener(type: "close" | "error", listener: () => void): void;
+  addEventListener(
+    type: "message" | "close" | "error",
     listener: (event: { readonly data: unknown }) => void,
   ): void {
-    this.listener = listener;
+    if (type === "message") this.listener = listener;
+    else this.enders.push({ type, listener });
   }
 
   send(data: string): void {
@@ -94,6 +105,18 @@ export class FakeBrowser implements DevToolsSocket {
 
   close(): void {
     this.closed = true;
+  }
+
+  /**
+   * Ends the socket from Chrome's end, as a Chrome that crashes does: with
+   * an error first, where asked, then closed.
+   */
+  drop({ failing = false }: { readonly failing?: boolean } = {}): void {
+    for (const type of failing ? ["error", "close"] : ["close"]) {
+      for (const ender of this.enders) {
+        if (ender.type === type) ender.listener({ data: undefined });
+      }
+    }
   }
 
   /** Sends a message to the connection, as Chrome does. */

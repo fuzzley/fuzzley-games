@@ -1,8 +1,9 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcessByStdio, spawn } from "node:child_process";
 import { once } from "node:events";
 import { access, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { Readable } from "node:stream";
 import { setTimeout as sleep } from "node:timers/promises";
 
 /** The size a page is drawn at, in CSS pixels, and its pixels to each one. */
@@ -59,6 +60,22 @@ export interface DevToolsSocket {
     type: "message",
     listener: (event: { readonly data: unknown }) => void,
   ): void;
+  addEventListener(type: "close" | "error", listener: () => void): void;
+}
+
+/**
+ * How long Chrome has to answer a command, or a page to send an event a
+ * script waits for, unless the call gives longer: minutes past any answer
+ * a busy runner gives, so only a Chrome that has hung runs it out.
+ */
+export const COMMAND_TIMEOUT_MS = 120_000;
+
+/**
+ * Says Chrome stopped serving a script: its DevTools connection closed, as
+ * where Chrome crashed, or it gave no answer in time, as where it hung.
+ */
+export class DevToolsLostError extends Error {
+  override readonly name = "DevToolsLostError";
 }
 
 /**
@@ -83,12 +100,18 @@ export class DevToolsConnection {
   private nextId = 1;
   private readonly pending = new Map<
     number,
-    { resolve: (result: unknown) => void; reject: (error: Error) => void }
+    {
+      resolve: (result: unknown) => void;
+      reject: (error: Error) => void;
+      timer: ReturnType<typeof setTimeout>;
+    }
   >();
   private waiters: {
     method: string;
     sessionId: string;
     resolve: (params: unknown) => void;
+    reject: (error: Error) => void;
+    timer: ReturnType<typeof setTimeout>;
   }[] = [];
   private listeners: {
     method: string;
@@ -106,16 +129,35 @@ export class DevToolsConnection {
   }[] = [];
   /** Why it opens no more pages, once told to stop. */
   private stopped: { readonly reason: unknown } | undefined;
+  /** Why it sends nothing more, once its socket has closed. */
+  private closed: DevToolsLostError | undefined;
+  /**
+   * How long Chrome has to answer a command, or a page to send an event a
+   * script waits for, unless the call gives longer.
+   */
+  readonly commandTimeoutMs: number;
 
   /**
    * Starts listening to a socket, on which {@link withPage} opens at most
-   * `pagesAtOnce` pages at once, one unless given.
+   * `pagesAtOnce` pages at once, one unless given, and Chrome has
+   * `commandTimeoutMs` to answer, {@link COMMAND_TIMEOUT_MS} unless given.
    */
-  constructor(socket: DevToolsSocket, pagesAtOnce = 1) {
+  constructor(
+    socket: DevToolsSocket,
+    pagesAtOnce = 1,
+    commandTimeoutMs = COMMAND_TIMEOUT_MS,
+  ) {
     this.pagesAtOnce = checkedPagesAtOnce(pagesAtOnce);
+    this.commandTimeoutMs = commandTimeoutMs;
     this.socket = socket;
     socket.addEventListener("message", (event) => {
       this.receive(JSON.parse(String(event.data)) as Message);
+    });
+    socket.addEventListener("close", () => {
+      this.lose("Chrome closed its DevTools connection.");
+    });
+    socket.addEventListener("error", () => {
+      this.lose("Chrome's DevTools connection failed.");
     });
   }
 
@@ -176,29 +218,62 @@ export class DevToolsConnection {
 
   /**
    * Sends a command, to the browser or to the page a session names, and
-   * returns its result.
+   * returns its result. It throws once Chrome has taken `timeoutMs` without
+   * answering, the connection's {@link commandTimeoutMs} unless given, or
+   * once the connection closes.
    */
   send<M extends string>(
     method: M,
     params: object = {},
     sessionId?: string,
+    timeoutMs = this.commandTimeoutMs,
   ): Promise<ResultOf<M>> {
+    if (this.closed !== undefined) return Promise.reject(this.closed);
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(
+          new DevToolsLostError(
+            `Chrome gave no answer to ${method} within ${String(timeoutMs)} ms.`,
+          ),
+        );
+      }, timeoutMs);
       this.pending.set(id, {
         resolve: (result) => {
           resolve(result as ResultOf<M>);
         },
         reject,
+        timer,
       });
       this.socket.send(JSON.stringify({ id, method, params, sessionId }));
     });
   }
 
-  /** Returns a promise of the next event of a kind from a page. */
+  /**
+   * Returns a promise of the next event of a kind from a page, which rejects
+   * once none has come in the connection's {@link commandTimeoutMs}, or once
+   * the connection closes.
+   */
   next(method: string, sessionId: string): Promise<unknown> {
-    return new Promise((resolve) => {
-      this.waiters.push({ method, sessionId, resolve });
+    if (this.closed !== undefined) return Promise.reject(this.closed);
+    const timeoutMs = this.commandTimeoutMs;
+    return new Promise((resolve, reject) => {
+      const waiter = {
+        method,
+        sessionId,
+        resolve,
+        reject,
+        timer: setTimeout(() => {
+          this.waiters = this.waiters.filter((each) => each !== waiter);
+          reject(
+            new DevToolsLostError(
+              `The page sent no ${method} within ${String(timeoutMs)} ms.`,
+            ),
+          );
+        }, timeoutMs),
+      };
+      this.waiters.push(waiter);
     });
   }
 
@@ -218,9 +293,32 @@ export class DevToolsConnection {
     };
   }
 
-  /** Closes the connection. */
+  /**
+   * Closes the connection, rejecting every command and event still waited
+   * for, and every one asked for later.
+   */
   close(): void {
+    this.lose("The DevTools connection was closed.");
     this.socket.close();
+  }
+
+  /**
+   * Sends nothing more, for the first reason it is given: it rejects every
+   * command and event still waited for, and every one asked for later, and
+   * opens no more pages.
+   */
+  private lose(reason: string): void {
+    this.closed ??= new DevToolsLostError(reason);
+    for (const command of this.pending.values()) {
+      clearTimeout(command.timer);
+      command.reject(this.closed);
+    }
+    this.pending.clear();
+    for (const waiter of this.waiters.splice(0)) {
+      clearTimeout(waiter.timer);
+      waiter.reject(this.closed);
+    }
+    this.stopOpeningPages(this.closed);
   }
 
   /** Settles the command a reply answers, or the waiters an event satisfies. */
@@ -228,8 +326,10 @@ export class DevToolsConnection {
     if (message.id !== undefined) {
       const command = this.pending.get(message.id);
       this.pending.delete(message.id);
-      if (message.error) command?.reject(new Error(message.error.message));
-      else command?.resolve(message.result);
+      if (command === undefined) return;
+      clearTimeout(command.timer);
+      if (message.error) command.reject(new Error(message.error.message));
+      else command.resolve(message.result);
       return;
     }
     const satisfied = this.waiters.filter(
@@ -238,7 +338,10 @@ export class DevToolsConnection {
         waiter.sessionId === message.sessionId,
     );
     this.waiters = this.waiters.filter((waiter) => !satisfied.includes(waiter));
-    for (const waiter of satisfied) waiter.resolve(message.params);
+    for (const waiter of satisfied) {
+      clearTimeout(waiter.timer);
+      waiter.resolve(message.params);
+    }
     for (const { method, sessionId, listener } of this.listeners) {
       if (method === message.method && sessionId === message.sessionId) {
         listener(message.params);
@@ -260,9 +363,16 @@ export class Page {
     this.sessionId = sessionId;
   }
 
-  /** Sends a command to this page and returns its result. */
-  send<M extends string>(method: M, params: object = {}): Promise<ResultOf<M>> {
-    return this.devtools.send(method, params, this.sessionId);
+  /**
+   * Sends a command to this page and returns its result, giving Chrome
+   * `timeoutMs` to answer, the connection's usual time unless given.
+   */
+  send<M extends string>(
+    method: M,
+    params: object = {},
+    timeoutMs?: number,
+  ): Promise<ResultOf<M>> {
+    return this.devtools.send(method, params, this.sessionId, timeoutMs);
   }
 
   /**
@@ -303,7 +413,23 @@ export class Page {
     fn: (...args: A) => T,
     ...args: A
   ): Promise<Awaited<T>> {
-    return this.evaluateWith([], fn, ...args);
+    return this.run<Awaited<T>>(call(fn, args));
+  }
+
+  /**
+   * Runs a function in the page as {@link evaluate} does, one that may take
+   * up to `ms` to resolve, as a wait does, and gives Chrome the connection's
+   * usual time to answer beyond that.
+   */
+  async evaluateFor<A extends unknown[], T>(
+    ms: number,
+    fn: (...args: A) => T,
+    ...args: A
+  ): Promise<Awaited<T>> {
+    return this.run<Awaited<T>>(
+      call(fn, args),
+      ms + this.devtools.commandTimeoutMs,
+    );
   }
 
   /**
@@ -318,17 +444,7 @@ export class Page {
     fn: (...args: A) => T,
     ...args: A
   ): Promise<Awaited<T>> {
-    const { result, exceptionDetails } = await this.send("Runtime.evaluate", {
-      expression: call(fn, args, helpers),
-      awaitPromise: true,
-      returnByValue: true,
-    });
-    if (exceptionDetails) {
-      throw new Error(
-        exceptionDetails.exception?.description ?? exceptionDetails.text,
-      );
-    }
-    return result.value as Awaited<T>;
+    return this.run<Awaited<T>>(call(fn, args, helpers));
   }
 
   /** Returns a PNG of what the page shows. */
@@ -339,8 +455,29 @@ export class Page {
     return Buffer.from(data, "base64");
   }
 
+  /**
+   * Runs an expression in the page and returns what it resolves to, giving
+   * Chrome `timeoutMs` to answer, the connection's usual time unless given.
+   */
+  private async run<T>(expression: string, timeoutMs?: number): Promise<T> {
+    const { result, exceptionDetails } = await this.send(
+      "Runtime.evaluate",
+      { expression, awaitPromise: true, returnByValue: true },
+      timeoutMs,
+    );
+    if (exceptionDetails) {
+      throw new Error(
+        exceptionDetails.exception?.description ?? exceptionDetails.text,
+      );
+    }
+    return result.value as T;
+  }
+
   private async load(method: string, params: object = {}): Promise<void> {
     const loaded = this.devtools.next("Page.loadEventFired", this.sessionId);
+    // Handled now, as where the command fails nothing awaits the load, and
+    // its time running out would be a rejection nothing heard.
+    void loaded.catch(() => undefined);
     await this.send(method, params);
     await loaded;
   }
@@ -507,40 +644,135 @@ export async function findChrome(
  */
 const LAUNCH_TIMEOUT_MS = 60_000;
 
+/** How long Chrome has to exit once told to stop, before it is killed. */
+const STOP_GRACE_MS = 5_000;
+
+/**
+ * How long a script waits, once Chrome has stopped, for the last of what it
+ * wrote to stderr, which a child of its own may hold open after it exits.
+ */
+const HEARD_OUT_MS = 1_000;
+
+/** How much of the end of what Chrome writes to stderr an error quotes, in characters. */
+const LAST_WORDS_KEPT = 2_000;
+
+/** Resolves to whether a promise settled within a time, rejecting where it rejected. */
+async function within(
+  ms: number,
+  settling: Promise<unknown>,
+): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const ranOut = new Promise<boolean>((resolve) => {
+    timer = setTimeout(() => {
+      resolve(false);
+    }, ms);
+  });
+  try {
+    return await Promise.race([settling.then(() => true), ranOut]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Holds a headless Chrome's process, and the end of what it writes to
+ * stderr for an error to quote.
+ */
+class ChromeProcess {
+  readonly process: ChildProcessByStdio<null, null, Readable>;
+  private said = "";
+  private readonly heardOut: Promise<unknown>;
+
+  constructor(process: ChildProcessByStdio<null, null, Readable>) {
+    this.process = process;
+    const { stderr } = process;
+    stderr.setEncoding("utf8");
+    stderr.on("data", (chunk: string) => {
+      this.said = (this.said + chunk).slice(-LAST_WORDS_KEPT);
+    });
+    this.heardOut = new Promise((resolve) => {
+      stderr.once("close", resolve);
+    });
+  }
+
+  /** Returns how it exited, its code or the signal that ended it, or nothing while it runs. */
+  exit(): string | undefined {
+    const { exitCode, signalCode } = this.process;
+    if (exitCode !== null) return String(exitCode);
+    return signalCode ?? undefined;
+  }
+
+  /**
+   * Returns what an error adds of what Chrome last wrote to stderr, all it
+   * wrote once it has stopped, or nothing where it wrote nothing.
+   */
+  lastWords(): string {
+    const said = this.said.trim();
+    return said === "" ? "" : ` Chrome's last words:\n${said}`;
+  }
+
+  /**
+   * Tells it to stop, where it runs, kills it where it hasn't exited once
+   * `graceMs` has passed, and resolves once it has exited and its stderr is
+   * let go of: once it has closed, or a moment has passed, as a child of
+   * Chrome's may hold it open, which would keep the script from ending.
+   */
+  async stop(graceMs: number): Promise<void> {
+    if (this.exit() === undefined) {
+      const exited = new Promise((resolve) => {
+        this.process.once("exit", resolve);
+      });
+      this.process.kill();
+      if (!(await within(graceMs, exited))) {
+        this.process.kill("SIGKILL");
+        await exited;
+      }
+    }
+    await within(HEARD_OUT_MS, this.heardOut);
+    this.process.stderr.destroy();
+  }
+}
+
 /**
  * Starts a headless Chrome on a profile and returns it with the address of
- * its DevTools endpoint.
+ * its DevTools endpoint, giving it `timeoutMs` to start, and stopping it,
+ * with `graceMs` to exit, where it doesn't.
  */
 async function launchChrome(
   chromePath: string,
   profile: string,
-): Promise<{ chrome: ChildProcess; endpoint: string }> {
-  const chrome = spawn(
-    chromePath,
-    [
-      "--headless=new",
-      "--remote-debugging-port=0",
-      `--user-data-dir=${profile}`,
-      "--no-first-run",
-      "--no-default-browser-check",
-      "--hide-scrollbars",
-      "about:blank",
-    ],
-    { stdio: "ignore" },
+  { timeoutMs, graceMs }: { timeoutMs: number; graceMs: number },
+): Promise<{ chrome: ChromeProcess; endpoint: string }> {
+  const chrome = new ChromeProcess(
+    spawn(
+      chromePath,
+      [
+        "--headless=new",
+        "--remote-debugging-port=0",
+        `--user-data-dir=${profile}`,
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--hide-scrollbars",
+        "about:blank",
+      ],
+      { stdio: ["ignore", "ignore", "pipe"] },
+    ),
   );
   // Rejects where there is no such program to run, rather than leaving its
   // error unheard.
-  await once(chrome, "spawn");
+  await once(chrome.process, "spawn");
   // Chrome writes the port it chose, and its endpoint's path, once it listens.
   const portFile = join(profile, "DevToolsActivePort");
-  const deadline = Date.now() + LAUNCH_TIMEOUT_MS;
+  const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const contents = await readFile(portFile, "utf8").catch(() => "");
     // Checked after the read, so a Chrome returned as started was running
     // once its port was read.
-    if (chrome.exitCode !== null || chrome.signalCode !== null) {
+    const exit = chrome.exit();
+    if (exit !== undefined) {
+      await chrome.stop(graceMs);
       throw new Error(
-        `Chrome exited (${chrome.exitCode ?? chrome.signalCode}) before it started.`,
+        `Chrome exited (${exit}) before it started.${chrome.lastWords()}`,
       );
     }
     const [port, path] = contents.split("\n");
@@ -549,8 +781,10 @@ async function launchChrome(
     }
     await sleep(100);
   }
-  chrome.kill();
-  throw new Error(`Chrome did not start within ${LAUNCH_TIMEOUT_MS} ms.`);
+  await chrome.stop(graceMs);
+  throw new Error(
+    `Chrome did not start within ${String(timeoutMs)} ms.${chrome.lastWords()}`,
+  );
 }
 
 /**
@@ -567,31 +801,61 @@ export interface ChromeOptions {
 }
 
 /**
+ * Says how {@link withChrome} connects to Chrome, and how long it gives
+ * Chrome to start and to stop, each its own unless a spec hands it another.
+ */
+export interface ChromeIo {
+  /** Opens a connection to Chrome's DevTools, `DevToolsConnection.open()`. */
+  readonly connect?: (
+    url: string,
+    pagesAtOnce?: number,
+  ) => Promise<DevToolsConnection>;
+  /** How long Chrome has to start, in milliseconds. */
+  readonly launchTimeoutMs?: number;
+  /** How long Chrome has to exit once told to stop, before it is killed, in milliseconds. */
+  readonly stopGraceMs?: number;
+}
+
+/**
  * Starts a headless Chrome on a throwaway profile, hands a connection to it
- * to `use`, and once `use` settles, stops Chrome and deletes the profile.
+ * to `use`, and once `use` settles, stops Chrome, killing it where it
+ * doesn't exit when told, and deletes the profile.
+ *
+ * Where Chrome stops serving `use`, as where it crashes, the error quotes
+ * the last of what Chrome wrote to stderr.
  */
 export async function withChrome<T>(
   options: ChromeOptions,
   use: (devtools: DevToolsConnection) => Promise<T>,
+  {
+    connect = (url, pagesAtOnce) => DevToolsConnection.open(url, pagesAtOnce),
+    launchTimeoutMs = LAUNCH_TIMEOUT_MS,
+    stopGraceMs = STOP_GRACE_MS,
+  }: ChromeIo = {},
 ): Promise<T> {
   const chromePath = await findChrome(options.chrome);
   const profile = await mkdtemp(join(tmpdir(), `${options.name}-capture-`));
   try {
-    const { chrome, endpoint } = await launchChrome(chromePath, profile);
-    const exited = once(chrome, "exit");
+    const { chrome, endpoint } = await launchChrome(chromePath, profile, {
+      timeoutMs: launchTimeoutMs,
+      graceMs: stopGraceMs,
+    });
     try {
-      const devtools = await DevToolsConnection.open(
-        endpoint,
-        options.pagesAtOnce,
-      );
+      const devtools = await connect(endpoint, options.pagesAtOnce);
       try {
         return await use(devtools);
       } finally {
         devtools.close();
       }
+    } catch (error) {
+      if (!(error instanceof DevToolsLostError)) throw error;
+      // Stopped first, so all it wrote is heard.
+      await chrome.stop(stopGraceMs);
+      throw new DevToolsLostError(`${error.message}${chrome.lastWords()}`, {
+        cause: error,
+      });
     } finally {
-      chrome.kill();
-      await exited;
+      await chrome.stop(stopGraceMs);
     }
   } finally {
     await rm(profile, { recursive: true, force: true, maxRetries: 10 });

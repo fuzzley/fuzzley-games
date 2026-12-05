@@ -344,7 +344,7 @@ export function settled(
   selector: string,
   timeoutMs = DRAW_TIMEOUT_MS,
 ): Promise<boolean> {
-  return page.evaluate(settle, selector, timeoutMs);
+  return page.evaluateFor(timeoutMs, settle, selector, timeoutMs);
 }
 
 /**
