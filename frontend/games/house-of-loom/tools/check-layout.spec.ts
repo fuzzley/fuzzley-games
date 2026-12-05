@@ -10,6 +10,9 @@ import {
 /** A rectangle, in CSS px from the window's top left: its left, top, width and height. */
 type Box = readonly [left: number, top: number, width: number, height: number];
 
+/** A color as RGB, each from 0 to 255. */
+type Color = readonly [red: number, green: number, blue: number];
+
 /** Describes a page as the inspection reads it, each rectangle as Chrome measures it. */
 interface Laid {
   /** The window, across and down, in CSS px. */
@@ -214,8 +217,8 @@ const CARD: HouseLaid = {
 const PLACE_NAMES = ["Parlor", "Kitchen"];
 
 /** The color the scene draws the stage's backdrop in, and the fur's, as RGB. */
-const BACKDROP = [27, 42, 74] as const;
-const FUR = [139, 85, 210] as const;
+const BACKDROP: Color = [27, 42, 74];
+const FUR: Color = [139, 85, 210];
 
 /** Looks open on the design's phone, whole in the window, its 24 looks kept running past it, which it scrolls inside itself. */
 const OPEN_CARD: CardLaid = {
@@ -319,13 +322,29 @@ function outsideRounded(
   return (x - nearestX) ** 2 + (y - nearestY) ** 2 > radius ** 2;
 }
 
+/** The pixels of each stage drawn, by what it was drawn from: most specs lay out the same stage, and drawing its 100,000 pixels or more again for each is slow. */
+const STAGES_DRAWN = new Map<string, Uint8ClampedArray>();
+
 /**
- * Has a canvas copy what the stage's canvas drew, as Chrome's does: the
+ * Returns the pixels the stage's canvas drew, as Chrome's does: the
  * backdrop over the stage, its corners rounded where the scene drew them
  * so, and the fur where the scene drew it, opaque, and nothing past the
  * stage.
+ *
+ * The array is kept for every spec that lays out the same stage: copy it
+ * before anything may write to it.
  */
-function drawStage(laid: Laid): void {
+function stagePixels(laid: Laid): Uint8ClampedArray {
+  const key = JSON.stringify([
+    laid.pixels,
+    laid.canvas,
+    laid.stage,
+    laid.rounding,
+    laid.drawnRound,
+    laid.fur,
+  ]);
+  const drawn = STAGES_DRAWN.get(key);
+  if (drawn !== undefined) return drawn;
   const [width, height] = laid.pixels;
   const scale = width / laid.canvas[2];
   const data = new Uint8ClampedArray(width * height * 4);
@@ -333,7 +352,7 @@ function drawStage(laid: Laid): void {
   /** Paints a box of the window, as the canvas lies in it, in a color, only inside the stage, its corners rounded where the scene drew them so. */
   const paint = (
     [left, top, across, down]: Box,
-    color: readonly number[],
+    [red, green, blue]: Color,
   ): void => {
     const x0 = Math.round((left - laid.canvas[0]) * scale);
     const y0 = Math.round((top - laid.canvas[1]) * scale);
@@ -350,7 +369,11 @@ function drawStage(laid: Laid): void {
         const atX = laid.canvas[0] + (x + 0.5) / scale;
         const atY = laid.canvas[1] + (y + 0.5) / scale;
         if (outsideRounded(atX, atY, laid.stage, rounding)) continue;
-        data.set([...color, 255], (y * width + x) * 4);
+        const at = (y * width + x) * 4;
+        data[at] = red;
+        data[at + 1] = green;
+        data[at + 2] = blue;
+        data[at + 3] = 255;
       }
     }
   };
@@ -358,13 +381,21 @@ function drawStage(laid: Laid): void {
     paint(laid.stage, BACKDROP);
     paint(laid.fur, FUR);
   }
+  STAGES_DRAWN.set(key, data);
+  return data;
+}
+
+/** Has a canvas copy what the stage's canvas drew, as Chrome's does. */
+function drawStage(laid: Laid): void {
+  const data = stagePixels(laid);
   const context = {
     drawImage: (): void => undefined,
-    getImageData: (): { data: Uint8ClampedArray } => ({ data }),
+    getImageData: (): { data: Uint8ClampedArray } => ({ data: data.slice() }),
   };
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
     // jsdom draws nothing on a canvas: this stands in for Chrome's 2D
-    // context, giving the pixels the stage's canvas drew.
+    // context, giving a copy of the pixels the stage's canvas drew, as
+    // Chrome's does, so the drawing kept for the next spec stays as drawn.
     context as unknown as CanvasRenderingContext2D,
   );
 }
