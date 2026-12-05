@@ -16,11 +16,25 @@ image=$1
 commit=$2
 base=http://localhost:8080
 
+# Each request gives up after 10 s, and says why, so a server that hangs
+# fails the check rather than holding the job till its time runs out.
+curl() {
+  command curl --max-time 10 --show-error "$@"
+}
+
 docker run -d --name games -p 8080:8080 -e PORT=8080 \
   -e GA_AG_MEASUREMENT_ID=G-CHECK00000 "$image" > /dev/null
-trap 'docker rm -f games > /dev/null' EXIT
-for attempt in $(seq 1 30); do
-  curl -fs -o /dev/null "$base/" && break
+# The container's logs, where a check failed or the script stopped short,
+# before the container goes.
+trap 'status=$?; [ "$status" = 0 ] || docker logs games; docker rm -f games > /dev/null' EXIT
+
+# Asked quietly, as a server still starting refuses every request.
+SECONDS=0
+until command curl -fs --max-time 5 -o /dev/null "$base/"; do
+  if [ "$SECONDS" -ge 30 ]; then
+    echo "::error::The image didn't serve $base/ within 30 s."
+    exit 1
+  fi
   sleep 1
 done
 
@@ -168,5 +182,4 @@ for slug in $(jq -r 'keys[]' frontend/site/games.json); do
     fail "version.json doesn't name the build of $slug that games.json lists: $build."
 done
 
-[ "$failed" = 0 ] || docker logs games
 exit $failed

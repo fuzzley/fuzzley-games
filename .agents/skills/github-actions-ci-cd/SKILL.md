@@ -22,7 +22,9 @@ frontend with the composite action `.github/actions/setup-frontend`, handed
 the workflow's `COREPACK_VERSION`: Node from `.node-version`, that Corepack,
 the Yarn it downloads and Yarn's package cache, each restored with
 `actions/cache`, the lockfile deduped on a Dependabot npm pull request
-(principle 6), and an immutable install in `frontend/`.
+(principle 6), and an immutable install in `frontend/`. The steps that
+download Corepack, the Yarn it fetches and the packages each try three
+times, 15 s apart (`.github/scripts/retry.sh`), as the `Dockerfile` does.
 
 1. **`changes`** — runs `.github/scripts/changes-code.sh`, which says
    whether anything but Markdown and `docs/` changed, a moved file by both
@@ -165,8 +167,13 @@ passes on `main` moves it forward again.
   `frontend/site/tsconfig.scripts.json`. A formatting failure in `yarn lint`
   is fixed by `yarn prettier`.
 - **Install failures.** Usually a stale `frontend/yarn.lock`: run
-  `yarn install` in `frontend/` and commit the lockfile.
-- **`docker` failures.** The script prints the container's logs when a check
-  fails. Reproduce with the build and run steps in `docs/operations.md`, then
+  `yarn install` in `frontend/` and commit the lockfile. A download is
+  tried three times whatever failed it, a warning between tries, so a stale
+  lockfile fails all three alike: read the first try's error. A network
+  error there (`ENETUNREACH`, `ETIMEDOUT`, `ECONNRESET`) means the registry
+  or the runner's network was down: run the job again once it is back.
+- **`docker` failures.** The script prints the container's logs whenever it
+  fails, an image that doesn't serve its home page within 30 s among them,
+  and each request gives up after 10 s. Reproduce with the build and run steps in `docs/operations.md`, then
   request the failing path with `curl -i`. The script itself needs `curl` and
   `jq`.

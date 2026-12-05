@@ -34,20 +34,26 @@ runs:
         key: corepack-${{ runner.os }}-${{ inputs.corepack-version }}-${{ steps.pins.outputs.yarn }}
 
     # GitHub doesn't hold a caller to an input it requires, and npm would
-    # install the latest Corepack for none.
+    # install the latest Corepack for none. Each step that downloads tries
+    # three times (retry.sh), as the network fails now and then.
     - name: Install Corepack
       shell: bash
       env:
         COREPACK_VERSION: ${{ inputs.corepack-version }}
       run: |
         : "${COREPACK_VERSION:?Pass corepack-version, the Corepack the Dockerfile installs.}"
-        npm install -g "corepack@$COREPACK_VERSION" && corepack enable
+        "$GITHUB_WORKSPACE/.github/scripts/retry.sh" npm install -g "corepack@$COREPACK_VERSION"
+        corepack enable
 
+    # The first call of Yarn has Corepack download it, where its cache
+    # missed.
     - name: Find Yarn's cache
       id: yarn
       shell: bash
       working-directory: frontend
-      run: echo "cache=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+      run: |
+        "$GITHUB_WORKSPACE/.github/scripts/retry.sh" yarn --version
+        echo "cache=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
 
     # The packages the lockfile names, as Yarn keeps them. Yarn never prunes
     # its global cache, so a cache restored from another lockfile would be
@@ -83,4 +89,5 @@ runs:
     - name: Install dependencies
       shell: bash
       working-directory: frontend
-      run: yarn install --immutable
+      run: |
+        "$GITHUB_WORKSPACE/.github/scripts/retry.sh" yarn install --immutable

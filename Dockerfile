@@ -19,8 +19,12 @@ WORKDIR /app/frontend
 COPY frontend/ ./
 
 # Install dependencies with Yarn 4 through Corepack, which Node 26 no longer
-# bundles, then build the games and the site.
-RUN npm install -g corepack@0.36.0 && corepack enable && yarn install --immutable
+# bundles, then build the games and the site. Each download is tried three
+# times, as the network fails now and then: Corepack, the Yarn it fetches on
+# its first call, and the packages.
+RUN retry() { for attempt in 1 2 3; do "$@" && return; [ "$attempt" = 3 ] && return 1; echo "$1 failed; trying again in 15 s." >&2; sleep 15; done; } \
+  && retry npm install -g corepack@0.36.0 && corepack enable \
+  && retry yarn --version && retry yarn install --immutable
 RUN yarn build
 
 # Stage 2: Serve the application using Nginx
