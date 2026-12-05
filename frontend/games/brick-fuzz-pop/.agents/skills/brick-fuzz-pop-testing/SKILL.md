@@ -24,8 +24,8 @@ run.
   `tools/`, but for `sim`'s folders.
 - **`sim`, in Node, never with coverage:** the replays in
   `src/rules/levels/every_level/`, the floors in
-  `src/rules/levels/every_floor/` and the benchmarks of `cast()`, `fly()`
-  and `playRound()` in `src/rules/flight/benchmarks/`.
+  `src/rules/levels/every_floor/` and the benchmarks of `cast()`, `fly()`,
+  `guideOf()` and `playRound()` in `src/rules/flight/benchmarks/`.
 - **`dom`, in jsdom:** every other spec under `src/`, the scene's and the
   shell's. A spec in a new folder outside those runs here until the config
   names its folder.
