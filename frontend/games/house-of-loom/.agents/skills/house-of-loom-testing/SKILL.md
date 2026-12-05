@@ -43,7 +43,8 @@ Then:
 - **A spec reads the design through `src/testing/design_files.ts`:** a
   file's text or JSON, a part of it between two lines (`designPart()`), an
   export of one of its modules or a call of one (`designExport()`,
-  `designCall()`), its visits, a table of `results.md` (`designTable()`),
+  `designCall()`), a function to call many times, imported once
+  (`designFunction()`), its visits, a table of `results.md` (`designTable()`),
   its seeded numbers (`designSeeded()`), its sounds' order and its colors.
   A spec that needs more of the design adds it there.
 - **Never edit a file a script writes, or one a player's game wrote.**

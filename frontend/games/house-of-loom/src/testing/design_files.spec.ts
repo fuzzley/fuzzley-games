@@ -3,6 +3,7 @@ import {
   designColors,
   designExport,
   designFiles,
+  designFunction,
   designPart,
   designSeeded,
   designSetFiles,
@@ -142,6 +143,20 @@ describe("designExport", () => {
   it("throws where the module exports nothing by that name", async () => {
     await expect(designExport("art/doll.mjs", "DIAMETER")).rejects.toThrow(
       RangeError,
+    );
+  });
+});
+
+describe("designFunction", () => {
+  it("returns a function a module of the design's exports by a name", async () => {
+    const r1 = await designFunction("art/kit.mjs", "r1");
+
+    expect(r1(12.34)).toBe(12.3);
+  });
+
+  it("throws where the module's export of that name is no function", async () => {
+    await expect(designFunction("art/doll.mjs", "RADIUS")).rejects.toThrow(
+      TypeError,
     );
   });
 });

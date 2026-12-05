@@ -1,7 +1,7 @@
 import { isListOf, isRecord, listOf } from "@fz/core/json";
 import { createRandom } from "@fz/core/random";
 import { isOneOf, itemAt } from "@fz/core/records";
-import { designCall, designExport } from "../../testing/design_files";
+import { designExport, designFunction } from "../../testing/design_files";
 import { lookOf } from "../../testing/looks";
 import { WORN_SLOTS } from "../catalog/slots";
 import { START } from "../catalog/start";
@@ -18,6 +18,17 @@ interface DesignRequest {
   readonly arrives: Readonly<Record<string, unknown>>;
   readonly keeps: readonly Kept[];
   readonly gift: WardrobeId;
+}
+
+/** Describes the design's Surprise me as the specs roll it, each part resolved once for every roll: its requests, what it owns as one arrives, and the look it rolls. */
+interface DesignSurprise {
+  readonly requests: readonly DesignRequest[];
+  readonly wardrobeAt: (number: number) => unknown;
+  readonly randomLook: (
+    request: unknown,
+    wardrobe: unknown,
+    random: () => number,
+  ) => unknown;
 }
 
 /** Describes numbers handed out as a random's, in turn, and how many are left. */
@@ -113,30 +124,32 @@ function gameLook(look: unknown): Look {
  * game writes it, by a seed, from what the design owns as the request
  * numbered arrives, or as every gift is given for one past the last.
  */
-async function designRoll(
+function designRoll(
+  { wardrobeAt, randomLook }: DesignSurprise,
   request: { readonly arrives: unknown; readonly keeps?: readonly Kept[] },
   number: number,
   seed: number,
-): Promise<Look> {
-  const wardrobe = await designCall("sketch/solve.mjs", "wardrobeAt", number);
-  return gameLook(
-    await designCall(
-      "sketch/solve.mjs",
-      "randomLook",
-      request,
-      wardrobe,
-      createRandom(seed),
-    ),
-  );
+): Look {
+  return gameLook(randomLook(request, wardrobeAt(number), createRandom(seed)));
 }
 
 describe("surpriseLook", () => {
-  it("rolls each request's look as the design's Surprise me does, draw for draw, what it keeps and all, from what is owned as it arrives", async () => {
-    const requests = await designRequests();
-    const design = await Promise.all(
-      requests.flatMap((request) =>
-        SEEDS.map((seed) => designRoll(request, request.number, seed)),
-      ),
+  // These specs roll the design's Surprise me 5,400 times, each of which
+  // would import sketch/solve.mjs twice.
+  let design: DesignSurprise;
+
+  beforeAll(async () => {
+    design = {
+      requests: await designRequests(),
+      wardrobeAt: await designFunction("sketch/solve.mjs", "wardrobeAt"),
+      randomLook: await designFunction("sketch/solve.mjs", "randomLook"),
+    };
+  });
+
+  it("rolls each request's look as the design's Surprise me does, draw for draw, what it keeps and all, from what is owned as it arrives", () => {
+    const { requests } = design;
+    const designed = requests.flatMap((request) =>
+      SEEDS.map((seed) => designRoll(design, request, request.number, seed)),
     );
 
     const rolled = requests.flatMap((request) =>
@@ -151,7 +164,7 @@ describe("surpriseLook", () => {
       ),
     );
 
-    expect(rolled).toStrictEqual(design);
+    expect(rolled).toStrictEqual(designed);
   });
 
   it.each([
@@ -164,12 +177,12 @@ describe("surpriseLook", () => {
     { keeps: KEPT },
   ] as const)(
     "rolls each request's look as the design's Surprise me does, draw for draw, keeping $keeps",
-    async ({ keeps }) => {
-      const requests = await designRequests();
+    ({ keeps }) => {
+      const { requests } = design;
       const seeds = SEEDS.slice(0, 10);
-      const design = await Promise.all(
-        requests.flatMap(({ number, arrives }) =>
-          seeds.map((seed) => designRoll({ arrives, keeps }, number, seed)),
+      const designed = requests.flatMap(({ number, arrives }) =>
+        seeds.map((seed) =>
+          designRoll(design, { arrives, keeps }, number, seed),
         ),
       );
 
@@ -185,18 +198,16 @@ describe("surpriseLook", () => {
         ),
       );
 
-      expect(rolled).toStrictEqual(design);
+      expect(rolled).toStrictEqual(designed);
     },
   );
 
-  it("rolls the look in play as the design's Surprise me does, draw for draw, where no request is in play, from every gift owned", async () => {
-    const requests = await designRequests();
+  it("rolls the look in play as the design's Surprise me does, draw for draw, where no request is in play, from every gift owned", () => {
+    const { requests } = design;
     const seeds = SEEDS.slice(0, 20);
     const everything = requests.length + 1;
-    const design = await Promise.all(
-      requests.flatMap(({ arrives }) =>
-        seeds.map((seed) => designRoll({ arrives }, everything, seed)),
-      ),
+    const designed = requests.flatMap(({ arrives }) =>
+      seeds.map((seed) => designRoll(design, { arrives }, everything, seed)),
     );
 
     const rolled = requests.flatMap(({ arrives }) =>
@@ -211,7 +222,7 @@ describe("surpriseLook", () => {
       ),
     );
 
-    expect(rolled).toStrictEqual(design);
+    expect(rolled).toStrictEqual(designed);
   });
 
   it("rolls the fur from what is owned: a cut, a dye, a pattern owned from the half up, a second dye and a charge", () => {

@@ -159,24 +159,40 @@ export async function designExport(
 }
 
 /**
- * Returns what a function a module of the design's exports returns, called with
- * some arguments, by the module's path under docs/archive/fuzz-dress-up/ and
- * the function's name: SVG text, from a drawing of the design's.
+ * Returns a function a module of the design's exports, by the module's path
+ * under docs/archive/fuzz-dress-up/ and the function's name, for a spec that
+ * calls it thousands of times to import it once.
  *
- * @throws {TypeError} Where the module exports no function by that name.
+ * @throws {RangeError} Where the module exports nothing by that name.
+ * @throws {TypeError} Where what it exports by that name is no function.
  */
-export async function designCall(
+export async function designFunction(
   path: string,
   name: string,
-  ...args: readonly unknown[]
-): Promise<unknown> {
+): Promise<(...args: unknown[]) => unknown> {
   const exported = await designExport(path, name);
   if (!isFunction(exported)) {
     throw new TypeError(
       `docs/archive/fuzz-dress-up/${path}'s ${name} is no function.`,
     );
   }
-  return exported(...args);
+  return exported;
+}
+
+/**
+ * Returns what a function a module of the design's exports returns, called with
+ * some arguments, by the module's path under docs/archive/fuzz-dress-up/ and
+ * the function's name.
+ *
+ * @throws {RangeError} Where the module exports nothing by that name.
+ * @throws {TypeError} Where what it exports by that name is no function.
+ */
+export async function designCall(
+  path: string,
+  name: string,
+  ...args: readonly unknown[]
+): Promise<unknown> {
+  return (await designFunction(path, name))(...args);
 }
 
 /** Returns whether a value is a function, which a spec may call with anything. */
