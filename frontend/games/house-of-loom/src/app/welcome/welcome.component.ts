@@ -58,7 +58,7 @@ const LOOKING_AT = {
 const BLINK = { everyMs: 4000, forMs: 160 } as const;
 
 /** How long Liana beams at a choice made before it is played and the welcome closes, in milliseconds. */
-const BEAM_MS = 320;
+export const BEAM_MS = 320;
 
 /**
  * Shows Liana's welcome while the game waits on it, as every page loads,

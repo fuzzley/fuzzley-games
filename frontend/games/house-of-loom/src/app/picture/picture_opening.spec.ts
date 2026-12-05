@@ -5,14 +5,13 @@ import { paintRoles } from "@fz/style/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { type HeldLoad, OFFLINE, heldLoad } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
-import { userEvent } from "@testing-library/user-event";
 import { gameBegun } from "../../rules/game/act";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import { lookWords } from "../../rules/look/look_words";
-import { CHUNK_WAIT } from "../../testing/chunk_wait";
 import { lookOf } from "../../testing/looks";
-import { painted } from "../../testing/painted";
+import { printRisen } from "../../testing/painted";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
+import { player, stopTime } from "../../testing/still_clock";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { FEEL } from "../../view/moment/feel";
 import { GameService } from "../play/game.service";
@@ -48,13 +47,14 @@ interface RenderedPage {
   readonly settle: () => Promise<void>;
 }
 
-/** Renders the page over a game in the dressing room, the fuzzball in a beanie, the view's parts arrived, on a page painted in a dark palette. */
+/** Renders the page over a game in the dressing room, the fuzzball in a beanie, the view's parts arrived, on a page painted in a dark palette, and has the game's clock and timers stand still from then on, until the spec moves them on. */
 async function renderPage(): Promise<RenderedPage> {
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
   const { fixture } = await render(PicturePageComponent);
   const game = TestBed.inject(GameService);
   game.takeUp({ ...gameBegun(NEW_HOUSE), look: BEANIE });
   await TestBed.inject(ViewKitService).arrived;
+  stopTime();
   return { game, settle: () => fixture.whenStable() };
 }
 
@@ -67,10 +67,10 @@ async function renderHeld(): Promise<RenderedPage & { load: HeldLoad }> {
   return { ...(await renderPage()), load };
 }
 
-/** Takes a picture, as Picture does, and lets the page settle. */
+/** Takes a picture, as Picture does, and lets its print rise. */
 async function takePicture({ game, settle }: RenderedPage): Promise<void> {
   game.play({ kind: "picture" });
-  await settle();
+  await printRisen(settle);
 }
 
 /** Takes a picture, as Picture does, while Your picture's chunk is held, which the page waits on to settle. */
@@ -83,8 +83,8 @@ function takeHeldPicture({ game }: RenderedPage): void {
 async function renderLoaded(): Promise<RenderedPage> {
   const page = await renderPage();
   await takePicture(page);
-  await userEvent.click(
-    within(await shownPicture()).getByRole("button", { name: "Close" }),
+  await player().click(
+    within(shownPicture()).getByRole("button", { name: "Close" }),
   );
   await page.settle();
   return page;
@@ -101,12 +101,9 @@ function pictureDialogs(): HTMLElement[] {
     .filter((dialog) => dialog.getAttribute("aria-label") === "Your picture");
 }
 
-/** Waits for Your picture to show, and returns it. */
-async function shownPicture(): Promise<HTMLElement> {
-  return vi.waitFor(
-    () => screen.getByRole("dialog", { name: "Your picture" }),
-    CHUNK_WAIT,
-  );
+/** Returns Your picture where it shows. */
+function shownPicture(): HTMLElement {
+  return screen.getByRole("dialog", { name: "Your picture" });
 }
 
 describe("pictureOpening", () => {
@@ -130,51 +127,38 @@ describe("pictureOpening", () => {
 
     await takePicture(page);
 
-    expect(within(await shownPicture()).getByRole("img")).toHaveAccessibleName(
+    expect(within(shownPicture()).getByRole("img")).toHaveAccessibleName(
       lookWords(BEANIE),
     );
   });
 
   it("shows the stage as it stood as the picture was taken, though it changes as Your picture loads", async () => {
-    const { game } = await renderPage();
-    game.play({ kind: "picture" });
+    const page = await renderPage();
+    page.game.play({ kind: "picture" });
     TestBed.tick();
 
-    game.takeUp({ ...gameBegun(NEW_HOUSE), look: SPECS });
+    page.game.takeUp({ ...gameBegun(NEW_HOUSE), look: SPECS });
+    await printRisen(page.settle);
 
-    expect(within(await shownPicture()).getByRole("img")).toHaveAccessibleName(
+    expect(within(shownPicture()).getByRole("img")).toHaveAccessibleName(
       lookWords(BEANIE),
     );
   });
 
   it("shows Your picture no sooner than its moment sounds the print", async () => {
     const page = await renderLoaded();
-    vi.useFakeTimers();
-    onTestFinished(() => {
-      vi.useRealTimers();
-    });
 
     page.game.play({ kind: "picture" });
-    TestBed.tick();
-    await painted();
-    await vi.advanceTimersByTimeAsync(FEEL.flashMs - 1);
-    TestBed.tick();
+    await printRisen(page.settle, FEEL.flashMs - 1);
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("shows Your picture as its moment sounds the print", async () => {
     const page = await renderLoaded();
-    vi.useFakeTimers();
-    onTestFinished(() => {
-      vi.useRealTimers();
-    });
 
     page.game.play({ kind: "picture" });
-    TestBed.tick();
-    await painted();
-    await vi.advanceTimersByTimeAsync(FEEL.flashMs);
-    TestBed.tick();
+    await printRisen(page.settle, FEEL.flashMs);
 
     expect(
       screen.getByRole("dialog", { name: "Your picture" }),
@@ -197,15 +181,19 @@ describe("pictureOpening", () => {
       ],
     });
     paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
-    await render(PicturePageComponent);
+    const { fixture } = await render(PicturePageComponent);
+    stopTime();
     const game = TestBed.inject(GameService);
     game.takeUp({ ...gameBegun(NEW_HOUSE), look: BEANIE });
     game.play({ kind: "picture" });
     TestBed.tick();
 
     arrive();
+    // Taken before the view's parts arrived, it plays no moment, so its
+    // print rises at once.
+    await printRisen(() => fixture.whenStable(), 0);
 
-    expect(within(await shownPicture()).getByRole("img")).toHaveAccessibleName(
+    expect(within(shownPicture()).getByRole("img")).toHaveAccessibleName(
       lookWords(BEANIE),
     );
   });
@@ -216,7 +204,7 @@ describe("pictureOpening", () => {
 
     await takePicture(page);
 
-    expect(within(await shownPicture()).getByRole("img")).toHaveAccessibleName(
+    expect(within(shownPicture()).getByRole("img")).toHaveAccessibleName(
       lookWords(SPECS),
     );
   });
@@ -227,9 +215,9 @@ describe("pictureOpening", () => {
       takeHeldPicture(page);
 
       page.load.arrive();
-      await page.settle();
+      await printRisen(page.settle);
 
-      expect(await shownPicture()).toBeVisible();
+      expect(shownPicture()).toBeVisible();
     });
 
     it("says in the page's live region that it couldn't be loaded, as the app's error handler is told why", async () => {
@@ -260,9 +248,9 @@ describe("pictureOpening", () => {
 
       takeHeldPicture(page);
       page.load.arrive();
-      await page.settle();
+      await printRisen(page.settle);
 
-      expect(await shownPicture()).toBeVisible();
+      expect(shownPicture()).toBeVisible();
     });
   });
 });

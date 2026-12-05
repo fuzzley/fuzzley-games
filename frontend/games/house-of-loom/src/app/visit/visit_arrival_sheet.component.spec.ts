@@ -3,7 +3,7 @@ import { NOW } from "@fz/game-ui/stopwatch";
 import { paintRoles } from "@fz/style/testing";
 import { installFakeViewport } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
-import { userEvent } from "@testing-library/user-event";
+import type { UserEvent } from "@testing-library/user-event";
 import { gameBegun } from "../../rules/game/act";
 import type { Game, Progress } from "../../rules/game/game";
 import { NEW_HOUSE } from "../../rules/house/new_house";
@@ -14,6 +14,7 @@ import { type VisitKey, keyOf } from "../../rules/visits/visit";
 import { NO_PROGRESS } from "../../rules/visits/progress";
 import { visitEntry } from "../../rules/visits/visits";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
+import { player, stopTime } from "../../testing/still_clock";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../play/settings.service";
@@ -56,7 +57,7 @@ async function renderSheets(
     ...game,
   });
   if (kit === "arrived") await TestBed.inject(ViewKitService).arrived;
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  stopTime();
   return { game: service };
 }
 
@@ -93,10 +94,6 @@ function arrival(name: string): HTMLElement | null {
 function shownArrival(name: string): HTMLElement {
   return screen.getByRole("dialog", { name });
 }
-
-afterEach(() => {
-  vi.useRealTimers();
-});
 
 describe("VisitArrivalSheetComponent, as a visit arrives", () => {
   it("shows no sheet before a visit arrives", async () => {
@@ -201,16 +198,16 @@ describe("VisitArrivalSheetComponent, as a visit arrives", () => {
   it.each([
     [
       "Start",
-      () => userEvent.click(screen.getByRole("button", { name: "Start" })),
+      (user: UserEvent) =>
+        user.click(screen.getByRole("button", { name: "Start" })),
     ],
-    ["Esc", () => userEvent.keyboard("{Escape}")],
+    ["Esc", (user: UserEvent) => user.keyboard("{Escape}")],
   ])("puts the sheet away at %s", async (_, press) => {
     const { game } = await renderSheets();
     begin(game, "request:first-customer");
     pass(risesMs(game));
-    vi.useRealTimers();
 
-    await press();
+    await press(player());
     TestBed.tick();
 
     expect(arrival("First customer")).not.toBeInTheDocument();

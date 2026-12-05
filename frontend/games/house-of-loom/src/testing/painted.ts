@@ -1,6 +1,9 @@
 // A picture taken, painted for a spec: the setup's canvas hands it over on a
 // task of the page's own timer, as a browser's does, which a spec's fake
-// timers leave running.
+// timers leave running. `painted()` waits for it, and `printRisen()` waits
+// for it and then moves a still clock on until its print rises.
+
+import { FEEL } from "../view/moment/feel";
 
 /**
  * The page's own timer, taken as the setup loads, before a spec can fake
@@ -29,4 +32,20 @@ function nextTask(): Promise<void> {
 export async function painted(): Promise<void> {
   await nextTask();
   await nextTask();
+}
+
+/**
+ * Lets the page settle, Your picture's chunk fetched where it is wanted,
+ * then a picture just taken be painted and the spec's still clock pass on
+ * until its print rises, as its moment's flash is over unless the spec
+ * says when, and the page settle again.
+ */
+export async function printRisen(
+  settle: () => Promise<void>,
+  afterMs: number = FEEL.flashMs,
+): Promise<void> {
+  await settle();
+  await painted();
+  await vi.advanceTimersByTimeAsync(afterMs);
+  await settle();
 }

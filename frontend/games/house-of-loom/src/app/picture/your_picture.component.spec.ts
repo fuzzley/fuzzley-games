@@ -1,22 +1,23 @@
 import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
+import { NOW } from "@fz/game-ui/stopwatch";
 import { collectErrors } from "@fz/phaser/testing";
 import { paintRoles } from "@fz/style/testing";
 import { AnnouncerComponent, AnnouncerService } from "@fz/ui/announcer";
 import { PICTURE_HANDOFF, type PictureHandoff } from "@fz/ui/picture";
 import { render, screen, within } from "@testing-library/angular";
-import { userEvent } from "@testing-library/user-event";
 import { decorWords } from "../../rules/house/decor_words";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import type { Look } from "../../rules/look/look";
 import { lookWords } from "../../rules/look/look_words";
-import { CHUNK_WAIT } from "../../testing/chunk_wait";
 import { lookOf } from "../../testing/looks";
-import { painted } from "../../testing/painted";
+import { printRisen } from "../../testing/painted";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
+import { player, stopTime } from "../../testing/still_clock";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { FEEL } from "../../view/moment/feel";
 import type { OnStage } from "../../view/stage/stage_view";
+import { HouseArtService } from "../pictures/house_art.service";
 import { ViewKitService } from "../play/view_kit.service";
 import { LOAD_HOUSE_ART } from "../tokens";
 import type { TakenPicture } from "./picture_opening";
@@ -124,26 +125,20 @@ async function renderPage(handoff = new FakeHandoff()): Promise<RenderedPage> {
 /** How long after a picture is taken its print rises, as its moment's flash is over. */
 const PRINT_AFTER_MS = FEEL.flashMs;
 
-/** Takes a picture of a look on the stage, or of what else stands on it, now, its print rising as the flash is over. */
+/** Takes a picture of a look on the stage, or of what else stands on it, now on the game's clock, its print rising as the flash is over. */
 function take(page: PicturePageComponent, on: Look | OnStage = BEACH): void {
   page.taken.set({
     on: "kind" in on ? on : { kind: "look", look: on, house: NEW_HOUSE },
-    printsAtMs: Date.now() + PRINT_AFTER_MS,
+    printsAtMs: TestBed.inject(NOW)() + PRINT_AFTER_MS,
   });
 }
 
-/** Renders the page with time standing still, takes a picture of a look, lets it be painted, and lets the time pass until its print rises. */
+/** Renders the page with time standing still, takes a picture of a look, and lets it be painted and its print rise. */
 async function renderShown(handoff?: FakeHandoff): Promise<RenderedPage> {
   const rendered = await renderPage(handoff);
-  vi.useFakeTimers();
-  onTestFinished(() => {
-    vi.useRealTimers();
-  });
+  stopTime();
   take(rendered.page);
-  TestBed.tick();
-  await painted();
-  await vi.advanceTimersByTimeAsync(PRINT_AFTER_MS);
-  TestBed.tick();
+  await printRisen(rendered.settle, PRINT_AFTER_MS);
   return rendered;
 }
 
@@ -160,35 +155,23 @@ describe("YourPictureComponent", () => {
   });
 
   it("waits for its print to rise", async () => {
-    const { page } = await renderPage();
-    vi.useFakeTimers();
-    onTestFinished(() => {
-      vi.useRealTimers();
-    });
+    const { page, settle } = await renderPage();
+    stopTime();
 
     take(page);
-    TestBed.tick();
-    await painted();
-    await vi.advanceTimersByTimeAsync(PRINT_AFTER_MS - 1);
-    TestBed.tick();
+    await printRisen(settle, PRINT_AFTER_MS - 1);
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("shows nothing of a picture put away while it is painted", async () => {
-    const { page } = await renderPage();
-    vi.useFakeTimers();
-    onTestFinished(() => {
-      vi.useRealTimers();
-    });
+    const { page, settle } = await renderPage();
+    stopTime();
     take(page);
     TestBed.tick();
 
     page.taken.set(null);
-    TestBed.tick();
-    await painted();
-    await vi.advanceTimersByTimeAsync(PRINT_AFTER_MS);
-    TestBed.tick();
+    await printRisen(settle, PRINT_AFTER_MS);
 
     expect([screen.queryByRole("dialog"), page.closes]).toEqual([null, 0]);
   });
@@ -211,9 +194,8 @@ describe("YourPictureComponent", () => {
 
   it("saves the picture, painted 600 by 600, as the game's file", async () => {
     const { handoff } = await renderShown();
-    vi.useRealTimers();
 
-    await userEvent.click(
+    await player().click(
       within(card()).getByRole("button", { name: "Save picture" }),
     );
 
@@ -254,37 +236,36 @@ describe("YourPictureComponent", () => {
 
   it("asks to close at Close", async () => {
     const { page } = await renderShown();
-    vi.useRealTimers();
 
-    await userEvent.click(
-      within(card()).getByRole("button", { name: "Close" }),
-    );
+    await player().click(within(card()).getByRole("button", { name: "Close" }));
 
     expect([page.closes, screen.queryByRole("dialog")]).toEqual([1, null]);
   });
 
   it("shows a look in a room once the house's drawings arrive", async () => {
     const { page, settle } = await renderPage();
-
+    stopTime();
     take(page, IN_THE_PARLOR);
-    await settle();
+    TestBed.tick();
 
-    await vi.waitFor(() => {
-      expect(card()).toBeVisible();
-    }, CHUNK_WAIT);
+    await TestBed.inject(HouseArtService).drawings();
+    await printRisen(settle, PRINT_AFTER_MS);
+
+    expect(card()).toBeVisible();
   });
 
   it("shows a room being decorated, the fuzzball standing in it, its alt the room and then the look", async () => {
     const { page, settle } = await renderPage();
-
+    stopTime();
     take(page, DECORATING);
-    await settle();
+    TestBed.tick();
 
-    await vi.waitFor(() => {
-      expect(within(card()).getByRole("img")).toHaveAccessibleName(
-        `${decorWords("parlor", NEW_HOUSE.parlor)} ${lookWords(BEACH)}`,
-      );
-    }, CHUNK_WAIT);
+    await TestBed.inject(HouseArtService).drawings();
+    await printRisen(settle, PRINT_AFTER_MS);
+
+    expect(within(card()).getByRole("img")).toHaveAccessibleName(
+      `${decorWords("parlor", NEW_HOUSE.parlor)} ${lookWords(BEACH)}`,
+    );
   });
 
   it("says it couldn't make the picture where the house's drawings can't be loaded, and asks to close", async () => {

@@ -11,6 +11,7 @@ import { NEW_HOUSE } from "../../rules/house/new_house";
 import { LIANA_SAYS } from "../../rules/visits/liana_says";
 import { CHUNK_WAIT } from "../../testing/chunk_wait";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
+import { player, stopTime } from "../../testing/still_clock";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { LOAD_HOUSE_CARD } from "../house/load_house_card";
 import { HouseArtService } from "../pictures/house_art.service";
@@ -20,7 +21,7 @@ import type { ViewKit } from "../play/view_kit";
 import { ViewKitService } from "../play/view_kit.service";
 import { LOAD_HOUSE_ART } from "../tokens";
 import { LOAD_VISIT_CARDS } from "../visit/load_visit_cards";
-import { WELCOME_WORDS, WelcomeComponent } from "./welcome.component";
+import { BEAM_MS, WELCOME_WORDS, WelcomeComponent } from "./welcome.component";
 
 /** Describes the welcome rendered, and what a spec does with it. */
 interface RenderedWelcome {
@@ -60,6 +61,12 @@ function lianasPicture(): string | null {
 /** Returns the picture on a choice, or null where it shows none. */
 function pictureOn(button: HTMLElement): string | null {
   return button.querySelector("img")?.getAttribute("src") ?? null;
+}
+
+/** Lets Liana's beam at a choice made pass, and the page answer it. */
+function beamed(): void {
+  vi.advanceTimersByTime(BEAM_MS);
+  TestBed.tick();
 }
 
 /** Returns Liana at her welcome in the page's mode, each face as an image's address. */
@@ -108,23 +115,28 @@ describe("WelcomeComponent", () => {
 
   it("begins the first request at Grant wishes, Liana beaming first", async () => {
     const { game, kit } = await renderWelcome();
+    stopTime();
+    const user = player();
 
-    await userEvent.click(choice("Grant wishes"));
+    await user.click(choice("Grant wishes"));
+    const beaming = lianasPicture();
+    beamed();
 
-    expect(lianasPicture()).toBe(lianaFaces(kit).glad);
-    await vi.waitFor(() => {
-      expect(game.game().visit?.visit).toBe("request:first-customer");
-    });
+    expect([beaming, game.game().visit?.visit]).toEqual([
+      lianaFaces(kit).glad,
+      "request:first-customer",
+    ]);
   });
 
   it("opens the house card at Just play", async () => {
     const { game } = await renderWelcome();
+    stopTime();
+    const user = player();
 
-    await userEvent.click(choice("Just play"));
+    await user.click(choice("Just play"));
+    beamed();
 
-    await vi.waitFor(() => {
-      expect(game.game().place.kind).toBe("houseCard");
-    });
+    expect(game.game().place.kind).toBe("houseCard");
   });
 
   it("sounds the button's press as a choice is taken", async () => {
@@ -138,14 +150,13 @@ describe("WelcomeComponent", () => {
   });
 
   it("plays the first choice taken alone, however many are pressed", async () => {
-    const { game, settle } = await renderWelcome();
+    const { game } = await renderWelcome();
+    stopTime();
+    const user = player();
 
-    await userEvent.click(choice("Grant wishes"));
-    await userEvent.click(choice("Just play"));
-    await vi.waitFor(() => {
-      expect(game.game().welcomed).toBe(true);
-    });
-    await settle();
+    await user.click(choice("Grant wishes"));
+    await user.click(choice("Just play"));
+    beamed();
 
     expect([game.game().place.kind, game.game().visit?.visit]).toEqual([
       "dressingRoom",
@@ -270,13 +281,14 @@ describe("WelcomeComponent", () => {
 
   it("plays the choice made all the same at Esc while Liana beams at it", async () => {
     const { game } = await renderWelcome();
-    await userEvent.click(choice("Just play"));
+    stopTime();
+    const user = player();
+    await user.click(choice("Just play"));
 
-    await userEvent.keyboard("{Escape}");
+    await user.keyboard("{Escape}");
+    beamed();
 
-    await vi.waitFor(() => {
-      expect(game.game().place.kind).toBe("houseCard");
-    });
+    expect(game.game().place.kind).toBe("houseCard");
   });
 
   it("shows Just play's picture only once the house's drawings have arrived", async () => {

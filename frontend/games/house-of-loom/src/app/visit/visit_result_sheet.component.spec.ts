@@ -3,7 +3,6 @@ import { NOW } from "@fz/game-ui/stopwatch";
 import { cssHex } from "@fz/phaser/color";
 import { paintRoles } from "@fz/style/testing";
 import { render, screen, within } from "@testing-library/angular";
-import { userEvent } from "@testing-library/user-event";
 import { gameBegun } from "../../rules/game/act";
 import type { Game, Progress } from "../../rules/game/game";
 import type { RoomThingId } from "../../rules/catalog/room_things";
@@ -18,6 +17,7 @@ import { GUESTS } from "../../rules/visits/guests";
 import { NO_PROGRESS } from "../../rules/visits/progress";
 import { CHUNK_WAIT } from "../../testing/chunk_wait";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
+import { player, stopTime } from "../../testing/still_clock";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import type { CardShown } from "../../view/moment/moment";
 import { GameService } from "../play/game.service";
@@ -70,7 +70,7 @@ async function renderResult(
     ...game,
   });
   if (kit === "arrived") await TestBed.inject(ViewKitService).arrived;
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  stopTime();
   TestBed.tick();
   return { game: service, host: fixture.nativeElement as HTMLElement };
 }
@@ -131,16 +131,11 @@ async function oneStar(): Promise<GameService> {
   return game;
 }
 
-/** Presses one of the result's buttons, by its name, in real time, as user-event waits on it, and lets the page answer. */
+/** Presses one of the result's buttons, by its name, and lets the page answer. */
 async function press(name: string): Promise<void> {
-  vi.useRealTimers();
-  await userEvent.click(within(shownResult()).getByRole("button", { name }));
+  await player().click(within(shownResult()).getByRole("button", { name }));
   TestBed.tick();
 }
-
-afterEach(() => {
-  vi.useRealTimers();
-});
 
 describe("VisitResultSheetComponent", () => {
   it("shows no result before Done's moment has the card rise", async () => {
@@ -319,9 +314,7 @@ describe("VisitResultSheetComponent", () => {
   it("puts the result away at Esc, the request still in play", async () => {
     const game = await oneStar();
 
-    vi.useRealTimers();
-
-    await userEvent.keyboard("{Escape}");
+    await player().keyboard("{Escape}");
     TestBed.tick();
 
     expect(result()).not.toBeInTheDocument();

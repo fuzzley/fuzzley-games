@@ -31,7 +31,9 @@ import { lookWords } from "../rules/look/look_words";
 import { LIANA_SAYS } from "../rules/visits/liana_says";
 import { lookOf } from "../testing/looks";
 import { layShelvesOut } from "../testing/shelves_laid";
+import { printRisen } from "../testing/painted";
 import { MIDNIGHT_ROLES } from "../testing/stage_roles";
+import { player, stopTime } from "../testing/still_clock";
 import { WELCOME_CLOSED } from "../testing/welcomed";
 import { STAGE_ROLES } from "../view/colors/palette";
 import { LOAD_LOOKS } from "./album/load_looks";
@@ -44,6 +46,7 @@ import { HouseCardComponent } from "./house/house_card.component";
 import { LOAD_HOUSE_CARD } from "./house/load_house_card";
 import { LOAD_YOUR_PICTURE } from "./picture/load_your_picture";
 import { YourPictureComponent } from "./picture/your_picture.component";
+import { HouseArtService } from "./pictures/house_art.service";
 import { GameService } from "./play/game.service";
 import { SavedGameService } from "./play/saved_game.service";
 import { SettingsService } from "./play/settings.service";
@@ -454,40 +457,42 @@ describe("AppComponent", () => {
       { provide: LOAD_LOOKS, useValue: looks.load },
       { provide: LOAD_YOUR_PICTURE, useValue: picture.load },
     );
+    stopTime();
     fireEvent.click(screen.getByRole("button", { name: "Looks" }));
 
     fireEvent.click(screen.getByRole("button", { name: "Picture" }));
     TestBed.tick();
     looks.arrive();
     picture.arrive();
-    await settle();
+    await printRisen(settle);
 
     expect([
       screen.queryByRole("dialog", { name: "Looks" }),
-      await screen.findByRole("dialog", { name: "Your picture" }),
+      screen.getByRole("dialog", { name: "Your picture" }),
     ]).toEqual([null, expect.any(HTMLElement)]);
   });
 
   it("shows Your picture at the panel's Picture, once its flash is over", async () => {
     const { settle } = await renderApp();
+    stopTime();
 
-    await userEvent.click(screen.getByRole("button", { name: "Picture" }));
-    await settle();
+    await player().click(screen.getByRole("button", { name: "Picture" }));
+    await printRisen(settle);
 
-    expect(
-      await screen.findByRole("dialog", { name: "Your picture" }),
-    ).toBeVisible();
+    expect(screen.getByRole("dialog", { name: "Your picture" })).toBeVisible();
   });
 
   it("shows Your picture of the room at Picture in it, the fuzzball standing in it", async () => {
     const { settle } = await renderApp();
     const { game } = TestBed.inject(GameService);
     await intoParlor(settle);
+    stopTime();
 
-    await userEvent.click(screen.getByRole("button", { name: "Picture" }));
-    await settle();
+    await player().click(screen.getByRole("button", { name: "Picture" }));
+    await TestBed.inject(HouseArtService).drawings();
+    await printRisen(settle);
 
-    const picture = await screen.findByRole("dialog", { name: "Your picture" });
+    const picture = screen.getByRole("dialog", { name: "Your picture" });
     expect(within(picture).getByRole("img")).toHaveAccessibleName(
       `${decorWords("parlor", game().house.parlor)} ${lookWords(game().look)}`,
     );
