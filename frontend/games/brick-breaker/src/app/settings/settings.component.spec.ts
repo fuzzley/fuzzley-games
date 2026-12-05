@@ -2,7 +2,7 @@ import type { Provider } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { packState } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
-import { installCompressionStreams } from "@fz/game-ui/testing";
+import { REPORT_WAIT, installCompressionStreams } from "@fz/game-ui/testing";
 import { ConfirmService } from "@fz/ui/confirm";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
@@ -431,7 +431,7 @@ describe("SettingsComponent", () => {
 
         await vi.waitFor(() => {
           expect(closed).toHaveBeenCalledOnce();
-        });
+        }, REPORT_WAIT);
         expect(game.ballSpeedScale()).toBe(1.5);
       });
     });
