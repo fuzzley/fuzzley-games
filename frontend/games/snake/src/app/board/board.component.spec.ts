@@ -314,7 +314,7 @@ describe("BoardComponent", () => {
 
     describe("on a slow connection", () => {
       beforeEach(() => {
-        vi.useFakeTimers({ shouldAdvanceTime: true });
+        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       });
 
       afterEach(() => {

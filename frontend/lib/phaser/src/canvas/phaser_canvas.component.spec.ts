@@ -95,7 +95,7 @@ async function renderCanvas(label?: string): Promise<RenderedCanvas> {
 }
 
 beforeEach(() => {
-  vi.useFakeTimers({ shouldAdvanceTime: true });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 });
 
 afterEach(() => {
