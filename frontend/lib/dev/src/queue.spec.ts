@@ -365,13 +365,23 @@ describe("waitForTurn", () => {
     await writeFile(ahead, "");
     const heard: number[] = [];
 
-    const leave = await waitForTurn(top, (count) => {
-      heard.push(count);
-      rmSync(ahead);
-    });
+    const leave = await waitForTurn(
+      top,
+      (count) => {
+        heard.push(count);
+      },
+      // A wait lets the run ahead leave, rather than taking a second, and a
+      // second wait fails, finding it gone.
+      {
+        sleep: () => {
+          rmSync(ahead);
+          return Promise.resolve();
+        },
+      },
+    );
     leave();
 
-    expect(heard).toEqual([1]);
+    expect([heard, await readdir(queue)]).toEqual([[1], []]);
   });
 });
 

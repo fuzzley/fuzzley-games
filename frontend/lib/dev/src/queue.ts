@@ -19,9 +19,9 @@ import { setTimeout as sleepFor } from "node:timers/promises";
 import { promisify } from "node:util";
 
 /**
- * Says how `waitInQueue()` reads the time, waits and keeps marking its
- * place, and what hears it wait, each its own unless a spec hands it
- * another.
+ * Says how `waitInQueue()` and `waitForTurn()` read the time, wait and keep
+ * marking their place, and what hears them wait, each their own unless a
+ * spec hands them another.
  */
 export interface QueueIo {
   /** Reads the time, in milliseconds since 1970. */
@@ -76,8 +76,9 @@ export async function queueFolder(folder: string): Promise<string> {
 export async function waitForTurn(
   root: string,
   onWait: (ahead: number) => void,
+  io: Omit<QueueIo, "onWait"> = {},
 ): Promise<() => void> {
-  return waitInQueue(await queueFolder(root), { onWait });
+  return waitInQueue(await queueFolder(root), { ...io, onWait });
 }
 
 /**
