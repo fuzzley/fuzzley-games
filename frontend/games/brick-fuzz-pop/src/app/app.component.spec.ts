@@ -6,6 +6,7 @@ import { FRAME_MS } from "@fz/core/testing";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
 import { REPORT_PICTURE, packState } from "@fz/game-ui/bug_report";
 import {
+  REPORT_WAIT,
   installCompressionStreams,
   installFakeViewport,
 } from "@fz/game-ui/testing";
@@ -584,7 +585,7 @@ describe("AppComponent", () => {
         expect(
           screen.queryByRole("dialog", { name: "Settings" }),
         ).not.toBeInTheDocument();
-      });
+      }, REPORT_WAIT);
       expect(game.outcome()).toBe("paused");
     });
   });

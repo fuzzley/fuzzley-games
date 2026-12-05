@@ -133,10 +133,14 @@ describe("CertificatesService", () => {
     });
     const certificates = TestBed.inject(CertificatesService);
     const game = TestBed.inject(GameService);
-    // The game's own file, a dynamic import, may outlast the settling.
-    await vi.waitFor(() => {
-      expect(certificates.offer()).not.toBeNull();
-    });
+    // The game's own file, a dynamic import, may outlast the settling and,
+    // on a busy machine, vi.waitFor()'s own 1 s.
+    await vi.waitFor(
+      () => {
+        expect(certificates.offer()).not.toBeNull();
+      },
+      { timeout: 3000 },
+    );
     await certificates.play();
 
     playUntilCard(game);
