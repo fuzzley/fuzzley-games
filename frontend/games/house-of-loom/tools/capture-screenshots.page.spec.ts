@@ -17,11 +17,11 @@ afterEach(() => {
 });
 
 describe("holdAfter", () => {
-  /** Whether the page's frames still run. */
-  let drawing = false;
-
-  afterEach(() => {
-    drawing = false;
+  // The page's timeouts, which its frames and holdAfter() wait on, stand
+  // still until the spec runs them; steadyPage() stands its own in for
+  // the page's frames and its clock.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   });
 
   /**
@@ -35,7 +35,11 @@ describe("holdAfter", () => {
     steadyFrames(16);
   }
 
-  /** Runs a page's frames every few milliseconds, on {@link steadyFrames}' clock, which it returns, standing still until started. */
+  /**
+   * Runs a page's frames on its timeouts, one every 2 ms, on
+   * {@link steadyFrames}' clock, which it returns, standing still until
+   * started. No frame is drawn until the spec runs the timers.
+   */
   function framesRunning(): SteadyClock {
     let drawn = 0;
     steadyPage((callback) =>
@@ -43,9 +47,10 @@ describe("holdAfter", () => {
         callback((drawn += 16));
       }, 2),
     );
-    drawing = true;
+    // Past the frame the clock holds, it hands no callback a frame again,
+    // so the page asks for no more.
     const ask = (): void => {
-      if (drawing) window.requestAnimationFrame(ask);
+      window.requestAnimationFrame(ask);
     };
     ask();
     return Reflect.get(window, "steadyClock") as SteadyClock;
@@ -54,10 +59,11 @@ describe("holdAfter", () => {
   it("starts the clock and holds the page the frames on, and says it held it", async () => {
     const clock = framesRunning();
 
-    const held = await holdAfter(3);
+    const holding = holdAfter(3);
+    await vi.runAllTimersAsync();
 
     expect({
-      held,
+      held: await holding,
       started: clock.started,
       heldAfter: clock.heldAfter,
       past: clock.frame > 3,
@@ -65,7 +71,6 @@ describe("holdAfter", () => {
   });
 
   it("says it didn't hold a page whose frames don't run", async () => {
-    vi.useFakeTimers();
     steadyPage(() => undefined);
 
     const holding = holdAfter(3);
