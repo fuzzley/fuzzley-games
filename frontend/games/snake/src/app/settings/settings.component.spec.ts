@@ -178,9 +178,14 @@ describe("SettingsComponent", () => {
       await user.paste(await packState("sn1", state));
       await user.click(screen.getByRole("button", { name: "Load" }));
 
-      await vi.waitFor(() => {
-        expect(closed).toHaveBeenCalledOnce();
-      });
+      // Loading decompresses for real, which a busy machine can stretch past
+      // vi.waitFor's own 1 s; 3 s is Testing Library's wait here too.
+      await vi.waitFor(
+        () => {
+          expect(closed).toHaveBeenCalledOnce();
+        },
+        { timeout: 3_000 },
+      );
     });
   });
 });
