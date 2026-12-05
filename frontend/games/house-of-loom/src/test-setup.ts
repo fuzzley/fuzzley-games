@@ -5,11 +5,11 @@ import {
   BrowserTestingModule,
   platformBrowserTesting,
 } from "@angular/platform-browser/testing";
-import { provideReportPicture } from "@fz/game-ui/testing";
 import { installHeadlessPhaser } from "@fz/phaser/testing";
-import { installDialogPolyfill, provideMemoryStorage } from "@fz/ui/testing";
+import { installDialogPolyfill } from "@fz/ui/testing";
 import { configure } from "@testing-library/dom";
 import { pageTimeout } from "./testing/painted";
+import { specProviders } from "./testing/providers";
 
 // Before anything imports Phaser, so the scene's specs run it for real.
 installHeadlessPhaser();
@@ -43,11 +43,6 @@ HTMLCanvasElement.prototype.toBlob = function toBlob(
   pageTimeout(callback, 0, new Blob([size], { type }));
 };
 
-// Each test's app stores in a store of its own, so nothing it keeps leaks
-// into the next, and takes its bug reports with no picture, which jsdom
-// can't draw.
 beforeEach(() => {
-  TestBed.configureTestingModule({
-    providers: [provideMemoryStorage(), provideReportPicture()],
-  });
+  TestBed.configureTestingModule({ providers: specProviders() });
 });

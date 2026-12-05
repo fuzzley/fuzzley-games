@@ -2,7 +2,12 @@
 // shelf and let go on the fuzzball the stage lays out, or anywhere else,
 // and a tap on a tile, which stays a tap.
 
-import { inject, provideEnvironmentInitializer } from "@angular/core";
+import {
+  type EnvironmentProviders,
+  type Provider,
+  inject,
+  provideEnvironmentInitializer,
+} from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import {
   provideFakePhaserCanvas,
@@ -13,6 +18,7 @@ import { paintRoles } from "@fz/style/testing";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { provideChunksAtHand } from "../../testing/chunks_at_hand";
+import { renderPageOnceFirst } from "../../testing/page_once_first";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { WELCOME_CLOSED } from "../../testing/welcomed";
 import { STAGE_ROLES } from "../../view/colors/palette";
@@ -55,26 +61,34 @@ function layOut(name: string, { x, y, width, height }: Box): void {
 }
 
 /**
- * Renders the game in the dressing room, every chunk it loads on demand at
- * hand, Liana's welcome answered, the hats' shelf open, on a page painted
- * in a dark palette, at full motion, the stage and the shelves laid out as
- * a phone lays them out, the stage on a fake canvas, and the shelf's
- * pictures shown.
+ * Returns what the page is rendered with: the bug reports main.ts
+ * provides, every chunk it loads on demand at hand, the stage on a fake
+ * canvas, and Liana's welcome answered.
+ */
+function pageProviders(): (Provider | EnvironmentProviders)[] {
+  return [
+    provideHouseOfLoomBugReports(),
+    ...provideChunksAtHand(),
+    provideFakePhaserCanvas(),
+    // Liana's welcome waits as every page loads: answered as the game is
+    // taken up, before the page renders, it never loads.
+    provideEnvironmentInitializer(() => {
+      inject(SavedGameService);
+      inject(GameService).play(WELCOME_CLOSED);
+    }),
+  ];
+}
+
+/**
+ * Renders the game, with {@link pageProviders}, in the dressing room, the
+ * hats' shelf open, on a page painted in a dark palette, at full motion,
+ * the stage and the shelves laid out as a phone lays them out, and the
+ * shelf's pictures shown.
  */
 async function renderApp(): Promise<void> {
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
   const { fixture } = await render(AppComponent, {
-    providers: [
-      provideHouseOfLoomBugReports(),
-      ...provideChunksAtHand(),
-      provideFakePhaserCanvas(),
-      // Liana's welcome waits as every page loads: answered as the game is
-      // taken up, before the page renders, it never loads.
-      provideEnvironmentInitializer(() => {
-        inject(SavedGameService);
-        inject(GameService).play(WELCOME_CLOSED);
-      }),
-    ],
+    providers: pageProviders(),
   });
   TestBed.inject(SettingsService).update({ lessMotion: false });
   await TestBed.inject(ViewKitService).arrived;
@@ -122,6 +136,7 @@ function hatWorn(): string | null {
 
 describe("dragging a tile through the page (C21)", () => {
   watchResizes();
+  renderPageOnceFirst(pageProviders());
 
   it("puts its thing on, let go on the fuzzball, its picture lifted no more", async () => {
     await renderApp();
