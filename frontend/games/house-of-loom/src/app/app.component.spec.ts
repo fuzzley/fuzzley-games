@@ -2,6 +2,7 @@ import {
   type EnvironmentProviders,
   type Provider,
   inject,
+  provideAppInitializer,
   provideEnvironmentInitializer,
 } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
@@ -65,9 +66,8 @@ interface RenderedApp {
   readonly host: HTMLElement;
 }
 
-/** Answers Liana's welcome, which waits as every page loads, as the game is taken up, before the page renders, so it never loads to stand over a page a spec is about. */
+/** Answers Liana's welcome, which waits as every page loads, before the page renders, so it never loads to stand over a page a spec is about. */
 const WELCOME_ANSWERED = provideEnvironmentInitializer(() => {
-  inject(SavedGameService);
   inject(GameService).play(WELCOME_CLOSED);
 });
 
@@ -689,17 +689,25 @@ describe("AppComponent", () => {
     }).toEqual({ compact: true, bar: "bottom" });
   });
 
-  it("takes up the game kept as the page loads", async () => {
+  it("shows the game kept once started with SavedGameService, as main.ts starts it", async () => {
     const storage = new MemoryStorage();
-    const crowned = lookOf({ hat: "crown" });
+    const hatted = lookOf({ hat: "beanie" });
     storage.setItem(
       "house-of-loom-game",
-      JSON.stringify({ version: 1, look: crowned }),
+      JSON.stringify({ version: 1, look: hatted }),
     );
 
-    await renderApp(provideMemoryStorage(storage));
+    await renderAppAtWelcome(
+      provideMemoryStorage(storage),
+      provideAppInitializer(() => {
+        inject(SavedGameService);
+        inject(GameService).play(WELCOME_CLOSED);
+      }),
+    );
 
-    expect(TestBed.inject(GameService).game().look).toStrictEqual(crowned);
+    expect(
+      within(screen.getByRole("grid")).getByRole("button", { name: "Beanie" }),
+    ).toHaveAttribute("aria-pressed", "true");
   });
 
   it("greets the player with Liana's welcome as the page loads", async () => {

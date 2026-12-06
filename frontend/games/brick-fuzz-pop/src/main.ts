@@ -1,9 +1,10 @@
 import {
   inject,
   provideAppInitializer,
-  provideZonelessChangeDetection,
+  provideBrowserGlobalErrorListeners,
 } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
+import { THEME_COLOR_ROLE } from "@fz/ui/theme";
 import { AppComponent } from "./app/app.component";
 import { provideBugReports } from "./app/bug_report/bug_report_source";
 import { provideGame } from "./app/play/game.service";
@@ -11,9 +12,12 @@ import { SavedGameService } from "./app/play/saved_game.service";
 import { provideHistory } from "./app/stats/history";
 import "./app/styles/global.scss";
 
+// The browser's toolbar takes the page's color: on a phone the bar stands at
+// the bottom, and the page runs to the top.
 bootstrapApplication(AppComponent, {
   providers: [
-    provideZonelessChangeDetection(),
+    provideBrowserGlobalErrorListeners(),
+    { provide: THEME_COLOR_ROLE, useValue: "page" },
     provideGame(),
     // The settings drawer offers Report a bug where a game provides this.
     provideBugReports(),

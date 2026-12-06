@@ -20,7 +20,6 @@ import { FeltClothDirective } from "./panel/felt_cloth.directive";
 import { PanelComponent } from "./panel/panel.component";
 import { pictureOpening } from "./picture/picture_opening";
 import { GameService } from "./play/game.service";
-import { SavedGameService } from "./play/saved_game.service";
 import { SettingsService } from "./play/settings.service";
 import { StagePaletteService } from "./play/stage_palette.service";
 import { settingsOpening } from "./settings/settings_opening";
@@ -159,9 +158,6 @@ export class AppComponent {
   );
 
   constructor() {
-    // The saved game takes the game kept up as it is made, so it is made
-    // as the page starts, before anything asks for the game.
-    inject(SavedGameService);
     followLessMotion(this.settings.lessMotion);
     visitCardsOpening(
       () => this.visitsHost(),

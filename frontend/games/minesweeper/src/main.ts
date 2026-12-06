@@ -1,7 +1,7 @@
 import {
   inject,
   provideAppInitializer,
-  provideZonelessChangeDetection,
+  provideBrowserGlobalErrorListeners,
 } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { BUG_REPORT_SOURCE } from "@fz/game-ui/bug_report";
@@ -16,7 +16,7 @@ import "./app/styles/global.scss";
 // the bottom, and the page runs to the top.
 bootstrapApplication(AppComponent, {
   providers: [
-    provideZonelessChangeDetection(),
+    provideBrowserGlobalErrorListeners(),
     { provide: THEME_COLOR_ROLE, useValue: "page" },
     // The settings drawer offers Report a bug, and, at DEBUG_MENU, loads a
     // reported game.

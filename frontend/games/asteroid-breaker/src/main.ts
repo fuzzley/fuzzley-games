@@ -1,7 +1,7 @@
 import {
   inject,
   provideAppInitializer,
-  provideZonelessChangeDetection,
+  provideBrowserGlobalErrorListeners,
 } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { THEME_COLOR_ROLE } from "@fz/ui/theme";
@@ -15,7 +15,7 @@ import "./app/styles/global.scss";
 // the bottom, and the page runs to the top.
 bootstrapApplication(AppComponent, {
   providers: [
-    provideZonelessChangeDetection(),
+    provideBrowserGlobalErrorListeners(),
     { provide: THEME_COLOR_ROLE, useValue: "page" },
     // The settings drawer offers Report a bug, filed with the run's state.
     provideAsteroidBreakerBugReports(),

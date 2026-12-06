@@ -2,7 +2,7 @@ import { bootstrapApplication } from "@angular/platform-browser";
 import {
   inject,
   provideAppInitializer,
-  provideZonelessChangeDetection,
+  provideBrowserGlobalErrorListeners,
 } from "@angular/core";
 import { THEME_COLOR_ROLE } from "@fz/ui/theme";
 import { provideSolitaireReports } from "./bug_report/solitaire_report_source";
@@ -13,8 +13,6 @@ import { RecentGamesService } from "./service/recent_games.service";
 import { provideAppRouter } from "./routes";
 import "./styles/global.scss";
 
-// Zoneless, so Phaser's game loop does not run change detection every frame.
-//
 // The browser's toolbar takes the felt, which AppComponent sets, since a
 // player may choose one apart from the palette.
 //
@@ -24,7 +22,7 @@ import "./styles/global.scss";
 // lets Clear history forget the recent games.
 bootstrapApplication(AppComponent, {
   providers: [
-    provideZonelessChangeDetection(),
+    provideBrowserGlobalErrorListeners(),
     provideAppRouter(),
     { provide: THEME_COLOR_ROLE, useValue: null },
     provideSolitaireReports(),
