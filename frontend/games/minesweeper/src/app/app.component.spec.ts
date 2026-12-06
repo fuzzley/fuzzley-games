@@ -1,5 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { BUG_REPORT_SOURCE } from "@fz/game-ui/bug_report";
+import { StopwatchService } from "@fz/game-ui/stopwatch";
 import { installCompressionStreams } from "@fz/game-ui/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen, waitFor, within } from "@testing-library/angular";
@@ -82,15 +83,16 @@ describe("AppComponent", () => {
     expect(announcer()).toHaveTextContent("Boom. 2 lives left.");
   });
 
-  it("opens How to play from the bar, and goes back to the bar on closing", async () => {
+  it("opens How to play from the bar, and hands the board the focus back as it closes", async () => {
     const user = await renderApp(["*..", "...", "..*"]);
-    const help = screen.getByRole("button", { name: "How to play" });
-    await user.click(help);
+    await user.click(screen.getByRole("button", { name: "How to play" }));
 
     await user.keyboard("{Escape}");
 
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(help).toHaveFocus();
+    await waitFor(() => {
+      expect(document.activeElement).toHaveAttribute("role", "gridcell");
+    });
   });
 
   it("opens the settings from the bar", async () => {
@@ -158,6 +160,114 @@ describe("AppComponent", () => {
     });
   });
 
+  it("gives the board the focus as the page loads", async () => {
+    await render(AppComponent);
+
+    await waitFor(() => {
+      expect(document.activeElement).toHaveAttribute("role", "gridcell");
+    });
+  });
+
+  it("gives the board the focus after New game from the bar, with no game under way to ask about", async () => {
+    const user = userEvent.setup();
+    await render(AppComponent);
+    await waitFor(() => {
+      expect(document.activeElement).toHaveAttribute("role", "gridcell");
+    });
+
+    await user.click(screen.getByRole("button", { name: "New game" }));
+
+    await waitFor(() => {
+      expect(document.activeElement).toHaveAttribute("role", "gridcell");
+    });
+  });
+
+  it("gives the board the focus after New game from the bar, once the question closes", async () => {
+    const user = await renderApp(["*..", "...", "..*"]);
+    await user.click(screen.getByRole("button", { name: "New game" }));
+    const question = await screen.findByRole("alertdialog");
+
+    await user.click(
+      within(question).getByRole("button", { name: "New game" }),
+    );
+
+    await waitFor(() => {
+      expect(document.activeElement).toHaveAttribute("role", "gridcell");
+    });
+  });
+
+  it("gives the board the focus after a difficulty change, once the settings close", async () => {
+    const user = await renderApp(["*..", "...", "..*"]);
+    await user.click(screen.getByRole("button", { name: "Settings" }));
+    await user.click(screen.getByRole("radio", { name: /Hard/ }));
+    const question = await screen.findByRole("alertdialog");
+    await user.click(
+      within(question).getByRole("button", { name: "New game" }),
+    );
+
+    await user.keyboard("{Escape}");
+
+    await waitFor(() => {
+      expect(document.activeElement).toHaveAttribute("role", "gridcell");
+    });
+  });
+
+  it("stops the clock while How to play covers the board", async () => {
+    const user = await renderApp(["*1_", ".21", "..*"]);
+
+    await user.click(screen.getByRole("button", { name: "How to play" }));
+
+    expect(TestBed.inject(StopwatchService).running()).toBe(false);
+  });
+
+  it("starts the clock again once How to play closes", async () => {
+    const user = await renderApp(["*1_", ".21", "..*"]);
+    await user.click(screen.getByRole("button", { name: "How to play" }));
+
+    await user.keyboard("{Escape}");
+
+    expect(TestBed.inject(StopwatchService).running()).toBe(true);
+  });
+
+  it("stops the clock while a question dialog covers the board", async () => {
+    const user = await renderApp(["*1_", ".21", "..*"]);
+
+    await user.click(screen.getByRole("button", { name: "New game" }));
+    await screen.findByRole("alertdialog");
+
+    expect(TestBed.inject(StopwatchService).running()).toBe(false);
+  });
+
+  it("starts the clock again once a question dialog is cancelled", async () => {
+    const user = await renderApp(["*1_", ".21", "..*"]);
+    await user.click(screen.getByRole("button", { name: "New game" }));
+    const question = await screen.findByRole("alertdialog");
+
+    await user.click(within(question).getByRole("button", { name: "Cancel" }));
+
+    expect(TestBed.inject(StopwatchService).running()).toBe(true);
+  });
+
+  it("keeps the clock stopped after a dialog closes before the first move", async () => {
+    const user = userEvent.setup();
+    await render(AppComponent);
+    await user.click(screen.getByRole("button", { name: "How to play" }));
+
+    await user.keyboard("{Escape}");
+
+    expect(TestBed.inject(StopwatchService).running()).toBe(false);
+  });
+
+  it("keeps the clock stopped when a game in progress is loaded while a dialog is open", async () => {
+    const user = await renderApp(["*1_", ".21", "..*"]);
+    await user.click(screen.getByRole("button", { name: "Settings" }));
+
+    playOn(["*1_", ".21", "..*"], { seconds: 5, difficulty: "easy" });
+    TestBed.tick();
+
+    expect(TestBed.inject(StopwatchService).running()).toBe(false);
+  });
+
   it("opens a bug report from the settings", async () => {
     const user = await renderApp(["*..", "...", "..*"]);
     await user.click(screen.getByRole("button", { name: "Settings" }));
@@ -169,7 +279,17 @@ describe("AppComponent", () => {
     ).toBeInTheDocument();
   });
 
-  it("leaves the game as it was on closing the bug report", async () => {
+  it("stops the clock while the bug report covers the board", async () => {
+    const user = await renderApp(["*1_", ".21", "..*"]);
+    await user.click(screen.getByRole("button", { name: "Settings" }));
+
+    await user.click(screen.getByRole("button", { name: "Report a bug" }));
+    await screen.findByRole("dialog", { name: "Report a bug" });
+
+    expect(TestBed.inject(StopwatchService).running()).toBe(false);
+  });
+
+  it("leaves the game as it was on closing the bug report, its clock going again", async () => {
     const user = await renderApp(["*1_", ".21", "..*"]);
     await user.click(screen.getByRole("button", { name: "Settings" }));
     await user.click(screen.getByRole("button", { name: "Report a bug" }));
@@ -183,5 +303,6 @@ describe("AppComponent", () => {
     const game = TestBed.inject(GameService);
     expect(pictureOf(game.field())).toEqual(["*1_", ".21", "..*"]);
     expect(game.inProgress()).toBe(true);
+    expect(TestBed.inject(StopwatchService).running()).toBe(true);
   });
 });
