@@ -5,11 +5,12 @@
  *   yarn stop
  *   yarn stop --dry-run
  *
- * A server is a process running this checkout's own Vite. Every workspace of
- * the frontend runs the one copy installed in frontend/node_modules, so the
- * site's server and every game's go. The yarn and shell processes that
- * launched it, and everything it spawned (Dart Sass, esbuild), go with it. A
- * server from another project is left alone, even one on the same port.
+ * A server is a process running this checkout's own Vite, excluding `vite
+ * build`. Every workspace of the frontend runs the one copy installed in
+ * frontend/node_modules, so the site's server and every game's go. The yarn
+ * and shell processes that launched it, and everything it spawned (Dart Sass,
+ * esbuild), go with it. A server from another project is left alone, even one
+ * on the same port.
  */
 import { execFileSync } from "node:child_process";
 import { readdir, readFile, readlink } from "node:fs/promises";
@@ -71,9 +72,9 @@ const ROOT = normalize(dirname(dirname(fileURLToPath(import.meta.url))));
 
 /**
  * The end of a path to Vite: `node_modules/vite/bin/vite.js` or
- * `node_modules/.bin/vite`, but not Vitest.
+ * `node_modules/.bin/vite`, but not Vitest, through the end of its argument.
  */
-const VITE_BIN = String.raw`node_modules/(?:vite/|\.bin/vite(?![\w-]))`;
+const VITE_BIN = String.raw`node_modules/(?:vite/[^\s"'^]+|\.bin/vite(?:\.[a-z0-9]+)?)[\^"']*(?=\s|$)`;
 
 /** Matches a command line that runs this checkout's Vite by its full path. */
 const PROJECT_VITE = new RegExp(`${escapeRegExp(ROOT)}/${VITE_BIN}`);
@@ -82,7 +83,10 @@ const PROJECT_VITE = new RegExp(`${escapeRegExp(ROOT)}/${VITE_BIN}`);
  * Matches a command line that runs Vite by a relative path, as
  * `./node_modules/.bin/vite` does, which only the working directory places.
  */
-const RELATIVE_VITE = new RegExp(String.raw`(?:^|\s)(?:\./)?${VITE_BIN}`);
+const RELATIVE_VITE = new RegExp(String.raw`(?:^|[\s"'^])(?:\./)?${VITE_BIN}`);
+
+/** Matches Vite's `build` subcommand directly after its entrypoint. */
+const BUILD_SUBCOMMAND = /^\s+[\^"']*build[\^"']*(?:\s|$)/;
 
 /** Matches the command lines of the processes that launch a dev server. */
 const LAUNCHERS = [
@@ -97,18 +101,32 @@ const LAUNCHERS = [
 ];
 
 /**
- * Returns whether a process is running this checkout's Vite, by its full path
- * or by a relative one from the frontend or one of its workspaces.
+ * Returns whether a working directory lies inside this checkout's frontend.
+ *
+ * @param {string | undefined} cwd
+ * @returns {boolean}
+ */
+function isInRoot(cwd) {
+  if (cwd === undefined) return false;
+  const normalized = normalize(cwd);
+  return normalized === ROOT || normalized.startsWith(`${ROOT}/`);
+}
+
+/**
+ * Returns whether a process is running a Vite server from this checkout, by
+ * its full path or by a relative one from the frontend or one of its
+ * workspaces, excluding `vite build`.
  *
  * @param {ProcessInfo} p
  * @returns {boolean}
  */
 function isDevServer(p) {
   const cmdline = normalize(p.cmdline);
-  if (PROJECT_VITE.test(cmdline)) return true;
-  const cwd = p.cwd === undefined ? undefined : normalize(p.cwd);
-  const inRoot = cwd === ROOT || cwd?.startsWith(`${ROOT}/`) === true;
-  return inRoot && RELATIVE_VITE.test(cmdline);
+  const match =
+    PROJECT_VITE.exec(cmdline) ??
+    (isInRoot(p.cwd) ? RELATIVE_VITE.exec(cmdline) : null);
+  if (!match) return false;
+  return !BUILD_SUBCOMMAND.test(cmdline.slice(match.index + match[0].length));
 }
 
 /**
