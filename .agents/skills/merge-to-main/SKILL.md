@@ -8,12 +8,12 @@ description: How a finished change is merged into main here, once the user asks:
 > A change to code reaches `main` only once its coverage holds; then it is
 > pushed, and the branches it leaves behind are deleted.
 
-A push to `main` deploys, once the Verify workflow passes on it (the
-`github-actions-ci-cd` skill), so the push and the remote deletions happen
-only when the user asked for the merge. Run `git` from the repository's root
-and `yarn` from `frontend/`. Every commit made on the way is reviewed as the
-`commit-review-process` skill has it, its report answered and folded in
-before the push, the specs written for coverage among them.
+A push to `main` deploys, as `.agents/AGENTS.md` says, so the push and the
+remote deletions after it happen only when the user asked for the merge.
+Run `git` from the repository's root and `yarn` from `frontend/`. Every
+commit made on the way is reviewed as the `commit-review-process` skill has
+it, its report answered and folded in before the push, the specs written
+for coverage among them.
 
 ## 1. Know what lands
 

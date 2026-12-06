@@ -12,10 +12,9 @@ description: How a change is reviewed here before it lands: the author checks an
 ## 1. Check the change and commit it
 
 Once `yarn verify:changed` passes, from `frontend/`, commit the change: its
-own files and no others, in the repository's form (`fix(snake): …`, a
-lower-case sentence, no attribution lines), its message as it should land. A
-commit holds still while its author keeps working, which a staged diff
-can't.
+own files and no others, in the form `.agents/AGENTS.md` gives a commit,
+its message as it should land. A commit holds still while its author keeps
+working, which a staged diff can't.
 
 - **That one command is the change's check.** It runs the root's lint (the
   skills' and `AGENTS.md` references, the constraints and the lockfile),

@@ -15,10 +15,16 @@ served, deployed and configured.
 - **A commit follows the `commit-review-process` skill, a merge into `main`
   the `merge-to-main` skill, and a plan built by several agents at once the
   `multi-agent-build` skill.**
-- **A push to `main` deploys.** When `.github/workflows/verify.yml` passes,
-  its `promote` job moves `live` to that commit, and Cloud Run builds from
-  `live`. Never push to `live` yourself, except to roll back. The
-  `github-actions-ci-cd` skill covers the workflow.
+- **A commit that lands has a subject of the form
+  `type(scope): a lower-case sentence`,** such as
+  `fix(snake): keep the head on the board when it turns at a wall`. Its
+  message carries no attribution line: no `Co-Authored-By`, no "Generated
+  with".
+- **A push to `main` deploys, so push there only when the user asks for the
+  merge.** When `.github/workflows/verify.yml` passes, its `promote` job
+  moves `live` to that commit, and Cloud Run builds from `live`. Never push
+  to `live` yourself, except to roll back. The `github-actions-ci-cd` skill
+  covers the workflow.
 - **`docs/archive/` holds plans as they were built.** They describe the
   code as it was, so check a path against the tree before following one.
 - **A raster picture kept with a plan under `docs/` is WebP,** lossless
@@ -98,7 +104,10 @@ Security Policy from `nginx/content-security-policy.conf`.
 - **A skill, an agent definition and an `AGENTS.md` describe code that
   exists.** They are read as authoritative, so an agent follows an invented
   path into a compile error rather than looking. A design for something not
-  yet built belongs in a doc under `docs/`.
+  yet built belongs in a doc under `docs/`. A change that renames or
+  removes what one of them names, or changes what it does, mends each
+  mention in the same change, which
+  `git grep -n <name> -- '*AGENTS.md' '*.agents/*'` finds.
   `node .agents/check-skill-references.mjs`, part of `yarn lint`, fails a
   relative link that does not resolve and a backticked path that does not
   exist.
@@ -134,6 +143,7 @@ These rules cover every doc comment: classes, interfaces, functions, HTML, CSS, 
 - **`@param` and `@returns` only when they add something.** In TypeScript, leave them out when they only repeat the name and type or when they are already described sufficiently in the description.
 - **A `.mjs` script writes down every type in JSDoc,** having nowhere else to put one: an `@param {Type} name` for every parameter and an `@returns {Type}` for every value returned, which `yarn lint` requires, described only when the description adds something. A shape used more than once is a `@typedef`, which another script takes with `@import`.
 - **Inline comments follow the same rules:** Only write implementation comments for what the code cannot say for itself (e.g. disambiguate a "why" that a user is very likely to ask after reading the code).
+- **A comment is true to the code under it.** A change rereads the comments on what it touches, and mends one that says what the code no longer does.
 
 ```ts
 // Too much
@@ -179,6 +189,7 @@ Angular workspace, read the `angular-testing` skill. An app's own
 `AGENTS.md` names its testing skill, where it has one.
 
 - **Test Coverage:** Cover new and changed code with specs.
+- **Each spec can fail.** Ask of each new one what broken code it would catch. Where the answer isn't plain, break that code, watch the spec fail and put the code back: a spec that still passes holds nothing.
 - **Arrange, Act, Assert:** Structure each test case cleanly: arrange block, act block, assert block. Avoid multiple AAA cycles per test case; create focused test cases instead.
 - **Simple Test Logic:** Avoid complex conditional logic in unit tests. Keep tests readable and explicit.
 - **Test Helpers:** Abstract verbose setup into helper functions, ensuring test intent remains clear.
