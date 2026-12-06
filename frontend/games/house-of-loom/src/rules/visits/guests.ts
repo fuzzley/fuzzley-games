@@ -1,5 +1,5 @@
 // The guests, numbered 1 to 6 in the order they ring, read from
-// guests.json in this folder, the design's own.
+// guests.json in this folder.
 
 import type { NumberedLevel } from "@fz/core/levels";
 import guests from "./guests.json";

@@ -7,8 +7,7 @@ built, so it may change.
 It is an [Angular](https://angular.dev/) app on the Fuzzley Games shared
 libraries (`frontend/lib/`). [Phaser](https://phaser.io/) draws its stage,
 through `@fz/phaser`. It is built with [Vite](https://vite.dev/) and tested
-with [Vitest](https://vitest.dev/). Its rules, look and sound are designed
-in `docs/archive/fuzz-dress-up/`.
+with [Vitest](https://vitest.dev/).
 
 ## Development
 

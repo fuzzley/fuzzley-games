@@ -1,6 +1,5 @@
-// The helpers docs/archive/fuzz-dress-up/art/decor-shell.mjs's drawings of a
-// room's shell share beyond the kit, ported line for line on it, kept apart
-// from the kit so they load with the room rather than with the dressing
+// Shared helpers for drawings of a room's shell beyond the core kit, kept
+// apart from the kit so they load with the room rather than with the dressing
 // room's chunk.
 
 import { type Art, polar, pts, shape } from "../kit";

@@ -156,12 +156,12 @@ export interface FuzzballGround {
   readonly drop: number;
 }
 
-/** Returns how the fuzzball is set on a place's stage: at 80% on the dressing room's ground, or at 42% dropped below it in a room, as the design's stageSvg() sets it. */
+/** Returns how the fuzzball is set on a place's stage: at 80% on the dressing room's ground, or at 42% dropped below it in a room. */
 export function fuzzballGround(place: StagePlace): FuzzballGround {
   return place === "room" ? IN_ROOM : { scale: ON_STAGE.scale, drop: 0 };
 }
 
-/** Returns where the fuzzball's middle stands in a place, standing and seated, as the design's stageSvg() sets it about its ground. */
+/** Returns where the fuzzball's middle stands in a place, standing and seated, scaled about its ground. */
 function fuzzballPlacing(place: StagePlace): FuzzballPlacing {
   const { scale, drop } = fuzzballGround(place);
   const at = (below: number): number =>

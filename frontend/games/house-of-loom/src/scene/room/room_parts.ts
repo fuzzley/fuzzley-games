@@ -1,11 +1,10 @@
-// A room on the stage, as the design's roomSvg() draws one, the fuzzball
-// standing small in it or dressed before it: its things in their spots
-// back to front, each painted into a texture of its own at the stage's
-// scale in the inks the view gives it, so its walls and its floor deepen
-// behind a pale thing or pale fur, and each laid about the point its
-// moment turns and scales it about; and a lit lamp's light behind it, over
-// every thing behind that, painted as the view's lightOf() casts it, which
-// stays where it falls as the lamp swings, as the design draws it. Every
+// A room on the stage, the fuzzball standing small in it or dressed before
+// it: its things in their spots back to front, each painted into a texture
+// of its own at the stage's scale in the inks the view gives it, so its
+// walls and its floor deepen behind a pale thing or pale fur, and each laid
+// about the point its moment turns and scales it about; and a lit lamp's
+// light behind it, over every thing behind that, painted as the view's
+// lightOf() casts it, which stays where it falls as the lamp swings. Every
 // texture of a room's is let go as the stage leaves the room, so a room
 // left holds none of the stage's budget.
 

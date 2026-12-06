@@ -1,7 +1,7 @@
-// The stage kept inside its rounded square, as the design's stageSvg()
-// clips it: the scene's main camera shows the stage's square alone, through
-// a mask of its rounded corners, and a camera over the whole canvas shows a
-// thing in the air, which flies from a tile outside the stage, over it.
+// The stage kept inside its rounded square: the scene's main camera shows
+// the stage's square alone, through a mask of its rounded corners, and a
+// camera over the whole canvas shows a thing in the air, which flies from a
+// tile outside the stage, over it.
 
 import { paintTexture } from "@fz/phaser/scene";
 import { type Area, roundRect } from "@fz/phaser/shapes";

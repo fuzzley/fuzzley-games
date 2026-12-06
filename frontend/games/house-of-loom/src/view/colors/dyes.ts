@@ -1,8 +1,7 @@
 // The 12 dyes fur and felt come in, and Liana's berry, as the game's own
-// inks: the design's Midnight blue values in a dark palette and its
-// Classic felt values in a light one, the same in every palette of a mode.
-// Each dye's dark and light shades are mixed from its main color as the
-// design's art/palette.mjs mixes them. They are the game's own, not the
+// inks: Midnight blue values in a dark palette and Classic felt values in a
+// light one, the same in every palette of a mode. Each dye's dark and light
+// shades are mixed from its main color. They are the game's own, not the
 // house's shared inks, being a set of 12 a swatch must match across every
 // thing it dyes.
 

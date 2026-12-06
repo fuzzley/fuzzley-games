@@ -2,10 +2,9 @@
 // decision: the Plain backdrop behind pale fur, a wall or a floor behind a
 // pale thing or pale fur, and a tile's plate behind a pale thing shown
 // alone, each taken toward the text in steps of 5% until the pale thing
-// stands out. Each is worked out from the palette in use, as the design's
-// art/kit.mjs works it out from its own two, so it holds in every palette
-// of the house. A dark palette's text is lighter than what it lies on, so
-// there nothing deepens.
+// stands out. Each is worked out from the palette in use so it holds in
+// every palette of the house. A dark palette's text is lighter than what it
+// lies on, so there nothing deepens.
 
 import type { ColorMode } from "@fz/style/themes";
 import type { SpotId } from "../../rules/catalog/spots";

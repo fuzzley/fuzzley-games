@@ -1,23 +1,23 @@
-// The stage's own parts, which no catalog lists, as the design's look.mjs
-// and the sketch's screen draw them about the fuzzball: its shadow on its
-// ground, the drop a seat is drawn at below it, the inks the effects are
-// drawn in, and how strongly a picture's flash whitens the stage.
+// The stage's own parts, which no catalog lists, drawn about the fuzzball:
+// its shadow on its ground, the drop a seat is drawn at below it, the inks
+// the effects are drawn in, and how strongly a picture's flash whitens the
+// stage.
 
 import type { ColorMode } from "@fz/style/themes";
 import type { ArtColor } from "../art/art_palette";
 import { type Art, SHADOW_INKS, oval } from "../art/kit";
 
-/** How far below the fuzzball's middle a seat is drawn, in its units, as the design's dollSvg() drops one. */
+/** How far below the fuzzball's middle a seat is drawn, in its units. */
 export const SEAT_DROP = 12;
 
-/** Describes the fuzzball's shadow on its ground, in its units: how far below the ground's middle it lies, as the design's stageSvg() scales the fuzzball about its ground, and its radii across and down. */
+/** Describes the fuzzball's shadow on its ground, in its units: how far below the ground's middle it lies as the fuzzball scales about its ground, and its radii across and down. */
 export interface Shadow {
   readonly y: number;
   readonly rx: number;
   readonly ry: number;
 }
 
-/** The fuzzball's shadow standing and seated, as the design's stageSvg() draws it: a seat's wider, flatter and lower. */
+/** The fuzzball's shadow standing and seated: a seat's wider, flatter and lower. */
 export const SHADOWS = {
   standing: { y: 110, rx: 84, ry: 11 },
   seated: { y: 172, rx: 104, ry: 9 },

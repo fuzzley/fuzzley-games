@@ -1,10 +1,10 @@
-// The felt patch's shapes, as the design's sketch/room/trim.mjs draws a
-// panel at Some: the row of scallops its trim hangs in under it, the soft
-// hills of the wave along the foot of its background, and the crosses of
-// the weave the page is printed with. The shell writes
-// each with svgOf() as a CSS mask, which it colors with the thread, so each
-// is exact at a patch's size and needs no image file. A mask reads only how
-// opaque a drawing is, so each is drawn in one opaque color.
+// The felt patch's shapes for a panel at Some: the row of scallops its trim
+// hangs in under it, the soft hills of the wave along the foot of its
+// background, and the crosses of the weave the page is printed with. The
+// shell writes each with svgOf() as a CSS mask, which it colors with the
+// thread, so each is exact at a patch's size and needs no image file. A
+// mask reads only how opaque a drawing is, so each is drawn in one opaque
+// color.
 
 import { type Painting, group, path } from "@fz/phaser/shapes";
 

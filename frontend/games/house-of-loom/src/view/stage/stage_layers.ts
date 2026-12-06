@@ -1,6 +1,5 @@
-// The stage's layers, back to front, as the design draws them: its stage
-// (look.mjs's stageSvg()), the fuzzball and what it wears (its dollSvg()),
-// then the flash and a thing in the air over it all (the sketch's screen).
+// The stage's layers, back to front: the backdrop or room, the fuzzball and
+// what it wears, then the flash and a thing in the air over it all.
 // The picture's drawing and the scene's layers each take this one order.
 
 /** Every layer of the stage, back to front. */

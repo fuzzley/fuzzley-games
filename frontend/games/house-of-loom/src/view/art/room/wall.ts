@@ -1,8 +1,7 @@
-// The 9 things that hang on a room's wall, docs/archive/fuzz-dress-up/art/
-// decor-shell.mjs's wall DRAWINGS ported line for line on the kit, with
-// its `yarnBall()`: a tapestry, a portrait, a clock, a yarn shelf, bunting,
-// a mirror, a cobweb, a pennant and a star map, each in its dye and the
-// palette's felts, in the wall's spot right of the window.
+// The 9 things that hang on a room's wall, drawn on the kit with `yarnBall()`:
+// a tapestry, a portrait, a clock, a yarn shelf, bunting, a mirror, a cobweb,
+// a pennant and a star map, each in its dye and the palette's felts, in the
+// wall's spot right of the window.
 
 import { itemAt } from "@fz/core/records";
 import type { RoomThingId } from "../../../rules/catalog/room_things";

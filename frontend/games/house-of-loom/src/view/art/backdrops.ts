@@ -1,13 +1,10 @@
-// The 9 backdrops a fuzzball can stand before, docs/archive/fuzz-dress-up/art/
-// backdrops.mjs ported line for line on the kit: each a felt scene 400
-// units square with its middle at the origin, drawn at dusk in a dark
-// palette and by day in a light one. The Plain backdrop is the stage's own
-// surface, the palette's well, so behind pale fur in a light palette it
-// deepens, as decision 42 has it. Its floor and its seam are the well taken
-// a step toward the text, where the design's two palettes pick colors of
-// their own, so they keep with the well in every palette of the house; or,
-// once it deepens, the deeper wall taken toward the text, as the design's
-// plainBehind() takes them.
+// The 9 backdrops a fuzzball can stand before, drawn on the kit: each a felt
+// scene 400 units square with its middle at the origin, drawn at dusk in a
+// dark palette and by day in a light one. The Plain backdrop is the stage's
+// own surface, the palette's well, so behind pale fur in a light palette it
+// deepens. Its floor and its seam are the well taken a step toward the text,
+// so they keep with the well in every palette of the house; or, once it
+// deepens, the deeper wall taken toward the text.
 
 import { itemAt } from "@fz/core/records";
 import { rect } from "@fz/phaser/shapes";

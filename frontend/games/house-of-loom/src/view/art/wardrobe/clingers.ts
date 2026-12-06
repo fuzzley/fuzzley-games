@@ -1,5 +1,4 @@
-// The 15 clingers, docs/archive/fuzz-dress-up/art/wardrobe.mjs's CLINGERS
-// ported line for line on the kit: small things that stick in the fur, each
+// The 15 clingers, drawn on the kit: small things that stick in the fur, each
 // drawn about its own middle, for the stage to set at one of the fur's places,
 // `CLING_SPOTS`, turned and grown there. A clinger draws nothing behind the
 // fur.

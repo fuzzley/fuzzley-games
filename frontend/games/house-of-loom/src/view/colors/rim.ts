@@ -2,8 +2,7 @@
 // pale, and whose main color is under FUR_STANDS_OUT against the palette's
 // Plain backdrop, gives its fur a thin rim in its dark shade, which a
 // deeper backdrop would not help, being no paler than it. The rim goes with
-// the dye, worked out from the palette in use, as the design's
-// art/palette.mjs works it out from its own two, so it never comes and goes
+// the dye, worked out from the palette in use, so it never comes and goes
 // as the backdrop changes.
 
 import { recordOf } from "@fz/core/records";

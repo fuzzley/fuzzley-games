@@ -36,7 +36,7 @@ describe("hatPress", () => {
 });
 
 describe("furArt", () => {
-  it("is the look's fur, its pattern's second dye cotton where it gives none, as dollSvg() draws it", () => {
+  it("is the look's fur, its pattern's second dye cotton where it gives none", () => {
     expect(
       furArt(
         lookOf({ cut: "spiky", dye: "gold", pattern: "dipped" }),
@@ -99,7 +99,7 @@ describe("furArt", () => {
     );
   });
 
-  it("presses it flat under a hat that presses any, as dollSvg() does", () => {
+  it("presses it flat under a hat that presses any", () => {
     expect(furArt(lookOf({ hat: "beanie" }), PALETTE, 1, 0, 1, false)).toEqual(
       body(
         {

@@ -1,10 +1,8 @@
-// A room's 4 floors, docs/archive/fuzz-dress-up/art/decor-shell.mjs's floor
-// DRAWINGS ported line for line on the kit, with its `floor()`: each from
-// the floor line to the room's near edge, a quiet pattern in the shades
-// `quiet()` mixes from its dye. Every shade is mixed from the dye it is
-// handed, so a room that hands it a dye `surfaceBehind()` deepened behind a
-// pale thing or pale fur deepens the whole floor, as the design's room
-// does.
+// A room's 4 floors, drawn on the kit with `floor()`: each from the floor line
+// to the room's near edge, a quiet pattern in the shades `quiet()` mixes from
+// its dye. Every shade is mixed from the dye it is handed, so a room that
+// hands it a dye `surfaceBehind()` deepened behind a pale thing or pale fur
+// deepens the whole floor.
 
 import { createXorshift } from "@fz/core/random";
 import type { RoomThingId } from "../../../rules/catalog/room_things";

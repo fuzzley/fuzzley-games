@@ -1,5 +1,5 @@
 // The four sets of requests, in the order they are played, each read from
-// its file in this folder, the design's own.
+// its JSON file in this folder.
 
 import set1 from "./set-1-opening-day.json";
 import set2 from "./set-2-static.json";

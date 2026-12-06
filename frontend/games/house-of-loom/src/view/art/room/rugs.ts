@@ -1,8 +1,7 @@
-// A room's 7 rugs, docs/archive/fuzz-dress-up/art/decor-floor.mjs's RUGS ported
-// line for line on the kit, with its `ring()`, `mat()`, `onBand()` and
-// `patch()`: a round rug, a braided rug, a runner, a star rug, a flower
-// rug, a patchwork rug and a shaggy rug, each lying flat in its dye in the
-// middle of the floor, under the fuzzball.
+// A room's 7 rugs, drawn on the kit with `ring()`, `mat()`, `onBand()` and
+// `patch()`: a round rug, a braided rug, a runner, a star rug, a flower rug, a
+// patchwork rug and a shaggy rug, each lying flat in its dye in the middle of
+// the floor, under the fuzzball.
 
 import { createXorshift } from "@fz/core/random";
 import type { RoomThingId } from "../../../rules/catalog/room_things";

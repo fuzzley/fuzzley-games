@@ -1,8 +1,7 @@
-// The 7 things worn on the face, docs/archive/fuzz-dress-up/art/wardrobe.mjs's
-// `FACE` ported line for line on the kit: rosy cheeks, freckles, lashes, a
-// mustache, star paint, fangs and big brows, each drawn in its dye in the
-// fuzzball's units, about the design's eyes. The lashes are drawn in their
-// dye's dark shade, as every thing takes its dye.
+// The 7 things worn on the face, drawn on the kit: rosy cheeks, freckles,
+// lashes, a mustache, star paint, fangs and big brows, each drawn in its dye
+// in the fuzzball's units around the eyes. The lashes are drawn in their dye's
+// dark shade, as every thing takes its dye.
 
 import type { ThingId } from "../../../rules/catalog/wardrobe";
 import type { ThingDrawing } from "../drawing";

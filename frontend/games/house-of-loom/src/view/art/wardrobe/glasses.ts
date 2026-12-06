@@ -1,10 +1,8 @@
-// The 7 pairs of glasses, docs/archive/fuzz-dress-up/art/wardrobe.mjs's
-// `GLASSES` ported line for line on the kit, with the arms they hang from:
+// The 7 pairs of glasses, drawn on the kit with the arms they hang from:
 // round glasses, sunglasses, star glasses, a monocle, goggles, an eye patch and
-// a visor, each drawn in its dye in the fuzzball's units over the design's
-// eyes, and grown as the design grows them to read on the fuzzball. The star
-// glasses' frames are filled by the even-odd rule, so each star is a ring about
-// its lens, and stroked.
+// a visor, each drawn in its dye in the fuzzball's units over the eyes and
+// grown to read clearly on the fuzzball. The star glasses' frames are filled
+// by the even-odd rule, so each star is a ring about its lens, and stroked.
 
 import { keysOf, recordOf } from "@fz/core/records";
 import type { ThingId } from "../../../rules/catalog/wardrobe";

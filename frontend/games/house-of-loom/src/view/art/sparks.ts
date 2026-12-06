@@ -1,7 +1,6 @@
-// The sparks of static about a fuzzball whose fur is on end,
-// docs/archive/fuzz-dress-up/art/doll.mjs's sparks() ported line for line on
-// the kit: 5 zigzags in a ring about the fuzzball, fading in as the fur passes
-// Fluffy and flickering as the ring turns.
+// The sparks of static about a fuzzball whose fur is on end, drawn on the kit:
+// 5 zigzags in a ring about the fuzzball, fading in as the fur passes Fluffy
+// and flickering as the ring turns.
 
 import type { ArtPalette } from "./art_palette";
 import { type Art, polar, pts, r1, stroke } from "./kit";
@@ -9,7 +8,7 @@ import { type Art, polar, pts, r1, stroke } from "./kit";
 /** Where each spark lies about the fuzzball, in degrees clockwise from straight up. */
 const SPARKS = [-58, 20, 96, 168, 236] as const satisfies readonly number[];
 
-/** The charge past which sparks crackle about the fur, and how much further it rises before they show in full, at Frizzy, as the design's dollSvg() fades them in. */
+/** The charge past which sparks crackle about the fur, and how much further it rises before they show in full, at Frizzy. */
 const SPARKING = { from: 2.4, rise: 0.6 } as const;
 
 /** Returns how strong the sparks about fur at a charge are, from 0, none, below the charge they start at, to 1 at Frizzy. */

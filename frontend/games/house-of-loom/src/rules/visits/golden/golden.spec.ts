@@ -15,10 +15,9 @@ import { REQUESTS } from "../requests";
 /** The goldens, read once. */
 const GOLDENS = goldens();
 
-// Every look and room the sketch's judge answered, judged by the game's
-// for the game's own visits, read from files visit_files.spec.ts holds to
-// the design's, each golden line beside the game's answer in place of the
-// sketch's.
+// Every look and room in the pinned judgment baseline, judged by the game's
+// judge for the game's visits (held to catalogs.json by visit_files.spec.ts),
+// each golden line beside the game's answer in place of the pinned one.
 describe("the judge's goldens", { timeout: SIM_TIMEOUT_MS }, () => {
   it("hold every request of the game's, in order", () => {
     expect(GOLDENS.requests.map(({ id }) => id)).toEqual(
@@ -33,7 +32,7 @@ describe("the judge's goldens", { timeout: SIM_TIMEOUT_MS }, () => {
   });
 
   it.each(REQUESTS.map(({ data }) => data))(
-    "judge each look for the request $id as the sketch did",
+    "judge each look for the request $id matching the pinned goldens",
     (request) => {
       const visitor = visitorOf(request, request.arrives);
       const lines = goldenLines(goldenOf(GOLDENS.requests, request.id));
@@ -47,7 +46,7 @@ describe("the judge's goldens", { timeout: SIM_TIMEOUT_MS }, () => {
   );
 
   it.each(GUESTS.map(({ data }) => data))(
-    "judge each room for the guest $id as the sketch did",
+    "judge each room for the guest $id matching the pinned goldens",
     (guest) => {
       const lines = goldenLines(goldenOf(GOLDENS.guests, guest.id));
 

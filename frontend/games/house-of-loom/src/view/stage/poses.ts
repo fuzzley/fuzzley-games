@@ -1,12 +1,11 @@
-// Where each part of the stage is laid at a frame, as the design's
-// stageSvg() and dollSvg() lay them: the stage about its middle at its
-// unit; the fuzzball about its own middle, where it stands or sits; its
-// body moved, leaning, scaled and squashed about its foot as a moment moves
-// it; its fur about its middle, never turned; each thing it wears shifted
-// about the middle of its drawing's view; each clinger about its place in
-// the fur; each spark moved round it; each room thing about its middle, or
-// the top or the foot of its spot; its shadow on its ground; and the line
-// a new dye soaks up the fur to, level across the stage.
+// Where each part of the stage is laid at a frame: the stage about its
+// middle at its unit; the fuzzball about its own middle, where it stands or
+// sits; its body moved, leaning, scaled and squashed about its foot as a
+// moment moves it; its fur about its middle, never turned; each thing it
+// wears shifted about the middle of its drawing's view; each clinger about
+// its place in the fur; each spark moved round it; each room thing about
+// its middle, or the top or the foot of its spot; its shadow on its ground;
+// and the line a new dye soaks up the fur to, level across the stage.
 // Each pose is written into a record the scene keeps, so laying out a frame
 // makes none.
 
@@ -108,8 +107,7 @@ export function dollPose(
  * Writes where the fuzzball's body is laid on the canvas, standing or
  * seated, as a frame moves it: moved across and down, leaning, scaled, and
  * squashed about its foot, its width its widen over the square root of its
- * squash, so it keeps its size, as the design's dollSvg() stands it; and
- * faded.
+ * squash so it keeps its size; and faded.
  */
 export function bodyPose(
   layout: StageLayout,

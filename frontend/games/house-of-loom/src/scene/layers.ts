@@ -1,9 +1,8 @@
 // The stage's layers, one container each, made back to front in the view's
 // STAGE_LAYERS order, so a layer's place in it is its depth; and the frame
-// each lays its parts out in, as the design's stageSvg() and dollSvg() nest
-// them: the stage's, about its middle; the fuzzball's, about its middle
-// where it stands or sits; or its body's, leaning, squashed and lifted
-// about its foot.
+// each lays its parts out in: the stage's, about its middle; the
+// fuzzball's, about its middle where it stands or sits; or its body's,
+// leaning, squashed and lifted about its foot.
 
 import { recordOf } from "@fz/core/records";
 import type { GameObjects, Scene } from "phaser";

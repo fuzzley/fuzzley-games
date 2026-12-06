@@ -2,9 +2,8 @@
 // frame its shape moves, and held still at rest: its cut, its dyes, its
 // charge, its sway, its trim and the hat that presses it flat, or stands it
 // up as it lands, at the palette and the fuzzball's scale.
-// A new dye or pattern soaks up it as the design's stageSvg() wipes it:
-// the new fur painted over the old, inside a group clipped below a line
-// that rises.
+// A new dye or pattern soaks up it in a wipe: the new fur painted over the
+// old, inside a group clipped below a line that rises.
 
 import { paintTexture } from "@fz/phaser/scene";
 import { group } from "@fz/phaser/shapes";

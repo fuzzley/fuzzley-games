@@ -1,8 +1,7 @@
-// The 7 things that hang from a room's ceiling, docs/archive/fuzz-dress-up/art/
-// decor-shell.mjs's last DRAWINGS ported line for line on the kit, with
-// its `BAT`: a hanging lamp, a paper lantern, a star mobile, a hanging
-// plant, a string of flags, a chandelier and paper bats, each in its dye
-// and the palette's felts, over the middle of the room.
+// The 7 things that hang from a room's ceiling, drawn on the kit: a hanging
+// lamp, a paper lantern, a star mobile, a hanging plant, a string of flags, a
+// chandelier and paper bats, each in its dye and the palette's felts, over the
+// middle of the room.
 
 import type { RoomThingId } from "../../../rules/catalog/room_things";
 import type { ThingDrawing } from "../drawing";

@@ -1,7 +1,6 @@
-// The felt the design decorates the shell with, at Some (C17): every panel
-// a patch of felt sewn onto the cloth of the page, as the design's
-// sketch/room/trim.mjs draws them, each flat, with no gradient, blur or
-// glow. The thread follows the fuzzball's dye through custom properties
+// The felt that decorates the shell at Some (C17): every panel is a patch
+// of felt sewn onto the cloth of the page, each flat, with no gradient,
+// blur or glow. The thread follows the fuzzball's dye through custom properties
 // the shell sets: --thread for a running stitch, --thread-felt for a trim,
 // --thread-tint for a wave, --padded and --padded-main for a padded edge,
 // and --weave for the page's weave. Each falls back to a quiet role until

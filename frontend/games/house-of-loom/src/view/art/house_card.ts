@@ -1,11 +1,9 @@
-// The house card's cutaway, as the design's sketch/room/screen.mjs draws
-// it, its drawCard()'s house and its doorSvg() ported line for line on the
-// kit: a Coral roof over the top floor's two rooms with its chimney, the
-// walls about the two floors below it, and the front door, the picture of
-// the tile requests and guests arrive at, drawn as a room is, 400 units a
-// side about its middle. A shape the sketch fills and strokes at once is
-// filled and then outlined. The card's words, its tiles' frames and the
-// stars on the door's mat are the shell's.
+// The house card's cutaway and front door, drawn on the kit: a Coral roof
+// over the top floor's two rooms with its chimney, the walls about the two
+// floors below it, and the front door, the picture of the tile requests and
+// guests arrive at, drawn as a room is, 400 units a side about its middle.
+// A shape that is filled and stroked is filled and then outlined. The card's
+// words, its tiles' frames and the stars on the door's mat are the shell's.
 
 import type { Area } from "@fz/phaser/shapes";
 import type { ArtPalette } from "./art_palette";

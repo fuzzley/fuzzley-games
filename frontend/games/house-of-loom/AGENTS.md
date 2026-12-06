@@ -4,14 +4,14 @@ These rules are Liana's House of Loom's own. Every game's, in
 [frontend/games/AGENTS.md](../AGENTS.md), the frontend's, in
 [frontend/AGENTS.md](../../AGENTS.md), and the repository's apply too.
 
-- **The design is the oracle.** The rules, the art, the visits, the feel
-  and the sounds are a port of the design's sketch, art, requests and
-  sound in `docs/archive/fuzz-dress-up/`, and where the game and the design
-  differ, the port is at fault until shown otherwise. A rule changes only
-  at the owner's word, and a rule so changed, or a fault shown in the
-  design, is changed there in the same commit as in the game, the
-  design's scripts run again for what they write, and named in the
-  commit's body.
+- **Pinned baselines are the oracle.** The rules, art, visits, feel and
+  sounds are held to committed pinned baselines in
+  `src/rules/visits/golden/`, `src/testing/fixtures/` and
+  `tools/sounds/measures.json`. Where code and a baseline disagree, treat
+  the code as at fault until shown otherwise. A rule changes only at the
+  owner's word; update the affected baselines deliberately in the same
+  commit, review their diffs, and name the rule change and moved baselines
+  in the commit's body.
 - **A failed golden judgment or report row is a bug, never a file to rewrite
   silently.** `src/rules/visits/golden/judged.json` and
   `src/rules/visits/golden/report_tables.json` are the pinned judgment and

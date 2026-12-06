@@ -1,9 +1,8 @@
-// The fuzzball as a doll, docs/archive/fuzz-dress-up/art/doll.mjs ported line
-// for line on the kit: a disc of one color with fur drawn as round-ended
-// strokes, in 12 cuts and at any charge of static from Sleek to Frizzy, dyed in
-// 6 patterns, on a thin rim wherever the dye at the fur's edge has one. The
-// fuzzball's disc is 100 units across its radius, its middle at the origin, y
-// down.
+// The fuzzball as a doll, drawn on the kit: a disc of one color with fur
+// drawn as round-ended strokes, in 12 cuts and at any charge of static from
+// Sleek to Frizzy, dyed in 6 patterns, on a thin rim wherever the dye at the
+// fur's edge has one. The fuzzball's disc is 100 units across its radius, its
+// middle at the origin, y down.
 
 import { createXorshift } from "@fz/core/random";
 import { type PaintCommand, rect } from "@fz/phaser/shapes";

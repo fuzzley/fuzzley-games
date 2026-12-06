@@ -1,12 +1,11 @@
-// The stage at rest as one list of commands, as the design's look.mjs's
-// stageSvg() draws it: the backdrop, or a room drawn as its roomSvg() draws
-// one, then the fuzzball's shadow on its ground and the fuzzball and what
-// it wears in STAGE_LAYERS' order, as its dollSvg() draws them, set on the
-// stage at the scale and on the ground stageLayout() places it by, the
-// whole clipped to the stage's round corners. It knows no Phaser and no
-// page: the shell paints it as the picture and shows it, and a room alone,
-// as a tile of the house card. A room's things are drawn from ROOM_ART
-// handed in, so the room's module is loaded only where a room shows.
+// The stage at rest as one list of commands: the backdrop or a room, then
+// the fuzzball's shadow on its ground and the fuzzball and what it wears in
+// STAGE_LAYERS' order, set on the stage at the scale and on the ground
+// stageLayout() places it by, the whole clipped to the stage's round
+// corners. It knows no Phaser and no page: the shell paints it as the
+// picture and shows it, and a room alone, as a tile of the house card. A
+// room's things are drawn from ROOM_ART handed in, so the room's module is
+// loaded only where a room shows.
 
 import type { RoomThingId } from "../../rules/catalog/room_things";
 import type { WornSlot } from "../../rules/catalog/slots";
@@ -73,8 +72,7 @@ const HALF = ROOM_SIDE / 2;
 
 /**
  * Returns the fuzzball and what it wears at rest, a layer at a time, each
- * in the fuzzball's units about its disc's middle, as the design's
- * dollSvg() draws them, making a face.
+ * in the fuzzball's units about its disc's middle, making a face.
  */
 export function dollLayers(
   look: Look,
@@ -118,10 +116,10 @@ export function dollLayers(
 
 /**
  * Returns a room at rest, 400 units a side about its middle, its things
- * back to front, each lit one's light behind it, as the design's roomSvg()
- * draws one: its walls and its floor a tone deeper in a light palette
- * where a pale thing before them, or the pale fur of a fuzzball standing
- * in the room, would not stand out from them.
+ * back to front, each lit one's light behind it: its walls and its floor a
+ * tone deeper in a light palette where a pale thing before them, or the
+ * pale fur of a fuzzball standing in the room, would not stand out from
+ * them.
  */
 export function roomDrawing(
   decor: Decor,

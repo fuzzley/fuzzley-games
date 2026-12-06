@@ -1,8 +1,7 @@
-// A room's 6 windows, docs/archive/fuzz-dress-up/art/decor-shell.mjs's window
-// DRAWINGS ported line for line on the kit, with its `outside()` and
-// `outlook()`: curtains, a round window, an arched window, shutters, a Moon
-// window and a window box. Each pane looks out on dusk in a dark palette
-// and day in a light one, but the Moon window's, which is night in both.
+// A room's 6 windows, drawn on the kit with `outside()` and `outlook()`:
+// curtains, a round window, an arched window, shutters, a Moon window and a
+// window box. Each pane looks out on dusk in a dark palette and day in a light
+// one, except the Moon window, which is night in both.
 
 import type { ColorMode } from "@fz/style/themes";
 import type { RoomThingId } from "../../../rules/catalog/room_things";

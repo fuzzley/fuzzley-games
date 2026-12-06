@@ -1,10 +1,8 @@
-// The 8 seats, docs/archive/fuzz-dress-up/art/wardrobe.mjs's SEATS ported line
-// for line on the kit, each in the two parts look.mjs's dollSvg() draws about
-// the fuzzball sitting in it or on it: its part behind the fuzzball, and its
-// part in front. The cloud, the flowerpot, the swim ring and the cauldron hold
-// the fuzzball inside them, so only they draw a part in front; the flowerpot is
-// all in front. A seat is drawn at its own size, as the design's
-// grown(seat, 1, 0, 0) leaves it.
+// The 8 seats, drawn on the kit in two parts around the fuzzball sitting in or
+// on them: a part behind the fuzzball and a part in front. The cloud, the
+// flowerpot, the swim ring and the cauldron hold the fuzzball inside them, so
+// only they draw a part in front; the flowerpot is all in front. Each seat is
+// drawn at its own size without extra scaling.
 
 import type { ThingId } from "../../../rules/catalog/wardrobe";
 import type { ThingDrawing } from "../drawing";

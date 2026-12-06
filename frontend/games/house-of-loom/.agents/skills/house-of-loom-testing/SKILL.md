@@ -6,12 +6,10 @@ description: How Liana's House of Loom's specs run and are written, and what to 
 # Testing Liana's House of Loom
 
 How the game's specs run, the helpers they share, and what to do when one
-that holds the game to its design fails. The patterns of every Angular
-workspace's specs are the `angular-testing` skill's, and the headless
-Phaser harness is `phaser-core`'s. Paths are relative to
-`frontend/games/house-of-loom/`, where the commands run, but for the
-design's, under `docs/archive/fuzz-dress-up/`, whose scripts run from the
-repository's root.
+that holds the game to its pinned baselines fails. The patterns of every
+Angular workspace's specs are the `angular-testing` skill's, and the
+headless Phaser harness is `phaser-core`'s. Paths are relative to
+`frontend/games/house-of-loom/`, where the commands run.
 
 ## Projects and Coverage
 
@@ -60,16 +58,15 @@ Then:
 
 ## Looks, Rooms, Taps and Visits
 
-- **Write a look or a room short, as the design does:** `lookOf()`
-  (`src/testing/looks.ts`), a thing by its id; `decorOf()`
-  (`src/testing/rooms.ts`), with `ANSWERING_THINGS` and `answerOf()` for
-  the room things that answer a tap.
+- **Write a look or a room short:** `lookOf()` (`src/testing/looks.ts`), a
+  thing by its id; `decorOf()` (`src/testing/rooms.ts`), with
+  `ANSWERING_THINGS` and `answerOf()` for the room things that answer a tap.
 - **The stage as a tap lands,** for `momentOf()`: `tapOn()` in the dressing
   room, `tapIn()` in a room and `dressedUpIn()` for Dress up
   (`src/testing/taps.ts`).
 - **A visit:** `visitNamed()` by its key, and `playing()` for a game with
   one in play (`src/testing/visits.ts`), where `BEACH_DAY`, `GAME_DAY` and
-  `FIRST_GUEST` are the visits the design's storyboards play.
+  `FIRST_GUEST` are the visits the storyboards play.
 
 ## The Judge's Goldens
 
@@ -105,18 +102,16 @@ holds its parts to pinned baselines in `src/testing/fixtures/solver.json`.
 
 ## When One Fails
 
-Each of these holds the game to the sketch's own answers, so a failure is
-the port's fault until the sketch is shown wrong.
+Each of these holds the game to an independent pinned baseline, so treat a
+failure as a bug in the code until the owner deliberately changes a rule or
+content.
 
-1. **A golden line.** The spec's diff shows the line with the game's answer. The
-   digit that differs names the wish, its visit's file gives the wish's kind,
-   and the line after the bar what was judged. Read the game's grant of that
-   kind (`lookGrants()`, `src/rules/judge/look_wishes.ts`, or `roomGrants()`,
-   `src/rules/judge/room_wishes.ts`) beside the sketch's (`grants()` in
-   `docs/archive/fuzz-dress-up/sketch/rules.mjs`, `roomGrants()` in
-   `docs/archive/fuzz-dress-up/sketch/house.mjs`). Give the wish's spec in
-   `pure` a case of that look or room that fails as the line did, then fix the
-   rule.
+1. **A golden line.** The spec's diff shows the line with the game's answer.
+   The digit that differs names the wish, its visit's file gives the wish's
+   kind, and the line after the bar what was judged. Inspect the rule in
+   `lookGrants()` (`src/rules/judge/look_wishes.ts`) or `roomGrants()`
+   (`src/rules/judge/room_wishes.ts`), add a focused case in `pure` that
+   reproduces the mismatch, and fix the rule.
 2. **A report row, or a visit not granted in full.** With the goldens
    passing, the judge is right, and the fault is a player's or in what is
    owned. Print the row with `yarn report:visits` and read it beside
@@ -126,15 +121,15 @@ the port's fault until the sketch is shown wrong.
    `surpriseLook()`), and either may come of what is owned (`tilesAt()`). A
    guest's are `playGuest()`'s, drawing through `surpriseRoom()`. The part
    at fault gains a case in its spec.
-3. **A feel number, a room moment trajectory, or a sound's measure.** The
-   pinned baseline (`feel.spec.ts`, `src/testing/fixtures/room_motion.json`,
-   or `tools/sounds/measures.json`) stands, and the code moves to it unless
+3. **A drawing, a feel number, a room moment trajectory, or a sound's
+   measure.** The pinned baseline (`src/testing/fixtures/art_marks.json`,
+   `art_views.json`, `feel.spec.ts`, `room_motion.json`, or
+   `tools/sounds/measures.json`) stands, and the code moves to it unless
    retuned deliberately.
-4. **Where the sketch is shown at fault,** or the owner changes a rule,
-   change the sketch beside the port, in one commit. Run the design's
-   scripts that read what changed, in the order of design.md's
-   "Regenerating", read their diffs, and name in the commit's body the
-   fault, the sketch's lines it changed and the files that moved.
+4. **Where the owner deliberately changes a rule, drawing, feel or visit,**
+   update the affected pinned baselines in the same commit, review every
+   baseline diff carefully, and name the reason and moved files in the
+   commit's body.
 
 ## The Moments
 
@@ -148,8 +143,8 @@ the port's fault until the sketch is shown wrong.
   version of it (`motion: "less"`), which its spec plays too.
 - **The moments are held to pinned baselines four ways:**
   `src/view/moment/feel.spec.ts` holds every number of `FeelTuning` to its
-  pinned baseline and derived invariants; `storyboards.spec.ts` plays
-  each storyboard's taps and reads each frame its caption tells of;
+  pinned baseline and derived invariants; `storyboards.spec.ts` plays each
+  storyboard's taps and reads each frame its caption tells of;
   `room/sketch.spec.ts` holds every room moment's sampled trajectory and
   flying marks to `src/testing/fixtures/room_motion.json`; and the measures
   specs (`measures.spec.ts`, `room/measures.spec.ts`) hold the timing and
@@ -184,9 +179,9 @@ the port's fault until the sketch is shown wrong.
 - **The shell's keys:** `src/app/keys.spec.ts` holds every key and Tab
   stop through the page.
 - **A spec that renders the whole page lays the shelves out:**
-  `layShelvesOut()` (`src/testing/shelves_laid.ts`) gives them the
-  design's phone's room, since they measure it as the page first renders
-  and jsdom gives them none, which shows a single tile.
+  `layShelvesOut()` (`src/testing/shelves_laid.ts`) gives them phone-sized
+  room, since they measure it as the page first renders and jsdom gives
+  them none, which shows a single tile.
 - **The scripts take up games the rules keep:** `check:layout` and
   `capture:screenshots` store the games of `tools/stored_game.mjs` through
   `keptGame()` (`src/testing/kept_game.ts`), and

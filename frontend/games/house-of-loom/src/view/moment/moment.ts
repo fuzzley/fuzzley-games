@@ -44,9 +44,9 @@ export type Key = CoreKey<Easing>;
  * degrees clockwise, and how far it has faded, from 0, shown, to 1, gone.
  *
  * The fuzzball's body alone keeps its size as it squashes: its width is
- * its widen over the square root of its squash, as the design's dollSvg()
- * draws it. Any other part's squash and widen are its height and its width
- * and nothing more, as a room thing bounces.
+ * its widen over the square root of its squash. Any other part's squash
+ * and widen are its height and its width and nothing more, as a room thing
+ * bounces.
  */
 export const CHANNELS = [
   "x",

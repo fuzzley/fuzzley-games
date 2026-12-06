@@ -3,14 +3,14 @@ import { contrast } from "./deepen";
 import { dyeInks } from "./dyes";
 import { rimmed } from "./rim";
 
-/** The Plain backdrop of the design's Classic felt, as art/palette.mjs samples its well. */
+/** The Plain backdrop well of the Classic felt reference palette. */
 const FELT_PLAIN = 0xe3e8ef;
 
-/** The Plain backdrop of the design's Midnight blue. */
+/** The Plain backdrop well of the Midnight blue reference palette. */
 const MIDNIGHT_PLAIN = 0x16253f;
 
 describe("rimmed", () => {
-  it("rims Gold, Orange, Lime and Lint gray fur on the Classic felt's Plain backdrop, as the design does", () => {
+  it("rims Gold, Orange, Lime and Lint gray fur on Classic felt's Plain backdrop", () => {
     const dyes = rimmed(dyeInks("light"), FELT_PLAIN);
 
     expect(DYE_IDS.filter((id) => dyes[id].rim !== undefined)).toEqual([

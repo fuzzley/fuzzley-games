@@ -1,8 +1,6 @@
-// The fuzzball's eyes, docs/archive/fuzz-dress-up/art/doll.mjs's eyes() ported
-// line for line on the kit: two dark ovals, each with a glint, made into
-// the 7 faces a fuzzball pulls, and moved to look where it looks. They
-// are the design's own, not the house's fuzzball's (C4), so the glasses
-// and the lashes the design draws over them sit where it drew them.
+// The fuzzball's eyes, drawn on the kit: two dark ovals, each with a glint,
+// made into the 7 faces a fuzzball pulls, and moved to look where it looks,
+// sized and placed so the glasses and lashes drawn over them align cleanly.
 
 import type { ArtPalette } from "./art_palette";
 import type { Face } from "./faces";

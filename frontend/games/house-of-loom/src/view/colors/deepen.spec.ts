@@ -31,7 +31,7 @@ function paletteOf(
   };
 }
 
-/** The design's Classic felt, as art/palette.mjs samples it, whose measures the design's Accessibility gives. */
+/** Classic felt reference palette, whose contrast bounds hold for light palettes. */
 const FELT = paletteOf("light", {
   page: 0xf3f5f7,
   panel: 0xffffff,
@@ -40,7 +40,7 @@ const FELT = paletteOf("light", {
   edge: 0xcdd5e0,
 });
 
-/** The design's Midnight blue, as art/palette.mjs samples it. */
+/** Midnight blue reference palette for dark mode. */
 const MIDNIGHT = paletteOf("dark", {
   page: 0x0e1a2b,
   panel: 0x192b47,
@@ -174,12 +174,11 @@ describe("plateBehind", () => {
 });
 
 describe("quiet", () => {
-  // Each as the design's art/decor-shell.mjs works it out.
   it.each([
     ["walls", { base: 0x8eaedb, low: 0x789dd0, high: 0xb7cbe8 }],
     ["floor", { base: 0x739dd9, low: 0x638fce, high: 0xa5c0e7 }],
   ] as const)(
-    "mixes the %s' dye into a light palette's edge, its seams toward its shade and its pattern toward the panel, as the design's room does",
+    "mixes the %s' dye into a light palette's edge, its seams toward its shade and its pattern toward the panel",
     (surface, shades) => {
       expect(quiet(FELT.dyes.blue, FELT, QUIET[surface])).toEqual(shades);
     },

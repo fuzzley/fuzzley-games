@@ -1,8 +1,7 @@
-// What stands behind the fuzzball, as the design's stageSvg() draws it: a
-// backdrop of the wardrobe's, or a room, decorated as the moment shows it
-// or as the house keeps it, and which room of the house that is; and the
-// point each of a room's things turns and scales about as a moment moves
-// it.
+// What stands behind the fuzzball: a backdrop of the wardrobe's, or a room
+// decorated as the moment shows it or as the house keeps it, and which room
+// of the house that is; and the point each of a room's things turns and
+// scales about as a moment moves it.
 
 import { type BackdropId, isBackdropId } from "../../rules/catalog/backdrops";
 import type { RoomId } from "../../rules/catalog/rooms";

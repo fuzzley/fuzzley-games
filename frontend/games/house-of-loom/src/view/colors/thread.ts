@@ -1,10 +1,10 @@
-// The colors the felt is sewn and padded in, as the design's
-// sketch/room/trim.mjs works them out (C17): from the fuzzball's dye, a
-// patch's running stitch, the trim of felt that hangs under it and the soft
-// wave along the foot of its background, and from the palette, the padded
-// edge under what can be pressed and the faint weave of the page. Each thread is softened toward the panel
-// or a shade deeper where the dye would not show, and the wave is never so
-// strong that the panel's dimmer text is hard to read on it.
+// The colors the felt is sewn and padded in (C17): from the fuzzball's dye,
+// a patch's running stitch, the trim of felt that hangs under it and the
+// soft wave along the foot of its background, and from the palette, the
+// padded edge under what can be pressed and the faint weave of the page.
+// Each thread is softened toward the panel or a shade deeper where the dye
+// would not show, and the wave is never so strong that the panel's dimmer
+// text is hard to read on it.
 
 import type { ColorMode } from "@fz/style/themes";
 import type { ArtPalette, DyeInks } from "../art/art_palette";

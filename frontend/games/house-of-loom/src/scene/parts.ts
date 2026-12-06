@@ -1,9 +1,8 @@
-// The look's parts on the stage, each in its layer, as the design's
-// stageSvg() and dollSvg() draw them: the backdrop, where no room stands
-// behind the fuzzball, whose things room/room_parts.ts draws; the
-// fuzzball's shadow on its ground; a seat's part behind it and its part in
-// front; a cape's cloth behind the fur and the rest of it over; the face,
-// the glasses and the hat; each clinger in its place in the fur; the
+// The look's parts on the stage, each in its layer: the backdrop, where no
+// room stands behind the fuzzball, whose things room/room_parts.ts draws;
+// the fuzzball's shadow on its ground; a seat's part behind it and its part
+// in front; a cape's cloth behind the fur and the rest of it over; the
+// face, the glasses and the hat; each clinger in its place in the fur; the
 // sparks about Frizzy fur; and a thing in the air, where the moment flies
 // it. Each is painted into a texture through the cache, at its palette and
 // its layer's scale, and laid each frame from the moment's records.

@@ -1,10 +1,8 @@
-// The inks a room's things are drawn in, as the design's room.mjs dyes
-// them in its roomSvg(): each thing in the dye it was given or else the one
-// it comes in, and the walls and the floor a tone deeper in a light palette
-// where a pale thing before them, or the pale fur of a fuzzball standing in
-// the room, would not stand out from them, as its behind() deepens them;
-// and the color of what flies from a thing as it answers a tap, as the
-// sketch's flying() draws it.
+// The inks a room's things are drawn in: each thing in the dye it was given
+// or else the one it comes in, and the walls and the floor a tone deeper in
+// a light palette where a pale thing before them, or the pale fur of a
+// fuzzball standing in the room, would not stand out from them; and the
+// color of what flies from a thing as it answers a tap.
 
 import {
   type AnswerEffect,
@@ -23,7 +21,7 @@ export interface RoomInking {
   readonly fur: number | undefined;
 }
 
-/** The spots whose things stand before a room's walls, and before its floor, so the surface behind a pale one deepens, as the design's room.mjs has them. */
+/** The spots whose things stand before a room's walls, and before its floor, so the surface behind a pale one deepens. */
 const BEFORE = {
   walls: ["window", "hanging", "above", "big", "corner"],
   floor: ["rug", "big", "corner"],

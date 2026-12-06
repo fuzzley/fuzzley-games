@@ -1,8 +1,7 @@
-// The fur as a frame shows it, as the design's dollSvg() draws it: the
-// look's cut, dye and pattern, at the frame's charge, its tufts leaning as
-// it sways, standing out as far as its trim, and pressed flat under a hat
-// except while the frame stands it up; and a new dye or pattern soaking up
-// it as stageSvg()'s wipe draws it.
+// The fur as a frame shows it: the look's cut, dye and pattern at the
+// frame's charge, its tufts leaning as it sways, standing out as far as its
+// trim, and pressed flat under a hat except while the frame stands it up;
+// and a new dye or pattern soaking up it in a wipe.
 
 import { group } from "@fz/phaser/shapes";
 import type { ThingId } from "../../rules/catalog/wardrobe";
@@ -50,8 +49,8 @@ function pressesOf(
  * Returns a look's fur in a palette, at a charge, its tufts leaning some
  * degrees as it sways, standing out as far as a trim: from 1, all the way,
  * to 0, pulled in to the body, its whole edge pressed as far; and pressed
- * flat under its hat, as the design's dollSvg() presses it, unless it
- * stands up there, unpressed, as a hat lands or anything lifts off.
+ * flat under its hat unless it stands up there, unpressed, as a hat lands
+ * or anything lifts off.
  */
 export function furArt(
   look: Look,
