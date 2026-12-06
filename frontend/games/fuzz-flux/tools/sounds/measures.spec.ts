@@ -1,26 +1,33 @@
-import { designSounds } from "./measures.mjs";
+import { LADDERED, takesOf } from "../../src/view/effects/ladder";
+import { SOUNDS } from "../../src/view/effects/sounds";
+import { SOUND_MEASURES } from "./measures.mjs";
 
-describe("designSounds", () => {
-  it("reads each sound's row of the table, what plays it and its measures, and nothing else", () => {
-    const table = [
-      "| Sound | When it plays | ms | Peak, dBFS | Average, dBFS | Middle of its energy, Hz |",
-      "| ----- | ------------- | -- | ---------- | ------------- | ------------------------ |",
-      "| `knock-2` | A brick loses a layer. | 410 | -14.0 | -27.3 | 620 |",
-    ].join("\n");
+/** Higher-rung takes of laddered sounds, whose recipes are checked per rung. */
+const TAKES_UP = new Set<string>(
+  LADDERED.flatMap((sound) =>
+    takesOf(sound)
+      .filter(({ rung }) => rung > 0)
+      .map((take) => take.sound),
+  ),
+);
 
-    expect(designSounds(table)).toEqual(
-      new Map([
-        [
-          "knock-2",
-          {
-            when: "A brick loses a layer.",
-            ms: 410,
-            peak: -14,
-            average: -27.3,
-            centroid: 620,
-          },
-        ],
-      ]),
+describe("SOUND_MEASURES", () => {
+  it("lists every base sound of the view's sprite in order, and nothing else", () => {
+    expect([...SOUND_MEASURES.keys()]).toEqual(
+      SOUNDS.filter((name) => !TAKES_UP.has(name)),
     );
+  });
+
+  it("gives every base sound a description and physically valid acoustic bounds", () => {
+    const invalid = [...SOUND_MEASURES.entries()].filter(
+      ([, measure]) =>
+        measure.when.trim() === "" ||
+        measure.ms <= 0 ||
+        measure.peak >= 0 ||
+        measure.average > measure.peak ||
+        measure.centroid <= 0,
+    );
+
+    expect(invalid).toEqual([]);
   });
 });

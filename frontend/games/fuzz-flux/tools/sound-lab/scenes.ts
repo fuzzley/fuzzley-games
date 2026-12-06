@@ -1,10 +1,7 @@
 // The sound lab's scenes: the ladder, each sound that climbs it on every rung,
-// and the design's ten reels (docs/archive/fuzz-flux/sound/make-sounds.mjs),
-// each played from the sprite as the scene plays it, each bunch's note, bubble
-// and zap on its wave's rung of the ladder, 0 for a move's first wave as the
-// design's reels count them, played from the take nearest it, and the same
-// moments on the design's take beside them, each made at its rung's own pitch,
-// as the design's reels are.
+// and nine reels of play, each played from the sprite as the scene plays it,
+// each bunch's note, bubble and zap on its wave's rung of the ladder, 0 for a
+// move's first wave, played from the take nearest it.
 
 import type { LabCue, LabScene } from "@fz/dev/sound-lab-page";
 import {
@@ -14,12 +11,11 @@ import {
   onRung,
 } from "../../src/view/effects/ladder";
 import type { SoundName } from "../../src/view/effects/sounds";
-import { type DesignSound, type DesignTake, climbedTo } from "./design_take";
 
-/** A sound the game and the design both play, neither on the ladder. */
-type Plain = Exclude<SoundName & DesignSound, LadderedSound>;
+/** A sound of the sprite that does not climb the ladder. */
+type Plain = Exclude<SoundName, LadderedSound | `${LadderedSound}-${string}`>;
 
-/** Describes something a scene plays at a moment, in seconds from its start, as the game and the design both play it. */
+/** Describes something a scene plays at a moment, in seconds from its start. */
 type Moment =
   | { readonly at: number; readonly sound: Plain; readonly volume?: number }
   | {
@@ -49,7 +45,7 @@ const CHORD = [
   { up: 4, from: 5, after: 0.044, volume: 0.5 },
 ] as const;
 
-/** How far apart the rungs of a scene of the ladder play, in seconds, as the design's reel of the ladder plays its notes. */
+/** How far apart the rungs of a scene of the ladder play, in seconds. */
 const RUNG_S = 0.36;
 
 /** The sizes of bunch whose notes a scene of the ladder plays, each with its scene's name and what it plays. */
@@ -57,7 +53,7 @@ const BUNCHES = [
   {
     size: 3,
     name: "a bunch's note",
-    what: "A bunch of 3's note, a little softer a rung up, with one take of its puff of air, where the design's own reel of the ladder plays three in turn,",
+    what: "A bunch of 3's note, a little softer a rung up,",
   },
   {
     size: 4,
@@ -136,32 +132,16 @@ function asGame(moment: Moment): LabCue<SoundName>[] {
   ];
 }
 
-/**
- * Returns how the design's take plays a moment: its sound made at the
- * rung, a bunch's note as softer a rung up as the design makes it.
- */
-function asDesign(moment: Moment): LabCue<DesignTake>[] {
-  if ("sound" in moment) return [moment];
-  if ("climbing" in moment) {
-    const { at, climbing: sound, rung, volume } = moment;
-    return [{ at, sound: climbedTo(sound, rung), volume }];
-  }
-  const { at, bunchOf, rung } = moment;
-  const chord = bunchOf >= 5 ? "note-5" : bunchOf === 4 ? "note-4" : "note";
-  return [{ at, sound: climbedTo(chord, rung) }];
-}
-
-/** Returns a scene of moments, as the game plays them and as the design's take does. */
+/** Returns a scene of moments, as the game plays them. */
 function scene(
   name: string,
   what: string,
   moments: readonly Moment[],
-): LabScene<SoundName, DesignTake> {
+): LabScene<SoundName> {
   return {
     name,
     what,
     cues: moments.flatMap(asGame),
-    before: moments.flatMap(asDesign),
   };
 }
 
@@ -170,16 +150,16 @@ function ladder(
   name: string,
   what: string,
   onEach: (at: number, rung: number) => Moment,
-): LabScene<SoundName, DesignTake> {
+): LabScene<SoundName> {
   return scene(
     `The ladder: ${name}`,
-    `${what} on each of the ladder's ${String(LADDER_CENTS.length)} rungs, C5 to A6, each played from the take nearest it; the design's take makes each at its rung.`,
+    `${what} on each of the ladder's ${String(LADDER_CENTS.length)} rungs, C5 to A6, each played from the take nearest it.`,
     LADDER_CENTS.map((_, rung) => onEach(rung * RUNG_S, rung)),
   );
 }
 
-/** The lab's scenes, the ladder's first and then the design's reels, in its order. */
-export const SCENES: readonly LabScene<SoundName, DesignTake>[] = [
+/** The lab's scenes, the ladder's first and then the play reels, in order. */
+export const SCENES: readonly LabScene<SoundName>[] = [
   ...BUNCHES.map(({ size, name, what }) =>
     ladder(name, what, (at, rung) => ({ at, bunchOf: size, rung })),
   ),

@@ -198,9 +198,10 @@ then takes it in this order, each step a whole commit or two.
    plays each of its hits as `src/view/timeline/hits.ts` hands them on, in
    full and with Less motion, its look at rest in
    `src/view/timeline/looks.ts`, and its sounds cued by name from `SOUNDS`
-   (`src/view/effects/sounds.ts`). Each sound is a recipe in
+   (`src/view/effects/sounds.ts`), pinned in `BASE_SOUNDS`
+   (`src/view/effects/sounds.spec.ts`). Each sound is a recipe in
    `tools/sounds/`, which `yarn build:sounds` makes and its spec holds to
-   the design's `docs/archive/fuzz-flux/sound/measures.md`.
+   the pinned measures in `tools/sounds/measures.mjs`.
 
 Some specs list every element by hand, to edit with a new one:
 `src/rules/catalog/elements.spec.ts`, `src/app/help/help.component.spec.ts`

@@ -1,7 +1,8 @@
 {
-  // What runs in Node through Vite: the configs Vite and Vitest run, and the
-  // specs under tools/. @fz/style's Vite plugin imports its modules by their
-  // full file names, as Node needs.
+  // What runs through Vite rather than in the app: the configs Vite and
+  // Vitest run, the specs under tools/, and the sound lab's page, which the
+  // dev server alone serves. @fz/style's Vite plugin imports its modules by
+  // their full file names, as Node needs.
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": true,
@@ -10,10 +11,7 @@
     // scripts under tools/ carry their types in JSDoc;
     // tsconfig.scripts.json checks them.
     "allowJs": true,
-    // The sound lab makes the design's take from the design's own recipes,
-    // under docs/ at the repository's root.
-    "rootDir": "../../..",
-    "types": ["node", "vitest/globals"]
+    "types": ["node", "vite/client", "vitest/globals"]
   },
   "include": ["vite.config.ts", "vitest.config.ts", "tools/**/*.ts"]
 }

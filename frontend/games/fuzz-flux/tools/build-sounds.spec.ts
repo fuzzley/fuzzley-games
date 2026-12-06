@@ -17,7 +17,6 @@ import {
   wav,
 } from "@fz/dev/synth";
 import shipped from "../src/scene/sounds/sprite.json";
-import { designText } from "../src/testing/design_files";
 import {
   LADDERED,
   LADDER_CENTS,
@@ -38,15 +37,12 @@ import {
   spriteOf,
 } from "./build-sounds.mjs";
 import type { LadderedRecipe } from "./sounds/ladder.mjs";
-import { type DesignSound, designSounds } from "./sounds/measures.mjs";
+import { SOUND_MEASURES, type SoundMeasure } from "./sounds/measures.mjs";
 
-/** Describes a sound by the measures the design's table gives it. */
-type Measures = Omit<DesignSound, "when">;
+/** Describes a sound by its pinned acoustic measures. */
+type Measures = Omit<SoundMeasure, "when">;
 
-/** The design's measures of its sounds, by name, from its table. */
-const DESIGN = designSounds(designText("sound/measures.md"));
-
-/** How long each frame a sound's spectrum is read over is, in samples, as the design read its sounds. */
+/** How long each frame a sound's spectrum is read over is, in samples. */
 const FRAME = 1024;
 
 /** How far apart the frames start, in samples. */
@@ -54,8 +50,7 @@ const HOP = 256;
 
 /**
  * Returns a sound's power at each frequency up to half the sample rate,
- * summed over Hann-windowed frames from its start, as the design's table was
- * read, so its numbers mean the same.
+ * summed over Hann-windowed frames from its start.
  */
 function powerOf(x: Signal): Float64Array {
   const power = new Float64Array(FRAME / 2);
@@ -84,18 +79,18 @@ function sum(values: Iterable<number>): number {
   return total;
 }
 
-/** Returns the share of a sound's energy above 6 kHz, from 0 to 1, as the design's rule reads it. */
+/** Returns the share of a sound's energy above 6 kHz, from 0 to 1. */
 function aboveSixKhzOf(x: Signal): number {
   const power = powerOf(x);
   return sum(power.filter((_, bin) => frequencyOf(bin) > 6000)) / sum(power);
 }
 
-/** Describes a recipe's sound as the spec measures it, beside the design's measures of it. */
+/** Describes a recipe's sound as the spec measures it, beside its pinned measures. */
 interface Measured extends Measures {
   readonly name: string;
   /** The share of its energy above 6 kHz, from 0 to 1. */
   readonly aboveSixKhz: number;
-  readonly design: Measures;
+  readonly pinned: Measures;
 }
 
 /** Describes a recipe's sound, finished. */
@@ -110,7 +105,7 @@ const FINISHED: readonly Finished[] = RECIPES.map((recipe) => ({
   x: finished(recipe),
 }));
 
-/** The takes of the laddered sounds above the foot, which the design measures none of. */
+/** The takes of the laddered sounds above the foot, which are checked per rung. */
 const TAKES_UP = new Set<string>(
   LADDERED.flatMap((sound) =>
     takesOf(sound)
@@ -119,11 +114,11 @@ const TAKES_UP = new Set<string>(
   ),
 );
 
-/** Returns a recipe's sound measured, with the design's measures of it, or throws for one the design has none of. */
+/** Returns a recipe's sound measured, with its pinned measures, or throws for one with none pinned. */
 function measured({ recipe, x }: Finished): Measured {
-  const design = DESIGN.get(recipe.name);
-  if (design === undefined) {
-    throw new Error(`The design measures no sound "${recipe.name}".`);
+  const pinned = SOUND_MEASURES.get(recipe.name);
+  if (pinned === undefined) {
+    throw new Error(`No pinned measures for sound "${recipe.name}".`);
   }
   const power = powerOf(x);
   return {
@@ -133,11 +128,11 @@ function measured({ recipe, x }: Finished): Measured {
     average: 10 * Math.log10(sum(x.map((v) => v ** 2)) / x.length),
     centroid: sum(power.map((p, bin) => p * frequencyOf(bin))) / sum(power),
     aboveSixKhz: aboveSixKhzOf(x),
-    design,
+    pinned,
   };
 }
 
-/** Every recipe's sound the design measures, measured once for every case. */
+/** Every base recipe's sound, measured once for every case. */
 const MEASURED = FINISHED.filter(
   ({ recipe }) => !TAKES_UP.has(recipe.name),
 ).map(measured);
@@ -279,32 +274,32 @@ describe("the shipped sprite", () => {
   );
 });
 
-describe("each sound, held to the design's measures", () => {
+describe("each sound, held to its pinned measures", () => {
   it.each(MEASURED)(
-    "$name lasts as long as the design's, within 10%",
-    ({ ms, design }) => {
-      expect(Math.abs(ms / design.ms - 1)).toBeLessThanOrEqual(0.1);
+    "$name lasts as long as pinned, within 10%",
+    ({ ms, pinned }) => {
+      expect(Math.abs(ms / pinned.ms - 1)).toBeLessThanOrEqual(0.1);
     },
   );
 
   it.each(MEASURED)(
-    "$name peaks at the design's peak, within 1 dB",
-    ({ peak, design }) => {
-      expect(Math.abs(peak - design.peak)).toBeLessThanOrEqual(1);
+    "$name peaks at its pinned peak, within 1 dB",
+    ({ peak, pinned }) => {
+      expect(Math.abs(peak - pinned.peak)).toBeLessThanOrEqual(1);
     },
   );
 
   it.each(MEASURED)(
-    "$name sits at the design's average level, within 1.5 dB",
-    ({ average, design }) => {
-      expect(Math.abs(average - design.average)).toBeLessThanOrEqual(1.5);
+    "$name sits at its pinned average level, within 1.5 dB",
+    ({ average, pinned }) => {
+      expect(Math.abs(average - pinned.average)).toBeLessThanOrEqual(1.5);
     },
   );
 
   it.each(MEASURED)(
-    "$name centers its energy where the design's does, within 15%",
-    ({ centroid, design }) => {
-      expect(Math.abs(centroid / design.centroid - 1)).toBeLessThanOrEqual(
+    "$name centers its energy where pinned, within 15%",
+    ({ centroid, pinned }) => {
+      expect(Math.abs(centroid / pinned.centroid - 1)).toBeLessThanOrEqual(
         0.15,
       );
     },

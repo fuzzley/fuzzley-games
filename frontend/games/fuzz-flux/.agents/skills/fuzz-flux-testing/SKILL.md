@@ -45,10 +45,9 @@ Then:
   own beside it,** so one that answers wrongly can't let a spec pass that
   tests nothing. A change to one that has none yet adds its spec first.
 - **The specs read the design's own files,** through
-  `src/testing/design_files.ts`: the feel's words in `design.md`, the
-  sketch's code and page, the sets' files, the sketch's certificates and
-  results, and the sounds' measures. A number moved in the design and not
-  the game, or in the game and not the design, fails.
+  `src/testing/design_files.ts`: the sets' files and the sketch's
+  certificates and results. A number moved in the design and not the game,
+  or in the game and not the design, fails.
 - **Never edit a file a script writes:** the golden games,
   `src/rules/golden/<set>.json`, and `src/testing/golden_samples.ts`, which the
   sketch's `golden.mjs` writes; the certificates in
