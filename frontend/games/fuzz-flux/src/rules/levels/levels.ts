@@ -1,9 +1,7 @@
 // Fuzz Flux's levels: the sets a player chooses from, numbered from 1 in
-// the order they are played. Each set's file in this folder is the
-// design's, docs/archive/fuzz-flux/levels/, copied as it is and formatted, so a
-// level is redrawn in docs/archive/fuzz-flux/levels/drafts.mjs, its set built
-// again by the sketch's scripts, and copied here again, never edited here
-// alone.
+// the order they are played. Each set's JSON file in this folder is live
+// game data validated by `levels.spec.ts`, certified by `yarn certify:deals`,
+// and checked against its targets by `yarn report:levels`.
 
 import { type NumberedLevel, levelsOf } from "@fz/core/levels";
 import type { BrickLayers } from "../catalog/elements";

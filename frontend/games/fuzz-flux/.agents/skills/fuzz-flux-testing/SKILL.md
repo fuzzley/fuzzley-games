@@ -44,9 +44,11 @@ Then:
 - **A helper in `src/testing/` whose answer a spec trusts has a spec of its
   own beside it,** so one that answers wrongly can't let a spec pass that
   tests nothing. A change to one that has none yet adds its spec first.
-- **The specs read the design's own files,** through
-  `src/testing/design_files.ts`: the sets' files. A number moved in the
-  design and not the game, or in the game and not the design, fails.
+- **The specs anchor on committed local fixtures,** never external archive
+  files: the level JSONs in `src/rules/levels/`, golden sets in
+  `src/rules/golden/`, certificates in `src/rules/levels/certificates/`,
+  pinned feel/ladder/timeline/sound constants in their specs, and pinned
+  sound measures in `tools/sounds/measures.mjs`.
 - **Never edit a file a script writes:** the golden games,
   `src/rules/golden/<set>.json`, and `src/testing/golden_samples.ts`, which the
   sketch's `golden.mjs` writes; the certificates in

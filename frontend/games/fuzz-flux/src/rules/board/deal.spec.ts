@@ -1,38 +1,38 @@
 import { gameFrom, pictureOf } from "../../testing/board_picture";
-import { DESIGN_SETS, designSet } from "../../testing/design_files";
 import { HOLDS_AND_GOALS, HOLDS_ONLY } from "../../testing/partial_rules";
 import { findBunches } from "../bunches/find";
-import { type Level, levelSetOf } from "../levels/level";
+import type { Level } from "../levels/level";
+import { LEVELS as GAME_LEVELS } from "../levels/levels";
 import { legalMoves } from "../move/swap";
 import { OPENING_MOVES } from "../tuning";
 import { deal } from "./deal";
 import { turnFrame } from "./orientation";
 
-/** Every level of the design's four sets. */
-const LEVELS = DESIGN_SETS.flatMap((set) => levelSetOf(designSet(set)).levels);
+/** Every level of the game's four sets. */
+const LEVELS: readonly Level[] = GAME_LEVELS.map(({ data }) => data);
 
-/** Every deal of every level of the design's, by its level's id and its seed. */
+/** Every deal of every level, by its level's id and its seed. */
 const DEALS = LEVELS.flatMap((level) =>
   level.deals.map((seed) => [level.id, seed] as const),
 );
 
-/** Returns the design's level of an id. */
+/** Returns the level of an id. */
 function levelOf(id: string): Level {
   const level = LEVELS.find((each) => each.id === id);
   if (level === undefined) {
-    throw new Error(`The design has no level ${id}.`);
+    throw new Error(`No level has id ${id}.`);
   }
   return level;
 }
 
-/** Returns a level made up for a spec: the design's first, with the changes given. */
+/** Returns a level made up for a spec: level 1, with the changes given. */
 function madeUp(changes: Partial<Level>): Level {
   return { ...levelOf("1"), ...changes };
 }
 
 describe("deal", () => {
-  // Each deal below is the sketch's deal() of the same level and seed.
-  it("deals Warm-up's first level on its first deal as the sketch does", () => {
+  // Each opening board below is pinned for its level and seed.
+  it("deals Warm-up's first level on its first deal as pinned", () => {
     const game = deal(levelOf("1"), 1, HOLDS_ONLY);
 
     expect(pictureOf(game.board).pieces).toEqual([
@@ -113,7 +113,7 @@ describe("deal", () => {
     ]);
   });
 
-  // The sketch's deal 36 of level 12 takes its second try.
+  // Seed 36 of level 12 requires a second salt retry.
   it("deals again, by the next salt, where a try leaves a bunch standing or too few moves", () => {
     const game = deal(levelOf("12"), 36, HOLDS_AND_GOALS);
 

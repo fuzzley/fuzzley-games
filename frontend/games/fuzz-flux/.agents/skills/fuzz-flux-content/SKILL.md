@@ -108,11 +108,11 @@ of its own in `drafts.mjs`' `SETS`, and what each asks a row of the report's
 `TARGETS`, the set's first level asking more than the last of the set
 before by more than twice the floors' leeway. Then, in the game:
 
-1. **Its file** in `src/rules/levels/`, and its name in `DESIGN_SETS`
-   (`src/testing/design_files.ts`) and in the copies `levels.spec.ts` keeps.
-   Its asks go into `CLEARS_ASKED` (`src/testing/report_api.ts`) and
-   `PINNED_ASKS` in `src/testing/report_api.spec.ts`, alongside each level's
-   moves, deals and stars in `PINNED_LEVEL_TARGETS`.
+1. **Its file** in `src/rules/levels/`, and its JSON added to `SET_FILES`
+   in `src/rules/levels/level.spec.ts`. Its asks go into `CLEARS_ASKED`
+   (`src/testing/report_api.ts`) and `PINNED_ASKS` in
+   `src/testing/report_api.spec.ts`, alongside each level's moves, deals
+   and stars in `PINNED_LEVEL_TARGETS`.
 2. **Its certificates.** `yarn certify:deals --set <set id>` certifies the
    levels of `LEVELS`, so it runs with the set in `LEVEL_SETS` for that run
    alone, and the commit takes only the certificates' file, with its name

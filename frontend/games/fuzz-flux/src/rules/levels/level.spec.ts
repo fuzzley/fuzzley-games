@@ -1,5 +1,16 @@
-import { DESIGN_SETS, designSet } from "../../testing/design_files";
+import bedtime from "./bedtime.json";
+import bricksAndBars from "./bricks-and-bars.json";
 import { type Level, levelSetOf } from "./level";
+import warmUp from "./warm-up.json";
+import windyDays from "./windy-days.json";
+
+/** Each committed level-set JSON file, by its set id. */
+const SET_FILES: readonly (readonly [string, unknown])[] = [
+  ["warm-up", warmUp],
+  ["bricks-and-bars", bricksAndBars],
+  ["bedtime", bedtime],
+  ["windy-days", windyDays],
+];
 
 /** A level's file that the reader takes, as a set's file holds it. */
 const FILE = {
@@ -38,12 +49,11 @@ function levelWith(changes: Readonly<Record<string, unknown>> = {}): Level {
 }
 
 describe("levelSetOf", () => {
-  it.each(DESIGN_SETS)(
-    "reads the design's set %s whole, its 9 levels",
-    (set) => {
-      expect(levelSetOf(designSet(set)).levels).toHaveLength(9);
-    },
-  );
+  it.each(SET_FILES)("reads the set %s whole, its 9 levels", (id, json) => {
+    const set = levelSetOf(json);
+
+    expect({ id: set.id, count: set.levels.length }).toEqual({ id, count: 9 });
+  });
 
   it("reads a set's name and what its levels bring in", () => {
     const { id, name, about } = levelSetOf(setWith());

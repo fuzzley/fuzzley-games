@@ -2,19 +2,19 @@ import { levelsOf } from "@fz/core/levels";
 import { createRandom } from "@fz/core/random";
 import { itemAt } from "@fz/core/records";
 import { SIM_TIMEOUT_MS, quantile, sortedTimes } from "@fz/core/testing";
-import { DESIGN_SETS, designSet } from "../../../testing/design_files";
 import { randomGame } from "../../../testing/random_games";
 import { ELEMENT_RULES, WIND_RULE } from "../../elements/element_rules";
-import { type Level, levelSetOf } from "../../levels/level";
+import type { Level } from "../../levels/level";
+import { LEVEL_SETS } from "../../levels/levels";
 import { type SavedGame, readSavedGame } from "../saved_game";
 
-/** How many moves each saved game holds: a long game, at the sketch's 99th percentile. */
+/** How many moves each saved game holds: a long game at the 99th percentile. */
 const MOVES = 33;
 
 /** How many times each saved game is read and timed, after one that warms the code up. */
 const ROUNDS = 3;
 
-/** The rules the levels are played by: the game's own elements and wind, which play every golden game as the sketch does. */
+/** The rules the levels are played by: the game's own elements and wind. */
 const RULES = { elements: ELEMENT_RULES, wind: WIND_RULE };
 
 /** Returns a level with moves enough for a long game, and a goal no game of them meets. */
@@ -29,10 +29,7 @@ function lengthened(level: Level): Level {
 
 /** Every level of the four sets, lengthened, in the order they are played. */
 const LEVELS = levelsOf(
-  DESIGN_SETS.map((name) => {
-    const set = levelSetOf(designSet(name));
-    return { ...set, levels: set.levels.map(lengthened) };
-  }),
+  LEVEL_SETS.map((set) => ({ ...set, levels: set.levels.map(lengthened) })),
 );
 
 /** Returns a saved game of a long random game on each level's first deal. */
@@ -60,8 +57,7 @@ function readTime(saved: SavedGame): number {
 }
 
 // Printed, not held to a number, since a runner times nothing alike twice:
-// the plan asks for 50 ms or less, where the sketch reads 33 moves in
-// under 15 ms.
+// targets 50 ms or less for replaying 33 moves.
 describe("readSavedGame's time", { timeout: SIM_TIMEOUT_MS }, () => {
   it(`is timed on games of ${String(MOVES)} moves on every level, each read back`, () => {
     const games = longGames();

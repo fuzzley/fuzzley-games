@@ -1,28 +1,13 @@
-import { DESIGN_SETS, designSet } from "../../testing/design_files";
 import { layOut } from "../board/picture";
-import bedtime from "./bedtime.json";
-import bricksAndBars from "./bricks-and-bars.json";
-import { type Level, levelSetOf } from "./level";
+import type { Level } from "./level";
 import { arrivalProblem, levelProblem } from "./level_rules";
 import { LEVELS, LEVEL_BRICK_LAYERS, LEVEL_SETS } from "./levels";
-import warmUp from "./warm-up.json";
-import windyDays from "./windy-days.json";
-
-/** Each set's file as the game keeps it, by the name of the design's file it copies. */
-const COPIES: Readonly<Record<(typeof DESIGN_SETS)[number], unknown>> = {
-  "warm-up": warmUp,
-  "bricks-and-bars": bricksAndBars,
-  bedtime,
-  "windy-days": windyDays,
-};
 
 /** Every level of the four sets, in the order they are played. */
-const EVERY_LEVEL: readonly Level[] = DESIGN_SETS.flatMap(
-  (set) => levelSetOf(COPIES[set]).levels,
-);
+const EVERY_LEVEL: readonly Level[] = LEVELS.map(({ data }) => data);
 
 describe("the levels", () => {
-  it("are the design's four sets, in the order they are played", () => {
+  it("are the four sets, in the order they are played", () => {
     expect(LEVEL_SETS.map(({ id }) => id)).toEqual([
       "warm-up",
       "bricks-and-bars",
@@ -31,7 +16,7 @@ describe("the levels", () => {
     ]);
   });
 
-  it("number Warm-up's levels 1 to 9, Bricks and bars' 10 to 18, Bedtime's 19 to 27 and Windy days' 28 to 36, each by its id, as the design's appendix does", () => {
+  it("number Warm-up's levels 1 to 9, Bricks and bars' 10 to 18, Bedtime's 19 to 27 and Windy days' 28 to 36, each by its pinned id and name", () => {
     expect(
       LEVELS.map(({ number, data }) => [number, data.id, data.name]),
     ).toEqual([
@@ -73,19 +58,9 @@ describe("the levels", () => {
       [36, "36", "The big bunch"],
     ]);
   });
-
-  it.each(DESIGN_SETS)("keep the set %s as the design's file has it", (set) => {
-    expect(COPIES[set]).toEqual(designSet(set));
-  });
 });
 
 describe("every level of the four sets", () => {
-  it("is numbered 1 to 36 in the order the sets are played", () => {
-    expect(EVERY_LEVEL.map(({ id }) => id)).toEqual(
-      Array.from({ length: 36 }, (_, place) => String(place + 1)),
-    );
-  });
-
   it.each(EVERY_LEVEL)(
     "keeps the rules a level keeps: level $id, $name",
     (level) => {
