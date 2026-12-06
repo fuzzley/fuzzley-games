@@ -18,18 +18,13 @@ These rules are Fuzz Flux's own. Every game's, in
   rewritten blindly from what `play()` or `encore()` makes, or its spec
   holds the rules to themselves. (Timeline and pool fixtures in
   `SKETCH_MOVES` follow the same hand-verified rule.)
-- **No level is eased past its floor.** What each level asks of the casual
-  player (`CLEARS_ASKED` in `src/testing/report_api.ts`, pinned in
-  `src/testing/report_api.spec.ts`) and the 4-point floor leeway
-  (`src/rules/levels/every_floor/casual.spec.ts`) are fixed: neither is
-  lowered or widened to let a level pass. A level is redrawn only for a
-  failed check or at the owner's word, as the `fuzz-flux-content` skill's
-  "Redrawing a Level" says.
 - **Before writing or changing a spec, read the `fuzz-flux-testing`
   skill.** It has the three Vitest projects and what runs in each, the
   boards drawn as pictures and the pinned move fixtures, what the golden
   games, the certificates and the floors hold, and the feel's, the
   timeline's, the scene's and the shell's helpers.
 - **Before redrawing a level, adding a set, or bringing in an element,
-  read the `fuzz-flux-content` skill.** It has the files each edits in the
-  game, the order they land in, and the scripts and checks that hold each.
+  read the `fuzz-flux-content` skill.** A level is redrawn only for a
+  failed check or at the owner's word; the skill has the files each edits
+  in the game, the order they land in, and the scripts and checks that
+  hold each.

@@ -67,6 +67,11 @@ These rules hold for every game under `frontend/games/`. The frontend's, in
   value, as each game's `src/view/colors/brick_colors.ts`, Rickashay's
   `src/view/art/hatch_tint.ts` and `@fz/brick-wall/view/aim_settings` do.
   No check weighs a chunk, so an import that breaks this passes them all.
+- **No floor, ceiling, check or leeway bound is eased to let a level or
+  sound pass.** Whether it holds a level's clear floor, blind ceiling,
+  sweet-spot check or leeway, or a sound's leeway on its pinned measures,
+  the bound stays fixed: a level that falls short is redrawn, and a sound
+  past its bound is retuned.
 - **Saved games outlive the code.** What a game stores goes through
   `@fz/ui/storage`: settings and records as a `storedSignal()`, a game
   under way with `keepSaved()`. State a change adds to a game in play joins

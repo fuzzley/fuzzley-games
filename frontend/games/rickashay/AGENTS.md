@@ -15,6 +15,3 @@ in [frontend/AGENTS.md](../../AGENTS.md), and the repository's apply too.
 - **Before adding or redrawing a level, adding a set, or bringing in a kind
   of brick or a trait, read the `rickashay-content` skill.** It has the
   files each takes, the order they land in and the checks that hold each.
-- **No floor, ceiling or check is eased to let a level pass.** They are
-  the design's, and a level that falls short of one is redrawn, as the
-  `rickashay-content` skill's "Redrawing a Level" says.

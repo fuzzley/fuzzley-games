@@ -18,9 +18,6 @@ These rules are Liana's House of Loom's own. Every game's, in
   visit-report baselines. Neither is edited to mask a failing rule: find the
   fault in the game first, as the `house-of-loom-testing` skill's "When One
   Fails" says.
-- **No bound is raised to let the port pass.** The sounds' leeway on the
-  pinned measures in `tools/build-sounds.spec.ts` stays as it is: a sound
-  past it is tuned again.
 - **Before adding or changing a thing worn, a room thing, a request, a
   guest or a kind of wish, read the `house-of-loom-content` skill.**
 - **Before writing or changing a spec, read the `house-of-loom-testing`
