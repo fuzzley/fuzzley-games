@@ -127,7 +127,7 @@ and the sprite's order. Then, in the game:
 ## A Request
 
 1. **In `requests.mjs`:** its words (`name`, `says`, `thanks`, and a secret
-   wish's `hint`), its 3 wishes, whose words the sketch's `wishWords()`
+   wish's `hint`), its 3 wishes, whose words the sketch's `wishWords`
    writes, the look it arrives in, what it keeps, the photo it brings and
    its gift. Every word is player text; the sketch's report refuses a
    request that says more than 34 words or whose thanks overrun a gift's 2
@@ -161,11 +161,11 @@ thing (`room:<id>`). `guests.json` is copied over
 ## A Kind of Wish
 
 The sketch's first: a look's in `docs/archive/fuzz-dress-up/sketch/rules.mjs`
-(its type, `grants()` and `wishWords()`) and its search's `nearness()` in
+(its type, `grants()` and `wishWords`) and its search's `nearness()` in
 `solve.mjs`, or a room's in `guests.mjs` (`RoomAsk` and `wordsOf()`) and
 `house.mjs` (`roomGrants()`, `nearness()`); `MINDS` or `ROOM_MINDS` in
 `docs/archive/fuzz-dress-up/sketch/room/game.mjs` where a visitor minds seeing
-it broken; and its edges in `golden.mjs`' `lookEdges()` or `roomEdges()`. Then
+it broken; and its edges in `golden.mjs`' `lookEdges` or `roomEdges`. Then
 the game: its type in `src/rules/judge/wishes.ts`, in the JSON's shape, its
 reader in `src/rules/judge/read_wishes.ts`, its grant in `lookGrants()`
 (`src/rules/judge/look_wishes.ts`) or `roomGrants()`

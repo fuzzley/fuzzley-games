@@ -109,8 +109,10 @@ Security Policy from `nginx/content-security-policy.conf`.
   mention in the same change, which
   `git grep -n <name> -- '*AGENTS.md' '*.agents/*'` finds.
   `node .agents/check-skill-references.mjs`, part of `yarn lint`, fails a
-  relative link that does not resolve and a backticked path that does not
-  exist.
+  relative link that does not resolve, and a backticked path, `@fz/…` entry
+  or `name()` that no longer exists. It can't tell a name that moved, that
+  a comment still mentions or that now does something else, so the search
+  is still the author's.
 - **`.agents/agents/commit-reviewer.md` changes in the same commit as the
   rules it condenses:** this file's for code, doc comments and specs, and
   `frontend/AGENTS.md`'s for Angular and Sass.

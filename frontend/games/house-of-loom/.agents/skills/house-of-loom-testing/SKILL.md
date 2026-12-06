@@ -82,7 +82,7 @@ Then:
 `node docs/archive/fuzz-dress-up/sketch/golden.mjs` judges, with the sketch's
 own `judge()` and `judgeRoom()`, 300 looks drawn for each request from what a
 player owns on reaching it, 300 rooms for each guest, and a look or a room just
-inside and just outside each wish (`lookEdges()`, `roomEdges()`), and writes
+inside and just outside each wish (`lookEdges`, `roomEdges`), and writes
 each as a line after its answer to `judged.json`.
 `src/rules/visits/golden/golden.spec.ts` judges each line's look or room by the
 game's judge, for the game's own visits, and holds the line, the game's answer

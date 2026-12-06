@@ -2,14 +2,15 @@
 // Checks that the skills, the repository's under `.agents/skills` and each
 // workspace's under its own, the agent definitions under `.agents/agents`
 // and every `AGENTS.md` still describe the code as it is: every relative
-// markdown link resolves, and every backticked path exists. It holds each
-// `AGENTS.md` to its budget of bytes and requires a sibling `CLAUDE.md`
-// importing it (outside `.agents/AGENTS.md`), holds each skill's description
-// to its cap of characters, and requires each workspace skill to start with
-// its workspace's folder name (`<workspace>-`). Outside CI, it also warns
-// about a skill or a definition Claude Code can't load, whose link in the
-// `.claude/skills` beside it, or in the repository's `.claude/agents`, is
-// missing or leads nowhere.
+// markdown link resolves, every backticked path exists, every backticked
+// `@fz/…` entry is one its library has, and every backticked `name()` is a
+// name the code holds. It holds each `AGENTS.md` to its budget of bytes and
+// requires a sibling `CLAUDE.md` importing it (outside `.agents/AGENTS.md`),
+// holds each skill's description to its cap of characters, and requires each
+// workspace skill to start with its workspace's folder name
+// (`<workspace>-`). Outside CI, it also warns about a skill or a definition
+// Claude Code can't load, whose link in the `.claude/skills` beside it, or in
+// the repository's `.claude/agents`, is missing or leads nowhere.
 //
 // Usage: node .agents/check-skill-references.mjs
 
@@ -51,6 +52,32 @@ const ROOT_FILES = new Set([
   "README.md",
   "skills-lock.json",
 ]);
+
+// What the code's names are read from: the files git tracks, or would, under
+// these. A live design's scripts under `docs/` count, since a skill may send
+// an agent to run one. An archived one's don't: it keeps the names the code
+// had, so it would pass a mention of one the code has since renamed.
+const CODE_ROOTS = [
+  "frontend",
+  "docs",
+  ":(exclude)docs/archive",
+  ".agents",
+  ".github",
+  "docker-entrypoint.d",
+];
+
+// A file whose names count, by its extension: source, a template, a
+// stylesheet or a script. Data and configs call nothing.
+const CODE_FILE = /\.(ts|mts|mjs|cjs|js|py|html|scss|sh)$/;
+
+// A backticked token that calls a name with nothing handed in, such as
+// `storedSignal()` or `ConfirmService.ask()`: its last name is the one held
+// to the code.
+const NAME_CALLED = /^(?:[A-Za-z_$][\w$]*\.)*([A-Za-z_$][\w$]*)\(\)$/;
+
+// A backticked token that names a library, or an entry of one, such as
+// `@fz/ui/dialog`.
+const LIBRARY_ENTRY = /^@fz\/([a-z-]+)(?:\/([\w./-]+))?$/;
 
 // Folders the search for `AGENTS.md` files never enters: installed packages,
 // and what builds and tests write. Hidden folders are skipped too, but for
@@ -241,6 +268,160 @@ function checkPaths(file, text, base, problems) {
     if (!paths.some((full) => pathExists(full) || isIgnored(full))) {
       problems.push(
         `${path.relative(REPO_ROOT, file)}: no such path -> ${candidate}`,
+      );
+    }
+  }
+}
+
+/**
+ * Returns every name the code holds: each identifier in a file of code that
+ * git tracks, or would once it is added.
+ *
+ * @returns {Set<string>}
+ */
+function namesInCode() {
+  const files = execFileSync(
+    "git",
+    [
+      "ls-files",
+      "-z",
+      "--cached",
+      "--others",
+      "--exclude-standard",
+      "--",
+      ...CODE_ROOTS,
+    ],
+    { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 2 ** 28 },
+  )
+    .split("\0")
+    .filter((file) => CODE_FILE.test(file));
+  /** @type {Set<string>} */
+  const names = new Set();
+  for (const file of files) {
+    const full = path.join(REPO_ROOT, file);
+    // A file git still lists and the working tree has lost holds no name.
+    if (!fs.existsSync(full)) continue;
+    for (const [name] of fs
+      .readFileSync(full, "utf8")
+      .matchAll(/[A-Za-z_$][\w$]*/g)) {
+      names.add(name);
+    }
+  }
+  return names;
+}
+
+/**
+ * Adds a problem for each backticked `name()` in a file whose name the code
+ * doesn't hold, as one renamed or removed since.
+ *
+ * A name the code still holds anywhere passes, in a comment as in a call, so
+ * this catches the name that is gone, not the one that moved.
+ *
+ * @param {string} file
+ * @param {string} text The file's contents.
+ * @param {ReadonlySet<string>} names Every name the code holds.
+ * @param {string[]} problems
+ */
+function checkNames(file, text, names, problems) {
+  for (const [, token = ""] of text.matchAll(/`([^`\n]+)`/g)) {
+    const name = NAME_CALLED.exec(token.trim())?.[1];
+    if (name !== undefined && !names.has(name)) {
+      problems.push(
+        `${path.relative(REPO_ROOT, file)}: no such name in the code -> ${token}`,
+      );
+    }
+  }
+}
+
+/** @typedef {Record<string, unknown>} Exports A `package.json`'s `exports`. */
+
+/** @type {Map<string, Exports | undefined>} */
+const exportsRead = new Map();
+
+/**
+ * Returns the `exports` of a library's `package.json`, read once, or
+ * undefined where it has none.
+ *
+ * @param {string} folder The library's folder.
+ * @returns {Exports | undefined}
+ */
+function exportsOf(folder) {
+  if (!exportsRead.has(folder)) {
+    /** @type {{exports?: Exports}} */
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(folder, "package.json"), "utf8"),
+    );
+    exportsRead.set(folder, manifest.exports);
+  }
+  return exportsRead.get(folder);
+}
+
+/**
+ * Returns whether a library has an entry: one its `package.json` exports
+ * whose file is there, or, in a library that exports nothing by name, any
+ * path inside it.
+ *
+ * @param {string} folder The library's folder.
+ * @param {string} entry The entry's path from the library's name, such as
+ *   `view/aiming`.
+ * @returns {boolean}
+ */
+function hasEntry(folder, entry) {
+  const exported = exportsOf(folder);
+  if (exported === undefined) return fs.existsSync(path.join(folder, entry));
+
+  const wanted = `./${entry}`;
+  for (const [key, target] of Object.entries(exported)) {
+    const [before = "", after] = key.split("*");
+    /** @type {string} */
+    let starred;
+    if (after === undefined) {
+      if (key !== wanted) continue;
+      starred = "";
+    } else {
+      const fits =
+        wanted.length > before.length + after.length &&
+        wanted.startsWith(before) &&
+        wanted.endsWith(after);
+      if (!fits) continue;
+      starred = wanted.slice(before.length, wanted.length - after.length);
+    }
+    // A target is a path, or a path for each condition, such as `sass`.
+    const targets =
+      typeof target === "string" ? [target] : Object.values(target ?? {});
+    if (
+      targets.some(
+        (to) =>
+          typeof to === "string" &&
+          fs.existsSync(path.join(folder, to.replaceAll("*", starred))),
+      )
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Adds a problem for each backticked `@fz/…` in a file that names a library
+ * that isn't there, or an entry its library doesn't have.
+ *
+ * @param {string} file
+ * @param {string} text The file's contents.
+ * @param {string[]} problems
+ */
+function checkEntries(file, text, problems) {
+  for (const [, token = ""] of text.matchAll(/`([^`\n]+)`/g)) {
+    const candidate = token.trim().replace(/[.,;:)]+$/, "");
+    const [, library, entry] = LIBRARY_ENTRY.exec(candidate) ?? [];
+    if (library === undefined) continue;
+    const folder = path.join(REPO_ROOT, "frontend", "lib", library);
+    const there =
+      fs.existsSync(path.join(folder, "package.json")) &&
+      (entry === undefined || hasEntry(folder, entry));
+    if (!there) {
+      problems.push(
+        `${path.relative(REPO_ROOT, file)}: no such library entry -> ${candidate}`,
       );
     }
   }
@@ -492,6 +673,7 @@ const longDescriptions = [];
 /** @type {string[]} */
 const skillNameProblems = [];
 const bases = skillBases();
+const names = namesInCode();
 for (const root of bases.filter((base) => fs.existsSync(base.skills))) {
   for (const entry of fs.readdirSync(root.skills, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
@@ -505,6 +687,8 @@ for (const root of bases.filter((base) => fs.existsSync(base.skills))) {
       checkRelativeLinks(file, text, problems);
       if (!UPSTREAM_SKILLS.has(entry.name)) {
         checkPaths(file, text, root.base, problems);
+        checkNames(file, text, names, problems);
+        checkEntries(file, text, problems);
         if (file === path.join(skillDir, "SKILL.md")) {
           checkDescription(file, text, longDescriptions);
           checkSkillFrontmatterName(
@@ -524,6 +708,8 @@ for (const name of agentDefinitions()) {
   const text = fs.readFileSync(file, "utf8");
   checkRelativeLinks(file, text, problems);
   checkPaths(file, text, REPO_ROOT, problems);
+  checkNames(file, text, names, problems);
+  checkEntries(file, text, problems);
 }
 /** @type {string[]} */
 const oversized = [];
@@ -533,6 +719,8 @@ for (const file of agentsFilesIn(REPO_ROOT)) {
   const text = fs.readFileSync(file, "utf8");
   checkRelativeLinks(file, text, problems);
   checkPaths(file, text, baseOfAgentsFile(file), problems);
+  checkNames(file, text, names, problems);
+  checkEntries(file, text, problems);
   checkSize(file, text, oversized);
   checkSiblingClaude(file, claudeProblems);
 }
@@ -556,7 +744,7 @@ if (problems.length) {
   console.error(`Reference check failed (${problems.length}):\n`);
   for (const problem of problems) console.error(`  ${problem}`);
   console.error(
-    "\nA skill, an agent definition or an AGENTS.md that names a path which does not exist will be followed anyway.",
+    "\nA skill, an agent definition or an AGENTS.md that names a path, an entry or a name() which does not exist will be followed anyway.",
   );
 }
 if (oversized.length) {
