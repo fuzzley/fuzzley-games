@@ -155,6 +155,69 @@ describe("forward", () => {
 
     expect(answer.status).toBe(502);
   });
+
+  it("stays up when the upstream server drops mid-response after headers", async () => {
+    let requests = 0;
+    let dropUpstream!: () => void;
+    const game = await listen((_req, res) => {
+      requests += 1;
+      if (requests === 1) {
+        res.writeHead(200, { "content-type": "text/plain" });
+        res.write("partial");
+        dropUpstream = () => {
+          res.socket?.destroy();
+        };
+        return;
+      }
+      res.writeHead(200, { "content-type": "text/plain" });
+      res.end("recovered");
+    });
+    const site = await listen((req, res) => {
+      forward(game, req, res);
+    });
+
+    const first = await fetch(`${site}/play/minesweeper/first`);
+    dropUpstream();
+    const bodyError: unknown = await first
+      .text()
+      .catch((caught: unknown) => caught);
+    const next = await fetch(`${site}/play/minesweeper/second`);
+
+    expect(first.status).toBe(200);
+    expect(bodyError).toBeInstanceOf(Error);
+    expect(next.status).toBe(200);
+    expect(await next.text()).toBe("recovered");
+  });
+
+  it("destroys the upstream request when the client disconnects early", async () => {
+    let markStarted!: () => void;
+    let markClosed!: (aborted: boolean) => void;
+    const upstreamStarted = new Promise<void>((resolve) => {
+      markStarted = resolve;
+    });
+    const upstreamClosed = new Promise<boolean>((resolve) => {
+      markClosed = resolve;
+    });
+    const game = await listen((_req, res) => {
+      markStarted();
+      res.on("close", () => {
+        markClosed(!res.writableFinished);
+      });
+    });
+    const site = await listen((req, res) => {
+      forward(game, req, res);
+    });
+    const abort = new AbortController();
+
+    const pending = fetch(`${site}/play/minesweeper/slow`, {
+      signal: abort.signal,
+    }).catch(() => undefined);
+    await upstreamStarted;
+    abort.abort();
+    await pending;
+
+    expect(await upstreamClosed).toBe(true);
+  });
 });
 
 /** Returns a game the site lists, by its slug, with anything else given. */
@@ -220,11 +283,12 @@ describe("missingImages", () => {
 
 describe("loadCatalog", () => {
   let catalog: Catalog;
+  let concurrent: Catalog;
 
   // It loads the app's files through Vite, which a busy runner has taken
   // longer over than a test may.
   beforeAll(async () => {
-    catalog = await loadCatalog();
+    [catalog, concurrent] = await Promise.all([loadCatalog(), loadCatalog()]);
   }, 30_000);
 
   it("loads the site's games, and the pictures each shows, through Vite", () => {
@@ -235,6 +299,11 @@ describe("loadCatalog", () => {
       "/play/solitaire/docs/screenshots/klondike/thumb.webp",
       "/play/solitaire/docs/screenshots/klondike/preview.webp",
     ]);
+  });
+
+  it("memoizes the loaded catalog across concurrent and later calls", async () => {
+    expect(concurrent).toBe(catalog);
+    expect(await loadCatalog()).toBe(catalog);
   });
 });
 
@@ -354,5 +423,19 @@ describe("readGameManifest", () => {
     writeManifest("minesweeper", '{ "title": "Minesweeper" }');
 
     expect(readGameManifest(publicDir, "minesweeper")).toBeUndefined();
+  });
+
+  it("throws a clear error naming the manifest path on malformed JSON", () => {
+    writeManifest("minesweeper", "{ broken");
+    const manifestPath = path.join(
+      publicDir,
+      "play",
+      "minesweeper",
+      "game.json",
+    );
+
+    expect(() => readGameManifest(publicDir, "minesweeper")).toThrow(
+      manifestPath,
+    );
   });
 });

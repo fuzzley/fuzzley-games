@@ -1,6 +1,6 @@
 {
-  // The build's own TypeScript, which runs in Node: vite.config.ts, the
-  // plugins and specs under tools/.
+  // The build's own TypeScript, which runs in Node: vite.config.ts,
+  // vitest.config.ts, and the plugins and specs under tools/.
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": true,
@@ -9,5 +9,5 @@
     "allowJs": true,
     "types": ["node", "vitest/globals"]
   },
-  "include": ["vite.config.ts", "tools/**/*.ts"]
+  "include": ["vite.config.ts", "vitest.config.ts", "tools/**/*.ts"]
 }

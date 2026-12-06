@@ -4,7 +4,12 @@ import { defineConfig } from "eslint/config";
 export default defineConfig(
   typescript({
     root: import.meta.dirname,
-    files: ["src/**/*.ts", "vite.config.ts", "tools/**/*.ts"],
+    files: [
+      "src/**/*.ts",
+      "vite.config.ts",
+      "vitest.config.ts",
+      "tools/**/*.ts",
+    ],
   }),
   angular({ files: ["src/**/*.ts"], prefix: "app" }),
   templates({ files: ["src/**/*.html"] }),

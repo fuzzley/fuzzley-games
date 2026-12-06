@@ -163,13 +163,28 @@ export function forward(
     new URL(req.url ?? "/", target),
     { method: req.method, headers: req.headers },
     (answer) => {
+      answer.on("error", () => {
+        if (!res.destroyed) res.destroy();
+      });
+      if (res.destroyed || res.writableEnded) {
+        answer.destroy();
+        return;
+      }
       res.writeHead(answer.statusCode ?? 502, answer.headers);
       answer.pipe(res);
     },
   );
   upstream.on("error", (error) => {
-    res.statusCode = 502;
-    res.end(`${target} didn't answer: ${error.message}`);
+    if (res.destroyed || res.writableEnded) return;
+    if (!res.headersSent) {
+      res.statusCode = 502;
+      res.end(`${target} didn't answer: ${error.message}`);
+    } else {
+      res.destroy();
+    }
+  });
+  res.on("close", () => {
+    if (!res.writableFinished) upstream.destroy();
   });
   req.pipe(upstream);
 }
@@ -226,13 +241,27 @@ async function importApp<T>(file: string): Promise<T> {
   return importThroughVite<T>(path.join(SITE_DIR, file), SITE_DIR);
 }
 
-/** Loads the site's catalog from the app. */
-export async function loadCatalog(): Promise<Catalog> {
-  const [data, model] = await Promise.all([
-    importApp<typeof GameData>("src/app/provider/games.ts"),
-    importApp<typeof GameModel>("src/app/model/game.ts"),
-  ]);
-  return { games: data.GAMES, imagesOf: model.imagesOf };
+let catalogPromise: Promise<Catalog> | undefined;
+
+/** Loads the site's catalog from the app, memoized for the build. */
+export function loadCatalog(): Promise<Catalog> {
+  if (catalogPromise === undefined) {
+    const loading = Promise.all([
+      importApp<typeof GameData>("src/app/provider/games.ts"),
+      importApp<typeof GameModel>("src/app/model/game.ts"),
+    ]).then(
+      ([data, model]) => ({
+        games: data.GAMES,
+        imagesOf: model.imagesOf,
+      }),
+      (error: unknown) => {
+        if (catalogPromise === loading) catalogPromise = undefined;
+        throw error;
+      },
+    );
+    catalogPromise = loading;
+  }
+  return catalogPromise;
 }
 
 /**
@@ -316,7 +345,9 @@ export function manifestProblems(
 
 /**
  * Returns a build's manifest from a folder of public files, or nothing when
- * it has none it can read.
+ * it is missing or does not match the manifest shape.
+ *
+ * @throws {Error} when the manifest file is not valid JSON.
  */
 export function readGameManifest(
   publicDir: string,
@@ -324,7 +355,14 @@ export function readGameManifest(
 ): GameManifest | undefined {
   const file = path.join(publicDir, "play", build, GAME_MANIFEST);
   if (!existsSync(file)) return undefined;
-  const manifest: unknown = JSON.parse(readFileSync(file, "utf8"));
+  const text = readFileSync(file, "utf8");
+  let manifest: unknown;
+  try {
+    manifest = JSON.parse(text);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(`Invalid JSON in ${file}: ${detail}`, { cause: error });
+  }
   return isGameManifest(manifest) ? manifest : undefined;
 }
 
