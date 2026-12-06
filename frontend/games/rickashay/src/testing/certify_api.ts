@@ -1,11 +1,10 @@
 // What tools/certify-levels.mjs certifies the levels through, which each
-// thread of its pool loads through Vite (docs/rickashay/design.md, "The
-// guarantee", checks 1 and 6): for a level on a depth, the library's
-// solver's line, replayed before it is handed back, and the level's rally
-// mark there, set by the careless player's floor games, with the line that
-// reaches it. Both lines must replay alike in every browser, so this is
-// held as the rules are (eslint.config.js), to their fence and their exact
-// arithmetic.
+// thread of its pool loads through Vite: for a level on a depth, the
+// library's solver's line, replayed before it is handed back, and the
+// level's rally mark there, set by the careless player's floor games, with
+// the line that reaches it. Both lines must replay alike in every browser,
+// so this is held as the rules are (eslint.config.js), to their fence and
+// their exact arithmetic.
 
 import type { Aim } from "@fz/brick-wall/rules/aims";
 import { DEPTHS } from "@fz/brick-wall/rules/field";
@@ -38,7 +37,7 @@ export const MARK_GAMES = { count: 20, seedStride: 1000 } as const;
 
 /** Describes a level certified on a depth: the solver's line, how widely it searched, and the level's rally mark there with the line that reaches it. */
 export interface MarkedLine {
-  /** The certificate: the aim of each round, by its index alone (C14). */
+  /** The certificate: the aim of each round, by its index alone. */
   readonly line: Line<Aim>;
   /** How widely the solver searched for it. */
   readonly search: Search;

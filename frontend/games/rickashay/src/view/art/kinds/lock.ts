@@ -1,10 +1,8 @@
-// A lock: `lock()` in `docs/rickashay/art/make-art.mjs`, a violet tile with
-// a slot across it for each of its bolts, 1, 2 or 3, the bolt in it while
-// it is shut, and the slot standing empty once it has slid back, the top
-// bolt first, as the design's Look table has it, where the art leaves a dim
-// stub of the bolt at the slot's right, which reads as a bolt part-way in.
-// The tile is the violet ink's, which a brick in a violet row shows too,
-// and its slots and bolts a frame over it for each look.
+// A lock: a violet tile with a slot across it for each of its bolts (1, 2
+// or 3), the bolt in it while shut and the slot standing empty once it has
+// slid back, top bolt first. The tile is the violet ink's, which a brick in
+// a violet row shows too, and its slots and bolts are a frame over it for
+// each look.
 //
 // A lock's look is its own and the flight's: the rules give it its bolts as
 // its tint, and the view writes the bolts the flight has drawn back into
@@ -13,9 +11,8 @@
 // shut.
 //
 // The slots are cut out in the marks' color, the field's, as a tough
-// brick's pips are, where the art darkens the violet, which keeps under 3:1
-// against the tile; the bolts are steel, where the art's are lighter, which
-// keeps under 3:1 against the light palettes' field.
+// brick's pips are, and the bolts are steel, so both keep 3:1 contrast
+// against the tile and across light and dark palettes.
 
 import { cellFrame, detailed } from "@fz/brick-wall/view/art";
 import { TINT } from "@fz/brick-wall/view/inks";
@@ -39,12 +36,12 @@ import {
 import { boltsBack, lockBolts } from "../lock_tint";
 
 /**
- * Says how a slot lies across its cell, as shares of it, the art's: from
- * its left end to its right, and half its height either side of its middle.
+ * Says how a slot lies across its cell, as shares of it: from its left end
+ * to its right, and half its height either side of its middle.
  */
 const SLOT = { left: 0.15, right: 0.85, half: 0.08 } as const;
 
-/** Where each slot's middle lies down its cell, by the lock's bolts, as shares of it, the art's, the top slot first. */
+/** Where each slot's middle lies down its cell, by the lock's bolts, as shares of it, the top slot first. */
 const SLOT_ROWS = {
   1: [0.48],
   2: [0.35, 0.61],
@@ -54,7 +51,7 @@ const SLOT_ROWS = {
 /** How far a bolt lies in from its slot's edge, the slot's rim showing round it, as a share of the cell: a device pixel at least at every unit the art is drawn at, 24 CSS pixels and up. */
 const RIM = 0.03;
 
-/** Where a shut bolt's keyhole lies across its cell and how round it is, as shares of the cell, the art's. */
+/** Where a shut bolt's keyhole lies across its cell and how round it is, as shares of the cell. */
 const KEYHOLE = { across: 0.3, radius: 0.026 } as const;
 
 /**

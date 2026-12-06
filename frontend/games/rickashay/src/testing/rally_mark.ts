@@ -1,11 +1,10 @@
 // A level's rally mark on a depth, the rally a flight earns its third star
-// at (C11), and the rally line that reaches it (docs/rickashay/design.md,
-// "The guarantee", check 6): the mark the middle one of the careless
-// player's best rallies over its floor games there, so a player who looks
-// no further than sixteen aims a round earns the star about every other
-// game; and the line its shots from the level's opening to the soonest
-// flight of those games that reached it, kept beside the certificate and
-// replayed with it. The games are handed in, as the library's careless
+// at, and the rally line that reaches it: the mark is the median of
+// the careless player's best rallies over its floor games there, so a player
+// who looks no further than sixteen aims a round earns the star about every
+// other game; and the line is its shots from the level's opening to the
+// soonest flight of those games that reached it, kept beside the certificate
+// and replayed with it. The games are handed in, as the library's careless
 // player leaves its seeds to its callers: a spec's from its holders'
 // floorGames(), a script's from @fz/dev/report's seeds. They are found in
 // Node and replayed in every browser, so this is held as the rules are
@@ -47,9 +46,9 @@ export function ralliesOf(play: RoundPlay, line: Line<Aim>): readonly number[] {
  * reaches it, from the careless player's games there, each replayed by
  * {@link ralliesOf}: the mark the middle one of each game's best rally, the
  * one at half their count once sorted, the higher of the two middles of an
- * even count, as the sketch took it; and the line the shots of whichever
- * game reached the mark soonest, the first of them where several did as
- * soon, from its first round to its first flight at the mark or over.
+ * even count; and the line the shots of whichever game reached the mark
+ * soonest, the first of them where several did as soon, from its first round
+ * to its first flight at the mark or over.
  *
  * It throws a `RangeError` for no games, which set no mark.
  */

@@ -1,11 +1,11 @@
-// What holds Rickashay's levels beatable, a spec file at a time
-// (docs/rickashay/design.md, "The guarantee"), over @fz/brick-wall's
-// holders: every level's certificate and rally line replayed on the depth
-// its file in every_level/ is named for; the careless player held to its
-// set's floor on the set and the depth its file in every_floor/ is named
-// for; and the blind ceiling, the sweet spot and the rally mark checked on
-// the set and the depth its file in every_check/ is named for. Vitest plays
-// the files side by side, and a file plays no depth but its own.
+// What holds Rickashay's levels beatable, a spec file at a time, over
+// @fz/brick-wall's holders: every level's certificate and rally line
+// replayed on the depth its file in every_level/ is named for; the careless
+// player held to its set's floor on the set and the depth its file in
+// every_floor/ is named for; and the blind ceiling, the sweet spot and the
+// rally mark checked on the set and the depth its file in every_check/ is
+// named for. Vitest plays the files side by side, and a file plays no depth
+// but its own.
 
 import { type Aim, isAim } from "@fz/brick-wall/rules/aims";
 import { DEPTHS } from "@fz/brick-wall/rules/field";
@@ -62,15 +62,12 @@ export const FLOOR_DEPTHS = [11, 13, 22] as const;
  * The depth each set's blind ceiling, sweet spots and rally marks are
  * checked on: the one where its levels come nearest a check.
  *
- * That is where they come nearest as certified, beside the sketch's
- * figures for the drafts (docs/rickashay/sketch/results.md): Warm-up's
- * blind on 18 (First bounce, 45 times in 100 here, 38 in the sketch),
- * Angles' blind on 21 (Bounce house, 70 here, where most of its sweet
- * spots are narrowest too), Tricks' sweet spot on 21 (Kaleidoscope, 0.75°
- * here as in the sketch, the least that passes) and Long rallies' sweet
- * spot on 12 (Greenhouse, 0.83° here as in the sketch). One depth a set
- * keeps its share of `sim` in CI's budget; `yarn report:levels` checks
- * every depth.
+ * Warm-up's blind check is tightest on 18 (First bounce at 45 times in
+ * 100), Angles' blind check on 21 (Bounce house at 70, where most of its
+ * sweet spots are narrowest too), Tricks' sweet spot on 21 (Kaleidoscope at
+ * 0.75°, the least that passes) and Long rallies' sweet spot on 12
+ * (Greenhouse at 0.83°). One depth a set keeps its share of `sim` in CI's
+ * budget; `yarn report:levels` checks every depth.
  */
 export const CHECK_DEPTHS = {
   "warm-up": 18,

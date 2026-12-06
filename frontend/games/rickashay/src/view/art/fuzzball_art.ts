@@ -1,14 +1,13 @@
 // The fuzzball's art: `@fz/phaser`'s fuzzball, its fur lifted by its
-// flight's rally, after `fuzzballAt()` in `docs/rickashay/art/make-art.mjs`.
-// Waiting, and to a rally of 9, its fur is as it grew; from 10 it is combed
-// half way to standing on end (`combedStrands()`); from 25 it stands on end;
-// and from 45 sparks stand about it too (`wornSparks()`). The hot shot is
-// the fuzzball red-hot, its fur on end, under a crown of flame
-// (`wornFlames()`), Brick Fuzz Pop's `hotShot()` there. Its eyes are a
-// frame of their own, cut out in the mark, which `eyesAt()` shifts the way
-// it flies, and half shut once it heads home, bored or brought home by a
-// guard (`eyesFrameOf()`). Each fuzzball is outlined in the mark, as one
-// with its sparks or flames (`fuzzballWearing()`).
+// flight's rally. Waiting, and to a rally of 9, its fur is as it grew; from
+// 10 it is combed half way to standing on end (`combedStrands()`); from 25
+// it stands on end; and from 45 sparks stand about it too (`wornSparks()`).
+// The hot shot is the fuzzball red-hot, its fur on end, under a crown of
+// flame (`wornFlames()`). Its eyes are a frame of their own, cut out in the
+// mark, which `eyesAt()` shifts the way it flies, and half shut once it
+// heads home, bored or brought home by a guard (`eyesFrameOf()`). Each
+// fuzzball is outlined in the mark, as one with its sparks or flames
+// (`fuzzballWearing()`).
 
 import type { Place } from "@fz/brick-wall/view/field_metrics";
 import {
@@ -35,9 +34,9 @@ import type { BallView } from "../run_state";
 import { FRAMES, FURS, type FrameName, type Fur } from "./frames";
 
 /**
- * How wide the fuzzball's grid is drawn, in field units, as the art draws
- * it, a fortieth of a cell to a unit of the grid: its body 0.26 units
- * round, about a fuzzball's `RADIUS`, and its fur past that.
+ * How wide the fuzzball's grid is drawn, in field units, a fortieth of a
+ * cell to a unit of the grid: its body 0.26 units round, about a fuzzball's
+ * `RADIUS`, and its fur past that.
  */
 const FUZZBALL_SIDE = 0.8;
 

@@ -1,6 +1,5 @@
-// Rickashay's levels: each set's file in this folder, nine levels a set.
-// These files are the levels' source: a level redrawn is edited here, not in
-// docs/rickashay/levels/.
+// Rickashay's levels: each set's JSON file in this folder, nine levels a set.
+// These files are the levels' source; add or redraw levels directly here.
 
 import {
   type LevelWall,
@@ -25,7 +24,7 @@ export interface LevelData {
   readonly id: string;
   /** Names it to the player. */
   readonly name: string;
-  /** What its wall is built around, as the design's table of the drafts says it, which the Ready card shows the player. */
+  /** What its wall is built around, shown on the Ready card. */
   readonly around: string;
   /** A picture of its wall, top row first, nine of the legend's characters a row. */
   readonly bricks: readonly string[];

@@ -1,19 +1,19 @@
-// A hatch, which a fuzzball rises through and is held up by coming down:
-// `hatch()` in `docs/rickashay/art/make-art.mjs`. It has no tile: a steel
-// bar along the top of its cell, the width of the cell, so hatches side by
-// side draw one bar, as the flight meets them, with a dot cut out of it for
-// each hold the hatches have left, and two chevrons under it, pointing up,
-// the way a fuzzball passes it. A hatch that has swung open shows two short
-// posts at its cell's sides, the bar gone, the chevrons left.
+// A hatch, which a fuzzball rises through and is held up by coming down. It
+// has no tile: a steel bar along the top of its cell, the width of the
+// cell, so hatches side by side draw one bar, as the flight meets them,
+// with a dot cut out of it for each hold the hatches have left, and two
+// chevrons under it, pointing up, the way a fuzzball passes it. A hatch
+// that has swung open shows two short posts at its cell's sides, the bar
+// gone, the chevrons left.
 //
 // A hatch's look is the flight's, not its own: the view writes it into the
 // wall it draws as the hatch's tint, `hatchTint()` in `../hatch_tint.ts`,
 // so the bars lose a dot at each hold and open at the last, and a wall the
 // rules make, every hatch's tint 0, shows them whole.
 //
-// The bar's ends are drawn square, as the art draws them, though the flight
-// cuts an end where nothing stands beside it: a kind's look holds nothing
-// of the bricks about it, and the tint holds the holds.
+// The bar's ends are drawn square, though the flight cuts an end where
+// nothing stands beside it: a kind's look holds nothing of the bricks about
+// it, and the tint holds the holds.
 
 import { cellFrame } from "@fz/brick-wall/view/art";
 import { itemAt } from "@fz/core/records";
@@ -39,24 +39,23 @@ import {
   type HatchHolds,
 } from "../frames";
 
-/** Where the bar runs down its cell, as shares of it, the art's: from its top to its foot, and its bright edge along its top. */
+/** Where the bar runs down its cell, as shares of it: from its top to its foot, and its bright edge along its top. */
 const BAR = { top: 0.02, foot: 0.2, edge: 0.06 } as const;
 
-/** How much white the bar's bright edge takes over the steel, the art's. */
+/** How much white the bar's bright edge takes over the steel. */
 const EDGE_WHITE = 0.42;
 
-/** How wide the seam between the bar's two leaves is, in field units, and how much black it takes over the steel, the art's. */
+/** How wide the seam between the bar's two leaves is, in field units, and how much black it takes over the steel. */
 const SEAM = { width: 0.02, black: 0.34 } as const;
 
 /**
- * How the dots sit along the bar, as shares of its cell, the art's: how
- * far apart they are, and how round each is. They sit about the middle of
- * the bar under its bright edge, a little under the art's middle of the
- * whole bar, so that no dot reaches into the edge at any scale.
+ * How the dots sit along the bar, as shares of its cell: how far apart they
+ * are, and how round each is. They sit about the middle of the bar under
+ * its bright edge so that no dot reaches into the edge at any scale.
  */
 const DOTS = { step: 0.14, radius: 0.036 } as const;
 
-/** The two chevrons under the bar, each through its points as shares of its cell, the art's, pointing up. */
+/** The two chevrons under the bar, each through its points as shares of its cell, pointing up. */
 const CHEVRONS = [
   [
     [0.33, 0.6],
@@ -72,11 +71,11 @@ const CHEVRONS = [
 
 /**
  * How an open hatch's two posts, its leaves hanging down, stand against
- * its cell's sides, from where the bar's top was, as shares of the cell,
- * the art's: how far down each reaches, and how wide it is. They are drawn
- * in the chevrons' color, where the art fades the steel toward the field,
- * which keeps under 3:1 against the field in four palettes, and without
- * the art's hinge holes, too small to read on a post a few pixels wide.
+ * its cell's sides, from where the bar's top was, as shares of the cell:
+ * how far down each reaches, and how wide it is. They are drawn in the
+ * chevrons' color so they keep 3:1 contrast against the field in every
+ * palette, without hinge holes that would be too small to read on a post a
+ * few pixels wide.
  */
 const POSTS = { tall: 0.5, wide: 0.09 } as const;
 

@@ -8,9 +8,10 @@ description: What adding or redrawing a level, adding a set of levels, or bringi
 What each addition to the game takes. How the specs run, how the
 certificates, the marks and the checks are found and held, and what to do
 when one fails are the [`rickashay-testing`](../rickashay-testing/SKILL.md)
-skill's. The design, with the kinds ("The bricks"), the rules a level keeps
-and the table of the drafts, is `docs/rickashay/design.md`. Paths are
-relative to `frontend/games/rickashay/`.
+skill's. The cataloged kinds are in `src/rules/catalog/kinds.ts`, the rules
+a level keeps are in `src/rules/levels/level_rules.ts`, and each set's
+levels live in `src/rules/levels/`. Paths are relative to
+`frontend/games/rickashay/`.
 
 ## A Level
 
@@ -33,44 +34,39 @@ Its block in its set's file in `src/rules/levels/`, with the four keys of
 `parseLevel()` refuses a picture that breaks `PICTURE_RULES`
 (`src/rules/levels/level_rules.ts`), naming the level, and
 `src/rules/levels/levels.spec.ts` holds every level to `levelProblem()` at
-its number. Their docs, and `levelProblem()`'s, give each rule, and the
-design's "The rules a level keeps" why. Two of the design's rules no
-picture can hold: a set's last level mixing what it taught, and the
-guarantee, which the certificates and the checks hold.
+its number. Their docs, and `levelProblem()`'s, give each rule. Two level
+rules no picture can hold: a set's last level mixing what it taught, and
+playability across every depth, which the certificates and the checks hold.
 
 ### Drawing a Level
 
-A wall is drawn in `docs/rickashay/levels/build.mjs`'s `DRAFTS`: a `name`,
-what it is `around`, its `courses`, each a few rows top first, and its
-`order`, the courses by letter from the lowest up, a digit in it the rows
-of air before the next course in place of one. Its `SETS` takes the drafts
-nine at a time, in order, and the script makes each level's `id` from its
-`name`. `node build.mjs`, beside it, writes every set's draft there. A
-set's file in `src/rules/levels/` starts as its draft, byte for byte, and
-from then on it is the levels' source: the game reads nothing under
-`docs/`.
+The set JSON files in `src/rules/levels/`, imported in
+`src/rules/levels/levels.ts`, are the levels' source. Add or edit a level
+directly in its set's JSON file as a `LevelData` object (`id`, `name`,
+`around`, and `bricks`, top row first, nine legend characters a row), and
+add or update its row in `src/rules/levels/levels.spec.ts`'s wall-figures
+table (its rows, the bricks it needs, and their hits).
 
 ### Redrawing a Level
 
 `yarn report:levels` names a level that falls short of a check on any
 depth, and the check: no line, under its set's floor, over the blind
-ceiling or under the least sweet spot. Redraw it in its set's file in
-`src/rules/levels/`, never in its draft, which the game doesn't read:
+ceiling or under the least sweet spot. Redraw it directly in its set's JSON
+file in `src/rules/levels/`:
 
 - **Keep what the level is for:** its rows and the kind it brings in, in
   the course it opens on. Change as little as clears the check, a course at
   a time, and play the report again after each try
   (`yarn report:levels --set <set id>`).
-- **Its row in `levels.spec.ts`' table of the drafts** gives way to a case
-  of its own that holds it as redrawn, its rows, the bricks it needs and
-  their hits.
+- **Update its pinned figures in `src/rules/levels/levels.spec.ts`:** its
+  rows, the bricks it needs, and their hits.
 - **Say in the change's body** what was redrawn, row by row, and what the
   report found before and after on the depth that failed.
 
 ### Then
 
 1. `yarn vitest run --project pure src/rules/levels`, which parses it and
-   holds it to the rules above and the table of the drafts.
+   holds it to the rules above and the pinned wall figures.
 2. `yarn certify:levels --set <set id>`, for its lines, pars, rally marks
    and rally lines.
 3. `yarn vitest run --project sim src/rules/levels`, which replays them on
@@ -90,7 +86,7 @@ check's `LAYOUT_RUN` keep a run on a level by its number.
 - **Its file** in `src/rules/levels/`, an `id`, a `name` and its nine
   `levels`, imported in `src/rules/levels/levels.ts` and placed in
   `LEVEL_SETS`. `levels.spec.ts` lists the sets in order, numbers every
-  level, and holds each to its row in the table of the drafts.
+  level, and holds each to its pinned wall figures.
 - **Its files from `yarn certify:levels --set <set id>`:** its marks,
   imported in `src/rules/levels/level_marks.ts` and placed in
   `LEVEL_MARKS` in the set's place; and its certificates and rally lines,

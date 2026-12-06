@@ -1,16 +1,13 @@
 // A plated brick: a tough brick on the orange tile with a steel plate over
 // each face it is plated on, a bar standing on a gap of the field, with two
 // rivets and a row of teeth pointing out, and its pips moved to the middle
-// of what the plates leave showing, `plated()` in
-// `docs/rickashay/art/make-art.mjs`, after Brick Fuzz Pop's `plate()`. A
-// brick stacks one frame of its plates and pips, for its plating and its
-// hits left, over the orange tile.
+// of what the plates leave showing. A brick stacks one frame of its plates
+// and pips, for its plating and its hits left, over the orange tile.
 //
-// Every plate keeps inside the tile's body, where the art's runs to its
-// cell's edges, as every brick's marks do here: its gap is the body past
-// the plate's inner edge, cut across the body's corners, and its teeth
-// point out of the flat of its face between those cuts, which are bare
-// unless the face beside is plated too.
+// Every plate keeps inside the tile's body, as every brick's marks do here:
+// its gap is the body past the plate's inner edge, cut across the body's
+// corners, and its teeth point out of the flat of its face between those
+// cuts, which are bare unless the face beside is plated too.
 
 import { FLOORWARD, LEFT, RIGHT } from "@fz/brick-wall/rules/grid";
 import { cellFrame, detailed } from "@fz/brick-wall/view/art";
@@ -53,7 +50,7 @@ const TURNS: Readonly<Record<Face, number>> = {
  * Describes how a plating is drawn: the faces it plates, as a brick's
  * `plates` holds them; its plates, in the order drawn; and its pips,
  * where the plates leave them room, their middle, how far apart they are
- * and how large each is, as shares of the cell, the art's.
+ * and how large each is, as shares of the cell.
  */
 interface PlatingArt {
   readonly faces: number;
@@ -308,8 +305,7 @@ const PLATED_LAYERS: readonly (readonly (readonly FrameName[])[])[] =
 
 /**
  * How a plated brick is drawn: the orange tile, under a frame of its plates
- * and its pips for its plating and its hits left. It shows no cracks, as
- * the design's art shows none on it.
+ * and its pips for its plating and its hits left. It shows no cracks.
  *
  * It finds no layers for faces no level plates, or for more hits left than
  * 3, throwing a `RangeError`.

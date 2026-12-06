@@ -1,10 +1,10 @@
 // What tools/report-levels.mjs plays, which it and each thread of its pool
-// load through Vite: the figures of the design's table of the drafts
-// (docs/rickashay/design.md, "The drafts"), a level's on a depth at a time,
-// played as the specs play them from the seeds the script hands in, so a
-// level that falls short of a check can be judged and redrawn. It is loaded
-// by a script beside the solver and the players, so it is held as the rules
-// are (eslint.config.js), to their fence and their exact arithmetic.
+// load through Vite: the level-report figures, a level's on a depth at a
+// time, played as the specs play them from the seeds the script hands in,
+// so a level that falls short of a check can be judged and redrawn. It is
+// loaded by a script beside the solver and the players, so it is held as
+// the rules are (eslint.config.js), to their fence and their exact
+// arithmetic.
 
 import { DEPTHS } from "@fz/brick-wall/rules/field";
 import { isNeeded } from "@fz/brick-wall/rules/wall";
@@ -19,7 +19,7 @@ import { CARELESS_FLOORS, type RoundPlay, levelPlayOf } from "./line_play";
 import { ralliesOf } from "./rally_mark";
 import { LEAST_SWEET_SPOT, sweetSpotOf } from "./sweet_spot";
 
-/** Describes a level's wall in the figures of the design's table: its rows, the bricks it needs broken, and their hits. */
+/** Describes a level's wall in report figures: its rows, the bricks it needs broken, and their hits. */
 export interface WallFigures {
   readonly rows: number;
   readonly bricks: number;

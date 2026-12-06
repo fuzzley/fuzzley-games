@@ -1,10 +1,8 @@
-// A steel brick, which never breaks: `steel()` in
-// `docs/rickashay/art/make-art.mjs`, its tile in steel under a bevelled
+// A steel brick, which never breaks: its tile in steel under a bevelled
 // frame, its corners cut as the tile's are, a rivet in each of the frame's
-// corners and two strokes of sheen, `@fz/phaser/bricks`' `sheen()`. The art
-// draws the frame and the rivets in a darker steel, which keeps only about
-// 2:1 against the steel; here they are cut out in the marks' color, the
-// field's, as Brick Fuzz Pop's are, which keeps 3:1 against it.
+// corners and two strokes of sheen, `@fz/phaser/bricks`' `sheen()`. The
+// frame and rivets are cut out in the marks' color (the field's), as Brick
+// Fuzz Pop's are, to keep 3:1 contrast against steel.
 
 import { cellFrame, detailed } from "@fz/brick-wall/view/art";
 import { rivets, sheen } from "@fz/phaser/bricks";
@@ -26,7 +24,7 @@ import type { KindArt } from "../art";
 import { FRAMES } from "../frames";
 import { tileCommands } from "./brick";
 
-/** Where its bevelled frame's line runs in its cell, as shares of it: from across and down, wide and tall, the art's. */
+/** Where its bevelled frame's line runs in its cell, as shares of it: from across and down, wide and tall. */
 const BEVEL = [0.145, 0.14, 0.71, 0.655] as const;
 
 /** How far along each side from each corner of its frame the cut across that corner reaches, as a share of its cell. */

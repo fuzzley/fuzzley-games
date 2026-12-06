@@ -1,10 +1,9 @@
-// The rules every level keeps, as the design's "The rules a level keeps"
-// gives them, on @fz/brick-wall's checks of a picture: its rows, its air and
-// its portals, then what its wall holds for its place among the levels, in
-// its lowest row and beside its hatches. Two of the design's rules aren't
-// here: that a set's last level mixes what it taught and that it has a rest,
-// which the drafts were drawn to, and the guarantee, that a level can be
-// cleared on every depth, which takes a solver rather than a picture.
+// The rules every level keeps, on @fz/brick-wall's checks of a picture: its
+// rows, its air and its portals, then what its wall holds for its place
+// among the levels, in its lowest row and beside its hatches. Two level
+// rules aren't here: that a set's last level mixes what it taught, and
+// playability across every depth, which takes a solver rather than a
+// picture.
 
 import { COLUMNS } from "@fz/brick-wall/rules/field";
 import {

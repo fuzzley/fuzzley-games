@@ -28,8 +28,8 @@ specs are the `angular-testing` skill's, the headless Phaser harness is
   `src/rules/levels/every_level/`, the floors in
   `src/rules/levels/every_floor/`, the checks in
   `src/rules/levels/every_check/`, the benchmarks in
-  `src/rules/flight/benchmarks/`, and First bounce's rally marks set
-  beside the sketch's in `src/testing/as_sketched/`.
+  `src/rules/flight/benchmarks/`, and First bounce's pinned rally marks in
+  `src/testing/as_sketched/`.
 - **`dom`, in jsdom:** every other spec under `src/`, the scene's and the
   shell's. A spec in a new folder outside those runs here until the config
   names its folder.
@@ -123,10 +123,10 @@ worked out again from its set's lines.
   `LEAST_SWEET_SPOT` or wider (`src/testing/sweet_spot.ts`), and its rally
   mark and line are those its floor games set (`src/testing/rally_mark.ts`).
   One depth a set keeps `sim` inside CI's time.
-- **`yarn report:levels`** prints the design's table of the drafts over
-  the game's levels on every depth, then a line for each level that falls
-  short of a check, and exits with 1 where one does. It plays more games
-  than the specs, so the two can disagree either way.
+- **`yarn report:levels`** prints the level-report table over the game's
+  levels on every depth, then a line for each level that falls short of a
+  check, and exits with 1 where one does. It plays more games than the
+  specs, so the two can disagree either way.
 - **The specs that read hand-made marks keep their own:**
   `src/testing/warm_up_marks.json`, which the shell's specs and the run's
   and the stars' specs play on, over Warm-up's levels alone

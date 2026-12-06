@@ -1,12 +1,11 @@
 // The blind player, whose every aim is drawn from a seed with no look at
-// what it will do, and the ceiling it is held to (docs/rickashay/design.md,
-// "The guarantee", check 4): a level that aims drawn blind clear too often
-// plays itself, and its aim means nothing. It plays a level round by round
-// as the library's careless player does, one draw in place of its sixteen
-// looks, and leaves its seeds to its callers as that player does. It is
-// held over seeds in every browser's arithmetic as the careless player is,
-// so this is held as the rules are (eslint.config.js), to their fence and
-// their exact arithmetic.
+// what it will do, and the ceiling it is held to: a level that aims drawn
+// blind clear too often plays itself, and its aim means nothing. It plays a
+// level round by round as the library's careless player does, one draw in
+// place of its sixteen looks, and leaves its seeds to its callers as that
+// player does. It is held over seeds in every browser's arithmetic as the
+// careless player is, so this is held as the rules are (eslint.config.js),
+// to their fence and their exact arithmetic.
 
 import type { Aim } from "@fz/brick-wall/rules/aims";
 import { lowestNeededRow } from "@fz/brick-wall/rules/wall";

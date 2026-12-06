@@ -1,9 +1,7 @@
-// A brick, and the tile most kinds of brick are drawn on: Brick Fuzz Pop's
-// chunky tile with its corners cut at 45°, `cutTile()` and `brick()` in
-// `docs/rickashay/art/make-art.mjs`, the slab `@fz/phaser/bricks` draws in
-// `CUT_TILE`'s shares. Where a tile's corner is cut, a fuzzball turns, as
-// the design's "The flight" has it, so the cut is the brick's own edge and
-// not a softened one.
+// A brick, and the tile most kinds of brick are drawn on: a chunky tile
+// with its corners cut at 45°, drawn by `@fz/phaser/bricks` in `CUT_TILE`'s
+// shares. Where a tile's corner is cut, a fuzzball turns, so the cut is the
+// brick's own edge and not a softened one.
 
 import { cellFrame } from "@fz/brick-wall/view/art";
 import { inkAt } from "@fz/brick-wall/view/inks";
@@ -19,10 +17,9 @@ import type { KindArt } from "../art";
 import { FRAMES, type FrameName, INKS } from "../frames";
 
 /**
- * The tile's shares of its cell: Brick Fuzz Pop's square tile, its gap,
- * its strip, its lip and their shades, with each corner of its body cut
- * across at 45°, 0.11 of the cell along each side, and not round, as the
- * art's cut tile is.
+ * The tile's shares of its cell: `TILE_SLAB`'s gap, strip, lip and shades,
+ * with each corner of its body cut across at 45°, 0.11 of the cell along
+ * each side, and not round.
  */
 export const CUT_TILE = {
   ...TILE_SLAB,

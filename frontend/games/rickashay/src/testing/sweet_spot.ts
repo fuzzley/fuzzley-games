@@ -1,11 +1,9 @@
-// Room for a hand (docs/rickashay/design.md, "The guarantee", check 5): as
-// a level opens, with the fuzzball waiting at the left, the middle and the
-// right of the floor, the widest run of neighbouring aims whose flights each
-// rally LONG_RALLY or more, at the mean of the three, as the sketch's
-// sweetSpot() measured it over everyAim(). A long flight that hangs on a
-// quarter of a degree is a pixel hunt. The scripts load it through Vite
-// beside the solver, so it is held as the rules are (eslint.config.js), to
-// their fence and their exact arithmetic.
+// Room for a hand: as a level opens, with the fuzzball waiting at the left,
+// the middle and the right of the floor, the widest run of neighbouring aims
+// whose flights each rally LONG_RALLY or more, at the mean of the three. A
+// long flight that hangs on a quarter of a degree is a pixel hunt. The
+// scripts load it through Vite beside the solver, so it is held as the rules
+// are (eslint.config.js), to their fence and their exact arithmetic.
 
 import { AIM_COUNT, AIMS_PER_DEGREE } from "@fz/brick-wall/rules/aims";
 import type { RoundStart } from "../rules/flight/events";

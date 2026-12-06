@@ -1,8 +1,7 @@
-// The guide's frames, as the design's "Look" has it and
-// `docs/rickashay/art/make-art.mjs` draws it: a dot of the guide's color,
-// the field's text, along the flight, and a ring of it at each turn; and,
-// round each brick the flight strikes on the way, a band of it along the
-// cell's edge, its corners cut as a tile's.
+// The guide's frames: a dot of the guide's color, the field's text, along
+// the flight, and a ring of it at each turn; and, round each brick the
+// flight strikes on the way, a band of it along the cell's edge, its
+// corners cut as a tile's.
 
 import { cellArea, dotFrame } from "@fz/brick-wall/view/art";
 import {
@@ -22,12 +21,12 @@ export const GUIDE_FRAMES = {
   struck: "guide-struck",
 } as const satisfies Readonly<Record<string, string>>;
 
-/** How wide a dot of the guide is, in field units, as the art draws it: 4.8 of a cell of 40. */
+/** How wide a dot of the guide is, in field units: 4.8 of a cell of 40. */
 export const GUIDE_DOT = 0.12;
 
 /**
- * Says how the ring at each of the guide's turns is drawn, in field units,
- * as the art draws it: its line's middle 0.2 out from the turn, and its
+ * Says how the ring at each of the guide's turns is drawn, in field units:
+ * its line's middle 0.2 out from the turn, and its
  * line 0.05 wide, a CSS pixel at least.
  */
 export const GUIDE_RING = {

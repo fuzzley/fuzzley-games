@@ -1,12 +1,10 @@
-// A gem, set on its point: `gem()` in `docs/rickashay/art/make-art.mjs`, a
-// diamond in its row's ink filling its tile's body, its four points cut
-// square, its upper half a lighter facet and its lower edges a darker one,
-// a table in the ink at its middle and a glint across the table. The art
-// cuts its points with flats 0.13 of its body wide; here each is as wide as
-// the flat a flight turns off there, as a ramp's is. The art darkens its
-// lower facet with 0.24 of black, which keeps under 3:1 against the dark
-// palettes' field; here it takes 0.18, which keeps 3:1, as its lighter
-// facet does against the light palettes'.
+// A gem, set on its point: a diamond in its row's ink filling its tile's
+// body, its four points cut square to the width of the flat a flight turns
+// off there (as a ramp's is), its upper half a lighter facet and its lower
+// edges a darker one, a table in the ink at its middle and a glint across
+// the table. Its lower facet darkens the ink with 0.18 of black so it keeps
+// 3:1 contrast against the dark palettes' field, as its lighter facet does
+// against the light palettes'.
 
 import { RADIUS } from "@fz/brick-wall/rules/field";
 import { cellFrame } from "@fz/brick-wall/view/art";
@@ -31,13 +29,13 @@ import { tileBody } from "./brick";
 const WHITE = 0xffffff;
 const BLACK = 0x000000;
 
-/** How much white its upper facet takes over its ink: the art's. */
+/** How much white its upper facet takes over its ink. */
 const LIGHT = 0.24;
 
 /** How much black its lower facet takes over its ink. */
 const DARK = 0.18;
 
-/** How much white its glint takes over its ink: the art's. */
+/** How much white its glint takes over its ink. */
 const GLINT = 0.6;
 
 /** How far either way of the middle of a side of its tile's body the flat cutting a point square runs, as a share of its cell: as far as the flat a flight turns off there. */
@@ -51,16 +49,15 @@ const TABLE = 0.28;
 
 /**
  * Where its glint runs across its table, as shares of its tile's body: from
- * its lower left end to its upper right, a little further in from the
- * table's edge than the art's, so a glint a CSS pixel wide stays on the
- * table at 24 CSS pixels a unit.
+ * its lower left end to its upper right, inset from the table's edge so a
+ * glint a CSS pixel wide stays on the table at 24 CSS pixels a unit.
  */
 const GLINT_LINE = [
   [0.34, 0.46],
   [0.46, 0.34],
 ] as const;
 
-/** How wide its glint is, in field units: the art's. */
+/** How wide its glint is, in field units. */
 const GLINT_WIDTH = 0.046;
 
 /** A gem's layers, by its tint, made once. */

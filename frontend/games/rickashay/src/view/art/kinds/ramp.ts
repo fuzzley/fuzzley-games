@@ -1,12 +1,10 @@
-// A ramp, which never breaks: `ramp()` in `docs/rickashay/art/make-art.mjs`,
-// a wedge of steel filling half its tile's body, its right angle in the
-// corner of its cell its plates name and cut across as the tile's corners
-// are, its two points cut square, a bright edge along its long face and
-// three rivets along its short sides. The art lays the bright edge on the
-// wedge's own edge, where it keeps only about 2:1 against the light
-// palettes' field; here it lies inside a rim of the steel, so the ramp's
-// whole outline keeps steel's 3:1. The rivets, which the art draws in a
-// darker steel, are cut out in the marks' color, as steel's are.
+// A ramp, which never breaks: a wedge of steel filling half its tile's
+// body, its right angle in the corner of its cell its plates name and cut
+// across as the tile's corners are, its two points cut square, a bright
+// edge along its long face and three rivets along its short sides. The
+// bright edge lies inside a rim of steel so the ramp's whole outline keeps
+// steel's 3:1 contrast against light palettes' fields, and the rivets are
+// cut out in the marks' color, as steel's are.
 
 import { RADIUS } from "@fz/brick-wall/rules/field";
 import { CEILINGWARD, RIGHT } from "@fz/brick-wall/rules/grid";
@@ -38,11 +36,11 @@ const WHITE = 0xffffff;
 /**
  * How long the flat that cuts each of its points square is, from its
  * tile's edge to its long face, as a share of its cell: as long as the
- * flat a flight turns off there, which the art rounds to 0.1.
+ * flat a flight turns off there.
  */
 const TIP = STAND_OFF - RADIUS;
 
-/** How much white its bright edge takes over its steel: the art's. */
+/** How much white its bright edge takes over its steel. */
 const BRIGHT = 0.42;
 
 /** How wide the rim of steel round its bright edge is, in field units. */

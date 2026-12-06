@@ -1,6 +1,5 @@
 // A coil spring's lines, which a floor bounce's spring and a spring brick's
-// coil are both drawn along, each in a style of its own: `coil()` in
-// `docs/rickashay/art/make-art.mjs`.
+// coil are both drawn along, each in a style of its own.
 
 import type { Point } from "@fz/phaser/shapes";
 

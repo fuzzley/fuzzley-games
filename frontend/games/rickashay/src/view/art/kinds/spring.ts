@@ -1,8 +1,8 @@
-// A spring brick, whose break gives the flight a floor bounce: `spring()`
-// in `docs/rickashay/art/make-art.mjs`, a pink tile with a coil spring cut
-// out of it, the spring a floor bounce is drawn as. The tile is the pink
-// ink's, which a brick in a pink row shows too, and the coil a frame of its
-// own over it, cut out in the marks' color, the field's.
+// A spring brick, whose break gives the flight a floor bounce: a pink tile
+// with a coil spring cut out of it, the spring a floor bounce is drawn as.
+// The tile is the pink ink's, which a brick in a pink row shows too, and
+// the coil is a frame of its own over it, cut out in the marks' color, the
+// field's.
 
 import { cellFrame } from "@fz/brick-wall/view/art";
 import { TINT } from "@fz/brick-wall/view/inks";
@@ -21,9 +21,9 @@ import { coilLines } from "../coil";
 import { FRAMES } from "../frames";
 
 /**
- * Says how the coil is drawn, as shares of its cell, the art's: its middle
- * across, its top plate and its foot, half its width, the turns of its
- * zigzag between them, and its line's width, in field units.
+ * Says how the coil is drawn, as shares of its cell: its middle across, its
+ * top plate and its foot, half its width, the turns of its zigzag between
+ * them, and its line's width, in field units.
  */
 const COIL = {
   across: 0.5,
@@ -43,8 +43,8 @@ const SPRING_LAYERS = [FRAMES.tile(TINT.pink), FRAMES.spring] as const;
 /**
  * Returns the coil in a cell, in a line's style: its top plate and its
  * foot, each round at its ends, and the zigzag between them as one band,
- * its corners mitred as the art's are, so no renderer's joins reach past
- * it, its first end cut along the top plate.
+ * its corners mitred so no renderer's joins reach past it, its first end
+ * cut along the top plate.
  */
 function coilCommands(cell: Area, style: LineStyle): readonly DrawCommand[] {
   const { top, zigzag, foot } = coilLines({

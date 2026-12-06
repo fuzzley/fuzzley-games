@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Prints the design's table of the drafts over the game's levels, played
- * on every depth, and says which fall short of a check.
+ * Prints the level-report table over the game's levels, played on every
+ * depth, and says which fall short of a check.
  *
  *   yarn report:levels [--set <id>] [--seeds <n>]
  *
@@ -11,16 +11,15 @@
  * from the level's own seeds, its number times `@fz/dev/report`'s
  * `SEED_STRIDE` and on, the first of them the games the specs in
  * `src/rules/levels/every_floor/` and `every_check/` play, and measures its
- * sweet spot. It prints the table `docs/rickashay/design.md` gives in "The
- * drafts", laid out as Prettier lays out Markdown, with the narrowest sweet
- * spot and the most games cleared blind of each level beside it, the
- * columns of three figures for fields 11, 16 and 22 deep; then a line for
- * each level that falls short of a check on any depth: no line, under its
- * set's floor, over the blind ceiling, or under the least sweet spot. It
- * plays more games than the specs, so the two can disagree either way; the
- * report is how a level is judged and redrawn, in its set's file in
- * `src/rules/levels/`. It takes every core, so it waits its turn in the
- * queue `yarn verify:changed` keeps.
+ * sweet spot. It prints a Markdown table laid out as Prettier formats it,
+ * with the narrowest sweet spot and the most games cleared blind of each
+ * level beside the columns of three figures for fields 11, 16 and 22 deep;
+ * then a line for each level that falls short of a check on any depth: no
+ * line, under its set's floor, over the blind ceiling, or under the least
+ * sweet spot. It plays more games than the specs, so the two can disagree
+ * either way; the report is how a level is judged and redrawn, in its set's
+ * file in `src/rules/levels/`. It takes every core, so it waits its turn in
+ * the queue `yarn verify:changed` keeps.
  *
  * It exits with 1 where a level falls short, and with 2, saying why, for a
  * command line it can't read, before it plays anything.
@@ -157,20 +156,19 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** The mark of a thread of the report's pool. */
 const POOL_MARK = "rickashay-report";
 
-/** How many games of each player's the report plays each level on each depth unless `--seeds` says otherwise: the design's forty. */
+/** How many games of each player's the report plays each level on each depth unless `--seeds` says otherwise. */
 export const REPORT_SEEDS = 40;
 
 /**
- * The depths whose figures the table shows side by side: the design's.
+ * The depths whose figures the table shows side by side.
  *
  * @type {readonly number[]}
  */
 export const SHOWN_DEPTHS = [11, 16, 22];
 
 /**
- * The table's headings: the design's, then each level's narrowest sweet
- * spot and its most games cleared blind, which
- * `docs/rickashay/sketch/results.md` heads "Narrowest" and "Most".
+ * The table's headings, ending with each level's narrowest sweet spot and
+ * its most games cleared blind.
  *
  * @type {readonly string[]}
  */
@@ -193,8 +191,8 @@ const HEADINGS = [
 
 const USAGE = `Usage: yarn report:levels [options]
 
-Prints the design's table of the drafts over the levels, played on every
-depth, and says which fall short of a check.
+Prints the level-report table over the levels, played on every depth, and
+says which fall short of a check.
 
   --set <id>      Play only the levels of a set
   --seeds <n>     Play n games of each player's a level on each depth,

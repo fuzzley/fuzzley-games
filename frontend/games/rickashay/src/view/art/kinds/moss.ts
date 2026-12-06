@@ -1,10 +1,9 @@
 // A moss brick, which grows a hit back after each round it survives: an
 // earthy tile under a scalloped cap of moss with a two-leaved sprout cut
-// out of it, and a die's pips below for the hits it has left, `moss()` in
-// `docs/rickashay/art/make-art.mjs`, drawn by `@fz/phaser/bricks`'
-// `scallopedCap()` and `sproutMark()` as Brick Fuzz Pop's moss is. Its tile
-// is the amber ink's, which a brick in an amber row shows too, and its cap
-// and its pips are frames of their own over it.
+// out of it, and a die's pips below for the hits it has left, drawn by
+// `@fz/phaser/bricks`' `scallopedCap()` and `sproutMark()` as Brick Fuzz
+// Pop's moss is. Its tile is the amber ink's, which a brick in an amber row
+// shows too, and its cap and its pips are frames of their own over it.
 //
 // Its numbers, and the cap's white in `../../colors/palette.ts`, are Brick
 // Fuzz Pop's moss's (`frontend/games/brick-fuzz-pop/src/view/art/kinds/
@@ -27,22 +26,21 @@ import { FRAMES, type FrameName, MOSS_HITS } from "../frames";
 import { CUT_TILE } from "./brick";
 
 /**
- * Says how the cap's foot is scalloped, as shares of its cell, the art's:
+ * Says how the cap's foot is scalloped, as shares of its cell:
  * how far down it the scallops' middles lie, how many there are from the
  * tile's left side to its right, how round each is, and how far under
  * each its shadow lies.
  */
 const CAP = { foot: 0.27, scallops: 6, radius: 0.092, drop: 0.034 } as const;
 
-/** How much black a scallop's shadow takes over the green tile's ink: the art's. */
+/** How much black a scallop's shadow takes over the green tile's ink. */
 const SHADOW_DARK = 0.38;
 
 /**
  * Where a die's middle pip sits in its cell, below the cap, how far apart
- * its pips are and how round each is, as shares of the cell: a little
- * higher and tighter than the art's, as Brick Fuzz Pop's are, so each pip
- * keeps a device pixel off the tile's lip and the scallops' shadows at
- * every scale.
+ * its pips are and how round each is, as shares of the cell, matching Brick
+ * Fuzz Pop's so each pip keeps a device pixel off the tile's lip and the
+ * scallops' shadows at every scale.
  */
 const DIE = { across: 0.5, down: 0.637, step: 0.14, radius: 0.056 } as const;
 

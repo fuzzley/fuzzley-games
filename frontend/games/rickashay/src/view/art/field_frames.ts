@@ -1,10 +1,8 @@
 // The frames the field adds to the atlas beside the bricks' and the
 // fuzzball's: the dots it is drawn with, the warning frame round a brick
 // one step from losing the level, and a floor bounce's spring in the floor's
-// band, unlit and lit, after `floorBounce()` in
-// `docs/rickashay/art/make-art.mjs`. Each is baked, so it is round and
-// sharp where a live `Graphics` would draw it unsmoothed and anew each
-// frame.
+// band, unlit and lit. Each is baked, so it is round and sharp where a live
+// `Graphics` would draw it unsmoothed and anew each frame.
 
 import { cellArea, dotFrame } from "@fz/brick-wall/view/art";
 import {
@@ -53,10 +51,9 @@ export const WARNING_FRAME = {
 } as const satisfies Readonly<Record<string, number>>;
 
 /**
- * Says how a floor bounce's spring is drawn, as shares of its square, as
- * the art draws it: its middle across, its top plate and its foot, half its
- * width, its turns, and its line's width, drawn a CSS pixel wide at least.
- * An unlit spring stands squashed to {@link SQUASHED} of its height, so it
+ * Says how a floor bounce's spring is drawn, as shares of its square: its
+ * middle across, its top plate and its foot, half its width, its turns, and
+ * its line's width, drawn a CSS pixel wide at least. An unlit spring stands squashed to {@link SQUASHED} of its height, so it
  * differs from a lit one by its shape, not by its color alone, as two of
  * them are about as dark in Classic felt.
  */

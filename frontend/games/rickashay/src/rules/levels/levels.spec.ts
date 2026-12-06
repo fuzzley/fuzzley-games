@@ -13,7 +13,7 @@ import {
 const AIR = NO_BRICK.repeat(COLUMNS);
 const PLAIN = "ooooooooo";
 
-/** How many levels a set holds, as the design's "The levels" has it. */
+/** How many levels a set holds. */
 const SET_LEVELS = 9;
 
 /** Every set by its name. */
@@ -69,7 +69,7 @@ function bricksOf(level: Level): Brick[] {
   return level.bricks.filter((brick) => brick !== null);
 }
 
-/** Returns the wall of the level with an id in the figures of the design's table of the drafts: its rows, the bricks it needs, and their hits. */
+/** Returns the wall of the level with an id in pinned figures: its rows, the bricks it needs, and their hits. */
 function wallFiguresOf(id: string): [number, number, number] {
   const level = parseLevel(dataOf(id));
   const bricks = bricksOf(level);
@@ -194,8 +194,7 @@ describe("the sets", () => {
     ]);
   });
 
-  // The design's table of the drafts: each wall's rows, the bricks it needs
-  // and their hits.
+  // Each wall's pinned figures: its rows, the bricks it needs and their hits.
   it.each([
     ["first-bounce", 17, 64, 64],
     ["side-door", 17, 72, 72],
@@ -209,6 +208,7 @@ describe("the sets", () => {
     ["launcher", 19, 92, 92],
     ["banked-turn", 15, 36, 52],
     ["trapdoor", 15, 54, 90],
+    ["springboard", 15, 54, 60],
     ["loft", 17, 66, 132],
     ["slalom", 23, 96, 138],
     ["skylight", 15, 54, 132],
@@ -233,17 +233,11 @@ describe("the sets", () => {
     ["six-pack", 13, 44, 180],
     ["the-long-way-up", 29, 99, 207],
   ])(
-    "build %s as its draft: %s rows, %s bricks needed, %s hits",
+    "holds %s to its pinned figures: %s rows, %s bricks needed, %s hits",
     (id, rows, needed, hits) => {
       expect(wallFiguresOf(id)).toEqual([rows, needed, hits]);
     },
   );
-
-  // Its draft's hits are 54: six of its bricks were made tough, so aims
-  // drawn blind clear it less.
-  it("build springboard as redrawn: 15 rows, 54 bricks needed, 60 hits", () => {
-    expect(wallFiguresOf("springboard")).toEqual([15, 54, 60]);
-  });
 });
 
 describe("every level of every set", () => {

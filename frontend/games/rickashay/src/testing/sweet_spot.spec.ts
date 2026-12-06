@@ -4,7 +4,7 @@ import { LEVELS } from "../rules/levels/levels";
 import { levelPlayOf, linePlayOf } from "./line_play";
 import { ralliesFrom, sweetSpotOf, widestLongRun } from "./sweet_spot";
 
-/** The first level, First bounce, whose sweet spot the sketch measured too. */
+/** The first level, First bounce, pinned to its expected sweet spots. */
 const FIRST_BOUNCE = LEVELS[0]!;
 
 /** The aim at 45°. */
@@ -39,9 +39,9 @@ describe("ralliesFrom", () => {
 });
 
 describe("sweetSpotOf", () => {
-  it("measures First bounce as the sketch did on fields 11 and 14 deep", () => {
-    // docs/rickashay/sketch/results.md: 2.2° on a field 11 deep, and its
-    // narrowest, 1.25°, on one 14 deep.
+  it("measures First bounce's pinned sweet spots on fields 11 and 14 deep", () => {
+    // Pinned baseline: 26/12 (~2.17°) on a field 11 deep, and its narrowest,
+    // 1.25°, on one 14 deep.
     const spots = [11, 14].map((depth) =>
       sweetSpotOf(levelPlayOf(FIRST_BOUNCE, depth)),
     );

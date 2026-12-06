@@ -1,8 +1,7 @@
 // A tough brick: its row's tile under a die's pips for the hits it has
-// left and a crack from an edge for each hit it has taken, `tough()` in
-// `docs/rickashay/art/make-art.mjs`. The pips and the cracks are frames of
-// their own, stacked over the tile, each cut out in the marks' color, the
-// field's, so they look cut out of the brick.
+// left and a crack from an edge for each hit it has taken. The pips and the
+// cracks are frames of their own, stacked over the tile, each cut out in
+// the marks' color, the field's, so they look cut out of the brick.
 
 import { cellFrame, detailed } from "@fz/brick-wall/view/art";
 import { itemAt } from "@fz/core/records";
@@ -21,10 +20,10 @@ import type { KindArt } from "../art";
 import { CRACKS, FRAMES, type FrameName, INKS, PIPS } from "../frames";
 import { tileBody } from "./brick";
 
-/** Where a die's middle pip sits in its cell, how far apart its pips are and how round each is, as shares of the cell: the art's. */
+/** Where a die's middle pip sits in its cell, how far apart its pips are and how round each is, as shares of the cell. */
 const DIE = { across: 0.5, down: 0.48, step: 0.2, radius: 0.066 } as const;
 
-/** How wide a crack is, in field units: the art's. */
+/** How wide a crack is, in field units. */
 const CRACK_WIDTH = 0.032;
 
 /** The way along a tile's top or bottom edge, which a crack from it is cut along. */
@@ -141,9 +140,9 @@ function pipsCommands(
 
 /**
  * Returns the first cracks of a cell's tile, cut out in a color, a line
- * wide: each a band, its corners mitred as the art's are, so no renderer's
- * joins reach past it, its inner end cut square, and its outer end cut
- * along the tile's edge, so it paints nothing outside the tile.
+ * wide: each a band, its corners mitred so no renderer's joins reach past
+ * it, its inner end cut square, and its outer end cut along the tile's
+ * edge, so it paints nothing outside the tile.
  */
 function cracksCommands(
   cell: Area,

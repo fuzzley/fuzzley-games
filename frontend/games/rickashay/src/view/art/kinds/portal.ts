@@ -1,9 +1,8 @@
 // A portal, which sends a fuzzball out of its twin: no tile, a thick ring in
 // its pair's ink round an eye in the page's color, three arms spiralling out of it, and a
 // badge on its ring telling its pair from the other, a dot on the first
-// pair's and a diamond on the second's, `kit.portal()` in
-// `docs/rickashay/art/make-art.mjs`, as `@fz/phaser/bricks`' `portalMark()`
-// draws it. The two pairs differ in shape, not in their inks alone.
+// pair's and a diamond on the second's, drawn by `@fz/phaser/bricks`'
+// `portalMark()`. The two pairs differ in shape, not in their inks alone.
 
 import { cellFrame } from "@fz/brick-wall/view/art";
 import { itemAt } from "@fz/core/records";
@@ -23,7 +22,7 @@ import {
   type PortalMark,
 } from "../frames";
 
-/** How much of the field's text a portal's arms and badge take over its ring's ink, the art's. */
+/** How much of the field's text a portal's arms and badge take over its ring's ink. */
 export const PORTAL_GLOW = 0.34;
 
 /** Each pair's badge, by its mark: the first pair's dot, the second's diamond. */
