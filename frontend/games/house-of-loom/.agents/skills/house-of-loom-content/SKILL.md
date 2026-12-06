@@ -106,19 +106,18 @@ kind's, `cut`, `pattern` or `backdrop`.
 
 ## A Sound
 
-A thing's sound is one the design already has, but for a room thing that answers
-in a new way. A new sound is the design's first: its recipe in
-`docs/archive/fuzz-dress-up/sound/sounds.mjs`, made by
-`docs/archive/fuzz-dress-up/sound/make-sounds.mjs`, which writes its measures
-and the sprite's order. Then, in the game:
+A thing's sound is one the game already has, except for a room thing that
+answers in a new way. To add a new sound:
 
-1. its name in `SOUND_NAMES` in the sprite's order, and for an answer in
-   `ANSWER_SOUNDS`;
-2. its description in `PLAYS` in `tools/sound-lab/plays.ts`, in `SOUND_NAMES`
-   order;
-3. its recipe written again on `@fz/dev/synth` in its group's module in
+1. add its name to `SOUND_NAMES` (`src/view/sounds/sounds.ts`) in the sprite's
+   order, and for an answer to `ANSWER_SOUNDS`;
+2. add its description to `PLAYS` in `tools/sound-lab/plays.ts`, in
+   `SOUND_NAMES` order;
+3. write its recipe on `@fz/dev/synth` in its group's module under
    `tools/sounds/` (an answer's in `tools/sounds/answers.mjs`);
-4. `yarn build:sounds`, writing the sprite again, as the
+4. pin its baseline measures in `tools/sounds/measures.json`, in `SOUND_NAMES`
+   order;
+5. run `yarn build:sounds` to rebuild the sprite, as the
    `house-of-loom-testing` skill says.
 
 ## A Request

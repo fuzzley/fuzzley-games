@@ -1,6 +1,4 @@
-// What the recipes share, each the design's own
-// (docs/archive/fuzz-dress-up/sound/sounds.mjs and synth.mjs) built again of
-// `@fz/dev/synth`'s signals: the envelopes a part of a sound is shaped by, a
+// Shared synth voices built on `@fz/dev/synth`'s signals: envelopes, a
 // pitch that springs, a felt tick and click, a felt thump, thud and pat, a
 // swish of cloth, a puff of fluff and static crackle, a soft pip and a bloop,
 // the bells, a wooden knock and a pass of the loom, and the small room every

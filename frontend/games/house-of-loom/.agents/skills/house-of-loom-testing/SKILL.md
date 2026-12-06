@@ -175,9 +175,9 @@ the port's fault until the sketch is shown wrong.
   with `portMarks()` against `designMarks()`, dyed by
   `src/testing/design_palette.ts`' `designPalette()`, `dyeForDesign()` or
   `furForDesign()`.
-- **The sounds:** `tools/build-sounds.spec.ts` holds each recipe to the design's
-  `docs/archive/fuzz-dress-up/sound/measures.md`, and the shipped sprite to what
-  the recipes make now, so a recipe changed is built again with
+- **The sounds:** `tools/build-sounds.spec.ts` holds each recipe to the pinned
+  baseline measures in `tools/sounds/measures.json`, and the shipped sprite to
+  what the recipes make now, so a recipe changed is built again with
   `yarn build:sounds`, which needs ffmpeg.
 
 ## The Scene and the Shell

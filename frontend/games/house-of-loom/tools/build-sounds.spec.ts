@@ -15,7 +15,6 @@ import {
   wav,
 } from "@fz/dev/synth";
 import shipped from "../src/scene/sounds/sprite.json";
-import { designText } from "../src/testing/design_files";
 import { SOUND_NAMES } from "../src/view/sounds/sounds";
 import {
   RECIPES,
@@ -31,9 +30,10 @@ import {
 } from "./build-sounds.mjs";
 import { RECIPES as ANSWERS } from "./sounds/answers.mjs";
 import { RECIPES as HOUSE } from "./sounds/house.mjs";
+import pinnedMeasures from "./sounds/measures.json";
 import { RECIPES as REQUESTS } from "./sounds/requests.mjs";
 
-/** Describes a sound by the measures the design's table gives it. */
+/** Describes a sound by its pinned baseline measures. */
 interface Measures {
   readonly ms: number;
   /** Its loudest sample, in dB below full scale. */
@@ -48,36 +48,10 @@ interface Measures {
   readonly high: number;
 }
 
-/** A row of the design's table: a sound's name and its six measures. */
-const ROW =
-  /^\| ([\w-]+) +\| +(\d+) \| +(-?[\d.]+) \| +(-?[\d.]+) \| +(\d+) \| +([\d.]+)% \| +([\d.]+)% \|$/;
-
-/** Returns the sounds of the design's table, by name, from its text. */
-function designMeasures(table: string): ReadonlyMap<string, Measures> {
-  return new Map(
-    table.split("\n").flatMap((line) => {
-      const row = ROW.exec(line);
-      if (row === null) return [];
-      const [, name = "", ms, peak, rms, centroid, mid, high] = row;
-      return [
-        [
-          name,
-          {
-            ms: Number(ms),
-            peak: Number(peak),
-            rms: Number(rms),
-            centroid: Number(centroid),
-            mid: Number(mid) / 100,
-            high: Number(high) / 100,
-          },
-        ],
-      ];
-    }),
-  );
-}
-
-/** The design's measures of its sounds, by name, from its table. */
-const DESIGN = designMeasures(designText("sound/measures.md"));
+/** The pinned baseline measures of the game's sounds, by name. */
+const BASELINE: ReadonlyMap<string, Measures> = new Map(
+  Object.entries(pinnedMeasures),
+);
 
 /** Returns an amplitude in dB. */
 function decibels(amplitude: number): number {
@@ -92,9 +66,10 @@ function sum(values: Iterable<number>): number {
 }
 
 /**
- * Returns a sound measured as the design's table measures one: its power
- * read by one transform over its whole length, padded with silence to a
- * power of two, so its numbers mean the same.
+ * Returns a sound measured the same way the pinned baseline in
+ * `tools/sounds/measures.json` was: its power read by one transform over its
+ * whole length, padded with silence to a power of two, so its numbers are
+ * comparable.
  */
 function measuresOf(x: Signal): Measures {
   const size = 2 ** Math.ceil(Math.log2(x.length));
@@ -116,21 +91,21 @@ function measuresOf(x: Signal): Measures {
   };
 }
 
-/** Describes a recipe's sound, finished and measured, beside the design's measures of it. */
+/** Describes a recipe's sound, finished and measured, beside its pinned baseline measures. */
 interface Measured extends Measures {
   readonly name: string;
   readonly x: Signal;
-  readonly design: Measures;
+  readonly baseline: Measures;
 }
 
-/** Returns a recipe's sound, finished and measured, or throws for one the design has no measures of. */
+/** Returns a recipe's sound, finished and measured, or throws for one with no pinned baseline. */
 function measured(recipe: Recipe): Measured {
-  const design = DESIGN.get(recipe.name);
-  if (design === undefined) {
-    throw new Error(`The design measures no sound "${recipe.name}".`);
+  const baseline = BASELINE.get(recipe.name);
+  if (baseline === undefined) {
+    throw new Error(`No pinned baseline measures "${recipe.name}".`);
   }
   const x = finished(recipe);
-  return { name: recipe.name, x, ...measuresOf(x), design };
+  return { name: recipe.name, x, ...measuresOf(x), baseline };
 }
 
 /** Every recipe's sound, finished and measured once for every case. */
@@ -241,41 +216,45 @@ describe("the shipped sprite", () => {
   );
 });
 
-describe("each sound, held to the design's measures", () => {
+describe("each sound, held to its pinned measures", () => {
+  it("pins a baseline for every sound of the view's, in order, and no other", () => {
+    expect([...BASELINE.keys()]).toEqual(SOUND_NAMES);
+  });
+
   it.each(MEASURED)(
-    "$name lasts as long as the design's, within 10%",
-    ({ ms, design }) => {
-      expect(Math.abs(ms / design.ms - 1)).toBeLessThanOrEqual(0.1);
+    "$name lasts as long as pinned, within 10%",
+    ({ ms, baseline }) => {
+      expect(Math.abs(ms / baseline.ms - 1)).toBeLessThanOrEqual(0.1);
     },
   );
 
   it.each(MEASURED)(
-    "$name peaks at the design's peak, within 1 dB",
-    ({ peak, design }) => {
-      expect(Math.abs(peak - design.peak)).toBeLessThanOrEqual(1);
+    "$name peaks at its pinned peak, within 1 dB",
+    ({ peak, baseline }) => {
+      expect(Math.abs(peak - baseline.peak)).toBeLessThanOrEqual(1);
     },
   );
 
   it.each(MEASURED)(
-    "$name sits at the design's level, within 1 dB",
-    ({ rms, design }) => {
-      expect(Math.abs(rms - design.rms)).toBeLessThanOrEqual(1);
+    "$name sits at its pinned level, within 1 dB",
+    ({ rms, baseline }) => {
+      expect(Math.abs(rms - baseline.rms)).toBeLessThanOrEqual(1);
     },
   );
 
   it.each(MEASURED)(
-    "$name centers its energy where the design's does, within 15%",
-    ({ centroid, design }) => {
-      expect(Math.abs(centroid / design.centroid - 1)).toBeLessThanOrEqual(
+    "$name centers its energy where pinned, within 15%",
+    ({ centroid, baseline }) => {
+      expect(Math.abs(centroid / baseline.centroid - 1)).toBeLessThanOrEqual(
         0.15,
       );
     },
   );
 
   it.each(MEASURED)(
-    "$name keeps as much of its energy from 250 to 900 Hz as the design's, within 10 points",
-    ({ mid, design }) => {
-      expect(Math.abs(mid - design.mid)).toBeLessThanOrEqual(0.1);
+    "$name keeps as much of its energy from 250 to 900 Hz as pinned, within 10 points",
+    ({ mid, baseline }) => {
+      expect(Math.abs(mid - baseline.mid)).toBeLessThanOrEqual(0.1);
     },
   );
 
