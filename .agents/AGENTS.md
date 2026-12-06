@@ -67,10 +67,12 @@ Security Policy from `nginx/content-security-policy.conf`.
 - **A rule is written once, in the highest layer it holds for:** this file
   for the whole repository, `frontend/AGENTS.md` for every workspace,
   `frontend/games/AGENTS.md` for every game, and a workspace's own in its
-  folder. An agent reads a layer once it works on a file beneath it.
-- **Edit this file, not the root's `AGENTS.md` and `CLAUDE.md`,** which
-  only point here. Every other `AGENTS.md` has a `CLAUDE.md` beside it that
-  imports it (`@AGENTS.md`), since Claude Code reads no `AGENTS.md`.
+  folder.
+- **A rule goes in this file, not the root's `AGENTS.md` or `CLAUDE.md`.**
+  The root's `AGENTS.md` says only which of these files and skills to
+  read, and when, and its `CLAUDE.md` imports it and this file. Every other
+  `AGENTS.md` has a `CLAUDE.md` beside it that imports it (`@AGENTS.md`),
+  since Claude Code reads no `AGENTS.md`.
 - **How to do one kind of task is a skill, where it earns one.** A skill
   sets out a development process used here, or says how a library, a tool,
   a framework or a platform is used, where that applies widely or can't
