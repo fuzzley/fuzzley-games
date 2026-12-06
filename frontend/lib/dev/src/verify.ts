@@ -1,7 +1,9 @@
-// Verifies what a branch changed, each workspace's steps side by side under
-// a budget of cores, memory and Chromes, one run at a time across the
-// repository's worktrees among the scripts that take the whole machine: the
-// root's `yarn verify:changed`, through its `tools/verify-changed.mjs`.
+// Verifies what a branch changed, for the root's `yarn verify:changed`,
+// through its `tools/verify-changed.mjs`: each workspace's steps side by
+// side under a budget of cores, memory and Chromes, one run at a time across
+// the repository's worktrees among the scripts that take the whole machine,
+// but for a run that reaches no workspace, which waits only for the runs
+// like it.
 
 import { execFile } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -10,6 +12,7 @@ import { dirname, join, relative, sep } from "node:path";
 import { promisify } from "node:util";
 import {
   queueFolder,
+  rootQueueFolder,
   waitInQueue,
   waitedWords,
   waitingWords,
@@ -190,6 +193,9 @@ const WORKER_MEMORY_GB = 1;
 /** The cores, the memory, in GB, and the Chromes each of the root's scripts claims. */
 const ROOT_CLAIM = { cores: 1, memoryGb: 1, chromes: 0 } as const;
 
+/** What the queue of the runs that reach no workspace holds, as a run says while it waits in it. */
+const ROOT_RUNS = "verify:changed where no workspace changed";
+
 /**
  * How many layout checks run at once, each in a Chrome of its own with four
  * pages open. Each page draws WebGL, and a check's waits count its frames,
@@ -242,7 +248,8 @@ prints each task's output once it ends, then when each started and how
 long it ran, and fails if any fails. A run takes the whole machine, so it
 waits for any run of it, or of another script that takes the whole
 machine, that started before it in the repository's worktrees, saying how
-many, and then how long it waited.
+many, and then how long it waited. A run that reaches no workspace takes
+little, so it waits only for the runs like it.
 yarn verify still verifies everything.
 
       --base <ref>   What the branch is compared with (origin/main)
@@ -504,7 +511,9 @@ export async function runTasks(
  *
  * It runs its tasks once every run of it, or of another script that takes
  * the whole machine, that started before it in any worktree of the
- * repository has ended, as each claims the whole machine.
+ * repository has ended, as each claims the whole machine. A run that
+ * reaches no workspace starts the root's scripts alone, so it waits only
+ * for the runs like it, in `rootQueueFolder()`'s queue.
  */
 export async function runVerifyChanged(
   args: readonly string[],
@@ -573,13 +582,14 @@ export async function runVerifyChanged(
     return 0;
   }
   const testsEnv = compileCached(env, root);
-  const machineQueue = await queueFolder(root);
+  const rootAlone = reach.names.size === 0;
+  const turns = await (rootAlone ? rootQueueFolder(root) : queueFolder(root));
   const clock = now ?? ((): number => performance.now());
   const joined = clock();
   const heard: number[] = [];
-  const leave = await queue(machineQueue, (ahead) => {
+  const leave = await queue(turns, (ahead) => {
     heard.push(ahead);
-    print(waitingWords(ahead));
+    print(rootAlone ? waitingWords(ahead, ROOT_RUNS) : waitingWords(ahead));
   });
   if (heard.length > 0) print(waitedWords(clock() - joined));
   let outcomes: TaskOutcome[];

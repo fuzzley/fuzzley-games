@@ -60,8 +60,10 @@ to `frontend/`.
   by side, so none may wait on another's.
 - **A script that takes the whole machine waits its turn in the queue
   `yarn verify:changed` keeps,** with `@fz/dev/queue`'s `waitForTurn()`,
-  which waits in its `queueFolder()`, so it never runs beside a run of
-  `yarn verify:changed` or of another such script.
+  which waits in its `queueFolder()`, so it never runs beside another such
+  script or a run of `yarn verify:changed` that reaches a workspace. A run
+  that reaches none waits in `rootQueueFolder()`'s queue, and may go beside
+  one.
 - **A `tools/` script that a spec imports exports its logic as functions,
   and runs only as the file Node started** (`if (import.meta.main)`).
   Without the guard, importing it does its work: the site's would copy the

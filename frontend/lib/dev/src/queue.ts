@@ -1,7 +1,8 @@
 // A queue kept in a folder, which the runs of a command wait in so that one
-// runs at a time, whichever process starts each, and the folder, shared by a
-// repository's worktrees, where the runs that take the whole machine queue,
-// each joining it with `waitForTurn()`.
+// runs at a time, whichever process starts each, and the folders, shared by
+// a repository's worktrees, of two such queues: the one where the runs that
+// take the whole machine wait, each joining it with `waitForTurn()`, and the
+// one of the runs of `yarn verify:changed` that reach no workspace.
 
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -53,6 +54,13 @@ const TIME_DIGITS = 15;
  */
 const MACHINE_QUEUE = "fz-verify-queue";
 
+/** The name of the queue of the runs of `yarn verify:changed` that reach no workspace. */
+const ROOT_QUEUE = "fz-verify-root-queue";
+
+/** What the queue of the runs that take the whole machine holds, as a run says while it waits in it. */
+const MACHINE_RUNS =
+  "verify:changed or another script that takes the whole machine";
+
 /**
  * Returns the folder of the queue that the runs that take the whole machine
  * wait in, such as `yarn verify:changed`'s, in the folder git shares between
@@ -60,12 +68,21 @@ const MACHINE_QUEUE = "fz-verify-queue";
  * one waits for a run in another. It rejects for a folder in no repository.
  */
 export async function queueFolder(folder: string): Promise<string> {
-  const { stdout } = await promisify(execFile)(
-    "git",
-    ["rev-parse", "--path-format=absolute", "--git-common-dir"],
-    { cwd: folder },
-  );
-  return join(stdout.trim(), MACHINE_QUEUE);
+  return join(await sharedFolder(folder), MACHINE_QUEUE);
+}
+
+/**
+ * Returns the folder of the queue that the runs of `yarn verify:changed`
+ * that reach no workspace wait in, beside `queueFolder()`'s and found as it
+ * is.
+ *
+ * Such a run starts the root's scripts alone, a few seconds on about a
+ * gigabyte, so it waits for the runs like it and for none that takes the
+ * whole machine. Nothing heavier may wait here: one run of this queue goes
+ * beside one of the machine's.
+ */
+export async function rootQueueFolder(folder: string): Promise<string> {
+  return join(await sharedFolder(folder), ROOT_QUEUE);
 }
 
 /**
@@ -82,15 +99,19 @@ export async function waitForTurn(
 }
 
 /**
- * Returns what a script that takes the whole machine says while it waits
- * for the runs that joined the queue before it and haven't left.
+ * Returns what a script says while it waits for the runs that joined its
+ * queue before it and haven't left: the runs that take the whole machine,
+ * unless told what else its queue holds.
  */
-export function waitingWords(ahead: number): string {
+export function waitingWords(
+  ahead: number,
+  holds: string = MACHINE_RUNS,
+): string {
   const runs = ahead === 1 ? "1 run" : `${String(ahead)} runs`;
-  return `Waiting for ${runs} that started first (verify:changed or another script that takes the whole machine).`;
+  return `Waiting for ${runs} that started first (${holds}).`;
 }
 
-/** Returns what a script that takes the whole machine says once its turn comes, having waited so many milliseconds. */
+/** Returns what a script says once its turn in a queue comes, having waited so many milliseconds. */
 export function waitedWords(waitedMs: number): string {
   return `Waited ${String(Math.round(waitedMs / 1000))} s for its turn.`;
 }
@@ -181,6 +202,19 @@ function placesAhead(
     else ahead += 1;
   }
   return ahead;
+}
+
+/**
+ * Returns the folder git shares between a repository's worktrees, found
+ * from a folder in any of them. It rejects for a folder in no repository.
+ */
+async function sharedFolder(folder: string): Promise<string> {
+  const { stdout } = await promisify(execFile)(
+    "git",
+    ["rev-parse", "--path-format=absolute", "--git-common-dir"],
+    { cwd: folder },
+  );
+  return stdout.trim();
 }
 
 /** Calls a function every so many milliseconds, without keeping the process alive for it, and returns what stops it. */

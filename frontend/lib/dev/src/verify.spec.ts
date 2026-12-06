@@ -1054,6 +1054,9 @@ describe("runVerifyChanged", () => {
   it("waits its turn before it runs a task, in a queue the repository's worktrees share", async () => {
     const { top, root } = await frontendRepository();
     git(top, "worktree", "add", "--quiet", "--detach", join(top, "other"));
+    const changed = { "frontend/games/snake/src/board.ts": "changed" };
+    await writeFiles(top, changed);
+    await writeFiles(join(top, "other"), changed);
     const order: string[] = [];
     const io = {
       ...recordingPrinter(),
@@ -1076,22 +1079,43 @@ describe("runVerifyChanged", () => {
     );
 
     const queue = join(realpathSync.native(top), ".git", "fz-verify-queue");
-    expect(order.map((entry) => entry.replace(/^yarn run .*/, "ran"))).toEqual([
+    const steps = order.map((entry) => entry.replace(/^yarn run .*/, "ran"));
+    expect(steps.filter((step, at) => step !== steps[at - 1])).toEqual([
       queue,
-      "ran",
-      "ran",
       "ran",
       "left",
       queue,
-      "ran",
-      "ran",
       "ran",
       "left",
     ]);
   });
 
+  it("waits only for the runs like it where its change reaches no workspace", async () => {
+    const { top, root } = await frontendRepository();
+    const printer = recordingPrinter();
+    const folders: string[] = [];
+
+    await runVerifyChanged(["--base", "main"], root, {
+      ...printer,
+      cores: 8,
+      run: fakeShell().run,
+      queue: (folder, onWait) => {
+        folders.push(folder);
+        onWait(1);
+        return Promise.resolve(() => undefined);
+      },
+    });
+
+    expect({ folders, waiting: printer.out[1] }).toEqual({
+      folders: [join(realpathSync.native(top), ".git", "fz-verify-root-queue")],
+      waiting:
+        "Waiting for 1 run that started first (verify:changed where no workspace changed).",
+    });
+  });
+
   it("joins a queue of its own in the repository, unless handed one, and leaves it", async () => {
     const { top, root } = await frontendRepository();
+    await writeFiles(top, { "frontend/games/snake/src/board.ts": "changed" });
     const printer = recordingPrinter();
 
     await runVerifyChanged(["--base", "main"], root, {
@@ -1106,8 +1130,25 @@ describe("runVerifyChanged", () => {
     }).toEqual({ places: [], waited: [] });
   });
 
+  it("joins and leaves the queue of the runs like it where its change reaches no workspace", async () => {
+    const { top, root } = await frontendRepository();
+    const printer = recordingPrinter();
+
+    await runVerifyChanged(["--base", "main"], root, {
+      ...printer,
+      cores: 8,
+      run: fakeShell().run,
+    });
+
+    expect({
+      places: await readdir(join(top, ".git", "fz-verify-root-queue")),
+      waited: printer.out.filter((line) => line.startsWith("Wait")),
+    }).toEqual({ places: [], waited: [] });
+  });
+
   it("says how many runs it waits for, and then how long it waited", async () => {
-    const { root } = await frontendRepository();
+    const { top, root } = await frontendRepository();
+    await writeFiles(top, { "frontend/games/snake/src/board.ts": "changed" });
     const printer = recordingPrinter();
     let ms = 0;
 

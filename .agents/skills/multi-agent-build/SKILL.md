@@ -130,8 +130,8 @@ Reviews: <a `commit-reviewer` is offered, or what to do without one>.
   and the whole `yarn test` join no queue, so one beside a queued run can
   run the machine out of memory. A worker runs single spec files as it
   goes.
-- **The queue.** A run waits for those that started before it in the
-  repository's worktrees, and says how many. A worker looks in on one that
+- **The queue.** A run that reaches a workspace waits for those that
+  started before it in the repository's worktrees, and says how many. A worker looks in on one that
   outlasts its four minutes, as section 4 has it. Whoever runs one that is
   still going after twenty minutes stops it (`TaskStop`, with the id the
   call's result gave), and reports how many runs it waited for.

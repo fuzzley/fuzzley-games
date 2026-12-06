@@ -8,6 +8,7 @@ import {
   type QueueIo,
   STALE_MS,
   queueFolder,
+  rootQueueFolder,
   waitForTurn,
   waitInQueue,
   waitedWords,
@@ -342,6 +343,30 @@ describe("queueFolder", () => {
   });
 });
 
+describe("rootQueueFolder", () => {
+  it("finds a queue of its own beside the machine's, in the folder git keeps", async () => {
+    const top = await repository();
+    await mkdir(join(top, "frontend"));
+
+    expect(await rootQueueFolder(join(top, "frontend"))).toBe(
+      join(top, ".git", "fz-verify-root-queue"),
+    );
+  });
+
+  it("finds the same queue from each of a repository's worktrees", async () => {
+    const top = await repository();
+    execFileSync(
+      "git",
+      ["worktree", "add", "--quiet", "--detach", join(top, "other")],
+      { cwd: top },
+    );
+
+    expect(await rootQueueFolder(join(top, "other"))).toBe(
+      await rootQueueFolder(top),
+    );
+  });
+});
+
 describe("waitForTurn", () => {
   it("waits in the machine's queue of the repository a folder is in, and leaves it", async () => {
     const top = await repository();
@@ -392,6 +417,12 @@ describe("waitingWords", () => {
   ])("says it waits for %i runs as %s", (ahead, runs) => {
     expect(waitingWords(ahead)).toBe(
       `Waiting for ${runs} that started first (verify:changed or another script that takes the whole machine).`,
+    );
+  });
+
+  it("names what else its queue holds, where told", () => {
+    expect(waitingWords(2, "runs of the root's scripts alone")).toBe(
+      "Waiting for 2 runs that started first (runs of the root's scripts alone).",
     );
   });
 });

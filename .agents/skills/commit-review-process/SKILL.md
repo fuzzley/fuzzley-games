@@ -23,19 +23,20 @@ can't.
   tests, build and layout check of each workspace the change reaches. Don't
   run a workspace's checks or the root's `yarn lint` as well: they are in
   it. A change to Markdown alone reaches no workspace, so it runs the
-  root's.
+  root's, and waits only for the runs like it.
 - **On a branch that holds more than this change,** such as a package of a
   build that lands on an integration branch, pass `--base <that branch>`.
   Left alone it compares with `origin/main`, and checks every workspace
   that anything on the branch reaches. How such a build runs, its packages,
   briefs and landings, is the `multi-agent-build` skill's.
 - **Give it ten minutes** (the Bash tool's `timeout`), and no lock of your
-  own. A run takes the whole machine, so it waits for any that started
-  before it in the repository's worktrees, and says how many. Alone it takes
-  about a minute for one game and three for a shared library. A run that
-  outlasts the limit isn't ended: the harness moves it to the background,
-  and the call's result names the file its output goes to. Wait for it
-  there, and don't start a second.
+  own. A run that reaches a workspace takes the whole machine, so it waits
+  for any such run that started before it in the repository's worktrees,
+  and says how many. Alone it takes about a minute and a half for one game
+  and five to six for a shared library. A run that outlasts the limit isn't
+  ended: the harness moves it to the background, and the call's result
+  names the file its output goes to. Wait for it there, and don't start a
+  second.
 - **A subagent gives it four minutes,** a build's worker for one. Its
   prompt cache lasts five from its last request, and the request after a
   longer silence sends its whole context again at the write price, as much
