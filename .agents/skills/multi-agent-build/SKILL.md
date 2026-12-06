@@ -86,6 +86,13 @@ Reviews: <a `commit-reviewer` is offered, or what to do without one>.
 - **Each commit is checked, as section 5 says, and reviewed** as
   `commit-review-process` says, each reviewer's description opening
   `[review pkg=<id>]`.
+- **It lets no more than four minutes pass between its requests,** except
+  while a review is all it waits on, for the reason step 1 of
+  `commit-review-process` gives a subagent. A call that may run longer
+  takes a `timeout` of 240000, or goes to the background
+  (`run_in_background`) with its output in a file, and the worker looks in
+  on it as that step shows for a check. It doesn't end its turn to wait on
+  a check or a script.
 - **It formats the files it changed, by name:**
   `node_modules/.bin/prettier --write <paths>` from `frontend/`, never
   `yarn prettier`, which rewrites the repository.
@@ -112,9 +119,11 @@ Reviews: <a `commit-reviewer` is offered, or what to do without one>.
   and the whole `yarn test` join no queue, so one beside a queued run can
   run the machine out of memory. A worker runs single spec files as it
   goes.
-- **The queue.** A run says how many started before it. Where the ten
-  minutes end the call, run it once more. Where that ends too, stop, and
-  report how many runs each try waited for.
+- **The queue.** A run waits for those that started before it in the
+  repository's worktrees, and says how many. A worker looks in on one that
+  outlasts its four minutes, as section 4 has it. Whoever runs one that is
+  still going after twenty minutes stops it (`TaskStop`, with the id the
+  call's result gave), and reports how many runs it waited for.
 - **Mutants** run only where the plan asks, from the one script it gives,
   inside that script's time limit.
 

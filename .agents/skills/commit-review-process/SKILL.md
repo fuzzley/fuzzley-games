@@ -32,9 +32,22 @@ can't.
 - **Give it ten minutes** (the Bash tool's `timeout`), and no lock of your
   own. A run takes the whole machine, so it waits for any that started
   before it in the repository's worktrees, and says how many. Alone it takes
-  about a minute for one game and three for a shared library. Where the
-  limit ends it while it waits, run it again: the place it left clears in a
-  minute.
+  about a minute for one game and three for a shared library. A run that
+  outlasts the limit isn't ended: the harness moves it to the background,
+  and the call's result names the file its output goes to. Wait for it
+  there, and don't start a second.
+- **A subagent gives it four minutes,** a build's worker for one. Its
+  prompt cache lasts five from its last request, and the request after a
+  longer silence sends its whole context again at the write price, as much
+  as twenty-five requests cost. It looks in on a run that outlasts them
+  every four minutes, each look a call with a `timeout` of 240000, until
+  the file holds the run's end:
+
+  ```bash
+  timeout 230 sh -c 'until grep -q "^\[exited with code" "$1"; do sleep 5; done' sh <the file>
+  tail -n 30 <the file>
+  ```
+
 - **The check is the author's alone:** the reviewer takes it as passed and
   runs nothing.
 
