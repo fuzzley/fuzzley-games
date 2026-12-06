@@ -105,7 +105,7 @@ const SAMPLES = GOLDEN_SAMPLES.map(
 );
 
 describe("the golden games' samples", () => {
-  it.each(SAMPLES)("%s is written out as the sketch writes it", (_, sample) => {
+  it.each(SAMPLES)("%s is written out as pinned", (_, sample) => {
     const text = writtenOut(gameOf(sample), sample.record);
 
     expect(text).toBe(sample.writtenOut.join("\n"));

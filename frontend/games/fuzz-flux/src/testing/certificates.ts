@@ -1,12 +1,10 @@
 // The levels' certificates, a file a set, as `yarn certify:deals` writes them
-// (tools/certify-deals.mjs), and each replayed: a deal of a level, dealt the
-// level's own moves, cleared by its line through `play()`, at the line's last
-// move (docs/archive/fuzz-flux/design.md, "Deals and the guarantee"), or turned
-// to the frame the design's sketch keeps its certificates in.
+// (tools/certify-deals.mjs), and each replayed: every deal of a level, dealt
+// the level's own moves, must be cleared by its certified line through
+// `play()` on the line's last move, proving no unwinnable deal ships.
 
 import { isListOf, isRecord, isWhole } from "@fz/core/json";
 import { deal } from "../rules/board/deal";
-import { fromScreen } from "../rules/board/orientation";
 import type { ElementId } from "../rules/catalog/elements";
 import type { ElementRule, WindRule } from "../rules/elements/element_rule";
 import { ELEMENT_RULES, WIND_RULE } from "../rules/elements/element_rules";
@@ -45,7 +43,7 @@ export const GAME_REPLAY: Replay = {
 };
 
 /** Describes a move as a certificate keeps it: a pair of squares, the one picked up and the neighbor it is swapped with. */
-export type KeptMove = readonly [from: number, to: number];
+type KeptMove = readonly [from: number, to: number];
 
 /** What a failed replay says of how it came to fail, and when to certify again. */
 const MOVED =
@@ -98,37 +96,6 @@ export function certificateProblem(
     return `${certificate} leaves the level in play after its last move: ${MOVED}.`;
   }
   return null;
-}
-
-/**
- * Returns a level's certificate for one of its deals, by the deal's seed,
- * as the design's sketch's certificates.json keeps it: each move turned
- * from the screen's frame to the board's own, as the board stands before
- * the move, which the line is replayed to find; or null where the
- * certificates keep no line, or one that isn't.
- *
- * It asks nothing of whether the line clears the level, which
- * `certificateProblem()` asks.
- *
- * @throws {RangeError} for a move of a square off the board, as `play()`
- *   does.
- */
-export function sketchLineOf(
-  entry: LevelEntry,
-  seed: number,
-  { certificates, rules, wind }: Replay = GAME_REPLAY,
-): readonly KeptMove[] | null {
-  const line = keptLineOf(entry, seed, certificates);
-  if (!isListOf(line, isPair)) {
-    return null;
-  }
-  let game = deal(entry.data, seed, rules);
-  const turned: KeptMove[] = [];
-  for (const [from, to] of line) {
-    turned.push([fromScreen(game, from), fromScreen(game, to)]);
-    game = play(game, from, to, rules, wind).game;
-  }
-  return turned;
 }
 
 /** Returns what certificates keep for a deal of a level, by the deal's seed, as read from JSON, or nothing. */

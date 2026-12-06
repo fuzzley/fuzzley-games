@@ -13,11 +13,11 @@ const GOLDEN_GAMES = new Map(
 );
 
 // Every golden game of each level whose every part the rules play, dealt
-// and played move by move on the game's own rules, each digest the
-// sketch's.
+// and played move by move on the game's own rules, matching every pinned
+// digest.
 describe("the golden games", { timeout: SIM_TIMEOUT_MS }, () => {
   it.each(PLAYABLE_LEVELS)(
-    "play level $level.id of $set as the sketch did",
+    "play level $level.id of $set as pinned",
     ({ set, level }) => {
       const games = (GOLDEN_GAMES.get(set) ?? []).filter(
         (golden) => golden.level === level.id,

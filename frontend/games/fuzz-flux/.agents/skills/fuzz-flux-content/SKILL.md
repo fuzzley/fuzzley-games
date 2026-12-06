@@ -70,8 +70,9 @@ to the levels.
    from `frontend/`). A redraw changes its own set's, and a change to the
    sketch's rules may change any.
 6. **Certify each such set again,** `yarn certify:deals --set <set id>`,
-   or every set with no `--set`, whose lines `every_level/sketch.spec.ts`
-   holds to the sketch's `certificates.json`.
+   or every set with no `--set`, whose lines
+   `every_level/certificates.spec.ts` replays to clear each deal on its last
+   move.
 7. **Bring the design along:** the level's row in design.md's appendix, as
    `node docs/archive/fuzz-flux/levels/table.mjs` prints it, and any figure of
    "The sketch" the report moved; the feel sketch, which plays every draft,
@@ -108,11 +109,9 @@ of its own in `drafts.mjs`' `SETS`, and what each asks a row of the report's
 before by more than twice the floors' leeway. Then, in the game:
 
 1. **Its file** in `src/rules/levels/`, and its name in `DESIGN_SETS`
-   (`src/testing/design_files.ts`) and in the copies `levels.spec.ts` and
-   `src/testing/playable_levels.ts` keep, which brings its golden games
-   into their spec. Its asks go into `CLEARS_ASKED`
-   (`src/testing/report_api.ts`), which its spec holds to the report's
-   table.
+   (`src/testing/design_files.ts`) and in the copies `levels.spec.ts` keeps.
+   Its asks go into `CLEARS_ASKED` (`src/testing/report_api.ts`), which its
+   spec holds to the report's table.
 2. **Its certificates.** `yarn certify:deals --set <set id>` certifies the
    levels of `LEVELS`, so it runs with the set in `LEVEL_SETS` for that run
    alone, and the commit takes only the certificates' file, with its name
@@ -122,8 +121,9 @@ before by more than twice the floors' leeway. Then, in the game:
    `levels.spec.ts` lists, numbering every level by its id, and its
    certificates imported in `src/testing/certificates.ts` and placed in
    `CERTIFICATES`, which `src/testing/certificates.spec.ts` holds to every
-   level the game plays. The replays, the floors, the report and the layout
-   check go through `LEVELS`, so they turn on with the join.
+   level the game plays. The golden games and random-play checks (via
+   `PLAYABLE_LEVELS`), the replays, the floors, the report and the layout
+   check go through `LEVEL_SETS`/`LEVELS`, so they turn on with the join.
 
 - **Its time:** each set adds to `sim`, which CI's test job runs within its
   time limit. Time the set's `sim` specs on one worker (`--maxWorkers 1`)

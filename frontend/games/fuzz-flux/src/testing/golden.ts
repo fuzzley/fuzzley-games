@@ -1,7 +1,7 @@
-// The golden games: the design's sketch's own play, written down by
-// docs/archive/fuzz-flux/sketch/golden.mjs, which the rules are held to move by
-// move. A golden game is a deal of a level and its moves, beside the
-// sketch's digest of the game as dealt and after each move.
+// The golden games: committed pinned plays under `src/rules/golden/<set>.json`
+// that the rules are held to move by move. A golden game is a deal of a level
+// and its moves, beside the pinned digest of the game as dealt and after each
+// move.
 //
 // A digest is a move's record and the game it leaves, written out and
 // hashed: every field of the record, every field of the game, and its board
@@ -11,8 +11,8 @@
 // and each wave's falls, whose paths, with its hits, fix the board after
 // it. Only the numbering of the pieces on the board goes unwritten, since a
 // hit, a fall or a special made names any piece that a move touches.
-// golden_digest.mjs writes the same text from the sketch's play put into
-// these words, so the two can only differ by what was played.
+// `golden_samples.spec.ts` holds `writtenOut()` and `digestOf()` to the
+// pinned sample texts in `golden_samples.ts`.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -32,7 +32,7 @@ interface FromTo {
   readonly to: number;
 }
 
-/** Describes a golden game: a deal of a level, the moves played on it, and the sketch's digests. */
+/** Describes a golden game: a deal of a level, the moves played on it, and its pinned digests. */
 export interface GoldenGame {
   /** The set whose golden games it is among, which, with its place in the set's file from 0, names it in a failure. */
   readonly set: string;
@@ -45,11 +45,11 @@ export interface GoldenGame {
   readonly movesLeft: number;
   /** Its moves, each the square picked up and the neighbor it was swapped with, in the screen's frame. */
   readonly moves: readonly FromTo[];
-  /** The sketch's digest of the game as dealt, then after each move. */
+  /** The pinned digest of the game as dealt, then after each move. */
   readonly digests: readonly string[];
 }
 
-/** Describes a game the golden games reached, in the game's words, beside the sketch's digest of it written out. */
+/** Describes a pinned position reached in a golden game, beside its expected digest text written out. */
 export interface GoldenSample {
   /** Its golden game, by its set and its place in the set's file, and the moves played to reach it. */
   readonly playedIn: {
@@ -74,7 +74,7 @@ export interface GoldenSample {
   readonly beds: readonly number[];
   /** The move that reached it, or null for the game as dealt. */
   readonly record: MoveRecord | null;
-  /** The sketch's digest of it, written out a line at a time. */
+  /** The pinned digest text of it, written out a line at a time. */
   readonly writtenOut: readonly string[];
 }
 
@@ -88,7 +88,7 @@ export type Play = (
 /** The folder that holds each set's golden games, a file a set. */
 const GOLDEN = join(import.meta.dirname, "../rules/golden");
 
-/** The salt of a digest's hash, as golden_digest.mjs folds it, which no draw of the rules takes. */
+/** The salt of a digest's hash, which no draw of the rules takes. */
 const DIGEST_SALT = 0;
 
 /**
@@ -156,9 +156,9 @@ export function digestOf(text: string): string {
 
 /**
  * Plays a golden game's moves on its opening through a `play()`, throwing at
- * the first digest that isn't the sketch's: the game's, dealt or after a
- * move, which says which move, the two digests side by side, the game's
- * written out, and how to have the sketch's written out to read beside it.
+ * the first digest that differs from the pinned one: the game's, dealt or
+ * after a move, naming the move, the two digests side by side, and the game's
+ * state written out.
  *
  * @param opening The game its deal deals.
  */
@@ -169,14 +169,14 @@ export function replayGolden(
 ): void {
   let game = opening;
   let record: MoveRecord | null = null;
-  golden.digests.forEach((sketch, move) => {
+  golden.digests.forEach((expected, move) => {
     if (move > 0) {
       const { from, to } = itemAt(golden.moves, move - 1);
       ({ game, record } = play(game, from, to));
     }
     const written = writtenWithDigest(game, record);
-    if (written.digest !== sketch) {
-      throw new Error(mismatch(golden, move, sketch, written));
+    if (written.digest !== expected) {
+      throw new Error(mismatch(golden, move, expected, written));
     }
   });
 }
@@ -222,8 +222,8 @@ function goldenGameOf(
           const [from = 0, to = 0] = pair.split(" ").map(Number);
           return { from, to };
         });
-  const sketch = digests.split(" ");
-  if (sketch.length !== pairs.length + 1) {
+  const pinned = digests.split(" ");
+  if (pinned.length !== pairs.length + 1) {
     return null;
   }
   return {
@@ -233,15 +233,15 @@ function goldenGameOf(
     deal: Number(deal),
     movesLeft: Number(movesLeft),
     moves: pairs,
-    digests: sketch,
+    digests: pinned,
   };
 }
 
-/** Returns what a golden game's replay says where a digest isn't the sketch's. */
+/** Returns what a golden game's replay says where a digest differs from the pinned one. */
 function mismatch(
   golden: GoldenGame,
   move: number,
-  sketch: string,
+  expected: string,
   { text, digest }: { readonly text: string; readonly digest: string },
 ): string {
   const { set, place, level, deal } = golden;
@@ -250,12 +250,11 @@ function mismatch(
       ? "as dealt"
       : `after move ${String(move)}, ${fromTo(itemAt(golden.moves, move - 1))}`;
   return [
-    `The golden set "${set}"'s game ${String(place)}, of level ${level}'s deal ${String(deal)}, isn't the sketch's ${when}.`,
-    `  the sketch's digest  ${sketch}`,
+    `The golden set "${set}"'s game ${String(place)}, of level ${level}'s deal ${String(deal)}, differs from its pinned digest ${when}.`,
+    `  pinned digest        ${expected}`,
     `  the game's digest    ${digest}`,
     "The game's, written out:",
     text,
-    `The sketch's: node docs/archive/fuzz-flux/sketch/golden.mjs --print ${set}:${String(place)}`,
   ].join("\n");
 }
 

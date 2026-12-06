@@ -1,8 +1,8 @@
 import type { Game } from "../rules/board/board";
 import type { Piece } from "../rules/catalog/pieces";
+import { LEVEL_SETS } from "../rules/levels/levels";
 import type { Blast, Fall, Hit, MoveRecord, Wave } from "../rules/move/record";
 import { gameFrom } from "./board_picture";
-import { DESIGN_SETS } from "./design_files";
 import {
   digestOf,
   type GoldenGame,
@@ -605,7 +605,7 @@ const GOLDEN: GoldenGame = {
 };
 
 describe("replayGolden", () => {
-  it("lets a game played as the sketch played it by", () => {
+  it("lets a game matching its pinned digests by", () => {
     const replay = (): void => {
       replayGolden(GOLDEN, played("bunch").game, scripted());
     };
@@ -647,8 +647,8 @@ describe("replayGolden", () => {
     expect(replay).toThrow(
       new RegExp(
         [
-          `The golden set "warm-up"'s game 7, of level 3's deal 2, isn't the sketch's after move 2, 9 to 10\\.`,
-          `  the sketch's digest  ${GOLDEN.digests[2] ?? ""}`,
+          `The golden set "warm-up"'s game 7, of level 3's deal 2, differs from its pinned digest after move 2, 9 to 10\\.`,
+          `  pinned digest        ${GOLDEN.digests[2] ?? ""}`,
           "  the game's digest    [0-9a-f]{8}",
           "The game's, written out:",
           "swap 9 to 10",
@@ -673,28 +673,14 @@ describe("replayGolden", () => {
     );
   });
 
-  it("says how to have the sketch's written out", () => {
-    const play = scripted((move, each) =>
-      move === 1 ? inGame((g) => ({ ...g, seed: 9 }))(each) : each,
-    );
-
-    const replay = (): void => {
-      replayGolden(GOLDEN, played("bunch").game, play);
-    };
-
-    expect(replay).toThrow(
-      /\nThe sketch's: node docs\/archive\/fuzz-flux\/sketch\/golden\.mjs --print warm-up:7$/,
-    );
-  });
-
-  it("stops at a deal unlike the sketch's", () => {
+  it("stops at a deal unlike the pinned digest", () => {
     const opening = { ...played("bunch").game, seed: 9 };
 
     const replay = (): void => {
       replayGolden(GOLDEN, opening, scripted());
     };
 
-    expect(replay).toThrow(/isn't the sketch's as dealt\./);
+    expect(replay).toThrow(/differs from its pinned digest as dealt\./);
   });
 });
 
@@ -757,9 +743,12 @@ describe("goldenGamesOf", () => {
     );
   });
 
-  it.each(DESIGN_SETS)("reads every golden game of %s", (set) => {
-    expect(goldenSet(set).length).toBeGreaterThan(0);
-  });
+  it.each(LEVEL_SETS.map(({ id }) => id))(
+    "reads every golden game of %s",
+    (set) => {
+      expect(goldenSet(set).length).toBeGreaterThan(0);
+    },
+  );
 
   it("refuses a set with no file", () => {
     expect(() => goldenSet("no-such-set")).toThrow(/no-such-set\.json/);

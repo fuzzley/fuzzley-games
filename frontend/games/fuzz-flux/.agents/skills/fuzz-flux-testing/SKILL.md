@@ -45,9 +45,9 @@ Then:
   own beside it,** so one that answers wrongly can't let a spec pass that
   tests nothing. A change to one that has none yet adds its spec first.
 - **The specs read the design's own files,** through
-  `src/testing/design_files.ts`: the sets' files and the sketch's
-  certificates and results. A number moved in the design and not the game,
-  or in the game and not the design, fails.
+  `src/testing/design_files.ts`: the sets' files and the sketch's results.
+  A number moved in the design and not the game, or in the game and not the
+  design, fails.
 - **Never edit a file a script writes:** the golden games,
   `src/rules/golden/<set>.json`, and `src/testing/golden_samples.ts`, which the
   sketch's `golden.mjs` writes; the certificates in
@@ -94,26 +94,24 @@ Then:
 
 ## The Golden Games
 
-`node docs/archive/fuzz-flux/sketch/golden.mjs` plays every level of the
-design's sets on each of its deals, along its certificate and in games of random
-moves, and writes each game's moves and the sketch's digest of the game, as
-dealt and after each move, to `src/rules/golden/<set>.json`.
-`src/rules/golden/golden.spec.ts` deals each and replays it through `play()`
-(`replayGolden()`, `src/testing/golden.ts`), over every level of
+`src/rules/golden/<set>.json` holds committed pinned golden games for every
+level of every set—each deal along its certified line and games of random
+moves, with each move and the pinned digest of the game as dealt and after
+each move. `src/rules/golden/golden.spec.ts` deals each and replays it through
+`play()` (`replayGolden()`, `src/testing/golden.ts`), over every level of
 `PLAYABLE_LEVELS` (`src/testing/playable_levels.ts`), which keeps out a level
-holding an element still on `STAND_INS`. No golden game plays the encore, which
-`encore.spec.ts` holds.
+holding an element still on `STAND_INS`. No golden game plays the encore,
+which `encore.spec.ts` holds.
 
-- **The digest is written twice,** by `src/testing/golden.ts` from the
-  game's `Game` and `MoveRecord`, and by the sketch's `golden_digest.mjs`
-  from its play put into the same words, each with a frame mapping of its
-  own, so it never leans on the code it checks.
-  `src/testing/golden_samples.spec.ts` holds the two texts alike on the
-  positions `golden.mjs` writes to `golden_samples.ts`, and
-  `src/testing/golden.spec.ts` that a change to each of their fields shows
-  in the text (`PLANTED`). A field added to the game or the record is
-  written by both, with a change planted for it, or no golden game checks
-  it.
+- **The digest format is pinned by samples and planted mutations:**
+  `src/testing/golden.ts` writes a deterministic text of `Game` and
+  `MoveRecord` (with its own frame mapping, never leaning on the rules' own
+  `onScreen()`/`fromScreen()`). `src/testing/golden_samples.spec.ts` holds
+  `writtenOut()` and `digestOf()` to the pinned sample positions in
+  `src/testing/golden_samples.ts`, and `src/testing/golden.spec.ts` holds
+  that a change to every field shows in the text (`PLANTED`). A field added
+  to the game or the record joins `writtenOut()`, `golden_samples.ts`, and
+  `PLANTED`, or no golden game checks it.
 
 ## The Certificates
 
@@ -123,13 +121,11 @@ moves, and writes each set's lines, in the screen's frame, to
 `src/rules/levels/certificates/<set>.json`. It waits its turn in the queue
 `yarn verify:changed` keeps.
 
-- **Two specs replay them:** `every_level/certificates.spec.ts` holds each
-  line to clearing its deal at its last move (`certificateProblem()`,
-  `src/testing/certificates.ts`), and `every_level/sketch.spec.ts` holds
-  it, turned to the board's frame, to the sketch's `certificates.json`,
-  which its `report.mjs` writes. So a line the game finds is the sketch's
-  too, and certifying again passes only where the sketch's report, run
-  again, found the same.
+- **Every line is replayed:** `every_level/certificates.spec.ts` holds each
+  committed line to clearing its deal at its last move
+  (`certificateProblem()`, `src/testing/certificates.ts`), and
+  `src/testing/certificates.spec.ts` holds `CERTIFICATES` to covering every
+  deal of every level in `LEVELS`, including static and turning wind replays.
 - **Lines are read elsewhere:** the debug menu plays them, and
   `tools/check-layout.mjs` and `tools/capture-screenshots.mjs` keep a run
   along one, which their specs hold to its file.
@@ -164,18 +160,19 @@ moves, and writes each set's lines, in the screen's frame, to
 Each of these replays the sketch's own play. Finding the fault:
 
 1. **A golden game** says which set, game, level, deal and move, the two
-   digests side by side, and the game's written out. Print the sketch's
-   with the command it gives (`golden.mjs --print <set>:<game>`), and read
-   the two side by side to the first line that differs: what it names, a
-   hit, a fall or a piece, is the rule at fault. Give that rule's spec a
-   case on a board drawn small that fails as the golden game did, then fix
-   the rule.
-2. **A move played by hand** that `play.spec.ts` no longer plays as the
-   sketch did is the same fault, found on a smaller board.
+   digests side by side, and the game's state written out. Trace the failing
+   move to the first field that diverges from the pinned expectation—a hit,
+   a fall or a piece—give that rule's spec a small-board case that fails as
+   the golden game did, then fix the rule.
+2. **A move played by hand** that `play.spec.ts` no longer plays as pinned
+   is the same fault, found on a smaller board.
 3. **A certificate.** The golden games play every certificate's line, so
-   with them passing a replay fails only where the certificates' file or
-   the level's moved, which `every_level/sketch.spec.ts` and
-   `src/rules/levels/levels.spec.ts` name: put back what moved it.
+   with them passing a replay fails only where a certificates file or a
+   level file moved: `every_level/certificates.spec.ts` names the failing
+   move or outcome, `src/testing/certificates.spec.ts` flags missing or
+   extra deal seeds, and `src/rules/levels/levels.spec.ts` flags a moved
+   level file. Put back what moved it, or recertify with
+   `yarn certify:deals --set <set id>` if the change was intended.
 4. **A floor.** Play the level's failing games beside the sketch's, its
    `casualMove()` (`bots.mjs`) and `play()`, to the first move that
    differs: whichever differs there, the casual player, its dice

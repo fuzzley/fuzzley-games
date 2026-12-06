@@ -8,12 +8,11 @@
  * It loads `CERTIFY_API` (`src/testing/certify_api.ts`) through Vite and,
  * on one thread, finds the proof's line on each deal each level's file
  * keeps, dealt the level's own moves. It writes each set's lines to
- * `src/rules/levels/certificates/<set>.json` as the sketch's
- * `certificates.json` keeps them, by the level's id and then the deal's
- * seed, each move a pair of squares, from and to, but in the screen's
- * frame, which `play()` takes. It lays them out as Prettier lays them out,
- * so a run writes the same bytes as the last unless a line changed. The
- * specs in `src/rules/levels/every_level/` replay every line.
+ * `src/rules/levels/certificates/<set>.json`, keyed by the level's id and
+ * then the deal's seed, each move a pair of squares, from and to, in the
+ * screen's frame, which `play()` takes. It lays them out as Prettier lays
+ * them out, so a run writes the same bytes as the last unless a line changed.
+ * `src/rules/levels/every_level/certificates.spec.ts` replays every line.
  *
  * With `--set`, it certifies only that set's levels, and writes only its
  * file. It waits its turn in the queue `yarn verify:changed` keeps, so its

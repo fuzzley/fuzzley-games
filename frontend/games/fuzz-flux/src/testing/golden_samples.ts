@@ -1,8 +1,6 @@
-// The golden games' samples: a few small positions of the sketch's play
-// that between them show every kind of thing a golden game's digest writes,
-// each in the game's words beside the sketch's digest of it written out,
-// which golden.ts's must match. docs/archive/fuzz-flux/sketch/golden.mjs
-// writes this file from scratch.
+// Pinned golden-digest samples: positions across the four sets that together
+// exercise every line format a golden digest writes, each holding the expected
+// game state, move record, and digest text that `golden.ts` must reproduce.
 
 import type { GoldenSample } from "./golden";
 

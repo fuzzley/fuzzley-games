@@ -1,9 +1,8 @@
 // What tools/certify-deals.mjs certifies the levels' deals through, which
-// it loads through Vite (docs/archive/fuzz-flux/design.md, "Deals and the
-// guarantee"): on a deal of a level, dealt the level's own moves, the
-// proof's line, by the game's own rules. The lines must clear in every
-// browser, so this is held as the rules are (eslint.config.js), to their
-// fence and their exact arithmetic.
+// it loads through Vite: on every deal of a level, dealt the level's own
+// moves, the proof's line, by the game's own rules, guaranteeing every deal
+// is winnable. The lines must clear in every browser, so this is held as the
+// rules are (eslint.config.js), to their fence and their exact arithmetic.
 
 import { levelAt } from "@fz/core/levels";
 import { deal } from "../rules/board/deal";
