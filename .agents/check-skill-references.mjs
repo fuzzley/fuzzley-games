@@ -3,10 +3,13 @@
 // workspace's under its own, the agent definitions under `.agents/agents`
 // and every `AGENTS.md` still describe the code as it is: every relative
 // markdown link resolves, and every backticked path exists. It holds each
-// `AGENTS.md` to its budget of bytes, and each skill's description to its cap
-// of characters. Outside CI, it also warns about a skill or a definition
-// Claude Code can't load, whose link in the `.claude/skills` beside it, or in
-// the repository's `.claude/agents`, is missing or leads nowhere.
+// `AGENTS.md` to its budget of bytes and requires a sibling `CLAUDE.md`
+// importing it (outside `.agents/AGENTS.md`), holds each skill's description
+// to its cap of characters, and requires each workspace skill to start with
+// its workspace's folder name (`<workspace>-`). Outside CI, it also warns
+// about a skill or a definition Claude Code can't load, whose link in the
+// `.claude/skills` beside it, or in the repository's `.claude/agents`, is
+// missing or leads nowhere.
 //
 // Usage: node .agents/check-skill-references.mjs
 
@@ -35,7 +38,6 @@ const UPSTREAM_SKILLS = new Set(["angular-developer"]);
 // identifier, or a command.
 const REPO_PREFIXES = [
   "frontend/",
-  "backend/",
   "docker-entrypoint.d/",
   ".agents/",
   ".github/",
@@ -245,6 +247,16 @@ function checkPaths(file, text, base, problems) {
 }
 
 /**
+ * Returns a path relative to the repository root with `/` separators.
+ *
+ * @param {string} file
+ * @returns {string}
+ */
+function repoRelative(file) {
+  return path.relative(REPO_ROOT, file).split(path.sep).join("/");
+}
+
+/**
  * Adds a problem for an `AGENTS.md` that holds more bytes than its budget.
  *
  * @param {string} file
@@ -252,12 +264,103 @@ function checkPaths(file, text, base, problems) {
  * @param {string[]} problems
  */
 function checkSize(file, text, problems) {
-  const name = path.relative(REPO_ROOT, file).split(path.sep).join("/");
+  const name = repoRelative(file);
   const budget = SHARED_LAYER_BUDGETS.get(name) ?? OWN_BUDGET;
   const size = Buffer.byteLength(text);
   if (size > budget) {
     problems.push(`${name}: ${size} bytes, over its budget of ${budget}`);
   }
+}
+
+/**
+ * Adds a problem for an `AGENTS.md` (excluding `.agents/AGENTS.md`, which the
+ * root `AGENTS.md` and `CLAUDE.md` point to) that has no sibling `CLAUDE.md`
+ * importing it (`@AGENTS.md`, or `@.agents/AGENTS.md` at the repository root).
+ *
+ * @param {string} file
+ * @param {string[]} problems
+ */
+function checkSiblingClaude(file, problems) {
+  const rel = repoRelative(file);
+  if (rel === ".agents/AGENTS.md") return;
+  const dir = path.dirname(file);
+  const claudeFile = path.join(dir, "CLAUDE.md");
+  const claudeRel = repoRelative(claudeFile);
+  const expected = dir === REPO_ROOT ? "@.agents/AGENTS.md" : "@AGENTS.md";
+  if (!fs.existsSync(claudeFile)) {
+    problems.push(`${rel}: missing sibling ${claudeRel} importing ${expected}`);
+    return;
+  }
+  const text = fs
+    .readFileSync(claudeFile, "utf8")
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n?/g, "\n");
+  const hasImport = text.split("\n").some((line) => line.trim() === expected);
+  if (!hasImport) {
+    problems.push(`${claudeRel}: missing ${expected} import`);
+  }
+}
+
+/**
+ * Returns the frontmatter of a `SKILL.md` with Unix line endings, or undefined
+ * where the file has none.
+ *
+ * @param {string} text The `SKILL.md`'s contents.
+ * @returns {string | undefined}
+ */
+function frontmatterOf(text) {
+  // As a checkout has it, whatever wrote the working tree's copy.
+  const unix = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  return /^---\n(.*?)\n---/s.exec(unix)?.[1];
+}
+
+/**
+ * Returns the `name` in a skill's frontmatter, or undefined where none is set.
+ *
+ * @param {string} text The `SKILL.md`'s contents.
+ * @returns {string | undefined}
+ */
+function skillNameOf(text) {
+  return /^name:[ \t]*(.+?)[ \t]*$/m
+    .exec(frontmatterOf(text) ?? "")?.[1]
+    ?.replace(/^(["'])(.*)\1$/, "$2");
+}
+
+/**
+ * Adds a problem for a per-workspace skill whose folder name does not start
+ * with its workspace's folder name (`<workspace>-`).
+ *
+ * @param {SkillRoot} root
+ * @param {string} skillName
+ * @param {string[]} problems
+ */
+function checkSkillPrefix(root, skillName, problems) {
+  if (root.base === REPO_ROOT) return;
+  const workspace = path.basename(root.base);
+  if (skillName.startsWith(`${workspace}-`)) return;
+  const skillRel = repoRelative(path.join(root.skills, skillName));
+  problems.push(
+    `${skillRel}: workspace skill name must start with "${workspace}-"`,
+  );
+}
+
+/**
+ * Adds a problem for a per-workspace `SKILL.md` whose frontmatter `name` does
+ * not match its skill folder's name.
+ *
+ * @param {SkillRoot} root
+ * @param {string} skillName
+ * @param {string} file The skill's `SKILL.md`.
+ * @param {string} text The file's contents.
+ * @param {string[]} problems
+ */
+function checkSkillFrontmatterName(root, skillName, file, text, problems) {
+  if (root.base === REPO_ROOT) return;
+  const declared = skillNameOf(text);
+  if (declared === skillName) return;
+  problems.push(
+    `${repoRelative(file)}: frontmatter name "${declared ?? ""}" does not match folder "${skillName}"`,
+  );
 }
 
 /**
@@ -268,13 +371,10 @@ function checkSize(file, text, problems) {
  * @returns {string | undefined}
  */
 function descriptionOf(text) {
-  // As a checkout has it, whatever wrote the working tree's copy.
-  const unix = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
-  const frontmatter = /^---\n(.*?)\n---/s.exec(unix)?.[1];
   // Up to the next key, so a description folded over several lines counts
   // whole.
   const value = /^description:(.*?)(?=\n[\w-]+:|$(?![^]))/ms.exec(
-    frontmatter ?? "",
+    frontmatterOf(text) ?? "",
   )?.[1];
   return value
     ?.replace(/^\s*[>|][1-9+-]*[ \t]*(#.*)?\n/, "")
@@ -291,7 +391,7 @@ function descriptionOf(text) {
  * @param {string[]} problems
  */
 function checkDescription(file, text, problems) {
-  const name = path.relative(REPO_ROOT, file).split(path.sep).join("/");
+  const name = repoRelative(file);
   const description = descriptionOf(text);
   if (!description) {
     problems.push(`${name}: no description in its frontmatter`);
@@ -389,11 +489,16 @@ function definitionWarnings() {
 const problems = [];
 /** @type {string[]} */
 const longDescriptions = [];
+/** @type {string[]} */
+const skillNameProblems = [];
 const bases = skillBases();
 for (const root of bases.filter((base) => fs.existsSync(base.skills))) {
   for (const entry of fs.readdirSync(root.skills, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     const skillDir = path.join(root.skills, entry.name);
+    if (!UPSTREAM_SKILLS.has(entry.name)) {
+      checkSkillPrefix(root, entry.name, skillNameProblems);
+    }
 
     for (const file of markdownFilesIn(skillDir)) {
       const text = fs.readFileSync(file, "utf8");
@@ -402,6 +507,13 @@ for (const root of bases.filter((base) => fs.existsSync(base.skills))) {
         checkPaths(file, text, root.base, problems);
         if (file === path.join(skillDir, "SKILL.md")) {
           checkDescription(file, text, longDescriptions);
+          checkSkillFrontmatterName(
+            root,
+            entry.name,
+            file,
+            text,
+            skillNameProblems,
+          );
         }
       }
     }
@@ -415,11 +527,14 @@ for (const name of agentDefinitions()) {
 }
 /** @type {string[]} */
 const oversized = [];
+/** @type {string[]} */
+const claudeProblems = [];
 for (const file of agentsFilesIn(REPO_ROOT)) {
   const text = fs.readFileSync(file, "utf8");
   checkRelativeLinks(file, text, problems);
   checkPaths(file, text, baseOfAgentsFile(file), problems);
   checkSize(file, text, oversized);
+  checkSiblingClaude(file, claudeProblems);
 }
 
 // CI has no `.claude`, which is machine-local.
@@ -435,7 +550,9 @@ if (!process.env["CI"]) {
   }
 }
 
+let failed = false;
 if (problems.length) {
+  failed = true;
   console.error(`Reference check failed (${problems.length}):\n`);
   for (const problem of problems) console.error(`  ${problem}`);
   console.error(
@@ -443,15 +560,37 @@ if (problems.length) {
   );
 }
 if (oversized.length) {
-  if (problems.length) console.error("");
+  if (failed) console.error("");
+  failed = true;
   console.error(`AGENTS.md size check failed (${oversized.length}):\n`);
   for (const problem of oversized) console.error(`  ${problem}`);
   console.error(
     "\nAn AGENTS.md holds rules alone. Cut what a doc comment, a check or a skill already says, or move a task's steps into a skill.",
   );
 }
+if (claudeProblems.length) {
+  if (failed) console.error("");
+  failed = true;
+  console.error(`CLAUDE.md sibling check failed (${claudeProblems.length}):\n`);
+  for (const problem of claudeProblems) console.error(`  ${problem}`);
+  console.error(
+    "\nEvery AGENTS.md outside .agents/AGENTS.md needs a sibling CLAUDE.md importing it, since Claude Code reads no AGENTS.md.",
+  );
+}
+if (skillNameProblems.length) {
+  if (failed) console.error("");
+  failed = true;
+  console.error(
+    `Workspace skill naming check failed (${skillNameProblems.length}):\n`,
+  );
+  for (const problem of skillNameProblems) console.error(`  ${problem}`);
+  console.error(
+    "\nA skill in a workspace's .agents/skills/ must start with its workspace's folder name (<workspace>-).",
+  );
+}
 if (longDescriptions.length) {
-  if (problems.length || oversized.length) console.error("");
+  if (failed) console.error("");
+  failed = true;
   console.error(
     `Skill description check failed (${longDescriptions.length}):\n`,
   );
@@ -460,10 +599,13 @@ if (longDescriptions.length) {
     "\nA description goes out with every request. Say the task, then `Triggers on:` and the words that call for it.",
   );
 }
-if (problems.length || oversized.length || longDescriptions.length) {
+if (failed) {
   process.exit(1);
 }
 
 console.log("Skill, agent definition and AGENTS.md references OK.");
-console.log("Every AGENTS.md is within its budget.");
+console.log(
+  "Every AGENTS.md is within its budget and has a sibling CLAUDE.md.",
+);
+console.log("Every workspace skill starts with its workspace's name.");
 console.log("Every skill's description is within its cap.");

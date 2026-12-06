@@ -19,7 +19,7 @@ are relative to the repository's root.
   Every `*.spec.ts` under `src/` runs in jsdom, after the workspace's
   `src/test-setup.ts`, which starts the TestBed, loads jest-dom's matchers
   and stands in for what jsdom lacks. The site builds its projects from the
-  same file's pieces, in `frontend/site/vite.config.ts`, and the Solitaire
+  same file's pieces, in `frontend/site/vitest.config.ts`, and the Solitaire
   Collection keeps a config of its own, with its specs under `test/`.
 - **A run started in one workspace off CI takes about a quarter of the
   cores, a jsdom worker starts afresh once its heap passes 512 MB, and a
@@ -144,7 +144,9 @@ above:
   as a canvas game draws it, `contrast()` measures two colors, and
   `deltaE()` tells apart two of one luminance, which `contrast()` can't.
   `paintRoles()` gives the page roles in a spec's colors until the test
-  finishes.
+  finishes, and `paintRolesWhile()` paints them while a sync or async
+  callback runs (such as `renderOnceFirst()`'s, before a test starts) and
+  restores what was there in `finally`.
 - **`@fz/style/testing/contrast`:** `holdContrast()` holds the colors a
   canvas game lists for each palette, each against what it lies on, to
   `GRAPHIC` or `TEXT`, a case of its own for each, and `against()` pairs

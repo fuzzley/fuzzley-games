@@ -71,8 +71,8 @@ the steps after it.
 
 - **The target is two things:**
   1. **Every floor holds.** A workspace's `test:coverage` fails below the
-     floors its config sets: its `vitest.config.ts`, or the site's in the
-     `test` block of `frontend/site/vite.config.ts`.
+     floors its `vitest.config.ts` sets (including
+     `frontend/site/vitest.config.ts` for the site).
   2. **The change's own code is covered.** Every line and branch it adds or
      changes, in what its workspace's coverage measures (the `include` and
      `exclude` the config gives it), runs in a spec, as `.agents/AGENTS.md`

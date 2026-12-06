@@ -5,7 +5,7 @@ solitaire games on one engine, drawn with Phaser in an Angular shell. Every
 game's, in [frontend/games/AGENTS.md](../AGENTS.md), the frontend's, in
 [frontend/AGENTS.md](../../AGENTS.md), and the repository's apply too.
 
-- **Before adding a game or a rule variant, read the `add-solitaire-game`
+- **Before adding a game or a rule variant, read the `solitaire-add-game`
   skill.** It also says which tier new code belongs in, for when lint
   refuses an import.
 - **Run `yarn build:atlas` and commit what it writes whenever a card SVG or

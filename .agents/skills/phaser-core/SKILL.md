@@ -18,7 +18,7 @@ Brick Fuzz Pop, Rickashay and Fuzz Flux are laid out as Snake is, and bake
 their art into one atlas at run time
 (`frontend/games/brick-breaker/src/scene/atlas.ts`).
 The Solitaire Collection is laid out its own way, which its
-`add-solitaire-game` skill covers.
+`solitaire-add-game` skill covers.
 
 ## The library
 

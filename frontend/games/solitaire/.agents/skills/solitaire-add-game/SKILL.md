@@ -1,5 +1,5 @@
 ---
-name: add-solitaire-game
+name: solitaire-add-game
 description: Adds a game or a rule variant to the Solitaire Collection — a catalog entry or an option on one, the files a game is made of, its arranged grids, the four provider edits, and the engine tier new code belongs in. Triggers on: new solitaire game, rule variant, src/games, game_catalog.ts, gameOption, zone_presets, arrangedLayouts, board_catalog.ts, lint refuses an import.
 ---
 
