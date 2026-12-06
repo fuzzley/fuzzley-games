@@ -78,7 +78,8 @@ Security Policy from `nginx/content-security-policy.conf`.
   The root's `AGENTS.md` says only which of these files and skills to
   read, and when, and its `CLAUDE.md` imports it and this file. Every other
   `AGENTS.md` has a `CLAUDE.md` beside it that imports it (`@AGENTS.md`),
-  since Claude Code reads no `AGENTS.md`.
+  since Claude Code reads no `AGENTS.md`. `yarn lint` holds every
+  `CLAUDE.md` to its imports.
 - **How to do one kind of task is a skill, where it earns one.** A skill
   sets out a development process used here, or says how a library, a tool,
   a framework or a platform is used, where that applies widely or can't

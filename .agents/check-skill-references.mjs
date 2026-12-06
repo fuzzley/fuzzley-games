@@ -5,13 +5,14 @@
 // link resolves, every backticked path exists, every backticked `@fz/…` entry
 // is one its library has, and every backticked `name()` is a name the code
 // holds. It holds each `AGENTS.md` to its budget of bytes and requires a
-// sibling `CLAUDE.md` importing it (outside `.agents/AGENTS.md`), holds each
-// skill's description to its cap of characters and the commit reviewer's
-// definition to the stamp of the rules it condenses, and requires each
-// workspace skill to start with its workspace's folder name
-// (`<workspace>-`). Outside CI, it also warns about a skill or a definition
-// Claude Code can't load, whose link in the `.claude/skills` beside it, or in
-// the repository's `.claude/agents`, is missing or leads nowhere.
+// sibling `CLAUDE.md` importing it (outside `.agents/AGENTS.md`, which the
+// root's imports as well), holds each skill's description to its cap of
+// characters and the commit reviewer's definition to the stamp of the rules
+// it condenses, and requires each workspace skill to start with its
+// workspace's folder name (`<workspace>-`). Outside CI, it also warns about a
+// skill or a definition Claude Code can't load, whose link in the
+// `.claude/skills` beside it, or in the repository's `.claude/agents`, is
+// missing or leads nowhere.
 //
 // Usage: node .agents/check-skill-references.mjs
 
@@ -579,9 +580,9 @@ function checkSize(file, text, problems) {
 }
 
 /**
- * Adds a problem for an `AGENTS.md` (excluding `.agents/AGENTS.md`, which the
- * root `AGENTS.md` and `CLAUDE.md` point to) that has no sibling `CLAUDE.md`
- * importing it (`@AGENTS.md`, or `@.agents/AGENTS.md` at the repository root).
+ * Adds a problem for an `AGENTS.md` that has no sibling `CLAUDE.md` importing
+ * it (`@AGENTS.md`), and for the repository root's where it doesn't import
+ * `.agents/AGENTS.md` as well, which has no sibling of its own.
  *
  * @param {string} file
  * @param {string[]} problems
@@ -592,18 +593,23 @@ function checkSiblingClaude(file, problems) {
   const dir = path.dirname(file);
   const claudeFile = path.join(dir, "CLAUDE.md");
   const claudeRel = repoRelative(claudeFile);
-  const expected = dir === REPO_ROOT ? "@.agents/AGENTS.md" : "@AGENTS.md";
+  const expected =
+    dir === REPO_ROOT ? ["@AGENTS.md", "@.agents/AGENTS.md"] : ["@AGENTS.md"];
   if (!fs.existsSync(claudeFile)) {
-    problems.push(`${rel}: missing sibling ${claudeRel} importing ${expected}`);
+    problems.push(
+      `${rel}: missing sibling ${claudeRel} importing ${expected.join(" and ")}`,
+    );
     return;
   }
-  const text = fs
+  const lines = fs
     .readFileSync(claudeFile, "utf8")
     .replace(/^\uFEFF/, "")
-    .replace(/\r\n?/g, "\n");
-  const hasImport = text.split("\n").some((line) => line.trim() === expected);
-  if (!hasImport) {
-    problems.push(`${claudeRel}: missing ${expected} import`);
+    .split(/\r\n?|\n/)
+    .map((line) => line.trim());
+  for (const wanted of expected) {
+    if (!lines.includes(wanted)) {
+      problems.push(`${claudeRel}: missing ${wanted} import`);
+    }
   }
 }
 
@@ -899,7 +905,7 @@ if (claudeProblems.length) {
   console.error(`CLAUDE.md sibling check failed (${claudeProblems.length}):\n`);
   for (const problem of claudeProblems) console.error(`  ${problem}`);
   console.error(
-    "\nEvery AGENTS.md outside .agents/AGENTS.md needs a sibling CLAUDE.md importing it, since Claude Code reads no AGENTS.md.",
+    "\nEvery AGENTS.md outside .agents/AGENTS.md needs a sibling CLAUDE.md importing it, and the root's imports .agents/AGENTS.md too, since Claude Code reads no AGENTS.md.",
   );
 }
 if (skillNameProblems.length) {
