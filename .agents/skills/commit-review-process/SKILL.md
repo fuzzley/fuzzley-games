@@ -135,16 +135,16 @@ quoted>
   its work back, and the reviewer's report wakes it. Where it is told to
   hand back anyway, its report names each commit whose review is still
   running.
-- **A review that never reports is started again.** With each review in
-  the background, the author starts a half-hour timer there too
-  (`sleep 1800`, the Bash tool's `run_in_background`, its description
-  naming the commit), which wakes it if the report hasn't; once the report
-  is in, its timer is stopped (`TaskStop`), so a finished author isn't left
-  waiting on it. A reviewer that outlasts its timer is stopped the same
-  way, and one that ends without a report is let go; either way a
-  fresh one reviews that commit, and only its report is answered. An
-  author resumed to wait whose reviewer or timer no longer runs starts the
-  review again the same way.
+- **A review that never reports is started again.** A review takes about
+  two minutes. A reviewer that ended without a report is let go at once.
+  One still out fifteen minutes after it started is stopped (`TaskStop`).
+  A commit's first review started when the commit was made, which
+  `git log -1 --format=%cr <sha>` tells; for any other, note the time
+  (`date +%H:%M`) as it starts. Either way a fresh one reviews that
+  commit, and its report alone is answered. An author looks as it starts
+  its next review, and when a message asks it to. It sets no timer. One
+  whose turn has ended can't look, so a build's orchestrator catches a
+  worker's hung review, as section 7 of `multi-agent-build` has it.
 
 ## 4. The author answers each report in an `amend!` commit
 

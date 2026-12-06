@@ -176,6 +176,20 @@ The orchestrator, when a package reports:
 ## 7. The orchestrator's own calls
 
 - **It never waits in the foreground,** on an agent or a check.
+- **A hung agent is its to catch.** A worker that waits on a review has
+  ended its turn, so it can't see its reviewer hang. Where the build is
+  measured, the plugin's watchdog wakes the orchestrator with a line that
+  opens `measure watchdog:` and names the agent, and
+  `/measure watch <name>` shows each one's state. A reviewer's worker is
+  sent a message (`SendMessage`) to look at its reviews, as step 3 of
+  `commit-review-process` has it. A worker or a helper is stopped
+  (`TaskStop`), and a fresh one takes up its worktree, its brief holding
+  where the last one stood. Where the build isn't measured, the
+  orchestrator starts one timer as it ends a turn with workers out
+  (`sleep 2700` in the background, its `timeout` 2760000, inside its own
+  cache's hour), stops it when a report wakes it first, and where it runs
+  out sends that message to each worker whose branch has gained no commit
+  since.
 - **It makes no connector call the build can do without.** An MCP tool's
   call takes no time limit from the agent, and one that hangs holds the
   build until a person looks.
