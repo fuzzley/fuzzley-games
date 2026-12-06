@@ -1,11 +1,4 @@
-import { isListOf, isRecord } from "@fz/core/json";
-import {
-  designExport,
-  designJson,
-  designText,
-  designVisits,
-  idsIn,
-} from "../../testing/design_files";
+import catalogs from "../../testing/fixtures/catalogs.json";
 import { STYLE_IDS } from "./styles";
 import {
   THING_IDS,
@@ -14,41 +7,6 @@ import {
   isThingId,
   isWardrobeId,
 } from "./wardrobe";
-
-/** Returns the things worn the design's art/wardrobe.mjs lists, each as the catalog lists it: its slot in the game's word, and for a hat whether it presses the fur and whether it is fitted. */
-async function designThings(): Promise<readonly unknown[]> {
-  const items = await designExport("art/wardrobe.mjs", "ITEMS");
-  if (!isListOf(items, isRecord)) return [];
-  return items.map((item) => ({
-    id: item["id"],
-    name: item["name"],
-    slot: item["slot"] === "clinger" ? "clingers" : item["slot"],
-    styles: item["styles"],
-    dye: item["dye"],
-    ...(item["slot"] === "hat"
-      ? {
-          presses: item["press"] !== undefined,
-          fitted: item["fitted"] === true,
-        }
-      : {}),
-  }));
-}
-
-/** Returns the tile a gift of a request's names, as start.json names a tile: a thing by its id, any other by its kind and id. */
-function tileOf(gift: unknown): unknown {
-  if (!isRecord(gift)) return gift;
-  const { kind, id } = gift;
-  return kind === "item" ? id : `${String(kind)}:${String(id)}`;
-}
-
-/** Returns the tiles the design's requests/ names: each a game starts with, in start.json, then each a request gives, in a set's file. */
-function designTiles(): readonly unknown[] {
-  const start = designJson("requests/start.json");
-  const listed = isRecord(start) ? start["things"] : undefined;
-  const things: readonly unknown[] = Array.isArray(listed) ? listed : [];
-  const gifts = designVisits("requests").map(({ gift }) => tileOf(gift));
-  return [...things, ...gifts];
-}
 
 /** Returns how many of a list's items fall under each key, in the order each key first comes. */
 function countBy<T>(
@@ -64,8 +22,8 @@ function countBy<T>(
 }
 
 describe("THING_IDS", () => {
-  it("lists the design's 62 things worn, in its order", () => {
-    const things = idsIn(designText("art/wardrobe.mjs"));
+  it("lists the 62 things worn, in order", () => {
+    const things = catalogs.wardrobe.map(({ id }) => id);
 
     expect(things).toHaveLength(62);
     expect(THING_IDS).toEqual(things);
@@ -73,13 +31,11 @@ describe("THING_IDS", () => {
 });
 
 describe("WARDROBE", () => {
-  it("lists each thing worn as the design does: its name, slot, styles and dye, and for a hat whether it presses the fur and whether it is fitted", async () => {
-    const things = await designThings();
-
-    expect(THING_IDS.map((id) => WARDROBE[id])).toEqual(things);
+  it("lists each thing worn with its pinned name, slot, styles, dye, and hat flags", () => {
+    expect(THING_IDS.map((id) => WARDROBE[id])).toEqual(catalogs.wardrobe);
   });
 
-  it("has the design's 16 hats, 7 pairs of glasses, 9 things for the neck, 7 for the face, 15 clingers and 8 seats", () => {
+  it("has 16 hats, 7 pairs of glasses, 9 things for the neck, 7 for the face, 15 clingers and 8 seats", () => {
     const slots = countBy(Object.values(WARDROBE), ({ slot }) => slot);
 
     expect(slots).toEqual({
@@ -115,7 +71,7 @@ describe("WARDROBE", () => {
 });
 
 describe("WARDROBE_IDS", () => {
-  it("names the design's 89 tiles: 12 cuts, 6 patterns, 9 backdrops and the 62 things worn", () => {
+  it("names the 89 tiles: 12 cuts, 6 patterns, 9 backdrops and the 62 things worn", () => {
     const kinds = countBy(
       WARDROBE_IDS,
       (id) => /^(\w+):/.exec(id)?.[1] ?? "thing",
@@ -125,8 +81,8 @@ describe("WARDROBE_IDS", () => {
     expect(kinds).toEqual({ cut: 12, pattern: 6, backdrop: 9, thing: 62 });
   });
 
-  it("names each tile a game starts with or a request gives, as the design's files name them, each once", () => {
-    const tiles = designTiles();
+  it("names each tile a game starts with or a request gives, each once", () => {
+    const tiles = [...catalogs.start.things, ...catalogs.requestGifts];
 
     expect([...tiles].sort()).toEqual([...WARDROBE_IDS].sort());
   });

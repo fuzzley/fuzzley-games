@@ -1,10 +1,4 @@
-import { isListOf, isRecord } from "@fz/core/json";
-import {
-  designExport,
-  designPart,
-  designSounds,
-  idsIn,
-} from "../../testing/design_files";
+import catalogs from "../../testing/fixtures/catalogs.json";
 import {
   ANSWER_EFFECTS,
   ANSWER_MOVES,
@@ -16,49 +10,10 @@ import {
 } from "./room_things";
 import { STYLE_IDS } from "./styles";
 
-/** The design's typedef of a room thing's answer. */
-const ANSWER = designPart(
-  "art/room-plan.mjs",
-  " * @typedef {object} Answer",
-  " */",
-);
-
 /** Every room thing, typed as the catalog's record, so a spec reads what only some have. */
 const THINGS: readonly RoomThing[] = ROOM_THING_IDS.map(
   (id) => ROOM_THINGS[id],
 );
-
-/** Returns the room things the design's art/room-plan.mjs lists, each as the catalog lists it: its spot as its slot, and how it answers a tap, where it does, with what flies from it as its effect. */
-async function designRoomThings(): Promise<readonly unknown[]> {
-  const [catalog, answers] = await Promise.all([
-    designExport("art/room-plan.mjs", "CATALOG"),
-    designExport("art/room-plan.mjs", "ANSWERS"),
-  ]);
-  if (!isListOf(catalog, isRecord) || !isRecord(answers)) return [];
-  return catalog.map((entry) => {
-    const answer = answers[String(entry["id"])];
-    return {
-      id: entry["id"],
-      name: entry["name"],
-      slot: entry["spot"],
-      styles: entry["styles"],
-      dye: entry["dye"],
-      ...(isRecord(answer) ? { answer: answerOf(answer) } : {}),
-    };
-  });
-}
-
-/** Returns an answer of the design's as the catalog writes it: what flies from it as its effect. */
-function answerOf(answer: Readonly<Record<string, unknown>>): unknown {
-  const { move, sound, fx, light, does } = answer;
-  return {
-    move,
-    sound,
-    ...(fx === undefined ? {} : { effect: fx }),
-    ...(light === undefined ? {} : { light }),
-    does,
-  };
-}
 
 /** Returns the names of the room things that pass a check, in the catalog's order. */
 function namesOf(check: (thing: RoomThing) => boolean): readonly string[] {
@@ -77,19 +32,9 @@ function countBy(
   return counts;
 }
 
-/** Returns the words of a union a line of the design's typedef gives a property, such as `"a" | "b"`. */
-function unionOf(property: string): readonly (string | undefined)[] {
-  const line = ANSWER.split("\n").find((text) =>
-    new RegExp(`\\} \\[?${property}\\]?`).test(text),
-  );
-  return [...(line ?? "").matchAll(/"(\w+)"/g)].map(([, word]) => word);
-}
-
 describe("ROOM_THING_IDS", () => {
-  it("lists the design's 60 room things, in its order", () => {
-    const things = idsIn(
-      designPart("art/room-plan.mjs", "export const CATALOG", "];"),
-    );
+  it("lists the 60 room things, in order", () => {
+    const things = catalogs.roomThings.map(({ id }) => id);
 
     expect(things).toHaveLength(60);
     expect(ROOM_THING_IDS).toEqual(things);
@@ -97,17 +42,15 @@ describe("ROOM_THING_IDS", () => {
 });
 
 describe("ROOM_THINGS", () => {
-  it("lists each room thing as the design does: its name, spot, styles and dye, and how it answers a tap", async () => {
-    const things = await designRoomThings();
-
-    expect(THINGS).toStrictEqual(things);
+  it("lists each room thing with its pinned name, spot, styles, dye, and tap answer", () => {
+    expect(THINGS).toStrictEqual(catalogs.roomThings);
   });
 
   it("lists each room thing under its own id", () => {
     expect(THINGS.map(({ id }) => id)).toEqual(ROOM_THING_IDS);
   });
 
-  it("has the design's 7 walls, 4 floors, 6 windows, 9 things for the wall, 7 above, 7 rugs, 11 pieces of furniture and 9 for the corner", () => {
+  it("has 7 walls, 4 floors, 6 windows, 9 things for the wall, 7 above, 7 rugs, 11 pieces of furniture and 9 for the corner", () => {
     expect(countBy(({ slot }) => slot)).toEqual({
       walls: 7,
       floor: 4,
@@ -192,22 +135,20 @@ describe("ROOM_THINGS", () => {
 });
 
 describe("ANSWER_MOVES", () => {
-  it("lists the design's 5 ways of answering a tap", () => {
-    expect(ANSWER_MOVES).toEqual(unionOf("move"));
+  it("lists the 5 ways of answering a tap", () => {
+    expect(ANSWER_MOVES).toEqual(catalogs.answerMoves);
   });
 });
 
 describe("ANSWER_EFFECTS", () => {
-  it("lists the design's 3 things that fly from a thing answering a tap", () => {
-    expect(ANSWER_EFFECTS).toEqual(unionOf("fx"));
+  it("lists the 3 things that fly from a thing answering a tap", () => {
+    expect(ANSWER_EFFECTS).toEqual(catalogs.answerEffects);
   });
 });
 
 describe("ANSWER_SOUNDS", () => {
-  it("lists the design's 12 sounds of answering a tap, in the sprite's order", () => {
-    expect(ANSWER_SOUNDS.map((sound) => `answer-${sound}`)).toEqual(
-      designSounds().filter((name) => name.startsWith("answer-")),
-    );
+  it("lists the 12 sounds of answering a tap, in the sprite's order", () => {
+    expect(ANSWER_SOUNDS).toEqual(catalogs.answerSounds);
   });
 });
 

@@ -1,4 +1,4 @@
-import { designCall } from "../../testing/design_files";
+import catalogs from "../../testing/fixtures/catalogs.json";
 import { decorOf } from "../../testing/rooms";
 import { ROOMS, ROOM_IDS } from "../catalog/rooms";
 import { decorWords, spotWords } from "./decor_words";
@@ -39,12 +39,11 @@ describe("spotWords", () => {
 
 describe("decorWords", () => {
   it.each(ROOM_IDS)(
-    "says what the %s holds as it starts, as the design does",
-    async (room) => {
-      const { name, decor } = ROOMS[room];
-      const words = await designCall("art/room.mjs", "decorWords", name, decor);
+    "says what the %s holds as it starts, matching its pinned description",
+    (room) => {
+      const { decor } = ROOMS[room];
 
-      expect(decorWords(room, decor)).toBe(words);
+      expect(decorWords(room, decor)).toBe(catalogs.decorWords[room]);
     },
   );
 

@@ -1,4 +1,3 @@
-import { designPart } from "../../testing/design_files";
 import {
   LOOK_WISH_KINDS,
   type LookWish,
@@ -7,17 +6,41 @@ import {
 } from "./wishes";
 
 describe("LOOK_WISH_KINDS", () => {
-  it("lists the sketch's 31 kinds of a look's wish, in its order", () => {
-    const sketch = designPart(
-      "sketch/rules.mjs",
-      ' * @typedef {{kind: "slot"',
-      " */",
-    );
-
+  it("lists all 31 kinds of a look's wish, in order", () => {
     expect(LOOK_WISH_KINDS).toHaveLength(31);
-    expect(LOOK_WISH_KINDS).toEqual(
-      [...sketch.matchAll(/kind: "(\w+)"/g)].map(([, kind]) => kind),
-    );
+    expect(LOOK_WISH_KINDS).toEqual([
+      "slot",
+      "bare",
+      "item",
+      "style",
+      "both",
+      "notStyle",
+      "only",
+      "place",
+      "clingers",
+      "furDye",
+      "wornDye",
+      "notDye",
+      "match",
+      "matchFur",
+      "allSame",
+      "rainbow",
+      "charge",
+      "notCharge",
+      "pattern",
+      "newCut",
+      "newDye",
+      "newFur",
+      "dropped",
+      "allNew",
+      "newPlace",
+      "atMost",
+      "atLeast",
+      "full",
+      "copyThings",
+      "copyFur",
+      "copyPlace",
+    ]);
   });
 
   it("names every kind of LookWish", () => {
@@ -28,17 +51,18 @@ describe("LOOK_WISH_KINDS", () => {
 });
 
 describe("ROOM_WISH_ASKS", () => {
-  it("lists the sketch's 8 things a room's wish asks, in its order", () => {
-    const sketch = designPart(
-      "requests/guests.mjs",
-      ' * @typedef {{ask: "spot"',
-      " */",
-    );
-
+  it("lists all 8 things a room's wish asks, in order", () => {
     expect(ROOM_WISH_ASKS).toHaveLength(8);
-    expect(ROOM_WISH_ASKS).toEqual(
-      [...sketch.matchAll(/ask: "(\w+)"/g)].map(([, ask]) => ask),
-    );
+    expect(ROOM_WISH_ASKS).toEqual([
+      "spot",
+      "bare",
+      "thing",
+      "style",
+      "noStyle",
+      "dye",
+      "sameDye",
+      "full",
+    ]);
   });
 
   it("names everything a RoomWish asks", () => {

@@ -1,4 +1,4 @@
-import { designExport, designPart, idsIn } from "../../testing/design_files";
+import catalogs from "../../testing/fixtures/catalogs.json";
 import {
   CHARGES,
   CHARGE_LEVELS,
@@ -8,10 +8,8 @@ import {
 } from "./charges";
 
 describe("CHARGES", () => {
-  it("lists the design's 4 charges, from Sleek to Frizzy", () => {
-    expect(CHARGES).toEqual(
-      idsIn(designPart("art/doll.mjs", "export const CHARGES", "];")),
-    );
+  it("lists the 4 charges, from Sleek to Frizzy", () => {
+    expect(CHARGES).toEqual(catalogs.charges.map(({ id }) => id));
   });
 
   it("has a place for each charge a look takes, and no other", () => {
@@ -28,10 +26,8 @@ describe("CHARGE_LEVELS", () => {
 });
 
 describe("CHARGE_WORDS", () => {
-  it("lists each charge as the design does, with its name and its line, from Sleek to Frizzy", async () => {
-    const design = await designExport("art/doll.mjs", "CHARGES");
-
-    expect(CHARGES.map((name) => CHARGE_WORDS[name])).toEqual(design);
+  it("lists each charge with its pinned name and line, from Sleek to Frizzy", () => {
+    expect(CHARGES.map((name) => CHARGE_WORDS[name])).toEqual(catalogs.charges);
   });
 });
 

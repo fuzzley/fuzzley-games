@@ -1,10 +1,8 @@
-import { designCall } from "../../testing/design_files";
+import catalogs from "../../testing/fixtures/catalogs.json";
 import { NEW_HOUSE } from "./new_house";
 
 describe("NEW_HOUSE", () => {
-  it("decorates each room as the design's house starts", async () => {
-    const house = await designCall("sketch/house.mjs", "newHouse");
-
-    expect(NEW_HOUSE).toStrictEqual(house);
+  it("decorates each room as pinned for a new house", () => {
+    expect(NEW_HOUSE).toStrictEqual(catalogs.newHouse);
   });
 });

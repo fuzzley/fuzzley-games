@@ -1,0 +1,219 @@
+{
+  "room": {
+    "sampleAll": [
+      {
+        "walls": {
+          "id": "paint",
+          "dye": "violet"
+        },
+        "floor": {
+          "id": "checkers",
+          "dye": "coral"
+        },
+        "window": {
+          "id": "moonWindow"
+        },
+        "hanging": {
+          "id": "cobweb"
+        }
+      },
+      {
+        "walls": {
+          "id": "panels",
+          "dye": "cotton"
+        },
+        "floor": {
+          "id": "carpet"
+        },
+        "window": {
+          "id": "moonWindow"
+        },
+        "above": {
+          "id": "chandelier"
+        },
+        "big": {
+          "id": "bed",
+          "dye": "teal"
+        }
+      },
+      {
+        "walls": {
+          "id": "tilesWall",
+          "dye": "gold"
+        },
+        "floor": {
+          "id": "boards",
+          "dye": "gold"
+        },
+        "hanging": {
+          "id": "yarnShelf"
+        },
+        "above": {
+          "id": "paperLantern"
+        },
+        "rug": {
+          "id": "shag"
+        },
+        "corner": {
+          "id": "rockingHorse"
+        }
+      }
+    ],
+    "sampleStart": [
+      {
+        "walls": {
+          "id": "paint",
+          "dye": "violet"
+        },
+        "floor": {
+          "id": "checkers",
+          "dye": "coral"
+        },
+        "window": {
+          "id": "moonWindow"
+        },
+        "hanging": {
+          "id": "cobweb"
+        }
+      },
+      {
+        "walls": {
+          "id": "panels",
+          "dye": "cotton"
+        },
+        "floor": {
+          "id": "carpet"
+        },
+        "window": {
+          "id": "moonWindow"
+        },
+        "above": {
+          "id": "flags"
+        },
+        "big": {
+          "id": "bed",
+          "dye": "teal"
+        }
+      },
+      {
+        "walls": {
+          "id": "tilesWall",
+          "dye": "gold"
+        },
+        "floor": {
+          "id": "boards",
+          "dye": "gold"
+        },
+        "hanging": {
+          "id": "yarnShelf"
+        },
+        "above": {
+          "id": "paperLantern"
+        },
+        "rug": {
+          "id": "shag"
+        },
+        "corner": {
+          "id": "ballBin"
+        }
+      }
+    ],
+    "all100": {
+      "count": 100,
+      "sha256": "e5bdf8eab7afce285b6549d607ec8f7e028e68596e6935a5723143e73776ae3c"
+    },
+    "start100": {
+      "count": 100,
+      "sha256": "5caf53ac0a3dbd3dd004d46890a30ad9b30500a1ec95f879e0463c33e8568e6c"
+    }
+  },
+  "look": {
+    "sampleRequest1Seed0": {
+      "cut": "curly",
+      "dye": "violet",
+      "pattern": "plain",
+      "second": "blue",
+      "charge": 0,
+      "clingers": [],
+      "backdrop": "party",
+      "hat": {
+        "id": "beanie"
+      },
+      "glasses": {
+        "id": "goggles"
+      },
+      "face": {
+        "id": "cheeks"
+      },
+      "seat": {
+        "id": "flowerpot"
+      }
+    },
+    "sampleRequest20Seed0": {
+      "cut": "tufts",
+      "dye": "violet",
+      "pattern": "plain",
+      "second": "blue",
+      "charge": 0,
+      "clingers": [
+        {
+          "id": "shell",
+          "at": -62,
+          "out": 0.98,
+          "turn": -14
+        }
+      ],
+      "backdrop": "plain",
+      "hat": {
+        "id": "witchHat"
+      },
+      "glasses": {
+        "id": "roundSpecs"
+      },
+      "neck": {
+        "id": "ruff"
+      },
+      "seat": {
+        "id": "skateboard"
+      }
+    },
+    "allRequests60": {
+      "count": 2160,
+      "sha256": "1043d42ae11d9f033de9ed35df2483b392cba6245cbb3d833d564181348d5525"
+    },
+    "keeps10": {
+      "fur": {
+        "count": 360,
+        "sha256": "e1cec39b9ecf98aa0f656e862d2b6e413101d117542f0cccf5357f4ba22a6411"
+      },
+      "hat": {
+        "count": 360,
+        "sha256": "21ccf44089dc2e08f9f30769dcb9d4a32d427cc08db197ac545a8673d6eed932"
+      },
+      "glasses": {
+        "count": 360,
+        "sha256": "58cad011183314b84aea0425b9cb791ab46e3e3a28a540b9b69539c328873f2f"
+      },
+      "neck": {
+        "count": 360,
+        "sha256": "93f988786cd6833142d7f7cf48698618a05131515cff8aafd9ba6decd0838fc3"
+      },
+      "face": {
+        "count": 360,
+        "sha256": "48fb7e9a921d88ccdcd348e205780b43d84e19c69614548277b6be8094e9cfd4"
+      },
+      "seat": {
+        "count": 360,
+        "sha256": "bc8775a756539af61158c06356defa2cbc210d4d6950fde430591fa13c0e1fa3"
+      },
+      "all": {
+        "count": 360,
+        "sha256": "f8ddd421e625159c50614ec33920198083fd1184938e74f40c6af5b270d3fcbe"
+      }
+    },
+    "freePlay20": {
+      "count": 720,
+      "sha256": "d37f1fb1af2ed44f44c8ddbeca31eaab4fe1dfe9a1b4c33982994a94bd84467c"
+    }
+  }
+}

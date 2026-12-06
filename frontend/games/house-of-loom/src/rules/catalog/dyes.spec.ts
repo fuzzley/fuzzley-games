@@ -1,22 +1,15 @@
-import { designPart } from "../../testing/design_files";
+import catalogs from "../../testing/fixtures/catalogs.json";
 import { DYE_IDS, DYE_NAMES, isDyeId } from "./dyes";
 
-/** The design's dyes, each its id and its name, in a shelf's order. */
-const DESIGN_DYES = [
-  ...designPart("art/palette.mjs", "const DYE_NAMES", "};").matchAll(
-    /(\w+): "([^"]+)"/g,
-  ),
-].map(([, id, name]) => [id, name]);
-
 describe("DYE_IDS", () => {
-  it("lists the design's 12 dyes, in a shelf's order", () => {
-    expect(DYE_IDS).toEqual(DESIGN_DYES.map(([id]) => id));
+  it("lists the 12 dyes, in a shelf's order", () => {
+    expect(DYE_IDS).toEqual(catalogs.dyes.map(([id]) => id));
   });
 });
 
 describe("DYE_NAMES", () => {
-  it("names each dye as the design does", () => {
-    expect(Object.entries(DYE_NAMES)).toEqual(DESIGN_DYES);
+  it("names each dye as pinned", () => {
+    expect(Object.entries(DYE_NAMES)).toEqual(catalogs.dyes);
   });
 });
 

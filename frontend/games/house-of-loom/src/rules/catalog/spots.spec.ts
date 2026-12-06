@@ -1,5 +1,4 @@
-import { isRecord } from "@fz/core/json";
-import { designExport, designPart } from "../../testing/design_files";
+import catalogs from "../../testing/fixtures/catalogs.json";
 import {
   LOOSE_SPOTS,
   SPOT_IDS,
@@ -8,22 +7,17 @@ import {
   isSpotId,
 } from "./spots";
 
-/** The design's spots, each its id and whether it must hold something, back to front. */
-const DESIGN_SPOTS = [
-  ...designPart("art/room-plan.mjs", "export const SPOTS", "});").matchAll(
-    /^ {2}(\w+): \{.*must: (true|false) \}/gm,
-  ),
-].map(([, id, must]) => [id, { must: must === "true" }]);
-
 describe("SPOT_IDS", () => {
-  it("lists the design's 8 spots, back to front", () => {
-    expect(SPOT_IDS).toEqual(DESIGN_SPOTS.map(([id]) => id));
+  it("lists the 8 spots, back to front", () => {
+    expect(SPOT_IDS).toEqual(catalogs.spots.map(({ id }) => id));
   });
 });
 
 describe("SPOT_RULES", () => {
-  it("has the walls and the floor hold something, as the design's spots do", () => {
-    expect(Object.entries(SPOT_RULES)).toEqual(DESIGN_SPOTS);
+  it("has the walls and the floor hold something, and the rest optional", () => {
+    expect(Object.entries(SPOT_RULES)).toEqual(
+      catalogs.spots.map(({ id, must }) => [id, { must }]),
+    );
   });
 });
 
@@ -41,13 +35,10 @@ describe("LOOSE_SPOTS", () => {
 });
 
 describe("SPOT_NAMES", () => {
-  it("names each spot as the design does", async () => {
-    const spots = await designExport("art/room-plan.mjs", "SPOTS");
-    const names = Object.entries(isRecord(spots) ? spots : {}).map(
-      ([id, spot]) => [id, isRecord(spot) ? spot["name"] : undefined],
+  it("names each spot as pinned", () => {
+    expect(Object.entries(SPOT_NAMES)).toEqual(
+      catalogs.spots.map(({ id, name }) => [id, name]),
     );
-
-    expect(Object.entries(SPOT_NAMES)).toEqual(names);
   });
 });
 

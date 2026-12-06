@@ -1,19 +1,15 @@
-import { designExport, designPart, idsIn } from "../../testing/design_files";
+import catalogs from "../../testing/fixtures/catalogs.json";
 import { PATTERNS, PATTERN_IDS, isPatternId } from "./patterns";
 
 describe("PATTERN_IDS", () => {
-  it("lists the design's 6 patterns, in a shelf's order", () => {
-    expect(PATTERN_IDS).toEqual(
-      idsIn(designPart("art/doll.mjs", "export const PATTERNS", "];")),
-    );
+  it("lists the 6 patterns, in a shelf's order", () => {
+    expect(PATTERN_IDS).toEqual(catalogs.patterns.map(({ id }) => id));
   });
 });
 
 describe("PATTERNS", () => {
-  it("lists each pattern as the design does, with its name and its line", async () => {
-    const design = await designExport("art/doll.mjs", "PATTERNS");
-
-    expect(Object.values(PATTERNS)).toEqual(design);
+  it("lists each pattern with its pinned name and line", () => {
+    expect(Object.values(PATTERNS)).toEqual(catalogs.patterns);
   });
 });
 

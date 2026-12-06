@@ -1,6 +1,4 @@
 import { stepsOf, withStep } from "@fz/core/undo";
-import { isRecord } from "@fz/core/json";
-import { designExport, designJson } from "../../testing/design_files";
 import { lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import { gameBegun } from "../game/act";
@@ -30,27 +28,19 @@ const GAME: Game = {
   },
 };
 
-/** Returns the guest room as the design's guests find it. */
-function designGuestRoom(): unknown {
-  const guests = designJson("requests/guests.json");
-  return isRecord(guests) ? guests["startsAs"] : undefined;
-}
-
 describe("GUEST_ROOM", () => {
-  it("is the room the design's guests stay in", async () => {
-    expect(GUEST_ROOM).toBe(
-      await designExport("sketch/house.mjs", "GUEST_ROOM"),
-    );
+  it("is the guest room id", () => {
+    expect(GUEST_ROOM).toBe("guestRoom");
   });
 });
 
 describe("strippedForGuest", () => {
-  it("strips the guest room to painted walls and floorboards, as the design's guests find it", () => {
+  it("strips the guest room to painted walls and floorboards", () => {
     const stripped = strippedForGuest(GAME);
 
     expect(stripped.house).toStrictEqual({
       ...GAME.house,
-      guestRoom: designGuestRoom(),
+      guestRoom: { walls: { id: "paint" }, floor: { id: "boards" } },
     });
   });
 

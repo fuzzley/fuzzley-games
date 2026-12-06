@@ -1,35 +1,17 @@
-import { isListOf, isRecord, listOf } from "@fz/core/json";
 import { createRandom } from "@fz/core/random";
-import { isOneOf, itemAt } from "@fz/core/records";
-import { designExport, designFunction } from "../../testing/design_files";
+import { itemAt } from "@fz/core/records";
+import { canonicalDigest } from "../../testing/digest";
+import surprise from "../../testing/fixtures/surprise.json";
 import { lookOf } from "../../testing/looks";
 import { WORN_SLOTS } from "../catalog/slots";
 import { START } from "../catalog/start";
-import { type WardrobeId, isWardrobeId } from "../catalog/wardrobe";
+import type { WardrobeId } from "../catalog/wardrobe";
 import { ownedOf } from "../visits/owned";
+import { REQUESTS } from "../visits/requests";
+import { tileOf } from "../visits/gifts";
 import type { Kept } from "../visits/visit";
-import { BARE, type Look } from "./look";
-import { readLook } from "./saved_look";
+import { BARE } from "./look";
 import { type LookRoll, ownedByKind, surpriseLook } from "./surprise";
-
-/** Describes a request of the design's as the specs roll it: its number, the look it arrives in as the design writes it, what it keeps and its gift. */
-interface DesignRequest {
-  readonly number: number;
-  readonly arrives: Readonly<Record<string, unknown>>;
-  readonly keeps: readonly Kept[];
-  readonly gift: WardrobeId;
-}
-
-/** Describes the design's Surprise me as the specs roll it, each part resolved once for every roll: its requests, what it owns as one arrives, and the look it rolls. */
-interface DesignSurprise {
-  readonly requests: readonly DesignRequest[];
-  readonly wardrobeAt: (number: number) => unknown;
-  readonly randomLook: (
-    request: unknown,
-    wardrobe: unknown,
-    random: () => number,
-  ) => unknown;
-}
 
 /** Describes numbers handed out as a random's, in turn, and how many are left. */
 interface Dice {
@@ -40,7 +22,7 @@ interface Dice {
 /** Every part of a look a request may keep. */
 const KEPT: readonly Kept[] = ["fur", ...WORN_SLOTS];
 
-/** The seeds the specs roll the design's Surprise me and the game's with. */
+/** The seeds rolled in the pinned surprise-look fixtures. */
 const SEEDS = Array.from({ length: 60 }, (_, at) => 7919 * at + 13);
 
 /** What the specs' player owns, in the order owned: two cuts, two patterns, two hats, a scarf, a star and two backdrops. */
@@ -77,144 +59,96 @@ function freeRoll(random: () => number): LookRoll {
   return { owned: ownedByKind(FEW), arrived: undefined, keeps: [], random };
 }
 
-/** Returns the design's 36 requests, each as the specs roll it. */
-async function designRequests(): Promise<readonly DesignRequest[]> {
-  const requests = await designExport("requests/requests.mjs", "REQUESTS");
-  if (!isListOf(requests, isRecord)) {
-    throw new TypeError("The design's requests aren't a list.");
-  }
-  return requests.map(({ number, request }) => {
-    if (typeof number !== "number" || !isRecord(request)) {
-      throw new TypeError("A request of the design's has no number.");
-    }
-    const { arrives, keeps = [], gift } = request;
-    const kept = listOf(keeps, (part) => (isOneOf(part, KEPT) ? part : null));
-    if (!isRecord(arrives) || kept === null || !isWardrobeId(gift)) {
-      throw new TypeError(
-        `The design's request ${String(number)} doesn't read.`,
-      );
-    }
-    return { number, arrives, keeps: kept, gift };
-  });
-}
-
 /** Returns what a game owns as a request arrives, by its number: what it starts with and the gift of each request before it, in the order `ownedOf()` keeps them. */
-function ownedAt(
-  requests: readonly DesignRequest[],
-  number: number,
-): ReadonlySet<WardrobeId> {
+function ownedAt(number: number): ReadonlySet<WardrobeId> {
   return ownedOf(
     START.things,
-    requests.map((request) => ({
-      gift: request.gift,
-      stars: request.number < number ? 1 : 0,
+    REQUESTS.map((entry) => ({
+      gift: tileOf(entry.data.gift),
+      stars: entry.number < number ? 1 : 0,
     })),
   );
 }
 
-/** Returns a look of the design's as the game writes it: a dye that is a thing's own, or a pattern's Cotton white, left out. */
-function gameLook(look: unknown): Look {
-  const read = readLook(look);
-  if (read === null) throw new TypeError("The design's look is no record.");
-  return read;
-}
-
-/**
- * Returns the look the design's Surprise me rolls for a request, as the
- * game writes it, by a seed, from what the design owns as the request
- * numbered arrives, or as every gift is given for one past the last.
- */
-function designRoll(
-  { wardrobeAt, randomLook }: DesignSurprise,
-  request: { readonly arrives: unknown; readonly keeps?: readonly Kept[] },
-  number: number,
-  seed: number,
-): Look {
-  return gameLook(randomLook(request, wardrobeAt(number), createRandom(seed)));
-}
-
 describe("surpriseLook", () => {
-  // These specs roll the design's Surprise me 5,400 times, each of which
-  // would import sketch/solve.mjs twice.
-  let design: DesignSurprise;
+  it.each([
+    ["request 1", 0, surprise.look.sampleRequest1Seed0],
+    ["request 20 (with keeps)", 19, surprise.look.sampleRequest20Seed0],
+  ] as const)(
+    "rolls concrete %s look at the first seed as pinned",
+    (_, index, expected) => {
+      const request = itemAt(REQUESTS, index);
+      const seed = itemAt(SEEDS, 0);
 
-  beforeAll(async () => {
-    design = {
-      requests: await designRequests(),
-      wardrobeAt: await designFunction("sketch/solve.mjs", "wardrobeAt"),
-      randomLook: await designFunction("sketch/solve.mjs", "randomLook"),
-    };
-  });
+      expect(
+        surpriseLook(BARE, {
+          owned: ownedByKind(ownedAt(request.number)),
+          arrived: request.data.arrives,
+          keeps: request.data.keeps ?? [],
+          random: createRandom(seed),
+        }).look,
+      ).toStrictEqual(expected);
+    },
+  );
 
-  it("rolls each request's look as the design's Surprise me does, draw for draw, what it keeps and all, from what is owned as it arrives", () => {
-    const { requests } = design;
-    const designed = requests.flatMap((request) =>
-      SEEDS.map((seed) => designRoll(design, request, request.number, seed)),
-    );
-
-    const rolled = requests.flatMap((request) =>
+  it("rolls all 36 requests across 60 seeds to the pinned digest, what each keeps and all, from what is owned as it arrives", () => {
+    const rolled = REQUESTS.flatMap(({ number, data }) =>
       SEEDS.map(
         (seed) =>
           surpriseLook(BARE, {
-            owned: ownedByKind(ownedAt(requests, request.number)),
-            arrived: gameLook(request.arrives),
-            keeps: request.keeps,
+            owned: ownedByKind(ownedAt(number)),
+            arrived: data.arrives,
+            keeps: data.keeps ?? [],
             random: createRandom(seed),
           }).look,
       ),
     );
 
-    expect(rolled).toStrictEqual(designed);
+    expect({ count: rolled.length, sha256: canonicalDigest(rolled) }).toEqual(
+      surprise.look.allRequests60,
+    );
   });
 
   it.each([
-    { keeps: ["fur"] },
-    { keeps: ["hat"] },
-    { keeps: ["glasses"] },
-    { keeps: ["neck"] },
-    { keeps: ["face"] },
-    { keeps: ["seat"] },
-    { keeps: KEPT },
+    { label: "fur", keeps: ["fur"] },
+    { label: "hat", keeps: ["hat"] },
+    { label: "glasses", keeps: ["glasses"] },
+    { label: "neck", keeps: ["neck"] },
+    { label: "face", keeps: ["face"] },
+    { label: "seat", keeps: ["seat"] },
+    { label: "all", keeps: KEPT },
   ] as const)(
-    "rolls each request's look as the design's Surprise me does, draw for draw, keeping $keeps",
-    ({ keeps }) => {
-      const { requests } = design;
+    "rolls all 36 requests across 10 seeds to the pinned digest, keeping $keeps",
+    ({ label, keeps }) => {
       const seeds = SEEDS.slice(0, 10);
-      const designed = requests.flatMap(({ number, arrives }) =>
-        seeds.map((seed) =>
-          designRoll(design, { arrives, keeps }, number, seed),
-        ),
-      );
 
-      const rolled = requests.flatMap(({ number, arrives }) =>
+      const rolled = REQUESTS.flatMap(({ number, data }) =>
         seeds.map(
           (seed) =>
             surpriseLook(BARE, {
-              owned: ownedByKind(ownedAt(requests, number)),
-              arrived: gameLook(arrives),
+              owned: ownedByKind(ownedAt(number)),
+              arrived: data.arrives,
               keeps,
               random: createRandom(seed),
             }).look,
         ),
       );
 
-      expect(rolled).toStrictEqual(designed);
+      expect({ count: rolled.length, sha256: canonicalDigest(rolled) }).toEqual(
+        surprise.look.keeps10[label],
+      );
     },
   );
 
-  it("rolls the look in play as the design's Surprise me does, draw for draw, where no request is in play, from every gift owned", () => {
-    const { requests } = design;
+  it("rolls free-play looks across 20 seeds to the pinned digest, from every gift owned", () => {
     const seeds = SEEDS.slice(0, 20);
-    const everything = requests.length + 1;
-    const designed = requests.flatMap(({ arrives }) =>
-      seeds.map((seed) => designRoll(design, { arrives }, everything, seed)),
-    );
+    const everything = REQUESTS.length + 1;
 
-    const rolled = requests.flatMap(({ arrives }) =>
+    const rolled = REQUESTS.flatMap(({ data }) =>
       seeds.map(
         (seed) =>
-          surpriseLook(gameLook(arrives), {
-            owned: ownedByKind(ownedAt(requests, everything)),
+          surpriseLook(data.arrives, {
+            owned: ownedByKind(ownedAt(everything)),
             arrived: undefined,
             keeps: [],
             random: createRandom(seed),
@@ -222,7 +156,9 @@ describe("surpriseLook", () => {
       ),
     );
 
-    expect(rolled).toStrictEqual(designed);
+    expect({ count: rolled.length, sha256: canonicalDigest(rolled) }).toEqual(
+      surprise.look.freePlay20,
+    );
   });
 
   it("rolls the fur from what is owned: a cut, a dye, a pattern owned from the half up, a second dye and a charge", () => {

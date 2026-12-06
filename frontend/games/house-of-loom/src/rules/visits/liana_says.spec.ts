@@ -1,9 +1,4 @@
-import { isRecord } from "@fz/core/json";
-import {
-  designCall,
-  designExport,
-  isFunction,
-} from "../../testing/design_files";
+import catalogs from "../../testing/fixtures/catalogs.json";
 import type { Progress } from "../game/game";
 import type { Stars } from "../judge/judged";
 import { LIANA_SAYS, lianaSays } from "./liana_says";
@@ -55,36 +50,10 @@ const GAMES = {
   },
 } as const satisfies Readonly<Record<string, Progress>>;
 
-/** Returns what the design's lianaSays() answers for a game's progress, told in the sketch's words: the stars earned, the visits with a star, how many visits there are, and the name of the gift woven. */
-async function designSays({ stars, woven }: Progress): Promise<unknown> {
-  const given = KEYS.map((key) => stars[key] ?? 0);
-  return designCall("requests/liana.mjs", "lianaSays", {
-    stars: given.reduce<number>((sum, each) => sum + each, 0),
-    seen: given.filter((each) => each > 0).length,
-    visitors: given.length,
-    ...(woven === undefined ? {} : { woven: woven.name }),
-  });
-}
-
-/** Returns the design's lines, each in words, its line for a gift woven as it reads for a gift's name. */
-async function designLines(gift: string): Promise<unknown> {
-  const lines = await designExport("requests/liana.mjs", "LIANA_SAYS");
-  return isRecord(lines)
-    ? Object.fromEntries(
-        Object.entries(lines).map(([name, line]) => [
-          name,
-          isFunction(line) ? line(gift) : line,
-        ]),
-      )
-    : undefined;
-}
-
 describe("LIANA_SAYS", () => {
-  it("holds the design's 6 lines, in its words", async () => {
-    const design = await designLines("flower rug");
-
+  it("holds the 6 pinned lines", () => {
     expect({ ...LIANA_SAYS, woven: LIANA_SAYS.woven("flower rug") }).toEqual(
-      design,
+      catalogs.lianaSays,
     );
   });
 });
@@ -106,13 +75,4 @@ describe("lianaSays", () => {
   ] as const)("says for %s: %s", (game, line) => {
     expect(lianaSays(GAMES[game])).toBe(line);
   });
-
-  it.each(Object.keys(GAMES) as (keyof typeof GAMES)[])(
-    "says for %s what the design's lianaSays() says",
-    async (game) => {
-      const design = await designSays(GAMES[game]);
-
-      expect(lianaSays(GAMES[game])).toBe(design);
-    },
-  );
 });

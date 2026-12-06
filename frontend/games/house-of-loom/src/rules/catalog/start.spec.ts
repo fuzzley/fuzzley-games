@@ -1,10 +1,10 @@
-import { designJson } from "../../testing/design_files";
+import catalogs from "../../testing/fixtures/catalogs.json";
 import { START, startOf } from "./start";
 import start from "./start.json";
 
 describe("start.json", () => {
-  it("is the design's requests/start.json, as it is", () => {
-    expect(start).toEqual(designJson("requests/start.json"));
+  it("matches the pinned starting inventory", () => {
+    expect(start).toEqual(catalogs.start);
   });
 });
 

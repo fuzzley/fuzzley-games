@@ -50,17 +50,14 @@ Then:
 - **Keep pinned baselines independent of the code under test.**
   `src/rules/visits/golden/judged.json`,
   `src/rules/visits/golden/report_tables.json` and
-  `src/testing/fixtures/solver.json` hold pinned judge, report-table and
-  solver baselines; update them deliberately when a rule or visit changes,
-  and review the diff rather than regenerating blindly from the game under
-  test.
+  `src/testing/fixtures/` (`catalogs.json`, `solver.json`, `surprise.json`)
+  hold pinned judge, report, catalog, solver and surprise baselines;
+  `start.spec.ts` and `visit_files.spec.ts` hold `src/rules/catalog/start.json`, the sets' JSON and `guests.json` to
+  `catalogs.json`. Update pinned baselines deliberately when a rule or visit
+  changes, and review the diff rather than regenerating blindly from the
+  game under test.
 - **Never edit a file a script writes, or one a player's game wrote.**
   Change what the script reads, and run it:
-  - `src/rules/catalog/start.json`, and the sets' JSON and `guests.json` in
-    `src/rules/visits/`, each the design's file in
-    `docs/archive/fuzz-dress-up/requests/`, which `build.mjs` there writes,
-    copied as it is, and held equal to it by `start.spec.ts` and
-    `visit_files.spec.ts`;
   - the sound sprite in `src/scene/sounds/`, which `yarn build:sounds`
     writes;
   - the games the live builds kept, `src/testing/kept/`, which the saved

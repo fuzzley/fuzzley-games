@@ -1,19 +1,14 @@
-import { isRecord } from "@fz/core/json";
-import { designJson } from "./design_files";
 import { ROOM_THINGS } from "../rules/catalog/room_things";
 import { ANSWERING_THINGS, answerOf, decorOf } from "./rooms";
 
-/** Returns the guest room as the design's guests start it, with walls and a floor alone. */
-function designGuestRoom(): unknown {
-  const guests = designJson("requests/guests.json");
-  return isRecord(guests) ? guests["startsAs"] : undefined;
-}
-
 describe("decorOf", () => {
-  it("writes the guest room as a game starts it, as the design's guests do", () => {
+  it("writes the guest room as a game starts it, with walls and a floor alone", () => {
     const decor = decorOf({ walls: "paint", floor: "boards" });
 
-    expect(decor).toStrictEqual(designGuestRoom());
+    expect(decor).toStrictEqual({
+      walls: { id: "paint" },
+      floor: { id: "boards" },
+    });
   });
 
   it("places a thing in each spot, by its id or whole where it is dyed or lit", () => {

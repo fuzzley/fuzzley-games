@@ -1,31 +1,15 @@
-import { isRecord } from "@fz/core/json";
-import { designExport, designPart, idsIn } from "../../testing/design_files";
+import catalogs from "../../testing/fixtures/catalogs.json";
 import { CUTS, CUT_IDS, isCutId } from "./cuts";
 
-/** Returns the cuts the design's art/doll.mjs lists, in its order, each with its id, its name and its line. */
-async function designCuts(): Promise<readonly unknown[]> {
-  const cuts = await designExport("art/doll.mjs", "CUTS");
-  if (!isRecord(cuts)) return [];
-  return Object.values(cuts).map((cut) =>
-    isRecord(cut)
-      ? { id: cut["id"], name: cut["name"], line: cut["line"] }
-      : cut,
-  );
-}
-
 describe("CUT_IDS", () => {
-  it("lists the design's 12 cuts, in a shelf's order", () => {
-    expect(CUT_IDS).toEqual(
-      idsIn(designPart("art/doll.mjs", "const CUT_LIST", "];")),
-    );
+  it("lists the 12 cuts, in a shelf's order", () => {
+    expect(CUT_IDS).toEqual(catalogs.cuts.map(({ id }) => id));
   });
 });
 
 describe("CUTS", () => {
-  it("lists each cut as the design does, with its name and its line", async () => {
-    const cuts = await designCuts();
-
-    expect(Object.values(CUTS)).toEqual(cuts);
+  it("lists each cut with its pinned name and line", () => {
+    expect(Object.values(CUTS)).toEqual(catalogs.cuts);
   });
 });
 

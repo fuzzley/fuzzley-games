@@ -1,4 +1,7 @@
-import { designVisit } from "../../testing/design_files";
+import guests from "./guests.json";
+import set2 from "./set-2-static.json";
+import set3 from "./set-3-picky-customers.json";
+import set4 from "./set-4-the-fuzz-ball.json";
 import {
   type GuestVisit,
   type RequestVisit,
@@ -185,19 +188,33 @@ const STARGAZER: GuestVisit = {
 
 describe("RequestVisit", () => {
   it.each([
-    { file: "set-2-static", request: EARNING_MY_STRIPES },
-    { file: "set-2-static", request: ANYTHING_BUT_PINK },
-    { file: "set-3-picky-customers", request: MY_LUCKY_HAT },
-    { file: "set-3-picky-customers", request: GUESS_WHAT_I_LIKE },
-    { file: "set-4-the-fuzz-ball", request: LIKE_MY_COUSIN },
-  ])("reads $request.id as $file writes it", ({ file, request }) => {
-    expect(designVisit(file, "requests", request.id)).toEqual(request);
+    { file: "set-2-static", list: set2.requests, request: EARNING_MY_STRIPES },
+    { file: "set-2-static", list: set2.requests, request: ANYTHING_BUT_PINK },
+    {
+      file: "set-3-picky-customers",
+      list: set3.requests,
+      request: MY_LUCKY_HAT,
+    },
+    {
+      file: "set-3-picky-customers",
+      list: set3.requests,
+      request: GUESS_WHAT_I_LIKE,
+    },
+    {
+      file: "set-4-the-fuzz-ball",
+      list: set4.requests,
+      request: LIKE_MY_COUSIN,
+    },
+  ])("reads $request.id as $file writes it", ({ list, request }) => {
+    expect(list.find((entry) => entry.id === request.id)).toEqual(request);
   });
 });
 
 describe("GuestVisit", () => {
   it("reads a guest as guests.json writes it", () => {
-    expect(designVisit("guests", "guests", STARGAZER.id)).toEqual(STARGAZER);
+    expect(guests.guests.find((entry) => entry.id === STARGAZER.id)).toEqual(
+      STARGAZER,
+    );
   });
 });
 

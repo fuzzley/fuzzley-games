@@ -1,6 +1,5 @@
-import { designCall } from "../../testing/design_files";
+import catalogs from "../../testing/fixtures/catalogs.json";
 import { START } from "../catalog/start";
-import { WARDROBE, type WardrobeId, isThingId } from "../catalog/wardrobe";
 import type { Progress } from "../game/game";
 import { ownedRoomThings, ownedTiles, tileOf } from "./gifts";
 import { GUESTS } from "./guests";
@@ -24,41 +23,6 @@ function guestsBefore(number: number): Progress["stars"] {
       2,
     ]),
   );
-}
-
-/** Returns the ids of the tiles of a kind, as `cut:` or `backdrop:`, in order. */
-function idsOf(tiles: readonly WardrobeId[], kind: string): readonly string[] {
-  return tiles
-    .filter((tile) => tile.startsWith(`${kind}:`))
-    .map((tile) => tile.slice(kind.length + 1));
-}
-
-/** Returns the things of the tiles that go in a slot, in order. */
-function thingsIn(
-  tiles: readonly WardrobeId[],
-  slot: string,
-): readonly string[] {
-  return tiles.filter(
-    (tile) => isThingId(tile) && WARDROBE[tile].slot === slot,
-  );
-}
-
-/** Returns the tiles a player owns as the design's solve.mjs lays out a wardrobe, each kind in order. */
-function asDesignWardrobe(tiles: ReadonlySet<WardrobeId>): unknown {
-  const listed = [...tiles];
-  return {
-    cuts: idsOf(listed, "cut"),
-    patterns: idsOf(listed, "pattern"),
-    backdrops: idsOf(listed, "backdrop"),
-    items: {
-      hat: thingsIn(listed, "hat"),
-      glasses: thingsIn(listed, "glasses"),
-      neck: thingsIn(listed, "neck"),
-      face: thingsIn(listed, "face"),
-      seat: thingsIn(listed, "seat"),
-      clinger: thingsIn(listed, "clingers"),
-    },
-  };
 }
 
 describe("tileOf", () => {
@@ -100,17 +64,14 @@ describe("ownedTiles", () => {
   });
 
   it.each(Array.from({ length: 37 }, (_, place) => place + 1))(
-    "owns what the design's wardrobeAt() gives on reaching request %i, each kind in its order",
-    async (number) => {
-      const wardrobe = await designCall(
-        "sketch/solve.mjs",
-        "wardrobeAt",
-        number,
-      );
+    "owns the pinned tiles in order on reaching request %i",
+    (number) => {
+      const expected = [
+        ...catalogs.start.things,
+        ...catalogs.requestGifts.slice(0, number - 1),
+      ];
 
-      expect(asDesignWardrobe(ownedTiles(requestsBefore(number)))).toEqual(
-        wardrobe,
-      );
+      expect([...ownedTiles(requestsBefore(number))]).toEqual(expected);
     },
   );
 });
@@ -134,12 +95,14 @@ describe("ownedRoomThings", () => {
   });
 
   it.each(Array.from({ length: 7 }, (_, place) => place + 1))(
-    "owns what the design's decorHave() gives on reaching guest %i",
-    async (number) => {
-      const stars = GUESTS.map((entry) => (entry.number < number ? 2 : 0));
-      const owned = await designCall("sketch/house.mjs", "decorHave", stars);
+    "owns the pinned room things in order on reaching guest %i",
+    (number) => {
+      const expected = [
+        ...catalogs.start.roomThings,
+        ...catalogs.guestGifts.slice(0, number - 1),
+      ];
 
-      expect(ownedRoomThings(guestsBefore(number))).toEqual(owned);
+      expect([...ownedRoomThings(guestsBefore(number))]).toEqual(expected);
     },
   );
 });

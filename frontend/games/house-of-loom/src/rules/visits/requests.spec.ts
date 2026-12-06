@@ -1,51 +1,65 @@
-import { isListOf, isRecord } from "@fz/core/json";
 import { itemAt } from "@fz/core/records";
+import { canonicalDigest } from "../../testing/digest";
+import catalogs from "../../testing/fixtures/catalogs.json";
 import { lookOf } from "../../testing/looks";
-import {
-  designExport,
-  designJson,
-  designSetFiles,
-} from "../../testing/design_files";
 import { GUESTS } from "./guests";
 import { NO_KEEPS, REQUESTS, keepsOf, photoOf, requestsIn } from "./requests";
 import { REQUEST_SETS } from "./sets";
 import type { Visit } from "./visit";
-import { requestSetOf } from "./visit_files";
 
 /** Returns a request of the game's by its number, from 1. */
 function requestAt(number: number): Visit {
   return itemAt(REQUESTS, number - 1).data;
 }
 
-/** Returns each request the design's requests.mjs numbers, as its number, its set's id and its id. */
-async function designNumbers(): Promise<readonly unknown[]> {
-  const requests = await designExport("requests/requests.mjs", "REQUESTS");
-  return isListOf(requests, isRecord)
-    ? requests.map(({ number, set, request }) => [
-        number,
-        set,
-        isRecord(request) ? request["id"] : undefined,
-      ])
-    : [];
-}
-
 describe("REQUEST_SETS", () => {
-  it("are the design's four sets, each as its file reads, in the order they are played", () => {
-    expect(REQUEST_SETS).toEqual(
-      designSetFiles().map((name) =>
-        requestSetOf(designJson(`requests/${name}`)),
-      ),
-    );
+  it("lists the four sets with their pinned metadata and request counts in play order", () => {
+    expect(
+      REQUEST_SETS.map(({ id, name, brings, requests }) => ({
+        id,
+        name,
+        brings,
+        count: requests.length,
+      })),
+    ).toEqual([
+      {
+        id: "opening-day",
+        name: "Opening day",
+        brings: "The shelves, the 8 styles, clingers, seats, backdrops and dye",
+        count: 9,
+      },
+      {
+        id: "static",
+        name: "Static",
+        brings: "The 4 charges of static, patterns, and colors that match",
+        count: 9,
+      },
+      {
+        id: "picky-customers",
+        name: "Picky customers",
+        brings:
+          "Things a fuzzball won't wear, things it keeps on, and secret wishes",
+        count: 9,
+      },
+      {
+        id: "the-fuzz-ball",
+        name: "The Fuzz Ball",
+        brings: "A photo to copy, and wishes about a whole look",
+        count: 9,
+      },
+    ]);
+  });
+
+  it("matches the pinned canonical digest of all four parsed request sets", () => {
+    expect(canonicalDigest(REQUEST_SETS)).toBe(catalogs.requestSetsDigest);
   });
 });
 
 describe("REQUESTS", () => {
-  it("number the requests 1 to 36 through their sets, as the design's requests.mjs does", async () => {
-    const numbers = await designNumbers();
-
+  it("number the requests 1 to 36 through their sets, in pinned order", () => {
     expect(
       REQUESTS.map(({ number, set, data }) => [number, set.id, data.id]),
-    ).toEqual(numbers);
+    ).toEqual(catalogs.requests);
   });
 
   it("number each request as its set's file does", () => {

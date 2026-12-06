@@ -1,0 +1,1976 @@
+{
+  "backdrops": [
+    {
+      "id": "plain",
+      "name": "Plain",
+      "styles": []
+    },
+    {
+      "id": "beach",
+      "name": "Beach",
+      "styles": ["sunny"]
+    },
+    {
+      "id": "snow",
+      "name": "Snowy hill",
+      "styles": ["cozy"]
+    },
+    {
+      "id": "stage",
+      "name": "On stage",
+      "styles": ["fancy"]
+    },
+    {
+      "id": "moonlit",
+      "name": "Moonlit night",
+      "styles": ["spooky"]
+    },
+    {
+      "id": "field",
+      "name": "Playing field",
+      "styles": ["sporty"]
+    },
+    {
+      "id": "party",
+      "name": "Party",
+      "styles": ["silly"]
+    },
+    {
+      "id": "space",
+      "name": "Outer space",
+      "styles": ["starry"]
+    },
+    {
+      "id": "meadow",
+      "name": "Meadow",
+      "styles": ["garden"]
+    }
+  ],
+  "charges": [
+    {
+      "id": "sleek",
+      "name": "Sleek",
+      "line": "Fur brushed down flat."
+    },
+    {
+      "id": "soft",
+      "name": "Soft",
+      "line": "Fur at rest."
+    },
+    {
+      "id": "fluffy",
+      "name": "Fluffy",
+      "line": "Fur puffed up with a little static."
+    },
+    {
+      "id": "frizzy",
+      "name": "Frizzy",
+      "line": "Fur standing on end, with sparks."
+    }
+  ],
+  "cuts": [
+    {
+      "id": "round",
+      "name": "Round",
+      "line": "Short and even all the way round."
+    },
+    {
+      "id": "spiky",
+      "name": "Spiky",
+      "line": "11 points, long and short in turn."
+    },
+    {
+      "id": "topknot",
+      "name": "Top-knot",
+      "line": "Round, with 3 strands tied up on one side."
+    },
+    {
+      "id": "curly",
+      "name": "Curly",
+      "line": "8 big curls."
+    },
+    {
+      "id": "fringe",
+      "name": "Fringe",
+      "line": "Round on top, with a long fringe below."
+    },
+    {
+      "id": "tufts",
+      "name": "Two tufts",
+      "line": "Round, with a tuft standing up on each side."
+    },
+    {
+      "id": "mohawk",
+      "name": "Mohawk",
+      "line": "Short at the sides, with a crest over the top."
+    },
+    {
+      "id": "shaggy",
+      "name": "Shaggy",
+      "line": "Long, loose and parted on top."
+    },
+    {
+      "id": "bunches",
+      "name": "Bunches",
+      "line": "Round, with a bunch tied up on each side."
+    },
+    {
+      "id": "smooth",
+      "name": "Smooth",
+      "line": "Brushed almost flat."
+    },
+    {
+      "id": "star",
+      "name": "Star",
+      "line": "5 soft points."
+    },
+    {
+      "id": "swirl",
+      "name": "Swirl",
+      "line": "Round, with one curl on top."
+    }
+  ],
+  "dyes": [
+    ["blue", "Blue"],
+    ["coral", "Coral"],
+    ["gold", "Gold"],
+    ["green", "Green"],
+    ["violet", "Violet"],
+    ["pink", "Pink"],
+    ["teal", "Teal"],
+    ["orange", "Orange"],
+    ["lime", "Lime"],
+    ["cocoa", "Cocoa"],
+    ["lint", "Lint gray"],
+    ["cotton", "Cotton white"]
+  ],
+  "patterns": [
+    {
+      "id": "plain",
+      "name": "Plain",
+      "line": "One color all over."
+    },
+    {
+      "id": "tips",
+      "name": "Tips",
+      "line": "The fur's ends in a second color."
+    },
+    {
+      "id": "stripes",
+      "name": "Stripes",
+      "line": "3 stripes across."
+    },
+    {
+      "id": "spots",
+      "name": "Spots",
+      "line": "6 spots."
+    },
+    {
+      "id": "patch",
+      "name": "Patch",
+      "line": "A patch on the tummy."
+    },
+    {
+      "id": "dipped",
+      "name": "Dipped",
+      "line": "The bottom half in a second color."
+    }
+  ],
+  "rooms": [
+    {
+      "id": "loomRoom",
+      "name": "Loom room",
+      "line": "Up under the roof, where everything in the house is woven.",
+      "decor": {
+        "walls": {
+          "id": "woven"
+        },
+        "floor": {
+          "id": "boards"
+        },
+        "rug": {
+          "id": "runner",
+          "dye": "coral"
+        },
+        "window": {
+          "id": "archedWindow",
+          "dye": "gold"
+        },
+        "hanging": {
+          "id": "tapestry"
+        },
+        "big": {
+          "id": "loom"
+        },
+        "corner": {
+          "id": "yarnBasket"
+        }
+      }
+    },
+    {
+      "id": "bedroom",
+      "name": "Bedroom",
+      "line": "For a long sleep after a long day of looking good.",
+      "decor": {
+        "walls": {
+          "id": "starsWall"
+        },
+        "floor": {
+          "id": "carpet",
+          "dye": "blue"
+        },
+        "rug": {
+          "id": "roundRug",
+          "dye": "gold"
+        },
+        "window": {
+          "id": "moonWindow"
+        },
+        "hanging": {
+          "id": "yarnShelf"
+        },
+        "big": {
+          "id": "bed"
+        },
+        "above": {
+          "id": "starMobile"
+        }
+      }
+    },
+    {
+      "id": "bath",
+      "name": "Bath",
+      "line": "Fur takes a while to dry.",
+      "decor": {
+        "walls": {
+          "id": "tilesWall",
+          "dye": "teal"
+        },
+        "floor": {
+          "id": "checkers"
+        },
+        "rug": {
+          "id": "shag"
+        },
+        "window": {
+          "id": "roundWindow"
+        },
+        "hanging": {
+          "id": "mirror"
+        },
+        "big": {
+          "id": "tub"
+        },
+        "corner": {
+          "id": "cactus"
+        }
+      }
+    },
+    {
+      "id": "guestRoom",
+      "name": "Guest room",
+      "line": "Bare, until a guest says how they like it.",
+      "decor": {
+        "walls": {
+          "id": "paint"
+        },
+        "floor": {
+          "id": "boards"
+        }
+      }
+    },
+    {
+      "id": "parlor",
+      "name": "Parlor",
+      "line": "Where a guest waits to be dressed.",
+      "decor": {
+        "walls": {
+          "id": "stripes"
+        },
+        "floor": {
+          "id": "boards"
+        },
+        "rug": {
+          "id": "braided",
+          "dye": "coral"
+        },
+        "window": {
+          "id": "squareWindow"
+        },
+        "hanging": {
+          "id": "portrait"
+        },
+        "big": {
+          "id": "sofa"
+        },
+        "corner": {
+          "id": "floorLamp"
+        },
+        "above": {
+          "id": "pendant"
+        }
+      }
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "line": "Tea at 4, and crumbs in the fur by 5.",
+      "decor": {
+        "walls": {
+          "id": "tilesWall",
+          "dye": "cotton"
+        },
+        "floor": {
+          "id": "checkers",
+          "dye": "coral"
+        },
+        "window": {
+          "id": "windowBox"
+        },
+        "hanging": {
+          "id": "clock"
+        },
+        "big": {
+          "id": "stove"
+        },
+        "corner": {
+          "id": "plant"
+        },
+        "above": {
+          "id": "hangingPlant"
+        }
+      }
+    }
+  ],
+  "roomThings": [
+    {
+      "id": "paint",
+      "name": "Painted walls",
+      "slot": "walls",
+      "styles": [],
+      "dye": "lint"
+    },
+    {
+      "id": "stripes",
+      "name": "Striped walls",
+      "slot": "walls",
+      "styles": ["fancy"],
+      "dye": "teal"
+    },
+    {
+      "id": "dots",
+      "name": "Dotted walls",
+      "slot": "walls",
+      "styles": ["silly"],
+      "dye": "pink"
+    },
+    {
+      "id": "panels",
+      "name": "Paneled walls",
+      "slot": "walls",
+      "styles": ["cozy"],
+      "dye": "cocoa"
+    },
+    {
+      "id": "woven",
+      "name": "Woven walls",
+      "slot": "walls",
+      "styles": ["cozy"],
+      "dye": "orange"
+    },
+    {
+      "id": "starsWall",
+      "name": "Starry walls",
+      "slot": "walls",
+      "styles": ["starry"],
+      "dye": "violet"
+    },
+    {
+      "id": "tilesWall",
+      "name": "Tiled walls",
+      "slot": "walls",
+      "styles": [],
+      "dye": "blue"
+    },
+    {
+      "id": "boards",
+      "name": "Floorboards",
+      "slot": "floor",
+      "styles": [],
+      "dye": "cocoa"
+    },
+    {
+      "id": "checkers",
+      "name": "Checkered floor",
+      "slot": "floor",
+      "styles": ["silly"],
+      "dye": "lint"
+    },
+    {
+      "id": "carpet",
+      "name": "Carpet",
+      "slot": "floor",
+      "styles": ["cozy"],
+      "dye": "coral"
+    },
+    {
+      "id": "mat",
+      "name": "Woven mat",
+      "slot": "floor",
+      "styles": ["sunny"],
+      "dye": "gold"
+    },
+    {
+      "id": "squareWindow",
+      "name": "Curtains",
+      "slot": "window",
+      "styles": ["cozy"],
+      "dye": "coral",
+      "answer": {
+        "move": "flutter",
+        "sound": "swish",
+        "does": "The curtains ruffle."
+      }
+    },
+    {
+      "id": "roundWindow",
+      "name": "Round window",
+      "slot": "window",
+      "styles": ["fancy"],
+      "dye": "gold",
+      "answer": {
+        "move": "pulse",
+        "sound": "tink",
+        "does": "The pane rings."
+      }
+    },
+    {
+      "id": "archedWindow",
+      "name": "Arched window",
+      "slot": "window",
+      "styles": ["fancy"],
+      "dye": "violet",
+      "answer": {
+        "move": "pulse",
+        "sound": "tink",
+        "does": "The pane rings."
+      }
+    },
+    {
+      "id": "shutters",
+      "name": "Shutters",
+      "slot": "window",
+      "styles": ["sunny"],
+      "dye": "teal",
+      "answer": {
+        "move": "flutter",
+        "sound": "creak",
+        "does": "The shutters rattle."
+      }
+    },
+    {
+      "id": "moonWindow",
+      "name": "Moon window",
+      "slot": "window",
+      "styles": ["starry", "spooky"],
+      "dye": "blue",
+      "answer": {
+        "move": "pulse",
+        "sound": "twinkle",
+        "effect": "stars",
+        "does": "Stars come out."
+      }
+    },
+    {
+      "id": "windowBox",
+      "name": "Window box",
+      "slot": "window",
+      "styles": ["garden"],
+      "dye": "green",
+      "answer": {
+        "move": "rock",
+        "sound": "rustle",
+        "does": "The flowers nod."
+      }
+    },
+    {
+      "id": "tapestry",
+      "name": "Tapestry",
+      "slot": "hanging",
+      "styles": ["fancy"],
+      "dye": "coral",
+      "answer": {
+        "move": "swing",
+        "sound": "swish",
+        "does": "It sways on its rod."
+      }
+    },
+    {
+      "id": "portrait",
+      "name": "Portrait",
+      "slot": "hanging",
+      "styles": ["silly"],
+      "dye": "gold",
+      "answer": {
+        "move": "swing",
+        "sound": "creak",
+        "does": "It tips, then rights itself."
+      }
+    },
+    {
+      "id": "clock",
+      "name": "Clock",
+      "slot": "hanging",
+      "styles": [],
+      "dye": "teal",
+      "answer": {
+        "move": "pulse",
+        "sound": "tick",
+        "does": "It ticks, tocks and chimes."
+      }
+    },
+    {
+      "id": "yarnShelf",
+      "name": "Yarn shelf",
+      "slot": "hanging",
+      "styles": ["cozy"],
+      "dye": "pink",
+      "answer": {
+        "move": "bounce",
+        "sound": "boing",
+        "does": "The yarn wobbles."
+      }
+    },
+    {
+      "id": "bunting",
+      "name": "Bunting",
+      "slot": "hanging",
+      "styles": ["silly"],
+      "dye": "coral",
+      "answer": {
+        "move": "flutter",
+        "sound": "swish",
+        "does": "It flutters."
+      }
+    },
+    {
+      "id": "mirror",
+      "name": "Mirror",
+      "slot": "hanging",
+      "styles": ["fancy"],
+      "dye": "gold",
+      "answer": {
+        "move": "pulse",
+        "sound": "tink",
+        "effect": "stars",
+        "does": "It glints."
+      }
+    },
+    {
+      "id": "cobweb",
+      "name": "Cobweb",
+      "slot": "hanging",
+      "styles": ["spooky"],
+      "dye": "cotton",
+      "answer": {
+        "move": "bounce",
+        "sound": "boing",
+        "does": "The spider bobs on its thread."
+      }
+    },
+    {
+      "id": "pennant",
+      "name": "Pennant",
+      "slot": "hanging",
+      "styles": ["sporty"],
+      "dye": "green",
+      "answer": {
+        "move": "flutter",
+        "sound": "swish",
+        "does": "It flutters."
+      }
+    },
+    {
+      "id": "starMap",
+      "name": "Star map",
+      "slot": "hanging",
+      "styles": ["starry"],
+      "dye": "blue",
+      "answer": {
+        "move": "pulse",
+        "sound": "twinkle",
+        "effect": "stars",
+        "does": "Its stars twinkle."
+      }
+    },
+    {
+      "id": "pendant",
+      "name": "Hanging lamp",
+      "slot": "above",
+      "styles": [],
+      "dye": "gold",
+      "answer": {
+        "move": "swing",
+        "sound": "click",
+        "light": [0, 0.3, 1.3],
+        "does": "It swings, and its light goes on or off."
+      }
+    },
+    {
+      "id": "paperLantern",
+      "name": "Paper lantern",
+      "slot": "above",
+      "styles": ["sunny"],
+      "dye": "orange",
+      "answer": {
+        "move": "swing",
+        "sound": "click",
+        "light": [0, 0.15, 1.25],
+        "does": "It swings, and its light goes on or off."
+      }
+    },
+    {
+      "id": "starMobile",
+      "name": "Star mobile",
+      "slot": "above",
+      "styles": ["starry"],
+      "dye": "gold",
+      "answer": {
+        "move": "swing",
+        "sound": "twinkle",
+        "effect": "stars",
+        "does": "It turns and twinkles."
+      }
+    },
+    {
+      "id": "hangingPlant",
+      "name": "Hanging plant",
+      "slot": "above",
+      "styles": ["garden"],
+      "dye": "green",
+      "answer": {
+        "move": "swing",
+        "sound": "rustle",
+        "does": "It swings."
+      }
+    },
+    {
+      "id": "flags",
+      "name": "String of flags",
+      "slot": "above",
+      "styles": ["sporty"],
+      "dye": "blue",
+      "answer": {
+        "move": "flutter",
+        "sound": "swish",
+        "does": "The flags flutter."
+      }
+    },
+    {
+      "id": "chandelier",
+      "name": "Chandelier",
+      "slot": "above",
+      "styles": ["fancy"],
+      "dye": "gold",
+      "answer": {
+        "move": "swing",
+        "sound": "tinkle",
+        "light": [0, 0.1, 1.35],
+        "does": "It tinkles, and its light goes on or off."
+      }
+    },
+    {
+      "id": "paperBats",
+      "name": "Paper bats",
+      "slot": "above",
+      "styles": ["spooky"],
+      "dye": "violet",
+      "answer": {
+        "move": "flutter",
+        "sound": "swish",
+        "does": "The bats flap."
+      }
+    },
+    {
+      "id": "roundRug",
+      "name": "Round rug",
+      "slot": "rug",
+      "styles": ["cozy"],
+      "dye": "coral",
+      "answer": {
+        "move": "flutter",
+        "sound": "swish",
+        "does": "It ripples."
+      }
+    },
+    {
+      "id": "braided",
+      "name": "Braided rug",
+      "slot": "rug",
+      "styles": ["garden"],
+      "dye": "green",
+      "answer": {
+        "move": "flutter",
+        "sound": "swish",
+        "does": "It ripples."
+      }
+    },
+    {
+      "id": "runner",
+      "name": "Striped runner",
+      "slot": "rug",
+      "styles": ["sporty"],
+      "dye": "blue",
+      "answer": {
+        "move": "flutter",
+        "sound": "swish",
+        "does": "It ripples."
+      }
+    },
+    {
+      "id": "starRug",
+      "name": "Star rug",
+      "slot": "rug",
+      "styles": ["starry"],
+      "dye": "gold",
+      "answer": {
+        "move": "flutter",
+        "sound": "twinkle",
+        "effect": "stars",
+        "does": "It ripples, and its star twinkles."
+      }
+    },
+    {
+      "id": "flowerRug",
+      "name": "Flower rug",
+      "slot": "rug",
+      "styles": ["garden"],
+      "dye": "pink",
+      "answer": {
+        "move": "flutter",
+        "sound": "swish",
+        "does": "It ripples."
+      }
+    },
+    {
+      "id": "patchwork",
+      "name": "Patchwork rug",
+      "slot": "rug",
+      "styles": ["silly"],
+      "dye": "orange",
+      "answer": {
+        "move": "flutter",
+        "sound": "swish",
+        "does": "It ripples."
+      }
+    },
+    {
+      "id": "shag",
+      "name": "Shaggy rug",
+      "slot": "rug",
+      "styles": ["cozy"],
+      "dye": "cotton",
+      "answer": {
+        "move": "bounce",
+        "sound": "rustle",
+        "does": "It ruffles."
+      }
+    },
+    {
+      "id": "sofa",
+      "name": "Sofa",
+      "slot": "big",
+      "styles": ["cozy"],
+      "dye": "teal",
+      "answer": {
+        "move": "bounce",
+        "sound": "boing",
+        "does": "It bounces."
+      }
+    },
+    {
+      "id": "bed",
+      "name": "Bed",
+      "slot": "big",
+      "styles": ["cozy"],
+      "dye": "violet",
+      "answer": {
+        "move": "bounce",
+        "sound": "boing",
+        "does": "It bounces."
+      }
+    },
+    {
+      "id": "loom",
+      "name": "Loom",
+      "slot": "big",
+      "styles": ["cozy"],
+      "dye": "coral",
+      "answer": {
+        "move": "pulse",
+        "sound": "clack",
+        "does": "It weaves a row."
+      }
+    },
+    {
+      "id": "stove",
+      "name": "Stove",
+      "slot": "big",
+      "styles": [],
+      "dye": "lint",
+      "answer": {
+        "move": "pulse",
+        "sound": "whistle",
+        "effect": "steam",
+        "does": "The kettle puffs."
+      }
+    },
+    {
+      "id": "tub",
+      "name": "Bathtub",
+      "slot": "big",
+      "styles": ["silly"],
+      "dye": "cotton",
+      "answer": {
+        "move": "bounce",
+        "sound": "splash",
+        "effect": "drops",
+        "does": "A splash. The duck bobs."
+      }
+    },
+    {
+      "id": "bookshelf",
+      "name": "Bookshelf",
+      "slot": "big",
+      "styles": ["fancy"],
+      "dye": "cocoa",
+      "answer": {
+        "move": "rock",
+        "sound": "creak",
+        "does": "The books lean and settle."
+      }
+    },
+    {
+      "id": "teaTable",
+      "name": "Tea table",
+      "slot": "big",
+      "styles": ["garden"],
+      "dye": "lime",
+      "answer": {
+        "move": "pulse",
+        "sound": "tink",
+        "does": "The cups clink."
+      }
+    },
+    {
+      "id": "toyChest",
+      "name": "Toy chest",
+      "slot": "big",
+      "styles": ["silly"],
+      "dye": "orange",
+      "answer": {
+        "move": "bounce",
+        "sound": "boing",
+        "does": "The lid hops."
+      }
+    },
+    {
+      "id": "wardrobe",
+      "name": "Creaky wardrobe",
+      "slot": "big",
+      "styles": ["spooky"],
+      "dye": "cocoa",
+      "answer": {
+        "move": "rock",
+        "sound": "creak",
+        "does": "It creaks."
+      }
+    },
+    {
+      "id": "goal",
+      "name": "Goal",
+      "slot": "big",
+      "styles": ["sporty"],
+      "dye": "cotton",
+      "answer": {
+        "move": "flutter",
+        "sound": "swish",
+        "does": "The net ripples."
+      }
+    },
+    {
+      "id": "deckChair",
+      "name": "Deck chair",
+      "slot": "big",
+      "styles": ["sunny"],
+      "dye": "coral",
+      "answer": {
+        "move": "rock",
+        "sound": "creak",
+        "does": "It rocks."
+      }
+    },
+    {
+      "id": "floorLamp",
+      "name": "Floor lamp",
+      "slot": "corner",
+      "styles": ["fancy"],
+      "dye": "gold",
+      "answer": {
+        "move": "rock",
+        "sound": "click",
+        "light": [0, -0.5, 1.05],
+        "does": "Its light goes on or off."
+      }
+    },
+    {
+      "id": "plant",
+      "name": "Potted plant",
+      "slot": "corner",
+      "styles": ["garden"],
+      "dye": "green",
+      "answer": {
+        "move": "rock",
+        "sound": "rustle",
+        "does": "Its leaves rustle."
+      }
+    },
+    {
+      "id": "yarnBasket",
+      "name": "Yarn basket",
+      "slot": "corner",
+      "styles": ["cozy"],
+      "dye": "pink",
+      "answer": {
+        "move": "bounce",
+        "sound": "boing",
+        "does": "The yarn hops."
+      }
+    },
+    {
+      "id": "vase",
+      "name": "Vase of flowers",
+      "slot": "corner",
+      "styles": ["sunny"],
+      "dye": "blue",
+      "answer": {
+        "move": "rock",
+        "sound": "tink",
+        "does": "It wobbles."
+      }
+    },
+    {
+      "id": "cactus",
+      "name": "Cactus",
+      "slot": "corner",
+      "styles": ["sunny"],
+      "dye": "green",
+      "answer": {
+        "move": "rock",
+        "sound": "rustle",
+        "does": "It wobbles."
+      }
+    },
+    {
+      "id": "telescope",
+      "name": "Telescope",
+      "slot": "corner",
+      "styles": ["starry"],
+      "dye": "lint",
+      "answer": {
+        "move": "rock",
+        "sound": "twinkle",
+        "effect": "stars",
+        "does": "It swivels to a star."
+      }
+    },
+    {
+      "id": "jackLantern",
+      "name": "Jack-o'-lantern",
+      "slot": "corner",
+      "styles": ["spooky"],
+      "dye": "orange",
+      "answer": {
+        "move": "bounce",
+        "sound": "click",
+        "light": [0, 0.05, 1.1],
+        "does": "Its grin lights up, or goes dark."
+      }
+    },
+    {
+      "id": "ballBin",
+      "name": "Ball bin",
+      "slot": "corner",
+      "styles": ["sporty"],
+      "dye": "blue",
+      "answer": {
+        "move": "bounce",
+        "sound": "boing",
+        "does": "The balls bounce."
+      }
+    },
+    {
+      "id": "rockingHorse",
+      "name": "Rocking horse",
+      "slot": "corner",
+      "styles": ["silly"],
+      "dye": "cocoa",
+      "answer": {
+        "move": "rock",
+        "sound": "creak",
+        "does": "It rocks."
+      }
+    }
+  ],
+  "answerMoves": ["swing", "rock", "bounce", "flutter", "pulse"],
+  "answerEffects": ["stars", "drops", "steam"],
+  "answerSounds": [
+    "swish",
+    "tink",
+    "tinkle",
+    "twinkle",
+    "tick",
+    "creak",
+    "boing",
+    "rustle",
+    "click",
+    "splash",
+    "whistle",
+    "clack"
+  ],
+  "spots": [
+    {
+      "id": "walls",
+      "must": true,
+      "name": "Walls"
+    },
+    {
+      "id": "floor",
+      "must": true,
+      "name": "Floor"
+    },
+    {
+      "id": "window",
+      "must": false,
+      "name": "Window"
+    },
+    {
+      "id": "hanging",
+      "must": false,
+      "name": "Wall"
+    },
+    {
+      "id": "above",
+      "must": false,
+      "name": "Above"
+    },
+    {
+      "id": "rug",
+      "must": false,
+      "name": "Rug"
+    },
+    {
+      "id": "big",
+      "must": false,
+      "name": "Furniture"
+    },
+    {
+      "id": "corner",
+      "must": false,
+      "name": "Corner"
+    }
+  ],
+  "start": {
+    "things": [
+      "cut:round",
+      "cut:spiky",
+      "cut:topknot",
+      "cut:curly",
+      "cut:fringe",
+      "cut:tufts",
+      "cut:smooth",
+      "pattern:plain",
+      "pattern:tips",
+      "pattern:spots",
+      "pattern:stripes",
+      "beanie",
+      "partyHat",
+      "sunHat",
+      "cap",
+      "crown",
+      "witchHat",
+      "sweatband",
+      "flowerCrown",
+      "earmuffs",
+      "roundSpecs",
+      "shades",
+      "starSpecs",
+      "goggles",
+      "scarf",
+      "bowTie",
+      "garland",
+      "bandana",
+      "pearls",
+      "cheeks",
+      "freckles",
+      "mustache",
+      "lashes",
+      "daisy",
+      "star",
+      "bow",
+      "button",
+      "heart",
+      "leaf",
+      "shell",
+      "pompom",
+      "feather",
+      "ladybug",
+      "cushion",
+      "skateboard",
+      "flowerpot",
+      "giftBox",
+      "backdrop:plain",
+      "backdrop:beach",
+      "backdrop:meadow",
+      "backdrop:party",
+      "backdrop:snow",
+      "backdrop:field"
+    ],
+    "roomThings": [
+      "paint",
+      "stripes",
+      "dots",
+      "panels",
+      "woven",
+      "starsWall",
+      "tilesWall",
+      "boards",
+      "checkers",
+      "carpet",
+      "mat",
+      "squareWindow",
+      "roundWindow",
+      "archedWindow",
+      "shutters",
+      "moonWindow",
+      "windowBox",
+      "tapestry",
+      "portrait",
+      "clock",
+      "yarnShelf",
+      "bunting",
+      "mirror",
+      "cobweb",
+      "pennant",
+      "starMap",
+      "pendant",
+      "paperLantern",
+      "starMobile",
+      "hangingPlant",
+      "flags",
+      "paperBats",
+      "roundRug",
+      "braided",
+      "runner",
+      "starRug",
+      "patchwork",
+      "shag",
+      "sofa",
+      "bed",
+      "loom",
+      "stove",
+      "tub",
+      "bookshelf",
+      "teaTable",
+      "toyChest",
+      "deckChair",
+      "floorLamp",
+      "plant",
+      "yarnBasket",
+      "vase",
+      "cactus",
+      "jackLantern",
+      "ballBin"
+    ]
+  },
+  "styles": [
+    ["sunny", "Sunny"],
+    ["cozy", "Cozy"],
+    ["fancy", "Fancy"],
+    ["spooky", "Spooky"],
+    ["sporty", "Sporty"],
+    ["silly", "Silly"],
+    ["starry", "Starry"],
+    ["garden", "Garden"]
+  ],
+  "wardrobe": [
+    {
+      "id": "beanie",
+      "name": "Beanie",
+      "slot": "hat",
+      "styles": ["cozy", "sporty"],
+      "dye": "coral",
+      "presses": true,
+      "fitted": false
+    },
+    {
+      "id": "earmuffs",
+      "name": "Earmuffs",
+      "slot": "hat",
+      "styles": ["cozy"],
+      "dye": "pink",
+      "presses": false,
+      "fitted": true
+    },
+    {
+      "id": "nightcap",
+      "name": "Nightcap",
+      "slot": "hat",
+      "styles": ["cozy", "starry"],
+      "dye": "violet",
+      "presses": true,
+      "fitted": false
+    },
+    {
+      "id": "partyHat",
+      "name": "Party hat",
+      "slot": "hat",
+      "styles": ["silly"],
+      "dye": "pink",
+      "presses": true,
+      "fitted": false
+    },
+    {
+      "id": "propeller",
+      "name": "Propeller cap",
+      "slot": "hat",
+      "styles": ["silly"],
+      "dye": "blue",
+      "presses": true,
+      "fitted": false
+    },
+    {
+      "id": "crown",
+      "name": "Crown",
+      "slot": "hat",
+      "styles": ["fancy"],
+      "dye": "gold",
+      "presses": true,
+      "fitted": false
+    },
+    {
+      "id": "topHat",
+      "name": "Top hat",
+      "slot": "hat",
+      "styles": ["fancy", "spooky"],
+      "dye": "coral",
+      "presses": true,
+      "fitted": false
+    },
+    {
+      "id": "beret",
+      "name": "Beret",
+      "slot": "hat",
+      "styles": ["fancy"],
+      "dye": "coral",
+      "presses": true,
+      "fitted": false
+    },
+    {
+      "id": "sunHat",
+      "name": "Sun hat",
+      "slot": "hat",
+      "styles": ["sunny", "garden"],
+      "dye": "coral",
+      "presses": true,
+      "fitted": false
+    },
+    {
+      "id": "witchHat",
+      "name": "Witch hat",
+      "slot": "hat",
+      "styles": ["spooky", "starry"],
+      "dye": "violet",
+      "presses": true,
+      "fitted": false
+    },
+    {
+      "id": "pumpkin",
+      "name": "Pumpkin hat",
+      "slot": "hat",
+      "styles": ["spooky", "garden"],
+      "dye": "orange",
+      "presses": true,
+      "fitted": false
+    },
+    {
+      "id": "cap",
+      "name": "Cap",
+      "slot": "hat",
+      "styles": ["sporty", "sunny"],
+      "dye": "blue",
+      "presses": true,
+      "fitted": false
+    },
+    {
+      "id": "sweatband",
+      "name": "Sweatband",
+      "slot": "hat",
+      "styles": ["sporty"],
+      "dye": "coral",
+      "presses": true,
+      "fitted": true
+    },
+    {
+      "id": "flowerCrown",
+      "name": "Flower crown",
+      "slot": "hat",
+      "styles": ["garden", "sunny"],
+      "dye": "pink",
+      "presses": true,
+      "fitted": true
+    },
+    {
+      "id": "sprout",
+      "name": "Sprout",
+      "slot": "hat",
+      "styles": ["garden", "silly"],
+      "dye": "green",
+      "presses": false,
+      "fitted": false
+    },
+    {
+      "id": "antennae",
+      "name": "Antennae",
+      "slot": "hat",
+      "styles": ["starry", "silly"],
+      "dye": "gold",
+      "presses": false,
+      "fitted": true
+    },
+    {
+      "id": "roundSpecs",
+      "name": "Round glasses",
+      "slot": "glasses",
+      "styles": ["cozy", "fancy"],
+      "dye": "cocoa"
+    },
+    {
+      "id": "shades",
+      "name": "Sunglasses",
+      "slot": "glasses",
+      "styles": ["sunny", "sporty"],
+      "dye": "coral"
+    },
+    {
+      "id": "starSpecs",
+      "name": "Star glasses",
+      "slot": "glasses",
+      "styles": ["starry", "silly"],
+      "dye": "gold"
+    },
+    {
+      "id": "monocle",
+      "name": "Monocle",
+      "slot": "glasses",
+      "styles": ["fancy"],
+      "dye": "gold"
+    },
+    {
+      "id": "goggles",
+      "name": "Goggles",
+      "slot": "glasses",
+      "styles": ["sporty", "sunny"],
+      "dye": "teal"
+    },
+    {
+      "id": "eyePatch",
+      "name": "Eye patch",
+      "slot": "glasses",
+      "styles": ["spooky", "silly"],
+      "dye": "lint"
+    },
+    {
+      "id": "visor",
+      "name": "Visor",
+      "slot": "glasses",
+      "styles": ["starry", "sporty"],
+      "dye": "teal"
+    },
+    {
+      "id": "scarf",
+      "name": "Scarf",
+      "slot": "neck",
+      "styles": ["cozy"],
+      "dye": "coral"
+    },
+    {
+      "id": "bowTie",
+      "name": "Bow tie",
+      "slot": "neck",
+      "styles": ["fancy", "silly"],
+      "dye": "coral"
+    },
+    {
+      "id": "pearls",
+      "name": "Pearls",
+      "slot": "neck",
+      "styles": ["fancy"],
+      "dye": "cotton"
+    },
+    {
+      "id": "garland",
+      "name": "Flower garland",
+      "slot": "neck",
+      "styles": ["sunny", "garden"],
+      "dye": "pink"
+    },
+    {
+      "id": "bandana",
+      "name": "Bandana",
+      "slot": "neck",
+      "styles": ["sporty"],
+      "dye": "blue"
+    },
+    {
+      "id": "medal",
+      "name": "Medal",
+      "slot": "neck",
+      "styles": ["sporty"],
+      "dye": "blue"
+    },
+    {
+      "id": "cape",
+      "name": "Cape",
+      "slot": "neck",
+      "styles": ["spooky", "starry"],
+      "dye": "violet"
+    },
+    {
+      "id": "ruff",
+      "name": "Ruff",
+      "slot": "neck",
+      "styles": ["silly", "fancy"],
+      "dye": "coral"
+    },
+    {
+      "id": "starChain",
+      "name": "Star necklace",
+      "slot": "neck",
+      "styles": ["starry"],
+      "dye": "gold"
+    },
+    {
+      "id": "cheeks",
+      "name": "Rosy cheeks",
+      "slot": "face",
+      "styles": ["cozy", "garden"],
+      "dye": "pink"
+    },
+    {
+      "id": "freckles",
+      "name": "Freckles",
+      "slot": "face",
+      "styles": ["sunny", "garden"],
+      "dye": "cocoa"
+    },
+    {
+      "id": "lashes",
+      "name": "Lashes",
+      "slot": "face",
+      "styles": ["fancy"],
+      "dye": "lint"
+    },
+    {
+      "id": "mustache",
+      "name": "Mustache",
+      "slot": "face",
+      "styles": ["fancy", "silly"],
+      "dye": "cocoa"
+    },
+    {
+      "id": "starPaint",
+      "name": "Star paint",
+      "slot": "face",
+      "styles": ["starry", "sporty"],
+      "dye": "gold"
+    },
+    {
+      "id": "fangs",
+      "name": "Fangs",
+      "slot": "face",
+      "styles": ["spooky"],
+      "dye": "cotton"
+    },
+    {
+      "id": "brows",
+      "name": "Big brows",
+      "slot": "face",
+      "styles": ["silly"],
+      "dye": "cocoa"
+    },
+    {
+      "id": "daisy",
+      "name": "Daisy",
+      "slot": "clingers",
+      "styles": ["garden", "sunny"],
+      "dye": "cotton"
+    },
+    {
+      "id": "leaf",
+      "name": "Leaf",
+      "slot": "clingers",
+      "styles": ["garden"],
+      "dye": "green"
+    },
+    {
+      "id": "ladybug",
+      "name": "Ladybug",
+      "slot": "clingers",
+      "styles": ["garden"],
+      "dye": "coral"
+    },
+    {
+      "id": "star",
+      "name": "Star",
+      "slot": "clingers",
+      "styles": ["starry"],
+      "dye": "gold"
+    },
+    {
+      "id": "moon",
+      "name": "Moon",
+      "slot": "clingers",
+      "styles": ["starry", "spooky"],
+      "dye": "gold"
+    },
+    {
+      "id": "bow",
+      "name": "Bow",
+      "slot": "clingers",
+      "styles": ["fancy", "silly"],
+      "dye": "pink"
+    },
+    {
+      "id": "button",
+      "name": "Button",
+      "slot": "clingers",
+      "styles": ["cozy"],
+      "dye": "blue"
+    },
+    {
+      "id": "shell",
+      "name": "Shell",
+      "slot": "clingers",
+      "styles": ["sunny"],
+      "dye": "pink"
+    },
+    {
+      "id": "bolt",
+      "name": "Lightning bolt",
+      "slot": "clingers",
+      "styles": ["sporty", "starry"],
+      "dye": "gold"
+    },
+    {
+      "id": "burr",
+      "name": "Burr",
+      "slot": "clingers",
+      "styles": ["spooky", "garden"],
+      "dye": "cocoa"
+    },
+    {
+      "id": "spider",
+      "name": "Spider",
+      "slot": "clingers",
+      "styles": ["spooky"],
+      "dye": "lint"
+    },
+    {
+      "id": "pompom",
+      "name": "Pom-pom",
+      "slot": "clingers",
+      "styles": ["silly", "cozy"],
+      "dye": "teal"
+    },
+    {
+      "id": "heart",
+      "name": "Heart",
+      "slot": "clingers",
+      "styles": ["cozy", "fancy"],
+      "dye": "coral"
+    },
+    {
+      "id": "feather",
+      "name": "Feather",
+      "slot": "clingers",
+      "styles": ["fancy", "silly"],
+      "dye": "teal"
+    },
+    {
+      "id": "snowflake",
+      "name": "Snowflake",
+      "slot": "clingers",
+      "styles": ["cozy"],
+      "dye": "cotton"
+    },
+    {
+      "id": "cushion",
+      "name": "Cushion",
+      "slot": "seat",
+      "styles": ["cozy"],
+      "dye": "coral"
+    },
+    {
+      "id": "stool",
+      "name": "Velvet stool",
+      "slot": "seat",
+      "styles": ["fancy"],
+      "dye": "violet"
+    },
+    {
+      "id": "skateboard",
+      "name": "Skateboard",
+      "slot": "seat",
+      "styles": ["sporty"],
+      "dye": "teal"
+    },
+    {
+      "id": "cloud",
+      "name": "Cloud",
+      "slot": "seat",
+      "styles": ["starry"],
+      "dye": "cotton"
+    },
+    {
+      "id": "flowerpot",
+      "name": "Flowerpot",
+      "slot": "seat",
+      "styles": ["garden"],
+      "dye": "orange"
+    },
+    {
+      "id": "swimRing",
+      "name": "Swim ring",
+      "slot": "seat",
+      "styles": ["sunny"],
+      "dye": "coral"
+    },
+    {
+      "id": "cauldron",
+      "name": "Cauldron",
+      "slot": "seat",
+      "styles": ["spooky"],
+      "dye": "lime"
+    },
+    {
+      "id": "giftBox",
+      "name": "Gift box",
+      "slot": "seat",
+      "styles": ["silly"],
+      "dye": "pink"
+    }
+  ],
+  "decorWords": {
+    "loomRoom": "The loom room: woven walls, floorboards, arched window, tapestry, striped runner, loom, yarn basket.",
+    "bedroom": "The bedroom: starry walls, carpet, moon window, yarn shelf, star mobile, round rug, bed.",
+    "bath": "The bath: tiled walls, checkered floor, round window, mirror, shaggy rug, bathtub, cactus.",
+    "guestRoom": "The guest room: painted walls, floorboards.",
+    "parlor": "The parlor: striped walls, floorboards, curtains, portrait, hanging lamp, braided rug, sofa, floor lamp.",
+    "kitchen": "The kitchen: tiled walls, checkered floor, window box, clock, hanging plant, stove, potted plant."
+  },
+  "newHouse": {
+    "loomRoom": {
+      "walls": {
+        "id": "woven"
+      },
+      "floor": {
+        "id": "boards"
+      },
+      "rug": {
+        "id": "runner",
+        "dye": "coral"
+      },
+      "window": {
+        "id": "archedWindow",
+        "dye": "gold"
+      },
+      "hanging": {
+        "id": "tapestry"
+      },
+      "big": {
+        "id": "loom"
+      },
+      "corner": {
+        "id": "yarnBasket"
+      }
+    },
+    "bedroom": {
+      "walls": {
+        "id": "starsWall"
+      },
+      "floor": {
+        "id": "carpet",
+        "dye": "blue"
+      },
+      "rug": {
+        "id": "roundRug",
+        "dye": "gold"
+      },
+      "window": {
+        "id": "moonWindow"
+      },
+      "hanging": {
+        "id": "yarnShelf"
+      },
+      "big": {
+        "id": "bed"
+      },
+      "above": {
+        "id": "starMobile"
+      }
+    },
+    "bath": {
+      "walls": {
+        "id": "tilesWall",
+        "dye": "teal"
+      },
+      "floor": {
+        "id": "checkers"
+      },
+      "rug": {
+        "id": "shag"
+      },
+      "window": {
+        "id": "roundWindow"
+      },
+      "hanging": {
+        "id": "mirror"
+      },
+      "big": {
+        "id": "tub"
+      },
+      "corner": {
+        "id": "cactus"
+      }
+    },
+    "guestRoom": {
+      "walls": {
+        "id": "paint"
+      },
+      "floor": {
+        "id": "boards"
+      }
+    },
+    "parlor": {
+      "walls": {
+        "id": "stripes"
+      },
+      "floor": {
+        "id": "boards"
+      },
+      "rug": {
+        "id": "braided",
+        "dye": "coral"
+      },
+      "window": {
+        "id": "squareWindow"
+      },
+      "hanging": {
+        "id": "portrait"
+      },
+      "big": {
+        "id": "sofa"
+      },
+      "corner": {
+        "id": "floorLamp"
+      },
+      "above": {
+        "id": "pendant"
+      }
+    },
+    "kitchen": {
+      "walls": {
+        "id": "tilesWall",
+        "dye": "cotton"
+      },
+      "floor": {
+        "id": "checkers",
+        "dye": "coral"
+      },
+      "window": {
+        "id": "windowBox"
+      },
+      "hanging": {
+        "id": "clock"
+      },
+      "big": {
+        "id": "stove"
+      },
+      "corner": {
+        "id": "plant"
+      },
+      "above": {
+        "id": "hangingPlant"
+      }
+    }
+  },
+  "clingSpots": [
+    {
+      "at": -62,
+      "out": 0.98,
+      "turn": -14
+    },
+    {
+      "at": 64,
+      "out": 0.96,
+      "turn": 12
+    },
+    {
+      "at": -108,
+      "out": 0.92,
+      "turn": 8
+    },
+    {
+      "at": 112,
+      "out": 0.9,
+      "turn": -10
+    },
+    {
+      "at": -30,
+      "out": 1.04,
+      "turn": -6
+    },
+    {
+      "at": 34,
+      "out": 1.04,
+      "turn": 9
+    },
+    {
+      "at": -146,
+      "out": 0.9,
+      "turn": 16
+    },
+    {
+      "at": 150,
+      "out": 0.9,
+      "turn": -18
+    }
+  ],
+  "bare": {
+    "cut": "round",
+    "dye": "blue",
+    "pattern": "plain",
+    "charge": 1,
+    "clingers": [],
+    "backdrop": "plain"
+  },
+  "guests": [
+    [1, "first-guest"],
+    [2, "tea-for-two"],
+    [3, "team-colors"],
+    [4, "stargazer"],
+    [5, "a-fright-night"],
+    [6, "the-grand-tour"]
+  ],
+  "guestGifts": [
+    "flowerRug",
+    "rockingHorse",
+    "goal",
+    "telescope",
+    "wardrobe",
+    "chandelier"
+  ],
+  "requests": [
+    [1, "opening-day", "first-customer"],
+    [2, "opening-day", "beach-day"],
+    [3, "opening-day", "game-day"],
+    [4, "opening-day", "stuck-on-you"],
+    [5, "opening-day", "birthday"],
+    [6, "opening-day", "no-hats-thanks"],
+    [7, "opening-day", "going-gold"],
+    [8, "opening-day", "new-look"],
+    [9, "opening-day", "garden-party"],
+    [10, "static", "fluff-me-up"],
+    [11, "static", "bad-fur-day"],
+    [12, "static", "mad-scientist"],
+    [13, "static", "earning-my-stripes"],
+    [14, "static", "matching-set"],
+    [15, "static", "anything-but-pink"],
+    [16, "static", "keep-it-simple"],
+    [17, "static", "more-is-more"],
+    [18, "static", "thunderstorm"],
+    [19, "picky-customers", "nothing-silly"],
+    [20, "picky-customers", "my-lucky-hat"],
+    [21, "picky-customers", "guess-what-i-like"],
+    [22, "picky-customers", "sensitive"],
+    [23, "picky-customers", "spooky-but-cute"],
+    [24, "picky-customers", "dont-touch-the-fur"],
+    [25, "picky-customers", "two-secrets"],
+    [26, "picky-customers", "the-critic"],
+    [27, "picky-customers", "midnight-snack"],
+    [28, "the-fuzz-ball", "like-my-cousin"],
+    [29, "the-fuzz-ball", "opposites"],
+    [30, "the-fuzz-ball", "only-stars"],
+    [31, "the-fuzz-ball", "one-of-everything"],
+    [32, "the-fuzz-ball", "wallflower"],
+    [33, "the-fuzz-ball", "stage-fright"],
+    [34, "the-fuzz-ball", "monster-mash"],
+    [35, "the-fuzz-ball", "witchs-brew"],
+    [36, "the-fuzz-ball", "the-fuzz-ball"]
+  ],
+  "requestGifts": [
+    "monocle",
+    "swimRing",
+    "medal",
+    "burr",
+    "propeller",
+    "ruff",
+    "starChain",
+    "cut:mohawk",
+    "sprout",
+    "cut:shaggy",
+    "beret",
+    "bolt",
+    "pattern:patch",
+    "pattern:dipped",
+    "starPaint",
+    "stool",
+    "brows",
+    "cloud",
+    "topHat",
+    "cut:bunches",
+    "nightcap",
+    "snowflake",
+    "fangs",
+    "cut:swirl",
+    "moon",
+    "backdrop:stage",
+    "backdrop:moonlit",
+    "backdrop:space",
+    "eyePatch",
+    "visor",
+    "antennae",
+    "pumpkin",
+    "cape",
+    "spider",
+    "cauldron",
+    "cut:star"
+  ],
+  "setDigests": {
+    "set-1-opening-day": "db4c3f5d6d8d59084184d4088a37337afacbb75b56395c06053c8f317bc0b017",
+    "set-2-static": "c6434f9a915bffd775bcc95da616aa9f1860aeb345c485a6c353da5e7a84b335",
+    "set-3-picky-customers": "22ded601b65d0080830a07600ad863ce7924fc38a2c6ffe04efc043ded3d1ad4",
+    "set-4-the-fuzz-ball": "d7edf4a5d1f08783725f5225745d5dfe2b231fb104c6b5bb41c0229ec2966c1b"
+  },
+  "guestsDigest": "56eee084c7ad50afda1dc8ec92c05f0ff6f75085f74ddd5eef82beec39c6657e",
+  "lianaSays": {
+    "hello": "Hi, I'm Liana. Welcome to my house!",
+    "rooms": "Tap any room to go in.",
+    "woven": "New off my loom: flower rug. Try it!",
+    "waiting": "Someone's at the front door.",
+    "seen": "Everyone has a star. Can you grant every wish?",
+    "all": "Every wish granted! The house is yours."
+  },
+  "requestSetsDigest": "5c4b122f7073c4e0dfeb356c6050c0c07a5ca1e05e1e92304a7e53712449f9b6"
+}

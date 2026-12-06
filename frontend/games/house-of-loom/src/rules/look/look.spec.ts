@@ -1,37 +1,16 @@
-import { designPart } from "../../testing/design_files";
+import catalogs from "../../testing/fixtures/catalogs.json";
 import { ROOM_IDS } from "../catalog/rooms";
 import { BARE, CLING_SPOTS, isClung, roomOf, roomSetting } from "./look";
 
 describe("CLING_SPOTS", () => {
-  it("lists the design's 8 places a clinger sticks, in the order they fill", () => {
-    const design = designPart("art/look.mjs", "export const CLING_SPOTS", "];");
-
-    expect(CLING_SPOTS).toEqual(
-      [
-        ...design.matchAll(
-          /\{ at: (-?[\d.]+), out: ([\d.]+), turn: (-?[\d.]+) \}/g,
-        ),
-      ].map(([, at, out, turn]) => ({
-        at: Number(at),
-        out: Number(out),
-        turn: Number(turn),
-      })),
-    );
+  it("lists the 8 places a clinger sticks, in the order they fill", () => {
+    expect(CLING_SPOTS).toEqual(catalogs.clingSpots);
   });
 });
 
 describe("BARE", () => {
-  it("is the design's plain fuzzball", () => {
-    const design = designPart("art/look.mjs", "export const BARE", "});");
-
-    expect(BARE).toEqual({
-      cut: /cut: "(\w+)"/.exec(design)?.[1],
-      dye: /dye: "(\w+)"/.exec(design)?.[1],
-      pattern: /pattern: "(\w+)"/.exec(design)?.[1],
-      charge: Number(/charge: (\d+)/.exec(design)?.[1]),
-      clingers: [],
-      backdrop: /backdrop: "(\w+)"/.exec(design)?.[1],
-    });
+  it("is the pinned plain fuzzball", () => {
+    expect(BARE).toEqual(catalogs.bare);
   });
 });
 

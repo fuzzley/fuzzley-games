@@ -1,13 +1,8 @@
-import { isRecord } from "@fz/core/json";
-import { designCall, designSeeded } from "../../testing/design_files";
+import { createXorshift } from "@fz/core/random";
+import { canonicalDigest } from "../../testing/digest";
+import surprise from "../../testing/fixtures/surprise.json";
 import { decorOf } from "../../testing/rooms";
-import { DYE_IDS } from "../catalog/dyes";
-import {
-  ROOM_THINGS,
-  ROOM_THING_IDS,
-  type RoomThingId,
-} from "../catalog/room_things";
-import { SPOT_IDS } from "../catalog/spots";
+import { ROOM_THING_IDS, type RoomThingId } from "../catalog/room_things";
 import { START } from "../catalog/start";
 import { surpriseRoom } from "./surprise";
 
@@ -28,59 +23,56 @@ const FEW: ReadonlySet<RoomThingId> = new Set([
   "cactus",
 ]);
 
+/** The 100 deterministic seeds rolled in the pinned surprise-room fixtures. */
+const SEEDS = Array.from({ length: 100 }, (_, at) => 7919 * at + 13);
+
 /** Returns a random that always gives the same number. */
 function always(number: number): () => number {
   return () => number;
 }
 
-/** Returns a room the design's Surprise me rolls from what is owned, each thing written as the game writes it: a dye that is its own left out. */
-async function designRoll(
-  owned: ReadonlySet<RoomThingId>,
-  seed: number,
-): Promise<Readonly<Record<string, unknown>>> {
-  const random = await designSeeded(seed);
-  const rolled = await designCall(
-    "sketch/house.mjs",
-    "randomDecor",
-    owned,
-    random,
-    DYE_IDS,
-  );
-  const spots = isRecord(rolled) ? rolled : {};
-  return Object.fromEntries(
-    SPOT_IDS.flatMap((spot) => {
-      const placed = spots[spot];
-      if (!isRecord(placed)) return [];
-      const id = ROOM_THING_IDS.find((each) => each === placed["id"]);
-      if (id === undefined) return [[spot, placed]];
-      const own = placed["dye"] === ROOM_THINGS[id].dye;
-      return [[spot, own ? { id } : placed]];
-    }),
-  );
-}
-
 describe("surpriseRoom", () => {
+  it("rolls the first 3 rooms from every room thing as pinned", () => {
+    const rolled = SEEDS.slice(0, 3).map(
+      (seed) =>
+        surpriseRoom(LIT, new Set(ROOM_THING_IDS), createXorshift(seed)).decor,
+    );
+
+    expect(rolled).toStrictEqual(surprise.room.sampleAll);
+  });
+
+  it("rolls the first 3 rooms from the starting room things as pinned", () => {
+    const rolled = SEEDS.slice(0, 3).map(
+      (seed) =>
+        surpriseRoom(LIT, new Set(START.roomThings), createXorshift(seed))
+          .decor,
+    );
+
+    expect(rolled).toStrictEqual(surprise.room.sampleStart);
+  });
+
   it.each([
-    ["every room thing", new Set(ROOM_THING_IDS)],
-    ["the room things a game starts with", new Set(START.roomThings)],
+    ["every room thing", new Set(ROOM_THING_IDS), surprise.room.all100],
+    [
+      "the room things a game starts with",
+      new Set(START.roomThings),
+      surprise.room.start100,
+    ],
     [
       "the room things a game starts with, owned in another order",
       new Set([...START.roomThings].reverse()),
+      surprise.room.start100,
     ],
   ])(
-    "rolls each room as the design's Surprise me does, draw for draw, from %s",
-    async (_, owned) => {
-      const seeds = Array.from({ length: 100 }, (__, at) => 7919 * at + 13);
-      const design = await Promise.all(
-        seeds.map((seed) => designRoll(owned, seed)),
-      );
-      const randoms = await Promise.all(seeds.map(designSeeded));
-
-      const rolled = randoms.map(
-        (random) => surpriseRoom(LIT, owned, random).decor,
+    "rolls 100 seeded rooms to their pinned digest from %s",
+    (_, owned, pinned) => {
+      const rolled = SEEDS.map(
+        (seed) => surpriseRoom(LIT, owned, createXorshift(seed)).decor,
       );
 
-      expect(rolled).toStrictEqual(design);
+      expect({ count: rolled.length, sha256: canonicalDigest(rolled) }).toEqual(
+        pinned,
+      );
     },
   );
 

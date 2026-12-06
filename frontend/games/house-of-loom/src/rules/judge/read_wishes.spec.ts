@@ -1,5 +1,8 @@
-import { isRecord, listOf } from "@fz/core/json";
-import { designVisits } from "../../testing/design_files";
+import guests from "../visits/guests.json";
+import set1 from "../visits/set-1-opening-day.json";
+import set2 from "../visits/set-2-static.json";
+import set3 from "../visits/set-3-picky-customers.json";
+import set4 from "../visits/set-4-the-fuzz-ball.json";
 import {
   isLookWish,
   isRoomWish,
@@ -7,24 +10,18 @@ import {
   readVisitWishes,
 } from "./read_wishes";
 
-/** Returns what each wish of every visit of a list in the design's files asks, in order, each as the file writes it. */
-function designWishes(list: "requests" | "guests"): readonly unknown[] {
-  return designVisits(list).flatMap(
-    (visit) =>
-      listOf(visit["wishes"], (wish) =>
-        isRecord(wish) ? wish["wish"] : null,
-      ) ?? [],
-  );
-}
+/** What every wish of the 4 request sets asks. */
+const REQUEST_WISHES: readonly unknown[] = [set1, set2, set3, set4].flatMap(
+  (set) => set.requests.flatMap((request) => request.wishes.map((w) => w.wish)),
+);
 
-/** What every wish of the design's requests asks. */
-const REQUEST_WISHES = designWishes("requests");
-
-/** What every wish of the design's guests asks. */
-const GUEST_WISHES = designWishes("guests");
+/** What every wish of the guests asks. */
+const GUEST_WISHES: readonly unknown[] = guests.guests.flatMap((guest) =>
+  guest.wishes.map((w) => w.wish),
+);
 
 describe("isLookWish", () => {
-  it("reads all 108 wishes of the design's requests", () => {
+  it("reads all 108 wishes of the request sets", () => {
     const unread = REQUEST_WISHES.filter((wish) => !isLookWish(wish));
 
     expect([REQUEST_WISHES.length, unread]).toEqual([108, []]);
@@ -64,7 +61,7 @@ describe("isLookWish", () => {
 });
 
 describe("isRoomWish", () => {
-  it("reads all 18 wishes of the design's guests", () => {
+  it("reads all 18 wishes of the guests", () => {
     const unread = GUEST_WISHES.filter((wish) => !isRoomWish(wish));
 
     expect([GUEST_WISHES.length, unread]).toEqual([18, []]);

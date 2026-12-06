@@ -1,22 +1,15 @@
-import { designPart } from "../../testing/design_files";
+import catalogs from "../../testing/fixtures/catalogs.json";
 import { STYLE_IDS, STYLE_NAMES, isStyleId, styleWords } from "./styles";
 
-/** The design's styles, each its id and its name, in its order. */
-const DESIGN_STYLES = [
-  ...designPart("art/wardrobe.mjs", "export const STYLES", "});").matchAll(
-    /(\w+): \{ name: "([^"]+)"/g,
-  ),
-].map(([, id, name]) => [id, name]);
-
 describe("STYLE_IDS", () => {
-  it("lists the design's 8 styles, in its order", () => {
-    expect(STYLE_IDS).toEqual(DESIGN_STYLES.map(([id]) => id));
+  it("lists the 8 styles, in order", () => {
+    expect(STYLE_IDS).toEqual(catalogs.styles.map(([id]) => id));
   });
 });
 
 describe("STYLE_NAMES", () => {
-  it("names each style as the design does", () => {
-    expect(Object.entries(STYLE_NAMES)).toEqual(DESIGN_STYLES);
+  it("names each style as pinned", () => {
+    expect(Object.entries(STYLE_NAMES)).toEqual(catalogs.styles);
   });
 });
 

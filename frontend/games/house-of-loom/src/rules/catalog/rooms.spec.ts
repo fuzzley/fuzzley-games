@@ -1,5 +1,4 @@
-import { isListOf, isRecord } from "@fz/core/json";
-import { designExport, designPart } from "../../testing/design_files";
+import catalogs from "../../testing/fixtures/catalogs.json";
 import type { Decor } from "../house/decor";
 import { ROOMS, ROOM_IDS, isRoomId } from "./rooms";
 import { ROOM_THINGS } from "./room_things";
@@ -14,23 +13,14 @@ function misplacedIn(decor: Decor): readonly SpotId[] {
 }
 
 describe("ROOM_IDS", () => {
-  it("lists the design's 6 rooms, in its order", () => {
-    const rooms = designPart("art/room.mjs", "export const ROOMS", "];");
-
-    expect(ROOM_IDS).toEqual(
-      [...rooms.matchAll(/^ {4}id: "(\w+)"/gm)].map(([, id]) => id),
-    );
+  it("lists the 6 rooms, in order", () => {
+    expect(ROOM_IDS).toEqual(catalogs.rooms.map(({ id }) => id));
   });
 });
 
 describe("ROOMS", () => {
-  it("lists each room as the design does: its name, its line and how a game finds it decorated", async () => {
-    const rooms = await designExport("art/room.mjs", "ROOMS");
-    const design = isListOf(rooms, isRecord)
-      ? rooms.map(({ id, name, line, decor }) => ({ id, name, line, decor }))
-      : [];
-
-    expect(ROOM_IDS.map((id) => ROOMS[id])).toStrictEqual(design);
+  it("lists each room with its pinned name, line, and starting decor", () => {
+    expect(ROOM_IDS.map((id) => ROOMS[id])).toStrictEqual(catalogs.rooms);
   });
 
   it.each(ROOM_IDS)("puts each of the %s's things in its own spot", (id) => {

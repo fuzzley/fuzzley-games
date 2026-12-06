@@ -1,4 +1,5 @@
-import { designJson } from "../../testing/design_files";
+import { canonicalDigest } from "../../testing/digest";
+import catalogs from "../../testing/fixtures/catalogs.json";
 import guests from "./guests.json";
 import set1 from "./set-1-opening-day.json";
 import set2 from "./set-2-static.json";
@@ -6,7 +7,7 @@ import set3 from "./set-3-picky-customers.json";
 import set4 from "./set-4-the-fuzz-ball.json";
 import { guestListOf, requestSetOf } from "./visit_files";
 
-/** Each set's file as the game keeps it, by the name of the design's file it copies. */
+/** Each set's file as the game keeps it, by its file name. */
 const SETS = [
   ["set-1-opening-day", set1],
   ["set-2-static", set2],
@@ -91,14 +92,17 @@ function guestsWith(guest: unknown): Readonly<Record<string, unknown>> {
 }
 
 describe("the sets' files", () => {
-  it.each(SETS)("keep %s as the design's file has it", (name, file) => {
-    expect(file).toEqual(designJson(`requests/${name}.json`));
-  });
+  it.each(SETS)(
+    "keep %s matching its pinned canonical digest",
+    (name, file) => {
+      expect(canonicalDigest([file])).toBe(catalogs.setDigests[name]);
+    },
+  );
 });
 
 describe("guests.json", () => {
-  it("is the design's requests/guests.json, as it is", () => {
-    expect(guests).toEqual(designJson("requests/guests.json"));
+  it("matches its pinned canonical digest", () => {
+    expect(canonicalDigest([guests])).toBe(catalogs.guestsDigest);
   });
 });
 

@@ -1,37 +1,15 @@
-import { isRecord } from "@fz/core/json";
-import { designExport, designPart, idsIn } from "../../testing/design_files";
+import catalogs from "../../testing/fixtures/catalogs.json";
 import { BACKDROPS, BACKDROP_IDS, isBackdropId } from "./backdrops";
 
-/** Returns the backdrops the design's art/backdrops.mjs lists, in its order, each with its id, its name and its styles. */
-async function designBackdrops(): Promise<readonly unknown[]> {
-  const backdrops = await designExport("art/backdrops.mjs", "BACKDROPS");
-  if (!isRecord(backdrops)) return [];
-  return Object.values(backdrops).map((backdrop) =>
-    isRecord(backdrop)
-      ? {
-          id: backdrop["id"],
-          name: backdrop["name"],
-          styles: backdrop["styles"],
-        }
-      : backdrop,
-  );
-}
-
 describe("BACKDROP_IDS", () => {
-  it("lists the design's 9 backdrops, in a shelf's order", () => {
-    expect(BACKDROP_IDS).toEqual(
-      idsIn(
-        designPart("art/backdrops.mjs", "const LIST", "export const BACKDROPS"),
-      ),
-    );
+  it("lists the 9 backdrops, in a shelf's order", () => {
+    expect(BACKDROP_IDS).toEqual(catalogs.backdrops.map(({ id }) => id));
   });
 });
 
 describe("BACKDROPS", () => {
-  it("lists each backdrop as the design does, with its name and its styles", async () => {
-    const backdrops = await designBackdrops();
-
-    expect(Object.values(BACKDROPS)).toEqual(backdrops);
+  it("lists each backdrop with its pinned name and styles", () => {
+    expect(Object.values(BACKDROPS)).toEqual(catalogs.backdrops);
   });
 });
 
