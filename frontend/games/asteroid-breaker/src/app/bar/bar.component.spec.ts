@@ -8,7 +8,7 @@ import {
   installFakeViewport,
   openBarMenu,
 } from "@fz/game-ui/testing";
-import { paintRoles } from "@fz/style/testing";
+import { paintRoles, paintRolesWhile } from "@fz/style/testing";
 import { ConfirmService } from "@fz/ui/confirm";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
@@ -17,7 +17,6 @@ import { STILL } from "../../rules/ship/ship";
 import { STATIC_STEPS } from "../../rules/tuning";
 import type { WaveEntry } from "../../rules/waves/waves";
 import { inkOf, pilotsIn, poseIn, posesIn } from "../../testing/pilots";
-import { inFieldRoles } from "../../testing/painted_roles";
 import { ROLES } from "../../testing/roles";
 import { testProviders } from "../../testing/test_providers";
 import {
@@ -124,7 +123,10 @@ function pips(): boolean[] {
 }
 
 describe("BarComponent", () => {
-  renderOnceFirst(() => inFieldRoles(renderBar), testProviders());
+  renderOnceFirst(
+    () => paintRolesWhile(FIELD_ROLES, ROLES, renderBar),
+    testProviders(),
+  );
 
   // The field's colors, as a stylesheet would give the page, which the face
   // cam draws in.

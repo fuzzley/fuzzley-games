@@ -10,8 +10,8 @@ import {
 } from "@fz/game-ui/testing";
 import { fireEvent, render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
-import { figure } from "@fz/ui/testing";
-import { warmUp } from "../../testing/warm_up";
+import { figure, renderOnceFirst } from "@fz/ui/testing";
+import { testProviders } from "../../testing/test_providers";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
 import { BarComponent } from "./bar.component";
@@ -46,13 +46,8 @@ async function renderBar(): Promise<RenderedBar> {
   };
 }
 
-// Angular compiles the bar as it first renders, which on a busy machine can
-// outlast a test's 5 s; rendered once here, it is no test's cost.
-beforeAll(async () => {
-  await warmUp(renderBar);
-}, 30_000);
-
 describe("BarComponent", () => {
+  renderOnceFirst(renderBar, testProviders());
   describe("on a roomy screen", () => {
     // A browser reads a tooltip that says what an `aria-label` says again,
     // as the description, so each round button is named by its tooltip.

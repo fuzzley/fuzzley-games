@@ -20,12 +20,12 @@ import {
   runShownScene,
 } from "@fz/phaser/testing";
 import { viewport } from "@fz/phaser/testing/pure";
-import { paintRoles } from "@fz/style/testing";
+import { paintRoles, paintRolesWhile } from "@fz/style/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import type { Shot } from "../rules/shot";
-import { PALETTES, renderPainted } from "../testing/roles";
+import { PALETTES } from "../testing/roles";
 import {
   SPEC_LEVELS,
   type SpecRound,
@@ -194,7 +194,15 @@ describe("a level played through", () => {
   // Angular compiles the app as it first renders, and the board loads its
   // scene, and Phaser with it, as the canvas first asks, either of which on
   // a busy machine can outlast a test's 5 s; done first, they are no test's.
-  renderOnceFirst(() => renderPainted(renderApp), testProviders());
+  renderOnceFirst(
+    () =>
+      paintRolesWhile(
+        FIELD_ROLES,
+        PALETTES.rolesIn("classic", FIELD_ROLES),
+        renderApp,
+      ),
+    testProviders(),
+  );
   beforeAll(async () => {
     await import("../scene/rickashay_scene");
   }, 30_000);

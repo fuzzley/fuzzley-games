@@ -4,13 +4,13 @@
 
 import type { EnvironmentProviders, Provider } from "@angular/core";
 import { FakeResizeObserver } from "@fz/phaser/testing";
+import { paintRolesWhile } from "@fz/style/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render } from "@testing-library/angular";
 import { AppComponent } from "../app/app.component";
 import { ViewKitService } from "../app/play/view_kit.service";
 import { STAGE_ROLES } from "../view/colors/palette";
 import { specProviders } from "./providers";
-import { paintRolesWhile } from "./roles_painted";
 import { MIDNIGHT_ROLES } from "./stage_roles";
 
 /**

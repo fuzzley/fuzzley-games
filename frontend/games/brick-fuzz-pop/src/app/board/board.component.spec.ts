@@ -37,7 +37,7 @@ import {
   watchResizes,
 } from "@fz/phaser/testing";
 import { viewport } from "@fz/phaser/testing/pure";
-import { paintRoles } from "@fz/style/testing";
+import { paintRoles, paintRolesWhile } from "@fz/style/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { renderOnceFirst } from "@fz/ui/testing";
 import {
@@ -65,7 +65,6 @@ import {
   release,
   scriptedRounds,
 } from "../../testing/play";
-import { withFieldPainted } from "../../testing/painted_field";
 import { specProviders } from "../../testing/providers";
 import { PALETTES } from "../../testing/roles";
 import { FRAMES, INKS } from "../../view/art/frames";
@@ -250,7 +249,15 @@ describe("BoardComponent", () => {
     await import("../../scene/wall_scene");
   }, 30_000);
 
-  renderOnceFirst(withFieldPainted(renderBoard), specProviders());
+  renderOnceFirst(
+    () =>
+      paintRolesWhile(
+        FIELD_ROLES,
+        PALETTES.rolesIn("classic", FIELD_ROLES),
+        renderBoard,
+      ),
+    specProviders(),
+  );
 
   beforeEach(() => {
     paintRoles(FIELD_ROLES, PALETTES.rolesIn("classic", FIELD_ROLES));

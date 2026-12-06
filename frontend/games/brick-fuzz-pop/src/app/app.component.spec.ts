@@ -11,7 +11,7 @@ import {
   installFakeViewport,
 } from "@fz/game-ui/testing";
 import { collectErrors, provideFakePhaserCanvas } from "@fz/phaser/testing";
-import { paintRoles } from "@fz/style/testing";
+import { paintRoles, paintRolesWhile } from "@fz/style/testing";
 import { recordOf } from "@fz/core/records";
 import { AnnouncerService } from "@fz/ui/announcer";
 import {
@@ -42,7 +42,6 @@ import {
   scriptedRounds,
 } from "../testing/play";
 import { filesCertifying } from "../testing/certificates";
-import { withFieldPainted } from "../testing/painted_field";
 import { specProviders } from "../testing/providers";
 import { PALETTES } from "../testing/roles";
 import { AppComponent, HELP_FAILED_WORDS } from "./app.component";
@@ -198,7 +197,15 @@ function barButton(name: string): HTMLElement {
 }
 
 describe("AppComponent", () => {
-  renderOnceFirst(withFieldPainted(renderApp), specProviders());
+  renderOnceFirst(
+    () =>
+      paintRolesWhile(
+        FIELD_ROLES,
+        PALETTES.rolesIn("classic", FIELD_ROLES),
+        renderApp,
+      ),
+    specProviders(),
+  );
 
   beforeEach(() => {
     // The board draws its field in the palette's inks, which jsdom has no

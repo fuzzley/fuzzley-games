@@ -16,11 +16,12 @@ import {
 } from "@fz/phaser/testing";
 import { paintRoles } from "@fz/style/testing";
 import { CAPTURE_SKIP } from "@fz/ui/capture";
+import { renderOnceFirst } from "@fz/ui/testing";
 import { fireEvent, render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { stepMs } from "../../rules/speed";
 import { playToTheEnd, provideFixedSeed } from "../../testing/play";
-import { warmUp } from "../../testing/warm_up";
+import { testProviders } from "../../testing/test_providers";
 import { GameService } from "../play/game.service";
 import { BoardComponent } from "./board.component";
 import { BOARD_ROLES } from "./board_roles";
@@ -67,13 +68,8 @@ async function renderBoard(
   };
 }
 
-// Angular compiles the board as it first renders, which on a busy machine can
-// outlast a test's 5 s; rendered once here, it is no test's cost.
-beforeAll(async () => {
-  await warmUp(renderBoard);
-}, 30_000);
-
 describe("BoardComponent", () => {
+  renderOnceFirst(renderBoard, testProviders());
   describe("the board", () => {
     it("is named for its size, and described by its keys", async () => {
       await renderBoard();

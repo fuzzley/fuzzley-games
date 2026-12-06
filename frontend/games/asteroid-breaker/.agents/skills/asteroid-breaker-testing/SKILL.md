@@ -216,8 +216,8 @@ Run these from `frontend/games/asteroid-breaker/`.
   first,** with `@fz/ui/testing`'s `renderOnceFirst()`, given
   `testProviders()` (`src/testing/test_providers.ts`), what the test setup
   hands each test. A render there that needs the field's colors runs in
-  `inFieldRoles()` (`src/testing/painted_roles.ts`), since `paintRoles()` throws
-  before a test.
+  `@fz/style/testing`'s `paintRolesWhile(FIELD_ROLES, ROLES, …)`, since
+  `paintRoles()` throws before a test.
 - **A component that shows the board runs it on
   `provideFakePhaserCanvas()`,** as `phaser-core` says. The board's spec
   also runs the scene its canvas was shown, through `runShownScene()`. A

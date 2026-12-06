@@ -22,13 +22,13 @@ import {
   watchResizes,
 } from "@fz/phaser/testing";
 import { viewport } from "@fz/phaser/testing/pure";
-import { paintRoles } from "@fz/style/testing";
+import { paintRoles, paintRolesWhile } from "@fz/style/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { figure, renderOnceFirst } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { JUMP_WORDS, describeAim, rowsWaiting } from "../../rules/run/describe";
-import { PALETTES, renderPainted } from "../../testing/roles";
+import { PALETTES } from "../../testing/roles";
 import {
   STILL,
   playUntilCard,
@@ -165,7 +165,15 @@ describe("BoardComponent", () => {
   // Angular compiles the board as it first renders, and the board loads its
   // scene, and Phaser with it, as the canvas first asks, either of which on
   // a busy machine can outlast a test's 5 s; done first, they are no test's.
-  renderOnceFirst(() => renderPainted(renderBoard), testProviders());
+  renderOnceFirst(
+    () =>
+      paintRolesWhile(
+        FIELD_ROLES,
+        PALETTES.rolesIn("classic", FIELD_ROLES),
+        renderBoard,
+      ),
+    testProviders(),
+  );
   beforeAll(async () => {
     await import("../../scene/rickashay_scene");
   }, 30_000);

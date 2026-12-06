@@ -10,10 +10,11 @@ import { userEvent } from "@testing-library/user-event";
 import {
   MemoryStorage,
   provideMemoryStorage,
+  renderOnceFirst,
   setPageVisibility,
 } from "@fz/ui/testing";
 import { playToTheEnd, provideFixedSeed } from "../testing/play";
-import { warmUp } from "../testing/warm_up";
+import { testProviders } from "../testing/test_providers";
 import { AppComponent } from "./app.component";
 import { provideSnakeBugReports } from "./bug_report/snake_bug_reports";
 import { GameService } from "./play/game.service";
@@ -62,13 +63,8 @@ function wantArrows(arrows: Arrows): void {
   );
 }
 
-// Angular compiles the game as it first renders, which on a busy machine can
-// outlast a test's 5 s; rendered once here, it is no test's cost.
-beforeAll(async () => {
-  await warmUp(renderApp);
-}, 30_000);
-
 describe("AppComponent", () => {
+  renderOnceFirst(renderApp, testProviders());
   /** Makes the window a phone's, pointed at with a finger. */
   function onTouchScreen(): void {
     installFakeViewport(390, 844).setCoarsePointer(true);

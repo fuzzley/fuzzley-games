@@ -4,7 +4,7 @@ import { packState } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
 import { REPORT_WAIT, installCompressionStreams } from "@fz/game-ui/testing";
 import { collectErrors, provideFakePhaserCanvas } from "@fz/phaser/testing";
-import { paintRoles } from "@fz/style/testing";
+import { paintRoles, paintRolesWhile } from "@fz/style/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import {
   type HeldLoad,
@@ -16,7 +16,7 @@ import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { KIND_IDS } from "../rules/catalog/kinds";
 import type { Pictures } from "../scene/pictures";
-import { PALETTES, renderPainted } from "../testing/roles";
+import { PALETTES } from "../testing/roles";
 import {
   type SpecRound,
   playUntilCard,
@@ -138,7 +138,15 @@ function playToEnd({ game, detectChanges }: RenderedApp): void {
 describe("AppComponent", () => {
   // Angular compiles the game's shell as it first renders, which on a busy
   // machine can outlast a test's 5 s; rendered once first, it is no test's.
-  renderOnceFirst(() => renderPainted(renderApp), testProviders());
+  renderOnceFirst(
+    () =>
+      paintRolesWhile(
+        FIELD_ROLES,
+        PALETTES.rolesIn("classic", FIELD_ROLES),
+        renderApp,
+      ),
+    testProviders(),
+  );
 
   beforeEach(() => {
     // The board draws its field in the palette's inks, which jsdom has no

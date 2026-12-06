@@ -39,9 +39,8 @@ import {
   provideSpecWaves,
   shoot,
 } from "../testing/play";
-import { paintRoles } from "@fz/style/testing";
+import { paintRoles, paintRolesWhile } from "@fz/style/testing";
 import { FIELD_ROLES } from "./board/field_roles";
-import { inFieldRoles } from "../testing/painted_roles";
 import { ROLES } from "../testing/roles";
 import { AppComponent } from "./app.component";
 import { provideAsteroidBreakerBugReports } from "./bug_report/asteroid_breaker_bug_reports";
@@ -141,7 +140,10 @@ async function settle(): Promise<void> {
 }
 
 describe("AppComponent", () => {
-  renderOnceFirst(() => inFieldRoles(renderApp), testProviders());
+  renderOnceFirst(
+    () => paintRolesWhile(FIELD_ROLES, ROLES, renderApp),
+    testProviders(),
+  );
 
   afterEach(() => {
     vi.restoreAllMocks();
