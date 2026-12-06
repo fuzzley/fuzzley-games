@@ -8,6 +8,30 @@ import {
 } from "@fz/dev/eslint";
 import { defineConfig } from "eslint/config";
 
+const UI_PHASER_FENCE = [
+  {
+    group: [
+      "/phaser",
+      "/phaser/*",
+      "@/engine/render/phaser/*",
+      "@/engine/board/*",
+    ],
+    message:
+      "Only src/ui/app/provider/board_catalog.ts may import Phaser or engine/board; the shell loads it lazily through import() so Phaser stays out of the first download.",
+  },
+  {
+    group: [
+      "**/board_catalog",
+      "@fz/phaser/host",
+      "@fz/phaser/scene",
+      "@fz/phaser/sound",
+    ],
+    allowTypeImports: true,
+    message:
+      "Load board_catalog lazily through import() and take Phaser host/scene types only, so Phaser stays out of the shell's first download.",
+  },
+];
+
 export default defineConfig(
   typescript({
     root: import.meta.dirname,
@@ -230,7 +254,22 @@ export default defineConfig(
               message:
                 "Only src/ui/app/provider names a game. Reach it through the catalog there instead.",
             },
+            ...UI_PHASER_FENCE,
           ],
+        },
+      ],
+    },
+  },
+  {
+    // Only board_catalog.ts joins a dealt game to the Phaser board; the other
+    // provider modules stay free of Phaser so the shell's first download is too.
+    files: ["src/ui/app/provider/**/*.ts"],
+    ignores: ["src/ui/app/provider/board_catalog.ts"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          patterns: UI_PHASER_FENCE,
         },
       ],
     },

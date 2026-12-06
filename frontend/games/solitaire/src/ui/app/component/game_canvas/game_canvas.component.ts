@@ -18,7 +18,6 @@ import {
 } from "@fz/phaser/canvas";
 import type { HostOptions } from "@fz/phaser/host";
 import type { PlayableGame } from "@/engine/tableau/session/playable_game";
-import { makeBoardScene } from "../../provider/board_catalog";
 import { type GameId, boardLayoutsOf } from "../../provider/game_catalog";
 import { skeletonSlots } from "../../model/skeleton_slots";
 import { GameCatalogService } from "../../service/game_catalog.service";
@@ -57,16 +56,19 @@ export class GameCanvasComponent {
   };
 
   /**
-   * The board of the game on the table, which the canvas swaps into the one
-   * Phaser game it keeps, so every deal reuses its WebGL context.
+   * The board of the game on the table, loaded on demand so Phaser stays out
+   * of the shell's first download, and swapped into the one Phaser game the
+   * canvas keeps, so every deal reuses its WebGL context.
    */
   protected readonly board = computed<SceneSource>(() => {
     const { game } = this.catalog.session();
     const gameId = this.catalog.selectedId() as GameId;
     const presentation = this.presentation;
-    return () =>
-      ({ insets, ready }) =>
+    return async () => {
+      const { makeBoardScene } = await import("../../provider/board_catalog");
+      return ({ insets, ready }) =>
         makeBoardScene(gameId, game, { presentation, onReady: ready, insets });
+    };
   });
 
   /** Whether the current game is still building its scene. */

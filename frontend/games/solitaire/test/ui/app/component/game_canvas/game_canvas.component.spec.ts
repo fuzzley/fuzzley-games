@@ -135,6 +135,13 @@ describe("GameCanvasComponent", () => {
       });
     });
 
+    it("loads the board scene asynchronously so Phaser stays out of the first download", async () => {
+      const loading = host().latest.source();
+
+      expect(loading).toBeInstanceOf(Promise);
+      expect(typeof (await loading)).toBe("function");
+    });
+
     it("builds the board of the game on the table", async () => {
       const game = catalog.session().game;
       if (!(game instanceof KlondikeGame)) throw new Error("Not Klondike");
