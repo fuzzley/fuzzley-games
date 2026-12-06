@@ -132,8 +132,10 @@ the port's fault until the sketch is shown wrong.
    `surpriseLook()`), and either may come of what is owned (`tilesAt()`). A
    guest's are `playGuest()`'s, drawing through `surpriseRoom()`. The part
    at fault gains a case in its spec.
-3. **A drawing, a number of the feel, a moment held to the sketch, or a
-   sound's measure.** The design's stands, and the port moves to it.
+3. **A feel number, a room moment trajectory, or a sound's measure.** The
+   pinned baseline (`feel.spec.ts`, `src/testing/fixtures/room_motion.json`,
+   or `tools/sounds/measures.json`) stands, and the code moves to it unless
+   retuned deliberately.
 4. **Where the sketch is shown at fault,** or the owner changes a rule,
    change the sketch beside the port, in one commit. Run the design's
    scripts that read what changed, in the order of design.md's
@@ -150,17 +152,15 @@ the port's fault until the sketch is shown wrong.
 - **Each kind of moment is specced beside it,** in
   `src/view/moment/dressing/`, `room/` and `visits/`, and Less motion is a
   version of it (`motion: "less"`), which its spec plays too.
-- **The moments are held to the design four ways:**
-  `src/view/moment/feel.spec.ts` holds every number of `FeelTuning` to the row
-  of design.md's "The feel in numbers" that sets it (`WRITTEN`), or to the
-  sketch's `docs/archive/fuzz-dress-up/sketch/room/motion.mjs` (`FROM_FEEL`,
-  `FROM_ANSWERS`, `PLAYED`), so a number with words in neither has no place;
-  `storyboards.spec.ts` plays each storyboard's taps from
-  `docs/archive/fuzz-dress-up/mocks/stories.mjs` and reads each frame its
-  caption tells of; `room/sketch.spec.ts` calls the sketch's own motion for each
-  of a room's moments; and the measures specs (`measures.spec.ts`,
-  `room/measures.spec.ts`) hold the design's limits, among them a thing on
-  within 330 ms of its tap and no more effects at once than `POOLS` hold.
+- **The moments are held to pinned baselines four ways:**
+  `src/view/moment/feel.spec.ts` holds every number of `FeelTuning` to its
+  pinned baseline and derived invariants; `storyboards.spec.ts` plays
+  each storyboard's taps and reads each frame its caption tells of;
+  `room/sketch.spec.ts` holds every room moment's sampled trajectory and
+  flying marks to `src/testing/fixtures/room_motion.json`; and the measures
+  specs (`measures.spec.ts`, `room/measures.spec.ts`) hold the timing and
+  pool limits, among them a thing on within 330 ms of its tap and no more
+  effects at once than `POOLS` hold.
 
 ## The Art and the Sounds
 

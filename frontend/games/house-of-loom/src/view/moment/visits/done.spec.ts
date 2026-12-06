@@ -1,5 +1,4 @@
 import type { Judged } from "../../../rules/judge/judged";
-import { designPart } from "../../../testing/design_files";
 import { tapOn } from "../../../testing/taps";
 import { BEACH_DAY } from "../../../testing/visits";
 import { FEEL } from "../feel";
@@ -134,12 +133,8 @@ describe("doneMoment", () => {
     expect(doneMoment(judging(0, "none"), STAGE, FEEL).effects).toEqual([]);
   });
 
-  it("flings fluff in the dyes the sketch's count() hands its taDa()", () => {
-    expect(
-      designPart("sketch/room/game.mjs", "function count(", "}"),
-    ).toContain(
-      `const colors = [${DONE_FLUFF_DYES.map((dye) => `"${dye}"`).join(", ")}].map(`,
-    );
+  it("flings fluff in gold, coral, teal and violet", () => {
+    expect(DONE_FLUFF_DYES).toEqual(["gold", "coral", "teal", "violet"]);
   });
 
   it("raises the card 900 after the tap, over 260", () => {

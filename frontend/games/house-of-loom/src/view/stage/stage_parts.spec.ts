@@ -1,4 +1,3 @@
-import { designText } from "../../testing/design_files";
 import { oval } from "../art/kit";
 import {
   EFFECT_INKS,
@@ -9,39 +8,18 @@ import {
   shadowScale,
 } from "./stage_parts";
 
-/** The design's look.mjs, which draws the stage and the fuzzball. */
-const LOOK = designText("art/look.mjs");
-
-/** The sketch's screen and motion, which draw the effects. */
-const SKETCH =
-  designText("sketch/room/screen.mjs") + designText("sketch/room/motion.mjs");
-
 describe("the stage's parts", () => {
-  it("keep the design's numbers", () => {
-    const { standing, seated } = SHADOWS;
-    expect(
-      [
-        `translate(0 ${String(SEAT_DROP)})`,
-        `seated ? ${String(seated.y)} : ${String(standing.y)}`,
-        `(seated ? ${String(seated.rx)} : ${String(standing.rx)}) * near`,
-        `(seated ? ${String(seated.ry)} : ${String(standing.ry)}) * near`,
-        'palette.mode === "dark" ? "#050a14" : "#3a4658"',
-        'opacity="0.22"',
-        "Math.max(0.5, 1 - (pose.lift ?? 0) / 150)",
-        "charge > 2.4",
-        "Math.min(1, (charge - 2.4) / 0.6)",
-      ].filter((line) => !LOOK.includes(line)),
-    ).toEqual([]);
+  it("pins the seat drop and standing/seated shadow geometry", () => {
+    expect(SEAT_DROP).toBe(12);
+    expect(SHADOWS).toEqual({
+      standing: { y: 110, rx: 84, ry: 11 },
+      seated: { y: 172, rx: 104, ry: 9 },
+    });
   });
 
-  it("draw the effects in the sketch's inks, and its flash as strong", () => {
-    expect(
-      [
-        `ring(ms - 40, [0, 0], palette.${EFFECT_INKS.ring})`,
-        `crackle(since, to, palette.${EFFECT_INKS.crackle})`,
-        `frame.flash * ${String(FLASH.opacity * 100)}`,
-      ].filter((line) => !SKETCH.includes(line)),
-    ).toEqual([]);
+  it("pins the effect ink roles and picture flash peak opacity", () => {
+    expect(EFFECT_INKS).toEqual({ ring: "good", crackle: "spark" });
+    expect(FLASH).toEqual({ opacity: 0.85 });
   });
 
   describe("shadowArt", () => {

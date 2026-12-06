@@ -1,5 +1,4 @@
 import type { Judged } from "../../../rules/judge/judged";
-import { designPart, designText } from "../../../testing/design_files";
 import { lookOf } from "../../../testing/looks";
 import { MomentDraft, stillMoment } from "../build";
 import { FEEL } from "../feel";
@@ -91,16 +90,8 @@ describe("cheered", () => {
     ]);
   });
 
-  it("rings as its hop begins and from the fuzzball's middle, as the sketch's wish() does", () => {
-    expect(
-      designPart("sketch/room/motion.mjs", "export function wish(", "}"),
-    ).toContain(`fx: ring(ms - ${String(FEEL.cheerCrouchMs)}, [0, 0],`);
-  });
-
-  it("cheers a wish as long after the change lands as the sketch's CHEER_AFTER", () => {
-    expect(designText("sketch/room/game.mjs")).toContain(
-      `const CHEER_AFTER = ${String(FEEL.cheerAfterMs)};`,
-    );
+  it("crouches 40 before its hop and cheers 200 after the change lands", () => {
+    expect([FEEL.cheerCrouchMs, FEEL.cheerAfterMs]).toEqual([40, 200]);
   });
 
   it("cheers from when the change lands", () => {

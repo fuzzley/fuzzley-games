@@ -1,15 +1,11 @@
 import { settleAt, wobbleAt } from "@fz/core/motion";
-import { designText } from "../../testing/design_files";
 import {
-  SETTLE_SWINGS,
   CLING_WOBBLE_SWINGS,
+  SETTLE_SWINGS,
   WOBBLE_SWINGS,
   eased,
   hopArc,
 } from "./easing";
-
-/** The sketch's motion, whose easings these are. */
-const SKETCH = designText("sketch/room/motion.mjs");
 
 describe("eased", () => {
   it.each([
@@ -19,7 +15,7 @@ describe("eased", () => {
     ["inOut", 0.25, 0.0625],
     ["inOut", 0.75, 0.9375],
   ] as const)(
-    "moves %s as the sketch's cubic curves do, %f of the way through at %f",
+    "moves %s on cubic curves, %f of the way through at %f",
     (easing, done, share) => {
       expect(eased(easing, done)).toBeCloseTo(share, 12);
     },
@@ -36,47 +32,34 @@ describe("eased", () => {
     [0.25, Math.sin(Math.PI / 4)],
     [0.5, 1],
     [1, 0],
-  ])(
-    "rises and falls back by a bump, a half sine as the sketch's bump() is: at %f",
-    (done, share) => {
-      expect(eased("bump", done)).toBeCloseTo(share, 12);
-    },
-  );
+  ])("rises and falls back by a bump, a half sine: at %f", (done, share) => {
+    expect(eased("bump", done)).toBeCloseTo(share, 12);
+  });
 
   it.each([0.1, 0.35, 0.6, 0.9])(
-    "wobbles as the sketch's wobble() does where it isn't told its swings, at %f",
+    "wobbles with its default swings at %f",
     (done) => {
       expect(eased("wobble", done)).toBe(wobbleAt(done, WOBBLE_SWINGS));
     },
   );
 
   it.each([0.1, 0.35, 0.6, 0.9])(
-    "settles as the sketch's settle() does where it isn't told its swings, at %f",
+    "settles with its default swings at %f",
     (done) => {
       expect(eased("settle", done)).toBe(settleAt(done, SETTLE_SWINGS));
     },
   );
 
-  it.each([0.1, 0.35, 0.6, 0.9])(
-    "wobbles twice as the sketch's cling() wobbles a clinger, at %f",
-    (done) => {
-      expect(eased("wobbleTwice", done)).toBe(wobbleAt(done, 2));
-    },
-  );
-
-  it("wobbles a clinger as many times as the sketch's cling() does", () => {
-    expect(SKETCH).toContain(
-      `const w = wobble(since / FEEL.clingWobble, ${String(CLING_WOBBLE_SWINGS)});`,
-    );
+  it.each([0.1, 0.35, 0.6, 0.9])("wobbles twice for clingers at %f", (done) => {
+    expect(eased("wobbleTwice", done)).toBe(wobbleAt(done, 2));
   });
 
-  it("swings as many times as the sketch's wobble() and settle() do where they aren't told", () => {
-    expect(SKETCH).toContain(
-      `export function wobble(t, swings = ${String(WOBBLE_SWINGS)}) {`,
-    );
-    expect(SKETCH).toContain(
-      `export function settle(t, swings = ${String(SETTLE_SWINGS)}) {`,
-    );
+  it("wobbles a clinger twice", () => {
+    expect(CLING_WOBBLE_SWINGS).toBe(2);
+  });
+
+  it("uses 1.5 default swings for wobble and 1.25 for settle", () => {
+    expect([WOBBLE_SWINGS, SETTLE_SWINGS]).toEqual([1.5, 1.25]);
   });
 });
 

@@ -1,8 +1,9 @@
-import { isListOf, isRecord } from "@fz/core/json";
 import { ROOMS } from "../../../rules/catalog/rooms";
-import type { Answer, AnswerMove } from "../../../rules/catalog/room_things";
+import type { AnswerMove } from "../../../rules/catalog/room_things";
 import { SPOT_IDS, type SpotId, isSpotId } from "../../../rules/catalog/spots";
-import { designExport, isFunction } from "../../../testing/design_files";
+import { portMarks } from "../../../testing/design_svg";
+import { canonicalDigest } from "../../../testing/digest";
+import ROOM_MOTION from "../../../testing/fixtures/room_motion.json";
 import {
   ANSWERING_THINGS,
   type AnsweringThing,
@@ -10,10 +11,10 @@ import {
   decorOf,
 } from "../../../testing/rooms";
 import { tapIn } from "../../../testing/taps";
+import { disc, r1, star } from "../../art/kit";
 import { type EffectsFrame, effectsFor, sampleEffects } from "../effects";
 import { FEEL } from "../feel";
 import type { Moment, MomentFrame, PartFrame, Pivot } from "../moment";
-import { ROOM_ART } from "../../art/room/room_art";
 import { frameFor, sampleAt } from "../sample";
 import { type Answered, answerMoment } from "./answer";
 import { furnishMoment } from "./landing";
@@ -34,16 +35,16 @@ const GAPPED: ShortDecor = {
   corner: "cactus",
 };
 
-/** How far apart the times a moment is held to the sketch at are, off the tens every number of the feel falls on, so none falls where a face or a key changes. */
+/** How far apart the times a moment is checked at are, off the tens every number of the feel falls on, so none falls where a face or a key changes. */
 const EVERY_MS = 10;
 
-/** The first time a moment is held to the sketch at. */
+/** The first time a moment is checked at. */
 const FIRST_MS = 3;
 
-/** How many decimal places a moment's numbers keep to the sketch's, a curve traced a half frame at a time straying a little from it. */
+/** How many decimal places a moment's numbers keep to the baseline, a curve traced a half frame at a time straying a little from it. */
 const PLACES = 2;
 
-/** Describes how many decimal places some of a frame's numbers keep to the sketch's, fewer than PLACES, by their names. */
+/** Describes how many decimal places some of a frame's numbers keep to the baseline, fewer than PLACES, by their names. */
 type Loosened = Readonly<Partial<Record<keyof Shift, number>>>;
 
 /** How many decimal places each way of answering loosens its numbers to: a flutter's turn, the quickest curve traced, strays up to 0.02 of a degree between keys half a frame apart. */
@@ -55,7 +56,7 @@ const ANSWER_LOOSENED = {
   pulse: {},
 } as const satisfies Readonly<Record<AnswerMove, Loosened>>;
 
-/** Describes how a frame moves a room spot's thing, as the sketch's Shift says it: down, its scale, its turn, how much of it shows, its width and its height, and the point it turns about. */
+/** Describes how a frame moves a room spot's thing: down, its scale, its turn, how much of it shows, its width and its height, and the point it turns about. */
 interface Shift {
   readonly dy: number;
   readonly scale: number;
@@ -66,7 +67,7 @@ interface Shift {
   readonly pivot: Pivot;
 }
 
-/** Describes the fuzzball in a frame as the sketch's pose says it: how far it is lifted, its face and where its eyes look. */
+/** Describes the fuzzball in a frame: how far it is lifted, its face and where its eyes look. */
 interface Pose {
   readonly lift: number;
   readonly face: string;
@@ -74,66 +75,114 @@ interface Pose {
   readonly dy: number;
 }
 
-/** Returns a function of the sketch's room motion by its name, which plays a moment's frame at a time. */
-async function sketchMotion(
-  name: string,
-): Promise<(now: unknown, ms: number) => unknown> {
-  const motion = await designExport("sketch/room/motion.mjs", name);
-  if (!isFunction(motion)) {
-    throw new TypeError(`The sketch's ${name} is no function.`);
+/** Rest shift for an unmoved room spot. */
+const REST_SHIFT: Shift = {
+  dy: 0,
+  scale: 1,
+  turn: 0,
+  alpha: 1,
+  sx: 1,
+  sy: 1,
+  pivot: "middle",
+};
+
+/** Rest pose for an unmoved fuzzball. */
+const REST_POSE: Pose = { lift: 0, face: "rest", dx: 0, dy: 0 };
+
+/** Distinct marker colors for star, drop, and steam marks in flying checks. */
+const FLYING_COLORS = {
+  star: 0x000001,
+  drop: 0x000002,
+  steam: 0x000003,
+} as const;
+
+/** Allowed keys in a serialized Shift token. */
+const SHIFT_KEYS = new Set([
+  "dy",
+  "scale",
+  "turn",
+  "alpha",
+  "sx",
+  "sy",
+  "pivot",
+]);
+
+/** Allowed keys in a serialized Pose token. */
+const POSE_KEYS = new Set(["lift", "face", "dx", "dy"]);
+
+/** Parses space-separated key=value pairs, throwing RangeError on malformed entries or unknown keys. */
+function parsePairs(
+  token: string,
+  allowed: ReadonlySet<string>,
+): Readonly<Record<string, string>> {
+  const values: Record<string, string> = {};
+  for (const pair of token.split(" ")) {
+    const eq = pair.indexOf("=");
+    if (eq <= 0 || eq === pair.length - 1) {
+      throw new RangeError(`Malformed fixture token "${pair}" in "${token}".`);
+    }
+    const key = pair.slice(0, eq);
+    if (!allowed.has(key)) {
+      throw new RangeError(`Unknown fixture key "${key}" in "${token}".`);
+    }
+    values[key] = pair.slice(eq + 1);
   }
-  return (now, ms) => motion(now, ms);
+  return values;
 }
 
-/** Returns the spots in the order the sketch draws a room, back to front, as its art/room-plan.mjs lists them. */
-async function sketchSpotOrder(): Promise<readonly SpotId[]> {
-  const order = await designExport("art/room-plan.mjs", "SPOT_ORDER");
-  if (!isListOf(order, isSpotId)) {
-    throw new TypeError("The sketch's SPOT_ORDER is no list of spots.");
-  }
-  return order;
-}
-
-/** Returns a record's number by a key, or what it stands at where the record leaves it out. */
-function numberIn(
-  record: Readonly<Record<string, unknown>>,
+/** Parses a finite number from a fixture token, returning fallback when omitted. */
+function parseFinite(
+  values: Readonly<Record<string, string>>,
   key: string,
-  at: number,
+  fallback: number,
 ): number {
-  const value = record[key];
-  return typeof value === "number" ? value : at;
+  const raw = values[key];
+  if (raw === undefined) return fallback;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed)) {
+    throw new RangeError(`Non-finite fixture number "${raw}" for "${key}".`);
+  }
+  return parsed;
 }
 
-/** Returns how a frame of the sketch's moves a spot's thing, each number at rest where the frame leaves it out. */
-function sketchShift(frame: unknown, spot: SpotId): Shift {
-  const shifts = isRecord(frame) ? frame["shifts"] : undefined;
-  const shift = isRecord(shifts) && isRecord(shifts[spot]) ? shifts[spot] : {};
-  const pivot = shift["pivot"];
+/** Parses a space-separated key=value shift token into a Shift with rest defaults. */
+function parseShift(token: string): Shift {
+  if (token === "-" || token === "") return REST_SHIFT;
+  const values = parsePairs(token, SHIFT_KEYS);
+  const rawPivot = values["pivot"];
+  let pivot: Pivot = "middle";
+  if (rawPivot !== undefined) {
+    if (rawPivot !== "top" && rawPivot !== "bottom" && rawPivot !== "middle") {
+      throw new RangeError(
+        `Unknown fixture pivot "${rawPivot}" in "${token}".`,
+      );
+    }
+    pivot = rawPivot;
+  }
   return {
-    dy: numberIn(shift, "dy", 0),
-    scale: numberIn(shift, "scale", 1),
-    turn: numberIn(shift, "turn", 0),
-    alpha: numberIn(shift, "alpha", 1),
-    sx: numberIn(shift, "sx", 1),
-    sy: numberIn(shift, "sy", 1),
-    pivot: pivot === "top" || pivot === "bottom" ? pivot : "middle",
+    dy: parseFinite(values, "dy", 0),
+    scale: parseFinite(values, "scale", 1),
+    turn: parseFinite(values, "turn", 0),
+    alpha: parseFinite(values, "alpha", 1),
+    sx: parseFinite(values, "sx", 1),
+    sy: parseFinite(values, "sy", 1),
+    pivot,
   };
 }
 
-/** Returns how a frame of the sketch's poses the fuzzball, at rest where the frame leaves a number out. */
-function sketchPose(frame: unknown): Pose {
-  const pose = isRecord(frame) && isRecord(frame["pose"]) ? frame["pose"] : {};
-  const gaze = isRecord(pose["gaze"]) ? pose["gaze"] : {};
-  const face = pose["face"];
+/** Parses a space-separated key=value pose token into a Pose with rest defaults. */
+function parsePose(token: string): Pose {
+  if (token === "-" || token === "") return REST_POSE;
+  const values = parsePairs(token, POSE_KEYS);
   return {
-    lift: numberIn(pose, "lift", 0),
-    face: typeof face === "string" ? face : "rest",
-    dx: numberIn(gaze, "dx", 0),
-    dy: numberIn(gaze, "dy", 0),
+    lift: parseFinite(values, "lift", 0),
+    face: values["face"] ?? "rest",
+    dx: parseFinite(values, "dx", 0),
+    dy: parseFinite(values, "dy", 0),
   };
 }
 
-/** Returns how a moment's frame moves a spot's thing, as the sketch's Shift says it. */
+/** Returns how a moment's frame moves a spot's thing. */
 function shiftOf(moment: Moment, part: PartFrame, spot: SpotId): Shift {
   return {
     dy: part.y,
@@ -146,7 +195,7 @@ function shiftOf(moment: Moment, part: PartFrame, spot: SpotId): Shift {
   };
 }
 
-/** Returns how a moment's frame poses the fuzzball, as the sketch's pose says it. */
+/** Returns how a moment's frame poses the fuzzball. */
 function poseOf(frame: MomentFrame): Pose {
   return {
     lift: -frame.body.y,
@@ -171,7 +220,7 @@ function near(
   );
 }
 
-/** Returns the times a moment is held to the sketch at, until it ends. */
+/** Returns the times a moment is checked at, until it ends. */
 function timesUntil(untilMs: number): readonly number[] {
   return Array.from(
     { length: Math.ceil((untilMs - FIRST_MS) / EVERY_MS) },
@@ -200,37 +249,68 @@ function played(moment: Moment): readonly Played[] {
   });
 }
 
-/** Returns how the sketch's frames move the fuzzball and each spot's thing at each time until a moment ends, a spot's numbers to as few decimal places as they are loosened to. */
-function sketched(
-  untilMs: number,
-  sketch: (ms: number) => unknown,
-  loosened: Loosened = {},
-): readonly Played[] {
-  return timesUntil(untilMs).map((ms) => {
-    const drawn = sketch(ms);
+/** Parses pinned frame lines into expected Played matchers with numeric tolerances. */
+function pinnedFrames(lines: readonly string[]): readonly Played[] {
+  return lines.map((line) => {
+    const [msPart = "", posePart = "-", shiftsPart = "-"] = line.split(" | ");
+    const spotShifts: Partial<Record<SpotId, Shift>> = {};
+    if (shiftsPart !== "-") {
+      for (const entry of shiftsPart.split("; ")) {
+        const space = entry.indexOf(" ");
+        if (space <= 0) {
+          throw new RangeError(`Malformed spot shift entry "${entry}".`);
+        }
+        const spot = entry.slice(0, space);
+        if (!isSpotId(spot)) {
+          throw new RangeError(`Unknown spot "${spot}" in "${entry}".`);
+        }
+        spotShifts[spot] = parseShift(entry.slice(space + 1));
+      }
+    }
     return {
-      ms,
-      pose: near(sketchPose(drawn)),
+      ms: Number(msPart),
+      pose: near(parsePose(posePart)),
       ...Object.fromEntries(
-        SPOT_IDS.map((spot) => [
-          spot,
-          near(sketchShift(drawn, spot), loosened),
-        ]),
+        SPOT_IDS.map((spot) => [spot, near(spotShifts[spot] ?? REST_SHIFT)]),
       ),
     };
   });
 }
 
-/** Returns how a room thing answers a tap, as the sketch's answer() takes it, what flies from it named its fx. */
-function sketchAnswer({ move, effect }: Answer): unknown {
-  return { move, ...(effect === undefined ? {} : { fx: effect }) };
-}
+/** Pinned fuzzball gaze [dx, dy] by answering room thing id. */
+const PINNED_GAZE: Readonly<Record<string, readonly number[]>> =
+  ROOM_MOTION.answerGaze;
 
-/** A palette for the sketch's answer() to color what flies with, each color named for what it fills, which the scene colors and a moment leaves alone. */
-const FLYING_FILLS = {
-  warning: "star",
-  dyes: { blue: { light: "drop" }, cotton: { main: "steam" } },
-} as const;
+/** Builds expected Played matchers for an answering thing from pinned move curves and gaze. */
+function pinnedAnswer(
+  thing: AnsweringThing,
+  loosened: Loosened,
+): readonly Played[] {
+  const gaze = PINNED_GAZE[thing.id];
+  if (gaze === undefined) {
+    throw new RangeError(`No pinned answer gaze for ${thing.id}.`);
+  }
+  const pose = near({
+    lift: 0,
+    face: "rest",
+    dx: gaze[0] ?? 0,
+    dy: gaze[1] ?? 0,
+  });
+  const rest = near(REST_SHIFT, loosened);
+  return ROOM_MOTION.answerMoves[thing.answer.move].map((line) => {
+    const [msPart = "", shiftPart = "-"] = line.split(" | ");
+    return {
+      ms: Number(msPart),
+      pose,
+      ...Object.fromEntries(
+        SPOT_IDS.map((spot) => [
+          spot,
+          spot === thing.spot ? near(parseShift(shiftPart), loosened) : rest,
+        ]),
+      ),
+    };
+  });
+}
 
 /** Returns a tap on a thing in its spot of the parlor's, which it answers, switching no lamp. */
 function tapOnThing({ id, spot, answer }: AnsweringThing): Answered {
@@ -249,102 +329,51 @@ function answeredInParlor(thing: AnsweringThing): Moment {
   return answerMoment(tapOnThing(thing), tapIn(PARLOR, PARLOR), FEEL);
 }
 
-/** Returns the sketch's answer() for a room thing, which plays its frame at a time, its view as the house's art draws it. */
-async function sketchAnswering({
-  id,
-  spot,
-  answer,
-}: AnsweringThing): Promise<(ms: number) => unknown> {
-  const answering = await sketchMotion("answer");
-  const now = {
-    look: {},
-    spot,
-    view: ROOM_ART[id].view,
-    how: sketchAnswer(answer),
-    palette: FLYING_FILLS,
-  };
-  return (ms) => answering(now, ms);
+/** Returns normalized marks drawn for what flies from a room thing in an effects frame. */
+function flyingMarks(effects: EffectsFrame): readonly string[] {
+  return portMarks([
+    ...effects.stars
+      .slice(0, effects.starsDrawn)
+      .flatMap(({ x, y, radius, turn }) =>
+        star(x, y, radius, FLYING_COLORS.star, turn),
+      ),
+    ...effects.drops
+      .slice(0, effects.dropsDrawn)
+      .flatMap(({ x, y, radius }) => disc(x, y, radius, FLYING_COLORS.drop)),
+    ...effects.puffs
+      .slice(0, effects.puffsDrawn)
+      .flatMap(({ x, y, radius, fade }) =>
+        disc(x, y, radius, FLYING_COLORS.steam, {
+          opacity: r1((1 - fade) * 100) / 100,
+        }),
+      ),
+  ]);
 }
 
-/** Returns what a frame of the sketch's draws over the room, in its units, or nothing where it draws nothing. */
-function sketchRoomFx(frame: unknown): string {
-  const fx = isRecord(frame) ? frame["roomFx"] : undefined;
-  return typeof fx === "string" ? fx : "";
-}
-
-/** Draws SVG text as a drawing of the design's kit does, from its numbers and a fill. */
-type KitDrawing = (...args: readonly (number | string)[]) => string;
-
-/** Returns a drawing of the design's kit by its name. */
-async function kitDrawing(name: string): Promise<KitDrawing> {
-  const drawing = await designExport("art/kit.mjs", name);
-  if (!isFunction(drawing)) {
-    throw new TypeError(`The kit's ${name} is no function.`);
-  }
-  return (...args) => {
-    const drawn = drawing(...args);
-    if (typeof drawn !== "string") {
-      throw new TypeError(`The kit's ${name} drew no text.`);
+/** Pinned flying effect baselines by room thing id. */
+const PINNED_FLYING: Readonly<
+  Record<
+    string,
+    {
+      readonly untilMs: number;
+      readonly nonEmpty: number;
+      readonly sha256: string;
     }
-    return drawn;
-  };
-}
-
-/** Returns the design's kit's rounding to a tenth, with which the sketch writes a puff's opacity. */
-async function kitTenth(): Promise<(value: number) => number> {
-  const r1 = await designExport("art/kit.mjs", "r1");
-  if (!isFunction(r1)) {
-    throw new TypeError("The kit's r1 is no function.");
-  }
-  return (value) => {
-    const rounded = r1(value);
-    if (typeof rounded !== "number") {
-      throw new TypeError("The kit's r1 gave no number.");
-    }
-    return rounded;
-  };
-}
-
-/** Returns a function that draws what flies from a room thing in a frame of effects as the sketch's flying() draws it, with the design's kit: stars, then drops, then puffs of steam, each filled as FLYING_FILLS names it. */
-async function flyingDrawn(): Promise<(effects: EffectsFrame) => string> {
-  const star = await kitDrawing("star");
-  const disc = await kitDrawing("disc");
-  const tenth = await kitTenth();
-  return (effects) =>
-    [
-      ...effects.stars
-        .slice(0, effects.starsDrawn)
-        .map(({ x, y, radius, turn }) => star(x, y, radius, "star", turn)),
-      ...effects.drops
-        .slice(0, effects.dropsDrawn)
-        .map(({ x, y, radius }) => disc(x, y, radius, "drop")),
-      ...effects.puffs
-        .slice(0, effects.puffsDrawn)
-        .map(({ x, y, radius, fade }) =>
-          disc(
-            x,
-            y,
-            radius,
-            "steam",
-            `opacity="${tenth((1 - fade) * 100) / 100}"`,
-          ),
-        ),
-    ].join("");
-}
+  >
+> = ROOM_MOTION.flying;
 
 /** Every room thing that answers a tap with something flying from it, in the catalog's order. */
 const FLYING_THINGS = ANSWERING_THINGS.filter(
   ({ answer }) => answer.effect !== undefined,
 );
 
-describe("the rooms' moments, held to the sketch's own", () => {
-  describe.each([false, true])(
+describe("the rooms' moments, held to their pinned trajectories", () => {
+  describe.each([false, true] as const)(
     "a thing landing, granting a wish: %s",
     (liked) => {
       it.each(SPOT_IDS)(
-        "lands in %s as the sketch's furnish() does, once its tile has dipped",
-        async (spot) => {
-          const furnish = await sketchMotion("furnish");
+        "lands in %s along its pinned trajectory once its tile has dipped",
+        (spot) => {
           const moment = furnishMoment(
             spot,
             liked,
@@ -353,73 +382,58 @@ describe("the rooms' moments, held to the sketch's own", () => {
           );
 
           expect(played(moment)).toEqual(
-            sketched(moment.untilMs, (ms) =>
-              furnish({ look: {}, spot, liked }, ms - FEEL.pressMs),
-            ),
+            pinnedFrames(ROOM_MOTION.furnish[liked ? "true" : "false"][spot]),
           );
         },
       );
     },
   );
 
-  it.each(SPOT_IDS)("dyes %s as the sketch's tint() does", async (spot) => {
-    const tint = await sketchMotion("tint");
+  it.each(SPOT_IDS)("dyes %s along its pinned trajectory", (spot) => {
     const moment = tintMoment(spot, tapIn(PARLOR, PARLOR), FEEL);
 
-    expect(played(moment)).toEqual(
-      sketched(moment.untilMs, (ms) => tint({ look: {}, spot }, ms)),
-    );
+    expect(played(moment)).toEqual(pinnedFrames(ROOM_MOTION.tint[spot]));
   });
 
   it.each([
-    ["the parlor", PARLOR],
-    ["a bare room", BARE],
-    ["a room with gaps", GAPPED],
+    ["the parlor", "parlor", PARLOR],
+    ["a bare room", "bare", BARE],
+    ["a room with gaps", "gapped", GAPPED],
   ] as const)(
-    "makes %s over as the sketch's furnishAll() does, a poof's while after the tap",
-    async (_, room) => {
-      const furnishAll = await sketchMotion("furnishAll");
+    "makes %s over along its pinned trajectory, a poof's while after the tap",
+    (_, key, room) => {
       const decor = decorOf(room);
-      const spots = (await sketchSpotOrder()).filter(
-        (spot) => decor[spot] !== undefined,
-      );
       const moment = surpriseRoomMoment(decor, tapIn(BARE, room), FEEL);
 
-      expect(played(moment)).toEqual(
-        sketched(moment.untilMs, (ms) =>
-          furnishAll({ look: {}, spots }, ms - FEEL.poofMs),
-        ),
-      );
+      expect(played(moment)).toEqual(pinnedFrames(ROOM_MOTION.surprise[key]));
     },
   );
 
   it.each(ANSWERING_THINGS)(
-    "moves $id and the fuzzball's eyes as it answers a tap as the sketch's answer() does",
-    async (thing) => {
-      const sketch = await sketchAnswering(thing);
+    "moves $id and the fuzzball's eyes along their pinned answer trajectory",
+    (thing) => {
       const moment = answeredInParlor(thing);
 
       expect(played(moment)).toEqual(
-        sketched(moment.untilMs, sketch, ANSWER_LOOSENED[thing.answer.move]),
+        pinnedAnswer(thing, ANSWER_LOOSENED[thing.answer.move]),
       );
     },
   );
 
   it.each(FLYING_THINGS)(
-    "sets what flies from $id flying as it answers a tap as the sketch's answer() draws it",
-    async (thing) => {
-      const sketch = await sketchAnswering(thing);
-      const drawn = await flyingDrawn();
+    "sets what flies from $id along its pinned flying marks",
+    (thing) => {
       const moment = answeredInParlor(thing);
       const effects = effectsFor();
-
-      expect(
-        timesUntil(moment.untilMs).map((ms) =>
-          drawn(sampleEffects(moment, ms, FEEL, effects)),
-        ),
-      ).toEqual(
-        timesUntil(moment.untilMs).map((ms) => sketchRoomFx(sketch(ms))),
+      const frames = timesUntil(moment.untilMs).map((ms) =>
+        flyingMarks(sampleEffects(moment, ms, FEEL, effects)),
       );
+
+      expect({
+        untilMs: moment.untilMs,
+        nonEmpty: frames.filter((frame) => frame.length > 0).length,
+        sha256: canonicalDigest(frames),
+      }).toEqual(PINNED_FLYING[thing.id]);
     },
   );
 });

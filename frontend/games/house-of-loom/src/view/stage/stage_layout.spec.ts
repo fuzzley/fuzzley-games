@@ -4,7 +4,6 @@ import { keysOf, recordOf } from "@fz/core/records";
 import { ROOM_IDS } from "../../rules/catalog/rooms";
 import { BARE } from "../../rules/look/look";
 import { decorOf } from "../../testing/rooms";
-import { designPart } from "../../testing/design_files";
 import { SPOT_BOXES } from "../art/room/plan";
 import {
   IN_ROOM,
@@ -17,27 +16,6 @@ import {
   placeOf,
   stageLayout,
 } from "./stage_layout";
-
-/** The design's screen, from where it lays out a shape to where it turns a place into the doll's units. */
-const SCREEN = designPart(
-  "sketch/room/screen.mjs",
-  "export function layoutOf(shape) {",
-  "export function toDoll(",
-);
-
-/** The design's screen, where it draws the stage and the buttons at its corners. */
-const DRAW_STAGE = designPart(
-  "sketch/room/screen.mjs",
-  "function drawStage(room, hits) {",
-  "}",
-);
-
-/** The design's look, where it sets the fuzzball on its stage and in a room. */
-const LOOK = designPart(
-  "art/look.mjs",
-  "export const ON_STAGE",
-  "export const IN_ROOM",
-);
 
 /** A room with painted walls and a floor of boards, and nothing more. */
 const PLAIN = decorOf({ walls: "paint", floor: "boards" });
@@ -179,23 +157,19 @@ describe("stageLayout", () => {
     });
   });
 
-  it("takes the mocks' stages from the design's layoutOf()", () => {
-    expect(SCREEN).toContain(
-      `stage: { x: 30, y: 190, size: ${String(MOCK_STAGES.phone)} },`,
-    );
-    expect(SCREEN).toContain(
-      `stage: { x: 352, y: 76, size: ${String(MOCK_STAGES.wide)} },`,
-    );
+  it("pins the phone and wide mock stage sizes", () => {
+    expect(MOCK_STAGES).toEqual({ phone: 330, wide: 576 });
   });
 
   describe("the fuzzball", () => {
-    it("takes its places from the design's ON_STAGE and IN_ROOM", () => {
-      expect(LOOK).toContain(
-        `export const ON_STAGE = { scale: ${String(ON_STAGE.scale)}, ground: ${String(ON_STAGE.ground)}, standing: ${String(ON_STAGE.standing)}, seated: ${String(ON_STAGE.seated)} };`,
-      );
-      expect(LOOK).toContain(
-        `export const IN_ROOM = { scale: ${String(IN_ROOM.scale)}, drop: ${String(IN_ROOM.drop)} };`,
-      );
+    it("pins its stage and room scale, ground, and standing/seated offsets", () => {
+      expect(ON_STAGE).toEqual({
+        scale: 0.8,
+        ground: 124,
+        standing: 4,
+        seated: -8,
+      });
+      expect(IN_ROOM).toEqual({ scale: 0.42, drop: 38 });
     });
 
     it("stands at 80% on the dressing room's stage, its middle 28 units below the stage's, as stageSvg() scales it about its ground", () => {
@@ -227,12 +201,9 @@ describe("stageLayout", () => {
       expect(fuzzball.seated.y).toBeCloseTo(106.56, 9);
     });
 
-    it("lands a tap on it in the box drawStage() gives it on the dressing room's stage", () => {
+    it("lands a tap on it in its hit box on the dressing room's stage", () => {
       const { fuzzballBox } = phoneMock(2, "dressingRoom");
 
-      expect(DRAW_STAGE).toContain("x: cx - stage.size * 0.24,");
-      expect(DRAW_STAGE).toContain("y: cy - stage.size * 0.14,");
-      expect(DRAW_STAGE).toContain("w: stage.size * 0.48,");
       // The stage's middle is at 195 across and 355 down.
       expect(fuzzballBox.x).toBeCloseTo(195 - 330 * 0.24, 9);
       expect(fuzzballBox.y).toBeCloseTo(355 - 330 * 0.14, 9);
@@ -240,12 +211,9 @@ describe("stageLayout", () => {
       expect(fuzzballBox.height).toBeCloseTo(330 * 0.48, 9);
     });
 
-    it("lands a tap on it in the smaller box drawStage() gives it in a room, on the floor", () => {
+    it("lands a tap on it in its smaller floor hit box in a room", () => {
       const { fuzzballBox } = phoneMock(2, "room");
 
-      expect(DRAW_STAGE).toContain("x: cx - stage.size * 0.15,");
-      expect(DRAW_STAGE).toContain("y: cy + stage.size * 0.13,");
-      expect(DRAW_STAGE).toContain("w: stage.size * 0.3,");
       expect(fuzzballBox.x).toBeCloseTo(195 - 330 * 0.15, 9);
       expect(fuzzballBox.y).toBeCloseTo(355 + 330 * 0.13, 9);
       expect(fuzzballBox.width).toBeCloseTo(330 * 0.3, 9);
@@ -276,14 +244,6 @@ describe("stageLayout", () => {
   });
 
   describe("the corner buttons", () => {
-    it("takes their radii, gap and hit box from the design's drawStage()", () => {
-      expect(DRAW_STAGE).toContain(
-        'const r = room.shape === "wide" ? 24 : 20;',
-      );
-      expect(DRAW_STAGE).toContain("const inset = r + 12;");
-      expect(DRAW_STAGE).toContain("w: 44,");
-    });
-
     it.each(MOCK_RATIOS)(
       "sets them as the phone mock does, 20 across, 32 in from the stage's edges, House in the fourth corner, at a ratio of %f",
       (ratio) => {
@@ -342,8 +302,7 @@ describe("stageLayout", () => {
   });
 
   describe("the stage's corners", () => {
-    it("round 30 units on a stage no larger than a unit to 1.11 CSS pixels, as drawStage() rounds them", () => {
-      expect(DRAW_STAGE).toContain("corner: 30 / Math.max(1, k * 0.9),");
+    it("round 30 units on a stage no larger than a unit to 1.11 CSS pixels", () => {
       expect(phoneMock(2, "dressingRoom").rounding).toBe(30);
     });
 

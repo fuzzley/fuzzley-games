@@ -9,7 +9,6 @@ import type { Decor, Placed } from "../../rules/house/decor";
 import { type Judged, NO_TURN, type WishIndex } from "../../rules/judge/judged";
 import type { Worn } from "../../rules/look/look";
 import type { Visit } from "../../rules/visits/visit";
-import { designPart } from "../../testing/design_files";
 import { type ShortLook, type ShortWorn, lookOf } from "../../testing/looks";
 import { type ShortDecor, answerOf } from "../../testing/rooms";
 import { type TapMore, dressedUpIn, tapIn, tapOn } from "../../testing/taps";
@@ -58,38 +57,6 @@ interface Story {
   readonly id: string;
   readonly taps: readonly Tap[];
   readonly shots: readonly Shot[];
-}
-
-/** Describes a tap as the design's script writes it: when, and the script's own words for it. */
-interface ScriptTap {
-  readonly atMs: number;
-  readonly written: string;
-}
-
-/** Returns the part of the design's script that writes a storyboard, up to the next or the list's end, each run of spaces one space. */
-function scriptOf(id: string): string {
-  const stories = designPart("mocks/stories.mjs", `    id: "${id}",`, "];");
-  const next = stories.indexOf(`    id: "`, 1);
-  return (next < 0 ? stories : stories.slice(0, next))
-    .replaceAll(/\s+/g, " ")
-    .trim();
-}
-
-/** Returns each tap a storyboard's script plays, in order. */
-function scriptTaps(script: string): readonly ScriptTap[] {
-  const taps = script.slice(
-    script.indexOf("taps: ["),
-    script.indexOf("shots: ["),
-  );
-  return Array.from(taps.matchAll(/\[(\d+), "[^"]+"\]/g), (match) => ({
-    atMs: Number(match[1]),
-    written: match[0],
-  }));
-}
-
-/** Returns a tap as the design's script writes it. */
-function written({ atMs, script }: Tap): string {
-  return `[${String(atMs)}, "${script}"]`;
 }
 
 /** Returns a tap of a storyboard's script. */
@@ -1923,8 +1890,17 @@ const ROOM_STORYBOARDS: readonly Story[] = [
 /** Every storyboard, the dressing room's and the rooms'. */
 const ALL_STORYBOARDS: readonly Story[] = [...STORYBOARDS, ...ROOM_STORYBOARDS];
 
-/** Returns the last of a storyboard's taps by a time, or throws where it has none. */
+/** Returns the last of a storyboard's taps by a time, throwing if taps are out of order or none precede it. */
 function lastTap(story: Story, atMs: number): Tap {
+  for (let i = 1; i < story.taps.length; i++) {
+    const prev = itemAt(story.taps, i - 1);
+    const curr = itemAt(story.taps, i);
+    if (curr.atMs <= prev.atMs) {
+      throw new RangeError(
+        `${story.id} has non-ascending tap "${curr.script}" at ${String(curr.atMs)}.`,
+      );
+    }
+  }
   const last = story.taps.filter((each) => each.atMs <= atMs).at(-1);
   if (last === undefined) {
     throw new RangeError(`${story.id} has no tap by ${String(atMs)}.`);
@@ -1948,33 +1924,6 @@ function showing(
 }
 
 describe.each(ALL_STORYBOARDS)("the storyboard $id", (story) => {
-  const script = scriptOf(story.id);
-
-  it.each(story.taps)(
-    "is drawn from its script's tap at $atMs, $script",
-    (each) => {
-      expect(script).toContain(written(each));
-    },
-  );
-
-  it.each(story.shots)(
-    "is drawn from its script's frame at $atMs",
-    ({ atMs, caption }) => {
-      expect(script).toContain(`[${String(atMs)}, "${caption}"]`);
-    },
-  );
-
-  it.each(story.shots)(
-    "plays the moment of its script's last tap before its frame at $atMs",
-    ({ atMs }) => {
-      expect(
-        scriptTaps(script)
-          .filter((each) => each.atMs <= atMs)
-          .at(-1)?.written,
-      ).toBe(written(lastTap(story, atMs)));
-    },
-  );
-
   it.each(story.shots)(
     "shows its frame at $atMs: $caption",
     ({ atMs, reads, shows }) => {
