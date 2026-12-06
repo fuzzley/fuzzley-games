@@ -1,12 +1,12 @@
 ---
 name: house-of-loom-content
-description: What adding or changing a thing worn, a room thing, a request or a guest takes in Liana's House of Loom: the design's files and scripts first, then the game's record, its art and the art's parity, its words, its sound and the design's files copied. Triggers on: frontend/games/house-of-loom new thing, room thing, request, guest, kind of wish, WARDROBE, ROOM_THINGS, start.json, requests.mjs.
+description: What adding or changing a thing worn, a room thing, a request or a guest takes in Liana's House of Loom: the design's files and scripts first, then the game's record, its art, its words, its sound and the design's files copied. Triggers on: frontend/games/house-of-loom new thing, room thing, request, guest, kind of wish, WARDROBE, ROOM_THINGS, start.json, requests.mjs.
 ---
 
 # Adding to Liana's House of Loom
 
 What each addition to the game takes. How the specs run, and what to do when the
-goldens, the report or a drawing's parity fails, are the
+goldens or the report fail, are the
 [`house-of-loom-testing`](../house-of-loom-testing/SKILL.md) skill's. Paths are
 relative to `frontend/games/house-of-loom/`, where the game's commands run, but
 for the design's, under `docs/archive/fuzz-dress-up/`, whose scripts run from
@@ -65,16 +65,13 @@ right.
    `src/view/art/kit.ts`, the design's kit function for function. The
    slot's spec holds it to the design's mark for mark, in every dye on
    both palettes.
-3. **Its parity:** `yarn art:parity <slot>-<id>`, its file's name in
-   `docs/archive/fuzz-dress-up/art/svg/`, as the `house-of-loom-testing` skill
-   says.
-4. **Its words:** its name, which its tile, the announcer and a gift's card
+3. **Its words:** its name, which its tile, the announcer and a gift's card
    show, is player text, written in the design with the `player-text`
    skill.
-5. **Its sound:** none of its own. A thing sounds its slot's (`hat-on`,
+4. **Its sound:** none of its own. A thing sounds its slot's (`hat-on`,
    `hat-off` and the rest of `SOUND_NAMES`, `src/view/sounds/sounds.ts`),
    a clinger `cling` and `cling-off`.
-6. **Where a player gets it:** the design's `start.json` copied over
+5. **Where a player gets it:** the design's `start.json` copied over
    `src/rules/catalog/start.json`, or its request's set over its file in
    `src/rules/visits/`, with `cp`, since the design's script lays them out
    as Prettier does and the specs hold them equal.
@@ -83,9 +80,8 @@ A cut, a pattern or a backdrop takes the same path from the design's
 `CUTS` and `PATTERNS` (`docs/archive/fuzz-dress-up/art/doll.mjs`) or `BACKDROPS`
 (`docs/archive/fuzz-dress-up/art/backdrops.mjs`) through its own catalog
 (`src/rules/catalog/cuts.ts`, `patterns.ts`, `backdrops.ts`) and drawing
-(`src/view/art/doll.ts`, `src/view/art/backdrops.ts`). Its parity is
-`cut-<id>` or `backdrop-<id>`, a pattern having no file of its own to be
-held to, and its sound its kind's, `cut`, `pattern` or `backdrop`.
+(`src/view/art/doll.ts`, `src/view/art/backdrops.ts`), and its sound is its
+kind's, `cut`, `pattern` or `backdrop`.
 
 ## A Room Thing
 
@@ -100,13 +96,12 @@ held to, and its sound its kind's, `cut`, `pattern` or `backdrop`.
    `windows.ts`, `wall.ts` for the wall, `above.ts`, `rugs.ts`,
    `furniture.ts` for the big spot, `corner.ts`), ported on the kit and
    the spot's own helpers (`shell_kit.ts`, `floor_kit.ts`).
-3. **Its parity:** `yarn art:parity room-<spot>-<id>`, as a thing worn's.
-4. **Its words:** its name and `does`, which the announcer says after the
+3. **Its words:** its name and `does`, which the announcer says after the
    name ("Braided rug. It ripples."), both player text, written in the
    design.
-5. **Its sound:** one of `ANSWER_SOUNDS`, in `room_things.ts`, or a new
+4. **Its sound:** one of `ANSWER_SOUNDS`, in `room_things.ts`, or a new
    one, below.
-6. **Where a player gets it:** `start.json`'s room things, or a guest's
+5. **Where a player gets it:** `start.json`'s room things, or a guest's
    gift in `guests.json`, copied as a thing worn's are.
 
 ## A Sound
@@ -119,9 +114,11 @@ and the sprite's order. Then, in the game:
 
 1. its name in `SOUND_NAMES` in the sprite's order, and for an answer in
    `ANSWER_SOUNDS`;
-2. its recipe written again on `@fz/dev/synth` in its group's module in
+2. its description in `PLAYS` in `tools/sound-lab/plays.ts`, in `SOUND_NAMES`
+   order;
+3. its recipe written again on `@fz/dev/synth` in its group's module in
    `tools/sounds/` (an answer's in `tools/sounds/answers.mjs`);
-3. `yarn build:sounds`, writing the sprite again, as the
+4. `yarn build:sounds`, writing the sprite again, as the
    `house-of-loom-testing` skill says.
 
 ## A Request

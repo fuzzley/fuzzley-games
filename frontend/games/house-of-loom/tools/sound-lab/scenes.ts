@@ -1,32 +1,25 @@
-// The sound lab's scenes: the design's reels (docs/archive/fuzz-dress-up/sound/
-// make-sounds.mjs, heard in docs/archive/fuzz-dress-up/sound/reels/), each
-// played from the game's sprite and the same moments on the design's take
-// beside them.
+// The sound lab's scenes: the listening reels played from the game's sprite.
 
 import type { LabCue, LabScene } from "@fz/dev/sound-lab-page";
 import type { SoundName } from "../../src/view/sounds/sounds";
 
 /**
- * A sound a reel plays, as the design's make-sounds.mjs writes one: when,
- * in seconds from the reel's start, which, and how many semitones it is
- * raised.
+ * A sound a reel plays: when, in seconds from the reel's start, which, and
+ * how many semitones it is raised.
  */
 type Step = readonly [at: number, sound: SoundName, semitones?: number];
 
-/** Describes one of the design's reels. */
-export interface Reel {
-  /** Its name in the design's make-sounds.mjs, and its file's in reels/. */
-  readonly reel: string;
+/** Describes one of the sound lab's listening reels. */
+interface Reel {
   readonly name: string;
   /** What happens in it, in a sentence. */
   readonly what: string;
   readonly steps: readonly Step[];
 }
 
-/** The design's reels, in the design's order. */
-export const REELS: readonly Reel[] = [
+/** The listening reels, in order. */
+const REELS: readonly Reel[] = [
   {
-    reel: "getting-dressed",
     name: "Getting dressed",
     what: "A thing picked up, then a hat, glasses and a scarf going on, 3 clingers climbing the scale, and a seat.",
     steps: [
@@ -41,7 +34,6 @@ export const REELS: readonly Reel[] = [
     ],
   },
   {
-    reel: "the-fur",
     name: "The fur",
     what: "A cut, a dye and a pattern, the static rising to Soft, Fluffy and Frizzy, and calmed one level at a time.",
     steps: [
@@ -57,7 +49,6 @@ export const REELS: readonly Reel[] = [
     ],
   },
   {
-    reel: "hold-to-charge",
     name: "Hold to charge",
     what: "A finger held on the fuzzball, the static rising a level at a time under it, then idle sparks.",
     steps: [
@@ -73,7 +64,6 @@ export const REELS: readonly Reel[] = [
     ],
   },
   {
-    reel: "a-request",
     name: "A request",
     what: "A visitor rung in at the door and hopping in, its 3 wishes granted around a thing it won't wear, the look shown off, the 3 stars lit, a gift, and goodbye.",
     steps: [
@@ -98,7 +88,6 @@ export const REELS: readonly Reel[] = [
     ],
   },
   {
-    reel: "a-picture",
     name: "A picture",
     what: "The scene changed, a picture taken and sliding out, and the look kept in the album.",
     steps: [
@@ -109,7 +98,6 @@ export const REELS: readonly Reel[] = [
     ],
   },
   {
-    reel: "surprise-and-undo",
     name: "Surprise and undo",
     what: "Surprise me, undone twice, then everything coming off.",
     steps: [
@@ -120,7 +108,6 @@ export const REELS: readonly Reel[] = [
     ],
   },
   {
-    reel: "on-and-off",
     name: "On and off",
     what: "A thing put on each slot and taken off again, each slot on its note.",
     steps: [
@@ -139,7 +126,6 @@ export const REELS: readonly Reel[] = [
     ],
   },
   {
-    reel: "decorating-a-room",
     name: "Decorating a room",
     what: "A room entered, its walls painted, a floor, a rug, a window and a thing on the wall, furniture set down twice, a thing from the ceiling, and the loom weaving a gift.",
     steps: [
@@ -157,7 +143,6 @@ export const REELS: readonly Reel[] = [
     ],
   },
   {
-    reel: "a-room-answers",
     name: "A room answers",
     what: "A tap on each kind of room thing: a lamp, cloth, glass, a plant, creaky wood, a padded thing, a clock, a chandelier, stars, a bathtub, a stove and the loom.",
     steps: [
@@ -176,7 +161,6 @@ export const REELS: readonly Reel[] = [
     ],
   },
   {
-    reel: "the-wish-ladder",
     name: "The wish ladder",
     what: "The 3 wishes granted up the ladder, all 3 granted, then one undone.",
     steps: [
@@ -198,12 +182,11 @@ function cuesOf(steps: readonly Step[]): LabCue<SoundName>[] {
   );
 }
 
-/** The lab's scenes, each played from the game's sprite and from the design's take. */
-export const SCENES: readonly LabScene<SoundName, SoundName>[] = REELS.map(
+/** The lab's scenes, each played from the game's sprite. */
+export const SCENES: readonly LabScene<SoundName>[] = REELS.map(
   ({ name, what, steps }) => ({
     name,
     what,
     cues: cuesOf(steps),
-    before: cuesOf(steps),
   }),
 );

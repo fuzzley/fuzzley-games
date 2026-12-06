@@ -1,6 +1,5 @@
-// The design's own palettes as the art takes one, for the specs and the
-// parity tool to draw the game's art in the colors the design's files were
-// drawn in.
+// The design's own palettes as the art takes one, for the specs to draw the
+// game's art in the colors the design's files were drawn in.
 
 import { isRecord } from "@fz/core/json";
 import { recordOf } from "@fz/core/records";

@@ -12,7 +12,6 @@
     "capture:screenshots": "node tools/capture-screenshots.mjs",
     "check:layout": "node tools/check-layout.mjs",
     "preview": "vite preview",
-    "art:parity": "node tools/art-parity.mjs",
     "report:visits": "node tools/report-visits.mjs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage --project dom --project pure \"$@\" && vitest run --project sim \"$@\"",

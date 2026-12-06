@@ -23,7 +23,7 @@ const MODES = ["dark", "light"] as const satisfies readonly ColorMode[];
 /** Every backdrop but the Plain one, whose floor and seam the palette's well gives. */
 const SCENES = BACKDROP_IDS.filter((id) => id !== "plain");
 
-/** How far apart two colors' channels may lie, in levels, for the two to count as the design's: the parity tool's. */
+/** How far apart two colors' channels may lie, in levels, for the two to count as alike. */
 const APART_LEVELS = 24;
 
 /** A color as a mark writes one. */
@@ -118,7 +118,7 @@ describe("BACKDROPS", () => {
   );
 
   it.each(MODES)(
-    "draws the Plain backdrop's floor and seam within the parity tool's levels of the design's own colors in the %s palette",
+    "draws the Plain backdrop's floor and seam within 24 levels of the design's own colors in the %s palette",
     async (mode) => {
       const palette = designPalette(mode);
 

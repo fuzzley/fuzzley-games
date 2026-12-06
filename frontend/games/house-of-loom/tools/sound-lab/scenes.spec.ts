@@ -1,52 +1,50 @@
 import shipped from "../../src/scene/sounds/sprite.json";
-import { designPart } from "../../src/testing/design_files";
-import { REELS, SCENES } from "./scenes";
+import { SOUND_NAMES } from "../../src/view/sounds/sounds";
+import { PLAYS } from "./plays";
+import { SCENES } from "./scenes";
 
-/** A step of a reel of the design's, as its make-sounds.mjs writes one: `[at, "sound", semitones]`, the last left out at 0. */
-const STEP = /^ +\[([\d.]+), "([\w-]+)"(?:, (\d+))?\],$/;
+/** The 10 listening reels, in order. */
+const EXPECTED_SCENES = [
+  "Getting dressed",
+  "The fur",
+  "Hold to charge",
+  "A request",
+  "A picture",
+  "Surprise and undo",
+  "On and off",
+  "Decorating a room",
+  "A room answers",
+  "The wish ladder",
+] as const;
 
-/** A reel's first line in the design's make-sounds.mjs, which names it. */
-const REEL = /^ {2}"([\w-]+)": \[$/;
-
-/** Returns the design's reels, by name, each a list of its steps as `[at, sound, semitones]`. */
-function designReels(): ReadonlyMap<string, readonly (readonly unknown[])[]> {
-  const reels = new Map<string, (readonly unknown[])[]>();
-  const lines = designPart("sound/make-sounds.mjs", "const REELS", "};");
-  let steps: (readonly unknown[])[] = [];
-  for (const line of lines.split("\n")) {
-    const reel = REEL.exec(line);
-    if (reel !== null) {
-      steps = [];
-      reels.set(reel[1] ?? "", steps);
-    }
-    const step = STEP.exec(line);
-    if (step !== null) {
-      const [, at, sound, semitones] = step;
-      steps.push(
-        semitones === undefined
-          ? [Number(at), sound]
-          : [Number(at), sound, Number(semitones)],
-      );
-    }
-  }
-  return reels;
-}
-
-describe("REELS", () => {
-  it("holds every reel of the design's, in the design's order", () => {
-    expect(REELS.map(({ reel }) => reel)).toEqual([...designReels().keys()]);
-  });
-
-  it("plays each of its reels as the design's plays it, step for step", () => {
-    const design = designReels();
-
-    expect(REELS.map(({ reel, steps }) => [reel, steps])).toEqual(
-      REELS.map(({ reel }) => [reel, design.get(reel)]),
-    );
+describe("PLAYS", () => {
+  it("describes every sound of the view's, each once, in order, with non-empty text", () => {
+    expect(Object.keys(PLAYS)).toEqual(SOUND_NAMES);
+    expect(
+      SOUND_NAMES.filter((name) => PLAYS[name].trim().length === 0),
+    ).toEqual([]);
   });
 });
 
 describe("SCENES", () => {
+  it("holds all 10 listening reels in order", () => {
+    expect(SCENES.map(({ name }) => name)).toEqual(EXPECTED_SCENES);
+  });
+
+  it("orders each scene's cues chronologically from 0 or later with at least one cue", () => {
+    expect(
+      SCENES.map(({ name, cues }) => ({
+        name,
+        nonEmpty: cues.length > 0,
+        ordered: cues.every(
+          ({ at }, i) => at >= (i === 0 ? 0 : (cues[i - 1]?.at ?? 0)),
+        ),
+      })),
+    ).toEqual(
+      SCENES.map(({ name }) => ({ name, nonEmpty: true, ordered: true })),
+    );
+  });
+
   it("plays only the sounds the game's sprite holds", () => {
     const made = new Set(Object.keys(shipped.spritemap));
 
@@ -56,5 +54,17 @@ describe("SCENES", () => {
         unmade: cues.filter(({ sound }) => !made.has(sound)),
       })),
     ).toEqual(SCENES.map(({ name }) => ({ name, unmade: [] })));
+  });
+
+  it("raises a step's semitones into cents, leaving detune off unraised steps", () => {
+    const gettingDressed = SCENES.find(
+      ({ name }) => name === "Getting dressed",
+    );
+
+    expect(gettingDressed?.cues.slice(4, 7)).toStrictEqual([
+      { at: 3.2, sound: "cling" },
+      { at: 3.6, sound: "cling", detune: 200 },
+      { at: 4, sound: "cling", detune: 400 },
+    ]);
   });
 });

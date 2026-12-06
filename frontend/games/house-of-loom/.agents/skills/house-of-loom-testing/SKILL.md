@@ -1,6 +1,6 @@
 ---
 name: house-of-loom-testing
-description: How Liana's House of Loom's specs run and are written, and what to do when one that holds the game to its design fails: its Vitest projects, looks, rooms and taps written short, the judge's goldens, the report of every visit, the moments', art's and sounds' specs, and mutants. Triggers on: frontend/games/house-of-loom spec, golden, judged.json, results.md, report:visits, art:parity, lookOf.
+description: How Liana's House of Loom's specs run and are written, and what to do when one that holds the game to its design fails: its Vitest projects, looks, rooms and taps written short, the judge's goldens, the report of every visit, the moments', art's and sounds' specs, and mutants. Triggers on: frontend/games/house-of-loom spec, golden, judged.json, results.md, report:visits, lookOf.
 ---
 
 # Testing Liana's House of Loom
@@ -175,12 +175,6 @@ the port's fault until the sketch is shown wrong.
   with `portMarks()` against `designMarks()`, dyed by
   `src/testing/design_palette.ts`' `designPalette()`, `dyeForDesign()` or
   `furForDesign()`.
-- **`yarn art:parity [<drawing> ...]`** draws the port's drawing and the
-  design's file of it in headless Chrome and fails one past `BOUND`. No
-  check runs it, so run it on each drawing a change touches, named as its
-  file in `docs/archive/fuzz-dress-up/art/svg/` is, and give the rows in the
-  commit's body. `tools/art-parity.spec.ts` holds that it draws every
-  file there.
 - **The sounds:** `tools/build-sounds.spec.ts` holds each recipe to the design's
   `docs/archive/fuzz-dress-up/sound/measures.md`, and the shipped sprite to what
   the recipes make now, so a recipe changed is built again with

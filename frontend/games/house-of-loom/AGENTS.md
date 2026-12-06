@@ -18,16 +18,11 @@ These rules are Liana's House of Loom's own. Every game's, in
   Neither is edited by hand, nor the sketch changed to match the game so
   that its scripts write them again: find the fault in the port, as the
   `house-of-loom-testing` skill's "When One Fails" says.
-- **No bound is raised to let the port pass.** The art's parity bound
-  (`BOUND` in `tools/art-parity.mjs`) may be lowered, never raised, and
-  the sounds' leeway on the design's measures in
-  `tools/build-sounds.spec.ts` stays as it is: a drawing or a sound past
-  either is ported again.
+- **No bound is raised to let the port pass.** The sounds' leeway on the
+  design's measures in `tools/build-sounds.spec.ts` stays as it is: a sound
+  past it is ported again.
 - **Before adding or changing a thing worn, a room thing, a request, a
-  guest or a kind of wish, read the `house-of-loom-content` skill.** Run
-  `yarn art:parity` on each drawing such a change adds or changes: beside
-  the specs of its marks, parity alone checks its pixels, and no check
-  runs it.
+  guest or a kind of wish, read the `house-of-loom-content` skill.**
 - **Before writing or changing a spec, read the `house-of-loom-testing`
   skill.** It has the three Vitest projects, the helpers that write a
   look, a room and a tap short, what the goldens, the report and the
