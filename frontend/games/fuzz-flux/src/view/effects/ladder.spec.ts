@@ -1,4 +1,3 @@
-import { designText } from "../../testing/design_files";
 import {
   LADDER_CENTS,
   noteVolumeOf,
@@ -7,9 +6,6 @@ import {
   takesOf,
   TOP_RUNG,
 } from "./ladder";
-
-/** The design's words, each run of spaces and line breaks one space. */
-const DESIGN = designText("design.md").replaceAll(/\s+/g, " ");
 
 /** How far each note's letter lies above C in its octave, in cents. */
 const NOTE_CENTS: Readonly<Record<string, number>> = {
@@ -22,10 +18,19 @@ const NOTE_CENTS: Readonly<Record<string, number>> = {
   B: 1100,
 };
 
-/** The notes the design's ladder climbs, such as "D5". */
-const [, LADDER_NOTES = ""] =
-  /climbs one step of C major pentatonic: (C5(?:, [A-G]\d)+)\./.exec(DESIGN) ??
-  [];
+/** Pinned C major pentatonic notes the ladder climbs, from C5 to A6. */
+const LADDER_NOTES = [
+  "C5",
+  "D5",
+  "E5",
+  "G5",
+  "A5",
+  "C6",
+  "D6",
+  "E6",
+  "G6",
+  "A6",
+] as const;
 
 /** Returns how far a note, such as "E6", lies above C5, in cents. */
 function centsAboveC5(note: string): number {
@@ -34,8 +39,8 @@ function centsAboveC5(note: string): number {
 }
 
 describe("LADDER_CENTS", () => {
-  it("climbs the design's notes, C5 to A6, a rung a note", () => {
-    expect(LADDER_CENTS).toEqual(LADDER_NOTES.split(", ").map(centsAboveC5));
+  it("climbs C major pentatonic from C5 to A6, a rung a note", () => {
+    expect(LADDER_CENTS).toEqual(LADDER_NOTES.map(centsAboveC5));
   });
 });
 

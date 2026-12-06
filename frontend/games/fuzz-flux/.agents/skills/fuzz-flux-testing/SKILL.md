@@ -1,6 +1,6 @@
 ---
 name: fuzz-flux-testing
-description: How Fuzz Flux's specs run and are written, and what to do when one that holds the game to its design's sketch fails: its Vitest projects, boards drawn as pictures, the moves the sketch played, the golden games, the certificates, the floors, the feel and the timeline. Triggers on: frontend/games/fuzz-flux spec, golden game, certify:deals, report:levels, MOVE_FIXTURES, boardFrom, PORTED, FakeShell.
+description: How Fuzz Flux's specs run and are written, and what to do when a pinned check fails: its Vitest projects, boards drawn as pictures, pinned moves, golden games, certificates, floors, feel, and timeline. Triggers on: frontend/games/fuzz-flux spec, golden game, certify:deals, report:levels, MOVE_FIXTURES, boardFrom, PINNED_FEEL, FakeShell.
 ---
 
 # Testing Fuzz Flux
@@ -197,16 +197,13 @@ so one the change no longer replays is dropped.
 
 ## The Feel and the Timeline
 
-- **Every number of the feel is held to the words that set it.**
-  `src/view/timeline/feel.spec.ts` lists each number of `FeelTuning`
-  (`src/view/timeline/feel.ts`) in the table of where it comes from:
-  `WRITTEN`, the design's words; `SKETCHED`, the sound gaps the sketch's
-  cues give; `PORTED`, a line of the sketch's `feel/feel.mjs`, its number
-  marked `«so»`, found there once; `STYLED`, the style of its page,
-  `docs/archive/fuzz-flux/mocks/feel.html`; and `SCORED`, the sound script's
-  chord. A new number joins its table, so one with words in neither the
-  design nor its sketch has no place, and takes a name in `SLIDER_NAMES`
-  (`src/view/debug/slider_names.ts`) for the debug menu's slider.
+- **Every number of the feel is pinned in `feel.spec.ts`.**
+  `src/view/timeline/feel.spec.ts` holds every key, order and value of
+  `FeelTuning` (`src/view/timeline/feel.ts`) to `PINNED_FEEL`, alongside
+  structural invariants (refused-swap total duration, hand keyframe order,
+  and blink, quickening and chord bounds). A new number joins `PINNED_FEEL`
+  and takes a name in `SLIDER_NAMES` (`src/view/debug/slider_names.ts`) for
+  the debug menu's slider.
 - **An event's spec plays its parts on a wave of a move played by hand:**
   `firstWaveOf()` (`src/testing/played_parts.ts`) plays the fixture's first
   wave, the event's function writes its parts, `timelineOfParts()` makes

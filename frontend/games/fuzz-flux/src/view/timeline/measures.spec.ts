@@ -4,19 +4,17 @@ import type { MoveFixture } from "../../testing/move_fixtures";
 import { timelineOf } from "./build";
 import { FEEL } from "./feel";
 
-/** How long a frame of the sketch's storyboard clips lasts, at 30 a second. */
+/** How long a frame of the pinned storyboard clips lasts, at 30 a second. */
 const FRAME_MS = 1000 / 30;
 
 /**
- * How many frames a storyboard's clip (`docs/archive/fuzz-flux/mocks/clips/`)
- * holds besides the move's own, as
- * `docs/archive/fuzz-flux/mocks/make-mocks.mjs` takes it: the 8 it rests before
- * the tap, the 3 the swipe takes until the swap, and the 16 it rests once the
- * board takes a move again.
+ * How many framing frames a 30 fps storyboard clip holds besides the move's
+ * own: 8 frames of rest before the tap, 3 frames for the swipe until the swap,
+ * and 16 frames of rest once the board takes a move again.
  */
 const AROUND_FRAMES = 8 + 3 + 16;
 
-/** Returns on which frame from the swap a move the sketch played comes to rest, as a clip at 30 a second shows it. */
+/** Returns on which frame from the swap a pinned move comes to rest, at 30 frames a second. */
 function restFrameOf(fixture: MoveFixture): number {
   const timeline = timelineOf(
     fixture.record,

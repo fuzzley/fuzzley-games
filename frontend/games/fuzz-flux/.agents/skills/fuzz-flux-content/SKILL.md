@@ -190,10 +190,10 @@ then takes it in this order, each step a whole commit or two.
      (`src/app/help/things.ts`).
    - **A move played by hand** that shows each of its hits joins
      `MOVE_FIXTURES`, its record the sketch's.
-4. **Its feel,** each number the design or the sketch gives it, in
-   `FeelTuning` (`src/view/timeline/feel.ts`), its table of `feel.spec.ts`
-   and `SLIDER_NAMES`, as the `fuzz-flux-testing` skill's "The Feel and the
-   Timeline" says.
+4. **Its feel,** each number it adds to `FeelTuning`
+   (`src/view/timeline/feel.ts`), pinned in `PINNED_FEEL` in `feel.spec.ts`
+   and named in `SLIDER_NAMES`, as the `fuzz-flux-testing` skill's "The Feel
+   and the Timeline" says.
 5. **Its events,** a file of its own in `src/view/timeline/events/` that
    plays each of its hits as `src/view/timeline/hits.ts` hands them on, in
    full and with Less motion, its look at rest in

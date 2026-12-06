@@ -1,13 +1,11 @@
-// Moves the design's sketch played, each on the board it was played on: the
-// storyboards' bunch of 3 and five waves, on the deals
-// `docs/archive/fuzz-flux/mocks/scenes.mjs` plans them on, and the busiest
-// moves a timeline plays, on a board 8 by 9. Each record is the sketch's own
-// `play()` output (`docs/archive/fuzz-flux/sketch/engine.mjs`), written in the
-// record's words, and its game is `gameFrom()`'s of its picture and options.
+// Pinned moves used to test timeline framing and pool limits: the storyboard
+// bunch of 3 and five-wave cascade, and the busiest multi-special moves on an
+// 8 by 9 board. Each fixture holds a board picture, options for `gameFrom()`,
+// and the pinned `MoveRecord` expected from playing its swap.
 
 import type { MoveFixture } from "./move_fixtures";
 
-/** Each move the sketch played, by what it shows. */
+/** Pinned move fixtures for timeline framing and pool limits, keyed by scenario. */
 export const SKETCH_MOVES = {
   /** The storyboard "a bunch of 3": level 1's first move, its hint, a bunch of 3 and the fall after it. */
   bunchOfThree: {
