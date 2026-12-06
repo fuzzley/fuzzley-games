@@ -31,8 +31,9 @@ without knowing of it, changes its line in the same change, as
   `POST_RENDER`, since a WebGL canvas keeps its pixels only in the frame
   that drew them. The canvas registers itself as its host starts, so a game
   adds nothing for its board.
-- **`scene` holds a scene's helpers,** which Input, Phaser 4's surprises and
-  A scene ends in [SKILL.md](../SKILL.md) name.
+- **`scene` holds a scene's helpers,** which
+  [scene-lifecycle.md](scene-lifecycle.md) and
+  [phaser4-surprises.md](phaser4-surprises.md) name.
 - **`sound` plays a sound sprite.** `SpritePlayer`, made in a scene's
   `create()` so the scene never waits for its sprite, plays the sprite's
   sounds by name (`play()`), mutes the game while the player wants no sound
