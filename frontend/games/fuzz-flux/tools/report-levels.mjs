@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Plays every level as the design's sketch's report plays its drafts,
- * prints the sketch's table of them, and says where a level's file keeps
+ * Plays every level across 40 deals with the casual and careful players,
+ * prints the difficulty report table, and flags any level whose file keeps
  * other moves, stars or deals than its games set.
  *
  *   yarn report:levels [--set <id>]
@@ -14,16 +14,14 @@
  * than the careful player needs 3 times in 4; its deals, the 8 the casual
  * player clears nearest as often as asked, each proven in those moves by the
  * proof's line; and its stars, the moves the careful player's middle game
- * leaves to spare for the third, and half of them for the second. It prints the
- * table `docs/archive/fuzz-flux/sketch/results-table.md` keeps, with a column
- * the sketch's has not: how often the wind's turns after the careful player's
- * moves move a fuzzball, and how many times in how many, since on a full board
- * a turn moves none (`docs/archive/fuzz-flux/design.md`, "Risks"). Then it
- * prints a line for each level whose file in `src/rules/levels/` keeps other
- * moves, stars or deals, or that has fewer than 8 deals proven. The files are
- * the design's, so a level is redrawn in the design's drafts, never by the
- * report. It takes every core, so it waits its turn in the queue
- * `yarn verify:changed` keeps.
+ * leaves to spare for the third, and half of them for the second. The table
+ * also reports how often turns of the wind after the careful player's moves
+ * actually move a fuzzball, and how many times in how many, since on a full
+ * board a turn moves none. Then it prints a line for each level whose file in
+ * `src/rules/levels/` keeps other moves, stars or deals, or that has fewer
+ * than 8 deals proven; the report only checks and never edits level files. It
+ * takes every core, so it waits its turn in the queue `yarn verify:changed`
+ * keeps.
  *
  * It exits with 1 where a level's file differs from what its games set,
  * and with 2, saying why, for a command line it can't read, before it
@@ -193,8 +191,7 @@ const HAIR = 1e-9;
 const CAREFUL_SHARE = 0.75;
 
 /**
- * The table's headings and the rule under them, as the sketch's report
- * prints them, and the wind's column after.
+ * The report table's Markdown headings and separator rule.
  *
  * @type {readonly string[]}
  */
@@ -205,9 +202,9 @@ const TABLE_HEAD = [
 
 const USAGE = `Usage: yarn report:levels [options]
 
-Plays every level as the design's sketch's report plays it, prints the
-sketch's table of them, and says where a level's file keeps other moves,
-stars or deals than its games set.
+Plays every level across 40 deals, prints the difficulty report table, and
+flags any level whose file keeps other moves, stars or deals than its games
+set.
 
   --set <id>      Play only the levels of a set
   -h, --help      Show this message`;
@@ -232,7 +229,7 @@ export async function loadReportApi() {
 
 /**
  * Returns the value a share of the way up a list sorted from the least, or
- * {@link OPEN_MOVES} for an empty one, as the sketch's report reads it.
+ * {@link OPEN_MOVES} for an empty one.
  *
  * @param {readonly number[]} sorted
  * @param {number} share From 0 to 1.
@@ -281,7 +278,7 @@ function clearedIn(games, moves) {
 
 /**
  * Returns how a level plays on the report's deals, and the moves, deals and
- * stars its games set, as the design's sketch's report sets them.
+ * stars its games set.
  *
  * @param {ReportApi} api
  * @param {ReportLevel} level
@@ -411,8 +408,7 @@ function gustsText({ gusts, gustsThatMove }) {
 }
 
 /**
- * Returns a level's row of the sketch's table, and its cell of the wind's
- * column.
+ * Returns a level's Markdown table row, including its wind-turn column.
  *
  * @param {ReportLevel} level
  * @param {LevelFigures} figures
@@ -514,9 +510,8 @@ export function differencesOf({ number, data }, figures) {
  * Once a thread fails, it stops every thread still playing, starts no
  * other, and rejects with what failed.
  *
- * A thread loads the API afresh for each level, as the sketch's report
- * starts a worker for each, since that takes a few tenths of a second
- * beside the seconds a level takes.
+ * A thread loads the API afresh for each level, since that takes a few tenths
+ * of a second beside the seconds a level takes.
  *
  * @param {readonly number[]} levels The levels' numbers.
  * @param {number} [threads] How many to play at once.

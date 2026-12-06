@@ -1,29 +1,13 @@
 import { SIM_TIMEOUT_MS } from "@fz/core/testing";
-import { DESIGN_SETS, designText } from "../../../testing/design_files";
 import { CLEARS_ASKED, REPORT_API, askOf } from "../../../testing/report_api";
-import { LEVELS, type LevelEntry } from "../levels";
+import { LEVELS, LEVEL_SETS, type LevelEntry } from "../levels";
 
 /**
- * Returns how many points from what a level asks the design's table of
- * findings lets the casual player clear it, or throws where it says none.
+ * How many percentage points from what a level asks the casual player may
+ * clear it on its 8 deals, rounded to whole times in 100 as the report
+ * rounds them, so which deal comes up changes little.
  */
-function leewayOf(design: string): number {
-  const points =
-    /\| The casual player clears, on each level's \d+ deals +\| Within (?<points>\d+) points of what the level asks/u.exec(
-      design,
-    )?.groups?.["points"];
-  if (points === undefined) {
-    throw new Error("The design's findings give the casual player no leeway.");
-  }
-  return Number(points);
-}
-
-/**
- * How many points from what a level asks the casual player may clear it,
- * on its deals, in whole times in 100: the design's, as its table of
- * findings says, found on the sketch's table, which rounds them so.
- */
-const LEEWAY = leewayOf(designText("design.md"));
+const LEEWAY = 4;
 
 /**
  * Returns how many whole times in 100 the casual player clears a level on
@@ -39,7 +23,7 @@ function clearsOf({ number, data }: LevelEntry): number {
   );
 }
 
-/** Returns what a set of the design's asks of its first level and of its last, or throws for a set that asks nothing. */
+/** Returns what a set asks of its first level and of its last, or throws for a set that asks nothing. */
 function firstAndLastAsks(set: string): { first: number; last: number } {
   const asks = CLEARS_ASKED[set] ?? [];
   const [first] = asks;
@@ -50,15 +34,14 @@ function firstAndLastAsks(set: string): { first: number; last: number } {
   return { first, last };
 }
 
-/** Each set of the design's after the first, beside the set before it. */
-const FOLLOWING = DESIGN_SETS.slice(1).map((set, at) => [
-  set,
-  DESIGN_SETS[at]!,
+/** Each set after the first, beside the set before it. */
+const FOLLOWING = LEVEL_SETS.slice(1).map(({ id }, at) => [
+  id,
+  LEVEL_SETS[at]!.id,
 ]);
 
-// The casual player held near each level's ask, on the level's own deals,
-// so which of them comes up changes little (docs/archive/fuzz-flux/design.md,
-// "Deals and the guarantee" and "The sketch").
+// Hold the casual player near each level's ask across its 8 deals so every
+// deal plays close to the level's intended difficulty.
 describe("every level's floor", { timeout: SIM_TIMEOUT_MS }, () => {
   it.each(LEVELS)(
     `lets the casual player clear level $number, $data.name, within ${String(LEEWAY)} points of what it asks, on its deals`,
@@ -75,10 +58,10 @@ describe("every level's floor", { timeout: SIM_TIMEOUT_MS }, () => {
   );
 });
 
-// Each set's first level easier than the last of the set before
-// (docs/archive/fuzz-flux/design.md, "The levels"): its ask higher by more than
-// the leeway on both, so with every level within its floor, even a half
-// point off it before rounding, the casual player clears it more often.
+// Keep each new set's opener noticeably easier than the previous set's finale:
+// its ask must exceed the prior finale's by more than twice the 4-point leeway,
+// so even at opposite ends of their bands (and rounding) the opener clears more
+// often.
 describe("the sets' asks", () => {
   it.each(FOLLOWING)(
     `ask more of %s's first level than of %s's last, by more than ${String(2 * LEEWAY)} points`,

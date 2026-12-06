@@ -1,6 +1,5 @@
 import { waitedWords, waitingWords } from "@fz/dev/queue";
 import { recordingPrinter } from "@fz/dev/script";
-import { designText } from "../src/testing/design_files";
 import { REPORT_API } from "../src/testing/report_api";
 import {
   type CarefulFigures,
@@ -84,6 +83,18 @@ function apiOf(given: Partial<ReportApi> = {}): ReportApi {
 /** A made-up level's row of the table, as its games play it. */
 const PLAYED_ROW =
   "| 1 | Opener | 5 | 75% | 75% | 100% | 5 | 3 | 6 | 9 | 8 | 75% | 75% to 75% | 50% to 100% | 1, 2 | 2.00 | 3 | 2.0 | 0.05 | - |";
+
+/** Pinned Markdown header lines of the report table. */
+const PINNED_TABLE_HEAD: readonly string[] = [
+  "| # | Level | Moves | Asked | Casual | Careful | Casual's middle | Careful's middle | Proof's middle | Proof's longest | Deals | Casual on its deals | Its deals range | All 40 deals range | Moves to spare for 2 and 3 stars | Waves a move | Most waves | Specials a game | Shuffles a game | Turns of the wind that move a fuzzball |",
+  "| - | ----- | ----- | ----- | ------ | ------- | --------------- | ---------------- | -------------- | --------------- | ----- | ------------------- | --------------- | ------------------ | -------------------------------- | ------------ | ---------- | --------------- | --------------- | -------------------------------------- |",
+];
+
+/** Pinned report rows for levels 1 and 2, verified end-to-end on worker threads. */
+const PINNED_LEVEL_ROWS: Readonly<Record<number, string>> = {
+  1: "| 1 | Three's company | 14 | 99% | 99% | 100% | 7 | 5 | 4 | 4 | 8 | 100% | 100% to 100% | 88% to 100% | 4, 9 | 2.12 | 9 | 3.5 | 0.00 | - |",
+  2: "| 2 | Four across | 18 | 99% | 100% | 100% | 10 | 7 | 4 | 6 | 8 | 100% | 100% to 100% | 88% to 100% | 5, 11 | 2.14 | 8 | 4.5 | 0.00 | - |",
+};
 
 /** Says what a spec's queue heard: how many runs joined it and left it, and how many levels were played by the time a run left it. */
 interface Queued {
@@ -273,7 +284,7 @@ describe("playedLevel", () => {
 });
 
 describe("run", () => {
-  it("prints the sketch's table, a level a row, and exits with 0 where each level's file keeps what its games set", async () => {
+  it("prints the report table, a level a row, and exits with 0 where each level's file keeps what its games set", async () => {
     const { code, out } = await ran([]);
 
     expect({ code, rows: out.slice(2) }).toEqual({
@@ -286,15 +297,10 @@ describe("run", () => {
     });
   });
 
-  it("heads the table as the sketch's report does, and the wind's column after", async () => {
-    const [heads, rule] = designText("sketch/results-table.md").split("\n");
-
+  it("heads the table with every pinned column, including the wind's column", async () => {
     const { out } = await ran([]);
 
-    expect(out.slice(0, 2)).toEqual([
-      `${heads!} Turns of the wind that move a fuzzball |`,
-      `${rule!} -------------------------------------- |`,
-    ]);
+    expect(out.slice(0, 2)).toEqual(PINNED_TABLE_HEAD);
   });
 
   it("writes in the wind's column the share of its turns that moved a fuzzball, in whole times in 100, and how many times in how many", async () => {
@@ -423,9 +429,7 @@ describe("the threads", () => {
     }).toEqual({ levels: api.levels.length, asked: api.asked(1) });
   });
 
-  it("plays each level on a thread of its own, which loads the game's API through Vite, its row the sketch's, a dash in the wind's column, and its moves, stars and deals those its file keeps", async () => {
-    const sketch = designText("sketch/results-table.md").split("\n");
-
+  it("plays each level on a thread of its own, which loads the game's API through Vite, matching its pinned row and file targets", async () => {
     const played = await playOnThreads([2, 1], 2);
 
     expect(
@@ -438,7 +442,7 @@ describe("the threads", () => {
       [2, 1].map((number) => {
         const { moves, stars, deals } = REPORT_API.levels[number - 1]!.data;
         return {
-          row: `${sketch[number + 1]!} - |`,
+          row: PINNED_LEVEL_ROWS[number],
           data: { moves, stars, deals },
         };
       }),

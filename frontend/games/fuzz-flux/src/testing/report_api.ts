@@ -1,11 +1,10 @@
 // What tools/report-levels.mjs plays, which it loads through Vite: a deal
 // of a level played to its end by the casual player and by the careful
-// one, with what the design's sketch's report counts of each game and what
-// each turn of the wind moved, and the proof's line on it, all by the
-// game's own rules, and how often each level asks the casual player to
-// clear it. The report sets each level's moves, stars and deals by them,
-// so this is held as the rules are (eslint.config.js), to their fence and
-// their exact arithmetic.
+// one, with each game's waves, specials, shuffles, how many pieces each turn
+// of the wind moved, and the proof's line on it, all by the game's own rules,
+// plus how often each level asks the casual player to clear it. The report
+// checks each level's moves, stars and deals against them, so this is held as
+// the rules are (eslint.config.js), to their fence and their exact arithmetic.
 
 import { levelAt } from "@fz/core/levels";
 import type { Game } from "../rules/board/board";
@@ -66,8 +65,8 @@ const CASUAL_GAMES = 16;
 
 /**
  * How many times in 100 the casual player should clear each level of a
- * set, first to last, by the set's id: what the level's moves are set to
- * give, the design's sketch's asks.
+ * set, first to last, by the set's id: the target clear rate each level's
+ * move count is tuned to meet.
  */
 export const CLEARS_ASKED: Readonly<Record<string, readonly number[]>> = {
   "warm-up": [99, 99, 98, 98, 98, 95, 92, 92, 80],
@@ -95,7 +94,7 @@ export function askOf({ number, set, data }: LevelEntry): number {
 /**
  * Returns the seed of the dice the casual player rolls in a game on a
  * deal, by the deal's seed and the game's place among its games, from 0,
- * as the sketch's report seeds them, so the games are the sketch's.
+ * keeping each deal's 16 games reproducible across runs.
  */
 function casualDiceOf(seed: number, game: number): number {
   return seed * 1000 + game + 17;

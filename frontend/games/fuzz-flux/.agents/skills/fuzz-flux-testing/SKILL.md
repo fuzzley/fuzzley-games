@@ -45,9 +45,8 @@ Then:
   own beside it,** so one that answers wrongly can't let a spec pass that
   tests nothing. A change to one that has none yet adds its spec first.
 - **The specs read the design's own files,** through
-  `src/testing/design_files.ts`: the sets' files and the sketch's results.
-  A number moved in the design and not the game, or in the game and not the
-  design, fails.
+  `src/testing/design_files.ts`: the sets' files. A number moved in the
+  design and not the game, or in the game and not the design, fails.
 - **Never edit a file a script writes:** the golden games,
   `src/rules/golden/<set>.json`, and `src/testing/golden_samples.ts`, which the
   sketch's `golden.mjs` writes; the certificates in
@@ -133,27 +132,28 @@ moves, and writes each set's lines, in the screen's frame, to
 ## The Floors and the Report
 
 - **`every_floor/casual.spec.ts`** holds the casual player
-  (`src/testing/casual.ts`) to each level's ask, within the design's 4
-  points, on the level's own deals, in the games `yarn report:levels`
-  plays on each: 16 a deal, their dice seeded as the sketch's report seeds
-  them. It holds each set's first level to ask more of the casual player
-  than the last of the set before, too.
-- **The asks, moves, deals and stars are the sketch's report's.** `CLEARS_ASKED`
-  (`src/testing/report_api.ts`) is held to its table,
-  `docs/archive/fuzz-flux/sketch/results-table.md`, and each level's moves,
-  deals and stars to its `results.json`, by `src/testing/report_api.spec.ts`.
-- **The players are the sketch's `bots.mjs`, ported:** the casual player,
-  the careful one (`playCarefully()`, `src/testing/careful.ts`, on
-  `carefulMove()` in `src/rules/move/hint.ts`) and the proof. Each adds its
-  decimal terms in the sketch's order, which breaks their ties as the
-  sketch breaks them, and `report_api.spec.ts` holds a game of each, and a
-  proof's line, to the sketch's report's.
-- **`yarn report:levels [--set <id>]`** plays every level as the sketch's
-  report does, on 40 deals each, prints its table with a column for the
-  wind's turns, and a line for each level whose file keeps other moves,
-  stars or deals than its games set, exiting with 1 then. It takes every
-  core, so it waits its turn in the queue `yarn verify:changed` keeps; all
-  36 levels take about 40 seconds.
+  (`src/testing/casual.ts`) to each level's ask, within 4 percentage points,
+  on the level's own 8 deals, in the 16 deterministic games per deal that
+  `yarn report:levels` plays. It also holds each set's first level to ask
+  more of the casual player than the last of the set before by more than
+  twice that leeway.
+- **The asks, moves, deals and stars are pinned in `report_api.spec.ts`.**
+  `CLEARS_ASKED` (`src/testing/report_api.ts`) is held to `PINNED_ASKS`, and
+  each level's moves, deals and stars to `PINNED_LEVEL_TARGETS`, by
+  `src/testing/report_api.spec.ts`.
+- **The players are deterministic bots:** the casual player, the careful one
+  (`playCarefully()`, `src/testing/careful.ts`, on `carefulMove()` in
+  `src/rules/move/hint.ts`) and the proof (`proofOf()`,
+  `src/testing/proof.ts`). Each adds its decimal terms in fixed order so
+  ties break identically in every engine, and `report_api.spec.ts` holds
+  pinned games of each and a proof line.
+- **`yarn report:levels [--set <id>]`** plays every level on 40 deals each,
+  prints its Markdown report table (including the wind-turn column), and
+  flags any level whose file keeps other moves, stars or deals than its games
+  set, exiting with 1 then. `tools/report-levels.spec.ts` pins the table
+  headers and levels 1–2's end-to-end rows. It takes every core, so it waits
+  its turn in the queue `yarn verify:changed` keeps; all 36 levels take about
+  40 seconds.
 
 ## When One Fails
 
