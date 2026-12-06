@@ -251,6 +251,9 @@ Each library keeps its specs' helpers in its `testing` entry. The
   slowly enough to time a spec out.
 - `@fz/style/testing`: `stylesheetPalettes()`, `paintRoles()` and
   `contrast()`, for a contrast spec.
+- `@fz/style/testing`: `paintRolesWhile(names, colors, work)` paints roles
+  around a sync or async callback and restores them when it settles, for a
+  render outside a test (such as `beforeAll` or `renderOnceFirst()`).
 - `@fz/style/testing/contrast`: `holdContrast(pairsIn)`, a case for each
   `ContrastPair` a game lists for a palette, in every palette, made with
   `against(on, under, colors, least?)` at `GRAPHIC` or `TEXT`;

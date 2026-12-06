@@ -143,6 +143,62 @@ export function stylesheetPalettes(file: string): StylesheetPalettes {
   };
 }
 
+/** Holds a CSS custom property's name, painted color and prior value. */
+interface RoleEntry {
+  readonly property: string;
+  readonly color: string;
+  readonly before: string;
+}
+
+/** Captures each role's CSS custom property name, new color and prior value. */
+function roleEntries<Key extends string>(
+  style: CSSStyleDeclaration,
+  names: Readonly<Record<Key, string>>,
+  colors: Readonly<Record<Key, string>>,
+): readonly RoleEntry[] {
+  return (Object.keys(names) as Key[]).map((key) => {
+    const property = `--fz-${names[key]}`;
+    return {
+      property,
+      color: colors[key],
+      before: style.getPropertyValue(property),
+    };
+  });
+}
+
+/** Restores each role's CSS custom property to its prior value, removing unset ones. */
+function restoreRoles(
+  style: CSSStyleDeclaration,
+  entries: readonly RoleEntry[],
+): void {
+  for (const { property, before } of entries) {
+    if (before === "") style.removeProperty(property);
+    else style.setProperty(property, before);
+  }
+}
+
+/** Returns whether a value is a thenable (`PromiseLike`). */
+function isPromiseLike<T>(value: T | PromiseLike<T>): value is PromiseLike<T> {
+  return (
+    (typeof value === "object" || typeof value === "function") &&
+    value !== null &&
+    "then" in value &&
+    typeof value.then === "function"
+  );
+}
+
+/** Waits for an async callback to settle, then restores the painted roles. */
+async function finishPainted<Result>(
+  pending: PromiseLike<Result>,
+  restore: () => void,
+): Promise<Result> {
+  try {
+    return await pending;
+  } finally {
+    restore();
+  }
+}
+
 /**
  * Gives the page `colors` until the test finishes, each under the role
  * `names` gives its key, as `ThemeService.roles()` reads them.
@@ -155,23 +211,59 @@ export function paintRoles<Key extends string>(
   colors: Readonly<Record<Key, string>>,
 ): void {
   const { style } = document.documentElement;
-  const painted = (Object.keys(names) as Key[]).map((key) => ({
-    property: `--fz-${names[key]}`,
-    color: colors[key],
-  }));
-  const before = painted.map(({ property }) => ({
-    property,
-    color: style.getPropertyValue(property),
-  }));
+  const entries = roleEntries(style, names, colors);
   onTestFinished(() => {
-    for (const { property, color } of before) {
-      if (color === "") style.removeProperty(property);
-      else style.setProperty(property, color);
-    }
+    restoreRoles(style, entries);
   });
-  for (const { property, color } of painted) {
+  for (const { property, color } of entries) {
     style.setProperty(property, color);
   }
+}
+
+/**
+ * Gives the page `colors` while `work` runs, each under the role `names`
+ * gives its key, then puts back what the page held before, whether `work`
+ * returns or throws.
+ *
+ * Unlike {@link paintRoles}, it works outside a test, such as in a
+ * `beforeAll` or `renderOnceFirst()`. When `work` returns a promise, the
+ * roles stay painted until it settles.
+ */
+export function paintRolesWhile<Key extends string, Result>(
+  names: Readonly<Record<Key, string>>,
+  colors: Readonly<Record<Key, string>>,
+  work: () => PromiseLike<Result>,
+): Promise<Result>;
+export function paintRolesWhile<Key extends string, Result>(
+  names: Readonly<Record<Key, string>>,
+  colors: Readonly<Record<Key, string>>,
+  work: () => Result,
+): Result;
+export function paintRolesWhile<Key extends string, Result>(
+  names: Readonly<Record<Key, string>>,
+  colors: Readonly<Record<Key, string>>,
+  work: () => Result | PromiseLike<Result>,
+): Result | Promise<Result> {
+  const { style } = document.documentElement;
+  const entries = roleEntries(style, names, colors);
+  for (const { property, color } of entries) {
+    style.setProperty(property, color);
+  }
+  const restore = (): void => {
+    restoreRoles(style, entries);
+  };
+  let result: Result | PromiseLike<Result>;
+  try {
+    result = work();
+  } catch (error) {
+    restore();
+    throw error;
+  }
+  if (isPromiseLike(result)) {
+    return finishPainted(result, restore);
+  }
+  restore();
+  return result;
 }
 
 /**

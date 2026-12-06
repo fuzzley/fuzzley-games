@@ -1,4 +1,5 @@
 import { Component, InjectionToken, inject } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
 import { render, screen } from "@testing-library/angular";
 import { renderOnceFirst } from "./render_once_first";
 
@@ -35,5 +36,27 @@ describe("renderOnceFirst, as the first test starts", () => {
     });
 
     expect(document.body.textContent).toBe("Hi");
+  });
+});
+
+describe("renderOnceFirst, when the render fails", () => {
+  it("resets the TestBed so later tests start clean", async () => {
+    let hook: (() => Promise<void>) | undefined;
+    renderOnceFirst(
+      async () => {
+        // Instantiate the TestBed before failing, as a real render does.
+        TestBed.inject(GREETING);
+        await Promise.reject(new Error("boom"));
+      },
+      [{ provide: GREETING, useValue: "Stale" }],
+      (fn) => {
+        hook = fn;
+      },
+    );
+
+    const error: unknown = await hook!().catch((caught: unknown) => caught);
+
+    expect(error).toEqual(new Error("boom"));
+    expect(TestBed.inject(GREETING, null)).toBeNull();
   });
 });
