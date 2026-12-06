@@ -1,93 +1,88 @@
 ---
 name: fuzz-flux-content
-description: What redrawing a level, adding a set of levels, or bringing in an element takes in Fuzz Flux: the design's drafts and sketch first, then the files each takes in the game, the order they land in and the checks that hold each. Triggers on: frontend/games/fuzz-flux level, level set, redraw a level, drafts.mjs, element, ELEMENT_IDS, ELEMENT_RULES, LEVEL_SETS, CERTIFICATES, LEGEND, STAND_INS.
+description: What redrawing a level, adding a set of levels, or bringing in an element takes in Fuzz Flux: the files each edits in the game, the order they land in, and the scripts and checks that hold each. Triggers on: frontend/games/fuzz-flux level, level set, redraw a level, element, ELEMENT_IDS, ELEMENT_RULES, LEVEL_SETS, CERTIFICATES, LEGEND, STAND_INS.
 ---
 
 # Adding to Fuzz Flux
 
-What each addition to the game takes. How the specs run, and what to do when the
-golden games, the certificates or the floors fail, are the
-[`fuzz-flux-testing`](../fuzz-flux-testing/SKILL.md) skill's. The design is
-`docs/archive/fuzz-flux/design.md`: what each element does ("What else is on a
-board"), the rules a level keeps ("The levels") and the appendix's tables of the
-drafts. Paths are relative to `frontend/games/fuzz-flux/`, where the game's
-commands run, but for the design's, under `docs/archive/fuzz-flux/`, whose
-scripts run from anywhere.
+What each addition to the game takes. How the specs run, and what to do when
+the golden games, the certificates or the floors fail, are the
+[`fuzz-flux-testing`](../fuzz-flux-testing/SKILL.md) skill's. Level-shape
+invariants live in `src/rules/levels/level_rules.ts`, element behaviors in
+`src/rules/elements/`, and all paths below are relative to
+`frontend/games/fuzz-flux/`, where the commands run.
 
-## Where the Levels Come From
+## Where the Levels Live
 
-The levels are the design's. Each is drawn, played and proven there, and the
-game keeps a copy:
+The game's levels live as committed JSON files in `src/rules/levels/` (nine
+levels to a set):
 
-- **`docs/archive/fuzz-flux/levels/drafts.mjs`** draws every level, its board a
-  picture in the legend its doc gives, nine to a set in `SETS`.
-- **`docs/archive/fuzz-flux/sketch/report.mjs`** plays every draft with the
-  sketch's players, against what its place in its set asks (`TARGETS`), and
-  writes the moves, deals and stars it sets to `results.json`, the proof's
-  line on each deal to `certificates.json`, and its table to
-  `results-table.md`, all beside it.
-- **`docs/archive/fuzz-flux/levels/build.mjs`** writes each set's JSON beside
-  the drafts, each draft with what the report set it.
-- **The game's sets in `src/rules/levels/`** are those files, copied and
-  formatted by Prettier. `src/rules/levels/levels.spec.ts` holds each to
-  the design's, and every level to the rules a level keeps
-  (`levelProblem()` and `arrivalProblem()`,
-  `src/rules/levels/level_rules.ts`, whose docs give each rule).
+- **`src/rules/levels/<set>.json`** defines each set's levels, each board a
+  picture in `LEGEND` (`src/rules/board/legend.ts`), with its `moves`,
+  `deals`, and `stars`. `src/rules/levels/levels.ts` loads them into
+  `LEVEL_SETS` and `LEVELS`.
+- **`src/rules/levels/levels.spec.ts`** holds every level to the rules a
+  level keeps (`levelProblem()` and `arrivalProblem()`,
+  `src/rules/levels/level_rules.ts`, whose docs state each rule), and
+  `src/rules/levels/level.spec.ts` checks `levelSetOf()` parses each set
+  file whole.
+- **`yarn report:levels [--set <id>]`** plays each level across 40 deals
+  with the casual and careful players against `CLEARS_ASKED`
+  (`src/testing/report_api.ts`, pinned in `src/testing/report_api.spec.ts`)
+  and verifies each level's `moves`, `deals`, and `stars` match what its
+  games set.
+- **`yarn certify:deals [--set <id>]`** writes each deal's clearing line
+  (in screen coordinates) to `src/rules/levels/certificates/<set>.json`,
+  which `src/rules/levels/every_level/certificates.spec.ts` replays to clear
+  on the last move.
 
 Then:
 
-- **A level's `id` is its number among the design's levels, for good.**
-  The records and the saved games keep a level by it, and the drafts number
-  the levels in order, so a level goes in after the last, never between
-  two.
+- **A level's `id` is its permanent number in play order.** Saved games and
+  records keep a level by it, so a new level goes in after the last, never
+  between two.
 - **Its `name`, and its set's,** are player text, which the bar and Choose
   a level show: the `player-text` skill's catalogs give a level's name its
-  shape. Its `idea` and its set's `about` are the design's, which no page
+  shape. Its `idea` and its set's `about` are internal notes, which no page
   shows.
 
 ## Redrawing a Level
 
-A redraw keeps the sketch, the design and the game on one level. It
-rewrites files every set shares, so it runs alone, beside no other change
-to the levels.
+A redraw runs alone, beside no other change to the levels. Never lower
+`CLEARS_ASKED` or widen the 4-point `LEEWAY` in
+`src/rules/levels/every_floor/casual.spec.ts` to let a level pass.
 
-1. **Redraw it in `drafts.mjs`,** never in its set's file in
-   `src/rules/levels/`, which `levels.spec.ts` holds to the design's. Keep
-   what it is for: its idea, what it brings in, and how its board opens.
+1. **Redraw the level in `src/rules/levels/<set>.json`.** Keep what it is
+   for: its `id`, its `idea`, what it brings in, and how its board opens.
    Change as little as passes the check.
-2. **Try it** with `node docs/archive/fuzz-flux/sketch/report.mjs <number>`,
-   which plays that level alone and prints its row, writing nothing, after each
-   change.
-3. **Play all 36** with `node docs/archive/fuzz-flux/sketch/report.mjs`, which
-   writes its three files. It takes every core and waits in no queue, so
-   run it while no check runs.
-4. **Build the sets** with `node docs/archive/fuzz-flux/levels/build.mjs`, then
-   **write the golden games again** with
-   `node docs/archive/fuzz-flux/sketch/golden.mjs`, which plays the sets' JSON.
-5. **Copy each set's JSON that `build.mjs` changed** over the game's,
-   `src/rules/levels/<set>.json`, and format it
+2. **Measure it** with `yarn report:levels --set <set id>`, which plays
+   every level in the set across 40 deals and reports any mismatch in
+   `moves`, `deals`, or `stars` (it joins the machine queue used by
+   `yarn verify:changed`). Update the level's `moves`, `deals`, and `stars`
+   in `src/rules/levels/<set>.json`, update `PINNED_LEVEL_TARGETS` in
+   `src/testing/report_api.spec.ts`, and format the JSON
    (`node_modules/.bin/prettier --write games/fuzz-flux/src/rules/levels/<set>.json`,
-   from `frontend/`). A redraw changes its own set's, and a change to the
-   sketch's rules may change any.
-6. **Certify each such set again,** `yarn certify:deals --set <set id>`,
-   or every set with no `--set`, whose lines
-   `every_level/certificates.spec.ts` replays to clear each deal on its last
-   move.
-7. **Bring the design along:** the level's row in design.md's appendix, as
-   `node docs/archive/fuzz-flux/levels/table.mjs` prints it, and any figure of
-   "The sketch" the report moved; the feel sketch, which plays every draft,
-   bundled again with `node docs/archive/fuzz-flux/sketch/feel/bundle.mjs`; and
-   the set's picture of its levels as they open, with
-   `node docs/archive/fuzz-flux/mocks/make-mocks.mjs levels`.
-8. **Check it** with the specs that read what it rewrote:
+   from `frontend/`).
+3. **Certify the set again** with `yarn certify:deals --set <set id>` (or
+   with no `--set` if a rules change touched multiple sets), whose lines
+   `src/rules/levels/every_level/certificates.spec.ts` replays to clear each
+   deal on its last move.
+4. **Update pinned golden games** in `src/rules/golden/<set>.json` (and
+   `src/testing/golden_samples.ts` if a sample position moved) for the
+   redrawn level's deals and certified lines. No workspace script writes
+   golden files yet; compute updated lines in the `GOLDEN_GAME` format
+   using `writtenOut()` and `digestOf()` (`src/testing/golden.ts`) and
+   `randomGame()` (`src/testing/random_games.ts`) after verifying the move
+   traces.
+5. **Check it** with the specs that read what changed:
    `yarn vitest run --project pure src/rules/levels src/testing tools`,
    then `--project sim src/rules`, and `yarn report:levels --set <set id>`,
    which exits with 0 once each level's file keeps what its games set. The
    change's check, `yarn verify:changed`, runs them all again.
 
 Say in the change's body why the level was redrawn, the check that failed or
-the owner's word, what changed, row by row, and its row of the report before
-and after.
+the owner's word, what changed, row by row, and its row of
+`yarn report:levels` before and after.
 
 A redraw reaches past the level's own files:
 
@@ -103,28 +98,33 @@ A redraw reaches past the level's own files:
 
 ## A Set
 
-Its levels are drafted, played and proven as a redraw's are: nine in a set
-of its own in `drafts.mjs`' `SETS`, and what each asks a row of the report's
-`TARGETS`, the set's first level asking more than the last of the set
-before by more than twice the floors' leeway. Then, in the game:
+Nine levels go in a new `src/rules/levels/<set>.json`, tuned via
+`yarn report:levels --set <set id>` (run with the set temporarily added to
+`LEVEL_SETS` and `CLEARS_ASKED`, then both reverted until step 3 so step 1
+does not fail `src/testing/report_api.spec.ts`) where the set's first level
+asks more than the last of the set before by more than twice the 4-point
+leeway. Then, in order:
 
 1. **Its file** in `src/rules/levels/`, and its JSON added to `SET_FILES`
-   in `src/rules/levels/level.spec.ts`. Its asks go into `CLEARS_ASKED`
-   (`src/testing/report_api.ts`) and `PINNED_ASKS` in
-   `src/testing/report_api.spec.ts`, alongside each level's moves, deals
-   and stars in `PINNED_LEVEL_TARGETS`.
+   in `src/rules/levels/level.spec.ts`.
 2. **Its certificates.** `yarn certify:deals --set <set id>` certifies the
    levels of `LEVELS`, so it runs with the set in `LEVEL_SETS` for that run
    alone, and the commit takes only the certificates' file, with its name
    in `src/app/debug/certificate_line.spec.ts`.
 3. **Its join,** a commit of its own: its file imported in
-   `src/rules/levels/levels.ts` and placed last in `LEVEL_SETS`, which
-   `levels.spec.ts` lists, numbering every level by its id, and its
-   certificates imported in `src/testing/certificates.ts` and placed in
-   `CERTIFICATES`, which `src/testing/certificates.spec.ts` holds to every
-   level the game plays. The golden games and random-play checks (via
-   `PLAYABLE_LEVELS`), the replays, the floors, the report and the layout
-   check go through `LEVEL_SETS`/`LEVELS`, so they turn on with the join.
+   `src/rules/levels/levels.ts` and placed last in `LEVEL_SETS` (with its
+   ids and names in `levels.spec.ts`), its asks in `CLEARS_ASKED`
+   (`src/testing/report_api.ts`) and `PINNED_ASKS` alongside each level's
+   moves, deals, and stars in `PINNED_LEVEL_TARGETS`
+   (`src/testing/report_api.spec.ts`), its golden games committed in
+   `src/rules/golden/<set>.json` (computed via `writtenOut()`, `digestOf()`,
+   and `randomGame()` after verifying the move traces, since no workspace
+   script generates them yet), and its certificates imported in
+   `src/testing/certificates.ts` and placed in `CERTIFICATES`, which
+   `src/testing/certificates.spec.ts` holds to every level the game plays.
+   The golden games and random-play checks (via `PLAYABLE_LEVELS`), the
+   replays, the floors, the report and the layout check go through
+   `LEVEL_SETS`/`LEVELS`, so they turn on with the join.
 
 - **Its time:** each set adds to `sim`, which CI's test job runs within its
   time limit. Time the set's `sim` specs on one worker (`--maxWorkers 1`)
@@ -135,15 +135,8 @@ before by more than twice the floors' leeway. Then, in the game:
 
 ## An Element
 
-An element is the design's before it is the game's, since the rules are the
-sketch's: at the owner's word, it is written into the sketch's rules
-(`docs/archive/fuzz-flux/sketch/engine.mjs`), the drafts' legend, the golden
-games' words (the sketch's `golden_words.mjs` and `golden_digest.mjs`), what the
-players make of it (its `bots.mjs`), the feel sketch
-(`docs/archive/fuzz-flux/sketch/feel/feel.mjs`), the sound script
-(`docs/archive/fuzz-flux/sound/sounds.mjs`, written out by `make-sounds.mjs`
-beside it) and design.md, and its levels are drafted as a set's are. The game
-then takes it in this order, each step a whole commit or two.
+An element is added only at the owner's word, in this order, each step a
+whole commit or two:
 
 1. **Its place, as a stand-in.** Its id in `ELEMENT_IDS`
    (`src/rules/catalog/elements.ts`), where the levels bring it in; what it
@@ -178,9 +171,10 @@ then takes it in this order, each step a whole commit or two.
    `src/rules/tuning.ts`.
    - **A moment no hook covers** is a new hook of `ElementRule`, called
      where the move plays that moment, and a new kind of hit joins `Hit`
-     (`src/rules/move/record.ts`), with its words in the golden digest,
-     both `src/testing/golden.ts`' and the sketch's.
-   - **The players** weigh it as `bots.mjs` does: the casual player's `LOOK`
+     (`src/rules/move/record.ts`), formatted in `src/testing/golden.ts`,
+     covered in `src/testing/golden_samples.ts`, and mutated in
+     `src/testing/golden.spec.ts`' `PLANTED`.
+   - **The players** weigh it in the casual player's `LOOK`
      (`src/testing/casual.ts`) and the careful player's `worthOf()`
      (`src/rules/move/hint.ts`).
    - **Its words** are player text: each square's name and what its hits
@@ -190,7 +184,8 @@ then takes it in this order, each step a whole commit or two.
      own in `src/app/help/entries/`, placed in `HELP_THINGS`
      (`src/app/help/things.ts`).
    - **A move played by hand** that shows each of its hits joins
-     `MOVE_FIXTURES`, its record the sketch's.
+     `MOVE_FIXTURES`, its expected record written from the rule and verified
+     by hand (never blindly copied from `play()`).
 4. **Its feel,** each number it adds to `FeelTuning`
    (`src/view/timeline/feel.ts`), pinned in `PINNED_FEEL` in `feel.spec.ts`
    and named in `SLIDER_NAMES`, as the `fuzz-flux-testing` skill's "The Feel

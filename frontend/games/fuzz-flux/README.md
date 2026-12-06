@@ -7,8 +7,7 @@ https://fuzzley.games/play/fuzz-flux/.
 It is an [Angular](https://angular.dev/) app on the Fuzzley Games shared
 libraries (`frontend/lib/`), built with [Vite](https://vite.dev/) and tested
 with [Vitest](https://vitest.dev/). [Phaser](https://phaser.io/) draws its
-board, through `@fz/phaser`. Its rules, levels, look and sound are designed
-in `docs/archive/fuzz-flux/`.
+board, through `@fz/phaser`.
 
 ## Development
 
@@ -24,7 +23,7 @@ yarn workspace fuzz-flux check:layout         # the build's layout, in headless 
 yarn workspace fuzz-flux capture:screenshots  # the site's images, from yarn dev
 yarn workspace fuzz-flux build:sounds         # write the sounds again
 yarn workspace fuzz-flux certify:deals        # prove every deal can be cleared
-yarn workspace fuzz-flux report:levels        # play every level as the design's report does
+yarn workspace fuzz-flux report:levels        # check every level's difficulty, moves, deals and stars
 ```
 
 ## License

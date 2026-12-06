@@ -5,13 +5,12 @@ description: How Fuzz Flux's specs run and are written, and what to do when a pi
 
 # Testing Fuzz Flux
 
-How Fuzz Flux's specs run, the helpers they share, and what to do when one
-that holds the game to its design's sketch fails. The patterns of every
-Angular workspace's specs are the `angular-testing` skill's, the headless
-Phaser harness is `phaser-core`'s, and the rules every spec follows are in
-`.agents/AGENTS.md`, under "Writing Unit Tests". Paths are relative to
-`frontend/games/fuzz-flux/`, where the commands run, but for the design's,
-named in full under `docs/archive/fuzz-flux/`, whose scripts run from anywhere.
+How Fuzz Flux's specs run, the helpers they share, and what to do when a
+pinned check fails. The patterns of every Angular workspace's specs are the
+`angular-testing` skill's, the headless Phaser harness is `phaser-core`'s,
+and the rules every spec follows are in `.agents/AGENTS.md`, under "Writing
+Unit Tests". Paths are relative to `frontend/games/fuzz-flux/`, where the
+commands run.
 
 ## Commands and Coverage
 
@@ -49,14 +48,12 @@ Then:
   `src/rules/golden/`, certificates in `src/rules/levels/certificates/`,
   pinned feel/ladder/timeline/sound constants in their specs, and pinned
   sound measures in `tools/sounds/measures.mjs`.
-- **Never edit a file a script writes:** the golden games,
-  `src/rules/golden/<set>.json`, and `src/testing/golden_samples.ts`, which the
-  sketch's `golden.mjs` writes; the certificates in
-  `src/rules/levels/certificates/` (`yarn certify:deals`); and the sounds in
-  `src/scene/sounds/` (`yarn build:sounds`). The sets' files in
-  `src/rules/levels/` are copies of the design's, which
-  `docs/archive/fuzz-flux/levels/build.mjs` writes. Change what the script
-  reads, and run it.
+- **Never hand-edit generated artifacts:** the certificates in
+  `src/rules/levels/certificates/` (`yarn certify:deals`) and the encoded
+  sounds in `src/scene/sounds/` (`yarn build:sounds`) are written by scripts;
+  change what the script reads and rerun it. Committed golden fixtures
+  (`src/rules/golden/<set>.json` and `src/testing/golden_samples.ts`) are
+  never regenerated to hide a regression.
 
 ## Boards and Moves
 
@@ -78,20 +75,20 @@ Then:
   (`src/rules/board/orientation.ts`) take a square from one to the other.
   On a game whose frame is unturned the two agree, so a spec that mixes
   them passes until the wind turns.
-- **The moves played by hand are the sketch's.** `MOVE_FIXTURES` and
-  `ENCORE_FIXTURE` (`src/testing/move_fixtures.ts`), a move for each kind of
-  event, and `SKETCH_MOVES` (`src/testing/sketch_moves.ts`), the storyboards'
-  and the busiest, each hold a board and the record the sketch's `play()` or
-  `encore()` makes of it, in the record's words. `src/rules/move/play.spec.ts`
-  and `encore.spec.ts` beside it hold the rules to the first two, and the view
-  and the scene are specced on them. A new one's record is the sketch's, read
-  into the game's words as `docs/archive/fuzz-flux/sketch/golden_words.mjs`'
-  `recordOf()` reads one, never `play()`'s own, or its spec holds the rules to
-  themselves.
+- **The moves played by hand are committed pinned fixtures.**
+  `MOVE_FIXTURES` and `ENCORE_FIXTURE` (`src/testing/move_fixtures.ts`), a
+  move for each kind of event, and `SKETCH_MOVES`
+  (`src/testing/sketch_moves.ts`), the storyboards' and the busiest, each
+  hold a board and the expected `MoveRecord` (or encore record) for playing
+  its swap. `src/rules/move/play.spec.ts` and `encore.spec.ts` beside it
+  hold the rules to the first two, and the view and the scene are specced on
+  them. A new fixture's expected record is written from the rules
+  specification and verified by hand—never blindly copied from `play()`'s
+  output, or its spec holds the rules to themselves.
 - **Random play** is `randomGame()` (`src/testing/random_games.ts`);
   `src/rules/golden/whole_boards.spec.ts` holds every board it leaves
   whole, and `src/rules/move/settle_properties.spec.ts` settles random
-  boards of every size the design allows.
+  boards of every size the level rules allow.
 
 ## The Golden Games
 
@@ -159,7 +156,7 @@ moves, and writes each set's lines, in the screen's frame, to
 
 ## When One Fails
 
-Each of these replays the sketch's own play. Finding the fault:
+Each of these replays committed pinned play. Finding the fault:
 
 1. **A golden game** says which set, game, level, deal and move, the two
    digests side by side, and the game's state written out. Trace the failing
@@ -172,23 +169,27 @@ Each of these replays the sketch's own play. Finding the fault:
    with them passing a replay fails only where a certificates file or a
    level file moved: `every_level/certificates.spec.ts` names the failing
    move or outcome, `src/testing/certificates.spec.ts` flags missing or
-   extra deal seeds, and `src/rules/levels/levels.spec.ts` flags a moved
-   level file. Put back what moved it, or recertify with
-   `yarn certify:deals --set <set id>` if the change was intended.
-4. **A floor.** Play the level's failing games beside the sketch's, its
-   `casualMove()` (`bots.mjs`) and `play()`, to the first move that
-   differs: whichever differs there, the casual player, its dice
-   (`seededDice()`, `src/testing/dice.ts`) or a rule, is at fault, and its
-   spec gains the case.
-5. **Where the sketch is shown at fault,** or the owner changes a rule, change
-   the sketch (`docs/archive/fuzz-flux/sketch/engine.mjs`, or `bots.mjs` for a
-   player) beside the port. Then run `golden.mjs`, the sketch's `report.mjs`
-   (all 36, which takes every core and joins no queue, so run it alone) and, for
-   a change to the rules, `feel/bundle.mjs`, whose page plays by them. Read the
-   diffs, and name in the commit's body the fault, the sketch's lines it changed
-   and the golden games that moved. A report whose moves, deals or stars move
-   has moved the levels: carry it through as a redraw is, as the
-   `fuzz-flux-content` skill's "Redrawing a Level" says.
+   extra deal seeds, and `src/testing/report_api.spec.ts`
+   (`PINNED_LEVEL_TARGETS`) flags moved moves, deals, or stars (while
+   golden and certificate replays catch moved boards or goals). Put back
+   what moved it, or recertify with `yarn certify:deals --set <set id>` if
+   the change was intended.
+4. **A floor.** Inspect the level's failing games from `playCasually()`
+   (`src/testing/casual.ts`), `seededDice()` (`src/testing/dice.ts`), or
+   `play()` to find which move diverged from the level's pinned behavior,
+   and add a targeted `pure` spec case for that fault before fixing it.
+5. **When a rule changes intentionally** at the owner's word, update the
+   rules and hand-written move fixtures (`MOVE_FIXTURES`, `ENCORE_FIXTURE`,
+   `SKETCH_MOVES`), then run `yarn report:levels` to see whether any
+   level's moves, deals, or stars shifted. Carry any shifted levels through
+   as `fuzz-flux-content`'s "Redrawing a Level" says (updating the level
+   JSONs, `PINNED_LEVEL_TARGETS`, and `yarn certify:deals`). Finally,
+   update `src/rules/golden/<set>.json` and `src/testing/golden_samples.ts`
+   (no workspace script generates them yet; compute entries via
+   `writtenOut()` and `digestOf()` in `src/testing/golden.ts` and
+   `randomGame()` in `src/testing/random_games.ts` after verifying the move
+   traces). Name the rule change and every moved fixture in the commit's
+   body.
 
 A change to how a move plays reaches past the specs: a saved game and a
 reported game are their moves, replayed (`src/rules/run/saved_game.ts`),
@@ -218,8 +219,8 @@ so one the change no longer replays is dropped.
   each event, which it plays by its wave's `motion` (`WavePlay`,
   `src/view/timeline/wave_play.ts`) as the timeline is built, never in the
   scene, so an event's spec plays it once more with `motion: "less"`.
-- **The design's measures and the pools:**
-  `src/view/timeline/measures.spec.ts` holds the storyboards' clips, at 30
+- **The storyboard timing measures and the pools:**
+  `src/view/timeline/measures.spec.ts` holds the storyboard clips, at 30
   frames a second, to `SKETCH_MOVES`' timelines, and
   `src/view/timeline/limits.spec.ts` holds `POOLS` to the most of each
   effect the busiest moves show at once (`mostAtOnce()`,

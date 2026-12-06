@@ -4,27 +4,32 @@ These rules are Fuzz Flux's own. Every game's, in
 [frontend/games/AGENTS.md](../AGENTS.md), the frontend's, in
 [frontend/AGENTS.md](../../AGENTS.md), and the repository's apply too.
 
-- **The design's sketch is the oracle.** The rules are a port of
-  `docs/archive/fuzz-flux/sketch/engine.mjs`, held to it by the golden games,
-  and where the two differ, the port is at fault until shown otherwise. A failed
-  golden game, certificate or floor is a fault to find in the port, as the
-  `fuzz-flux-testing` skill's "When One Fails" says, never one to pass by
-  changing the sketch to match. A rule changes only at the owner's word, and a
-  rule so changed, or a fault shown in the sketch, is changed in the sketch in
-  the same commit as in the port.
-- **A move played by hand that fails is the port's bug.** Its record is
-  the sketch's play, never written again from what `play()` makes.
+- **The committed pinned fixtures are the oracle.** The rules are held to
+  pinned golden games (`src/rules/golden/`), golden digest samples
+  (`src/testing/golden_samples.ts`), hand-written move fixtures
+  (`src/testing/move_fixtures.ts`), and certificates
+  (`src/rules/levels/certificates/`). A failed golden game, certificate, or
+  floor is a fault to find in the rules, as the `fuzz-flux-testing` skill's
+  "When One Fails" says, never one to pass by regenerating fixtures to match
+  broken code. A rule changes only at the owner's word, with affected
+  fixtures updated deliberately in the same commit and explained in its body.
+- **A move played by hand that fails is a rules bug.** Its record in
+  `MOVE_FIXTURES` or `ENCORE_FIXTURE` is a pinned expected outcome, never
+  rewritten blindly from what `play()` or `encore()` makes, or its spec
+  holds the rules to themselves. (Timeline and pool fixtures in
+  `SKETCH_MOVES` follow the same hand-verified rule.)
 - **No level is eased past its floor.** What each level asks of the casual
-  player, the `TARGETS` of the sketch's `report.mjs`, and the floors'
-  leeway are the design's: neither is lowered or widened to let a level
-  pass. A level is redrawn only for a failed check or at the owner's word,
-  as the `fuzz-flux-content` skill's "Redrawing a Level" says.
+  player (`CLEARS_ASKED` in `src/testing/report_api.ts`, pinned in
+  `src/testing/report_api.spec.ts`) and the 4-point floor leeway
+  (`src/rules/levels/every_floor/casual.spec.ts`) are fixed: neither is
+  lowered or widened to let a level pass. A level is redrawn only for a
+  failed check or at the owner's word, as the `fuzz-flux-content` skill's
+  "Redrawing a Level" says.
 - **Before writing or changing a spec, read the `fuzz-flux-testing`
   skill.** It has the three Vitest projects and what runs in each, the
-  boards drawn as pictures and the moves the sketch played, what the
-  golden games, the certificates and the floors hold, and the feel's, the
+  boards drawn as pictures and the pinned move fixtures, what the golden
+  games, the certificates and the floors hold, and the feel's, the
   timeline's, the scene's and the shell's helpers.
 - **Before redrawing a level, adding a set, or bringing in an element,
-  read the `fuzz-flux-content` skill.** It has the design's scripts each
-  runs first, the files each takes in the game, the order they land in and
-  the checks that hold each.
+  read the `fuzz-flux-content` skill.** It has the files each edits in the
+  game, the order they land in, and the scripts and checks that hold each.
