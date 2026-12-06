@@ -1,11 +1,11 @@
-import { isListOf, isRecord } from "@fz/core/json";
 import { itemAt } from "@fz/core/records";
 import { SIM_TIMEOUT_MS } from "@fz/core/testing";
 import type { GuestEntry } from "../rules/visits/guests";
 import { GUESTS } from "../rules/visits/guests";
+import reportTables from "../rules/visits/golden/report_tables.json";
 import { REQUESTS } from "../rules/visits/requests";
 import { REQUEST_SETS } from "../rules/visits/sets";
-import { designCall, designExport, designTable } from "./design_files";
+import solverFixture from "./fixtures/solver.json";
 import { lookOf } from "./looks";
 import {
   GUESTS_HEADING,
@@ -20,15 +20,22 @@ import {
   tableLines,
 } from "./report_api";
 
-/** The headings of results.md's tables, each set's and then the guests'. */
+/** The pinned report tables, keyed by heading. */
+const PINNED_TABLES: Readonly<Record<string, readonly string[]>> = reportTables;
+
+/** The headings of the pinned report tables, each set's and then the guests'. */
 const HEADINGS = [...REQUEST_SETS.map(({ name }) => name), GUESTS_HEADING];
 
 /** What a search found for a request in the specs' made-up plays: a look that took 3 changes. */
 const FOUND = { changes: 3, look: lookOf({ hat: "crown" }) };
 
-/** Returns the lines of results.md's table under a heading. */
+/** Returns the lines of the pinned report table under a heading. */
 function resultsTable(heading: string): readonly string[] {
-  return designTable("sketch/results.md", heading);
+  const lines = PINNED_TABLES[heading];
+  if (lines === undefined) {
+    throw new RangeError(`No pinned report table for "${heading}".`);
+  }
+  return lines;
 }
 
 /** Returns a line of a table's cells, each without the spaces that pad it. */
@@ -39,7 +46,7 @@ function cellsOf(line: string): readonly string[] {
     .map((cell) => cell.trim());
 }
 
-/** Returns the cells of a row of results.md's table under a heading, by the row's place, from 1. */
+/** Returns the cells of a row of the pinned table under a heading, by the row's place, from 1. */
 function resultsRow(heading: string, row: number): readonly string[] {
   return cellsOf(itemAt(resultsTable(heading), row + 1));
 }
@@ -69,7 +76,7 @@ const UNPLEASABLE: GuestEntry = {
 
 describe("tableLines", () => {
   it.each(HEADINGS)(
-    "lays out results.md's table of %s from its cells as results.md writes it",
+    "lays out the pinned %s table from its cells byte for byte",
     (heading) => {
       const [head = "", , ...rows] = resultsTable(heading);
 
@@ -89,7 +96,7 @@ describe("tableLines", () => {
 });
 
 describe("requestRow", () => {
-  it("writes a request's number, name, wishes, fewest changes, shares and gift, as results.md does", () => {
+  it("writes a request's number, name, wishes, fewest changes, shares and gift", () => {
     const row = requestRow(requestEntry(1), {
       found: FOUND,
       atLeast: [0.94, 0.648, 0.2],
@@ -138,7 +145,7 @@ describe("requestRow", () => {
 });
 
 describe("guestRow", () => {
-  it("writes a guest's number, name, wishes, fewest things, shares and gift, as results.md does", () => {
+  it("writes a guest's number, name, wishes, fewest things, shares and gift", () => {
     const row = guestRow(guestEntry(4), {
       fewest: {
         things: 2,
@@ -159,7 +166,7 @@ describe("guestRow", () => {
     ]);
   });
 
-  it("writes a guest's secret wish by its words alone, as the sketch's report does", () => {
+  it("writes a guest's secret wish by its words alone", () => {
     const [first, second, third] = guestEntry(1).data.wishes;
     const entry: GuestEntry = {
       ...guestEntry(1),
@@ -192,7 +199,7 @@ describe("requestPlayed", () => {
   // `pure`, whose coverage reaches the number drawn where none is given,
   // which slows it two or three times over.
   it(
-    "plays a request as the sketch's report does, its row results.md's",
+    "plays a request to its pinned report row",
     { timeout: SIM_TIMEOUT_MS },
     () => {
       const entry = requestEntry(3);
@@ -203,17 +210,10 @@ describe("requestPlayed", () => {
     },
   );
 
-  it("draws as many looks at random as it is told, as the design's random dresser does", async () => {
-    const requests = await designExport("requests/requests.mjs", "REQUESTS");
-    const design = await designCall(
-      "sketch/solve.mjs",
-      "randomDresser",
-      isListOf(requests, isRecord) ? requests[2]?.["request"] : undefined,
-      await designCall("sketch/solve.mjs", "wardrobeAt", 3),
-      50,
+  it("draws as many looks at random as it is told, matching the pinned 50-look shares", () => {
+    expect(requestPlayed(requestEntry(3), 50).atLeast).toEqual(
+      solverFixture.randomDresser.sample50,
     );
-
-    expect(requestPlayed(requestEntry(3), 50).atLeast).toEqual(design);
   });
 });
 
@@ -222,7 +222,7 @@ describe("guestPlayed", () => {
   // second alone: it stays in `pure`, whose coverage reaches the number
   // played where none is given, which slows it two or three times over.
   it(
-    "plays a guest as the sketch's report does, its row results.md's",
+    "plays a guest to its pinned report row",
     { timeout: SIM_TIMEOUT_MS },
     () => {
       const entry = guestEntry(3);

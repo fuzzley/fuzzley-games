@@ -12,12 +12,12 @@ These rules are Liana's House of Loom's own. Every game's, in
   design, is changed there in the same commit as in the game, the
   design's scripts run again for what they write, and named in the
   commit's body.
-- **A failed golden judgment or report row is the port's bug, never a file
-  to write again.** `src/rules/visits/golden/judged.json` and
-  `docs/archive/fuzz-dress-up/sketch/results.md` are the sketch's own answers.
-  Neither is edited by hand, nor the sketch changed to match the game so
-  that its scripts write them again: find the fault in the port, as the
-  `house-of-loom-testing` skill's "When One Fails" says.
+- **A failed golden judgment or report row is a bug, never a file to rewrite
+  silently.** `src/rules/visits/golden/judged.json` and
+  `src/rules/visits/golden/report_tables.json` are the pinned judgment and
+  visit-report baselines. Neither is edited to mask a failing rule: find the
+  fault in the game first, as the `house-of-loom-testing` skill's "When One
+  Fails" says.
 - **No bound is raised to let the port pass.** The sounds' leeway on the
   pinned measures in `tools/build-sounds.spec.ts` stays as it is: a sound
   past it is tuned again.

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Plays every request and guest as the design's sketch's report plays its
- * drafts, and prints the sketch's tables of
- * `docs/archive/fuzz-dress-up/sketch/results.md` row for row: each set's
- * requests, then the guests, each under its heading.
+ * Plays every request and guest with the game's solver and random players,
+ * and prints the visit report tables row for row: each set's requests, then
+ * the guests, each under its heading, matching the pinned tables in
+ * `src/rules/visits/golden/report_tables.json`.
  *
  *   yarn report:visits
  *
@@ -17,8 +17,8 @@
  * joins no queue.
  *
  * It exits with 1 where the search grants a visit's 3 wishes in none of the
- * ways it tries, as the sketch's report does, and with 2, saying why, for a
- * command line it can't read, before it plays anything.
+ * ways it tries, and with 2, saying why, for a command line it can't read,
+ * before it plays anything.
  */
 import { join } from "node:path";
 import {
@@ -32,9 +32,8 @@ import {
 /** @import { Printer } from "@fz/dev/script" */
 
 /**
- * A table of the report played: its lines, as `results.md` writes them,
- * how many visits it played, and how many of them the search granted in
- * full.
+ * A table of the report played: its Markdown table lines, how many visits it
+ * played, and how many of them the search granted in full.
  *
  * @typedef {object} PlayedTable
  * @property {readonly string[]} lines
@@ -94,9 +93,8 @@ const ROOT = join(import.meta.dirname, "..");
 
 const USAGE = `Usage: yarn report:visits
 
-Plays every request and guest as the design's sketch's report plays them,
-and prints the sketch's tables of docs/archive/fuzz-dress-up/sketch/results.md,
-row for row.
+Plays every request and guest with the solver and random players, and prints
+each set's request table and the guests' table row for row.
 
   -h, --help      Show this message`;
 
@@ -135,9 +133,9 @@ function tallyOf(played, kind) {
 }
 
 /**
- * Returns what the report says once it has played every table, as the
- * sketch's report says it: how many requests and guests it played, and how
- * many of each the search granted in full.
+ * Returns what the report says once it has played every table: how many
+ * requests and guests it played, and how many of each the search granted in
+ * full.
  *
  * @param {readonly TablePlayed[]} played
  * @returns {string}

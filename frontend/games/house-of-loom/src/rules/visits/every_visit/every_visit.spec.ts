@@ -1,5 +1,4 @@
 import { SIM_TIMEOUT_MS } from "@fz/core/testing";
-import { designTable } from "../../../testing/design_files";
 import {
   GUESTS_HEADING,
   GUEST_HEAD,
@@ -17,10 +16,14 @@ import type { WardrobeId } from "../../catalog/wardrobe";
 import { judgeLook, judgeRoom } from "../../judge/judge";
 import { visitorOf } from "../../judge/look_wishes";
 import type { Look } from "../../look/look";
+import reportTables from "../golden/report_tables.json";
 import { GUESTS } from "../guests";
 import { REQUESTS, requestsIn } from "../requests";
 import { REQUEST_SETS } from "../sets";
 import type { Kept } from "../visit";
+
+/** The pinned report tables, keyed by heading. */
+const PINNED_TABLES: Readonly<Record<string, readonly string[]>> = reportTables;
 
 /**
  * Returns a play of each visit that plays it once, by its number, and gives
@@ -138,23 +141,19 @@ describe("every guest", { timeout: SIM_TIMEOUT_MS }, () => {
 // rows and laid out as the report lays them out, from the plays above.
 describe("the report's tables", { timeout: SIM_TIMEOUT_MS }, () => {
   it.each(REQUEST_SETS)(
-    "are results.md's for the set $name, byte for byte",
+    "match the pinned report table for the set $name, byte for byte",
     (set) => {
       const rows = requestsIn(set).map((entry) =>
         requestRow(entry, requestOnce(entry)),
       );
 
-      expect(tableLines(REQUEST_HEAD, rows)).toEqual(
-        designTable("sketch/results.md", set.name),
-      );
+      expect(tableLines(REQUEST_HEAD, rows)).toEqual(PINNED_TABLES[set.name]);
     },
   );
 
-  it("are results.md's for the guests, byte for byte", () => {
+  it("match the pinned report table for the guests, byte for byte", () => {
     const rows = GUESTS.map((entry) => guestRow(entry, guestOnce(entry)));
 
-    expect(tableLines(GUEST_HEAD, rows)).toEqual(
-      designTable("sketch/results.md", GUESTS_HEADING),
-    );
+    expect(tableLines(GUEST_HEAD, rows)).toEqual(PINNED_TABLES[GUESTS_HEADING]);
   });
 });

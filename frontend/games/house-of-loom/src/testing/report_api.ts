@@ -1,9 +1,8 @@
-// What tools/report-visits.mjs prints, which it loads through Vite: the
-// design's sketch's tables of sketch/results.md, each set's requests and
-// then the guests, row for row, each visit played by the solver with what a
-// player owns on reaching it, and laid out as the repository's formatter
-// lays out results.md. It is held as the rules are (eslint.config.js), to
-// their fence.
+// What tools/report-visits.mjs prints, which it loads through Vite: each
+// set's requests and then the guests, row for row, each visit played by the
+// solver with what a player owns on reaching it, formatted as Markdown tables
+// matching `src/rules/visits/golden/report_tables.json`. It is held as the
+// rules are (eslint.config.js), to their fence.
 
 import { itemAt } from "@fz/core/records";
 import type { Wishes } from "../rules/judge/judged";
@@ -38,7 +37,7 @@ export interface ReportTable {
   readonly play: () => PlayedTable;
 }
 
-/** Describes a table played: its lines, as results.md writes them, how many visits it played, and how many of them the search granted in full. */
+/** Describes a table played: its Markdown lines, how many visits it played, and how many of them the search granted in full. */
 export interface PlayedTable {
   readonly lines: readonly string[];
   readonly played: number;
@@ -69,7 +68,7 @@ export interface ReportLimits {
   readonly guests?: GuestLimits;
 }
 
-/** The headings of a table of requests, as results.md writes them. */
+/** The headings of a table of requests. */
 export const REQUEST_HEAD = [
   "#",
   "Request",
@@ -81,7 +80,7 @@ export const REQUEST_HEAD = [
   "Gift",
 ] as const satisfies readonly string[];
 
-/** The headings of the table of guests, as results.md writes them. */
+/** The headings of the table of guests. */
 export const GUEST_HEAD = [
   "#",
   "Guest",
@@ -102,7 +101,7 @@ const NONE_FOUND = "none found";
 /** The fewest dashes the formatter rules a column with. */
 const LEAST_RULE = 3;
 
-/** Returns a request played as the sketch's report plays it: its search, and its random dresser over so many looks, each with what a player owns on reaching it. */
+/** Returns a request played for the report: its search, and its random dresser over so many looks, each with what a player owns on reaching it. */
 export function requestPlayed(
   { number, data }: RequestEntry,
   looks = RANDOM_TRIES,
@@ -114,7 +113,7 @@ export function requestPlayed(
   };
 }
 
-/** Returns a guest played as the sketch's report plays it, with the room things a player owns on reaching it. */
+/** Returns a guest played for the report, with the room things a player owns on reaching it. */
 export function guestPlayed(
   { number, data }: GuestEntry,
   limits: GuestLimits = {},
@@ -134,7 +133,7 @@ function wishesWords(wishes: Wishes<VisitWish<unknown>>): string {
     .join("; ");
 }
 
-/** Returns a request's row of its set's table, a cell a column, as the sketch's report writes it. */
+/** Returns a request's row of its set's table, a cell a column. */
 export function requestRow(
   { number, data }: RequestEntry,
   { found, atLeast }: RequestPlayed,
@@ -151,7 +150,7 @@ export function requestRow(
   ];
 }
 
-/** Returns a guest's row of the guests' table, a cell a column, as the sketch's report writes it: each wish's words, which the sketch marks secret for none. */
+/** Returns a guest's row of the guests' table, a cell a column, with each wish's words unannotated. */
 export function guestRow(
   { number, data }: GuestEntry,
   { fewest, atLeast }: GuestPlayed,
@@ -212,8 +211,8 @@ function playedTable(
 
 /**
  * Returns the report's tables of some visits, each set's requests and then
- * the guests, each visit played as hard as asked, as the sketch's report
- * plays it where nothing is asked.
+ * the guests, each visit played as hard as asked, or with the default random
+ * sample counts where no limits are given.
  */
 export function reportApiOf(
   { sets, requests, guests }: ReportVisits,
@@ -252,7 +251,7 @@ export function reportApiOf(
   return { tables: [...requestTables, guestTable] };
 }
 
-/** What `tools/report-visits.mjs` prints: the sketch's tables of every request and every guest, each played as the sketch's report plays it. */
+/** What `tools/report-visits.mjs` prints: the tables of every request and every guest, played at the default limits. */
 export const REPORT_API: ReportApi = reportApiOf({
   sets: REQUEST_SETS,
   requests: REQUESTS,

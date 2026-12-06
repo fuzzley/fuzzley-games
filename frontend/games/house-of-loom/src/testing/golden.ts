@@ -1,8 +1,8 @@
-// The judge's goldens: the sketch's own answers over looks and rooms, written
-// down by docs/archive/fuzz-dress-up/sketch/golden.mjs, which the game's judge
-// is held to answer for answer.
+// The judge's goldens: pinned expected answers over looks and rooms in
+// `src/rules/visits/golden/judged.json`, which the game's judge is held to
+// answer for answer.
 //
-// A golden line is the sketch's answer, a digit a wish, 1 where it is
+// A golden line is the expected answer, a digit a wish, 1 where it is
 // granted, and the stars, then after a bar a look's parts or a room's:
 //
 //   101 2 | curly pink tips/violet 3 | hat partyHat, face freckles/gold | bow, bow | beach
@@ -55,7 +55,7 @@ export interface Goldens {
 /** The goldens' file. */
 const JUDGED = join(import.meta.dirname, "../rules/visits/golden/judged.json");
 
-/** A golden line: the sketch's answer, then after a bar what it answered. */
+/** A golden line: the pinned answer, then after a bar what was judged. */
 const GOLDEN_LINE = /^([01]{3}) ([0-3]) \| (.+)$/;
 
 /** A look's parts in a golden line: its fur's 4, then its things, its clingers and its backdrop. */
@@ -132,8 +132,8 @@ export function goldenLines({ drawn, edges }: GoldenVisit): readonly string[] {
 }
 
 /**
- * Returns a golden line with an answer in place of the sketch's, so a
- * line the game answers otherwise shows beside the sketch's.
+ * Returns a golden line with an answer in place of the pinned one, so a
+ * line the game answers otherwise shows beside the pinned line.
  *
  * @throws {SyntaxError} For a line that isn't a golden line.
  */

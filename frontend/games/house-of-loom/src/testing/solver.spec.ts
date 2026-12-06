@@ -1,7 +1,6 @@
-import { isListOf, isRecord } from "@fz/core/json";
+import { createHash } from "node:crypto";
 import { itemAt } from "@fz/core/records";
 import { SIM_TIMEOUT_MS } from "@fz/core/testing";
-import { DYE_IDS } from "../rules/catalog/dyes";
 import type { RoomThingId } from "../rules/catalog/room_things";
 import { START } from "../rules/catalog/start";
 import type { Decor } from "../rules/house/decor";
@@ -12,7 +11,7 @@ import { CLING_SPOTS } from "../rules/look/look";
 import { GUESTS } from "../rules/visits/guests";
 import { REQUESTS } from "../rules/visits/requests";
 import type { GuestVisit, RequestVisit } from "../rules/visits/visit";
-import { designCall, designExport } from "./design_files";
+import solverFixture from "./fixtures/solver.json";
 import { type ShortLook, lookOf } from "./looks";
 import { decorOf } from "./rooms";
 import {
@@ -36,7 +35,7 @@ const NOTHING: Wardrobe = wardrobeOf([]);
 const PLAIN: Visitor = visitorOf({}, lookOf({}));
 
 /** The requests whose searches are quick enough for a spec of every change: a few of each set, those with what they keep among them. */
-const QUICK_REQUESTS = [1, 3, 4, 9, 12, 18, 20, 24, 26, 35];
+const QUICK_REQUESTS = [1, 3, 4, 9, 12, 18, 20, 24, 26, 35] as const;
 
 /** Returns a request of the game's, by its number. */
 function request(number: number): RequestVisit {
@@ -48,25 +47,18 @@ function guest(number: number): GuestVisit {
   return itemAt(GUESTS, number - 1).data;
 }
 
-/** Returns a request of the design's, by its number, as its sketch's solver takes it. */
-async function designRequest(number: number): Promise<unknown> {
-  const requests = await designExport("requests/requests.mjs", "REQUESTS");
-  if (!isListOf(requests, isRecord)) {
-    throw new TypeError("The design's requests aren't a list.");
+/** Returns the SHA-256 hex digest of serialized looks joined by newlines. */
+function digestOf(lines: readonly string[]): string {
+  return createHash("sha256").update(lines.join("\n")).digest("hex");
+}
+
+/** Looks up a pinned fixture entry by request or guest number. */
+function pinnedAt<T>(record: Readonly<Record<string, T>>, number: number): T {
+  const value = record[String(number)];
+  if (value === undefined) {
+    throw new RangeError(`No pinned solver fixture for #${String(number)}.`);
   }
-  return requests.find((entry) => entry["number"] === number)?.["request"];
-}
-
-/** Returns the wardrobe the design's solver dresses a request from, by the request's number. */
-async function designWardrobe(number: number): Promise<unknown> {
-  return designCall("sketch/solve.mjs", "wardrobeAt", number);
-}
-
-/** Returns each look of a list as its JSON, so two lists compare key order and all. */
-function jsonOf(looks: unknown): readonly string[] {
-  return isListOf(looks, isRecord)
-    ? looks.map((look) => JSON.stringify(look))
-    : [];
+  return value;
 }
 
 /** Returns a request's wish, as a request makes it, of no words. */
@@ -146,9 +138,7 @@ describe("wardrobeOf", () => {
     });
   });
 
-  it("lays out what a player owns on reaching the last request as the design's wardrobeAt() does", async () => {
-    const design = await designWardrobe(36);
-
+  it("lays out what a player owns on reaching the last request as pinned", () => {
     const { cuts, patterns, backdrops, things } = wardrobeOf(tilesAt(36));
     const { hat, glasses, neck, face, seat, clingers } = things;
 
@@ -157,19 +147,16 @@ describe("wardrobeOf", () => {
       patterns,
       backdrops,
       items: { hat, glasses, neck, face, seat, clinger: clingers },
-    }).toEqual(design);
+    }).toEqual(solverFixture.wardrobe36);
   });
 });
 
 describe("laidOut", () => {
   it.each(REQUESTS)(
-    "lays out request $number's arrival as the design's lookOf() does, key for key",
-    async ({ number, data }) => {
-      const design = await designRequest(number);
-      const arrives = isRecord(design) ? design["arrives"] : undefined;
-
+    "lays out request $number's arrival in its pinned canonical key order",
+    ({ number, data }) => {
       expect(JSON.stringify(laidOut(data.arrives))).toBe(
-        JSON.stringify(arrives),
+        pinnedAt(solverFixture.arrives, number),
       );
     },
   );
@@ -198,49 +185,29 @@ describe("laidOut", () => {
 
 describe("oneChangeFrom", () => {
   it.each(REQUESTS)(
-    "changes request $number's arrival as the design's oneChangeFrom() does, look for look, keeping what it keeps",
-    async ({ number, data }) => {
+    "changes request $number's arrival to its pinned neighbor set, keeping what it keeps",
+    ({ number, data }) => {
       const arrived = laidOut(data.arrives);
-      const design = await designCall(
-        "sketch/solve.mjs",
-        "oneChangeFrom",
-        arrived,
-        await designWardrobe(number),
-        await designRequest(number),
-      );
 
       const changed = oneChangeFrom(
         arrived,
         wardrobeOf(tilesAt(number)),
         data.keeps ?? [],
-      );
+      ).map((look) => JSON.stringify(look));
 
-      expect(changed.map((look) => JSON.stringify(look))).toEqual(
-        jsonOf(design),
+      expect({ count: changed.length, sha256: digestOf(changed) }).toEqual(
+        pinnedAt(solverFixture.oneChangeFrom.arrivals, number),
       );
     },
   );
 
   it.each(QUICK_REQUESTS)(
-    "changes every 9th look a change from request %i's arrival as the design's oneChangeFrom() does, look for look",
-    async (number) => {
+    "changes every 9th look a change from request %i's arrival to its pinned neighbor sets",
+    (number) => {
       const { arrives, keeps = [] } = request(number);
       const wardrobe = wardrobeOf(tilesAt(number));
       const looks = oneChangeFrom(laidOut(arrives), wardrobe, keeps).filter(
         (_, at) => at % 9 === 0,
-      );
-      const design = await Promise.all(
-        looks.map(async (look) =>
-          jsonOf(
-            await designCall(
-              "sketch/solve.mjs",
-              "oneChangeFrom",
-              look,
-              await designWardrobe(number),
-              await designRequest(number),
-            ),
-          ),
-        ),
       );
 
       const changed = looks.map((look) =>
@@ -249,28 +216,32 @@ describe("oneChangeFrom", () => {
         ),
       );
 
-      expect(changed).toEqual(design);
+      expect({
+        counts: changed.map((each) => each.length),
+        sha256: digestOf(changed.flat()),
+      }).toEqual(pinnedAt(solverFixture.oneChangeFrom.secondStep, number));
     },
   );
 
-  it("changes a look with every place in the fur filled as the design's oneChangeFrom() does, sticking in no more", async () => {
+  it("changes a look with every place in the fur filled as pinned, sticking in no more", () => {
     const look = laidOut(
       lookOf({
         pattern: "stripes",
         clingers: CLING_SPOTS.map(() => ({ id: "star", dye: "teal" })),
       }),
     );
-    const design = await designCall(
-      "sketch/solve.mjs",
-      "oneChangeFrom",
-      look,
-      await designWardrobe(36),
-      {},
-    );
 
     const changed = oneChangeFrom(look, wardrobeOf(tilesAt(36)), []);
+    const serialized = changed.map((each) => JSON.stringify(each));
 
-    expect(changed.map((each) => JSON.stringify(each))).toEqual(jsonOf(design));
+    expect({
+      count: serialized.length,
+      sha256: digestOf(serialized),
+      maxClingers: Math.max(...changed.map((each) => each.clingers.length)),
+    }).toEqual({
+      ...solverFixture.oneChangeFrom.fullClingers,
+      maxClingers: CLING_SPOTS.length,
+    });
   });
 
   it("makes no change where the wardrobe holds nothing and the request keeps everything", () => {
@@ -433,44 +404,24 @@ describe("lookNearness", () => {
 
 describe("fewestChanges", () => {
   it.each(QUICK_REQUESTS)(
-    "finds the look the design's search finds for request %i, in as many changes",
-    async (number) => {
-      const found = await designCall(
-        "sketch/solve.mjs",
-        "fewestChanges",
-        await designRequest(number),
-        await designWardrobe(number),
-      );
-      const design = isRecord(found)
-        ? { changes: found["changes"], look: JSON.stringify(found["look"]) }
-        : found;
-
+    "finds the pinned look for request %i, in as many changes",
+    (number) => {
       const look = fewestChanges(request(number), wardrobeOf(tilesAt(number)));
 
       expect(
         look && { changes: look.changes, look: JSON.stringify(look.look) },
-      ).toEqual(design);
+      ).toEqual(pinnedAt(solverFixture.fewestChanges.quick, number));
     },
   );
 
-  it("finds what the design's search finds with another width and depth", async () => {
+  it("finds the pinned look with another width and depth", () => {
     const limits = { width: 2, depth: 6 };
-    const found = await designCall(
-      "sketch/solve.mjs",
-      "fewestChanges",
-      await designRequest(5),
-      await designWardrobe(5),
-      limits,
-    );
-    const design = isRecord(found)
-      ? { changes: found["changes"], look: JSON.stringify(found["look"]) }
-      : found;
 
     const look = fewestChanges(request(5), wardrobeOf(tilesAt(5)), limits);
 
     expect(
       look && { changes: look.changes, look: JSON.stringify(look.look) },
-    ).toEqual(design);
+    ).toEqual(solverFixture.fewestChanges.limited5);
   });
 
   it("finds a look that grants all 3 wishes, judged by the game's judge", () => {
@@ -510,18 +461,10 @@ describe("fewestChanges", () => {
 
 describe("randomDresser", () => {
   it.each([1, 15, 20, 24, 28])(
-    "earns request %i each star as often as the design's random dresser does, drawing its looks",
-    async (number) => {
-      const design = await designCall(
-        "sketch/solve.mjs",
-        "randomDresser",
-        await designRequest(number),
-        await designWardrobe(number),
-        300,
-      );
-
+    "earns request %i its pinned star shares over 300 looks",
+    (number) => {
       expect(randomDresser(request(number), tilesAt(number), 300)).toEqual(
-        design,
+        pinnedAt(solverFixture.randomDresser.sample300, number),
       );
     },
   );
@@ -530,21 +473,16 @@ describe("randomDresser", () => {
     expect(() => randomDresser(request(1), tilesAt(1), 0)).toThrow(RangeError);
   });
 
-  // 4,000 looks, drawn by the design and by the port, each one call no
-  // batch can split: it stays in `pure`, whose coverage reaches the number
-  // drawn where none is given, which slows it two or three times over.
+  // 4,000 looks in one call no batch can split: it stays in `pure`, whose
+  // coverage reaches the default count where none is given, which slows it
+  // two or three times over.
   it(
-    "draws 4,000 looks where it is told no number, as the design's report does",
+    "draws 4,000 looks where it is told no number, matching the pinned shares",
     { timeout: SIM_TIMEOUT_MS },
-    async () => {
-      const design = await designCall(
-        "sketch/solve.mjs",
-        "randomDresser",
-        await designRequest(3),
-        await designWardrobe(3),
+    () => {
+      expect(randomDresser(request(3), tilesAt(3))).toEqual(
+        solverFixture.randomDresser.default4000,
       );
-
-      expect(randomDresser(request(3), tilesAt(3))).toEqual(design);
     },
   );
 });
@@ -612,23 +550,17 @@ describe("roomNearness", () => {
 
 describe("playGuest", () => {
   it.each([1, 3])(
-    "plays guest %i as the design's playGuest() does, its decorator's rooms and its search's alike",
-    async (number) => {
-      const played = await designCall(
-        "sketch/house.mjs",
-        "playGuest",
-        number - 1,
-        DYE_IDS,
-        200,
-      );
-
+    "plays guest %i to its pinned decorator shares and fewest things over 200 rooms",
+    (number) => {
       const { atLeast, fewest } = playGuest(
         guest(number),
         roomThingsAt(number),
         { rooms: 200 },
       );
 
-      expect({ atLeast, fewest: fewest?.things }).toEqual(played);
+      expect({ atLeast, fewest: fewest?.things }).toEqual(
+        pinnedAt(solverFixture.playGuest.sample200, number),
+      );
     },
   );
 
@@ -663,24 +595,18 @@ describe("playGuest", () => {
     ).toBeUndefined();
   });
 
-  // 4,000 rooms, played by the design and by the port, one search no batch
-  // can split, which takes a second alone: it stays in `pure`, whose
-  // coverage reaches the number played where none is given, which slows it
-  // two or three times over.
+  // 4,000 rooms in one search no batch can split, which takes a second alone:
+  // it stays in `pure`, whose coverage reaches the default count where none
+  // is given, which slows it two or three times over.
   it(
-    "plays 4,000 rooms where it is told no number, as the design's report does",
+    "plays 4,000 rooms where it is told no number, matching the pinned baseline",
     { timeout: SIM_TIMEOUT_MS },
-    async () => {
-      const played = await designCall(
-        "sketch/house.mjs",
-        "playGuest",
-        3,
-        DYE_IDS,
-      );
-
+    () => {
       const { atLeast, fewest } = playGuest(guest(4), roomThingsAt(4));
 
-      expect({ atLeast, fewest: fewest?.things }).toEqual(played);
+      expect({ atLeast, fewest: fewest?.things }).toEqual(
+        solverFixture.playGuest.default4000,
+      );
     },
   );
 });

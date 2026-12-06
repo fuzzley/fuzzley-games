@@ -8,7 +8,6 @@ import {
   designSeeded,
   designSetFiles,
   designSounds,
-  designTable,
   designView,
   designVisit,
   designVisits,
@@ -181,35 +180,5 @@ describe("designSeeded", () => {
       261839622 / 2 ** 32,
       4220421659 / 2 ** 32,
     ]);
-  });
-});
-
-describe("designTable", () => {
-  it("returns the lines of the table under a heading, its headings, its rule and its rows", () => {
-    const lines = designTable("sketch/results.md", "House guests");
-
-    expect([
-      lines.length,
-      lines[0]?.slice(0, 13),
-      lines[1]?.slice(0, 7),
-    ]).toEqual([8, "| #   | Guest", "| --- |"]);
-  });
-
-  it("returns every row of a table, the last too", () => {
-    expect(designTable("sketch/results.md", "House guests").at(-1)).toMatch(
-      /^\| 6 /,
-    );
-  });
-
-  it("throws where the file has no such heading", () => {
-    expect(() => designTable("sketch/results.md", "Guests")).toThrow(
-      RangeError,
-    );
-  });
-
-  it("throws where no table lies under the heading before the next", () => {
-    expect(() =>
-      designTable("sketch/results.md", "The requests and the guests, played"),
-    ).toThrow(RangeError);
   });
 });

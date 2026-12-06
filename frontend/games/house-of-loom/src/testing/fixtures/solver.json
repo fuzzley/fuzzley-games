@@ -1,0 +1,412 @@
+{
+  "wardrobe36": {
+    "cuts": [
+      "round",
+      "spiky",
+      "topknot",
+      "curly",
+      "fringe",
+      "tufts",
+      "smooth",
+      "mohawk",
+      "shaggy",
+      "bunches",
+      "swirl"
+    ],
+    "patterns": ["plain", "tips", "spots", "stripes", "patch", "dipped"],
+    "backdrops": [
+      "plain",
+      "beach",
+      "meadow",
+      "party",
+      "snow",
+      "field",
+      "stage",
+      "moonlit",
+      "space"
+    ],
+    "items": {
+      "hat": [
+        "beanie",
+        "partyHat",
+        "sunHat",
+        "cap",
+        "crown",
+        "witchHat",
+        "sweatband",
+        "flowerCrown",
+        "earmuffs",
+        "propeller",
+        "sprout",
+        "beret",
+        "topHat",
+        "nightcap",
+        "antennae",
+        "pumpkin"
+      ],
+      "glasses": [
+        "roundSpecs",
+        "shades",
+        "starSpecs",
+        "goggles",
+        "monocle",
+        "eyePatch",
+        "visor"
+      ],
+      "neck": [
+        "scarf",
+        "bowTie",
+        "garland",
+        "bandana",
+        "pearls",
+        "medal",
+        "ruff",
+        "starChain",
+        "cape"
+      ],
+      "face": [
+        "cheeks",
+        "freckles",
+        "mustache",
+        "lashes",
+        "starPaint",
+        "brows",
+        "fangs"
+      ],
+      "seat": [
+        "cushion",
+        "skateboard",
+        "flowerpot",
+        "giftBox",
+        "swimRing",
+        "stool",
+        "cloud",
+        "cauldron"
+      ],
+      "clinger": [
+        "daisy",
+        "star",
+        "bow",
+        "button",
+        "heart",
+        "leaf",
+        "shell",
+        "pompom",
+        "feather",
+        "ladybug",
+        "burr",
+        "bolt",
+        "snowflake",
+        "moon",
+        "spider"
+      ]
+    }
+  },
+  "arrives": {
+    "1": "{\"cut\":\"round\",\"dye\":\"blue\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "2": "{\"cut\":\"curly\",\"dye\":\"coral\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "3": "{\"cut\":\"spiky\",\"dye\":\"green\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "4": "{\"cut\":\"tufts\",\"dye\":\"pink\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "5": "{\"cut\":\"topknot\",\"dye\":\"gold\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "6": "{\"cut\":\"fringe\",\"dye\":\"violet\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "7": "{\"cut\":\"round\",\"dye\":\"blue\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "8": "{\"cut\":\"curly\",\"dye\":\"green\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\",\"hat\":{\"id\":\"beanie\"},\"neck\":{\"id\":\"scarf\"}}",
+    "9": "{\"cut\":\"tufts\",\"dye\":\"pink\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "10": "{\"cut\":\"round\",\"dye\":\"blue\",\"pattern\":\"plain\",\"charge\":0,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "11": "{\"cut\":\"spiky\",\"dye\":\"coral\",\"pattern\":\"plain\",\"charge\":3,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "12": "{\"cut\":\"tufts\",\"dye\":\"lime\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "13": "{\"cut\":\"round\",\"dye\":\"orange\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "14": "{\"cut\":\"curly\",\"dye\":\"violet\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "15": "{\"cut\":\"round\",\"dye\":\"pink\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[{\"id\":\"bow\",\"at\":-62,\"out\":0.98,\"turn\":-14}],\"backdrop\":\"plain\",\"face\":{\"id\":\"cheeks\"}}",
+    "16": "{\"cut\":\"fringe\",\"dye\":\"gold\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "17": "{\"cut\":\"tufts\",\"dye\":\"teal\",\"pattern\":\"plain\",\"charge\":3,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "18": "{\"cut\":\"spiky\",\"dye\":\"lint\",\"pattern\":\"plain\",\"charge\":0,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "19": "{\"cut\":\"round\",\"dye\":\"cocoa\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\",\"hat\":{\"id\":\"partyHat\"}}",
+    "20": "{\"cut\":\"curly\",\"dye\":\"green\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\",\"hat\":{\"id\":\"witchHat\"}}",
+    "21": "{\"cut\":\"topknot\",\"dye\":\"violet\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "22": "{\"cut\":\"round\",\"dye\":\"pink\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "23": "{\"cut\":\"tufts\",\"dye\":\"orange\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "24": "{\"cut\":\"fringe\",\"dye\":\"lint\",\"pattern\":\"plain\",\"charge\":3,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "25": "{\"cut\":\"spiky\",\"dye\":\"teal\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\",\"seat\":{\"id\":\"skateboard\"}}",
+    "26": "{\"cut\":\"curly\",\"dye\":\"cocoa\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\",\"glasses\":{\"id\":\"monocle\"}}",
+    "27": "{\"cut\":\"round\",\"dye\":\"violet\",\"pattern\":\"plain\",\"charge\":2,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "28": "{\"cut\":\"round\",\"dye\":\"blue\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "29": "{\"cut\":\"curly\",\"dye\":\"coral\",\"pattern\":\"plain\",\"charge\":2,\"clingers\":[],\"backdrop\":\"snow\",\"hat\":{\"id\":\"beanie\"},\"glasses\":{\"id\":\"roundSpecs\"},\"neck\":{\"id\":\"scarf\"},\"face\":{\"id\":\"cheeks\"},\"seat\":{\"id\":\"cushion\"}}",
+    "30": "{\"cut\":\"topknot\",\"dye\":\"gold\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "31": "{\"cut\":\"tufts\",\"dye\":\"pink\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "32": "{\"cut\":\"fringe\",\"dye\":\"green\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "33": "{\"cut\":\"round\",\"dye\":\"lint\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\",\"glasses\":{\"id\":\"shades\"}}",
+    "34": "{\"cut\":\"spiky\",\"dye\":\"lime\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}",
+    "35": "{\"cut\":\"fringe\",\"dye\":\"violet\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\",\"hat\":{\"id\":\"witchHat\"}}",
+    "36": "{\"cut\":\"round\",\"dye\":\"cotton\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\"}"
+  },
+  "oneChangeFrom": {
+    "arrivals": {
+      "1": {
+        "count": 64,
+        "sha256": "aea3fd5e38579b58d7470f2122b053c0c3a98ea37f760b8b03c8a0dad3ad1ba6"
+      },
+      "2": {
+        "count": 65,
+        "sha256": "28304a7da73f13948b973f5699bf295ae2ae20d485494e360803062af183ff64"
+      },
+      "3": {
+        "count": 66,
+        "sha256": "f5d6bc8a3794f1916e7675711f38ea9401c634133c483a6fcbf5c1c426879f2f"
+      },
+      "4": {
+        "count": 67,
+        "sha256": "4593293ae613a72c69bda394745809efc45db943cb55fd3a23f4de3c978f3d59"
+      },
+      "5": {
+        "count": 68,
+        "sha256": "3658268c74445b408f163fe7d215a7920380e97d1c62899387d9f49043ccef40"
+      },
+      "6": {
+        "count": 69,
+        "sha256": "1494da64fbd9d56b658b973f29e8575c2c7d6a8456d4929671ae965618b138ab"
+      },
+      "7": {
+        "count": 70,
+        "sha256": "b51519c4c49156a9a13c0ccb2aba9ecba887d5756f7530b807a51e89cfda5baf"
+      },
+      "8": {
+        "count": 93,
+        "sha256": "cec0dde25d80e91f7d2e3c0c014c7626f46318c45a192689468130bca89c279d"
+      },
+      "9": {
+        "count": 72,
+        "sha256": "236dceba64dceb7238cdb3ed4d493208b52ef390a68e679206fd3f900b05b59c"
+      },
+      "10": {
+        "count": 73,
+        "sha256": "f30cd2be775db4ce8ddf520eaadf634ad9d52c0f85cd21e29ce038c9aaa36470"
+      },
+      "11": {
+        "count": 74,
+        "sha256": "ebc806a25b8b615f7394876ee0396a0198e5dba9428db26127a5b8880bc3b9d1"
+      },
+      "12": {
+        "count": 75,
+        "sha256": "3c373cb0d3fca48d10d5353069823cf54fbdfa4d2ee95001e239b775a7e15497"
+      },
+      "13": {
+        "count": 76,
+        "sha256": "6ea6f2b56769185f89829158b8e64e25ca17fde1cbcc6f0dc1b6606f7f66c168"
+      },
+      "14": {
+        "count": 77,
+        "sha256": "7cb392a9d56d4995dc88c20e0a2264ded4a8b1a9e62d30ed5e5c873304769247"
+      },
+      "15": {
+        "count": 101,
+        "sha256": "8b5ba0ba623a842b54a3ecf3247261a24365df021fd0ad1c6a2e46af0d28e4d2"
+      },
+      "16": {
+        "count": 79,
+        "sha256": "3eabbb646301c6eef0fa6ad82329e7d2de7e388d3dd010b6c08296066e75234a"
+      },
+      "17": {
+        "count": 80,
+        "sha256": "01dd5d55d692ddb37612a3ec0820a309f1b3b1ce864d04748082e07e7e6b7873"
+      },
+      "18": {
+        "count": 81,
+        "sha256": "6a63e23b0a133479349ece7b843ee9230a6cced500692a66e551ad0eabd9ef42"
+      },
+      "19": {
+        "count": 93,
+        "sha256": "52b9d64efb24825bc390e9197f7236b1fb875841ad167fd6c6e4cb1379f5bf1e"
+      },
+      "20": {
+        "count": 70,
+        "sha256": "d9679bb5364f5d45df7035bf936d257c43bd10150df5f30669b0e838788d3546"
+      },
+      "21": {
+        "count": 84,
+        "sha256": "b5991bfe16869bb2c1cd98cdaa36748d087cfcd3bf817e5a0d564900650ab761"
+      },
+      "22": {
+        "count": 85,
+        "sha256": "5f822d6a3a0be26396ca22d2e6f7c84f25015bec896619315ad01381b08db305"
+      },
+      "23": {
+        "count": 86,
+        "sha256": "6b41cb546934379922bac05731ccbc8284d4fc8137bc73a14a62987d8f2342dd"
+      },
+      "24": {
+        "count": 59,
+        "sha256": "8d6026e1408bd2868ffcf1fa90768b384ca1f58f0b3986d738fee152945ea178"
+      },
+      "25": {
+        "count": 99,
+        "sha256": "b947f663669a5eea8b0a20208b661ea1f558269a5ede116197be4c48d852ef28"
+      },
+      "26": {
+        "count": 84,
+        "sha256": "c1111c4575582d5d5e89d43a8718f303fa35dad0f65693c723a7ea70717b83c9"
+      },
+      "27": {
+        "count": 90,
+        "sha256": "fe98d3b4786b2d5a572d868bd62bf3b6cb543fef32e045eb14acf0eb8abb99ab"
+      },
+      "28": {
+        "count": 91,
+        "sha256": "7e180365b0d555dcdd7d3f21baa6a7e42afefe6ea26956673d51ce3f950bcf62"
+      },
+      "29": {
+        "count": 147,
+        "sha256": "5c68813992922fab6265dc6900fc9924e8e74bd16acc8ef635ecea1fd56cc7cf"
+      },
+      "30": {
+        "count": 93,
+        "sha256": "414f980088cece6fa0c9a4336c66d9b0800aed713f4435c3580eddce37c98130"
+      },
+      "31": {
+        "count": 94,
+        "sha256": "baa9e64630caea8af802c5527d3bc0b942e846d322ceeb0d63eb3d2f32e4cd83"
+      },
+      "32": {
+        "count": 95,
+        "sha256": "d7d0f6affcf7228225d686de4255ea67ecf95e8b8893ebe168465634e04e9db0"
+      },
+      "33": {
+        "count": 107,
+        "sha256": "d4b1faebfc583c520c6266e5fb328f9d11439a74a99b846be3740bdd9a839157"
+      },
+      "34": {
+        "count": 97,
+        "sha256": "39c1be893aaa47b21d20dd914ad800cfbb487619e0e05e6c940bee186aac0124"
+      },
+      "35": {
+        "count": 82,
+        "sha256": "df5c8a53e2a70f54560aa06063f78cc5740141cac1afd77e668ea9dc02072e37"
+      },
+      "36": {
+        "count": 99,
+        "sha256": "0ba751d04c45bf5a7f13937a9746bc4a8befb17d7ab2041d6fc69ca68e60f312"
+      }
+    },
+    "secondStep": {
+      "1": {
+        "counts": [75, 75, 75, 76, 64, 64, 76, 64],
+        "sha256": "9c24955309c6e5b64409387bf13c5d492259ffb29e8478272fe8a2eb179dd5aa"
+      },
+      "3": {
+        "counts": [77, 77, 77, 77, 78, 66, 66, 66],
+        "sha256": "e3fcb1d396f06eed0b63beb42813b7d776e46d0354807efccc10de0ee5edce9a"
+      },
+      "4": {
+        "counts": [78, 78, 78, 78, 79, 67, 67, 67],
+        "sha256": "a0f07226a9edd9deca40cf63159ad7efde247d64ca7428cc98d77e2aa79bd10c"
+      },
+      "9": {
+        "counts": [83, 83, 83, 83, 84, 72, 72, 84],
+        "sha256": "438721a5ef35cc92f7323eec14f150f3de1b18e041b6e037490e64dac9728872"
+      },
+      "12": {
+        "counts": [86, 86, 86, 86, 87, 75, 75, 75, 75],
+        "sha256": "e65175325182ef16a43c29cca9a3c96a937082a616132336908af6cdbbb5c48d"
+      },
+      "18": {
+        "counts": [92, 92, 92, 92, 92, 93, 81, 81, 93],
+        "sha256": "5e303d2e889f026ee0c5a0c902a3bafbc5563b108c338314601f28f14ebb2be7"
+      },
+      "20": {
+        "counts": [81, 81, 81, 82, 82, 70, 70, 70],
+        "sha256": "116e26b4fcce8b19253b00a1fb5ac65c85d0e675c800f5bfe57b1e60e849c73c"
+      },
+      "24": {
+        "counts": [70, 70, 70, 70, 70, 71, 59],
+        "sha256": "5192da37d559bf344357c9412888edb03524ad9efd251596d1dfe66bc006a7b5"
+      },
+      "26": {
+        "counts": [95, 95, 95, 95, 96, 96, 84, 84, 96, 84],
+        "sha256": "ea7a5be30670ae49e72a7a86e2dfe1a0cf3011509a3efd0a142cdd9c99fd2a53"
+      },
+      "35": {
+        "counts": [93, 93, 93, 93, 94, 82, 82, 82, 82, 82],
+        "sha256": "576f3e68b84956aec24050e07e3189d6611cc45c8f4b10cae4d72535d7036dd4"
+      }
+    },
+    "fullClingers": {
+      "count": 192,
+      "sha256": "52fbf5f2103959999441bac6998e50ab7003ad6ad333cd69c00c3a0008071078"
+    }
+  },
+  "fewestChanges": {
+    "quick": {
+      "1": {
+        "changes": 3,
+        "look": "{\"cut\":\"round\",\"dye\":\"blue\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\",\"hat\":{\"id\":\"beanie\"},\"glasses\":{\"id\":\"roundSpecs\"},\"neck\":{\"id\":\"scarf\"}}"
+      },
+      "3": {
+        "changes": 2,
+        "look": "{\"cut\":\"spiky\",\"dye\":\"green\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\",\"neck\":{\"id\":\"bandana\"},\"seat\":{\"id\":\"skateboard\"}}"
+      },
+      "4": {
+        "changes": 3,
+        "look": "{\"cut\":\"tufts\",\"dye\":\"pink\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[{\"id\":\"daisy\",\"at\":-62,\"out\":0.98,\"turn\":-14},{\"id\":\"leaf\",\"at\":64,\"out\":0.96,\"turn\":12},{\"id\":\"daisy\",\"at\":-108,\"out\":0.92,\"turn\":8}],\"backdrop\":\"plain\"}"
+      },
+      "9": {
+        "changes": 3,
+        "look": "{\"cut\":\"tufts\",\"dye\":\"pink\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\",\"seat\":{\"id\":\"flowerpot\"},\"hat\":{\"id\":\"sunHat\"},\"neck\":{\"id\":\"garland\"}}"
+      },
+      "12": {
+        "changes": 3,
+        "look": "{\"cut\":\"tufts\",\"dye\":\"lime\",\"pattern\":\"plain\",\"charge\":3,\"clingers\":[],\"backdrop\":\"plain\",\"hat\":{\"id\":\"partyHat\"},\"glasses\":{\"id\":\"goggles\"}}"
+      },
+      "18": {
+        "changes": 3,
+        "look": "{\"cut\":\"spiky\",\"dye\":\"lint\",\"pattern\":\"tips\",\"charge\":3,\"clingers\":[{\"id\":\"bolt\",\"at\":-62,\"out\":0.98,\"turn\":-14}],\"backdrop\":\"plain\"}"
+      },
+      "20": {
+        "changes": 4,
+        "look": "{\"cut\":\"curly\",\"dye\":\"green\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"beach\",\"hat\":{\"id\":\"witchHat\"},\"seat\":{\"id\":\"swimRing\"},\"glasses\":{\"id\":\"shades\"},\"neck\":{\"id\":\"garland\"}}"
+      },
+      "24": {
+        "changes": 3,
+        "look": "{\"cut\":\"fringe\",\"dye\":\"lint\",\"pattern\":\"plain\",\"charge\":3,\"clingers\":[],\"backdrop\":\"plain\",\"hat\":{\"id\":\"crown\",\"dye\":\"lint\"},\"glasses\":{\"id\":\"roundSpecs\"}}"
+      },
+      "26": {
+        "changes": 3,
+        "look": "{\"cut\":\"curly\",\"dye\":\"cocoa\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\",\"glasses\":{\"id\":\"monocle\"},\"hat\":{\"id\":\"crown\"},\"neck\":{\"id\":\"pearls\"},\"face\":{\"id\":\"lashes\"}}"
+      },
+      "35": {
+        "changes": 3,
+        "look": "{\"cut\":\"fringe\",\"dye\":\"violet\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"plain\",\"hat\":{\"id\":\"witchHat\"},\"seat\":{\"id\":\"flowerpot\"},\"neck\":{\"id\":\"garland\"},\"face\":{\"id\":\"cheeks\"}}"
+      }
+    },
+    "limited5": {
+      "changes": 4,
+      "look": "{\"cut\":\"topknot\",\"dye\":\"gold\",\"pattern\":\"plain\",\"charge\":1,\"clingers\":[],\"backdrop\":\"party\",\"face\":{\"id\":\"mustache\"},\"hat\":{\"id\":\"partyHat\"},\"glasses\":{\"id\":\"starSpecs\"}}"
+    }
+  },
+  "randomDresser": {
+    "sample300": {
+      "1": [0.9533333333333334, 0.65, 0.22333333333333333],
+      "15": [0.93, 0.5866666666666667, 0.12333333333333334],
+      "20": [0.68, 0.11, 0.0033333333333333335],
+      "24": [0.67, 0.20666666666666667, 0],
+      "28": [0.13666666666666666, 0.0033333333333333335, 0]
+    },
+    "default4000": [0.8515, 0.41625, 0.0665],
+    "sample50": [0.9, 0.52, 0.06]
+  },
+  "playGuest": {
+    "sample200": {
+      "1": {
+        "atLeast": [0.85, 0.395, 0.02],
+        "fewest": 3
+      },
+      "3": {
+        "atLeast": [0.525, 0.065, 0.005],
+        "fewest": 2
+      }
+    },
+    "default4000": {
+      "atLeast": [0.61225, 0.0385, 0.0005],
+      "fewest": 2
+    }
+  }
+}

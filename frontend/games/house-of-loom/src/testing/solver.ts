@@ -1,11 +1,11 @@
-// The design's sketch's players of the visits, ported: for a request, its
-// search for the fewest changes from the look a fuzzball arrives in to one
-// that grants all 3 wishes, and its random dresser (sketch/solve.mjs); for a
-// guest, its random decorator and its search for the fewest things in a
-// guest room that grants all 3 (playGuest() in sketch/house.mjs). Each
-// plays with what a player owns on reaching the visit, judges by the game's
-// own judge, and draws from the sketch's own seeded numbers, so it finds
-// what sketch/results.md says the sketch's found. The report
+// Automated visit players: for a request, a beam search for the fewest
+// changes from the look a fuzzball arrives in to one that grants all 3
+// wishes, and a random dresser; for a guest, a random decorator and a
+// hill-climbing search for the fewest things in a guest room that grants
+// all 3. Each plays with what a player owns on reaching the visit, judges
+// by the game's own judge, and draws from deterministic xorshift numbers so
+// every_visit.spec.ts holds the report tables to
+// src/rules/visits/golden/report_tables.json. The report
 // (tools/report-visits.mjs) loads it through Vite, so this is held as the
 // rules are (eslint.config.js), to their fence.
 
@@ -74,7 +74,7 @@ import {
   keyOf,
 } from "../rules/visits/visit";
 
-/** Describes what a player has to dress a fuzzball with, as the sketch's solver lays it out: the cuts, patterns and backdrops owned, and the things of each slot, each in the order owned. */
+/** Describes what a player has to dress a fuzzball with, as the solver lays it out: the cuts, patterns and backdrops owned, and the things of each slot, each in the order owned. */
 export interface Wardrobe {
   readonly cuts: readonly CutId[];
   readonly patterns: readonly PatternId[];
@@ -116,22 +116,22 @@ export interface GuestPlayed {
   readonly fewest: FoundRoom | undefined;
 }
 
-/** How many of the looks nearest all 3 wishes the search keeps at each change, as the sketch's does. */
+/** How many of the looks nearest all 3 wishes the beam search keeps at each change. */
 const SEARCH_WIDTH = 120;
 
-/** How many changes the search makes before it gives up, as the sketch's does. */
+/** How many changes the beam search makes before it gives up. */
 const SEARCH_DEPTH = 22;
 
-/** How many looks the random dresser tries, and rooms the random decorator, as the sketch's do. */
+/** How many looks the random dresser tries, and rooms the random decorator. */
 export const RANDOM_TRIES = 4000;
 
-/** How many climbs a guest's search makes from a bare room, as the sketch's does. */
+/** How many climbs a guest's search makes from a bare room. */
 const CLIMBS = 60;
 
-/** How many steps each climb of a guest's search takes, as the sketch's does. */
+/** How many steps each climb of a guest's search takes. */
 const CLIMB_STEPS = 400;
 
-/** What the sketch mixes into a visit's seed: a prime, times a request's id's length or a guest's number, and the tries added. */
+/** Prime mixed into a visit's seed: times a request's id's length or a guest's number, plus the tries. */
 const SEED_PRIME = 7919;
 
 /** The most a wish not yet granted counts toward the look nearest it, so a look that grants it always counts more. */
@@ -143,12 +143,12 @@ const NOTHING_WORN = 0.2;
 /** The things a guest's search starts each climb from: painted walls and a floor of boards. */
 const BARE_ROOM: Decor = { walls: { id: "paint" }, floor: { id: "boards" } };
 
-/** Returns the wardrobe's tiles a player owns on reaching a request, by its number, every request before it having given a star, as the sketch's `wardrobeAt()` has it. */
+/** Returns the wardrobe's tiles a player owns on reaching a request, by its number, every request before it having given a star. */
 export function tilesAt(number: number): readonly WardrobeId[] {
   return [...ownedTiles(starsBefore(REQUESTS, number))];
 }
 
-/** Returns the room things a player owns on reaching a guest, by its number, every guest before it having given a star, as the sketch's `decorHave()` has it. */
+/** Returns the room things a player owns on reaching a guest, by its number, every guest before it having given a star. */
 export function roomThingsAt(number: number): ReadonlySet<RoomThingId> {
   return ownedRoomThings(starsBefore(GUESTS, number));
 }
@@ -165,7 +165,7 @@ function starsBefore(
   );
 }
 
-/** Returns the wardrobe the sketch's solver dresses from, laid out from the tiles owned, each kind in the order owned. */
+/** Returns the wardrobe the solver dresses from, laid out from the tiles owned, each kind in the order owned. */
 export function wardrobeOf(owned: Iterable<WardrobeId>): Wardrobe {
   const { things, cuts, patterns, backdrops } = ownedByKind(owned);
   const inSlot = (slot: ThingSlot): readonly ThingId[] =>
@@ -188,7 +188,7 @@ export function wardrobeOf(owned: Iterable<WardrobeId>): Wardrobe {
 /**
  * Returns a look with a thing in a slot, the slot keeping its place among
  * the look's keys where it held something, and coming last where it
- * didn't, as the sketch's spread puts it.
+ * didn't, via object spread.
  */
 function wearing(look: Look, slot: WornSlot, worn: Worn): Look {
   return { ...look, [slot]: worn };
@@ -201,13 +201,13 @@ function without(look: Look, slot: WornSlot): Look {
 }
 
 /**
- * Returns a look laid out as the sketch's `lookOf()` lays out a fuzzball
- * arriving: its fur, its clingers and its backdrop, then its pattern's
- * second dye where it has one, then its things in their slots' order.
+ * Returns a look in canonical solver key order: its fur, its clingers and
+ * its backdrop, then its pattern's second dye where it has one, then its
+ * things in their slots' order.
  *
- * The search tells one look from another by its JSON, as the sketch's
- * does, so the order of a look's keys counts: two ways to a look that put
- * on its things in another order are two looks to it, as to the sketch's.
+ * The search tells one look from another by its JSON, so the order of a
+ * look's keys counts: two ways to a look that put on its things in another
+ * order are two distinct keys to it.
  */
 export function laidOut(look: Look): Look {
   const { cut, dye, pattern, second, charge, clingers, backdrop } = look;
@@ -228,7 +228,7 @@ export function laidOut(look: Look): Look {
 }
 
 /**
- * Returns every look one change away from a look, in the sketch's order,
+ * Returns every look one change away from a look, in fixed order,
  * leaving alone what a request keeps: each slot's thing taken off, dyed
  * each other dye or swapped for another owned; a clinger stuck in the next
  * place in the fur, taken out or dyed; and, unless the request keeps the
@@ -236,7 +236,7 @@ export function laidOut(look: Look): Look {
  * and a charge; then a backdrop.
  *
  * A thing dyed is written with its dye, even where that is its own, and a
- * second dye even where it is Cotton white, as the sketch writes them.
+ * second dye even where it is Cotton white.
  */
 export function oneChangeFrom(
   look: Look,
@@ -315,10 +315,10 @@ function mostOfOneDye(things: readonly ThingShown[]): number {
 }
 
 /**
- * Returns how near a look is to granting a request's wish, from 0 to 1, as
- * the sketch's search reckons it: 1 where it grants it, and otherwise a
- * share of {@link NEAR} for a wish that counts things, so a search can tell
- * progress toward it, or 0 for one it can't.
+ * Returns how near a look is to granting a request's wish, from 0 to 1:
+ * 1 where it grants it, and otherwise a share of {@link NEAR} for a wish
+ * that counts things, so a search can tell progress toward it, or 0 for
+ * one it can't.
  *
  * @param things What the look wears, as `thingsWorn()` gives it, where the
  *   caller has it already.
@@ -420,7 +420,7 @@ export function lookNearness(
   }
 }
 
-/** Returns how near a look is to granting all of a request's wishes, each wish's nearness added up in their order, as the sketch's search scores it. */
+/** Returns how near a look is to granting all of a request's wishes, each wish's nearness added up in their order. */
 function lookScore(
   wishes: Wishes<VisitWish<LookWish>>,
   look: Look,
@@ -434,14 +434,14 @@ function lookScore(
 }
 
 /**
- * Returns the fewest changes a search finds from the look a request's
+ * Returns the fewest changes a beam search finds from the look a request's
  * fuzzball arrives in to one that grants all 3 of its wishes, and that look,
- * or none where it finds none, as the sketch's search finds them: one change
- * at a time, keeping at each the looks nearest all 3, those it scores alike
- * in the order it found them, and never a look it has seen.
+ * or none where it finds none: one change at a time, keeping at each the
+ * looks nearest all 3, those it scores alike in the order it found them,
+ * and never a look it has seen.
  *
- * It finds what the sketch's finds, which no shorter way it found beats,
- * though a wider search might find one.
+ * A wider search might find a shorter path, though this width and depth
+ * stay fixed to keep the visit report reproducible.
  */
 export function fewestChanges(
   request: RequestVisit,
@@ -494,9 +494,8 @@ function sharesOf(stars: readonly number[]): StarShares {
 
 /**
  * Returns how often a look drawn at random from what a player owns earns a
- * request at least 1, at least 2 and all 3 stars, each look drawn as
- * Surprise me draws one, which is the sketch's `randomLook()` draw for
- * draw, from the sketch's seeded numbers, as its random dresser plays.
+ * request at least 1, at least 2 and all 3 stars, each look drawn via
+ * Surprise me from deterministic seeded xorshift numbers.
  */
 export function randomDresser(
   request: RequestVisit,
@@ -519,10 +518,9 @@ export function randomDresser(
 }
 
 /**
- * Returns how near a room is to granting a guest's wish, from 0 to 1, as
- * the sketch's search reckons it: 1 where it grants it, and otherwise the
- * share it has of what a wish that counts asks, or 0 for one that doesn't
- * count.
+ * Returns how near a room is to granting a guest's wish, from 0 to 1:
+ * 1 where it grants it, and otherwise the share it has of what a wish that
+ * counts asks, or 0 for one that doesn't count.
  */
 export function roomNearness(
   { wish }: VisitWish<RoomWish>,
@@ -545,7 +543,7 @@ export function roomNearness(
   }
 }
 
-/** Returns how near a room is to granting all of a guest's wishes, each wish's nearness added up in their order, less a hundredth for each thing besides its walls and floor, as the sketch's search scores it. */
+/** Returns how near a room is to granting all of a guest's wishes, each wish's nearness added up in their order, less a hundredth for each thing besides its walls and floor. */
 function roomScore(wishes: Wishes<VisitWish<RoomWish>>, decor: Decor): number {
   return (
     wishes.reduce((sum, wish) => sum + roomNearness(wish, decor), 0) -
@@ -567,18 +565,16 @@ function withSpot(
 }
 
 /**
- * Returns a guest played two ways, as the sketch's `playGuest()` plays it,
- * from the room things a player owns on reaching it: how often a room done
- * at random, as Surprise me does one, which is the sketch's
- * `randomDecor()` draw for draw, earns at least 1, at least 2 and all 3
- * stars; and the room with the fewest things a search finds that grants
- * all 3 wishes. The search climbs from a bare room, a step at a time
- * putting a spot's thing from a room done at random in its place, or
- * taking it out, and keeping the change where it brings the wishes no
- * further off.
+ * Returns a guest played two ways, from the room things a player owns on
+ * reaching it: how often a room done at random via Surprise me earns at
+ * least 1, at least 2 and all 3 stars; and the room with the fewest things
+ * a search finds that grants all 3 wishes. The search climbs from a bare
+ * room, a step at a time putting a spot's thing from a room done at random
+ * in its place, or taking it out, and keeping the change where it brings
+ * the wishes no further off.
  *
- * Both draw from the sketch's seeded numbers in turn, the decorator's rooms
- * first, so the search finds the sketch's room only after as many rooms.
+ * Both draw from the same seeded xorshift stream in turn, the decorator's
+ * rooms first, so the search result depends on the room count.
  */
 export function playGuest(
   guest: GuestVisit,

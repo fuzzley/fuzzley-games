@@ -226,30 +226,3 @@ export async function designSeeded(seed: number): Promise<() => number> {
     return next;
   };
 }
-
-/**
- * Returns the lines of the Markdown table under a heading of a file of the
- * design's, by the file's path under docs/archive/fuzz-dress-up/ and the
- * heading's words: its headings' line, its rule and its rows, as the file
- * writes them.
- *
- * @throws {RangeError} Where the file has no such heading, or no table
- *   under it, so a spec whose design moved fails rather than reading
- *   nothing.
- */
-export function designTable(path: string, heading: string): readonly string[] {
-  const lines = designText(path).split("\n");
-  const at = lines.findIndex((line) => /^#+ (.*)$/.exec(line)?.[1] === heading);
-  const after = lines.slice(at + 1);
-  const first = after.findIndex((line) => line.startsWith("|"));
-  const nextHeading = after.findIndex((line) => line.startsWith("#"));
-  if (at < 0 || first < 0 || (nextHeading >= 0 && nextHeading < first)) {
-    throw new RangeError(
-      `docs/archive/fuzz-dress-up/${path} has no table under "${heading}".`,
-    );
-  }
-  const end = after.findIndex(
-    (line, index) => index > first && !line.startsWith("|"),
-  );
-  return after.slice(first, end < 0 ? undefined : end);
-}

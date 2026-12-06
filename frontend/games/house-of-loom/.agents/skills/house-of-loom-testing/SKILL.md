@@ -1,6 +1,6 @@
 ---
 name: house-of-loom-testing
-description: How Liana's House of Loom's specs run and are written, and what to do when one that holds the game to its design fails: its Vitest projects, looks, rooms and taps written short, the judge's goldens, the report of every visit, the moments', art's and sounds' specs, and mutants. Triggers on: frontend/games/house-of-loom spec, golden, judged.json, results.md, report:visits, lookOf.
+description: How Liana's House of Loom's specs run and are written, and what to do when one that holds the game to its pinned baselines fails: its Vitest projects, looks, rooms and taps written short, the judge's goldens, the report of every visit, the moments', art's and sounds' specs, and mutants. Triggers on: frontend/games/house-of-loom spec, golden, judged.json, report_tables.json, report:visits, lookOf.
 ---
 
 # Testing Liana's House of Loom
@@ -44,15 +44,18 @@ Then:
   file's text or JSON, a part of it between two lines (`designPart()`), an
   export of one of its modules or a call of one (`designExport()`,
   `designCall()`), a function to call many times, imported once
-  (`designFunction()`), its visits, a table of `results.md` (`designTable()`),
-  its seeded numbers (`designSeeded()`), its sounds' order and its colors.
-  A spec that needs more of the design adds it there.
+  (`designFunction()`), its visits, its seeded numbers (`designSeeded()`),
+  its sounds' order and its colors. A spec that needs more of the design
+  adds it there.
+- **Keep pinned baselines independent of the code under test.**
+  `src/rules/visits/golden/judged.json`,
+  `src/rules/visits/golden/report_tables.json` and
+  `src/testing/fixtures/solver.json` hold pinned judge, report-table and
+  solver baselines; update them deliberately when a rule or visit changes,
+  and review the diff rather than regenerating blindly from the game under
+  test.
 - **Never edit a file a script writes, or one a player's game wrote.**
   Change what the script reads, and run it:
-  - `src/rules/visits/golden/judged.json`, which
-    `docs/archive/fuzz-dress-up/sketch/golden.mjs` writes, and
-    `docs/archive/fuzz-dress-up/sketch/results.md`, which `report.mjs` beside it
-    writes;
   - `src/rules/catalog/start.json`, and the sets' JSON and `guests.json` in
     `src/rules/visits/`, each the design's file in
     `docs/archive/fuzz-dress-up/requests/`, which `build.mjs` there writes,
@@ -79,14 +82,12 @@ Then:
 
 ## The Judge's Goldens
 
-`node docs/archive/fuzz-dress-up/sketch/golden.mjs` judges, with the sketch's
-own `judge()` and `judgeRoom()`, 300 looks drawn for each request from what a
-player owns on reaching it, 300 rooms for each guest, and a look or a room just
-inside and just outside each wish (`lookEdges`, `roomEdges`), and writes
-each as a line after its answer to `judged.json`.
-`src/rules/visits/golden/golden.spec.ts` judges each line's look or room by the
-game's judge, for the game's own visits, and holds the line, the game's answer
-in place of the sketch's, to the file's.
+`src/rules/visits/golden/judged.json` holds pinned golden judgments: 300
+looks drawn for each request from what a player owns on reaching it, 300
+rooms for each guest, and a look or a room just inside and just outside each
+wish. `src/rules/visits/golden/golden.spec.ts` judges each line's look or
+room by the game's judge, for the game's own visits, and holds the line,
+with the game's answer in place of the pinned one, to the file's.
 
 - **A line** is a digit a wish, 1 where it is granted, and the stars, then
   after a bar what was judged:
@@ -94,22 +95,22 @@ in place of the sketch's, to the file's.
   a look's fur, things worn, clingers and backdrop, or
   `011 2 | walls paint/blue, floor boards, rug braided`, a room's things.
   `lookIn()` and `roomIn()` (`src/testing/golden.ts`) read one.
-- **A kind of wish** has its edges in `golden.mjs` before a golden holds
-  it.
+- **A kind of wish** has inside and outside edge lines in `judged.json`
+  before a golden holds it.
 
 ## The Report of Every Visit
 
 `src/rules/visits/every_visit/every_visit.spec.ts` plays every visit with
-the sketch's players, ported in `src/testing/solver.ts`: for a request,
+the solver and random players in `src/testing/solver.ts`: for a request,
 the search for the fewest changes from the look it arrives in, and 4,000
 looks of the random dresser; for a guest, 4,000 rooms of the random
 decorator and the search for the fewest things. Each plays with what a
 player owns on reaching the visit (`tilesAt()`, `roomThingsAt()`), and
-draws from `@fz/core/random`'s xorshift, seeded as the sketch's. It holds
-every visit granted in full with what is owned, and what a request keeps
-left as it arrived (decision 33), and the report's tables to `results.md`,
-byte for byte. `yarn report:visits` prints the same tables. `solver.ts`'s
-spec holds its parts to the sketch's own `solve.mjs`.
+draws from `@fz/core/random`'s xorshift. It holds every visit granted in
+full with what is owned, what a request keeps left as it arrived, and the
+report's tables to `src/rules/visits/golden/report_tables.json`, byte for
+byte. `yarn report:visits` prints the same tables. `solver.ts`'s spec
+holds its parts to pinned baselines in `src/testing/fixtures/solver.json`.
 
 ## When One Fails
 
@@ -128,14 +129,12 @@ the port's fault until the sketch is shown wrong.
 2. **A report row, or a visit not granted in full.** With the goldens
    passing, the judge is right, and the fault is a player's or in what is
    owned. Print the row with `yarn report:visits` and read it beside
-   `results.md`'s. A request's changes are the search's (`fewestChanges()`
-   and `oneChangeFrom()`, against `solve.mjs`'s), its shares the random
+   `src/rules/visits/golden/report_tables.json`. A request's changes are the
+   search's (`fewestChanges()` and `oneChangeFrom()`), its shares the random
    dresser's (`randomDresser()`, drawing through the rules'
-   `surpriseLook()`, against the sketch's `randomLook()`), and either may
-   come of what is owned (`tilesAt()`, against `wardrobeAt()`). A guest's
-   are `playGuest()`'s, drawing through `surpriseRoom()`, against
-   `house.mjs`' `playGuest()` and `randomDecor()`. The part at fault gains
-   a case in its spec.
+   `surpriseLook()`), and either may come of what is owned (`tilesAt()`). A
+   guest's are `playGuest()`'s, drawing through `surpriseRoom()`. The part
+   at fault gains a case in its spec.
 3. **A drawing, a number of the feel, a moment held to the sketch, or a
    sound's measure.** The design's stands, and the port moves to it.
 4. **Where the sketch is shown at fault,** or the owner changes a rule,
