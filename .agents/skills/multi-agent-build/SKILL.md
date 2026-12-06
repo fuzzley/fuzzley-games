@@ -15,9 +15,11 @@ description: How a plan is built here by several agents at once: packages of thr
   once the last package lands. The start prints the share of the week
   used. A commit takes about 0.6% of a week, so 60 commits need about 35%
   free. With less, run fewer workers or wait.
-- **Look for `commit-reviewer`** among the agent types offered. Where it is
-  missing, ask once and write the answer into every brief, as step 2 of
-  `commit-review-process` has it.
+- **Look for `build-worker` and `commit-reviewer`** among the agent types
+  offered. Where `commit-reviewer` is missing, ask once and write the
+  answer into every brief, as step 2 of `commit-review-process` has it.
+  Where `build-worker` is missing, say so once, with the way out that step
+  gives, and start `general-purpose` agents in its place.
 - **Cut the integration branch** from `origin/main`, in its own worktree
   under `.claude/worktrees/`, installed as section 2 says. Only the
   orchestrator moves it.
@@ -26,7 +28,7 @@ description: How a plan is built here by several agents at once: packages of thr
 
 - **A package is three to nine commits.** Fold one of one or two into its
   neighbour, and split one that would pass nine.
-- **Each is a fresh `general-purpose` agent,** in the background, its
+- **Each is a fresh `build-worker` agent,** in the background, its
   description opening `[worker pkg=<id>]`, or `[helper]` for one that
   builds nothing, for the plugin. None is kept for a second package: the
   next's brief holds the last's report.
