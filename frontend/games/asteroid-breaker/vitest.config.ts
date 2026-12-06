@@ -1,24 +1,36 @@
 import { angularTests } from "@fz/dev/vitest";
 import { defineConfig } from "vitest/config";
+import { SCRIPT_HELPERS } from "./eslint.config.js";
+
+/** The floor of the rules and the view, near 100%, since each is a spec's picture of a field. */
+const PURE_FLOOR = {
+  statements: 100,
+  branches: 95,
+  functions: 100,
+  lines: 100,
+};
+
+/** The glob matching every helper in `src/testing/` held as the rules are, from `eslint.config.js`. */
+const HELD_AS_RULES_GLOB =
+  SCRIPT_HELPERS.length === 1
+    ? (SCRIPT_HELPERS[0] ?? "")
+    : `{${SCRIPT_HELPERS.join(",")}}`;
 
 export default defineConfig(
   angularTests({
-    // The specs' helpers in src/testing/ and the scripts are measured with no
-    // floor, so what of them goes untested shows. A helper in a testing
-    // folder within a layer is held to the layer's floor.
+    // The specs' helpers in src/testing/ but those held at the floor below,
+    // and the scripts, are measured with no floor, so what of them goes
+    // untested shows. A helper in a testing folder within a layer is held to
+    // the layer's floor.
     include: ["src/**/*.ts", "tools/**/*.mjs"],
     exclude: ["src/main.ts"],
     thresholds: {
-      // The rules and the view are held to a floor near 100%, since each is
-      // a spec's picture of a field.
-      "src/rules/**": {
-        statements: 100,
-        branches: 95,
-        functions: 100,
-        lines: 100,
-      },
-      "src/view/**": {
-        statements: 100,
+      "src/rules/**": PURE_FLOOR,
+      "src/view/**": PURE_FLOOR,
+      // The specs' helpers held as the rules are, from `eslint.config.js`, a
+      // little under their figures.
+      [HELD_AS_RULES_GLOB]: {
+        statements: 98,
         branches: 95,
         functions: 100,
         lines: 100,

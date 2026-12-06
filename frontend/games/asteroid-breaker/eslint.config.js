@@ -15,7 +15,8 @@ import { defineConfig } from "eslint/config";
 // A file of src/testing/ off this list is held only to the helpers' fence,
 // which lets Angular in by type, so one they import is flagged until it
 // joins the list.
-const SCRIPT_HELPERS = [
+/** @type {readonly string[]} */
+export const SCRIPT_HELPERS = [
   "src/testing/script_api.ts",
   "src/testing/report_api.ts",
   "src/testing/screenshot_api.ts",

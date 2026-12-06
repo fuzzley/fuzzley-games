@@ -33,7 +33,8 @@ Run these from `frontend/games/asteroid-breaker/`.
   `pure`, then runs `sim` without coverage.
 - **The floors are in `vitest.config.ts`.** `src/rules/` and `src/view/`
   are held to 100% of statements, functions and lines and 95% of branches,
-  `src/scene/` and `src/app/` a little under what their specs reach.
+  and `SCRIPT_HELPERS` (from `eslint.config.js`), `src/scene/` and
+  `src/app/` a little under what their specs reach.
 - **What only the simulations reach counts as untested,** since coverage
   leaves `sim` out. A branch of the rules needs a spec of its own in
   `pure`, however often the autopilot flies through it.
@@ -114,8 +115,9 @@ Run these from `frontend/games/asteroid-breaker/`.
   `src/testing/script_api.ts`, which imports nothing. What a script newly
   needs is added to the type there, then to the entry, then to the entry's
   spec (`src/testing/report_api.spec.ts` or
-  `src/testing/screenshot_api.spec.ts`): coverage doesn't see what a
-  script loads through Vite, so nothing fails for a field left untested.
+  `src/testing/screenshot_api.spec.ts`): `SCRIPT_HELPERS` has a coverage
+  floor, but coverage doesn't see what a script loads through Vite and
+  won't catch an untested plain-value or re-exported field.
 - **A script's spec sits beside it,** in `pure`, and calls the script's
   `run()` with a command line and where to print, as
   `tools/report-waves.spec.ts` does. `tools/build-sounds.spec.ts` holds the
