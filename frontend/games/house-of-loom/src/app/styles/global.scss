@@ -1,3 +1,10 @@
-// The only stylesheet loaded outside a component: @fz/game-ui's global one,
-// which loads @fz/style's.
+// The only stylesheet loaded outside a component: @fz/game-ui's global one
+// (which loads @fz/style's), plus @keyframes shared by several components.
 @use "@fz/game-ui/global";
+
+// Rises a visit's arrival and result sheets from the window's foot.
+@keyframes sheet-rise {
+  from {
+    translate: 0 calc(100% + var(--fz-space-4));
+  }
+}

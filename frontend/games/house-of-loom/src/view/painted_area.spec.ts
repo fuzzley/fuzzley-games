@@ -1,5 +1,5 @@
 import { circle, group, path, rect, wash } from "@fz/phaser/shapes";
-import { ovalPath } from "../view/art/kit";
+import { ovalPath } from "./art/kit";
 import { paintedArea } from "./painted_area";
 
 /** A color, which no area depends on. */

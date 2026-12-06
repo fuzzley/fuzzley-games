@@ -7,7 +7,7 @@ import {
 } from "../testing/scene_shell";
 import { eyes } from "../view/art/eyes";
 import type { Moment } from "../view/moment/moment";
-import { paintedArea } from "./painted_area";
+import { paintedArea } from "../view/painted_area";
 
 /** The fuzzball hopping at a tap on it. */
 const HOP = momentFrom({ kind: "hop" }, {}, {});

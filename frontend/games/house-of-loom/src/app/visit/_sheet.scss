@@ -41,8 +41,8 @@
 }
 
 /// Styles a visit's sheet, rising from the window's foot as it shows, by
-/// the `sheet-rise` that `rise` declares at the stylesheet's top level,
-/// sewn as `stitch` sews it, its buttons as `buttons` has them.
+/// the global `sheet-rise` keyframes in `app/styles/global.scss`, sewn as
+/// `stitch` sews it, its buttons as `buttons` has them.
 @mixin sheet {
   @include fz.dialog-card(350px);
   @include stitch;
@@ -52,16 +52,6 @@
   // lies over the stage, not a dimmed page, which would show through it.
   background: var(--fz-panel-raised);
   animation: sheet-rise var(--fz-duration-slow) var(--fz-ease-decelerate);
-}
-
-/// Declares the rise a sheet shows with, in each stylesheet that styles a
-/// sheet, as Angular renames a component's `@keyframes` after it.
-@mixin rise {
-  @keyframes sheet-rise {
-    from {
-      translate: 0 calc(100% + var(--fz-space-4));
-    }
-  }
 }
 
 /// Styles a sheet's line over its heading, and its heading.

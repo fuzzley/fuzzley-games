@@ -15,9 +15,9 @@ import {
 } from "../testing/scene_shell";
 import { FEEL } from "../view/moment/feel";
 import type { Moment } from "../view/moment/moment";
+import { paintedArea } from "../view/painted_area";
 import { furArt } from "../view/stage/fur_art";
 import { FUR_REACH } from "./fur_texture";
-import { paintedArea } from "./painted_area";
 
 /** The fuzzball hopping at a tap on it. */
 const HOP = momentFrom({ kind: "hop" }, {}, {});
