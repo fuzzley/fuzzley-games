@@ -46,13 +46,17 @@ These rules hold for every game under `frontend/games/`. The frontend's, in
 - **Before writing or changing a scene, read the `phaser-core` skill.** It
   has what a scene lets go of as it ends, since the host's one game
   outlives every scene, and how one hears the keys.
-- **In a game on `@fz/brick-wall`, read the library's
+- **In a game on `@fz/brick-wall`, open the library's own skills at their
+  paths,** since only an agent working in the library is offered them by
+  name:
+  [`brick-wall-pieces`](../lib/brick-wall/.agents/skills/brick-wall-pieces/SKILL.md),
+  which lists what the library holds layer by layer, before writing a
+  piece of the game, and
   [`brick-wall-testing`](../lib/brick-wall/.agents/skills/brick-wall-testing/SKILL.md)
-  skill before running `yarn certify:levels` because a replay failed.**
-  Only an agent working in the library is offered it by name, so open it
-  at its path. The failure's message says to certify again, which makes
-  the replay pass whatever broke it. Where the change wasn't meant to
-  change how a shot plays, the failed replay is the bug.
+  before running `yarn certify:levels` because a replay failed. That
+  failure's message says to certify again, which makes the replay pass
+  whatever broke it. Where the change wasn't meant to change how a shot
+  plays, the failed replay is the bug.
 - **In a game on `@fz/brick-wall`, keep the first download to what every
   page shows.** A piece a page may never show loads with
   `@fz/ui/on_demand`'s `onDemand()`, not `@defer`, whose runtime costs the

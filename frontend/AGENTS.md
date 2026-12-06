@@ -26,8 +26,8 @@ to `frontend/`.
   `phaser-core` skill covers `@fz/phaser`.
 - **Before changing a library, read the `fuzzley-ui` skill's "Changing a
   library",** or `phaser-core` for `@fz/phaser`. A piece added to a library,
-  or one whose name or inputs change, changes its row in that skill in the
-  same change: no `AGENTS.md` lists what a library holds.
+  or one whose name or inputs change, changes its line in the skill that
+  lists it in the same change: no `AGENTS.md` lists what a library holds.
 - **A workspace's exception to a lint rule goes in its own
   `eslint.config.js`, with its reason,** never into a preset. A block there
   that sets a rule a preset sets replaces the preset's options in its

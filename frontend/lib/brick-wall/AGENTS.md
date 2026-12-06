@@ -8,6 +8,8 @@ in a game's own layers. The frontend's, in
   skill.** It says which of the wall games' cases go in the specs here,
   over the made-up games, and what the games' own specs share through the
   testing entries.
+- **The `brick-wall-pieces` skill lists every entry a wall game reaches
+  for.** Look there before adding one.
 - **Nothing here names a game.** Doc comments speak of "a wall game", and
   specs use kinds made up for them, never a game's own. What differs
   between the games is data, a function or a type parameter
