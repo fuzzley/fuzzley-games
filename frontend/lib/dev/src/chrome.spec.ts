@@ -372,6 +372,27 @@ describe("withPage", () => {
     });
   });
 
+  it("propagates the page's error when disposing of its context also fails", async () => {
+    const browser = new FakeBrowser({
+      "Target.disposeBrowserContext": { error: "context already gone" },
+    });
+
+    const using = onPage(browser, () => Promise.reject(new Error("broken")));
+
+    await expect(using).rejects.toThrow("broken");
+    expect(disposed(browser)).toEqual(["ctx-1"]);
+  });
+
+  it("propagates a failure to dispose of its context when the page's use succeeded", async () => {
+    const browser = new FakeBrowser({
+      "Target.disposeBrowserContext": { error: "could not dispose" },
+    });
+
+    const using = onPage(browser, () => Promise.resolve("done"));
+
+    await expect(using).rejects.toThrow("could not dispose");
+  });
+
   it("tells the page it has the focus, so a page opened beside it takes nothing from it", async () => {
     const browser = new FakeBrowser();
 

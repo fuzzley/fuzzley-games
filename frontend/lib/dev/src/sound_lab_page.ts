@@ -149,7 +149,11 @@ class Takes implements TakeSprite {
 
   /** Loads the sprite and cuts it into its takes. */
   async load(context: AudioContext): Promise<void> {
-    const response = await fetch(playableUrl(this.sprite.url));
+    const url = playableUrl(this.sprite.url);
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP ${String(response.status)} loading ${url}`);
+    }
     const whole = await context.decodeAudioData(await response.arrayBuffer());
     for (const [take, { start, end }] of Object.entries(
       this.sprite.spritemap.spritemap,

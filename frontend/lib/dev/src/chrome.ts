@@ -557,6 +557,9 @@ export async function withPage<T>(
     const { browserContextId } = await devtools.send(
       "Target.createBrowserContext",
     );
+    const dispose = (): Promise<unknown> =>
+      devtools.send("Target.disposeBrowserContext", { browserContextId });
+    let result: T;
     try {
       const { targetId } = await devtools.send("Target.createTarget", {
         url: "about:blank",
@@ -573,15 +576,14 @@ export async function withPage<T>(
       });
       await page.send("Emulation.setFocusEmulationEnabled", { enabled: true });
       await page.send("Page.enable");
-      return await use(page);
+      result = await use(page);
     } catch (error) {
       stopOthers(error);
+      await dispose().catch(() => undefined);
       throw error;
-    } finally {
-      await devtools.send("Target.disposeBrowserContext", {
-        browserContextId,
-      });
     }
+    await dispose();
+    return result;
   } catch (error) {
     stopOthers(error);
     throw error;
