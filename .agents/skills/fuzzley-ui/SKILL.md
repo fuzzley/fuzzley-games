@@ -330,8 +330,6 @@ with nothing else around them.
 - **A component reads no viewport.** What changes with the layout is an
   input the app binds, such as the bar's `compact`, to what a game's
   `GameViewportService` says or the site's own breakpoints.
-- **A thing belongs in a library only when the apps mean the same by it.**
-  Otherwise it stays in the app, until a second one needs it.
 - **A palette role goes into every palette at once,** and into
   `PALETTE_ROLES` in `frontend/lib/style/src/themes.ts`. The build fails
   without the first and a spec without the second. Nothing fails a role

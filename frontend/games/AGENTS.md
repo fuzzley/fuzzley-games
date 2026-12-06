@@ -16,6 +16,11 @@ These rules hold for every game under `frontend/games/`. The frontend's, in
   rather than pausing, resuming and starting runs for itself. Take a helper
   from `@fz/core` rather than keeping a copy: it is the one library a
   game's rules may import. The `fuzzley-ui` skill lists what each holds.
+- **A game drawn on a canvas is drawn with Phaser, on `@fz/phaser`.** It is
+  the one framework such games share, with their layers, their fences and
+  a scene's helpers. In a game's drawing, Canvas 2D only paints a texture
+  that Phaser then draws, as `paintTexture()` does. No plan or review
+  offers another framework in its place.
 - **Nothing a game wraps its bar in takes a `transform`, `filter`,
   `backdrop-filter`, `contain` or container query.** Any of them holds a
   menu's fixed dismiss layer inside the wrapper, so the tap that should

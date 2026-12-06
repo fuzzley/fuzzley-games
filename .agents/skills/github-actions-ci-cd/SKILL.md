@@ -144,6 +144,12 @@ passes on `main` moves it forward again.
    one lives in Secret Manager and reaches only Cloud Run. It needs no
    token beyond its own `GITHUB_TOKEN`. Never echo a secret, and never
    `set -x` a step that handles one.
+8. **A `run:` block is code, so run it before the push.** YAML and Prettier
+   pass a block whose quotes don't balance, and no check here reads one.
+   Copy each block a change touches, in `.github/workflows/` or
+   `.github/actions/`, into a scratch file, swap every `${{ … }}` for a
+   word and run `bash -n` on it, again after a review's fix. An apostrophe
+   inside `${VAR:?…}` opens a quote, which fails the step as it starts.
 
 ## Troubleshooting
 

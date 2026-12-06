@@ -18,6 +18,9 @@ to `frontend/`.
   a `workspace:` dependency, and a library may import another library, but
   never the site or a game. The site and the games never import each
   other's code.
+- **A library holds only what several apps share and mean the same by,
+  grouped by what it does,** never one game's code under a shared name.
+  What one app alone uses stays in it until a second needs it.
 - **Reach for a shared piece before writing one.** The `fuzzley-ui` skill
   says which library holds what, and how an app adopts it. The
   `phaser-core` skill covers `@fz/phaser`.

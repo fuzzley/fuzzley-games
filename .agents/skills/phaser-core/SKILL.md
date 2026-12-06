@@ -246,6 +246,11 @@ Only in the folders that draw.
 - **A sound's `play(marker, config)` writes the config into the marker's
   own,** so a later play of that marker without one keeps it. `SpritePlayer`
   puts the marker back before each play, so play a sprite through it.
+- **A canvas that stops while the bar keeps counting is an error thrown in
+  a frame.** Phaser asks for its next frame only once a frame's work
+  returns, so one throw ends the loop for good, while the shell's signals
+  move on. Look in the console for the error before reading the game's
+  logic.
 - **`tweens.killAll()` stops every tween a scene runs,** for a new run that
   must not inherit the last one's.
 - **A WebGL `Graphics` drops points that lie close.** Before it fills or

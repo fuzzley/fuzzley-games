@@ -56,6 +56,11 @@ are relative to the repository's root.
   stable, which it never is while time stands still. A spec that needs them
   on before it renders fakes with `shouldAdvanceTime: true`, or fakes
   `setTimeout` and `clearTimeout` alone (`toFake`).
+- **`vi.waitFor()` gives up after 1 s, whatever a setup tells Testing
+  Library.** Each workspace's `test-setup.ts` sets `asyncUtilTimeout`,
+  which `findBy` and Testing Library's `waitFor` read and `vi.waitFor()`
+  doesn't, so a call of it on real async work passes its own
+  `{ timeout }`.
 
 ## What jsdom Keeps and Lacks
 
