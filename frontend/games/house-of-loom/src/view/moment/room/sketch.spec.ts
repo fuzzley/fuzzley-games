@@ -1,7 +1,7 @@
 import { ROOMS } from "../../../rules/catalog/rooms";
 import type { AnswerMove } from "../../../rules/catalog/room_things";
 import { SPOT_IDS, type SpotId, isSpotId } from "../../../rules/catalog/spots";
-import { portMarks } from "../../../testing/design_svg";
+import { portMarks } from "../../../testing/svg_marks";
 import { canonicalDigest } from "../../../testing/digest";
 import ROOM_MOTION from "../../../testing/fixtures/room_motion.json";
 import {

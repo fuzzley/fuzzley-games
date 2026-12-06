@@ -1,41 +1,40 @@
 import { keysOf } from "@fz/core/records";
 import { DYE_IDS } from "../../../rules/catalog/dyes";
-import { designPart, idsIn } from "../../../testing/design_files";
 import { designPalette } from "../../../testing/design_palette";
-import {
-  designThingMarks,
-  portMarks,
-  thingMarks,
-} from "../../../testing/design_svg";
+import { canonicalDigest } from "../../../testing/digest";
+import ART_MARKS from "../../../testing/fixtures/art_marks.json";
+import { portMarks, thingMarks } from "../../../testing/svg_marks";
 import { group, shape, starPath } from "../kit";
 import { GLASSES_ART } from "./glasses";
 
-/** Each pair of glasses, in each of the design's palettes. */
+/** Each pair of glasses, in each reference palette mode. */
 const CASES = keysOf(GLASSES_ART).flatMap((id) =>
   (["dark", "light"] as const).map((mode) => [id, mode] as const),
 );
 
 describe("GLASSES_ART", () => {
-  it("draws each pair of glasses the design's wardrobe lists, in its order", () => {
-    expect(keysOf(GLASSES_ART)).toEqual(
-      idsIn(designPart("art/wardrobe.mjs", "const GLASSES", "];")),
-    );
+  it("draws each pair of glasses in pinned order", () => {
+    expect(keysOf(GLASSES_ART)).toEqual([
+      "roundSpecs",
+      "shades",
+      "starSpecs",
+      "monocle",
+      "goggles",
+      "eyePatch",
+      "visor",
+    ]);
   });
 
   it.each(CASES)(
-    "draws the %s in every dye on the %s palette as the design does",
-    async (id, mode) => {
+    "draws the %s in every dye on the %s palette matching its pinned marks",
+    (id, mode) => {
       const palette = designPalette(mode);
 
       const drawn = DYE_IDS.map((dye) =>
         thingMarks(GLASSES_ART[id], palette.dyes[dye], palette),
       );
 
-      expect(drawn).toEqual(
-        await Promise.all(
-          DYE_IDS.map((dye) => designThingMarks(id, dye, mode)),
-        ),
-      );
+      expect(canonicalDigest(drawn)).toBe(ART_MARKS.wardrobe[id][mode]);
     },
   );
 

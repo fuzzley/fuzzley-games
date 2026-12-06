@@ -1,19 +1,11 @@
-// SVG text written as the marks it draws, one line a mark, so a spec holds
-// what `svgOf()` writes of the game's art to what the design's own code
-// writes, mark for mark: each path, disc, rectangle and group in its turn,
-// whatever the two documents differ in that draws nothing different.
+// SVG text written as canonical mark lines, one line per mark, so specs can
+// compare paint commands produced by `svgOf()` against pinned mark baselines
+// regardless of non-visual SVG formatting differences.
 
-import { isRecord } from "@fz/core/json";
 import { type Painting, group, svgOf } from "@fz/phaser/shapes";
-import type { ColorMode } from "@fz/style/themes";
-import type { DyeId } from "../rules/catalog/dyes";
-import { type RoomThingId, isRoomThingId } from "../rules/catalog/room_things";
-import type { ThingId } from "../rules/catalog/wardrobe";
 import type { ArtPalette, DyeInks } from "../view/art/art_palette";
 import type { ThingDrawing } from "../view/art/drawing";
 import { boxPath, ovalPath } from "../view/art/kit";
-import { designCall, designExport, isFunction } from "./design_files";
-import { dyeForDesign, paletteForDesign } from "./design_palette";
 
 /** Describes an element of SVG text: its tag, its attributes and what it holds. */
 interface Element {
@@ -111,11 +103,10 @@ function outlineOf(shape: Element): string {
 
 /**
  * Returns the outline of the shape a clip holds, a rectangle's as the kit's
- * `boxPath()` writes one, as a clip of the port's is a path.
+ * `boxPath()` writes one, as a clip is a path.
  *
  * @throws {RangeError} Where the rectangle's corners are round, which no
- *   outline of the kit's writes yet, so a clip that cuts them square can't
- *   pass for it.
+ *   outline of the kit's writes yet.
  */
 function clipOutlineOf(shape: Element): string {
   if (shape.tag !== "rect") return outlineOf(shape);
@@ -138,11 +129,7 @@ function areaOf(rectangle: Element): string {
     .join(" ");
 }
 
-/**
- * Returns a transform as the matrix it is, each number to a thousandth, so
- * the design's `translate()` and `rotate()` read as `svgOf()`'s `matrix()`
- * of them.
- */
+/** Returns a transform as its matrix, each number rounded to a thousandth. */
 function matrixOf(transform: string): string {
   const written = /^matrix\(([^)]*)\)$/.exec(transform.trim())?.[1];
   const numbers =
@@ -252,60 +239,22 @@ function linesOf(
 }
 
 /**
- * Returns the marks SVG text draws, one line each, a group's marks a depth
- * further in than it: the same lines for the design's text and for what
- * `svgOf()` writes of its port, where the two draw the same.
+ * Returns the canonical marks SVG text draws, one line each, with group
+ * children indented two spaces deeper.
  *
  * An ellipse reads as the path of the kit's `oval()`, a transform as its
  * matrix and a clip as its shape's outline; a group that moves, clips and
  * fades nothing reads as its marks, and an opacity or a transform on a mark
- * as a group about it; and a stroke's ends and joins, which the kit draws
- * round, are left out.
+ * as a group about it; stroke caps and joins are omitted.
  */
 export function marksOf(svg: string): readonly string[] {
   const elements = elementsOf(svg);
   return linesOf(elements, clipsOf(elements));
 }
 
-/** Returns the marks paint commands draw, as `svgOf()` writes them. */
+/** Returns the canonical marks paint commands draw, as `svgOf()` writes them. */
 export function portMarks(commands: Painting["commands"]): readonly string[] {
   return marksOf(svgOf({ width: 1, height: 1, commands }));
-}
-
-/**
- * Returns the SVG text a drawing of the design's writes, by its module's path
- * under docs/archive/fuzz-dress-up/ and its function's name, called with some
- * arguments.
- *
- * @throws {TypeError} Where the function returns anything but SVG text.
- */
-export async function designSvg(
-  path: string,
-  name: string,
-  ...args: readonly unknown[]
-): Promise<string> {
-  const svg = await designCall(path, name, ...args);
-  if (typeof svg !== "string") {
-    throw new TypeError(
-      `docs/archive/fuzz-dress-up/${path}'s ${name} wrote no SVG.`,
-    );
-  }
-  return svg;
-}
-
-/**
- * Returns the marks a drawing of the design's draws, by its module's path
- * under docs/archive/fuzz-dress-up/ and its function's name, called with some
- * arguments.
- *
- * @throws {TypeError} Where the function returns anything but SVG text.
- */
-export async function designMarks(
-  path: string,
-  name: string,
-  ...args: readonly unknown[]
-): Promise<readonly string[]> {
-  return marksOf(`<svg>${await designSvg(path, name, ...args)}</svg>`);
 }
 
 /** Describes the marks a thing worn or a room thing draws: its part over the fuzzball or in its spot, and its part behind the fuzzball, none where it has no such part. */
@@ -324,39 +273,4 @@ export function thingMarks(
     over: portMarks(drawing.draw(dye, palette)),
     behind: portMarks(drawing.behind?.(dye, palette) ?? []),
   };
-}
-
-/**
- * Returns the marks a thing of the design's wardrobe, art/wardrobe.mjs's
- * `ITEM`, draws over the fuzzball and behind it, or a thing of its house,
- * art/room.mjs's `ROOM_THING`, draws in its spot, in a dye of the design's
- * own palette of a mode.
- *
- * @throws {TypeError} Where the wardrobe or the house has no such thing, or
- *   a part of it writes no SVG.
- */
-export async function designThingMarks(
-  id: ThingId | RoomThingId,
-  dye: DyeId,
-  mode: ColorMode,
-): Promise<ThingMarks> {
-  const [path, name] = isRoomThingId(id)
-    ? ["art/room.mjs", "ROOM_THING"]
-    : ["art/wardrobe.mjs", "ITEM"];
-  const things = await designExport(path, name);
-  const thing = isRecord(things) ? things[id] : undefined;
-  if (!isRecord(thing)) {
-    throw new TypeError(`docs/archive/fuzz-dress-up/${path} has no ${id}.`);
-  }
-  const inks = [await dyeForDesign(dye, mode), await paletteForDesign(mode)];
-  const marks = (part: "draw" | "behind"): readonly string[] => {
-    const draw = thing[part];
-    if (draw === undefined) return [];
-    const svg = isFunction(draw) ? draw(...inks) : undefined;
-    if (typeof svg !== "string") {
-      throw new TypeError(`The design's ${id} writes no SVG to ${part}.`);
-    }
-    return marksOf(`<svg>${svg}</svg>`);
-  };
-  return { over: marks("draw"), behind: marks("behind") };
 }

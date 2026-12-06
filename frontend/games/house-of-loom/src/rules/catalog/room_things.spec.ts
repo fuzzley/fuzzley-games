@@ -9,6 +9,7 @@ import {
   isRoomThingId,
 } from "./room_things";
 import { STYLE_IDS } from "./styles";
+import { THING_IDS } from "./wardrobe";
 
 /** Every room thing, typed as the catalog's record, so a spec reads what only some have. */
 const THINGS: readonly RoomThing[] = ROOM_THING_IDS.map(
@@ -38,6 +39,12 @@ describe("ROOM_THING_IDS", () => {
 
     expect(things).toHaveLength(60);
     expect(ROOM_THING_IDS).toEqual(things);
+  });
+
+  it("shares no ids with wardrobe things", () => {
+    const rooms = new Set<string>(ROOM_THING_IDS);
+
+    expect(THING_IDS.filter((id) => rooms.has(id))).toEqual([]);
   });
 });
 

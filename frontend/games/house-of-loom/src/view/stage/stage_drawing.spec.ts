@@ -1,17 +1,16 @@
-import { recordOf } from "@fz/core/records";
-import { cssHex } from "@fz/phaser/color";
+import { keysOf, recordOf } from "@fz/core/records";
 import type { GroupCommand, Matrix, PaintCommand } from "@fz/phaser/shapes";
-import type { ColorMode } from "@fz/style/themes";
 import { ROOM_IDS, ROOMS } from "../../rules/catalog/rooms";
 import type { Decor, House } from "../../rules/house/decor";
 import { type Look, roomSetting } from "../../rules/look/look";
-import { designPalette, paletteForDesign } from "../../testing/design_palette";
-import { designMarks, portMarks } from "../../testing/design_svg";
+import { designPalette } from "../../testing/design_palette";
+import { canonicalDigest } from "../../testing/digest";
+import ART_MARKS from "../../testing/fixtures/art_marks.json";
 import { lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
+import { portMarks } from "../../testing/svg_marks";
 import { boxPath } from "../art/kit";
 import { ROOM_ART } from "../art/room/room_art";
-import type { Face } from "../art/faces";
 import { FEEL } from "../moment/feel";
 import {
   DOLL_LAYERS,
@@ -24,10 +23,7 @@ import { STAGE_LAYERS } from "./stage_layers";
 import { type StagePlace, stageLayout } from "./stage_layout";
 import type { OnStage } from "./stage_view";
 
-/** The design's look, whose doll and stage the port's are held to. */
-const LOOK = "art/look.mjs";
-
-/** Looks the doll is held to the design in, by name: bare, dressed in every slot, seated and Frizzy, and dyed things. */
+/** Looks the doll is held in, by name: bare, dressed in every slot, seated and Frizzy, and dyed things. */
 const LOOKS = {
   bare: lookOf({}),
   dressed: lookOf({
@@ -57,12 +53,14 @@ const LOOKS = {
   }),
 } as const satisfies Readonly<Record<string, Look>>;
 
-/** Each look the doll is held in, in each of the design's palettes. */
-const CASES = Object.entries(LOOKS).flatMap(([name, look]) =>
-  (["dark", "light"] as const).map((mode) => [name, mode, look] as const),
+/** Each look the doll is held in, in each reference palette mode. */
+const CASES = keysOf(LOOKS).flatMap((name) =>
+  (["dark", "light"] as const).map(
+    (mode) => [name, mode, LOOKS[name]] as const,
+  ),
 );
 
-/** A room of only the things a room's shell is drawn with, Cotton white walls, a white window and a lit lamp, whose art has landed. */
+/** A room of only the things a room's shell is drawn with, Cotton white walls, a white window and a lit lamp. */
 const SHELL: Decor = decorOf({
   walls: { id: "paint", dye: "cotton" },
   floor: "boards",
@@ -76,49 +74,6 @@ const HOUSE: House = {
   ...recordOf(ROOM_IDS, (id) => ROOMS[id].decor),
   bath: SHELL,
 };
-
-/** Returns lines of marks without the groups that hold nothing, as the design writes a seat's group about a part a seat lacks. */
-function withoutEmptyGroups(lines: readonly string[]): readonly string[] {
-  const depth = (line: string | undefined): number =>
-    line === undefined ? -1 : line.length - line.trimStart().length;
-  return lines.filter(
-    (line, i) =>
-      !line.trimStart().startsWith("group") ||
-      depth(lines[i + 1]) > depth(line),
-  );
-}
-
-/** Returns the marks the design's dollSvg() draws of a look in its own palette of a mode, making a face. */
-async function designDollMarks(
-  look: Look,
-  mode: ColorMode,
-  face: Face = "rest",
-): Promise<readonly string[]> {
-  return withoutEmptyGroups(
-    await designMarks(LOOK, "dollSvg", look, await paletteForDesign(mode), {
-      face,
-    }),
-  );
-}
-
-/** Returns the marks the design's stageSvg() draws of a look in its own palette of a mode, its corners square, with its options and posed. */
-async function designStageMarks(
-  look: Look,
-  mode: ColorMode,
-  options: Readonly<Record<string, unknown>> = {},
-  pose: Readonly<Record<string, unknown>> = {},
-): Promise<readonly string[]> {
-  return withoutEmptyGroups(
-    await designMarks(
-      LOOK,
-      "stageSvg",
-      look,
-      await paletteForDesign(mode),
-      pose,
-      { corner: 0, ...options },
-    ),
-  );
-}
 
 /** Returns a command as the group it is, or throws where it is none. */
 function groupOf(command: PaintCommand | undefined): GroupCommand {
@@ -165,26 +120,28 @@ describe("DOLL_LAYERS", () => {
 
 describe("dollLayers", () => {
   it.each(CASES)(
-    "draws the %s look on the %s palette, a layer at a time, as the design's dollSvg() does",
-    async (_name, mode, look) => {
+    "draws the %s look on the %s palette, a layer at a time, matching its pinned marks",
+    (name, mode, look) => {
       const palette = designPalette(mode);
 
       const layers = dollLayers(look, palette, FEEL);
 
-      expect(portMarks(DOLL_LAYERS.flatMap((layer) => layers[layer]))).toEqual(
-        await designDollMarks(look, mode),
-      );
+      expect(
+        canonicalDigest(
+          portMarks(DOLL_LAYERS.flatMap((layer) => layers[layer])),
+        ),
+      ).toBe(ART_MARKS.stageDrawing.doll[name][mode]);
     },
   );
 
-  it("makes the face it is given, as the design's dollSvg() does", async () => {
+  it("makes the face it is given, matching its pinned marks", () => {
     const palette = designPalette("dark");
 
     const layers = dollLayers(LOOKS.dressed, palette, FEEL, "happy");
 
-    expect(portMarks(DOLL_LAYERS.flatMap((layer) => layers[layer]))).toEqual(
-      await designDollMarks(LOOKS.dressed, "dark", "happy"),
-    );
+    expect(
+      canonicalDigest(portMarks(DOLL_LAYERS.flatMap((layer) => layers[layer]))),
+    ).toBe(ART_MARKS.stageDrawing.dollDressedHappyDark);
   });
 
   it("presses the fur flat under a hat that presses it", () => {
@@ -222,38 +179,26 @@ describe("dollLayers", () => {
 });
 
 describe("roomDrawing", () => {
-  it("draws a room behind white fur in the light palette as the design's roomSvg() does, its white walls deepened and its lamp lit", async () => {
+  it("draws a room behind white fur in the light palette matching its pinned marks, its white walls deepened and its lamp lit", () => {
     const palette = designPalette("light");
     const white = palette.dyes.cotton.main;
 
     const drawn = roomDrawing(SHELL, palette, ROOM_ART, white);
 
-    expect(portMarks(drawn)).toEqual(
-      await designMarks(
-        "art/room.mjs",
-        "roomSvg",
-        SHELL,
-        await paletteForDesign("light"),
-        {},
-        cssHex(white),
-      ),
+    expect(canonicalDigest(portMarks(drawn))).toBe(
+      ART_MARKS.stageDrawing.roomShellBehindWhite,
     );
   });
 
   it.each(["dark", "light"] as const)(
-    "draws a room alone on the %s palette as the design's roomSvg() does, for a tile of the house card",
-    async (mode) => {
+    "draws a room alone on the %s palette matching its pinned marks, for a tile of the house card",
+    (mode) => {
       const palette = designPalette(mode);
 
       const drawn = roomDrawing(SHELL, palette, ROOM_ART);
 
-      expect(portMarks(drawn)).toEqual(
-        await designMarks(
-          "art/room.mjs",
-          "roomSvg",
-          SHELL,
-          await paletteForDesign(mode),
-        ),
+      expect(canonicalDigest(portMarks(drawn))).toBe(
+        ART_MARKS.stageDrawing.roomShellAlone[mode],
       );
     },
   );
@@ -276,14 +221,14 @@ describe("roomDrawing", () => {
 
 describe("stageDrawing", () => {
   it.each([
-    ["beach", "light", LOOKS.bare],
-    ["plain", "light", lookOf({ dye: "cotton" })],
-    ["party", "dark", LOOKS.dressed],
-    ["meadow", "light", LOOKS.seated],
-    ["stage", "dark", LOOKS.dyed],
+    ["beach", "light", LOOKS.bare, 0],
+    ["plain", "light", lookOf({ dye: "cotton" }), 1],
+    ["party", "dark", LOOKS.dressed, 2],
+    ["meadow", "light", LOOKS.seated, 3],
+    ["stage", "dark", LOOKS.dyed, 4],
   ] as const)(
-    "draws a look on the %s backdrop on the %s palette as the design's stageSvg() does",
-    async (backdrop, mode, look) => {
+    "draws a look on the %s backdrop on the %s palette matching its pinned marks",
+    (backdrop, mode, look, index) => {
       const palette = designPalette(mode);
       const on: OnStage = {
         kind: "look",
@@ -293,13 +238,13 @@ describe("stageDrawing", () => {
 
       const drawn = stageDrawing(on, palette, { rounding: 0, feel: FEEL });
 
-      expect(portMarks(drawn)).toEqual(
-        await designStageMarks({ ...look, backdrop }, mode),
+      expect(canonicalDigest(portMarks(drawn))).toBe(
+        ART_MARKS.stageDrawing.backdrops[index],
       );
     },
   );
 
-  it("draws a look in a room of the house, its fur deepening the room's white walls, as the design's stageSvg() does", async () => {
+  it("draws a look in a room of the house, its fur deepening the room's white walls, matching its pinned marks", () => {
     const palette = designPalette("light");
     const look = lookOf({ dye: "cotton", backdrop: roomSetting("bath") });
     const on: OnStage = { kind: "look", look, house: HOUSE };
@@ -310,12 +255,12 @@ describe("stageDrawing", () => {
       roomArt: ROOM_ART,
     });
 
-    expect(portMarks(drawn)).toEqual(
-      await designStageMarks(look, "light", { house: HOUSE }),
+    expect(canonicalDigest(portMarks(drawn))).toBe(
+      ART_MARKS.stageDrawing.inRoomBathWhite,
     );
   });
 
-  it("draws the fuzzball small in a room being decorated, as the design's stageSvg() does", async () => {
+  it("draws the fuzzball small in a room being decorated matching its pinned marks", () => {
     const palette = designPalette("dark");
     const on: OnStage = {
       kind: "room",
@@ -330,15 +275,12 @@ describe("stageDrawing", () => {
       roomArt: ROOM_ART,
     });
 
-    expect(portMarks(drawn)).toEqual(
-      await designStageMarks(LOOKS.dressed, "dark", {
-        room: SHELL,
-        small: true,
-      }),
+    expect(canonicalDigest(portMarks(drawn))).toBe(
+      ART_MARKS.stageDrawing.smallInRoomBathDark,
     );
   });
 
-  it("makes the face it is given, as the picture does", async () => {
+  it("makes the face it is given, as the picture does, matching its pinned marks", () => {
     const palette = designPalette("light");
     const look = lookOf({ backdrop: "snow" });
     const on: OnStage = { kind: "look", look, house: HOUSE };
@@ -349,8 +291,8 @@ describe("stageDrawing", () => {
       face: "happy",
     });
 
-    expect(portMarks(drawn)).toEqual(
-      await designStageMarks(look, "light", {}, { face: "happy" }),
+    expect(canonicalDigest(portMarks(drawn))).toBe(
+      ART_MARKS.stageDrawing.snowHappyLight,
     );
   });
 

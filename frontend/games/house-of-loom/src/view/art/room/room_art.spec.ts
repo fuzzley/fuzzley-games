@@ -1,71 +1,52 @@
 import { keysOf } from "@fz/core/records";
 import { ROOM_THING_IDS } from "../../../rules/catalog/room_things";
 import { ROOM_IDS, ROOMS } from "../../../rules/catalog/rooms";
-import {
-  designFiles,
-  designText,
-  designView,
-} from "../../../testing/design_files";
-import {
-  designPalette,
-  paletteForDesign,
-} from "../../../testing/design_palette";
-import { designMarks, marksOf, portMarks } from "../../../testing/design_svg";
+import { designPalette } from "../../../testing/design_palette";
+import { canonicalDigest } from "../../../testing/digest";
+import ART_MARKS from "../../../testing/fixtures/art_marks.json";
+import ART_VIEWS from "../../../testing/fixtures/art_views.json";
+import { portMarks } from "../../../testing/svg_marks";
 import { roomDrawing } from "../../stage/stage_drawing";
 import { ROOM_ART } from "./room_art";
-
-/** The design's drawings, each written as an SVG file in art/svg/. */
-const SVGS = designFiles("art/svg");
-
-/** Returns the view the design draws a room thing in, from its SVG file. */
-function designViewOf(id: string): readonly number[] {
-  const file = SVGS.find(
-    (each) => each.startsWith("room-") && each.endsWith(`-${id}.svg`),
-  );
-  return designView(`art/svg/${file ?? `<no file for ${id}>`}`);
-}
 
 describe("ROOM_ART", () => {
   it("draws each room thing, in the catalog's order", () => {
     expect(keysOf(ROOM_ART)).toEqual(ROOM_THING_IDS);
   });
 
-  it.each(keysOf(ROOM_ART))("draws %s in the view the design does", (id) => {
+  it.each(keysOf(ROOM_ART))("draws %s in its pinned view", (id) => {
     expect(ROOM_ART[id].view).toEqual(
-      designViewOf(id).map((number): unknown => expect.closeTo(number, 2)),
+      ART_VIEWS.roomViews[id].map((number): unknown =>
+        expect.closeTo(number, 2),
+      ),
     );
   });
 });
 
 describe("ROOM_ART in the rooms as a game finds them", () => {
   it.each(ROOM_IDS)(
-    "draws the %s whole as the design's file of it does",
+    "draws the %s whole on the dark palette matching its pinned marks",
     (id) => {
       const palette = designPalette("dark");
 
       const drawn = roomDrawing(ROOMS[id].decor, palette, ROOM_ART);
 
-      expect(portMarks(drawn)).toEqual(
-        marksOf(designText(`art/svg/house-${id}.svg`)),
+      expect(canonicalDigest(portMarks(drawn))).toBe(
+        ART_MARKS.roomArt[id].dark,
       );
     },
   );
 
   it.each(ROOM_IDS)(
-    "draws the %s whole on the light palette as the design's room does",
-    async (id) => {
+    "draws the %s whole on the light palette matching its pinned marks",
+    (id) => {
       const palette = designPalette("light");
       const { decor } = ROOMS[id];
 
       const drawn = roomDrawing(decor, palette, ROOM_ART);
 
-      expect(portMarks(drawn)).toEqual(
-        await designMarks(
-          "art/room.mjs",
-          "roomSvg",
-          decor,
-          await paletteForDesign("light"),
-        ),
+      expect(canonicalDigest(portMarks(drawn))).toBe(
+        ART_MARKS.roomArt[id].light,
       );
     },
   );

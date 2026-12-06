@@ -1,12 +1,7 @@
-import {
-  designPalette,
-  dyeForDesign,
-  furForDesign,
-  paletteForDesign,
-} from "./design_palette";
+import { designPalette } from "./design_palette";
 
 describe("designPalette", () => {
-  it("takes each color the art takes by role from the design's Midnight blue", () => {
+  it("builds the dark Midnight blue reference palette with its pinned role colors", () => {
     const { page, well, raised, eye, spark } = designPalette("dark");
 
     expect({ page, well, raised, eye, spark }).toEqual({
@@ -18,7 +13,7 @@ describe("designPalette", () => {
     });
   });
 
-  it("takes them from its Classic felt in the light mode", () => {
+  it("builds the light Classic felt reference palette with its pinned role colors", () => {
     const { panel, edge, good } = designPalette("light");
 
     expect({ panel, edge, good }).toEqual({
@@ -35,29 +30,5 @@ describe("designPalette", () => {
       blue: undefined,
       gold: dyes.gold.dark,
     });
-  });
-});
-
-describe("paletteForDesign", () => {
-  it("returns the design's own palette of a mode, as its drawings take one", async () => {
-    const palette = await paletteForDesign("light");
-
-    expect(palette).toMatchObject({ id: "felt", mode: "light" });
-  });
-});
-
-describe("dyeForDesign", () => {
-  it("returns the design's own dye of an id in its palette of a mode", async () => {
-    const dye = await dyeForDesign("gold", "light");
-
-    expect(dye).toMatchObject({ id: "gold", main: "#cf9300" });
-  });
-});
-
-describe("furForDesign", () => {
-  it("returns the main color of the design's own dye of an id, as its room takes a fuzzball's fur", async () => {
-    const fur = await furForDesign("cotton", "light");
-
-    expect(fur).toBe("#fbfcfe");
   });
 });

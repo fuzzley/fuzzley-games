@@ -4,11 +4,10 @@ import {
   type RoomThing,
   type RoomThingId,
 } from "../../../rules/catalog/room_things";
-import {
-  designPalette,
-  paletteForDesign,
-} from "../../../testing/design_palette";
-import { designMarks, portMarks } from "../../../testing/design_svg";
+import { designPalette } from "../../../testing/design_palette";
+import { canonicalDigest } from "../../../testing/digest";
+import ART_MARKS from "../../../testing/fixtures/art_marks.json";
+import { portMarks } from "../../../testing/svg_marks";
 import { lightCast, lightOf } from "./lights";
 import { ROOM_ART } from "./room_art";
 
@@ -21,7 +20,7 @@ const LAMPS = [
   "jackLantern",
 ] as const satisfies readonly RoomThingId[];
 
-/** Each thing a tap lights, lit in each of the design's palettes. */
+/** Each thing a tap lights, lit in each reference palette mode. */
 const CASES = LAMPS.flatMap((id) =>
   (["dark", "light"] as const).map((mode) => [id, mode] as const),
 );
@@ -33,25 +32,20 @@ function thingOf(id: RoomThingId): RoomThing {
 
 describe("lightOf", () => {
   it.each(CASES)(
-    "casts the light of a lit %s behind it on the %s palette as the design's room does",
-    async (id, mode) => {
+    "casts the light of a lit %s behind it on the %s palette matching its pinned marks",
+    (id, mode) => {
       const palette = designPalette(mode);
-      const { slot, dye, answer } = thingOf(id);
+      const { dye, answer } = thingOf(id);
       const drawing = ROOM_ART[id];
 
       const light = lightOf(drawing.view, answer?.light, palette);
 
-      expect([
-        ...portMarks(light),
-        ...portMarks(drawing.draw(palette.dyes[dye], palette)),
-      ]).toEqual(
-        await designMarks(
-          "art/room.mjs",
-          "roomSvg",
-          { [slot]: { id, lit: true } },
-          await paletteForDesign(mode),
-        ),
-      );
+      expect(
+        canonicalDigest([
+          ...portMarks(light),
+          ...portMarks(drawing.draw(palette.dyes[dye], palette)),
+        ]),
+      ).toBe(ART_MARKS.lights[id][mode]);
     },
   );
 

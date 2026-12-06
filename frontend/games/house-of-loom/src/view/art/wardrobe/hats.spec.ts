@@ -1,59 +1,61 @@
-import { isRecord } from "@fz/core/json";
 import { keysOf } from "@fz/core/records";
 import { DYE_IDS } from "../../../rules/catalog/dyes";
-import { designExport, designPart, idsIn } from "../../../testing/design_files";
 import { designPalette } from "../../../testing/design_palette";
-import { designThingMarks, thingMarks } from "../../../testing/design_svg";
-import { HAT_ART, type HatId } from "./hats";
+import { canonicalDigest } from "../../../testing/digest";
+import ART_MARKS from "../../../testing/fixtures/art_marks.json";
+import ART_VIEWS from "../../../testing/fixtures/art_views.json";
+import { thingMarks } from "../../../testing/svg_marks";
+import { HAT_ART } from "./hats";
 
-/** The hats, in the order the port lists them. */
+/** The hats, in the order the art lists them. */
 const HAT_IDS = keysOf(HAT_ART);
 
-/** Each hat, in each of the design's palettes. */
+/** Each hat, in each reference palette mode. */
 const CASES = HAT_IDS.flatMap((id) =>
   (["dark", "light"] as const).map((mode) => [id, mode] as const),
 );
 
-/** Returns the span of the fur's edge the design's wardrobe says a hat presses flat, none where it presses none. */
-async function designPress(id: HatId): Promise<unknown> {
-  const items = await designExport("art/wardrobe.mjs", "ITEM");
-  const hat = isRecord(items) ? items[id] : undefined;
-  if (!isRecord(hat)) {
-    throw new RangeError(`The design's wardrobe has no ${id}.`);
-  }
-  return hat["press"];
-}
-
 describe("HAT_ART", () => {
-  it("draws each hat the design's wardrobe lists, in its order", () => {
-    expect(HAT_IDS).toEqual(
-      idsIn(designPart("art/wardrobe.mjs", "const HATS", "];")),
-    );
+  it("draws each hat in pinned order", () => {
+    expect(HAT_IDS).toEqual([
+      "beanie",
+      "earmuffs",
+      "nightcap",
+      "partyHat",
+      "propeller",
+      "crown",
+      "topHat",
+      "beret",
+      "sunHat",
+      "witchHat",
+      "pumpkin",
+      "cap",
+      "sweatband",
+      "flowerCrown",
+      "sprout",
+      "antennae",
+    ]);
   });
 
   it.each(CASES)(
-    "draws the %s in every dye on the %s palette as the design does",
-    async (id, mode) => {
+    "draws the %s in every dye on the %s palette matching its pinned marks",
+    (id, mode) => {
       const palette = designPalette(mode);
 
       const drawn = DYE_IDS.map((dye) =>
         thingMarks(HAT_ART[id], palette.dyes[dye], palette),
       );
 
-      expect(drawn).toEqual(
-        await Promise.all(
-          DYE_IDS.map((dye) => designThingMarks(id, dye, mode)),
-        ),
-      );
+      expect(canonicalDigest(drawn)).toBe(ART_MARKS.wardrobe[id][mode]);
     },
   );
 
   it.each(HAT_IDS)(
-    "presses the fur under the %s as the design does",
-    async (id) => {
+    "presses the fur under the %s over its pinned span",
+    (id) => {
       const { press } = HAT_ART[id];
 
-      expect(press).toEqual(await designPress(id));
+      expect(press ?? null).toEqual(ART_VIEWS.hatPress[id]);
     },
   );
 });

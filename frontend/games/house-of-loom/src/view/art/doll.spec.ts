@@ -1,17 +1,16 @@
 import { CUT_IDS } from "../../rules/catalog/cuts";
 import { PATTERN_IDS } from "../../rules/catalog/patterns";
-import { designCall, designExport } from "../../testing/design_files";
-import { designPalette, dyeForDesign } from "../../testing/design_palette";
-import { designMarks, portMarks } from "../../testing/design_svg";
+import { designPalette } from "../../testing/design_palette";
+import { canonicalDigest } from "../../testing/digest";
+import ART_MARKS from "../../testing/fixtures/art_marks.json";
+import ART_VIEWS from "../../testing/fixtures/art_views.json";
+import { portMarks } from "../../testing/svg_marks";
 import { type Press, RADIUS, body, furOf } from "./doll";
 
-/** The design's doll, whose fur the port's is held to. */
-const DOLL = "art/doll.mjs";
-
-/** The design's dark palette, as the port takes it. */
+/** The reference dark palette. */
 const PALETTE = designPalette("dark");
 
-/** The design's light palette, as the port takes it, whose mid-tone dyes wear a rim. */
+/** The reference light palette, whose mid-tone dyes wear a rim. */
 const LIGHT = designPalette("light");
 
 /** Each pair of dyes a pattern is held in in the light palette: the fur's rimmed, the second's rimmed, and both. */
@@ -24,15 +23,34 @@ const RIMMED = [
 /** The charges each cut is held at: the 4 levels, and places between two. */
 const CHARGES: readonly number[] = [0, 1, 2, 3, 0.4, 1.5, 2.25, 2.8];
 
-/** The spans the hats press flat, the most and the least of the design's. */
+/** The spans the hats press flat, the most and the least. */
 const PRESSES: readonly Press[] = [
   [-42, 42, 0.3],
   [-58, 58, 0.75],
 ];
 
+/** Pinned furOf digests by cut and charge. */
+const FUR_OF_DIGESTS: Readonly<
+  Record<string, Readonly<Record<string, string>>>
+> = ART_VIEWS.furOf;
+
+/** Pinned body mark digests by cut and charge. */
+const CUT_DIGESTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
+  ART_MARKS.doll.cuts;
+
+/** Pinned patterned body mark digests by pattern, cut, and charge. */
+const PATTERN_DIGESTS: Readonly<
+  Record<string, Readonly<Record<string, Readonly<Record<string, string>>>>>
+> = ART_MARKS.doll.patterns;
+
+/** Pinned rimmed pattern body mark digests by pattern, dye pair, and cut. */
+const RIMMED_DIGESTS: Readonly<
+  Record<string, Readonly<Record<string, Readonly<Record<string, string>>>>>
+> = ART_MARKS.doll.rimmed;
+
 describe("RADIUS", () => {
-  it("is the design's", async () => {
-    expect(RADIUS).toBe(await designExport(DOLL, "RADIUS"));
+  it("is 100 units", () => {
+    expect(RADIUS).toBe(100);
   });
 });
 
@@ -40,11 +58,13 @@ describe("furOf", () => {
   it.each(
     CUT_IDS.flatMap((cut) => CHARGES.map((charge) => [cut, charge] as const)),
   )(
-    "gives %s fur at a charge of %d as the design does",
-    async (cut, charge) => {
+    "gives %s fur at a charge of %d matching its pinned geometry",
+    (cut, charge) => {
       const fur = furOf(cut, charge);
 
-      expect(fur).toEqual(await designCall(DOLL, "furOf", cut, charge));
+      expect(canonicalDigest([fur])).toBe(
+        FUR_OF_DIGESTS[cut]?.[String(charge)],
+      );
     },
   );
 });
@@ -53,55 +73,42 @@ describe("body", () => {
   it.each(
     CUT_IDS.flatMap((cut) => CHARGES.map((charge) => [cut, charge] as const)),
   )(
-    "draws %s fur at a charge of %d as the design does",
-    async (cut, charge) => {
+    "draws %s fur at a charge of %d matching its pinned marks",
+    (cut, charge) => {
       const coat = { cut, charge, dye: PALETTE.dyes.blue };
 
       const drawn = body(coat);
 
-      expect(portMarks(drawn)).toEqual(
-        await designMarks(DOLL, "body", {
-          ...coat,
-          dye: await dyeForDesign("blue", "dark"),
-        }),
+      expect(canonicalDigest(portMarks(drawn))).toBe(
+        CUT_DIGESTS[cut]?.[String(charge)],
       );
     },
   );
 
   it.each(CUT_IDS.map((cut) => [cut]))(
-    "draws %s fur leaning as it trails a move, as the design does",
-    async (cut) => {
+    "draws %s fur leaning as it trails a move matching its pinned marks",
+    (cut) => {
       const coat = { cut, charge: 2.5, dye: PALETTE.dyes.coral };
 
       const drawn = body(coat, { sway: -11 });
 
-      expect(portMarks(drawn)).toEqual(
-        await designMarks(
-          DOLL,
-          "body",
-          { ...coat, dye: await dyeForDesign("coral", "dark") },
-          { sway: -11 },
-        ),
-      );
+      expect(canonicalDigest(portMarks(drawn))).toBe(ART_MARKS.doll.sway[cut]);
     },
   );
 
   it.each(
-    CUT_IDS.flatMap((cut) => PRESSES.map((press) => [cut, press] as const)),
+    CUT_IDS.flatMap((cut) =>
+      PRESSES.map((press, index) => [cut, press, index] as const),
+    ),
   )(
-    "draws %s fur pressed flat over %j as the design does",
-    async (cut, press) => {
+    "draws %s fur pressed flat over %j matching its pinned marks",
+    (cut, press, index) => {
       const coat = { cut, charge: 3, dye: PALETTE.dyes.violet };
 
       const drawn = body(coat, { pressed: [press] });
 
-      expect(portMarks(drawn)).toEqual(
-        await designMarks(
-          DOLL,
-          "body",
-          { ...coat, dye: await dyeForDesign("violet", "dark") },
-          { pressed: [press] },
-        ),
+      expect(canonicalDigest(portMarks(drawn))).toBe(
+        ART_MARKS.doll.pressed[cut][index],
       );
     },
   );
@@ -113,19 +120,15 @@ describe("body", () => {
       ),
     ),
   )(
-    "draws %s on %s fur at a charge of %d as the design does",
-    async (pattern, cut, charge) => {
+    "draws %s on %s fur at a charge of %d matching its pinned marks",
+    (pattern, cut, charge) => {
       const coat = { cut, charge, pattern };
       const dyes = { dye: PALETTE.dyes.pink, second: PALETTE.dyes.teal };
 
       const drawn = body({ ...coat, ...dyes });
 
-      expect(portMarks(drawn)).toEqual(
-        await designMarks(DOLL, "body", {
-          ...coat,
-          dye: await dyeForDesign("pink", "dark"),
-          second: await dyeForDesign("teal", "dark"),
-        }),
+      expect(canonicalDigest(portMarks(drawn))).toBe(
+        PATTERN_DIGESTS[pattern]?.[cut]?.[String(charge)],
       );
     },
   );
@@ -137,8 +140,8 @@ describe("body", () => {
       ),
     ),
   )(
-    "draws %s in %s and %s on %s fur on the rims the design does",
-    async (pattern, dye, second, cut) => {
+    "draws %s in %s and %s on %s fur on its pinned rims",
+    (pattern, dye, second, cut) => {
       const coat = { cut, charge: 2, pattern };
 
       const drawn = body({
@@ -147,12 +150,8 @@ describe("body", () => {
         second: LIGHT.dyes[second],
       });
 
-      expect(portMarks(drawn)).toEqual(
-        await designMarks(DOLL, "body", {
-          ...coat,
-          dye: await dyeForDesign(dye, "light"),
-          second: await dyeForDesign(second, "light"),
-        }),
+      expect(canonicalDigest(portMarks(drawn))).toBe(
+        RIMMED_DIGESTS[pattern]?.[`${dye}/${second}`]?.[cut],
       );
     },
   );
@@ -165,17 +164,12 @@ describe("body", () => {
     expect(rimmed).toEqual([true, true, false]);
   });
 
-  it("draws a pattern given no second dye in the fur's own", async () => {
+  it("draws a pattern given no second dye in the fur's own, matching its pinned marks", () => {
     const coat = { cut: "round", charge: 1, pattern: "stripes" } as const;
 
     const drawn = body({ ...coat, dye: LIGHT.dyes.gold });
 
-    expect(portMarks(drawn)).toEqual(
-      await designMarks(DOLL, "body", {
-        ...coat,
-        dye: await dyeForDesign("gold", "light"),
-      }),
-    );
+    expect(canonicalDigest(portMarks(drawn))).toBe(ART_MARKS.doll.noSecond);
   });
 
   it("draws the charge the motion gives where it is between two, as the fur springs", () => {

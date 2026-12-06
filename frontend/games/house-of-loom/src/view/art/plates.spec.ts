@@ -1,15 +1,13 @@
-import { cssHex } from "@fz/phaser/color";
 import { DYE_IDS } from "../../rules/catalog/dyes";
+import { designPalette } from "../../testing/design_palette";
+import { portMarks } from "../../testing/svg_marks";
 import { plateBehind } from "../colors/deepen";
-import { designCall } from "../../testing/design_files";
-import { designPalette, paletteForDesign } from "../../testing/design_palette";
-import { designMarks, portMarks } from "../../testing/design_svg";
 import type { ArtPalette } from "./art_palette";
 import { type ThingDrawing, type View, pictureOf } from "./drawing";
 import { box } from "./kit";
 import { PLATE, platedPicture, plateUnder } from "./plates";
 
-/** The view the design's sheets draw a room thing alone in: 172 units across its half, about its middle. */
+/** The sheet view for a standalone room thing: 172 units across its half, about its middle. */
 const SHEET_VIEW: View = [0, 0, 172];
 
 /** A thing drawn as a square of its dye, in a room thing's view. */
@@ -21,60 +19,35 @@ const SQUARE: ThingDrawing = {
 /** Every dye but Cotton white, none of them pale. */
 const MID_TONES = DYE_IDS.filter((dye) => dye !== "cotton");
 
-/** Returns the color of the plate the design's room.mjs shows a room thing alone on, in a dye, on its own palette of a mode. */
-async function designPlate(
-  dye: string,
-  mode: "dark" | "light",
-): Promise<unknown> {
-  return designCall(
-    "art/room.mjs",
-    "plateOf",
-    "tub",
-    await paletteForDesign(mode),
-    dye,
-  );
-}
-
 describe("plateUnder", () => {
-  it("lays a white thing on a plate a tone deeper in the light palette, as the design's sheets do", async () => {
+  it("lays a white thing on a plate a tone deeper (#b0b4ba) in the light palette", () => {
     const palette = designPalette("light");
 
     const plate = plateUnder(SHEET_VIEW, palette.dyes.cotton.main, palette);
 
-    expect(portMarks(plate)).toEqual(
-      await designMarks(
-        "art/kit.mjs",
-        "box",
-        -200,
-        -200,
-        400,
-        400,
-        44,
-        await designPlate("cotton", "light"),
-      ),
-    );
+    expect(portMarks(plate)).toEqual([
+      "box area=-200 -200 400 400 corner=44 fill=#b0b4ba",
+    ]);
   });
 
   it.each(MID_TONES)(
-    "lays a %s thing on no plate of its own in the light palette, where the design's plate is the well",
-    async (dye) => {
+    "lays a %s thing on no plate of its own in the light palette",
+    (dye) => {
       const palette = designPalette("light");
 
       const plate = plateUnder(SHEET_VIEW, palette.dyes[dye].main, palette);
 
-      expect(await designPlate(dye, "light")).toBe(cssHex(palette.well));
       expect(plate).toEqual([]);
     },
   );
 
   it.each(DYE_IDS)(
-    "lays a %s thing on no plate of its own in the dark palette, where the design's plate is the well",
-    async (dye) => {
+    "lays a %s thing on no plate of its own in the dark palette",
+    (dye) => {
       const palette = designPalette("dark");
 
       const plate = plateUnder(SHEET_VIEW, palette.dyes[dye].main, palette);
 
-      expect(await designPlate(dye, "dark")).toBe(cssHex(palette.well));
       expect(plate).toEqual([]);
     },
   );

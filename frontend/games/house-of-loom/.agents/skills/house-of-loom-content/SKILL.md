@@ -60,11 +60,12 @@ right.
 1. **Its record:** its id in `THING_IDS` and its record in `WARDROBE`
    (`src/rules/catalog/wardrobe.ts`), in the design's order, which
    `wardrobe.spec.ts` holds to `wardrobe.mjs`.
-2. **Its drawing,** ported line for line into its slot's file in
+2. **Its drawing,** in its slot's file in
    `src/view/art/wardrobe/` (`hats.ts` to `seats.ts`) on
-   `src/view/art/kit.ts`, the design's kit function for function. The
-   slot's spec holds it to the design's mark for mark, in every dye on
-   both palettes.
+   `src/view/art/kit.ts`. The slot's spec holds it to pinned mark baselines
+   in `src/testing/fixtures/art_marks.json`, in every dye on both reference
+   palettes, and `things.spec.ts` holds its view to
+   `src/testing/fixtures/art_views.json`.
 3. **Its words:** its name, which its tile, the announcer and a gift's card
    show, is player text, written in the design with the `player-text`
    skill.
@@ -176,8 +177,11 @@ Some specs count the catalogs, the sounds and the visits by hand, and
 change with an addition: `wardrobe.spec.ts`, `start.spec.ts` and
 `room_things.spec.ts` in `src/rules/catalog/`; `requests.spec.ts`,
 `guests.spec.ts` and `visits.spec.ts` in `src/rules/visits/`;
-`src/view/sounds/sounds.spec.ts`; `src/testing/golden.spec.ts` and
-`src/testing/design_files.spec.ts`; and
+`hats.spec.ts`, `glasses.spec.ts` and `face.spec.ts` in
+`src/view/art/wardrobe/`; `src/view/sounds/sounds.spec.ts`;
+`src/testing/golden.spec.ts`; pinned baselines under `src/testing/fixtures/`
+(`art_marks.json`, `art_views.json`, `catalogs.json`, `solver.json`,
+`surprise.json`, `room_motion.json`); and
 `src/app/front_door/front_door.component.spec.ts`. So do comments no
 check reads, in `wardrobe.ts`, `room_things.ts`, `sounds.ts` and
 `src/app/front_door/front_door.component.ts`.

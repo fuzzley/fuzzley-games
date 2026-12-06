@@ -1,29 +1,27 @@
 import { keysOf } from "@fz/core/records";
 import { DYE_IDS } from "../../../rules/catalog/dyes";
 import { designPalette } from "../../../testing/design_palette";
-import { designThingMarks, thingMarks } from "../../../testing/design_svg";
+import { canonicalDigest } from "../../../testing/digest";
+import ART_MARKS from "../../../testing/fixtures/art_marks.json";
+import { thingMarks } from "../../../testing/svg_marks";
 import { SEAT_ART } from "./seats";
 
-/** Each seat, in each of the design's palettes. */
+/** Each seat, in each reference palette mode. */
 const CASES = keysOf(SEAT_ART).flatMap((id) =>
   (["dark", "light"] as const).map((mode) => [id, mode] as const),
 );
 
 describe("SEAT_ART", () => {
   it.each(CASES)(
-    "draws the %s in every dye on the %s palette, behind the fuzzball and in front of it, as the design does",
-    async (id, mode) => {
+    "draws the %s in every dye on the %s palette, behind the fuzzball and in front of it, matching its pinned marks",
+    (id, mode) => {
       const palette = designPalette(mode);
 
       const drawn = DYE_IDS.map((dye) =>
         thingMarks(SEAT_ART[id], palette.dyes[dye], palette),
       );
 
-      expect(drawn).toEqual(
-        await Promise.all(
-          DYE_IDS.map((dye) => designThingMarks(id, dye, mode)),
-        ),
-      );
+      expect(canonicalDigest(drawn)).toBe(ART_MARKS.wardrobe[id][mode]);
     },
   );
 

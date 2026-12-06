@@ -1,21 +1,22 @@
-import { designPart } from "../../../testing/design_files";
 import { FLOOR_LINE, ROOM_SIDE, SPOT_BOXES } from "./plan";
 
-/** The design's room plan, from where its wall meets its floor to its spots. */
-const PLAN = designPart("art/room-plan.mjs", "export const FLOOR_LINE", "});");
-
 describe("SPOT_BOXES", () => {
-  it("boxes each spot as the design's plan does, back to front", () => {
+  it("boxes each spot back to front at its pinned room coordinates", () => {
     expect(
       Object.entries(SPOT_BOXES).map(([spot, { x, y, width, height }]) => [
         spot,
         [x, y, width, height],
       ]),
-    ).toEqual(
-      [...PLAN.matchAll(/^ {2}(\w+): \{.*box: \[([-\d, ]+)\]/gm)].map(
-        ([, spot, box]) => [spot, (box ?? "").split(",").map(Number)],
-      ),
-    );
+    ).toEqual([
+      ["walls", [-200, -200, 400, 290]],
+      ["floor", [-200, 90, 400, 110]],
+      ["window", [-170, -160, 124, 124]],
+      ["hanging", [52, -158, 116, 104]],
+      ["above", [-70, -200, 140, 84]],
+      ["rug", [-130, 118, 260, 72]],
+      ["big", [-198, -40, 128, 196]],
+      ["corner", [100, 0, 96, 156]],
+    ]);
   });
 
   it("boxes a room's walls across its whole side", () => {
@@ -24,15 +25,11 @@ describe("SPOT_BOXES", () => {
 });
 
 describe("FLOOR_LINE", () => {
-  it("meets the wall and the floor where the design's plan does, the walls' box ending and the floor's starting", () => {
+  it("meets the wall and the floor at 90, where the walls end and the floor begins", () => {
     expect([
       FLOOR_LINE,
       SPOT_BOXES.walls.y + SPOT_BOXES.walls.height,
       SPOT_BOXES.floor.y,
-    ]).toEqual([
-      Number(/export const FLOOR_LINE = (\d+);/.exec(PLAN)?.[1]),
-      FLOOR_LINE,
-      FLOOR_LINE,
-    ]);
+    ]).toEqual([90, FLOOR_LINE, FLOOR_LINE]);
   });
 });

@@ -1,17 +1,7 @@
-import { ROOM_THING_IDS } from "../rules/catalog/room_things";
-import { THING_IDS } from "../rules/catalog/wardrobe";
 import type { ThingDrawing } from "../view/art/drawing";
 import { boxPath, disc, group, oval } from "../view/art/kit";
-import { designText } from "./design_files";
 import { designPalette } from "./design_palette";
-import {
-  designMarks,
-  designSvg,
-  designThingMarks,
-  marksOf,
-  portMarks,
-  thingMarks,
-} from "./design_svg";
+import { marksOf, portMarks, thingMarks } from "./svg_marks";
 
 describe("marksOf", () => {
   it("reads each mark of SVG text as a line, its paint in a fixed order", () => {
@@ -91,80 +81,44 @@ describe("portMarks", () => {
   });
 });
 
-describe("designSvg", () => {
-  it("returns the SVG text a drawing of the design's writes", async () => {
-    expect(await designSvg("art/kit.mjs", "disc", 1, 2, 3, "#00ff00")).toBe(
-      `<circle cx="1" cy="2" r="3" fill="#00ff00"/>`,
-    );
-  });
-});
-
-describe("designMarks", () => {
-  it("reads the marks a drawing of the design's draws", async () => {
-    expect(
-      await designMarks("art/kit.mjs", "disc", 1, 2, 3, "#00ff00"),
-    ).toEqual(["disc at=1 2 r=3 fill=#00ff00"]);
-  });
-
-  it("throws where the design's function writes no SVG", async () => {
-    await expect(designMarks("art/kit.mjs", "r1", 1.24)).rejects.toThrow(
-      TypeError,
-    );
-  });
-});
-
 describe("thingMarks", () => {
-  it("reads a drawing's part over the fuzzball, and none behind it where it has none", () => {
+  it("reads a drawing's over marks with both dye and palette forwarded, and no behind marks when omitted", () => {
     const palette = designPalette("dark");
     const drawing: ThingDrawing = {
       view: [0, 0, 10],
-      draw: (dye) => disc(0, 0, 8, dye.main),
+      draw: (dye, inks) => [
+        ...disc(0, 0, 8, dye.main),
+        ...disc(4, 4, 2, inks.spark),
+      ],
     };
 
     const marks = thingMarks(drawing, palette.dyes.blue, palette);
 
     expect(marks).toEqual({
-      over: portMarks(drawing.draw(palette.dyes.blue, palette)),
+      over: ["disc at=0 0 r=8 fill=#72aeff", "disc at=4 4 r=2 fill=#fff3a6"],
       behind: [],
     });
   });
-});
 
-describe("designThingMarks", () => {
-  it("reads the marks a thing of the design's wardrobe draws over the fuzzball and behind it", async () => {
-    const marks = await designThingMarks("cape", "violet", "dark");
+  it("reads both over and behind marks with dye and palette forwarded when behind() is defined", () => {
+    const palette = designPalette("dark");
+    const drawing: ThingDrawing = {
+      view: [0, 0, 10],
+      draw: (dye) => disc(0, 0, 8, dye.main),
+      behind: (dye, inks) => [
+        ...disc(0, 0, 12, dye.dark),
+        ...disc(-3, 2, 1, inks.eye),
+      ],
+    };
+
+    const marks = thingMarks(drawing, palette.dyes.blue, palette);
 
     expect(marks).toEqual({
-      over: [
-        "path d=M-58,30 L-6,50 L-44,80 Z M58,30 L6,50 L44,80 Z fill=#b892ff stroke=#b892ff width=6",
-        "disc at=0 52 r=8 fill=#f2c53a",
-      ],
+      over: ["disc at=0 0 r=8 fill=#72aeff"],
       behind: [
-        "path d=M-70,10 C-146,52 -158,124 -132,152 Q-99,128 -66,152 Q-33,128 0,152 Q33,128 66,152 Q99,128 132,152 C158,124 146,52 70,10 Z fill=#8c73c8",
+        "disc at=0 0 r=12 fill=#5888c8",
+        "disc at=-3 2 r=1 fill=#0d1524",
       ],
     });
-  });
-
-  it("reads no marks behind a thing the design draws nothing behind", async () => {
-    const marks = await designThingMarks("scarf", "coral", "dark");
-
-    expect(marks.behind).toEqual([]);
-  });
-
-  it("reads the marks a thing of the design's house draws in its spot, and none behind it", async () => {
-    const marks = await designThingMarks("paint", "lint", "dark");
-
-    expect(marks).toEqual({
-      over: marksOf(designText("art/svg/room-walls-paint.svg")),
-      behind: [],
-    });
-  });
-
-  it("reads a thing by its id alone, which no thing worn shares with a room thing", () => {
-    const rooms = new Set<string>(ROOM_THING_IDS);
-
-    const shared = THING_IDS.filter((id) => rooms.has(id));
-
-    expect(shared).toEqual([]);
   });
 });

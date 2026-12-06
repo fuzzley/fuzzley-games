@@ -2,34 +2,28 @@ import { keysOf } from "@fz/core/records";
 import { cssHex } from "@fz/phaser/color";
 import { DYE_IDS } from "../../../rules/catalog/dyes";
 import { designPalette } from "../../../testing/design_palette";
-import {
-  designThingMarks,
-  portMarks,
-  thingMarks,
-} from "../../../testing/design_svg";
+import { canonicalDigest } from "../../../testing/digest";
+import ART_MARKS from "../../../testing/fixtures/art_marks.json";
+import { portMarks, thingMarks } from "../../../testing/svg_marks";
 import type { DyeInks } from "../art_palette";
 import { HANGING_ART } from "./wall";
 
-/** Each thing that hangs on the wall, in each of the design's palettes. */
+/** Each thing that hangs on the wall, in each reference palette mode. */
 const CASES = keysOf(HANGING_ART).flatMap((id) =>
   (["dark", "light"] as const).map((mode) => [id, mode] as const),
 );
 
 describe("HANGING_ART", () => {
   it.each(CASES)(
-    "draws the %s in every dye on the %s palette as the design does",
-    async (id, mode) => {
+    "draws the %s in every dye on the %s palette matching its pinned marks",
+    (id, mode) => {
       const palette = designPalette(mode);
 
       const drawn = DYE_IDS.map((dye) =>
         thingMarks(HANGING_ART[id], palette.dyes[dye], palette),
       );
 
-      expect(drawn).toEqual(
-        await Promise.all(
-          DYE_IDS.map((dye) => designThingMarks(id, dye, mode)),
-        ),
-      );
+      expect(canonicalDigest(drawn)).toBe(ART_MARKS.room[id][mode]);
     },
   );
 

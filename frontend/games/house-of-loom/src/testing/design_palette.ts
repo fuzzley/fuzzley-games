@@ -1,105 +1,77 @@
-// The design's own palettes as the art takes one, for the specs to draw the
-// game's art in the colors the design's files were drawn in.
+// Pinned Midnight blue (dark) and Classic felt (light) palettes as ArtPalette
+// instances, so art and scene specs render against fixed reference colors.
 
-import { isRecord } from "@fz/core/json";
 import { recordOf } from "@fz/core/records";
 import { colorNumber } from "@fz/phaser/color";
 import type { ColorMode } from "@fz/style/themes";
-import { ART_COLORS, type ArtPalette } from "../view/art/art_palette";
+import {
+  ART_COLORS,
+  type ArtColor,
+  type ArtPalette,
+} from "../view/art/art_palette";
 import { stagePalette } from "../view/colors/palette";
-import type { DyeId } from "../rules/catalog/dyes";
-import { designColors, designExport } from "./design_files";
+
+/** Pinned Midnight blue (dark) and Classic felt (light) role hex colors. */
+const REFERENCE_ROLES = {
+  dark: {
+    page: "#0e1a2b",
+    panel: "#192b47",
+    well: "#16253f",
+    raised: "#22375a",
+    edge: "#2c426a",
+    text: "#e4eef8",
+    dim: "#93a6bf",
+    accent: "#4ac2ff",
+    onAccent: "#06202f",
+    good: "#72d36b",
+    warning: "#f8c127",
+    eye: "#0d1524",
+    glint: "#ffffff",
+    spark: "#fff3a6",
+  },
+  light: {
+    page: "#f3f5f7",
+    panel: "#ffffff",
+    well: "#e3e8ef",
+    raised: "#eef1f6",
+    edge: "#cdd5e0",
+    text: "#17191c",
+    dim: "#5d6878",
+    accent: "#1668c7",
+    onAccent: "#ffffff",
+    good: "#288040",
+    warning: "#b97700",
+    eye: "#10151f",
+    glint: "#ffffff",
+    spark: "#e0a100",
+  },
+} as const satisfies Readonly<
+  Record<ColorMode, Readonly<Record<ArtColor, string>>>
+>;
 
 /**
- * Returns the design's palette of a mode, Midnight blue's or Classic
- * felt's, as the stage's palette would be in the house's palette that had
- * its roles: each color the art takes by role the design's own, and its
- * dyes, felts and rims as the stage works them out.
- *
- * @throws {RangeError} Where the design's palette lacks a role the art
- *   takes, so a spec whose design changed fails rather than drawing black.
+ * Returns the pinned reference palette of a mode (Midnight blue for dark,
+ * Classic felt for light) as an ArtPalette, with its dyes, felts and rims
+ * computed by the stage palette.
  */
 export function designPalette(mode: ColorMode): ArtPalette {
-  const listed = new Map(designColors(mode, 2));
-  const role = (name: string): string => {
-    const color = listed.get(name);
-    if (color === undefined) {
-      throw new RangeError(`The design's ${mode} palette has no ${name}.`);
-    }
-    return color;
-  };
+  const roles = REFERENCE_ROLES[mode];
   const stage = stagePalette(
     {
-      page: role("page"),
-      panel: role("well"),
-      panelRaised: role("panel"),
-      line: role("edge"),
-      text: role("text"),
-      muted: role("dim"),
-      accent: role("accent"),
-      onAccent: role("onAccent"),
-      warning: role("warning"),
+      page: roles.page,
+      panel: roles.well,
+      panelRaised: roles.panel,
+      line: roles.edge,
+      text: roles.text,
+      muted: roles.dim,
+      accent: roles.accent,
+      onAccent: roles.onAccent,
+      warning: roles.warning,
     },
     mode,
   );
   return {
     ...stage,
-    ...recordOf(ART_COLORS, (name) => colorNumber(role(name))),
+    ...recordOf(ART_COLORS, (name) => colorNumber(roles[name])),
   };
-}
-
-/** The design's name for its palette of each mode, as art/palette.mjs's `PALETTES` keeps them. */
-const DESIGN_PALETTE_IDS = {
-  dark: "midnight",
-  light: "felt",
-} as const satisfies Readonly<Record<ColorMode, string>>;
-
-/**
- * Returns the design's own palette of a mode, as its drawings take one,
- * for a spec to hand them beside the port's.
- *
- * @throws {RangeError} Where art/palette.mjs has no such palette.
- */
-export async function paletteForDesign(mode: ColorMode): Promise<unknown> {
-  const palettes = await designExport("art/palette.mjs", "PALETTES");
-  const palette = isRecord(palettes)
-    ? palettes[DESIGN_PALETTE_IDS[mode]]
-    : undefined;
-  if (palette === undefined) {
-    throw new RangeError(`The design has no ${mode} palette.`);
-  }
-  return palette;
-}
-
-/**
- * Returns the design's own dye of an id in its palette of a mode, as its
- * drawings take one, for a spec to hand them beside the port's.
- *
- * @throws {RangeError} Where the design's palette has no such dye.
- */
-export async function dyeForDesign(
-  id: DyeId,
-  mode: ColorMode,
-): Promise<unknown> {
-  const palette = await paletteForDesign(mode);
-  const dyes = isRecord(palette) ? palette["dyes"] : undefined;
-  const dye = isRecord(dyes) ? dyes[id] : undefined;
-  if (dye === undefined) {
-    throw new RangeError(`The design's ${mode} palette has no ${id} dye.`);
-  }
-  return dye;
-}
-
-/**
- * Returns the fur of a dye in the design's own palette of a mode, as its
- * room takes a fuzzball's fur: the dye's main color.
- *
- * @throws {RangeError} Where the design's palette has no such dye.
- */
-export async function furForDesign(
-  id: DyeId,
-  mode: ColorMode,
-): Promise<unknown> {
-  const dye = await dyeForDesign(id, mode);
-  return isRecord(dye) ? dye["main"] : undefined;
 }

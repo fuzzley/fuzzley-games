@@ -38,24 +38,18 @@ Then:
   own beside it,** so one that answers wrongly can't let a spec pass that
   tests nothing.
 
-## The Design's Files
+## Pinned Baselines and Generated Files
 
-- **A spec reads the design through `src/testing/design_files.ts`:** a
-  file's text or JSON, a part of it between two lines (`designPart()`), an
-  export of one of its modules or a call of one (`designExport()`,
-  `designCall()`), a function to call many times, imported once
-  (`designFunction()`), its visits, its seeded numbers (`designSeeded()`),
-  its sounds' order and its colors. A spec that needs more of the design
-  adds it there.
 - **Keep pinned baselines independent of the code under test.**
   `src/rules/visits/golden/judged.json`,
   `src/rules/visits/golden/report_tables.json` and
-  `src/testing/fixtures/` (`catalogs.json`, `solver.json`, `surprise.json`)
-  hold pinned judge, report, catalog, solver and surprise baselines;
-  `start.spec.ts` and `visit_files.spec.ts` hold `src/rules/catalog/start.json`, the sets' JSON and `guests.json` to
-  `catalogs.json`. Update pinned baselines deliberately when a rule or visit
-  changes, and review the diff rather than regenerating blindly from the
-  game under test.
+  `src/testing/fixtures/` (`catalogs.json`, `solver.json`, `surprise.json`,
+  `room_motion.json`, `art_marks.json`, `art_views.json`) hold pinned judge,
+  report, catalog, solver, surprise, room-motion and art baselines;
+  `start.spec.ts` and `visit_files.spec.ts` hold `src/rules/catalog/start.json`,
+  the sets' JSON and `guests.json` to `catalogs.json`. Update pinned
+  baselines deliberately when a rule, visit or drawing changes, and review
+  the diff rather than regenerating blindly from the game under test.
 - **Never edit a file a script writes, or one a player's game wrote.**
   Change what the script reads, and run it:
   - the sound sprite in `src/scene/sounds/`, which `yarn build:sounds`
@@ -164,13 +158,13 @@ the port's fault until the sketch is shown wrong.
 
 ## The Art and the Sounds
 
-- **A drawing's spec holds it to the design's, mark for mark,** through
-  `src/testing/design_svg.ts`: a thing worn or a room thing in every dye
-  on both of the design's palettes, with `thingMarks()` and
-  `designThingMarks()`, and the fuzzball's own parts, Liana and the rest
-  with `portMarks()` against `designMarks()`, dyed by
-  `src/testing/design_palette.ts`' `designPalette()`, `dyeForDesign()` or
-  `furForDesign()`.
+- **A drawing's spec holds it to pinned mark baselines,** through
+  `src/testing/svg_marks.ts` (`portMarks()`, `thingMarks()`) and
+  `src/testing/digest.ts` (`canonicalDigest()`): every thing worn and room
+  thing in all 12 dyes on both reference palettes (`designPalette()` in
+  `src/testing/design_palette.ts`), plus the fuzzball's parts, Liana,
+  backdrops, house card, lights and stage drawings against
+  `src/testing/fixtures/art_marks.json` and `art_views.json`.
 - **The sounds:** `tools/build-sounds.spec.ts` holds each recipe to the pinned
   baseline measures in `tools/sounds/measures.json`, and the shipped sprite to
   what the recipes make now, so a recipe changed is built again with

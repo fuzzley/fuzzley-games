@@ -1,0 +1,1698 @@
+{
+  "wardrobe": {
+    "beanie": {
+      "dark": "f467af05b3fb8e42217b4b2a2f87c4102cb4c2818f15a34d9d6fe807f7e51325",
+      "light": "459425d3067f6bcb0f6dcdb06a314cefb63122821cf8b21c5e270e2fbfe77345"
+    },
+    "earmuffs": {
+      "dark": "e7ba8899a4e532368f90333c4171fe2e25e7ed2fe30aff46c2083265241f4c5f",
+      "light": "f6250aad533599ba7da4f1ef741494d3ed9590fb62555d75a1dba8ab03f5f210"
+    },
+    "nightcap": {
+      "dark": "3772e4d205f72bb1df66c03b1d717d02804311afb064935b49ef144094303d11",
+      "light": "454575d7dcbdfe17f107fb1c6679626474ea5208cfca003b4812b3045e2aae4b"
+    },
+    "partyHat": {
+      "dark": "d8c70765d483d5c886192b1979f4bb70389910a9179d558d9090bcdf54bd08b5",
+      "light": "1b3e4cb8fa4ba80a4d23a78ac01a28cd0a8df83ccbffe144aa8eafa2154dbd9e"
+    },
+    "propeller": {
+      "dark": "53481da33f8bc11414f5e7d7b50dceeac0ed0dcef2acd9f482765134c541764f",
+      "light": "0c234d71ded9c33aeee5f5608871941443aedb56811efeef4949e120e768d71a"
+    },
+    "crown": {
+      "dark": "ba963eb84a10bccf17d35690d33df24408991e744837aaf34f7d1fb78e752432",
+      "light": "132750e031cd29567a348251934304655751e4e451eaf0ad20c3277316a9dfde"
+    },
+    "topHat": {
+      "dark": "8cddd5374664ba8091f951f1a36499eeceb1e43d411c48050a155335d5217f31",
+      "light": "72f652a0f3720e2afd84c1b2b0ee0185ebcd42e0f12b61a0b992cb69b7ee0dc8"
+    },
+    "beret": {
+      "dark": "3ec41bd50d65ab26e365bd40ee9607a486b14bf16b9d75d51a08653dc6983732",
+      "light": "f771caaf1b0692f8568720eb7ced7167f3863c42f511138af18a2bd2d94e86c9"
+    },
+    "sunHat": {
+      "dark": "172f43a375338b961bfc94f3fd7c4a308c1b0c524674950f6cd57f605720be93",
+      "light": "3b72741a17381a06eaeed259e571bd3b2f6d0d400866b9a3e7b89247abbddb7e"
+    },
+    "witchHat": {
+      "dark": "4c73cd3bb85e98775cb100bab815a48ec33ead9cb289cc67421a634fc96214bd",
+      "light": "2c9bb6aaeca484fd5ba58ba008a0479961f0b1e75ef88a44d1daf5cf0be7735f"
+    },
+    "pumpkin": {
+      "dark": "9484a4a2bf5506e2902133d165cebbcdc2a20caa4bac53f74baaddcfc0e00dba",
+      "light": "6f07b4d38c39650a6b0994f8b32599728b89b0ede0254569207237da17c039fc"
+    },
+    "cap": {
+      "dark": "23d72285d961079f3f730439355370199391805b17dbd5e64afbccc6f07e6ce3",
+      "light": "6613e5f290294be1386ad6f41865aae64d9ca436d301a73b59ceba7a0c8526e9"
+    },
+    "sweatband": {
+      "dark": "fbe3fe630c8fafcca7f109be3eefb167bb1ea18e0da973820ca4049d518a6711",
+      "light": "1c2c91e48a03ad8996c95a021eb4b6b1b918c72749349a1583d89fab4007106f"
+    },
+    "flowerCrown": {
+      "dark": "b8c2da7c60d4645e84a34c94c51c71789482f081db94fec5eebfbd7701ceaf42",
+      "light": "7d73484c116849e2bf097fa66fede9972ff4a9abade87f344bd064f5bd3c4727"
+    },
+    "sprout": {
+      "dark": "2f4cb02c5a549b02ac00bd3fb0d7c3e8e5a5197c9906fd41e71482a3305e7f98",
+      "light": "19ddb479be769d7eedd795a2e9ffdcb5c05964229ada734fb0e21523d30b6292"
+    },
+    "antennae": {
+      "dark": "055f3ecfe709fb8f251ac81e7ed8264d86db0617eaf6ba06e71e42f956a54f9d",
+      "light": "0c58acc1770111dbe0a45c3267f924ffc2cc1bd3127329ee5f409273eb473473"
+    },
+    "roundSpecs": {
+      "dark": "f00915a23d0b8f26d746d1f66b65cb81e1a885a5ca8f9309a48be492c6b0e33b",
+      "light": "a227d68a21b6316034c988653f3520d46cbe1caded6b7bce9009f26def8c2942"
+    },
+    "shades": {
+      "dark": "5d5a55c05d25a6b14e6a6b8635d6db395656a8d004a192ac1b8f7faa3c12e18e",
+      "light": "a85d2e0d6b673795efe5e21d52d6797ee81dc5e429f1bd9a1af4f6bc82752a6f"
+    },
+    "starSpecs": {
+      "dark": "9b78b9f625e2449b191e436011d03ee9238041c63b1a69ce4a38837be741598d",
+      "light": "750e998fb94280ca4342b516ecdd9ec58ff6e3e0e32957b973db8a28a303e365"
+    },
+    "monocle": {
+      "dark": "3499fe1ca1a18a3ad9c225c6b9a94912570be278e18d48a616f42e47b10fe069",
+      "light": "9f3903c7392fa42df1dd22cef4aa77984c2cdcebcd8b680d52a228053ec5a3cb"
+    },
+    "goggles": {
+      "dark": "ef8450675710b68fff9910e2b43ee1c5a2cbb449d518442872e91c6fab6c9c92",
+      "light": "e31e6272a176433587c27de675e09de8b79b7533fb27cf1f1cce36919f4e453f"
+    },
+    "eyePatch": {
+      "dark": "465309ccf15e5d89efcdec6d5bd3a14ada739fa95c656c084fd5277751201efa",
+      "light": "d82da633575a7e2d0823b3b76609efcb2a3311cb80a277a59da7db0c00dab2b2"
+    },
+    "visor": {
+      "dark": "3aaa7de987e03612ee0637af978d3643bc32bfe87daa19337562bb3c1ff33e8d",
+      "light": "110799b09e2f14a22bf97e5f762eeb302b92b6068d58803f673872743dc67f23"
+    },
+    "scarf": {
+      "dark": "314c34eec4237df71483fdd43269b7abca6d48fad68cfe763ac02ac888545012",
+      "light": "dd54063fa1672f7f50f63bb1508a7cef5471b5fd171b428da892be3ba3d6808b"
+    },
+    "bowTie": {
+      "dark": "d4a624df9fcd375583c70ebbb02fd27688220d64bb98d536714c610a7fbccfd8",
+      "light": "7a8c8d8b1b7ccc479038a9b51018a3037fd2251287510ada61ccef576dd46bb5"
+    },
+    "pearls": {
+      "dark": "6f881a4525ab2148ad05a5425ed14d6c6c0cd0634b404927f86ac03e5c361be5",
+      "light": "709bdec12d251ede39bdbd97eb16f274e6bd187a31eed7ad749f1cb7b811113a"
+    },
+    "garland": {
+      "dark": "4b8027ad07f73c7e9cd0544148102e042778d01b631526e00748a0be030fa527",
+      "light": "7ddaf22f4c5f3b1804e580842787e3a886df34a224050dd8df531ed12d675ad7"
+    },
+    "bandana": {
+      "dark": "455f07475fe98709339342054b14a2fcf0517a4fcae4b7f80c180ae16a5f0f92",
+      "light": "7c1dc647daccc5f10ac818f940f62f380e7df1bdb52b71fd2a8deb2d43612043"
+    },
+    "medal": {
+      "dark": "a7460b299511ea05b4ec23480c8edcf52985d0149ac1baed849903d5cc4b5cb9",
+      "light": "058904f95ad69037ae549bec398da14aeb3cd9d70d66aefe184bb6c4de327210"
+    },
+    "cape": {
+      "dark": "4090bdce771bd4a2c38260b56b71f931a9ddc703eab23accca3bbc1e5d125c2e",
+      "light": "327658b3ff5978aba873152e9bb1fb38cd67ee0d1248f8bdc5cb5e688ddee870"
+    },
+    "ruff": {
+      "dark": "027019173f98da5c958136b1be91b0a2c71d3190218696715fec05aa245560a1",
+      "light": "b1ea7992a1958622efb15e58aa38c55a591861de87dce4a21ac891d5f6cae8b0"
+    },
+    "starChain": {
+      "dark": "e06d1d6eca3b489c172ffc00fd3dd617b47f1bbe1cadfc586a15453218b38359",
+      "light": "76d7d360eceeba5e561e944b114ccf10b857d8b8e9031f22c2eb0b1d875c0c6f"
+    },
+    "cheeks": {
+      "dark": "4ab7a3094ebdb20ce22705cb30aa5c0e21d9dc9b318e54d5b8fa5ea6c1ac9e27",
+      "light": "3020f0a3cca18697a3c3bd761a74e3704943c2e4c5a70b90e2ba242d765ea3b1"
+    },
+    "freckles": {
+      "dark": "7badbe3ffa4d0d37559899d7586f9ed980a32154166102da54cb7c51a775b30c",
+      "light": "24ffd3fc7bbd896c6616046e11feb5ef9cef8705e21255ba74b79c25d318a275"
+    },
+    "lashes": {
+      "dark": "88f71b8165b6141e0477baadbd3b156aa9464ac252d929fadd2d559edb842e2c",
+      "light": "4162e1c59a061f9708ce9e7b8f9e09ad85a1fdc7a155f67c455418e3063affba"
+    },
+    "mustache": {
+      "dark": "11b246475c42eb6c7d5b79e82752395767e0d33b7a6a5c333be6cd3f3847791e",
+      "light": "246d30e122545ee3e225a84eb8836a5c701261d74a280c7305f9aa43bf19a5ff"
+    },
+    "starPaint": {
+      "dark": "179b412dc8dd141ddfdcd954350a2d97b80763fccb1aecc023e2d5f206b58254",
+      "light": "6ec031eb26ef41ddb682d652bbe9b74c6cf76d94db94af8d7a8c5e3775eb9fcc"
+    },
+    "fangs": {
+      "dark": "39f1026eab788aefbe3741498889da28042d061a8f950ec47853ae3bded6f115",
+      "light": "53802c690a26d629bf3a73c1765d0720a3ea5c779fb4f6539882181a5f04c70e"
+    },
+    "brows": {
+      "dark": "20196442e5e9e1281cdb27b5994086bfb2c7fb8aedca86c1220226e98c8e9815",
+      "light": "675ca1ba66b933158042ebec2fd9131913599b93dad6b11a4fbde0f85803dd72"
+    },
+    "daisy": {
+      "dark": "246ecda9f6b913bdf5637b5e1c0dfac55e3502143646ead1fd9292b01a1dee4d",
+      "light": "99c2e5a8ffb146d4f124b5552ec04a10b7b25fbd604fc9ce855cb3781b19dd70"
+    },
+    "leaf": {
+      "dark": "6ef90143d61c0d95d75a894605ca005469afe29c9060d032ef7aa27fa4927f82",
+      "light": "a2d58979ee05604f98886c229cc450282f7a003f5374142796481976912c4d01"
+    },
+    "ladybug": {
+      "dark": "c9817301961b463091345e7f1fbe1a06b4b9b4ee570c04bc187a595d8f19aac0",
+      "light": "1d49e9e72ef4c8ce4677b4afe51d3ccc754f449b89233be8645de04418b8312f"
+    },
+    "star": {
+      "dark": "02a15491205cae6682ba29e385bc7784ba194499d7af9eb04f4e76ef39b90b4f",
+      "light": "ce2dc50eca08652d91936c8539e718939108802871217361d73afafcba7f1250"
+    },
+    "moon": {
+      "dark": "5c55929e9b61b7f65b42b9bb1e687126503655d3b1e115be33f357777dc93f5e",
+      "light": "1b420254ee89e9ca5cca27a016b52fd856831239a9753a51f9fe027a22df2818"
+    },
+    "bow": {
+      "dark": "f5c67f1393c265807cec98ee29315d85c8e149305e492e6a254c6dcb9f5683b5",
+      "light": "ffa7028a4d36400fca4439c906c7c16016783204c7e817269f69b23ec26a3f01"
+    },
+    "button": {
+      "dark": "51b2b60bb4ca05367e95514e1cff5f153b50a0d498f0e6b690c0cb5a75d2f05f",
+      "light": "af1f88fa13e67ed2bb7bd9b86b4f2d4a9b07db995cd1cf457e42ac3322a94790"
+    },
+    "shell": {
+      "dark": "9942128795d055b331b1a02b8362ae2619909217e22bc870799d70f755c38e2c",
+      "light": "98bed75a1dc2e2dbb707c9ce7b463da4cf0d50917f1535d83d7e28ba93b5252d"
+    },
+    "bolt": {
+      "dark": "5ca115a8e21a8a008a885ddd22bfa77be0e3693683215f151b6bf82cdfeb1f2a",
+      "light": "a5fe73f47cad61e24000d564f73b4a276bdc0784cf84dd359ef2ef2560f09fce"
+    },
+    "burr": {
+      "dark": "e92e005357141f178c4170c4849c2988b22b90a01b66f54138bf237ca20d7bea",
+      "light": "edc3e3297b2e5152461ecfbf3026b273f6107a2d3a8b4d4330c321bc6c04f2ac"
+    },
+    "spider": {
+      "dark": "d3824e16a74a187ce7f84d4579fe9646a1119f5eb8dd25e65455f4e3ec60f873",
+      "light": "b0644ecf593b2ee47efb4fe9bc1ab08c6144067b6c03f7af90e782d8c1c08ff1"
+    },
+    "pompom": {
+      "dark": "f40d224ada1d3d41df436c89ba9fda33a21c4787997af51df74d1066c370fb07",
+      "light": "a640f1a3737a575c81842d7b0da6abb53410ed70b47bc424fab99dbb7f847309"
+    },
+    "heart": {
+      "dark": "63107c75bb64ecdaa52f5cad251f081aa488f7067603b41a5bc42a228de3b8bb",
+      "light": "8376c24d55dbc19cd41fc9620f8cf343c15d7cc17f6502acfe750c0c63e5003d"
+    },
+    "feather": {
+      "dark": "4ff10ec29cda055f0ca391b4c52464a16f4e77305b354368a78ae33df43b8da3",
+      "light": "5cf85beac67bbe01286af45fa682755d4341d8ed7f7744ea65fce778d2188265"
+    },
+    "snowflake": {
+      "dark": "840e9e0657ea522d3aa09dff583a48f42a23825c2be98e8dd42d3c3a40e97525",
+      "light": "00f0beb6e59c367aa591ca9ece8cfd456ada7ec0f788fd6e8f88dfdd15b145b7"
+    },
+    "cushion": {
+      "dark": "f8dca1c023aa95c03b131608aab91a8733f6ee87f3787372d9c6d95f0384fc93",
+      "light": "e3390d54c0ba4d7b9eac877c8a32558118b83bc296d527164f7c3141e7c0e986"
+    },
+    "stool": {
+      "dark": "9f41b3acf3a0d5c7d4de706f5efbe6437c658c90f4a001b641b7bd07744de95f",
+      "light": "dbab8deea703eef9f3b43582e505cdf6edbd70cde833527f4c54eb7972a7cb40"
+    },
+    "skateboard": {
+      "dark": "90a2e603addc2ff474e3491975fea0a1c2b025a3c6935f00ed8f4ac8b5556359",
+      "light": "e28b4b344ea300ab0f45b31f7a949511767000dc35d5dee0849bb2a65cc6cf58"
+    },
+    "cloud": {
+      "dark": "18593df8e75230d2774b9c91fedd886d6021921c9325b146f08d222b468a8dab",
+      "light": "2a54329fe304409cd8c4e7033b63a8b0c049f3dcdef93976307741bbb8955c71"
+    },
+    "flowerpot": {
+      "dark": "f947e3ad3afd1281c7baeb76913bba6c4b4f4541a9ebaac8a512efa4c3d129ed",
+      "light": "eda185b83c89da6817e3f585d19ebe6e7d17945676967254e30dd82cd46f78da"
+    },
+    "swimRing": {
+      "dark": "c95754bb17bafaf72f79f065498cb62c5ee29e51b38e3c7881752122303d56d1",
+      "light": "f4e8684fa685ebdc41afffc98945ca7ee7ffe898cdb4193f00ff2e3733393e3b"
+    },
+    "cauldron": {
+      "dark": "1c672220fbf622bff48862bf575e3bb35562f6726d9702286a649f929f7be851",
+      "light": "fd83d49839fc8314af211927ae8091c1cb214688663b719538a631700ecbece1"
+    },
+    "giftBox": {
+      "dark": "6bac126d8cc48718b2c7d1f7c89e975738879ee3d6a3d0e35cb8bcbf5322a51e",
+      "light": "f11df72657e27550b72ade4fd21baf0ea4eef4f51e1804545e968fb3ff786cf6"
+    }
+  },
+  "room": {
+    "paint": {
+      "dark": "23977b30eefc5d3fc94ea27ba341096d0115551de2df0e14479363d0fc7783da",
+      "light": "8088aff6954217c4bfb3b8f48042aaa63e12b7010ef689577c0121c852a6ddfe"
+    },
+    "stripes": {
+      "dark": "7550b3caf106dbddf061da7cf5d1390db44fe656a79a022d8570e3fbdd2495f1",
+      "light": "d79b02efbb4c8dd8770fc954bf33fc69bf9c49a09e7e49766285e9d7586e2837"
+    },
+    "dots": {
+      "dark": "2cd2f88605a4198357457765b7b06dfeef97485774a000c11ea4154684ba0810",
+      "light": "5f89755aaacf3a3e6dbeeb158ed0272b6def5a50ca21bb287da367982ae3dedb"
+    },
+    "panels": {
+      "dark": "3d932df3e51d22e8d4deec720b2544c48d28e9d3fbd155f3f1a1d7407466bb89",
+      "light": "b10d7619e1e24d9c29ebb81fdbcbb8bbf8ff300dc17a1b8864783c8b3abf533a"
+    },
+    "woven": {
+      "dark": "e7e373e8aeccde363e0aa33a1da97c4a05ab336d47b981a5d58aefac8c67051a",
+      "light": "a245a9d7fcf3517dd76a712dc450b12dfde05cf79f6b80c46b80751d5ac7ec64"
+    },
+    "starsWall": {
+      "dark": "721f818276bc264019321bcf3137e80388a0fefa03e61dd260e6fc145ada83d1",
+      "light": "1dda7398d140035520f3237e65aa30a4e2261b8f3573f541501ac7b566f8d60e"
+    },
+    "tilesWall": {
+      "dark": "d9a2b0121e6c62b9d62e3588273251f220258af5b6a2fff7bfd36bda3d8a3170",
+      "light": "29fb3fe5f33e1e04b0093d28af306662b57375b57d919ea5a4f50fdc2605fab6"
+    },
+    "boards": {
+      "dark": "06fc4468984f2e9f09befe3710f615cfab0bb11caebb109fa90f8b5b2d87020f",
+      "light": "6841295bb19a15964f804c044dbb13c3d6af2a76f20178685d1f6bd1dde64824"
+    },
+    "checkers": {
+      "dark": "2e20a1988506c01d2c6e0aa51b969a7baecb8fbca124178ee8b6b2943bcf7111",
+      "light": "317aac8382016aac8c75fc574a3fcaf0531c98b3573ffab231a017c6bdbe929e"
+    },
+    "carpet": {
+      "dark": "b54c71bc4d7311d5598801417fe0df0d3c9b7d8c8b1220a2fa67b33241c0f5b7",
+      "light": "a117962a2a8e2af6d233c1c8094af7c6d85f1c7661d4aca11726966a2bd070b4"
+    },
+    "mat": {
+      "dark": "31e4f265b4ec161d7368c74cbe49dbcf55e949c2e8e2e994418f16fc0dab1e17",
+      "light": "03fc70b97ded9a1ba8ecef28bdd36f1ef7e735a3e879782ceb64d1744d05186b"
+    },
+    "squareWindow": {
+      "dark": "1c8913cfe69dec42ebffd26853a5d9f4c769c12564c8971139a26967f7240190",
+      "light": "cba58ec08a91c00c0379aad7f4a32200ba48d9b669d3500eec5b3448139da5f3"
+    },
+    "roundWindow": {
+      "dark": "b93c46d08cf223c9c4dd57bf5b63dd4c2298f7a4d194c31b16140267cdffe8a2",
+      "light": "e8397297aa66dad2fb037aa729d0f218ed5128ee2969aa74434b1fd58b1b7c50"
+    },
+    "archedWindow": {
+      "dark": "b99077d00e9cb5058bfbf914bf6566c4835f7821cefa399bd75c89aa6716461a",
+      "light": "b3289ad83d57332fe39bb802997118273bc57c85e53d6aa6aeaa1ea66d6e042d"
+    },
+    "shutters": {
+      "dark": "dc504e5a348de8b951a1b3f35618bd84969f850b7fae9e110d3104006ecf143d",
+      "light": "52f139e40586ed8dbe0f8b397a3b9c0f257e9532ab06c59b7f768b8db601379b"
+    },
+    "moonWindow": {
+      "dark": "e07913411c445951e1e1beb7a9b6ec1cb4b13f63340d39986d9ff08c2fe38288",
+      "light": "00097381fa8788bbde3e240e7962344d5d3293023290c1307424771705a906bd"
+    },
+    "windowBox": {
+      "dark": "6e26148f087a3bd32a4b3956dd3e3635a30b237aa00ff305b4c0b6333467927d",
+      "light": "9063131290e20be21bca22d4a5aa8e5bbeefe412bc5ce4257285194c07a14639"
+    },
+    "tapestry": {
+      "dark": "0f9e0990cebdd5e50d1af4bc055cf1996cc9d6539b78c976fc23a738e5737950",
+      "light": "7cf87266384562b8631ad6f2d82bf03af684de69ff29c0cc5e28a552df962ca8"
+    },
+    "portrait": {
+      "dark": "c2b85e51d0d360f3fad7ec81bf43bda5ddbecfd414e877943f1afdd5e046f358",
+      "light": "b863efdab50404b599ad5a5dd248eae3f7ffe099dcd421091b0f4337f5497abf"
+    },
+    "clock": {
+      "dark": "62ceddb5337c2a5dadacc3fa8995c9d25b58446efd5cf2a300057b8a61163acf",
+      "light": "2a9ab385e8bef9c35028c3754e103472e91457c3662a7c0c4889716262304398"
+    },
+    "yarnShelf": {
+      "dark": "0d98ae6c3dbf0ac8305784f243aaca137b109af7e0fd74069a9d11a68f72a916",
+      "light": "69f7bd946df009a56b1876f2ad99f903787ebae0861948063135d27b3f1aac83"
+    },
+    "bunting": {
+      "dark": "d3572af363cc89f32a5b12943d393f2c010aceaf720a16e4466ee19528c6df6c",
+      "light": "7b9030cef3537823f152688ac4b535e3484afd3e8e7b7d6d5329956f2c773e4d"
+    },
+    "mirror": {
+      "dark": "9dd9ca1131765a56bad9a857ce0818a16c0b6a612309d3b7c4bd81d0ce4277aa",
+      "light": "cd1d1be5e092f8d4f4acdba4bce7fd19e0f6a8c0c392ee221de86f8126b0070a"
+    },
+    "cobweb": {
+      "dark": "d59a4499232b34dc3dc286fe84032745f60755843e284bc579a61b877b25e84c",
+      "light": "10089208a55b4d992765dd85cdc3fea8eded6e4fa635d011ff59c42d0343da64"
+    },
+    "pennant": {
+      "dark": "9a5b1c11f5893c3ed970d72cac8623a6453f7a5aa53598f9927dbce12cedf54f",
+      "light": "972975d19c8aea03eac4ac1c0fe404ffb14ae9d2def5abfa8311d634d3333312"
+    },
+    "starMap": {
+      "dark": "fff184f22da62bbf4ee9329185f34a44386c7acb83129869cf8f98f1b4d2207d",
+      "light": "17b4a3acbdaec8a4955f803a5157b145237bb36631e8eb36d932d0cbf2c9803b"
+    },
+    "pendant": {
+      "dark": "026e2e5d5bf8ef6fcc80537b9efe5d3046f26c04c0f490e4798dcee3353b0159",
+      "light": "2cf95c40edae30cfe39937becc618af2399ec1818184ce64a6c480c5ec6ae53d"
+    },
+    "paperLantern": {
+      "dark": "074ff18c6ba97716ec2d844b06b62b4ee58082250ed4a421709650e0d14b3528",
+      "light": "c458983d50ae84dbd34ea2b70ec9384cb216d0cc68842bad2d9e0d8d0b8bc365"
+    },
+    "starMobile": {
+      "dark": "f65e1209122f8dd71c1ce3617f54b1abaed7f65fbfd2a1fc287db8a6594e20b2",
+      "light": "afc2ad0c9b45fb5fd1476856b57eddc4fa79e5d6d2f276c2c767137ee50996d8"
+    },
+    "hangingPlant": {
+      "dark": "397b738d9add44e763e0f7c8d89f8d04aea1c0948a549ef25c60b865e4f8452e",
+      "light": "aff268ba2aa776158fc74172972edd70bb515f0282c61ec2e6cee2d64930dec4"
+    },
+    "flags": {
+      "dark": "a47e283ca764a7b6499c6f9a1a74706a5bc0fbcf23fca8bbc6291ecef61289e7",
+      "light": "de091dba303b0b5cfa1c0befb79c447abeb7120027ddb1013f663dbd21e1e768"
+    },
+    "chandelier": {
+      "dark": "fa929d5b404b74ae7bee8d64d8bb44afa62b8200923150c6f556d6c7cc3df400",
+      "light": "72705937abcd579d4f20374ba27d9741eac491b38f424fabf744daf6095140a6"
+    },
+    "paperBats": {
+      "dark": "a8f8028b1bc6e4b487587950e0de0557fc4588c252011749886d574b247ce576",
+      "light": "6df2401064c0347bda9285f95ae1e786980fc1664ea98e1365232565e9aa29ff"
+    },
+    "roundRug": {
+      "dark": "10f899339bc99c4b887ffdf13e3aca6586c30c9848b9543398b1ae570d6657bb",
+      "light": "542e22c32bd6655a4bd345b5619803fdea125bed8cbd629ad0131e0f3d9d4ed2"
+    },
+    "braided": {
+      "dark": "f142b1387951b67b4b9bc80820cd06353f35148de4e85493f5e04c97dfc3fcb5",
+      "light": "a27056a7bc5afab89461044545a88abbc21bb586813a14995fddf3857027481f"
+    },
+    "runner": {
+      "dark": "145b37e416a2093e577c43e0e20eb2d57e3f32503cb3f207a9c9ebf61f7cddb3",
+      "light": "5e5b5ba3c85682bed7ce06fc10719f5a2c56c1cc640046ec565c7266c2fbc2f0"
+    },
+    "starRug": {
+      "dark": "072726bff11f741f2c7e36985d215fafd06f2831cc0900e65ca2f626298798c8",
+      "light": "1417b798ed2ee979908a524948f1a2f782d79aed5d8ce4331f0cc1a6a356bdf1"
+    },
+    "flowerRug": {
+      "dark": "c11ff4ac150977432f4521cc531edc0cb8461c5f74236073736e31206266a6e0",
+      "light": "408da840f41c6243bf47ee5b04f0c310328ea384aad0d11714d34f03ef5347fc"
+    },
+    "patchwork": {
+      "dark": "565671ac2a7cddbd1ecb56dfd829e4ef768a2a292c12307e1021cfb04a43cb7f",
+      "light": "f75a40798087878a46ffe51ef5f106e2fa69e6b13844d58e8192cd944dc5b2e4"
+    },
+    "shag": {
+      "dark": "06d8f9eb81497c59a23265c03a0d45afd19d39fcf85bd29d263811c8e5ac07ac",
+      "light": "e117056e64765968af8cc224cdd0f0379ca5b4ea5ae9b191cfb3f27d75f203d6"
+    },
+    "sofa": {
+      "dark": "8573073b28bbaa2870fbec7b69f16affdb7982635c1a2028b463c662a85df50a",
+      "light": "8a3d019db756a3be27272b0513deb707746d016ad794b9283531a7c428e4bd68"
+    },
+    "bed": {
+      "dark": "335dffc512b94cbb8d55c978c61c5d8c5ee66737c04533df7f3ef5137266495f",
+      "light": "b85840fd562e78fc95737da4971e1a3328a1d918b6c6d68889a783c1a276234a"
+    },
+    "loom": {
+      "dark": "7ce9945dfbbfc3bea032354437ab8989034360fae4a6e937e795e5bb22f8b9d1",
+      "light": "5d288675150974cf831278f30fbbf5d76cbb23d786f3bd4a7639810101e67fa3"
+    },
+    "stove": {
+      "dark": "4d908edf5a606bca4c96cb09ee8a05c99cb7be0ab6ba8fa5612400d0146762ff",
+      "light": "9ec48e5ffa77806e2e92f4fc027c41bd37059cecde08f004163fd61ba1df4513"
+    },
+    "tub": {
+      "dark": "ca69b98214425ab87bcf143d6eefc66f6366f6b6ecf5f08b1e203fb5f378ea8c",
+      "light": "1b2ed7d7ac105cc763ccdd03e9900a0dfe49f84c63eca157acef272efe0df117"
+    },
+    "bookshelf": {
+      "dark": "f8073479c4d69d49d333b95ad849f360364405fb3de25e37088b8bde848d7669",
+      "light": "3fb79886de63f97e03ba4aab540e0be6e1be4d2f60cd1e3c2ead97bb33de97d1"
+    },
+    "teaTable": {
+      "dark": "407b055f7c686480522b4d0d89e1c2ef855c6ae4c9ff49069e2c54d91a7fcda5",
+      "light": "a914a8a36d6f18a2591f99345af586c6a465805dbfe81fc79173ed2f5f34cf18"
+    },
+    "toyChest": {
+      "dark": "70f5dbb05f96a73c8dca7baf2ba089081f6c00f7cfc09016186bc432260d8f5f",
+      "light": "8db5443d369f3fc69c76cbf4435f1a7f731e8ad39056decd3ac21b2bc63b0b3b"
+    },
+    "wardrobe": {
+      "dark": "958cdd63ed7a904c599fa8a26de1c9b733bb48047fdcada46abd519ec68617bf",
+      "light": "bbfa16e9b2ffa29dde3534284964b036133bdec41decb4448f82535f24f4994d"
+    },
+    "goal": {
+      "dark": "af1ad3ed7531e8cc8544e522068e5bd9c732baae6a999022c6191dc1bb64cc11",
+      "light": "335a1c1dc160370032440e9019d894f30f091c11e3fa7f10dca174371f8d8761"
+    },
+    "deckChair": {
+      "dark": "8807d57febd04f487b6b0f797e5300cf3b2339951c4f977c48dbefc2bd10d3b0",
+      "light": "814c0dbb06b953a29704e95830d2d457cbe325b58a4c4e93947856548950a9d5"
+    },
+    "floorLamp": {
+      "dark": "28d275c9d2aab9cb7dabfc5301e4e134e6e29e840fd2adcd0f6c8a1cb08fe48b",
+      "light": "73a50b0fa301ae160f631d678f7c92afba648721483d146947b227c26c3aa29d"
+    },
+    "plant": {
+      "dark": "1028ae6d01b2005a1cd66cd5479986912eabfe66f52f93f1ba9479475f6197a7",
+      "light": "c6d5241d120b6d87b9e2a01b6fba842e0e0ae6bca300b475df4f7d850b6aec8f"
+    },
+    "yarnBasket": {
+      "dark": "7e90b549cf92ddf7a10910caba43f8a9059128d5b0d54da95ac2d42fab831f9b",
+      "light": "465ea69cd66d45253218ecfffdac7345807d844b3bba1c26cbe456c51ddd49bf"
+    },
+    "vase": {
+      "dark": "ae54c316f49b770f3343527a2e772235f94cfb18c4a79d9a9a28f87467a24090",
+      "light": "0dad4d75ea9c376389827a9feb714194cbb195c00c09594ae65d2312c7517d4b"
+    },
+    "cactus": {
+      "dark": "b68cb6bb9abc364b4a8b198a8076c5595bada79fe8a822d7eeceea80a907a1c2",
+      "light": "5cdd30d08245cc7c8438ebde08867292f78a232ce3a2f3539ad0a998e168b5ce"
+    },
+    "telescope": {
+      "dark": "1556b69e030eddb4296937b2f1d7cd50efc20116a88daa9c7ec7fae2883df2d0",
+      "light": "8cdbd3d744774347dfd6a7f0306c56827da29109f03008d6571e2288572aec71"
+    },
+    "jackLantern": {
+      "dark": "2e281ecbc987634f0303ba9ac27ab72c3f42d8b5d0b50efe87ac56872ee09828",
+      "light": "ada3eafbccca21ad710729c6b29b85bbe461d50b73d9a929c189e826f5336c7b"
+    },
+    "ballBin": {
+      "dark": "548bf8c42e2bacc993471e7b30b69c72d066043840ae7f5d2d10ef7a84aed023",
+      "light": "d9086e297a2521d489bc36f42c3e9309aa10f28bb550a4824fa8c3d278247356"
+    },
+    "rockingHorse": {
+      "dark": "efccc36e0a511baa652e8faf47fba2349d280d6a4bb8afb2e712a29d2f03956a",
+      "light": "ef8d6a71d7b54c98bb2dcee53f4fdfcd9bc860bf80dc85c7396abfe98cc53364"
+    }
+  },
+  "roomBehindWhite": {
+    "walls": {
+      "paint": "3e0ab8928bc63ee3d86bdc0ae133a4b5d77de2c0c72151df83eb92a438c325ed",
+      "stripes": "7014bddc8f230e8eb42acd45cc0d885990b15667ed8d5661f945fdd131a060ee",
+      "dots": "583457681996e75a2e098e50bdc2b2bd684e4a52544b5ac0e506b38fe9f2b755",
+      "panels": "38c74026f5831b482249f4cb6203ea68c9c300686a002e7c5e84d918a6cd70ca",
+      "woven": "514fa37e44c32c1bc29b363b2ad5bd06e9c33daccef8e97c2daede5c4f55c68a",
+      "starsWall": "72db66d9464c7968b9ff7c92c8dca2d0ad1d7c0bcd4d0d9477c6dc0edf8c4ea2",
+      "tilesWall": "c5acafde765c9f4ceb6ddb7236f5c55f6ee06cdc3b20b3beacde1320a537cd56"
+    },
+    "floors": {
+      "boards": "8e859e0603bcf6c1a6e29e5f456576afe4891532259778e47f8b892b9a32af46",
+      "checkers": "ed5233de30a239e6972d2918aff62b6cd8bf9c0161163d6b8db47a18bc5da5a7",
+      "carpet": "6203a79159783f80bcfb2976e688dfca96a95dfdad3c7e3d2a063abf0a8af4b3",
+      "mat": "10f055b718c9d931c59166de8fbd5812685108b79491e41e0e74666c9fd89dde"
+    }
+  },
+  "doll": {
+    "cuts": {
+      "round": {
+        "0": "e32683aa1b4a054e2699a0ca8876d100ad860983621be866bcd34deec4470998",
+        "1": "68d594a7aa5e2e8cbd13849a4ddc38aca024cf6f7b24a9ef72c756c0c3758973",
+        "2": "db400a17fa418aaea9f14d2f376d9cf1df112a566899dbea2bd7b0dd43ade269",
+        "3": "d63de0f8acac2d616ab5778a80366d50e4c9a028b0ef1ac38e9414db9854b778",
+        "0.4": "e3e2eaac80a80dacd0846107587051e32ad3ea5cc5b295e1f723e63e447de623",
+        "1.5": "bf4fb0ea4c7e868dbae4971687beedabfa3b325a1978d828e0da7eac9b36cb54",
+        "2.25": "85cabefdc789604b868b7dfc11e15c7a1814bdd67b7ad1dfb6c200cce85592ef",
+        "2.8": "e5658ca9a90765b805ba1ee64b788e880a98d7099509d16143d30b07a563cb43"
+      },
+      "spiky": {
+        "0": "a3ab3a3c644ed8801d5f9ea05992d78649a314d5b2b7a4e250ef4b1b41dd6f1e",
+        "1": "18a9f666703be82cdcddb2a65a351ef98345991e5a6ba103d87efcc9dd61625f",
+        "2": "7d05a14c59ae86fd60b076bd065680dbc79f82a643317a406afd62bed86ade5b",
+        "3": "80dfc72fe14efd398fd4907b4a51aedc9b1106747ebcbc783bea1a9d8b2ca5ca",
+        "0.4": "d6371e9a7c91f924b27ff2846fba6b0eb58d7540317fd429a727e62121f6a49f",
+        "1.5": "0bbddc9ad36078f73e1f078ad0501c41b901601e7e84085cdba049e0a55559f0",
+        "2.25": "655ca0f27268411534e40d399b6649044611f3d2eb3c5279e80e7c235446f358",
+        "2.8": "9231c628df54f5e81d32a239ddb395d706083825accbf605a86154c56caa5537"
+      },
+      "topknot": {
+        "0": "5e1ad177e6b69a550e7769181393b95f97e62c6d8dc2c3031004741622f7d5a9",
+        "1": "83ca95af9b7ad0ac912b61effbc7b4185ffb0e44bf7e622b1faa65293f644c8b",
+        "2": "f66154e7e924a2d0270fe76d6f185138a8c005f8fc151b4e40ec760fc25f378e",
+        "3": "9242509ffadd3cc76614d0b5289ea08265a357ab919e4558d8bd1e392489e8b0",
+        "0.4": "811f0bb261302ba8168e4e9842916f9e92bd8fbecdc91fba2760b90589a2f47c",
+        "1.5": "d52f0c47cfe5eb8c66722873e91fe4e8fb2e6d0c01a08e333afadb6a9e61ebab",
+        "2.25": "73855483bf296fc0399fb1ba388b4181624ee0caf145e8ed9e47c5ec88bde5ea",
+        "2.8": "40f5e7ef8b21d8d7357d742fccdf6a4542b3e8d25b740b0c07f4ee4f6f307097"
+      },
+      "curly": {
+        "0": "624936bfe2e73d95c7df7009a74c0fb4beb7f7c7c41bc66d58f84f582026a33c",
+        "1": "5fb00f530f3fb175a78c82526052e91a8ef1496fb53d44d4197852a4cef157bf",
+        "2": "27fb92e3be4fafabded3163a5693a6b8950b86be07caab4e0c0e180a4b6d9e13",
+        "3": "0a2ccc471448debaf6c6bc5a337d8f980ec6cbe48f57ca91dba67de46201be01",
+        "0.4": "bc374023bdf81d54ad6869ecf9444e2a0617a664d204e05fc8282cfc33b6ee5f",
+        "1.5": "073cad4e019cd85a60f0558457a49b7f37753166335fda25aec76b2374c26e5c",
+        "2.25": "11ef2f90c5cbdd70a61087b12ea56a1f9475282c9382da68e1efa0461243adb5",
+        "2.8": "2dc0044c385ac84663e26a240cb107dc4b390c07d6932b08f8d98e9609239222"
+      },
+      "fringe": {
+        "0": "a26f5cbfd901d5ce6df00091c19e6b6900839481d6888f42f0057b9703ec11a0",
+        "1": "d7dab9fc895a5c5f4ad008757f490ff7f0b84b9395626842923cb9bd2375810e",
+        "2": "7f6c775657e06152301b6ecd8609896e52332996fbced6f5c3fb60659a81fdde",
+        "3": "c472eed2dd5cbdef3550419427fcef177dcae9e595e37157115cdaea1dfbd3b0",
+        "0.4": "4e0143157b5fe7669e96eaaab1fb782959a6d805f59dcd1d2b28f5edbc37a002",
+        "1.5": "d45257a4f532c2441dbfe593773ffd1c3d502849a957aad2cf13eacfb4415c37",
+        "2.25": "a0e360d86ebe891b31e0438723d20cf15573a8fb0c401a6f8ca3b10dfa55e83a",
+        "2.8": "0475ebbff60942e9318c1e01fd7c70b19800b7b198450cf374903602bd684c8c"
+      },
+      "tufts": {
+        "0": "388e31487b5007491582c281233b618ad529a5ea76da7e3eb3e973058180d82a",
+        "1": "833c8f2d0b83e0d07d34843d2ef57ddb97ad3eee7f2e4b5c8cb9d09c19081e20",
+        "2": "816b586b051c0649785439d9959eceede890d2974b834451c35068f5ce1fe250",
+        "3": "0094b376f729776228159b4de59ec92697c8aee01260f85a080c37209e59d0b3",
+        "0.4": "3f40215a76fc91a3a582376fe96eb8589858daeb4059dbaa0876a520fab2d6ae",
+        "1.5": "2783bfd9718fdba80e820d062a3221d7198278d6ceaeba669f11799afaa15a69",
+        "2.25": "53ddd08fad270b5e619a02f3f8f9e4d182686cdaaf8cc6de91c35312e676a863",
+        "2.8": "78574de9b97804290ada39fd9e3284184a7e6a266a756d319ba2d03c7ca81416"
+      },
+      "mohawk": {
+        "0": "f3951ac7e726ea35bc28a7cbc83f540678102c1f82fdf5cfa483329f1ca47ec6",
+        "1": "2e59c925c7a9aa41caa85c71f8eb6d7fd5e0fcabffc15c4de006a9284fcb6a83",
+        "2": "9b6bfe84180c00dce5504f421e2f73f604d081b12ad1740b74c9b8435bd11af7",
+        "3": "82c32250d7fff2331f3509712f63f25df7a49c1920dabd92e079c07139c186df",
+        "0.4": "b29ace4953a38af6c5349d0e29d32d900a8c0a4faaa6a7ccdf1e66414b8e475c",
+        "1.5": "77aa397a5eb0bf44097fa2758fa0cb610767ceddafac853dd8e33b0039c03d47",
+        "2.25": "4e4007672baa2765ac44e4e356bcc2b5b347895516fbe445a9098c945c0b114e",
+        "2.8": "ab3a96204fdf3e6d0f900fb25aef06e753729d412fa3c51c48a451b101aa7e99"
+      },
+      "shaggy": {
+        "0": "d2faff73db375ceb5ace710bf454bb49d0f25cc18d43b6199b1daad6aed372ec",
+        "1": "a649fba433e2456cd21726d074d5f6df9ce0d7628f8724340cf9f9b6137a5d48",
+        "2": "8db00c9a5cad72a333ed593146f01b9e364e10baa553832a8eda7795e52f2ed2",
+        "3": "94f31ac0843153a6e4f87a27f7aba1376d2e4f138af9e20a6b234fe1eb8a698f",
+        "0.4": "15ac8e52c2c02d28d54e53343e3a6dba3a534deecb2a1537f67603c34e24c500",
+        "1.5": "7e9521abe972a7e1ba2fa38ce6e9c5649000ca7b1d3acaeb67cbd28394c5615b",
+        "2.25": "89fd04d1e4bdf9ffc5351bd42fa2ba44a34314d62306e6124ac8061436a7213b",
+        "2.8": "b24806942c182c9c0b1e96fc96fa41f77f4fd9b021e7b4579fa34ec333d6916c"
+      },
+      "bunches": {
+        "0": "ee106acc3fca0eb4bf21465b3e6f086a593a96a1fecca8fa59fb7d015d9fcded",
+        "1": "49276e347b6fd232e53bbb9ec66bb451ad48cae9b9431a85f8e40ca66eca2157",
+        "2": "cf86ef07e79673707e374a3e6543bf6dec298997f7c292ddd4d068fca1237ae1",
+        "3": "de429d9cb7f1e874a12c4fc4876659e83ae16b066ff46c9bd741f04632fcc6c7",
+        "0.4": "879239ecbf9390ce6dc713befe532bf6765b5d69f18ff1a5a0dfc45e5314e2b6",
+        "1.5": "d4f2be9a1bb4e817846d9853af804658507ca9151ddb991efba3e179ee3f0cd8",
+        "2.25": "27894eba6559b73d2fb665a56d88a85a5c75dda7f2efec80a361eb54e3025b1e",
+        "2.8": "5902bb2a29cdab77d6fe5b1bbeecc88d6372d7213c34d8cac71b9994d45b0617"
+      },
+      "smooth": {
+        "0": "2825b55c85f5c401c055dcdae6ff0a5eb5ff3dcef7108c2ae70eac054be3c138",
+        "1": "46cd417b0cbca29d0186339745c9216ad33370e02ec474937c7dd1cc221372d7",
+        "2": "5b88fe0d7b1e860dfbb37ecdcd848891d65edf4d574e0f268d2e9fc3b93f2131",
+        "3": "85a077800ed78f4f0087e94269a97a75ee52f7976e0ebc203b1cc39a4f9b227c",
+        "0.4": "c38b8c21ad614e6158989a4f4d339d8abff4a379647bf862d3b10f6989c60bc7",
+        "1.5": "88d7e2c2f324737e67162e44d4c9f4056dc35e994520e024df2f036d7bbdbcbf",
+        "2.25": "3b67d874fed0f6af1db95528448907e2a702d757e5c5e9fbd8db2620b5fe1134",
+        "2.8": "51df561d39f18a1350e983f1687584341da9882cd8b3d3e86a8649af646ae25d"
+      },
+      "star": {
+        "0": "d90b9a769cb700dce616998f09f89e32eb1563a26cb6fbf75d8b68b752a906a8",
+        "1": "6cae0c441db003cfd21305077784c83e67a7a35153f3573b29f88d0e6fbe3e44",
+        "2": "c5d663d234f68405f3a83651129f4afe68381e10e5bb5a60e9002a3eab7a2903",
+        "3": "c42f77919b7013c959709b6c22c4f88a39102dc0d98307a21879759ab5c73482",
+        "0.4": "70c9428317668b93c04bae30bf987da6d929cfddd4315abb8cc4495b0665f447",
+        "1.5": "1d510ac56e9bce2ca6f0cfe436492bc12f5f0a61837dc25c3065effa91279c6c",
+        "2.25": "b8c6c3e785d8cebbe6ad040885c74c98a2e013a926ff8205e3c5dab9e18dd304",
+        "2.8": "b818933e1330ae4483b1fcb57a0a905a123a3f0c6eb77247a6b2f0c322ae8c07"
+      },
+      "swirl": {
+        "0": "89c87a89df9146804491fd75fd96fbad6a4b772a120f596144b752d3990def52",
+        "1": "c99a4896868eb2b8977e5b8f4777f3c0cd5d868eecd5537816637f067bd2a58e",
+        "2": "0ac61acea5e1a2b24fded31e03d163d3794f09f186235b9a78898d960b7c2fc3",
+        "3": "1f55bc322cbd0e71a28119fed80d72cf400d98380deb570ac8be76ee74465612",
+        "0.4": "8b7c9a3b96a9751aca5951ef1603841bb0b0f747f12f4dfdd33d057b11f9d0f6",
+        "1.5": "b129e4c8e10147a926173f8bdeb0bbac341ee9e6d56c63bf30fa47c9ce6ee3db",
+        "2.25": "b3bcbf846d732f85ed7ed355fc4d9ecc55cef6988a38972f2278da07fa23f75e",
+        "2.8": "fea89e22d60ddd7aae7f86d95d6a73f89af5abb611f5921a6db01b7f838cdccf"
+      }
+    },
+    "sway": {
+      "round": "b87ba83e5b2ce167d1e9d9eac2128fe61e3edf9b09eac0cb6e30b1f37acd2e5f",
+      "spiky": "f0a7058ee322c105d4da49562e4c7343b2f01ce4b317cc11cb33228c6987df45",
+      "topknot": "eedde82c1977598150354ded20728888fc10d4c07ce841f14f46c585c89c1be7",
+      "curly": "16b0c2036fbe1ec92cff4cbdb3ad7ceffac05c60e6de90dbebe2f96c69341e48",
+      "fringe": "2c6debfa61c175eabfdc2dd501fa6569c470606907c2365db8749fcc89517609",
+      "tufts": "93af5ff04e8a27afeca8df12b473deb9580a0b033fcbcec0708bd8fb71388d07",
+      "mohawk": "c00c681a006e5e1a9586ce91ba641b25ec9d895fc87f98c02d476151160973bb",
+      "shaggy": "79f7dc2cbf6f403e87d3aaa5e8eaa2b9e3820f4374fc0934b3ac727775d8461b",
+      "bunches": "2c8cbc49820f35de504700d1cfd65205b0b71df7bdf9fa7db4ca94c4ffaf9051",
+      "smooth": "89f46ede1c409b8fc10a68141430e1829f645377183c3bcadb7f18f42cb2d284",
+      "star": "ee7be37eb9481381b52ab4894daca4ada9ce896b1d89f6db8aff800d92f5e3ce",
+      "swirl": "800c73004ea655af681b8764ce9b2a45ea6798bf940fc40f12d02b4bf9e7e3ba"
+    },
+    "pressed": {
+      "round": [
+        "2595f9938019971ee6bf15f3e9c43687877ffffd77565deedf9324da65159c5f",
+        "5aec153c7240e7cc7ec27027a37ec4faa392223170392a4d9501077853e50c78"
+      ],
+      "spiky": [
+        "c1876f465d1577dd7e10408b216fb684eba1c1c35f8150af78b38e26af9ac1c6",
+        "17ed8bb061bfe6bb4d5e1ca482f3ac25b904a2467c2447f1e1446793d55f8f39"
+      ],
+      "topknot": [
+        "3a61961745ae6015c725d209ad9ee74575c5394c8bb3d5bed1734519693e1a58",
+        "a5ee9b7da7c6900b55b1480ae3da1ca066e6b406ac342abbbc2efcebda9c199c"
+      ],
+      "curly": [
+        "1174aeec94040e315fdbfd9fd99f92e53d2bca453d3279d1e6d07be116dd039e",
+        "f5884bc2005217020665f5a83a928f8d7ead3c51bef6666750698d1cf3877c40"
+      ],
+      "fringe": [
+        "43d9c1d109e701b03f53f9afe46167a8ae4ef1aa0fa8b88f05ff70b35080426e",
+        "c5be2927a8e06252d51317f0a23f2a6f35a1ee300aa14cd45085eba63733bbbe"
+      ],
+      "tufts": [
+        "a81be60c5e787bddae79349c1d06dc3379bfba041b1600f6a98733af86ba1957",
+        "cd4fbf3875dc73ef322fc972fbf5669bc73e2247587d299a956ff73bd89a65ba"
+      ],
+      "mohawk": [
+        "b1efd59627870eb9f9f95be451af98d059976f481804c7822c7734696593a2a9",
+        "de78e64d64031b18f4f5e30decf1b80e42b3d302fa3c9e1180b7798780b3ff2f"
+      ],
+      "shaggy": [
+        "3564678dc5ac61d728751848fd2e3d1169726c21038e2431f0ade85a917064d2",
+        "3ae83cecc3e58bec260bb88fc6e0a1fd987c34c0633945800bea772acce25d20"
+      ],
+      "bunches": [
+        "07b5bd559f3e8021216fbd25d07d27d4e87f4bcac22e226775c69a5f66dd2428",
+        "fcae5ae9c813f461d911c57e7133de933473dccebc3a975f75c278d1ba72354e"
+      ],
+      "smooth": [
+        "96a831abdd20e04aaab8692f6672b4ccbb6f3af81c73a7c4d66dada0403af865",
+        "07cdfa00d423671174246a0dbd5fc7a63fe5566dd4553b53af8252ce41f1635e"
+      ],
+      "star": [
+        "63a9ed7b95050738bcda88d2f21bc27ffdf961db130fba9dbea3c3e3af119abb",
+        "96c6b82d8d3a99d4a7f68ee547ccdf092aed703e307cf1912819d22a3f2dd923"
+      ],
+      "swirl": [
+        "5da1d68fe327bf7264e18094e97454721e8fb6cc1033b36f8928f2679468b7e6",
+        "e4b219d5b5f0362e250faa26973992492e076d39bae491462e38b7ce6b3056ce"
+      ]
+    },
+    "patterns": {
+      "plain": {
+        "round": {
+          "1": "fe54efb0666b547f20e9c0b3545c411b04a954bc254cbe831c56feade415fe69",
+          "2.6": "1a16b1f8d326bf5f571fd22b1cb2e27c7752e0d9d121a29e60921b23f50c9bb5"
+        },
+        "spiky": {
+          "1": "5b4fc41490251be3dac80731a61213434b88ca07833b8d52e0e74ec18273445d",
+          "2.6": "dc5d645dc9163949c97034577f54316efcdafbdbf7646a6876335779c8ab5488"
+        },
+        "topknot": {
+          "1": "cede69f08657df3ca8f51c702fea448bd03cec625159bd574cc07877ee4ec38e",
+          "2.6": "a00f7072041945d3d1b04518bea6d7bab7860253943e705f6ded0b2c127c7710"
+        },
+        "curly": {
+          "1": "ffa380b5586cfe2577bb0491b0ed813a889b172d1a31cd944e3426a602d8dcf6",
+          "2.6": "91d9279401dade8874d2b16e5b0a0e6a95393eb0dc3c8b5a850bb43f7a425e78"
+        },
+        "fringe": {
+          "1": "0fa255993a4235fc5bb09bd5416f2d7701d9b658d0ca26607553d1261269f36a",
+          "2.6": "111aab003a505ec0f133332f908cd570fde10648935a73324e7bffb51dfc962e"
+        },
+        "tufts": {
+          "1": "2c3a992780003673cebfd493648ad829bda611c040f32d512b0602bd0f8f908b",
+          "2.6": "f0f4344500110b3cf667ff827fe7bf78613c84bc429b87499a03d3bca281a42a"
+        },
+        "mohawk": {
+          "1": "2ea7aec958f61f6e039e3a0ebd6b7e98762878b7e1316c636e05487039f42105",
+          "2.6": "1f5a7e94b7e218ff92dfbcedd4112a18623a5db8a3f6f199b79d97cd59eff908"
+        },
+        "shaggy": {
+          "1": "a0209d459079588bc26d28abc107c52419d19d7a0e095e20b2d2e4cb82d503fe",
+          "2.6": "4c8b85eb5d7986c075468a82abbdca849d4eacf5f1d1bad2537bfb04edb0e3e8"
+        },
+        "bunches": {
+          "1": "223fa195001054e1df6bd2a23f332e88f74c9156f64de7c799496d5dd57ecf68",
+          "2.6": "4b3a3d88b88a6c74b922633096749303bee8c45c78e32436d651cc8fbed49976"
+        },
+        "smooth": {
+          "1": "0e47b48e40bffbb070c02d27039846c40a2ec5bd3248c29c01f6a7fc1ff37a1a",
+          "2.6": "609006f31280f595d94e20f7ec2f2744a5a8b6b8b2b47c7e1ce7946eb057f147"
+        },
+        "star": {
+          "1": "4eb0c1dc8e250d9cbef11a2fef8e79cb566a41f6bdd28a9b65ff22fb08d286ea",
+          "2.6": "a931d96d7ce646964f51ec3c983eec00e217ad57e071a0ad243346476211a29f"
+        },
+        "swirl": {
+          "1": "9d8c3964d73c56f697a7f7a59f50478058785e2d5320a7184ae8a6ad40f848ab",
+          "2.6": "d4e102d329d331e5dd27555009d7f6d2d8e43bc00d4c4ed14902069b5aec8bb9"
+        }
+      },
+      "tips": {
+        "round": {
+          "1": "b557910d109880ba05793b1f69e32f1f0a13eb5bf3932fdcb8544c84c4f8342a",
+          "2.6": "74c465fe3ce6a67523397576eec54084b3a2594c4d3e9f89edb2c41874b9acc7"
+        },
+        "spiky": {
+          "1": "0f244777689825d77170506ced1554ee26e4a32cd9915acdd5d11a40a6891589",
+          "2.6": "eecc1ba840fef81006c38ad4edccc963a807cb36d4b3d9e5e89659480e322a23"
+        },
+        "topknot": {
+          "1": "15b939f02254ba0950c6f88c54abbc958f34bb3ae91ede46858817b65325d76b",
+          "2.6": "aa3b93f9e9c49986d0c1e2b84a636fb2bcd6e5732d15feea68ff3399f966164b"
+        },
+        "curly": {
+          "1": "3098bcf563abc4361d206a91fd6e14dab1fb4b142fffd65465fb5a25554c80be",
+          "2.6": "303de956e3734847e41e231248bf7bb25da6d2f3114431b65cce0a513baf491d"
+        },
+        "fringe": {
+          "1": "845a3964a0efb9d13f3071ac9f8cba9a396067acd0835e8ad3b14715003bbecc",
+          "2.6": "1a269539a3001b73bd3873205e7daf1c1ba90dc291a23f4f3b06bdff55f36c0c"
+        },
+        "tufts": {
+          "1": "012b65d7a8168a26033cd9adfd05037ec2e0f124b225d76e5b6b34ba646bc3d4",
+          "2.6": "60c8c543ec3e83ee0e871dc59bcaee310018688615aa879e8c8479c64c91ae36"
+        },
+        "mohawk": {
+          "1": "c1ea0dd9f98eb59a200163957b1bef0b2652fbbe8a2f6e653224f7141616908b",
+          "2.6": "23e9183fa1c3b4a21d745658ec84fda9b7ba334b6d2a075c15d59a3a9a3904bd"
+        },
+        "shaggy": {
+          "1": "ef2e1f86e1b79a2ed03a2b8807b0112a967cd99757135df19212300cf1b0fa13",
+          "2.6": "956419270c25fb4a0728a5d88810440c4d95eb93540613ffd2758774137b2e3e"
+        },
+        "bunches": {
+          "1": "56382383a40415f73b4e4b2c13093f072458cbf5274f7f24ca72c6277ceabc10",
+          "2.6": "10ed2097ba0d3e07b0b449a31fab9d6190fde8f18753b43941900c9b8f732c94"
+        },
+        "smooth": {
+          "1": "0407012d30334813846d9e0df839615bd2e63aef4472d81cdb2e530e4be24f49",
+          "2.6": "72bd21f42856c94d71ea44a4365e91755982c179be5f063fa69a46410480b3da"
+        },
+        "star": {
+          "1": "056e26d7f9df9aee525f729b969cc226adec6badc46f0b7254aac3362a27d00d",
+          "2.6": "a0fe828e4838453f6d07b7958d0b2fa281c54fef24091a40a68043e04aa76e36"
+        },
+        "swirl": {
+          "1": "7cc2d1e2dfc6d8734bb4d8f428bd3826d0910463ac58511a35cab512803d4faa",
+          "2.6": "07e3b708785704a3d622979ce2cac5e8dca2d2a43d0cbde98bd6941079b6d911"
+        }
+      },
+      "stripes": {
+        "round": {
+          "1": "3d6442151b5674068eb149d04c29dc166f53394bed90ceffa64bb6d62861bd4d",
+          "2.6": "091136fe781f404949884f39ec3ef6f53d7177cfc4c9fc7c4a33e6331c4a9f80"
+        },
+        "spiky": {
+          "1": "d5ccc9f801b1b90671a99bc4ea975133ec41ad1050b4b6894e8566fb512b2aa7",
+          "2.6": "9dd020a2d06b43f12790ee6c339c900cc36ff231a507da70e3b7c7d222155db5"
+        },
+        "topknot": {
+          "1": "0b533552eae1e596a33ad25bc119afb2d7a2012fc11ea1dd68a71ad433541321",
+          "2.6": "9ec1f262b7f9a29dec109d870b8ddb4b2a2b4c0540a5f536accbb320c86f6007"
+        },
+        "curly": {
+          "1": "0f941b8eec2ad80e189f7d170d24615a10503fc8e95c608629f9fb8449e1d29c",
+          "2.6": "44527cd3af74744b831493217f9bcaf95eb0890a42dcd582a108dae8d8938c7d"
+        },
+        "fringe": {
+          "1": "0892b0f76e5b949bceb6fc795f4aab9d986cbed3f001edb19e3785d1d3c21b50",
+          "2.6": "fd40bda63fe69f22ff20abc83d04036abd1e6bb21f721549b1743ce1b70924e3"
+        },
+        "tufts": {
+          "1": "9c9d24eb929e996c15e880754cda543461bda1bbc6ba870bfeecd82885e074f8",
+          "2.6": "98f7f00f1992671bc9be7cf4788b8d4bd81e9af9c3269929d2141e57526a8e48"
+        },
+        "mohawk": {
+          "1": "16ea9b39d0932e08d6d11c5eff227973cb4771a970a2d0a05d937b423eae2d4c",
+          "2.6": "c15638c3af2d04ae09096651b06b5f4e94e33370bf7072f28049b9f1e00f73db"
+        },
+        "shaggy": {
+          "1": "bc5ba3f98743468eb135604f56fc0dc0544a85a25c0a3d3c241cf8dd0ce14e2f",
+          "2.6": "2c1040c16a3a1e13438d9d403160e9dae852d80032e79d1d08c10b45ed18c9b7"
+        },
+        "bunches": {
+          "1": "70d16d90a444a35df8bc77a68a4938f1e07732458f69b77c48d1ac8fe117f7aa",
+          "2.6": "da6d7a0c666f90b2649b553bc5127878826bc1e8c35a6ae93b7b7e16abf72728"
+        },
+        "smooth": {
+          "1": "a39d5d567dce14aab55487d89ec2a1ac26439927e41f4835a18f3a1be7caa743",
+          "2.6": "d5afd57795baf2b5391e375d10da7db8d79dd477502e71d099e178d2f9a78062"
+        },
+        "star": {
+          "1": "25c3ca813415fda544d9780f37a00c51fe95635f7940bbb2b17bce9375214396",
+          "2.6": "cd39e240e3e7bfc6909c92afed5f1e623ef576d086c680dea9ea493e41dbbd64"
+        },
+        "swirl": {
+          "1": "287011941cff490fe9d204fbcc485c32944755150aeb360b844bfd603e2a095e",
+          "2.6": "aa8557e3bf3a5fb031312bc8e98b059f284f8fe616e42d552e4061c860800d32"
+        }
+      },
+      "spots": {
+        "round": {
+          "1": "0c0200868e872a21ba93a713e92965fdf1b827f4b5fe5fabff54fb329b08d24f",
+          "2.6": "8e7d411dd3d4ebe5b2b660f759693c7a8d097990fa56e77520a50fa10bae237e"
+        },
+        "spiky": {
+          "1": "aee1e5b5fee539b92e1eeeed933378a5af3e7bb40a27f8fb6bba501b405e4a5d",
+          "2.6": "e0b332d2f89c9e72d72956032820e75c483eaef5afec3963f8e513f4aca1d1fc"
+        },
+        "topknot": {
+          "1": "2de9e8998094304eddefc691addea3eb1efa112fc15f04b83899007e0fc2a0fb",
+          "2.6": "7a2e1fbf5880478706fae2ee29eaa9fea1aaa1fb6dcd2f1d7f3d689933e9ca0d"
+        },
+        "curly": {
+          "1": "882e00e7a0c9b4f9a5573f0603ff86fc9e5268e2a7fa83c798127a95dd190176",
+          "2.6": "33c6b12933a973371b353480d914000eaa435eeb8190cf2b439c55c14b6c7949"
+        },
+        "fringe": {
+          "1": "11d1e7c76568d96ebb8ffe618327d0bfddd8dff8da8b1542b7b805125d65b95d",
+          "2.6": "7d794e473bb514f7506722e471abcd310c4561ff9b8803c24ab266da848aba74"
+        },
+        "tufts": {
+          "1": "9c2e3d4007a5bd4f1b56acf12cd4540625d6dde31ce8ca9c1008f9fec9123361",
+          "2.6": "660b77e22bbc25ef940b4bbd580857093a4a5d86e56ec4ae00ce1a86bffc671f"
+        },
+        "mohawk": {
+          "1": "16e03287895a566be0773023c9303c1caec44da5f0217b1b4b758983ff346546",
+          "2.6": "acbda57177df3c4dd7ba7ae6bac884028b6e44bf96e36c08d5d3d7a4fdb6d4dd"
+        },
+        "shaggy": {
+          "1": "b905d4f8428beaaba4bd65857a4208fe30dd160cdb686851ae32ac522ff48c6b",
+          "2.6": "8631adb5c42148a81603e324e5a5fb2891031f7a89fe4b844f5bee80f6ac0a36"
+        },
+        "bunches": {
+          "1": "622bb0706bb3edf36e685fcfa408fbdbd4c293954c97bd6eeebe102a42015337",
+          "2.6": "6de59f25957ca71e80cda74bbb2d2989fa5e5138c91a30fa9e834de2c7f97e5c"
+        },
+        "smooth": {
+          "1": "303f11e62ff1cc9a06382fdc76b50f3159c13704222b5da6fc8fdcdfec043a9e",
+          "2.6": "d48ba360c6b4f4149dbde2ac59929d885a545fc7ce463667ae9ddf242ab7926d"
+        },
+        "star": {
+          "1": "e5a4a846064f6b0a2b318a607b03bb97778395ddb70f540f2ef8ed4379043a5a",
+          "2.6": "1fc14a825840eb4abaee6901f0a90d5a384061e664badfcfb84f7e84bacc0729"
+        },
+        "swirl": {
+          "1": "96a26682c0f6e5b39602d87802c3803b6799b6930cda659ccce021903c583689",
+          "2.6": "e77b49b7b610b9d71683d1e9f523a9a6848e83d1cc9e5fe672b4c52b6343c795"
+        }
+      },
+      "patch": {
+        "round": {
+          "1": "b85776b2734aea1354d621f1df7aa031bbd80596b402e8c9320a9b1da5d90843",
+          "2.6": "667eb17fc4319ed3ed551ac125504dff8ab58025a59d468906c45720e1646969"
+        },
+        "spiky": {
+          "1": "a0060d7b9231b100f7d425f56c59d498d336c49b2f853f7dfa5f74b0c173f450",
+          "2.6": "53009db5cad22eeb7c7317e881f66b1971d4851642be94c9f392df61b8ba3784"
+        },
+        "topknot": {
+          "1": "c390e0cd305f42e10f4f455773b2de95247c08ca51458cdd2ec31626671b618a",
+          "2.6": "1a454878e689f24b6c3a42773fe15cedd8fa1433be02b8218123a068eea0fc86"
+        },
+        "curly": {
+          "1": "819edfaeea55fa7192814b067e571ec8be37aa8f30a2db86f59f32f39e2a17ad",
+          "2.6": "e5c1ecaee681d5acc813d5547d937e9869a96f0ff1d1e63633ba313be9541fa5"
+        },
+        "fringe": {
+          "1": "f36008b06b725442dd70f1834c062693dd209182548b678d8d94796c7cf0c460",
+          "2.6": "d093b399f11b6875c3c1fc066542e1515953afa8f1af55999b042970bec8cbac"
+        },
+        "tufts": {
+          "1": "8f412dc04cd53758fb8073365dda48ec4098b69c0742e70b5449fdf69948c8de",
+          "2.6": "8c9d4beb86bb2515bcb7478c9207439b17e75fcbd42b2804d081af916134e988"
+        },
+        "mohawk": {
+          "1": "583a5477e70d03e285b5f8e48239ce871fa6d7fc9ffa37ee69ea49da2b16f5d5",
+          "2.6": "de365acf9cbe8ca9c7d20839b33743f0ce5f9f5da43cd8f644ee0a4ce5f53e76"
+        },
+        "shaggy": {
+          "1": "383bc58798c455e8ba7a9d320dbd2ce648424116636f7507312a1babf51ba057",
+          "2.6": "53ef9abcc084c638d3a655305a6602c405ed4a0e35f53b9652e84c1fbdda7176"
+        },
+        "bunches": {
+          "1": "49fccf607c438028c5a84bfeabd06c1d86768582f6e24af6c0bcb1910fe36621",
+          "2.6": "2d11e87412c67ff4210f9371d46d6add2de2e071b982f4d753f2d28ebc51d3b2"
+        },
+        "smooth": {
+          "1": "63ba4afc8cce0b9a47234105956270a9e1ecd22a05777686aa26b486cc45db79",
+          "2.6": "d61c77997911e1f7ee309dd20a1a1b19daed8f19343cacd59f910c47376a2de6"
+        },
+        "star": {
+          "1": "cf9bf7961e8cf56c0e9595b705df41b10b12373cc63d416248897fe5075c49fd",
+          "2.6": "61b275708460fec6cecb465de680296802ce5c2ff3f1542c4adadf6eeb3bc4a6"
+        },
+        "swirl": {
+          "1": "0fd22770d2ebfc411efa03b2febda83de80dfa2a6644e813716a88773a700d51",
+          "2.6": "9f36a689aa21f6b4f2992749d8ae50d1c48e39d1a9425c96d0d13cf51b606876"
+        }
+      },
+      "dipped": {
+        "round": {
+          "1": "7f05d490a095871a5b0ad63ba98a86759db52ed70ce7fd3a00f03858b3c13f20",
+          "2.6": "03fa70a8f8ef447971271771e5d001201e292259ab7381094920f75b4843f4fb"
+        },
+        "spiky": {
+          "1": "adb1f4522084d2bef7775e7cd3c779c1e026de482c033b72c595ecd93f32c952",
+          "2.6": "951cf3df411d3a3418a92b4b46c5f82774e2bc54082fa7dc1938812d68f68f80"
+        },
+        "topknot": {
+          "1": "96728610f832d5486f91b611beec265a08c97d6ae4702506e1028b2e9c8aa1eb",
+          "2.6": "11f775e491708fae15a004f45de39626b724974a7564746a44868de6b96121d4"
+        },
+        "curly": {
+          "1": "7004fedcf92606e4332e4cb68a9daaffbfedf06ca8728b2871bafb15af745bc4",
+          "2.6": "1c81f9eac6a301587315dbc947410a9679b06cc39e7074ac187a7dd8374c2052"
+        },
+        "fringe": {
+          "1": "ef1eb64b62aee1362f61d242ec233cec4bc1937cdb28cd367a53dc50d486caee",
+          "2.6": "f0aceeda1e988cd02528de11863bf9076c770594fde10b49fad100e701d5edaf"
+        },
+        "tufts": {
+          "1": "aa57f719f5b32b743ef19eae8d577e3f8b0eeda9d9f4e0ed8e9c87dc51b842a8",
+          "2.6": "4e475aa36e53af0d1e0b56674cf9756d6c20a40df1590726156a7fcd7c99b1a0"
+        },
+        "mohawk": {
+          "1": "7753df410b373cb7283c92882041abcaa71b7d729bdc5340871aca3ee3cc1bfa",
+          "2.6": "cb0645f1f98f432363c28c84ea0959756f348f6664bba287efaaea52c5bb0e33"
+        },
+        "shaggy": {
+          "1": "9b37ef826ba63ad43f145fb020ab896f09bb263b611bb8aea280bf2edf7f4905",
+          "2.6": "70cc24f258b085b482f595f7c260484365f55573e6a47784976a076580677e3e"
+        },
+        "bunches": {
+          "1": "04fdc1f8212c3cc3e5907b78d3e8be44205462b9aaa052e2a6f791f8f7a88254",
+          "2.6": "09679897a12f9831efbb3ea2c46e7d02de804d0d8a9ea546aed7e1395e389295"
+        },
+        "smooth": {
+          "1": "59333906763572bdf87176359cf225f695c88900c4f4766fe57aa263a110d27a",
+          "2.6": "ac4828af2b19f25f89c5366f071c254cec2f1232daac84bda7d8b8ae9530d74e"
+        },
+        "star": {
+          "1": "1d760fdc2d9600a5d6801160a0b10688fd5c2f8c42e14f6ce26a3606f2f26b18",
+          "2.6": "4e0a55a5fb3a7933aa830f07aec4573672a08768b7c6239482aff93aa5d0e268"
+        },
+        "swirl": {
+          "1": "3b5e70502feb4a0559608ec49568694729772918d8fbafc1e7cdad7531a707a9",
+          "2.6": "e47bd9f3125a871182ff040933c5aeb014f018e3af1c6a52d58c567a141de174"
+        }
+      }
+    },
+    "rimmed": {
+      "plain": {
+        "gold/blue": {
+          "round": "4fa01edf914aa248a60f72590530948a3c8b2c4abcee578875872e241abb50b5",
+          "spiky": "3292fa81b718df8b3ea6f9154e5cbf97e9dfeadca44c838fb6ac15c32523e85b",
+          "topknot": "ccd9bcf48bc667b30c2f1b4ab50f205b41e2ed66f7b0e3395188cd2638648b83",
+          "curly": "ecab33d6e635cf9cebb3ac4f6d835f8be29a1042524c04954b98647fba1781bd",
+          "fringe": "e69dfc011a57efa406aa378083b3912c16036a043cab728384940f96231d9c7d",
+          "tufts": "43a7126dc3c1993952a969388b9811f2955c251323e619fdc9962b92dc198259",
+          "mohawk": "45a346f305a50ef7cef5ee9b7dab1a6572a21ad41a70fc0ddebf6f982fd1831a",
+          "shaggy": "4be0073a969f43097a2b47a9af6980574ace63d93f892e275c252cde1c6180f5",
+          "bunches": "f5ce7cb5834a6197938fc3a4df5df33b98fa303c82f9ce9dcddbf50fb9668efb",
+          "smooth": "3791ac0c1ce505e2f1552d323fe90f81ee29ee03ac0a230ee750a4e00992218c",
+          "star": "05b386202f84237f5df22d1e6b72783066ee60ade121c2450a81b6fa545d31e9",
+          "swirl": "1468352a3fe2eb6f1d1a10e2e7def1fb469a305ca52abd38a438b3b4ccd03aaa"
+        },
+        "blue/lime": {
+          "round": "63a49cf8a0e01a9d5dc7f44c5264b95fd6ba6f5a0569263100c9a7a7554fc4ef",
+          "spiky": "c8aecd5f4e6ebdf625f4c75f13f01f4741616561a50c01968aaa34e5bd4a3332",
+          "topknot": "d2c9f8ad75ae0edf7e2a6c796f4baf1af4e782e0a57618f0c7d601ac3462e69c",
+          "curly": "f6b7e7d70e7631ce33b11633dda55cfa18342ccb8f52579595d10d4780b77933",
+          "fringe": "a3afdc05ccd93448541943c6a7aa0b994800eb878057465549b3e9c085663885",
+          "tufts": "a6e673a87493009c260703eb1bf68b934020acb31ea1023d12b4bb98288ff83f",
+          "mohawk": "3f992b288b9042da9db16c4b8f67f625b8da0a61b5285121188dd9871a15d2f1",
+          "shaggy": "008ef803a3e72ea730cfff1495042460260d126e5e6a96e9e2108a706ff8a711",
+          "bunches": "46e5507889ba08ffee57f6aaffdcef3d4e08536a8b248a038089799d49dc0374",
+          "smooth": "bab7bf4bd9964b10433778753ca069f22bb34cde937bf95f4c1c4f233b9e8a91",
+          "star": "a808f7e9242ae4d231e2a641841d64d55dd4be79de1aaa18a8b28e7ee784d7e6",
+          "swirl": "a7ec8f9feecdd06403f0e8871a18ef9e77a334739fdf6b53cfd34ea7f188ebc3"
+        },
+        "gold/lime": {
+          "round": "4fa01edf914aa248a60f72590530948a3c8b2c4abcee578875872e241abb50b5",
+          "spiky": "3292fa81b718df8b3ea6f9154e5cbf97e9dfeadca44c838fb6ac15c32523e85b",
+          "topknot": "ccd9bcf48bc667b30c2f1b4ab50f205b41e2ed66f7b0e3395188cd2638648b83",
+          "curly": "ecab33d6e635cf9cebb3ac4f6d835f8be29a1042524c04954b98647fba1781bd",
+          "fringe": "e69dfc011a57efa406aa378083b3912c16036a043cab728384940f96231d9c7d",
+          "tufts": "43a7126dc3c1993952a969388b9811f2955c251323e619fdc9962b92dc198259",
+          "mohawk": "45a346f305a50ef7cef5ee9b7dab1a6572a21ad41a70fc0ddebf6f982fd1831a",
+          "shaggy": "4be0073a969f43097a2b47a9af6980574ace63d93f892e275c252cde1c6180f5",
+          "bunches": "f5ce7cb5834a6197938fc3a4df5df33b98fa303c82f9ce9dcddbf50fb9668efb",
+          "smooth": "3791ac0c1ce505e2f1552d323fe90f81ee29ee03ac0a230ee750a4e00992218c",
+          "star": "05b386202f84237f5df22d1e6b72783066ee60ade121c2450a81b6fa545d31e9",
+          "swirl": "1468352a3fe2eb6f1d1a10e2e7def1fb469a305ca52abd38a438b3b4ccd03aaa"
+        }
+      },
+      "tips": {
+        "gold/blue": {
+          "round": "3118f33c9edcfd5af973fc827a2a270f5718a31774458424d7b72b7580bd784f",
+          "spiky": "23b5f689fea21b30814ab4ae93a50e98455aa21a1f3bdc050b7fe79b9d9d71fd",
+          "topknot": "06c51a385391b71cfa833a84818b869cf7d9cfb56f4cdb7df5257096de72c850",
+          "curly": "99158e62cdcbde83073da5399838023de1c359348032ce7216c53969b3e08e8a",
+          "fringe": "b060d43fc4ec401a9549c76acb8a2ec4277a7fd9fad62bfbd9ae4c1801cf9eb8",
+          "tufts": "d975a53b2772b31bf7f4cc8e37fcb72f6c344f5e61e4bc83ee6417531ed5150f",
+          "mohawk": "099b9d4ebacded56aee304f3b3b56dd43d64e5bccd0ce6fb75ed35a5fef98173",
+          "shaggy": "b8894cb3ccbf4298b33e5d0a453df5767ee6cff3f3ebb326bce2ec4429bda414",
+          "bunches": "f39107a7ee39e9241257fa5d51a6cde7085dd412df9e3c433e6123cdd2758c60",
+          "smooth": "ada2a0e224fe65f6161eb51300807b3100d20f252eebe63445740fc08157cd7c",
+          "star": "c5f9a2025ad7e6bccc8fc6af27431cbf23804891b97012016f9ca412dc4b35ef",
+          "swirl": "3f4d00a9c695614c126d8fc777d0bceb044400717b11985fe5347811016c4a7c"
+        },
+        "blue/lime": {
+          "round": "2097c7e94a63da9b6ad241f9a5bbc5943d2af5adac43772f1c987ae3be1bf4fb",
+          "spiky": "18f4b12a636ede4e64a0852b31327886c1d6a5502d9ad1c2ccf1582c2dd687c0",
+          "topknot": "2a5883361b715d3eaef3856eaf7c093bd5dde0a9c565de4496979a6c27f2dd9d",
+          "curly": "e03ef877e22e251d025a2686dfd0572428a321e3cd1e3c566b51558d198e8252",
+          "fringe": "24aa78127d3e84b89b4fda2493856dcf33d7fbf9dd277aa31c98f87db52f0b00",
+          "tufts": "18808fa0206e9cf97d28318a85f51ffa83a7d55fdb197f96ff2ff2ce334282ab",
+          "mohawk": "5543c54392764859925df0c6c0b689469a62eabea6b22bfbf13c7a666faf877a",
+          "shaggy": "8075a376ab8006a83ed77e96f272a0cd29224d61910edf4e26875ae4ec3cd21b",
+          "bunches": "1ec7f8b741ebe2c1b4457cf2896ed688a5c430603ee84f80a9070aa2f9664245",
+          "smooth": "aa779b2cc65cffc83411af00be2df181754e845ca3bd1aa6d7fe950cc2d562f0",
+          "star": "dd4228d61eb52ab56c6b085f1fe7b061f072647b9b7d028fab46cc8924f4764a",
+          "swirl": "66a36846abf8d80ba80e38590bd5531568f7dc255b36ce096f2de3adeaf46181"
+        },
+        "gold/lime": {
+          "round": "70f65afc018d87ba1fc90c08800b7708b62ec52bda1e83d5e2950c3088e9635c",
+          "spiky": "c446158456edd0edb95e25556974d5b48b3459079096d8e0441813131ff301bb",
+          "topknot": "c0805155e3d1df4e523009751a5ce950d056f26d94464eb09b92824462122103",
+          "curly": "aac25f120edf1796ef5056a8292bafa0b99d0cc8a36992b5f512beb5d714b417",
+          "fringe": "45690996304b2f3594fd84e458736ec2f3d1fe9c0dbd6727abfecae4548baedb",
+          "tufts": "74a9dcd01eb68740de2370f621a249fde15b8793d1b5d2729c6cb2a422a42424",
+          "mohawk": "8fc54363e2c0b4997f95e741c257f5e3e1b54e830028f03c9f33ad3441905106",
+          "shaggy": "d22aac41c8256f7c89b2ad87672d160552ae165b6e5ac843e8b34debd04d140a",
+          "bunches": "eb14e50f57cfc7c12dfed28bbe8a3e2ba99be7747c358c0326779f6dc250fe6a",
+          "smooth": "c67367e9d968a38088eb24021a42282497c3e7841d63060aad262fefbef2649d",
+          "star": "cbf5a02b0dc312214f8adec4ccc335689024bef96bc3eb319c2ade27cbf5cba9",
+          "swirl": "cc8157285a1bd005d10db118c182d89983d099dacb74c054d061605ef9b30040"
+        }
+      },
+      "stripes": {
+        "gold/blue": {
+          "round": "7a8833f7467dc1ebcd83d5d356085024aa572ad88c1c8579f41d5e6e96c81f25",
+          "spiky": "d21272dfec59e0b835d07d777be08fc1713a43dceb98625f5fcf1587ec9ce702",
+          "topknot": "56ee36fd3f6233e2d7e9f89ae6ddc5a9092613651fc879472fd1004baa55dfcc",
+          "curly": "e932f749bb2db2f44516f8f3c671099fcd0f00f2d0b9828a89e898d85e7902cc",
+          "fringe": "e85ec4568b5b0ff821024eb86b6dc232cb27f59cb057c176248bde1f26ddaae6",
+          "tufts": "e9b803720bd4584ef7eb181afbd376669542631d7d9016d009f5292a69251243",
+          "mohawk": "3b6ee3cf968d26bba3d13992aef3c9c4321e73604bfa7dab1c61492de96901fb",
+          "shaggy": "d781347ec30d4b8753d9c5839af0ea3210a6e947a3346d9d6ad111b119ae5a69",
+          "bunches": "33995abb1c5bf4e431d8ae28b76c77ae30db3af85c06a866308f10f564d559d2",
+          "smooth": "7bf320e8d80f72dbb84e41773a76493086a4000afd0263fa17233e0b01c1c478",
+          "star": "ff80fa723af59b9c18c082fa565062c41b9598754bc7501030fd1745b0ca0dd2",
+          "swirl": "e9f31935c27410c3091a9ab9686685870536dce92c16764119852b7c61e298ca"
+        },
+        "blue/lime": {
+          "round": "681fa969527053781cb288c20176b92789356ea5e257ebb4a3e8065ec78113aa",
+          "spiky": "65d2c0ca106c3dd6676bcb1f8518fd63775c85f73abef07a32471a1ea5882aa6",
+          "topknot": "39e4eecd1604064277774cb8b4e7564c4a34dadc05f83251e5de539e7fc52122",
+          "curly": "c361a07e4d9aa2000b0edc89dd71760c1946eaad6e86caa65ec39d4e17a3e9e6",
+          "fringe": "754acec1e95b7f165cb409bd4ea82bc1ff2b3a91d5e6776fbcfb58b0817d2325",
+          "tufts": "e4299a5bcf6928bb80e8249d34457cf72ef43543154e19416e780bfec990cc72",
+          "mohawk": "25ad6c98ad85041b1c304c393aeb68c7015a7e1fec191babc33fa711a31f76b6",
+          "shaggy": "534470913abbe3c1c19d164bb0da4db007a90137e1b15c8e304625b36cfd2aaf",
+          "bunches": "833ad26cd0257a93d05f603ac1640e864cb3333a6eaf6af847afeaa15207d79d",
+          "smooth": "75e705d5deadfa046cb5f789cc55f3b51fda436e01fcac6befdf431dda1a39d8",
+          "star": "5096a98c1eadaa544bd030469e744b1ad9b322ce2502abd9de3cc3d1745180b3",
+          "swirl": "f5a7c0f4a1564650f82b5a5403482ba3b5930f499e4bbb100947beabfacb2c28"
+        },
+        "gold/lime": {
+          "round": "618f26d48a836bf92c5d66e4a5492216fa78e0f27539c092e8eacca52d78e486",
+          "spiky": "b9dba98bd20ac489b94845725d7f3ead48371a79bdbffa6788d15171088d2021",
+          "topknot": "9b8de939671230d704ec034e39ec5995c4098e328478131795813281fc3ab76e",
+          "curly": "f0caed31c0eb20c0398da011e42930d1d7546ee95420aa9990ebfec64939c375",
+          "fringe": "bfd6a9af9ef73b254fde2b816223e39c3b9ec8c4cdd8b9971e542fb631a7e225",
+          "tufts": "83e7f00465ac80acc763ceecd3e544e80450e123ef64c9fb93e4fe5ad74ca1c7",
+          "mohawk": "f8093e8896c123a2587afd330d2f2e95771ff57ba7245131a1f74b5da81724ff",
+          "shaggy": "2794bd60c5fa52f6a3347ae0f6d9b1172b908a340c94885a5b929ead438f94fb",
+          "bunches": "32086f611b736cfa471fb6d074d8bb3fcfab864dd701e66a066829d43d816edc",
+          "smooth": "324b42fcc8820e0e95a77a49a290f453daa53693366c8febb2c21ba50c8af700",
+          "star": "81da90d9592c13ab8b706de3eecb2838687ece6a65e35e7741317baf8208bc69",
+          "swirl": "e16f35c0dc147efb818f6fe9ddbe5d0492403d9590b82308cf8c4445a4fcb5e4"
+        }
+      },
+      "spots": {
+        "gold/blue": {
+          "round": "05d1b51c6440a487814032c5a1dc15d11a601643e939e147a1105e16ae279e3a",
+          "spiky": "2564cce4e96a8a764f75677f192896e8c2ad5424df4a7cbc7480b937a8e6a91e",
+          "topknot": "e0874bb94f5f443afe2d2541b0e48653fa0ab3d57bc29adcaee1b66197cb307b",
+          "curly": "164e27b34a3e94613e2fec767fb5a5dfa0cf4ca62c22f13cd889959c615e6d36",
+          "fringe": "06162f92280980d45e70b86bde116616f418384f6a75c188281b346df9bd84e5",
+          "tufts": "62fbeb0008f8b6287fc35386e5ef7bcd82d7463dee5606f402d6975be38778a5",
+          "mohawk": "f77f01c6593fcceef3b924ed30474c55813ef1c9ae6547f282007612cff976c2",
+          "shaggy": "73f2a1273618dbf00eaf5097799932592aa447e2519d66a6de42c33534749ebf",
+          "bunches": "9ae680b473024367247d3db97feeecf144d43695be912df72467600ce700c98f",
+          "smooth": "303e584b4010a9c5f4324ceb4b6a552ac8e25b397fd3dedc64b2527fcd2e3101",
+          "star": "b2d40a0463c6d47f63e534488a87fdfa258dcef08a591e5aa9fdee6e1e996db6",
+          "swirl": "8192be77b1cb20411cc0a46e536921b248bd756ca4e63fe2c7e16bd4a227c577"
+        },
+        "blue/lime": {
+          "round": "8639f71967a9f6cde172489b7557d91d478adb9e65c3ab91d7c4f5b1186bf267",
+          "spiky": "55035d19c370f5313339929ad561240c53b19435755c7233e5830566cfd7cb31",
+          "topknot": "f95fa09f89e6fc76fa6fb43ec6cd474a137419bbc295e46a84797fd932b35f12",
+          "curly": "082a8a4172aa96cff0840d5f62e439a86e0712b24953eae5153b26544de4e4f1",
+          "fringe": "3374b5a8e21157872b8538dbcd225a853cae3a937d275b13360bd61bd3212f7d",
+          "tufts": "8fd8472f364c06c64a225b31c396ded800176cff6b5e5dc921bcbdc86db09159",
+          "mohawk": "09ebab3327da718ebbd15081baeaa804de72a62fdb6cfa974254e2be8ec5fdd8",
+          "shaggy": "0af6affa544cb96d51f42e8bf2e6d2bee8c3c49ed323f93b08c398afabc6da7f",
+          "bunches": "0c2708fc383c3c8015f49edb05c10392be05252b2cf71195fc5e86c887a944fc",
+          "smooth": "69da5f39de1247452ab9ff261bd6546162c21ac7b03ae2562ec70c954f992e22",
+          "star": "9d114a3c8f64d69294b73fcddb976bb82f521acdeb00b10e4c30a6ea249022e1",
+          "swirl": "c7b4143e0e52951766e4c03a6afb7d55683963965818a24e9aac08d6dc9e99eb"
+        },
+        "gold/lime": {
+          "round": "ae6ca8add65f5fe2dc2851023b69fee9b94221b8e5f2d5a008e7b555e5e720e7",
+          "spiky": "2ead89a8aa8fb8a17f4417efa6b4a576e75262a222ddf3e33526f685ab231c5d",
+          "topknot": "bf1f674c438e0346fdc085688528732147d5e93b9f3df7d9ac699d3eb6bd46bb",
+          "curly": "dddae0056a1268a8a45ab7e43f3d846edcf5c85e4dd9d6ffe5d744789bec16f2",
+          "fringe": "b4c8df056ef68890349ffcb890d3290ca3c29cb458dfffc1df2383b1126f403d",
+          "tufts": "33bb78f22de4bb70d27198554434c21441f1e17637f720a6853e7de8c4c6abee",
+          "mohawk": "fa963d45707c3fc729713088ae025349fd9e7a906ad7f02426e0659ab04983e7",
+          "shaggy": "ee0c7db5ee0377c9337eec7aa3869fab69a9f1dada61719bf547a2f9ce5ac831",
+          "bunches": "513e21d65d94a015c039a4afe7fd7994f99c1290269a1cc684500e055879ee7b",
+          "smooth": "bc9a716838c220da8b559d4f590906cee478790ac78b5aebae7c33144092156f",
+          "star": "d788d7cabc14aff923bebd8be167b0eed69c16ae80c92ae7c822215ab1bf8f7f",
+          "swirl": "93747a4eccbc45192ad9bc64eda1f740d3286fe7256a03708f3253d4542328ee"
+        }
+      },
+      "patch": {
+        "gold/blue": {
+          "round": "b94b0534909ed76c5dad3aabc988c3949c6272aaf0a75f203658937ccc570fb4",
+          "spiky": "4c18416904b5d51a207fc6c1501168bde082e8e92316160dc3f3b555f839cb8d",
+          "topknot": "b9cd07b00e80c7d6532d6d6f61ae0ff2cda45b27c0e03655c46ed953221ce5b7",
+          "curly": "5c5b224bcf92b74a61ed6cbd16f397e23e5df4fc84742179591365320da9a405",
+          "fringe": "080cc1ddc88016aa7f031c40f086465320d57a7881a282185fbf839fe50ff6c6",
+          "tufts": "02d7e817c4c4753a77828467e961857d645c037e132fbba349b8a139bd6c027b",
+          "mohawk": "4e9425896a12aa40b4fa3d2948edaf5f6fd94e1ab5d75cfcc8e63662844952b3",
+          "shaggy": "052552e09eb1c9732881c06cfbf361c48573ab1f72dcd8582ef733ee5504e8f3",
+          "bunches": "47f18ce0d7a385750805d649ab2586b435f07c8085ab1a80bb705709ca55787a",
+          "smooth": "52f831e05b6f528651d2f16e84b3fc800d7c3c2944583d779dc1783d808c1dfb",
+          "star": "e5243a8a6e87f345762392a75bc580c70dd040164e962d5137947f55a739b292",
+          "swirl": "67ea63169974ff3ec06e80d6b08e1f5b26705a88e782ded8f908ddd8f5cb5655"
+        },
+        "blue/lime": {
+          "round": "a3f321c65fb17d490816059a7cbdf6fbfb1db0242ae008fe8cf49a11e3c8046a",
+          "spiky": "f785445a411463b7b49b74b0300eb66418db4a8780428950fc1054c81082c63f",
+          "topknot": "d436070ad0591b637fe6c9f05979a4d1ae89a86650e0c82dd2fa6e6599830bca",
+          "curly": "95eeb0d4c577b82227929263d69df338ac974e3142357ab6cd8e959a803bc8bd",
+          "fringe": "b253d84ddf6dcc47c94d0a71b73c464e5ea26d749c2b46d0073605aa90db34e3",
+          "tufts": "c245999767b57d47efacc4f5a9c9facbe3077664a50070bb8bc008821179e4c0",
+          "mohawk": "0964b77370f40c04d7f9e086e9c0a5fca685107a38c1edeb5beee4631ab8c4ae",
+          "shaggy": "e56d09ca2c108ae3af7f26155fffda27f5c4f9c5d22389171a3bd427f6d1a0e7",
+          "bunches": "9cc08b03ae420b93af78e3b1e528d842bbbdef4409b08ba1ee36cb209066df62",
+          "smooth": "1d57e4b2622bca855ea50c0b6a0725bed66fdf7785af3be5830492b5d3946f70",
+          "star": "d148c1b5db39b1ea7cc19391bb10b38956b0d05d9f8d8e86863644947c0baeec",
+          "swirl": "e991cafa0796b310abe582af7d66d169a9d7dc032bf0649241e433586a5004c2"
+        },
+        "gold/lime": {
+          "round": "6b361ff7e9d25d308bffefd4c384ec5ee8500cf76d8fd936bc794cf2150f4edd",
+          "spiky": "e4bbcd7b14a5e3aad3c9b68dd0f9ae9c0f2fd2eb47a4da9cc0ff54b5782e1359",
+          "topknot": "d496becdc9dd84ab08ef9015d9765a039e97c3e1d01a4c939b771c749432395d",
+          "curly": "8ef0a13910f4e6c9dce5af7d6bbaac323fcd5d27194419581a62d9feac48db41",
+          "fringe": "077ade512263d71a218c3b57aa8c2af4682ce40a6a6962791d9e2853c8d17401",
+          "tufts": "9acda3a953205e2e78aa407735db149db8232e80328b185098ea9caf2c798f49",
+          "mohawk": "16a477b5bb79ec7be192ff3206766d29e4d3092dfc4893875e7ad93d81563d0a",
+          "shaggy": "83e0e4785f0a8408977e2567aa390d5915d32b237930b6ae80e0f40f7a8d1909",
+          "bunches": "230dbb0ffd1787778a94a87494a5b4e4fef783b16d4f4c76f2fbc3d2afc60a6f",
+          "smooth": "c02a4042d4638ac0e7c7cc26129f4e85b03f42c616142035d254a5d9b1522586",
+          "star": "8b80a9c2586663ce3d1d5bf7a1983b77028e8ceb3025e9d192080139cee289e1",
+          "swirl": "e2bdb861334fb5887e43d093d9755ffd867adfe04209fe516125b20c53885029"
+        }
+      },
+      "dipped": {
+        "gold/blue": {
+          "round": "25d5f1c8995f2b0a46b8361f8041ace6b3cd3c79d7410e5329db53f1af2eb0a0",
+          "spiky": "4cf35653af24186d202d5849d6e27b6b11e2496aa7a068c7d31643352b7f272c",
+          "topknot": "c984d235d8a85e8ddb66fffc1f5e830935311a413875371e30a0d8e2b32adf0d",
+          "curly": "58749b6d37f8756d076f3d364dee1779493832091eb7fed234451846ec0a84b9",
+          "fringe": "97443d85dba77ea76591cd2bf451afb13872e8fb280bdf3c93c2148ae06e0546",
+          "tufts": "5a917e6ecef86a18998d0f4bec30fbc5b2755da5a1c406a965685c2bc3929b4b",
+          "mohawk": "9905ae04d1b42533fc66f30d4247cf3c7981ff4c538be977c00fc955465dbc91",
+          "shaggy": "9c2767ce53ad54a9bd4dfb7183e560fe086a080984d298f5aecc4ab0513ce8b0",
+          "bunches": "76216edba9c480b9e531ebfc541c81c49ff54acb3431d4dfd8189c4e4ae7af65",
+          "smooth": "a26408b9fbc8feceee7ea0950c8d139ba0cac120cae1fd3681e84aa6c1a81288",
+          "star": "45ba102a8ae0d21ec1094dd7b8892c01786801d43931b11b33fc4b4b645aed57",
+          "swirl": "59ea0d63dac08342c3ec824ccf0ff2aef5431db8ac99c26e8298d7ff47b670f9"
+        },
+        "blue/lime": {
+          "round": "1f762f4c3e6b9dd5001f81c5a4eae9369619eff3e7e4f31e6bfc2c5e0c3869cd",
+          "spiky": "cfd495df3c2f11209e3c6e87055c18e83af0e7dc4724d98153486df059a2afe8",
+          "topknot": "c112a03e46537f8d297e8312e48eedb4f4a5dd11e465e85c36d405a192dcdffc",
+          "curly": "705b3cc4e90b1acffd67b9a1ba8bc76dc214ffd35d695fd68661a221e4cd02d9",
+          "fringe": "5ffbf7f3ddf5dcf466c607baeffed28ba903a0cac123e42d08af095ac5e74f33",
+          "tufts": "3f2399248626cd130cf3f2743ba3e290edda7996dab9cd8b9626df87c4bd2e5d",
+          "mohawk": "247c81eacbef55e434978bd6456c8166cf9ebb3a78cd16823ceb81f09e869ca8",
+          "shaggy": "a9a36a8ba5cab2375c2b2e04c1f2468ff1a12b54afd5d755d237c4f5b2ab73f9",
+          "bunches": "87e7a3c1c4d52f1d4f893cee5a30911fdf3740bf90164cbc308bf9cff42488b5",
+          "smooth": "a8ba06b1205b759738d2b6e63200abc6b82815f2ce5590d56e0ff97df5f797c0",
+          "star": "e707baa6361b7117f7c77d3f05fba4a2853ce7b51a8011c668e5edabbd54c418",
+          "swirl": "5d136977bd97805daaad8187d0443a4f3677afda143ea06bef154222586c92ad"
+        },
+        "gold/lime": {
+          "round": "c1a35916a4c6bf7965a5a9ddc18f3f2b84c0a627f9146882641a5aa2695e4f5b",
+          "spiky": "78eae4cabc8948c9af10f9c4523e75fa94797aef68f58a70c8c1d8de3fea3190",
+          "topknot": "3868a370ea9f79c83cfea0363a7fa15c9279ed913f285ab30de5b052dabe1142",
+          "curly": "0c674050e219869c01ece619d6edd9d175e11ee6ef352845fc0e703d01e48384",
+          "fringe": "98221607fe54807b58b58e5ea60a252bce346d83dd810db20b73e3781a68f673",
+          "tufts": "a014fe597db619bf144d0a9b99f9b5b8b1c4afbdde9553436250b37e9f72fa15",
+          "mohawk": "fd34ecfd59abc7e32b3ddaff089f275b3c8a7c791ac23288ef4a96f1954ab7df",
+          "shaggy": "05045a09faf25b84dbbae195e18988534994d90a0d6febaa26d347abd680071a",
+          "bunches": "65d90cac64dedd447fb00fc0ec6043541c5661de46503aec382922b94e1433d9",
+          "smooth": "82a8bfaaf0b5f9b0a340b3f8994cc90ba67eb36c2a46f54be36fa59de3f8f0ba",
+          "star": "f416520b5192d1f6fbf4350710ffe7eeff50aff4eda0209734e68c4ab2231b41",
+          "swirl": "a8bc0bd73f327ccb47dc6f19ba59fa343d6e53cd7db5bddfa103dc300347cb9f"
+        }
+      }
+    },
+    "noSecond": "ba47eecbe0ac3d9a7c0658d37c0264802668db50ddf1a5d952f38d9d73ea1d80"
+  },
+  "eyes": {
+    "dark": {
+      "rest": [
+        "0522d9ed8cd9330f20c9e1ae23d5ec1f9af28e4f7e9ac0908c5f043be51cd890",
+        "e23b5d1e8d2d49518e25ff7a5afa12b63214bca29b50a76e1d29f6c8b63263b9",
+        "0b5c030ef1467247ee0463ce175ffb7d649120fd4885fc405a7136875f46cf99"
+      ],
+      "blink": [
+        "9532001f19e3c58dce5c59a3f3299a0950b09c4ccab033b3304355506bef3422",
+        "d80a1796bee80a5e4588d8a2eff72f1cae5e5e2730703952a31915410ae8682e",
+        "658c901c31ceebd1c4c727f5cb42a295dd4a199cfb840e839fe7a5dfdbecb07e"
+      ],
+      "wide": [
+        "cee387cb5cdf0e7fcf13a5f0aabc659fd1b7c96359acc474700a98f2456b0908",
+        "355782685179fba1cf2459a49eba6cec21ceeef6f0a0307c428bc655359d6a1f",
+        "7351850578c45351a6fc8b2470e3cf8a3644a04a9916435113749713fd60a49c"
+      ],
+      "happy": [
+        "4bf79ba70f76b5e1510031700db0cea3de2797ac6cbcb56e5285adc525d19dfa",
+        "6d399919cab8237a0f4397e032040a1e059ca9aaeba745ddb4e45dc5fd930acb",
+        "4bd648f3cb6609f51c51f0534bc0af8e97265cb3d6ad9328594b3ee41d34891c"
+      ],
+      "cross": [
+        "c71c8e2d27c3d129faf95a24097f72b32e3ec7bc9b9d08ba44bb13dd8265cb55",
+        "75bf86026d158d3188137d551eebb9f7521e68de2c936208f3375060ed55ae9c",
+        "01477eabf4183f79280505466c259a09c15e732d4b1b5253990a5aac1364f3ae"
+      ],
+      "sleepy": [
+        "8b49e0d10c08d72fafd684b981f087d53f77791c56d87cfd4c80c49492befc1e",
+        "b192fe6fcba332fa3d0b4369a0d52e98cfd96e669099f2a44a61f2c800c2320d",
+        "f1b2821c63f890381a5d10af24efea3ab9bf4bd0e20dcddf19b6186ffbf21d2b"
+      ],
+      "wink": [
+        "906dbb3389857fbed5f21c6fc6871f9d7244f03479871fbb733d77c14429f662",
+        "331fda4b19059c32bae2837e07ac085054d92e8f0f0eaf97e457a930182be885",
+        "cddb67f198f6f4864af44d789b92094f39f13705813ad4d5112e66c224ff280b"
+      ]
+    },
+    "light": {
+      "rest": "d87bbde3cf454e7383bf1aa482a032ca377f5fc96f42ad75493ea0b437b2ceb4",
+      "blink": "552209533ae02d43fb5ffecf30b12aa540de931d6b10fb4ac567c4afd20dfc2d",
+      "wide": "d8d2f609e1391316c2330cc5ed9f4400f181eabe98e6c2b42cd414b064e8be23",
+      "happy": "a31b9f13354113de028d2ee96808cbb544b8ea83e2fef57f5845afb72ed5ffa9",
+      "cross": "81001773bfa8fb2c008b0720d60def16a6ccdd60c64d9b8e5aacc010ec6a5392",
+      "sleepy": "a426eab72d7cab93f3f678dc959cc7482b200d30c5318ce826cf87a911fd8f68",
+      "wink": "9226e34c8e0bce5b78d6ceac12f297d94e0126880a555a4b2a5335cc8263d39a"
+    }
+  },
+  "sparks": [
+    "f99910c547bd1b6de11b31989eb4e4b9eb22549daca94de0b3999ea5ee83acf9",
+    "fe2dbfc591901492538440042252d799f0869101dcb523dd7b1b2f4786eeb544",
+    "c1d8f92ec48c182885234b61647208b94ca301263b5d1232ff9a3048458c8b45",
+    "42406472a427823484169a3bbe18e046f039235663c2e8e18537c4ca870b8c17"
+  ],
+  "liana": {
+    "faces": {
+      "dark": {
+        "rest": "e606a223a75c98850d1ee4fbd8e2aa576c3ecf327f9901139403d983bd86312e",
+        "blink": "58f7054c38e4c10d94f9d03751f0953ff47649c8c06b9d1202cb03cd0465d452",
+        "wide": "5d195fa7ed38842c031b4b4352a333e639bb8aedfccd9ec46bb325c7ebd2dc8a",
+        "happy": "fa27d8398681490c76262a90e7a1e732e8cd1a6e8df27647249fe79794f1958c",
+        "cross": "1cf7e17230eeb286fd942e10ee96cfe72c50dd8d665299e43d28df00eeedfd6b",
+        "sleepy": "70e95ca259b9b6da1eb505ce16e2743497b50e084d1a592fbb731a031c4e4b90",
+        "wink": "32e94edb0003307f5b280d81364159db55350a5229f8093fcdb8b7ab418a2d22"
+      },
+      "light": {
+        "rest": "a3ec2ab8a60b593a55ff206fe6c3faeb4d024e3de4ba1499caa5c986fb5a4fc4",
+        "blink": "6d6290626c564bb365ae5d6cdb3becfe5a60d79e26874c29bf8ac20dd3d7d275",
+        "wide": "626152b795d8b6ffd8718e0ffa232ded06c185ec0b8e82686b71975329ffc124",
+        "happy": "8302e3732a48d6cd3b1258d63875023e68a1855f82eaceed185a9eb336b3a010",
+        "cross": "e21d69262190209162a868b7c4f8fb7cce8f31dfcb2fb40f5efca70749846ab5",
+        "sleepy": "9432250cbbf5b62a33f83e712529e8fd563a187cd110ab96af960029f4116cef",
+        "wink": "07ca2b29149293ec43581303ba4ee8c84ae3fd0fe5eb9cd19fb3fa8eacd53bf6"
+      }
+    },
+    "poses": {
+      "dark": [
+        "067a64429ca834edbfb21e830cb96beaab5b9291b233176a8d3fa2ff58c84174",
+        "ebf587f8080cfa1e34699c3a1f2842e100cbd36509a6202336b961a3e134afa0",
+        "89d85708b809752fa5facadfe141bd08dea93ec6926591047ab3d46e20f5ee89",
+        "2489d2229703516379ef6ed57cb2086d57fafa1fcdc82280b0576af6bdec9193",
+        "6e72942917b86a06e999f183cecd6e4f2d62b451165529256037fb2d377c0eaf"
+      ],
+      "light": [
+        "5add72c13a974bd85f1fd74ad125e7e906153dc34922890340c81db09e1bdfb1",
+        "d46a102e41b06a3072d2a1f24620a72860c56fb0a31bcf856a0ea3d64a089197",
+        "2d9c57d62549674acf541c76198172586aa0c403e89a082e4d6e3ff3de3d34e0",
+        "ccecc754cde8e3e2f470bd79f532ec7811245d9fe47101167d1597e80ee67484",
+        "641e8d5078096a4cff867ce96228e07c85cca2ccb18f2a605fd4a752bec237dc"
+      ]
+    },
+    "welcome": {
+      "dark": [
+        "456892e53886520ec1f862a8696fece3cc73458668445a6935d1405c741f0a5d",
+        "5c16ac7699fd1c473590820ca8e6269a21df01dc842af6479a59a292b269f695"
+      ],
+      "light": [
+        "d2b20c10dc8e2bc8ba91ea5c57e58b628290e437a3bdc1812ad16b42e5ec1f13",
+        "b503d4cea930ecbe5bc033db44797eb6bd3fc6762a942cf656dd33da413774bf"
+      ]
+    },
+    "defaultDark": "e606a223a75c98850d1ee4fbd8e2aa576c3ecf327f9901139403d983bd86312e",
+    "marks": {
+      "dark": [
+        "6ed8a79b5dcf30cafe1ebcb073798e97e1a3751d9b2075482a9db8c24d3a3def",
+        "c05d0efc7c5e21affa19ee70441cf53a717a84e29e1409f9589124f880118208",
+        "e5b04e382b4013641d9a96f739c8d47aca8d66e132b9289d34640a047a91c65f",
+        "21c1e5edb9ca148b38aea88dba08b2422aed58d83edb03aa17a8590851d81285"
+      ],
+      "light": [
+        "32f95345c1c29da01cc3375ed9a9ea51f676e9c8818d8eb1e2162f31ed59ecca",
+        "693ab206ba2908c97b95f31122d402034d52f26587a4cdc87ae324bf0c8ebbdb",
+        "429a36f8ce10a01712564968d039532481d160a53e3996cd9153eb2d421b8fc2",
+        "ad3e150aeaa492306f7a09b21cbca5a210b88961961813c7649df1106b6fe2f2"
+      ]
+    },
+    "markFaces": {
+      "rest": "202f749ef4147d0bd61d0bfa8d49c326619d445dc3b5ee2a45ceec6ae7aded0c",
+      "blink": "15278527f8fcf4d6c33f188eddb691a8c7e40114288f535fc574ee28af911a95",
+      "wide": "17bf5f3299e4b8d978c4600eccd37ea456338b8e769d860e2e1671128baf4d65",
+      "happy": "f93d976866b1a2e4ae565330b15f9589db0805585dc7aa0d2ac8f9b6193a295c",
+      "cross": "e2ec45a95a9f16e209915cd3e6978c4547efb8662d79400763b8bf1a0a63dfea",
+      "sleepy": "518fea9ae04088a99c1de9b2f7507a0bbbec899ef9114f9f247c4928d4dae531",
+      "wink": "21c1e5edb9ca148b38aea88dba08b2422aed58d83edb03aa17a8590851d81285"
+    },
+    "markPoses": {
+      "dark": [
+        "8111e3a55daaf319fb530c24b5ac40fb4c9309a0d3ead839144bafaf0ec09c0b",
+        "dfdc0959674686720604e4cd895fd61d9d1d822c84482a6081d1b44eae32d388",
+        "ad848b844004a2027054de2c22c624d3820f5500ce265af8519ccba8f65de4c6",
+        "b3f72e2708b46cc47ca8688ed9ec4f65354393080810ff24607c00adce75e809",
+        "e4b73fb12eb65799c29da194113d74de271078427f1ced6cf96a79511ff7261f"
+      ],
+      "light": [
+        "65a84f5c7710be566fcb4e63be8322dd5fa94c3bad05c4e4271f3e4634defd73",
+        "80a32e097a3cd09da78a3a56afe26e07f159c4c6c91658c143993a064279eb20",
+        "862a37a62ff2860bd38663a76522374df7ee4c96d45f909864d27c84e07fabc6",
+        "eaace8d0299d3bbc78cea18951c053ff2c430656d8690e2b7f852083f28b0996",
+        "3062a0076c7c53ede2f42197c320e939706408cb338460525879ec1ddd45935f"
+      ]
+    },
+    "markDefaultLight": "c4512a0c7644d04cd58120a3646a15b44d1e8802c25d51a31eab28142b75c743"
+  },
+  "backdrops": {
+    "scenes": {
+      "beach": {
+        "dark": "936295e284c5d53477a93db4f9389c435a3bce61901805b485661d2ae26c4816",
+        "light": "40ef6f93ba0fb1ce0c18e83533028625477ae7d092b02a33015f49edb4f0e47f"
+      },
+      "snow": {
+        "dark": "0df48a3af0cd4fc215d99827b93f74ea3e7ee775eeabe86ad87c3f55d0620eb7",
+        "light": "56a2c2b081443b9730e1ddf1ae7443ed5d58cefc707e38e005d6cdbd1a5dee71"
+      },
+      "stage": {
+        "dark": "48a267cf007855ceb835ee540fcdaeb5c6969217590381af34c01856180da058",
+        "light": "ad02cbe840fe411a9fcdc07d8a544777599bd4eba8e272000cfbccc583d0034a"
+      },
+      "moonlit": {
+        "dark": "abc79083a089cde095d53ec067654688bd6f4d55cd2285b9805cd649247867af",
+        "light": "4bec32e2c35988566f7f3a4a13a6834fb1457e80d0459eea500f4ecc0823f9b4"
+      },
+      "field": {
+        "dark": "6a3f70aa50a3915bc040df3c2c26d3b029bd6e7bd144457514a7b2a1517c1ccb",
+        "light": "4da32086c450236e0b0352a226ff93c8e906ab461512b0d34607e21545f40aa0"
+      },
+      "party": {
+        "dark": "596a77cb2eb53f692f5ec2e42f69be35eed40a7e3cddb0b53b0b8e9b2cdd5ceb",
+        "light": "b033ed9bd2d79b128af9f67a8f1b9ddcf0da9062f90ca68bf56ae379eabe03f9"
+      },
+      "space": {
+        "dark": "ecd9340e3d8917b9c20e3588280e561ade18904e714e7d0bd4a85b4ecac73397",
+        "light": "ae24c9419fdd9ae4b373bca1db79163d53142675e48ba2c3410fee61a6f838d8"
+      },
+      "meadow": {
+        "dark": "e398b1a0e65d8f94848cc46475e2dadd67a964ab2ba5a43ec986f442d3361817",
+        "light": "ebfbff61991e06cfd8e990ea51683a6acdf539958d22dc0221fb88d2ebe500ec"
+      }
+    },
+    "plain": {
+      "dark": [
+        "box area=-200 -200 400 400 fill=#16253f",
+        "box area=-200 118 400 82 fill=#1c2f4f",
+        "path d=M-184,118 L184,118 fill=none stroke=#2c426a width=2.2 dash=5 6"
+      ],
+      "light": [
+        "box area=-200 -200 400 400 fill=#e3e8ef",
+        "box area=-200 118 400 82 fill=#d6dde7",
+        "path d=M-184,118 L184,118 fill=none stroke=#c2cbd8 width=2.2 dash=5 6"
+      ]
+    },
+    "plainBehindWhite": "a56f122b8212d5b5da07bf0615859b9816e24ce84093ba135bbebe3ba0f54fc0"
+  },
+  "houseCard": {
+    "cutaway": {
+      "dark": [
+        "box area=301 90 20 44 corner=3 fill=#c0625e",
+        "path d=M26 224L83 110L195 86L307 110L364 224Z fill=#ff7b70 stroke=#c0625e width=3",
+        "box area=32 224 326 276 corner=10 fill=#16253f stroke=#2c426a width=1.5"
+      ],
+      "light": [
+        "box area=778 90 20 44 corner=3 fill=#ac3c36",
+        "path d=M423 256L496 110L640 86L784 110L857 256Z fill=#e0483f stroke=#ac3c36 width=3",
+        "box area=429 256 422 340 corner=10 fill=#e3e8ef stroke=#cdd5e0 width=1.5"
+      ]
+    },
+    "frontDoor": {
+      "dark": [
+        "box area=-200 -200 400 400 fill=#1c2e4d",
+        "box area=-200 120 400 80 fill=#111e33",
+        "box area=-92 -150 184 276 corner=14 fill=#37a099",
+        "path d=M-80 120V-70A80 80 0 0 1 80 -70V120Z fill=#45cfc0 stroke=#37a099 width=5",
+        "disc at=0 -74 r=34 fill=#3d6068 stroke=#37a099 width=5",
+        "path d=M0 -108V-40M-34 -74H34 fill=none stroke=#37a099 width=4",
+        "disc at=52 26 r=10 fill=#f2cb44 stroke=#b79d3e width=3",
+        "path d=M132 -112q0 -22 18 -22 fill=none stroke=#b79d3e width=5",
+        "path d=M126 -66q0 -44 24 -44q24 0 24 44l8 14h-64Z fill=#f2cb44 stroke=#b79d3e width=3",
+        "disc at=150 -46 r=7 fill=#b79d3e",
+        "box area=-96 130 192 44 corner=10 fill=#ff7b70 stroke=#c0625e width=4 dash=2 9"
+      ],
+      "light": [
+        "box area=-200 -200 400 400 fill=#e9edf3",
+        "box area=-200 120 400 80 fill=#edf0f4",
+        "box area=-92 -150 184 276 corner=14 fill=#11706a",
+        "path d=M-80 120V-70A80 80 0 0 1 80 -70V120Z fill=#0f8f86 stroke=#11706a width=5",
+        "disc at=0 -74 r=34 fill=#c7e2e1 stroke=#11706a width=5",
+        "path d=M0 -108V-40M-34 -74H34 fill=none stroke=#11706a width=4",
+        "disc at=52 26 r=10 fill=#cf9300 stroke=#9f7307 width=3",
+        "path d=M132 -112q0 -22 18 -22 fill=none stroke=#9f7307 width=5",
+        "path d=M126 -66q0 -44 24 -44q24 0 24 44l8 14h-64Z fill=#cf9300 stroke=#9f7307 width=3",
+        "disc at=150 -46 r=7 fill=#9f7307",
+        "box area=-96 130 192 44 corner=10 fill=#e0483f stroke=#ac3c36 width=4 dash=2 9"
+      ]
+    }
+  },
+  "roomArt": {
+    "loomRoom": {
+      "dark": "bc47bb9356f40648435685ed74993c3ad43096690c0bf20d7477fccb1f32294a",
+      "light": "b6324a8cc286159574ac3bb702aa38ac4e9690b8ef12e2b2c8bda703fb6a3318"
+    },
+    "bedroom": {
+      "dark": "bec6e2c9fd24d0459f439c33fa647ce29fe63d8d999738bdad115674932a4e4d",
+      "light": "df3513a6ad4cf57896d31640c2a0582a548eea0268f912b986624a7ba681e0b0"
+    },
+    "bath": {
+      "dark": "166b2b8bc6f03720102272bc369f5807e18b5c05ae0f21c8a784c702af6c9240",
+      "light": "ff16b9b96c258c742841f1d218e5155a7a7316c92c789bd6bada37f95220614f"
+    },
+    "guestRoom": {
+      "dark": "357d7dd0ea9bd6c96124e2a5bef0029c5a0177d5570e6bbdbaa6b90ae001cd45",
+      "light": "7f322543f8dbf79c7e8845e04a24942b4d4f7e913402cd961d15d88d819071a1"
+    },
+    "parlor": {
+      "dark": "00e8ad3e5a59b2ede878eb1d3600ff6732c4ecaf327f4410a0bc8e7d206cb101",
+      "light": "7ebde0447e5d5b419eb3210444cdc3b8629098c299f354e12c9fc10940e71232"
+    },
+    "kitchen": {
+      "dark": "de306df82b111447fe7901a4a01027f0e98541db570f76081b2256d319d15c63",
+      "light": "b23abcbf3a65dd27a230864b2a409bcc47e800f3245ff750d50e2362a89b3226"
+    }
+  },
+  "lights": {
+    "pendant": {
+      "dark": "db4cf93345a8f3f702f81200c94a8c9d232e8efb1fb7733abe891e51cb108469",
+      "light": "79c620b5c51293f8520fee7ec64d44fb9f8791fcfa903a56a3c28eeb1a0f30ad"
+    },
+    "paperLantern": {
+      "dark": "8b108fca3df7c858dd5c1987454499eb67ab8e7fc2868392bacd17f177002a5b",
+      "light": "9e996c664dd961490b9a55d1361f9c7cf8fa9d96f8d954758cedc0d87480a623"
+    },
+    "chandelier": {
+      "dark": "1284c4aff8cd3b03fdd5ba39e28cc2ffbcc087cf88884268ef6a7586b3a080c2",
+      "light": "0c8c78503bb25f039149b5328d3ca21384a0ed1f43ed3357d2d154c32f78ec23"
+    },
+    "floorLamp": {
+      "dark": "36cb66eff05178dd37c0f499fe74b79f0bea2b2ff7bb43cd056c0c4e0b29629e",
+      "light": "6625afbbc3811b910fd7eb87eb01e61097fec72eaeb9d7095b7ffdf0953314cc"
+    },
+    "jackLantern": {
+      "dark": "485a8beb5f14c2f5974e9b676d9fde8d0dd632da194e677bd6d6c7e8932fd767",
+      "light": "89c3546c0af74a06ff3da1cd7f26e9286da187d7b1486deb9b1a0369b84b5ab1"
+    }
+  },
+  "things": {
+    "cuts": {
+      "round": "3f3d2ad5804909b91eeb15bc40bb0e6759e294a5ee4c9d9ecdeb31e2714b5d22",
+      "spiky": "5828f30fe77cd7c9dc7f19c7282078d9e4ef09048c8a89980766bb3b63c15098",
+      "topknot": "767714bb2b2d507e671d04d862c7853c73085c9713a05a8938d800470e99644a",
+      "curly": "a3a9534a768fbfe2ae36b18f82a79254c3e6f4098e038714c55e8890d55cfca8",
+      "fringe": "572072d8233e42e2a8038f79d2230dfd468d353a2725702baab9a0a95cdad0d2",
+      "tufts": "41553c11290017fccfdc582b91147a8cde75975b368f14562dae61060fa1ad7c",
+      "mohawk": "a165b21e14ee5be01ad98bbc49bc6a5c81078aafaa3076daabc8e1d75ebaf133",
+      "shaggy": "fa1b806af1ce9151000c1ce881146fa89b8f04cc283eb73cc1bde494727ce4ba",
+      "bunches": "8b849991db113e5681d70dc2b48b181d91eaa9ad38753325fbaa8b2264ea122b",
+      "smooth": "c5dbed0db4a29cf7105331a2a3d50b16823d843136e34f043811a9a68fc45467",
+      "star": "7672e7439910aad01fdc35ac606dbdf51cf45263845cd9c5b0f25073e0b7ee02",
+      "swirl": "df8c0eae715310245052dfd9be9a90d1e72f36615679b911999b7659278b1ed0"
+    },
+    "bunchesGoldLight": "36eb72e646cdc94bc075752825becf26c54f3d46deb7d7d8f015d6d511a4391c"
+  },
+  "stageDrawing": {
+    "doll": {
+      "bare": {
+        "dark": "3f3d2ad5804909b91eeb15bc40bb0e6759e294a5ee4c9d9ecdeb31e2714b5d22",
+        "light": "7bc5aab55ae7b58159e401292252d326a1d350c0d3454253bb3f40964476aaf7"
+      },
+      "dressed": {
+        "dark": "8883036335d90068942eec818dc64fd59c52a3da971b4e818a86ac6d0703f4a3",
+        "light": "d9f0416dcc69ba4589466482810eee66ef4c723284efd0002f6187ffe201c032"
+      },
+      "seated": {
+        "dark": "ed4559aa0d94a4c3b474f4fbac9781dcb6e5bda6a4902f16a87733b4c09a2d2d",
+        "light": "5eb8eb050d3210caa16af3dbd78159598dcbaf17a4b5824c82349d0999f0b051"
+      },
+      "dyed": {
+        "dark": "04814c9530d3ff62d24f66b9803f2e7bcac36b3b9a856ea6e5dc66ff82c93014",
+        "light": "081d0a7663c0ba1ae7350a560783c1c814837de7b190957c4c759921ea220395"
+      }
+    },
+    "dollDressedHappyDark": "8acd9ce1fde005e86b772800b3f266f56eaaf4eeeaca9b62ef3a0d82dddcd3a6",
+    "roomShellBehindWhite": "f3b372edc4e60d35e1228a4f4d535dded75a41bfccf3475e0431f1a3b1d17143",
+    "roomShellAlone": {
+      "dark": "32a2d5f01e4b3dd4e466c1a4c943ea064cf4fa49a45abcee5563ebb84494f7c2",
+      "light": "f3b372edc4e60d35e1228a4f4d535dded75a41bfccf3475e0431f1a3b1d17143"
+    },
+    "backdrops": [
+      "baeefd7f3f4df088a55a770f1f207a598a7b2d6456df59c0db74472b4c5d6669",
+      "aa1f8086e63cc509b88bd0e90763784b4ce74bf9e2defe20c917fe88b573618b",
+      "4518be8470e20ad7fd0827e6d61e4f33dc7c9610a404b74f7b0b30302fb5288b",
+      "8ce76ab9a87b267e7b614c1b61349aa77aa066fc2ed3f666a4ae29c106ff94d7",
+      "c0e65287ea8fc6ce8e7d7fbde9c7cb289514da7fcb3613783df0b08c5bfb44c8"
+    ],
+    "inRoomBathWhite": "ea8dd5c60231222999e24d6d0f9c803fb3525ef8ee897b9e1b4eb43d96ab14e1",
+    "smallInRoomBathDark": "80ba97045ce183787a7a9873f32f2d0d0bdb08645f0874bdd3d95c0499978627",
+    "snowHappyLight": "d00dfa59e3af62e7e0a8e749f890e3ff39a771cb42d4ff557a0e0ada3e7d0578"
+  },
+  "kit": {
+    "drawings": {
+      "a shape": ["path d=M0 0 L10 0 L5 8 Z fill=#c08d68"],
+      "a shape outlined, filled even-odd, at an opacity": [
+        "group opacity=0.72",
+        "  path d=M0 0 H20 V20 H0 Z M5 5 H15 V15 H5 Z fill=#c08d68 rule=evenodd stroke=#c08d68 width=3"
+      ],
+      "a stroke, its width rounded": [
+        "path d=M-44,-20 L-26,-22 fill=none stroke=#c08d68 width=4"
+      ],
+      "a stroke at an opacity, turned": [
+        "group transform=0.866 0.5 -0.5 0.866 0.67 -2.5 opacity=0.75",
+        "  path d=M0 0 Q5 -8 10 0 fill=none stroke=#c08d68 width=2"
+      ],
+      "a stitch": [
+        "path d=M-98,-74 A98,16 0 0 0 98,-74 fill=none stroke=#37a099 width=2.2 dash=5 6"
+      ],
+      "a stitch of its own width and dash": [
+        "path d=M72,-122.5 H148 fill=none stroke=#37a099 width=2 dash=4 5"
+      ],
+      "a disc, rounded": ["disc at=-18.2 -13 r=4.4 fill=#c08d68"],
+      "a disc at an opacity": [
+        "group opacity=0.2",
+        "  disc at=23 -6 r=21 fill=#c08d68"
+      ],
+      "an oval": [
+        "path d=M-35 -6 A13 17.1 0 1 0 -9 -6 A13 17.1 0 1 0 -35 -6 Z fill=#c08d68"
+      ],
+      "an oval turned about its middle": [
+        "group transform=0.848 -0.53 0.53 0.848 83.872 -31.505",
+        "  path d=M-25 -162 A12 7 0 1 0 -1 -162 A12 7 0 1 0 -25 -162 Z fill=#c08d68"
+      ],
+      "an oval turned, at an opacity": [
+        "group transform=0.848 0.53 -0.53 0.848 -84.401 -31.657 opacity=0.5",
+        "  path d=M1 -163 A12 7 0 1 0 25 -163 A12 7 0 1 0 1 -163 Z fill=#c08d68"
+      ],
+      "a box": ["box area=-7 -10 14 6 corner=3 fill=#c08d68"],
+      "a box turned about its middle, at an opacity": [
+        "group transform=0.899 0.438 -0.438 0.899 -6.576 -1.518 opacity=0.4",
+        "  box area=-3 -30 6 30 corner=3 fill=#c08d68"
+      ],
+      "a star": [
+        "path d=M7.9 -24.5 L10.7 -12.1 L22.8 -8 L11.9 -1.5 L11.7 11.3 L2.1 2.9 L-10.1 6.7 L-5 -5.1 L-12.4 -15.5 L0.3 -14.3 Z fill=#c08d68 stroke=#c08d68 width=6.2"
+      ],
+      "a pom-pom": [
+        "disc at=0 0 r=19.2 fill=#c08d68",
+        "path d=M3.7 -17.4 l0.01 0 M14 -10.9 l0.01 0 M17.7 0.6 l0.01 0 M13.2 11.9 l0.01 0 M2.5 17.6 l0.01 0 M-9.4 15.1 l0.01 0 M-16.9 5.5 l0.01 0 M-16.5 -6.7 l0.01 0 M-8.3 -15.7 l0.01 0 fill=none stroke=#c08d68 width=14.9"
+      ],
+      "a pom-pom of its own bumps": [
+        "disc at=3 4 r=8 fill=#c08d68",
+        "path d=M4.5 -3.2 l0.01 0 M9.6 0.7 l0.01 0 M9.7 7.1 l0.01 0 M4.8 11.2 l0.01 0 M-1.5 9.9 l0.01 0 M-4.4 4.1 l0.01 0 M-1.7 -1.7 l0.01 0 fill=none stroke=#c08d68 width=6.2"
+      ],
+      "a button": [
+        "disc at=0 0 r=14 fill=#c08d68",
+        "disc at=-4.2 0 r=2.2 fill=#37a099",
+        "disc at=4.2 0 r=2.2 fill=#37a099"
+      ],
+      "a flower": [
+        "path d=M0 -13.4 l0.01 0 M11.6 -6.7 l0.01 0 M11.6 6.7 l0.01 0 M0 13.4 l0.01 0 M-11.6 6.7 l0.01 0 M-11.6 -6.7 l0.01 0 fill=none stroke=#c08d68 width=18.7",
+        "disc at=0 0 r=8.2 fill=#37a099"
+      ],
+      "a flower of its own petals, turned": [
+        "path d=M8.4 -11.5 l0.01 0 M15.1 -1.6 l0.01 0 M7.8 7.7 l0.01 0 M-3.4 3.6 l0.01 0 M-2.9 -8.2 l0.01 0 fill=none stroke=#c08d68 width=14",
+        "disc at=5 -2 r=6.1 fill=#37a099"
+      ],
+      "a bow": [
+        "path d=M0 -2 C-10 -20 -20 -15.2 -20 -2 C-20 11.2 -10 16 0 -2 Z M0 -2 C10 -20 20 -15.2 20 -2 C20 11.2 10 16 0 -2 Z fill=#c08d68 stroke=#c08d68 width=2",
+        "box area=-4 -9.4 8 14.9 corner=2.8 fill=#37a099"
+      ],
+      "a bow with tails": [
+        "path d=M36 -90 L26.7 -69.3 L33 -72 Z M36 -90 L45.3 -69.3 L39 -72 Z fill=#37a099 stroke=#37a099 width=1.5",
+        "path d=M36 -90 C28.5 -103.5 21 -99.9 21 -90 C21 -80.1 28.5 -76.5 36 -90 Z M36 -90 C43.5 -103.5 51 -99.9 51 -90 C51 -80.1 43.5 -76.5 36 -90 Z fill=#c08d68 stroke=#c08d68 width=1.5",
+        "box area=33 -95.6 6 11.2 corner=2.1 fill=#37a099"
+      ]
+    },
+    "groups": {
+      "full": [
+        "group transform=0.961 0.276 -0.276 0.961 40 -104 opacity=0.6 clip=M-9.5 0 A9.5 9.5 0 1 0 9.5 0 A9.5 9.5 0 1 0 -9.5 0 Z",
+        "  disc at=0 0 r=12 fill=#c08d68"
+      ],
+      "fade": ["group opacity=0.5", "  disc at=0 0 r=12 fill=#c08d68"],
+      "clip": [
+        "group clip=M-9.5 0 A9.5 9.5 0 1 0 9.5 0 A9.5 9.5 0 1 0 -9.5 0 Z",
+        "  disc at=0 0 r=12 fill=#c08d68"
+      ]
+    },
+    "xorshift": {
+      "1": "7f0ff9fa9660cef4dc244ddf2298cf04825af2ecf0ca1e136efe767121f3d820",
+      "662": "4aa630f2d286cf46847785150095987701fbe9ba9d3caf97a72199411a44403e",
+      "1017": "a69553ecb363156ad63bec4c0f2cddb3d7c5a62506bfac0a06fb445b4a93453d",
+      "51514": "7152cca0d7608b3a5a622063e05d10c88e207b59a4171a054b5715876d34458f",
+      "114866": "084b48c2c3f9291fc3949825f78b90d3e362c7f1743490be9dba81f13235d4d8",
+      "2147483647": "ffcdd7dacb2a64039cfade23c330271cc06f3a6adc31c79271b32b6e098f0475"
+    }
+  }
+}

@@ -1,27 +1,21 @@
-import { designPalette, paletteForDesign } from "../../testing/design_palette";
-import { designMarks, portMarks } from "../../testing/design_svg";
+import { designPalette } from "../../testing/design_palette";
+import { canonicalDigest } from "../../testing/digest";
+import ART_MARKS from "../../testing/fixtures/art_marks.json";
+import { portMarks } from "../../testing/svg_marks";
 import { SPARK_PLACES, sparkStrength, sparks } from "./sparks";
 
 describe("sparks", () => {
   it.each([
-    [1, 0],
-    [0.5, 0],
-    [0.04, 17],
-    [1, -42.5],
-  ])(
-    "draws the sparks at a strength of %d, turned %d°, as the design does",
-    async (strength, turn) => {
+    [1, 0, 0],
+    [0.5, 0, 1],
+    [0.04, 17, 2],
+    [1, -42.5, 3],
+  ] as const)(
+    "draws the sparks at a strength of %d, turned %d°, matching their pinned marks",
+    (strength, turn, index) => {
       const drawn = sparks(designPalette("dark"), strength, turn);
 
-      expect(portMarks(drawn)).toEqual(
-        await designMarks(
-          "art/doll.mjs",
-          "sparks",
-          await paletteForDesign("dark"),
-          strength,
-          turn,
-        ),
-      );
+      expect(canonicalDigest(portMarks(drawn))).toBe(ART_MARKS.sparks[index]);
     },
   );
 
@@ -45,7 +39,7 @@ describe("sparkStrength", () => {
     [3, 1],
     [3.6, 1],
   ])(
-    "gives sparks about fur at a charge of %d a strength of %d, as the design's dollSvg() does",
+    "gives sparks about fur at a charge of %d a strength of %d",
     (charge, strength) => {
       expect(sparkStrength(charge)).toBeCloseTo(strength);
     },

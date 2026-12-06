@@ -1,8 +1,9 @@
 import type { ColorMode } from "@fz/style/themes";
-import { designView } from "../../testing/design_files";
-import { paletteForDesign } from "../../testing/design_palette";
-import { designMarks, portMarks } from "../../testing/design_svg";
-import { pictureOf } from "./drawing";
+import { canonicalDigest } from "../../testing/digest";
+import ART_MARKS from "../../testing/fixtures/art_marks.json";
+import ART_VIEWS from "../../testing/fixtures/art_views.json";
+import { portMarks } from "../../testing/svg_marks";
+import { type View, pictureOf } from "./drawing";
 import { FACES } from "./faces";
 import {
   CARD_MOVES,
@@ -16,13 +17,19 @@ import {
   wobblePose,
 } from "./liana";
 
-/** The design's Liana, whom the port's is held to. */
-const LIANA = "art/liana.mjs";
-
 /** Both modes, each of which she is drawn in. */
 const MODES: readonly ColorMode[] = ["dark", "light"];
 
-/** The poses the design's sheet of her draws her in beyond her faces, and her eyes moved to look somewhere. */
+/** Returns a pinned 3-tuple View from a JSON array. */
+function viewTuple(values: readonly number[]): View {
+  return [values[0] ?? 0, values[1] ?? 0, values[2] ?? 0];
+}
+
+/** Pinned whole-body and mark views for Liana. */
+const LIANA_WHOLE_VIEW: View = viewTuple(ART_VIEWS.lianaViews.whole);
+const LIANA_MARK_VIEW: View = viewTuple(ART_VIEWS.lianaViews.mark);
+
+/** Additional posed cases beyond her faces, including gaze shifts. */
 const POSES: readonly LianaPose[] = [
   { face: "wink", tilt: 4 },
   { sway: 11, tilt: -5 },
@@ -31,7 +38,7 @@ const POSES: readonly LianaPose[] = [
   { face: "blink", gaze: { dy: 5 } },
 ];
 
-/** The places and sizes the design's sheet draws her mark at, each with a face. */
+/** The places and sizes her mark is tested at, each with a face. */
 const MARKS = [
   [-154, 112, 28, "rest"],
   [-72, 84, 52, "happy"],
@@ -41,156 +48,123 @@ const MARKS = [
 
 describe("liana", () => {
   it.each(MODES.flatMap((mode) => FACES.map((face) => [mode, face] as const)))(
-    "draws her in the %s mode making the %s face as the design does",
-    async (mode, face) => {
+    "draws her in the %s mode making the %s face matching her pinned marks",
+    (mode, face) => {
       const drawn = liana(mode, { face });
 
-      expect(portMarks(drawn)).toEqual(
-        await designMarks(LIANA, "lianaSvg", await paletteForDesign(mode), {
-          face,
-        }),
+      expect(canonicalDigest(portMarks(drawn))).toBe(
+        ART_MARKS.liana.faces[mode][face],
       );
     },
   );
 
-  it.each(MODES.flatMap((mode) => POSES.map((pose) => [mode, pose] as const)))(
-    "draws her in the %s mode posed %j as the design does",
-    async (mode, pose) => {
+  it.each(
+    MODES.flatMap((mode) =>
+      POSES.map((pose, index) => [mode, pose, index] as const),
+    ),
+  )(
+    "draws her in the %s mode posed %j matching her pinned marks",
+    (mode, pose, index) => {
       const drawn = liana(mode, pose);
 
-      expect(portMarks(drawn)).toEqual(
-        await designMarks(
-          LIANA,
-          "lianaSvg",
-          await paletteForDesign(mode),
-          pose,
-        ),
+      expect(canonicalDigest(portMarks(drawn))).toBe(
+        ART_MARKS.liana.poses[mode][index],
       );
     },
   );
 
-  it("draws her at rest given no pose", async () => {
+  it("draws her at rest given no pose matching her pinned marks", () => {
     const drawn = liana("dark");
 
-    expect(portMarks(drawn)).toEqual(
-      await designMarks(LIANA, "lianaSvg", await paletteForDesign("dark")),
-    );
+    expect(canonicalDigest(portMarks(drawn))).toBe(ART_MARKS.liana.defaultDark);
   });
 });
 
 describe("lianaMark", () => {
   it.each(
-    MODES.flatMap((mode) => MARKS.map((mark) => [mode, ...mark] as const)),
+    MODES.flatMap((mode) =>
+      MARKS.map((mark, index) => [mode, ...mark, index] as const),
+    ),
   )(
-    "draws her mark in the %s mode at (%d, %d), %d to each side, making the %s face, as the design does",
-    async (mode, cx, cy, half, face) => {
+    "draws her mark in the %s mode at (%d, %d), %d to each side, making the %s face, matching her pinned marks",
+    (mode, cx, cy, half, face, index) => {
       const drawn = lianaMark(mode, cx, cy, half, face);
 
-      expect(portMarks(drawn)).toEqual(
-        await designMarks(
-          LIANA,
-          "lianaMark",
-          await paletteForDesign(mode),
-          cx,
-          cy,
-          half,
-          face,
-        ),
+      expect(canonicalDigest(portMarks(drawn))).toBe(
+        ART_MARKS.liana.marks[mode][index],
       );
     },
   );
 
   it.each(FACES)(
-    "draws her mark making the %s face as the design does",
-    async (face) => {
+    "draws her mark making the %s face matching her pinned marks",
+    (face) => {
       const drawn = lianaMark("dark", 0, 0, 128, face);
 
-      expect(portMarks(drawn)).toEqual(
-        await designMarks(
-          LIANA,
-          "lianaMark",
-          await paletteForDesign("dark"),
-          0,
-          0,
-          128,
-          face,
-        ),
+      expect(canonicalDigest(portMarks(drawn))).toBe(
+        ART_MARKS.liana.markFaces[face],
       );
     },
   );
 
-  it.each(MODES.flatMap((mode) => POSES.map((pose) => [mode, pose] as const)))(
-    "draws her mark in the %s mode posed %j as the design does",
-    async (mode, pose) => {
+  it.each(
+    MODES.flatMap((mode) =>
+      POSES.map((pose, index) => [mode, pose, index] as const),
+    ),
+  )(
+    "draws her mark in the %s mode posed %j matching her pinned marks",
+    (mode, pose, index) => {
       const face = pose.face ?? "rest";
 
       const drawn = lianaMark(mode, 0, 0, 128, face, pose);
 
-      expect(portMarks(drawn)).toEqual(
-        await designMarks(
-          LIANA,
-          "lianaMark",
-          await paletteForDesign(mode),
-          0,
-          0,
-          128,
-          face,
-          pose,
-        ),
+      expect(canonicalDigest(portMarks(drawn))).toBe(
+        ART_MARKS.liana.markPoses[mode][index],
       );
     },
   );
 
-  it("draws her mark at rest given no face", async () => {
+  it("draws her mark at rest given no face matching her pinned marks", () => {
     const drawn = lianaMark("light", 10, 20, 64);
 
-    expect(portMarks(drawn)).toEqual(
-      await designMarks(
-        LIANA,
-        "lianaMark",
-        await paletteForDesign("light"),
-        10,
-        20,
-        64,
-      ),
+    expect(canonicalDigest(portMarks(drawn))).toBe(
+      ART_MARKS.liana.markDefaultLight,
     );
   });
 });
 
 describe("LIANA_PICTURES", () => {
   it.each(MODES)(
-    "shows her whole at rest in the %s mode in the box the design's file of her shows",
+    "shows her whole at rest in the %s mode in her pinned whole view",
     (mode) => {
       const picture = LIANA_PICTURES[mode].whole;
 
-      expect(picture).toEqual(
-        pictureOf(designView("art/svg/liana.svg"), liana(mode)),
-      );
+      expect(picture).toEqual(pictureOf(LIANA_WHOLE_VIEW, liana(mode)));
     },
   );
 
   it.each(MODES)(
-    "shows her mark at rest in the %s mode filling the box the design's file of it shows",
+    "shows her mark at rest in the %s mode filling her pinned mark view",
     (mode) => {
-      const view = designView("art/svg/liana-mark.svg");
-      const [x, y, half] = view;
+      const [x, y, half] = LIANA_MARK_VIEW;
 
       const picture = LIANA_PICTURES[mode].mark;
 
-      expect(picture).toEqual(pictureOf(view, lianaMark(mode, x, y, half)));
+      expect(picture).toEqual(
+        pictureOf(LIANA_MARK_VIEW, lianaMark(mode, x, y, half)),
+      );
     },
   );
 
   it.each(MODES)(
     "shows her mark glad in the %s mode in the box of her mark at rest, as the house card greets with",
     (mode) => {
-      const view = designView("art/svg/liana-mark.svg");
-      const [x, y, half] = view;
+      const [x, y, half] = LIANA_MARK_VIEW;
 
       const picture = LIANA_PICTURES[mode].glad;
 
       expect(picture).toEqual(
-        pictureOf(view, lianaMark(mode, x, y, half, "happy")),
+        pictureOf(LIANA_MARK_VIEW, lianaMark(mode, x, y, half, "happy")),
       );
     },
   );
@@ -204,33 +178,26 @@ describe("lianaWelcoming", () => {
     ["left", { gaze: { dx: -7, dy: 4 } }],
     ["right", { gaze: { dx: 7, dy: 4 } }],
   ] as const)(
-    "shows her whole at her welcome with the %s face, as the design draws her posed %j, in the box of her whole",
+    "shows her whole at her welcome with the %s face, posed %j, in the box of her whole",
     (face, pose: LianaPose) => {
       const picture = lianaWelcoming("dark", face);
 
-      expect(picture).toEqual(
-        pictureOf(designView("art/svg/liana.svg"), liana("dark", pose)),
-      );
+      expect(picture).toEqual(pictureOf(LIANA_WHOLE_VIEW, liana("dark", pose)));
     },
   );
 
   it.each(
     MODES.flatMap((mode) => [
-      [mode, { gaze: { dx: -7, dy: 4 } }] as const,
-      [mode, { gaze: { dx: 7, dy: 4 } }] as const,
+      [mode, { gaze: { dx: -7, dy: 4 } }, 0] as const,
+      [mode, { gaze: { dx: 7, dy: 4 } }, 1] as const,
     ]),
   )(
-    "draws her in the %s mode looking at a choice, posed %j, as the design does",
-    async (mode, pose) => {
+    "draws her in the %s mode looking at a choice, posed %j, matching her pinned marks",
+    (mode, pose, index) => {
       const drawn = liana(mode, pose);
 
-      expect(portMarks(drawn)).toEqual(
-        await designMarks(
-          LIANA,
-          "lianaSvg",
-          await paletteForDesign(mode),
-          pose,
-        ),
+      expect(canonicalDigest(portMarks(drawn))).toBe(
+        ART_MARKS.liana.welcome[mode][index],
       );
     },
   );
