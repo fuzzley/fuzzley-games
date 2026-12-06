@@ -33,12 +33,15 @@ export class CanonicalLink {
 
   /**
    * Leaves the page without a canonical link, for a page search engines
-   * shouldn't index, and returns a function that puts it back.
+   * shouldn't index, and returns an idempotent function that puts it back.
    */
   withhold(): () => void {
     this.withholders++;
     this.update();
+    let released = false;
     return () => {
+      if (released) return;
+      released = true;
       this.withholders--;
       this.update();
     };

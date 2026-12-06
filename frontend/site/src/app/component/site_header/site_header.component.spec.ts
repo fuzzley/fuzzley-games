@@ -45,6 +45,7 @@ describe("SiteHeaderComponent", () => {
         provideRouter([
           { path: "", component: PageComponent },
           { path: "category/:id", component: PageComponent },
+          { path: "games/:slug", component: PageComponent },
         ]),
         provideLocationMocks(),
         provideTestCatalog(),
@@ -114,6 +115,18 @@ describe("SiteHeaderComponent", () => {
 
     expect(path()).toBe("/");
   });
+
+  it.each(["/category/solitaire", "/games/klondike"])(
+    "stays on %s on Escape when the search box is empty",
+    async (route) => {
+      const user = await renderAt(route);
+      await user.click(searchBox());
+
+      await user.keyboard("{Escape}");
+
+      expect(path()).toBe(route);
+    },
+  );
 
   it("links each category", async () => {
     await renderAt("/");

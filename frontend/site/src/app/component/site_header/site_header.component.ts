@@ -67,4 +67,10 @@ export class SiteHeaderComponent {
       replaceUrl: this.onHome(),
     });
   }
+
+  /** Clears the search when the box holds one, leaving other pages alone. */
+  protected clearSearch(): void {
+    if (!this.query()) return;
+    this.search("");
+  }
 }

@@ -85,4 +85,26 @@ describe("CanonicalLink", () => {
 
     expect(canonical()).toBeUndefined();
   });
+
+  it("ignores extra calls to the restore function without releasing other withholders", async () => {
+    const { canonicalLink } = await open("/games/klondike");
+    const restoreFirst = canonicalLink.withhold();
+    canonicalLink.withhold();
+
+    restoreFirst();
+    restoreFirst();
+
+    expect(canonical()).toBeUndefined();
+  });
+
+  it("keeps withholding after a prior restore function was called twice", async () => {
+    const { canonicalLink } = await open("/games/klondike");
+    const restoreFirst = canonicalLink.withhold();
+    restoreFirst();
+    restoreFirst();
+
+    canonicalLink.withhold();
+
+    expect(canonical()).toBeUndefined();
+  });
 });

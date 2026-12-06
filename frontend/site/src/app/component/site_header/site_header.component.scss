@@ -62,10 +62,10 @@
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
-  height: 44px;
+  height: var(--fz-tap-target);
   padding: 0 0.875rem;
   border: 1px solid var(--fz-field-line);
-  border-radius: 999px;
+  border-radius: var(--fz-radius-pill);
   background: var(--fz-field);
   color: var(--fz-field-text);
 
