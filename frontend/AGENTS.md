@@ -107,16 +107,18 @@ their templates and stylesheets alike.
 - **An icon-only button has one name:** its `title`, which shows as its
   tooltip too, or an `aria-label` where no tooltip is wanted. Never both
   saying the same, which a browser reads as the name and again as the
-  description.
+  description. Lint fails the two written alike or bound alike, and can't
+  tell where one is written and the other bound.
 - **The libraries' pieces first.** Overlays are `<fz-dialog>`, never a
   hand-rolled focus trap, Escape handler or z-index; the question before
   something is lost is `@fz/ui/confirm`'s `ConfirmService.ask()`; buttons
   are `@fz/style`'s `.fz-button`; what changed is said through
   `@fz/ui/announcer`; and icons are `<fz-icon name="…">`, never an inline
-  `<svg>`. An icon is hidden from assistive technology, so the text beside
-  it, or its control's label, says what it means, and a new one goes into
-  `@fz/ui` (the `fuzzley-ui` skill says how). The `fuzzley-ui` skill lists the
-  rest.
+  `<svg>`, which lint fails but in a file the workspace's config names, for
+  a drawing that is no icon. An icon is hidden from assistive technology,
+  so the text beside it, or its control's label, says what it means, and a
+  new one goes into `@fz/ui` (the `fuzzley-ui` skill says how). The
+  `fuzzley-ui` skill lists the rest.
 - **Colors and sizes are `@fz/style`'s tokens, by their own names**
   (`--fz-accent`, `--fz-space-3`, `--fz-radius-md`), read with `var()`.
   Stylelint, with `@fz/style`'s preset, rejects a color written anywhere
@@ -149,5 +151,3 @@ their templates and stylesheets alike.
   Angular renames a component's own `@keyframes`, and the animations using
   them, after the component, so one used by a single component may sit in
   its stylesheet, as the libraries' do.
-- **Comment with `//`.** Sass drops it; a `/* */` comment ships, and inside
-  a nested rule it even leaves an empty rule behind.

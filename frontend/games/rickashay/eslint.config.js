@@ -55,6 +55,12 @@ export default defineConfig(
     },
   },
   templates({ files: ["src/**/*.html"] }),
+  // How to play draws its three diagrams in the page's palette, each a
+  // picture with a name, which no icon is.
+  {
+    files: ["src/app/help/help.component.html"],
+    rules: { "fz-template/no-inline-svg": "off" },
+  },
   // The bar's template leaves the buttons Fast-forward and Skip fill empty,
   // as it does Pause's and Sound's, which the rule can't see. The list
   // replaces templates()' own, so it names Pause and Sound again, for the

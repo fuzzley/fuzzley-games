@@ -45,6 +45,14 @@ export default defineConfig(
   }),
   angular({ files: ["src/ui/**/*.ts"], prefix: "app" }),
   templates({ files: ["src/ui/**/*.html"] }),
+  // The settings draw each deck's preview, the tops of two of its cards,
+  // from the deck's own data, which no icon holds.
+  {
+    files: [
+      "src/ui/app/component/settings_drawer/settings_drawer.component.html",
+    ],
+    rules: { "fz-template/no-inline-svg": "off" },
+  },
   tests({ files: ["test/**/*.ts", "tools/**/*.spec.ts"] }),
   scripts({
     files: ["tools/**/*.mjs", "eslint.config.js", "stylelint.config.js"],

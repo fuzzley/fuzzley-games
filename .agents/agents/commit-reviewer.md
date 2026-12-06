@@ -151,8 +151,7 @@ scripts
   read, and nothing branches on a palette's id.
 - **What changes while the page runs is a custom property;** Sass holds what
   is fixed at build time. `@use`, never `@import`. Breakpoints by name.
-  `@keyframes` several components use are declared once, globally. `//`
-  comments.
+  `@keyframes` several components use are declared once, globally.
 
 ## The report
 
@@ -165,4 +164,4 @@ read and found fine.
 - **If nothing matters, say so plainly** rather than reaching for nits.
 - **Keep it under 900 words.**
 
-<!-- rules: 5cad4305288f -->
+<!-- rules: a7bf1b506f05 -->

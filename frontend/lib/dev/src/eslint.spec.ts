@@ -354,6 +354,99 @@ describe("templates", () => {
 
     expect(problems["src/thing.html"]).toEqual([]);
   });
+
+  it("refuses an inline svg, where an icon is <fz-icon>", async () => {
+    const problems = await lint({
+      "src/thing.html":
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0" /></svg>\n',
+    });
+
+    expect(problems["src/thing.html"]).toEqual(["fz-template/no-inline-svg"]);
+  });
+
+  it("takes an icon by its name", async () => {
+    const problems = await lint({
+      "src/thing.html": '<fz-icon name="close" />\n',
+    });
+
+    expect(problems["src/thing.html"]).toEqual([]);
+  });
+
+  it("lets a workspace draw a picture in the file it names", async () => {
+    const problems = await lint(
+      {
+        "src/thing.html":
+          '<svg viewBox="0 0 300 200" role="img" aria-label="A wall."></svg>\n',
+      },
+      [
+        {
+          files: ["src/thing.html"],
+          rules: { "fz-template/no-inline-svg": "off" },
+        },
+      ],
+    );
+
+    expect(problems["src/thing.html"]).toEqual([]);
+  });
+
+  it("refuses a title that says what the aria-label says", async () => {
+    const problems = await lint({
+      "src/thing.html":
+        '<button type="button" title="Close" aria-label=" close ">x</button>\n',
+    });
+
+    expect(problems["src/thing.html"]).toEqual([
+      "fz-template/no-repeated-name",
+    ]);
+  });
+
+  it("refuses a title bound to what the aria-label is bound to", async () => {
+    const problems = await lint({
+      "src/thing.html":
+        '<button type="button" title="{{ name }}" [attr.aria-label]="name">x</button>\n',
+    });
+
+    expect(problems["src/thing.html"]).toEqual([
+      "fz-template/no-repeated-name",
+    ]);
+  });
+
+  it("refuses the two bound alike, however one is wrapped", async () => {
+    const problems = await lint({
+      "src/thing.html": [
+        "<button",
+        '  type="button"',
+        "  [title]=\"open ? 'Close' : 'Open'\"",
+        '  [attr.aria-label]="',
+        "    open",
+        "      ? 'Close'",
+        "      : 'Open'",
+        '  "',
+        ">",
+        "  x",
+        "</button>",
+        "",
+      ].join("\n"),
+    });
+
+    expect(problems["src/thing.html"]).toEqual([
+      "fz-template/no-repeated-name",
+    ]);
+  });
+
+  it("takes a title beside an aria-label that says something else", async () => {
+    const problems = await lint({
+      "src/thing.html": [
+        '<button type="button" title="Close the menu" aria-label="Close">x</button>',
+        '<button type="button" title="name" [attr.aria-label]="name">x</button>',
+        '<button type="button" [title]="name" [attr.aria-label]="label">x</button>',
+        '<button type="button" title="Close">x</button>',
+        "",
+      ].join("\n"),
+    });
+
+    expect(problems["src/thing.html"]).toEqual([]);
+  });
 });
 
 describe("scripts", () => {

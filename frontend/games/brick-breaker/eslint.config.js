@@ -33,6 +33,15 @@ export default defineConfig(
   }),
   angular({ files: ["src/**/*.ts"], prefix: "app" }),
   templates({ files: ["src/**/*.html"] }),
+  // The panels draw the bricks to come and an effect's ring from the game's
+  // state, which no icon holds.
+  {
+    files: [
+      "src/app/panels/bench.component.html",
+      "src/app/panels/in_play.component.html",
+    ],
+    rules: { "fz-template/no-inline-svg": "off" },
+  },
   tests({
     files: [
       "src/**/*.spec.ts",

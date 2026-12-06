@@ -27,4 +27,14 @@ describe("the stylelint preset", () => {
       "at-rule-disallowed-list",
     );
   });
+
+  it("rejects a comment that ships", async () => {
+    expect(await broken("/* The bar. */\na {\n  top: 0;\n}\n")).toEqual([
+      "scss/comment-no-loud",
+    ]);
+  });
+
+  it("accepts a comment Sass drops", async () => {
+    expect(await broken("// The bar.\na {\n  top: 0;\n}\n")).toEqual([]);
+  });
 });

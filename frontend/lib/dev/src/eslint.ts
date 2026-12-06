@@ -5,6 +5,7 @@ import angularEslint from "angular-eslint";
 import { type Config, defineConfig } from "eslint/config";
 import jsdoc from "eslint-plugin-jsdoc";
 import tseslint from "typescript-eslint";
+import { templateRules } from "./template_rules.ts";
 
 /** The files a block of rules applies to, as globs from the workspace's folder. */
 export interface Files {
@@ -230,7 +231,8 @@ export function angular({ files, prefix }: AngularFiles): Config[] {
 /**
  * Returns the rules for a workspace's Angular templates, accessibility's
  * among them, which catch a visible state with no announced state to match
- * it.
+ * it, and two of this library's own: an icon is `<fz-icon>`, and an
+ * element's `title` doesn't repeat its `aria-label`.
  */
 export function templates({ files }: Files): Config[] {
   return defineConfig({
@@ -239,7 +241,10 @@ export function templates({ files }: Files): Config[] {
       angularEslint.configs.templateRecommended,
       angularEslint.configs.templateAccessibility,
     ],
+    plugins: { "fz-template": templateRules },
     rules: {
+      "fz-template/no-inline-svg": "error",
+      "fz-template/no-repeated-name": "error",
       "@angular-eslint/template/button-has-type": "error",
       // @fz/game-ui's Pause and Sound fill the button they are on with its
       // icon and its name, which the rule can't see from the app's template.

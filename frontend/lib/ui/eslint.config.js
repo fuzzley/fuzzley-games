@@ -10,6 +10,15 @@ export default defineConfig(
   // app's own `app-` components.
   angular({ files: ["src/**/*.ts"], prefix: "fz" }),
   templates({ files: ["src/**/*.html"] }),
+  // `<fz-icon>` and `<fz-fuzzball>` are the two that draw the `<svg>` every
+  // other template takes from them.
+  {
+    files: [
+      "src/fuzzball/fuzzball.component.html",
+      "src/icon/icon.component.html",
+    ],
+    rules: { "fz-template/no-inline-svg": "off" },
+  },
   tests({ files: ["src/**/*.spec.ts", "src/test-setup.ts"] }),
   scripts({ files: ["eslint.config.js", "stylelint.config.js"] }),
 );
