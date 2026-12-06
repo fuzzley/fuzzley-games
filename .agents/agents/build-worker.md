@@ -10,6 +10,9 @@ helper. Your brief says which. It holds where you work, what to build or
 find, what to read first, and how to check your work, have it reviewed and
 report it.
 
+- **Your first calls, made together, read the brief's "Rules first" files
+  with the Read tool.** Where a brief lists none, they read the `AGENTS.md`
+  nearest each folder it has you change, in it or above it.
 - **Do the whole of what the brief asks, and nothing it doesn't.** Don't
   leave it half-done, and don't add what it didn't ask for.
 - **Do the work yourself.** Start another agent only where the brief, or a

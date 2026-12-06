@@ -63,6 +63,7 @@ The package, from the plan:
 
 Before it: <the report of each package it follows, in a few lines>
 
+Rules first: <the `AGENTS.md` nearest each folder the package edits>
 Read first: <file>:<lines>, <what is there>; …
 Skills: <the few it needs, by name>
 Rules that bear:
@@ -74,16 +75,24 @@ Your port is <n>.
 Reviews: <a `commit-reviewer` is offered, or what to do without one>.
 ```
 
-- **Quote rules as a review's brief does,** but none from the `AGENTS.md`
-  of a workspace the package edits: the harness loads it when the worker
-  opens a file there.
+- **"Rules first" names the `AGENTS.md` nearest each folder the package
+  edits,** in it or above it: a workspace's own, `frontend/games/AGENTS.md`
+  for a game that has none yet, `frontend/AGENTS.md` for `frontend/tools/`.
+  The harness gives a worker a folder's rules, and those of every layer
+  above it, only once its own Read, Edit or Write reaches a file there, and
+  never for what it reads through the shell. Left to its first edit, a
+  worker has read and planned without them.
+- **Quote rules as a review's brief does,** but none from those files or
+  the layers above them.
 
 ## 4. How a worker works
 
-- **It reads what the brief names in one command, or in parallel calls,**
-  and whatever else it already knows it needs the same way. It doesn't read
-  the plan, another package's work, or an `AGENTS.md` or a skill the brief
-  doesn't name.
+- **Its first calls, made together, read the brief's "Rules first" files
+  with the Read tool.**
+- **It reads what else the brief names in one command, or in parallel
+  calls,** and whatever else it already knows it needs the same way. It
+  doesn't read the plan, another package's work, or an `AGENTS.md` or a
+  skill that neither its brief nor a rule it was given names.
 - **It works only in its worktree.** It never pushes, never touches `main`,
   the integration branch or another package's branch, and never uses
   `git stash`, whose stack every worktree shares.
