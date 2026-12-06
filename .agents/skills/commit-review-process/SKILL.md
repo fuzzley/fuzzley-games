@@ -79,7 +79,8 @@ quoted>
   - the `AGENTS.md` of each workspace the change touches;
   - `frontend/games/AGENTS.md`, for a game;
   - `frontend/AGENTS.md`'s Workspaces and Checking sections, for a change in
-    any workspace: the definition condenses only its Angular and Sass;
+    any workspace: of those the definition holds only that imports go one
+    way, beside its Angular and Sass;
   - the sections of `.agents/AGENTS.md` that the definition doesn't
     condense, such as Content Security Policy and Agent Configuration, for a
     change outside every workspace;

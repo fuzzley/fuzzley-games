@@ -113,9 +113,8 @@ Security Policy from `nginx/content-security-policy.conf`.
   or `name()` that no longer exists. It can't tell a name that moved, that
   a comment still mentions or that now does something else, so the search
   is still the author's.
-- **`.agents/agents/commit-reviewer.md` changes in the same commit as the
-  rules it condenses:** this file's for code, doc comments and specs, and
-  `frontend/AGENTS.md`'s for Angular and Sass.
+- **`.agents/agents/commit-reviewer.md` changes in the same commit as a
+  rule it condenses,** which `yarn lint` holds it to.
 - **Don't hand-edit a vendored skill, or copy one in.** `angular-developer`
   is hash-locked in `skills-lock.json`. Phaser's own skills are read where
   its package ships them, as `phaser-core` says.

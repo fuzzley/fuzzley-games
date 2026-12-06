@@ -164,3 +164,5 @@ read and found fine.
   code before you report it, and say where you could not.
 - **If nothing matters, say so plainly** rather than reaching for nits.
 - **Keep it under 900 words.**
+
+<!-- rules: 5cad4305288f -->

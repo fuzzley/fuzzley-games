@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Checks that the skills, the repository's under `.agents/skills` and each
-// workspace's under its own, the agent definitions under `.agents/agents`
-// and every `AGENTS.md` still describe the code as it is: every relative
-// markdown link resolves, every backticked path exists, every backticked
-// `@fz/…` entry is one its library has, and every backticked `name()` is a
-// name the code holds. It holds each `AGENTS.md` to its budget of bytes and
-// requires a sibling `CLAUDE.md` importing it (outside `.agents/AGENTS.md`),
-// holds each skill's description to its cap of characters, and requires each
+// workspace's under its own, the agent definitions under `.agents/agents` and
+// every `AGENTS.md` still describe the code as it is: every relative markdown
+// link resolves, every backticked path exists, every backticked `@fz/…` entry
+// is one its library has, and every backticked `name()` is a name the code
+// holds. It holds each `AGENTS.md` to its budget of bytes and requires a
+// sibling `CLAUDE.md` importing it (outside `.agents/AGENTS.md`), holds each
+// skill's description to its cap of characters and the commit reviewer's
+// definition to the stamp of the rules it condenses, and requires each
 // workspace skill to start with its workspace's folder name
 // (`<workspace>-`). Outside CI, it also warns about a skill or a definition
 // Claude Code can't load, whose link in the `.claude/skills` beside it, or in
@@ -15,6 +16,7 @@
 // Usage: node .agents/check-skill-references.mjs
 
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -78,6 +80,39 @@ const NAME_CALLED = /^(?:[A-Za-z_$][\w$]*\.)*([A-Za-z_$][\w$]*)\(\)$/;
 // A backticked token that names a library, or an entry of one, such as
 // `@fz/ui/dialog`.
 const LIBRARY_ENTRY = /^@fz\/([a-z-]+)(?:\/([\w./-]+))?$/;
+
+/**
+ * @typedef {object} Condensed Rules that an agent definition condenses.
+ * @property {string} file The `AGENTS.md` that holds them.
+ * @property {string} heading Their section's heading.
+ * @property {readonly string[]} [bullets] The words that open each bullet
+ *   condensed, where that isn't the whole section.
+ */
+
+// The agent definition that condenses rules of the `AGENTS.md` files, since
+// its agent is given none of them, and the rules it condenses. Its last line
+// is a stamp of those rules as it last read them.
+const CONDENSER = ".agents/agents/commit-reviewer.md";
+/** @type {readonly Condensed[]} */
+const CONDENSED = [
+  { file: ".agents/AGENTS.md", heading: "Coding Best Practices" },
+  { file: ".agents/AGENTS.md", heading: "Writing Documentation" },
+  { file: ".agents/AGENTS.md", heading: "Writing Unit Tests" },
+  {
+    file: ".agents/AGENTS.md",
+    heading: "Agent Configuration",
+    bullets: [
+      "A rule is written once",
+      "A skill, an agent definition and an `AGENTS.md` describe code",
+    ],
+  },
+  {
+    file: "frontend/AGENTS.md",
+    heading: "Workspaces",
+    bullets: ["Imports go one way"],
+  },
+  { file: "frontend/AGENTS.md", heading: "Angular and Sass" },
+];
 
 // Folders the search for `AGENTS.md` files never enters: installed packages,
 // and what builds and tests write. Hidden folders are skipped too, but for
@@ -428,6 +463,96 @@ function checkEntries(file, text, problems) {
 }
 
 /**
+ * Returns a section of a Markdown file, from its `## ` heading to the next
+ * one, or undefined where the file has no such heading.
+ *
+ * @param {string} text The file's contents.
+ * @param {string} heading
+ * @returns {string | undefined}
+ */
+function sectionOf(text, heading) {
+  const lines = text.split("\n");
+  const start = lines.indexOf(`## ${heading}`);
+  if (start < 0) return undefined;
+  const length = lines.slice(start + 1).findIndex((line) => /^## /.test(line));
+  return lines
+    .slice(start, length < 0 ? undefined : start + 1 + length)
+    .join("\n");
+}
+
+/**
+ * Returns the bullet of a section that opens with the words given, down to
+ * the next bullet, or undefined where the section has none.
+ *
+ * @param {string} section
+ * @param {string} opening The bullet's first words, inside its `**`.
+ * @returns {string | undefined}
+ */
+function bulletOf(section, opening) {
+  const lines = section.split("\n");
+  const start = lines.findIndex((line) => line.startsWith(`- **${opening}`));
+  if (start < 0) return undefined;
+  // A blank line may part a bullet's paragraphs, each of them indented.
+  const length = lines
+    .slice(start + 1)
+    .findIndex((line) => line !== "" && !line.startsWith("  "));
+  return lines
+    .slice(start, length < 0 ? undefined : start + 1 + length)
+    .join("\n");
+}
+
+/**
+ * Adds a problem where the rules the commit reviewer's definition condenses
+ * are no longer the ones its stamp was taken from, one of them is gone, or
+ * the definition doesn't end with a stamp.
+ *
+ * The stamp is a hash of the rules' words, so a paragraph wrapped another
+ * way keeps it.
+ *
+ * @param {string[]} problems
+ */
+function checkCondensed(problems) {
+  const hash = createHash("sha256");
+  for (const { file, heading, bullets } of CONDENSED) {
+    const text = fs.readFileSync(path.join(REPO_ROOT, file), "utf8");
+    const section = sectionOf(text, heading);
+    const rules =
+      section === undefined
+        ? [undefined]
+        : (bullets?.map((opening) => bulletOf(section, opening)) ?? [section]);
+    for (const [index, rule] of rules.entries()) {
+      if (rule === undefined) {
+        const lost = section === undefined ? "" : `"${bullets?.[index]}" of `;
+        problems.push(
+          `${CONDENSER}: condenses ${lost}"${heading}", which ${file} no longer has`,
+        );
+        return;
+      }
+      hash.update(`${rule.replace(/\s+/g, " ").trim()}\n`);
+    }
+  }
+  const stamp = `<!-- rules: ${hash.digest("hex").slice(0, 12)} -->`;
+  const definition = fs.readFileSync(path.join(REPO_ROOT, CONDENSER), "utf8");
+  const held = definition.match(/<!-- rules: [0-9a-f]{12} -->/g)?.at(-1);
+  if (held === undefined) {
+    problems.push(`${CONDENSER}: has no stamp. End it with ${stamp}`);
+    return;
+  }
+  if (!definition.trimEnd().endsWith(held)) {
+    problems.push(`${CONDENSER}: its stamp is not its last line`);
+  }
+  if (held !== stamp) {
+    const rules = CONDENSED.map(
+      ({ file, heading, bullets }) =>
+        `${file}, ${heading}${bullets ? ` ("${bullets.join('", "')}")` : ""}`,
+    ).join("; ");
+    problems.push(
+      `${CONDENSER}: a rule it condenses has changed. Read them again (${rules}), bring its own rules in line, then end it with ${stamp}`,
+    );
+  }
+}
+
+/**
  * Returns a path relative to the repository root with `/` separators.
  *
  * @param {string} file
@@ -712,6 +837,9 @@ for (const name of agentDefinitions()) {
   checkEntries(file, text, problems);
 }
 /** @type {string[]} */
+const outdated = [];
+checkCondensed(outdated);
+/** @type {string[]} */
 const oversized = [];
 /** @type {string[]} */
 const claudeProblems = [];
@@ -745,6 +873,15 @@ if (problems.length) {
   for (const problem of problems) console.error(`  ${problem}`);
   console.error(
     "\nA skill, an agent definition or an AGENTS.md that names a path, an entry or a name() which does not exist will be followed anyway.",
+  );
+}
+if (outdated.length) {
+  if (failed) console.error("");
+  failed = true;
+  console.error("Condensed rules check failed:\n");
+  for (const problem of outdated) console.error(`  ${problem}`);
+  console.error(
+    "\nThe commit reviewer is given no AGENTS.md, so a rule its definition doesn't hold is one no review checks.",
   );
 }
 if (oversized.length) {
@@ -797,3 +934,6 @@ console.log(
 );
 console.log("Every workspace skill starts with its workspace's name.");
 console.log("Every skill's description is within its cap.");
+console.log(
+  "The commit reviewer's rules carry the stamp of those they condense.",
+);
