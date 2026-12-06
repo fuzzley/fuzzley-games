@@ -193,19 +193,24 @@ describe("BoardCardComponent", () => {
       ).toBeInTheDocument();
     });
 
-    it("shows the new kind's picture once the scene has drawn it", async () => {
+    it("shows the new kind's picture once the scene has drawn it, in the place held for it", async () => {
       await renderCard(READY);
+      const kind = screen.getByText("New: Tough brick.").closest(".new-kind");
 
-      expect(screen.getByRole("presentation")).toHaveAttribute(
-        "src",
-        pictureOf("tough"),
-      );
+      expect({
+        src: screen.getByRole("presentation").getAttribute("src"),
+        held: kind?.querySelector("span.picture") ?? null,
+      }).toEqual({ src: pictureOf("tough"), held: null });
     });
 
-    it("shows no picture before the scene has drawn", async () => {
+    it("shows no picture before the scene has drawn, but holds its place", async () => {
       await renderCard(READY, null);
+      const kind = screen.getByText("New: Tough brick.").closest(".new-kind");
 
-      expect(screen.queryByRole("presentation")).not.toBeInTheDocument();
+      expect({
+        img: screen.queryByRole("presentation"),
+        held: kind?.firstElementChild?.matches("span.picture"),
+      }).toEqual({ img: null, held: true });
     });
 
     it("says nothing new for a level that brings in no kind", async () => {

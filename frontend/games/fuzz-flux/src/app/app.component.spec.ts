@@ -3,6 +3,7 @@ import { TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { BugReportService } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
+import { LESS_MOTION_ATTRIBUTE } from "@fz/game-ui/motion";
 import { PhaserCanvasComponent } from "@fz/phaser/canvas";
 import {
   installCompressionStreams,
@@ -319,6 +320,20 @@ describe("AppComponent", () => {
       board: board.sound(),
     }).toEqual({ kept: false, board: false });
   });
+
+  it.each([true, false])(
+    "has the page's stylesheets keep to Less motion, set %s",
+    async (on) => {
+      await renderApp();
+
+      TestBed.inject(SettingsService).update({ lessMotion: on });
+      TestBed.tick();
+
+      expect(document.documentElement.hasAttribute(LESS_MOTION_ATTRIBUTE)).toBe(
+        on,
+      );
+    },
+  );
 
   describe("How to play", () => {
     it("is nowhere in the page until it first opens, as it loads only then", async () => {

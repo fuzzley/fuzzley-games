@@ -12,6 +12,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { BugReportDialogComponent } from "@fz/game-ui/bug_report";
+import { followLessMotion } from "@fz/game-ui/motion";
 import { PlayRoomDirective, refocusWhenUncovered } from "@fz/game-ui/play_room";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { KeepKeysDirective } from "@fz/phaser/canvas";
@@ -69,7 +70,8 @@ export const HELP_FAILED_WORDS =
  * announcer says so if the load fails.
  *
  * The board takes the focus as a level begins, as the page loads or after
- * a dialog over it closes, so the keys play at once.
+ * a dialog over it closes, so the keys play at once. The page's stylesheets
+ * keep to Less motion, as the board does (`followLessMotion()`).
  */
 @Component({
   selector: "app-root",
@@ -193,6 +195,7 @@ export class AppComponent {
   });
 
   constructor() {
+    followLessMotion(this.settings.lessMotion);
     refocusWhenUncovered(this.board, this.game.runs);
     this.dropHelpAtKeys();
   }
