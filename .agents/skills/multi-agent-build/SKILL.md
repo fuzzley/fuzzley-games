@@ -1,6 +1,6 @@
 ---
 name: multi-agent-build
-description: How a plan is built here by several agents at once: packages of three to nine commits, four workers at a time in their own worktrees, each landed on an integration branch by a rebase, a check and a fast-forward. Triggers on: multi-agent build, parallel build, orchestrator, integration branch, work package, worker agent, worktree.
+description: How a plan is built here by several agents at once: packages of three to fifteen commits, each one area's work, four workers at a time in their own worktrees, each landed on an integration branch by a rebase, a check and a fast-forward. Triggers on: multi-agent build, parallel build, orchestrator, integration branch, work package, worker agent, worktree.
 ---
 
 # A build by several agents
@@ -13,21 +13,32 @@ description: How a plan is built here by several agents at once: packages of thr
 - **Measure it,** where the `measure` plugin is installed:
   `/measure start <name> --trying <what is on trial>`, and `/measure stop`
   once the last package lands. The start prints the share of the week
-  used. A commit takes about 0.6% of a week, so 60 commits need about 35%
+  used. A commit takes 0.2 to 0.3% of a week, so 60 commits need 12 to 18%
   free. With less, run fewer workers or wait.
 - **Look for `build-worker` and `commit-reviewer`** among the agent types
   offered. Where `commit-reviewer` is missing, ask once and write the
   answer into every brief, as step 2 of `commit-review-process` has it.
   Where `build-worker` is missing, say so once, with the way out that step
   gives, and start `general-purpose` agents in its place.
+- **Read the plan's order before following it.** A package that waits on
+  another takes something from it, which section 8 has the plan name. Where
+  packages stand in single file with no such reason given, ask the user
+  whether they can run side by side before building them one at a time.
 - **Cut the integration branch** from `origin/main`, in its own worktree
   under `.claude/worktrees/`, installed as section 2 says. Only the
   orchestrator moves it.
 
 ## 2. Packages, and how many at once
 
-- **A package is three to nine commits.** Fold one of one or two into its
-  neighbour, and split one that would pass nine.
+- **A package is one area's work, in three to fifteen commits.** Fold one
+  of one or two into its neighbour. Where later work edits what earlier
+  work wrote, or two parts must edit one file, they are one package, not a
+  chain of small ones: every worker reads for about nine minutes before
+  its first edit, and reviews find no more to fix late in a long run than
+  early. Otherwise each part owns its files and only adds to what it
+  shares, and the parts are packages of their own, built side by side once
+  anything new they share has landed. Only a package that would pass
+  fifteen commits is split into a chain.
 - **Each is a fresh `build-worker` agent,** in the background, its
   description opening `[worker pkg=<id>]`, or `[helper]` for one that
   builds nothing, for the plugin. None is kept for a second package: the
@@ -176,6 +187,12 @@ The orchestrator, when a package reports:
 
 ## 8. What a plan still holds
 
-What is that build's alone: its packages, their order and what waits on
-what, who owns and who may add to which files, the ports, its budgets,
+What is that build's alone: its packages, their order, what waits on what
+and why, who owns and who may add to which files, the ports, its budgets,
 practices and risks, a script for mutants, and its finish.
+
+- **Each wait names what it is for:** the contract, the file or the
+  decision the later package takes from the earlier one. Packages that
+  section 2 builds side by side wait only on the early package that
+  lands what they share, such as the shell, the routes or a service's
+  interface.
