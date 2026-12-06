@@ -28,8 +28,16 @@ These rules hold for every game under `frontend/games/`. The frontend's, in
   fences are `@fz/dev/eslint`'s `phaserGameLayers()`, or `gameRules()` for
   a game without Phaser. They hold what a layer imports, not what belongs
   in it. What is the game's own goes in their options, never in a block of
-  its own, and no folder inside a layer is named `view`, `scene`, `app` or
-  `testing`, which the fences match anywhere in a path.
+  its own, and no folder inside a layer is named `view`, `scene` or `app`,
+  which the fences match anywhere in a path.
+- **A `testing` folder inside one of a game's folders, such as
+  `src/rules/levels/testing/`, holds only helpers very specific to this
+  game, which that folder's specs alone use.** A helper that may be shared
+  goes in a shared testing space instead: the game's `src/testing/` when
+  another of its folders may use it, or a library's `testing` entry, which
+  the `fuzzley-ui` skill lists, when another game or a library may. In the
+  Solitaire Collection, whose specs are all under `test/`, every helper
+  stays there too.
 - **Before writing or changing a scene, read the `phaser-core` skill.** It
   has what a scene lets go of as it ends, since the host's one game
   outlives every scene, and how one hears the keys.

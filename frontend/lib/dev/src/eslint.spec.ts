@@ -156,6 +156,25 @@ describe("typescript", () => {
     expect(problems["src/app.ts"]).toContain("no-restricted-imports");
   });
 
+  it.each(["./testing", "./testing/fields", "../rules/levels/testing/fields"])(
+    "keeps a testing folder's helpers, at %s, out of what isn't a test",
+    async (imported) => {
+      const problems = await lint({
+        "src/app/board.ts": `import "${imported}";\n`,
+      });
+
+      expect(problems["src/app/board.ts"]).toEqual(["no-restricted-imports"]);
+    },
+  );
+
+  it("lets code import a folder whose name only starts with testing", async () => {
+    const problems = await lint({
+      "src/app/board.ts": 'import "./testing_grounds/fields";\n',
+    });
+
+    expect(problems["src/app/board.ts"]).toEqual([]);
+  });
+
   it("keeps code off the global Phaser, which only the specs' build of it sets", async () => {
     const problems = await lint({
       "src/phaser.d.ts": PHASER_TYPES,
@@ -233,6 +252,15 @@ describe("tests", () => {
     });
 
     expect(problems["src/app.spec.ts"]).toEqual([]);
+  });
+
+  it("lets a test use a testing folder's helpers", async () => {
+    const problems = await lint({
+      "src/rules/run.spec.ts":
+        'import "./testing/fields";\nimport "../testing/play";\n',
+    });
+
+    expect(problems["src/rules/run.spec.ts"]).toEqual([]);
   });
 
   it("lets a test assert what it knows is there", async () => {
@@ -365,7 +393,6 @@ describe("gameRules", () => {
     "@fz/ui/dialog",
     "@fz/game-ui",
     "../app/play/game.service",
-    "../testing/field_picture",
   ])("keeps the rules off %s", async (imported) => {
     const problems = await lint(
       { "src/rules/field.ts": `import "${imported}";\n` },
@@ -373,6 +400,18 @@ describe("gameRules", () => {
     );
 
     expect(problems["src/rules/field.ts"]).toEqual([FENCE]);
+  });
+
+  it("keeps the rules off the specs' helpers, as typescript() keeps all but the tests", async () => {
+    const problems = await lint(
+      { "src/rules/field.ts": 'import "../testing/field_picture";\n' },
+      gameRules(),
+    );
+
+    expect(problems["src/rules/field.ts"]).toEqual([
+      "no-restricted-imports",
+      FENCE,
+    ]);
   });
 
   it("lets the rules take @fz/core and one another", async () => {
@@ -386,6 +425,18 @@ describe("gameRules", () => {
     );
 
     expect(problems["src/rules/field.ts"]).toEqual([]);
+  });
+
+  it("passes over the helpers in a testing folder among the rules", async () => {
+    const problems = await lint(
+      {
+        "src/rules/levels/testing/fields.ts":
+          'import "@angular/core";\nexport const now = Date.now();\n',
+      },
+      gameRules(),
+    );
+
+    expect(problems["src/rules/levels/testing/fields.ts"]).toEqual([]);
   });
 
   it.each([
@@ -430,7 +481,6 @@ describe("gameRules", () => {
 describe("phaserGameLayers", () => {
   it.each([
     ["src/rules/run.ts", "../view/paint"],
-    ["src/rules/run.ts", "../testing/fields"],
     ["src/rules/run.ts", "@fz/phaser/shapes"],
     ["src/view/paint.ts", "../scene/belt"],
     ["src/scene/belt.ts", "../app/board"],
@@ -448,6 +498,18 @@ describe("phaserGameLayers", () => {
     expect(problems[file]).toEqual([FENCE]);
   });
 
+  it("keeps the rules off the specs' helpers, as typescript() keeps all but the tests", async () => {
+    const problems = await lint(
+      { "src/rules/run.ts": 'import "../testing/fields";\n' },
+      phaserGameLayers(),
+    );
+
+    expect(problems["src/rules/run.ts"]).toEqual([
+      "no-restricted-imports",
+      FENCE,
+    ]);
+  });
+
   it("lets the rules take @fz/core", async () => {
     const problems = await lint(
       { "src/rules/run.ts": 'import "@fz/core/math";\n' },
@@ -455,6 +517,43 @@ describe("phaserGameLayers", () => {
     );
 
     expect(problems["src/rules/run.ts"]).toEqual([]);
+  });
+
+  it("passes over the helpers in a testing folder within each layer", async () => {
+    const helper =
+      'import "phaser";\nimport "@angular/core";\nexport const now = Date.now();\n';
+
+    const problems = await lint(
+      {
+        "src/rules/testing/runs.ts": helper,
+        "src/view/hud/testing/paints.ts": helper,
+        "src/scene/testing/belts.ts": helper,
+        "src/app/testing/boards.ts": helper,
+      },
+      phaserGameLayers(),
+    );
+
+    expect(problems).toEqual({
+      "src/rules/testing/runs.ts": [],
+      "src/view/hud/testing/paints.ts": [],
+      "src/scene/testing/belts.ts": [],
+      "src/app/testing/boards.ts": [],
+    });
+  });
+
+  it("fences a folder whose name only starts with testing as its layer", async () => {
+    const problems = await lint(
+      {
+        "src/rules/testing_grounds/runs.ts":
+          'import "phaser";\nexport const now = Date.now();\n',
+      },
+      phaserGameLayers(),
+    );
+
+    expect(problems["src/rules/testing_grounds/runs.ts"]).toEqual([
+      FENCE,
+      "no-restricted-properties",
+    ]);
   });
 
   it("leaves a layer's specs free to import what the layer may not", async () => {
@@ -871,7 +970,6 @@ describe("phaserGameLayers({ layered })", () => {
     ["src/rules/run.ts", "@fz/brick-wall/rules"],
     ["src/rules/run.ts", "@fz/brick-wall/other/thing"],
     ["src/rules/run.ts", "@fz/brick-wall"],
-    ["src/rules/run.ts", "../testing/fields"],
     ["src/view/paint.ts", "@fz/brick-wall/scene/belt"],
     ["src/view/paint.ts", "@fz/brick-wall/scene/belt/sub"],
     ["src/view/paint.ts", "@fz/brick-wall/app/board"],
@@ -892,6 +990,18 @@ describe("phaserGameLayers({ layered })", () => {
     );
 
     expect(problems[file]).toEqual([FENCE]);
+  });
+
+  it("keeps the rules off the specs' helpers once in their fence, as typescript() keeps all but the tests", async () => {
+    const problems = await lint(
+      { "src/rules/run.ts": importing("../testing/fields") },
+      phaserGameLayers(LAYERED),
+    );
+
+    expect(problems["src/rules/run.ts"]).toEqual([
+      "no-restricted-imports",
+      FENCE,
+    ]);
   });
 
   it("lets the shell take the library's scene by type alone", async () => {

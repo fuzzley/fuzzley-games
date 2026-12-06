@@ -38,7 +38,7 @@ export default defineConfig(
   tests({
     files: [
       "src/**/*.spec.ts",
-      "src/testing/**/*.ts",
+      "src/**/testing/**/*.ts",
       "src/test-setup.ts",
       "tools/**/*.spec.ts",
     ],

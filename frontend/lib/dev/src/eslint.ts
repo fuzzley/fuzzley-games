@@ -111,9 +111,10 @@ const PHASER_GLOBAL = {
  * Returns the rules for a workspace's TypeScript: typescript-eslint's strict
  * and stylistic type-checked rules, with the repository's own on top.
  *
- * It fences off every library's testing entry point, which only the files
- * {@link tests} names may import, and the global `Phaser`, which only the
- * build of Phaser the specs load sets. A workspace's own import fences use
+ * It fences off every library's testing entry point and every `testing`
+ * folder of the workspace's own, which only the files {@link tests} names
+ * may import, and the global `Phaser`, which only the build of Phaser the
+ * specs load sets. A workspace's own import fences use
  * `@typescript-eslint/no-restricted-imports`, so that they add to this one
  * rather than replace it.
  */
@@ -182,6 +183,11 @@ export function typescript({ files, root }: TypeScriptFiles): Config[] {
             {
               group: ["@fz/*/testing", "@fz/*/testing/*"],
               message: "A library's testing helpers are for tests only.",
+            },
+            {
+              // A relative path into a folder named testing, wherever it lies.
+              regex: "^\\.{1,2}/(?:.*/)?testing(?:/|$)",
+              message: "A testing folder's helpers are for tests only.",
             },
           ],
         },
@@ -295,6 +301,14 @@ export function phaser({ files }: Files): Config[] {
 // The folders of a game's rules and its view.
 const RULES = ["src/rules/**/*.ts"];
 const VIEW = ["src/view/**/*.ts"];
+
+// What a layer's blocks pass over: its specs, and the helpers in a testing
+// folder of its own, which only specs import.
+const LAYER_IGNORES = ["**/*.spec.ts", "**/testing/**"];
+
+// What the blocks of the files held as the rules are pass over: their specs
+// alone, so a file held is held wherever it lies, src/testing/ among them.
+const HELD_IGNORES = ["**/*.spec.ts"];
 
 // Phaser itself, anchored, so @fz/phaser's entries aren't taken for it.
 const PHASER = ["/phaser", "/phaser/*"];
@@ -700,14 +714,15 @@ function appFence(layered: readonly string[]): RestrictedImportPattern[] {
   ];
 }
 
-/** Returns the block that fences files, but their specs, off from what they may not import. */
+/** Returns the block that fences files, but those it passes over, off from what they may not import. */
 function fence(
   files: readonly string[],
   patterns: readonly RestrictedImportPattern[],
+  ignores: readonly string[],
 ): Config {
   return {
     files: [...files],
-    ignores: ["**/*.spec.ts"],
+    ignores: [...ignores],
     rules: {
       "@typescript-eslint/no-restricted-imports": ["error", { patterns }],
     },
@@ -715,21 +730,22 @@ function fence(
 }
 
 /**
- * Returns the block that keeps files, but their specs, from reading the
- * clock, a number drawn from no seed, a seed mixed by hand, the page or what
- * is stored or fetched, and, with `exact`, to arithmetic every engine rounds
- * alike.
+ * Returns the block that keeps files, but those it passes over, from reading
+ * the clock, a number drawn from no seed, a seed mixed by hand, the page or
+ * what is stored or fetched, and, with `exact`, to arithmetic every engine
+ * rounds alike.
  *
  * Exact arithmetic's refusals join this block's own, since a later block
  * setting the same rules would replace them.
  */
 function deterministic(
   files: readonly string[],
+  ignores: readonly string[],
   { exact = false }: { readonly exact?: boolean } = {},
 ): Config {
   return {
     files: [...files],
-    ignores: ["**/*.spec.ts"],
+    ignores: [...ignores],
     rules: {
       "no-restricted-properties": ["error", ...NONDETERMINISTIC_PROPERTIES],
       // Phaser's again, since this list replaces typescript()'s.
@@ -819,11 +835,12 @@ function heldTogether({ root, files }: HeldAsRules): RestrictedImportPattern {
 }
 
 /**
- * Returns the fence around a game's rules (`src/rules/`), but their specs:
- * no framework, no library but `@fz/core`, nothing of how the game is drawn,
- * of its shell or of the specs' helpers, and only what they are handed, so no
- * clock or timer, no number drawn from no seed, no seed mixed by hand,
- * nothing of the page and nothing stored or fetched.
+ * Returns the fence around a game's rules (`src/rules/`), but their specs and
+ * the helpers in a `testing` folder among them: no framework, no library but
+ * `@fz/core`, nothing of how the game is drawn, of its shell or of the specs'
+ * helpers, and only what they are handed, so no clock or timer, no number
+ * drawn from no seed, no seed mixed by hand, nothing of the page and nothing
+ * stored or fetched.
  *
  * A game drawn with Phaser takes it within {@link phaserGameLayers}. ESLint
  * takes a rule's options from the last block that sets it for a file, so a
@@ -835,7 +852,7 @@ export function gameRules(): Config[] {
 }
 
 /**
- * Returns the rules' fence, and the block that keeps them and the files held
+ * Returns the rules' fence, and the blocks that keep them and the files held
  * as they are to what they are handed, and to exact arithmetic where asked:
  * {@link gameRules}, and the rules' part of {@link phaserGameLayers}.
  */
@@ -845,8 +862,9 @@ function rulesLayer(
   layered: readonly string[],
 ): Config[] {
   return [
-    fence(RULES, rulesFence(layered)),
-    deterministic([...RULES, ...held], { exact }),
+    fence(RULES, rulesFence(layered), LAYER_IGNORES),
+    deterministic(RULES, LAYER_IGNORES, { exact }),
+    ...(held.length > 0 ? [deterministic(held, HELD_IGNORES, { exact })] : []),
   ];
 }
 
@@ -855,9 +873,11 @@ function rulesLayer(
  * folder under `src/` importing only the layers below it: the rules
  * (`src/rules/`), then the view (`src/view/`), then the scene
  * (`src/scene/`), then the shell (`src/app/`), whose board loads the scene
- * with `import()`. The rules and the view, but their specs, are kept to what
- * they are handed besides: no clock or timer, no number drawn from no seed,
- * no seed mixed by hand, nothing of the page and nothing stored or fetched.
+ * with `import()`. Each passes over its specs, and the helpers in a `testing`
+ * folder within it, which {@link typescript} keeps for the tests alone. The
+ * rules and the view are kept to what they are handed besides: no clock or
+ * timer, no number drawn from no seed, no seed mixed by hand, nothing of the
+ * page and nothing stored or fetched.
  * With `exact`, the rules and what is held as they are keep to arithmetic
  * every engine rounds alike too.
  *
@@ -905,13 +925,17 @@ export function phaserGameLayers({
   }
   const held = heldAsRules?.files ?? [];
   return defineConfig(
-    fence(VIEW, viewFence(viewAllows, layered)),
-    fence(["src/scene/**/*.ts"], sceneFence(layered)),
-    fence(["src/app/**/*.ts"], appFence(layered)),
+    fence(VIEW, viewFence(viewAllows, layered), LAYER_IGNORES),
+    fence(["src/scene/**/*.ts"], sceneFence(layered), LAYER_IGNORES),
+    fence(["src/app/**/*.ts"], appFence(layered), LAYER_IGNORES),
     heldAsRules && held.length > 0
-      ? fence(held, [...rulesFence(layered), heldTogether(heldAsRules)])
+      ? fence(
+          held,
+          [...rulesFence(layered), heldTogether(heldAsRules)],
+          HELD_IGNORES,
+        )
       : [],
-    deterministic(VIEW),
+    deterministic(VIEW, LAYER_IGNORES),
     // After the view's, so a file held as the rules are keeps to exact
     // arithmetic wherever it lies.
     rulesLayer(held, exact, layered),

@@ -16,7 +16,7 @@ export default defineConfig(
   angular({ files: ["src/**/*.ts"], prefix: "app" }),
   templates({ files: ["src/**/*.html"] }),
   tests({
-    files: ["src/**/*.spec.ts", "src/testing/**/*.ts", "src/test-setup.ts"],
+    files: ["src/**/*.spec.ts", "src/**/testing/**/*.ts", "src/test-setup.ts"],
   }),
   scripts({
     files: ["tools/**/*.mjs", "eslint.config.js", "stylelint.config.js"],

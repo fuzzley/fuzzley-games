@@ -3,8 +3,9 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig(
   angularTests({
-    // The specs' helpers and the scripts are measured with no floor, so what
-    // of them goes untested shows.
+    // The specs' helpers in src/testing/ and the scripts are measured with no
+    // floor, so what of them goes untested shows. A helper in a testing
+    // folder within a layer is held to the layer's floor.
     include: ["src/**/*.ts", "tools/**/*.mjs"],
     exclude: ["src/main.ts"],
     thresholds: {

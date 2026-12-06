@@ -3,7 +3,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig(
   angularTests({
-    exclude: ["src/main.ts", "src/testing/**"],
+    exclude: ["src/main.ts", "src/**/testing/**"],
     thresholds: {
       // The rules and the view are held to a floor near 100%, since each is
       // a spec's picture of a field.
