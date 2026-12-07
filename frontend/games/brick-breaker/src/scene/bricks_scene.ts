@@ -18,7 +18,8 @@ import { SpritePlayer } from "@fz/phaser/sound";
 import { type GameObjects, Input, Scene } from "phaser";
 import { cellMiddleX, cellMiddleY } from "../rules/grid";
 import type { Place } from "../rules/levels/levels";
-import { PICTURE_FRAMES, type Pictures, ballFrame } from "../view/art/art";
+import { PICTURE_FRAMES, type Pictures } from "../view/art/art";
+import { ballFrame } from "../view/art/ball_art";
 import { brickColor } from "../view/colors/brick_colors";
 import type { BricksPalette } from "../view/colors/palette";
 import {

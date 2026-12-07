@@ -1,7 +1,7 @@
 import { lerp } from "@fz/core/math";
 import type { GameObjects, Scene } from "phaser";
 import { BOLT_POOL } from "../../rules/paddle/bolts";
-import { FRAMES } from "../../view/art/art";
+import { FRAMES } from "../../view/art/effect_frames";
 import { toCanvasX, toCanvasY } from "../../view/field/field_metrics";
 import { ATLAS } from "../atlas";
 import type { PaintContext, Painter } from "./painter";

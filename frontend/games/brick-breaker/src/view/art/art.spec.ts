@@ -24,18 +24,16 @@ import {
   FIELD_SCALES,
   SMALL_SCALE,
 } from "../../testing/art_frames";
+import { PICTURE_FRAMES, atlasFrames } from "./art";
+import { BALL_EYES_FRAME, ballColor, ballFrame } from "./ball_art";
 import {
   CAPSULE_ART,
   type CapsuleLook,
-  FRAMES,
-  PICTURE_FRAMES,
-  atlasFrames,
-  ballColor,
-  ballFrame,
   capsuleFrame,
   capsuleShape,
   tagFrame,
-} from "./art";
+} from "./capsule_art";
+import { FRAMES } from "./effect_frames";
 import { SYMBOLS } from "./symbols";
 
 /** Returns whether a command draws within its frame, give or take a rounding. */
@@ -421,7 +419,7 @@ describe("a ball's frames", () => {
   });
 
   it("draws the balls' eyes, two of them, in the marks' color", () => {
-    const eyes = frameNamed(ART_FRAMES, FRAMES.eyes);
+    const eyes = frameNamed(ART_FRAMES, BALL_EYES_FRAME);
 
     expect(drawnIn(eyes, "polygon", ART_PALETTE.mark)).toHaveLength(2);
   });

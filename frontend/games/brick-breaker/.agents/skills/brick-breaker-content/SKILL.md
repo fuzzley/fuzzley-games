@@ -167,7 +167,7 @@ What drags an endgame, or holds the ball away from the paddle:
 - **Its symbol in `SYMBOLS`** (`src/view/art/symbols.ts`), drawn in a
   square in shares of it, reaching no further than its edges. The compiler
   asks for it, and for a new tone's shape in `CAPSULE_ART`
-  (`src/view/art/art.ts`).
+  (`src/view/art/capsule_art.ts`).
 
 ## A New Kind of Effect
 

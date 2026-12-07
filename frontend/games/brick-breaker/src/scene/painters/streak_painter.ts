@@ -3,7 +3,7 @@ import { cssHex } from "@fz/phaser/color";
 import { whenSceneEnds } from "@fz/phaser/scene";
 import type { GameObjects, Scene, Types } from "phaser";
 import { OWN_INK } from "../../rules/paddle/balls";
-import { ballColor } from "../../view/art/art";
+import { ballColor } from "../../view/art/ball_art";
 import { STREAK_FRAMES } from "../../view/art/streak_art";
 import { countAlpha, streakRingScale } from "../../view/effects/flourish";
 import {

@@ -1,7 +1,7 @@
 import { lerp } from "@fz/core/math";
 import type { GameObjects, Scene } from "phaser";
 import { FALLING_POOL } from "../../rules/bricks/capsules";
-import { capsuleFrame } from "../../view/art/art";
+import { capsuleFrame } from "../../view/art/capsule_art";
 import { toCanvasX, toCanvasY } from "../../view/field/field_metrics";
 import { ATLAS } from "../atlas";
 import type { PaintContext, Painter } from "./painter";

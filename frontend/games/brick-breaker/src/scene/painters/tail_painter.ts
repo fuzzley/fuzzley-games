@@ -2,7 +2,7 @@ import { lerp } from "@fz/core/math";
 import type { GameObjects, Scene } from "phaser";
 import { type Ball, OWN_INK } from "../../rules/paddle/balls";
 import { MAX_BALLS } from "../../rules/tuning";
-import { ballColor } from "../../view/art/art";
+import { ballColor } from "../../view/art/ball_art";
 import { STREAK_FRAMES } from "../../view/art/streak_art";
 import {
   TAIL_MOST,

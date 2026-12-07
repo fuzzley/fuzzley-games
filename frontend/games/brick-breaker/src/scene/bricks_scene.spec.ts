@@ -54,16 +54,10 @@ import {
   stepTimes,
   throwBall,
 } from "../testing/field_picture";
-import {
-  FRAMES,
-  PICTURE_FRAMES,
-  type Pictures,
-  atlasFrames,
-  ballFrame,
-  ballGrid,
-  capsuleFrame,
-  tagFrame,
-} from "../view/art/art";
+import { PICTURE_FRAMES, type Pictures, atlasFrames } from "../view/art/art";
+import { BALL_EYES_FRAME, ballFrame, ballGrid } from "../view/art/ball_art";
+import { capsuleFrame, tagFrame } from "../view/art/capsule_art";
+import { FRAMES } from "../view/art/effect_frames";
 import { brickFrame, regrowingFrame } from "../view/art/brick_art";
 import { brickColor } from "../view/colors/brick_colors";
 import { PADDLE_FRAMES, hookCount, paddleShape } from "../view/art/paddle_art";
@@ -1899,7 +1893,7 @@ describe("BricksScene", () => {
       const by = ballGrid(metricsAt());
       expect(scene.balls.eyes[0]).toMatchObject({
         visible: true,
-        frame: { name: FRAMES.eyes },
+        frame: { name: BALL_EYES_FRAME },
         x: toCanvasX(metricsAt(), 3) + FUZZBALL_LOOK.across * by,
         y: toCanvasY(metricsAt(), 20),
       });
@@ -2936,7 +2930,7 @@ describe("BricksScene", () => {
         after: [fading?.visible, eyes?.visible],
       }).toEqual({
         body: { visible: true, frame: ballFrame("blast", 0), ...where },
-        eyes: { visible: true, frame: FRAMES.eyes, ...where },
+        eyes: { visible: true, frame: BALL_EYES_FRAME, ...where },
         halfway: [true, true],
         together: true,
         after: [false, false],

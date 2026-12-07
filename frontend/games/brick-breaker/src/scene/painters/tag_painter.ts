@@ -5,7 +5,7 @@ import { lineWidth } from "@fz/phaser/shapes";
 import type { GameObjects, Scene } from "phaser";
 import { EFFECT_KINDS } from "../../rules/bricks/capsules";
 import { type EffectKind, capsule } from "../../rules/catalog/capsules";
-import { tagFrame } from "../../view/art/art";
+import { tagFrame } from "../../view/art/capsule_art";
 import { toCanvasX, toCanvasY } from "../../view/field/field_metrics";
 import {
   TAG_RADIUS,

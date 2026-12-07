@@ -3,7 +3,8 @@ import { FUZZBALL_LOOK } from "@fz/phaser/fuzzball";
 import type { GameObjects, Scene } from "phaser";
 import type { BallKindId } from "../../rules/catalog/balls";
 import { BALL_RADIUS, MAX_BALLS } from "../../rules/tuning";
-import { FRAMES, ballFrame, ballGrid } from "../../view/art/art";
+import { BALL_EYES_FRAME, ballFrame, ballGrid } from "../../view/art/ball_art";
+import { FRAMES } from "../../view/art/effect_frames";
 import { type Squash, squashAt } from "../../view/effects/flourish";
 import { nearestBall } from "../../view/effects/streak";
 import { EMBERS_MS, MEET_MS } from "../../view/effects/timing";
@@ -73,7 +74,7 @@ export class BallPainter implements Painter {
       scene.add.image(0, 0, ATLAS, ballFrame("normal", 0)).setVisible(false),
     );
     this.eyes = this.images.map(() =>
-      scene.add.image(0, 0, ATLAS, FRAMES.eyes).setVisible(false),
+      scene.add.image(0, 0, ATLAS, BALL_EYES_FRAME).setVisible(false),
     );
     this.embersAt = this.images.map(() => ({ x: 0, y: 0, fresh: true }));
     this.squashedAt = this.images.map(() => -Infinity);

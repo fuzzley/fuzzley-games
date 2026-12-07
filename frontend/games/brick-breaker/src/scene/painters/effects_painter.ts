@@ -5,7 +5,8 @@ import { GameObjects, type Scene } from "phaser";
 import { hasTrait } from "../../rules/catalog/bricks";
 import { cellMiddleX, cellMiddleY } from "../../rules/grid";
 import { MAX_BALLS } from "../../rules/tuning";
-import { FRAMES, ballFrame } from "../../view/art/art";
+import { BALL_EYES_FRAME, ballFrame } from "../../view/art/ball_art";
+import { FRAMES } from "../../view/art/effect_frames";
 import { brickFrame } from "../../view/art/brick_art";
 import type { BricksPalette } from "../../view/colors/palette";
 import { openingHeight, shardTint } from "../../view/effects/flourish";
@@ -138,7 +139,7 @@ export class EffectsPainter implements Painter {
     );
     this.fades = new Turns(MAX_BALLS, () => ({
       ...burstOf(scene.add.image(0, 0, ATLAS, ballFrame("normal", 0))),
-      eyes: scene.add.image(0, 0, ATLAS, FRAMES.eyes).setVisible(false),
+      eyes: scene.add.image(0, 0, ATLAS, BALL_EYES_FRAME).setVisible(false),
     }));
     bursts.add([
       this.gates,
