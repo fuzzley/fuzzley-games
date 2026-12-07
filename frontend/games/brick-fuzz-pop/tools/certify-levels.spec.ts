@@ -9,7 +9,7 @@ import {
 import { recordingPrinter } from "@fz/dev/script";
 import { LEVELS, parseLevel } from "../src/rules/levels/levels";
 import { PARS } from "../src/rules/run/stars";
-import { CERTIFY_API } from "../src/testing/certify_api";
+import { CERTIFY_API, checkedSolve } from "../src/testing/certify_api";
 import { certificateOf } from "../src/testing/every_level";
 import {
   type CertifiedShot,
@@ -97,6 +97,20 @@ describe("CERTIFY_API", () => {
     const certified = CERTIFY_API.solve(2, 21);
 
     expect(certified).toStrictEqual(solved);
+  });
+
+  it("throws when the solver returns a line that doesn't hold on replay", () => {
+    expect(() =>
+      checkedSolve(1, 11, () => ({
+        line: [[0, 0]],
+        jumps: 0,
+        search: { aimStep: 4, beam: 1 },
+      })),
+    ).toThrow("The solver's line for level 1 on a field 11 deep doesn't hold.");
+  });
+
+  it("hands back null when the solver finds no line", () => {
+    expect(checkedSolve(1, 11, () => null)).toBeNull();
   });
 
   it("sets a level's par from its line's rounds as par.json keeps it", () => {

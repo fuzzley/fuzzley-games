@@ -1,11 +1,12 @@
+import { PIXEL_RATIOS } from "@fz/brick-wall/testing/art_frames";
 import { boardCanvas } from "@fz/brick-wall/testing/canvases";
 import {
   type Place,
   fieldMetrics,
   fieldShape,
 } from "@fz/brick-wall/view/field_metrics";
+import { billionths } from "@fz/phaser/testing/pure";
 import { MOST_CHARGE } from "../../rules/tuning";
-import { PIXEL_RATIOS, billionths } from "../../testing/art_frames";
 import {
   type GaugeField,
   type GaugePlace,

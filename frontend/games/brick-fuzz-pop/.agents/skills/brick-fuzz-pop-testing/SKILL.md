@@ -132,10 +132,12 @@ What is Brick Fuzz Pop's own:
 ## The View
 
 - **The art's specs read one atlas:** `ART_FRAMES`
-  (`src/testing/art_frames.ts`), drawn in `ART_PALETTE` at `ART_SCALE`,
-  searched with `@fz/phaser/testing/pure`'s `frameNamed()` and `drawnIn()`.
-  `looksOf()` gives every look a kind's brick can take, and the file's
-  other helpers measure and round what a frame draws.
+  (`src/testing/art_frames.ts`), drawn in `ART_PALETTE` at
+  `@fz/brick-wall/testing/art_frames`' `ART_SCALE`, searched with
+  `@fz/phaser/testing/pure`'s `frameNamed()` and `drawnIn()`. `looksOf()`
+  gives every look a kind's brick can take, while scale sweeps and rounded
+  geometry checks come from `@fz/brick-wall/testing/art_frames` and
+  `@fz/phaser/testing/pure`.
 - **A spec of the layout** takes the canvas a board has in a window from
   `boardCanvas()` (`@fz/brick-wall/testing/canvases`).
 - **The field's contrast** is `src/view/colors/contrast.spec.ts`'s for the

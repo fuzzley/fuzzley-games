@@ -1,4 +1,5 @@
 import { RADIUS } from "@fz/brick-wall/rules/field";
+import { ART_SCALE, PIXEL_RATIOS } from "@fz/brick-wall/testing/art_frames";
 import { fuzzballGrid } from "@fz/brick-wall/view/fuzzball_art";
 import {
   FUZZBALL_LOOK,
@@ -14,15 +15,14 @@ import {
   type Point,
   extentOf,
 } from "@fz/phaser/shapes";
-import { drawnIn, frameNamed } from "@fz/phaser/testing/pure";
 import {
-  ART_FRAMES,
-  ART_PALETTE,
-  ART_SCALE,
-  PIXEL_RATIOS,
   billionths,
   distanceToSegment,
-} from "../../testing/art_frames";
+  drawnIn,
+  frameNamed,
+  pointInBillionths,
+} from "@fz/phaser/testing/pure";
+import { ART_FRAMES, ART_PALETTE } from "../../testing/art_frames";
 import { CHARGES, FRAMES, INKS } from "./frames";
 import { furOf, fuzzballFrames } from "./fuzzball_art";
 
@@ -40,11 +40,11 @@ const STEPS = CHARGES.slice(1).map((charge, i) => ({
 
 /** Returns a strand's points to a billionth, so two worked out alike but for a rounding are equal. */
 function strandInBillionths({ from, control, to }: Strand): Strand {
-  const each = ({ x, y }: Point): Point => ({
-    x: billionths(x),
-    y: billionths(y),
-  });
-  return { from: each(from), control: each(control), to: each(to) };
+  return {
+    from: pointInBillionths(from),
+    control: pointInBillionths(control),
+    to: pointInBillionths(to),
+  };
 }
 
 /** Returns how far a strand's tip lies from the body's middle. */

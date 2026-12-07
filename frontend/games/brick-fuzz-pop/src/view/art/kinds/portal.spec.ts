@@ -1,3 +1,8 @@
+import {
+  ART_SCALE,
+  PIXEL_RATIOS,
+  scalesAt,
+} from "@fz/brick-wall/testing/art_frames";
 import { itemAt } from "@fz/core/records";
 import {
   type ArtFrame,
@@ -13,12 +18,7 @@ import {
 } from "@fz/phaser/shapes";
 import { frameNamed } from "@fz/phaser/testing/pure";
 import { PORTAL_BADGES } from "../../../rules/levels/legend";
-import {
-  ART_PALETTE,
-  ART_SCALE,
-  PIXEL_RATIOS,
-  everyScale,
-} from "../../../testing/art_frames";
+import { ART_PALETTE } from "../../../testing/art_frames";
 import type { KindLook } from "../art";
 import { FRAMES, type PortalMark } from "../frames";
 import { EIGHTH } from "../symbols";
@@ -188,7 +188,7 @@ describe.each(PIXEL_RATIOS)(
   "a portal's badges at every unit from 24 CSS pixels to 128 device pixels, %f to a CSS pixel",
   (pixelRatio) => {
     it("tells the dot from the diamond by shape: the dot solid, the diamond hollow, its band a CSS pixel wide or more round a hole a CSS pixel or more between its sides, its points a CSS pixel or more past the dot's edge and within its disc", () => {
-      const breaking = everyScale(pixelRatio)
+      const breaking = scalesAt(pixelRatio)
         .filter((scale) => {
           const dot = portalIn(1, OWN_INKS, scale).commands.at(-1);
           const [disc, band, hole] = portalIn(

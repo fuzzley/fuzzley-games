@@ -1,8 +1,9 @@
+import { ART_SCALE } from "@fz/brick-wall/testing/art_frames";
 import { cellArea } from "@fz/brick-wall/view/art";
 import { mixColors } from "@fz/phaser/color";
 import { circle, stroke } from "@fz/phaser/shapes";
 import { drawnIn, frameNamed } from "@fz/phaser/testing/pure";
-import { ART_PALETTE, ART_SCALE } from "../../../testing/art_frames";
+import { ART_PALETTE } from "../../../testing/art_frames";
 import type { KindLook } from "../art";
 import { FRAMES } from "../frames";
 import { boltMark } from "../symbols";

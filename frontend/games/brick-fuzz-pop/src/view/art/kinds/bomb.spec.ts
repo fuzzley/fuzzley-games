@@ -1,3 +1,4 @@
+import { ART_SCALE } from "@fz/brick-wall/testing/art_frames";
 import { cellArea } from "@fz/brick-wall/view/art";
 import {
   type ArtFrame,
@@ -9,12 +10,8 @@ import {
   star,
   stroke,
 } from "@fz/phaser/shapes";
-import { drawnIn, frameNamed } from "@fz/phaser/testing/pure";
-import {
-  ART_PALETTE,
-  ART_SCALE,
-  billionths,
-} from "../../../testing/art_frames";
+import { billionths, drawnIn, frameNamed } from "@fz/phaser/testing/pure";
+import { ART_PALETTE } from "../../../testing/art_frames";
 import type { KindLook } from "../art";
 import { FRAMES } from "../frames";
 import { BOMB_ART } from "./bomb";

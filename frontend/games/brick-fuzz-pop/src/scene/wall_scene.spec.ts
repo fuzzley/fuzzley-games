@@ -18,6 +18,7 @@ import {
 import { FLASH_ALPHA } from "@fz/brick-wall/scene/effects";
 import { MOST_STRUCK } from "@fz/brick-wall/scene/guide";
 import { WALL_BAKE } from "@fz/brick-wall/scene/wall_painter";
+import { PIXEL_RATIOS } from "@fz/brick-wall/testing/art_frames";
 import { marginInsets } from "@fz/brick-wall/testing/canvases";
 import {
   type PointerAiming,
@@ -69,7 +70,12 @@ import {
   stampsIn,
   watchUploads,
 } from "@fz/phaser/testing";
-import { drawnIn, frameNamed, viewport } from "@fz/phaser/testing/pure";
+import {
+  billionths,
+  drawnIn,
+  frameNamed,
+  viewport,
+} from "@fz/phaser/testing/pure";
 import { Core, GameObjects, Textures } from "phaser";
 import { BRICK_KIND_IDS, brickKind } from "../rules/catalog/bricks";
 import type { FlightEvent } from "../rules/flight/events";
@@ -79,12 +85,7 @@ import type { Crew } from "../rules/round/round";
 import type { Boon } from "../rules/shot";
 import { GUIDE_PAST_TURN, MOST_CHARGE, MOST_FUZZBALLS } from "../rules/tuning";
 import type { Brick, Wall } from "../rules/wall/wall";
-import {
-  ART_PALETTE,
-  PIXEL_RATIOS,
-  billionths,
-  looksOf,
-} from "../testing/art_frames";
+import { ART_PALETTE, looksOf } from "../testing/art_frames";
 import {
   FLIGHT_FIXTURES,
   type FlightFixture,

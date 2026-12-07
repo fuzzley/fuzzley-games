@@ -1,3 +1,4 @@
+import { ART_SCALE } from "@fz/brick-wall/testing/art_frames";
 import { mixColors } from "@fz/phaser/color";
 import {
   type ArtFrame,
@@ -7,7 +8,7 @@ import {
   stroke,
 } from "@fz/phaser/shapes";
 import { frameNamed } from "@fz/phaser/testing/pure";
-import { ART_PALETTE, ART_SCALE } from "../../../testing/art_frames";
+import { ART_PALETTE } from "../../../testing/art_frames";
 import type { KindLook } from "../art";
 import { FRAMES } from "../frames";
 import { EIGHTH } from "../symbols";

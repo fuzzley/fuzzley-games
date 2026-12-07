@@ -1,11 +1,8 @@
+import { areaInBillionths } from "@fz/brick-wall/testing/art_frames";
 import { mixColors } from "@fz/phaser/color";
 import { type ArtFrame, extentOf, outlineRoundRect } from "@fz/phaser/shapes";
 import { drawnIn, frameNamed } from "@fz/phaser/testing/pure";
-import {
-  ART_FRAMES,
-  ART_PALETTE,
-  inBillionths,
-} from "../../../testing/art_frames";
+import { ART_FRAMES, ART_PALETTE } from "../../../testing/art_frames";
 import type { KindLook } from "../art";
 import { atlasFrames } from "../atlas_frames";
 import { FRAMES } from "../frames";
@@ -67,7 +64,7 @@ describe("STEEL_ART", () => {
     });
 
     it("keeps its frame as far in from its cell's left as from its right, 9 pixels", () => {
-      const extent = bevel && inBillionths(extentOf(bevel));
+      const extent = bevel && areaInBillionths(extentOf(bevel));
 
       expect(extent && [extent.x, 72 - extent.x - extent.width]).toEqual([
         9, 9,

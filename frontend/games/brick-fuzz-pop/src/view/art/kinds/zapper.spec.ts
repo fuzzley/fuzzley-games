@@ -1,3 +1,4 @@
+import { ART_SCALE, areaInBillionths } from "@fz/brick-wall/testing/art_frames";
 import { cellArea } from "@fz/brick-wall/view/art";
 import {
   type ArtFrame,
@@ -7,14 +8,8 @@ import {
   extentOf,
   outlineRoundRect,
 } from "@fz/phaser/shapes";
-import { drawnIn, frameNamed } from "@fz/phaser/testing/pure";
-import {
-  ART_FRAMES,
-  ART_PALETTE,
-  ART_SCALE,
-  billionths,
-  inBillionths,
-} from "../../../testing/art_frames";
+import { billionths, drawnIn, frameNamed } from "@fz/phaser/testing/pure";
+import { ART_FRAMES, ART_PALETTE } from "../../../testing/art_frames";
 import type { KindLook } from "../art";
 import { atlasFrames } from "../atlas_frames";
 import { FRAMES } from "../frames";
@@ -134,7 +129,7 @@ describe("zapperArt's tile", () => {
   /** Returns how far in from a cell a zapper's outline lies at each side, left, top, right and bottom. */
   function gapsAt(scale: ArtScale): readonly number[] {
     const [outline] = drawnIn(rowAt(scale), "polygon", ZAPPER.body);
-    const { x, y, width, height } = inBillionths(
+    const { x, y, width, height } = areaInBillionths(
       outline ? extentOf(outline) : { x: NaN, y: NaN, width: NaN, height: NaN },
     );
     const side = cellArea(scale).width;

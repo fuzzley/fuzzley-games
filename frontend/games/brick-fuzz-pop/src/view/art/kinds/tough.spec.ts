@@ -1,21 +1,22 @@
+import {
+  PIXEL_RATIOS,
+  detailedScalesAt,
+  pastRoundRect,
+} from "@fz/brick-wall/testing/art_frames";
 import { cellArea } from "@fz/brick-wall/view/art";
 import type {
   ArtFrame,
-  ArtScale,
   CircleCommand,
   DrawCommand,
   Point,
   PolygonCommand,
 } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
 import {
-  ART_FRAMES,
-  ART_PALETTE,
-  PIXEL_RATIOS,
   billionths,
   distanceToSegment,
-  pastRoundRect,
-} from "../../../testing/art_frames";
+  frameNamed,
+} from "@fz/phaser/testing/pure";
+import { ART_FRAMES, ART_PALETTE } from "../../../testing/art_frames";
 import type { KindLook } from "../art";
 import { atlasFrames } from "../atlas_frames";
 import { tileBody, tileRadius } from "./brick";
@@ -23,15 +24,6 @@ import { TOUGH_ART, cracksFrame, pipsFrame } from "./tough";
 
 /** How far a point may stray past a line and still pass, for a rounding. */
 const SLACK = 1e-9;
-
-/** Returns every scale that draws the cracks at a pixel ratio: each whole unit from 30 CSS pixels to 128 device pixels, the most the atlas is baked at. */
-function detailedScales(pixelRatio: number): readonly ArtScale[] {
-  const least = Math.ceil(30 * pixelRatio);
-  return Array.from({ length: 128 - least + 1 }, (_, i) => ({
-    unit: least + i,
-    pixelRatio,
-  }));
-}
 
 /** Returns a tough brick's look as its art reads it: its tint, and its hits left of those it had whole. */
 function tough(tint: number, hits: number, full: number): KindLook {
@@ -247,7 +239,7 @@ describe("TOUGH_ART's frames", () => {
 describe.each(PIXEL_RATIOS)(
   "TOUGH_ART's cracks at every unit from 30 CSS pixels to 128 device pixels, %f to a CSS pixel",
   (pixelRatio) => {
-    const drawn = detailedScales(pixelRatio).map((scale) => {
+    const drawn = detailedScalesAt(pixelRatio).map((scale) => {
       const frames = atlasFrames(ART_PALETTE, scale);
       return {
         scale,

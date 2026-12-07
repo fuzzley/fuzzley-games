@@ -1,3 +1,8 @@
+import {
+  ART_SCALE,
+  PIXEL_RATIOS,
+  reachPastRoundRect,
+} from "@fz/brick-wall/testing/art_frames";
 import { cellArea } from "@fz/brick-wall/view/art";
 import {
   type ArtFrame,
@@ -6,13 +11,7 @@ import {
   atlasSize,
   extentOf,
 } from "@fz/phaser/shapes";
-import {
-  ART_FRAMES,
-  ART_PALETTE,
-  ART_SCALE,
-  PIXEL_RATIOS,
-  reachPastRoundRect,
-} from "../../testing/art_frames";
+import { ART_FRAMES, ART_PALETTE } from "../../testing/art_frames";
 import { atlasFrames } from "./atlas_frames";
 import {
   CHARGES,

@@ -1,12 +1,8 @@
+import { areaInBillionths } from "@fz/brick-wall/testing/art_frames";
 import { mixColors } from "@fz/phaser/color";
 import { extentOf } from "@fz/phaser/shapes";
-import { drawnIn, frameNamed } from "@fz/phaser/testing/pure";
-import {
-  ART_FRAMES,
-  ART_PALETTE,
-  billionths,
-  inBillionths,
-} from "../../../testing/art_frames";
+import { billionths, drawnIn, frameNamed } from "@fz/phaser/testing/pure";
+import { ART_FRAMES, ART_PALETTE } from "../../../testing/art_frames";
 import type { KindLook } from "../art";
 import { PLAIN_ART, tileBody, tileCommands, tileFrame } from "./brick";
 
@@ -83,7 +79,7 @@ describe("tileCommands", () => {
     expect({
       kind: strip?.kind,
       color: strip?.color,
-      extent: strip && inBillionths(extentOf(strip)),
+      extent: strip && areaInBillionths(extentOf(strip)),
     }).toEqual({
       kind: "polygon",
       color: mixColors(0xffffff, INK, 0.22),
@@ -116,7 +112,7 @@ describe("tileCommands at 31 CSS pixels a unit", () => {
   });
 
   it("lays the strip 3 pixels deep", () => {
-    expect(strip && inBillionths(extentOf(strip)).height).toBe(
+    expect(strip && areaInBillionths(extentOf(strip)).height).toBe(
       billionths(62 * 0.14 + 3),
     );
   });

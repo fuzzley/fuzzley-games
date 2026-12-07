@@ -1,3 +1,8 @@
+import {
+  ART_SCALE,
+  PIXEL_RATIOS,
+  scalesAt,
+} from "@fz/brick-wall/testing/art_frames";
 import { cellArea } from "@fz/brick-wall/view/art";
 import type {
   Area,
@@ -7,15 +12,9 @@ import type {
   PolygonCommand,
   RoundRectCommand,
 } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
+import { billionths, frameNamed } from "@fz/phaser/testing/pure";
 import { brickKind } from "../../../rules/catalog/bricks";
-import {
-  ART_PALETTE,
-  ART_SCALE,
-  PIXEL_RATIOS,
-  billionths,
-  everyScale,
-} from "../../../testing/art_frames";
+import { ART_PALETTE } from "../../../testing/art_frames";
 import type { KindLook } from "../art";
 import { FRAMES, THICK_HITS } from "../frames";
 import { SHELL_ART } from "./shell";
@@ -192,7 +191,7 @@ describe("a shell brick at 31 CSS pixels a unit, 2 to one", () => {
 describe.each(PIXEL_RATIOS)(
   "a shell brick at every unit from 24 CSS pixels to 128 device pixels, %f to one",
   (pixelRatio) => {
-    const looks = everyScale(pixelRatio).map((scale) => {
+    const looks = scalesAt(pixelRatio).map((scale) => {
       const frame = framesAt(scale);
       const body = frame(FRAMES.shellBody);
       return {

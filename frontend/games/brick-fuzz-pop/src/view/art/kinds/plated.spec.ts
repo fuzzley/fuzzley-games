@@ -1,4 +1,12 @@
 import { CEILINGWARD, FLOORWARD, LEFT, RIGHT } from "@fz/brick-wall/rules/grid";
+import {
+  ART_SCALE,
+  PIXEL_RATIOS,
+  areaInBillionths,
+  pastRoundRect,
+  reachPastRoundRect,
+  scalesAt,
+} from "@fz/brick-wall/testing/art_frames";
 import { cellArea } from "@fz/brick-wall/view/art";
 import { inkAt } from "@fz/brick-wall/view/inks";
 import { FIELD_ROLES } from "@fz/brick-wall/view/palette";
@@ -14,19 +22,15 @@ import {
   polygon,
   roundRect,
 } from "@fz/phaser/shapes";
-import { drawnIn, frameNamed } from "@fz/phaser/testing/pure";
-import { THEMES } from "@fz/style/themes";
 import {
-  ART_PALETTE,
-  ART_SCALE,
-  PIXEL_RATIOS,
   billionths,
   distanceToSegment,
-  everyScale,
-  inBillionths,
-  pastRoundRect,
-  reachPastRoundRect,
-} from "../../../testing/art_frames";
+  drawnIn,
+  frameNamed,
+  pointInBillionths,
+} from "@fz/phaser/testing/pure";
+import { THEMES } from "@fz/style/themes";
+import { ART_PALETTE } from "../../../testing/art_frames";
 import { PALETTES } from "../../../testing/roles";
 import { wallPalette } from "../../colors/palette";
 import type { KindLook } from "../art";
@@ -85,11 +89,6 @@ function platesIn(frame: ArtFrame): readonly (readonly DrawCommand[])[] {
     command.kind === "polygon" && command.color === face ? [i] : [],
   );
   return gaps.map((gap, i) => frame.commands.slice(gap, gaps[i + 1]));
-}
-
-/** Returns a point to a billionth of a pixel, as {@link billionths} does a number. */
-function pointInBillionths({ x, y }: Point): Point {
-  return { x: billionths(x), y: billionths(y) };
 }
 
 /** Returns the area a polygon's outline encloses, which takes its points in order round it. */
@@ -281,7 +280,7 @@ describe("a plated brick's plate toward the floor at 31 CSS pixels a unit, 2 to 
     const corners = 2 * (1 - Math.PI / 4) * corner ** 2;
 
     expect({
-      extent: gap && inBillionths(extentOf(gap)),
+      extent: gap && areaInBillionths(extentOf(gap)),
       edge: [gap?.points[0], gap?.points.at(-1)].map(
         (point) => point && pointInBillionths(point),
       ),
@@ -326,7 +325,7 @@ describe.each(PIXEL_RATIOS)(
   "a plated brick's plate toward the floor at every unit from 24 CSS pixels to 128 device pixels, %f to a CSS pixel",
   (pixelRatio) => {
     it("keeps a pixel of its gap over its bar, the two on whole pixels, and stands each tooth's feet in the bar", () => {
-      const breaking = everyScale(pixelRatio)
+      const breaking = scalesAt(pixelRatio)
         .filter((scale) => {
           const { commands } = platedIn("floorward", 1, scale);
           const edge = shapesIn(commands, "polygon", face)[0]?.points[0]?.y;

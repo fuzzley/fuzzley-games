@@ -1,3 +1,10 @@
+import {
+  ART_SCALE,
+  PIXEL_RATIOS,
+  areaInBillionths,
+  pastRoundRect,
+  scalesAt,
+} from "@fz/brick-wall/testing/art_frames";
 import { cellArea } from "@fz/brick-wall/view/art";
 import { TINT, inkAt } from "@fz/brick-wall/view/inks";
 import { FIELD_ROLES } from "@fz/brick-wall/view/palette";
@@ -11,18 +18,10 @@ import {
   type PolygonCommand,
   extentOf,
 } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
+import { billionths, frameNamed } from "@fz/phaser/testing/pure";
 import { THEMES } from "@fz/style/themes";
 import { brickKind } from "../../../rules/catalog/bricks";
-import {
-  ART_PALETTE,
-  ART_SCALE,
-  PIXEL_RATIOS,
-  billionths,
-  everyScale,
-  inBillionths,
-  pastRoundRect,
-} from "../../../testing/art_frames";
+import { ART_PALETTE } from "../../../testing/art_frames";
 import { PALETTES } from "../../../testing/roles";
 import { wallPalette } from "../../colors/palette";
 import type { KindLook } from "../art";
@@ -162,8 +161,8 @@ describe("a moss brick at 31 CSS pixels a unit, 2 to one", () => {
   it("covers its tile's top in its cap's green, from edge to edge, down to the cap's foot", () => {
     const [moss] = shapesIn(cap, "polygon", INKS.face);
 
-    expect(moss && inBillionths(extentOf(moss))).toEqual(
-      inBillionths({
+    expect(moss && areaInBillionths(extentOf(moss))).toEqual(
+      areaInBillionths({
         x: body.x,
         y: body.y,
         width: body.width,
@@ -244,8 +243,8 @@ describe("a moss brick at 31 CSS pixels a unit, 2 to one", () => {
     expect(
       left &&
         right &&
-        inBillionths({ ...right, x: 62 - right.x - right.width }),
-    ).toEqual(left && inBillionths(left));
+        areaInBillionths({ ...right, x: 62 - right.x - right.width }),
+    ).toEqual(left && areaInBillionths(left));
   });
 
   it.each([
@@ -320,7 +319,7 @@ describe("a moss brick at 31 CSS pixels a unit, 2 to one", () => {
 describe.each(PIXEL_RATIOS)(
   "a moss brick at every unit from 24 CSS pixels to 128 device pixels, %f to one",
   (pixelRatio) => {
-    const looks = everyScale(pixelRatio).map((scale) => {
+    const looks = scalesAt(pixelRatio).map((scale) => {
       const frame = framesAt(scale);
       // The tile's face, over its lip, which shows under it.
       const [face] = tileCommands(cellArea(scale), INKS.body).filter(
