@@ -100,7 +100,7 @@ export interface PhaserGameLayers {
 }
 
 // The global only Phaser's CommonJS build sets, which the specs load
-// (`phaserFromCommonJs()` in src/vitest.ts), and its ESM build, which the
+// (`phaserFromCommonJs()` in src/presets/vitest.ts), and its ESM build, which the
 // games ship, doesn't; Phaser's types declare it all the same.
 const PHASER_GLOBAL = {
   name: "Phaser",

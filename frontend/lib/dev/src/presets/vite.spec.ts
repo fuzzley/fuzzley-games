@@ -361,6 +361,6 @@ describe("watchLibraries", () => {
   it("watches the folder that holds the libraries by default", () => {
     const folders = watched(watchLibraries());
 
-    expect(folders).toEqual([path.resolve(import.meta.dirname, "../..")]);
+    expect(folders).toEqual([path.resolve(import.meta.dirname, "../../..")]);
   });
 });

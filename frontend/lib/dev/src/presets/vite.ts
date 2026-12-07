@@ -32,7 +32,7 @@ const UPDATE_EVENT = "angular:component-update";
 const UPDATE_PATH = "/@ng/component";
 
 /** The folder that holds every library, this one among them. */
-const LIBRARIES = path.resolve(fileURLToPath(import.meta.url), "../../..");
+const LIBRARIES = path.resolve(fileURLToPath(import.meta.url), "../../../..");
 
 /**
  * Returns the ID Angular compiles into a component, which the page takes its

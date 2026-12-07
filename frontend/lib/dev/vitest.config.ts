@@ -1,5 +1,5 @@
 import { defineConfig } from "vitest/config";
-import { nodeTests } from "./src/vitest.ts";
+import { nodeTests } from "./src/presets/vitest.ts";
 
 export default defineConfig(
   nodeTests({

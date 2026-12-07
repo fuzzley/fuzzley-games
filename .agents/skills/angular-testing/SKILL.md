@@ -15,7 +15,7 @@ are relative to the repository's root.
 ## Setup
 
 - **A workspace's `vitest.config.ts` is `@fz/dev/vitest`'s
-  `angularTests()`,** given its floors (`frontend/lib/dev/src/vitest.ts`).
+  `angularTests()`,** given its floors (`frontend/lib/dev/src/presets/vitest.ts`).
   Every `*.spec.ts` under `src/` runs in jsdom, after the workspace's
   `src/test-setup.ts`, which starts the TestBed, loads jest-dom's matchers
   and stands in for what jsdom lacks. The site builds its projects from the

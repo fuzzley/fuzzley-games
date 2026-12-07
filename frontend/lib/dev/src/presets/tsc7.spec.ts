@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { runTsc7, tsc7Script } from "./tsc7.ts";
 
 /** The `tsc7` binary, as a workspace's `typecheck` runs it. */
-const BINARY = fileURLToPath(new URL("../bin/tsc7.mjs", import.meta.url));
+const BINARY = fileURLToPath(new URL("../../bin/tsc7.mjs", import.meta.url));
 
 /** A folder made for a spec, removed after it. */
 let folder: string;
