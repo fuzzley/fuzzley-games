@@ -1,3 +1,4 @@
+import { MessageChannel } from "node:worker_threads";
 import { waitedWords, waitingWords } from "@fz/dev/queue";
 import { recordingPrinter } from "@fz/dev/script";
 import { REPORT_API } from "../src/testing/report_api";
@@ -7,17 +8,20 @@ import {
   type LevelFigures,
   type ReportApi,
   type ReportDeal,
-  type ReportIo,
   type ReportLevel,
   LEVEL_DEALS,
   REPORT_DEALS,
   UNCLEARED,
   figuresOf,
+  playedLevel,
+} from "./report_levels_figures.mjs";
+import { TABLE_HEAD, differencesOf, rowOf } from "./report_levels_format.mjs";
+import {
+  type ReportIo,
   loadReportApi,
   playOnThreads,
-  playedLevel,
-  rowOf,
   run,
+  serveReportJobs,
 } from "./report-levels.mjs";
 
 /** The moves the casual player's 4 games on a made-up level's deal use, by the deal's seed: a quarter of the 120 games of 160 that use 5 moves or fewer at each place, so that 5 moves clear 75 in 100. */
@@ -283,6 +287,67 @@ describe("playedLevel", () => {
   });
 });
 
+describe("report_levels_format", () => {
+  it("exports the pinned Markdown table header", () => {
+    expect(TABLE_HEAD).toEqual(PINNED_TABLE_HEAD);
+  });
+
+  it("formats a level's figures as a Markdown table row", () => {
+    const figures = figuresOf(apiOf(), MADE_UP[0]!);
+
+    expect(rowOf(MADE_UP[0]!, figures)).toBe(PLAYED_ROW);
+  });
+
+  it("reports no differences when a level file matches its figures", () => {
+    const figures = figuresOf(apiOf(), MADE_UP[0]!);
+
+    expect(differencesOf(MADE_UP[0]!, figures)).toEqual([]);
+  });
+
+  it("reports differences for mismatched moves, stars, and deals", () => {
+    const figures = figuresOf(apiOf(), MADE_UP[1]!);
+    const drifted = keeping(2, {
+      moves: 6,
+      stars: [0, 2, 3],
+      deals: [11, 12],
+    })[1]!;
+
+    expect(differencesOf(drifted, figures)).toEqual([
+      "Level 2, Middle: its games set 5 moves, where its file keeps 6.",
+      "Level 2, Middle: its games set its stars at 0, 1 and 2 moves to spare, where its file keeps 0, 2 and 3.",
+      "Level 2, Middle: its games set the deals 11, 13, 14, 15, 16, 17, 18 and 19, where its file keeps 11 and 12.",
+    ]);
+  });
+});
+
+describe("serveReportJobs", () => {
+  it("posts back the played figures for each level job received on the port in turn", async () => {
+    const { port1, port2 } = new MessageChannel();
+    const api = apiOf();
+    try {
+      serveReportJobs(port2, api);
+      const replies = new Promise<unknown[]>((resolve) => {
+        const received: unknown[] = [];
+        port1.on("message", (value) => {
+          received.push(value);
+          if (received.length === 2) resolve(received);
+        });
+      });
+
+      port1.postMessage({ level: 1, depth: 0 });
+      port1.postMessage({ level: 2, depth: 0 });
+
+      await expect(replies).resolves.toEqual([
+        playedLevel(api, 1),
+        playedLevel(api, 2),
+      ]);
+    } finally {
+      port1.close();
+      port2.close();
+    }
+  });
+});
+
 describe("run", () => {
   it("prints the report table, a level a row, and exits with 0 where each level's file keeps what its games set", async () => {
     const { code, out } = await ran([]);
@@ -418,6 +483,10 @@ describe("run", () => {
 });
 
 describe("the threads", () => {
+  it("returns an empty list without spawning threads when given no levels", async () => {
+    await expect(playOnThreads([])).resolves.toEqual([]);
+  });
+
   it("loads the game's API, of the report's type, through Vite", async () => {
     const api: ReportApi = REPORT_API;
 

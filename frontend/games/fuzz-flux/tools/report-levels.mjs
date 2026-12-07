@@ -6,22 +6,12 @@
  *
  *   yarn report:levels [--set <id>]
  *
- * Each level is played on a worker thread of its own, as many at once as the
- * machine runs, each loading `REPORT_API` (`src/testing/report_api.ts`) through
- * Vite: on each of 40 deals, dealt moves to spare, 16 games of the casual
- * player's and 1 of the careful player's. Its games set its moves, the fewest
- * that let the casual player through as often as the level asks and never fewer
- * than the careful player needs 3 times in 4; its deals, the 8 the casual
- * player clears nearest as often as asked, each proven in those moves by the
- * proof's line; and its stars, the moves the careful player's middle game
- * leaves to spare for the third, and half of them for the second. The table
- * also reports how often turns of the wind after the careful player's moves
- * actually move a fuzzball, and how many times in how many, since on a full
- * board a turn moves none. Then it prints a line for each level whose file in
- * `src/rules/levels/` keeps other moves, stars or deals, or that has fewer
- * than 8 deals proven; the report only checks and never edits level files. It
- * takes every core, so it waits its turn in the queue `yarn verify:changed`
- * keeps.
+ * Levels run on a worker-thread pool via `@fz/dev/certify`'s
+ * `solveOnThreads()`, each thread loading `REPORT_API`
+ * (`src/testing/report_api.ts`) once through Vite and playing levels handed
+ * to it in turn. Figure calculation lives in `report_levels_figures.mjs` and
+ * Markdown formatting in `report_levels_format.mjs`. It waits its turn in
+ * the queue `yarn verify:changed` keeps.
  *
  * It exits with 1 where a level's file differs from what its games set,
  * and with 2, saying why, for a command line it can't read, before it
@@ -29,14 +19,9 @@
  */
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
-import {
-  Worker,
-  isMainThread,
-  parentPort,
-  workerData,
-} from "node:worker_threads";
+import { isMainThread, parentPort, workerData } from "node:worker_threads";
+import { solveOnThreads } from "@fz/dev/certify";
 import { waitForTurn, withTurn } from "@fz/dev/queue";
-import { middleAndMost } from "@fz/dev/report";
 import {
   CONSOLE,
   isStop,
@@ -44,100 +29,14 @@ import {
   loadGameExport,
   stopWith,
 } from "@fz/dev/script";
+import { playedLevel } from "./report_levels_figures.mjs";
+import { TABLE_HEAD, differencesOf, rowOf } from "./report_levels_format.mjs";
 import { readSetOption } from "./set_option.mjs";
 
+/** @import { MessagePort } from "node:worker_threads" */
+/** @import { CertifyJob } from "@fz/dev/certify" */
 /** @import { Printer } from "@fz/dev/script" */
-
-/**
- * A level, so far as the report reads it: its place in the game, from 1,
- * its set, and its name, moves, deals and stars as its file keeps them.
- *
- * @typedef {object} ReportLevel
- * @property {number} number
- * @property {{ readonly id: string }} set
- * @property {{ readonly name: string, readonly moves: number, readonly deals: ReadonlyArray<number>, readonly stars: ReadonlyArray<number> }} data
- */
-
-/**
- * A deal the report plays: its level, by the level's number, the moves it
- * is dealt, and its seed.
- *
- * @typedef {object} ReportDeal
- * @property {number} level
- * @property {number} moves
- * @property {number} seed
- */
-
-/**
- * How a player's game on a deal went: whether it cleared the level, and
- * the moves it used.
- *
- * @typedef {object} GameFigures
- * @property {boolean} cleared
- * @property {number} used
- */
-
-/**
- * How the careful player's game on a deal went, and what its moves were
- * made of: how many waves each played, how many specials its bunches
- * made, how many of its moves ended in a shuffle, and how many pieces
- * each turn of the wind after them moved.
- *
- * @typedef {GameFigures & { readonly waves: ReadonlyArray<number>, readonly specials: number, readonly shuffles: number, readonly gusts: ReadonlyArray<number> }} CarefulFigures
- */
-
-/**
- * What the report plays: the levels, how many times in 100 the casual
- * player should clear one, by its number, and on a deal the casual
- * player's games, the careful player's and the proof's line, or null for
- * none.
- *
- * `tools/report-levels.spec.ts` holds the game's `REPORT_API` to it.
- *
- * @typedef {object} ReportApi
- * @property {readonly ReportLevel[]} levels Every level, in the order played.
- * @property {(level: number) => number} asked
- * @property {(deal: ReportDeal) => readonly GameFigures[]} casualGames
- * @property {(deal: ReportDeal) => CarefulFigures} careful
- * @property {(deal: ReportDeal) => ReadonlyArray<unknown> | null} proof
- */
-
-/**
- * How a level played on the report's deals, and the moves, deals and stars
- * its games set.
- *
- * @typedef {object} LevelFigures
- * @property {number} number The level's place in the game, from 1.
- * @property {number} asked How many times in 100 the casual player should
- *   clear it.
- * @property {number} moves The moves its games set.
- * @property {number} casual The share of the casual player's games that
- *   cleared it in those moves.
- * @property {number} careful The share of the careful player's that did.
- * @property {number} casualMiddle The moves the casual player's middle game
- *   used, {@link UNCLEARED} for a game that didn't clear it.
- * @property {number} carefulMiddle The same of the careful player's.
- * @property {readonly number[]} rates The share of the casual player's games
- *   on each deal that cleared it in its moves, by the deal's seed from 1.
- * @property {readonly number[]} deals The deals its games set, the nearest
- *   to its ask first.
- * @property {readonly number[]} dealRates The share of the casual player's
- *   games on each of those deals that cleared it, in the deals' order.
- * @property {readonly number[]} proofs The moves of each deal's proof, in
- *   the deals' order.
- * @property {readonly [number, number, number]} stars The moves to spare
- *   each star asks for.
- * @property {number} wavesAMove The waves each of the careful player's
- *   moves played, on average.
- * @property {number} mostWaves The most waves one of its moves played.
- * @property {number} specialsAGame The specials its bunches made in a game,
- *   on average, the careful player playing a game a deal.
- * @property {number} shufflesAGame Its moves that ended in a shuffle in a
- *   game, on average.
- * @property {number} gusts How many times the wind turned after its moves.
- * @property {number} gustsThatMove How many of those turns moved a
- *   fuzzball.
- */
+/** @import { LevelFigures, ReportApi } from "./report_levels_figures.mjs" */
 
 /**
  * Says what the report loads, how it plays the levels, how it waits its
@@ -155,49 +54,16 @@ import { readSetOption } from "./set_option.mjs";
 
 /**
  * What a thread of the report is started with: the mark that tells it from
- * any other thread, and the level it plays, by its number.
+ * any other thread.
  *
  * @typedef {object} ReportThread
  * @property {typeof THREAD_MARK} pool
- * @property {number} level
  */
 
 const ROOT = join(import.meta.dirname, "..");
 
 /** The mark of a thread of the report. */
 const THREAD_MARK = "fuzz-flux-report";
-
-/** How many deals the report plays each level on, by their seeds from 1. */
-export const REPORT_DEALS = 40;
-
-/** How many deals a level's games set it: the 8 every level has. */
-export const LEVEL_DEALS = 8;
-
-/** The moves each game the report plays is dealt: more than any level has, so a game ends only once cleared, or with its player out of moves. */
-const OPEN_MOVES = 99;
-
-/** What a game that didn't clear its level counts as among the moves the games used, so it sorts after every game that did. */
-export const UNCLEARED = OPEN_MOVES + 1;
-
-/**
- * Taken off the share a level asks before it is read off the casual games,
- * so a share that falls exactly on a game's place reads that game, the
- * last the share takes in, not the one after it.
- */
-const HAIR = 1e-9;
-
-/** The share of the careful player's games a level's moves must clear, with a move to spare. */
-const CAREFUL_SHARE = 0.75;
-
-/**
- * The report table's Markdown headings and separator rule.
- *
- * @type {readonly string[]}
- */
-const TABLE_HEAD = [
-  "| # | Level | Moves | Asked | Casual | Careful | Casual's middle | Careful's middle | Proof's middle | Proof's longest | Deals | Casual on its deals | Its deals range | All 40 deals range | Moves to spare for 2 and 3 stars | Waves a move | Most waves | Specials a game | Shuffles a game | Turns of the wind that move a fuzzball |",
-  "| - | ----- | ----- | ----- | ------ | ------- | --------------- | ---------------- | -------------- | --------------- | ----- | ------------------- | --------------- | ------------------ | -------------------------------- | ------------ | ---------- | --------------- | --------------- | -------------------------------------- |",
-];
 
 const USAGE = `Usage: yarn report:levels [options]
 
@@ -219,373 +85,57 @@ export function loadReportApi() {
 }
 
 /**
- * Returns the value a share of the way up a list sorted from the least, or
- * {@link OPEN_MOVES} for an empty one.
+ * Plays each level on a pool of worker threads via `@fz/dev/certify`'s
+ * `solveOnThreads()`, each thread running this script and loading the
+ * game's `REPORT_API` once through Vite; returns their figures in the order
+ * of `levels`.
  *
- * @param {readonly number[]} sorted
- * @param {number} share From 0 to 1.
- * @returns {number}
- */
-function shareOfTheWay(sorted, share) {
-  return (
-    sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))] ??
-    OPEN_MOVES
-  );
-}
-
-/**
- * Returns the moves a game used, or {@link UNCLEARED} for one that didn't
- * clear its level.
- *
- * @param {GameFigures} game
- * @returns {number}
- */
-function movesUsed({ cleared, used }) {
-  return cleared ? used : UNCLEARED;
-}
-
-/**
- * Returns numbers sorted from the least.
- *
- * @param {readonly number[]} numbers
- * @returns {number[]}
- */
-function ascending(numbers) {
-  return [...numbers].sort((a, b) => a - b);
-}
-
-/**
- * Returns the share of games, by the moves each used, that cleared their
- * level in so many moves.
- *
- * @param {readonly number[]} games
- * @param {number} moves
- * @returns {number}
- */
-function clearedIn(games, moves) {
-  const limit = Math.min(moves, OPEN_MOVES);
-  return games.filter((used) => used <= limit).length / games.length;
-}
-
-/**
- * Returns how a level plays on the report's deals, and the moves, deals and
- * stars its games set.
- *
- * @param {ReportApi} api
- * @param {ReportLevel} level
- * @returns {LevelFigures}
- */
-export function figuresOf(api, { number }) {
-  const asked = api.asked(number);
-  const ask = asked / 100;
-  /** @type {number[][]} */
-  const byDeal = [];
-  /** @type {number[]} */
-  const carefulGames = [];
-  /** @type {number[]} */
-  const waves = [];
-  /** @type {number[]} */
-  const gusts = [];
-  let specials = 0;
-  let shuffles = 0;
-  for (let seed = 1; seed <= REPORT_DEALS; seed++) {
-    const deal = { level: number, moves: OPEN_MOVES, seed };
-    byDeal.push(api.casualGames(deal).map(movesUsed));
-    const careful = api.careful(deal);
-    carefulGames.push(movesUsed(careful));
-    waves.push(...careful.waves);
-    specials += careful.specials;
-    shuffles += careful.shuffles;
-    gusts.push(...careful.gusts);
-  }
-  const casual = ascending(byDeal.flat());
-  const careful = ascending(carefulGames);
-  const moves = Math.max(
-    shareOfTheWay(casual, ask - HAIR),
-    shareOfTheWay(careful, CAREFUL_SHARE) + 1,
-  );
-  const rates = byDeal.map((games) => clearedIn(games, moves));
-  const nearest = rates
-    .map((rate, at) => ({ seed: at + 1, rate }))
-    .sort(
-      (p, q) =>
-        Math.abs(p.rate - ask) - Math.abs(q.rate - ask) || p.seed - q.seed,
-    );
-  /** @type {number[]} */
-  const deals = [];
-  /** @type {number[]} */
-  const dealRates = [];
-  /** @type {number[]} */
-  const proofs = [];
-  for (const { seed, rate } of nearest) {
-    if (deals.length === LEVEL_DEALS) break;
-    const line = api.proof({ level: number, moves, seed });
-    if (line === null) continue;
-    deals.push(seed);
-    dealRates.push(rate);
-    proofs.push(line.length);
-  }
-  const carefulMiddle = shareOfTheWay(careful, 0.5);
-  const third = Math.max(1, moves - carefulMiddle);
-  return {
-    number,
-    asked,
-    moves,
-    casual: clearedIn(casual, moves),
-    careful: clearedIn(careful, moves),
-    casualMiddle: shareOfTheWay(casual, 0.5),
-    carefulMiddle,
-    rates,
-    deals,
-    dealRates,
-    proofs,
-    stars: [0, Math.max(1, Math.floor(third / 2)), third],
-    wavesAMove:
-      waves.reduce((sum, wave) => sum + wave, 0) / Math.max(1, waves.length),
-    mostWaves: Math.max(0, ...waves),
-    specialsAGame: specials / REPORT_DEALS,
-    shufflesAGame: shuffles / REPORT_DEALS,
-    gusts: gusts.length,
-    gustsThatMove: gusts.filter((moved) => moved > 0).length,
-  };
-}
-
-/**
- * Returns a share as the table writes it, in whole times in 100.
- *
- * @param {number} share
- * @returns {string}
- */
-function percent(share) {
-  return `${String(Math.round(share * 100))}%`;
-}
-
-/**
- * Returns the least and the most of some shares as the table writes them,
- * or a dash for none.
- *
- * @param {readonly number[]} shares
- * @returns {string}
- */
-function rangeOf(shares) {
-  return shares.length === 0
-    ? "-"
-    : `${percent(Math.min(...shares))} to ${percent(Math.max(...shares))}`;
-}
-
-/**
- * Returns a count as the table writes it, or a dash for none.
- *
- * @param {number | undefined} count
- * @returns {string}
- */
-function countText(count) {
-  return count === undefined ? "-" : String(count);
-}
-
-/**
- * Returns a level's cell of the wind's column: the share of the wind's
- * turns that moved a fuzzball, and how many in how many, since a share
- * that rounds to 0% may still hold a turn that did; or a dash where the
- * wind never turned.
- *
- * @param {LevelFigures} figures
- * @returns {string}
- */
-function gustsText({ gusts, gustsThatMove }) {
-  return gusts === 0
-    ? "-"
-    : `${percent(gustsThatMove / gusts)} (${String(gustsThatMove)} of ${String(gusts)})`;
-}
-
-/**
- * Returns a level's Markdown table row, including its wind-turn column.
- *
- * @param {ReportLevel} level
- * @param {LevelFigures} figures
- * @returns {string}
- */
-export function rowOf({ data }, figures) {
-  const { dealRates } = figures;
-  const [proofMiddle, proofLongest] = middleAndMost(figures.proofs);
-  const [, second, third] = figures.stars;
-  const cells = [
-    String(figures.number),
-    data.name,
-    String(figures.moves),
-    `${String(figures.asked)}%`,
-    percent(figures.casual),
-    percent(figures.careful),
-    String(figures.casualMiddle),
-    String(figures.carefulMiddle),
-    countText(proofMiddle),
-    countText(proofLongest),
-    String(figures.deals.length),
-    dealRates.length === 0
-      ? "-"
-      : percent(
-          dealRates.reduce((sum, rate) => sum + rate, 0) / dealRates.length,
-        ),
-    rangeOf(dealRates),
-    rangeOf(figures.rates),
-    `${String(second)}, ${String(third)}`,
-    figures.wavesAMove.toFixed(2),
-    String(figures.mostWaves),
-    figures.specialsAGame.toFixed(1),
-    figures.shufflesAGame.toFixed(2),
-    gustsText(figures),
-  ];
-  return `| ${cells.join(" | ")} |`;
-}
-
-/**
- * Returns numbers in words, as a sentence lists them.
- *
- * @param {readonly number[]} numbers
- * @returns {string}
- */
-function listed(numbers) {
-  return new Intl.ListFormat("en-GB", { type: "conjunction" }).format(
-    numbers.map(String),
-  );
-}
-
-/**
- * Returns whether two lists hold the same numbers in the same order.
- *
- * @param {readonly number[]} first
- * @param {readonly number[]} second
- * @returns {boolean}
- */
-function sameNumbers(first, second) {
-  return (
-    first.length === second.length &&
-    first.every((number, at) => number === second[at])
-  );
-}
-
-/**
- * Returns the sentences that say where a level's file keeps other moves,
- * stars or deals than its games set, or that it has fewer deals proven
- * than it needs: none for a level whose file keeps what they set.
- *
- * @param {ReportLevel} level
- * @param {LevelFigures} figures
- * @returns {string[]}
- */
-export function differencesOf({ number, data }, figures) {
-  const named = `Level ${String(number)}, ${data.name}:`;
-  const kept = ", where its file keeps";
-  const { moves, stars, deals } = figures;
-  return [
-    moves === data.moves
-      ? null
-      : `${named} its games set ${String(moves)} moves${kept} ${String(data.moves)}.`,
-    sameNumbers(stars, data.stars)
-      ? null
-      : `${named} its games set its stars at ${listed(stars)} moves to spare${kept} ${listed(data.stars)}.`,
-    deals.length < LEVEL_DEALS
-      ? `${named} ${String(deals.length)} of its ${String(REPORT_DEALS)} deals are proven in ${String(moves)} moves, short of ${String(LEVEL_DEALS)}.`
-      : sameNumbers(deals, data.deals)
-        ? null
-        : `${named} its games set the deals ${listed(deals)}${kept} ${listed(data.deals)}.`,
-  ].filter((line) => line !== null);
-}
-
-/**
- * Plays each level on a worker thread of its own, as many at once as the
- * machine runs, each running this script, which loads the game's
- * `REPORT_API` through Vite; and returns their figures in the order of the
- * levels.
- *
- * Once a thread fails, it stops every thread still playing, starts no
- * other, and rejects with what failed.
- *
- * A thread loads the API afresh for each level, since that takes a few tenths
- * of a second beside the seconds a level takes.
+ * Once a thread fails, every thread is terminated and the call rejects with
+ * what failed.
  *
  * @param {readonly number[]} levels The levels' numbers.
  * @param {number} [threads] How many to play at once.
  * @returns {Promise<LevelFigures[]>}
  */
 export async function playOnThreads(levels, threads = availableParallelism()) {
-  const waiting = [...levels.entries()];
-  /** @type {Set<Worker>} */
-  const playing = new Set();
-  /** @type {LevelFigures[]} */
-  const played = [];
-  const playInTurn = async () => {
-    for (
-      let next = waiting.shift();
-      next !== undefined;
-      next = waiting.shift()
-    ) {
-      const [at, level] = next;
-      played[at] = await playOnThread(level, playing);
-    }
-  };
-  try {
-    await Promise.all(
-      Array.from({ length: Math.min(threads, levels.length) }, playInTurn),
-    );
-  } catch (error) {
-    waiting.length = 0;
-    await Promise.all([...playing].map((worker) => worker.terminate()));
-    throw error;
-  }
-  return played;
-}
-
-/**
- * Plays a level, by its number, on a worker thread of its own, kept among
- * the threads playing until it ends, and returns its figures, or rejects
- * with what failed.
- *
- * @param {number} level
- * @param {Set<Worker>} playing
- * @returns {Promise<LevelFigures>}
- */
-function playOnThread(level, playing) {
+  /** @type {Map<number, LevelFigures>} */
+  const byLevel = new Map();
+  /** @type {readonly CertifyJob[]} */
+  const jobs = levels.map((level) => ({ level, depth: 0 }));
   /** @type {ReportThread} */
-  const thread = { pool: THREAD_MARK, level };
-  const worker = new Worker(new URL(import.meta.url), { workerData: thread });
-  playing.add(worker);
-  return new Promise((resolve, reject) => {
-    worker.once("message", resolve);
-    worker.once("error", reject);
-    worker.once("exit", (code) => {
-      playing.delete(worker);
-      reject(
-        new Error(
-          `The thread playing level ${String(level)} stopped with ${String(code)} before it played it.`,
-        ),
-      );
-    });
+  const data = { pool: THREAD_MARK };
+  await solveOnThreads(
+    jobs,
+    (/** @type {LevelFigures} */ figures) => {
+      byLevel.set(figures.number, figures);
+    },
+    {
+      script: new URL(import.meta.url),
+      threads,
+      workerData: data,
+    },
+  );
+  return levels.map((level) => {
+    const figures = byLevel.get(level);
+    if (figures === undefined) {
+      throw new Error(`Level ${String(level)} came back unplayed.`);
+    }
+    return figures;
   });
 }
 
 /**
- * Returns a level's figures, by its number, as a thread of the report plays
- * it, or throws, naming the level, where playing it throws.
+ * Serves level-report jobs posted to a worker thread's message port,
+ * posting back each level's figures or throwing where playing it fails.
  *
+ * @param {MessagePort} port
  * @param {ReportApi} api
- * @param {number} number
- * @returns {LevelFigures}
+ * @returns {void}
  */
-export function playedLevel(api, number) {
-  try {
-    const level = api.levels[number - 1];
-    if (level === undefined) {
-      throw new RangeError(
-        `The levels run from 1 to ${String(api.levels.length)}.`,
-      );
-    }
-    return figuresOf(api, level);
-  } catch (error) {
-    throw new Error(`Playing level ${String(number)} failed.`, {
-      cause: error,
-    });
-  }
+export function serveReportJobs(port, api) {
+  port.on("message", (/** @type {CertifyJob} */ job) => {
+    port.postMessage(playedLevel(api, job.level));
+  });
 }
 
 /**
@@ -649,15 +199,13 @@ function isReportThread(data) {
     typeof data === "object" &&
     data !== null &&
     "pool" in data &&
-    data.pool === THREAD_MARK &&
-    "level" in data &&
-    typeof data.level === "number"
+    data.pool === THREAD_MARK
   );
 }
 
 // Node marks the script a thread runs as its main module too.
 if (!isMainThread && isReportThread(workerData) && parentPort !== null) {
-  parentPort.postMessage(playedLevel(await loadReportApi(), workerData.level));
+  serveReportJobs(parentPort, await loadReportApi());
 } else if (isMainThread && import.meta.main) {
   process.exitCode = await run(process.argv.slice(2));
 }
