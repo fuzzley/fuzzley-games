@@ -31,13 +31,13 @@ import {
 import spritemap from "../src/scene/sounds/sprite.json";
 import spriteM4a from "../src/scene/sounds/sprite.m4a?url";
 import spriteOgg from "../src/scene/sounds/sprite.ogg?url";
-import { FieldSounds } from "../src/view/effects/field_sounds";
+import { FieldSounds } from "../src/view/effects/audio/field_sounds";
 import {
   SOUNDS,
   SOUND_NAMES,
   type SoundName,
   THRUST,
-} from "../src/view/effects/sounds";
+} from "../src/view/effects/audio/sounds";
 import {
   BEFORE_PLAYS,
   BEFORE_SOUNDS,

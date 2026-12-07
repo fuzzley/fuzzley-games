@@ -149,7 +149,7 @@ fewer and no boulders, and only from `SPREAD_FORMATIONS` for the rest
   - its ink in both sets of inks (`src/view/colors/inks.ts`), which the
     contrast spec checks at 3:1 against the field;
   - its break's sound at each size, in `BREAK_SOUNDS`, and its held hit's,
-    in `HIT_SOUNDS` (`src/view/effects/sounds.ts`), each a name in
+    in `HIT_SOUNDS` (`src/view/effects/audio/sounds.ts`), each a name in
     `SOUNDS`.
 - **It needs a wave that lays it,** which the catalog spec asks for.
   Endless lays only the kinds its budget buys, a crystal and its boulders.
@@ -168,9 +168,9 @@ fewer and no boulders, and only from `SPREAD_FORMATIONS` for the rest
 - **An event a trait logs of its own is a case of `RockEventKind`**
   (`src/rules/field/events.ts`). The compiler asks for its sound
   (`EVENT_SOUNDS`, or a case of `soundOf()` for one heard as another's),
-  its effect (`EVENT_EFFECTS`, `src/view/effects/effects.ts`), and its row
+  its effect (`EVENT_EFFECTS`, `src/view/effects/flourishes/effects.ts`), and its row
   in the scene's spec's `EVERY_EVENT`. The sounds' spec
-  (`src/view/effects/sounds.spec.ts`) lists its events by hand: add a
+  (`src/view/effects/audio/sounds.spec.ts`) lists its events by hand: add a
   rock's to `rockEventsOf()` and any other to `EVENTS`. Nothing fails for
   one left out, unless its sound is new.
 - **What a trait leaves on a rock between steps is kept by the saved
@@ -185,7 +185,7 @@ fewer and no boulders, and only from `SPREAD_FORMATIONS` for the rest
   the `player-text` skill's catalog lines are, its weight in the pool, the
   wave it joins from and its effect. The compiler asks for its symbol in
   `SYMBOLS` (`src/view/art/symbols.ts`) and its catch's sound in
-  `CATCH_SOUNDS` (`src/view/effects/sounds.ts`). The catalog spec holds the
+  `CATCH_SOUNDS` (`src/view/effects/audio/sounds.ts`). The catalog spec holds the
   pickups to the order they join the pool in, and each to first coming at
   its `from`.
 - **An effect is a case of `PickupEffect`**
@@ -195,10 +195,10 @@ fewer and no boulders, and only from `SPREAD_FORMATIONS` for the rest
   compiler asks for its group's rim on its pickups' orbs, in `ORB_RIMS`
   (`src/view/art/things.ts`), and its sounds as it starts and as its time
   runs out, or none, in `START_SOUNDS` and `END_SOUNDS`
-  (`src/view/effects/sounds.ts`). The saved game keeps no effect in play,
+  (`src/view/effects/audio/sounds.ts`). The saved game keeps no effect in play,
   as it keeps no pickup or shot.
 - **A weapon is an entry in `WEAPONS`,** which a `weapon` effect arms the
   ship with for its time. The compiler asks for its shot's sound in
-  `SHOT_SOUNDS` (`src/view/effects/sounds.ts`) and its shot's art in
+  `SHOT_SOUNDS` (`src/view/effects/audio/sounds.ts`) and its shot's art in
   `SHOTS` (`src/view/art/energy.ts`). The catalog spec asks for a pickup
   that hands it to the ship.

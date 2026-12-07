@@ -1,15 +1,15 @@
-import { ROCK_RADIUS } from "../../rules/tuning";
-import { ART_PALETTE } from "../../testing/art_frames";
+import { ROCK_RADIUS } from "../../../rules/tuning";
+import { ART_PALETTE } from "../../../testing/art_frames";
 import {
   KEEPER,
   fieldFrom,
   loggedOn,
   placeRock,
-} from "../../testing/field_picture";
-import { ROLES } from "../../testing/roles";
-import { energyOf } from "../art/energy";
-import { beltPalette } from "../colors/palette";
-import { mixTone } from "../colors/tones";
+} from "../../../testing/field_picture";
+import { ROLES } from "../../../testing/roles";
+import { energyOf } from "../../art/energy";
+import { beltPalette } from "../../colors/palette";
+import { mixTone } from "../../colors/tones";
 import {
   BLAST_EMBERS,
   BLAST_LINES,

@@ -1,10 +1,10 @@
-import { ART_PALETTE } from "../../testing/art_frames";
-import { ROLES } from "../../testing/roles";
-import { beltPalette } from "../colors/palette";
-import { mixTone } from "../colors/tones";
-import { ROCK_OUTLINES } from "../../rules/rocks/rocks";
-import { rockShape } from "../art/rock_art";
-import { reachAt } from "../art/rocks/space";
+import { ART_PALETTE } from "../../../testing/art_frames";
+import { ROLES } from "../../../testing/roles";
+import { beltPalette } from "../../colors/palette";
+import { mixTone } from "../../colors/tones";
+import { ROCK_OUTLINES } from "../../../rules/rocks/rocks";
+import { rockShape } from "../../art/rock_art";
+import { reachAt } from "../../art/rocks/space";
 import {
   BOULDER_CRACKS,
   CRACK_LINES,

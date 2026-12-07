@@ -41,7 +41,7 @@ import {
   rimFlashAlpha,
   rimFlashScale,
 } from "../../../view/art/pod_art";
-import { blinkShown } from "../../../view/effects/flourish";
+import { blinkShown } from "../../../view/effects/flourishes/flourish";
 import type { FieldEvent } from "../../../view/field/frame";
 import { ROCK_ATLAS } from "../../atlas";
 import { Copies } from "../copies";

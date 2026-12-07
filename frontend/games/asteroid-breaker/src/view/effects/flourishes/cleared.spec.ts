@@ -1,4 +1,4 @@
-import { PICTURE_TORUS } from "../../testing/field_picture";
+import { PICTURE_TORUS } from "../../../testing/field_picture";
 import { type WaveRing, farthestCorner, waveRingAt } from "./cleared";
 import { WAVE_RING_MS } from "./timing";
 

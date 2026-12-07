@@ -10,8 +10,8 @@ import {
   puffRadius,
 } from "../../../view/art/pod_art";
 import type { BeltPalette } from "../../../view/colors/palette";
-import { exhaustDue } from "../../../view/effects/flourish";
-import { EXHAUST_MS } from "../../../view/effects/timing";
+import { exhaustDue } from "../../../view/effects/flourishes/flourish";
+import { EXHAUST_MS } from "../../../view/effects/flourishes/timing";
 import { toCanvas } from "../../../view/field/field_metrics";
 import { ATLAS } from "../../atlas";
 import type { PaintContext, Painter } from "../painter";

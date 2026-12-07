@@ -1,17 +1,17 @@
 import { drawFrom } from "@fz/core/random";
 import type { Point } from "@fz/phaser/shapes";
-import type { Place } from "../../rules/torus";
-import { TURN } from "../../rules/angles";
-import { CONSTELLATION } from "../art/pilot_art";
-import { CONSTELLATION_SIZE } from "../field/specks";
-import { between } from "./globes";
+import type { Place } from "../../../rules/torus";
+import { TURN } from "../../../rules/angles";
+import { CONSTELLATION } from "../../art/pilot_art";
+import { CONSTELLATION_SIZE } from "../../field/specks";
+import { between } from "../globes";
 import {
   type Mark,
   SHORT_SIDE,
   type Scenery,
   type Site,
   washAt,
-} from "./marks";
+} from "../marks";
 
 /** A degree, in radians. */
 const DEGREE = TURN / 360;

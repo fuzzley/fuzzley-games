@@ -5,8 +5,8 @@
 // `zapFx()` glows at each arc's start.
 
 import { shareDone } from "@fz/core/math";
-import type { BeltPalette } from "../colors/palette";
-import { mixTone } from "../colors/tones";
+import type { BeltPalette } from "../../colors/palette";
+import { mixTone } from "../../colors/tones";
 import { POD_FLASH_MS, ZAP_HOLD_MS, ZAP_MS } from "./timing";
 
 /**

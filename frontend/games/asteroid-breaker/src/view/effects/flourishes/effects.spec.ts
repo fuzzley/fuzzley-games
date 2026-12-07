@@ -3,10 +3,10 @@ import {
   ROCK_SIZES,
   type RockKindId,
   type RockSize,
-} from "../../rules/catalog/rocks";
-import { hitRock } from "../../rules/rocks/rocks";
-import { KEEPER, fieldFrom, placeRock } from "../../testing/field_picture";
-import type { FieldEvent, FieldEventKind } from "../field/frame";
+} from "../../../rules/catalog/rocks";
+import { hitRock } from "../../../rules/rocks/rocks";
+import { KEEPER, fieldFrom, placeRock } from "../../../testing/field_picture";
+import type { FieldEvent, FieldEventKind } from "../../field/frame";
 import {
   type EventEffects,
   type Flourish,

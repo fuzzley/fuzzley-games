@@ -12,14 +12,14 @@
 import { CHAIN_CENTS, ladderCentsOf } from "@fz/core/note_ladder";
 import { recordOf } from "@fz/core/records";
 import { acrossOf } from "@fz/core/sound_mix";
-import type { EffectKind } from "../../rules/catalog/pickups";
-import { ROCK_SIZES } from "../../rules/catalog/rocks";
-import { COMET_RECORDS, type Comet } from "../../rules/hazards/comets";
-import { EFFECT_KINDS } from "../../rules/rocks/pickups";
-import { type Ship, isDashReady } from "../../rules/ship/ship";
-import { stepsIn } from "../../rules/stepper";
-import { DASH_GUARD_MS, STATIC_HOLD_MS } from "../../rules/tuning";
-import { type FieldEvent, type FieldView, rockSizeOf } from "../field/frame";
+import type { EffectKind } from "../../../rules/catalog/pickups";
+import { ROCK_SIZES } from "../../../rules/catalog/rocks";
+import { COMET_RECORDS, type Comet } from "../../../rules/hazards/comets";
+import { EFFECT_KINDS } from "../../../rules/rocks/pickups";
+import { type Ship, isDashReady } from "../../../rules/ship/ship";
+import { stepsIn } from "../../../rules/stepper";
+import { DASH_GUARD_MS, STATIC_HOLD_MS } from "../../../rules/tuning";
+import { type FieldEvent, type FieldView, rockSizeOf } from "../../field/frame";
 import {
   CHARGED,
   COMET_IN,

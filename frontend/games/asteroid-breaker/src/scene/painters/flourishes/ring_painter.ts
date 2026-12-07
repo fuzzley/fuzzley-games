@@ -8,13 +8,16 @@ import {
   RESCUE_RING,
   type RescueRing,
   rescueRingAt,
-} from "../../../view/effects/rescue";
+} from "../../../view/effects/flourishes/rescue";
 import {
   WAVE_RING,
   type WaveRing,
   waveRingAt,
-} from "../../../view/effects/cleared";
-import { RING_MS, STILL_MARK_MS } from "../../../view/effects/timing";
+} from "../../../view/effects/flourishes/cleared";
+import {
+  RING_MS,
+  STILL_MARK_MS,
+} from "../../../view/effects/flourishes/timing";
 import { type FieldMetrics, toCanvas } from "../../../view/field/field_metrics";
 import { COPY_SHARES } from "../copy_shares";
 import type { PaintContext, Painter } from "../painter";

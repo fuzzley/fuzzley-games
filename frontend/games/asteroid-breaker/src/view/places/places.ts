@@ -2,11 +2,11 @@ import { createRandom } from "@fz/core/random";
 import { isOneOf } from "@fz/core/records";
 import type { Place, Torus } from "../../rules/torus";
 import { type Depth, type Star, starsOf } from "../field/specks";
-import { endless } from "./endless";
-import { innerBelt } from "./inner_belt";
-import { ironReach } from "./iron_reach";
+import { endless } from "./sectors/endless";
+import { innerBelt } from "./sectors/inner_belt";
+import { ironReach } from "./sectors/iron_reach";
 import type { Scenery, Site } from "./marks";
-import { storm } from "./storm";
+import { storm } from "./sectors/storm";
 
 /** Every place the field shows, one a sector, in the order a run meets them. */
 export const PLACE_IDS = [

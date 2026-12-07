@@ -29,7 +29,7 @@ import {
   BOULDER_HOLD_MS,
   clearedDelayMs,
   resultDelayMs,
-} from "./effects/timing";
+} from "./effects/flourishes/timing";
 import { type FrameChange, RunFrames } from "./run_frames";
 import { TALLY_COUNT_MS } from "./tally";
 import { WavePlay } from "./wave_play";

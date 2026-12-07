@@ -3,7 +3,7 @@ import {
   type EffectKind,
   PICKUP_IDS,
   type PickupId,
-} from "../../rules/catalog/pickups";
+} from "../../../rules/catalog/pickups";
 import {
   ROCK_KINDS,
   ROCK_KIND_IDS,
@@ -12,13 +12,13 @@ import {
   type RockSize,
   hasTrait,
   rockKind,
-} from "../../rules/catalog/rocks";
-import { WEAPON_IDS, type WeaponId } from "../../rules/catalog/weapons";
-import { hitRock } from "../../rules/rocks/rocks";
-import { EFFECT_KINDS } from "../../rules/rocks/pickups";
-import { FULL_STEP } from "../../rules/sparks/charge";
-import { KEEPER, fieldFrom, placeRock } from "../../testing/field_picture";
-import type { FieldEvent, FieldEventKind } from "../field/frame";
+} from "../../../rules/catalog/rocks";
+import { WEAPON_IDS, type WeaponId } from "../../../rules/catalog/weapons";
+import { hitRock } from "../../../rules/rocks/rocks";
+import { EFFECT_KINDS } from "../../../rules/rocks/pickups";
+import { FULL_STEP } from "../../../rules/sparks/charge";
+import { KEEPER, fieldFrom, placeRock } from "../../../testing/field_picture";
+import type { FieldEvent, FieldEventKind } from "../../field/frame";
 import {
   CHARGED,
   COMET_IN,

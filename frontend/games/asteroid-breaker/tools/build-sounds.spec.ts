@@ -14,7 +14,7 @@ import {
 import { loudness, osc, wav } from "@fz/dev/synth";
 import shipped from "../src/scene/sounds/sprite.json";
 import recorded from "../src/scene/sounds/sprite_lengths.json";
-import { SOUNDS, SOUND_NAMES } from "../src/view/effects/sounds";
+import { SOUNDS, SOUND_NAMES } from "../src/view/effects/audio/sounds";
 import {
   BED_FAMILY,
   FAMILIES,

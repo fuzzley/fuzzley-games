@@ -18,7 +18,7 @@ import { ROCK_RADIUS } from "../../rules/tuning";
 import type { BeltPalette } from "../colors/palette";
 import { inLight } from "../colors/rock_light";
 import { mixTone } from "../colors/tones";
-import { BREAK_MS, HELD_MS } from "../effects/timing";
+import { BREAK_MS, HELD_MS } from "../effects/flourishes/timing";
 import {
   type BySize,
   FIRST_SEED,

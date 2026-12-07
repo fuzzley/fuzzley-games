@@ -1,6 +1,10 @@
-import { ROCK_KIND_IDS, ROCK_SIZES, rockKind } from "../../rules/catalog/rocks";
-import { NOSE } from "../../rules/ship/shots";
-import { stepsIn } from "../../rules/stepper";
+import {
+  ROCK_KIND_IDS,
+  ROCK_SIZES,
+  rockKind,
+} from "../../../rules/catalog/rocks";
+import { NOSE } from "../../../rules/ship/shots";
+import { stepsIn } from "../../../rules/stepper";
 import {
   BURR_POINTS,
   DASH_MS,
@@ -8,9 +12,9 @@ import {
   STATIC_STEPS,
   STRAY_HOME_POINTS,
   STRAY_POINTS,
-} from "../../rules/tuning";
-import { ART_PALETTE } from "../../testing/art_frames";
-import type { FieldEvent, FieldEventKind } from "../field/frame";
+} from "../../../rules/tuning";
+import { ART_PALETTE } from "../../../testing/art_frames";
+import type { FieldEvent, FieldEventKind } from "../../field/frame";
 import { boulderInks } from "./boulder";
 import {
   BAIL_OUT_LEAN,

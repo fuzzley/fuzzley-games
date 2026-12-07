@@ -5,7 +5,7 @@
 // from where the last rock went.
 
 import { lerp, shareDone } from "@fz/core/math";
-import type { Torus } from "../../rules/torus";
+import type { Torus } from "../../../rules/torus";
 import { WAVE_RING_MS } from "./timing";
 
 /**

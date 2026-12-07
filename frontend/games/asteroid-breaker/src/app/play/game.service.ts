@@ -67,7 +67,7 @@ import {
 import { type Feel, fieldTuning, tuneField } from "../../view/debug_tuning";
 import { type BoardSetting, fieldShape } from "../../view/field/field_metrics";
 import { constellationAt } from "../../view/field/specks";
-import { hasLodestone } from "../../view/effects/field_sounds";
+import { hasLodestone } from "../../view/effects/audio/field_sounds";
 import { placeOfSector } from "../../view/places/places";
 import type { FieldFrame } from "../../view/field/frame";
 import { RunFrames } from "../../view/run_frames";

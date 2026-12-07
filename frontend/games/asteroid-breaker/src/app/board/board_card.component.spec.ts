@@ -27,7 +27,7 @@ import {
   shoot,
   takeUpCharged,
 } from "../../testing/play";
-import { CLEARED_MS } from "../../view/effects/timing";
+import { CLEARED_MS } from "../../view/effects/flourishes/timing";
 import { TALLY_COUNT_MS } from "../../view/tally";
 import type { BoardSetting } from "../../view/field/field_metrics";
 import { GameService } from "../play/game.service";

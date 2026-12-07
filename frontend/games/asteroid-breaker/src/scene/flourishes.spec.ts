@@ -74,7 +74,7 @@ import {
   wholeAt,
 } from "../view/art/breaks";
 import { MUZZLE_BEATS, energyOf, muzzleHalo } from "../view/art/energy";
-import { BLAST_EMBERS, blastInks } from "../view/effects/blast";
+import { BLAST_EMBERS, blastInks } from "../view/effects/flourishes/blast";
 import {
   PEN_STEPS,
   POINTS_TEXT,
@@ -106,7 +106,7 @@ import {
   trailAlpha,
   trailLaidAfter,
   trailReach,
-} from "../view/effects/flourish";
+} from "../view/effects/flourishes/flourish";
 import {
   BAIL_OUT_BLINK_MS,
   BAIL_OUT_MS,
@@ -132,11 +132,11 @@ import {
   STILL_MARK_MS,
   TRAIL_MS,
   ZAP_MS,
-} from "../view/effects/timing";
-import { CRACK_REACH, boulderInks } from "../view/effects/boulder";
-import { RESCUE_RING, SPRING } from "../view/effects/rescue";
-import { ZAP_LIGHT, podFlashTone } from "../view/effects/pod_glow";
-import { farthestCorner } from "../view/effects/cleared";
+} from "../view/effects/flourishes/timing";
+import { CRACK_REACH, boulderInks } from "../view/effects/flourishes/boulder";
+import { RESCUE_RING, SPRING } from "../view/effects/flourishes/rescue";
+import { ZAP_LIGHT, podFlashTone } from "../view/effects/flourishes/pod_glow";
+import { farthestCorner } from "../view/effects/flourishes/cleared";
 import type { BeltScene } from "./belt_scene";
 import { MOST_SHARDS_FLYING } from "./painters/flourishes/debris_painter";
 import { MOST_EXHAUST } from "./painters/ship/exhaust_painter";

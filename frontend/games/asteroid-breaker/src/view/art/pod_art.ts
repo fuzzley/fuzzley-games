@@ -25,7 +25,7 @@ import { FUZZBALL_GRID } from "@fz/style/fuzzball";
 import { TURN } from "../../rules/angles";
 import { stepsIn } from "../../rules/stepper";
 import type { BeltPalette } from "../colors/palette";
-import { DASH_TRAIL } from "../effects/timing";
+import { DASH_TRAIL } from "../effects/flourishes/timing";
 import { type Tones, mixTone, tonesOf } from "../colors/tones";
 import { type LitFrame, type Painted, flat, litFrame } from "./rock_art";
 import { type Facing, facingOf, polar } from "./rocks/space";

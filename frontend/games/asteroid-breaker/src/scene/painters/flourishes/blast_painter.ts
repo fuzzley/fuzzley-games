@@ -27,7 +27,7 @@ import {
   emberAt,
   embersOf,
   sweptAlpha,
-} from "../../../view/effects/blast";
+} from "../../../view/effects/flourishes/blast";
 import type { Drawn, FieldEvent } from "../../../view/field/frame";
 import { type FieldMetrics, toCanvas } from "../../../view/field/field_metrics";
 import { COPY_SHARES, isNearerSides } from "../copy_shares";

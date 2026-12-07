@@ -6,8 +6,8 @@ import {
   trailAlpha,
   trailOutlinesLaid,
   trailReach,
-} from "../../../view/effects/flourish";
-import { DASH_TRAIL, TRAIL_MS } from "../../../view/effects/timing";
+} from "../../../view/effects/flourishes/flourish";
+import { DASH_TRAIL, TRAIL_MS } from "../../../view/effects/flourishes/timing";
 import { Copies } from "../copies";
 import type { PaintContext, Painter } from "../painter";
 

@@ -2,7 +2,7 @@
 // recipes' own words (each recipe's `plays` in `tools/sounds/`), joined,
 // which `tools/build-sounds.spec.ts` holds them to.
 
-import type { SoundName } from "../../src/view/effects/sounds";
+import type { SoundName } from "../../src/view/effects/audio/sounds";
 
 /** What plays each sound of the sprite, by its name, in the recipes' words. */
 export const PLAYS: Readonly<Record<SoundName, string>> = {

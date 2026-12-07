@@ -39,7 +39,11 @@ import { BURR_RADIUS } from "../../rules/tuning";
 import type { BeltPalette } from "../colors/palette";
 import { inLight } from "../colors/rock_light";
 import { mixTone } from "../colors/tones";
-import { GOLDEN_ANGLE, blinkShown, breathShare } from "../effects/flourish";
+import {
+  GOLDEN_ANGLE,
+  blinkShown,
+  breathShare,
+} from "../effects/flourishes/flourish";
 import {
   CHEVRON_LITS,
   type ChevronLit,

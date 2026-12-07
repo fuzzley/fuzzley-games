@@ -1,5 +1,5 @@
-import { STATIC_STEPS } from "../../rules/tuning";
-import { PLACE_IDS, type PlaceId } from "../places/places";
+import { STATIC_STEPS } from "../../../rules/tuning";
+import { PLACE_IDS, type PlaceId } from "../../places/places";
 import { BED_NAMES, type BedName, bedOf, bedPlays, bedsAhead } from "./beds";
 
 /** Returns the beds and layers that play under a place at a multiplier. */

@@ -27,8 +27,8 @@ import { energyOf } from "../view/art/energy";
 import { burrInk } from "../view/art/things";
 import { ADRIFT_FRAMES } from "../view/art/pilot_art";
 import { breakOf, impactOf, shardPushOf, rimToward } from "../view/art/breaks";
-import { RESCUE_RING, SPRING } from "../view/effects/rescue";
-import { RINGS, ringOf } from "../view/effects/flourish";
+import { RESCUE_RING, SPRING } from "../view/effects/flourishes/rescue";
+import { RINGS, ringOf } from "../view/effects/flourishes/flourish";
 import {
   BOULDER_HOLD_MS,
   BURST_SHARDS,
@@ -40,7 +40,7 @@ import {
   SLOWED_MS,
   SLOW_MS,
   STILL_MARK_MS,
-} from "../view/effects/timing";
+} from "../view/effects/flourishes/timing";
 import { type FieldEvent, shipAt } from "../view/field/frame";
 import { Steering } from "../view/steering/steering";
 import type { BeltScene } from "./belt_scene";

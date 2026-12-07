@@ -6,23 +6,23 @@ import {
   type SoundLevel,
   gainOf,
 } from "@fz/core/sound_mix";
-import type { EffectKind, PickupId } from "../../rules/catalog/pickups";
+import type { EffectKind, PickupId } from "../../../rules/catalog/pickups";
 import {
   type RockKindId,
   type RockSize,
   type SizeOf,
   hasTrait,
-} from "../../rules/catalog/rocks";
-import type { WeaponId } from "../../rules/catalog/weapons";
-import { FULL_STEP } from "../../rules/sparks/charge";
-import { STATIC_STEPS } from "../../rules/tuning";
+} from "../../../rules/catalog/rocks";
+import type { WeaponId } from "../../../rules/catalog/weapons";
+import { FULL_STEP } from "../../../rules/sparks/charge";
+import { STATIC_STEPS } from "../../../rules/tuning";
 import {
   type FieldEvent,
   type FieldEventKind,
   rockKindOf,
   rockSizeOf,
   weaponOf,
-} from "../field/frame";
+} from "../../field/frame";
 
 /**
  * Whether each family of the game's sounds is tuned: in key, so a play of

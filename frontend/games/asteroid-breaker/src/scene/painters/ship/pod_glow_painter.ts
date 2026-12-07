@@ -14,7 +14,7 @@ import {
   podFlashAt,
   podFlashTone,
   zapShare,
-} from "../../../view/effects/pod_glow";
+} from "../../../view/effects/flourishes/pod_glow";
 import type { Drawn } from "../../../view/field/frame";
 import { type FieldMetrics, toCanvas } from "../../../view/field/field_metrics";
 import { COPY_SHARES, isNearerSides } from "../copy_shares";

@@ -1,10 +1,10 @@
 import { gainOf } from "@fz/core/sound_mix";
-import type { RockKindId, RockSize } from "../../rules/catalog/rocks";
-import type { LoggedRock } from "../../rules/field/events";
-import { type Field, steerField } from "../../rules/field/field";
-import { endEffects } from "../../rules/rocks/pickups";
-import { hitRock } from "../../rules/rocks/rocks";
-import { STILL } from "../../rules/ship/ship";
+import type { RockKindId, RockSize } from "../../../rules/catalog/rocks";
+import type { LoggedRock } from "../../../rules/field/events";
+import { type Field, steerField } from "../../../rules/field/field";
+import { endEffects } from "../../../rules/rocks/pickups";
+import { hitRock } from "../../../rules/rocks/rocks";
+import { STILL } from "../../../rules/ship/ship";
 import {
   KEEPER,
   catchOn,
@@ -13,7 +13,7 @@ import {
   shipOf,
   stepTimes,
   wholeRocks,
-} from "../../testing/field_picture";
+} from "../../../testing/field_picture";
 import {
   BURST_PULLS,
   DASH_GUARD_STEPS,

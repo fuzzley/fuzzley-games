@@ -1,5 +1,5 @@
-import { ART_PALETTE } from "../../testing/art_frames";
-import { mixTone } from "../colors/tones";
+import { ART_PALETTE } from "../../../testing/art_frames";
+import { mixTone } from "../../colors/tones";
 import {
   POD_FLASH,
   type PodFlash,

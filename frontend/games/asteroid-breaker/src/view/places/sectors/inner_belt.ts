@@ -1,11 +1,11 @@
-import { TURN } from "../../rules/angles";
+import { TURN } from "../../../rules/angles";
 import {
   type GlobeRing,
   type RingView,
   bandOf,
   between,
   globe,
-} from "./globes";
+} from "../globes";
 import {
   type Flat,
   type Mark,
@@ -15,7 +15,7 @@ import {
   flatsOf,
   poolsAt,
   washAt,
-} from "./marks";
+} from "../marks";
 
 /** The ringed planet's faces, in rings from its edge in. */
 const PLANET: readonly GlobeRing[] = [

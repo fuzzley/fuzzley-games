@@ -1,6 +1,6 @@
-import type { Field } from "../../rules/field/field";
-import { stepsIn } from "../../rules/stepper";
-import { KEEPER, fieldFrom } from "../../testing/field_picture";
+import type { Field } from "../../../rules/field/field";
+import { stepsIn } from "../../../rules/stepper";
+import { KEEPER, fieldFrom } from "../../../testing/field_picture";
 import type { SoundName } from "./sounds";
 import { DASHES_A_CALL, PATIENCE_MS, Voice } from "./voice";
 

@@ -18,8 +18,8 @@ import {
   MOST_POINTS_CHARACTERS,
   pointsLabel,
   riseOf,
-} from "../../../view/effects/flourish";
-import { POINTS_MS } from "../../../view/effects/timing";
+} from "../../../view/effects/flourishes/flourish";
+import { POINTS_MS } from "../../../view/effects/flourishes/timing";
 import { toCanvas } from "../../../view/field/field_metrics";
 import type { FieldEvent } from "../../../view/field/frame";
 import { POINTS_ATLAS, PointsAtlas } from "../../points_atlas";

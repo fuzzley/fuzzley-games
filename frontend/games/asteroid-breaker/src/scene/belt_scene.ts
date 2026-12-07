@@ -28,13 +28,13 @@ import { PICTURE_FRAMES, type Pictures } from "../view/art/art";
 import type { PointsFont } from "../view/art/points_art";
 import { commandOfKey } from "../view/steering/controls";
 import { type Deck, deckOf } from "../view/steering/deck";
-import { effectsOf, flourishesOf } from "../view/effects/effects";
+import { effectsOf, flourishesOf } from "../view/effects/flourishes/effects";
 import {
   BED_NAMES,
   type BedName,
   bedPlays,
   bedsAhead,
-} from "../view/effects/beds";
+} from "../view/effects/audio/beds";
 import {
   LODESTONE_HUM,
   SOUNDS,
@@ -43,8 +43,11 @@ import {
   type SoundTake,
   THRUST,
   isSwitchedOn,
-} from "../view/effects/sounds";
-import { FieldSounds, type PlaySound } from "../view/effects/field_sounds";
+} from "../view/effects/audio/sounds";
+import {
+  FieldSounds,
+  type PlaySound,
+} from "../view/effects/audio/field_sounds";
 import type { PlaceId } from "../view/places/places";
 import {
   type BoardSetting,

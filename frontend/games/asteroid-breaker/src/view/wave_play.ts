@@ -8,7 +8,7 @@ import { type Field, steerField, stepField } from "../rules/field/field";
 import { STILL, type Steer } from "../rules/ship/ship";
 import { createFieldClock } from "../rules/stepper";
 import type { Place } from "../rules/torus";
-import { holdMsOf } from "./effects/effects";
+import { holdMsOf } from "./effects/flourishes/effects";
 import type { FieldFrame } from "./field/frame";
 import { PLACE_IDS, type PlaceId } from "./places/places";
 

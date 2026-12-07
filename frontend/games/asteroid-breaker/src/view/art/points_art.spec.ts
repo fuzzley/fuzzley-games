@@ -1,4 +1,4 @@
-import { MOST_POINTS_CHARACTERS } from "../effects/flourish";
+import { MOST_POINTS_CHARACTERS } from "../effects/flourishes/flourish";
 import {
   type Glyph,
   type MeasuredText,

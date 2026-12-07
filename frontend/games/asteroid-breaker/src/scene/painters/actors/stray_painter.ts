@@ -16,8 +16,8 @@ import {
   BAIL_OUT_SPEED,
   bailOutShown,
   bobShare,
-} from "../../../view/effects/flourish";
-import { BAIL_OUT_MS } from "../../../view/effects/timing";
+} from "../../../view/effects/flourishes/flourish";
+import { BAIL_OUT_MS } from "../../../view/effects/flourishes/timing";
 import { type FieldMetrics, toCanvas } from "../../../view/field/field_metrics";
 import { ATLAS } from "../../atlas";
 import type { PaintContext, Painter } from "../painter";

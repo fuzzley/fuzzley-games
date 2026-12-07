@@ -25,7 +25,7 @@ import {
 import { ROLES } from "../../testing/roles";
 import { beltPalette } from "../colors/palette";
 import { mixTone } from "../colors/tones";
-import { GOLDEN_ANGLE } from "../effects/flourish";
+import { GOLDEN_ANGLE } from "../effects/flourishes/flourish";
 import { CHEVRON_LITS, type ChevronLit } from "../field/warning";
 import { atlasFrames } from "./art";
 import { energyOf } from "./energy";

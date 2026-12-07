@@ -7,7 +7,7 @@ import {
   createSprungLine,
   springShare,
   sprungLine,
-} from "../../../view/effects/rescue";
+} from "../../../view/effects/flourishes/rescue";
 import {
   BUBBLE_REACH,
   TOW_RADIUS,
@@ -29,7 +29,7 @@ import {
   GOLDEN_ANGLE,
   blinkShown,
   bobShare,
-} from "../../../view/effects/flourish";
+} from "../../../view/effects/flourishes/flourish";
 import { type FieldMetrics, toCanvas } from "../../../view/field/field_metrics";
 import { type FieldEvent, wrappedBetween } from "../../../view/field/frame";
 import {

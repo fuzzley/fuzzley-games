@@ -3,7 +3,7 @@ import { booleanOr } from "@fz/core/json";
 import { isOneOf } from "@fz/core/records";
 import { type StoredFields, storedSignal } from "@fz/ui/storage";
 import { type Speed, isSpeed } from "../../rules/speed";
-import type { SoundSwitches } from "../../view/effects/sounds";
+import type { SoundSwitches } from "../../view/effects/audio/sounds";
 
 /** Where the settings are kept. Renaming it loses every player's. */
 const SETTINGS_KEY = "asteroid-breaker-settings";

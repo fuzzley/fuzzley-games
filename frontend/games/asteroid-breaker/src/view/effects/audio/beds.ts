@@ -2,7 +2,7 @@
 // the multiplier climbs, which the scene holds each frame by these rules.
 
 import { keysOf, recordOf } from "@fz/core/records";
-import { PLACE_IDS, type PlaceId } from "../places/places";
+import { PLACE_IDS, type PlaceId } from "../../places/places";
 
 /** The bed each place plays under its waves, by the name the sound kit gives its file. */
 const BED_OF_PLACE = {

@@ -20,7 +20,7 @@ import {
 } from "../../rules/torus";
 import { SPARK_PULL_SPEED } from "../../rules/tuning";
 import type { BeltPalette } from "../colors/palette";
-import { blinkShown } from "../effects/flourish";
+import { blinkShown } from "../effects/flourishes/flourish";
 import type { FieldView } from "../field/frame";
 import { sparkPoints } from "./breaks";
 import { type Halo, type WrittenHalo, energyOf } from "./energy";

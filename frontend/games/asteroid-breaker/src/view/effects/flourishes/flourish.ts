@@ -8,10 +8,14 @@
 import { formatPoints } from "@fz/core/format";
 import { shareDone } from "@fz/core/math";
 import { isKeyOf } from "@fz/core/records";
-import { ROCK_KIND_IDS, ROCK_SIZES, rockKind } from "../../rules/catalog/rocks";
-import { NOSE } from "../../rules/ship/shots";
-import { stepsIn } from "../../rules/stepper";
-import { type Moving, type Torus, wrap } from "../../rules/torus";
+import {
+  ROCK_KIND_IDS,
+  ROCK_SIZES,
+  rockKind,
+} from "../../../rules/catalog/rocks";
+import { NOSE } from "../../../rules/ship/shots";
+import { stepsIn } from "../../../rules/stepper";
+import { type Moving, type Torus, wrap } from "../../../rules/torus";
 import {
   BURR_POINTS,
   DASH_MS,
@@ -20,9 +24,9 @@ import {
   STEP_S,
   STRAY_HOME_POINTS,
   STRAY_POINTS,
-} from "../../rules/tuning";
-import type { BeltPalette } from "../colors/palette";
-import type { Drawn, FieldEvent, FieldEventKind } from "../field/frame";
+} from "../../../rules/tuning";
+import type { BeltPalette } from "../../colors/palette";
+import type { Drawn, FieldEvent, FieldEventKind } from "../../field/frame";
 import { boulderInks } from "./boulder";
 import {
   BAIL_OUT_BLINK_MS,

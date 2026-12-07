@@ -101,9 +101,13 @@ import {
   rockPictures,
 } from "../view/art/rock_art";
 import { MOST_BAKED_UNIT, bakedScale } from "../view/art/shapes";
-import { SOUNDS, SOUND_NAMES, type SoundName } from "../view/effects/sounds";
-import { PATIENCE_MS } from "../view/effects/voice";
-import { BED_NAMES, type BedName } from "../view/effects/beds";
+import {
+  SOUNDS,
+  SOUND_NAMES,
+  type SoundName,
+} from "../view/effects/audio/sounds";
+import { PATIENCE_MS } from "../view/effects/audio/voice";
+import { BED_NAMES, type BedName } from "../view/effects/audio/beds";
 import type { BeltPalette } from "../view/colors/palette";
 import { farLight } from "../view/colors/rock_light";
 import {

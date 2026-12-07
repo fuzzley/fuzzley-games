@@ -24,7 +24,7 @@ import type { Pictures } from "../view/art/art";
 import { type PointsFont, letteringUnit } from "../view/art/points_art";
 import { bakedScale } from "../view/art/shapes";
 import { type BeltPalette, beltPalette } from "../view/colors/palette";
-import { SOUND_NAMES, type SoundSwitches } from "../view/effects/sounds";
+import { SOUND_NAMES, type SoundSwitches } from "../view/effects/audio/sounds";
 import {
   type BoardSetting,
   type FieldLayout,

@@ -9,7 +9,7 @@ import { SettingsDrawerComponent } from "@fz/game-ui/settings_drawer";
 import { ChoiceListComponent, type ChoiceOption } from "@fz/ui/radio_group";
 import { ThemePickerComponent } from "@fz/ui/theme";
 import type { Speed } from "../../rules/speed";
-import type { SoundSwitches } from "../../view/effects/sounds";
+import type { SoundSwitches } from "../../view/effects/audio/sounds";
 import {
   TUNING_SLIDERS,
   type TuningNumber,

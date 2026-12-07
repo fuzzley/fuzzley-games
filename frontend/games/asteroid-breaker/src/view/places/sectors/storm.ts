@@ -1,7 +1,7 @@
 import { drawFrom } from "@fz/core/random";
 import type { Point } from "@fz/phaser/shapes";
-import { TURN } from "../../rules/angles";
-import { between, forked } from "./globes";
+import { TURN } from "../../../rules/angles";
+import { between, forked } from "../globes";
 import {
   type Bank,
   type Flicker,
@@ -11,7 +11,7 @@ import {
   type Site,
   poolsAt,
   washAt,
-} from "./marks";
+} from "../marks";
 
 /** A degree, in radians. */
 const DEGREE = TURN / 360;

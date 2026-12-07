@@ -5,7 +5,10 @@ import {
   MUZZLE_REACH,
   muzzleHalo,
 } from "../../../view/art/energy";
-import { muzzleAt, muzzleBeatOf } from "../../../view/effects/flourish";
+import {
+  muzzleAt,
+  muzzleBeatOf,
+} from "../../../view/effects/flourishes/flourish";
 import type { Drawn } from "../../../view/field/frame";
 import { Copies } from "../copies";
 import type { HaloPainter } from "../halo_painter";

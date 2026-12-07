@@ -39,7 +39,11 @@ import {
 } from "../../../view/art/breaks";
 import { type Energy, energyOf } from "../../../view/art/energy";
 import type { BeltPalette } from "../../../view/colors/palette";
-import { BREAK_MS, HELD_MS, BURST_MS } from "../../../view/effects/timing";
+import {
+  BREAK_MS,
+  HELD_MS,
+  BURST_MS,
+} from "../../../view/effects/flourishes/timing";
 import { type FieldMetrics, toCanvas } from "../../../view/field/field_metrics";
 import {
   type FieldEvent,

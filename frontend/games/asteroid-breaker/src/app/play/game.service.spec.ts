@@ -55,7 +55,7 @@ import {
 } from "../../testing/play";
 import { type Feel, TUNED } from "../../view/debug_tuning";
 import { CLEARED_BUZZ, LOST_BUZZ } from "../../view/effects/haptics";
-import { CLEARED_MS } from "../../view/effects/timing";
+import { CLEARED_MS } from "../../view/effects/flourishes/timing";
 import type { BoardSetting } from "../../view/field/field_metrics";
 import { constellationAt } from "../../view/field/specks";
 import { TALLY_COUNT_MS } from "../../view/tally";

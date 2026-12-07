@@ -1,6 +1,6 @@
 import type { Moving } from "../rules/torus";
-import { farthestCorner } from "../view/effects/cleared";
-import { type Flourish, holdMsOf } from "../view/effects/effects";
+import { farthestCorner } from "../view/effects/flourishes/cleared";
+import { type Flourish, holdMsOf } from "../view/effects/flourishes/effects";
 import { burrInk } from "../view/art/things";
 import {
   bailOutWayOf,
@@ -8,9 +8,13 @@ import {
   popShardsOf,
   ringColorOf,
   ringOf,
-} from "../view/effects/flourish";
-import { FlourishClock } from "../view/effects/flourish_clock";
-import { BURST_SHARDS, SLOWED_MS, SLOW_MS } from "../view/effects/timing";
+} from "../view/effects/flourishes/flourish";
+import { FlourishClock } from "../view/effects/flourishes/flourish_clock";
+import {
+  BURST_SHARDS,
+  SLOWED_MS,
+  SLOW_MS,
+} from "../view/effects/flourishes/timing";
 import type { FieldEvent } from "../view/field/frame";
 import type { FieldCamera } from "./field_camera";
 import type { BlastPainter } from "./painters/flourishes/blast_painter";

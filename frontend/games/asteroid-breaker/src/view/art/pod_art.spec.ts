@@ -11,7 +11,7 @@ import {
   reachOf,
 } from "../../testing/art_frames";
 import type { BeltPalette } from "../colors/palette";
-import { DASH_TRAIL } from "../effects/timing";
+import { DASH_TRAIL } from "../effects/flourishes/timing";
 import { LEANS, furFrame, pilotFrames } from "./pilot_art";
 import {
   CANOPY,

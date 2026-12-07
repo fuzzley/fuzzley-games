@@ -10,7 +10,7 @@ import {
   rect,
   wash,
 } from "@fz/phaser/shapes";
-import { KICK_CSS_PX, SHAKE_CSS_PX } from "../effects/timing";
+import { KICK_CSS_PX, SHAKE_CSS_PX } from "../effects/flourishes/timing";
 import type { FieldMetrics } from "../field/field_metrics";
 import { type Depth, type Star, starCount } from "../field/specks";
 import {

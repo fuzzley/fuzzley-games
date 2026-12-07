@@ -8,7 +8,7 @@ import {
   kindsLoggedOn,
   shipOf,
 } from "../testing/field_picture";
-import { BOULDER_HOLD_MS } from "./effects/timing";
+import { BOULDER_HOLD_MS } from "./effects/flourishes/timing";
 import { PLACE_IDS } from "./places/places";
 import { WavePlay } from "./wave_play";
 

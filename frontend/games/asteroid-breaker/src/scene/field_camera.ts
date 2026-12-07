@@ -1,6 +1,10 @@
 import type { Cameras } from "phaser";
 import type { Moving } from "../rules/torus";
-import { type Jolt, type Jolts, cameraShift } from "../view/effects/flourish";
+import {
+  type Jolt,
+  type Jolts,
+  cameraShift,
+} from "../view/effects/flourishes/flourish";
 import type { FieldMetrics } from "../view/field/field_metrics";
 import type { PaintContext, Painter } from "./painters/painter";
 

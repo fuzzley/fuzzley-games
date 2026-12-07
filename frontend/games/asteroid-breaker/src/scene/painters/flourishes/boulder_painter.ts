@@ -19,7 +19,7 @@ import {
   cracksOf,
   thrownReach,
   thrownShare,
-} from "../../../view/effects/boulder";
+} from "../../../view/effects/flourishes/boulder";
 import {
   type Drawn,
   type FieldEvent,

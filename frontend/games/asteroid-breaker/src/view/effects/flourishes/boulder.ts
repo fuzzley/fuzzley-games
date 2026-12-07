@@ -6,12 +6,12 @@
 import { easeOutCubic, lerp, shareDone } from "@fz/core/math";
 import { createRandom } from "@fz/core/random";
 import type { Point } from "@fz/phaser/shapes";
-import { ROCK_KIND_IDS, rockKind } from "../../rules/catalog/rocks";
-import { ROCK_OUTLINES } from "../../rules/rocks/rocks";
-import { rockShape } from "../art/rock_art";
-import { around } from "../art/rocks/space";
-import type { BeltPalette } from "../colors/palette";
-import { mixTone } from "../colors/tones";
+import { ROCK_KIND_IDS, rockKind } from "../../../rules/catalog/rocks";
+import { ROCK_OUTLINES } from "../../../rules/rocks/rocks";
+import { rockShape } from "../../art/rock_art";
+import { around } from "../../art/rocks/space";
+import type { BeltPalette } from "../../colors/palette";
+import { mixTone } from "../../colors/tones";
 import { BOULDER_HOLD_MS, BOULDER_THROW_MS } from "./timing";
 
 /** White, which a dark palette's hot cracks are mixed toward. */

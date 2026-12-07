@@ -1,8 +1,8 @@
 // The fuzzball's voice: which events it calls at, and its patience, by the
 // field's own clock, so it speaks rarely and never in a pile-up.
 
-import { stepsIn } from "../../rules/stepper";
-import type { FieldEvent, FieldEventKind, FieldView } from "../field/frame";
+import { stepsIn } from "../../../rules/stepper";
+import type { FieldEvent, FieldEventKind, FieldView } from "../../field/frame";
 import type { SoundName } from "./sounds";
 
 /** The least time between two of the fuzzball's calls, in milliseconds. */

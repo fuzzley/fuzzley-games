@@ -1,7 +1,7 @@
 import { lerp } from "@fz/core/math";
 import { drawFrom } from "@fz/core/random";
 import type { Point } from "@fz/phaser/shapes";
-import { TURN } from "../../rules/angles";
+import { TURN } from "../../../rules/angles";
 import {
   type GlobeRing,
   type RingView,
@@ -11,7 +11,7 @@ import {
   onRing,
   polar,
   rotated,
-} from "./globes";
+} from "../globes";
 import {
   type Mark,
   SHORT_SIDE,
@@ -20,7 +20,7 @@ import {
   flatsOf,
   poolsAt,
   washAt,
-} from "./marks";
+} from "../marks";
 
 /** The moon's faces, in rings from its edge in. */
 const MOON: readonly GlobeRing[] = [

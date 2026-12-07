@@ -1,11 +1,15 @@
 import { recordOf } from "@fz/core/records";
-import { ROCK_SIZES, type RockSize, hasTrait } from "../../rules/catalog/rocks";
+import {
+  ROCK_SIZES,
+  type RockSize,
+  hasTrait,
+} from "../../../rules/catalog/rocks";
 import {
   type FieldEvent,
   type FieldEventKind,
   rockKindOf,
   rockSizeOf,
-} from "../field/frame";
+} from "../../field/frame";
 import { BOULDER_HOLD_MS, ZAP_HOLD_MS } from "./timing";
 
 /**
