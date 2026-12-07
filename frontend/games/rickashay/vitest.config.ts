@@ -1,5 +1,6 @@
 import { angularTests } from "@fz/dev/vitest";
 import { defineConfig } from "vitest/config";
+import { HELD_AS_RULES } from "./eslint.config.js";
 
 /** The floor of the rules and the view, near 100%, since each is a spec's picture of a field. */
 const PURE_FLOOR = {
@@ -8,6 +9,16 @@ const PURE_FLOOR = {
   functions: 100,
   lines: 100,
 };
+
+/** Coverage threshold map spanning every helper on `HELD_AS_RULES`, empty when none are listed. */
+const HELD_AS_RULES_THRESHOLDS =
+  HELD_AS_RULES.length === 0
+    ? {}
+    : {
+        [HELD_AS_RULES.length === 1
+          ? (HELD_AS_RULES[0] ?? "")
+          : `{${HELD_AS_RULES.join(",")}}`]: PURE_FLOOR,
+      };
 
 export default defineConfig(
   angularTests({
@@ -23,8 +34,7 @@ export default defineConfig(
       // The players and the checks the certificates, the floors and the
       // marks are found and held with, and the run the scripts keep, held
       // as the rules are, at their floor.
-      "src/testing/{line_play,wall_score,blind,sweet_spot,rally_mark,certify_api,report_api,kept_run,script_api,screenshot_api}.ts":
-        PURE_FLOOR,
+      ...HELD_AS_RULES_THRESHOLDS,
       // The scene and the shell at Brick Fuzz Pop's floors, so a part
       // without specs fails the run.
       "src/scene/**": {

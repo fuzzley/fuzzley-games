@@ -2,6 +2,7 @@ import {
   angular,
   phaser,
   phaserGameLayers,
+  pureTestingHelpers,
   scripts,
   templates,
   tests,
@@ -54,27 +55,17 @@ export default defineConfig(
       ],
     },
   },
-  templates({ files: ["src/**/*.html"] }),
+  templates({
+    files: ["src/**/*.html"],
+    // The bar leaves the buttons Fast-forward and Skip fill empty, as it does
+    // Pause and Sound, which the rule can't see from the bar's template.
+    elementsContentAllowList: ["fzFastForward", "appSkip"],
+  }),
   // How to play draws its three diagrams in the page's palette, each a
   // picture with a name, which no icon is.
   {
     files: ["src/app/help/help.component.html"],
     rules: { "fz-template/no-inline-svg": "off" },
-  },
-  // The bar's template leaves the buttons Fast-forward and Skip fill empty,
-  // as it does Pause's and Sound's, which the rule can't see. The list
-  // replaces templates()' own, so it names Pause and Sound again, for the
-  // bar's template alone.
-  {
-    files: ["src/app/bar/bar.component.html"],
-    rules: {
-      "@angular-eslint/template/elements-content": [
-        "error",
-        {
-          allowList: ["fzBarPause", "fzBarSound", "fzFastForward", "appSkip"],
-        },
-      ],
-    },
   },
   tests({
     files: [
@@ -88,6 +79,8 @@ export default defineConfig(
   scripts({
     files: ["tools/**/*.mjs", "eslint.config.js", "stylelint.config.js"],
   }),
+  // Before phaserGameLayers() so the rules' fence overrides it on HELD_AS_RULES.
+  pureTestingHelpers(),
   // Each layer imports only the layers below it, and the same layer of
   // @fz/brick-wall and those below it, and the rules and the view read only
   // what they are handed. The rules, and the helpers held as they are, keep
@@ -98,28 +91,4 @@ export default defineConfig(
     heldAsRules: { root: import.meta.dirname, files: HELD_AS_RULES },
     exact: true,
   }),
-  // The specs' helpers take Angular by type alone, so they declare nothing
-  // Analog's plugin must compile: every project compiles them with Vite's
-  // oxc, alike, and coverage adds their runs up (`@fz/dev`'s
-  // `angularTests({ projects })`, in its `src/vitest.ts`). The helpers held
-  // as the rules are hold to the rules' fence instead.
-  {
-    files: ["src/testing/**/*.ts"],
-    ignores: ["**/*.spec.ts", ...HELD_AS_RULES],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: ["@angular/*"],
-              allowTypeImports: true,
-              message:
-                "The specs' helpers take Angular by type alone, since every project compiles them with oxc rather than Analog's plugin.",
-            },
-          ],
-        },
-      ],
-    },
-  },
 );

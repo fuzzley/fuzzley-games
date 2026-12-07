@@ -1,5 +1,5 @@
 // Rickashay's sound lab, which its dev server alone serves, at sound-lab/
-// (`@fz/dev/sound-lab`, in vite.config.ts): the sprite the scene will play,
+// (`soundLab: true` in `gameConfig()`, vite.config.ts): the sprite the scene will play,
 // the rally's eleven notes one after another, and moments of a round played
 // as the game plays them, at a flight's pace, each strike on the note its
 // rally has reached, to tune the sounds by at the feel gate.

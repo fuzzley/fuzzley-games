@@ -1,6 +1,6 @@
 {
   // What runs in Node through Vite: the configs Vite and Vitest run, and the
-  // specs under tools/, of the scripts there and of eslint.config.js.
+  // specs under tools/, of the scripts there.
   // @fz/style's Vite plugin imports its modules by their full file names, as
   // Node needs.
   "extends": "./tsconfig.json",

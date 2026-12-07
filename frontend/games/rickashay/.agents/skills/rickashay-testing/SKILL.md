@@ -47,9 +47,9 @@ Then:
 - **A helper that finds or holds a certificate, or that a script loads, is
   held as the rules are.** It goes on `HELD_AS_RULES` in `eslint.config.js`,
   which holds it to the rules' fence and their exact arithmetic, so a line
-  found in Node clears its level in every browser, and on the list of
-  helpers `vitest.config.ts` holds to the rules' floor. Neither list takes
-  a glob. Nothing a script loads may import Vitest, as
+  found in Node clears its level in every browser, and which
+  `vitest.config.ts` imports to hold those helpers to the rules' floor. The
+  list takes no glob. Nothing a script loads may import Vitest, as
   `@fz/brick-wall/testing/holders` and `src/testing/every_level.ts` do, so
   `src/testing/certify_api.ts` keeps its own copy of the floor games' count
   and stride, which its spec holds to the holders'.
