@@ -25,7 +25,8 @@ export default defineConfig(
     },
     projects: {
       root: import.meta.dirname,
-      // The rules and the scripts touch no page. The specs' helpers stay with
+      // The rules and the scripts touch no page, but for the layout check's
+      // inspection, whose spec opts into jsdom. The specs' helpers stay with
       // `dom`, as some configure Angular's TestBed.
       pure: ["src/rules", "tools"],
     },
