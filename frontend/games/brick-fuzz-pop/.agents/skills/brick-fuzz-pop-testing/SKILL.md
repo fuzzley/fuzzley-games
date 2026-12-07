@@ -80,7 +80,7 @@ Then:
 - **Every flight is held to checks over seeded random walls.**
   `src/rules/flight/flight.spec.ts` holds `fly()`, whole and dropped, in
   seeded batches, to `orderProblemsOf()` and `trackProblemsOf()`
-  (`flight_fixtures.ts`) and to `clearanceProblemsOf()` and
+  (`src/testing/flight_invariants.ts`) and to `clearanceProblemsOf()` and
   `dropProblemsOf()` (`src/testing/random_flights.ts`).
   `src/rules/flight/cast.spec.ts` holds `cast()` to a scan of every brick
   (`castByScan()`, `src/testing/cast_reference.ts`). Each one's doc says

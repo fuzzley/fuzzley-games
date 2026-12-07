@@ -195,7 +195,7 @@ spec.
     `takeIn()` (`src/view/round_play.ts`), which the compiler and lint
     hold to every kind;
   - its place among a moment's events where `fly()` orders them and where
-    `orderProblemsOf()` (`src/testing/flight_fixtures.ts`) checks them, a
+    `orderProblemsOf()` (`src/testing/flight_invariants.ts`) checks them, a
     fuzzball's event a rank in each's table, `BALL_RANK` and `BALL_ORDER`,
     which the compiler asks for;
   - its drawing in the scene's painters.

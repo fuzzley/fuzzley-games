@@ -7,11 +7,11 @@ import { RADIUS } from "@fz/brick-wall/rules/field";
 import { FLOORWARD, LEFT } from "@fz/brick-wall/rules/grid";
 import { wallFrom } from "@fz/brick-wall/rules/level_picture";
 import { createRandom } from "@fz/core/random";
+import { FLIGHT_FIXTURES } from "../../testing/flight_fixtures";
 import {
-  FLIGHT_FIXTURES,
   orderProblemsOf,
   trackProblemsOf,
-} from "../../testing/flight_fixtures";
+} from "../../testing/flight_invariants";
 import { eventsOf, near } from "../../testing/flights";
 import {
   clearanceProblemsOf,
