@@ -1,3 +1,4 @@
+import { itemAt } from "@fz/core/records";
 import type { ArtScale } from "@fz/phaser/shapes";
 import {
   ROCK_KIND_IDS,
@@ -704,15 +705,18 @@ describe("wholeAt()", () => {
 
 describe("shardAt()", () => {
   /** A hero of the stone's that lies off its middle. */
-  const hero = STONE.shards.find((shard) => shard.hero) ?? STONE.shards[0];
+  const hero = itemAt(
+    STONE.shards.filter((shard) => shard.hero),
+    0,
+  );
 
   it("lays a shard where its facet lay, at its size, as the rock comes apart, turned with the rock", () => {
     const turn = 0.7;
     const into = placed();
 
-    shardAt(hero!, brokenAt(STONE, turn), 30, DARK, ART_SCALE, into);
+    shardAt(hero, brokenAt(STONE, turn), 30, DARK, ART_SCALE, into);
 
-    const at = turnedBy(hero!.at, turn);
+    const at = turnedBy(hero.at, turn);
     expect({ ...into, color: 0 }).toEqual({
       x: at.x * LARGE_PX,
       y: at.y * LARGE_PX,
@@ -728,13 +732,13 @@ describe("shardAt()", () => {
     const into = placed();
     const broken = brokenAt(STONE, 0, blow);
 
-    shardAt(hero!, broken, 30 + hero!.life * 0.999, DARK, ART_SCALE, into);
+    shardAt(hero, broken, 30 + hero.life * 0.999, DARK, ART_SCALE, into);
 
-    const heading = Math.atan2(hero!.out.y + 0.38, hero!.out.x) + hero!.sway;
-    const far = hero!.reach;
+    const heading = Math.atan2(hero.out.y + 0.38, hero.out.x) + hero.sway;
+    const far = hero.reach;
     expect([into.x / LARGE_PX, into.y / LARGE_PX]).toEqual([
-      expect.closeTo(hero!.at.x + Math.cos(heading) * far, 6),
-      expect.closeTo(hero!.at.y + Math.sin(heading) * far, 6),
+      expect.closeTo(hero.at.x + Math.cos(heading) * far, 6),
+      expect.closeTo(hero.at.y + Math.sin(heading) * far, 6),
     ]);
   });
 
@@ -753,26 +757,26 @@ describe("shardAt()", () => {
 
   it("tumbles it and shrinks it as it flies", () => {
     const into = placed();
-    const half = 30 + hero!.life / 2;
+    const half = 30 + hero.life / 2;
 
-    shardAt(hero!, brokenAt(STONE, 0.2), half, DARK, ART_SCALE, into);
+    shardAt(hero, brokenAt(STONE, 0.2), half, DARK, ART_SCALE, into);
 
     expect([into.turn, into.scale]).toEqual([
-      0.2 + hero!.spin / 2,
-      (LARGE_PX * (1 + hero!.shrink)) / 2,
+      0.2 + hero.spin / 2,
+      (LARGE_PX * (1 + hero.shrink)) / 2,
     ]);
   });
 
   it("colors it as the field's light falls on the way it faces once its flash is over, fading toward the field's color", () => {
     const into = placed();
-    const since = 30 + hero!.life / 2;
-    const turned = 0.2 + hero!.spin / 2;
+    const since = 30 + hero.life / 2;
+    const turned = 0.2 + hero.spin / 2;
 
-    shardAt(hero!, brokenAt(STONE, 0.2), since, DARK, ART_SCALE, into);
+    shardAt(hero, brokenAt(STONE, 0.2), since, DARK, ART_SCALE, into);
 
     const lit = inLight(
       DARK.rocks.stone,
-      litBy(hero!.facing, turned, DARK.rockLight),
+      litBy(hero.facing, turned, DARK.rockLight),
     );
     expect([into.color, into.alpha]).toEqual([
       mixTone(lit, DARK.field, 0.5 ** 1.6 * 0.85),
@@ -783,7 +787,10 @@ describe("shardAt()", () => {
   it("colors a crystal's gem in the crystal's ink, its body in a stone's", () => {
     const crystal = breakOf({ kind: "crystal", size: "large", outline: 0 });
     const inkOf = (part: "gem" | "body"): number => {
-      const shard = crystal.shards.find((each) => each.part === part)!;
+      const shard = itemAt(
+        crystal.shards.filter((each) => each.part === part),
+        0,
+      );
       const into = placed();
       shardAt(shard, brokenAt(crystal), 30 + 100, DARK, ART_SCALE, into);
       const faced = litBy(
@@ -815,31 +822,24 @@ describe("shardAt()", () => {
     const after = placed();
     const broken = brokenAt(STONE);
 
-    shardAt(hero!, broken, 31, DARK, ART_SCALE, flashed);
-    shardAt(hero!, broken, 95, DARK, ART_SCALE, after);
+    shardAt(hero, broken, 31, DARK, ART_SCALE, flashed);
+    shardAt(hero, broken, 95, DARK, ART_SCALE, after);
 
     const lit = inLight(
       DARK.rocks.stone,
-      litBy(hero!.facing, hero!.spin * (65 / hero!.life), DARK.rockLight),
+      litBy(hero.facing, hero.spin * (65 / hero.life), DARK.rockLight),
     );
     expect({
       brighter: flashed.color !== after.color,
       over:
         after.color ===
-        mixTone(lit, DARK.field, (65 / hero!.life) ** 1.6 * 0.85),
+        mixTone(lit, DARK.field, (65 / hero.life) ** 1.6 * 0.85),
     }).toEqual({ brighter: true, over: true });
   });
 
   it("is gone once its life has run", () => {
     expect(
-      shardAt(
-        hero!,
-        brokenAt(STONE),
-        30 + hero!.life,
-        DARK,
-        ART_SCALE,
-        placed(),
-      ),
+      shardAt(hero, brokenAt(STONE), 30 + hero.life, DARK, ART_SCALE, placed()),
     ).toBe(false);
   });
 });
@@ -898,21 +898,21 @@ describe("dustAt() and puffAt()", () => {
   });
 
   it("lays each puff on the ring, turned with the rock, swelling as it fades", () => {
-    const [puff] = STONE.puffs;
+    const puff = itemAt(STONE.puffs, 0);
     const ring = round();
     const into = round();
     const turn = 1.1;
     const broken = brokenAt(STONE, turn);
 
     dustAt(broken, 200, DARK, ART_SCALE, ring);
-    puffAt(puff!, broken, 200, DARK, ART_SCALE, into);
+    puffAt(puff, broken, 200, DARK, ART_SCALE, into);
 
     const done = (200 - 15) / (BREAK_MS - 35);
     expect(ninePlaces(into)).toEqual(
       ninePlaces({
-        x: Math.cos(puff!.angle + turn) * ring.radius * puff!.at,
-        y: Math.sin(puff!.angle + turn) * ring.radius * puff!.at,
-        radius: LARGE_PX * puff!.r * (0.7 + 0.9 * done),
+        x: Math.cos(puff.angle + turn) * ring.radius * puff.at,
+        y: Math.sin(puff.angle + turn) * ring.radius * puff.at,
+        radius: LARGE_PX * puff.r * (0.7 + 0.9 * done),
         width: 0,
         color: ring.color,
         alpha: 0.42 * (1 - done),
@@ -921,9 +921,9 @@ describe("dustAt() and puffAt()", () => {
   });
 
   it("shows no puff where no dust shows", () => {
-    const [puff] = STONE.puffs;
+    const puff = itemAt(STONE.puffs, 0);
 
-    expect(puffAt(puff!, brokenAt(STONE), 10, DARK, ART_SCALE, round())).toBe(
+    expect(puffAt(puff, brokenAt(STONE), 10, DARK, ART_SCALE, round())).toBe(
       false,
     );
   });
@@ -1007,13 +1007,13 @@ describe("sparkAt() and tickAt()", () => {
 
   it("throws a break's sparks from near its middle, as wide as its kind's", () => {
     const iron = breakOf({ kind: "iron", size: "large", outline: 0 });
-    const [spark] = iron.sparks;
+    const spark = itemAt(iron.sparks, 0);
     const body = streak();
 
     sparkAt(
-      spark!,
+      spark,
       brokenAt(iron),
-      spark!.delay,
+      spark.delay,
       energy,
       ART_SCALE,
       body,
@@ -1030,22 +1030,22 @@ describe("sparkAt() and tickAt()", () => {
 
 describe("glintAt()", () => {
   const ice = breakOf({ kind: "ice", size: "large", outline: 0 });
-  const [glint] = ice.glints;
+  const glint = itemAt(ice.glints, 0);
 
   it("swells a glint where it shows, turned with the rock, padded, then lets it go", () => {
     const into = placed();
     const turn = 0.4;
-    const peak = glint!.delay + 0.35 * 150;
+    const peak = glint.delay + 0.35 * 150;
 
-    glintAt(glint!, brokenAt(ice, turn), peak, DARK, ART_SCALE, into);
+    glintAt(glint, brokenAt(ice, turn), peak, DARK, ART_SCALE, into);
 
-    const at = turnedBy(glint!.at, turn);
+    const at = turnedBy(glint.at, turn);
     expect(ninePlaces(into)).toEqual(
       ninePlaces({
         x: at.x * LARGE_PX,
         y: at.y * LARGE_PX,
-        turn: glint!.turn,
-        scale: LARGE_PX * glint!.r + 0.6 * ART_SCALE.pixelRatio,
+        turn: glint.turn,
+        scale: LARGE_PX * glint.r + 0.6 * ART_SCALE.pixelRatio,
         color: DARK.glint,
         alpha: 0.95,
       }),
@@ -1056,9 +1056,9 @@ describe("glintAt()", () => {
     const into = placed();
 
     glintAt(
-      glint!,
+      glint,
       brokenAt(ice),
-      glint!.delay + 50,
+      glint.delay + 50,
       ART_PALETTE,
       ART_SCALE,
       into,
@@ -1071,8 +1071,8 @@ describe("glintAt()", () => {
     const into = placed();
     const broken = brokenAt(ice);
 
-    const shown = [glint!.delay - 1, glint!.delay, glint!.delay + 150].map(
-      (since) => glintAt(glint!, broken, since, DARK, ART_SCALE, into),
+    const shown = [glint.delay - 1, glint.delay, glint.delay + 150].map(
+      (since) => glintAt(glint, broken, since, DARK, ART_SCALE, into),
     );
 
     expect(shown).toEqual([false, true, false]);
@@ -1205,9 +1205,11 @@ describe("a held hit's spark", () => {
   });
 
   it("draws its sparks as four-point stars of a radius, pinched and turned", () => {
-    const [first, waist] = sparkPoints(2, 0.5, Math.PI / 2);
+    const points = sparkPoints(2, 0.5, Math.PI / 2);
+    const first = itemAt(points, 0);
+    const waist = itemAt(points, 1);
 
-    expect([first?.x, first?.y, Math.hypot(waist!.x, waist!.y)]).toEqual([
+    expect([first.x, first.y, Math.hypot(waist.x, waist.y)]).toEqual([
       expect.closeTo(0, 12),
       2,
       expect.closeTo(1, 12),
