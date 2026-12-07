@@ -1,4 +1,4 @@
-import { coverOf, outside, stepsBetween } from "./numbers";
+import { coverOf, falling, outside, rising, stepsBetween } from "./numbers";
 
 describe("stepsBetween", () => {
   it("gives how much each number differs from the one before", () => {
@@ -33,5 +33,31 @@ describe("outside", () => {
 describe("coverOf", () => {
   it("returns the share of a span covered from the least value to the most", () => {
     expect(coverOf([3, 5, 4], { least: 2, most: 6 })).toBe(0.5);
+  });
+});
+
+describe("rising and falling", () => {
+  it("accepts strictly increasing runs of two or more numbers and rejects short, flat, decreasing or NaN runs", () => {
+    expect([
+      rising([1, 2, 5]),
+      rising([]),
+      rising([1]),
+      rising([1, 1, 2]),
+      rising([3, 2, 1]),
+      rising([Number.NaN, 1]),
+      rising([1, Number.NaN]),
+    ]).toEqual([true, false, false, false, false, false, false]);
+  });
+
+  it("accepts strictly decreasing runs of two or more numbers and rejects short, flat, increasing or NaN runs", () => {
+    expect([
+      falling([5, 2, 1]),
+      falling([]),
+      falling([1]),
+      falling([2, 2, 1]),
+      falling([1, 2]),
+      falling([Number.NaN, 1]),
+      falling([1, Number.NaN]),
+    ]).toEqual([true, false, false, false, false, false, false]);
   });
 });

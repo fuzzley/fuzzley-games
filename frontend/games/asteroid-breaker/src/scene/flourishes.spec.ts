@@ -7,11 +7,9 @@ import {
   watchUploads,
 } from "@fz/phaser/testing";
 import { GameObjects, Textures } from "phaser";
-import type { Field } from "../rules/field/field";
 import { type Rock, hitRock } from "../rules/rocks/rocks";
 import { nextPilot } from "../rules/ship/pilots";
 import { wrap } from "../rules/torus";
-import { NOSE } from "../rules/ship/shots";
 import { MOST_CREW, ROCK_RADIUS, STATIC_MOST } from "../rules/tuning";
 import { ART_PALETTE } from "../testing/art_frames";
 import {
@@ -33,7 +31,6 @@ import {
   roundsOf,
   scrolledBy,
   shardTints,
-  shownAt,
   slotOf,
   startBoard,
   stepping,
@@ -41,7 +38,6 @@ import {
   toMillionths,
   trianglesOf,
   withShip,
-  zoomOf,
 } from "../testing/belt_board";
 import {
   KEEPER,
@@ -51,7 +47,7 @@ import {
   placeStray,
   shipOf,
 } from "../testing/field_picture";
-import { FLOURISH } from "../view/art/art";
+import { falling, rising } from "../testing/numbers";
 import { burrInk } from "../view/art/things/burrs";
 import {
   HELD_REACH,
@@ -75,7 +71,7 @@ import {
   wholeAt,
 } from "../view/art/fx/breaks/motion";
 import { breakOf } from "../view/art/fx/breaks/shapes";
-import { MUZZLE_BEATS, energyOf, muzzleHalo } from "../view/art/fx/energy";
+import { energyOf } from "../view/art/fx/energy";
 import { BLAST_EMBERS, blastInks } from "../view/effects/flourishes/blast";
 import {
   PEN_STEPS,
@@ -86,36 +82,18 @@ import {
   packPoints,
   pointsLayout,
 } from "../view/art/fx/points_art";
-import {
-  ADRIFT_FRAMES,
-  eyesFrame,
-  eyesShift,
-} from "../view/art/ship/pilot_art";
-import {
-  ENGINES,
-  PUFF,
-  puffAlpha,
-  puffColors,
-  puffRadius,
-} from "../view/art/ship/pod_shape";
+import { eyesFrame } from "../view/art/ship/pilot_art";
 import { rockFrame } from "../view/art/rocks/rock_art";
 import { bakedScale } from "../view/art/shapes";
 import { STRUCK_LIGHT } from "../view/colors/rock_light";
 import {
-  BAIL_OUT_SPEED,
   FLASH_MOST,
   LOST_RING_REACH,
   SHIELD_RING_REACH,
   MOST_POINTS_CHARACTERS,
   RINGS,
-  bailOutWayOf,
-  trailAlpha,
-  trailLaidAfter,
-  trailReach,
 } from "../view/effects/flourishes/flourish";
 import {
-  BAIL_OUT_BLINK_MS,
-  BAIL_OUT_MS,
   BLAST_FLASH_MS,
   BLAST_MS,
   BLAST_RING_MS,
@@ -123,25 +101,19 @@ import {
   BOULDER_THROW_MS,
   BREAK_MS,
   CLEARED_MS,
-  BURST_SHARDS,
   RESCUE_MS,
-  EXHAUST_MS,
   FLASH_MS,
   HELD_MS,
   KICK_MS,
   POINTS_MS,
-  POD_FLASH_MS,
   POP_SHARDS,
   RING_MS,
   SHAKE_MS,
   SLOW_MS,
   STILL_MARK_MS,
-  TRAIL_MS,
-  ZAP_MS,
 } from "../view/effects/flourishes/timing";
 import { CRACK_REACH, boulderInks } from "../view/effects/flourishes/boulder";
 import { RESCUE_RING, SPRING } from "../view/effects/flourishes/rescue";
-import { ZAP_LIGHT, podFlashTone } from "../view/effects/flourishes/pod_glow";
 import { farthestCorner } from "../view/effects/flourishes/cleared";
 import type { BeltScene } from "./belt_scene";
 import { MOST_SHARDS_FLYING } from "./painters/flourishes/debris_painter";
@@ -152,48 +124,24 @@ import {
   type Scored,
 } from "./painters/flourishes/points_painter";
 import { RING_WIDTH } from "./painters/flourishes/ring_painter";
-import { BAIL_OUT_SCALE } from "./painters/actors/stray_painter";
 import { POINTS_ATLAS } from "./points_atlas";
-
-/** Returns the rock in a field's first slot, the keeper's large stone. */
-function keeperOf(field: Field): Rock {
-  const [rock] = field.rocks;
-  if (!rock?.live) throw new Error("No keeper on the field.");
-  return rock;
-}
-
-/** Returns the serial of the last event logged on a shell's field. */
-function lastSerial(shell: FakeShell): number {
-  return shell.field.events.latest;
-}
-
-/** Returns what a spec reads of the scene at each frame over a time, a frame's time apart. */
-function overTime<T>(
-  run: SceneRun<BeltScene>,
-  ms: number,
-  frameMs: number,
-  read: () => T,
-): readonly T[] {
-  return Array.from({ length: Math.round(ms / frameMs) }, () => {
-    run.advance(frameMs, frameMs);
-    return read();
-  });
-}
-
-/** Returns whether each of a run of numbers is more than the one before. */
-function rising(values: readonly number[]): boolean {
-  return values.every((value, i) => i === 0 || value > (values[i - 1] ?? 0));
-}
-
-/** Returns whether each of a run of numbers is less than the one before. */
-function falling(values: readonly number[]): boolean {
-  return rising(values.map((value) => -value));
-}
-
-/** Returns how many of some images show. */
-function shownCount(images: readonly GameObjects.Components.Visible[]): number {
-  return images.filter((image) => image.visible).length;
-}
+import {
+  NOTHING_PLAYING,
+  flashOf,
+  halosIn,
+  isAt,
+  isDisc,
+  keeperOf,
+  lastSerial,
+  logBoulderBreak,
+  logBreak,
+  logShipLost,
+  overTime,
+  playingIn,
+  pointsShown,
+  rounded,
+  shownCount,
+} from "./testing/flourish_helpers";
 
 /** Returns a rock's break as the scene plays it: from the outline it is drawn in, turned as it lies, pushed by a blow along a way. */
 function brokenOf(rock: Rock, wayX = 0, wayY = 0): Broken {
@@ -292,131 +240,6 @@ function cornersOf(
   );
 }
 
-/** Returns what each label of points that shows reads. */
-function pointsShown(scene: BeltScene): readonly string[] {
-  return scene.kit.points.scored.all
-    .filter(({ image }) => image.visible)
-    .map(({ label }) => label);
-}
-
-/** Returns where each puff of exhaust alive is, and how fast it streams across. */
-function exhaustOf(scene: BeltScene): readonly {
-  readonly x: number;
-  readonly y: number;
-  readonly across: number;
-}[] {
-  const specks: { x: number; y: number; across: number }[] = [];
-  scene.kit.exhaust.specks.forEachAlive((speck) => {
-    specks.push({ x: speck.x, y: speck.y, across: speck.velocityX });
-  }, null);
-  return specks;
-}
-
-/**
- * Returns how far a place on the canvas lies from a place on the field, and the
- * way, in radians.
- */
-function fromPlace(
-  shell: FakeShell,
-  at: { readonly x: number; readonly y: number } | null,
-  x: number,
-  y: number,
-): { readonly distance: number; readonly way: number } {
-  const middle = onCanvas(metricsOf(shell), x, y);
-  if (!at) return { distance: Number.NaN, way: Number.NaN };
-  return {
-    distance: Math.hypot(at.x - middle.x, at.y - middle.y),
-    way: Math.atan2(at.y - middle.y, at.x - middle.x),
-  };
-}
-
-/** Returns an angle as `Math.atan2()` gives it, between −π and π. */
-function normalized(angle: number): number {
-  return Math.atan2(Math.sin(angle), Math.cos(angle));
-}
-
-/**
- * Breaks a rock on a shell's field as the rules do, taking it off the field
- * before its break is logged, the blow from a way.
- */
-function logBreak(
-  shell: FakeShell,
-  rock: Rock,
-  wayX: number,
-  wayY: number,
-): void {
-  rock.live = false;
-  shell.field.events.addBreak(rock, 1, wayX, wayY);
-}
-
-/** Logs a boulder broken in the middle of a shell's field, struck from above. */
-function logBoulderBreak(shell: FakeShell): void {
-  const boulder = placeRock(
-    shell.field,
-    "boulder",
-    MIDDLE.x,
-    MIDDLE.y,
-    "boulder",
-  );
-  logBreak(shell, boulder, 0, 1);
-}
-
-/** Logs a ship lost in the middle of a shell's field, its pilot the third color. */
-function logShipLost(shell: FakeShell): void {
-  shell.field.events.addPilot("lost", MIDDLE.x, MIDDLE.y, 2, shell.field.crew);
-}
-
-/** Describes what the flourishes that move show at a moment. */
-interface Shown {
-  readonly shards: number;
-  readonly breaks: number;
-  readonly sparks: number;
-  readonly flash: number;
-  readonly rings: number;
-  readonly blasts: number;
-  readonly blastLit: boolean;
-  readonly boulders: number;
-  readonly trail: boolean;
-  readonly bailing: boolean;
-  readonly scrolled: { readonly x: number; readonly y: number };
-}
-
-/** What the flourishes that move show while none plays. */
-const NOTHING_PLAYING: Shown = {
-  shards: 0,
-  breaks: 0,
-  sparks: 0,
-  flash: 0,
-  rings: 0,
-  blasts: 0,
-  blastLit: false,
-  boulders: 0,
-  trail: false,
-  bailing: false,
-  scrolled: { x: 0, y: 0 },
-};
-
-/** Returns what the flourishes that move show in a scene, as it now draws. */
-function playingIn(scene: BeltScene, shell: FakeShell): Shown {
-  return {
-    shards: scene.kit.debris.shards.getAliveParticleCount(),
-    breaks:
-      commandsOf(scene.kit.debris.dustGraphics).length +
-      commandsOf(scene.kit.debris.breakGraphics).length,
-    sparks: commandsOf(scene.kit.debris.sparkGraphics).length,
-    flash: shownCount(scene.kit.rocks.flashes),
-    rings: bandsOf(scene.kit.rings.graphics).length,
-    blasts: roundsOf(scene.kit.blasts.graphics).length,
-    blastLit: scene.kit.blasts.light.visible,
-    boulders: commandsOf(scene.kit.boulders.graphics).length,
-    trail: scene.kit.trail.outlines
-      .flatMap(({ images }) => images)
-      .some((image) => image.visible),
-    bailing: scene.kit.strays.bailing.bubble.visible,
-    scrolled: scrolledBy(scene, shell),
-  };
-}
-
 /** Logs one of every event that plays a flourish on a shell's field, the keeper's. */
 function logEveryFlourish(shell: FakeShell): void {
   const { events } = shell.field;
@@ -509,123 +332,6 @@ describe("the events", () => {
     }
 
     expect(objectsHeldBy(scene)).toBe(before);
-  });
-});
-
-/** Logs a shot fired by a shell's ship, from its middle, as the field logs one. */
-function logFired(shell: FakeShell): void {
-  const ship = shipOf(shell.field);
-  shell.field.events.addFired(ship.x, ship.y, "gun");
-}
-
-/** Describes the muzzle's flash as it shows: where on the canvas and the way it points, rounded, how opaque and how large. */
-interface MuzzleShown {
-  readonly at: { readonly x: number; readonly y: number };
-  readonly way: { readonly x: number; readonly y: number };
-  readonly alpha: number;
-  readonly scale: number;
-}
-
-/** Returns the muzzle's flash as it shows, or null while it is out. */
-function muzzleOf(scene: BeltScene): MuzzleShown | null {
-  const [star] = scene.kit.muzzle.star.images;
-  return star?.visible
-    ? {
-        at: rounded(star),
-        way: wayAlong(star.rotation),
-        alpha: star.alpha,
-        scale: star.scaleX,
-      }
-    : null;
-}
-
-/** Returns the way an angle points, rounded, a −0 as 0, whichever turn of it Phaser keeps. */
-function wayAlong(angle: number): { readonly x: number; readonly y: number } {
-  const { x, y } = rounded({ x: Math.cos(angle), y: Math.sin(angle) });
-  return { x: x + 0, y: y + 0 };
-}
-
-/** Returns where the muzzle's flash of a shell's ship shows on the canvas, rounded: at its nose. */
-function noseOf(shell: FakeShell): { readonly x: number; readonly y: number } {
-  const ship = shipOf(shell.field);
-  return rounded(
-    onCanvas(
-      metricsOf(shell),
-      ship.x + Math.cos(ship.angle) * NOSE,
-      ship.y + Math.sin(ship.angle) * NOSE,
-    ),
-  );
-}
-
-/** Returns where each halo shows in a color, those that do, as its x and y on the canvas. */
-function halosIn(scene: BeltScene, color: number): readonly number[][] {
-  return scene.kit.halos.halos.flatMap(({ images: [image] }) =>
-    image?.visible && image.tintTopLeft === color ? [[image.x, image.y]] : [],
-  );
-}
-
-describe("a shot leaving", () => {
-  it.each([
-    ["whole, the frame the shot leaves", 1, 0],
-    ["smaller and fainter the next", 2, 1],
-  ] as const)(
-    "flashes at the pod's nose, turned as it points, %s",
-    async (_, frames, beat) => {
-      const { shell, run, scene } = await startBoard(withShip);
-      logFired(shell);
-
-      run.advance(16 * frames, 16);
-
-      const { size, alpha } = MUZZLE_BEATS[beat];
-      expect(muzzleOf(scene)).toEqual({
-        at: noseOf(shell),
-        way: wayAlong(shipOf(shell.field).angle),
-        alpha,
-        scale: zoomOf(shell) * size,
-      });
-    },
-  );
-
-  it("is out by the frame after its two beats", async () => {
-    const { shell, run, scene } = await startBoard(withShip);
-    logFired(shell);
-
-    run.advance(48, 16);
-
-    expect(muzzleOf(scene)).toBeNull();
-  });
-
-  it("glows in the accent ahead of the pod's nose as it flashes", async () => {
-    const { shell, run, scene } = await startBoard(withShip);
-    logFired(shell);
-    const ship = shipOf(shell.field);
-    const ahead = NOSE + muzzleHalo(MUZZLE_BEATS[0]).ahead;
-
-    run.advance(16);
-
-    const middle = onCanvas(
-      metricsOf(shell),
-      ship.x + Math.cos(ship.angle) * ahead,
-      ship.y + Math.sin(ship.angle) * ahead,
-    );
-    expect(halosIn(scene, shell.colors.accent)).toEqual([
-      [expect.closeTo(middle.x, 9), expect.closeTo(middle.y, 9)],
-    ]);
-  });
-
-  it("shows nothing where motion isn't welcome, as it only dresses the shot", async () => {
-    const { shell, run, scene } = await startBoard((board) => {
-      withShip(board);
-      stillness(board);
-    });
-    logFired(shell);
-
-    run.advance(16);
-
-    expect({
-      muzzle: muzzleOf(scene),
-      halos: halosIn(scene, shell.colors.accent),
-    }).toEqual({ muzzle: null, halos: [] });
   });
 });
 
@@ -1017,36 +723,6 @@ describe("a broken rock", () => {
   });
 });
 
-/** Describes a held hit's flash as it shows: where it stands on the canvas, how high and far it reaches, how strong it is and its color. */
-interface FlashShown {
-  readonly at: { readonly x: number; readonly y: number };
-  readonly z: number;
-  readonly radius: number;
-  readonly intensity: number;
-  readonly color: readonly number[];
-}
-
-/** Returns a scene's held hit's flash at its rock's edge as it shows, its place rounded, or null while it is out. */
-function flashOf(scene: BeltScene): FlashShown | null {
-  const [flash] = scene.kit.rocks.flashes;
-  if (!flash.visible) return null;
-  return {
-    at: rounded(flash),
-    z: flash.z,
-    radius: flash.radius,
-    intensity: flash.intensity,
-    color: [flash.color.r, flash.color.g, flash.color.b],
-  };
-}
-
-/** Returns a place on the canvas rounded to a millionth of a pixel, so one worked out two ways reads the same. */
-function rounded({ x, y }: { readonly x: number; readonly y: number }): {
-  readonly x: number;
-  readonly y: number;
-} {
-  return { x: Math.round(x * 1e6) / 1e6, y: Math.round(y * 1e6) / 1e6 };
-}
-
 /** Returns where each of a scene's held hit's flashes shows, rounded, those that do. */
 function flashesShown(
   scene: BeltScene,
@@ -1312,11 +988,6 @@ function logBlast(
   return rock;
 }
 
-/** Returns whether a round is a disc, its corners all as far from its middle. */
-function isDisc({ inner, outer }: FilledRound): boolean {
-  return outer - inner < 1e-6;
-}
-
 /** Returns each band a blast fills, its ring's lines or its still ring, as where its middle is on the canvas, how far out it runs, and its color. */
 function blastRings(
   scene: BeltScene,
@@ -1336,14 +1007,6 @@ function discIn(scene: BeltScene, color: number): boolean {
   return roundsOf(scene.kit.blasts.graphics).some(
     (round) => isDisc(round) && round.color === color,
   );
-}
-
-/** Returns whether two places on the canvas are the same, but for rounding. */
-function isAt(
-  { x, y }: { readonly x: number; readonly y: number },
-  at: { readonly x: number; readonly y: number },
-): boolean {
-  return Math.abs(x - at.x) < 1e-6 && Math.abs(y - at.y) < 1e-6;
 }
 
 /** Sets a shell up to color its field in a dark palette. */
@@ -2310,270 +1973,6 @@ describe("a fuzzball caught", () => {
   });
 });
 
-/** Logs one of the crew knocked loose at the pod on a shell's field, the blow coming straight down. */
-function logKnocked(shell: FakeShell): void {
-  const ship = shipOf(shell.field);
-  shell.field.events.addKnocked(ship.x, ship.y, 3, shell.field.crew, 0, 1);
-}
-
-/** Logs the pod zapping on a shell's field. */
-function logZap(shell: FakeShell): void {
-  const ship = shipOf(shell.field);
-  shell.field.events.addZap(ship.x, ship.y, ship.angle);
-}
-
-/** Returns where each halo shows in a color, those that do, rounded. */
-function glowsIn(
-  scene: BeltScene,
-  color: number,
-): readonly { readonly x: number; readonly y: number }[] {
-  return halosIn(scene, color).map(([x = NaN, y = NaN]) => rounded({ x, y }));
-}
-
-/** Returns where the pod is drawn on a shell's canvas, rounded. */
-function podOn(shell: FakeShell): { readonly x: number; readonly y: number } {
-  const ship = shipOf(shell.field);
-  return rounded(onCanvas(metricsOf(shell), ship.x, ship.y));
-}
-
-describe("a fuzzball knocked loose", () => {
-  it("flashes the pod, a disc under it in the accent lifted toward white, with its glow", async () => {
-    const { shell, run, scene } = await startBoard(withShip);
-    logKnocked(shell);
-
-    run.advance(32, 16);
-
-    const { halo } = energyOf(ART_PALETTE.accent, ART_PALETTE);
-    expect({
-      discs: roundsOf(scene.kit.podGlow.graphics).map((round) => ({
-        ...rounded(round),
-        disc: isDisc(round),
-        color: round.color,
-      })),
-      glows: glowsIn(scene, halo),
-    }).toEqual({
-      discs: [
-        { ...podOn(shell), disc: true, color: podFlashTone(ART_PALETTE) },
-      ],
-      glows: [podOn(shell)],
-    });
-  });
-
-  it("flashes the pod on both sides of an edge its disc reaches across", async () => {
-    const { shell, run, scene } = await startBoard(withShip);
-    const ship = shipOf(shell.field);
-    ship.x = 0.5;
-    ship.lastX = 0.5;
-    logKnocked(shell);
-
-    run.advance(32, 16);
-
-    const { unit } = metricsOf(shell);
-    const xs = roundsOf(scene.kit.podGlow.graphics).map(({ x }) => x);
-    expect(xs.map((x) => toMillionths(x - (xs[0] ?? 0)))).toEqual([
-      0,
-      toMillionths(PICTURE_TORUS.width * unit),
-    ]);
-  });
-
-  it("puts its flash and the zap's glow and light out as a new field starts", async () => {
-    const { shell, run, scene } = await startBoard(withShip);
-    logKnocked(shell);
-    logZap(shell);
-    run.advance(16);
-    withShip(shell);
-
-    run.advance(16);
-
-    expect({
-      discs: roundsOf(scene.kit.podGlow.graphics).length,
-      glows: halosIn(scene, ART_PALETTE.accent).length,
-      lit: scene.kit.podGlow.light.visible,
-    }).toEqual({ discs: 0, glows: 0, lit: false });
-  });
-
-  it("puts the flash out once it is over", async () => {
-    const { shell, run, scene } = await startBoard(withShip);
-    logKnocked(shell);
-
-    run.advance(POD_FLASH_MS + 32, 16);
-
-    const { halo } = energyOf(ART_PALETTE.accent, ART_PALETTE);
-    expect({
-      discs: roundsOf(scene.kit.podGlow.graphics).length,
-      glows: halosIn(scene, halo).length,
-    }).toEqual({ discs: 0, glows: 0 });
-  });
-
-  it("shakes the field along the blow, both ways", async () => {
-    const { shell, run, scene } = await startBoard(withShip);
-    logKnocked(shell);
-    run.advance(16);
-
-    const scrolls = overTime(run, SHAKE_MS, 16, () => scrolledBy(scene, shell));
-
-    // The blow came straight down, so the field shakes up and down alone.
-    expect({
-      across: scrolls.filter(({ x }) => x !== 0),
-      down: scrolls.some(({ y }) => y > 0),
-      up: scrolls.some(({ y }) => y < 0),
-    }).toEqual({ across: [], down: true, up: true });
-  });
-
-  it("rests the field within 0.3 s of the blow", async () => {
-    const { shell, run, scene } = await startBoard(withShip);
-    logKnocked(shell);
-    run.advance(16);
-
-    run.advance(SHAKE_MS, 16);
-
-    expect(scrolledBy(scene, shell)).toEqual({ x: 0, y: 0 });
-  });
-
-  it("flashes no sooner after the last flash than is safe, but shakes", async () => {
-    const { shell, run, scene } = await startBoard(withShip);
-    shell.field.events.addRock("hit", keeperOf(shell.field));
-    run.advance(FLASH_MS + 32);
-    logKnocked(shell);
-
-    const frames = overTime(run, SHAKE_MS, 16, () => ({
-      discs: roundsOf(scene.kit.podGlow.graphics).length,
-      scrolled: scrolledBy(scene, shell),
-    }));
-
-    expect({
-      flashes: frames.some(({ discs }) => discs > 0),
-      shakes: frames.some(({ scrolled }) => scrolled.y !== 0),
-    }).toEqual({ flashes: false, shakes: true });
-  });
-
-  it("neither flashes nor shakes where motion isn't welcome, where its bubble flying and the guard's ring tell it", async () => {
-    const { shell, run, scene } = await startBoard((board) => {
-      withShip(board);
-      stillness(board);
-    });
-    logKnocked(shell);
-
-    const frames = overTime(run, SHAKE_MS, 16, () => ({
-      discs: roundsOf(scene.kit.podGlow.graphics).length,
-      scrolled: scrolledBy(scene, shell),
-    }));
-
-    expect({
-      flashes: frames.some(({ discs }) => discs > 0),
-      shakes: frames.some(
-        ({ scrolled }) => scrolled.x !== 0 || scrolled.y !== 0,
-      ),
-    }).toEqual({ flashes: false, shakes: false });
-  });
-});
-
-describe("a zap", () => {
-  it("glows at the pod in the accent, and lights the rocks about it as strongly as it lights at first, while the field holds still", async () => {
-    const { shell, run, scene } = await startBoard(withShip);
-    logZap(shell);
-
-    run.advance(32, 16);
-
-    const { light } = scene.kit.podGlow;
-    const { unit } = metricsOf(shell);
-    expect({
-      glows: glowsIn(scene, ART_PALETTE.accent),
-      light: {
-        ...rounded(light),
-        visible: light.visible,
-        radius: light.radius,
-        intensity: light.intensity,
-      },
-    }).toEqual({
-      glows: [podOn(shell)],
-      light: {
-        ...podOn(shell),
-        visible: true,
-        radius: ZAP_LIGHT.reach * unit,
-        intensity: ZAP_LIGHT.strength,
-      },
-    });
-  });
-
-  it("lights the rocks past the edge the pod lies nearest, should its light reach across it", async () => {
-    const { shell, run, scene } = await startBoard(withShip);
-    const ship = shipOf(shell.field);
-    ship.x = 1;
-    ship.lastX = 1;
-    logZap(shell);
-
-    run.advance(32, 16);
-
-    const { light, beyond } = scene.kit.podGlow;
-    expect({
-      visible: beyond.visible,
-      apart: toMillionths(beyond.x - light.x),
-      level: beyond.y === light.y,
-    }).toEqual({
-      visible: true,
-      apart: toMillionths(PICTURE_TORUS.width * metricsOf(shell).unit),
-      level: true,
-    });
-  });
-
-  it("dies away once the field moves on", async () => {
-    const { shell, run, scene } = await startBoard(withShip);
-    logZap(shell);
-    run.advance(16);
-
-    const intensities = overTime(
-      run,
-      ZAP_MS - 64,
-      16,
-      () => scene.kit.podGlow.light.intensity,
-    );
-
-    expect(falling(intensities.slice(8))).toBe(true);
-  });
-
-  it("puts its glow and light out by its time", async () => {
-    const { shell, run, scene } = await startBoard(withShip);
-    logZap(shell);
-
-    run.advance(ZAP_MS + 32, 16);
-
-    expect({
-      glows: halosIn(scene, ART_PALETTE.accent).length,
-      lit: scene.kit.podGlow.light.visible,
-    }).toEqual({ glows: 0, lit: false });
-  });
-
-  it("glows but lights nothing within the gap after a held hit's flash", async () => {
-    const { shell, run, scene } = await startBoard(withShip);
-    shell.field.events.addRock("hit", keeperOf(shell.field));
-    run.advance(FLASH_MS + 32);
-    logZap(shell);
-
-    run.advance(16);
-
-    expect({
-      glows: halosIn(scene, ART_PALETTE.accent).length,
-      lit: scene.kit.podGlow.light.visible,
-    }).toEqual({ glows: 1, lit: false });
-  });
-
-  it("neither glows nor lights where motion isn't welcome, where its arcs, held, are its still form", async () => {
-    const { shell, run, scene } = await startBoard((board) => {
-      withShip(board);
-      stillness(board);
-    });
-    logZap(shell);
-
-    run.advance(32, 16);
-
-    expect({
-      glows: halosIn(scene, ART_PALETTE.accent).length,
-      lit: scene.kit.podGlow.light.visible,
-    }).toEqual({ glows: 0, lit: false });
-  });
-});
-
 describe("a set piece's vent and the piece it sheds", () => {
   it("vents a blast from its heart, sweeping no ring of its own", async () => {
     const { shell, run, scene } = await startBoard();
@@ -3154,425 +2553,6 @@ describe("the points", () => {
       top: metrics.y,
       drawn: true,
     });
-  });
-});
-
-describe("a dash", () => {
-  it("lays its first outline where it started, as it starts, turned the way the ship heads", async () => {
-    const { shell, run, scene } = await startBoard();
-    shell.field.events.addDash(MIDDLE.x, MIDDLE.y, Math.PI / 2);
-
-    run.advance(16);
-
-    const outlines = scene.kit.trail.outlines.map(({ images }) => images[0]);
-    expect(
-      outlines.map(
-        (image) =>
-          image?.visible && {
-            ...shownAt(image),
-            rotation: image.rotation,
-            alpha: image.alpha,
-          },
-      ),
-    ).toEqual([
-      {
-        ...onCanvas(metricsOf(shell), MIDDLE.x, MIDDLE.y),
-        rotation: Math.PI / 2,
-        alpha: trailAlpha(0),
-      },
-      false,
-      false,
-    ]);
-  });
-
-  it("lays each after it as the field steps the ship past where it lies, along the way it went", async () => {
-    const { shell, run, scene } = await startBoard(stepping);
-    shell.field.events.addDash(MIDDLE.x, MIDDLE.y, Math.PI / 2);
-
-    run.advance(trailLaidAfter(2) + 16);
-
-    const last = scene.kit.trail.outlines.at(-1)?.images[0];
-    const at = last && shownAt(last);
-    const metrics = metricsOf(shell);
-    expect(at && { x: at.x, y: Math.round(at.y) }).toEqual({
-      x: onCanvas(metrics, MIDDLE.x, 0).x,
-      y: Math.round(onCanvas(metrics, 0, MIDDLE.y + trailReach(2)).y),
-    });
-  });
-
-  it("lays none ahead of a field that stands still", async () => {
-    const { shell, run, scene } = await startBoard();
-    // A field that stepped a while, then stopped as its dash began.
-    shell.field.steps = 100;
-    shell.field.events.addDash(MIDDLE.x, MIDDLE.y, 0);
-
-    run.advance(trailLaidAfter(2) + 16);
-
-    expect(
-      scene.kit.trail.outlines.map(({ images }) => images[0]?.visible),
-    ).toEqual([true, false, false]);
-  });
-
-  it("lays a dash on a new field's first frame from that field's step, not the last field's", async () => {
-    const { shell, run, scene } = await startBoard((shell) => {
-      shell.field.steps = 100;
-    });
-    shell.field = fieldFrom(KEEPER);
-    shell.field.events.addDash(MIDDLE.x, MIDDLE.y, 0);
-
-    run.advance(16);
-
-    expect(
-      scene.kit.trail.outlines.map(({ images }) => images[0]?.visible),
-    ).toEqual([true, false, false]);
-  });
-
-  it("fades each outline from as it is laid, the nearest the ship the most opaque", async () => {
-    const { shell, run, scene } = await startBoard(stepping);
-    shell.field.events.addDash(MIDDLE.x, MIDDLE.y, 0);
-    run.advance(trailLaidAfter(2) + 16);
-    const last = scene.kit.trail.outlines.at(-1)?.images[0];
-    const laid = last?.alpha ?? 0;
-
-    const alphas = overTime(run, TRAIL_MS - 100, 25, () => last?.alpha ?? 0);
-
-    expect({
-      laid: laid > 0.9 * trailAlpha(2),
-      fades: falling([laid, ...alphas]),
-    }).toEqual({ laid: true, fades: true });
-  });
-
-  it("lays a new dash's trail afresh, from where it started", async () => {
-    const { shell, run, scene } = await startBoard(stepping);
-    shell.field.events.addDash(MIDDLE.x, MIDDLE.y, 0);
-    run.advance(trailLaidAfter(2) + 16);
-    shell.field.events.addDash(10, 10, 0);
-
-    run.advance(16);
-
-    expect(
-      scene.kit.trail.outlines.map(
-        ({ images }) => images[0] && shownAt(images[0]),
-      ),
-    ).toEqual([onCanvas(metricsOf(shell), 10, 10), null, null]);
-  });
-
-  it("puts the trail away once its last outline has faded", async () => {
-    const { shell, run, scene } = await startBoard(stepping);
-    shell.field.events.addDash(MIDDLE.x, MIDDLE.y, 0);
-
-    run.advance(trailLaidAfter(2) + 300);
-
-    expect(
-      scene.kit.trail.outlines
-        .flatMap(({ images }) => images)
-        .some((image) => image.visible),
-    ).toBe(false);
-  });
-});
-
-describe("the exhaust", () => {
-  /**
-   * Returns what sets a shell up with a ship heading right on a field that
-   * steps, thrusting so hard.
-   */
-  function thrusting(thrust: number): (shell: FakeShell) => void {
-    return (shell) => {
-      withShip(shell);
-      stepping(shell);
-      const ship = shipOf(shell.field);
-      ship.angle = 0;
-      ship.lastAngle = 0;
-      shell.field.steer.thrust = thrust;
-    };
-  }
-
-  it("streams puffs from behind each engine in turn, back the way the pod heads, as it thrusts", async () => {
-    const { shell, run, scene } = await startBoard(thrusting(1));
-
-    run.advance(200);
-
-    const ship = shipOf(shell.field);
-    const [engine] = ENGINES;
-    const metrics = metricsOf(shell);
-    const behind = onCanvas(
-      metrics,
-      ship.lastX + (engine?.at.x ?? 0) - PUFF.behind,
-      ship.lastY,
-    );
-    const specks = exhaustOf(scene);
-    expect({
-      some: specks.length > 0,
-      behind: specks.every(({ x }) => x <= behind.x + 1e-6),
-      back: specks.every(({ across }) => across < 0),
-      sides: new Set(specks.map(({ y }) => Math.sign(y - behind.y))),
-    }).toEqual({
-      some: true,
-      behind: true,
-      back: true,
-      sides: new Set([-1, 1]),
-    });
-  });
-
-  it("streams them from the far side as the engines lie past an edge", async () => {
-    const { shell, run, scene } = await startBoard((board) => {
-      thrusting(1)(board);
-      const ship = shipOf(board.field);
-      ship.x = 0.5;
-      ship.lastX = 0.5;
-    });
-
-    run.advance(100);
-
-    const metrics = metricsOf(shell);
-    const specks = exhaustOf(scene);
-    expect({
-      some: specks.length > 0,
-      within: specks.every(
-        ({ x }) => x >= metrics.x && x <= metrics.x + metrics.width,
-      ),
-    }).toEqual({ some: true, within: true });
-  });
-
-  /** Describes a puff alive: how far through its life it is, and its tint, alpha and scale. */
-  interface Puff {
-    readonly life: number;
-    readonly tint: number;
-    readonly alpha: number;
-    readonly scale: number;
-  }
-
-  /** Returns each puff alive. */
-  function puffsAlive(scene: BeltScene): readonly Puff[] {
-    const puffs: Puff[] = [];
-    scene.kit.exhaust.specks.forEachAlive((puff) => {
-      puffs.push({
-        life: puff.lifeT,
-        tint: puff.tint,
-        alpha: puff.alpha,
-        scale: puff.scaleX,
-      });
-    }, null);
-    return puffs;
-  }
-
-  /** Returns whether each channel of a color lies between the same channels of two others, give or take one for a rounding. */
-  function isBetween(color: number, one: number, other: number): boolean {
-    return [16, 8, 0].every((shift) => {
-      const [c = 0, a = 0, b = 0] = [color, one, other].map(
-        (each) => (each >> shift) & 0xff,
-      );
-      return c >= Math.min(a, b) - 1 && c <= Math.max(a, b) + 1;
-    });
-  }
-
-  /** Returns a number rounded to six places, so two worked out alike compare equal. */
-  function nearly(value: number): number {
-    return Number(value.toFixed(6));
-  }
-
-  it("swells and fades each puff over its life", async () => {
-    const { shell, run, scene } = await startBoard(thrusting(1));
-
-    run.advance(200);
-
-    const puffs = puffsAlive(scene);
-    const zoom = zoomOf(shell);
-    expect(
-      puffs.map(({ alpha, scale }) => [nearly(alpha), nearly(scale)]),
-    ).toEqual(
-      puffs.map(({ life }) => [
-        nearly(puffAlpha(life)),
-        nearly((zoom * puffRadius(life)) / FLOURISH.puff),
-      ]),
-    );
-  });
-
-  it("starts each puff in the flame's hot middle, in the palette in play", async () => {
-    const { shell, run, scene } = await startBoard(thrusting(1));
-    run.advance(200);
-    shell.colors = DARK;
-
-    run.advance(32);
-
-    const born = puffsAlive(scene).filter(({ life }) => life === 0);
-    expect({
-      some: born.length > 0,
-      tints: new Set(born.map(({ tint }) => tint)),
-    }).toEqual({ some: true, tints: new Set([puffColors(DARK)[0]]) });
-  });
-
-  it("fades each puff from the flame's body toward the field's muted text past its first fifth", async () => {
-    const { run, scene } = await startBoard(thrusting(1));
-
-    run.advance(200);
-
-    const body = puffColors(ART_PALETTE)[1] ?? 0;
-    const old = puffsAlive(scene).filter(({ life }) => life > 0.2);
-    expect({
-      some: old.length > 0,
-      off: old.filter(({ tint }) => !isBetween(tint, body, ART_PALETTE.muted)),
-    }).toEqual({ some: true, off: [] });
-  });
-
-  it("streams more the harder the ship thrusts", async () => {
-    const full = await startBoard(thrusting(1));
-    full.run.advance(200);
-    const fully = exhaustOf(full.scene).length;
-    const half = await startBoard(thrusting(0.5));
-
-    half.run.advance(200);
-
-    expect(exhaustOf(half.scene).length).toBeLessThan(fully);
-  });
-
-  it("streams no more once the field stands still, as its wave is cleared", async () => {
-    const { shell, run, scene } = await startBoard(thrusting(1));
-    run.advance(200);
-    shell.field.cleared = true;
-
-    run.advance(EXHAUST_MS + 50);
-
-    expect(exhaustOf(scene)).toEqual([]);
-  });
-
-  it("counts a new field's steps from its own first frame", async () => {
-    const { shell, run, scene } = await startBoard(thrusting(1));
-    run.advance(200);
-    // A field taken up far into its wave, its ship thrusting as it comes.
-    thrusting(1)(shell);
-    shell.field.steps = 10_000;
-
-    run.advance(16);
-
-    expect(exhaustOf(scene).length).toBeLessThanOrEqual(1);
-  });
-
-  it("streams none while the ship doesn't thrust", async () => {
-    const { run, scene } = await startBoard(thrusting(0));
-
-    run.advance(200);
-
-    expect(exhaustOf(scene)).toEqual([]);
-  });
-
-  it("streams none where motion isn't welcome", async () => {
-    const { run, scene } = await startBoard((board) => {
-      thrusting(1)(board);
-      stillness(board);
-    });
-
-    run.advance(200);
-
-    expect(exhaustOf(scene)).toEqual([]);
-  });
-});
-
-describe("a lost ship", () => {
-  it("bursts into shards in the accent", async () => {
-    const { shell, run, scene } = await startBoard();
-    logShipLost(shell);
-
-    run.advance(16);
-
-    expect(shardTints(scene)).toEqual(
-      Array.from({ length: BURST_SHARDS }, () => ART_PALETTE.accent),
-    );
-  });
-
-  it("pops its pilot out in a bubble where it was lost, in its ink", async () => {
-    const { shell, run, scene } = await startBoard();
-    logShipLost(shell);
-
-    run.advance(16);
-
-    const { bubble, pilot, eyes } = scene.kit.strays.bailing;
-    expect([
-      shownAt(bubble),
-      pilot.frame.name,
-      pilot.tintTopLeft,
-      eyes.frame.name,
-      bubble.scale,
-    ]).toEqual([
-      onCanvas(metricsOf(shell), MIDDLE.x, MIDDLE.y),
-      ADRIFT_FRAMES.puffed,
-      ART_PALETTE.pilots[2],
-      eyesFrame("adrift", "eep"),
-      zoomOf(shell) * BAIL_OUT_SCALE,
-    ]);
-  });
-
-  it("floats the pilot up the field, leaning the way the event's serial says", async () => {
-    const { shell, run, scene } = await startBoard();
-    logShipLost(shell);
-    run.advance(16);
-
-    run.advance(500, 25);
-
-    const { distance, way } = fromPlace(
-      shell,
-      shownAt(scene.kit.strays.bailing.bubble),
-      MIDDLE.x,
-      MIDDLE.y,
-    );
-    expect([distance, way]).toEqual([
-      expect.closeTo(BAIL_OUT_SPEED * 0.5 * metricsOf(shell).unit, 6),
-      expect.closeTo(normalized(bailOutWayOf(lastSerial(shell))), 6),
-    ]);
-  });
-
-  it("turns the pilot's eyes back at where its pod was lost as it floats off", async () => {
-    const { shell, run, scene } = await startBoard();
-    logShipLost(shell);
-
-    run.advance(16);
-
-    const { pilot, eyes } = scene.kit.strays.bailing;
-    const back = bailOutWayOf(lastSerial(shell)) + Math.PI;
-    const shift = eyesShift(
-      { x: Math.cos(back), y: Math.sin(back) },
-      "adrift",
-      { x: 0, y: 0 },
-    );
-    const { unit } = metricsOf(shell);
-    expect([(eyes.x - pilot.x) / unit, (eyes.y - pilot.y) / unit]).toEqual([
-      expect.closeTo(shift.x * BAIL_OUT_SCALE, 9),
-      expect.closeTo(shift.y * BAIL_OUT_SCALE, 9),
-    ]);
-  });
-
-  it("shows the pilot steadily, then blinks it as it goes", async () => {
-    const { shell, run, scene } = await startBoard();
-    logShipLost(shell);
-    const { bubble } = scene.kit.strays.bailing;
-
-    const steady = overTime(
-      run,
-      BAIL_OUT_BLINK_MS - 50,
-      25,
-      () => bubble.visible,
-    );
-    run.advance(50);
-    const going = overTime(
-      run,
-      BAIL_OUT_MS - BAIL_OUT_BLINK_MS - 50,
-      25,
-      () => bubble.visible,
-    );
-
-    expect([new Set(steady), new Set(going)]).toEqual([
-      new Set([true]),
-      new Set([true, false]),
-    ]);
-  });
-
-  it("puts the pilot away once it has gone", async () => {
-    const { shell, run, scene } = await startBoard();
-    logShipLost(shell);
-
-    run.advance(BAIL_OUT_MS + 32);
-
-    expect(shownCount(scene.kit.strays.bailing.parts)).toBe(0);
   });
 });
 
