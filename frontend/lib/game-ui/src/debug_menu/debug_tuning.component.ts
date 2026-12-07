@@ -8,15 +8,7 @@ import {
   output,
   signal,
 } from "@angular/core";
-
-/** Describes a slider of a debug menu: the number it tunes, its name and its range. */
-export interface TuningSlider<Id extends string = string> {
-  readonly id: Id;
-  readonly name: string;
-  readonly least: number;
-  readonly most: number;
-  readonly step: number;
-}
+import type { TuningSlider } from "@fz/core/tuning";
 
 /** Describes a slider as the debug menu shows it, at the number in use. */
 export interface ShownSlider<

@@ -1,10 +1,7 @@
 import { computed } from "@angular/core";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
-import {
-  DebugTuningComponent,
-  type TuningSlider,
-} from "./debug_tuning.component";
+import { DebugTuningComponent, type TuningSlider } from "./index";
 import { type Tuning, createTuning } from "./tuning";
 
 /** Describes a game's tuned numbers, a switch among them. */
