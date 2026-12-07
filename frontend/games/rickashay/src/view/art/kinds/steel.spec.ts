@@ -1,3 +1,10 @@
+import {
+  ART_SCALE,
+  PIXEL_RATIOS,
+  octagon,
+  pastOutline,
+  scalesAt,
+} from "@fz/brick-wall/testing/art_frames";
 import { cellArea } from "@fz/brick-wall/view/art";
 import { mixColors } from "@fz/phaser/color";
 import {
@@ -9,18 +16,14 @@ import {
   type PolygonCommand,
   extentOf,
 } from "@fz/phaser/shapes";
-import { drawnIn, frameNamed } from "@fz/phaser/testing/pure";
 import {
-  ART_PALETTE,
-  ART_SCALE,
-  PIXEL_RATIOS,
   billionths,
   distanceToSegment,
-  octagon,
-  pastOutline,
+  drawnIn,
+  frameNamed,
   pointInBillionths,
-  scalesAt,
-} from "../../../testing/art_frames";
+} from "@fz/phaser/testing/pure";
+import { ART_PALETTE } from "../../../testing/art_frames";
 import { FRAMES } from "../frames";
 import { tileCommands } from "./brick";
 import { STEEL_ART } from "./steel";

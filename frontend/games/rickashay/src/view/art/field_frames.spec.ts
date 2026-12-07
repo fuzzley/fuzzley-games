@@ -5,14 +5,13 @@ import {
   extentOf,
   widthOf,
 } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
+import { ART_SCALE, octagon } from "@fz/brick-wall/testing/art_frames";
 import {
-  ART_PALETTE,
-  ART_SCALE,
   billionths,
-  octagon,
+  frameNamed,
   pointInBillionths,
-} from "../../testing/art_frames";
+} from "@fz/phaser/testing/pure";
+import { ART_PALETTE } from "../../testing/art_frames";
 import { SPRING_UNITS } from "../field/springs";
 import {
   COUNT_DOT,

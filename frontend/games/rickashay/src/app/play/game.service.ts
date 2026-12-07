@@ -41,7 +41,7 @@ import { rallyMarkOf } from "../../rules/run/stars";
 import { statsRulesOf } from "../../rules/run/stats";
 import type { Shot } from "../../rules/shot";
 import { FLIGHT_RULES, type FlightRules } from "../../rules/tuning";
-import type { Pictures } from "../../scene/pictures";
+import type { Pictures } from "../../view/art/pictures";
 import { FIELD_ROLES, wallPalette } from "../../view/colors/palette";
 import { CALL_MS } from "../../view/effects/timing";
 import {

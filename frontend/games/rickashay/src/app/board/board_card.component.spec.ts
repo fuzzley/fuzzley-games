@@ -1,7 +1,7 @@
 import { installFakeViewport } from "@fz/game-ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
-import type { Pictures } from "../../scene/pictures";
+import type { Pictures } from "../../view/art/pictures";
 import {
   type BoardCard,
   BoardCardComponent,

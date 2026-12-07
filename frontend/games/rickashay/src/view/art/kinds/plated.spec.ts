@@ -1,4 +1,10 @@
 import { CEILINGWARD, FLOORWARD, LEFT, RIGHT } from "@fz/brick-wall/rules/grid";
+import {
+  ART_SCALE,
+  PIXEL_RATIOS,
+  pastOutline,
+  scalesAt,
+} from "@fz/brick-wall/testing/art_frames";
 import { cellArea } from "@fz/brick-wall/view/art";
 import { bodyOutline, plateTeeth } from "@fz/phaser/bricks";
 import {
@@ -12,13 +18,7 @@ import {
   polygon,
 } from "@fz/phaser/shapes";
 import { drawnIn, frameNamed } from "@fz/phaser/testing/pure";
-import {
-  ART_PALETTE,
-  ART_SCALE,
-  PIXEL_RATIOS,
-  pastOutline,
-  scalesAt,
-} from "../../../testing/art_frames";
+import { ART_PALETTE } from "../../../testing/art_frames";
 import { LEGEND } from "../../../rules/levels/legend";
 import type { WallPalette } from "../../colors/palette";
 import type { KindLook } from "../art";

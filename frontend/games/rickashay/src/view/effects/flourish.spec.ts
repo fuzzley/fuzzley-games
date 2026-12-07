@@ -1,7 +1,7 @@
 import { cellAt } from "@fz/brick-wall/rules/grid";
 import { wallFrom } from "@fz/brick-wall/rules/level_picture";
+import { billionths } from "@fz/phaser/testing/pure";
 import { WALL_LEGEND } from "../../rules/levels/legend";
-import { billionths } from "../../testing/art_frames";
 import { FLIGHT_FIXTURES } from "../../testing/flight_fixtures";
 import {
   KICK_SQUASH,

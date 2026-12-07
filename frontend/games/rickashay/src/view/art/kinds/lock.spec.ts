@@ -1,3 +1,8 @@
+import {
+  ART_SCALE,
+  PIXEL_RATIOS,
+  scalesAt,
+} from "@fz/brick-wall/testing/art_frames";
 import { TINT } from "@fz/brick-wall/view/inks";
 import type {
   ArtFrame,
@@ -5,14 +10,8 @@ import type {
   CircleCommand,
   RoundRectCommand,
 } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
-import {
-  ART_PALETTE,
-  ART_SCALE,
-  PIXEL_RATIOS,
-  billionths,
-  scalesAt,
-} from "../../../testing/art_frames";
+import { billionths, frameNamed } from "@fz/phaser/testing/pure";
+import { ART_PALETTE } from "../../../testing/art_frames";
 import { brickColor } from "../../colors/brick_colors";
 import type { KindLook } from "../art";
 import { BOLTS, FRAMES, LOCK_LOOKS } from "../frames";

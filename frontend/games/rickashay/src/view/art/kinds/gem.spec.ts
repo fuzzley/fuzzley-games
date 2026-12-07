@@ -1,4 +1,10 @@
 import { RADIUS } from "@fz/brick-wall/rules/field";
+import {
+  ART_SCALE,
+  PIXEL_RATIOS,
+  pastOutline,
+  scalesAt,
+} from "@fz/brick-wall/testing/art_frames";
 import { cellArea } from "@fz/brick-wall/view/art";
 import { inkAt } from "@fz/brick-wall/view/inks";
 import { mixColors } from "@fz/phaser/color";
@@ -11,16 +17,13 @@ import type {
   Point,
   PolygonCommand,
 } from "@fz/phaser/shapes";
-import { drawnIn, frameNamed } from "@fz/phaser/testing/pure";
-import { STAND_OFF } from "../../../rules/tuning";
 import {
-  ART_PALETTE,
-  ART_SCALE,
-  PIXEL_RATIOS,
-  pastOutline,
+  drawnIn,
+  frameNamed,
   pointInBillionths,
-  scalesAt,
-} from "../../../testing/art_frames";
+} from "@fz/phaser/testing/pure";
+import { STAND_OFF } from "../../../rules/tuning";
+import { ART_PALETTE } from "../../../testing/art_frames";
 import type { KindLook } from "../art";
 import { FRAMES, INKS, type Ink } from "../frames";
 import { tileBody } from "./brick";

@@ -1,13 +1,9 @@
+import { ART_SCALE, octagon } from "@fz/brick-wall/testing/art_frames";
 import { inkAt } from "@fz/brick-wall/view/inks";
 import { mixColors } from "@fz/phaser/color";
 import type { DrawCommand } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
-import {
-  ART_PALETTE,
-  ART_SCALE,
-  octagon,
-  pointInBillionths,
-} from "../../../testing/art_frames";
+import { frameNamed, pointInBillionths } from "@fz/phaser/testing/pure";
+import { ART_PALETTE } from "../../../testing/art_frames";
 import { INKS } from "../frames";
 import { PLAIN_ART, tileCommands } from "./brick";
 

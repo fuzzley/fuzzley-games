@@ -1,13 +1,9 @@
 import { COLUMNS } from "@fz/brick-wall/rules/field";
 import { DANGER_ROW } from "@fz/brick-wall/rules/wall";
+import { ART_SCALE, PIXEL_RATIOS } from "@fz/brick-wall/testing/art_frames";
 import { type ArtFrame, extentOf } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
-import {
-  ART_PALETTE,
-  ART_SCALE,
-  PIXEL_RATIOS,
-  billionths,
-} from "../../testing/art_frames";
+import { billionths, frameNamed } from "@fz/phaser/testing/pure";
+import { ART_PALETTE } from "../../testing/art_frames";
 import { RALLY_POP } from "../effects/flourish";
 import {
   DIGITS,

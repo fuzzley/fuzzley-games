@@ -15,7 +15,6 @@ import {
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { KIND_IDS } from "../rules/catalog/kinds";
-import type { Pictures } from "../scene/pictures";
 import { PALETTES } from "../testing/roles";
 import {
   type SpecRound,
@@ -25,6 +24,7 @@ import {
   scriptedRounds,
 } from "../testing/spec_play";
 import { testProviders } from "../testing/test_providers";
+import type { Pictures } from "../view/art/pictures";
 import { FIELD_ROLES } from "../view/colors/palette";
 import { AppComponent, HELP_FAILED_WORDS } from "./app.component";
 import {

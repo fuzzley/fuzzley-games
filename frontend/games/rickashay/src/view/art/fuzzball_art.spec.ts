@@ -14,16 +14,19 @@ import {
   type Point,
   extentOf,
 } from "@fz/phaser/shapes";
-import { drawnIn, frameNamed } from "@fz/phaser/testing/pure";
 import {
-  ART_PALETTE,
   ART_SCALE,
   PIXEL_RATIOS,
+  scalesAt,
+} from "@fz/brick-wall/testing/art_frames";
+import {
   billionths,
   distanceToSegment,
+  drawnIn,
+  frameNamed,
   pointInBillionths,
-  scalesAt,
-} from "../../testing/art_frames";
+} from "@fz/phaser/testing/pure";
+import { ART_PALETTE } from "../../testing/art_frames";
 import { FRAMES, FURS, type Fur } from "./frames";
 import {
   bodyFrameOf,

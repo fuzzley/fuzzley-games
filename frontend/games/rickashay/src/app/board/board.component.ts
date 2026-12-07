@@ -19,11 +19,11 @@ import {
   ROWS_READ,
   rowsWaiting,
 } from "../../rules/run/describe";
-import type { Pictures } from "../../scene/pictures";
 import type {
   RickashayScene,
   RickashaySceneOptions,
 } from "../../scene/rickashay_scene";
+import type { Pictures } from "../../view/art/pictures";
 import { brickColor } from "../../view/colors/brick_colors";
 import { CALL_MS } from "../../view/effects/timing";
 import { showsEveryFigure } from "../bar/figures";

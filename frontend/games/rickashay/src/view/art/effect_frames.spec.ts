@@ -1,7 +1,8 @@
+import { ART_SCALE } from "@fz/brick-wall/testing/art_frames";
 import { SHARD } from "@fz/brick-wall/view/art";
 import { type ArtFrame, extentOf, widthOf } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
-import { ART_PALETTE, ART_SCALE, billionths } from "../../testing/art_frames";
+import { billionths, frameNamed } from "@fz/phaser/testing/pure";
+import { ART_PALETTE } from "../../testing/art_frames";
 import { STREAK } from "../effects/timing";
 import {
   EFFECT_FRAMES,

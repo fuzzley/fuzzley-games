@@ -1,9 +1,9 @@
 import { COLUMNS, MOST_DEPTH } from "@fz/brick-wall/rules/field";
 import type { Waypoint } from "@fz/brick-wall/rules/track";
 import type { GuideDot, GuidePlace } from "@fz/brick-wall/view/guide";
+import { billionths } from "@fz/phaser/testing/pure";
 import type { FlightEvent } from "../../rules/flight/events";
 import { FLIGHT_RULES } from "../../rules/tuning";
-import { billionths } from "../../testing/art_frames";
 import {
   GUIDE_DOT_GAP,
   type GuideFlight,

@@ -1,3 +1,4 @@
+import { ART_SCALE, PIXEL_RATIOS } from "@fz/brick-wall/testing/art_frames";
 import { mixColors } from "@fz/phaser/color";
 import type {
   ArtFrame,
@@ -6,14 +7,12 @@ import type {
   LineCommand,
   RectCommand,
 } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
 import {
-  ART_PALETTE,
-  ART_SCALE,
-  PIXEL_RATIOS,
   billionths,
+  frameNamed,
   pointInBillionths,
-} from "../../../testing/art_frames";
+} from "@fz/phaser/testing/pure";
+import { ART_PALETTE } from "../../../testing/art_frames";
 import {
   FRAMES,
   type FrameName,

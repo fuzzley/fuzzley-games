@@ -6,6 +6,7 @@ import { ATLAS, bakedScaleOf } from "@fz/brick-wall/scene/atlas";
 import { MOST_FLASHES, MOST_RINGS } from "@fz/brick-wall/scene/effects";
 import { MOST_STRUCK } from "@fz/brick-wall/scene/guide";
 import { WALL_BAKE } from "@fz/brick-wall/scene/wall_painter";
+import { ART_ROLES } from "@fz/brick-wall/testing/art_frames";
 import { marginInsets } from "@fz/brick-wall/testing/canvases";
 import {
   type PointerAiming,
@@ -35,14 +36,18 @@ import {
   runKeyedScene,
   stampsIn,
 } from "@fz/phaser/testing";
-import { viewport } from "@fz/phaser/testing/pure";
+import {
+  billionths,
+  pointInBillionths,
+  viewport,
+} from "@fz/phaser/testing/pure";
 import { Core, GameObjects, Sound, Textures } from "phaser";
 import type { MockInstance } from "vitest";
 import type { Brick, Wall } from "../rules/catalog/kinds";
 import type { FlightEvent } from "../rules/flight/events";
 import { WALL_LEGEND } from "../rules/levels/legend";
 import { FLIGHT_RULES, type FlightRules } from "../rules/tuning";
-import { ART_PALETTE, ART_ROLES, billionths } from "../testing/art_frames";
+import { ART_PALETTE } from "../testing/art_frames";
 import {
   FLIGHT_FIXTURES,
   type FlightFixture,
@@ -53,6 +58,7 @@ import { GUIDE_FRAMES } from "../view/art/guide_frames";
 import { FRAMES, FURS } from "../view/art/frames";
 import { eyesAt } from "../view/art/fuzzball_art";
 import { lockTint } from "../view/art/lock_tint";
+import { PICTURE_FRAMES, type Pictures } from "../view/art/pictures";
 import { EFFECT_FRAMES } from "../view/art/effect_frames";
 import {
   RALLY_FRAMES,
@@ -102,7 +108,6 @@ import {
   MOST_SPARKS,
   MOST_SWIRLS,
 } from "./painters/effects_painter";
-import { PICTURE_FRAMES, type Pictures } from "./pictures";
 import spritemap from "./sounds/sounds.json";
 
 /** The light palette the specs draw in, the art's specs'. */
@@ -354,14 +359,6 @@ function shownOf(
   return images
     .filter((image) => image.visible)
     .map((image) => ({ frame: image.frame.name, x: image.x, y: image.y }));
-}
-
-/** Returns a place on the canvas to a billionth of a pixel, so two worked out in another order match. */
-function placeInBillionths({ x, y }: { x: number; y: number }): {
-  x: number;
-  y: number;
-} {
-  return { x: billionths(x), y: billionths(y) };
 }
 
 /** Returns the first of a pool, which a scene makes whole as it starts. */
@@ -1622,12 +1619,12 @@ describe("RickashayScene", () => {
       expect({
         shows: streak.visible,
         frame: streak.frame.name,
-        ...placeInBillionths(streak),
+        ...pointInBillionths(streak),
         angle: billionths(streak.rotation),
       }).toEqual({
         shows: true,
         frame: EFFECT_FRAMES.streak,
-        ...placeInBillionths(toCanvas(metricsAt(), 3, 4 - STREAK / 2)),
+        ...pointInBillionths(toCanvas(metricsAt(), 3, 4 - STREAK / 2)),
         angle: billionths(-Math.PI / 2),
       });
     });

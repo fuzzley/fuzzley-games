@@ -1,6 +1,6 @@
 import { Component, computed, input } from "@angular/core";
 import { type FlightRules, bounceRungs } from "../../rules/tuning";
-import type { Pictures } from "../../scene/pictures";
+import type { Pictures } from "../../view/art/pictures";
 import type { FlightSoFar } from "../../view/run_state";
 
 /** A floor bounce's spring, unlit and lit, each a picture's URL, as the scene bakes them. */

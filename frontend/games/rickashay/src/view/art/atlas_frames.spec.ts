@@ -1,3 +1,8 @@
+import {
+  ART_SCALE,
+  PIXEL_RATIOS,
+  pastOutline,
+} from "@fz/brick-wall/testing/art_frames";
 import { cellArea } from "@fz/brick-wall/view/art";
 import { bodyOutline } from "@fz/phaser/bricks";
 import {
@@ -9,12 +14,7 @@ import {
   atlasSize,
   extentOf,
 } from "@fz/phaser/shapes";
-import {
-  ART_PALETTE,
-  ART_SCALE,
-  PIXEL_RATIOS,
-  pastOutline,
-} from "../../testing/art_frames";
+import { ART_PALETTE } from "../../testing/art_frames";
 import { atlasFrames, brickLayers, wallAtlasFrames } from "./atlas_frames";
 import {
   CRACKS,

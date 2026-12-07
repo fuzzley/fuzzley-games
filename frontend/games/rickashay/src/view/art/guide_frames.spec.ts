@@ -1,13 +1,12 @@
+import { ART_SCALE, octagon } from "@fz/brick-wall/testing/art_frames";
 import { cellArea, dotFrame } from "@fz/brick-wall/view/art";
 import { type ArtFrame, type Point, widthOf } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
 import {
-  ART_PALETTE,
-  ART_SCALE,
   billionths,
-  octagon,
+  frameNamed,
   pointInBillionths,
-} from "../../testing/art_frames";
+} from "@fz/phaser/testing/pure";
+import { ART_PALETTE } from "../../testing/art_frames";
 import { FRAMES } from "./frames";
 import {
   GUIDE_DOT,

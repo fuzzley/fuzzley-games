@@ -1,10 +1,11 @@
+import { ART_SCALE } from "@fz/brick-wall/testing/art_frames";
 import { cellArea } from "@fz/brick-wall/view/art";
 import { TINT } from "@fz/brick-wall/view/inks";
 import { portalMark } from "@fz/phaser/bricks";
 import { mixColors } from "@fz/phaser/color";
 import type { ArtFrame, ArtScale } from "@fz/phaser/shapes";
 import { frameNamed } from "@fz/phaser/testing/pure";
-import { ART_PALETTE, ART_SCALE } from "../../../testing/art_frames";
+import { ART_PALETTE } from "../../../testing/art_frames";
 import type { WallPalette } from "../../colors/palette";
 import type { KindLook } from "../art";
 import { FRAMES, type PortalMark } from "../frames";

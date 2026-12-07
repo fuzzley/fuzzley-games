@@ -36,6 +36,11 @@ import { WALL_RULES } from "../rules/bricks/wall_rules";
 import type { KindId, Wall } from "../rules/catalog/kinds";
 import type { FlightEvent } from "../rules/flight/events";
 import type { FlightRules } from "../rules/tuning";
+import {
+  PICTURE_FRAMES,
+  type Pictures,
+  atlasWithPictures,
+} from "../view/art/pictures";
 import { brickColor } from "../view/colors/brick_colors";
 import type { WallPalette } from "../view/colors/palette";
 import {
@@ -63,7 +68,6 @@ import { BallPainter } from "./painters/ball_painter";
 import { EffectsPainter } from "./painters/effects_painter";
 import type { PaintContext, Painter } from "./painters/painter";
 import { RallyPainter } from "./painters/rally_painter";
-import { PICTURE_FRAMES, type Pictures, atlasWithPictures } from "./pictures";
 import { SpringsPainter } from "./painters/springs_painter";
 import spritemap from "./sounds/sounds.json";
 import spriteUrl from "./sounds/sounds.wav?url";

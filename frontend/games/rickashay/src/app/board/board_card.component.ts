@@ -25,7 +25,7 @@ import {
   type StarFlags,
   starCount,
 } from "../../rules/run/stars";
-import type { Pictures } from "../../scene/pictures";
+import type { Pictures } from "../../view/art/pictures";
 import { kindAbout } from "../help/kinds";
 
 /** What the Ready card shows, over a level waiting for its first shot. */

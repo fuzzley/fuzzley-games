@@ -1,24 +1,27 @@
+import {
+  ART_SCALE,
+  PIXEL_RATIOS,
+  areaInBillionths,
+  pastOutline,
+  scalesAt,
+} from "@fz/brick-wall/testing/art_frames";
 import { cellArea } from "@fz/brick-wall/view/art";
 import { TINT, inkAt } from "@fz/brick-wall/view/inks";
 import { bodyOutline, sproutMark } from "@fz/phaser/bricks";
 import { mixColors } from "@fz/phaser/color";
 import {
-  type Area,
   type ArtFrame,
   type ArtScale,
   type CircleCommand,
   type DrawCommand,
   extentOf,
 } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
 import {
-  ART_PALETTE,
-  ART_SCALE,
-  PIXEL_RATIOS,
   billionths,
-  pastOutline,
-  scalesAt,
-} from "../../../testing/art_frames";
+  commandInBillionths,
+  frameNamed,
+} from "@fz/phaser/testing/pure";
+import { ART_PALETTE } from "../../../testing/art_frames";
 import { brickColor } from "../../colors/brick_colors";
 import type { KindLook } from "../art";
 import { FRAMES, MOSS_HITS } from "../frames";
@@ -58,26 +61,6 @@ function shapesIn<K extends DrawCommand["kind"]>(
     (command): command is Extract<DrawCommand, { readonly kind: K }> =>
       command.kind === kind && command.color === color,
   );
-}
-
-/** Returns a circle with its middle and radius to a billionth of a pixel. */
-function inBillionths(circle: CircleCommand): CircleCommand {
-  return {
-    ...circle,
-    x: billionths(circle.x),
-    y: billionths(circle.y),
-    radius: billionths(circle.radius),
-  };
-}
-
-/** Returns an area to a billionth of a pixel. */
-function areaInBillionths({ x, y, width, height }: Area): Area {
-  return {
-    x: billionths(x),
-    y: billionths(y),
-    width: billionths(width),
-    height: billionths(height),
-  };
 }
 
 /** Returns how far apart two circles' edges lie: below nothing where they overlap. */
@@ -172,9 +155,9 @@ describe("a moss brick at 31 CSS pixels a unit, 2 to one", () => {
   it("scallops its cap's foot with six bumps, the first and last flush with the tile's sides", () => {
     const step = (body.width - 2 * radius) / 5;
 
-    expect(scallops.map(inBillionths)).toEqual(
+    expect(scallops.map(commandInBillionths)).toEqual(
       [0, 1, 2, 3, 4, 5].map((at) =>
-        inBillionths({
+        commandInBillionths({
           kind: "circle",
           x: body.x + radius + at * step,
           y: foot,
@@ -188,11 +171,15 @@ describe("a moss brick at 31 CSS pixels a unit, 2 to one", () => {
   it("shades each scallop with a shadow just under it, in the green darkened, drawn first so the cap lies over it", () => {
     expect([
       cap.commands.slice(0, 6).map(({ color }) => color),
-      shapesIn(cap, "circle", SHADOW).map(inBillionths),
+      shapesIn(cap, "circle", SHADOW).map(commandInBillionths),
     ]).toEqual([
       Array<number>(6).fill(SHADOW),
       scallops.map((scallop) =>
-        inBillionths({ ...scallop, y: foot + 0.034 * SIDE, color: SHADOW }),
+        commandInBillionths({
+          ...scallop,
+          y: foot + 0.034 * SIDE,
+          color: SHADOW,
+        }),
       ),
     ]);
   });
@@ -226,11 +213,11 @@ describe("a moss brick at 31 CSS pixels a unit, 2 to one", () => {
 
       expect([
         pips.commands.length,
-        shapesIn(pips, "circle", MARK).map(inBillionths),
+        shapesIn(pips, "circle", MARK).map(commandInBillionths),
       ]).toEqual([
         hits,
         places.map(([x, y]) =>
-          inBillionths({
+          commandInBillionths({
             kind: "circle",
             x: x * SIDE,
             y: y * SIDE,

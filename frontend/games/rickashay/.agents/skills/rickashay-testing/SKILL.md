@@ -158,12 +158,14 @@ What is Rickashay's own:
 
 ## The View
 
-- **The art's specs draw in one palette at one scale,** `ART_PALETTE` at
-  `ART_SCALE` (`src/testing/art_frames.ts`), each kind's frames from its
-  art's `frames()`, found by `@fz/phaser/testing/pure`'s `frameNamed()`. A
-  spec that must hold every scale the art is drawn at takes them from
-  `scalesAt()`, at each of `PIXEL_RATIOS`. The file's other helpers measure
-  and round what a frame draws.
+- **The art's specs draw in one palette at one scale,** `ART_PALETTE`
+  (`src/testing/art_frames.ts`) at `ART_SCALE`
+  (`@fz/brick-wall/testing/art_frames`), each kind's frames from its art's
+  `frames()`, found by `@fz/phaser/testing/pure`'s `frameNamed()`. A spec
+  that must hold every scale the art is drawn at takes them from `scalesAt()`
+  or `detailedScalesAt()`, at each of `PIXEL_RATIOS`
+  (`@fz/brick-wall/testing/art_frames`), with rounding and segment-distance
+  helpers from `@fz/phaser/testing/pure`.
 - **A spec of the layout** takes the canvas a board has in a window from
   `boardCanvas()` (`@fz/brick-wall/testing/canvases`).
 - **The field's contrast** is `src/view/colors/contrast.spec.ts`'s for the

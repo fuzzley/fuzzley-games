@@ -1,15 +1,15 @@
+import { ART_SCALE } from "@fz/brick-wall/testing/art_frames";
 import {
   type LineCommand,
   ORIGIN,
   type PolygonCommand,
 } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
 import {
-  ART_PALETTE,
-  ART_SCALE,
   billionths,
+  frameNamed,
   pointInBillionths,
-} from "../../../testing/art_frames";
+} from "@fz/phaser/testing/pure";
+import { ART_PALETTE } from "../../../testing/art_frames";
 import { brickColor } from "../../colors/brick_colors";
 import { FRAMES } from "../frames";
 import { PLAIN_ART } from "./brick";

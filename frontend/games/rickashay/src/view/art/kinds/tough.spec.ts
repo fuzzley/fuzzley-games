@@ -1,22 +1,24 @@
+import {
+  ART_SCALE,
+  PIXEL_RATIOS,
+  detailedScalesAt,
+  pastOutline,
+} from "@fz/brick-wall/testing/art_frames";
 import { cellArea } from "@fz/brick-wall/view/art";
 import type {
   Area,
   ArtFrame,
-  ArtScale,
   CircleCommand,
   DrawCommand,
   Point,
   PolygonCommand,
 } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
 import {
-  ART_PALETTE,
-  ART_SCALE,
-  PIXEL_RATIOS,
   billionths,
   distanceToSegment,
-  pastOutline,
-} from "../../../testing/art_frames";
+  frameNamed,
+} from "@fz/phaser/testing/pure";
+import { ART_PALETTE } from "../../../testing/art_frames";
 import { CRACKS, FRAMES, PIPS } from "../frames";
 import { tileCommands } from "./brick";
 import { TOUGH_ART } from "./tough";
@@ -26,15 +28,6 @@ const SLACK = 1e-9;
 
 /** The tough brick's frames in the specs' palette, at their scale. */
 const FRAMES_DRAWN = TOUGH_ART.frames(ART_PALETTE, ART_SCALE);
-
-/** Returns every scale from 30 CSS pixels a unit, the least that shows the finest detail, to 128 device pixels, the most the atlas is baked at, at a pixel ratio. */
-function detailedScales(pixelRatio: number): readonly ArtScale[] {
-  const least = Math.ceil(30 * pixelRatio);
-  return Array.from({ length: 128 - least + 1 }, (_, i) => ({
-    unit: least + i,
-    pixelRatio,
-  }));
-}
 
 /** Returns the circles a frame draws in the marks' color. */
 function pipsIn(frame: ArtFrame): readonly CircleCommand[] {
@@ -260,7 +253,7 @@ describe("TOUGH_ART's frames under 30 CSS pixels a unit", () => {
 describe.each(PIXEL_RATIOS)(
   "TOUGH_ART's cracks at every unit from 30 CSS pixels to 128 device pixels, %f to a CSS pixel",
   (pixelRatio) => {
-    const drawn = detailedScales(pixelRatio).map((scale) => {
+    const drawn = detailedScalesAt(pixelRatio).map((scale) => {
       const frames = TOUGH_ART.frames(ART_PALETTE, scale);
       return {
         scale,

@@ -1,9 +1,10 @@
+import { ART_SCALE } from "@fz/brick-wall/testing/art_frames";
 import { cellArea } from "@fz/brick-wall/view/art";
 import { frameNamed } from "@fz/phaser/testing/pure";
-import { ART_PALETTE, ART_SCALE } from "../testing/art_frames";
-import { KIND_IDS } from "../rules/catalog/kinds";
-import { brickLayers, wallAtlasFrames } from "../view/art/atlas_frames";
-import { FRAMES as FRAME_NAMES } from "../view/art/frames";
+import { KIND_IDS } from "../../rules/catalog/kinds";
+import { ART_PALETTE } from "../../testing/art_frames";
+import { brickLayers, wallAtlasFrames } from "./atlas_frames";
+import { FRAMES as FRAME_NAMES } from "./frames";
 import { PICTURE_FRAMES, atlasWithPictures, pictureFrames } from "./pictures";
 
 /** The field's frames as the art draws them, which the pictures are drawn from. */
