@@ -20,6 +20,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 export const HELD_AS_RULES = [
   "src/testing/solver.ts",
   "src/testing/careless.ts",
+  "src/testing/wall_score.ts",
 ];
 
 export default defineConfig(

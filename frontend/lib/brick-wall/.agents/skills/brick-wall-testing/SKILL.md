@@ -86,8 +86,9 @@ A floor spec says how often the careless player cleared the level in its
 twenty games. Those games are the gate, and their seeds are the level's
 number's (`number * SEED_STRIDE + game`). So adding, taking away or moving
 a level seeds every level after it anew, and a change to the careless
-player, to the order of the shots a game's play of a line offers or to its
-`wall_score.ts` moves every floor: any can fail a level nobody touched.
+player, to the order of the shots a game's play of a line offers or to
+`wallScore()` (`src/testing/wall_score.ts`) or a game's own bonus weights
+moves every floor: any can fail a level nobody touched.
 `yarn report:levels` plays the same games and more, which tells a level
 under its floor from twenty unlucky games. But the spec must pass on its
 own seeds, so a level that fails them is redrawn or eased until it does,

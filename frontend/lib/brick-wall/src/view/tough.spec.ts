@@ -4,21 +4,26 @@ import {
   slabBody,
   slabCommands,
 } from "@fz/phaser/bricks";
-import {
-  type Area,
-  type ArtFrame,
-  type ArtScale,
-  type CircleCommand,
-  type DrawCommand,
-  type Point,
-  type PolygonCommand,
-  inset,
+import type {
+  Area,
+  ArtFrame,
+  CircleCommand,
+  DrawCommand,
+  Point,
+  PolygonCommand,
 } from "@fz/phaser/shapes";
 import {
   billionths,
   distanceToSegment,
   frameNamed,
 } from "@fz/phaser/testing/pure";
+import {
+  ART_SCALE,
+  PIXEL_RATIOS,
+  detailedScalesAt,
+  pastOutline,
+  pastRoundRect,
+} from "../testing/art_frames";
 import { cellArea } from "./art";
 import {
   CRACKS,
@@ -31,8 +36,6 @@ import {
 
 const SLACK = 1e-9;
 const MARK = 0xffffff;
-const SCALE: ArtScale = { unit: 62, pixelRatio: 2 };
-const PIXEL_RATIOS: readonly number[] = [1, 1.25, 1.5, 2, 2.625, 3];
 
 const CUT_SLAB = {
   ...TILE_SLAB,
@@ -44,14 +47,6 @@ const NAMES: ToughFrameNames = {
   pips: (count) => `pips-${String(count)}`,
   cracks: (count) => `cracks-${String(count)}`,
 };
-
-function detailedScales(pixelRatio: number): readonly ArtScale[] {
-  const least = Math.ceil(30 * pixelRatio);
-  return Array.from({ length: 128 - least + 1 }, (_, i) => ({
-    unit: least + i,
-    pixelRatio,
-  }));
-}
 
 function pipsIn(frame: ArtFrame): readonly CircleCommand[] {
   return frame.commands.filter(
@@ -102,28 +97,6 @@ function gapBetween(pip: CircleCommand, crack: PolygonCommand): number {
   return nearest - pip.radius;
 }
 
-function pastOutline(point: Point, outline: readonly Point[]): number {
-  return Math.max(
-    ...outline.flatMap((from, i) => {
-      const to = outline[(i + 1) % outline.length] ?? from;
-      const across = to.x - from.x;
-      const down = to.y - from.y;
-      const length = Math.hypot(across, down);
-      return length === 0
-        ? []
-        : [((point.x - from.x) * down - (point.y - from.y) * across) / length];
-    }),
-  );
-}
-
-function pastRoundRect(point: Point, area: Area, radius: number): number {
-  const inner = inset(area, radius);
-  const across = Math.max(inner.x - point.x, point.x - inner.x - inner.width);
-  const down = Math.max(inner.y - point.y, point.y - inner.y - inner.height);
-  const outside = Math.hypot(Math.max(across, 0), Math.max(down, 0));
-  return outside + Math.min(Math.max(across, down), 0) - radius;
-}
-
 function cutBodyOutline(cell: Area): readonly Point[] {
   const body = slabCommands(cell, 0x112233, CUT_SLAB)[1];
   if (body?.kind !== "polygon") throw new Error("Expected polygon slab body");
@@ -143,7 +116,7 @@ function roundedBodyRect(cell: Area): {
 
 const DRAWN = toughFrames(
   { mark: MARK },
-  SCALE,
+  ART_SCALE,
   (cell) => slabBody(cell, TILE_SLAB),
   NAMES,
 );
@@ -285,7 +258,7 @@ describe("pipsCommands and cracksCommands", () => {
 describe.each(PIXEL_RATIOS)(
   "toughFrames cracks across scales at pixelRatio %f",
   (pixelRatio) => {
-    const drawn = detailedScales(pixelRatio).map((scale) => {
+    const drawn = detailedScalesAt(pixelRatio).map((scale) => {
       const frames = toughFrames(
         { mark: MARK },
         scale,
