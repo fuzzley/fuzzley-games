@@ -4,7 +4,7 @@ import type { GuestEntry } from "../rules/visits/guests";
 import { GUESTS } from "../rules/visits/guests";
 import reportTables from "../rules/visits/golden/report_tables.json";
 import { REQUESTS } from "../rules/visits/requests";
-import { REQUEST_SETS } from "../rules/visits/sets";
+import { REQUEST_SETS } from "../rules/visits/data/sets";
 import solverFixture from "./fixtures/solver.json";
 import { lookOf } from "./looks";
 import {

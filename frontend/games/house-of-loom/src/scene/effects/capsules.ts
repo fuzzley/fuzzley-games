@@ -8,8 +8,8 @@
 
 import { path } from "@fz/phaser/shapes";
 import type { GameObjects, Scene } from "phaser";
-import { type StampShape, Stamps } from "../stamps";
-import type { PartTextures } from "../textures";
+import { type StampShape, Stamps } from "../textures/stamps";
+import type { PartTextures } from "../textures/textures";
 
 /** The capsule every stroke is an image of, in the fuzzball's units: its length between its ends' middles and its thickness, as long as the longest tuft. */
 const CAPSULE = { length: 14, width: 7 } as const;

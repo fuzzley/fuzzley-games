@@ -30,8 +30,7 @@ import { StagePaletteService } from "../play/stage_palette.service";
 import { ViewKitService } from "../play/view_kit.service";
 import type { ChipWish } from "../wishes/chip_wish";
 import { WishChipsComponent } from "../wishes/wish_chips.component";
-import type { CardButton } from "./card_button";
-import { resultButtons } from "./result_buttons";
+import { type ResultButton, resultButtons } from "./result_buttons";
 import type { SheetSide } from "./sheet";
 import { sheetSide, shownHere } from "./sheet_place";
 import { SheetTimers } from "./sheet_timers";
@@ -71,7 +70,7 @@ interface ShownResult {
   readonly hint: string | null;
   readonly gift: ShownGift | null;
   readonly describedBy: string;
-  readonly buttons: readonly CardButton<ResultAction>[];
+  readonly buttons: readonly ResultButton[];
 }
 
 const LINE_ID = "visit-result-line";

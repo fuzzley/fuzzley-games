@@ -8,19 +8,19 @@
 import { paintTexture } from "@fz/phaser/scene";
 import { group } from "@fz/phaser/shapes";
 import type { GameObjects, Scene } from "phaser";
-import type { DyeId } from "../rules/catalog/dyes";
-import type { CutId } from "../rules/catalog/cuts";
-import type { PatternId } from "../rules/catalog/patterns";
-import type { Look } from "../rules/look/look";
-import type { ArtPalette } from "../view/art/art_palette";
-import type { Press } from "../view/art/doll";
-import type { MomentFrame } from "../view/moment/moment";
-import { hatPress, shownFurArt } from "../view/stage/fur_art";
-import { furPose, poseRecord } from "../view/stage/poses";
-import type { PartsShown } from "./parts";
+import type { DyeId } from "../../rules/catalog/dyes";
+import type { CutId } from "../../rules/catalog/cuts";
+import type { PatternId } from "../../rules/catalog/patterns";
+import type { Look } from "../../rules/look/look";
+import type { ArtPalette } from "../../view/art/art_palette";
+import type { Press } from "../../view/art/doll";
+import type { MomentFrame } from "../../view/moment/moment";
+import { hatPress, shownFurArt } from "../../view/stage/fur_art";
+import { furPose, poseRecord } from "../../view/stage/poses";
+import type { PartsShown } from "../parts";
 import type { PartTextures } from "./textures";
 
-/** How far from the fuzzball's middle its fur reaches at most, in its units, at any cut, pattern and dye, charged as far as a moment charges it and swaying: the reach of the texture the fur is painted in, held by a spec to the view's art through the scene's paintedArea(). */
+/** How far from the fuzzball's middle its fur reaches at most, in its units, at any cut, pattern and dye, charged as far as a moment charges it and swaying: the reach of the texture the fur is painted in, held by a spec to the view's art through the view's paintedArea(). */
 export const FUR_REACH = 200;
 
 /** Describes the fur as it was last painted. */

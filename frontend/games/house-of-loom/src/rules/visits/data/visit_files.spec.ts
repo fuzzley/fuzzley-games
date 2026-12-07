@@ -1,5 +1,5 @@
-import { canonicalDigest } from "../../testing/digest";
-import catalogs from "../../testing/fixtures/catalogs.json";
+import { canonicalDigest } from "../../../testing/digest";
+import catalogs from "../../../testing/fixtures/catalogs.json";
 import guests from "./guests.json";
 import set1 from "./set-1-opening-day.json";
 import set2 from "./set-2-static.json";

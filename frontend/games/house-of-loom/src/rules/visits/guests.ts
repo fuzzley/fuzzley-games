@@ -1,10 +1,10 @@
 // The guests, numbered 1 to 6 in the order they ring, read from
-// guests.json in this folder.
+// data/guests.json.
 
 import type { NumberedLevel } from "@fz/core/levels";
-import guests from "./guests.json";
+import guests from "./data/guests.json";
+import { type GuestList, guestListOf } from "./data/visit_files";
 import { type VisitOfKind, numberedIn } from "./visit";
-import { type GuestList, guestListOf } from "./visit_files";
 
 /** Describes a guest in the game's list: its number, from 1, the guests' list, and the guest. */
 export type GuestEntry = NumberedLevel<GuestList, VisitOfKind<"guest">>;

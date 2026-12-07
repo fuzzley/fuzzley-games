@@ -13,7 +13,7 @@ import { type EffectsFrame, POOLS } from "../../view/moment/effects";
 import { EFFECT_INKS, FLASH } from "../../view/stage/stage_parts";
 import type { StageLayers } from "../layers";
 import type { PartsShown } from "../parts";
-import type { PartTextures } from "../textures";
+import type { PartTextures } from "../textures/textures";
 import { Capsules } from "./capsules";
 
 /** Phaser's own white texture, which every scene shares and none destroys. */

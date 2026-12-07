@@ -1,7 +1,7 @@
-import guests from "./guests.json";
-import set2 from "./set-2-static.json";
-import set3 from "./set-3-picky-customers.json";
-import set4 from "./set-4-the-fuzz-ball.json";
+import guests from "./data/guests.json";
+import set2 from "./data/set-2-static.json";
+import set3 from "./data/set-3-picky-customers.json";
+import set4 from "./data/set-4-the-fuzz-ball.json";
 import {
   type GuestVisit,
   type RequestVisit,

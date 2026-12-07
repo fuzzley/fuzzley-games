@@ -10,7 +10,7 @@ import type { Face } from "../view/art/faces";
 import type { MomentFrame } from "../view/moment/moment";
 import { paintTexture } from "@fz/phaser/scene";
 import type { PartsShown } from "./parts";
-import { type PartTextures, fitted, paintFitted } from "./textures";
+import { type PartTextures, fitted, paintFitted } from "./textures/textures";
 
 /** Describes the eyes as they were last painted. */
 interface EyesPainted {

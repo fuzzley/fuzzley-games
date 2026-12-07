@@ -6,7 +6,7 @@ import type { Progress } from "../../rules/game/game";
 import { MOST_STARS, type Stars } from "../../rules/judge/judged";
 import { GUESTS } from "../../rules/visits/guests";
 import { requestsIn } from "../../rules/visits/requests";
-import { REQUEST_SETS } from "../../rules/visits/sets";
+import { REQUEST_SETS } from "../../rules/visits/data/sets";
 import { type Visit, type VisitKey, keyOf } from "../../rules/visits/visit";
 import {
   type VisitEntry,

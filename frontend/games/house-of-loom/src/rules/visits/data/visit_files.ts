@@ -6,18 +6,22 @@
 
 import { isListOf, isRecord, isWhole, unknownKey } from "@fz/core/json";
 import { isKeyOf } from "@fz/core/records";
-import { isBackdropId } from "../catalog/backdrops";
-import { isCutId } from "../catalog/cuts";
-import { isPatternId } from "../catalog/patterns";
-import { ROOMS } from "../catalog/rooms";
-import { isRoomThingId } from "../catalog/room_things";
-import { isWornSlot } from "../catalog/slots";
-import { isThingId } from "../catalog/wardrobe";
-import type { Decor } from "../house/decor";
-import { GUEST_ROOM } from "../house/guest_room";
-import { isLookWish, isRoomWish, readVisitWishes } from "../judge/read_wishes";
-import type { Look } from "../look/look";
-import { readLook } from "../look/saved_look";
+import { isBackdropId } from "../../catalog/backdrops";
+import { isCutId } from "../../catalog/cuts";
+import { isPatternId } from "../../catalog/patterns";
+import { ROOMS } from "../../catalog/rooms";
+import { isRoomThingId } from "../../catalog/room_things";
+import { isWornSlot } from "../../catalog/slots";
+import { isThingId } from "../../catalog/wardrobe";
+import type { Decor } from "../../house/decor";
+import { GUEST_ROOM } from "../../house/guest_room";
+import {
+  isLookWish,
+  isRoomWish,
+  readVisitWishes,
+} from "../../judge/read_wishes";
+import type { Look } from "../../look/look";
+import { readLook } from "../../look/saved_look";
 import type {
   Gift,
   GuestVisit,
@@ -25,7 +29,7 @@ import type {
   RequestVisit,
   Visit,
   VisitOfKind,
-} from "./visit";
+} from "../visit";
 
 /** Describes a set of requests, as its file writes it: its id, its name, what its requests bring in, and its requests, in order. */
 export interface RequestSet {

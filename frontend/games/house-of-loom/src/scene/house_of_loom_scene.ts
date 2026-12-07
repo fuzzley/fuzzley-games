@@ -25,7 +25,7 @@ import {
 import type { StageView } from "../view/stage/stage_view";
 import { StageEffects } from "./effects/stage_effects";
 import { Eyes } from "./eyes";
-import { FurTexture } from "./fur_texture";
+import { FurTexture } from "./textures/fur_texture";
 import {
   LAYER_FRAME_IDS,
   type LayerFrame,
@@ -37,8 +37,8 @@ import { LookParts, type PartsShown, type StagePictures } from "./parts";
 import { RoomEffects } from "./room/room_effects";
 import { RoomParts } from "./room/room_parts";
 import { StageSounds } from "./sounds/stage_sounds";
-import { StageClip } from "./stage_clip";
-import { PartTextures, TEXTURE_BUDGET } from "./textures";
+import { StageClip } from "./textures/stage_clip";
+import { PartTextures, TEXTURE_BUDGET } from "./textures/textures";
 import { Arrivals } from "./visits/arrivals";
 
 /** What the scene asks of the shell, each a plain function it calls each frame. */

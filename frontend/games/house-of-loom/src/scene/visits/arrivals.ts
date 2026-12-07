@@ -6,7 +6,7 @@
 // stood about it, so a fuzzball gone holds none of the stage's budget.
 
 import type { Moment } from "../../view/moment/moment";
-import type { PartTextures } from "../textures";
+import type { PartTextures } from "../textures/textures";
 
 /** Lets go of the textures of the fuzzball a visitor takes the stage from, once a moment, at the first frame that reaches its arrival, or as another moment cuts it short. */
 export class Arrivals {

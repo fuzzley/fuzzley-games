@@ -22,7 +22,7 @@ import type { RoomArt } from "../../view/stage/stage_drawing";
 import type { StageLayers } from "../layers";
 import { Part } from "../part";
 import { AS_DRAWN, type PartsShown } from "../parts";
-import type { PartTextures } from "../textures";
+import type { PartTextures } from "../textures/textures";
 
 /** How the name of every texture of a room's starts. */
 export const ROOM_TEXTURES = "room:";

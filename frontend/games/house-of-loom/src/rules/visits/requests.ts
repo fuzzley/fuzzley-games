@@ -4,9 +4,9 @@
 
 import type { NumberedLevel } from "@fz/core/levels";
 import type { Look } from "../look/look";
-import { REQUEST_SETS } from "./sets";
+import { REQUEST_SETS } from "./data/sets";
+import type { RequestSet } from "./data/visit_files";
 import { type Kept, type Visit, type VisitOfKind, numberedIn } from "./visit";
-import type { RequestSet } from "./visit_files";
 
 /** Describes a request in the game's list: its number, from 1 through the sets, its set, and the request. */
 export type RequestEntry = NumberedLevel<RequestSet, VisitOfKind<"request">>;

@@ -18,9 +18,9 @@ one commit at the owner's word:
 
 1. **Ownership invariants.** Each wardrobe tile is owned once, either from
    the start (`src/rules/catalog/start.json`) or as one request's gift
-   (`src/rules/visits/set-*.json`), held by `wardrobe.spec.ts`. A room thing
+   (`src/rules/visits/data/set-*.json`), held by `wardrobe.spec.ts`. A room thing
    is owned from the start unless a guest gives it
-   (`src/rules/visits/guests.json`).
+   (`src/rules/visits/data/guests.json`).
 2. **Pinned baselines.** Catalogs, visit digests, solver metrics, surprise
    rolls, room motions, art marks/views and sound measures are pinned under
    `src/rules/visits/golden/`, `src/testing/fixtures/` and
@@ -45,7 +45,7 @@ one commit at the owner's word:
    `hat-off` and the rest of `SOUND_NAMES`, `src/view/sounds/sounds.ts`),
    a clinger `cling` and `cling-off`.
 5. **Where a player gets it:** add its id to `src/rules/catalog/start.json`
-   or as a request's gift in `src/rules/visits/set-*.json`, and update the
+   or as a request's gift in `src/rules/visits/data/set-*.json`, and update the
    pinned catalog and progression baselines in
    `src/testing/fixtures/catalogs.json`, `surprise.json`, `solver.json`,
    `src/rules/visits/golden/judged.json` and `report_tables.json`.
@@ -72,7 +72,7 @@ kind's, `cut`, `pattern` or `backdrop`.
 4. **Its sound:** one of `ANSWER_SOUNDS`, in `room_things.ts`, or a new
    one, below.
 5. **Where a player gets it:** `src/rules/catalog/start.json`'s `roomThings`,
-   or a guest's gift in `src/rules/visits/guests.json`, updating the pinned
+   or a guest's gift in `src/rules/visits/data/guests.json`, updating the pinned
    baselines in `src/testing/fixtures/` and `src/rules/visits/golden/`.
 
 ## A Sound
@@ -93,7 +93,7 @@ answers in a new way. To add a new sound:
 
 ## A Request
 
-1. **In its set's JSON (`src/rules/visits/set-*.json`):** its words (`name`,
+1. **In its set's JSON (`src/rules/visits/data/set-*.json`):** its words (`name`,
    `says`, `thanks`, and a secret wish's `hint`), its 3 wishes, the look it
    arrives in, what it keeps, the photo it brings and its gift
    (`{ "kind": "item" | "cut" | "pattern" | "backdrop", "id": "<id>", "name": "<name>" }`).
@@ -102,9 +102,9 @@ answers in a new way. To add a new sound:
 2. **Its id is its name's slug,** and a player's progress keeps its stars
    by it (`request:<id>`), so renaming an existing request drops every
    player's stars for it.
-3. **Strict reading:** `src/rules/visits/visit_files.ts` reads a visit
+3. **Strict reading:** `src/rules/visits/data/visit_files.ts` reads a visit
    strictly, so any new field must be taught to its reader. A new set's file
-   is imported in `src/rules/visits/sets.ts`, in play order, and named in
+   is imported in `src/rules/visits/data/sets.ts`, in play order, and named in
    `visit_files.spec.ts`' `SETS`.
 4. **Its time:** each visit adds to `sim`, which is to stay under 60 s on
    one worker on CI's runner. Time
@@ -117,7 +117,7 @@ answers in a new way. To add a new sound:
 
 ## A Guest
 
-As a request, in `src/rules/visits/guests.json`: its `id`, which a player's
+As a request, in `src/rules/visits/data/guests.json`: its `id`, which a player's
 progress keeps its stars by (`guest:<id>`), its words (`name`, `says`,
 `thanks`), the look it arrives in, its 3 wishes for the guest room, and its
 gift, a room thing (`{ "kind": "room", "id": "<id>", "name": "<name>" }`).

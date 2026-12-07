@@ -4,7 +4,7 @@ import catalogs from "../../testing/fixtures/catalogs.json";
 import { lookOf } from "../../testing/looks";
 import { GUESTS } from "./guests";
 import { NO_KEEPS, REQUESTS, keepsOf, photoOf, requestsIn } from "./requests";
-import { REQUEST_SETS } from "./sets";
+import { REQUEST_SETS } from "./data/sets";
 import type { Visit } from "./visit";
 
 /** Returns a request of the game's by its number, from 1. */

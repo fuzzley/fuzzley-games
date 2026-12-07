@@ -6,9 +6,9 @@
 import { paintTexture } from "@fz/phaser/scene";
 import { type Area, roundRect } from "@fz/phaser/shapes";
 import type { Cameras, Filters, Scene } from "phaser";
-import type { StageLayout } from "../view/stage/stage_view";
-import { STAGE_LAYERS } from "../view/stage/stage_layers";
-import type { StageLayers } from "./layers";
+import type { StageLayout } from "../../view/stage/stage_view";
+import { STAGE_LAYERS } from "../../view/stage/stage_layers";
+import type { StageLayers } from "../layers";
 import type { PartTextures } from "./textures";
 
 /** The color the mask is painted in, which only its alpha matters for. */

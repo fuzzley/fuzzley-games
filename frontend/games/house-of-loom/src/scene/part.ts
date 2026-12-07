@@ -5,7 +5,7 @@
 
 import type { GameObjects, Scene } from "phaser";
 import type { PartPose } from "../view/stage/poses";
-import type { Painted, PartTextures } from "./textures";
+import type { Painted, PartTextures } from "./textures/textures";
 
 /** The key Phaser shows a texture under until it is given one, which an image of a part or a stroke waits on, hidden, until it first shows. */
 export const NO_TEXTURE = "__DEFAULT";

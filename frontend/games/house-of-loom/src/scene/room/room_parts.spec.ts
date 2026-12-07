@@ -33,7 +33,7 @@ import { momentOf } from "../../view/moment/moment_of";
 import { inksOf } from "../../view/stage/room_inks";
 import { IN_ROOM, ON_STAGE } from "../../view/stage/stage_layout";
 import type { OnStage } from "../../view/stage/stage_view";
-import { type Fitted, fitted } from "../textures";
+import { type Fitted, fitted } from "../textures/textures";
 import { ROOM_TEXTURES } from "./room_parts";
 
 /** The fuzzball hopping at a tap on it. */

@@ -19,7 +19,7 @@ import type { Look } from "../../look/look";
 import reportTables from "../golden/report_tables.json";
 import { GUESTS } from "../guests";
 import { REQUESTS, requestsIn } from "../requests";
-import { REQUEST_SETS } from "../sets";
+import { REQUEST_SETS } from "../data/sets";
 import type { Kept } from "../visit";
 
 /** The pinned report tables, keyed by heading. */

@@ -13,8 +13,8 @@ import {
   REQUESTS,
   requestsIn,
 } from "../rules/visits/requests";
-import { REQUEST_SETS } from "../rules/visits/sets";
-import type { RequestSet } from "../rules/visits/visit_files";
+import { REQUEST_SETS } from "../rules/visits/data/sets";
+import type { RequestSet } from "../rules/visits/data/visit_files";
 import {
   type FoundLook,
   type GuestLimits,

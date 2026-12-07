@@ -1,8 +1,8 @@
 import { canvasTexture, runScene } from "@fz/phaser/testing";
 import { CANVAS } from "phaser";
-import { FakeShell, startStage } from "../testing/scene_shell";
-import { STAGE_LAYERS } from "../view/stage/stage_layers";
-import { makeHouseOfLoomScene } from "./house_of_loom_scene";
+import { FakeShell, startStage } from "../../testing/scene_shell";
+import { STAGE_LAYERS } from "../../view/stage/stage_layers";
+import { makeHouseOfLoomScene } from "../house_of_loom_scene";
 
 /** A canvas wider than it is tall, the stage a square in its middle, at 2 device pixels a CSS pixel. */
 const WIDE = { width: 600, height: 400, pixelRatio: 2 } as const;

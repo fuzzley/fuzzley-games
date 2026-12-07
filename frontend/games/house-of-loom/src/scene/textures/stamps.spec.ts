@@ -2,7 +2,7 @@ import type { HostedScene } from "@fz/phaser/host";
 import { circle } from "@fz/phaser/shapes";
 import { type SceneRun, canvasTexture, runBareScene } from "@fz/phaser/testing";
 import type { GameObjects } from "phaser";
-import { imagesShown } from "../testing/images_shown";
+import { imagesShown } from "../../testing/images_shown";
 import { type StampShape, Stamps } from "./stamps";
 import { PartTextures, fitted } from "./textures";
 

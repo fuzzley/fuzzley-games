@@ -5,7 +5,7 @@
 
 import type { PaintCommand } from "@fz/phaser/shapes";
 import type { GameObjects, Scene } from "phaser";
-import { NO_TEXTURE } from "./part";
+import { NO_TEXTURE } from "../part";
 import type { Painted, PartTextures } from "./textures";
 
 /** Describes a shape the stamps are images of: the name it is painted by, and its drawing about its middle, at a size in units it is handed, in the white it is handed, which each stamp's tint colors. */

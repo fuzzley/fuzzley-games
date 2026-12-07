@@ -16,7 +16,7 @@ import { FEEL } from "../../view/moment/feel";
 import type { Moment } from "../../view/moment/moment";
 import { momentOf } from "../../view/moment/moment_of";
 import { largestFlying } from "../../view/moment/room/answer_effects";
-import { fitted } from "../textures";
+import { fitted } from "../textures/textures";
 
 /** A bathroom with a tub, a mirror and nothing more. */
 const BATH: ShortDecor = {

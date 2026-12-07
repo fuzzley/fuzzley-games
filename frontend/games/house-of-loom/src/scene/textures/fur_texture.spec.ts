@@ -1,22 +1,22 @@
 import { itemAt } from "@fz/core/records";
 import { canvasTexture } from "@fz/phaser/testing";
-import { CUT_IDS } from "../rules/catalog/cuts";
-import { DYE_IDS } from "../rules/catalog/dyes";
-import { PATTERN_IDS } from "../rules/catalog/patterns";
-import { NO_TURN } from "../rules/judge/judged";
-import { BARE } from "../rules/look/look";
-import { designPalette } from "../testing/design_palette";
+import { CUT_IDS } from "../../rules/catalog/cuts";
+import { DYE_IDS } from "../../rules/catalog/dyes";
+import { PATTERN_IDS } from "../../rules/catalog/patterns";
+import { NO_TURN } from "../../rules/judge/judged";
+import { BARE } from "../../rules/look/look";
+import { designPalette } from "../../testing/design_palette";
 import {
   type Stage,
   lookOn,
   momentFrom,
   playTo,
   startStage,
-} from "../testing/scene_shell";
-import { FEEL } from "../view/moment/feel";
-import type { Moment } from "../view/moment/moment";
-import { paintedArea } from "../view/painted_area";
-import { furArt } from "../view/stage/fur_art";
+} from "../../testing/scene_shell";
+import { FEEL } from "../../view/moment/feel";
+import type { Moment } from "../../view/moment/moment";
+import { paintedArea } from "../../view/painted_area";
+import { furArt } from "../../view/stage/fur_art";
 import { FUR_REACH } from "./fur_texture";
 
 /** The fuzzball hopping at a tap on it. */

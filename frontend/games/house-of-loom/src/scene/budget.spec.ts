@@ -20,7 +20,7 @@ import type { Moment } from "../view/moment/moment";
 import { momentOf } from "../view/moment/moment_of";
 import { MOCK_STAGES } from "../view/stage/stage_layout";
 import type { OnStage } from "../view/stage/stage_view";
-import { TEXTURE_BUDGET } from "./textures";
+import { TEXTURE_BUDGET } from "./textures/textures";
 
 /** The wide window's mock at a pixel ratio of 3, the most the budget is held at. */
 const WIDE_AT_3 = {

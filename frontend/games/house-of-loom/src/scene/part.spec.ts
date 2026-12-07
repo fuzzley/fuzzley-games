@@ -3,7 +3,7 @@ import type { HostedScene } from "@fz/phaser/host";
 import { circle } from "@fz/phaser/shapes";
 import { poseRecord } from "../view/stage/poses";
 import { Part } from "./part";
-import { PartTextures } from "./textures";
+import { PartTextures } from "./textures/textures";
 
 /** A palette, which the cache tells from another by itself alone. */
 const PALETTE = {};

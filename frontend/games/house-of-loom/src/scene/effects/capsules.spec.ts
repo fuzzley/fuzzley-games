@@ -2,7 +2,7 @@ import type { HostedScene } from "@fz/phaser/host";
 import { type SceneRun, runBareScene } from "@fz/phaser/testing";
 import type { GameObjects } from "phaser";
 import { imagesShown } from "../../testing/images_shown";
-import { PartTextures } from "../textures";
+import { PartTextures } from "../textures/textures";
 import { Capsules } from "./capsules";
 
 /** A color a stroke is tinted. */

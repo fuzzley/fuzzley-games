@@ -172,7 +172,7 @@ content.
   written short by `lookOn()`, `roomOn()` and `momentFrom()`, on `CANVAS`
   with `PICTURES`; `imagesShown()` (`src/testing/images_shown.ts`) reads
   what a layer shows. A spec that measures where a part lands reads it
-  through the image's transform from `fitted()` (`src/scene/textures.ts`),
+  through the image's transform from `fitted()` (`src/scene/textures/textures.ts`),
   not the image's middle, since a texture is fitted to its drawing's
   painted area, not its view, a backdrop's inside the stage's square
   (`WHOLE_AREA`).

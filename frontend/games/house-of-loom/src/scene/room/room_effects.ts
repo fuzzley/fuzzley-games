@@ -19,8 +19,8 @@ import {
 import { answerInk } from "../../view/stage/room_inks";
 import type { StageLayers } from "../layers";
 import type { PartsShown } from "../parts";
-import { type StampShape, Stamps } from "../stamps";
-import type { PartTextures } from "../textures";
+import { type StampShape, Stamps } from "../textures/stamps";
+import type { PartTextures } from "../textures/textures";
 import { ROOM_TEXTURES } from "./room_parts";
 
 /** A star, as a starry thing pops it. */

@@ -1,8 +1,8 @@
-import guests from "../visits/guests.json";
-import set1 from "../visits/set-1-opening-day.json";
-import set2 from "../visits/set-2-static.json";
-import set3 from "../visits/set-3-picky-customers.json";
-import set4 from "../visits/set-4-the-fuzz-ball.json";
+import guests from "../visits/data/guests.json";
+import set1 from "../visits/data/set-1-opening-day.json";
+import set2 from "../visits/data/set-2-static.json";
+import set3 from "../visits/data/set-3-picky-customers.json";
+import set4 from "../visits/data/set-4-the-fuzz-ball.json";
 import {
   isLookWish,
   isRoomWish,

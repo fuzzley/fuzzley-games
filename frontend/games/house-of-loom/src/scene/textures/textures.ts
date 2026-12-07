@@ -9,7 +9,7 @@
 import { paintTexture, whenSceneEnds } from "@fz/phaser/scene";
 import { type Area, type PaintCommand, group } from "@fz/phaser/shapes";
 import type { Scene } from "phaser";
-import { paintedArea } from "../view/painted_area";
+import { paintedArea } from "../../view/painted_area";
 
 /** The most textures the stage holds at once, and the most device pixels they hold in all, at a pixel ratio of 3. */
 export const TEXTURE_BUDGET = { count: 48, pixels: 16_000_000 } as const;

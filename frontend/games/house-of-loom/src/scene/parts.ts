@@ -43,7 +43,7 @@ import type { RoomArt } from "../view/stage/stage_drawing";
 import { SEAT_DROP, shadowArt } from "../view/stage/stage_parts";
 import type { StageLayers } from "./layers";
 import { Part } from "./part";
-import type { PartTextures } from "./textures";
+import type { PartTextures } from "./textures/textures";
 
 /** Describes the drawings the stage shows what is worn and a room's things in: the wardrobe's, and the house's once they have loaded, or none before; a backdrop is drawn as the view's `backdropBehind()` has it. */
 export interface StagePictures {
