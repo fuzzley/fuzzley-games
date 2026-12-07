@@ -1,31 +1,21 @@
 import { fadeAlpha, lerp } from "@fz/core/math";
-import type { Turns } from "@fz/core/turns";
 import { cssHex } from "@fz/phaser/color";
 import { FUZZBALL_LOOK } from "@fz/phaser/fuzzball";
-import { NO_INSETS } from "@fz/phaser/insets";
 import { SpritePlayer } from "@fz/phaser/sound";
 import { atlasFrameOf } from "@fz/phaser/scene";
 import {
   type GraphicsCommand,
-  type SceneRun,
   colorsOf,
   commandsOf,
   imagesIn,
   objectsIn,
-  runKeyedScene,
   strokesOf,
 } from "@fz/phaser/testing";
-import { Core, type Game, GameObjects, Textures } from "phaser";
+import { Core, GameObjects, Textures } from "phaser";
 import { hitBrick } from "../rules/bricks/bricks";
 import { catchCapsule } from "../rules/bricks/capsules";
-import type { Place } from "../rules/levels/levels";
-import type { Ball } from "../rules/paddle/balls";
 import { type Field, reshapeField } from "../rules/field/field";
-import {
-  type ServeGuide,
-  createServeGuide,
-  serveGuide,
-} from "../rules/field/guide";
+import type { Place } from "../rules/levels/levels";
 import { cellIndex, cellMiddleX, cellMiddleY } from "../rules/grid";
 import { paddleTopOf } from "../rules/paddle/paddle";
 import { stepsIn } from "../rules/stepper";
@@ -54,17 +44,16 @@ import {
   stepTimes,
   throwBall,
 } from "../testing/field_picture";
-import { PICTURE_FRAMES, type Pictures, atlasFrames } from "../view/art/art";
+import { PICTURE_FRAMES, atlasFrames } from "../view/art/art";
 import { BALL_EYES_FRAME, ballFrame, ballGrid } from "../view/art/ball_art";
 import { capsuleFrame, tagFrame } from "../view/art/capsule_art";
 import { FRAMES } from "../view/art/effect_frames";
 import { brickFrame, regrowingFrame } from "../view/art/brick_art";
 import { brickColor } from "../view/colors/brick_colors";
+import type { BricksPalette } from "../view/colors/palette";
 import { PADDLE_FRAMES, hookCount, paddleShape } from "../view/art/paddle_art";
-import type { FieldCommand } from "../view/steering/controls";
 import {
   type FieldMetrics,
-  fieldMetrics,
   toCanvasX,
   toCanvasY,
   toFieldX,
@@ -79,8 +68,6 @@ import {
 } from "../view/effects/flourish";
 import { STREAK_STEPS } from "../view/effects/streak";
 import { TAIL_GAP, TAIL_MOST } from "../view/effects/tail";
-import type { FieldFrame } from "../view/field/frame";
-import { type BricksPalette, bricksPalette } from "../view/colors/palette";
 import { rimWidth } from "../view/field/rim";
 import {
   PLACE_ART,
@@ -88,12 +75,7 @@ import {
   placeTile,
   tileSide,
 } from "../view/places/places";
-import {
-  GUIDE_DELAY_MS,
-  MOST_FINGERS,
-  type PlayerSteer,
-} from "../view/steering/steering";
-import type { TouchSteering } from "../view/steering/touch_steering";
+import { GUIDE_DELAY_MS, MOST_FINGERS } from "../view/steering/steering";
 import { TAG_SPACING, firstTagX, tagY } from "../view/field/tags";
 import {
   DROP_IN_MS,
@@ -114,210 +96,49 @@ import {
 } from "../view/effects/timing";
 import { ATLAS } from "./atlas";
 import spritemap from "./sounds/sounds.json";
-import {
-  type BricksScene,
-  type BricksSceneOptions,
-  makeBricksScene,
-} from "./bricks_scene";
-import type { Burst, Fade } from "./painters/effects_painter";
+import type { BricksScene } from "./bricks_scene";
 import { MOST_OUTLINED } from "./painters/guide_painter";
 import { PLACE_TEXTURE } from "./painters/place_painter";
-
-const LIGHT = bricksPalette(
-  {
-    panel: "#f1f3f5",
-    text: "#1b1f24",
-    accent: "#2f7d4f",
-    danger: "#c62828",
-    warning: "#a84b06",
-  },
-  "light",
-);
-
-const DARK = bricksPalette(
-  {
-    panel: "#1c2329",
-    text: "#eceff1",
-    accent: "#e0b13a",
-    danger: "#f47c74",
-    warning: "#f39a4b",
-  },
-  "dark",
-);
-
-/** The field the scenes start on: a plain brick and a tough one, top left. */
-const ROWS_DRAWN = ["o3"];
-
-/** What the scene handed the shell on a frame. */
-interface Tick {
-  readonly deltaMs: number;
-  readonly steer: PlayerSteer;
-}
-
-/** Plays the shell's part, keeping what the scene tells it. */
-class FakeShell implements BricksSceneOptions {
-  /** The field shown, which a spec may change as the rules would. */
-  field = fieldFrom(ROWS_DRAWN);
-  alpha = 0;
-  colors: BricksPalette = LIGHT;
-  welcomesMotion = true;
-  steering: TouchSteering = "drag";
-  wantsSound = true;
-  chimesCalled = 0;
-  fingerSpace = 0;
-  /** The place the level's set is in. */
-  whereabouts: Place = "playroom";
-  /** The height the shell makes the field as it ticks, as the game does when the board asks, or null. */
-  heightAsked: number | null = null;
-  readonly ticks: Tick[] = [];
-  readonly layouts: FieldMetrics[] = [];
-  readonly commands: FieldCommand[] = [];
-  /** The aim the last frame steered as each command came, which the rules launch at. */
-  readonly aimsAtCommands: (number | null)[] = [];
-  /**
-   * What the scene handed over at each bake of the atlas to picture How to
-   * play's art with, a bake each, the last bake's last.
-   */
-  readonly bakes: (() => Pictures)[] = [];
-  /** The serve's guide, worked out from the field as the steering shows it, made once. */
-  readonly guide = createServeGuide();
-  /**
-   * Whether the frame keeps handing over the guide as it last stood, as a
-   * game that pauses moves its field on no more, rather than as each
-   * frame's steering shows it.
-   */
-  keepsGuide = false;
-  /** The guide the frame hands over, or null. */
-  private handed: Readonly<ServeGuide> | null = null;
-
-  readonly tick = (deltaMs: number, steer: Readonly<PlayerSteer>): void => {
-    this.ticks.push({ deltaMs, steer: { ...steer } });
-    if (this.heightAsked !== null) reshapeField(this.field, this.heightAsked);
-    if (this.keepsGuide) return;
-    const shows = steer.showsGuide;
-    if (shows) serveGuide(this.field, this.guide);
-    this.handed = shows ? this.guide : null;
-  };
-  readonly frame = (): FieldFrame => ({
-    field: this.field,
-    alpha: this.alpha,
-    events: this.field.events,
-    guide: this.handed,
-  });
-  readonly palette = (): BricksPalette => this.colors;
-  readonly motion = (): boolean => this.welcomesMotion;
-  readonly touch = (): TouchSteering => this.steering;
-  readonly sound = (): boolean => this.wantsSound;
-  readonly chimes = (): number => this.chimesCalled;
-  readonly fingerRoom = (): number => this.fingerSpace;
-  readonly onLayout = (metrics: FieldMetrics): void => {
-    this.layouts.push(metrics);
-  };
-  readonly command = (command: FieldCommand): void => {
-    this.commands.push(command);
-    this.aimsAtCommands.push(this.ticks.at(-1)?.steer.aim ?? null);
-  };
-  readonly onPictures = (pictures: () => Pictures): void => {
-    this.bakes.push(pictures);
-  };
-  readonly place = (): Place => this.whereabouts;
-
-  /**
-   * Asks the scene for How to play's pictures of the atlas as last baked, as
-   * the board does as How to play opens.
-   */
-  askPictures(): Pictures {
-    const pictures = this.bakes.at(-1);
-    if (!pictures) throw new Error("No bake yet.");
-    return pictures();
-  }
-
-  /** Shows a new field, as a new level does. */
-  showField(rows: readonly string[]): void {
-    this.field = fieldFrom(rows);
-  }
-
-  /** Returns the steering handed over on the last frame. */
-  lastSteer(): PlayerSteer {
-    const tick = this.ticks.at(-1);
-    if (!tick) throw new Error("No frame yet.");
-    return tick.steer;
-  }
-}
-
-/** Gives a shell the option that says whether the run lets a press aim the serve, which it otherwise leaves out. */
-function letAim(shell: FakeShell, may: boolean): void {
-  Object.assign(shell, { mayAim: () => may });
-}
-
-/** Sets a shell up for a run that lets a press aim the serve. */
-function aiming(shell: FakeShell): void {
-  letAim(shell, true);
-}
-
-/** Sets a shell up for a player who prefers less motion. */
-function stillness(shell: FakeShell): void {
-  shell.welcomesMotion = false;
-}
-
-interface Board {
-  readonly shell: FakeShell;
-  readonly run: SceneRun<BricksScene>;
-  readonly scene: BricksScene;
-  /** The element Phaser's keyboard listens on. */
-  readonly keys: HTMLElement;
-}
-
-/**
- * Runs the scene for a shell, its first frame drawn, in a game readied first
- * as a spec asks, till the case that runs it finishes.
- */
-async function startBoard(
-  setUp: (shell: FakeShell) => void = () => undefined,
-  prepare: (game: Game) => void = () => undefined,
-): Promise<Board> {
-  const shell = new FakeShell();
-  setUp(shell);
-  const { run, keys } = await runKeyedScene(makeBricksScene(shell), {
-    prepare,
-  });
-  run.advance(16);
-  return { shell, run, scene: run.scene, keys };
-}
-
-/** Returns what a spec reads of an image: whether it shows, its frame and its place. */
-function placed(image: GameObjects.Image | undefined): object {
-  return {
-    visible: image?.visible,
-    frame: image?.frame.name,
-    x: image?.x,
-    y: image?.y,
-  };
-}
-
-/** Describes a shard alive, as a spec reads it. */
-interface Shard {
-  readonly x: number;
-  readonly y: number;
-  /** How fast it falls. */
-  readonly fall: number;
-  readonly tint: number;
-  readonly alpha: number;
-  /** How much of its time is done, from 0 to 1, as its tint was last set. */
-  readonly done: number;
-}
-
-/** Returns each shard alive, the oldest first, as Phaser keeps them in no such order. */
-function shardsOf(scene: BricksScene): readonly Shard[] {
-  const shards: Shard[] = [];
-  scene.effects.shards.forEachAlive(
-    ({ x, y, velocityY, tint, alpha, lifeT }) => {
-      shards.push({ x, y, fall: velocityY, tint, alpha, done: lifeT });
-    },
-    null,
-  );
-  return shards.sort((a, b) => b.done - a.done);
-}
+import {
+  type Board,
+  DARK,
+  type FakeShell,
+  LIGHT,
+  ROWS_DRAWN,
+  aiming,
+  letAim,
+  metricsAt,
+  placed,
+  showing,
+  startBoard,
+  stillness,
+  tallestMetrics,
+} from "./testing/board";
+import {
+  BUMPER,
+  GATED,
+  type Shard,
+  catching,
+  clearLevel,
+  countShown,
+  countsOf,
+  fadingEyes,
+  flyAcross,
+  heightAbove,
+  imagesOf,
+  leftOfPlace,
+  markedAt,
+  meetPaddle,
+  moveAcross,
+  openGates,
+  openingGates,
+  scaleOf,
+  shardsOf,
+  stepSlider,
+  stepTo,
+  tailDotsOf,
+  turnOffBumper,
+} from "./testing/scene_helpers";
 
 /** Returns where each shard alive is, left to right and top to bottom. */
 function shardPlacesOf(scene: BricksScene): { x: number; y: number }[] {
@@ -335,100 +156,11 @@ function dimmedTints(
   return shards.map(({ done }) => shardTint(color, field, done));
 }
 
-/**
- * Moves a ball from where it is across to a place, drawing it at each of a
- * number of frames along the way, a frame's time apart.
- */
-function moveAcross(
-  run: SceneRun<BricksScene>,
-  ball: Ball,
-  to: number,
-  frames: number,
-  frameMs: number,
-): void {
-  const from = ball.x;
-  for (let frame = 1; frame <= frames; frame++) {
-    ball.x = from + ((to - from) * frame) / frames;
-    ball.lastX = ball.x;
-    run.advance(frameMs, frameMs);
-  }
-}
-
 /** Returns the frames of the lost balls' fades that show. */
 function fadingFrames(scene: BricksScene): readonly string[] {
   return imagesOf(scene.effects.fades)
     .filter((fade) => fade.visible)
     .map((fade) => fade.frame.name);
-}
-
-/** Returns the eyes of each lost ball's fade, shown or not. */
-function fadingEyes(fades: Turns<Fade>): GameObjects.Image[] {
-  return fades.all.map(({ eyes }) => eyes);
-}
-
-/** Describes an opening gate, as a spec reads it. */
-interface OpeningGate {
-  readonly x: number;
-  readonly y: number;
-  readonly frame: string;
-  /** How tall it stands, as a share of its height. */
-  readonly height: number;
-  readonly alpha: number;
-  /** How much of its time is done, from 0 to 1, as it was last moved on. */
-  readonly done: number;
-}
-
-/** Returns each gate opening, left to right. */
-function openingGates(scene: BricksScene): readonly OpeningGate[] {
-  const gates: OpeningGate[] = [];
-  scene.effects.gates.forEachAlive(({ x, y, frame, scaleY, alpha, lifeT }) => {
-    gates.push({
-      x,
-      y,
-      frame: frame?.name ?? "",
-      height: scaleY,
-      alpha,
-      done: lifeT,
-    });
-  }, null);
-  return gates.sort((a, b) => a.x - b.x);
-}
-
-/**
- * A key, a gate either side of an empty column, and a plain brick under the
- * key, which keeps the level in play once the key breaks, so the rules
- * record the gates' opening.
- */
-const GATED = ["k=.=", "o"];
-
-/** Breaks a shell's key, the last, which opens its gates. */
-function openGates(shell: FakeShell): void {
-  hitBrick(shell.field, brickAt(shell.field, 0, 0), 1, BRICKS_TOP + 1);
-}
-
-/** Returns the dots of the first ball's tail that show, nearest first. */
-function tailDotsOf(scene: BricksScene): GameObjects.Image[] {
-  return (scene.tails.byBall[0]?.dots ?? []).filter((dot) => dot.visible);
-}
-
-/**
- * Starts a board whose first ball flies across the field from 2 to 14 at
- * height 20, half a unit a frame, the field in a streak so long.
- */
-async function flyAcross(
-  streak: number,
-  setUp?: (shell: FakeShell) => void,
-): Promise<Board> {
-  const board = await startBoard(setUp);
-  const ball = throwBall(board.shell.field, 2, 20, 90);
-  board.shell.field.streak = streak;
-  moveAcross(board.run, ball, 14, 24, 16);
-  return board;
-}
-
-/** Returns every count the streak's painter writes: each step's, then the mark's. */
-function countsOf(scene: BricksScene): GameObjects.Text[] {
-  return [...scene.streak.counts.values(), scene.streak.markCount];
 }
 
 /**
@@ -493,127 +225,6 @@ function watchMeasures(): () => unknown[] {
     );
 }
 
-/** Returns the count of a streak's step, or of its mark, that shows, if one does. */
-function countShown(scene: BricksScene): GameObjects.Text | undefined {
-  return countsOf(scene).find((count) => count.visible);
-}
-
-/** Returns what sets a shell's field up with a mark, the streak its third star asks for. */
-function markedAt(mark: number): (shell: FakeShell) => void {
-  return (shell) => {
-    shell.field = fieldFrom(ROWS_DRAWN, { mark });
-  };
-}
-
-/**
- * Starts a board with a ball in flight at (6, 12) and the field's streak one
- * short of a length, then breaks the plain brick there, taking the streak to
- * it.
- */
-async function stepTo(
-  streak: number,
-  setUp?: (shell: FakeShell) => void,
-): Promise<Board> {
-  const board = await startBoard(setUp);
-  const { field } = board.shell;
-  throwBall(field, 6, 12, 0);
-  field.streak = streak - 1;
-  hitBrick(field, brickAt(field, 0, 0), 6, 12);
-  board.run.advance(16);
-  return board;
-}
-
-/** Breaks both of the spec's field's bricks, the last as the streak's second, which clears its level as the rules do. */
-function clearLevel(shell: FakeShell): void {
-  hitBrick(shell.field, brickAt(shell.field, 0, 0), 1, BRICKS_TOP + 1);
-  hitBrick(
-    shell.field,
-    brickAt(shell.field, 1, 0),
-    3,
-    BRICKS_TOP + 1,
-    "breaks",
-  );
-}
-
-/**
- * Starts a board and has a ball fall onto the paddle's middle, stepped by
- * the rules till they record its meeting, then draws the frame that plays
- * it.
- */
-async function meetPaddle(setUp?: (shell: FakeShell) => void): Promise<Board> {
-  const board = await startBoard(setUp);
-  const { field } = board.shell;
-  throwBall(field, field.paddle.x, PADDLE_TOP - 1, 180);
-  stepTimes(field, 12);
-  if (!eventsOf(field).includes("paddle")) {
-    throw new Error("The ball never met the paddle.");
-  }
-  board.run.advance(16);
-  return board;
-}
-
-/** The cell of the bumper {@link turnOffBumper} turns a ball off. */
-const BUMPER = cellIndex(6, 5);
-
-/**
- * Starts a board and has a ball rise into a bumper, stepped by the rules
- * till they record its turn, then draws the frame that plays it.
- */
-async function turnOffBumper(): Promise<Board> {
-  const board = await startBoard((shell) => {
-    shell.showField(["o", "", "", "", "", "......O"]);
-  });
-  const { field } = board.shell;
-  throwBall(field, cellMiddleX(BUMPER), 10, 0);
-  stepTimes(field, 15);
-  if (!eventsOf(field).includes("bumped")) {
-    throw new Error("The ball never met the bumper.");
-  }
-  board.run.advance(16);
-  return board;
-}
-
-/** Sets a shell's paddle up to catch the balls it meets. */
-function catching(shell: FakeShell): void {
-  shell.field.mode = "catch";
-}
-
-/**
- * Returns how far above its place on the field a cell's brick is drawn, in
- * field units, on the spec's canvas or a layout given.
- */
-function heightAbove(
-  scene: BricksScene,
-  cell: number,
-  metrics = metricsAt(),
-): number {
-  const y = scene.bricks.images[cell]?.y ?? NaN;
-  return (toCanvasY(metrics, cellMiddleY(cell)) - y) / metrics.unit;
-}
-
-/** Returns how far left of its place a cell's brick is drawn, in field units. */
-function leftOfPlace(scene: BricksScene, cell: number): number {
-  const metrics = metricsAt();
-  const x = scene.bricks.images[cell]?.x ?? NaN;
-  return (toCanvasX(metrics, cellMiddleX(cell)) - x) / metrics.unit;
-}
-
-/**
- * Runs the scene on a slider, landed, and steps the field to its beat, at
- * which the slider steps a cell right; the scene has drawn no frame since.
- */
-async function stepSlider(
-  setUp: (shell: FakeShell) => void = () => undefined,
-): Promise<Board> {
-  const board = await startBoard((shell) => {
-    setUp(shell);
-    shell.showField([">"]);
-  });
-  board.run.advance(DROP_IN_MS);
-  stepTimes(playWithoutBall(board.shell.field), stepsIn(SLIDER_BEAT_MS));
-  return board;
-}
-
 /**
  * Runs the scene on a field of sliders, landed, plays `before` on it and
  * draws it for half a pop, so a swell it starts is under way, then steps
@@ -647,11 +258,6 @@ function landed(scene: BricksScene): object {
     heights: cells.map((cell) => heightAbove(scene, cell)),
     alphas: cells.map((cell) => scene.bricks.images[cell]?.alpha),
   };
-}
-
-/** Returns how an image is scaled, across and down. */
-function scaleOf(image: GameObjects.Image | undefined): readonly number[] {
-  return [image?.scaleX ?? NaN, image?.scaleY ?? NaN];
 }
 
 /** The scale of a ball as it meets the paddle, wider and flatter, across and down. */
@@ -765,40 +371,6 @@ function dotsAmiss({ shell, scene }: Board): number[] {
       ? []
       : [i];
   });
-}
-
-/** Returns how many of a set of images show. */
-function showing(images: readonly GameObjects.Image[]): number {
-  return images.filter((image) => image.visible).length;
-}
-
-/** Returns the images of a flourish's records, as the effects painter plays them. */
-function imagesOf(bursts: Turns<Burst>): GameObjects.Image[] {
-  return bursts.all.map(({ image }) => image);
-}
-
-/**
- * Returns the field's layout on the spec's 400 × 400 canvas, at a pixel to
- * a pixel, with room for a finger under it as given.
- */
-function metricsAt(width = 400, height = 400, fingerRoom = 0): FieldMetrics {
-  return fieldMetrics(
-    {
-      width,
-      height,
-      pixelRatio: 1,
-      insets: { ...NO_INSETS, bottom: fingerRoom },
-    },
-    FIELD_HEIGHT,
-  );
-}
-
-/** Returns the layout of the tallest field on the spec's 400 × 400 canvas. */
-function tallestMetrics(): FieldMetrics {
-  return fieldMetrics(
-    { width: 400, height: 400, pixelRatio: 1, insets: NO_INSETS },
-    TALLEST_FIELD,
-  );
 }
 
 describe("BricksScene", () => {

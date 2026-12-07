@@ -138,22 +138,26 @@ Run these from `frontend/games/brick-breaker/`.
 
 ## The Scene
 
-`src/scene/bricks_scene.spec.ts` runs the real scene in a headless Phaser
-game through `@fz/phaser/testing`'s `runKeyedScene()`. It is long, so
-search it for a helper before writing one. Those every spec there shares
-are at its top:
+The scene specs run the real scene in a headless Phaser game through
+`@fz/phaser/testing`'s `runKeyedScene()`. Shared harness fixtures live
+under `src/scene/testing/` (`board.ts` and `scene_helpers.ts`) so scene and
+painter specs share them:
 
-- **`FakeShell` plays the shell's part of `BricksSceneOptions`.** It hands
-  the scene a field, a palette, a place and the settings, each a property
-  a spec sets, and keeps what the scene hands back: the frames' times and
-  steering (`ticks`), the layouts, the commands, and what pictures How to
-  play's art (`bakes`, `askPictures()`). `showField(rows)` shows a new
-  field, as a level starts.
-- **`startBoard(setUp, prepare)` runs the scene for a new `FakeShell`,**
-  its first frame drawn, and returns the shell, the run, the scene and the
-  element Phaser's keyboard listens on (`keys`). `setUp` readies the shell
-  first, as `stillness` does for a player who prefers less motion, and
-  `prepare` the game.
+- **`FakeShell` (`src/scene/testing/board.ts`) plays the shell's part of
+  `BricksSceneOptions`.** It hands the scene a field, a palette, a place
+  and the settings, each a property a spec sets, and keeps what the scene
+  hands back: the frames' times and steering (`ticks`), the layouts, the
+  commands, and what pictures How to play's art (`bakes`, `askPictures()`).
+  `showField(rows)` shows a new field, as a level starts.
+- **`startBoard(setUp, prepare)` (`src/scene/testing/board.ts`) runs the
+  scene for a new `FakeShell`,** its first frame drawn, and returns the
+  shell, the run, the scene and the element Phaser's keyboard listens on
+  (`keys`). `setUp` readies the shell first, as `stillness` does for a
+  player who prefers less motion, and `prepare` the game.
+- **Shared scene assertion and setup helpers live in
+  `src/scene/testing/scene_helpers.ts`** (such as `shardsOf()`,
+  `openingGates()`, `meetPaddle()`, `stepSlider()`, `flyAcross()`,
+  `stepTo()`, `clearLevel()`). Search there before writing a helper.
 - **Drive it** with the run's `advance(ms)`, `key()`, `pointer()` and
   `touch()`, and by changing the shell's field as the rules would. Assert
   on the game objects, read through `@fz/phaser/testing`, or on what the
