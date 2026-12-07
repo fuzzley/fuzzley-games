@@ -1,4 +1,4 @@
-import type { DevToolsSocket } from "../browser/chrome.ts";
+import type { DevToolsSocket } from "../browser/devtools.ts";
 
 /** A command a {@link FakeBrowser} was sent. */
 export interface Command {
@@ -163,6 +163,9 @@ function asMessage(answer: Answer): object {
     ? { error: { message: answer.error } }
     : { result: answer.result };
 }
+
+/** An answer Chrome never gives, as a Chrome that has hung. */
+export const NEVER: Reply = () => new Promise<Answer>(() => undefined);
 
 /** A viewport for the pages the specs open. */
 export const VIEWPORT = { width: 800, height: 600, deviceScaleFactor: 2 };

@@ -51,4 +51,4 @@ and sound specs:
 Unexported helpers kept inside `frontend/lib/dev/src/testing/` for `@fz/dev`'s
 own specs alone:
 
-- **Standing in for Chrome's DevTools socket in `@fz/dev`'s own specs:** `FakeBrowser`, `VIEWPORT` and `stepsTaken()` in `frontend/lib/dev/src/testing/fake_browser.ts` (not exported by `frontend/lib/dev/package.json`; used only by `@fz/dev`'s own Chrome, board-page, layout and screenshot specs)
+- **Standing in for Chrome's DevTools socket in `@fz/dev`'s own specs:** `FakeBrowser`, `NEVER`, `VIEWPORT` and `stepsTaken()` in `frontend/lib/dev/src/testing/fake_browser.ts` (not exported by `frontend/lib/dev/package.json`; used only by `@fz/dev`'s own Chrome, board-page, layout and screenshot specs)
