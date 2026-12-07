@@ -2,6 +2,7 @@ import {
   angular,
   phaser,
   phaserGameLayers,
+  pureTestingHelpers,
   scripts,
   templates,
   tests,
@@ -16,7 +17,7 @@ import { defineConfig } from "eslint/config";
 // arithmetic. Each is named by the change that writes it, since the list
 // takes no glob and refuses a file that isn't there, and vitest.config.ts
 // holds each at the rules' floor. A file of src/testing/ off this list is
-// held only to the helpers' fence below.
+// held only to pureTestingHelpers() below.
 /** @type {readonly string[]} */
 export const HELD_AS_RULES = [
   "src/testing/dice.ts",
@@ -55,6 +56,10 @@ export default defineConfig(
   scripts({
     files: ["tools/**/*.mjs", "eslint.config.js", "stylelint.config.js"],
   }),
+  // Before phaserGameLayers() so heldAsRules overwrites
+  // @typescript-eslint/no-restricted-imports on HELD_AS_RULES while non-held
+  // src/testing/**/*.ts helpers keep the Angular type-only fence.
+  pureTestingHelpers(),
   // Each layer imports only the layers below it, and the rules and the view
   // read only what they are handed. The view takes the fuzzball of
   // @fz/style, its faces among them. The rules, and the helpers held as
@@ -65,28 +70,4 @@ export default defineConfig(
     heldAsRules: { root: import.meta.dirname, files: HELD_AS_RULES },
     exact: true,
   }),
-  // The specs' helpers take Angular by type alone, so they declare nothing
-  // Analog's plugin must compile: every project compiles them with Vite's
-  // oxc, alike, and coverage adds their runs up (`@fz/dev`'s
-  // `angularTests({ projects })`, in its `src/vitest.ts`). The helpers held
-  // as the rules are hold to the rules' fence instead.
-  {
-    files: ["src/testing/**/*.ts"],
-    ignores: ["**/*.spec.ts", ...HELD_AS_RULES],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: ["@angular/*"],
-              allowTypeImports: true,
-              message:
-                "The specs' helpers take Angular by type alone, since every project compiles them with oxc rather than Analog's plugin.",
-            },
-          ],
-        },
-      ],
-    },
-  },
 );

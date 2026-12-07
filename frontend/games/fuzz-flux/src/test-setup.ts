@@ -1,32 +1,9 @@
-import "@angular/compiler";
-import "@testing-library/jest-dom/vitest";
-import { configure } from "@testing-library/dom";
-import { TestBed, getTestBed } from "@angular/core/testing";
-import {
-  BrowserTestingModule,
-  platformBrowserTesting,
-} from "@angular/platform-browser/testing";
+// First so @angular/compiler is registered before any @angular/* module loads.
+import { setupAngularTests } from "@fz/ui/testing";
 import { installHeadlessPhaser } from "@fz/phaser/testing";
-import { installDialogPolyfill } from "@fz/ui/testing";
 import { testProviders } from "./testing/test_providers";
 
 // Before anything imports Phaser, so the scene's specs run it for real.
 installHeadlessPhaser();
 
-getTestBed().initTestEnvironment(
-  BrowserTestingModule,
-  platformBrowserTesting(),
-);
-
-// jsdom has no modal dialogs, which @fz/ui's are.
-installDialogPolyfill(window);
-
-// Testing Library's findBy and waitFor give up after 1 s unless told,
-// which a render on a busy machine can outlast; a test's own 5 s leaves
-// room above 3. vi.waitFor() reads none of this: a call of it on real
-// async work passes its own { timeout }.
-configure({ asyncUtilTimeout: 3_000 });
-
-beforeEach(() => {
-  TestBed.configureTestingModule({ providers: testProviders() });
-});
+setupAngularTests({ providers: testProviders });

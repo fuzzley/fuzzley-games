@@ -6,23 +6,9 @@
 // loads it.
 
 import { keysOf } from "@fz/core/records";
+import type { TuningSlider } from "@fz/core/tuning";
 import { FEEL, type FeelTuning } from "../timeline/feel";
 import { SLIDER_NAMES } from "./slider_names";
-
-/**
- * Describes a slider of the debug menu: the number it tunes, its name and
- * its range.
- *
- * It is the shape of `@fz/game-ui/debug_menu`'s `TuningSlider`, which the
- * view can't import, as it takes no library of the shell.
- */
-export interface TuningSlider {
-  readonly id: keyof FeelTuning;
-  readonly name: string;
-  readonly least: number;
-  readonly most: number;
-  readonly step: number;
-}
 
 /**
  * The endings of the names of the feel's numbers that count whole things,
@@ -107,18 +93,18 @@ const LINES_FROM = "// src/view/timeline/feel.ts, FEEL";
  * never 0, since some numbers divide, to three times the design's number,
  * or all of a share.
  */
-export const TUNING_SLIDERS: readonly TuningSlider[] = keysOf(FEEL).map(
-  (id) => {
-    const step = stepOf(id);
-    return {
-      id,
-      name: SLIDER_NAMES[id],
-      least: step,
-      most: mostOf(id, step),
-      step,
-    };
-  },
-);
+export const TUNING_SLIDERS: readonly TuningSlider<keyof FeelTuning>[] = keysOf(
+  FEEL,
+).map((id) => {
+  const step = stepOf(id);
+  return {
+    id,
+    name: SLIDER_NAMES[id],
+    least: step,
+    most: mostOf(id, step),
+    step,
+  };
+});
 
 /** Returns a number of the feel in its unit, as the debug menu writes it beside its slider: "120 ms", "2.5 px", "0.4 squares", "1.14". */
 export function formatTuning(id: keyof FeelTuning, value: number): string {
