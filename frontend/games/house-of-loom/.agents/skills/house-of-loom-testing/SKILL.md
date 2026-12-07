@@ -145,8 +145,10 @@ content.
   version of it (`motion: "less"`), which its spec plays too.
 - **The moments are held to pinned baselines four ways:**
   `src/view/moment/feel.spec.ts` holds every number of `FeelTuning` to its
-  pinned baseline and derived invariants; `storyboards.spec.ts` plays each
-  storyboard's taps and reads each frame its caption tells of;
+  pinned baseline and derived invariants; `storyboards_dressing.spec.ts`,
+  `storyboards_visits.spec.ts` and `storyboards_room.spec.ts` (sharing
+  `src/view/moment/testing/storyboard.ts`) play each storyboard's taps and
+  read each frame its caption tells of;
   `room/sketch.spec.ts` holds every room moment's sampled trajectory and
   flying marks to `src/testing/fixtures/room_motion.json`; and the measures
   specs (`measures.spec.ts`, `room/measures.spec.ts`) hold the timing and
