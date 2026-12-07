@@ -84,4 +84,10 @@ describe("IconComponent", () => {
 
     expect(icon).toHaveAttribute("aria-hidden", "true");
   });
+
+  it("keeps its svg out of focus order", async () => {
+    const icon = await renderIcon("time");
+
+    expect(icon.querySelector("svg")).toHaveAttribute("focusable", "false");
+  });
 });

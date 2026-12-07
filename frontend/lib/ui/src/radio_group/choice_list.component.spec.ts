@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
+import { Component, signal } from "@angular/core";
 import type { ComponentFixture } from "@angular/core/testing";
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
@@ -22,7 +22,6 @@ const SPEEDS: readonly ChoiceOption<Speed>[] = [
  */
 @Component({
   selector: "fz-test-choice-host",
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ChoiceListComponent],
   template: `
     <span id="speed-label">Speed</span>

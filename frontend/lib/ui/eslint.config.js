@@ -1,7 +1,9 @@
 import { angular, scripts, templates, tests, typescript } from "@fz/dev/eslint";
-import { defineConfig } from "eslint/config";
+import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig(
+  // The report `yarn test:coverage` writes.
+  globalIgnores(["coverage/"]),
   typescript({
     root: import.meta.dirname,
     files: ["src/**/*.ts", "vitest.config.ts"],

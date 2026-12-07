@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
+import { Component, signal } from "@angular/core";
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import {
@@ -13,7 +13,6 @@ import {
  */
 @Component({
   selector: "fz-test-dialog-host",
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DialogComponent],
   template: `
     <button type="button" (click)="open.set(true)">Open</button>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
+import { Component, signal } from "@angular/core";
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { RadioGroupDirective } from "./radio_group.directive";
@@ -9,7 +9,6 @@ import { RadioGroupDirective } from "./radio_group.directive";
  */
 @Component({
   selector: "fz-test-radio-host",
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RadioGroupDirective],
   template: `
     <div fzRadioGroup aria-label="Colours">
