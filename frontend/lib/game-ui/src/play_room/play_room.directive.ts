@@ -23,7 +23,7 @@ const ROOM_SHEET = "[data-fz-room-sheet]";
 
 /**
  * Marks a sheet a game raises over its play room by itself, such as a
- * visit's result rising after Done, so the focus it takes is play going
+ * result rising after the last move, so the focus it takes is play going
  * on, not the player looking away (`[fzPlayRoom]`).
  */
 @Directive({

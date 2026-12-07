@@ -38,6 +38,7 @@ describe("BuildInfoComponent", () => {
       "https://github.com/fuzzley/fuzzley-games/commit/549c93a",
     );
     expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
   // A clock on either side of UTC would name the other day for one of these,
