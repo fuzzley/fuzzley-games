@@ -48,11 +48,9 @@ import {
 
 /**
  * Each instrument called as a recipe might call it, and the first 16 hex digits
- * of the SHA-256 of what the kit's own JavaScript
- * (`docs/archive/asteroid-breaker-uplift/sound/lib/`) rendered for the same
- * call when the synth was ported from it, which the port renders byte for byte.
+ * of the pinned SHA-256 of its rendered output, which must match byte for byte.
  */
-const KIT: readonly (readonly [
+const PINNED: readonly (readonly [
   name: string,
   call: () => Float64Array | Buffer,
   digest: string,
@@ -273,8 +271,8 @@ function digestOf(x: Float64Array | Buffer): string {
 }
 
 describe("the synth", () => {
-  it.each(KIT)(
-    "renders %s as the kit did, byte for byte",
+  it.each(PINNED)(
+    "renders %s to its pinned SHA-256 digest, byte for byte",
     (_name, call, digest) => {
       expect(digestOf(call())).toBe(digest);
     },

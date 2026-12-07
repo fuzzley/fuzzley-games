@@ -1,10 +1,7 @@
 // The fuzzball's fur combed toward standing on end, as a charge or a streak
-// lifts it, and the sparks about it once it stands, after `fuzzball()` in
-// `docs/archive/brick-fuzz-pop/art/make-art.mjs`: flat, combed straight half
-// way, on end, and on end with sparks, and swept by a push on it; and
-// static's sparks, as `@fz/style/fuzzball` lays them about any fur and the
-// Asteroid Breaker uplift's art kit draws them, in
-// `docs/archive/asteroid-breaker-uplift/art/lib/fuzzball.mjs`.
+// lifts it, and the sparks about it once it stands: flat, combed straight
+// half way, on end, and on end with sparks, and swept by a push on it; and
+// static's sparks, as `@fz/style/fuzzball` lays them about any fur.
 
 import {
   FUZZBALL_STRANDS,
@@ -180,8 +177,8 @@ export function wornSparks(
 
 /**
  * Returns static's sparks about the fuzzball's body's middle, `by` device
- * pixels to a unit of its grid, as `SPARK_LOOK` says and the kit draws
- * them, where `sparkCommands()` draws the brick games' zigzags: each
+ * pixels to a unit of its grid, as `SPARK_LOOK` says, where
+ * `sparkCommands()` draws the brick games' zigzags: each
  * tick's halo a line round at its ends and corners, each star's the star
  * and a line round its edge, round at its corners; each tick's core a line
  * no narrower than `SPARK_LOOK.tickCoreLeast` CSS pixels, and each star's

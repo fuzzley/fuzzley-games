@@ -34,8 +34,8 @@ const NEGATIVE_PINS = {
 } satisfies Record<SeedStream, readonly number[]>;
 
 /**
- * What the Fuzz Flux sketch's `hash()` gives for a dozen inputs, negative
- * and past 2³¹ among them, which the deals proven there rely on.
+ * Pinned `hashOf()` outputs for a dozen inputs, negative and past 2³¹ among
+ * them, which Fuzz Flux's deals and certificates rely on.
  */
 const HASH_PINS: readonly (readonly [
   readonly [number, number, number, number],
@@ -89,7 +89,7 @@ function draws(random: () => number, count: number): number[] {
 }
 
 describe("createXorshift", () => {
-  it("keeps the sketches' xorshift sequence, which their ports rely on", () => {
+  it("keeps the pinned xorshift sequence, which seeded games rely on", () => {
     const numbers = draws(createXorshift(1017), 4).map((n) => n * 2 ** 32);
 
     expect(numbers).toEqual([261839622, 4220421659, 1123255325, 2088212869]);
@@ -127,7 +127,7 @@ describe("xorshiftSeed", () => {
 });
 
 describe("nextXorshift", () => {
-  it("steps a state as the sketches' xorshift does", () => {
+  it("steps a state along the pinned xorshift sequence", () => {
     const first = nextXorshift(1017);
 
     expect([first, nextXorshift(first)]).toEqual([261839622, 4220421659]);
@@ -186,7 +186,7 @@ describe("mixSeed", () => {
 
 describe("hashOf", () => {
   it.each(HASH_PINS)(
-    "keeps the sketch's number for %j, which its deals rely on",
+    "keeps the pinned hash for %j, which Fuzz Flux's deals rely on",
     ([a, b, c, d], hashed) => {
       expect(hashOf(a, b, c, d)).toBe(hashed);
     },
@@ -205,7 +205,7 @@ describe("hashOf", () => {
 
 describe("hashShareOf", () => {
   it.each(HASH_PINS)(
-    "keeps the share of the sketch's number for %j, the number over 2³²",
+    "keeps the share of the pinned hash for %j, the number over 2³²",
     ([a, b, c, d], hashed) => {
       expect(hashShareOf(a, b, c, d)).toBe(hashed / 2 ** 32);
     },

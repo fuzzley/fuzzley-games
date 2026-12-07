@@ -18,12 +18,11 @@ export function createRandom(seed: number): () => number {
 }
 
 /**
- * Returns numbers from 0 up to 1, the same sequence for the same seed, as
- * the games' design sketches draw them: a 32-bit xorshift, started at
- * {@link xorshiftSeed}'s state.
+ * Returns numbers from 0 up to 1, the same sequence for the same seed: a
+ * 32-bit xorshift, started at {@link xorshiftSeed}'s state.
  *
- * Its numbers never change, since a game ported from its sketch is held to
- * the sketch's own draws, and `random.spec.ts` pins its first numbers.
+ * Its numbers never change, since pinned fixtures and seeded games rely on
+ * exact draws, and `random.spec.ts` pins its first numbers.
  */
 export function createXorshift(seed: number): () => number {
   let state = xorshiftSeed(seed);
@@ -107,10 +106,9 @@ export function mixSeed(seed: number, n: number, stream: SeedStream): number {
  * every time: a draw that keeps its place whatever else a move drew, since
  * it hangs on no draw before it.
  *
- * Each number counts by its low 32 bits alone, so two 2³² apart hash alike. Its
- * numbers are those of `hash()` in `docs/archive/fuzz-flux/sketch/engine.mjs`,
- * bit for bit, since the deals proven there rely on them, and `random.spec.ts`
- * pins them.
+ * Each number counts by its low 32 bits alone, so two 2³² apart hash alike.
+ * Its numbers never change, since Fuzz Flux's pinned deals and certificates
+ * rely on them bit for bit, and `random.spec.ts` pins them.
  */
 export function hashOf(a: number, b: number, c: number, d: number): number {
   let h = 0x9e3779b9 ^ Math.imul(a | 0, 0x85ebca6b);

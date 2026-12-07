@@ -1,7 +1,6 @@
 // The hot shot's crown of flame, four tongues rising from behind the
-// fuzzball's body, as a fuzzball wears them, after `flame()` and `hotShot()`
-// in `docs/archive/brick-fuzz-pop/art/make-art.mjs`, and a tongue of it on
-// its own, for a fire of a game's own.
+// fuzzball's body, as a fuzzball wears them, and a tongue of it on its own,
+// for a fire of a game's own.
 
 import {
   type LineStyle,

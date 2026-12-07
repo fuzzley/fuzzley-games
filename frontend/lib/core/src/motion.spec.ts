@@ -28,9 +28,8 @@ const MOST = 6;
 const MS = Array.from({ length: LENGTH_MS }, (_, i) => i);
 
 /**
- * What the House of Loom sketch's `wobble(t, swings)`, in
- * `docs/archive/fuzz-dress-up/sketch/room/motion.mjs`, gives at a dozen points,
- * at the swings its moments wobble by, as `[done, swings, wobble]`.
+ * Pinned `wobbleAt(done, swings)` outputs at a dozen points across swing
+ * counts 1.5 and 2, as `[done, swings, wobble]`.
  */
 const WOBBLE_PINS: readonly (readonly [number, number, number])[] = [
   [0, 1.5, 0],
@@ -48,9 +47,8 @@ const WOBBLE_PINS: readonly (readonly [number, number, number])[] = [
 ];
 
 /**
- * What the same sketch's `settle(t, swings)` gives at a dozen points, at
- * the swings its moments settle by and two others, as
- * `[done, swings, settle]`.
+ * Pinned `settleAt(done, swings)` outputs at a dozen points across swing
+ * count 1.25 and two extras (2 and 0.5), as `[done, swings, settle]`.
  */
 const SETTLE_PINS: readonly (readonly [number, number, number])[] = [
   [0, 1.25, 0],
@@ -199,7 +197,7 @@ describe("shakeOf", () => {
 
 describe("wobbleAt", () => {
   it.each(WOBBLE_PINS)(
-    "keeps the sketch's wobble %d through it, swinging %d times",
+    "keeps the pinned wobble %d through it, swinging %d times",
     (done, swings, wobble) => {
       expect(wobbleAt(done, swings)).toBeCloseTo(wobble, 12);
     },
@@ -215,7 +213,7 @@ describe("wobbleAt", () => {
 
 describe("settleAt", () => {
   it.each(SETTLE_PINS)(
-    "keeps the sketch's settle %d through it, swinging %d times",
+    "keeps the pinned settle %d through it, swinging %d times",
     (done, swings, settle) => {
       expect(settleAt(done, swings)).toBeCloseTo(settle, 12);
     },

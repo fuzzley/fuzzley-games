@@ -171,10 +171,10 @@ const STEP_CORES = {
 
 /**
  * The memory a step claims, in GB, but the tests, which claim their
- * workers': about the most it took alone, on the largest workspace that has
- * it, as `docs/local-pipeline-audit/data/step-memory.tsv` records (2.1 GB
- * for Brick Fuzz Pop's lint, 1.1 GB for its build, 1.0 GB for Brick
- * Breaker's layout check), the headroom taking what a claim falls short of.
+ * workers': about the peak each measured alone on the largest workspace
+ * that has it (2.1 GB for Brick Fuzz Pop's lint, 1.1 GB for its build,
+ * 1.0 GB for Brick Breaker's layout check), the headroom taking what a
+ * claim falls short of.
  */
 const STEP_MEMORY_GB = {
   lint: 2,
@@ -205,9 +205,9 @@ const ROOT_RUNS = "verify:changed where no workspace changed";
 const CHROMES_AT_ONCE = 2;
 
 /**
- * The memory left free whatever the tasks claim, in GB: what the audit's
- * runs side by side kept where every spec passed, where the one that timed
- * a spec out kept 0.6 GB.
+ * The memory left free whatever the tasks claim, in GB: parallel runs
+ * where every spec passed kept ~3 GB free, whereas a run that timed a spec
+ * out dropped to 0.6 GB.
  */
 const HEADROOM_GB = 3;
 
