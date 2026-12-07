@@ -1,7 +1,7 @@
 import { itemAt } from "@fz/core/records";
 import type { EncoreRecord } from "../../../rules/move/record";
 import { gameFrom } from "../../../testing/board_picture";
-import { ENCORE_FIXTURE } from "../../../testing/move_fixtures";
+import { ENCORE_FIXTURE } from "../../../testing/fixtures/move_fixtures/encore";
 import { pieceAt } from "../../../testing/played_parts";
 import { gridOf } from "../../../testing/shown_board";
 import { Draft } from "../draft";

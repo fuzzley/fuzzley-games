@@ -2,7 +2,8 @@ import { itemAt } from "@fz/core/records";
 import { type GameObjects, TintModes } from "phaser";
 import { ART_PALETTE } from "../../testing/art_frames";
 import type { Fuzzball } from "../../rules/catalog/pieces";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { BASIC_MOVES } from "../../testing/fixtures/move_fixtures/basic";
+import { SPECIAL_MOVES } from "../../testing/fixtures/move_fixtures/specials";
 import {
   type Board,
   layoutOf,
@@ -48,7 +49,7 @@ function looseTrackOf(
 
 /** Runs the scene on a board drawing the loose sprites' tracks given, and returns it once it has drawn a frame of them. */
 async function boardOf(...tracks: readonly SpriteTrack[]): Promise<Board> {
-  const board = await startBoard(MOVE_FIXTURES.bunch);
+  const board = await startBoard(BASIC_MOVES.bunch);
   playTo(board, drawnPlay({ sprites: tracks }), 16);
   return board;
 }
@@ -138,8 +139,8 @@ describe("LoosePainter", () => {
   });
 
   it("draws a wisp's copies as its move's timeline flies them", async () => {
-    const board = await startBoard(MOVE_FIXTURES.wispGoesOff);
-    const play = playOf(MOVE_FIXTURES.wispGoesOff);
+    const board = await startBoard(SPECIAL_MOVES.wispGoesOff);
+    const play = playOf(SPECIAL_MOVES.wispGoesOff);
     const copies = play.timeline.sprites.filter(
       ({ drawn }) => drawn.what === "copy",
     );
@@ -170,7 +171,7 @@ describe("LoosePainter's fluff", () => {
     effects: readonly Fluff[],
     ms = 16,
   ): Promise<Board> {
-    const board = await startBoard(MOVE_FIXTURES.bunch);
+    const board = await startBoard(BASIC_MOVES.bunch);
     playTo(board, drawnPlay({ effects }), ms);
     return board;
   }
@@ -238,7 +239,7 @@ describe("LoosePainter's fluff", () => {
 
   it("throws as many tufts as a play's feel, tuned past the design's, lets show at once", async () => {
     const feel = { ...FEEL, mostLooseBits: FEEL.mostLooseBits + 30 };
-    const board = await startBoard(MOVE_FIXTURES.bunch);
+    const board = await startBoard(BASIC_MOVES.bunch);
 
     playTo(
       board,

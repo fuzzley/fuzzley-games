@@ -5,10 +5,10 @@ import {
 } from "../../../../rules/elements/element_rules";
 import { play as playMove } from "../../../../rules/move/play";
 import { type GameOptions, gameFrom } from "../../../../testing/board_picture";
-import {
-  MOVE_FIXTURES,
-  type MoveFixture,
-} from "../../../../testing/move_fixtures";
+import type { MoveFixture } from "../../../../testing/fixtures/move_fixtures/shared";
+import { BASIC_MOVES } from "../../../../testing/fixtures/move_fixtures/basic";
+import { ELEMENT_MOVES } from "../../../../testing/fixtures/move_fixtures/elements";
+import { SPECIAL_MOVES } from "../../../../testing/fixtures/move_fixtures/specials";
 import {
   HOPS_MS,
   firstWaveOf,
@@ -72,7 +72,7 @@ function cagesOpenedMs(parts: readonly Part[]): readonly number[] {
 
 describe("bunchOf", () => {
   describe("a bunch of 3, across the top of the board", () => {
-    const timeline = bunchTimeline(MOVE_FIXTURES.bunch);
+    const timeline = bunchTimeline(BASIC_MOVES.bunch);
 
     it("turns each one's eyes, wide, toward the bunch's middle", () => {
       expect([pieceAt(timeline, 1, 0), pieceAt(timeline, 3, 0)]).toMatchObject([
@@ -124,12 +124,12 @@ describe("bunchOf", () => {
 
   it("shows no mark over a move's first wave's bunch", () => {
     expect(
-      firstBunch(MOVE_FIXTURES.bunch).filter(({ what }) => what === "mark"),
+      firstBunch(BASIC_MOVES.bunch).filter(({ what }) => what === "mark"),
     ).toEqual([]);
   });
 
   it("shows a later wave's mark over its bunch's middle as it hops off", () => {
-    const play = firstWaveOf(MOVE_FIXTURES.bunch);
+    const play = firstWaveOf(BASIC_MOVES.bunch);
     const wave = { ...play.wave, number: 2 };
 
     expect(
@@ -149,7 +149,7 @@ describe("bunchOf", () => {
   });
 
   it("hops a wave's second bunch a little after its first", () => {
-    const timeline = bunchTimeline(MOVE_FIXTURES.bunch, 1);
+    const timeline = bunchTimeline(BASIC_MOVES.bunch, 1);
 
     expect(
       pieceAt(timeline, 1, HOPS_MS + FEEL.bunchGapMs + FEEL.hopGapMs).face,
@@ -157,11 +157,11 @@ describe("bunchOf", () => {
   });
 
   it.each([
-    [MOVE_FIXTURES.dasherAcrossMade, "born-dasher"],
-    [MOVE_FIXTURES.dasherDownMade, "born-dasher"],
-    [MOVE_FIXTURES.pufferMade, "born-puffer"],
-    [MOVE_FIXTURES.wispMade, "born-wisp"],
-    [MOVE_FIXTURES.frizzballMade, "born-frizz"],
+    [SPECIAL_MOVES.dasherAcrossMade, "born-dasher"],
+    [SPECIAL_MOVES.dasherDownMade, "born-dasher"],
+    [SPECIAL_MOVES.pufferMade, "born-puffer"],
+    [SPECIAL_MOVES.wispMade, "born-wisp"],
+    [SPECIAL_MOVES.frizzballMade, "born-frizz"],
   ] as const)(
     "plays the sound of the special a bunch makes",
     (fixture, sound) => {
@@ -175,7 +175,7 @@ describe("bunchOf", () => {
   );
 
   it("plays a wave's second bunch's note a rung higher and softer", () => {
-    expect(bunchTimeline(MOVE_FIXTURES.bunch, 1).sounds[0]).toEqual({
+    expect(bunchTimeline(BASIC_MOVES.bunch, 1).sounds[0]).toEqual({
       atMs: HOPS_MS + FEEL.bunchGapMs,
       ...onRung("note", 1),
       volume: FEEL.laterBunchVolume * noteVolumeOf(1),
@@ -183,7 +183,7 @@ describe("bunchOf", () => {
   });
 
   describe("a bunch of 4 that makes a dasher", () => {
-    const timeline = bunchTimeline(MOVE_FIXTURES.dasherAcrossMade);
+    const timeline = bunchTimeline(SPECIAL_MOVES.dasherAcrossMade);
 
     it("plays a chord of two notes, and the dasher's sound as it is made", () => {
       expect(
@@ -205,7 +205,7 @@ describe("bunchOf", () => {
     });
 
     it("hops the rest off where they huddled rather than running them in, with Less motion", () => {
-      const less = bunchTimeline(MOVE_FIXTURES.dasherAcrossMade, 0, "less");
+      const less = bunchTimeline(SPECIAL_MOVES.dasherAcrossMade, 0, "less");
 
       expect(
         pieceAt(less, 1, HOPS_MS + FEEL.hopGapMs + FEEL.hopMs),
@@ -229,7 +229,7 @@ describe("bunchOf", () => {
 
     it("sends the copy of each that runs in to its goal as it starts", () => {
       expect(
-        firstBunch(MOVE_FIXTURES.dasherAcrossMade).flatMap((part) =>
+        firstBunch(SPECIAL_MOVES.dasherAcrossMade).flatMap((part) =>
           part.what === "gathered" ? [[part.atMs, part.piece.id]] : [],
         ),
       ).toEqual([
@@ -258,7 +258,7 @@ describe("bunchOf", () => {
   });
 
   it("has everyone left on the board look at a frizzball made", () => {
-    const timeline = bunchTimeline(MOVE_FIXTURES.frizzballMade);
+    const timeline = bunchTimeline(SPECIAL_MOVES.frizzballMade);
 
     expect(
       pieceAt(timeline, 6, HOPS_MS + FEEL.runInMs - FEEL.madeLeadMs),
@@ -270,7 +270,7 @@ describe("bunchOf", () => {
   });
 
   it("huddles the one that stays where it stands, wide-eyed", () => {
-    const timeline = bunchTimeline(MOVE_FIXTURES.dasherAcrossMade);
+    const timeline = bunchTimeline(SPECIAL_MOVES.dasherAcrossMade);
 
     expect([
       pieceAt(timeline, 8, 0),
@@ -282,7 +282,7 @@ describe("bunchOf", () => {
   });
 
   it("shows a new special where the fuzzball on its square went off, that one huddling with none", () => {
-    const play = firstWaveOf(MOVE_FIXTURES.dasherAcrossMade);
+    const play = firstWaveOf(SPECIAL_MOVES.dasherAcrossMade);
     const bunch = itemAt(play.wave.bunches, 0);
     const making = { what: "dasher-across", square: 6, piece: 99 } as const;
 
@@ -299,14 +299,14 @@ describe("bunchOf", () => {
 
   describe("a bunch that takes in a caged fuzzball", () => {
     it("opens its cage a moment before it hops off, its second", () => {
-      expect(cagesOpenedMs(firstBunch(MOVE_FIXTURES.cageBunched))).toEqual([
+      expect(cagesOpenedMs(firstBunch(ELEMENT_MOVES.cageBunched))).toEqual([
         HOPS_MS + 2 * FEEL.hopGapMs - FEEL.hopShedLeadMs,
       ]);
     });
 
     it("sends its copy to its goal out of the cage", () => {
       expect(
-        firstBunch(MOVE_FIXTURES.cageBunched).flatMap((part) =>
+        firstBunch(ELEMENT_MOVES.cageBunched).flatMap((part) =>
           part.what === "gathered" ? [part.piece] : [],
         ),
       ).toMatchObject([
@@ -318,7 +318,7 @@ describe("bunchOf", () => {
   });
 
   it("opens the cage of each that runs into a special made a moment before they run in", () => {
-    const play = firstWaveOf(MOVE_FIXTURES.dasherAcrossMade);
+    const play = firstWaveOf(SPECIAL_MOVES.dasherAcrossMade);
     const grid = withCages(play.grid, [0, 3]);
 
     const parts = bunchOf(itemAt(play.wave.bunches, 0), 0, { ...play, grid });
@@ -370,7 +370,7 @@ describe("bunchOf", () => {
   });
 
   it("has none the wave takes and no brick stare at a frizzball made", () => {
-    const play = firstWaveOf(MOVE_FIXTURES.frizzballMade);
+    const play = firstWaveOf(SPECIAL_MOVES.frizzballMade);
     const brick = { what: "brick", id: 6, layers: 1 } as const;
     const grid = {
       ...play.grid,

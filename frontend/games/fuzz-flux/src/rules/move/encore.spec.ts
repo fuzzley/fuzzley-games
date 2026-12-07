@@ -4,7 +4,7 @@ import {
   type GameOptions,
   gameFrom,
 } from "../../testing/board_picture";
-import { ENCORE_FIXTURE } from "../../testing/move_fixtures";
+import { ENCORE_FIXTURE } from "../../testing/fixtures/move_fixtures/encore";
 import type { Game } from "../board/board";
 import { turnFrame } from "../board/orientation";
 import { ELEMENT_RULES } from "../elements/element_rules";

@@ -2,7 +2,7 @@ import { itemAt } from "@fz/core/records";
 import { commandsOf } from "@fz/phaser/testing";
 import type { GameObjects } from "phaser";
 import { ART_PALETTE } from "../../testing/art_frames";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { BASIC_MOVES } from "../../testing/fixtures/move_fixtures/basic";
 import {
   type Board,
   drawnPlay,
@@ -36,7 +36,7 @@ async function boardPlaying(
   ms = 16,
   canvas = { width: 400, height: 400 },
 ): Promise<Board> {
-  const board = await startBoard(MOVE_FIXTURES.bunch, undefined, canvas);
+  const board = await startBoard(BASIC_MOVES.bunch, undefined, canvas);
   playTo(board, drawnPlay({ effects }), ms);
   return board;
 }
@@ -373,7 +373,7 @@ describe("EffectsPainter's lines of wind", () => {
   });
 
   it("shows the whole of a line of wind short of the clip past the board's edge, in an image a line before it left cut off", async () => {
-    const board = await startBoard(MOVE_FIXTURES.bunch);
+    const board = await startBoard(BASIC_MOVES.bunch);
     const { image } = itemAt(board.scene.effects.gustLines.all, 0);
     image.setCrop(0, 0, 1, image.frame.height);
 
@@ -383,7 +383,7 @@ describe("EffectsPainter's lines of wind", () => {
   });
 
   it("cuts a line of wind off where it runs past the clip, keeping its near end", async () => {
-    const board = await startBoard(MOVE_FIXTURES.bunch);
+    const board = await startBoard(BASIC_MOVES.bunch);
     const { image } = itemAt(board.scene.effects.gustLines.all, 0);
     const setCrop = vi.spyOn(image, "setCrop");
     const { unit } = bakedScale({

@@ -1,5 +1,5 @@
 import { boardFrom, gameFrom } from "../../testing/board_picture";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { ELEMENT_MOVES } from "../../testing/fixtures/move_fixtures/elements";
 import type { DustLayers } from "../catalog/elements";
 import type { Piece } from "../catalog/pieces";
 import { play } from "../move/play";
@@ -72,7 +72,7 @@ describe("DUST_RULE", () => {
   });
 
   it("plays the move the sketch played that sweeps dust, as the game's own", () => {
-    const { picture, options, record } = MOVE_FIXTURES.dustSwept;
+    const { picture, options, record } = ELEMENT_MOVES.dustSwept;
 
     const played = play(
       gameFrom(picture, options),

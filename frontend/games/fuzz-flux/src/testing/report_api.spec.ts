@@ -1,6 +1,8 @@
 import { LEVELS, LEVEL_SETS, type LevelEntry } from "../rules/levels/levels";
 import type { MoveRecord } from "../rules/move/record";
-import { MOVE_FIXTURES } from "./move_fixtures";
+import { BASIC_MOVES } from "./fixtures/move_fixtures/basic";
+import { ELEMENT_MOVES } from "./fixtures/move_fixtures/elements";
+import { SPECIAL_MOVES } from "./fixtures/move_fixtures/specials";
 import {
   CLEARS_ASKED,
   REPORT_API,
@@ -194,14 +196,17 @@ describe("askOf", () => {
 
 describe("carefulFiguresOf", () => {
   it("counts each move's waves, the specials its bunches made, the shuffles and what each turn of the wind moved, leaving the wind's waves out of the move's", () => {
-    const { twoWaves, pufferMade, shuffle, windTurns } = MOVE_FIXTURES;
+    const fixtures = [
+      BASIC_MOVES.twoWaves,
+      SPECIAL_MOVES.pufferMade,
+      BASIC_MOVES.shuffle,
+      ELEMENT_MOVES.windTurns,
+    ];
 
     const figures = carefulFiguresOf({
       cleared: false,
       used: 4,
-      records: [twoWaves, pufferMade, shuffle, windTurns].map(
-        ({ record }) => record,
-      ),
+      records: fixtures.map(({ record }) => record),
     });
 
     expect(figures).toEqual({
@@ -215,7 +220,7 @@ describe("carefulFiguresOf", () => {
   });
 
   it("counts the fuzzballs a turn of the wind moved in the fall it starts with, the waves the fall sets off left out", () => {
-    const { record } = MOVE_FIXTURES.windTurns;
+    const { record } = ELEMENT_MOVES.windTurns;
     const [fall] = record.gust.waves;
     const still: MoveRecord = {
       ...record,

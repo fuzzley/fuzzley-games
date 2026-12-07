@@ -1,5 +1,5 @@
 import { itemAt } from "@fz/core/records";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { BASIC_MOVES } from "../../testing/fixtures/move_fixtures/basic";
 import { type Board, layoutOf, startBoard } from "../../testing/scene_shell";
 import { sampleHand, handTimeline } from "../../view/idle/hand";
 import { FEEL } from "../../view/timeline/config/feel";
@@ -20,7 +20,7 @@ function handAt(ms: number): Sampled {
 
 /** Runs the scene on a board the shell hands the hand to, and draws frames until the hand has shown a time. */
 async function handedBoard(ms: number): Promise<Board> {
-  const board = await startBoard(MOVE_FIXTURES.bunch);
+  const board = await startBoard(BASIC_MOVES.bunch);
   board.shell.handShown = HAND;
   board.run.advance(ms + 16);
   return board;
@@ -62,7 +62,7 @@ describe("HandPainter", () => {
   });
 
   it("hides the hand while its timeline shows it not", async () => {
-    const board = await startBoard(MOVE_FIXTURES.bunch);
+    const board = await startBoard(BASIC_MOVES.bunch);
     const sprite = itemAt(HAND.sprites, 0);
     board.shell.handShown = {
       ...HAND,

@@ -1,7 +1,5 @@
-import {
-  MOVE_FIXTURES,
-  type MoveFixture,
-} from "../../../testing/move_fixtures";
+import type { MoveFixture } from "../../../testing/fixtures/move_fixtures/shared";
+import { SPECIAL_MOVES } from "../../../testing/fixtures/move_fixtures/specials";
 import {
   HOPS_MS,
   firstWaveOf,
@@ -33,7 +31,7 @@ function blastsTimeline(fixture: MoveFixture): Timeline {
 describe("blastsOf", () => {
   it("plays each blast by its own event", () => {
     expect(
-      blastsTimeline(MOVE_FIXTURES.dasherSetsOffPuffer).effects.map(
+      blastsTimeline(SPECIAL_MOVES.dasherSetsOffPuffer).effects.map(
         ({ what }) => what,
       ),
     ).toEqual(expect.arrayContaining(["streak", "flash"]));
@@ -41,7 +39,7 @@ describe("blastsOf", () => {
 
   it("plays a pair swapped together by its own event, as one blast", () => {
     expect(
-      blastsTimeline(MOVE_FIXTURES.twoDashers).effects.filter(
+      blastsTimeline(SPECIAL_MOVES.twoDashers).effects.filter(
         ({ what }) => what === "streak",
       ),
     ).toHaveLength(4);
@@ -51,13 +49,13 @@ describe("blastsOf", () => {
     const dasherMs = HOPS_MS + FEEL.blastAfterMs;
     const pufferMs = dasherMs + FEEL.streaksAfterMs + 2 * FEEL.dasherSquareMs;
 
-    expect(blastsTimeline(MOVE_FIXTURES.dasherSetsOffPuffer).restMs).toBe(
+    expect(blastsTimeline(SPECIAL_MOVES.dasherSetsOffPuffer).restMs).toBe(
       pufferMs + FEEL.pufferInMs + 2 * FEEL.pufferRingMs,
     );
   });
 
   it("counts a special swapped going off, which no hit of its own counts, for the goal of its kind", () => {
-    expect(countedOf(MOVE_FIXTURES.dasherGoesOff)).toEqual([
+    expect(countedOf(SPECIAL_MOVES.dasherGoesOff)).toEqual([
       {
         what: "counted",
         atMs: HOPS_MS + FEEL.blastAfterMs,
@@ -67,14 +65,14 @@ describe("blastsOf", () => {
   });
 
   it.each([
-    ["the frizzball", MOVE_FIXTURES.frizzballGoesOff],
-    ["a pair, whose swap counts it", MOVE_FIXTURES.twoDashers],
+    ["the frizzball", SPECIAL_MOVES.frizzballGoesOff],
+    ["a pair, whose swap counts it", SPECIAL_MOVES.twoDashers],
   ])("counts nothing of %s going off", (_, fixture) => {
     expect(countedOf(fixture)).toEqual([]);
   });
 
   it("counts no special another blast sets off, which a hit counts", () => {
-    expect(countedOf(MOVE_FIXTURES.dasherSetsOffPuffer)).toMatchObject([
+    expect(countedOf(SPECIAL_MOVES.dasherSetsOffPuffer)).toMatchObject([
       { counts: { what: "gather", kind: "violet" } },
     ]);
   });

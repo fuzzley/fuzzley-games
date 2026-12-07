@@ -4,13 +4,17 @@ import {
   type GameOptions,
   gameFrom,
 } from "../../testing/board_picture";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { BASIC_MOVES } from "../../testing/fixtures/move_fixtures/basic";
+import { ELEMENT_MOVES } from "../../testing/fixtures/move_fixtures/elements";
 import { findBunches } from "../bunches/find";
 import { ELEMENT_IDS } from "../catalog/elements";
 import { ELEMENT_RULES } from "../elements/element_rules";
 import { MOST_WAVES } from "../tuning";
 import { type Swapped, playSwap } from "./swapped";
 import { type Rested, playToRest } from "./wave";
+
+/** The move fixtures exercised by this spec. */
+const FIXTURES = { ...BASIC_MOVES, ...ELEMENT_MOVES } as const;
 
 /** Returns what a swap does on a game drawn as a picture, throwing where it is refused. */
 function swappedOn(
@@ -27,8 +31,8 @@ function swappedOn(
 }
 
 /** Returns the waves a move played by hand plays to rest after its swap. */
-function restedAfter(name: keyof typeof MOVE_FIXTURES): Rested {
-  const { picture, options, record } = MOVE_FIXTURES[name];
+function restedAfter(name: keyof typeof FIXTURES): Rested {
+  const { picture, options, record } = FIXTURES[name];
   const { game, bunches, setOff } = swappedOn(
     picture,
     record.swap.from,
@@ -54,7 +58,7 @@ describe("playToRest", () => {
   it("plays each wave the sketch played, numbered from 1, until a fall leaves no bunch", () => {
     const rested = restedAfter("twoWaves");
 
-    expect(rested.waves).toEqual(MOVE_FIXTURES.twoWaves.record.waves);
+    expect(rested.waves).toEqual(FIXTURES.twoWaves.record.waves);
   });
 
   it("leaves the game as the last wave's fall left it, no bunch standing", () => {

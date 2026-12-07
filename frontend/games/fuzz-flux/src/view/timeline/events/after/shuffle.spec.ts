@@ -1,5 +1,5 @@
 import { itemAt } from "@fz/core/records";
-import { MOVE_FIXTURES } from "../../../../testing/move_fixtures";
+import { BASIC_MOVES } from "../../../../testing/fixtures/move_fixtures/basic";
 import {
   firstWaveOf,
   pieceAt,
@@ -13,7 +13,7 @@ import { shuffled } from "./shuffle";
 const AT_MS = 100;
 
 /** The move played by hand that leaves no move, and is shuffled after. */
-const FIXTURE = MOVE_FIXTURES.shuffle;
+const FIXTURE = BASIC_MOVES.shuffle;
 
 /** The board its wave leaves, which it shuffles: piece 12 from square 2 to 8 among the rest. */
 const GRID = afterWave(

@@ -3,7 +3,7 @@ import type { QuarterTurns } from "../../../../rules/board/board";
 import type { KindId } from "../../../../rules/catalog/kinds";
 import type { Gust } from "../../../../rules/move/record";
 import { boardFrom } from "../../../../testing/board_picture";
-import { MOVE_FIXTURES } from "../../../../testing/move_fixtures";
+import { ELEMENT_MOVES } from "../../../../testing/fixtures/move_fixtures/elements";
 import {
   pieceAt,
   stillGustOf,
@@ -46,7 +46,7 @@ type Fluff = Extract<Effect, { readonly what: "fluff" }>;
 
 /** The gust that turns the wind so far from the screen's frame, letting nothing fall. */
 function gustOf(turns: QuarterTurns): Gust {
-  return { ...stillGustOf(MOVE_FIXTURES.windTurns), turns };
+  return { ...stillGustOf(ELEMENT_MOVES.windTurns), turns };
 }
 
 /** Returns how a gust plays on a board, `GRID` unless given, from a moment, `GUST_MS` unless given, in a motion. */
@@ -110,12 +110,12 @@ function pressedFromMs(parts: readonly Part[], piece: number): number {
   return lean?.what === "key" ? lean.key.atMs : Number.NaN;
 }
 
-/** The green fuzzball the fall the wind's turn starts lets in, after `MOVE_FIXTURES.windTurns`. */
+/** The green fuzzball the fall the wind's turn starts lets in, after `ELEMENT_MOVES.windTurns`. */
 const LET_IN = 10;
 
-/** Returns the timeline of what plays after `MOVE_FIXTURES.windTurns`' one wave, the gust setting in at `GUST_MS`. */
+/** Returns the timeline of what plays after `ELEMENT_MOVES.windTurns`' one wave, the gust setting in at `GUST_MS`. */
 function afterWindTurns(): Timeline {
-  const fixture = MOVE_FIXTURES.windTurns;
+  const fixture = ELEMENT_MOVES.windTurns;
   const grid = afterWave(
     afterSwap(moveStartOf(fixture).grid, fixture.record.swap),
     itemAt(fixture.record.waves, 0),

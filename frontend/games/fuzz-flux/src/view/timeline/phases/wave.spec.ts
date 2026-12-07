@@ -1,6 +1,7 @@
 import { itemAt } from "@fz/core/records";
 import type { Gust, Wave } from "../../../rules/move/record";
-import { MOVE_FIXTURES } from "../../../testing/move_fixtures";
+import { BASIC_MOVES } from "../../../testing/fixtures/move_fixtures/basic";
+import { ELEMENT_MOVES } from "../../../testing/fixtures/move_fixtures/elements";
 import { pieceAt, stillGustOf } from "../../../testing/played_parts";
 import { moveStartOf } from "../../../testing/shown_board";
 import type { GridShown } from "../../run_state";
@@ -14,7 +15,7 @@ import type { Effect, Timeline } from "../timeline";
 import { type WavePlayed, playWave } from "./wave";
 
 /** The two waves played by hand, a bunch down the left, then the bunch along the bottom the fall makes. */
-const TWO_WAVES = MOVE_FIXTURES.twoWaves;
+const TWO_WAVES = BASIC_MOVES.twoWaves;
 
 /** The board the two waves' swap leaves. */
 const SWAPPED = afterSwap(moveStartOf(TWO_WAVES).grid, TWO_WAVES.record.swap);
@@ -26,7 +27,7 @@ const FIRST = itemAt(TWO_WAVES.record.waves, 0);
 const SECOND = itemAt(TWO_WAVES.record.waves, 1);
 
 /** The move played by hand whose one wave puts a sleepyhead to bed on square 10, the fuzzball 13 falling into the square behind it. */
-const BEDDED_MOVE = MOVE_FIXTURES.sleepyheadBedded;
+const BEDDED_MOVE = ELEMENT_MOVES.sleepyheadBedded;
 
 /** The board that move's swap leaves. */
 const BEDDED_ON = afterSwap(
@@ -91,7 +92,7 @@ describe("playWave", () => {
       FIRST,
       SWAPPED,
       "full",
-      stillGustOf(MOVE_FIXTURES.windTurns),
+      stillGustOf(ELEMENT_MOVES.windTurns),
     );
 
     expect([
@@ -149,7 +150,7 @@ describe("playWave", () => {
   });
 
   it("shakes the head of a sleepyhead the wave's blast ruffles, the shake dying away", () => {
-    const ruffling = MOVE_FIXTURES.sleepyheadRuffled;
+    const ruffling = ELEMENT_MOVES.sleepyheadRuffled;
     const grid = afterSwap(moveStartOf(ruffling).grid, ruffling.record.swap);
     const { timeline } = played(itemAt(ruffling.record.waves, 0), grid);
     const sleepyhead = timeline.pieces.find(({ id }) => id === 6);

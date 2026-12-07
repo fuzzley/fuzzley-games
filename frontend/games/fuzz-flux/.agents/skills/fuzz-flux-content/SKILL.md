@@ -184,8 +184,9 @@ whole commit or two:
      own in `src/app/help/entries/`, placed in `HELP_THINGS`
      (`src/app/help/things.ts`).
    - **A move played by hand** that shows each of its hits joins
-     `MOVE_FIXTURES`, its expected record written from the rule and verified
-     by hand (never blindly copied from `play()`).
+     `ELEMENT_MOVES` (`src/testing/fixtures/move_fixtures/elements.ts`,
+     composed into `MOVE_FIXTURES`), its expected record written from the
+     rule and verified by hand (never blindly copied from `play()`).
 4. **Its feel,** each number it adds to `ElementsFeel`
    (`src/view/timeline/config/feel/elements.ts`, composed into `FeelTuning`
    in `src/view/timeline/config/feel.ts`), pinned in `PINNED_FEEL` in

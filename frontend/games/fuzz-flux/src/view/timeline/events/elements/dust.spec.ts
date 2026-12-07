@@ -1,11 +1,11 @@
-import { MOVE_FIXTURES } from "../../../../testing/move_fixtures";
+import { ELEMENT_MOVES } from "../../../../testing/fixtures/move_fixtures/elements";
 import { firstWaveOf } from "../../../../testing/played_parts";
 import { cue } from "../../part";
 import { dusted } from "./dust";
 
 describe("dusted", () => {
   it("shows what dust is left on the square as the hit lands, to its sound, and counts the layer for the dust's goal", () => {
-    const play = firstWaveOf(MOVE_FIXTURES.dustSwept);
+    const play = firstWaveOf(ELEMENT_MOVES.dustSwept);
 
     expect(
       dusted(

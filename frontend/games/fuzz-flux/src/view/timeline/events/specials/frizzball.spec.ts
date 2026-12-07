@@ -1,6 +1,6 @@
 import { itemAt } from "@fz/core/records";
 import type { Blast } from "../../../../rules/move/record";
-import { MOVE_FIXTURES } from "../../../../testing/move_fixtures";
+import { SPECIAL_MOVES } from "../../../../testing/fixtures/move_fixtures/specials";
 import {
   HOPS_MS,
   blastTimeline,
@@ -56,7 +56,7 @@ function withDasher(
   given: readonly Blast[],
   changed: (grid: GridShown) => GridShown = (grid) => grid,
 ): Timeline {
-  const first = firstWaveOf(MOVE_FIXTURES.frizzballGoesOff);
+  const first = firstWaveOf(SPECIAL_MOVES.frizzballGoesOff);
   const play = { ...first, grid: changed(first.grid) };
   const pair: Blast = {
     ...itemAt(play.wave.blasts, 0),
@@ -75,7 +75,7 @@ function withDasher(
 
 /** Returns the timeline of the frizzball going off as though it struck the fuzzball on a square so many times over. */
 function strikingOver(times: number): Timeline {
-  const play = firstWaveOf(MOVE_FIXTURES.frizzballGoesOff);
+  const play = firstWaveOf(SPECIAL_MOVES.frizzballGoesOff);
   const blast: Blast = {
     ...itemAt(play.wave.blasts, 0),
     strikes: Array.from({ length: times }, () => ({ square: 0, step: 1 })),
@@ -89,7 +89,7 @@ function strikingOver(times: number): Timeline {
 }
 
 describe("frizzballOff", () => {
-  const timeline = blastTimeline(MOVE_FIXTURES.frizzballGoesOff, frizzballOff);
+  const timeline = blastTimeline(SPECIAL_MOVES.frizzballGoesOff, frizzballOff);
 
   it("zaps no more than the most its static plays", () => {
     const zaps = strikingOver(FEEL.mostZaps + 2).sounds.filter(({ sound }) =>

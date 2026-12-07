@@ -1,6 +1,6 @@
 import { type Insets, NO_INSETS } from "@fz/phaser/insets";
 import { boardFrom } from "../testing/board_picture";
-import { MOVE_FIXTURES } from "../testing/move_fixtures";
+import { BASIC_MOVES } from "../testing/fixtures/move_fixtures/basic";
 import {
   type Board,
   type Canvas,
@@ -17,7 +17,7 @@ function startBoard(
   setUp?: (shell: FakeShell) => void,
   canvas?: Canvas,
 ): Promise<Board> {
-  return startOn(MOVE_FIXTURES.bunch, setUp, canvas);
+  return startOn(BASIC_MOVES.bunch, setUp, canvas);
 }
 
 /** Returns where a board so many squares across and down lies on a canvas, at one pixel to a CSS pixel. */
@@ -55,7 +55,7 @@ describe("FuzzFluxScene", () => {
     it("plays a new play from the frame that meets it", async () => {
       const { shell, run } = await startBoard();
 
-      shell.shown = playOf(MOVE_FIXTURES.bunch);
+      shell.shown = playOf(BASIC_MOVES.bunch);
       run.advance(32, 16);
 
       expect(shell.ticks.at(-1)).toEqual({ nowMs: 48, playedMs: 32 });

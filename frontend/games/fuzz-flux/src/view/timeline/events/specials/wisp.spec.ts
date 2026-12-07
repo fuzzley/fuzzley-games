@@ -1,5 +1,5 @@
 import { itemAt } from "@fz/core/records";
-import { MOVE_FIXTURES } from "../../../../testing/move_fixtures";
+import { SPECIAL_MOVES } from "../../../../testing/fixtures/move_fixtures/specials";
 import {
   HOPS_MS,
   blastTimeline,
@@ -26,7 +26,7 @@ const LANDS_MS = OFF_MS + FEEL.wispMs;
  * the dasher, piece 6, swapped from square 5 onto the wisp on square 4.
  */
 function dasherOnWisp(): Timeline {
-  const fixture = MOVE_FIXTURES.wispCarriesDasher;
+  const fixture = SPECIAL_MOVES.wispCarriesDasher;
   const play = {
     ...firstWaveOf(fixture),
     grid: afterSwap(moveStartOf(fixture).grid, {
@@ -47,7 +47,7 @@ function dasherOnWisp(): Timeline {
 }
 
 describe("wispOff", () => {
-  const timeline = blastTimeline(MOVE_FIXTURES.wispGoesOff, wispOff);
+  const timeline = blastTimeline(SPECIAL_MOVES.wispGoesOff, wispOff);
 
   it("flutters as it goes off", () => {
     expect(timeline.sounds).toEqual([

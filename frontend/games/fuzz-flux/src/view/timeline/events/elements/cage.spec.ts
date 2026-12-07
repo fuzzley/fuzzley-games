@@ -1,4 +1,4 @@
-import { MOVE_FIXTURES } from "../../../../testing/move_fixtures";
+import { ELEMENT_MOVES } from "../../../../testing/fixtures/move_fixtures/elements";
 import {
   firstWaveOf,
   pieceAt,
@@ -20,7 +20,7 @@ const OPENS_MS = 300;
 const LANDS_MS = OPENS_MS + FEEL.cageBitMs;
 
 /** How a move played by hand's first wave plays, in which a dasher's blast opens the cage of the red fuzzball, piece 2, in the middle of the top row. */
-const PLAY = firstWaveOf(MOVE_FIXTURES.cageOpened);
+const PLAY = firstWaveOf(ELEMENT_MOVES.cageOpened);
 
 /** The dasher's hit on the caged fuzzball. */
 const OPENED: HitOf<"uncaged"> = {
@@ -209,7 +209,7 @@ describe("uncaged", () => {
 });
 
 describe("openedInBunch", () => {
-  const play = firstWaveOf(MOVE_FIXTURES.cageBunched);
+  const play = firstWaveOf(ELEMENT_MOVES.cageBunched);
 
   it("opens the cage of a fuzzball a bunch takes in a moment before it leaves, as a blast does", () => {
     const opensMs = 500 - FEEL.hopShedLeadMs;

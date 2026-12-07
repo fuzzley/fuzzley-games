@@ -1,5 +1,5 @@
 import type { Hit } from "../../../../rules/move/record";
-import { MOVE_FIXTURES } from "../../../../testing/move_fixtures";
+import { SPECIAL_MOVES } from "../../../../testing/fixtures/move_fixtures/specials";
 import {
   firstWaveOf,
   pieceAt,
@@ -29,7 +29,7 @@ function struck(piece: number): HitOf<"gathered"> {
 
 /** Returns a puffer's wave played as its move's third, its blast taking some fuzzballs, numbered from 100, and so many more as it is the third. */
 function thirdWaveTaking(count: number): WavePlay {
-  const play = firstWaveOf(MOVE_FIXTURES.pufferGoesOff);
+  const play = firstWaveOf(SPECIAL_MOVES.pufferGoesOff);
   const hits: readonly Hit[] = Array.from({ length: count }, (_, index) =>
     struck(100 + index),
   );
@@ -38,7 +38,7 @@ function thirdWaveTaking(count: number): WavePlay {
 
 describe("gathered", () => {
   it("hops a fuzzball a blast takes off as the blast reaches it", () => {
-    const play = firstWaveOf(MOVE_FIXTURES.pufferGoesOff);
+    const play = firstWaveOf(SPECIAL_MOVES.pufferGoesOff);
     const parts = gathered(
       {
         what: "gathered",
@@ -58,7 +58,7 @@ describe("gathered", () => {
   });
 
   it("only sends the copy of a special a blast sets off to its goal, its own blast playing the rest", () => {
-    const play = firstWaveOf(MOVE_FIXTURES.dasherSetsOffPuffer);
+    const play = firstWaveOf(SPECIAL_MOVES.dasherSetsOffPuffer);
 
     expect(
       gathered(

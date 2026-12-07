@@ -1,4 +1,4 @@
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { BASIC_MOVES } from "../../testing/fixtures/move_fixtures/basic";
 import {
   type Board,
   drawnPlay,
@@ -17,7 +17,7 @@ const PIXEL_RATIO = 2;
 
 /** Runs the scene on a board, on a canvas of two device pixels to a CSS pixel, and plays a shake a time in. */
 async function shakenBoard(ms: number): Promise<Board> {
-  const board = await startBoard(MOVE_FIXTURES.bunch);
+  const board = await startBoard(BASIC_MOVES.bunch);
   board.run.game.scale.displayScale.set(PIXEL_RATIO, PIXEL_RATIO);
   playTo(board, drawnPlay({ effects: [SHAKE] }), ms);
   return board;

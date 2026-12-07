@@ -1,6 +1,7 @@
 import { itemAt } from "@fz/core/records";
 import type { Hit } from "../../../../rules/move/record";
-import { MOVE_FIXTURES } from "../../../../testing/move_fixtures";
+import { BASIC_MOVES } from "../../../../testing/fixtures/move_fixtures/basic";
+import { ELEMENT_MOVES } from "../../../../testing/fixtures/move_fixtures/elements";
 import {
   firstWaveOf,
   pieceAt,
@@ -30,10 +31,10 @@ const SINKS_MS = LANDED_MS + FEEL.bedAfterMs;
 const SLEEPYHEAD = 2;
 
 /** The wave the move that puts a sleepyhead to bed plays first, on the board as its fall leaves it, the sleepyhead on its bed. */
-const BEDDED = onItsBed(firstWaveOf(MOVE_FIXTURES.sleepyheadBedded));
+const BEDDED = onItsBed(firstWaveOf(ELEMENT_MOVES.sleepyheadBedded));
 
 /** The wave the move whose dasher ruffles a sleepyhead plays first. */
-const RUFFLING = firstWaveOf(MOVE_FIXTURES.sleepyheadRuffled);
+const RUFFLING = firstWaveOf(ELEMENT_MOVES.sleepyheadRuffled);
 
 /** The ruffled hit in `RUFFLING`, on the sleepyhead 6. */
 const RUFFLED = itemAt(
@@ -170,7 +171,7 @@ describe("beddedOf", () => {
 
   it("puts none to bed, and holds the board for none, in a wave that brings no sleepyhead to a bed", () => {
     expect(
-      beddedOf(firstWaveOf(MOVE_FIXTURES.bunch), FALL_MS, LANDED_MS),
+      beddedOf(firstWaveOf(BASIC_MOVES.bunch), FALL_MS, LANDED_MS),
     ).toEqual([]);
   });
 });

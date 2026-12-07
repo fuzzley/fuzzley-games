@@ -1,5 +1,5 @@
 import { boardFrom, gameFrom } from "../../testing/board_picture";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { ELEMENT_MOVES } from "../../testing/fixtures/move_fixtures/elements";
 import { wispTarget } from "../blasts/wisp";
 import type { Fuzzball } from "../catalog/pieces";
 import { play } from "../move/play";
@@ -115,8 +115,8 @@ describe("CAGE_RULE", () => {
   });
 
   it.each([
-    ["a blast opens", MOVE_FIXTURES.cageOpened],
-    ["a bunch frees", MOVE_FIXTURES.cageBunched],
+    ["a blast opens", ELEMENT_MOVES.cageOpened],
+    ["a bunch frees", ELEMENT_MOVES.cageBunched],
   ])(
     "plays the move the sketch played in which %s a cage, as the game's own",
     (_, { picture, options, record }) => {

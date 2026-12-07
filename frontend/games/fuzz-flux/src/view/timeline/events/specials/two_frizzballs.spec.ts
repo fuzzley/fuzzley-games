@@ -1,4 +1,4 @@
-import { MOVE_FIXTURES } from "../../../../testing/move_fixtures";
+import { SPECIAL_MOVES } from "../../../../testing/fixtures/move_fixtures/specials";
 import { HOPS_MS, blastTimeline } from "../../../../testing/played_parts";
 import type { BlastEvent } from "../../phases/blasts";
 import { FEEL } from "../../config/feel";
@@ -17,7 +17,7 @@ const TWO_FRIZZBALLS: BlastEvent = (blast, reach, play) =>
   );
 
 describe("twoFrizzballsOff", () => {
-  const timeline = blastTimeline(MOVE_FIXTURES.twoDashers, TWO_FRIZZBALLS);
+  const timeline = blastTimeline(SPECIAL_MOVES.twoDashers, TWO_FRIZZBALLS);
 
   it("crackles, then booms a little softer", () => {
     expect(timeline.sounds).toEqual([

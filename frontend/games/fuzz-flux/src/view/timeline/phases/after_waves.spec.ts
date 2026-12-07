@@ -1,8 +1,7 @@
 import { itemAt } from "@fz/core/records";
-import {
-  MOVE_FIXTURES,
-  type MoveFixture,
-} from "../../../testing/move_fixtures";
+import type { MoveFixture } from "../../../testing/fixtures/move_fixtures/shared";
+import { BASIC_MOVES } from "../../../testing/fixtures/move_fixtures/basic";
+import { ELEMENT_MOVES } from "../../../testing/fixtures/move_fixtures/elements";
 import { firstWaveOf, stillGustOf } from "../../../testing/played_parts";
 import { type MovePlayed, playAfterWaves } from "./after_waves";
 import { afterWave } from "../board/board_after";
@@ -39,10 +38,10 @@ function afterWavesOf(fixture: MoveFixture): AfterWaves {
 
 /** The move played by hand whose turn of the wind lets a fuzzball fall the new way, its turn letting nothing fall, as on a full board: the rules' fall, wave 0, empty. */
 const STILL_TURN: MoveFixture = {
-  ...MOVE_FIXTURES.windTurns,
+  ...ELEMENT_MOVES.windTurns,
   record: {
-    ...MOVE_FIXTURES.windTurns.record,
-    gust: stillGustOf(MOVE_FIXTURES.windTurns),
+    ...ELEMENT_MOVES.windTurns.record,
+    gust: stillGustOf(ELEMENT_MOVES.windTurns),
   },
 };
 
@@ -53,7 +52,7 @@ function linesOf(timeline: Timeline): readonly Effect[] {
 
 describe("playAfterWaves", () => {
   it("leaves the board as it was, and goes on at once, after a move with nothing more to play", () => {
-    const fixture = MOVE_FIXTURES.bunch;
+    const fixture = BASIC_MOVES.bunch;
 
     expect(afterWavesOf(fixture).played).toEqual({
       endMs: WAVES_END_MS,
@@ -67,7 +66,7 @@ describe("playAfterWaves", () => {
 
   it("sounds a burr setting out to spread as the waves let the board go on", () => {
     expect(
-      afterWavesOf(MOVE_FIXTURES.burrSpreads).timeline.sounds,
+      afterWavesOf(ELEMENT_MOVES.burrSpreads).timeline.sounds,
     ).toContainEqual({
       atMs: WAVES_END_MS,
       sound: "burr-spread",
@@ -77,7 +76,7 @@ describe("playAfterWaves", () => {
   });
 
   it("sweeps the board as the waves let it go on where the wind's turn lets anything fall, the gust's sound and its lines with it", () => {
-    const { timeline } = afterWavesOf(MOVE_FIXTURES.windTurns);
+    const { timeline } = afterWavesOf(ELEMENT_MOVES.windTurns);
 
     expect([
       timeline.sounds.filter(({ sound }) => sound === "gust"),
@@ -100,12 +99,12 @@ describe("playAfterWaves", () => {
 
   it("puts the burr that spreads on the fuzzball it spreads to", () => {
     expect(
-      afterWavesOf(MOVE_FIXTURES.burrSpreads).played.grid.squares[3]?.piece,
+      afterWavesOf(ELEMENT_MOVES.burrSpreads).played.grid.squares[3]?.piece,
     ).toMatchObject({ id: 4, burred: true });
   });
 
   it("plays the waves the wind's turn sets off, letting fuzzballs in from the edge it now blows from", () => {
-    const { played, timeline } = afterWavesOf(MOVE_FIXTURES.windTurns);
+    const { played, timeline } = afterWavesOf(ELEMENT_MOVES.windTurns);
 
     expect([
       played.blows,
@@ -114,7 +113,7 @@ describe("playAfterWaves", () => {
   });
 
   it("shuffles the board, and waits until the shuffle is done", () => {
-    const { played } = afterWavesOf(MOVE_FIXTURES.shuffle);
+    const { played } = afterWavesOf(BASIC_MOVES.shuffle);
 
     expect([played.endMs, played.grid.squares[8]?.piece?.id]).toEqual([
       WAVES_END_MS + FEEL.shuffleMs,

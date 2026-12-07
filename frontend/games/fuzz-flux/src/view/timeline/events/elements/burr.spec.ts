@@ -12,10 +12,9 @@ import {
   type GameOptions,
   gameFrom,
 } from "../../../../testing/board_picture";
-import {
-  MOVE_FIXTURES,
-  type MoveFixture,
-} from "../../../../testing/move_fixtures";
+import type { MoveFixture } from "../../../../testing/fixtures/move_fixtures/shared";
+import { ELEMENT_MOVES } from "../../../../testing/fixtures/move_fixtures/elements";
+import { SPECIAL_MOVES } from "../../../../testing/fixtures/move_fixtures/specials";
 import {
   firstWaveOf,
   pieceAt,
@@ -36,10 +35,10 @@ import type { Timeline } from "../../timeline";
 import { brushedOff, burrSpreads, shedInBunch } from "./burr";
 
 /** The bunch beside a burred fuzzball played by hand, which brushes off the burr of piece 4, on square 3 of its 3 by 3 board. */
-const BRUSHED = MOVE_FIXTURES.burrBrushedOff;
+const BRUSHED = ELEMENT_MOVES.burrBrushedOff;
 
 /** The move after which a burr spreads from square 6 to piece 4, on square 3. */
-const SPREADS = MOVE_FIXTURES.burrSpreads;
+const SPREADS = ELEMENT_MOVES.burrSpreads;
 
 /** When a spread starts, as a spec plays it. */
 const SPREAD_MS = 1000;
@@ -90,11 +89,11 @@ function burrInBunch(): MoveFixture {
 
 /**
  * Returns the move the rules play swapping square 6 with 7 on the board of
- * `MOVE_FIXTURES.dasherAcrossMade`, a bunch of 4 blue down its left that
+ * `SPECIAL_MOVES.dasherAcrossMade`, a bunch of 4 blue down its left that
  * makes a dasher on square 6, its first, on square 0, wearing a burr.
  */
 function burrRunsIn(): MoveFixture {
-  const made = MOVE_FIXTURES.dasherAcrossMade;
+  const made = SPECIAL_MOVES.dasherAcrossMade;
   return playedOn(
     { pieces: made.picture.pieces, marks: ["*..", "...", "...", "..."] },
     made.options,

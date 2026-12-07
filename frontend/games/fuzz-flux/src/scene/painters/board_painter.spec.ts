@@ -9,8 +9,9 @@ import {
 import { Textures } from "phaser";
 import { ART_PALETTE } from "../../testing/art_frames";
 import { boardFrom } from "../../testing/board_picture";
-import type { MoveFixture } from "../../testing/move_fixtures";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { BASIC_MOVES } from "../../testing/fixtures/move_fixtures/basic";
+import { ELEMENT_MOVES } from "../../testing/fixtures/move_fixtures/elements";
+import type { MoveFixture } from "../../testing/fixtures/move_fixtures/shared";
 import {
   type Board,
   type Canvas,
@@ -81,7 +82,7 @@ function rimCovers(board: Board, x: number, y: number): boolean {
 
 describe("BoardPainter", () => {
   it("stamps a well at each square's middle, on a bake as large as the board shown at its top left corner", async () => {
-    const { board, baked } = await boardStamped(MOVE_FIXTURES.bunch);
+    const { board, baked } = await boardStamped(BASIC_MOVES.bunch);
     const metrics = layoutOf(board);
     const bake = dynamicTexture(board.scene, SQUARES_BAKE);
     const { squares } = board.scene.board;
@@ -104,7 +105,7 @@ describe("BoardPainter", () => {
   });
 
   it("stamps a well at the board's square, though the art caps the square the atlas is baked for", async () => {
-    const { board, baked } = await boardStamped(MOVE_FIXTURES.bunch, {
+    const { board, baked } = await boardStamped(BASIC_MOVES.bunch, {
       width: 1600,
       height: 1600,
     });
@@ -120,7 +121,7 @@ describe("BoardPainter", () => {
   });
 
   it("stamps a well on each square of the board, and none on a gap", async () => {
-    const { board, baked } = await boardStamped(MOVE_FIXTURES.bunch);
+    const { board, baked } = await boardStamped(BASIC_MOVES.bunch);
 
     playTo(board, stillPlayOf(gridOf(boardFrom(["b_b", "rbr"]))), 16);
 
@@ -134,7 +135,7 @@ describe("BoardPainter", () => {
   });
 
   it("stamps the dust each square holds as the move starts over its well", async () => {
-    const { board, baked } = await boardStamped(MOVE_FIXTURES.dustSwept);
+    const { board, baked } = await boardStamped(ELEMENT_MOVES.dustSwept);
 
     expect(stampedOn(board, sinceWhole(baked())).slice(0, 7)).toEqual([
       "square 0,0",
@@ -148,8 +149,8 @@ describe("BoardPainter", () => {
   });
 
   it("stamps again only each square a layer of dust is swept off, as the move's timeline says, clearing it first", async () => {
-    const { board, baked } = await boardStamped(MOVE_FIXTURES.dustSwept);
-    const play = playOf(MOVE_FIXTURES.dustSwept);
+    const { board, baked } = await boardStamped(ELEMENT_MOVES.dustSwept);
+    const play = playOf(ELEMENT_MOVES.dustSwept);
     const sweptMs = Math.max(...play.timeline.dust.map(({ atMs }) => atMs));
     playTo(board, play, 16);
     const from = baked().length;
@@ -183,7 +184,7 @@ describe("BoardPainter", () => {
   });
 
   it("clears and stamps again a square past the first row and column as a layer of its dust is swept off", async () => {
-    const { board, baked } = await boardStamped(MOVE_FIXTURES.bunch);
+    const { board, baked } = await boardStamped(BASIC_MOVES.bunch);
     const play = drawnPlay({
       dust: [
         { atMs: 0, at: { x: 2, y: 1 }, layers: 2 },
@@ -209,7 +210,7 @@ describe("BoardPainter", () => {
   });
 
   it("stamps nothing while nothing changes", async () => {
-    const { board, baked } = await boardStamped(MOVE_FIXTURES.bunch);
+    const { board, baked } = await boardStamped(BASIC_MOVES.bunch);
     const from = baked().length;
 
     board.run.advance(48);
@@ -231,7 +232,7 @@ describe("BoardPainter", () => {
       },
     ],
   ])("stamps the bake whole again as %s", async (_, change) => {
-    const { board, baked } = await boardStamped(MOVE_FIXTURES.bunch);
+    const { board, baked } = await boardStamped(BASIC_MOVES.bunch);
     const from = baked().length;
 
     change(board);
@@ -251,7 +252,7 @@ describe("BoardPainter", () => {
   });
 
   it("stamps the bake whole again once a lost context is restored", async () => {
-    const { board, baked } = await boardStamped(MOVE_FIXTURES.bunch);
+    const { board, baked } = await boardStamped(BASIC_MOVES.bunch);
     await board.run.loseContext();
     await board.run.restoreContext();
     const from = baked().length;
@@ -266,7 +267,7 @@ describe("BoardPainter", () => {
   });
 
   it("draws the page round the board", async () => {
-    const board = await startBoard(MOVE_FIXTURES.bunch);
+    const board = await startBoard(BASIC_MOVES.bunch);
     const rim = board.scene.board.rim;
 
     expect({
@@ -276,7 +277,7 @@ describe("BoardPainter", () => {
   });
 
   it("leaves the board and a margin about it clear of the rim", async () => {
-    const board = await startBoard(MOVE_FIXTURES.bunch);
+    const board = await startBoard(BASIC_MOVES.bunch);
     const { x, y, width, square } = layoutOf(board);
     const middle = x + width / 2;
     const margin = Math.round(0.04 * square);
@@ -289,7 +290,7 @@ describe("BoardPainter", () => {
   });
 
   it("draws the rim again in a new palette's page", async () => {
-    const board = await startBoard(MOVE_FIXTURES.bunch);
+    const board = await startBoard(BASIC_MOVES.bunch);
 
     board.shell.colors = DARK;
     board.run.advance(16);

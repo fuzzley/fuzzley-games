@@ -1,8 +1,8 @@
 import type { Wind } from "../../../../rules/board/board";
-import {
-  MOVE_FIXTURES,
-  type MoveFixture,
-} from "../../../../testing/move_fixtures";
+import type { MoveFixture } from "../../../../testing/fixtures/move_fixtures/shared";
+import { BASIC_MOVES } from "../../../../testing/fixtures/move_fixtures/basic";
+import { ELEMENT_MOVES } from "../../../../testing/fixtures/move_fixtures/elements";
+import { SPECIAL_MOVES } from "../../../../testing/fixtures/move_fixtures/specials";
 import {
   firstWaveOf,
   pieceAt,
@@ -37,7 +37,7 @@ function showsMs(timeline: Timeline, piece: number): number | undefined {
 
 describe("fallsOf", () => {
   describe("the fuzzballs let in over a bunch of 3", () => {
-    const timeline = fallsTimeline(MOVE_FIXTURES.bunch);
+    const timeline = fallsTimeline(BASIC_MOVES.bunch);
     const landsMs = FALL_MS + fallMsOf(1);
 
     it("lets each in from over the board's top edge as it starts", () => {
@@ -107,7 +107,7 @@ describe("fallsOf", () => {
     });
 
     it("sounds a landing no louder than its own loudness", () => {
-      const loud = fallsTimeline(MOVE_FIXTURES.bunch, {
+      const loud = fallsTimeline(BASIC_MOVES.bunch, {
         feel: { ...FEEL, landVolumePerSquare: 1 },
       });
 
@@ -129,7 +129,7 @@ describe("fallsOf", () => {
   });
 
   describe("a lane that lets a stack fall", () => {
-    const timeline = fallsTimeline(MOVE_FIXTURES.dasherAcrossMade);
+    const timeline = fallsTimeline(SPECIAL_MOVES.dasherAcrossMade);
 
     it("drops the one on the board first, from where it stands", () => {
       expect([
@@ -147,7 +147,7 @@ describe("fallsOf", () => {
   });
 
   it("rolls a fuzzball let in round a corner to where it lands, after the one falling down its lane before it", () => {
-    const timeline = fallsTimeline(MOVE_FIXTURES.rollAndRefill);
+    const timeline = fallsTimeline(BASIC_MOVES.rollAndRefill);
     const startMs = FALL_MS + FEEL.stackGapMs;
     const lengthMs = fallMsOf(1 + Math.SQRT2);
 
@@ -172,14 +172,14 @@ describe("fallsOf", () => {
   ])(
     "lets fuzzballs in from the edge the wind blows from as it blows %s",
     (blows, x, y) => {
-      const timeline = fallsTimeline(MOVE_FIXTURES.bunch, { blows });
+      const timeline = fallsTimeline(BASIC_MOVES.bunch, { blows });
 
       expect(pieceAt(timeline, 10, FALL_MS)).toMatchObject({ x, y });
     },
   );
 
   it("falls quicker in a quicker wave", () => {
-    const timeline = fallsTimeline(MOVE_FIXTURES.bunch, { quickening: 0.5 });
+    const timeline = fallsTimeline(BASIC_MOVES.bunch, { quickening: 0.5 });
 
     expect(timeline.restMs).toBe(
       FALL_MS + (2 * FEEL.laneGapMs + fallMsOf(1)) * 0.5,
@@ -187,15 +187,15 @@ describe("fallsOf", () => {
   });
 
   it("never blinks a sleepyhead, though a fuzzball lands where it is put to bed", () => {
-    const timeline = fallsTimeline(MOVE_FIXTURES.sleepyheadBedded);
+    const timeline = fallsTimeline(ELEMENT_MOVES.sleepyheadBedded);
 
     expect(timeline.pieces.find(({ id }) => id === 2)?.faces).toEqual([]);
   });
 
   it("holds the board for none where nothing falls", () => {
     const play = {
-      ...firstWaveOf(MOVE_FIXTURES.bunch),
-      wave: { ...firstWaveOf(MOVE_FIXTURES.bunch).wave, falls: [] },
+      ...firstWaveOf(BASIC_MOVES.bunch),
+      wave: { ...firstWaveOf(BASIC_MOVES.bunch).wave, falls: [] },
     };
 
     expect(fallsOf(play, FALL_MS)).toEqual([]);

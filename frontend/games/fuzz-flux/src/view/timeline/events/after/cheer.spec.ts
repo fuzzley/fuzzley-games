@@ -1,5 +1,5 @@
 import { boardFrom } from "../../../../testing/board_picture";
-import { MOVE_FIXTURES } from "../../../../testing/move_fixtures";
+import { BASIC_MOVES } from "../../../../testing/fixtures/move_fixtures/basic";
 import {
   HOPS_MS,
   firstWaveOf,
@@ -30,7 +30,7 @@ function cheering(): Timeline {
 
 /** Returns a move played by hand's first wave, played as its move's wave of a number. */
 function waveNumbered(number: number): WavePlay {
-  const play = firstWaveOf(MOVE_FIXTURES.bunch);
+  const play = firstWaveOf(BASIC_MOVES.bunch);
   return { ...play, wave: { ...play.wave, number } };
 }
 

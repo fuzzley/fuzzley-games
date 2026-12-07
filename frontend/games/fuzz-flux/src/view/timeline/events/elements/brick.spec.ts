@@ -1,5 +1,6 @@
 import type { BrickLayers } from "../../../../rules/catalog/elements";
-import { MOVE_FIXTURES } from "../../../../testing/move_fixtures";
+import { BASIC_MOVES } from "../../../../testing/fixtures/move_fixtures/basic";
+import { ELEMENT_MOVES } from "../../../../testing/fixtures/move_fixtures/elements";
 import {
   firstWaveOf,
   pieceAt,
@@ -59,12 +60,12 @@ const BREAK: HitOf<"broken"> = {
 
 /** Returns how the first wave of a knock on the brick of 2 layers plays, in some motion. */
 function knockPlay(motion: WavePlay["motion"] = "full"): WavePlay {
-  return { ...firstWaveOf(MOVE_FIXTURES.rollAndRefill), motion };
+  return { ...firstWaveOf(BASIC_MOVES.rollAndRefill), motion };
 }
 
 /** Returns how the first wave of a hit on the brick of 1 layer plays, in some motion. */
 function breakPlay(motion: WavePlay["motion"] = "full"): WavePlay {
-  return { ...firstWaveOf(MOVE_FIXTURES.brickBroken), motion };
+  return { ...firstWaveOf(ELEMENT_MOVES.brickBroken), motion };
 }
 
 /** Returns the timeline of a knock on the brick of 2 layers, in some motion. */

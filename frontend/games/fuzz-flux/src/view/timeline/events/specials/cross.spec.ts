@@ -1,4 +1,4 @@
-import { MOVE_FIXTURES } from "../../../../testing/move_fixtures";
+import { SPECIAL_MOVES } from "../../../../testing/fixtures/move_fixtures/specials";
 import { HOPS_MS, blastTimeline } from "../../../../testing/played_parts";
 import type { BlastEvent } from "../../phases/blasts";
 import { FEEL } from "../../config/feel";
@@ -20,7 +20,7 @@ function streaksIn(timeline: Timeline): readonly (readonly Place[])[] {
 }
 
 describe("crossOff", () => {
-  const timeline = blastTimeline(MOVE_FIXTURES.twoDashers, crossOff);
+  const timeline = blastTimeline(SPECIAL_MOVES.twoDashers, crossOff);
 
   it("rushes as a dasher does as it goes off", () => {
     expect(timeline.sounds).toEqual([
@@ -29,7 +29,7 @@ describe("crossOff", () => {
   });
 
   it("rushes and puffs at their own loudness for a dasher with a puffer", () => {
-    expect(blastTimeline(MOVE_FIXTURES.twoDashers, WIDE).sounds).toEqual([
+    expect(blastTimeline(SPECIAL_MOVES.twoDashers, WIDE).sounds).toEqual([
       { atMs: OFF_MS, sound: "dash", cents: 0, volume: 1 },
       { atMs: OFF_MS, sound: "puff", cents: 0, volume: 1 },
     ]);
@@ -77,7 +77,7 @@ describe("crossOff", () => {
   });
 
   it("runs a dasher and a puffer's three rows and three columns wide, shaking the board harder", () => {
-    const wide = blastTimeline(MOVE_FIXTURES.twoDashers, WIDE);
+    const wide = blastTimeline(SPECIAL_MOVES.twoDashers, WIDE);
 
     expect([
       streaksIn(wide).map(([from]) => from),

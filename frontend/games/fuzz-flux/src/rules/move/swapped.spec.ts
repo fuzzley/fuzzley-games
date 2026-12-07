@@ -3,7 +3,7 @@ import {
   type GameOptions,
   gameFrom,
 } from "../../testing/board_picture";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { MOVE_FIXTURES } from "../../testing/fixtures/move_fixtures";
 import { NO_PART } from "../../testing/partial_rules";
 import type { SetOff } from "../blasts/striking";
 import type { ElementId } from "../catalog/elements";

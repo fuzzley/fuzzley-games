@@ -1,6 +1,6 @@
 import type { GameObjects } from "phaser";
 import { ART_PALETTE } from "../../testing/art_frames";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { BASIC_MOVES } from "../../testing/fixtures/move_fixtures/basic";
 import {
   type Board,
   drawnPlay,
@@ -21,7 +21,7 @@ async function sweptBoard(
   dust: readonly DustChange[],
   ms = 16,
 ): Promise<Board> {
-  const board = await startBoard(MOVE_FIXTURES.bunch);
+  const board = await startBoard(BASIC_MOVES.bunch);
   playTo(board, drawnPlay({ dust }), ms);
   return board;
 }

@@ -1,4 +1,4 @@
-import { MOVE_FIXTURES } from "../../../../testing/move_fixtures";
+import { SPECIAL_MOVES } from "../../../../testing/fixtures/move_fixtures/specials";
 import {
   HOPS_MS,
   blastTimeline,
@@ -20,7 +20,7 @@ const DOWN: BlastEvent = (blast, reach, play) =>
   dasherOff({ ...blast, what: "dasher-down" }, reach, play);
 
 describe("dasherOff", () => {
-  const timeline = blastTimeline(MOVE_FIXTURES.dasherGoesOff, dasherOff);
+  const timeline = blastTimeline(SPECIAL_MOVES.dasherGoesOff, dasherOff);
 
   it("rushes as it goes off, a little under its own loudness", () => {
     expect(timeline.sounds).toEqual([
@@ -69,7 +69,7 @@ describe("dasherOff", () => {
   });
 
   it("runs a dasher down's streaks down its column, and stretches it down", () => {
-    const down = blastTimeline(MOVE_FIXTURES.dasherGoesOff, DOWN);
+    const down = blastTimeline(SPECIAL_MOVES.dasherGoesOff, DOWN);
 
     expect([
       down.effects.find(({ what }) => what === "streak"),
@@ -82,7 +82,7 @@ describe("dasherOff", () => {
 
   it("runs the streaks of a dasher a wisp carried from the square it lands on, taking nothing off", () => {
     const carried = blastTimeline(
-      MOVE_FIXTURES.wispCarriesDasher,
+      SPECIAL_MOVES.wispCarriesDasher,
       dasherOff,
       1,
     );

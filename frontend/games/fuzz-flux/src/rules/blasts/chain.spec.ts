@@ -4,7 +4,9 @@ import {
   type GameOptions,
   gameFrom,
 } from "../../testing/board_picture";
-import { MOVE_FIXTURES, type MoveFixture } from "../../testing/move_fixtures";
+import type { MoveFixture } from "../../testing/fixtures/move_fixtures/shared";
+import { ELEMENT_MOVES } from "../../testing/fixtures/move_fixtures/elements";
+import { SPECIAL_MOVES } from "../../testing/fixtures/move_fixtures/specials";
 import { NO_PART } from "../../testing/partial_rules";
 import type { Game } from "../board/board";
 import { findBunches } from "../bunches/find";
@@ -17,6 +19,12 @@ import type { Blast, Strike } from "../move/record";
 import { type StruckWave, strikeWave } from "./chain";
 import type { SetOff } from "./striking";
 
+/** The move fixtures exercised by this spec. */
+const FIXTURES = {
+  ...ELEMENT_MOVES,
+  ...SPECIAL_MOVES,
+} as const;
+
 /** The moves played by hand whose first wave sets off a special, the frizzball or a pair, which goes off where it lands. */
 const SETTING_OFF = [
   "dasherGoesOff",
@@ -28,7 +36,7 @@ const SETTING_OFF = [
   "sleepyheadRuffled",
   "twoDashers",
   "wispCarriesDasher",
-] as const satisfies readonly (keyof typeof MOVE_FIXTURES)[];
+] as const satisfies readonly (keyof typeof FIXTURES)[];
 
 /** Every element's rule giving every square a worth to a wisp, and taking no other part. */
 const EVERY_SQUARE_WORTH: Readonly<Record<ElementId, ElementRule>> = {
@@ -103,7 +111,7 @@ describe("strikeWave", () => {
   it.each(SETTING_OFF)(
     "sets off and hits what the sketch did in the first wave, in %s",
     (name) => {
-      const fixture = MOVE_FIXTURES[name];
+      const fixture = FIXTURES[name];
       const { game, setOff } = swappedIn(fixture);
       const [wave] = fixture.record.waves;
 

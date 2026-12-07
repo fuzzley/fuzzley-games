@@ -1,5 +1,5 @@
 import { boardFrom, gameFrom } from "../../testing/board_picture";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { ELEMENT_MOVES } from "../../testing/fixtures/move_fixtures/elements";
 import type { DustLayers } from "../catalog/elements";
 import type { Piece } from "../catalog/pieces";
 import { wispTarget } from "../blasts/wisp";
@@ -43,7 +43,7 @@ function settledOn(piece: Piece, dust: DustLayers, bed: boolean) {
 function playedAsRecorded(
   name: "sleepyheadBedded" | "sleepyheadRuffled",
 ): unknown {
-  const { picture, options, record } = MOVE_FIXTURES[name];
+  const { picture, options, record } = ELEMENT_MOVES[name];
   return play(
     gameFrom(picture, options),
     record.swap.from,
@@ -137,13 +137,13 @@ describe("SLEEPYHEAD_RULE", () => {
 
   it("plays the move the sketch played that brings a sleepyhead down to its bed, as the game's own", () => {
     expect(playedAsRecorded("sleepyheadBedded")).toEqual(
-      MOVE_FIXTURES.sleepyheadBedded.record,
+      ELEMENT_MOVES.sleepyheadBedded.record,
     );
   });
 
   it("plays the move the sketch played whose dasher ruffles a sleepyhead, as the game's own", () => {
     expect(playedAsRecorded("sleepyheadRuffled")).toEqual(
-      MOVE_FIXTURES.sleepyheadRuffled.record,
+      ELEMENT_MOVES.sleepyheadRuffled.record,
     );
   });
 });

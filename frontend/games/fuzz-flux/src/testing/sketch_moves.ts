@@ -3,7 +3,7 @@
 // 8 by 9 board. Each fixture holds a board picture, options for `gameFrom()`,
 // and the pinned `MoveRecord` expected from playing its swap.
 
-import type { MoveFixture } from "./move_fixtures";
+import type { MoveFixture } from "./fixtures/move_fixtures/shared";
 
 /** Pinned move fixtures for timeline framing and pool limits, keyed by scenario. */
 export const SKETCH_MOVES = {

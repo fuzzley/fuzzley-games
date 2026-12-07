@@ -4,7 +4,8 @@ import type {
   SpriteTrack,
   Timeline,
 } from "../view/timeline/timeline";
-import { MOVE_FIXTURES } from "./move_fixtures";
+import { BASIC_MOVES } from "./fixtures/move_fixtures/basic";
+import { ELEMENT_MOVES } from "./fixtures/move_fixtures/elements";
 import { pieceAt, spriteAt, stillGustOf } from "./played_parts";
 
 /** Returns a red fuzzball's track, standing on the board's second square from the tap. */
@@ -117,15 +118,15 @@ describe("spriteAt", () => {
 
 describe("stillGustOf", () => {
   it("keeps a move's turn of the wind and its fall, wave 0, letting nothing fall", () => {
-    const gust = stillGustOf(MOVE_FIXTURES.windTurns);
+    const gust = stillGustOf(ELEMENT_MOVES.windTurns);
 
     expect(gust).toMatchObject({
-      turns: MOVE_FIXTURES.windTurns.record.gust.turns,
+      turns: ELEMENT_MOVES.windTurns.record.gust.turns,
       waves: [{ number: 0, falls: [] }],
     });
   });
 
   it("finds no gust for a move that turns no wind", () => {
-    expect(() => stillGustOf(MOVE_FIXTURES.bunch)).toThrow(RangeError);
+    expect(() => stillGustOf(BASIC_MOVES.bunch)).toThrow(RangeError);
   });
 });

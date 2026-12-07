@@ -2,7 +2,7 @@ import { itemAt } from "@fz/core/records";
 import { type GameObjects, TintModes } from "phaser";
 import type { Fuzzball, Piece } from "../../rules/catalog/pieces";
 import { ART_PALETTE } from "../../testing/art_frames";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { BASIC_MOVES } from "../../testing/fixtures/move_fixtures/basic";
 import {
   type Board,
   layoutOf,
@@ -37,7 +37,7 @@ function fuzzball(change: Partial<Fuzzball> = {}): Fuzzball {
 
 /** Runs the scene on a board drawing the pieces' tracks given, and returns it once it has drawn a frame of them. */
 async function boardOf(...tracks: readonly PieceTrack[]): Promise<Board> {
-  const board = await startBoard(MOVE_FIXTURES.bunch);
+  const board = await startBoard(BASIC_MOVES.bunch);
   playTo(board, drawnPlay({ pieces: tracks }), 16);
   return board;
 }
@@ -322,7 +322,7 @@ describe("PiecesPainter", () => {
   });
 
   it("dims the board in the page's color as far as the timeline has it, at the dimming's depth among the pieces", async () => {
-    const board = await startBoard(MOVE_FIXTURES.bunch);
+    const board = await startBoard(BASIC_MOVES.bunch);
 
     playTo(
       board,
@@ -341,7 +341,7 @@ describe("PiecesPainter", () => {
   });
 
   it("shows no dimming where the board is not dimmed", async () => {
-    const board = await startBoard(MOVE_FIXTURES.bunch);
+    const board = await startBoard(BASIC_MOVES.bunch);
 
     expect(board.scene.pieces.dim.visible).toBe(false);
   });
@@ -363,8 +363,8 @@ describe("PiecesPainter", () => {
   });
 
   it("draws every piece a move's timeline shows at the frame's moment, and no more", async () => {
-    const board = await startBoard(MOVE_FIXTURES.bunch);
-    const play = playOf(MOVE_FIXTURES.bunch);
+    const board = await startBoard(BASIC_MOVES.bunch);
+    const play = playOf(BASIC_MOVES.bunch);
     const ms = play.timeline.restMs / 2;
     const shown = sampleAt(
       play.timeline,
@@ -382,7 +382,7 @@ describe("PiecesPainter", () => {
   });
 
   it("hides a piece once it is gone", async () => {
-    const board = await startBoard(MOVE_FIXTURES.bunch);
+    const board = await startBoard(BASIC_MOVES.bunch);
     const gone: PieceTrack = { ...stillTrackOf(fuzzball()), untilMs: 32 };
     playTo(board, drawnPlay({ pieces: [gone] }), 16);
 

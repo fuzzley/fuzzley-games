@@ -9,7 +9,7 @@
 import type { Square } from "../rules/board/cells";
 import { type BoardShape, sameSquare } from "../view/board/spaces";
 import type { GameInPlay } from "../view/input/picking";
-import type { MoveFixture } from "./move_fixtures";
+import type { MoveFixture } from "./fixtures/move_fixtures/shared";
 
 export const A: Square = { x: 0, y: 0 };
 export const B: Square = { x: 1, y: 0 };

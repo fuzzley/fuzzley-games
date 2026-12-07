@@ -7,7 +7,7 @@ import type { Board } from "../rules/board/board";
 import type { GridShown } from "../view/run_state";
 import type { MoveStart } from "../view/timeline/build";
 import { gameFrom } from "./board_picture";
-import type { MoveFixture } from "./move_fixtures";
+import type { MoveFixture } from "./fixtures/move_fixtures/shared";
 
 /** Returns how the grid over a board names its squares, the board's frame the screen's. */
 export function gridOf(board: Board): GridShown {

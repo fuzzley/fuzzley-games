@@ -3,7 +3,7 @@ import { BakedAtlas } from "@fz/phaser/scene";
 import { runBareScene, watchUploads } from "@fz/phaser/testing";
 import type { Scene } from "phaser";
 import { ART_PALETTE } from "../testing/art_frames";
-import { MOVE_FIXTURES } from "../testing/move_fixtures";
+import { BASIC_MOVES } from "../testing/fixtures/move_fixtures/basic";
 import { type Board, DARK, startBoard } from "../testing/scene_shell";
 import { FRAMES, FRAME_NAMES } from "../view/art/frame_names";
 import { atlasFrames, bakedScale } from "../view/art/frames";
@@ -48,7 +48,7 @@ function countBakes(scene: Scene): () => number {
 
 /** Runs the scene on the bunch's board. */
 function startScene(): Promise<Board> {
-  return startBoard(MOVE_FIXTURES.bunch);
+  return startBoard(BASIC_MOVES.bunch);
 }
 
 describe("BOARD_ATLAS", () => {

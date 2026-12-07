@@ -1,6 +1,10 @@
 import { boardFrom } from "../../testing/board_picture";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { ELEMENT_MOVES } from "../../testing/fixtures/move_fixtures/elements";
+import { SPECIAL_MOVES } from "../../testing/fixtures/move_fixtures/specials";
 import { dasherStrikes } from "./dasher";
+
+/** The move fixtures exercised by this spec. */
+const FIXTURES = { ...ELEMENT_MOVES, ...SPECIAL_MOVES } as const;
 
 /** The moves played by hand whose first blast is a dasher's alone, each with its dasher. */
 const DASHERS = [
@@ -9,7 +13,7 @@ const DASHERS = [
   ["cageOpened", "dasher-down"],
   ["sleepyheadRuffled", "dasher-across"],
   ["twoDashers", "two-dashers"],
-] as const satisfies readonly (readonly [keyof typeof MOVE_FIXTURES, string])[];
+] as const satisfies readonly (readonly [keyof typeof FIXTURES, string])[];
 
 /** A board 5 squares a side, a gap at its middle. */
 const BOARD = boardFrom(["rgrgr", "grgrg", "rg_gr", "grgrg", "rgrgr"]);
@@ -97,7 +101,7 @@ describe("dasherStrikes", () => {
   it.each(DASHERS)(
     "strikes what the sketch's dasher struck, in %s",
     (name, what) => {
-      const { picture, record } = MOVE_FIXTURES[name];
+      const { picture, record } = FIXTURES[name];
       const [blast] = record.waves[0].blasts;
 
       expect({

@@ -1,13 +1,13 @@
-import { type Board, OUTCOMES } from "../rules/board/board";
-import { squareOf } from "../rules/board/cells";
-import { MADE_IDS } from "../rules/catalog/specials";
-import type { Hit, MoveRecord, Wave } from "../rules/move/record";
-import { gameFrom } from "./board_picture";
-import {
-  ENCORE_FIXTURE,
-  MOVE_FIXTURES,
-  type MoveFixture,
-} from "./move_fixtures";
+import { type Board, OUTCOMES } from "../../../rules/board/board";
+import { squareOf } from "../../../rules/board/cells";
+import { MADE_IDS } from "../../../rules/catalog/specials";
+import type { Hit, MoveRecord, Wave } from "../../../rules/move/record";
+import { gameFrom } from "../../board_picture";
+import { BASIC_MOVES } from "./basic";
+import { ELEMENT_MOVES } from "./elements";
+import { ENCORE_FIXTURE, MOVE_FIXTURES, type MoveFixture } from "./index";
+import { SPECIAL_MOVES } from "./specials";
+import { STORYBOARD_MOVES } from "./storyboards";
 
 /** Every kind of hit a record holds. */
 const HITS = {
@@ -64,6 +64,17 @@ function rolls(path: readonly number[], width: number): boolean {
 }
 
 describe("MOVE_FIXTURES", () => {
+  it("keeps every domain fixture group disjoint", () => {
+    const names = [
+      ...Object.keys(BASIC_MOVES),
+      ...Object.keys(SPECIAL_MOVES),
+      ...Object.keys(ELEMENT_MOVES),
+      ...Object.keys(STORYBOARD_MOVES),
+    ];
+
+    expect(Object.keys(MOVE_FIXTURES)).toEqual(names);
+  });
+
   it("holds every kind of hit", () => {
     expect(
       new Set(WAVES.flatMap(({ hits }) => hits.map(({ what }) => what))),

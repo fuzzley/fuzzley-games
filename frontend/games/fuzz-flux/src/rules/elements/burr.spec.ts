@@ -3,7 +3,7 @@ import {
   boardFrom,
   gameFrom,
 } from "../../testing/board_picture";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { ELEMENT_MOVES } from "../../testing/fixtures/move_fixtures/elements";
 import type { Game } from "../board/board";
 import type { Fuzzball } from "../catalog/pieces";
 import { play } from "../move/play";
@@ -160,7 +160,7 @@ describe("BURR_RULE", () => {
   it.each(["burrBrushedOff", "burrSpreads"] as const)(
     "plays the move the sketch played, %s, as the game's own",
     (name) => {
-      const { picture, options, record } = MOVE_FIXTURES[name];
+      const { picture, options, record } = ELEMENT_MOVES[name];
 
       const played = play(
         gameFrom(picture, options),

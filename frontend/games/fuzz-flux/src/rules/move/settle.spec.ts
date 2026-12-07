@@ -5,7 +5,10 @@ import {
   gameFrom,
   pictureOf,
 } from "../../testing/board_picture";
-import { MOVE_FIXTURES, type MoveFixture } from "../../testing/move_fixtures";
+import type { MoveFixture } from "../../testing/fixtures/move_fixtures/shared";
+import { BASIC_MOVES } from "../../testing/fixtures/move_fixtures/basic";
+import { ELEMENT_MOVES } from "../../testing/fixtures/move_fixtures/elements";
+import { SPECIAL_MOVES } from "../../testing/fixtures/move_fixtures/specials";
 import { HOLDS_ONLY, NO_PART } from "../../testing/partial_rules";
 import type { Game } from "../board/board";
 import { onScreen, turnFrame } from "../board/orientation";
@@ -14,6 +17,13 @@ import type { ElementRule } from "../elements/element_rule";
 import { ELEMENT_RULES } from "../elements/element_rules";
 import { refillKind } from "./refill";
 import { type Settled, settle } from "./settle";
+
+/** The move fixtures exercised by this spec. */
+const FIXTURES = {
+  ...BASIC_MOVES,
+  ...ELEMENT_MOVES,
+  ...SPECIAL_MOVES,
+} as const;
 
 /** The moves played by hand whose first wave only gathers, so what falls after it is the board's settling alone. */
 const GATHERING = [
@@ -27,7 +37,7 @@ const GATHERING = [
   "dustSwept",
   "cageBunched",
   "burrBrushedOff",
-] as const satisfies readonly (keyof typeof MOVE_FIXTURES)[];
+] as const satisfies readonly (keyof typeof FIXTURES)[];
 
 /**
  * Returns a move played by hand's game as its first wave leaves the board
@@ -65,7 +75,7 @@ describe("settle", () => {
   it.each(GATHERING)(
     "lets everything fall as the sketch did after the bunch, in %s",
     (name) => {
-      const fixture = MOVE_FIXTURES[name];
+      const fixture = FIXTURES[name];
 
       const { falls } = settle(gatheredBy(fixture), HOLDS_ONLY);
 
@@ -241,7 +251,7 @@ describe("settle", () => {
         lane,
       })),
     ).toEqual(
-      MOVE_FIXTURES.windTurns.record.gust.waves[0].falls.map(
+      FIXTURES.windTurns.record.gust.waves[0].falls.map(
         ({ piece: _, ...fall }) => fall,
       ),
     );

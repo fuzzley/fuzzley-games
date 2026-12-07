@@ -1,6 +1,6 @@
 import { moveStartOf } from "../../testing/shown_board";
 import { SKETCH_MOVES } from "../../testing/sketch_moves";
-import type { MoveFixture } from "../../testing/move_fixtures";
+import type { MoveFixture } from "../../testing/fixtures/move_fixtures/shared";
 import { timelineOf } from "./build";
 import { FEEL } from "./config/feel";
 

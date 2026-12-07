@@ -76,11 +76,15 @@ Then:
   On a game whose frame is unturned the two agree, so a spec that mixes
   them passes until the wind turns.
 - **The moves played by hand are committed pinned fixtures.**
-  `MOVE_FIXTURES` and `ENCORE_FIXTURE` (`src/testing/move_fixtures.ts`), a
-  move for each kind of event, and `SKETCH_MOVES`
-  (`src/testing/sketch_moves.ts`), the storyboards' and the busiest, each
-  hold a board and the expected `MoveRecord` (or encore record) for playing
-  its swap. `src/rules/move/play.spec.ts` and `encore.spec.ts` beside it
+  `MOVE_FIXTURES` and `ENCORE_FIXTURE` (`src/testing/fixtures/move_fixtures/`,
+  split by domain into `BASIC_MOVES` in `basic.ts`, `SPECIAL_MOVES` in
+  `specials.ts`, `ELEMENT_MOVES` in `elements.ts`, `STORYBOARD_MOVES` in
+  `storyboards.ts`, and `ENCORE_FIXTURE` in `encore.ts`, composed into
+  `MOVE_FIXTURES` in `index.ts`), a move for each kind of event, and
+  `SKETCH_MOVES` (`src/testing/sketch_moves.ts`), the storyboards' and the
+  busiest, each hold a board and the expected `MoveRecord` (or encore
+  record) for playing its swap. Specs import only the domain file(s) they
+  need, leaving `index.ts` (`MOVE_FIXTURES`) for full-suite specs. `src/rules/move/play.spec.ts` and `encore.spec.ts` beside it
   hold the rules to the first two, and the view and the scene are specced on
   them. A new fixture's expected record is written from the rules
   specification and verified by hand—never blindly copied from `play()`'s

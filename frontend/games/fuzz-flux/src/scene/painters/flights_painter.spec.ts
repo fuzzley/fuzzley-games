@@ -1,6 +1,6 @@
 import type { CssRect } from "@fz/phaser/layout";
 import type { Fuzzball } from "../../rules/catalog/pieces";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { BASIC_MOVES } from "../../testing/fixtures/move_fixtures/basic";
 import {
   type Board,
   drawnPlay,
@@ -46,7 +46,7 @@ async function flyingBoard(
   ms = 16,
   goals: readonly CssRect[] = [GOAL],
 ): Promise<Board> {
-  const board = await startBoard(MOVE_FIXTURES.bunch, (shell) => {
+  const board = await startBoard(BASIC_MOVES.bunch, (shell) => {
     shell.goalRects = goals;
   });
   board.run.game.scale.displayScale.set(PIXEL_RATIO, PIXEL_RATIO);

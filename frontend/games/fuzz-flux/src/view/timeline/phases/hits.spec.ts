@@ -1,8 +1,8 @@
 import { itemAt } from "@fz/core/records";
-import {
-  MOVE_FIXTURES,
-  type MoveFixture,
-} from "../../../testing/move_fixtures";
+import type { MoveFixture } from "../../../testing/fixtures/move_fixtures/shared";
+import { BASIC_MOVES } from "../../../testing/fixtures/move_fixtures/basic";
+import { ELEMENT_MOVES } from "../../../testing/fixtures/move_fixtures/elements";
+import { SPECIAL_MOVES } from "../../../testing/fixtures/move_fixtures/specials";
 import {
   HOPS_MS,
   firstWaveOf,
@@ -25,7 +25,7 @@ function hitsTimeline(fixture: MoveFixture): Timeline {
 
 describe("hitsOf", () => {
   describe("the fuzzballs a puffer takes", () => {
-    const timeline = hitsTimeline(MOVE_FIXTURES.pufferGoesOff);
+    const timeline = hitsTimeline(SPECIAL_MOVES.pufferGoesOff);
     const reachesMs =
       HOPS_MS + FEEL.blastAfterMs + FEEL.pufferInMs + FEEL.pufferRingMs;
 
@@ -46,17 +46,17 @@ describe("hitsOf", () => {
   });
 
   it("plays none of a bunch's own fuzzballs, which the bunch plays", () => {
-    expect(hitsTimeline(MOVE_FIXTURES.bunch).restMs).toBe(0);
+    expect(hitsTimeline(BASIC_MOVES.bunch).restMs).toBe(0);
   });
 
   it("holds the board for a hit beside a bunch until a moment after the bunch hops off", () => {
-    expect(hitsTimeline(MOVE_FIXTURES.rollAndRefill).restMs).toBe(
+    expect(hitsTimeline(BASIC_MOVES.rollAndRefill).restMs).toBe(
       HOPS_MS + FEEL.struckAfterBunchMs,
     );
   });
 
   it("knocks a layer off a brick beside a bunch a moment after it hops off", () => {
-    expect(hitsTimeline(MOVE_FIXTURES.rollAndRefill).sounds).toEqual([
+    expect(hitsTimeline(BASIC_MOVES.rollAndRefill).sounds).toEqual([
       {
         atMs: HOPS_MS + FEEL.struckAfterBunchMs,
         sound: "knock-1",
@@ -67,7 +67,7 @@ describe("hitsOf", () => {
   });
 
   it("bursts a brick of 1 layer beside a bunch a moment after it hops off", () => {
-    expect(hitsTimeline(MOVE_FIXTURES.brickBroken).sounds).toEqual([
+    expect(hitsTimeline(ELEMENT_MOVES.brickBroken).sounds).toEqual([
       {
         atMs: HOPS_MS + FEEL.struckAfterBunchMs,
         sound: "break",
@@ -78,11 +78,11 @@ describe("hitsOf", () => {
   });
 
   it("opens a cage as the blast that reaches it does, to its sound", () => {
-    const play = firstWaveOf(MOVE_FIXTURES.cageOpened);
+    const play = firstWaveOf(ELEMENT_MOVES.cageOpened);
     const reach = itemAt(reachesOf(play.wave, play.hopsMs, FEEL), 0);
 
     expect(
-      hitsTimeline(MOVE_FIXTURES.cageOpened).sounds.flatMap(
+      hitsTimeline(ELEMENT_MOVES.cageOpened).sounds.flatMap(
         ({ atMs, sound }) => (sound === "cage" ? [atMs] : []),
       ),
     ).toEqual([reach.reachMs(1)]);
@@ -90,7 +90,7 @@ describe("hitsOf", () => {
 
   it("sweeps the dust off each square of a bunch a moment after it hops off", () => {
     expect(
-      hitsTimeline(MOVE_FIXTURES.dustSwept).dust.map(({ atMs, layers }) => [
+      hitsTimeline(ELEMENT_MOVES.dustSwept).dust.map(({ atMs, layers }) => [
         atMs,
         layers,
       ]),

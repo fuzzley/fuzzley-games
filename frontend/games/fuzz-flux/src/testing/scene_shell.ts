@@ -38,7 +38,7 @@ import type {
 } from "../view/timeline/timeline";
 import { ART_PALETTE } from "./art_frames";
 import { GameOnBoard } from "./input_board";
-import type { MoveFixture } from "./move_fixtures";
+import type { MoveFixture } from "./fixtures/move_fixtures/shared";
 import { moveStartOf } from "./shown_board";
 
 /** How the player has set moves to play, unless a spec says: at Normal speed, in full motion. */

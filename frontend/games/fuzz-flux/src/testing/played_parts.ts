@@ -17,7 +17,7 @@ import { reachesOf } from "../view/timeline/phases/reach";
 import { frameFor, samplePiece, sampleSprite } from "../view/timeline/sample";
 import type { Sampled, Timeline } from "../view/timeline/timeline";
 import type { WavePlay } from "../view/timeline/phases/wave_play";
-import type { MoveFixture } from "./move_fixtures";
+import type { MoveFixture } from "./fixtures/move_fixtures/shared";
 import { moveStartOf } from "./shown_board";
 
 /** When a wave's bunches hop off, once they have huddled from its start, at 0, as `firstWaveOf()` plays it. */

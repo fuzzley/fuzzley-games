@@ -1,7 +1,7 @@
 import { cacheSounds } from "@fz/phaser/testing";
 import type { MockInstance } from "vitest";
 import { Sound } from "phaser";
-import { MOVE_FIXTURES } from "../testing/move_fixtures";
+import { BASIC_MOVES } from "../testing/fixtures/move_fixtures/basic";
 import {
   type Board,
   drawnPlay,
@@ -34,7 +34,7 @@ interface Heard extends Board {
 async function startHearing(
   setUp: Parameters<typeof startBoard>[1] = () => undefined,
 ): Promise<Heard> {
-  const board = await startBoard(MOVE_FIXTURES.bunch, setUp);
+  const board = await startBoard(BASIC_MOVES.bunch, setUp);
   const played = vi.spyOn(board.scene.sounds.player, "playAt");
   return { ...board, played };
 }
@@ -42,7 +42,7 @@ async function startHearing(
 describe("BoardSounds", () => {
   it("can be heard again once the player wants sound", async () => {
     const { shell, run, scene } = await startBoard(
-      MOVE_FIXTURES.bunch,
+      BASIC_MOVES.bunch,
       (each) => {
         each.wantsSound = false;
       },
@@ -55,7 +55,7 @@ describe("BoardSounds", () => {
   });
 
   it("are muted while the player wants none", async () => {
-    const { shell, run, scene } = await startBoard(MOVE_FIXTURES.bunch);
+    const { shell, run, scene } = await startBoard(BASIC_MOVES.bunch);
 
     shell.wantsSound = false;
     run.advance(16);
@@ -64,7 +64,7 @@ describe("BoardSounds", () => {
   });
 
   it("leave the board drawn where the sprite can't be loaded", async () => {
-    const { run, scene } = await startBoard(MOVE_FIXTURES.bunch);
+    const { run, scene } = await startBoard(BASIC_MOVES.bunch);
 
     expect({ loaded: scene.sounds.player.loaded, ready: run.ready }).toEqual({
       loaded: false,
@@ -110,7 +110,7 @@ describe("BoardSounds", () => {
   });
 
   it("reach the sprite, tuned and as loud as the cue says", async () => {
-    const board = await startBoard(MOVE_FIXTURES.bunch);
+    const board = await startBoard(BASIC_MOVES.bunch);
     cacheSounds(board.scene, SOUND_SPRITE.key);
     const play = vi.spyOn(Sound.NoAudioSound.prototype, "play");
     onTestFinished(() => {

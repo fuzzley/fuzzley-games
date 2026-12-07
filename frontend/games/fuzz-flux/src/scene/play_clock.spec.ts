@@ -1,10 +1,10 @@
-import { MOVE_FIXTURES } from "../testing/move_fixtures";
+import { BASIC_MOVES } from "../testing/fixtures/move_fixtures/basic";
 import { drawnPlay, playOf } from "../testing/scene_shell";
 import { FEEL } from "../view/timeline/config/feel";
 import { PlayClock } from "./play_clock";
 
-const BUNCH = playOf(MOVE_FIXTURES.bunch);
-const REFUSED = playOf(MOVE_FIXTURES.refused);
+const BUNCH = playOf(BASIC_MOVES.bunch);
+const REFUSED = playOf(BASIC_MOVES.refused);
 
 /** A level's end a tap may hurry from 100 ms in, its card at 500 ms and its star at 600 ms. */
 const ENDING = drawnPlay({

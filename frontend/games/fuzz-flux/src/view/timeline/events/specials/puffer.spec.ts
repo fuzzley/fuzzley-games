@@ -1,7 +1,7 @@
 import { itemAt } from "@fz/core/records";
 import type { Blast } from "../../../../rules/move/record";
 import { boardFrom } from "../../../../testing/board_picture";
-import { MOVE_FIXTURES } from "../../../../testing/move_fixtures";
+import { SPECIAL_MOVES } from "../../../../testing/fixtures/move_fixtures/specials";
 import {
   HOPS_MS,
   blastTimeline,
@@ -31,7 +31,7 @@ const TWO: BlastEvent = (blast, reach, play) =>
   pufferOff({ ...blast, what: "two-puffers" }, reach, play);
 
 describe("pufferOff", () => {
-  const timeline = blastTimeline(MOVE_FIXTURES.pufferGoesOff, pufferOff);
+  const timeline = blastTimeline(SPECIAL_MOVES.pufferGoesOff, pufferOff);
 
   it("puffs as it goes off", () => {
     expect(timeline.sounds).toEqual([
@@ -40,7 +40,7 @@ describe("pufferOff", () => {
   });
 
   it("puffs bigger for two puffers", () => {
-    expect(blastTimeline(MOVE_FIXTURES.pufferGoesOff, TWO).sounds).toEqual([
+    expect(blastTimeline(SPECIAL_MOVES.pufferGoesOff, TWO).sounds).toEqual([
       { atMs: OFF_MS, sound: "big-puff", cents: 0, volume: 1 },
     ]);
   });
@@ -132,7 +132,7 @@ describe("pufferOff", () => {
   });
 
   describe("two puffers swapped together", () => {
-    const two = blastTimeline(MOVE_FIXTURES.pufferGoesOff, TWO);
+    const two = blastTimeline(SPECIAL_MOVES.pufferGoesOff, TWO);
 
     it("lean in what is past one puffer's reach", () => {
       expect(pieceAt(two, 12, BURST_MS).leanX).toBeCloseTo(
@@ -165,7 +165,7 @@ describe("pufferOff", () => {
     const grid = gridOf(
       boardFrom({ pieces: ["rgbgbgbgbg"], marks: ["o........."] }),
     );
-    const play = firstWaveOf(MOVE_FIXTURES.pufferGoesOff);
+    const play = firstWaveOf(SPECIAL_MOVES.pufferGoesOff);
     const blast: Blast = {
       what: "puffer",
       square: 0,
@@ -187,7 +187,7 @@ describe("pufferOff", () => {
   });
 
   describe("a puffer a wisp carried", () => {
-    const carried = blastTimeline(MOVE_FIXTURES.pufferGoesOff, CARRIED);
+    const carried = blastTimeline(SPECIAL_MOVES.pufferGoesOff, CARRIED);
 
     it("leans nothing in, as no puffer breathes in", () => {
       expect(pieceAt(carried, 1, BURST_MS).leanX).toBe(0);

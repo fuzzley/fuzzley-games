@@ -1,5 +1,6 @@
 import { boardFrom, gameFrom } from "../../testing/board_picture";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { BASIC_MOVES } from "../../testing/fixtures/move_fixtures/basic";
+import { ELEMENT_MOVES } from "../../testing/fixtures/move_fixtures/elements";
 import type { BrickLayers } from "../catalog/elements";
 import type { Brick, Piece } from "../catalog/pieces";
 import { play } from "../move/play";
@@ -7,6 +8,9 @@ import { WISP_BRICK_WORTH, WISP_BRICK_WORTH_MET } from "../tuning";
 import { BRICK_RULE } from "./brick";
 import type { ElementRule, SquareState } from "./element_rule";
 import { ELEMENT_RULES, WIND_RULE } from "./element_rules";
+
+/** The move fixtures exercised by this spec. */
+const FIXTURES = { ...BASIC_MOVES, ...ELEMENT_MOVES } as const;
 
 /** A plain blue fuzzball. */
 const BLUE: Piece = {
@@ -113,7 +117,7 @@ describe("BRICK_RULE", () => {
   it.each(["rollAndRefill", "brickBroken"] as const)(
     "plays the sketch's move %s, a brick hit by a bunch beside it, as the game's own",
     (fixture) => {
-      const { picture, options, record } = MOVE_FIXTURES[fixture];
+      const { picture, options, record } = FIXTURES[fixture];
 
       const played = play(
         gameFrom(picture, options),

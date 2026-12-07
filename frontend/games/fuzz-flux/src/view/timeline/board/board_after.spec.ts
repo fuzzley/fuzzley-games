@@ -1,10 +1,10 @@
 import { itemAt } from "@fz/core/records";
 import type { Wave } from "../../../rules/move/record";
 import { boardFrom } from "../../../testing/board_picture";
-import {
-  MOVE_FIXTURES,
-  type MoveFixture,
-} from "../../../testing/move_fixtures";
+import type { MoveFixture } from "../../../testing/fixtures/move_fixtures/shared";
+import { BASIC_MOVES } from "../../../testing/fixtures/move_fixtures/basic";
+import { ELEMENT_MOVES } from "../../../testing/fixtures/move_fixtures/elements";
+import { SPECIAL_MOVES } from "../../../testing/fixtures/move_fixtures/specials";
 import { gridOf, moveStartOf } from "../../../testing/shown_board";
 import type { GridShown } from "../../run_state";
 import {
@@ -75,13 +75,13 @@ describe("afterSwap", () => {
 
 describe("afterWave", () => {
   it("lets fuzzballs in where a bunch was gathered", () => {
-    expect(idsOf(afterFirstWave(MOVE_FIXTURES.bunch))).toEqual([
+    expect(idsOf(afterFirstWave(BASIC_MOVES.bunch))).toEqual([
       10, 11, 12, 4, 2, 6, 7, 8, 9,
     ]);
   });
 
   it("stands the special a bunch made where it falls to", () => {
-    const grid = afterFirstWave(MOVE_FIXTURES.dasherAcrossMade);
+    const grid = afterFirstWave(SPECIAL_MOVES.dasherAcrossMade);
 
     expect(idsOf(grid)).toEqual([15, 2, 3, 14, 5, 6, 13, 7, 9, 8, 11, 12]);
     expect(grid.squares[9]?.piece).toEqual({
@@ -96,18 +96,18 @@ describe("afterWave", () => {
 
   it("makes a frizzball of a bunch that makes one", () => {
     expect(
-      afterFirstWave(MOVE_FIXTURES.frizzballMade).squares[2]?.piece,
+      afterFirstWave(SPECIAL_MOVES.frizzballMade).squares[2]?.piece,
     ).toEqual({ what: "frizzball", id: 8 });
   });
 
   it("takes off the specials that go off, two swapped together among them", () => {
-    expect(idsOf(afterFirstWave(MOVE_FIXTURES.twoDashers))).toEqual([
+    expect(idsOf(afterFirstWave(SPECIAL_MOVES.twoDashers))).toEqual([
       10, 13, 14, 1, 12, 3, 7, 11, 9,
     ]);
   });
 
   it("rolls a fuzzball let in past a brick, and takes a layer off the brick", () => {
-    const grid = afterFirstWave(MOVE_FIXTURES.rollAndRefill);
+    const grid = afterFirstWave(BASIC_MOVES.rollAndRefill);
 
     expect(idsOf(grid)).toEqual([12, 2, 11, 1, 10, 3, 7, 5, 9]);
     expect(grid.squares[1]?.piece).toMatchObject({ what: "brick", layers: 1 });
@@ -115,7 +115,7 @@ describe("afterWave", () => {
 
   it("sweeps a layer of dust off each square a bunch was on", () => {
     expect(
-      afterFirstWave(MOVE_FIXTURES.dustSwept).squares.map(
+      afterFirstWave(ELEMENT_MOVES.dustSwept).squares.map(
         (square) => square?.dust,
       ),
     ).toEqual([1, 0, 1, 0, 0, 0, 0, 0, 0]);
@@ -183,7 +183,7 @@ describe("afterWave", () => {
 
 describe("fallingIn", () => {
   it("finds each piece a wave's falls bring down, in their order, one put to bed after among them", () => {
-    const fixture = MOVE_FIXTURES.sleepyheadBedded;
+    const fixture = ELEMENT_MOVES.sleepyheadBedded;
     const grid = afterSwap(moveStartOf(fixture).grid, fixture.record.swap);
 
     const falling = fallingIn(grid, itemAt(fixture.record.waves, 0));

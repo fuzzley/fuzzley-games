@@ -1,5 +1,5 @@
 import { boardFrom } from "../../testing/board_picture";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { SPECIAL_MOVES } from "../../testing/fixtures/move_fixtures/specials";
 import { commonestKind, frizzballStrikes, furGiven } from "./frizzball";
 
 describe("commonestKind", () => {
@@ -52,7 +52,7 @@ describe("frizzballStrikes", () => {
   });
 
   it("strikes what the sketch's frizzball struck, on the board its swap left", () => {
-    const [blast] = MOVE_FIXTURES.frizzballGoesOff.record.waves[0].blasts;
+    const [blast] = SPECIAL_MOVES.frizzballGoesOff.record.waves[0].blasts;
     const board = boardFrom(["b a", "grp", "rab"]);
 
     expect(frizzballStrikes(board, blast.square, blast.kind)).toEqual(

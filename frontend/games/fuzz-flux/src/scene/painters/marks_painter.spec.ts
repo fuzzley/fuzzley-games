@@ -1,6 +1,6 @@
 import { itemAt } from "@fz/core/records";
 import type { GameObjects } from "phaser";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { BASIC_MOVES } from "../../testing/fixtures/move_fixtures/basic";
 import {
   type Board,
   layoutOf,
@@ -18,7 +18,7 @@ import type { WaveMark } from "../../view/timeline/timeline";
 import type { BoardPlay } from "../play_clock";
 
 /** The play of two waves, the second of which shows the one mark. */
-const TWO_WAVES: BoardPlay = playOf(MOVE_FIXTURES.twoWaves);
+const TWO_WAVES: BoardPlay = playOf(BASIC_MOVES.twoWaves);
 
 /** The mark the second wave shows. */
 const MARK: WaveMark = itemAt(TWO_WAVES.timeline.marks, 0);
@@ -32,7 +32,7 @@ function marksShown({ scene }: Board): readonly GameObjects.Image[] {
 
 /** Runs the scene on the two waves' board, and plays them to a time past the mark's moment. */
 async function markedBoard(pastMs: number): Promise<Board> {
-  const board = await startBoard(MOVE_FIXTURES.twoWaves);
+  const board = await startBoard(BASIC_MOVES.twoWaves);
   playTo(board, TWO_WAVES, MARK.atMs + pastMs);
   return board;
 }

@@ -1,9 +1,7 @@
 import { keysOf, recordOf } from "@fz/core/records";
 import { mostAtOnce } from "../../../testing/at_once";
-import {
-  MOVE_FIXTURES,
-  type MoveFixture,
-} from "../../../testing/move_fixtures";
+import type { MoveFixture } from "../../../testing/fixtures/move_fixtures/shared";
+import { ELEMENT_MOVES } from "../../../testing/fixtures/move_fixtures/elements";
 import { moveStartOf } from "../../../testing/shown_board";
 import { SKETCH_MOVES } from "../../../testing/sketch_moves";
 import { TOP_RUNG } from "../../effects/ladder";
@@ -197,7 +195,7 @@ describe("POOLS", () => {
       FEEL,
     );
     const two = mostAtOnce(playedUnpooled(SKETCH_MOVES.twoFrizzballs), FEEL);
-    const gust = mostAtOnce(playedUnpooled(MOVE_FIXTURES.windTurns), FEEL);
+    const gust = mostAtOnce(playedUnpooled(ELEMENT_MOVES.windTurns), FEEL);
 
     expect(POOLS).toEqual({
       ring: two.ring,

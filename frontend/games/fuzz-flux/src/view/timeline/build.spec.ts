@@ -1,6 +1,8 @@
 import type { Gust } from "../../rules/move/record";
 import { boardFrom } from "../../testing/board_picture";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { BASIC_MOVES } from "../../testing/fixtures/move_fixtures/basic";
+import { ELEMENT_MOVES } from "../../testing/fixtures/move_fixtures/elements";
+import { SPECIAL_MOVES } from "../../testing/fixtures/move_fixtures/specials";
 import { pieceAt, stillGustOf } from "../../testing/played_parts";
 import { gridOf, moveStartOf } from "../../testing/shown_board";
 import { onRung } from "../effects/ladder";
@@ -12,7 +14,7 @@ import type { Timeline } from "./timeline";
 const NORMAL: PlaySettings = { speed: "normal", motion: "full" };
 
 /** The bunch of 3 played by hand, from square 1 to 4, on its board. */
-const BUNCH = MOVE_FIXTURES.bunch;
+const BUNCH = BASIC_MOVES.bunch;
 
 /** Returns the id of the piece on a square of a move played by hand as it starts. */
 function idOn(fixture: typeof BUNCH, square: number): number {
@@ -20,7 +22,7 @@ function idOn(fixture: typeof BUNCH, square: number): number {
 }
 
 /** A gust owed as a move starts, which turned the wind once and let nothing fall. */
-const OWED: Gust = stillGustOf(MOVE_FIXTURES.windTurns);
+const OWED: Gust = stillGustOf(ELEMENT_MOVES.windTurns);
 
 /** Returns when each gust's sound plays on a timeline. */
 function gustSoundsIn(timeline: Timeline): readonly number[] {
@@ -104,7 +106,7 @@ describe("timelineOf", () => {
   });
 
   it("sweeps the board with a gust owed as the move started once, as its first wave hops off", () => {
-    const twoWaves = MOVE_FIXTURES.twoWaves;
+    const twoWaves = BASIC_MOVES.twoWaves;
 
     const timeline = timelineOf(
       twoWaves.record,
@@ -172,7 +174,7 @@ describe("timelineOf", () => {
   });
 
   it("plays a special swapped going off, and the fuzzballs it takes", () => {
-    const fixture = MOVE_FIXTURES.dasherGoesOff;
+    const fixture = SPECIAL_MOVES.dasherGoesOff;
 
     const timeline = timelineOf(
       fixture.record,
@@ -225,7 +227,7 @@ describe("timelineOf", () => {
   });
 
   it("comes to rest once a swap refused has leaned out and back", () => {
-    const refused = MOVE_FIXTURES.refused;
+    const refused = BASIC_MOVES.refused;
 
     const timeline = timelineOf(
       refused.record,
@@ -239,7 +241,7 @@ describe("timelineOf", () => {
   });
 
   it("flies the bunch's fuzzballs to the goal of their kind, counting it down as each lands", () => {
-    const cleared = MOVE_FIXTURES.cleared;
+    const cleared = BASIC_MOVES.cleared;
 
     const timeline = timelineOf(
       cleared.record,
@@ -259,7 +261,7 @@ describe("timelineOf", () => {
   });
 
   it("flies a special another sets off to the goal of its kind", () => {
-    const setOff = MOVE_FIXTURES.dasherSetsOffPuffer;
+    const setOff = SPECIAL_MOVES.dasherSetsOffPuffer;
     const goal = { what: "gather", kind: "green", count: 5 } as const;
 
     const timeline = timelineOf(
@@ -274,7 +276,7 @@ describe("timelineOf", () => {
   });
 
   it("flies nothing to the goals with Less motion, counting each a moment on", () => {
-    const cleared = MOVE_FIXTURES.cleared;
+    const cleared = BASIC_MOVES.cleared;
 
     const timeline = timelineOf(
       cleared.record,
@@ -290,7 +292,7 @@ describe("timelineOf", () => {
   });
 
   it("pops a bubble for each fuzzball a dasher takes at once, each on its own rung", () => {
-    const dasher = MOVE_FIXTURES.dasherGoesOff;
+    const dasher = SPECIAL_MOVES.dasherGoesOff;
 
     const timeline = timelineOf(
       dasher.record,
@@ -308,7 +310,7 @@ describe("timelineOf", () => {
   });
 
   it("ends a level cleared with the Cleared card, lighting each star it earned", () => {
-    const cleared = MOVE_FIXTURES.cleared;
+    const cleared = BASIC_MOVES.cleared;
 
     const timeline = timelineOf(
       cleared.record,
@@ -322,7 +324,7 @@ describe("timelineOf", () => {
   });
 
   it("ends a level run out of moves with the Out of moves card", () => {
-    const over = MOVE_FIXTURES.outOfMoves;
+    const over = BASIC_MOVES.outOfMoves;
 
     const timeline = timelineOf(
       over.record,

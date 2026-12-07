@@ -12,10 +12,19 @@ import {
   replayGolden,
   writtenOut,
 } from "./golden";
-import { MOVE_FIXTURES } from "./move_fixtures";
+import { BASIC_MOVES } from "./fixtures/move_fixtures/basic";
+import { ELEMENT_MOVES } from "./fixtures/move_fixtures/elements";
+import { SPECIAL_MOVES } from "./fixtures/move_fixtures/specials";
 
-/** The name of a move played by hand. */
-type FixtureName = keyof typeof MOVE_FIXTURES;
+/** The move fixtures exercised by this spec. */
+const FIXTURES = {
+  ...BASIC_MOVES,
+  ...ELEMENT_MOVES,
+  ...SPECIAL_MOVES,
+} as const;
+
+/** The name of a move fixture exercised by the golden digest specs. */
+type FixtureName = keyof typeof FIXTURES;
 
 /** Describes a game and the move that made it, as a digest takes them. */
 interface Played {
@@ -28,7 +37,7 @@ type Planted = readonly [string, FixtureName, (played: Played) => Played];
 
 /** Returns a move played by hand, its game the one it is played on, which the digest takes as well as any. */
 function played(name: FixtureName): Played {
-  const { picture, options, record } = MOVE_FIXTURES[name];
+  const { picture, options, record } = FIXTURES[name];
   return { game: gameFrom(picture, options), record };
 }
 
@@ -594,7 +603,7 @@ const GOLDEN: GoldenGame = {
   level: "3",
   deal: 2,
   movesLeft: 20,
-  moves: LINE.map((name) => MOVE_FIXTURES[name].record.swap),
+  moves: LINE.map((name) => FIXTURES[name].record.swap),
   digests: [
     digestOf(writtenOut(played("bunch").game, null)),
     ...LINE.map((name) => {

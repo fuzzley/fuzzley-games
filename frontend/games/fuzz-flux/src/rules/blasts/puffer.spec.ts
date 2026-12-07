@@ -1,6 +1,6 @@
 import { itemAt } from "@fz/core/records";
 import { boardFrom } from "../../testing/board_picture";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { SPECIAL_MOVES } from "../../testing/fixtures/move_fixtures/specials";
 import type { Blast } from "../move/record";
 import { PUFFER_REACH, TWO_PUFFERS_REACH } from "../tuning";
 import { pufferStrikes } from "./puffer";
@@ -57,7 +57,7 @@ describe("pufferStrikes", () => {
   ] as const)(
     "strikes what the sketch's puffer struck, in %s",
     (name, place) => {
-      const { picture, record } = MOVE_FIXTURES[name];
+      const { picture, record } = SPECIAL_MOVES[name];
       const blasts: readonly Blast[] = record.waves[0].blasts;
       const blast = itemAt(blasts, place);
 

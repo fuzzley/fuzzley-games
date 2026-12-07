@@ -5,7 +5,9 @@ import {
   gameFrom,
   pictureOf,
 } from "../../testing/board_picture";
-import { MOVE_FIXTURES } from "../../testing/move_fixtures";
+import { BASIC_MOVES } from "../../testing/fixtures/move_fixtures/basic";
+import { ELEMENT_MOVES } from "../../testing/fixtures/move_fixtures/elements";
+import { SPECIAL_MOVES } from "../../testing/fixtures/move_fixtures/specials";
 import { NO_PART } from "../../testing/partial_rules";
 import type { Game } from "../board/board";
 import { Striking, type Struck, type StruckBoard } from "../blasts/striking";
@@ -15,6 +17,13 @@ import { ELEMENT_RULES } from "../elements/element_rules";
 import type { Swap } from "../move/record";
 import { findBunches } from "./find";
 import { type GatheredBunch, gatherBunch } from "./gather";
+
+/** The move fixtures exercised by this spec. */
+const FIXTURES = {
+  ...BASIC_MOVES,
+  ...ELEMENT_MOVES,
+  ...SPECIAL_MOVES,
+} as const;
 
 /** The moves played by hand whose first wave gathers bunches and sets nothing off. */
 const GATHERING = [
@@ -31,7 +40,7 @@ const GATHERING = [
   "cageBunched",
   "burrBrushedOff",
   "sleepyheadBedded",
-] as const satisfies readonly (keyof typeof MOVE_FIXTURES)[];
+] as const satisfies readonly (keyof typeof FIXTURES)[];
 
 /** Returns where a hit on a square beside a bunch came from. */
 function besideBunch(square: number): Struck {
@@ -107,7 +116,7 @@ function swappedIn(name: (typeof GATHERING)[number]): {
   readonly game: Game;
   readonly swap: Pick<Swap, "from" | "to">;
 } {
-  const { picture, options, record } = MOVE_FIXTURES[name];
+  const { picture, options, record } = FIXTURES[name];
   const game = gameFrom(picture, options);
   const { from, to } = record.swap;
   const pieces = [...game.board.pieces];
@@ -123,7 +132,7 @@ describe("gatherBunch", () => {
     "gathers the bunches and hits what the sketch did in the first wave, in %s",
     (name) => {
       const { game, swap } = swappedIn(name);
-      const [wave] = MOVE_FIXTURES[name].record.waves;
+      const [wave] = FIXTURES[name].record.waves;
 
       const { gathered: bunches, hits } = gatherOn(game, ELEMENT_RULES, swap);
 
@@ -141,7 +150,7 @@ describe("gatherBunch", () => {
     "counts the goals the sketch counted in the first wave, in %s",
     (name) => {
       const { game, swap } = swappedIn(name);
-      const [wave] = MOVE_FIXTURES[name].record.waves;
+      const [wave] = FIXTURES[name].record.waves;
 
       const struck = gatherOn(game, ELEMENT_RULES, swap);
 

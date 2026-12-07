@@ -1,6 +1,7 @@
 import { itemAt } from "@fz/core/records";
 import type { Gust, MoveRecord } from "../../../rules/move/record";
-import { MOVE_FIXTURES } from "../../../testing/move_fixtures";
+import { BASIC_MOVES } from "../../../testing/fixtures/move_fixtures/basic";
+import { ELEMENT_MOVES } from "../../../testing/fixtures/move_fixtures/elements";
 import { stillGustOf } from "../../../testing/played_parts";
 import { moveStartOf } from "../../../testing/shown_board";
 import type { AfterPlay } from "./after_waves";
@@ -13,13 +14,13 @@ import { gustOwedAfter, sweepOf, sweepingWave, sweepsAtTurn } from "./sweep";
 const SWEEP_MS = 1000;
 
 /** The move played by hand whose turn of the wind lets a fuzzball fall the new way. */
-const FALLING_TURN = MOVE_FIXTURES.windTurns.record;
+const FALLING_TURN = ELEMENT_MOVES.windTurns.record;
 
 /** That move's gust, which lets the fuzzball fall. */
 const FALLING_GUST: Gust = FALLING_TURN.gust;
 
 /** That move's gust, its turn letting nothing fall, as on a full board. */
-const STILL_GUST = stillGustOf(MOVE_FIXTURES.windTurns);
+const STILL_GUST = stillGustOf(ELEMENT_MOVES.windTurns);
 
 /** A gust owed from before a move, which turned the wind twice and let nothing fall. */
 const OWED: Gust = { ...STILL_GUST, turns: 2 };
@@ -28,7 +29,7 @@ const OWED: Gust = { ...STILL_GUST, turns: 2 };
 const STILL_TURN: MoveRecord = { ...FALLING_TURN, gust: STILL_GUST };
 
 /** A move played by hand that turns no wind and lets fuzzballs fall. */
-const FALLING = MOVE_FIXTURES.bunch.record;
+const FALLING = BASIC_MOVES.bunch.record;
 
 /** That move with its one wave letting nothing fall, as a bunch whose every fuzzball stays caged would. */
 const STILL: MoveRecord = {
@@ -42,7 +43,7 @@ describe("sweepOf", () => {
     (motion) => {
       const play: AfterPlay = {
         atMs: SWEEP_MS,
-        grid: moveStartOf(MOVE_FIXTURES.bunch).grid,
+        grid: moveStartOf(BASIC_MOVES.bunch).grid,
         feel: FEEL,
         motion,
       };
@@ -123,7 +124,7 @@ describe("gustOwedAfter", () => {
     ["a move that lets nothing fall keeps the one owed", STILL, OWED, OWED],
     [
       "a swap refused keeps the one owed",
-      MOVE_FIXTURES.refused.record,
+      BASIC_MOVES.refused.record,
       OWED,
       OWED,
     ],
