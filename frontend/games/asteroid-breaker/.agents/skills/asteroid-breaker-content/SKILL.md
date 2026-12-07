@@ -145,7 +145,7 @@ fewer and no boulders, and only from `SPREAD_FORMATIONS` for the rest
   the `player-text` skill's catalog lines are. The compiler then asks for:
   - how it is cut and marked at each size it comes in, in `KIND_CUTS`
     (`src/view/art/rocks/rock_shape.ts`);
-  - how it comes apart, in `BREAK_STYLES` (`src/view/art/fx/breaks.ts`);
+  - how it comes apart, in `BREAK_STYLES` (`src/view/art/fx/breaks/shapes.ts`);
   - its ink in both sets of inks (`src/view/colors/inks.ts`), which the
     contrast spec checks at 3:1 against the field;
   - its break's sound at each size, in `BREAK_SOUNDS`, and its held hit's,

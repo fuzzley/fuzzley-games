@@ -26,7 +26,7 @@ import { SPARK_PULL_SPEED } from "../../../rules/tuning";
 import type { BeltPalette } from "../../colors/palette";
 import { blinkShown } from "../../effects/flourishes/flourish";
 import type { FieldView } from "../../field/frame";
-import { sparkPoints } from "./breaks";
+import { sparkPoints } from "./breaks/shapes";
 import { type Halo, type WrittenHalo, energyOf } from "./energy";
 
 /** Describes how a spark of a size is cut: how far its points reach, in field units, and how far its waist reaches, as a share of that. */

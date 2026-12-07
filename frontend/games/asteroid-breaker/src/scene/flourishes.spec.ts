@@ -54,25 +54,27 @@ import {
 import { FLOURISH } from "../view/art/art";
 import { burrInk } from "../view/art/things/burrs";
 import {
+  HELD_REACH,
+  impactOf,
+  impactTickAt,
+  rimToward,
+  towardShip,
+} from "../view/art/fx/breaks/impact";
+import {
   type Broken,
   GLINT_POINTS,
-  HELD_REACH,
   type Placed,
   type Round,
   type Streak,
-  breakOf,
   dustAt,
   glintAt,
-  impactOf,
-  impactTickAt,
   puffAt,
-  shardPushOf,
-  rimToward,
   shardAt,
+  shardPushOf,
   sparkAt,
-  towardShip,
   wholeAt,
-} from "../view/art/fx/breaks";
+} from "../view/art/fx/breaks/motion";
+import { breakOf } from "../view/art/fx/breaks/shapes";
 import { MUZZLE_BEATS, energyOf, muzzleHalo } from "../view/art/fx/energy";
 import { BLAST_EMBERS, blastInks } from "../view/effects/flourishes/blast";
 import {

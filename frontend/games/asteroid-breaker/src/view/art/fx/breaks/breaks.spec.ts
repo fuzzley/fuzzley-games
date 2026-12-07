@@ -3,49 +3,53 @@ import {
   ROCK_KIND_IDS,
   type RockKindId,
   type RockSize,
-} from "../../../rules/catalog/rocks";
-import { ROCK_OUTLINES } from "../../../rules/rocks/rocks";
-import { ROCK_RADIUS } from "../../../rules/tuning";
-import { ART_PALETTE, ART_SCALE } from "../../../testing/art_frames";
-import { ROLES } from "../../../testing/roles";
-import { beltPalette } from "../../colors/palette";
-import { inLight } from "../../colors/rock_light";
-import { mixTone } from "../../colors/tones";
-import { BREAK_MS, HELD_MS } from "../../effects/flourishes/timing";
+} from "../../../../rules/catalog/rocks";
+import { ROCK_OUTLINES } from "../../../../rules/rocks/rocks";
+import { ROCK_RADIUS } from "../../../../rules/tuning";
+import { ART_PALETTE, ART_SCALE } from "../../../../testing/art_frames";
+import { ROLES } from "../../../../testing/roles";
+import { beltPalette } from "../../../colors/palette";
+import { inLight } from "../../../colors/rock_light";
+import { mixTone } from "../../../colors/tones";
+import { BREAK_MS, HELD_MS } from "../../../effects/flourishes/timing";
+import { litBy } from "../../rocks/light";
+import { FIRST_SEED, rockShape, sizesOf } from "../../rocks/rock_art";
+import { type RockShape, makeRock } from "../../rocks/rock_shape";
+import { reachAt, turnedBy } from "../../rocks/space";
+import { energyOf } from "../energy";
 import {
-  type Break,
-  type Broken,
-  GLINT_POINTS,
   HELD_REACH,
   IMPACT_POINTS,
-  type Placed,
-  type Round,
-  type Streak,
-  type Tick,
-  breakOf,
-  dustAt,
-  glintAt,
   impactFlashAt,
   impactOf,
   impactTickAt,
-  makeBreak,
   makeImpact,
-  puffAt,
-  shardPushOf,
   rimToward,
+  towardShip,
+} from "./impact";
+import {
+  type Broken,
+  GLINT_POINTS,
+  type Placed,
+  type Round,
+  type Streak,
+  dustAt,
+  glintAt,
+  puffAt,
   roundOf,
   shardAt,
+  shardPushOf,
   sparkAt,
-  sparkPoints,
   tickAt,
-  towardShip,
   wholeAt,
-} from "./breaks";
-import { energyOf } from "./energy";
-import { FIRST_SEED, rockShape, sizesOf } from "../rocks/rock_art";
-import { litBy } from "../rocks/light";
-import { type RockShape, makeRock } from "../rocks/rock_shape";
-import { reachAt, turnedBy } from "../rocks/space";
+} from "./motion";
+import {
+  type Break,
+  type Tick,
+  breakOf,
+  makeBreak,
+  sparkPoints,
+} from "./shapes";
 
 /** A dark palette, the spec's roles in a dark palette's inks. */
 const DARK = beltPalette(ROLES, "dark");

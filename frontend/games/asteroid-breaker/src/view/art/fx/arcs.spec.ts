@@ -19,7 +19,7 @@ import {
 import { PALETTES } from "../../../testing/roles";
 import { beltPalette } from "../../colors/palette";
 import { atlasFrames } from "../art";
-import { rimToward } from "./breaks";
+import { rimToward } from "./breaks/impact";
 import {
   ARC_CUT,
   ARC_FROM,

@@ -26,12 +26,9 @@ import { loggedOn, placeRock } from "../testing/field_picture";
 import { energyOf } from "../view/art/fx/energy";
 import { burrInk } from "../view/art/things/burrs";
 import { ADRIFT_FRAMES } from "../view/art/ship/pilot_art";
-import {
-  breakOf,
-  impactOf,
-  shardPushOf,
-  rimToward,
-} from "../view/art/fx/breaks";
+import { impactOf, rimToward } from "../view/art/fx/breaks/impact";
+import { shardPushOf } from "../view/art/fx/breaks/motion";
+import { breakOf } from "../view/art/fx/breaks/shapes";
 import { RESCUE_RING, SPRING } from "../view/effects/flourishes/rescue";
 import { RINGS, ringOf } from "../view/effects/flourishes/flourish";
 import {

@@ -1,6 +1,10 @@
 import type { Point } from "@fz/phaser/shapes";
 import type { GameObjects } from "phaser";
-import { type RoundShape, ROUND_SAG, roundOf } from "../../view/art/fx/breaks";
+import {
+  type RoundShape,
+  ROUND_SAG,
+  roundOf,
+} from "../../view/art/fx/breaks/motion";
 
 /** Returns the sides of a polygon of so many corners and a unit's radius, its first corner at the right, and how far inside its circle each falls. */
 function sidesOf(count: number): Pick<RoundShape, "sides" | "sag"> {

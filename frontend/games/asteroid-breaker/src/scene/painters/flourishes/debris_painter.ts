@@ -12,31 +12,35 @@ import {
 import { ROCK_RADIUS } from "../../../rules/tuning";
 import { FRAMES } from "../../../view/art/art";
 import {
-  type Break,
-  type Broken,
-  GLINT_POINTS,
   HELD_REACH,
   IMPACT_POINTS,
+  impactFlashAt,
+  impactOf,
+  impactTickAt,
+  rimToward,
+  towardShip,
+} from "../../../view/art/fx/breaks/impact";
+import {
+  type Broken,
+  GLINT_POINTS,
   type Placed,
   ROUND_SAG,
   type Round,
   type Streak,
-  type Tick,
-  breakOf,
   dustAt,
   glintAt,
-  impactFlashAt,
-  impactOf,
-  impactTickAt,
   puffAt,
-  shardPushOf,
-  rimToward,
   roundOf,
   shardAt,
+  shardPushOf,
   sparkAt,
-  towardShip,
   wholeAt,
-} from "../../../view/art/fx/breaks";
+} from "../../../view/art/fx/breaks/motion";
+import {
+  type Break,
+  type Tick,
+  breakOf,
+} from "../../../view/art/fx/breaks/shapes";
 import { type Energy, energyOf } from "../../../view/art/fx/energy";
 import type { BeltPalette } from "../../../view/colors/palette";
 import {

@@ -25,7 +25,7 @@ import {
   arcWidth,
   zapAlpha,
 } from "../../../view/art/fx/arcs";
-import { rimToward } from "../../../view/art/fx/breaks";
+import { rimToward } from "../../../view/art/fx/breaks/impact";
 import {
   type WrittenHalo,
   energyOf,

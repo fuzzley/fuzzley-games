@@ -33,7 +33,8 @@ import {
   rockKindOf,
   rockSizeOf,
 } from "../../field/frame";
-import { rimToward, sparkPoints } from "./breaks";
+import { rimToward } from "./breaks/impact";
+import { sparkPoints } from "./breaks/shapes";
 import {
   type Energy,
   type Halo,
