@@ -43,7 +43,7 @@ Only in the folders that draw.
   `sound` by type alone, and loads the scene with `import()` in its
   `SceneSource`, which keeps Phaser out of the first download.
 - **`phaserGameLayers()` holds both,** from `@fz/dev/eslint`
-  (`frontend/lib/dev/src/eslint.ts`). The Solitaire Collection's fences are
+  (`frontend/lib/dev/src/presets/eslint/game_layers.ts`). The Solitaire Collection's fences are
   its own.
 - **A folder that draws is named in `phaser({ files })`,** in its workspace's
   `eslint.config.js`, which turns `no-unnecessary-condition` off there.

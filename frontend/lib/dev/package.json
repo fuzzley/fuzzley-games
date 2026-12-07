@@ -6,7 +6,7 @@
   "license": "GPL-3.0-or-later",
   "type": "module",
   "exports": {
-    "./eslint": "./src/eslint.ts",
+    "./eslint": "./src/presets/eslint/index.ts",
     "./vitest": "./src/presets/vitest.ts",
     "./slow-tests": "./src/presets/slow_tests.ts",
     "./vite": "./src/presets/vite.ts",

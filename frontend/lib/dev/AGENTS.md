@@ -6,10 +6,10 @@ frontend's, in [frontend/AGENTS.md](../../AGENTS.md), and the repository's
 apply too. Paths are relative to `frontend/lib/dev/`.
 
 - **A rule or a fence added to a preset gets two cases in
-  `src/eslint.spec.ts`: code it catches, and code it lets by.** A block's
+  `src/presets/eslint/` specs: code it catches, and code it lets by.** A block's
   rules are data, so coverage reads full whatever they match, and a selector
   or a pattern that matches nothing passes every check.
-- **Before changing a rule's options in `src/eslint.ts`, search it and every
+- **Before changing a rule's options in `src/presets/eslint/`, search it and every
   workspace's `eslint.config.js` for the rule's name.** A block that sets
   the rule again, a later one here or a workspace's own, replaces the
   options and merges nothing, so what is added to the earlier list goes

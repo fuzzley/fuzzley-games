@@ -1,5 +1,5 @@
 import { defineConfig, globalIgnores } from "eslint/config";
-import { scripts, tests, typescript } from "./src/eslint.ts";
+import { scripts, tests, typescript } from "./src/presets/eslint/index.ts";
 
 /**
  * The import of `@fz/core` the library's modules may not make: the sound

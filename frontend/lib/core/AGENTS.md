@@ -7,7 +7,8 @@ apply too.
 
 - **`src/math.ts` and `src/sweep.ts` keep to arithmetic every engine rounds
   alike:** `+`, `-`, `*`, `/` and the functions of `Math` whose every digit
-  the standard fixes, which `EXACT_MATH` lists in `../dev/src/eslint.ts`.
+  the standard fixes, which `EXACT_MATH` lists in
+  `../dev/src/presets/eslint/exact_math.ts`.
   Never `**`, `Math.hypot()` or another. Brick Fuzz Pop's rules call both,
   and Rickashay's `src/math.ts`, and their replays must meet in one browser
   what they met in another. Lint holds those games' own files to this
