@@ -1,0 +1,92 @@
+<ng-content />
+@let shownCard = card();
+@switch (shownCard) {
+  @case ("ready") {
+    <!-- Faded out of the guide's way, and hidden, while the player aims. -->
+    <div class="card ready" [attr.aria-hidden]="readyAside()">
+      <p class="card-title">{{ levelTitle() }}</p>
+      @if (opening()) {
+        <app-stars [held]="game.starsHeld()" [mark]="game.mark()" />
+      }
+      @for (line of launchWords(); track line) {
+        <p>{{ line }}</p>
+      }
+      @for (kind of newKinds(); track kind.id) {
+        <div class="new-kind">
+          <!-- Its room kept, so the words stay put as the picture comes. -->
+          <span class="picture">
+            @if (kind.picture; as picture) {
+              <img [src]="picture" alt="" />
+            }
+          </span>
+          <!-- `&ngsp;` keeps the space a template drops between elements. -->
+          <p>
+            <strong>New: {{ kind.name }}.</strong>&ngsp;<span class="about">{{
+              kind.about
+            }}</span>
+          </p>
+        </div>
+      }
+    </div>
+  }
+  @case ("paused") {
+    <!-- Left out of a bug report's picture: Settings paused the run. -->
+    <div class="card" data-fz-capture="skip">
+      <p class="card-title">Paused</p>
+      <p>Score {{ score() }}</p>
+      <button
+        type="button"
+        class="fz-button"
+        fzKeepKeys
+        (click)="resumeRun.emit()"
+      >
+        Resume
+      </button>
+    </div>
+  }
+  @case ("cleared") {
+    <div class="card cleared" [class.short]="shortField()">
+      <p class="card-title">{{ clearedTitle() }}</p>
+      <app-stars
+        [held]="game.starsHeld()"
+        [mark]="game.mark()"
+        [won]="game.newStars()"
+        [bestStreak]="game.bestStreak()"
+        [across]="shortField()"
+      />
+      <dl class="tally">
+        @for (line of tallyLines(); track line.label) {
+          <div>
+            <dt>{{ line.label }}</dt>
+            <dd>{{ line.points }}</dd>
+          </div>
+        }
+      </dl>
+      <p>Score {{ score() }}</p>
+      <button
+        type="button"
+        class="fz-button"
+        fzKeepKeys
+        (click)="nextLevel.emit()"
+      >
+        Next level
+      </button>
+    </div>
+  }
+  @case ("ended") {
+    <div class="card">
+      <p class="card-title">{{ endCardTitle() }}</p>
+      <p>Score {{ score() }}</p>
+      <button
+        type="button"
+        class="fz-button"
+        fzKeepKeys
+        (click)="newGame.emit()"
+      >
+        New game
+      </button>
+    </div>
+  }
+  @case (null) {}
+  @default never;
+}

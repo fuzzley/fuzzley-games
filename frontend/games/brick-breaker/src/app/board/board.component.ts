@@ -11,12 +11,9 @@ import {
   untracked,
   viewChild,
 } from "@angular/core";
-import { formatPoints } from "@fz/core/format";
-import { helpEntries } from "@fz/game-ui/help_catalog";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import {
   CanvasCardsComponent,
-  KeepKeysDirective,
   PhaserCanvasComponent,
   type SceneSource,
   boardHostOptions,
@@ -32,10 +29,8 @@ import {
   roomInside,
 } from "@fz/phaser/layout";
 import { ThemeService } from "@fz/ui/theme";
-import { brickKind } from "../../rules/catalog/bricks";
 import { placeOf } from "../../rules/levels/levels";
 import { paddleTopOf } from "../../rules/paddle/paddle";
-import { endTitle } from "../../rules/run/describe";
 import {
   BALL_RADIUS,
   BRICKS_TOP,
@@ -62,11 +57,8 @@ import { BenchComponent } from "../panels/bench.component";
 import { InPlayComponent } from "../panels/in_play.component";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
-import { StarsComponent } from "../stars/stars.component";
+import { type BoardCard, BoardCardComponent } from "./board_card.component";
 import { fieldPalette } from "./field_palette";
-
-/** Names a card of the board's own laid over the field, or none. */
-type Card = "ready" | "paused" | "cleared" | "ended" | null;
 
 /**
  * How far below the field's middle the Ready card sits, in field units:
@@ -112,11 +104,10 @@ const FULL_CLEARED_CARD_FIELD_CSS_PX = 380;
   selector: "app-board",
   imports: [
     BenchComponent,
+    BoardCardComponent,
     CanvasCardsComponent,
     InPlayComponent,
-    KeepKeysDirective,
     PhaserCanvasComponent,
-    StarsComponent,
   ],
   host: {
     "[attr.data-field]": "fieldRect()",
@@ -317,7 +308,7 @@ export class BoardComponent {
   });
 
   /** The board's own card over the field, if any, and none while the canvas shows its own. */
-  protected readonly card = computed<Card>(() => {
+  protected readonly card = computed<BoardCard>(() => {
     if (canvasCardOf(this.canvas())) return null;
     switch (this.game.outcome()) {
       case "ready":
@@ -334,63 +325,6 @@ export class BoardComponent {
     }
   });
 
-  /** What the Ready card calls the level: its number and its name. */
-  protected readonly levelTitle = computed(() => {
-    const { number, data } = this.game.level();
-    return `Level ${String(number)}: ${data.name}`;
-  });
-
-  /**
-   * Whether the level opens, before its first serve, as the Ready card names
-   * its stars and the kinds of brick new in it; not at a serve after a lost
-   * ball, where the card would only stand taller over the field.
-   */
-  protected readonly opening = computed(() => this.game.outcome() === "ready");
-
-  /**
-   * The kinds of brick new in the level, the first by number to hold them,
-   * which the Ready card names as the level opens, before its first serve,
-   * each with its line and its picture once the scene has drawn it; it
-   * reads the pictures only where a kind is new.
-   */
-  protected readonly newKinds = computed(() => {
-    if (!this.opening()) return [];
-    const ids = this.game
-      .kindsHere()
-      .filter(({ isNew }) => isNew)
-      .map(({ id }) => id);
-    return ids.length === 0
-      ? []
-      : helpEntries(ids, brickKind, this.pictures()?.bricks);
-  });
-
-  /**
-   * What the Ready card says launches the ball, then aims it, a line each: a
-   * tap and a drag up on a touch screen, else Space or a click, and a hold.
-   */
-  protected readonly launchWords = computed(() =>
-    this.viewport.isTouchScreen()
-      ? ["Tap to launch.", "Drag up to aim."]
-      : ["Press Space or click to launch.", "Hold to aim."],
-  );
-
-  /**
-   * Whether the Ready card steps aside as the player aims, faded out of the
-   * guide's way and hidden from a screen reader, which hears the aim
-   * instead: "true", or null while it shows.
-   */
-  protected readonly readyAside = computed(() =>
-    this.game.aiming() ? "true" : null,
-  );
-
-  /** The run's score, as the cards write it. */
-  protected readonly score = computed(() => formatPoints(this.game.score()));
-
-  /** What the Cleared card calls the level. */
-  protected readonly clearedTitle = computed(
-    () => `Level ${String(this.game.level().number)} cleared!`,
-  );
-
   /**
    * Whether the field is too short for the Cleared card at its full size,
    * where it lies (`fieldAt`): the card sets smaller over it, its stars laid
@@ -402,23 +336,6 @@ export class BoardComponent {
       metrics !== null && metrics.css.height < FULL_CLEARED_CARD_FIELD_CSS_PX
     );
   });
-
-  /** How the level just cleared added up, a line for each part, for its card. */
-  protected readonly tallyLines = computed(() => {
-    const tally = this.game.tally();
-    if (!tally) return [];
-    return [
-      { label: "Bricks", points: formatPoints(tally.bricks) },
-      { label: "Streaks", points: formatPoints(tally.streaks) },
-      ...(tally.dares > 0
-        ? [{ label: "Double score", points: formatPoints(tally.dares) }]
-        : []),
-      { label: "Bonus", points: formatPoints(tally.bonus) },
-    ];
-  });
-
-  /** What the card over an ended run calls it. */
-  protected readonly endCardTitle = computed(() => endTitle(this.game.run()));
 
   /**
    * The field's colors, from the palette on the page, a new object when the
