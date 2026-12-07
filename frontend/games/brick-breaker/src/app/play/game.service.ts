@@ -12,47 +12,24 @@ import { RunLifecycle, speedQuestion } from "@fz/game-ui/run_lifecycle";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import type { ConfirmRequest } from "@fz/ui/confirm";
 import { fireBolts } from "../../rules/paddle/bolts";
-import { capsule } from "../../rules/catalog/capsules";
-import {
-  describeAim,
-  describeCaught,
-  describeCleared,
-  describeEnd,
-  describeFewLeft,
-  describeLevel,
-  describeLives,
-  describeOpened,
-  describePause,
-  describeResume,
-  describeStarsWon,
-  describeTakenUp,
-} from "../../rules/run/describe";
-import type { FieldEvent } from "../../rules/field/events";
 import {
   type Field,
   createField,
   launch as launchBalls,
   reshapeField,
-  serveAim,
 } from "../../rules/field/field";
-import { type LevelEntry, parseLevel } from "../../rules/levels/levels";
+import { parseLevel } from "../../rules/levels/levels";
 import {
   type Run,
   catchUp,
   createRun,
   gainedLifeByPoints,
-  isInProgress,
   levelSeed,
   pause,
   resume,
   startLevel,
 } from "../../rules/run/run";
-import {
-  type LevelTally,
-  multiplier,
-  pointsOf,
-  tallyOf,
-} from "../../rules/field/scoring";
+import { type LevelTally, pointsOf, tallyOf } from "../../rules/field/scoring";
 import {
   type SavedGame,
   type TakenUp,
@@ -73,20 +50,13 @@ import type { FieldFrame } from "../../view/field/frame";
 import { LevelPlay } from "../../view/level_play";
 import type { PlayerSteer } from "../../view/steering/steering";
 import { clearedDelayMs, resultDelayMs } from "../../view/effects/timing";
-import {
-  type EffectInPlay,
-  capsulesHere,
-  effectsInPlay,
-  firstLevels,
-  kindsHere,
-  nextLifeOf,
-  showsEffects,
-} from "../panels/panels";
 import { SettingsService } from "../settings/settings.service";
 import { ProgressService } from "../stats/progress.service";
 import { StarsService } from "../stats/stars.service";
 import { StatsService } from "../stats/stats.service";
 import { GAME_LEVELS } from "../tokens";
+import { GameAnnouncements } from "./game_announcements";
+import { HudProjection, levelEntry } from "./hud_projection";
 
 /** What is asked before a reported game is loaded over one in progress. */
 const LOAD_QUESTION: ConfirmRequest = {
@@ -106,18 +76,14 @@ const LOAD_QUESTION: ConfirmRequest = {
  * The run is a signal, which changes only when the field comes to
  * something the run takes: points, a life, a clearing. The field changes
  * 120 times a second, so no signal holds it; the scene reads it through
- * {@link frame}, and what the shell shows of it is copied into signals
- * that change only when it does, such as the streak a brick or the paddle
- * moves, and the effects in play as one starts, ends or ticks down a whole
- * second.
+ * {@link frame}, and {@link HudProjection} copies what the shell displays
+ * into signals only when it changes.
  */
 @Injectable({ providedIn: "root" })
 export class GameService extends RunLifecycle {
   private readonly viewport = inject(GameViewportService);
   private readonly numbers = new RunNumbers(inject(GAME_RANDOM));
   private readonly levels = inject(GAME_LEVELS);
-  /** The first level, by number, that holds each kind of brick. */
-  private readonly firsts = firstLevels(this.levels);
   private readonly settings = inject(SettingsService);
   private readonly stats = inject(StatsService);
   private readonly progress = inject(ProgressService);
@@ -126,18 +92,22 @@ export class GameService extends RunLifecycle {
   private readonly runState = signal<Run>(
     this.create(this.settings.settings().speed, 1),
   );
+  private readonly hud = new HudProjection({
+    run: this.runState,
+    levels: this.levels,
+    settings: this.settings.settings,
+    bestForSpeed: (speed) => this.stats.stats().speeds[speed].best,
+    starsHeldBy: (id) => this.stars.heldBy(id),
+  });
+  private readonly announcements = new GameAnnouncements((words) => {
+    this.announcer.say(words);
+  });
+
   /** The level in play: its field, stepped in place, and the beats its play waits out. */
   private levelPlay = new LevelPlay(this.fieldOf(this.runState()));
-  /** What a frame calls to be said, gathered as it is worked out, and said at its end. */
-  private readonly news: string[] = [];
   /** The height the board has room for, which the field takes whenever its ball waits to be served. */
   private heightAsked = FIELD_HEIGHT;
 
-  private readonly servingState = signal(true);
-  private readonly multiplierState = signal(1);
-  private readonly streakState = signal(0);
-  private readonly bestStreakState = signal(0);
-  private readonly effectsState = signal<readonly EffectInPlay[]>([]);
   private readonly clearedOpenState = signal(false);
   private readonly tallyState = signal<LevelTally | null>(null);
   private readonly newStarsState = signal<readonly StarId[]>([]);
@@ -145,62 +115,56 @@ export class GameService extends RunLifecycle {
   private readonly resultClosedState = signal(false);
   private readonly newBestState = signal(false);
   private readonly chimesState = signal(0);
-  private readonly fieldHeightState = signal(FIELD_HEIGHT);
   private readonly ballSpeedScaleState = signal(1);
-  private readonly aimingState = signal(false);
 
   /** The run on the board. */
   readonly run = this.runState.asReadonly();
-
-  /** The level in play, or the last one cleared. */
-  readonly level = computed(() => this.levelEntry(this.runState().level));
-
-  /** The level in play, or the last one cleared, laid out to play, for what the panels say of it. */
-  private readonly levelLaid = computed(() => parseLevel(this.level()));
-
-  /** The level after the one in play, or null after the last, for the bench to show coming. */
-  readonly levelAfter = computed(
-    () => this.levels[this.level().number] ?? null,
-  );
-
-  /** The kinds of brick the level holds, in How to play's order, each marked where the level is the first to hold it. */
-  readonly kindsHere = computed(() =>
-    kindsHere(this.levelLaid(), this.level().number, this.firsts),
-  );
-
-  /** The streak the level's third star asks for, its mark. */
-  readonly mark = computed(() => this.level().data.mark);
-
-  /** The stars the level in play, or the last one cleared, holds, in the order they are shown. */
-  readonly starsHeld = computed(() => this.stars.heldBy(this.level().data.id));
-
-  /** The capsules that can fall in the level at the run's speed, in How to play's order. */
-  readonly capsulesHere = computed(() =>
-    capsulesHere(this.levelLaid(), this.speed()),
-  );
-
-  /** The run's speed, which changes only as a new run begins. */
-  readonly speed = computed(() => this.runState().speed);
-
-  /** How fast the ball goes at Custom, as a percent of Normal's, while the run is at Custom; else null. */
-  readonly customPercent = computed(() =>
-    this.speed() === "custom" ? this.settings.settings().customPercent : null,
-  );
-
-  /** The run's points so far. */
-  readonly score = computed(() => this.runState().score);
-
-  /** The lives the run has left. */
-  readonly lives = computed(() => this.runState().lives);
-
-  /** The lives that wait for the one in play, or on the paddle, to be lost. */
-  readonly livesWaiting = computed(() => Math.max(0, this.lives() - 1));
-
-  /** The score the run's next life comes at, or null while it holds the most lives it may. */
-  readonly nextLifeAt = computed(() => nextLifeOf(this.runState()));
-
-  /** The best score at the run's speed, as of the last run that ended. */
-  readonly best = computed(() => this.stats.stats().speeds[this.speed()].best);
+  /** The level in play, or the last one cleared. @see HudProjection.level */
+  readonly level = this.hud.level;
+  /** The level after the one in play, or null after the last. @see HudProjection.levelAfter */
+  readonly levelAfter = this.hud.levelAfter;
+  /** The brick kinds in the level, marked where first introduced. @see HudProjection.kindsHere */
+  readonly kindsHere = this.hud.kindsHere;
+  /** The streak the level's third star asks for. @see HudProjection.mark */
+  readonly mark = this.hud.mark;
+  /** The stars held by the level in play. @see HudProjection.starsHeld */
+  readonly starsHeld = this.hud.starsHeld;
+  /** The capsules that can fall in the level at the run's speed. @see HudProjection.capsulesHere */
+  readonly capsulesHere = this.hud.capsulesHere;
+  /** The run's speed. @see HudProjection.speed */
+  readonly speed = this.hud.speed;
+  /** The Custom ball speed percentage while the run is at Custom, else null. @see HudProjection.customPercent */
+  readonly customPercent = this.hud.customPercent;
+  /** The run's points so far. @see HudProjection.score */
+  readonly score = this.hud.score;
+  /** The lives the run has left. @see HudProjection.lives */
+  readonly lives = this.hud.lives;
+  /** The lives waiting behind the one in play or on the paddle. @see HudProjection.livesWaiting */
+  readonly livesWaiting = this.hud.livesWaiting;
+  /** The score for the next extra life, or null when at the life cap. @see HudProjection.nextLifeAt */
+  readonly nextLifeAt = this.hud.nextLifeAt;
+  /** The best score at the run's speed. @see HudProjection.best */
+  readonly best = this.hud.best;
+  /** Where the run stands. @see HudProjection.outcome */
+  readonly outcome = this.hud.outcome;
+  /** Whether the run has ended, lost or won. @see HudProjection.ended */
+  readonly ended = this.hud.ended;
+  /** Whether a run is in progress, which a new game would lose. @see HudProjection.inProgress */
+  readonly inProgress = this.hud.inProgress;
+  /** Whether a ball waits on the paddle to be served. @see HudProjection.serving */
+  readonly serving = this.hud.serving;
+  /** Whether the serve's guide is showing. @see HudProjection.aiming */
+  readonly aiming = this.hud.aiming;
+  /** The active streak score multiplier. @see HudProjection.multiplier */
+  readonly multiplier = this.hud.multiplier;
+  /** The bricks broken since the paddle last met a ball or the last ball was lost. @see HudProjection.streak */
+  readonly streak = this.hud.streak;
+  /** The longest streak reached on the current level. @see HudProjection.bestStreak */
+  readonly bestStreak = this.hud.bestStreak;
+  /** The active timed or held effects shown in the field's tags. @see HudProjection.effectsInPlay */
+  readonly effectsInPlay = this.hud.effectsInPlay;
+  /** How tall the field in play is, in field units. @see HudProjection.fieldHeight */
+  readonly fieldHeight = this.hud.fieldHeight;
 
   /** Whether the run just ended set a new best score at its speed. */
   readonly newBest = this.newBestState.asReadonly();
@@ -212,23 +176,8 @@ export class GameService extends RunLifecycle {
    */
   readonly chimes = this.chimesState.asReadonly();
 
-  /** How tall the field in play is, in field units. */
-  readonly fieldHeight = this.fieldHeightState.asReadonly();
-
   /** How fast the balls go against the speed's own, as `setBallSpeedScale()` set it. */
   readonly ballSpeedScale = this.ballSpeedScaleState.asReadonly();
-
-  /** Where the run stands. */
-  readonly outcome = computed(() => this.runState().outcome);
-
-  /** Whether the run has ended, lost or won. */
-  readonly ended = computed(() => hasEnded(this.runState().outcome));
-
-  /** Whether a run is in progress, which a new game would lose: a level in play, paused or just cleared. */
-  readonly inProgress = computed(() => isInProgress(this.runState()));
-
-  /** Whether a ball waits on the paddle to be served, for the card that says how. */
-  readonly serving = this.servingState.asReadonly();
 
   /**
    * Whether a press may hold a waiting ball's serve to aim it, rather than
@@ -239,25 +188,6 @@ export class GameService extends RunLifecycle {
     const outcome = this.runState().outcome;
     return (outcome === "ready" || outcome === "playing") && this.drawn();
   });
-
-  /** Whether the serve's guide shows, as the player holds the serve to aim it, for the board. */
-  readonly aiming = this.aimingState.asReadonly();
-
-  /** How many times a hit now scores, by the streak, for the bar while it is more than one. */
-  readonly multiplier = this.multiplierState.asReadonly();
-
-  /** The bricks broken since the paddle last met a ball, or the last ball was lost. */
-  readonly streak = this.streakState.asReadonly();
-
-  /** The longest streak of the level's play so far, across its lives, which its third star asks to reach its mark. */
-  readonly bestStreak = this.bestStreakState.asReadonly();
-
-  /**
-   * The effects in play, in the order the field's tags show them, each
-   * with its share and whole seconds left, written as one starts, ends or
-   * ticks down a whole second, so nothing that shows them moves between.
-   */
-  readonly effectsInPlay = this.effectsState.asReadonly();
 
   /** Whether the card over a cleared level is showing, which opens once its last shards have flown. */
   readonly clearedOpen = this.clearedOpenState.asReadonly();
@@ -312,10 +242,10 @@ export class GameService extends RunLifecycle {
         break;
     }
     if (outcome !== "ready" && outcome !== "playing") {
-      this.aimingState.set(false);
+      this.hud.setAiming(false);
     }
     this.fitField();
-    this.sayNews();
+    this.announcements.flush();
   }
 
   /**
@@ -352,11 +282,11 @@ export class GameService extends RunLifecycle {
       if (outcome === "ready") {
         this.stats.recordStart(this.runState().speed);
         this.runState.update(startLevel);
-        this.announcer.say(describeLevel(this.level(), field.needed));
+        this.announcements.sayLevel(this.level(), field.needed);
       }
       launchBalls(field);
       fireBolts(field);
-      this.servingState.set(field.state === "serve");
+      this.hud.setServing(field.state === "serve");
     }
   }
 
@@ -366,7 +296,7 @@ export class GameService extends RunLifecycle {
     const after = pause(before);
     if (after === before) return;
     this.runState.set(after);
-    this.announcer.say(describePause(after));
+    this.announcements.sayPause(after);
   }
 
   /** Goes on with a paused level, once the board is drawn, and says so. */
@@ -376,7 +306,7 @@ export class GameService extends RunLifecycle {
     const after = resume(before);
     if (after === before) return;
     this.runState.set(after);
-    this.announcer.say(describeResume());
+    this.announcements.sayResume();
   }
 
   /**
@@ -403,9 +333,7 @@ export class GameService extends RunLifecycle {
     const after = startLevel(before);
     this.showField(after);
     this.runState.set(after);
-    this.announcer.say(
-      describeLevel(this.level(), this.levelPlay.field.needed),
-    );
+    this.announcements.sayLevel(this.level(), this.levelPlay.field.needed);
   }
 
   /**
@@ -468,8 +396,8 @@ export class GameService extends RunLifecycle {
     this.numbers.takeUp(run.id);
     this.begin(run);
     takeUpField(this.levelPlay.field, field, run);
-    this.bestStreakState.set(this.levelPlay.field.bestStreak);
-    this.announcer.say(describeTakenUp(run, this.level()));
+    this.hud.setBestStreak(this.levelPlay.field.bestStreak);
+    this.announcements.sayTakenUp(run, this.level());
   }
 
   /**
@@ -497,10 +425,7 @@ export class GameService extends RunLifecycle {
       this.setCustomPercent(moment.customPercent);
     }
     this.fitField();
-    this.servingState.set(field.state === "serve");
-    this.multiplierState.set(multiplier(field.streak));
-    this.streakState.set(field.streak);
-    this.followEffects(field);
+    this.hud.syncField(field);
     return true;
   }
 
@@ -546,56 +471,22 @@ export class GameService extends RunLifecycle {
   private playOn(deltaMs: number, steer: Readonly<PlayerSteer>): void {
     const field = this.levelPlay.field;
     const needed = field.needed;
-    this.levelPlay.advance(deltaMs, steer, this.hear);
-    this.followAim(steer.turnEnded);
-    const fewLeft = describeFewLeft(needed, field.needed);
-    if (fewLeft !== null) this.news.push(fewLeft);
+    this.levelPlay.advance(deltaMs, steer, this.announcements.hear);
+    const showsGuide = this.levelPlay.frame().guide !== null;
+    this.announcements.noteAim({
+      shows: showsGuide,
+      turnEnded: steer.turnEnded,
+      alreadyShown: this.hud.aiming(),
+      field,
+    });
+    this.hud.setAiming(showsGuide);
+    this.announcements.noteFewLeft(needed, field.needed);
     this.takeIn(catchUp(this.runState(), field));
     if (this.runState().outcome === "playing") {
       this.levelPlay.serveAfterLoss(deltaMs);
     }
-    this.servingState.set(field.state === "serve");
-    this.multiplierState.set(multiplier(field.streak));
-    this.streakState.set(field.streak);
-    this.bestStreakState.set(field.bestStreak);
-    this.followEffects(field);
+    this.hud.syncField(field);
   }
-
-  /**
-   * Notes whether the serve's guide shows, and says the aim as it starts to,
-   * and again as the keys end a turn of it.
-   */
-  private followAim(turnEnded: boolean): void {
-    const shows = this.levelPlay.frame().guide !== null;
-    const shown = this.aimingState();
-    if (shows && (turnEnded || !shown)) {
-      const aim = serveAim(this.levelPlay.field);
-      this.news.push(describeAim(aim, shown ? "turned" : "shown"));
-    }
-    this.aimingState.set(shows);
-  }
-
-  /** Copies the effects in play on a field, if they are no longer those shown. */
-  private followEffects(field: Field): void {
-    if (!showsEffects(this.effectsState(), field)) {
-      this.effectsState.set(effectsInPlay(field));
-    }
-  }
-
-  /**
-   * Hears an event of the field: the gates opened are said, and a capsule
-   * caught by its name, but an extra life, which `describeLives()` says as
-   * the run takes it. Made once, so hearing makes nothing.
-   */
-  private readonly hear = (event: Readonly<FieldEvent>): void => {
-    if (event.kind === "opened") {
-      this.news.push(describeOpened());
-      return;
-    }
-    if (event.kind !== "caught" || event.capsule === null) return;
-    if (capsule(event.capsule).effect.kind === "life") return;
-    this.news.push(describeCaught(event.capsule));
-  };
 
   /**
    * Takes the run the field brought it to, keeps the records, and gathers
@@ -612,19 +503,18 @@ export class GameService extends RunLifecycle {
       return;
     }
     if (gainedLifeByPoints(before, after)) this.chime();
-    const lives = describeLives(before, after);
-    if (lives !== null) this.news.push(lives);
+    this.announcements.noteLives(before, after);
     if (after.outcome === "cleared") {
       this.levelPlay.startCardWait();
       const tally = tallyOf(this.levelPlay.field);
       this.tallyState.set(tally);
       this.keepCleared(after, tally);
-      this.news.push(describeCleared(after));
-      this.sayStarsWon();
+      this.announcements.noteCleared(after);
+      this.announcements.noteStarsWon(this.newStarsState());
     } else if (after.outcome === "won") {
       this.keepCleared(after, tallyOf(this.levelPlay.field));
       this.end(after);
-      this.sayStarsWon();
+      this.announcements.noteStarsWon(this.newStarsState());
     }
   }
 
@@ -641,18 +531,12 @@ export class GameService extends RunLifecycle {
     );
   }
 
-  /** Says the stars a level's clearing won that it didn't hold before, if any. */
-  private sayStarsWon(): void {
-    const words = describeStarsWon(this.newStarsState());
-    if (words !== null) this.news.push(words);
-  }
-
   /** Keeps an ended run's score and reach, and says how it ended. */
   private end(run: Run): void {
     this.levelPlay.startCardWait();
     const newBest = this.stats.recordEnd(run);
     this.newBestState.set(newBest);
-    this.news.push(describeEnd(run, newBest));
+    this.announcements.noteEnd(run, newBest);
   }
 
   /** Calls for the chime, which the scene plays. */
@@ -675,13 +559,6 @@ export class GameService extends RunLifecycle {
     return true;
   }
 
-  /** Says what the frame gathered, all at once. */
-  private sayNews(): void {
-    if (this.news.length === 0) return;
-    this.announcer.say(this.news.join(" "));
-    this.news.length = 0;
-  }
-
   /** Returns a new run at a speed, waiting at a level for its first serve. */
   private create(speed: Speed, level: number): Run {
     return createRun({
@@ -697,19 +574,12 @@ export class GameService extends RunLifecycle {
    * paddle, at the Custom speed the settings keep.
    */
   private fieldOf(run: Run): Field {
-    const field = createField(parseLevel(this.levelEntry(run.level)), {
+    const field = createField(parseLevel(levelEntry(this.levels, run.level)), {
       speed: run.speed,
       seed: levelSeed(run),
     });
     field.customPercent = this.settings.settings().customPercent;
     return field;
-  }
-
-  /** Returns a level of the game by its number, from 1. */
-  private levelEntry(level: number): LevelEntry {
-    const entry = this.levels[level - 1];
-    if (!entry) throw new Error(`No level ${String(level)}.`);
-    return entry;
   }
 
   /** Puts a new run on the board, at its first level, laid out before the run is. */
@@ -729,11 +599,7 @@ export class GameService extends RunLifecycle {
     this.levelPlay = new LevelPlay(this.fieldOf(run));
     this.levelPlay.field.ballSpeedScale = this.ballSpeedScaleState();
     this.fitField();
-    this.servingState.set(true);
-    this.multiplierState.set(1);
-    this.streakState.set(0);
-    this.bestStreakState.set(0);
-    this.followEffects(this.levelPlay.field);
+    this.hud.syncField(this.levelPlay.field);
     this.clearedOpenState.set(false);
   }
 
@@ -741,6 +607,6 @@ export class GameService extends RunLifecycle {
   private fitField(): void {
     const field = this.levelPlay.field;
     reshapeField(field, this.heightAsked);
-    this.fieldHeightState.set(field.height);
+    this.hud.setFieldHeight(field.height);
   }
 }
