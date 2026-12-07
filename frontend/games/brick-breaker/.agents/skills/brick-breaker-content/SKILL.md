@@ -214,7 +214,9 @@ What drags an endgame, or holds the ball away from the paddle:
   portal reads its pair and a slider its heading from the `BrickLook`, and
   a cage reads the friend the field frees next from the `CellField` its
   `frameOf()` is handed.
-- **Its colors.** A color of its own goes in `bricksPalette()`'s `bricks`
+- **Its colors.** Its entry joins `BRICK_COLOR`
+  (`src/view/colors/brick_colors.ts`), which the compiler asks for. A color
+  of its own goes in `bricksPalette()`'s `bricks`
   (`src/view/colors/palette.ts`), its kind joining `UntintedKind`, and the
   contrast spec holds it with no line added. An ink its marks take beside
   the marks' own color goes in `kindInks`, and joins the contrast spec by

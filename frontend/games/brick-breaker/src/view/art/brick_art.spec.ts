@@ -45,6 +45,7 @@ import {
   fieldFrom,
   throwBall,
 } from "../../testing/field_picture";
+import { brickColor } from "../colors/brick_colors";
 import { atlasFrames } from "./art";
 import {
   BRICK_ART,
@@ -52,7 +53,6 @@ import {
   type CellField,
   PICTURED_FIELD,
   REGROW_RING_STEPS,
-  brickColor,
   brickFrame,
   cellFrame,
   regrowShare,
@@ -1330,61 +1330,5 @@ describe("a slider's frames", () => {
     const look: BrickLook = { ...lookOf("slider"), heading: 0 };
 
     expect(() => brickFrame(look)).toThrow("No slider heads 0");
-  });
-});
-
-describe("brickColor", () => {
-  it.each([
-    ["plain", ART_PALETTE.tints[2]],
-    ["tough", ART_PALETTE.toughTints[2]],
-    ["steel", ART_PALETTE.bricks.steel],
-    ["blast", ART_PALETTE.bricks.blast],
-    ["gift", ART_PALETTE.bricks.gift],
-    ["regrow", ART_PALETTE.bricks.regrow],
-    ["cage", ART_PALETTE.bricks.cage],
-    ["plated", ART_PALETTE.toughTints[2]],
-    ["key", ART_PALETTE.bricks.key],
-    ["gate", ART_PALETTE.bricks.gate],
-    ["bumper", ART_PALETTE.bricks.bumper],
-  ] as const)("draws a %s brick in its body's color", (kind, color) => {
-    const look: BrickLook = { ...lookOf(kind, 2), whole: 2, hits: 1 };
-
-    expect(brickColor(look, ART_PALETTE)).toBe(color);
-  });
-
-  it.each([
-    [false, ART_PALETTE.ghostTints.hidden[2]],
-    [true, ART_PALETTE.ghostTints.shown[2]],
-  ] as const)(
-    "draws a ghost brick, shown %s, in its tint as it stands",
-    (shown, color) => {
-      const look: BrickLook = { ...lookOf("ghost", 2), hits: 1, shown };
-
-      expect(brickColor(look, ART_PALETTE)).toBe(color);
-    },
-  );
-
-  it.each([0, 1])("draws a portal of pair %i in its ring's ink", (pair) => {
-    const look: BrickLook = { ...lookOf("portal", 2), pair };
-
-    expect(brickColor(look, ART_PALETTE)).toBe(ART_PALETTE.portals[pair]?.ring);
-  });
-
-  it("throws for a portal of a pair no level can lay", () => {
-    const look: BrickLook = { ...lookOf("portal"), pair: 2 };
-
-    expect(() => brickColor(look, ART_PALETTE)).toThrow("No portal pair 2");
-  });
-
-  it.each([1, -1])("draws a slider heading %i in its tint", (heading) => {
-    const look: BrickLook = { ...lookOf("slider", 2), heading };
-
-    expect(brickColor(look, ART_PALETTE)).toBe(ART_PALETTE.tints[2]);
-  });
-
-  it("throws for a tint no level can name", () => {
-    const look: BrickLook = lookOf("plain", TINTS);
-
-    expect(() => brickColor(look, ART_PALETTE)).toThrow("No tint");
   });
 });

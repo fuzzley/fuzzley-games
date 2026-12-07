@@ -1,22 +1,11 @@
 import { HeldKeys } from "@fz/core/keys";
 import { clamp } from "@fz/core/math";
-import { isOneOf } from "@fz/core/records";
 import type { Steer } from "../../rules/paddle/paddle";
 import { AIM_MOST, KEY_RAMP_MS } from "../../rules/tuning";
 import { type FieldMetrics, toFieldX } from "../field/field_metrics";
 import type { FieldView } from "../field/frame";
 import { type HeldKey, commandOfKey, heldKeyOf } from "./controls";
-
-/** Every way a finger may steer the paddle: by dragging it from anywhere, or by the paddle following it. */
-export const TOUCH_STEERINGS = ["drag", "follow"] as const;
-
-/** Says how a finger steers the paddle. */
-export type TouchSteering = (typeof TOUCH_STEERINGS)[number];
-
-/** Returns whether a value is a way a finger may steer the paddle. */
-export function isTouchSteering(value: unknown): value is TouchSteering {
-  return isOneOf(value, TOUCH_STEERINGS);
-}
+import type { TouchSteering } from "./touch_steering";
 
 /**
  * How long a press of a finger may last to be a tap, in milliseconds,

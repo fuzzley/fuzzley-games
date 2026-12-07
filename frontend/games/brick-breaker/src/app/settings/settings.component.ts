@@ -14,7 +14,7 @@ import {
 import {
   TOUCH_STEERINGS,
   type TouchSteering,
-} from "../../view/steering/steering";
+} from "../../view/steering/touch_steering";
 import { GameService } from "../play/game.service";
 import { SPEED_CHOICES } from "./choices";
 import {

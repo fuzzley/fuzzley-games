@@ -74,6 +74,7 @@ import { TINTS } from "../../rules/levels/level";
 import { nextFriendInk } from "../../rules/paddle/balls";
 import { stepsIn } from "../../rules/stepper";
 import { BRICK_HEIGHT, BRICK_WIDTH, FRIEND_INKS } from "../../rules/tuning";
+import { portalInks } from "../colors/brick_colors";
 import {
   type BricksPalette,
   type PortalPairInks,
@@ -102,8 +103,6 @@ export const PICTURED_FIELD: CellField = { steps: 0, friendsFreed: 0 };
 export interface BrickArt {
   /** Returns the name of the frame a brick of the kind shows, as it and the field beside it stand. */
   readonly frameOf: (brick: BrickLook, field: CellField) => string;
-  /** Returns the color a brick of the kind is drawn in, which its shards take. */
-  readonly colorOf: (brick: BrickLook, palette: BricksPalette) => number;
   /** Returns every frame a brick of the kind may show. */
   readonly frames: (
     palette: BricksPalette,
@@ -916,13 +915,6 @@ function sliderMarks(
   });
 }
 
-/** Returns a pair of portals' inks, which the palette holds for every pair a level can lay; it throws for any other. */
-function portalInks(palette: BricksPalette, pair: number): PortalPairInks {
-  const inks = palette.portals[pair];
-  if (inks === undefined) throw new Error(`No portal pair ${String(pair)}.`);
-  return inks;
-}
-
 /**
  * Returns a portal, round, on no slab, as `portalMark()` draws it: its
  * middle in the marks' color, its arms spiralling out of it and a ring round
@@ -1252,7 +1244,6 @@ type Marks = (
 function oneLookArt(kind: UntintedKind, draw: Marks): BrickArt {
   return {
     frameOf: () => kind,
-    colorOf: (_, palette) => palette.bricks[kind],
     frames: (palette, scale) => [
       drawBrick(kind, scale, (cell) => draw(cell, palette, scale)),
     ],
@@ -1274,7 +1265,6 @@ const REGROW_ART = untintedArt("regrow", regrowMarks);
 export const BRICK_ART = {
   plain: {
     frameOf: (brick) => nameAt(PLAIN_FRAMES, brick.tint),
-    colorOf: (brick, palette) => tintAt(palette.tints, brick.tint),
     frames: (palette, scale) =>
       palette.tints.map((tint, i) =>
         drawBrick(nameAt(PLAIN_FRAMES, i), scale, (cell) => slab(cell, tint)),
@@ -1282,7 +1272,6 @@ export const BRICK_ART = {
   },
   tough: {
     frameOf: (brick) => wornFrame(TOUGH, brick),
-    colorOf: (brick, palette) => tintAt(palette.toughTints, brick.tint),
     frames: (palette, scale) => wornFrames(TOUGH, palette, scale, toughMarks),
   },
   steel: untintedArt("steel", steelMarks),
@@ -1291,11 +1280,6 @@ export const BRICK_ART = {
   ghost: {
     frameOf: (brick) =>
       nameAt(brick.shown ? SHOWN_GHOST_FRAMES : GHOST_FRAMES, brick.tint),
-    colorOf: (brick, palette) =>
-      tintAt(
-        brick.shown ? palette.ghostTints.shown : palette.ghostTints.hidden,
-        brick.tint,
-      ),
     frames: (palette, scale) => [
       ...palette.ghostTints.hidden.map((tint, i) =>
         drawBrick(nameAt(GHOST_FRAMES, i), scale, (cell) =>
@@ -1322,7 +1306,6 @@ export const BRICK_ART = {
         CAGE_FRAMES[brick.hits < brick.whole ? "hit" : "whole"],
         nextFriendInk(field.friendsFreed),
       ),
-    colorOf: (_, palette) => palette.bricks.cage,
     frames: (palette, scale) =>
       (["whole", "hit"] as const).flatMap((look) =>
         palette.friendInks.map((friend, ink) =>
@@ -1335,7 +1318,6 @@ export const BRICK_ART = {
   },
   plated: {
     frameOf: (brick) => wornFrame(PLATED, brick),
-    colorOf: (brick, palette) => tintAt(palette.toughTints, brick.tint),
     frames: (palette, scale) => wornFrames(PLATED, palette, scale, platedMarks),
   },
   key: untintedArt("key", keyMarks),
@@ -1343,7 +1325,6 @@ export const BRICK_ART = {
   bumper: oneLookArt("bumper", bumperMarks),
   portal: {
     frameOf: (brick) => nameAt(PORTAL_FRAMES, brick.pair),
-    colorOf: (brick, palette) => portalInks(palette, brick.pair).ring,
     frames: (palette, scale) =>
       PORTAL_BADGES.map((badge, pair) =>
         drawBrick(nameAt(PORTAL_FRAMES, pair), scale, (cell) =>
@@ -1353,7 +1334,6 @@ export const BRICK_ART = {
   },
   slider: {
     frameOf: (brick) => nameAt(SLIDER_FRAMES[wayOf(brick.heading)], brick.tint),
-    colorOf: (brick, palette) => tintAt(palette.tints, brick.tint),
     frames: (palette, scale) =>
       keysOf(SLIDER_WAYS).flatMap((way) =>
         palette.tints.map((tint, i) =>
@@ -1382,11 +1362,6 @@ export function brickFrame(
   field: CellField = PICTURED_FIELD,
 ): string {
   return BRICK_ART[brick.kind].frameOf(brick, field);
-}
-
-/** Returns the color a brick is drawn in, which its shards take. */
-export function brickColor(brick: BrickLook, palette: BricksPalette): number {
-  return BRICK_ART[brick.kind].colorOf(brick, palette);
 }
 
 /**

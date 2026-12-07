@@ -19,8 +19,6 @@ import {
   Steering,
   TAP_CSS_PX,
   TAP_MS,
-  TOUCH_STEERINGS,
-  isTouchSteering,
   waitingAim,
 } from "./steering";
 
@@ -1263,15 +1261,5 @@ describe("Steering", () => {
     const steering = new Steering(metricsAt());
 
     expect(frame(steering)).toBe(frame(steering));
-  });
-});
-
-describe("isTouchSteering", () => {
-  it.each(TOUCH_STEERINGS)("knows %s", (steering) => {
-    expect(isTouchSteering(steering)).toBe(true);
-  });
-
-  it.each(["swipe", "", 1, null])("refuses %j", (value) => {
-    expect(isTouchSteering(value)).toBe(false);
   });
 });

@@ -14,7 +14,7 @@ import {
   MAX_LIVES,
   ROWS,
 } from "../../rules/tuning";
-import { brickColor } from "../../view/art/brick_art";
+import { brickColor } from "../../view/colors/brick_colors";
 import type { BricksPalette } from "../../view/colors/palette";
 import { StarsComponent } from "../stars/stars.component";
 import { kindsIn, placeInSet } from "./panels";

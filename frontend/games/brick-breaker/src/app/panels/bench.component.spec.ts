@@ -12,7 +12,7 @@ import { MAX_LIVES } from "../../rules/tuning";
 import { ART_PALETTE } from "../../testing/art_frames";
 import { partHeaded, starsHeard } from "../../testing/heard";
 import { SPEC_LEVEL, SPEC_LEVELS } from "../../testing/play";
-import { brickColor } from "../../view/art/brick_art";
+import { brickColor } from "../../view/colors/brick_colors";
 import { BenchComponent } from "./bench.component";
 
 /**

@@ -19,7 +19,7 @@ import { type GameObjects, Input, Scene } from "phaser";
 import { cellMiddleX, cellMiddleY } from "../rules/grid";
 import type { Place } from "../rules/levels/levels";
 import { PICTURE_FRAMES, type Pictures, ballFrame } from "../view/art/art";
-import { brickColor } from "../view/art/brick_art";
+import { brickColor } from "../view/colors/brick_colors";
 import type { BricksPalette } from "../view/colors/palette";
 import {
   CHIME,
@@ -42,9 +42,9 @@ import {
   MOST_FINGERS,
   type PlayerSteer,
   Steering,
-  type TouchSteering,
   waitingAim,
 } from "../view/steering/steering";
+import type { TouchSteering } from "../view/steering/touch_steering";
 import { ATLAS, bakeBricksAtlas } from "./atlas";
 import { BallPainter } from "./painters/ball_painter";
 import { BoltPainter } from "./painters/bolt_painter";

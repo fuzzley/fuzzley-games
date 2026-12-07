@@ -5,7 +5,7 @@ import { type Speed, isCustomPercent, isSpeed } from "../../rules/speed";
 import {
   type TouchSteering,
   isTouchSteering,
-} from "../../view/steering/steering";
+} from "../../view/steering/touch_steering";
 
 /** Where the settings are kept. Renaming it loses every player's. */
 export const SETTINGS_KEY = "brick-breaker-settings";

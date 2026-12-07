@@ -64,7 +64,8 @@ import {
   capsuleFrame,
   tagFrame,
 } from "../view/art/art";
-import { brickColor, brickFrame, regrowingFrame } from "../view/art/brick_art";
+import { brickFrame, regrowingFrame } from "../view/art/brick_art";
+import { brickColor } from "../view/colors/brick_colors";
 import { PADDLE_FRAMES, hookCount, paddleShape } from "../view/art/paddle_art";
 import type { FieldCommand } from "../view/steering/controls";
 import {
@@ -97,8 +98,8 @@ import {
   GUIDE_DELAY_MS,
   MOST_FINGERS,
   type PlayerSteer,
-  type TouchSteering,
 } from "../view/steering/steering";
+import type { TouchSteering } from "../view/steering/touch_steering";
 import { TAG_SPACING, firstTagX, tagY } from "../view/field/tags";
 import {
   DROP_IN_MS,
