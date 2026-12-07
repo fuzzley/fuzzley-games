@@ -8,6 +8,7 @@ import {
   stroke,
   turned,
 } from "../shapes";
+import { billionths, pointInBillionths } from "../testing/pure";
 import {
   combedStrands,
   sparkCommands,
@@ -16,22 +17,12 @@ import {
 } from "./combing";
 import { FUZZBALL_STRANDS, type Strand } from "./fuzzball";
 
-/** Returns a number to a billionth, so two worked out alike but for a rounding are equal. */
-function billionths(value: number): number {
-  return Math.round(value * 1e9) / 1e9 + 0;
-}
-
-/** Returns a point to a billionth. */
-function inBillionths({ x, y }: Point): Point {
-  return { x: billionths(x), y: billionths(y) };
-}
-
 /** Returns a strand's points to a billionth. */
 function strandInBillionths({ from, control, to }: Strand): Strand {
   return {
-    from: inBillionths(from),
-    control: inBillionths(control),
-    to: inBillionths(to),
+    from: pointInBillionths(from),
+    control: pointInBillionths(control),
+    to: pointInBillionths(to),
   };
 }
 
@@ -147,11 +138,13 @@ describe("combedStrands", () => {
     const combed = combedStrands(0.25);
 
     expect(
-      STRANDS.map(({ strand }, i) => inBillionths(wayOf(combed[i] ?? strand))),
+      STRANDS.map(({ strand }, i) =>
+        pointInBillionths(wayOf(combed[i] ?? strand)),
+      ),
     ).toEqual(
       STRANDS.map(({ strand, out }) => {
         const own = wayOf(strand);
-        return inBillionths(
+        return pointInBillionths(
           unit({
             x: 0.75 * own.x + 0.25 * out.x,
             y: 0.75 * own.y + 0.25 * out.y,
@@ -176,8 +169,10 @@ describe("combedStrands", () => {
     const combed = combedStrands(1);
 
     expect(
-      STRANDS.map(({ strand }, i) => inBillionths(wayOf(combed[i] ?? strand))),
-    ).toEqual(STRANDS.map(({ out }) => inBillionths(out)));
+      STRANDS.map(({ strand }, i) =>
+        pointInBillionths(wayOf(combed[i] ?? strand)),
+      ),
+    ).toEqual(STRANDS.map(({ out }) => pointInBillionths(out)));
   });
 
   it("sweeps the combed fur the other way from a lean, as `sweptFur()` does", () => {
@@ -244,7 +239,9 @@ describe("sparkCommands", () => {
       ].map(
         (point) =>
           point &&
-          inBillionths(turned({ x: point.x / by, y: point.y / by }, -turn)),
+          pointInBillionths(
+            turned({ x: point.x / by, y: point.y / by }, -turn),
+          ),
       ),
     );
 
@@ -255,7 +252,7 @@ describe("sparkCommands", () => {
           { x: from + 1.7, y: -1.5 },
           { x: from + 1.5, y: 1.1 },
           { x: from + 3.6, y: 0 },
-        ].map(inBillionths),
+        ].map(pointInBillionths),
       ),
     );
   });

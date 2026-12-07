@@ -24,7 +24,8 @@ fixtures.
   returns what the canvas hands Angular's `ErrorHandler`, kept rather than
   printed, for the spec to assert on.
 - **A board that watches its size is specced inside a describe that calls
-  `watchResizes()`,** since jsdom has no `ResizeObserver`.
+  `watchResizes()`,** re-exported here with `FakeResizeObserver` from
+  `@fz/ui/testing` since jsdom has no `ResizeObserver`.
   `resize(element, width, height)` lays the board out at a size in CSS px
   and tells it, with the device pixels the browser counted where the spec
   gives them as a fourth argument. A change of zoom reaches the board through
@@ -110,8 +111,10 @@ fixtures.
   scene's own time moves only with `advance()`, and a clock faked after
   the start is given back between steps.
 - **A spec in Node, of a game's view, takes `@fz/phaser/testing/pure`,**
-  which loads no Phaser: `viewport()` makes a canvas's `Viewport`, and
-  `frameNamed()` and `drawnIn()` read the frames of a game's atlas.
+  which loads no Phaser: `viewport()` makes a canvas's `Viewport`,
+  `frameNamed()` and `drawnIn()` read the frames of a game's atlas, and
+  `billionths()`, `pointInBillionths()` and `distanceToSegment()` round
+  floating-point coordinates and measure distance to a line segment.
 - **In `@fz/phaser` itself, code that takes a game,** such as the host and
   the scaler, is checked on a real one, which its specs start with
   `src/testing/start_game.ts`. The harness's own specs

@@ -1,9 +1,5 @@
 import type { DevicePixelSize } from "../layout";
-import {
-  FakeResizeObserver,
-  resize,
-  watchResizes,
-} from "../testing/fake_resize_observer";
+import { FakeResizeObserver, resize, watchResizes } from "../testing";
 import { watchDevicePixels } from "./device_pixels";
 
 /** Stands in for a browser that can't count the device pixel box, such as Safari. */

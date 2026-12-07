@@ -16,11 +16,8 @@ export {
   type FakeShownScene,
   provideFakePhaserCanvas,
 } from "./fake_canvas";
-export {
-  FakeResizeObserver,
-  resize,
-  watchResizes,
-} from "./fake_resize_observer";
+export { FakeResizeObserver, watchResizes } from "@fz/ui/testing";
+export { resize } from "./resize";
 export {
   type GraphicsCommand,
   type Stroke,

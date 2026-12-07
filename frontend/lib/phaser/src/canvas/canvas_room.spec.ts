@@ -2,11 +2,7 @@ import { Component } from "@angular/core";
 import { render } from "@testing-library/angular";
 import { NO_INSETS } from "../insets";
 import type { Viewport } from "../layout";
-import {
-  FakeResizeObserver,
-  resize,
-  watchResizes,
-} from "../testing/fake_resize_observer";
+import { FakeResizeObserver, resize, watchResizes } from "../testing";
 import { canvasRoom } from "./canvas_room";
 
 /** Stands in for a board, which measures the canvas its element makes. */

@@ -7,6 +7,7 @@ import {
   polygon,
   roundRect,
 } from "../shapes";
+import { billionths, pointInBillionths } from "../testing/pure";
 import {
   BRICK_SLAB,
   type SlabShares,
@@ -34,11 +35,6 @@ const ROUND_AND_CUT: SlabShares = { ...TILE_SLAB, corner: 0.2, cut: 0.15 };
 
 const INK = 0x3366cc;
 
-/** Returns a number to a billionth, so two worked out alike but for a rounding are equal. */
-function billionths(n: number): number {
-  return Number(n.toFixed(9)) + 0;
-}
-
 /** Returns an area to a billionth of a pixel. */
 function inBillionths({ x, y, width, height }: Area): Area {
   return {
@@ -51,7 +47,7 @@ function inBillionths({ x, y, width, height }: Area): Area {
 
 /** Returns points to a billionth of a pixel. */
 function pointsInBillionths(points: readonly Point[]): readonly Point[] {
-  return points.map(({ x, y }) => ({ x: billionths(x), y: billionths(y) }));
+  return points.map(pointInBillionths);
 }
 
 /** Returns the points of a rectangle from one corner to another with each corner cut at 45°, a cut's length along each side, clockwise from the top of its left side. */

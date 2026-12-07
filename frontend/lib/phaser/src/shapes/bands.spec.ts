@@ -1,12 +1,10 @@
+import { pointInBillionths } from "../testing/pure";
 import { bandAlong } from "./bands";
 import type { Point } from "./shapes";
 
 /** Returns points to a billionth, so two worked out alike but for a rounding are equal. */
 function billionths(points: readonly (Point | undefined)[]): readonly Point[] {
-  return points.map((point) => ({
-    x: Number((point?.x ?? NaN).toFixed(9)) + 0,
-    y: Number((point?.y ?? NaN).toFixed(9)) + 0,
-  }));
+  return points.map((point) => pointInBillionths(point ?? { x: NaN, y: NaN }));
 }
 
 describe("bandAlong", () => {

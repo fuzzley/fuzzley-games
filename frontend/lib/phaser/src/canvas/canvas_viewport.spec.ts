@@ -4,11 +4,7 @@ import { NO_INSETS } from "../insets";
 import type { DevicePixelSize, Viewport } from "../layout";
 import { CANVAS_INSET_PROPERTIES } from "../measure";
 import { FakeDisplay } from "../testing/fake_display";
-import {
-  FakeResizeObserver,
-  resize,
-  watchResizes,
-} from "../testing/fake_resize_observer";
+import { FakeResizeObserver, resize, watchResizes } from "../testing";
 import { startGame, stopGame } from "../testing/start_game";
 import { watchCanvasViewport } from "./canvas_viewport";
 

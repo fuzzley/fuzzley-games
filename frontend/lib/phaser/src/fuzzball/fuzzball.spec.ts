@@ -17,6 +17,7 @@ import {
   placed,
   polygon,
 } from "../shapes";
+import { billionths, pointInBillionths } from "../testing/pure";
 import { combedStrands, sparkCommands, wornSparks } from "./combing";
 import {
   type EyesStyle,
@@ -41,15 +42,9 @@ function widthOf(command: DrawCommand): number {
   return command.kind === "circle" ? 2 * command.radius : NaN;
 }
 
-/** Returns a number to a billionth, so two worked out alike but for a rounding are equal. */
-function billionths(value: number): number {
-  return Math.round(value * 1e9) / 1e9 + 0;
-}
-
 /** Returns where a command's drawing starts, its left and top, to a billionth. */
 function cornerOf(command: DrawCommand): Point {
-  const { x, y } = extentOf(command);
-  return { x: billionths(x), y: billionths(y) };
+  return pointInBillionths(extentOf(command));
 }
 
 /** Returns a point of the view box about the body's middle, `by` device pixels to a unit of the grid. */

@@ -69,6 +69,7 @@ describe("blankWebGLContext", () => {
       context.getParameter(context.MAX_TEXTURE_SIZE),
       context.getParameter(context.MAX_TEXTURE_IMAGE_UNITS),
       context.getParameter(context.STENCIL_BITS),
+      // Intentionally passes a non-numeric key to exercise the runtime fallback.
       context.getParameter("not a constant" as unknown as number),
     ];
 
