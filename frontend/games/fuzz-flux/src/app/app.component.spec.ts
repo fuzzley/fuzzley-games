@@ -301,6 +301,27 @@ describe("AppComponent", () => {
 
       expect(game.play()).not.toBe(still);
     });
+
+    it("asks before Restart from the panel's Restart once a move is made", async () => {
+      const { settle } = await renderApp();
+      const game = TestBed.inject(GameService);
+      game.useView(VIEW_KIT);
+      layOutWide();
+      await settle();
+      playBlueLine(game);
+
+      await userEvent.click(
+        within(document.querySelector<HTMLElement>("app-board")!).getByRole(
+          "button",
+          { name: "Restart" },
+        ),
+      );
+      await settle();
+
+      expect(
+        screen.getByRole("alertdialog", { name: "Restart this level?" }),
+      ).toBeInTheDocument();
+    });
   });
 
   it("opens the settings from the bar", async () => {

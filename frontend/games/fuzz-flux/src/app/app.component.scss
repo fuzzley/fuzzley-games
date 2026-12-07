@@ -20,79 +20,15 @@
   min-height: 0;
 }
 
-// The line about what the level brings in new, in the stage or the panel.
+// The line about what the level brings in new, under the bar, or over it
+// where the bar stands at the bottom.
 .new-thing {
-  margin: 0;
-  color: var(--fz-muted);
-  font-size: var(--fz-font-sm);
-  text-align: center;
-  text-wrap: balance;
-}
+  @include new-thing;
 
-// In the stage, under the bar, or over it where the bar stands at the
-// bottom.
-.stage > .new-thing {
   padding: var(--fz-space-2) var(--fz-space-4) 0;
 }
 
-:host([data-bar="bottom"]) .stage > .new-thing {
+:host([data-bar="bottom"]) .new-thing {
   order: 1;
   padding-block: 0 var(--fz-space-2);
-}
-
-// On a phone on its side that spares no panel, in the room left of the
-// board, where the board lays it, in the middle of the board's height.
-.beside-board {
-  position: absolute;
-  display: grid;
-  align-content: center;
-  pointer-events: none;
-}
-
-// A wide window's panels, in the room the canvas spares beside the board,
-// where the board lays them, each a card.
-.panel {
-  @include board-panel;
-}
-
-// The level's number over its name, then its figures one over the next, in
-// the middle of the panel, as the sketch's wide window sets them.
-.level-panel {
-  align-content: start;
-  justify-items: center;
-  gap: var(--fz-space-4);
-  text-align: center;
-
-  app-level-figures {
-    --figures-direction: column;
-    --goal-picture: 36px;
-    --stars-size: 16px;
-    --wind-size: 36px;
-  }
-}
-
-.level {
-  --level-number-size: var(--fz-font-sm);
-
-  max-width: 100%;
-  margin: 0;
-  font-size: var(--fz-font-lg);
-}
-
-// Hint and Restart, one over the other, as wide as the panel, each a tap
-// target: only the buttons take the pointer, and a press beside them
-// reaches the board.
-.buttons {
-  align-content: start;
-  gap: var(--fz-space-3);
-  border: 0;
-  background: none;
-  box-shadow: none;
-
-  button {
-    @include tap-target;
-
-    margin: 0;
-    pointer-events: auto;
-  }
 }

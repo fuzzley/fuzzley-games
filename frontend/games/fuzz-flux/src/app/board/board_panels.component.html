@@ -1,0 +1,37 @@
+@if (panels(); as layout) {
+  <section class="panel level-panel" [style]="layout.left">
+    <h2 class="level">
+      <app-level-title [level]="state().level" />
+    </h2>
+    <app-level-figures [state]="state()" [pictures]="pictures()" />
+    @if (line(); as text) {
+      <p class="new-thing">{{ text }}</p>
+    }
+  </section>
+  <div class="panel buttons" [style]="layout.right">
+    <!-- Hint keeps the focus on the board, as the bar's does. -->
+    <button
+      type="button"
+      class="fz-button fz-button-secondary"
+      fzKeepKeys
+      (pointerdown)="$event.preventDefault()"
+      (click)="hint.emit()"
+    >
+      <fz-icon name="bulb" />
+      Hint
+    </button>
+    <button
+      type="button"
+      class="fz-button fz-button-secondary"
+      fzKeepKeys
+      (click)="restart.emit()"
+    >
+      <fz-icon name="restart" />
+      Restart
+    </button>
+  </div>
+} @else if (lineBesideBoard(); as beside) {
+  <p class="new-thing beside-board" [style]="beside.room">
+    {{ beside.line }}
+  </p>
+}

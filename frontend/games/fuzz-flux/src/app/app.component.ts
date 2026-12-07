@@ -14,14 +14,11 @@ import { HELP_FAILED_WORDS } from "@fz/game-ui/help_dialog";
 import { followLessMotion } from "@fz/game-ui/motion";
 import { PlayRoomDirective, refocusWhenUncovered } from "@fz/game-ui/play_room";
 import { GameViewportService } from "@fz/game-ui/viewport";
-import { KeepKeysDirective } from "@fz/phaser/canvas";
 import { AnnouncerComponent } from "@fz/ui/announcer";
 import { ConfirmDialogComponent } from "@fz/ui/confirm";
-import { IconComponent } from "@fz/ui/icon";
 import { BarComponent } from "./bar/bar.component";
-import { LevelFiguresComponent } from "./bar/level_figures.component";
-import { LevelTitleComponent } from "./bar/level_title.component";
 import { BoardComponent } from "./board/board.component";
+import { BoardPanelsComponent } from "./board/board_panels.component";
 import {
   type CardChoice,
   LevelCardComponent,
@@ -61,14 +58,11 @@ import { SettingsService } from "./settings/settings.service";
     AnnouncerComponent,
     BarComponent,
     BoardComponent,
+    BoardPanelsComponent,
     BugReportDialogComponent,
     ChooseLevelComponent,
     ConfirmDialogComponent,
-    IconComponent,
-    KeepKeysDirective,
     LevelCardComponent,
-    LevelFiguresComponent,
-    LevelTitleComponent,
     PlayRoomDirective,
     SettingsComponent,
   ],
@@ -89,7 +83,7 @@ export class AppComponent {
     BarComponent,
     ElementRef<HTMLElement>
   >(BarComponent, { read: ElementRef });
-  private readonly panelFigures = viewChild(LevelFiguresComponent);
+  private readonly boardPanels = viewChild.required(BoardPanelsComponent);
   private readonly helpHost = viewChild.required("helpHost", {
     read: ViewContainerRef,
   });
@@ -147,16 +141,9 @@ export class AppComponent {
     this.onRail() ? this.line() : null,
   );
 
-  /** The line about what the level brings in new left of the board, on a phone on its side that spares no panel, and where it lies there, or null. */
-  protected readonly lineBesideBoard = computed(() => {
-    const line = this.lineInPanel();
-    const room = this.board().besideBoard();
-    return line !== null && room !== null ? { line, room } : null;
-  });
-
   /** Each goal's picture where the page shows the level's figures, in the panel or else in the bar, for the board's copies to fly to. */
   protected readonly goalPictures = computed(() => {
-    const figures = this.panelFigures() ?? this.bar().figures();
+    const figures = this.boardPanels().figures() ?? this.bar().figures();
     return (
       figures?.goalPictures().map(({ nativeElement }) => nativeElement) ?? []
     );

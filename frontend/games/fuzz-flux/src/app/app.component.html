@@ -9,43 +9,15 @@
   }
   <div class="room" fzPlayRoom (away)="game.pause()">
     <app-board #board [goalPictures]="goalPictures()" [sound]="soundOn()">
-      @if (board.panels(); as panels) {
-        <section class="panel level-panel" [style]="panels.left">
-          <h2 class="level">
-            <app-level-title [level]="game.state().level" />
-          </h2>
-          <app-level-figures [state]="game.state()" [pictures]="pictures()" />
-          @if (lineInPanel(); as line) {
-            <p class="new-thing">{{ line }}</p>
-          }
-        </section>
-        <div class="panel buttons" [style]="panels.right">
-          <!-- Hint keeps the focus on the board, as the bar's does. -->
-          <button
-            type="button"
-            class="fz-button fz-button-secondary"
-            fzKeepKeys
-            (pointerdown)="$event.preventDefault()"
-            (click)="game.hint()"
-          >
-            <fz-icon name="bulb" />
-            Hint
-          </button>
-          <button
-            type="button"
-            class="fz-button fz-button-secondary"
-            fzKeepKeys
-            (click)="restart()"
-          >
-            <fz-icon name="restart" />
-            Restart
-          </button>
-        </div>
-      } @else if (lineBesideBoard(); as beside) {
-        <p class="new-thing beside-board" [style]="beside.room">
-          {{ beside.line }}
-        </p>
-      }
+      <app-board-panels
+        [state]="game.state()"
+        [pictures]="pictures()"
+        [panels]="board.panels()"
+        [besideBoard]="board.besideBoard()"
+        [line]="lineInPanel()"
+        (hint)="game.hint()"
+        (restart)="restart()"
+      />
       <app-level-card
         [state]="game.state()"
         [pictures]="pictures()"

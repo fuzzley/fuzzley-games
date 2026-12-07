@@ -1,3 +1,13 @@
 // The toolkit every component stylesheet imports, as `@use "../styles" as *;`:
-// `@fz/game-ui/toolkit`, mixins alone, no CSS.
+// `@fz/game-ui/toolkit` plus Fuzz Flux's own shared mixins (mixins alone, no CSS).
 @forward "@fz/game-ui/toolkit";
+
+/// Shared typography and alignment for the line introducing a level's new thing,
+/// shown in the stage beside the bar or inside `<app-board-panels>`.
+@mixin new-thing {
+  margin: 0;
+  color: var(--fz-muted);
+  font-size: var(--fz-font-sm);
+  text-align: center;
+  text-wrap: balance;
+}
