@@ -1,8 +1,7 @@
 # Liana's House of Loom
 
 Dress a fuzzball, decorate its house, and grant every visitor's 3 wishes.
-Play it at https://fuzzley.games/play/house-of-loom/. It is still being
-built, so it may change.
+Play it at https://fuzzley.games/play/house-of-loom/.
 
 It is an [Angular](https://angular.dev/) app on the Fuzzley Games shared
 libraries (`frontend/lib/`). [Phaser](https://phaser.io/) draws its stage,
