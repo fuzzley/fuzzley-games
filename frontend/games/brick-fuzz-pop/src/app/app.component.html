@@ -20,7 +20,7 @@
   [droppable]="game.droppable()"
   [fast]="game.fast()"
   [soundOn]="game.soundOn()"
-  [helpLoading]="helpLoading()"
+  [helpLoading]="help.loading()"
   (pauseRun)="game.pause()"
   (resumeRun)="resumeRun()"
   (fastForward)="game.fastForward()"
@@ -28,7 +28,7 @@
   (toggleSound)="game.toggleSound()"
   (openLevels)="levelsOpen.set(true)"
   (newGame)="newGame()"
-  (openHelp)="openHelp()"
+  (openHelp)="help.ask()"
   (openSettings)="settingsOpen.set(true)"
 />
 

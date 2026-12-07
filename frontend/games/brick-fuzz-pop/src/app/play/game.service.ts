@@ -152,7 +152,6 @@ export class GameService extends RoundDriver<{
   private readonly stats = inject(StatsService);
   private readonly playRounds = inject(PLAY_ROUND);
   private readonly debug = inject(DebugService);
-  private readonly roles = this.theme.roles(FIELD_ROLES);
   private readonly settings = this.settingsService.settings;
 
   private readonly picturesState = signal<(() => Pictures) | null>(null);
@@ -220,9 +219,7 @@ export class GameService extends RoundDriver<{
   readonly pointerAiming = computed(() => this.settings().aiming);
 
   /** The colors the field is drawn in, from the palette on the page, a new value as it changes. */
-  readonly palette = computed(() =>
-    wallPalette(this.roles(), this.theme.mode()),
-  );
+  readonly palette = this.theme.palette(FIELD_ROLES, wallPalette);
 
   /** What returns a picture of every kind of brick, as the board last handed them on, or null before it has. */
   readonly pictures = this.picturesState.asReadonly();

@@ -5,6 +5,7 @@ import { formatPoints } from "@fz/core/format";
 import { FRAME_MS } from "@fz/core/testing";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
 import { REPORT_PICTURE, packState } from "@fz/game-ui/bug_report";
+import { HELP_FAILED_WORDS } from "@fz/game-ui/help_dialog";
 import {
   REPORT_WAIT,
   installCompressionStreams,
@@ -44,7 +45,7 @@ import {
 import { filesCertifying } from "../testing/certificates";
 import { specProviders } from "../testing/providers";
 import { PALETTES } from "../testing/roles";
-import { AppComponent, HELP_FAILED_WORDS } from "./app.component";
+import { AppComponent } from "./app.component";
 import {
   BrickFuzzPopReports,
   REPORT_TAG,
