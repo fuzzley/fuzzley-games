@@ -1,5 +1,6 @@
 import { angularTests } from "@fz/dev/vitest";
 import { defineConfig } from "vitest/config";
+import { HELD_AS_RULES } from "./eslint.config.js";
 
 /** The floor of the rules and the view, near 100%, since each is a spec's picture of a field. */
 const PURE_FLOOR = {
@@ -17,8 +18,7 @@ export default defineConfig(
     include: ["src/**/*.ts", "tools/**/*.mjs"],
     thresholds: {
       "src/rules/**": PURE_FLOOR,
-      "src/testing/solver.ts": PURE_FLOOR,
-      "src/testing/careless.ts": PURE_FLOOR,
+      ...Object.fromEntries(HELD_AS_RULES.map((file) => [file, PURE_FLOOR])),
       "src/view/**": PURE_FLOOR,
       "src/scene/**": {
         statements: 98,
@@ -35,9 +35,8 @@ export default defineConfig(
     },
     projects: {
       root: import.meta.dirname,
-      // The rules, the view, the specs' helpers and the scripts touch no
-      // page.
-      pure: ["src/rules", "src/view", "src/testing", "tools"],
+      // The rules, the view and the specs' helpers touch no page.
+      pure: ["src/rules", "src/view", "src/testing"],
       // The specs that time what they run, in a folder named benchmarks in
       // any layer, a glob each lift's folder matches without a line here,
       // and without the coverage that would slow them several times over:

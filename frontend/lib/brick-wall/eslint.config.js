@@ -2,6 +2,7 @@ import {
   angular,
   phaser,
   phaserGameLayers,
+  pureTestingHelpers,
   scripts,
   templates,
   tests,
@@ -14,7 +15,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 // own import of one, so what holds it to the rules' fence and their exact
 // arithmetic is this list. Each is named by the change that writes it, since
 // the list takes no glob and refuses a file that isn't there. A file of
-// src/testing/ off this list is held only to the helpers' fence below.
+// src/testing/ off this list is held only to `pureTestingHelpers()` below.
 /** @type {readonly string[]} */
 export const HELD_AS_RULES = [
   "src/testing/solver.ts",
@@ -26,7 +27,7 @@ export default defineConfig(
   globalIgnores(["coverage/"]),
   typescript({
     root: import.meta.dirname,
-    files: ["src/**/*.ts", "tools/**/*.ts", "vitest.config.ts"],
+    files: ["src/**/*.ts", "vitest.config.ts"],
   }),
   // Everything the library defines carries fz, so it never collides with a
   // game's own `app-` components.
@@ -45,17 +46,16 @@ export default defineConfig(
   },
   templates({ files: ["src/**/*.html"] }),
   tests({
-    files: [
-      "src/**/*.spec.ts",
-      "src/testing/**/*.ts",
-      "src/test-setup.ts",
-      "tools/**/*.spec.ts",
-    ],
+    files: ["src/**/*.spec.ts", "src/testing/**/*.ts", "src/test-setup.ts"],
   }),
   phaser({ files: ["src/scene/**/*.ts"] }),
   scripts({
     files: ["tools/**/*.mjs", "eslint.config.js", "stylelint.config.js"],
   }),
+  // Placed before `phaserGameLayers()` so `HELD_AS_RULES` files take the
+  // rules' fence instead while other `src/testing/` helpers take Angular by
+  // type alone.
+  pureTestingHelpers(),
   // The library is laid out in a game's layers and fenced as a game's are,
   // each importing only the layers below it, the rules and the view reading
   // only what they are handed. The rules, and the helpers held as they are,
@@ -65,28 +65,4 @@ export default defineConfig(
     heldAsRules: { root: import.meta.dirname, files: HELD_AS_RULES },
     exact: true,
   }),
-  // The specs' helpers take Angular by type alone, so they declare nothing
-  // Analog's plugin must compile: every project compiles them with Vite's
-  // oxc, alike, and coverage adds their runs up (`@fz/dev`'s
-  // `angularTests({ projects })`, in its `src/vitest.ts`). The helpers held
-  // as the rules are hold to the rules' fence instead.
-  {
-    files: ["src/testing/**/*.ts"],
-    ignores: ["**/*.spec.ts", ...HELD_AS_RULES],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: ["@angular/*"],
-              allowTypeImports: true,
-              message:
-                "The specs' helpers take Angular by type alone, since every project compiles them with oxc rather than Analog's plugin.",
-            },
-          ],
-        },
-      ],
-    },
-  },
 );
