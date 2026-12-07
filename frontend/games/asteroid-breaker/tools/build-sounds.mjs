@@ -55,13 +55,13 @@ import {
   stopWith,
   wrapped,
 } from "@fz/dev/script";
-import { SOUNDS as BEDS } from "./sounds/beds.mjs";
+import { SOUNDS as BEDS } from "./sounds/beds/index.mjs";
 import { SOUNDS as CHAIN } from "./sounds/chain.mjs";
 import { SOUNDS as HAZARDS } from "./sounds/hazards.mjs";
 import { SOUNDS as PICKUPS } from "./sounds/pickups.mjs";
 import { SOUNDS as RESCUE } from "./sounds/rescue.mjs";
-import { SOUNDS as ROCKS } from "./sounds/rocks.mjs";
-import { SOUNDS as SHIP } from "./sounds/ship.mjs";
+import { SOUNDS as ROCKS } from "./sounds/rocks/index.mjs";
+import { SOUNDS as SHIP } from "./sounds/ship/index.mjs";
 import { SOUNDS as STINGERS } from "./sounds/stingers.mjs";
 import { SOUNDS as VOICE } from "./sounds/voice.mjs";
 
