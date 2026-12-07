@@ -2,6 +2,7 @@ import {
   angular,
   phaser,
   phaserGameLayers,
+  pureTestingHelpers,
   scripts,
   templates,
   tests,
@@ -69,6 +70,10 @@ export default defineConfig(
   scripts({
     files: ["tools/**/*.mjs", "eslint.config.js", "stylelint.config.js"],
   }),
+  // Placed before `phaserGameLayers()` so `heldAsRules` overrides it on
+  // `SCRIPT_HELPERS` while non-held `src/testing/**/*.ts` helpers take Angular
+  // by type alone.
+  pureTestingHelpers(),
   // Each layer imports only the layers below it, and the rules and the view
   // read only what they are handed. The view takes the fuzzball of
   // @fz/style, and the helpers the scripts load are held as the rules are,
@@ -77,28 +82,4 @@ export default defineConfig(
     viewAllows: ["@fz/style/fuzzball"],
     heldAsRules: { root: import.meta.dirname, files: SCRIPT_HELPERS },
   }),
-  // The specs' helpers take Angular by type alone, so they declare nothing
-  // Analog's plugin must compile: every project compiles them with Vite's
-  // oxc, alike, and coverage adds their runs up (`@fz/dev`'s
-  // `angularTests({ projects })`, in its `src/vitest.ts`). The helpers the
-  // scripts load hold to the rules' fence instead.
-  {
-    files: ["src/testing/**/*.ts"],
-    ignores: ["**/*.spec.ts", ...SCRIPT_HELPERS],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: ["@angular/*"],
-              allowTypeImports: true,
-              message:
-                "The specs' helpers take Angular by type alone, since every project compiles them with oxc rather than Analog's plugin.",
-            },
-          ],
-        },
-      ],
-    },
-  },
 );

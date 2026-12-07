@@ -1,4 +1,5 @@
 import type { ArtFrame, ArtScale, DrawCommand, Point } from "@fz/phaser/shapes";
+import { distanceToSegment } from "@fz/phaser/testing/pure";
 import { atlasFrames } from "../view/art/art";
 import { isFine } from "../view/art/rock_art";
 import { bakedScale } from "../view/art/shapes";
@@ -63,7 +64,8 @@ export function within(point: Point, polygon: readonly Point[]): boolean {
   const sides = polygon.map(
     (a, i) => [a, polygon[(i + 1) % polygon.length] ?? a] as const,
   );
-  if (sides.some(([a, b]) => distanceToSide(point, a, b) < 1e-6)) return true;
+  if (sides.some(([a, b]) => distanceToSegment(point, a, b) < 1e-6))
+    return true;
   const crossings = sides.filter(
     ([a, b]) =>
       a.y > point.y !== b.y > point.y &&
@@ -79,24 +81,8 @@ export function distanceToEdge(
 ): number {
   return Math.min(
     ...polygon.map((a, i) =>
-      distanceToSide(point, a, polygon[(i + 1) % polygon.length] ?? a),
+      distanceToSegment(point, a, polygon[(i + 1) % polygon.length] ?? a),
     ),
-  );
-}
-
-/** Returns how far a point is from a side of a polygon, from one corner to the next. */
-function distanceToSide(point: Point, a: Point, b: Point): number {
-  const length = (b.x - a.x) ** 2 + (b.y - a.y) ** 2 || 1;
-  const along = Math.max(
-    0,
-    Math.min(
-      1,
-      ((point.x - a.x) * (b.x - a.x) + (point.y - a.y) * (b.y - a.y)) / length,
-    ),
-  );
-  return Math.hypot(
-    point.x - (a.x + along * (b.x - a.x)),
-    point.y - (a.y + along * (b.y - a.y)),
   );
 }
 

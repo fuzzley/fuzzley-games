@@ -7,6 +7,7 @@
 
 import { isFiniteNumber, isRecord } from "@fz/core/json";
 import { keysOf, pick } from "@fz/core/records";
+import type { TuningSlider } from "@fz/core/tuning";
 import { ROCK_SIZES } from "../rules/catalog/rocks";
 import type { Field } from "../rules/field/field";
 import { TUNED_BURRING } from "../rules/hazards/burrs";
@@ -54,23 +55,8 @@ export const TUNED: Feel = {
 /** Names a number the debug menu tunes by a slider: all but whether shots carry the ship's speed. */
 export type TuningNumber = Exclude<keyof Feel, "carryShip">;
 
-/**
- * Describes a slider of the debug menu: the number it tunes, its name and
- * its range.
- *
- * It is the shape of `@fz/game-ui/debug_menu`'s `TuningSlider`, which the
- * view can't import, as it takes no library of the shell.
- */
-export interface TuningSlider {
-  readonly id: TuningNumber;
-  readonly name: string;
-  readonly least: number;
-  readonly most: number;
-  readonly step: number;
-}
-
 /** The debug menu's sliders, in the order it shows them. */
-export const TUNING_SLIDERS: readonly TuningSlider[] = [
+export const TUNING_SLIDERS: readonly TuningSlider<TuningNumber>[] = [
   { id: "thrust", name: "Thrust", least: 8, most: 60, step: 1 },
   { id: "topSpeed", name: "Top speed", least: 6, most: 30, step: 0.5 },
   {

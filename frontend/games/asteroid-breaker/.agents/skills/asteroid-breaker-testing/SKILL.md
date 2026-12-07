@@ -243,10 +243,11 @@ Run these from `frontend/games/asteroid-breaker/`.
   leaves it waiting under the sector's card until a fresh move.
   `clearToNext()` goes on by Next wave (`nextWave()`), which holds no
   press.
-- **jsdom welcomes no motion, and its board is no touch screen,** having
-  no `matchMedia`. So the Cleared card's sum shows whole at once
-  (`tallyMs()` is `TALLY_COUNT_MS`). A spec of it counting up, of a wait or
-  of a finger installs `@fz/game-ui/testing`'s fake viewport first.
+- **jsdom welcomes no motion, and its board is no touch screen,** since
+  `setupAngularTests()`'s default `matchMedia` matches nothing. So the
+  Cleared card's sum shows whole at once (`tallyMs()` is `TALLY_COUNT_MS`).
+  A spec of it counting up, of a wait or of a finger installs
+  `@fz/game-ui/testing`'s fake viewport first.
 - **The specs' sectors have no words of what is new there,** so a spec of
   the sector's card hands it the game's own `WAVES`.
 - **A run under way asks before it is thrown away,** which a spec answers
