@@ -36,14 +36,14 @@ import {
   haloAlpha,
   rockHalos,
   roundHalo,
-} from "../../view/art/energy";
-import { ENGINES } from "../../view/art/pod_art";
+} from "../../view/art/fx/energy";
+import { ENGINES } from "../../view/art/ship/pod_art";
 import {
   CHEVRON_HALOS,
   COMET_HALOS,
   pickupLook,
   restingLook,
-} from "../../view/art/things";
+} from "../../view/art/things/things";
 import { MOST_BOULDERS } from "./flourishes/boulder_painter";
 import type { Copies } from "./copies";
 import { HALO_DISC } from "./halo_painter";

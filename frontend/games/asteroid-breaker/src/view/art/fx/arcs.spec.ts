@@ -1,24 +1,24 @@
 import type { ArtFrame } from "@fz/phaser/shapes";
 import { frameNamed } from "@fz/phaser/testing/pure";
 import { THEMES } from "@fz/style/themes";
-import { FIELD_ROLES } from "../../app/board/field_roles";
-import { ROCK_RADIUS, STATIC_MOST } from "../../rules/tuning";
+import { FIELD_ROLES } from "../../../app/board/field_roles";
+import { ROCK_RADIUS, STATIC_MOST } from "../../../rules/tuning";
 import {
   ART_FRAMES,
   ART_PALETTE,
   ART_SCALE,
   ART_SCALES,
   reachOf,
-} from "../../testing/art_frames";
+} from "../../../testing/art_frames";
 import {
   fieldFrom,
   loggedOn,
   placeRock,
   shipOf,
-} from "../../testing/field_picture";
-import { PALETTES } from "../../testing/roles";
-import { beltPalette } from "../colors/palette";
-import { atlasFrames } from "./art";
+} from "../../../testing/field_picture";
+import { PALETTES } from "../../../testing/roles";
+import { beltPalette } from "../../colors/palette";
+import { atlasFrames } from "../art";
 import { rimToward } from "./breaks";
 import {
   ARC_CUT,
@@ -59,8 +59,8 @@ import {
   zapStrength,
 } from "./arcs";
 import { type WrittenHalo, energyOf, haloAlpha } from "./energy";
-import { CANOPY, HULL_RUNS } from "./pod_art";
-import { isFine } from "./rock_art";
+import { CANOPY, HULL_RUNS } from "../ship/pod_art";
+import { isFine } from "../rocks/rock_art";
 
 /** A dark palette, to hold a zap's strokes in. */
 const DARK_THEME = (() => {

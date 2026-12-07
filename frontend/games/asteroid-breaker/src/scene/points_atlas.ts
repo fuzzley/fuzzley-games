@@ -6,7 +6,7 @@ import {
   letterPoints,
   letteringFont,
   packPoints,
-} from "../view/art/points_art";
+} from "../view/art/fx/points_art";
 import type { BeltPalette } from "../view/colors/palette";
 
 /** The points' atlas's texture key, which each label of points is stamped from. */

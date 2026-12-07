@@ -1,5 +1,5 @@
 import type { GameObjects, Scene } from "phaser";
-import { SHOT_FRAMES, SHOT_REACH } from "../../../view/art/energy";
+import { SHOT_FRAMES, SHOT_REACH } from "../../../view/art/fx/energy";
 import type { FieldView } from "../../../view/field/frame";
 import { Copies } from "../copies";
 import type { PaintContext, Painter } from "../painter";

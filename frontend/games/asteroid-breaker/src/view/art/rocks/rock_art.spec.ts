@@ -13,8 +13,8 @@ import {
   type RockKindId,
   type RockSize,
   rockKind,
-} from "../../rules/catalog/rocks";
-import { ROCK_OUTLINES, type Rock } from "../../rules/rocks/rocks";
+} from "../../../rules/catalog/rocks";
+import { ROCK_OUTLINES, type Rock } from "../../../rules/rocks/rocks";
 import {
   ART_PALETTE,
   ART_SCALE,
@@ -23,8 +23,8 @@ import {
   edgeOf,
   reachOf,
   within,
-} from "../../testing/art_frames";
-import { inLight } from "../colors/rock_light";
+} from "../../../testing/art_frames";
+import { inLight } from "../../colors/rock_light";
 import {
   type LitFrame,
   ROCK_REACH,
@@ -39,10 +39,10 @@ import {
   rockShape,
   sizesOf,
 } from "./rock_art";
-import { cracksOf } from "./rocks/cracks";
-import { FLAT } from "./rocks/cut";
-import { litBy, normalColor } from "./rocks/light";
-import { MOST_BAKED_UNIT, bakedScale } from "./shapes";
+import { cracksOf } from "./cracks";
+import { FLAT } from "./cut";
+import { litBy, normalColor } from "./light";
+import { MOST_BAKED_UNIT, bakedScale } from "../shapes";
 
 /** How far a size may stray from what it should be and still pass, for a rounding. */
 const SLACK = 1e-9;

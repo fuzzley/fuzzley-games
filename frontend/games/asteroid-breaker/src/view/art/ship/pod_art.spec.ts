@@ -2,16 +2,16 @@ import { furReach } from "@fz/phaser/fuzzball";
 import type { ArtFrame, ArtScale, DrawCommand, Point } from "@fz/phaser/shapes";
 import { frameNamed } from "@fz/phaser/testing/pure";
 import { FUZZBALL_GRID, MOST_LIFT } from "@fz/style/fuzzball";
-import { stepsIn } from "../../rules/stepper";
-import { SHIP_LENGTH } from "../../rules/tuning";
+import { stepsIn } from "../../../rules/stepper";
+import { SHIP_LENGTH } from "../../../rules/tuning";
 import {
   ART_PALETTE,
   ART_SCALE,
   ART_SCALES,
   reachOf,
-} from "../../testing/art_frames";
-import type { BeltPalette } from "../colors/palette";
-import { DASH_TRAIL } from "../effects/flourishes/timing";
+} from "../../../testing/art_frames";
+import type { BeltPalette } from "../../colors/palette";
+import { DASH_TRAIL } from "../../effects/flourishes/timing";
 import { LEANS, furFrame, pilotFrames } from "./pilot_art";
 import {
   CANOPY,

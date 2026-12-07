@@ -1,5 +1,5 @@
 import { startBoard } from "../../testing/belt_board";
-import { MUZZLE_FRAME } from "../../view/art/energy";
+import { MUZZLE_FRAME } from "../../view/art/fx/energy";
 import { Copies } from "./copies";
 
 describe("Copies", () => {

@@ -26,40 +26,40 @@ import {
   stroke,
   widthOf,
 } from "@fz/phaser/shapes";
-import { TURN } from "../../rules/angles";
+import { TURN } from "../../../rules/angles";
 import {
   type EffectKind,
   PICKUP_IDS,
   type PickupId,
   pickup,
-} from "../../rules/catalog/pickups";
-import { type Floating, blinks } from "../../rules/rocks/drops";
-import type { Moving } from "../../rules/torus";
-import { BURR_RADIUS } from "../../rules/tuning";
-import type { BeltPalette } from "../colors/palette";
-import { inLight } from "../colors/rock_light";
-import { mixTone } from "../colors/tones";
+} from "../../../rules/catalog/pickups";
+import { type Floating, blinks } from "../../../rules/rocks/drops";
+import type { Moving } from "../../../rules/torus";
+import { BURR_RADIUS } from "../../../rules/tuning";
+import type { BeltPalette } from "../../colors/palette";
+import { inLight } from "../../colors/rock_light";
+import { mixTone } from "../../colors/tones";
 import {
   GOLDEN_ANGLE,
   blinkShown,
   breathShare,
-} from "../effects/flourishes/flourish";
+} from "../../effects/flourishes/flourish";
 import {
   CHEVRON_LITS,
   type ChevronLit,
   type LitChevron,
-} from "../field/warning";
-import { type Halo, energyOf } from "./energy";
-import { type LitFrame, type Painted, flat, litFrame } from "./rock_art";
-import { litBy } from "./rocks/light";
+} from "../../field/warning";
+import { type Halo, energyOf } from "../fx/energy";
+import { type LitFrame, type Painted, flat, litFrame } from "../rocks/rock_art";
+import { litBy } from "../rocks/light";
 import {
   type Facing,
   between,
   facingOf,
   pointBetween,
   polar,
-} from "./rocks/space";
-import { MOST_LINE, MOST_MITER, outlineWidth, outward } from "./shapes";
+} from "../rocks/space";
+import { MOST_LINE, MOST_MITER, outlineWidth, outward } from "../shapes";
 import { SYMBOLS } from "./symbols";
 
 /** An orb's sizes, in field units, as the kit has them: its radius, its rim's width, how far its halo reaches and its symbol's square. */

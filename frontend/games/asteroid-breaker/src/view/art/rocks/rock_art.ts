@@ -1,5 +1,5 @@
 // The rocks: each kind in each size it comes in, in each of its outlines, cut
-// in facets (`rocks/`), whole and with each count of hits it can take and
+// in facets (`rock_shape.ts`), whole and with each count of hits it can take and
 // hold shown as cracks; each frame drawn twice, in its inks and as its
 // normal map, which the scene bakes into an atlas of their own and lights
 // with the palette's light.
@@ -25,18 +25,18 @@ import {
   type RockKindId,
   type RockSize,
   rockKind,
-} from "../../rules/catalog/rocks";
-import { ROCK_OUTLINES, type Rock } from "../../rules/rocks/rocks";
-import { ROCK_RADIUS } from "../../rules/tuning";
-import type { BeltPalette } from "../colors/palette";
-import { inLight } from "../colors/rock_light";
-import type { Tones } from "../colors/tones";
-import { cracksOf } from "./rocks/cracks";
-import { FLAT } from "./rocks/cut";
-import { litBy, normalColor } from "./rocks/light";
-import { type RockLine, type RockShape, makeRock } from "./rocks/rock_shape";
-import type { Facing } from "./rocks/space";
-import { MOST_LINE, MOST_MITER, outlineWidth, outward } from "./shapes";
+} from "../../../rules/catalog/rocks";
+import { ROCK_OUTLINES, type Rock } from "../../../rules/rocks/rocks";
+import { ROCK_RADIUS } from "../../../rules/tuning";
+import type { BeltPalette } from "../../colors/palette";
+import { inLight } from "../../colors/rock_light";
+import type { Tones } from "../../colors/tones";
+import { cracksOf } from "./cracks";
+import { FLAT } from "./cut";
+import { litBy, normalColor } from "./light";
+import { type RockLine, type RockShape, makeRock } from "./rock_shape";
+import type { Facing } from "./space";
+import { MOST_LINE, MOST_MITER, outlineWidth, outward } from "../shapes";
 
 /**
  * The seed a kind and size's first outline is cut from, the art kit's

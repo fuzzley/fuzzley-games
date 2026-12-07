@@ -15,7 +15,7 @@ import {
   centered,
   polygon,
 } from "@fz/phaser/shapes";
-import { isStaticFull } from "../../rules/sparks/charge";
+import { isStaticFull } from "../../../rules/sparks/charge";
 import {
   type Moving,
   type Place,
@@ -23,16 +23,16 @@ import {
   across,
   copyShift,
   wrap,
-} from "../../rules/torus";
-import { ROCK_RADIUS } from "../../rules/tuning";
-import type { BeltPalette } from "../colors/palette";
+} from "../../../rules/torus";
+import { ROCK_RADIUS } from "../../../rules/tuning";
+import type { BeltPalette } from "../../colors/palette";
 import {
   type Drawn,
   type FieldEvent,
   type FieldView,
   rockKindOf,
   rockSizeOf,
-} from "../field/frame";
+} from "../../field/frame";
 import { rimToward, sparkPoints } from "./breaks";
 import {
   type Energy,
@@ -41,8 +41,8 @@ import {
   energyOf,
   haloAlpha,
 } from "./energy";
-import { HULL_RUNS, type HullRun } from "./pod_art";
-import { isFine } from "./rock_art";
+import { HULL_RUNS, type HullRun } from "../ship/pod_art";
+import { isFine } from "../rocks/rock_art";
 
 /** Describes a jagged line, written again into a record made once: the places it runs through, and how many of them it now does. */
 export interface ArcLine {

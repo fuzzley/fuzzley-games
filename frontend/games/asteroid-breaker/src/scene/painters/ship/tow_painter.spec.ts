@@ -25,13 +25,13 @@ import {
 } from "../../../testing/belt_board";
 import { placeLoose, shipOf } from "../../../testing/field_picture";
 import { STRAY_DROP } from "../../../view/art/art";
-import { LOOSE_BLINK_MS, TOW_RADIUS } from "../../../view/art/crew";
-import { FACE_MS } from "../../../view/art/faces";
+import { LOOSE_BLINK_MS, TOW_RADIUS } from "../../../view/art/ship/crew";
+import { FACE_MS } from "../../../view/art/ship/faces";
 import {
   ADRIFT_FRAMES,
   eyesFrame,
   eyesShift,
-} from "../../../view/art/pilot_art";
+} from "../../../view/art/ship/pilot_art";
 import { towLineWidth } from "../../../view/field/tow_line";
 import type { Copies } from "../copies";
 import type { Bubbled } from "./tow_painter";

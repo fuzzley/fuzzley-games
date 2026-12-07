@@ -6,7 +6,7 @@ import {
   startBoard,
 } from "../testing/belt_board";
 import { placeRock } from "../testing/field_picture";
-import { MUZZLE_FRAME } from "../view/art/energy";
+import { MUZZLE_FRAME } from "../view/art/fx/energy";
 import { ATLAS } from "./atlas";
 import { sendToBack } from "./layer_order";
 import { Copies } from "./painters/copies";

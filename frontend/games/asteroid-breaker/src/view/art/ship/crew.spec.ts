@@ -1,13 +1,13 @@
-import type { Field } from "../../rules/field/field";
-import type { Loose } from "../../rules/hazards/loose";
-import type { TowLink } from "../../rules/ship/tow";
-import { stepsIn } from "../../rules/stepper";
-import type { Moving } from "../../rules/torus";
+import type { Field } from "../../../rules/field/field";
+import type { Loose } from "../../../rules/hazards/loose";
+import type { TowLink } from "../../../rules/ship/tow";
+import { stepsIn } from "../../../rules/stepper";
+import type { Moving } from "../../../rules/torus";
 import {
   LOOSE_LIFE_MS,
   LOOSE_SWELL_MS,
   STRAY_RADIUS,
-} from "../../rules/tuning";
+} from "../../../rules/tuning";
 import {
   PICTURE_TORUS as TORUS,
   fieldFrom,
@@ -15,7 +15,7 @@ import {
   placeLoose,
   placeRock,
   shipOf,
-} from "../../testing/field_picture";
+} from "../../../testing/field_picture";
 import {
   LOOSE_BLINK_MS,
   TOW_RADIUS,

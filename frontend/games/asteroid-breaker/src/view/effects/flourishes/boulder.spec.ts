@@ -3,7 +3,7 @@ import { ROLES } from "../../../testing/roles";
 import { beltPalette } from "../../colors/palette";
 import { mixTone } from "../../colors/tones";
 import { ROCK_OUTLINES } from "../../../rules/rocks/rocks";
-import { rockShape } from "../../art/rock_art";
+import { rockShape } from "../../art/rocks/rock_art";
 import { reachAt } from "../../art/rocks/space";
 import {
   BOULDER_CRACKS,

@@ -8,11 +8,11 @@ import {
 import { frameNamed } from "@fz/phaser/testing/pure";
 import { THEMES } from "@fz/style/themes";
 import { contrast, rgbOf } from "@fz/style/testing";
-import { FIELD_ROLES } from "../../app/board/field_roles";
-import { ROCK_KIND_IDS } from "../../rules/catalog/rocks";
-import { WEAPON_IDS } from "../../rules/catalog/weapons";
-import { ROCK_OUTLINES } from "../../rules/rocks/rocks";
-import { ROCK_RADIUS } from "../../rules/tuning";
+import { FIELD_ROLES } from "../../../app/board/field_roles";
+import { ROCK_KIND_IDS } from "../../../rules/catalog/rocks";
+import { WEAPON_IDS } from "../../../rules/catalog/weapons";
+import { ROCK_OUTLINES } from "../../../rules/rocks/rocks";
+import { ROCK_RADIUS } from "../../../rules/tuning";
 import {
   ART_FRAMES,
   ART_PALETTE,
@@ -20,10 +20,10 @@ import {
   ART_SCALES,
   edgeOf,
   reachOf,
-} from "../../testing/art_frames";
-import { PALETTES, ROLES } from "../../testing/roles";
-import { beltPalette } from "../colors/palette";
-import { atlasFrames } from "./art";
+} from "../../../testing/art_frames";
+import { PALETTES, ROLES } from "../../../testing/roles";
+import { beltPalette } from "../../colors/palette";
+import { atlasFrames } from "../art";
 import {
   FLAME_GLOW,
   MOST_ROCK_HALOS,
@@ -43,8 +43,8 @@ import {
   rockHalos,
   roundHalo,
 } from "./energy";
-import { ENGINES, flameFrame, flameShare, podFrames } from "./pod_art";
-import { isFine, rockShape, sizesOf } from "./rock_art";
+import { ENGINES, flameFrame, flameShare, podFrames } from "../ship/pod_art";
+import { isFine, rockShape, sizesOf } from "../rocks/rock_art";
 
 /** A dark palette, the specs' roles in its mode. */
 const DARK = beltPalette(ROLES, "dark");

@@ -29,26 +29,26 @@ import {
   STICK_RADIUS_CSS_PX,
   THRUST_RING,
 } from "../steering/stick";
-import { arcFrames } from "./arcs";
-import { energyFrames } from "./energy";
+import { arcFrames } from "./fx/arcs";
+import { energyFrames } from "./fx/energy";
 import {
   PILOT_SIZES,
   eyesCommands,
   fuzzballCommands,
   pilotFrames,
-} from "./pilot_art";
-import { podFrames, podHullFrame } from "./pod_art";
-import { type LitFrame, rockFrames } from "./rock_art";
+} from "./ship/pilot_art";
+import { podFrames, podHullFrame } from "./ship/pod_art";
+import { type LitFrame, rockFrames } from "./rocks/rock_art";
 import { dashedRing } from "./shapes";
-import { sparkFrames } from "./sparks";
-import { SYMBOLS } from "./symbols";
+import { sparkFrames } from "./fx/sparks";
+import { SYMBOLS } from "./things/symbols";
 import {
   BURR_FRAMES,
   COMET_FRAMES,
   PICKUP_FRAMES,
   cometHeadFrame,
   thingsFrames,
-} from "./things";
+} from "./things/things";
 
 /** The names of the frames that aren't a rock's, a pilot's, the pod's, a pickup's, the comet's or the field's energy's. */
 export const FRAMES = {

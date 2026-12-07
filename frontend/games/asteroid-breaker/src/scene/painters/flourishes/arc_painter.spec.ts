@@ -24,13 +24,13 @@ import {
   arcSparkHalo,
   arcWidth,
   zapAlpha,
-} from "../../../view/art/arcs";
-import { rimToward } from "../../../view/art/breaks";
+} from "../../../view/art/fx/arcs";
+import { rimToward } from "../../../view/art/fx/breaks";
 import {
   type WrittenHalo,
   energyOf,
   haloAlpha,
-} from "../../../view/art/energy";
+} from "../../../view/art/fx/energy";
 import { HALO_DISC } from "../halo_painter";
 
 /** Describes a path a `Graphics` strokes: the places it runs through, on the canvas, and its line. */

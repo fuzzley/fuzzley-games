@@ -3,7 +3,7 @@ import type { Point } from "@fz/phaser/shapes";
 import type { GameObjects, Scene } from "phaser";
 import { type Moving, copyOffsets } from "../../../rules/torus";
 import { ROCK_RADIUS } from "../../../rules/tuning";
-import type { WrittenHalo } from "../../../view/art/energy";
+import type { WrittenHalo } from "../../../view/art/fx/energy";
 import type { BeltPalette } from "../../../view/colors/palette";
 import {
   type BoulderGlow,

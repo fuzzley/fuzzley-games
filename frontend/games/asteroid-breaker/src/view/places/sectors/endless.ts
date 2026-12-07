@@ -2,7 +2,7 @@ import { drawFrom } from "@fz/core/random";
 import type { Point } from "@fz/phaser/shapes";
 import type { Place } from "../../../rules/torus";
 import { TURN } from "../../../rules/angles";
-import { CONSTELLATION } from "../../art/pilot_art";
+import { CONSTELLATION } from "../../art/ship/pilot_art";
 import { CONSTELLATION_SIZE } from "../../field/specks";
 import { between } from "../globes";
 import {

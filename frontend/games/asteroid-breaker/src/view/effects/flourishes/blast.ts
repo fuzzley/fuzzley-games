@@ -8,7 +8,7 @@ import { createRandom } from "@fz/core/random";
 import { ROCK_RADIUS } from "../../../rules/tuning";
 import type { BeltPalette } from "../../colors/palette";
 import { mixTone } from "../../colors/tones";
-import { energyOf } from "../../art/energy";
+import { energyOf } from "../../art/fx/energy";
 import { around } from "../../art/rocks/space";
 import { type FieldEvent, rockSizeOf } from "../../field/frame";
 import { BLAST_FLASH_MS, BLAST_MS, BLAST_RING_MS } from "./timing";

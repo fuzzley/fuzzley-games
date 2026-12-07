@@ -52,7 +52,7 @@ import {
   shipOf,
 } from "../testing/field_picture";
 import { FLOURISH } from "../view/art/art";
-import { burrInk } from "../view/art/things";
+import { burrInk } from "../view/art/things/things";
 import {
   type Broken,
   GLINT_POINTS,
@@ -72,8 +72,8 @@ import {
   sparkAt,
   towardShip,
   wholeAt,
-} from "../view/art/breaks";
-import { MUZZLE_BEATS, energyOf, muzzleHalo } from "../view/art/energy";
+} from "../view/art/fx/breaks";
+import { MUZZLE_BEATS, energyOf, muzzleHalo } from "../view/art/fx/energy";
 import { BLAST_EMBERS, blastInks } from "../view/effects/flourishes/blast";
 import {
   PEN_STEPS,
@@ -83,16 +83,20 @@ import {
   letteringUnit,
   packPoints,
   pointsLayout,
-} from "../view/art/points_art";
-import { ADRIFT_FRAMES, eyesFrame, eyesShift } from "../view/art/pilot_art";
+} from "../view/art/fx/points_art";
+import {
+  ADRIFT_FRAMES,
+  eyesFrame,
+  eyesShift,
+} from "../view/art/ship/pilot_art";
 import {
   ENGINES,
   PUFF,
   puffAlpha,
   puffColors,
   puffRadius,
-} from "../view/art/pod_art";
-import { rockFrame } from "../view/art/rock_art";
+} from "../view/art/ship/pod_art";
+import { rockFrame } from "../view/art/rocks/rock_art";
 import { bakedScale } from "../view/art/shapes";
 import { STRUCK_LIGHT } from "../view/colors/rock_light";
 import {

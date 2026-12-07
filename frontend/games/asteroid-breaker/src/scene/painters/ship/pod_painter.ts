@@ -16,7 +16,7 @@ import {
   liftOf,
   lookOf,
   pushOf,
-} from "../../../view/art/faces";
+} from "../../../view/art/ship/faces";
 import {
   SPARK_HALO_ALPHA,
   eyesFrame,
@@ -26,7 +26,7 @@ import {
   leanStep,
   sparkCore,
   sparksFrames,
-} from "../../../view/art/pilot_art";
+} from "../../../view/art/ship/pilot_art";
 import {
   ENGINES_BEHIND,
   FLAME_REACH,
@@ -40,7 +40,7 @@ import {
   gaugeFrame,
   rimFlashAlpha,
   rimFlashScale,
-} from "../../../view/art/pod_art";
+} from "../../../view/art/ship/pod_art";
 import { blinkShown } from "../../../view/effects/flourishes/flourish";
 import type { FieldEvent } from "../../../view/field/frame";
 import { ROCK_ATLAS } from "../../atlas";

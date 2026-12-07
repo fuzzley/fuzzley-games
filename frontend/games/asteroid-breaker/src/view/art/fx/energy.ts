@@ -17,17 +17,17 @@ import {
   stroke,
   widthOf,
 } from "@fz/phaser/shapes";
-import { TURN } from "../../rules/angles";
-import { ROCK_KIND_IDS } from "../../rules/catalog/rocks";
-import { WEAPON_IDS, type WeaponId } from "../../rules/catalog/weapons";
-import { ROCK_OUTLINES, type Rock } from "../../rules/rocks/rocks";
-import { ROCK_RADIUS } from "../../rules/tuning";
-import type { BeltPalette } from "../colors/palette";
-import { mixTone } from "../colors/tones";
-import { flameShare } from "./pod_art";
-import { rockShape, sizesOf } from "./rock_art";
-import type { RockGlow, RockShape } from "./rocks/rock_shape";
-import { MOST_LINE } from "./shapes";
+import { TURN } from "../../../rules/angles";
+import { ROCK_KIND_IDS } from "../../../rules/catalog/rocks";
+import { WEAPON_IDS, type WeaponId } from "../../../rules/catalog/weapons";
+import { ROCK_OUTLINES, type Rock } from "../../../rules/rocks/rocks";
+import { ROCK_RADIUS } from "../../../rules/tuning";
+import type { BeltPalette } from "../../colors/palette";
+import { mixTone } from "../../colors/tones";
+import { flameShare } from "../ship/pod_art";
+import { rockShape, sizesOf } from "../rocks/rock_art";
+import type { RockGlow, RockShape } from "../rocks/rock_shape";
+import { MOST_LINE } from "../shapes";
 
 /**
  * Describes a soft halo a thing gives off, about the thing's middle as it

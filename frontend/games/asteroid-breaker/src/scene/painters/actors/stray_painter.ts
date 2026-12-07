@@ -4,14 +4,14 @@ import type { Pilot } from "../../../rules/ship/pilots";
 import type { Moving } from "../../../rules/torus";
 import { STRAY_RADIUS } from "../../../rules/tuning";
 import { FRAMES, STRAY_DROP } from "../../../view/art/art";
-import { adriftFaceOf } from "../../../view/art/faces";
+import { adriftFaceOf } from "../../../view/art/ship/faces";
 import {
   ADRIFT_FRAMES,
   BAIL_OUT_RADIUS,
   eyesFrame,
   eyesShift,
   lookingFrom,
-} from "../../../view/art/pilot_art";
+} from "../../../view/art/ship/pilot_art";
 import {
   BAIL_OUT_SPEED,
   bailOutShown,

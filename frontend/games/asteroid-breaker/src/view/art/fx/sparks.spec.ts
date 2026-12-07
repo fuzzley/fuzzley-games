@@ -2,28 +2,28 @@ import type { ArtFrame } from "@fz/phaser/shapes";
 import { frameNamed } from "@fz/phaser/testing/pure";
 import { THEMES } from "@fz/style/themes";
 import { contrast, rgbOf } from "@fz/style/testing";
-import { FIELD_ROLES } from "../../app/board/field_roles";
-import type { Field } from "../../rules/field/field";
-import { SPEED_INFO } from "../../rules/speed";
-import { stepsIn } from "../../rules/stepper";
+import { FIELD_ROLES } from "../../../app/board/field_roles";
+import type { Field } from "../../../rules/field/field";
+import { SPEED_INFO } from "../../../rules/speed";
+import { stepsIn } from "../../../rules/stepper";
 import {
   PICKUP_PULL_REACH,
   SPARK_BLINK_MS,
   SPARK_LIFE_MS,
-} from "../../rules/tuning";
+} from "../../../rules/tuning";
 import {
   ART_FRAMES,
   ART_PALETTE,
   ART_SCALE,
   ART_SCALES,
   reachOf,
-} from "../../testing/art_frames";
-import { fieldFrom, placeSpark, shipOf } from "../../testing/field_picture";
-import { PALETTES } from "../../testing/roles";
-import { beltPalette } from "../colors/palette";
-import { atlasFrames } from "./art";
+} from "../../../testing/art_frames";
+import { fieldFrom, placeSpark, shipOf } from "../../../testing/field_picture";
+import { PALETTES } from "../../../testing/roles";
+import { beltPalette } from "../../colors/palette";
+import { atlasFrames } from "../art";
 import { type WrittenHalo, energyOf } from "./energy";
-import { isFine } from "./rock_art";
+import { isFine } from "../rocks/rock_art";
 import {
   SPARK_CUTS,
   SPARK_FRAMES,

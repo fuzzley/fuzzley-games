@@ -19,7 +19,7 @@ import {
   isGlinted,
   laneWashAlpha,
   warningFrame,
-} from "../../../view/art/things";
+} from "../../../view/art/things/things";
 import { toCanvas } from "../../../view/field/field_metrics";
 import { type FieldView, wrappedBetween } from "../../../view/field/frame";
 import {

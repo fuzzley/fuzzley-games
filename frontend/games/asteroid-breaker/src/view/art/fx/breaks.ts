@@ -10,26 +10,31 @@
 import { easeOutCubic, lerp, shareDone } from "@fz/core/math";
 import { createRandom } from "@fz/core/random";
 import type { ArtScale, Point } from "@fz/phaser/shapes";
-import { TURN } from "../../rules/angles";
-import type { RockKindId } from "../../rules/catalog/rocks";
-import { ROCK_OUTLINES, type Rock } from "../../rules/rocks/rocks";
-import { type Moving, type Place, type Torus, across } from "../../rules/torus";
-import { ROCK_RADIUS } from "../../rules/tuning";
-import type { BeltPalette } from "../colors/palette";
-import { inLight } from "../colors/rock_light";
-import { mixTone } from "../colors/tones";
-import { BREAK_MS, HELD_MS } from "../effects/flourishes/timing";
+import { TURN } from "../../../rules/angles";
+import type { RockKindId } from "../../../rules/catalog/rocks";
+import { ROCK_OUTLINES, type Rock } from "../../../rules/rocks/rocks";
+import {
+  type Moving,
+  type Place,
+  type Torus,
+  across,
+} from "../../../rules/torus";
+import { ROCK_RADIUS } from "../../../rules/tuning";
+import type { BeltPalette } from "../../colors/palette";
+import { inLight } from "../../colors/rock_light";
+import { mixTone } from "../../colors/tones";
+import { BREAK_MS, HELD_MS } from "../../effects/flourishes/timing";
 import {
   type BySize,
   FIRST_SEED,
   bySize,
   rockColor,
   rockShape,
-} from "./rock_art";
+} from "../rocks/rock_art";
 import type { Energy } from "./energy";
-import type { Facet, Part } from "./rocks/cut";
-import { litBy } from "./rocks/light";
-import type { RockShape } from "./rocks/rock_shape";
+import type { Facet, Part } from "../rocks/cut";
+import { litBy } from "../rocks/light";
+import type { RockShape } from "../rocks/rock_shape";
 import {
   type Facing,
   around,
@@ -38,7 +43,7 @@ import {
   polar,
   reachAt,
   unitFacing,
-} from "./rocks/space";
+} from "../rocks/space";
 
 /** How long a broken rock shows whole, flashing, before it comes apart, in milliseconds. */
 const WHOLE_MS = 30;

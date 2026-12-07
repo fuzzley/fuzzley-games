@@ -1,6 +1,6 @@
 import type { GameObjects, Scene } from "phaser";
 import { MOST_SPARKS } from "../../../rules/tuning";
-import type { WrittenHalo } from "../../../view/art/energy";
+import type { WrittenHalo } from "../../../view/art/fx/energy";
 import {
   SPARK_CUTS,
   SPARK_FRAMES,
@@ -12,7 +12,7 @@ import {
   sparkSizeOf,
   sparkTail,
   sparkTurnOf,
-} from "../../../view/art/sparks";
+} from "../../../view/art/fx/sparks";
 import { type Drawn, wrappedBetween } from "../../../view/field/frame";
 import { Copies } from "../copies";
 import type { HaloPainter } from "../halo_painter";

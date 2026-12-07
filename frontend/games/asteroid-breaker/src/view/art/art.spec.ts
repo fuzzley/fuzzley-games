@@ -34,17 +34,17 @@ import {
   eyesFrame,
   furFrame,
   sparksFrames,
-} from "./pilot_art";
+} from "./ship/pilot_art";
 import {
   FLICKER_FRAMES,
   GAUGE_STEPS,
   POD_FRAMES,
   flameFrame,
   gaugeFrame,
-} from "./pod_art";
-import { isFine, rockFrames } from "./rock_art";
+} from "./ship/pod_art";
+import { isFine, rockFrames } from "./rocks/rock_art";
 import { MOST_BAKED_UNIT, bakedScale } from "./shapes";
-import { COMET_FRAMES, pickupFrame } from "./things";
+import { COMET_FRAMES, pickupFrame } from "./things/things";
 
 /** The largest atlas every device takes, a side. */
 const ATLAS_SIDE = 2048;

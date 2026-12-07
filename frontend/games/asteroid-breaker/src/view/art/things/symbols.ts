@@ -9,10 +9,10 @@ import {
   stroke,
   symbolLineStyle,
 } from "@fz/phaser/shapes";
-import type { PickupId } from "../../rules/catalog/pickups";
-import type { DeckButton } from "../steering/deck";
-import { turnedBy } from "./rocks/space";
-import { outward } from "./shapes";
+import type { PickupId } from "../../../rules/catalog/pickups";
+import type { DeckButton } from "../../steering/deck";
+import { turnedBy } from "../rocks/space";
+import { outward } from "../shapes";
 
 /**
  * Says what a symbol is drawn in: its color and the least its lines are

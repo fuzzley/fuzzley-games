@@ -1,5 +1,5 @@
 import type { Place } from "../../rules/torus";
-import type { PointsFont } from "../../view/art/points_art";
+import type { PointsFont } from "../../view/art/fx/points_art";
 import type { BeltPalette } from "../../view/colors/palette";
 import type { FieldMetrics } from "../../view/field/field_metrics";
 import type { Drawn, FieldView } from "../../view/field/frame";

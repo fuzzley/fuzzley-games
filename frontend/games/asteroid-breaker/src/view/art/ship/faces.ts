@@ -5,14 +5,14 @@
 // leans from, eased, so the fur lags a thrust and settles after.
 
 import type { FuzzballFace } from "@fz/style/fuzzball";
-import type { Pilot } from "../../rules/ship/pilots";
-import { thrustOf } from "../../rules/ship/ship";
-import { multiplierOf } from "../../rules/sparks/charge";
-import { stepsIn } from "../../rules/stepper";
-import type { Moving } from "../../rules/torus";
-import { HIT_GUARD_MS, SHIP_HIT_RADIUS } from "../../rules/tuning";
-import type { FieldEvent, FieldView } from "../field/frame";
-import { nearestThreat } from "../field/near";
+import type { Pilot } from "../../../rules/ship/pilots";
+import { thrustOf } from "../../../rules/ship/ship";
+import { multiplierOf } from "../../../rules/sparks/charge";
+import { stepsIn } from "../../../rules/stepper";
+import type { Moving } from "../../../rules/torus";
+import { HIT_GUARD_MS, SHIP_HIT_RADIUS } from "../../../rules/tuning";
+import type { FieldEvent, FieldView } from "../../field/frame";
+import { nearestThreat } from "../../field/near";
 
 /**
  * Describes the steps at which what the pilot's face answers for a while

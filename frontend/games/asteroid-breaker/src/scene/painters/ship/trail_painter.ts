@@ -1,7 +1,11 @@
 import { fadeAlpha, shareDone } from "@fz/core/math";
 import type { GameObjects, Scene } from "phaser";
 import { wrap } from "../../../rules/torus";
-import { POD_FRAMES, POD_REACH, ghostScale } from "../../../view/art/pod_art";
+import {
+  POD_FRAMES,
+  POD_REACH,
+  ghostScale,
+} from "../../../view/art/ship/pod_art";
 import {
   trailAlpha,
   trailOutlinesLaid,

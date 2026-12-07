@@ -1,21 +1,21 @@
 import { MOST_LIFT } from "@fz/style/fuzzball";
-import type { Field } from "../../rules/field/field";
-import type { FieldEventKind } from "../../rules/field/events";
-import { rockHitRadius } from "../../rules/rocks/rocks";
-import { stepsIn } from "../../rules/stepper";
-import type { Moving } from "../../rules/torus";
+import type { Field } from "../../../rules/field/field";
+import type { FieldEventKind } from "../../../rules/field/events";
+import { rockHitRadius } from "../../../rules/rocks/rocks";
+import { stepsIn } from "../../../rules/stepper";
+import type { Moving } from "../../../rules/torus";
 import {
   COMET_RADIUS,
   SHIP_HIT_RADIUS,
   STATIC_MOST,
   STATIC_STEPS,
-} from "../../rules/tuning";
+} from "../../../rules/tuning";
 import {
   fieldFrom,
   placeComet,
   placeRock,
   shipOf,
-} from "../../testing/field_picture";
+} from "../../../testing/field_picture";
 import {
   BLINK_MS,
   DASH_LEAN,

@@ -5,7 +5,7 @@ import {
   pickupFrame,
   pickupLook,
   restingLook,
-} from "../../../view/art/things";
+} from "../../../view/art/things/things";
 import { Copies } from "../copies";
 import type { PaintContext, Painter } from "../painter";
 

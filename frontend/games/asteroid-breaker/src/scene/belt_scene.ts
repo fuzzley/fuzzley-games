@@ -25,7 +25,7 @@ import {
 import { type Cameras, type GameObjects, Input, Scene } from "phaser";
 import type { Torus } from "../rules/torus";
 import { PICTURE_FRAMES, type Pictures } from "../view/art/art";
-import type { PointsFont } from "../view/art/points_art";
+import type { PointsFont } from "../view/art/fx/points_art";
 import { commandOfKey } from "../view/steering/controls";
 import { type Deck, deckOf } from "../view/steering/deck";
 import { effectsOf, flourishesOf } from "../view/effects/flourishes/effects";
@@ -67,7 +67,7 @@ import {
 import { LAYERS, type Layer, drawnBy } from "../view/field/layers";
 import type { BeltPalette } from "../view/colors/palette";
 import { farLight } from "../view/colors/rock_light";
-import { isFine, rockPictures } from "../view/art/rock_art";
+import { isFine, rockPictures } from "../view/art/rocks/rock_art";
 import { bakedScale } from "../view/art/shapes";
 import { MOST_FINGERS, Steering } from "../view/steering/steering";
 import {

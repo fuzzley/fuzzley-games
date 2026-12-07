@@ -18,7 +18,7 @@ import {
   orbLook,
   pickupFrame,
   restingLook,
-} from "../../../view/art/things";
+} from "../../../view/art/things/things";
 import { GOLDEN_ANGLE } from "../../../view/effects/flourishes/flourish";
 
 /** How much larger than its frame an orb shows breathed fully in, as the kit swells it. */

@@ -18,13 +18,13 @@ import {
   looseRadius,
   towFaceOf,
   towLookOf,
-} from "../../../view/art/crew";
-import { createFaceMoments, hearFace } from "../../../view/art/faces";
+} from "../../../view/art/ship/crew";
+import { createFaceMoments, hearFace } from "../../../view/art/ship/faces";
 import {
   ADRIFT_FRAMES,
   eyesFrame,
   eyesShift,
-} from "../../../view/art/pilot_art";
+} from "../../../view/art/ship/pilot_art";
 import {
   GOLDEN_ANGLE,
   blinkShown,

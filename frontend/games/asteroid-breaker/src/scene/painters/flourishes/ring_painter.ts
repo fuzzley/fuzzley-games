@@ -2,7 +2,7 @@ import { easeOutCubic, fadeAlpha, shareDone } from "@fz/core/math";
 import { type Playing, Turns } from "@fz/core/turns";
 import type { GameObjects, Scene } from "phaser";
 import { type Moving, type Torus, copyOffsets } from "../../../rules/torus";
-import { type Energy, energyOf } from "../../../view/art/energy";
+import { type Energy, energyOf } from "../../../view/art/fx/energy";
 import type { BeltPalette } from "../../../view/colors/palette";
 import {
   RESCUE_RING,

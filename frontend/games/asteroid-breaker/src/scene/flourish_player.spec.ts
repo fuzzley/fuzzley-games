@@ -23,10 +23,15 @@ import {
   withShip,
 } from "../testing/belt_board";
 import { loggedOn, placeRock } from "../testing/field_picture";
-import { energyOf } from "../view/art/energy";
-import { burrInk } from "../view/art/things";
-import { ADRIFT_FRAMES } from "../view/art/pilot_art";
-import { breakOf, impactOf, shardPushOf, rimToward } from "../view/art/breaks";
+import { energyOf } from "../view/art/fx/energy";
+import { burrInk } from "../view/art/things/things";
+import { ADRIFT_FRAMES } from "../view/art/ship/pilot_art";
+import {
+  breakOf,
+  impactOf,
+  shardPushOf,
+  rimToward,
+} from "../view/art/fx/breaks";
 import { RESCUE_RING, SPRING } from "../view/effects/flourishes/rescue";
 import { RINGS, ringOf } from "../view/effects/flourishes/flourish";
 import {

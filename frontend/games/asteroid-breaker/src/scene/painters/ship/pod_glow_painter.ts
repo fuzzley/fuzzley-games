@@ -4,7 +4,7 @@ import {
   type Energy,
   type WrittenHalo,
   energyOf,
-} from "../../../view/art/energy";
+} from "../../../view/art/fx/energy";
 import type { BeltPalette } from "../../../view/colors/palette";
 import {
   POD_FLASH,

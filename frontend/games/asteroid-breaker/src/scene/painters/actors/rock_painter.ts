@@ -2,7 +2,7 @@ import { shareDone } from "@fz/core/math";
 import type { GameObjects, Scene } from "phaser";
 import { type Moving, across, wrap } from "../../../rules/torus";
 import { ROCK_RADIUS } from "../../../rules/tuning";
-import { ROCK_REACH, rockFrame } from "../../../view/art/rock_art";
+import { ROCK_REACH, rockFrame } from "../../../view/art/rocks/rock_art";
 import { STRUCK_LIGHT } from "../../../view/colors/rock_light";
 import { flashAlpha } from "../../../view/effects/flourishes/flourish";
 import { FLASH_MS } from "../../../view/effects/flourishes/timing";

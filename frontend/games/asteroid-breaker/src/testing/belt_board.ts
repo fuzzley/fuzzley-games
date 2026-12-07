@@ -21,7 +21,7 @@ import {
 import { listOf } from "../scene/layer_order";
 import type { Copies } from "../scene/painters/copies";
 import type { Pictures } from "../view/art/art";
-import { type PointsFont, letteringUnit } from "../view/art/points_art";
+import { type PointsFont, letteringUnit } from "../view/art/fx/points_art";
 import { bakedScale } from "../view/art/shapes";
 import { type BeltPalette, beltPalette } from "../view/colors/palette";
 import { SOUND_NAMES, type SoundSwitches } from "../view/effects/audio/sounds";

@@ -1,7 +1,7 @@
 import type { ArtFrame, ArtScale, DrawCommand, Point } from "@fz/phaser/shapes";
 import { distanceToSegment } from "@fz/phaser/testing/pure";
 import { atlasFrames } from "../view/art/art";
-import { isFine } from "../view/art/rock_art";
+import { isFine } from "../view/art/rocks/rock_art";
 import { bakedScale } from "../view/art/shapes";
 import { type PaletteRoles, beltPalette } from "../view/colors/palette";
 

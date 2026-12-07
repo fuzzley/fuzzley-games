@@ -75,14 +75,14 @@ import {
   deckFrames,
   tagFrame,
 } from "../view/art/art";
-import { BLINK_MS, DASH_LEAN } from "../view/art/faces";
+import { BLINK_MS, DASH_LEAN } from "../view/art/ship/faces";
 import {
   ADRIFT_FRAMES,
   eyesFrame,
   eyesShift,
   furFrame,
   sparkCore,
-} from "../view/art/pilot_art";
+} from "../view/art/ship/pilot_art";
 import {
   ENGINES_BEHIND,
   FLICKER_FRAMES,
@@ -93,13 +93,13 @@ import {
   flameShare,
   gaugeFrame,
   rimFlashAlpha,
-} from "../view/art/pod_art";
+} from "../view/art/ship/pod_art";
 import {
   isFine,
   rockFrame,
   rockFrames,
   rockPictures,
-} from "../view/art/rock_art";
+} from "../view/art/rocks/rock_art";
 import { MOST_BAKED_UNIT, bakedScale } from "../view/art/shapes";
 import {
   SOUNDS,

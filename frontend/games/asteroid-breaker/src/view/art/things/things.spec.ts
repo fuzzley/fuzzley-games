@@ -5,15 +5,15 @@ import {
   widthOf,
 } from "@fz/phaser/shapes";
 import { drawnIn, frameNamed } from "@fz/phaser/testing/pure";
-import { PICKUP_IDS, type PickupId } from "../../rules/catalog/pickups";
-import { type Floating, createPickups } from "../../rules/rocks/drops";
-import { stepsIn } from "../../rules/stepper";
+import { PICKUP_IDS, type PickupId } from "../../../rules/catalog/pickups";
+import { type Floating, createPickups } from "../../../rules/rocks/drops";
+import { stepsIn } from "../../../rules/stepper";
 import {
   BURR_RADIUS,
   COMET_MARGIN,
   MOST_CLINGING,
   PICKUP_BLINK_MS,
-} from "../../rules/tuning";
+} from "../../../rules/tuning";
 import {
   ART_FRAMES,
   ART_PALETTE,
@@ -21,16 +21,16 @@ import {
   ART_SCALES,
   edgeOf,
   reachOf,
-} from "../../testing/art_frames";
-import { ROLES } from "../../testing/roles";
-import { beltPalette } from "../colors/palette";
-import { mixTone } from "../colors/tones";
-import { GOLDEN_ANGLE } from "../effects/flourishes/flourish";
-import { CHEVRON_LITS, type ChevronLit } from "../field/warning";
-import { atlasFrames } from "./art";
-import { energyOf } from "./energy";
-import { isFine } from "./rock_art";
-import { bakedScale, outlineWidth } from "./shapes";
+} from "../../../testing/art_frames";
+import { ROLES } from "../../../testing/roles";
+import { beltPalette } from "../../colors/palette";
+import { mixTone } from "../../colors/tones";
+import { GOLDEN_ANGLE } from "../../effects/flourishes/flourish";
+import { CHEVRON_LITS, type ChevronLit } from "../../field/warning";
+import { atlasFrames } from "../art";
+import { energyOf } from "../fx/energy";
+import { isFine } from "../rocks/rock_art";
+import { bakedScale, outlineWidth } from "../shapes";
 import {
   BURR_FRAMES,
   BURR_HOLDS,

@@ -9,15 +9,15 @@ import {
   MOST_LIFT,
   lookOffset,
 } from "@fz/style/fuzzball";
-import { STRAY_RADIUS } from "../../rules/tuning";
+import { STRAY_RADIUS } from "../../../rules/tuning";
 import {
   ART_FRAMES,
   ART_PALETTE,
   ART_SCALE,
   reachOf,
-} from "../../testing/art_frames";
-import type { BeltPalette } from "../colors/palette";
-import { mixTone } from "../colors/tones";
+} from "../../../testing/art_frames";
+import type { BeltPalette } from "../../colors/palette";
+import { mixTone } from "../../colors/tones";
 import {
   ADRIFT_FRAMES,
   BAIL_OUT_RADIUS,

@@ -48,7 +48,7 @@ import {
 import { paintRoles } from "@fz/style/testing";
 import { ROLES } from "../../testing/roles";
 import { FIELD_ROLES } from "./field_roles";
-import type { PointsLettering } from "../../view/art/points_art";
+import type { PointsLettering } from "../../view/art/fx/points_art";
 import {
   type BoardSetting,
   FRAME_CSS_PX,

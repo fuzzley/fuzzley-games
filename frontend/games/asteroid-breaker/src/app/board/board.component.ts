@@ -37,7 +37,7 @@ import {
   POINTS_CHARACTERS,
   type PointsFont,
   pointsFace,
-} from "../../view/art/points_art";
+} from "../../view/art/fx/points_art";
 import {
   type BoardSetting,
   FRAME_CSS_PX,

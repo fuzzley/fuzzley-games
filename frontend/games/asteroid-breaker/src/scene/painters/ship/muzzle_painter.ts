@@ -4,7 +4,7 @@ import {
   MUZZLE_FRAME,
   MUZZLE_REACH,
   muzzleHalo,
-} from "../../../view/art/energy";
+} from "../../../view/art/fx/energy";
 import {
   muzzleAt,
   muzzleBeatOf,

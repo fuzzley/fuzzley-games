@@ -7,7 +7,7 @@ import {
   startBoard,
 } from "../../../testing/belt_board";
 import { placeShot } from "../../../testing/field_picture";
-import { SHOT_FRAMES, SHOT_REACH } from "../../../view/art/energy";
+import { SHOT_FRAMES, SHOT_REACH } from "../../../view/art/fx/energy";
 
 /** Returns the frame the first shot slot's image shows. */
 function frameShown(board: Board): string | undefined {

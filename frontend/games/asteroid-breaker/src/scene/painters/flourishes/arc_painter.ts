@@ -35,13 +35,13 @@ import {
   zapEnds,
   zapLeap,
   zapStrength,
-} from "../../../view/art/arcs";
+} from "../../../view/art/fx/arcs";
 import {
   type Energy,
   type WrittenHalo,
   energyOf,
-} from "../../../view/art/energy";
-import { POD_REACH } from "../../../view/art/pod_art";
+} from "../../../view/art/fx/energy";
+import { POD_REACH } from "../../../view/art/ship/pod_art";
 import type { BeltPalette } from "../../../view/colors/palette";
 import { type FieldMetrics, toCanvas } from "../../../view/field/field_metrics";
 import type { FieldEvent, FieldView } from "../../../view/field/frame";

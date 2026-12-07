@@ -7,12 +7,12 @@
 
 import { easeOutCubic } from "@fz/core/math";
 import type { FuzzballFace } from "@fz/style/fuzzball";
-import { type Loose, stepsLeftOf } from "../../rules/hazards/loose";
-import { stepsIn } from "../../rules/stepper";
-import { type Moving, type Torus, across } from "../../rules/torus";
-import { LOOSE_SWELL_MS, STRAY_RADIUS } from "../../rules/tuning";
-import type { FieldView } from "../field/frame";
-import { nearestThreat } from "../field/near";
+import { type Loose, stepsLeftOf } from "../../../rules/hazards/loose";
+import { stepsIn } from "../../../rules/stepper";
+import { type Moving, type Torus, across } from "../../../rules/torus";
+import { LOOSE_SWELL_MS, STRAY_RADIUS } from "../../../rules/tuning";
+import type { FieldView } from "../../field/frame";
+import { nearestThreat } from "../../field/near";
 import {
   FACE_MS,
   type FaceMoments,

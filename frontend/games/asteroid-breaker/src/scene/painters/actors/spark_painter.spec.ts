@@ -13,14 +13,14 @@ import {
   zoomOf,
 } from "../../../testing/belt_board";
 import { placeSpark, shipOf } from "../../../testing/field_picture";
-import { type WrittenHalo, haloAlpha } from "../../../view/art/energy";
+import { type WrittenHalo, haloAlpha } from "../../../view/art/fx/energy";
 import {
   SPARK_CUTS,
   SPARK_FRAMES,
   SPARK_TAIL_LENGTH,
   sparkHalo,
   sparkTurnOf,
-} from "../../../view/art/sparks";
+} from "../../../view/art/fx/sparks";
 import type { Copies } from "../copies";
 import { HALO_DISC } from "../halo_painter";
 

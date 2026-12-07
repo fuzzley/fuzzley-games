@@ -145,7 +145,7 @@ fewer and no boulders, and only from `SPREAD_FORMATIONS` for the rest
   the `player-text` skill's catalog lines are. The compiler then asks for:
   - how it is cut and marked at each size it comes in, in `KIND_CUTS`
     (`src/view/art/rocks/rock_shape.ts`);
-  - how it comes apart, in `BREAK_STYLES` (`src/view/art/breaks.ts`);
+  - how it comes apart, in `BREAK_STYLES` (`src/view/art/fx/breaks.ts`);
   - its ink in both sets of inks (`src/view/colors/inks.ts`), which the
     contrast spec checks at 3:1 against the field;
   - its break's sound at each size, in `BREAK_SOUNDS`, and its held hit's,
@@ -155,9 +155,9 @@ fewer and no boulders, and only from `SPREAD_FORMATIONS` for the rest
   Endless lays only the kinds its budget buys, a crystal and its boulders.
 - **A kind of boulder takes a sheet of the atlas's room,** so a set piece
   is drawn in two outlines (`SET_PIECE_OUTLINES` in
-  `src/view/art/rock_art.ts`). Add a new kind of boulder there: the
+  `src/view/art/rocks/rock_art.ts`). Add a new kind of boulder there: the
   compiler doesn't ask. The atlas packs to 4096 pixels square, and
-  `src/view/art/rock_art.spec.ts` fails a kind that won't fit.
+  `src/view/art/rocks/rock_art.spec.ts` fails a kind that won't fit.
 - **A trait is a case of `RockTrait`** (`src/rules/catalog/rocks.ts`) and
   its rule in `TRAIT_RULES` (`src/rules/rocks/rocks.ts`), at the moments
   `TraitRule` names there. One another part reads, as the pickups read
@@ -184,7 +184,7 @@ fewer and no boulders, and only from `SPREAD_FORMATIONS` for the rest
 - **A pickup is an entry in `PICKUPS`:** its name and sentence, written as
   the `player-text` skill's catalog lines are, its weight in the pool, the
   wave it joins from and its effect. The compiler asks for its symbol in
-  `SYMBOLS` (`src/view/art/symbols.ts`) and its catch's sound in
+  `SYMBOLS` (`src/view/art/things/symbols.ts`) and its catch's sound in
   `CATCH_SOUNDS` (`src/view/effects/audio/sounds.ts`). The catalog spec holds the
   pickups to the order they join the pool in, and each to first coming at
   its `from`.
@@ -193,12 +193,12 @@ fewer and no boulders, and only from `SPREAD_FORMATIONS` for the rest
   (`src/rules/rocks/pickups.ts`): what it does as it starts and as it ends,
   reaching only what of the field the pickups act on (`PickupField`). The
   compiler asks for its group's rim on its pickups' orbs, in `ORB_RIMS`
-  (`src/view/art/things.ts`), and its sounds as it starts and as its time
+  (`src/view/art/things/things.ts`), and its sounds as it starts and as its time
   runs out, or none, in `START_SOUNDS` and `END_SOUNDS`
   (`src/view/effects/audio/sounds.ts`). The saved game keeps no effect in play,
   as it keeps no pickup or shot.
 - **A weapon is an entry in `WEAPONS`,** which a `weapon` effect arms the
   ship with for its time. The compiler asks for its shot's sound in
   `SHOT_SOUNDS` (`src/view/effects/audio/sounds.ts`) and its shot's art in
-  `SHOTS` (`src/view/art/energy.ts`). The catalog spec asks for a pickup
+  `SHOTS` (`src/view/art/fx/energy.ts`). The catalog spec asks for a pickup
   that hands it to the ship.

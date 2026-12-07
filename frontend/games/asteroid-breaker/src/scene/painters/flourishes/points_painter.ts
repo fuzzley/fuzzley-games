@@ -12,7 +12,7 @@ import {
   letteringUnit,
   pointsLayout,
   pointsSheet,
-} from "../../../view/art/points_art";
+} from "../../../view/art/fx/points_art";
 import type { BeltPalette } from "../../../view/colors/palette";
 import {
   MOST_POINTS_CHARACTERS,

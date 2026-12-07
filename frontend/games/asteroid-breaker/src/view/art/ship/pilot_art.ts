@@ -36,10 +36,10 @@ import {
   lookOffset,
 } from "@fz/style/fuzzball";
 import { itemAt, recordOf } from "@fz/core/records";
-import type { Moving, Place } from "../../rules/torus";
-import { STRAY_RADIUS } from "../../rules/tuning";
-import type { BeltPalette } from "../colors/palette";
-import { mixTone } from "../colors/tones";
+import type { Moving, Place } from "../../../rules/torus";
+import { STRAY_RADIUS } from "../../../rules/tuning";
+import type { BeltPalette } from "../../colors/palette";
+import { mixTone } from "../../colors/tones";
 import { PILOT_SIZE, canopyWithin } from "./pod_art";
 
 /** Names where a pilot is drawn: upright in the pod's canopy, or adrift in a bubble, a stray's or a pilot's bailing out. */

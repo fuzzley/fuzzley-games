@@ -1,7 +1,7 @@
 import { type Playing, Turns } from "@fz/core/turns";
 import type { GameObjects, Scene } from "phaser";
 import { type Moving, copyOffsets } from "../../../rules/torus";
-import type { WrittenHalo } from "../../../view/art/energy";
+import type { WrittenHalo } from "../../../view/art/fx/energy";
 import { around } from "../../../view/art/rocks/space";
 import type { BeltPalette } from "../../../view/colors/palette";
 import {

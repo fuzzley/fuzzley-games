@@ -16,7 +16,7 @@ import type { Pilot } from "../rules/ship/pilots";
 import type { Steer } from "../rules/ship/ship";
 import { multiplierOf, stepOf } from "../rules/sparks/charge";
 import { type WaveEntry, waveEntryOf } from "../rules/waves/waves";
-import { createFaceMoments, faceOf, hearFace, liftOf } from "./art/faces";
+import { createFaceMoments, faceOf, hearFace, liftOf } from "./art/ship/faces";
 import { type Buzz, CLEARED_BUZZ, LOST_BUZZ } from "./effects/haptics";
 import { clearedDelayMs, resultDelayMs } from "./effects/flourishes/timing";
 import { TALLY_COUNT_MS, nextWaveWords } from "./tally";

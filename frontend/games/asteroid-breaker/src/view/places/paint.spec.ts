@@ -2,7 +2,7 @@ import type { PaintCommand, Point, WashCommand } from "@fz/phaser/shapes";
 import { FIELD_ROLES } from "../../app/board/field_roles";
 import { NARROWEST, TALLEST, WIDEST } from "../../testing/autopilot";
 import { PALETTES } from "../../testing/roles";
-import { CONSTELLATION } from "../art/pilot_art";
+import { CONSTELLATION } from "../art/ship/pilot_art";
 import { beltPalette } from "../colors/palette";
 import { starCount } from "../field/specks";
 import { type PlaceColors, hardOther, placeColors, starColor } from "./colors";

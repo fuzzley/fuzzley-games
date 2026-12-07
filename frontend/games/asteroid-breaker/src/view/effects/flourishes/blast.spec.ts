@@ -7,7 +7,7 @@ import {
   placeRock,
 } from "../../../testing/field_picture";
 import { ROLES } from "../../../testing/roles";
-import { energyOf } from "../../art/energy";
+import { energyOf } from "../../art/fx/energy";
 import { beltPalette } from "../../colors/palette";
 import { mixTone } from "../../colors/tones";
 import {

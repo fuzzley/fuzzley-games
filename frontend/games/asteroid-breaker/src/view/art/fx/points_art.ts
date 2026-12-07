@@ -6,7 +6,7 @@
 // `Text` of it draws.
 
 import { isKeyOf, keysOf, recordOf } from "@fz/core/records";
-import { wholePixels } from "../field/field_metrics";
+import { wholePixels } from "../../field/field_metrics";
 
 /**
  * How tall the points are written, and how wide the outline round them, in

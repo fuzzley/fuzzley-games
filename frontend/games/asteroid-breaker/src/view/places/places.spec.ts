@@ -1,7 +1,7 @@
 import type { Area, Point } from "@fz/phaser/shapes";
 import { FIELD_SHORT_SIDE } from "../../rules/tuning";
 import { ENDLESS, SECTORS } from "../../rules/waves/waves";
-import { CONSTELLATION } from "../art/pilot_art";
+import { CONSTELLATION } from "../art/ship/pilot_art";
 import { MOST_STARS } from "../field/specks";
 import type { Mark } from "./marks";
 import { PLACE_IDS, type PlaceId, backdropOf, placeOfSector } from "./places";

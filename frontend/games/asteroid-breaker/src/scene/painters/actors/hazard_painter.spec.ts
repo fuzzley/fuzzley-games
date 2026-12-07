@@ -27,7 +27,7 @@ import {
   burrGlintAt,
   laneWashAlpha,
   warningFrame,
-} from "../../../view/art/things";
+} from "../../../view/art/things/things";
 
 /**
  * A canvas large enough for a burr clinging's barbs and glint: a field unit

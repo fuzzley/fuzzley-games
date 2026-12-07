@@ -36,8 +36,8 @@ import {
   sparkAt,
   towardShip,
   wholeAt,
-} from "../../../view/art/breaks";
-import { type Energy, energyOf } from "../../../view/art/energy";
+} from "../../../view/art/fx/breaks";
+import { type Energy, energyOf } from "../../../view/art/fx/energy";
 import type { BeltPalette } from "../../../view/colors/palette";
 import {
   BREAK_MS,
