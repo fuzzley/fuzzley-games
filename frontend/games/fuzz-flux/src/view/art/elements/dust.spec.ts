@@ -4,7 +4,7 @@ import { frameNamed } from "@fz/phaser/testing/pure";
 import { KIND_IDS, type KindId } from "../../../rules/catalog/kinds";
 import { ART_PALETTE, ART_SCALE } from "../../../testing/art_frames";
 import { type Grid, coverageOf } from "../../../testing/coverage";
-import { bodyInksOf, bodyOf } from "../bodies";
+import { bodyInksOf, bodyOf } from "../piece/bodies";
 import { SQUARE, inPixels } from "../design_square";
 import { type Dusty, FRAMES } from "../frame_names";
 import { wellFrame } from "../well";

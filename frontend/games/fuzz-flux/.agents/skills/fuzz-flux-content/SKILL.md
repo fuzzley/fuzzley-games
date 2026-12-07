@@ -157,7 +157,7 @@ whole commit or two:
    `atlasFrames()` (`src/view/art/frames.ts`), whose spec holds the atlas
    to its room. What it wears on a fuzzball, behind it or over it, is
    named by `behindFrameOf()` or `overFrameOf()`
-   (`src/view/art/piece_frames.ts`). Its inks are in
+   (`src/view/art/piece/piece_frames.ts`). Its inks are in
    `src/view/colors/inks.ts`, or the board's palette
    (`src/view/colors/palette.ts`), each a pair in
    `src/view/colors/contrast.spec.ts` with what it lies on, and its picture

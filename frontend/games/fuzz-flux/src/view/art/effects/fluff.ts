@@ -19,11 +19,11 @@ import {
   ring,
   stroke,
 } from "@fz/phaser/shapes";
-import { KIND_IDS } from "../../rules/catalog/kinds";
-import type { BoardPalette } from "../colors/palette";
-import { SQUARE, atLeastAPixel, inPixels } from "./design_square";
-import { FRAMES, RING_RUNGS, type RingRung } from "./frame_names";
-import { rimOf } from "./rim";
+import { KIND_IDS } from "../../../rules/catalog/kinds";
+import type { BoardPalette } from "../../colors/palette";
+import { SQUARE, atLeastAPixel, inPixels } from "../design_square";
+import { FRAMES, RING_RUNGS, type RingRung } from "../frame_names";
+import { rimOf } from "../rim";
 import { rungRadius, rungRatio } from "./ring_ladder";
 
 /** The color of the frames the scene tints. */

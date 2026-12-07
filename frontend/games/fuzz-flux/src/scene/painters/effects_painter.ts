@@ -1,9 +1,13 @@
 import { itemAt } from "@fz/core/records";
 import { type Playing, Turns } from "@fz/core/turns";
 import type { GameObjects, Scene } from "phaser";
-import { BOLT_LENGTH, STREAK_HEAD } from "../../view/art/fluff";
+import { BOLT_LENGTH, STREAK_HEAD } from "../../view/art/effects/fluff";
 import { FRAMES, RING_RUNGS } from "../../view/art/frame_names";
-import { onLadder, ringRung, rungRadius } from "../../view/art/ring_ladder";
+import {
+  onLadder,
+  ringRung,
+  rungRadius,
+} from "../../view/art/effects/ring_ladder";
 import {
   type Streak,
   type StreakRun,

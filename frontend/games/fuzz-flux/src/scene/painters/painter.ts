@@ -9,7 +9,7 @@ import { type Playing, Turns } from "@fz/core/turns";
 import type { CssRect } from "@fz/phaser/layout";
 import type { ArtScale } from "@fz/phaser/shapes";
 import type { GameObjects } from "phaser";
-import { opacityOf } from "../../view/art/piece_look";
+import { opacityOf } from "../../view/art/piece/piece_look";
 import type { BoardMetrics } from "../../view/board/metrics";
 import type { BoardPalette } from "../../view/colors/palette";
 import type { Frame } from "../../view/timeline/sample";

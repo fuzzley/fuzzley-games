@@ -1,6 +1,6 @@
 import { lookOffset, restingLook } from "@fz/style/fuzzball";
-import type { Fuzzball, Piece } from "../../rules/catalog/pieces";
-import { BURRED_SCALE } from "./elements/burr";
+import type { Fuzzball, Piece } from "../../../rules/catalog/pieces";
+import { BURRED_SCALE } from "../elements/burr";
 import { EYES_GRID, EYES_LOOK, eyesSeatOf } from "./eyes";
 import { FRIZZBALL_EYES_SEAT } from "./frizzball";
 import {

@@ -18,18 +18,18 @@ import {
   scaledBy,
   shifted,
 } from "@fz/phaser/shapes";
-import { KIND_IDS, type KindId } from "../../rules/catalog/kinds";
-import type { BoardPalette } from "../colors/palette";
-import { BODY, atLeastAPixel, inPixels } from "./design_square";
-import { FRAMES, FURS, type Fur, LIFTS, type Lift } from "./frame_names";
-import { AMBER } from "./kinds/amber";
-import { BLUE } from "./kinds/blue";
-import { GREEN } from "./kinds/green";
-import type { KindArt } from "./kinds/kind_art";
-import { PINK } from "./kinds/pink";
-import { RED } from "./kinds/red";
-import { VIOLET } from "./kinds/violet";
-import { rimOf } from "./rim";
+import { KIND_IDS, type KindId } from "../../../rules/catalog/kinds";
+import type { BoardPalette } from "../../colors/palette";
+import { BODY, atLeastAPixel, inPixels } from "../design_square";
+import { FRAMES, FURS, type Fur, LIFTS, type Lift } from "../frame_names";
+import { AMBER } from "../kinds/amber";
+import { BLUE } from "../kinds/blue";
+import { GREEN } from "../kinds/green";
+import type { KindArt } from "../kinds/kind_art";
+import { PINK } from "../kinds/pink";
+import { RED } from "../kinds/red";
+import { VIOLET } from "../kinds/violet";
+import { rimOf } from "../rim";
 import { RIM, SPECIAL_ART } from "./specials";
 
 /** Each kind's art, by its id, so a kind cataloged without art fails to compile. */

@@ -12,16 +12,16 @@ import {
   type FuzzballFace,
   lookOffset,
 } from "@fz/style/fuzzball";
-import { KIND_IDS } from "../../rules/catalog/kinds";
+import { KIND_IDS } from "../../../rules/catalog/kinds";
 import {
   ART_SCALE,
   SMALLEST_SCALE,
   billionths,
-} from "../../testing/art_frames";
+} from "../../../testing/art_frames";
 import { seatOf } from "./bodies";
-import { BODY, SQUARE } from "./design_square";
+import { BODY, SQUARE } from "../design_square";
 import { EYES_GRID, EYES_LOOK, eyesFrames, eyesSeatOf } from "./eyes";
-import { FRAMES, FURS } from "./frame_names";
+import { FRAMES, FURS } from "../frame_names";
 
 /** The eyes at the specs' scale, a device pixel to each of the design's units. */
 const EYES = eyesFrames(ART_SCALE);

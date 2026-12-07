@@ -14,10 +14,10 @@ import {
   quadraticPoints,
   stroke,
 } from "@fz/phaser/shapes";
-import type { BoardPalette } from "../colors/palette";
-import { SQUARE, atLeastAPixel, inPixels } from "./design_square";
-import { FRAMES, TIMES, type Times } from "./frame_names";
-import { rimOf } from "./rim";
+import type { BoardPalette } from "../../colors/palette";
+import { SQUARE, atLeastAPixel, inPixels } from "../design_square";
+import { FRAMES, TIMES, type Times } from "../frame_names";
+import { rimOf } from "../rim";
 
 /** A figure's strokes, each a line through points, in shares of its box across and down. */
 type Figure = readonly (readonly Point[])[];

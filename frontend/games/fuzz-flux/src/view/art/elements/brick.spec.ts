@@ -10,7 +10,7 @@ import {
   ART_SCALE,
   billionths,
 } from "../../../testing/art_frames";
-import { fluffFrames } from "../fluff";
+import { fluffFrames } from "../effects/fluff";
 import { FRAMES } from "../frame_names";
 import { wellFrame } from "../well";
 import {

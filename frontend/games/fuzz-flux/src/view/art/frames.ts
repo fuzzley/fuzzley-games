@@ -2,17 +2,17 @@
 
 import type { ArtFrame, ArtScale } from "@fz/phaser/shapes";
 import type { BoardPalette } from "../colors/palette";
-import { bodyFrames } from "./bodies";
+import { bodyFrames } from "./piece/bodies";
 import { brickFrames } from "./elements/brick";
 import { burrFrames } from "./elements/burr";
 import { cageFrames } from "./elements/cage";
 import { dustFrames } from "./elements/dust";
 import { sleepyheadFrame } from "./elements/sleepyhead";
 import { windFrames } from "./elements/wind";
-import { eyesFrames } from "./eyes";
-import { fluffFrames } from "./fluff";
-import { frizzballFrames } from "./frizzball";
-import { markFrames } from "./marks";
+import { eyesFrames } from "./piece/eyes";
+import { fluffFrames } from "./effects/fluff";
+import { frizzballFrames } from "./piece/frizzball";
+import { markFrames } from "./effects/marks";
 import { wellFrame } from "./well";
 
 /** The largest square the atlas is baked at, in device pixels: 96 CSS pixels at a pixel ratio of 3. */

@@ -13,7 +13,7 @@ import {
 } from "@fz/phaser/shapes";
 import type { BoardPalette } from "../../colors/palette";
 import { BODY, inPixels, polar } from "../design_square";
-import { tuftOf } from "../fluff";
+import { tuftOf } from "../effects/fluff";
 import { FRAMES } from "../frame_names";
 
 /** How large a burred fuzzball is drawn, as a share of a plain one, so its fur stands off its ring. */

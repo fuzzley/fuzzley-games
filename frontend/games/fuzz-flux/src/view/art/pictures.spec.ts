@@ -10,7 +10,7 @@ import { ART_PALETTE, ART_SCALE, billionths } from "../../testing/art_frames";
 import { BURRED_SCALE } from "./elements/burr";
 import { DUSTY, FRAMES, type FrameName } from "./frame_names";
 import { atlasFrames, bakedScale } from "./frames";
-import { eyesSeatOn } from "./piece_frames";
+import { eyesSeatOn } from "./piece/piece_frames";
 import { PICTURE_FRAMES, atlasWithPictures, pictureFrames } from "./pictures";
 
 /** The side of a page of the atlas's budget. */

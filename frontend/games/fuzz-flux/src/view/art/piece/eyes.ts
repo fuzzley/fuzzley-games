@@ -21,10 +21,10 @@ import {
   type FuzzballFace,
   type FuzzballLook,
 } from "@fz/style/fuzzball";
-import { KIND_IDS, type KindId } from "../../rules/catalog/kinds";
+import { KIND_IDS, type KindId } from "../../../rules/catalog/kinds";
 import { seatOf } from "./bodies";
-import { BODY, SQUARE } from "./design_square";
-import { FRAMES, type FrameName, FURS, type Fur } from "./frame_names";
+import { BODY, SQUARE } from "../design_square";
+import { FRAMES, type FrameName, FURS, type Fur } from "../frame_names";
 
 /**
  * How many squares a unit of the house fuzzball's grid is on a plain

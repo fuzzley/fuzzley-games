@@ -1,7 +1,7 @@
 import type { GameObjects, Scene } from "phaser";
 import type { Piece } from "../../rules/catalog/pieces";
 import { FRAMES } from "../../view/art/frame_names";
-import { type ImageLook, PieceLook } from "../../view/art/piece_look";
+import { type ImageLook, PieceLook } from "../../view/art/piece/piece_look";
 import type { Breath } from "../../view/idle/breaths";
 import type { Sampled } from "../../view/timeline/timeline";
 import { ATLAS } from "../atlas";

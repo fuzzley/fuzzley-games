@@ -1,17 +1,23 @@
 import { type ArtFrame, type DrawCommand, extentOf } from "@fz/phaser/shapes";
 import { frameNamed } from "@fz/phaser/testing/pure";
-import { KIND_IDS, type KindId } from "../../rules/catalog/kinds";
-import { SPECIAL_IDS } from "../../rules/catalog/specials";
+import { KIND_IDS, type KindId } from "../../../rules/catalog/kinds";
+import { SPECIAL_IDS } from "../../../rules/catalog/specials";
 import {
   ART_PALETTE,
   ART_SCALE,
   SMALLEST_SCALE,
   billionths,
-} from "../../testing/art_frames";
-import { coverageOf, shareApart } from "../../testing/coverage";
+} from "../../../testing/art_frames";
+import { coverageOf, shareApart } from "../../../testing/coverage";
 import { bodyFrames, bodyInksOf, bodyOf, seatOf } from "./bodies";
-import { BODY, SQUARE } from "./design_square";
-import { FRAMES, FRAME_NAMES, type Fur, LIFTS, type Lift } from "./frame_names";
+import { BODY, SQUARE } from "../design_square";
+import {
+  FRAMES,
+  FRAME_NAMES,
+  type Fur,
+  LIFTS,
+  type Lift,
+} from "../frame_names";
 
 /** The bodies in the specs' palette, at their scale, a device pixel to each of the design's units. */
 const BODIES = bodyFrames(ART_PALETTE, ART_SCALE);

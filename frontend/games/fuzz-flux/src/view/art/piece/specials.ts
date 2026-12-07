@@ -14,9 +14,9 @@ import {
   polygon,
   stroke,
 } from "@fz/phaser/shapes";
-import type { SpecialId } from "../../rules/catalog/specials";
-import { BODY, polar } from "./design_square";
-import { strand, strokes } from "./kinds/kind_art";
+import type { SpecialId } from "../../../rules/catalog/specials";
+import { BODY, polar } from "../design_square";
+import { strand, strokes } from "../kinds/kind_art";
 
 /** Says how a special is drawn, on the design's square, about its fuzzball's body's middle. */
 interface SpecialArt {

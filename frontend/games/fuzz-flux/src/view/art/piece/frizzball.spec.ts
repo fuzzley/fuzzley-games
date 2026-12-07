@@ -21,11 +21,11 @@ import {
   ART_SCALE,
   SMALLEST_SCALE,
   billionths,
-} from "../../testing/art_frames";
-import { type BoardPalette, boardPalette } from "../colors/palette";
-import { BODY, SQUARE } from "./design_square";
+} from "../../../testing/art_frames";
+import { type BoardPalette, boardPalette } from "../../colors/palette";
+import { BODY, SQUARE } from "../design_square";
 import { eyesFrames } from "./eyes";
-import { FRAMES } from "./frame_names";
+import { FRAMES } from "../frame_names";
 import { FRIZZBALL_EYES_SEAT, frizzballFrames } from "./frizzball";
 
 /** The frizzball's frames in the specs' palette, at their scale. */

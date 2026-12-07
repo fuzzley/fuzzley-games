@@ -13,7 +13,7 @@ import {
   billionths,
 } from "../../../testing/art_frames";
 import { BODY, SQUARE } from "../design_square";
-import { HOUSE_EYES, eyesDrawing } from "../eyes";
+import { HOUSE_EYES, eyesDrawing } from "../piece/eyes";
 import { FRAMES } from "../frame_names";
 import { sleepyheadFrame } from "./sleepyhead";
 

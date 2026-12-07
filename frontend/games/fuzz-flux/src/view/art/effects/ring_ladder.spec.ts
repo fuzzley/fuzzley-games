@@ -1,7 +1,7 @@
 import { itemAt } from "@fz/core/records";
-import { ART_SCALE } from "../../testing/art_frames";
-import { ringLine, ringRadius } from "../effects/flourishes";
-import { RING_RUNGS } from "./frame_names";
+import { ART_SCALE } from "../../../testing/art_frames";
+import { ringLine, ringRadius } from "../../effects/flourishes";
+import { RING_RUNGS } from "../frame_names";
 import { onLadder, ringRung, rungRadius, rungRatio } from "./ring_ladder";
 
 /** How far the ladder reaches, in squares: a ring that spreads no further is drawn from its frames. */

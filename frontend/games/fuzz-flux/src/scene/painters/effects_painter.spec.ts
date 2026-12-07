@@ -10,10 +10,10 @@ import {
   playTo,
   startBoard,
 } from "../../testing/scene_shell";
-import { STREAK_HEAD } from "../../view/art/fluff";
+import { STREAK_HEAD } from "../../view/art/effects/fluff";
 import { FRAMES } from "../../view/art/frame_names";
 import { bakedScale } from "../../view/art/frames";
-import { ringRung, rungRadius } from "../../view/art/ring_ladder";
+import { ringRung, rungRadius } from "../../view/art/effects/ring_ladder";
 import {
   boltAlpha,
   flashAlpha,

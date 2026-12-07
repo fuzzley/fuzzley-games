@@ -5,11 +5,11 @@
 
 import { recordOf } from "@fz/core/records";
 import { type FuzzballFace, lookOffset, restingLook } from "@fz/style/fuzzball";
-import { KIND_IDS } from "../../rules/catalog/kinds";
-import type { Piece } from "../../rules/catalog/pieces";
-import { BURRED_SCALE } from "./elements/burr";
+import { KIND_IDS } from "../../../rules/catalog/kinds";
+import type { Piece } from "../../../rules/catalog/pieces";
+import { BURRED_SCALE } from "../elements/burr";
 import { EYES_GRID, EYES_LOOK, type EyesSeat, eyesSeatOf } from "./eyes";
-import { FRAMES, type FrameName, type Fur, type Lift } from "./frame_names";
+import { FRAMES, type FrameName, type Fur, type Lift } from "../frame_names";
 import { FRIZZBALL_EYES_SEAT } from "./frizzball";
 
 /** Where the eyes sit of a piece that wears none of a face's: a sleepyhead, whose shut eyes are its body's own, and a brick, which has none. At its square's middle, at a fuzzball's size. */

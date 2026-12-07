@@ -1,9 +1,9 @@
-import type { Fuzzball, Piece } from "../../rules/catalog/pieces";
-import { lookAt } from "../timeline/board/looks";
-import type { Sampled } from "../timeline/timeline";
-import { BURRED_SCALE } from "./elements/burr";
+import type { Fuzzball, Piece } from "../../../rules/catalog/pieces";
+import { lookAt } from "../../timeline/board/looks";
+import type { Sampled } from "../../timeline/timeline";
+import { BURRED_SCALE } from "../elements/burr";
 import { eyesSeatOf } from "./eyes";
-import { FRAMES } from "./frame_names";
+import { FRAMES } from "../frame_names";
 import { eyesShiftOf } from "./piece_frames";
 import { DIM_DEPTH, type ImageLook, PieceLook, opacityOf } from "./piece_look";
 

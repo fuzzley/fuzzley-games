@@ -1,14 +1,14 @@
 import { type ArtFrame, type DrawCommand, extentOf } from "@fz/phaser/shapes";
 import { frameNamed } from "@fz/phaser/testing/pure";
-import { KIND_IDS } from "../../rules/catalog/kinds";
+import { KIND_IDS } from "../../../rules/catalog/kinds";
 import {
   ART_PALETTE,
   ART_SCALE,
   SMALLEST_SCALE,
   billionths,
-} from "../../testing/art_frames";
+} from "../../../testing/art_frames";
 import { BOLT_LENGTH, STREAK_HEAD, fluffFrames } from "./fluff";
-import { FRAMES, RING_RUNGS } from "./frame_names";
+import { FRAMES, RING_RUNGS } from "../frame_names";
 import { rungRadius, rungRatio } from "./ring_ladder";
 
 /** The kit's frames in the specs' palette, at their scale, a device pixel to each of the design's units. */

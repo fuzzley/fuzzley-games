@@ -5,9 +5,9 @@
 
 import { clamp, lerp } from "@fz/core/math";
 import type { FuzzballFace } from "@fz/style/fuzzball";
-import type { Piece } from "../../rules/catalog/pieces";
-import type { Sampled } from "../timeline/timeline";
-import type { FrameName, Fur, Lift } from "./frame_names";
+import type { Piece } from "../../../rules/catalog/pieces";
+import type { Sampled } from "../../timeline/timeline";
+import type { FrameName, Fur, Lift } from "../frame_names";
 import {
   behindFrameOf,
   bodyFrameOf,

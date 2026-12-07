@@ -2,7 +2,7 @@ import { itemAt } from "@fz/core/records";
 import { type GameObjects, type Scene, TintModes } from "phaser";
 import { MOST_SQUARES } from "../../rules/levels/level_rules";
 import { FRAMES } from "../../view/art/frame_names";
-import { DIM_DEPTH } from "../../view/art/piece_look";
+import { DIM_DEPTH } from "../../view/art/piece/piece_look";
 import { blinkAt } from "../../view/idle/blinks";
 import { type Breath, breathAt } from "../../view/idle/breaths";
 import type { GridShown } from "../../view/run_state";

@@ -23,10 +23,10 @@ import {
   stroke,
 } from "@fz/phaser/shapes";
 import { FUZZBALL_FACES, type FuzzballFace } from "@fz/style/fuzzball";
-import type { BoardPalette, FrizzballColors } from "../colors/palette";
-import { BODY, inPixels, polar } from "./design_square";
+import type { BoardPalette, FrizzballColors } from "../../colors/palette";
+import { BODY, inPixels, polar } from "../design_square";
 import { type EyesSeat, eyesDrawing, eyesFrame } from "./eyes";
-import { FRAMES } from "./frame_names";
+import { FRAMES } from "../frame_names";
 
 /** How large the frizzball is drawn, as a share of a fuzzball. */
 const FRIZZBALL_SCALE = 0.84;

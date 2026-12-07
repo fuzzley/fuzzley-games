@@ -8,8 +8,8 @@
 import { clamp } from "@fz/core/math";
 import { itemAt } from "@fz/core/records";
 import type { ArtScale } from "@fz/phaser/shapes";
-import { ringLine, ringRadius } from "../effects/flourishes";
-import { RING_RUNGS, type RingRung } from "./frame_names";
+import { ringLine, ringRadius } from "../../effects/flourishes";
+import { RING_RUNGS, type RingRung } from "../frame_names";
 
 /** How far a ring may spread, in squares, and be drawn from the ladder's frames; one that spreads further is stroked. */
 const LADDER_REACH = 1;

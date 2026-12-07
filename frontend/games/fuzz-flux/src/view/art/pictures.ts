@@ -21,7 +21,7 @@ import type { Fuzzball, Piece } from "../../rules/catalog/pieces";
 import { SPECIAL_IDS } from "../../rules/catalog/specials";
 import type { BoardPalette } from "../colors/palette";
 import { restingFace } from "../timeline/board/looks";
-import type { EyesSeat } from "./eyes";
+import type { EyesSeat } from "./piece/eyes";
 import { DUSTY, type Dusty, FRAMES, type FrameName } from "./frame_names";
 import { atlasFrames } from "./frames";
 import {
@@ -32,7 +32,7 @@ import {
   eyesSeatOn,
   furOf,
   overFrameOf,
-} from "./piece_frames";
+} from "./piece/piece_frames";
 
 /** Returns the name of a picture's frame in the atlas. */
 function pictureOf<What extends string>(what: What): `picture-${What}` {

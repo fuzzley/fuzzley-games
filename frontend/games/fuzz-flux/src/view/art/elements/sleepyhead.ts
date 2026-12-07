@@ -22,7 +22,7 @@ import {
 import { FUZZBALL } from "@fz/style/fuzzball";
 import type { BoardPalette } from "../../colors/palette";
 import { BODY, SQUARE, inPixels } from "../design_square";
-import { EYES_LOOK, HOUSE_EYES, eyesDrawing } from "../eyes";
+import { EYES_LOOK, HOUSE_EYES, eyesDrawing } from "../piece/eyes";
 import { FRAMES } from "../frame_names";
 import { STRAND_WIDTH, strand, strokes } from "../kinds/kind_art";
 

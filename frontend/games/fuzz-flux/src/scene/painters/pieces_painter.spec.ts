@@ -14,7 +14,7 @@ import {
 } from "../../testing/scene_shell";
 import { BURRED_SCALE } from "../../view/art/elements/burr";
 import { FRAMES } from "../../view/art/frame_names";
-import { DIM_DEPTH, PieceLook } from "../../view/art/piece_look";
+import { DIM_DEPTH, PieceLook } from "../../view/art/piece/piece_look";
 import { blinkAt } from "../../view/idle/blinks";
 import { breathAt } from "../../view/idle/breaths";
 import { FEEL } from "../../view/timeline/config/feel";

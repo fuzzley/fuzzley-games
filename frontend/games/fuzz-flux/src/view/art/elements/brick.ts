@@ -30,7 +30,7 @@ import {
 import type { BoardPalette } from "../../colors/palette";
 import type { Place } from "../../timeline/timeline";
 import { SQUARE, inPixels } from "../design_square";
-import { tuftOf } from "../fluff";
+import { tuftOf } from "../effects/fluff";
 import { FRAMES } from "../frame_names";
 
 /** How tall a pile stands, its middle its square's, in the design's units. */

@@ -4,8 +4,8 @@ import {
   ART_PALETTE,
   ART_SCALE,
   SMALLEST_SCALE,
-} from "../../testing/art_frames";
-import { FRAMES, TIMES } from "./frame_names";
+} from "../../../testing/art_frames";
+import { FRAMES, TIMES } from "../frame_names";
 import { markFrames } from "./marks";
 
 /** The marks in the specs' palette, at their scale. */
