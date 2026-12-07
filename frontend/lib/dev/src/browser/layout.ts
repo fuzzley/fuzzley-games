@@ -1,6 +1,5 @@
 import { access } from "node:fs/promises";
 import { basename, join } from "node:path";
-import { preview } from "vite";
 import {
   type BoardBox,
   type BoardInspection,
@@ -28,6 +27,16 @@ import {
   settle,
   settleTurn,
 } from "./layout_page.ts";
+import {
+  type PreviewServer,
+  type PreviewServerOptions,
+  servePreview,
+} from "./preview_server.ts";
+import {
+  type WatchPageFormat,
+  type WatchPageOptions,
+  watchPage,
+} from "./watch_page.ts";
 import {
   CONSOLE,
   type Env,
@@ -61,6 +70,14 @@ export {
   dispatchPhaserKey,
   pressPhaserKey,
 } from "./page_helpers.ts";
+export {
+  type PreviewServer,
+  type PreviewServerOptions,
+  servePreview,
+  type WatchPageFormat,
+  type WatchPageOptions,
+  watchPage,
+};
 
 /** Names a shape of window a game is laid out for, and gives one. */
 export interface Shape {
@@ -451,21 +468,11 @@ export async function runLayoutScript(
   await access(join(script.root, "dist/index.html")).catch(() => {
     throw new Error("Found no build to check; run yarn build first.");
   });
-  const server = await preview({
-    root: script.root,
-    logLevel: "silent",
-    // The loopback address itself, not `localhost`, which can name ::1 to the
-    // server and 127.0.0.1 to a client dialing it; and no browser of the
-    // desktop's, whatever the game's own config asks, as the checks bring
-    // their own.
-    preview: { host: "127.0.0.1", port: 0, strictPort: true, open: false },
-  });
+  const server = await servePreview(script.root);
   try {
-    const url = server.resolvedUrls?.local[0];
-    if (!url) throw new Error("The preview server gave no address.");
     const problems = await runChrome(
       { chrome: options.chrome, name: basename(script.root), pagesAtOnce },
-      (devtools) => script.check(devtools, url),
+      (devtools) => script.check(devtools, server.url),
     );
     for (const { shape, problem } of problems) {
       printError(`${shape}: ${problem}`);
@@ -502,7 +509,7 @@ async function load<A extends unknown[]>(
   page: Page,
   check: LayoutCheck<A>,
 ): Promise<string[]> {
-  const errors = await gatherErrors(page);
+  const errors = await watchPage(page);
   const { before } = check;
   if (typeof before === "function") await page.beforeLoad(before);
   else if (before) {
@@ -574,45 +581,4 @@ async function inspect(
   const scrolls = await page.evaluate(scrolling);
   const bar = await page.evaluate(barOutOfWindow);
   return [...scrolls, ...bar, ...board.problems, ...deck, ...own];
-}
-
-/**
- * Starts gathering what a page reports as an error, and returns the list it
- * fills: an exception nothing caught, a call of `console.error`, and the
- * browser's own word, such as a request that failed or a resource the
- * Content Security Policy refused.
- */
-async function gatherErrors(page: Page): Promise<string[]> {
-  const errors: string[] = [];
-  page.on("Runtime.exceptionThrown", (params) => {
-    const details = field(params, "exceptionDetails");
-    const thrown = field(field(details, "exception"), "description");
-    errors.push(`Uncaught: ${String(thrown ?? field(details, "text"))}`);
-  });
-  page.on("Runtime.consoleAPICalled", (params) => {
-    if (field(params, "type") !== "error") return;
-    const args = field(params, "args");
-    const words = Array.isArray(args)
-      ? args.map((arg) =>
-          String(field(arg, "value") ?? field(arg, "description")),
-        )
-      : [];
-    errors.push(`console.error: ${words.join(" ")}`);
-  });
-  page.on("Log.entryAdded", (params) => {
-    const entry = field(params, "entry");
-    if (field(entry, "level") === "error") {
-      errors.push(String(field(entry, "text")));
-    }
-  });
-  await page.send("Runtime.enable");
-  await page.send("Log.enable");
-  return errors;
-}
-
-/** Returns a field of an object DevTools sent, or undefined without one. */
-function field(value: unknown, key: string): unknown {
-  return typeof value === "object" && value !== null
-    ? (Reflect.get(value, key) as unknown)
-    : undefined;
 }

@@ -69,11 +69,12 @@ export default defineConfig(
     },
   },
   // What the scripts load of this library, from @fz/dev/script, /report,
-  // /screenshots, /workspaces, /verify, /mutants and /certify, and what the
-  // tsc7 binary loads, loads Vite only once a script asks for it.
+  // /screenshots, /layout, /check-report, /stop-servers, /workspaces,
+  // /verify, /mutants and /certify, and what the tsc7 binary loads, loads
+  // Vite only once a script asks for it.
   {
     files: ["src/cli/**/*.ts", "src/browser/**/*.ts", "src/presets/tsc7.ts"],
-    ignores: ["**/*.spec.ts", "src/browser/layout.ts"],
+    ignores: ["**/*.spec.ts"],
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",
@@ -92,7 +93,7 @@ export default defineConfig(
             LAB_OUTSIDE_THE_PAGE,
             {
               regex:
-                "(?:^|/)(?:layout|vite|vitest|game_manifest)\\.ts$|^@fz/dev/(?:layout|vite|vitest|game-manifest)$",
+                "(?:^|/)(?:vite|vitest|game_manifest)\\.ts$|^@fz/dev/(?:vite|vitest|game-manifest)$",
               allowTypeImports: true,
               message:
                 "This module loads Vite as it loads, which the scripts' helpers do only when a script asks for it: import its types alone here.",

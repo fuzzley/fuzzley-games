@@ -17,6 +17,7 @@
     "./wall-layout": "./src/browser/wall_layout.ts",
     "./board-page": "./src/browser/board_page.ts",
     "./page-helpers": "./src/browser/page_helpers.ts",
+    "./check-report": "./src/browser/check_report.ts",
     "./report": "./src/cli/report.ts",
     "./screenshots": "./src/browser/screenshots.ts",
     "./script": "./src/cli/script.ts",

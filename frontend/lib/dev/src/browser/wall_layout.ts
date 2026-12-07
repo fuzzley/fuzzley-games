@@ -6,7 +6,7 @@
 // `inspectBarTitle()`, `inspectComingNext()` and `inspectWallField()` run in
 // the page, sent as their source with `WALL_LAYOUT_HELPERS` (which
 // `wallLayoutCheck()` passes automatically). This module imports only types
-// from `./layout.ts`, so loading it does not load Vite.
+// from `./layout.ts` and `./page.ts`, keeping it lightweight for jsdom specs.
 
 import {
   type BoardBox,
