@@ -20,26 +20,37 @@ describe("GameViewportService", () => {
     return TestBed.inject(GameViewportService);
   }
 
+  /** Returns the service for a document without a window, where no queries can run. */
+  function withoutWindow(): GameViewportService {
+    return inDocument(document.implementation.createHTMLDocument());
+  }
+
   it("reads roomy where the browser can't be asked", () => {
-    expect(TestBed.inject(GameViewportService).formFactor()).toBe("roomy");
+    expect(withoutWindow().formFactor()).toBe("roomy");
   });
 
   it("reads wider than tall where the browser can't be asked", () => {
-    expect(TestBed.inject(GameViewportService).isPortrait()).toBe(false);
+    expect(withoutWindow().isPortrait()).toBe(false);
   });
 
   it("reads as asking for no motion where the browser can't be asked", () => {
-    expect(TestBed.inject(GameViewportService).allowsMotion()).toBe(false);
+    expect(withoutWindow().allowsMotion()).toBe(false);
   });
 
   it("reads as pointed at with a mouse where the browser can't be asked", () => {
-    expect(TestBed.inject(GameViewportService).isTouchScreen()).toBe(false);
+    expect(withoutWindow().isTouchScreen()).toBe(false);
   });
 
   it("reads roomy for a document without a window, whatever the page's", () => {
     installFakeViewport(390, 844);
 
-    const service = inDocument(document.implementation.createHTMLDocument());
+    const service = withoutWindow();
+
+    expect(service.formFactor()).toBe("roomy");
+  });
+
+  it("reads roomy for a window without matchMedia", () => {
+    const service = inDocument({ defaultView: {} });
 
     expect(service.formFactor()).toBe("roomy");
   });

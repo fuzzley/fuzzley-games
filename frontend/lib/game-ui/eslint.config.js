@@ -1,7 +1,9 @@
 import { angular, scripts, templates, tests, typescript } from "@fz/dev/eslint";
-import { defineConfig } from "eslint/config";
+import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig(
+  // The report `yarn test:coverage` writes.
+  globalIgnores(["coverage/"]),
   typescript({
     root: import.meta.dirname,
     files: ["src/**/*.ts", "vitest.config.ts"],
@@ -21,6 +23,25 @@ export default defineConfig(
       "@angular-eslint/component-selector": [
         "error",
         { type: "attribute", prefix: "fz", style: "camelCase" },
+      ],
+    },
+  },
+  // Node scripts such as `frontend/tools/read-report.mjs` import `packed.ts`
+  // directly with type stripping, so it may not import anything.
+  {
+    files: ["src/bug_report/packed.ts"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: ".*",
+              message:
+                "packed.ts is imported directly by Node scripts and must not import anything.",
+            },
+          ],
+        },
       ],
     },
   },
