@@ -1,5 +1,5 @@
 import { count } from "@fz/core/format";
-import { isCount, isRecord } from "@fz/core/json";
+import { isCount, isRecord, unknownKey } from "@fz/core/json";
 import { isKeyOf, isOneOf } from "@fz/core/records";
 import { BOARD_SIZE } from "./arena";
 import { directionTo } from "./geometry";
@@ -19,6 +19,20 @@ export interface ReportedRun extends Omit<SavedRun, "apple"> {
 }
 
 const CRASHES: Readonly<Record<Crash, true>> = { wall: true, self: true };
+
+const REPORTED_RUN_KEYS: Readonly<Record<keyof ReportedRun, true>> = {
+  snake: true,
+  heading: true,
+  turns: true,
+  apple: true,
+  seed: true,
+  eaten: true,
+  speed: true,
+  steps: true,
+  outcome: true,
+  crash: true,
+  last: true,
+};
 
 /** The last steps a run may have taken, by each outcome it may have. */
 const LAST_STEPS: Readonly<Record<Outcome, readonly (StepKind | null)[]>> = {
@@ -58,12 +72,14 @@ export function untrustedPart(part: string): Error {
  * Returns a reported run under a new id, in the outcome it was reported in,
  * its snake, apple and turns read as `restoreRun()` reads a saved run's.
  *
- * @throws Error naming the first part that can't be trusted: the outcome, a
- *   crash or a last step the outcome doesn't allow, or the run itself, as
- *   `restoreRun()` refuses it.
+ * @throws Error naming the first part that can't be trusted: an unknown
+ *   field, the outcome, a crash or a last step the outcome doesn't allow, or
+ *   the run itself, as `restoreRun()` refuses it.
  */
 export function readReportedRun(value: unknown, id: number): Run {
   if (!isRecord(value)) throw untrustedPart("run");
+  const extra = unknownKey(value, REPORTED_RUN_KEYS);
+  if (extra !== null) throw untrustedPart(`run.${extra}`);
   const { outcome } = value;
   if (!isKeyOf(outcome, LAST_STEPS)) throw untrustedPart("run.outcome");
   const crash = crashOf(value["crash"], outcome);

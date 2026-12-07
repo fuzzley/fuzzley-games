@@ -10,11 +10,21 @@ export const SETTINGS_KEY = "snake-settings";
 /** The shape the settings are kept in; a reader drops any other. */
 const SETTINGS_VERSION = 1;
 
+/** How the snake may move, as stored in settings. */
+export const MOVEMENTS = ["glide", "step"] as const satisfies readonly string[];
+
 /** Says whether the snake glides between squares or steps from one to the next. */
-export type Movement = "glide" | "step";
+export type Movement = (typeof MOVEMENTS)[number];
+
+/** When the on-screen arrows may show, as stored in settings. */
+export const ARROWS = [
+  "touch",
+  "always",
+  "never",
+] as const satisfies readonly string[];
 
 /** Says when the on-screen arrows show: on a touch screen, always, or never. */
-export type Arrows = "touch" | "always" | "never";
+export type Arrows = (typeof ARROWS)[number];
 
 /** Says how the player plays. */
 export interface Settings {
@@ -33,8 +43,15 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: true,
 };
 
-const MOVEMENTS: readonly Movement[] = ["glide", "step"];
-const ARROWS: readonly Arrows[] = ["touch", "always", "never"];
+/** Returns whether a value names a movement mode. */
+export function isMovement(value: unknown): value is Movement {
+  return isOneOf(value, MOVEMENTS);
+}
+
+/** Returns whether a value names an on-screen arrows setting. */
+export function isArrows(value: unknown): value is Arrows {
+  return isOneOf(value, ARROWS);
+}
 
 /** Holds and keeps the player's settings. */
 @Injectable({ providedIn: "root" })
@@ -60,10 +77,8 @@ function settingsFrom(saved: StoredFields | null): Settings {
   const { speed, movement, arrows, sound } = saved;
   return {
     speed: isSpeed(speed) ? speed : DEFAULT_SETTINGS.speed,
-    movement: isOneOf(movement, MOVEMENTS)
-      ? movement
-      : DEFAULT_SETTINGS.movement,
-    arrows: isOneOf(arrows, ARROWS) ? arrows : DEFAULT_SETTINGS.arrows,
+    movement: isMovement(movement) ? movement : DEFAULT_SETTINGS.movement,
+    arrows: isArrows(arrows) ? arrows : DEFAULT_SETTINGS.arrows,
     sound: booleanOr(sound, DEFAULT_SETTINGS.sound),
   };
 }

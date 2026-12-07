@@ -1,6 +1,5 @@
-import { isRecord } from "@fz/core/json";
+import { isRecord, unknownKey } from "@fz/core/json";
 import { isKeyOf } from "@fz/core/records";
-import type { ChoiceOption } from "@fz/ui/radio_group";
 import {
   type ReportedRun,
   readReportedRun,
@@ -9,8 +8,11 @@ import {
 import type { Run } from "../../rules/run";
 import { isSpeed } from "../../rules/speed";
 import type { EndStage, ResultCard } from "../play/game.service";
-import { ARROWS, MOVEMENTS } from "../settings/settings.component";
-import type { Settings } from "../settings/settings.service";
+import {
+  type Settings,
+  isArrows,
+  isMovement,
+} from "../settings/settings.service";
 
 /**
  * Holds Snake's state in a bug report: the run, an ended one too, what the
@@ -35,6 +37,24 @@ const CARDS: Readonly<Record<ResultCard, true>> = {
   closed: true,
 };
 
+const STATE_KEYS: Readonly<Record<keyof SnakeState, true>> = {
+  run: true,
+  stage: true,
+  settings: true,
+};
+
+const STAGE_KEYS: Readonly<Record<keyof EndStage, true>> = {
+  newBest: true,
+  card: true,
+};
+
+const SETTINGS_KEYS: Readonly<Record<keyof Settings, true>> = {
+  speed: true,
+  movement: true,
+  arrows: true,
+  sound: true,
+};
+
 /**
  * Returns a state from a bug report as read back, its run under a new id.
  *
@@ -44,6 +64,8 @@ export function readSnakeState(value: unknown, id: number): ReadState {
   if (!isRecord(value)) {
     throw new Error("The game state doesn't fit this build.");
   }
+  const extra = unknownKey(value, STATE_KEYS);
+  if (extra !== null) throw untrustedPart(extra);
   return {
     run: readReportedRun(value["run"], id),
     stage: readStage(value["stage"]),
@@ -54,6 +76,8 @@ export function readSnakeState(value: unknown, id: number): ReadState {
 /** Returns what a report says the board showed of its run. */
 function readStage(value: unknown): EndStage {
   if (!isRecord(value)) throw untrustedPart("stage");
+  const extra = unknownKey(value, STAGE_KEYS);
+  if (extra !== null) throw untrustedPart(`stage.${extra}`);
   const { newBest, card } = value;
   if (typeof newBest !== "boolean") throw untrustedPart("stage.newBest");
   if (!isKeyOf(card, CARDS)) throw untrustedPart("stage.card");
@@ -63,18 +87,12 @@ function readStage(value: unknown): EndStage {
 /** Returns a report's settings, each as the settings offer it. */
 function readSettings(value: unknown): Settings {
   if (!isRecord(value)) throw untrustedPart("settings");
+  const extra = unknownKey(value, SETTINGS_KEYS);
+  if (extra !== null) throw untrustedPart(`settings.${extra}`);
   const { speed, movement, arrows, sound } = value;
   if (!isSpeed(speed)) throw untrustedPart("settings.speed");
-  if (!isOffered(movement, MOVEMENTS)) throw untrustedPart("settings.movement");
-  if (!isOffered(arrows, ARROWS)) throw untrustedPart("settings.arrows");
+  if (!isMovement(movement)) throw untrustedPart("settings.movement");
+  if (!isArrows(arrows)) throw untrustedPart("settings.arrows");
   if (typeof sound !== "boolean") throw untrustedPart("settings.sound");
   return { speed, movement, arrows, sound };
-}
-
-/** Returns whether a value is the id of a choice the settings offer. */
-function isOffered<T extends string>(
-  value: unknown,
-  options: readonly ChoiceOption<T>[],
-): value is T {
-  return options.some((option) => option.id === value);
 }

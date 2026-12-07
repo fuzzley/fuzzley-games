@@ -4,11 +4,10 @@ import {
   type BugReportSource,
   type ReportState,
 } from "@fz/game-ui/bug_report";
-import type { ChoiceOption } from "@fz/ui/radio_group";
 import { reportRun, summarizeRun } from "../../rules/reported_run";
 import { SPEED_INFO } from "../../rules/speed";
 import { GameService } from "../play/game.service";
-import { ARROWS, MOVEMENTS } from "../settings/settings.component";
+import { ARROW_INFO, MOVEMENT_INFO } from "../settings/choices";
 import { SettingsService } from "../settings/settings.service";
 import { type SnakeState, readSnakeState } from "./snake_state";
 
@@ -34,8 +33,8 @@ export class SnakeBugReports implements BugReportSource {
     const { speed, movement, arrows, sound } = this.store.settings();
     return [
       `Speed: ${SPEED_INFO[speed].name}`,
-      `Movement: ${nameOf(MOVEMENTS, movement)}`,
-      `On-screen arrows: ${nameOf(ARROWS, arrows)}`,
+      `Movement: ${MOVEMENT_INFO[movement].name}`,
+      `On-screen arrows: ${ARROW_INFO[arrows].name}`,
       `Sound: ${sound ? "On" : "Off"}`,
     ];
   }
@@ -73,12 +72,4 @@ export class SnakeBugReports implements BugReportSource {
  */
 export function provideSnakeBugReports(): Provider {
   return { provide: BUG_REPORT_SOURCE, useExisting: SnakeBugReports };
-}
-
-/** Returns the name the settings give a choice. */
-function nameOf<T extends string>(
-  options: readonly ChoiceOption<T>[],
-  id: T,
-): string {
-  return options.find((option) => option.id === id)?.name ?? id;
 }

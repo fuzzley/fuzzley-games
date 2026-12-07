@@ -1,37 +1,16 @@
 import { Component, inject, input, output } from "@angular/core";
 import { BugReportLoaderComponent } from "@fz/game-ui/bug_report";
 import { SettingsDrawerComponent } from "@fz/game-ui/settings_drawer";
-import { ChoiceListComponent, type ChoiceOption } from "@fz/ui/radio_group";
+import { ChoiceListComponent } from "@fz/ui/radio_group";
 import { ThemePickerComponent } from "@fz/ui/theme";
 import type { Speed } from "../../rules/speed";
 import { GameService } from "../play/game.service";
-import { SPEED_CHOICES } from "./choices";
+import { ARROW_CHOICES, MOVEMENT_CHOICES, SPEED_CHOICES } from "./choices";
 import {
   type Arrows,
   type Movement,
   SettingsService,
 } from "./settings.service";
-
-/** How the snake may move, as the settings offer it. */
-export const MOVEMENTS: readonly ChoiceOption<Movement>[] = [
-  {
-    id: "glide",
-    name: "Glide",
-    detail: "Slides smoothly from square to square.",
-  },
-  { id: "step", name: "Step", detail: "Jumps a whole square at a time." },
-];
-
-/** When the on-screen arrows may show, as the settings offer it. */
-export const ARROWS: readonly ChoiceOption<Arrows>[] = [
-  {
-    id: "touch",
-    name: "On a touch screen",
-    detail: "On a phone or a tablet.",
-  },
-  { id: "always", name: "Always", detail: "For a mouse too." },
-  { id: "never", name: "Never", detail: "Swipes and keys only." },
-];
 
 /**
  * Shows the settings in a drawer: the speed, how the snake moves, the
@@ -65,8 +44,8 @@ export class SettingsComponent {
   readonly closed = output();
 
   protected readonly speeds = SPEED_CHOICES;
-  protected readonly movements = MOVEMENTS;
-  protected readonly arrows = ARROWS;
+  protected readonly movements = MOVEMENT_CHOICES;
+  protected readonly arrows = ARROW_CHOICES;
 
   /** Starts a run at the speed chosen, unless it is the speed in use. */
   protected async chooseSpeed(speed: Speed): Promise<void> {

@@ -123,6 +123,7 @@ describe("readReportedRun", () => {
   });
 
   it.each<[string, Record<string, unknown>, string]>([
+    ["an unknown field", { extra: 1 }, "run.extra"],
     ["an outcome that isn't one", { outcome: "lost" }, "run.outcome"],
     [
       "a crash that isn't one",

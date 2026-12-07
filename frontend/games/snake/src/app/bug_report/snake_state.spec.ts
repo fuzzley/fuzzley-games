@@ -54,9 +54,17 @@ describe("readSnakeState", () => {
     );
   });
 
+  it("refuses an unknown top-level field, naming it", () => {
+    expect(() => readSnakeState({ ...STATE, extra: 1 }, 1)).toThrow(
+      "The game state's extra doesn't fit this build.",
+    );
+  });
+
   it.each<["stage" | "settings", Record<string, unknown>, string]>([
+    ["stage", { extra: 1 }, "stage.extra"],
     ["stage", { newBest: "yes" }, "stage.newBest"],
     ["stage", { card: "gone" }, "stage.card"],
+    ["settings", { extra: 1 }, "settings.extra"],
     ["settings", { speed: "ludicrous" }, "settings.speed"],
     ["settings", { movement: "slither" }, "settings.movement"],
     ["settings", { arrows: "sometimes" }, "settings.arrows"],

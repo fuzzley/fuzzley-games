@@ -1,10 +1,14 @@
 import { isOneOf } from "@fz/core/records";
 
-/** Names how fast the snake goes. */
-export type Speed = "slow" | "normal" | "fast";
-
 /** The speeds, slowest first. */
-export const SPEEDS: readonly Speed[] = ["slow", "normal", "fast"];
+export const SPEEDS = [
+  "slow",
+  "normal",
+  "fast",
+] as const satisfies readonly string[];
+
+/** Names how fast the snake goes. */
+export type Speed = (typeof SPEEDS)[number];
 
 /** Describes a speed: what it is called, and how long its steps last. */
 export interface SpeedInfo {
