@@ -1,11 +1,16 @@
-import { cellArea, dotFrame } from "@fz/brick-wall/view/art";
+import { ART_SCALE, octagon } from "@fz/brick-wall/testing/art_frames";
+import {
+  COUNT_DOT,
+  GRID_DOT,
+  cellArea,
+  dotFrame,
+} from "@fz/brick-wall/view/art";
 import {
   type ArtFrame,
   type Point,
   extentOf,
   widthOf,
 } from "@fz/phaser/shapes";
-import { ART_SCALE, octagon } from "@fz/brick-wall/testing/art_frames";
 import {
   billionths,
   frameNamed,
@@ -14,9 +19,7 @@ import {
 import { ART_PALETTE } from "../../testing/art_frames";
 import { SPRING_UNITS } from "../field/springs";
 import {
-  COUNT_DOT,
   FIELD_FRAMES,
-  GRID_DOT,
   SPRING,
   SQUASHED,
   WARNING_FRAME,

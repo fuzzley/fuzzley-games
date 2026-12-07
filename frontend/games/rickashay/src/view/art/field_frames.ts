@@ -4,7 +4,7 @@
 // band, unlit and lit. Each is baked, so it is round and sharp where a live
 // `Graphics` would draw it unsmoothed and anew each frame.
 
-import { cellArea, dotFrame } from "@fz/brick-wall/view/art";
+import { cellArea, fieldDotFrames } from "@fz/brick-wall/view/art";
 import {
   type Area,
   type ArtFrame,
@@ -32,12 +32,6 @@ export const FIELD_FRAMES = {
   countDot: "count-dot",
   warning: "warning-frame",
 } as const satisfies Readonly<Record<string, string>>;
-
-/** How wide a dot of the grid is, in field units: 2.2 of a cell of 40, Brick Fuzz Pop's. */
-export const GRID_DOT = 0.055;
-
-/** How wide a dot of the jump line's count is, in field units, Brick Fuzz Pop's. */
-export const COUNT_DOT = 0.14;
 
 /**
  * Says how the warning frame is drawn, in field units: its band in the
@@ -79,12 +73,7 @@ export function fieldFrames(
   scale: ArtScale,
 ): readonly ArtFrame[] {
   return [
-    dotFrame(FIELD_FRAMES.gridDot, widthOf(GRID_DOT, scale), palette.line),
-    dotFrame(
-      FIELD_FRAMES.countDot,
-      widthOf(COUNT_DOT, scale),
-      palette.jumpLine,
-    ),
+    ...fieldDotFrames(palette, scale, FIELD_FRAMES),
     warningFrame(palette, scale),
   ];
 }

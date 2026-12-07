@@ -13,17 +13,14 @@ import { FLOORWARD, LEFT, RIGHT } from "@fz/brick-wall/rules/grid";
 import { cellFrame, detailed } from "@fz/brick-wall/view/art";
 import { TINT } from "@fz/brick-wall/view/inks";
 import { itemAt } from "@fz/core/records";
-import { bodyOutline, plateTeeth } from "@fz/phaser/bricks";
+import { type PlateGeometry, plateCommands } from "@fz/phaser/bricks";
 import {
   type Area,
   type ArtScale,
   type DrawCommand,
-  type Point,
-  circle,
   diePips,
+  gapEdge,
   pointAt,
-  polygon,
-  roundRect,
 } from "@fz/phaser/shapes";
 import type { WallPalette } from "../../colors/palette";
 import type { KindArt } from "../art";
@@ -110,92 +107,17 @@ const TEETH = {
 /** Its two rivets, across its cell, in the middle of its bar, and their radius, as shares of the cell. */
 const RIVETS = { across: [0.16, 0.84], radius: 0.03 } as const;
 
-/** Returns a point of a square cell turned a number of quarter turns clockwise about its middle. */
-function turnedIn(cell: Area, { x, y }: Point, turns: number): Point {
-  let across = x - cell.x;
-  let down = y - cell.y;
-  for (let turn = 0; turn < turns; turn++) {
-    [across, down] = [cell.width - down, across];
-  }
-  return { x: cell.x + across, y: cell.y + down };
-}
-
-/** Returns an area of a square cell turned a number of quarter turns clockwise about its middle. */
-function turnedAreaIn(cell: Area, area: Area, turns: number): Area {
-  const from = turnedIn(cell, area, turns);
-  const to = turnedIn(
-    cell,
-    { x: area.x + area.width, y: area.y + area.height },
-    turns,
-  );
-  return {
-    x: Math.min(from.x, to.x),
-    y: Math.min(from.y, to.y),
-    width: Math.abs(to.x - from.x),
-    height: Math.abs(to.y - from.y),
-  };
-}
-
-/** Returns how far down its cell a plate toward the floor reaches into the tile, its gap's inner edge, on a whole pixel. */
-function gapEdge(cell: Area): number {
-  return cell.y + cell.width - Math.round(BAR.gap * cell.width);
-}
-
 /**
- * Returns the part of a convex polygon on one side of a line across it,
- * above it or below: its points on that side or on the line, and those
- * where its sides cross the line, none where it lies wholly on the other.
+ * Returns the bottom-face plate geometry in a cell at a scale: its gap's
+ * inner edge, its bar on whole pixels, its teeth (half as many where a scale
+ * isn't detailed), and its rivets where it is.
  */
-function cutAt(
-  points: readonly Point[],
-  line: number,
-  keep: "above" | "below",
-): readonly Point[] {
-  const kept = (y: number): boolean =>
-    keep === "above" ? y <= line : y >= line;
-  return points.flatMap((point, i) => {
-    const next = itemAt(points, (i + 1) % points.length);
-    const crossing =
-      (point.y - line) * (next.y - line) < 0
-        ? [
-            {
-              x:
-                point.x +
-                ((line - point.y) / (next.y - point.y)) * (next.x - point.x),
-              y: line,
-            },
-          ]
-        : [];
-    return [...(kept(point.y) ? [point] : []), ...crossing];
-  });
-}
-
-/**
- * Returns a plate drawn over a face of a brick in its cell: its gap, in the
- * field's color, the tile's body past the plate's inner edge; its bar, in
- * steel, on whole pixels, a pixel of the gap over it at least; its teeth,
- * standing in the bar, half as many where a scale isn't detailed; and its
- * rivets, cut out of the bar in the marks' color, where it is.
- *
- * It reaches no further down the cell than a reach, where a plate drawn
- * over it later starts its gap: its teeth are cut there and its rivets past
- * it left out, and its bar runs on under that gap by its corners' radius,
- * so the gap cuts it square.
- */
-function plateCommands(
-  cell: Area,
-  face: Face,
-  reach: number,
-  palette: WallPalette,
-  scale: ArtScale,
-): readonly DrawCommand[] {
-  const { field, steel, mark } = palette;
-  const turns = TURNS[face];
+function plateGeometry(cell: Area, scale: ArtScale): PlateGeometry {
   const side = cell.width;
   const body = tileBody(cell);
   const cut = CUT_TILE.cut * side;
   const foot = body.y + body.height;
-  const inner = gapEdge(cell);
+  const inner = gapEdge(cell, BAR.gap);
   const barFoot = foot - Math.round(BAR.from * side);
   const barTop = Math.min(
     barFoot,
@@ -205,50 +127,37 @@ function plateCommands(
   // corners, which reach as far in from its sides as they rise past its
   // foot.
   const inset = Math.max(0, Math.ceil(cut - (foot - barFoot)));
-  const point = (shape: Point): Point => turnedIn(cell, shape, turns);
-  const gap = cutAt(bodyOutline(cell, CUT_TILE), inner, "below").map(point);
-  const bar = turnedAreaIn(
-    cell,
-    {
+  const showDetail = detailed(scale);
+  return {
+    slab: CUT_TILE,
+    inner,
+    bar: {
       x: body.x + inset,
       y: barTop,
       width: body.width - 2 * inset,
       height: barFoot - barTop,
     },
-    turns,
-  );
-  return [
-    ...(gap.length >= 3 ? [polygon(gap, { color: field })] : []),
-    roundRect(
-      {
-        ...bar,
-        height: Math.min(bar.y + bar.height, reach + BAR.corner * side) - bar.y,
-      },
-      BAR.corner * side,
-      { color: steel },
-    ),
-    ...plateTeeth({
+    corner: BAR.corner * side,
+    teeth: {
       from: body.x + cut,
       span: body.width - 2 * cut,
-      count: detailed(scale) ? TEETH.count : TEETH.fewer,
+      count: showDetail ? TEETH.count : TEETH.fewer,
       gap: TEETH.gap * side,
       foot: barFoot - TEETH.foot * side,
       tip: foot - TEETH.tip * side,
-    })
-      .map((tooth) => cutAt(tooth.map(point), reach, "above"))
-      .filter((tooth) => tooth.length >= 3)
-      .map((tooth) => polygon(tooth, { color: steel })),
-    ...(detailed(scale)
-      ? RIVETS.across
-          .map((across) =>
-            point({ x: cell.x + across * side, y: (barTop + barFoot) / 2 }),
-          )
-          .filter(({ y }) => y <= reach)
-          .map((middle) =>
-            circle(middle, RIVETS.radius * side, { color: mark }),
-          )
-      : []),
-  ];
+    },
+    ...(showDetail
+      ? {
+          rivets: {
+            centers: RIVETS.across.map((across) => ({
+              x: cell.x + across * side,
+              y: (barTop + barFoot) / 2,
+            })),
+            radius: RIVETS.radius * side,
+          },
+        }
+      : {}),
+  };
 }
 
 /**
@@ -266,7 +175,13 @@ function platedCommands(
 ): readonly DrawCommand[] {
   const { plates, pips } = PLATING_ART[plating];
   const bottom = cell.y + cell.width;
-  const reach = gapEdge(cell);
+  const reach = gapEdge(cell, BAR.gap);
+  const geometry = plateGeometry(cell, scale);
+  const inks = {
+    gap: palette.field,
+    bar: palette.steel,
+    rivet: palette.mark,
+  };
   return [
     ...(hits > 1
       ? diePips(
@@ -280,10 +195,10 @@ function platedCommands(
     ...plates.flatMap((face) =>
       plateCommands(
         cell,
-        face,
+        geometry,
+        TURNS[face],
         face === "floorward" ? bottom : reach,
-        palette,
-        scale,
+        inks,
       ),
     ),
   ];

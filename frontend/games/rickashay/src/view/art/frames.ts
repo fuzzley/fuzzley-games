@@ -2,7 +2,15 @@
 // them, as the design's "Look" draws each kind and the fuzzball: the art
 // bakes a frame under each name, and the scene draws a frame by its name.
 
+import {
+  CRACKS,
+  type Cracks,
+  PIPS,
+  type Pips,
+} from "@fz/brick-wall/view/tough";
 import type { MarksReached } from "../../rules/tuning";
+
+export { CRACKS, type Cracks, PIPS, type Pips };
 
 /** Every ink a palette gives the tiles and the gems, by a brick's tint, in order. */
 export const INKS = [
@@ -11,18 +19,6 @@ export const INKS = [
 
 /** One of the eight inks. */
 export type Ink = (typeof INKS)[number];
-
-/** Every count of pips a tough brick shows, its hits left, in order. */
-export const PIPS = [2, 3, 4, 5, 6] as const satisfies readonly number[];
-
-/** How many pips a tough brick shows. */
-export type Pips = (typeof PIPS)[number];
-
-/** Every count of cracks a tough brick shows, the hits it has taken, in order. */
-export const CRACKS = [1, 2, 3, 4, 5] as const satisfies readonly number[];
-
-/** How many cracks a tough brick shows. */
-export type Cracks = (typeof CRACKS)[number];
 
 /** Every corner of its cell a ramp's right angle sits in, as its plates name the faces of its short sides, in the legend's order: L, J, F, 7. */
 export const RAMP_CORNERS = [

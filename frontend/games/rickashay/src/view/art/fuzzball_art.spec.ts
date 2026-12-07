@@ -1,5 +1,11 @@
 import { RADIUS } from "@fz/brick-wall/rules/field";
+import {
+  ART_SCALE,
+  PIXEL_RATIOS,
+  scalesAt,
+} from "@fz/brick-wall/testing/art_frames";
 import type { Place } from "@fz/brick-wall/view/field_metrics";
+import { fuzzballGrid } from "@fz/brick-wall/view/fuzzball_art";
 import {
   FUZZBALL_STRANDS,
   type Strand,
@@ -15,11 +21,6 @@ import {
   extentOf,
 } from "@fz/phaser/shapes";
 import {
-  ART_SCALE,
-  PIXEL_RATIOS,
-  scalesAt,
-} from "@fz/brick-wall/testing/art_frames";
-import {
   billionths,
   distanceToSegment,
   drawnIn,
@@ -33,7 +34,6 @@ import {
   eyesAt,
   eyesFrameOf,
   fuzzballFrames,
-  fuzzballGrid,
 } from "./fuzzball_art";
 
 /** How far apart two points worked out alike may lie, for a rounding, in device pixels. */
@@ -249,9 +249,14 @@ describe("eyesAt", () => {
   });
 });
 
-describe("fuzzballGrid", () => {
-  it("draws the fuzzball's grid 0.8 units wide, as the art does", () => {
-    expect(fuzzballGrid({ unit: 40, pixelRatio: 1 }) * 32).toBe(32);
+describe("fuzzballFrames", () => {
+  it("draws a frame for each lift of the fur, in order, then the hot shot, the eyes and the yawn", () => {
+    expect(FUZZBALLS.map(({ name }) => name)).toEqual([
+      ...FURS.map((fur) => FRAMES.fuzzball(fur)),
+      FRAMES.hotShot,
+      FRAMES.eyes,
+      FRAMES.yawn,
+    ]);
   });
 
   it("draws the fuzzball's body within a twentieth of its radius", () => {
@@ -264,17 +269,6 @@ describe("fuzzballGrid", () => {
     expect(Math.abs(radius / ART_SCALE.unit - RADIUS)).toBeLessThan(
       RADIUS / 20,
     );
-  });
-});
-
-describe("fuzzballFrames", () => {
-  it("draws a frame for each lift of the fur, in order, then the hot shot, the eyes and the yawn", () => {
-    expect(FUZZBALLS.map(({ name }) => name)).toEqual([
-      ...FURS.map((fur) => FRAMES.fuzzball(fur)),
-      FRAMES.hotShot,
-      FRAMES.eyes,
-      FRAMES.yawn,
-    ]);
   });
 
   describe.each(ART_FUR)(
