@@ -1,15 +1,45 @@
 @if (shownArrival(); as arrival) {
-  <app-visit-arrival
+  <fz-dialog
     fzRoomSheet
     [open]="arrival.open"
-    [line]="arrival.line"
-    [heading]="arrival.name"
-    [says]="arrival.says"
-    [wishes]="arrival.wishes"
-    [granted]="arrival.granted"
-    [keeps]="arrival.keeps"
-    [photo]="arrival.photo"
-    [side]="side()"
-    (started)="start()"
-  />
+    [label]="arrival.name"
+    [describedBy]="arrival.describedBy"
+    backdrop="clear"
+    [closesOnBackdrop]="false"
+    (closed)="start()"
+  >
+    <div class="place" [attr.data-side]="side()">
+      <div class="sheet">
+        <hgroup>
+          <p class="line">{{ arrival.line }}</p>
+          <h2>{{ arrival.name }}</h2>
+        </hgroup>
+
+        <div class="says">
+          <p [id]="saysId">{{ arrival.says }}</p>
+          @if (arrival.photo; as brought) {
+            <img class="photo" [src]="brought.picture" [alt]="brought.words" />
+          }
+        </div>
+
+        <app-wish-chips
+          [id]="wishesId"
+          [wishes]="arrival.wishes"
+          [granted]="arrival.granted"
+        />
+
+        @if (arrival.keeps; as kept) {
+          <p class="keeps" [id]="keepsId"><fz-icon name="lock" />{{ kept }}</p>
+        }
+
+        <button
+          type="button"
+          class="fz-button fz-button-block"
+          (click)="start()"
+        >
+          Start
+        </button>
+      </div>
+    </div>
+  </fz-dialog>
 }

@@ -7,12 +7,12 @@ import {
   signal,
   untracked,
 } from "@angular/core";
-import type { Wishes } from "../../rules/judge/judged";
-import type { SheetSide, VisitPicture } from "./sheet";
-import { VisitArrivalComponent } from "./visit_arrival.component";
 import { RoomSheetDirective } from "@fz/game-ui/play_room";
-import { GameViewportService } from "@fz/game-ui/viewport";
 import { NOW } from "@fz/game-ui/stopwatch";
+import { GameViewportService } from "@fz/game-ui/viewport";
+import { DialogComponent } from "@fz/ui/dialog";
+import { IconComponent } from "@fz/ui/icon";
+import type { Wishes } from "../../rules/judge/judged";
 import { visiting } from "../../rules/game/act_visits";
 import { lookWords } from "../../rules/look/look_words";
 import { photoOf } from "../../rules/visits/requests";
@@ -23,6 +23,8 @@ import { HouseArtService } from "../pictures/house_art.service";
 import { GameService, type PlayedAt } from "../play/game.service";
 import { StagePaletteService } from "../play/stage_palette.service";
 import { ViewKitService } from "../play/view_kit.service";
+import { WishChipsComponent } from "../wishes/wish_chips.component";
+import type { SheetSide, VisitPicture } from "./sheet";
 import { sheetSide, shownHere } from "./sheet_place";
 import { SheetTimers } from "./sheet_timers";
 import { type VisitTold, visitTold } from "./visit_panel";
@@ -33,22 +35,27 @@ interface ArrivalSheet {
   readonly open: boolean;
 }
 
-/** Describes the sheet a visit arrives with as the page shows it: what the top panel tells of the visit too, which of its wishes are granted, and its photo. */
+/** Describes the sheet a visit arrives with as the page shows it: what the top panel tells of the visit too, which of its wishes are granted, its photo, and what describes the dialog. */
 interface ShownArrival extends VisitTold {
   readonly open: boolean;
   readonly granted: Wishes<boolean>;
   readonly photo: VisitPicture | null;
+  readonly describedBy: string;
 }
 
 /** Whether each wish is granted where the visit is no longer in play to judge: none. */
 const NONE_GRANTED: Wishes<boolean> = [false, false, false];
 
+const SAYS_ID = "visit-arrival-says";
+const WISHES_ID = "visit-arrival-wishes";
+const KEEPS_ID = "visit-arrival-keeps";
+
 /**
- * Shows the sheet a visit arrives with (`<app-visit-arrival>`), rising from
- * the foot of the window as its moment on the stage has it rise, sewn in
- * the thread of the fuzzball's fur: the line over its name, what it says
- * beside the photo it brings, its wishes as the look grants them, what it
- * keeps, and Start, which puts the sheet away.
+ * Shows the sheet a visit arrives with, rising from the foot of the window as
+ * its moment on the stage has it rise, sewn in the thread of the fuzzball's
+ * fur: the line over its name, what it says beside the photo it brings, its
+ * wishes as the look grants them, what it keeps beside a lock, and Start,
+ * which puts the sheet away.
  *
  * It shows only while its visit is in play and the player is where it is
  * played, so one that rises while the house card is open waits for the
@@ -56,9 +63,14 @@ const NONE_GRANTED: Wishes<boolean> = [false, false, false];
  */
 @Component({
   selector: "app-visit-arrival-sheet",
-  imports: [RoomSheetDirective, VisitArrivalComponent],
+  imports: [
+    DialogComponent,
+    IconComponent,
+    RoomSheetDirective,
+    WishChipsComponent,
+  ],
   templateUrl: "./visit_arrival_sheet.component.html",
-  styleUrl: "./visit_sheet.scss",
+  styleUrl: "./visit_arrival_sheet.component.scss",
 })
 export class VisitArrivalSheetComponent {
   private readonly game = inject(GameService);
@@ -71,6 +83,10 @@ export class VisitArrivalSheetComponent {
 
   private readonly arrival = signal<ArrivalSheet | null>(null);
   private readonly timers = new SheetTimers();
+
+  protected readonly saysId = SAYS_ID;
+  protected readonly wishesId = WISHES_ID;
+  protected readonly keepsId = KEEPS_ID;
 
   /** Where a sheet stands: in the middle on a screen held upright, at the end, beside the stage, on one on its side. */
   protected readonly side = computed<SheetSide>(() =>
@@ -109,11 +125,17 @@ export class VisitArrivalSheetComponent {
     const { visit } = sheet;
     const here = shownHere(game, visit);
     const judged = here ? visiting(game)?.judged : undefined;
+    const told = visitTold(visit);
     return {
-      ...visitTold(visit),
+      ...told,
       open: sheet.open && here,
       granted: judged?.granted ?? NONE_GRANTED,
       photo: this.photo(),
+      describedBy: [
+        SAYS_ID,
+        WISHES_ID,
+        ...(told.keeps === null ? [] : [KEEPS_ID]),
+      ].join(" "),
     };
   });
 

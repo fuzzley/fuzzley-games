@@ -1,20 +1,24 @@
+import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { NOW } from "@fz/game-ui/stopwatch";
 import { cssHex } from "@fz/phaser/color";
 import { paintRoles } from "@fz/style/testing";
+import { AnnouncerService } from "@fz/ui/announcer";
+import { installFakeViewport } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
-import { gameBegun } from "../../rules/game/act";
-import type { Game, Progress } from "../../rules/game/game";
 import type { RoomThingId } from "../../rules/catalog/room_things";
 import { ROOMS } from "../../rules/catalog/rooms";
 import type { ThingId } from "../../rules/catalog/wardrobe";
+import { gameBegun } from "../../rules/game/act";
+import type { Game, Progress } from "../../rules/game/game";
 import { GUEST_ROOM } from "../../rules/house/guest_room";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import type { Stars } from "../../rules/judge/judged";
 import { BARE } from "../../rules/look/look";
-import { type VisitKey, keyOf } from "../../rules/visits/visit";
 import { GUESTS } from "../../rules/visits/guests";
 import { NO_PROGRESS } from "../../rules/visits/progress";
+import { REQUESTS } from "../../rules/visits/requests";
+import { type VisitKey, keyOf } from "../../rules/visits/visit";
 import { CHUNK_WAIT } from "../../testing/chunk_wait";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { player, stopTime } from "../../testing/still_clock";
@@ -36,6 +40,14 @@ const DRAWN = "data:image/svg+xml";
 /** Returns progress with stars already earned from the first request. */
 function starred(stars: Stars): Progress {
   return { ...NO_PROGRESS, stars: { "request:first-customer": stars } };
+}
+
+/** Returns progress with a star from every request before one, so it is open. */
+function requestsOpenTo(number: number): Progress {
+  const stars = REQUESTS.slice(0, number - 1).map(
+    ({ data }) => [keyOf(data), 1] as const,
+  );
+  return { ...NO_PROGRESS, stars: Object.fromEntries(stars) };
 }
 
 /** Describes the result rendered: the game it shows, and its host. */
@@ -111,6 +123,13 @@ function shownResult(): HTMLElement {
   return screen.getByRole("dialog");
 }
 
+/** Returns which of the result's stars are lit, in order, by whether each is drawn filled rather than outlined. */
+function starIcons(): boolean[] {
+  return [...shownResult().querySelectorAll("[data-lit] svg")].map((star) =>
+    star.classList.contains("filled"),
+  );
+}
+
 /** Returns how many of the result's stars are lit. */
 function litStars(): number {
   return shownResult().querySelectorAll('[data-lit="true"]').length;
@@ -147,13 +166,67 @@ describe("VisitResultSheetComponent", () => {
     expect(result()).not.toBeInTheDocument();
   });
 
-  it("raises the result as the card rises, its title by the wishes granted, under the request's number and name", async () => {
+  it.each<[readonly ThingId[], string]>([
+    [EVERY_WISH, "3 wishes granted!"],
+    [["crown", "roundSpecs"], "2 wishes granted"],
+    [["crown"], "1 wish granted"],
+    [[], "No wishes granted"],
+  ])("is named, for %j worn, by its title: %s", async (wearing, title) => {
+    const { game } = await renderResult();
+
+    doneIn(game, "request:first-customer", wearing);
+    pass(cardOf(game).fromMs);
+
+    expect(shownResult()).toHaveAccessibleName(title);
+  });
+
+  it("raises the result described by its line alone while no hint or gift shows", async () => {
     await oneStar();
 
-    expect(shownResult()).toHaveAccessibleName("1 wish granted");
     expect(shownResult()).toHaveAccessibleDescription(
-      /^Request 1: First customer/u,
+      "Request 1: First customer",
     );
+  });
+
+  it("is described by its line, then the hint and the gift, where they show", async () => {
+    const { game } = await renderResult({ progress: requestsOpenTo(21) });
+    doneIn(game, "request:guess-what-i-like", ["beanie", "scarf"]);
+
+    pass(cardOf(game).giftMs ?? Number.NaN);
+
+    expect(shownResult()).toHaveAccessibleDescription(
+      /^Request 21: Guess what I like A hint: "I stay up late to look at the sky\." New: Nightcap\s*Thank you! Liana wove you this\.$/u,
+    );
+  });
+
+  it("shows the wishes as chips and gives the hint at a secret wish not granted", async () => {
+    const { game } = await renderResult({ progress: requestsOpenTo(21) });
+    doneIn(game, "request:guess-what-i-like", ["beanie", "scarf"]);
+
+    pass(cardOf(game).fromMs);
+
+    const sheet = shownResult();
+    expect(
+      within(sheet)
+        .getAllByRole("listitem")
+        .map((chip) => chip.textContent.replace(/\s+/gu, " ").trim()),
+    ).toEqual([
+      "2 cozy things, granted",
+      "A hat, granted",
+      "A secret wish, not granted",
+    ]);
+    expect(
+      within(sheet).getByText('A hint: "I stay up late to look at the sky."'),
+    ).toBeVisible();
+  });
+
+  it("gives no hint once the secret wish is granted", async () => {
+    const { game } = await renderResult({ progress: requestsOpenTo(21) });
+    doneIn(game, "request:guess-what-i-like", ["beanie", "scarf", "star"]);
+
+    pass(cardOf(game).fromMs);
+
+    expect(within(shownResult()).queryByText(/^A hint/u)).toBeNull();
   });
 
   it("raises the result at once with Less motion", async () => {
@@ -173,25 +246,26 @@ describe("VisitResultSheetComponent", () => {
     pass(0);
 
     expect(shownResult()).toHaveAccessibleName("1 wish granted");
-    expect([litStars(), within(shownResult()).queryByText(/Monocle/u)]).toEqual(
-      [1, null],
-    );
+    expect([
+      starIcons(),
+      within(shownResult()).queryByText(/Monocle/u),
+    ]).toEqual([[true, false, false], null]);
   });
 
   it("lights no star as the card rises", async () => {
     await oneStar();
 
-    expect(litStars()).toBe(0);
+    expect(starIcons()).toEqual([false, false, false]);
   });
 
-  it("lights each star as its sound plays", async () => {
+  it("lights each star as its sound plays, filled rather than outlined", async () => {
     const { game } = await renderResult();
     doneIn(game, "request:first-customer", EVERY_WISH);
     const card = cardOf(game);
 
     pass(card.litMs[1] ?? Number.NaN);
 
-    expect(litStars()).toBe(2);
+    expect(starIcons()).toEqual([true, true, false]);
   });
 
   it("shows no gift until it is off the loom", async () => {
@@ -212,6 +286,87 @@ describe("VisitResultSheetComponent", () => {
     expect(
       within(sheet).getByText("Thank you! Liana wove you this."),
     ).toBeVisible();
+  });
+
+  it("announces a gift that arrives off the loom once the sheet is open, from its own live region", async () => {
+    const game = await oneStar();
+
+    pass((cardOf(game).giftMs ?? Number.NaN) - cardOf(game).fromMs);
+
+    expect(
+      within(shownResult()).getByText(
+        "New: Monocle. Thank you! Liana wove you this.",
+        { selector: "fz-announcer" },
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("announces nothing of a gift shown as the sheet opens, which describes the dialog", async () => {
+    const { game } = await renderResult({ progress: starred(1) });
+    doneIn(game, "request:first-customer", EVERY_WISH);
+    const announcer = TestBed.inject(AnnouncerService);
+    announcer.clear();
+
+    pass(cardOf(game).fromMs);
+
+    expect(within(shownResult()).getByText("Yours: Monocle")).toBeVisible();
+    expect(announcer.message()).toBe("");
+  });
+
+  it("announces nothing when the sheet mounts after a new gift's time has already passed", async () => {
+    @Component({
+      imports: [VisitResultSheetComponent],
+      template: "@if (mounted()) { <app-visit-result-sheet /> }",
+    })
+    class LateSheetHost {
+      readonly mounted = signal(false);
+    }
+
+    clockMs = 0;
+    paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
+    const { fixture } = await render(LateSheetHost, {
+      providers: [{ provide: NOW, useValue: () => clockMs }],
+    });
+    TestBed.inject(SettingsService).update({ lessMotion: false });
+    const game = TestBed.inject(GameService);
+    game.takeUp({ ...gameBegun(NEW_HOUSE), place: { kind: "frontDoor" } });
+    await TestBed.inject(ViewKitService).arrived;
+    stopTime();
+    doneIn(game, "request:first-customer", ["crown"]);
+    clockMs = (cardOf(game).giftMs ?? 0) + 100;
+    const announcer = TestBed.inject(AnnouncerService);
+    announcer.clear();
+
+    fixture.componentInstance.mounted.set(true);
+    TestBed.tick();
+    pass(0);
+
+    expect(within(shownResult()).getByText("New: Monocle")).toBeVisible();
+    expect(announcer.message()).toBe("");
+  });
+
+  it("announces nothing of a gift if the sheet is put away before it arrives", async () => {
+    const game = await oneStar();
+    const announcer = TestBed.inject(AnnouncerService);
+    announcer.clear();
+
+    await press("Keep dressing");
+    pass((cardOf(game).giftMs ?? Number.NaN) - cardOf(game).fromMs);
+
+    expect(announcer.message()).toBe("");
+  });
+
+  it("announces nothing of a gift if the player navigated away before it arrived", async () => {
+    const game = await oneStar();
+    const card = cardOf(game);
+    game.play({ kind: "house" });
+    TestBed.tick();
+    const announcer = TestBed.inject(AnnouncerService);
+    announcer.clear();
+
+    pass((card.giftMs ?? Number.NaN) - card.fromMs);
+
+    expect(announcer.message()).toBe("");
   });
 
   it("draws the gift as its tile is drawn, Liana's face in its corner", async () => {
@@ -279,10 +434,20 @@ describe("VisitResultSheetComponent", () => {
     expect(within(shownResult()).queryByText(/Monocle/u)).toBeNull();
   });
 
-  it("offers the next request, or to keep dressing, where a star is earned", async () => {
+  it("offers the next request as the main button, then Keep dressing, where a star is earned", async () => {
     await oneStar();
 
-    expect(buttons()).toEqual(["Next request", "Keep dressing"]);
+    expect(
+      within(shownResult())
+        .getAllByRole("button")
+        .map((button) => [
+          button.textContent.trim(),
+          button.classList.contains("fz-button-secondary"),
+        ]),
+    ).toEqual([
+      ["Next request", false],
+      ["Keep dressing", true],
+    ]);
   });
 
   it("offers to keep dressing, or to choose a request, where no star is earned", async () => {
@@ -321,6 +486,15 @@ describe("VisitResultSheetComponent", () => {
     expect(game.game().visit?.visit).toBe("request:first-customer");
   });
 
+  it("ignores a click beside it, on the stage", async () => {
+    await oneStar();
+
+    await player().click(shownResult());
+    TestBed.tick();
+
+    expect(result()).toBeVisible();
+  });
+
   it("goes to the front door at Choose a request", async () => {
     const { game } = await renderResult();
     doneIn(game, "request:first-customer", []);
@@ -330,6 +504,22 @@ describe("VisitResultSheetComponent", () => {
 
     expect(game.game().place.kind).toBe("frontDoor");
   });
+
+  it.each([
+    [390, 844, "middle"],
+    [1280, 800, "end"],
+  ] as const)(
+    "stands the sheet at a window %i by %i in the %s",
+    async (width, height, side) => {
+      installFakeViewport(width, height);
+      await oneStar();
+
+      expect(shownResult().querySelector("[data-side]")).toHaveAttribute(
+        "data-side",
+        side,
+      );
+    },
+  );
 
   it("sews the gift in Liana's berry, as the house card is sewn", async () => {
     const { host } = await renderResult();

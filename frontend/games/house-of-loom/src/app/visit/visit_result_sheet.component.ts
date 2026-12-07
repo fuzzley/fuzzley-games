@@ -7,20 +7,16 @@ import {
   signal,
   untracked,
 } from "@angular/core";
-import type { Judged, Wishes } from "../../rules/judge/judged";
-import type { VisitGift } from "../../rules/visits/progress";
-import type { ChipWish } from "../wishes/chip_wish";
-import type { CardButton } from "./card_button";
-import {
-  type ResultGift,
-  VisitResultComponent,
-} from "./visit_result.component";
-import type { SheetSide } from "./sheet";
 import { RoomSheetDirective } from "@fz/game-ui/play_room";
-import { GameViewportService } from "@fz/game-ui/viewport";
 import { NOW } from "@fz/game-ui/stopwatch";
+import { GameViewportService } from "@fz/game-ui/viewport";
 import { cssHex } from "@fz/phaser/color";
+import { AnnouncerComponent, AnnouncerService } from "@fz/ui/announcer";
+import { DialogComponent } from "@fz/ui/dialog";
+import { IconComponent, type IconName } from "@fz/ui/icon";
+import type { Judged, Wishes } from "../../rules/judge/judged";
 import { tileOf } from "../../rules/visits/gifts";
+import type { VisitGift } from "../../rules/visits/progress";
 import { type Gift, keyOf } from "../../rules/visits/visit";
 import { type VisitEntry, nextOf, visitEntry } from "../../rules/visits/visits";
 import {
@@ -32,9 +28,27 @@ import { TilePicturesService } from "../pictures/tile_pictures.service";
 import { GameService, type PlayedAt } from "../play/game.service";
 import { StagePaletteService } from "../play/stage_palette.service";
 import { ViewKitService } from "../play/view_kit.service";
+import type { ChipWish } from "../wishes/chip_wish";
+import { WishChipsComponent } from "../wishes/wish_chips.component";
+import type { CardButton } from "./card_button";
 import { resultButtons } from "./result_buttons";
+import type { SheetSide } from "./sheet";
 import { sheetSide, shownHere } from "./sheet_place";
 import { SheetTimers } from "./sheet_timers";
+
+/** Describes a star of the result as it shows: lit, or not yet. */
+interface ShownStar {
+  readonly lit: boolean;
+  readonly icon: IconName;
+}
+
+/** Describes the gift as the result shows it: its picture, Liana's mark in its corner, its label ("New: ..." or "Yours: ..."), and the thanks said over it. */
+interface ShownGift {
+  readonly picture: string;
+  readonly mark: string;
+  readonly label: string;
+  readonly thanks: string;
+}
 
 /** Describes the sheet a visit's Done brings: the visit judged, its gift, whether it has risen and not been put away, how many of its stars are lit, and whether its gift has come off the loom. */
 interface ResultSheet {
@@ -50,20 +64,31 @@ interface ResultSheet {
 interface ShownResult {
   readonly open: boolean;
   readonly line: string;
+  readonly title: string;
+  readonly stars: readonly ShownStar[];
   readonly wishes: Wishes<ChipWish>;
   readonly granted: Wishes<boolean>;
-  readonly lit: number;
-  readonly gift: ResultGift | null;
+  readonly hint: string | null;
+  readonly gift: ShownGift | null;
+  readonly describedBy: string;
   readonly buttons: readonly CardButton<ResultAction>[];
 }
 
+const LINE_ID = "visit-result-line";
+const HINT_ID = "visit-result-hint";
+const GIFT_ID = "visit-result-gift";
+
 /**
- * Shows the sheet a visit's Done brings (`<app-visit-result>`), rising as
- * Done's moment has its card rise: the visit's line over the title its
- * stars give, each star lit as its sound plays, its wishes as judged, and
- * the gift a first star weaves, once it is off the loom, drawn as its
- * shelf tile, with Liana's face in its corner and `thanksOf()` under it
- * (decisions 46 and 50).
+ * Shows the sheet a visit's Done brings, rising as Done's moment has its
+ * card rise: the visit's line over the title its stars give, each star lit
+ * as its sound plays, its wishes as judged, a hint at a secret wish not
+ * granted, and the gift a first star weaves, once it is off the loom, drawn
+ * as its shelf tile with Liana's face in its corner and `thanksOf()` under
+ * it (decisions 46 and 50).
+ *
+ * A gift that arrives off the loom once the sheet is already open is
+ * announced through the sheet's live region; one shown as the sheet opens
+ * is part of the dialog's description instead.
  *
  * Its buttons are `resultButtons()`'. Next request or Next guest begins
  * the next visit, a guest in the guest room stripped for it; Keep dressing
@@ -72,9 +97,15 @@ interface ShownResult {
  */
 @Component({
   selector: "app-visit-result-sheet",
-  imports: [RoomSheetDirective, VisitResultComponent],
+  imports: [
+    AnnouncerComponent,
+    DialogComponent,
+    IconComponent,
+    RoomSheetDirective,
+    WishChipsComponent,
+  ],
   templateUrl: "./visit_result_sheet.component.html",
-  styleUrl: "./visit_sheet.scss",
+  styleUrl: "./visit_result_sheet.component.scss",
   host: { "[style.--gift-stitch]": "giftStitch()" },
 })
 export class VisitResultSheetComponent {
@@ -83,10 +114,15 @@ export class VisitResultSheetComponent {
   private readonly palettes = inject(StagePaletteService);
   private readonly tiles = inject(TilePicturesService);
   private readonly viewport = inject(GameViewportService);
+  private readonly announcer = inject(AnnouncerService);
   private readonly now = inject(NOW);
 
   private readonly result = signal<ResultSheet | null>(null);
   private readonly timers = new SheetTimers();
+
+  protected readonly lineId = LINE_ID;
+  protected readonly hintId = HINT_ID;
+  protected readonly giftId = GIFT_ID;
 
   /** The thread the gift is sewn in, Liana's berry's, as the house card's, or none while the view's parts load. */
   protected readonly giftStitch = computed(() => {
@@ -101,7 +137,7 @@ export class VisitResultSheetComponent {
   );
 
   /** The gift as the sheet shows it, once it is off the loom, drawn only while the sheet is up, or null where it shows none or its picture can't be made. */
-  private readonly gift = computed<ResultGift | null>(() => {
+  private readonly gift = computed<ShownGift | null>(() => {
     const result = this.result();
     if (result?.gift === undefined || !result.open || !result.giftShown) {
       return null;
@@ -109,14 +145,12 @@ export class VisitResultSheetComponent {
     const kit = this.views.kit();
     if (kit === null) return null;
     const palette = this.palettes.paletteOf(kit)();
-    const { gift, isNew } = result.gift;
-    const picture = this.pictureOf(gift);
+    const picture = this.pictureOf(result.gift.gift);
     if (picture === undefined) return null;
     return {
       picture,
       mark: kit.LIANA_GLAD[palette.mode],
-      name: gift.name,
-      isNew,
+      label: giftLabel(result.gift),
       thanks: thanksOf(result.entry.data, result.judged.granted.every(Boolean)),
     };
   });
@@ -133,13 +167,26 @@ export class VisitResultSheetComponent {
     const result = this.result();
     if (result === null) return null;
     const { entry, judged } = result;
+    const lit = Math.min(result.lit, judged.stars);
+    const hint = hintOf(entry.data.wishes, judged.granted);
+    const gift = this.gift();
     return {
       open: result.open && shownHere(this.game.game(), entry.data),
       line: resultLine(entry.data),
+      title: titleOf(judged.stars, judged.granted.length),
+      stars: judged.granted.map((_, at) => ({
+        lit: at < lit,
+        icon: at < lit ? "star" : "star-outline",
+      })),
       wishes: entry.data.wishes,
       granted: judged.granted,
-      lit: result.lit,
-      gift: this.gift(),
+      hint,
+      gift,
+      describedBy: [
+        LINE_ID,
+        ...(hint === null ? [] : [HINT_ID]),
+        ...(gift === null ? [] : [GIFT_ID]),
+      ].join(" "),
       buttons: resultButtons(
         entry.data,
         judged.stars,
@@ -206,13 +253,17 @@ export class VisitResultSheetComponent {
     const card = moment?.card;
     const sinceMs = this.now() - atMs;
     const { stars } = change.judged;
+    const risesWithGift =
+      card === undefined ||
+      (card.giftMs !== undefined &&
+        card.giftMs <= Math.max(card.fromMs, sinceMs));
     this.result.set({
       entry,
       judged: change.judged,
       gift: change.gift,
       open: false,
       lit: card === undefined ? stars : 0,
-      giftShown: card === undefined,
+      giftShown: risesWithGift,
     });
     const update = (part: Partial<ResultSheet>): void => {
       this.result.update((result) => result && { ...result, ...part });
@@ -225,10 +276,41 @@ export class VisitResultSheetComponent {
         update({ lit: index + 1 });
       });
     }
-    if (card?.giftMs !== undefined) {
+    const given = change.gift;
+    if (card?.giftMs !== undefined && !risesWithGift && given !== undefined) {
       this.timers.after(card.giftMs - sinceMs, () => {
         update({ giftShown: true });
+        if (this.shown()?.open === true) {
+          const thanks = thanksOf(
+            entry.data,
+            change.judged.granted.every(Boolean),
+          );
+          this.announcer.say(`${giftLabel(given)}. ${thanks}`);
+        }
       });
     }
   }
+}
+
+/** Returns a gift's heading read as "New: Monocle" or "Yours: Monocle". */
+function giftLabel(gift: VisitGift): string {
+  return `${gift.isNew ? "New" : "Yours"}: ${gift.gift.name}`;
+}
+
+/** Returns the hint at the first secret wish not granted, or null where none is. */
+function hintOf(
+  wishes: Wishes<ChipWish>,
+  granted: Wishes<boolean>,
+): string | null {
+  const untold = wishes.find(
+    (wish, at) => wish.secret === true && !granted[at],
+  );
+  return untold?.secret === true ? `A hint: "${untold.hint}"` : null;
+}
+
+/** Returns a result's title by how many of its wishes are granted. */
+function titleOf(granted: number, wishes: number): string {
+  if (granted === 0) return "No wishes granted";
+  if (granted === wishes) return `${String(granted)} wishes granted!`;
+  return `${String(granted)} ${granted === 1 ? "wish" : "wishes"} granted`;
 }

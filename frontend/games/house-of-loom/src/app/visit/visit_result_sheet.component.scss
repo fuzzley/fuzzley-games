@@ -1,5 +1,11 @@
 @use "../styles/sheet";
 
+// A visit's result sheet is sewn in the thread of the fuzzball's fur, as
+// the page sets it.
+:host {
+  --card-stitch: var(--thread);
+}
+
 // No scrim or z-index: <fz-dialog> puts the sheet in the top layer.
 .place {
   @include sheet.place;

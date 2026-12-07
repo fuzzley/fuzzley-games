@@ -7,11 +7,11 @@ import type { UserEvent } from "@testing-library/user-event";
 import { gameBegun } from "../../rules/game/act";
 import type { Game, Progress } from "../../rules/game/game";
 import { NEW_HOUSE } from "../../rules/house/new_house";
-import { lookWords } from "../../rules/look/look_words";
 import type { Look } from "../../rules/look/look";
+import { lookWords } from "../../rules/look/look_words";
+import { NO_PROGRESS } from "../../rules/visits/progress";
 import { REQUESTS, photoOf } from "../../rules/visits/requests";
 import { type VisitKey, keyOf } from "../../rules/visits/visit";
-import { NO_PROGRESS } from "../../rules/visits/progress";
 import { visitEntry } from "../../rules/visits/visits";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { player, stopTime } from "../../testing/still_clock";
@@ -111,15 +111,22 @@ describe("VisitArrivalSheetComponent, as a visit arrives", () => {
     expect(arrival("First customer")).not.toBeInTheDocument();
   });
 
-  it("raises the sheet as its moment has the card rise, its line, name and words", async () => {
+  it("raises the sheet as its moment has the card rise, its line over its name, words, and no photo or kept line", async () => {
     const { game } = await renderSheets();
 
     begin(game, "request:first-customer");
     pass(risesMs(game));
 
     const sheet = shownArrival("First customer");
-    expect(within(sheet).getByText("Request 1")).toBeVisible();
+    expect(
+      within(sheet).getByRole("heading", { name: "First customer" })
+        .parentElement,
+    ).toHaveTextContent(/^\s*Request 1\s*First customer\s*$/u);
     expect(sheet).toHaveAccessibleDescription(/Can I try a hat\?/u);
+    expect({
+      pictures: within(sheet).queryAllByRole("img"),
+      kept: within(sheet).queryByText(/^Keeps/u),
+    }).toEqual({ pictures: [], kept: null });
   });
 
   it("raises the sheet at once with Less motion, its card shown at once", async () => {
@@ -141,32 +148,49 @@ describe("VisitArrivalSheetComponent, as a visit arrives", () => {
     expect(arrival("First customer")).toBeVisible();
   });
 
-  it("shows the visit's wishes as the look it arrives in grants them", async () => {
-    const { game } = await renderSheets({ progress: openTo(20) });
+  it("shows the visit's wishes as chips, each granted or not as the look arrives", async () => {
+    const { game } = await renderSheets({ progress: openTo(19) });
 
-    begin(game, "request:my-lucky-hat");
+    begin(game, "request:nothing-silly");
     pass(risesMs(game));
 
     expect(
-      within(shownArrival("My lucky hat"))
+      within(shownArrival("Nothing silly"))
         .getAllByRole("listitem")
-        .map((chip) => chip.textContent.trim()),
+        .map((chip) => chip.textContent.replace(/\s+/gu, " ").trim()),
     ).toEqual([
-      "3 sunny things, not granted",
-      "A sunny backdrop, not granted",
-      "A seat, not granted",
+      "Nothing silly, not granted",
+      "A hat, granted",
+      "Glasses, not granted",
     ]);
   });
 
-  it("says what a request keeps as it is", async () => {
+  it("reads a secret wish as A secret wish on arrival", async () => {
+    const { game } = await renderSheets({ progress: openTo(21) });
+
+    begin(game, "request:guess-what-i-like");
+    pass(risesMs(game));
+
+    expect(
+      within(shownArrival("Guess what I like"))
+        .getAllByRole("listitem")
+        .map((chip) => chip.textContent.replace(/\s+/gu, " ").trim()),
+    ).toEqual([
+      "2 cozy things, not granted",
+      "A hat, not granted",
+      "A secret wish, not granted",
+    ]);
+  });
+
+  it("shows and describes last what a request keeps as it is", async () => {
     const { game } = await renderSheets({ progress: openTo(20) });
 
     begin(game, "request:my-lucky-hat");
     pass(risesMs(game));
 
-    expect(arrival("My lucky hat")).toHaveAccessibleDescription(
-      /Keeps its hat\./u,
-    );
+    const sheet = shownArrival("My lucky hat");
+    expect(within(sheet).getByText("Keeps its hat.")).toBeVisible();
+    expect(sheet).toHaveAccessibleDescription(/ Keeps its hat\.$/u);
   });
 
   it("shows the photo a request brings, said in words", async () => {
@@ -211,6 +235,17 @@ describe("VisitArrivalSheetComponent, as a visit arrives", () => {
     TestBed.tick();
 
     expect(arrival("First customer")).not.toBeInTheDocument();
+  });
+
+  it("ignores a click beside it, on the stage", async () => {
+    const { game } = await renderSheets();
+    begin(game, "request:first-customer");
+    pass(risesMs(game));
+
+    await player().click(shownArrival("First customer"));
+    TestBed.tick();
+
+    expect(arrival("First customer")).toBeVisible();
   });
 
   it("keeps the sheet for the player's return where they leave before it rises", async () => {
