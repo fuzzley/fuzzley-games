@@ -1,44 +1,17 @@
 @use "../styles" as *;
 
-// Over the field, where the board lays the layer, a card in its middle, but
-// for the Ready card. A card keeps the margin the board keeps around the
-// field (`--margin`), the canvas's own too (`--fz-canvas-card-room`), and
-// sizes itself by the board, the size container around it.
+// Holds `<fz-wall-board-card>` over the field where the board lays this host
+// with `cardPlace()`, forwarding `--margin` and small-card custom properties.
 :host {
-  @include board-card-layer;
-
-  --fz-canvas-card-room: var(--margin);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
-.card {
-  @include board-card(var(--margin));
-}
-
-// Over the wall, at the top of the field, clear of the floor, where the
-// fuzzball waits for the first shot.
-.ready {
-  align-self: start;
-  margin-top: var(--margin);
-}
-
-// The kind of brick the level brings in: its picture, square as a brick is,
-// beside its name and what it does.
-.new-kind {
-  display: flex;
-  align-items: center;
-  gap: var(--fz-space-3);
-  text-align: start;
-}
-
-.picture {
-  flex: none;
-  width: 36px;
-  height: 36px;
-}
-
-.upright {
-  color: var(--fz-muted);
-  font-size: var(--fz-font-sm);
+// Projected into `<fz-wall-board-card>`'s Ready card, whose `.card p` rule
+// stops at its component boundary.
+.around {
+  margin: 0;
 }
 
 // Each star on a line of its own by its name, an earned one in the
@@ -99,13 +72,6 @@
   border-top: 1px solid var(--fz-edge-3);
 }
 
-// The trophy over the Ended card once every level is cleared.
-.card-icon {
-  --fz-icon-size: 40px;
-
-  color: var(--fz-warning);
-}
-
 // On a short board, as on a phone on its side, the Cleared card's stars sit
 // in a row, as Brick Fuzz Pop's do, each named for a screen reader alone,
 // so the card and its Next level fit over the field.
@@ -126,10 +92,8 @@
 @container (width < 280px) or (height < 380px) {
   :host {
     @include board-card-small;
-  }
 
-  .card-icon {
-    --fz-icon-size: 28px;
+    --fz-board-card-icon-size: 28px;
   }
 
   .stars fz-icon {

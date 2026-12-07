@@ -7,14 +7,15 @@ import {
   output,
 } from "@angular/core";
 import {
-  endTitle,
-  tryAgainLabel,
-  whereLost,
-} from "@fz/brick-wall/rules/end_words";
+  type BoardCardNewKind,
+  type EndedBoardCard,
+  type PausedBoardCard,
+  type WallBoardCard,
+  WallBoardCardComponent,
+} from "@fz/brick-wall/app/board_card";
 import { count, formatPoints } from "@fz/core/format";
-import type { RunStage } from "@fz/core/run";
 import { GameViewportService } from "@fz/game-ui/viewport";
-import { CanvasCardsComponent, KeepKeysDirective } from "@fz/phaser/canvas";
+import { CanvasCardsComponent } from "@fz/phaser/canvas";
 import { IconComponent } from "@fz/ui/icon";
 import { type KindId, kindOf } from "../../rules/catalog/kinds";
 import { starLabel } from "../../rules/run/describe";
@@ -46,11 +47,7 @@ export interface ReadyCard {
 }
 
 /** What the Paused card shows, over a paused level. */
-export interface PausedCard {
-  readonly kind: "paused";
-  /** The run's score. */
-  readonly score: number;
-}
+export type PausedCard = PausedBoardCard;
 
 /** What the Cleared card shows, over a level cleared with another to come. */
 export interface ClearedCard {
@@ -78,25 +75,7 @@ export interface ClearedCard {
  * level lost, which the player may try again, or the last level cleared,
  * after which a new game begins.
  */
-export type EndedCard =
-  | {
-      readonly kind: "ended";
-      /** A level lost. */
-      readonly outcome: Extract<RunStage, "over">;
-      /** The number of the level it was lost on, from 1. */
-      readonly level: number;
-      /** That level's name. */
-      readonly name: string;
-      /** The run's score. */
-      readonly score: number;
-    }
-  | {
-      readonly kind: "ended";
-      /** The last level cleared. */
-      readonly outcome: Extract<RunStage, "won">;
-      /** The run's score. */
-      readonly score: number;
-    };
+export type EndedCard = EndedBoardCard;
 
 /** A card over the field, with what it shows. */
 export type BoardCard = ReadyCard | PausedCard | ClearedCard | EndedCard;
@@ -107,37 +86,22 @@ interface FigureLine {
   readonly value: string;
 }
 
-/** A star on the Cleared card, by its name, earned or missed. */
+/** A star on the Cleared card, by its name, earned or missed, with its icon. */
 interface ShownStar {
   readonly label: string;
   readonly earned: boolean;
+  readonly icon: "star" | "star-outline";
 }
 
-/** The Ready card as it reads. */
-interface ShownReady {
-  readonly kind: "ready";
-  readonly title: string;
+/** Rickashay's Ready body projected into `<fz-wall-board-card>`. */
+interface ReadyBody {
   readonly around: string;
   /** Its par and its rally mark. */
   readonly figures: readonly FigureLine[];
-  /** The new kind's name, what it does and its picture, once the scene has drawn it. */
-  readonly newKind: {
-    readonly name: string;
-    readonly about: string;
-    readonly picture: string | null;
-  } | null;
 }
 
-/** The Paused card as it reads. */
-interface ShownPaused {
-  readonly kind: "paused";
-  readonly score: string;
-}
-
-/** The Cleared card as it reads. */
-interface ShownCleared {
-  readonly kind: "cleared";
-  readonly title: string;
+/** Rickashay's Cleared body projected into `<fz-wall-board-card>`. */
+interface ClearedBody {
   /** Each star by its name, in order, earned or missed. */
   readonly stars: readonly ShownStar[];
   /** The stars in words, since they are pictures: "2 of 3 stars". */
@@ -146,65 +110,27 @@ interface ShownCleared {
   readonly play: readonly FigureLine[];
   /** How the points added up. */
   readonly tally: readonly FigureLine[];
-  readonly score: string;
 }
-
-/** The Ended card as it reads. */
-interface ShownEnded {
-  readonly kind: "ended";
-  /** Whether the last level was cleared, which earns the trophy and a new game rather than another try. */
-  readonly won: boolean;
-  readonly title: string;
-  /** Where a lost run was lost, "Lost on level 3, Columns", or null for a won one. */
-  readonly where: string | null;
-  readonly score: string;
-  /** What its button says: "Try again from level 3", or "New game" once every level is cleared. */
-  readonly againLabel: string;
-}
-
-/** The card that says the board is being restored. */
-interface ShownRestoring {
-  readonly kind: "restoring";
-}
-
-/** A card as it reads. */
-type ShownCard =
-  ShownReady | ShownPaused | ShownCleared | ShownEnded | ShownRestoring;
-
-/** The number the next board card's ids take, so two boards' never clash. */
-let nextCardId = 0;
 
 /**
- * Shows the card over the field, if any, as it is handed: the level waiting
- * for its first shot, its number and name, what its wall is built around,
- * its par and its rally mark, and the kind of brick it brings in; that the
- * level is paused; how a level cleared went, its three stars each by name,
- * its shots against par, its best rally and how its points added up; or,
- * once an ended run's result is closed, how it ended, the score, and a try
- * at the level lost, or a new game after the last is cleared, as the
- * result offers. While the board is being restored, after its WebGL
- * context was lost, it says so in place of any of them.
+ * Shows the card over the field, if any, through `<fz-wall-board-card>`,
+ * projecting Rickashay's Ready body (what its wall is built around, par and
+ * rally mark) and Cleared body (the three stars by name, shots against par,
+ * best rally and points tally).
  *
  * Its element is the layer the cards show in, which the board lays over the
  * field, a card keeping the board's margin around the field (`--margin`). It
- * shows what the board hands it first, the canvas's own cards
- * (`<fz-canvas-cards>`), that the board is still loading or couldn't be
- * drawn, and none of its own while they show one. Its buttons keep their
- * keys from the board, Phaser's keyboard target. The board takes the
- * focus back as it goes on (`resumeRun`, `nextLevel`, `tryAgain`,
- * `newGame`), which the button took and would take away with its card.
+ * re-projects the canvas's own cards (`<fz-canvas-cards>`), passing
+ * `covered` while they show so `<fz-wall-board-card>` shows none of its own.
  */
 @Component({
   selector: "app-board-card",
-  imports: [IconComponent, KeepKeysDirective],
+  imports: [IconComponent, WallBoardCardComponent],
   templateUrl: "./board_card.component.html",
   styleUrl: "./board_card.component.scss",
 })
 export class BoardCardComponent {
   private readonly viewport = inject(GameViewportService);
-
-  /** The id of the card's title, which names the card. */
-  protected readonly titleId = `board-card-title-${String(nextCardId++)}`;
 
   /** The canvas's own cards, which the board hands it, if it does. */
   private readonly canvasCards = contentChild(CanvasCardsComponent);
@@ -238,66 +164,80 @@ export class BoardCardComponent {
     () => this.viewport.formFactor() === "phone-landscape",
   );
 
-  /** Its own card as it reads, and none while the canvas's shows. */
-  protected readonly shown = computed<ShownCard | null>(() => {
+  /** Whether a re-projected `<fz-canvas-cards>` covers this layer. */
+  protected readonly covered = computed(() =>
+    Boolean(this.canvasCards()?.card()),
+  );
+
+  /** The card mapped for `<fz-wall-board-card>`, or null for none. */
+  protected readonly wallCard = computed<WallBoardCard | null>(() => {
     const card = this.card();
-    if (this.canvasCards()?.card()) return null;
-    if (this.restoring()) return { kind: "restoring" };
     if (card === null) return null;
     switch (card.kind) {
       case "ready":
-        return this.readyOf(card);
+        return {
+          kind: "ready",
+          title: `Level ${String(card.level)}: ${card.name}`,
+          newKind: this.newKindOf(card.newKind),
+        };
       case "paused":
-        return { kind: "paused", score: formatPoints(card.score) };
+        return card;
       case "cleared":
-        return clearedOf(card);
+        return {
+          kind: "cleared",
+          title: `Level ${String(card.level)} cleared!`,
+          score: card.score,
+        };
       case "ended":
-        return endedOf(card);
+        return card;
     }
   });
 
-  /** Asks for a new game once every level is cleared, else to try the lost level again. */
-  protected startAgain(won: boolean): void {
-    if (won) {
-      this.newGame.emit();
-    } else {
-      this.tryAgain.emit();
-    }
-  }
-
-  /** Returns the Ready card as it reads, with the new kind's picture once there is one. */
-  private readyOf(card: ReadyCard): ShownReady {
-    const { newKind } = card;
+  /** The Ready card's projected body, or null when another card shows. */
+  protected readonly ready = computed<ReadyBody | null>(() => {
+    if (this.covered() || this.restoring()) return null;
+    const card = this.card();
+    if (card?.kind !== "ready") return null;
     return {
-      kind: "ready",
-      title: `Level ${String(card.level)}: ${card.name}`,
       around: `${card.around}.`,
       figures: [
         { label: "Par", value: count(card.par, "shot", "shots") },
         { label: "Rally mark", value: String(card.mark) },
       ],
-      newKind:
-        newKind === null
-          ? null
-          : {
-              name: kindOf(newKind).name,
-              about: kindAbout(newKind),
-              picture: this.pictures()?.bricks[newKind] ?? null,
-            },
+    };
+  });
+
+  /** The Cleared card's projected body, or null when another card shows. */
+  protected readonly cleared = computed<ClearedBody | null>(() => {
+    if (this.covered() || this.restoring()) return null;
+    const card = this.card();
+    if (card?.kind !== "cleared") return null;
+    return clearedBodyOf(card);
+  });
+
+  /** Returns the new brick kind strip for `<fz-wall-board-card>`, or null. */
+  private newKindOf(newKind: KindId | null): BoardCardNewKind | null {
+    if (newKind === null) return null;
+    return {
+      name: kindOf(newKind).name,
+      about: kindAbout(newKind),
+      picture: this.pictures()?.bricks[newKind] ?? null,
     };
   }
 }
 
-/** Returns the Cleared card as it reads. */
-function clearedOf(card: ClearedCard): ShownCleared {
+/** Returns Rickashay's Cleared body as it reads. */
+function clearedBodyOf(card: ClearedCard): ClearedBody {
   const { points } = card;
   return {
-    kind: "cleared",
-    title: `Level ${String(card.level)} cleared!`,
-    stars: STARS.map((star) => ({
-      label: starLabel(star, card.par, card.mark),
-      earned: card.stars[star],
-    })),
+    stars: STARS.map((star) => {
+      const earned = card.stars[star];
+      return {
+        label: starLabel(star, card.par, card.mark),
+        earned,
+        icon: earned ? "star" : "star-outline",
+      };
+    }),
     starsWords: `${String(starCount(card.stars))} of ${count(MOST_STARS, "star", "stars")}`,
     play: [
       {
@@ -312,26 +252,5 @@ function clearedOf(card: ClearedCard): ShownCleared {
       { label: "Jumps", value: formatPoints(points.jumps) },
       { label: "Stars", value: formatPoints(points.stars) },
     ],
-    score: formatPoints(card.score),
   };
-}
-
-/** Returns the Ended card as it reads. */
-function endedOf(card: EndedCard): ShownEnded {
-  const shown = { title: endTitle(card), score: formatPoints(card.score) };
-  return card.outcome === "won"
-    ? {
-        kind: "ended",
-        won: true,
-        where: null,
-        againLabel: "New game",
-        ...shown,
-      }
-    : {
-        kind: "ended",
-        won: false,
-        where: whereLost(card.level, card.name),
-        againLabel: tryAgainLabel(card.level),
-        ...shown,
-      };
 }

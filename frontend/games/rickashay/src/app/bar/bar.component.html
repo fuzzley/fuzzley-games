@@ -99,7 +99,7 @@
     </button>
   }
 
-  @if (showsAiming() && releaseByButton()) {
+  @if (showsRelease()) {
     <button
       fzBarActions
       type="button"
@@ -181,7 +181,7 @@
       type="button"
       class="fz-button fz-button-secondary fz-button-circle action"
       title="How to play"
-      [attr.aria-busy]="helpLoading() || null"
+      [attr.aria-busy]="helpBusy()"
       (click)="openHelp.emit()"
     >
       <fz-icon name="help" />

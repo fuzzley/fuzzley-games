@@ -64,7 +64,7 @@ type MenuAction = "sound" | "levels" | "new-game" | "help" | "settings";
   ],
   host: {
     "[class.rounds-and-score]": "!fitsEveryFigure()",
-    "[class.rail]": 'viewport.barPlacement() === "end"',
+    "[class.rail]": "isRail()",
     "[class.release-by-button]": "releaseByButton()",
     "[class.paired]": "figuresPaired()",
   },
@@ -167,6 +167,11 @@ export class BarComponent {
     this.releaseByButton,
   );
 
+  /** Whether the bar sits as a rail beside the board. */
+  protected readonly isRail = computed(
+    () => this.viewport.barPlacement() === "end",
+  );
+
   /** Pause's name, which it shows under the pointer, as it doesn't itself: Resume while the run is paused. */
   protected readonly pauseName = computed(() =>
     this.outcome() === "paused" ? "Resume" : "Pause",
@@ -210,6 +215,11 @@ export class BarComponent {
     () => !this.viewport.isCompact() || this.aiming(),
   );
 
+  /** Whether the bar shows the Release button: while aiming controls show and Release with a button is on. */
+  protected readonly showsRelease = computed(
+    () => this.showsAiming() && this.releaseByButton(),
+  );
+
   /** Whether the bar shows Fast-forward and Skip: always where it has room, and on a compact screen while no shot is aimed. */
   protected readonly showsFlight = computed(
     () => !this.viewport.isCompact() || !this.aiming(),
@@ -218,6 +228,11 @@ export class BarComponent {
   /** Whether a press on a Nudge or Release would do nothing, which dims them, as "true", or null. */
   protected readonly aimDimmed = computed(() =>
     this.aiming() ? null : "true",
+  );
+
+  /** Whether How to play's button is marked busy, as "true", or null. */
+  protected readonly helpBusy = computed(() =>
+    this.helpLoading() ? "true" : null,
   );
 
   /** The overflow menu, led by the link home where the bar has no room for it. */
