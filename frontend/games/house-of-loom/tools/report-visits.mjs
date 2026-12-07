@@ -23,8 +23,8 @@
 import { join } from "node:path";
 import {
   CONSOLE,
-  importThroughVite,
   isStop,
+  loadGameExport,
   readArgs,
   stopWith,
 } from "@fz/dev/script";
@@ -104,16 +104,10 @@ each set's request table and the guests' table row for row.
  *
  * @returns {Promise<ReportApi>}
  */
-export async function loadReportApi() {
-  const module = await importThroughVite(
-    join(ROOT, "src/testing/report_api.ts"),
-    ROOT,
+export function loadReportApi() {
+  return /** @type {Promise<ReportApi>} */ (
+    loadGameExport(ROOT, "src/testing/report_api.ts", "REPORT_API")
   );
-  const api = module["REPORT_API"];
-  if (api === undefined) {
-    throw new Error("src/testing/report_api.ts exports no REPORT_API.");
-  }
-  return /** @type {ReportApi} */ (api);
 }
 
 /**

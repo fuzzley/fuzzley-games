@@ -16,11 +16,12 @@ import {
 } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { SAVED_GAME_VERSION } from "../../rules/game/saved_game";
+import { SAVED_GAME_KEY } from "../../rules/game/storage_keys";
 import { LIANA_SAYS } from "../../rules/visits/liana_says";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { GameService } from "../play/game.service";
-import { SAVED_GAME_KEY, SavedGameService } from "../play/saved_game.service";
+import { SavedGameService } from "../play/saved_game.service";
 import { LOAD_WELCOME } from "./load_welcome";
 import { WelcomeComponent } from "./welcome.component";
 import { welcomeOpening } from "./welcome_opening";

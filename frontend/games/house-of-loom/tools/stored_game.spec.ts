@@ -4,6 +4,11 @@ import type { Tap } from "../src/rules/game/act";
 import { visiting } from "../src/rules/game/act_visits";
 import type { Game } from "../src/rules/game/game";
 import { readSavedGame, takenUpAfresh } from "../src/rules/game/saved_game";
+import {
+  ALBUM_KEY,
+  PROGRESS_KEY,
+  SAVED_GAME_KEY,
+} from "../src/rules/game/storage_keys";
 import { GUEST_ROOM } from "../src/rules/house/guest_room";
 import { NEW_HOUSE } from "../src/rules/house/new_house";
 import { ALBUM_MOST, readAlbum } from "../src/rules/look/album";
@@ -13,7 +18,6 @@ import { keptGame, tapsPlayed } from "../src/testing/kept_game";
 import { lookOf } from "../src/testing/looks";
 import {
   ALBUM_FULL,
-  ALBUM_KEY,
   AT_FRONT_DOOR,
   AT_HOUSE,
   BEACH_DAY,
@@ -22,8 +26,6 @@ import {
   IN_GUEST,
   IN_PARLOR,
   IN_REQUEST,
-  PROGRESS_KEY,
-  SAVED_GAME_KEY,
   loadKeptGame,
   storedGame,
 } from "./stored_game.mjs";

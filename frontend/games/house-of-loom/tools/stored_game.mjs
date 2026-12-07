@@ -13,7 +13,12 @@
  * (`ALBUM_FULL`).
  */
 import { join } from "node:path";
-import { importThroughVite } from "@fz/dev/script";
+import { loadGameExport, storedEntries } from "@fz/dev/script";
+import {
+  ALBUM_KEY,
+  PROGRESS_KEY,
+  SAVED_GAME_KEY,
+} from "../src/rules/game/storage_keys.ts";
 
 /**
  * A button a page presses once it has taken up a game, as a player would:
@@ -60,16 +65,6 @@ import { importThroughVite } from "@fz/dev/script";
  */
 
 const ROOT = join(import.meta.dirname, "..");
-
-/**
- * Where the game keeps the game in play, the progress and the album:
- * copies of `SAVED_GAME_KEY`, `PROGRESS_KEY` and `ALBUM_KEY` in
- * `src/app/play/saved_game.service.ts`, the shell's, which the scripts'
- * entry, fenced as the rules are, can't import.
- */
-export const SAVED_GAME_KEY = "house-of-loom-game";
-export const PROGRESS_KEY = "house-of-loom-progress";
-export const ALBUM_KEY = "house-of-loom-album";
 
 /** Matches Liana's welcome once it is open over the game a page took up, its choices shown. */
 export const WELCOME_OPEN = "app-welcome dialog[open] .choice";
@@ -352,12 +347,10 @@ export const ALBUM_FULL = /** @type {const} */ ({
  *
  * @returns {Promise<(kept: KeptGame) => StoredGame>}
  */
-export async function loadKeptGame() {
-  const module = await importThroughVite(
-    join(ROOT, "src/testing/kept_game.ts"),
-    ROOT,
+export function loadKeptGame() {
+  return /** @type {Promise<(kept: KeptGame) => StoredGame>} */ (
+    loadGameExport(ROOT, "src/testing/kept_game.ts", "keptGame")
   );
-  return /** @type {(kept: KeptGame) => StoredGame} */ (module["keptGame"]);
 }
 
 /**
@@ -372,9 +365,9 @@ export async function loadKeptGame() {
  */
 export function storedGame(keep, kept) {
   const { game, progress, album } = keep(kept);
-  return {
-    [SAVED_GAME_KEY]: JSON.stringify(game),
-    [PROGRESS_KEY]: JSON.stringify(progress),
-    [ALBUM_KEY]: JSON.stringify(album),
-  };
+  return storedEntries({
+    [SAVED_GAME_KEY]: game,
+    [PROGRESS_KEY]: progress,
+    [ALBUM_KEY]: album,
+  });
 }

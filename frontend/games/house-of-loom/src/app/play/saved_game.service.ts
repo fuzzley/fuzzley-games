@@ -6,21 +6,17 @@ import {
   savedGameOf,
   takenUpAfresh,
 } from "../../rules/game/saved_game";
+import {
+  ALBUM_KEY,
+  PROGRESS_KEY,
+  SAVED_GAME_KEY,
+} from "../../rules/game/storage_keys";
 import { ALBUM_VERSION, readAlbum, savedAlbumOf } from "../../rules/look/album";
 import {
   PROGRESS_VERSION,
   readProgress,
 } from "../../rules/visits/saved_progress";
 import { GameService } from "./game.service";
-
-/** Where the game in play is kept. Renaming it loses every player's. */
-export const SAVED_GAME_KEY = "house-of-loom-game";
-
-/** Where the progress is kept, apart from the game, as its stars outlive a game lost. Renaming it loses every player's. */
-const PROGRESS_KEY = "house-of-loom-progress";
-
-/** Where the album is kept, apart from the game, as its looks outlive a game lost too. Renaming it loses every player's looks. */
-const ALBUM_KEY = "house-of-loom-album";
 
 /**
  * Keeps the game as it changes (C6), and takes it up again as the page

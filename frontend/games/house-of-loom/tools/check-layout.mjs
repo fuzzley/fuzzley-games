@@ -66,6 +66,7 @@ import {
   shapesAt,
   whenAllSettle,
 } from "@fz/dev/layout";
+import { versionedJson } from "@fz/dev/script";
 import {
   ALBUM_FULL,
   AT_FRONT_DOOR,
@@ -220,7 +221,7 @@ const WELCOME_SHOWN = "app-welcome dialog[open] .liana img";
  * @type {Readonly<Record<string, string>>}
  */
 const LESS_MOTION = {
-  "house-of-loom-settings": JSON.stringify({ version: 1, lessMotion: true }),
+  "house-of-loom-settings": versionedJson(1, { lessMotion: true }),
 };
 
 /**
