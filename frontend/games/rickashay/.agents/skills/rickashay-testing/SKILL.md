@@ -176,27 +176,36 @@ What is Rickashay's own:
 
 ## The Scene
 
-`src/scene/rickashay_scene.spec.ts` runs the real scene in a headless
-Phaser game. A new case uses what the spec already has:
+The scene specs (`src/scene/rickashay_scene.spec.ts`,
+`src/scene/rickashay_scene_input.spec.ts`,
+`src/scene/rickashay_scene_sounds.spec.ts`,
+`src/scene/painters/springs_painter.spec.ts`,
+`src/scene/painters/ball_painter.spec.ts`,
+`src/scene/painters/rally_painter.spec.ts`, and
+`src/scene/painters/effects_painter.spec.ts`) run the real scene in a
+headless Phaser game through the shared harness in
+`src/scene/testing/scene_harness.ts` (held to `src/scene/**`'s coverage
+floor). A new case uses what the harness already has:
 
-- **`FakeShell`** plays the shell's part of `RickashaySceneOptions`. It
-  shows a round's view set by hand (`round`, `show()`), or aims a fixture's
-  round (`aim()`), which each tick then plays on through the view's
-  `RoundPlay`, as the game does. It keeps the ticks, the aims, the
-  layouts, the commands and the pictures the scene hands it, and runs
-  `inFirstTick` before its first tick plays on.
+- **`FakeShell`** (`src/scene/testing/scene_harness.ts`) plays the shell's
+  part of `RickashaySceneOptions`. It shows a round's view set by hand
+  (`round`, `show()`), or aims a fixture's round (`aim()`), which each tick
+  then plays on through the view's `RoundPlay`, as the game does. It keeps
+  the ticks, the aims, the layouts, the commands and the pictures the scene
+  hands it, and runs `inFirstTick` before its first tick plays on.
 - **`startBoard(setUp, canvas)`** runs the scene for a fake shell through
   `@fz/phaser/testing`'s `runKeyedScene()` and draws the first frame. Drive
-  it with the run's `advance(ms)`, the keys and the pointer, and the spec's
-  own `resizeTo()`.
+  it with the run's `advance(ms)`, the keys and the pointer, and
+  `resizeTo()`.
 - **Assert on the painters' pools,** each made once: their frames, places,
-  depths and visibility, through the spec's readers and
-  `@fz/phaser/testing`'s.
+  depths and visibility, through `scene_harness.ts`'s readers (`shownOf()`,
+  `firstOf()`, `placeAmong()`, `layerPlaceOf()`) and `@fz/phaser/testing`'s.
 - **Read a bake from what it was handed.** The wall and the field are drawn
   on textures of their own, which a headless game draws nothing on.
   `startBoard()` spies on every bake's commands first, through
-  `@fz/phaser/testing`'s `recordBakes()`, and `framesAt()` reads
-  the frames the wall's bake shows in a cell.
+  `@fz/phaser/testing`'s `recordBakes()`, and hands back `bakedFromStart` on
+  the board, which `src/scene/rickashay_scene.spec.ts`'s `framesAt()` reads
+  for the frames the wall's bake shows in a cell.
 
 ## The Shell
 
