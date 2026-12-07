@@ -42,9 +42,9 @@ import {
   openingOf,
 } from "../../rules/run/run";
 import { STATS_RULES } from "../../rules/run/stats";
-import type { Pictures } from "../../scene/pictures";
 import { type Guide, guideOf } from "../../rules/flight/guide";
 import type { Boon, Charge, Shot } from "../../rules/shot";
+import type { Pictures } from "../../view/art/pictures";
 import { wallPalette } from "../../view/colors/palette";
 import {
   type TunedNumbers,

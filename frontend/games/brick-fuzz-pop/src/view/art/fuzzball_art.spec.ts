@@ -1,4 +1,5 @@
 import { RADIUS } from "@fz/brick-wall/rules/field";
+import { fuzzballGrid } from "@fz/brick-wall/view/fuzzball_art";
 import {
   FUZZBALL_LOOK,
   FUZZBALL_STRANDS,
@@ -23,7 +24,7 @@ import {
   distanceToSegment,
 } from "../../testing/art_frames";
 import { CHARGES, FRAMES, INKS } from "./frames";
-import { furOf, fuzzballFrames, fuzzballGrid } from "./fuzzball_art";
+import { furOf, fuzzballFrames } from "./fuzzball_art";
 
 /** How far apart two points worked out alike may lie, for a rounding, in device pixels. */
 const SLACK = 1e-9;
@@ -227,11 +228,7 @@ describe("furOf", () => {
   );
 });
 
-describe("fuzzballGrid", () => {
-  it("draws the fuzzball's grid 0.8 units wide, as the art does", () => {
-    expect(fuzzballGrid({ unit: 40, pixelRatio: 1 }) * 32).toBe(32);
-  });
-
+describe("fuzzballFrames", () => {
   it("draws a fuzzball's body within a twentieth of a fuzzball's radius", () => {
     const body = bodyIn(
       frameNamed(ART_FRAMES, FRAMES.fuzzball(0)),
@@ -243,9 +240,7 @@ describe("fuzzballGrid", () => {
       RADIUS / 20,
     );
   });
-});
 
-describe("fuzzballFrames", () => {
   describe.each(CHARGES)("the player's fuzzball at charge %i", (charge) => {
     const frame = frameNamed(ART_FRAMES, FRAMES.fuzzball(charge));
 

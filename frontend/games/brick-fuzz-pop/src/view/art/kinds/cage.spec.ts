@@ -5,6 +5,7 @@ import {
   type ArtScale,
   type DrawCommand,
   type Point,
+  bandAlong,
   extentOf,
   polygon,
   rect,
@@ -15,7 +16,7 @@ import { drawnIn, frameNamed } from "@fz/phaser/testing/pure";
 import { ART_PALETTE, ART_SCALE } from "../../../testing/art_frames";
 import type { KindLook } from "../art";
 import { type CageLook, FRAMES, type Ink } from "../frames";
-import { ACROSS, bandAlong } from "../symbols";
+import { ACROSS } from "../symbols";
 import { tileBody, tileCommands } from "./brick";
 import { CAGE_ART } from "./cage";
 

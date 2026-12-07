@@ -2,6 +2,7 @@ import { AIMS } from "@fz/brick-wall/rules/aims";
 import { COLUMNS, RADIUS } from "@fz/brick-wall/rules/field";
 import { ATLAS } from "@fz/brick-wall/scene/atlas";
 import { type Place, toCanvas } from "@fz/brick-wall/view/field_metrics";
+import { fuzzballGrid } from "@fz/brick-wall/view/fuzzball_art";
 import { FLARE_MS } from "@fz/brick-wall/view/timing";
 import { shareDone } from "@fz/core/math";
 import { flareScale } from "@fz/core/motion";
@@ -11,7 +12,6 @@ import type { FlightEvent } from "../../rules/flight/events";
 import type { Crew } from "../../rules/round/round";
 import { LAUNCH_GAP, MOST_FUZZBALLS, TRIPLE_MATES } from "../../rules/tuning";
 import { CHARGES, FRAMES, type FrameName, INKS } from "../../view/art/frames";
-import { fuzzballGrid } from "../../view/art/fuzzball_art";
 import type { BallView } from "../../view/round_play";
 import type { PaintContext, Painter } from "./painter";
 

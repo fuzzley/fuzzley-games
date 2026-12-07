@@ -1,15 +1,17 @@
-import { cellArea } from "@fz/brick-wall/view/art";
+import {
+  type BrickPictureEntry,
+  brickPictureFrames,
+} from "@fz/brick-wall/view/art";
 import { recordOf } from "@fz/core/records";
-import type { Pictured } from "@fz/phaser/scene";
-import type { ArtFrame, ArtScale } from "@fz/phaser/shapes";
+import type { ArtFrame, ArtScale, Pictured } from "@fz/phaser/shapes";
 import {
   BRICK_KIND_IDS,
   type BrickKindId,
   brickKind,
-} from "../rules/catalog/bricks";
-import { LEGEND } from "../rules/levels/legend";
-import { type BrickLook, brickLayers } from "../view/art/art";
-import type { FrameName } from "../view/art/frames";
+} from "../../rules/catalog/bricks";
+import { LEGEND } from "../../rules/levels/legend";
+import { type BrickLook, brickLayers } from "./art";
+import type { FrameName } from "./frames";
 
 /**
  * Returns a whole brick of a kind, in the first tint, plated as the
@@ -31,8 +33,8 @@ export const PICTURE_LAYERS: Readonly<
 
 /**
  * The frames How to play and the panels picture each kind of brick by, one
- * a kind, as `HelpPictures` takes them: the scene's own, each a whole brick
- * drawn in one frame.
+ * a kind, as `HelpPictures` takes them: each a whole brick drawn in one
+ * frame.
  */
 export const PICTURE_FRAMES: {
   readonly bricks: Readonly<Record<BrickKindId, string>>;
@@ -40,6 +42,14 @@ export const PICTURE_FRAMES: {
 
 /** Holds a picture of each frame {@link PICTURE_FRAMES} names, as a `data:` URL, in the same records. */
 export type Pictures = Pictured<typeof PICTURE_FRAMES>;
+
+/** Each kind's picture frame name and stacked layers, passed to `brickPictureFrames()`. */
+const PICTURE_ENTRIES: readonly BrickPictureEntry[] = BRICK_KIND_IDS.map(
+  (kind) => ({
+    name: PICTURE_FRAMES.bricks[kind],
+    layers: PICTURE_LAYERS[kind],
+  }),
+);
 
 /**
  * Returns the frames {@link PICTURE_FRAMES} names, drawn from the art's
@@ -50,15 +60,5 @@ export function pictureFrames(
   frames: readonly ArtFrame[],
   scale: ArtScale,
 ): readonly ArtFrame[] {
-  const { width, height } = cellArea(scale);
-  return BRICK_KIND_IDS.map((kind) => ({
-    name: PICTURE_FRAMES.bricks[kind],
-    width,
-    height,
-    commands: PICTURE_LAYERS[kind].flatMap((layer) =>
-      frames
-        .filter((frame) => frame.name === layer)
-        .flatMap((frame) => frame.commands),
-    ),
-  }));
+  return brickPictureFrames(PICTURE_ENTRIES, frames, scale);
 }

@@ -39,6 +39,7 @@ import type { Guide } from "../rules/flight/guide";
 import type { Crew } from "../rules/round/round";
 import type { Boon } from "../rules/shot";
 import { WALL_RULES, type Wall } from "../rules/wall/wall";
+import { PICTURE_FRAMES, type Pictures } from "../view/art/pictures";
 import { brickColor } from "../view/colors/brick_colors";
 import type { WallPalette } from "../view/colors/palette";
 import {
@@ -62,7 +63,6 @@ import { EffectsPainter } from "./painters/effects_painter";
 import { GaugePainter } from "./painters/gauge_painter";
 import { MeterPainter } from "./painters/meter_painter";
 import type { PaintContext, Painter } from "./painters/painter";
-import { PICTURE_FRAMES, type Pictures } from "./pictures";
 import spritemap from "./sounds/sounds.json";
 import spriteUrl from "./sounds/sounds.wav?url";
 

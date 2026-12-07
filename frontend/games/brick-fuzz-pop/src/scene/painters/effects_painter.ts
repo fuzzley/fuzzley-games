@@ -16,11 +16,11 @@ import { type Playing, Turns } from "@fz/core/turns";
 import type { GameObjects, Scene } from "phaser";
 import { MOST_FRIENDS } from "../../rules/tuning";
 import type { Wall } from "../../rules/wall/wall";
+import { FLIGHT_FRAMES } from "../../view/art/field_art";
 import { FRAMES } from "../../view/art/frames";
 import { hopHeight } from "../../view/effects/flourish";
 import { BOLT_MS, HOP_MS } from "../../view/effects/timing";
 import { EFFECTS_ART } from "../atlas";
-import { FLIGHT_FRAMES } from "../field_art";
 import { INKED } from "./ball_painter";
 import type { PaintContext } from "./painter";
 

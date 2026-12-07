@@ -21,6 +21,7 @@ import {
   INKS,
   PLATED_HITS,
   PLATINGS,
+  ZAPPER_PATTERNS,
 } from "./frames";
 import { fuzzballFrames } from "./fuzzball_art";
 import { tileBody, tileRadius } from "./kinds/brick";
@@ -48,9 +49,7 @@ const ART_SCALES: readonly ArtScale[] = [
 
 /** The zappers' frames, on a tile of their own, which reach past the chunky tile's rounded square. */
 const ZAPPER_FRAMES: ReadonlySet<string> = new Set(
-  (["row", "column", "cross", "x"] as const).map((pattern) =>
-    FRAMES.zapper(pattern),
-  ),
+  ZAPPER_PATTERNS.map((pattern) => FRAMES.zapper(pattern)),
 );
 
 /** The plated bricks' frames, whose plates' steel stands out of the chunky tile's rounded square. */

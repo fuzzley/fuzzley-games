@@ -3,6 +3,7 @@ import {
   type ArtFrame,
   type ArtScale,
   type Point,
+  bandAlong,
   extentOf,
   outlineRoundRect,
 } from "@fz/phaser/shapes";
@@ -17,7 +18,6 @@ import {
 import type { KindLook } from "../art";
 import { atlasFrames } from "../atlas_frames";
 import { FRAMES } from "../frames";
-import { bandAlong } from "../symbols";
 import { zapperArt } from "./zapper";
 
 const ZAPPER = ART_PALETTE.kinds.rowZapper;

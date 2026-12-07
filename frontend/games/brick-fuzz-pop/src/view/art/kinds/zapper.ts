@@ -9,8 +9,12 @@ import {
   type ArtScale,
   type DrawCommand,
   type Point,
+  bandAlong,
+  crispEdge,
+  diamond,
   inset,
   outlineRoundRect,
+  pointAt,
   polygon,
   roundRect,
   widthOf,
@@ -18,7 +22,7 @@ import {
 import type { InkedKind, WallPalette } from "../../colors/palette";
 import type { KindArt } from "../art";
 import { FRAMES, type FrameName } from "../frames";
-import { EIGHTH, bandAlong, crispEdge, diamond, pointAt } from "../symbols";
+import { EIGHTH } from "../symbols";
 
 /** The zappers, by the ids the palette keeps their inks under, which the catalog's are. */
 export type ZapperKind = Extract<

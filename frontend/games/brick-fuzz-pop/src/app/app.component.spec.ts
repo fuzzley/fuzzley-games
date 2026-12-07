@@ -30,7 +30,7 @@ import {
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { BRICK_KIND_IDS } from "../rules/catalog/bricks";
-import type { Pictures } from "../scene/pictures";
+import type { Pictures } from "../view/art/pictures";
 import {
   SPEC_POINTS,
   type SpecRound,

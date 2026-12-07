@@ -217,7 +217,7 @@ describe("TOUGH_ART's frames", () => {
         { cut: "across", x: 2 + 0.41 * 58, y: 2 },
         { cut: "down", x: 60, y: 2 + 0.59 * 58 },
         { cut: "down", x: 2, y: 2 + 0.39 * 58 },
-        { cut: "across", x: 2 + 0.59 * 58, y: 60 },
+        { cut: "down", x: 2, y: 2 + 0.62 * 58 },
         { cut: "across", x: 2 + 0.8 * 58, y: 2 },
       ].map(({ cut, x, y }) => ({
         cut,

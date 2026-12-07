@@ -1,11 +1,15 @@
-// The frames the scene adds to the atlas beside the art's: the dots the
-// field is drawn with and the warning frame; the meter's pips, the guide
-// and the gauge over an aiming finger, which the art's frame names list but
-// no art draws; and what bursts from the wall as a round plays. Each is
-// baked so it is round and sharp, where a live Graphics would draw it
+// The field's and round's own frames beside the bricks' and fuzzballs': the
+// field's dots and warning frame; the meter's pips, the guide and the gauge
+// over an aiming finger; and what bursts from the wall as a round plays. Each
+// is baked so it is round and sharp, where a live Graphics would draw it
 // unsmoothed and anew every frame.
 
-import { cellArea, dotFrame, shardFrame } from "@fz/brick-wall/view/art";
+import {
+  cellArea,
+  dotFrame,
+  fieldDotFrames,
+  shardFrame,
+} from "@fz/brick-wall/view/art";
 import {
   type ArtFrame,
   type ArtScale,
@@ -20,17 +24,17 @@ import {
   turned,
   widthOf,
 } from "@fz/phaser/shapes";
-import { FRAMES } from "../view/art/frames";
-import type { WallPalette } from "../view/colors/palette";
+import type { WallPalette } from "../colors/palette";
 import {
   GAUGE_PIP_CSS_PX,
   GAUGE_PLATE_MIDDLE,
   GAUGE_REACH_CSS_PX,
   GAUGE_SPREAD_DEGREES,
-} from "../view/gauge/gauge";
+} from "../gauge/gauge";
+import { FRAMES } from "./frames";
 
 /**
- * The names of the scene's own frames: a dot at each corner the field's
+ * The names of the field's own frames: a dot at each corner the field's
  * cells share, a dot of the jump line's count, one for each brick left
  * under it, and the warning frame round a brick one step from losing the
  * level.
@@ -40,12 +44,6 @@ export const FIELD_FRAMES = {
   countDot: "count-dot",
   warning: "warning-frame",
 } as const;
-
-/** How wide a dot of the grid is, in field units, as the art draws it: 2.2 of a cell of 40. */
-export const GRID_DOT = 0.055;
-
-/** How wide a dot of the jump line's count is, in field units. */
-export const COUNT_DOT = 0.14;
 
 /**
  * Says how the warning frame is drawn, in field units: how round its outer
@@ -120,7 +118,7 @@ const ZIGZAG: readonly (readonly [number, number])[] = [
 ];
 
 /**
- * Returns the scene's own frames, drawn in a palette at a scale: the grid's
+ * Returns the field's own frames, drawn in a palette at a scale: the grid's
  * dot in the field's line, the count's in the jump line's color, each a CSS
  * pixel wide at least, and the warning frame, a cell's.
  */
@@ -129,24 +127,19 @@ export function fieldFrames(
   scale: ArtScale,
 ): readonly ArtFrame[] {
   return [
-    dotFrame(FIELD_FRAMES.gridDot, widthOf(GRID_DOT, scale), palette.line),
-    dotFrame(
-      FIELD_FRAMES.countDot,
-      widthOf(COUNT_DOT, scale),
-      palette.jumpLine,
-    ),
+    ...fieldDotFrames(palette, scale, FIELD_FRAMES),
     warningFrame(palette, scale),
   ];
 }
 
 /**
- * Returns the frames the scene draws for a round in play, in a palette at
- * a scale: the meter's pips, lit in the meter's on and unlit, ringed in its
- * off, the guide's dot and its outline round a cell, the gauge's plate and
- * its pips, lit and unlit as the meter's, sized by the pixel ratio alone, a
- * shard in white for a tint to color, a streak in the fuzzball's color, a
- * piece of bolt in the sparks' and the ring in the danger line's, every
- * line a CSS pixel wide at least.
+ * Returns the frames drawn for a round in play, in a palette at a scale:
+ * the meter's pips, lit in the meter's on and unlit, ringed in its off, the
+ * guide's dot and its outline round a cell, the gauge's plate and its pips,
+ * lit and unlit as the meter's, sized by the pixel ratio alone, a shard in
+ * white for a tint to color, a streak in the fuzzball's color, a piece of
+ * bolt in the sparks' and the ring in the danger line's, every line a CSS
+ * pixel wide at least.
  */
 export function flightFrames(
   palette: WallPalette,

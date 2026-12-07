@@ -35,6 +35,7 @@ import {
   lintelPixels,
   toCanvas,
 } from "@fz/brick-wall/view/field_metrics";
+import { fuzzballGrid } from "@fz/brick-wall/view/fuzzball_art";
 import {
   FLARE_MS,
   FLASH_MS,
@@ -90,8 +91,19 @@ import {
 } from "../testing/flight_fixtures";
 import { brickLayers } from "../view/art/art";
 import { atlasFrames } from "../view/art/atlas_frames";
+import {
+  FIELD_FRAMES,
+  FLIGHT_FRAMES,
+  fieldFrames,
+  flightFrames,
+} from "../view/art/field_art";
 import { FRAMES, FRAME_NAMES } from "../view/art/frames";
-import { fuzzballGrid } from "../view/art/fuzzball_art";
+import {
+  PICTURE_FRAMES,
+  PICTURE_LAYERS,
+  type Pictures,
+  pictureFrames,
+} from "../view/art/pictures";
 import { BOLT_MS, HOP_MS } from "../view/effects/timing";
 import { brickColor } from "../view/colors/brick_colors";
 import { type WallPalette, wallPalette } from "../view/colors/palette";
@@ -119,18 +131,6 @@ import {
 import type { FieldCommand } from "../view/steering/controls";
 import type { Steer } from "../view/steering/steering";
 import { MOST_GUIDE_DOTS, MOST_LAYERS, wallAtlasFrames } from "./atlas";
-import {
-  FIELD_FRAMES,
-  FLIGHT_FRAMES,
-  fieldFrames,
-  flightFrames,
-} from "./field_art";
-import {
-  PICTURE_FRAMES,
-  PICTURE_LAYERS,
-  type Pictures,
-  pictureFrames,
-} from "./pictures";
 import spritemap from "./sounds/sounds.json";
 import {
   type WallScene,

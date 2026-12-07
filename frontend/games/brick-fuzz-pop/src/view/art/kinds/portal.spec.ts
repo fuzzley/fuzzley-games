@@ -5,9 +5,11 @@ import {
   type DrawCommand,
   type Point,
   circle,
+  diamond,
   polygon,
   ring,
   stroke,
+  turned,
 } from "@fz/phaser/shapes";
 import { frameNamed } from "@fz/phaser/testing/pure";
 import { PORTAL_BADGES } from "../../../rules/levels/legend";
@@ -19,7 +21,7 @@ import {
 } from "../../../testing/art_frames";
 import type { KindLook } from "../art";
 import { FRAMES, type PortalMark } from "../frames";
-import { EIGHTH, diamond, turned } from "../symbols";
+import { EIGHTH } from "../symbols";
 import { PORTAL_ART } from "./portal";
 
 /** A palette in which each pair of portals has inks of its own, each unlike the others and the game's, so a spec sees which it reads. */

@@ -11,12 +11,12 @@ import {
   polygon,
   roundRect,
   stroke,
+  turned,
 } from "@fz/phaser/shapes";
 import { frameNamed } from "@fz/phaser/testing/pure";
 import { ART_PALETTE, ART_SCALE } from "../../../testing/art_frames";
 import type { KindLook } from "../art";
 import { FRAMES } from "../frames";
-import { turned } from "../symbols";
 import { tileBody, tileRadius } from "./brick";
 import { PRISM_ART } from "./prism";
 

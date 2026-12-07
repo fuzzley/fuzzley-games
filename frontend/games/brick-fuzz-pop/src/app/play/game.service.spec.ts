@@ -33,7 +33,7 @@ import {
   saveGame,
 } from "../../rules/run/saved_game";
 import type { Line } from "../../rules/levels/certificate";
-import type { Pictures } from "../../scene/pictures";
+import type { Pictures } from "../../view/art/pictures";
 import {
   FREED_INK,
   RELEASE,

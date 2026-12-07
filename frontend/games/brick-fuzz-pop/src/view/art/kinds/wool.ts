@@ -11,13 +11,14 @@ import {
   type Point,
   circle,
   placed,
+  pointAt,
   stroke,
   widthOf,
 } from "@fz/phaser/shapes";
 import type { WallPalette } from "../../colors/palette";
 import type { KindArt } from "../art";
 import { FRAMES } from "../frames";
-import { boltMark, pointAt } from "../symbols";
+import { boltMark } from "../symbols";
 import { tileCommands } from "./brick";
 
 /** Where its rows of stitches lie, down its cell, and each stitch's middle along a row, across it, as shares of the cell. */

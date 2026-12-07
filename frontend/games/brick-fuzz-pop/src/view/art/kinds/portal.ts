@@ -11,15 +11,12 @@ import { itemAt } from "@fz/core/records";
 import { portalMark } from "@fz/phaser/bricks";
 import { PORTAL_BADGES } from "../../../rules/levels/legend";
 import type { KindArt } from "../art";
-import { FRAMES, type FrameName, type PortalMark } from "../frames";
-
-/** The marks, in order, each drawn in its pair's inks with its pair's badge. */
-const MARKS = [1, 2] as const satisfies readonly PortalMark[];
+import { FRAMES, type FrameName, PORTAL_MARKS } from "../frames";
 
 /** A portal's layers, by its tint, its pair's place: the first pair's, then the second's. */
-const PORTAL_LAYERS: readonly (readonly FrameName[])[] = MARKS.map((mark) => [
-  FRAMES.portal(mark),
-]);
+const PORTAL_LAYERS: readonly (readonly FrameName[])[] = PORTAL_MARKS.map(
+  (mark) => [FRAMES.portal(mark)],
+);
 
 /**
  * How a portal is drawn: one frame, by its pair, in that pair's inks and
@@ -30,7 +27,7 @@ const PORTAL_LAYERS: readonly (readonly FrameName[])[] = MARKS.map((mark) => [
 export const PORTAL_ART: KindArt = {
   layersOf: ({ tint }) => itemAt(PORTAL_LAYERS, tint),
   frames: (palette, scale) =>
-    MARKS.map((mark, i) =>
+    PORTAL_MARKS.map((mark, i) =>
       cellFrame(FRAMES.portal(mark), scale, (cell) => {
         const { body, face, glyph } = itemAt(palette.portals, i);
         return portalMark(

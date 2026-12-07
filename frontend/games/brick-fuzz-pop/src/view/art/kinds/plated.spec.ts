@@ -9,6 +9,7 @@ import {
   type DrawCommand,
   type Point,
   circle,
+  diePips,
   extentOf,
   polygon,
   roundRect,
@@ -30,7 +31,6 @@ import { PALETTES } from "../../../testing/roles";
 import { wallPalette } from "../../colors/palette";
 import type { KindLook } from "../art";
 import { FRAMES, PLATINGS, type PlatedHits, type Plating } from "../frames";
-import { diePips } from "../symbols";
 import { tileBody, tileRadius } from "./brick";
 import { PLATED_ART, PLATED_TINT } from "./plated";
 

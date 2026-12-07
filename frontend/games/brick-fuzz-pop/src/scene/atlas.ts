@@ -2,21 +2,21 @@ import type { EffectsArt } from "@fz/brick-wall/scene/effects";
 import type { FieldArt } from "@fz/brick-wall/scene/field_painter";
 import type { GuideArt } from "@fz/brick-wall/scene/guide";
 import type { WallArt } from "@fz/brick-wall/scene/wall_painter";
+import { COUNT_DOT } from "@fz/brick-wall/view/art";
 import type { ArtFrame, ArtScale } from "@fz/phaser/shapes";
 import type { BrickKindId } from "../rules/catalog/bricks";
 import { brickLayers } from "../view/art/art";
 import { atlasFrames } from "../view/art/atlas_frames";
-import { FRAMES } from "../view/art/frames";
-import type { WallPalette } from "../view/colors/palette";
-import { STREAK_MS } from "../view/effects/timing";
 import {
-  COUNT_DOT,
   FIELD_FRAMES,
   FLIGHT_FRAMES,
   fieldFrames,
   flightFrames,
-} from "./field_art";
-import { pictureFrames } from "./pictures";
+} from "../view/art/field_art";
+import { FRAMES } from "../view/art/frames";
+import { pictureFrames } from "../view/art/pictures";
+import type { WallPalette } from "../view/colors/palette";
+import { STREAK_MS } from "../view/effects/timing";
 
 /**
  * Returns every frame the field shows, at a scale and in a palette, which

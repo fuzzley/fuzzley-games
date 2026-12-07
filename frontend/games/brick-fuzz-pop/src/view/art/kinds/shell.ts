@@ -10,12 +10,13 @@ import {
   type Area,
   type DrawCommand,
   circle,
+  pointAt,
   roundRect,
   share,
 } from "@fz/phaser/shapes";
 import type { KindArt } from "../art";
 import { FRAMES, type FrameName, THICK_HITS } from "../frames";
-import { boltMark, pointAt } from "../symbols";
+import { boltMark } from "../symbols";
 import { tileCommands } from "./brick";
 
 /** Where its core lies in its cell, as shares of it: from across and down, wide and tall. */

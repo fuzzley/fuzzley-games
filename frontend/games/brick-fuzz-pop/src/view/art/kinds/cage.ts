@@ -6,12 +6,15 @@
 // `cageBars()`.
 
 import { cellFrame, detailed } from "@fz/brick-wall/view/art";
+import { CRACK_WIDTH } from "@fz/brick-wall/view/tough";
 import { itemAt } from "@fz/core/records";
 import { type CageBars, cageBars, cagedFriend } from "@fz/phaser/bricks";
 import {
   type Area,
   type ArtScale,
   type DrawCommand,
+  bandAlong,
+  pointAt,
   polygon,
   roundRect,
   widthOf,
@@ -19,8 +22,14 @@ import {
 } from "@fz/phaser/shapes";
 import type { WallPalette } from "../../colors/palette";
 import type { KindArt } from "../art";
-import { type CageLook, FRAMES, type FrameName, INKS } from "../frames";
-import { ACROSS, CRACK_WIDTH, bandAlong, pointAt } from "../symbols";
+import {
+  CAGE_LOOKS,
+  type CageLook,
+  FRAMES,
+  type FrameName,
+  INKS,
+} from "../frames";
+import { ACROSS } from "../symbols";
 import { tileBody, tileCommands } from "./brick";
 
 /** How far in its inside lies from each side of its cell, across and down, as shares of it. */
@@ -158,7 +167,7 @@ export const CAGE_ART: KindArt = {
         cagedCommands(cell, palette, ink),
       ),
     ),
-    ...(["whole", "hit"] as const).map((look) =>
+    ...CAGE_LOOKS.map((look) =>
       cellFrame(FRAMES.cage(look), scale, (cell) =>
         barsOverCommands(cell, look, palette, scale),
       ),

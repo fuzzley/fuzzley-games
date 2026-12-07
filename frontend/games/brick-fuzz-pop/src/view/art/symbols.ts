@@ -1,11 +1,6 @@
-// What the bricks' art is laid out by, beside the cell
-// `@fz/brick-wall/view/art` lays a brick's frames in: a crack's width and the
-// ways along a tile's edges, an eighth of a turn and the lightning bolt a
-// brick is marked with; and, from `@fz/phaser/shapes`, the geometry it
-// shares with Brick Breaker's art, under the names its kinds take it by: a
-// point at shares of an area, an outline whose edges lie on whole device
-// pixels, a die's pips, a point turned, a diamond and a line drawn as a band.
-// Each dimension is written as a share of the cell's square.
+// Brick Fuzz Pop's own art marks and geometry constants: an eighth of a turn,
+// the way along a tile's horizontal edge, and the lightning bolt a brick is
+// marked with.
 
 import {
   type FillStyle,
@@ -15,27 +10,11 @@ import {
   polygon,
 } from "@fz/phaser/shapes";
 
-export {
-  bandAlong,
-  crispEdge,
-  crispOutline,
-  diamond,
-  diePips,
-  pointAt,
-  turned,
-} from "@fz/phaser/shapes";
-
-/** How wide a crack is, in field units: a tough brick's, or a cage's. */
-export const CRACK_WIDTH = 0.032;
-
 /** The cosine and the sine of an eighth of a turn. */
 export const EIGHTH = Math.SQRT1_2;
 
 /** The way along a tile's top or bottom edge, which a crack from it is cut along. */
 export const ACROSS: Point = { x: 1, y: 0 };
-
-/** The way along a tile's left or right edge, which a crack from it is cut along. */
-export const DOWN: Point = { x: 0, y: 1 };
 
 /** The lightning bolt a brick is marked with, about its middle, two units tall. */
 const BOLT_MARK: readonly Point[] = [

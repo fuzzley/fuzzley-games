@@ -8,13 +8,13 @@ import {
   type Area,
   type ArtScale,
   type DrawCommand,
+  crispOutline,
   share,
   widthOf,
 } from "@fz/phaser/shapes";
 import type { WallPalette } from "../../colors/palette";
 import type { KindArt } from "../art";
 import { FRAMES } from "../frames";
-import { crispOutline } from "../symbols";
 import { tileCommands } from "./brick";
 
 /** Where its bevelled frame lies in its cell, as shares of it: from across and down, wide and tall. */

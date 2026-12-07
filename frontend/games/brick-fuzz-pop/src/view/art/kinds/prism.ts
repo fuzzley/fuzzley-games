@@ -14,16 +14,17 @@ import {
   inset,
   line,
   outlineRoundRect,
+  pointAt,
   polygon,
   roundRect,
   stroke,
+  turned,
   widthOf,
   within,
 } from "@fz/phaser/shapes";
 import type { WallPalette } from "../../colors/palette";
 import type { KindArt } from "../art";
 import { FRAMES } from "../frames";
-import { pointAt, turned } from "../symbols";
 import { tileBody, tileRadius } from "./brick";
 
 /** How wide its glass's outline is, in field units, inside the chunky tile's edge, which its glass's is. */

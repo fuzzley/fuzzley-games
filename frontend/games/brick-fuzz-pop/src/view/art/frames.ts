@@ -1,36 +1,71 @@
+import {
+  CRACKS,
+  type Cracks,
+  PIPS,
+  type Pips,
+} from "@fz/brick-wall/view/tough";
 import type { ZapPattern } from "../../rules/flight/events";
 import type { Charge } from "../../rules/shot";
 
+export { CRACKS, type Cracks, PIPS, type Pips };
+
+/** Every ink, in order: each tint's tile's, and each friend's. */
+export const INKS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
+
 /** One of the eight inks a palette gives the tiles, or the fuzzballs of friends. */
-export type Ink = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+export type Ink = (typeof INKS)[number];
 
-/** How many pips a tough brick shows: the hits it has left, 2 to 6. */
-export type Pips = 2 | 3 | 4 | 5 | 6;
-
-/** How many cracks a brick shows: the hits it has taken, 1 to 5. */
-export type Cracks = 1 | 2 | 3 | 4 | 5;
+/** Every plating a plated brick's frame shows, in order. */
+export const PLATINGS = [
+  "floorward",
+  "floorward-sides",
+  "ceilingward",
+] as const;
 
 /**
  * Names the faces a plated brick's plates cover, as the levels plate them:
  * toward the floor, toward the floor and both side walls, or toward the
  * ceiling.
  */
-export type Plating = "floorward" | "floorward-sides" | "ceilingward";
+export type Plating = (typeof PLATINGS)[number];
+
+/** Every count of hits left a plated brick's frame shows, in order. */
+export const PLATED_HITS = [1, 2, 3] as const;
 
 /** How many hits a plated brick's frame shows it has left, 1 to 3: its pips from 2. */
-export type PlatedHits = 1 | 2 | 3;
+export type PlatedHits = (typeof PLATED_HITS)[number];
+
+/** Every count of pips a shell's or a moss brick's frame shows, in order. */
+export const THICK_HITS = [2, 3] as const;
 
 /** How many pips a shell's or a moss brick's frame shows: its hits left, 2 or 3. */
-export type ThickHits = 2 | 3;
+export type ThickHits = (typeof THICK_HITS)[number];
+
+/** Every zapper pattern whose art draws bolts: every pattern but the bomb's blast. */
+export const ZAPPER_PATTERNS = [
+  "row",
+  "column",
+  "cross",
+  "x",
+] as const satisfies readonly Exclude<ZapPattern, "blast">[];
 
 /** Names a zapper's pattern, which its art draws: every pattern but the bomb's blast. */
-export type ZapperPattern = Exclude<ZapPattern, "blast">;
+export type ZapperPattern = (typeof ZAPPER_PATTERNS)[number];
+
+/** Every mark telling a wall's two pairs of portals apart. */
+export const PORTAL_MARKS = [1, 2] as const;
 
 /** Tells a wall's two pairs of portals apart: a dot on the first pair's rings, a diamond on the second's. */
-export type PortalMark = 1 | 2;
+export type PortalMark = (typeof PORTAL_MARKS)[number];
+
+/** Every look a cage's bars take. */
+export const CAGE_LOOKS = ["whole", "hit"] as const;
 
 /** Names how a cage looks: whole, or with a bar broken after its first hit. */
-export type CageLook = "whole" | "hit";
+export type CageLook = (typeof CAGE_LOOKS)[number];
+
+/** Every charge a fuzzball's frame shows, in order. */
+export const CHARGES = [0, 1, 2, 3, 4, 5] as const satisfies readonly Charge[];
 
 /**
  * The names of the atlas's frames, the art's and the scene's one list of
@@ -91,31 +126,6 @@ export type FrameName = {
     : (typeof FRAMES)[K];
 }[keyof typeof FRAMES];
 
-/** Every ink, in order: each tint's tile's, and each friend's. */
-export const INKS = [0, 1, 2, 3, 4, 5, 6, 7] as const satisfies readonly Ink[];
-
-/** Every count of pips a frame shows, in order. */
-export const PIPS = [2, 3, 4, 5, 6] as const satisfies readonly Pips[];
-
-/** Every count of cracks a frame shows, in order. */
-export const CRACKS = [1, 2, 3, 4, 5] as const satisfies readonly Cracks[];
-
-/** Every charge a fuzzball's frame shows, in order. */
-export const CHARGES = [0, 1, 2, 3, 4, 5] as const satisfies readonly Charge[];
-
-/** Every count of pips a shell's or a moss brick's frame shows, in order. */
-export const THICK_HITS = [2, 3] as const satisfies readonly ThickHits[];
-
-/** Every plating a plated brick's frame shows, in order. */
-export const PLATINGS = [
-  "floorward",
-  "floorward-sides",
-  "ceilingward",
-] as const satisfies readonly Plating[];
-
-/** Every count of hits left a plated brick's frame shows, in order. */
-export const PLATED_HITS = [1, 2, 3] as const satisfies readonly PlatedHits[];
-
 /** Every frame the atlas holds, each family's in the order of its builder's argument. */
 export const FRAME_NAMES: readonly FrameName[] = [
   ...INKS.map((ink) => FRAMES.tile(ink)),
@@ -129,16 +139,14 @@ export const FRAME_NAMES: readonly FrameName[] = [
   ...THICK_HITS.map((hits) => FRAMES.shell(hits)),
   ...THICK_HITS.map((hits) => FRAMES.moss(hits)),
   FRAMES.mossCap,
-  ...(["row", "column", "cross", "x"] as const).map((pattern) =>
-    FRAMES.zapper(pattern),
-  ),
+  ...ZAPPER_PATTERNS.map((pattern) => FRAMES.zapper(pattern)),
   FRAMES.bomb,
   FRAMES.bumper,
   FRAMES.prism,
-  ...([1, 2] as const).map((mark) => FRAMES.portal(mark)),
+  ...PORTAL_MARKS.map((mark) => FRAMES.portal(mark)),
   FRAMES.wool,
   ...INKS.map((ink) => FRAMES.caged(ink)),
-  ...(["whole", "hit"] as const).map((look) => FRAMES.cage(look)),
+  ...CAGE_LOOKS.map((look) => FRAMES.cage(look)),
   ...CHARGES.map((charge) => FRAMES.fuzzball(charge)),
   FRAMES.hotShot,
   ...INKS.map((ink) => FRAMES.friend(ink)),
