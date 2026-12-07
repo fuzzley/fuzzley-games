@@ -177,12 +177,12 @@ whole commit or two:
    - **The players** weigh it in the casual player's `LOOK`
      (`src/testing/casual.ts`) and the careful player's `worthOf()`
      (`src/rules/move/hint.ts`).
-   - **Its words** are player text: each square's name and what its hits
-     say (`describeSquare()` and `HITS_SAID`) and the line under the bar on
-     the level that brings it in (`NEW_THING_LINES`), all in
-     `src/rules/run/describe.ts`, and its How to play entry, a file of its
-     own in `src/app/help/entries/`, placed in `HELP_THINGS`
-     (`src/app/help/things.ts`).
+   - **Its words** are player text: each square's name (`describeSquare()`)
+     and the line under the bar on the level that brings it in
+     (`NEW_THING_LINES`) in `src/rules/run/describe.ts`, what its hits say
+     (`HITS_SAID`) in `src/rules/run/describe_move.ts`, and its How to play
+     entry, a file of its own in `src/app/help/entries/`, placed in
+     `HELP_THINGS` (`src/app/help/things.ts`).
    - **A move played by hand** that shows each of its hits joins
      `ELEMENT_MOVES` (`src/testing/fixtures/move_fixtures/elements.ts`,
      composed into `MOVE_FIXTURES`), its expected record written from the

@@ -12,9 +12,9 @@ import { bunchMatesOf, canSwap, goesOff } from "../../rules/move/swap";
 import {
   describeCleared,
   describeLevelBegun,
-  describeMove,
   describeOver,
 } from "../../rules/run/describe";
+import { describeMove } from "../../rules/run/describe_move";
 import {
   type LevelInPlay,
   type Move,
