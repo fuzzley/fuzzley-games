@@ -26,7 +26,7 @@
     "./verify": "./src/cli/verify.ts",
     "./queue": "./src/cli/queue.ts",
     "./mutants": "./src/cli/mutants.ts",
-    "./certify": "./src/cli/certify.ts",
+    "./certify": "./src/cli/certify/index.ts",
     "./tsconfig/*.json": "./tsconfig/*.json"
   },
   "bin": {

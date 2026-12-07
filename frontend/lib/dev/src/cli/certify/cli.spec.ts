@@ -1,15 +1,8 @@
 import { execFileSync } from "node:child_process";
-import {
-  mkdir,
-  mkdtemp,
-  readFile,
-  readdir,
-  rm,
-  writeFile,
-} from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { MessageChannel } from "node:worker_threads";
+import { recordingPrinter } from "../script.ts";
 import {
   type CertifyApi,
   type CertifyFiles,
@@ -17,18 +10,16 @@ import {
   type CertifyIo,
   type CertifyLevel,
   type CertifySearch,
-  type Certified,
+  type CertifyTarget,
   type SolvedLine,
   type Solver,
   certificatesText,
   certifyLevels,
   jobsOf,
+  perSetArtifacts,
   readCommandLine,
   readDepths,
-  serveJobs,
-  solveOnThreads,
-} from "./certify.ts";
-import { recordingPrinter } from "./script.ts";
+} from "./index.ts";
 
 /** Folders made for a spec, removed after it. */
 const made: string[] = [];
@@ -45,7 +36,7 @@ afterEach(async () => {
 
 /** Returns a folder of a spec's own. */
 async function freshFolder(): Promise<string> {
-  const folder = await mkdtemp(join(tmpdir(), "fz-certify-"));
+  const folder = await mkdtemp(join(tmpdir(), "fz-certify-cli-"));
   made.push(folder);
   return folder;
 }
@@ -369,100 +360,6 @@ describe("readDepths", () => {
   );
 });
 
-describe("certificatesText", () => {
-  it("sorts the levels and the depths, and lays a line of pairs out as Prettier does, a shot on each line but in a line of one", () => {
-    const text = certificatesText({
-      zap: { "12": [[5, 1]], "11": [[4, 0]] },
-      bricks: {
-        "11": [
-          [100, 3],
-          [656, 0],
-        ],
-      },
-    });
-
-    expect(text).toBe(`{
-  "bricks": {
-    "11": [
-      [100, 3],
-      [656, 0]
-    ]
-  },
-  "zap": {
-    "11": [[4, 0]],
-    "12": [[5, 1]]
-  }
-}
-`);
-  });
-
-  it("lays a line of aims out as Prettier does, on one line where it fits in 80 columns with the comma after it, and as many to a line as fit where it doesn't", () => {
-    const aims = Array.from({ length: 14 }, (_, shot) => 100 + 37 * shot);
-
-    const text = certificatesText({ arc: { "11": aims, "12": aims } });
-
-    expect(text).toBe(`{
-  "arc": {
-    "11": [
-      100, 137, 174, 211, 248, 285, 322, 359, 396, 433, 470, 507, 544, 581
-    ],
-    "12": [100, 137, 174, 211, 248, 285, 322, 359, 396, 433, 470, 507, 544, 581]
-  }
-}
-`);
-  });
-
-  it("fills a line of aims too long for one line of its own onto as many as it takes", () => {
-    const aims = Array.from({ length: 30 }, (_, shot) => 600 + shot);
-
-    const text = certificatesText({ arc: { "22": aims } });
-
-    expect(text).toBe(`{
-  "arc": {
-    "22": [
-      600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 614,
-      615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 625, 626, 627, 628, 629
-    ]
-  }
-}
-`);
-  });
-
-  it("keeps a list of lists on one line where any of them holds one item", () => {
-    const text = certificatesText({
-      arc: { "11": [[1], [2]], "12": [[1, 2], [3]] },
-    });
-
-    expect(text).toBe(`{
-  "arc": {
-    "11": [[1], [2]],
-    "12": [[1, 2], [3]]
-  }
-}
-`);
-  });
-
-  it("breaks a line whose shots are objects with keys, a shot and a key a line, as Prettier keeps an object written broken", () => {
-    const text = certificatesText({ arc: { "11": [{ aim: 4, charge: 1 }] } });
-
-    expect(text).toBe(`{
-  "arc": {
-    "11": [
-      {
-        "aim": 4,
-        "charge": 1
-      }
-    ]
-  }
-}
-`);
-  });
-
-  it("writes a set of no certificates as an empty object", () => {
-    expect(certificatesText({})).toBe("{}\n");
-  });
-});
-
 describe("certifyLevels", () => {
   it("writes each set's lines and every level's par, and prints each level's rounds and search", async () => {
     const { code, out, err, files } = await ran([]);
@@ -751,6 +648,91 @@ describe("certifyLevels", () => {
     expect(asked).toEqual([]);
   });
 
+  it("supports pluggable per-set artifacts on a target without default par or certificates paths, passing kept state from read to write", async () => {
+    const target: CertifyTarget = { root: "/made/up", api: "src/api.ts" };
+    const api = apiOf();
+    const files = memoryFiles({
+      "marks/first.json": '{"bricks":99}',
+      "marks/second.json": '{"prior":7}',
+    });
+    const printer = recordingPrinter();
+    const artifacts = perSetArtifacts<Record<string, number>>({
+      empty: {},
+      readSet: async (set, ioFiles) => {
+        const text = await ioFiles.read(`marks/${set}.json`);
+        return text === null
+          ? {}
+          : (JSON.parse(text) as Record<string, number>);
+      },
+      formatSet: (_api, set, levels, certified, was) => [
+        [
+          `marks/${set}.json`,
+          JSON.stringify({
+            ...was,
+            ...Object.fromEntries(
+              levels.map((level) => [
+                level.data.id,
+                certified.filter((job) => job.level === level.number).length,
+              ]),
+            ),
+          }),
+        ],
+      ],
+    });
+
+    const code = await certifyLevels(["--set", "second"], target, {
+      load: () => Promise.resolve(api),
+      solve: inThread(api),
+      files,
+      artifacts,
+      queue: queueOf().queue,
+      now: () => 0,
+      ...printer,
+    });
+
+    expect({
+      code,
+      wrote: printer.out.at(-1),
+      first: files.held.get("marks/first.json"),
+      second: files.held.get("marks/second.json"),
+    }).toEqual({
+      code: 0,
+      wrote: "Wrote marks/second.json.",
+      first: '{"bricks":99}',
+      second: '{"prior":7,"arc":2}',
+    });
+  });
+
+  it("prints Wrote no files when a custom artifacts writer writes nothing", async () => {
+    const target: CertifyTarget = { root: "/made/up", api: "src/api.ts" };
+    const api = apiOf();
+    const printer = recordingPrinter();
+    const artifacts = perSetArtifacts<Record<string, number>>({
+      empty: {},
+      readSet: () => Promise.resolve({}),
+      formatSet: () => [],
+    });
+
+    const code = await certifyLevels(
+      ["--level", "1", "--depth", "11"],
+      target,
+      {
+        load: () => Promise.resolve(api),
+        solve: inThread(api),
+        files: memoryFiles(),
+        artifacts,
+        queue: queueOf().queue,
+        now: () => 0,
+        ...printer,
+      },
+    );
+
+    expect({ code, wrote: printer.out.at(-1) }).toEqual({
+      code: 0,
+      wrote: "Wrote no files.",
+    });
+  });
+
   it("prints the usage asked for and exits with 0, certifying nothing", async () => {
     const { code, out, files } = await ran(["--help"]);
 
@@ -775,169 +757,4 @@ describe("certifyLevels", () => {
       files: 0,
     });
   });
-});
-
-describe("solveOnThreads", () => {
-  /**
-   * A thread that certifies a job with no line, naming the thread, but
-   * throws for level 13 and stops for level 14, as a thread of the pool
-   * takes jobs.
-   */
-  const THREAD = new URL(
-    `data:text/javascript,${encodeURIComponent(`
-      import { parentPort, threadId } from "node:worker_threads";
-      parentPort.on("message", (job) => {
-        if (job.level === 13) throw new Error("Level 13 is cursed.");
-        if (job.level === 14) process.exit(3);
-        parentPort.postMessage({ ...job, solved: null, thread: threadId });
-      });
-    `)}`,
-  );
-
-  /** Returns jobs on a field 11 deep of the levels given. */
-  function jobsAt(...levels: number[]): { level: number; depth: number }[] {
-    return levels.map((level) => ({ level, depth: 11 }));
-  }
-
-  it("shares the jobs among its threads, handing on each once", async () => {
-    const certified: Certified[] = [];
-
-    await solveOnThreads(
-      jobsAt(1, 2, 3, 4, 5),
-      (each) => certified.push(each),
-      { script: THREAD, threads: 2, workerData: null },
-    );
-
-    expect(certified.map(({ level }) => level).sort()).toEqual([1, 2, 3, 4, 5]);
-  });
-
-  it("starts as many threads as the pool has, each taking jobs", async () => {
-    const threads = new Set<unknown>();
-
-    await solveOnThreads(
-      jobsAt(1, 2, 3, 4, 5),
-      (each) => threads.add((each as Certified & { thread: unknown }).thread),
-      { script: THREAD, threads: 2, workerData: null },
-    );
-
-    expect(threads.size).toBe(2);
-  });
-
-  it.each([
-    [13, "Level 13 is cursed."],
-    [14, "A thread of the pool stopped with 3."],
-  ])(
-    "rejects with what failed once a thread fails on level %i",
-    async (level, failed) => {
-      const solving = solveOnThreads(jobsAt(1, level, 2), () => undefined, {
-        script: THREAD,
-        threads: 2,
-        workerData: null,
-      });
-
-      await expect(solving).rejects.toThrow(failed);
-    },
-  );
-});
-
-describe("serveJobs", () => {
-  it("posts back each job posted to it, with the line the solver finds", async () => {
-    const { port1, port2 } = new MessageChannel();
-    serveJobs(port1, apiOf());
-    const answered = new Promise((resolve) => {
-      port2.once("message", resolve);
-    });
-
-    port2.postMessage({ level: 2, depth: 12 });
-
-    await expect(answered).resolves.toEqual({
-      level: 2,
-      depth: 12,
-      solved: lineFor(2, 12),
-    });
-    port1.close();
-  });
-});
-
-describe("a game certified on the pool's threads", () => {
-  /**
-   * Returns a made-up game in a folder of its own: its API, which the
-   * script and each thread load through Vite, solving each level as
-   * {@link lineFor} does, but throwing for a level numbered `cursed`.
-   */
-  async function gameOnDisk(cursed: number): Promise<CertifyGame> {
-    const root = await freshFolder();
-    await mkdir(join(root, "certificates"));
-    await writeFile(
-      join(root, "certify_api.ts"),
-      `export const CERTIFY_API = {
-        levels: ${JSON.stringify(MADE_UP.slice(0, 2))},
-        depths: [11, 12],
-        solve: (level: number, depth: number) => {
-          if (level === ${String(cursed)}) throw new Error("Cursed.");
-          return {
-            line: Array.from({ length: level + depth - 11 }, (_, shot) => shot),
-            search: ${JSON.stringify(GREEDY)},
-          };
-        },
-        parFrom: (rounds: number) => rounds + 1,
-      };`,
-    );
-    return {
-      root,
-      api: "certify_api.ts",
-      certificates: "certificates",
-      par: "par.json",
-    };
-  }
-
-  it("writes the lines its threads find to the game's files", async () => {
-    const game = await gameOnDisk(0);
-    const { queue } = queueOf();
-
-    const code = await certifyLevels(["--depth", "12"], game, {
-      queue,
-      ...recordingPrinter(),
-    });
-
-    expect({
-      code,
-      first: await readFile(join(game.root, "certificates/first.json"), "utf8"),
-    }).toEqual({
-      code: 0,
-      first: certificatesText({
-        "all-steel": { "12": [0, 1, 2] },
-        bricks: { "12": [0, 1] },
-      }),
-    });
-  }, 30_000);
-
-  it("names the module that exports no CERTIFY_API", async () => {
-    const game = await gameOnDisk(0);
-    await writeFile(join(game.root, game.api), "export const OTHER_API = {};");
-    const { queue } = queueOf();
-
-    const certifying = certifyLevels([], game, {
-      queue,
-      ...recordingPrinter(),
-    });
-
-    await expect(certifying).rejects.toThrow(
-      "certify_api.ts exports no CERTIFY_API.",
-    );
-  }, 30_000);
-
-  it("names the level and the depth a thread failed on", async () => {
-    const game = await gameOnDisk(2);
-    const { queue } = queueOf();
-
-    const certifying = certifyLevels(["--level", "2", "--depth", "12"], game, {
-      queue,
-      ...recordingPrinter(),
-    });
-
-    await expect(certifying).rejects.toThrow(
-      "Solving level 2 on a field 12 deep failed.",
-    );
-  }, 30_000);
 });
