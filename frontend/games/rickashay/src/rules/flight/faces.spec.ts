@@ -698,6 +698,7 @@ describe("meetsAt", () => {
     expect(meetsAt(bar, 2.5, 4.25, 0, -1)).toBe(1);
     expect(meetsAt(bar, 2.2, 4.25, 0.6, -0.8)).toBeCloseTo(1.25, 12);
     expect(meetsAt(bar, 2.5, 2.25, 0, 1)).toBe(MISSED);
+    expect(meetsAt(bar, 2.5, 3.25, 1, 0)).toBe(MISSED);
     expect(meetsAt(bar, 3.5, 4.25, 0, -1)).toBe(MISSED);
   });
 

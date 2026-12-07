@@ -161,7 +161,7 @@ So do the docs that count the kinds, in `src/rules/catalog/kinds.ts` and
   (`src/rules/bricks/trait_rules.ts`), specced in `src/rules/bricks/traits/`
   with `src/testing/shots.ts`. The compiler asks for that place, which holds
   `{}` where a trait has no rule, and for its case in `shapeOf()`'s switch
-  (`src/rules/flight/faces.ts`). `TraitRule`'s doc gives the moments a rule
+  (`src/rules/flight/face_shapes.ts`). `TraitRule`'s doc gives the moments a rule
   acts at and the `Hooks` it acts through.
 - **A spec that wants a trait without its rule** hands `flyAt()`
   `traits: { ...TRAIT_RULES, <trait>: {} }`, or `playRound()` the same, as
