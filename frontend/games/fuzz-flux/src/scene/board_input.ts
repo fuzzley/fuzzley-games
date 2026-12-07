@@ -6,7 +6,7 @@ import type { BoardCommand } from "../view/input/commands";
 import { PressReader } from "../view/input/gesture";
 import type { Ring } from "../view/input/keys";
 import type { Picking } from "../view/input/picking";
-import type { FeelTuning } from "../view/timeline/feel";
+import type { FeelTuning } from "../view/timeline/config/feel";
 import type { PlayClock } from "./play_clock";
 
 /** The keys the browser would otherwise scroll the page by. */

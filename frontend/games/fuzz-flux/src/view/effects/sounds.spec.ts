@@ -1,5 +1,5 @@
 import { keysOf } from "@fz/core/records";
-import { FEEL } from "../timeline/feel";
+import { FEEL } from "../timeline/config/feel";
 import { LADDERED, takesOf } from "./ladder";
 import { CHEERS, GAPPED, SOUNDS } from "./sounds";
 

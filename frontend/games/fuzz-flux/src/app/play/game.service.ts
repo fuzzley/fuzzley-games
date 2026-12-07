@@ -42,8 +42,8 @@ import type {
   MoveStart,
   PlaySettings,
 } from "../../view/timeline/build";
-import type { FeelTuning } from "../../view/timeline/feel";
-import type { Cleared } from "../../view/timeline/level_end";
+import type { FeelTuning } from "../../view/timeline/config/feel";
+import type { Cleared } from "../../view/timeline/phases/level_end";
 import { starsLitAt } from "../../view/timeline/stars_lit";
 import type { SoundName } from "../../view/effects/sounds";
 import type { SoundCue, Timeline } from "../../view/timeline/timeline";

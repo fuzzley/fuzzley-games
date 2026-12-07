@@ -1,7 +1,7 @@
 import { SHAKE_RATES } from "@fz/core/motion";
 import { itemAt } from "@fz/core/records";
-import { FEEL } from "./feel";
-import { RAISED, lookAt } from "./looks";
+import { FEEL } from "./config/feel";
+import { RAISED, lookAt } from "./board/looks";
 import {
   type Frame,
   frameFor,

@@ -3,7 +3,7 @@
 // wisp's pair shake it none.
 
 import type { BlastId, MadeId } from "../../rules/catalog/specials";
-import type { FeelTuning } from "../timeline/feel";
+import type { FeelTuning } from "../timeline/config/feel";
 
 /** The feel's shakes, each a size in px, but the size a shake stops at. */
 type ShakePx = Exclude<

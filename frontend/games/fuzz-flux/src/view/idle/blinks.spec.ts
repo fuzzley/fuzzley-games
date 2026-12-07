@@ -1,7 +1,7 @@
 import type { FuzzballFace } from "@fz/style/fuzzball";
 import type { Piece } from "../../rules/catalog/pieces";
-import { FEEL, type FeelTuning } from "../timeline/feel";
-import { lookAt } from "../timeline/looks";
+import { FEEL, type FeelTuning } from "../timeline/config/feel";
+import { lookAt } from "../timeline/board/looks";
 import type { Sampled } from "../timeline/timeline";
 import { blinkAt } from "./blinks";
 

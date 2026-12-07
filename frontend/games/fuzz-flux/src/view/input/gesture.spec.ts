@@ -1,7 +1,7 @@
 import type { Point } from "@fz/phaser/shapes";
 import type { BoardMetrics } from "../board/metrics";
 import type { Way } from "../board/spaces";
-import { FEEL } from "../timeline/feel";
+import { FEEL } from "../timeline/config/feel";
 import { PressReader } from "./gesture";
 
 /** A board of squares 50 device pixels wide, on which a press swipes once it runs 20. */

@@ -6,7 +6,7 @@
 // flew, so a frame is a time, the same on every run and at any frame rate.
 
 import { hashOf, hashShareOf } from "@fz/core/random";
-import type { FeelTuning } from "../timeline/feel";
+import type { FeelTuning } from "../timeline/config/feel";
 import type { Effect } from "../timeline/timeline";
 
 /** A fluff of tufts as an effect. */

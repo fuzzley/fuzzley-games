@@ -8,21 +8,21 @@
 
 import type { Gust, MoveRecord } from "../../rules/move/record";
 import type { GoalShown, GridShown, WindShown } from "../run_state";
-import { playAfterWaves } from "./after_waves";
-import { afterSwap } from "./board_after";
+import { playAfterWaves } from "./phases/after_waves";
+import { afterSwap } from "./board/board_after";
 import { Draft } from "./draft";
-import { pickedUp, putDown } from "./events/pick_up";
-import { swapOf } from "./events/swap";
-import type { FeelTuning } from "./feel";
-import { type Cleared, playLevelEnd } from "./level_end";
-import { POOLS, type Pools } from "./limits";
-import type { Motion } from "./less_motion";
-import { type Speed, pacedFeel } from "./pace";
+import { pickedUp, putDown } from "./events/input/pick_up";
+import { swapOf } from "./events/input/swap";
+import type { FeelTuning } from "./config/feel";
+import { type Cleared, playLevelEnd } from "./phases/level_end";
+import { POOLS, type Pools } from "./config/limits";
+import type { Motion } from "./config/less_motion";
+import { type Speed, pacedFeel } from "./config/pace";
 import type { Part } from "./part";
-import { standingOn } from "./standing";
-import { sweepingWave } from "./sweep";
+import { standingOn } from "./board/standing";
+import { sweepingWave } from "./phases/sweep";
 import type { Timeline } from "./timeline";
-import { type WavePlayed, playWave } from "./wave";
+import { type WavePlayed, playWave } from "./phases/wave";
 
 /**
  * Describes the board as a move starts: where every piece stands at the

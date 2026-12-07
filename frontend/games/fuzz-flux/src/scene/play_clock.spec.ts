@@ -1,6 +1,6 @@
 import { MOVE_FIXTURES } from "../testing/move_fixtures";
 import { drawnPlay, playOf } from "../testing/scene_shell";
-import { FEEL } from "../view/timeline/feel";
+import { FEEL } from "../view/timeline/config/feel";
 import { PlayClock } from "./play_clock";
 
 const BUNCH = playOf(MOVE_FIXTURES.bunch);

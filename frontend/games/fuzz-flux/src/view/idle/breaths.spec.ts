@@ -1,6 +1,6 @@
 import type { Piece } from "../../rules/catalog/pieces";
 import type { SpecialId } from "../../rules/catalog/specials";
-import { FEEL } from "../timeline/feel";
+import { FEEL } from "../timeline/config/feel";
 import { type Breath, breathAt } from "./breaths";
 
 /** Returns a red fuzzball wearing a special's fur, or none. */

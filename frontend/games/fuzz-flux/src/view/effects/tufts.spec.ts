@@ -1,4 +1,4 @@
-import { FEEL } from "../timeline/feel";
+import { FEEL } from "../timeline/config/feel";
 import { type Fluff, type TuftFlight, tuftAt } from "./tufts";
 
 /** A fluff of 6 tufts thrown at a power of 1 from the middle of the square 2 across and 1 down, 100 ms into a move. */

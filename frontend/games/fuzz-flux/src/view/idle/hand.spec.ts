@@ -1,6 +1,6 @@
 import type { Hint } from "../../rules/levels/level";
-import { FEEL } from "../timeline/feel";
-import { RAISED } from "../timeline/looks";
+import { FEEL } from "../timeline/config/feel";
+import { RAISED } from "../timeline/board/looks";
 import { frameFor } from "../timeline/sample";
 import type { Sampled, Timeline } from "../timeline/timeline";
 import { handTimeline, sampleHand } from "./hand";

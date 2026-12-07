@@ -4,7 +4,7 @@ import { type GameObjects, type Scene, TintModes } from "phaser";
 import { MOST_SQUARES } from "../../rules/levels/level_rules";
 import { FRAMES } from "../../view/art/frame_names";
 import { type Fluff, type TuftFlight, tuftAt } from "../../view/effects/tufts";
-import type { FeelTuning } from "../../view/timeline/feel";
+import type { FeelTuning } from "../../view/timeline/config/feel";
 import { ATLAS } from "../atlas";
 import {
   type PaintContext,

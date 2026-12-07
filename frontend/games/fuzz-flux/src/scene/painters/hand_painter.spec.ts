@@ -2,7 +2,7 @@ import { itemAt } from "@fz/core/records";
 import { MOVE_FIXTURES } from "../../testing/move_fixtures";
 import { type Board, layoutOf, startBoard } from "../../testing/scene_shell";
 import { sampleHand, handTimeline } from "../../view/idle/hand";
-import { FEEL } from "../../view/timeline/feel";
+import { FEEL } from "../../view/timeline/config/feel";
 import { frameFor } from "../../view/timeline/sample";
 import type { Sampled, Timeline } from "../../view/timeline/timeline";
 

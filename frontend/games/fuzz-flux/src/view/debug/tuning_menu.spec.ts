@@ -1,6 +1,6 @@
 import { keysOf } from "@fz/core/records";
-import FEEL_TS from "../timeline/feel.ts?raw";
-import { FEEL, type FeelTuning } from "../timeline/feel";
+import FEEL_TS from "../timeline/config/feel.ts?raw";
+import { FEEL, type FeelTuning } from "../timeline/config/feel";
 import { TUNING_SLIDERS, formatTuning, tuningLines } from "./tuning_menu";
 
 /** Returns the slider of a number of the feel. */
@@ -108,14 +108,14 @@ describe("formatTuning", () => {
 describe("tuningLines", () => {
   it("says no number has moved, under the file's comment, at the design's feel", () => {
     expect(tuningLines(FEEL)).toBe(
-      "// src/view/timeline/feel.ts, FEEL: no number moved off the design's",
+      "// src/view/timeline/config/feel.ts, FEEL: no number moved off the design's",
     );
   });
 
   it("writes each number moved off the design's as `FEEL` writes it, in its order, under the file's comment", () => {
     expect(tuningLines({ ...FEEL, hopScale: 1.5, pickUpMs: 130.0000001 })).toBe(
       [
-        "// src/view/timeline/feel.ts, FEEL",
+        "// src/view/timeline/config/feel.ts, FEEL",
         "  pickUpMs: 130,",
         "  hopScale: 1.5,",
       ].join("\n"),

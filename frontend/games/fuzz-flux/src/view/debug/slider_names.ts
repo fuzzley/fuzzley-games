@@ -4,7 +4,7 @@
 // unit beside its slider, and Copy the numbers writes its id, so a pasted
 // line still names its key.
 
-import type { FeelTuning } from "../timeline/feel";
+import type { FeelTuning } from "../timeline/config/feel";
 
 /** The name each slider of the debug menu shows, by the number of the feel it tunes. */
 export const SLIDER_NAMES: Readonly<Record<keyof FeelTuning, string>> = {

@@ -1,5 +1,5 @@
 import type { Fuzzball, Piece } from "../../rules/catalog/pieces";
-import { lookAt } from "../timeline/looks";
+import { lookAt } from "../timeline/board/looks";
 import type { Sampled } from "../timeline/timeline";
 import { BURRED_SCALE } from "./elements/burr";
 import { eyesSeatOf } from "./eyes";

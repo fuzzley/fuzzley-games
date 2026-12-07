@@ -20,7 +20,7 @@ import { KIND_IDS, type KindId } from "../../rules/catalog/kinds";
 import type { Fuzzball, Piece } from "../../rules/catalog/pieces";
 import { SPECIAL_IDS } from "../../rules/catalog/specials";
 import type { BoardPalette } from "../colors/palette";
-import { restingFace } from "../timeline/looks";
+import { restingFace } from "../timeline/board/looks";
 import type { EyesSeat } from "./eyes";
 import { DUSTY, type Dusty, FRAMES, type FrameName } from "./frame_names";
 import { atlasFrames } from "./frames";

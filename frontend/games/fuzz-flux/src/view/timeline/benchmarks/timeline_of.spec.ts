@@ -2,7 +2,7 @@ import { SIM_TIMEOUT_MS, described } from "@fz/core/testing";
 import { moveStartOf } from "../../../testing/shown_board";
 import { SKETCH_MOVES } from "../../../testing/sketch_moves";
 import { timelineOf } from "../build";
-import { FEEL } from "../feel";
+import { FEEL } from "../config/feel";
 
 /** How many times a round the busiest move's timeline is built. */
 const BUILDS = 50;

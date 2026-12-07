@@ -198,8 +198,8 @@ so one the change no longer replays is dropped.
 ## The Feel and the Timeline
 
 - **Every number of the feel is pinned in `feel.spec.ts`.**
-  `src/view/timeline/feel.spec.ts` holds every key, order and value of
-  `FeelTuning` (`src/view/timeline/feel.ts`) to `PINNED_FEEL`, alongside
+  `src/view/timeline/config/feel.spec.ts` holds every key, order and value of
+  `FeelTuning` (`src/view/timeline/config/feel.ts`) to `PINNED_FEEL`, alongside
   structural invariants (refused-swap total duration, hand keyframe order,
   and blink, quickening and chord bounds). A new number joins `PINNED_FEEL`
   and takes a name in `SLIDER_NAMES` (`src/view/debug/slider_names.ts`) for
@@ -217,12 +217,12 @@ so one the change no longer replays is dropped.
   fixture's record from `moveStartOf()` (`src/testing/shown_board.ts`),
   in a `PlaySettings` of a speed and a motion. Less motion is a version of
   each event, which it plays by its wave's `motion` (`WavePlay`,
-  `src/view/timeline/wave_play.ts`) as the timeline is built, never in the
+  `src/view/timeline/phases/wave_play.ts`) as the timeline is built, never in the
   scene, so an event's spec plays it once more with `motion: "less"`.
 - **The storyboard timing measures and the pools:**
   `src/view/timeline/measures.spec.ts` holds the storyboard clips, at 30
   frames a second, to `SKETCH_MOVES`' timelines, and
-  `src/view/timeline/limits.spec.ts` holds `POOLS` to the most of each
+  `src/view/timeline/config/limits.spec.ts` holds `POOLS` to the most of each
   effect the busiest moves show at once (`mostAtOnce()`,
   `src/testing/at_once.ts`).
 - **The art's specs** draw in `ART_PALETTE` at `ART_SCALE`, or at the

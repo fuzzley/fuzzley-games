@@ -1,5 +1,5 @@
 import { TestBed } from "@angular/core/testing";
-import { FEEL } from "../../view/timeline/feel";
+import { FEEL } from "../../view/timeline/config/feel";
 import { DebugService } from "./debug.service";
 
 /** Returns the debug menu's settings, as a page opens with them. */

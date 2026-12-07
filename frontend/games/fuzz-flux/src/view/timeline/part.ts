@@ -12,7 +12,7 @@ import type { Fuzzball, Piece } from "../../rules/catalog/pieces";
 import { FRAMES } from "../art/frame_names";
 import type { LadderedSound } from "../effects/ladder";
 import type { SoundName } from "../effects/sounds";
-import type { Counts } from "./flights";
+import type { Counts } from "./phases/flights";
 import {
   CHANNELS,
   type Channel,

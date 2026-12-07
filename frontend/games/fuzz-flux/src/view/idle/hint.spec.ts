@@ -2,7 +2,7 @@ import type { Hint } from "../../rules/levels/level";
 import { boardFrom } from "../../testing/board_picture";
 import { pieceAt } from "../../testing/played_parts";
 import { gridOf } from "../../testing/shown_board";
-import { FEEL } from "../timeline/feel";
+import { FEEL } from "../timeline/config/feel";
 import { Hinting, hintTimeline } from "./hint";
 
 /** A board of 4 fuzzballs, numbered 1 to 4 across, then a fifth under the first. */

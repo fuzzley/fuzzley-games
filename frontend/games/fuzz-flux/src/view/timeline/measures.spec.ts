@@ -2,7 +2,7 @@ import { moveStartOf } from "../../testing/shown_board";
 import { SKETCH_MOVES } from "../../testing/sketch_moves";
 import type { MoveFixture } from "../../testing/move_fixtures";
 import { timelineOf } from "./build";
-import { FEEL } from "./feel";
+import { FEEL } from "./config/feel";
 
 /** How long a frame of the pinned storyboard clips lasts, at 30 a second. */
 const FRAME_MS = 1000 / 30;

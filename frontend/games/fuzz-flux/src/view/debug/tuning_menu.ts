@@ -7,7 +7,7 @@
 
 import { keysOf } from "@fz/core/records";
 import type { TuningSlider } from "@fz/core/tuning";
-import { FEEL, type FeelTuning } from "../timeline/feel";
+import { FEEL, type FeelTuning } from "../timeline/config/feel";
 import { SLIDER_NAMES } from "./slider_names";
 
 /**
@@ -85,7 +85,7 @@ const UNITS = [
 ] as const;
 
 /** The comment that opens the lines Copy the numbers writes, naming their file and record. */
-const LINES_FROM = "// src/view/timeline/feel.ts, FEEL";
+const LINES_FROM = "// src/view/timeline/config/feel.ts, FEEL";
 
 /**
  * The debug menu's sliders, one for each number of the feel, in `FEEL`'s

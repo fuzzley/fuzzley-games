@@ -5,7 +5,7 @@
 // the others by its id.
 
 import type { Piece } from "../../rules/catalog/pieces";
-import type { FeelTuning } from "../timeline/feel";
+import type { FeelTuning } from "../timeline/config/feel";
 
 /**
  * Describes how a piece stirs at a moment, on top of what its track gives

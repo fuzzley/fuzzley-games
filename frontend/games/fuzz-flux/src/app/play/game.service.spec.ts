@@ -25,7 +25,7 @@ import { ProgressService } from "../stats/progress.service";
 import { RecordsService } from "../stats/records.service";
 import { GAME_LEVELS } from "../tokens";
 import { GameService } from "./game.service";
-import { FEEL } from "../../view/timeline/feel";
+import { FEEL } from "../../view/timeline/config/feel";
 import type { Timeline } from "../../view/timeline/timeline";
 import { VIEW_KIT } from "./view_kit";
 

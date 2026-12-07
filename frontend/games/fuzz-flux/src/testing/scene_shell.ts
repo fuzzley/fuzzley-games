@@ -28,8 +28,8 @@ import {
   heldTimelineOf,
   timelineOf,
 } from "../view/timeline/build";
-import { FEEL } from "../view/timeline/feel";
-import { lookAt } from "../view/timeline/looks";
+import { FEEL } from "../view/timeline/config/feel";
+import { lookAt } from "../view/timeline/board/looks";
 import type {
   Look,
   PieceTrack,

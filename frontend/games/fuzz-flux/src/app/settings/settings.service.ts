@@ -4,7 +4,7 @@ import { isOneOf } from "@fz/core/records";
 import { lessMotionOf } from "@fz/game-ui/motion";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { type StoredFields, storedSignal } from "@fz/ui/storage";
-import { SPEEDS, type Speed } from "../../view/timeline/pace";
+import { SPEEDS, type Speed } from "../../view/timeline/config/pace";
 
 /** Where the settings are kept. Renaming it loses every player's. */
 const SETTINGS_KEY = "fuzz-flux-settings";

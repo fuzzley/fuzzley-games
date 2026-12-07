@@ -5,7 +5,7 @@
 import type { Point } from "@fz/phaser/shapes";
 import type { BoardMetrics } from "../board/metrics";
 import type { Way } from "../board/spaces";
-import type { FeelTuning } from "../timeline/feel";
+import type { FeelTuning } from "../timeline/config/feel";
 
 /** What a press reads as: the way it swipes, or a tap. */
 export type PressRead = Way | "tap";

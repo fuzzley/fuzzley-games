@@ -4,7 +4,7 @@
 // run, and no two fuzzballs keep step.
 
 import { hashShareOf } from "@fz/core/random";
-import type { FeelTuning } from "../timeline/feel";
+import type { FeelTuning } from "../timeline/config/feel";
 import type { Sampled } from "../timeline/timeline";
 
 /** What each draw a fuzzball's blinks take from `hashShareOf()` is for, as its third number. */

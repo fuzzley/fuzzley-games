@@ -13,7 +13,7 @@ import { gridOf } from "../../testing/shown_board";
 import { boardFrom } from "../../testing/board_picture";
 import { FRAMES } from "../../view/art/frame_names";
 import { markAlpha, markRise, markScale } from "../../view/effects/flourishes";
-import { FEEL } from "../../view/timeline/feel";
+import { FEEL } from "../../view/timeline/config/feel";
 import type { WaveMark } from "../../view/timeline/timeline";
 import type { BoardPlay } from "../play_clock";
 

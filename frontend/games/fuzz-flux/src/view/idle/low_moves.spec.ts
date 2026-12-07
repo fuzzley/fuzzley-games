@@ -1,4 +1,4 @@
-import { FEEL } from "../timeline/feel";
+import { FEEL } from "../timeline/config/feel";
 import { lowMovesCue, movesLow } from "./low_moves";
 
 /** The moves left one more than the feel's low count. */

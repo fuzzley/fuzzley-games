@@ -5,7 +5,7 @@
 // all keep to one time.
 
 import type { GridShown } from "../view/run_state";
-import type { FeelTuning } from "../view/timeline/feel";
+import type { FeelTuning } from "../view/timeline/config/feel";
 import type { Timeline } from "../view/timeline/timeline";
 
 /** Describes what the board plays, as the shell hands it: a timeline, on the board it starts on. */

@@ -1,4 +1,4 @@
-import { lookAt } from "../view/timeline/looks";
+import { lookAt } from "../view/timeline/board/looks";
 import type {
   PieceTrack,
   SpriteTrack,

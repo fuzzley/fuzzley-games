@@ -9,8 +9,8 @@ import {
   startBoard,
 } from "../../testing/scene_shell";
 import { placeOf } from "../../view/board/spaces";
-import { FEEL } from "../../view/timeline/feel";
-import { lookAt } from "../../view/timeline/looks";
+import { FEEL } from "../../view/timeline/config/feel";
+import { lookAt } from "../../view/timeline/board/looks";
 import { sampleFlight } from "../../view/timeline/sample";
 import type { Flight, Sampled } from "../../view/timeline/timeline";
 import type { PieceSprite } from "./piece_sprite";

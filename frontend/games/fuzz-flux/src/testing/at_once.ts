@@ -3,8 +3,8 @@
 // pools by.
 
 import { keysOf, recordOf } from "@fz/core/records";
-import type { FeelTuning } from "../view/timeline/feel";
-import { POOLS } from "../view/timeline/limits";
+import type { FeelTuning } from "../view/timeline/config/feel";
+import { POOLS } from "../view/timeline/config/limits";
 import type { Timeline } from "../view/timeline/timeline";
 
 /** Describes something a pool shows, from a moment until another. */

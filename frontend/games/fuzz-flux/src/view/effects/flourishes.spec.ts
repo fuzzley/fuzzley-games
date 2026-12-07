@@ -1,6 +1,6 @@
 import { ART_PALETTE } from "../../testing/art_frames";
-import { eased } from "../timeline/easing";
-import { FEEL } from "../timeline/feel";
+import { eased } from "../timeline/math/easing";
+import { FEEL } from "../timeline/config/feel";
 import {
   type Streak,
   type StreakRun,

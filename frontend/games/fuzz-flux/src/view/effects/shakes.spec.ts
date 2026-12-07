@@ -1,5 +1,5 @@
 import { BLAST_IDS } from "../../rules/catalog/specials";
-import { FEEL } from "../timeline/feel";
+import { FEEL } from "../timeline/config/feel";
 import { blastShakePx, madeShakePx } from "./shakes";
 
 describe("madeShakePx", () => {

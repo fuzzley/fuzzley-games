@@ -11,9 +11,9 @@ import { squareOf } from "../../rules/board/cells";
 import type { Piece } from "../../rules/catalog/pieces";
 import { onRung } from "../effects/ladder";
 import type { GoalShown, GridShown } from "../run_state";
-import type { FeelTuning } from "./feel";
-import { type Claim, flightsOf } from "./flights";
-import { type Motion, withLessMotion } from "./less_motion";
+import type { FeelTuning } from "./config/feel";
+import { type Claim, flightsOf } from "./phases/flights";
+import { type Motion, withLessMotion } from "./config/less_motion";
 import {
   type Pools,
   limitFlashes,
@@ -21,8 +21,8 @@ import {
   limitMarks,
   limitPooledEffects,
   limitSounds,
-} from "./limits";
-import { lookAt, restingFace } from "./looks";
+} from "./config/limits";
+import { lookAt, restingFace } from "./board/looks";
 import type { Part, SoundPart } from "./part";
 import type {
   Becomes,

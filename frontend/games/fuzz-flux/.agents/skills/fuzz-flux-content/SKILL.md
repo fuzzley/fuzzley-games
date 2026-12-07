@@ -187,13 +187,13 @@ whole commit or two:
      `MOVE_FIXTURES`, its expected record written from the rule and verified
      by hand (never blindly copied from `play()`).
 4. **Its feel,** each number it adds to `FeelTuning`
-   (`src/view/timeline/feel.ts`), pinned in `PINNED_FEEL` in `feel.spec.ts`
+   (`src/view/timeline/config/feel.ts`), pinned in `PINNED_FEEL` in `feel.spec.ts`
    and named in `SLIDER_NAMES`, as the `fuzz-flux-testing` skill's "The Feel
    and the Timeline" says.
-5. **Its events,** a file of its own in `src/view/timeline/events/` that
-   plays each of its hits as `src/view/timeline/hits.ts` hands them on, in
+5. **Its events,** a file of its own in `src/view/timeline/events/elements/` that
+   plays each of its hits as `src/view/timeline/phases/hits.ts` hands them on, in
    full and with Less motion, its look at rest in
-   `src/view/timeline/looks.ts`, and its sounds cued by name from `SOUNDS`
+   `src/view/timeline/board/looks.ts`, and its sounds cued by name from `SOUNDS`
    (`src/view/effects/sounds.ts`), pinned in `BASE_SOUNDS`
    (`src/view/effects/sounds.spec.ts`). Each sound is a recipe in
    `tools/sounds/`, which `yarn build:sounds` makes and its spec holds to

@@ -2,9 +2,9 @@ import type { Fuzzball } from "../../rules/catalog/pieces";
 import { boardFrom } from "../../testing/board_picture";
 import { gridOf } from "../../testing/shown_board";
 import { Draft } from "./draft";
-import { FEEL } from "./feel";
-import { POOLS } from "./limits";
-import { lookAt } from "./looks";
+import { FEEL } from "./config/feel";
+import { POOLS } from "./config/limits";
+import { lookAt } from "./board/looks";
 import type { Part } from "./part";
 import type { Key, PieceTrack, Timeline } from "./timeline";
 

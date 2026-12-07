@@ -4,7 +4,7 @@ import { MOVE_FIXTURES } from "../../testing/move_fixtures";
 import { pieceAt, stillGustOf } from "../../testing/played_parts";
 import { gridOf, moveStartOf } from "../../testing/shown_board";
 import { onRung } from "../effects/ladder";
-import { FEEL } from "./feel";
+import { FEEL } from "./config/feel";
 import { type PlaySettings, heldTimelineOf, timelineOf } from "./build";
 import type { Timeline } from "./timeline";
 

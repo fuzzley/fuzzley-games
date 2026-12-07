@@ -6,9 +6,9 @@
 
 import type { Hint } from "../../rules/levels/level";
 import { FRAMES } from "../art/frame_names";
-import type { FeelTuning } from "../timeline/feel";
-import type { Motion } from "../timeline/less_motion";
-import { RAISED, lookAt } from "../timeline/looks";
+import type { FeelTuning } from "../timeline/config/feel";
+import type { Motion } from "../timeline/config/less_motion";
+import { RAISED, lookAt } from "../timeline/board/looks";
 import { type Frame, sampleAt } from "../timeline/sample";
 import type { Key, SpriteTrack, Timeline } from "../timeline/timeline";
 

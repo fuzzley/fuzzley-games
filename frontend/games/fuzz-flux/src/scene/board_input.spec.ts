@@ -8,7 +8,7 @@ import {
   playTo,
   startBoard,
 } from "../testing/scene_shell";
-import { FEEL } from "../view/timeline/feel";
+import { FEEL } from "../view/timeline/config/feel";
 
 /** Returns where a square's middle lies on the canvas the board was laid out on, in its pixels. */
 function middleOf(board: Board, { x, y }: Square): { x: number; y: number } {

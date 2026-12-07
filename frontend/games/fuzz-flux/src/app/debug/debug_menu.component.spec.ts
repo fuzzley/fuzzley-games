@@ -14,7 +14,7 @@ import { BoardFrames } from "../../testing/board_frames";
 import { BLUE_LINE, SEEDED_LEVELS } from "../../testing/small_levels";
 import { testProviders } from "../../testing/test_providers";
 import { TUNING_SLIDERS } from "../../view/debug/tuning_menu";
-import { FEEL } from "../../view/timeline/feel";
+import { FEEL } from "../../view/timeline/config/feel";
 import { provideFuzzFluxBugReports } from "../bug_report/fuzz_flux_bug_reports";
 import { GameService } from "../play/game.service";
 import { VIEW_KIT } from "../play/view_kit";
@@ -129,7 +129,7 @@ describe("DebugMenuComponent", () => {
     fireEvent.input(slider("Swap: time"), { target: { value: "200" } });
 
     expect(
-      screen.getByText(/^\/\/ src\/view\/timeline\/feel\.ts/),
+      screen.getByText(/^\/\/ src\/view\/timeline\/config\/feel\.ts/),
     ).toHaveTextContent("swapMs: 200,");
   });
 

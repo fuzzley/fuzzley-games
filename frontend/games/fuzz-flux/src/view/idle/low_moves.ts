@@ -3,7 +3,7 @@
 // once, as the board comes to rest after the move that brings it there.
 
 import type { RunState } from "../run_state";
-import type { FeelTuning } from "../timeline/feel";
+import type { FeelTuning } from "../timeline/config/feel";
 import type { SoundCue } from "../timeline/timeline";
 
 /** Returns whether so few moves are left that the bar's count shows in the warning color. */

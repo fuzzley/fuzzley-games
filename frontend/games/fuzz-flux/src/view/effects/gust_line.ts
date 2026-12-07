@@ -5,7 +5,7 @@
 // a dasher's streak is cut off.
 
 import { clamp } from "@fz/core/math";
-import { WAYS } from "../timeline/events/fall";
+import { WAYS } from "../timeline/events/wave/fall";
 import type { Effect } from "../timeline/timeline";
 import { reachAlong } from "./flourishes";
 

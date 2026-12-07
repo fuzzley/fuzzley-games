@@ -10,10 +10,10 @@ import { indexOf, type Square } from "../../rules/board/cells";
 import type { Hint } from "../../rules/levels/level";
 import type { GridShown } from "../run_state";
 import { Draft } from "../timeline/draft";
-import type { FeelTuning } from "../timeline/feel";
-import { POOLS } from "../timeline/limits";
+import type { FeelTuning } from "../timeline/config/feel";
+import { POOLS } from "../timeline/config/limits";
 import { type Part, cue, moves, sets } from "../timeline/part";
-import { standingOn } from "../timeline/standing";
+import { standingOn } from "../timeline/board/standing";
 import type { Timeline } from "../timeline/timeline";
 
 /** Describes a hint the board shows: a move, its squares in the screen's frame, and whether the hand shows it too, as it does a teaching level's own first move. */

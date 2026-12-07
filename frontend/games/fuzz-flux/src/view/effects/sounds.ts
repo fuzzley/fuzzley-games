@@ -4,7 +4,7 @@
 // by sound, the gaps kept between two of one sound and the waves the
 // board's cheers play at.
 
-import type { FeelTuning } from "../timeline/feel";
+import type { FeelTuning } from "../timeline/config/feel";
 
 /** The game's sounds, in the order the sprite holds them. */
 export const SOUNDS = [

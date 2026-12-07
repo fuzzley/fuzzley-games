@@ -5,7 +5,7 @@ import {
   playTo,
   startBoard,
 } from "../../testing/scene_shell";
-import { FEEL } from "../../view/timeline/feel";
+import { FEEL } from "../../view/timeline/config/feel";
 import { frameFor, sampleAt } from "../../view/timeline/sample";
 import type { Effect } from "../../view/timeline/timeline";
 

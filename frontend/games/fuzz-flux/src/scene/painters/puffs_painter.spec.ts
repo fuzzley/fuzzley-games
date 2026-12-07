@@ -9,7 +9,7 @@ import {
   startBoard,
 } from "../../testing/scene_shell";
 import { dustPuffAlpha, dustPuffRadius } from "../../view/effects/flourishes";
-import { FEEL } from "../../view/timeline/feel";
+import { FEEL } from "../../view/timeline/config/feel";
 import type { DustChange } from "../../view/timeline/timeline";
 import { DISC } from "../disc";
 

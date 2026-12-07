@@ -7,8 +7,8 @@
 // board's edge. And the color each effect's ink is drawn in.
 
 import type { BoardPalette } from "../colors/palette";
-import { eased } from "../timeline/easing";
-import type { FeelTuning } from "../timeline/feel";
+import { eased } from "../timeline/math/easing";
+import type { FeelTuning } from "../timeline/config/feel";
 import type { Effect, Ink } from "../timeline/timeline";
 
 /** How far through its showing a wave's mark has faded in, a share of it. */

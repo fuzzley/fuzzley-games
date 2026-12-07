@@ -10,8 +10,8 @@ import { Hinting, hintTimeline } from "../../view/idle/hint";
 import { Ring } from "../../view/input/keys";
 import { Picking } from "../../view/input/picking";
 import { heldTimelineOf, timelineOf } from "../../view/timeline/build";
-import { pacedFeel } from "../../view/timeline/pace";
-import { gustOwedAfter } from "../../view/timeline/sweep";
+import { pacedFeel } from "../../view/timeline/config/pace";
+import { gustOwedAfter } from "../../view/timeline/phases/sweep";
 
 /** The view's parts a level is played on the board with. */
 export const VIEW_KIT = {

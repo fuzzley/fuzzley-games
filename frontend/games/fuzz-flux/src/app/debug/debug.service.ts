@@ -1,6 +1,6 @@
 import { Injectable, signal } from "@angular/core";
 import { type Tuning, createTuning } from "@fz/game-ui/debug_menu";
-import { FEEL, type FeelTuning } from "../../view/timeline/feel";
+import { FEEL, type FeelTuning } from "../../view/timeline/config/feel";
 
 /**
  * Holds what the debug menu sets: the feel's numbers it tunes, and whether

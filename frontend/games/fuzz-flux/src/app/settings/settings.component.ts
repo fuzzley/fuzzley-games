@@ -12,7 +12,7 @@ import { LessMotionSettingComponent } from "@fz/game-ui/motion";
 import { SettingsDrawerComponent } from "@fz/game-ui/settings_drawer";
 import { ChoiceListComponent, type ChoiceOption } from "@fz/ui/radio_group";
 import { ThemePickerComponent } from "@fz/ui/theme";
-import { SPEEDS, type Speed } from "../../view/timeline/pace";
+import { SPEEDS, type Speed } from "../../view/timeline/config/pace";
 import { LOAD_DEBUG_MENU } from "../debug/load_debug_menu";
 import { SettingsService } from "./settings.service";
 import { SPEED_NAMES } from "./speed_names";

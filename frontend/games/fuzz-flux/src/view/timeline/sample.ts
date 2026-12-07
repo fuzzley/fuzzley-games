@@ -11,10 +11,10 @@ import { type Shift, shakeOf } from "@fz/core/motion";
 import { hashShareOf } from "@fz/core/random";
 import { itemAt } from "@fz/core/records";
 import type { FuzzballFace } from "@fz/style/fuzzball";
-import { curveAt } from "./curve";
-import { eased } from "./easing";
-import type { FeelTuning } from "./feel";
-import { RAISED, lookAt } from "./looks";
+import { curveAt } from "./math/curve";
+import { eased } from "./math/easing";
+import type { FeelTuning } from "./config/feel";
+import { RAISED, lookAt } from "./board/looks";
 import {
   CHANNELS,
   type Effect,

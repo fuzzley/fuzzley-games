@@ -13,8 +13,8 @@ import {
 } from "../../testing/scene_shell";
 import { FRAMES } from "../../view/art/frame_names";
 import { type Fluff, type TuftFlight, tuftAt } from "../../view/effects/tufts";
-import { FEEL } from "../../view/timeline/feel";
-import { RAISED, lookAt } from "../../view/timeline/looks";
+import { FEEL } from "../../view/timeline/config/feel";
+import { RAISED, lookAt } from "../../view/timeline/board/looks";
 import type {
   LooseDrawn,
   Look,

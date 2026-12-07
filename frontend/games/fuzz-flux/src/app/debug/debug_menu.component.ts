@@ -6,7 +6,7 @@ import {
   type ShownSlider,
   type SliderMove,
 } from "@fz/game-ui/debug_menu";
-import type { FeelTuning } from "../../view/timeline/feel";
+import type { FeelTuning } from "../../view/timeline/config/feel";
 import {
   TUNING_SLIDERS,
   formatTuning,

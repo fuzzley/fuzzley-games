@@ -7,16 +7,16 @@
 import { itemAt } from "@fz/core/records";
 import type { Gust } from "../rules/move/record";
 import type { GridShown } from "../view/run_state";
-import type { BlastEvent } from "../view/timeline/blasts";
-import { afterSwap } from "../view/timeline/board_after";
+import type { BlastEvent } from "../view/timeline/phases/blasts";
+import { afterSwap } from "../view/timeline/board/board_after";
 import { Draft } from "../view/timeline/draft";
-import { FEEL, type FeelTuning } from "../view/timeline/feel";
-import { POOLS } from "../view/timeline/limits";
+import { FEEL, type FeelTuning } from "../view/timeline/config/feel";
+import { POOLS } from "../view/timeline/config/limits";
 import type { Part } from "../view/timeline/part";
-import { reachesOf } from "../view/timeline/reach";
+import { reachesOf } from "../view/timeline/phases/reach";
 import { frameFor, samplePiece, sampleSprite } from "../view/timeline/sample";
 import type { Sampled, Timeline } from "../view/timeline/timeline";
-import type { WavePlay } from "../view/timeline/wave_play";
+import type { WavePlay } from "../view/timeline/phases/wave_play";
 import type { MoveFixture } from "./move_fixtures";
 import { moveStartOf } from "./shown_board";
 

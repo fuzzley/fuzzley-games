@@ -17,7 +17,7 @@ import { FRAMES } from "../../view/art/frame_names";
 import { DIM_DEPTH, PieceLook } from "../../view/art/piece_look";
 import { blinkAt } from "../../view/idle/blinks";
 import { breathAt } from "../../view/idle/breaths";
-import { FEEL } from "../../view/timeline/feel";
+import { FEEL } from "../../view/timeline/config/feel";
 import { frameFor, sampleAt } from "../../view/timeline/sample";
 import type { PieceTrack, Sampled } from "../../view/timeline/timeline";
 import type { PieceSprite } from "./piece_sprite";

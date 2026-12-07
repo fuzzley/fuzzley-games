@@ -26,7 +26,7 @@ import {
   LONGEST_GUST_LINE,
   gustLineAt,
 } from "../../view/effects/gust_line";
-import { POOLS } from "../../view/timeline/limits";
+import { POOLS } from "../../view/timeline/config/limits";
 import type { Effect } from "../../view/timeline/timeline";
 import { DISC } from "../disc";
 

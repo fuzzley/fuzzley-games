@@ -3,7 +3,7 @@ import { type Playing, Turns } from "@fz/core/turns";
 import type { GameObjects, Scene } from "phaser";
 import { FRAMES } from "../../view/art/frame_names";
 import { markAlpha, markRise, markScale } from "../../view/effects/flourishes";
-import { POOLS } from "../../view/timeline/limits";
+import { POOLS } from "../../view/timeline/config/limits";
 import { ATLAS } from "../atlas";
 import {
   type PaintContext,

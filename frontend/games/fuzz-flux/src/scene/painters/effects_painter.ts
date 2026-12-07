@@ -22,7 +22,7 @@ import {
   LONGEST_GUST_LINE,
   gustLineAt,
 } from "../../view/effects/gust_line";
-import { POOLS } from "../../view/timeline/limits";
+import { POOLS } from "../../view/timeline/config/limits";
 import type { Ink } from "../../view/timeline/timeline";
 import { ATLAS } from "../atlas";
 import { DISC } from "../disc";
