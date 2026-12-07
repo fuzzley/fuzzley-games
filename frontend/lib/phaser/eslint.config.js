@@ -6,9 +6,93 @@ import {
   tests,
   typescript,
 } from "@fz/dev/eslint";
-import { defineConfig } from "eslint/config";
+import { defineConfig, globalIgnores } from "eslint/config";
+
+/** @import { Config } from "eslint/config" */
+/** @import { RestrictedImportPattern } from "@fz/dev/eslint" */
+
+const NO_FRAMEWORKS = ["phaser", "@angular/*", "@fz/*", "rxjs", "rxjs/*"];
+const PURE_BASE = ["insets", "color", "layout", "shapes"];
+// The pure entries a game's view can import, kept in sync with
+// PURE_PHASER_ENTRIES in @fz/dev/eslint.
+const PURE_ALL = [...PURE_BASE, "fuzzball", "bricks"];
+const PHASER_ALLOWED = [
+  ...PURE_ALL,
+  "measure",
+  "paint",
+  "host",
+  "scene",
+  "sound",
+  "shapes/packing",
+];
+
+/**
+ * Returns a regex matching relative imports leaving a folder except `allowed`.
+ *
+ * @param {readonly string[]} allowed
+ * @param {number} [levels]
+ * @returns {string}
+ */
+function outside(allowed, levels = 1) {
+  const up = Array.from({ length: levels }, () => "\\.\\.").join("/");
+  const escaped = allowed.map((entry) =>
+    entry.replaceAll(/[\\^$.*+?()[\]{}|]/g, "\\$&"),
+  );
+  return `^${up}(?:/(?!(${escaped.join("|")})$)|$)`;
+}
+
+/**
+ * Returns a `@typescript-eslint/no-restricted-imports` block for `files`.
+ *
+ * @param {readonly string[]} files
+ * @param {readonly RestrictedImportPattern[]} patterns
+ * @param {readonly string[]} [ignores]
+ * @returns {Config}
+ */
+function fence(files, patterns, ignores = ["**/*.spec.ts"]) {
+  return {
+    files: [...files],
+    ignores: [...ignores],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": ["error", { patterns }],
+    },
+  };
+}
+
+/**
+ * Returns a fence blocking framework packages and sibling entries outside `allowed`.
+ *
+ * @param {readonly string[]} files
+ * @param {readonly string[]} allowed
+ * @param {string} message
+ * @param {readonly string[]} [packages]
+ * @param {readonly RestrictedImportPattern[]} [extra]
+ * @returns {Config}
+ */
+function onlyEntries(
+  files,
+  allowed,
+  message,
+  packages = NO_FRAMEWORKS,
+  extra = [],
+) {
+  return fence(files, [
+    { group: [...packages], message },
+    { regex: outside(allowed), message },
+    ...extra,
+  ]);
+}
+
+const PHASER_MSG =
+  "The host, the scene helpers and the sound player know no framework, and nothing of the canvas or testing built on them.";
+const FUZZBALL_MSG =
+  "The fuzzball's entry imports nothing but the shapes and @fz/style's fuzzball, so code with no Phaser can take it.";
+const TYPE_ONLY_PHASER_MSG =
+  "The canvas and testing entries import Phaser, and the entries that load it, by type, or with import() where needed.";
 
 export default defineConfig(
+  // The report `yarn test:coverage` writes.
+  globalIgnores(["coverage/"]),
   typescript({
     root: import.meta.dirname,
     files: ["src/**/*.ts", "vitest.config.ts"],
@@ -27,304 +111,85 @@ export default defineConfig(
       "src/testing/**/*.ts",
     ],
   }),
-  {
-    // The pure entries are for a game's code that knows no Phaser and no
-    // framework, so they import nothing but each other. @fz/dev's
-    // phaserGameLayers() lets a game's view take the same entries
-    // (PURE_PHASER_ENTRIES in lib/dev/src/eslint.ts), so the two lists change
-    // together.
-    files: [
-      "src/insets/**/*.ts",
-      "src/color/**/*.ts",
-      "src/layout/**/*.ts",
-      "src/shapes/**/*.ts",
-    ],
-    ignores: ["**/*.spec.ts"],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: [
-                "phaser",
-                "@angular/*",
-                "@fz/*",
-                "rxjs",
-                "rxjs/*",
-                "../*",
-                "!../insets",
-                "!../color",
-                "!../layout",
-                "!../shapes",
-                // An entry through its index alone, never its files.
-                "../*/*",
-              ],
-              message:
-                "The pure entries import nothing but each other, so code with no Phaser can take them.",
-            },
-          ],
-        },
-      ],
+  // Pure entries: no Phaser, no framework, no page reads; safe for a game's view.
+  onlyEntries(
+    PURE_BASE.map((entry) => `src/${entry}/**/*.ts`),
+    PURE_BASE,
+    "The pure entries import nothing but each other, so code with no Phaser can take them.",
+  ),
+  onlyEntries(
+    ["src/fuzzball/**/*.ts"],
+    ["shapes"],
+    FUZZBALL_MSG,
+    ["phaser", "@angular/*", "rxjs", "rxjs/*"],
+    [{ regex: "^@fz/(?!style/fuzzball$)", message: FUZZBALL_MSG }],
+  ),
+  onlyEntries(
+    ["src/bricks/**/*.ts"],
+    ["color", "fuzzball", "shapes"],
+    "The bricks' entry imports nothing but the shapes, the colors and the fuzzball, so code with no Phaser can take it.",
+  ),
+  // Browser-touching entries without Phaser or Angular: `measure` reads the
+  // page and `paint` draws onto 2D canvases, so views cannot import either.
+  onlyEntries(
+    ["src/measure/**/*.ts"],
+    ["insets", "layout"],
+    "The measure entry knows no Phaser and no framework, and of the library only insets and layout.",
+  ),
+  onlyEntries(
+    ["src/paint/**/*.ts"],
+    PURE_BASE,
+    "The paint entry knows no Phaser and no framework, and of the library only the insets, the colors, the layout and the shapes.",
+  ),
+  // Node-only spec helpers: import only the pure entries, never `..` (`testing`) or Vitest.
+  onlyEntries(
+    ["src/testing/pure/**/*.ts"],
+    PURE_ALL.map((entry) => `../${entry}`),
+    "The specs' pure helpers import nothing but the pure entries, so a spec in Node can take them.",
+    [...NO_FRAMEWORKS, "vitest"],
+  ),
+  // A host, a scene and its sounds run in any app, Angular or not; depth-2
+  // subfolder files under host, scene or sound follow the same allowlist.
+  ...[
+    {
+      files: ["src/host/**/*.ts", "src/scene/**/*.ts", "src/sound/**/*.ts"],
+      levels: 1,
     },
-  },
-  {
-    // The fuzzball drawn in the shapes' commands is a pure entry too, which
-    // a game's view takes as it takes the others, so it imports nothing but
-    // the shapes and the fuzzball's own shapes, from @fz/style.
-    files: ["src/fuzzball/**/*.ts"],
-    ignores: ["**/*.spec.ts"],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: [
-                "phaser",
-                "@angular/*",
-                "@fz/*",
-                "!@fz/style",
-                "@fz/style/*",
-                "!@fz/style/fuzzball",
-                "rxjs",
-                "rxjs/*",
-                "../*",
-                "!../shapes",
-                // An entry through its index alone, never its files.
-                "../*/*",
-              ],
-              message:
-                "The fuzzball's entry imports nothing but the shapes and @fz/style's fuzzball, so code with no Phaser can take it.",
-            },
-          ],
-        },
-      ],
+    {
+      files: ["src/host/*/*.ts", "src/scene/*/*.ts", "src/sound/*/*.ts"],
+      levels: 2,
     },
-  },
-  {
-    // What a brick game draws a brick with is a pure entry too, drawn above
-    // the shapes, the colors and the fuzzball, which a game's view takes as
-    // it takes the others, so it imports nothing but those three.
-    files: ["src/bricks/**/*.ts"],
-    ignores: ["**/*.spec.ts"],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: [
-                "phaser",
-                "@angular/*",
-                "@fz/*",
-                "rxjs",
-                "rxjs/*",
-                "../*",
-                "!../color",
-                "!../fuzzball",
-                "!../shapes",
-                // An entry through its index alone, never its files.
-                "../*/*",
-              ],
-              message:
-                "The bricks' entry imports nothing but the shapes, the colors and the fuzzball, so code with no Phaser can take it.",
-            },
-          ],
-        },
-      ],
+  ].map(({ files, levels }) =>
+    fence(files, [
+      { group: ["@angular/*", "rxjs", "rxjs/*"], message: PHASER_MSG },
+      { regex: "^@fz/(?!core(?:/|$))", message: PHASER_MSG },
+      { regex: outside(PHASER_ALLOWED, levels), message: PHASER_MSG },
+    ]),
+  ),
+  // Canvas and testing keep Phaser and its loader entries type-only, loading
+  // Phaser with `import()` only when needed; depth-2 subfolders permit 1-up
+  // intra-entry imports while still gating `../../{host,scene,sound}`.
+  ...[
+    {
+      files: ["src/canvas/**/*.ts", "src/testing/**/*.ts"],
+      regex: "^(?:phaser(?:/|$)|(?:\\.\\./)+(?:host|scene|sound)(?:/|$))",
     },
-  },
-  {
-    // What measures the page for a canvas knows no Phaser and no framework,
-    // so the host and the canvas both take it. It reads the page, so it is
-    // no pure entry, and a game's view, which reads none, can't take it.
-    files: ["src/measure/**/*.ts"],
-    ignores: ["**/*.spec.ts"],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: [
-                "phaser",
-                "@angular/*",
-                "@fz/*",
-                "rxjs",
-                "rxjs/*",
-                "../canvas",
-                "../host",
-                "../scene",
-                "../sound",
-                "../testing",
-                // An entry through its index alone, never its files.
-                "../*/*",
-              ],
-              message:
-                "The measure entry knows no Phaser and no framework, and nothing of the entries built on it, so the host and the canvas both take it.",
-            },
-          ],
-        },
-      ],
+    {
+      files: ["src/canvas/*/*.ts", "src/testing/*/*.ts"],
+      regex:
+        "^(?:phaser(?:/|$)|\\.\\./(?:\\.\\./)+(?:host|scene|sound)(?:/|$))",
     },
-  },
+  ].map(({ files, regex }) =>
+    fence(
+      files,
+      [{ regex, allowTypeImports: true, message: TYPE_ONLY_PHASER_MSG }],
+      ["**/*.spec.ts", "src/testing/pure/**"],
+    ),
+  ),
+  // The testing entry itself may re-export and compose `@fz/ui/testing` helpers.
   {
-    // What paints the shapes' commands on a canvas knows no Phaser and no
-    // framework, so the scene and the shell both take it. It makes canvases,
-    // which reads the page, so it is no pure entry, and a game's view, which
-    // paints nothing, can't take it. Of the library it takes only the
-    // insets, the colors, the layout and the shapes.
-    files: ["src/paint/**/*.ts"],
-    ignores: ["**/*.spec.ts"],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: [
-                "phaser",
-                "@angular/*",
-                "@fz/*",
-                "rxjs",
-                "rxjs/*",
-                "../*",
-                "!../insets",
-                "!../color",
-                "!../layout",
-                "!../shapes",
-                // An entry through its index alone, never its files.
-                "../*/*",
-              ],
-              message:
-                "The paint entry knows no Phaser and no framework, and of the library only the insets, the colors, the layout and the shapes, so the scene and the shell both take it.",
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    // A test setup imports the testing entry before installHeadlessPhaser()
-    // has given Phaser the page it needs to load, so the entry takes Phaser,
-    // and the entries that load it, by type alone, and loads Phaser with
-    // import() where it needs a class. Its pure helpers keep a fence of
-    // their own, below, which this block leaves to them.
     files: ["src/testing/**/*.ts"],
     ignores: ["**/*.spec.ts", "src/testing/pure/**"],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: [
-                "phaser",
-                "../host",
-                "../host/*",
-                "../scene",
-                "../scene/*",
-                "../sound",
-                "../sound/*",
-              ],
-              allowTypeImports: true,
-              message:
-                "The testing entry imports Phaser, and the entries that load it, by type, or Phaser with import() where it needs a class.",
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    // The specs' pure helpers are for a game's specs that run in Node, with
-    // no page, so they import nothing but the pure entries.
-    files: ["src/testing/pure/**/*.ts"],
-    ignores: ["**/*.spec.ts"],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: [
-                "phaser",
-                "@angular/*",
-                "@fz/*",
-                "rxjs",
-                "rxjs/*",
-                "vitest",
-              ],
-              message:
-                "The specs' pure helpers import nothing but the pure entries, so a spec in Node can take them.",
-            },
-            {
-              // Outside this folder, a pure entry through its index alone:
-              // never "..", the testing entry, which takes Angular and Vitest.
-              regex: "^\\.\\.(?:/(?!\\.\\./(insets|color|layout|shapes)$)|$)",
-              message:
-                "The specs' pure helpers import nothing but the pure entries, so a spec in Node can take them.",
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    // A host, a scene and its sounds run in any app, Angular or not.
-    files: ["src/host/**/*.ts", "src/scene/**/*.ts", "src/sound/**/*.ts"],
-    ignores: ["**/*.spec.ts"],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: [
-                "@angular/*",
-                "rxjs",
-                "rxjs/*",
-                "../canvas",
-                "../canvas/*",
-                "../testing",
-                "../testing/*",
-              ],
-              message:
-                "The host, the scene helpers and the sound player know no framework, and nothing of the canvas built on them.",
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    // The canvas loads Phaser only once it first needs a host, so an app that
-    // loads its scene with import() keeps Phaser out of its first download.
-    files: ["src/canvas/**/*.ts"],
-    ignores: ["**/*.spec.ts"],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: [
-                "phaser",
-                "../host",
-                "../host/*",
-                "../scene",
-                "../scene/*",
-                "../sound",
-                "../sound/*",
-              ],
-              allowTypeImports: true,
-              message:
-                "The canvas imports Phaser's entries by type, or with import() when it first needs a host.",
-            },
-          ],
-        },
-      ],
-    },
+    rules: { "no-restricted-imports": "off" },
   },
 );
