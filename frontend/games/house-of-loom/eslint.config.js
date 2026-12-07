@@ -17,6 +17,9 @@ import { defineConfig } from "eslint/config";
 // src/testing/ off this list is held only to `pureTestingHelpers()` below.
 /** @type {readonly string[]} */
 export const HELD_AS_RULES = [
+  "src/testing/owned_at.ts",
+  "src/testing/look_solver.ts",
+  "src/testing/room_solver.ts",
   "src/testing/solver.ts",
   "src/testing/report_api.ts",
   "src/testing/kept_game.ts",

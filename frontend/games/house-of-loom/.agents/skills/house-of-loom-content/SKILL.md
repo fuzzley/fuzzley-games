@@ -132,8 +132,8 @@ reader in `src/rules/judge/read_wishes.ts`, its grant in `lookGrants()`
 (`src/rules/judge/look_wishes.ts`) or `roomGrants()`
 (`src/rules/judge/room_wishes.ts`), `MINDS` or `ROOM_MINDS`
 (`src/rules/judge/minds.ts`) where a visitor minds seeing it broken, the
-solver's `lookNearness()` or `roomNearness()` (`src/testing/solver.ts`),
-focused `pure` specs, and inside/outside edge lines in
+solver's `lookNearness()` (`src/testing/look_solver.ts`) or `roomNearness()`
+(`src/testing/room_solver.ts`), focused `pure` specs, and inside/outside edge lines in
 `src/rules/visits/golden/judged.json`. Lint asks for its case in each
 `switch`.
 
