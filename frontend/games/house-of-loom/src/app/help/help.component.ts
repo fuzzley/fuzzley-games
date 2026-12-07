@@ -2,8 +2,7 @@ import { Component, input, output } from "@angular/core";
 import { HelpDialogComponent } from "@fz/game-ui/help_dialog";
 import { IconComponent } from "@fz/ui/icon";
 import { STYLE_IDS } from "../../rules/catalog/styles";
-import type { StyleMark } from "../shelves/shelf.component";
-import { styleMarkOf } from "../shelves/shelf_tiles";
+import { type StyleMark, styleMarkOf } from "../shelves/shelf_tiles";
 
 /** Each of the 8 styles as How to play lists it: its mark, as a tile shows it, beside its word. */
 const STYLES: readonly StyleMark[] = STYLE_IDS.map(styleMarkOf);

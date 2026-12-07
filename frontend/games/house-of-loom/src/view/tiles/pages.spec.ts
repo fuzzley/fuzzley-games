@@ -1,5 +1,20 @@
-import { CAKE_THING_IDS } from "../../testing/made_up/cake";
+import type { ThingId } from "../../rules/catalog/wardrobe";
 import { type PageRoom, pageShowing, pagesOf, thingsPerPage } from "./pages";
+
+/** Eleven hats from the wardrobe, enough to spill onto a second phone page. */
+const ELEVEN_HATS: readonly ThingId[] = [
+  "beanie",
+  "earmuffs",
+  "nightcap",
+  "partyHat",
+  "propeller",
+  "crown",
+  "topHat",
+  "beret",
+  "sunHat",
+  "witchHat",
+  "pumpkin",
+];
 
 /** A phone's room: 4 tiles across, 2 rows. */
 const PHONE: PageRoom = { columns: 4, rows: 2 };
@@ -26,31 +41,31 @@ describe("thingsPerPage", () => {
 });
 
 describe("pagesOf", () => {
-  it("lays the made-up cake's 11 things out on 2 pages on a phone, the last left short", () => {
-    const pages = pagesOf(CAKE_THING_IDS, PHONE);
+  it("lays 11 hats out on 2 pages on a phone, the last left short", () => {
+    const pages = pagesOf(ELEVEN_HATS, PHONE);
 
     expect(pages).toStrictEqual([
       {
         rows: [
-          ["candle", "cherry", "flag", "bow"],
-          ["lace", "plate", "tray", "rose"],
+          ["beanie", "earmuffs", "nightcap", "partyHat"],
+          ["propeller", "crown", "topHat", "beret"],
         ],
         first: 0,
       },
-      { rows: [["leaf", "pearl", "heart"]], first: 8 },
+      { rows: [["sunHat", "witchHat", "pumpkin"]], first: 8 },
     ]);
   });
 
   it("lays them out on 1 page at desk size, the last row left short", () => {
-    const pages = pagesOf(CAKE_THING_IDS, DESK);
+    const pages = pagesOf(ELEVEN_HATS, DESK);
 
     expect(pages).toStrictEqual([
       {
         rows: [
-          ["candle", "cherry", "flag"],
-          ["bow", "lace", "plate"],
-          ["tray", "rose", "leaf"],
-          ["pearl", "heart"],
+          ["beanie", "earmuffs", "nightcap"],
+          ["partyHat", "propeller", "crown"],
+          ["topHat", "beret", "sunHat"],
+          ["witchHat", "pumpkin"],
         ],
         first: 0,
       },
@@ -58,7 +73,7 @@ describe("pagesOf", () => {
   });
 
   it("fills a page exactly, with no page after it", () => {
-    const pages = pagesOf(CAKE_THING_IDS.slice(0, 8), PHONE);
+    const pages = pagesOf(ELEVEN_HATS.slice(0, 8), PHONE);
 
     expect(pages).toHaveLength(1);
   });
@@ -70,15 +85,15 @@ describe("pagesOf", () => {
   });
 
   it("refuses a room with no room in it", () => {
-    expect(() => pagesOf(CAKE_THING_IDS, { columns: 0, rows: 0 })).toThrow(
+    expect(() => pagesOf(ELEVEN_HATS, { columns: 0, rows: 0 })).toThrow(
       RangeError,
     );
   });
 });
 
 describe("pageShowing", () => {
-  /** The made-up cake's 11 things on a phone's 2 pages. */
-  const pages = pagesOf(CAKE_THING_IDS, PHONE);
+  /** Eleven hats laid across a phone's 2 pages. */
+  const pages = pagesOf(ELEVEN_HATS, PHONE);
 
   it.each([
     [0, 0],

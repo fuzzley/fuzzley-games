@@ -3,17 +3,21 @@ import type { Wishes } from "../../rules/judge/judged";
 import type { ChipWish } from "./chip_wish";
 import { WishChipsComponent } from "./wish_chips.component";
 
-/** A made-up cake's wishes: a topper, a secret one for lace, and no stand. */
-const CAKE_WISHES: Wishes<ChipWish> = [
-  { words: "A topper" },
-  { words: "Lace", secret: true, hint: "I like things a little fancy." },
-  { words: "No stand" },
+/** A request's wishes: a hat, a secret one for something starry, and no glasses. */
+const REQUEST_WISHES: Wishes<ChipWish> = [
+  { words: "A hat" },
+  {
+    words: "Something starry",
+    secret: true,
+    hint: "I like a bit of sparkle.",
+  },
+  { words: "No glasses" },
 ];
 
-/** Renders the chips of the made-up cake's wishes, each granted or not. */
+/** Renders the chips of a request's wishes, each granted or not. */
 async function renderChips(granted: Wishes<boolean>): Promise<void> {
   await render(WishChipsComponent, {
-    inputs: { wishes: CAKE_WISHES, granted },
+    inputs: { wishes: REQUEST_WISHES, granted },
   });
 }
 
@@ -36,9 +40,9 @@ describe("WishChipsComponent", () => {
     await renderChips([true, true, false]);
 
     expect(chipsRead()).toEqual([
-      "A topper, granted",
-      "Lace, granted",
-      "No stand, not granted",
+      "A hat, granted",
+      "Something starry, granted",
+      "No glasses, not granted",
     ]);
   });
 
@@ -62,7 +66,7 @@ describe("WishChipsComponent", () => {
 
   it("follows the wishes as they are granted", async () => {
     const { rerender } = await render(WishChipsComponent, {
-      inputs: { wishes: CAKE_WISHES, granted: [false, false, false] },
+      inputs: { wishes: REQUEST_WISHES, granted: [false, false, false] },
     });
 
     await rerender({
@@ -70,6 +74,6 @@ describe("WishChipsComponent", () => {
       inputs: { granted: [false, true, false] },
     });
 
-    expect(chipsRead()[1]).toBe("Lace, granted");
+    expect(chipsRead()[1]).toBe("Something starry, granted");
   });
 });

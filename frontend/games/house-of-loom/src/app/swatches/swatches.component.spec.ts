@@ -1,31 +1,31 @@
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
-import type { CakeDye } from "../../testing/made_up/cake";
+import type { DyeId } from "../../rules/catalog/dyes";
 import { type Swatch, SwatchesComponent } from "./swatches.component";
 
-/** The made-up cake's 5 dyes, as its swatches offer them. */
-const CAKE_SWATCHES: readonly Swatch<CakeDye>[] = [
-  { id: "cream", name: "Cream", color: "#f4ead5" },
-  { id: "berry", name: "Berry", color: "#b8336a" },
-  { id: "lemon", name: "Lemon", color: "#f2d64b" },
-  { id: "mint", name: "Mint", color: "#7fd1ae" },
+/** Five of the game's dyes, as their swatches offer them. */
+const FIVE_SWATCHES: readonly Swatch[] = [
+  { id: "blue", name: "Blue", color: "#4a78b8" },
+  { id: "coral", name: "Coral", color: "#d65d52" },
+  { id: "gold", name: "Gold", color: "#e6b83b" },
+  { id: "teal", name: "Teal", color: "#3d998d" },
   { id: "cocoa", name: "Cocoa", color: "#6b4a3a" },
 ];
 
 /** Renders the swatches with a dye in use, in rows, and returns the dyes chosen and a user to drive them. */
 async function renderSwatches(
-  value: CakeDye,
+  value: DyeId,
   rows?: number,
-): Promise<{ chosen: CakeDye[]; user: UserEvent }> {
-  const chosen: CakeDye[] = [];
-  await render(SwatchesComponent<CakeDye>, {
+): Promise<{ chosen: DyeId[]; user: UserEvent }> {
+  const chosen: DyeId[] = [];
+  await render(SwatchesComponent, {
     inputs: {
-      swatches: CAKE_SWATCHES,
+      swatches: FIVE_SWATCHES,
       value,
-      label: "Ribbon color",
+      label: "Hat color",
       ...(rows === undefined ? {} : { rows }),
     },
-    on: { chosen: (dye: CakeDye) => chosen.push(dye) },
+    on: { chosen: (dye: DyeId) => chosen.push(dye) },
   });
   return { chosen, user: userEvent.setup() };
 }
@@ -37,31 +37,31 @@ function swatch(name: string): HTMLElement {
 
 /** Returns the group of swatches. */
 function group(): HTMLElement {
-  return screen.getByRole("radiogroup", { name: "Ribbon color" });
+  return screen.getByRole("radiogroup", { name: "Hat color" });
 }
 
 describe("SwatchesComponent", () => {
   it("offers each dye as a radio named by its name, in order, in a group named by its label", async () => {
-    await renderSwatches("mint");
+    await renderSwatches("teal");
 
     expect(screen.getAllByRole("radio")).toEqual([
-      swatch("Cream"),
-      swatch("Berry"),
-      swatch("Lemon"),
-      swatch("Mint"),
+      swatch("Blue"),
+      swatch("Coral"),
+      swatch("Gold"),
+      swatch("Teal"),
       swatch("Cocoa"),
     ]);
     expect(group()).toBeInTheDocument();
   });
 
   it("fills each swatch with its dye's color", async () => {
-    await renderSwatches("mint");
+    await renderSwatches("teal");
 
-    expect(swatch("Berry").style.getPropertyValue("--dye")).toBe("#b8336a");
+    expect(swatch("Coral").style.getPropertyValue("--dye")).toBe("#d65d52");
   });
 
   it("checks the dye in use, and no other", async () => {
-    await renderSwatches("lemon");
+    await renderSwatches("gold");
 
     expect(
       screen
@@ -71,7 +71,7 @@ describe("SwatchesComponent", () => {
   });
 
   it("emits a swatch's dye as it is clicked", async () => {
-    const { chosen, user } = await renderSwatches("lemon");
+    const { chosen, user } = await renderSwatches("gold");
 
     await user.click(swatch("Cocoa"));
 
@@ -79,23 +79,23 @@ describe("SwatchesComponent", () => {
   });
 
   it("emits the dye in use as its swatch is clicked, for the game to decide", async () => {
-    const { chosen, user } = await renderSwatches("lemon");
+    const { chosen, user } = await renderSwatches("gold");
 
-    await user.click(swatch("Lemon"));
+    await user.click(swatch("Gold"));
 
-    expect(chosen).toEqual(["lemon"]);
+    expect(chosen).toEqual(["gold"]);
   });
 
   it("puts the dye in use alone in the tab order", async () => {
-    const { user } = await renderSwatches("mint");
+    const { user } = await renderSwatches("teal");
 
     await user.tab();
 
-    expect(swatch("Mint")).toHaveFocus();
+    expect(swatch("Teal")).toHaveFocus();
   });
 
   it("moves between the swatches on the arrow keys without choosing", async () => {
-    const { chosen, user } = await renderSwatches("mint");
+    const { chosen, user } = await renderSwatches("teal");
     await user.tab();
 
     await user.keyboard("{ArrowRight}");
@@ -108,13 +108,13 @@ describe("SwatchesComponent", () => {
     { name: "Enter", key: "{Enter}" },
     { name: "Space", key: " " },
   ])("chooses the swatch in focus on $name", async ({ key }) => {
-    const { chosen, user } = await renderSwatches("mint");
+    const { chosen, user } = await renderSwatches("teal");
     await user.tab();
     await user.keyboard("{ArrowLeft}");
 
     await user.keyboard(key);
 
-    expect(chosen).toEqual(["lemon"]);
+    expect(chosen).toEqual(["gold"]);
   });
 
   it.each([
@@ -125,7 +125,7 @@ describe("SwatchesComponent", () => {
   ])(
     "lays the swatches, asked for %s rows, %s across",
     async (rows, across) => {
-      await renderSwatches("mint", rows);
+      await renderSwatches("teal", rows);
 
       expect(group().style.getPropertyValue("--columns")).toBe(across);
     },

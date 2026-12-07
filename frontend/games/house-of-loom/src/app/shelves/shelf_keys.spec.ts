@@ -1,11 +1,8 @@
 import { Component, signal } from "@angular/core";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
-import type {
-  CakeDye,
-  CakeThingId,
-  CakeThingSlot,
-} from "../../testing/made_up/cake";
+import type { DyeId } from "../../rules/catalog/dyes";
+import type { CakeThingId, CakeThingSlot } from "../../testing/made_up/cake";
 import type { PageRoom } from "../../view/tiles/pages";
 import { type Swatch, SwatchesComponent } from "../swatches/swatches.component";
 import {
@@ -52,11 +49,11 @@ const RIBBONS: readonly ShelfTile<CakeThingId>[] = [
   },
 ];
 
-/** Three of the made-up cake's dyes, enough for the swatches' keys to move between. */
-const THREE_SWATCHES: readonly Swatch<CakeDye>[] = [
-  { id: "cream", name: "Cream", color: "#f4ead5" },
-  { id: "berry", name: "Berry", color: "#b8336a" },
-  { id: "mint", name: "Mint", color: "#7fd1ae" },
+/** Three of the game's dyes, enough for the swatches' keys to move between. */
+const THREE_SWATCHES: readonly Swatch[] = [
+  { id: "blue", name: "Blue", color: "#4a78b8" },
+  { id: "coral", name: "Coral", color: "#d65d52" },
+  { id: "teal", name: "Teal", color: "#3d998d" },
 ];
 
 /**
@@ -77,7 +74,7 @@ const THREE_SWATCHES: readonly Swatch<CakeDye>[] = [
       (tapped)="tapped.push($event)"
     >
       <app-swatches
-        value="cream"
+        value="blue"
         label="Lace color"
         [swatches]="swatches"
         (chosen)="chosen.push($event)"
@@ -91,7 +88,7 @@ class KeysHostComponent {
   readonly swatches = THREE_SWATCHES;
   readonly room = signal<PageRoom>({ columns: 2, rows: 2 });
   readonly tapped: (CakeThingId | null)[] = [];
-  readonly chosen: CakeDye[] = [];
+  readonly chosen: DyeId[] = [];
 
   readonly pictureOf = (): undefined => undefined;
 }
@@ -125,7 +122,7 @@ describe("The shelf and its swatches, by the keys", () => {
     expect(stops).toEqual([
       screen.getByRole("tab", { name: "Sides" }),
       screen.getByRole("tab", { name: "Ribbons" }),
-      screen.getByRole("radio", { name: "Cream" }),
+      screen.getByRole("radio", { name: "Blue" }),
       tile("Nothing"),
       screen.getByRole("button", { name: "Previous page" }),
       screen.getByRole("button", { name: "Next page" }),
@@ -200,12 +197,12 @@ describe("The shelf and its swatches, by the keys", () => {
     "leave $name to the swatches, which dye with the one in focus",
     async ({ key }) => {
       const { host, user } = await renderShelf({ columns: 3, rows: 1 });
-      screen.getByRole("radio", { name: "Cream" }).focus();
+      screen.getByRole("radio", { name: "Blue" }).focus();
       await user.keyboard("{ArrowRight}");
 
       await user.keyboard(key);
 
-      expect(host.chosen).toEqual(["berry"]);
+      expect(host.chosen).toEqual(["coral"]);
     },
   );
 });

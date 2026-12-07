@@ -13,6 +13,9 @@ import { Grid, GridCell, GridCellWidget, GridRow } from "@angular/aria/grid";
 import { Tab, TabList, Tabs } from "@angular/aria/tabs";
 import { IconComponent, type IconName } from "@fz/ui/icon";
 import { type PageRoom, pageShowing, pagesOf } from "../../view/tiles/pages";
+import type { StyleMark } from "./shelf_tiles";
+
+export type { StyleMark };
 
 /** Describes a part of a shelf, such as a slot: what one set of tiles offers, by its id and its name. */
 export interface ShelfPart<P extends string> {
@@ -32,12 +35,6 @@ export interface ShelfTab<P extends string> {
   readonly name: string;
   readonly icon: IconName;
   readonly parts: readonly [ShelfPart<P>, ...ShelfPart<P>[]];
-}
-
-/** Describes a style's mark, which a tile shows beside its word, such as `style-sunny` beside "Sunny". */
-export interface StyleMark {
-  readonly icon: IconName;
-  readonly word: string;
 }
 
 /** Describes a thing's tile on the open part's shelf. */

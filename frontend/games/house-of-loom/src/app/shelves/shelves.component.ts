@@ -247,18 +247,16 @@ export class ShelvesComponent {
   });
 
   /** A swatch for each dye, in its color in the stage's palette, or null while the view's parts load. */
-  protected readonly swatches = computed<readonly Swatch<DyeId>[] | null>(
-    () => {
-      const kit = this.views.kit();
-      if (kit === null) return null;
-      const { dyes } = this.palettes.paletteOf(kit)();
-      return DYE_IDS.map((id) => ({
-        id,
-        name: DYE_NAMES[id],
-        color: cssHex(dyes[id].main),
-      }));
-    },
-  );
+  protected readonly swatches = computed<readonly Swatch[] | null>(() => {
+    const kit = this.views.kit();
+    if (kit === null) return null;
+    const { dyes } = this.palettes.paletteOf(kit)();
+    return DYE_IDS.map((id) => ({
+      id,
+      name: DYE_NAMES[id],
+      color: cssHex(dyes[id].main),
+    }));
+  });
 
   /** How far a tile pressed dips, as a share of its size, as the feel the game plays at has it, or null, the shelf's own, while the view's parts load. */
   protected readonly pressDip = computed(() => {

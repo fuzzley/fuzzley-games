@@ -1,10 +1,11 @@
 import { Component, computed, input, output } from "@angular/core";
 import { IconComponent } from "@fz/ui/icon";
 import { RadioGroupDirective } from "@fz/ui/radio_group";
+import type { DyeId } from "../../rules/catalog/dyes";
 
 /** Describes a dye as its swatch offers it: its id, its name and its color. */
-export interface Swatch<D extends string> {
-  readonly id: D;
+export interface Swatch {
+  readonly id: DyeId;
   /** The word a player reads for it, such as "Lint gray", which names its swatch. */
   readonly name: string;
   /** The color its swatch is filled with, as CSS writes one. */
@@ -12,7 +13,7 @@ export interface Swatch<D extends string> {
 }
 
 /** Describes a swatch as it is shown, checked where its dye is in use. */
-interface ShownSwatch<D extends string> extends Swatch<D> {
+interface ShownSwatch extends Swatch {
   readonly checked: boolean;
 }
 
@@ -34,12 +35,12 @@ interface ShownSwatch<D extends string> extends Swatch<D> {
   templateUrl: "./swatches.component.html",
   styleUrl: "./swatches.component.scss",
 })
-export class SwatchesComponent<D extends string> {
+export class SwatchesComponent {
   /** The dyes offered, in the order their swatches stand. */
-  readonly swatches = input.required<readonly Swatch<D>[]>();
+  readonly swatches = input.required<readonly Swatch[]>();
 
   /** The dye in use, whose swatch is checked. */
-  readonly value = input.required<D>();
+  readonly value = input.required<DyeId>();
 
   /** What names the swatches, such as what they dye. */
   readonly label = input.required<string>();
@@ -48,9 +49,9 @@ export class SwatchesComponent<D extends string> {
   readonly rows = input(1);
 
   /** Emits the dye of each swatch pressed, whether or not it is in use. */
-  readonly chosen = output<D>();
+  readonly chosen = output<DyeId>();
 
-  protected readonly shown = computed<readonly ShownSwatch<D>[]>(() =>
+  protected readonly shown = computed<readonly ShownSwatch[]>(() =>
     this.swatches().map((swatch) => ({
       ...swatch,
       checked: swatch.id === this.value(),
