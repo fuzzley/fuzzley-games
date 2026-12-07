@@ -13,8 +13,7 @@ import {
 import { SPOT_RULES, type SpotId } from "../../rules/catalog/spots";
 import type { Tap } from "../../rules/game/act";
 import type { Decor } from "../../rules/house/decor";
-import type { ShelfTile } from "../shelves/shelf.component";
-import { marksOf } from "../shelves/shelf_tiles";
+import { type ShelfTile, marksOf } from "../shelves/shelf_tiles";
 
 /** Describes what a room's shelf's tiles are worked out from: the room as it is decorated, the room things the player owns, and whether a tile shows its styles' marks, as it does while a guest stays. */
 export interface RoomShelfOf {

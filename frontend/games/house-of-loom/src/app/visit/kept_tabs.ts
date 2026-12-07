@@ -7,8 +7,11 @@ import type { Part } from "../../rules/game/game";
 import { keptPart } from "../../rules/look/keeps";
 import type { Kept } from "../../rules/visits/visit";
 import { keptNotice } from "../../view/words/visit_words";
-import type { ShelfPart, ShelfTab } from "../shelves/shelf.component";
-import { SHELF_TABS } from "../shelves/shelf_tabs";
+import {
+  SHELF_TABS,
+  type ShelfPart,
+  type ShelfTab,
+} from "../shelves/shelf_tabs";
 
 /** Returns the dressing room's tabs with each part a request keeps locked, with its notice, or the tabs as they stand where it keeps none. */
 export function keptTabs(keeps: readonly Kept[]): readonly ShelfTab<Part>[] {

@@ -1,63 +1,261 @@
-<app-shelf
-  [class.room-tabs]="decorating()"
-  [tabs]="tabs()"
-  [part]="part()"
-  [tiles]="tiles()"
-  [room]="room()"
-  [pictureOf]="pictureOf"
-  (opened)="open($event)"
-  (tapped)="tap($event)"
-  (turned)="soundPage()"
->
-  <!--
-    What the shelf says over its tiles, as tall whatever the part, so the
-    tiles stand in one place as the tabs change: over a part of its own,
-    the row its tab's parts take on the fur's, the scene's and the walls'
-    shelves; then the part's line, or the swatches that dye what the shelf
-    has on.
-  -->
-  @let said = words();
-  <div #over class="over">
-    @if (said.title; as title) {
-      <div class="title">
-        <p class="title-words">
-          <strong>{{ title.name }}</strong>
-          @if (title.styles) {
-            &ngsp;<span class="styles">{{ title.styles }}</span>
-          }
-        </p>
-        @if (said.shake) {
+<!--
+  The tabs, one stop: Angular Aria's tab list moves the focus between them
+  with the arrow keys, Home and End, and opens the one in focus. Each is
+  named by its word, and as locked where the game keeps all of it, in one
+  phrase; its icons are hidden.
+-->
+<div ngTabs>
+  <div
+    #tabList
+    ngTabList
+    class="tabs"
+    [selectedTab]="openTab()?.key"
+    (selectedTabChange)="chooseTab($event)"
+  >
+    @for (tab of shownTabs(); track tab.key) {
+      <button
+        ngTab
+        type="button"
+        class="tab"
+        [id]="tab.id"
+        [value]="tab.key"
+        [attr.aria-label]="tab.label"
+      >
+        <fz-icon [name]="tab.icon" />
+        <span class="word">{{ tab.name }}</span>
+        @if (tab.locked) {
+          <fz-icon class="lock" name="lock" />
+        }
+      </button>
+    }
+  </div>
+</div>
+
+<!--
+  The open tab's panel, and the open part's within it where the tab has
+  several, written here rather than as Angular Aria's, whose panel takes a
+  stop of its own in the tab order.
+-->
+<div class="panel" role="tabpanel" [attr.aria-labelledby]="openTab()?.id">
+  @if (showsParts()) {
+    <div ngTabs>
+      <div
+        #partList
+        ngTabList
+        class="parts"
+        [attr.aria-labelledby]="openTab()?.id"
+        [selectedTab]="part()"
+        (selectedTabChange)="choosePart($event)"
+      >
+        @for (each of partTabs(); track each.id) {
           <button
-            #shakeButton
+            ngTab
             type="button"
-            class="fz-button fz-button-secondary shake"
-            (click)="shakeOff(shakeButton)"
+            class="part"
+            [id]="each.tabId"
+            [value]="each.id"
+            [attr.aria-label]="each.label"
           >
-            <fz-icon name="shake-off" />
-            Shake off
+            <span>{{ each.name }}</span>
+            @if (each.locked) {
+              <fz-icon class="lock" name="lock" />
+            }
           </button>
         }
       </div>
-    }
-    <div class="under">
-      @if (said.line; as line) {
-        <p class="line">{{ line }}</p>
+    </div>
+  }
+
+  <div
+    class="part-panel"
+    [attr.role]="partPanel().role"
+    [attr.aria-labelledby]="partPanel().labelledBy"
+  >
+    <!--
+      What the shelf says over its tiles, as tall whatever the part, so the
+      tiles stand in one place as the tabs change: over a part of its own,
+      the row its tab's parts take on the fur's, the scene's and the walls'
+      shelves; then the part's line, or the swatches that dye what the shelf
+      has on.
+    -->
+    @let said = words();
+    <div #over class="over">
+      @if (said.title; as title) {
+        <div class="title">
+          <p class="title-words">
+            <strong>{{ title.name }}</strong>
+            @if (title.styles) {
+              &ngsp;<span class="styles">{{ title.styles }}</span>
+            }
+          </p>
+          @if (said.shake) {
+            <button
+              #shakeButton
+              type="button"
+              class="fz-button fz-button-secondary shake"
+              (click)="shakeOff(shakeButton)"
+            >
+              <fz-icon name="shake-off" />
+              Shake off
+            </button>
+          }
+        </div>
       }
-      <!-- The dye in use named beside the swatches, as a tooltip never shows on a touch screen. -->
-      @if (said.dye; as dye) {
-        <div class="dyeing">
-          <p class="dye-name">{{ dye.name }}</p>
-          @if (swatches(); as swatches) {
-            <app-swatches
-              [swatches]="swatches"
-              [value]="dye.id"
-              [label]="dye.label"
-              [rows]="2"
-              (chosen)="dyeWith($event)"
-            />
+      <div class="under">
+        @if (said.line; as line) {
+          <p class="line">{{ line }}</p>
+        }
+        <!-- The dye in use named beside the swatches, as a tooltip never shows on a touch screen. -->
+        @if (said.dye; as dye) {
+          <div class="dyeing">
+            <p class="dye-name">{{ dye.name }}</p>
+            @if (swatches(); as swatches) {
+              <app-swatches
+                [swatches]="swatches"
+                [value]="dye.id"
+                [label]="dye.label"
+                [rows]="2"
+                (chosen)="dyeWith($event)"
+              />
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!--
+      The page's tiles, one stop: Angular Aria's grid moves the focus among
+      them with the arrow keys, Home and End, from the end of a row to the
+      start of the next. Each tile is a button in its cell, named by its
+      words in one phrase, its thing's name first, as a voice command
+      reads it; its picture is decoration. Worn, it is pressed, and its
+      ring and check are drawn from that; locked, it is dimmed, and its
+      name says why; on a part the game keeps, it is dimmed, and its tab
+      says why.
+    -->
+    <div
+      ngGrid
+      class="tiles"
+      colWrap="continuous"
+      rowWrap="nowrap"
+      [attr.aria-label]="partName()"
+      [style.--columns]="room().columns"
+    >
+      @for (row of shownRows(); track $index) {
+        <div ngGridRow class="row">
+          @for (tile of row; track tile.key) {
+            <div ngGridCell class="cell">
+              <!--
+                The kind in a @let of its own, which narrows the tile in
+                each case, where switching over tile.kind would leave the
+                tile never at the @default, whose kind can't be read.
+              -->
+              @let kind = tile.kind;
+              @switch (kind) {
+                @case ("nothing") {
+                  <button
+                    #tileButton
+                    ngGridCellWidget
+                    type="button"
+                    class="tile"
+                    [attr.data-shake]="tile.answer?.shake"
+                    [attr.aria-pressed]="tile.worn"
+                    [attr.aria-disabled]="tile.refused || null"
+                    (click)="tapTile(tile, tileButton)"
+                  >
+                    <fz-icon class="cross" name="close" />
+                    <span class="name">Nothing</span>
+                    @if (tile.answer; as answer) {
+                      <span class="refusal-words" aria-hidden="true">{{
+                        answer.words
+                      }}</span>
+                    }
+                    <span class="check"><fz-icon name="tick" /></span>
+                  </button>
+                }
+                @case ("thing") {
+                  <button
+                    #tileButton
+                    ngGridCellWidget
+                    type="button"
+                    class="tile"
+                    [attr.data-shake]="tile.answer?.shake"
+                    [attr.aria-label]="tile.label"
+                    [attr.aria-pressed]="tile.worn"
+                    [attr.aria-disabled]="tile.refused || null"
+                    (pointerdown)="beginDrag($event, tile, tileButton)"
+                    (click)="tapTile(tile, tileButton)"
+                  >
+                    @if (tile.picture; as picture) {
+                      <img class="picture" alt="" [src]="picture" />
+                    }
+                    <span class="name">{{ tile.name }}</span>
+                    @if (tile.marks.length > 0) {
+                      &ngsp;<span class="marks">
+                        @for (mark of tile.marks; track mark.word) {
+                          @if (!$first) {
+                            &ngsp;
+                          }
+                          <span class="mark"
+                            ><fz-icon [name]="mark.icon" />{{ mark.word }}</span
+                          >
+                        }
+                      </span>
+                    }
+                    @if (tile.locked) {
+                      <fz-icon class="gift" name="gift" />
+                    }
+                    @if (tile.answer; as answer) {
+                      <span class="refusal-words" aria-hidden="true">{{
+                        answer.words
+                      }}</span>
+                    }
+                    <span class="check"><fz-icon name="tick" /></span>
+                  </button>
+                }
+                @default never;
+              }
+            </div>
           }
         </div>
       }
     </div>
+
+    @if (pager(); as pages) {
+      <!--
+        The arrows turn the pages from the keyboard. The dots take a click
+        alone, out of the tab order, which they would fill a stop a page.
+      -->
+      <div class="pager">
+        <button
+          type="button"
+          class="arrow back"
+          title="Previous page"
+          [attr.aria-disabled]="pages.backDimmed || null"
+          (click)="turn(-1)"
+        >
+          <fz-icon name="chevron" />
+        </button>
+        @for (dot of pages.dots; track dot.index) {
+          <button
+            type="button"
+            class="dot"
+            tabindex="-1"
+            [attr.aria-label]="dot.name"
+            [attr.aria-current]="dot.current"
+            (click)="show(dot.index)"
+          ></button>
+        }
+        <button
+          type="button"
+          class="arrow on"
+          title="Next page"
+          [attr.aria-disabled]="pages.onDimmed || null"
+          (click)="turn(1)"
+        >
+          <fz-icon name="chevron" />
+        </button>
+      </div>
+    }
   </div>
-</app-shelf>
+</div>

@@ -3,7 +3,7 @@ import {
   type RoomThingId,
 } from "../../rules/catalog/room_things";
 import { decorOf } from "../../testing/rooms";
-import type { ShelfTile, ThingTile } from "../shelves/shelf.component";
+import type { ShelfTile, ThingTile } from "../shelves/shelf_tiles";
 import { roomTileTap, roomTilesOf } from "./room_tiles";
 
 /** A room with a braided rug, its corner bare. */

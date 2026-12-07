@@ -1,5 +1,6 @@
 import { PARTS } from "../../rules/game/game";
-import { SHELF_TABS } from "./shelf_tabs";
+import { keptTabs } from "../visit/kept_tabs";
+import { SHELF_TABS, isTabLocked } from "./shelf_tabs";
 
 describe("SHELF_TABS", () => {
   it("stands the design's 7 tabs in its order", () => {
@@ -29,5 +30,20 @@ describe("SHELF_TABS", () => {
       ["Cut", "Color", "Pattern", "Static"],
       ["Seat", "Backdrop"],
     ]);
+  });
+});
+
+describe("isTabLocked", () => {
+  it("locks a tab only when every part under it is kept", () => {
+    const lockedNames = (keeps: Parameters<typeof keptTabs>[0]): string[] =>
+      keptTabs(keeps)
+        .filter(isTabLocked)
+        .map(({ name }) => name);
+
+    expect(lockedNames([])).toEqual([]);
+    expect(lockedNames(["hat"])).toEqual(["Hats"]);
+    expect(lockedNames(["fur"])).toEqual(["Fur"]);
+    // Scene holds Seat (kept) and Backdrop (open), so the Scene tab stays unlocked.
+    expect(lockedNames(["seat"])).toEqual([]);
   });
 });

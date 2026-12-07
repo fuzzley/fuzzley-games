@@ -1,117 +1,47 @@
-import { Component, signal } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
+import { resize, watchResizes } from "@fz/phaser/testing";
+import { paintRoles } from "@fz/style/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
-import type { DyeId } from "../../rules/catalog/dyes";
-import type { CakeThingId, CakeThingSlot } from "../../testing/made_up/cake";
-import type { PageRoom } from "../../view/tiles/pages";
-import { type Swatch, SwatchesComponent } from "../swatches/swatches.component";
-import {
-  ShelfComponent,
-  type ShelfTab,
-  type ShelfTile,
-} from "./shelf.component";
+import type { Game } from "../../rules/game/game";
+import { lookOf } from "../../testing/looks";
+import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
+import { STAGE_ROLES } from "../../view/colors/palette";
+import { GameService } from "../play/game.service";
+import { ViewKitService } from "../play/view_kit.service";
+import { ShelvesComponent } from "./shelves.component";
 
-/**
- * The made-up cake's shelf without its stand, which the shelf's own spec
- * has and the keys need no more of: its topper, and its ribbon and
- * decorations under Sides.
- */
-const TABS_WITHOUT_STAND: readonly ShelfTab<CakeThingSlot>[] = [
-  { name: "Top", icon: "hat", parts: [{ id: "topper", name: "Toppers" }] },
-  {
-    name: "Sides",
-    icon: "clinger",
-    parts: [
-      { id: "ribbon", name: "Ribbons" },
-      { id: "decorations", name: "Decorations" },
-    ],
-  },
-];
-
-/** The ribbons' shelf of the made-up cake wearing its lace: Nothing, then each ribbon. */
-const RIBBONS: readonly ShelfTile<CakeThingId>[] = [
-  { kind: "nothing", worn: false },
-  {
-    kind: "thing",
-    id: "bow",
-    name: "Bow",
-    worn: false,
-    locked: false,
-    marks: [],
-  },
-  {
-    kind: "thing",
-    id: "lace",
-    name: "Lace",
-    worn: true,
-    locked: false,
-    marks: [],
-  },
-];
-
-/** Three of the game's dyes, enough for the swatches' keys to move between. */
-const THREE_SWATCHES: readonly Swatch[] = [
-  { id: "blue", name: "Blue", color: "#4a78b8" },
-  { id: "coral", name: "Coral", color: "#d65d52" },
-  { id: "teal", name: "Teal", color: "#3d998d" },
-];
-
-/**
- * Hosts the shelf as a game does, open on the ribbons with the swatches
- * over the tiles, in a room it is given; it keeps a list of the things
- * tapped and the dyes chosen.
- */
-@Component({
-  selector: "app-test-keys-host",
-  imports: [ShelfComponent, SwatchesComponent],
-  template: `
-    <app-shelf
-      part="ribbon"
-      [tabs]="tabs"
-      [tiles]="ribbons"
-      [room]="room()"
-      [pictureOf]="pictureOf"
-      (tapped)="tapped.push($event)"
-    >
-      <app-swatches
-        value="blue"
-        label="Lace color"
-        [swatches]="swatches"
-        (chosen)="chosen.push($event)"
-      />
-    </app-shelf>
-  `,
-})
-class KeysHostComponent {
-  readonly tabs = TABS_WITHOUT_STAND;
-  readonly ribbons = RIBBONS;
-  readonly swatches = THREE_SWATCHES;
-  readonly room = signal<PageRoom>({ columns: 2, rows: 2 });
-  readonly tapped: (CakeThingId | null)[] = [];
-  readonly chosen: DyeId[] = [];
-
-  readonly pictureOf = (): undefined => undefined;
-}
-
-/** Renders the shelf with its swatches, in a room, and returns its host and a user to drive it. */
-async function renderShelf(
-  room: PageRoom,
-): Promise<{ host: KeysHostComponent; user: UserEvent }> {
-  const { fixture } = await render(KeysHostComponent);
-  const host = fixture.componentInstance;
-  host.room.set(room);
+/** Renders the shelves laid out at a size, the view's parts arrived so the swatches show, with any game given, and returns the game and a user to drive the keys. */
+async function renderShelves(
+  size: readonly [width: number, height: number],
+  game: Partial<Game> = {},
+): Promise<{ game: GameService; user: UserEvent }> {
+  paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
+  const { fixture } = await render(ShelvesComponent);
+  const host = fixture.nativeElement as HTMLElement;
+  resize(host, ...size);
+  const service = TestBed.inject(GameService);
+  service.takeUp({ ...service.game(), ...game });
+  await TestBed.inject(ViewKitService).arrived;
   await fixture.whenStable();
-  return { host, user: userEvent.setup() };
+  return { game: service, user: userEvent.setup() };
 }
 
 /** Returns the tile its words name. */
-function tile(name: string): HTMLElement {
+function tile(name: string | RegExp): HTMLElement {
   return within(screen.getByRole("grid")).getByRole("button", { name });
 }
 
-describe("The shelf and its swatches, by the keys", () => {
+describe("The shelves and their swatches, by the keys", () => {
+  watchResizes();
+
   it("take Tab from the tabs to the parts, the swatches, the tiles and the arrows, a stop each", async () => {
-    const { user } = await renderShelf({ columns: 1, rows: 2 });
+    // Pattern sits under Fur (4 parts), wears spots with Gold swatches, and
+    // spills its 6 tiles onto 2 pages in a 4-by-1 room so the arrows show.
+    const { user } = await renderShelves([366, 160], {
+      look: lookOf({ pattern: "spots", second: "gold" }),
+      place: { kind: "dressingRoom", part: "pattern" },
+    });
     const stops: (Element | null)[] = [];
 
     for (let stop = 0; stop < 6; stop++) {
@@ -120,55 +50,56 @@ describe("The shelf and its swatches, by the keys", () => {
     }
 
     expect(stops).toEqual([
-      screen.getByRole("tab", { name: "Sides" }),
-      screen.getByRole("tab", { name: "Ribbons" }),
-      screen.getByRole("radio", { name: "Blue" }),
-      tile("Nothing"),
+      screen.getByRole("tab", { name: "Fur" }),
+      screen.getByRole("tab", { name: "Pattern" }),
+      screen.getByRole("radio", { name: "Gold" }),
+      tile("Plain"),
       screen.getByRole("button", { name: "Previous page" }),
       screen.getByRole("button", { name: "Next page" }),
     ]);
   });
 
-  // Two to a row: Nothing and Bow, then Lace.
+  // Four to a row on hats: Nothing, Beanie, Earmuffs, Nightcap;
+  // then Party hat, Propeller cap, Crown, Top hat.
   it.each([
     {
       does: "to its row's start on Home",
       key: "{Home}",
-      from: "Bow",
+      from: "Earmuffs",
       to: "Nothing",
     },
     {
       does: "to its row's end on End",
       key: "{End}",
       from: "Nothing",
-      to: "Bow",
+      to: /^Nightcap/,
     },
     {
       does: "back on the left arrow",
       key: "{ArrowLeft}",
-      from: "Bow",
+      from: "Beanie",
       to: "Nothing",
     },
     {
       does: "forward on the right arrow",
       key: "{ArrowRight}",
       from: "Nothing",
-      to: "Bow",
+      to: "Beanie",
     },
     {
       does: "up a row on the up arrow",
       key: "{ArrowUp}",
-      from: "Lace",
+      from: "Party hat",
       to: "Nothing",
     },
     {
       does: "down a row on the down arrow",
       key: "{ArrowDown}",
       from: "Nothing",
-      to: "Lace",
+      to: "Party hat",
     },
   ])("move the focus from a tile $does", async ({ key, from, to }) => {
-    const { user } = await renderShelf({ columns: 2, rows: 2 });
+    const { user } = await renderShelves([366, 240]);
     tile(from).focus();
 
     await user.keyboard(key);
@@ -180,29 +111,32 @@ describe("The shelf and its swatches, by the keys", () => {
     { name: "Enter", key: "{Enter}" },
     { name: "Space", key: " " },
   ])("wear the tile in focus on $name", async ({ key }) => {
-    const { host, user } = await renderShelf({ columns: 3, rows: 1 });
-    tile("Bow").focus();
+    const { game, user } = await renderShelves([366, 240]);
+    tile("Crown").focus();
 
     await user.keyboard(key);
 
-    expect(host.tapped).toEqual(["bow"]);
+    expect(game.game().look.hat).toEqual({ id: "crown" });
   });
 
-  // The swatches' own spec holds their keys; this holds that the shelf
-  // they sit in leaves those keys to them.
+  // The swatches' own spec holds their keys; this holds that the shelves
+  // they sit in leave those keys to them.
   it.each([
     { name: "Enter", key: "{Enter}" },
     { name: "Space", key: " " },
   ])(
     "leave $name to the swatches, which dye with the one in focus",
     async ({ key }) => {
-      const { host, user } = await renderShelf({ columns: 3, rows: 1 });
+      const { game, user } = await renderShelves([366, 240], {
+        look: lookOf({ hat: { id: "crown", dye: "blue" } }),
+        place: { kind: "dressingRoom", part: "hat" },
+      });
       screen.getByRole("radio", { name: "Blue" }).focus();
       await user.keyboard("{ArrowRight}");
 
       await user.keyboard(key);
 
-      expect(host.chosen).toEqual(["coral"]);
+      expect(game.game().look.hat).toEqual({ id: "crown", dye: "coral" });
     },
   );
 });

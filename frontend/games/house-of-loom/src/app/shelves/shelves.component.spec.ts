@@ -15,6 +15,7 @@ import { STAGE_ROLES } from "../../view/colors/palette";
 import { DebugService } from "../debug/debug.service";
 import { LIFT_CSS_PX, TileDragService } from "../drag/tile_drag.service";
 import { HouseArtService } from "../pictures/house_art.service";
+import { TilePicturesService } from "../pictures/tile_pictures.service";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../play/settings.service";
 import { ViewKitService } from "../play/view_kit.service";
@@ -76,14 +77,50 @@ function wearing(
   return { look, ...open({ kind: "dressingRoom", part }) };
 }
 
+/** Returns the shelf's top-level tabs. */
+function shelfTabs(): HTMLElement[] {
+  return within(screen.getAllByRole("tablist")[0]!).getAllByRole("tab");
+}
+
+/** Returns the tab a word names, a shelf's tab or a part's. */
+function tab(name: string): HTMLElement {
+  return screen.getByRole("tab", { name });
+}
+
+/** Returns the grid of the page's tiles. */
+function grid(): HTMLElement {
+  return screen.getByRole("grid");
+}
+
 /** Returns the open part's tiles. */
 function tiles(): HTMLElement[] {
-  return within(screen.getByRole("grid")).getAllByRole("button");
+  return within(grid()).getAllByRole("button");
 }
 
 /** Returns a tile by its thing's name. */
 function tile(name: string | RegExp): HTMLElement {
-  return within(screen.getByRole("grid")).getByRole("button", { name });
+  return within(grid()).getByRole("button", { name });
+}
+
+/** Returns the words the tiles of the page shown show, row by row. */
+function tileWords(): string[][] {
+  return within(grid())
+    .getAllByRole("row")
+    .map((row) =>
+      within(row)
+        .getAllByRole("button")
+        .map((each) => each.textContent.trim()),
+    );
+}
+
+/** Returns what each page dot is named, and whether it is the page shown. */
+function dots(): [string, string | null][] {
+  return screen
+    .getAllByRole("button", { name: /^Page / })
+    .map((dot) => [
+      dot.getAttribute("aria-label") ?? "",
+      dot.getAttribute("aria-current"),
+    ]);
 }
 
 /** Lets the shelves' tiles show their pictures, once the view's parts arrive. */
@@ -137,7 +174,7 @@ describe("ShelvesComponent", () => {
   it("leaves the dressing room's tabs' words their own size", async () => {
     const { host } = await renderShelves();
 
-    expect(host.querySelector("app-shelf")).not.toHaveClass("room-tabs");
+    expect(host).not.toHaveClass("room-tabs");
   });
 
   it("opens a tab's first part as it is chosen", async () => {
@@ -156,6 +193,447 @@ describe("ShelvesComponent", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Color" }));
 
     expect(game.game().place).toEqual({ kind: "dressingRoom", part: "dye" });
+  });
+
+  describe("its tabs and parts", () => {
+    it("selects the tab whose part is open, and no other", async () => {
+      await renderShelves(open({ kind: "dressingRoom", part: "pattern" }));
+
+      expect(
+        shelfTabs().map((each) => each.getAttribute("aria-selected")),
+      ).toEqual(["true", "false", "false", "false", "false", "false", "false"]);
+    });
+
+    it("names the panel by the open tab, and shows what the shelf says over its tiles in it", async () => {
+      await renderShelves();
+
+      expect(screen.getByRole("tabpanel", { name: "Hats" })).toHaveTextContent(
+        "Nothing on",
+      );
+    });
+
+    it("opens nothing as the open tab is clicked, keeping its open part", async () => {
+      const { game } = await renderShelves(
+        open({ kind: "dressingRoom", part: "pattern" }),
+      );
+      const played = vi.spyOn(game, "play");
+
+      await userEvent.click(tab("Fur"));
+
+      expect(played).not.toHaveBeenCalled();
+      expect(game.game().place).toEqual({
+        kind: "dressingRoom",
+        part: "pattern",
+      });
+    });
+
+    it("keeps the open tab selected where the game doesn't open the part a tab asks for", async () => {
+      const { game } = await renderShelves({ place: { kind: "frontDoor" } });
+      const played = vi.spyOn(game, "play");
+
+      await userEvent.click(tab("Glasses"));
+
+      expect(played).toHaveBeenCalledWith({ kind: "shelf", part: "glasses" });
+      expect(tab("Hats")).toHaveAttribute("aria-selected", "true");
+      expect(tab("Glasses")).toHaveAttribute("aria-selected", "false");
+      expect(
+        screen.getByRole("tabpanel", { name: "Hats" }),
+      ).toBeInTheDocument();
+    });
+
+    it("puts the open tab alone in the tab order", async () => {
+      await renderShelves();
+
+      expect(shelfTabs().map((each) => each.getAttribute("tabindex"))).toEqual([
+        "-1",
+        "-1",
+        "0",
+        "-1",
+        "-1",
+        "-1",
+        "-1",
+      ]);
+    });
+
+    it("moves to the next tab on the right arrow, and opens it", async () => {
+      const { game } = await renderShelves();
+      const user = userEvent.setup();
+      await user.tab();
+
+      await user.keyboard("{ArrowRight}");
+
+      expect(tab("Glasses")).toHaveFocus();
+      expect(game.game().place).toEqual({
+        kind: "dressingRoom",
+        part: "glasses",
+      });
+    });
+
+    it("selects the tab of a part the game opens", async () => {
+      const { game, settle } = await renderShelves();
+
+      game.play({ kind: "shelf", part: "neck" });
+      await settle();
+
+      expect(tab("Neck")).toHaveAttribute("aria-selected", "true");
+      expect(
+        screen.getByRole("tabpanel", { name: "Neck" }),
+      ).toBeInTheDocument();
+    });
+
+    it("shows the open tab's parts as tabs of their own, named by the tab, the open one selected", async () => {
+      await renderShelves(open({ kind: "dressingRoom", part: "pattern" }));
+
+      const parts = screen.getByRole("tablist", { name: "Fur" });
+
+      expect(
+        within(parts)
+          .getAllByRole("tab")
+          .map((each) => [each.textContent.trim(), each.ariaSelected]),
+      ).toEqual([
+        ["Cut", "false"],
+        ["Color", "false"],
+        ["Pattern", "true"],
+        ["Static", "false"],
+      ]);
+    });
+
+    it("shows no parts where the open tab has 1", async () => {
+      await renderShelves();
+
+      expect(screen.getAllByRole("tablist")).toHaveLength(1);
+    });
+
+    it("names the open part's panel by its tab", async () => {
+      await renderShelves(open({ kind: "dressingRoom", part: "cut" }));
+
+      expect(screen.getByRole("tabpanel", { name: "Cut" })).toHaveTextContent(
+        "Round",
+      );
+    });
+
+    it("opens nothing as the open part is clicked", async () => {
+      const { game } = await renderShelves(
+        open({ kind: "dressingRoom", part: "cut" }),
+      );
+      const played = vi.spyOn(game, "play");
+
+      await userEvent.click(tab("Cut"));
+
+      expect(played).not.toHaveBeenCalled();
+    });
+
+    it("keeps the open part selected where the game doesn't open the one asked for", async () => {
+      const { game } = await renderShelves({
+        place: {
+          kind: "houseCard",
+          over: { kind: "dressingRoom", part: "cut" },
+        },
+      });
+      const played = vi.spyOn(game, "play");
+
+      await userEvent.click(tab("Color"));
+
+      expect(played).toHaveBeenCalledWith({ kind: "shelf", part: "dye" });
+      expect(tab("Cut")).toHaveAttribute("aria-selected", "true");
+      expect(tab("Color")).toHaveAttribute("aria-selected", "false");
+    });
+  });
+
+  describe("its tiles and states", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("shows the open part's tiles in a grid named by the part", async () => {
+      await renderShelves(open({ kind: "dressingRoom", part: "charge" }));
+
+      expect(
+        within(screen.getByRole("grid", { name: "Static" })).getAllByRole(
+          "button",
+        ),
+      ).toEqual([tile("Sleek"), tile("Soft"), tile("Fluffy"), tile("Frizzy")]);
+    });
+
+    it("lays a page's tiles out in rows of the room's columns, the last left short", async () => {
+      const { host, settle } = await renderShelves(
+        open({ kind: "dressingRoom", part: "charge" }),
+      );
+      resize(host, 308, 680);
+      await settle();
+
+      expect(tileWords()).toEqual([["Sleek", "Soft", "Fluffy"], ["Frizzy"]]);
+    });
+
+    it("puts one tile alone in the tab order", async () => {
+      await renderShelves(open({ kind: "dressingRoom", part: "charge" }));
+
+      expect(tiles().map((each) => each.getAttribute("tabindex"))).toEqual([
+        "0",
+        "-1",
+        "-1",
+        "-1",
+      ]);
+    });
+
+    it("moves along a row and on to the next on the right arrow", async () => {
+      const { host, settle } = await renderShelves(
+        open({ kind: "dressingRoom", part: "charge" }),
+      );
+      resize(host, 308, 680);
+      await settle();
+      tile("Sleek").focus();
+
+      await userEvent.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}");
+
+      expect(tile("Frizzy")).toHaveFocus();
+    });
+
+    it("shows no picture on a tile whose picture isn't made yet", async () => {
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: LOAD_VIEW_KIT, useValue: () => new Promise(() => null) },
+        ],
+      });
+      await renderShelves();
+
+      expect(
+        within(tile("Crown")).queryByRole("presentation"),
+      ).not.toBeInTheDocument();
+    });
+
+    it("asks for the pictures of the page shown, and no other's", async () => {
+      const { game, settle } = await renderShelves(
+        open({ kind: "dressingRoom", part: "charge" }),
+      );
+      await TestBed.inject(ViewKitService).arrived;
+      await settle();
+      const asked = vi.spyOn(TestBed.inject(TilePicturesService), "pictureOf");
+
+      game.play({ kind: "shelf", part: "hat" });
+      await settle();
+
+      expect(asked.mock.calls.map(([id]) => id)).toEqual([
+        "beanie",
+        "earmuffs",
+        "nightcap",
+        "partyHat",
+        "propeller",
+        "crown",
+        "topHat",
+      ]);
+    });
+
+    it("presses Nothing while a bare slot holds nothing, and leaves it undimmed", async () => {
+      await renderShelves();
+
+      expect(tiles()[0]).toHaveAccessibleName("Nothing");
+      expect(tiles()[0]).toHaveAttribute("aria-pressed", "true");
+      expect(tiles()[0]).not.toHaveAttribute("aria-disabled");
+      expect(
+        tiles()
+          .slice(1)
+          .every((each) => each.getAttribute("aria-pressed") === "false"),
+      ).toBe(true);
+    });
+
+    it("leaves a tile the player owns undimmed, and shows no refusal as it is clicked", async () => {
+      await renderShelves();
+
+      expect(tile("Crown")).not.toHaveAttribute("aria-disabled");
+      await userEvent.click(tile("Crown"));
+
+      expect(screen.queryByText("A gift to come")).not.toBeInTheDocument();
+    });
+
+    it("dims a locked tile and shows A gift to come as it is clicked", async () => {
+      await renderShelves();
+
+      expect(tile(/^Nightcap/)).toHaveAttribute("aria-disabled", "true");
+      await userEvent.click(tile(/^Nightcap/));
+
+      expect(
+        within(tile(/^Nightcap/)).getByText("A gift to come"),
+      ).toBeVisible();
+    });
+
+    it("shakes a locked tile afresh at each click", async () => {
+      await renderShelves();
+      await userEvent.click(tile(/^Nightcap/));
+      const first = tile(/^Nightcap/).getAttribute("data-shake");
+
+      await userEvent.click(tile(/^Nightcap/));
+
+      expect(tile(/^Nightcap/)).toHaveAttribute("data-shake");
+      expect(tile(/^Nightcap/).getAttribute("data-shake")).not.toBe(first);
+    });
+
+    it("keeps A gift to come up to 2 seconds and takes it away after", async () => {
+      await renderShelves();
+      vi.useFakeTimers();
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      await user.click(tile(/^Nightcap/));
+
+      await vi.advanceTimersByTimeAsync(1999);
+      TestBed.tick();
+      expect(screen.getByText("A gift to come")).toBeInTheDocument();
+
+      await vi.advanceTimersByTimeAsync(1);
+      TestBed.tick();
+      expect(screen.queryByText("A gift to come")).not.toBeInTheDocument();
+    });
+
+    it("keeps A gift to come 2 seconds from the last of two clicks", async () => {
+      await renderShelves();
+      vi.useFakeTimers();
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      await user.click(tile(/^Nightcap/));
+      await vi.advanceTimersByTimeAsync(1500);
+
+      await user.click(tile(/^Nightcap/));
+      await vi.advanceTimersByTimeAsync(1500);
+      TestBed.tick();
+
+      expect(screen.getByText("A gift to come")).toBeInTheDocument();
+    });
+
+    it("takes A gift to come away as another part opens", async () => {
+      await renderShelves();
+      await userEvent.click(tile(/^Nightcap/));
+
+      await userEvent.click(tab("Glasses"));
+      await userEvent.click(tab("Hats"));
+
+      expect(screen.queryByText("A gift to come")).not.toBeInTheDocument();
+    });
+
+    it("takes A gift to come away as a page turns", async () => {
+      await renderShelves();
+      await userEvent.click(tile(/^Nightcap/));
+
+      await userEvent.click(screen.getByRole("button", { name: "Next page" }));
+      await userEvent.click(
+        screen.getByRole("button", { name: "Previous page" }),
+      );
+
+      expect(screen.queryByText("A gift to come")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("its pages", () => {
+    it("shows no arrows or dots where the part fits on a page", async () => {
+      await renderShelves(open({ kind: "dressingRoom", part: "charge" }));
+
+      expect(
+        screen.queryByRole("button", { name: "Next page" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("shows a dot for each page, named by it and the pages, out of the tab order, the page shown current", async () => {
+      await renderShelves();
+
+      expect(dots()).toEqual([
+        ["Page 1 of 3", "page"],
+        ["Page 2 of 3", null],
+        ["Page 3 of 3", null],
+      ]);
+      expect(
+        screen
+          .getAllByRole("button", { name: /^Page / })
+          .map((dot) => dot.tabIndex),
+      ).toEqual([-1, -1, -1]);
+    });
+
+    it("turns to the next page and back with Next page and Previous page", async () => {
+      await renderShelves();
+
+      await userEvent.click(screen.getByRole("button", { name: "Next page" }));
+
+      expect(tile(/^Beret/)).toBeInTheDocument();
+      expect(dots()[1]).toEqual(["Page 2 of 3", "page"]);
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "Previous page" }),
+      );
+
+      expect(tile("Nothing")).toBeInTheDocument();
+      expect(dots()[0]).toEqual(["Page 1 of 3", "page"]);
+    });
+
+    it("dims Previous page on the first page, which neither leaves it nor sounds", async () => {
+      const { game } = await renderShelves();
+      await TestBed.inject(ViewKitService).arrived;
+      const back = screen.getByRole("button", { name: "Previous page" });
+
+      await userEvent.click(back);
+
+      expect(back).toHaveAttribute("aria-disabled", "true");
+      expect(
+        screen.getByRole("button", { name: "Next page" }),
+      ).not.toHaveAttribute("aria-disabled");
+      expect(tile("Nothing")).toBeInTheDocument();
+      expect(game.aside()).toBeNull();
+    });
+
+    it("dims Next page on the last page, which neither leaves it nor sounds", async () => {
+      const { game } = await renderShelves();
+      await TestBed.inject(ViewKitService).arrived;
+      const on = screen.getByRole("button", { name: "Next page" });
+      await userEvent.click(
+        screen.getByRole("button", { name: "Page 3 of 3" }),
+      );
+      const played = vi.spyOn(game, "soundPress");
+
+      await userEvent.click(on);
+
+      expect(on).toHaveAttribute("aria-disabled", "true");
+      expect(
+        screen.getByRole("button", { name: "Previous page" }),
+      ).not.toHaveAttribute("aria-disabled");
+      expect(tile(/^Antennae/)).toBeInTheDocument();
+      expect(played).not.toHaveBeenCalled();
+    });
+
+    it("shows a page and sounds as its dot is clicked", async () => {
+      const { game } = await renderShelves();
+      await TestBed.inject(ViewKitService).arrived;
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "Page 3 of 3" }),
+      );
+
+      expect(tile(/^Antennae/)).toBeInTheDocument();
+      expect(game.aside()?.cues).toEqual([
+        { kind: "play", atMs: 0, sound: "page" },
+      ]);
+    });
+
+    it("goes back to the first page as another part opens", async () => {
+      await renderShelves();
+      await userEvent.click(screen.getByRole("button", { name: "Next page" }));
+
+      await userEvent.click(tab("Glasses"));
+      await userEvent.click(tab("Hats"));
+
+      expect(tile("Nothing")).toBeInTheDocument();
+      expect(dots()[0]).toEqual(["Page 1 of 3", "page"]);
+    });
+
+    it("keeps the first tile shown in view as the room changes", async () => {
+      const { host, settle } = await renderShelves();
+      resize(host, 366, 160);
+      await settle();
+      await userEvent.click(
+        screen.getByRole("button", { name: "Page 3 of 5" }),
+      );
+      expect(tiles()[0]).toHaveAccessibleName(/^Beret/);
+
+      resize(host, ROOM.width, ROOM.height);
+      await settle();
+
+      expect(dots()[1]).toEqual(["Page 2 of 3", "page"]);
+      expect(tiles()[0]).toHaveAccessibleName(/^Beret/);
+    });
   });
 
   it("shows the open part's tiles, a page at a time, the one worn pressed", async () => {
@@ -312,6 +790,10 @@ describe("ShelvesComponent", () => {
     await userEvent.click(tile(/^Nightcap/));
 
     expect(game.game().look).toEqual(lookOf({}));
+    expect(game.lastPlayed()?.change).toEqual({
+      kind: "refused",
+      refusal: { why: "locked" },
+    });
   });
 
   it.each([
@@ -417,6 +899,17 @@ describe("ShelvesComponent", () => {
     it.each([
       ["worn", wearing(lookOf({ hat: "crown" }), "hat"), "Crown"],
       ["a gift to come", {}, /^Nightcap/],
+      [
+        "on a kept part",
+        {
+          ...wearing(lookOf({ hat: "witchHat" }), "hat"),
+          visit: {
+            visit: "request:my-lucky-hat",
+            arrived: lookOf({ hat: "witchHat" }),
+          },
+        },
+        "Beanie",
+      ],
     ] as const)(
       "lifts nothing from a tile %s, its tap its only answer",
       async (_, game, name) => {
@@ -621,6 +1114,17 @@ describe("ShelvesComponent", () => {
     expect(game.game().look.clingers).toEqual([]);
   });
 
+  it("moves the focus to the first tile as Shake off leaves the page where no tile has had it", async () => {
+    await renderShelves(
+      wearing(lookOf({ clingers: ["daisy", "star"] }), "clingers"),
+    );
+    screen.getByRole("button", { name: "Shake off" }).focus();
+
+    await userEvent.keyboard("{Enter}");
+
+    expect(tiles()[0]).toHaveFocus();
+  });
+
   it("moves the focus to the tile the tiles' stop rests on as Shake off, pressed from the keys, leaves the page", async () => {
     await renderShelves(
       wearing(lookOf({ clingers: ["daisy", "star"] }), "clingers"),
@@ -792,7 +1296,60 @@ describe("ShelvesComponent", () => {
       await settle();
 
       expect(game.game().look.hat?.id).toBe("witchHat");
+      expect(game.lastPlayed()?.change).toEqual({
+        kind: "refused",
+        refusal: { why: "kept", kept: "hat" },
+      });
+      expect(tile("Beanie")).toHaveAttribute("data-shake");
       expect(within(tile("Beanie")).getByText("Hat stays as is")).toBeVisible();
+    });
+
+    it("dims every tile on a kept part, Nothing too, and shakes Nothing as it is clicked", async () => {
+      const { game, settle } = await renderShelves(LUCKY);
+
+      expect(
+        tiles().every((each) => each.getAttribute("aria-disabled") === "true"),
+      ).toBe(true);
+
+      await userEvent.click(tile("Nothing"));
+      await settle();
+
+      expect(game.game().look.hat?.id).toBe("witchHat");
+      expect(game.lastPlayed()?.change).toEqual({
+        kind: "refused",
+        refusal: { why: "kept", kept: "hat" },
+      });
+      expect(tile("Nothing")).toHaveAttribute("data-shake");
+      expect(
+        within(tile("Nothing")).getByText("Hat stays as is"),
+      ).toBeVisible();
+    });
+
+    it("names the kept tab's panel locked", async () => {
+      await renderShelves(LUCKY);
+
+      expect(
+        screen.getByRole("tabpanel", { name: "Hats, locked" }),
+      ).toBeInTheDocument();
+    });
+
+    it("locks a multi-part tab and each of its parts where every part is kept", async () => {
+      await renderShelves({
+        ...open({ kind: "dressingRoom", part: "cut" }),
+        visit: {
+          visit: "request:dont-touch-the-fur",
+          arrived: lookOf({ cut: "tufts", dye: "orange" }),
+        },
+      });
+
+      expect(tab("Fur, locked")).toBeInTheDocument();
+      expect(tab("Cut, locked")).toBeInTheDocument();
+      expect(
+        screen.getByRole("tabpanel", { name: "Cut, locked" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("grid", { name: "Cut, locked" }),
+      ).toBeInTheDocument();
     });
 
     it("says the request keeps its hat in place of the swatches, which would dye nothing", async () => {
@@ -831,7 +1388,7 @@ describe("ShelvesComponent", () => {
     it("sets a room's tabs' words smaller, so Furniture fits its tab", async () => {
       const { host } = await renderShelves(inParlor("rug"));
 
-      expect(host.querySelector("app-shelf")).toHaveClass("room-tabs");
+      expect(host).toHaveClass("room-tabs");
     });
 
     it("stands a room's 7 tabs, the open spot's selected", async () => {

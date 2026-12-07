@@ -6,7 +6,7 @@
 
 import type { PageRoom } from "../../view/tiles/pages";
 
-/** The gap between 2 tiles, in CSS px, as `<app-shelf>` lays them out (`--fz-space-2`). */
+/** The gap between 2 tiles, in CSS px, as `<app-shelves>` lays them out (`--fz-space-2`). */
 export const TILE_GAP = 8;
 
 /** The most a tile is across, in CSS px, as the design's desk has them. */

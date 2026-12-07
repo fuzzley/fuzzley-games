@@ -27,13 +27,35 @@ import { type Tap, isLocked } from "../../rules/game/act";
 import type { Part } from "../../rules/game/game";
 import type { Look } from "../../rules/look/look";
 import type { TileTap } from "../../view/tiles/tile_pictures";
-import type { NothingTile, ShelfTile } from "./shelf.component";
 
 /** Describes a style's mark, which a tile shows beside its word, such as `style-sunny` beside "Sunny". */
 export interface StyleMark {
   readonly icon: IconName;
   readonly word: string;
 }
+
+/** Describes a thing's tile on the open part's shelf. */
+export interface ThingTile<T extends string> {
+  readonly kind: "thing";
+  readonly id: T;
+  /** The word a player reads on it, which names it. */
+  readonly name: string;
+  /** Whether the open part holds it. */
+  readonly worn: boolean;
+  /** Whether it is a gift to come: not yet the player's to wear. */
+  readonly locked: boolean;
+  /** The marks of its styles, each shown beside its word: none where the game shows none. */
+  readonly marks: readonly StyleMark[];
+}
+
+/** Describes the tile that empties the open part, worn while it holds nothing, which the game offers where the part may be bare. */
+export interface NothingTile {
+  readonly kind: "nothing";
+  readonly worn: boolean;
+}
+
+/** Describes a tile of the open part: a thing's, or Nothing. */
+export type ShelfTile<T extends string> = ThingTile<T> | NothingTile;
 
 /** A tile of the dressing room's shelves: a tile of the wardrobe, which may be locked, or a dye, a charge or a room, by its kind and id. */
 export type TileId =

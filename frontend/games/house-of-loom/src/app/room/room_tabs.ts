@@ -3,7 +3,7 @@
 // named as its spot is.
 
 import { SPOT_NAMES, type SpotId } from "../../rules/catalog/spots";
-import type { ShelfTab } from "../shelves/shelf.component";
+import type { ShelfTab } from "../shelves/shelf_tabs";
 
 /** A room's tabs, in the order they stand, each with its spots, the first of which it opens. */
 export const ROOM_TABS = [
