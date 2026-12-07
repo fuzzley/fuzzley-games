@@ -5,6 +5,7 @@ export {
   setupAngularTests,
 } from "./setup_angular_tests";
 export { installDialogPolyfill } from "./dialog_polyfill";
+export { FakeResizeObserver, watchResizes } from "./fake_resize_observer";
 export { type FakeViewport, installFakeViewport } from "./fake_viewport";
 export { figure, figureValue, figures } from "./figures";
 export { type HeldLoad, OFFLINE, heldLoad } from "./held_load";
