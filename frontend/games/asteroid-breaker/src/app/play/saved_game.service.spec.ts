@@ -1,9 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { formatPoints } from "@fz/core/format";
 import { FRAME_MS, playFor, playUntil } from "@fz/core/testing";
-import { NO_INSETS } from "@fz/phaser/insets";
-import type { Viewport } from "@fz/phaser/layout";
-import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
 import {
   MemoryStorage,
@@ -28,29 +25,13 @@ import {
   provideSpecWaves,
   shoot,
 } from "../../testing/play";
-import type { BoardSetting } from "../../view/field/field_metrics";
 import { constellationAt } from "../../view/field/specks";
 import { ProgressService } from "../stats/progress.service";
 import { StatsService } from "../stats/stats.service";
-import { GAME_WAVES, TUNING } from "../tokens";
+import { GAME_WAVES } from "../tokens";
 import { GameService } from "./game.service";
 import { SAVED_GAME_KEY, SavedGameService } from "./saved_game.service";
-
-/** A board with no margin and no deck, as on a screen with no touch. */
-const BOARD: BoardSetting = {
-  marginCss: 0,
-  deck: false,
-  stickOnRight: false,
-  fireByItself: false,
-};
-
-/** A canvas on its side, which shapes a field wider than it is tall. */
-const WIDE: Viewport = {
-  width: 1280,
-  height: 720,
-  pixelRatio: 1,
-  insets: NO_INSETS,
-};
+import { BOARD, WIDE, said, tune } from "./testing/game_harness";
 
 /** What the player's browser keeps, empty for each test. */
 let storage: MemoryStorage;
@@ -452,7 +433,7 @@ describe("SavedGameService", () => {
 
     it("takes up a run flown on tuned numbers as none that has cleared every written wave", async () => {
       const before = start();
-      TestBed.inject(TUNING).tune("rockSpeed", 1.5);
+      tune("rockSpeed", 1.5);
       await before.startAt(SPEC_WAVE.pebble);
       clearToNext(before);
       clearToNext(before);
@@ -466,7 +447,7 @@ describe("SavedGameService", () => {
 
     it("keeps no records of a run flown on numbers the debug menu tuned", async () => {
       const before = start();
-      TestBed.inject(TUNING).tune("rockSpeed", 1.5);
+      tune("rockSpeed", 1.5);
       await before.startAt(SPEC_WAVE.gift);
       before.tick(FRAME_MS, shoot(before));
       before.pause();
@@ -508,7 +489,7 @@ describe("SavedGameService", () => {
 
       reload();
 
-      expect(TestBed.inject(AnnouncerService).message()).toBe(
+      expect(said()).toBe(
         `Paused on wave 2, Gift. Score ${score}. 2 following. Press Enter to resume.`,
       );
     });
