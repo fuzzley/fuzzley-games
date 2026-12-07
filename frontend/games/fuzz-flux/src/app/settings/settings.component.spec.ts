@@ -1,5 +1,5 @@
 import { TestBed } from "@angular/core/testing";
-import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
+import { DEBUG_MENU, MENU_FAILED_WORDS } from "@fz/game-ui/debug_menu";
 import { installFakeViewport } from "@fz/game-ui/testing";
 import { collectErrors } from "@fz/phaser/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
@@ -17,7 +17,7 @@ import { testProviders } from "../../testing/test_providers";
 import { DebugMenuComponent } from "../debug/debug_menu.component";
 import { LOAD_DEBUG_MENU } from "../debug/load_debug_menu";
 import { GAME_LEVELS } from "../tokens";
-import { MENU_FAILED_WORDS, SettingsComponent } from "./settings.component";
+import { SettingsComponent } from "./settings.component";
 import { SettingsService } from "./settings.service";
 
 /** Says whether the drawer offers the debug menu, as a build for players doesn't, and how its chunk loads. */

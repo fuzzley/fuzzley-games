@@ -61,12 +61,12 @@
   [pictures]="pictures()"
   [panelled]="panelled()"
   [soundOn]="soundOn()"
-  [helpLoading]="helpLoading()"
+  [helpLoading]="help.loading()"
   (hint)="game.hint()"
   (restart)="restart()"
   (toggleSound)="toggleSound()"
   (chooseLevel)="levelsOpen.set(true)"
-  (openHelp)="openHelp()"
+  (openHelp)="help.ask()"
   (openSettings)="settingsOpen.set(true)"
 />
 

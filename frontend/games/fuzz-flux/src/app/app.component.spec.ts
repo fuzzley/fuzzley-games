@@ -3,6 +3,7 @@ import { TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { BugReportService } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
+import { HELP_FAILED_WORDS } from "@fz/game-ui/help_dialog";
 import { LESS_MOTION_ATTRIBUTE } from "@fz/game-ui/motion";
 import { PhaserCanvasComponent } from "@fz/phaser/canvas";
 import {
@@ -39,7 +40,7 @@ import { BoardFrames } from "../testing/board_frames";
 import { BLUE_LINE, SMALL_LEVELS } from "../testing/small_levels";
 import { testProviders } from "../testing/test_providers";
 import { boardMetrics } from "../view/board/metrics";
-import { AppComponent, HELP_FAILED_WORDS } from "./app.component";
+import { AppComponent } from "./app.component";
 import { BoardComponent } from "./board/board.component";
 import { provideFuzzFluxBugReports } from "./bug_report/fuzz_flux_bug_reports";
 import { HelpComponent } from "./help/help.component";
