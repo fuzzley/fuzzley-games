@@ -1,38 +1,30 @@
 import { FIRST_X } from "@fz/brick-wall/rules/field";
 import { columnOf, fieldRowOf } from "@fz/brick-wall/rules/grid";
-import { ATLAS, WallAtlas } from "@fz/brick-wall/scene/atlas";
+import { WallAtlas } from "@fz/brick-wall/scene/atlas";
 import { FieldCamera } from "@fz/brick-wall/scene/camera";
 import { FieldPainter } from "@fz/brick-wall/scene/field_painter";
 import { GuidePainter } from "@fz/brick-wall/scene/guide";
 import { WallPainter } from "@fz/brick-wall/scene/wall_painter";
 import {
+  FieldLayout,
+  listenFieldInput,
+  sceneLayers,
+  wallPictures,
+} from "@fz/brick-wall/scene/wiring";
+import {
   type PointerAiming,
   STRAIGHT_UP,
 } from "@fz/brick-wall/view/aim_settings";
-import { MOST_FINGERS } from "@fz/brick-wall/view/aiming";
-import {
-  type FieldMetrics,
-  type FieldShape,
-  fieldMetrics,
-  hasRoom,
+import type {
+  FieldMetrics,
+  FieldShape,
 } from "@fz/brick-wall/view/field_metrics";
 import type { EventLogView } from "@fz/core/event_log";
 import { isShortcut } from "@fz/core/keys";
-import { recordOf } from "@fz/core/records";
 import type { SceneSurroundings } from "@fz/phaser/host";
-import { type Insets, NO_INSETS } from "@fz/phaser/insets";
-import type { Viewport } from "@fz/phaser/layout";
-import {
-  canvasChanged,
-  onFirstFrame,
-  onKeyDown,
-  onPlayerAway,
-  picturesWhenAsked,
-  uniqueSceneKey,
-  viewportOf,
-} from "@fz/phaser/scene";
+import { onFirstFrame, uniqueSceneKey } from "@fz/phaser/scene";
 import { SpritePlayer } from "@fz/phaser/sound";
-import { type GameObjects, Input, Scene } from "phaser";
+import { Scene } from "phaser";
 import type { BrickKindId } from "../rules/catalog/bricks";
 import type { FlightEvent } from "../rules/flight/events";
 import type { Guide } from "../rules/flight/guide";
@@ -57,7 +49,7 @@ import { type FieldCommand, commandOfKey } from "../view/steering/controls";
 import { type Steer, Steering } from "../view/steering/steering";
 import { WallGuides } from "../view/wall_guides";
 import { FIELD_ART, GUIDE_ART, WALL_ART, wallAtlasFrames } from "./atlas";
-import { LAYERS, type Layer } from "./layers";
+import { LAYERS } from "./layers";
 import { BallPainter } from "./painters/ball_painter";
 import { EffectsPainter } from "./painters/effects_painter";
 import { GaugePainter } from "./painters/gauge_painter";
@@ -65,9 +57,6 @@ import { MeterPainter } from "./painters/meter_painter";
 import type { PaintContext, Painter } from "./painters/painter";
 import spritemap from "./sounds/sounds.json";
 import spriteUrl from "./sounds/sounds.wav?url";
-
-/** The keys the scene keeps from the page, so the arrows and Space steer rather than scroll it. */
-const CAPTURED_KEYS = "LEFT,RIGHT,UP,DOWN,SPACE";
 
 /** The steering of a frame before the first, which the context holds until the scene first reads it. */
 const UNSTEERED: Readonly<Steer> = {
@@ -172,19 +161,10 @@ export class WallScene extends Scene {
   /** What the painters draw each frame from, which the scene writes over. */
   private context!: PaintContext;
 
-  /** The canvas as the field was last measured on it, or null before it first was. */
-  private viewport: Viewport | null = null;
-  /** The chrome over the canvas as the field was last measured. */
-  private chrome: Insets = NO_INSETS;
-  /** The field's shape as the shell last handed it, laid out by or not. */
-  private shaped!: FieldShape;
-  /** The field's shape it was last laid out by. */
-  private laidOut!: FieldShape;
-  private metrics!: FieldMetrics;
+  /** Tracks where the field lies on the canvas as the canvas, chrome or shape changes. */
+  private fieldLayout!: FieldLayout;
   /** Bakes the atlas, in the palette and at the field's scale. */
   private atlas!: WallAtlas<WallPalette>;
-  /** The canvas the field was last laid out on. */
-  private canvas!: Viewport;
   /** How the mouse and fingers aim, as the steering was last told. */
   private aimed!: PointerAiming;
   /** Where the player's fuzzball last waited, across the field, which the steering aims a pointer from while it flies. */
@@ -218,15 +198,17 @@ export class WallScene extends Scene {
    */
   create(): void {
     const { options } = this;
-    this.measure();
+    this.fieldLayout = new FieldLayout(this, this.surroundings, () =>
+      options.shape(),
+    );
     this.atlas = new WallAtlas(
       this,
       wallAtlasFrames,
       options.palette(),
-      this.metrics,
+      this.fieldLayout.metrics,
     );
     this.handPictures();
-    const layers = this.layers();
+    const layers = sceneLayers(this, LAYERS);
     this.field = new FieldPainter(this, layers, FIELD_ART, WALL_RULES);
     this.wall = new WallPainter(this, layers.wall, WALL_ART, WALL_RULES);
     this.guide = new GuidePainter(this, layers.guide, GUIDE_ART, this.field);
@@ -246,9 +228,12 @@ export class WallScene extends Scene {
       this.gauge,
       this.fieldCamera,
     ];
-    this.effects.layout(this.metrics);
-    this.fieldCamera.fit(this.metrics, this.laidOut);
-    this.steering = new Steering(this.metrics, this.canvas);
+    this.effects.layout(this.fieldLayout.metrics);
+    this.fieldCamera.fit(this.fieldLayout.metrics, this.fieldLayout.shape);
+    this.steering = new Steering(
+      this.fieldLayout.metrics,
+      this.fieldLayout.canvas,
+    );
     this.aimed = options.pointerAiming();
     this.steering.aimWith(this.aimed);
     this.from = options.waitingX() ?? FIRST_X;
@@ -260,8 +245,8 @@ export class WallScene extends Scene {
       waitingX: options.waitingX(),
       boon: options.boon(),
       guide: this.guides.of(options.guide()),
-      shape: this.laidOut,
-      metrics: this.metrics,
+      shape: this.fieldLayout.shape,
+      metrics: this.fieldLayout.metrics,
       baked: this.atlas.scale,
       palette: this.atlas.palette,
       now: 0,
@@ -272,12 +257,10 @@ export class WallScene extends Scene {
       spritemap,
       url: spriteUrl,
     });
-    // The game outlives the scene, so a scene built after another adds none.
-    this.input.addPointer(
-      Math.max(0, MOST_FINGERS - this.input.manager.pointersTotal),
-    );
-    options.onLayout(this.metrics);
-    this.listen();
+    options.onLayout(this.fieldLayout.metrics);
+    listenFieldInput(this, this.steering, (event) => {
+      this.press(event);
+    });
     onFirstFrame(this, () => {
       this.surroundings.ready();
     });
@@ -304,7 +287,7 @@ export class WallScene extends Scene {
     this.sounds.follow(options.sound());
     // The tick may have reshaped the field, between rounds.
     this.fit();
-    if (this.atlas.bakeFor(options.palette(), this.metrics)) {
+    if (this.atlas.bakeFor(options.palette(), this.fieldLayout.metrics)) {
       this.handPictures();
     }
     const view = options.view();
@@ -327,8 +310,8 @@ export class WallScene extends Scene {
   private draw(): void {
     const context = this.context;
     context.guide = this.guides.of(this.options.guide());
-    context.shape = this.laidOut;
-    context.metrics = this.metrics;
+    context.shape = this.fieldLayout.shape;
+    context.metrics = this.fieldLayout.metrics;
     context.baked = this.atlas.scale;
     context.palette = this.atlas.palette;
     this.painters.forEach(this.paint);
@@ -483,7 +466,7 @@ export class WallScene extends Scene {
             wall,
             event.cell,
             event.reaches,
-            this.laidOut.depth,
+            this.fieldLayout.shape.depth,
             now,
           );
         }
@@ -518,87 +501,23 @@ export class WallScene extends Scene {
       columnOf(cell) + 0.5,
       fieldRowOf(wall, cell) + 0.5,
       brickColor(brick, this.atlas.palette),
-      this.metrics,
+      this.fieldLayout.metrics,
     );
-  }
-
-  /** Returns a layer for each entry of the list, made back to front. */
-  private layers(): Readonly<Record<Layer, GameObjects.Layer>> {
-    return recordOf(LAYERS, () => this.add.layer());
   }
 
   /** Lays the field out again if the canvas, the chrome over it or its shape changed. */
   private fit(): void {
-    if (!this.moved() || !this.measure()) return;
-    this.options.onLayout(this.metrics);
-    this.steering.measure(this.metrics, this.canvas);
-    this.effects.layout(this.metrics);
-    this.fieldCamera.fit(this.metrics, this.laidOut);
-  }
-
-  /** Returns whether the canvas, its pixel ratio, the chrome over it or the field's shape changed. */
-  private moved(): boolean {
-    return (
-      canvasChanged(this, this.viewport) ||
-      this.chrome !== this.surroundings.insets() ||
-      this.shaped !== this.options.shape()
-    );
-  }
-
-  /**
-   * Works out where the field lies on the canvas as it now is, and returns
-   * whether it laid it out: after the first time, a canvas with no room
-   * inside its chrome, as a hidden board's, keeps the layout it had.
-   */
-  private measure(): boolean {
-    const first = this.viewport === null;
-    this.chrome = this.surroundings.insets();
-    this.shaped = this.options.shape();
-    this.viewport = viewportOf(this, this.chrome);
-    if (!first && !hasRoom(this.viewport)) return false;
-    this.laidOut = this.shaped;
-    this.canvas = this.viewport;
-    this.metrics = fieldMetrics(this.viewport, this.shaped);
-    return true;
+    if (!this.fieldLayout.fit()) return;
+    const { metrics, canvas, shape } = this.fieldLayout;
+    this.options.onLayout(metrics);
+    this.steering.measure(metrics, canvas);
+    this.effects.layout(metrics);
+    this.fieldCamera.fit(metrics, shape);
   }
 
   /** Hands the shell what pictures the atlas as last baked for How to play. */
   private handPictures(): void {
-    this.options.onPictures(picturesWhenAsked(this, ATLAS, PICTURE_FRAMES));
-  }
-
-  /**
-   * Hands the keys, the mouse, its wheel and the fingers to the steering, a
-   * pointer let go past the canvas too, turns the keys it doesn't take into
-   * commands, and calls the shot off as the player looks away, so no press
-   * sticks and no charge builds on.
-   */
-  private listen(): void {
-    const { steering } = this;
-    this.input.keyboard?.addCapture(CAPTURED_KEYS);
-    onKeyDown(this, (event) => {
-      this.press(event);
-    });
-    this.input.on(Input.Events.POINTER_DOWN, (pointer: Input.Pointer) => {
-      steering.pointerDown(pointer);
-    });
-    this.input.on(Input.Events.POINTER_MOVE, (pointer: Input.Pointer) => {
-      steering.pointerMove(pointer);
-    });
-    const up = (pointer: Input.Pointer): void => {
-      steering.pointerUp(pointer);
-    };
-    this.input.on(Input.Events.POINTER_UP, up);
-    this.input.on(Input.Events.POINTER_UP_OUTSIDE, up);
-    this.input.on(
-      Input.Events.POINTER_WHEEL,
-      (_pointer: Input.Pointer, _over: unknown, _dx: number, dy: number) => {
-        steering.wheel(dy);
-      },
-    );
-    onPlayerAway(this, () => {
-      steering.callOff();
-    });
+    this.options.onPictures(wallPictures(this, PICTURE_FRAMES));
   }
 
   /**
