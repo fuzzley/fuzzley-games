@@ -11,7 +11,11 @@ import { FIELD_ROLES } from "../../app/board/field_roles";
 import { PALETTES } from "../../testing/roles";
 import { beltPalette } from "../colors/palette";
 import { placeColors } from "./colors";
-import { type PlaceFrame, type PlaceLayers, placeLayers } from "./paint";
+import {
+  type PlaceFrame,
+  type PlaceLayers,
+  placeLayers,
+} from "./paint_backdrop";
 import { PLACE_IDS, type PlaceId, backdropOf } from "./places";
 
 // Nothing large in a place stands out from the field by more than 1.3 to 1,

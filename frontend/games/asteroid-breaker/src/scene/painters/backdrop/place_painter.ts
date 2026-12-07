@@ -5,13 +5,13 @@ import type { FieldMetrics } from "../../../view/field/field_metrics";
 import type { FieldView } from "../../../view/field/frame";
 import { placeColors } from "../../../view/places/colors";
 import { Travel, flickerAt, nearSlide } from "../../../view/places/motion";
+import type { PlaceFrame } from "../../../view/places/paint_backdrop";
 import {
   type Flash,
   MOST_FLASHES,
   type PlaceArt,
-  type PlaceFrame,
   placeArt,
-} from "../../../view/places/paint";
+} from "../../../view/places/paint_flashes";
 import { type BackdropOptions, backdropOf } from "../../../view/places/places";
 import type { PaintContext, Painter } from "../painter";
 

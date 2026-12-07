@@ -121,7 +121,11 @@ import { TAG_RADIUS, tagX, tagY } from "../view/field/tags";
 import { placeColors } from "../view/places/colors";
 import type { Flicker } from "../view/places/marks";
 import { NEAR_SLIDE, flickerAt } from "../view/places/motion";
-import { BLEED_CSS_PX, type PlaceArt, placeArt } from "../view/places/paint";
+import {
+  BLEED_CSS_PX,
+  type PlaceArt,
+  placeArt,
+} from "../view/places/paint_flashes";
 import { backdropOf } from "../view/places/places";
 import { type Deck, deckOf, rechargeRing } from "../view/steering/deck";
 import { MOST_FINGERS } from "../view/steering/steering";

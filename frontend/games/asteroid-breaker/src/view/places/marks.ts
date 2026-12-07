@@ -5,8 +5,8 @@ import type { Tint } from "./colors";
 import type { Face } from "./globes";
 
 // A place's marks, in field units from the field's top left corner, as plain
-// data, which `paint.ts` paints for a palette at a scale. Turns are in
-// radians.
+// data, which `paint_backdrop.ts` and `paint_flashes.ts` paint for a palette
+// at a scale. Turns are in radians.
 
 /** Says when a mark brightens for a moment, as lightning does, in seconds of the field's steps. */
 export interface Flicker {

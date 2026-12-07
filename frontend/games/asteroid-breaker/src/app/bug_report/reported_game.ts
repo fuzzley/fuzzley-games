@@ -4,7 +4,8 @@ import { isOneOf, keysOf, pick } from "@fz/core/records";
 import { hasEnded } from "@fz/core/run";
 import type { ReportState } from "@fz/game-ui/bug_report";
 import { readTorus } from "../../rules/field/kept_field";
-import { type FieldMoment, readMoment } from "../../rules/field/moment";
+import type { FieldMoment } from "../../rules/field/moment";
+import { readMoment } from "../../rules/field/read_moment";
 import type { Outcome, Run } from "../../rules/run/run";
 import {
   type SavedGame,

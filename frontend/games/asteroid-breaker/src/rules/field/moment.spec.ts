@@ -25,7 +25,8 @@ import { wrap } from "../torus";
 import { type Field, steerField, stepField } from "./field";
 import { fillFor } from "./fill";
 import { layOutKeptField, savedField } from "./kept_field";
-import { type FieldMoment, layMoment, momentOf, readMoment } from "./moment";
+import { type FieldMoment, layMoment, momentOf } from "./moment";
+import { readMoment } from "./read_moment";
 
 /** The specs' run, on its third wave. */
 const RUN = runUnderWay();

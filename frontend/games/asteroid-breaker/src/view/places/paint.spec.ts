@@ -7,14 +7,8 @@ import { beltPalette } from "../colors/palette";
 import { starCount } from "../field/specks";
 import { type PlaceColors, hardOther, placeColors, starColor } from "./colors";
 import type { Mark } from "./marks";
-import {
-  BLEED_CSS_PX,
-  FINE_FROM,
-  MOST_FLASHES,
-  type PlaceFrame,
-  placeArt,
-  placeLayers,
-} from "./paint";
+import { FINE_FROM, type PlaceFrame, placeLayers } from "./paint_backdrop";
+import { BLEED_CSS_PX, MOST_FLASHES, placeArt } from "./paint_flashes";
 import { type Backdrop, PLACE_IDS, backdropOf } from "./places";
 
 /** What a dark palette's places are mixed from: Casino night's. */
