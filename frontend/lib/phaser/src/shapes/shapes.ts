@@ -250,6 +250,14 @@ export interface ArtScale {
   readonly pixelRatio: number;
 }
 
+/**
+ * Holds a string in place of each of `T`'s strings, in records and lists of
+ * the same keys, nested as deep.
+ */
+export type Pictured<T> = {
+  readonly [K in keyof T]: T[K] extends object ? Pictured<T[K]> : string;
+};
+
 /** Returns a width given in field units in whole device pixels, a CSS pixel at least. */
 export function widthOf(units: number, scale: ArtScale): number {
   return Math.max(Math.ceil(scale.pixelRatio), Math.round(scale.unit * units));

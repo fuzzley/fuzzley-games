@@ -5,7 +5,9 @@ export { type DrawCanvas, drawCanvasTexture } from "./canvas_texture";
 export { dynamicTexture } from "./dynamic_texture";
 export { type KeyListener, onKeyDown, onKeyUp } from "./keys";
 export { paintTexture } from "./paint_canvas";
-export { type Pictured, picturesWhenAsked } from "./pictures";
+export { picturesWhenAsked } from "./pictures";
+// Kept until games migrate to importing `Pictured` from `@fz/phaser/shapes`.
+export type { Pictured } from "../shapes";
 export { retakeFrames } from "./retake_frames";
 export { uniqueSceneKey } from "./scene_key";
 export {

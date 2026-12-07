@@ -4,6 +4,7 @@ import {
   type FillStyle,
   type LineStyle,
   ORIGIN,
+  type Pictured,
   circle,
   extentOf,
   line,
@@ -292,5 +293,21 @@ describe("extentOf", () => {
     ],
   ])("bounds %s", (_name, command, extent) => {
     expect(extentOf(command)).toEqual(extent);
+  });
+});
+
+describe("Pictured", () => {
+  it("widens nested records and lists of literal frame names to readonly strings", () => {
+    interface Frames {
+      bricks: { plain: "plain-brick"; steel: "steel-brick" };
+      balls: ["ball", "fire-ball"];
+      comet: "comet";
+    }
+
+    expectTypeOf<Pictured<Frames>>().toEqualTypeOf<{
+      readonly bricks: { readonly plain: string; readonly steel: string };
+      readonly balls: readonly [string, string];
+      readonly comet: string;
+    }>();
   });
 });

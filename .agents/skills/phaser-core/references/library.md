@@ -53,7 +53,10 @@ without knowing of it, changes its line in the same change, as
   and `endedByGap()` ends it with the gap an encoder needs.
 - **`shapes` is what a game's art is drawn in:** each shape of a frame as
   plain data (`DrawCommand`, `ArtFrame`), so the art and its specs need no
-  Phaser, and `scene`'s `atlasFrameOf()` plays a frame into `bakeAtlas()`. A
+  Phaser, and `scene`'s `atlasFrameOf()` plays a frame into `bakeAtlas()`.
+  `Pictured` types the nested records and lists of picture URLs `scene`'s
+  `picturesWhenAsked()` returns, kept here so a game's view can declare its
+  picture frames without importing Phaser. A
   builder takes the geometry first and the style last:
   `ring(ORIGIN, radius, { color, width })` strokes, `{ color }` fills, and an
   `alpha` draws one shape at part strength. A drawing at part strength as a

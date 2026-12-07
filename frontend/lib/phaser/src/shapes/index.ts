@@ -42,6 +42,7 @@ export {
   type PathCommand,
   type PathFill,
   type PathStroke,
+  type Pictured,
   type Point,
   type PolygonCommand,
   type PolylineCommand,

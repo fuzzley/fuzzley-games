@@ -1,12 +1,5 @@
 import type { Scene } from "phaser";
-
-/**
- * Holds a string in place of each of `T`'s strings, in records and lists of
- * the same keys, nested as deep.
- */
-export type Pictured<T> = {
-  readonly [K in keyof T]: T[K] extends object ? Pictured<T[K]> : string;
-};
+import type { Pictured } from "../shapes";
 
 /**
  * Returns a picture of each frame of a texture that `frames` names, as a
