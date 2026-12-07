@@ -27,6 +27,9 @@ served, deployed and configured.
   covers the workflow.
 - **`docs/archive/` holds plans as they were built.** They describe the
   code as it was, so check a path against the tree before following one.
+  Once a plan is archived there, nothing live under `frontend/` or
+  `.agents/` imports, reads, runs or cites it as authority; `yarn lint`
+  fails on any `docs/archive` path there.
 - **A raster picture kept with a plan under `docs/` is WebP,** lossless
   only where it must be exact, since every version stays in history for
   good. A "before" picture of what a game's committed `preview.webp` or

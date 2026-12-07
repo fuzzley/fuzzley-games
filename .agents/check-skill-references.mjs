@@ -8,8 +8,10 @@
 // sibling `CLAUDE.md` importing it (outside `.agents/AGENTS.md`, which the
 // root's imports as well), holds each skill's description to its cap of
 // characters and the commit reviewer's definition to the stamp of the rules
-// it condenses, and requires each workspace skill to start with its
-// workspace's folder name (`<workspace>-`). Outside CI, it also warns about a
+// it condenses, requires each workspace skill to start with its workspace's
+// folder name (`<workspace>-`), and fails on any `docs/archive` path
+// appearing in a live file under `frontend/` or `.agents/` (outside
+// `.agents/AGENTS.md` and this script). Outside CI, it also warns about a
 // skill or a definition Claude Code can't load, whose link in the
 // `.claude/skills` beside it, or in the repository's `.claude/agents`, is
 // missing or leads nowhere.
@@ -120,6 +122,43 @@ const CONDENSED = [
 // `.agents`.
 const SKIPPED_FOLDERS = new Set(["node_modules", "dist", "coverage", "public"]);
 
+// Top-level folders whose live files may not cite `docs/archive`.
+const LIVE_ROOTS = ["frontend", ".agents"];
+
+// Files allowed to name `docs/archive` because they state or enforce the
+// rule against citing it.
+const ARCHIVE_REF_EXEMPT = new Set([
+  ".agents/AGENTS.md",
+  ".agents/check-skill-references.mjs",
+]);
+
+// Binary file extensions skipped without reading when scanning for
+// `docs/archive` references.
+const BINARY_EXTENSIONS = new Set([
+  ".gif",
+  ".gz",
+  ".ico",
+  ".jpeg",
+  ".jpg",
+  ".m4a",
+  ".mp3",
+  ".ogg",
+  ".otf",
+  ".pdf",
+  ".png",
+  ".ttf",
+  ".wasm",
+  ".wav",
+  ".webp",
+  ".woff",
+  ".woff2",
+  ".zip",
+]);
+
+// Matches a `docs/archive` path or bare folder citation without matching
+// kebab-case siblings such as `docs/archive-policy.md`.
+const ARCHIVE_PATH = /(?<![\w-])docs\/archive(?![\w-])/;
+
 // The most bytes each `AGENTS.md` that many workspaces read may hold, by its
 // path from the repository's root: the repository's, every workspace's and
 // every game's. An agent loads each one whole with the first file it opens
@@ -169,6 +208,75 @@ function agentsFilesIn(dir) {
     }
     return entry.name === "AGENTS.md" ? [full] : [];
   });
+}
+
+/**
+ * Returns every repository-relative file git tracks, or would once added,
+ * under the given roots or pathspecs.
+ *
+ * @param {readonly string[]} roots
+ * @returns {string[]}
+ */
+function gitFilesIn(roots) {
+  return execFileSync(
+    "git",
+    [
+      "ls-files",
+      "-z",
+      "--cached",
+      "--others",
+      "--exclude-standard",
+      "--",
+      ...roots,
+    ],
+    { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 2 ** 28 },
+  )
+    .split("\0")
+    .filter(Boolean);
+}
+
+/**
+ * Returns every existing regular non-binary-extension live file under the
+ * given roots, following `.gitignore`.
+ *
+ * @param {readonly string[]} roots
+ * @returns {string[]}
+ */
+function liveFilesIn(roots) {
+  /** @type {string[]} */
+  const files = [];
+  for (const rel of gitFilesIn(roots)) {
+    const ext = path.extname(rel).toLowerCase();
+    if (BINARY_EXTENSIONS.has(ext)) continue;
+    const full = path.join(REPO_ROOT, rel);
+    if (!fs.existsSync(full) || !fs.lstatSync(full).isFile()) continue;
+    files.push(full);
+  }
+  return files;
+}
+
+/**
+ * Adds a problem for each line in a live file under `frontend/` or
+ * `.agents/` that references `docs/archive`, outside the files that state
+ * or enforce the rule.
+ *
+ * @param {string} file
+ * @param {string[]} problems
+ */
+function checkArchiveReferences(file, problems) {
+  const rel = repoRelative(file);
+  if (ARCHIVE_REF_EXEMPT.has(rel)) return;
+  const raw = fs.readFileSync(file);
+  // Skip binary files whose extension is not in BINARY_EXTENSIONS.
+  if (raw.includes(0)) return;
+  const text = raw.toString("utf8");
+  if (!ARCHIVE_PATH.test(text)) return;
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  for (const [index, line] of lines.entries()) {
+    if (ARCHIVE_PATH.test(line)) {
+      problems.push(`${rel}:${index + 1}: references docs/archive`);
+    }
+  }
 }
 
 /**
@@ -316,21 +424,7 @@ function checkPaths(file, text, base, problems) {
  * @returns {Set<string>}
  */
 function namesInCode() {
-  const files = execFileSync(
-    "git",
-    [
-      "ls-files",
-      "-z",
-      "--cached",
-      "--others",
-      "--exclude-standard",
-      "--",
-      ...CODE_ROOTS,
-    ],
-    { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 2 ** 28 },
-  )
-    .split("\0")
-    .filter((file) => CODE_FILE.test(file));
+  const files = gitFilesIn(CODE_ROOTS).filter((file) => CODE_FILE.test(file));
   /** @type {Set<string>} */
   const names = new Set();
   for (const file of files) {
@@ -858,6 +952,11 @@ for (const file of agentsFilesIn(REPO_ROOT)) {
   checkSize(file, text, oversized);
   checkSiblingClaude(file, claudeProblems);
 }
+/** @type {string[]} */
+const archiveProblems = [];
+for (const file of liveFilesIn(LIVE_ROOTS)) {
+  checkArchiveReferences(file, archiveProblems);
+}
 
 // CI has no `.claude`, which is machine-local.
 if (!process.env["CI"]) {
@@ -930,6 +1029,17 @@ if (longDescriptions.length) {
     "\nA description goes out with every request. Say the task, then `Triggers on:` and the words that call for it.",
   );
 }
+if (archiveProblems.length) {
+  if (failed) console.error("");
+  failed = true;
+  console.error(
+    `Archived plan reference check failed (${archiveProblems.length}):\n`,
+  );
+  for (const problem of archiveProblems) console.error(`  ${problem}`);
+  console.error(
+    "\nNothing live under frontend/ or .agents/ may import, read, run or cite docs/archive/.",
+  );
+}
 if (failed) {
   process.exit(1);
 }
@@ -942,4 +1052,7 @@ console.log("Every workspace skill starts with its workspace's name.");
 console.log("Every skill's description is within its cap.");
 console.log(
   "The commit reviewer's rules carry the stamp of those they condense.",
+);
+console.log(
+  "No live file under frontend/ or .agents/ references docs/archive.",
 );
