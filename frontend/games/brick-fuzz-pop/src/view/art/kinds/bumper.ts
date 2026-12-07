@@ -1,8 +1,7 @@
 // A bumper, which kicks a fuzzball off it: round, not square, a disc on a
 // darker shadow, a ring cut out of it, a lighter cap in its middle, and four
-// ticks kicking out toward its cell's corners, `bumper()` in
-// `docs/archive/brick-fuzz-pop/art/make-art.mjs`, as `@fz/phaser/bricks`'
-// `bumperMark()` draws it.
+// ticks kicking out toward its cell's corners, drawn by `@fz/phaser/bricks`'
+// `bumperMark()`.
 
 import { cellFrame } from "@fz/brick-wall/view/art";
 import { bumperMark } from "@fz/phaser/bricks";

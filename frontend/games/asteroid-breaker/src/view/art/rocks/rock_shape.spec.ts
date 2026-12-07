@@ -10,13 +10,12 @@ import type { RockKindId, RockSize } from "../../../rules/catalog/rocks";
 import type { RockShape } from "./rock_shape";
 import { cutOf, makeRock } from "./rock_shape";
 
-/** The set pieces, each a boulder of its own, which the kit draws none of. */
+/** The set pieces, each a boulder of its own, excluded from the standard rock pins below. */
 const SET_PIECES = ["crumbling", "ironclad", "stormheart"] as const;
 
-// One rock of each kind, cut from the seed 3, as the art kit's `makeRock()`
-// (`docs/archive/asteroid-breaker-uplift/art/lib/rocks.mjs`) cuts it, its
-// numbers copied here to four places, so the port draws what the user saw on
-// the kit's sheet. A point list is flat, x then y; a facing is x, y and z.
+// Pinned baseline geometry for one rock of each kind, cut from seed 3,
+// recorded to four decimal places. A point list is flat, x then y; a facing
+// is x, y and z.
 const KIT_ROCKS = {
   stone: {
     size: "medium",

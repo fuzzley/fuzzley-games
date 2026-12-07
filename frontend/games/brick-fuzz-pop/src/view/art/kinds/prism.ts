@@ -1,6 +1,5 @@
 // A prism, which splits a fuzzball in three: a pale tile of glass, a
-// faceted triangle on it, and three rays leaving it, each in a tint of its
-// own, `prism()` in `docs/archive/brick-fuzz-pop/art/make-art.mjs`.
+// faceted triangle on it, and three rays leaving it, each in a tint of its own.
 
 import { cellFrame } from "@fz/brick-wall/view/art";
 import { itemAt } from "@fz/core/records";

@@ -20,10 +20,8 @@
  * or, should an encode fail, none. Without, it says so and leaves them as
  * they are.
  *
- * The takes were first built by the uplift's kit, in
- * docs/archive/asteroid-breaker-uplift/sound/, whose encode.mjs packed and
- * encoded them as this does, and whose encodes the game ships; this builds the
- * same takes, to the byte, and on a machine with ffmpeg, the same map.
+ * Each run renders the same WAV takes byte for byte and, on a machine with
+ * ffmpeg, reproduces the committed sprite map and take lengths.
  *
  * With `--family` or `--only`, it renders those families or sounds alone
  * and packs nothing, as the sprite holds them all.
@@ -337,7 +335,7 @@ async function renderRecipe(family, recipe, folder) {
     const file = wav(second === undefined ? first : [first, second]);
     const path = `${family}/${name}.wav`;
     await writeFile(join(folder, path), file);
-    // The sprite packs a take as its WAV holds it, as the kit's encoder did.
+    // The sprite packs a take as its WAV holds it.
     rendered.takes.push(/** @type {Signal} */ (wavSamples(file)[0]));
     rendered.files.push(path);
   }
@@ -446,8 +444,7 @@ export async function run(
   const sounds = spriteSoundsOf(rendered);
   const sprite = packSoundSprite(sounds, SPRITE_LAYOUT);
   const lengths = lengthsJson(sounds);
-  // Ended by a gap, as the kit's encoder ended it, so ffmpeg is handed the
-  // file the kit handed it.
+  // End with a trailing gap so ffmpeg encodes the final tail cleanly.
   await writeFile(
     join(wavFolder, "sprite.wav"),
     wav(endedByGap(sprite.samples, SPRITE_LAYOUT)),

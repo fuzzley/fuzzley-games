@@ -51,8 +51,7 @@ const PAGE_WASH = 0.055;
 export const FAINT = 0.55;
 
 /**
- * Each place's art, as the uplift's places sheet draws it
- * (`docs/archive/brick-breaker-uplift/art/places.svg`), so a new place
+ * Each place's backdrop art, keyed exhaustively by `Place` so a new place
  * fails to compile until it has its own.
  */
 export const PLACE_ART: Readonly<Record<Place, PlaceArt>> = {
@@ -91,7 +90,7 @@ export const PLACE_ART: Readonly<Record<Place, PlaceArt>> = {
 /** How many motifs a tile holds across, and down: even, as every other row stands half a step along. */
 export const TILE_MOTIFS = 6;
 
-/** How far apart a tile's motifs stand, in field units, as the sheet spaces them over a field. */
+/** How far apart a tile's motifs stand, in field units. */
 export const MOTIF_STEP = 4.2;
 
 /** Says where a motif of a tile stands and what it is, in steps from the tile's top left corner. */
@@ -109,8 +108,7 @@ const TILE_SEED = 0x51ace;
 
 /**
  * Where each motif of a tile stands, row by row: a step apart, every other
- * row half a step along, each a little off its place and of its own size,
- * as the sheet scatters them, from the tile's own seed.
+ * row half a step along, each jittered and sized from the tile's own seed.
  */
 const MOTIF_SPOTS: readonly MotifSpot[] = (() => {
   const draw = createRandom(TILE_SEED);

@@ -1,10 +1,9 @@
-// The pod, Bumble: the ship of the uplift, built around its pilot, ported
-// from the art kit's `docs/archive/asteroid-breaker-uplift/art/lib/ship.mjs`. A
-// round glass canopy sits at the middle the pod turns about, the pilot
-// upright in it; the hull about it is cut in flat facets in the accent's
-// ink, lit by the field's light as the rocks are, through a normal map; the
-// canopy's glint keeps to the light however the hull turns. Its flame's
-// colors are the kit's `fx.mjs`'s, at each of its two engines.
+// The pod, Bumble: a ship built around its pilot. A round glass canopy sits
+// at the middle the pod turns about, the pilot upright in it; the hull about
+// it is cut in flat facets in the accent's ink, lit by the field's light as
+// the rocks are, through a normal map; the canopy's glint keeps to the light
+// however the hull turns. Its twin engines draw flickering flames and
+// drifting exhaust puffs behind the hull.
 
 import {
   type ArtFrame,
@@ -90,8 +89,7 @@ const CANOPY_FILL = 0.8;
 
 /**
  * How wide the pilot is drawn in the canopy, across the fuzzball's grid, in
- * field units, so its fur, flat, fills most of the canopy, as the kit's
- * `pilotSize()` makes it.
+ * field units, so its fur, flat, fills most of the canopy.
  */
 export const PILOT_SIZE = (FUZZBALL_GRID * CANOPY_FILL * CANOPY) / furReach();
 
@@ -150,18 +148,17 @@ const FLAME_LENGTH = { least: 0.4, more: 0.75 } as const;
 /** How long the flame's bright middle is, and how wide, as shares of the flame's. */
 const FLAME_CORE = { length: 0.58, width: 0.5, sway: 0.6 } as const;
 
-/** How much of the way to white the flame's bright middle is in each mode, as the kit's `fx.mjs` lifts it. */
+/** How much of the way to white the flame's bright middle is lifted in each mode. */
 const FLAME_MIDDLE = { light: 0.62, dark: 0.82 } as const;
 
 /** How much of the way to white the flame's body is in a dark palette, so it glows there; a light one's is the warning's own. */
 const DARK_FLAME_BODY = 0.22;
 
 /**
- * How the exhaust streams, as the kit's `puffSvg()` draws each puff: how
- * far behind an engine a puff is let go, how far it drifts on over its
- * life and how far either side of straight back, in degrees, how wide it
- * is as it is let go and as it fades, in field units, and how strong it
- * starts, fading faster than evenly.
+ * How the exhaust streams for each puff: how far behind an engine a puff is
+ * let go, how far it drifts on over its life and how far either side of
+ * straight back, in degrees, how wide it is as it is let go and as it fades,
+ * in field units, and how strong it starts, fading faster than evenly.
  */
 export const PUFF = {
   behind: 0.4,
@@ -176,7 +173,7 @@ export const PUFF = {
 /** How far through a puff's life its color is the flame's body, between its hot start and the field's muted text it fades to. */
 const PUFF_BODY_AT = 0.2;
 
-/** How many colors a puff's fade is given in, evenly through its life, so its color between them moves as the kit's does. */
+/** How many colors a puff's fade is stepped through, evenly over its life. */
 const PUFF_COLORS = 6;
 
 /** How far the dash's streaks run behind the pod's middle, and how far apart, as shares of its width. */
@@ -259,10 +256,9 @@ export interface HullRun {
 }
 
 /**
- * Which two of the hull's facets an arc crawling over it runs between, as
- * the kit's `podSvg()` finds them: their middles further apart than the
- * least and nearer than the most, in field units, the middle between them
- * clear of the canopy by a margin.
+ * Which two of the hull's facets an arc crawling over it runs between:
+ * their middles further apart than the least and nearer than the most, in
+ * field units, with the midpoint clear of the canopy by a margin.
  */
 const HULL_RUN = { least: 0.3, most: 0.85, clear: 0.12 } as const;
 
@@ -304,11 +300,10 @@ function hullRuns(): readonly HullRun[] {
 }
 
 /**
- * The runs the arcs crawling over the hull at full static take, made once,
- * as the kit's `podSvg()` finds them: between the middles of two of the
- * hull's facets, not its trim's, near each other and clear of the canopy,
- * in order of the way the first lies from the pod's middle, so runs taken
- * a share of the list apart lie round the hull.
+ * The runs the arcs crawling over the hull at full static take, made once:
+ * between the middles of two of the hull's facets, not its trim's, near
+ * each other and clear of the canopy, in order of the angle from the pod's
+ * middle, so runs taken a share of the list apart lie round the hull.
  */
 export const HULL_RUNS: readonly HullRun[] = hullRuns();
 
@@ -503,9 +498,8 @@ export interface PodTones {
   /** Its canopy's glass, behind the pilot, near the field's own color, so every pilot's ink reads on it. */
   readonly glass: number;
   /**
-   * The glass's far side from the light, which the fur reaches over, with
-   * less of the accent in a light palette than the kit's 0.3, so every
-   * pilot's ink keeps 3:1 on it there too.
+   * The glass's far side from the light, which the fur reaches over, lightly
+   * tinted in a light palette so every pilot's ink keeps 3:1 contrast on it.
    */
   readonly glassShade: number;
   /** The rim, charged. */
@@ -520,7 +514,7 @@ export interface PodTones {
   readonly flameMiddle: number;
 }
 
-/** Returns the colors a pod is drawn in, in a palette, as the kit's `podTones()` and `fx.mjs`'s `energyOf()` mix them. */
+/** Returns the colors a pod is drawn in, in a palette. */
 export function podTones(palette: BeltPalette): PodTones {
   const light = palette.mode === "light";
   const hull = tonesOf(palette.accent, {
@@ -545,8 +539,8 @@ export function podTones(palette: BeltPalette): PodTones {
 
 /**
  * Returns the colors a puff of exhaust fades through over its life, evenly
- * spaced, as the kit's `puffSvg()` fades it: from the flame's hot middle to
- * its body by a fifth of the way, then on to the field's muted text.
+ * spaced: from the flame's hot middle to its body by a fifth of the way,
+ * then on to the field's muted text.
  */
 export function puffColors(palette: BeltPalette): readonly number[] {
   const { flame } = podTones(palette);

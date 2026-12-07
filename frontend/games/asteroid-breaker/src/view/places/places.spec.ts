@@ -112,12 +112,10 @@ function printOf(marks: readonly Mark[]): number {
 }
 
 /**
- * How many marks each layer of each place holds on a wide field from seed 7,
- * and each layer's print, as the kit's `makeBackdrop()` lays them out
- * (`docs/archive/asteroid-breaker-uplift/art/lib/backdrop.mjs`), Endless's
- * landmark without the constellation, which the kit lays itself; Endless's air,
- * which the kit strews after two draws for its constellation, is the port's
- * own.
+ * Pinned mark counts and fingerprints for each layer of each place on a wide
+ * field from seed 7: Endless's landmark omits the constellation laid out
+ * separately, and Endless's air fingerprint is left unpinned (`null`,
+ * checking only its mark count).
  */
 const KIT: Readonly<
   Record<
@@ -229,7 +227,7 @@ describe("backdropOf", () => {
   });
 
   it.each(PLACE_IDS)(
-    "lays %s out as the kit does, mark for mark and in its order",
+    "lays %s out to its pinned counts and fingerprints, mark for mark and in order",
     (place) => {
       const { wash, landmark, air } = backdropOf({
         place,

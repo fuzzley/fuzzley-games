@@ -1,5 +1,4 @@
-// The careless player each level must clear often enough
-// (docs/archive/brick-fuzz-pop/plan.md, "The guarantee"), @fz/brick-wall's,
+// The careless player each level must clear often enough, @fz/brick-wall's,
 // over the game's play of a line, and the floors it is held to. Its floors
 // are held over seeds in every browser's arithmetic as the certificates are,
 // so this is held as the rules are (eslint.config.js), to their fence and
@@ -16,8 +15,8 @@ import { linePlayOf } from "./solver";
 
 /**
  * How often, in percent, the careless player must clear each level of a
- * set, by the set's id, on every depth: `plan.md`'s floors, which the
- * specs and `yarn report:levels` hold it to.
+ * set, by the set's id, on every depth, which the specs and
+ * `yarn report:levels` hold it to.
  */
 export const CASUAL_FLOORS: Readonly<Record<string, number>> = {
   "warm-up": 90,

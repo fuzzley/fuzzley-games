@@ -1,9 +1,7 @@
-// The sparks a broken rock sheds, as the art kit draws its motes
-// (`docs/archive/asteroid-breaker-uplift/art/lib/things.mjs`' `moteSvg()` and
-// `moteDrawnSvg()`): each a four-point spark in the accent's energy, its
-// bright middle in its body, a soft halo of the accent about it, which the
-// scene shows; one the ship draws in streaks toward the pod, a tail behind
-// it, and one in its last second blinks.
+// The sparks a broken rock sheds: each a four-point spark in the accent's
+// energy, its bright middle in its body, a soft halo of the accent about it,
+// which the scene shows; one the ship draws in streaks toward the pod, a
+// tail behind it, and one in its last second blinks.
 
 import { keysOf, recordOf } from "@fz/core/records";
 import {

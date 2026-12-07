@@ -1,8 +1,6 @@
 // A tough brick: its row's tile under a die's pips for the hits it has left and
-// a crack for each hit it has taken, `tough()` in
-// `docs/archive/brick-fuzz-pop/art/make-art.mjs`. The pips and the cracks are
-// frames of their own, which the kinds that count their hits stack over a tile
-// too.
+// a crack for each hit it has taken. The pips and the cracks are frames of
+// their own, which the kinds that count their hits stack over a tile too.
 
 import { cellFrame, detailed } from "@fz/brick-wall/view/art";
 import { itemAt } from "@fz/core/records";

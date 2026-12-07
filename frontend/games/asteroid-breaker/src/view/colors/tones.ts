@@ -1,7 +1,6 @@
-// The tones a rock's marks are drawn in, from its ink, as the art kit's
-// `tonesOf()` (`docs/archive/asteroid-breaker-uplift/art/lib/palettes.mjs`)
-// mixes them: each a mix of the ink with white, or with the palette's field or
-// its text, so the marks add no color to a palette.
+// The tones a rock's marks are drawn in, from its ink: each a mix of the
+// ink with white, or with the palette's field or its text, so the marks add
+// no color to a palette.
 
 import { clamp, lerp } from "@fz/core/math";
 import type { ColorMode } from "@fz/style/themes";
@@ -26,10 +25,12 @@ export interface ToneGround {
 }
 
 /**
- * Returns a color a share of the way from one to another, each channel
- * rounded, as the kit mixes them, so a tone is the kit's to the last bit;
- * `@fz/phaser/color`'s `mixColors()` weighs the two the other way about,
- * which rounds a channel differently now and then.
+ * Returns a color a share of the way from one to another with each channel
+ * rounded via `lerp()`.
+ *
+ * `@fz/phaser/color`'s `mixColors()` weighs the two operands the other way
+ * around, which rounds a channel differently now and then and would shift
+ * the pinned tones in `tones.spec.ts`.
  */
 export function mixTone(from: number, to: number, share: number): number {
   const channel = (shift: number): number =>

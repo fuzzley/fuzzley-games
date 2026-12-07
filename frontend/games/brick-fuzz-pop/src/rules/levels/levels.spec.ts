@@ -574,8 +574,7 @@ describe("the levels", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  // plan.md's table of the drafts, but Switchboard's, eased since in
-  // build.mjs: each wall's rows, the bricks it needs and their hits.
+  // Each wall's pinned figures: its rows, the bricks it needs and their hits.
   it.each([
     ["hello-wall", 17, 64, 64],
     ["stripes", 18, 74, 74],
@@ -614,7 +613,7 @@ describe("the levels", () => {
     ["six-pack", 21, 118, 276],
     ["the-great-wall", 33, 252, 580],
   ])(
-    "build %s as its draft: %s rows, %s bricks needed, %s hits",
+    "holds %s to its pinned figures: %s rows, %s bricks needed, %s hits",
     (id, rows, needed, hits) => {
       const level = parseLevel(dataOf(id));
       const bricks = bricksOf(level);

@@ -1,7 +1,6 @@
 // A bomb: a round bomb cut out of a tile in the danger color, a short fuse, a
 // spark at its end, `@fz/phaser/bricks`' `bombMark()`, and a dot toward each
-// of the bricks around it that the spark leaves room for, `bomb()` in
-// `docs/archive/brick-fuzz-pop/art/make-art.mjs`.
+// of the bricks around it that the spark leaves room for.
 
 import { cellFrame, detailed } from "@fz/brick-wall/view/art";
 import { bombMark } from "@fz/phaser/bricks";

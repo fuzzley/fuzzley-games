@@ -1,8 +1,7 @@
 import { mixTone, tonesOf } from "./tones";
 
-// The tones the art kit's `tonesOf()`
-// (`docs/archive/asteroid-breaker-uplift/art/lib/palettes.mjs`) mixes for a
-// stone's ink and a volatile rock's, in each palette, copied from the kit.
+// Pinned tones mixed by `tonesOf()` for a stone's ink and a volatile rock's
+// ink in each palette.
 const KIT_TONES = [
   {
     name: "a stone's ink in classic",
@@ -80,7 +79,7 @@ const KIT_TONES = [
 
 describe("tonesOf()", () => {
   it.each(KIT_TONES)(
-    "mixes the tones of $name as the kit does",
+    "mixes the pinned tones of $name",
     ({ mode, field, text, ink, tones }) => {
       expect(tonesOf(ink, { mode, field, text })).toEqual(tones);
     },

@@ -129,11 +129,9 @@ const EMBER_SIZE = 0.2;
 const BOLT_WIDTH = 0.14;
 
 /**
- * The kit's capsule, after `capsule()` in
- * `docs/archive/brick-breaker-uplift/art/scene.mjs`, 80 tall: how far its
- * lip lies below its body, a good one's and a bad one's; its shine, how far
- * below the body's top and how tall; how far a bad one's ends point; and how
- * wide its symbol is.
+ * Capsule proportions in an 80-unit-tall coordinate space: how far its lip
+ * lies below its body (good and bad), its shine offset and height, how far
+ * a bad capsule's ends point, and how wide its symbol is.
  */
 const KIT_CAPSULE = {
   height: 80,

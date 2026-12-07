@@ -1,9 +1,9 @@
 // A cage: a steel tile, its inside darker, a friend behind four bars, and, once
-// it has taken a hit, a bar broken and a crack in its frame, `cage()` in
-// `docs/archive/brick-fuzz-pop/art/make-art.mjs`. Each cage holds a friend in
-// an ink of its own, which its tint picks, so a cage is two layers: its tile
-// and inside with its friend, a frame for each ink, under its bars, whole or
-// hit, drawn with `@fz/phaser/bricks`' `cagedFriend()` and `cageBars()`.
+// it has taken a hit, a bar broken and a crack in its frame. Each cage holds a
+// friend in an ink of its own, which its tint picks, so a cage is two layers:
+// its tile and inside with its friend, a frame for each ink, under its bars,
+// whole or hit, drawn with `@fz/phaser/bricks`' `cagedFriend()` and
+// `cageBars()`.
 
 import { cellFrame, detailed } from "@fz/brick-wall/view/art";
 import { itemAt } from "@fz/core/records";

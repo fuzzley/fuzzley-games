@@ -1,8 +1,7 @@
 // The fuzzballs' art: `@fz/phaser`'s fuzzball, its fur combed by its
-// charge (`combedStrands()`), after `fuzzball()`, `flame()` and `hotShot()` in
-// `docs/archive/brick-fuzz-pop/art/make-art.mjs`. The player's at each charge,
-// sparking at a full one (`wornSparks()`); the hot shot under a crown of
-// flame (`wornFlames()`), each outlined as one with what it wears
+// charge (`combedStrands()`). The player's at each charge, sparking at a
+// full one (`wornSparks()`); the hot shot under a crown of flame
+// (`wornFlames()`), each outlined as one with what it wears
 // (`fuzzballWearing()`); a friend in each ink; and the eyes they all wear, a
 // frame of their own that the scene moves the way a fuzzball looks. A
 // triple shot's mates are the player's fuzzball again, in its ink and at its

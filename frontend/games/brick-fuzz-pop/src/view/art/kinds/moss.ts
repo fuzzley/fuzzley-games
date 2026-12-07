@@ -1,9 +1,8 @@
 // A moss brick, which grows a hit back after each round it survives: an earthy
 // tile under a scalloped cap of moss with a two-leaved sprout cut out of it,
 // `@fz/phaser/bricks`' `scallopedCap()` and `sproutMark()`, and a die's pips
-// below for the hits it has left, `moss()` in
-// `docs/archive/brick-fuzz-pop/art/make-art.mjs`. Its tile is the plain brick's
-// in amber, the moss's body, and its cap and its pips are frames over it.
+// below for the hits it has left. Its tile is the plain brick's in amber, the
+// moss's body, and its cap and its pips are frames over it.
 
 import { cellFrame } from "@fz/brick-wall/view/art";
 import { TINT, inkAt } from "@fz/brick-wall/view/inks";

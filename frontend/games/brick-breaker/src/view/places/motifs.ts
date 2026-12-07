@@ -1,8 +1,6 @@
-// Each place's motifs, as the uplift's places sheet draws them
-// (`docs/archive/brick-breaker-uplift/art/scene.mjs`, `motif()`): a few
-// shapes about a middle, sized and turned by the tile that lays them out,
-// in shares of their size, stroked round at their ends and corners, as the
-// sheet strokes them, but for a cog's outline, or filled.
+// Each place's motifs: a few shapes about a middle, sized and turned by the
+// tile that lays them out, in shares of their size, stroked round at their
+// ends and corners (except a cog's outline), or filled.
 
 import {
   type Area,
@@ -23,9 +21,9 @@ import {
 } from "@fz/phaser/shapes";
 
 /**
- * Draws one of a place's motifs about a middle, `size` device pixels across
- * as the sheet sizes it, in an ink: which of its motifs, and how far it is
- * turned, as `pick`, from 0 to 1, chooses.
+ * Draws one of a place's motifs about a middle, `size` device pixels across,
+ * in an ink: which of its motifs, and how far it is turned, as `pick`, from
+ * 0 to 1, chooses.
  */
 export type Motif = (
   middle: Point,
@@ -124,8 +122,8 @@ const TOOTH_TOP = 0.5 * Math.cos((8 * Math.PI) / 180);
  * The workshop's: a drawing board's crosses, and cogs.
  *
  * A cog's outline is one polyline, from the middle of a tooth's top round to
- * it again, mitred at its corners where the sheet rounds them, as a stroke
- * of a line and a dot for each of its 32 corners would weigh down the page's
+ * it again, mitred at its corners rather than rounded, as a stroke of a
+ * line and a dot for each of its 32 corners would weigh down the page's
  * mask, which writes every command out; its corners are no sharper than
  * {@link SHARPEST} for {@link coverOf}.
  */

@@ -1,5 +1,4 @@
-// A brick, and the chunky tile most kinds of brick are drawn on: `chunky()`
-// and `brick()` in `docs/archive/brick-fuzz-pop/art/make-art.mjs`, the slab
+// A brick, and the chunky tile most kinds of brick are drawn on: the slab
 // `@fz/phaser/bricks` draws in a square tile's shares (`TILE_SLAB`).
 
 import { cellFrame } from "@fz/brick-wall/view/art";

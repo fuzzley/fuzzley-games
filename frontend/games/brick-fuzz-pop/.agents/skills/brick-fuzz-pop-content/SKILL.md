@@ -1,6 +1,6 @@
 ---
 name: brick-fuzz-pop-content
-description: What adding a level, a set of levels, a brick kind or a brick trait to Brick Fuzz Pop takes, with the files to write, the order they land in and the checks that hold each. Triggers on: frontend/games/brick-fuzz-pop level, level set, brick kind, brick trait, LEVEL_SETS, BRICK_KINDS, LEGEND, TRAIT_RULES, build.mjs, CASUAL_FLOORS.
+description: What adding a level, a set of levels, a brick kind or a brick trait to Brick Fuzz Pop takes, with the files to write, the order they land in and the checks that hold each. Triggers on: frontend/games/brick-fuzz-pop level, level set, brick kind, brick trait, LEVEL_SETS, BRICK_KINDS, LEGEND, TRAIT_RULES, CASUAL_FLOORS.
 ---
 
 # Adding to Brick Fuzz Pop
@@ -9,9 +9,9 @@ What each addition to the game takes. How the specs run, how the
 certificates and the floors are found and replayed, and what to do when a
 replay or a floor fails are the
 [`brick-fuzz-pop-testing`](../brick-fuzz-pop-testing/SKILL.md) skill's. The
-design and the kinds' table ("The bricks") are in
-`docs/archive/brick-fuzz-pop/plan.md`. Paths are relative to
-`frontend/games/brick-fuzz-pop/`.
+cataloged kinds are in `src/rules/catalog/bricks.ts`, the legend is in
+`src/rules/levels/legend.ts`, and each set's levels live in
+`src/rules/levels/`. Paths are relative to `frontend/games/brick-fuzz-pop/`.
 
 ## What Holds an Addition
 
@@ -29,7 +29,7 @@ design and the kinds' table ("The bricks") are in
   pictures read the catalog,** so a new kind changes none of them.
 - **The specs hold the rest:**
   - `src/rules/levels/levels.spec.ts`: the rules a level keeps, each kind
-    first used at its level, and each drafted wall's rows, bricks and hits.
+    first used at its level, and each wall's pinned rows, bricks and hits.
   - `src/rules/catalog/catalog.spec.ts`: every kind's fields as the
     catalog's rules have them, in its levels' order.
   - `src/rules/levels/legend.spec.ts`: a character for every cataloged
@@ -51,8 +51,7 @@ Its block in its set's file in `src/rules/levels/`, with the four keys of
 `parseLevel()` refuses.
 
 - **Its `id` is for good.** The records, the progress, the certificates and
-  the pars are kept by it. `build.mjs` makes it from the draft's `name`, so
-  a level renamed takes a new id.
+  the pars are kept by it, so a level renamed keeps its id.
 - **Its `bricks`** are a row of nine of the legend's characters for each of
   the wall's rows, from the top, `.` for none. Read `LEGEND` for the
   characters: each names a kind, its hits and the faces a plated brick's
@@ -81,18 +80,13 @@ level to the rest:
 
 ### Drawing It
 
-A wall is drawn in `docs/archive/brick-fuzz-pop/levels/build.mjs`'s
-`DRAFTS`: a `name`, a `boon`, its `courses`, each a few rows top first, and
-its `order`, the courses by letter from the lowest up, a digit in it the
-rows of air before the next course in place of one. Every portal is drawn
-`@`, and the script marks a wall's second pair `&`. `SETS` takes the drafts
-nine at a time, in order, so a level added rather than redrawn moves every
-later set's.
-
-`node docs/archive/brick-fuzz-pop/levels/build.mjs` writes every set's draft
-beside itself, from any folder. Copy the set's file into `src/rules/levels/`
-as it is written, and give a new level its row in `levels.spec.ts`' table of
-the drafts, which nothing else asks for.
+The set JSON files in `src/rules/levels/`, imported in
+`src/rules/levels/levels.ts`, are the levels' source. Add or edit a level
+directly in its set's JSON file as a `LevelData` object (`id`, `name`,
+`boon`, and `bricks`, top row first, nine legend characters a row, with `@`
+for the first portal pair and `&` for the second), and add or update its row
+in `src/rules/levels/levels.spec.ts`'s wall-figures table (its rows, the
+bricks it needs, and their hits).
 
 **A level's number is its place across the sets.** A level put before
 others moves their numbers, and with them the seeds of their floors' games
@@ -109,9 +103,9 @@ and a line certified anew under the screenshots' run moves it.
    its lines and its pars.
 3. `yarn vitest run --project sim src/rules/levels`, which replays its
    lines on every depth and holds the careless player to its set's floor.
-4. `yarn report:levels`. A level under its set's floor is redrawn from its
-   courses, or eased, and certified again, until its floor spec passes on
-   its own seeds.
+4. `yarn report:levels`. A level under its set's floor is redrawn in its
+   set's JSON file in `src/rules/levels/` and certified again until its
+   floor spec passes on its own seeds.
 
 The testing skill's "The Certificates and the Floors" and "When a Replay
 Fails" say how the scripts and the specs work, and what to do when one
@@ -119,10 +113,10 @@ fails.
 
 ## A Set
 
-- **Its drafts,** nine in `build.mjs`'s `DRAFTS`, and its entry in that
-  script's `SETS`, which writes its file.
-- **Its file** in `src/rules/levels/`, an `id`, a `name` and its `levels`,
-  imported in `src/rules/levels/levels.ts` and placed in `LEVEL_SETS`.
+- **Its file** in `src/rules/levels/`, an `id`, a `name` and its nine
+  `levels`, imported in `src/rules/levels/levels.ts` and placed in
+  `LEVEL_SETS`, with each level's row in `src/rules/levels/levels.spec.ts`'s
+  wall-figures table.
 - **Its floor,** the times in 100 the careless player must clear each of
   its levels, in `CASUAL_FLOORS` (`src/testing/casual.ts`).
 - **Its three floor specs,**

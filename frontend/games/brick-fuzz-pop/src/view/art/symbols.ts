@@ -5,9 +5,7 @@
 // shares with Brick Breaker's art, under the names its kinds take it by: a
 // point at shares of an area, an outline whose edges lie on whole device
 // pixels, a die's pips, a point turned, a diamond and a line drawn as a band.
-// The art's numbers are the design's
-// (`docs/archive/brick-fuzz-pop/art/make-art.mjs`), each written as a share
-// of the cell its 100-unit square is.
+// Each dimension is written as a share of the cell's square.
 
 import {
   type FillStyle,

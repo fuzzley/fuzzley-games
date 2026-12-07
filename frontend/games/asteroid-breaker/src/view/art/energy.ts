@@ -1,10 +1,8 @@
-// The field's energy, as the art kit's `fx.mjs` draws it
-// (`docs/archive/asteroid-breaker-uplift/art/lib/fx.mjs`): the tones a glowing
-// thing is drawn in; the soft halo in each glowing thing's own color under
-// it, under plain alpha, never an additive blend, as the kit's `glow()`
-// draws one, which the scene shows as an image of one soft disc, tinted,
-// turned, scaled and faded; each weapon's shot; the muzzle's flash; and
-// the halo of the pod's flame.
+// The field's energy: the tones a glowing thing is drawn in; the soft halo
+// in each glowing thing's own color under it, under plain alpha, never an
+// additive blend, which the scene shows as an image of one soft disc,
+// tinted, turned, scaled and faded; each weapon's shot; the muzzle's flash;
+// and the halo of the pod's flame.
 
 import { clamp } from "@fz/core/math";
 import { recordOf } from "@fz/core/records";
@@ -115,7 +113,7 @@ export const MOST_ROCK_HALOS = Math.max(
 /** White, which a glowing thing's middle is lifted toward on a dark field. */
 const WHITE = 0xffffff;
 
-/** Describes the tones a glowing thing of a color is drawn in, as the kit's `energyOf()` gives them. */
+/** Describes the tones a glowing thing of a color is drawn in. */
 export interface Energy {
   /** Its middle, the brightest of it on a dark field and its densest ink on a light one. */
   readonly hot: number;
@@ -146,9 +144,8 @@ export function energyOf(
 }
 
 /**
- * Describes a weapon's shot as the kit cuts it (`makeShot()` in
- * `art/lib/fx.mjs`), in field units about the middle it hits with, pointing
- * along x.
+ * Describes a weapon's shot, in field units about the middle it hits with,
+ * pointing along x.
  */
 export interface ShotShape {
   /** Its body, outlined in the field's color and filled in its energy's body. */
@@ -163,12 +160,12 @@ export interface ShotShape {
   readonly barbs: readonly (readonly Point[])[];
 }
 
-/** Returns points written as pairs, across and down, as the kit writes them. */
+/** Returns points written as `[x, y]` pairs. */
 function pointsOf(pairs: readonly (readonly [number, number])[]): Point[] {
   return pairs.map(([x, y]) => ({ x, y }));
 }
 
-/** Returns a capsule along x, round at its nose and flat at its back, as the kit's `bolt()`. */
+/** Returns a capsule along x, round at its nose and flat at its back. */
 function bolt(back: number, nose: number, half: number): Point[] {
   const round = Array.from({ length: 7 }, (_, i) => {
     const a = -TURN / 4 + (i / 6) * (TURN / 2);
@@ -178,8 +175,8 @@ function bolt(back: number, nose: number, half: number): Point[] {
 }
 
 /**
- * Each weapon's shot, as the kit cuts it: the gun's bolt, Spread's three
- * lighter ones, Rapid's small dart and Lance's long needle with its barbs.
+ * Each weapon's shot: the gun's bolt, Spread's three lighter ones, Rapid's
+ * small dart and Lance's long needle with its barbs.
  */
 export const SHOTS: Readonly<Record<WeaponId, ShotShape>> = {
   gun: {
@@ -260,8 +257,8 @@ const TAIL_FOOT = 0.1;
 
 /**
  * How far a shot's outline reaches past its body, in field units, where that
- * is more than a CSS pixel: half the kit's line round it, joined round, so
- * it holds that far out at the dart's and the needle's sharp corners too.
+ * is more than a CSS pixel: half its stroke width, joined round, so it
+ * holds that far out at the dart's and the needle's sharp corners too.
  */
 export const SHOT_OUTLINE = 0.08;
 
@@ -298,10 +295,9 @@ export const SHOT_REACH: Readonly<Record<WeaponId, number>> = recordOf(
 );
 
 /**
- * Returns a weapon's shot's frame, drawn as the kit's `shotSvg()` draws it
- * but its halo, which the scene shows: its tail in three layers of its
- * body's tone, its body outlined in the field's color, a line round it
- * joined round as the kit's is, its middle in the field's text, and a
+ * Returns a weapon's shot's frame without its halo, which the scene shows:
+ * its tail in three layers of its body's tone, its body outlined in the
+ * field's color with round joins, its middle in the field's text, and a
  * lance's barbs where the field keeps its fine marks.
  */
 function shotArt(
@@ -355,10 +351,9 @@ export interface MuzzleBeat {
 }
 
 /**
- * The muzzle's flash's two beats, as the kit's `muzzleFlashSvg()` draws
- * them: whole, then the same star smaller and fainter, fading, so a still
- * of either reads as a flash. Its frame is the first; the second shows it
- * scaled and faded.
+ * The muzzle's flash's two beats: whole, then the same star smaller and
+ * fainter, fading, so a still of either reads as a flash. Its frame is the
+ * first; the second shows it scaled and faded.
  */
 export const MUZZLE_BEATS: readonly [MuzzleBeat, MuzzleBeat] = [
   { size: 1, alpha: 1, glow: 0.95 },
@@ -400,13 +395,12 @@ export function muzzleHalo(beat: MuzzleBeat): Halo {
 }
 
 /**
- * The halo of the pod's flame behind each engine, as the kit's pod draws
- * it: the flame's length at full thrust, in field units, as `pod_art.ts`'
- * flame frame draws it; how far behind its engine the halo's middle lies
- * and how far it reaches past the engine's width, as shares of the flame's
- * length; and how opaque it is in each mode, the kit's opacity for it,
- * which the palette's halo strength doesn't weaken again, the disc fading
- * as it does, as a rock's halo takes the kit's opacity alone.
+ * The halo of the pod's flame behind each engine: the flame's length at
+ * full thrust, in field units, as `pod_art.ts`' flame frame draws it; how
+ * far behind its engine the halo's middle lies and how far it reaches past
+ * the engine's width, as shares of the flame's length; and its opacity in
+ * each mode, used directly without scaling again by the palette's halo
+ * strength (like a rock's halo).
  */
 export const FLAME_GLOW = {
   full: 1.15,

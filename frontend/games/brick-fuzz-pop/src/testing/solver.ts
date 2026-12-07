@@ -1,9 +1,8 @@
 // How the game plays a level's line, which @fz/brick-wall's solver searches
-// for the levels' certificates and replays to hold them to their levels
-// (docs/archive/brick-fuzz-pop/plan.md, "The guarantee"), and its careless
-// player plays. A line found in Node must clear its level in every browser,
-// so this is held as the rules are (eslint.config.js), to their fence and
-// their exact arithmetic.
+// for the levels' certificates and replays to hold them to their levels,
+// and its careless player plays. A line found in Node must clear its level
+// in every browser, so this is held as the rules are (eslint.config.js), to
+// their fence and their exact arithmetic.
 
 import { AIM_COUNT } from "@fz/brick-wall/rules/aims";
 import * as solver from "@fz/brick-wall/testing/solver";

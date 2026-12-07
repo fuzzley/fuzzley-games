@@ -1,6 +1,5 @@
-// A steel brick, which never breaks: `steel()` in
-// `docs/archive/brick-fuzz-pop/art/make-art.mjs`, its frame and rivets cut out
-// in the marks' color, as the palette has them (`kinds.steel.glyph`), under
+// A steel brick, which never breaks: its frame and rivets cut out in the
+// marks' color, as the palette has them (`kinds.steel.glyph`), under
 // `@fz/phaser/bricks`' `sheen()`.
 
 import { cellFrame, detailed } from "@fz/brick-wall/view/art";
