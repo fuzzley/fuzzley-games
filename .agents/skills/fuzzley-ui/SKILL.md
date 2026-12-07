@@ -1,203 +1,35 @@
 ---
 name: fuzzley-ui
-description: Which piece of the shared libraries under frontend/lib/ to reach for (a token, mixin, component, service or helper), how an app adopts them, and what a change to one keeps. Triggers on: @fz/style, @fz/ui, @fz/game-ui, @fz/core, @fz/brick-wall, fz-dialog, fz-icon, design tokens, palette, game bar, settings drawer, RunLifecycle, storedSignal, FieldPlay, shared component.
+description: Which piece of the shared libraries under frontend/lib/ to reach for (a token, mixin, component, service or helper), how an app adopts them, and what a change to one keeps. Triggers on: @fz/style, @fz/ui, @fz/game-ui, @fz/core, @fz/brick-wall, @fz/dev, fz-dialog, fz-icon, design tokens, palette, game bar, settings drawer, RunLifecycle, storedSignal, FieldPlay, shared component.
 ---
 
 # The shared UI libraries
 
 The site and the games share how they look and much of how they behave
-through the libraries under `frontend/lib/`. This skill says which piece to
-reach for, how an app takes them up, and what a change to a library keeps. A
-library's own `AGENTS.md` adds the few rules that are its own.
+through the libraries under `frontend/lib/`. This skill routes to each
+library's pieces, says how an app takes them up, and sets out what a change
+to a library keeps. A library's own `AGENTS.md` adds the few rules that are
+its own.
 
-- **`@fz/style`:** Every app, Angular or not: the palettes and tokens, the global stylesheet, fragments such as `.fz-button`, Sass mixins, `theme.js`, the fuzzball and the page's icons, and the stylelint preset. Its rules: `frontend/lib/style/AGENTS.md`.
-- **`@fz/ui`:** Every Angular app: dialogs, the confirmation, the announcer, the theme's service and pickers, icons, the radio group, storage, the fuzzball and the wordmark. Its rules: `frontend/lib/ui/AGENTS.md`.
-- **`@fz/game-ui`:** Angular games only: the game bar and its menus, Pause and Sound, the viewport and breakpoints, the page frame, the settings drawer, How to play, the stopwatch, the run's lifecycle and the debug menu. Its rules: `frontend/lib/game-ui/AGENTS.md`.
-- **`@fz/core`:** A game's code with no framework, its rules above all: the seeded random, readers for stored JSON, a clock of fixed steps, an event log, a field's play, a run's stages and keys, sweeps and the sound mix. Its rules: `frontend/lib/core/AGENTS.md`.
-- **`@fz/brick-wall`:** The wall games' code, laid out in a game's own layers: each entry is taken by the same layer of a game, or one above it. Its rules: `frontend/lib/brick-wall/AGENTS.md`.
-- **`@fz/phaser`:** Games drawn with Phaser: the canvas component, the host, a scene's helpers, shapes, inks and bricks, and headless Phaser for specs. The `phaser-core` skill covers it. Its rules: `frontend/lib/phaser/AGENTS.md`.
-- **`@fz/dev`:** Every workspace's checks and builds, never an app's bundle: the ESLint, TypeScript, Vitest and Vite presets, a reporter of slow tests, and what `tools/` scripts share. Its rules: `frontend/lib/dev/AGENTS.md`.
+## References
 
-An entry maps into its library's `src/`, as the `exports` of its
-`package.json` say: `@fz/ui/dialog` is `frontend/lib/ui/src/dialog/`, and
-`@fz/core/clock` is `frontend/lib/core/src/clock.ts`.
+| Library              | Read                                                                                                                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`@fz/style`**      | [references/style.md](references/style.md) — Every app: palettes, tokens, global CSS, `.fz-button`, mixins, `theme.js`, fuzzball, page icons, stylelint, testing                   |
+| **`@fz/ui`**         | [references/ui.md](references/ui.md) — Every Angular app: dialogs, confirm, announcer, theme, icons, radio group, storage, fuzzball, capture, picture, `onDemand()`, testing       |
+| **`@fz/game-ui`**    | [references/game-ui.md](references/game-ui.md) — Only Angular games: bar/menus, viewport, frame, settings, Less motion, help, Levels, `RunLifecycle`, reports, debug, testing      |
+| **`@fz/core`**       | [references/core.md](references/core.md) — Framework-free rules/view: random, JSON readers, clock, event log, `FieldPlay`, run/keys, sweeps, sound mix, undo, motion, testing      |
+| **`@fz/brick-wall`** | [`brick-wall-pieces`](../../../frontend/lib/brick-wall/.agents/skills/brick-wall-pieces/SKILL.md) — Wall games' layered library (`rules`, `view`, `scene`, `app`, `testing`)       |
+| **`@fz/phaser`**     | [`phaser-core`](../phaser-core/SKILL.md) — Phaser games: canvas, host, scene helpers, shapes, paint, fuzzball, bricks, inks, layout, headless Phaser testing                       |
+| **`@fz/dev`**        | [references/dev.md](references/dev.md) — Checks, builds and `tools/` (never bundled): ESLint/Vitest/Vite/tsconfig presets, Chrome, layout, screenshots, sounds/synth, spec helpers |
 
-## Reach for the library first
-
-Before writing a style or a component, look for it here. An app writes its
-own only for what is its alone. A line names the piece and its entry. The
-piece's doc comment says what it takes and what it does.
-
-### Tokens, classes and mixins: `@fz/style`
-
-`fz.` below is `@use "@fz/style" as fz;`. A game's component stylesheets
-take the same mixins, and `@fz/game-ui`'s, through the game's own toolkit
-(a `@use` of the game's `styles` as `*`, which forwards `@fz/game-ui/toolkit`), so there
-they carry no prefix. Each mixin's doc comment, in
-`frontend/lib/style/src/toolkit/`, says the markup it styles.
-
-- **A color:** A palette role, `var(--fz-<role>)`, one of `PALETTE_ROLES` in `frontend/lib/style/src/themes.ts`, or a tint of the text: `--fz-wash-1` to `-4` for a fill, `--fz-edge-1` to `-4` for a border; `--fz-accent-wash` and `--fz-danger-wash` for a chosen or a danger fill, and `--fz-focus-ring-color`
-- **A label on a filled color:** Its pair: `--fz-on-accent`, `--fz-on-warning`, `--fz-on-danger`, and `--fz-on-felt` for what is drawn on a game's table
-- **A bar, drawer, modal, card or well over a game:** A surface: `--fz-bar-glass`, `--fz-panel-glass`, `--fz-float`, `--fz-well`. Each is glass in a dark palette and solid in a light one
-- **Space, type, radius, shadow, motion:** The scales: `--fz-space-*`, `--fz-font-*`, `--fz-leading-*`, `--fz-radius-*`, `--fz-shadow-*`, `--fz-ease-*`, `--fz-duration-*`, `--fz-tap-target`
-- **A button:** `class="fz-button"`, with a tone (`fz-button-secondary`, `-warning`, `-danger`) or a shape (`fz-button-circle`, `-block`, `-large`) beside it. It dims itself while `disabled` or `aria-disabled="true"`
-- **A small label:** `class="fz-badge"`, or `fz-badge fz-badge-accent`
-- **Text only a screen reader reads:** `class="fz-visually-hidden"`, or the `fz.visually-hidden` mixin
-- **A frosted surface, an icon button, a tap target:** `fz.glass($blur)`, `fz.icon-button`, `fz.tap-target`, `fz.transition(…)`, `fz.flex-center`
-- **A dialog's card, its close button, its tiles:** `fz.dialog-card($width)`, `fz.close-button` (`fz.corner-close-button` in the card's corner), `fz.field-label` over a setting, `fz.choice-tile`, `fz.start-tile` for a level a run starts at, `fz.result-card`
-- **How to play's words and keys, and a drawer's settings:** `fz.help-text`, `fz.help-controls` and `fz.setting-fields`, at the top level of the stylesheet of the component that projects them, which the dialog's own rules can't reach
-- **A game's board drawn on a canvas, and its focus ring:** `fz.canvas-board-host` on the board's `:host`, and `fz.board-focus-ring($offset, $application)` on the element the ring is drawn on
-- **A card over a game's board, such as Paused:** `fz.board-card-layer($bottom)` on the layer the cards show in, `fz.board-card($room)` on the card, and `fz.board-card-small` inside the game's own container query for a small board
-- **A panel beside a game's board, as a wide room's:** `fz.board-panel` on the panel, which the board lays where `@fz/phaser/layout`'s `sidePanels()` puts it
-- **The fuzzball with no Angular:** `FUZZBALL`, its shapes, `fuzzballShape()`, posed as plain geometry, and `fuzzballSvg()`, a file of it, at any of `FUZZBALL_FACES`, such as `happy` or `cross`, from `@fz/style/fuzzball`
-- **The tab's icon:** Nothing of the page's own: `fuzzleyStyle()` writes the icons and the tags that link them (step 2 below), and `ThemeService` recolors the SVG to the palette in use
-
-### Angular pieces: `@fz/ui`
-
-- **A modal:** `<fz-dialog>` from `@fz/ui/dialog`, whose host owns `open` and lowers it when `closed` asks; `backdrop="clear"` leaves the page in sight; `DialogService.anyOpen` says whether any in the page is open; it never scrolls, so a tall card scrolls itself
-- **A yes-or-no question:** `ConfirmService.ask()` from `@fz/ui/confirm`, with one `<fz-confirm-dialog />` in the app's root template
-- **Telling a screen reader what changed:** `AnnouncerService.say()` from `@fz/ui/announcer`, with one `<fz-announcer />` in the app's root template and one in each modal dialog that speaks while open
-- **Choosing a palette:** `<fz-theme-menu>` in a header, `<fz-theme-picker>` in a settings panel, both from `@fz/ui/theme`; `ThemeService` for the rest
-- **A palette role's value in code, such as for a canvas:** `ThemeService.role("felt")`, a signal that follows the palette; `ThemeService.roles({ ground: "field" })` for several, as one record under the keys given; `ThemeService.mode`, whether it is light or dark
-- **An icon:** `<fz-icon name="…">` from `@fz/ui/icon`. A new one is a name in `ICON_NAMES` in `frontend/lib/ui/src/icon/icon.component.ts`, a `@case` in its template, and a place in `FILLED` there if it is drawn filled
-- **Radio buttons where choosing costs something:** `<fz-choice-list>` from `@fz/ui/radio_group` for a setting's choices as tiles; `[fzRadioGroup]` on any other group of `role="radio"` buttons; `fz.segmented` draws a few short choices side by side
-- **`localStorage`:** `LocalStorageService` from `@fz/ui/storage`, which survives a browser that refuses storage: `storedSignal()` for a setting or a record, which its `forget()` empties, `keepSaved()` for a game under way, its `readVersioned()` and `writeVersioned()` for the rest
-- **Saying where an entry is kept:** `StoredAt` from `@fz/ui/storage`, its key and version, which `storedSignal()` and `keepSaved()` take, as does a store a library builds on them, such as `StoredProgress`
-- **The fuzzball on its own, such as a game's:** `<fz-fuzzball>` from `@fz/ui/fuzzball`, in the text's color, sized by `width` and `height`, at any `face` and static's `lift`
-- **The "Fuzzley Games" name:** `<fz-wordmark>` from `@fz/ui/wordmark`, inside the app's own link
-- **A picture of the page, such as a bug report's:** `PageCaptureService.capture()` from `@fz/ui/capture`: a PNG at CSS pixel size, or null, every `<dialog>` and what carries `CAPTURE_SKIP` left out; a canvas board registers a `CaptureSurface`, drawn from its frame
-- **A picture handed to the player, saved or shared:** `PictureService` from `@fz/ui/picture`: `save(blob, name)` downloads it, `share(blob, name, title)` opens the share sheet where `canShare(file)`; each resolves to `saved`, `shared`, `cancelled` or `failed`
-- **A piece kept out of the first download:** `onDemand(load, host, bindings)` from `@fz/ui/on_demand`, in the component's injection context, `load` its file's `import()`, `.then()` to the component: `@defer` without the 6 kB its runtime adds to the main chunk
-
-### A game's chrome: `@fz/game-ui`
-
-`frontend/games/snake/src/app/bar/bar.component.html` wires a bar with a
-choice, Pause, Sound and the overflow menu.
-
-- **A game's bar:** `<fz-game-bar>` from `@fz/game-ui/game_bar`, filled through `fzBarTitle`, `fzBarStatus` and `fzBarActions`, its `placement`, `compact` and `home` bound to `GameViewportService`
-- **What the bar has no room for:** `<fz-bar-overflow>` from `@fz/game-ui/bar_overflow`, its items given through `withHomeLink(items, barHome)`: `HELP_MENU_ACTION` and `SETTINGS_MENU_ACTION` beside the game's own, and `soundMenuAction()` from `@fz/game-ui/bar_sound`
-- **A choice in a game's bar, such as its level:** `<fz-bar-choice>` from `@fz/game-ui/bar_choice`, in `fzBarTitle` in place of a `.fz-badge`; `choose` emits any choice but the one checked, for the app to start a game with, asking first through `ConfirmService`
-- **Pause and Sound in a game's bar:** `button[fzBarPause]` from `@fz/game-ui/bar_pause`, given the run's `outcome` and `fitsLabel`, the app handing the board back the focus on `resumeRun`; `button[fzBarSound]` from `@fz/game-ui/bar_sound`, given `soundOn`
-- **The title, figures and actions in a game's bar:** The bar's mixins, in the game's toolkit (`@use "../styles" as *;`): `bar-title`, `bar-figures` and `bar-actions`; then, in the host's state that calls for them, `bar-figures-inline`, `bar-figures-paired` and `bar-figures-stacked`
-- **A game's page around its bar:** `game-ui.game-frame` at the top of the app's own stylesheet, as in `frontend/games/minesweeper/src/app/app.component.scss`, with the host's `compact` class and `data-bar` bound to `GameViewportService`
-- **A game's shape: compact, upright, what fits its bar:** `GameViewportService` from `@fz/game-ui/viewport` in code; `below()`, `from()`, `compact`, `phone-portrait`, `phone-landscape` and `short-rail` in a stylesheet; `@fz/game-ui/breakpoints` without Angular
-- **A game that pauses when the player looks away:** `[fzPlayRoom]` from `@fz/game-ui/play_room` on the element holding the board and the controls whose keys steer it: `away` emits `"focus"`, `"hidden"` or `"turned"`, for the app to pause
-- **A sheet a game raises over its room by itself:** `[fzRoomSheet]` from `@fz/game-ui/play_room` on the sheet, such as a result rising after the last move: the focus it takes isn't the player looking away
-- **A game's board taking the keys again after a dialog:** `refocusWhenUncovered(board, runs)` from `@fz/game-ui/play_room`, called in the app's constructor, with no list of the game's dialogs
-- **A game's settings drawer:** `<fz-settings-drawer>` from `@fz/game-ui/settings_drawer`, given `open` and asking through `closed`; the stylesheet of the game's settings component styles what it projects with `fz.setting-fields`; it holds the live region `AnnouncerService` speaks through while it is open, so a game's settings add none
-- **Less motion: as the player chose, else the system:** `lessMotionOf(chosen, allowsMotion)` from `@fz/game-ui/motion`, the player's choice or, until they make one, what `GameViewportService` says; `<fz-less-motion-setting>` in the drawer, given `on` and emitting `changed`, with the line under it projected in the game's own words
-- **CSS motion keeping to a game's Less motion:** `followLessMotion(lessMotion)` from `@fz/game-ui/motion`, in the app's constructor: the root wears `data-fz-less-motion`, under which `@fz/game-ui/global` stills motion
-- **Which version of a game is running:** `<fz-build-info>` from `@fz/game-ui/build_info`, which the settings drawer shows at its bottom, from `BUILD_INFO`: null in a spec, which provides a `BuildInfo` of its own to see the line
-- **A game's debug menu, in development and at `?debug`:** `DEBUG_MENU` from `@fz/game-ui/debug_menu` for whether to offer it, `createTuning(tuned)` for the numbers it tunes, and `<fz-debug-tuning>` below the settings in the drawer, as in `frontend/games/brick-fuzz-pop/src/app/debug/`
-- **A game's How to play:** `<fz-help-dialog>` from `@fz/game-ui/help_dialog`, given `open` and asking through `closed`; `<fz-help-catalog>` and `helpEntries()` from `@fz/game-ui/help_catalog` for its lists of what a field holds
-- **A game's Levels dialog: each set's levels and stars:** `<fz-levels>` from `@fz/game-ui/levels`, given its `intro`, the paragraphs under its heading, its `levels` (`ListedLevel`s), each one's `LevelMark` by id, the `current` level, `mostStars` and the `figure` a tile's best is called; it emits `chosen` and `closed`
-- **A level's tile, drawn by the game itself:** `<ng-template fzLevelTile let-level>` inside `<fz-levels>` (`LevelTileDirective`), drawn in each level's button, which stays the dialog's, handed the level as an `OfferedLevel`, `id` and all; what it draws names the button, in the game's styles
-- **A note at the end of a set's heading:** `<ng-template fzLevelSetNote let-set>` inside `<fz-levels>` (`LevelSetNoteDirective`), read after the set's name, beside its heading, so it says in words what an icon shows; handed the set as an `OfferedSet`, in the game's styles
-- **How far each level is played, as the dialog shows it:** `levelMarksOf(levels, cleared, records, markOf, everyOpen?)` from `@fz/game-ui/levels`, from the progress and the game's records, each read by its `markOf()`, every level open while `everyOpen` is set
-- **A game's progress through its levels, kept by key:** `StoredProgress` from `@fz/game-ui/levels`, which a game's service extends, handing it a `StoredAt` (its key and version, from `@fz/ui/storage`) and its levels: `cleared`, `isOpen(level)`, `recordCleared(id)` and `clear()`
-- **A game's clock:** `StopwatchService` from `@fz/game-ui/stopwatch`: whole seconds, counted only while the page is in view; `formatClock()` from the same entry writes them as "2:13"
-- **Where a game's seeds are drawn from:** `GAME_RANDOM` from `@fz/game-ui/random`: `Math.random` unless a spec provides a source of its own, as one that plays to a known end does
-- **A game's run paused, gone on and started at its keys:** `RunLifecycle` from `@fz/game-ui/run_lifecycle`, which a game's `GameService` extends, as in `frontend/games/snake/src/app/play/game.service.ts`, calling `began()` as each run begins and `mayLoseRun()` before one in progress is lost, with `speedQuestion(name)` for a run at another speed
-- **A game's Report a bug, with its state and a picture:** A `BugReportSource`, its `title` and `tag` (`bb1`), provided as `BUG_REPORT_SOURCE` from `@fz/game-ui/bug_report` in `main.ts`, and one `<fz-bug-report-dialog [touch]>` in the root template, or beside `<fz-settings-drawer>` where a game loads its settings on demand; the drawer shows Report a bug, and `REPORT_PICTURE` takes the picture, with `PageCaptureService`
-- **A game's Clear history, which asks first:** `provideGameHistory(lost, ...stores)` from `@fz/game-ui/history` in `main.ts`, `lost` the sentence the question says is lost in, each store a `HistoryStore` whose `clear()` forgets it, emptied in the order given; or `GAME_HISTORY` provided as a `GameHistory` of the game's own; the drawer then shows `<fz-clear-history-button>` above the version
-- **A reported state loaded back into the game:** `<fz-bug-report-loader (loaded)>` from `@fz/game-ui/bug_report`, in the game's debug menu, shown only at `DEBUG_MENU`, with a line of the game's own projected under its field
-- **A game's state packed into text, or read back:** `packState()` and `unpackState()` from `@fz/game-ui/bug_report`; a Node script imports `frontend/lib/game-ui/src/bug_report/packed.ts` itself, which imports nothing, as `frontend/tools/read-report.mjs` does
-
-### A game's rules and view: `@fz/core`
-
-- **A seeded random, a new seed, a shuffle, a draw:** `createRandom(seed)`, `randomSeed()`, `shuffled()` and `drawFrom(items, random)`, an item drawn from a list, from `@fz/core/random`; `drawAt(seed, n)` for the nth draw with none before it
-- **A design sketch's seeded numbers, bit for bit:** `createXorshift(seed)` from `@fz/core/random`, the sketches' 32-bit xorshift; `xorshiftSeed(seed)` and `nextXorshift(state)` for its bare states, as dice rolled by remainder take them
-- **A seed of its own for each level, wave or what is drawn:** `mixSeed(seed, n, stream)` from `@fz/core/random`, in the stream named for what it seeds, never `seed ^ Math.imul(n, …)` by hand; a new use takes a stream of its own, so the old ones keep their numbers
-- **A draw that keeps its place whatever else a move drew:** `hashOf(a, b, c, d)` from `@fz/core/random`, a whole number below 2³² from four, one of them a salt named for what it draws; `hashShareOf(a, b, c, d)` for a share from 0 up to 1, `hashOf()`'s number over 2³²
-- **A new run's id and seed, past any run taken up:** `RunNumbers` from `@fz/core/run_numbers`, made with `@fz/game-ui/random`'s `GAME_RANDOM`: `next()` for each new run, `takeUp(id)` for a run taken up from a save, so no new run's id meets it
-- **A game's levels numbered from its sets, found by number:** `levelsOf(sets)` from `@fz/core/levels`, each set a `LevelSet` and each level a `NumberedLevel<S, D>`; `levelAt(levels, level)`, which throws for a number the game has no level of, and `levelIdOf(levels, level)` for its id
-- **The levels a run may start at, those cleared as stored:** `isOpen(levels, cleared, level)` and `clearedOf(value, levels)` from `@fz/core/levels`, over a game's levels typed as `IdentifiedLevel`s, each by its `data.id`: the first, any cleared and the one after each
-- **A run's stages and the keys every game shares:** `RunStage`, `RunCommand` and `RUN_KEYS` from `@fz/core/run`, for the rules and the view too: a game spreads `RUN_KEYS` into its own keys; `isUnderWay()` and `hasEnded()` read a stage
-- **A game that moves in fixed steps:** `createStepper(stepMs, maxStepsPerFrame)` from `@fz/core/clock`, bound once, as in `frontend/games/brick-breaker/src/rules/stepper.ts`: its `stepsIn(ms)` keeps a timer in steps, and its `createClock()` makes the clock that `advanceClock(clock, deltaMs)` moves on each frame
-- **What happened in a step, for the scene and shell:** `EventLog` from `@fz/core/event_log`: its writer fills the record `next()` hands it, and each reader visits what is new with `forEachSince()`, then keeps `latest`; a reader holds the log as an `EventLogView`, adding none
-- **A field moved on by a frame's time, its events heard once:** `FieldPlay` from `@fz/core/field_play`, which a game extends and makes for each field, as in `frontend/games/brick-breaker/src/view/level_play.ts`
-- **A wait counted in frames' time, such as before a card:** `Countdown` from `@fz/core/clock`: `start()` it, then `count(deltaMs, markMs)` each frame, which says once that the mark is reached
-- **Many events' sounds, once a frame, at their highest:** `FrameSounds` from `@fz/core/frame_sounds`, made from the sprite's names: `hear()` each event's, `playEach()` once a frame
-- **How each of a sprite's sounds plays in the mix:** `SoundMix` from `@fz/core/sound_mix`, each sound's family, level and takes, which `@fz/phaser/sound`'s `SpritePlayer` plays by
-- **A note's rise up a ladder, such as a chain's or a rally's:** `ladderCentsOf(note, ladder)` from `@fz/core/note_ladder`, in cents for a play's detune, over the game's own ladder or the sound kit's, `CHAIN_CENTS`
-- **A flourish's records, each played in turn:** `Turns` from `@fz/core/turns`: `play(x, y, now)` starts the next and returns it for the painter to fill in, and the painter draws `all` each frame, so a flourish makes nothing as it plays
-- **Points, counts and lists as a player reads them:** `formatPoints()` ("4,250"), `count()` ("2 hints"), `listed()` ("a, b and c") and `ordinal()` ("22nd") from `@fz/core/format`
-- **A value read back from storage, edited or cut short:** `@fz/core/json`'s `isRecord()`, `isWhole()`, `isCount()`, `isFiniteNumber()`, `booleanOr()`, `listOf()` for a list read item by item, `isListOf()` for one kept as it is and `knownIdsOf()` for a saved list of ids kept to those still known; `@fz/core/records`' `isOneOf()` and `isKeyOf()`
-- **A best kept by id and key, as each level's at each speed:** `CountsById` from `@fz/core/json`, read with `countsByIdOf()`, raised with `withHigherCount()`
-- **A data file's key that its type doesn't name:** `unknownKey()` from `@fz/core/json`, against known keys typed `Readonly<Record<keyof Data, true>>`, so a key the type gains must be listed
-- **A catalog's ids, typed as its own:** `keysOf()` from `@fz/core/records`, in the order the catalog writes them, and `recordOf()` for a record with an entry for each
-- **A list's item at a place the code worked out:** `itemAt()` from `@fz/core/records`, which throws a `RangeError` for a place the list hasn't, rather than handing back undefined
-- **A value's earlier states, for the player's Undo:** `UndoSteps<T>` from `@fz/core/undo`, frozen, for the rules to keep in their state: `stepsOf(depth)` holds none, keeping at most `depth`; `withStep(steps, state)` adds the state a change leaves, the oldest dropped past it; `stepBack(steps)` gives the latest and the rest, or null
-- **What of a record storage keeps:** `pick()` from `@fz/core/records`, under a tuple of the keys play changes, `as const satisfies readonly (keyof T)[]`
-- **A key pressed with Ctrl, Alt or Meta, the browser's:** `isShortcut()` from `@fz/core/keys`, in a scene's keys and a shell's alike, before the game reads the key
-- **The keys a game steers by while they are held:** `HeldKeys` from `@fz/core/keys`, made with what each `event.code` steers; `axis()` takes the way pressed last while both are held
-- **A thing drawn between two steps, or a flourish over time:** `lerp()` and `clamp()` from `@fz/core/math`, and `shareDone()` with its curves, `easeOutCubic()` and `fadeAlpha()`
-- **A swell, a flare, a ring or a shake over its time:** `easeOutBack()`, `swellScale()`, `flareScale()` and `ringScale()` from `@fz/core/motion`, each of a share done, from `SWELL`, `FLARE_FROM` and `RING_FROM`; `shakeOf(sinceMs, lengthMs, most, fade, into)` writes a shake, dying away by its `fade`, into a `Shift`
-- **A wobble dying away, or a settle past its end and back:** `wobbleAt(done, swings)` and `settleAt(done, swings)` from `@fz/core/motion`, each of a share done: a wobble from 0, out and back, dying away to 0, as a soft thing does after it lands, and a settle from 0, past 1 and back, dying away toward 1, swinging `swings` times over its time
-- **Whether a blinking cue shows, a time into its blinking:** `blinkShows(elapsedMs, periodMs)` from `@fz/core/motion`, at most `MOST_BLINKS_A_SECOND` a second
-- **A number moved over time by its keys, as a timeline plays:** `Key<E>` and `valueAt(from, keys, ms, ease)` from `@fz/core/keyframes`: each key that has started moves it on from where the one before left it, by the game's own easings, handed in as `ease(easing, done)`; `byStart()` puts the keys, or any list, in the order they start
-- **The score the next life comes at, every so many points:** `nextMarkAfter(score, first, every)` from `@fz/core/math`
-- **A streak's or a chain's multiplier, and its tiers:** `multiplierAt(count, tiers)` from `@fz/core/math`, over the game's ladder, listed from the highest, `as const satisfies readonly MultiplierTier[]`; `tierWords(tiers, noun)` from `@fz/core/format` words it for How to play
-- **A ball that can't pass through what it meets:** `sweepFace()`, `sweepCorner()` and `sweepPoint()` from `@fz/core/sweep`: the share of a `Move` at which it first touches, else `MISSED`; `exposureOf()` for which of a box's sides a grid leaves exposed
-- **A spec that plays a game a frame at a time:** `playUntil()` and `playFor()` from `@fz/core/testing`
-- **A spec file that plays the variant it is named for:** `variantOfSpec(import.meta.filename, variants, folder)` from `@fz/core/testing`
-- **How long a slow spec may take, and a benchmark's times:** `SIM_TIMEOUT_MS` from `@fz/core/testing`, for a `sim` test or a `pure` search that can run long; `sortedTimes()`, `quantile()` and `described()`, a benchmark's times read at their median and 99th percentile
-
-### A wall game's layers: `@fz/brick-wall`
-
-The library's own
-[`brick-wall-pieces`](../../../frontend/lib/brick-wall/.agents/skills/brick-wall-pieces/SKILL.md)
-skill lists what it holds, layer by layer, for a wall game to reach for.
-
-### Drawn with Phaser: `@fz/phaser`
-
-The `phaser-core` skill covers this library. These are the pieces a view or
-a shell reaches for most.
-
-- **A game drawn with Phaser:** `<fz-phaser-canvas>` from `@fz/phaser/canvas`, with `<fz-canvas-cards>` for its Still loading and couldn't be drawn cards
-- **The inks of a game's tiles, or of fuzzballs told apart:** `TILE_INKS` and `FUZZBALL_INKS` from `@fz/phaser/color`, by mode (`TILE_INKS[mode]`), which `cssHex()` writes as CSS for a shell; each game holds them to 3:1 against its own field in its own contrast spec
-- **A frame of a game's art laid out in an area:** `@fz/phaser/shapes`: `within()`, `inset()`, `outlineRoundRect()`, `dashes()` and the rest of `frontend/lib/phaser/src/shapes/areas.ts`
-- **A drawing a scene bakes, shown in the page too:** `svgOf()` from `@fz/phaser/shapes`, its commands as an SVG document; `svgImageOf()` writes it as an image's address, `svgCssImageOf()` as a CSS image, for an `<img>` or a mask
-- **A brick of a brick game:** `slabCommands()` from `@fz/phaser/bricks`, its corners round or cut at 45° as its `SlabShares` say; `bodyOutline()` for a mark that follows its edge; and the marks over it, such as `bombMark()`
-- **The fuzzball on a game's canvas:** `fuzzballCommands()`, `eyesCommands()` and `staticSparkCommands()` from `@fz/phaser/fuzzball`
-
-### In specs
-
-Each library keeps its specs' helpers in its `testing` entry. The
-`angular-testing` skill says what each does.
-
-- `@fz/ui/testing`: `installDialogPolyfill()`, `installFakeViewport()`,
-  `provideMemoryStorage()`, `setPageVisibility()`, `installObjectUrls()` for
-  a picture's links, `figure()`, `figureValue()` and `figures()` for a bar's
-  or a card's figures, `heldLoad()` for a load `onDemand()` takes that a
-  spec lets `arrive()` or `fail()` with `OFFLINE`, and
-  `loadsSettled(stabilizing)`, over a fixture or the app, for a page that
-  settles, loads what no pending task holds, and settles again.
-  `renderOnceFirst(render, providers)`, in a describe, renders once before
-  its tests, so the first doesn't compile every template the render shows.
-- `@fz/game-ui/testing`: `installFakeViewport()` too, and `barChoice()`,
-  `chooseInBar()` and `openBarMenu()` for the bar's menus, and
-  `installCompressionStreams()`, called at a spec file's top or in a
-  describe, for a spec that packs a bug report's state, since jsdom has no
-  compression streams; it takes off every stubbed global after each test, so
-  such a spec stubs its own in a test or a `beforeEach`. `REPORT_WAIT`
-  gives a `vi.waitFor()` on such a report 3 s: `vi.waitFor()` gives up
-  after 1 s, which a busy runner's gzip can take, and reads none of
-  Testing Library's settings. And
-  `provideReportPicture()`, given to each test in the setup file of a game
-  that takes reports, since snapdom can't draw a page in jsdom and fails
-  slowly enough to time a spec out.
-- `@fz/style/testing`: `stylesheetPalettes()`, `paintRoles()` and
-  `contrast()`, for a contrast spec.
-- `@fz/style/testing`: `paintRolesWhile(names, colors, work)` paints roles
-  around a sync or async callback and restores them when it settles, for a
-  render outside a test (such as `beforeAll` or `renderOnceFirst()`).
-- `@fz/style/testing/contrast`: `holdContrast(pairsIn)`, a case for each
-  `ContrastPair` a game lists for a palette, in every palette, made with
-  `against(on, under, colors, least?)` at `GRAPHIC` or `TEXT`;
-  `contrastOf()` and `expectContrast()` for one pair.
-- `@fz/phaser/testing`: `provideFakePhaserCanvas()`, for a shell's specs,
-  and `recordBakes()`, for what a scene drew on a bake.
+Before writing a style, component, service or helper, open the library's
+reference above: an app writes its own only for what is its alone. Each
+library's own rules live in `frontend/lib/<name>/AGENTS.md`, and each
+reference lists its library's spec helpers. An entry maps into its library's
+`src/`, as the `exports` of its `package.json` say: `@fz/ui/dialog` is
+`frontend/lib/ui/src/dialog/`, and `@fz/core/clock` is
+`frontend/lib/core/src/clock.ts`.
 
 ## Palettes and their modes
 
@@ -261,9 +93,14 @@ with nothing else around them.
 
 ## Changing a library
 
-- **A piece added, renamed or given other inputs changes its line above in
-  the same change,** or in `brick-wall-pieces` for `@fz/brick-wall`. No
-  `AGENTS.md` lists what a library holds.
+- **A piece added, renamed or given other inputs updates its own library's
+  reference in the same change:** `references/<lib>.md` here,
+  `frontend/lib/brick-wall/.agents/skills/brick-wall-pieces/SKILL.md` for
+  `@fz/brick-wall`, or the matching file under
+  `.agents/skills/phaser-core/references/` (`library.md`,
+  `scene-lifecycle.md`, `phaser4-surprises.md` or `testing.md`) for
+  `@fz/phaser`. Edit this `SKILL.md` only when a library's summary or adoption
+  steps change. No `AGENTS.md` lists what a library holds.
 - **Everything shared carries `fz`:** tokens, classes, layers, selectors.
   An app's own names carry none.
 - **A component reads no viewport.** What changes with the layout is an
