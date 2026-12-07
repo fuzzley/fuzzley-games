@@ -138,8 +138,10 @@ Run these from `frontend/games/brick-breaker/`.
 
 ## The Scene
 
-The scene specs (`src/scene/bricks_scene.spec.ts` and co-located painter
-specs under `src/scene/painters/`) run the real scene in a headless Phaser
+The scene specs (`src/scene/bricks_scene.spec.ts`,
+`src/scene/bricks_scene_input.spec.ts`,
+`src/scene/bricks_scene_sounds.spec.ts`, and co-located painter specs
+under `src/scene/painters/`) run the real scene in a headless Phaser
 game through `@fz/phaser/testing`'s `runKeyedScene()`. Shared harness
 fixtures live under `src/scene/testing/` (`board.ts` and
 `scene_helpers.ts`) so scene and painter specs share them:

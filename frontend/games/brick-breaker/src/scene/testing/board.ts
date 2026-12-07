@@ -148,16 +148,16 @@ export class FakeShell implements BricksSceneOptions {
     if (!tick) throw new Error("No frame yet.");
     return tick.steer;
   }
-}
 
-/** Gives a shell the option that says whether the run lets a press aim the serve, which it otherwise leaves out. */
-export function letAim(shell: FakeShell, may: boolean): void {
-  Object.assign(shell, { mayAim: () => may });
+  /** Gives the shell the option that says whether the run lets a press aim the serve, which it otherwise leaves out. */
+  letAim(may: boolean): void {
+    Object.assign(this, { mayAim: () => may });
+  }
 }
 
 /** Sets a shell up for a run that lets a press aim the serve. */
 export function aiming(shell: FakeShell): void {
-  letAim(shell, true);
+  shell.letAim(true);
 }
 
 /** Sets a shell up for a player who prefers less motion. */

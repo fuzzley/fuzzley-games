@@ -7,13 +7,18 @@ import { FRAMES } from "../../view/art/effect_frames";
 import { toCanvasX, toCanvasY } from "../../view/field/field_metrics";
 import { DEEPEST_SQUASH } from "../../view/effects/flourish";
 import { MEET_MS } from "../../view/effects/timing";
-import { metricsAt, placed, startBoard } from "../testing/board";
 import {
-  catching,
-  meetPaddle,
-  moveAcross,
-  scaleOf,
-} from "../testing/scene_helpers";
+  type FakeShell,
+  metricsAt,
+  placed,
+  startBoard,
+} from "../testing/board";
+import { meetPaddle, moveAcross, scaleOf } from "../testing/scene_helpers";
+
+/** Sets a shell's paddle up to catch the balls it meets. */
+function catching(shell: FakeShell): void {
+  shell.field.mode = "catch";
+}
 
 /** The scale of a ball as it meets the paddle, wider and flatter, across and down. */
 const SQUASHED = [DEEPEST_SQUASH.across, DEEPEST_SQUASH.down];

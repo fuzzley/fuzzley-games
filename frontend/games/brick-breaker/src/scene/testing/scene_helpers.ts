@@ -201,13 +201,15 @@ export async function meetPaddle(
 }
 
 /** The cell of the bumper {@link turnOffBumper} turns a ball off. */
-export const BUMPER = cellIndex(6, 5);
+const BUMPER = cellIndex(6, 5);
 
 /**
  * Starts a board and has a ball rise into a bumper, stepped by the rules
  * till they record its turn, then draws the frame that plays it.
  */
-export async function turnOffBumper(): Promise<Board> {
+export async function turnOffBumper(): Promise<
+  Board & { readonly bumper: number }
+> {
   const board = await startBoard((shell) => {
     shell.showField(["o", "", "", "", "", "......O"]);
   });
@@ -218,12 +220,7 @@ export async function turnOffBumper(): Promise<Board> {
     throw new Error("The ball never met the bumper.");
   }
   board.run.advance(16);
-  return board;
-}
-
-/** Sets a shell's paddle up to catch the balls it meets. */
-export function catching(shell: FakeShell): void {
-  shell.field.mode = "catch";
+  return { ...board, bumper: BUMPER };
 }
 
 /**

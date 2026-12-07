@@ -30,7 +30,6 @@ import {
   stillness,
 } from "../testing/board";
 import {
-  BUMPER,
   GATED,
   clearLevel,
   heightAbove,
@@ -373,8 +372,8 @@ describe("BrickPainter", () => {
     });
 
     it("swells a bumper a ball turns off, and settles it back", async () => {
-      const { run, scene } = await turnOffBumper();
-      const image = scene.bricks.images[BUMPER];
+      const { run, scene, bumper } = await turnOffBumper();
+      const image = scene.bricks.images[bumper];
 
       run.advance(POP_MS / 2);
       const swollen = image?.scale ?? 0;
