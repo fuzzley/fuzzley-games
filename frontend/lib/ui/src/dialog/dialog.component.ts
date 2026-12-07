@@ -1,14 +1,21 @@
 import {
+  type AfterRenderRef,
   Component,
   DestroyRef,
   type ElementRef,
+  Injector,
   type OnInit,
+  afterNextRender,
   effect,
   inject,
   input,
   output,
   viewChild,
 } from "@angular/core";
+import {
+  DIALOG_FOCUS_TARGETS,
+  type DialogFocusTarget,
+} from "./dialog_focus.directive";
 import { DIALOG_OPEN_STATES } from "./dialog.service";
 
 /** Names the role a dialog takes. */
@@ -26,12 +33,19 @@ export type DialogBackdrop = "glass" | "clear";
  *
  * The host owns the open state: the dialog never closes itself, only asks to
  * through `closed`, so the host lowers `open` in return. While `open` holds,
- * the dialog counts in `DialogService.anyOpen`.
+ * the dialog counts in `DialogService.anyOpen`. A descendant marked with
+ * `fzDialogFocus` receives initial focus when the dialog opens.
  */
 @Component({
   selector: "fz-dialog",
   templateUrl: "./dialog.component.html",
   styleUrl: "./dialog.component.scss",
+  providers: [
+    {
+      provide: DIALOG_FOCUS_TARGETS,
+      useFactory: () => new Set<DialogFocusTarget>(),
+    },
+  ],
 })
 export class DialogComponent implements OnInit {
   /** Whether the dialog is showing. */
@@ -69,7 +83,10 @@ export class DialogComponent implements OnInit {
     viewChild.required<ElementRef<HTMLDialogElement>>("dialog");
 
   private readonly openStates = inject(DIALOG_OPEN_STATES);
+  private readonly focusTargets = inject(DIALOG_FOCUS_TARGETS);
+  private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
+  private pendingFocus: AfterRenderRef | null = null;
 
   constructor() {
     effect(() => {
@@ -80,7 +97,22 @@ export class DialogComponent implements OnInit {
       // closed dialog fires a spurious `close` event, so both are guarded.
       if (shouldBeOpen && !dialog.open) {
         dialog.showModal();
+        this.pendingFocus?.destroy();
+        // Deferred past the current render pass so projected child components
+        // finish creating `@if` targets and binding `[fzDialogFocus]` /
+        // `[disabled]` before focus is moved.
+        this.pendingFocus = afterNextRender(
+          () => {
+            this.pendingFocus = null;
+            if (dialog.open) {
+              this.focusInitialTarget();
+            }
+          },
+          { injector: this.injector },
+        );
       } else if (!shouldBeOpen && dialog.open) {
+        this.pendingFocus?.destroy();
+        this.pendingFocus = null;
         dialog.close();
       }
     });
@@ -123,6 +155,31 @@ export class DialogComponent implements OnInit {
       event.target === this.dialogRef().nativeElement
     ) {
       this.closed.emit();
+    }
+  }
+
+  /**
+   * Moves focus to the first active, focusable `fzDialogFocus` descendant in
+   * document order, leaving the native dialog's default focus untouched if
+   * none can take focus.
+   */
+  private focusInitialTarget(): void {
+    if (this.focusTargets.size === 0) return;
+    const ordered = [...this.focusTargets].sort((a, b) => {
+      if (a.element === b.element) return 0;
+      return a.element.compareDocumentPosition(b.element) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+        ? -1
+        : 1;
+    });
+    for (const target of ordered) {
+      if (!target.active() || target.element.matches(":disabled")) {
+        continue;
+      }
+      target.element.focus();
+      if (target.element.ownerDocument.activeElement === target.element) {
+        return;
+      }
     }
   }
 }

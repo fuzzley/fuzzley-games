@@ -122,6 +122,19 @@ export class ThemeService {
     );
   }
 
+  /**
+   * Returns a value derived from the page's colors for the roles `names` maps
+   * and the palette's mode at the same moment, recomputed only when one of
+   * those role colors or the mode changes.
+   */
+  palette<Key extends string, P>(
+    names: Readonly<Record<Key, PaletteRole>>,
+    build: (roles: Readonly<Record<Key, string>>, mode: ColorMode) => P,
+  ): Signal<P> {
+    const roles = this.roles(names);
+    return computed(() => build(roles(), this.mode()));
+  }
+
   /** Applies a palette, and remembers it where the browser allows. */
   select(id: ThemeId): void {
     this.chosen.set(id);

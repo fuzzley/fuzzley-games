@@ -278,6 +278,70 @@ describe("ThemeService", () => {
     expect(colors()).toBe(before);
   });
 
+  it("derives a palette from its roles and mode at the same moment once applied", () => {
+    addTwoPalettes();
+    const theme = service();
+    const derived = theme.palette({ top: "bar", table: "felt" }, (r, mode) => ({
+      ...r,
+      mode,
+    }));
+
+    theme.select("midnight");
+    const beforeApplied = derived();
+    TestBed.tick();
+
+    expect(beforeApplied).toEqual({
+      top: "#f7eef5",
+      table: "#b8dccb",
+      mode: "light",
+    });
+    expect(derived()).toEqual({
+      top: "#0e1a2b",
+      table: "#17605a",
+      mode: "dark",
+    });
+  });
+
+  it("keeps the derived palette when a new palette leaves its roles and mode unchanged", () => {
+    addSharedAccent();
+    const theme = service();
+    const derived = theme.palette({ accent: "accent" }, (r, mode) => ({
+      ...r,
+      mode,
+    }));
+    const before = derived();
+
+    theme.select("classic");
+    TestBed.tick();
+
+    expect(derived()).toBe(before);
+  });
+
+  it("recomputes the derived palette when only the mode changes", () => {
+    addSharedAccent();
+    const theme = service();
+    const derived = theme.palette({ accent: "accent" }, (r, mode) => ({
+      ...r,
+      mode,
+    }));
+
+    theme.select("midnight");
+    TestBed.tick();
+
+    expect(derived()).toEqual({ accent: "#4cc3ff", mode: "dark" });
+  });
+
+  it("supports a palette builder that reads only the roles", () => {
+    addTwoPalettes();
+    const theme = service();
+    const derived = theme.palette({ table: "felt" }, (r) => r.table);
+
+    theme.select("midnight");
+    TestBed.tick();
+
+    expect(derived()).toBe("#17605a");
+  });
+
   it("says a dark palette on the page is dark", () => {
     const theme = service();
 

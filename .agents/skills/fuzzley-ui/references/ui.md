@@ -6,11 +6,11 @@ what it does.
 
 ## Angular pieces
 
-- **A modal:** `<fz-dialog>` from `@fz/ui/dialog`, whose host owns `open` and lowers it when `closed` asks; `backdrop="clear"` leaves the page in sight; `DialogService.anyOpen` says whether any in the page is open; it never scrolls, so a tall card scrolls itself
+- **A modal:** `<fz-dialog>` from `@fz/ui/dialog`, whose host owns `open` and lowers it when `closed` asks; `backdrop="clear"` leaves the page in sight; `DialogService.anyOpen` says whether any in the page is open; `fzDialogFocus` (`DialogFocusDirective`) moves initial focus on open to a heading or control without `autofocus`; it never scrolls, so a tall card scrolls itself
 - **A yes-or-no question:** `ConfirmService.ask()` from `@fz/ui/confirm`, with one `<fz-confirm-dialog />` in the app's root template
 - **Telling a screen reader what changed:** `AnnouncerService.say()` from `@fz/ui/announcer`, with one `<fz-announcer />` in the app's root template and one in each modal dialog that speaks while open
 - **Choosing a palette:** `<fz-theme-menu>` in a header, `<fz-theme-picker>` in a settings panel, both from `@fz/ui/theme`; `ThemeService` for the rest
-- **A palette role's value in code, such as for a canvas:** `ThemeService.role("felt")`, a signal that follows the palette; `ThemeService.roles({ ground: "field" })` for several, as one record under the keys given; `ThemeService.mode`, whether it is light or dark
+- **A palette role's value in code, such as for a canvas:** `ThemeService.role("felt")`, a signal that follows the palette; `ThemeService.roles({ ground: "field" })` for several, as one record under the keys given; `ThemeService.palette(rolesMap, build)` for a computed value from those roles and `ThemeService.mode`; `ThemeService.mode`, whether it is light or dark
 - **An icon:** `<fz-icon name="…">` from `@fz/ui/icon`. A new one is a name in `ICON_NAMES` in `frontend/lib/ui/src/icon/icon.component.ts`, a `@case` in its template, and a place in `FILLED` there if it is drawn filled
 - **Radio buttons where choosing costs something:** `<fz-choice-list>` from `@fz/ui/radio_group` for a setting's choices as tiles; `[fzRadioGroup]` on any other group of `role="radio"` buttons; `@fz/style`'s `segmented` mixin draws a few short choices side by side
 - **`localStorage`:** `LocalStorageService` from `@fz/ui/storage`, which survives a browser that refuses storage: `storedSignal()` for a setting or a record, which its `forget()` empties, `keepSaved()` for a game under way, its `readVersioned()` and `writeVersioned()` for the rest
