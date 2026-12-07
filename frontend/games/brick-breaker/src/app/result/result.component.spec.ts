@@ -1,5 +1,7 @@
 import { TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
 import { FRAME_MS } from "@fz/core/testing";
+import { IconComponent, type IconName } from "@fz/ui/icon";
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { figure, figures } from "@fz/ui/testing";
@@ -24,6 +26,7 @@ interface RenderedResult {
   readonly user: UserEvent;
   readonly game: GameService;
   readonly chooseLevel: ReturnType<typeof vi.fn>;
+  readonly iconName: () => IconName | null;
   readonly detectChanges: () => void;
 }
 
@@ -43,6 +46,12 @@ async function renderAt(
     user: userEvent.setup(),
     game,
     chooseLevel,
+    iconName: () => {
+      const icon = fixture.debugElement.queryAll(
+        By.directive(IconComponent),
+      )[0];
+      return icon ? icon.injector.get(IconComponent).name() : null;
+    },
     detectChanges: () => {
       fixture.detectChanges();
     },
@@ -63,9 +72,13 @@ async function renderLost(bestBefore = 0): Promise<RenderedResult> {
   return rendered;
 }
 
-/** Renders the card over a run started on the second level and won on the third, the last, the card open. */
-async function renderWon(): Promise<RenderedResult> {
+/** Renders the card over a run started on the second level and won on the third, the last, the card open, with a best kept before it if given. */
+async function renderWon(bestBefore = 0): Promise<RenderedResult> {
   const rendered = await renderAt(2, TWO_SETS);
+  TestBed.inject(StatsService).recordEnd({
+    ...rendered.game.run(),
+    score: bestBefore,
+  });
   clearToNext(rendered.game);
   playToClear(rendered.game);
   rendered.game.tick(FRAME_MS, STILL);
@@ -100,11 +113,11 @@ describe("ResultComponent", () => {
   });
 
   it("calls a score above the best a new best, with the trophy", async () => {
-    await renderLost();
+    const { iconName } = await renderLost();
 
     expect(screen.getByText("New best!")).toBeVisible();
     // The trophy is hidden from assistive technology, which "New best!" tells.
-    expect(document.querySelector('fz-icon[name="trophy"]')).not.toBeNull();
+    expect(iconName()).toBe("trophy");
   });
 
   it("shows the best a run fell short of, and no new best", async () => {
@@ -182,5 +195,54 @@ describe("ResultComponent", () => {
     await user.click(screen.getByRole("button", { name: "Close" }));
 
     expect(game.resultClosed()).toBe(true);
+  });
+
+  it("puts the card away on Escape, leaving the board to look at", async () => {
+    const { user, game } = await renderLost();
+
+    await user.keyboard("{Escape}");
+
+    expect(game.resultClosed()).toBe(true);
+  });
+
+  it("opens on its heading so a Space press does not restart the run", async () => {
+    const { user, game } = await renderLost();
+
+    expect(screen.getByRole("heading", { name: "Game over" })).toHaveFocus();
+    await user.keyboard(" ");
+
+    expect(game.resultOpen()).toBe(true);
+    expect(game.outcome()).toBe("over");
+  });
+
+  it("restarts on a fresh Enter press while the heading has focus", async () => {
+    const { user, game } = await renderLost();
+
+    await user.keyboard("{Enter}");
+
+    expect(game.run()).toMatchObject({ level: 2, outcome: "ready" });
+    expect(game.resultOpen()).toBe(false);
+  });
+
+  it("stays open when the backdrop is clicked", async () => {
+    const { user, game } = await renderLost();
+
+    await user.click(screen.getByRole("alertdialog"));
+
+    expect(game.resultOpen()).toBe(true);
+    expect(game.resultClosed()).toBe(false);
+  });
+
+  it("shows no trophy on a lost run without a new best", async () => {
+    const { iconName } = await renderLost(9000);
+
+    expect(iconName()).toBeNull();
+  });
+
+  it("shows the trophy on a won run even without a new best", async () => {
+    const { iconName } = await renderWon(99_999);
+
+    expect(iconName()).toBe("trophy");
+    expect(screen.queryByText("New best")).not.toBeInTheDocument();
   });
 });
