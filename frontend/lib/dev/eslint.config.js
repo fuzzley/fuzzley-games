@@ -4,12 +4,12 @@ import { scripts, tests, typescript } from "./src/eslint.ts";
 /**
  * The import of `@fz/core` the library's modules may not make: the sound
  * lab's page alone plays by the mix's formulas, through
- * `src/sound_lab_mix.ts`, which only the page and its specs load.
+ * `src/sound_lab/sound_lab_mix.ts`, which only the page and its specs load.
  */
 const CORE_OUTSIDE_THE_LAB = {
   regex: "^@fz/core(?:/|$)",
   message:
-    "Only src/sound_lab_mix.ts and the specs import @fz/core, so no module Node runs, such as the presets or the lab's Vite plugin, loads a library's code, whose modules import one another without their extensions.",
+    "Only src/sound_lab/sound_lab_mix.ts and the specs import @fz/core, so no module Node runs, such as the presets or the lab's Vite plugin, loads a library's code, whose modules import one another without their extensions.",
 };
 
 /**
@@ -18,7 +18,7 @@ const CORE_OUTSIDE_THE_LAB = {
  * `@fz/core`, neither of which Node can load.
  */
 const LAB_OUTSIDE_THE_PAGE = {
-  regex: "^\\./sound_lab_(?:mix|page)\\.ts$",
+  regex: "(?:^|/)sound_lab_(?:mix|page)\\.ts$",
   message:
     "Only the sound lab's page and the specs import its mix or the page, since the page loads its stylesheet and the mix @fz/core, which no module Node runs may load.",
 };
@@ -37,14 +37,14 @@ export default defineConfig(
   // (`x[i] ?? 0`) would be a branch no read takes and no spec can cover. A
   // read that may fall past a signal's end, such as into a tail, keeps one.
   {
-    files: ["src/synth_*.ts"],
+    files: ["src/synth/synth_*.ts"],
     rules: { "@typescript-eslint/no-non-null-assertion": "off" },
   },
   {
     files: ["src/**/*.ts"],
     ignores: [
-      "src/sound_lab_mix.ts",
-      "src/sound_lab_page.ts",
+      "src/sound_lab/sound_lab_mix.ts",
+      "src/sound_lab/sound_lab_page.ts",
       "src/**/*.spec.ts",
     ],
     rules: {
@@ -55,7 +55,7 @@ export default defineConfig(
     },
   },
   {
-    files: ["src/sound_lab_page.ts"],
+    files: ["src/sound_lab/sound_lab_page.ts"],
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",

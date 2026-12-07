@@ -22,7 +22,7 @@ const COMPILER_OFF: Plugin = {
 };
 
 /** The libraries' folder, which the specs' server may serve from as a game's serves the lab's modules. */
-const LIBRARIES = join(import.meta.dirname, "..", "..");
+const LIBRARIES = join(import.meta.dirname, "..", "..", "..");
 
 /** Returns a path as the dev server names a file outside its root, under `/@fs`. */
 function servedPath(file: string): string {

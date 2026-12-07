@@ -25,7 +25,7 @@ import {
   variedPlay,
 } from "./sound_lab_mix.ts";
 import { soundLabNotes } from "./sound_lab_notes.ts";
-import type { SpriteEntry } from "./sounds.ts";
+import type { SpriteEntry } from "../sounds/sounds.ts";
 
 /** Describes a sound of a game's sprite, as the lab shows it. */
 export interface LabSound<Name extends string> {

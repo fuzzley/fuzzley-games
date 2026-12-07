@@ -9,7 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 
-/** The folder of this library's modules, the page's among them. */
+/** The folder of the sound lab's modules, the page's among them. */
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 /**
