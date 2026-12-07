@@ -1,9 +1,8 @@
 import { Component, computed, input, output } from "@angular/core";
 import { formatPoints } from "@fz/core/format";
-import { isShortcut } from "@fz/core/keys";
 import type { RunStage } from "@fz/core/run";
-import { DialogComponent } from "@fz/ui/dialog";
-import { IconComponent } from "@fz/ui/icon";
+import { ResultDialogComponent, type ResultFigure } from "@fz/game-ui/result";
+import type { IconName } from "@fz/ui/icon";
 import { endTitle, tryAgainLabel, whereLost } from "../../rules/end_words";
 
 /** Describes how a wall game's run ended, as the result card shows it. */
@@ -23,12 +22,6 @@ export interface RunEnd {
   readonly stars: number;
 }
 
-/** Names one figure on the card, and gives its value. */
-interface Figure {
-  readonly term: string;
-  readonly value: string;
-}
-
 /**
  * Shows a wall game's ended run's result over the board: whether a level
  * was lost or every level cleared, where, the score and the best, with "New
@@ -41,9 +34,8 @@ interface Figure {
  */
 @Component({
   selector: "fz-result",
-  imports: [DialogComponent, IconComponent],
+  imports: [ResultDialogComponent],
   templateUrl: "./result.component.html",
-  styleUrl: "./result.component.scss",
 })
 export class ResultComponent {
   /** Whether the card is showing. */
@@ -72,8 +64,14 @@ export class ResultComponent {
 
   protected readonly won = computed(() => this.end().outcome === "won");
 
-  /** Whether the card shows the trophy: for a new best, or every level cleared. */
-  protected readonly trophy = computed(() => this.newBest() || this.won());
+  /** The trophy icon for a new best or every level cleared, else none. */
+  protected readonly icon = computed<IconName | null>(() =>
+    this.newBest() || this.won() ? "trophy" : null,
+  );
+
+  protected readonly badges = computed<readonly string[]>(() =>
+    this.newBest() ? ["New best!"] : [],
+  );
 
   protected readonly title = computed(() => endTitle(this.end()));
 
@@ -85,7 +83,7 @@ export class ResultComponent {
       : whereLost(level, levelName);
   });
 
-  protected readonly figures = computed<readonly Figure[]>(() => {
+  protected readonly figures = computed<readonly ResultFigure[]>(() => {
     const { score, cleared, stars } = this.end();
     return [
       { term: "Score", value: formatPoints(score) },
@@ -99,19 +97,6 @@ export class ResultComponent {
   protected readonly againLabel = computed(() =>
     this.won() ? "New game" : tryAgainLabel(this.end().level),
   );
-
-  /**
-   * Takes Enter on the title, which the card opens on, as a press of the
-   * card's first button.
-   *
-   * A repeat presses nothing, so an Enter held from before the card opened
-   * doesn't start again, and Enter with Ctrl, Alt or Meta is left to the
-   * browser.
-   */
-  protected startAgainAtEnter(event: KeyboardEvent): void {
-    if (event.key !== "Enter" || event.repeat || isShortcut(event)) return;
-    this.startAgain();
-  }
 
   /** Asks for a new game after a win, or to try the lost level again. */
   protected startAgain(): void {

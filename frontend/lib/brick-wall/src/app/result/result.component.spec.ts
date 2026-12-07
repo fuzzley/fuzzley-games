@@ -1,3 +1,6 @@
+import type { ComponentFixture } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
+import { IconComponent, type IconName } from "@fz/ui/icon";
 import { figure, figures } from "@fz/ui/testing";
 import { fireEvent, render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
@@ -25,8 +28,9 @@ const WON: RunEnd = {
   stars: 14,
 };
 
-/** What a spec gets back from rendering the card: what it emitted. */
+/** What a spec gets back from rendering the card: its fixture and what it emitted. */
 interface RenderedResult {
+  readonly fixture: ComponentFixture<ResultComponent>;
   readonly tryAgain: ReturnType<typeof vi.fn>;
   readonly newGame: ReturnType<typeof vi.fn>;
   readonly chooseLevel: ReturnType<typeof vi.fn>;
@@ -44,11 +48,17 @@ async function renderResult(
     chooseLevel: vi.fn(),
     closed: vi.fn(),
   };
-  await render(ResultComponent, {
+  const { fixture } = await render(ResultComponent, {
     inputs: { open: true, end, best, newBest: best === end.score },
     on: emitted,
   });
-  return emitted;
+  return { fixture, ...emitted };
+}
+
+/** Returns the icon shown above the card's title, or null when none shows. */
+function iconName(fixture: ComponentFixture<ResultComponent>): IconName | null {
+  const icon = fixture.debugElement.queryAll(By.directive(IconComponent))[0];
+  return icon ? (icon.componentInstance as IconComponent).name() : null;
 }
 
 /** Returns the card's buttons' names, in order. */
@@ -100,29 +110,29 @@ describe("ResultComponent", () => {
   });
 
   it("calls a score that set the best a new best, with the trophy", async () => {
-    await renderResult();
+    const { fixture } = await renderResult();
 
     expect({
       newBest: screen.getByText("New best!").textContent,
       // The trophy is hidden from assistive technology, which "New best!" tells.
-      trophy: document.querySelector('fz-icon[name="trophy"]') !== null,
-    }).toEqual({ newBest: "New best!", trophy: true });
+      icon: iconName(fixture),
+    }).toEqual({ newBest: "New best!", icon: "trophy" });
   });
 
   it("shows the best a lost run fell short of, with no new best or trophy", async () => {
-    await renderResult(LOST, 90_000);
+    const { fixture } = await renderResult(LOST, 90_000);
 
     expect({
       best: figure("Best"),
       newBest: screen.queryByText("New best!"),
-      trophy: document.querySelector('fz-icon[name="trophy"]'),
-    }).toEqual({ best: "90,000", newBest: null, trophy: null });
+      icon: iconName(fixture),
+    }).toEqual({ best: "90,000", newBest: null, icon: null });
   });
 
   it("shows the trophy for every level cleared, best or not", async () => {
-    await renderResult(WON, 90_000);
+    const { fixture } = await renderResult(WON, 90_000);
 
-    expect(document.querySelector('fz-icon[name="trophy"]')).not.toBeNull();
+    expect(iconName(fixture)).toBe("trophy");
   });
 
   it("opens on its title", async () => {
