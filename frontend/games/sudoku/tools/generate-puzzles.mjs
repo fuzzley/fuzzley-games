@@ -71,7 +71,7 @@ const BATCH = 4;
  *
  * @typedef {object} Found
  * @property {number} first
- * @property {(string | null)[]} puzzles
+ * @property {readonly (string | null)[]} puzzles
  */
 
 /**
@@ -130,15 +130,24 @@ function startWorker() {
 }
 
 /**
+ * The worker methods `bankFor` uses to send seed batches and hear results.
+ *
+ * @typedef {object} SeedWorker
+ * @property {((event: "message", listener: (found: Found) => void) => unknown) & ((event: "error", listener: (error: Error) => void) => unknown)} on
+ * @property {(event: "message" | "error") => unknown} removeAllListeners
+ * @property {(value: Task) => void} postMessage
+ */
+
+/**
  * Returns a level's puzzles, the first `count` the seeds from 1 up make, in
  * the seeds' order, and the seed that made the last of them.
  *
- * @param {readonly Worker[]} workers
+ * @param {readonly SeedWorker[]} workers
  * @param {string} level
  * @param {number} count
  * @returns {Promise<{puzzles: string[], tries: number}>}
  */
-function bankFor(workers, level, count) {
+export function bankFor(workers, level, count) {
   return new Promise((resolve, reject) => {
     /** @type {Map<number, string | null>} */
     const tried = new Map();
@@ -151,7 +160,7 @@ function bankFor(workers, level, count) {
     /**
      * Gives a worker the next run of seeds.
      *
-     * @param {Worker} worker
+     * @param {SeedWorker} worker
      */
     const send = (worker) => {
       busy++;
@@ -165,7 +174,7 @@ function bankFor(workers, level, count) {
      * Keeps what a worker found, in the seeds' order, and gives it more
      * seeds until the level has its puzzles.
      *
-     * @param {Worker} worker
+     * @param {SeedWorker} worker
      * @param {Found} found
      */
     const take = (worker, { first, puzzles: made }) => {
@@ -189,11 +198,24 @@ function bankFor(workers, level, count) {
       resolve({ puzzles, tries: checked });
     };
 
+    /**
+     * Stops dispatching batches and rejects on a worker failure while keeping
+     * error listeners attached so another failure during teardown stays handled.
+     *
+     * @param {Error} error
+     */
+    const fail = (error) => {
+      for (const each of workers) {
+        each.removeAllListeners("message");
+      }
+      reject(error);
+    };
+
     for (const worker of workers) {
       worker.on("message", (/** @type {Found} */ found) => {
         take(worker, found);
       });
-      worker.on("error", reject);
+      worker.on("error", fail);
       send(worker);
     }
   });
@@ -235,15 +257,16 @@ async function main(count, workerCount) {
  * with.
  *
  * @param {readonly string[]} args
+ * @param {number} [cores]
  * @returns {{count: number, workers: number} | Stop}
  */
-function readCommandLine(args) {
+export function readCommandLine(args, cores = availableParallelism()) {
   const read = readArgs(args, {
     options: {
       count: { type: "string", default: "100" },
       workers: {
         type: "string",
-        default: String(Math.max(1, Math.min(8, availableParallelism() - 1))),
+        default: String(Math.max(1, Math.min(8, cores - 1))),
       },
     },
     usage: USAGE,
@@ -261,10 +284,12 @@ function readCommandLine(args) {
   return { count, workers };
 }
 
-if (isMainThread) {
-  const asked = readCommandLine(process.argv.slice(2));
-  if (isStop(asked)) process.exitCode = stopWith(asked, CONSOLE);
-  else await main(asked.count, asked.workers);
-} else if (parentPort) {
-  await serve(parentPort);
+if (import.meta.main) {
+  if (isMainThread) {
+    const asked = readCommandLine(process.argv.slice(2));
+    if (isStop(asked)) process.exitCode = stopWith(asked, CONSOLE);
+    else await main(asked.count, asked.workers);
+  } else if (parentPort) {
+    await serve(parentPort);
+  }
 }

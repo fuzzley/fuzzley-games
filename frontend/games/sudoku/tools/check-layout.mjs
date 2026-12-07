@@ -72,14 +72,16 @@ function inspectBoard() {
   return problems;
 }
 
-process.exitCode = await runLayoutScript({
-  game: "Sudoku",
-  root: join(import.meta.dirname, ".."),
-  check: (devtools, url) =>
-    checkLayout(devtools, {
-      url,
-      ready: '[role="gridcell"]',
-      inspect: inspectBoard,
-    }),
-  holds: `at each shape: ${SHAPES.map((shape) => shape.name).join(", ")}`,
-});
+if (import.meta.main) {
+  process.exitCode = await runLayoutScript({
+    game: "Sudoku",
+    root: join(import.meta.dirname, ".."),
+    check: (devtools, url) =>
+      checkLayout(devtools, {
+        url,
+        ready: '[role="gridcell"]',
+        inspect: inspectBoard,
+      }),
+    holds: `at each shape: ${SHAPES.map((shape) => shape.name).join(", ")}`,
+  });
+}

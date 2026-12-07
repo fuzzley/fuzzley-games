@@ -251,4 +251,6 @@ const SCRIPT = {
     ),
 };
 
-process.exitCode = await runScreenshotScript(SCRIPT);
+if (import.meta.main) {
+  process.exitCode = await runScreenshotScript(SCRIPT);
+}

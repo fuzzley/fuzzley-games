@@ -21,7 +21,7 @@
 :host(.compact) {
   --room: var(--fz-space-3);
   --key: 52px;
-  --tool: 44px;
+  --tool: var(--fz-tap-target);
   --gap: var(--fz-space-2);
   --split: var(--fz-space-4);
 }
