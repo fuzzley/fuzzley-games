@@ -113,8 +113,9 @@ fixtures.
 - **A spec in Node, of a game's view, takes `@fz/phaser/testing/pure`,**
   which loads no Phaser: `viewport()` makes a canvas's `Viewport`,
   `frameNamed()` and `drawnIn()` read the frames of a game's atlas, and
-  `billionths()`, `pointInBillionths()` and `distanceToSegment()` round
-  floating-point coordinates and measure distance to a line segment.
+  `billionths()`, `pointInBillionths()`, `commandInBillionths()` and
+  `distanceToSegment()` round floating-point geometry and measure distance to
+  a line segment.
 - **In `@fz/phaser` itself, code that takes a game,** such as the host and
   the scaler, is checked on a real one, which its specs start with
   `src/testing/start_game.ts`. The harness's own specs

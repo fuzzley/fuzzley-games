@@ -1,4 +1,19 @@
-import { billionths, distanceToSegment, pointInBillionths } from "./geometry";
+import {
+  type DrawCommand,
+  circle,
+  line,
+  polygon,
+  polyline,
+  rect,
+  ring,
+  roundRect,
+} from "../../shapes";
+import {
+  billionths,
+  commandInBillionths,
+  distanceToSegment,
+  pointInBillionths,
+} from "./geometry";
 
 describe("billionths", () => {
   it("rounds past the ninth decimal place so floating-point noise matches", () => {
@@ -26,6 +41,64 @@ describe("pointInBillionths", () => {
       rounded: { x: 1.12345679, y: 0 },
       positiveZero: true,
     });
+  });
+});
+
+describe("commandInBillionths", () => {
+  const N = 0.1 + 0.2;
+
+  it.each<[string, DrawCommand, DrawCommand]>([
+    [
+      "rect",
+      rect({ x: N, y: -1e-12, width: N, height: N }, { color: 7 }),
+      rect({ x: 0.3, y: 0, width: 0.3, height: 0.3 }, { color: 7 }),
+    ],
+    [
+      "roundRect",
+      roundRect({ x: N, y: N, width: 4, height: 4 }, N, {
+        color: 7,
+        alpha: 0.5,
+      }),
+      roundRect({ x: 0.3, y: 0.3, width: 4, height: 4 }, 0.3, {
+        color: 7,
+        alpha: 0.5,
+      }),
+    ],
+    [
+      "circle",
+      circle({ x: N, y: N }, N, { color: 7 }),
+      circle({ x: 0.3, y: 0.3 }, 0.3, { color: 7 }),
+    ],
+    [
+      "ring",
+      ring({ x: N, y: N }, N, { color: 7, width: N }),
+      ring({ x: 0.3, y: 0.3 }, 0.3, { color: 7, width: 0.3 }),
+    ],
+    [
+      "line",
+      line({ x: N, y: 0 }, { x: 1, y: N }, { color: 7, width: N }),
+      line({ x: 0.3, y: 0 }, { x: 1, y: 0.3 }, { color: 7, width: 0.3 }),
+    ],
+    [
+      "polyline",
+      polyline([{ x: N, y: -1e-12 }], { color: 7, width: N }),
+      polyline([{ x: 0.3, y: 0 }], { color: 7, width: 0.3 }),
+    ],
+    [
+      "polygon",
+      polygon([{ x: N, y: -1e-12 }], { color: 7 }),
+      polygon([{ x: 0.3, y: 0 }], { color: 7 }),
+    ],
+  ])("rounds geometric fields of a %s command", (_kind, input, expected) => {
+    expect(commandInBillionths(input)).toStrictEqual(expected);
+  });
+
+  it("preserves NaN rather than coercing it to null", () => {
+    const rounded = commandInBillionths(
+      circle({ x: NaN, y: 1 }, 2, { color: 1 }),
+    );
+
+    expect(rounded.kind === "circle" && Number.isNaN(rounded.x)).toBe(true);
   });
 });
 

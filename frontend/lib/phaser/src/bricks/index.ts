@@ -1,26 +1,16 @@
+export { type BombInks, bombMark } from "./bomb";
+export { type BumperInks, bumperMark } from "./bumper";
 export {
-  type BombInks,
   type BrokenEnd,
-  type BumperInks,
   type CageBars,
   type CageLook,
-  type CapInks,
   type FriendInks,
-  type PlateTeeth,
-  type PortalBadge,
-  type PortalInks,
-  type Scallops,
-  bombMark,
-  bumperMark,
   cageBars,
   cagedFriend,
-  plateTeeth,
-  portalMark,
-  rivets,
-  scallopedCap,
-  sheen,
-  sproutMark,
-} from "./marks";
+} from "./cage";
+export { type CapInks, type Scallops, scallopedCap, sproutMark } from "./moss";
+export { type PlateTeeth, plateTeeth } from "./plate";
+export { type PortalBadge, type PortalInks, portalMark } from "./portal";
 export {
   BRICK_SLAB,
   type SlabShares,
@@ -33,3 +23,4 @@ export {
   slabRadius,
   topCap,
 } from "./slab";
+export { rivets, sheen } from "./steel";

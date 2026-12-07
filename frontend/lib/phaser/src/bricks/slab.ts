@@ -16,6 +16,7 @@ import {
   polygon,
   roundRect,
 } from "../shapes";
+import { BLACK, WHITE } from "./square_mark";
 
 /** Says how a slab lies in its cell and how it is shaded, each length a share of the cell's short side. */
 export interface SlabShares {
@@ -59,9 +60,6 @@ export const BRICK_SLAB: SlabShares = {
 
 /** How many CSS pixels wide a brick is, at least, where it shows its finest detail. */
 const DETAIL_CSS_PX = 30;
-
-const WHITE = 0xffffff;
-const BLACK = 0x000000;
 
 /** A quarter of a turn, in radians. */
 const QUARTER = Math.PI / 2;
