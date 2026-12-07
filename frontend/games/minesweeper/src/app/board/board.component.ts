@@ -111,12 +111,12 @@ export class BoardComponent {
    * Puts the focus on the board's tab stop once it has drawn, as after a new
    * deal replaces the square that had it.
    */
-  focus(): void {
+  focus(options?: FocusOptions): void {
     afterNextRender(
       () => {
         this.host.nativeElement
           .querySelector<HTMLElement>('[role="gridcell"][tabindex="0"]')
-          ?.focus();
+          ?.focus(options);
       },
       { injector: this.injector },
     );

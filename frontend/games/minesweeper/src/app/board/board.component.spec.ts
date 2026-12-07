@@ -335,4 +335,23 @@ describe("BoardComponent", () => {
       ).toBeInTheDocument();
     });
   });
+
+  describe("focus", () => {
+    it("forwards focus options to the board's tab stop", async () => {
+      const { fixture } = await render(BoardComponent);
+      playOn(IN_PLAY);
+      await fixture.whenStable();
+      const tabStop = document.querySelector<HTMLElement>(
+        '[role="gridcell"][tabindex="0"]',
+      );
+      if (!tabStop) throw new Error("No tab stop");
+      const focusSpy = vi.spyOn(tabStop, "focus");
+
+      fixture.componentInstance.focus({ preventScroll: true });
+      await fixture.whenStable();
+
+      expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+      expect(tabStop).toHaveFocus();
+    });
+  });
 });

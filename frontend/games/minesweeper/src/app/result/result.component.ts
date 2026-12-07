@@ -1,17 +1,11 @@
-import { Component, computed, inject, output } from "@angular/core";
+import { Component, computed, inject } from "@angular/core";
+import { ResultDialogComponent, type ResultFigure } from "@fz/game-ui/result";
 import { formatClock } from "@fz/game-ui/stopwatch";
-import { DialogComponent } from "@fz/ui/dialog";
-import { IconComponent } from "@fz/ui/icon";
+import type { IconName } from "@fz/ui/icon";
 import { difficultyName } from "../../rules/difficulty";
 import { clearedShare, minesFound } from "../../rules/field";
 import { GameService } from "../play/game.service";
 import { StatsService } from "../stats/stats.service";
-
-/** Names one figure on the card, and gives its value. */
-interface Figure {
-  readonly term: string;
-  readonly value: string;
-}
 
 /**
  * Shows how a game ended, over the board: on a win the time, the lives left
@@ -21,7 +15,7 @@ interface Figure {
  */
 @Component({
   selector: "app-result",
-  imports: [DialogComponent, IconComponent],
+  imports: [ResultDialogComponent],
   templateUrl: "./result.component.html",
   styleUrl: "./result.component.scss",
 })
@@ -29,13 +23,18 @@ export class ResultComponent {
   protected readonly game = inject(GameService);
   private readonly stats = inject(StatsService);
 
-  /** Emitted when the player deals a game from the card. */
-  readonly played = output();
-
   protected readonly won = computed(() => this.game.field().outcome === "won");
 
   protected readonly title = computed(() =>
     this.won() ? "Field cleared!" : "Out of lives",
+  );
+
+  protected readonly icon = computed<IconName>(() =>
+    this.won() ? "trophy" : "mine",
+  );
+
+  protected readonly badges = computed<readonly string[]>(() =>
+    this.won() && this.game.newBest() ? ["New best time"] : [],
   );
 
   /** The line under the title: the field won, or how much of it was cleared. */
@@ -50,7 +49,7 @@ export class ResultComponent {
     return `${name} · ${rows} × ${cols} · ${mines} mines`;
   });
 
-  protected readonly figures = computed<readonly Figure[]>(() => {
+  protected readonly figures = computed<readonly ResultFigure[]>(() => {
     const field = this.game.field();
     const { played, won, best } = this.stats.stats()[this.game.difficulty()];
     const time = { term: "Time", value: formatClock(this.game.seconds()) };
@@ -73,12 +72,12 @@ export class ResultComponent {
   });
 
   /** Deals a new game. */
-  protected async newGame(): Promise<void> {
-    if (await this.game.newGame()) this.played.emit();
+  protected newGame(): void {
+    void this.game.newGame();
   }
 
   /** Starts the same field again. */
-  protected async playAgain(): Promise<void> {
-    if (await this.game.restart()) this.played.emit();
+  protected playAgain(): void {
+    void this.game.restart();
   }
 }

@@ -1,20 +1,7 @@
-@use "../styles" as *;
+fz-result-dialog {
+  --fz-result-icon-color: var(--fz-danger);
 
-// No scrim or z-index: <fz-dialog> puts this in the top layer.
-.card {
-  @include result-card;
-}
-
-// Last in the markup, so Tab reaches the card's actions first, but drawn in
-// the corner where a dialog's close button is looked for.
-.close {
-  @include corner-close-button;
-}
-
-.card-icon {
-  color: var(--fz-danger);
-
-  .won & {
-    color: var(--fz-warning);
+  &.won {
+    --fz-result-icon-color: var(--fz-warning);
   }
 }

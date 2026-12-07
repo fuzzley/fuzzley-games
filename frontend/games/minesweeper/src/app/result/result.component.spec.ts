@@ -1,4 +1,6 @@
-import { TestBed } from "@angular/core/testing";
+import { type ComponentFixture, TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
+import { IconComponent } from "@fz/ui/icon";
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { figures, MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
@@ -32,6 +34,12 @@ function storeStats(stats: object): void {
   storage.setItem(STATS_KEY, JSON.stringify({ version: 1, ...stats }));
 }
 
+/** What a spec gets back from finishing a game on the card. */
+interface FinishedResult {
+  readonly fixture: ComponentFixture<ResultComponent>;
+  readonly user: UserEvent;
+}
+
 /**
  * Renders the card, then plays a field to its end with its last move, with
  * no pause before the card.
@@ -40,12 +48,22 @@ async function finish(
   picture: readonly string[],
   lastMove: number,
   options: GameOptions = {},
-): Promise<UserEvent> {
+): Promise<FinishedResult> {
   pauseAtEnd(0);
   const { fixture } = await render(ResultComponent);
   playOn(picture, options).reveal(lastMove);
   await fixture.whenStable();
-  return userEvent.setup();
+  return { fixture, user: userEvent.setup() };
+}
+
+/** Returns the name of the card's leading icon, if rendered. */
+function cardIcon(
+  fixture: ComponentFixture<ResultComponent>,
+): string | undefined {
+  const icon: unknown = fixture.debugElement.queryAll(
+    By.directive(IconComponent),
+  )[0]?.componentInstance;
+  return icon instanceof IconComponent ? icon.name() : undefined;
 }
 
 describe("ResultComponent", () => {
@@ -102,10 +120,29 @@ describe("ResultComponent", () => {
       expect(screen.queryByText("New best time")).toBeNull();
     });
 
-    it("opens on New game", async () => {
+    it("shows a trophy icon", async () => {
+      const { fixture } = await finish(NEARLY_WON, 6);
+
+      expect(cardIcon(fixture)).toBe("trophy");
+    });
+
+    it("opens on its heading rather than New game", async () => {
       await finish(NEARLY_WON, 6);
 
-      expect(screen.getByRole("button", { name: "New game" })).toHaveFocus();
+      expect(
+        screen.getByRole("heading", { level: 2, name: "Field cleared!" }),
+      ).toHaveFocus();
+      expect(
+        screen.getByRole("button", { name: "New game" }),
+      ).not.toHaveFocus();
+    });
+
+    it("keeps the card open on Space", async () => {
+      const { user } = await finish(NEARLY_WON, 6);
+
+      await user.keyboard(" ");
+
+      expect(screen.getByRole("alertdialog")).toBeInTheDocument();
     });
   });
 
@@ -116,6 +153,12 @@ describe("ResultComponent", () => {
       expect(
         screen.getByRole("alertdialog", { name: "Out of lives" }),
       ).toBeInTheDocument();
+    });
+
+    it("shows a mine icon", async () => {
+      const { fixture } = await finish(NEARLY_LOST, 6, { livesLeft: 1 });
+
+      expect(cardIcon(fixture)).toBe("mine");
     });
 
     it("is described by how much of the field was cleared", async () => {
@@ -147,7 +190,7 @@ describe("ResultComponent", () => {
 
   describe("its actions", () => {
     it("deals a new game, and goes", async () => {
-      const user = await finish(NEARLY_WON, 6);
+      const { user } = await finish(NEARLY_WON, 6);
 
       await user.click(screen.getByRole("button", { name: "New game" }));
 
@@ -155,8 +198,17 @@ describe("ResultComponent", () => {
       expect(screen.queryByRole("alertdialog")).toBeNull();
     });
 
+    it("deals a new game on Enter from its heading", async () => {
+      const { user } = await finish(NEARLY_WON, 6);
+
+      await user.keyboard("{Enter}");
+
+      expect(TestBed.inject(GameService).field().layout).toBeNull();
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+    });
+
     it("plays the same field again, its mines where they were", async () => {
-      const user = await finish(NEARLY_WON, 6);
+      const { user } = await finish(NEARLY_WON, 6);
 
       await user.click(
         screen.getByRole("button", { name: "Play this field again" }),
@@ -170,7 +222,7 @@ describe("ResultComponent", () => {
     });
 
     it("goes, leaving the board as it ended", async () => {
-      const user = await finish(NEARLY_WON, 6);
+      const { user } = await finish(NEARLY_WON, 6);
 
       await user.click(
         screen.getByRole("button", { name: "Close and look at the field" }),
@@ -181,7 +233,7 @@ describe("ResultComponent", () => {
     });
 
     it("goes on Escape", async () => {
-      const user = await finish(NEARLY_WON, 6);
+      const { user } = await finish(NEARLY_WON, 6);
 
       await user.keyboard("{Escape}");
 
