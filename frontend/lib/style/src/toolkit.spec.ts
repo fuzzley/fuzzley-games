@@ -66,6 +66,12 @@ describe("the toolkit's mixins", () => {
     );
   });
 
+  it("clear frosted glass for Safari too", () => {
+    expect(compiled("@include fz.glass-none;")).toBe(
+      ".it{backdrop-filter:none;-webkit-backdrop-filter:none}",
+    );
+  });
+
   it("give a control the shared tap target", () => {
     expect(compiled("@include fz.tap-target;")).toBe(
       ".it{min-width:var(--fz-tap-target);min-height:var(--fz-tap-target)}",
@@ -448,6 +454,24 @@ describe("the toolkit's mixins", () => {
     expect(fields).toContain(
       ".it .setting-desc{margin:var(--fz-space-2) 0 0;color:var(--fz-muted)",
     );
+  });
+
+  it("style a setting's select as a tap-sized raised field at 16px or larger", () => {
+    const select = declarations(
+      compiled("@include fz.setting-fields;"),
+      ".it .setting select",
+    );
+
+    expect(select).toEqual([
+      "min-height:var(--fz-tap-target)",
+      "padding:0 var(--fz-space-3)",
+      "border:1px solid var(--fz-edge-3)",
+      "border-radius:var(--fz-radius-sm)",
+      "background:var(--fz-panel-raised)",
+      "color:var(--fz-text)",
+      "font:inherit",
+      "font-size:max(1rem,var(--fz-font-sm))",
+    ]);
   });
 
   it("make a checkbox's label as tall as a finger needs", () => {

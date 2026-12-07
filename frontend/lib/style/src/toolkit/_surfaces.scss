@@ -10,3 +10,11 @@
   // stylelint-disable-next-line property-no-vendor-prefix
   -webkit-backdrop-filter: blur($blur);
 }
+
+/// Clears a frosted surface's blur, such as on a clear dialog backdrop or a
+/// board panel laid over a canvas, including Safari's prefixed property.
+@mixin glass-none {
+  backdrop-filter: none;
+  // stylelint-disable-next-line property-no-vendor-prefix
+  -webkit-backdrop-filter: none;
+}

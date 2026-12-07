@@ -131,6 +131,7 @@
   // Its room only narrows a card, which the board's size for it overrides.
   @include board-card(var(--fz-space-3));
   @include board-card-small;
+  @include surfaces.glass-none;
 
   position: absolute;
   justify-items: stretch;
@@ -138,9 +139,6 @@
   overflow: hidden;
   text-align: start;
   pointer-events: none;
-  backdrop-filter: none;
-  // stylelint-disable-next-line property-no-vendor-prefix
-  -webkit-backdrop-filter: none;
 
   @if $compact {
     container: fz-board-panel / size;

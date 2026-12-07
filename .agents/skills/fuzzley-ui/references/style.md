@@ -18,9 +18,9 @@ they carry no prefix. Each mixin's doc comment, in
 - **A button:** `class="fz-button"`, with a tone (`fz-button-secondary`, `-warning`, `-danger`) or a shape (`fz-button-circle`, `-block`, `-large`) beside it. It dims itself while `disabled` or `aria-disabled="true"`
 - **A small label:** `class="fz-badge"`, or `fz-badge fz-badge-accent`
 - **Text only a screen reader reads:** `class="fz-visually-hidden"`, or the `fz.visually-hidden` mixin
-- **A frosted surface, an icon button, a tap target:** `fz.glass($blur)`, `fz.icon-button`, `fz.tap-target`, `fz.transition(…)`, `fz.flex-center`
+- **A frosted surface, an icon button, a tap target:** `fz.glass($blur)`, `fz.glass-none` (to clear the blur), `fz.icon-button`, `fz.tap-target`, `fz.transition(…)`, `fz.flex-center`
 - **A dialog's card, its close button, its tiles:** `fz.dialog-card($width)`, `fz.close-button` (`fz.corner-close-button` in the card's corner), `fz.field-label` over a setting, `fz.choice-tile`, `fz.start-tile` for a level a run starts at, `fz.result-card`
-- **How to play's words and keys, and a drawer's settings:** `fz.help-text`, `fz.help-controls`, `fz.setting-fields` and `fz.segmented`, at the top level of the stylesheet of the component that projects them, which the dialog's own rules can't reach
+- **How to play's words and keys, and a drawer's settings:** `fz.help-text`, `fz.help-controls`, `fz.setting-fields` (including `<select>` inside `.setting`) and `fz.segmented`, at the top level of the stylesheet of the component that projects them, which the dialog's own rules can't reach
 - **A game's board drawn on a canvas, and its focus ring:** `fz.canvas-board-host` on the board's `:host`, and `fz.board-focus-ring($offset, $application)` on the element the ring is drawn on
 - **A card over a game's board, such as Paused:** `fz.board-card-layer($bottom)` on the layer the cards show in, `fz.board-card($room)` on the card, and `fz.board-card-small` inside the game's own container query for a small board
 - **A panel beside a game's board, as a wide room's:** `fz.board-panel` on the panel, which the board lays where `@fz/phaser/layout`'s `sidePanels()` puts it

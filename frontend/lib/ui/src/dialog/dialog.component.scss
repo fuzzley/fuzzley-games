@@ -51,8 +51,7 @@
 // The page stays in sight, though still inert, for a panel about what it
 // shows.
 .dialog.clear::backdrop {
-  backdrop-filter: none;
-  // stylelint-disable-next-line property-no-vendor-prefix
-  -webkit-backdrop-filter: none;
+  @include fz.glass-none;
+
   background: transparent;
 }

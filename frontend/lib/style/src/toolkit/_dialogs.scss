@@ -313,8 +313,8 @@
 }
 
 /// Styles a settings drawer's settings: each `.setting`, with its
-/// `.setting-label`, its control and a `.setting-desc`, and a
-/// `.setting-check`, a checkbox beside its label, with a `.setting-desc`
+/// `.setting-label`, its control (including `<select>`) and a `.setting-desc`,
+/// and a `.setting-check`, a checkbox beside its label, with a `.setting-desc`
 /// under the label.
 ///
 /// The stylesheet of a game's settings component, which projects them into
@@ -326,6 +326,19 @@
 @mixin setting-fields {
   .setting {
     margin: 0 0 var(--fz-space-6);
+
+    select {
+      min-height: var(--fz-tap-target);
+      padding: 0 var(--fz-space-3);
+      border: 1px solid var(--fz-edge-3);
+      border-radius: var(--fz-radius-sm);
+      background: var(--fz-panel-raised);
+      color: var(--fz-text);
+      font: inherit;
+
+      // Safari on a phone zooms into a list it focuses whose text is under 16px.
+      font-size: max(1rem, var(--fz-font-sm));
+    }
   }
 
   .setting-label {
