@@ -92,6 +92,22 @@ describe("SettingsService", () => {
     });
   });
 
+  it("defaults a stored custom field that is not an object", () => {
+    store({
+      version: 1,
+      difficulty: "easy",
+      custom: "8x12",
+      lives: 3,
+    });
+
+    const settings = TestBed.inject(SettingsService);
+
+    expect(settings.settings()).toEqual({
+      ...DEFAULT_SETTINGS,
+      difficulty: "easy",
+    });
+  });
+
   it("changes only the settings asked", () => {
     const settings = TestBed.inject(SettingsService);
 

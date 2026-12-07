@@ -235,6 +235,15 @@ describe("BarComponent", () => {
       expect(items).toEqual(["Restart", "How to play", "Settings"]);
     });
 
+    it("asks before Restart loses the game under way from the menu", async () => {
+      const { user } = await renderBar();
+      await openBarMenu(user);
+
+      await user.click(screen.getByRole("menuitem", { name: "Restart" }));
+
+      expect(TestBed.inject(ConfirmService).isOpen()).toBe(true);
+    });
+
     it("asks for How to play from the menu", async () => {
       const { user, openHelp } = await renderBar();
       await openBarMenu(user);
@@ -242,6 +251,15 @@ describe("BarComponent", () => {
       await user.click(screen.getByRole("menuitem", { name: "How to play" }));
 
       expect(openHelp).toHaveBeenCalledOnce();
+    });
+
+    it("asks for the settings from the menu", async () => {
+      const { user, openSettings } = await renderBar();
+      await openBarMenu(user);
+
+      await user.click(screen.getByRole("menuitem", { name: "Settings" }));
+
+      expect(openSettings).toHaveBeenCalledOnce();
     });
 
     it("moves the link home into the menu where there is no room for it", async () => {

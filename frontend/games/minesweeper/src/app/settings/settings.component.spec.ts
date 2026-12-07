@@ -1,4 +1,4 @@
-import { TestBed } from "@angular/core/testing";
+import { type ComponentFixture, TestBed } from "@angular/core/testing";
 import { BUG_REPORT_SOURCE, packState } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
 import { installCompressionStreams } from "@fz/game-ui/testing";
@@ -15,6 +15,7 @@ import { SettingsService } from "./settings.service";
 
 /** What a spec gets back from rendering the settings. */
 interface RenderedSettings {
+  readonly fixture: ComponentFixture<SettingsComponent>;
   readonly user: UserEvent;
   readonly closed: ReturnType<typeof vi.fn>;
 }
@@ -22,8 +23,11 @@ interface RenderedSettings {
 /** Renders the settings, open. */
 async function renderSettings(): Promise<RenderedSettings> {
   const closed = vi.fn();
-  await render(SettingsComponent, { inputs: { open: true }, on: { closed } });
-  return { user: userEvent.setup(), closed };
+  const { fixture } = await render(SettingsComponent, {
+    inputs: { open: true },
+    on: { closed },
+  });
+  return { fixture, user: userEvent.setup(), closed };
 }
 
 /** Returns the settings in use. */
@@ -102,6 +106,17 @@ describe("SettingsComponent", () => {
     expect(TestBed.inject(GameService).field().lives).toBe(5);
   });
 
+  it("neither asks nor deals for the lives already in use", async () => {
+    const { user } = await renderSettings();
+    const game = playOn(["*..", "...", "..*"]);
+    const field = game.field();
+
+    await user.click(screen.getByRole("radio", { name: "3" }));
+
+    expect(TestBed.inject(ConfirmService).isOpen()).toBe(false);
+    expect(game.field()).toBe(field);
+  });
+
   it("opens Custom's field to fill in, without dealing it yet", async () => {
     const { user } = await renderSettings();
 
@@ -137,6 +152,23 @@ describe("SettingsComponent", () => {
       difficulty: "custom",
       custom: { rows: 8, cols: 12, mines: 20 },
     });
+  });
+
+  it("keeps Custom open when the player backs out of dealing a custom field", async () => {
+    const { fixture, user } = await renderSettings();
+    playOn(["*..", "...", "..*"]);
+    await user.click(screen.getByRole("radio", { name: /^Custom/ }));
+    await fill(user, "Rows", "8");
+    await fill(user, "Columns", "12");
+    await fill(user, "Mines", "20");
+
+    await user.click(screen.getByRole("button", { name: "New custom game" }));
+    TestBed.inject(ConfirmService).cancel();
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+
+    expect(settings().difficulty).toBe("medium");
+    expect(screen.getByRole("spinbutton", { name: "Rows" })).toHaveValue(8);
   });
 
   it("says why a custom field can't be dealt", async () => {

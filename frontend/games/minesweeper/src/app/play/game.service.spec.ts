@@ -132,6 +132,17 @@ describe("GameService", () => {
       expect(game.field().outcome).toBe("ready");
     });
 
+    it("keeps the game under way when the player backs out of a restart", async () => {
+      const game = playOn(IN_PLAY);
+      game.reveal(2);
+
+      const restarting = game.restart();
+      TestBed.inject(ConfirmService).cancel();
+
+      expect(await restarting).toBe(false);
+      expect(pictureOf(game.field())).toEqual(["*1_", ".21", "..*"]);
+    });
+
     it("deals a game from settings it changes", async () => {
       const game = TestBed.inject(GameService);
 
@@ -219,6 +230,15 @@ describe("GameService", () => {
       await game.newGame();
 
       expect(game.lastMove()).toBeNull();
+    });
+
+    it("leaves the game quiet and lastMove unset when a move changes nothing", () => {
+      const game = playOn(NEARLY_WON);
+
+      game.flag(2);
+
+      expect(game.lastMove()).toBeNull();
+      expect(TestBed.inject(AnnouncerService).message()).toBe("");
     });
   });
 
