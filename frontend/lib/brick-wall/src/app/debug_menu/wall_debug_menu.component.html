@@ -1,0 +1,69 @@
+<fz-debug-tuning
+  [sliders]="shownSliders()"
+  [lines]="copyLines()"
+  (tune)="tune($event)"
+  (resetNumbers)="resetNumbers()"
+>
+  <p class="setting-desc status" role="status">{{ status() }}</p>
+
+  <div class="setting">
+    <label class="setting-label" [attr.for]="depthId">Board depth</label>
+    <select
+      #depth
+      [id]="depthId"
+      [attr.aria-describedby]="depthDescId"
+      (change)="chooseDepth(depth.value)"
+    >
+      @for (option of depths(); track option.value) {
+        <option [value]="option.value" [selected]="option.chosen">
+          {{ option.name }}
+        </option>
+      }
+    </select>
+    <p class="setting-desc" [id]="depthDescId">
+      Applies between shots, like resizing the window. Your choice stays set if
+      you press Reset the numbers.
+    </p>
+  </div>
+
+  <div class="setting-check">
+    <input
+      #open
+      [id]="everyLevelId"
+      type="checkbox"
+      [attr.aria-describedby]="everyLevelDescId"
+      [checked]="everyLevelOpen()"
+      (change)="openEveryLevel(open.checked)"
+    />
+    <label [attr.for]="everyLevelId">Unlock every level</label>
+    <p class="setting-desc" [id]="everyLevelDescId">
+      You can choose any level in Levels. Games started on a locked level won't
+      save records.
+    </p>
+  </div>
+
+  @for (line of lineViews(); track line.id) {
+    <div class="setting line">
+      @if (line.available) {
+        <button
+          type="button"
+          class="fz-button"
+          [attr.aria-describedby]="line.descriptionId"
+          (click)="runLine(line)"
+        >
+          {{ line.label }}
+        </button>
+      }
+      <p class="setting-desc" [id]="line.descriptionId">
+        {{ line.description }}
+      </p>
+    </div>
+  }
+
+  <fz-bug-report-loader (loaded)="loaded.emit()">
+    <p class="setting-desc">
+      Loading a report sets the board depth and turns off records. Use the build
+      named in the report.
+    </p>
+  </fz-bug-report-loader>
+</fz-debug-tuning>
