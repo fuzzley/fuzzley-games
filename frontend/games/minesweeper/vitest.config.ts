@@ -18,16 +18,24 @@ export default defineConfig(
       // without specs fails the run.
       "src/app/**": {
         statements: 98,
-        branches: 90,
+        branches: 93,
         functions: 100,
         lines: 99,
+      },
+      // The tools scripts are held a little under their pure/jsdom spec
+      // figures, leaving out only the live-Chrome entry points.
+      "tools/**": {
+        statements: 86,
+        branches: 85,
+        functions: 84,
+        lines: 87,
       },
     },
     projects: {
       root: import.meta.dirname,
-      // The rules and the scripts touch no page, but for the layout check's
-      // inspection, whose spec opts into jsdom. The specs' helpers stay with
-      // `dom`, as some configure Angular's TestBed.
+      // The rules and the scripts touch no page, except for browser page
+      // helpers whose specs under `tools/` opt into jsdom. The specs' helpers
+      // stay with `dom`, as some configure Angular's TestBed.
       pure: ["src/rules", "tools"],
     },
   }),

@@ -27,7 +27,7 @@ import {
 } from "@fz/dev/screenshots";
 
 /** @import { Page } from "@fz/dev/chrome" */
-/** @import { Missed, ScreenshotScript, Shot } from "@fz/dev/screenshots" */
+/** @import { Missed, ScreenshotScript, ScreenshotScriptOptions, Shot } from "@fz/dev/screenshots" */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SCREENSHOT_DIR = siteImagesFolder(ROOT, "minesweeper");
@@ -71,7 +71,7 @@ const BOARD = ".board";
  * @param {number} share How much of the field to clear, from 0 to 1.
  * @returns {Promise<Opening>}
  */
-async function playOpening(share) {
+export async function playOpening(share) {
   /** @returns {Promise<void>} */
   const settle = () =>
     new Promise((resolve) =>
@@ -180,7 +180,7 @@ async function playOpening(share) {
  *
  * @returns {PageState}
  */
-function describePage() {
+export function describePage() {
   const timer = [...document.querySelectorAll("dt")].find(
     (term) => term.textContent?.trim() === "Time",
   );
@@ -248,4 +248,20 @@ const SCRIPT = {
     ),
 };
 
-process.exitCode = await runScreenshotScript(SCRIPT);
+/**
+ * Captures the screenshots a command line asks for, or prints its usage,
+ * and returns the code to exit with: 0, 1 if nothing answers at the server
+ * or the game couldn't be captured, or 2 for a command line it can't read,
+ * before Chrome starts.
+ *
+ * @param {readonly string[]} args
+ * @param {Omit<ScreenshotScriptOptions, "args">} [options]
+ * @returns {Promise<number>}
+ */
+export function run(args, options = {}) {
+  return runScreenshotScript(SCRIPT, { ...options, args });
+}
+
+if (import.meta.main) {
+  process.exitCode = await run(process.argv.slice(2));
+}
