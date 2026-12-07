@@ -103,8 +103,8 @@ function evaluate(query: string, display: Display): boolean {
  * the width decides whether the viewport is compact.
  *
  * Install it in a test or a `beforeEach`, so the next test that asks for
- * none sees a host without `matchMedia`; in a `beforeAll` it throws, since
- * no test is running to finish.
+ * none sees whatever `matchMedia` the window had before; in a `beforeAll` it
+ * throws, since no test is running to finish.
  */
 export function installFakeViewport(width: number, height = 900): FakeViewport {
   const queries: FakeQuery[] = [];
@@ -120,6 +120,7 @@ export function installFakeViewport(width: number, height = 900): FakeViewport {
     ...current,
     pixelRatio: window.devicePixelRatio,
   });
+  const priorMatchMedia = Object.getOwnPropertyDescriptor(window, "matchMedia");
   // A window holds its own ratio, as a global holds its attributes.
   const windowRatio = Object.getOwnPropertyDescriptor(
     window,
@@ -128,23 +129,7 @@ export function installFakeViewport(width: number, height = 900): FakeViewport {
 
   let installed = true;
   let setRatio: (() => number) | null = null;
-  const restore = (): void => {
-    if (!installed) return;
-    installed = false;
-    Reflect.deleteProperty(window, "matchMedia");
-    // Puts back only a ratio it set and still holds: an `afterEach`, which
-    // runs first, may have restored a spy over the window's own already,
-    // and that spy is what the fake found there.
-    const held = Object.getOwnPropertyDescriptor(window, "devicePixelRatio");
-    if (windowRatio && held?.get === setRatio) {
-      Object.defineProperty(window, "devicePixelRatio", windowRatio);
-    }
-  };
-  // Before the window is touched, so a fake installed where no test runs
-  // throws having changed nothing.
-  onTestFinished(restore);
-
-  window.matchMedia = (query: string) => {
+  const fakeMatchMedia = (query: string): MediaQueryList => {
     const state = { matches: evaluate(query, now()) };
     const listeners = new Set<() => void>();
     queries.push({ query, state, listeners });
@@ -166,6 +151,40 @@ export function installFakeViewport(width: number, height = 900): FakeViewport {
       },
     } as unknown as MediaQueryList;
   };
+  const restore = (): void => {
+    if (!installed) return;
+    installed = false;
+    // Puts back only a `matchMedia` it still holds: an `afterEach`, which
+    // runs first, may have restored a spy over the window's own already, and
+    // that spy is what the fake found there.
+    const heldMatchMedia = Object.getOwnPropertyDescriptor(
+      window,
+      "matchMedia",
+    );
+    if (heldMatchMedia?.value === fakeMatchMedia) {
+      if (priorMatchMedia === undefined) {
+        Reflect.deleteProperty(window, "matchMedia");
+      } else {
+        Object.defineProperty(window, "matchMedia", priorMatchMedia);
+      }
+    }
+    // Puts back only a ratio it set and still holds: an `afterEach`, which
+    // runs first, may have restored a spy over the window's own already,
+    // and that spy is what the fake found there.
+    const held = Object.getOwnPropertyDescriptor(window, "devicePixelRatio");
+    if (windowRatio && held?.get === setRatio) {
+      Object.defineProperty(window, "devicePixelRatio", windowRatio);
+    }
+  };
+  // Before the window is touched, so a fake installed where no test runs
+  // throws having changed nothing.
+  onTestFinished(restore);
+
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    writable: true,
+    value: fakeMatchMedia,
+  });
 
   const change = (next: Partial<SetDisplay>): void => {
     Object.assign(current, next);

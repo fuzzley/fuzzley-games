@@ -26,6 +26,7 @@ what it does.
 Helpers live in `@fz/ui/testing` (`frontend/lib/ui/src/testing/`). The
 `angular-testing` skill says how Angular specs use them.
 
+- **Setting up an Angular workspace's jsdom specs:** `setupAngularTests({ dialogs?, fonts?, providers? })` from `@fz/ui/testing` loads `@angular/compiler` and jest-dom matchers, initializes `TestBed`, sets `asyncUtilTimeout` to 3 s, installs a no-match `window.matchMedia` stub, installs `installDialogPolyfill()` unless `dialogs: false`, stubs `document.fonts` when `fonts: true`, and configures fresh `providers()` before each test when given
 - **Browser and storage fakes for Angular specs:** `installDialogPolyfill()`, `installFakeViewport()`, `provideMemoryStorage()` (`MemoryStorage`), `setPageVisibility()` and `installObjectUrls()` (for a picture's links) from `@fz/ui/testing`
 - **Reading a bar's or card's figures in a spec:** `figure()`, `figureValue()` and `figures()` from `@fz/ui/testing`
 - **Testing lazy-loaded pieces and settled loads:** `heldLoad()` from `@fz/ui/testing` for a load `onDemand()` takes that a spec lets `arrive()` or `fail()` with `OFFLINE`, and `loadsSettled(stabilizing)`, over a fixture or the app, for a page that settles, loads what no pending task holds, and settles again

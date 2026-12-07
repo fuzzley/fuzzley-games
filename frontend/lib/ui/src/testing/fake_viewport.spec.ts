@@ -220,19 +220,58 @@ describe("installFakeViewport", () => {
     );
   });
 
-  it("takes itself back off the window", () => {
+  it("restores the window's prior matchMedia", () => {
+    const prior = Object.getOwnPropertyDescriptor(window, "matchMedia");
+
+    installFakeViewport(1000).restore();
+
+    expect(Object.getOwnPropertyDescriptor(window, "matchMedia")).toEqual(
+      prior,
+    );
+  });
+
+  it("restores a non-writable matchMedia descriptor", () => {
+    const saved = Object.getOwnPropertyDescriptor(window, "matchMedia");
+    const custom = (): MediaQueryList => ({}) as MediaQueryList;
+    onTestFinished(() => {
+      if (saved) Object.defineProperty(window, "matchMedia", saved);
+    });
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      writable: false,
+      value: custom,
+    });
+
+    installFakeViewport(1000).restore();
+
+    expect(Object.getOwnPropertyDescriptor(window, "matchMedia")).toEqual({
+      configurable: true,
+      enumerable: false,
+      writable: false,
+      value: custom,
+    });
+  });
+
+  it("takes matchMedia back off the window when it was absent before", () => {
+    const saved = Object.getOwnPropertyDescriptor(window, "matchMedia");
+    onTestFinished(() => {
+      if (saved) Object.defineProperty(window, "matchMedia", saved);
+    });
+    Reflect.deleteProperty(window, "matchMedia");
+
     installFakeViewport(1000).restore();
 
     expect("matchMedia" in window).toBe(false);
   });
 
   it("takes itself back off the window once the test finishes", () => {
+    const prior = Object.getOwnPropertyDescriptor(window, "matchMedia");
     // Registered first, so it runs last, after the cleanup it checks.
     onTestFinished(() => {
       expect({
-        matchMedia: "matchMedia" in window,
+        matchMedia: Object.getOwnPropertyDescriptor(window, "matchMedia"),
         ratio: window.devicePixelRatio,
-      }).toEqual({ matchMedia: false, ratio: 1 });
+      }).toEqual({ matchMedia: prior, ratio: 1 });
     });
 
     installFakeViewport(390).setPixelRatio(3);
@@ -263,10 +302,28 @@ describe("installFakeViewport", () => {
     expect(window.devicePixelRatio).toBe(1.5);
   });
 
+  it("leaves the window's own matchMedia as a spy's restoring puts it back", () => {
+    const original = Object.getOwnPropertyDescriptor(window, "matchMedia");
+    // Registered first, so it runs last, after the `afterEach` restores the
+    // spy and the fake takes itself off.
+    onTestFinished(() => {
+      expect(Object.getOwnPropertyDescriptor(window, "matchMedia")).toEqual(
+        original,
+      );
+    });
+    vi.spyOn(window, "matchMedia");
+
+    installFakeViewport(1280);
+
+    expect(window.matchMedia("(max-width: 719.98px)").matches).toBe(false);
+  });
+
   describe("installed in a beforeAll", () => {
     let thrown = false;
+    let prior: PropertyDescriptor | undefined;
 
     beforeAll(() => {
+      prior = Object.getOwnPropertyDescriptor(window, "matchMedia");
       try {
         installFakeViewport(390);
       } catch {
@@ -274,19 +331,25 @@ describe("installFakeViewport", () => {
       }
     });
 
-    it("throws, leaving the window without the fake", () => {
-      expect({ thrown, matchMedia: "matchMedia" in window }).toEqual({
+    it("throws, leaving the window's prior matchMedia untouched", () => {
+      expect({
+        thrown,
+        matchMedia: Object.getOwnPropertyDescriptor(window, "matchMedia"),
+      }).toEqual({
         thrown: true,
-        matchMedia: false,
+        matchMedia: prior,
       });
     });
   });
 
   describe("installed in a beforeEach", () => {
     beforeEach(() => {
+      const prior = Object.getOwnPropertyDescriptor(window, "matchMedia");
       // Registered first, so it runs last, after the cleanup it checks.
       onTestFinished(() => {
-        expect("matchMedia" in window).toBe(false);
+        expect(Object.getOwnPropertyDescriptor(window, "matchMedia")).toEqual(
+          prior,
+        );
       });
       installFakeViewport(390);
     });

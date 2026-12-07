@@ -1,3 +1,9 @@
+// Must come first so `@angular/compiler` loads before any export below
+// triggers Angular's partial-compilation static initializers.
+export {
+  type AngularTestSetupOptions,
+  setupAngularTests,
+} from "./setup_angular_tests";
 export { installDialogPolyfill } from "./dialog_polyfill";
 export { type FakeViewport, installFakeViewport } from "./fake_viewport";
 export { figure, figureValue, figures } from "./figures";
