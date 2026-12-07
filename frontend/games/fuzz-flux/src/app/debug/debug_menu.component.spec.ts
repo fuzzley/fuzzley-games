@@ -129,7 +129,7 @@ describe("DebugMenuComponent", () => {
     fireEvent.input(slider("Swap: time"), { target: { value: "200" } });
 
     expect(
-      screen.getByText(/^\/\/ src\/view\/timeline\/config\/feel\.ts/),
+      screen.getByText(/^\/\/ src\/view\/timeline\/config\/feel\//),
     ).toHaveTextContent("swapMs: 200,");
   });
 

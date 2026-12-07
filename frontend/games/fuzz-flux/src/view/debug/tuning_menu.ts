@@ -84,8 +84,8 @@ const UNITS = [
   ["Squares", "squares"],
 ] as const;
 
-/** The comment that opens the lines Copy the numbers writes, naming their file and record. */
-const LINES_FROM = "// src/view/timeline/config/feel.ts, FEEL";
+/** The comment that opens the lines Copy the numbers writes, naming the folder of feel slices. */
+const LINES_FROM = "// src/view/timeline/config/feel/";
 
 /**
  * The debug menu's sliders, one for each number of the feel, in `FEEL`'s
@@ -114,10 +114,10 @@ export function formatTuning(id: keyof FeelTuning, value: number): string {
 }
 
 /**
- * Returns the lines of `FEEL` a tuning would replace, under a comment
- * naming the file: each number its slider writes otherwise than the
- * design's, by its id and as the file writes it, in its order, or a line
- * saying none has moved.
+ * Returns the lines of the feel slices a tuning would replace, under a
+ * comment naming the folder: each number its slider writes otherwise than
+ * the design's, by its id and as its slice writes it, in `FEEL`'s order,
+ * or a line saying none has moved.
  */
 export function tuningLines(tuned: FeelTuning): string {
   const moved = keysOf(FEEL).filter(

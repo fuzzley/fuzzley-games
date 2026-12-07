@@ -1,7 +1,24 @@
 import { keysOf } from "@fz/core/records";
-import FEEL_TS from "../timeline/config/feel.ts?raw";
+import AFTER_AND_AUDIO_TS from "../timeline/config/feel/after_and_audio.ts?raw";
+import DESIGN_MOTION_TS from "../timeline/config/feel/design_motion.ts?raw";
+import ELEMENTS_TS from "../timeline/config/feel/elements.ts?raw";
+import IDLE_AND_CHORDS_TS from "../timeline/config/feel/idle_and_chords.ts?raw";
+import LIMITS_AND_PACE_TS from "../timeline/config/feel/limits_and_pace.ts?raw";
+import SPECIALS_TS from "../timeline/config/feel/specials.ts?raw";
+import WAVE_DETAILS_TS from "../timeline/config/feel/wave_details.ts?raw";
 import { FEEL, type FeelTuning } from "../timeline/config/feel";
 import { TUNING_SLIDERS, formatTuning, tuningLines } from "./tuning_menu";
+
+/** All feel slice sources, kept separate so each key can be verified to live in exactly one slice. */
+const FEEL_SLICES: readonly string[] = [
+  DESIGN_MOTION_TS,
+  LIMITS_AND_PACE_TS,
+  WAVE_DETAILS_TS,
+  SPECIALS_TS,
+  ELEMENTS_TS,
+  AFTER_AND_AUDIO_TS,
+  IDLE_AND_CHORDS_TS,
+];
 
 /** Returns the slider of a number of the feel. */
 function sliderOf(id: keyof FeelTuning): (typeof TUNING_SLIDERS)[number] {
@@ -106,16 +123,16 @@ describe("formatTuning", () => {
 });
 
 describe("tuningLines", () => {
-  it("says no number has moved, under the file's comment, at the design's feel", () => {
+  it("says no number has moved, under the folder's comment, at the design's feel", () => {
     expect(tuningLines(FEEL)).toBe(
-      "// src/view/timeline/config/feel.ts, FEEL: no number moved off the design's",
+      "// src/view/timeline/config/feel/: no number moved off the design's",
     );
   });
 
-  it("writes each number moved off the design's as `FEEL` writes it, in its order, under the file's comment", () => {
+  it("writes each number moved off the design's as its slice writes it, in its order, under the folder's comment", () => {
     expect(tuningLines({ ...FEEL, hopScale: 1.5, pickUpMs: 130.0000001 })).toBe(
       [
-        "// src/view/timeline/config/feel.ts, FEEL",
+        "// src/view/timeline/config/feel/",
         "  pickUpMs: 130,",
         "  hopScale: 1.5,",
       ].join("\n"),
@@ -128,9 +145,13 @@ describe("tuningLines", () => {
     );
   });
 
-  it("finds a line of `FEEL` for each number to paste over", () => {
+  it("finds a line in exactly one feel slice for each number to paste over", () => {
     expect(
-      keysOf(FEEL).filter((id) => !FEEL_TS.includes(`\n  ${id}: `)),
+      keysOf(FEEL).filter(
+        (id) =>
+          FEEL_SLICES.filter((source) => source.includes(`\n  ${id}: `))
+            .length !== 1,
+      ),
     ).toEqual([]);
   });
 });
