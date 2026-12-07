@@ -52,7 +52,7 @@ Then:
   `src/rules/levels/certificates/` (`yarn certify:deals`) and the encoded
   sounds in `src/scene/sounds/` (`yarn build:sounds`) are written by scripts;
   change what the script reads and rerun it. Committed golden fixtures
-  (`src/rules/golden/<set>.json` and `src/testing/golden_samples.ts`) are
+  (`src/rules/golden/<set>.json` and `src/testing/fixtures/golden_samples.json`) are
   never regenerated to hide a regression.
 
 ## Boards and Moves
@@ -106,9 +106,9 @@ which `encore.spec.ts` holds.
   `MoveRecord` (with its own frame mapping, never leaning on the rules' own
   `onScreen()`/`fromScreen()`). `src/testing/golden_samples.spec.ts` holds
   `writtenOut()` and `digestOf()` to the pinned sample positions in
-  `src/testing/golden_samples.ts`, and `src/testing/golden.spec.ts` holds
+  `src/testing/fixtures/golden_samples.json`, and `src/testing/golden.spec.ts` holds
   that a change to every field shows in the text (`PLANTED`). A field added
-  to the game or the record joins `writtenOut()`, `golden_samples.ts`, and
+  to the game or the record joins `writtenOut()`, `src/testing/fixtures/golden_samples.json`, and
   `PLANTED`, or no golden game checks it.
 
 ## The Certificates
@@ -184,7 +184,7 @@ Each of these replays committed pinned play. Finding the fault:
    level's moves, deals, or stars shifted. Carry any shifted levels through
    as `fuzz-flux-content`'s "Redrawing a Level" says (updating the level
    JSONs, `PINNED_LEVEL_TARGETS`, and `yarn certify:deals`). Finally,
-   update `src/rules/golden/<set>.json` and `src/testing/golden_samples.ts`
+   update `src/rules/golden/<set>.json` and `src/testing/fixtures/golden_samples.json`
    (no workspace script generates them yet; compute entries via
    `writtenOut()` and `digestOf()` in `src/testing/golden.ts` and
    `randomGame()` in `src/testing/random_games.ts` after verifying the move

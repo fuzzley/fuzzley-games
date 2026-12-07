@@ -68,7 +68,7 @@ A redraw runs alone, beside no other change to the levels. Never lower
    `src/rules/levels/every_level/certificates.spec.ts` replays to clear each
    deal on its last move.
 4. **Update pinned golden games** in `src/rules/golden/<set>.json` (and
-   `src/testing/golden_samples.ts` if a sample position moved) for the
+   `src/testing/fixtures/golden_samples.json` if a sample position moved) for the
    redrawn level's deals and certified lines. No workspace script writes
    golden files yet; compute updated lines in the `GOLDEN_GAME` format
    using `writtenOut()` and `digestOf()` (`src/testing/golden.ts`) and
@@ -172,7 +172,7 @@ whole commit or two:
    - **A moment no hook covers** is a new hook of `ElementRule`, called
      where the move plays that moment, and a new kind of hit joins `Hit`
      (`src/rules/move/record.ts`), formatted in `src/testing/golden.ts`,
-     covered in `src/testing/golden_samples.ts`, and mutated in
+     covered in `src/testing/fixtures/golden_samples.json`, and mutated in
      `src/testing/golden.spec.ts`' `PLANTED`.
    - **The players** weigh it in the casual player's `LOOK`
      (`src/testing/casual.ts`) and the careful player's `worthOf()`

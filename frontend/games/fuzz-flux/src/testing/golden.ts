@@ -12,7 +12,7 @@
 // it. Only the numbering of the pieces on the board goes unwritten, since a
 // hit, a fall or a special made names any piece that a move touches.
 // `golden_samples.spec.ts` holds `writtenOut()` and `digestOf()` to the
-// pinned sample texts in `golden_samples.ts`.
+// pinned sample texts in `fixtures/golden_samples.json`.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

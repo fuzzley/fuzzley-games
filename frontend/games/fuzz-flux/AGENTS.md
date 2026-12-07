@@ -6,7 +6,7 @@ These rules are Fuzz Flux's own. Every game's, in
 
 - **The committed pinned fixtures are the oracle.** The rules are held to
   pinned golden games (`src/rules/golden/`), golden digest samples
-  (`src/testing/golden_samples.ts`), hand-written move fixtures
+  (`src/testing/fixtures/golden_samples.json`), hand-written move fixtures
   (`src/testing/move_fixtures.ts`), and certificates
   (`src/rules/levels/certificates/`). A failed golden game, certificate, or
   floor is a fault to find in the rules, as the `fuzz-flux-testing` skill's

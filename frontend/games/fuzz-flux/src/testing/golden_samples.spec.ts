@@ -4,6 +4,7 @@ import { BRICK_LAYERS } from "../rules/catalog/elements";
 import { KIND_IDS } from "../rules/catalog/kinds";
 import type { Piece } from "../rules/catalog/pieces";
 import { SPECIAL_IDS } from "../rules/catalog/specials";
+import rawGoldenSamples from "./fixtures/golden_samples.json";
 import {
   digestOf,
   type GoldenGame,
@@ -11,7 +12,11 @@ import {
   goldenSet,
   writtenOut,
 } from "./golden";
-import { GOLDEN_SAMPLES } from "./golden_samples";
+
+// JSON imports widen string and number literal unions (`KindId`, `DustLayers`,
+// `MoveRecord` discriminants); each sample is verified against `gameOf()`,
+// `writtenOut()`, and its golden game's pinned digest below.
+const GOLDEN_SAMPLES = rawGoldenSamples as unknown as readonly GoldenSample[];
 
 /** Each golden set a sample was played in, by its id, its file read once. */
 const GOLDEN_SETS = new Map(
