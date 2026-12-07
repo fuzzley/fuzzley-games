@@ -118,10 +118,11 @@ fixtures.
   a line segment.
 - **In `@fz/phaser` itself, code that takes a game,** such as the host and
   the scaler, is checked on a real one, which its specs start with
-  `src/testing/start_game.ts`. The harness's own specs
-  (`frontend/lib/phaser/src/testing/run_scene.spec.ts`, and
-  `graphics_commands.spec.ts` beside it) check what it relies on in Phaser,
-  so an upgrade that breaks it fails there first.
+  `src/testing/runner/start_game.ts`. The harness's own specs
+  (`frontend/lib/phaser/src/testing/runner/run_scene.spec.ts` and
+  `frontend/lib/phaser/src/testing/inspect/graphics_commands.spec.ts`) check
+  what it relies on in Phaser, so an upgrade that breaks it fails there
+  first.
 - **The worked examples are the games' scene specs:** Snake's, played with
   keys (`frontend/games/snake/src/scene/snake_scene.spec.ts`); Brick
   Breaker's, its atlas baked at run time, played with keys and the pointer

@@ -1,3 +1,15 @@
+export { FakeResizeObserver, watchResizes } from "@fz/ui/testing";
+export { collectErrors } from "./angular/collect_errors";
+export {
+  type FakeCanvasOptions,
+  FakeCanvasHost,
+  FakePhaserCanvas,
+  type FakeShownScene,
+  provideFakePhaserCanvas,
+} from "./angular/fake_canvas";
+export { resize } from "./angular/resize";
+export { installHeadlessPhaser } from "./headless/headless";
+export type { FileServer, ServedFile } from "./headless/served_files";
 export {
   type Bake,
   type BakeCommand,
@@ -5,32 +17,23 @@ export {
   fillsIn,
   recordBakes,
   stampsIn,
-} from "./bakes";
-export { cacheSounds } from "./cached_sounds";
-export { canvasTexture } from "./canvas_textures";
-export { collectErrors } from "./collect_errors";
-export {
-  type FakeCanvasOptions,
-  FakeCanvasHost,
-  FakePhaserCanvas,
-  type FakeShownScene,
-  provideFakePhaserCanvas,
-} from "./fake_canvas";
-export { FakeResizeObserver, watchResizes } from "@fz/ui/testing";
-export { resize } from "./resize";
+} from "./inspect/bakes";
+export { canvasTexture } from "./inspect/canvas_textures";
 export {
   type GraphicsCommand,
   type Stroke,
   colorsOf,
   commandsOf,
   strokesOf,
-} from "./graphics_commands";
-export { installHeadlessPhaser } from "./headless";
+} from "./inspect/graphics_commands";
+export { imagesIn, objectsIn } from "./inspect/scene_objects";
+export { watchUploads } from "./inspect/uploads";
+export { cacheSounds } from "./runner/cached_sounds";
 export {
   type KeyedSceneRun,
   runKeyedScene,
   runShownScene,
-} from "./keyed_scene";
+} from "./runner/keyed_scene";
 export {
   type KeyModifiers,
   type MouseButton,
@@ -40,7 +43,4 @@ export {
   browserKey,
   runBareScene,
   runScene,
-} from "./run_scene";
-export { imagesIn, objectsIn } from "./scene_objects";
-export type { FileServer, ServedFile } from "./served_files";
-export { watchUploads } from "./uploads";
+} from "./runner/run_scene";

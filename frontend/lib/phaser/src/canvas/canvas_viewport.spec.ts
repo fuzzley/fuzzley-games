@@ -3,9 +3,9 @@ import { ViewportScaler } from "../host/viewport_scaler";
 import { NO_INSETS } from "../insets";
 import type { DevicePixelSize, Viewport } from "../layout";
 import { CANVAS_INSET_PROPERTIES } from "../measure";
-import { FakeDisplay } from "../testing/fake_display";
+import { FakeDisplay } from "../testing/angular/fake_display";
 import { FakeResizeObserver, resize, watchResizes } from "../testing";
-import { startGame, stopGame } from "../testing/start_game";
+import { startGame, stopGame } from "../testing/runner/start_game";
 import { watchCanvasViewport } from "./canvas_viewport";
 
 /** Returns an element of the page laid out at a size in CSS pixels. */

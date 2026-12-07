@@ -1,7 +1,7 @@
 import type { Game } from "phaser";
 import { afterEach, beforeAll, describe, it, expect } from "vitest";
-import { FakeDisplay } from "../testing/fake_display";
-import { startGame, stopGame } from "../testing/start_game";
+import { FakeDisplay } from "../testing/angular/fake_display";
+import { startGame, stopGame } from "../testing/runner/start_game";
 import {
   type MeasurableParent,
   type ScalerWindow,

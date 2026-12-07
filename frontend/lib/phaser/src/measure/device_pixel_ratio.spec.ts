@@ -1,4 +1,4 @@
-import { FakeDisplay } from "../testing/fake_display";
+import { FakeDisplay } from "../testing/angular/fake_display";
 import { watchDevicePixelRatio } from "./device_pixel_ratio";
 
 /** Watches a display's ratio, counting each change heard. */
