@@ -1,5 +1,13 @@
 import { type Area, circle, polygon, rect } from "@fz/phaser/shapes";
-import { cellArea, cellFrame, detailed, dotFrame, shardFrame } from "./art";
+import {
+  brickPictureFrames,
+  cellArea,
+  cellFrame,
+  detailed,
+  dotFrame,
+  fieldDotFrames,
+  shardFrame,
+} from "./art";
 
 describe("cellArea", () => {
   it.each([
@@ -91,5 +99,69 @@ describe("shardFrame", () => {
         ),
       ],
     });
+  });
+});
+
+describe("fieldDotFrames", () => {
+  it("draws the grid dot in line color and count dot in jumpLine color at scale", () => {
+    const scale = { unit: 62, pixelRatio: 2 };
+    const palette = { line: 0x112233, jumpLine: 0x445566 };
+
+    // GRID_DOT (0.055 * 62 ≈ 3) and COUNT_DOT (0.14 * 62 ≈ 9).
+    expect(
+      fieldDotFrames(palette, scale, {
+        gridDot: "grid-dot",
+        countDot: "count-dot",
+      }),
+    ).toEqual([
+      dotFrame("grid-dot", 3, palette.line),
+      dotFrame("count-dot", 9, palette.jumpLine),
+    ]);
+  });
+
+  it("keeps both dots at least one CSS pixel wide on small units", () => {
+    // Both 0.055 * 10 = 0.55 and 0.14 * 10 = 1.4 fall below 1 CSS px (2 device px).
+    const frames = fieldDotFrames(
+      { line: 0x112233, jumpLine: 0x445566 },
+      { unit: 10, pixelRatio: 2 },
+      { gridDot: "g", countDot: "c" },
+    );
+
+    expect(frames.map((frame) => frame.width)).toEqual([2, 2]);
+  });
+});
+
+describe("brickPictureFrames", () => {
+  const tile = rect({ x: 2, y: 2, width: 28, height: 28 }, { color: 0xaa0000 });
+  const mark = circle({ x: 16, y: 16 }, 4, { color: 0xffffff });
+  const baseFrames = [
+    { name: "tile-0", width: 32, height: 32, commands: [tile] },
+    { name: "pips-2", width: 32, height: 32, commands: [mark] },
+  ];
+
+  it("stacks each entry's named layers in order into a cell-sized frame", () => {
+    const pictures = brickPictureFrames(
+      [
+        { name: "picture-plain", layers: ["tile-0"] },
+        { name: "picture-heavy", layers: ["tile-0", "pips-2"] },
+      ],
+      baseFrames,
+      { unit: 32, pixelRatio: 1 },
+    );
+
+    expect(pictures).toEqual([
+      { name: "picture-plain", width: 32, height: 32, commands: [tile] },
+      { name: "picture-heavy", width: 32, height: 32, commands: [tile, mark] },
+    ]);
+  });
+
+  it("throws a RangeError when an entry names a layer missing from frames", () => {
+    expect(() =>
+      brickPictureFrames(
+        [{ name: "picture-missing", layers: ["tile-0", "nope"] }],
+        baseFrames,
+        { unit: 32, pixelRatio: 1 },
+      ),
+    ).toThrow(RangeError);
   });
 });
