@@ -8,7 +8,7 @@ import { itemAt } from "@fz/core/records";
 import { type Playing, Turns } from "@fz/core/turns";
 import type { CssRect } from "@fz/phaser/layout";
 import type { ArtScale } from "@fz/phaser/shapes";
-import type { GameObjects } from "phaser";
+import type { GameObjects, Scene } from "phaser";
 import { opacityOf } from "../../view/art/piece/piece_look";
 import type { BoardMetrics } from "../../view/board/metrics";
 import type { BoardPalette } from "../../view/colors/palette";
@@ -59,6 +59,18 @@ export function downOf(metrics: BoardMetrics, y: number): number {
 /** Returns how far a frame of the atlas is scaled to show at the board's square, as it was baked for another. */
 export function shownScale({ metrics, baked }: Readonly<PaintContext>): number {
   return metrics.square / baked.unit;
+}
+
+/** Makes a hidden image in a scene and adds it to a layer, ready for a pool to show. */
+export function hiddenImage(
+  scene: Scene,
+  layer: GameObjects.Layer,
+  key: string,
+  frame?: string,
+): GameObjects.Image {
+  const made = scene.add.image(0, 0, key, frame).setVisible(false);
+  layer.add(made);
+  return made;
 }
 
 /** Tints an image in a color, over its own, where it is tinted in another. */
