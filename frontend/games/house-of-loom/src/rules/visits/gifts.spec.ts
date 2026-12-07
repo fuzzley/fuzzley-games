@@ -1,7 +1,14 @@
 import catalogs from "../../testing/fixtures/catalogs.json";
 import { START } from "../catalog/start";
+import type { ThingId } from "../catalog/wardrobe";
 import type { Progress } from "../game/game";
-import { ownedRoomThings, ownedTiles, tileOf } from "./gifts";
+import {
+  type GiftOf,
+  ownedOf,
+  ownedRoomThings,
+  ownedTiles,
+  tileOf,
+} from "./gifts";
 import { GUESTS } from "./guests";
 import { REQUESTS } from "./requests";
 
@@ -24,6 +31,42 @@ function guestsBefore(number: number): Progress["stars"] {
     ]),
   );
 }
+
+describe("ownedOf", () => {
+  const start: readonly ThingId[] = ["beanie", "scarf", "crown", "daisy"];
+
+  it("returns what a game starts with where no visit has given a star", () => {
+    const visits: readonly GiftOf<ThingId>[] = [
+      { gift: "monocle", stars: 0 },
+      { gift: "medal", stars: 0 },
+    ];
+
+    expect([...ownedOf(start, visits)]).toStrictEqual(start);
+  });
+
+  it("adds the gift of each visit that has given a star, after what a game starts with, in the visits' order", () => {
+    const visits: readonly GiftOf<ThingId>[] = [
+      { gift: "topHat", stars: 1 },
+      { gift: "medal", stars: 0 },
+      { gift: "monocle", stars: 3 },
+    ];
+
+    expect([...ownedOf(start, visits)]).toStrictEqual([
+      ...start,
+      "topHat",
+      "monocle",
+    ]);
+  });
+
+  it("keeps a gift a game starts with in its place", () => {
+    const visits: readonly GiftOf<ThingId>[] = [
+      { gift: "scarf", stars: 2 },
+      { gift: "leaf", stars: 1 },
+    ];
+
+    expect([...ownedOf(start, visits)]).toStrictEqual([...start, "leaf"]);
+  });
+});
 
 describe("tileOf", () => {
   it.each([

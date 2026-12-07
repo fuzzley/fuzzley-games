@@ -1,8 +1,14 @@
 import { itemAt } from "@fz/core/records";
 import type { Progress } from "../game/game";
-import { judged } from "../judge/judged";
+import { type Stars, judged } from "../judge/judged";
 import { GUESTS } from "./guests";
-import { NO_PROGRESS, cardLeft, starsEarned, withJudged } from "./progress";
+import {
+  NO_PROGRESS,
+  cardLeft,
+  starsEarned,
+  visitResult,
+  withJudged,
+} from "./progress";
 import { REQUESTS } from "./requests";
 import type { Gift, Visit } from "./visit";
 
@@ -22,6 +28,56 @@ describe("NO_PROGRESS", () => {
   it("holds no stars and no gift woven", () => {
     expect(NO_PROGRESS).toEqual({ stars: {}, woven: undefined });
   });
+});
+
+describe("visitResult", () => {
+  it("gives the gift, new, with a visit's first star", () => {
+    expect(visitResult(judged([false, true, false]), 0, MONOCLE)).toStrictEqual(
+      {
+        best: 1,
+        gift: { gift: MONOCLE, isNew: true },
+      },
+    );
+  });
+
+  it("gives the gift, new, where a first judging grants every wish", () => {
+    expect(visitResult(judged([true, true, true]), 0, MONOCLE)).toStrictEqual({
+      best: 3,
+      gift: { gift: MONOCLE, isNew: true },
+    });
+  });
+
+  it("shows no gift where a visit gives no star", () => {
+    expect(
+      visitResult(judged([false, false, false]), 0, MONOCLE),
+    ).toStrictEqual({
+      best: 0,
+      gift: undefined,
+    });
+  });
+
+  it.each([
+    { best: 1, granted: [true, true, false], raised: 2 },
+    { best: 2, granted: [false, false, true], raised: 2 },
+    { best: 3, granted: [false, false, false], raised: 3 },
+  ] as const)(
+    "keeps the most stars, $best, raised to $raised, and shows no gift again with a wish not granted",
+    ({ best, granted, raised }) => {
+      expect(visitResult(judged(granted), best, MONOCLE)).toStrictEqual({
+        best: raised,
+        gift: undefined,
+      });
+    },
+  );
+
+  it.each([1, 2, 3] as const)(
+    "shows the gift as the player's already where every wish is granted again, after %i stars",
+    (best: Stars) => {
+      expect(
+        visitResult(judged([true, true, true]), best, MONOCLE),
+      ).toStrictEqual({ best: 3, gift: { gift: MONOCLE, isNew: false } });
+    },
+  );
 });
 
 describe("withJudged", () => {

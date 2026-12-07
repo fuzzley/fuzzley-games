@@ -8,7 +8,7 @@ import {
   untracked,
 } from "@angular/core";
 import type { Judged, Wishes } from "../../rules/judge/judged";
-import type { VisitGift } from "../../rules/visits/visit_result";
+import type { VisitGift } from "../../rules/visits/progress";
 import type { ChipWish } from "../wishes/chip_wish";
 import type { CardButton } from "./card_button";
 import {
@@ -40,7 +40,7 @@ import { SheetTimers } from "./sheet_timers";
 interface ResultSheet {
   readonly entry: VisitEntry;
   readonly judged: Judged;
-  readonly gift: VisitGift<Gift> | undefined;
+  readonly gift: VisitGift | undefined;
   readonly open: boolean;
   readonly lit: number;
   readonly giftShown: boolean;

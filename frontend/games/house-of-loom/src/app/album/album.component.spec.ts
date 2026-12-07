@@ -4,7 +4,7 @@ import { AnnouncerComponent, AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmDialogComponent } from "@fz/ui/confirm";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
-import { deleteLook, keepLook } from "../../rules/look/kept_looks";
+import { deleteLook, keepLook } from "../../rules/look/album";
 import { AlbumComponent, type AlbumLook } from "./album.component";
 
 /** Returns a look of the made-up cake kept, its picture named for what it shows. */
@@ -22,7 +22,7 @@ const SHOWN = cakeLook("A lemon cake on a tray, with a cherry.");
 
 /**
  * Hosts the album as a game does, its looks called "Cakes" and the host's
- * own, changed by `rules/look/kept_looks.ts` as the album asks: a look is
+ * own, changed by `rules/look/album.ts` as the album asks: a look is
  * kept as the rules allow, and deleted unless the host is told to keep
  * them all; the album closes as a look is put on and as it asks; the page
  * has a live region of its own, ahead of the album, so it is checked first

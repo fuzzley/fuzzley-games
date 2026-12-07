@@ -15,7 +15,7 @@ import { AnnouncerComponent, AnnouncerService } from "@fz/ui/announcer";
 import { type ConfirmRequest, ConfirmService } from "@fz/ui/confirm";
 import { DialogComponent } from "@fz/ui/dialog";
 import { IconComponent } from "@fz/ui/icon";
-import { type KeptLook, newestFirst } from "../../rules/look/kept_looks";
+import { type KeptLook, newestFirst } from "../../rules/look/album";
 
 /** Describes a look kept, as the album is handed it: its picture and what it shows. */
 export interface AlbumLook {

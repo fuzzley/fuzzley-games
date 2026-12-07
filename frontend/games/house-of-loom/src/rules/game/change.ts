@@ -14,8 +14,8 @@ import type { SpotId } from "../catalog/spots";
 import type { Decor, Placed } from "../house/decor";
 import type { Judged, WishTurn } from "../judge/judged";
 import type { Clung, Look, Setting, Worn } from "../look/look";
-import type { Gift, Kept, Visit } from "../visits/visit";
-import type { VisitGift } from "../visits/visit_result";
+import type { Kept, Visit } from "../visits/visit";
+import type { VisitGift } from "../visits/progress";
 import type { Game, Part, Place } from "./game";
 
 /** A part of a look a dye is put on: its fur, its pattern's second dye, a slot's thing, or the clinger that stuck last. */
@@ -176,7 +176,7 @@ export type Change =
       readonly visit: Visit;
       readonly judged: Judged;
       /** Its gift as its result shows it, where it shows one: new, woven by its first star, or the player's already, where every wish is granted. */
-      readonly gift: VisitGift<Gift> | undefined;
+      readonly gift: VisitGift | undefined;
     };
 
 /** Describes a tap played: the game it led to, and what it did. */
