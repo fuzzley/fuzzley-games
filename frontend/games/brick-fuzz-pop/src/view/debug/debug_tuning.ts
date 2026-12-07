@@ -5,6 +5,7 @@
 // would replace, so a number found by playing is pasted straight in.
 
 import { keysOf } from "@fz/core/records";
+import type { TuningSlider } from "@fz/core/tuning";
 import { type RoundRules, RULES } from "../../rules/round/round";
 import { GUIDE_PAST_TURN } from "../../rules/tuning";
 import { FLIGHT_PACE, type FlightPace } from "../round_play";
@@ -45,23 +46,8 @@ export const TUNED_NUMBERS: TunedNumbers = {
   bored: RULES.bored,
 };
 
-/**
- * Describes a slider of the debug menu: the number it tunes, its name and
- * its range.
- *
- * It is the shape of `@fz/game-ui/debug_menu`'s `TuningSlider`, which the
- * view can't import, as it takes no library of the shell.
- */
-export interface TuningSlider {
-  readonly id: TunedNumber;
-  readonly name: string;
-  readonly least: number;
-  readonly most: number;
-  readonly step: number;
-}
-
 /** The debug menu's sliders, in the order it shows them. */
-export const TUNING_SLIDERS: readonly TuningSlider[] = [
+export const TUNING_SLIDERS: readonly TuningSlider<TunedNumber>[] = [
   { id: "normalPace", name: "Normal speed", least: 4, most: 40, step: 1 },
   { id: "fastPace", name: "Fast speed", least: 4, most: 60, step: 1 },
   { id: "fastForward", name: "Fast-forward", least: 1, most: 10, step: 0.5 },

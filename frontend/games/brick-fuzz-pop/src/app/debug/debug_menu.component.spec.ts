@@ -83,7 +83,7 @@ function statusSaying(words: string): HTMLElement {
 
 /** Returns the list of the field's depths. */
 function depthList(): HTMLElement {
-  return screen.getByRole("combobox", { name: "The field's depth" });
+  return screen.getByRole("combobox", { name: "Board depth" });
 }
 
 /** Returns the depth list's option a name names. */
@@ -122,7 +122,7 @@ describe("DebugMenuComponent", () => {
     await renderMenu();
 
     expect(
-      screen.queryByText(/This run keeps|are stale/),
+      screen.queryByText(/This game won't save records|are stale/),
     ).not.toBeInTheDocument();
   });
 
@@ -133,7 +133,7 @@ describe("DebugMenuComponent", () => {
 
     expect(
       statusSaying(
-        "The certificates are stale while the rules are retuned. This run keeps no records.",
+        "Certificates are stale while rule numbers are changed. This game won't save records.",
       ),
     ).toHaveRole("status");
   });
@@ -143,7 +143,7 @@ describe("DebugMenuComponent", () => {
 
     slide("Fast-forward", 6);
 
-    expect(statusSaying("This run keeps no records.")).toHaveRole("status");
+    expect(statusSaying("This game won't save records.")).toHaveRole("status");
   });
 
   it("still says the run keeps no records once the numbers are put back", async () => {
@@ -152,7 +152,7 @@ describe("DebugMenuComponent", () => {
 
     await user.click(screen.getByRole("button", { name: "Reset the numbers" }));
 
-    expect(statusSaying("This run keeps no records.")).toHaveRole("status");
+    expect(statusSaying("This game won't save records.")).toHaveRole("status");
   });
 
   it("puts every number back to the game's own at Reset the numbers", async () => {
@@ -182,7 +182,7 @@ describe("DebugMenuComponent", () => {
     expect(
       screen.getAllByRole("option").map((option) => option.textContent.trim()),
     ).toEqual([
-      "The room's",
+      "Window",
       ...Array.from({ length: 12 }, (_, step) => `${String(11 + step)} rows`),
     ]);
   });
@@ -199,7 +199,7 @@ describe("DebugMenuComponent", () => {
     const { user, debug } = await renderMenu();
     debug.setDepth(16);
 
-    await user.selectOptions(depthList(), depthOption("The room's"));
+    await user.selectOptions(depthList(), depthOption("Window"));
 
     expect(debug.depth()).toBeNull();
   });
@@ -217,9 +217,9 @@ describe("DebugMenuComponent", () => {
     await renderMenu();
 
     expect(
-      screen.getByRole("checkbox", { name: "Open every level" }),
+      screen.getByRole("checkbox", { name: "Unlock every level" }),
     ).toHaveAccessibleDescription(
-      "The Levels dialog offers each level, locked or not, and a run begun at a locked one keeps no records. Reset the numbers leaves it.",
+      "You can choose any level in Levels. Games started on a locked level won't save records.",
     );
   });
 
@@ -227,7 +227,7 @@ describe("DebugMenuComponent", () => {
     const { user, debug } = await renderMenu();
 
     await user.click(
-      screen.getByRole("checkbox", { name: "Open every level" }),
+      screen.getByRole("checkbox", { name: "Unlock every level" }),
     );
 
     expect(debug.everyLevelOpen()).toBe(true);
@@ -240,9 +240,7 @@ describe("DebugMenuComponent", () => {
       screen.queryByRole("button", { name: "Play the certificate" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByText(
-        "No certificate holds the level in play on the field's depth.",
-      ),
+      screen.getByText("No certificate for this level at this board depth."),
     ).toBeInTheDocument();
   });
 
@@ -252,7 +250,7 @@ describe("DebugMenuComponent", () => {
     expect(
       screen.getByRole("button", { name: "Play the certificate" }),
     ).toHaveAccessibleDescription(
-      `Plays level 1 from its start on a field ${String(game.shape().depth)} deep, its certificate's 2 rounds one at a time.`,
+      `Plays level 1 from the start on a ${String(game.shape().depth)}-row board, 2 shots from its certificate one at a time.`,
     );
   });
 
@@ -263,7 +261,9 @@ describe("DebugMenuComponent", () => {
       screen.getByRole("textbox", { name: "Load game state" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/^Loading a game state also sets the field's depth\./),
+      screen.getByText(
+        /^Loading a report sets the board depth and turns off records\./,
+      ),
     ).toBeInTheDocument();
   });
 

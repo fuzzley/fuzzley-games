@@ -287,7 +287,7 @@ describe("BrickFuzzPopReports", () => {
     debug.tuning.tune("longFlightMs", 2500);
 
     expect(source.settings().slice(6)).toEqual([
-      "The field's depth: 13 rows (debug)",
+      "Board depth: 13 rows (debug)",
       "A long flight speeds up after: 2.5 s (debug)",
       "Bored after: 300 units (debug)",
     ]);

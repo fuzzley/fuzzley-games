@@ -82,9 +82,7 @@ export class BrickFuzzPopReports extends WallReports<PlayedGame, ReplayedGame> {
       onOrOff("Show aim guide", settings.guide),
       onOrOff("Play sounds", settings.sound),
       onOrOff("Fast-forward", settings.fastForward),
-      ...(depth === null
-        ? []
-        : [`The field's depth: ${String(depth)} rows (debug)`]),
+      ...(depth === null ? [] : [`Board depth: ${String(depth)} rows (debug)`]),
       ...TUNING_SLIDERS.filter(({ id }) => tuned[id] !== TUNED_NUMBERS[id]).map(
         ({ id, name }) => `${name}: ${formatTuning(id, tuned[id])} (debug)`,
       ),
