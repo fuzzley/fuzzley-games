@@ -1,5 +1,6 @@
-import { EASY, EASY_SOLUTION } from "../testing/grid_picture";
-import { bit } from "./digits";
+import { EASY, EASY_SOLUTION } from "../../testing/grid_picture";
+import { bit } from "../digits";
+import { parseDigits } from "../puzzle";
 import {
   type Single,
   type Step,
@@ -10,8 +11,7 @@ import {
   nextPlacement,
   shownBy,
   solveByLogic,
-} from "./logic";
-import { parseDigits } from "./puzzle";
+} from "./index";
 
 /**
  * Puzzles that need a technique: logic solves each, and not without it. Every
