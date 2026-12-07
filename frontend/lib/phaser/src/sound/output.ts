@@ -62,15 +62,18 @@ export function soundTime(
 }
 
 /**
+ * Describes a sound the scene's sound manager makes: where there is no
+ * audio, Phaser's stand-in, which acts as a `BaseSound` but isn't one.
+ */
+export type MadeSound = ReturnType<Sound.BaseSoundManager["addAudioSprite"]>;
+
+/**
  * Stops a sound and lets the game's sound manager drop it: faded out over
  * some seconds where it plays through Web Audio, so it ends without the
  * click of a wave cut off mid-swing, and dropped once it has; or else, or
  * where it isn't playing, at once.
  */
-export function fadeOut(
-  sound: Sound.WebAudioSound | Sound.HTML5AudioSound | Sound.NoAudioSound,
-  seconds: number,
-): void {
+export function fadeOut(sound: MadeSound, seconds: number): void {
   if (!(sound instanceof Sound.WebAudioSound) || !sound.isPlaying) {
     sound.destroy();
     return;

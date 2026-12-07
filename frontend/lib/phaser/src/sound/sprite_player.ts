@@ -3,21 +3,20 @@ import {
   type MixedPlay,
   type MixedSound,
   NO_TAKE,
-  ROOM,
   type SoundLevel,
   type SoundMix,
   VOICES,
-  type Voice,
   type VoiceLimits,
   ducksOthers,
   mixedPlay,
   panOf,
   takeMarkers,
-  voiceGivingWay,
 } from "@fz/core/sound_mix";
-import { type Scene, Sound, type Types } from "phaser";
+import type { Scene, Types } from "phaser";
 import { whenSceneEnds } from "../scene";
-import { fadeOut, limitSound, playMono } from "./output";
+import { HeldSounds } from "./held_sounds";
+import { limitSound, playMono } from "./output";
+import { type VoiceDescriptor, VoicePool } from "./voice_pool";
 
 /**
  * Describes a sound sprite: one file of sounds, and where each lies in it,
@@ -44,16 +43,6 @@ export interface SpriteMixing<Name extends string> {
   /** Draws a number from 0 up to 1 for a play's variation; `Math.random` unless given. */
   readonly random?: () => number;
 }
-
-/** How a held sound plays: on a loop, until it is let go. */
-const LOOP: Types.Sound.SoundConfig = { loop: true };
-
-/**
- * How long a sound played while held takes to fade out once it is let go,
- * in seconds: long enough that it ends without a click, too short to hear
- * as a fade.
- */
-export const LET_GO_SECONDS = 0.01;
 
 /**
  * The most plays of one sound of a sprite that sound at once: one more
@@ -94,72 +83,11 @@ const PLAIN_PLAY: PlayConfig = {
 };
 
 /** Describes how a sound of the sprite plays, worked out once, and the take it played last. */
-interface Played {
-  /** Its takes' names in the sprite, in turn, one at least. */
-  readonly markers: readonly string[];
-  readonly family: string;
-  readonly level: SoundLevel;
+interface Played extends VoiceDescriptor {
   /** How the mix mixes it, or null for a player with no mix. */
   readonly mixedSound: MixedSound | null;
   /** The take it played last, or `NO_TAKE`, as a sound with no mix stays, playing its one take. */
   take: number;
-}
-
-/**
- * Describes a sound the scene's sound manager makes: where there is no
- * audio, Phaser's stand-in, which acts as a `BaseSound` but isn't one.
- */
-type MadeSound = ReturnType<Sound.BaseSoundManager["addAudioSprite"]>;
-
-/**
- * Describes a way of holding a sound: the sounds held so, by name, the
- * config each plays in, and how each is let go, whether by the scene or
- * as the player turns sound off or the scene ends.
- */
-interface Holding<Name extends string> {
-  readonly sounds: Map<Name, MadeSound>;
-  readonly config: Types.Sound.SoundConfig | undefined;
-  readonly letGo: (sound: MadeSound) => void;
-}
-
-/** Lets go of a sound held on a loop: destroyed, it stops, and the game's sound manager drops it. */
-function stopAtOnce(sound: MadeSound): void {
-  sound.destroy();
-}
-
-/** Lets go of a sound played while held: faded out, and then dropped. */
-function fadeAway(sound: MadeSound): void {
-  fadeOut(sound, LET_GO_SECONDS);
-}
-
-/** Describes a sound made once to play one sound of a sprite, again and again: a voice while it sounds. */
-interface Pooled extends Voice {
-  readonly sound: MadeSound;
-  /**
-   * What each take's marker's config held as it was made, by take, put
-   * back before each play: Phaser writes a play's config into its marker's,
-   * so a play then starts from the marker's own, as on a sound just made.
-   * It holds every key Phaser gives a marker's config; a spatial `source` a
-   * play is given stays with the marker.
-   */
-  readonly marked: readonly Types.Sound.SoundConfig[];
-  /** When it last started, as the count of the player's plays then. */
-  started: number;
-}
-
-/** Returns whether a sound of a pool is free to play: neither playing nor paused. */
-function isFree({ sound }: Pooled): boolean {
-  return !sound.isPlaying && !sound.isPaused;
-}
-
-/** Returns whether a sound of a pool was destroyed, by the player or another. */
-function isGone({ sound }: Pooled): boolean {
-  return sound.pendingRemove;
-}
-
-/** Returns whether a sound of a pool is still the game's to play. */
-function isKept(pooled: Pooled): boolean {
-  return !isGone(pooled);
 }
 
 /**
@@ -189,20 +117,6 @@ export class SpritePlayer<Name extends string> {
   /** Whether the player wanted the ears summed when last asked, or null before. */
   private mono: boolean | null = null;
 
-  /** How a sound held on a loop is kept, and let go: stopped at once. */
-  private readonly looping: Holding<Name> = {
-    sounds: new Map(),
-    config: LOOP,
-    letGo: stopAtOnce,
-  };
-
-  /** How a sound played once while held is kept, and let go: faded out. */
-  private readonly playedOnce: Holding<Name> = {
-    sounds: new Map(),
-    config: undefined,
-    letGo: fadeAway,
-  };
-
   /** How a risen sound is played, made once and changed for each: Phaser copies it as the sound starts. */
   private readonly risen: Types.Sound.SoundConfig = { detune: 0 };
 
@@ -217,26 +131,20 @@ export class SpritePlayer<Name extends string> {
   /** How the mix plays each sound, beyond what its play asks, made once and written for each. */
   private readonly step: MixedPlay = { take: 0, detune: 0, gain: 1 };
 
-  /** The sounds made to play each sound of the sprite on, by name. */
-  private readonly pools = new Map<Name, Pooled[]>();
-
-  /** The sounds of the pools that sound, playing or paused, so the mix can hold them to its limits. */
-  private readonly voices: Pooled[] = [];
-
   /** How each sound of the sprite plays, by name: a mix's, made at once, or one plain, made as it first plays. */
   private readonly playing = new Map<Name, Played>();
-
-  /** How many sounds the player has played, which orders when each started. */
-  private plays = 0;
 
   /** When the latest sound that ducks others started, on the scene's clock, in milliseconds. */
   private latestDuck = Number.NEGATIVE_INFINITY;
 
-  /** The most voices that sound at once, of a sound, of a family and in all. */
-  private readonly limits: VoiceLimits;
-
   /** Draws each play's variation. */
   private readonly random: () => number;
+
+  /** Reusable pooled sound instances and voice-limit tracking. */
+  private readonly voicePool: VoicePool<Name>;
+
+  /** Sounds held while a control stays active (looping or played once). */
+  private readonly held: HeldSounds<Name>;
 
   /** Makes a player of a sprite whose sounds play as they are, each by its own name. */
   constructor(scene: Scene, sprite: SoundSprite<Name>);
@@ -257,8 +165,15 @@ export class SpritePlayer<Name extends string> {
     private readonly sprite: SoundSprite<string>,
     mixing?: SpriteMixing<Name>,
   ) {
-    this.limits = mixing === undefined ? UNMIXED_VOICES : VOICES;
+    const limits = mixing === undefined ? UNMIXED_VOICES : VOICES;
     this.random = mixing?.random ?? Math.random;
+    this.voicePool = new VoicePool(scene.sound, sprite.key, limits);
+    this.held = new HeldSounds(
+      scene.sound,
+      sprite.key,
+      (name) => this.playedOf(name).markers[0] ?? name,
+      () => Boolean(this.wanted && this.loaded),
+    );
     if (mixing !== undefined) this.mixAll(mixing.mix);
     // The map itself where the typings say a URL, which Phaser reads as the
     // map, so it ships in the scene's chunk rather than as a file of its own.
@@ -273,8 +188,8 @@ export class SpritePlayer<Name extends string> {
     // manager, which outlives the scene, so a held one would loop on after
     // it, and those made for plays would stay.
     whenSceneEnds(scene, () => {
-      this.letGoOfAll();
-      this.letGoOfPools();
+      this.held.releaseAll();
+      this.voicePool.releaseAll();
     });
   }
 
@@ -291,7 +206,7 @@ export class SpritePlayer<Name extends string> {
     if (wanted === this.wanted) return;
     this.wanted = wanted;
     this.scene.sound.mute = !wanted;
-    if (!wanted) this.letGoOfAll();
+    if (!wanted) this.held.releaseAll();
   }
 
   /**
@@ -324,9 +239,7 @@ export class SpritePlayer<Name extends string> {
     const step = this.mixedStep(played);
     const take = step?.take ?? 0;
     const marker = played.markers[take] ?? name;
-    const pooled = this.voiceFor(name, played);
-    pooled.started = ++this.plays;
-    const { sound, marked } = pooled;
+    const { sound, marked } = this.voicePool.acquire(name, played);
     const own = sound.markers[marker];
     if (own?.config) Object.assign(own.config, marked[take]);
     sound.play(
@@ -376,7 +289,7 @@ export class SpritePlayer<Name extends string> {
    * take, neither varied nor ducked, and counts among no voices.
    */
   hold(name: Name, held: boolean): void {
-    this.keepWhileHeld(this.looping, name, held);
+    this.held.hold(name, held);
   }
 
   /**
@@ -393,7 +306,7 @@ export class SpritePlayer<Name extends string> {
    * among no voices.
    */
   playWhileHeld(name: Name, held: boolean): void {
-    this.keepWhileHeld(this.playedOnce, name, held);
+    this.held.playWhileHeld(name, held);
   }
 
   /**
@@ -401,31 +314,7 @@ export class SpritePlayer<Name extends string> {
    * while the player wanted sound, and not let go since.
    */
   holds(name: Name): boolean {
-    return this.looping.sounds.has(name);
-  }
-
-  /**
-   * Starts a sound held, its first take played in a way of holding's
-   * config, keeping it among that way's sounds by its name, once the
-   * sprite has loaded and while the player wants sound, unless it is kept
-   * there already; or lets it go as that way does once it is no longer
-   * held.
-   */
-  private keepWhileHeld(
-    { sounds, config, letGo }: Holding<Name>,
-    name: Name,
-    held: boolean,
-  ): void {
-    const sound = sounds.get(name);
-    if (!held) {
-      if (sound) letGo(sound);
-      sounds.delete(name);
-      return;
-    }
-    if (sound || !this.wanted || !this.loaded) return;
-    const made = this.scene.sound.addAudioSprite(this.sprite.key);
-    made.play(this.playedOf(name).markers[0] ?? name, config);
-    sounds.set(name, made);
+    return this.held.holds(name);
   }
 
   /** Works out how each sound of a mix plays, and checks the sprite holds every take it names. */
@@ -514,108 +403,5 @@ export class SpritePlayer<Name extends string> {
     mixed.volume *= step.gain;
     if (across !== undefined) mixed.pan = panOf(across);
     return mixed;
-  }
-
-  /** Lets go of every sound held, each as a sound let go by the scene is. */
-  private letGoOfAll(): void {
-    for (const { sounds, letGo } of [this.looping, this.playedOnce]) {
-      for (const sound of sounds.values()) letGo(sound);
-      sounds.clear();
-    }
-  }
-
-  /**
-   * Returns a sound of a sound's pool to play it on, making room for it
-   * among the voices that sound: where the mix's rules have a voice of the
-   * same sound give way, that one, started over; where they have one of
-   * another sound give way, that one stopped, and then a sound of the pool
-   * that is free, or one made for it.
-   */
-  private voiceFor(name: Name, played: Played): Pooled {
-    this.dropVoicesDone();
-    const giving = voiceGivingWay(
-      this.voices,
-      name,
-      played.family,
-      this.limits,
-    );
-    const voice = this.voices[giving];
-    if (giving !== ROOM && voice !== undefined) {
-      if (voice.name === name) return voice;
-      voice.sound.stop();
-      this.dropVoiceAt(giving);
-    }
-    const pool = this.poolOf(name);
-    const free = pool.find(isFree) ?? this.madeFor(name, played, pool);
-    this.voices.push(free);
-    return free;
-  }
-
-  /** Returns a sound's pool, its sounds destroyed by another dropped. */
-  private poolOf(name: Name): Pooled[] {
-    let pool = this.pools.get(name);
-    // One destroyed by another, as the sound manager's `removeAll()`
-    // destroys each, is dropped, the pool made anew only then.
-    if (pool === undefined || pool.some(isGone)) {
-      pool = pool === undefined ? [] : pool.filter(isKept);
-      this.pools.set(name, pool);
-    }
-    return pool;
-  }
-
-  /** Makes a sound to play a sound on, in its pool. */
-  private madeFor(name: Name, played: Played, pool: Pooled[]): Pooled {
-    const sound = this.scene.sound.addAudioSprite(this.sprite.key);
-    const made: Pooled = {
-      sound,
-      marked: played.markers.map((marker) => ({
-        ...sound.markers[marker]?.config,
-      })),
-      name,
-      family: played.family,
-      level: played.level,
-      started: 0,
-    };
-    pool.push(made);
-    return made;
-  }
-
-  /** Drops from the voices each that has done, neither playing nor paused, or was destroyed, keeping the rest in place. */
-  private dropVoicesDone(): void {
-    const { voices } = this;
-    let kept = 0;
-    for (const voice of voices) {
-      if (isFree(voice) || isGone(voice)) continue;
-      voices[kept++] = voice;
-    }
-    voices.length = kept;
-  }
-
-  /** Drops a voice from the voices, by its index, those after it moving up, making nothing. */
-  private dropVoiceAt(at: number): void {
-    this.voices.copyWithin(at, at + 1);
-    this.voices.pop();
-  }
-
-  /**
-   * Lets go of the sounds made for plays: each at once where it is done,
-   * neither playing nor paused, or else as it ends, as Phaser lets go of a
-   * sound it plays by itself; a paused one, as HTML5 Audio pauses each
-   * while the page is away, plays on once the page is back.
-   */
-  private letGoOfPools(): void {
-    for (const pool of this.pools.values()) {
-      for (const { sound } of pool) {
-        if (sound.isPlaying || sound.isPaused) {
-          sound.once(Sound.Events.COMPLETE, () => {
-            sound.destroy();
-          });
-        } else {
-          sound.destroy();
-        }
-      }
-    }
-    this.pools.clear();
-    this.voices.length = 0;
   }
 }
