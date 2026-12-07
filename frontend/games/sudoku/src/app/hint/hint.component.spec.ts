@@ -1,8 +1,9 @@
 import type { ComponentFixture } from "@angular/core/testing";
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
+import { watchResizes } from "@fz/ui/testing";
 import { playOn } from "../../testing/game";
-import { FakeResizeObserver } from "../../testing/resize_observer";
+import { reportHintHeights } from "../../testing/hint";
 import type { GameService } from "../play/game.service";
 import { HintComponent, fitOf } from "./hint.component";
 
@@ -31,9 +32,8 @@ async function renderInRoom(
   full: number,
   short: number,
 ): Promise<RenderedHint> {
-  vi.stubGlobal("ResizeObserver", FakeResizeObserver);
   const rendered = await renderHint();
-  FakeResizeObserver.latest?.report(room, full, short);
+  reportHintHeights(room, full, short);
   await rendered.fixture.whenStable();
   return rendered;
 }
@@ -53,11 +53,6 @@ describe("fitOf", () => {
 });
 
 describe("HintComponent", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    FakeResizeObserver.latest = null;
-  });
-
   it("shows nothing without a hint", async () => {
     const { container } = await render(HintComponent);
 
@@ -71,50 +66,54 @@ describe("HintComponent", () => {
     expect(screen.queryByRole("button", { name: "Why?" })).toBeNull();
   });
 
-  it("shows the title and what to do, with Why?, where all the words don't fit", async () => {
-    const { game } = await renderInRoom(64, 120, 50);
+  describe("when measured", () => {
+    watchResizes();
 
-    expect(screen.getByText(/The 5 goes in row 3, column 1\./, SHOWN)).toBe(
-      screen.getByRole("button", { name: "Why?" }).parentElement,
-    );
-    expect(screen.queryByText(game.hint()?.text ?? "", SHOWN)).toBeNull();
-  });
+    it("shows the title and what to do, with Why?, where all the words don't fit", async () => {
+      const { game } = await renderInRoom(64, 120, 50);
 
-  it("opens all the words in a sheet from Why?", async () => {
-    const { user, game } = await renderInRoom(64, 120, 50);
+      expect(screen.getByText(/The 5 goes in row 3, column 1\./, SHOWN)).toBe(
+        screen.getByRole("button", { name: "Why?" }).parentElement,
+      );
+      expect(screen.queryByText(game.hint()?.text ?? "", SHOWN)).toBeNull();
+    });
 
-    await user.click(screen.getByRole("button", { name: "Why?" }));
+    it("opens all the words in a sheet from Why?", async () => {
+      const { user, game } = await renderInRoom(64, 120, 50);
 
-    expect(
-      screen.getByRole("dialog", { name: "Hidden single" }),
-    ).toHaveAccessibleDescription(game.hint()?.text ?? "");
-    expect(screen.getByRole("button", { name: "Fill in" })).toHaveFocus();
-  });
+      await user.click(screen.getByRole("button", { name: "Why?" }));
 
-  it("opens the sheet by itself where not even the short form fits", async () => {
-    await renderInRoom(12, 120, 50);
+      expect(
+        screen.getByRole("dialog", { name: "Hidden single" }),
+      ).toHaveAccessibleDescription(game.hint()?.text ?? "");
+      expect(screen.getByRole("button", { name: "Fill in" })).toHaveFocus();
+    });
 
-    expect(
-      screen.getByRole("dialog", { name: "Hidden single" }),
-    ).toBeInTheDocument();
-  });
+    it("opens the sheet by itself where not even the short form fits", async () => {
+      await renderInRoom(12, 120, 50);
 
-  it("fills the hint in from the sheet, and closes it", async () => {
-    const { user, game } = await renderInRoom(12, 120, 50);
-    const hint = game.hint();
+      expect(
+        screen.getByRole("dialog", { name: "Hidden single" }),
+      ).toBeInTheDocument();
+    });
 
-    await user.click(screen.getByRole("button", { name: "Fill in" }));
+    it("fills the hint in from the sheet, and closes it", async () => {
+      const { user, game } = await renderInRoom(12, 120, 50);
+      const hint = game.hint();
 
-    expect(game.grid().digits[hint?.index ?? -1]).toBe(hint?.digit);
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
+      await user.click(screen.getByRole("button", { name: "Fill in" }));
 
-  it("closes the sheet on Close, keeping the hint", async () => {
-    const { user, game } = await renderInRoom(12, 120, 50);
+      expect(game.grid().digits[hint?.index ?? -1]).toBe(hint?.digit);
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
 
-    await user.click(screen.getByRole("button", { name: "Close" }));
+    it("closes the sheet on Close, keeping the hint", async () => {
+      const { user, game } = await renderInRoom(12, 120, 50);
 
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(game.hint()).not.toBeNull();
+      await user.click(screen.getByRole("button", { name: "Close" }));
+
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(game.hint()).not.toBeNull();
+    });
   });
 });

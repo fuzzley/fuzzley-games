@@ -17,9 +17,9 @@ the frontend's and the repository's apply too.
   without coverage: a spec there holds nothing to the floor. The rest of
   `src/rules/` runs in `pure`, in Node, and every other spec in `dom`.
 - **A spec reaches the hint's short form only with a `ResizeObserver`,**
-  which jsdom lacks, so the hint's words always fit their room there. Stub
-  the global with `FakeResizeObserver` (`src/testing/resize_observer.ts`)
-  before rendering, and report the heights through it.
+  which jsdom lacks, so the hint's words always fit their room there. Install
+  `watchResizes()` (`@fz/ui/testing`) in the describe, and report the heights
+  with `reportHintHeights()` (`src/testing/hint.ts`).
 - **A key that a layout pairs differently is pressed with
   `fireEvent.keyDown`,** given its `code` and its `key`, as AZERTY's top
   row is (`{ code: "Digit6", key: "-" }`). user-event presses a US

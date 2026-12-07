@@ -2,13 +2,13 @@ import { TestBed } from "@angular/core/testing";
 import { BUG_REPORT_SOURCE } from "@fz/game-ui/bug_report";
 import { StopwatchService } from "@fz/game-ui/stopwatch";
 import { installCompressionStreams } from "@fz/game-ui/testing";
-import { renderOnceFirst } from "@fz/ui/testing";
+import { renderOnceFirst, watchResizes } from "@fz/ui/testing";
 import { render, screen, waitFor, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { playOn } from "../testing/game";
 import { solvedBut, squareAt } from "../testing/grid_picture";
+import { reportHintHeights } from "../testing/hint";
 import { specProviders } from "../testing/providers";
-import { FakeResizeObserver } from "../testing/resize_observer";
 import { AppComponent } from "./app.component";
 import { SudokuReports } from "./bug_report/sudoku_reports";
 import type { GameService } from "./play/game.service";
@@ -34,10 +34,9 @@ async function renderCramped(): Promise<{
   user: UserEvent;
   game: GameService;
 }> {
-  vi.stubGlobal("ResizeObserver", FakeResizeObserver);
   const rendered = await renderPlayed();
   // The hint's room, all its words, and its short form, in pixels.
-  FakeResizeObserver.latest?.report(0, 100, 100);
+  reportHintHeights(0, 100, 100);
   return rendered;
 }
 
@@ -57,10 +56,6 @@ describe("AppComponent", () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [REPORT_SOURCE] });
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
   });
 
   it("names the game in the page's heading", async () => {
@@ -201,24 +196,28 @@ describe("AppComponent", () => {
     expect(TestBed.inject(StopwatchService).running()).toBe(false);
   });
 
-  it("stops the clock while the hint's sheet covers the board", async () => {
-    const { game } = await renderCramped();
+  describe("when the hint's words don't fit", () => {
+    watchResizes();
 
-    game.useHint();
-    await screen.findByRole("dialog");
+    it("stops the clock while the hint's sheet covers the board", async () => {
+      const { game } = await renderCramped();
 
-    expect(TestBed.inject(StopwatchService).running()).toBe(false);
-  });
+      game.useHint();
+      await screen.findByRole("dialog");
 
-  it("gives the board the focus once the hint's sheet fills its hint in", async () => {
-    const { user, game } = await renderCramped();
-    game.useHint();
-    const sheet = await screen.findByRole("dialog");
+      expect(TestBed.inject(StopwatchService).running()).toBe(false);
+    });
 
-    await user.click(within(sheet).getByRole("button", { name: "Fill in" }));
+    it("gives the board the focus once the hint's sheet fills its hint in", async () => {
+      const { user, game } = await renderCramped();
+      game.useHint();
+      const sheet = await screen.findByRole("dialog");
 
-    await waitFor(() => {
-      expect(document.activeElement).toHaveAttribute("role", "gridcell");
+      await user.click(within(sheet).getByRole("button", { name: "Fill in" }));
+
+      await waitFor(() => {
+        expect(document.activeElement).toHaveAttribute("role", "gridcell");
+      });
     });
   });
 
