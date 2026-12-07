@@ -193,7 +193,7 @@ fewer and no boulders, and only from `SPREAD_FORMATIONS` for the rest
   (`src/rules/rocks/pickups.ts`): what it does as it starts and as it ends,
   reaching only what of the field the pickups act on (`PickupField`). The
   compiler asks for its group's rim on its pickups' orbs, in `ORB_RIMS`
-  (`src/view/art/things/things.ts`), and its sounds as it starts and as its time
+  (`src/view/art/things/pickups.ts`), and its sounds as it starts and as its time
   runs out, or none, in `START_SOUNDS` and `END_SOUNDS`
   (`src/view/effects/audio/sounds.ts`). The saved game keeps no effect in play,
   as it keeps no pickup or shot.

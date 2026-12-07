@@ -24,7 +24,7 @@ import {
 } from "../testing/belt_board";
 import { loggedOn, placeRock } from "../testing/field_picture";
 import { energyOf } from "../view/art/fx/energy";
-import { burrInk } from "../view/art/things/things";
+import { burrInk } from "../view/art/things/burrs";
 import { ADRIFT_FRAMES } from "../view/art/ship/pilot_art";
 import {
   breakOf,

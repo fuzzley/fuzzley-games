@@ -41,14 +41,10 @@ import { podFrames, podHullFrame } from "./ship/pod_art";
 import { type LitFrame, rockFrames } from "./rocks/rock_art";
 import { dashedRing } from "./shapes";
 import { sparkFrames } from "./fx/sparks";
+import { BURR_FRAMES, burrFrames } from "./things/burrs";
+import { COMET_FRAMES, cometFrames, cometHeadFrame } from "./things/comets";
+import { PICKUP_FRAMES, pickupFrames } from "./things/pickups";
 import { SYMBOLS } from "./things/symbols";
-import {
-  BURR_FRAMES,
-  COMET_FRAMES,
-  PICKUP_FRAMES,
-  cometHeadFrame,
-  thingsFrames,
-} from "./things/things";
 
 /** The names of the frames that aren't a rock's, a pilot's, the pod's, a pickup's, the comet's or the field's energy's. */
 export const FRAMES = {
@@ -215,7 +211,9 @@ export function atlasFrames(
   return [
     ...podFrames(palette, scale, fine),
     ...pilotFrames(palette, scale, fine),
-    ...thingsFrames(palette, scale, fine),
+    ...pickupFrames(palette, scale, fine),
+    ...cometFrames(palette, scale, fine),
+    ...burrFrames(palette, scale),
     ...PICKUP_IDS.map((id) => tagArt(id, palette, scale)),
     ...energyFrames(palette, scale, fine),
     ...sparkFrames(palette, scale),

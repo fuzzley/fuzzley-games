@@ -1,7 +1,7 @@
 import type { Moving } from "../rules/torus";
 import { farthestCorner } from "../view/effects/flourishes/cleared";
 import { type Flourish, holdMsOf } from "../view/effects/flourishes/effects";
-import { burrInk } from "../view/art/things/things";
+import { burrInk } from "../view/art/things/burrs";
 import {
   bailOutWayOf,
   flashDue,

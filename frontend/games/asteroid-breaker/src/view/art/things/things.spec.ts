@@ -35,30 +35,36 @@ import {
   BURR_FRAMES,
   BURR_HOLDS,
   BURR_REACH,
-  CHEVRON_HALOS,
   CLINGING_SHARE,
+  burrFrames,
+  burrGlintAt,
+  burrInk,
+  isBarbed,
+  isGlinted,
+  makeBurr,
+} from "./burrs";
+import {
+  CHEVRON_HALOS,
   COMET,
   COMET_FRAMES,
   COMET_REACH,
+  TAIL_REACH,
+  WARNING_REACH,
+  cometFrames,
+  cometHeadFrame,
+  warningFrame,
+} from "./comets";
+import {
   ORB,
   ORB_DIM,
   PICKUP_REACH,
   orbColors,
   orbLook,
   pickupFrame,
+  pickupFrames,
   pickupLook,
-  TAIL_REACH,
-  WARNING_REACH,
-  burrGlintAt,
-  burrInk,
-  cometHeadFrame,
-  isBarbed,
-  isGlinted,
-  makeBurr,
   restingLook,
-  thingsFrames,
-  warningFrame,
-} from "./things";
+} from "./pickups";
 
 /** How far a size may stray from what it should be and still pass, for a rounding. */
 const SLACK = 1e-9;
@@ -80,7 +86,7 @@ function rounded(value: number): number {
 /** Returns a pickup's frame at the specs' scale, with the fine marks or without. */
 function orbOf(id: PickupId, fine = isFine(ART_SCALE)): ArtFrame {
   return frameNamed(
-    thingsFrames(ART_PALETTE, ART_SCALE, fine),
+    pickupFrames(ART_PALETTE, ART_SCALE, fine),
     pickupFrame(id),
   );
 }
@@ -314,7 +320,7 @@ describe("COMET", () => {
 describe("the comet's frames", () => {
   /** Returns the comet's frames at a scale, with the fine marks or without. */
   function cometAt(name: string, fine = isFine(ART_SCALE)): ArtFrame {
-    return frameNamed(thingsFrames(ART_PALETTE, ART_SCALE, fine), name);
+    return frameNamed(cometFrames(ART_PALETTE, ART_SCALE, fine), name);
   }
 
   it("keeps its head within the margin it leaves the field by, so it is out of sight as the comet goes", () => {
@@ -325,7 +331,7 @@ describe("the comet's frames", () => {
     "holds its head, its edge, its tail and its warning within their reaches at a unit of $unit, $pixelRatio to a CSS pixel",
     (scale) => {
       const fine = isFine(scale);
-      const frames = thingsFrames(ART_PALETTE, scale, fine);
+      const frames = cometFrames(ART_PALETTE, scale, fine);
       const reaches: readonly (readonly [ArtFrame, number])[] = [
         [cometHeadFrame(ART_PALETTE, scale).ink, COMET_REACH],
         [frameNamed(frames, COMET_FRAMES.edge), COMET_REACH],
@@ -409,7 +415,7 @@ describe("the comet's warning", () => {
   /** Returns how strongly each of a warning's chevrons shows, from the edge in. */
   function chevronAlphas(lit: ChevronLit, palette = ART_PALETTE): number[] {
     const frame = frameNamed(
-      thingsFrames(palette, ART_SCALE, true),
+      cometFrames(palette, ART_SCALE, true),
       warningFrame(lit),
     );
     return drawnIn(frame, "polygon", palette.comet).map(
@@ -438,7 +444,7 @@ describe("the comet's warning", () => {
     (_, palette, middles) => {
       const { hot } = energyOf(palette.comet, palette);
       const frame = frameNamed(
-        thingsFrames(palette, ART_SCALE, true),
+        cometFrames(palette, ART_SCALE, true),
         warningFrame(0),
       );
 
@@ -539,7 +545,7 @@ describe("the burr's frames", () => {
   it.each(ART_SCALES)(
     "holds a burr adrift and each clinging, barbed and bare, within its reach at a unit of $unit, $pixelRatio to a CSS pixel",
     (scale) => {
-      const frames = thingsFrames(ART_PALETTE, scale, isFine(scale));
+      const frames = burrFrames(ART_PALETTE, scale);
       const names = [
         BURR_FRAMES.adrift,
         BURR_FRAMES.bare,
@@ -558,7 +564,7 @@ describe("the burr's frames", () => {
   it.each(ART_SCALES)(
     "draws a burr adrift and each clinging both barbed and bare at a unit of $unit, $pixelRatio to a CSS pixel",
     (scale) => {
-      const frames = thingsFrames(ART_PALETTE, scale, isFine(scale));
+      const frames = burrFrames(ART_PALETTE, scale);
       const corners = (name: string): readonly number[] =>
         thornCorners(frameNamed(frames, name));
 
@@ -581,8 +587,7 @@ describe("the burr's frames", () => {
       expect(
         ART_SCALES.map(
           (scale) =>
-            frameNamed(thingsFrames(ART_PALETTE, scale, isFine(scale)), name)
-              .commands.length,
+            frameNamed(burrFrames(ART_PALETTE, scale), name).commands.length,
         ),
       ).toEqual(ART_SCALES.map(() => 1));
     },
@@ -636,7 +641,7 @@ describe("the burr's frames", () => {
   ] as const)(
     "cases each thorn and the seed in the field's color on a %s field, under the thorns in the burr's ink, the seed and the glint as the kit mixes them",
     (_, palette, sunkToward, glint) => {
-      const frames = thingsFrames(palette, ART_SCALE, true);
+      const frames = burrFrames(palette, ART_SCALE);
       const colors = frameNamed(frames, BURR_FRAMES.adrift).commands.map(
         ({ color }) => color,
       );
@@ -683,7 +688,7 @@ describe("the burr's frames", () => {
   ])(
     "draws How to play's picture of a burr barbed, its glint toward the light, at a unit of $unit, $pixelRatio to a CSS pixel",
     (scale) => {
-      const frames = thingsFrames(ART_PALETTE, scale, true);
+      const frames = burrFrames(ART_PALETTE, scale);
       const picture = frameNamed(frames, BURR_FRAMES.picture);
       const middle = pictureMiddle(
         picture,
@@ -709,7 +714,7 @@ describe("the burr's frames", () => {
   );
 
   it("draws How to play's picture of a burr bare, without its glint, where it shows too small for them", () => {
-    const frames = thingsFrames(ART_PALETTE, { unit: 10, pixelRatio: 1 }, true);
+    const frames = burrFrames(ART_PALETTE, { unit: 10, pixelRatio: 1 });
     const picture = frameNamed(frames, BURR_FRAMES.picture);
 
     expect({

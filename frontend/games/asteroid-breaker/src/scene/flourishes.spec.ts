@@ -52,7 +52,7 @@ import {
   shipOf,
 } from "../testing/field_picture";
 import { FLOURISH } from "../view/art/art";
-import { burrInk } from "../view/art/things/things";
+import { burrInk } from "../view/art/things/burrs";
 import {
   type Broken,
   GLINT_POINTS,

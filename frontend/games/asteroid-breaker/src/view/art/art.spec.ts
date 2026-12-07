@@ -44,7 +44,8 @@ import {
 } from "./ship/pod_art";
 import { isFine, rockFrames } from "./rocks/rock_art";
 import { MOST_BAKED_UNIT, bakedScale } from "./shapes";
-import { COMET_FRAMES, pickupFrame } from "./things/things";
+import { COMET_FRAMES } from "./things/comets";
+import { pickupFrame } from "./things/pickups";
 
 /** The largest atlas every device takes, a side. */
 const ATLAS_SIDE = 2048;

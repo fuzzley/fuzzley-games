@@ -13,12 +13,8 @@ import {
   rockHalos,
 } from "../../view/art/fx/energy";
 import { ENGINES } from "../../view/art/ship/pod_art";
-import {
-  CHEVRON_HALOS,
-  COMET_HALOS,
-  pickupLook,
-  restingLook,
-} from "../../view/art/things/things";
+import { CHEVRON_HALOS, COMET_HALOS } from "../../view/art/things/comets";
+import { pickupLook, restingLook } from "../../view/art/things/pickups";
 import {
   type Drawn,
   type FieldView,

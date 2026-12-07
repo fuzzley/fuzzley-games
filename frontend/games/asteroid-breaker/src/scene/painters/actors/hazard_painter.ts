@@ -9,17 +9,19 @@ import {
   BURR_HOLDS,
   BURR_REACH,
   CLINGING_SHARE,
+  burrGlintAt,
+  isBarbed,
+  isGlinted,
+} from "../../../view/art/things/burrs";
+import {
   COMET_FRAMES,
   DASH_RUN,
   LANE,
   LANE_DASH_ALPHA,
   TAIL_BEHIND,
-  burrGlintAt,
-  isBarbed,
-  isGlinted,
   laneWashAlpha,
   warningFrame,
-} from "../../../view/art/things/things";
+} from "../../../view/art/things/comets";
 import { toCanvas } from "../../../view/field/field_metrics";
 import { type FieldView, wrappedBetween } from "../../../view/field/frame";
 import {

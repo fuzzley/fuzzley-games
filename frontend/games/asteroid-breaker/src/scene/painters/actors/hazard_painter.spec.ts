@@ -19,15 +19,17 @@ import {
   BURR_FRAMES,
   BURR_HOLDS,
   CLINGING_SHARE,
+  burrGlintAt,
+} from "../../../view/art/things/burrs";
+import {
   COMET_FRAMES,
   DASH_RUN,
   LANE,
   LANE_DASH_ALPHA,
   TAIL_BEHIND,
-  burrGlintAt,
   laneWashAlpha,
   warningFrame,
-} from "../../../view/art/things/things";
+} from "../../../view/art/things/comets";
 
 /**
  * A canvas large enough for a burr clinging's barbs and glint: a field unit

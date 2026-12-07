@@ -4,7 +4,8 @@ import { colorNumber } from "@fz/phaser/color";
 import { FIELD_ROLES } from "../../app/board/field_roles";
 import { PALETTES } from "../../testing/roles";
 import { podTones } from "../art/ship/pod_art";
-import { burrInk, orbColors } from "../art/things/things";
+import { burrInk } from "../art/things/burrs";
+import { orbColors } from "../art/things/pickups";
 import { beltPalette } from "./palette";
 import { faceExtremes } from "./rock_light";
 
