@@ -1,31 +1,29 @@
-// The pictures the scene hands the shell, to show beside the canvas, for
-// the bar's goals and How to play: each kind's fuzzball, a fuzzball in
-// each special's fur, the frizzball, the sleepyhead, a caged fuzzball and
-// a burred one, each drawn whole as it rests on the board, its eyes where
-// they sit; a square under each layer of dust; and a brick.
+// The pictures of the pieces, baked into the scene's atlas for the shell to
+// show beside the canvas, for the bar's goals and How to play: each kind's
+// fuzzball, a fuzzball in each special's fur, the frizzball, the sleepyhead,
+// a caged fuzzball and a burred one, each drawn whole as it rests on the
+// board, its eyes where they sit; a square under each layer of dust; and a
+// brick.
 
 import { itemAt, recordOf } from "@fz/core/records";
-import type { Pictured } from "@fz/phaser/scene";
 import {
   type ArtFrame,
   type ArtScale,
   type DrawCommand,
+  type Pictured,
   centered,
   scaledBy,
   shifted,
 } from "@fz/phaser/shapes";
-import { BRICK_LAYERS } from "../rules/catalog/elements";
-import { KIND_IDS, type KindId } from "../rules/catalog/kinds";
-import type { Fuzzball, Piece } from "../rules/catalog/pieces";
-import { SPECIAL_IDS } from "../rules/catalog/specials";
-import type { EyesSeat } from "../view/art/eyes";
-import {
-  DUSTY,
-  type Dusty,
-  FRAMES,
-  type FrameName,
-} from "../view/art/frame_names";
-import { atlasFrames } from "../view/art/frames";
+import { BRICK_LAYERS } from "../../rules/catalog/elements";
+import { KIND_IDS, type KindId } from "../../rules/catalog/kinds";
+import type { Fuzzball, Piece } from "../../rules/catalog/pieces";
+import { SPECIAL_IDS } from "../../rules/catalog/specials";
+import type { BoardPalette } from "../colors/palette";
+import { restingFace } from "../timeline/looks";
+import type { EyesSeat } from "./eyes";
+import { DUSTY, type Dusty, FRAMES, type FrameName } from "./frame_names";
+import { atlasFrames } from "./frames";
 import {
   behindFrameOf,
   bodyFrameOf,
@@ -34,9 +32,7 @@ import {
   eyesSeatOn,
   furOf,
   overFrameOf,
-} from "../view/art/piece_frames";
-import type { BoardPalette } from "../view/colors/palette";
-import { restingFace } from "../view/timeline/looks";
+} from "./piece_frames";
 
 /** Returns the name of a picture's frame in the atlas. */
 function pictureOf<What extends string>(what: What): `picture-${What}` {

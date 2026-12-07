@@ -9,7 +9,7 @@ import {
   TWO_PUFFERS_REACH,
   TWO_WISPS_FLIGHTS,
 } from "../../rules/tuning";
-import type { Pictures } from "../../scene/pictures";
+import type { Pictures } from "../../view/art/pictures";
 import { type CatalogHelp, catalogEntries } from "./catalog_entries";
 
 /** A special How to play lists: what a bunch can leave, a dasher whichever way it runs. */

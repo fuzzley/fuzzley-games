@@ -3,7 +3,7 @@ import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { ELEMENT_RULES, WIND_RULE } from "../../rules/elements/element_rules";
 import { levelDealt } from "../../rules/run/saved_game";
-import type { Pictures } from "../../scene/pictures";
+import type { Pictures } from "../../view/art/pictures";
 import { PICTURES } from "../../testing/pictures";
 import { SMALL_LEVELS } from "../../testing/small_levels";
 import type { Card, RunState } from "../../view/run_state";

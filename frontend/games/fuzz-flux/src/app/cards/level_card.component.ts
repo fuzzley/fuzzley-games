@@ -3,7 +3,7 @@ import { count } from "@fz/core/format";
 import { KeepKeysDirective } from "@fz/phaser/canvas";
 import { goalName } from "../../rules/run/describe";
 import { MOST_STARS } from "../../rules/run/stars";
-import type { Pictures } from "../../scene/pictures";
+import type { Pictures } from "../../view/art/pictures";
 import type { Card, LevelShown, RunState } from "../../view/run_state";
 import { goalPictureOf } from "../bar/goal_pictures";
 import { StarsComponent } from "../stars/stars.component";

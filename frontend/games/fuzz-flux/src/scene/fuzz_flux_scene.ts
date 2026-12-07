@@ -12,6 +12,7 @@ import {
 } from "@fz/phaser/scene";
 import type { ArtScale } from "@fz/phaser/shapes";
 import { type GameObjects, Scene } from "phaser";
+import { PICTURE_FRAMES, type Pictures } from "../view/art/pictures";
 import { type BoardMetrics, boardMetrics } from "../view/board/metrics";
 import type { BoardPalette } from "../view/colors/palette";
 import type { BoardCommand } from "../view/input/commands";
@@ -35,7 +36,6 @@ import { MarksPainter } from "./painters/marks_painter";
 import type { PaintContext, Painter } from "./painters/painter";
 import { PiecesPainter } from "./painters/pieces_painter";
 import { PuffsPainter } from "./painters/puffs_painter";
-import { PICTURE_FRAMES, type Pictures } from "./pictures";
 import { type BoardPlay, PlayClock } from "./play_clock";
 
 /** What the scene asks of the shell, and tells it. */

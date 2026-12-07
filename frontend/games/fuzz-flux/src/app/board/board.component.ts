@@ -30,7 +30,7 @@ import {
 } from "@fz/phaser/layout";
 import { ThemeService } from "@fz/ui/theme";
 import type { FuzzFluxSceneOptions } from "../../scene/fuzz_flux_scene";
-import type { Pictures } from "../../scene/pictures";
+import type { Pictures } from "../../view/art/pictures";
 import { type BoardMetrics, boardMetrics } from "../../view/board/metrics";
 import { BOARD_ROLES, boardPalette } from "../../view/colors/palette";
 import { GameService } from "../play/game.service";
@@ -75,8 +75,6 @@ export class BoardComponent {
   protected readonly game = inject(GameService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
-  private readonly theme = inject(ThemeService);
-  private readonly roles = this.theme.roles(BOARD_ROLES);
   private readonly boardGrid = viewChild.required(BoardGridComponent);
   protected readonly canvas = viewChild.required(PhaserCanvasComponent);
 
@@ -226,8 +224,9 @@ export class BoardComponent {
   );
 
   /** The board's colors, from the palette on the page, a new value only as the board's roles or the mode change. */
-  private readonly palette = computed(() =>
-    boardPalette(this.roles(), this.theme.mode()),
+  private readonly palette = inject(ThemeService).palette(
+    BOARD_ROLES,
+    boardPalette,
   );
 
   /** What the scene is handed: plain functions over the game and the board. */

@@ -7,6 +7,7 @@ import { MOVE_FIXTURES } from "../testing/move_fixtures";
 import { type Board, DARK, startBoard } from "../testing/scene_shell";
 import { FRAMES, FRAME_NAMES } from "../view/art/frame_names";
 import { atlasFrames, bakedScale } from "../view/art/frames";
+import { PICTURE_FRAMES } from "../view/art/pictures";
 import { ATLAS, BOARD_ATLAS } from "./atlas";
 
 /** A square's scale at a pixel to a CSS pixel, its side as given. */
@@ -129,5 +130,29 @@ describe("the scene's atlas", () => {
     expect(bakedWellWidth(run.scene)).toBe(
       wellWidth(sideOf(shell.layouts.at(-1)?.square ?? 0)),
     );
+  });
+});
+
+describe("the scene's pictures", () => {
+  it("are handed the shell as the atlas bakes, and again as it bakes in a new palette", async () => {
+    const { shell, run } = await startScene();
+    const handed = shell.pictured.length;
+
+    shell.colors = DARK;
+    run.advance(16);
+
+    expect([handed, shell.pictured.length]).toEqual([1, 2]);
+  });
+
+  it("picture each kind's fuzzball, once asked, as a PNG's data: URL", async () => {
+    const { shell } = await startScene();
+
+    const pictures = shell.pictured[0]?.();
+
+    expect(
+      Object.values(pictures?.kinds ?? {}).map((picture) =>
+        picture.startsWith("data:image/png"),
+      ),
+    ).toEqual(Object.values(PICTURE_FRAMES.kinds).map(() => true));
   });
 });

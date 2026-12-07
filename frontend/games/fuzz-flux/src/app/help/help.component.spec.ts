@@ -1,5 +1,5 @@
 import { render, screen, within } from "@testing-library/angular";
-import type { Pictures } from "../../scene/pictures";
+import type { Pictures } from "../../view/art/pictures";
 import { PICTURES } from "../../testing/pictures";
 import { SMALL_LEVELS } from "../../testing/small_levels";
 import { GAME_LEVELS } from "../tokens";

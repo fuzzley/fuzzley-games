@@ -162,7 +162,7 @@ whole commit or two:
    (`src/view/colors/palette.ts`), each a pair in
    `src/view/colors/contrast.spec.ts` with what it lies on, and its picture
    for the bar and How to play is in `PICTURE_FRAMES`
-   (`src/scene/pictures.ts`).
+   (`src/view/art/pictures.ts`).
 3. **Its rule,** an `ElementRule` (`src/rules/elements/element_rule.ts`),
    whose hooks' docs give the moments it acts at, in a file of its own in
    `src/rules/elements/`, specced beside it on boards drawn as pictures,

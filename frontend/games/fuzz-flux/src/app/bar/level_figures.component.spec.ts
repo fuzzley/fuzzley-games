@@ -2,7 +2,7 @@ import { itemAt } from "@fz/core/records";
 import { render, screen } from "@testing-library/angular";
 import { ELEMENT_RULES, WIND_RULE } from "../../rules/elements/element_rules";
 import { levelDealt } from "../../rules/run/saved_game";
-import type { Pictures } from "../../scene/pictures";
+import type { Pictures } from "../../view/art/pictures";
 import { PICTURES } from "../../testing/pictures";
 import { SMALL_LEVELS } from "../../testing/small_levels";
 import type { RunState } from "../../view/run_state";

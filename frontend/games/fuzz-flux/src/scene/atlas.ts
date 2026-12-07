@@ -6,8 +6,8 @@
 
 import type { AtlasBaking } from "@fz/phaser/scene";
 import { bakedScale } from "../view/art/frames";
+import { atlasWithPictures } from "../view/art/pictures";
 import type { BoardPalette } from "../view/colors/palette";
-import { atlasWithPictures } from "./pictures";
 
 /** The atlas's texture key, which every image on the board shows a frame of. */
 export const ATLAS = "fuzz-flux-atlas";

@@ -5,14 +5,12 @@ import {
   atlasSize,
   extentOf,
 } from "@fz/phaser/shapes";
-import type { Fuzzball, Piece } from "../rules/catalog/pieces";
-import { ART_PALETTE, ART_SCALE, billionths } from "../testing/art_frames";
-import { MOVE_FIXTURES } from "../testing/move_fixtures";
-import { DARK, startBoard } from "../testing/scene_shell";
-import { BURRED_SCALE } from "../view/art/elements/burr";
-import { DUSTY, FRAMES, type FrameName } from "../view/art/frame_names";
-import { atlasFrames, bakedScale } from "../view/art/frames";
-import { eyesSeatOn } from "../view/art/piece_frames";
+import type { Fuzzball, Piece } from "../../rules/catalog/pieces";
+import { ART_PALETTE, ART_SCALE, billionths } from "../../testing/art_frames";
+import { BURRED_SCALE } from "./elements/burr";
+import { DUSTY, FRAMES, type FrameName } from "./frame_names";
+import { atlasFrames, bakedScale } from "./frames";
+import { eyesSeatOn } from "./piece_frames";
 import { PICTURE_FRAMES, atlasWithPictures, pictureFrames } from "./pictures";
 
 /** The side of a page of the atlas's budget. */
@@ -231,29 +229,5 @@ describe("pictureFrames", () => {
     );
 
     expect(width * height).toBeLessThanOrEqual(PAGES * PAGE * PAGE);
-  });
-});
-
-describe("the scene's pictures", () => {
-  it("are handed the shell as the atlas bakes, and again as it bakes in a new palette", async () => {
-    const { shell, run } = await startBoard(MOVE_FIXTURES.bunch);
-    const handed = shell.pictured.length;
-
-    shell.colors = DARK;
-    run.advance(16);
-
-    expect([handed, shell.pictured.length]).toEqual([1, 2]);
-  });
-
-  it("picture each kind's fuzzball, once asked, as a PNG's data: URL", async () => {
-    const { shell } = await startBoard(MOVE_FIXTURES.bunch);
-
-    const pictures = shell.pictured[0]?.();
-
-    expect(
-      Object.values(pictures?.kinds ?? {}).map((picture) =>
-        picture.startsWith("data:image/png"),
-      ),
-    ).toEqual(Object.values(PICTURE_FRAMES.kinds).map(() => true));
   });
 });

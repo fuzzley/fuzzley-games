@@ -5,7 +5,7 @@
 import { recordOf } from "@fz/core/records";
 import { KIND_IDS } from "../rules/catalog/kinds";
 import { SPECIAL_IDS } from "../rules/catalog/specials";
-import { PICTURE_FRAMES, type Pictures } from "../scene/pictures";
+import { PICTURE_FRAMES, type Pictures } from "../view/art/pictures";
 
 /** Returns a picture of a frame, as a `data:` URL holding its name. */
 function pictureOf(frame: string): string {

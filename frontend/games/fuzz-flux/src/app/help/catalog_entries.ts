@@ -1,6 +1,6 @@
 import { keysOf } from "@fz/core/records";
 import type { HelpEntry } from "@fz/game-ui/help_catalog";
-import type { Pictures } from "../../scene/pictures";
+import type { Pictures } from "../../view/art/pictures";
 
 /** Describes a thing as one of How to play's catalogs lists it. */
 export interface CatalogHelp {

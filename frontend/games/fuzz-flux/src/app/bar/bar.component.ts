@@ -17,7 +17,7 @@ import { BarSoundComponent, soundMenuAction } from "@fz/game-ui/bar_sound";
 import { GameBarComponent } from "@fz/game-ui/game_bar";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { IconComponent } from "@fz/ui/icon";
-import type { Pictures } from "../../scene/pictures";
+import type { Pictures } from "../../view/art/pictures";
 import type { RunState } from "../../view/run_state";
 import { LevelFiguresComponent } from "./level_figures.component";
 import { LevelTitleComponent } from "./level_title.component";

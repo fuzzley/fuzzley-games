@@ -8,7 +8,7 @@ import {
 import { count } from "@fz/core/format";
 import { IconComponent } from "@fz/ui/icon";
 import { goalName } from "../../rules/run/describe";
-import type { Pictures } from "../../scene/pictures";
+import type { Pictures } from "../../view/art/pictures";
 import type { RunState } from "../../view/run_state";
 import { StarsComponent } from "../stars/stars.component";
 import { WindArrowComponent } from "../wind/wind_arrow.component";

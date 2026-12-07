@@ -6,7 +6,7 @@ import {
 import { HelpDialogComponent } from "@fz/game-ui/help_dialog";
 import { MOST_STARS } from "../../rules/run/stars";
 import { MOST_ENCORE_MOVES } from "../../rules/tuning";
-import type { Pictures } from "../../scene/pictures";
+import type { Pictures } from "../../view/art/pictures";
 import { GAME_LEVELS } from "../tokens";
 import { BUNCHES, PAIRS, specialEntries } from "./specials";
 import { thingEntries } from "./things";

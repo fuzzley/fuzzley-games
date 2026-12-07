@@ -9,7 +9,7 @@ import type { HelpEntry } from "@fz/game-ui/help_catalog";
 import type { ElementId } from "../../rules/catalog/elements";
 import type { STAND_INS } from "../../rules/elements/element_rules";
 import type { NewThing } from "../../rules/levels/level";
-import type { Pictures } from "../../scene/pictures";
+import type { Pictures } from "../../view/art/pictures";
 import { type CatalogHelp, catalogEntries } from "./catalog_entries";
 import { BRICK_HELP } from "./entries/brick";
 import { BURR_HELP } from "./entries/burr";

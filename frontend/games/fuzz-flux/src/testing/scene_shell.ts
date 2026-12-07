@@ -13,7 +13,7 @@ import {
   type FuzzFluxSceneOptions,
   makeFuzzFluxScene,
 } from "../scene/fuzz_flux_scene";
-import type { Pictures } from "../scene/pictures";
+import type { Pictures } from "../view/art/pictures";
 import type { BoardPlay } from "../scene/play_clock";
 import type { Piece } from "../rules/catalog/pieces";
 import type { BoardMetrics } from "../view/board/metrics";
