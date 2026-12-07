@@ -1,3 +1,4 @@
+import { templates } from "./index.ts";
 import {
   FIRST_LINT_TIMEOUT_MS,
   PHASER_TYPES,
@@ -236,6 +237,49 @@ describe("templates", () => {
     });
 
     expect(problems["src/thing.html"]).toEqual([]);
+  });
+
+  it("lets extra elementsContentAllowList directives through alongside Pause and Sound", async () => {
+    const problems = await lint(
+      {
+        "extra/thing.html": [
+          '<button type="button" fzBarPause outcome="playing"></button>',
+          '<button type="button" fzBarSound [soundOn]="true"></button>',
+          '<button type="button" fzFastForward></button>',
+          '<button type="button" appDrop></button>',
+          "",
+        ].join("\n"),
+      },
+      templates({
+        files: ["extra/**/*.html"],
+        elementsContentAllowList: ["fzFastForward", "appDrop"],
+      }),
+    );
+
+    expect(problems["extra/thing.html"]).toEqual([]);
+  });
+
+  it("still refuses unlisted empty buttons and custom template rules when elementsContentAllowList is given", async () => {
+    const problems = await lint(
+      {
+        "extra/thing.html": [
+          '<button type="button" appOther></button>',
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0" /></svg>',
+          '<button type="button" title="Close" aria-label="Close">x</button>',
+          "",
+        ].join("\n"),
+      },
+      templates({
+        files: ["extra/**/*.html"],
+        elementsContentAllowList: ["appDrop"],
+      }),
+    );
+
+    expect(problems["extra/thing.html"]).toEqual([
+      "@angular-eslint/template/elements-content",
+      "fz-template/no-inline-svg",
+      "fz-template/no-repeated-name",
+    ]);
   });
 
   it("asks a switch what it shows for the values it doesn't name", async () => {

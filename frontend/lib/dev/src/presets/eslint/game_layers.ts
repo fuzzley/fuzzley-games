@@ -40,6 +40,15 @@ export interface HeldAsRules {
   readonly files: readonly string[];
 }
 
+/** Says which files under `src/testing/` {@link pureTestingHelpers} passes over. */
+export interface PureTestingHelpers {
+  /**
+   * Files passed over beside `**\/*.spec.ts`, such as a workspace's
+   * `heldAsRules` files when this preset sits after {@link phaserGameLayers}.
+   */
+  readonly ignores?: readonly string[];
+}
+
 /**
  * Says which libraries' entries a game drawn with Phaser lets its view
  * import beyond what every such game's does, which libraries are laid out in
@@ -602,6 +611,35 @@ function rulesLayer(
     deterministic(RULES, LAYER_IGNORES, { exact }),
     ...(held.length > 0 ? [deterministic(held, HELD_IGNORES, { exact })] : []),
   ];
+}
+
+/**
+ * Returns the fence for top-level `src/testing/**\/*.ts` helpers (passing over
+ * specs and any `ignores`) so they take `@angular/*` by type alone.
+ *
+ * Workspaces whose `src/testing/` runs in `angularTests({ projects })`'s
+ * `pure` project (compiled with Vite's oxc rather than Analog's plugin) place
+ * this before {@link phaserGameLayers}: `phaserGameLayers()` never matches
+ * non-held `src/testing/**\/*.ts` files and overrides
+ * `@typescript-eslint/no-restricted-imports` on `heldAsRules` files.
+ */
+export function pureTestingHelpers({
+  ignores = [],
+}: PureTestingHelpers = {}): Config[] {
+  return defineConfig(
+    fence(
+      ["src/testing/**/*.ts"],
+      [
+        {
+          group: ["@angular/*"],
+          allowTypeImports: true,
+          message:
+            "The specs' helpers take Angular by type alone, since every project compiles them with oxc rather than Analog's plugin.",
+        },
+      ],
+      ["**/*.spec.ts", ...ignores],
+    ),
+  );
 }
 
 /**

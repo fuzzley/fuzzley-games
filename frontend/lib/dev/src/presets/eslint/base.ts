@@ -22,6 +22,22 @@ export interface AngularFiles extends Files {
   readonly prefix: string;
 }
 
+/** Directives from `@fz/game-ui` whose presence supplies a button's accessible content. */
+const DEFAULT_ELEMENTS_CONTENT_ALLOW_LIST = [
+  "fzBarPause",
+  "fzBarSound",
+] as const;
+
+/** Says where a workspace's Angular templates are, and any extra directives that supply an element's content. */
+export interface TemplateFiles extends Files {
+  /**
+   * Extra directive or attribute names passed through to
+   * `@angular-eslint/template/elements-content`'s `allowList`, added to
+   * `@fz/game-ui`'s `fzBarPause` and `fzBarSound`.
+   */
+  readonly elementsContentAllowList?: readonly string[];
+}
+
 /**
  * The global only Phaser's CommonJS build sets, which the specs load
  * (`phaserFromCommonJs()` in `src/presets/vitest.ts`), and its ESM build,
@@ -159,7 +175,10 @@ export function angular({ files, prefix }: AngularFiles): Config[] {
  * it, and two of this library's own: an icon is `<fz-icon>`, and an
  * element's `title` doesn't repeat its `aria-label`.
  */
-export function templates({ files }: Files): Config[] {
+export function templates({
+  files,
+  elementsContentAllowList = [],
+}: TemplateFiles): Config[] {
   return defineConfig({
     files: [...files],
     extends: [
@@ -175,7 +194,14 @@ export function templates({ files }: Files): Config[] {
       // icon and its name, which the rule can't see from the app's template.
       "@angular-eslint/template/elements-content": [
         "error",
-        { allowList: ["fzBarPause", "fzBarSound"] },
+        {
+          allowList: [
+            ...new Set([
+              ...DEFAULT_ELEMENTS_CONTENT_ALLOW_LIST,
+              ...elementsContentAllowList,
+            ]),
+          ],
+        },
       ],
       "@angular-eslint/template/prefer-control-flow": "error",
       "@angular-eslint/template/prefer-self-closing-tags": "error",

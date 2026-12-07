@@ -2,6 +2,7 @@ import {
   type PhaserGameLayers,
   gameRules,
   phaserGameLayers,
+  pureTestingHelpers,
   tests,
 } from "./index.ts";
 import {
@@ -9,6 +10,7 @@ import {
   FIRST_LINT_TIMEOUT_MS,
   PHASER_TYPES,
   READS_GLOBAL_PHASER,
+  fencePatternsOf,
   lint,
 } from "../../testing/eslint_harness.ts";
 
@@ -856,5 +858,182 @@ describe("phaserGameLayers({ exact })", () => {
     );
 
     expect(problems["src/rules/run.ts"]).toEqual([]);
+  });
+});
+
+describe("pureTestingHelpers", () => {
+  it.each(["src/testing/fields.ts", "src/testing/sub/fields.ts"])(
+    "refuses a value import from @angular/* in %s",
+    async (file) => {
+      const problems = await lint(
+        {
+          [file]:
+            'import { signal } from "@angular/core";\nexport { signal };\n',
+        },
+        [...tests({ files: ["src/testing/**/*.ts"] }), ...pureTestingHelpers()],
+      );
+
+      expect(problems[file]).toEqual([FENCE]);
+    },
+  );
+
+  it("lets src/testing/**/*.ts take @angular/* by type and non-Angular imports as values", async () => {
+    const problems = await lint(
+      {
+        "src/testing/fields.ts": [
+          'import type { Signal } from "@angular/core";',
+          'import "@fz/core/random";',
+          'import "phaser";',
+          "export type Shown = Signal<number>;",
+          "",
+        ].join("\n"),
+      },
+      [...tests({ files: ["src/testing/**/*.ts"] }), ...pureTestingHelpers()],
+    );
+
+    expect(problems["src/testing/fields.ts"]).toEqual([]);
+  });
+
+  it("passes over specs and files named in ignores", async () => {
+    const code =
+      'import { signal } from "@angular/core";\nexport { signal };\n';
+
+    const problems = await lint(
+      {
+        "src/testing/fields.spec.ts": code,
+        "src/testing/solver.ts": code,
+      },
+      [
+        ...tests({ files: ["src/testing/**/*.ts"] }),
+        ...pureTestingHelpers({ ignores: ["src/testing/solver.ts"] }),
+      ],
+    );
+
+    expect(problems).toEqual({
+      "src/testing/fields.spec.ts": [],
+      "src/testing/solver.ts": [],
+    });
+  });
+
+  it("leaves nested testing folders outside top-level src/testing/ unfenced", async () => {
+    const code =
+      'import { signal } from "@angular/core";\nexport { signal };\n';
+
+    const problems = await lint(
+      {
+        "src/app/testing/boards.ts": code,
+        "src/scene/testing/belts.ts": code,
+        "src/rules/testing/runs.ts": code,
+        "src/view/testing/paints.ts": code,
+      },
+      [
+        ...tests({ files: ["src/**/testing/**/*.ts"] }),
+        ...pureTestingHelpers(),
+      ],
+    );
+
+    expect(problems).toEqual({
+      "src/app/testing/boards.ts": [],
+      "src/scene/testing/belts.ts": [],
+      "src/rules/testing/runs.ts": [],
+      "src/view/testing/paints.ts": [],
+    });
+  });
+
+  describe.each<
+    [
+      string,
+      (
+        layers: ReturnType<typeof phaserGameLayers>,
+        held: readonly string[],
+      ) => ReturnType<typeof phaserGameLayers>,
+    ]
+  >([
+    [
+      "before phaserGameLayers() without ignores",
+      (layers) => [...pureTestingHelpers(), ...layers],
+    ],
+    [
+      "after phaserGameLayers() with ignores",
+      (layers, held) => [...layers, ...pureTestingHelpers({ ignores: held })],
+    ],
+  ])("composed %s", (_, compose) => {
+    const HELD = ["src/testing/solver.ts", "src/testing/kept_run.ts"] as const;
+
+    it("keeps non-held src/testing/ helpers on Angular-type-only while heldAsRules keeps the rules' fence and exact math", async () => {
+      const problems = await lint(
+        {
+          "src/testing/fields.ts":
+            'import { signal } from "@angular/core";\nexport { signal };\n',
+          "src/testing/valid_helper.ts":
+            'import type { Signal } from "@angular/core";\nimport "phaser";\nexport type Shown = Signal<number>;\nexport const now = Date.now();\n',
+          "src/testing/solver.ts":
+            'import type { Signal } from "@angular/core";\nimport "./fields";\nexport type Shown = Signal<number>;\nexport const now = Date.now();\nexport const wave = Math.sin(1);\n',
+          "src/testing/kept_run.ts":
+            'import "@fz/core/math";\nimport "@fz/brick-wall/rules/wall";\nimport "@fz/brick-wall/testing/solver";\nexport const kept = 1;\n',
+        },
+        (root) => [
+          ...tests({ files: ["src/testing/**/*.ts"] }),
+          ...compose(
+            phaserGameLayers({
+              layered: ["@fz/brick-wall"],
+              heldAsRules: { root, files: HELD },
+              exact: true,
+            }),
+            HELD,
+          ),
+        ],
+      );
+
+      expect(problems).toEqual({
+        "src/testing/fields.ts": [FENCE],
+        "src/testing/valid_helper.ts": [],
+        "src/testing/solver.ts": [
+          FENCE,
+          FENCE,
+          "no-restricted-properties",
+          "no-restricted-syntax",
+        ],
+        "src/testing/kept_run.ts": [],
+      });
+    });
+
+    it("applies every pattern of the rules' fence to heldAsRules, only the Angular-type-only fence to non-held src/testing/ files, and no fence to specs", async () => {
+      const patterns = await fencePatternsOf(
+        [
+          "src/rules/run.ts",
+          ...HELD,
+          "src/testing/fields.ts",
+          "src/testing/fields.spec.ts",
+        ],
+        (root) => [
+          ...tests({ files: ["src/testing/**/*.ts"] }),
+          ...compose(
+            phaserGameLayers({
+              layered: ["@fz/brick-wall"],
+              heldAsRules: { root, files: HELD },
+              exact: true,
+            }),
+            HELD,
+          ),
+        ],
+      );
+      const rulesPatterns = patterns["src/rules/run.ts"];
+
+      expect(rulesPatterns).toBeDefined();
+      expect(rulesPatterns!.length).toBeGreaterThan(0);
+      expect(patterns["src/testing/solver.ts"]).toEqual(
+        expect.arrayContaining([...rulesPatterns!]),
+      );
+      expect(patterns["src/testing/kept_run.ts"]).toEqual(
+        expect.arrayContaining([...rulesPatterns!]),
+      );
+      expect(
+        patterns["src/testing/fields.ts"]?.map(
+          ({ group, allowTypeImports }) => ({ group, allowTypeImports }),
+        ),
+      ).toEqual([{ group: ["@angular/*"], allowTypeImports: true }]);
+      expect(patterns["src/testing/fields.spec.ts"]).toBeUndefined();
+    });
   });
 });

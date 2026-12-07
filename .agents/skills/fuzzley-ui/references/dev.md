@@ -7,7 +7,7 @@ takes and what it does.
 
 ## Presets and build tooling
 
-- **ESLint presets and import fences:** `typescript()`, `angular()`, `templates()`, `tests()`, `phaser()`, `exactMath()`, `gameRules()`, `phaserGameLayers()` and `scripts()` from `@fz/dev/eslint`
+- **ESLint presets and import fences:** `typescript()`, `angular()`, `templates()` (accepts optional `elementsContentAllowList` added to `fzBarPause`/`fzBarSound`), `tests()`, `phaser()`, `exactMath()`, `gameRules()`, `pureTestingHelpers()` (standalone `src/testing/**/*.ts` Angular-type-only fence, placed before `phaserGameLayers()`), `phaserGameLayers()` and `scripts()` from `@fz/dev/eslint`
 - **Vitest presets and coverage floors:** `angularTests()`, `nodeTests()`, `angularSpecs()`, `nodeSpecs()`, `coverage()`, `workers()`, `rootSettings()` and `phaserFromCommonJs()` from `@fz/dev/vitest`
 - **Reporting tests that run near their time limit:** `SlowTests` from `@fz/dev/slow-tests`
 - **Vite game config and Angular plugins:** `gameConfig()`, `angularPlugins()`, `componentStylesheets()`, `watchLibraries()` and `PHASER_CHUNK` from `@fz/dev/vite`
@@ -52,4 +52,4 @@ Unexported helpers kept inside `frontend/lib/dev/src/testing/` for `@fz/dev`'s
 own specs alone:
 
 - **Standing in for Chrome's DevTools socket in `@fz/dev`'s own specs:** `FakeBrowser`, `NEVER`, `VIEWPORT` and `stepsTaken()` in `frontend/lib/dev/src/testing/fake_browser.ts` (not exported by `frontend/lib/dev/package.json`; used only by `@fz/dev`'s own Chrome, board-page, layout and screenshot specs)
-- **Linting synthetic workspaces in `@fz/dev`'s own ESLint preset specs:** `lint()`, `FENCE`, `FIRST_LINT_TIMEOUT_MS`, `PHASER_TYPES` and `READS_GLOBAL_PHASER` in `frontend/lib/dev/src/testing/eslint_harness.ts` (not exported by `frontend/lib/dev/package.json`; used only by `@fz/dev`'s own ESLint preset specs)
+- **Linting synthetic workspaces in `@fz/dev`'s own ESLint preset specs:** `lint()`, `fencePatternsOf()`, `FENCE`, `FIRST_LINT_TIMEOUT_MS`, `PHASER_TYPES` and `READS_GLOBAL_PHASER` in `frontend/lib/dev/src/testing/eslint_harness.ts` (not exported by `frontend/lib/dev/package.json`; used only by `@fz/dev`'s own ESLint preset specs)

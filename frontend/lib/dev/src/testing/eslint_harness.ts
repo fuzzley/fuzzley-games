@@ -70,14 +70,14 @@ export const FENCE = "@typescript-eslint/no-restricted-imports";
 export const FIRST_LINT_TIMEOUT_MS = 30_000;
 
 /**
- * Writes files into a workspace of their own, lints them with the standard
- * workspace blocks and any extra blocks given (or built from the workspace's
- * folder), and returns the rules each file breaks.
+ * Creates a temporary workspace with the given files and ESLint instance, runs
+ * `use`, and removes the temporary folder once it settles.
  */
-export async function lint(
+async function withWorkspace<T>(
   files: Readonly<Record<string, string>>,
-  blocks: readonly Config[] | ((root: string) => readonly Config[]) = [],
-): Promise<Record<string, string[]>> {
+  blocks: readonly Config[] | ((root: string) => readonly Config[]),
+  use: (eslint: ESLint, root: string) => Promise<T>,
+): Promise<T> {
   const root = await mkdtemp(join(tmpdir(), "fz-dev-eslint-"));
   try {
     await writeFile(join(root, "tsconfig.json"), TSCONFIG);
@@ -91,6 +91,22 @@ export async function lint(
       overrideConfigFile: true,
       overrideConfig: [...workspace(root), ...given, LONG_RUN],
     });
+    return await use(eslint, root);
+  } finally {
+    await rm(root, { recursive: true, force: true, maxRetries: 10 });
+  }
+}
+
+/**
+ * Writes files into a workspace of their own, lints them with the standard
+ * workspace blocks and any extra blocks given (or built from the workspace's
+ * folder), and returns the rules each file breaks.
+ */
+export async function lint(
+  files: Readonly<Record<string, string>>,
+  blocks: readonly Config[] | ((root: string) => readonly Config[]) = [],
+): Promise<Record<string, string[]>> {
+  return withWorkspace(files, blocks, async (eslint, root) => {
     const results = await eslint.lintFiles(Object.keys(files));
     return Object.fromEntries(
       results.map((result) => [
@@ -98,7 +114,43 @@ export async function lint(
         result.messages.map((message) => message.ruleId ?? message.message),
       ]),
     );
-  } finally {
-    await rm(root, { recursive: true, force: true, maxRetries: 10 });
-  }
+  });
+}
+
+/** Returns whether a value is a non-null plain record. */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Returns the `@typescript-eslint/no-restricted-imports` patterns ESLint
+ * resolves as errors for each file in a synthetic workspace configured with
+ * `workspace()` and the given blocks, or `undefined` where the rule is not set
+ * to error on that file.
+ */
+export async function fencePatternsOf(
+  files: readonly string[],
+  blocks: readonly Config[] | ((root: string) => readonly Config[]),
+): Promise<Record<string, readonly Record<string, unknown>[] | undefined>> {
+  const stubs = Object.fromEntries(
+    files.map((file) => [file, "export const ok = true;\n"]),
+  );
+  return withWorkspace(stubs, blocks, async (eslint, root) => {
+    const entries = await Promise.all(
+      files.map(async (file) => {
+        const config = await eslint.calculateConfigForFile(join(root, file));
+        const rule = config?.rules?.[FENCE];
+        if (rule?.[0] !== 2) {
+          return [file, undefined] as const;
+        }
+        const options = rule[1];
+        const patterns =
+          isRecord(options) && Array.isArray(options["patterns"])
+            ? options["patterns"].filter(isRecord)
+            : [];
+        return [file, patterns] as const;
+      }),
+    );
+    return Object.fromEntries(entries);
+  });
 }
