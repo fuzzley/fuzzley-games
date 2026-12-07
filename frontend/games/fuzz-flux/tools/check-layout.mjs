@@ -37,14 +37,16 @@ import {
   PHASER_CANVAS_READY,
   PHASER_CHECKED_AT,
   checkPhaserLayout,
+  pressPhaserKey,
   readRect,
   runLayoutScript,
+  sidePanelDeck,
   whenAllSettle,
 } from "@fz/dev/layout";
 import { SAVED_GAME_KEY, loadScreenshotApi, storedRun } from "./stored_run.mjs";
 
 /** @import { DevToolsConnection } from "@fz/dev/chrome" */
-/** @import { BoardBox, LayoutCheck, LayoutProblem, LayoutScript, LayoutScriptOptions, PhaserBoard } from "@fz/dev/layout" */
+/** @import { BoardBox, LayoutCheck, LayoutProblem, LayoutScript, LayoutScriptOptions, PhaserBoard, PhaserKeyPress } from "@fz/dev/layout" */
 /** @import { ScriptMove, ScriptRun } from "../src/testing/script_api.ts" */
 
 const ROOT = join(import.meta.dirname, "..");
@@ -66,16 +68,7 @@ const BOARD = {
   placeholder: ".placeholder .squares",
   ring: "app-board-grid",
   card: "app-level-card .card",
-  deck: {
-    drawnAt: "data-panels",
-    zones: ["left", "right"],
-    // `PANEL_WIDTH_CSS_PX.least`, in `@fz/phaser/layout`.
-    least: 172,
-    allOrNone: true,
-    // `PANEL_GAP_CSS_PX` and `PANEL_WIDTH_CSS_PX.least`, which a side must
-    // spare for the panels at the check's whole pixel ratios.
-    spare: { room: "data-room", least: 12 + 172 },
-  },
+  deck: sidePanelDeck(),
 };
 
 /**
@@ -346,7 +339,7 @@ export function keepingNone() {
  * up and an arrow swaps it toward its neighbor. Once the rules have played
  * the move, it moves the focus out of the room, as a player looking away
  * does, which lands the move at once, its card shown. It is sent as its
- * source, so it uses nothing from this module.
+ * source with `pressPhaserKey()`, so it uses nothing else from this module.
  *
  * @param {string} key Where the game keeps the level in play.
  * @param {string} stored The level in play as storage keeps it.
@@ -361,35 +354,18 @@ export function keepEndingRun(key, stored, level, last, outcome, drawn) {
   Reflect.set(window, "keptOutcome", outcome);
   const [from, to] = last;
   /**
-   * Presses a key on an element and lets it go.
-   *
-   * @param {Element} on
-   * @param {string} code
-   * @param {number} keyCode
-   */
-  const press = (on, code, keyCode) => {
-    for (const type of ["keydown", "keyup"]) {
-      const event = new KeyboardEvent(type, {
-        key: code === "Space" ? " " : code,
-        code,
-        bubbles: true,
-      });
-      // Phaser reads a key's code from `keyCode`, which a made event leaves 0.
-      Object.defineProperty(event, "keyCode", { get: () => keyCode });
-      on.dispatchEvent(event);
-    }
-  };
-  /**
    * Returns the arrow from a square of a board to its neighbor, by its code
    * and its key code.
    *
    * @param {number} across The board's width, in squares.
-   * @returns {[string, number]}
+   * @returns {PhaserKeyPress}
    */
   const arrow = (across) => {
-    if (to === from + 1) return ["ArrowRight", 39];
-    if (to === from - 1) return ["ArrowLeft", 37];
-    return to === from + across ? ["ArrowDown", 40] : ["ArrowUp", 38];
+    if (to === from + 1) return { code: "ArrowRight", keyCode: 39 };
+    if (to === from - 1) return { code: "ArrowLeft", keyCode: 37 };
+    return to === from + across
+      ? { code: "ArrowDown", keyCode: 40 }
+      : { code: "ArrowUp", keyCode: 38 };
   };
   const moved = () => {
     const board = document.querySelector("app-board");
@@ -403,11 +379,11 @@ export function keepEndingRun(key, stored, level, last, outcome, drawn) {
       return;
     }
     cell.focus();
-    press(cell, "Space", 32);
+    pressPhaserKey(cell, { code: "Space", keyCode: 32 });
     const across = parseFloat(
       getComputedStyle(board).getPropertyValue("--across"),
     );
-    press(cell, ...arrow(across));
+    pressPhaserKey(cell, arrow(across));
     const ended = () => {
       if (board.getAttribute("data-outcome") === "playing") {
         setTimeout(ended, 50);
@@ -480,6 +456,7 @@ async function checkEach(devtools, url) {
         outcome,
         PHASER_CANVAS_READY,
       ],
+      helpers: [pressPhaserKey],
     },
   });
   const cleared = ended(CLEARED);

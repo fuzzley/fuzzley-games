@@ -22,15 +22,14 @@
  * it, and with 2, saying why, for a command line it can't read, before it
  * proves anything.
  */
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { certificatesText, workspaceFiles } from "@fz/dev/certify";
-import { waitForTurn, waitedWords, waitingWords } from "@fz/dev/queue";
+import { waitForTurn, withTurn } from "@fz/dev/queue";
 import {
   CONSOLE,
-  importThroughVite,
   isStop,
   levelsOfSet,
+  loadGameExport,
   stopWith,
 } from "@fz/dev/script";
 import { readSetOption } from "./set_option.mjs";
@@ -82,7 +81,7 @@ import { readSetOption } from "./set_option.mjs";
  * @property {(line: string) => void} [printError]
  */
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = join(import.meta.dirname, "..");
 
 /** The folder each set's certificates are kept in, from the game's folder, a file a set, `<set id>.json`. */
 const CERTIFICATES_FOLDER = "src/rules/levels/certificates";
@@ -104,16 +103,8 @@ writes each set's certificates, the line that clears each deal.
  *
  * @returns {Promise<CertifyApi>}
  */
-export async function loadCertifyApi() {
-  const module = await importThroughVite(
-    join(ROOT, "src/testing/certify_api.ts"),
-    ROOT,
-  );
-  const api = module["CERTIFY_API"];
-  if (api === undefined) {
-    throw new Error("src/testing/certify_api.ts exports no CERTIFY_API.");
-  }
-  return /** @type {CertifyApi} */ (api);
+export function loadCertifyApi() {
+  return loadGameExport(ROOT, "src/testing/certify_api.ts", "CERTIFY_API");
 }
 
 /**
@@ -214,13 +205,6 @@ export async function run(
   const levels = levelsOfSet(api.levels, request.set, USAGE);
   if (isStop(levels)) return stopWith(levels, printer);
   const nameWidth = Math.max(...levels.map(({ data }) => data.name.length));
-  const joined = now();
-  /** @type {number[]} */
-  const heard = [];
-  const leave = await queue(ROOT, (ahead) => {
-    heard.push(ahead);
-    print(waitingWords(ahead));
-  });
   /** @type {Map<string, Record<string, CertifiedLevel["lines"]>>} */
   const bySet = new Map();
   /** @type {number[]} */
@@ -231,24 +215,25 @@ export async function run(
   );
   /** @type {string[]} */
   const written = [];
-  try {
-    if (heard.length > 0) print(waitedWords(now() - joined));
-    for (const level of levels) {
-      const done = certified(api, level);
-      print(levelLine(level, done, nameWidth));
-      const set = bySet.get(level.set.id) ?? {};
-      set[level.data.id] = done.lines;
-      bySet.set(level.set.id, set);
-      unproven.push(...done.unproven);
-    }
-    for (const [setId, certificates] of bySet) {
-      const path = `${CERTIFICATES_FOLDER}/${setId}.json`;
-      await files.write(path, certificatesText(certificates));
-      written.push(path);
-    }
-  } finally {
-    leave();
-  }
+  await withTurn(
+    ROOT,
+    async () => {
+      for (const level of levels) {
+        const done = certified(api, level);
+        print(levelLine(level, done, nameWidth));
+        const set = bySet.get(level.set.id) ?? {};
+        set[level.data.id] = done.lines;
+        bySet.set(level.set.id, set);
+        unproven.push(...done.unproven);
+      }
+      for (const [setId, certificates] of bySet) {
+        const path = `${CERTIFICATES_FOLDER}/${setId}.json`;
+        await files.write(path, certificatesText(certificates));
+        written.push(path);
+      }
+    },
+    { print, queue, now },
+  );
   print("");
   print(`Wrote ${AND_LIST.format(written)}.`);
   if (unproven.length === 0) return 0;

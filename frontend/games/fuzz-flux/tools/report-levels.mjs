@@ -28,21 +28,20 @@
  * plays anything.
  */
 import { availableParallelism } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import {
   Worker,
   isMainThread,
   parentPort,
   workerData,
 } from "node:worker_threads";
-import { waitForTurn, waitedWords, waitingWords } from "@fz/dev/queue";
+import { waitForTurn, withTurn } from "@fz/dev/queue";
 import { middleAndMost } from "@fz/dev/report";
 import {
   CONSOLE,
-  importThroughVite,
   isStop,
   levelsOfSet,
+  loadGameExport,
   stopWith,
 } from "@fz/dev/script";
 import { readSetOption } from "./set_option.mjs";
@@ -163,7 +162,7 @@ import { readSetOption } from "./set_option.mjs";
  * @property {number} level
  */
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = join(import.meta.dirname, "..");
 
 /** The mark of a thread of the report. */
 const THREAD_MARK = "fuzz-flux-report";
@@ -215,16 +214,8 @@ set.
  *
  * @returns {Promise<ReportApi>}
  */
-export async function loadReportApi() {
-  const module = await importThroughVite(
-    join(ROOT, "src/testing/report_api.ts"),
-    ROOT,
-  );
-  const api = module["REPORT_API"];
-  if (api === undefined) {
-    throw new Error("src/testing/report_api.ts exports no REPORT_API.");
-  }
-  return /** @type {ReportApi} */ (api);
+export function loadReportApi() {
+  return loadGameExport(ROOT, "src/testing/report_api.ts", "REPORT_API");
 }
 
 /**
@@ -624,21 +615,11 @@ export async function run(
   const api = await load();
   const levels = levelsOfSet(api.levels, request.set, USAGE);
   if (isStop(levels)) return stopWith(levels, printer);
-  const joined = now();
-  /** @type {number[]} */
-  const heard = [];
-  const leave = await queue(ROOT, (ahead) => {
-    heard.push(ahead);
-    print(waitingWords(ahead));
-  });
-  /** @type {readonly LevelFigures[]} */
-  let played;
-  try {
-    if (heard.length > 0) print(waitedWords(now() - joined));
-    played = await play(levels.map((level) => level.number));
-  } finally {
-    leave();
-  }
+  const played = await withTurn(
+    ROOT,
+    () => play(levels.map((level) => level.number)),
+    { print, queue, now },
+  );
   /** @type {string[]} */
   const differences = [];
   for (const line of TABLE_HEAD) print(line);

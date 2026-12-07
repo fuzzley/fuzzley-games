@@ -2,11 +2,11 @@
 // The page `makeMove()` runs in, apart from the script's other specs, since
 // jsdom breaks the Vite config they import.
 import {
-  MOVE,
+  STEADY_FRAME_MS,
   type SteadyClock,
-  makeMove,
   steadyFrames,
-} from "./capture-screenshots.mjs";
+} from "@fz/dev/page-helpers";
+import { MOVE, makeMove } from "./capture-screenshots.mjs";
 
 describe("makeMove", () => {
   /** Where the page keeps the level in play, as the game keeps one. */
@@ -18,9 +18,6 @@ describe("makeMove", () => {
   /** How many frames the move waits for, and how many it holds the page into the move. */
   const BEFORE = 3;
   const IN = 2;
-
-  /** How long a frame of the page takes, in milliseconds. */
-  const FRAME_MS = 16;
 
   /** Describes a page of a board on the clock of steady frames, and each key its cell heard, with the frame it heard it in. */
   interface BoardPage {
@@ -34,7 +31,7 @@ describe("makeMove", () => {
   /**
    * Lays out a page of a board 8 squares across, a cell over the square
    * the move picks up, as level 12 in play, its frames drawn every
-   * {@link FRAME_MS} of the spec's fake clock as Phaser asks for them, on
+   * {@link STEADY_FRAME_MS} of the spec's fake clock as Phaser asks for them, on
    * {@link steadyFrames}' clock; the game keeps a move it is given by the
    * keys, a Space and an arrow, as storage keeps one.
    */
@@ -47,11 +44,11 @@ describe("makeMove", () => {
     let drawn = 0;
     vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
       setTimeout(() => {
-        callback((drawn += FRAME_MS));
-      }, FRAME_MS),
+        callback((drawn += STEADY_FRAME_MS));
+      }, STEADY_FRAME_MS),
     );
     vi.stubGlobal("performance", { now: () => 0 });
-    steadyFrames(FRAME_MS);
+    steadyFrames(STEADY_FRAME_MS);
     const clock = Reflect.get(window, "steadyClock") as SteadyClock;
     drawing = true;
     const ask = (): void => {

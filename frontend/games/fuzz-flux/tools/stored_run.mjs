@@ -5,7 +5,7 @@
  * `capture-screenshots.mjs` shows one mid-move.
  */
 import { join } from "node:path";
-import { importThroughVite } from "@fz/dev/script";
+import { storedRun as keepStoredRun, loadGameExport } from "@fz/dev/script";
 
 /** @import { ScreenshotApi, ScriptRun } from "../src/testing/script_api.ts" */
 
@@ -24,12 +24,12 @@ export const SAVED_GAME_KEY = "fuzz-flux-game";
  *
  * @returns {Promise<ScreenshotApi>}
  */
-export async function loadScreenshotApi() {
-  const module = await importThroughVite(
-    join(ROOT, "src/testing/screenshot_api.ts"),
+export function loadScreenshotApi() {
+  return loadGameExport(
     ROOT,
+    "src/testing/screenshot_api.ts",
+    "SCREENSHOT_API",
   );
-  return /** @type {ScreenshotApi} */ (module["SCREENSHOT_API"]);
 }
 
 /**
@@ -41,5 +41,5 @@ export async function loadScreenshotApi() {
  * @returns {string}
  */
 export function storedRun(api, run) {
-  return JSON.stringify({ version: api.savedGameVersion, ...api.keptRun(run) });
+  return keepStoredRun(api, run).stored;
 }

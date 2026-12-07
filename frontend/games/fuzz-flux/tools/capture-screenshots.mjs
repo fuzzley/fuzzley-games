@@ -29,18 +29,22 @@ import {
 } from "@fz/dev/board-page";
 import {
   SCREENSHOT_VIEWPORT,
+  STEADY_FRAME_MS,
+  holdSteadyFrames,
   keepShot,
+  pressPhaserKey,
   runScreenshotScript,
   settled,
   setUpPage,
   siteImagesFolder,
+  steadyFrames,
   thumbRegionAround,
 } from "@fz/dev/screenshots";
 import { CONSOLE } from "@fz/dev/script";
 import { SAVED_GAME_KEY, loadScreenshotApi, storedRun } from "./stored_run.mjs";
 
 /** @import { Page } from "@fz/dev/chrome" */
-/** @import { Missed, ScreenshotScript, ScreenshotScriptIo, Shot } from "@fz/dev/screenshots" */
+/** @import { Missed, PhaserKeyPress, ScreenshotScript, ScreenshotScriptIo, Shot, SteadyClock } from "@fz/dev/screenshots" */
 /** @import { ScreenshotApi, ScriptMove, ScriptRun } from "../src/testing/script_api.ts" */
 
 const ROOT = join(import.meta.dirname, "..");
@@ -92,71 +96,6 @@ const FRAMES_BEFORE = 120;
 const FRAMES_IN = 45;
 
 /**
- * How long each of the page's frames takes on the clock it runs on, in ms:
- * a whole number, so every frame's time is exact, and shorter than a 60th
- * of a second, which Phaser cuts a frame's time down to while the page is
- * out of focus.
- */
-const FRAME_MS = 16;
-
-/**
- * The clock of steady frames a page runs on: whether it has started, the
- * frames drawn since, the time `requestAnimationFrame` handed the last,
- * what to call before the next frame's callbacks, and the frame past which
- * no callback runs.
- *
- * @typedef {object} SteadyClock
- * @property {boolean} started
- * @property {number} frame
- * @property {number} drawn
- * @property {((frame: number) => void) | null} onFrame
- * @property {number} heldAfter
- */
-
-/**
- * Runs the page on a clock of steady frames, in the page before its own
- * scripts: each frame of `requestAnimationFrame` is handed a time a frame
- * on from the last, and `performance.now()` reads the frame's time, so
- * Phaser plays each frame for the same time however fast Chrome draws. It
- * keeps the clock as `steadyClock` on the window. Its time stands at 0
- * until it is `started`, however long the page takes to load, so the
- * scene's own clock, which counts from the scene's first frame, reads the
- * same at each frame from then on every run, and with it the specials'
- * breaths and the fuzzballs' blinks; and anything in the page that times
- * itself by `performance.now()` sees no time pass till then. Its `onFrame`
- * is called once, before the next frame's callbacks, and past its
- * `heldAfter` no callback runs again, the page left as that frame drew
- * it. It is sent as its source, so it uses nothing from this module.
- *
- * @param {number} frameMs
- */
-export function steadyFrames(frameMs) {
-  const nextFrame = window.requestAnimationFrame.bind(window);
-  /** @type {SteadyClock} */
-  const clock = {
-    started: false,
-    frame: 0,
-    drawn: -1,
-    onFrame: null,
-    heldAfter: Number.POSITIVE_INFINITY,
-  };
-  window.requestAnimationFrame = (callback) =>
-    nextFrame((drawn) => {
-      // Every callback of a frame is handed the same time.
-      if (drawn !== clock.drawn) {
-        clock.drawn = drawn;
-        if (clock.started) clock.frame++;
-        const onFrame = clock.onFrame;
-        clock.onFrame = null;
-        onFrame?.(clock.frame);
-      }
-      if (clock.frame <= clock.heldAfter) callback(clock.frame * frameMs);
-    });
-  performance.now = () => clock.frame * frameMs;
-  Reflect.set(window, "steadyClock", clock);
-}
-
-/**
  * Returns the arrow that swaps a square of a board toward a neighbor, by
  * its code and the key code Phaser reads, or null for a square that isn't
  * its neighbor. It is sent to the page as its source, so it uses nothing
@@ -165,14 +104,14 @@ export function steadyFrames(frameMs) {
  * @param {number} from
  * @param {number} to
  * @param {number} across The board's width, in squares.
- * @returns {[code: string, keyCode: number] | null}
+ * @returns {PhaserKeyPress | null}
  */
 export function swapArrow(from, to, across) {
   const sameRow = Math.floor(from / across) === Math.floor(to / across);
-  if (sameRow && to === from + 1) return ["ArrowRight", 39];
-  if (sameRow && to === from - 1) return ["ArrowLeft", 37];
-  if (to === from + across) return ["ArrowDown", 40];
-  if (to === from - across) return ["ArrowUp", 38];
+  if (sameRow && to === from + 1) return { code: "ArrowRight", keyCode: 39 };
+  if (sameRow && to === from - 1) return { code: "ArrowLeft", keyCode: 37 };
+  if (to === from + across) return { code: "ArrowDown", keyCode: 40 };
+  if (to === from - across) return { code: "ArrowUp", keyCode: 38 };
   return null;
 }
 
@@ -185,12 +124,13 @@ export function swapArrow(from, to, across) {
  */
 
 /**
- * Starts {@link steadyFrames}' clock, makes a move on the board by the keys
+ * Starts `steadyFrames()`'s clock, makes a move on the board by the keys
  * as a frame begins a number of frames on, as a player would, on the
  * grid's cell it picks up: Space picks it up and an arrow swaps it toward
  * its neighbor. It holds the page a number of frames into the move and
- * returns what the board says then. It runs in the page, with
- * {@link swapArrow}, so it uses nothing else of this module.
+ * returns what the board says then. It runs in the page with
+ * {@link swapArrow}, `pressPhaserKey()`, and `holdSteadyFrames()`, so it
+ * uses nothing else of this module.
  *
  * @param {string} key Where the game keeps the level in play.
  * @param {ScriptMove} move
@@ -204,24 +144,6 @@ export async function makeMove(key, move, framesBefore, framesIn) {
   const clock = Reflect.get(window, "steadyClock");
   const [from, to] = move;
   const cell = board?.querySelector(`[role=gridcell][data-index="${from}"]`);
-  /**
-   * Presses a key on the cell and lets it go.
-   *
-   * @param {string} code
-   * @param {number} keyCode
-   */
-  const press = (code, keyCode) => {
-    for (const type of ["keydown", "keyup"]) {
-      const event = new KeyboardEvent(type, {
-        key: code === "Space" ? " " : code,
-        code,
-        bubbles: true,
-      });
-      // Phaser reads a key's code from `keyCode`, which a made event leaves 0.
-      Object.defineProperty(event, "keyCode", { get: () => keyCode });
-      cell?.dispatchEvent(event);
-    }
-  };
   /**
    * Returns the moves the game keeps of the level in play, as storage keeps
    * them.
@@ -246,8 +168,10 @@ export async function makeMove(key, move, framesBefore, framesIn) {
       to,
       parseFloat(getComputedStyle(board).getPropertyValue("--across")),
     );
+  let held = false;
   if (arrow && cell instanceof HTMLElement) {
     cell.focus();
+    const startAt = clock.frame + framesBefore;
     /**
      * Presses the keys as a frame begins, before Phaser reads the keys in
      * it, once the frames before the move have run.
@@ -255,28 +179,22 @@ export async function makeMove(key, move, framesBefore, framesIn) {
      * @param {number} frame
      */
     const moveAt = (frame) => {
-      if (frame < framesBefore) {
+      if (frame < startAt) {
         clock.onFrame = moveAt;
         return;
       }
-      press("Space", 32);
-      press(...arrow);
-      clock.heldAfter = frame + framesIn;
+      pressPhaserKey(cell, { code: "Space", keyCode: 32 });
+      pressPhaserKey(cell, arrow);
     };
     clock.onFrame = moveAt;
-    clock.started = true;
-    for (let i = 0; i < 400 && clock.frame <= clock.heldAfter; i++) {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    }
-    // Long enough for the shell to show what the frame held left it at.
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    held = await holdSteadyFrames(framesBefore + framesIn);
   }
   const after = keptMoves();
   return {
     level: board?.getAttribute("data-level") ?? "",
     outcome: board?.getAttribute("data-outcome") ?? "",
     made: after.length > before ? after.at(-1) : null,
-    held: clock.frame > clock.heldAfter,
+    held,
   };
 }
 
@@ -290,7 +208,7 @@ export async function makeMove(key, move, framesBefore, framesIn) {
  * @returns {Promise<Shot | Missed>}
  */
 async function capture(page, url, stored) {
-  await page.beforeLoad(steadyFrames, FRAME_MS);
+  await page.beforeLoad(steadyFrames, STEADY_FRAME_MS);
   await setUpPage(page, {
     theme: THEME,
     stored: { [SAVED_GAME_KEY]: stored },
@@ -306,7 +224,7 @@ async function capture(page, url, stored) {
   if (shown.state !== "ready") return { problem: "the board did not draw" };
   if (shown.board === null) return { problem: "the board is missing" };
   const held = await page.evaluateWith(
-    [swapArrow],
+    [swapArrow, pressPhaserKey, holdSteadyFrames],
     makeMove,
     SAVED_GAME_KEY,
     MOVE,
