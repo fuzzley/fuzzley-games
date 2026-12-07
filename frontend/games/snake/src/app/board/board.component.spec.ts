@@ -97,6 +97,19 @@ describe("BoardComponent", () => {
 
       expect(board).toHaveFocus();
     });
+
+    it("leaves focus on a button inside the board on pointerdown", async () => {
+      const { board, game, detectChanges } = await renderBoard();
+      game.turn("up");
+      game.pause();
+      detectChanges();
+      const resume = screen.getByRole("button", { name: "Resume" });
+      resume.focus();
+
+      fireEvent.pointerDown(board);
+
+      expect(resume).toHaveFocus();
+    });
   });
 
   describe("the placeholder's pixel ratio", () => {

@@ -238,6 +238,21 @@ describe("SnakeScene", () => {
         square,
       ]);
     });
+
+    it("hides when a won run has no apple", async () => {
+      const { shell, run, scene } = await startBoard();
+
+      shell.show({
+        ...START,
+        apple: null,
+        outcome: "won",
+        last: "won",
+        steps: 1,
+      });
+      run.advance(16);
+
+      expect(scene.apple.image.visible).toBe(false);
+    });
   });
 
   describe("the snake", () => {

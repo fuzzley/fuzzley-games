@@ -59,6 +59,14 @@ describe("ArrowsComponent", () => {
 
     expect(game.run()).toMatchObject({ outcome: "playing", turns: ["down"] });
   });
+
+  it("ignores a pointer click so pointerdown does not turn twice", async () => {
+    const game = await renderArrows();
+
+    fireEvent.click(screen.getByRole("button", { name: "Up" }), { detail: 1 });
+
+    expect(game.outcome()).toBe("ready");
+  });
 });
 
 describe("ArrowsComponent with the focus on an arrow", () => {
@@ -123,6 +131,21 @@ describe("ArrowsComponent with the focus on an arrow", () => {
 
     expect({ pressed, turns: game.run().turns }).toEqual({
       pressed: true,
+      turns: ["up"],
+    });
+  });
+
+  it("ignores a key that is not a game command", async () => {
+    const game = await renderArrows();
+    game.turn("up");
+    const up = screen.getByRole("button", { name: "Up" });
+
+    const down = fireEvent.keyDown(up, { code: "KeyQ" });
+    const released = fireEvent.keyUp(up, { code: "KeyQ" });
+
+    expect({ down, released, turns: game.run().turns }).toEqual({
+      down: true,
+      released: true,
       turns: ["up"],
     });
   });
