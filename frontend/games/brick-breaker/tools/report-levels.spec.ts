@@ -1,7 +1,7 @@
 import { SEED_STRIDE } from "@fz/dev/report";
 import { recordingPrinter } from "@fz/dev/script";
-import type { AutopilotReport, LevelEntry, Rules } from "./report-levels.mjs";
-import { run } from "./report-levels.mjs";
+import type { AutopilotReport, LevelEntry } from "./report_levels_figures.mjs";
+import { type Rules, run } from "./report-levels.mjs";
 
 /** What the report prints for `--help`. */
 const USAGE = `Usage: yarn report:levels [options]

@@ -51,13 +51,7 @@
  */
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  SEEDS_OPTION,
-  middleAndMost,
-  printReport,
-  readSeeds,
-  timeOf,
-} from "@fz/dev/report";
+import { SEEDS_OPTION, readSeeds } from "@fz/dev/report";
 import {
   CONSOLE,
   importThroughVite,
@@ -66,18 +60,13 @@ import {
   readArgs,
   stopWith,
 } from "@fz/dev/script";
+import { MARK_RULE } from "./report_levels_figures.mjs";
+import { report, reportMarks } from "./report_levels_format.mjs";
 
-/** @import { ReportColumns, Tally } from "@fz/dev/report" */
 /** @import { ScriptIo, Stop } from "@fz/dev/script" */
+/** @import { AutopilotReport, Game, LevelEntry } from "./report_levels_figures.mjs" */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-
-/**
- * The rule `--marks` gives each level's mark by: the middle of its best
- * streaks from `seeds` seeds at `speed`, rounded down to a multiple of
- * `step`, and `step` at least.
- */
-const MARK_RULE = { seeds: 12, speed: "normal", step: 5 };
 
 const USAGE = `Usage: yarn report:levels [options]
 
@@ -97,19 +86,6 @@ between two touches of the paddle; and, with --seeds on the least field,
 + for a level whose middle time at Relaxed is past 2:00.`;
 
 /**
- * The middle time, in seconds as the report prints it, past which `--seeds`
- * marks a level at the slowest speed, Relaxed, on the least field, as longer
- * than its set should be.
- */
-const LONG_LEVEL_SECONDS = 120;
-
-/**
- * The time between two touches of the paddle, in seconds as the report
- * prints it, past which it marks a play as one that hangs.
- */
-const HANGING_SECONDS = 60;
-
-/**
  * What a command line asks the report for.
  *
  * @typedef {object} Request
@@ -118,34 +94,6 @@ const HANGING_SECONDS = 60;
  * @property {string | undefined} height How tall a field `--height` asks
  *   for, as it was given, which the rules hold to their heights.
  * @property {boolean} marks Whether it asks for each level's mark instead.
- */
-
-/**
- * A level as the rules list it.
- *
- * @typedef {object} LevelEntry
- * @property {number} number Its number in the order played, from 1.
- * @property {{ id: string, name: string }} data
- */
-
-/**
- * How the autopilot's play of a level went.
- *
- * @typedef {object} AutopilotReport
- * @property {boolean} cleared
- * @property {number} steps
- * @property {number} endgameSteps
- * @property {number} bounces
- * @property {number} livesLost
- * @property {number} bestStreak
- * @property {number} longestAway
- */
-
-/**
- * A play of a level as the report keeps it: the autopilot's report of it,
- * and the speed it was played at.
- *
- * @typedef {AutopilotReport & { speed: string }} Play
  */
 
 /**
@@ -168,130 +116,6 @@ const HANGING_SECONDS = 60;
  * @property {(height: number) => AutopilotLimits} limitsOf
  * @property {(entry: LevelEntry, speed: string, options: { seed: number, height: number }) => AutopilotReport} playLevel
  */
-
-/**
- * The game as the report plays it: the rules, on a field of the height
- * asked.
- *
- * @typedef {object} Game
- * @property {readonly LevelEntry[]} levels Every level, in the order played.
- * @property {readonly string[]} speeds The preset speeds, slowest first: all but Custom.
- * @property {number} stepSeconds The game time a step takes, in seconds.
- * @property {number} height How tall the field is played.
- * @property {boolean} tallerField Whether the field is taller than the
- *   least, whose endgames no spec holds to a limit, where `+` marks nothing.
- * @property {number} endgameLimit The most steps a play's endgame may take on that field.
- * @property {(entry: LevelEntry, speed: string, seed: number) => AutopilotReport} playLevel
- */
-
-/**
- * Returns the columns the report shows of a level's plays at one speed,
- * from its number alone or from many seeds.
- *
- * @param {number | undefined} seeds
- * @param {Game} game
- * @returns {ReportColumns<Play>}
- */
-function columnsOf(seeds, game) {
-  if (seeds === undefined) {
-    return {
-      headings: ["time", "last", "bounces", "lost", "streak", "away"],
-      widths: [5, 6, 8, 5, 7, 6],
-      cellsOf: ([play]) =>
-        play
-          ? [
-              timeOf(stepsOf(play), game.stepSeconds),
-              endgameOf(play.endgameSteps, game),
-              String(play.bounces),
-              String(play.livesLost),
-              String(play.bestStreak),
-              awayOf(play.longestAway, game),
-            ]
-          : [],
-    };
-  }
-  return {
-    headings: ["middle", "most", "last", "lost", "streak", "away"],
-    widths: [6, 5, 6, 5, 7, 6],
-    cellsOf: (plays) => {
-      const [middle, most] = middleAndMost(plays.map(stepsOf));
-      return [
-        middleOf(middle, plays[0]?.speed, game),
-        timeOf(most, game.stepSeconds),
-        endgameOf(Math.max(...plays.map((play) => play.endgameSteps)), game),
-        String(Math.max(...plays.map((play) => play.livesLost))),
-        String(middleStreakOf(plays)),
-        awayOf(Math.max(...plays.map((play) => play.longestAway)), game),
-      ];
-    },
-  };
-}
-
-/**
- * Returns the middle of some plays' longest streaks, the higher of the two
- * middles for an even number of them.
- *
- * @param {readonly AutopilotReport[]} plays
- * @returns {number}
- */
-function middleStreakOf(plays) {
-  // A level's plays at a speed are never none: --seeds plays one at least.
-  return middleAndMost(plays.map((play) => play.bestStreak))[0] ?? 0;
-}
-
-/**
- * Returns a level's middle time at a speed, marked `+` where, at the slowest
- * speed on the least field, it is past {@link LONG_LEVEL_SECONDS}.
- *
- * @param {number | undefined} steps
- * @param {string | undefined} speed
- * @param {Game} game
- * @returns {string}
- */
-function middleOf(steps, speed, game) {
-  const long =
-    !game.tallerField &&
-    speed === game.speeds[0] &&
-    steps !== undefined &&
-    Number.isFinite(steps) &&
-    Math.round(steps * game.stepSeconds) > LONG_LEVEL_SECONDS;
-  return timeOf(steps, game.stepSeconds) + (long ? "+" : "");
-}
-
-/**
- * Returns the steps a play went between two touches of the paddle as the
- * game time they take, marked `^` where it hangs.
- *
- * @param {number} steps
- * @param {Game} game
- * @returns {string}
- */
-function awayOf(steps, game) {
-  return timeOf(steps, game.stepSeconds) + (hangs(steps, game) ? "^" : "");
-}
-
-/**
- * Returns whether a play that went so many steps between two touches of
- * the paddle hangs: past {@link HANGING_SECONDS}, as printed.
- *
- * @param {number} steps
- * @param {Game} game
- * @returns {boolean}
- */
-function hangs(steps, game) {
-  return Math.round(steps * game.stepSeconds) > HANGING_SECONDS;
-}
-
-/**
- * Returns the steps a play took to clear its level, or infinity if it
- * didn't clear it.
- *
- * @param {AutopilotReport} play
- * @returns {number}
- */
-function stepsOf(play) {
-  return play.cleared ? play.steps : Number.POSITIVE_INFINITY;
-}
 
 /**
  * Returns what a command line asks the report for, or, for `--help` or one
@@ -392,129 +216,6 @@ function heightOf(height, rules) {
     );
   }
   return units;
-}
-
-/**
- * Returns an endgame's steps as the game time it takes, marked `!` when it
- * is longer than its field allows (`endgameLimit`).
- *
- * @param {number} steps
- * @param {Game} game
- * @returns {string}
- */
-function endgameOf(steps, game) {
-  return (
-    timeOf(steps, game.stepSeconds) + (steps > game.endgameLimit ? "!" : "")
-  );
-}
-
-/**
- * Prints the report of the game, a line at a time, a level's line as it is
- * played, and how many plays didn't clear their level, took longer over
- * their last bricks than the field allows or hung, and returns the code to exit
- * with: 1 where a play didn't clear its level, or, played from each level's
- * number on the least field, took too long over its last bricks, and 0
- * otherwise.
- *
- * @param {Game} game
- * @param {number | undefined} seeds
- * @param {(line: string) => void} print
- * @returns {number}
- */
-function report(game, seeds, print) {
-  const limit = game.tallerField
-    ? `a field ${String(game.height)} tall allows`
-    : "the specs allow";
-  return printReport(
-    {
-      entries: game.levels,
-      speeds: game.speeds,
-      seeds,
-      play: (entry, speed, seed) => ({
-        ...game.playLevel(entry, speed, seed),
-        speed,
-      }),
-      ...columnsOf(seeds, game),
-    },
-    (plays) => [
-      unclearedTally(plays, true),
-      {
-        count: plays.filter((play) => play.endgameSteps > game.endgameLimit)
-          .length,
-        says: `took longer than ${limit} over their level's last bricks (!)`,
-        fails: seeds === undefined && !game.tallerField,
-      },
-      {
-        count: plays.filter((play) => hangs(play.longestAway, game)).length,
-        says: "went past a minute between two touches of the paddle (^)",
-        fails: false,
-      },
-    ],
-    print,
-  );
-}
-
-/**
- * Prints each level's mark by {@link MARK_RULE}, a line at a time, beside
- * the middle of its best streaks, and how many plays didn't clear their
- * level, and returns the code to exit with: 1 where a play didn't, and 0
- * otherwise.
- *
- * @param {Game} game
- * @param {(line: string) => void} print
- * @returns {number}
- */
-function reportMarks(game, print) {
-  if (!game.speeds.includes(MARK_RULE.speed)) {
-    throw new Error(
-      `The rules have no speed "${MARK_RULE.speed}" to set marks at.`,
-    );
-  }
-  return printReport(
-    {
-      entries: game.levels,
-      speeds: [MARK_RULE.speed],
-      seeds: MARK_RULE.seeds,
-      play: game.playLevel,
-      headings: ["streak", "mark"],
-      widths: [7, 5],
-      cellsOf: (plays) => {
-        const streak = middleStreakOf(plays);
-        return [String(streak), String(markOf(streak))];
-      },
-    },
-    (plays) => [unclearedTally(plays, false)],
-    print,
-  );
-}
-
-/**
- * Returns a level's mark from the middle of its plays' best streaks, by
- * {@link MARK_RULE}: rounded down to a multiple of its step, and its step at
- * least.
- *
- * @param {number} streak
- * @returns {number}
- */
-function markOf(streak) {
-  const { step } = MARK_RULE;
-  return Math.max(step, Math.floor(streak / step) * step);
-}
-
-/**
- * Counts the plays that didn't clear their level, which fail the report.
- *
- * @param {readonly AutopilotReport[]} plays
- * @param {boolean} signed Whether the table signs such a play with `-`,
- *   which the count then names.
- * @returns {Tally}
- */
-function unclearedTally(plays, signed) {
-  return {
-    count: plays.filter((play) => !play.cleared).length,
-    says: `didn't clear their level${signed ? " (-)" : ""}`,
-    fails: true,
-  };
 }
 
 /**
