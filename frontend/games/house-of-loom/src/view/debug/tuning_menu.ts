@@ -5,23 +5,9 @@
 // on is pasted straight back in. Only the debug menu's chunk loads it.
 
 import { keysOf } from "@fz/core/records";
+import type { TuningSlider } from "@fz/core/tuning";
 import { FEEL, type FeelTuning } from "../moment/feel";
 import { SLIDER_NAMES } from "./slider_names";
-
-/**
- * Describes a slider of the debug menu: the number it tunes, its name and
- * its range.
- *
- * It is the shape of `@fz/game-ui/debug_menu`'s `TuningSlider`, which the
- * view can't import, as it takes no library of the shell.
- */
-export interface TuningSlider {
-  readonly id: keyof FeelTuning;
-  readonly name: string;
-  readonly least: number;
-  readonly most: number;
-  readonly step: number;
-}
 
 /** The feel's numbers that count whole things, or seed a scatter, whose sliders step a whole one at a time at the least. */
 const COUNTED: ReadonlySet<keyof FeelTuning> = new Set([
@@ -83,13 +69,13 @@ const LINES_FROM = "// src/view/moment/feel.ts, FEEL";
  * times the design's number, or all of a share; one below 0, a turn or a
  * place to one side, runs as far the other way.
  */
-export const TUNING_SLIDERS: readonly TuningSlider[] = keysOf(FEEL).map(
-  (id) => {
-    const step = stepOf(id);
-    const [least, most] = rangeOf(id, step);
-    return { id, name: SLIDER_NAMES[id], least, most, step };
-  },
-);
+export const TUNING_SLIDERS: readonly TuningSlider<keyof FeelTuning>[] = keysOf(
+  FEEL,
+).map((id) => {
+  const step = stepOf(id);
+  const [least, most] = rangeOf(id, step);
+  return { id, name: SLIDER_NAMES[id], least, most, step };
+});
 
 /** Returns a number of the feel as the debug menu writes it beside its slider: "120 ms" for a time, "0.07" for anything else. */
 export function formatTuning(id: keyof FeelTuning, value: number): string {

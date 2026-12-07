@@ -1,33 +1,14 @@
-import "@angular/compiler";
-import "@testing-library/jest-dom/vitest";
-import { TestBed, getTestBed } from "@angular/core/testing";
-import {
-  BrowserTestingModule,
-  platformBrowserTesting,
-} from "@angular/platform-browser/testing";
+// Imported first so `@angular/compiler` loads before any module below
+// triggers Angular's partial-compilation static initializers.
+import { setupAngularTests } from "@fz/ui/testing";
 import { installHeadlessPhaser } from "@fz/phaser/testing";
-import { installDialogPolyfill } from "@fz/ui/testing";
-import { configure } from "@testing-library/dom";
 import { pageTimeout } from "./testing/painted";
 import { specProviders } from "./testing/providers";
 
 // Before anything imports Phaser, so the scene's specs run it for real.
 installHeadlessPhaser();
 
-getTestBed().initTestEnvironment(
-  BrowserTestingModule,
-  platformBrowserTesting(),
-);
-
-// jsdom has no modal dialogs, which @fz/ui's are.
-installDialogPolyfill(window);
-
-// Testing Library's `findBy*` and `waitFor` give up after 1 s, which a busy
-// runner can take to fetch a chunk the page loads as it is first wanted,
-// to render and settle a page, or to pack a bug report with gzip. 3 s
-// leaves a test with one such wait room to fail inside its 5 s, with what
-// the page showed.
-configure({ asyncUtilTimeout: 3000 });
+setupAngularTests({ providers: specProviders });
 
 // jsdom can't encode a canvas as an image. A picture painted on one is a
 // file of its type that names the canvas's size, as "600x600", so a spec
@@ -42,7 +23,3 @@ HTMLCanvasElement.prototype.toBlob = function toBlob(
   const size = `${String(this.width)}x${String(this.height)}`;
   pageTimeout(callback, 0, new Blob([size], { type }));
 };
-
-beforeEach(() => {
-  TestBed.configureTestingModule({ providers: specProviders() });
-});

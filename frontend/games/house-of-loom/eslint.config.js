@@ -2,6 +2,7 @@ import {
   angular,
   phaser,
   phaserGameLayers,
+  pureTestingHelpers,
   scripts,
   templates,
   tests,
@@ -13,7 +14,7 @@ import { defineConfig } from "eslint/config";
 // Vite, which Node runs as it runs the rules. Each is named by the change
 // that writes it, since the list takes no glob and refuses a file that isn't
 // there, and vitest.config.ts holds each at the rules' floor. A file of
-// src/testing/ off this list is held only to the helpers' fence below.
+// src/testing/ off this list is held only to `pureTestingHelpers()` below.
 /** @type {readonly string[]} */
 export const HELD_AS_RULES = [
   "src/testing/solver.ts",
@@ -45,6 +46,9 @@ export default defineConfig(
   scripts({
     files: ["tools/**/*.mjs", "eslint.config.js", "stylelint.config.js"],
   }),
+  // Placed before phaserGameLayers() so the rules' fence overrides it on
+  // HELD_AS_RULES while non-held src/testing/ helpers take Angular by type alone.
+  pureTestingHelpers(),
   // Each layer imports only the layers below it, and the rules and the view
   // read only what they are handed. The view needs no `viewAllows`, its
   // fuzzball's eyes being the design's own. Nothing here is certified in one
@@ -53,28 +57,4 @@ export default defineConfig(
   phaserGameLayers({
     heldAsRules: { root: import.meta.dirname, files: HELD_AS_RULES },
   }),
-  // The specs' helpers take Angular by type alone, so they declare nothing
-  // Analog's plugin must compile: every project compiles them with Vite's
-  // oxc, alike, and coverage adds their runs up (`@fz/dev`'s
-  // `angularTests({ projects })`, in its `src/vitest.ts`). The helpers held
-  // as the rules are hold to the rules' fence instead.
-  {
-    files: ["src/testing/**/*.ts"],
-    ignores: ["**/*.spec.ts", ...HELD_AS_RULES],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: ["@angular/*"],
-              allowTypeImports: true,
-              message:
-                "The specs' helpers take Angular by type alone, since every project compiles them with oxc rather than Analog's plugin.",
-            },
-          ],
-        },
-      ],
-    },
-  },
 );

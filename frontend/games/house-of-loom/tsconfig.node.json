@@ -7,9 +7,8 @@
   "compilerOptions": {
     "noEmit": true,
     "allowImportingTsExtensions": true,
-    // eslint.config.js, which vitest.config.ts and a spec import, carries
-    // its types in JSDoc, as a script under tools/ does;
-    // tsconfig.scripts.json checks them.
+    // eslint.config.js, which vitest.config.ts imports, carries its types in
+    // JSDoc, as a script under tools/ does; tsconfig.scripts.json checks them.
     "allowJs": true,
     "types": ["node", "vite/client", "vitest/globals"]
   },

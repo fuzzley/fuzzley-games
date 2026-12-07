@@ -26,7 +26,6 @@ import { AppComponent } from "./app.component";
 import { provideHouseOfLoomBugReports } from "./bug_report/house_of_loom_bug_reports";
 import { provideHouseOfLoomHistory } from "./play/history";
 import { GameService } from "./play/game.service";
-import { SavedGameService } from "./play/saved_game.service";
 import { SettingsService } from "./play/settings.service";
 import { ViewKitService } from "./play/view_kit.service";
 
@@ -40,10 +39,9 @@ function pageProviders(): (Provider | EnvironmentProviders)[] {
     provideHouseOfLoomBugReports(),
     provideHouseOfLoomHistory(),
     ...provideChunksAtHand(),
-    // Liana's welcome waits as every page loads: answered as the game is
-    // taken up, before the page renders, it never loads.
+    // Liana's welcome waits as every page loads: answered before the page
+    // renders, it never loads.
     provideEnvironmentInitializer(() => {
-      inject(SavedGameService);
       inject(GameService).play(WELCOME_CLOSED);
     }),
   ];
