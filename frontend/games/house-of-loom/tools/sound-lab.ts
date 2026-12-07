@@ -1,5 +1,5 @@
 // Liana's House of Loom's sound lab, which its dev server alone serves, at
-// sound-lab/ (`@fz/dev/sound-lab`, in vite.config.ts): every sound of the
+// sound-lab/ (`gameConfig({ soundLab: true })` in vite.config.ts): every sound of the
 // sprite the scene plays and the game's listening reels.
 
 import { mountSoundLab } from "@fz/dev/sound-lab-page";
