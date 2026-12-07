@@ -9,6 +9,7 @@ export {
   tests,
   typescript,
 } from "./base.ts";
+export { exactMath } from "./exact_math.ts";
 export {
   type HeldAsRules,
   type PhaserGameLayers,

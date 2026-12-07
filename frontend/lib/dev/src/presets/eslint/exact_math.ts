@@ -1,3 +1,6 @@
+import { type Config, defineConfig } from "eslint/config";
+import type { Files } from "./base.ts";
+
 /**
  * `Math`'s functions whose every digit the standard fixes, so every engine
  * returns the same: the only ones exact arithmetic lets code call. A function
@@ -31,7 +34,7 @@ export interface RestrictedSyntax {
  * block already refuses, so they are reported once with their own reason.
  */
 export function inexactMathSyntax(
-  skipMathProperties: readonly string[],
+  skipMathProperties: readonly string[] = [],
 ): readonly RestrictedSyntax[] {
   const exact = `Code held to exact arithmetic uses only + - * / and the functions of Math whose every digit the standard fixes (${EXACT_MATH.join(", ")}), each called by its name, so a run plays the same on every engine.`;
   const mathLetBy = [...EXACT_MATH, ...skipMathProperties].join("|");
@@ -57,4 +60,24 @@ export function inexactMathSyntax(
       message: `**= leaves its last digit to the engine, as Math.pow() does. ${exact}`,
     },
   ];
+}
+
+/**
+ * Returns the rules that hold files to arithmetic every engine rounds alike:
+ * `+`, `-`, `*`, `/` and the functions of `Math` whose every digit the
+ * standard fixes ({@link EXACT_MATH}), each called by its name.
+ *
+ * A game using `phaserGameLayers()` passes `{ exact: true }` instead of adding
+ * this preset: ESLint takes `no-restricted-syntax` from the last block that
+ * sets it for a file, so any other block setting it on these files — including
+ * `phaserGameLayers()`, `gameRules()`, or a block of the workspace's own —
+ * replaces or is replaced by these rules.
+ */
+export function exactMath({ files }: Files): Config[] {
+  return defineConfig({
+    files: [...files],
+    rules: {
+      "no-restricted-syntax": ["error", ...inexactMathSyntax()],
+    },
+  });
 }

@@ -7,7 +7,7 @@ takes and what it does.
 
 ## Presets and build tooling
 
-- **ESLint presets and import fences:** `typescript()`, `angular()`, `templates()`, `tests()`, `phaser()`, `gameRules()`, `phaserGameLayers()` and `scripts()` from `@fz/dev/eslint`
+- **ESLint presets and import fences:** `typescript()`, `angular()`, `templates()`, `tests()`, `phaser()`, `exactMath()`, `gameRules()`, `phaserGameLayers()` and `scripts()` from `@fz/dev/eslint`
 - **Vitest presets and coverage floors:** `angularTests()`, `nodeTests()`, `angularSpecs()`, `nodeSpecs()`, `coverage()`, `workers()`, `rootSettings()` and `phaserFromCommonJs()` from `@fz/dev/vitest`
 - **Reporting tests that run near their time limit:** `SlowTests` from `@fz/dev/slow-tests`
 - **Vite game config and Angular plugins:** `gameConfig()`, `angularPlugins()`, `componentStylesheets()`, `watchLibraries()` and `PHASER_CHUNK` from `@fz/dev/vite`
