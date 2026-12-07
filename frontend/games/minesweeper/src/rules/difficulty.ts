@@ -9,28 +9,23 @@ export interface FieldSize {
   readonly mines: number;
 }
 
+/** The difficulties in the order the settings offer them. */
+export const DIFFICULTY_IDS = ["easy", "medium", "hard", "custom"] as const;
+
+/** A difficulty: one of the classic fields, or the player's own. */
+export type DifficultyId = (typeof DIFFICULTY_IDS)[number];
+
+/** A classic field's id, such as "medium". */
+export type PresetId = Exclude<DifficultyId, "custom">;
+
 /** The classic fields, by their id. */
 export const PRESETS = {
   easy: { name: "Easy", size: { rows: 9, cols: 9, mines: 10 } },
   medium: { name: "Medium", size: { rows: 16, cols: 16, mines: 40 } },
   hard: { name: "Hard", size: { rows: 16, cols: 30, mines: 99 } },
 } as const satisfies Readonly<
-  Record<string, { readonly name: string; readonly size: FieldSize }>
+  Record<PresetId, { readonly name: string; readonly size: FieldSize }>
 >;
-
-/** A classic field's id, such as "medium". */
-export type PresetId = keyof typeof PRESETS;
-
-/** A difficulty: one of the classic fields, or the player's own. */
-export type DifficultyId = PresetId | "custom";
-
-/** The difficulties in the order the settings offer them. */
-export const DIFFICULTY_IDS: readonly DifficultyId[] = [
-  "easy",
-  "medium",
-  "hard",
-  "custom",
-];
 
 /** The fewest and most rows or columns a custom field can have. */
 export const CUSTOM_SIDE = { min: 5, max: 30 } as const;

@@ -16,7 +16,7 @@
             type="number"
             inputmode="numeric"
             aria-describedby="custom-hint custom-error"
-            [attr.aria-invalid]="customProblem()?.field === 'rows' || null"
+            [attr.aria-invalid]="customInvalid().rows"
             [formField]="customForm.rows"
           />
         </label>
@@ -26,7 +26,7 @@
             type="number"
             inputmode="numeric"
             aria-describedby="custom-hint custom-error"
-            [attr.aria-invalid]="customProblem()?.field === 'cols' || null"
+            [attr.aria-invalid]="customInvalid().cols"
             [formField]="customForm.cols"
           />
         </label>
@@ -36,14 +36,14 @@
             type="number"
             inputmode="numeric"
             aria-describedby="custom-hint custom-error"
-            [attr.aria-invalid]="customProblem()?.field === 'mines' || null"
+            [attr.aria-invalid]="customInvalid().mines"
             [formField]="customForm.mines"
           />
         </label>
         <p class="hint" id="custom-hint">{{ customHint() }}</p>
         <!-- In the page from the start, so the problem is announced. -->
         <p class="error" id="custom-error" role="alert">
-          {{ customProblem()?.message }}
+          {{ customError() }}
         </p>
         <button type="submit" class="fz-button fz-button-secondary start">
           New custom game

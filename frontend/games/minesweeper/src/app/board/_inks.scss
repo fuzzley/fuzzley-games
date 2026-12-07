@@ -1,8 +1,15 @@
-// The numbers' inks: the classic colors (1 blue, 2 green, 3 red and on), in a
-// light set and a dark one, which `light-dark()` picks between by the
-// palette's color-scheme. The one place the game writes colors of its own.
-// Each clears 4.5:1 on a revealed square, `--fz-wash-1` over `--fz-panel`, in
-// every palette, which the contrast spec checks.
+// The numbers' inks and raised-tile edges: the classic colors (1 blue, 2
+// green, 3 red and on), in a light set and a dark one, which `light-dark()`
+// picks between by the palette's color-scheme, plus white/black edge
+// highlights. The one place the game writes colors of its own. Each ink clears
+// 4.5:1 on a revealed square, `--fz-wash-1` over `--fz-panel`, in every
+// palette, which the contrast spec checks.
+
+// A hidden square's raised edges. White lightens and black darkens alike in
+// every palette, as the shadows do.
+$raised:
+  inset 0 2px 0 color-mix(in srgb, #fff 24%, transparent),
+  inset 0 -2px 0 color-mix(in srgb, #000 22%, transparent);
 
 /// Declares `--ink-1` to `--ink-8`, a number's ink each.
 @mixin inks {

@@ -6,7 +6,8 @@ export default {
   extends: ["@fz/style/stylelint"],
   overrides: [
     {
-      // The numbers' inks, the one place the game writes its own colors.
+      // The numbers' inks and raised-tile highlights, the one place the game
+      // writes its own colors.
       files: ["src/app/board/_inks.scss"],
       rules: {
         "color-no-hex": null,

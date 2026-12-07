@@ -174,8 +174,25 @@ export class SettingsComponent {
    * Why the custom field typed can't be dealt, once the player has left an
    * input or tried to start it.
    */
-  protected readonly customProblem = computed(() =>
+  private readonly customProblem = computed(() =>
     this.customForm().touched() ? sizeProblem(this.typed()) : null,
+  );
+
+  /** Which custom input is invalid, `"true"` for `aria-invalid` or `null` to omit it. */
+  protected readonly customInvalid = computed<
+    Readonly<Record<keyof FieldSize, "true" | null>>
+  >(() => {
+    const field = this.customProblem()?.field;
+    return {
+      rows: field === "rows" ? "true" : null,
+      cols: field === "cols" ? "true" : null,
+      mines: field === "mines" ? "true" : null,
+    };
+  });
+
+  /** The validation message under Custom's inputs, or empty when valid. */
+  protected readonly customError = computed(
+    () => this.customProblem()?.message ?? "",
   );
 
   /** What the custom inputs accept, for the hint under them. */

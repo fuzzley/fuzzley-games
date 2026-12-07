@@ -1,14 +1,6 @@
 @use "../styles" as *;
 @use "inks";
 
-// A hidden square's raised edges. White lightens and black darkens alike in
-// every palette, as the shadows do.
-// stylelint-disable color-named
-$raised:
-  inset 0 2px 0 color-mix(in srgb, white 24%, transparent),
-  inset 0 -2px 0 color-mix(in srgb, black 22%, transparent);
-// stylelint-enable color-named
-
 :host {
   display: block;
   margin: auto;
@@ -83,7 +75,7 @@ $raised:
 // it, in the accent's ink, clears 4.5:1.
 .cell[data-show="hidden"],
 .cell[data-show="flagged"] {
-  box-shadow: $raised;
+  box-shadow: inks.$raised;
   background: var(--fz-accent);
   color: var(--fz-on-accent);
 }
@@ -176,7 +168,7 @@ $raised:
 
 @keyframes uncover {
   from {
-    box-shadow: $raised;
+    box-shadow: inks.$raised;
     background: var(--fz-accent);
     color: var(--fz-on-accent);
   }

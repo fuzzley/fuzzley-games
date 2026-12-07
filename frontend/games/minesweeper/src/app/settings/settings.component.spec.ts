@@ -184,24 +184,37 @@ describe("SettingsComponent", () => {
     expect(settings().difficulty).toBe("medium");
   });
 
-  it("marks the input a custom field can't be dealt for", async () => {
-    const { user } = await renderSettings();
-    await user.click(screen.getByRole("radio", { name: /^Custom/ }));
-    await fill(user, "Columns", "40");
+  it.each([
+    ["Rows", "4", ["true", null, null]],
+    ["Columns", "40", [null, "true", null]],
+    ["Mines", "500", [null, null, "true"]],
+  ] as const)(
+    "marks %s invalid when it prevents dealing the custom field",
+    async (badField, value, expected) => {
+      const { user } = await renderSettings();
+      await user.click(screen.getByRole("radio", { name: /^Custom/ }));
+      await fill(user, badField, value);
 
-    await user.click(screen.getByRole("button", { name: "New custom game" }));
+      await user.click(screen.getByRole("button", { name: "New custom game" }));
 
-    expect(screen.getByRole("spinbutton", { name: "Columns" })).toBeInvalid();
-    expect(screen.getByRole("spinbutton", { name: "Rows" })).toBeValid();
-  });
+      expect(
+        ["Rows", "Columns", "Mines"].map((name) =>
+          screen.getByRole("spinbutton", { name }).getAttribute("aria-invalid"),
+        ),
+      ).toEqual(expected);
+    },
+  );
 
-  it("says nothing while the player is still typing", async () => {
+  it("says nothing and marks nothing invalid while the player is still typing", async () => {
     const { user } = await renderSettings();
     await user.click(screen.getByRole("radio", { name: /^Custom/ }));
 
     await fill(user, "Mines", "500");
 
     expect(screen.getByRole("alert")).toHaveTextContent("");
+    expect(
+      screen.getByRole("spinbutton", { name: "Mines" }),
+    ).not.toHaveAttribute("aria-invalid");
   });
 
   it("says why once the player leaves the input", async () => {
@@ -225,6 +238,10 @@ describe("SettingsComponent", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Rows must be a whole number from 5 to 30.",
+    );
+    expect(screen.getByRole("spinbutton", { name: "Rows" })).toHaveAttribute(
+      "aria-invalid",
+      "true",
     );
   });
 
