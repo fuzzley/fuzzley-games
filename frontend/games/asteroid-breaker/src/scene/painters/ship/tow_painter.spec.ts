@@ -32,6 +32,8 @@ import {
   eyesFrame,
   eyesShift,
 } from "../../../view/art/ship/pilot_art";
+import { SPRING } from "../../../view/effects/flourishes/rescue";
+import { RESCUE_MS } from "../../../view/effects/flourishes/timing";
 import { towLineWidth } from "../../../view/field/tow_line";
 import type { Copies } from "../copies";
 import type { Bubbled } from "./tow_painter";
@@ -433,5 +435,62 @@ describe("the crew knocked loose", () => {
       false,
       false,
     ]);
+  });
+});
+
+describe("the line springing", () => {
+  it.each([
+    ["joins it", "joined"],
+    ["is caught again into it", "recaught"],
+  ] as const)(
+    "springs the line in tow as one %s, bowing it aside",
+    async (_, kind) => {
+      const { shell, run, scene } = await startBoard(withShip);
+      const ship = shipOf(shell.field);
+      shell.field.events.addPilot(kind, ship.x, ship.y, 3, shell.field.crew);
+
+      run.advance(48, 16);
+
+      const lines = linesOf(scene.kit.tow.line);
+      const atX = onCanvas(metricsOf(shell), ship.x, ship.y).x;
+      const aside = lines.map(({ toX }) => Math.abs(toX - atX));
+      expect({
+        steps: lines.length,
+        bows: Math.max(...aside) > 0.01,
+        within: Math.max(...aside) <= SPRING.reach * metricsOf(shell).unit,
+      }).toEqual({ steps: 2 * SPRING.steps, bows: true, within: true });
+    },
+  );
+
+  it("draws the line in tow straight again within its time", async () => {
+    const { shell, run, scene } = await startBoard(withShip);
+    const ship = shipOf(shell.field);
+    shell.field.events.addPilot("joined", ship.x, ship.y, 3, shell.field.crew);
+
+    run.advance(RESCUE_MS + 32, 16);
+
+    expect(linesOf(scene.kit.tow.line)).toHaveLength(2);
+  });
+
+  it("springs nothing as a stray caught goes straight home", async () => {
+    const { shell, run, scene } = await startBoard(withShip);
+    const ship = shipOf(shell.field);
+    shell.field.events.addPilot("home", ship.x, ship.y, 3, shell.field.crew);
+
+    run.advance(48, 16);
+
+    expect(linesOf(scene.kit.tow.line)).toHaveLength(2);
+  });
+
+  it("stops the line springing as a new field starts", async () => {
+    const { shell, run, scene } = await startBoard(withShip);
+    const ship = shipOf(shell.field);
+    shell.field.events.addPilot("joined", ship.x, ship.y, 3, shell.field.crew);
+    run.advance(16);
+    withShip(shell);
+
+    run.advance(32, 16);
+
+    expect(linesOf(scene.kit.tow.line)).toHaveLength(2);
   });
 });
