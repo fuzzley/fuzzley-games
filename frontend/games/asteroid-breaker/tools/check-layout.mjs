@@ -38,16 +38,16 @@ import {
   SMALLEST,
   checkLayout,
   checkPhaserLayout,
+  clickResumeButton,
   readRect,
   runLayoutScript,
   shapesAt,
   whenAllSettle,
 } from "@fz/dev/layout";
 import {
-  CLEARING_RUN,
   SAVED_GAME_KEY,
   loadScreenshotApi,
-  storedRun,
+  storedClearingRun,
 } from "./stored_run.mjs";
 
 /** @import { DevToolsConnection } from "@fz/dev/chrome" */
@@ -135,7 +135,8 @@ const CLEARED_TIMEOUT_MS = 60_000;
  * Keeps a run where the game keeps one and the settings the check plays
  * with, and goes on with the run, by its Paused card's Resume, once the
  * page has taken it up and drawn its field, in the page before its own
- * scripts. It is sent as its source, so it uses nothing from this module.
+ * scripts. It is sent as its source with `clickResumeButton()`, so it uses
+ * nothing else from this module.
  *
  * @param {string} runKey Where the game keeps the run.
  * @param {string} run The run as storage keeps it.
@@ -151,12 +152,7 @@ function keepRunAndGoOn(runKey, run, settingsKey, settings, drawn) {
       .querySelector("app-board")
       ?.getAttribute("data-outcome");
     if (outcome === "cleared") return;
-    const resume = [
-      ...document.querySelectorAll("app-board .card button"),
-    ].find((button) => button.textContent?.trim() === "Resume");
-    if (document.querySelector(drawn) && resume instanceof HTMLElement) {
-      resume.click();
-    }
+    if (document.querySelector(drawn)) clickResumeButton();
     requestAnimationFrame(goOn);
   };
   requestAnimationFrame(goOn);
@@ -165,7 +161,7 @@ function keepRunAndGoOn(runKey, run, settingsKey, settings, drawn) {
 /**
  * Returns what runs in the page before its own scripts:
  * {@link keepRunAndGoOn}, handed where the game keeps a run,
- * {@link CLEARING_RUN} as storage keeps it, the settings the check plays
+ * `CLEARING_RUN` as storage keeps it, the settings the check plays
  * with, and what the page matches once it has drawn the field.
  *
  * @param {ScreenshotApi} api
@@ -176,11 +172,12 @@ function clearing(api) {
     run: keepRunAndGoOn,
     args: [
       SAVED_GAME_KEY,
-      storedRun(api, api.clearingRun(CLEARING_RUN)),
+      storedClearingRun(api),
       SETTINGS.key,
       SETTINGS.stored,
       PHASER_CANVAS_READY,
     ],
+    helpers: [clickResumeButton],
   };
 }
 
@@ -317,9 +314,11 @@ async function checkBoth(devtools, url) {
   ];
 }
 
-process.exitCode = await runLayoutScript({
-  game: "Asteroid Breaker",
-  root: join(import.meta.dirname, ".."),
-  check: checkBoth,
-  holds: `at each shape and turn, the deck shown: ${PHASER_CHECKED_AT}; and the Cleared card at each shape`,
-});
+if (import.meta.main) {
+  process.exitCode = await runLayoutScript({
+    game: "Asteroid Breaker",
+    root: join(import.meta.dirname, ".."),
+    check: checkBoth,
+    holds: `at each shape and turn, the deck shown: ${PHASER_CHECKED_AT}; and the Cleared card at each shape`,
+  });
+}

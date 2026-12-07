@@ -139,8 +139,9 @@ Run these from `frontend/games/asteroid-breaker/`.
   `reload()`,** a new TestBed, as a page loaded again would.
 - **The scripts take up runs the rules keep,** so they store a run in
   whatever shape the rules save. `keptRun()` and `clearingRun()`
-  (`src/testing/kept_run.ts`) reach them through `SCREENSHOT_API`, and
-  `tools/stored_run.mjs` stores each under the rules' `SAVED_GAME_VERSION`.
+  (`src/testing/kept_run.ts`) reach them through `SCREENSHOT_API`, loaded
+  by `tools/stored_run.mjs`, which stores `CLEARING_RUN` via `@fz/dev/script`
+  while `tools/capture-screenshots.mjs` stores `keptRun()` with `storedRun()`.
   `keptRun()` is the screenshots' (`tools/capture-screenshots.mjs`), played
   by the autopilot until its wave's first stray is near. `clearingRun()`
   is the layout check's (`CLEARING_RUN`, the last written wave), and clears

@@ -49,8 +49,8 @@ import {
 } from "@fz/dev/report";
 import {
   CONSOLE,
-  importThroughVite,
   isStop,
+  loadGameExport,
   misread,
   readArgs,
   stopWith,
@@ -244,12 +244,10 @@ function quoted(word) {
  *
  * @returns {Promise<ReportApi>}
  */
-export async function loadReportApi() {
-  const module = await importThroughVite(
-    join(ROOT, "src/testing/report_api.ts"),
-    ROOT,
+export function loadReportApi() {
+  return /** @type {Promise<ReportApi>} */ (
+    loadGameExport(ROOT, "src/testing/report_api.ts", "REPORT_API")
   );
-  return /** @type {ReportApi} */ (module["REPORT_API"]);
 }
 
 /**

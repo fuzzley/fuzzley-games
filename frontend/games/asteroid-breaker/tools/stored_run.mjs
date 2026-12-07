@@ -1,13 +1,12 @@
 /**
- * The runs the scripts hand a page to take up, kept by the rules through
- * `src/testing/screenshot_api.ts` and stored as the game stores one: the
- * one `capture-screenshots.mjs` shows, and the one `check-layout.mjs`
- * checks the Cleared card over.
+ * What the scripts share for taking up runs kept by the rules through
+ * `src/testing/screenshot_api.ts`: the storage key, the Vite loader, and the
+ * clearing run `check-layout.mjs` checks the Cleared card over.
  */
 import { join } from "node:path";
-import { importThroughVite } from "@fz/dev/script";
+import { loadGameExport, versionedJson } from "@fz/dev/script";
 
-/** @import { KeptGame, RunBegun, ScreenshotApi } from "../src/testing/script_api.ts" */
+/** @import { RunBegun, ScreenshotApi } from "../src/testing/script_api.ts" */
 
 const ROOT = join(import.meta.dirname, "..");
 
@@ -38,22 +37,19 @@ export const CLEARING_RUN = {
  *
  * @returns {Promise<ScreenshotApi>}
  */
-export async function loadScreenshotApi() {
-  const module = await importThroughVite(
-    join(ROOT, "src/testing/screenshot_api.ts"),
-    ROOT,
+export function loadScreenshotApi() {
+  return /** @type {Promise<ScreenshotApi>} */ (
+    loadGameExport(ROOT, "src/testing/screenshot_api.ts", "SCREENSHOT_API")
   );
-  return /** @type {ScreenshotApi} */ (module["SCREENSHOT_API"]);
 }
 
 /**
- * Returns a run kept by the rules as a page's storage holds it, stamped
- * with the version the shell keeps it under.
+ * Returns {@link CLEARING_RUN} kept by the rules as a page's storage holds
+ * it, stamped with the version the shell keeps it under.
  *
  * @param {ScreenshotApi} api
- * @param {KeptGame} saved
  * @returns {string}
  */
-export function storedRun(api, saved) {
-  return JSON.stringify({ version: api.savedGameVersion, ...saved });
+export function storedClearingRun(api) {
+  return versionedJson(api.savedGameVersion, api.clearingRun(CLEARING_RUN));
 }

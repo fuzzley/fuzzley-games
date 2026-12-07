@@ -12,7 +12,11 @@ import { waveToPlay } from "../src/rules/waves/endless";
 import { WAVES, waveEntryOf } from "../src/rules/waves/waves";
 import { SCREENSHOT_API } from "../src/testing/screenshot_api";
 import type { ScreenshotApi } from "../src/testing/script_api";
-import { CLEARING_RUN, loadScreenshotApi, storedRun } from "./stored_run.mjs";
+import {
+  CLEARING_RUN,
+  loadScreenshotApi,
+  storedClearingRun,
+} from "./stored_run.mjs";
 
 /** How long a volatile rock's fuse burns, in steps, as its blast says. */
 const FUSE_STEPS = stepsIn(ROCK_KINDS.volatile.traits[0].delayMs);
@@ -51,30 +55,19 @@ describe("loadScreenshotApi", () => {
   });
 });
 
-describe("storedRun", () => {
-  it("stores the run kept, stamped with the version the shell takes it up under", () => {
-    const stored = storedRun(SCREENSHOT_API, { score: 120 });
-
-    expect(JSON.parse(stored)).toEqual({
-      version: SAVED_GAME_VERSION,
-      score: 120,
-    });
-  });
-});
-
 describe("CLEARING_RUN", () => {
-  it("is kept on the last written wave, the trophy's, paused with its field", () => {
-    const stored = storedRun(
-      SCREENSHOT_API,
-      SCREENSHOT_API.clearingRun(CLEARING_RUN),
-    );
+  it("is kept on the last written wave, the trophy's, stamped and paused with its field", () => {
+    const stored = storedClearingRun(SCREENSHOT_API);
 
-    const takenUp = restoreGame(JSON.parse(stored), WAVES, 2);
+    const parsed = JSON.parse(stored) as Record<string, unknown>;
+    const takenUp = restoreGame(parsed, WAVES, 2);
     expect({
+      version: parsed["version"],
       wave: takenUp?.run.wave,
       outcome: takenUp?.run.outcome,
       field: takenUp?.field?.torus,
     }).toEqual({
+      version: SAVED_GAME_VERSION,
       wave: WAVES.length,
       outcome: "paused",
       field: CLEARING_RUN.torus,
@@ -82,9 +75,7 @@ describe("CLEARING_RUN", () => {
   });
 
   it("clears its wave as the page goes on with it, the ship spared, as its fuse burns down", () => {
-    const field = takenUpField(
-      storedRun(SCREENSHOT_API, SCREENSHOT_API.clearingRun(CLEARING_RUN)),
-    );
+    const field = takenUpField(storedClearingRun(SCREENSHOT_API));
 
     for (let step = 0; step < FUSE_STEPS; step++) stepField(field);
 

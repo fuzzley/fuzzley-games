@@ -21,6 +21,8 @@ import { withPage } from "@fz/dev/chrome";
 import {
   PHASER_CANVAS_READY,
   SCREENSHOT_VIEWPORT,
+  clickResumeButton,
+  dispatchPhaserKey,
   keepShot,
   runScreenshotScript,
   setUpPage,
@@ -29,8 +31,8 @@ import {
   takenUpBoard,
   thumbRegionAround,
 } from "@fz/dev/screenshots";
-import { CONSOLE } from "@fz/dev/script";
-import { SAVED_GAME_KEY, loadScreenshotApi, storedRun } from "./stored_run.mjs";
+import { CONSOLE, storedRun } from "@fz/dev/script";
+import { SAVED_GAME_KEY, loadScreenshotApi } from "./stored_run.mjs";
 
 /** @import { DevToolsConnection, Page } from "@fz/dev/chrome" */
 /** @import { Missed, ScreenshotScript, ScreenshotScriptIo, Shot } from "@fz/dev/screenshots" */
@@ -145,7 +147,8 @@ function readShape() {
  * Goes on with the run taken up, by the card's Resume, holds Space down on
  * the board, so the ship's first move ends its wait and it fires, waits for
  * the stray to drift in and a while more, and returns what the board says
- * then. It runs in the page, so it uses nothing from this module.
+ * then. It runs in the page, sent with `clickResumeButton()` and
+ * `dispatchPhaserKey()`, so it uses nothing else from this module.
  *
  * Its waits are counted in the field's time, each frame of the page as its
  * time on the clock up to `mostFrameMs`, so a page drawing slowly, as one
@@ -156,18 +159,11 @@ function readShape() {
  * @returns {Promise<GoneOn>}
  */
 async function goOn({ strayWords, waitMs, afterMs, mostFrameMs, clockMs }) {
-  const resume = [...document.querySelectorAll("app-board .card button")].find(
-    (button) => button.textContent?.trim() === "Resume",
-  );
-  if (resume instanceof HTMLButtonElement) resume.click();
-  // Phaser reads a key's code from `keyCode`, which a made event leaves 0.
-  const space = new KeyboardEvent("keydown", {
-    key: " ",
+  clickResumeButton();
+  dispatchPhaserKey(document.querySelector("app-board"), "keydown", {
     code: "Space",
-    bubbles: true,
+    keyCode: 32,
   });
-  Object.defineProperty(space, "keyCode", { get: () => 32 });
-  document.querySelector("app-board")?.dispatchEvent(space);
   let fieldMs = 0;
   let counting = true;
   let last = performance.now();
@@ -240,13 +236,17 @@ async function capture(page, url, run) {
   await page.navigate(url);
   const field = await takenUpBoard(page, FIELD, run.score);
   if ("problem" in field) return field;
-  const goneOn = await page.evaluate(goOn, {
-    strayWords: STRAY_WORDS,
-    waitMs: STRAY_WAIT_MS,
-    afterMs: run.afterStrayMs,
-    mostFrameMs: MOST_FRAME_MS,
-    clockMs: WAIT_CLOCK_MS,
-  });
+  const goneOn = await page.evaluateWith(
+    [clickResumeButton, dispatchPhaserKey],
+    goOn,
+    {
+      strayWords: STRAY_WORDS,
+      waitMs: STRAY_WAIT_MS,
+      afterMs: run.afterStrayMs,
+      mostFrameMs: MOST_FRAME_MS,
+      clockMs: WAIT_CLOCK_MS,
+    },
+  );
   if (!goneOn.waited) {
     return { problem: "the page drew too slowly to wait for the stray" };
   }
@@ -294,9 +294,9 @@ async function shapeAndCapture(devtools, url, load) {
  * @returns {ShownRun}
  */
 export function shownRun(api, torus) {
-  const saved = api.keptRun({ ...RUN, torus });
+  const { saved, stored } = storedRun(api, { ...RUN, torus });
   return {
-    stored: storedRun(api, saved),
+    stored,
     score: api.formatPoints(saved.score),
     // The ship's guard, which blinks it, began as it first moved, the run's
     // lead on the stray before the stray came.
