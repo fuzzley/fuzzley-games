@@ -107,8 +107,8 @@ without knowing of it, changes its line in the same change, as
   points, which a mark that follows it is cut from, `topCap()`,
   `showsDetail()`, and the marks over a slab, their inks handed in:
   `bombMark()`, `sproutMark()`, `sheen()`, `portalMark()`, `bumperMark()`,
-  `scallopedCap()`, `rivets()`, `cagedFriend()`, `cageBars()` and
-  `plateTeeth()`.
+  `scallopedCap()`, `mossCap()`, `rivets()`, `cagedFriend()`, `cageBars()`,
+  `plateTeeth()` and `plateCommands()`.
 - **`color` reads a palette's roles as the numbers Phaser takes**
   (`colorNumber()`, and `cssHex()` back), mixes them (`mixColors()`), and
   holds the inks the games share, for light palettes and for dark: the tiles'

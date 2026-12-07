@@ -1,3 +1,4 @@
+import { mixColors } from "../color";
 import {
   type Area,
   type DrawCommand,
@@ -12,7 +13,7 @@ import {
   within,
 } from "../shapes";
 import { type SlabShares, slabBody, topCap } from "./slab";
-import { requireSquare, widthIn } from "./square_mark";
+import { BLACK, requireSquare, widthIn } from "./square_mark";
 
 /** Says how a cap's foot is scalloped, in device pixels: how many scallops, each how round, and how far under each its shadow lies. */
 export interface Scallops {
@@ -123,5 +124,57 @@ export function sproutMark(
         { color },
       ),
     ),
+  ];
+}
+
+/** Says what a moss cap is drawn in: the cap, the green ink darkened for its scallop shadows, and the sprout cut out of it. */
+export interface MossCapInks {
+  readonly cap: number;
+  readonly green: number;
+  readonly sprout: number;
+}
+
+/**
+ * A square brick's moss cap proportions, as shares of its cell: how far down
+ * its scallops' middles lie, how many scallops span the body, each scallop's
+ * radius, how far under each its shadow drops, and how much black the shadow
+ * mixes over the green ink.
+ */
+const MOSS_CAP = {
+  foot: 0.27,
+  scallops: 6,
+  radius: 0.092,
+  drop: 0.034,
+  shadowDark: 0.38,
+} as const;
+
+/**
+ * Returns a brick's moss cap drawn in a square cell: a {@link scallopedCap}
+ * over the slab's top with six scallops and darkened-green shadows, followed
+ * by a {@link sproutMark} cut out in its sprout ink.
+ *
+ * @throws {RangeError} for an area that isn't square.
+ */
+export function mossCap(
+  cell: Area,
+  shares: SlabShares,
+  inks: MossCapInks,
+  pixelRatio: number,
+): readonly DrawCommand[] {
+  requireSquare(cell);
+  const shadow = mixColors(BLACK, inks.green, MOSS_CAP.shadowDark);
+  return [
+    ...scallopedCap(
+      cell,
+      shares,
+      cell.y + MOSS_CAP.foot * cell.height,
+      {
+        count: MOSS_CAP.scallops,
+        radius: MOSS_CAP.radius * cell.width,
+        drop: MOSS_CAP.drop * cell.height,
+      },
+      { cap: inks.cap, shadow },
+    ),
+    ...sproutMark(cell, inks.sprout, pixelRatio),
   ];
 }

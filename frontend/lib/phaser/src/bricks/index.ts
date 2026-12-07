@@ -8,8 +8,22 @@ export {
   cageBars,
   cagedFriend,
 } from "./cage";
-export { type CapInks, type Scallops, scallopedCap, sproutMark } from "./moss";
-export { type PlateTeeth, plateTeeth } from "./plate";
+export {
+  type CapInks,
+  type MossCapInks,
+  type Scallops,
+  mossCap,
+  scallopedCap,
+  sproutMark,
+} from "./moss";
+export {
+  type PlateGeometry,
+  type PlateInks,
+  type PlateRivets,
+  type PlateTeeth,
+  plateCommands,
+  plateTeeth,
+} from "./plate";
 export { type PortalBadge, type PortalInks, portalMark } from "./portal";
 export {
   BRICK_SLAB,

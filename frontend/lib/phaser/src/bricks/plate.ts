@@ -1,4 +1,15 @@
-import type { Point } from "../shapes";
+import {
+  type Area,
+  type DrawCommand,
+  type Point,
+  circle,
+  cutAt,
+  polygon,
+  roundRect,
+  turnedAreaIn,
+  turnedIn,
+} from "../shapes";
+import { type SlabShares, bodyOutline } from "./slab";
 
 /**
  * Says where a row of a plate's teeth stands, in device pixels: from how
@@ -13,6 +24,39 @@ export interface PlateTeeth {
   readonly gap: number;
   readonly foot: number;
   readonly tip: number;
+}
+
+/** Says what a plate over a brick's face is drawn in: its gap, its bar and teeth, and its rivets. */
+export interface PlateInks {
+  readonly gap: number;
+  readonly bar: number;
+  readonly rivet: number;
+}
+
+/** Describes the unturned rivets on a plate's bottom face: their centers and shared radius, in device pixels. */
+export interface PlateRivets {
+  readonly centers: readonly Point[];
+  readonly radius: number;
+}
+
+/**
+ * Describes a plate's geometry in device pixels on a square cell's bottom
+ * (floorward) face, before it is turned to another face and clipped to a
+ * reach.
+ */
+export interface PlateGeometry {
+  /** The slab whose body outline is cut to form the plate's gap. */
+  readonly slab: SlabShares;
+  /** How far down the cell the plate's gap starts (its inner edge) on the bottom face. */
+  readonly inner: number;
+  /** The plate's steel bar on the bottom face, before turning. */
+  readonly bar: Area;
+  /** The corner radius of the plate's bar, in device pixels. */
+  readonly corner: number;
+  /** The teeth pointing out of the bar on the bottom face, before turning. */
+  readonly teeth: PlateTeeth;
+  /** The rivets on the bottom face; omit at small scales where detail is hidden. */
+  readonly rivets?: PlateRivets;
 }
 
 /**
@@ -41,4 +85,53 @@ export function plateTeeth(teeth: PlateTeeth): readonly (readonly Point[])[] {
       { x: right, y: teeth.foot },
     ];
   });
+}
+
+/**
+ * Returns a steel plate drawn over one face of a brick in a square cell:
+ * its gap cut from the slab's body outline, its rounded bar extended under a
+ * later plate's gap by its corner radius so that gap cuts it square, its
+ * teeth clipped to `reach`, and its rivets at or above `reach` when provided.
+ *
+ * @param turns Whole quarter turns clockwise from the cell's bottom face.
+ * @param reach Furthest y coordinate down the cell the turned plate may reach.
+ * @throws {RangeError} for a non-square cell, a non-integer turn count, or an
+ *   invalid tooth count.
+ */
+export function plateCommands(
+  cell: Area,
+  geometry: PlateGeometry,
+  turns: number,
+  reach: number,
+  inks: PlateInks,
+): readonly DrawCommand[] {
+  const point = (shape: Point): Point => turnedIn(cell, shape, turns);
+  const gapPoints = cutAt(
+    bodyOutline(cell, geometry.slab),
+    geometry.inner,
+    "below",
+  ).map(point);
+  const bar = turnedAreaIn(cell, geometry.bar, turns);
+  const { rivets } = geometry;
+  return [
+    ...(gapPoints.length >= 3 ? [polygon(gapPoints, { color: inks.gap })] : []),
+    roundRect(
+      {
+        ...bar,
+        height: Math.min(bar.y + bar.height, reach + geometry.corner) - bar.y,
+      },
+      geometry.corner,
+      { color: inks.bar },
+    ),
+    ...plateTeeth(geometry.teeth)
+      .map((tooth) => cutAt(tooth.map(point), reach, "above"))
+      .filter((tooth) => tooth.length >= 3)
+      .map((tooth) => polygon(tooth, { color: inks.bar })),
+    ...(rivets
+      ? rivets.centers
+          .map(point)
+          .filter(({ y }) => y <= reach)
+          .map((middle) => circle(middle, rivets.radius, { color: inks.rivet }))
+      : []),
+  ];
 }

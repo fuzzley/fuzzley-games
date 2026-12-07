@@ -1,3 +1,4 @@
+import { mixColors } from "../color";
 import {
   type Area,
   ORIGIN,
@@ -8,8 +9,8 @@ import {
   stroke,
   turned,
 } from "../shapes";
-import { billionths } from "../testing/pure";
-import { scallopedCap, sproutMark } from "./moss";
+import { commandInBillionths } from "../testing/pure";
+import { mossCap, scallopedCap, sproutMark } from "./moss";
 import {
   BRICK_SLAB,
   type SlabShares,
@@ -22,15 +23,6 @@ const SQUARE: Area = { x: 0, y: 0, width: 62, height: 62 };
 const WIDE: Area = { x: 0, y: 0, width: 124, height: 62 };
 const CUT_SLAB: SlabShares = { ...TILE_SLAB, corner: 0, cut: 0.11 };
 const RATIO = 2;
-
-/** Returns a value with every number rounded to a billionth via `billionths()`. */
-function deepBillionths<T>(value: T): T {
-  return JSON.parse(
-    JSON.stringify(value, (_, n: unknown) =>
-      typeof n === "number" ? billionths(n) : n,
-    ),
-  ) as T;
-}
 
 describe("sproutMark", () => {
   const sprout = sproutMark(SQUARE, 7, RATIO);
@@ -60,8 +52,8 @@ describe("sproutMark", () => {
         { color: 7 },
       );
 
-    expect(deepBillionths(sprout.slice(3))).toEqual(
-      deepBillionths([leaf(0.405, 32), leaf(0.595, -32)]),
+    expect(sprout.slice(3).map(commandInBillionths)).toEqual(
+      [leaf(0.405, 32), leaf(0.595, -32)].map(commandInBillionths),
     );
   });
 });
@@ -85,15 +77,17 @@ describe("scallopedCap", () => {
       }));
 
       expect(
-        deepBillionths(scallopedCap(cell, shares, foot, scallops, inks)),
+        scallopedCap(cell, shares, foot, scallops, inks).map(
+          commandInBillionths,
+        ),
       ).toEqual(
-        deepBillionths([
+        [
           ...middles.map(({ x, y }) =>
             circle({ x, y: y + 2 }, 5, { color: inks.shadow }),
           ),
           polygon(topCap(cell, shares, foot), { color: inks.cap }),
           ...middles.map((middle) => circle(middle, 5, { color: inks.cap })),
-        ]),
+        ].map(commandInBillionths),
       );
     },
   );
@@ -112,4 +106,46 @@ describe("scallopedCap", () => {
       ).toThrow(RangeError);
     },
   );
+});
+
+describe("mossCap", () => {
+  const inks = { cap: 0xf0fff0, green: 0x2f7d4f, sprout: 0x1b1f24 };
+
+  it.each<[string, Area, SlabShares, number]>([
+    ["a rounded square tile at 2x", SQUARE, TILE_SLAB, RATIO],
+    [
+      "an offset cut-corner tile at 3x (clamping sprout stem width to 1 CSS px)",
+      { x: 10, y: 20, width: 62, height: 62 },
+      CUT_SLAB,
+      3,
+    ],
+  ])(
+    "composes the six-scallop cap with darkened-green shadows and sprout for %s",
+    (_label, cell, shares, pixelRatio) => {
+      const shadow = mixColors(0x000000, inks.green, 0.38);
+
+      expect(
+        mossCap(cell, shares, inks, pixelRatio).map(commandInBillionths),
+      ).toEqual(
+        [
+          ...scallopedCap(
+            cell,
+            shares,
+            cell.y + 0.27 * cell.height,
+            {
+              count: 6,
+              radius: 0.092 * cell.width,
+              drop: 0.034 * cell.height,
+            },
+            { cap: inks.cap, shadow },
+          ),
+          ...sproutMark(cell, inks.sprout, pixelRatio),
+        ].map(commandInBillionths),
+      );
+    },
+  );
+
+  it("refuses a non-square cell", () => {
+    expect(() => mossCap(WIDE, TILE_SLAB, inks, RATIO)).toThrow(RangeError);
+  });
 });
