@@ -182,7 +182,7 @@ So do the docs that count the kinds, in `src/rules/catalog/kinds.ts` and
   (`src/view/effects/effects.ts`), the view's playback
   (`src/view/play/round_play.ts`), `src/rules/flight/cast.spec.ts`, and
   `src/testing/flight_fixtures.spec.ts`' fixture that shows it and its
-  place in a moment. The fixtures' flier (`src/testing/flight_fixtures.ts`)
+  place in a moment. The fixtures' flier (`src/testing/flight_flier.ts`)
   writes it from a method of its own, by `CLOSING_ORDER` where it closes a
   moment. Then comes its drawing in the scene.
 - **A trait that changes how a kind already in the levels plays** fails
