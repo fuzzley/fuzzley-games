@@ -17,12 +17,7 @@
 
 import { AIMS, type Aim } from "@fz/brick-wall/rules/aims";
 import { AT_ONCE, RADIUS } from "@fz/brick-wall/rules/field";
-import {
-  brickAt,
-  cellAt,
-  columnOf,
-  fieldRowOf,
-} from "@fz/brick-wall/rules/grid";
+import { columnOf, fieldRowOf } from "@fz/brick-wall/rules/grid";
 import {
   type KeyedEvent,
   type Waypoint,
@@ -64,6 +59,7 @@ import type {
   ZapPattern,
 } from "./events";
 import type { Hooks, Struck, TraitRules } from "./hooks";
+import { type Zap, queueZap, zapCause, zapReaches } from "./zap";
 
 /** Describes how a round's fuzzballs leave, and the field they fly in. */
 export interface FlightStart {
@@ -192,15 +188,6 @@ interface Ball {
   planned: boolean;
   next: Next;
   nextAt: number;
-}
-
-/** Describes a zap or a blast waiting to land. */
-interface Zap {
-  readonly at: number;
-  readonly cell: number;
-  readonly pattern: ZapPattern;
-  readonly hits: number;
-  readonly reach: number;
 }
 
 /** Describes a split a brick's rule asked for, made once the fuzzball has turned. */
@@ -452,8 +439,13 @@ class Flying implements Hooks {
   }
 
   zap(cell: number, pattern: ZapPattern, hits: number, reach: number): void {
-    this.zaps.push({ at: this.now + ZAP_DELAY, cell, pattern, hits, reach });
-    this.zaps.sort((a, b) => a.at - b.at || a.cell - b.cell);
+    queueZap(this.zaps, {
+      at: this.now + ZAP_DELAY,
+      cell,
+      pattern,
+      hits,
+      reach,
+    });
   }
 
   recharge(ball: number, cell: number): void {
@@ -1007,8 +999,14 @@ class Flying implements Hooks {
   private landZap({ at, cell, pattern, hits, reach }: Zap): void {
     this.now = at;
     this.zapping = true;
-    const by: BreakCause = pattern === "blast" ? "blast" : "zap";
-    const reaches = this.reachOf(cell, pattern, reach).filter((reached) => {
+    const by = zapCause(pattern);
+    const reaches = zapReaches(
+      this.wall,
+      this.field.depth,
+      cell,
+      pattern,
+      reach,
+    ).filter((reached) => {
       const brick = this.bricks[reached];
       return (
         brick !== null &&
@@ -1026,40 +1024,6 @@ class Flying implements Hooks {
         const kind = this.rules.kinds[brick.kind];
         this.wear(reached, brick, kind, hits, by, -1);
       }
-    }
-  }
-
-  /**
-   * Returns the cells in play a zap's pattern reaches from a cell, by cell,
-   * `reach` cells each way at most: its row's, its column's, both, its
-   * diagonals', or every cell around it for a blast.
-   */
-  private reachOf(cell: number, pattern: ZapPattern, reach: number): number[] {
-    const column = columnOf(cell);
-    const row = fieldRowOf(this.wall, cell);
-    const cells: number[] = [];
-    if (pattern === "blast") {
-      for (let up = -reach; up <= reach; up++) {
-        for (let across = -reach; across <= reach; across++) {
-          if (across !== 0 || up !== 0) {
-            this.reachTo(column + across, row + up, cells);
-          }
-        }
-      }
-    } else {
-      for (const [across, up] of RAYS[pattern]) {
-        for (let step = 1; step <= reach; step++) {
-          this.reachTo(column + across * step, row + up * step, cells);
-        }
-      }
-    }
-    return cells.sort((a, b) => a - b);
-  }
-
-  /** Adds a field cell's wall cell to a zap's, if a brick in play stands in it. */
-  private reachTo(column: number, row: number, cells: number[]): void {
-    if (brickAt(this.wall, this.field.depth, column, row) !== null) {
-      cells.push(cellAt(this.wall, column, row));
     }
   }
 
@@ -1126,29 +1090,3 @@ class Flying implements Hooks {
     this.rules.traits[kind].entered?.(this, ball, cell, twin, trait);
   }
 }
-
-/** The ways a zap's pattern reaches out from its cell, a cell at a time, a blast's but reaching every cell around it. */
-const RAYS: Readonly<
-  Record<Exclude<ZapPattern, "blast">, readonly (readonly [number, number])[]>
-> = {
-  row: [
-    [-1, 0],
-    [1, 0],
-  ],
-  column: [
-    [0, -1],
-    [0, 1],
-  ],
-  cross: [
-    [-1, 0],
-    [1, 0],
-    [0, -1],
-    [0, 1],
-  ],
-  x: [
-    [-1, -1],
-    [1, -1],
-    [-1, 1],
-    [1, 1],
-  ],
-};
