@@ -188,15 +188,15 @@ Run these from `frontend/games/asteroid-breaker/`.
   or the settings would (`field`, `colors`, `welcomesMotion`, `switches`,
   `thrusts`, `lodestoneOn`, `times`, `setting`, `typeface`), and read what
   it kept: `ticks`, `layouts`, `commands` and `bakes`. `withShip`,
-  `stillness`, `stepping` and `reshaping` set one up, handed to
+  `withDeck`, `stillness`, `stepping` and `reshaping` set one up, handed to
   `startBoard()`.
 - **Drive it with the run's `advance(ms)`, keys and the pointer, and
   assert on the game objects.** `@fz/phaser/testing` reads them with
   `imagesIn()`, `commandsOf()` and `strokesOf()`. `belt_board.ts` adds
-  `metricsOf()`, `zoomOf()`, `pointsZoomOf()`, `scrolledBy()` and
-  `shardTints()`, and reads what a `Graphics` draws as `trianglesOf()`,
-  `linesOf()`, `roundsOf()` and `bandsOf()`. The lights the rocks are lit
-  by are the scene's `lights`.
+  `metricsOf()`, `zonesFor()`, `deckFor()`, `zoomOf()`, `pointsZoomOf()`,
+  `scrolledBy()` and `shardTints()`, and reads what a `Graphics` draws as
+  `trianglesOf()`, `linesOf()`, `roundsOf()` and `bandsOf()`. The lights
+  the rocks are lit by are the scene's `lights`.
 - **A spy is the only witness of a sound.** The sprite isn't loaded
   headless, so a spec spies on `SpritePlayer`'s `play()`, and on
   `LayerPlayer`'s `hold()` and `fetch()` for the beds, both

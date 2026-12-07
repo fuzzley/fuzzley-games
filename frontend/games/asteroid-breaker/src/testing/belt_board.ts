@@ -27,15 +27,18 @@ import { type BeltPalette, beltPalette } from "../view/colors/palette";
 import { SOUND_NAMES, type SoundSwitches } from "../view/effects/audio/sounds";
 import {
   type BoardSetting,
+  type DeckLayout,
   type FieldLayout,
   type FieldMetrics,
   MARGIN_CSS_PX,
+  deckLayout,
   fieldMetrics,
   fieldShape,
 } from "../view/field/field_metrics";
 import type { FieldFrame } from "../view/field/frame";
 import { LAYERS } from "../view/field/layers";
 import { PLACE_IDS, type PlaceId } from "../view/places/places";
+import { type Deck, deckOf } from "../view/steering/deck";
 import { ART_PALETTE } from "./art_frames";
 import { KEEPER, fieldFrom } from "./field_picture";
 
@@ -206,6 +209,11 @@ export function withShip(shell: FakeShell): void {
   shell.field = fieldFrom(SHIP_PICTURE);
 }
 
+/** Shows the deck on a shell's board. */
+export function withDeck(shell: FakeShell): void {
+  shell.setting = { ...BOARD, deck: true };
+}
+
 /** Sets a shell up for a player who prefers less motion. */
 export function stillness(shell: FakeShell): void {
   shell.welcomesMotion = false;
@@ -261,6 +269,29 @@ export function metricsOf(
     shell.setting,
     shell.field.torus,
   );
+}
+
+/** Returns where the deck's zones lie on the spec's canvas, as the scene lays them out. */
+export function zonesFor(
+  shell: FakeShell,
+  canvas: { readonly width: number; readonly height: number } = CANVAS,
+): DeckLayout {
+  const zones = deckLayout(
+    viewport(canvas.width, canvas.height),
+    shell.setting,
+    shell.field.torus,
+  );
+  if (!zones) throw new Error("The board shows no deck.");
+  return zones;
+}
+
+/** Returns where the deck's parts lie on the spec's canvas, as the scene lays them out. */
+export function deckFor(
+  shell: FakeShell,
+  canvas: { readonly width: number; readonly height: number } = CANVAS,
+): Deck {
+  const measured = viewport(canvas.width, canvas.height);
+  return deckOf(zonesFor(shell, canvas), shell.setting, measured.pixelRatio);
 }
 
 /**

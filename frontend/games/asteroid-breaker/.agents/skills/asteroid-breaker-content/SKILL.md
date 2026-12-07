@@ -169,7 +169,7 @@ fewer and no boulders, and only from `SPREAD_FORMATIONS` for the rest
   (`src/rules/field/events.ts`). The compiler asks for its sound
   (`EVENT_SOUNDS`, or a case of `soundOf()` for one heard as another's),
   its effect (`EVENT_EFFECTS`, `src/view/effects/flourishes/effects.ts`), and its row
-  in the scene's spec's `EVERY_EVENT`. The sounds' spec
+  in `src/scene/belt_audio.spec.ts`'s `EVERY_EVENT`. The sounds' spec
   (`src/view/effects/audio/sounds.spec.ts`) lists its events by hand: add a
   rock's to `rockEventsOf()` and any other to `EVENTS`. Nothing fails for
   one left out, unless its sound is new.
