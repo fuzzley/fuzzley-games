@@ -3,12 +3,14 @@ import { cssHex } from "@fz/phaser/color";
 import { paintRoles } from "@fz/style/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
+import { ROOMS } from "../../rules/catalog/rooms";
 import { gameBegun } from "../../rules/game/act";
 import type { Game, ShelfPlace } from "../../rules/game/game";
 import { GUEST_ROOM } from "../../rules/house/guest_room";
 import { NEW_HOUSE } from "../../rules/house/new_house";
-import { ROOMS } from "../../rules/catalog/rooms";
 import { BARE } from "../../rules/look/look";
+import { REQUESTS } from "../../rules/visits/requests";
+import { keyOf } from "../../rules/visits/visit";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { GameService } from "../play/game.service";
@@ -62,6 +64,11 @@ function card(): HTMLElement {
   return screen.getByRole("dialog", { name: "At the front door" });
 }
 
+/** Returns a set's section, by its name. */
+function setNamed(name: string): HTMLElement {
+  return within(card()).getByRole("region", { name });
+}
+
 /** Returns a button on the card by its name. */
 function button(name: string): HTMLElement {
   return within(card()).getByRole("button", { name });
@@ -82,7 +89,19 @@ describe("FrontDoorComponent", () => {
     expect(card()).toHaveAccessibleDescription("36 requests and 6 guests");
   });
 
-  it("lists the 4 sets of requests, each by its name and stars", async () => {
+  it("lists each set in a section named by its name, in order", async () => {
+    await renderDoor();
+
+    expect(within(card()).getAllByRole("region")).toEqual([
+      setNamed("Opening day"),
+      setNamed("Static"),
+      setNamed("Picky customers"),
+      setNamed("The Fuzz Ball"),
+      setNamed("House guests"),
+    ]);
+  });
+
+  it("ends each request set's heading with its stars note", async () => {
     await renderDoor({
       progress: { stars: { "request:first-customer": 2 }, woven: undefined },
     });
@@ -91,9 +110,8 @@ describe("FrontDoorComponent", () => {
     expect(
       names.map(
         (name) =>
-          within(within(card()).getByRole("region", { name })).getByText(
-            /of 27 stars$/u,
-          ).textContent,
+          within(card()).getByRole("heading", { name }).nextElementSibling
+            ?.textContent,
       ),
     ).toEqual([
       "2 of 27 stars",
@@ -103,29 +121,73 @@ describe("FrontDoorComponent", () => {
     ]);
   });
 
-  it("offers the requests open, each by its number and stars, the rest locked", async () => {
+  it("numbers requests on from the set before it, and fills a star for each given", async () => {
+    const tenth = REQUESTS[9]?.data;
+    if (tenth === undefined) throw new Error("No 10th request.");
+    const entries = [
+      ...REQUESTS.slice(0, 9).map(({ data }) => [keyOf(data), 3] as const),
+      [keyOf(tenth), 2] as const,
+    ];
+    await renderDoor({
+      progress: {
+        stars: Object.fromEntries(entries),
+        woven: undefined,
+      },
+    });
+
+    const labels = within(setNamed("Static"))
+      .getAllByRole("button")
+      .slice(0, 3)
+      .map((visit) => visit.getAttribute("aria-label"));
+    const stars = button("Request 10, 2 of 3 stars").querySelectorAll("svg");
+    expect({
+      labels,
+      filled: [...stars].map((star) => star.classList.contains("filled")),
+    }).toEqual({
+      labels: [
+        "Request 10, 2 of 3 stars",
+        "Request 11, 0 of 3 stars",
+        "Request 12, locked",
+      ],
+      filled: [true, true, false],
+    });
+  });
+
+  it("offers the requests open, leaving them unmarked, and marks locked ones aria-disabled", async () => {
     await renderDoor({
       progress: { stars: { "request:first-customer": 2 }, woven: undefined },
     });
 
-    expect([
-      button("Request 1, 2 of 3 stars"),
-      button("Request 2, 0 of 3 stars"),
-      button("Request 3, locked"),
-    ]).toEqual([
-      expect.not.objectContaining({ ariaDisabled: "true" }),
-      expect.not.objectContaining({ ariaDisabled: "true" }),
-      expect.objectContaining({ ariaDisabled: "true" }),
-    ]);
-  });
-
-  it("marks the request in play", async () => {
-    await renderDoor({ visit: FIRST_IN_PLAY });
-
-    expect(button("Request 1, 0 of 3 stars")).toHaveAttribute(
-      "aria-current",
+    expect(button("Request 1, 2 of 3 stars")).not.toHaveAttribute(
+      "aria-disabled",
+    );
+    expect(button("Request 2, 0 of 3 stars")).not.toHaveAttribute(
+      "aria-disabled",
+    );
+    expect(button("Request 3, locked")).toHaveAttribute(
+      "aria-disabled",
       "true",
     );
+  });
+
+  it("marks the request in play, and no other button", async () => {
+    await renderDoor({ visit: FIRST_IN_PLAY });
+
+    expect(
+      within(card())
+        .getAllByRole("button")
+        .filter((each) => each.getAttribute("aria-current") === "true"),
+    ).toEqual([button("Request 1, 0 of 3 stars")]);
+  });
+
+  it("lays each set's visits in as many columns as the longest set has", async () => {
+    await renderDoor();
+
+    expect(
+      within(card())
+        .getAllByRole("list")
+        .map((visits) => visits.style.getPropertyValue("--columns")),
+    ).toEqual(["9", "9", "9", "9", "9"]);
   });
 
   it("begins a request chosen, in the dressing room", async () => {
@@ -140,57 +202,44 @@ describe("FrontDoorComponent", () => {
     ]);
   });
 
-  it("lists the house guests under the 4 sets of requests", async () => {
-    await renderDoor();
-
-    expect(
-      within(card())
-        .getAllByRole("heading", { level: 3 })
-        .map((heading) => heading.textContent),
-    ).toEqual([
-      "Opening day",
-      "Static",
-      "Picky customers",
-      "The Fuzz Ball",
-      "House guests",
-    ]);
-  });
-
   it("notes the stars the house guests have given", async () => {
     await renderDoor({
       progress: { stars: { "guest:first-guest": 2 }, woven: undefined },
     });
 
     expect(
-      within(
-        within(card()).getByRole("region", { name: "House guests" }),
-      ).getByText(/of 18 stars$/u),
+      within(setNamed("House guests")).getByText(/of 18 stars$/u),
     ).toHaveTextContent("2 of 18 stars");
   });
 
-  it("offers the guests open, each by its number and stars, the rest locked", async () => {
+  it("offers the guests open, numbered from 1 again, the rest locked", async () => {
     await renderDoor({
       progress: { stars: { "guest:first-guest": 1 }, woven: undefined },
     });
 
-    expect([
-      button("Guest 1, 1 of 3 stars"),
-      button("Guest 2, 0 of 3 stars"),
-      button("Guest 3, locked"),
-    ]).toEqual([
-      expect.not.objectContaining({ ariaDisabled: "true" }),
-      expect.not.objectContaining({ ariaDisabled: "true" }),
-      expect.objectContaining({ ariaDisabled: "true" }),
+    expect(
+      within(setNamed("House guests"))
+        .getAllByRole("button")
+        .slice(0, 3)
+        .map((visit) => [
+          visit.getAttribute("aria-label"),
+          visit.getAttribute("aria-disabled"),
+        ]),
+    ).toEqual([
+      ["Guest 1, 1 of 3 stars", null],
+      ["Guest 2, 0 of 3 stars", null],
+      ["Guest 3, locked", "true"],
     ]);
   });
 
-  it("marks the guest in play", async () => {
+  it("marks the guest in play, and no other button", async () => {
     await renderDoor({ visit: FIRST_GUEST_IN_PLAY });
 
-    expect(button("Guest 1, 0 of 3 stars")).toHaveAttribute(
-      "aria-current",
-      "true",
-    );
+    expect(
+      within(card())
+        .getAllByRole("button")
+        .filter((each) => each.getAttribute("aria-current") === "true"),
+    ).toEqual([button("Guest 1, 0 of 3 stars")]);
   });
 
   it("begins a guest chosen in the guest room, the furniture's shelf open", async () => {
@@ -235,6 +284,23 @@ describe("FrontDoorComponent", () => {
     await settle();
 
     expect(game.game().place).toEqual({ kind: "frontDoor", over: PARLOR });
+  });
+
+  it("shows Dressing room as secondary and Close as the main button, in order", async () => {
+    await renderDoor();
+
+    expect(
+      within(card())
+        .getAllByRole("button")
+        .slice(-2)
+        .map((each) => [
+          each.textContent.trim(),
+          each.classList.contains("fz-button-secondary"),
+        ]),
+    ).toEqual([
+      ["Dressing room", true],
+      ["Close", false],
+    ]);
   });
 
   it("goes back where the player came from at Close", async () => {
