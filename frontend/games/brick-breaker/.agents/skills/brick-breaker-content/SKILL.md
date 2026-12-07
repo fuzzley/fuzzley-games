@@ -203,8 +203,9 @@ What drags an endgame, or holds the ball away from the paddle:
 
 - **Its entry in `BRICK_KINDS`.**
 - **Its look in every tint and state in `BRICK_ART`**
-  (`src/view/art/brick_art.ts`), and How to play's picture in
-  `PICTURED_BRICKS` (`src/view/art/art.ts`). The compiler asks for both,
+  (`src/view/art/brick_art.ts`, with its module under `src/view/art/kinds/`),
+  and How to play's picture in `PICTURED_BRICKS` (`src/view/art/art.ts`).
+  The compiler asks for both,
   and `src/view/art/brick_art.spec.ts` holds every state of it to a frame
   the atlas holds. It stands on the slab (`BRICK_SLAB`), with marks that
   tell it apart by their shape. A round kind is a disc on no slab, as a
