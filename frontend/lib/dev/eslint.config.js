@@ -3,8 +3,9 @@ import { scripts, tests, typescript } from "./src/presets/eslint/index.ts";
 
 /**
  * The import of `@fz/core` the library's modules may not make: the sound
- * lab's page alone plays by the mix's formulas, through
- * `src/sound_lab/sound_lab_mix.ts`, which only the page and its specs load.
+ * lab's page and player alone play by the mix's formulas, through
+ * `src/sound_lab/sound_lab_mix.ts`, which only the page, its player and the
+ * specs load.
  */
 const CORE_OUTSIDE_THE_LAB = {
   regex: "^@fz/core(?:/|$)",
@@ -13,14 +14,14 @@ const CORE_OUTSIDE_THE_LAB = {
 };
 
 /**
- * The import of the sound lab's page or mix that the library's other
+ * The import of the sound lab's page, player or mix that the library's other
  * modules may not make: the page loads its stylesheet, and the mix
  * `@fz/core`, neither of which Node can load.
  */
 const LAB_OUTSIDE_THE_PAGE = {
-  regex: "(?:^|/)sound_lab_(?:mix|page)\\.ts$",
+  regex: "(?:^|/)sound_lab_(?:mix|page|player)\\.ts$",
   message:
-    "Only the sound lab's page and the specs import its mix or the page, since the page loads its stylesheet and the mix @fz/core, which no module Node runs may load.",
+    "Only the sound lab's page, player and the specs import its mix, player or page, since the page loads its stylesheet and the mix @fz/core, which no module Node runs may load.",
 };
 
 export default defineConfig(
@@ -45,6 +46,7 @@ export default defineConfig(
     ignores: [
       "src/sound_lab/sound_lab_mix.ts",
       "src/sound_lab/sound_lab_page.ts",
+      "src/sound_lab/sound_lab_player.ts",
       "src/**/*.spec.ts",
     ],
     rules: {
@@ -55,7 +57,10 @@ export default defineConfig(
     },
   },
   {
-    files: ["src/sound_lab/sound_lab_page.ts"],
+    files: [
+      "src/sound_lab/sound_lab_page.ts",
+      "src/sound_lab/sound_lab_player.ts",
+    ],
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",

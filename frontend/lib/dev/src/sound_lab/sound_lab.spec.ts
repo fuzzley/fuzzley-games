@@ -122,11 +122,14 @@ describe("pageModules", () => {
   it("matches the page's own modules", () => {
     const modules = pageModules("/games/rocks", "tools/lab.ts");
 
-    expect(
+    expect([
       modules.test(
         join(import.meta.dirname, "sound_lab_mix.ts").replaceAll("\\", "/"),
       ),
-    ).toBe(true);
+      modules.test(
+        join(import.meta.dirname, "sound_lab_player.ts").replaceAll("\\", "/"),
+      ),
+    ]).toEqual([true, true]);
   });
 
   it("matches nothing else, the game's own code among it", () => {

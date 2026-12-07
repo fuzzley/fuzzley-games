@@ -21,6 +21,7 @@ const require = createRequire(import.meta.url);
 /** The page's own modules here, by their names. */
 const PAGE_MODULES = [
   "sound_lab_page.ts",
+  "sound_lab_player.ts",
   "sound_lab_mix.ts",
   "sound_lab_notes.ts",
 ];
