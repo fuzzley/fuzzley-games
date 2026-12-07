@@ -1,13 +1,13 @@
 import type { GameObjects, Scene } from "phaser";
-import type { Pilot } from "../../rules/ship/pilots";
-import type { Moving } from "../../rules/torus";
-import { MOST_CREW, STRAY_RADIUS } from "../../rules/tuning";
-import { FRAMES, STRAY_DROP } from "../../view/art/art";
+import type { Pilot } from "../../../rules/ship/pilots";
+import type { Moving } from "../../../rules/torus";
+import { MOST_CREW, STRAY_RADIUS } from "../../../rules/tuning";
+import { FRAMES, STRAY_DROP } from "../../../view/art/art";
 import {
   createSprungLine,
   springShare,
   sprungLine,
-} from "../../view/effects/rescue";
+} from "../../../view/effects/rescue";
 import {
   BUBBLE_REACH,
   TOW_RADIUS,
@@ -18,24 +18,28 @@ import {
   looseRadius,
   towFaceOf,
   towLookOf,
-} from "../../view/art/crew";
-import { createFaceMoments, hearFace } from "../../view/art/faces";
-import { ADRIFT_FRAMES, eyesFrame, eyesShift } from "../../view/art/pilot_art";
+} from "../../../view/art/crew";
+import { createFaceMoments, hearFace } from "../../../view/art/faces";
+import {
+  ADRIFT_FRAMES,
+  eyesFrame,
+  eyesShift,
+} from "../../../view/art/pilot_art";
 import {
   GOLDEN_ANGLE,
   blinkShown,
   bobShare,
-} from "../../view/effects/flourish";
-import { type FieldMetrics, toCanvas } from "../../view/field/field_metrics";
-import { type FieldEvent, wrappedBetween } from "../../view/field/frame";
+} from "../../../view/effects/flourish";
+import { type FieldMetrics, toCanvas } from "../../../view/field/field_metrics";
+import { type FieldEvent, wrappedBetween } from "../../../view/field/frame";
 import {
   type TowLine,
   createTowLine,
   towLineAt,
   towLineWidth,
-} from "../../view/field/tow_line";
-import { Copies } from "./copies";
-import type { PaintContext, Painter } from "./painter";
+} from "../../../view/field/tow_line";
+import { Copies } from "../copies";
+import type { PaintContext, Painter } from "../painter";
 
 /**
  * Holds the parts of one of the crew in its bubble, each drawn again past

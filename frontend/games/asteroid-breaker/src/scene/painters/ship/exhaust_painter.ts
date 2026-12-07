@@ -1,20 +1,20 @@
 import type { GameObjects, Scene } from "phaser";
-import { thrustOf } from "../../rules/ship/ship";
-import { type Moving, wrap } from "../../rules/torus";
-import { FLOURISH, FRAMES } from "../../view/art/art";
+import { thrustOf } from "../../../rules/ship/ship";
+import { type Moving, wrap } from "../../../rules/torus";
+import { FLOURISH, FRAMES } from "../../../view/art/art";
 import {
   ENGINES,
   PUFF,
   puffAlpha,
   puffColors,
   puffRadius,
-} from "../../view/art/pod_art";
-import type { BeltPalette } from "../../view/colors/palette";
-import { exhaustDue } from "../../view/effects/flourish";
-import { EXHAUST_MS } from "../../view/effects/timing";
-import { toCanvas } from "../../view/field/field_metrics";
-import { ATLAS } from "../atlas";
-import type { PaintContext, Painter } from "./painter";
+} from "../../../view/art/pod_art";
+import type { BeltPalette } from "../../../view/colors/palette";
+import { exhaustDue } from "../../../view/effects/flourish";
+import { EXHAUST_MS } from "../../../view/effects/timing";
+import { toCanvas } from "../../../view/field/field_metrics";
+import { ATLAS } from "../../atlas";
+import type { PaintContext, Painter } from "../painter";
 
 /**
  * How many puffs of exhaust may stream at once, more than the flame

@@ -1,11 +1,16 @@
 import { type Playing, Turns } from "@fz/core/turns";
 import type { Point } from "@fz/phaser/shapes";
 import type { GameObjects, Scene } from "phaser";
-import type { RockKindId, RockSize } from "../../rules/catalog/rocks";
-import type { Rock } from "../../rules/rocks/rocks";
-import { type Moving, type Torus, copyOffsets, wrap } from "../../rules/torus";
-import { ROCK_RADIUS } from "../../rules/tuning";
-import { FRAMES } from "../../view/art/art";
+import type { RockKindId, RockSize } from "../../../rules/catalog/rocks";
+import type { Rock } from "../../../rules/rocks/rocks";
+import {
+  type Moving,
+  type Torus,
+  copyOffsets,
+  wrap,
+} from "../../../rules/torus";
+import { ROCK_RADIUS } from "../../../rules/tuning";
+import { FRAMES } from "../../../view/art/art";
 import {
   type Break,
   type Broken,
@@ -31,19 +36,19 @@ import {
   sparkAt,
   towardShip,
   wholeAt,
-} from "../../view/art/breaks";
-import { type Energy, energyOf } from "../../view/art/energy";
-import type { BeltPalette } from "../../view/colors/palette";
-import { BREAK_MS, HELD_MS, BURST_MS } from "../../view/effects/timing";
-import { type FieldMetrics, toCanvas } from "../../view/field/field_metrics";
+} from "../../../view/art/breaks";
+import { type Energy, energyOf } from "../../../view/art/energy";
+import type { BeltPalette } from "../../../view/colors/palette";
+import { BREAK_MS, HELD_MS, BURST_MS } from "../../../view/effects/timing";
+import { type FieldMetrics, toCanvas } from "../../../view/field/field_metrics";
 import {
   type FieldEvent,
   type FieldView,
   rockKindOf,
   rockSizeOf,
-} from "../../view/field/frame";
-import { ATLAS } from "../atlas";
-import type { PaintContext, Painter } from "./painter";
+} from "../../../view/field/frame";
+import { ATLAS } from "../../atlas";
+import type { PaintContext, Painter } from "../painter";
 
 /**
  * How many rocks' breaks may play at once: a blast breaks a crowd of rocks

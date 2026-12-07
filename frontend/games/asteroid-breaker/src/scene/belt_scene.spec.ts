@@ -123,9 +123,12 @@ import { type Deck, deckOf, rechargeRing } from "../view/steering/deck";
 import { MOST_FINGERS } from "../view/steering/steering";
 import { ATLAS, DECK_ATLAS, ROCK_ATLAS, ROCK_NORMALS } from "./atlas";
 import { type BeltScene, SOUNDS_KEY, makeBeltScene } from "./belt_scene";
-import { REST_ALPHA, REST_KNOB_ALPHA } from "./painters/deck_painter";
+import { REST_ALPHA, REST_KNOB_ALPHA } from "./painters/backdrop/deck_painter";
 import type { Copies } from "./painters/copies";
-import { PLACE_TEXTURES, flashTexture } from "./painters/place_painter";
+import {
+  PLACE_TEXTURES,
+  flashTexture,
+} from "./painters/backdrop/place_painter";
 import spritemap from "./sounds/sprite.json";
 
 /** Describes how the scene lights the rocks: its ambient, and where its field's light stands and how strong it is. */

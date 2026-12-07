@@ -1,16 +1,16 @@
 import { shareDone } from "@fz/core/math";
 import type { GameObjects, Scene } from "phaser";
-import { type Moving, across, wrap } from "../../rules/torus";
-import { ROCK_RADIUS } from "../../rules/tuning";
-import { ROCK_REACH, rockFrame } from "../../view/art/rock_art";
-import { STRUCK_LIGHT } from "../../view/colors/rock_light";
-import { flashAlpha } from "../../view/effects/flourish";
-import { FLASH_MS } from "../../view/effects/timing";
-import { toCanvas } from "../../view/field/field_metrics";
-import { type FieldView, wrappedBetween } from "../../view/field/frame";
-import { ROCK_ATLAS } from "../atlas";
-import { Copies } from "./copies";
-import type { PaintContext, Painter } from "./painter";
+import { type Moving, across, wrap } from "../../../rules/torus";
+import { ROCK_RADIUS } from "../../../rules/tuning";
+import { ROCK_REACH, rockFrame } from "../../../view/art/rock_art";
+import { STRUCK_LIGHT } from "../../../view/colors/rock_light";
+import { flashAlpha } from "../../../view/effects/flourish";
+import { FLASH_MS } from "../../../view/effects/timing";
+import { toCanvas } from "../../../view/field/field_metrics";
+import { type FieldView, wrappedBetween } from "../../../view/field/frame";
+import { ROCK_ATLAS } from "../../atlas";
+import { Copies } from "../copies";
+import type { PaintContext, Painter } from "../painter";
 
 /** A frame any rock's images show till one is drawn: the smallest stone's first outline. */
 const FIRST_FRAME = rockFrame({ kind: "stone", size: "small", outline: 0 });

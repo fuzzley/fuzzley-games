@@ -13,18 +13,18 @@ import { FlourishClock } from "../view/effects/flourish_clock";
 import { BURST_SHARDS, SLOWED_MS, SLOW_MS } from "../view/effects/timing";
 import type { FieldEvent } from "../view/field/frame";
 import type { FieldCamera } from "./field_camera";
-import type { BlastPainter } from "./painters/blast_painter";
-import type { BoulderPainter } from "./painters/boulder_painter";
-import type { DebrisPainter } from "./painters/debris_painter";
-import type { MuzzlePainter } from "./painters/muzzle_painter";
+import type { BlastPainter } from "./painters/flourishes/blast_painter";
+import type { BoulderPainter } from "./painters/flourishes/boulder_painter";
+import type { DebrisPainter } from "./painters/flourishes/debris_painter";
+import type { MuzzlePainter } from "./painters/ship/muzzle_painter";
 import type { PaintContext } from "./painters/painter";
-import type { PodGlowPainter } from "./painters/pod_glow_painter";
-import type { PointsPainter } from "./painters/points_painter";
-import type { RingPainter } from "./painters/ring_painter";
-import type { RockPainter } from "./painters/rock_painter";
-import type { StrayPainter } from "./painters/stray_painter";
-import type { TowPainter } from "./painters/tow_painter";
-import type { TrailPainter } from "./painters/trail_painter";
+import type { PodGlowPainter } from "./painters/ship/pod_glow_painter";
+import type { PointsPainter } from "./painters/flourishes/points_painter";
+import type { RingPainter } from "./painters/flourishes/ring_painter";
+import type { RockPainter } from "./painters/actors/rock_painter";
+import type { StrayPainter } from "./painters/actors/stray_painter";
+import type { TowPainter } from "./painters/ship/tow_painter";
+import type { TrailPainter } from "./painters/ship/trail_painter";
 
 /** Holds what the flourishes play on: the painters that draw them, and the field's camera. */
 export interface FlourishPainters {

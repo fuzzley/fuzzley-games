@@ -1,6 +1,6 @@
 import type { GameObjects, Scene } from "phaser";
-import { MOST_SPARKS } from "../../rules/tuning";
-import type { WrittenHalo } from "../../view/art/energy";
+import { MOST_SPARKS } from "../../../rules/tuning";
+import type { WrittenHalo } from "../../../view/art/energy";
 import {
   SPARK_CUTS,
   SPARK_FRAMES,
@@ -12,11 +12,11 @@ import {
   sparkSizeOf,
   sparkTail,
   sparkTurnOf,
-} from "../../view/art/sparks";
-import { type Drawn, wrappedBetween } from "../../view/field/frame";
-import { Copies } from "./copies";
-import type { HaloPainter } from "./halo_painter";
-import type { PaintContext, Painter } from "./painter";
+} from "../../../view/art/sparks";
+import { type Drawn, wrappedBetween } from "../../../view/field/frame";
+import { Copies } from "../copies";
+import type { HaloPainter } from "../halo_painter";
+import type { PaintContext, Painter } from "../painter";
 
 /**
  * Draws the sparks broken rocks shed, over the pickups, as the view's

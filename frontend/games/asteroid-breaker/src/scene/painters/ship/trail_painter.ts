@@ -1,15 +1,15 @@
 import { fadeAlpha, shareDone } from "@fz/core/math";
 import type { GameObjects, Scene } from "phaser";
-import { wrap } from "../../rules/torus";
-import { POD_FRAMES, POD_REACH, ghostScale } from "../../view/art/pod_art";
+import { wrap } from "../../../rules/torus";
+import { POD_FRAMES, POD_REACH, ghostScale } from "../../../view/art/pod_art";
 import {
   trailAlpha,
   trailOutlinesLaid,
   trailReach,
-} from "../../view/effects/flourish";
-import { DASH_TRAIL, TRAIL_MS } from "../../view/effects/timing";
-import { Copies } from "./copies";
-import type { PaintContext, Painter } from "./painter";
+} from "../../../view/effects/flourish";
+import { DASH_TRAIL, TRAIL_MS } from "../../../view/effects/timing";
+import { Copies } from "../copies";
+import type { PaintContext, Painter } from "../painter";
 
 /**
  * Describes a dash's trail, laid from where it started the way it went, a

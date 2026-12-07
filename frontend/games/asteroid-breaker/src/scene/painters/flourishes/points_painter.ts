@@ -2,7 +2,7 @@ import { clamp, fadeAlpha, shareDone } from "@fz/core/math";
 import { type Playing, Turns } from "@fz/core/turns";
 import { dynamicTexture, onContextRestored } from "@fz/phaser/scene";
 import type { GameObjects, Scene, Textures } from "phaser";
-import type { Moving } from "../../rules/torus";
+import type { Moving } from "../../../rules/torus";
 import {
   type PointsFont,
   type PointsLayout,
@@ -12,18 +12,18 @@ import {
   letteringUnit,
   pointsLayout,
   pointsSheet,
-} from "../../view/art/points_art";
-import type { BeltPalette } from "../../view/colors/palette";
+} from "../../../view/art/points_art";
+import type { BeltPalette } from "../../../view/colors/palette";
 import {
   MOST_POINTS_CHARACTERS,
   pointsLabel,
   riseOf,
-} from "../../view/effects/flourish";
-import { POINTS_MS } from "../../view/effects/timing";
-import { toCanvas } from "../../view/field/field_metrics";
-import type { FieldEvent } from "../../view/field/frame";
-import { POINTS_ATLAS, PointsAtlas } from "../points_atlas";
-import type { PaintContext, Painter } from "./painter";
+} from "../../../view/effects/flourish";
+import { POINTS_MS } from "../../../view/effects/timing";
+import { toCanvas } from "../../../view/field/field_metrics";
+import type { FieldEvent } from "../../../view/field/frame";
+import { POINTS_ATLAS, PointsAtlas } from "../../points_atlas";
+import type { PaintContext, Painter } from "../painter";
 
 /** How many points may show at once: a blast scores a crowd of rocks at once. */
 const POOL = 12;

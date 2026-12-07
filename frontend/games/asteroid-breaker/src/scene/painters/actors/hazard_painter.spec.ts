@@ -1,7 +1,7 @@
 import type { GameObjects } from "phaser";
-import { COMET_RECORDS } from "../../rules/hazards/comets";
-import { stepsIn } from "../../rules/stepper";
-import { COMET_MARGIN, COMET_WARNING_MS } from "../../rules/tuning";
+import { COMET_RECORDS } from "../../../rules/hazards/comets";
+import { stepsIn } from "../../../rules/stepper";
+import { COMET_MARGIN, COMET_WARNING_MS } from "../../../rules/tuning";
 import {
   layersOf,
   metricsOf,
@@ -11,10 +11,10 @@ import {
   stillness,
   WIDER,
   withShip,
-} from "../../testing/belt_board";
-import { placeBurr, placeComet, shipOf } from "../../testing/field_picture";
-import type { FieldMetrics } from "../../view/field/field_metrics";
-import type { Copies } from "./copies";
+} from "../../../testing/belt_board";
+import { placeBurr, placeComet, shipOf } from "../../../testing/field_picture";
+import type { FieldMetrics } from "../../../view/field/field_metrics";
+import type { Copies } from "../copies";
 import {
   BURR_FRAMES,
   BURR_HOLDS,
@@ -27,7 +27,7 @@ import {
   burrGlintAt,
   laneWashAlpha,
   warningFrame,
-} from "../../view/art/things";
+} from "../../../view/art/things";
 
 /**
  * A canvas large enough for a burr clinging's barbs and glint: a field unit

@@ -1,7 +1,7 @@
 import type { GameObjects, Scene } from "phaser";
-import type { BeltPalette } from "../../view/colors/palette";
-import type { FieldMetrics } from "../../view/field/field_metrics";
-import type { PaintContext, Painter } from "./painter";
+import type { BeltPalette } from "../../../view/colors/palette";
+import type { FieldMetrics } from "../../../view/field/field_metrics";
+import type { PaintContext, Painter } from "../painter";
 
 /**
  * Draws the frame round the field, which the deck's camera draws, so it

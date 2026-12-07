@@ -1,9 +1,9 @@
 import { type Playing, Turns } from "@fz/core/turns";
 import type { GameObjects, Scene } from "phaser";
-import { type Moving, type Torus, copyOffsets } from "../../rules/torus";
-import type { WrittenHalo } from "../../view/art/energy";
-import { around } from "../../view/art/rocks/space";
-import type { BeltPalette } from "../../view/colors/palette";
+import { type Moving, copyOffsets } from "../../../rules/torus";
+import type { WrittenHalo } from "../../../view/art/energy";
+import { around } from "../../../view/art/rocks/space";
+import type { BeltPalette } from "../../../view/colors/palette";
 import {
   BLAST_LIGHT,
   BLAST_LINES,
@@ -27,13 +27,13 @@ import {
   emberAt,
   embersOf,
   sweptAlpha,
-} from "../../view/effects/blast";
-import type { Drawn, FieldEvent } from "../../view/field/frame";
-import { type FieldMetrics, toCanvas } from "../../view/field/field_metrics";
-import { COPY_SHARES } from "./copy_shares";
-import type { HaloPainter } from "./halo_painter";
-import type { PaintContext, Painter } from "./painter";
-import { fillRound, strokeRound } from "./rounds";
+} from "../../../view/effects/blast";
+import type { Drawn, FieldEvent } from "../../../view/field/frame";
+import { type FieldMetrics, toCanvas } from "../../../view/field/field_metrics";
+import { COPY_SHARES, isNearerSides } from "../copy_shares";
+import type { HaloPainter } from "../halo_painter";
+import type { PaintContext, Painter } from "../painter";
+import { fillRound, strokeRound } from "../rounds";
 
 /**
  * How many blasts may show at once: as many as a wave sets off in a chain
@@ -388,12 +388,4 @@ export class BlastPainter implements Painter {
     light.intensity = BLAST_LIGHT.strength * share;
     light.setVisible(true);
   }
-}
-
-/** Returns whether a place on a field lies nearer its sides than its top and its bottom. */
-export function isNearerSides(
-  { x, y }: Readonly<Moving>,
-  { width, height }: Readonly<Torus>,
-): boolean {
-  return Math.min(x, width - x) <= Math.min(y, height - y);
 }

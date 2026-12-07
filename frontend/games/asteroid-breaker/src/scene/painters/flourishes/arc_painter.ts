@@ -1,7 +1,12 @@
 import { type Playing, Turns } from "@fz/core/turns";
 import type { GameObjects, Scene } from "phaser";
-import { type Moving, type Place, copyOffsets, wrap } from "../../rules/torus";
-import { ZAP_ARCS } from "../../rules/tuning";
+import {
+  type Moving,
+  type Place,
+  copyOffsets,
+  wrap,
+} from "../../../rules/torus";
+import { ZAP_ARCS } from "../../../rules/tuning";
 import {
   ARC_SPARK,
   ARC_SPARK_FRAME,
@@ -30,15 +35,19 @@ import {
   zapEnds,
   zapLeap,
   zapStrength,
-} from "../../view/art/arcs";
-import { type Energy, type WrittenHalo, energyOf } from "../../view/art/energy";
-import { POD_REACH } from "../../view/art/pod_art";
-import type { BeltPalette } from "../../view/colors/palette";
-import { type FieldMetrics, toCanvas } from "../../view/field/field_metrics";
-import type { FieldEvent, FieldView } from "../../view/field/frame";
-import { Copies } from "./copies";
-import { type HaloPainter, dressHalo } from "./halo_painter";
-import type { PaintContext, Painter } from "./painter";
+} from "../../../view/art/arcs";
+import {
+  type Energy,
+  type WrittenHalo,
+  energyOf,
+} from "../../../view/art/energy";
+import { POD_REACH } from "../../../view/art/pod_art";
+import type { BeltPalette } from "../../../view/colors/palette";
+import { type FieldMetrics, toCanvas } from "../../../view/field/field_metrics";
+import type { FieldEvent, FieldView } from "../../../view/field/frame";
+import { Copies } from "../copies";
+import { type HaloPainter, dressHalo } from "../halo_painter";
+import type { PaintContext, Painter } from "../painter";
 
 /**
  * Describes a slot of a zap's arc to a rock, played from the rock's place

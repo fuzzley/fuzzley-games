@@ -1,9 +1,9 @@
 import { lerp } from "@fz/core/math";
 import type { GameObjects, Scene } from "phaser";
-import type { Burr } from "../../rules/hazards/burrs";
-import { COMET_RECORDS } from "../../rules/hazards/comets";
-import { type Moving, type Torus, wrap } from "../../rules/torus";
-import { FIELD_LONGEST_SIDE, FIELD_SHORT_SIDE } from "../../rules/tuning";
+import type { Burr } from "../../../rules/hazards/burrs";
+import { COMET_RECORDS } from "../../../rules/hazards/comets";
+import { type Moving, type Torus, wrap } from "../../../rules/torus";
+import { FIELD_LONGEST_SIDE, FIELD_SHORT_SIDE } from "../../../rules/tuning";
 import {
   BURR_FRAMES,
   BURR_HOLDS,
@@ -19,19 +19,19 @@ import {
   isGlinted,
   laneWashAlpha,
   warningFrame,
-} from "../../view/art/things";
-import { toCanvas } from "../../view/field/field_metrics";
-import { type FieldView, wrappedBetween } from "../../view/field/frame";
+} from "../../../view/art/things";
+import { toCanvas } from "../../../view/field/field_metrics";
+import { type FieldView, wrappedBetween } from "../../../view/field/frame";
 import {
   type ChevronLit,
   chevronLit,
   laneLength,
   tailShare,
   warningAt,
-} from "../../view/field/warning";
-import { ATLAS, ROCK_ATLAS } from "../atlas";
-import { Copies } from "./copies";
-import type { PaintContext, Painter } from "./painter";
+} from "../../../view/field/warning";
+import { ATLAS, ROCK_ATLAS } from "../../atlas";
+import { Copies } from "../copies";
+import type { PaintContext, Painter } from "../painter";
 
 /**
  * How many runs of a lane's dashes a comet's lane holds at most: enough to

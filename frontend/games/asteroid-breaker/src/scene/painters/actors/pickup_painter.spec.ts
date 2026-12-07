@@ -1,5 +1,5 @@
-import { stepsIn } from "../../rules/stepper";
-import { PICKUP_BLINK_MS } from "../../rules/tuning";
+import { stepsIn } from "../../../rules/stepper";
+import { PICKUP_BLINK_MS } from "../../../rules/tuning";
 import {
   isShown,
   metricsOf,
@@ -9,8 +9,8 @@ import {
   startBoard,
   stillness,
   zoomOf,
-} from "../../testing/belt_board";
-import { placePickup } from "../../testing/field_picture";
+} from "../../../testing/belt_board";
+import { placePickup } from "../../../testing/field_picture";
 import {
   ORB_DIM,
   type OrbLook,
@@ -18,8 +18,8 @@ import {
   orbLook,
   pickupFrame,
   restingLook,
-} from "../../view/art/things";
-import { GOLDEN_ANGLE } from "../../view/effects/flourish";
+} from "../../../view/art/things";
+import { GOLDEN_ANGLE } from "../../../view/effects/flourish";
 
 /** How much larger than its frame an orb shows breathed fully in, as the kit swells it. */
 const SWELL = 0.07;

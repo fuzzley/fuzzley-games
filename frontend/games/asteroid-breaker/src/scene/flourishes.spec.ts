@@ -138,12 +138,15 @@ import { RESCUE_RING, SPRING } from "../view/effects/rescue";
 import { ZAP_LIGHT, podFlashTone } from "../view/effects/pod_glow";
 import { farthestCorner } from "../view/effects/cleared";
 import type { BeltScene } from "./belt_scene";
-import { MOST_SHARDS_FLYING } from "./painters/debris_painter";
-import { MOST_EXHAUST } from "./painters/exhaust_painter";
-import { MOST_BLASTS } from "./painters/blast_painter";
-import { POINTS_SHEET, type Scored } from "./painters/points_painter";
-import { RING_WIDTH } from "./painters/ring_painter";
-import { BAIL_OUT_SCALE } from "./painters/stray_painter";
+import { MOST_SHARDS_FLYING } from "./painters/flourishes/debris_painter";
+import { MOST_EXHAUST } from "./painters/ship/exhaust_painter";
+import { MOST_BLASTS } from "./painters/flourishes/blast_painter";
+import {
+  POINTS_SHEET,
+  type Scored,
+} from "./painters/flourishes/points_painter";
+import { RING_WIDTH } from "./painters/flourishes/ring_painter";
+import { BAIL_OUT_SCALE } from "./painters/actors/stray_painter";
 import { POINTS_ATLAS } from "./points_atlas";
 
 /** Returns the rock in a field's first slot, the keeper's large stone. */

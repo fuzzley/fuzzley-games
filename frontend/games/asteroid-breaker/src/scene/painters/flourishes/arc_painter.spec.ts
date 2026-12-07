@@ -1,7 +1,7 @@
 import { commandsOf } from "@fz/phaser/testing";
 import type { GameObjects } from "phaser";
-import type { Rock } from "../../rules/rocks/rocks";
-import { STATIC_MOST, ZAP_ARCS } from "../../rules/tuning";
+import type { Rock } from "../../../rules/rocks/rocks";
+import { STATIC_MOST, ZAP_ARCS } from "../../../rules/tuning";
 import {
   type Board,
   type FakeShell,
@@ -12,8 +12,8 @@ import {
   stillness,
   withShip,
   zoomOf,
-} from "../../testing/belt_board";
-import { fieldFrom, placeRock, shipOf } from "../../testing/field_picture";
+} from "../../../testing/belt_board";
+import { fieldFrom, placeRock, shipOf } from "../../../testing/field_picture";
 import {
   ARC_FROM,
   ARC_RIM,
@@ -24,10 +24,14 @@ import {
   arcSparkHalo,
   arcWidth,
   zapAlpha,
-} from "../../view/art/arcs";
-import { rimToward } from "../../view/art/breaks";
-import { type WrittenHalo, energyOf, haloAlpha } from "../../view/art/energy";
-import { HALO_DISC } from "./halo_painter";
+} from "../../../view/art/arcs";
+import { rimToward } from "../../../view/art/breaks";
+import {
+  type WrittenHalo,
+  energyOf,
+  haloAlpha,
+} from "../../../view/art/energy";
+import { HALO_DISC } from "../halo_painter";
 
 /** Describes a path a `Graphics` strokes: the places it runs through, on the canvas, and its line. */
 interface StrokedPath {

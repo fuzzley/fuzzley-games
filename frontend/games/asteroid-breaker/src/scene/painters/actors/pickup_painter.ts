@@ -1,13 +1,13 @@
 import type { GameObjects, Scene } from "phaser";
-import { PICKUP_RECORDS } from "../../rules/rocks/drops";
+import { PICKUP_RECORDS } from "../../../rules/rocks/drops";
 import {
   PICKUP_REACH,
   pickupFrame,
   pickupLook,
   restingLook,
-} from "../../view/art/things";
-import { Copies } from "./copies";
-import type { PaintContext, Painter } from "./painter";
+} from "../../../view/art/things";
+import { Copies } from "../copies";
+import type { PaintContext, Painter } from "../painter";
 
 /**
  * Draws the pickups floating on the field: each as its orb, breathing where

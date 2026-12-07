@@ -1,24 +1,24 @@
 import { easeOutCubic, fadeAlpha, shareDone } from "@fz/core/math";
 import { type Playing, Turns } from "@fz/core/turns";
 import type { GameObjects, Scene } from "phaser";
-import { type Moving, type Torus, copyOffsets } from "../../rules/torus";
-import { type Energy, energyOf } from "../../view/art/energy";
-import type { BeltPalette } from "../../view/colors/palette";
+import { type Moving, type Torus, copyOffsets } from "../../../rules/torus";
+import { type Energy, energyOf } from "../../../view/art/energy";
+import type { BeltPalette } from "../../../view/colors/palette";
 import {
   RESCUE_RING,
   type RescueRing,
   rescueRingAt,
-} from "../../view/effects/rescue";
+} from "../../../view/effects/rescue";
 import {
   WAVE_RING,
   type WaveRing,
   waveRingAt,
-} from "../../view/effects/cleared";
-import { RING_MS, STILL_MARK_MS } from "../../view/effects/timing";
-import { type FieldMetrics, toCanvas } from "../../view/field/field_metrics";
-import { COPY_SHARES } from "./copy_shares";
-import type { PaintContext, Painter } from "./painter";
-import { strokeRound } from "./rounds";
+} from "../../../view/effects/cleared";
+import { RING_MS, STILL_MARK_MS } from "../../../view/effects/timing";
+import { type FieldMetrics, toCanvas } from "../../../view/field/field_metrics";
+import { COPY_SHARES } from "../copy_shares";
+import type { PaintContext, Painter } from "../painter";
+import { strokeRound } from "../rounds";
 
 /** How many rings may show at once, sweeping out or standing still. */
 const POOL = 12;

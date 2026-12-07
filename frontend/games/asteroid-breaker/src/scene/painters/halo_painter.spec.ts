@@ -44,7 +44,7 @@ import {
   pickupLook,
   restingLook,
 } from "../../view/art/things";
-import { MOST_BOULDERS } from "./boulder_painter";
+import { MOST_BOULDERS } from "./flourishes/boulder_painter";
 import type { Copies } from "./copies";
 import { HALO_DISC } from "./halo_painter";
 

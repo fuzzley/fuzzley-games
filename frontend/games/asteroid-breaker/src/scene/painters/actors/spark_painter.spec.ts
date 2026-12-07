@@ -1,6 +1,6 @@
-import type { Spark } from "../../rules/sparks/sparks";
-import { stepsIn } from "../../rules/stepper";
-import { MOST_SPARKS, SPARK_LIFE_MS } from "../../rules/tuning";
+import type { Spark } from "../../../rules/sparks/sparks";
+import { stepsIn } from "../../../rules/stepper";
+import { MOST_SPARKS, SPARK_LIFE_MS } from "../../../rules/tuning";
 import {
   type Board,
   isShown,
@@ -11,18 +11,18 @@ import {
   startBoard,
   withShip,
   zoomOf,
-} from "../../testing/belt_board";
-import { placeSpark, shipOf } from "../../testing/field_picture";
-import { type WrittenHalo, haloAlpha } from "../../view/art/energy";
+} from "../../../testing/belt_board";
+import { placeSpark, shipOf } from "../../../testing/field_picture";
+import { type WrittenHalo, haloAlpha } from "../../../view/art/energy";
 import {
   SPARK_CUTS,
   SPARK_FRAMES,
   SPARK_TAIL_LENGTH,
   sparkHalo,
   sparkTurnOf,
-} from "../../view/art/sparks";
-import type { Copies } from "./copies";
-import { HALO_DISC } from "./halo_painter";
+} from "../../../view/art/sparks";
+import type { Copies } from "../copies";
+import { HALO_DISC } from "../halo_painter";
 
 /** Returns a number to three places, so places worked out two ways agree. */
 function round(value: number): number {

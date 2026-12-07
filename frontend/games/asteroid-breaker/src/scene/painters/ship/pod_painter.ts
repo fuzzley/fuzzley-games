@@ -5,9 +5,9 @@ import {
   isGuarded,
   rechargeShare,
   thrustOf,
-} from "../../rules/ship/ship";
-import type { Pilot } from "../../rules/ship/pilots";
-import type { Moving } from "../../rules/torus";
+} from "../../../rules/ship/ship";
+import type { Pilot } from "../../../rules/ship/pilots";
+import type { Moving } from "../../../rules/torus";
 import {
   createFaceMoments,
   easeLean,
@@ -16,7 +16,7 @@ import {
   liftOf,
   lookOf,
   pushOf,
-} from "../../view/art/faces";
+} from "../../../view/art/faces";
 import {
   SPARK_HALO_ALPHA,
   eyesFrame,
@@ -26,7 +26,7 @@ import {
   leanStep,
   sparkCore,
   sparksFrames,
-} from "../../view/art/pilot_art";
+} from "../../../view/art/pilot_art";
 import {
   ENGINES_BEHIND,
   FLAME_REACH,
@@ -40,12 +40,12 @@ import {
   gaugeFrame,
   rimFlashAlpha,
   rimFlashScale,
-} from "../../view/art/pod_art";
-import { blinkShown } from "../../view/effects/flourish";
-import type { FieldEvent } from "../../view/field/frame";
-import { ROCK_ATLAS } from "../atlas";
-import { Copies } from "./copies";
-import type { PaintContext, Painter } from "./painter";
+} from "../../../view/art/pod_art";
+import { blinkShown } from "../../../view/effects/flourish";
+import type { FieldEvent } from "../../../view/field/frame";
+import { ROCK_ATLAS } from "../../atlas";
+import { Copies } from "../copies";
+import type { PaintContext, Painter } from "../painter";
 
 /**
  * Draws the pod in play, each part on both sides of an edge it reaches

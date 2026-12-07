@@ -1,7 +1,11 @@
 import type { GameObjects, Scene } from "phaser";
-import { type Moving, copyOffsets } from "../../rules/torus";
-import { type Energy, type WrittenHalo, energyOf } from "../../view/art/energy";
-import type { BeltPalette } from "../../view/colors/palette";
+import { type Moving, copyOffsets } from "../../../rules/torus";
+import {
+  type Energy,
+  type WrittenHalo,
+  energyOf,
+} from "../../../view/art/energy";
+import type { BeltPalette } from "../../../view/colors/palette";
 import {
   POD_FLASH,
   type PodFlash,
@@ -10,14 +14,13 @@ import {
   podFlashAt,
   podFlashTone,
   zapShare,
-} from "../../view/effects/pod_glow";
-import type { Drawn } from "../../view/field/frame";
-import { type FieldMetrics, toCanvas } from "../../view/field/field_metrics";
-import { isNearerSides } from "./blast_painter";
-import { COPY_SHARES } from "./copy_shares";
-import type { HaloPainter } from "./halo_painter";
-import type { PaintContext, Painter } from "./painter";
-import { fillRound } from "./rounds";
+} from "../../../view/effects/pod_glow";
+import type { Drawn } from "../../../view/field/frame";
+import { type FieldMetrics, toCanvas } from "../../../view/field/field_metrics";
+import { COPY_SHARES, isNearerSides } from "../copy_shares";
+import type { HaloPainter } from "../halo_painter";
+import type { PaintContext, Painter } from "../painter";
+import { fillRound } from "../rounds";
 
 /** Holds the tones the pod lights up in: the accent's energy, and the flash's tone. */
 interface Tones {

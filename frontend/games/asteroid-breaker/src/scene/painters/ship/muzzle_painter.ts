@@ -4,12 +4,12 @@ import {
   MUZZLE_FRAME,
   MUZZLE_REACH,
   muzzleHalo,
-} from "../../view/art/energy";
-import { muzzleAt, muzzleBeatOf } from "../../view/effects/flourish";
-import type { Drawn } from "../../view/field/frame";
-import { Copies } from "./copies";
-import type { HaloPainter } from "./halo_painter";
-import type { PaintContext, Painter } from "./painter";
+} from "../../../view/art/energy";
+import { muzzleAt, muzzleBeatOf } from "../../../view/effects/flourish";
+import type { Drawn } from "../../../view/field/frame";
+import { Copies } from "../copies";
+import type { HaloPainter } from "../halo_painter";
+import type { PaintContext, Painter } from "../painter";
 
 /** The halo of each beat of the muzzle's flash, made once. */
 const MUZZLE_HALOS = [

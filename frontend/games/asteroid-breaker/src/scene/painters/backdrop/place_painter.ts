@@ -1,19 +1,19 @@
 import { paintTexture } from "@fz/phaser/scene";
 import type { GameObjects, Scene } from "phaser";
-import type { BeltPalette } from "../../view/colors/palette";
-import type { FieldMetrics } from "../../view/field/field_metrics";
-import type { FieldView } from "../../view/field/frame";
-import { placeColors } from "../../view/places/colors";
-import { Travel, flickerAt, nearSlide } from "../../view/places/motion";
+import type { BeltPalette } from "../../../view/colors/palette";
+import type { FieldMetrics } from "../../../view/field/field_metrics";
+import type { FieldView } from "../../../view/field/frame";
+import { placeColors } from "../../../view/places/colors";
+import { Travel, flickerAt, nearSlide } from "../../../view/places/motion";
 import {
   type Flash,
   MOST_FLASHES,
   type PlaceArt,
   type PlaceFrame,
   placeArt,
-} from "../../view/places/paint";
-import { type BackdropOptions, backdropOf } from "../../view/places/places";
-import type { PaintContext, Painter } from "./painter";
+} from "../../../view/places/paint";
+import { type BackdropOptions, backdropOf } from "../../../view/places/places";
+import type { PaintContext, Painter } from "../painter";
 
 /** The textures a place is painted into: what stays, the nearer stars, what stands before them, and what stands before its flashes. */
 export const PLACE_TEXTURES = {

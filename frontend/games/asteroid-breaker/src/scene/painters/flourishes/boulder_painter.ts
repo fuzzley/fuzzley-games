@@ -1,10 +1,10 @@
 import { type Playing, Turns } from "@fz/core/turns";
 import type { Point } from "@fz/phaser/shapes";
 import type { GameObjects, Scene } from "phaser";
-import { type Moving, copyOffsets } from "../../rules/torus";
-import { ROCK_RADIUS } from "../../rules/tuning";
-import type { WrittenHalo } from "../../view/art/energy";
-import type { BeltPalette } from "../../view/colors/palette";
+import { type Moving, copyOffsets } from "../../../rules/torus";
+import { ROCK_RADIUS } from "../../../rules/tuning";
+import type { WrittenHalo } from "../../../view/art/energy";
+import type { BeltPalette } from "../../../view/colors/palette";
 import {
   type BoulderGlow,
   type BoulderInks,
@@ -19,17 +19,17 @@ import {
   cracksOf,
   thrownReach,
   thrownShare,
-} from "../../view/effects/boulder";
+} from "../../../view/effects/boulder";
 import {
   type Drawn,
   type FieldEvent,
   rockSizeOf,
-} from "../../view/field/frame";
-import { type FieldMetrics, toCanvas } from "../../view/field/field_metrics";
-import { COPY_SHARES } from "./copy_shares";
-import type { HaloPainter } from "./halo_painter";
-import type { PaintContext, Painter } from "./painter";
-import { strokeRound } from "./rounds";
+} from "../../../view/field/frame";
+import { type FieldMetrics, toCanvas } from "../../../view/field/field_metrics";
+import { COPY_SHARES } from "../copy_shares";
+import type { HaloPainter } from "../halo_painter";
+import type { PaintContext, Painter } from "../painter";
+import { strokeRound } from "../rounds";
 
 /** How many boulders' breaks may show at once, each with its glow. */
 export const MOST_BOULDERS = 3;

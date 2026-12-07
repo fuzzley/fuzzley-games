@@ -1,13 +1,13 @@
-import { WEAPON_IDS } from "../../rules/catalog/weapons";
+import { WEAPON_IDS } from "../../../rules/catalog/weapons";
 import {
   type Board,
   metricsOf,
   onCanvas,
   shown,
   startBoard,
-} from "../../testing/belt_board";
-import { placeShot } from "../../testing/field_picture";
-import { SHOT_FRAMES, SHOT_REACH } from "../../view/art/energy";
+} from "../../../testing/belt_board";
+import { placeShot } from "../../../testing/field_picture";
+import { SHOT_FRAMES, SHOT_REACH } from "../../../view/art/energy";
 
 /** Returns the frame the first shot slot's image shows. */
 function frameShown(board: Board): string | undefined {

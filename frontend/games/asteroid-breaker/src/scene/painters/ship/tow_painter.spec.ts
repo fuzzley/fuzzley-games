@@ -1,15 +1,15 @@
-import type { Field } from "../../rules/field/field";
-import type { Loose } from "../../rules/hazards/loose";
-import { layTow } from "../../rules/ship/tow";
-import type { TowLink } from "../../rules/ship/tow";
-import { stepsIn } from "../../rules/stepper";
+import type { Field } from "../../../rules/field/field";
+import type { Loose } from "../../../rules/hazards/loose";
+import { layTow } from "../../../rules/ship/tow";
+import type { TowLink } from "../../../rules/ship/tow";
+import { stepsIn } from "../../../rules/stepper";
 import {
   LOOSE_LIFE_MS,
   STRAY_RADIUS,
   TOW_HOOK,
   TOW_LINK,
-} from "../../rules/tuning";
-import { ART_PALETTE } from "../../testing/art_frames";
+} from "../../../rules/tuning";
+import { ART_PALETTE } from "../../../testing/art_frames";
 import {
   type FakeShell,
   isShown,
@@ -22,14 +22,18 @@ import {
   stillness,
   withShip,
   zoomOf,
-} from "../../testing/belt_board";
-import { placeLoose, shipOf } from "../../testing/field_picture";
-import { STRAY_DROP } from "../../view/art/art";
-import { LOOSE_BLINK_MS, TOW_RADIUS } from "../../view/art/crew";
-import { FACE_MS } from "../../view/art/faces";
-import { ADRIFT_FRAMES, eyesFrame, eyesShift } from "../../view/art/pilot_art";
-import { towLineWidth } from "../../view/field/tow_line";
-import type { Copies } from "./copies";
+} from "../../../testing/belt_board";
+import { placeLoose, shipOf } from "../../../testing/field_picture";
+import { STRAY_DROP } from "../../../view/art/art";
+import { LOOSE_BLINK_MS, TOW_RADIUS } from "../../../view/art/crew";
+import { FACE_MS } from "../../../view/art/faces";
+import {
+  ADRIFT_FRAMES,
+  eyesFrame,
+  eyesShift,
+} from "../../../view/art/pilot_art";
+import { towLineWidth } from "../../../view/field/tow_line";
+import type { Copies } from "../copies";
 import type { Bubbled } from "./tow_painter";
 
 /** How much smaller a bubble in tow is drawn than a stray's. */

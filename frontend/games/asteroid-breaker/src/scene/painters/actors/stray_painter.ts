@@ -1,26 +1,26 @@
 import { lerp, shareDone } from "@fz/core/math";
 import type { GameObjects, Scene } from "phaser";
-import type { Pilot } from "../../rules/ship/pilots";
-import type { Moving } from "../../rules/torus";
-import { STRAY_RADIUS } from "../../rules/tuning";
-import { FRAMES, STRAY_DROP } from "../../view/art/art";
-import { adriftFaceOf } from "../../view/art/faces";
+import type { Pilot } from "../../../rules/ship/pilots";
+import type { Moving } from "../../../rules/torus";
+import { STRAY_RADIUS } from "../../../rules/tuning";
+import { FRAMES, STRAY_DROP } from "../../../view/art/art";
+import { adriftFaceOf } from "../../../view/art/faces";
 import {
   ADRIFT_FRAMES,
   BAIL_OUT_RADIUS,
   eyesFrame,
   eyesShift,
   lookingFrom,
-} from "../../view/art/pilot_art";
+} from "../../../view/art/pilot_art";
 import {
   BAIL_OUT_SPEED,
   bailOutShown,
   bobShare,
-} from "../../view/effects/flourish";
-import { BAIL_OUT_MS } from "../../view/effects/timing";
-import { type FieldMetrics, toCanvas } from "../../view/field/field_metrics";
-import { ATLAS } from "../atlas";
-import type { PaintContext, Painter } from "./painter";
+} from "../../../view/effects/flourish";
+import { BAIL_OUT_MS } from "../../../view/effects/timing";
+import { type FieldMetrics, toCanvas } from "../../../view/field/field_metrics";
+import { ATLAS } from "../../atlas";
+import type { PaintContext, Painter } from "../painter";
 
 /** Holds the images of a pilot in its bubble: the bubble, the pilot, white, which its ink tints, and its eyes. */
 interface Bubbled {
