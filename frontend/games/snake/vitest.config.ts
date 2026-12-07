@@ -24,9 +24,9 @@ export default defineConfig(
     },
     projects: {
       root: import.meta.dirname,
-      // The rules and the view touch no page. The specs' helpers stay with
+      // The rules, view and tools touch no page. The specs' helpers stay with
       // `dom`, as they set the game up in Angular's TestBed.
-      pure: ["src/rules", "src/view"],
+      pure: ["src/rules", "src/view", "tools"],
     },
   }),
 );

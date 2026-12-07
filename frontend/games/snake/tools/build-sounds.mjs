@@ -5,6 +5,7 @@
 //   yarn build:sounds
 
 import { join } from "node:path";
+import { CONSOLE } from "@fz/dev/script";
 import {
   arpeggio,
   envelope,
@@ -14,10 +15,14 @@ import {
   writeSoundSprite,
 } from "@fz/dev/sounds";
 
-/** @import { Sound } from "@fz/dev/sounds" */
+/** @import { Printer } from "@fz/dev/script" */
+/** @import { RenderedSprite, Sound } from "@fz/dev/sounds" */
+
+/** The folder where Snake keeps its built sound sprite and spritemap. */
+export const SOUNDS_DIR = join(import.meta.dirname, "../src/scene/sounds");
 
 /** @type {readonly Sound[]} */
-const SOUNDS = [
+export const SOUNDS = [
   // A bite: two quick blips, rising.
   {
     name: "eat",
@@ -54,10 +59,21 @@ const SOUNDS = [
   },
 ];
 
-const sprite = await writeSoundSprite(
-  SOUNDS,
-  join(import.meta.dirname, "../src/scene/sounds"),
-);
-console.log(
-  `Wrote ${SOUNDS.length} sounds, ${sprite.seconds.toFixed(2)} s, ${sprite.wav.length} bytes.`,
-);
+/**
+ * Synthesizes Snake's sound sprite into `outDir` and logs its size.
+ *
+ * @param {string} [outDir]
+ * @param {Printer} [printer]
+ * @returns {Promise<RenderedSprite>}
+ */
+export async function buildSounds(outDir = SOUNDS_DIR, printer = CONSOLE) {
+  const sprite = await writeSoundSprite(SOUNDS, outDir);
+  printer.print(
+    `Wrote ${SOUNDS.length} sounds, ${sprite.seconds.toFixed(2)} s, ${sprite.wav.length} bytes.`,
+  );
+  return sprite;
+}
+
+if (import.meta.main) {
+  await buildSounds();
+}

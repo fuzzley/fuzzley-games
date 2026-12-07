@@ -13,9 +13,9 @@
  * dark as the other arcade games' are in the catalog, and Brick Breaker
  * beside it takes the other dark one.
  */
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { withPage } from "@fz/dev/chrome";
+import { storedEntries } from "@fz/dev/script";
 import {
   SCREENSHOT_VIEWPORT,
   keepShot,
@@ -26,32 +26,55 @@ import {
   thumbRegionAround,
 } from "@fz/dev/screenshots";
 
-/** @import { Page } from "@fz/dev/chrome" */
-/** @import { Missed, ScreenshotScript, Shot } from "@fz/dev/screenshots" */
+/** @import { DevToolsConnection, Page, Viewport } from "@fz/dev/chrome" */
+/** @import { Printer } from "@fz/dev/script" */
+/**
+ * @import {
+ *   KeepShotOptions,
+ *   Missed,
+ *   ScreenshotRequest,
+ *   ScreenshotScript,
+ *   Shot,
+ * } from "@fz/dev/screenshots"
+ */
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+/**
+ * Says how {@link captureScreenshots} opens a page and writes its images,
+ * for a spec to stand in for Chrome and the disk.
+ *
+ * @typedef {object} CaptureIo
+ * @property {(devtools: DevToolsConnection, viewport: Viewport, use: (page: Page) => Promise<Shot | Missed>) => Promise<Shot | Missed>} [openPage]
+ * @property {string} [dir]
+ * @property {KeepShotOptions["write"]} [write]
+ */
+
+const ROOT = join(import.meta.dirname, "..");
 const SCREENSHOT_DIR = siteImagesFolder(ROOT, "snake");
 
 /** The palette the screenshot is taken in. */
-const THEME = "casino";
+export const THEME = "casino";
 
 /** Where the game keeps the run under way. */
-const SAVED_GAME_KEY = "snake-game";
+export const SAVED_GAME_KEY = "snake-game";
 
 /** Where the game keeps the stats, which set the best score shown. */
-const STATS_KEY = "snake-stats";
+export const STATS_KEY = "snake-stats";
 
 /**
  * The board, by its name, its element, and its element's attribute that says
  * where the scene drew it on the canvas.
  */
-const BOARD = { name: "board", element: "app-board", drawnAt: "data-board" };
+export const BOARD = {
+  name: "board",
+  element: "app-board",
+  drawnAt: "data-board",
+};
 
 /**
  * The run shown, as the game keeps one: the snake from head to tail, three
  * squares and one for each apple eaten, heading right.
  */
-const RUN = {
+export const RUN = {
   version: 1,
   snake: [
     [10, 7],
@@ -80,7 +103,7 @@ const RUN = {
 };
 
 /** The stats kept beside it, for a best score above the run's. */
-const STATS = {
+export const STATS = {
   version: 1,
   slow: { runs: 3, best: 9, longest: 12 },
   normal: { runs: 14, best: 21, longest: 24 },
@@ -95,13 +118,13 @@ const STATS = {
  * @param {string} url
  * @returns {Promise<Shot | Missed>}
  */
-async function capture(page, url) {
+export async function capture(page, url) {
   await setUpPage(page, {
     theme: THEME,
-    stored: {
-      [SAVED_GAME_KEY]: JSON.stringify(RUN),
-      [STATS_KEY]: JSON.stringify(STATS),
-    },
+    stored: storedEntries({
+      [SAVED_GAME_KEY]: RUN,
+      [STATS_KEY]: STATS,
+    }),
   });
   await page.navigate(url);
   const score = String(RUN.eaten);
@@ -114,20 +137,37 @@ async function capture(page, url) {
   };
 }
 
+/**
+ * Captures and keeps Snake's site screenshots from a running server.
+ *
+ * @param {DevToolsConnection} devtools
+ * @param {Pick<ScreenshotRequest, "url" | "force">} request
+ * @param {Printer} printer
+ * @param {CaptureIo} [io]
+ * @returns {Promise<number>}
+ */
+export async function captureScreenshots(
+  devtools,
+  { url, force },
+  printer,
+  { openPage = withPage, dir = SCREENSHOT_DIR, write } = {},
+) {
+  return keepShot(
+    await openPage(devtools, SCREENSHOT_VIEWPORT, (page) => capture(page, url)),
+    dir,
+    printer,
+    { force, ...(write === undefined ? {} : { write }) },
+  );
+}
+
 /** @type {ScreenshotScript} */
-const SCRIPT = {
+export const SCRIPT = {
   game: "Snake",
   root: ROOT,
   port: 9003,
-  capture: async (devtools, { url, force }, printer) =>
-    keepShot(
-      await withPage(devtools, SCREENSHOT_VIEWPORT, (page) =>
-        capture(page, url),
-      ),
-      SCREENSHOT_DIR,
-      printer,
-      { force },
-    ),
+  capture: captureScreenshots,
 };
 
-process.exitCode = await runScreenshotScript(SCRIPT);
+if (import.meta.main) {
+  process.exitCode = await runScreenshotScript(SCRIPT);
+}

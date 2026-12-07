@@ -26,13 +26,24 @@ import {
   whenAllSettle,
 } from "@fz/dev/layout";
 
-/** @import { BoardBox, PhaserBoard } from "@fz/dev/layout" */
+/** @import { DevToolsConnection } from "@fz/dev/chrome" */
+/**
+ * @import {
+ *   BoardBox,
+ *   LayoutCheck,
+ *   LayoutProblem,
+ *   LayoutScript,
+ *   PhaserBoard,
+ * } from "@fz/dev/layout"
+ */
 
 /**
  * Stores settings that show the on-screen arrows with a mouse too. It runs
  * in the page before its scripts, so it uses nothing from this module.
+ *
+ * @returns {void}
  */
-function wantArrows() {
+export function wantArrows() {
   localStorage.setItem(
     "snake-settings",
     JSON.stringify({
@@ -50,7 +61,7 @@ function wantArrows() {
  *
  * @type {PhaserBoard}
  */
-const BOARD = {
+export const BOARD = {
   name: "board",
   element: "app-board",
   drawnAt: "data-board",
@@ -68,7 +79,7 @@ const BOARD = {
  * @param {BoardBox} [box]
  * @returns {string[]}
  */
-function inspectSquaresAndArrows(box) {
+export function inspectSquaresAndArrows(box) {
   /** @type {string[]} */
   const problems = [];
   // Under 360 CSS px wide, the arrows under the board leave it no more.
@@ -103,28 +114,48 @@ function inspectSquaresAndArrows(box) {
   return problems;
 }
 
-process.exitCode = await runLayoutScript({
+/**
+ * Checks Snake's layout with and without the on-screen arrows, tagging
+ * problems found with the arrows by shape name.
+ *
+ * @param {DevToolsConnection} devtools
+ * @param {string} url
+ * @param {(devtools: DevToolsConnection, check: LayoutCheck) => Promise<LayoutProblem[]>} [runCheck]
+ * @returns {Promise<LayoutProblem[]>}
+ */
+export async function checkSnakeLayout(
+  devtools,
+  url,
+  runCheck = checkPhaserLayout,
+) {
+  const bare = {
+    url,
+    ready: PHASER_CANVAS_READY,
+    board: BOARD,
+    inspect: inspectSquaresAndArrows,
+  };
+  const arrowed = { ...bare, before: wantArrows };
+  const [withoutArrows, withArrows] = await whenAllSettle([
+    runCheck(devtools, bare),
+    runCheck(devtools, arrowed),
+  ]);
+  return [
+    ...withoutArrows,
+    ...withArrows.map((found) => ({
+      ...found,
+      shape: `${found.shape}, with the arrows`,
+    })),
+  ];
+}
+
+/** @type {LayoutScript} */
+export const LAYOUT_SCRIPT = {
   game: "Snake",
   root: join(import.meta.dirname, ".."),
-  check: async (devtools, url) => {
-    const bare = {
-      url,
-      ready: PHASER_CANVAS_READY,
-      board: BOARD,
-      inspect: inspectSquaresAndArrows,
-    };
-    const arrowed = { ...bare, before: wantArrows };
-    const [withoutArrows, withArrows] = await whenAllSettle([
-      checkPhaserLayout(devtools, bare),
-      checkPhaserLayout(devtools, arrowed),
-    ]);
-    return [
-      ...withoutArrows,
-      ...withArrows.map((found) => ({
-        ...found,
-        shape: `${found.shape}, with the arrows`,
-      })),
-    ];
-  },
+  check: checkSnakeLayout,
   holds: `at each shape and turn, with and without the arrows: ${PHASER_CHECKED_AT}`,
-});
+};
+
+if (import.meta.main) {
+  process.exitCode = await runLayoutScript(LAYOUT_SCRIPT);
+}
