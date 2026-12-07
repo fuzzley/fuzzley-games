@@ -3,8 +3,7 @@ import { FLIGHT_FIXTURES } from "../../../testing/flight_fixtures";
 import { fly } from "../../flight/flight";
 import type { Struck } from "../../flight/hooks";
 import { LEGEND } from "../../levels/legend";
-import { TRAIT_RULES } from "../trait_rules";
-import { PLATED_RULE } from "./plated";
+import { PLATED_RULE, TRAIT_RULES } from "../trait_rules";
 
 /** The plates of a `v` or a `V`, underneath. */
 const UNDER = LEGEND.v.plates;

@@ -1,6 +1,6 @@
 import { AIM_COUNT } from "@fz/brick-wall/rules/aims";
 import { type Waypoint, positionAt } from "@fz/brick-wall/rules/track";
-import { createRandom } from "@fz/core/random";
+import { createRandom, drawFrom } from "@fz/core/random";
 import {
   randomField,
   randomStart,
@@ -29,7 +29,7 @@ function guidesOf(seed: number): Cast[] {
   return Array.from({ length: 200 }, () => ({
     start: randomStart(randomField(random), random),
     shot: { aim: Math.floor(random() * AIM_COUNT) },
-    turns: [1, 3, 5][Math.floor(random() * 3)] ?? 3,
+    turns: drawFrom([1, 3, 5], random),
   }));
 }
 

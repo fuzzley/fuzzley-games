@@ -4,8 +4,7 @@ import { FLIGHT_FIXTURES } from "../../../testing/flight_fixtures";
 import { eventsOf, flyAt, near, timeless } from "../../../testing/shots";
 import type { FlightEvent } from "../../flight/events";
 import { type Flown, fly } from "../../flight/flight";
-import { TRAIT_RULES } from "../trait_rules";
-import { HOLDS_RULE } from "./holds";
+import { HOLDS_RULE, TRAIT_RULES } from "../trait_rules";
 
 /** A lone hatch in the middle of its row. */
 const LONE = ["....=...."];

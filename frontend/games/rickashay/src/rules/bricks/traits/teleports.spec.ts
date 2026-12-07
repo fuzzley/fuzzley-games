@@ -4,8 +4,7 @@ import { eventsOf, flyAt } from "../../../testing/shots";
 import type { Brick } from "../../catalog/kinds";
 import { fly } from "../../flight/flight";
 import type { Hooks } from "../../flight/hooks";
-import { TRAIT_RULES } from "../trait_rules";
-import { TELEPORTS_RULE } from "./teleports";
+import { TELEPORTS_RULE, TRAIT_RULES } from "../trait_rules";
 
 /** Returns a portal, its twin in the wall cell given, or none. */
 function portalOf(twin: number | null): Brick {

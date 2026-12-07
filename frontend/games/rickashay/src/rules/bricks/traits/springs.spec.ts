@@ -5,8 +5,7 @@ import type { FlightEvent } from "../../flight/events";
 import { type Flown, fly } from "../../flight/flight";
 import { playRound } from "../../round/round";
 import { FLIGHT_RULES } from "../../tuning";
-import { TRAIT_RULES } from "../trait_rules";
-import { SPRINGS_RULE } from "./springs";
+import { SPRINGS_RULE, TRAIT_RULES } from "../trait_rules";
 
 /** A spring brick by the right wall, which a shot at 45° from the floor's middle meets off that wall. */
 const BY_THE_WALL = ["........S"];

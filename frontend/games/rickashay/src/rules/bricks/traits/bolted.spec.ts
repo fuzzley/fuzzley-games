@@ -7,8 +7,7 @@ import type { FlightEvent } from "../../flight/events";
 import { fly } from "../../flight/flight";
 import { WALL_LEGEND } from "../../levels/legend";
 import { FLIGHT_RULES } from "../../tuning";
-import { TRAIT_RULES } from "../trait_rules";
-import { BOLTED_RULE } from "./bolted";
+import { BOLTED_RULE, TRAIT_RULES } from "../trait_rules";
 
 /** Returns the lock a character of a level's picture writes, alone in its wall's first cell. */
 function lockOf(character: string): Brick {

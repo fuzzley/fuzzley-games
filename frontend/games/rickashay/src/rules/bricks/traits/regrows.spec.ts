@@ -3,7 +3,6 @@ import { aimAt, eventsOf, startAt } from "../../../testing/shots";
 import { playRound } from "../../round/round";
 import { FLIGHT_RULES } from "../../tuning";
 import { TRAIT_RULES } from "../trait_rules";
-import { REGROWS_RULE } from "./regrows";
 
 /** The moss brick's wall cell, by the right wall, which a shot at 45° from the floor's middle meets off that wall. */
 const MOSS = cellOf(8, 0);
@@ -11,17 +10,13 @@ const MOSS = cellOf(8, 0);
 /** The shot at 45°. */
 const AT_45 = { aim: aimAt(45) };
 
-describe("REGROWS_RULE", () => {
-  it("is the game's rule for a moss brick", () => {
-    expect(TRAIT_RULES.regrows).toBe(REGROWS_RULE);
-  });
-
+describe("TRAIT_RULES.regrows", () => {
   it("acts at no moment of a flight", () => {
-    expect(REGROWS_RULE).toEqual({});
+    expect(TRAIT_RULES.regrows).toEqual({});
   });
 });
 
-describe("REGROWS_RULE, played", () => {
+describe("TRAIT_RULES.regrows, played", () => {
   // Off the right wall into the moss brick by it, once, and home.
   it.each([
     ["M", 2],
