@@ -40,15 +40,17 @@ import {
   SMALLEST,
   checkLayout,
   checkPhaserLayout,
+  clickResumeButton,
   runLayoutScript,
   shapesAt,
+  sidePanelDeck,
   whenAllSettle,
 } from "@fz/dev/layout";
+import { storedRun } from "@fz/dev/script";
 import {
   CLEARING_RUN,
   SAVED_GAME_KEY,
   loadScreenshotApi,
-  storedRun,
 } from "./stored_run.mjs";
 
 /** @import { DevToolsConnection } from "@fz/dev/chrome" */
@@ -72,18 +74,9 @@ const FIELD = {
   placeholder: ".placeholder .field",
   ring: ".ring",
   card: ".card",
-  deck: {
-    drawnAt: "data-panels",
-    zones: ["left", "right"],
-    // `PANEL_WIDTH_CSS_PX.least`, in `@fz/phaser/layout`.
-    least: 172,
-    allOrNone: true,
-    // `PANEL_GAP_CSS_PX` and `PANEL_WIDTH_CSS_PX.least`, which a side must
-    // spare for the panels at the check's whole pixel ratios, past the
-    // wall (`WALL_CSS_PX`), which the field's cells (`data-field`) leave
-    // out and the panels keep their gap from.
-    spare: { room: "data-room", least: 12 + 172 + 2 },
-  },
+  // 2 CSS px for the wall (`WALL_CSS_PX`), which `data-field` leaves out and
+  // the panels keep their gap from.
+  deck: sidePanelDeck(2),
 };
 
 /**
@@ -174,8 +167,8 @@ const CLEARED_TIMEOUT_MS = 60_000;
 /**
  * Keeps a run where the game keeps one, and goes on with it, by its Paused
  * card's Resume, once the page has taken it up and drawn its field, in the
- * page before its own scripts. It is sent as its source, so it uses nothing
- * from this module.
+ * page before its own scripts. It is sent as its source with
+ * {@link clickResumeButton}, so it uses nothing else from this module.
  *
  * @param {string} key Where the game keeps the run.
  * @param {string} stored The run as storage keeps it.
@@ -188,12 +181,7 @@ function keepRunAndGoOn(key, stored, drawn) {
       .querySelector("app-board")
       ?.getAttribute("data-outcome");
     if (outcome === "cleared") return;
-    const resume = [
-      ...document.querySelectorAll("app-board .card button"),
-    ].find((button) => button.textContent?.trim() === "Resume");
-    if (document.querySelector(drawn) && resume instanceof HTMLElement) {
-      resume.click();
-    }
+    if (document.querySelector(drawn)) clickResumeButton();
     requestAnimationFrame(goOn);
   };
   requestAnimationFrame(goOn);
@@ -215,6 +203,7 @@ function clearing(api) {
       storedRun(api, CLEARING_RUN).stored,
       PHASER_CANVAS_READY,
     ],
+    helpers: [clickResumeButton],
   };
 }
 
@@ -259,9 +248,11 @@ async function checkBoth(devtools, url) {
   ];
 }
 
-process.exitCode = await runLayoutScript({
-  game: "Brick Breaker",
-  root: join(import.meta.dirname, ".."),
-  check: checkBoth,
-  holds: `at each shape and turn: ${PHASER_CHECKED_AT}; and the Cleared card at each shape`,
-});
+if (import.meta.main) {
+  process.exitCode = await runLayoutScript({
+    game: "Brick Breaker",
+    root: join(import.meta.dirname, ".."),
+    check: checkBoth,
+    holds: `at each shape and turn: ${PHASER_CHECKED_AT}; and the Cleared card at each shape`,
+  });
+}

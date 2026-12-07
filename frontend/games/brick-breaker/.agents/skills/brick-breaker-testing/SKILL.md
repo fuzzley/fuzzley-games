@@ -103,10 +103,10 @@ Run these from `frontend/games/brick-breaker/`.
   broken or worn through the rules. The screenshots' and the layout
   check's scripts take it through `SCREENSHOT_API`
   (`src/testing/screenshot_api.ts`), whose types are
-  `src/testing/script_api.ts`'s, and `tools/stored_run.mjs` stores it
-  under the rules' `SAVED_GAME_VERSION`. So the scripts store whatever
-  shape the rules keep. Only `SAVED_GAME_KEY` there is a copy of the
-  shell's.
+  `src/testing/script_api.ts`'s, and `@fz/dev/script`'s `storedRun()` stores
+  it under the rules' `SAVED_GAME_VERSION`. So the scripts store whatever
+  shape the rules keep. Only `SAVED_GAME_KEY` in `tools/stored_run.mjs` is a
+  copy of the shell's.
 - **Each script's run has a spec in `pure`:**
   `tools/capture-screenshots.spec.ts` holds `RUN` to being taken up by the
   rules, and `tools/stored_run.spec.ts` holds `CLEARING_RUN` to clearing

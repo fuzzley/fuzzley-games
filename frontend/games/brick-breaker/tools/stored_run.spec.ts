@@ -1,3 +1,4 @@
+import { storedRun } from "@fz/dev/script";
 import { type Field, createField } from "../src/rules/field/field";
 import { tallyOf } from "../src/rules/field/scoring";
 import { LEVELS, parseLevel } from "../src/rules/levels/levels";
@@ -12,7 +13,7 @@ import { stepsIn } from "../src/rules/stepper";
 import { stepTimes } from "../src/testing/field_picture";
 import { SCREENSHOT_API } from "../src/testing/screenshot_api";
 import type { ScreenshotApi } from "../src/testing/script_api";
-import { CLEARING_RUN, loadScreenshotApi, storedRun } from "./stored_run.mjs";
+import { CLEARING_RUN, loadScreenshotApi } from "./stored_run.mjs";
 
 /** Returns the field of a run storage holds, taken up by the rules as the page takes it up. */
 function takenUpField(stored: string): Field {
@@ -48,8 +49,8 @@ describe("loadScreenshotApi", () => {
   });
 });
 
-describe("storedRun", () => {
-  it("stores the run kept, stamped with the version the shell takes it up under, paused", () => {
+describe("CLEARING_RUN", () => {
+  it("stores paused under the version the shell takes up", () => {
     const { stored } = storedRun(SCREENSHOT_API, CLEARING_RUN);
 
     const kept = JSON.parse(stored) as Record<string, unknown>;
@@ -59,14 +60,6 @@ describe("storedRun", () => {
     }).toEqual({ version: SAVED_GAME_VERSION, outcome: "paused" });
   });
 
-  it("hands back the run as the rules keep it", () => {
-    const { saved } = storedRun(SCREENSHOT_API, CLEARING_RUN);
-
-    expect(saved).toEqual(SCREENSHOT_API.keptRun(CLEARING_RUN));
-  });
-});
-
-describe("CLEARING_RUN", () => {
   it("clears its level as it goes on, its ball still on the paddle, with double pay and every star", () => {
     const { stored } = storedRun(SCREENSHOT_API, CLEARING_RUN);
     const field = takenUpField(stored);

@@ -23,13 +23,15 @@ import { fileURLToPath } from "node:url";
 import { withPage } from "@fz/dev/chrome";
 import {
   SCREENSHOT_VIEWPORT,
+  clickResumeButton,
   keepShot,
   runScreenshotScript,
   setUpPage,
   siteImagesFolder,
   takenUpBoard,
 } from "@fz/dev/screenshots";
-import { SAVED_GAME_KEY, loadScreenshotApi, storedRun } from "./stored_run.mjs";
+import { storedRun } from "@fz/dev/script";
+import { SAVED_GAME_KEY, loadScreenshotApi } from "./stored_run.mjs";
 
 /** @import { Page } from "@fz/dev/chrome" */
 /** @import { Missed, ScreenshotScript, Shot } from "@fz/dev/screenshots" */
@@ -95,15 +97,13 @@ export function shownRun(api) {
 
 /**
  * Goes on with the run taken up, by the card's Resume, and returns what the
- * board says then. It runs in the page, so it uses nothing from this module.
+ * board says then. It runs in the page with {@link clickResumeButton}, so it
+ * uses nothing else from this module.
  *
  * @returns {Promise<{outcome: string, card: string}>}
  */
 async function goOn() {
-  const resume = [...document.querySelectorAll("app-board .card button")].find(
-    (button) => button.textContent?.trim() === "Resume",
-  );
-  if (resume instanceof HTMLButtonElement) resume.click();
+  clickResumeButton();
   // Long enough for the card's change to draw.
   await new Promise((resolve) => setTimeout(resolve, 400));
   const card = document.querySelector("app-board .card")?.textContent ?? "";
@@ -131,7 +131,7 @@ async function capture(page, url, run) {
   await page.navigate(url);
   const field = await takenUpBoard(page, FIELD, run.score);
   if ("problem" in field) return field;
-  const goneOn = await page.evaluate(goOn);
+  const goneOn = await page.evaluateWith([clickResumeButton], goOn);
   if (goneOn.outcome !== "playing" || !goneOn.card.includes("to launch")) {
     return { problem: `the run didn't go on: ${goneOn.card}` };
   }

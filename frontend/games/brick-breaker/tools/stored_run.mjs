@@ -5,9 +5,9 @@
  * one `check-layout.mjs` checks the Cleared card over.
  */
 import { join } from "node:path";
-import { importThroughVite } from "@fz/dev/script";
+import { loadGameExport } from "@fz/dev/script";
 
-/** @import { BrickPlace, KeptGame, ScreenshotApi, ScreenshotRun } from "../src/testing/script_api.ts" */
+/** @import { BrickPlace, ScreenshotApi, ScreenshotRun } from "../src/testing/script_api.ts" */
 
 const ROOT = join(import.meta.dirname, "..");
 
@@ -49,37 +49,15 @@ function wholeRow(row) {
 }
 
 /**
- * A run kept by the rules, and as a page's storage holds it.
- *
- * @typedef {{saved: KeptGame, stored: string}} StoredRun
- */
-
-/**
  * Returns what the scripts take from the game's own code, `SCREENSHOT_API`
  * in `src/testing/screenshot_api.ts`, loaded through Vite.
  *
  * @returns {Promise<ScreenshotApi>}
  */
-export async function loadScreenshotApi() {
-  const module = await importThroughVite(
-    join(ROOT, "src/testing/screenshot_api.ts"),
+export function loadScreenshotApi() {
+  return loadGameExport(
     ROOT,
+    "src/testing/screenshot_api.ts",
+    "SCREENSHOT_API",
   );
-  return /** @type {ScreenshotApi} */ (module["SCREENSHOT_API"]);
-}
-
-/**
- * Returns a run kept by the rules, and as a page's storage holds it,
- * stamped with the version the shell keeps it under.
- *
- * @param {ScreenshotApi} api
- * @param {ScreenshotRun} run
- * @returns {StoredRun}
- */
-export function storedRun(api, run) {
-  const saved = api.keptRun(run);
-  return {
-    saved,
-    stored: JSON.stringify({ version: api.savedGameVersion, ...saved }),
-  };
 }
