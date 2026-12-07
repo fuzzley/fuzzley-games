@@ -25,6 +25,12 @@
 import { join } from "node:path";
 import { withPage } from "@fz/dev/chrome";
 import {
+  STEADY_FRAME_MS,
+  clickResumeButton,
+  pressPhaserKey,
+  steadyFrames,
+} from "@fz/dev/page-helpers";
+import {
   SCREENSHOT_VIEWPORT,
   keepShot,
   runScreenshotScript,
@@ -33,10 +39,12 @@ import {
   takenUpBoard,
   thumbRegionAround,
 } from "@fz/dev/screenshots";
-import { CONSOLE } from "@fz/dev/script";
-import { SAVED_GAME_KEY, loadScreenshotApi, storedRun } from "./stored_run.mjs";
+import { CONSOLE, storedRun } from "@fz/dev/script";
+import { WALL_FIELD } from "@fz/dev/wall-layout";
+import { SAVED_GAME_KEY, loadScreenshotApi } from "./stored_run.mjs";
 
 /** @import { Page } from "@fz/dev/chrome" */
+/** @import { PhaserKeyPress, SteadyClock } from "@fz/dev/page-helpers" */
 /** @import { Missed, ScreenshotScript, ScreenshotScriptIo, Shot } from "@fz/dev/screenshots" */
 /** @import { ScreenshotApi, ScriptRun } from "../src/testing/script_api.ts" */
 
@@ -51,16 +59,6 @@ const THEME = "casino";
 
 /** The seed of the page's `Math.random`, which the shards burst by. */
 const SEED = 9;
-
-/**
- * The field, by its name, its element, and its element's attribute that says
- * where the scene drew it on the canvas.
- */
-const FIELD = {
-  name: "field",
-  element: "fz-wall-board",
-  drawnAt: "data-field",
-};
 
 /**
  * The run shown, as `keptRun()` keeps it: begun on Gatehouse, on a field 11
@@ -83,14 +81,6 @@ export const AIM = 415;
 export const FRAMES_IN_AIR = 64;
 
 /**
- * How long each of the page's frames takes on the clock it runs on, in ms:
- * a whole number, so every frame's time is exact, and shorter than a 60th
- * of a second, which Phaser cuts a frame's time down to while the page is
- * out of focus.
- */
-const FRAME_MS = 16;
-
-/**
  * The aim straight up, 90 degrees, which a shot is aimed from as the page
  * loads: `STRAIGHT_UP` in `@fz/brick-wall/view/aim_settings`, which Node,
  * running this script, can't import, and which the spec holds it to.
@@ -105,19 +95,12 @@ export const STRAIGHT_UP = 328;
 export const AIMS_A_PRESS = 4;
 
 /**
- * A key pressed on the board, by its `code`, the `keyCode` Phaser reads, and
- * whether Shift is held.
- *
- * @typedef {{code: string, keyCode: number, shift: boolean}} KeyPress
- */
-
-/**
  * Returns the keys a player would press to aim a shot from straight up:
  * the left arrow a degree more, or the right a degree less, then the rest
  * of the way a quarter of a degree at a press, with Shift.
  *
  * @param {number} aim The aim, by its index.
- * @returns {KeyPress[]}
+ * @returns {PhaserKeyPress[]}
  */
 export function aimingKeys(aim) {
   const turn =
@@ -163,55 +146,6 @@ export function shownRun(api) {
 }
 
 /**
- * The clock of steady frames a page runs on: the frames drawn so far, the
- * time `requestAnimationFrame` handed the last, what to call before the
- * next frame's callbacks, and the frame past which no callback runs.
- *
- * @typedef {object} SteadyClock
- * @property {number} frame
- * @property {number} drawn
- * @property {((frame: number) => void) | null} onFrame
- * @property {number} heldAfter
- */
-
-/**
- * Runs the page on a clock of steady frames, in the page before its own
- * scripts: each frame of `requestAnimationFrame` is handed a time a frame
- * on from the last, and `performance.now()` reads the frame's time, so
- * Phaser plays each frame for the same time however fast Chrome draws. It
- * keeps the clock as `steadyClock` on the window, whose `onFrame` is called
- * once, before the next frame's callbacks, and past whose `heldAfter` no
- * callback runs again, the page left as that frame drew it. It is sent as
- * its source, so it uses nothing from this module.
- *
- * @param {number} frameMs
- */
-export function steadyFrames(frameMs) {
-  const nextFrame = window.requestAnimationFrame.bind(window);
-  /** @type {SteadyClock} */
-  const clock = {
-    frame: 0,
-    drawn: -1,
-    onFrame: null,
-    heldAfter: Number.POSITIVE_INFINITY,
-  };
-  window.requestAnimationFrame = (callback) =>
-    nextFrame((drawn) => {
-      // Every callback of a frame is handed the same time.
-      if (drawn !== clock.drawn) {
-        clock.drawn = drawn;
-        clock.frame++;
-        const onFrame = clock.onFrame;
-        clock.onFrame = null;
-        onFrame?.(clock.frame);
-      }
-      if (clock.frame <= clock.heldAfter) callback(clock.frame * frameMs);
-    });
-  performance.now = () => clock.frame * frameMs;
-  Reflect.set(window, "steadyClock", clock);
-}
-
-/**
  * Goes on with the run taken up, by the card's Resume, aims the next shot
  * by the keys handed once it is under way, waits for the game to say the
  * aim, lets the shot fly at Space on the next frame, holds the page a
@@ -219,10 +153,10 @@ export function steadyFrames(frameMs) {
  * the run's stage, the field's depth, whether a card still shows over the
  * field, whether the aim was said before the shot flew, whether the flight
  * is in the air, as the bar's Skip says, and whether the page was held. An
- * aim not said lets nothing fly. It runs in the page, on
- * {@link steadyFrames}' clock, so it uses nothing from this module.
+ * aim not said lets nothing fly. It runs in the page alongside
+ * `clickResumeButton()` and `pressPhaserKey()`, on `steadyFrames()`' clock.
  *
- * @param {readonly KeyPress[]} keys
+ * @param {readonly PhaserKeyPress[]} keys
  * @param {string} aimed What the game says once the keys have aimed.
  * @param {number} framesInAir
  * @returns {Promise<{outcome: string, depth: number, card: boolean, said: boolean, flying: boolean, held: boolean}>}
@@ -241,30 +175,9 @@ async function goOn(keys, aimed, framesInAir) {
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
   };
-  /**
-   * Presses a key on the board, Phaser's keyboard target, and lets it go.
-   *
-   * @param {KeyPress} press
-   */
-  const press = ({ code, keyCode, shift }) => {
-    for (const type of ["keydown", "keyup"]) {
-      const event = new KeyboardEvent(type, {
-        key: code,
-        code,
-        shiftKey: shift,
-        bubbles: true,
-      });
-      // Phaser reads a key's code from `keyCode`, which a made event leaves 0.
-      Object.defineProperty(event, "keyCode", { get: () => keyCode });
-      board?.dispatchEvent(event);
-    }
-  };
-  const resume = [
-    ...document.querySelectorAll("fz-wall-board .card button"),
-  ].find((button) => button.textContent.trim() === "Resume");
-  if (resume instanceof HTMLButtonElement) resume.click();
+  clickResumeButton("fz-wall-board");
   await until(() => board?.getAttribute("data-outcome") === "playing");
-  for (const key of keys) press(key);
+  for (const key of keys) pressPhaserKey(board, key);
   const said = () =>
     [...document.querySelectorAll("[aria-live]")].some((region) =>
       region.textContent.includes(aimed),
@@ -275,7 +188,7 @@ async function goOn(keys, aimed, framesInAir) {
   if (saidAim) {
     // Let fly as a frame begins, before Phaser reads the keys in it.
     clock.onFrame = (frame) => {
-      press({ code: "Space", keyCode: 32, shift: false });
+      pressPhaserKey(board, { code: "Space", keyCode: 32, shift: false });
       clock.heldAfter = frame + framesInAir;
     };
     await until(() => clock.frame > clock.heldAfter);
@@ -303,16 +216,17 @@ async function goOn(keys, aimed, framesInAir) {
  * @returns {Promise<Shot | Missed>}
  */
 async function capture(page, url, run) {
-  await page.beforeLoad(steadyFrames, FRAME_MS);
+  await page.beforeLoad(steadyFrames, STEADY_FRAME_MS, true);
   await setUpPage(page, {
     theme: THEME,
     stored: { [SAVED_GAME_KEY]: run.stored },
     seed: SEED,
   });
   await page.navigate(url);
-  const field = await takenUpBoard(page, FIELD, run.score);
+  const field = await takenUpBoard(page, WALL_FIELD, run.score);
   if ("problem" in field) return field;
-  const goneOn = await page.evaluate(
+  const goneOn = await page.evaluateWith(
+    [clickResumeButton, pressPhaserKey],
     goOn,
     aimingKeys(AIM),
     run.aimed,

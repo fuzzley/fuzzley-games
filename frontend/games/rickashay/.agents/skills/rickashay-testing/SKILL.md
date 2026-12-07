@@ -237,7 +237,9 @@ the game's own.
   what the script reads of it.
 - **The layout check and the screenshots take up a run kept by the
   rules** (`keptRun()`, `src/testing/kept_run.ts`), stored as the game
-  stores one by `tools/stored_run.mjs`. The layout check's `LAYOUT_RUN`
+  stores one by `@fz/dev/script`'s `storedRun()`, with
+  `tools/stored_run.mjs` holding `SAVED_GAME_KEY`, `LAYOUT_RUN`, and
+  `loadScreenshotApi()`. The layout check's `LAYOUT_RUN`
   plays a round of level 1 straight up and raises the score to five
   figures, the longest the check holds beside the game's name.
 - **The layout check inspects only pages at rest:** a level waiting for its
