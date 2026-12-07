@@ -59,8 +59,8 @@ const LEAST_STEPS = 100;
 /** The finest power of ten a slider steps by, as finely as `FEEL` writes a number. */
 const FINEST_PLACE = -6;
 
-/** The comment that opens the lines Copy the numbers writes, naming their file and record. */
-const LINES_FROM = "// src/view/moment/feel.ts, FEEL";
+/** The comment that opens the lines Copy the numbers writes, naming the slice files where `FEEL`'s numbers live. */
+const LINES_FROM = "// src/view/moment/feel/*.ts, FEEL slices";
 
 /**
  * The debug menu's sliders, one for each number of the feel, in `FEEL`'s
@@ -84,10 +84,10 @@ export function formatTuning(id: keyof FeelTuning, value: number): string {
 }
 
 /**
- * Returns the lines of `FEEL` a tuning would replace, under a comment
- * naming the file: each number its slider writes otherwise than the
- * design's, by its id and as the file writes it, in its order, or a line
- * saying none has moved.
+ * Returns the lines of `FEEL`'s slices a tuning would replace, under a
+ * comment naming the slice folder: each number its slider writes otherwise
+ * than the design's, by its id and as its slice writes it, in `FEEL`'s
+ * order, or a line saying none has moved.
  */
 export function tuningLines(tuned: FeelTuning): string {
   const moved = keysOf(FEEL).filter(

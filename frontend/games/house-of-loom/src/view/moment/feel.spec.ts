@@ -1,6 +1,11 @@
 import { keysOf } from "@fz/core/records";
 import { FLUFFY } from "./dressing/charge";
 import { FEEL, type FeelTuning } from "./feel";
+import { DRESSING_FEEL } from "./feel/dressing";
+import { EFFECTS_FEEL } from "./feel/effects";
+import { FUR_FEEL } from "./feel/fur";
+import { ROOM_FEEL } from "./feel/room";
+import { VISITS_FEEL } from "./feel/visits";
 
 /** Pinned baseline for every tuning number in FeelTuning. */
 const PINNED_FEEL: FeelTuning = {
@@ -335,8 +340,17 @@ describe("FEEL", () => {
     expect(FEEL[name]).toBe(PINNED_FEEL[name]);
   });
 
-  it("holds no unpinned keys", () => {
-    expect(keysOf(FEEL)).toEqual(keysOf(PINNED_FEEL));
+  it("holds no unpinned keys and no duplicate keys across domain slices", () => {
+    const sliceKeys = [
+      ...keysOf(DRESSING_FEEL),
+      ...keysOf(FUR_FEEL),
+      ...keysOf(VISITS_FEEL),
+      ...keysOf(ROOM_FEEL),
+      ...keysOf(EFFECTS_FEEL),
+    ];
+
+    expect([...sliceKeys].sort()).toEqual([...keysOf(FEEL)].sort());
+    expect([...keysOf(FEEL)].sort()).toEqual([...keysOf(PINNED_FEEL)].sort());
   });
 
   it("spreads a rug over dropMs + roomSettleMs and washes walls over dropMs + 140", () => {
