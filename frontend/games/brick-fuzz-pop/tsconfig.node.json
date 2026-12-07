@@ -1,6 +1,7 @@
 {
-  // What runs in Node through Vite: the configs Vite and Vitest run, and the
-  // specs under tools/, of the scripts there and of eslint.config.js.
+  // What runs through Vite rather than in the app: the configs Vite and
+  // Vitest run, the specs of the scripts under tools/, and the sound lab's
+  // page, which the dev server alone serves.
   // @fz/style's Vite plugin imports its modules by their full file names, as
   // Node needs.
   "extends": "./tsconfig.json",

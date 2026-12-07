@@ -39,8 +39,10 @@ Then:
   coverage, then `sim` without.
 - **A line only a replay reaches counts as untested.** Coverage measures
   `dom` and `pure`, not `sim`, so the rules' own specs hold the rules to
-  their floor. `vitest.config.ts` has the floors; `src/testing/` and
-  `tools/` are measured with none.
+  their floor. `vitest.config.ts` has the floors, including `HELD_AS_RULES`
+  in `src/testing/`; the remaining helpers in `src/testing/` and `tools/`
+  are measured with none, while a nested `testing/` folder inside a layer
+  is held to that layer's floor.
 - **Never edit a file a script writes.** `tools/build-sounds.spec.ts`
   fails while `src/scene/sounds/` isn't what `yarn build:sounds` makes.
   Change the script and run it.

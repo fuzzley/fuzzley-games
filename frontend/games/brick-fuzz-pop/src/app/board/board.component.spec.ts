@@ -350,7 +350,7 @@ describe("BoardComponent", () => {
     });
 
     describe("as the scene keeps the field", () => {
-      // jsdom answers no media query, so its screen is a roomy one.
+      // setupAngularTests()'s default matchMedia matches nothing, so its screen is a roomy one.
       it.each([
         {
           screen: "compact",
