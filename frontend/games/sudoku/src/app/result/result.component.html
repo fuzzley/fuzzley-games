@@ -1,70 +1,52 @@
-<fz-dialog
+<!--
+  Property-bind `title` so Angular does not reflect a native `title` tooltip
+  attribute onto `<fz-result-dialog>`.
+-->
+<fz-result-dialog
   [open]="open()"
-  dialogRole="alertdialog"
-  label="Solved!"
-  describedBy="result-subtitle"
+  icon="trophy"
+  [title]="'Solved!'"
+  [subtitle]="level()"
+  [badges]="badges()"
+  [figures]="figures()"
   (closed)="game.closeResult()"
+  (enter)="newGame()"
 >
-  <div class="card">
-    <fz-icon class="card-icon" name="trophy" />
-    <h2>Solved!</h2>
-    <p class="subtitle">
-      <span id="result-subtitle">{{ level() }}</span>
-      @if (game.newBest()) {
-        <span class="fz-badge fz-badge-accent">New best time</span>
-      }
-    </p>
+  @if (note(); as note) {
+    <p fzResultBody class="note">{{ note }}</p>
+  }
 
-    <!--
-      A description list, so each figure is announced with what it measures;
-      the stylesheet lifts each value above its term.
-    -->
-    <dl class="figures">
-      @for (figure of figures(); track figure.term) {
-        <div class="figure">
-          <dt>{{ figure.term }}</dt>
-          <dd>{{ figure.value }}</dd>
-        </div>
-      }
-    </dl>
-    @if (note(); as note) {
-      <p class="note">{{ note }}</p>
+  <button
+    fzResultActions
+    type="button"
+    class="fz-button fz-button-warning fz-button-large fz-button-block"
+    (click)="newGame()"
+  >
+    New game
+  </button>
+  <div
+    fzResultActions
+    class="levels"
+    role="group"
+    aria-labelledby="result-levels"
+  >
+    <span class="levels-label" id="result-levels">Or another level</span>
+    @for (choice of otherLevels(); track choice.id) {
+      <button
+        type="button"
+        class="fz-button fz-button-secondary"
+        (click)="playLevel(choice.id)"
+      >
+        {{ choice.name }}
+      </button>
     }
-
-    <div class="actions">
-      <!--
-        `autofocus` so the card opens on New game. The lint rule is about
-        autofocus on page load, which a dialog taking focus is not.
-      -->
-      <!-- eslint-disable @angular-eslint/template/no-autofocus -->
-      <button
-        type="button"
-        class="fz-button fz-button-warning fz-button-large fz-button-block"
-        autofocus
-        (click)="newGame()"
-      >
-        New game
-      </button>
-      <!-- eslint-enable @angular-eslint/template/no-autofocus -->
-      <div class="levels" role="group" aria-labelledby="result-levels">
-        <span class="levels-label" id="result-levels">Or another level</span>
-        @for (choice of otherLevels(); track choice.id) {
-          <button
-            type="button"
-            class="fz-button fz-button-secondary"
-            (click)="playLevel(choice.id)"
-          >
-            {{ choice.name }}
-          </button>
-        }
-      </div>
-      <button
-        type="button"
-        class="fz-button fz-button-secondary fz-button-large fz-button-block"
-        (click)="game.closeResult()"
-      >
-        Close
-      </button>
-    </div>
   </div>
-</fz-dialog>
+  <button
+    fzResultActions
+    type="button"
+    class="fz-button fz-button-secondary fz-button-large fz-button-block"
+    (click)="game.closeResult()"
+  >
+    Close
+  </button>
+</fz-result-dialog>

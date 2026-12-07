@@ -1,8 +1,7 @@
 import { Component, computed, effect, inject, signal } from "@angular/core";
+import { ResultDialogComponent, type ResultFigure } from "@fz/game-ui/result";
 import { formatClock } from "@fz/game-ui/stopwatch";
 import { GameViewportService } from "@fz/game-ui/viewport";
-import { DialogComponent } from "@fz/ui/dialog";
-import { IconComponent } from "@fz/ui/icon";
 import { LEVELS, LEVEL_INFO, type Level } from "../../rules/difficulty";
 import { count } from "@fz/core/format";
 import { WAVE_MS } from "../board/board_view";
@@ -15,12 +14,6 @@ interface LevelChoice {
   readonly name: string;
 }
 
-/** Names one figure on the card, and gives its value. */
-interface Figure {
-  readonly term: string;
-  readonly value: string;
-}
-
 /**
  * Shows a solved puzzle's result over the board: the level, the time, the
  * best time or the hints used, and the puzzles solved.
@@ -31,7 +24,7 @@ interface Figure {
  */
 @Component({
   selector: "app-result",
-  imports: [DialogComponent, IconComponent],
+  imports: [ResultDialogComponent],
   templateUrl: "./result.component.html",
   styleUrl: "./result.component.scss",
 })
@@ -45,6 +38,10 @@ export class ResultComponent {
 
   protected readonly level = computed(() => LEVEL_INFO[this.game.level()].name);
 
+  protected readonly badges = computed<readonly string[]>(() =>
+    this.game.newBest() ? ["New best time"] : [],
+  );
+
   /** The levels besides the one just played, which a new game can be at. */
   protected readonly otherLevels = computed<readonly LevelChoice[]>(() =>
     LEVELS.filter((id) => id !== this.game.level()).map((id) => ({
@@ -53,7 +50,7 @@ export class ResultComponent {
     })),
   );
 
-  protected readonly figures = computed<readonly Figure[]>(() => {
+  protected readonly figures = computed<readonly ResultFigure[]>(() => {
     const level = this.game.level();
     const { hints } = this.game.grid();
     const { played, solved, best } = this.stats.stats()[level];

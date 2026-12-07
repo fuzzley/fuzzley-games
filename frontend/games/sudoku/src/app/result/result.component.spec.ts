@@ -32,6 +32,7 @@ describe("ResultComponent", () => {
     expect(
       screen.getByRole("alertdialog", { name: "Solved!" }),
     ).toHaveAccessibleDescription("Easy");
+    expect(screen.queryByTitle("Solved!")).toBeNull();
   });
 
   it("shows the time, the best time and the puzzles solved", async () => {
@@ -58,10 +59,28 @@ describe("ResultComponent", () => {
     expect(screen.queryByText("New best time")).not.toBeInTheDocument();
   });
 
-  it("opens on New game", async () => {
+  it("opens with focus on the heading", async () => {
     await renderSolved();
 
-    expect(screen.getByRole("button", { name: "New game" })).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "Solved!" })).toHaveFocus();
+  });
+
+  it("ignores Space while the heading has focus", async () => {
+    const { user } = await renderSolved();
+
+    await user.keyboard(" ");
+
+    expect(TestBed.inject(GameService).grid().outcome).toBe("solved");
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+  });
+
+  it("deals a new puzzle on Enter from the heading", async () => {
+    const { user } = await renderSolved();
+
+    await user.keyboard("{Enter}");
+
+    expect(TestBed.inject(GameService).grid().outcome).toBe("playing");
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("says a puzzle played again after it was solved isn't counted", async () => {

@@ -10,7 +10,7 @@ import {
   untracked,
   viewChild,
 } from "@angular/core";
-import { DialogComponent } from "@fz/ui/dialog";
+import { DialogComponent, DialogFocusDirective } from "@fz/ui/dialog";
 import { FILL_LABELS, type Hint } from "../../rules/hint";
 import { GameService } from "../play/game.service";
 
@@ -41,7 +41,7 @@ export function fitOf(room: number, full: number, short: number): HintFit {
  */
 @Component({
   selector: "app-hint",
-  imports: [DialogComponent],
+  imports: [DialogComponent, DialogFocusDirective],
   templateUrl: "./hint.component.html",
   styleUrl: "./hint.component.scss",
 })
