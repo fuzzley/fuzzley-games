@@ -1,0 +1,54 @@
+# `@fz/dev`
+
+Every workspace's checks, builds and `tools/` scripts share `@fz/dev`
+(`frontend/lib/dev/`), and nothing here reaches an app's bundle. Its own rules
+are in `frontend/lib/dev/AGENTS.md`. Each piece's doc comment says what it
+takes and what it does.
+
+## Presets and build tooling
+
+- **ESLint presets and import fences:** `typescript()`, `angular()`, `templates()`, `tests()`, `phaser()`, `gameRules()`, `phaserGameLayers()` and `scripts()` from `@fz/dev/eslint`
+- **Vitest presets and coverage floors:** `angularTests()`, `nodeTests()`, `angularSpecs()`, `nodeSpecs()`, `coverage()`, `workers()`, `rootSettings()` and `phaserFromCommonJs()` from `@fz/dev/vitest`
+- **Reporting tests that run near their time limit:** `SlowTests` from `@fz/dev/slow-tests`
+- **Vite game config and Angular plugins:** `gameConfig()`, `angularPlugins()`, `componentStylesheets()`, `watchLibraries()` and `PHASER_CHUNK` from `@fz/dev/vite`
+- **Stamping a build's commit and time into a page:** `buildStamp()`, `stampPage()`, `stampTags()`, `commitHash()` and `STAMP_META` from `@fz/dev/build-info`
+- **Writing and checking a game's `game.json` manifest:** `gameManifest()`, `GAME_MANIFEST`, `isGameManifest()` and `isGameEntry()` from `@fz/dev/game-manifest`
+- **Shared TypeScript configs and TypeScript 7 runner:** `@fz/dev/tsconfig/base.json`, `@fz/dev/tsconfig/angular.json` and `@fz/dev/tsconfig/scripts.json`, with the `tsc7` binary in `frontend/lib/dev/bin/tsc7.mjs`
+
+## Headless Chrome, layout and screenshots
+
+- **Driving headless Chrome over DevTools:** `withChrome()`, `withPage()`, `findChrome()`, `DevToolsConnection`, `Page`, `DevToolsLostError` and `COMMAND_TIMEOUT_MS` from `@fz/dev/chrome`
+- **Checking a game's layout across viewports and rotations:** `runLayoutScript()`, `checkLayout()`, `checkPhaserLayout()`, `checkTurns()`, `whenAllSettle()`, `SHAPES`, `SMALLEST`, `TURNS`, `shapesAt()`, `PHASER_CHECKED_AT` and `PHASER_CANVAS_READY` from `@fz/dev/layout`
+- **Inspecting a Phaser board in the page or reading its rects:** `inspectPhaserBoard()`, `inspectPhaserDeck()`, `describePhaserPage()`, `readRect()`, `readNamedRects()`, `PHASER_CANVAS_READY`, `PHASER_CANVAS_FAILED` and `PHASER_CANVAS_SETTLED` from `@fz/dev/board-page`
+- **Capturing site previews, thumbnails and game screenshots:** `runScreenshotScript()`, `keepShot()`, `writeImage()`, `writeSiteImages()`, `siteImagesFolder()`, `describeImage()`, `thumbRegionAround()`, `setUpPage()`, `settled()`, `takenUpBoard()`, `SCREENSHOT_VIEWPORT`, `SITE_IMAGES` and `UNCHANGED_LEVELS` from `@fz/dev/screenshots`
+
+## Scripts, sounds and verification
+
+- **CLI parsing, output and Vite module loading for Node scripts:** `readArgs()`, `misread()`, `readCount()`, `setIdsOf()`, `levelsOfSet()`, `isStop()`, `stopWith()`, `wrapped()`, `onCi()`, `importThroughVite()` and `CONSOLE` from `@fz/dev/script`
+- **Printing autopilot wave or level reports:** `printReport()`, `readSeeds()`, `timeOf()`, `middleAndMost()`, `SEED_STRIDE` and `SEEDS_OPTION` from `@fz/dev/report`
+- **Building, packing and encoding a game's sound sprite:** `writeSoundSprite()`, `packSoundSprite()`, `renderSoundSprite()`, `encodeSprite()`, `endedByGap()`, `takeNames()`, `spritemapOf()`, `SAMPLE_RATE`, `glide()`, `envelope()`, `thud()`, `note()`, `withBurst()`, `looped()` and `arpeggio()` from `@fz/dev/sounds`
+- **Offline sound synthesis in Node:** `osc()`, `fm()`, `noise()`, `modes()`, `pluck()`, `perc()`, `adsr()`, `glide()`, `lfo()`, `filter()`, `mix()`, `gain()`, `fade()`, `reverb()`, `wav()` and `seeded()` from `@fz/dev/synth`; struck materials `crack()`, `knock()`, `thump()`, `grit()`, `rubble()`, `slivers()`, `crackle()` and `clank()`; fuzzball voice `sing()`, `along()` and `MOUTHS`; music `degree()`, `note()`, `pitch()`, `PENTATONIC`, `CHAIN_CENTS` and `centsOf()`
+- **Serving and mounting a game's dev-only sound lab:** `soundLab()`, `SOUND_LAB_PATH` and `soundLabHtml()` from `@fz/dev/sound-lab`, paired with `mountSoundLab()` from `@fz/dev/sound-lab-page`
+- **Running workspace scripts, `verify:changed` and the cross-worktree queue:** `runTestsScript()`, `workspacesWithScript()`, `declaredWorkspaces()`, `runInLanes()`, `runCommand()`, `printedRun()`, `timesTable()` and `compileCached()` from `@fz/dev/workspaces`; `runVerifyChanged()`, `changedSince()`, `reachOf()`, `tasksOf()` and `runTasks()` from `@fz/dev/verify`; `waitForTurn()`, `waitInQueue()`, `queueFolder()`, `rootQueueFolder()`, `waitingWords()` and `waitedWords()` from `@fz/dev/queue`
+- **Running mutation passes and certifying levels on worker threads:** `runMutants()`, `readMutants()`, `runUntil()`, `MUTANT_LIMIT_MS` and `PASS_LIMIT_MS` from `@fz/dev/mutants`; `certifyLevels()`, `certify()`, `solveOnThreads()`, `poolOf()`, `serveJobs()`, `loadCertifyApi()`, `jobsOf()`, `readDepths()`, `readCommandLine()`, `certificatesText()`, `sorted()` and `workspaceFiles()` from `@fz/dev/certify`
+
+## For specs
+
+### Public `tools/` spec helpers
+
+Exported by `@fz/dev` entries for workspace `tools/*.spec.ts`, board, layout
+and sound specs:
+
+- **Capturing a script's output in `tools/*.spec.ts`:** `recordingPrinter()` from `@fz/dev/script` returns a `RecordingPrinter` that records `print` and `printError` lines in place of `CONSOLE`
+- **Standing in for `ffmpeg` in sound-build specs:** `fakeFfmpeg` and `missingFfmpeg` (typed `RunProgram`) from `@fz/dev/sounds`, handed to `encodeSprite()`
+- **Reading a Phaser board's written rectangles and ready selector without loading Vite or Chrome:** `readRect()`, `readNamedRects()` and `PHASER_CANVAS_READY` (also re-exported by `@fz/dev/layout`) from `@fz/dev/board-page`, which imports nothing
+- **Holding a game's field layout to the checked viewports:** `SHAPES`, `SMALLEST` and `shapesAt()` from `@fz/dev/layout`
+- **Measuring synthesized audio in sound specs:** `measure()`, `loudness()`, `amplitudeAt()`, `seam()`, `spectrum()` and `frames()` from `@fz/dev/synth`
+- **Holding detune ladders, report seeds, queue messages and build stamps across specs:** `centsOf()` and `CHAIN_CENTS` from `@fz/dev/synth`, `SEED_STRIDE` from `@fz/dev/report`, `waitingWords()` and `waitedWords()` from `@fz/dev/queue`, and `commitHash()` and `stampTags()` from `@fz/dev/build-info`
+
+### Internal `@fz/dev` spec helpers
+
+Unexported helpers kept inside `frontend/lib/dev/src/testing/` for `@fz/dev`'s
+own specs alone:
+
+- **Standing in for Chrome's DevTools socket in `@fz/dev`'s own specs:** `FakeBrowser`, `VIEWPORT` and `stepsTaken()` in `frontend/lib/dev/src/testing/fake_browser.ts` (not exported by `frontend/lib/dev/package.json`; used only by `@fz/dev`'s own Chrome, board-page, layout and screenshot specs)
