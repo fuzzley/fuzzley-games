@@ -6,10 +6,10 @@ import {
   inject,
   untracked,
 } from "@angular/core";
+import { goBackWhileLoading } from "@fz/game-ui/bar_card";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { onDemand } from "@fz/ui/on_demand";
 import type { Place } from "../../rules/game/game";
-import { goBackWhileLoading } from "../bar/back_while_loading";
 import { GameService, type PlayedAt } from "../play/game.service";
 import { LOAD_VISIT_CARDS } from "./load_visit_cards";
 

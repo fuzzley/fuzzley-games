@@ -8,9 +8,9 @@ import {
   signal,
   untracked,
 } from "@angular/core";
+import { goBackWhileLoading } from "@fz/game-ui/bar_card";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { onDemand } from "@fz/ui/on_demand";
-import { goBackWhileLoading } from "../bar/back_while_loading";
 import { HouseArtService } from "../pictures/house_art.service";
 import { GameService } from "../play/game.service";
 import { LOAD_HOUSE_CARD } from "./load_house_card";

@@ -5,13 +5,14 @@ import {
   viewChild,
 } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
+import { HELP_FAILED_WORDS } from "@fz/game-ui/help_dialog";
 import { collectErrors } from "@fz/phaser/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { type HeldLoad, OFFLINE, heldLoad } from "@fz/ui/testing";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { HelpComponent } from "./help.component";
-import { HELP_FAILED_WORDS, helpOpening } from "./help_opening";
+import { helpOpening } from "./help_opening";
 import { LOAD_HELP } from "./load_help";
 
 /** Stands in for the page: a bar with How to play, a tile outside it, and the place How to play goes. */

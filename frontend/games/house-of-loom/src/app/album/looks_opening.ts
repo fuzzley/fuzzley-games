@@ -1,5 +1,5 @@
 import { type ViewContainerRef, inject } from "@angular/core";
-import { type BarCardOpening, barCardOpening } from "../bar/bar_card_opening";
+import { type BarCardOpening, barCardOpening } from "@fz/game-ui/bar_card";
 import { LOAD_LOOKS } from "./load_looks";
 
 /** What the announcer says where Looks couldn't be loaded. */

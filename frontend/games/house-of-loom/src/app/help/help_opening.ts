@@ -1,10 +1,7 @@
 import { type ViewContainerRef, inject } from "@angular/core";
-import { type BarCardOpening, barCardOpening } from "../bar/bar_card_opening";
+import { type BarCardOpening, barCardOpening } from "@fz/game-ui/bar_card";
+import { HELP_FAILED_WORDS } from "@fz/game-ui/help_dialog";
 import { LOAD_HELP } from "./load_help";
-
-/** What the announcer says when How to play couldn't be loaded. */
-export const HELP_FAILED_WORDS =
-  "How to play couldn't be loaded. Check your connection and try again.";
 
 /**
  * Returns How to play's opening: loaded on demand as the bar first asks,

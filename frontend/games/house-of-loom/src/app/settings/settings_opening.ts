@@ -1,5 +1,5 @@
 import { type ViewContainerRef, inject } from "@angular/core";
-import { type BarCardOpening, barCardOpening } from "../bar/bar_card_opening";
+import { type BarCardOpening, barCardOpening } from "@fz/game-ui/bar_card";
 import { LOAD_SETTINGS } from "./load_settings";
 
 /** What the announcer says when the settings couldn't be loaded. */

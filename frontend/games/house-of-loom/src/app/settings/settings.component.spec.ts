@@ -1,7 +1,7 @@
 import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { packState } from "@fz/game-ui/bug_report";
-import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
+import { DEBUG_MENU, MENU_FAILED_WORDS } from "@fz/game-ui/debug_menu";
 import {
   REPORT_WAIT,
   installCompressionStreams,
@@ -23,7 +23,7 @@ import { LOAD_DEBUG_MENU } from "../debug/load_debug_menu";
 import { GameService } from "../play/game.service";
 import { provideHouseOfLoomHistory } from "../play/history";
 import { SettingsService } from "../play/settings.service";
-import { MENU_FAILED_WORDS, SettingsComponent } from "./settings.component";
+import { SettingsComponent } from "./settings.component";
 
 /** Says whether the drawer offers the debug menu, as a build for players doesn't, and how its chunk loads. */
 interface DebugOptions {
