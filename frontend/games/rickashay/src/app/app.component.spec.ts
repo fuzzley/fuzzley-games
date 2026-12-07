@@ -2,6 +2,7 @@ import type { Provider } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { packState } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
+import { HELP_FAILED_WORDS } from "@fz/game-ui/help_dialog";
 import { REPORT_WAIT, installCompressionStreams } from "@fz/game-ui/testing";
 import { collectErrors, provideFakePhaserCanvas } from "@fz/phaser/testing";
 import { paintRoles, paintRolesWhile } from "@fz/style/testing";
@@ -26,7 +27,7 @@ import {
 import { testProviders } from "../testing/test_providers";
 import type { Pictures } from "../view/art/pictures";
 import { FIELD_ROLES } from "../view/colors/palette";
-import { AppComponent, HELP_FAILED_WORDS } from "./app.component";
+import { AppComponent } from "./app.component";
 import {
   REPORT_TAG,
   RickashayReports,

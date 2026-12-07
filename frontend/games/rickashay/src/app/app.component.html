@@ -23,7 +23,7 @@
   [releaseByButton]="game.releaseByButton()"
   [fast]="game.fast()"
   [soundOn]="game.soundOn()"
-  [helpLoading]="helpLoading()"
+  [helpLoading]="help.loading()"
   (pauseRun)="game.pause()"
   (resumeRun)="resumeRun()"
   (nudge)="board.nudge($event)"
@@ -33,7 +33,7 @@
   (toggleSound)="game.toggleSound()"
   (openLevels)="levelsOpen.set(true)"
   (newGame)="newGame()"
-  (openHelp)="openHelp()"
+  (openHelp)="help.ask()"
   (openSettings)="settingsOpen.set(true)"
 />
 

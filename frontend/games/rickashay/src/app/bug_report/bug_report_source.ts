@@ -82,9 +82,7 @@ export class RickashayReports extends WallReports<DrivenGame, ReplayedGame> {
       `Shot speed: ${SPEED_NAMES[settings.flightSpeed]}`,
       onOrOff("Play sounds", settings.sound),
       onOrOff("Fast-forward", settings.fastForward),
-      ...(depth === null
-        ? []
-        : [`The field's depth: ${String(depth)} rows (debug)`]),
+      ...(depth === null ? [] : [`Board depth: ${String(depth)} rows (debug)`]),
     ];
   }
 }

@@ -116,7 +116,7 @@ describe("RickashayReports", () => {
 
     TestBed.inject(DebugService).setDepth(13);
 
-    expect(source.settings().at(-1)).toBe("The field's depth: 13 rows (debug)");
+    expect(source.settings().at(-1)).toBe("Board depth: 13 rows (debug)");
   });
 
   it("keeps the round in play by its aim alone, on the rules' own numbers, at the moment its playback reached", () => {

@@ -1,7 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import type { CertificateFiles } from "@fz/brick-wall/app/certificates";
 import { packState } from "@fz/game-ui/bug_report";
-import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
+import { DEBUG_MENU, MENU_FAILED_WORDS } from "@fz/game-ui/debug_menu";
 import { REPORT_WAIT, installCompressionStreams } from "@fz/game-ui/testing";
 import { collectErrors } from "@fz/phaser/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
@@ -31,7 +31,7 @@ import {
 import { DebugMenuComponent } from "../debug/debug_menu.component";
 import { GameService } from "../play/game.service";
 import { LOAD_DEBUG_MENU } from "../tokens";
-import { MENU_FAILED_WORDS, SettingsComponent } from "./settings.component";
+import { SettingsComponent } from "./settings.component";
 import { type Settings, SettingsService } from "./settings.service";
 
 /** What a spec gets back from rendering the settings. */

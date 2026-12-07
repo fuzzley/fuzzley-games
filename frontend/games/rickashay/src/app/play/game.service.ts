@@ -185,7 +185,6 @@ export class GameService extends RoundDriver<{
   private readonly playRounds = inject(PLAY_ROUND);
   private readonly marks = inject(GAME_MARKS);
   private readonly debug = inject(DebugService);
-  private readonly roles = this.theme.roles(FIELD_ROLES);
   private readonly settings = this.settingsService.settings;
 
   /** The aim the steering last gave, which the guide shows. */
@@ -296,9 +295,7 @@ export class GameService extends RoundDriver<{
   readonly pictures = this.picturesState.asReadonly();
 
   /** The colors the field is drawn in, from the palette on the page, a new value as it changes. */
-  readonly palette = computed(() =>
-    wallPalette(this.roles(), this.theme.mode()),
-  );
+  readonly palette = this.theme.palette(FIELD_ROLES, wallPalette);
 
   constructor() {
     const words = new RunWords(

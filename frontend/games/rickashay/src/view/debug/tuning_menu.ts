@@ -5,25 +5,11 @@
 // loads them.
 
 import { count } from "@fz/core/format";
+import type { TuningSlider } from "@fz/core/tuning";
 import type { TunedNumber, TunedNumbers } from "./debug_tuning";
 
-/**
- * Describes a slider of the debug menu: the number it tunes, its name and
- * its range.
- *
- * It is the shape of `@fz/game-ui/debug_menu`'s `TuningSlider`, which the
- * view can't import, as it takes no library of the shell.
- */
-export interface TuningSlider {
-  readonly id: TunedNumber;
-  readonly name: string;
-  readonly least: number;
-  readonly most: number;
-  readonly step: number;
-}
-
 /** Returns a slider of a flight's speed, from 4 to 60 units a second. */
-function speedSlider(id: TunedNumber, name: string): TuningSlider {
+function speedSlider(id: TunedNumber, name: string): TuningSlider<TunedNumber> {
   return { id, name, least: 4, most: 60, step: 1 };
 }
 
@@ -32,7 +18,7 @@ function speedSlider(id: TunedNumber, name: string): TuningSlider {
  * 1.5 units past its last turn at most, as far as the scene's pools draw
  * it; a floor bounce comes at a rally of 1 at least.
  */
-export const TUNING_SLIDERS: readonly TuningSlider[] = [
+export const TUNING_SLIDERS: readonly TuningSlider<TunedNumber>[] = [
   speedSlider("normal", "Normal speed"),
   speedSlider("normal10", "Normal from the 10th strike"),
   speedSlider("normal25", "Normal from the 25th strike"),
