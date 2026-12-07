@@ -76,8 +76,10 @@ to `frontend/`.
 - **`yarn start` serves the games as they were built when it started.**
   `yarn dev:all` runs every app's own dev server, so an edit to a game or
   a library shows as soon as it is saved.
-- **Don't run `yarn stop` while a build runs.** It stops the Dart Sass a
-  build spawns, along with the dev servers.
+- **`yarn stop` stops every Vite dev and preview server from this checkout**
+  (with its launcher and children such as Dart Sass and esbuild) while leaving
+  `vite build` alone. Don't run it while a dev or preview server you need is
+  running.
 - **Look at a UI or behavior change in the running page,** at
   `http://localhost:4200/`, through the `chrome-devtools-mcp` server. Close
   any browser you start when you are done with it.
