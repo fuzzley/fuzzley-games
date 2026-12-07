@@ -4,13 +4,13 @@ import type { SceneSurroundings } from "@fz/phaser/host";
 import { type Insets, NO_INSETS } from "@fz/phaser/insets";
 import type { Viewport } from "@fz/phaser/layout";
 import {
+  BakedAtlas,
   canvasChanged,
   onFirstFrame,
   onKeyDown,
   onKeyUp,
   onPlayerAway,
   picturesWhenAsked,
-  retakeFrames,
   uniqueSceneKey,
   viewportOf,
 } from "@fz/phaser/scene";
@@ -45,7 +45,7 @@ import {
   waitingAim,
 } from "../view/steering/steering";
 import type { TouchSteering } from "../view/steering/touch_steering";
-import { ATLAS, bakeBricksAtlas } from "./atlas";
+import { ATLAS, BRICKS_ATLAS } from "./atlas";
 import { BallPainter } from "./painters/ball_painter";
 import { BoltPainter } from "./painters/bolt_painter";
 import { BrickPainter } from "./painters/brick_painter";
@@ -172,8 +172,8 @@ export class BricksScene extends Scene {
   /** The field's height as it was last laid out, in field units. */
   private down = 0;
   private metrics!: FieldMetrics;
-  /** The palette the atlas was last baked in. */
-  private painted!: BricksPalette;
+  /** The field's baked atlas, rebuilt whenever the palette or the layout's scale changes. */
+  private atlas!: BakedAtlas<BricksPalette>;
   /** The field the scene draws, which a new level replaces. */
   private shownField: FieldView | null = null;
   /** The serial of the last event of the field the scene played. */
@@ -200,9 +200,14 @@ export class BricksScene extends Scene {
 
   /** Measures, bakes the atlas, builds the field in its layers, back to front, and starts listening. */
   create(): void {
-    this.painted = this.options.palette();
     this.measure();
-    this.bake();
+    this.atlas = new BakedAtlas(
+      this,
+      BRICKS_ATLAS,
+      this.options.palette(),
+      this.metrics,
+    );
+    this.offerPictures();
     const layers = this.layers();
     this.field = new FieldPainter(this, layers.field);
     this.place = new PlacePainter(this, layers.place);
@@ -212,7 +217,7 @@ export class BricksScene extends Scene {
       this,
       layers.bursts,
       layers.balls,
-      this.painted,
+      this.atlas.palette,
     );
     this.guide = new GuidePainter(this, layers.guide, this.bricks);
     this.capsules = new CapsulePainter(this, layers.capsules);
@@ -221,13 +226,13 @@ export class BricksScene extends Scene {
       this,
       layers.paddle,
       this.metrics,
-      this.painted,
+      this.atlas.palette,
     );
     this.tags = new TagPainter(this, layers.tags);
     this.tails = new TailPainter(this, layers.tails);
     this.streak = new StreakPainter(this, layers.streak, {
       metrics: this.metrics,
-      palette: this.painted,
+      palette: this.atlas.palette,
     });
     this.balls = new BallPainter(this, layers.balls);
     this.painters = [
@@ -250,7 +255,7 @@ export class BricksScene extends Scene {
       field,
       alpha,
       metrics: this.metrics,
-      palette: this.painted,
+      palette: this.atlas.palette,
       now: 0,
       motion: this.options.motion(),
       brokeAt: field.steps,
@@ -283,7 +288,7 @@ export class BricksScene extends Scene {
   override update(time: number, delta: number): void {
     this.frameTime = time;
     this.context.now = flourishTime(time, this.heldAt);
-    let stale = this.fit();
+    this.fit();
     const steer = this.steering.read(delta, this.serve());
     this.options.tick(delta, steer);
     // A serve let go of launches once the rules hold the aim it let go at.
@@ -293,12 +298,8 @@ export class BricksScene extends Scene {
     const palette = this.options.palette();
     this.context.motion = this.options.motion();
     // The tick may have reshaped the field, as the level waits to serve.
-    stale = this.fit() || stale;
-    if (palette !== this.painted) {
-      this.painted = palette;
-      stale = true;
-    }
-    if (stale) this.rebake();
+    this.fit();
+    if (this.atlas.bakeFor(palette, this.metrics)) this.afterRebake();
     if (frame.field !== this.shownField) this.startField(frame.field);
     frame.events.forEachSince(this.played, this.play);
     this.played = frame.events.latest;
@@ -325,7 +326,7 @@ export class BricksScene extends Scene {
     context.alpha = alpha;
     context.guide = showsGuide ? guide : null;
     context.metrics = this.metrics;
-    context.palette = this.painted;
+    context.palette = this.atlas.palette;
     context.place = this.options.place();
     for (const painter of this.painters) painter.draw(context);
   }
@@ -379,7 +380,7 @@ export class BricksScene extends Scene {
         this.effects.shatter(
           cellMiddleX(event.cell),
           cellMiddleY(event.cell),
-          brickColor(brick, this.painted),
+          brickColor(brick, this.atlas.palette),
           this.metrics,
         );
         return;
@@ -427,15 +428,11 @@ export class BricksScene extends Scene {
     return recordOf(LAYERS, () => this.add.layer());
   }
 
-  /**
-   * Lays the field out again if it moved, and returns whether the art must
-   * be drawn again.
-   */
-  private fit(): boolean {
-    if (!this.moved()) return false;
-    const stale = this.measure();
+  /** Lays the field out again if it moved. */
+  private fit(): void {
+    if (!this.moved()) return;
+    this.measure();
     this.layOut();
-    return stale;
   }
 
   /**
@@ -451,26 +448,17 @@ export class BricksScene extends Scene {
     );
   }
 
-  /**
-   * Works out where the field lies on the canvas as it now is, and returns
-   * whether the art must be drawn again: a unit of a new size, or a new
-   * pixel ratio.
-   */
-  private measure(): boolean {
+  /** Works out where the field lies on the canvas as it now is. */
+  private measure(): void {
     this.chrome = this.surroundings.insets();
     this.fingerRoom = this.options.fingerRoom();
     const viewport = viewportOf(this, {
       ...this.chrome,
       bottom: this.chrome.bottom + this.fingerRoom,
     });
-    const last = this.viewport ? this.metrics : null;
     this.viewport = viewport;
     this.down = this.options.frame().field.height;
     this.metrics = fieldMetrics(viewport, this.down);
-    return (
-      last?.unit !== this.metrics.unit ||
-      last.pixelRatio !== this.metrics.pixelRatio
-    );
   }
 
   /** Puts the field where it was measured, and tells the shell where. */
@@ -481,23 +469,18 @@ export class BricksScene extends Scene {
     this.options.onLayout(this.metrics);
   }
 
-  /**
-   * Bakes the atlas at the field's scale, in the palette, and hands the
-   * shell what pictures it for How to play.
-   */
-  private bake(): void {
-    bakeBricksAtlas(this, this.painted, this.metrics);
+  /** Hands the shell what pictures the atlas for How to play. */
+  private offerPictures(): void {
     this.options.onPictures(picturesWhenAsked(this, ATLAS, PICTURE_FRAMES));
   }
 
   /**
-   * Bakes the atlas again, has every image take up its frame anew, and every
-   * painter match the rest of what it draws to the bake.
+   * Offers the shell the rebuilt atlas's pictures and refreshes every painter
+   * whose drawing depends on the scale or palette.
    */
-  private rebake(): void {
-    this.bake();
-    retakeFrames(this, ATLAS);
-    const baked = { metrics: this.metrics, palette: this.painted };
+  private afterRebake(): void {
+    this.offerPictures();
+    const baked = { metrics: this.metrics, palette: this.atlas.palette };
     for (const painter of this.painters) painter.refresh?.(baked);
   }
 

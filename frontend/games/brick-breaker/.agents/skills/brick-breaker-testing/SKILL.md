@@ -185,8 +185,8 @@ are at its top:
   `aria-hidden`. A query for text a screen reader hears leaves that out
   too, with `ignore`.
 - **Without a fake viewport, motion isn't welcome and the board is no
-  touch screen,** as jsdom has no `matchMedia`: the cards open at the next
-  frame. A spec of the waits, or of a finger, installs
+  touch screen,** as the default `matchMedia` stub matches nothing: the cards
+  open at the next frame. A spec of the waits, or of a finger, installs
   `@fz/game-ui/testing`'s `installFakeViewport()`, with
   `setCoarsePointer(true)` for a touch screen.
 - **A spec of what the live region says** fakes `setTimeout` and

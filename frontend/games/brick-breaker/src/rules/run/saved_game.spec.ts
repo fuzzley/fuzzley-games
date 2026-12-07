@@ -1,3 +1,4 @@
+import { isRecord } from "@fz/core/json";
 import { levelsOf } from "@fz/core/levels";
 import { SIM_TIMEOUT_MS } from "@fz/core/testing";
 import { playWithoutBall, stepTimes } from "../../testing/field_picture";
@@ -22,12 +23,7 @@ import {
   SLIDER_BEAT_MS,
 } from "../tuning";
 import { type Run, catchUp, createRun, levelSeed, startLevel } from "./run";
-import {
-  type SavedGame,
-  restoreGame,
-  saveGame,
-  takeUpField,
-} from "./saved_game";
+import { restoreGame, saveGame, takeUpField } from "./saved_game";
 
 /**
  * Three levels: a plain brick, a tough one, steel, a hidden brick, a
@@ -881,10 +877,11 @@ function storedCleared(): Record<string, unknown> {
 
 /** Returns a stored game's field, as an object to spoil. */
 function fieldIn(saved: Record<string, unknown>): Record<string, unknown> {
-  return (saved as unknown as SavedGame).field as unknown as Record<
-    string,
-    unknown
-  >;
+  const field = saved["field"];
+  if (!isRecord(field)) {
+    throw new Error("Expected a saved game field object.");
+  }
+  return field;
 }
 
 /** Returns one of a stored game's bricks, as an object to spoil. */
