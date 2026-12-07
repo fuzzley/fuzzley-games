@@ -36,7 +36,7 @@ import {
   readArgs,
   stopWith,
   wrapped,
-} from "./script.ts";
+} from "./cli/script.ts";
 
 export type { Region } from "sharp";
 export { PHASER_CANVAS_READY } from "./board_page.ts";

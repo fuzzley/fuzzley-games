@@ -1,4 +1,4 @@
-import { recordingPrinter } from "./script.ts";
+import { recordingPrinter } from "./cli/script.ts";
 import { SlowTests, type SlowTestsIo, type TimedTest } from "./slow_tests.ts";
 
 /** The folder a workspace's specs run from. */

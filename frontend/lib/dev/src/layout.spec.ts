@@ -29,7 +29,7 @@ import {
   readRect,
 } from "./board_page.ts";
 import type { Settled } from "./layout_page.ts";
-import { recordingPrinter } from "./script.ts";
+import { recordingPrinter } from "./cli/script.ts";
 import {
   type Command,
   FakeBrowser,

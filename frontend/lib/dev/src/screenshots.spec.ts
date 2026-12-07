@@ -43,7 +43,7 @@ import {
   writeImage,
   writeSiteImages,
 } from "./screenshots.ts";
-import { recordingPrinter } from "./script.ts";
+import { recordingPrinter } from "./cli/script.ts";
 import {
   type Answer,
   type Reply,
