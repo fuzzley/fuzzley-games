@@ -60,9 +60,12 @@ describe("shareDone", () => {
 
 describe("the curves", () => {
   it("eases out from nothing to all of it, fast and then slowing", () => {
-    expect([easeOutCubic(0), easeOutCubic(0.5), easeOutCubic(1)]).toEqual([
-      0, 0.875, 1,
-    ]);
+    expect([
+      easeOutCubic(0),
+      easeOutCubic(0.25),
+      easeOutCubic(0.5),
+      easeOutCubic(1),
+    ]).toEqual([0, 0.578125, 0.875, 1]);
   });
 
   it("fades from opaque to nothing", () => {

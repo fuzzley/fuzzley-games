@@ -28,7 +28,8 @@ export function shareDone(
  * slowing.
  */
 export function easeOutCubic(done: number): number {
-  return 1 - (1 - done) ** 3;
+  const left = 1 - done;
+  return 1 - left * left * left;
 }
 
 /**

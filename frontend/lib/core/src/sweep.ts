@@ -7,11 +7,11 @@
 //
 // Its arithmetic is +, -, *, / and Math.sqrt() alone, which every engine
 // rounds alike, so a move sweeps to the same share wherever a game is played
-// or replayed. No lint holds it to that: it is so because it was read to
-// be, and sweep.spec.ts pins the shares to the bit, so a change that moves
-// one, such as a distance taken with Math.hypot(), fails there. A sweep that
-// must round otherwise is a new function, not an edit, since a game's replays
-// keep to the shares this one gives.
+// or replayed. `exactMath()` in `eslint.config.js` holds it to exact
+// arithmetic, and `sweep.spec.ts` pins the shares to the bit, so a change
+// that moves one, such as a distance taken with Math.hypot(), fails there.
+// A sweep that must round otherwise is a new function, not an edit, since a
+// game's replays keep to the shares this one gives.
 
 /** Describes a box: its edges, with y growing down. */
 export interface Box {

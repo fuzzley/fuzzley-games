@@ -12,8 +12,8 @@ apply too.
   Never `**`, `Math.hypot()` or another. Brick Fuzz Pop's rules call both,
   and Rickashay's `src/math.ts`, and their replays must meet in one browser
   what they met in another. Lint holds those games' own files to this
-  (`phaserGameLayers({ exact })`) and nothing holds these two. A helper
-  their rules come to call owes the same.
+  (`phaserGameLayers({ exact })`), and `exactMath()` in `eslint.config.js` holds
+  these two. A helper their rules come to call owes the same.
 - **A failing pin in `src/random.spec.ts` or `src/sweep.spec.ts` means the
   change is wrong, not the pin.** Saved games, screenshots and replays keep
   to the numbers a seed gives and the shares a sweep gives. What must give

@@ -1,4 +1,4 @@
-import { scripts, tests, typescript } from "@fz/dev/eslint";
+import { exactMath, scripts, tests, typescript } from "@fz/dev/eslint";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig(
@@ -10,6 +10,7 @@ export default defineConfig(
   }),
   tests({ files: ["src/**/*.spec.ts"] }),
   scripts({ files: ["eslint.config.js"] }),
+  exactMath({ files: ["src/math.ts", "src/sweep.ts"] }),
   {
     // A game's rules import these behind a fence that keeps every framework
     // out, so nothing here imports anything but its own files.
