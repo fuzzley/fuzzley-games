@@ -14,26 +14,17 @@ import { RunLifecycle, speedQuestion } from "@fz/game-ui/run_lifecycle";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import type { Viewport } from "@fz/phaser/layout";
 import type { ConfirmRequest } from "@fz/ui/confirm";
-import {
-  type EndMarks,
-  describePause,
-  describeResume,
-  describeTakenUp,
-  describeWave,
-} from "../../rules/run/describe";
-import { waveToPlay } from "../../rules/waves/endless";
-import {
-  type Field,
-  type PlayerSetup,
-  fieldFor,
-  reshapeField,
-} from "../../rules/field/field";
+import { type Field, reshapeField } from "../../rules/field/field";
 import {
   type FieldMoment,
   layMoment,
   momentOf,
 } from "../../rules/field/moment";
-import { rocksLeft } from "../../rules/rocks/rocks";
+import {
+  type EndMarks,
+  describePause,
+  describeTakenUp,
+} from "../../rules/run/describe";
 import { sectorSpans } from "../../rules/run/progress";
 import {
   type Run,
@@ -43,43 +34,36 @@ import {
   nextWave,
   pause,
   resume,
-  waveStart,
 } from "../../rules/run/run";
 import {
   type SavedGame,
   type TakenUp,
   saveGame,
-  takeUpField,
 } from "../../rules/run/saved_game";
+import { recordsOf } from "../../rules/run/stats";
 import { aboard } from "../../rules/ship/pilots";
 import { STILL, type Steer, thrustOf } from "../../rules/ship/ship";
 import { SPEED_INFO, type Speed } from "../../rules/speed";
-import { recordsOf } from "../../rules/run/stats";
 import type { Torus } from "../../rules/torus";
 import { FIELD_SHORT_SIDE } from "../../rules/tuning";
-import {
-  type Wave,
-  type WaveEntry,
-  isEndless,
-  opensEndless,
-  waveEntryOf,
-} from "../../rules/waves/waves";
-import { type Feel, fieldTuning, tuneField } from "../../view/debug_tuning";
-import { type BoardSetting, fieldShape } from "../../view/field/field_metrics";
-import { constellationAt } from "../../view/field/specks";
+import { opensEndless } from "../../rules/waves/waves";
+import type { Feel } from "../../view/debug_tuning";
 import { hasLodestone } from "../../view/effects/audio/field_sounds";
-import { placeOfSector } from "../../view/places/places";
+import { type BoardSetting, fieldShape } from "../../view/field/field_metrics";
 import type { FieldFrame } from "../../view/field/frame";
+import { placeOfSector } from "../../view/places/places";
 import { RunFrames } from "../../view/run_frames";
 import { type RunState, newRunState, withFrame } from "../../view/run_state";
-import { WavePlay } from "../../view/wave_play";
+import type { WavePlay } from "../../view/wave_play";
 import type { ReadGame } from "../bug_report/reported_game";
 import { SettingsService } from "../settings/settings.service";
 import { ProgressService } from "../stats/progress.service";
 import { StatsService } from "../stats/stats.service";
 import { GAME_WAVES, TUNING } from "../tokens";
 import { HapticsService } from "./haptics.service";
-import { describeSector, sectorCardOf } from "./sector_card";
+import { sectorCardOf } from "./sector_card";
+import { WaveFactory } from "./wave_factory";
+import { resumedWaveWords, waitingWaveWords } from "./wave_words";
 
 /** The field's shape before the board says what room it has: a square of the short side. */
 const FIRST_TORUS: Torus = {
@@ -161,6 +145,10 @@ export class GameService extends RunLifecycle {
   private readonly runFrames = new RunFrames(this.waves);
   /** The waves each sector spans, Endless last, which the sector's card names. */
   private readonly spans = sectorSpans(this.waves);
+  /** Builds fields and `WavePlay` instances for runs and reapplies debug tuning. */
+  private readonly waveFactory = new WaveFactory(this.waves, this.spans, () =>
+    this.tuner.tuning(),
+  );
   /**
    * Whether a key or a press on the board asked to go on since the last
    * frame, which a run it starts, or a sector's first wave it goes on to,
@@ -184,7 +172,7 @@ export class GameService extends RunLifecycle {
   private readonly waveNumber = computed(() => this.run().wave);
 
   /** The wave in play, or the last one cleared. */
-  readonly wave = computed(() => this.waveEntry(this.waveNumber()));
+  readonly wave = computed(() => this.waveFactory.waveEntry(this.waveNumber()));
 
   /** The run's speed, which changes only as a new run begins. */
   readonly speed = computed(() => this.run().speed);
@@ -249,7 +237,9 @@ export class GameService extends RunLifecycle {
    * The wave after the one in play, or the last one cleared, which the run
    * goes on to, as the Cleared card names it.
    */
-  readonly waveAfter = computed(() => this.waveEntry(this.waveNumber() + 1));
+  readonly waveAfter = computed(() =>
+    this.waveFactory.waveEntry(this.waveNumber() + 1),
+  );
 
   /** The place the wave after this one is played in, whose bed the scene fetches ahead. */
   readonly placeAfter = computed(() =>
@@ -279,7 +269,7 @@ export class GameService extends RunLifecycle {
 
   /** The sector the run started in, which trying again starts at. */
   readonly firstSector = computed(
-    () => this.waveEntry(this.run().firstWave).sector,
+    () => this.waveFactory.waveEntry(this.run().firstWave).sector,
   );
 
   /** Where the run stands. */
@@ -351,12 +341,17 @@ export class GameService extends RunLifecycle {
     // Made here, once every field above is, so no field's place among them
     // decides what the first run's field is laid out with.
     const run = this.create(this.settings.settings().speed, 1);
-    this.wavePlay = this.playOf(run);
+    this.wavePlay = this.waveFactory.playOf(run, this.torus, this.held);
     this.runState = signal(newRunState(run));
     this.sayCard();
     inject(DestroyRef).onDestroy(
       this.tuner.onTune(() => {
-        this.retune();
+        this.wavePlay = this.waveFactory.retunePlay(
+          this.wavePlay,
+          this.run(),
+          this.torus,
+          this.held,
+        );
       }),
     );
   }
@@ -373,7 +368,11 @@ export class GameService extends RunLifecycle {
     this.pressedGo = false;
     if (this.holdThePress) {
       this.holdThePress = false;
-      this.wavePlay = this.playOf(this.run());
+      this.wavePlay = this.waveFactory.playOf(
+        this.run(),
+        this.torus,
+        this.held,
+      );
     }
     const before = this.runState();
     const change = this.runFrames.advance(
@@ -443,9 +442,8 @@ export class GameService extends RunLifecycle {
     if (after === before) return;
     this.setRun(after);
     this.holdAPress();
-    const resumed = describeResume();
     this.announcer.say(
-      this.sectorCard() ? `${resumed} ${this.waitingWords()}` : resumed,
+      resumedWaveWords(this.sectorCard(), this.wave(), this.wavePlay.field),
     );
   }
 
@@ -482,7 +480,7 @@ export class GameService extends RunLifecycle {
       return;
     }
     const after = nextWave(before);
-    this.wavePlay = this.playOf(after);
+    this.wavePlay = this.waveFactory.playOf(after, this.torus, this.held);
     const next: RunState = {
       ...state,
       run: after,
@@ -491,7 +489,9 @@ export class GameService extends RunLifecycle {
     };
     this.runState.set(this.keep(before, next));
     this.holdAPress();
-    this.announcer.say(this.waitingWords());
+    this.announcer.say(
+      waitingWaveWords(this.sectorCard(), this.wave(), this.wavePlay.field),
+    );
   }
 
   /**
@@ -554,7 +554,7 @@ export class GameService extends RunLifecycle {
     this.numbers.takeUp(run.id);
     const clearedAll = !tuned && hasClearedAll(run, this.waves.length);
     const taken = field
-      ? takeUpField(this.waveOf(run), this.playerSetup(), field, run)
+      ? this.waveFactory.takeUpFieldOf(run, field, this.held)
       : undefined;
     const state: RunState = {
       ...newRunState(run, taken?.charge.level),
@@ -581,12 +581,12 @@ export class GameService extends RunLifecycle {
     const { width, height } = this.torus;
     if (torus.width === width && torus.height === height) return;
     this.torus = torus;
-    const run = this.run();
-    if (this.yetToBegin()) {
-      this.wavePlay = this.playOf(run);
-    } else if (run.outcome === "paused") {
-      reshapeField(this.wavePlay.field, torus);
-    }
+    this.wavePlay = this.waveFactory.reshapePlay(
+      this.wavePlay,
+      this.run(),
+      torus,
+      this.held,
+    );
   }
 
   /**
@@ -679,19 +679,6 @@ export class GameService extends RunLifecycle {
     };
   }
 
-  /**
-   * Has the wave in play take the numbers the debug menu tuned: one yet to
-   * begin is laid out again with them, as the rocks' speed bears on a fair
-   * start, and one under way takes them at once.
-   */
-  private retune(): void {
-    if (this.yetToBegin()) {
-      this.wavePlay = this.playOf(this.run());
-    } else {
-      tuneField(this.wavePlay.field, this.tuner.tuning());
-    }
-  }
-
   /** Puts the run on the board as it changed, keeping the rest of its state. */
   private setRun(run: Run): void {
     this.runState.update((state) => ({ ...state, run }));
@@ -699,17 +686,12 @@ export class GameService extends RunLifecycle {
 
   /** Says the card over the wave in play as it waits at the start of the run or of a sector, if one shows. */
   private sayCard(): void {
-    if (this.sectorCard()) this.announcer.say(this.waitingWords());
-  }
-
-  /**
-   * Returns what is said of the wave in play as it waits for its first
-   * move: which it is, with the sector's card over it, if one shows.
-   */
-  private waitingWords(): string {
     const card = this.sectorCard();
-    const wave = describeWave(this.wave(), rocksLeft(this.wavePlay.field));
-    return card ? describeSector(card, wave) : wave;
+    if (card) {
+      this.announcer.say(
+        waitingWaveWords(card, this.wave(), this.wavePlay.field),
+      );
+    }
   }
 
   /** Says what the frame gathered, all at once, a run's end with what it set. */
@@ -730,6 +712,21 @@ export class GameService extends RunLifecycle {
   }
 
   /**
+   * Puts a new run on the board, its state replaced whole, so nothing of the
+   * last run's reaches it, at its wave laid out, or on a field kept for it,
+   * before the run is, and says the card over its wave, if one shows.
+   */
+  private begin(state: RunState, field?: Field): void {
+    this.wavePlay = field
+      ? this.waveFactory.playForField(state.run, field)
+      : this.waveFactory.playOf(state.run, this.torus, this.held);
+    this.runState.set(state);
+    this.holdAPress();
+    this.began();
+    this.sayCard();
+  }
+
+  /**
    * Tunes each number that sets the feel to a tuning's, as the debug menu
    * would, leaving those it holds already as they are.
    */
@@ -741,86 +738,10 @@ export class GameService extends RunLifecycle {
   }
 
   /**
-   * Returns the play of a run's wave in play, on its field as laid out, in
-   * its sector's place, its stars strewn from the run's seed and, in
-   * Endless, its constellation laid among them. It says whether the wave
-   * is its sector's last, which no Endless wave is.
-   */
-  private playOf(run: Run, field: Field = this.fieldOf(run)): WavePlay {
-    const entry = this.waveEntry(run.wave);
-    const constellation = isEndless(entry)
-      ? constellationAt(run.seed, run.wave)
-      : null;
-    return new WavePlay(
-      field,
-      run.seed,
-      constellation,
-      placeOfSector(entry.sector.id),
-      this.spans.some(({ lastWave }) => lastWave === run.wave),
-    );
-  }
-
-  /**
-   * Returns the field of a run's wave in play, laid out on the board's room
-   * and tuned as the debug menu says, its ship waiting for the first move.
-   */
-  private fieldOf(run: Run): Field {
-    return fieldFor(this.waveOf(run), {
-      ...waveStart(run),
-      ...this.playerSetup(),
-      torus: this.torus,
-      speed: run.speed,
-    });
-  }
-
-  /**
-   * Returns how a wave's field is set up beyond what its wave, its run and
-   * its size say: what the player holds, and the numbers the debug menu
-   * tunes.
-   */
-  private playerSetup(): PlayerSetup {
-    return { held: this.held, ...fieldTuning(this.tuner.tuning()) };
-  }
-
-  /**
-   * Returns a wave of the game by its number, from 1; past the last, one of
-   * Endless's, so a run that clears it goes on.
-   */
-  private waveEntry(wave: number): WaveEntry {
-    return waveEntryOf(this.waves, wave);
-  }
-
-  /** Returns a run's wave in play, ready to play: an Endless one made from the run's seed. */
-  private waveOf(run: Run): Wave {
-    return waveToPlay(this.waveEntry(run.wave), run.seed);
-  }
-
-  /**
-   * Puts a new run on the board, its state replaced whole, so nothing of the
-   * last run's reaches it, at its wave laid out, or on a field kept for it,
-   * before the run is, and says the card over its wave, if one shows.
-   */
-  private begin(state: RunState, field: Field = this.fieldOf(state.run)): void {
-    this.wavePlay = this.playOf(state.run, field);
-    this.runState.set(state);
-    this.holdAPress();
-    this.began();
-    this.sayCard();
-  }
-
-  /**
    * Holds the key or the press that laid the wave in play out as no move
    * there, if one did and the wave waits under the sector's card.
    */
   private holdAPress(): void {
     this.holdThePress = this.pressedGo && this.sectorCard() !== null;
-  }
-
-  /**
-   * Returns whether the wave in play is yet to begin, its field not moved:
-   * waiting for its first move, or taken up paused before it.
-   */
-  private yetToBegin(): boolean {
-    return this.wavePlay.field.steps === 0;
   }
 }
