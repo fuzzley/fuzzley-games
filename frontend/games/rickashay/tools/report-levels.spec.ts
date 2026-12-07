@@ -7,20 +7,22 @@ import { SEED_STRIDE } from "@fz/dev/report";
 import { recordingPrinter } from "@fz/dev/script";
 import { REPORT_API } from "../src/testing/report_api";
 import {
-  type DepthFigures,
   type PlayedJob,
-  type ReportApi,
   type ReportIo,
   type ReportJob,
-  type ReportLevel,
   REPORT_SEEDS,
-  SHOWN_DEPTHS,
   loadReportApi,
   poolOf,
   run,
   serveJobs,
-  tableLines,
 } from "./report-levels.mjs";
+import {
+  type DepthFigures,
+  type ReportApi,
+  type ReportLevel,
+  SHOWN_DEPTHS,
+} from "./report_levels_figures.mjs";
+import { tableLines } from "./report_levels_format.mjs";
 
 /** Made-up levels: two in a set held to a floor of 90, and one in a set held to 40. */
 const MADE_UP: readonly ReportLevel[] = [

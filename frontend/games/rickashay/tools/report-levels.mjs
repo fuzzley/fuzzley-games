@@ -29,79 +29,22 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isMainThread, parentPort, workerData } from "node:worker_threads";
 import { solveOnThreads } from "@fz/dev/certify";
-import { waitForTurn, waitedWords, waitingWords } from "@fz/dev/queue";
-import {
-  SEEDS_OPTION,
-  SEED_STRIDE,
-  middleAndMost,
-  readSeeds,
-} from "@fz/dev/report";
+import { waitForTurn, withTurn } from "@fz/dev/queue";
+import { SEEDS_OPTION, SEED_STRIDE, readSeeds } from "@fz/dev/report";
 import {
   CONSOLE,
-  importThroughVite,
   isStop,
   levelsOfSet,
+  loadGameExport,
   readArgs,
   stopWith,
 } from "@fz/dev/script";
+import { HEADINGS, rowOf, tableLines } from "./report_levels_format.mjs";
 
 /** @import { MessagePort } from "node:worker_threads" */
 /** @import { Pool } from "@fz/dev/certify" */
 /** @import { Printer, Stop } from "@fz/dev/script" */
-
-/**
- * A level, so far as the report names it.
- *
- * @typedef {object} ReportLevel
- * @property {number} number Its place in the game, from 1.
- * @property {{ readonly id: string, readonly name: string }} set
- * @property {{ readonly id: string, readonly name: string, readonly around: string }} data
- */
-
-/**
- * A level's wall in figures: its rows, the bricks it needs broken, and
- * their hits.
- *
- * @typedef {object} WallFigures
- * @property {number} rows
- * @property {number} bricks
- * @property {number} hits
- */
-
-/**
- * How a level plays on a depth: the rounds of the solver's line, or null
- * for none; how many of the careless player's games cleared it, their
- * rounds all told, and each game's longest rally; how many of the blind
- * player's cleared it; and its sweet spot, in degrees.
- *
- * @typedef {object} DepthFigures
- * @property {number | null} rounds
- * @property {number} cleared
- * @property {number} clearedRounds
- * @property {readonly number[]} bests
- * @property {number} blind
- * @property {number} sweetSpot
- */
-
-/**
- * What the report plays: the levels, the depths, the checks a level is held
- * to, a level's wall in figures by its number, and how it plays on a depth
- * over so many games of each player's.
- *
- * `tools/report-levels.spec.ts` holds the game's `REPORT_API` to it.
- *
- * @typedef {object} ReportApi
- * @property {readonly ReportLevel[]} levels Every level, in the order played.
- * @property {readonly number[]} depths Every depth a field has, shallowest first.
- * @property {Readonly<Record<string, number>>} floors The times in 100 the
- *   careless player must clear each level of a set, by the set's id.
- * @property {number} blindCeiling The most times in 100 aims drawn blind may
- *   clear a level.
- * @property {number} leastSweetSpot The narrowest sweet spot a level may
- *   leave, in degrees.
- * @property {(level: number) => WallFigures} wallOf
- * @property {(level: number, depth: number, firstSeed: number, games: number) => DepthFigures} figuresOf
- */
+/** @import { DepthFigures, ReportApi, ReportLevel } from "./report_levels_figures.mjs" */
 
 /**
  * A level to play on a depth, by its number, and how many games of each
@@ -159,36 +102,6 @@ const POOL_MARK = "rickashay-report";
 /** How many games of each player's the report plays each level on each depth unless `--seeds` says otherwise. */
 export const REPORT_SEEDS = 40;
 
-/**
- * The depths whose figures the table shows side by side.
- *
- * @type {readonly number[]}
- */
-export const SHOWN_DEPTHS = [11, 16, 22];
-
-/**
- * The table's headings, ending with each level's narrowest sweet spot and
- * its most games cleared blind.
- *
- * @type {readonly string[]}
- */
-const HEADINGS = [
-  "#",
-  "Level",
-  "Built around",
-  "Rows",
-  "Bricks",
-  "Hits",
-  "Solver's rounds",
-  "Cleared, %",
-  "Its least",
-  "Its rounds",
-  "A game's best rally",
-  "Sweet spot, °",
-  "Narrowest",
-  "Blind, most",
-];
-
 const USAGE = `Usage: yarn report:levels [options]
 
 Prints the level-report table over the levels, played on every depth, and
@@ -206,7 +119,7 @@ says which fall short of a check.
  * @param {readonly string[]} args
  * @returns {Request | Stop}
  */
-export function readCommandLine(args) {
+function readCommandLine(args) {
   const read = readArgs(args, {
     options: { ...SEEDS_OPTION, set: { type: "string" } },
     usage: USAGE,
@@ -223,16 +136,8 @@ export function readCommandLine(args) {
  *
  * @returns {Promise<ReportApi>}
  */
-export async function loadReportApi() {
-  const module = await importThroughVite(
-    join(ROOT, "src/testing/report_api.ts"),
-    ROOT,
-  );
-  const api = module["REPORT_API"];
-  if (api === undefined) {
-    throw new Error("src/testing/report_api.ts exports no REPORT_API.");
-  }
-  return /** @type {ReportApi} */ (api);
+export function loadReportApi() {
+  return loadGameExport(ROOT, "src/testing/report_api.ts", "REPORT_API");
 }
 
 /**
@@ -297,184 +202,6 @@ function levelsOf(api, request) {
 }
 
 /**
- * Returns a count in 100 of so many games.
- *
- * @param {number} count
- * @param {number} games
- * @returns {number}
- */
-function inHundred(count, games) {
-  return (count * 100) / games;
-}
-
-/**
- * Returns a count in 100 as a sentence says it: whole, or to a tenth, so
- * one just short of a check doesn't read as meeting it.
- *
- * @param {number} value
- * @returns {string}
- */
-function hundredText(value) {
-  return Number.isInteger(value) ? String(value) : value.toFixed(1);
-}
-
-/**
- * Returns the least or the most of a figure over the depths, and the first
- * depth it is at.
- *
- * @param {ReadonlyMap<number, DepthFigures>} byDepth
- * @param {(figures: DepthFigures) => number} figure
- * @param {-1 | 1} sign 1 for the least, -1 for the most.
- * @returns {{ value: number, depth: number }}
- */
-function extremeOf(byDepth, figure, sign) {
-  let found = { value: Number.NaN, depth: Number.NaN };
-  for (const [depth, figures] of byDepth) {
-    const value = figure(figures);
-    if (Number.isNaN(found.value) || sign * value < sign * found.value) {
-      found = { value, depth };
-    }
-  }
-  return found;
-}
-
-/**
- * A level's row of the table, its cells in the order of the headings, and
- * the sentences that say how it falls short of a check, if it does.
- *
- * @typedef {object} LevelRow
- * @property {readonly string[]} cells
- * @property {readonly string[]} shortfalls
- */
-
-/**
- * Returns a level's row of the table from its wall and how it plays on
- * every depth, over so many games of each player's, and how it falls short
- * of the checks.
- *
- * @param {ReportApi} api
- * @param {ReportLevel} level
- * @param {ReadonlyMap<number, DepthFigures>} byDepth
- * @param {number} games
- * @returns {LevelRow}
- */
-function rowOf(api, level, byDepth, games) {
-  const wall = api.wallOf(level.number);
-  /**
-   * Returns a cell of figures on the shown depths, a depth not played a dash.
-   *
-   * @param {(figures: DepthFigures) => string} cell
-   * @returns {string}
-   */
-  const shown = (cell) =>
-    SHOWN_DEPTHS.map((depth) => {
-      const figures = byDepth.get(depth);
-      return figures === undefined ? "-" : cell(figures);
-    }).join(" / ");
-  const unsolved = [...byDepth]
-    .filter(([, figures]) => figures.rounds === null)
-    .map(([depth]) => depth);
-  const rounds = [...byDepth.values()].flatMap(({ rounds: line }) =>
-    line === null ? [] : [line],
-  );
-  const least = extremeOf(byDepth, (f) => inHundred(f.cleared, games), 1);
-  const narrowest = extremeOf(byDepth, (f) => f.sweetSpot, 1);
-  const most = extremeOf(byDepth, (f) => inHundred(f.blind, games), -1);
-  const floor = api.floors[level.set.id] ?? 0;
-  const named = `Level ${String(level.number)}, ${level.data.name},`;
-  const shortfalls = [
-    unsolved.length === 0
-      ? null
-      : `${named} has no line on ${fieldsOf(unsolved)}: the solver can't clear it with a row to spare.`,
-    least.value >= floor
-      ? null
-      : `${named} is cleared ${hundredText(least.value)} times in 100 on a field ${String(least.depth)} deep, under ${level.set.name}'s floor of ${String(floor)}.`,
-    most.value <= api.blindCeiling
-      ? null
-      : `${named} is cleared blind ${hundredText(most.value)} times in 100 on a field ${String(most.depth)} deep, more than ${String(api.blindCeiling)}.`,
-    narrowest.value >= api.leastSweetSpot
-      ? null
-      : `${named} leaves a sweet spot of ${narrowest.value.toFixed(2)}° on a field ${String(narrowest.depth)} deep, under ${String(api.leastSweetSpot)}°.`,
-  ].filter((line) => line !== null);
-  const cells = [
-    String(level.number),
-    level.data.name,
-    level.data.around,
-    String(wall.rows),
-    String(wall.bricks),
-    String(wall.hits),
-    unsolved.length > 0
-      ? `none on ${unsolved.join(", ")}`
-      : `${String(Math.min(...rounds))}-${String(Math.max(...rounds))}`,
-    shown((f) => String(Math.round(inHundred(f.cleared, games)))),
-    least.value < 100
-      ? `${String(Math.round(least.value))}, on ${String(least.depth)}`
-      : "100",
-    shown((f) =>
-      f.cleared === 0 ? "-" : (f.clearedRounds / f.cleared).toFixed(0),
-    ),
-    shown((f) => {
-      const [middle] = middleAndMost(f.bests);
-      return middle === undefined ? "-" : String(middle);
-    }),
-    shown((f) => f.sweetSpot.toFixed(1)),
-    `${narrowest.value.toFixed(2)}, on ${String(narrowest.depth)}`,
-    most.value > 0
-      ? `${String(Math.round(most.value))}, on ${String(most.depth)}`
-      : "0",
-  ];
-  return { cells, shortfalls };
-}
-
-/**
- * Returns depths in words, as fields: "a field 12 deep", "fields 12 and 13
- * deep".
- *
- * @param {readonly number[]} depths At least one.
- * @returns {string}
- */
-function fieldsOf(depths) {
-  const listed = new Intl.ListFormat("en-GB", { type: "conjunction" }).format(
-    depths.map(String),
-  );
-  return depths.length === 1
-    ? `a field ${listed} deep`
-    : `fields ${listed} deep`;
-}
-
-/**
- * Returns a table's lines as Prettier lays out Markdown: each column as
- * wide as its widest cell, three at the least, and a rule under the
- * headings.
- *
- * @param {readonly string[]} headings
- * @param {readonly (readonly string[])[]} rows
- * @returns {string[]}
- */
-export function tableLines(headings, rows) {
-  const widths = headings.map((heading, column) =>
-    Math.max(
-      3,
-      heading.length,
-      ...rows.map((row) => (row[column] ?? "").length),
-    ),
-  );
-  /**
-   * Returns a row of cells laid out to the columns' widths.
-   *
-   * @param {readonly string[]} cells
-   * @returns {string}
-   */
-  const line = (cells) =>
-    `| ${widths.map((width, column) => (cells[column] ?? "").padEnd(width)).join(" | ")} |`;
-  return [
-    line(headings),
-    line(widths.map((width) => "-".repeat(width))),
-    ...rows.map(line),
-  ];
-}
-
-/**
  * Prints the report a command line asks for, or its usage, and returns the
  * code to exit with: 0, 1 if a level falls short of a check, or 2 for a
  * command line it can't read, played nothing.
@@ -509,23 +236,16 @@ export async function run(
       games: request.games,
     })),
   );
-  const joined = now();
-  /** @type {number[]} */
-  const heard = [];
-  const leave = await queue(ROOT, (ahead) => {
-    heard.push(ahead);
-    print(waitingWords(ahead));
-  });
   /** @type {Map<string, DepthFigures>} */
   const played = new Map();
-  try {
-    if (heard.length > 0) print(waitedWords(now() - joined));
-    await play(jobs, ({ level, depth, figures }) => {
-      played.set(jobKey(level, depth), figures);
-    });
-  } finally {
-    leave();
-  }
+  await withTurn(
+    ROOT,
+    () =>
+      play(jobs, ({ level, depth, figures }) => {
+        played.set(jobKey(level, depth), figures);
+      }),
+    { print, queue, now },
+  );
   const rows = levels.map((level) => {
     /** @type {Map<number, DepthFigures>} */
     const byDepth = new Map();
