@@ -6,15 +6,7 @@
 // it, so a trait's rule is specced on its own.
 
 import { FLOORWARD } from "@fz/brick-wall/rules/grid";
-import { EARTHS_RULE } from "../rules/bricks/traits/earths";
-import { FREES_RULE } from "../rules/bricks/traits/frees";
-import { KICKS_RULE } from "../rules/bricks/traits/kicks";
-import { NEVER_RULE } from "../rules/bricks/traits/never";
-import { RECHARGES_RULE } from "../rules/bricks/traits/recharges";
-import { REGROWS_RULE } from "../rules/bricks/traits/regrows";
-import { SPLITS_RULE } from "../rules/bricks/traits/splits";
-import { TELEPORTS_RULE } from "../rules/bricks/traits/teleports";
-import { ZAPS_RULE } from "../rules/bricks/traits/zaps";
+import { TRAIT_RULES } from "../rules/bricks/trait_rules";
 import {
   BRICK_KINDS,
   type BrickKind,
@@ -63,17 +55,9 @@ export const PRISM: BrickKind = {
  * own, but for plates and shells, which do nothing here.
  */
 export const STAND_IN_RULES: TraitRules = {
-  never: NEVER_RULE,
-  earths: EARTHS_RULE,
-  zaps: ZAPS_RULE,
-  recharges: RECHARGES_RULE,
-  frees: FREES_RULE,
-  kicks: KICKS_RULE,
-  splits: SPLITS_RULE,
-  teleports: TELEPORTS_RULE,
+  ...TRAIT_RULES,
   plated: {},
   shelled: {},
-  regrows: REGROWS_RULE,
 };
 
 /** Returns a strike as a brick's rules see it before they run: a plain fuzzball's on an unplated brick's floorward face, but for what is given. */

@@ -173,11 +173,12 @@ spec.
 
 - **A member of the `BrickTrait` union** (`src/rules/catalog/bricks.ts`),
   with its settings.
-- **Its rule** in a file of its own in `src/rules/bricks/traits/`, a
-  `TraitRule` (`src/rules/flight/hooks.ts`), whose doc gives the four
-  moments of a flight a rule can act at, and the `Hooks` it acts through.
-  Its place in `TRAIT_RULES`, and in the stand-ins' `STAND_IN_RULES`
-  (`src/testing/stand_ins.ts`): the compiler asks for both.
+- **Its rule** in `TRAIT_RULES` (`src/rules/bricks/trait_rules.ts`, or a
+  co-located file in `src/rules/bricks/` such as `plated.ts` when it needs
+  helpers of its own): a `TraitRule` (`src/rules/flight/hooks.ts`), whose
+  doc gives the four moments of a flight a rule can act at, and the `Hooks`
+  it acts through. `STAND_IN_RULES` (`src/testing/stand_ins.ts`) spreads
+  `TRAIT_RULES` and overrides traits it intentionally stubs out.
 - **What no hook does yet** is a new member of `Hooks`, which the flight's
   `Flying` (`src/rules/flight/flight.ts`) implements.
 - **A trait that acts between rounds** rather than in a flight does so

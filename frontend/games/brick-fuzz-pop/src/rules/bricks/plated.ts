@@ -8,8 +8,8 @@ import {
   LEFT,
   RIGHT,
 } from "@fz/brick-wall/rules/grid";
-import type { TraitOf } from "../../catalog/bricks";
-import type { TraitRule } from "../../flight/hooks";
+import type { TraitOf } from "../catalog/bricks";
+import type { TraitRule } from "../flight/hooks";
 
 /**
  * Returns the faces a strike at a side of a brick meets: a face its own, a

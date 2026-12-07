@@ -1,6 +1,6 @@
-import { eventsOf, flyPicture } from "../../../testing/flights";
-import type { Flown } from "../../flight/flight";
-import { ZAP_DELAY } from "../../tuning";
+import { eventsOf, flyPicture } from "../../testing/flights";
+import type { Flown } from "../flight/flight";
+import { ZAP_DELAY } from "../tuning";
 
 /** Returns the wall cells a flight's zaps and blasts reached, each in turn. */
 function reachesOf(flown: Flown): (readonly number[])[] {
@@ -16,7 +16,7 @@ function standing(flown: Flown): number[] {
 
 // A fuzzball straight up from the floor meets a brick in field row 3 at 2.5,
 // one in row 7 at 6.5.
-describe("ZAPS_RULE", () => {
+describe("zaps rule, flown", () => {
   it("lands a row zap half a unit after its zapper breaks, taking two hits off each brick in its row", () => {
     const flown = flyPicture({ picture: ["o.3.-.2.o"] });
 

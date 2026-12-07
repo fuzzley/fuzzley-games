@@ -8,11 +8,11 @@ import {
   LEFT,
   RIGHT,
 } from "@fz/brick-wall/rules/grid";
-import { eventsOf, flyPicture } from "../../../testing/flights";
-import { struckOf } from "../../../testing/stand_ins";
-import type { TraitOf } from "../../catalog/bricks";
-import type { Struck } from "../../flight/hooks";
-import { MOST_CHARGE } from "../../tuning";
+import { eventsOf, flyPicture } from "../../testing/flights";
+import { struckOf } from "../../testing/stand_ins";
+import type { TraitOf } from "../catalog/bricks";
+import type { Struck } from "../flight/hooks";
+import { MOST_CHARGE } from "../tuning";
 import { PLATED_RULE } from "./plated";
 
 /** A plated brick's trait. */
