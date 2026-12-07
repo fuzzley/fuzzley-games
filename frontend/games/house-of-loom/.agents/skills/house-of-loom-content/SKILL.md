@@ -52,8 +52,9 @@ one commit at the owner's word:
 
 A cut, a pattern or a backdrop takes the same path through its catalog
 (`src/rules/catalog/cuts.ts`, `patterns.ts`, `backdrops.ts`) and drawing
-(`src/view/art/doll.ts`, `src/view/art/backdrops.ts`), and its sound is its
-kind's, `cut`, `pattern` or `backdrop`.
+(`src/view/art/doll_cuts.ts`, `src/view/art/doll_patterns.ts`,
+`src/view/art/backdrops.ts`), and its sound is its kind's, `cut`, `pattern` or
+`backdrop`.
 
 ## A Room Thing
 
