@@ -14,7 +14,6 @@ import type { AwayReason } from "@fz/game-ui/play_room";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { RunLifecycle } from "@fz/game-ui/run_lifecycle";
 import type { ConfirmRequest } from "@fz/ui/confirm";
-import { NO_INSETS } from "@fz/phaser/insets";
 import type { Viewport } from "@fz/phaser/layout";
 import type {
   PlayedGame,
@@ -39,33 +38,18 @@ import {
   takeRound,
 } from "../../rules/run";
 import type { TakenUp } from "../../rules/saved_wall";
-import {
-  type FieldMetrics,
-  type FieldShape,
-  fieldShape,
-  hasRoom,
-} from "../../view/field_metrics";
+import type { FieldMetrics } from "../../view/field_metrics";
 import type { RunEnd } from "../result/result.component";
 import type { KeptRun } from "../stored";
 import type { FrameChange, RoundsPlayed } from "../../view/rounds_played";
+import { RoomShape } from "./room_shape";
+import { RoundHistory } from "./round_history";
 import {
   type RunState,
   newRunState,
   withFrame,
   withNewsSaid,
 } from "./run_state";
-
-/**
- * The field's shape before the board says what room it has: an upright
- * phone's, which the board's first measure replaces before the scene's
- * first layout.
- */
-const FIRST_SHAPE: FieldShape = fieldShape({
-  width: 390,
-  height: 640,
-  pixelRatio: 1,
-  insets: NO_INSETS,
-});
 
 /** Describes a wall game's level as its driver knows it: its id and its name. */
 export interface DrivenLevel extends IdentifiedLevel {
@@ -243,23 +227,13 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
   >;
   private readonly depthSet: Signal<number | null>;
 
-  /** The board's canvas as it last measured it, or null before it has. */
-  private canvas: Viewport | null = null;
-  /**
-   * The field's shape the board's canvas and the debug menu's depth last
-   * gave, which the field takes between rounds.
-   */
-  private room = FIRST_SHAPE;
-  private readonly shapeState = signal(FIRST_SHAPE);
-  private readonly metricsState = signal<FieldMetrics | null>(null);
-  /**
-   * The level in play's rounds released since the game began recording
-   * them, as the level began or a run was taken up, in order, the round in
-   * play's last, which a bug report plays again; kept in memory only.
-   */
-  private levelRounds: DriverReleased<Types>[] = [];
-  /** The round last released, as it was, until another is or it is dropped. */
-  private readonly released = signal<DriverReleased<Types> | null>(null);
+  private readonly roomShape = new RoomShape();
+  private readonly history = new RoundHistory<
+    Types["tally"],
+    Types["start"],
+    Types["shot"],
+    Types["rules"]
+  >();
   /** The run on the board and what is its own, replaced whole as each run begins. */
   private readonly runState: WritableSignal<DriverRunState<Types>>;
 
@@ -360,14 +334,14 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
    * is, while its flight is under way; else null.
    */
   protected readonly inAir = computed(() =>
-    this.flying() ? this.released() : null,
+    this.flying() ? this.history.last() : null,
   );
 
   /** The field's shape, which changes only between rounds. */
-  readonly shape = this.shapeState.asReadonly();
+  readonly shape = this.roomShape.shape;
 
   /** Where the field and its panels lie on the canvas, as the scene last laid them out, or null before it has. */
-  readonly metrics = this.metricsState.asReadonly();
+  readonly metrics = this.roomShape.metrics;
 
   /** How the run ended, for its result card, or null while it goes on. */
   readonly runEnd = computed((): RunEnd | null => {
@@ -454,7 +428,7 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
 
   /** The depth the board's room now gives the field, which a round aimed takes between rounds. */
   protected get roomDepth(): number {
-    return this.room.depth;
+    return this.roomShape.depth;
   }
 
   /**
@@ -475,7 +449,7 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
 
   /** Takes where the scene laid the field and its panels out on the canvas. */
   onLayout(metrics: FieldMetrics): void {
-    this.metricsState.set(metrics);
+    this.roomShape.onLayout(metrics);
   }
 
   /**
@@ -504,9 +478,7 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
    * shape changes nothing, and one with no area is ignored.
    */
   setRoom(viewport: Viewport): void {
-    if (!hasRoom(viewport)) return;
-    this.canvas = viewport;
-    this.reshape();
+    if (this.roomShape.setRoom(viewport, this.depthSet())) this.applyRoom();
   }
 
   /**
@@ -514,10 +486,11 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
    * say, as {@link setRoom} does.
    */
   private reshape(): void {
-    if (this.canvas === null) return;
-    const shape = fieldShape(this.canvas, this.depthSet());
-    if (isSameShape(shape, this.room)) return;
-    this.room = shape;
+    if (this.roomShape.reshape(this.depthSet())) this.applyRoom();
+  }
+
+  /** Applies the room's new shape to the round aimed, if between rounds. */
+  private applyRoom(): void {
     const state = this.runState();
     if (state.phase !== "aiming") return;
     const run = this.laidOut(state.run);
@@ -539,13 +512,20 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
 
   /** Pauses the level in play, a round in the air or not, and says so. */
   pause(): void {
-    const state = this.runState();
-    const run = pause(state.run);
-    if (run === state.run) return;
-    this.runState.set({ ...state, run });
+    const run = this.pauseSilently();
+    if (run === null) return;
     // The score the bar shows, which a flight in the air may not have
     // played all of back yet.
     this.announcer.say(this.words.pause({ ...run, score: this.score() }));
+  }
+
+  /** Pauses the level in play without announcing, returning the paused run or null if unchanged. */
+  private pauseSilently(): Run<Types["tally"]> | null {
+    const state = this.runState();
+    const run = pause(state.run);
+    if (run === state.run) return null;
+    this.runState.set({ ...state, run });
+    return run;
   }
 
   /**
@@ -574,9 +554,14 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
   nextLevel(): void {
     const state = this.runState();
     if (state.card !== "cleared" || !this.drawn()) return;
-    const run = nextLevel(state.run, this.room.depth, this.levels, this.rules);
+    const run = nextLevel(
+      state.run,
+      this.roomShape.depth,
+      this.levels,
+      this.rules,
+    );
     const start = this.openingOf(run);
-    this.levelRounds = [];
+    this.history.clear();
     this.aim(start);
     this.runState.set({
       ...state,
@@ -647,7 +632,7 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
     return {
       run,
       start,
-      rounds: [...this.levelRounds],
+      rounds: this.history.snapshot(),
       inPlay: round !== null,
       moment: this.play.moment,
       tuned: this.tuned(),
@@ -692,7 +677,7 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
     // up on it.
     this.reshape();
     this.takeUp({ ...game, tuned: true });
-    this.levelRounds = [...rounds];
+    this.history.replace(rounds);
     if (round !== null) this.flyReported(round);
   }
 
@@ -711,14 +696,16 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
   /**
    * Releases a reported round in play again from the start aimed, the run
    * taken up going on, flies it on to the moment reported ({@link flyOn}),
-   * then pauses the run there, or leaves a level it ended to open its card.
+   * then pauses the run there silently (keeping {@link takeUp}'s
+   * announcement), or leaves a level it ended to open its card.
    */
   private flyReported(round: Types["replayed"]): void {
+    if (!this.drawn()) return;
     const state = this.runState();
     this.runState.set({ ...state, run: resume(state.run) });
     const released = this.release(round.shot, round.rules);
     if (released !== null) this.flyOn(round, released);
-    this.pause();
+    this.pauseSilently();
   }
 
   /**
@@ -758,8 +745,7 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
       rules,
       dropped: null,
     };
-    this.levelRounds.push(released);
-    this.released.set(released);
+    this.history.record(released);
     this.play.release(round);
     // The run and the round in one value, so the saved game, which keeps
     // the round's next start, never reads one without the other.
@@ -780,11 +766,7 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
     round: Types["round"],
     at: number,
   ): void {
-    const last = this.levelRounds.length - 1;
-    this.levelRounds = this.levelRounds.map((each, index) =>
-      index === last ? { ...each, dropped: at } : each,
-    );
-    this.released.set({ ...released, dropped: at });
+    this.history.markDropped(at);
     const state = this.runState();
     const taken = takeRound(released.started, round.outcome, this.rules);
     const run = state.run.outcome === "paused" ? pause(taken) : taken;
@@ -881,12 +863,12 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
 
   /** Returns a run on the depth the board's room now gives, as the rules lay it out (`takeDepth()`). */
   private laidOut(run: Run<Types["tally"]>): Run<Types["tally"]> {
-    return takeDepth(run, this.room.depth, this.levels, this.rules);
+    return takeDepth(run, this.roomShape.depth, this.levels, this.rules);
   }
 
   /** Aims a round on the field as the board's room now shapes it. */
   private aim(start: Types["start"]): void {
-    this.shapeState.set(this.room);
+    this.roomShape.takeRoom();
     this.play.aim(start);
   }
 
@@ -899,7 +881,7 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
     start: Types["start"],
     run: Run<Types["tally"]>,
   ): Types["start"] {
-    const { depth } = this.room;
+    const { depth } = this.roomShape;
     if (start.depth === depth) return start;
     return run.rounds === 0
       ? this.openingOf({ level: run.level, depth })
@@ -915,7 +897,7 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
   protected create(level: number): Run<Types["tally"]> {
     const { id } = this.numbers.next();
     return createRun(
-      { id, level, depth: this.room.depth },
+      { id, level, depth: this.roomShape.depth },
       this.levels,
       this.rules,
     );
@@ -936,21 +918,9 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
   ): void {
     this.records.left(this.runState().run);
     this.aim(start);
-    this.levelRounds = [];
+    this.history.clear();
     this.records.began(run, begun);
     this.runState.set(newRunState(run, start));
     this.began();
   }
-}
-
-/** Returns whether two shapes of field are alike in every measure. */
-function isSameShape(a: FieldShape, b: FieldShape): boolean {
-  return (
-    a.unit === b.unit &&
-    a.depth === b.depth &&
-    a.band === b.band &&
-    a.lintel === b.lintel &&
-    a.panels === b.panels &&
-    a.pixelRatio === b.pixelRatio
-  );
 }

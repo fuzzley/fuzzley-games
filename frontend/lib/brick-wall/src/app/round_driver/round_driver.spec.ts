@@ -1758,10 +1758,40 @@ describe("RoundDriver", () => {
 
       game.takeUpReplayed(replayed);
 
-      expect([game.outcome(), game.phase(), game.flownOn]).toEqual([
+      expect([game.outcome(), game.phase(), game.flownOn, said()]).toEqual([
         "paused",
         "aiming",
         [],
+        `Taken up on Ash at ${String(OWN.points)}.`,
+      ]);
+    });
+
+    it("keeps the taken-up announcement instead of clobbering it with pause after flying the reported round", () => {
+      const replayed = reported();
+      const game = gameOf();
+
+      game.takeUpReplayed(replayed);
+
+      expect(said()).toBe(`Taken up on Ash at ${String(OWN.points)}.`);
+    });
+
+    it("keeps a reported first-round game paused when the board isn't drawn", () => {
+      const played = gameOf();
+      const kept = keptOf(played, 9);
+      TestBed.resetTestingModule();
+      const game = gameOf();
+      game.setDrawn(false);
+
+      game.takeUpReplayed({
+        game: kept,
+        rounds: [],
+        round: { shot: "on", rules: OWN, moment: 10 },
+      });
+
+      expect([game.outcome(), game.phase(), said()]).toEqual([
+        "paused",
+        "aiming",
+        "Taken up on Ash at 0.",
       ]);
     });
 
