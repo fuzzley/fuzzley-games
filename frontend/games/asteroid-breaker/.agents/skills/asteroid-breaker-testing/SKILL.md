@@ -73,7 +73,9 @@ Run these from `frontend/games/asteroid-breaker/`.
   (`src/testing/records.ts`), nothing but what the spec names.
 - **A table held to rising or falling takes its differences from
   `stepsBetween()`** (`src/testing/numbers.ts`), as
-  `src/rules/tuning.spec.ts` does.
+  `src/rules/tuning.spec.ts` does. The same file holds `outside()` and
+  `coverOf()` for checking values against a `Span` and measuring how much
+  of a `Span` a sweep covers.
 
 ## The Waves and the Autopilot
 

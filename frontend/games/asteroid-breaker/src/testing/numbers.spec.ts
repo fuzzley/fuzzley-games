@@ -1,4 +1,4 @@
-import { stepsBetween } from "./numbers";
+import { coverOf, outside, stepsBetween } from "./numbers";
 
 describe("stepsBetween", () => {
   it("gives how much each number differs from the one before", () => {
@@ -11,5 +11,27 @@ describe("stepsBetween", () => {
 
   it("gives no step for no numbers", () => {
     expect(stepsBetween([])).toEqual([]);
+  });
+});
+
+describe("outside", () => {
+  const span = { least: 2, most: 6 };
+
+  it("returns values below least or above most, leaving inclusive bounds in", () => {
+    expect(outside([1.5, 2, 4, 6, 6.5], span)).toEqual([1.5, 6.5]);
+  });
+
+  it("scales both bounds by the factor given", () => {
+    expect(outside([3.9, 4, 8, 12, 12.1], span, 2)).toEqual([3.9, 12.1]);
+  });
+
+  it("treats NaN as outside the span", () => {
+    expect(outside([Number.NaN, 4], span)).toEqual([Number.NaN]);
+  });
+});
+
+describe("coverOf", () => {
+  it("returns the share of a span covered from the least value to the most", () => {
+    expect(coverOf([3, 5, 4], { least: 2, most: 6 })).toBe(0.5);
   });
 });
