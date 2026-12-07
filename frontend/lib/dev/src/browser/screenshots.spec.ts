@@ -43,12 +43,12 @@ import {
   writeImage,
   writeSiteImages,
 } from "./screenshots.ts";
-import { recordingPrinter } from "./cli/script.ts";
+import { recordingPrinter } from "../cli/script.ts";
 import {
   type Answer,
   type Reply,
   FakeBrowser,
-} from "./testing/fake_browser.ts";
+} from "../testing/fake_browser.ts";
 
 // One thread per image, so encoding the 2560 × 1440 preview doesn't starve
 // the specs running beside these.

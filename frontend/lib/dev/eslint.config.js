@@ -67,16 +67,8 @@ export default defineConfig(
   // /screenshots, /workspaces, /verify, /mutants and /certify, and what the
   // tsc7 binary loads, loads Vite only once a script asks for it.
   {
-    files: [
-      "src/cli/**/*.ts",
-      "src/screenshots.ts",
-      "src/screenshot_page.ts",
-      "src/board_page.ts",
-      "src/layout_page.ts",
-      "src/chrome.ts",
-      "src/tsc7.ts",
-    ],
-    ignores: ["**/*.spec.ts"],
+    files: ["src/cli/**/*.ts", "src/browser/**/*.ts", "src/tsc7.ts"],
+    ignores: ["**/*.spec.ts", "src/browser/layout.ts"],
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",

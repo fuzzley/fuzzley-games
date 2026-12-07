@@ -37,7 +37,7 @@ import {
   readArgs,
   readCount,
   stopWith,
-} from "./cli/script.ts";
+} from "../cli/script.ts";
 
 export type {
   BoardBox,

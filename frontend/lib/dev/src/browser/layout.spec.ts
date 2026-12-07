@@ -29,12 +29,12 @@ import {
   readRect,
 } from "./board_page.ts";
 import type { Settled } from "./layout_page.ts";
-import { recordingPrinter } from "./cli/script.ts";
+import { recordingPrinter } from "../cli/script.ts";
 import {
   type Command,
   FakeBrowser,
   stepsTaken,
-} from "./testing/fake_browser.ts";
+} from "../testing/fake_browser.ts";
 
 /** Words only the game's inspection holds, for the fake browser to spot. */
 const OWN = "the game's own inspection";

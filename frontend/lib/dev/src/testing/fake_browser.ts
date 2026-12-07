@@ -1,4 +1,4 @@
-import type { DevToolsSocket } from "../chrome.ts";
+import type { DevToolsSocket } from "../browser/chrome.ts";
 
 /** A command a {@link FakeBrowser} was sent. */
 export interface Command {

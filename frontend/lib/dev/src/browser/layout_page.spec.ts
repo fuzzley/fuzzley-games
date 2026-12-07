@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { DevToolsConnection, Page } from "./chrome.ts";
-import { type Answer, FakeBrowser } from "./testing/fake_browser.ts";
+import { type Answer, FakeBrowser } from "../testing/fake_browser.ts";
 import {
   type Patience,
   type Settled,

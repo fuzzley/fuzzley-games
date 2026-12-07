@@ -10,7 +10,7 @@ import {
   readRect,
 } from "./board_page.ts";
 import { DevToolsConnection, withPage } from "./chrome.ts";
-import { FakeBrowser, VIEWPORT } from "./testing/fake_browser.ts";
+import { FakeBrowser, VIEWPORT } from "../testing/fake_browser.ts";
 
 /** A rectangle on the page, in CSS px. */
 interface Rect {

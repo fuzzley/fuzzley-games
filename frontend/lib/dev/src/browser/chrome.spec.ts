@@ -17,7 +17,7 @@ import {
   type Reply,
   VIEWPORT,
   stepsTaken,
-} from "./testing/fake_browser.ts";
+} from "../testing/fake_browser.ts";
 
 /** An answer Chrome never gives, as a Chrome that has hung. */
 const NEVER: Reply = () => new Promise<Answer>(() => undefined);

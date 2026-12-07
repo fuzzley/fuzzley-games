@@ -119,7 +119,7 @@ Reviews: <a `commit-reviewer` is offered, or what to do without one>.
 - **A package that changes what a player sees looks at it** before its
   last commit: the game on its own port
   (`yarn dev --port <n> --strictPort` from the game's folder), through
-  `frontend/lib/dev/src/chrome.ts`'s headless Chrome, from a script it
+  `frontend/lib/dev/src/browser/chrome.ts`'s headless Chrome, from a script it
   doesn't commit, never a Chrome MCP server, which sessions share. It
   stops the server, and says in its report what it saw.
 - **Where the plan leaves a point unsettled,** it takes the choice the

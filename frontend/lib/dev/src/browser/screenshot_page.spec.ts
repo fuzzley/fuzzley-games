@@ -8,7 +8,7 @@ import {
 import { DevToolsConnection, Page } from "./chrome.ts";
 import { preparePage } from "./screenshot_page.ts";
 import { setUpPage } from "./screenshots.ts";
-import { FakeBrowser } from "./testing/fake_browser.ts";
+import { FakeBrowser } from "../testing/fake_browser.ts";
 
 /** Where the specs keep the palette, as the games keep it under their own key. */
 const THEME_KEY = "spec-theme";
