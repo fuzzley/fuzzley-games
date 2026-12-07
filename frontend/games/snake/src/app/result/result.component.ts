@@ -1,6 +1,6 @@
 import { Component, computed, inject } from "@angular/core";
-import { DialogComponent } from "@fz/ui/dialog";
-import { IconComponent } from "@fz/ui/icon";
+import { ResultDialogComponent, type ResultFigure } from "@fz/game-ui/result";
+import type { IconName } from "@fz/ui/icon";
 import { SPEEDS, SPEED_INFO, type Speed } from "../../rules/speed";
 import { GameService } from "../play/game.service";
 import { StatsService } from "../stats/stats.service";
@@ -9,12 +9,6 @@ import { StatsService } from "../stats/stats.service";
 interface SpeedChoice {
   readonly id: Speed;
   readonly name: string;
-}
-
-/** Names one figure on the card, and gives its value. */
-interface Figure {
-  readonly term: string;
-  readonly value: string;
 }
 
 /**
@@ -27,7 +21,7 @@ interface Figure {
  */
 @Component({
   selector: "app-result",
-  imports: [DialogComponent, IconComponent],
+  imports: [ResultDialogComponent],
   templateUrl: "./result.component.html",
   styleUrl: "./result.component.scss",
 })
@@ -41,6 +35,11 @@ export class ResultComponent {
     this.won() ? "You filled the board!" : "Game over",
   );
 
+  /** The trophy above the title when the player won or set a new best. */
+  protected readonly icon = computed<IconName | null>(() =>
+    this.game.newBest() || this.won() ? "trophy" : null,
+  );
+
   /** Why the run ended, and at what speed. */
   protected readonly subtitle = computed(() => {
     const run = this.game.run();
@@ -52,6 +51,11 @@ export class ResultComponent {
     return `${why}, at ${SPEED_INFO[run.speed].name} speed`;
   });
 
+  /** Accent badges shown beside the subtitle. */
+  protected readonly badges = computed<readonly string[]>(() =>
+    this.game.newBest() ? ["New best"] : [],
+  );
+
   /** The speeds besides the one just played, which a new run can be at. */
   protected readonly otherSpeeds = computed<readonly SpeedChoice[]>(() =>
     SPEEDS.filter((id) => id !== this.game.run().speed).map((id) => ({
@@ -60,7 +64,7 @@ export class ResultComponent {
     })),
   );
 
-  protected readonly figures = computed<readonly Figure[]>(() => {
+  protected readonly figures = computed<readonly ResultFigure[]>(() => {
     const run = this.game.run();
     const { best } = this.stats.stats()[run.speed];
     return [
