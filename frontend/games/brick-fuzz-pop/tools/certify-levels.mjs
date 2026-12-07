@@ -25,8 +25,7 @@
  * with 2, saying why, for a command line it can't read, before it solves
  * anything.
  */
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { certifyLevels } from "@fz/dev/certify";
 
 /** @import { CertifyGame } from "@fz/dev/certify" */
@@ -38,7 +37,7 @@ import { certifyLevels } from "@fz/dev/certify";
  * @type {CertifyGame}
  */
 export const CERTIFY_GAME = {
-  root: join(dirname(fileURLToPath(import.meta.url)), ".."),
+  root: join(import.meta.dirname, ".."),
   api: "src/testing/certify_api.ts",
   certificates: "src/rules/levels/certificates",
   par: "src/rules/levels/par.json",

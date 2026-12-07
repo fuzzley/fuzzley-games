@@ -26,14 +26,13 @@
  * It exits with 1 where it fails, and with 2, saying why, for a command line
  * it can't read, before it plays anything.
  */
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { readDepths } from "@fz/dev/certify";
 import { SEEDS_OPTION, printReport, readSeeds } from "@fz/dev/report";
 import {
   CONSOLE,
-  importThroughVite,
   isStop,
+  loadGameExport,
   readArgs,
   stopWith,
 } from "@fz/dev/script";
@@ -42,7 +41,7 @@ import {
 /** @import { Printer, ScriptIo, Stop } from "@fz/dev/script" */
 /** @import { CasualPlay, ReportApi, ScriptLevel } from "../src/testing/script_api.ts" */
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = join(import.meta.dirname, "..");
 
 /** How many games the report plays each level on each depth unless `--seeds` says otherwise. */
 export const REPORT_SEEDS = 40;
@@ -162,12 +161,8 @@ export function readCommandLine(args) {
  *
  * @returns {Promise<ReportApi>}
  */
-export async function loadReportApi() {
-  const module = await importThroughVite(
-    join(ROOT, "src/testing/report_api.ts"),
-    ROOT,
-  );
-  return /** @type {ReportApi} */ (module["REPORT_API"]);
+export function loadReportApi() {
+  return loadGameExport(ROOT, "src/testing/report_api.ts", "REPORT_API");
 }
 
 /**

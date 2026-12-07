@@ -106,8 +106,9 @@ Then:
   marks `!` a level under its floor.
 - **The screenshots' run follows its certificate.** The screenshots and
   the layout check's second pass hand a page a run kept by the rules
-  (`keptRun()`, `src/testing/kept_run.ts`), stored by
-  `tools/stored_run.mjs`. `tools/capture-screenshots.spec.ts` holds the
+  (`keptRun()`, `src/testing/kept_run.ts`), serialized with `@fz/dev/script`'s
+  `storedRun()` using the key and loader in `tools/stored_run.mjs`.
+  `tools/capture-screenshots.spec.ts` holds the
   screenshots' `RUN` to the first shot of its level's line on its depth. A
   line certified anew there with another first shot fails it until `RUN`
   takes that shot and `yarn capture:screenshots` runs again.

@@ -15,9 +15,9 @@
  * games' are in the catalog, and Asteroid Breaker and Rickaashay either side
  * of it take the other dark one.
  */
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { withPage } from "@fz/dev/chrome";
+import { clickResumeButton, pressPhaserKey } from "@fz/dev/page-helpers";
 import {
   SCREENSHOT_VIEWPORT,
   keepShot,
@@ -27,28 +27,20 @@ import {
   takenUpBoard,
   thumbRegionAround,
 } from "@fz/dev/screenshots";
-import { CONSOLE } from "@fz/dev/script";
-import { SAVED_GAME_KEY, loadScreenshotApi, storedRun } from "./stored_run.mjs";
+import { CONSOLE, storedRun } from "@fz/dev/script";
+import { WALL_FIELD } from "@fz/dev/wall-layout";
+import { SAVED_GAME_KEY, loadScreenshotApi } from "./stored_run.mjs";
 
 /** @import { Page } from "@fz/dev/chrome" */
+/** @import { PhaserKeyPress } from "@fz/dev/page-helpers" */
 /** @import { Missed, ScreenshotScript, ScreenshotScriptIo, Shot } from "@fz/dev/screenshots" */
 /** @import { ScreenshotApi, ScriptRun } from "../src/testing/script_api.ts" */
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = join(import.meta.dirname, "..");
 const SCREENSHOT_DIR = siteImagesFolder(ROOT, "brick-fuzz-pop");
 
 /** The palette the screenshot is taken in. */
 const THEME = "midnight";
-
-/**
- * The field, by its name, its element, and its element's attribute that says
- * where the scene drew it on the canvas.
- */
-const FIELD = {
-  name: "field",
-  element: "fz-wall-board",
-  drawnAt: "data-field",
-};
 
 /**
  * The run shown, as `keptRun()` keeps it: begun on Powder keg, on a field
@@ -70,19 +62,13 @@ export const RUN = {
  */
 export const AIMING = { degrees: 110, charge: 3 };
 
-/**
- * A key pressed on the board, by its `code` and the `keyCode` Phaser reads.
- *
- * @typedef {{code: string, keyCode: number}} KeyPress
- */
-
-/** @type {KeyPress} */
+/** @type {PhaserKeyPress} */
 const LEFT = { code: "ArrowLeft", keyCode: 37 };
 
-/** @type {KeyPress} */
+/** @type {PhaserKeyPress} */
 const RIGHT = { code: "ArrowRight", keyCode: 39 };
 
-/** @type {KeyPress} */
+/** @type {PhaserKeyPress} */
 const UP = { code: "ArrowUp", keyCode: 38 };
 
 /**
@@ -91,7 +77,7 @@ const UP = { code: "ArrowUp", keyCode: 38 };
  * degree less, then the up arrow a notch.
  *
  * @param {{degrees: number, charge: number}} aiming
- * @returns {KeyPress[]}
+ * @returns {PhaserKeyPress[]}
  */
 export function aimingKeys({ degrees, charge }) {
   const turn = degrees < 90 ? RIGHT : LEFT;
@@ -131,9 +117,10 @@ export function shownRun(api) {
  * by the keys handed once it is under way, waits for the game to say the
  * aim, and returns what the board says then: the run's stage, the field's
  * depth, whether a card still shows over the field and whether the aim was
- * said. It runs in the page, so it uses nothing from this module.
+ * said. It runs in the page, sent with `clickResumeButton` and
+ * `pressPhaserKey` as helpers.
  *
- * @param {readonly KeyPress[]} keys
+ * @param {readonly PhaserKeyPress[]} keys
  * @param {string} aimed What the game says once the keys have aimed.
  * @returns {Promise<{outcome: string, depth: number, card: boolean, said: boolean}>}
  */
@@ -149,26 +136,9 @@ async function goOn(keys, aimed) {
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
   };
-  /**
-   * Presses a key on the board, Phaser's keyboard target, and lets it go.
-   *
-   * @param {string} code
-   * @param {number} keyCode
-   */
-  const press = (code, keyCode) => {
-    for (const type of ["keydown", "keyup"]) {
-      const event = new KeyboardEvent(type, { key: code, code, bubbles: true });
-      // Phaser reads a key's code from `keyCode`, which a made event leaves 0.
-      Object.defineProperty(event, "keyCode", { get: () => keyCode });
-      board?.dispatchEvent(event);
-    }
-  };
-  const resume = [
-    ...document.querySelectorAll("fz-wall-board .card button"),
-  ].find((button) => button.textContent?.trim() === "Resume");
-  if (resume instanceof HTMLButtonElement) resume.click();
+  clickResumeButton("fz-wall-board");
   await until(() => board?.getAttribute("data-outcome") === "playing");
-  for (const { code, keyCode } of keys) press(code, keyCode);
+  for (const key of keys) pressPhaserKey(board, key);
   const said = () =>
     [...document.querySelectorAll("[aria-live]")].some((region) =>
       region.textContent?.includes(aimed),
@@ -199,9 +169,14 @@ async function capture(page, url, run) {
     stored: { [SAVED_GAME_KEY]: run.stored },
   });
   await page.navigate(url);
-  const field = await takenUpBoard(page, FIELD, run.score);
+  const field = await takenUpBoard(page, WALL_FIELD, run.score);
   if ("problem" in field) return field;
-  const goneOn = await page.evaluate(goOn, aimingKeys(AIMING), run.aimed);
+  const goneOn = await page.evaluateWith(
+    [clickResumeButton, pressPhaserKey],
+    goOn,
+    aimingKeys(AIMING),
+    run.aimed,
+  );
   if (goneOn.outcome !== "playing") {
     return { problem: `the run didn't go on: it is ${goneOn.outcome}` };
   }

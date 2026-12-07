@@ -1,13 +1,14 @@
 /**
- * The runs the scripts hand a page to take up, kept by the rules through
- * `src/testing/screenshot_api.ts` and stored as the game stores one: the
- * one `capture-screenshots.mjs` shows and the one `check-layout.mjs` checks
- * the layout over.
+ * What `capture-screenshots.mjs` and `check-layout.mjs` share for seeding a
+ * kept run: storage key (`SAVED_GAME_KEY`), the layout check's kept run
+ * (`LAYOUT_RUN`), and the Vite loader for `src/testing/screenshot_api.ts`
+ * (`loadScreenshotApi()`). Each script serializes its run with `storedRun()`
+ * from `@fz/dev/script`.
  */
 import { join } from "node:path";
-import { importThroughVite } from "@fz/dev/script";
+import { loadGameExport } from "@fz/dev/script";
 
-/** @import { ScreenshotApi, ScriptRun, ScriptSavedGame } from "../src/testing/script_api.ts" */
+/** @import { ScreenshotApi, ScriptRun } from "../src/testing/script_api.ts" */
 
 const ROOT = join(import.meta.dirname, "..");
 
@@ -28,37 +29,15 @@ export const SAVED_GAME_KEY = "brick-fuzz-pop-game";
 export const LAYOUT_RUN = { level: 1, depth: 11, shots: [[328, 0]] };
 
 /**
- * A run kept by the rules, and as a page's storage holds it.
- *
- * @typedef {{saved: ScriptSavedGame, stored: string}} StoredRun
- */
-
-/**
  * Returns what the scripts take from the game's own code, `SCREENSHOT_API`
  * in `src/testing/screenshot_api.ts`, loaded through Vite.
  *
  * @returns {Promise<ScreenshotApi>}
  */
-export async function loadScreenshotApi() {
-  const module = await importThroughVite(
-    join(ROOT, "src/testing/screenshot_api.ts"),
+export function loadScreenshotApi() {
+  return loadGameExport(
     ROOT,
+    "src/testing/screenshot_api.ts",
+    "SCREENSHOT_API",
   );
-  return /** @type {ScreenshotApi} */ (module["SCREENSHOT_API"]);
-}
-
-/**
- * Returns a run kept by the rules, and as a page's storage holds it,
- * stamped with the version the shell keeps it under.
- *
- * @param {ScreenshotApi} api
- * @param {ScriptRun} run
- * @returns {StoredRun}
- */
-export function storedRun(api, run) {
-  const saved = api.keptRun(run);
-  return {
-    saved,
-    stored: JSON.stringify({ version: api.savedGameVersion, ...saved }),
-  };
 }
