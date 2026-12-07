@@ -1,10 +1,10 @@
 import { SIM_TIMEOUT_MS } from "@fz/core/testing";
+import { LEVELS, LEVEL_INFO } from "../../difficulty";
+import { type Step, agrees, nextPlacement, solveByLogic } from "../../logic";
+import { parseDigits } from "../../puzzle";
+import { countSolutions, solve } from "../../solver";
 import { BANK } from "../deal";
-import { LEVELS, LEVEL_INFO } from "../difficulty";
 import { grade } from "../generate";
-import { type Step, agrees, nextPlacement, solveByLogic } from "../logic";
-import { parseDigits } from "../puzzle";
-import { countSolutions, solve } from "../solver";
 
 /**
  * Returns every step of every hint in a playthrough by hints: each fills in

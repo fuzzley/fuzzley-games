@@ -1,8 +1,8 @@
-import { CELLS, at } from "./cells";
-import { LEVEL_INFO, type Level, allows, levelOf } from "./difficulty";
-import { hardest, solveByLogic } from "./logic";
 import { createRandom, shuffled } from "@fz/core/random";
-import { solveRandomly } from "./solver";
+import { CELLS, at } from "../cells";
+import { LEVEL_INFO, type Level, allows, levelOf } from "../difficulty";
+import { hardest, solveByLogic } from "../logic";
+import { solveRandomly } from "../solver";
 
 /**
  * Returns the level logic grades a board at, by the hardest technique its

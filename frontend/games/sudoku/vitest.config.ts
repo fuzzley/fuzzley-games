@@ -30,7 +30,7 @@ export default defineConfig(
       // The checks of every puzzle in the bank, without the coverage that
       // would slow them several times over: the other rules specs alone
       // hold the rules to their floor.
-      sim: ["src/rules/bank"],
+      sim: ["src/rules/puzzles/bank"],
     },
   }),
 );

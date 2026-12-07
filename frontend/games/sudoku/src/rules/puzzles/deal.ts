@@ -1,10 +1,10 @@
+import { createRandom } from "@fz/core/random";
+import type { Level } from "../difficulty";
+import { type Puzzle, parseDigits, puzzleFrom } from "../puzzle";
 import easy from "./bank/easy.json";
 import expert from "./bank/expert.json";
 import hard from "./bank/hard.json";
 import medium from "./bank/medium.json";
-import type { Level } from "./difficulty";
-import { type Puzzle, parseDigits, puzzleFrom } from "./puzzle";
-import { createRandom } from "@fz/core/random";
 import { randomTransform, transform } from "./transform";
 
 /**

@@ -1,7 +1,7 @@
+import { LEVELS } from "../difficulty";
+import { countSolutions } from "../solver";
 import { BANK, deal } from "./deal";
-import { LEVELS } from "./difficulty";
 import { grade } from "./generate";
-import { countSolutions } from "./solver";
 
 describe("deal", () => {
   it("deals a puzzle at the level asked", () => {

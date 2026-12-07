@@ -12,7 +12,7 @@ the frontend's and the repository's apply too.
   (`src/rules/cells.ts`), never with a fallback of their own.
   `noUncheckedIndexedAccess` makes every read of a list a branch, and a
   fallback no spec can reach counts against the branch floor.
-- **A rules spec goes beside the rules, never into `src/rules/bank/`,**
+- **A rules spec goes beside the rules, never into `src/rules/puzzles/bank/`,**
   whose specs run in the `sim` project, which `yarn test:coverage` runs
   without coverage: a spec there holds nothing to the floor. The rest of
   `src/rules/` runs in `pure`, in Node, and every other spec in `dom`.
@@ -25,12 +25,12 @@ the frontend's and the repository's apply too.
   row is (`{ code: "Digit6", key: "-" }`). user-event presses a US
   keyboard's pairs.
 - **Write the bank again after changing the grader or the generator,** that
-  is, anything `generate()` in `src/rules/generate.ts` runs, with
-  `yarn generate:puzzles`. The game deals only from `src/rules/bank/`, so
-  players go on getting the puzzles made before the change.
-  `src/rules/bank/bank.spec.ts` can pass all the same: it holds each puzzle to
-  the grader, not the bank to what the script would write, so a changed
-  generator, or a new technique no puzzle needs, fails nothing.
+  is, anything `generate()` in `src/rules/puzzles/generate.ts` runs, with
+  `yarn generate:puzzles`. The game deals only from `src/rules/puzzles/bank/`,
+  so players go on getting the puzzles made before the change.
+  `src/rules/puzzles/bank/bank.spec.ts` can pass all the same: it holds each
+  puzzle to the grader, not the bank to what the script would write, so a
+  changed generator, or a new technique no puzzle needs, fails nothing.
 - **A one-key shortcut works only while a square has the focus.** A new one
   goes into `boardKey()` in `src/app/board/board_keys.ts`, which the board
   asks only about a key pressed on a square, never into the document's

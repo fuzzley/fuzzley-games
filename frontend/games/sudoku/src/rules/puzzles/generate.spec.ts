@@ -1,9 +1,9 @@
-import { EASY, EASY_SOLUTION } from "../testing/grid_picture";
-import { CELLS } from "./cells";
-import { LEVEL_INFO } from "./difficulty";
+import { EASY, EASY_SOLUTION } from "../../testing/grid_picture";
+import { CELLS } from "../cells";
+import { LEVEL_INFO } from "../difficulty";
+import { parseDigits } from "../puzzle";
+import { countSolutions } from "../solver";
 import { generate, grade } from "./generate";
-import { parseDigits } from "./puzzle";
-import { countSolutions } from "./solver";
 
 /** A puzzle with one solution that logic here can't finish. */
 const BEYOND_LOGIC =

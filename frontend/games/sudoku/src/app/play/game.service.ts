@@ -4,7 +4,6 @@ import { StopwatchService, formatClock } from "@fz/game-ui/stopwatch";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { type ConfirmRequest, ConfirmService } from "@fz/ui/confirm";
 import { CELLS } from "../../rules/cells";
-import { deal } from "../../rules/deal";
 import {
   describeMove,
   describeRefusal,
@@ -23,6 +22,7 @@ import {
   undo,
 } from "../../rules/grid";
 import { type Hint, fillHint, firstBlank, hintFor } from "../../rules/hint";
+import { deal } from "../../rules/puzzles/deal";
 import { count } from "@fz/core/format";
 import { randomSeed } from "@fz/core/random";
 import { type Settings, SettingsService } from "../settings/settings.service";

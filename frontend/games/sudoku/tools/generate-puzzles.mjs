@@ -4,7 +4,7 @@
  *
  *   yarn generate:puzzles
  *
- * Writes `src/rules/bank/<level>.json` for each level: a list of puzzles, each
+ * Writes `src/rules/puzzles/bank/<level>.json` for each level: a list of puzzles, each
  * the 81 characters of its givens, row by row, with `.` for a blank. It loads
  * the rules' generator through Vite, as the game's build does, and keeps the
  * puzzles the seeds from 1 up make, in the seeds' order, until each level
@@ -34,7 +34,7 @@ import {
 
 const USAGE = `Usage: yarn generate:puzzles [options]
 
-Writes the puzzle bank, src/rules/bank/<level>.json.
+Writes the puzzle bank, src/rules/puzzles/bank/<level>.json.
 
   --count <n>    The puzzles a level (default: 100)
   --workers <n>  The workers trying seeds side by side (default: 8, or one
@@ -81,7 +81,7 @@ const BATCH = 4;
  */
 async function loadRules() {
   const [generate, difficulty, puzzle] = await Promise.all([
-    importThroughVite(join(RULES, "generate.ts"), ROOT),
+    importThroughVite(join(RULES, "puzzles/generate.ts"), ROOT),
     importThroughVite(join(RULES, "difficulty.ts"), ROOT),
     importThroughVite(join(RULES, "puzzle.ts"), ROOT),
   ]);
@@ -213,11 +213,11 @@ async function main(count, workerCount) {
     Array.from({ length: workerCount }, startWorker),
   );
   try {
-    await mkdir(join(RULES, "bank"), { recursive: true });
+    await mkdir(join(RULES, "puzzles/bank"), { recursive: true });
     for (const level of rules.levels) {
       const start = performance.now();
       const { puzzles, tries } = await bankFor(workers, level, count);
-      const file = join(RULES, "bank", `${level}.json`);
+      const file = join(RULES, "puzzles/bank", `${level}.json`);
       await writeFile(file, `${JSON.stringify(puzzles, null, 2)}\n`);
       const seconds = Math.round((performance.now() - start) / 1000);
       console.log(
