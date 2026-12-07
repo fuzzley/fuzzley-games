@@ -25,6 +25,7 @@
     "./sound_mix": "./src/sound_mix.ts",
     "./sweep": "./src/sweep.ts",
     "./testing": "./src/testing.ts",
+    "./tuning": "./src/tuning.ts",
     "./turns": "./src/turns.ts",
     "./undo": "./src/undo.ts"
   },

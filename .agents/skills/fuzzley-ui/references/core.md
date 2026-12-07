@@ -40,6 +40,7 @@ Each piece's doc comment says what it takes and what it does.
 - **The score the next life comes at, every so many points:** `nextMarkAfter(score, first, every)` from `@fz/core/math`
 - **A streak's or a chain's multiplier, and its tiers:** `multiplierAt(count, tiers)` from `@fz/core/math`, over the game's ladder, listed from the highest, `as const satisfies readonly MultiplierTier[]`; `tierWords(tiers, noun)` from `@fz/core/format` words it for How to play
 - **A ball that can't pass through what it meets:** `sweepFace()`, `sweepCorner()` and `sweepPoint()` from `@fz/core/sweep`: the share of a `Move` at which it first touches, else `MISSED`; `exposureOf()` for which of a box's sides a grid leaves exposed
+- **A debug menu's slider definition, shared by views and shells:** `TuningSlider<Id>` from `@fz/core/tuning`
 
 ## For specs (`testing`)
 
