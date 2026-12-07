@@ -9,6 +9,7 @@ export {
   type DrivenLevel,
   type DrivenRound,
   type DrivenStart,
+  type DrivenTypes,
   type LandingRecords,
   RoundDriver,
   type RoundDriving,

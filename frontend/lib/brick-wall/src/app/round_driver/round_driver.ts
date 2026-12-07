@@ -156,11 +156,50 @@ export interface RoundDriving<
   readonly depthSet: Signal<number | null>;
 }
 
+/** The keys of {@link DrivenTypes} whose types cross-constrain one another. */
+interface DrivenShape {
+  readonly start: DrivenStart;
+  readonly shot: unknown;
+  readonly rules: unknown;
+  readonly round: DrivenRound<DrivenStart>;
+}
+
 /**
- * Drives a wall game's run, over what it tallies of a level, `T`, its
- * levels, `L`, where a round starts, `N`, a shot, `S`, the rules a round
- * plays on, `R`, a round played, `D`, its play of the rounds, `P`, its
- * guide, `G`, and a reported round in play read back, `V`: holds the run
+ * Maps a wall game's own types for {@link RoundDriver}: what it tallies of a
+ * level (`tally`), its levels (`level`), where a round starts (`start`), a
+ * shot (`shot`), the rules a round plays on (`rules`), a round played
+ * (`round`), its play of the rounds (`play`), its guide (`guide`), and a
+ * reported round in play read back (`replayed`).
+ */
+export interface DrivenTypes<Self extends DrivenShape = DrivenShape> {
+  readonly tally: unknown;
+  readonly level: DrivenLevel;
+  readonly start: DrivenStart;
+  readonly shot: unknown;
+  readonly rules: unknown;
+  readonly round: DrivenRound<Self["start"]>;
+  readonly play: RoundsPlayed<Self["start"], Self["round"]>;
+  readonly guide: unknown;
+  readonly replayed: ReplayedRound<Self["shot"], Self["rules"]>;
+}
+
+/** A round released by a game on {@link RoundDriver}, for its history and reports. */
+type DriverReleased<Types extends DrivenTypes<Types>> = ReleasedRound<
+  Types["tally"],
+  Types["start"],
+  Types["shot"],
+  Types["rules"]
+>;
+
+/** A run's shell state for a game on {@link RoundDriver}. */
+type DriverRunState<Types extends DrivenTypes<Types>> = RunState<
+  Types["tally"],
+  Types["start"],
+  Types["round"]
+>;
+
+/**
+ * Drives a wall game's run, over its {@link DrivenTypes}: holds the run
  * and where its round stands, releases each shot through the game's rules
  * once the board is drawn and has the game's play play it back a frame at
  * a time, lands a flight at once as a Skip asks or the page is hidden,
@@ -182,29 +221,26 @@ export interface RoundDriving<
  * play can change a flight in the air, as a drop does, does so beside it,
  * through {@link droppedAt} and {@link flyOn}.
  */
-export abstract class RoundDriver<
-  T,
-  L extends DrivenLevel,
-  N extends DrivenStart,
-  S,
-  R,
-  D extends DrivenRound<N>,
-  P extends RoundsPlayed<N, D>,
-  G,
-  V extends ReplayedRound<S, R>,
->
+export abstract class RoundDriver<Types extends DrivenTypes<Types>>
   extends RunLifecycle
-  implements KeptRun<T, N>
+  implements KeptRun<Types["tally"], Types["start"]>
 {
   private readonly numbers = new RunNumbers(inject(GAME_RANDOM));
   /** The levels a run is played through, in order. */
-  protected readonly levels: readonly L[];
+  protected readonly levels: readonly Types["level"][];
   /** Plays every round back, level after level and run after run. */
-  protected readonly play: P;
-  private readonly rules: RunRules<T, D["outcome"]>;
-  private readonly openingOf: (run: Pick<Run<T>, "level" | "depth">) => N;
-  private readonly records: LandingRecords<T>;
-  private readonly words: RoundWords<T, L, N, D>;
+  protected readonly play: Types["play"];
+  private readonly rules: RunRules<Types["tally"], Types["round"]["outcome"]>;
+  private readonly openingOf: (
+    run: Pick<Run<Types["tally"]>, "level" | "depth">,
+  ) => Types["start"];
+  private readonly records: LandingRecords<Types["tally"]>;
+  private readonly words: RoundWords<
+    Types["tally"],
+    Types["level"],
+    Types["start"],
+    Types["round"]
+  >;
   private readonly depthSet: Signal<number | null>;
 
   /** The board's canvas as it last measured it, or null before it has. */
@@ -221,11 +257,11 @@ export abstract class RoundDriver<
    * them, as the level began or a run was taken up, in order, the round in
    * play's last, which a bug report plays again; kept in memory only.
    */
-  private levelRounds: ReleasedRound<T, N, S, R>[] = [];
+  private levelRounds: DriverReleased<Types>[] = [];
   /** The round last released, as it was, until another is or it is dropped. */
-  private readonly released = signal<ReleasedRound<T, N, S, R> | null>(null);
+  private readonly released = signal<DriverReleased<Types> | null>(null);
   /** The run on the board and what is its own, replaced whole as each run begins. */
-  private readonly runState: WritableSignal<RunState<T, N, D>>;
+  private readonly runState: WritableSignal<DriverRunState<Types>>;
 
   /** The run on the board. */
   readonly run = computed(() => this.runState().run);
@@ -247,7 +283,9 @@ export abstract class RoundDriver<
    * flies or settles, else the round aimed, so the saved game keeps a round
    * as it is released, and again as it is dropped.
    */
-  readonly nextStart = computed(() => this.round()?.next ?? this.start());
+  readonly nextStart: Signal<Types["start"]> = computed(
+    () => this.round()?.next ?? this.start(),
+  );
 
   /** Whether the run keeps no records, as a debug menu took it off the record. */
   readonly tuned: Signal<boolean>;
@@ -346,7 +384,15 @@ export abstract class RoundDriver<
     };
   });
 
-  protected constructor(driving: RoundDriving<T, L, N, D, P>) {
+  protected constructor(
+    driving: RoundDriving<
+      Types["tally"],
+      Types["level"],
+      Types["start"],
+      Types["round"],
+      Types["play"]
+    >,
+  ) {
     super();
     this.levels = driving.levels;
     this.rules = driving.rules;
@@ -373,14 +419,18 @@ export abstract class RoundDriver<
    * Returns the round a shot plays from where it starts, on the rules
    * handed, as the game's rules play it.
    */
-  protected abstract playRound(start: N, shot: S, rules: R): D;
+  protected abstract playRound(
+    start: Types["start"],
+    shot: Types["shot"],
+    rules: Types["rules"],
+  ): Types["round"];
 
   /**
    * Returns the guide of the shot the player aims from where the round
    * aimed starts, or null where the game shows none; asked only while a
    * shot can be let fly.
    */
-  protected abstract guideOf(start: N): G | null;
+  protected abstract guideOf(start: Types["start"]): Types["guide"] | null;
 
   /**
    * Plays the game's play of the round on by a frame's time, as its
@@ -390,7 +440,7 @@ export abstract class RoundDriver<
   protected abstract advancePlay(
     deltaMs: number,
     paused: boolean,
-  ): FrameChange<D>;
+  ): FrameChange<Types["round"]>;
 
   /**
    * Plays the game's play of the round in the air on by a distance in one
@@ -398,7 +448,9 @@ export abstract class RoundDriver<
    * up, so the frame's time is the distance it plays, and returns what the
    * frame came to.
    */
-  protected abstract advanceExactly(distance: number): FrameChange<D>;
+  protected abstract advanceExactly(
+    distance: number,
+  ): FrameChange<Types["round"]>;
 
   /** The depth the board's room now gives the field, which a round aimed takes between rounds. */
   protected get roomDepth(): number {
@@ -410,7 +462,7 @@ export abstract class RoundDriver<
    * fly: the round aimed, its level waiting for the first shot or under
    * way; else null.
    */
-  guide(): G | null {
+  guide(): Types["guide"] | null {
     const { outcome } = this.run();
     if (
       this.phase() !== "aiming" ||
@@ -585,7 +637,12 @@ export abstract class RoundDriver<
    * the round aimed or in play starts, and the level's rounds since the
    * game began recording them, from the game itself, never storage.
    */
-  report(): PlayedGame<T, N, S, R> {
+  report(): PlayedGame<
+    Types["tally"],
+    Types["start"],
+    Types["shot"],
+    Types["rules"]
+  > {
     const { run, start, round } = this.runState();
     return {
       run,
@@ -602,7 +659,7 @@ export abstract class RoundDriver<
    * field's depth, or its level begun again on it if no round was played,
    * marks the levels it cleared cleared, and says so.
    */
-  takeUp({ run, start, tuned }: TakenUp<T, N>): void {
+  takeUp({ run, start, tuned }: TakenUp<Types["tally"], Types["start"]>): void {
     this.numbers.takeUp(run.id);
     const laid = this.laidOut(run);
     this.begin(laid, this.onDepth(start, laid), { kept: tuned });
@@ -620,7 +677,17 @@ export abstract class RoundDriver<
    *
    * A round in play flies only once the board is drawn.
    */
-  takeUpReplayed({ game, rounds, round }: ReplayedGame<T, N, S, R, V>): void {
+  takeUpReplayed({
+    game,
+    rounds,
+    round,
+  }: ReplayedGame<
+    Types["tally"],
+    Types["start"],
+    Types["shot"],
+    Types["rules"],
+    Types["replayed"]
+  >): void {
     // At once, rather than as the depth's effect runs, so the run is taken
     // up on it.
     this.reshape();
@@ -634,7 +701,10 @@ export abstract class RoundDriver<
    * to the moment reported: a game whose play can change a flight on the
    * way, as a drop does, overrides it to make that change first.
    */
-  protected flyOn(round: V, _released: ReleasedRound<T, N, S, R>): void {
+  protected flyOn(
+    round: Types["replayed"],
+    _released: DriverReleased<Types>,
+  ): void {
     this.flyTo(round.moment);
   }
 
@@ -643,7 +713,7 @@ export abstract class RoundDriver<
    * taken up going on, flies it on to the moment reported ({@link flyOn}),
    * then pauses the run there, or leaves a level it ended to open its card.
    */
-  private flyReported(round: V): void {
+  private flyReported(round: Types["replayed"]): void {
     const state = this.runState();
     this.runState.set({ ...state, run: resume(state.run) });
     const released = this.release(round.shot, round.rules);
@@ -670,7 +740,10 @@ export abstract class RoundDriver<
    * back. Returns the round as it was released, or null where the shot
    * didn't fly. Hand it a shot no one writes again.
    */
-  protected release(shot: S, rules: R): ReleasedRound<T, N, S, R> | null {
+  protected release(
+    shot: Types["shot"],
+    rules: Types["rules"],
+  ): DriverReleased<Types> | null {
     const state = this.runState();
     if (!this.drawn() || state.phase !== "aiming") return null;
     const started = startLevel(state.run);
@@ -678,7 +751,7 @@ export abstract class RoundDriver<
     const round = this.playRound(state.start, shot, rules);
     const run = takeRound(started, round.outcome, this.rules);
     this.records.started(state.run);
-    const released: ReleasedRound<T, N, S, R> = {
+    const released: DriverReleased<Types> = {
       started,
       start: state.start,
       shot,
@@ -703,8 +776,8 @@ export abstract class RoundDriver<
    * on with the round dropped.
    */
   protected droppedAt(
-    released: ReleasedRound<T, N, S, R>,
-    round: D,
+    released: DriverReleased<Types>,
+    round: Types["round"],
     at: number,
   ): void {
     const last = this.levelRounds.length - 1;
@@ -751,8 +824,9 @@ export abstract class RoundDriver<
    * of it.
    */
   private takeIn(
-    change: FrameChange<D>,
-    land: (run: Run<T>) => Run<T> = (run) => landRound(run, this.rules),
+    change: FrameChange<Types["round"]>,
+    land: (run: Run<Types["tally"]>) => Run<Types["tally"]> = (run) =>
+      landRound(run, this.rules),
   ): void {
     const before = this.runState();
     const run =
@@ -781,9 +855,9 @@ export abstract class RoundDriver<
 
   /** Says what a state's news and a card just opened call for, all at once, and returns the state with the news said. */
   private say(
-    state: RunState<T, N, D>,
-    cardBefore: RunState<T, N, D>["card"],
-  ): RunState<T, N, D> {
+    state: DriverRunState<Types>,
+    cardBefore: DriverRunState<Types>["card"],
+  ): DriverRunState<Types> {
     // Most frames have nothing to say, and make no list of words.
     if (state.news.length === 0 && state.card === cardBefore) return state;
     // A round that leaves the level on is said of the next as it is aimed,
@@ -798,7 +872,7 @@ export abstract class RoundDriver<
   }
 
   /** Returns what is said as a level's card opens: the level cleared, the run's end, or both. */
-  private cardWords({ run, card, newBest }: RunState<T, N, D>): string[] {
+  private cardWords({ run, card, newBest }: DriverRunState<Types>): string[] {
     const cleared = run.outcome === "over" ? [] : [this.words.cleared(run)];
     return card === "result"
       ? [...cleared, this.words.end(run, newBest)]
@@ -806,12 +880,12 @@ export abstract class RoundDriver<
   }
 
   /** Returns a run on the depth the board's room now gives, as the rules lay it out (`takeDepth()`). */
-  private laidOut(run: Run<T>): Run<T> {
+  private laidOut(run: Run<Types["tally"]>): Run<Types["tally"]> {
     return takeDepth(run, this.room.depth, this.levels, this.rules);
   }
 
   /** Aims a round on the field as the board's room now shapes it. */
-  private aim(start: N): void {
+  private aim(start: Types["start"]): void {
     this.shapeState.set(this.room);
     this.play.aim(start);
   }
@@ -821,7 +895,10 @@ export abstract class RoundDriver<
    * a level with no round played laid out afresh on it, any other start's
    * wall kept where it stands from the floor.
    */
-  private onDepth(start: N, run: Run<T>): N {
+  private onDepth(
+    start: Types["start"],
+    run: Run<Types["tally"]>,
+  ): Types["start"] {
     const { depth } = this.room;
     if (start.depth === depth) return start;
     return run.rounds === 0
@@ -835,7 +912,7 @@ export abstract class RoundDriver<
   }
 
   /** Returns a new run at a level, waiting on the board's depth for its first shot. */
-  protected create(level: number): Run<T> {
+  protected create(level: number): Run<Types["tally"]> {
     const { id } = this.numbers.next();
     return createRun(
       { id, level, depth: this.room.depth },
@@ -853,8 +930,8 @@ export abstract class RoundDriver<
    * it clears is open to the new run.
    */
   protected begin(
-    run: Run<T>,
-    start: N = this.openingOf(run),
+    run: Run<Types["tally"]>,
+    start: Types["start"] = this.openingOf(run),
     begun?: RunBegun,
   ): void {
     this.records.left(this.runState().run);

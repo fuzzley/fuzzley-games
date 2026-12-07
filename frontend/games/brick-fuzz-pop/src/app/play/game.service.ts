@@ -135,17 +135,17 @@ function brickFuzzPopDriving(): RoundDriving<
  * reads it through {@link view}.
  */
 @Injectable({ providedIn: "root" })
-export class GameService extends RoundDriver<
-  LevelCounts,
-  LevelEntry,
-  RoundStart,
-  Shot,
-  RoundRules,
-  Round,
-  RoundPlay,
-  Guide,
-  ReadRound
-> {
+export class GameService extends RoundDriver<{
+  readonly tally: LevelCounts;
+  readonly level: LevelEntry;
+  readonly start: RoundStart;
+  readonly shot: Shot;
+  readonly rules: RoundRules;
+  readonly round: Round;
+  readonly play: RoundPlay;
+  readonly guide: Guide;
+  readonly replayed: ReadRound;
+}> {
   private readonly viewport = inject(GameViewportService);
   private readonly theme = inject(ThemeService);
   private readonly settingsService = inject(SettingsService);

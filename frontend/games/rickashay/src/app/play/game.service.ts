@@ -167,17 +167,17 @@ function rickashayDriving(
  * reads it through {@link view}.
  */
 @Injectable({ providedIn: "root" })
-export class GameService extends RoundDriver<
-  LevelTally,
-  LevelEntry,
-  RoundStart,
-  Shot,
-  FlightRules,
-  Round,
-  PlayedRounds,
-  Guide,
-  ReadRound
-> {
+export class GameService extends RoundDriver<{
+  readonly tally: LevelTally;
+  readonly level: LevelEntry;
+  readonly start: RoundStart;
+  readonly shot: Shot;
+  readonly rules: FlightRules;
+  readonly round: Round;
+  readonly play: PlayedRounds;
+  readonly guide: Guide;
+  readonly replayed: ReadRound;
+}> {
   private readonly viewport = inject(GameViewportService);
   private readonly theme = inject(ThemeService);
   private readonly settingsService = inject(SettingsService);

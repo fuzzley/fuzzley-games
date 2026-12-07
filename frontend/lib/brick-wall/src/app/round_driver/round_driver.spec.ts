@@ -282,17 +282,17 @@ function madeUpDriving(): RoundDriving<
  * driver keeps for the game beside it to the spec.
  */
 @Injectable()
-class MadeUpGame extends RoundDriver<
-  number,
-  Level,
-  Start,
-  Shot,
-  Rules,
-  Round,
-  MadeUpPlay,
-  string,
-  Replayed
-> {
+class MadeUpGame extends RoundDriver<{
+  readonly tally: number;
+  readonly level: Level;
+  readonly start: Start;
+  readonly shot: Shot;
+  readonly rules: Rules;
+  readonly round: Round;
+  readonly play: MadeUpPlay;
+  readonly guide: string;
+  readonly replayed: Replayed;
+}> {
   /** Every round the rules were asked to play: its start, shot and rules. */
   readonly asked: [Start, Shot, Rules][] = [];
   /** Every reported round flown on, with the round as it was released again. */
@@ -1801,3 +1801,57 @@ describe("RoundDriver", () => {
     });
   });
 });
+
+// Type-level checks that `RoundDriver`'s `DrivenTypes` constraint rejects
+// mismatched `round`, `play`, and `replayed` types at subclass sites.
+interface ShallowRound {
+  readonly outcome: TakenRound;
+  readonly next: { readonly depth: number };
+}
+
+type _MismatchedRound = RoundDriver<
+  // @ts-expect-error -- `round.next` lacks `Start`'s fields.
+  {
+    readonly tally: number;
+    readonly level: Level;
+    readonly start: Start;
+    readonly shot: Shot;
+    readonly rules: Rules;
+    readonly round: ShallowRound;
+    readonly play: RoundsPlayed<Start, ShallowRound>;
+    readonly guide: string;
+    readonly replayed: Replayed;
+  }
+>;
+
+type _MismatchedPlay = RoundDriver<
+  // @ts-expect-error -- `play` is over a different `Start` than `start`.
+  {
+    readonly tally: number;
+    readonly level: Level;
+    readonly start: Start;
+    readonly shot: Shot;
+    readonly rules: Rules;
+    readonly round: Round;
+    readonly play: RoundsPlayed<{ readonly depth: number }, Round>;
+    readonly guide: string;
+    readonly replayed: Replayed;
+  }
+>;
+
+type _MismatchedReplayed = RoundDriver<
+  // @ts-expect-error -- `replayed.shot` disagrees with `shot`.
+  {
+    readonly tally: number;
+    readonly level: Level;
+    readonly start: Start;
+    readonly shot: Shot;
+    readonly rules: Rules;
+    readonly round: Round;
+    readonly play: MadeUpPlay;
+    readonly guide: string;
+    readonly replayed: ReplayedRound<number, Rules>;
+  }
+>;
+
+export type { _MismatchedPlay, _MismatchedReplayed, _MismatchedRound };
