@@ -1,0 +1,97 @@
+<!-- The canvas's own cards, which the board hands it. -->
+<ng-content />
+@let card = shown();
+@if (card) {
+  <!-- By its kind, which narrows the card in each case, as `card.kind` can't. -->
+  @let kind = card.kind;
+  @switch (kind) {
+    @case ("ready") {
+      <div class="card ready" role="group" [attr.aria-labelledby]="titleId">
+        <h2 class="card-title" [id]="titleId">{{ card.title }}</h2>
+        <ng-content select="[fzReadyBody]" />
+        @if (card.newKind; as newKind) {
+          <div class="new-kind">
+            <!--
+              Its place held before the scene has drawn it, so nothing on
+              the card moves as it comes.
+            -->
+            @if (newKind.picture; as picture) {
+              <img class="picture" [src]="picture" alt="" />
+            } @else {
+              <span class="picture"></span>
+            }
+            <p>
+              <strong>New: {{ newKind.name }}.</strong> {{ newKind.about }}
+            </p>
+          </div>
+        }
+        @if (sideways()) {
+          <p class="upright">Turn your phone upright for a bigger board.</p>
+        }
+      </div>
+    }
+    @case ("paused") {
+      <!-- Left out of a bug report's picture, which shows the game beneath. -->
+      <div
+        class="card"
+        role="group"
+        data-fz-capture="skip"
+        [attr.aria-labelledby]="titleId"
+      >
+        <h2 class="card-title" [id]="titleId">Paused</h2>
+        <p>Score {{ card.score }}</p>
+        <button
+          type="button"
+          class="fz-button"
+          fzKeepKeys
+          (click)="resumeRun.emit()"
+        >
+          Resume
+        </button>
+      </div>
+    }
+    @case ("cleared") {
+      <div class="card" role="group" [attr.aria-labelledby]="titleId">
+        <h2 class="card-title" [id]="titleId">{{ card.title }}</h2>
+        <ng-content select="[fzClearedBody]" />
+        <p>Score {{ card.score }}</p>
+        <ng-content select="[fzClearedFooter]" />
+        <button
+          type="button"
+          class="fz-button"
+          fzKeepKeys
+          (click)="nextLevel.emit()"
+        >
+          Next level
+        </button>
+      </div>
+    }
+    @case ("ended") {
+      <div class="card" role="group" [attr.aria-labelledby]="titleId">
+        @if (card.won) {
+          <fz-icon class="card-icon" name="trophy" />
+        }
+        <h2 class="card-title" [id]="titleId">{{ card.title }}</h2>
+        @if (card.where; as where) {
+          <p>{{ where }}</p>
+        }
+        <p>Score {{ card.score }}</p>
+        <button
+          type="button"
+          class="fz-button"
+          fzKeepKeys
+          (click)="startAgain(card.won)"
+        >
+          {{ card.againLabel }}
+        </button>
+      </div>
+    }
+    @case ("restoring") {
+      <div class="card" role="group" [attr.aria-labelledby]="titleId">
+        <h2 class="card-title" [id]="titleId">Graphics stopped</h2>
+        <p>The game is paused until they come back.</p>
+      </div>
+    }
+    @default never;
+  }
+}

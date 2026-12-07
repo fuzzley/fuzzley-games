@@ -1,0 +1,63 @@
+@use "@fz/style" as fz;
+
+// Over the field, where the board lays the layer, a card in its middle, but
+// for the Ready card. A card keeps the margin the board keeps around the
+// field (`--margin`), the canvas's own too (`--fz-canvas-card-room`), and
+// sizes itself by the board, the size container around it.
+:host {
+  @include fz.board-card-layer;
+
+  --fz-canvas-card-room: var(--margin);
+}
+
+.card {
+  @include fz.board-card(var(--margin));
+}
+
+// Over the wall, at the top of the field, clear of the floor, where the
+// shot waits for the first move.
+.ready {
+  align-self: start;
+  margin-top: var(--margin);
+}
+
+// The kind of brick the level brings in: its picture, square as a brick is,
+// beside its name and what it does.
+.new-kind {
+  display: flex;
+  align-items: center;
+  gap: var(--fz-space-3);
+  text-align: start;
+}
+
+.picture {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+
+.upright {
+  color: var(--fz-muted);
+  font-size: var(--fz-font-sm);
+}
+
+// The trophy over the Ended card once every level is cleared.
+.card-icon {
+  --fz-icon-size: var(--fz-board-card-icon-size, 40px);
+
+  color: var(--fz-warning);
+}
+
+// On a small board, as on the smallest phones, every card in the layer sets
+// smaller, the canvas's own too. A game whose cards grow taller can set
+// `board-card-small` and `--fz-board-card-icon-size` at its own container
+// breakpoint on its host around this element.
+@container (width < 280px) or (height < 360px) {
+  :host {
+    @include fz.board-card-small;
+  }
+
+  .card-icon {
+    --fz-icon-size: var(--fz-board-card-icon-size, 28px);
+  }
+}
