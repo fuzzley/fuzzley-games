@@ -15,6 +15,10 @@ import ts from "typescript";
 import type { HotPayload, Plugin, PluginOption, UserConfig } from "vite";
 import { buildStamp, stampPage } from "./build_info.ts";
 import { gameManifest, type ManifestSource } from "./game_manifest.ts";
+import { type SoundLabPage, soundLab } from "../sound_lab/sound_lab.ts";
+
+/** Overrides for the dev-only sound lab served by {@link gameConfig}. */
+export type SoundLabOptions = Partial<SoundLabPage>;
 
 /** Says what sets one game's config apart from the others'. */
 export interface Game extends ManifestSource {
@@ -23,6 +27,12 @@ export interface Game extends ManifestSource {
    * screenshot script captures from unless told otherwise.
    */
   readonly port: number;
+  /**
+   * Serves the dev-only sound lab at `sound-lab/`: `true` uses
+   * `tools/sound-lab.ts` and `"Sound lab: <name>"`, or pass options to
+   * override either.
+   */
+  readonly soundLab?: boolean | SoundLabOptions;
 }
 
 /** The event Angular's runtime takes a component's update from. */
@@ -226,7 +236,24 @@ export const PHASER_CHUNK = {
  * its page, and a build in `dist/` that the site can serve from any folder,
  * with the game.json that says what it holds.
  */
-export function gameConfig({ port, ...manifest }: Game): UserConfig {
+export function gameConfig({
+  port,
+  soundLab: lab,
+  ...manifest
+}: Game): UserConfig {
+  const labPlugin =
+    lab === true || typeof lab === "object"
+      ? [
+          soundLab({
+            entry:
+              (typeof lab === "object" ? lab.entry : undefined) ??
+              "tools/sound-lab.ts",
+            title:
+              (typeof lab === "object" ? lab.title : undefined) ??
+              `Sound lab: ${manifest.name}`,
+          }),
+        ]
+      : [];
   return {
     // The site serves a game's build from /play/<slug>/, so every address in
     // it is relative to its index.html.
@@ -236,6 +263,7 @@ export function gameConfig({ port, ...manifest }: Game): UserConfig {
       fuzzleyStyle(),
       gameManifest(manifest),
       stampPage(buildStamp()),
+      ...labPlugin,
     ],
     server: { port },
     build: {

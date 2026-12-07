@@ -1,6 +1,7 @@
 // What a workspace's Node scripts share: the command line each reads, where
 // it prints, and the game's TypeScript it loads through Vite.
 
+import { join } from "node:path";
 import { type ParseArgsOptionsConfig, parseArgs } from "node:util";
 
 /**
@@ -289,4 +290,71 @@ async function loadThroughVite<Module>(
     logLevel: "silent",
   });
   return module;
+}
+
+/**
+ * Loads a named export from a workspace's TypeScript module through Vite, or
+ * throws, naming the module and export, where that module exports none.
+ */
+export async function loadGameExport<T>(
+  root: string,
+  modulePath: string,
+  exportName: string,
+): Promise<T> {
+  const loaded = await importThroughVite(join(root, modulePath), root);
+  if (!(exportName in loaded) || loaded[exportName] === undefined) {
+    throw new Error(`${modulePath} exports no ${exportName}.`);
+  }
+  return loaded[exportName] as T;
+}
+
+/** Describes a game's screenshot or layout API that keeps a run for storage. */
+export interface SavedGameApi<Run, Saved extends object = object> {
+  /** Storage schema version the game's shell stamps onto saved runs. */
+  readonly savedGameVersion: number;
+  /** Returns the run's saved state for storage. */
+  readonly keptRun: (run: Run) => Saved;
+}
+
+/** Holds a run kept by a game's rules alongside its versioned storage JSON. */
+export interface StoredRun<Saved> {
+  readonly saved: Saved;
+  readonly stored: string;
+}
+
+/**
+ * Returns a saved object serialized as JSON stamped with its storage schema
+ * `version`, as a game's shell stores a run under `localStorage`.
+ */
+export function versionedJson(version: number, saved: object): string {
+  return JSON.stringify({ version, ...saved });
+}
+
+/**
+ * Runs a game's `keptRun()` and returns both the saved object and its
+ * version-stamped JSON string for `localStorage` seeding.
+ */
+export function storedRun<Run, Saved extends object>(
+  api: SavedGameApi<Run, Saved>,
+  run: Run,
+): StoredRun<Saved> {
+  const saved = api.keptRun(run);
+  return {
+    saved,
+    stored: versionedJson(api.savedGameVersion, saved),
+  };
+}
+
+/**
+ * Serializes a map of `localStorage` keys to JSON strings for page setup,
+ * omitting entries whose value is `undefined`.
+ */
+export function storedEntries(
+  values: Readonly<Record<string, unknown>>,
+): Record<string, string> {
+  const entries: Record<string, string> = {};
+  for (const [key, value] of Object.entries(values)) {
+    if (value !== undefined) entries[key] = JSON.stringify(value);
+  }
+  return entries;
 }

@@ -8,6 +8,7 @@ import {
   importThroughVite,
   isStop,
   levelsOfSet,
+  loadGameExport,
   misread,
   onCi,
   readArgs,
@@ -15,6 +16,9 @@ import {
   recordingPrinter,
   setIdsOf,
   stopWith,
+  storedEntries,
+  storedRun,
+  versionedJson,
   wrapped,
 } from "./script.ts";
 
@@ -341,5 +345,95 @@ describe("importThroughVite", () => {
     const loaded = await importThroughVite(id, root);
 
     expect(loaded["RULES"]).toEqual(["slow", "fast"]);
+  });
+});
+
+describe("loadGameExport", () => {
+  let root = "";
+
+  beforeEach(async () => {
+    root = await mkdtemp(join(tmpdir(), "fz-export-"));
+  });
+
+  afterEach(async () => {
+    await rm(root, { recursive: true, force: true });
+  });
+
+  it("returns the requested named export from a game module loaded through Vite", async () => {
+    await writeFile(
+      join(root, "api.ts"),
+      "export const SCREENSHOT_API = { savedGameVersion: 2 };",
+    );
+
+    const api = await loadGameExport<{ readonly savedGameVersion: number }>(
+      root,
+      "api.ts",
+      "SCREENSHOT_API",
+    );
+
+    expect(api).toEqual({ savedGameVersion: 2 });
+  });
+
+  it("throws, naming the module and export, when the export is absent", async () => {
+    await writeFile(join(root, "api.ts"), "export const OTHER = 1;");
+
+    await expect(
+      loadGameExport(root, "api.ts", "SCREENSHOT_API"),
+    ).rejects.toThrow("api.ts exports no SCREENSHOT_API.");
+  });
+});
+
+describe("versionedJson, storedRun and storedEntries", () => {
+  interface KeptGame {
+    readonly level: number;
+    readonly score: number;
+  }
+
+  it("stamps a saved interface or opaque object with its version as JSON", () => {
+    const kept: KeptGame = { level: 5, score: 120 };
+    const opaque: object = { stage: 2 };
+
+    expect(versionedJson(3, kept)).toBe('{"version":3,"level":5,"score":120}');
+    expect(versionedJson(4, opaque)).toBe('{"version":4,"stage":2}');
+  });
+
+  it("keeps a run via api.keptRun returning a named interface and returns saved data and versioned JSON", () => {
+    const api = {
+      savedGameVersion: 2,
+      keptRun: (run: { readonly level: number }): KeptGame => ({
+        level: run.level,
+        score: 500,
+      }),
+    };
+
+    expect(storedRun(api, { level: 9 })).toEqual({
+      saved: { level: 9, score: 500 },
+      stored: '{"version":2,"level":9,"score":500}',
+    });
+  });
+
+  it("accepts an api whose keptRun returns an opaque object type", () => {
+    const api = {
+      savedGameVersion: 1,
+      keptRun: (level: number): object => ({ level }),
+    };
+
+    expect(storedRun(api, 7)).toEqual({
+      saved: { level: 7 },
+      stored: '{"version":1,"level":7}',
+    });
+  });
+
+  it("serializes each defined entry into a storage map and skips undefined entries", () => {
+    expect(
+      storedEntries({
+        "game-key": { score: 10 },
+        "album-key": ["photo-1"],
+        omitted: undefined,
+      }),
+    ).toEqual({
+      "game-key": '{"score":10}',
+      "album-key": '["photo-1"]',
+    });
   });
 });

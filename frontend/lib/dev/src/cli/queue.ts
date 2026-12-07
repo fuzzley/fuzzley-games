@@ -116,6 +116,52 @@ export function waitedWords(waitedMs: number): string {
   return `Waited ${String(Math.round(waitedMs / 1000))} s for its turn.`;
 }
 
+/** Says how {@link withTurn} waits in the queue, prints and reads the clock. */
+export interface TurnIo {
+  /** Prints wait and waited lines, `console.log` by default. */
+  readonly print?: (line: string) => void;
+  /** Waits for the run's turn in the queue, {@link waitForTurn} by default. */
+  readonly queue?: (
+    root: string,
+    onWait: (ahead: number) => void,
+  ) => Promise<() => void>;
+  /** Reads a clock in milliseconds, `Date.now` by default. */
+  readonly now?: () => number;
+  /** What the queue holds, as {@link waitingWords} says it. */
+  readonly holds?: string;
+}
+
+/**
+ * Waits for a run's turn in the queue from `root`, printing how many runs
+ * are ahead and how long it waited once its turn comes, runs `work`, and
+ * leaves the queue once `work` settles.
+ */
+export async function withTurn<T>(
+  root: string,
+  work: () => Promise<T>,
+  {
+    print = (line) => {
+      console.log(line);
+    },
+    queue = waitForTurn,
+    now = Date.now,
+    holds,
+  }: TurnIo = {},
+): Promise<T> {
+  const joined = now();
+  const heard: number[] = [];
+  const leave = await queue(root, (ahead) => {
+    heard.push(ahead);
+    print(waitingWords(ahead, holds));
+  });
+  try {
+    if (heard.length > 0) print(waitedWords(now() - joined));
+    return await work();
+  } finally {
+    leave();
+  }
+}
+
 /**
  * Joins a folder's queue, resolves once every run that joined before it has
  * left, and returns the function that leaves it.

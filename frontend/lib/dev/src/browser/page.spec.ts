@@ -432,6 +432,37 @@ describe("Page", () => {
     ).toEqual({ source: `(${String(prepare)})(...[7])` });
   });
 
+  it("runs a function before the page's own scripts beside the helpers it calls", async () => {
+    const browser = new FakeBrowser();
+    const prepare = (a: number, b: number): void => {
+      (globalThis as { recorded?: number }).recorded = quadrupleSum(a, b);
+    };
+
+    await onPage(browser, (page) =>
+      page.beforeLoadWith([quadruple, double, quadrupleSum], prepare, 1, 2),
+    );
+
+    const source = String(
+      browser.last("Page.addScriptToEvaluateOnNewDocument")?.params["source"],
+    );
+    const sandbox: { recorded?: number } = {};
+    runInNewContext(source, sandbox);
+    expect(sandbox.recorded).toBe(12);
+  });
+
+  it("throws, sending nothing, when beforeLoadWith receives an unnamed helper", async () => {
+    const browser = new FakeBrowser();
+
+    const running = onPage(browser, (page) =>
+      page.beforeLoadWith([(n: number) => n], () => undefined),
+    );
+
+    await expect(running).rejects.toThrow(`"" isn't one it can be called by`);
+    expect(
+      browser.last("Page.addScriptToEvaluateOnNewDocument"),
+    ).toBeUndefined();
+  });
+
   it("returns a screenshot as the PNG's bytes", async () => {
     const browser = new FakeBrowser({
       "Page.captureScreenshot": {

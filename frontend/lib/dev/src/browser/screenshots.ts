@@ -30,6 +30,16 @@ import {
 } from "../cli/script.ts";
 
 export { PHASER_CANVAS_READY } from "./board_page.ts";
+export {
+  type PhaserKeyPress,
+  STEADY_FRAME_MS,
+  type SteadyClock,
+  clickResumeButton,
+  dispatchPhaserKey,
+  holdSteadyFrames,
+  pressPhaserKey,
+  steadyFrames,
+} from "./page_helpers.ts";
 export type { PageSetup } from "./screenshot_page.ts";
 export {
   type Image,

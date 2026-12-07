@@ -351,6 +351,27 @@ describe("checkLayout", () => {
     expect(sentBeforeLoad(browser)).toEqual([`(${String(keep)})(...["a",2])`]);
   });
 
+  it("declares before.helpers beside before.run when provided", async () => {
+    const browser = browserFinding([]);
+    function helper(): string {
+      return "ready";
+    }
+    const keep = (key: string): void => {
+      localStorage.setItem(key, helper());
+    };
+
+    await checkLayout(
+      new DevToolsConnection(browser),
+      { ...CHECK, before: { run: keep, args: ["a"], helpers: [helper] } },
+      ROOMY,
+    );
+
+    const [script] = sentBeforeLoad(browser);
+    expect(script).toContain("const helper =");
+    expect(script).toContain(String(keep));
+    expect(script).toContain('(...["a"])');
+  });
+
   it("takes, as a type, only what comes before the page's own scripts takes", async () => {
     const browser = browserFinding([]);
     const keep = (key: string): void => {

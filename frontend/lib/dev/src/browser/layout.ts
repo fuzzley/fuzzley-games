@@ -55,6 +55,12 @@ export {
   readRect,
   sidePanelDeck,
 } from "./board_page.ts";
+export {
+  type PhaserKeyPress,
+  clickResumeButton,
+  dispatchPhaserKey,
+  pressPhaserKey,
+} from "./page_helpers.ts";
 
 /** Names a shape of window a game is laid out for, and gives one. */
 export interface Shape {
@@ -158,12 +164,18 @@ export const PHASER_CHECKED_AT: string = [...PHASER_SHAPES, ...PHASER_TURNS]
  */
 export interface BeforeLoad<A extends unknown[]> {
   /**
-   * Sets the page up. It is sent as its source, so it can use nothing from
-   * the module it is written in.
+   * Sets the page up. It is sent as its source, with any {@link helpers}
+   * declared by their names, so it can use nothing else from the module it
+   * is written in.
    */
   readonly run: (...args: A) => void;
   /** What `run()` is handed, each sent as JSON. */
   readonly args: A;
+  /**
+   * Extra helpers {@link run} calls by their names in the page, sent
+   * alongside it through `Page.beforeLoadWith()`.
+   */
+  readonly helpers?: readonly PageFunction[];
 }
 
 /**
@@ -493,7 +505,13 @@ async function load<A extends unknown[]>(
   const errors = await gatherErrors(page);
   const { before } = check;
   if (typeof before === "function") await page.beforeLoad(before);
-  else if (before) await page.beforeLoad(before.run, ...before.args);
+  else if (before) {
+    if (before.helpers && before.helpers.length > 0) {
+      await page.beforeLoadWith(before.helpers, before.run, ...before.args);
+    } else {
+      await page.beforeLoad(before.run, ...before.args);
+    }
+  }
   await page.navigate(check.url);
   const patience = patienceFor(check.readyTimeoutMs ?? READY_TIMEOUT_MS);
   const { outcome, ms, frames } = await page.evaluateFor(

@@ -57,6 +57,20 @@ export class Page {
     });
   }
 
+  /**
+   * Runs a function in the page before its own scripts, on every load, with
+   * helpers it calls by their names, as {@link evaluateWith} does.
+   */
+  async beforeLoadWith<A extends unknown[]>(
+    helpers: readonly PageFunction[],
+    fn: (...args: A) => void,
+    ...args: A
+  ): Promise<void> {
+    await this.send("Page.addScriptToEvaluateOnNewDocument", {
+      source: call(fn, args, helpers),
+    });
+  }
+
   /** Navigates the page and waits for it to load. */
   async navigate(url: string): Promise<void> {
     await this.load("Page.navigate", { url });

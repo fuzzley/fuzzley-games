@@ -129,6 +129,47 @@ function pluginNames(plugins: unknown[] | undefined): string[] {
     .map((plugin) => (plugin as Plugin).name);
 }
 
+/** Serves `/sound-lab/` through a config's `fz-sound-lab` plugin and returns the HTML. */
+async function soundLabHtmlFrom(
+  plugins: unknown[] | undefined,
+): Promise<string> {
+  const plugin = (plugins ?? [])
+    .flat(Infinity)
+    .find((entry) => (entry as Plugin).name === "fz-sound-lab") as Plugin;
+  let servedHtml = "";
+  // fz-sound-lab's configureServer reads only config.base, middlewares and transformIndexHtml.
+  const server = {
+    config: { base: "/" },
+    middlewares: {
+      use: (
+        handler: (
+          req: { url?: string },
+          res: {
+            setHeader: (k: string, v: string) => void;
+            end: (body?: string) => void;
+          },
+          next: () => void,
+        ) => void,
+      ) => {
+        handler(
+          { url: "/sound-lab/" },
+          {
+            setHeader: () => undefined,
+            end: (body = "") => {
+              servedHtml = body;
+            },
+          },
+          () => undefined,
+        );
+      },
+    },
+    transformIndexHtml: (_url: string, html: string) => Promise.resolve(html),
+  } as unknown as ViteDevServer;
+  (plugin.configureServer as (server: ViteDevServer) => void)(server);
+  await Promise.resolve();
+  return servedHtml;
+}
+
 describe("gameConfig", () => {
   it("builds into dist/ with addresses relative to the page", () => {
     const config = gameConfig({ port: 9001, name: "Minesweeper" });
@@ -177,6 +218,63 @@ describe("gameConfig", () => {
       },
       sourcemap: true,
     });
+  });
+
+  it("omits the sound lab plugin unless soundLab is enabled", () => {
+    const omitted = gameConfig({ port: 9001, name: "Minesweeper" });
+    const disabled = gameConfig({
+      port: 9001,
+      name: "Minesweeper",
+      soundLab: false,
+    });
+
+    expect(pluginNames(omitted.plugins)).not.toContain("fz-sound-lab");
+    expect(pluginNames(disabled.plugins)).not.toContain("fz-sound-lab");
+  });
+
+  it("adds the sound lab plugin with default entry and title when soundLab is true", async () => {
+    const config = gameConfig({
+      port: 9007,
+      name: "Rickaashay",
+      soundLab: true,
+    });
+
+    const html = await soundLabHtmlFrom(config.plugins);
+
+    expect(html).toContain("<title>Sound lab: Rickaashay</title>");
+    expect(html).toContain(
+      '<script type="module" src="/tools/sound-lab.ts"></script>',
+    );
+  });
+
+  it("overrides the sound lab entry and title when soundLab options are passed", async () => {
+    const config = gameConfig({
+      port: 9007,
+      name: "Rickaashay",
+      soundLab: { entry: "tools/custom-lab.ts", title: "Custom Lab" },
+    });
+
+    const html = await soundLabHtmlFrom(config.plugins);
+
+    expect(html).toContain("<title>Custom Lab</title>");
+    expect(html).toContain(
+      '<script type="module" src="/tools/custom-lab.ts"></script>',
+    );
+  });
+
+  it("fills in the default entry or title when soundLab overrides only one", async () => {
+    const config = gameConfig({
+      port: 9007,
+      name: "Rickaashay",
+      soundLab: { entry: "tools/alt-lab.ts" },
+    });
+
+    const html = await soundLabHtmlFrom(config.plugins);
+
+    expect(html).toContain("<title>Sound lab: Rickaashay</title>");
+    expect(html).toContain(
+      '<script type="module" src="/tools/alt-lab.ts"></script>',
+    );
   });
 });
 

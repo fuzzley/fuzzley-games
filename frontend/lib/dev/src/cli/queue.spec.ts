@@ -13,6 +13,7 @@ import {
   waitInQueue,
   waitedWords,
   waitingWords,
+  withTurn,
 } from "./queue.ts";
 
 /** Folders made for a spec, removed after it. */
@@ -430,5 +431,125 @@ describe("waitingWords", () => {
 describe("waitedWords", () => {
   it("says how long it waited, to the second", () => {
     expect(waitedWords(2_600)).toBe("Waited 3 s for its turn.");
+  });
+});
+
+describe("withTurn", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("runs work without printing wait lines when its turn comes at once", async () => {
+    const lines: string[] = [];
+    let left = false;
+
+    const result = await withTurn("/made/up", () => Promise.resolve("done"), {
+      print: (line) => lines.push(line),
+      queue: () =>
+        Promise.resolve(() => {
+          left = true;
+        }),
+      now: () => 0,
+    });
+
+    expect({ result, lines, left }).toEqual({
+      result: "done",
+      lines: [],
+      left: true,
+    });
+  });
+
+  it("prints waiting and waited lines, honoring custom holds text, before running work", async () => {
+    const lines: string[] = [];
+    let clock = 1_000;
+
+    const result = await withTurn(
+      "/made/up",
+      () => {
+        lines.push("work");
+        return Promise.resolve(42);
+      },
+      {
+        print: (line) => lines.push(line),
+        queue: (_root, onWait) => {
+          onWait(2);
+          onWait(1);
+          clock += 4_200;
+          return Promise.resolve(() => undefined);
+        },
+        now: () => clock,
+        holds: "other scripts",
+      },
+    );
+
+    expect({ result, lines }).toEqual({
+      result: 42,
+      lines: [
+        "Waiting for 2 runs that started first (other scripts).",
+        "Waiting for 1 run that started first (other scripts).",
+        "Waited 4 s for its turn.",
+        "work",
+      ],
+    });
+  });
+
+  it("leaves the queue even when work rejects", async () => {
+    let left = false;
+
+    const running = withTurn(
+      "/made/up",
+      () => Promise.reject(new Error("boom")),
+      {
+        print: () => undefined,
+        queue: () =>
+          Promise.resolve(() => {
+            left = true;
+          }),
+        now: () => 0,
+      },
+    );
+
+    await expect(running).rejects.toThrow("boom");
+    expect(left).toBe(true);
+  });
+
+  it("waits in the repository queue by default and logs with console.log", async () => {
+    const top = await repository();
+    const queue = await queueFolder(top);
+    const logged: unknown[] = [];
+    vi.spyOn(console, "log").mockImplementation((line) => logged.push(line));
+
+    const result = await withTurn(top, async () => {
+      const entries = await readdir(queue);
+      return entries.length;
+    });
+
+    expect({
+      heldCount: result,
+      remaining: await readdir(queue),
+      logged,
+    }).toEqual({
+      heldCount: 1,
+      remaining: [],
+      logged: [],
+    });
+  });
+
+  it("uses console.log by default when printing wait messages", async () => {
+    const logged: unknown[] = [];
+    vi.spyOn(console, "log").mockImplementation((line) => logged.push(line));
+
+    await withTurn("/made/up", () => Promise.resolve(), {
+      queue: (_root, onWait) => {
+        onWait(1);
+        return Promise.resolve(() => undefined);
+      },
+      now: () => 0,
+    });
+
+    expect(logged).toEqual([
+      "Waiting for 1 run that started first (verify:changed or another script that takes the whole machine).",
+      "Waited 0 s for its turn.",
+    ]);
   });
 });

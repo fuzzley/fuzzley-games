@@ -1,7 +1,7 @@
 // Command-line parsing, job selection, progress printing and end-to-end
 // orchestration for a wall game's `yarn certify:levels`.
 
-import { waitForTurn, waitedWords, waitingWords } from "../queue.ts";
+import { waitForTurn, withTurn } from "../queue.ts";
 import {
   CONSOLE,
   type Printer,
@@ -175,20 +175,15 @@ async function runWithArtifacts<Kept>(
   print: (line: string) => void,
 ): Promise<{ certified: Certified[]; written: readonly string[] }> {
   const kept = await artifacts.read(api, files);
-  const joined = now();
-  const heard: number[] = [];
-  const leave = await queue(game.root, (ahead) => {
-    heard.push(ahead);
-    print(waitingWords(ahead));
-  });
-  try {
-    if (heard.length > 0) print(waitedWords(now() - joined));
-    const certified = await certify(api, jobs, solve, print);
-    const written = await artifacts.write(api, certified, kept, files);
-    return { certified, written };
-  } finally {
-    leave();
-  }
+  return withTurn(
+    game.root,
+    async () => {
+      const certified = await certify(api, jobs, solve, print);
+      const written = await artifacts.write(api, certified, kept, files);
+      return { certified, written };
+    },
+    { print, queue, now },
+  );
 }
 
 /**
