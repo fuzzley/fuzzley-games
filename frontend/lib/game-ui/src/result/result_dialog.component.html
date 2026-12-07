@@ -1,0 +1,66 @@
+<fz-dialog
+  [open]="open()"
+  dialogRole="alertdialog"
+  [label]="title()"
+  [describedBy]="describedBy()"
+  [dismissible]="dismissible()"
+  [closesOnBackdrop]="false"
+  (closed)="closed.emit()"
+>
+  <div class="card">
+    @if (icon(); as iconName) {
+      <fz-icon class="card-icon" [name]="iconName" />
+    }
+    <!--
+      The card opens on its title rather than an action button, so a held
+      Space key from gameplay cannot activate a button as the player lets go.
+    -->
+    <h2 tabindex="-1" fzDialogFocus (keydown)="onHeadingKeydown($event)">
+      {{ title() }}
+    </h2>
+    @if (hasSubtitleLine()) {
+      <p class="subtitle">
+        @if (subtitleText(); as text) {
+          <span [id]="subtitleId">{{ text }}</span>
+        }
+        @for (badge of badges(); track $index) {
+          <span class="fz-badge fz-badge-accent">{{ badge }}</span>
+        }
+      </p>
+    }
+    @if (descriptionText(); as text) {
+      <p [id]="descriptionId" hidden>{{ text }}</p>
+    }
+    @if (hasFigures()) {
+      <!--
+        A description list, so each figure is announced with what it measures;
+        the stylesheet lifts each value above its term.
+      -->
+      <dl class="figures" [class.paired]="pairedFigures()">
+        @for (figure of figures(); track figure.term) {
+          <div class="figure">
+            <dt>{{ figure.term }}</dt>
+            <dd>{{ figure.value }}</dd>
+          </div>
+        }
+      </dl>
+    }
+
+    <ng-content select="[fzResultBody]" />
+
+    <div class="actions">
+      <ng-content select="[fzResultActions]" />
+    </div>
+
+    @if (closeButtonLabel(); as label) {
+      <button
+        type="button"
+        class="close"
+        [attr.aria-label]="label"
+        (click)="closed.emit()"
+      >
+        <fz-icon name="close" />
+      </button>
+    }
+  </div>
+</fz-dialog>

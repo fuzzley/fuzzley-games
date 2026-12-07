@@ -1,0 +1,37 @@
+@use "@fz/style" as fz;
+
+// No scrim or z-index: <fz-dialog> puts this in the top layer.
+.card {
+  @include fz.result-card;
+
+  .figures {
+    grid-template-columns: repeat(var(--fz-result-figure-columns, 3), 1fr);
+  }
+
+  // Two or four figures read in pairs unless the caller overrides the count.
+  .figures.paired {
+    grid-template-columns: repeat(var(--fz-result-figure-columns, 2), 1fr);
+  }
+
+  // Each value at the top of its figure, its term under it, so a wrapped
+  // term leaves the values beside it level.
+  .figure {
+    justify-content: flex-end;
+  }
+}
+
+.card-icon {
+  color: var(--fz-result-icon-color, var(--fz-warning));
+}
+
+// Focused only as the card opens, so a key still held presses nothing: no
+// button, so no ring.
+h2:focus {
+  outline: none;
+}
+
+// Last in the markup, so Tab reaches the card's actions first, but drawn in
+// the corner where a dialog's close button is looked for.
+.close {
+  @include fz.corner-close-button;
+}
