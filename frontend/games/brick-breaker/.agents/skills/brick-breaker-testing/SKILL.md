@@ -21,9 +21,11 @@ Run these from `frontend/games/brick-breaker/`.
 - **`yarn test` runs the whole suite once, which takes minutes,** most of
   them the `sim` project's. `yarn test:coverage` runs `dom` and `pure`
   with coverage, then `sim` without.
-- **The floor is on `src/rules/` and `src/view/`:** 100% of statements,
-  functions and lines and 95% of branches, in `vitest.config.ts`. The
-  scene and the shell have none.
+- **Coverage floors live in `vitest.config.ts`:** `src/rules/` and
+  `src/view/` are held to 100% statements, functions, and lines and 95%
+  branches; `src/app/`, `src/scene/`, and `tools/` each carry floors just
+  under their measured figures. Test helper folders (`src/testing/` and
+  `src/scene/testing/`) are excluded from coverage.
 - **Coverage counts `dom` and `pure`, not `sim`.** What only the
   autopilot's plays in `sim` reach counts as untested, so a rule gets a
   spec of its own.
