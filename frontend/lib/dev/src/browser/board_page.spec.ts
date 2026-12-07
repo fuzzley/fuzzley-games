@@ -4,10 +4,13 @@ import {
   type BoardBox,
   type CanvasRect,
   type PhaserBoard,
+  SIDE_PANEL_GAP_PX,
+  SIDE_PANEL_LEAST_PX,
   inspectPhaserBoard,
   inspectPhaserDeck,
   readNamedRects,
   readRect,
+  sidePanelDeck,
 } from "./board_page.ts";
 import { DevToolsConnection, withPage } from "./chrome.ts";
 import { FakeBrowser, VIEWPORT } from "../testing/fake_browser.ts";
@@ -1104,5 +1107,27 @@ describe("readNamedRects", () => {
 
   it("reads nothing from an empty list", () => {
     expect(readNamedRects("")).toEqual([]);
+  });
+});
+
+describe("sidePanelDeck", () => {
+  it("describes left and right side panels with the shared least width and gap", () => {
+    expect(sidePanelDeck()).toEqual({
+      drawnAt: "data-panels",
+      zones: ["left", "right"],
+      least: SIDE_PANEL_LEAST_PX,
+      allOrNone: true,
+      spare: {
+        room: "data-room",
+        least: SIDE_PANEL_GAP_PX + SIDE_PANEL_LEAST_PX,
+      },
+    });
+  });
+
+  it("adds extra border width to the spare threshold when given", () => {
+    expect(sidePanelDeck(2).spare).toEqual({
+      room: "data-room",
+      least: SIDE_PANEL_GAP_PX + SIDE_PANEL_LEAST_PX + 2,
+    });
   });
 });

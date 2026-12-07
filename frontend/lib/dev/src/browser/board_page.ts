@@ -143,6 +143,31 @@ export interface DeckSpare {
   readonly least: number;
 }
 
+/** The least width and height a side panel may be, in CSS px (`PANEL_WIDTH_CSS_PX.least` in `@fz/phaser/layout`). */
+export const SIDE_PANEL_LEAST_PX = 172;
+
+/** The gap between a board and its side panels, in CSS px (`PANEL_GAP_CSS_PX` in `@fz/phaser/layout`). */
+export const SIDE_PANEL_GAP_PX = 12;
+
+/**
+ * Returns the {@link PhaserDeck} for a game's left and right side panels,
+ * shown both wherever `data-room` spares {@link SIDE_PANEL_GAP_PX},
+ * {@link SIDE_PANEL_LEAST_PX} and any extra border (`extraSpare`, in CSS px,
+ * such as a wall width), or neither.
+ */
+export function sidePanelDeck(extraSpare = 0): PhaserDeck {
+  return {
+    drawnAt: "data-panels",
+    zones: ["left", "right"],
+    least: SIDE_PANEL_LEAST_PX,
+    allOrNone: true,
+    spare: {
+      room: "data-room",
+      least: SIDE_PANEL_GAP_PX + SIDE_PANEL_LEAST_PX + extraSpare,
+    },
+  };
+}
+
 /** Says where a rectangle lies, in CSS px. */
 interface Rect {
   readonly left: number;

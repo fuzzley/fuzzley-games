@@ -47,7 +47,14 @@ export type {
   PhaserBoard,
   PhaserDeck,
 } from "./board_page.ts";
-export { PHASER_CANVAS_READY, readNamedRects, readRect } from "./board_page.ts";
+export {
+  PHASER_CANVAS_READY,
+  SIDE_PANEL_GAP_PX,
+  SIDE_PANEL_LEAST_PX,
+  readNamedRects,
+  readRect,
+  sidePanelDeck,
+} from "./board_page.ts";
 
 /** Names a shape of window a game is laid out for, and gives one. */
 export interface Shape {
@@ -186,8 +193,9 @@ export interface LayoutCheck<A extends unknown[] = []> {
    * Returns what is wrong with the game's layout, in words, or nothing. It is
    * given where the check's board lies, where it has one and the page says
    * where, and nothing otherwise. It runs in the page, sent as its source
-   * with {@link readRect} and {@link readNamedRects}, which it may call by
-   * those names, so it can use nothing else from the module it is written in.
+   * with {@link readRect}, {@link readNamedRects}, and any {@link helpers},
+   * which it may call by those names, so it can use nothing else from the
+   * module it is written in.
    *
    * It calls them as names of its own module, or from a script Node runs, as
    * a game's `tools/check-layout.mjs` is, never through an import Vite
@@ -196,6 +204,11 @@ export interface LayoutCheck<A extends unknown[] = []> {
    * sent, which names nothing there.
    */
   readonly inspect: (box?: BoardBox) => string[];
+  /**
+   * Extra helpers {@link inspect} calls by their names in the page, sent
+   * alongside {@link readRect} and {@link readNamedRects}.
+   */
+  readonly helpers?: readonly PageFunction[];
   /**
    * Runs in the page before its own scripts, as `Page.beforeLoad()` runs
    * one, to set it up as a player might have, such as with a setting
@@ -518,7 +531,7 @@ const READERS: readonly PageFunction[] = [readRect, readNamedRects];
 /** Returns what is wrong with the game's layout as the page now stands. */
 async function inspect(
   page: Page,
-  check: Pick<LayoutCheck, "board" | "inspect">,
+  check: Pick<LayoutCheck, "board" | "inspect" | "helpers">,
 ): Promise<string[]> {
   const board: BoardInspection = check.board
     ? await page.evaluateWith(READERS, inspectPhaserBoard, check.board)
@@ -532,10 +545,14 @@ async function inspect(
           board.box,
         )
       : [];
+  const helpers =
+    check.helpers && check.helpers.length > 0
+      ? [...new Set([...READERS, ...check.helpers])]
+      : READERS;
   // An argument goes to the page as JSON, which turns undefined into null.
   const own = board.box
-    ? await page.evaluateWith(READERS, check.inspect, board.box)
-    : await page.evaluateWith(READERS, check.inspect);
+    ? await page.evaluateWith(helpers, check.inspect, board.box)
+    : await page.evaluateWith(helpers, check.inspect);
   const scrolls = await page.evaluate(scrolling);
   const bar = await page.evaluate(barOutOfWindow);
   return [...scrolls, ...bar, ...board.problems, ...deck, ...own];

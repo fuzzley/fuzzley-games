@@ -1083,3 +1083,42 @@ describe("runLayoutScript", () => {
     );
   });
 });
+
+describe("checkLayout with extra helpers", () => {
+  it("declares check.helpers beside readRect and readNamedRects when running inspect without a board", async () => {
+    const browser = browserFinding([]);
+    function customHelper(): string {
+      return "ok";
+    }
+
+    await checkLayout(
+      new DevToolsConnection(browser),
+      { ...CHECK, helpers: [customHelper] },
+      ROOMY,
+    );
+
+    const [script] = evaluatedWith(browser, OWN);
+    expect(script).toContain("const readRect =");
+    expect(script).toContain("const readNamedRects =");
+    expect(script).toContain("const customHelper =");
+  });
+
+  it("declares check.helpers beside READERS when inspecting with a board box and deduplicates identical references", async () => {
+    const browser = browserFindingIn({ board: { problems: [], box: BOX } });
+    function customHelper(): string {
+      return "ok";
+    }
+
+    await checkLayout(
+      new DevToolsConnection(browser),
+      { ...CHECK, board: BOARD, helpers: [readRect, customHelper] },
+      ROOMY,
+    );
+
+    const [script] = evaluatedWith(browser, OWN);
+    expect(script).toContain("const readRect =");
+    expect(script).toContain("const readNamedRects =");
+    expect(script).toContain("const customHelper =");
+    expect(script?.match(/const readRect =/g)).toHaveLength(1);
+  });
+});

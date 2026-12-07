@@ -18,8 +18,9 @@ takes and what it does.
 ## Headless Chrome, layout and screenshots
 
 - **Driving headless Chrome over DevTools:** `withChrome()`, `withPage()`, `findChrome()`, `DevToolsConnection`, `Page`, `DevToolsLostError` and `COMMAND_TIMEOUT_MS` from `@fz/dev/chrome`
-- **Checking a game's layout across viewports and rotations:** `runLayoutScript()`, `checkLayout()`, `checkPhaserLayout()`, `checkTurns()`, `whenAllSettle()`, `SHAPES`, `SMALLEST`, `TURNS`, `shapesAt()`, `PHASER_CHECKED_AT` and `PHASER_CANVAS_READY` from `@fz/dev/layout`
-- **Inspecting a Phaser board in the page or reading its rects:** `inspectPhaserBoard()`, `inspectPhaserDeck()`, `describePhaserPage()`, `readRect()`, `readNamedRects()`, `PHASER_CANVAS_READY`, `PHASER_CANVAS_FAILED` and `PHASER_CANVAS_SETTLED` from `@fz/dev/board-page`
+- **Checking a game's layout across viewports and rotations:** `runLayoutScript()`, `checkLayout()`, `checkPhaserLayout()`, `checkTurns()`, `whenAllSettle()`, `SHAPES`, `SMALLEST`, `TURNS`, `shapesAt()`, `PHASER_CHECKED_AT`, `PHASER_CANVAS_READY`, `sidePanelDeck()`, `SIDE_PANEL_LEAST_PX` and `SIDE_PANEL_GAP_PX` from `@fz/dev/layout` (with optional `helpers` on `LayoutCheck`)
+- **Checking a wall game's field, bar title and Coming next panel:** `WALL_FIELD`, `WALL_LAYOUT_HELPERS`, `inspectBarTitle()`, `inspectComingNext()`, `inspectWallField()`, `keepWallState()`, `wallPassBefore()`, `namedLayoutProblems()` and `wallLayoutCheck()` from `@fz/dev/wall-layout`
+- **Inspecting a Phaser board in the page or reading its rects:** `inspectPhaserBoard()`, `inspectPhaserDeck()`, `describePhaserPage()`, `readRect()`, `readNamedRects()`, `sidePanelDeck()`, `SIDE_PANEL_LEAST_PX`, `SIDE_PANEL_GAP_PX`, `PHASER_CANVAS_READY`, `PHASER_CANVAS_FAILED` and `PHASER_CANVAS_SETTLED` from `@fz/dev/board-page`
 - **Capturing site previews, thumbnails and game screenshots:** `runScreenshotScript()`, `keepShot()`, `writeImage()`, `writeSiteImages()`, `siteImagesFolder()`, `describeImage()`, `thumbRegionAround()`, `setUpPage()`, `settled()`, `takenUpBoard()`, `SCREENSHOT_VIEWPORT`, `SITE_IMAGES` and `UNCHANGED_LEVELS` from `@fz/dev/screenshots`
 
 ## Scripts, sounds and verification

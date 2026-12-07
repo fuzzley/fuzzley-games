@@ -14,6 +14,7 @@
     "./game-manifest": "./src/presets/game_manifest.ts",
     "./chrome": "./src/browser/chrome.ts",
     "./layout": "./src/browser/layout.ts",
+    "./wall-layout": "./src/browser/wall_layout.ts",
     "./board-page": "./src/browser/board_page.ts",
     "./report": "./src/cli/report.ts",
     "./screenshots": "./src/browser/screenshots.ts",
