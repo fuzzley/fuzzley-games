@@ -2,9 +2,11 @@ export {
   type Dash,
   crispEdge,
   crispOutline,
+  cutAt,
   dashes,
   diamond,
   frameAround,
+  gapEdge,
   inset,
   middleSquare,
   outlineRoundRect,
@@ -80,4 +82,6 @@ export {
   scaledBy,
   shifted,
   turned,
+  turnedAreaIn,
+  turnedIn,
 } from "./transforms";

@@ -1,9 +1,11 @@
 import {
   crispEdge,
   crispOutline,
+  cutAt,
   dashes,
   diamond,
   frameAround,
+  gapEdge,
   inset,
   middleSquare,
   outlineRoundRect,
@@ -404,5 +406,75 @@ describe("dashes", () => {
       { from: { x: 10, y: 0 }, to: { x: 20, y: 0 } },
       { from: { x: 20, y: 0 }, to: { x: 30, y: 0 } },
     ]);
+  });
+});
+
+describe("gapEdge", () => {
+  it.each([
+    [
+      "rounds down when the share's fraction is below half",
+      { x: 10, y: 20, width: 62, height: 62 },
+      0.265,
+      66,
+    ],
+    [
+      "rounds up when the share's fraction is at least half",
+      { x: 10, y: 20, width: 60, height: 60 },
+      0.26,
+      64,
+    ],
+    [
+      "measures from the area's height on rectangular areas",
+      { x: 0, y: 5, width: 100, height: 40 },
+      0.25,
+      35,
+    ],
+  ])("%s", (_label, area, gapShare, expected) => {
+    expect(gapEdge(area, gapShare)).toBe(expected);
+  });
+});
+
+describe("cutAt", () => {
+  const DIAMOND: readonly Point[] = [
+    { x: 10, y: 0 },
+    { x: 20, y: 10 },
+    { x: 10, y: 20 },
+    { x: 0, y: 10 },
+  ];
+
+  it("keeps the part above a horizontal line with interpolated crossings", () => {
+    expect(cutAt(DIAMOND, 2, "above")).toEqual([
+      { x: 10, y: 0 },
+      { x: 12, y: 2 },
+      { x: 8, y: 2 },
+    ]);
+  });
+
+  it("keeps the part below a horizontal line with interpolated crossings", () => {
+    expect(cutAt(DIAMOND, 12, "below")).toEqual([
+      { x: 18, y: 12 },
+      { x: 10, y: 20 },
+      { x: 2, y: 12 },
+    ]);
+  });
+
+  it("keeps vertices lying directly on the line without duplicating crossings", () => {
+    expect(cutAt(DIAMOND, 10, "above")).toEqual([
+      { x: 10, y: 0 },
+      { x: 20, y: 10 },
+      { x: 0, y: 10 },
+    ]);
+  });
+
+  it.each<[string, readonly Point[], number, "above" | "below"]>([
+    ["the polygon lies wholly below the line", DIAMOND, -1, "above"],
+    ["the polygon lies wholly above the line", DIAMOND, 25, "below"],
+    ["the polygon has no vertices", [], 10, "above"],
+  ])("returns nothing when %s", (_label, points, line, keep) => {
+    expect(cutAt(points, line, keep)).toEqual([]);
+  });
+
+  it("returns every vertex unchanged when the polygon lies wholly on the kept side", () => {
+    expect(cutAt(DIAMOND, 20, "above")).toEqual(DIAMOND);
   });
 });

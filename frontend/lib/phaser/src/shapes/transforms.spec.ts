@@ -1,7 +1,7 @@
+import { pointInBillionths } from "../testing/pure";
 import {
   type DrawCommand,
   ORIGIN,
-  type Point,
   circle,
   line,
   polygon,
@@ -17,6 +17,8 @@ import {
   scaledBy,
   shifted,
   turned,
+  turnedAreaIn,
+  turnedIn,
 } from "./transforms";
 
 /** The style the specs draw lines in. */
@@ -49,11 +51,6 @@ describe("placed", () => {
 });
 
 describe("turned", () => {
-  /** Returns a point to a billionth, so two worked out alike but for a rounding are equal. */
-  function billionths({ x, y }: Point): Point {
-    return { x: Number(x.toFixed(9)) + 0, y: Number(y.toFixed(9)) + 0 };
-  }
-
   it.each([
     [90, { x: 0, y: 2 }],
     [-90, { x: 0, y: -2 }],
@@ -62,12 +59,69 @@ describe("turned", () => {
   ])(
     "turns a point by %i degrees about the origin, clockwise down the screen",
     (degrees, to) => {
-      expect(billionths(turned({ x: 2, y: 0 }, degrees))).toEqual(to);
+      expect(pointInBillionths(turned({ x: 2, y: 0 }, degrees))).toEqual(to);
     },
   );
 
   it("turns a point off both axes, keeping its distance from the origin", () => {
-    expect(billionths(turned({ x: 3, y: 4 }, 90))).toEqual({ x: -4, y: 3 });
+    expect(pointInBillionths(turned({ x: 3, y: 4 }, 90))).toEqual({
+      x: -4,
+      y: 3,
+    });
+  });
+});
+
+describe("turnedIn", () => {
+  const CELL = { x: 10, y: 20, width: 100, height: 100 };
+  const POINT = { x: 30, y: 35 };
+
+  it.each([
+    [0, { x: 30, y: 35 }],
+    [1, { x: 95, y: 40 }],
+    [2, { x: 90, y: 105 }],
+    [3, { x: 25, y: 100 }],
+    [4, { x: 30, y: 35 }],
+    [-1, { x: 25, y: 100 }],
+    [-5, { x: 25, y: 100 }],
+  ])(
+    "turns a point in a square cell by %i quarter turns clockwise",
+    (turns, expected) => {
+      expect(turnedIn(CELL, POINT, turns)).toEqual(expected);
+    },
+  );
+
+  it("refuses a non-square cell", () => {
+    expect(() =>
+      turnedIn({ x: 0, y: 0, width: 100, height: 50 }, POINT, 1),
+    ).toThrow(RangeError);
+  });
+
+  it("refuses a fractional turn count", () => {
+    expect(() => turnedIn(CELL, POINT, 1.5)).toThrow(RangeError);
+  });
+});
+
+describe("turnedAreaIn", () => {
+  const CELL = { x: 10, y: 20, width: 100, height: 100 };
+  const BAR = { x: 15, y: 95, width: 90, height: 15 };
+
+  it.each([
+    [0, { x: 15, y: 95, width: 90, height: 15 }],
+    [1, { x: 20, y: 25, width: 15, height: 90 }],
+    [2, { x: 15, y: 30, width: 90, height: 15 }],
+    [3, { x: 85, y: 25, width: 15, height: 90 }],
+    [-1, { x: 85, y: 25, width: 15, height: 90 }],
+  ])(
+    "turns an area in a square cell by %i quarter turns clockwise",
+    (turns, expected) => {
+      expect(turnedAreaIn(CELL, BAR, turns)).toEqual(expected);
+    },
+  );
+
+  it("refuses a non-square cell", () => {
+    expect(() =>
+      turnedAreaIn({ x: 0, y: 0, width: 100, height: 50 }, BAR, 1),
+    ).toThrow(RangeError);
   });
 });
 

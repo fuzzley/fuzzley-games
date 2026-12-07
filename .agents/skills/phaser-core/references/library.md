@@ -64,8 +64,9 @@ without knowing of it, changes its line in the same change, as
   Look here before writing a helper: the art's line (`lineWidth()`,
   `stroke()`), the points of curves (`arcPoints()` and the rest), what moves,
   scales and frames a drawing (`shifted()`, `scaledBy()`, `centered()`,
-  `bounded()`, `turned()`), what lays a frame out in an area (`within()`,
-  `pointAt()`, `share()`, `inset()`, `middleSquare()`, `frameAround()`),
+  `bounded()`, `turned()`, `turnedIn()`, `turnedAreaIn()`), what lays a frame
+  out in an area (`within()`, `pointAt()`, `share()`, `inset()`,
+  `middleSquare()`, `frameAround()`, `gapEdge()`, `cutAt()`),
   outlines (`outlineRoundRect()`, `crispOutline()`), `star()`, `diamond()`,
   `dashes()`, the area a command covers (`extentOf()`), a line as a band
   (`bandAlong()`), a brick's pips (`diePips()`, `pipRow()`) and a symbol's

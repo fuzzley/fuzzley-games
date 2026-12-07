@@ -249,3 +249,42 @@ export function dashes(
     return { from: along(begin), to: along(begin + dash) };
   });
 }
+
+/**
+ * Returns the y coordinate a rounded share of an area's height up from its
+ * bottom edge, on a whole pixel where the area's bottom edge is.
+ */
+export function gapEdge(area: Area, gapShare: number): number {
+  return area.y + area.height - Math.round(gapShare * area.height);
+}
+
+/**
+ * Returns the part of a convex polygon on one side of a horizontal line across
+ * it, above or below: its vertices on that side or on the line, and the points
+ * where its edges cross the line, or none where it lies wholly on the other.
+ */
+export function cutAt(
+  points: readonly Point[],
+  line: number,
+  keep: "above" | "below",
+): readonly Point[] {
+  const first = points[0];
+  if (first === undefined) return [];
+  const kept = (y: number): boolean =>
+    keep === "above" ? y <= line : y >= line;
+  return points.flatMap((point, i) => {
+    const next = points[i + 1] ?? first;
+    const crossing =
+      (point.y - line) * (next.y - line) < 0
+        ? [
+            {
+              x:
+                point.x +
+                ((line - point.y) / (next.y - point.y)) * (next.x - point.x),
+              y: line,
+            },
+          ]
+        : [];
+    return [...(kept(point.y) ? [point] : []), ...crossing];
+  });
+}

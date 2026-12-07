@@ -5,6 +5,7 @@
 // game's. Each keeps a command's alpha.
 
 import {
+  type Area,
   type ArtFrame,
   type DrawCommand,
   ORIGIN,
@@ -29,6 +30,53 @@ export function turned({ x, y }: Point, degrees: number): Point {
   const cos = Math.cos((degrees * Math.PI) / 180);
   const sin = Math.sin((degrees * Math.PI) / 180);
   return { x: x * cos - y * sin, y: x * sin + y * cos };
+}
+
+/**
+ * Returns a point of a square cell turned a whole number of quarter turns
+ * clockwise about its middle.
+ *
+ * @throws {RangeError} for a non-square cell or a non-integer turn count.
+ */
+export function turnedIn(cell: Area, { x, y }: Point, turns: number): Point {
+  if (cell.width !== cell.height) {
+    throw new RangeError(
+      `Turning in a cell requires a square cell, not ${String(cell.width)} by ${String(cell.height)}`,
+    );
+  }
+  if (!Number.isInteger(turns)) {
+    throw new RangeError(
+      `Quarter turns must be a whole number, not ${String(turns)}`,
+    );
+  }
+  let across = x - cell.x;
+  let down = y - cell.y;
+  const quarters = ((turns % 4) + 4) % 4;
+  for (let turn = 0; turn < quarters; turn++) {
+    [across, down] = [cell.width - down, across];
+  }
+  return { x: cell.x + across, y: cell.y + down };
+}
+
+/**
+ * Returns an area of a square cell turned a whole number of quarter turns
+ * clockwise about its middle.
+ *
+ * @throws {RangeError} for a non-square cell or a non-integer turn count.
+ */
+export function turnedAreaIn(cell: Area, area: Area, turns: number): Area {
+  const from = turnedIn(cell, area, turns);
+  const to = turnedIn(
+    cell,
+    { x: area.x + area.width, y: area.y + area.height },
+    turns,
+  );
+  return {
+    x: Math.min(from.x, to.x),
+    y: Math.min(from.y, to.y),
+    width: Math.abs(to.x - from.x),
+    height: Math.abs(to.y - from.y),
+  };
 }
 
 /** Returns a command moved across and down by an offset. */
