@@ -1,19 +1,13 @@
 import { Component, computed, inject, output } from "@angular/core";
 import { count, formatPoints } from "@fz/core/format";
-import { DialogComponent } from "@fz/ui/dialog";
-import { IconComponent } from "@fz/ui/icon";
+import { ResultDialogComponent, type ResultFigure } from "@fz/game-ui/result";
+import type { IconName } from "@fz/ui/icon";
 import { END_TITLE } from "../../rules/run/describe";
 import { wavesCleared } from "../../rules/run/run";
 import { bestTerm } from "../../view/bests";
 import { endDescription, endSubtitle } from "../../view/tally";
 import { PilotRowComponent } from "../pilot/pilot_row.component";
 import { GameService } from "../play/game.service";
-
-/** Names one figure on the card, and gives its value. */
-interface Figure {
-  readonly term: string;
-  readonly value: string;
-}
 
 /**
  * Shows an ended run's result over the board: that the game is over, the
@@ -30,7 +24,7 @@ interface Figure {
  */
 @Component({
   selector: "app-result",
-  imports: [DialogComponent, IconComponent, PilotRowComponent],
+  imports: [PilotRowComponent, ResultDialogComponent],
   templateUrl: "./result.component.html",
   styleUrl: "./result.component.scss",
 })
@@ -43,10 +37,21 @@ export class ResultComponent {
   /** What the card is called, as the announcer and the card over an ended run call the run's end. */
   protected readonly title = END_TITLE;
 
+  /** Trophy drawn over the heading when the run set a new best. */
+  protected readonly icon = computed<IconName | null>(() =>
+    this.game.newBest() ? "trophy" : null,
+  );
+
   /** Where the run ended, and at what speed. */
   protected readonly subtitle = computed(() =>
     endSubtitle(this.game.wave(), this.game.run().speed),
   );
+
+  /** Accent badges shown beside the subtitle for a new best and clearing every written wave. */
+  protected readonly badges = computed<readonly string[]>(() => [
+    ...(this.game.newBest() ? ["New best"] : []),
+    ...(this.game.clearedAll() ? ["All 30 waves cleared!"] : []),
+  ]);
 
   /**
    * What the card is described by as it opens: where the run ended and at
@@ -56,7 +61,7 @@ export class ResultComponent {
     endDescription(this.game.run(), this.game.wave(), this.game.endMarks()),
   );
 
-  protected readonly figures = computed<readonly Figure[]>(() => {
+  protected readonly figures = computed<readonly ResultFigure[]>(() => {
     const run = this.game.run();
     const best = this.game.best();
     return [

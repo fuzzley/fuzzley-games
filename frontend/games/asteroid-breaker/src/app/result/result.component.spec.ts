@@ -1,5 +1,7 @@
-import { TestBed } from "@angular/core/testing";
+import { type ComponentFixture, TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
 import { playUntil } from "@fz/core/testing";
+import { IconComponent, type IconName } from "@fz/ui/icon";
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import {
@@ -29,10 +31,17 @@ import { ResultComponent } from "./result.component";
 
 /** What a spec gets back from rendering the card. */
 interface RenderedResult {
+  readonly fixture: ComponentFixture<ResultComponent>;
   readonly user: UserEvent;
   readonly game: GameService;
   readonly chooseSector: ReturnType<typeof vi.fn>;
   readonly detectChanges: () => void;
+}
+
+/** Returns the name of the icon shown on the card, or null for none. */
+function iconName(fixture: ComponentFixture<ResultComponent>): IconName | null {
+  const [icon] = fixture.debugElement.queryAll(By.directive(IconComponent));
+  return icon ? (icon.componentInstance as IconComponent).name() : null;
 }
 
 /** Renders the card over the specs' waves, or those given, with a run started at a wave. */
@@ -48,6 +57,7 @@ async function renderAt(
   const game = TestBed.inject(GameService);
   await game.startAt(wave);
   return {
+    fixture,
     user: userEvent.setup(),
     game,
     chooseSector,
@@ -196,20 +206,20 @@ describe("ResultComponent", () => {
   });
 
   it("calls a score above the best a new best, with the trophy", async () => {
-    await renderLost();
+    const { fixture } = await renderLost();
 
     expect(screen.getByText("New best")).toBeVisible();
     // The trophy is hidden from assistive technology, which "New best" tells.
-    expect(document.querySelector('fz-icon[name="trophy"]')).not.toBeNull();
+    expect(iconName(fixture)).toBe("trophy");
   });
 
   it("shows the best a run fell short of, and no new best", async () => {
-    await renderLost(90_000);
+    const { fixture } = await renderLost(90_000);
 
     expect({
       best: figure("Best"),
       newBest: screen.queryByText("New best"),
-      trophy: document.querySelector('fz-icon[name="trophy"]'),
+      trophy: iconName(fixture),
     }).toEqual({ best: "90,000", newBest: null, trophy: null });
   });
 
@@ -320,10 +330,23 @@ describe("ResultComponent", () => {
     });
   });
 
-  it("puts the card away to look at the board", async () => {
+  it.each([
+    [
+      "its Close button",
+      async (user: UserEvent) => {
+        await user.click(screen.getByRole("button", { name: "Close" }));
+      },
+    ],
+    [
+      "Escape",
+      async (user: UserEvent) => {
+        await user.keyboard("{Escape}");
+      },
+    ],
+  ])("puts the card away to look at the board on %s", async (_, dismiss) => {
     const { user, game } = await renderLost();
 
-    await user.click(screen.getByRole("button", { name: "Close" }));
+    await dismiss(user);
 
     expect({ open: game.resultOpen(), closed: game.resultClosed() }).toEqual({
       open: false,

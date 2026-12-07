@@ -1,33 +1,3 @@
-@use "../styles" as *;
-
-// No scrim or z-index: <fz-dialog> puts this in the top layer.
-.card {
-  @include result-card;
-
-  // Four figures, two by two: the score over the wave, the best over the
-  // waves cleared.
-  .figures {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  // Each value at the top of its figure, its term under it, so a term on
-  // two lines, as "Best (old rules)" takes on a phone, leaves the values
-  // beside it level.
-  .figure {
-    justify-content: flex-end;
-  }
-}
-
-.card-icon {
-  color: var(--fz-warning);
-}
-
-// Focused only as the card opens, so a key still held presses nothing: no
-// button, so no ring.
-h2:focus {
-  outline: none;
-}
-
 // The fuzzballs who flew, under their label, above the buttons.
 .flew {
   margin: 0 0 var(--fz-space-6);
