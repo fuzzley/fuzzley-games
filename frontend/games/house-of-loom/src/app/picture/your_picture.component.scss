@@ -1,5 +1,93 @@
-// Your picture is sewn in the thread of the fuzzball's fur, as the page
-// sets it.
-:host {
-  --card-stitch: var(--thread);
+@use "@fz/style" as fz;
+@use "../styles/sheet";
+
+// How long the card takes to rise as it opens, and its print to turn to
+// its slant, falling back while the view's feel loads.
+$-rise: var(--print-rise, var(--fz-duration-slow));
+
+// No scrim or z-index: <fz-dialog> puts the card in the top layer. It is
+// sewn in the thread of the fuzzball's fur, its buttons stand a finger's
+// tap tall, and it rises as it opens.
+.card {
+  @include fz.dialog-card(420px);
+  @include sheet.stitch(--thread);
+  @include sheet.buttons;
+
+  text-align: center;
+  animation: print-rise $-rise var(--fz-ease-decelerate);
+}
+
+@keyframes print-rise {
+  from {
+    translate: 0 60px;
+  }
+}
+
+// The line over the heading, as a card's line stands over its name.
+.line {
+  margin: 0;
+  color: var(--fz-muted);
+  font-size: var(--fz-font-sm);
+  font-weight: 600;
+}
+
+h2 {
+  margin: var(--fz-space-1) 0 var(--fz-space-5);
+  font-size: var(--fz-font-2xl);
+  font-weight: 700;
+}
+
+// The picture as a print, its caption on its foot, set a little askew,
+// narrow enough that its turn stays inside the card.
+.print {
+  box-sizing: border-box;
+  width: 85%;
+  margin: 0 auto var(--fz-space-5);
+  padding: var(--fz-space-3) var(--fz-space-3) 0;
+  border-radius: var(--fz-radius-sm);
+  background: var(--fz-panel-raised);
+  box-shadow: var(--fz-shadow-card);
+  transform: rotate(-3deg);
+  animation: print-turn $-rise var(--fz-ease-decelerate);
+
+  // Square until the picture has loaded, as the game's are, so the card is
+  // laid out whole from the start and nothing moves as it arrives.
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--fz-radius-sm);
+    aspect-ratio: auto 1;
+  }
+
+  figcaption {
+    padding: var(--fz-space-3) 0;
+    color: var(--fz-text);
+    font-weight: 700;
+  }
+}
+
+// From upright, its `rotate` undoing the slant its `transform` gives it.
+@keyframes print-turn {
+  from {
+    rotate: 3deg;
+  }
+}
+
+.notice {
+  margin: 0 0 var(--fz-space-4);
+  color: var(--fz-text);
+  font-size: var(--fz-font-sm);
+  font-weight: 700;
+}
+
+// Side by side where they fit, each as wide as its share of the row.
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fz-space-2);
+
+  > button {
+    flex: 1 1 auto;
+  }
 }

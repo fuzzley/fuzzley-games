@@ -1,11 +1,12 @@
 import { Component, signal } from "@angular/core";
-import { TestBed } from "@angular/core/testing";
+import { type ComponentFixture, TestBed } from "@angular/core/testing";
 import { NOW } from "@fz/game-ui/stopwatch";
 import { collectErrors } from "@fz/phaser/testing";
 import { paintRoles } from "@fz/style/testing";
 import { AnnouncerComponent, AnnouncerService } from "@fz/ui/announcer";
 import { PICTURE_HANDOFF, type PictureHandoff } from "@fz/ui/picture";
 import { render, screen, within } from "@testing-library/angular";
+import type { UserEvent } from "@testing-library/user-event";
 import { decorWords } from "../../rules/house/decor_words";
 import { NEW_HOUSE } from "../../rules/house/new_house";
 import type { Look } from "../../rules/look/look";
@@ -29,20 +30,26 @@ import {
 /** A coral fuzzball in a sun hat, on the beach. */
 const BEACH = lookOf({ dye: "coral", hat: "sunHat", backdrop: "beach" });
 
-/** The same fuzzball, standing in the parlor. */
+/** A gold fuzzball in a crown, on the plain backdrop. */
+const CROWN = lookOf({ dye: "gold", hat: "crown" });
+
+/** The coral fuzzball, standing in the parlor. */
 const IN_THE_PARLOR = lookOf({
   dye: "coral",
   hat: "sunHat",
   backdrop: "room:parlor",
 });
 
-/** The parlor being decorated, the same fuzzball standing small in it. */
+/** The parlor being decorated, the coral fuzzball standing small in it. */
 const DECORATING: OnStage = {
   kind: "room",
   room: "parlor",
   decor: NEW_HOUSE.parlor,
   look: BEACH,
 };
+
+/** How the player answers the share sheet, or that the browser has none. */
+type Sheet = "shares" | "puts away" | "refuses" | "none";
 
 /** A download the fake browser began: the file's name and what its link held. */
 interface Download {
@@ -55,17 +62,37 @@ class FakeHandoff implements PictureHandoff {
   /** Each blob given a link and not let go, by its link. */
   readonly held = new Map<string, Blob>();
   readonly downloads: Download[] = [];
+  readonly shared: ShareData[] = [];
   private made = 0;
 
-  /** @param sheet Whether the browser has a share sheet. */
-  constructor(private readonly sheet = true) {}
+  /**
+   * @param sheet How its share sheet answers.
+   * @param downloadsWork Whether its links download.
+   */
+  constructor(
+    private readonly sheet: Sheet = "shares",
+    private readonly downloadsWork = true,
+  ) {}
 
-  canShare(): boolean {
-    return this.sheet;
+  /** Takes pictures alone, as a sheet takes only the kinds of file it knows. */
+  canShare(data: ShareData): boolean {
+    return (
+      this.sheet !== "none" &&
+      (data.files ?? []).every((file) => file.type.startsWith("image/"))
+    );
   }
 
-  share(): Promise<void> {
-    return Promise.resolve();
+  share(data: ShareData): Promise<void> {
+    this.shared.push(data);
+    switch (this.sheet) {
+      case "shares":
+        return Promise.resolve();
+      case "puts away":
+        return Promise.reject(new DOMException("Put away", "AbortError"));
+      case "refuses":
+      case "none":
+        return Promise.reject(new DOMException("No press", "NotAllowedError"));
+    }
   }
 
   urlFor(blob: Blob): string {
@@ -79,6 +106,7 @@ class FakeHandoff implements PictureHandoff {
   }
 
   download(url: string, name: string): void {
+    if (!this.downloadsWork) throw new Error("No downloads here");
     this.downloads.push({ name, blob: this.held.get(url) });
   }
 }
@@ -103,6 +131,7 @@ class PicturePageComponent {
 
 /** Describes the page rendered, and what a spec does with it. */
 interface RenderedPage {
+  readonly fixture: ComponentFixture<PicturePageComponent>;
   readonly page: PicturePageComponent;
   readonly handoff: FakeHandoff;
   readonly settle: () => Promise<void>;
@@ -116,6 +145,7 @@ async function renderPage(handoff = new FakeHandoff()): Promise<RenderedPage> {
   });
   await TestBed.inject(ViewKitService).arrived;
   return {
+    fixture,
     page: fixture.componentInstance,
     handoff,
     settle: () => fixture.whenStable(),
@@ -145,6 +175,30 @@ async function renderShown(handoff?: FakeHandoff): Promise<RenderedPage> {
 /** Returns Your picture where it is open. */
 function card(): HTMLElement {
   return screen.getByRole("dialog", { name: "Your picture" });
+}
+
+/** Presses one of the card's buttons, by its name. */
+async function press(name: string): Promise<void> {
+  await player().click(within(card()).getByRole("button", { name }));
+}
+
+/** Waits for the card to show some words and say them, and returns what it showed and said. */
+async function toldInCard(
+  words: string,
+): Promise<{ shown: string; said: string }> {
+  const said = await within(card()).findByText(words, {
+    selector: "fz-announcer",
+  });
+  const shown = within(card()).getByText(words, { selector: "p" });
+  return { shown: shown.textContent, said: said.textContent };
+}
+
+/** Lets pending microtasks and change detection settle while time stands still. */
+async function settlePromises(settle: () => Promise<void>): Promise<void> {
+  await Promise.resolve();
+  await Promise.resolve();
+  TestBed.tick();
+  await settle();
 }
 
 describe("YourPictureComponent", () => {
@@ -184,42 +238,146 @@ describe("YourPictureComponent", () => {
     );
   });
 
-  it("shows the stage as it stood, its alt the stage's line", async () => {
-    await renderShown();
-
-    expect(within(card()).getByRole("img")).toHaveAccessibleName(
-      lookWords(BEACH),
-    );
-  });
-
-  it("saves the picture, painted 600 by 600, as the game's file", async () => {
+  it("shows the picture by what it shows, from a link of its own, over the game's caption", async () => {
     const { handoff } = await renderShown();
 
-    await player().click(
-      within(card()).getByRole("button", { name: "Save picture" }),
-    );
-
-    const [download] = handoff.downloads;
-    expect([download?.name, await download?.blob?.text()]).toEqual([
-      "house-of-loom.png",
-      "600x600",
-    ]);
+    const print = within(card()).getByRole("figure");
+    const picture = within(print).getByRole("img", { name: lookWords(BEACH) });
+    expect({
+      held: handoff.held.has(picture.getAttribute("src") ?? ""),
+      caption: print.textContent.trim(),
+    }).toEqual({ held: true, caption: "Liana's House of Loom" });
   });
 
-  it("offers Share where the browser's share sheet takes the picture", async () => {
-    await renderShown();
+  describe("Save picture", () => {
+    it("saves the picture, painted 600 by 600, as the game's file", async () => {
+      const { handoff } = await renderShown();
 
-    expect(
-      within(card()).getByRole("button", { name: "Share" }),
-    ).toBeInTheDocument();
+      await press("Save picture");
+
+      const [download] = handoff.downloads;
+      expect([download?.name, await download?.blob?.text()]).toEqual([
+        "house-of-loom.png",
+        "600x600",
+      ]);
+    });
+
+    it.each([
+      ["saved", true, "Picture saved"],
+      ["not saved", false, "Couldn't save the picture"],
+    ])("shows and says the picture is %s", async (_, downloads, words) => {
+      await renderShown(new FakeHandoff("shares", downloads));
+
+      await press("Save picture");
+
+      expect(await toldInCard(words)).toEqual({
+        shown: words,
+        said: words,
+      });
+    });
   });
 
-  it("offers no Share where the browser has no share sheet", async () => {
-    await renderShown(new FakeHandoff(false));
+  describe("Share", () => {
+    it.each([
+      ["offers Share where the browser's sheet takes the picture", "shares", 1],
+      ["offers no Share where the browser has no sheet", "none", 0],
+    ] as const)("%s", async (_, sheet, shares) => {
+      await renderShown(new FakeHandoff(sheet));
 
-    expect(
-      within(card()).queryByRole("button", { name: "Share" }),
-    ).not.toBeInTheDocument();
+      expect(
+        within(card()).queryAllByRole("button", { name: "Share" }),
+      ).toHaveLength(shares);
+    });
+
+    it("hands the sheet the picture under the game's file name, titled by the caption", async () => {
+      const { handoff } = await renderShown();
+
+      await press("Share");
+
+      expect(
+        handoff.shared.map(({ files, title }) => ({
+          files: (files ?? []).map(({ name, type }) => ({ name, type })),
+          title,
+        })),
+      ).toEqual([
+        {
+          files: [{ name: "house-of-loom.png", type: "image/png" }],
+          title: "Liana's House of Loom",
+        },
+      ]);
+    });
+
+    it.each([
+      ["shared", "shares", "Picture shared"],
+      ["not shared", "refuses", "Couldn't share the picture"],
+    ] as const)("shows and says the picture is %s", async (_, sheet, words) => {
+      await renderShown(new FakeHandoff(sheet));
+
+      await press("Share");
+
+      expect(await toldInCard(words)).toEqual({
+        shown: words,
+        said: words,
+      });
+    });
+
+    it("shows and says nothing where the player puts the sheet away", async () => {
+      const { settle } = await renderShown(new FakeHandoff("puts away"));
+
+      await press("Share");
+      await settlePromises(settle);
+
+      expect({
+        shown: within(card())
+          .getAllByRole("paragraph")
+          .map((paragraph) => paragraph.textContent),
+        said: TestBed.inject(AnnouncerService).message(),
+      }).toEqual({ shown: ["600 by 600, made on this device"], said: "" });
+    });
+  });
+
+  it("shows nothing of what became of a picture once another is taken", async () => {
+    const { page, settle } = await renderShown();
+    await press("Save picture");
+    await toldInCard("Picture saved");
+
+    take(page, CROWN);
+    await printRisen(settle, PRINT_AFTER_MS);
+
+    expect({
+      picture: within(card()).getByRole("img").getAttribute("alt"),
+      notice: within(card()).queryByText("Picture saved", { selector: "p" }),
+    }).toEqual({ picture: lookWords(CROWN), notice: null });
+  });
+
+  it("lets go of a picture's link once another is taken", async () => {
+    const { page, handoff, settle } = await renderShown();
+    const [firstUrl] = handoff.held.keys();
+
+    take(page, CROWN);
+    await printRisen(settle, PRINT_AFTER_MS);
+
+    expect({
+      firstHeld: handoff.held.has(firstUrl ?? ""),
+      heldCount: handoff.held.size,
+    }).toEqual({ firstHeld: false, heldCount: 1 });
+  });
+
+  it("lets go of a picture's link once put away", async () => {
+    const { page, handoff, settle } = await renderShown();
+
+    page.taken.set(null);
+    await settle();
+
+    expect(handoff.held.size).toBe(0);
+  });
+
+  it("lets go of its picture's link as it goes", async () => {
+    const { fixture, handoff } = await renderShown();
+
+    fixture.destroy();
+
+    expect(handoff.held.size).toBe(0);
   });
 
   it("rises as long as the feel has the print rise", async () => {
@@ -234,10 +392,17 @@ describe("YourPictureComponent", () => {
     ).toBe(`${String(FEEL.printMs)}ms`);
   });
 
-  it("asks to close at Close", async () => {
+  it.each([
+    [
+      "Close",
+      (user: UserEvent) =>
+        user.click(within(card()).getByRole("button", { name: "Close" })),
+    ],
+    ["Escape", (user: UserEvent) => user.keyboard("{Escape}")],
+  ])("asks to close on %s", async (_, close) => {
     const { page } = await renderShown();
 
-    await player().click(within(card()).getByRole("button", { name: "Close" }));
+    await close(player());
 
     expect([page.closes, screen.queryByRole("dialog")]).toEqual([1, null]);
   });

@@ -1,4 +1,136 @@
-// Looks is sewn in the thread of the fuzzball's fur, as the page sets it.
-:host {
-  --card-stitch: var(--thread);
+@use "@fz/style" as fz;
+@use "../styles/sheet";
+
+// No scrim or z-index: <fz-dialog> puts the card in the top layer. It is
+// sewn in the thread of the fuzzball's fur, and its buttons stand a finger's
+// tap tall.
+.card {
+  @include fz.dialog-card(420px);
+  @include sheet.stitch(--thread);
+  @include sheet.buttons;
+
+  text-align: center;
+}
+
+// The count over the heading, as a card's line stands over its name.
+.count {
+  margin: 0;
+  color: var(--fz-muted);
+  font-size: var(--fz-font-sm);
+  font-weight: 600;
+}
+
+h2 {
+  margin: var(--fz-space-1) 0 var(--fz-space-5);
+  font-size: var(--fz-font-2xl);
+  font-weight: 700;
+}
+
+// A keep the game refused, shown over the looks.
+.notice {
+  margin: 0 0 var(--fz-space-4);
+  color: var(--fz-text);
+  font-size: var(--fz-font-sm);
+  font-weight: 700;
+}
+
+// 3 square tiles to a row, Keep this look first.
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--fz-space-2);
+  margin: 0 0 var(--fz-space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.keep,
+.wear {
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--fz-radius-lg);
+  cursor: pointer;
+}
+
+.keep {
+  @include fz.transition(background);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fz-space-2);
+  padding: var(--fz-space-2);
+  border: 2px dashed var(--fz-accent);
+  background: var(--fz-wash-1);
+  color: var(--fz-text);
+  font: inherit;
+  font-size: var(--fz-font-sm);
+  font-weight: 600;
+
+  &:hover {
+    background: var(--fz-wash-3);
+  }
+
+  fz-icon {
+    --fz-icon-size: 28px;
+
+    color: var(--fz-accent);
+  }
+}
+
+// A look's tile: its picture, and its Delete in the corner.
+.look {
+  position: relative;
+}
+
+.wear {
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--fz-edge-2);
+  background: var(--fz-wash-2);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// A finger's tap wide, though its round mark is smaller, so it covers
+// little of the picture.
+.delete {
+  @include fz.flex-center;
+  @include fz.tap-target;
+
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--fz-text);
+  cursor: pointer;
+
+  fz-icon {
+    @include fz.transition(background, color);
+
+    --fz-icon-size: 14px;
+
+    // Sizes the cross alone, as the reset's border-box would take the
+    // ring's padding and border out of its 14px and leave none.
+    box-sizing: content-box;
+    padding: 6px;
+    border: 1px solid var(--fz-edge-3);
+    border-radius: 50%;
+    background: var(--fz-panel-raised);
+  }
+
+  &:hover fz-icon {
+    background: var(--fz-danger);
+    color: var(--fz-on-danger);
+  }
 }

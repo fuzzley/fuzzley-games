@@ -1,4 +1,4 @@
-@use "sheet";
+@use "../styles/sheet";
 
 // No scrim or z-index: <fz-dialog> puts the sheet in the top layer.
 .place {

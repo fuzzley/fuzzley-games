@@ -1,7 +1,49 @@
-<app-picture-card
-  [picture]="picture()"
-  heading="Your picture"
-  line="600 by 600, made on this device"
-  caption="Liana's House of Loom"
+<fz-dialog
+  [open]="isOpen()"
+  label="Your picture"
+  [describedBy]="lineId"
   (closed)="closed.emit()"
-/>
+>
+  @if (shown(); as picture) {
+    <div class="card">
+      <hgroup>
+        <p class="line" [id]="lineId">600 by 600, made on this device</p>
+        <h2>Your picture</h2>
+      </hgroup>
+
+      <figure class="print">
+        <img [src]="picture.src" [alt]="picture.alt" />
+        <figcaption>{{ caption }}</figcaption>
+      </figure>
+
+      @if (notice(); as said) {
+        <p class="notice">{{ said }}</p>
+      }
+
+      <div class="actions">
+        <button type="button" class="fz-button" (click)="save(picture)">
+          Save picture
+        </button>
+        @if (picture.shareable) {
+          <button
+            type="button"
+            class="fz-button fz-button-secondary"
+            (click)="share(picture)"
+          >
+            Share
+          </button>
+        }
+        <button
+          type="button"
+          class="fz-button fz-button-secondary"
+          (click)="closed.emit()"
+        >
+          Close
+        </button>
+      </div>
+
+      <!-- The page behind a modal is hidden from a screen reader. -->
+      <fz-announcer />
+    </div>
+  }
+</fz-dialog>

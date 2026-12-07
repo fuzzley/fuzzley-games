@@ -1,5 +1,5 @@
 @use "@fz/style" as fz;
-@use "sheet";
+@use "../styles/sheet";
 
 // No scrim or z-index: <fz-dialog> puts the card in the top layer. Its
 // sides are narrower than a dialog's, so a row of 9 tiles stays wide
