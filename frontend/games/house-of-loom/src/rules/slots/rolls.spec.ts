@@ -1,61 +1,81 @@
 import { createRandom } from "@fz/core/random";
 import { itemAt } from "@fz/core/records";
+import { DYE_IDS, type DyeId } from "../catalog/dyes";
+import { ROOM_THINGS, type RoomThingId } from "../catalog/room_things";
+import { SPOT_RULES, type SpotId } from "../catalog/spots";
+import { type ThingId, WARDROBE } from "../catalog/wardrobe";
+import type { Decor, Placed } from "../house/decor";
 import {
-  CAKE_DYES,
-  CAKE_RULES,
-  CAKE_SLOTS,
-  CAKE_SPOTS,
-  CAKE_THINGS,
-  type Cake,
-  type CakeDye,
-  type CakeSlot,
-  type CakeThingId,
-  type Decoration,
-  type OnCake,
-  PLAIN_CAKE,
-} from "../../testing/made_up/cake";
+  CLING_SPOTS,
+  type ClingSpot,
+  type Clung,
+  type Look,
+} from "../look/look";
+import { WORN_RULES } from "../look/wear";
 import { type Draws, type SlotsRoll, rollSlots, rollSpots } from "./rolls";
 
-/** What the specs' player owns: neither the flag, the lace nor the heart. */
-const OWNED: readonly CakeThingId[] = [
-  "candle",
-  "cherry",
-  "bow",
-  "plate",
-  "tray",
-  "rose",
-  "leaf",
-  "pearl",
+/** The room spots exercised by the `rollSlots()` specs: two optional spots and a required one. */
+const SLOTS = ["corner", "rug", "walls"] as const satisfies readonly SpotId[];
+
+/** A room spot exercised by the `rollSlots()` specs. */
+type RollSpot = (typeof SLOTS)[number];
+
+/** What the `rollSlots()` specs' player owns: two corners, one rug, and two walls. */
+const OWNED_ROOM: readonly RoomThingId[] = [
+  "floorLamp",
+  "plant",
+  "roundRug",
+  "paint",
+  "stripes",
 ];
 
-/** What the specs' rolls draw from: what the player owns, any of the cake's dyes for a third of things. */
-const DRAWS: Draws<CakeThingId, CakeDye> = {
-  owned: OWNED,
-  catalog: CAKE_THINGS,
-  dyes: CAKE_DYES,
+/** What the `rollSlots()` specs draw from: what the player owns, any of the 12 dyes for a third of things. */
+const ROOM_DRAWS: Draws<RoomThingId, DyeId> = {
+  owned: OWNED_ROOM,
+  catalog: ROOM_THINGS,
+  dyes: DYE_IDS,
   dyed: 0.3,
 };
 
-/** A roll of each of the cake's slots, more than half of those that may be bare filled. */
-const EVERY_SLOT: SlotsRoll<Cake, CakeSlot> = {
-  slots: ["topper", "ribbon", "stand"],
-  rules: CAKE_RULES,
+/** A roll of each exercised room spot, more than half of those that may be bare filled. */
+const EVERY_SLOT: SlotsRoll<Decor, RollSpot> = {
+  slots: SLOTS,
+  rules: SPOT_RULES,
   filled: 0.6,
 };
 
-/** A lemon cake on a tray, wearing a cherry dyed mint and a bow. */
-const DRESSED: Cake = {
-  flavor: "lemon",
-  topper: { id: "cherry", dye: "mint" },
-  ribbon: { id: "bow" },
-  stand: { id: "tray" },
-  decorations: [],
+/** A bare room: painted walls and floorboards, nothing else. */
+const BARE_ROOM: Decor = {
+  walls: { id: "paint" },
+  floor: { id: "boards" },
 };
 
-/** Describes a made-up cake whose topper must say whether it is iced. */
-interface IcedCake extends Cake {
-  readonly topper?: OnCake & { readonly iced: boolean };
+/** A room with striped walls, floorboards, a round rug and a teal plant in the corner. */
+const FURNISHED: Decor = {
+  walls: { id: "stripes" },
+  floor: { id: "boards" },
+  rug: { id: "roundRug" },
+  corner: { id: "plant", dye: "teal" },
+};
+
+/** Describes a room whose corner thing must be lit. */
+interface LitDecor extends Decor {
+  readonly corner?: Placed & { readonly lit: true };
 }
+
+/** The first 3 places in the fur, for small-capacity `rollSpots()` tests. */
+const THREE_SPOTS: readonly ClingSpot[] = CLING_SPOTS.slice(0, 3);
+
+/** What the `rollSpots()` specs' player owns: three clingers. */
+const OWNED_CLINGERS: readonly ThingId[] = ["daisy", "leaf", "star"];
+
+/** What the `rollSpots()` specs draw from: three clingers, any of the 12 dyes for a third of them. */
+const CLINGER_DRAWS: Draws<ThingId, DyeId> = {
+  owned: OWNED_CLINGERS,
+  catalog: WARDROBE,
+  dyes: DYE_IDS,
+  dyed: 0.3,
+};
 
 /** Describes numbers handed out as a random's, in turn, and how many are left. */
 interface Dice {
@@ -72,25 +92,25 @@ function diceOf(...numbers: number[]): Dice {
   };
 }
 
-/** Returns what the specs' player owns but the things of a slot. */
-function drawsWithout(slot: string): Draws<CakeThingId, CakeDye> {
+/** Returns what the `rollSlots()` specs' player owns without the things of a spot. */
+function roomDrawsWithout(spot: SpotId): Draws<RoomThingId, DyeId> {
   return {
-    ...DRAWS,
-    owned: OWNED.filter((id) => CAKE_THINGS[id].slot !== slot),
+    ...ROOM_DRAWS,
+    owned: OWNED_ROOM.filter((id) => ROOM_THINGS[id].slot !== spot),
   };
 }
 
-/** Returns a roll of one of the cake's slots alone. */
-function rollOf(slot: CakeSlot): SlotsRoll<Cake, CakeSlot> {
+/** Returns a roll of one room spot alone. */
+function rollOf(slot: RollSpot): SlotsRoll<Decor, RollSpot> {
   return { ...EVERY_SLOT, slots: [slot] };
 }
 
-/** Returns a decoration stuck in one of the made-up cake's places, by the place's number in their order, dyed where a dye is given. */
-function stuck(id: CakeThingId, place: number, dye?: CakeDye): Decoration {
+/** Returns a clinger stuck in one of the first 3 places, by its number in their order, dyed where a dye is given. */
+function stuck(id: ThingId, place: number, dye?: DyeId): Clung {
   return {
     id,
     ...(dye === undefined ? {} : { dye }),
-    ...itemAt(CAKE_SPOTS, place),
+    ...itemAt(THREE_SPOTS, place),
   };
 }
 
@@ -98,106 +118,158 @@ describe("rollSlots", () => {
   it("fills a slot that may be bare by the roll's share, with a thing drawn from those owned of it, in its own dye", () => {
     const dice = diceOf(0.59, 0.6, 0.3);
 
-    const rolled = rollSlots(PLAIN_CAKE, rollOf("topper"), DRAWS, dice.random);
+    const rolled = rollSlots(
+      BARE_ROOM,
+      rollOf("corner"),
+      ROOM_DRAWS,
+      dice.random,
+    );
 
-    expect(rolled).toStrictEqual({ ...PLAIN_CAKE, topper: { id: "cherry" } });
+    expect(rolled).toStrictEqual({ ...BARE_ROOM, corner: { id: "plant" } });
   });
 
   it("leaves bare a slot that may be bare past the roll's share, drawing nothing more for it", () => {
     const dice = diceOf(0.6);
 
-    const rolled = rollSlots(DRESSED, rollOf("topper"), DRAWS, dice.random);
+    const rolled = rollSlots(
+      FURNISHED,
+      rollOf("corner"),
+      ROOM_DRAWS,
+      dice.random,
+    );
 
     expect([rolled, dice.left()]).toStrictEqual([
       {
-        flavor: "lemon",
-        ribbon: { id: "bow" },
-        stand: { id: "tray" },
-        decorations: [],
+        walls: { id: "stripes" },
+        floor: { id: "boards" },
+        rug: { id: "roundRug" },
       },
       0,
     ]);
   });
 
   it("gives a thing, by the share of things dyed, a dye drawn from the dyes", () => {
-    const dice = diceOf(0.1, 0, 0.29, 0.6);
+    const dice = diceOf(0.1, 0, 0.29, 0.5);
 
-    const rolled = rollSlots(PLAIN_CAKE, rollOf("topper"), DRAWS, dice.random);
+    const rolled = rollSlots(
+      BARE_ROOM,
+      rollOf("corner"),
+      ROOM_DRAWS,
+      dice.random,
+    );
 
-    expect(rolled.topper).toStrictEqual({ id: "candle", dye: "mint" });
+    expect(rolled.corner).toStrictEqual({ id: "floorLamp", dye: "teal" });
   });
 
   it("leaves out a dye drawn that is the thing's own", () => {
-    const dice = diceOf(0.1, 0, 0.29, 0.4);
+    const dice = diceOf(0.1, 0, 0.29, 0.2);
 
-    const rolled = rollSlots(PLAIN_CAKE, rollOf("topper"), DRAWS, dice.random);
+    const rolled = rollSlots(
+      BARE_ROOM,
+      rollOf("corner"),
+      ROOM_DRAWS,
+      dice.random,
+    );
 
-    expect(rolled.topper).toStrictEqual({ id: "candle" });
+    expect(rolled.corner).toStrictEqual({ id: "floorLamp" });
   });
 
   it("fills a slot that must hold something, drawing no share for it", () => {
     const dice = diceOf(0.5, 0.9);
 
-    const rolled = rollSlots(PLAIN_CAKE, rollOf("stand"), DRAWS, dice.random);
+    const rolled = rollSlots(
+      BARE_ROOM,
+      rollOf("walls"),
+      ROOM_DRAWS,
+      dice.random,
+    );
 
-    expect([rolled.stand, dice.left()]).toStrictEqual([{ id: "tray" }, 0]);
+    expect([rolled.walls, dice.left()]).toStrictEqual([{ id: "stripes" }, 0]);
   });
 
   it("leaves a slot that must hold something as it is where nothing of it is owned, drawing nothing for it", () => {
     const dice = diceOf();
 
     const rolled = rollSlots(
-      DRESSED,
-      rollOf("stand"),
-      drawsWithout("stand"),
+      FURNISHED,
+      rollOf("walls"),
+      roomDrawsWithout("walls"),
       dice.random,
     );
 
-    expect(rolled).toStrictEqual(DRESSED);
+    expect(rolled).toStrictEqual(FURNISHED);
   });
 
   it("leaves bare a slot that may be bare where nothing of it is owned, its share drawn all the same", () => {
     const dice = diceOf(0.1);
 
     const rolled = rollSlots(
-      DRESSED,
-      rollOf("ribbon"),
-      drawsWithout("ribbon"),
+      FURNISHED,
+      rollOf("rug"),
+      roomDrawsWithout("rug"),
       dice.random,
     );
 
-    expect([rolled.ribbon, dice.left()]).toStrictEqual([undefined, 0]);
+    expect([rolled.rug, dice.left()]).toStrictEqual([undefined, 0]);
   });
 
-  it("rolls the slots it names in their order, leaving every other and what is no slot's as it is", () => {
+  it("rolls the slots it names in their order, leaving every other as it is", () => {
     const dice = diceOf(0.9, 0.1, 0.9, 0.5);
-    const roll = { ...EVERY_SLOT, slots: ["ribbon", "topper"] } as const;
+    const roll = { ...EVERY_SLOT, slots: ["rug", "corner"] } as const;
 
-    const rolled = rollSlots(DRESSED, roll, DRAWS, dice.random);
+    const rolled = rollSlots(FURNISHED, roll, ROOM_DRAWS, dice.random);
 
     expect(rolled).toStrictEqual({
-      flavor: "lemon",
-      topper: { id: "cherry" },
-      stand: { id: "tray" },
-      decorations: [],
+      walls: { id: "stripes" },
+      floor: { id: "boards" },
+      corner: { id: "plant" },
     });
+  });
+
+  it("leaves non-slot fields of a dressable as they were", () => {
+    const look: Look = {
+      cut: "curly",
+      dye: "gold",
+      pattern: "spots",
+      second: "pink",
+      charge: 2,
+      hat: { id: "beanie" },
+      clingers: [stuck("star", 0)],
+      backdrop: "beach",
+    };
+    const dice = diceOf(0.1, 0, 0.9);
+    const draws: Draws<ThingId, DyeId> = {
+      owned: ["crown"],
+      catalog: WARDROBE,
+      dyes: DYE_IDS,
+      dyed: 0.3,
+    };
+
+    const rolled = rollSlots(
+      look,
+      { slots: ["hat"], rules: WORN_RULES, filled: 0.6 },
+      draws,
+      dice.random,
+    );
+
+    expect(rolled).toStrictEqual({ ...look, hat: { id: "crown" } });
   });
 
   it("reads what is owned once a roll, so it may be handed as an iterator, read once", () => {
     const dice = diceOf(0.1, 0, 0.9, 0.1, 0, 0.9);
-    const roll = { ...EVERY_SLOT, slots: ["topper", "ribbon"] } as const;
+    const roll = { ...EVERY_SLOT, slots: ["corner", "rug"] } as const;
 
     const rolled = rollSlots(
-      PLAIN_CAKE,
+      BARE_ROOM,
       roll,
-      { ...DRAWS, owned: OWNED.values() },
+      { ...ROOM_DRAWS, owned: OWNED_ROOM.values() },
       dice.random,
     );
 
     expect(rolled).toStrictEqual({
-      ...PLAIN_CAKE,
-      topper: { id: "candle" },
-      ribbon: { id: "bow" },
+      ...BARE_ROOM,
+      corner: { id: "floorLamp" },
+      rug: { id: "roundRug" },
     });
   });
 
@@ -205,18 +277,19 @@ describe("rollSlots", () => {
     const random = createRandom(7919);
 
     const rolls = Array.from({ length: 200 }, () =>
-      rollSlots(PLAIN_CAKE, EVERY_SLOT, DRAWS, random),
+      rollSlots(BARE_ROOM, EVERY_SLOT, ROOM_DRAWS, random),
     );
 
-    const worn = rolls.flatMap((cake) =>
-      CAKE_SLOTS.flatMap((slot) => {
-        const placed = cake[slot];
+    const worn = rolls.flatMap((decor) =>
+      SLOTS.flatMap((slot) => {
+        const placed = decor[slot];
         return placed === undefined ? [] : [{ slot, id: placed.id }];
       }),
     );
     expect(
       worn.filter(
-        ({ slot, id }) => !OWNED.includes(id) || CAKE_THINGS[id].slot !== slot,
+        ({ slot, id }) =>
+          !OWNED_ROOM.includes(id) || ROOM_THINGS[id].slot !== slot,
       ),
     ).toStrictEqual([]);
   });
@@ -225,47 +298,46 @@ describe("rollSlots", () => {
     const random = createRandom(7919);
 
     const rolls = Array.from({ length: 200 }, () =>
-      rollSlots(PLAIN_CAKE, EVERY_SLOT, DRAWS, random),
+      rollSlots(BARE_ROOM, EVERY_SLOT, ROOM_DRAWS, random),
     );
 
-    expect(new Set(rolls.map((cake) => cake.stand.id))).toStrictEqual(
-      new Set(["plate", "tray"]),
+    expect(new Set(rolls.map((decor) => decor.walls.id))).toStrictEqual(
+      new Set(["paint", "stripes"]),
     );
   });
 
   it("takes a dressable whose slots' things must have more than an id and a dye only past the type check", () => {
-    const iced: IcedCake = {
-      flavor: "vanilla",
-      stand: { id: "plate" },
-      decorations: [],
+    const lit: LitDecor = {
+      walls: { id: "paint" },
+      floor: { id: "boards" },
     };
     const dice = diceOf(0.1, 0, 0.9);
 
-    // @ts-expect-error An iced cake's topper must say whether it is iced.
-    const rolled = rollSlots(iced, rollOf("topper"), DRAWS, dice.random);
+    // @ts-expect-error A lit decor's corner must say it is lit.
+    const rolled = rollSlots(lit, rollOf("corner"), ROOM_DRAWS, dice.random);
 
-    expect(rolled.topper).not.toHaveProperty("iced");
+    expect(rolled.corner).not.toHaveProperty("lit");
   });
 
   it("leaves the dressable it is handed as it was", () => {
-    const before = structuredClone(DRESSED);
+    const before = structuredClone(FURNISHED);
 
-    rollSlots(DRESSED, EVERY_SLOT, DRAWS, createRandom(1));
+    rollSlots(FURNISHED, EVERY_SLOT, ROOM_DRAWS, createRandom(1));
 
-    expect(DRESSED).toStrictEqual(before);
+    expect(FURNISHED).toStrictEqual(before);
   });
 });
 
 describe("rollSpots", () => {
-  const roll = { slot: "decorations", places: CAKE_SPOTS, most: 2 };
+  const roll = { places: THREE_SPOTS, most: 2 };
 
-  it("sticks from none up to the most it sticks, drawn first, each thing in the next place", () => {
+  it("sticks from none up to the most it sticks, drawn first, each clinger in the next place", () => {
     const dice = diceOf(0.99, 0, 0.5, 0.5, 0.1, 0);
 
-    const things = rollSpots(roll, DRAWS, dice.random);
+    const clingers = rollSpots(roll, CLINGER_DRAWS, dice.random);
 
-    expect([things, dice.left()]).toStrictEqual([
-      [stuck("rose", 0), stuck("leaf", 1, "cream")],
+    expect([clingers, dice.left()]).toStrictEqual([
+      [stuck("daisy", 0), stuck("leaf", 1, "blue")],
       0,
     ]);
   });
@@ -273,35 +345,43 @@ describe("rollSpots", () => {
   it("sticks none where it draws none, drawing nothing more", () => {
     const dice = diceOf(0.3);
 
-    const things = rollSpots(roll, DRAWS, dice.random);
+    const clingers = rollSpots(roll, CLINGER_DRAWS, dice.random);
 
-    expect([things, dice.left()]).toStrictEqual([[], 0]);
+    expect([clingers, dice.left()]).toStrictEqual([[], 0]);
   });
 
   it("may stick a kind more than once", () => {
     const dice = diceOf(0.99, 0, 0.9, 0, 0.9);
 
-    const things = rollSpots(roll, DRAWS, dice.random);
+    const clingers = rollSpots(roll, CLINGER_DRAWS, dice.random);
 
-    expect(things).toStrictEqual([stuck("rose", 0), stuck("rose", 1)]);
+    expect(clingers).toStrictEqual([stuck("daisy", 0), stuck("daisy", 1)]);
   });
 
-  it("sticks no more things than there are places", () => {
+  it("sticks no more clingers than there are places", () => {
     const dice = diceOf(0.99, 0, 0.9, 0.4, 0.9, 0.9, 0.9);
 
-    const things = rollSpots({ ...roll, most: 5 }, DRAWS, dice.random);
+    const clingers = rollSpots(
+      { ...roll, most: 5 },
+      CLINGER_DRAWS,
+      dice.random,
+    );
 
-    expect([things, dice.left()]).toStrictEqual([
-      [stuck("rose", 0), stuck("leaf", 1), stuck("pearl", 2)],
+    expect([clingers, dice.left()]).toStrictEqual([
+      [stuck("daisy", 0), stuck("leaf", 1), stuck("star", 2)],
       0,
     ]);
   });
 
-  it("sticks none where nothing of the slot is owned", () => {
+  it("sticks none where no clinger is owned, ignoring non-clinger things", () => {
     const dice = diceOf(0.99);
 
-    const things = rollSpots(roll, drawsWithout("decorations"), dice.random);
+    const clingers = rollSpots(
+      roll,
+      { ...CLINGER_DRAWS, owned: ["beanie", "scarf"] },
+      dice.random,
+    );
 
-    expect(things).toStrictEqual([]);
+    expect([clingers, dice.left()]).toStrictEqual([[], 0]);
   });
 });

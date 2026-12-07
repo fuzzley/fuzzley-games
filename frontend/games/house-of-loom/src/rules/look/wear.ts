@@ -55,7 +55,7 @@ export function shakeOffAll(look: Look): Restyled | null {
   const shaken = shakeOff(look.clingers);
   if (shaken === null) return null;
   return {
-    look: { ...look, clingers: shaken.things },
+    look: { ...look, clingers: shaken.clingers },
     change: { kind: "shake", clingers: shaken.off },
   };
 }
@@ -81,10 +81,10 @@ export function swatch(look: Look, part: Part, dye: DyeId): Restyled | null {
       };
     }
     case "clingers": {
-      const dyed = dyeLast(look.clingers, dye, WARDROBE);
+      const dyed = dyeLast(look.clingers, dye);
       if (dyed === null) return null;
       return {
-        look: { ...look, clingers: dyed.things },
+        look: { ...look, clingers: dyed.clingers },
         change: { kind: "dye", part, was: dyed.was, is: dyed.is },
       };
     }
@@ -112,9 +112,9 @@ function slotChange(
 function cling(look: Look, id: ThingId): Restyled {
   const tapped = tapSpots(look.clingers, id, CLING_SPOTS);
   if (tapped === null) return refused(look, { why: "clingersFull" });
-  const { moved, things, on } = tapped;
+  const { moved, clingers, on } = tapped;
   return {
-    look: { ...look, clingers: things },
+    look: { ...look, clingers },
     change: { kind: "cling", clingers: moved, on },
   };
 }

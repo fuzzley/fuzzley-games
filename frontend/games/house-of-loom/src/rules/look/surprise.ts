@@ -100,7 +100,7 @@ export function surpriseLook(look: Look, roll: LookRoll): Restyled {
     random,
   );
   const clingers = rollSpots(
-    { slot: "clingers", places: CLING_SPOTS, most: MOST_CLINGERS },
+    { places: CLING_SPOTS, most: MOST_CLINGERS },
     draws,
     random,
   );

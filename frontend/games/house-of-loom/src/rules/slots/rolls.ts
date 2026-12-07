@@ -1,9 +1,13 @@
 // Surprise me: each slot a visit leaves free rolled from what a player
 // owns, by a seeded random handed in, each thing in its own dye or, by a
-// share, one drawn from the dyes. Each is generic over its
-// slots, things, places and dyes, so a look and a room roll theirs alike.
+// share, one drawn from the dyes. `rollSlots()` is generic over its slots,
+// things and dyes so a look and a room roll theirs alike; `rollSpots()`
+// rolls a look's clingers.
 
 import { drawFrom } from "@fz/core/random";
+import type { DyeId } from "../catalog/dyes";
+import type { ThingId } from "../catalog/wardrobe";
+import type { ClingSpot, Clung } from "../look/look";
 import {
   type Catalog,
   type Dressable,
@@ -36,11 +40,10 @@ export interface SlotsRoll<L, S extends keyof L & string> {
   readonly filled: number;
 }
 
-/** Describes the slot of many a roll dresses: the slot, its places, in the order they fill, and the most things a roll sticks in them. */
-export interface SpotsRoll<S extends string, P> {
-  readonly slot: S;
-  readonly places: readonly P[];
-  /** The most things a roll sticks: it draws how many from none up to it, and sticks no more than there are places. */
+/** Describes how many clingers a roll sticks and where they go, in the order the places fill. */
+export interface SpotsRoll {
+  readonly places: readonly ClingSpot[];
+  /** The most clingers a roll sticks: it draws how many from none up to it, and sticks no more than there are places. */
   readonly most: number;
 }
 
@@ -92,25 +95,20 @@ export function rollSlots<
 }
 
 /**
- * Returns the things a roll sticks in a slot of many, drawn from what is
- * owned of it, each in the next of its places: from none up to the most
- * it sticks, a kind maybe more than once.
+ * Returns the clingers a roll sticks in the fur, drawn from what is owned
+ * of them, each in the next of its places: from none up to the most it
+ * sticks, a kind maybe more than once.
  *
- * It draws how many, then for each thing in turn as `rollSlots()` does:
+ * It draws how many, then for each clinger in turn as `rollSlots()` does:
  * the thing, whether it takes a dye drawn from the dyes, and that dye.
  */
-export function rollSpots<
-  S extends string,
-  T extends string,
-  D extends string,
-  P extends object,
->(
-  roll: SpotsRoll<S, P>,
-  draws: Draws<T, D>,
+export function rollSpots(
+  roll: SpotsRoll,
+  draws: Draws<ThingId, DyeId>,
   random: () => number,
-): readonly (Placed<T, D> & P)[] {
+): readonly Clung[] {
   const count = Math.floor(random() * (roll.most + 1));
-  const things = ownedIn([...draws.owned], draws.catalog, roll.slot);
+  const things = ownedIn([...draws.owned], draws.catalog, "clingers");
   if (things.length === 0) return [];
   return roll.places
     .slice(0, count)

@@ -6,21 +6,19 @@ import {
   judged,
   wishTurn,
 } from "./judged";
+import type { LookWish } from "./wishes";
 
-/** A kind of wish a made-up visitor makes of a cake: something on top, nothing berry, a candle lit. */
-type CakeWishKind = "topper" | "noBerry" | "lit";
+/** The wish kind exercised as one a visitor minds seeing broken. */
+const MINDS: readonly LookWish["kind"][] = ["notStyle"];
 
-/** The kinds of wish the made-up visitor minds seeing broken. */
-const MINDS: readonly CakeWishKind[] = ["noBerry"];
-
-/** A made-up visit's wishes' kinds: nothing berry, something on top, a candle lit. */
-const KINDS: Wishes<CakeWishKind> = ["noBerry", "topper", "lit"];
+/** A visit's wishes' kinds: nothing of a style, a slot filled, and a fur dye. */
+const KINDS: Wishes<LookWish["kind"]> = ["notStyle", "slot", "furDye"];
 
 describe("eachWish", () => {
   it("makes each of a visit's 3 wishes into another, in their order", () => {
-    const wishes: Wishes<string> = ["A cherry", "No lace", "Candle lit"];
+    const wishes: Wishes<string> = ["A crown", "Nothing silly", "Gold fur"];
 
-    expect(eachWish(wishes, (words) => words.length)).toStrictEqual([8, 7, 10]);
+    expect(eachWish(wishes, (words) => words.length)).toStrictEqual([7, 13, 8]);
   });
 });
 
@@ -108,7 +106,7 @@ describe("wishTurn", () => {
     const turn = wishTurn(
       [false, true, true],
       [false, false, false],
-      ["topper", "lit", "noBerry"],
+      ["slot", "furDye", "notStyle"],
       MINDS,
     );
 
