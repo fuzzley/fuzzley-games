@@ -38,7 +38,7 @@ import {
   thumbRegionAround,
 } from "@fz/dev/screenshots";
 import { CONSOLE } from "@fz/dev/script";
-import { PRESSED, takeUp } from "./check-layout.mjs";
+import { PRESSED, takeUp } from "./layout/take_up.mjs";
 import { BEACH_DAY, loadKeptGame, storedGame } from "./stored_game.mjs";
 
 /** @import { Page } from "@fz/dev/chrome" */

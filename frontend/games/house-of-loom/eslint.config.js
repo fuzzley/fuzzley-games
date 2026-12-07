@@ -43,6 +43,7 @@ export default defineConfig(
       "src/**/testing/**/*.ts",
       "src/test-setup.ts",
       "tools/**/*.spec.ts",
+      "tools/**/testing/**/*.ts",
     ],
   }),
   phaser({ files: ["src/scene/**/*.ts"] }),
