@@ -130,7 +130,7 @@
                     [attr.data-shake]="tile.answer?.shake"
                     [attr.aria-label]="tile.label"
                     [attr.aria-pressed]="tile.worn"
-                    [attr.aria-disabled]="tile.refused"
+                    [attr.aria-disabled]="tile.refused || null"
                     (click)="tap(tile)"
                   >
                     @if (tile.picture; as picture) {
@@ -178,7 +178,7 @@
           type="button"
           class="arrow back"
           title="Previous page"
-          [attr.aria-disabled]="pages.backDimmed"
+          [attr.aria-disabled]="pages.backDimmed || null"
           (click)="turn(-1)"
         >
           <fz-icon name="chevron" />
@@ -197,7 +197,7 @@
           type="button"
           class="arrow on"
           title="Next page"
-          [attr.aria-disabled]="pages.onDimmed"
+          [attr.aria-disabled]="pages.onDimmed || null"
           (click)="turn(1)"
         >
           <fz-icon name="chevron" />

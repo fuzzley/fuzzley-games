@@ -560,7 +560,7 @@ describe("ShelfComponent", () => {
     it("leaves a tile the player has undimmed", async () => {
       await renderShelf("stand");
 
-      expect(tile("Plate")).toHaveAttribute("aria-disabled", "false");
+      expect(tile("Plate")).not.toHaveAttribute("aria-disabled");
     });
 
     it("emits a locked tile's thing as it is clicked, for the game to refuse", async () => {
@@ -802,6 +802,9 @@ describe("ShelfComponent", () => {
       await user.click(back);
 
       expect(back).toHaveAttribute("aria-disabled", "true");
+      expect(
+        screen.getByRole("button", { name: "Next page" }),
+      ).not.toHaveAttribute("aria-disabled");
       expect(tileWords()).toEqual([["Rose", "Leaf"]]);
     });
 
@@ -816,6 +819,9 @@ describe("ShelfComponent", () => {
       await user.click(on);
 
       expect(on).toHaveAttribute("aria-disabled", "true");
+      expect(
+        screen.getByRole("button", { name: "Previous page" }),
+      ).not.toHaveAttribute("aria-disabled");
       expect(tileWords()).toEqual([["Pearl", "Heart"]]);
     });
 

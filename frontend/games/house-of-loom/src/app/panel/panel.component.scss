@@ -52,43 +52,6 @@
   line-clamp: 2;
 }
 
-@container stage (orientation: landscape) and (width >= #{$two-columns}) {
-  .words {
-    padding: var(--fz-space-5) var(--fz-space-4);
-  }
-
-  .name {
-    font-size: var(--fz-font-2xl);
-  }
-
-  .line {
-    font-size: var(--fz-font-sm);
-    -webkit-line-clamp: 6;
-    line-clamp: 6;
-  }
-}
-
-// Beside the stage on a short phone held upright, a column narrower than
-// the desk's, with gutters to match.
-@container stage (orientation: portrait) and (height < #{$panel-over}) {
-  .words {
-    padding: var(--fz-space-3);
-  }
-
-  .line {
-    -webkit-line-clamp: 6;
-    line-clamp: 6;
-  }
-}
-
-// Over the stage on a phone on its side, a column narrower than the
-// desk's, with gutters to match, and the words as on a phone held upright.
-@container stage (orientation: landscape) and (width < #{$two-columns}) {
-  .words {
-    padding: var(--fz-space-3);
-  }
-}
-
 // The panel's buttons, those the place offers: in a row beside the place
 // and its name over the stage, as the design's phone has them, and under
 // the words, as wide as they are, one over another, beside it, as its desk
@@ -153,45 +116,6 @@
   > .fz-button-primary {
     @include padded-edge($main: true);
   }
-}
-
-@container stage (orientation: landscape) and (width >= #{$two-columns}) {
-  .words.acting {
-    @include -actions-under;
-  }
-}
-
-@container stage (orientation: portrait) and (height < #{$panel-over}) {
-  .words.acting {
-    @include -actions-under;
-  }
-}
-
-// Over the stage on a phone on its side, the circles stand one over
-// another beside the words, which keep the rest of the panel's width.
-@container stage (orientation: landscape) and (width < #{$two-columns}) {
-  .words.acting {
-    > .line {
-      grid-column: 1;
-    }
-
-    > .actions {
-      flex-direction: column;
-      grid-row: 1 / span 3;
-    }
-  }
-
-  @include -circle-actions;
-}
-
-// Beside the stage on a phone held upright too short for their words, the
-// circles stand in a row at the foot.
-@container stage (orientation: portrait) and (height < #{$panel-words}) {
-  .words.acting > .actions {
-    flex-direction: row;
-  }
-
-  @include -circle-actions;
 }
 
 // A visit, as the design's phone has it over the stage: "Request 2" over
@@ -275,28 +199,6 @@
   }
 }
 
-@container stage (orientation: landscape) and (width >= #{$two-columns}) {
-  .words.visit {
-    @include -visit-in-a-column;
-
-    padding-block: var(--fz-space-5);
-  }
-
-  .about {
-    gap: var(--fz-space-1);
-  }
-
-  .says {
-    display: block;
-    margin-top: var(--fz-space-2);
-  }
-
-  .wishes {
-    margin-top: var(--fz-space-4);
-    font-size: var(--fz-font-sm);
-  }
-}
-
 // Beside the stage on a short phone held upright, and over it on a phone
 // on its side, the panel is too small for all of it, so "Request 2" is
 // left to the visit's sheet and a screen reader, the name is smaller, and
@@ -322,10 +224,96 @@
   }
 }
 
+// Beside the stage on a wide screen: full words, stacked actions under
+// them, and a visit's intro shown above its wishes.
+@container stage (orientation: landscape) and (width >= #{$two-columns}) {
+  .words {
+    padding: var(--fz-space-5) var(--fz-space-4);
+  }
+
+  .name {
+    font-size: var(--fz-font-2xl);
+  }
+
+  .line {
+    font-size: var(--fz-font-sm);
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+  }
+
+  .words.acting {
+    @include -actions-under;
+  }
+
+  .words.visit {
+    @include -visit-in-a-column;
+
+    padding-block: var(--fz-space-5);
+  }
+
+  .about {
+    gap: var(--fz-space-1);
+  }
+
+  .says {
+    display: block;
+    margin-top: var(--fz-space-2);
+  }
+
+  .wishes {
+    margin-top: var(--fz-space-4);
+    font-size: var(--fz-font-sm);
+  }
+}
+
+// Beside the stage on a short phone held upright, a column narrower than
+// the desk's, with gutters to match.
 @container stage (orientation: portrait) and (height < #{$panel-over}) {
+  .words {
+    padding: var(--fz-space-3);
+  }
+
+  .line {
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+  }
+
+  .words.acting {
+    @include -actions-under;
+  }
+
   @include -visit-squeezed;
 }
 
+// Beside the stage on a phone held upright too short for their words, the
+// circles stand in a row at the foot (overrides -actions-under above).
+@container stage (orientation: portrait) and (height < #{$panel-words}) {
+  .words.acting > .actions {
+    flex-direction: row;
+  }
+
+  @include -circle-actions;
+}
+
+// Over the stage on a phone on its side, a column narrower than the
+// desk's, with gutters to match, the words as on a phone held upright,
+// and the circles standing one over another beside the words.
 @container stage (orientation: landscape) and (width < #{$two-columns}) {
+  .words {
+    padding: var(--fz-space-3);
+  }
+
+  .words.acting {
+    > .line {
+      grid-column: 1;
+    }
+
+    > .actions {
+      flex-direction: column;
+      grid-row: 1 / span 3;
+    }
+  }
+
+  @include -circle-actions;
   @include -visit-squeezed;
 }
