@@ -149,8 +149,12 @@ What is Brick Fuzz Pop's own:
 
 ## The Scene
 
-`src/scene/wall_scene.spec.ts` runs the real `WallScene` in a headless
-Phaser game. A new case uses what the spec already has:
+`src/scene/wall_scene.spec.ts`, `src/scene/wall_scene_steering.spec.ts`, and
+the co-located painter specs (`src/scene/painters/ball_painter.spec.ts`,
+`meter_painter.spec.ts`, `gauge_painter.spec.ts`, `effects_painter.spec.ts`)
+run the real `WallScene` in a headless Phaser game via the shared harness in
+`src/scene/testing/wall_scene_harness.ts` (held to `src/scene/**`'s coverage
+floor). A new case uses what the harness already has:
 
 - **`FakeShell`** plays the shell's part of `WallSceneOptions`. It shows a
   wall standing (`showWall()`) or coming down (`bringDown()`), a fixture's
@@ -160,17 +164,21 @@ Phaser game. A new case uses what the spec already has:
   hands it.
 - **`startBoard(setUp, canvas)`** runs the scene for a fake shell through
   `@fz/phaser/testing`'s `runKeyedScene()` and draws the first frame. Drive
-  it with the run's `advance(ms)`, the keys and the pointer, and the spec's
-  own `resizeTo()` and `frameUntil()`.
+  it with the run's `advance(ms)`, the keys and the pointer, the harness's
+  `resizeTo()`, and `wall_scene.spec.ts`'s `frameUntil()`.
 - **Assert on the painters' pools,** each a public readonly list made once
   (`scene.wall.swellings`, `scene.guide.dots`, `scene.field.countDots`):
-  their frames, places, depths and visibility, through the spec's readers
-  (`swellAt()`, `placeAt()`, `layerPlaceOf()`) and `@fz/phaser/testing`'s.
+  their frames, places, depths and visibility, through the harness's
+  `layerPlaceOf()`, `placesInLayer()` and `showing()`,
+  `effects_painter.spec.ts`'s `swellAt()`, `wall_scene.spec.ts`'s
+  `placeAt()`, and `@fz/phaser/testing`'s.
 - **Read a bake from what it was handed.** The wall and the field are drawn
   on textures of their own, which a headless game draws nothing on.
-  `startBoard()` spies on every bake's commands first, `recordBakes()`
+  `startBoard()` spies on every bake's commands first (restoring mocks in
+  `onTestFinished()`) and returns `baked` on the board, `recordBakes()`
   reads those a bake of a key was handed from the moment it is called, and
-  `framesAt()` reads the frames the wall's bake shows in a cell.
+  `wall_scene.spec.ts`'s `framesAt()` reads the frames the wall's bake shows
+  in a cell.
 
 ## The Shell
 
