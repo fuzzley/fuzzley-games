@@ -9,7 +9,7 @@ import {
 } from "@fz/style/fuzzball";
 import { ThemeService } from "@fz/ui/theme";
 import type { Pilot } from "../../rules/ship/pilots";
-import { podTones } from "../../view/art/ship/pod_art";
+import { podTones } from "../../view/art/ship/pod_shape";
 import { fieldPalette } from "../board/field_palette";
 import { PilotComponent } from "../pilot/pilot.component";
 

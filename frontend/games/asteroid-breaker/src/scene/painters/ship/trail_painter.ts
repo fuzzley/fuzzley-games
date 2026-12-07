@@ -5,7 +5,7 @@ import {
   POD_FRAMES,
   POD_REACH,
   ghostScale,
-} from "../../../view/art/ship/pod_art";
+} from "../../../view/art/ship/pod_shape";
 import {
   trailAlpha,
   trailOutlinesLaid,

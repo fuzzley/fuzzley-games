@@ -8,7 +8,7 @@ import {
   puffAlpha,
   puffColors,
   puffRadius,
-} from "../../../view/art/ship/pod_art";
+} from "../../../view/art/ship/pod_shape";
 import type { BeltPalette } from "../../../view/colors/palette";
 import { exhaustDue } from "../../../view/effects/flourishes/flourish";
 import { EXHAUST_MS } from "../../../view/effects/flourishes/timing";

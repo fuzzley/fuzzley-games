@@ -8,7 +8,7 @@ import { render } from "@testing-library/angular";
 import type { Pilot } from "../../rules/ship/pilots";
 import { inkOf, pilotsIn, poseIn } from "../../testing/pilots";
 import { ROLES } from "../../testing/roles";
-import { podTones } from "../../view/art/ship/pod_art";
+import { podTones } from "../../view/art/ship/pod_shape";
 import { beltPalette } from "../../view/colors/palette";
 import { FIELD_ROLES } from "../board/field_roles";
 import { FaceCamComponent } from "./face_cam.component";

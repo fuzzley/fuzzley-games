@@ -24,7 +24,7 @@ import { ROCK_OUTLINES, type Rock } from "../../../rules/rocks/rocks";
 import { ROCK_RADIUS } from "../../../rules/tuning";
 import type { BeltPalette } from "../../colors/palette";
 import { mixTone } from "../../colors/tones";
-import { flameShare } from "../ship/pod_art";
+import { flameShare } from "../ship/pod_shape";
 import { rockShape, sizesOf } from "../rocks/rock_art";
 import type { RockGlow, RockShape } from "../rocks/rock_shape";
 import { MOST_LINE } from "../shapes";

@@ -37,7 +37,7 @@ import {
   rockHalos,
   roundHalo,
 } from "../../view/art/fx/energy";
-import { ENGINES } from "../../view/art/ship/pod_art";
+import { ENGINES } from "../../view/art/ship/pod_shape";
 import { CHEVRON_HALOS, COMET_HALOS } from "../../view/art/things/comets";
 import { pickupLook, restingLook } from "../../view/art/things/pickups";
 import { MOST_BOULDERS } from "./flourishes/boulder_painter";

@@ -40,7 +40,8 @@ import type { Moving, Place } from "../../../rules/torus";
 import { STRAY_RADIUS } from "../../../rules/tuning";
 import type { BeltPalette } from "../../colors/palette";
 import { mixTone } from "../../colors/tones";
-import { PILOT_SIZE, canopyWithin } from "./pod_art";
+import { canopyWithin } from "./pod_art";
+import { PILOT_SIZE } from "./pod_shape";
 
 /** Names where a pilot is drawn: upright in the pod's canopy, or adrift in a bubble, a stray's or a pilot's bailing out. */
 export type Seat = "pod" | "adrift";

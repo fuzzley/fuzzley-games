@@ -3,7 +3,7 @@ import { contrast, rgbOf } from "@fz/style/testing";
 import { colorNumber } from "@fz/phaser/color";
 import { FIELD_ROLES } from "../../app/board/field_roles";
 import { PALETTES } from "../../testing/roles";
-import { podTones } from "../art/ship/pod_art";
+import { podTones } from "../art/ship/pod_shape";
 import { burrInk } from "../art/things/burrs";
 import { orbColors } from "../art/things/pickups";
 import { beltPalette } from "./palette";

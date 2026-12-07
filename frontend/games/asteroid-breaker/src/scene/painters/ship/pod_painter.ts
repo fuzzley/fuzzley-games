@@ -40,7 +40,7 @@ import {
   gaugeFrame,
   rimFlashAlpha,
   rimFlashScale,
-} from "../../../view/art/ship/pod_art";
+} from "../../../view/art/ship/pod_shape";
 import { blinkShown } from "../../../view/effects/flourishes/flourish";
 import type { FieldEvent } from "../../../view/field/frame";
 import { ROCK_ATLAS } from "../../atlas";

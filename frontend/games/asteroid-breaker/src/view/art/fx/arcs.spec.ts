@@ -19,36 +19,32 @@ import {
 import { PALETTES } from "../../../testing/roles";
 import { beltPalette } from "../../colors/palette";
 import { atlasFrames } from "../art";
-import { rimToward } from "./breaks/impact";
 import {
   ARC_CUT,
+  type Arc,
+  type ArcLine,
+  LEAST_ARC,
+  MOST_BRANCHES,
+  arcSteps,
+  arcWidth,
+  createArc,
+  cutArc,
+  placeArc,
+} from "./arc_lines";
+import {
   ARC_FROM,
   ARC_OVERHANG,
   ARC_RIM,
   ARC_SPARK,
   ARC_SPARK_FRAME,
-  type Arc,
   type ArcEnds,
-  type ArcLine,
-  HULL_ARC_SEEDS,
-  LEAST_ARC,
-  MOST_BRANCHES,
   ZAP_ARC_SEEDS,
   ZAP_STROKES,
   arcShift,
   arcSparkHalo,
   arcSparkScale,
   arcSparkTurn,
-  arcSteps,
-  arcWidth,
-  createArc,
   createZapStrike,
-  cutArc,
-  createHullArcs,
-  hullArcInk,
-  hullArcSeed,
-  hullArcs,
-  placeArc,
   strikeOf,
   zapAlpha,
   zapArc,
@@ -58,9 +54,17 @@ import {
   zapSeed,
   zapStrength,
 } from "./arcs";
+import { rimToward } from "./breaks/impact";
 import { type WrittenHalo, energyOf, haloAlpha } from "./energy";
-import { CANOPY, HULL_RUNS } from "../ship/pod_art";
+import {
+  HULL_ARC_SEEDS,
+  createHullArcs,
+  hullArcInk,
+  hullArcSeed,
+  hullArcs,
+} from "./hull_arcs";
 import { isFine } from "../rocks/rock_art";
+import { CANOPY, HULL_RUNS } from "../ship/pod_shape";
 
 /** A dark palette, to hold a zap's strokes in. */
 const DARK_THEME = (() => {

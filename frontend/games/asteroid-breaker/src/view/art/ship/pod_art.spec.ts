@@ -13,6 +13,7 @@ import {
 import type { BeltPalette } from "../../colors/palette";
 import { DASH_TRAIL } from "../../effects/flourishes/timing";
 import { LEANS, furFrame, pilotFrames } from "./pilot_art";
+import { podFrames, podHullFrame } from "./pod_art";
 import {
   CANOPY,
   FLAME_REACH,
@@ -31,15 +32,13 @@ import {
   flameShare,
   gaugeFrame,
   ghostScale,
-  podFrames,
-  podHullFrame,
   podTones,
   puffAlpha,
   puffColors,
   puffRadius,
   rimFlashAlpha,
   rimFlashScale,
-} from "./pod_art";
+} from "./pod_shape";
 
 /** How far a size may stray from what it should be and still pass, for a rounding. */
 const SLACK = 1e-9;

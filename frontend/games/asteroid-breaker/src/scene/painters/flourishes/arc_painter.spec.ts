@@ -14,15 +14,13 @@ import {
   zoomOf,
 } from "../../../testing/belt_board";
 import { fieldFrom, placeRock, shipOf } from "../../../testing/field_picture";
+import { arcWidth } from "../../../view/art/fx/arc_lines";
 import {
   ARC_FROM,
   ARC_RIM,
   BRANCH_WEIGHT,
-  HULL_ARC_CORE,
-  HULL_STROKES,
   ZAP_STROKES,
   arcSparkHalo,
-  arcWidth,
   zapAlpha,
 } from "../../../view/art/fx/arcs";
 import { rimToward } from "../../../view/art/fx/breaks/impact";
@@ -31,6 +29,7 @@ import {
   energyOf,
   haloAlpha,
 } from "../../../view/art/fx/energy";
+import { HULL_ARC_CORE, HULL_STROKES } from "../../../view/art/fx/hull_arcs";
 import { HALO_DISC } from "../halo_painter";
 
 /** Describes a path a `Graphics` strokes: the places it runs through, on the canvas, and its line. */

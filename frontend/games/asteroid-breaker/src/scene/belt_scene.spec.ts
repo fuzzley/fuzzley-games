@@ -93,7 +93,7 @@ import {
   flameShare,
   gaugeFrame,
   rimFlashAlpha,
-} from "../view/art/ship/pod_art";
+} from "../view/art/ship/pod_shape";
 import {
   isFine,
   rockFrame,

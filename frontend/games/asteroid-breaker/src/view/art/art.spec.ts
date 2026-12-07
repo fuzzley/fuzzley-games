@@ -41,7 +41,7 @@ import {
   POD_FRAMES,
   flameFrame,
   gaugeFrame,
-} from "./ship/pod_art";
+} from "./ship/pod_shape";
 import { isFine, rockFrames } from "./rocks/rock_art";
 import { MOST_BAKED_UNIT, bakedScale } from "./shapes";
 import { COMET_FRAMES } from "./things/comets";

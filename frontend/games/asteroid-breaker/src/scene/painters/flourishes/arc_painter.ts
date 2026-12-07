@@ -8,27 +8,23 @@ import {
 } from "../../../rules/torus";
 import { ZAP_ARCS } from "../../../rules/tuning";
 import {
+  type Arc,
+  type ArcLine,
+  arcWidth,
+  createArc,
+} from "../../../view/art/fx/arc_lines";
+import {
   ARC_SPARK,
   ARC_SPARK_FRAME,
-  type Arc,
   type ArcEnds,
-  type ArcLine,
   BRANCH_WEIGHT,
-  HULL_ARC_CORE,
-  HULL_STROKES,
   ZAP_STROKES,
   type ZapStrike,
   arcShift,
   arcSparkHalo,
   arcSparkScale,
   arcSparkTurn,
-  arcWidth,
-  createArc,
-  createHullArcs,
   createZapStrike,
-  hullArcInk,
-  hullArcSeed,
-  hullArcs,
   strikeOf,
   zapAlpha,
   zapArc,
@@ -41,7 +37,15 @@ import {
   type WrittenHalo,
   energyOf,
 } from "../../../view/art/fx/energy";
-import { POD_REACH } from "../../../view/art/ship/pod_art";
+import {
+  HULL_ARC_CORE,
+  HULL_STROKES,
+  createHullArcs,
+  hullArcInk,
+  hullArcSeed,
+  hullArcs,
+} from "../../../view/art/fx/hull_arcs";
+import { POD_REACH } from "../../../view/art/ship/pod_shape";
 import type { BeltPalette } from "../../../view/colors/palette";
 import { type FieldMetrics, toCanvas } from "../../../view/field/field_metrics";
 import type { FieldEvent, FieldView } from "../../../view/field/frame";
@@ -61,7 +65,8 @@ interface ZapSlot extends Playing {
 }
 
 /**
- * Draws static's arcs, over the flourishes, as the view's `arcs.ts` says:
+ * Draws static's arcs, over the flourishes, as the view's `arcs.ts` and
+ * `hull_arcs.ts` say:
  * each of the zap's, from the hull's edge where the pod is drawn to just
  * inside the rim of each rock it struck, leaping anew every few frames
  * where motion is welcome and fading, a spark where it lands over a soft

@@ -43,7 +43,8 @@ import {
   rockHalos,
   roundHalo,
 } from "./energy";
-import { ENGINES, flameFrame, flameShare, podFrames } from "../ship/pod_art";
+import { podFrames } from "../ship/pod_art";
+import { ENGINES, flameFrame, flameShare } from "../ship/pod_shape";
 import { isFine, rockShape, sizesOf } from "../rocks/rock_art";
 
 /** A dark palette, the specs' roles in its mode. */

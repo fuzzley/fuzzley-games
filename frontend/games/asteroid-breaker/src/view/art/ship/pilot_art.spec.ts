@@ -38,7 +38,8 @@ import {
   sparkCore,
   sparksFrames,
 } from "./pilot_art";
-import { PILOT_SIZE, canopyWithin } from "./pod_art";
+import { canopyWithin } from "./pod_art";
+import { PILOT_SIZE } from "./pod_shape";
 
 /** How many strands of fur the fuzzball's path draws, one for each move in it. */
 const STRANDS = FUZZBALL.fur.d.split("M").length - 1;

@@ -97,7 +97,7 @@ import {
   puffAlpha,
   puffColors,
   puffRadius,
-} from "../view/art/ship/pod_art";
+} from "../view/art/ship/pod_shape";
 import { rockFrame } from "../view/art/rocks/rock_art";
 import { bakedScale } from "../view/art/shapes";
 import { STRUCK_LIGHT } from "../view/colors/rock_light";
