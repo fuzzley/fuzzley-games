@@ -1,9 +1,7 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { type Aim, isAim } from "@fz/brick-wall/rules/aims";
 import { DANGER_ROW } from "@fz/brick-wall/rules/wall";
 import { replayLine } from "@fz/brick-wall/testing/solver";
+import { isListOf, isRecord } from "@fz/core/json";
 import {
   type CertifyApi as PoolApi,
   type CertifyFiles,
@@ -14,9 +12,7 @@ import {
   type Solver,
   loadCertifyApi,
 } from "@fz/dev/certify";
-import { waitingWords } from "@fz/dev/queue";
 import { recordingPrinter } from "@fz/dev/script";
-import { isListOf, isRecord } from "@fz/core/json";
 import { LEVELS } from "../src/rules/levels/levels";
 import { CERTIFY_API } from "../src/testing/certify_api";
 import { levelPlayOf } from "../src/testing/line_play";
@@ -27,19 +23,6 @@ import {
   marksText,
   rallyOf,
 } from "./certify-levels.mjs";
-
-/** Folders made for a spec, removed after it. */
-const made: string[] = [];
-
-afterEach(async () => {
-  await Promise.all(
-    made
-      .splice(0)
-      .map((folder) =>
-        rm(folder, { recursive: true, force: true, maxRetries: 10 }),
-      ),
-  );
-});
 
 /** Where a made-up game keeps what the script reads and writes. */
 const GAME = {
@@ -149,18 +132,17 @@ interface Queued {
   readonly written: string[];
 }
 
-/** Returns a queue whose turn comes at once, after the runs ahead it is handed, and what it heard. */
-function queueOf(
-  files: MemoryFiles,
-  ...ahead: number[]
-): { queue: NonNullable<CertifyIo["queue"]>; queued: Queued } {
+/** Returns a queue whose turn comes at once, and what it heard. */
+function queueOf(files: MemoryFiles): {
+  queue: NonNullable<CertifyIo["queue"]>;
+  queued: Queued;
+} {
   const queued: Queued = { joined: 0, left: 0, written: [] };
   const { written } = queued;
   return {
     queued,
-    queue: (_, onWait) => {
+    queue: () => {
       queued.joined++;
-      for (const runs of ahead) onWait(runs);
       return Promise.resolve(() => {
         queued.left++;
         written.push(...files.held.keys());
@@ -392,28 +374,6 @@ describe("certifyLevels", () => {
     }).toEqual({ line: [0, 1], par: 3, mark: undefined, reaching: undefined });
   });
 
-  it("reads and writes the game's own files where it is handed none, making the folder a set's first file goes in", async () => {
-    const root = await mkdtemp(join(tmpdir(), "rickashay-certify-"));
-    made.push(root);
-    const api = apiOf();
-
-    await certifyLevels(
-      ["--set", "second"],
-      { ...GAME, root },
-      {
-        load: () => Promise.resolve(api),
-        solve: inThread(api),
-        queue: () => Promise.resolve(() => undefined),
-        now: () => 0,
-        ...recordingPrinter(),
-      },
-    );
-
-    expect(
-      JSON.parse(await readFile(join(root, "lines/second.json"), "utf8")),
-    ).toEqual({ arc: { "11": [0], "12": [0] } });
-  });
-
   it("drops the lines and marks of a level its set no longer has", async () => {
     const { files } = await ran([]);
     const fewer: PoolApi = { ...apiOf(), levels: MADE_UP.slice(1) };
@@ -464,35 +424,6 @@ describe("certifyLevels", () => {
         bricks: { "11": [0], "12": [0] },
       },
     });
-  });
-
-  it("says how many runs it waits for in the queue, and how long it waited, before it certifies anything", async () => {
-    const files = memoryFiles();
-
-    const { out } = await ran(["--level", "3", "--depth", "11"], {
-      files,
-      queue: queueOf(files, 2, 1).queue,
-    });
-
-    expect(out.slice(0, 4)).toEqual([
-      waitingWords(2),
-      waitingWords(1),
-      expect.stringMatching(/^Waited /) as unknown,
-      expect.stringMatching(/^ 3 Arc/) as unknown,
-    ]);
-  });
-
-  it("holds its place in the queue till it has written every file", async () => {
-    const files = memoryFiles();
-    const { queue, queued } = queueOf(files);
-
-    await ran(["--set", "second"], { files, queue });
-
-    expect(queued.written).toEqual([
-      "certificates/second.json",
-      "marks/second.json",
-      "lines/second.json",
-    ]);
   });
 
   it("throws, naming a set's file that isn't JSON, before it waits its turn or solves anything", async () => {

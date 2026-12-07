@@ -6,52 +6,28 @@
  *
  *   yarn certify:levels [--set <id>] [--level <id or number>] [--depth <n>]…
  *
- * It certifies through `@fz/dev/certify`'s steps: its command line, its
- * jobs, and its pool, each of whose threads loads `CERTIFY_API`
- * (`src/testing/certify_api.ts`) through Vite and certifies a level on a
- * depth at a time, the library's solver finding the line and the careless
- * player's floor games setting the rally mark, the middle of their best
- * rallies, with the shortest start of them that reaches it. It writes three
- * files a set in `src/rules/levels/`: the lines to `certificates/<set>.json`,
- * each level's par and rally mark on each depth to `marks/<set>.json`,
- * which the game reads its stars by, and the lines that reach the marks to
- * `lines/<set>.json`, their keys sorted and laid out as Prettier lays them
- * out, so a run writes the same bytes as the last unless a line changed. As
- * each level is done, it prints the rounds its lines take and how widely
- * the solver searched. The specs in `src/rules/levels/every_level/` replay
- * every line, and those in `every_check/` hold the rally marks to the
- * careless player's games.
- *
- * With `--set`, `--level` or `--depth`, it certifies only those, keeping
- * every other line and mark as written, and writes only the files of the
- * sets it certifies a level of, each level's par from its set's lines. It
- * takes every core, so it waits its turn in the queue `yarn verify:changed`
- * keeps.
+ * Delegates CLI parsing, queueing, worker-thread solving, and progress output
+ * to `@fz/dev/certify`'s `certifyLevels()`, plugging in Rickashay's per-set
+ * three-file artifacts (`perSetArtifacts()`): `certificates/<set>.json`,
+ * `marks/<set>.json` (par and rally mark), and `lines/<set>.json` (the line
+ * reaching the rally mark), sorted and laid out as Prettier lays out JSON.
  *
  * It exits with 1 where a level has no line on a depth, leaving it none
  * there, nor a mark, and with 2, saying why, for a command line it can't
  * read, before it solves anything.
  */
-import { mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isListOf, isRecord, isWhole } from "@fz/core/json";
 import {
   certificatesText,
-  certify,
-  jobsOf,
-  loadCertifyApi,
-  poolOf,
-  readCommandLine,
-  solveOnThreads,
+  certifyLevels as runCertifyLevels,
+  perSetArtifacts,
+  readCertifyJson,
   sorted,
-  workspaceFiles,
 } from "@fz/dev/certify";
-import { isListOf, isRecord, isWhole } from "@fz/core/json";
-import { waitForTurn, waitedWords, waitingWords } from "@fz/dev/queue";
-import { CONSOLE, isStop, setIdsOf, stopWith } from "@fz/dev/script";
 
-/** @import { CertifyApi, CertifyFiles, CertifyIo, CertifyLevel, Certificates, Certified, SolvedLine } from "@fz/dev/certify" */
-/** @import { Printer } from "@fz/dev/script" */
+/** @import { CertifyApi, CertifyArtifacts, CertifyIo, CertifyLevel, Certificates, Certified, SolvedLine } from "@fz/dev/certify" */
 
 /**
  * Where the game keeps what the script reads and writes, each a path from
@@ -133,9 +109,6 @@ const NOTHING_KEPT = {
   marks: { par: {}, rally: {} },
   lines: {},
 };
-
-/** Lists words as a sentence does, the last after "and". */
-const AND_LIST = new Intl.ListFormat("en-GB", { type: "conjunction" });
 
 /**
  * Returns the rally mark a thread certified a level's line with, or throws
@@ -234,65 +207,6 @@ function pathOf(folder, set) {
 }
 
 /**
- * Returns what a set's file keeps, or null for one that isn't there, or
- * throws, naming the file, for one that isn't JSON or doesn't keep what
- * the script reads of it.
- *
- * @template T
- * @param {CertifyFiles} files
- * @param {string} path
- * @param {(value: unknown) => value is T} isKept
- * @param {string} kept What the file keeps, as an error names it.
- * @returns {Promise<T | null>}
- */
-async function readKeptFile(files, path, isKept, kept) {
-  const text = await files.read(path);
-  if (text === null) return null;
-  /** @type {unknown} */
-  let value;
-  try {
-    value = JSON.parse(text);
-  } catch (error) {
-    throw new Error(`${path} isn't JSON.`, { cause: error });
-  }
-  if (isKept(value)) return value;
-  throw new Error(`${path} isn't a set's ${kept}.`);
-}
-
-/**
- * Returns what every set keeps, by its id, nothing for a file that isn't
- * there, or throws, naming the file, for one that isn't JSON or doesn't
- * keep what the script reads of it, before anything is solved.
- *
- * @param {CertifyApi} api
- * @param {CertifyGame} game
- * @param {CertifyFiles} files
- * @returns {Promise<Map<string, Kept>>}
- */
-async function readKept(api, game, files) {
-  /** @type {Map<string, Kept>} */
-  const kept = new Map();
-  for (const set of setIdsOf(api.levels)) {
-    const [certificates, marks, lines] = await Promise.all([
-      readKeptFile(
-        files,
-        pathOf(game.certificates, set),
-        isCertificates,
-        "certificates",
-      ),
-      readKeptFile(files, pathOf(game.marks, set), isMarks, "marks"),
-      readKeptFile(files, pathOf(game.lines, set), isRallyLines, "rally lines"),
-    ]);
-    kept.set(set, {
-      certificates: certificates ?? NOTHING_KEPT.certificates,
-      marks: marks ?? NOTHING_KEPT.marks,
-      lines: lines ?? NOTHING_KEPT.lines,
-    });
-  }
-  return kept;
-}
-
-/**
  * Returns what a set keeps once its levels are certified: for each of its
  * levels on each depth, the line certified, or the one kept where it wasn't
  * certified there, with its rally mark and the line that reaches it, and
@@ -364,60 +278,51 @@ export function marksText(marks) {
 }
 
 /**
- * Writes the files of each set a level of was certified, keeping the other
- * lines and marks as they were, and returns the files written. It works
- * out every set's files before it writes any, so a line it can't keep
- * leaves every file as it was.
+ * Returns Rickashay's per-set certification artifacts for `@fz/dev/certify`:
+ * each set's certificates, par/rally marks, and rally lines.
  *
- * @param {CertifyApi} api
  * @param {CertifyGame} game
- * @param {readonly Certified[]} certified
- * @param {ReadonlyMap<string, Kept>} kept
- * @param {CertifyFiles} files
- * @returns {Promise<string[]>}
+ * @returns {CertifyArtifacts<ReadonlyMap<string, Kept>>}
  */
-async function writeKept(api, game, certified, kept, files) {
-  /** @type {(readonly [path: string, text: string])[]} */
-  const texts = [];
-  for (const set of setIdsOf(api.levels)) {
-    const levels = api.levels.filter((entry) => entry.set.id === set);
-    if (
-      !certified.some((job) =>
-        levels.some((entry) => entry.number === job.level),
-      )
-    ) {
-      continue;
-    }
-    const now = keptOf(api, levels, certified, kept.get(set) ?? NOTHING_KEPT);
-    texts.push(
-      [pathOf(game.certificates, set), certificatesText(now.certificates)],
-      [pathOf(game.marks, set), marksText(now.marks)],
-      [pathOf(game.lines, set), certificatesText(now.lines)],
-    );
-  }
-  for (const [path, text] of texts) {
-    await files.write(path, text);
-  }
-  return texts.map(([path]) => path);
-}
-
-/**
- * Reads and writes the game's files, by their paths from its folder, making
- * the folder a file is written to where it isn't there, as a set's first
- * certificates' is.
- *
- * @param {string} root
- * @returns {CertifyFiles}
- */
-function gameFiles(root) {
-  const files = workspaceFiles(root);
-  return {
-    read: files.read,
-    write: async (path, text) => {
-      await mkdir(dirname(join(root, path)), { recursive: true });
-      await files.write(path, text);
+function rickashayArtifacts(game) {
+  return perSetArtifacts({
+    empty: NOTHING_KEPT,
+    readSet: async (set, files) => {
+      const [certificates, marks, lines] = await Promise.all([
+        readCertifyJson(
+          files,
+          pathOf(game.certificates, set),
+          isCertificates,
+          "a set's certificates",
+        ),
+        readCertifyJson(
+          files,
+          pathOf(game.marks, set),
+          isMarks,
+          "a set's marks",
+        ),
+        readCertifyJson(
+          files,
+          pathOf(game.lines, set),
+          isRallyLines,
+          "a set's rally lines",
+        ),
+      ]);
+      return {
+        certificates: certificates ?? NOTHING_KEPT.certificates,
+        marks: marks ?? NOTHING_KEPT.marks,
+        lines: lines ?? NOTHING_KEPT.lines,
+      };
     },
-  };
+    formatSet: (api, set, levels, certified, was) => {
+      const now = keptOf(api, levels, certified, was);
+      return [
+        [pathOf(game.certificates, set), certificatesText(now.certificates)],
+        [pathOf(game.marks, set), marksText(now.marks)],
+        [pathOf(game.lines, set), certificatesText(now.lines)],
+      ];
+    },
+  });
 }
 
 /**
@@ -425,62 +330,16 @@ function gameFiles(root) {
  * and returns the code to exit with: 0, 1 if a level has no line on a
  * depth, or 2 for a command line it can't read, certifying nothing.
  *
- * It reads the sets' files before it waits its turn in the queue, so one
- * it can't read fails it at once, and leaves the queue once it has written
- * them.
- *
  * @param {readonly string[]} args
  * @param {CertifyGame} [game]
- * @param {CertifyIo} [io]
+ * @param {Omit<CertifyIo, "artifacts">} [io]
  * @returns {Promise<number>}
  */
-export async function certifyLevels(
-  args,
-  game = CERTIFY_GAME,
-  {
-    load = () => loadCertifyApi(game),
-    solve = (jobs, done) => solveOnThreads(jobs, done, poolOf(game)),
-    files = gameFiles(game.root),
-    queue = waitForTurn,
-    now = Date.now,
-    print = CONSOLE.print,
-    printError = CONSOLE.printError,
-  } = {},
-) {
-  /** @type {Printer} */
-  const printer = { print, printError };
-  const request = readCommandLine(args);
-  if (isStop(request)) return stopWith(request, printer);
-  const api = await load();
-  const jobs = jobsOf(api, request);
-  if (isStop(jobs)) return stopWith(jobs, printer);
-  const kept = await readKept(api, game, files);
-  const joined = now();
-  /** @type {number[]} */
-  const heard = [];
-  const leave = await queue(game.root, (ahead) => {
-    heard.push(ahead);
-    print(waitingWords(ahead));
+export function certifyLevels(args, game = CERTIFY_GAME, io = {}) {
+  return runCertifyLevels(args, game, {
+    ...io,
+    artifacts: rickashayArtifacts(game),
   });
-  /** @type {Certified[]} */
-  let certified;
-  /** @type {string[]} */
-  let written;
-  try {
-    if (heard.length > 0) print(waitedWords(now() - joined));
-    certified = await certify(api, jobs, solve, print);
-    written = await writeKept(api, game, certified, kept, files);
-  } finally {
-    leave();
-  }
-  const found = certified.filter((job) => job.solved !== null).length;
-  print("");
-  print(`Wrote ${AND_LIST.format(written)}.`);
-  if (found === certified.length) return 0;
-  print(
-    `The solver found ${String(found)} of ${String(certified.length)} lines: redraw the levels it found "no line" for.`,
-  );
-  return 1;
 }
 
 if (import.meta.main) {
