@@ -25,11 +25,10 @@
 
   // --- Tints ---
   // Either side of @fz/style's accent wash, for the rules page's highlights,
-  // and the danger and warning tints the debug panel and the victory glow use.
+  // and the danger tint the debug panel uses.
   --accent-wash-faint: color-mix(in srgb, var(--fz-accent) 5%, transparent);
   --accent-wash-strong: color-mix(in srgb, var(--fz-accent) 25%, transparent);
   --danger-border: color-mix(in srgb, var(--fz-danger) 30%, transparent);
-  --warning-glow: color-mix(in srgb, var(--fz-warning) 15%, transparent);
 }
 
 :root {

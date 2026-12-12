@@ -1,53 +1,31 @@
-<fz-dialog
+<!--
+  Property-bind `title` so Angular does not reflect a native `title` tooltip
+  attribute onto `<fz-result-dialog>`.
+-->
+<fz-result-dialog
   [open]="metrics.isGameWon()"
-  dialogRole="alertdialog"
-  label="You won"
+  icon="trophy"
+  [title]="'You won!'"
+  [figures]="figures()"
   [dismissible]="false"
+  (enter)="playAgain()"
 >
-  <div class="victory-card">
-    <div class="trophy-container">
-      <div class="trophy-glow"></div>
-      <fz-icon class="trophy-icon" name="trophy" />
-    </div>
-    <!-- The headline, then the figures as the measure: no line between. -->
-    <h2>You won!</h2>
-
-    <!--
-      A description list, so each figure is announced with what it measures;
-      the stylesheet lifts each value above its term.
-    -->
-    <dl class="victory-stats">
-      <div class="v-stat">
-        <dt class="v-lbl">Score</dt>
-        <dd class="v-val">{{ metrics.score() }}</dd>
-      </div>
-      <div class="v-stat">
-        <dt class="v-lbl">Time</dt>
-        <dd class="v-val">{{ metrics.timerText() }}</dd>
-      </div>
-      <div class="v-stat">
-        <dt class="v-lbl">Moves</dt>
-        <dd class="v-val">{{ metrics.moves() }}</dd>
-      </div>
-    </dl>
-
-    <div class="victory-actions">
-      <button
-        type="button"
-        class="fz-button fz-button-warning fz-button-large fz-button-block"
-        (click)="playAgain()"
-      >
-        New game
-      </button>
-      <!-- Opens over the card, which stays until a new game is dealt. -->
-      <button
-        type="button"
-        class="fz-button fz-button-secondary fz-button-large fz-button-block"
-        aria-haspopup="dialog"
-        (click)="browser.open()"
-      >
-        Choose another game
-      </button>
-    </div>
-  </div>
-</fz-dialog>
+  <button
+    fzResultActions
+    type="button"
+    class="fz-button fz-button-warning fz-button-large fz-button-block"
+    (click)="playAgain()"
+  >
+    New game
+  </button>
+  <!-- Opens over the card, which stays until a new game is dealt. -->
+  <button
+    fzResultActions
+    type="button"
+    class="fz-button fz-button-secondary fz-button-large fz-button-block"
+    aria-haspopup="dialog"
+    (click)="browser.open()"
+  >
+    Choose another game
+  </button>
+</fz-result-dialog>

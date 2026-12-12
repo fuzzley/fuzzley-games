@@ -5,19 +5,6 @@
 // used by a single component may sit in its stylesheet; one that several use
 // is declared here, once.
 
-// Cards that arrive: the victory dialog.
-@keyframes pop-in {
-  0% {
-    transform: scale(0.8);
-    opacity: 0;
-  }
-
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
 // Panels that resolve into place: the help modal and its tab panels.
 @keyframes fade-in {
   from {
@@ -91,18 +78,6 @@
     box-shadow:
       var(--fz-shadow-badge),
       0 0 30px var(--fz-accent-glow);
-  }
-}
-
-// The victory trophy.
-@keyframes bounce {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-8px);
   }
 }
 

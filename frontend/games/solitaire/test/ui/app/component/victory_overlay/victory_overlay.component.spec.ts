@@ -1,16 +1,20 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from "vitest";
 import { TestBed, type ComponentFixture } from "@angular/core/testing";
+import { figures } from "@fz/ui/testing";
+import { within } from "@testing-library/dom";
+import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { VictoryOverlayComponent } from "@/ui/app/component/victory_overlay/victory_overlay.component";
 import { GameBrowserService } from "@/ui/app/service/game_browser.service";
 import { configureUiTestBed, type UiHarness } from "@test/support/ui/testbed";
-import { clickElement, queryText } from "@test/support/dom";
+import { rootElement } from "@test/support/dom";
 import { flushMicrotasks } from "@test/support/async";
-import { clickBackdrop, isDialogOpen, pressEscape } from "@test/support/dialog";
+import { isDialogOpen } from "@test/support/dialog";
 
 describe("VictoryOverlayComponent", () => {
   let fixture: ComponentFixture<VictoryOverlayComponent>;
   let harness: UiHarness;
+  let user: UserEvent;
 
   beforeEach(async () => {
     harness = await configureUiTestBed(VictoryOverlayComponent, {
@@ -20,81 +24,77 @@ describe("VictoryOverlayComponent", () => {
 
     fixture = TestBed.createComponent(VictoryOverlayComponent);
     fixture.detectChanges();
+    user = userEvent.setup();
   });
 
   /** Wins the game the way the engine reports it, and renders the result. */
-  function win(): void {
+  async function win(): Promise<void> {
     harness.model.emit("game-won");
     fixture.detectChanges();
+    await fixture.whenStable();
+  }
+
+  /** Returns the element of the card with a role and a name. */
+  function byRole(role: string, name: string): HTMLElement {
+    return within(rootElement(fixture)).getByRole(role, { name });
   }
 
   it("stays closed while the game is still being played", () => {
     expect(isDialogOpen(fixture)).toBe(false);
   });
 
-  it("opens once the game is won", () => {
-    win();
+  it("opens once the game is won, saying the player won", async () => {
+    await win();
 
-    expect(isDialogOpen(fixture)).toBe(true);
+    expect(byRole("alertdialog", "You won!")).toBeTruthy();
   });
 
-  it("says the player won", () => {
-    win();
+  it("shows the headline as no tooltip", async () => {
+    await win();
 
-    expect(queryText(fixture, "h2")).toBe("You won!");
+    expect(within(rootElement(fixture)).queryByTitle("You won!")).toBeNull();
   });
 
-  it("reports the final score, time and moves", () => {
-    win();
+  it("reports the final score, time and moves", async () => {
+    await win();
 
-    const stat = (position: number) =>
-      queryText(
-        fixture,
-        `.victory-stats .v-stat:nth-child(${position}) .v-val`,
-      );
-    expect([stat(1), stat(2), stat(3)]).toEqual(["500", "0:00", "45"]);
+    expect(figures(rootElement(fixture))).toEqual([
+      ["Score", "500"],
+      ["Time", "0:00"],
+      ["Moves", "45"],
+    ]);
   });
 
-  it("names each figure, so the numbers are not read out bare", () => {
-    win();
+  // So a Space still held from play can't press a button.
+  it("opens with focus on the headline", async () => {
+    await win();
 
-    expect(
-      queryText(fixture, ".victory-stats .v-stat:nth-child(1) .v-lbl"),
-    ).toBe("Score");
+    expect(document.activeElement).toBe(byRole("heading", "You won!"));
   });
 
-  it("deals a new game at New game", async () => {
-    win();
+  it("deals a new game on Enter from the headline", async () => {
+    await win();
 
-    clickElement(fixture, ".fz-button-warning");
+    await user.keyboard("{Enter}");
     await flushMicrotasks();
 
     expect(harness.model.startNewGame).toHaveBeenCalledOnce();
   });
 
-  it("offers another game in the game browser", () => {
-    win();
+  it("deals a new game at New game", async () => {
+    await win();
 
-    clickElement(fixture, ".fz-button-secondary");
+    await user.click(byRole("button", "New game"));
+    await flushMicrotasks();
+
+    expect(harness.model.startNewGame).toHaveBeenCalledOnce();
+  });
+
+  it("offers another game in the game browser", async () => {
+    await win();
+
+    await user.click(byRole("button", "Choose another game"));
 
     expect(TestBed.inject(GameBrowserService).isOpen()).toBe(true);
-  });
-
-  it("refuses to close on Escape, since a finished board has nothing behind it", () => {
-    win();
-
-    pressEscape();
-    fixture.detectChanges();
-
-    expect(isDialogOpen(fixture)).toBe(true);
-  });
-
-  it("refuses to close when the backdrop is clicked", () => {
-    win();
-
-    clickBackdrop(fixture);
-    fixture.detectChanges();
-
-    expect(isDialogOpen(fixture)).toBe(true);
   });
 });
