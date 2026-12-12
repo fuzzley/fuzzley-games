@@ -245,8 +245,8 @@ so one the change no longer replays is dropped.
   structural invariants (refused-swap total duration, hand keyframe order,
   and blink, quickening and chord bounds). A new number joins `PINNED_FEEL`
   and takes a name in `SLIDER_NAMES` (`src/view/debug/slider_names.ts`) for
-  the debug menu's slider; a new slice also joins `FEEL_SLICES` in
-  `src/view/debug/tuning_menu.spec.ts`.
+  the debug menu's slider; a new slice also joins `FEEL_FILES` in
+  `src/view/debug/tuning_menu.ts`.
 - **An event's spec plays its parts on a wave of a move played by hand:**
   `firstWaveOf()` (`src/testing/played_parts.ts`) plays the fixture's first
   wave, the event's function writes its parts, `timelineOfParts()` makes

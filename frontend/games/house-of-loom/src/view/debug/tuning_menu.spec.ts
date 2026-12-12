@@ -1,20 +1,17 @@
 import { keysOf } from "@fz/core/records";
-import DRESSING_FEEL_TS from "../moment/feel/dressing.ts?raw";
-import EFFECTS_FEEL_TS from "../moment/feel/effects.ts?raw";
-import FUR_FEEL_TS from "../moment/feel/fur.ts?raw";
-import ROOM_FEEL_TS from "../moment/feel/room.ts?raw";
-import VISITS_FEEL_TS from "../moment/feel/visits.ts?raw";
 import { FEEL, type FeelTuning } from "../moment/feel";
 import { TUNING_SLIDERS, formatTuning, tuningLines } from "./tuning_menu";
 
-/** Every domain slice source of `FEEL`, where pasted tuning lines live. */
-const FEEL_SLICES_TS = [
-  DRESSING_FEEL_TS,
-  FUR_FEEL_TS,
-  VISITS_FEEL_TS,
-  ROOM_FEEL_TS,
-  EFFECTS_FEEL_TS,
-].join("\n");
+/** The files of `FEEL`'s folder as they are written, by their paths in the workspace, where copied lines are pasted back. */
+const FEEL_FILES_TS: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<string>("../moment/feel/*.ts", {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    }),
+  ).map(([path, source]) => [path.replace("../", "src/view/"), source]),
+);
 
 /** Returns the slider of a number of the feel. */
 function sliderOf(id: keyof FeelTuning): (typeof TUNING_SLIDERS)[number] {
@@ -23,6 +20,23 @@ function sliderOf(id: keyof FeelTuning): (typeof TUNING_SLIDERS)[number] {
     throw new Error(`No slider tunes ${id}.`);
   }
   return slider;
+}
+
+/**
+ * Returns whether what Copy the numbers writes for a number moved alone, to
+ * the far end of its slider, is a comment naming a file and a record, then
+ * the number's line, which a line of that record in that file is there to be
+ * pasted over.
+ */
+function pastesBack(id: keyof FeelTuning): boolean {
+  const [comment = "", line = ""] = tuningLines({
+    ...FEEL,
+    [id]: sliderOf(id).most,
+  }).split("\n");
+  const [, path = "", record = ""] = /^\/\/ (\S+), (\w+)$/u.exec(comment) ?? [];
+  const recordOn =
+    FEEL_FILES_TS[path]?.split(`export const ${record}:`)[1] ?? "";
+  return line.startsWith(`  ${id}: `) && recordOn.includes(`\n  ${id}: `);
 }
 
 /** Every slider, by the number it tunes, for a case each. */
@@ -121,17 +135,27 @@ describe("formatTuning", () => {
 });
 
 describe("tuningLines", () => {
-  it("says no number has moved, under the slice folder's comment, at the design's feel", () => {
+  it("says no number has moved, naming the feel's folder, at the design's feel", () => {
     expect(tuningLines(FEEL)).toBe(
-      "// src/view/moment/feel/*.ts, FEEL slices: no number moved off the design's",
+      "// src/view/moment/feel/: no number moved off the design's",
     );
   });
 
-  it("writes each number moved off the design's as `FEEL`'s slices write it, in `FEEL`'s order, under the slice folder's comment", () => {
-    expect(tuningLines({ ...FEEL, hopHeight: 24, pressMs: 100.0000001 })).toBe(
+  it("writes each number moved off the design's as its file writes it, under a comment naming the file and its record, file by file in `FEEL`'s order", () => {
+    expect(
+      tuningLines({
+        ...FEEL,
+        hopHeight: 24,
+        pressDip: 0.05,
+        pressMs: 100.0000001,
+      }),
+    ).toBe(
       [
-        "// src/view/moment/feel/*.ts, FEEL slices",
+        "// src/view/moment/feel/dressing.ts, DRESSING_FEEL",
         "  pressMs: 100,",
+        "  pressDip: 0.05,",
+        "",
+        "// src/view/moment/feel/visits.ts, VISITS_FEEL",
         "  hopHeight: 24,",
       ].join("\n"),
     );
@@ -143,9 +167,7 @@ describe("tuningLines", () => {
     );
   });
 
-  it("finds a line in a `FEEL` slice for each number to paste over", () => {
-    expect(
-      keysOf(FEEL).filter((id) => !FEEL_SLICES_TS.includes(`\n  ${id}: `)),
-    ).toEqual([]);
+  it("names over each number moved the file and record holding its line to paste over", () => {
+    expect(keysOf(FEEL).filter((id) => !pastesBack(id))).toEqual([]);
   });
 });

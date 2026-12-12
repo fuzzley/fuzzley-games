@@ -1,13 +1,20 @@
 // The debug menu's sliders over the feel, one for each of its numbers, and
 // the words it shows them in: each number named in words and shown in its
-// unit, and the lines of `FEEL` that the numbers moved off the design's
-// would replace, which Copy the numbers copies, so what is settled on at
-// the feel gate is pasted straight back in. Only the debug menu's chunk
-// loads it.
+// unit, and the lines of `FEEL`'s files that the numbers moved off the
+// design's would replace, which Copy the numbers copies, under a comment
+// naming each file, so what is settled on at the feel gate is pasted
+// straight back in, file by file. Only the debug menu's chunk loads it.
 
 import { keysOf } from "@fz/core/records";
 import type { TuningSlider } from "@fz/core/tuning";
 import { FEEL, type FeelTuning } from "../timeline/config/feel";
+import { AFTER_AND_AUDIO_FEEL } from "../timeline/config/feel/after_and_audio";
+import { DESIGN_MOTION_FEEL } from "../timeline/config/feel/design_motion";
+import { ELEMENTS_FEEL } from "../timeline/config/feel/elements";
+import { IDLE_AND_CHORDS_FEEL } from "../timeline/config/feel/idle_and_chords";
+import { LIMITS_AND_PACE_FEEL } from "../timeline/config/feel/limits_and_pace";
+import { SPECIALS_FEEL } from "../timeline/config/feel/specials";
+import { WAVE_DETAILS_FEEL } from "../timeline/config/feel/wave_details";
 import { SLIDER_NAMES } from "./slider_names";
 
 /**
@@ -84,27 +91,72 @@ const UNITS = [
   ["Squares", "squares"],
 ] as const;
 
-/** The comment that opens the lines Copy the numbers writes, naming the folder of feel slices. */
-const LINES_FROM = "// src/view/timeline/config/feel/";
+/** The folder of `FEEL`'s files, which each file's path starts with and the line saying no number has moved names. */
+const FEEL_FOLDER = "src/view/timeline/config/feel/";
+
+/** Describes a file `FEEL` is spread from, as Copy the numbers names it over the lines it writes for it: where it lies, the record its numbers are written in, and its numbers, in its order. */
+interface FeelFile {
+  readonly path: string;
+  readonly record: string;
+  readonly ids: readonly (keyof FeelTuning)[];
+}
+
+/** The files `FEEL` is spread from, in its order. */
+const FEEL_FILES: readonly FeelFile[] = [
+  {
+    path: `${FEEL_FOLDER}design_motion.ts`,
+    record: "DESIGN_MOTION_FEEL",
+    ids: keysOf(DESIGN_MOTION_FEEL),
+  },
+  {
+    path: `${FEEL_FOLDER}limits_and_pace.ts`,
+    record: "LIMITS_AND_PACE_FEEL",
+    ids: keysOf(LIMITS_AND_PACE_FEEL),
+  },
+  {
+    path: `${FEEL_FOLDER}wave_details.ts`,
+    record: "WAVE_DETAILS_FEEL",
+    ids: keysOf(WAVE_DETAILS_FEEL),
+  },
+  {
+    path: `${FEEL_FOLDER}specials.ts`,
+    record: "SPECIALS_FEEL",
+    ids: keysOf(SPECIALS_FEEL),
+  },
+  {
+    path: `${FEEL_FOLDER}elements.ts`,
+    record: "ELEMENTS_FEEL",
+    ids: keysOf(ELEMENTS_FEEL),
+  },
+  {
+    path: `${FEEL_FOLDER}after_and_audio.ts`,
+    record: "AFTER_AND_AUDIO_FEEL",
+    ids: keysOf(AFTER_AND_AUDIO_FEEL),
+  },
+  {
+    path: `${FEEL_FOLDER}idle_and_chords.ts`,
+    record: "IDLE_AND_CHORDS_FEEL",
+    ids: keysOf(IDLE_AND_CHORDS_FEEL),
+  },
+];
 
 /**
- * The debug menu's sliders, one for each number of the feel, in `FEEL`'s
- * order, each named in words (`SLIDER_NAMES`). Each runs from one step,
- * never 0, since some numbers divide, to three times the design's number,
- * or all of a share.
+ * The debug menu's sliders, one for each number of the feel, file by file
+ * in `FEEL`'s order, as Copy the numbers writes them, each named in words
+ * (`SLIDER_NAMES`). Each runs from one step, never 0, since some numbers
+ * divide, to three times the design's number, or all of a share.
  */
-export const TUNING_SLIDERS: readonly TuningSlider<keyof FeelTuning>[] = keysOf(
-  FEEL,
-).map((id) => {
-  const step = stepOf(id);
-  return {
-    id,
-    name: SLIDER_NAMES[id],
-    least: step,
-    most: mostOf(id, step),
-    step,
-  };
-});
+export const TUNING_SLIDERS: readonly TuningSlider<keyof FeelTuning>[] =
+  FEEL_FILES.flatMap(({ ids }) => ids).map((id) => {
+    const step = stepOf(id);
+    return {
+      id,
+      name: SLIDER_NAMES[id],
+      least: step,
+      most: mostOf(id, step),
+      step,
+    };
+  });
 
 /** Returns a number of the feel in its unit, as the debug menu writes it beside its slider: "120 ms", "2.5 px", "0.4 squares", "1.14". */
 export function formatTuning(id: keyof FeelTuning, value: number): string {
@@ -114,21 +166,29 @@ export function formatTuning(id: keyof FeelTuning, value: number): string {
 }
 
 /**
- * Returns the lines of the feel slices a tuning would replace, under a
- * comment naming the folder: each number its slider writes otherwise than
- * the design's, by its id and as its slice writes it, in `FEEL`'s order,
- * or a line saying none has moved.
+ * Returns the lines of `FEEL`'s files a tuning would replace, a block for
+ * each file holding a number its slider writes otherwise than the
+ * design's: a comment naming the file and its record, then each such
+ * number by its id and as the file writes it, in the file's order. Where
+ * no number has moved, it returns a line saying so.
  */
 export function tuningLines(tuned: FeelTuning): string {
-  const moved = keysOf(FEEL).filter(
-    (id) => writtenOf(id, tuned[id]) !== writtenOf(id, FEEL[id]),
-  );
-  return moved.length === 0
-    ? `${LINES_FROM}: no number moved off the design's`
-    : [
-        LINES_FROM,
-        ...moved.map((id) => `  ${id}: ${writtenOf(id, tuned[id])},`),
-      ].join("\n");
+  const blocks = FEEL_FILES.flatMap(({ path, record, ids }) => {
+    const moved = ids.filter(
+      (id) => writtenOf(id, tuned[id]) !== writtenOf(id, FEEL[id]),
+    );
+    return moved.length === 0
+      ? []
+      : [
+          [
+            `// ${path}, ${record}`,
+            ...moved.map((id) => `  ${id}: ${writtenOf(id, tuned[id])},`),
+          ].join("\n"),
+        ];
+  });
+  return blocks.length === 0
+    ? `// ${FEEL_FOLDER}: no number moved off the design's`
+    : blocks.join("\n\n");
 }
 
 /** Returns the top of a number's slider: three times the design's number, but all of a share at the most. */

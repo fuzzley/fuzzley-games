@@ -1,24 +1,17 @@
 import { keysOf } from "@fz/core/records";
-import AFTER_AND_AUDIO_TS from "../timeline/config/feel/after_and_audio.ts?raw";
-import DESIGN_MOTION_TS from "../timeline/config/feel/design_motion.ts?raw";
-import ELEMENTS_TS from "../timeline/config/feel/elements.ts?raw";
-import IDLE_AND_CHORDS_TS from "../timeline/config/feel/idle_and_chords.ts?raw";
-import LIMITS_AND_PACE_TS from "../timeline/config/feel/limits_and_pace.ts?raw";
-import SPECIALS_TS from "../timeline/config/feel/specials.ts?raw";
-import WAVE_DETAILS_TS from "../timeline/config/feel/wave_details.ts?raw";
 import { FEEL, type FeelTuning } from "../timeline/config/feel";
 import { TUNING_SLIDERS, formatTuning, tuningLines } from "./tuning_menu";
 
-/** All feel slice sources, kept separate so each key can be verified to live in exactly one slice. */
-const FEEL_SLICES: readonly string[] = [
-  DESIGN_MOTION_TS,
-  LIMITS_AND_PACE_TS,
-  WAVE_DETAILS_TS,
-  SPECIALS_TS,
-  ELEMENTS_TS,
-  AFTER_AND_AUDIO_TS,
-  IDLE_AND_CHORDS_TS,
-];
+/** The files of `FEEL`'s folder as they are written, by their paths in the workspace, where copied lines are pasted back. */
+const FEEL_FILES_TS: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<string>("../timeline/config/feel/*.ts", {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    }),
+  ).map(([path, source]) => [path.replace("../", "src/view/"), source]),
+);
 
 /** Returns the slider of a number of the feel. */
 function sliderOf(id: keyof FeelTuning): (typeof TUNING_SLIDERS)[number] {
@@ -27,6 +20,23 @@ function sliderOf(id: keyof FeelTuning): (typeof TUNING_SLIDERS)[number] {
     throw new Error(`No slider tunes ${id}.`);
   }
   return slider;
+}
+
+/**
+ * Returns whether what Copy the numbers writes for a number moved alone, to
+ * the far end of its slider, is a comment naming a file and a record, then
+ * the number's line, which a line of that record in that file is there to be
+ * pasted over.
+ */
+function pastesBack(id: keyof FeelTuning): boolean {
+  const [comment = "", line = ""] = tuningLines({
+    ...FEEL,
+    [id]: sliderOf(id).most,
+  }).split("\n");
+  const [, path = "", record = ""] = /^\/\/ (\S+), (\w+)$/u.exec(comment) ?? [];
+  const recordOn =
+    FEEL_FILES_TS[path]?.split(`export const ${record}:`)[1] ?? "";
+  return line.startsWith(`  ${id}: `) && recordOn.includes(`\n  ${id}: `);
 }
 
 describe("TUNING_SLIDERS", () => {
@@ -123,18 +133,28 @@ describe("formatTuning", () => {
 });
 
 describe("tuningLines", () => {
-  it("says no number has moved, under the folder's comment, at the design's feel", () => {
+  it("says no number has moved, naming the feel's folder, at the design's feel", () => {
     expect(tuningLines(FEEL)).toBe(
       "// src/view/timeline/config/feel/: no number moved off the design's",
     );
   });
 
-  it("writes each number moved off the design's as its slice writes it, in its order, under the folder's comment", () => {
-    expect(tuningLines({ ...FEEL, hopScale: 1.5, pickUpMs: 130.0000001 })).toBe(
+  it("writes each number moved off the design's as its file writes it, under a comment naming the file and its record, file by file in `FEEL`'s order", () => {
+    expect(
+      tuningLines({
+        ...FEEL,
+        flightAfterMs: 60,
+        hopScale: 1.5,
+        pickUpMs: 130.0000001,
+      }),
+    ).toBe(
       [
-        "// src/view/timeline/config/feel/",
+        "// src/view/timeline/config/feel/design_motion.ts, DESIGN_MOTION_FEEL",
         "  pickUpMs: 130,",
         "  hopScale: 1.5,",
+        "",
+        "// src/view/timeline/config/feel/elements.ts, ELEMENTS_FEEL",
+        "  flightAfterMs: 60,",
       ].join("\n"),
     );
   });
@@ -145,13 +165,7 @@ describe("tuningLines", () => {
     );
   });
 
-  it("finds a line in exactly one feel slice for each number to paste over", () => {
-    expect(
-      keysOf(FEEL).filter(
-        (id) =>
-          FEEL_SLICES.filter((source) => source.includes(`\n  ${id}: `))
-            .length !== 1,
-      ),
-    ).toEqual([]);
+  it("names over each number moved the file and record holding its line to paste over", () => {
+    expect(keysOf(FEEL).filter((id) => !pastesBack(id))).toEqual([]);
   });
 });
