@@ -3,7 +3,7 @@
 # Both base images are pinned by version and digest, so a rebuild of the same
 # commit gets the same image; Dependabot proposes the updates. The Node major
 # version here matches .node-version, which verify.yml checks.
-FROM node:26.14.0-alpine3.24@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS build
+FROM node:26.15.0-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392 AS build
 
 ARG COMMIT_SHA
 ARG GITHUB_SHA
