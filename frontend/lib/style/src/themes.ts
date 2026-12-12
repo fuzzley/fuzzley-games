@@ -29,6 +29,15 @@ export const DEFAULT_THEMES: Readonly<Record<ColorMode, ThemeId>> = {
 };
 
 /**
+ * The hues every palette sets as roles, for a part of a page that takes one
+ * as its own, each with a tint, `--fz-<hue>-tint`, to set text on.
+ */
+export const HUES = ["violet", "green", "blue", "coral"] as const;
+
+/** A hue, such as "violet". */
+export type Hue = (typeof HUES)[number];
+
+/**
  * The roles every palette sets, each as the custom property --fz-<role>, for
  * code that reads one, such as the color of the browser's own toolbar.
  */
@@ -54,6 +63,7 @@ export const PALETTE_ROLES = [
   "on-warning",
   "felt",
   "on-felt",
+  ...HUES,
   "scrim",
 ] as const;
 

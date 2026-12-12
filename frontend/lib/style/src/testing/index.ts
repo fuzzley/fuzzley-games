@@ -350,8 +350,9 @@ export function deltaE(one: Rgb, other: Rgb): number {
 /**
  * Returns the color a custom property's value paints, as Sass writes the
  * palettes and their tints: a hex color, `black`, a translucent `rgba()`, a
- * role (`var(--fz-text)`) or a tint of one
- * (`color-mix(in srgb, var(--fz-text) 5%, transparent)`).
+ * role (`var(--fz-text)`), a tint of one
+ * (`color-mix(in srgb, var(--fz-text) 5%, transparent)`) or a mix of two
+ * (`color-mix(in srgb, var(--fz-violet) 14%, var(--fz-panel-raised))`).
  *
  * A translucent value needs `under`, what shows through it; it throws without.
  */
@@ -363,12 +364,14 @@ export function paint(value: string, roles: Roles, under?: Rgb): Rgb {
     if (declared === undefined) throw new Error(`No --fz-${role} to paint`);
     return paint(declared, roles, under);
   }
-  const tint = /^color-mix\(in srgb, (.+) ([\d.]+)%, transparent\)$/.exec(css);
-  if (tint) {
-    const [, color = "", percent = ""] = tint;
+  const mix = /^color-mix\(in srgb, (.+?) ([\d.]+)%, (.+)\)$/.exec(css);
+  if (mix) {
+    const [, color = "", percent = "", other = ""] = mix;
     return over(
       paint(color, roles, under),
-      showingThrough(css, under),
+      other === "transparent"
+        ? showingThrough(css, under)
+        : paint(other, roles, under),
       Number(percent) / 100,
     );
   }

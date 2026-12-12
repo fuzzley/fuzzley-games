@@ -199,6 +199,7 @@ describe("deltaE", () => {
 describe("paint", () => {
   const roles = new Map([
     ["text", "#ffffff"],
+    ["ink", "#000000"],
     ["glass", "rgba(0, 0, 255, 0.5)"],
   ]);
 
@@ -218,6 +219,12 @@ describe("paint", () => {
     const tint = "color-mix(in srgb, var(--fz-text) 25%, transparent)";
 
     expect(paint(tint, roles, BLACK)).toEqual([63.75, 63.75, 63.75]);
+  });
+
+  it("paints a mix of two roles", () => {
+    const mix = "color-mix(in srgb, var(--fz-text) 25%, var(--fz-ink))";
+
+    expect(paint(mix, roles)).toEqual([63.75, 63.75, 63.75]);
   });
 
   it("paints a value written over several lines", () => {

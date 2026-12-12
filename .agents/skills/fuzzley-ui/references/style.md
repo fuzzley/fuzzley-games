@@ -14,6 +14,7 @@ they carry no prefix. Each mixin's doc comment, in
 - **A color:** A palette role, `var(--fz-<role>)`, one of `PALETTE_ROLES` in `frontend/lib/style/src/themes.ts`, or a tint of the text: `--fz-wash-1` to `-4` for a fill, `--fz-edge-1` to `-4` for a border; `--fz-accent-wash` and `--fz-danger-wash` for a chosen or a danger fill, and `--fz-focus-ring-color`
 - **A label on a filled color:** Its pair: `--fz-on-accent`, `--fz-on-warning`, `--fz-on-danger`, and `--fz-on-felt` for what is drawn on a game's table
 - **A bar, drawer, modal, card or well over a game:** A surface: `--fz-bar-glass`, `--fz-panel-glass`, `--fz-float`, `--fz-well`. Each is glass in a dark palette and solid in a light one
+- **A part of a page in a hue of its own, such as a row of games:** A hue, `--fz-violet`, `--fz-green`, `--fz-blue` or `--fz-coral` (`HUES` in `frontend/lib/style/src/themes.ts`), for a drawing in it, and its tint, `--fz-<hue>-tint`, for a surface: the raised panel with a share of the hue mixed in, less in a dark palette, on which the text, the muted text and the accent stay readable
 - **Space, type, radius, shadow, motion:** The scales: `--fz-space-*`, `--fz-font-*`, `--fz-leading-*`, `--fz-radius-*`, `--fz-shadow-*`, `--fz-ease-*`, `--fz-duration-*`, `--fz-tap-target`
 - **A button:** `class="fz-button"`, with a tone (`fz-button-secondary`, `-warning`, `-danger`) or a shape (`fz-button-circle`, `-block`, `-large`) beside it. It dims itself while `disabled` or `aria-disabled="true"`
 - **A small label:** `class="fz-badge"`, or `fz-badge fz-badge-accent`

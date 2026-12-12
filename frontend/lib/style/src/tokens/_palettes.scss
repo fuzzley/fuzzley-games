@@ -11,7 +11,9 @@
 @use "sass:map";
 
 /// The palettes, by their id in themes.ts. `mode` sets color-scheme; every
-/// other key is a role, which becomes the custom property --fz-<role>.
+/// other key is a role, which becomes the custom property --fz-<role>. The
+/// hues, from violet to coral, are quoted, so Sass doesn't read them as
+/// named colors.
 $palettes: (
   classic: (
     mode: light,
@@ -36,6 +38,10 @@ $palettes: (
     on-warning: #fff,
     felt: #2f7d4f,
     on-felt: #fff,
+    "violet": #6d3fc8,
+    "green": #2f7d4f,
+    "blue": #2f6fd0,
+    "coral": #d9552f,
     scrim: rgb(27 31 36 / 50%),
   ),
   pastel: (
@@ -61,6 +67,10 @@ $palettes: (
     on-warning: #fff,
     felt: #348275,
     on-felt: #fff,
+    "violet": #6d3fc8,
+    "green": #348275,
+    "blue": #3a6fd8,
+    "coral": #e8603f,
     scrim: rgb(43 34 64 / 50%),
   ),
   casino: (
@@ -86,6 +96,10 @@ $palettes: (
     on-warning: #241204,
     felt: #1e6b43,
     on-felt: #fff,
+    "violet": #a487f0,
+    "green": #4fbf8a,
+    "blue": #5b9bf5,
+    "coral": #f0774f,
     scrim: rgb(0 0 0 / 60%),
   ),
   midnight: (
@@ -111,6 +125,10 @@ $palettes: (
     on-warning: #241a02,
     felt: #17605a,
     on-felt: #fff,
+    "violet": #b095ff,
+    "green": #58c9a3,
+    "blue": #6aa8ff,
+    "coral": #ff8a66,
     scrim: rgb(4 10 20 / 65%),
   ),
 ) !default;

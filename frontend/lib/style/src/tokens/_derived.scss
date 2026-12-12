@@ -35,10 +35,32 @@ $-surfaces: (
   ),
 );
 
-/// Declares one mode's surfaces.
+/// The hues every palette sets, each also mixed into the raised panel as
+/// --fz-<hue>-tint, a surface for a part of a page that takes the hue as its
+/// own, which keeps the page's text, muted text and accent readable.
+$-hues: "violet", "green", "blue", "coral";
+
+/// How much of its hue a tint keeps, by the palette's mode: less in a dark
+/// palette, where the muted text loses contrast sooner.
+$-tint-share: (
+  light: 14%,
+  dark: 10%,
+);
+
+/// Declares one mode's surfaces and tints.
 @mixin -surfaces-of($mode) {
   @each $name, $value in map.get($-surfaces, $mode) {
     --fz-#{$name}: #{$value};
+  }
+
+  $share: map.get($-tint-share, $mode);
+
+  @each $hue in $-hues {
+    --fz-#{$hue}-tint: color-mix(
+      in srgb,
+      var(--fz-#{$hue}) #{$share},
+      var(--fz-panel-raised)
+    );
   }
 }
 
@@ -74,8 +96,8 @@ $-surfaces: (
     --fz-focus-ring-color: var(--fz-accent);
   }
 
-  // A page with no palette yet takes the default's surfaces: first, so a
-  // palette's own win where the root carries one.
+  // A page with no palette yet takes the default's surfaces and tints:
+  // first, so a palette's own win where the root carries one.
   :root {
     @include -surfaces-of(map.get(palettes.$palettes, palettes.$default, mode));
   }

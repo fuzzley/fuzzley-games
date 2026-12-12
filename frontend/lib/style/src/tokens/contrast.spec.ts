@@ -9,7 +9,7 @@ import {
   paint,
   paletteRoles,
 } from "../testing/index.ts";
-import { THEMES } from "../themes.ts";
+import { HUES, THEMES } from "../themes.ts";
 
 // Each pair is a color and what it sits on, with the least contrast WCAG asks
 // between them: 4.5:1 for text, and for a fill's label, and 3:1 for the focus
@@ -36,6 +36,17 @@ const PAIRS = [
   ["accent", "panel", 3],
   ["accent", "panel-raised", 3],
 ] as const;
+
+// What a part of a page that takes a hue as its own sets on the hue's tint:
+// its text and muted text, and the accent's links and buttons.
+const TINTED = HUES.flatMap(
+  (hue) =>
+    [
+      ["text", `${hue}-tint`, 4.5],
+      ["muted", `${hue}-tint`, 4.5],
+      ["accent", `${hue}-tint`, 3],
+    ] as const,
+);
 
 // Each filled button's label and fill, which `.fz-button:hover` mixes with the
 // text.
@@ -89,11 +100,14 @@ describe("contrast", () => {
       return paint(`var(--fz-${name})`, roles);
     }
 
-    it.each(PAIRS)("keeps %s on %s at %d:1 or more", (color, on, least) => {
-      const ratio = contrast(role(color), role(on));
+    it.each([...PAIRS, ...TINTED])(
+      "keeps %s on %s at %d:1 or more",
+      (color, on, least) => {
+        const ratio = contrast(role(color), role(on));
 
-      expect(ratio).toBeGreaterThanOrEqual(least);
-    });
+        expect(ratio).toBeGreaterThanOrEqual(least);
+      },
+    );
 
     it.each(HOVERED)(
       "keeps %s on %s, hovered, at 4.5:1 or more",
