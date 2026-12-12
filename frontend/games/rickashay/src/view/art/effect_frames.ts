@@ -1,7 +1,7 @@
-// The frames Rickashay's flourishes are drawn with, as the design's
-// "Flourishes" gives them: a broken brick's shards, the ring a fuzzball
-// leaves as its fur lifts, the streak its dash home leaves, a spark off a
-// plated face or a shut lock, a portal's swirl, and a floor bounce's puff.
+// The frames Rickashay's flourishes are drawn with: a broken brick's
+// shards, the ring a fuzzball leaves as its fur lifts, the streak its dash
+// home leaves, a spark off a plated face or a shut lock, a portal's swirl,
+// and a floor bounce's puff.
 
 import { shardFrame } from "@fz/brick-wall/view/art";
 import {

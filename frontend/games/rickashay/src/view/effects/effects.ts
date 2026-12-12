@@ -1,10 +1,9 @@
-// What each moment of a round calls for, as the design's "Flourishes" and
-// "Sound" give them: the flourishes the scene plays where motion is
-// welcome, each where it plays, and the sounds it plays with motion or
-// without, a strike's note and a floor bounce's chord climbing with the
-// rally. A flight's are worked out whole as it is released, from the wall
-// it starts on and the level's rally mark, so playing it back makes
-// nothing.
+// What each moment of a round calls for: the flourishes the scene plays
+// where motion is welcome, each where it plays, and the sounds it plays
+// with motion or without, a strike's note and a floor bounce's chord
+// climbing with the rally. A flight's are worked out whole as it is
+// released, from the wall it starts on and the level's rally mark, so
+// playing it back makes nothing.
 
 import { fieldRowOf } from "@fz/brick-wall/rules/grid";
 import { FrameSounds } from "@fz/core/frame_sounds";

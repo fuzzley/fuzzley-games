@@ -1,6 +1,6 @@
 // What cast() meets as it flies the fuzzball's middle through the field:
-// each face of the design's "The flight", a radius out from what it belongs
-// to, in field units, x across from the left wall and y up from the floor.
+// each face a radius out from what it belongs to, in field units, x across
+// from the left wall and y up from the floor.
 // Every flat is a mirror and every 45° face a swap of the fuzzball's two
 // speeds, so a flight keeps the eight directions its aim gave it.
 //

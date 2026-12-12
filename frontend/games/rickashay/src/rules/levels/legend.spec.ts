@@ -94,7 +94,7 @@ describe("the legend", () => {
     ["v", { kind: "plated", hits: 2, plates: FLOORWARD }],
     ["V", { kind: "plated", hits: 3, plates: FLOORWARD }],
     ["U", { kind: "plated", hits: 2, plates: FLOORWARD | LEFT | RIGHT }],
-  ])("plates %s as the design's table of bricks has it", (character, brick) => {
+  ])("plates the faces %s stands for", (character, brick) => {
     expect(LEGEND[character]).toEqual(brick);
   });
 

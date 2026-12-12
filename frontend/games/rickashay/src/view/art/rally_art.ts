@@ -1,9 +1,9 @@
-// The rally, the strikes of the flight under way, as the design's "Look"
-// has it: a small number fixed under the danger line, where no brick
-// stands while the fuzzball flies, and under the fuzzball, which passes
-// over it. It takes a look for each of `RALLY_MARKS` its flight reaches, as
-// the fuzzball's fur lifts: thin and faint, then bold, then filled in the
-// warning color and bordered, then red-hot over a fire. The scene writes no
+// The rally, the strikes of the flight under way, drawn as a small number
+// fixed under the danger line, where no brick stands while the fuzzball
+// flies, and under the fuzzball, which passes over it. It takes a look for
+// each of `RALLY_MARKS` its flight reaches, as the fuzzball's fur lifts:
+// thin and faint, then bold, then filled in the warning color and
+// bordered, then red-hot over a fire. The scene writes no
 // text, so the number is drawn in digits of its own, each a frame of
 // strokes round at their ends in each look, and its fire in tongues of
 // `@fz/phaser/fuzzball`'s flame, baked once a palette and a scale at the

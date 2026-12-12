@@ -1,8 +1,8 @@
 // Rickashay's legend, the characters a level's picture is written in, each
-// with the brick it stands for, as the design's "The bricks" gives them:
-// `x`, `y` and `z` are locks, where Brick Fuzz Pop's `x` is a zapper. What a
-// character says beyond a kind, its hits and a plated brick's plates, a ramp's
-// corner and a lock's bolts, it says through the brick's plates and tint.
+// with the brick it stands for: `x`, `y` and `z` are locks, where Brick Fuzz
+// Pop's `x` is a zapper. What a character says beyond a kind, its hits and a
+// plated brick's plates, a ramp's corner and a lock's bolts, it says through
+// the brick's plates and tint.
 
 import {
   CEILINGWARD,

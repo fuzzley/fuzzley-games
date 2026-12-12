@@ -1,8 +1,8 @@
-// How fast a flight plays back, as the design's "The feel, in numbers" sets
-// it: a speed from the release, quicker from each of its strikes at
-// `RALLY_MARKS`, three times that from its last strike as it dashes home,
-// and four times all of it fast-forwarded. A flight's moments are where its
-// speed changes, so its pace is `@fz/brick-wall`'s marks by distance.
+// How fast a flight plays back: a speed from the release, quicker from
+// each of its strikes at `RALLY_MARKS`, three times that from its last
+// strike as it dashes home, and four times all of it fast-forwarded. A
+// flight's moments are where its speed changes, so its pace is
+// `@fz/brick-wall`'s marks by distance.
 
 import type { Pace, PaceMark } from "@fz/brick-wall/view/playback";
 import type { Flight } from "../../rules/flight/events";

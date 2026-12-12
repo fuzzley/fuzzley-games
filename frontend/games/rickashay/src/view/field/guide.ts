@@ -1,10 +1,10 @@
-// What the guide shows of a shot before it is let fly, as the design's
-// "Look" has it: the rules' own flight for the aim, which the rules stop a
-// little past the last turn the guide follows it to, read as a wall game's
-// guide, which `@fz/brick-wall/scene/guide`'s painter draws. Dots run along
-// it, a ring stands at each turn, and each brick it strikes on the way is
-// marked; the dots past that turn fade. Where it stops is the rules' alone:
-// the view draws what the cast holds.
+// What the guide shows of a shot before it is let fly: the rules' own
+// flight for the aim, which the rules stop a little past the last turn the
+// guide follows it to, read as a wall game's guide, which
+// `@fz/brick-wall/scene/guide`'s painter draws. Dots run along it, a ring
+// stands at each turn, and each brick it strikes on the way is marked; the
+// dots past that turn fade. Where it stops is the rules' alone: the view
+// draws what the cast holds.
 
 import { COLUMNS, MOST_DEPTH, RADIUS } from "@fz/brick-wall/rules/field";
 import { positionAt } from "@fz/brick-wall/rules/track";

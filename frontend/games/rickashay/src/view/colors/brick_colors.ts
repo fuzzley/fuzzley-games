@@ -1,7 +1,6 @@
 // The color each kind of brick is drawn in, which its shards take, apart
 // from the art that draws it, so the shell can show a brick's color without
-// loading the art: its row's ink, steel, an ink of its own, or its pair's,
-// as the design's "Look" draws each kind.
+// loading the art: its row's ink, steel, an ink of its own, or its pair's.
 
 import { TINT, type TintName, inkAt } from "@fz/brick-wall/view/inks";
 import type { Brick, KindId } from "../../rules/catalog/kinds";

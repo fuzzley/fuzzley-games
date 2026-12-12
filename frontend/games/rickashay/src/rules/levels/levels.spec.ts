@@ -153,7 +153,7 @@ describe("the sets", () => {
     ]);
   });
 
-  it("number Warm-up's levels 1 to 9, Angles' 10 to 18, Tricks' 19 to 27 and Long rallies' 28 to 36, as the design's table of the drafts does", () => {
+  it("number Warm-up's levels 1 to 9, Angles' 10 to 18, Tricks' 19 to 27 and Long rallies' 28 to 36", () => {
     expect(LEVELS.map(({ number, data }) => [number, data.name])).toEqual([
       [1, "First bounce"],
       [2, "Side door"],

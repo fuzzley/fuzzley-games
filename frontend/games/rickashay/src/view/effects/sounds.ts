@@ -1,7 +1,6 @@
 // The names of the game's sounds, the one list the sound script builds the
-// sprite from, the view's effects pick from and the scene plays by name, as
-// the design's "Sound" lists them, and the ladder of notes a flight's rally
-// climbs.
+// sprite from, the view's effects pick from and the scene plays by name,
+// and the ladder of notes a flight's rally climbs.
 
 import { ladderCentsOf } from "@fz/core/note_ladder";
 

@@ -595,8 +595,8 @@ function legsOf(name: FixtureName): Leg[] {
 }
 
 describe("cast, along the flights made by hand", () => {
-  // Each flight was flown to the faces the design names, as the sketch
-  // flies them: a cast from each turn meets the next where the flight did.
+  // Each flight was worked out by hand, told the face each path meets
+  // next: a cast from each turn meets the next where the flight did.
   it.each([
     "plain",
     "cleared",

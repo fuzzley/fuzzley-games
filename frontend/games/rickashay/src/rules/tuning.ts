@@ -1,11 +1,11 @@
-// The numbers the rules read, from the design's "The feel, in numbers", in
-// one file, so tuning one touches nothing else: lengths in field units, a
-// unit a brick's side. The field's own and the aims, which both wall games
-// share, are @fz/brick-wall/rules/field's and @fz/brick-wall/rules/aims', and
-// the view keeps its own speeds and durations. The numbers the debug menu
-// may retune are FlightRules' alone, which a rule is handed, and this module
-// writes them only into FLIGHT_RULES, for the code that hands the rules
-// theirs to import, and never a rule.
+// The numbers the rules read, in one file, so tuning one touches nothing
+// else: lengths in field units, a unit a brick's side. The field's own and
+// the aims, which both wall games share, are @fz/brick-wall/rules/field's
+// and @fz/brick-wall/rules/aims', and the view keeps its own speeds and
+// durations. The numbers the debug menu may retune are FlightRules' alone,
+// which a rule is handed, and this module writes them only into
+// FLIGHT_RULES, for the code that hands the rules theirs to import, and
+// never a rule.
 
 import type { MultiplierTier } from "@fz/core/math";
 

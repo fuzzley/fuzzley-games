@@ -80,7 +80,8 @@ Then:
 - **The fixtures are worked out by hand.** `FLIGHT_FIXTURES`
   (`src/testing/flight_fixtures.ts`) are rounds made by hand: each a start,
   a shot, the rules it is flown by and the round it plays, worked out by
-  `Flier` (`src/testing/flight_flier.ts`) as the design's "The flight" says.
+  `Flier` (`src/testing/flight_flier.ts`), told the face each path meets
+  next, where `cast()` finds it.
   `src/rules/flight/flight.spec.ts` and `src/rules/round/round.spec.ts`
   hold `fly()` and `playRound()` to them, flown by the game's own trait
   rules, `TRAIT_RULES` (`src/rules/bricks/trait_rules.ts`), and the view,

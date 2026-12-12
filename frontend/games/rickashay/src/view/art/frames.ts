@@ -1,6 +1,6 @@
 // The names of the atlas's frames, the art's and the scene's one list of
-// them, as the design's "Look" draws each kind and the fuzzball: the art
-// bakes a frame under each name, and the scene draws a frame by its name.
+// them: the art bakes a frame under each name, and the scene draws a frame
+// by its name.
 
 import {
   CRACKS,

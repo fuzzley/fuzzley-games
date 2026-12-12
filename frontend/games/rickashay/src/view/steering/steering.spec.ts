@@ -101,7 +101,7 @@ function anyReleased(steering: Steering, frames: number): boolean {
 }
 
 // Every wall game's `Aiming` is specced in full in @fz/brick-wall; these
-// hold the steering to the design's "Controls" for a shot that is an aim
+// hold the steering to what each input does for a shot that is an aim
 // alone, and to handing each input on.
 
 describe("Steering, at its start", () => {

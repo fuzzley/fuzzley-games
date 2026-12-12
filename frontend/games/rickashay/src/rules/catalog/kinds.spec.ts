@@ -17,7 +17,7 @@ const LASTING = KIND_IDS.filter((id) => kindOf(id).hits === "never");
 const LEVELS = Array.from({ length: 36 }, (_, index) => index + 1);
 
 describe("the kinds of brick", () => {
-  it("are the eleven of the design's \"The bricks\", in How to play's order", () => {
+  it("are eleven, in How to play's order", () => {
     expect(KIND_IDS).toEqual([
       "brick",
       "tough",
@@ -37,8 +37,8 @@ describe("the kinds of brick", () => {
     expect(keysOf(KINDS)).toEqual(KIND_IDS);
   });
 
-  // The design's table of bricks, each kind's hits, the letters "In a
-  // picture" gives it, whether a level needs it and its first level.
+  // Each kind's catalog entry: its hits, the letters a level's picture
+  // writes it in, whether a level needs it and its first level.
   it.each<[KindId, Omit<Kind, "traits">]>([
     [
       "brick",
@@ -161,7 +161,7 @@ describe("the kinds of brick", () => {
         firstLevel: 29,
       },
     ],
-  ])("catalog %s as the design's table of bricks has it", (id, entry) => {
+  ])("catalog %s with its hits, letters, need and first level", (id, entry) => {
     expect(kindOf(id)).toMatchObject(entry);
   });
 

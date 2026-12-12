@@ -1,5 +1,4 @@
-// What the announcer says of the game, and what G and R read, as the
-// design's "Accessibility" has it.
+// What the announcer says of the game, and what G and R read.
 
 import { AIMS_PER_DEGREE, FIRST_AIM_DEGREES } from "@fz/brick-wall/rules/aims";
 import type { Aim } from "@fz/brick-wall/rules/aims";

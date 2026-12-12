@@ -2,7 +2,7 @@ import { centsOf } from "@fz/dev/synth";
 import { RALLY_CENTS, SOUNDS, rallyCentsOf } from "./sounds";
 
 describe("SOUNDS", () => {
-  it('lists the twenty-five sounds of the design\'s "Sound"', () => {
+  it("lists the game's twenty-five sounds", () => {
     expect(SOUNDS).toHaveLength(25);
   });
 
