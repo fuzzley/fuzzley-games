@@ -18,10 +18,10 @@ game's, in [frontend/games/AGENTS.md](../AGENTS.md), the frontend's, in
   rounded or sampled, read `docs/card-sharpness.md`, and look at the change
   at a phone's size and pixel ratio.
 - **A spec arranges the position it needs rather than playing to it,** with
-  `emptyBoard()` and `relocate()` (`test/support/game_scenarios.ts`).
+  `emptyBoard()` and `relocate()` (`src/testing/game_scenarios.ts`).
 - **A spec of a component that reads the game, the catalog or the
   presentation builds its TestBed with `configureUiTestBed()`**
-  (`test/support/ui/testbed.ts`), which stands mocks in for those services.
+  (`src/testing/ui/testbed.ts`), which stands mocks in for those services.
   A spec of one of the services themselves builds its own. Either goes
   under `// @vitest-environment jsdom`, since specs here run in Node unless
   one asks. That line also puts a spec in the `dom` project, the only one

@@ -16,7 +16,7 @@ import { configDefaults, defineConfig } from "vitest/config";
 const ROOT = import.meta.dirname;
 
 /** Every spec, as globs from the workspace's folder. */
-const SPECS = ["test/**/*.spec.ts", "tools/**/*.spec.ts"];
+const SPECS = ["src/**/*.spec.ts", "tools/**/*.spec.ts"];
 
 /**
  * The specs that ask for a page with `// @vitest-environment jsdom`, which
@@ -24,7 +24,7 @@ const SPECS = ["test/**/*.spec.ts", "tools/**/*.spec.ts"];
  * spec runs in `pure`, in Node, with neither.
  *
  * Read from the specs themselves, the line Vitest reads, since those that ask
- * for a page are spread through `test/` rather than kept in folders of their
+ * for a page are spread through `src/` rather than kept in folders of their
  * own. They are read as Vitest starts, so a spec added, or given the line or
  * rid of it, while `yarn test:watch` runs moves to its project once Vitest
  * starts again.
@@ -54,6 +54,9 @@ export default defineConfig({
   test: {
     ...rootSettings(),
     coverage: coverage({
+      // The specs' setup and helpers stand beside the code, and are measured
+      // by none of its floors.
+      exclude: ["src/*-setup.ts", "src/**/testing/**"],
       thresholds: {
         // A floor a little under the suite's real figures; raise it as they
         // rise.
@@ -73,7 +76,7 @@ export default defineConfig({
         test: {
           ...angularSpecs(),
           name: "dom",
-          setupFiles: ["test/random-setup.ts", "test/test-setup.ts"],
+          setupFiles: ["src/random-setup.ts", "src/test-setup.ts"],
           include: PAGE_SPECS,
         },
       },
@@ -82,7 +85,7 @@ export default defineConfig({
         test: {
           ...nodeSpecs(SPECS),
           name: "pure",
-          setupFiles: ["test/random-setup.ts"],
+          setupFiles: ["src/random-setup.ts"],
           exclude: [...configDefaults.exclude, ...PAGE_SPECS],
         },
       },
@@ -90,10 +93,6 @@ export default defineConfig({
   },
   resolve: {
     alias: [
-      {
-        find: /^@test\//,
-        replacement: path.resolve(ROOT, "./test") + "/",
-      },
       {
         find: /^@\//,
         replacement: path.resolve(ROOT, "./src") + "/",

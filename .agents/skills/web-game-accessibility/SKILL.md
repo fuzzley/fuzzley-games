@@ -143,6 +143,6 @@ is.
   `frontend/games/AGENTS.md` says. Text on glass over a game's table depends
   on the table too, as the Solitaire Collection's header labels are held
   over every felt by
-  `frontend/games/solitaire/test/ui/app/styles/contrast.spec.ts`.
+  `frontend/games/solitaire/src/ui/app/styles/contrast.spec.ts`.
 - **A contrast check measures with `@fz/style/testing`'s `paint()` and
   `contrast()`,** never with math of its own.

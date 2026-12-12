@@ -178,7 +178,7 @@ zones, as `src/games/klondike/klondike_layout.ts` shows.
   nothing fans down leaves it out. Add no room for the shell's chrome, which
   the board reads from the canvas's insets at run time.
 - **Every rule option of an entry deals onto this one grid,** which
-  `test/ui/app/provider/catalog.spec.ts` checks for every game.
+  `src/ui/app/catalog/catalog.spec.ts` checks for every game.
 
 ### Arranged grids (optional)
 
@@ -224,10 +224,10 @@ the right. Most games have them.
   `pilesName` and, exactly when the grids name a side pile, `sideName`: what
   the drawer calls the row's piles and the side pile, in the rules page's
   words ("stock and foundations", "stock").
-- **Add a `test/games/<game>/<game>_layout.spec.ts` that calls
-  `itLaysOutArrangedGrids()`** (`test/support/arranged_grids.ts`), with the
+- **Add a `src/games/<game>/<game>_layout.spec.ts` that calls
+  `itLaysOutArrangedGrids()`** (`src/testing/arranged_grids.ts`), with the
   game's own checks beside it, as
-  `test/games/klondike/klondike_layout.spec.ts` does.
+  `src/games/klondike/klondike_layout.spec.ts` does.
 
 ## 7. `<game>_gestures.ts` — only if a press means something
 
@@ -266,13 +266,13 @@ the right. Most games have them.
    `./docs/screenshots/<id>/preview.webp`. Specs fail while one of the
    game's images is missing.
 4. **`src/ui/app/catalog/game_profile_data.ts`:** add the profile the game
-   browser lists it by. `test/ui/app/provider/game_profile.spec.ts` checks
+   browser lists it by. `src/ui/app/catalog/game_profile.spec.ts` checks
    its `decks` and `allCardsVisible` against a deal.
 
 A game missing from the last three doesn't compile. Two more places follow:
 
 - **`index.html` names the game and its named variants** in its `<noscript>`
-  list, in the browser's order. `test/ui/index_html.spec.ts` fails until it
+  list, in the browser's order. `src/ui/index_html.spec.ts` fails until it
   does. The routes and the game browser need no edit.
 - **The site lists the game only once its own catalog does:**
   `frontend/site/src/app/provider/games.ts`. The site's build checks that
@@ -281,10 +281,10 @@ A game missing from the last three doesn't compile. Two more places follow:
 
 ## 9. Test it
 
-`test/games/<game>/<game>_game.spec.ts` covers the deal, each rule that is
+`src/games/<game>/<game>_game.spec.ts` covers the deal, each rule that is
 this game's own, the win, and undo of anything that moves more than one card
 at a time, on a fixed `random` and, where it sharpens the spec, a short
-`cardIds` deck. The fixtures are in `test/support/`.
+`cardIds` deck. The fixtures are in `src/testing/`.
 
 ## Where new code is allowed to live
 

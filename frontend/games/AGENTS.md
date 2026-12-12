@@ -40,9 +40,7 @@ These rules hold for every game under `frontend/games/`. The frontend's, in
   game, which that folder's specs alone use.** A helper that may be shared
   goes in a shared testing space instead: the game's `src/testing/` when
   another of its folders may use it, or a library's `testing` entry, which
-  the `fuzzley-ui` skill lists, when another game or a library may. In the
-  Solitaire Collection, whose specs are all under `test/`, every helper
-  stays there too.
+  the `fuzzley-ui` skill lists, when another game or a library may.
 - **Before writing or changing a scene, read the `phaser-core` skill.** It
   has what a scene lets go of as it ends, since the host's one game
   outlives every scene, and how one hears the keys.

@@ -1,9 +1,10 @@
 {
-  // The app, which Vite builds through Analog's plugin: everything under src/,
-  // all of which main.ts reaches.
+  // The app, which Vite builds through Analog's plugin: everything under src/
+  // but the specs and their setup and helpers, all of which main.ts reaches.
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "types": ["vite/client"]
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts", "src/*-setup.ts", "src/**/testing/**"]
 }

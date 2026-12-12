@@ -141,4 +141,4 @@ fixtures.
   painters each specced on its own
   (`frontend/games/fuzz-flux/src/scene/painters/`); and the
   Solitaire Collection's, its atlases served and loaded
-  (`frontend/games/solitaire/test/engine/render/phaser/scene/board_scene.spec.ts`).
+  (`frontend/games/solitaire/src/engine/render/phaser/scene/board_scene.spec.ts`).

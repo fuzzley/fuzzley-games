@@ -9,5 +9,5 @@
     // the flag would demand an assertion on every line for no protection.
     "noUncheckedIndexedAccess": false
   },
-  "include": ["src/**/*", "test/**/*"]
+  "include": ["src/**/*"]
 }

@@ -20,7 +20,7 @@ are relative to the repository's root.
   `src/test-setup.ts`, which starts the TestBed, loads jest-dom's matchers
   and stands in for what jsdom lacks. The site builds its projects from the
   same file's pieces, in `frontend/site/vitest.config.ts`, and the Solitaire
-  Collection keeps a config of its own, with its specs under `test/`.
+  Collection keeps a config of its own.
 - **A run started in one workspace off CI takes about a quarter of the
   cores, a jsdom worker starts afresh once its heap passes 512 MB, and a
   test that passes over 40% of its time limit is named once the run ends,

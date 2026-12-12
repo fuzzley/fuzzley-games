@@ -80,11 +80,11 @@ with nothing else around them.
    `null` where the app sets `theme-color` itself, as
    `frontend/games/solitaire/src/ui/app/main.ts` does. Have the specs' setup
    call `installDialogPolyfill` from `@fz/ui/testing` and give each test
-   `provideMemoryStorage()`, as `frontend/games/solitaire/test/test-setup.ts`
+   `provideMemoryStorage()`, as `frontend/games/solitaire/src/test-setup.ts`
    does.
 6. **Check text on the table.** Text on glass over the app's own table
    depends on the table too: hold it to 4.5:1 over every table color, as
-   `frontend/games/solitaire/test/ui/app/styles/contrast.spec.ts` does. A
+   `frontend/games/solitaire/src/ui/app/styles/contrast.spec.ts` does. A
    game that draws on the palette's own roles checks what it draws in every
    palette instead, as
    `frontend/games/minesweeper/src/app/board/contrast.spec.ts` does. Each

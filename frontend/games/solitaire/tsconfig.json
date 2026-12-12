@@ -4,8 +4,7 @@
   "extends": "@fz/dev/tsconfig/angular.json",
   "compilerOptions": {
     "paths": {
-      "@/*": ["./src/*"],
-      "@test/*": ["./test/*"]
+      "@/*": ["./src/*"]
     },
     "lib": ["es2022", "dom", "dom.iterable"]
   },

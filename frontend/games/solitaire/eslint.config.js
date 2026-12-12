@@ -32,12 +32,17 @@ const UI_PHASER_FENCE = [
   },
 ];
 
+/**
+ * The specs and their helpers, which ship in no chunk, so the shell's fences
+ * leave them free to deal a real game or build its board.
+ */
+const SPECS = ["src/**/*.spec.ts", "src/**/testing/**/*.ts"];
+
 export default defineConfig(
   typescript({
     root: import.meta.dirname,
     files: [
       "src/**/*.ts",
-      "test/**/*.ts",
       "tools/**/*.ts",
       "vite.config.ts",
       "vitest.config.ts",
@@ -51,7 +56,30 @@ export default defineConfig(
     files: ["src/ui/app/settings/settings_drawer.component.html"],
     rules: { "fz-template/no-inline-svg": "off" },
   },
-  tests({ files: ["test/**/*.ts", "tools/**/*.spec.ts"] }),
+  {
+    // The preset fences off a relative path into a testing folder; the `@/`
+    // alias reaches one too, so the code may take neither.
+    files: ["src/**/*.ts"],
+    ignores: [...SPECS, "src/*-setup.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@fz/*/testing", "@fz/*/testing/*"],
+              message: "A library's testing helpers are for tests only.",
+            },
+            {
+              regex: "^(?:\\.{1,2}|@)/(?:.*/)?testing(?:/|$)",
+              message: "A testing folder's helpers are for tests only.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  tests({ files: [...SPECS, "src/*-setup.ts", "tools/**/*.spec.ts"] }),
   scripts({
     files: ["tools/**/*.mjs", "eslint.config.js", "stylelint.config.js"],
   }),
@@ -254,7 +282,7 @@ export default defineConfig(
     // The catalog folder is the only part of the shell that names a game, so
     // adding one touches that folder and nothing else in the shell.
     files: ["src/ui/**/*.ts"],
-    ignores: ["src/ui/app/catalog/**/*.ts"],
+    ignores: ["src/ui/app/catalog/**/*.ts", ...SPECS],
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",
@@ -275,7 +303,7 @@ export default defineConfig(
     // Only board_catalog.ts joins a dealt game to the Phaser board; the other
     // catalog modules stay free of Phaser so the shell's first download is too.
     files: ["src/ui/app/catalog/**/*.ts"],
-    ignores: ["src/ui/app/catalog/board_catalog.ts"],
+    ignores: ["src/ui/app/catalog/board_catalog.ts", ...SPECS],
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",
@@ -287,8 +315,8 @@ export default defineConfig(
   },
   {
     // The engine's own tests are held to the engine's boundary, and play on
-    // `test/support/fake_table` rather than a real game.
-    files: ["test/engine/**/*.ts"],
+    // `src/testing/fake_table` rather than a real game.
+    files: ["src/engine/**/*.spec.ts"],
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",
@@ -297,7 +325,7 @@ export default defineConfig(
             {
               group: ["@/games/*"],
               message:
-                "An engine spec must not name a game. Drive the engine with @test/support/fake_table instead, and if it cannot express what you need, extend the fixture.",
+                "An engine spec must not name a game. Drive the engine with src/testing/fake_table instead, and if it cannot express what you need, extend the fixture.",
             },
           ],
         },
