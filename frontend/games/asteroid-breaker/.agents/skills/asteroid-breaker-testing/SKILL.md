@@ -69,6 +69,10 @@ Run these from `frontend/games/asteroid-breaker/`.
   `src/testing/crossings.ts`:** `entryOf()` says where one waits, and
   `entriesOf()` holds a run of them, over many seeds, to every edge, their
   margin and their tilt.
+- **The rocks' specs in `src/rules/rocks/` lay rocks on `rockField()`**
+  (`src/rules/rocks/testing/rock_field.ts`), a field of free slots with no
+  ship unless given one. `lay()` puts a rock on it, and `stepFor()` steps the
+  field as it steps its rocks, blasts first.
 - **What a change in a run brings to the records is `runRecords()`**
   (`src/testing/records.ts`), nothing but what the spec names.
 - **A table held to rising or falling takes its differences from
@@ -211,6 +215,11 @@ Run these from `frontend/games/asteroid-breaker/`.
   layers. A layer draws its children by their depths (`keepJoinOrder()`,
   in `src/scene/layer_order.ts`), so a spec of the order of things that
   hide reads their depths.
+- **The flourishes' and the painters' specs share
+  `src/scene/testing/flourish_helpers.ts`.** `logBreak()`,
+  `logBoulderBreak()` and `logShipLost()` log what a flourish plays for, and
+  `playingIn()`, `flashOf()`, `halosIn()`, `pointsShown()` and `overTime()`
+  read what it shows.
 - **`src/scene/flourish_player.spec.ts` steps no frame.** It plays each
   flourish through a `FlourishPlayer` of its own, on the running scene's
   painters, then has the painter draw from a `PaintContext` it writes, at a
@@ -241,6 +250,12 @@ Run these from `frontend/games/asteroid-breaker/`.
   `endIn()`, `knockOneLoose()`, `bringStraysHome()`, `gatherSparks()` and
   `takeUpCharged()`, each with its doc comment. `FRAME_MS`, `playUntil()`
   and `playFor()` are `@fz/core/testing`'s.
+- **The specs in `src/app/play/` start from
+  `src/app/play/testing/game_harness.ts`.** `gameAt()`, `startedAt()`,
+  `clearedAt()`, `endedAt()` and `gameOver()` give the game at a point,
+  `anotherGame()` and `takenUp()` a page loaded again, `said()` reads what
+  the live region last said, `flush()` lets the game's promises settle, and
+  `tune()` and `resetTuning()` set the feel as the debug menu does.
 - **How a spec goes on from the Cleared card decides what follows.**
   `pressOn()` goes on as a flight key does, `command("go")` and then a
   frame holding it. That starts the next wave or, into a sector's first,

@@ -12,5 +12,3 @@ Angular app with no Phaser. Every game's, in
 - **A spec that ends a game calls `pauseAtEnd(0)`** (`src/testing/game.ts`),
   unless the pause is what it specs. Left alone, the result card waits
   `LOOK_MS` or more of real time.
-- **Look at a layout change with a Hard field too,** which the board stands
-  on end on an upright phone.
