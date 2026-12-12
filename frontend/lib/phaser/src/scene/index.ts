@@ -1,6 +1,4 @@
 export { type KeyListener, onKeyDown, onKeyUp } from "./keys";
-// Kept until games migrate to importing `Pictured` from `@fz/phaser/shapes`.
-export type { Pictured } from "../shapes";
 export { uniqueSceneKey } from "./scene_key";
 export {
   onContextRestored,
