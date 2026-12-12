@@ -1,6 +1,6 @@
 import { SIM_TIMEOUT_MS, described } from "@fz/core/testing";
 import { moveStartOf } from "../../../testing/shown_board";
-import { SKETCH_MOVES } from "../../../testing/sketch_moves";
+import { TIMELINE_MOVES } from "../../../testing/timeline_moves";
 import { timelineOf } from "../build";
 import { FEEL } from "../config/feel";
 
@@ -15,7 +15,7 @@ const ROUNDS = 5;
 // swapped together on a board 8 by 9.
 describe("timelineOf's time", { timeout: SIM_TIMEOUT_MS }, () => {
   it("is printed at its median and 99th percentile for two frizzballs swapped together on a board 8 by 9", () => {
-    const fixture = SKETCH_MOVES.twoFrizzballs;
+    const fixture = TIMELINE_MOVES.twoFrizzballs;
     const start = moveStartOf(fixture);
     const times: number[] = [];
 

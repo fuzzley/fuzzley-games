@@ -1,5 +1,5 @@
 import { moveStartOf } from "../../testing/shown_board";
-import { SKETCH_MOVES } from "../../testing/sketch_moves";
+import { TIMELINE_MOVES } from "../../testing/timeline_moves";
 import type { MoveFixture } from "../../testing/fixtures/move_fixtures/shared";
 import { timelineOf } from "./build";
 import { FEEL } from "./config/feel";
@@ -28,10 +28,10 @@ function restFrameOf(fixture: MoveFixture): number {
 
 describe("the design's measures", () => {
   it("brings the storyboard's bunch of 3 back to rest on the frame its clip of 49 does", () => {
-    expect(restFrameOf(SKETCH_MOVES.bunchOfThree)).toBe(49 - AROUND_FRAMES);
+    expect(restFrameOf(TIMELINE_MOVES.bunchOfThree)).toBe(49 - AROUND_FRAMES);
   });
 
   it("plays the storyboard's five waves to rest on the frame its clip of 146 does", () => {
-    expect(restFrameOf(SKETCH_MOVES.fiveWaves)).toBe(146 - AROUND_FRAMES);
+    expect(restFrameOf(TIMELINE_MOVES.fiveWaves)).toBe(146 - AROUND_FRAMES);
   });
 });

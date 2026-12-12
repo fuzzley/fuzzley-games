@@ -3,7 +3,7 @@ import { mostAtOnce } from "../../../testing/at_once";
 import type { MoveFixture } from "../../../testing/fixtures/move_fixtures/shared";
 import { ELEMENT_MOVES } from "../../../testing/fixtures/move_fixtures/elements";
 import { moveStartOf } from "../../../testing/shown_board";
-import { SKETCH_MOVES } from "../../../testing/sketch_moves";
+import { TIMELINE_MOVES } from "../../../testing/timeline_moves";
 import { TOP_RUNG } from "../../effects/ladder";
 import { timelineOf } from "../build";
 import { FEEL } from "./feel";
@@ -187,14 +187,14 @@ function playedUnpooled(fixture: MoveFixture): Timeline {
 describe("POOLS", () => {
   it("holds as many of each as the busiest moves would show at once", () => {
     const withDasher = mostAtOnce(
-      playedUnpooled(SKETCH_MOVES.frizzballAndDasher),
+      playedUnpooled(TIMELINE_MOVES.frizzballAndDasher),
       FEEL,
     );
     const withPuffer = mostAtOnce(
-      playedUnpooled(SKETCH_MOVES.dasherAndPuffer),
+      playedUnpooled(TIMELINE_MOVES.dasherAndPuffer),
       FEEL,
     );
-    const two = mostAtOnce(playedUnpooled(SKETCH_MOVES.twoFrizzballs), FEEL);
+    const two = mostAtOnce(playedUnpooled(TIMELINE_MOVES.twoFrizzballs), FEEL);
     const gust = mostAtOnce(playedUnpooled(ELEMENT_MOVES.windTurns), FEEL);
 
     expect(POOLS).toEqual({

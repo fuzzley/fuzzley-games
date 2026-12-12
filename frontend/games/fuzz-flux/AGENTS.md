@@ -17,7 +17,7 @@ These rules are Fuzz Flux's own. Every game's, in
   `MOVE_FIXTURES` or `ENCORE_FIXTURE` is a pinned expected outcome, never
   rewritten blindly from what `play()` or `encore()` makes, or its spec
   holds the rules to themselves. (Timeline and pool fixtures in
-  `SKETCH_MOVES` follow the same hand-verified rule.)
+  `TIMELINE_MOVES` follow the same hand-verified rule.)
 - **Before writing or changing a spec, read the `fuzz-flux-testing`
   skill.** It has the three Vitest projects and what runs in each, the
   boards drawn as pictures and the pinned move fixtures, what the golden

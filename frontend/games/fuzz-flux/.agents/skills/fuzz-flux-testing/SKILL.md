@@ -81,7 +81,7 @@ Then:
   `specials.ts`, `ELEMENT_MOVES` in `elements.ts`, `STORYBOARD_MOVES` in
   `storyboards.ts`, and `ENCORE_FIXTURE` in `encore.ts`, composed into
   `MOVE_FIXTURES` in `index.ts`), a move for each kind of event, and
-  `SKETCH_MOVES` (`src/testing/sketch_moves.ts`), the storyboards' and the
+  `TIMELINE_MOVES` (`src/testing/timeline_moves.ts`), the storyboards' and the
   busiest, each hold a board and the expected `MoveRecord` (or encore
   record) for playing its swap. Specs import only the domain file(s) they
   need, leaving `index.ts` (`MOVE_FIXTURES`) for full-suite specs. `src/rules/move/play.spec.ts` and `encore.spec.ts` beside it
@@ -184,7 +184,7 @@ Each of these replays committed pinned play. Finding the fault:
    and add a targeted `pure` spec case for that fault before fixing it.
 5. **When a rule changes intentionally** at the owner's word, update the
    rules and hand-written move fixtures (`MOVE_FIXTURES`, `ENCORE_FIXTURE`,
-   `SKETCH_MOVES`), then run `yarn report:levels` to see whether any
+   `TIMELINE_MOVES`), then run `yarn report:levels` to see whether any
    level's moves, deals, or stars shifted. Carry any shifted levels through
    as `fuzz-flux-content`'s "Redrawing a Level" says (updating the level
    JSONs, `PINNED_LEVEL_TARGETS`, and `yarn certify:deals`). Finally,
@@ -227,7 +227,7 @@ so one the change no longer replays is dropped.
   scene, so an event's spec plays it once more with `motion: "less"`.
 - **The storyboard timing measures and the pools:**
   `src/view/timeline/measures.spec.ts` holds the storyboard clips, at 30
-  frames a second, to `SKETCH_MOVES`' timelines, and
+  frames a second, to `TIMELINE_MOVES`' timelines, and
   `src/view/timeline/config/limits.spec.ts` holds `POOLS` to the most of each
   effect the busiest moves show at once (`mostAtOnce()`,
   `src/testing/at_once.ts`).

@@ -6,7 +6,7 @@
 import type { MoveFixture } from "./fixtures/move_fixtures/shared";
 
 /** Pinned move fixtures for timeline framing and pool limits, keyed by scenario. */
-export const SKETCH_MOVES = {
+export const TIMELINE_MOVES = {
   /** The storyboard "a bunch of 3": level 1's first move, its hint, a bunch of 3 and the fall after it. */
   bunchOfThree: {
     picture: {
