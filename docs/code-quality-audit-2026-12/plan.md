@@ -107,6 +107,11 @@ first run missed (09353dbe5), Brick Fuzz Pop's flight 16 of 16
   what BuildKit sends, since it sends only what the `Dockerfile`'s COPY
   lines name, and on a clean tree it sends 57.79 MB either way. The legacy
   builder's context fell from 139.7 MB to 61.39 MB (34ff9f47a).
+- M3's premise, that only Brick Breaker's result card closed on a tap
+  outside it, was wrong: Snake's, Sudoku's and Minesweeper's did too, until
+  the shared `<fz-result-dialog>` (09caf42e3) closed all four to it, which
+  of the four games' commits only Brick Breaker's (6c2be911b) said. The
+  corner close and Escape still close each.
 
 **Left open:**
 
@@ -116,6 +121,70 @@ first run missed (09353dbe5), Brick Fuzz Pop's flight 16 of 16
 - `@fz/dev`'s layout check could hold a canvas to the window at its pixel
   ratio without a board, as Solitaire's own `check:layout` does
   (b044feb47).
+
+**The follow-up:** an independent review of the finished build at
+`772fd8898` listed risks, items this plan left, rules the code broke and
+room to improve. The owner asked for every one, and the same Claude Code
+session built them in seven packages after `772fd8898`, `FU-solitaire` 3,
+`FU-dev` 4, `FU-ff` 6, `FU-classic` 8, `FU-hol` 7, `FU-shared` 4 and
+`FU-tail` 4, then this note and this folder's move into `docs/archive/`.
+The owner settled three of the items:
+
+- Snake's, Sudoku's and Minesweeper's result cards stay closed to a tap
+  outside them, as M3 left them (above).
+- A sound's pinned measures, whose leeway already stays fixed, and a game's
+  `PINNED_FEEL` change only at the owner's word (5a145524c).
+- A nested `testing` folder serves its subfolders' specs too, as four
+  games' `src/scene/testing/` serve `src/scene/painters/**` (5a145524c).
+
+Of what this plan left: T5 had moved `billionths()` into
+`@fz/phaser/testing/pure` for two games of four, and the follow-up took Fuzz
+Flux's copy (0b5c38029) and Brick Breaker's (738dd3ecc). Brick Breaker's,
+Brick Fuzz Pop's, Rickashay's and Snake's `tools/build-sounds.spec.ts` hold
+their checked-in sprite to `changedSpriteFiles()` from `@fz/dev/sounds`
+(efd2c1cca), the first two still alike in the few lines left, and
+Solitaire's `tools/**/*.mjs` are measured at floors of 10/19/9/10
+(a367c4555). Of the rest:
+
+- Solitaire's specs deal from a seeded `Math.random` again, which
+  3f884b96c had dropped (e82b0b0eb).
+- A tab left open across a deploy reloads once when a lazy chunk fails,
+  through `reloadOnStaleChunks()` in `@fz/ui/stale_chunks`, which every
+  app's `main.ts` calls (0e14f0df9).
+- House of Loom announces a result's gift as it shows on the open sheet,
+  not by its timer (08e1cba0b), and Minesweeper's clock keeps its whole
+  rule in `GameService` (d020cf6ab).
+- Sudoku's two tools scripts have specs, which take its tools floor from
+  23/16/16/24 to 71/75/71/71 (c5286efcb).
+- `angularTests()` takes `shared` folders and a `define`, so the site's
+  config is `angularTests()` too, and `jointFloor()` keys one floor by a
+  glob of files (82b99fe17).
+- `@analogjs/vitest-angular` is gone, and `@fz/ui` declares the peers its
+  testing entry imports (30584046f).
+- `angularTests()`'s `pure`, `shared` and `sim` take a file as well as a
+  folder (73d41aa6d), so 14 Solitaire specs that need no page run in Node
+  again, as 12 did from 78fefcbe4 to 3f884b96c, with coverage the same
+  file by file (80f095322).
+
+Two names this plan gives moved. Rickashay's `src/testing/as_sketched/`,
+which Section 3 keeps, is `src/testing/pinned_marks/` (0ef3b7ede).
+Asteroid Breaker's `breaks.spec.ts`, which Section 6 names, is three specs,
+and with `things.spec.ts` and `paint.spec.ts` eight, each named after its
+module (62f2d8409).
+
+**What the follow-up left:**
+
+- Comments still cite "the design" or "the sketch" without naming a part:
+  Rickashay's seventeen (d5e3ef9ce), and more in Fuzz Flux and House of
+  Loom.
+- Asteroid Breaker's energy, blast and boulder specs keep their own copies
+  of the dark palette, and other specs in its `src/view` their own `SLACK`
+  and four-place rounding (62f2d8409).
+- House of Loom's and Fuzz Flux's debug menus each keep their helpers,
+  whose shared home would be `@fz/core/tuning` (7ac16bf2d).
+- `MARKS_OUT` writes out no digest of House of Loom's `solver.json`
+  (0057f5d55), and its `src/view/moment/feel.ts` still re-exports the feel
+  types (1e3a656fb).
 
 ---
 
