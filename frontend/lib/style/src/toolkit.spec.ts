@@ -521,20 +521,6 @@ describe("the toolkit's mixins", () => {
     );
   });
 
-  it("give a whole settings drawer its frame and its settings", () => {
-    expect(compiled("@include fz.settings-drawer;")).toBe(
-      compiled("@include fz.settings-drawer-frame;") +
-        compiled("@include fz.setting-fields;"),
-    );
-  });
-
-  it("give a whole settings drawer's frame the width asked", () => {
-    expect(compiled("@include fz.settings-drawer(320px);")).toBe(
-      compiled("@include fz.settings-drawer-frame(320px);") +
-        compiled("@include fz.setting-fields;"),
-    );
-  });
-
   it("put the tile of the run in play in the accent", () => {
     expect(compiled("@include fz.start-tile;")).toContain(
       ".it[aria-current=true]{border-color:var(--fz-accent);background:var(--fz-accent-wash);color:var(--fz-text)}",

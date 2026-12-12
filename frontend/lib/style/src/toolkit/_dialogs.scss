@@ -320,9 +320,8 @@
 /// The stylesheet of a game's settings component, which projects them into
 /// `@fz/game-ui`'s `<fz-settings-drawer>`, includes them at its top level,
 /// as the drawer's rules can't reach them, and so does a component of its
-/// own drawing settings in the drawer, such as a game's debug menu.
-/// `settings-drawer` holds them too. A setting's choices are an
-/// `<fz-choice-list>`, which styles itself.
+/// own drawing settings in the drawer, such as a game's debug menu. A
+/// setting's choices are an `<fz-choice-list>`, which styles itself.
 @mixin setting-fields {
   .setting {
     margin: 0 0 var(--fz-space-6);
@@ -476,17 +475,4 @@
     padding: var(--fz-space-6);
     overflow-y: auto;
   }
-}
-
-/// Styles a game's settings drawer, frame and settings, for a drawer a game
-/// draws whole in its own template rather than in `<fz-settings-drawer>`.
-///
-/// It is `settings-drawer-frame($width)` with `setting-fields`. A game's own
-/// rule for one of the classes they style goes inside the drawer's block,
-/// after the include, nested as the mixin nests it, such as
-/// `.setting-check .setting-desc`, so it weighs the same and wins by coming
-/// later.
-@mixin settings-drawer($width: 340px) {
-  @include settings-drawer-frame($width);
-  @include setting-fields;
 }
