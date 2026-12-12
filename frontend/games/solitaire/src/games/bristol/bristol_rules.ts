@@ -13,17 +13,18 @@ import {
   ascendingAnySuit,
   descendingAnySuit,
 } from "@/engine/tableau/rules/builds";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in a Bristol game. */
 export const BristolRole = {
   /** The face-down cards, dealt three at a time onto the reserves. */
-  STOCK: "stock",
+  STOCK: STANDARD_ROLES.STOCK,
   /** One of three piles the stock deals onto; only its top card is free. */
-  RESERVE: "reserve",
+  RESERVE: STANDARD_ROLES.RESERVE,
   /** A pile started by any Ace and built up regardless of suit. */
-  FOUNDATION: "foundation",
+  FOUNDATION: STANDARD_ROLES.FOUNDATION,
   /** A fan: a column built down regardless of suit. */
-  TABLEAU: "tableau",
+  TABLEAU: STANDARD_ROLES.TABLEAU,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts a Bristol pile can play. */

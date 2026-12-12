@@ -8,13 +8,14 @@ import {
   descendingAnySuit,
   suitFoundation,
 } from "@/engine/tableau/rules/builds";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in a Baker's Dozen game. */
 export const BakersDozenRole = {
   /** A suit pile built up from Ace to King. */
-  FOUNDATION: "foundation",
+  FOUNDATION: STANDARD_ROLES.FOUNDATION,
   /** A board column built down by rank, any suit. */
-  TABLEAU: "tableau",
+  TABLEAU: STANDARD_ROLES.TABLEAU,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts a Baker's Dozen pile can play. */

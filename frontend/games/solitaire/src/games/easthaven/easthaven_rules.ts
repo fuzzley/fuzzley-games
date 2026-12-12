@@ -8,15 +8,16 @@ import {
 import { suitFoundation } from "@/engine/tableau/rules/builds";
 import { isOrderedPair } from "@/engine/tableau/rules/adjacency";
 import { type ColumnRules, runColumn } from "@/engine/tableau/rules/run_column";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in an Easthaven game. */
 export const EasthavenRole = {
   /** The face-down pile that deals a row at a time. */
-  STOCK: "stock",
+  STOCK: STANDARD_ROLES.STOCK,
   /** A suit pile built up from Ace to King. */
-  FOUNDATION: "foundation",
+  FOUNDATION: STANDARD_ROLES.FOUNDATION,
   /** A board column built down in alternating colors. */
-  TABLEAU: "tableau",
+  TABLEAU: STANDARD_ROLES.TABLEAU,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts an Easthaven pile can play. */

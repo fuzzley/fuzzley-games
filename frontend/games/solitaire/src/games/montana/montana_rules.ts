@@ -14,13 +14,14 @@ import {
   hasRank,
   singleCardOnly,
 } from "@/engine/tableau/rules/placement";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in a Montana game. */
 export const MontanaRole = {
   /** One of the positions in the grid, holding at most one card. */
-  CELL: "cell",
+  CELL: STANDARD_ROLES.CELL,
   /** The marker a player presses to redeal, which never holds a card. */
-  REDEAL: "redeal",
+  REDEAL: STANDARD_ROLES.REDEAL,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts a Montana pile can play. */

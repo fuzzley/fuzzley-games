@@ -8,19 +8,20 @@ import {
   isSameSuitRunWrapping,
 } from "@/engine/tableau/rules/adjacency";
 import { type ColumnRules, runColumn } from "@/engine/tableau/rules/run_column";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in a game of the Canfield family. */
 export const CanfieldRole = {
   /** The face-down cards drawn onto the waste. */
-  STOCK: "stock",
+  STOCK: STANDARD_ROLES.STOCK,
   /** The face-up cards drawn from the stock. */
-  WASTE: "waste",
+  WASTE: STANDARD_ROLES.WASTE,
   /** The thirteen cards dealt aside, whose top card is free. */
-  RESERVE: "reserve",
+  RESERVE: STANDARD_ROLES.RESERVE,
   /** A suit pile built up from the rank the deal chose. */
-  FOUNDATION: "foundation",
+  FOUNDATION: STANDARD_ROLES.FOUNDATION,
   /** One of the four columns. */
-  TABLEAU: "tableau",
+  TABLEAU: STANDARD_ROLES.TABLEAU,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts a Canfield pile can play. */

@@ -10,15 +10,16 @@ import {
   never,
   singleCardOnly,
 } from "@/engine/tableau/rules/placement";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in an Aces Up game. */
 export const AcesUpRole = {
   /** The face-down cards still to be dealt, four at a time. */
-  STOCK: "stock",
+  STOCK: STANDARD_ROLES.STOCK,
   /** One of the four columns cards are dealt onto. */
-  TABLEAU: "tableau",
+  TABLEAU: STANDARD_ROLES.TABLEAU,
   /** Where the beaten cards go. */
-  DISCARD: "discard",
+  DISCARD: STANDARD_ROLES.DISCARD,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts an Aces Up pile can play. */

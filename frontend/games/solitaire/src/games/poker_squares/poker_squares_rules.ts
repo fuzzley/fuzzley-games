@@ -6,15 +6,16 @@ import {
   singleCardOnly,
 } from "@/engine/tableau/rules/placement";
 import { PokerHand, evaluateHand } from "./poker_hands";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in a game of Poker Squares. */
 export const PokerSquaresRole = {
   /** The face-down cards still to come. */
-  STOCK: "stock",
+  STOCK: STANDARD_ROLES.STOCK,
   /** The card to place next. */
-  HAND: "hand",
+  HAND: STANDARD_ROLES.HAND,
   /** One square of the five-by-five grid. */
-  CELL: "cell",
+  CELL: STANDARD_ROLES.CELL,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts a Poker Squares pile can play. */

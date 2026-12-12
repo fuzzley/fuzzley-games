@@ -2,11 +2,11 @@ import type { ZoneSpec } from "@/engine/tableau/zones/zone";
 import { OPEN_COLUMN_LAYOUT } from "../common/pile_layouts";
 import { cellRow, columnRow, foundationRow } from "../common/zone_presets";
 import {
-  SeahavenRole,
-  SEAHAVEN_CELL_RULE,
-  SEAHAVEN_FOUNDATION_RULE,
-  SEAHAVEN_COLUMN,
-} from "./seahaven_rules";
+  EightOffRole,
+  EIGHT_OFF_CELL_RULE,
+  EIGHT_OFF_FOUNDATION_RULE,
+  EIGHT_OFF_COLUMN,
+} from "@/games/eight_off/eight_off_rules";
 
 /** The number of holding cells. */
 export const CELL_COUNT = 4;
@@ -30,26 +30,26 @@ const ZONES: readonly ZoneSpec[] = [
     count: CELL_COUNT,
     column: 0,
     row: 0,
-    role: SeahavenRole.CELL,
-    accept: SEAHAVEN_CELL_RULE,
+    role: EightOffRole.CELL,
+    accept: EIGHT_OFF_CELL_RULE,
   }),
   ...foundationRow({
     count: FOUNDATION_COUNT,
     column: FOUNDATION_COLUMN_OFFSET,
     row: 0,
-    role: SeahavenRole.FOUNDATION,
-    accept: SEAHAVEN_FOUNDATION_RULE,
+    role: EightOffRole.FOUNDATION,
+    accept: EIGHT_OFF_FOUNDATION_RULE,
   }),
   ...columnRow({
     count: TABLEAU_COUNT,
     column: 0,
     row: 1,
-    role: SeahavenRole.TABLEAU,
-    ...SEAHAVEN_COLUMN,
+    role: EightOffRole.TABLEAU,
+    ...EIGHT_OFF_COLUMN,
     layout: OPEN_COLUMN_LAYOUT,
     face: "always-up",
   }),
 ];
 
-/** Re-exported: the roles live with the rules that use them. */
-export { SeahavenRole };
+/** Re-exported: Seahaven Towers plays by Eight Off's rules and roles. */
+export { EightOffRole };

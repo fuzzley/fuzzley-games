@@ -5,7 +5,7 @@ import type { Deal } from "@/engine/tableau/dealing/deal";
 import { DealtTableGame } from "@/engine/tableau/game/dealt_table_game";
 import type { DeckOptions } from "@/games/common/deck_options";
 import { dealSeahavenLayout } from "./seahaven_deal";
-import { SeahavenRole, seahavenZoneSpecs } from "./seahaven_zones";
+import { EightOffRole, seahavenZoneSpecs } from "./seahaven_zones";
 
 /**
  * Plays Seahaven Towers: ten columns of five, four cells with two filled by
@@ -28,16 +28,16 @@ export class SeahavenGame extends DealtTableGame {
       // A foundation is always best and a cell is the last resort, since
       // parking a card there is precisely what a player is trying to avoid.
       autoMoveRoles: [
-        SeahavenRole.FOUNDATION,
-        SeahavenRole.TABLEAU,
-        SeahavenRole.CELL,
+        EightOffRole.FOUNDATION,
+        EightOffRole.TABLEAU,
+        EightOffRole.CELL,
       ],
-      winsWhenAllCardsIn: SeahavenRole.FOUNDATION,
+      winsWhenAllCardsIn: EightOffRole.FOUNDATION,
     });
 
-    this.cells = this.pilesOfRole(SeahavenRole.CELL);
-    this.foundations = this.pilesOfRole(SeahavenRole.FOUNDATION);
-    this.tableaus = this.pilesOfRole(SeahavenRole.TABLEAU);
+    this.cells = this.pilesOfRole(EightOffRole.CELL);
+    this.foundations = this.pilesOfRole(EightOffRole.FOUNDATION);
+    this.tableaus = this.pilesOfRole(EightOffRole.TABLEAU);
   }
 
   /** @inheritDoc */

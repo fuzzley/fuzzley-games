@@ -18,13 +18,14 @@ import {
   ascendingSameSuitWrapping,
   descendingAnySuit,
 } from "@/engine/tableau/rules/builds";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in a game of Grandfather's Clock. */
 export const ClockRole = {
   /** One of the twelve foundations round the dial. */
-  FOUNDATION: "foundation",
+  FOUNDATION: STANDARD_ROLES.FOUNDATION,
   /** A column built down regardless of suit. */
-  TABLEAU: "tableau",
+  TABLEAU: STANDARD_ROLES.TABLEAU,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts a Grandfather's Clock pile can play. */

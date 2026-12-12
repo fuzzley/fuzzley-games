@@ -12,17 +12,18 @@ import {
 } from "@/engine/tableau/rules/builds";
 import { isOrderedPair, isSameSuitRun } from "@/engine/tableau/rules/adjacency";
 import type { GrabRule } from "@/engine/tableau/rules/grab";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in a Forty Thieves game. */
 export const FortyThievesRole = {
   /** The face-down draw pile. */
-  STOCK: "stock",
+  STOCK: STANDARD_ROLES.STOCK,
   /** The face-up pile of drawn cards. */
-  WASTE: "waste",
+  WASTE: STANDARD_ROLES.WASTE,
   /** A suit pile built up from Ace to King. */
-  FOUNDATION: "foundation",
+  FOUNDATION: STANDARD_ROLES.FOUNDATION,
   /** A board column, built by whichever rule the variant names. */
-  TABLEAU: "tableau",
+  TABLEAU: STANDARD_ROLES.TABLEAU,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts a Forty Thieves pile can play. */

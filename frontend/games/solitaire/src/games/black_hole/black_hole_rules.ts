@@ -8,13 +8,14 @@ import {
 } from "@/engine/tableau/rules/placement";
 import { buildsOn } from "@/engine/tableau/rules/builds";
 import { isAdjacentRank } from "@/engine/tableau/rules/adjacency";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in Black Hole or All in a Row. */
 export const BlackHoleRole = {
   /** The single pile every card is played onto. */
-  FOUNDATION: "foundation",
+  FOUNDATION: STANDARD_ROLES.FOUNDATION,
   /** A fan or column whose top card may be played. */
-  TABLEAU: "tableau",
+  TABLEAU: STANDARD_ROLES.TABLEAU,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts a Black Hole pile can play. */

@@ -9,15 +9,16 @@ import {
 } from "@/engine/tableau/rules/placement";
 import { buildsOn } from "@/engine/tableau/rules/builds";
 import { isAdjacentRank } from "@/engine/tableau/rules/adjacency";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in a Golf game. */
 export const GolfRole = {
   /** The face-down cards turned onto the foundation when play is stuck. */
-  STOCK: "stock",
+  STOCK: STANDARD_ROLES.STOCK,
   /** The single pile every card is played onto, which is also the waste. */
-  FOUNDATION: "foundation",
+  FOUNDATION: STANDARD_ROLES.FOUNDATION,
   /** A column whose top card may be played. */
-  TABLEAU: "tableau",
+  TABLEAU: STANDARD_ROLES.TABLEAU,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts a Golf pile can play. */

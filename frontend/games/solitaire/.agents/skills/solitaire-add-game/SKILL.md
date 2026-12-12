@@ -61,6 +61,10 @@ No new folder and no new board.
   function of the variant** (`KLONDIKE_FOUNDATION_RULE`,
   `klondikeTableauRule(variant)`). The zones in step 3 name them directly, so
   write no function from a role back to its rule.
+- **A role another game plays too takes its value from `STANDARD_ROLES`**
+  (`src/games/common/pile_roles.ts`, `STOCK: STANDARD_ROLES.STOCK`), with a
+  doc comment saying what it means in this game; a part no other game has
+  is spelled in place.
 - **Compose a rule from `src/engine/tableau/rules/`,** not from predicates
   written by hand: the combinators in `placement.ts` (`all`, `byEmptiness`,
   `cardIs`, `maxStackSize`), what may sit on what in `adjacency.ts`, and in

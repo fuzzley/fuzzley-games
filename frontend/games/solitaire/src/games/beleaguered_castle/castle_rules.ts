@@ -10,13 +10,14 @@ import {
   descendingAnySuit,
   descendingSameSuit,
 } from "@/engine/tableau/rules/builds";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in a game of the Beleaguered Castle family. */
 export const CastleRole = {
   /** A suit pile built up from Ace to King. */
-  FOUNDATION: "foundation",
+  FOUNDATION: STANDARD_ROLES.FOUNDATION,
   /** A row of cards fanned sideways, whose last card is free. */
-  TABLEAU: "tableau",
+  TABLEAU: STANDARD_ROLES.TABLEAU,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts a Castle pile can play. */

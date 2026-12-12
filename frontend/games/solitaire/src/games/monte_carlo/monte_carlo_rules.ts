@@ -13,15 +13,16 @@ import {
   sameRank,
   totalsThirteen,
 } from "../common/pair_removal";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in a Monte Carlo game. */
 export const MonteCarloRole = {
   /** One place in the five-by-five grid. */
-  CELL: "cell",
+  CELL: STANDARD_ROLES.CELL,
   /** The face-down cards that refill the grid when it is consolidated. */
-  STOCK: "stock",
+  STOCK: STANDARD_ROLES.STOCK,
   /** Where the pairs go. */
-  DISCARD: "discard",
+  DISCARD: STANDARD_ROLES.DISCARD,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts a Monte Carlo pile can play. */

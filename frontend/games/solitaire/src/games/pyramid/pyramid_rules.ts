@@ -9,19 +9,20 @@ import {
 } from "@/engine/tableau/rules/placement";
 import { isUncovered } from "@/engine/tableau/rules/grab";
 import { pairsWithTop, totalsThirteen } from "../common/pair_removal";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in a Pyramid game. */
 export const PyramidRole = {
   /** The face-down cards, turned one at a time into the hand. */
-  STOCK: "stock",
+  STOCK: STANDARD_ROLES.STOCK,
   /** The card just turned, free to pair. */
-  HAND: "hand",
+  HAND: STANDARD_ROLES.HAND,
   /** The turned cards that found no pair, whose top card is free. */
-  WASTE: "waste",
+  WASTE: STANDARD_ROLES.WASTE,
   /** One place in the pyramid. */
   PYRAMID: "pyramid",
   /** Where pairs and Kings go. */
-  DISCARD: "discard",
+  DISCARD: STANDARD_ROLES.DISCARD,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts a Pyramid pile can play. */

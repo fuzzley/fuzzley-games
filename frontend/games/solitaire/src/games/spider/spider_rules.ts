@@ -5,15 +5,16 @@ import {
   byEmptiness,
 } from "@/engine/tableau/rules/placement";
 import { descendingAnySuit } from "@/engine/tableau/rules/builds";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in a Spider game. */
 export const SpiderRole = {
   /** The face-down pile that deals a row at a time. */
-  STOCK: "stock",
+  STOCK: STANDARD_ROLES.STOCK,
   /** Where a completed King-to-Ace run goes. */
-  FOUNDATION: "foundation",
+  FOUNDATION: STANDARD_ROLES.FOUNDATION,
   /** A board column built down by rank, any suit. */
-  TABLEAU: "tableau",
+  TABLEAU: STANDARD_ROLES.TABLEAU,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts a Spider pile can play. */

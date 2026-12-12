@@ -10,17 +10,18 @@ import {
   descendingAlternatingColor,
   suitFoundation,
 } from "@/engine/tableau/rules/builds";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in a Double Klondike game. */
 export const DoubleKlondikeRole = {
   /** The face-down draw pile. */
-  STOCK: "stock",
+  STOCK: STANDARD_ROLES.STOCK,
   /** The face-up pile of drawn cards. */
-  WASTE: "waste",
+  WASTE: STANDARD_ROLES.WASTE,
   /** A suit pile built up from Ace to King. */
-  FOUNDATION: "foundation",
+  FOUNDATION: STANDARD_ROLES.FOUNDATION,
   /** A board column built down in alternating colors. */
-  TABLEAU: "tableau",
+  TABLEAU: STANDARD_ROLES.TABLEAU,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts a Double Klondike pile can play. */

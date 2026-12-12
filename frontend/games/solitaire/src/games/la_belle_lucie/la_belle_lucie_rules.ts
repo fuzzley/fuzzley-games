@@ -13,15 +13,16 @@ import {
   descendingAnySuit,
   descendingSameSuit,
 } from "@/engine/tableau/rules/builds";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in a game of the La Belle Lucie family. */
 export const LaBelleLucieRole = {
   /** A suit pile built up from Ace to King. */
-  FOUNDATION: "foundation",
+  FOUNDATION: STANDARD_ROLES.FOUNDATION,
   /** A fan: a short column whose top card is the only one free. */
-  TABLEAU: "tableau",
+  TABLEAU: STANDARD_ROLES.TABLEAU,
   /** The marker pressed to redeal, which never holds a card. */
-  REDEAL: "redeal",
+  REDEAL: STANDARD_ROLES.REDEAL,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts a pile of the La Belle Lucie family can play. */

@@ -18,15 +18,16 @@ import {
   type RunColumnOptions,
   runColumn,
 } from "@/engine/tableau/rules/run_column";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in a FreeCell game. */
 export const FreeCellRole = {
   /** A single-card holding cell. */
-  CELL: "cell",
+  CELL: STANDARD_ROLES.CELL,
   /** A suit pile built up from Ace to King. */
-  FOUNDATION: "foundation",
+  FOUNDATION: STANDARD_ROLES.FOUNDATION,
   /** A board column built down in alternating colors. */
-  TABLEAU: "tableau",
+  TABLEAU: STANDARD_ROLES.TABLEAU,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts a FreeCell pile can play. */

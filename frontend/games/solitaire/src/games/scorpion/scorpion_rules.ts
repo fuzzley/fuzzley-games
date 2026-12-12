@@ -8,15 +8,16 @@ import {
   hasRank,
 } from "@/engine/tableau/rules/placement";
 import { descendingSameSuit } from "@/engine/tableau/rules/builds";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in a Scorpion game. */
 export const ScorpionRole = {
   /** The three-card pile that deals itself out in one press. */
-  STOCK: "stock",
+  STOCK: STANDARD_ROLES.STOCK,
   /** Where a completed King-to-Ace run goes. */
-  FOUNDATION: "foundation",
+  FOUNDATION: STANDARD_ROLES.FOUNDATION,
   /** A board column built down in the same suit. */
-  TABLEAU: "tableau",
+  TABLEAU: STANDARD_ROLES.TABLEAU,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts a Scorpion pile can play. */

@@ -9,17 +9,18 @@ import {
   singleCardOnly,
 } from "@/engine/tableau/rules/placement";
 import { ascendingAnySuit, buildsOn } from "@/engine/tableau/rules/builds";
+import { STANDARD_ROLES } from "../common/pile_roles";
 
 /** The parts a pile can play in a Calculation game. */
 export const CalculationRole = {
   /** The face-down cards, turned one at a time into the hand. */
-  STOCK: "stock",
+  STOCK: STANDARD_ROLES.STOCK,
   /** The one card turned up and not yet placed. */
-  HAND: "hand",
+  HAND: STANDARD_ROLES.HAND,
   /** A pile built up by its own interval, regardless of suit. */
-  FOUNDATION: "foundation",
+  FOUNDATION: STANDARD_ROLES.FOUNDATION,
   /** One of four piles a turned card may be parked on. */
-  WASTE: "waste",
+  WASTE: STANDARD_ROLES.WASTE,
 } as const satisfies Record<string, PileRole>;
 
 /** Names one of the parts a Calculation pile can play. */
