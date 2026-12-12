@@ -1,26 +1,9 @@
 @use "../../styles" as *;
+@include setting-fields;
 
-// The settings drawer every game shares, 320px wide rather than 340px, as the
-// card backs and decks below are laid out for. Its parts' own rules are nested
-// in it, as the mixin nests them, or the mixin's would outweigh them, as its
-// header's padding would a phone's.
-.drawer {
-  @include settings-drawer(320px);
-
+// A long press on a tile picks it rather than selecting its words.
+:host {
   user-select: none;
-
-  .drawer-footer {
-    padding: var(--fz-space-6);
-    border-top: 1px solid var(--fz-edge-2);
-  }
-
-  @include below("phone") {
-    .drawer-header,
-    .drawer-content,
-    .drawer-footer {
-      padding: var(--fz-space-4);
-    }
-  }
 }
 
 // --- Card back selector ---
@@ -105,7 +88,7 @@
 
 // --- Card deck selector ---
 
-// A row per deck, since three across a 320px drawer leaves no room for a
+// A row per deck, since three across a 340px drawer leaves no room for a
 // preview and a sentence.
 .card-deck-selector {
   display: flex;

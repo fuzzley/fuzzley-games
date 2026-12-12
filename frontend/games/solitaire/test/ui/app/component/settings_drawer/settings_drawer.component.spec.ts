@@ -420,6 +420,20 @@ describe("SettingsDrawerComponent", () => {
       expect(new Set(previews).size).toBe(previews.length);
     });
 
+    it("lays the preview's two cards side by side", () => {
+      openDrawer();
+
+      const strips = deckButtons().map((button) =>
+        [...button.querySelectorAll("svg > g")].map((strip) =>
+          strip.getAttribute("transform"),
+        ),
+      );
+
+      expect(new Set(strips.map((deck) => deck.join()))).toEqual(
+        new Set(["translate(0 0),translate(72 0)"]),
+      );
+    });
+
     it("marks as many cards in the preview as the deck marks", () => {
       openDrawer();
 

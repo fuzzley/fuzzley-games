@@ -1,11 +1,7 @@
 import { Component, computed, inject, input, output } from "@angular/core";
-import { ReportBugButtonComponent } from "@fz/game-ui/bug_report";
-import { BuildInfoComponent } from "@fz/game-ui/build_info";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
-import { ClearHistoryButtonComponent } from "@fz/game-ui/history";
+import { SettingsDrawerComponent as SharedSettingsDrawerComponent } from "@fz/game-ui/settings_drawer";
 import { THEMES } from "@fz/style/themes";
-import { AnnouncerComponent } from "@fz/ui/announcer";
-import { DialogComponent } from "@fz/ui/dialog";
 import { IconComponent } from "@fz/ui/icon";
 import { RadioGroupDirective } from "@fz/ui/radio_group";
 import { ThemePickerComponent, ThemeService } from "@fz/ui/theme";
@@ -40,6 +36,12 @@ import {
 import { DebugPanelComponent } from "../debug_panel/debug_panel.component";
 import { OptionGroupComponent } from "../option_group/option_group.component";
 
+/** Describes one rule of the game on the table, with the value chosen. */
+interface RuleChoice {
+  readonly option: GameOptionSpec;
+  readonly value: number | undefined;
+}
+
 /** Describes one card back a player can choose, resolved for rendering. */
 interface CardBackChoice extends CardBackSpec {
   readonly selected: boolean;
@@ -59,8 +61,8 @@ const CARD_BACK_PATTERNS: Record<CardBackStyle, string> = {
 interface CardDeckPreviewCard {
   /** The index the strip shows, and what the card is tracked by. */
   readonly rank: string;
-  /** Where the strip sits in the preview's viewBox. */
-  readonly x: number;
+  /** Moves the strip to its place in the preview's viewBox. */
+  readonly transform: string;
   /** Whether this deck marks this card in its top right corner. */
   readonly hasPip: boolean;
 }
@@ -200,28 +202,23 @@ interface FeltSwatch {
 
 /**
  * Offers the running game's rules, the card back, style and deck, the palette
- * and the felt, the rules page, Report a bug and Clear history, over the
- * version of the game that is running.
+ * and the felt, and the rules page, in the drawer every game shares.
  */
 @Component({
   selector: "app-settings-drawer",
   imports: [
-    AnnouncerComponent,
-    BuildInfoComponent,
-    ClearHistoryButtonComponent,
     DebugPanelComponent,
-    OptionGroupComponent,
-    DialogComponent,
     IconComponent,
+    OptionGroupComponent,
     RadioGroupDirective,
-    ReportBugButtonComponent,
+    SharedSettingsDrawerComponent,
     ThemePickerComponent,
   ],
   templateUrl: "./settings_drawer.component.html",
   styleUrl: "./settings_drawer.component.scss",
 })
 export class SettingsDrawerComponent {
-  protected readonly catalog = inject(GameCatalogService);
+  private readonly catalog = inject(GameCatalogService);
   private readonly lifecycle = inject(GameLifecycleService);
 
   protected readonly presentation = inject(PresentationSettingsService);
@@ -233,6 +230,14 @@ export class SettingsDrawerComponent {
    * a development build, and on the site at `?debug`.
    */
   protected readonly debugMenu = inject(DEBUG_MENU);
+
+  /** The rules the game on the table lets a player choose, as chosen. */
+  protected readonly ruleChoices = computed<readonly RuleChoice[]>(() => {
+    const values = this.catalog.optionValues();
+    return this.catalog
+      .ruleOptions()
+      .map((option) => ({ option, value: values[option.id] }));
+  });
 
   /** Title of the game currently active. */
   protected readonly activeGameTitle = computed(
@@ -340,7 +345,7 @@ export class SettingsDrawerComponent {
       pending: deck.id === pending,
       preview: PREVIEW_CARDS.map((card) => ({
         rank: card.rank,
-        x: card.x,
+        transform: `translate(${String(card.x)} 0)`,
         hasPip:
           deck.pipCoverage === "all" ||
           (deck.pipCoverage === "courts" && card.court),

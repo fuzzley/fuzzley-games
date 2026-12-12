@@ -256,7 +256,8 @@ export interface GameOptionSpec<T = unknown> {
    * How the choices are offered: side by side, or one to a row with each
    * choice's description in place of the option's.
    *
-   * A list is for choices too many or too long to share a 320px row.
+   * A list is for choices too many or too long to share a row of the
+   * settings drawer.
    */
   readonly control?: "segmented" | "list";
   /** The stored value used when the player has expressed no preference. */
