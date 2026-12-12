@@ -19,7 +19,7 @@ import {
   type GameOptionSpec,
   type GameOptionValues,
   sameOptionValues,
-} from "../catalog/game_catalog";
+} from "../catalog/catalog_entry";
 import { GAME_PROFILES } from "../catalog/game_profile_data";
 import {
   type GameBrowserItem,

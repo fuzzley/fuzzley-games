@@ -9,7 +9,7 @@ import {
 import {
   type GameOptionValues,
   sameOptionValues,
-} from "../catalog/game_catalog";
+} from "../catalog/catalog_entry";
 import { GameCatalogService } from "../catalog/game_catalog.service";
 import {
   LocalStorageService,

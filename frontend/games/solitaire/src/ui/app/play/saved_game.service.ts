@@ -6,7 +6,7 @@ import {
   keepSaved,
 } from "@fz/ui/storage";
 import { type GamePosition, readGamePosition } from "./game_position";
-import { sameOptionValues } from "../catalog/game_catalog";
+import { sameOptionValues } from "../catalog/catalog_entry";
 import { GameCatalogService } from "../catalog/game_catalog.service";
 
 const STORAGE_KEY = "fsolitaire-saved-game";

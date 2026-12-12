@@ -463,7 +463,7 @@ for overlapped rails, and a grid may override a pile's arrangement: a waste
 fanning down or left, a stock drawn as slivers. Turning the phone already
 re-measures the board and snaps every card.
 
-- **Where:** `CatalogEntry.layout` in `src/ui/app/provider/game_catalog.ts`;
+- **Where:** `CatalogEntry.layout` in `src/ui/app/catalog/catalog_entry.ts`;
   `SlotPlacement` in `src/engine/render/layout/table_layout.ts` and
   `measureTable` in `src/engine/render/layout/table_metrics.ts`;
   `ZoneLook.layout` in

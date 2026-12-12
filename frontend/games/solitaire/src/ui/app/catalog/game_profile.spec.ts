@@ -1,10 +1,6 @@
 import { describe, it, expect } from "vitest";
-import {
-  type CatalogEntry,
-  GAME_CATALOG,
-  type GameId,
-  type GameOptionValues,
-} from "./game_catalog";
+import { GAME_CATALOG, type GameId } from "./game_catalog";
+import type { CatalogEntry, GameOptionValues } from "./catalog_entry";
 import { GAME_PROFILE_REGISTRY } from "./game_profile_data";
 import { GAME_DOCUMENTATION_REGISTRY } from "./game_documentation_data";
 import type {
@@ -13,6 +9,17 @@ import type {
   GameProfile,
 } from "./game_profile.model";
 import { TableGame } from "@/engine/tableau/game/table_game";
+import { KLONDIKE_FAMILY_PROFILES } from "./families/klondike/klondike_profiles";
+import { FREECELL_FAMILY_PROFILES } from "./families/freecell/freecell_profiles";
+import { SPIDER_FAMILY_PROFILES } from "./families/spider/spider_profiles";
+import { YUKON_FAMILY_PROFILES } from "./families/yukon/yukon_profiles";
+import { FORTY_THIEVES_FAMILY_PROFILES } from "./families/forty_thieves/forty_thieves_profiles";
+import { GOLF_FAMILY_PROFILES } from "./families/golf/golf_profiles";
+import { FAN_FAMILY_PROFILES } from "./families/fan/fan_profiles";
+import { PAIRING_FAMILY_PROFILES } from "./families/pairing/pairing_profiles";
+import { CANFIELD_FAMILY_PROFILES } from "./families/canfield/canfield_profiles";
+import { CASTLE_FAMILY_PROFILES } from "./families/castle/castle_profiles";
+import { OTHER_FAMILY_PROFILES } from "./families/other/other_profiles";
 
 /** Returns the profile of a catalog entry. */
 function profileOf(entry: CatalogEntry): GameProfile {
@@ -27,6 +34,24 @@ function dealDefault(entry: CatalogEntry): TableGame {
   }
   return game;
 }
+
+/** Each family's profiles, under the family they are for. */
+const FAMILY_PROFILES: readonly [
+  family: string,
+  profiles: Readonly<Record<string, GameProfile>>,
+][] = [
+  ["klondike", KLONDIKE_FAMILY_PROFILES],
+  ["freecell", FREECELL_FAMILY_PROFILES],
+  ["spider", SPIDER_FAMILY_PROFILES],
+  ["yukon", YUKON_FAMILY_PROFILES],
+  ["fortythieves", FORTY_THIEVES_FAMILY_PROFILES],
+  ["golf", GOLF_FAMILY_PROFILES],
+  ["fan", FAN_FAMILY_PROFILES],
+  ["pairing", PAIRING_FAMILY_PROFILES],
+  ["canfield", CANFIELD_FAMILY_PROFILES],
+  ["castle", CASTLE_FAMILY_PROFILES],
+  ["other", OTHER_FAMILY_PROFILES],
+];
 
 /** Every game with its profile, named for the failure message. */
 const PROFILED: [name: string, entry: CatalogEntry, profile: GameProfile][] =
@@ -231,6 +256,17 @@ describe("the game profiles", () => {
       );
 
       expect(differs).toBe(true);
+    },
+  );
+
+  it.each(FAMILY_PROFILES)(
+    "keeps the %s family's profiles to its own games, so none is in two families",
+    (family, profiles) => {
+      const strays = Object.entries(profiles)
+        .filter(([, profile]) => profile.family !== family)
+        .map(([id]) => id);
+
+      expect(strays).toEqual([]);
     },
   );
 });

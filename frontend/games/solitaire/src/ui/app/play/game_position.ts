@@ -9,7 +9,7 @@ import {
   type GameSnapshot,
   readGameSnapshot,
 } from "@/engine/tableau/session/game_snapshot";
-import type { GameOptionValues } from "../catalog/game_catalog";
+import type { GameOptionValues } from "../catalog/catalog_entry";
 
 /** Records a game as a bug report carries it: which, by what rules, where. */
 export interface GamePosition {

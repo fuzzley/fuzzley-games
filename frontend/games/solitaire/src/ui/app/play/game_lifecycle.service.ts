@@ -2,7 +2,7 @@ import { Injectable, inject } from "@angular/core";
 import { DEV_BUILD } from "@fz/game-ui/debug_menu";
 import { type ConfirmRequest, ConfirmService } from "@fz/ui/confirm";
 import type { GamePosition } from "./game_position";
-import type { GameOptionValues } from "../catalog/game_catalog";
+import type { GameOptionValues } from "../catalog/catalog_entry";
 import { GameCatalogService } from "../catalog/game_catalog.service";
 import { GameMetricsService } from "./game_metrics.service";
 

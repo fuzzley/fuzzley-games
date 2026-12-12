@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { TestBed, type ComponentFixture } from "@angular/core/testing";
 import { OptionGroupComponent } from "./option_group.component";
-import type { GameOptionSpec } from "@/ui/app/catalog/game_catalog";
+import type { GameOptionSpec } from "@/ui/app/catalog/catalog_entry";
 import { query, queryAll, queryText, rootElement } from "../../../testing/dom";
 
 /**

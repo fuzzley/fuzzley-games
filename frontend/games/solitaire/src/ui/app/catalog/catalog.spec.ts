@@ -1,15 +1,17 @@
 import { describe, it, expect } from "vitest";
 import { makeBoardScene } from "./board_catalog";
 import {
-  type CatalogEntry,
   GAME_CATALOG,
   type GameId,
-  type GameOptionSpec,
-  optionRule,
   storedValue,
   storedValues,
   catalogEntry,
 } from "./game_catalog";
+import {
+  type CatalogEntry,
+  type GameOptionSpec,
+  optionRule,
+} from "./catalog_entry";
 import { KlondikeVariant } from "@/games/klondike/klondike_rules";
 import type { PlayableGame } from "@/engine/tableau/session/playable_game";
 import { TableGame } from "@/engine/tableau/game/table_game";

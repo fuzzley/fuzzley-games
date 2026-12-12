@@ -1,6 +1,6 @@
 ---
 name: solitaire-add-game
-description: Adds a game or a rule variant to the Solitaire Collection — a catalog entry or an option on one, the files a game is made of, its arranged grids, the four catalog edits, and the engine tier new code belongs in. Triggers on: new solitaire game, rule variant, src/games, game_catalog.ts, gameOption, zone_presets, arrangedLayouts, board_catalog.ts, lint refuses an import.
+description: Adds a game or a rule variant to the Solitaire Collection — a catalog entry or an option on one, the files a game is made of, its arranged grids, the four catalog edits, and the engine tier new code belongs in. Triggers on: new solitaire game, rule variant, src/games, catalog/families, game_catalog.ts, gameOption, zone_presets, arrangedLayouts, board_catalog.ts, lint refuses an import.
 ---
 
 # Adding a solitaire game
@@ -36,9 +36,10 @@ No new folder and no new board.
 
 1. **Add a member to the variant union in `<game>_rules.ts`,** and its row to
    that file's variant table.
-2. **Add a choice to the option in `src/ui/app/catalog/game_catalog.ts`.**
-   Its `rule` is the variant member the game is handed, and its `value` the
-   number the settings store. Give it a `value` one more than the highest the
+2. **Add a choice to the option in its family's games file,**
+   `src/ui/app/catalog/families/<family>/<family>_games.ts`. Its `rule` is
+   the variant member the game is handed, and its `value` the number the
+   settings store. Give it a `value` one more than the highest the
    option has, and never reuse or renumber one, or a saved preference picks a
    different game. A new option is built with
    `gameOption<MyVariant>({ …, defaultRule })`, as `YUKON_VARIANT` is. A
@@ -47,9 +48,9 @@ No new folder and no new board.
 3. **Document the choice under `settingsAndVariants`** in
    `src/ui/app/catalog/game_documentation_data.ts`.
 4. **A variant known by a name of its own, as Whitehead and Russian Solitaire
-   are, also joins its game's `variants`** in
-   `src/ui/app/catalog/game_profile_data.ts`, so the game browser lists it as
-   a game, and `index.html` names it (step 8). Its `values` come from
+   are, also joins its game's `variants`** in the family's
+   `<family>_profiles.ts` beside it, so the game browser lists it as a game,
+   and `index.html` names it (step 8). Its `values` come from
    `storedValues()`, never a number spelled out. A choice that only makes the
    game easier or harder, as Spider's suit count does, stays a rule: rate it
    with a `DifficultyByRule`.
@@ -257,11 +258,17 @@ the right. Most games have them.
 
 ## 8. Register it — four catalog edits
 
-1. **`src/ui/app/catalog/game_catalog.ts`:** declare the entry with
+A game's catalog entry and profile sit in its family's folder,
+`src/ui/app/catalog/families/<family>/`, named for one of the families in
+`src/ui/app/catalog/game_profile_data.ts`; a game that fits none goes in
+`other/`.
+
+1. **`<family>_games.ts`:** declare and export the entry with
    `satisfies CatalogEntry<MyGame>` and its `id` `as const`, not with a type
    annotation, which would lose the literal id and the game's type that the
-   board registry is checked against. Add it to `CATALOG_ENTRIES`. Its
-   `create` returns `dealt(new MyGame({ … }))`.
+   board registry is checked against. Add it to `CATALOG_ENTRIES` in
+   `src/ui/app/catalog/game_catalog.ts`, in the place the game is offered.
+   Its `create` returns `dealt(new MyGame({ … }))`.
 2. **`src/ui/app/catalog/board_catalog.ts`:** map the id to its gestures in
    `GESTURES`. There is no board file for a game.
 3. **`src/ui/app/catalog/game_documentation_data.ts`:** add the rules page.
@@ -269,8 +276,8 @@ the right. Most games have them.
    and point the page's `screenshot.url` at
    `./docs/screenshots/<id>/preview.webp`. Specs fail while one of the
    game's images is missing.
-4. **`src/ui/app/catalog/game_profile_data.ts`:** add the profile the game
-   browser lists it by. `src/ui/app/catalog/game_profile.spec.ts` checks
+4. **`<family>_profiles.ts`:** add the profile the game browser lists it
+   by. `src/ui/app/catalog/game_profile.spec.ts` checks
    its `decks` and `allCardsVisible` against a deal.
 
 A game missing from the last three doesn't compile. Two more places follow:

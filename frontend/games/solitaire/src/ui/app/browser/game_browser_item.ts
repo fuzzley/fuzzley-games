@@ -1,4 +1,4 @@
-import type { CatalogEntry, GameOptionValues } from "../catalog/game_catalog";
+import type { CatalogEntry, GameOptionValues } from "../catalog/catalog_entry";
 import type {
   DifficultyRating,
   GameFamilyProfile,

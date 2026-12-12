@@ -19,7 +19,7 @@ import {
   provideSolitaireReports,
 } from "./solitaire_report_source";
 import { readGamePosition } from "@/ui/app/play/game_position";
-import type { GameOptionValues } from "@/ui/app/catalog/game_catalog";
+import type { GameOptionValues } from "@/ui/app/catalog/catalog_entry";
 import { provideAppRouter } from "@/ui/app/routes";
 import { GameCatalogService } from "@/ui/app/catalog/game_catalog.service";
 import { GameMetricsService } from "@/ui/app/play/game_metrics.service";

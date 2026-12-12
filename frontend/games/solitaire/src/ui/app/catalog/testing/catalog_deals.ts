@@ -1,9 +1,9 @@
-import {
-  type CatalogEntry,
-  GAME_CATALOG,
-  type GameOptionSpec,
-  type GameOptionValues,
-} from "@/ui/app/catalog/game_catalog";
+import { GAME_CATALOG } from "@/ui/app/catalog/game_catalog";
+import type {
+  CatalogEntry,
+  GameOptionSpec,
+  GameOptionValues,
+} from "@/ui/app/catalog/catalog_entry";
 
 /**
  * Returns every combination of the rules a game offers.

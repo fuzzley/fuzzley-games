@@ -9,7 +9,7 @@ import {
   YUKON_ARRANGED_LAYOUTS,
   YUKON_LAYOUT,
 } from "@/games/yukon/yukon_layout";
-import type { GameOptionSpec } from "@/ui/app/catalog/game_catalog";
+import type { GameOptionSpec } from "@/ui/app/catalog/catalog_entry";
 import type { GameCatalogService } from "@/ui/app/catalog/game_catalog.service";
 import { asGameModel, type MockGameModel } from "./game_mock";
 

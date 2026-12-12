@@ -20,7 +20,10 @@ import {
   type StockSide,
 } from "@/engine/render/layout/board_arrangement";
 import type { FormFactor } from "@/engine/render/layout/form_factor";
-import type { GameOptionChoice, GameOptionSpec } from "../catalog/game_catalog";
+import type {
+  GameOptionChoice,
+  GameOptionSpec,
+} from "../catalog/catalog_entry";
 import {
   DESKTOP_CARD_DECKS,
   type DesktopCardDeckSpec,

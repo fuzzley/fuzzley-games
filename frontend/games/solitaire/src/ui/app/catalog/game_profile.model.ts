@@ -1,4 +1,4 @@
-import type { GameOptionValues } from "./game_catalog";
+import type { GameOptionValues } from "./catalog_entry";
 
 /** Rates how hard a game is to win, from easiest to hardest. */
 export const Difficulty = {

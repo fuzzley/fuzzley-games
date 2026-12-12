@@ -2,15 +2,14 @@ import { Injectable, computed, inject, signal } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { NavigationEnd, Router } from "@angular/router";
 import { filter } from "rxjs";
+import { GAME_CATALOG, catalogEntry } from "./game_catalog";
 import {
   type CatalogEntry,
   type CatalogSession,
-  GAME_CATALOG,
   type GameOptionSpec,
   type GameOptionValues,
-  catalogEntry,
   optionValue,
-} from "./game_catalog";
+} from "./catalog_entry";
 import { isRecord } from "@fz/core/json";
 import {
   LocalStorageService,
