@@ -26,7 +26,7 @@ import {
 } from "@fz/dev/screenshots";
 
 /** @import { Page } from "@fz/dev/chrome" */
-/** @import { Missed, Region, ScreenshotScript, Shot } from "@fz/dev/screenshots" */
+/** @import { Missed, Region, ScreenshotScript, ScreenshotScriptOptions, Shot } from "@fz/dev/screenshots" */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SCREENSHOT_DIR = siteImagesFolder(ROOT, "sudoku");
@@ -85,7 +85,7 @@ const BOARD = ".board";
  * @param {number} noted How many blank squares get their notes.
  * @returns {Promise<Opening>}
  */
-async function playOpening(fills, noted) {
+export async function playOpening(fills, noted) {
   /** @returns {Promise<void>} */
   const settle = () =>
     new Promise((resolve) =>
@@ -161,7 +161,7 @@ async function playOpening(fills, noted) {
  *
  * @returns {Promise<PageState>}
  */
-async function describePage() {
+export async function describePage() {
   const squares = [...document.querySelectorAll('[role="gridcell"]')];
   const middle = squares
     .slice(36, 45)
@@ -251,6 +251,20 @@ const SCRIPT = {
     ),
 };
 
+/**
+ * Captures the screenshots a command line asks for, or prints its usage,
+ * and returns the code to exit with: 0, 1 if nothing answers at the server
+ * or the game couldn't be captured, or 2 for a command line it can't read,
+ * before Chrome starts.
+ *
+ * @param {readonly string[]} args
+ * @param {Omit<ScreenshotScriptOptions, "args">} [options]
+ * @returns {Promise<number>}
+ */
+export function run(args, options = {}) {
+  return runScreenshotScript(SCRIPT, { ...options, args });
+}
+
 if (import.meta.main) {
-  process.exitCode = await runScreenshotScript(SCRIPT);
+  process.exitCode = await run(process.argv.slice(2));
 }

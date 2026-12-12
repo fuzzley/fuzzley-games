@@ -25,10 +25,10 @@ export default defineConfig(
       // The tools' floors sit lower because Chrome and Vite worker wiring
       // runs only in the real scripts.
       "tools/**": {
-        statements: 23,
-        branches: 16,
-        functions: 16,
-        lines: 24,
+        statements: 71,
+        branches: 75,
+        functions: 71,
+        lines: 71,
       },
     },
     projects: {

@@ -13,7 +13,13 @@
  * the layout holds.
  */
 import { join } from "node:path";
-import { SHAPES, checkLayout, runLayoutScript } from "@fz/dev/layout";
+import {
+  SHAPES,
+  checkLayout as checkShapes,
+  runLayoutScript,
+} from "@fz/dev/layout";
+
+/** @import { LayoutScript, LayoutScriptOptions } from "@fz/dev/layout" */
 
 /**
  * Returns what is wrong with the board and the pad: the board must be
@@ -22,7 +28,7 @@ import { SHAPES, checkLayout, runLayoutScript } from "@fz/dev/layout";
  *
  * @returns {string[]}
  */
-function inspectBoard() {
+export function inspectBoard() {
   /** @type {string[]} */
   const problems = [];
   /**
@@ -72,16 +78,32 @@ function inspectBoard() {
   return problems;
 }
 
+/** @type {LayoutScript} */
+const LAYOUT_SCRIPT = {
+  game: "Sudoku",
+  root: join(import.meta.dirname, ".."),
+  check: (devtools, url) =>
+    checkShapes(devtools, {
+      url,
+      ready: '[role="gridcell"]',
+      inspect: inspectBoard,
+    }),
+  holds: `at each shape: ${SHAPES.map((shape) => shape.name).join(", ")}`,
+};
+
+/**
+ * Checks the layout of the build in `dist/` as a command line asks, or prints
+ * its usage, and returns the code to exit with: 0 where it holds, 1 where it
+ * doesn't, or 2 for a command line it can't read, before Chrome starts.
+ *
+ * @param {readonly string[]} args
+ * @param {Omit<LayoutScriptOptions, "args">} [options]
+ * @returns {Promise<number>}
+ */
+export function checkLayout(args, options = {}) {
+  return runLayoutScript(LAYOUT_SCRIPT, { ...options, args });
+}
+
 if (import.meta.main) {
-  process.exitCode = await runLayoutScript({
-    game: "Sudoku",
-    root: join(import.meta.dirname, ".."),
-    check: (devtools, url) =>
-      checkLayout(devtools, {
-        url,
-        ready: '[role="gridcell"]',
-        inspect: inspectBoard,
-      }),
-    holds: `at each shape: ${SHAPES.map((shape) => shape.name).join(", ")}`,
-  });
+  process.exitCode = await checkLayout(process.argv.slice(2));
 }
