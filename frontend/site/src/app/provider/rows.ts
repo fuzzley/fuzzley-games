@@ -1,3 +1,4 @@
+import type { Hue } from "@fz/style/themes";
 import type { Game } from "../model/game";
 import type { TagId } from "./tags";
 
@@ -12,6 +13,10 @@ interface RowFields {
   readonly shows: readonly TagId[];
   /** The tags that divide its games, one to each, such as the solitaire families. */
   readonly groups: readonly TagId[];
+  /** The palette's hue it takes as its own: its shelf's tint and its fuzzball's fur. */
+  readonly hue: Hue;
+  /** Whether the home page shows it larger than the rest, its top scalloped. */
+  readonly featured: boolean;
 }
 
 /**
@@ -26,6 +31,8 @@ export const ROWS = [
     description: "Fuzzball games you’ll only find here.",
     shows: ["originals"],
     groups: [],
+    hue: "violet",
+    featured: true,
   },
   {
     id: "solitaire",
@@ -43,6 +50,8 @@ export const ROWS = [
       "one-pile",
       "sorting-and-counting",
     ],
+    hue: "green",
+    featured: false,
   },
   {
     id: "puzzles",
@@ -51,6 +60,8 @@ export const ROWS = [
     description: "Puzzles and board games.",
     shows: ["puzzle", "board"],
     groups: [],
+    hue: "blue",
+    featured: false,
   },
   {
     id: "arcade",
@@ -59,6 +70,8 @@ export const ROWS = [
     description: "Action games you play in real time.",
     shows: ["arcade"],
     groups: [],
+    hue: "coral",
+    featured: false,
   },
 ] as const satisfies readonly (RowFields & { readonly id: string })[];
 

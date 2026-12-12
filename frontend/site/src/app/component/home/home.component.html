@@ -19,7 +19,13 @@
     </ul>
   } @else {
     @for (section of sections; track section.row.id) {
-      <section [attr.aria-labelledby]="section.headingId">
+      <section
+        class="shelf"
+        [class.featured]="section.row.featured"
+        [attr.data-hue]="section.row.hue"
+        [attr.aria-labelledby]="section.headingId"
+      >
+        <app-row-mascot class="mascot" [row]="section.row" />
         <div class="head">
           <h2 [id]="section.headingId">{{ section.row.name }}</h2>
           <span class="count">{{ section.count }}</span>

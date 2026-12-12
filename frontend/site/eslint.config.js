@@ -13,6 +13,11 @@ export default defineConfig(
   }),
   angular({ files: ["src/**/*.ts"], prefix: "app" }),
   templates({ files: ["src/**/*.html"] }),
+  // A row's fuzzball holds props drawn for it alone, which no icon holds.
+  {
+    files: ["src/app/component/row_mascot/row_mascot.component.html"],
+    rules: { "fz-template/no-inline-svg": "off" },
+  },
   tests({
     files: [
       "src/**/*.spec.ts",

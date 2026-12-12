@@ -1,6 +1,8 @@
 // The few classes components share. A class goes here only when two or more
 // components use it; anything else stays in its component's stylesheet.
 
+@use "@fz/style" as fz;
+
 // A page's main column, within the site's width.
 .page {
   max-width: var(--page-width);
@@ -22,5 +24,15 @@
 
   &:hover {
     text-decoration: underline;
+  }
+}
+
+// A part of a page in one of the palette's hues, as a row's shelf and its
+// fuzzball are: the hue as `--row-hue`, and its tint, to set text on, as
+// `--row-tint`.
+@each $hue in fz.$hues {
+  [data-hue="#{$hue}"] {
+    --row-hue: var(--fz-#{$hue});
+    --row-tint: var(--fz-#{$hue}-tint);
   }
 }

@@ -11,14 +11,16 @@ import { AnnouncerService } from "@fz/ui/announcer";
 import { describeGameCount } from "../../model/game";
 import { GameCatalog } from "../../service/game_catalog.service";
 import { GameTileComponent, tilesOf } from "../game_tile/game_tile.component";
+import { RowMascotComponent } from "../row_mascot/row_mascot.component";
 
 /**
- * Shows the home page: one short row for each of the catalog's rows, linking
- * to its full list, or every match of a search in one grid.
+ * Shows the home page: one short row for each of the catalog's rows, each on
+ * a shelf in its hue, linking to its full list, or every match of a search in
+ * one grid.
  */
 @Component({
   selector: "app-home",
-  imports: [RouterLink, GameTileComponent],
+  imports: [RouterLink, GameTileComponent, RowMascotComponent],
   templateUrl: "./home.component.html",
   styleUrl: "./home.component.scss",
 })

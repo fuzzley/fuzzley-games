@@ -10,3 +10,6 @@
 @forward "toolkit/layout";
 @forward "toolkit/motion";
 @forward "toolkit/surfaces";
+
+// The hues alone of the tokens, a list that emits nothing.
+@forward "tokens/hues";

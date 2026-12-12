@@ -8,6 +8,7 @@
 
 @use "sass:list";
 @use "sass:map";
+@use "hues";
 @use "palettes";
 
 /// The surfaces that float over a game, by the palette's mode, each becoming
@@ -35,11 +36,6 @@ $-surfaces: (
   ),
 );
 
-/// The hues every palette sets, each also mixed into the raised panel as
-/// --fz-<hue>-tint, a surface for a part of a page that takes the hue as its
-/// own, which keeps the page's text, muted text and accent readable.
-$-hues: "violet", "green", "blue", "coral";
-
 /// How much of its hue a tint keeps, by the palette's mode: less in a dark
 /// palette, where the muted text loses contrast sooner.
 $-tint-share: (
@@ -55,7 +51,10 @@ $-tint-share: (
 
   $share: map.get($-tint-share, $mode);
 
-  @each $hue in $-hues {
+  // Each hue mixed into the raised panel, a surface for a part of a page
+  // that takes the hue as its own, which keeps the page's text, muted text
+  // and accent readable.
+  @each $hue in hues.$hues {
     --fz-#{$hue}-tint: color-mix(
       in srgb,
       var(--fz-#{$hue}) #{$share},

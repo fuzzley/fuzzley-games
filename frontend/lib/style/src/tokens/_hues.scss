@@ -1,0 +1,7 @@
+// The palette's hues, which the tints are made from, and which a stylesheet
+// that does something with each takes through `@use "@fz/style" as fz;`.
+
+/// The hues every palette sets, as --fz-<hue>, each with a tint,
+/// --fz-<hue>-tint, as `HUES` in themes.ts lists them. The names are quoted,
+/// so Sass doesn't read violet, green and blue as colors.
+$hues: "violet", "green", "blue", "coral";

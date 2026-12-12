@@ -1,0 +1,19 @@
+// The props' own colors, the one place the site writes colors of its own:
+// cards and blocks keep their colors in every palette, as a card's face
+// does, and each reads on a light tint and a dark one alike.
+
+/// A card's face, and its edge.
+$card: #fff;
+$card-edge: #c9c2dc;
+
+/// A card's pips.
+$red: #d6334a;
+$black: #2b2240;
+
+/// A sparkle, and a block.
+$gold: #e9b23a;
+$sky: #8fb0ee;
+
+/// The two fuzzballs that huddle beside the Originals' own.
+$pink: #e0559a;
+$teal: #2aa6a0;

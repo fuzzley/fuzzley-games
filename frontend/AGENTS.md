@@ -124,13 +124,13 @@ their templates and stylesheets alike.
 - **Colors and sizes are `@fz/style`'s tokens, by their own names**
   (`--fz-accent`, `--fz-space-3`, `--fz-radius-md`), read with `var()`.
   Stylelint, with `@fz/style`'s preset, rejects a color written anywhere
-  else but the one stylesheet where a game keeps colors of its own (the
-  Solitaire Collection's card artwork, Minesweeper's and Sudoku's inks). A
-  game drawn on a canvas keeps colors of its own in its view's TypeScript
-  instead, as Asteroid Breaker's rocks' inks are, since no stylesheet draws
-  them; the inks such games share live in `@fz/phaser/color`. A custom
-  property of an app's own has no `--fz-` prefix, and exists only where no
-  `--fz-*` one will do.
+  else but the one stylesheet where an app keeps colors of its own (the
+  Solitaire Collection's card artwork, Minesweeper's and Sudoku's inks, the
+  props of the site's row fuzzballs). A game drawn on a canvas keeps colors
+  of its own in its view's TypeScript instead, as Asteroid Breaker's rocks'
+  inks are, since no stylesheet draws them; the inks such games share live
+  in `@fz/phaser/color`. A custom property of an app's own has no `--fz-`
+  prefix, and exists only where no `--fz-*` one will do.
 - **Read a palette's roles, and never branch on a palette's id.** There are
   light palettes and dark ones, and an app's chrome wears whichever is in
   use.

@@ -22,8 +22,51 @@
   }
 }
 
-section {
-  padding: 1.75rem 0 0.5rem;
+// Each row sits on a shelf in its tint, its fuzzball peeking over the top
+// from behind it. The shelf is a stacking context, so the tint and the
+// fuzzball sit under its row and above the page.
+.shelf {
+  position: relative;
+  isolation: isolate;
+  margin-top: 2.75rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: var(--fz-radius-2xl);
+    background: var(--row-tint);
+  }
+}
+
+// Its body's middle 10 px above the shelf and 66 px in from its right.
+.mascot {
+  position: absolute;
+  z-index: -2;
+  top: -3.05rem;
+  right: 1.875rem;
+  width: 4.5rem;
+}
+
+// The featured shelf's top is scalloped like fur, clear of its corners, in
+// the mocks' bumps: 10 px every 16 px here, and 7 px every 12.85 px on a
+// phone.
+.featured::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -6px;
+  right: 1.5rem;
+  left: 1.5rem;
+  height: 10px;
+  background: radial-gradient(
+      circle 10px at 50% 10px,
+      var(--row-tint) 9.5px,
+      transparent 10px
+    )
+    0 0 / 16px 10px repeat-x;
 }
 
 .head {
@@ -36,6 +79,10 @@ h2 {
   font-size: 1.375rem;
   font-weight: 800;
   letter-spacing: -0.01em;
+}
+
+.featured h2 {
+  font-size: 1.625rem;
 }
 
 .count {
@@ -75,8 +122,17 @@ h2 {
   gap: 1.25rem 1rem;
 }
 
+// The featured row's pictures are larger: 4 to a line.
+.featured .row {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 // One line of each row on the home page; the rest is behind See all.
-.page:not(.searching) .row li:nth-child(n + 7) {
+.shelf .row li:nth-child(n + 7) {
+  display: none;
+}
+
+.featured .row li:nth-child(n + 5) {
   display: none;
 }
 
@@ -97,7 +153,7 @@ h2 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .page:not(.searching) .row li:nth-child(n + 5) {
+  .shelf .row li:nth-child(n + 5) {
     display: none;
   }
 }
@@ -114,16 +170,42 @@ h2 {
     padding-inline: var(--gutter);
   }
 
-  section {
-    padding-top: 1.25rem;
+  // Inset 8 px from the screen's edges, the row scrolling inside.
+  .shelf {
+    margin: 2.5rem 0.5rem 0;
+    padding: 1rem 0;
+  }
+
+  // Its body's middle 7 px above the shelf and 36 px in from its right.
+  .mascot {
+    top: -2rem;
+    right: 0.8125rem;
+    width: 2.875rem;
+  }
+
+  .featured::after {
+    top: -5px;
+    right: 1.25rem;
+    left: 1.25rem;
+    height: 7px;
+    background-size: 12.85px 7px;
+    background-image: radial-gradient(
+      circle 7px at 50% 7px,
+      var(--row-tint) 6.5px,
+      transparent 7px
+    );
   }
 
   h2 {
     font-size: 1.1875rem;
   }
 
+  .featured h2 {
+    font-size: 1.3125rem;
+  }
+
   // Each row scrolls sideways on a phone, so every game is in reach.
-  .page:not(.searching) .row {
+  .shelf .row {
     display: flex;
     gap: 0.75rem;
     padding: 0 var(--gutter) 0.5rem;
@@ -133,11 +215,15 @@ h2 {
     scrollbar-width: none;
   }
 
-  .page:not(.searching) .row li:nth-child(n) {
+  .shelf .row li:nth-child(n) {
     display: block;
     flex: none;
     width: 42vw;
     scroll-snap-align: start;
+  }
+
+  .featured .row li:nth-child(n) {
+    width: 55vw;
   }
 
   .searching .row {

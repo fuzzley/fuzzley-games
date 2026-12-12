@@ -144,11 +144,11 @@ scripts
 - **The libraries' pieces first:** `<fz-dialog>` for an overlay,
   `ConfirmService.ask()` before something is lost, `.fz-button`,
   `<fz-icon name="…">` and the announcer, never one rolled by hand.
-- **Colors and sizes are `@fz/style`'s tokens,** read with `var()`. A game
-  keeps colors of its own in one stylesheet, or, drawn on a canvas, in its
-  view's TypeScript, with the inks such games share in `@fz/phaser/color`.
-  An app's own custom property has no `--fz-` prefix. A palette's roles are
-  read, and nothing branches on a palette's id.
+- **Colors and sizes are `@fz/style`'s tokens,** read with `var()`. An app
+  keeps colors of its own in one stylesheet, or, a game drawn on a canvas,
+  in its view's TypeScript, with the inks such games share in
+  `@fz/phaser/color`. An app's own custom property has no `--fz-` prefix. A
+  palette's roles are read, and nothing branches on a palette's id.
 - **What changes while the page runs is a custom property;** Sass holds what
   is fixed at build time. `@use`, never `@import`. Breakpoints by name.
   `@keyframes` several components use are declared once, globally.
@@ -164,4 +164,4 @@ read and found fine.
 - **If nothing matters, say so plainly** rather than reaching for nits.
 - **Keep it under 900 words.**
 
-<!-- rules: a7bf1b506f05 -->
+<!-- rules: 3d2e35b25e15 -->

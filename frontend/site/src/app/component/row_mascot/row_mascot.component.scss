@@ -1,0 +1,75 @@
+@use "inks";
+
+// A square the fuzzball fills, the props and huddle reaching past it.
+:host {
+  display: block;
+  position: relative;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.props,
+fz-fuzzball {
+  position: absolute;
+}
+
+.props {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.body {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--row-hue);
+}
+
+// Each 0.6 of the body's size, 1.3 of its radius to either side and a little
+// higher, as the art kit's huddle stands.
+.side {
+  top: 17.6%;
+  width: 60%;
+  height: 60%;
+}
+
+.left {
+  left: -22.25%;
+  color: inks.$pink;
+}
+
+.right {
+  left: 62.25%;
+  color: inks.$teal;
+}
+
+.card {
+  fill: inks.$card;
+  stroke: inks.$card-edge;
+  stroke-width: 0.73;
+}
+
+.red {
+  fill: inks.$red;
+}
+
+.black {
+  fill: inks.$black;
+}
+
+.gold {
+  fill: inks.$gold;
+}
+
+.sky {
+  fill: inks.$sky;
+}
+
+.speed {
+  fill: none;
+  stroke: var(--row-hue);
+  stroke-width: 1.46;
+  stroke-linecap: round;
+}

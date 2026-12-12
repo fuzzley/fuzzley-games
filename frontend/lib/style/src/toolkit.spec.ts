@@ -1,6 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { compileString } from "sass";
+import { HUES } from "./themes.ts";
 
 /** Returns the compressed CSS of a rule whose body calls the toolkit. */
 function compiled(body: string): string {
@@ -543,5 +544,13 @@ describe("the toolkit's mixins", () => {
     expect(compiled("@include fz.choice-tile;")).toContain(
       ".it[aria-checked=true]{border-color:var(--fz-accent);background:var(--fz-accent-wash);color:var(--fz-text)}",
     );
+  });
+});
+
+describe("the hues it forwards", () => {
+  it("are those themes.ts lists, in its order", () => {
+    const css = compiled('content: "#{fz.$hues}";');
+
+    expect(declarations(css, ".it")).toEqual([`content:"${HUES.join(", ")}"`]);
   });
 });

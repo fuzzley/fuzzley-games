@@ -24,6 +24,11 @@ describe("HomeComponent", () => {
       .map((heading) => heading.textContent.trim());
   }
 
+  /** Returns each row's section, named by its heading. */
+  function shelves(): HTMLElement[] {
+    return screen.getAllByRole("region");
+  }
+
   /** Returns the labels of the Play links inside an element. */
   function gamesIn(part: HTMLElement): string[] {
     return within(part)
@@ -39,6 +44,35 @@ describe("HomeComponent", () => {
       "Solitaire",
       "Puzzles",
     ]);
+  });
+
+  it("sets each row on a shelf in its hue", async () => {
+    await renderHome();
+
+    expect(shelves().map((shelf) => shelf.dataset["hue"])).toEqual([
+      "violet",
+      "green",
+      "blue",
+    ]);
+  });
+
+  it("features the Originals' shelf alone", async () => {
+    await renderHome();
+
+    expect(
+      shelves().map((shelf) => shelf.classList.contains("featured")),
+    ).toEqual([true, false, false]);
+  });
+
+  it("gives each shelf its row's fuzzball", async () => {
+    await renderHome();
+
+    expect(
+      shelves().map(
+        (shelf) =>
+          shelf.querySelector<HTMLElement>("app-row-mascot")?.dataset["hue"],
+      ),
+    ).toEqual(["violet", "green", "blue"]);
   });
 
   it("links each row to its full list", async () => {
