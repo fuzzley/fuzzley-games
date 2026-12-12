@@ -26,8 +26,9 @@ one commit at the owner's word:
    `src/rules/visits/golden/`, `src/testing/fixtures/` and
    `tools/sounds/measures.json`. When adding or changing content, update the
    affected baselines deliberately, verify with `yarn report:visits` that
-   every visit is still granted in full, review the baseline diffs and name
-   what moved in the commit's body.
+   every visit is still granted in full, check each moved value as the
+   testing skill's "Pinned Baselines and Generated Files" says, and name
+   what moved, and what it was checked against, in the commit's body.
 
 ## A Thing Worn
 

@@ -45,9 +45,33 @@ Then:
   `room_motion.json`, `art_marks.json`, `art_views.json`) hold pinned judge,
   report, catalog, solver, surprise, room-motion and art baselines;
   `start.spec.ts` and `visit_files.spec.ts` hold `src/rules/catalog/start.json`,
-  the sets' JSON and `guests.json` to `catalogs.json`. Update pinned
-  baselines deliberately when a rule, visit or drawing changes, and review
-  the diff rather than regenerating blindly from the game under test.
+  the sets' JSON and `guests.json` to `catalogs.json`. Update one only
+  when a rule, a visit or a drawing changes on purpose, never by pasting
+  in what the game now answers.
+- **Check each new or moved value against something the game didn't
+  make** before it is pinned: a judgment against its wishes worked by
+  hand, a report row against its visit played by hand, a mark against the
+  drawing's numbers worked by hand (a disc's middle and radius, a dye's
+  ink) and the drawing looked at. Where one change moves many values, as a
+  dye retuned moves every drawing in it, hand-work one case of each kind
+  it moves, and show by the digests' values, read as below, that the rest
+  differ only where the change reaches. The commit's body says what each
+  was checked against.
+- **Read a moved digest through the values it stands for.** A digest of
+  `canonicalDigest()` (`src/testing/digest.ts`), as `art_marks.json`,
+  `art_views.json`'s `furOf` and the digests in `catalogs.json`,
+  `room_motion.json` and `surprise.json` are, says in a diff only that
+  something moved. Where `MARKS_OUT` names a folder, each digest a spec
+  takes is written there as `<digest>.txt`: each value the spec passed,
+  in its order, as indented JSON, a blank line between. A drawing through
+  `portMarks()` gives a mark a value; a thing worn or a room thing gives
+  its 12 dyes' `{ behind, over }` marks, in `DYE_IDS` order. With the
+  change committed, run the `pure` specs so on the commit before it
+  (`git switch --detach HEAD~`), then on the change (`git switch -`), both
+  into the same absolute folder:
+  `MARKS_OUT=<folder> yarn vitest run --project pure` (some 20 s), or one
+  spec's path after it. Then `diff <folder>/<old>.txt <folder>/<new>.txt`
+  for each digest the fixture's diff moves.
 - **Never edit a file a script writes, or one a player's game wrote.**
   Change what the script reads, and run it:
   - the sound sprite in `src/scene/sounds/`, which `yarn build:sounds`
@@ -129,9 +153,9 @@ content.
    `tools/sounds/measures.json`) stands, and the code moves to it unless
    retuned deliberately.
 4. **Where the owner deliberately changes a rule, drawing, feel or visit,**
-   update the affected pinned baselines in the same commit, review every
-   baseline diff carefully, and name the reason and moved files in the
-   commit's body.
+   update the affected pinned baselines in the same commit, each checked
+   as "Pinned Baselines and Generated Files" says, and name the reason,
+   the moved files and what each was checked against in the commit's body.
 
 ## The Moments
 

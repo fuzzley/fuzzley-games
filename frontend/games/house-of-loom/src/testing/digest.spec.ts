@@ -1,4 +1,18 @@
-import { canonicalDigest } from "./digest";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { MARKS_OUT, canonicalDigest } from "./digest";
+
+/** Has MARKS_OUT name a folder of the test's own until it finishes, the folder then taken away, and returns the folder. */
+function marksOutForTest(): string {
+  const folder = mkdtempSync(join(tmpdir(), "digested-"));
+  vi.stubEnv(MARKS_OUT, folder);
+  onTestFinished(() => {
+    vi.unstubAllEnvs();
+    rmSync(folder, { recursive: true, force: true });
+  });
+  return folder;
+}
 
 describe("canonicalDigest", () => {
   it("produces the known SHA-256 hex digest of canonical JSON", () => {
@@ -42,5 +56,54 @@ describe("canonicalDigest", () => {
 
   it("preserves list element order", () => {
     expect(canonicalDigest([[1, 2]])).not.toBe(canonicalDigest([[2, 1]]));
+  });
+
+  it("writes the values a digest is made of, each as indented JSON, to the folder MARKS_OUT names, as the digest's file", () => {
+    const folder = marksOutForTest();
+
+    const digest = canonicalDigest([
+      ["disc at=0 0 r=10", "  path d=M0 0"],
+      { b: 2, a: undefined },
+    ]);
+
+    expect(readFileSync(join(folder, `${digest}.txt`), "utf8")).toBe(
+      [
+        "[",
+        '  "disc at=0 0 r=10",',
+        '  "  path d=M0 0"',
+        "]",
+        "",
+        "{",
+        '  "a": {',
+        '    "__undefined__": true',
+        "  },",
+        '  "b": 2',
+        "}",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("gives the same digest whether or not MARKS_OUT names a folder", () => {
+    const values = [["disc at=0 0 r=10"], { b: 2, a: 1 }];
+    const unwritten = canonicalDigest(values);
+    marksOutForTest();
+
+    const written = canonicalDigest(values);
+
+    expect(written).toBe(unwritten);
+  });
+
+  it("writes nothing, and gives the same digest, where MARKS_OUT is empty", () => {
+    const values = [["disc at=0 0 r=10"], { b: 2, a: 1 }];
+    const unwritten = canonicalDigest(values);
+    vi.stubEnv(MARKS_OUT, "");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
+    const empty = canonicalDigest(values);
+
+    expect(empty).toBe(unwritten);
   });
 });
