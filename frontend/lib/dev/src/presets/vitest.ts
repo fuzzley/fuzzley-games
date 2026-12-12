@@ -25,6 +25,11 @@ import type { CoverageOptions, InlineConfig } from "vitest/node";
 /** The floors `yarn test:coverage` fails below, for the whole suite or by glob. */
 export type Thresholds = NonNullable<CoverageOptions["thresholds"]>;
 
+/** The floor a glob's files are held to together, as a share of each measure. */
+export type Floor = Readonly<
+  Record<"statements" | "branches" | "functions" | "lines", number>
+>;
+
 /** Says what a workspace's coverage measures, and the floors it holds. */
 export interface Coverage {
   /**
@@ -66,15 +71,29 @@ export interface Projects {
    * benchmarks in any layer.
    */
   readonly sim?: readonly string[];
+  /**
+   * The folders whose code `pure`'s specs import though their own specs run
+   * in `dom`, such as the site's models, which its scripts read: `dom`
+   * compiles their code with Vite's oxc, as it does `pure`'s, so that
+   * coverage adds up their runs in both.
+   */
+  readonly shared?: readonly string[];
 }
 
 /**
  * Says what an Angular workspace's coverage measures and the floors it
- * holds, and the projects its specs run in, where it splits them.
+ * holds, the projects its specs run in, where it splits them, and what a
+ * build defines for its code.
  */
 export interface AngularTests extends Coverage {
   /** The projects its specs run in: one, in jsdom, unless given. */
   readonly projects?: Projects;
+  /**
+   * The names its code reads that a build defines, each with the code Vite
+   * puts in its place in every spec, as its `define` does, such as a stamp
+   * of the build.
+   */
+  readonly define?: Readonly<Record<string, string>>;
 }
 
 /** The settings that say how and where a workspace's specs run. */
@@ -131,6 +150,24 @@ export function coverage(
     ...(exclude === undefined ? {} : { exclude: [...exclude] }),
     thresholds,
   };
+}
+
+/**
+ * Returns the floor files are held to together, for a workspace's
+ * `thresholds`, keyed by one glob that matches each of them: none for no
+ * files. The files are plain paths from the workspace's folder, such as
+ * those a game holds as its rules are.
+ */
+export function jointFloor(
+  files: readonly string[],
+  floor: Floor,
+): Readonly<Record<string, Floor>> {
+  const [first, ...rest] = files;
+  if (first === undefined) {
+    return {};
+  }
+  // A brace of one path matches nothing, as a glob reads `{a}` as itself.
+  return { [rest.length === 0 ? first : `{${files.join(",")}}`]: floor };
 }
 
 /**
@@ -201,6 +238,7 @@ export function nodeSpecs(
 export function angularTests({
   exclude = [],
   projects,
+  define,
   ...rest
 }: AngularTests): ViteUserConfig {
   const measured = coverage({
@@ -210,6 +248,7 @@ export function angularTests({
   if (projects === undefined) {
     return {
       plugins: [angular(), rawLeftToVite(), phaserFromCommonJs()],
+      ...defining(define),
       test: { ...angularSpecs(), ...rootSettings(), coverage: measured },
     };
   }
@@ -217,7 +256,7 @@ export function angularTests({
     test: {
       ...rootSettings(),
       coverage: measured,
-      projects: angularProjects(projects),
+      projects: angularProjects(projects, define),
     },
   };
 }
@@ -273,21 +312,23 @@ export function phaserFromCommonJs(): Plugin {
 /**
  * Returns the Vitest projects an Angular workspace's specs run in, each a
  * config of its own, so each starts only what its specs need: `dom`,
- * `pure` and, where it has simulations, `sim`. Each is handed the
- * {@link workers} the root has, which it would not take from it, and which
- * Vitest needs alike in each to run them side by side.
+ * `pure` and, where it has simulations, `sim`. Each is handed what the
+ * workspace defines, and the {@link workers} the root has, neither of which
+ * it would take from it, and the second of which Vitest needs alike in each
+ * to run them side by side.
  */
-function angularProjects({
-  root,
-  pure,
-  sim = [],
-}: Projects): TestProjectInlineConfiguration[] {
-  const compilers = compilersOf(root, pure);
+function angularProjects(
+  { root, pure, sim = [], shared = [] }: Projects,
+  define: Readonly<Record<string, string>> | undefined,
+): TestProjectInlineConfiguration[] {
+  const compilers = compilersOf(root, [...pure, ...shared]);
   const simulations = specsIn(sim);
-  const shared = workers();
+  const threads = workers();
+  const defined = defining(define);
   const projects: TestProjectInlineConfiguration[] = [
     {
       extends: false,
+      ...defined,
       plugins: [
         angular(),
         compilers.analog,
@@ -301,6 +342,7 @@ function angularProjects({
             ...["tsconfig.json", "tsconfig.spec.json"].map((name) =>
               textOf(join(root, name)),
             ),
+            JSON.stringify(define ?? {}),
           ].join("\n"),
         ),
       ],
@@ -308,7 +350,7 @@ function angularProjects({
       test: {
         name: "dom",
         ...angularSpecs(),
-        ...shared,
+        ...threads,
         // Every spec under `src/` the other two don't run, so none there
         // runs in neither.
         exclude: [...configDefaults.exclude, ...simulations, ...specsIn(pure)],
@@ -316,10 +358,11 @@ function angularProjects({
     },
     {
       extends: false,
+      ...defined,
       test: {
         name: "pure",
         ...nodeSpecs(specsIn(pure)),
-        ...shared,
+        ...threads,
         exclude: [...configDefaults.exclude, ...simulations],
       },
     },
@@ -327,16 +370,17 @@ function angularProjects({
   if (sim.length > 0) {
     projects.push({
       extends: false,
-      test: { name: "sim", ...nodeSpecs(simulations), ...shared },
+      ...defined,
+      test: { name: "sim", ...nodeSpecs(simulations), ...threads },
     });
   }
   return projects;
 }
 
 /**
- * Returns how `dom` compiles its code: that of `pure`'s folders with Vite's
- * oxc, as `pure` does, and the rest with Analog's plugin, which passes the
- * first by.
+ * Returns how `dom` compiles its code: that of the folders it is handed,
+ * `pure`'s and those whose code `pure`'s specs share, with Vite's oxc, as
+ * `pure` does, and the rest with Analog's plugin, which passes the first by.
  *
  * Coverage adds up a file's runs in two projects only where both compiled
  * it alike, or each of its functions would count twice, untested in the
@@ -344,13 +388,13 @@ function angularProjects({
  */
 function compilersOf(
   root: string,
-  pure: readonly string[],
+  folders: readonly string[],
 ): {
   readonly analog: AnalogIntegrationPlugin;
   readonly oxc: { readonly include: RegExp };
 } {
   const shared = new RegExp(
-    `^${escaped(normalizePath(root))}/(?:${pure.map(escaped).join("|")})/.*\\.ts$`,
+    `^${escaped(normalizePath(root))}/(?:${folders.map(escaped).join("|")})/.*\\.ts$`,
   );
   return {
     analog: passedByAnalog(shared),
@@ -401,6 +445,13 @@ function rawLeftToVite(): AnalogIntegrationPlugin {
 /** Returns a file's text, or nothing where there is no such file. */
 function textOf(path: string): string {
   return existsSync(path) ? readFileSync(path, "utf8") : "";
+}
+
+/** Returns a config's `define`, left out where a workspace defines nothing. */
+function defining(
+  define: Readonly<Record<string, string>> | undefined,
+): Pick<ViteUserConfig, "define"> {
+  return define === undefined ? {} : { define: { ...define } };
 }
 
 /** Returns the globs of the specs under each folder. */

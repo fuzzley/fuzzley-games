@@ -21,6 +21,7 @@ import {
   angularSpecs,
   angularTests,
   coverage,
+  jointFloor,
   nodeSpecs,
   nodeTests,
   phaserFromCommonJs,
@@ -474,6 +475,21 @@ describe("angularTests", () => {
       thresholds: THRESHOLDS,
     });
   });
+
+  it("defines for the specs' code what it is handed", () => {
+    const config = angularTests({
+      thresholds: THRESHOLDS,
+      define: { __STAMP__: '"dev"' },
+    });
+
+    expect(config.define).toEqual({ __STAMP__: '"dev"' });
+  });
+
+  it("defines nothing where it is handed nothing", () => {
+    const config = angularTests({ thresholds: THRESHOLDS });
+
+    expect("define" in config).toBe(false);
+  });
 });
 
 describe("angularTests, given projects", () => {
@@ -585,6 +601,56 @@ describe("angularTests, given projects", () => {
     ).toEqual([true, true, false, false, false]);
   });
 
+  it("leaves to oxc in dom the code of the folders it shares with pure, but runs their specs in dom alone", () => {
+    const projects = projectsOf(
+      angularTests({
+        thresholds: THRESHOLDS,
+        projects: { ...PROJECTS, shared: ["src/models"] },
+      }),
+    );
+    const dom = projects.get("dom");
+
+    expect({
+      oxc: oxcCodeOf(dom).test(`${ROOT}/src/models/catalog.ts`),
+      domLeavesOut: dom?.test?.exclude?.includes("src/models/**/*.spec.ts"),
+      pureRuns: projects.get("pure")?.test?.include,
+    }).toEqual({
+      oxc: true,
+      domLeavesOut: false,
+      pureRuns: [
+        "src/rules/**/*.spec.ts",
+        "src/testing/**/*.spec.ts",
+        "tools/**/*.spec.ts",
+      ],
+    });
+  });
+
+  it("defines in each project what it is handed, which none would take from the config", () => {
+    const projects = projectsOf(
+      angularTests({
+        thresholds: THRESHOLDS,
+        projects: PROJECTS,
+        define: { __STAMP__: '"dev"' },
+      }),
+    );
+
+    expect([...projects.values()].map((project) => project.define)).toEqual([
+      { __STAMP__: '"dev"' },
+      { __STAMP__: '"dev"' },
+      { __STAMP__: '"dev"' },
+    ]);
+  });
+
+  it("defines nothing in a project where it is handed nothing", () => {
+    const projects = projectsOf(
+      angularTests({ thresholds: THRESHOLDS, projects: PROJECTS }),
+    );
+
+    expect(
+      [...projects.values()].map((project) => "define" in project),
+    ).toEqual([false, false, false]);
+  });
+
   it("has Analog's plugin in dom pass by the code it leaves to oxc, without a look", async () => {
     const dom = projectsOf(
       angularTests({ thresholds: THRESHOLDS, projects: PROJECTS }),
@@ -618,6 +684,23 @@ describe("angularTests, given projects", () => {
     );
 
     expect(keys[0]).toEqual(expect.any(String));
+    expect(keys[0]).not.toEqual(keys[1]);
+  });
+
+  it("keys dom's cached modules by what it defines", () => {
+    const keys = [{ __STAMP__: '"dev"' }, { __STAMP__: '"main"' }].map(
+      (define) =>
+        cacheKeyOf(
+          projectsOf(
+            angularTests({
+              thresholds: THRESHOLDS,
+              projects: PROJECTS,
+              define,
+            }),
+          ).get("dom"),
+        ),
+    );
+
     expect(keys[0]).not.toEqual(keys[1]);
   });
 
@@ -745,6 +828,29 @@ describe("phaserFromCommonJs", () => {
     const resolved = await resolvedFromNoFile();
 
     expect(resolved).toBeNull();
+  });
+});
+
+describe("jointFloor", () => {
+  it("holds no files to no floor", () => {
+    expect(jointFloor([], THRESHOLDS)).toEqual({});
+  });
+
+  it("keys one file's floor by its path, which a brace of it alone would not match", () => {
+    expect(jointFloor(["src/testing/solver.ts"], THRESHOLDS)).toEqual({
+      "src/testing/solver.ts": THRESHOLDS,
+    });
+  });
+
+  it("keys several files' floor by one brace that matches each", () => {
+    expect(
+      jointFloor(
+        ["src/testing/solver.ts", "src/testing/careless.ts"],
+        THRESHOLDS,
+      ),
+    ).toEqual({
+      "{src/testing/solver.ts,src/testing/careless.ts}": THRESHOLDS,
+    });
   });
 });
 

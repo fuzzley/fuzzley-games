@@ -18,8 +18,7 @@ are relative to the repository's root.
   `angularTests()`,** given its floors (`frontend/lib/dev/src/presets/vitest.ts`).
   Every `*.spec.ts` under `src/` runs in jsdom, after the workspace's
   `src/test-setup.ts`, which starts the TestBed, loads jest-dom's matchers
-  and stands in for what jsdom lacks. The site builds its projects from the
-  same file's pieces, in `frontend/site/vitest.config.ts`.
+  and stands in for what jsdom lacks.
 - **A run started in one workspace off CI takes about a quarter of the
   cores, a jsdom worker starts afresh once its heap passes 512 MB, and a
   test that passes over 40% of its time limit is named once the run ends,
@@ -30,7 +29,9 @@ are relative to the repository's root.
 - **Where the config names `projects`, a spec's folder sets where it runs:**
   in Node, with no page, under a folder the config lists as `pure` or
   `sim`, such as a game's rules and view, and in jsdom (`dom`) anywhere
-  else.
+  else. A folder listed as `shared`, such as the site's models, which its
+  scripts read, has its specs run in `dom`, and its code compiled there as
+  in `pure`.
 
 ## Components
 

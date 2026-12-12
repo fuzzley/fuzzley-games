@@ -1,4 +1,4 @@
-import { angularTests } from "@fz/dev/vitest";
+import { angularTests, jointFloor } from "@fz/dev/vitest";
 import { defineConfig } from "vitest/config";
 import { HELD_AS_RULES } from "./eslint.config.js";
 
@@ -9,12 +9,6 @@ const PURE_FLOOR = {
   functions: 100,
   lines: 100,
 };
-
-/** The glob matching every helper in `src/testing/` held as the rules are, from `eslint.config.js`. */
-const HELD_AS_RULES_GLOB =
-  HELD_AS_RULES.length === 1
-    ? (HELD_AS_RULES[0] ?? "")
-    : `{${HELD_AS_RULES.join(",")}}`;
 
 export default defineConfig(
   angularTests({
@@ -29,12 +23,12 @@ export default defineConfig(
       "src/view/**": PURE_FLOOR,
       // The specs' helpers held as the rules are, from `eslint.config.js`, a
       // little under their figures.
-      [HELD_AS_RULES_GLOB]: {
+      ...jointFloor(HELD_AS_RULES, {
         statements: 98,
         branches: 96,
         functions: 100,
         lines: 98,
-      },
+      }),
       // The scene and the shell at Asteroid Breaker's floors, so a part
       // without specs fails the run.
       "src/scene/**": {

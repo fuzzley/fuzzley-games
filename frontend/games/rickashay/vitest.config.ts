@@ -1,4 +1,4 @@
-import { angularTests } from "@fz/dev/vitest";
+import { angularTests, jointFloor } from "@fz/dev/vitest";
 import { defineConfig } from "vitest/config";
 import { HELD_AS_RULES } from "./eslint.config.js";
 
@@ -9,16 +9,6 @@ const PURE_FLOOR = {
   functions: 100,
   lines: 100,
 };
-
-/** Coverage threshold map spanning every helper on `HELD_AS_RULES`, empty when none are listed. */
-const HELD_AS_RULES_THRESHOLDS =
-  HELD_AS_RULES.length === 0
-    ? {}
-    : {
-        [HELD_AS_RULES.length === 1
-          ? (HELD_AS_RULES[0] ?? "")
-          : `{${HELD_AS_RULES.join(",")}}`]: PURE_FLOOR,
-      };
 
 export default defineConfig(
   angularTests({
@@ -34,7 +24,7 @@ export default defineConfig(
       // The players and the checks the certificates, the floors and the
       // marks are found and held with, and the run the scripts keep, held
       // as the rules are, at their floor.
-      ...HELD_AS_RULES_THRESHOLDS,
+      ...jointFloor(HELD_AS_RULES, PURE_FLOOR),
       // The scene and the shell at Brick Fuzz Pop's floors, so a part
       // without specs fails the run.
       "src/scene/**": {

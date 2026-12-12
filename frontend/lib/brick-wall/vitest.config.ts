@@ -35,8 +35,10 @@ export default defineConfig(
     },
     projects: {
       root: import.meta.dirname,
-      // The rules, the view and the specs' helpers touch no page.
-      pure: ["src/rules", "src/view", "src/testing"],
+      // The rules, the view, the specs' helpers and the scripts touch no
+      // page. No script has a spec yet, but one would run in no project
+      // were `tools` left out.
+      pure: ["src/rules", "src/view", "src/testing", "tools"],
       // The specs that time what they run, in a folder named benchmarks in
       // any layer, a glob each lift's folder matches without a line here,
       // and without the coverage that would slow them several times over:
