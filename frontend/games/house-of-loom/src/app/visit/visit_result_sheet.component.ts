@@ -85,9 +85,10 @@ const GIFT_ID = "visit-result-gift";
  * as its shelf tile with Liana's face in its corner and `thanksOf()` under
  * it (decisions 46 and 50).
  *
- * A gift that arrives off the loom once the sheet is already open is
- * announced through the sheet's live region; one shown as the sheet opens
- * is part of the dialog's description instead.
+ * A gift that shows once the sheet is already open, as it comes off the
+ * loom or as its picture is drawn, is announced through the sheet's live
+ * region; one shown as the sheet opens is part of the dialog's description
+ * instead.
  *
  * Its buttons are `resultButtons()`'. Next request or Next guest begins
  * the next visit, a guest in the guest room stripped for it; Keep dressing
@@ -201,6 +202,20 @@ export class VisitResultSheetComponent {
         this.answer(played);
       });
     });
+    // Whether the sheet is open with no gift: one shown next is said, where
+    // one shown as the sheet opens is in the description read with it.
+    let openBare = false;
+    effect(() => {
+      const shown = this.shown();
+      const open = shown?.open === true;
+      const gift = shown?.gift ?? null;
+      if (open && gift !== null && openBare) {
+        untracked(() => {
+          this.announcer.say(`${gift.label}. ${gift.thanks}`);
+        });
+      }
+      openBare = open && gift === null;
+    });
     inject(DestroyRef).onDestroy(() => {
       this.timers.clear();
     });
@@ -275,17 +290,9 @@ export class VisitResultSheetComponent {
         update({ lit: index + 1 });
       });
     }
-    const given = change.gift;
-    if (card?.giftMs !== undefined && !risesWithGift && given !== undefined) {
+    if (card?.giftMs !== undefined && !risesWithGift) {
       this.timers.after(card.giftMs - sinceMs, () => {
         update({ giftShown: true });
-        if (this.shown()?.open === true) {
-          const thanks = thanksOf(
-            entry.data,
-            change.judged.granted.every(Boolean),
-          );
-          this.announcer.say(`${giftLabel(given)}. ${thanks}`);
-        }
       });
     }
   }

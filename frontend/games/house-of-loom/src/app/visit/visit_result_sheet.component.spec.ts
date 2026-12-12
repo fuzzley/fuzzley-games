@@ -22,13 +22,17 @@ import { type VisitKey, keyOf } from "../../rules/visits/visit";
 import { CHUNK_WAIT } from "../../testing/chunk_wait";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { player, stopTime } from "../../testing/still_clock";
+import { ROOM_ART } from "../../view/art/room/room_art";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import type { CardShown } from "../../view/moment/moment";
+import type { RoomArt } from "../../view/stage/stage_drawing";
+import { HouseArtService } from "../pictures/house_art.service";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../play/settings.service";
 import { StagePaletteService } from "../play/stage_palette.service";
+import { VIEW_KIT, type ViewKit } from "../play/view_kit";
 import { ViewKitService } from "../play/view_kit.service";
-import { LOAD_VIEW_KIT } from "../tokens";
+import { LOAD_HOUSE_ART, LOAD_VIEW_KIT } from "../tokens";
 import { VisitResultSheetComponent } from "./visit_result_sheet.component";
 
 /** What the first request is granted by: a hat, glasses and something for the neck. */
@@ -59,20 +63,31 @@ interface RenderedResult {
 /** The time on the game's clock, in milliseconds, which moves only as a spec lets time pass. */
 let clockMs = 0;
 
-/** Renders the result on a page painted in a dark palette, the view's parts arrived unless a spec holds them, in full motion, the game begun at the front door with any of it given, and time faked from then on, the game's clock at 0 until time passes. */
+/** Holds the view's parts until the spec lets them arrive with what this returns. */
+function holdViewKit(): () => Promise<void> {
+  let release: (kit: ViewKit) => void = () => undefined;
+  const held = new Promise<ViewKit>((resolve) => {
+    release = resolve;
+  });
+  TestBed.configureTestingModule({
+    providers: [{ provide: LOAD_VIEW_KIT, useValue: () => held }],
+  });
+  return async () => {
+    release(VIEW_KIT);
+    await TestBed.inject(ViewKitService).arrived;
+    TestBed.tick();
+  };
+}
+
+/** Renders the result on a page painted in a dark palette, the view's parts arrived unless a spec holds them with {@link holdViewKit}, in full motion, the game begun at the front door with any of it given, and time faked from then on, the game's clock at 0 until time passes. */
 async function renderResult(
   game: Partial<Game> = {},
-  kit: "arrived" | "loading" = "arrived",
+  kit: "arrived" | "held" = "arrived",
 ): Promise<RenderedResult> {
   clockMs = 0;
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
   const { fixture } = await render(VisitResultSheetComponent, {
-    providers: [
-      { provide: NOW, useValue: () => clockMs },
-      ...(kit === "loading"
-        ? [{ provide: LOAD_VIEW_KIT, useValue: () => new Promise(() => null) }]
-        : []),
-    ],
+    providers: [{ provide: NOW, useValue: () => clockMs }],
   });
   TestBed.inject(SettingsService).update({ lessMotion: false });
   const service = TestBed.inject(GameService);
@@ -240,7 +255,8 @@ describe("VisitResultSheetComponent", () => {
   });
 
   it("rises at once, its stars lit and no gift drawn, where the view's parts haven't arrived to play Done's moment", async () => {
-    const { game } = await renderResult({}, "loading");
+    holdViewKit();
+    const { game } = await renderResult({}, "held");
 
     doneIn(game, "request:first-customer", ["crown"]);
     pass(0);
@@ -367,6 +383,22 @@ describe("VisitResultSheetComponent", () => {
     pass((card.giftMs ?? Number.NaN) - card.fromMs);
 
     expect(announcer.message()).toBe("");
+  });
+
+  it("announces the gift as the view's parts arrive, where the sheet rose at once without them", async () => {
+    const arrive = holdViewKit();
+    const { game } = await renderResult({}, "held");
+    doneIn(game, "request:first-customer", ["crown"]);
+    pass(0);
+    const announcer = TestBed.inject(AnnouncerService);
+    announcer.clear();
+
+    await arrive();
+
+    expect(within(shownResult()).getByText("New: Monocle")).toBeVisible();
+    expect(announcer.message()).toBe(
+      "New: Monocle. Thank you! Liana wove you this.",
+    );
   });
 
   it("draws the gift as its tile is drawn, Liana's face in its corner", async () => {
@@ -566,6 +598,22 @@ describe("VisitResultSheetComponent, for a guest", () => {
     return { ...NO_PROGRESS, stars: Object.fromEntries(stars) };
   }
 
+  /** Holds the house's drawings, which a room thing's picture is drawn from, until the spec lets them arrive with what this returns. */
+  function holdHouseArt(): () => Promise<void> {
+    let release: (art: RoomArt) => void = () => undefined;
+    const held = new Promise<RoomArt>((resolve) => {
+      release = resolve;
+    });
+    TestBed.configureTestingModule({
+      providers: [{ provide: LOAD_HOUSE_ART, useValue: () => held }],
+    });
+    return async () => {
+      release(ROOM_ART);
+      await TestBed.inject(HouseArtService).drawings();
+      TestBed.tick();
+    };
+  }
+
   /** Begins a guest's stay, puts what is given in the guest room, presses Done and lets the result rise. */
   async function stayed(
     visit: VisitKey,
@@ -611,6 +659,49 @@ describe("VisitResultSheetComponent, for a guest", () => {
         "I slept like a ball of wool. I wove you this. Well, Liana did.",
       ),
     ).toBeVisible();
+  });
+
+  it("says nothing of a gift off the loom while the house's drawings it is drawn from load", async () => {
+    holdHouseArt();
+    const game = await stayed("guest:first-guest", EVERY_GUEST_WISH);
+    const announcer = TestBed.inject(AnnouncerService);
+    announcer.clear();
+
+    pass((cardOf(game).giftMs ?? Number.NaN) - cardOf(game).fromMs);
+
+    expect([
+      within(shownResult()).queryByText("New: Flower rug"),
+      announcer.message(),
+    ]).toEqual([null, ""]);
+  });
+
+  it("announces a gift off the loom as its picture arrives on the sheet", async () => {
+    const arrive = holdHouseArt();
+    const game = await stayed("guest:first-guest", EVERY_GUEST_WISH);
+    pass((cardOf(game).giftMs ?? Number.NaN) - cardOf(game).fromMs);
+    const announcer = TestBed.inject(AnnouncerService);
+    announcer.clear();
+
+    await arrive();
+
+    expect(within(shownResult()).getByText("New: Flower rug")).toBeVisible();
+    expect(announcer.message()).toBe(
+      "New: Flower rug. I slept like a ball of wool. I wove you this. Well, Liana did.",
+    );
+  });
+
+  it("announces a gift the player has already as its picture arrives on a sheet that rose without it", async () => {
+    const arrive = holdHouseArt();
+    await stayed("guest:first-guest", EVERY_GUEST_WISH, guestsOpenTo(2));
+    const announcer = TestBed.inject(AnnouncerService);
+    announcer.clear();
+
+    await arrive();
+
+    expect(within(shownResult()).getByText("Yours: Flower rug")).toBeVisible();
+    expect(announcer.message()).toBe(
+      "Yours: Flower rug. I slept like a ball of wool. I wove you this. Well, Liana did.",
+    );
   });
 
   it("offers the next guest, or to keep decorating, where a star is earned", async () => {
