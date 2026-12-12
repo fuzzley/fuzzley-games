@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { describe, it, expect } from "vitest";
 import { packState, unpackState } from "@fz/game-ui/bug_report";
 import { installCompressionStreams } from "@fz/game-ui/testing";

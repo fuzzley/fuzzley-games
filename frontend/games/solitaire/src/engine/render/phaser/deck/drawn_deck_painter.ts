@@ -289,12 +289,11 @@ export function phaserDrawnDeckTextures(
   };
 }
 
-/** Makes a canvas in the browser, or returns null outside one. */
+/** Makes a canvas in the page, or returns null where it draws no 2D. */
 export function createBrowserCanvas(
   width: number,
   height: number,
 ): PaintSurface | null {
-  if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;

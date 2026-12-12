@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { TestBed, type ComponentFixture } from "@angular/core/testing";
 import { DebugPanelComponent } from "./debug_panel.component";

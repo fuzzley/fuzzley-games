@@ -79,9 +79,9 @@ with nothing else around them.
    where the browser's toolbar should take another role than `bar`, or
    `null` where the app sets `theme-color` itself, as
    `frontend/games/solitaire/src/ui/app/main.ts` does. Have the specs' setup
-   call `installDialogPolyfill` from `@fz/ui/testing` and give each test
-   `provideMemoryStorage()`, as `frontend/games/solitaire/src/test-setup.ts`
-   does.
+   call `setupAngularTests()` from `@fz/ui/testing`, which installs the
+   dialog polyfill, and hand each test `provideMemoryStorage()` through its
+   `providers`, as `frontend/games/solitaire/src/test-setup.ts` does.
 6. **Check text on the table.** Text on glass over the app's own table
    depends on the table too: hold it to 4.5:1 over every table color, as
    `frontend/games/solitaire/src/ui/app/styles/contrast.spec.ts` does. A

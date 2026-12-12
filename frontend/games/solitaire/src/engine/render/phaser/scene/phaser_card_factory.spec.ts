@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 import { Filters, GameObjects, Textures } from "phaser";
 import type { HostedScene } from "@fz/phaser/host";

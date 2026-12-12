@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import type { SceneRun } from "@fz/phaser/testing";
 import { DEFAULT_DESKTOP_CARD_DECK } from "@/engine/render/deck/card_deck";
 import { cardAtlasTextureKey } from "@/engine/render/phaser/deck/card_deck_atlas";

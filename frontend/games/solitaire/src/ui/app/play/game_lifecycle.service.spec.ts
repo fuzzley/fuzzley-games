@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { describe, it, expect, vi } from "vitest";
 import { TestBed } from "@angular/core/testing";
 import type { GamePosition } from "./game_position";

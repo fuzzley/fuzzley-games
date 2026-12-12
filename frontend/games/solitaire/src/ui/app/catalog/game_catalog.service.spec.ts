@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 import { TestBed } from "@angular/core/testing";
 import { Router } from "@angular/router";

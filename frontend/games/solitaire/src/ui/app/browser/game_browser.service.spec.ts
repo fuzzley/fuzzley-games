@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { describe, it, expect } from "vitest";
 import { TestBed } from "@angular/core/testing";
 import { GameBrowserService } from "./game_browser.service";

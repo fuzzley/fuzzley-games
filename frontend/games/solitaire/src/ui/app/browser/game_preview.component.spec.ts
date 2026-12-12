@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { describe, it, expect } from "vitest";
 import { TestBed, type ComponentFixture } from "@angular/core/testing";
 import { GamePreviewComponent } from "./game_preview.component";

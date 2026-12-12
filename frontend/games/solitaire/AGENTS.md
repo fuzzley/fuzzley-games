@@ -22,8 +22,4 @@ game's, in [frontend/games/AGENTS.md](../AGENTS.md), the frontend's, in
 - **A spec of a component that reads the game, the catalog or the
   presentation builds its TestBed with `configureUiTestBed()`**
   (`src/testing/ui/testbed.ts`), which stands mocks in for those services.
-  A spec of one of the services themselves builds its own. Either goes
-  under `// @vitest-environment jsdom`, since specs here run in Node unless
-  one asks. That line also puts a spec in the `dom` project, the only one
-  that loads Angular's compiler, so a spec that imports a library's Angular
-  entry, such as `@fz/game-ui/bug_report`, carries it too.
+  A spec of one of the services themselves builds its own.

@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { describe, it, expect, afterEach } from "vitest";
 import { CANVAS, type Display, GameObjects } from "phaser";
 import type { HostedScene } from "@fz/phaser/host";
