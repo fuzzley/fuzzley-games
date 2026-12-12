@@ -74,8 +74,9 @@ are relative to the repository's root.
   hands it to `provideMemoryStorage()` each time.
 - **A service reads what is stored when it is made,** so store an entry
   before the first `render` or `TestBed.inject`.
-- **No `matchMedia`,** so `GameViewportService` reads a roomy window that
-  allows no motion and is no touch screen. `installFakeViewport()`, from
+- **`matchMedia` matches nothing,** since `setupAngularTests()` stands one
+  in for jsdom's missing one, so `GameViewportService` reads a roomy window
+  that allows no motion and is no touch screen. `installFakeViewport()`, from
   `@fz/ui/testing`, or `@fz/game-ui/testing` in a game, given a width and a
   height, answers the queries it and `ThemeService` ask, and a board's
   `(resolution)`: a light system, a mouse and motion allowed, until
