@@ -17,15 +17,21 @@ are relative to the repository's root.
 - **A workspace's `vitest.config.ts` is `@fz/dev/vitest`'s
   `angularTests()`,** given its floors (`frontend/lib/dev/src/presets/vitest.ts`).
   Every `*.spec.ts` under `src/` runs in jsdom, after the workspace's
-  `src/test-setup.ts`, which starts the TestBed, loads jest-dom's matchers
-  and stands in for what jsdom lacks.
+  `src/test-setup.ts`.
+- **A workspace's `src/test-setup.ts` calls `setupAngularTests()`,** from
+  `@fz/ui/testing`, imported before anything that loads `@angular/*`
+  (`frontend/lib/ui/src/testing/setup_angular_tests.ts`). It starts the
+  TestBed, loads `@angular/compiler` and jest-dom's matchers, and hands
+  each test's TestBed afresh what its `providers` function returns, such
+  as `provideMemoryStorage()`. What it stands in for jsdom, and the options
+  that turn each part on or off, are under "What jsdom Keeps and Lacks".
 - **A run started in one workspace off CI takes about a quarter of the
   cores, a jsdom worker starts afresh once its heap passes 512 MB, and a
   test that passes over 40% of its time limit is named once the run ends,
   and annotated on CI** (`@fz/dev/slow-tests`), unless a command line
-  names its own `--reporter`: `rootSettings()`, which a config of its own
-  spreads into its root `test` block, as Vitest reads the limit and the
-  reporters from no project's.
+  names its own `--reporter`: `rootSettings()`, which `angularTests()` and
+  `nodeTests()` put in the root `test` block, as Vitest reads the limit and
+  the reporters from no project's.
 - **Where the config names `projects`, a spec's folder sets where it runs:**
   in Node, with no page, under a folder the config lists as `pure` or
   `sim`, such as a game's rules and view, and in jsdom (`dom`) anywhere
@@ -57,10 +63,9 @@ are relative to the repository's root.
   on before it renders fakes with `shouldAdvanceTime: true`, or fakes
   `setTimeout` and `clearTimeout` alone (`toFake`).
 - **`vi.waitFor()` gives up after 1 s, whatever a setup tells Testing
-  Library.** Each workspace's `test-setup.ts` sets `asyncUtilTimeout`,
-  which `findBy` and Testing Library's `waitFor` read and `vi.waitFor()`
-  doesn't, so a call of it on real async work passes its own
-  `{ timeout }`.
+  Library.** `setupAngularTests()` sets `asyncUtilTimeout`, which `findBy`
+  and Testing Library's `waitFor` read and `vi.waitFor()` doesn't, so a
+  call of it on real async work passes its own `{ timeout }`.
 
 ## What jsdom Keeps and Lacks
 
@@ -85,16 +90,17 @@ are relative to the repository's root.
   `setSize()` or `setPixelRatio()` says otherwise. It takes itself off once
   the test finishes, so it goes in the test or a `beforeEach`, never a
   `beforeAll`.
-- **No `<dialog>` methods:** `installDialogPolyfill(window)`, from
-  `@fz/ui/testing`, in the setup file.
+- **No `<dialog>` methods:** `setupAngularTests()` installs the `<dialog>`
+  polyfill unless it is given `dialogs: false`, as the site's and
+  `@fz/phaser`'s setups are.
 - **No canvas:** a shell around `<fz-phaser-canvas>` takes
   `provideFakePhaserCanvas()`, from `@fz/phaser/testing`, which loads no
   Phaser.
 - **No `ResizeObserver`:** a board that watches its size is specced inside
   a describe that calls `watchResizes()`, and `resize()` lays it out at a
   size and tells it, both from `@fz/phaser/testing`.
-- **No fonts to load:** a game whose board waits for its fonts gives the
-  page a `document.fonts` in its setup file, as
+- **No fonts to load:** a game whose board waits for its fonts hands
+  `setupAngularTests()` `fonts: true`, as
   `frontend/games/asteroid-breaker/src/test-setup.ts` does.
 - **No layout and no component styles:** every element measures 0 by 0,
   and the test build leaves a component's stylesheet out. A spec asserts on

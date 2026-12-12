@@ -125,11 +125,13 @@ fixtures.
   first.
 - **The worked examples are the games' scene specs:** Snake's, played with
   keys (`frontend/games/snake/src/scene/snake_scene.spec.ts`); Brick
-  Breaker's, its atlas baked at run time, played with keys and the pointer
-  (`frontend/games/brick-breaker/src/scene/bricks_scene.spec.ts`); Asteroid
-  Breaker's, played with keys, the mouse and a deck drawn on the canvas
-  (`frontend/games/asteroid-breaker/src/scene/belt_scene.spec.ts`); Brick
-  Fuzz Pop's, aimed with keys, the mouse, the wheel and fingers
+  Breaker's, its atlas baked at run time
+  (`frontend/games/brick-breaker/src/scene/bricks_scene.spec.ts`), played
+  with keys and the pointer
+  (`frontend/games/brick-breaker/src/scene/bricks_scene_input.spec.ts`);
+  Asteroid Breaker's, played with keys, the mouse and a deck drawn on the
+  canvas (`frontend/games/asteroid-breaker/src/scene/belt_scene.spec.ts`);
+  Brick Fuzz Pop's, aimed with keys, the mouse, the wheel and fingers
   (`frontend/games/brick-fuzz-pop/src/scene/wall_scene_steering.spec.ts`);
   Rickashay's, aimed with keys, the wheel and the pointer
   (`frontend/games/rickashay/src/scene/rickashay_scene_input.spec.ts`); Fuzz
