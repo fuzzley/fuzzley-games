@@ -28,15 +28,30 @@ interface StrokeCall {
   readonly roundRect: number[];
 }
 
+/**
+ * Stands in for an image a deck is painted from, since Node has no image
+ * classes; its `source` names what the image shows.
+ */
+class FakeImage implements ImageBitmap {
+  public readonly width = 0;
+  public readonly height = 0;
+
+  constructor(public readonly source: string) {}
+
+  close(): void {}
+}
+
 /** Stands in for a canvas's 2D context, recording what was painted. */
-class FakeContext {
+class FakeContext implements DeckPaintContext {
   public readonly draws: DrawCall[] = [];
   public readonly strokes: StrokeCall[] = [];
-  public globalCompositeOperation = "source-over";
+  public globalCompositeOperation: DeckPaintContext["globalCompositeOperation"] =
+    "source-over";
   public lineWidth = 1;
-  public strokeStyle = "";
+  public strokeStyle: DeckPaintContext["strokeStyle"] = "";
   public imageSmoothingEnabled = false;
-  public imageSmoothingQuality = "low";
+  public imageSmoothingQuality: DeckPaintContext["imageSmoothingQuality"] =
+    "low";
   private lastRoundRect: number[] = [];
 
   drawImage(...args: unknown[]): void {
@@ -78,22 +93,19 @@ async function paint(
   vectors: Record<string, string>,
 ): Promise<FakeContext> {
   const context = new FakeContext();
-  const atlasPage = { source: "atlas" };
   await paintDrawnDeck(
-    context as unknown as DeckPaintContext,
+    context,
     plan,
     vectors,
     (): ImageFrame => ({
-      image: atlasPage as unknown as CanvasImageSource,
+      image: new FakeImage("atlas"),
       x: 10,
       y: 20,
       width: 165,
       height: 230,
     }),
     (svg: string, size: Size) =>
-      Promise.resolve({
-        source: `${svg}@${size.width}x${size.height}`,
-      } as unknown as CanvasImageSource),
+      Promise.resolve(new FakeImage(`${svg}@${size.width}x${size.height}`)),
   );
   return context;
 }
@@ -138,7 +150,7 @@ describe("paintDrawnDeck", () => {
     const context = await paint(plan, { "card-a": "<svg/>" });
 
     expect(context.draws.map((draw) => draw.args)).toEqual([
-      [{ source: "<svg/>@161x224" }, 2, 2, 161, 224],
+      [new FakeImage("<svg/>@161x224"), 2, 2, 161, 224],
     ]);
   });
 
@@ -149,7 +161,7 @@ describe("paintDrawnDeck", () => {
 
     expect(context.draws).toEqual([
       {
-        args: [{ source: "atlas" }, 10, 20, 165, 230, 2, 2, 161, 224],
+        args: [new FakeImage("atlas"), 10, 20, 165, 230, 2, 2, 161, 224],
         smoothing: true,
         quality: "high",
       },
@@ -198,7 +210,7 @@ describe("paintDrawnDeck", () => {
     const plan = planFor(["card-missing"], 0.73);
 
     const painting = paintDrawnDeck(
-      new FakeContext() as unknown as DeckPaintContext,
+      new FakeContext(),
       plan,
       {},
       () => null,
@@ -242,6 +254,7 @@ describe("loadSvgImage", () => {
   }
 
   afterEach(() => {
+    DecodingImage.latest = null;
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -252,10 +265,11 @@ describe("loadSvgImage", () => {
 
     const image = await loadSvgImage("<svg>", { width: 161, height: 224 });
 
-    const decoded = image as unknown as DecodingImage;
+    const decoded = DecodingImage.latest;
     expect({
-      size: [decoded.width, decoded.height],
+      loaded: image === decoded,
+      size: [decoded?.width, decoded?.height],
       revoked: revoke.mock.calls.map(([url]) => url),
-    }).toEqual({ size: [161, 224], revoked: [decoded.src] });
+    }).toEqual({ loaded: true, size: [161, 224], revoked: [decoded?.src] });
   });
 });
