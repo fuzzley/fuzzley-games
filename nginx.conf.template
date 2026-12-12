@@ -12,6 +12,10 @@ server {
     # out its version, which tells nobody anything they need.
     server_tokens off;
 
+    # Every location serves its files from here, where the Dockerfile copies
+    # the site's build.
+    root /usr/share/nginx/html;
+
     # A folder's index.html has the folder's address, so search engines and
     # analytics see one URL for each page: /play/solitaire/index.html is sent
     # to /play/solitaire/ with its query, and the browser keeps any #hash. It
@@ -34,7 +38,6 @@ server {
     # The site's build fingerprints every file in /assets/, so these files never
     # change in place and browsers can keep them for a year.
     location /assets/ {
-        root /usr/share/nginx/html;
         try_files $uri =404;
         add_header Cache-Control "public, max-age=31536000, immutable";
         include /etc/nginx/snippets/security-headers.conf;
@@ -46,7 +49,6 @@ server {
     # Like the site, each fingerprints its assets/ folder, and browsers check
     # back before reusing anything else.
     location /play/ {
-        root /usr/share/nginx/html;
         index index.html;
         try_files $uri $uri/ =404;
         add_header Cache-Control "no-cache";
@@ -61,14 +63,12 @@ server {
 
     # Runtime config is regenerated per-deploy; never cache it.
     location = /env.js {
-        root /usr/share/nginx/html;
         add_header Cache-Control "no-store";
         include /etc/nginx/snippets/security-headers.conf;
     }
 
     # Version info should never be cached.
     location = /version.json {
-        root /usr/share/nginx/html;
         add_header Cache-Control "no-store";
         include /etc/nginx/snippets/security-headers.conf;
     }
@@ -78,7 +78,6 @@ server {
     # ask for /assets/ files that the next deploy no longer has. The site's
     # pages carry its Content Security Policy.
     location / {
-        root /usr/share/nginx/html;
         index index.html;
         try_files $uri $uri/ /index.html;
         add_header Cache-Control "no-cache";
@@ -86,8 +85,9 @@ server {
         include /etc/nginx/snippets/content-security-policy.conf;
     }
 
+    # The base image's page for a server error. A location of its own keeps it
+    # out of `location /`, so it is served without the site's Content Security
+    # Policy and Cache-Control.
     error_page 500 502 503 504 /50x.html;
-    location = /50x.html {
-        root /usr/share/nginx/html;
-    }
+    location = /50x.html {}
 }
