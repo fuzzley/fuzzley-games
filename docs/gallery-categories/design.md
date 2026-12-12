@@ -1,8 +1,9 @@
 # Game gallery: tags, rows and a look for each row
 
-A design for the site's gallery, not built yet. It replaces a game's one
-category with tags, makes each row of the home page a rule over those tags,
-and gives each row a color and a fuzzball of its own.
+A design for the site's gallery, built on 2026-12-12. It replaces a game's
+one category with tags, makes each row of the home page a rule over those
+tags, and gives each row a color and a fuzzball of its own.
+[As built](#as-built) says where the build differs from it.
 
 The owner asked for it on 2026-12-12, saw three home layouts mocked at phone
 size, and chose layout B, tinted shelves, the same day:
@@ -287,11 +288,33 @@ Steps 1 and 2 change how the gallery works and add no new look. Steps 3 to
 
 ### Not checked
 
-- **The header's 4 links at the `lg` breakpoint.** Today's 3 fit, and
-  Originals adds a fourth.
 - **Arcade's line.** Brick Fuzz Pop and Rickaashay read as games aimed one
-  shot at a time, so "in real time" may need a new wording.
-- **Classic felt and Midnight blue on a real page,** as above.
+  shot at a time, so "in real time" may need a new wording. The build keeps
+  today's line.
+
+## As built
+
+All five steps are built. Where the build differs from the design above,
+or settles what it left open:
+
+- **The header's 4 links fit** from the `lg` breakpoint up. Below `xl` its
+  gaps are a little tighter, so the search box keeps room for its
+  placeholder.
+- **Classic felt and Midnight blue** were looked at on the real pages, and
+  read as their numbers say.
+- **A tag's page has a plain band:** the panel, a shade off the page, the
+  plain fuzzball in the accent, and no line under its name.
+- **Chips are 32 px tall,** the tags' and the Solitaire page's jump links
+  alike, where the mocks draw 36.
+- **The Solitaire page's strip has no All chip.** Its links jump to a
+  heading and choose nothing, so none is drawn as chosen.
+- **A jump stops 16 px below the window's top** and moves the focus to its
+  heading. The family chips on a game's page land there too.
+- **The band's fuzzball is the shelves' size,** a little smaller than the
+  mock's.
+- **The props' colors,** and the huddle's pink and teal, are in the site's
+  `row_mascot/_inks.scss`, the one stylesheet where the site writes colors
+  of its own.
 
 ## Regenerating
 
