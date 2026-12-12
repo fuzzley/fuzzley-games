@@ -8,7 +8,7 @@ takes and what it does.
 ## Presets and build tooling
 
 - **ESLint presets and import fences:** `typescript()`, `angular()`, `templates()` (accepts optional `elementsContentAllowList` added to `fzBarPause`/`fzBarSound`), `tests()`, `phaser()`, `exactMath()`, `gameRules()`, `pureTestingHelpers()` (standalone `src/testing/**/*.ts` Angular-type-only fence, placed before `phaserGameLayers()`), `phaserGameLayers()` and `scripts()` from `@fz/dev/eslint`
-- **Vitest presets and coverage floors:** `angularTests()` (accepts optional `define`, and `shared` folders beside `pure` and `sim` in its `projects`), `nodeTests()`, `angularSpecs()`, `nodeSpecs()`, `coverage()`, `jointFloor()`, `workers()`, `rootSettings()` and `phaserFromCommonJs()` from `@fz/dev/vitest`
+- **Vitest presets and coverage floors:** `angularTests()` (accepts optional `define`, and `shared` folders beside `pure` and `sim` in its `projects`, where `pure`, `sim` and `shared` may also name single `.ts` files), `nodeTests()`, `angularSpecs()`, `nodeSpecs()`, `coverage()`, `jointFloor()`, `workers()`, `rootSettings()` and `phaserFromCommonJs()` from `@fz/dev/vitest`
 - **Reporting tests that run near their time limit:** `SlowTests` from `@fz/dev/slow-tests`
 - **Vite game config and Angular plugins:** `gameConfig()` (accepts optional `soundLab?: boolean | SoundLabOptions`), `angularPlugins()`, `componentStylesheets()`, `watchLibraries()` and `PHASER_CHUNK` from `@fz/dev/vite`
 - **Stamping a build's commit and time into a page:** `buildStamp()`, `stampPage()`, `stampTags()`, `commitHash()` and `STAMP_META` from `@fz/dev/build-info`

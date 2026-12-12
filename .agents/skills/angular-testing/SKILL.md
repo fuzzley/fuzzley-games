@@ -32,12 +32,17 @@ are relative to the repository's root.
   names its own `--reporter`: `rootSettings()`, which `angularTests()` and
   `nodeTests()` put in the root `test` block, as Vitest reads the limit and
   the reporters from no project's.
-- **Where the config names `projects`, a spec's folder sets where it runs:**
-  in Node, with no page, under a folder the config lists as `pure` or
-  `sim`, such as a game's rules and view, and in jsdom (`dom`) anywhere
-  else. A folder listed as `shared`, such as the site's models, which its
-  scripts read, has its specs run in `dom`, and its code compiled there as
-  in `pure`.
+- **Where the config names `projects`, a spec's folder or its file sets
+  where it runs:** in Node, with no page, under a folder the config lists as
+  `pure` or `sim`, such as a game's rules and view, or where it names the
+  spec's own `.ts` file, and in jsdom (`dom`) anywhere else. Code that a
+  spec in `pure` imports from outside `pure`'s folders, and that a spec in
+  `dom` runs too, such as the site's models, which its scripts read, goes
+  in `shared`, by its folder or by each module's file, following the
+  spec's imports, or coverage counts its functions twice: `dom` then
+  compiles it as `pure` does, and its own specs still run in `dom`. A spec
+  named by its file brings none of its folder's code, so what it tests
+  counts too.
 
 ## Components
 

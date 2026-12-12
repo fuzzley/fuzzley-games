@@ -48,34 +48,37 @@ export interface Coverage {
 
 /**
  * Says which of an Angular workspace's specs run in which Vitest project, by
- * folders named from the workspace's (`src/rules`).
+ * folders named from the workspace's (`src/rules`), or by `.ts` files.
  */
 export interface Projects {
   /** The workspace's folder, its config's `import.meta.dirname`. */
   readonly root: string;
   /**
    * The folders whose specs touch no page, such as the rules' and the
-   * view's, which run in `pure`, in Node; `dom` runs every other spec
-   * under `src/`, in jsdom with Analog's plugin.
+   * view's, and any other spec that touches none, by its file, which run in
+   * `pure`, in Node; `dom` runs every other spec under `src/`, in jsdom with
+   * Analog's plugin.
    *
    * Their code must hold nothing Analog's plugin must compile, such as a
    * decorated class: `dom` compiles it with Vite's oxc, as `pure` does, so
-   * that coverage counts it once.
+   * that coverage counts it once. A spec named by its file brings none of
+   * the code it imports, which goes in `shared` where a spec in `dom` runs
+   * it too.
    */
   readonly pure: readonly string[];
   /**
-   * The folders of the specs that play or lay out every level or wave,
-   * which run in `sim`, in Node, and which a `test:coverage` script runs
-   * apart, without the coverage that would slow them several times over.
-   * A folder may be a glob, such as one that matches a folder named
-   * benchmarks in any layer.
+   * The folders of the specs that play or lay out every level or wave, or
+   * such a spec by its file, which run in `sim`, in Node, and which a
+   * `test:coverage` script runs apart, without the coverage that would slow
+   * them several times over. A folder may be a glob, such as one that
+   * matches a folder named benchmarks in any layer.
    */
   readonly sim?: readonly string[];
   /**
-   * The folders whose code `pure`'s specs import though their own specs run
-   * in `dom`, such as the site's models, which its scripts read: `dom`
-   * compiles their code with Vite's oxc, as it does `pure`'s, so that
-   * coverage adds up their runs in both.
+   * The folders, or the modules by their files, whose code `pure`'s specs
+   * import though their own specs run in `dom`, such as the site's models,
+   * which its scripts read: `dom` compiles their code with Vite's oxc, as it
+   * does `pure`'s, so that coverage adds up their runs in both.
    */
   readonly shared?: readonly string[];
 }
@@ -378,9 +381,10 @@ function angularProjects(
 }
 
 /**
- * Returns how `dom` compiles its code: that of the folders it is handed,
- * `pure`'s and those whose code `pure`'s specs share, with Vite's oxc, as
- * `pure` does, and the rest with Analog's plugin, which passes the first by.
+ * Returns how `dom` compiles its code: that of the folders and files it is
+ * handed, `pure`'s and those whose code `pure`'s specs share, with Vite's
+ * oxc, as `pure` does, and the rest with Analog's plugin, which passes the
+ * first by.
  *
  * Coverage adds up a file's runs in two projects only where both compiled
  * it alike, or each of its functions would count twice, untested in the
@@ -388,13 +392,13 @@ function angularProjects(
  */
 function compilersOf(
   root: string,
-  folders: readonly string[],
+  entries: readonly string[],
 ): {
   readonly analog: AnalogIntegrationPlugin;
   readonly oxc: { readonly include: RegExp };
 } {
   const shared = new RegExp(
-    `^${escaped(normalizePath(root))}/(?:${folders.map(escaped).join("|")})/.*\\.ts$`,
+    `^${escaped(normalizePath(root))}/(?:${entries.map(codeIn).join("|")})$`,
   );
   return {
     analog: passedByAnalog(shared),
@@ -454,9 +458,21 @@ function defining(
   return define === undefined ? {} : { define: { ...define } };
 }
 
-/** Returns the globs of the specs under each folder. */
-function specsIn(folders: readonly string[]): string[] {
-  return folders.map((folder) => `${folder}/**/*.spec.ts`);
+/** Returns the globs of the specs each entry names: a file itself, or every spec under a folder. */
+function specsIn(entries: readonly string[]): string[] {
+  return entries.map((entry) =>
+    isFile(entry) ? entry : `${entry}/**/*.spec.ts`,
+  );
+}
+
+/** Returns the pattern of the code an entry names: a file itself, or every `.ts` file under a folder. */
+function codeIn(entry: string): string {
+  return isFile(entry) ? escaped(entry) : `${escaped(entry)}/.*\\.ts`;
+}
+
+/** Returns whether an entry of {@link Projects} names a file, by its `.ts` name, rather than a folder. */
+function isFile(entry: string): boolean {
+  return entry.endsWith(".ts");
 }
 
 /** Returns text a `RegExp` matches as it is. */

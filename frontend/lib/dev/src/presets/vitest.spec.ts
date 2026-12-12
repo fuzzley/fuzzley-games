@@ -625,6 +625,26 @@ describe("angularTests, given projects", () => {
     });
   });
 
+  it("leaves to oxc in dom a module it shares by its file, but not the code beside it", () => {
+    const shared = oxcCodeOf(
+      projectsOf(
+        angularTests({
+          thresholds: THRESHOLDS,
+          projects: { ...PROJECTS, shared: ["src/app/catalog.ts"] },
+        }),
+      ).get("dom"),
+    );
+
+    expect(
+      [
+        `${ROOT}/src/app/catalog.ts`,
+        `${ROOT}/src/app/catalog_entry.ts`,
+        `${ROOT}/src/app/board.component.ts`,
+        "/games/other/src/app/catalog.ts",
+      ].map((id) => shared.test(id)),
+    ).toEqual([true, false, false, false]);
+  });
+
   it("defines in each project what it is handed, which none would take from the config", () => {
     const projects = projectsOf(
       angularTests({
@@ -750,6 +770,7 @@ describe("angularTests, given projects, as Vitest starts them", () => {
     run = await started(
       [
         "src/app/app.component.spec.ts",
+        "src/app/title.spec.ts",
         "src/scene/scene.spec.ts",
         "src/rules/field.spec.ts",
         "src/rules/every_level/fast.spec.ts",
@@ -757,7 +778,7 @@ describe("angularTests, given projects, as Vitest starts them", () => {
         "src/testing/picture.spec.ts",
         "tools/report.spec.ts",
       ],
-      PROJECTS,
+      { ...PROJECTS, pure: [...PROJECTS.pure, "src/app/title.spec.ts"] },
       // As `yarn verify` and the root's `yarn test` hand it.
       { maxWorkers: 3 },
     );
@@ -782,11 +803,12 @@ describe("angularTests, given projects, as Vitest starts them", () => {
     ]);
   });
 
-  it("runs each spec once: those of pure's folders in pure, the simulations in sim and every other in dom", async () => {
+  it("runs each spec once: those of pure's folders and files in pure, the simulations in sim and every other in dom", async () => {
     const projects = await placements(run);
 
     expect(projects).toEqual({
       "src/app/app.component.spec.ts": ["dom"],
+      "src/app/title.spec.ts": ["pure"],
       "src/scene/scene.spec.ts": ["dom"],
       "src/rules/field.spec.ts": ["pure"],
       "src/rules/every_level/fast.spec.ts": ["sim"],
