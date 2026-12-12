@@ -40,7 +40,9 @@ const config = angularTests({
   projects: {
     root: import.meta.dirname,
     // The engine and the games touch no page, but for the Phaser adapter and
-    // the board it builds, whose specs run real Phaser in `dom`.
+    // the board it builds, whose specs run real Phaser in `dom`; nor do the
+    // stylesheets' contrast checks. The specs named alone touch none either,
+    // though each shares its folder with specs that need a page.
     pure: [
       "src/engine/core",
       "src/engine/render/deck",
@@ -49,7 +51,41 @@ const config = angularTests({
       "src/engine/render/view",
       "src/engine/tableau",
       "src/games",
+      "src/ui/app/styles",
       "tools",
+      "src/engine/render/phaser/deck/card_deck_atlas.spec.ts",
+      "src/engine/render/phaser/deck/card_deck_vectors.spec.ts",
+      "src/engine/render/phaser/deck/drawn_card_deck.spec.ts",
+      "src/testing/expect_defined.spec.ts",
+      "src/testing/game_scenarios.spec.ts",
+      "src/ui/app/browser/game_browser_item.spec.ts",
+      "src/ui/app/browser/game_browser_view.spec.ts",
+      "src/ui/app/browser/game_search.spec.ts",
+      "src/ui/app/catalog/game_documentation.spec.ts",
+      "src/ui/app/catalog/game_profile.model.spec.ts",
+      "src/ui/app/catalog/game_profile.spec.ts",
+      "src/ui/app/play/skeleton_slots.spec.ts",
+      "src/ui/index_html.spec.ts",
+    ],
+    // The code those specs, and the contrast checks, import from outside
+    // `pure`'s folders, which specs in `dom` run too. It follows their
+    // imports by hand: a module they come to import that isn't here is
+    // compiled two ways, and coverage counts its functions twice.
+    shared: [
+      "src/engine/render/phaser/deck/card_deck_atlas.ts",
+      "src/engine/render/phaser/deck/card_deck_vectors.ts",
+      "src/engine/render/phaser/deck/drawn_card_deck.ts",
+      "src/ui/app/browser/game_browser_item.ts",
+      "src/ui/app/browser/game_browser_view.ts",
+      "src/ui/app/browser/game_search.ts",
+      "src/ui/app/catalog/families",
+      "src/ui/app/catalog/catalog_entry.ts",
+      "src/ui/app/catalog/game_catalog.ts",
+      "src/ui/app/catalog/game_documentation_data.ts",
+      "src/ui/app/catalog/game_profile_data.ts",
+      "src/ui/app/catalog/game_profile.model.ts",
+      "src/ui/app/play/skeleton_slots.ts",
+      "src/ui/app/settings/table_felt.ts",
     ],
   },
 });
