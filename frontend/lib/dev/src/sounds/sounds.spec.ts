@@ -14,6 +14,7 @@ import {
   type Sound,
   type SpriteToEncode,
   arpeggio,
+  changedSpriteFiles,
   encodeSprite,
   endedByGap,
   fakeFfmpeg,
@@ -509,6 +510,49 @@ describe("writeSoundSprite", () => {
       wav: true,
       json: sprite.json,
     });
+  });
+});
+
+describe("changedSpriteFiles", () => {
+  let folder = "";
+
+  beforeEach(async () => {
+    folder = await mkdtemp(join(tmpdir(), "fz-sprite-files-"));
+  });
+
+  afterEach(async () => {
+    await rm(folder, { recursive: true, force: true });
+  });
+
+  it("names no file of a folder writeSoundSprite() wrote the sprite into", async () => {
+    await writeSoundSprite([BEEP, KNOCK], folder);
+
+    expect(
+      changedSpriteFiles(renderSoundSprite([BEEP, KNOCK]), folder),
+    ).toEqual([]);
+  });
+
+  it("names the WAV alone where the sprite's sounds lie where they did but sound otherwise", async () => {
+    await writeSoundSprite([BEEP], folder);
+
+    const quieter = renderSoundSprite([{ ...BEEP, peak: 0.25 }]);
+
+    expect(changedSpriteFiles(quieter, folder)).toEqual(["sounds.wav"]);
+  });
+
+  it("names the map alone where the sprite's sounds sound as they did but are named otherwise", async () => {
+    await writeSoundSprite([BEEP], folder);
+
+    const renamed = renderSoundSprite([{ ...BEEP, name: "boop" }]);
+
+    expect(changedSpriteFiles(renamed, folder)).toEqual(["sounds.json"]);
+  });
+
+  it("names each file the folder lacks", () => {
+    expect(changedSpriteFiles(renderSoundSprite([BEEP]), folder)).toEqual([
+      "sounds.wav",
+      "sounds.json",
+    ]);
   });
 });
 

@@ -6,6 +6,7 @@
 // sprite as Ogg Vorbis and AAC with encodeSprite().
 
 import { execFile } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { cp, mkdir, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { promisify } from "node:util";
@@ -411,6 +412,15 @@ export function renderSoundSprite(sounds: readonly Sound[]): RenderedSprite {
   };
 }
 
+/** The files {@link writeSoundSprite} writes, by name, in its order. */
+const SPRITE_FILES = [
+  "sounds.wav",
+  "sounds.json",
+] as const satisfies readonly string[];
+
+/** Names a file {@link writeSoundSprite} writes. */
+export type SpriteFile = (typeof SPRITE_FILES)[number];
+
 /**
  * Renders sounds into one sprite and writes it into a folder, as
  * `sounds.wav` and `sounds.json`, and returns what it wrote.
@@ -421,9 +431,32 @@ export async function writeSoundSprite(
 ): Promise<RenderedSprite> {
   const sprite = renderSoundSprite(sounds);
   await mkdir(folder, { recursive: true });
-  await writeFile(join(folder, "sounds.wav"), sprite.wav);
-  await writeFile(join(folder, "sounds.json"), sprite.json);
+  const files = filesOf(sprite);
+  for (const name of SPRITE_FILES) {
+    await writeFile(join(folder, name), files[name]);
+  }
   return sprite;
+}
+
+/**
+ * Returns the names of the files {@link writeSoundSprite} would change, or
+ * add, in a folder to write a sprite there: none where it wrote that sprite
+ * already, as a spec holds a game's checked-in sprite to its recipes.
+ */
+export function changedSpriteFiles(
+  sprite: RenderedSprite,
+  folder: string,
+): SpriteFile[] {
+  const files = filesOf(sprite);
+  return SPRITE_FILES.filter((name) => {
+    const file = join(folder, name);
+    return !existsSync(file) || !readFileSync(file).equals(files[name]);
+  });
+}
+
+/** Returns what {@link writeSoundSprite} writes for a sprite, file by file. */
+function filesOf(sprite: RenderedSprite): Readonly<Record<SpriteFile, Buffer>> {
+  return { "sounds.wav": sprite.wav, "sounds.json": Buffer.from(sprite.json) };
 }
 
 /**

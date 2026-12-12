@@ -45,6 +45,7 @@ and sound specs:
 
 - **Capturing a script's output in `tools/*.spec.ts`:** `recordingPrinter()` from `@fz/dev/script` returns a `RecordingPrinter` that records `print` and `printError` lines in place of `CONSOLE`
 - **Standing in for `ffmpeg` in sound-build specs:** `fakeFfmpeg` and `missingFfmpeg` (typed `RunProgram`) from `@fz/dev/sounds`, handed to `encodeSprite()`
+- **Holding a game's checked-in sound sprite to its recipes in `tools/build-sounds.spec.ts`:** `changedSpriteFiles()` from `@fz/dev/sounds` names the files (each a `SpriteFile`) `writeSoundSprite()` would change in a folder to write a rendered sprite there, none where it matches to the byte
 - **Reading a Phaser board's written rectangles and ready selector without loading Vite or Chrome:** `readRect()`, `readNamedRects()` and `PHASER_CANVAS_READY` (also re-exported by `@fz/dev/layout`) from `@fz/dev/board-page`, which imports nothing
 - **Holding a game's field layout to the checked viewports:** `SHAPES`, `SMALLEST` and `shapesAt()` from `@fz/dev/layout`
 - **Measuring synthesized audio in sound specs:** `measure()`, `loudness()`, `amplitudeAt()`, `seam()`, `spectrum()` and `frames()` from `@fz/dev/synth`

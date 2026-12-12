@@ -1,7 +1,8 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { recordingPrinter } from "@fz/dev/script";
+import { changedSpriteFiles } from "@fz/dev/sounds";
 import { SOUNDS as VIEW_SOUNDS } from "../src/view/effects";
 import { SOUNDS, SOUNDS_DIR, buildSounds } from "./build-sounds.mjs";
 
@@ -31,18 +32,18 @@ describe("build-sounds", () => {
 
     const sprite = await buildSounds(dir, printer);
 
-    const [builtWav, builtJson, committedWav, committedJson] =
-      await Promise.all([
-        readFile(join(dir, "sounds.wav")),
-        readFile(join(dir, "sounds.json"), "utf8"),
-        readFile(join(SOUNDS_DIR, "sounds.wav")),
-        readFile(join(SOUNDS_DIR, "sounds.json"), "utf8"),
-      ]);
-    expect(builtWav.equals(committedWav)).toBe(true);
-    expect(builtJson).toBe(committedJson);
-    expect(printer.err).toEqual([]);
-    expect(printer.out).toEqual([
-      `Wrote ${SOUNDS.length} sounds, ${sprite.seconds.toFixed(2)} s, ${sprite.wav.length} bytes.`,
-    ]);
+    expect({
+      unwritten: changedSpriteFiles(sprite, dir),
+      uncommitted: changedSpriteFiles(sprite, SOUNDS_DIR),
+      err: printer.err,
+      out: printer.out,
+    }).toEqual({
+      unwritten: [],
+      uncommitted: [],
+      err: [],
+      out: [
+        `Wrote ${SOUNDS.length} sounds, ${sprite.seconds.toFixed(2)} s, ${sprite.wav.length} bytes.`,
+      ],
+    });
   });
 });

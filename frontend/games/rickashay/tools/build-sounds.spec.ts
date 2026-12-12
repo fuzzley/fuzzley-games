@@ -1,18 +1,15 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { recordingPrinter } from "@fz/dev/script";
-import { type Sound, renderSoundSprite } from "@fz/dev/sounds";
+import {
+  type Sound,
+  changedSpriteFiles,
+  renderSoundSprite,
+} from "@fz/dev/sounds";
 import spritemap from "../src/scene/sounds/sounds.json";
 import { SOUNDS } from "../src/view/effects/sounds";
 import { RECIPES, SPRITE_FOLDER, SPRITE_PATH, run } from "./build-sounds.mjs";
 
 /** The sprite the recipes render, rendered once for every case. */
 const RENDERED = renderSoundSprite(RECIPES);
-
-/** Returns a file of the sprite as it is checked in. */
-function spriteFile(name: "sounds.wav" | "sounds.json"): Buffer {
-  return readFileSync(join(SPRITE_FOLDER, name));
-}
 
 /** Describes a sprite written by a run: the names of its sounds and the folder it went to. */
 interface Written {
@@ -49,10 +46,7 @@ describe("the sounds", () => {
   });
 
   it("are what tools/build-sounds.mjs writes now, to the byte", () => {
-    expect({
-      wav: RENDERED.wav.equals(spriteFile("sounds.wav")),
-      json: RENDERED.json,
-    }).toEqual({ wav: true, json: spriteFile("sounds.json").toString("utf8") });
+    expect(changedSpriteFiles(RENDERED, SPRITE_FOLDER)).toEqual([]);
   });
 });
 
@@ -70,7 +64,7 @@ describe("run", () => {
     const { out } = await ran([]);
 
     expect(out).toEqual([
-      `Wrote 25 sounds to ${SPRITE_PATH}/: 12.82 s, ${String(spriteFile("sounds.wav").length)} bytes.`,
+      `Wrote 25 sounds to ${SPRITE_PATH}/: 12.82 s, ${String(RENDERED.wav.length)} bytes.`,
     ]);
   });
 
