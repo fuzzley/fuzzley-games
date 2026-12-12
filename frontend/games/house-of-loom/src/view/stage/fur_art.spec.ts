@@ -1,7 +1,8 @@
 import { group } from "@fz/phaser/shapes";
 import { designPalette } from "../../testing/design_palette";
 import { lookOf } from "../../testing/looks";
-import { type Press, body } from "../art/doll";
+import { body } from "../art/doll";
+import type { Press } from "../art/doll_cuts";
 import { HAT_ART } from "../art/wardrobe/hats";
 import { AT_REST } from "../moment/moment";
 import { furArt, hatPress, shownFurArt } from "./fur_art";

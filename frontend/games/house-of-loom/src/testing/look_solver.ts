@@ -1,8 +1,8 @@
 // Request beam search: canonical look key layout, one-change neighborhood
 // generation, per-wish nearness scoring, and the search for the fewest
 // changes from a request's arrival look to one that grants all 3 wishes.
-// Tools load this through Vite via solver.ts, so it is held as the rules
-// are (eslint.config.js), to their fence.
+// Tools load this through Vite via report_api.ts, so it is held as the
+// rules are (eslint.config.js), to their fence.
 
 import { itemAt } from "@fz/core/records";
 import { CHARGE_LEVELS } from "../rules/catalog/charges";

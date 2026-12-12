@@ -3,7 +3,7 @@
 // fuzzball's units.
 
 import type { ClingSpot, Worn } from "../../../rules/look/look";
-import { RADIUS } from "../../art/doll";
+import { RADIUS } from "../../art/doll_cuts";
 import { polar } from "../../art/kit";
 import { THING_ART } from "../../art/things";
 import type { FeelTuning } from "../feel";

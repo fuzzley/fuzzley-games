@@ -89,14 +89,14 @@ with the game's answer in place of the pinned one, to the file's.
 ## The Report of Every Visit
 
 `src/rules/visits/every_visit/every_visit.spec.ts` plays every visit with
-the solver and random players in `src/testing/solver.ts` (split flat across
-`src/testing/owned_at.ts`, `src/testing/look_solver.ts`, and
-`src/testing/room_solver.ts`, all on `HELD_AS_RULES`): for a request,
-the search for the fewest changes from the look it arrives in, and 4,000
-looks of the random dresser; for a guest, 4,000 rooms of the random
-decorator and the search for the fewest things. Each plays with what a
-player owns on reaching the visit (`tilesAt()`, `roomThingsAt()`), and
-draws from `@fz/core/random`'s xorshift. It holds every visit granted in
+the searches and random players of `src/testing/`, all on `HELD_AS_RULES`:
+for a request, the search for the fewest changes from the look it arrives
+in (`src/testing/look_solver.ts`), and 4,000 looks of the random dresser
+(`src/testing/solver.ts`); for a guest, 4,000 rooms of the random
+decorator (`solver.ts`) and the search for the fewest things
+(`src/testing/room_solver.ts`). Each plays with what a player owns on
+reaching the visit (`tilesAt()` and `roomThingsAt()`, in
+`src/testing/owned_at.ts`), and draws from `@fz/core/random`'s xorshift. It holds every visit granted in
 full with what is owned, what a request keeps left as it arrived, and the
 report's tables to `src/rules/visits/golden/report_tables.json`, byte for
 byte. `yarn report:visits` prints the same tables. Their specs hold their

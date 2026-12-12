@@ -25,22 +25,6 @@ import {
 } from "./doll_patterns";
 import { type Art, disc } from "./kit";
 
-export {
-  type Bump,
-  type Curl,
-  type Dot,
-  type Fur,
-  type Press,
-  RADIUS,
-  type Spike,
-  type Strand,
-  type Tuft,
-  type TuftPath,
-  furOf,
-  pressedBy,
-  tuftPath,
-} from "./doll_cuts";
-
 /** Describes how the fur is moved for one frame. */
 export interface FurMotion {
   /** Degrees every tuft leans, as fur trails a move. */

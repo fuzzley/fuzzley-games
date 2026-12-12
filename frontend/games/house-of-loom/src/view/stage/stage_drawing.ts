@@ -16,7 +16,7 @@ import type { Look, Worn } from "../../rules/look/look";
 import { dyeOf } from "../../rules/slots/slots";
 import type { ArtPalette, DyeInks } from "../art/art_palette";
 import { backdropBehind } from "../art/backdrops";
-import { RADIUS } from "../art/doll";
+import { RADIUS } from "../art/doll_cuts";
 import type { ThingDrawing } from "../art/drawing";
 import { eyes } from "../art/eyes";
 import type { Face } from "../art/faces";

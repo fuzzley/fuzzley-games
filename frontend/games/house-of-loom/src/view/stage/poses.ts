@@ -12,7 +12,7 @@
 import { itemAt } from "@fz/core/records";
 import type { SpotId } from "../../rules/catalog/spots";
 import type { ClingSpot } from "../../rules/look/look";
-import { RADIUS } from "../art/doll";
+import { RADIUS } from "../art/doll_cuts";
 import type { View } from "../art/drawing";
 import { SPOT_BOXES } from "../art/room/plan";
 import { SPARK_PLACES } from "../art/sparks";

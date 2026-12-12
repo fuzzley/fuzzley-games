@@ -6,7 +6,8 @@ import { GUESTS } from "../rules/visits/guests";
 import { REQUESTS } from "../rules/visits/requests";
 import type { GuestVisit, RequestVisit } from "../rules/visits/visit";
 import solverFixture from "./fixtures/solver.json";
-import { playGuest, randomDresser, roomThingsAt, tilesAt } from "./solver";
+import { roomThingsAt, tilesAt } from "./owned_at";
+import { playGuest, randomDresser } from "./solver";
 
 /** Returns a request of the game's, by its number. */
 function request(number: number): RequestVisit {

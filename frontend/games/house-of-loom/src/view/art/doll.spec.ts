@@ -5,7 +5,8 @@ import { canonicalDigest } from "../../testing/digest";
 import ART_MARKS from "../../testing/fixtures/art_marks.json";
 import ART_VIEWS from "../../testing/fixtures/art_views.json";
 import { portMarks } from "../../testing/svg_marks";
-import { type Press, RADIUS, body, furOf } from "./doll";
+import { body } from "./doll";
+import { type Press, RADIUS, furOf } from "./doll_cuts";
 
 /** The reference dark palette. */
 const PALETTE = designPalette("dark");

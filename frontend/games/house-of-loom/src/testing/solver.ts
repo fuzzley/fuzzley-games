@@ -1,13 +1,12 @@
-// Automated visit players: for a request, a beam search for the fewest
-// changes from the look a fuzzball arrives in to one that grants all 3
-// wishes (look_solver.ts), and a random dresser; for a guest, a random
-// decorator and a hill-climbing search for the fewest things in a guest
-// room that grants all 3 (room_solver.ts). Each plays with what a player
-// owns on reaching the visit (owned_at.ts), judges by the game's own judge,
-// and draws from deterministic xorshift numbers so every_visit.spec.ts
-// holds the report tables to src/rules/visits/golden/report_tables.json.
-// The report (tools/report-visits.mjs) loads it through Vite, so this is
-// held as the rules are (eslint.config.js), to their fence.
+// The random visit players and a guest's play: for a request, a random
+// dresser; for a guest, a random decorator and room_solver.ts's search for
+// the fewest things in a guest room that grants all 3 wishes. A request's
+// search is look_solver.ts's, and what a player owns on reaching a visit
+// owned_at.ts's. Each judges by the game's own judge and draws from
+// deterministic xorshift numbers, so every_visit.spec.ts holds the report
+// tables to src/rules/visits/golden/report_tables.json. The report
+// (tools/report-visits.mjs) loads it through Vite via report_api.ts, so
+// this is held as the rules are (eslint.config.js), to their fence.
 
 import { createXorshift } from "@fz/core/random";
 import type { RoomThingId } from "../rules/catalog/room_things";
@@ -23,22 +22,6 @@ import {
   type FoundRoom,
   type RoomClimbLimits,
   fewestRoomThings,
-} from "./room_solver";
-
-export {
-  type FoundLook,
-  type SearchLimits,
-  fewestChanges,
-  laidOut,
-  lookNearness,
-  oneChangeFrom,
-} from "./look_solver";
-export { type Wardrobe, roomThingsAt, tilesAt, wardrobeOf } from "./owned_at";
-export {
-  type FoundRoom,
-  type RoomClimbLimits,
-  fewestRoomThings,
-  roomNearness,
 } from "./room_solver";
 
 /** Describes how often a random player earns at least 1, at least 2 and all 3 stars, each a share from 0 to 1. */

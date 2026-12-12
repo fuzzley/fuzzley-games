@@ -11,7 +11,8 @@ import type { ColorMode } from "@fz/style/themes";
 import { berryInks, dyeInks } from "../colors/dyes";
 import { STAGE_INKS } from "../colors/inks";
 import type { DyeInks } from "./art_palette";
-import { body, furOf, tuftPath } from "./doll";
+import { body } from "./doll";
+import { furOf, tuftPath } from "./doll_cuts";
 import { type View, pictureOf } from "./drawing";
 import {
   EYES,

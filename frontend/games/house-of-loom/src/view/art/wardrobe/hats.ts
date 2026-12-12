@@ -6,7 +6,7 @@
 
 import { keysOf, recordOf } from "@fz/core/records";
 import { type ThingId, WARDROBE } from "../../../rules/catalog/wardrobe";
-import type { Press } from "../doll";
+import type { Press } from "../doll_cuts";
 import { type ThingDrawing, grown } from "../drawing";
 import {
   bow,

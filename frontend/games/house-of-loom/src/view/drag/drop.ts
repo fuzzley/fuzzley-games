@@ -7,7 +7,13 @@
 
 import type { Area } from "@fz/phaser/shapes";
 import type { Look } from "../../rules/look/look";
-import { type Fur, type Tuft, furOf, pressedBy, tuftPath } from "../art/doll";
+import {
+  type Fur,
+  type Tuft,
+  furOf,
+  pressedBy,
+  tuftPath,
+} from "../art/doll_cuts";
 import { hatPress } from "../stage/fur_art";
 import { fuzzballCssPoint, fuzzballPoint } from "../stage/stage_layout";
 import type { StageLayout } from "../stage/stage_view";

@@ -3,7 +3,7 @@ import { viewport } from "@fz/phaser/testing/pure";
 import type { CutId } from "../../rules/catalog/cuts";
 import type { Look } from "../../rules/look/look";
 import { lookOf } from "../../testing/looks";
-import { furOf } from "../art/doll";
+import { furOf } from "../art/doll_cuts";
 import { ON_STAGE, stageLayout } from "../stage/stage_layout";
 import { furReach, fuzzballDrop } from "./drop";
 

@@ -1,6 +1,6 @@
 // What a player owns on reaching each visit, and how the solver lays out
 // the wardrobe tiles owned by kind and slot. Tools load this through Vite
-// via solver.ts, so it is held as the rules are (eslint.config.js), to
+// via report_api.ts, so it is held as the rules are (eslint.config.js), to
 // their fence.
 
 import type { BackdropId } from "../rules/catalog/backdrops";

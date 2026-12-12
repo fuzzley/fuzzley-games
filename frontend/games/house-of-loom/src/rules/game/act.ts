@@ -29,8 +29,6 @@ import type { Game, Part } from "./game";
 import { DRESSING_ROOM } from "./places";
 import { NO_STEPS } from "./undo_steps";
 
-export { isLocked } from "./act_dressing";
-
 /** Describes a tap the page sends, in the dressing room, a room, on the house card, on a visit's cards or on the album. */
 export type Tap =
   | WelcomeTap

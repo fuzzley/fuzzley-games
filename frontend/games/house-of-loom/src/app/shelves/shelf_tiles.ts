@@ -23,7 +23,8 @@ import {
   WARDROBE,
   type WardrobeId,
 } from "../../rules/catalog/wardrobe";
-import { type Tap, isLocked } from "../../rules/game/act";
+import type { Tap } from "../../rules/game/act";
+import { isLocked } from "../../rules/game/act_dressing";
 import type { Part } from "../../rules/game/game";
 import type { Look } from "../../rules/look/look";
 import type { TileTap } from "../../view/tiles/tile_pictures";

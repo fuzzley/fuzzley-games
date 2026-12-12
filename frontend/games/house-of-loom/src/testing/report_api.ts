@@ -15,18 +15,15 @@ import {
 } from "../rules/visits/requests";
 import { REQUEST_SETS } from "../rules/visits/data/sets";
 import type { RequestSet } from "../rules/visits/data/visit_files";
+import { type FoundLook, fewestChanges } from "./look_solver";
+import { roomThingsAt, tilesAt, wardrobeOf } from "./owned_at";
 import {
-  type FoundLook,
   type GuestLimits,
   type GuestPlayed,
   RANDOM_TRIES,
   type StarShares,
-  fewestChanges,
   playGuest,
   randomDresser,
-  roomThingsAt,
-  tilesAt,
-  wardrobeOf,
 } from "./solver";
 
 /** Describes a table of the report: its heading, whether it plays requests or guests, and what plays it. */

@@ -9,7 +9,7 @@ import {
   requestRow,
   tableLines,
 } from "../../../testing/report_api";
-import { roomThingsAt, tilesAt } from "../../../testing/solver";
+import { roomThingsAt, tilesAt } from "../../../testing/owned_at";
 import { SPOT_IDS } from "../../catalog/spots";
 import { WORN_SLOTS } from "../../catalog/slots";
 import type { WardrobeId } from "../../catalog/wardrobe";

@@ -13,7 +13,7 @@ import type { CutId } from "../../rules/catalog/cuts";
 import type { PatternId } from "../../rules/catalog/patterns";
 import type { Look } from "../../rules/look/look";
 import type { ArtPalette } from "../../view/art/art_palette";
-import type { Press } from "../../view/art/doll";
+import type { Press } from "../../view/art/doll_cuts";
 import type { MomentFrame } from "../../view/moment/moment";
 import { hatPress, shownFurArt } from "../../view/stage/fur_art";
 import { furPose, poseRecord } from "../../view/stage/poses";
