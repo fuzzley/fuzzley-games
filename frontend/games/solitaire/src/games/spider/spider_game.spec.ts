@@ -14,6 +14,7 @@ import {
   Suit,
   playingCardFaceKey,
 } from "@/engine/core/card/playing_card";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** Empties the whole board so a test can build an exact position. */
 function clearBoard(game: SpiderGame): void {
@@ -117,15 +118,23 @@ describe("SpiderGame", () => {
     });
 
     it("gives the two copies distinct identities", () => {
-      const first = game.getCardById(id(Suit.HEART, Rank.QUEEN, 0))!;
-      const second = game.getCardById(id(Suit.HEART, Rank.QUEEN, 1))!;
+      const first = expectDefined(
+        game.getCardById(id(Suit.HEART, Rank.QUEEN, 0)),
+      );
+      const second = expectDefined(
+        game.getCardById(id(Suit.HEART, Rank.QUEEN, 1)),
+      );
 
       expect(first).not.toBe(second);
     });
 
     it("draws both copies from one face", () => {
-      const first = game.getCardById(id(Suit.HEART, Rank.QUEEN, 0))!;
-      const second = game.getCardById(id(Suit.HEART, Rank.QUEEN, 1))!;
+      const first = expectDefined(
+        game.getCardById(id(Suit.HEART, Rank.QUEEN, 0)),
+      );
+      const second = expectDefined(
+        game.getCardById(id(Suit.HEART, Rank.QUEEN, 1)),
+      );
 
       expect(second.faceKey).toBe(first.faceKey);
     });
@@ -290,7 +299,9 @@ describe("SpiderGame", () => {
     it("deals them face up", () => {
       game.dealRow();
 
-      expect(game.tableaus.every((t) => t.topCard!.faceUp)).toBe(true);
+      expect(game.tableaus.every((t) => expectDefined(t.topCard).faceUp)).toBe(
+        true,
+      );
     });
 
     it("counts as a single move", () => {
@@ -324,7 +335,7 @@ describe("SpiderGame", () => {
 
     it("deals what is left when the stock cannot fill a whole row", () => {
       clearPile(game.stock);
-      const spare = game.tableaus[0].topCard!;
+      const spare = expectDefined(game.tableaus[0].topCard);
       relocate(game, spare.id, game.stock, spare.faceUp);
 
       const dealt = game.dealRow();
@@ -499,23 +510,29 @@ describe("SpiderGame", () => {
       // Seven runs already collected, and the eighth one move from done.
       for (let deck = 0; deck < 7; deck++) {
         for (const rank of [...ALL_RANKS].reverse()) {
-          const card = oneSuit.getCardById(
-            deck === 0
-              ? playingCardFaceKey({ suit: Suit.SPADE, rank })
-              : `${playingCardFaceKey({ suit: Suit.SPADE, rank })}#${deck}`,
-          )!;
+          const card = expectDefined(
+            oneSuit.getCardById(
+              deck === 0
+                ? playingCardFaceKey({ suit: Suit.SPADE, rank })
+                : `${playingCardFaceKey({ suit: Suit.SPADE, rank })}#${deck}`,
+            ),
+          );
           relocate(oneSuit, card.id, oneSuit.foundations[deck]);
         }
       }
       for (const rank of [...ALL_RANKS].reverse().slice(0, 12)) {
-        const card = oneSuit.getCardById(
-          `${playingCardFaceKey({ suit: Suit.SPADE, rank })}#7`,
-        )!;
+        const card = expectDefined(
+          oneSuit.getCardById(
+            `${playingCardFaceKey({ suit: Suit.SPADE, rank })}#7`,
+          ),
+        );
         relocate(oneSuit, card.id, oneSuit.tableaus[0]);
       }
-      const lastAce = oneSuit.getCardById(
-        `${playingCardFaceKey({ suit: Suit.SPADE, rank: Rank.ACE })}#7`,
-      )!;
+      const lastAce = expectDefined(
+        oneSuit.getCardById(
+          `${playingCardFaceKey({ suit: Suit.SPADE, rank: Rank.ACE })}#7`,
+        ),
+      );
       relocate(oneSuit, lastAce.id, oneSuit.tableaus[1]);
 
       oneSuit.moveCardToPile(lastAce.id, oneSuit.tableaus[0].id);

@@ -32,7 +32,7 @@ const PILES = [STOCK_PILE_ID, HAND_PILE_ID, WASTE_PILE_ID, DISCARD_PILE_ID];
 /** Returns where a grid puts the four piles: each one's column and row. */
 function pilesOn(grid: TableLayoutSpec) {
   return PILES.map((pileId) => {
-    const slot = slotOf(grid, pileId)!;
+    const slot = slotOf(grid, pileId);
     return [slot.column, slot.row, slot.anchor ?? "top"];
   });
 }

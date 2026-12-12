@@ -26,6 +26,7 @@ import {
   itLaysOutArrangedGrids,
   slotOf,
 } from "../../testing/arranged_grids";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** Returns the grid a viewport and arrangement call for. */
 const gridFor = gridChooser({
@@ -61,7 +62,7 @@ describe("Klondike's arranged grids", () => {
     const grid = gridFor(UPRIGHT);
 
     const columns = FOUNDATIONS.map(
-      (pileId) => slotOf(grid, pileId)?.column,
+      (pileId) => slotOf(grid, pileId).column,
     ).sort();
 
     expect(columns).toEqual([0, 1, 2, 3]);
@@ -98,7 +99,7 @@ describe("Klondike's arranged grids", () => {
       ["on the bottom", bottom],
     ])("stacks the foundations down the left rail, %s", (_name, grid) => {
       const columns = new Set(
-        FOUNDATIONS.map((pileId) => slotOf(grid, pileId)?.column),
+        FOUNDATIONS.map((pileId) => slotOf(grid, pileId).column),
       );
 
       expect([...columns]).toEqual([0]);
@@ -123,9 +124,9 @@ describe("Klondike's arranged grids", () => {
     });
 
     it("keeps the stock above the waste on the bottom", () => {
-      expect(slotOf(bottom, STOCK_PILE_ID)!.offset!.y).toBeLessThan(
-        slotOf(bottom, WASTE_PILE_ID)!.offset!.y,
-      );
+      expect(
+        expectDefined(slotOf(bottom, STOCK_PILE_ID).offset).y,
+      ).toBeLessThan(expectDefined(slotOf(bottom, WASTE_PILE_ID).offset).y);
     });
 
     it.each([
@@ -149,9 +150,9 @@ describe("Klondike's arranged grids", () => {
   });
 
   describe.each([1, 3] as const)("the waste of a draw %i", (drawCount) => {
-    const own = klondikeZoneSpecs(drawCount).find(
-      (zone) => zone.id === WASTE_PILE_ID,
-    )!.layout;
+    const own = expectDefined(
+      klondikeZoneSpecs(drawCount).find((zone) => zone.id === WASTE_PILE_ID),
+    ).layout;
 
     /** Returns how the waste arranges its cards on a grid, mirror and all. */
     function wasteOn(grid: TableLayoutSpec): PileLayout {

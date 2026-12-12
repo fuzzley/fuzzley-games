@@ -109,12 +109,13 @@ export function columnHeightAtFloors(
   );
 }
 
-/** Returns the slot a grid gives a pile. */
-export function slotOf(
-  grid: TableLayoutSpec,
-  pileId: string,
-): SlotPlacement | undefined {
-  return grid.slots.find((slot) => slot.pileId === pileId);
+/** Returns the slot a grid gives a pile, failing the spec where it gives none. */
+export function slotOf(grid: TableLayoutSpec, pileId: string): SlotPlacement {
+  const slot = grid.slots.find((each) => each.pileId === pileId);
+  if (slot === undefined) {
+    throw new Error(`Expected a slot for ${pileId}, but the grid gives none.`);
+  }
+  return slot;
 }
 
 /**
@@ -132,7 +133,7 @@ export function layoutOn(
 
 /** Returns which half of a grid a pile sits in. */
 export function sideOf(grid: TableLayoutSpec, pileId: string): StockSide {
-  return slotOf(grid, pileId)!.column < grid.columns / 2 ? "left" : "right";
+  return slotOf(grid, pileId).column < grid.columns / 2 ? "left" : "right";
 }
 
 /**
@@ -144,7 +145,7 @@ function leftToRight(
   grid: TableLayoutSpec,
   pileIds: readonly string[],
 ): number[] {
-  const placed = pileIds.map((pileId) => slotOf(grid, pileId)!.column);
+  const placed = pileIds.map((pileId) => slotOf(grid, pileId).column);
   return placed.flatMap((column, index) =>
     placed.slice(index + 1).map((later) => Math.sign(later - column)),
   );

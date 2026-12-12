@@ -9,6 +9,7 @@ import {
   relocate,
   takeOffBoard,
 } from "../../testing/game_scenarios";
+import { expectDefined } from "../../testing/expect_defined";
 
 describe("klondikeGestures", () => {
   let game: KlondikeGame;
@@ -22,7 +23,7 @@ describe("klondikeGestures", () => {
 
   describe("activate", () => {
     it("draws when the top of the stock is pressed", () => {
-      const top = game.stock.topCard!;
+      const top = expectDefined(game.stock.topCard);
 
       handle({ kind: "activate", cardId: top.id });
 
@@ -35,7 +36,7 @@ describe("klondikeGestures", () => {
 
       klondikeGestures(double)({
         kind: "activate",
-        cardId: double.stock.topCard!.id,
+        cardId: expectDefined(double.stock.topCard).id,
       });
 
       expect(double.waste.size).toBe(3);
@@ -50,7 +51,7 @@ describe("klondikeGestures", () => {
     });
 
     it("does nothing when a tableau card is pressed", () => {
-      const card = game.tableaus[0].topCard!;
+      const card = expectDefined(game.tableaus[0].topCard);
 
       handle({ kind: "activate", cardId: card.id });
 
@@ -58,7 +59,7 @@ describe("klondikeGestures", () => {
     });
 
     it("throws for a card that is in no pile, which should never happen", () => {
-      const card = game.tableaus[0].topCard!;
+      const card = expectDefined(game.tableaus[0].topCard);
       takeOffBoard(game, card.id);
 
       expect(() => {
@@ -87,7 +88,7 @@ describe("klondikeGestures", () => {
     });
 
     it("never auto-moves a stock card", () => {
-      const top = game.stock.topCard!;
+      const top = expectDefined(game.stock.topCard);
 
       handle({ kind: "activate-secondary", cardId: top.id });
 
@@ -144,7 +145,7 @@ describe("klondikeGestures", () => {
     });
 
     it("leaves the stack where it is when released over no pile", () => {
-      const card = game.tableaus[0].topCard!;
+      const card = expectDefined(game.tableaus[0].topCard);
 
       handle({ kind: "drop", cardIds: [card.id], targetPileId: null });
 
@@ -195,13 +196,13 @@ describe("the stack a Klondike drag picks up", () => {
   });
 
   it("takes just the top card when nothing rests on it", () => {
-    const top = game.tableaus[0].topCard!;
+    const top = expectDefined(game.tableaus[0].topCard);
 
     expect(stackFromCard(game)(top.id)).toEqual([top.id]);
   });
 
   it("takes nothing for a card that is in no pile", () => {
-    const card = game.tableaus[0].topCard!;
+    const card = expectDefined(game.tableaus[0].topCard);
     takeOffBoard(game, card.id);
 
     expect(stackFromCard(game)(card.id)).toEqual([]);

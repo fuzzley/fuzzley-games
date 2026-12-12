@@ -16,6 +16,7 @@ import {
 } from "./scorpion_zones";
 import { emptyBoard, relocate, clearPile } from "../../testing/game_scenarios";
 import { sequenceRandom } from "../../testing/sequence_random";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** One suit of thirteen cards: a short deck, and one run from being won. */
 const ONE_SUIT = deckCardIds({
@@ -284,11 +285,9 @@ describe("ScorpionGame", () => {
     it("deals them face up", () => {
       game.dealStock();
 
-      expect([0, 1, 2].map((c) => game.tableaus[c].topCard!.faceUp)).toEqual([
-        true,
-        true,
-        true,
-      ]);
+      expect(
+        [0, 1, 2].map((c) => expectDefined(game.tableaus[c].topCard).faceUp),
+      ).toEqual([true, true, true]);
     });
 
     it("counts as a single move", () => {

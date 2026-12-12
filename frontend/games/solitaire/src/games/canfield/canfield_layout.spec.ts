@@ -13,6 +13,7 @@ import {
   leastRoom,
   slotOf,
 } from "../../testing/arranged_grids";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** Returns the grid a viewport and arrangement call for. */
 const gridFor = gridChooser({
@@ -50,7 +51,7 @@ describe("Canfield's arranged grids", () => {
 
       expect(
         [STOCK_PILE_ID, RESERVE_PILE_ID].map(
-          (pileId) => slotOf(grid, pileId)!.column,
+          (pileId) => slotOf(grid, pileId).column,
         ),
       ).toEqual([column, column]);
     },
@@ -65,7 +66,7 @@ describe("Canfield's arranged grids", () => {
       const grid = gridFor(UPRIGHT, { piles: "top", stockSide: side });
 
       const columnsOf = (piles: string[]) =>
-        piles.map((pileId) => slotOf(grid, pileId)!.column).sort();
+        piles.map((pileId) => slotOf(grid, pileId).column).sort();
 
       expect(columnsOf(COLUMNS)).toEqual(columnsOf(FOUNDATIONS));
     },
@@ -92,7 +93,7 @@ describe("Canfield's arranged grids", () => {
 
         expect(
           [STOCK_PILE_ID, RESERVE_PILE_ID, ...COLUMNS].map(
-            (pileId) => slotOf(grid, pileId)!.column,
+            (pileId) => slotOf(grid, pileId).column,
           ),
         ).toEqual(columns);
       },
@@ -105,13 +106,13 @@ describe("Canfield's arranged grids", () => {
       "stands the stock above the waste on the left rail, as declared, %s",
       (_name, grid) => {
         const [stock, waste] = [STOCK_PILE_ID, WASTE_PILE_ID].map((pileId) =>
-          slotOf(grid, pileId)!,
+          slotOf(grid, pileId),
         );
 
         expect([
           stock.column,
           waste.column,
-          stock.offset!.y < waste.offset!.y,
+          expectDefined(stock.offset).y < expectDefined(waste.offset).y,
         ]).toEqual([0, 0, true]);
       },
     );

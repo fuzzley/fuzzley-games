@@ -3,6 +3,7 @@ import { KlondikeGame } from "./klondike_game";
 import { Rank, Suit } from "@/engine/core/card/playing_card";
 import { emptyBoard, relocate } from "../../testing/game_scenarios";
 import { StandardScoringFrom } from "./testing/scenarios";
+import { expectDefined } from "../../testing/expect_defined";
 
 describe("KlondikeGame undo", () => {
   let game: KlondikeGame;
@@ -15,8 +16,7 @@ describe("KlondikeGame undo", () => {
 
   /** Returns the ids in a pile, bottom first, with their face-up state. */
   function snapshot(pileId: string): { id: string; faceUp: boolean }[] {
-    return game
-      .getPileById(pileId)!
+    return expectDefined(game.getPileById(pileId))
       .getCards()
       .map((card) => ({ id: card.id, faceUp: card.faceUp }));
   }
@@ -329,7 +329,7 @@ describe("KlondikeGame undo", () => {
     it("takes back the winning move", () => {
       game = new KlondikeGame({ drawCount: 3, almostWin: true });
       game.startNewGame();
-      const king = game.tableaus[0].topCard!;
+      const king = expectDefined(game.tableaus[0].topCard);
       expect(king.rank).toBe(Rank.KING);
       expect(king.suit).toBe(Suit.SPADE);
 

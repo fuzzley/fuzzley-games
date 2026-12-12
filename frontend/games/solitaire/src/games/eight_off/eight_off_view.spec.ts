@@ -13,6 +13,7 @@ import {
 } from "@/games/common/pile_layouts";
 import { emptyBoard, relocate } from "../../testing/game_scenarios";
 import { sequenceRandom } from "../../testing/sequence_random";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** A fixed shuffle, so the opening deal is the same on every run. */
 const SHUFFLE_VALUES = [0.37, 0.11, 0.83, 0.5, 0.06];
@@ -72,8 +73,12 @@ describe("the Eight Off board", () => {
   /** Returns the gap between the buried card and the one covering it. */
   function gapBelowBuried(hoveredCardId: string | null): number {
     const cards = draw(hoveredCardId).cards;
-    const buriedView = cards.find((card) => card.cardId === buried.id)!;
-    const coveringView = cards.find((card) => card.cardId === covering.id)!;
+    const buriedView = expectDefined(
+      cards.find((card) => card.cardId === buried.id),
+    );
+    const coveringView = expectDefined(
+      cards.find((card) => card.cardId === covering.id),
+    );
     return coveringView.y - buriedView.y;
   }
 

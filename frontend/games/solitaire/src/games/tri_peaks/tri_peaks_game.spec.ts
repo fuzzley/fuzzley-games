@@ -6,6 +6,7 @@ import { triPeaksGestures } from "./tri_peaks_gestures";
 import { PEAK_PLACES, peakPileId } from "./tri_peaks_zones";
 import { emptyBoard, relocate } from "../../testing/game_scenarios";
 import { sequenceRandom } from "../../testing/sequence_random";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** A fixed shuffle, so the deal is the same on every run. */
 const SHUFFLE_VALUES = [0.37, 0.11, 0.83, 0.5, 0.06];
@@ -23,7 +24,7 @@ function newGame(
 
 /** Returns the place at a row and index of the peaks. */
 function place(game: TriPeaksGame, row: number, index: number) {
-  return game.getPileById(peakPileId(row, index))!;
+  return expectDefined(game.getPileById(peakPileId(row, index)));
 }
 
 describe("the peaks", () => {

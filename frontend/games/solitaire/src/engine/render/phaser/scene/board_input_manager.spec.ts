@@ -21,6 +21,7 @@ import {
 } from "../../../../testing/fake_table/board";
 import { FakeTableGame } from "../../../../testing/fake_table/game";
 import { runSceneWithAtlases } from "../../../../testing/atlas_scene";
+import { expectDefined } from "../../../../testing/expect_defined";
 
 /**
  * The design size, which lays the board out at a scale of exactly 1 so the
@@ -430,7 +431,9 @@ describe("BoardInputManager", () => {
     }
 
     /** Picks up the given card's sprite and releases it over tableau 1. */
-    function dragAndDrop(card = gameModel.tableaus[0].topCard!): void {
+    function dragAndDrop(
+      card = expectDefined(gameModel.tableaus[0].topCard),
+    ): void {
       const { sprite } = listenTo(card);
       inputManager.registerDragListeners();
       dragTo(sprite, OVER_TABLEAU_1);
@@ -438,7 +441,7 @@ describe("BoardInputManager", () => {
     }
 
     it("tracks the dropped stack while it settles onto its new pile", () => {
-      const card = gameModel.tableaus[0].topCard!;
+      const card = expectDefined(gameModel.tableaus[0].topCard);
       vi.spyOn(gameModel, "moveCardToPile").mockReturnValue(true);
 
       dragAndDrop(card);
@@ -447,7 +450,7 @@ describe("BoardInputManager", () => {
     });
 
     it("still flies the stack home when the pile refuses it", () => {
-      const card = gameModel.tableaus[0].topCard!;
+      const card = expectDefined(gameModel.tableaus[0].topCard);
       vi.spyOn(gameModel, "moveCardToPile").mockReturnValue(false);
 
       dragAndDrop(card);
@@ -512,7 +515,7 @@ describe("BoardInputManager", () => {
     let card: PlayingCard;
 
     beforeEach(() => {
-      card = gameModel.tableaus[0].topCard!;
+      card = expectDefined(gameModel.tableaus[0].topCard);
       sprite = listenTo(card, { x: 100, y: 150 }).sprite;
       inputManager.registerDragListeners();
     });

@@ -26,6 +26,7 @@ import {
 } from "../../../testing/fake_table/zones";
 import { emptyBoard, relocate } from "../../../testing/game_scenarios";
 import { TestPresentation } from "../../../testing/presentation";
+import { expectDefined, mustGet } from "../../../testing/expect_defined";
 
 const presentation = new TestPresentation();
 
@@ -92,8 +93,12 @@ describe("board_view_state_builder", () => {
       viewport,
     );
 
-    const lowerView = viewState.cards.find((c) => c.cardId === lower.id)!;
-    const upperView = viewState.cards.find((c) => c.cardId === upper.id)!;
+    const lowerView = expectDefined(
+      viewState.cards.find((c) => c.cardId === lower.id),
+    );
+    const upperView = expectDefined(
+      viewState.cards.find((c) => c.cardId === upper.id),
+    );
     expect(upperView.depth).toBeGreaterThan(lowerView.depth);
   });
 
@@ -122,8 +127,12 @@ describe("board_view_state_builder", () => {
       viewport,
     );
 
-    const cardView1 = viewState.cards.find((card) => card.cardId === card1.id)!;
-    const cardView2 = viewState.cards.find((card) => card.cardId === card2.id)!;
+    const cardView1 = expectDefined(
+      viewState.cards.find((card) => card.cardId === card1.id),
+    );
+    const cardView2 = expectDefined(
+      viewState.cards.find((card) => card.cardId === card2.id),
+    );
 
     expect(cardView1.x).toBe(500);
     expect(cardView1.y).toBe(600);
@@ -158,7 +167,9 @@ describe("board_view_state_builder", () => {
         viewport,
       );
 
-      const flying = viewState.cards.find((view) => view.cardId === card.id)!;
+      const flying = expectDefined(
+        viewState.cards.find((view) => view.cardId === card.id),
+      );
       expect(flying.depth).toBeGreaterThan(restingDepth);
     });
 
@@ -172,8 +183,12 @@ describe("board_view_state_builder", () => {
         viewport,
       );
 
-      const lowerView = viewState.cards.find((v) => v.cardId === lower.id)!;
-      const upperView = viewState.cards.find((v) => v.cardId === upper.id)!;
+      const lowerView = expectDefined(
+        viewState.cards.find((v) => v.cardId === lower.id),
+      );
+      const upperView = expectDefined(
+        viewState.cards.find((v) => v.cardId === upper.id),
+      );
       expect(upperView.depth).toBeGreaterThan(lowerView.depth);
     });
 
@@ -190,8 +205,12 @@ describe("board_view_state_builder", () => {
         viewport,
       );
 
-      const earlierView = viewState.cards.find((v) => v.cardId === earlier.id)!;
-      const laterView = viewState.cards.find((v) => v.cardId === later.id)!;
+      const earlierView = expectDefined(
+        viewState.cards.find((v) => v.cardId === earlier.id),
+      );
+      const laterView = expectDefined(
+        viewState.cards.find((v) => v.cardId === later.id),
+      );
       expect(laterView.depth).toBeGreaterThan(earlierView.depth);
     });
 
@@ -221,7 +240,9 @@ describe("board_view_state_builder", () => {
         viewport,
       );
 
-      const flying = viewState.cards.find((view) => view.cardId === card.id)!;
+      const flying = expectDefined(
+        viewState.cards.find((view) => view.cardId === card.id),
+      );
       expect(flying.depth).toBeLessThan(depthFor(RenderLayer.HELD_CARD, 0));
     });
 
@@ -234,16 +255,20 @@ describe("board_view_state_builder", () => {
         viewport,
       );
 
-      const landed = viewState.cards.find((view) => view.cardId === card.id)!;
+      const landed = expectDefined(
+        viewState.cards.find((view) => view.cardId === card.id),
+      );
       expect(landed.depth).toBeLessThan(depthFor(RenderLayer.FLYING_CARD, 0));
     });
 
     it("leaves the card's position to its pile while it flies", () => {
       const card = relocate(game, "card-hearts-ace", game.foundations[0]);
-      const resting = buildFakeTableViewState(game, presentation)(
-        interaction,
-        viewport,
-      ).cards.find((view) => view.cardId === card.id)!;
+      const resting = expectDefined(
+        buildFakeTableViewState(game, presentation)(
+          interaction,
+          viewport,
+        ).cards.find((view) => view.cardId === card.id),
+      );
       interaction.flights = [{ cardIds: [card.id] }];
 
       const viewState = buildFakeTableViewState(game, presentation)(
@@ -253,7 +278,9 @@ describe("board_view_state_builder", () => {
 
       // Only the depth is lifted: the applier eases the sprite to the pile, so
       // the target it eases towards must stay the card's place in that pile.
-      const flying = viewState.cards.find((view) => view.cardId === card.id)!;
+      const flying = expectDefined(
+        viewState.cards.find((view) => view.cardId === card.id),
+      );
       expect([flying.x, flying.y]).toEqual([resting.x, resting.y]);
     });
   });
@@ -267,9 +294,11 @@ describe("board_view_state_builder", () => {
       viewport,
     );
 
-    const stockBackground = viewState.backgrounds.find(
-      (backgroundView) => backgroundView.pileId === "stock",
-    )!;
+    const stockBackground = expectDefined(
+      viewState.backgrounds.find(
+        (backgroundView) => backgroundView.pileId === "stock",
+      ),
+    );
     expect(viewState.highlights).toEqual([
       {
         anchor: { kind: "point", x: stockBackground.x, y: stockBackground.y },
@@ -432,8 +461,12 @@ describe("board_view_state_builder", () => {
       viewport,
     );
 
-    const cardView1 = viewState.cards.find((c) => c.cardId === card1.id)!;
-    const cardView2 = viewState.cards.find((c) => c.cardId === card2.id)!;
+    const cardView1 = expectDefined(
+      viewState.cards.find((c) => c.cardId === card1.id),
+    );
+    const cardView2 = expectDefined(
+      viewState.cards.find((c) => c.cardId === card2.id),
+    );
     // The covering card slides down by the face-up gap plus the hover expansion.
     expect(cardView2.y - cardView1.y).toBe(
       TABLEAU_FACE_UP_OFFSET + TABLEAU_HOVER_EXPANSION_OFFSET,
@@ -452,8 +485,12 @@ describe("board_view_state_builder", () => {
       viewport,
     );
 
-    const cardView1 = viewState.cards.find((c) => c.cardId === card1.id)!;
-    const cardView2 = viewState.cards.find((c) => c.cardId === card2.id)!;
+    const cardView1 = expectDefined(
+      viewState.cards.find((c) => c.cardId === card1.id),
+    );
+    const cardView2 = expectDefined(
+      viewState.cards.find((c) => c.cardId === card2.id),
+    );
     // A card drawn face down has nothing to reveal, so no gap opens beneath it.
     expect(cardView2.y - cardView1.y).toBe(TABLEAU_FACE_DOWN_OFFSET);
   });
@@ -492,13 +529,15 @@ describe("board_view_state_builder", () => {
 
     // Device pixels are twice as dense, so the same CSS position is twice the
     // coordinate. Anchored to the header, which is a CSS-pixel DOM overlay.
-    const baseView = buildFakeTableViewState(game, presentation)(
-      interaction,
-      viewport,
-    ).cards.find((cardView) => cardView.cardId === card.id)!;
-    const retinaView = retinaState.cards.find(
-      (cardView) => cardView.cardId === card.id,
-    )!;
+    const baseView = expectDefined(
+      buildFakeTableViewState(game, presentation)(
+        interaction,
+        viewport,
+      ).cards.find((cardView) => cardView.cardId === card.id),
+    );
+    const retinaView = expectDefined(
+      retinaState.cards.find((cardView) => cardView.cardId === card.id),
+    );
     expect([retinaView.x, retinaView.y]).toEqual([
       baseView.x * 2,
       baseView.y * 2,
@@ -508,7 +547,7 @@ describe("board_view_state_builder", () => {
   describe("drag highlights", () => {
     /** Returns the layout origin of a pile at this viewport. */
     function originOf(pileId: string): { x: number; y: number } {
-      return measureFakeTable(viewport).origins.get(pileId)!;
+      return mustGet(measureFakeTable(viewport).origins, pileId);
     }
 
     /** Picks up a card from tableau-0 and holds it over the given point. */
@@ -668,7 +707,9 @@ describe("board_view_state_builder", () => {
 
     // Compared against the card's on-screen size, derived from its scale, so
     // the highlight cannot drift from the card it outlines.
-    const cardView = viewState.cards.find((c) => c.cardId === card.id)!;
+    const cardView = expectDefined(
+      viewState.cards.find((c) => c.cardId === card.id),
+    );
     expect([
       viewState.highlights[0].width,
       viewState.highlights[0].height,
@@ -714,7 +755,8 @@ describe("board_view_state_builder on a grid whose fans fit their room", () => {
 
     const cards = buildTableViewState(game, interaction, metrics, "back").cards;
 
-    const y = (id: string) => cards.find((card) => card.cardId === id)!.y;
+    const y = (id: string) =>
+      expectDefined(cards.find((card) => card.cardId === id)).y;
     expect(y(queen.id) - y(king.id)).toBe(110 * metrics.scale);
   });
 
@@ -728,7 +770,7 @@ describe("board_view_state_builder on a grid whose fans fit their room", () => {
 
     const cards = buildTableViewState(game, interaction, metrics, "back").cards;
 
-    const held = cards.find((card) => card.cardId === queen.id)!;
+    const held = expectDefined(cards.find((card) => card.cardId === queen.id));
     expect(held.y).toBe(100 + 110 * metrics.scale);
   });
 
@@ -736,7 +778,7 @@ describe("board_view_state_builder on a grid whose fans fit their room", () => {
     twoCards();
     const jack = relocate(game, "card-spades-jack", game.tableaus[1]);
     const metrics = measureTable(FITTED, viewport);
-    const origin = metrics.origins.get(game.tableaus[0].id)!;
+    const origin = mustGet(metrics.origins, game.tableaus[0].id);
     const queenTop = origin.y + 110 * metrics.scale;
 
     // Lower than the queen would reach at the zone's own gap of 45.

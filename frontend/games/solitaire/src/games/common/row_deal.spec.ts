@@ -8,6 +8,7 @@ import {
 import { dealRowCollectingRuns, dealRowFromStock } from "./row_deal";
 import { makePlayingCard } from "../../testing/card_builder";
 import { TestTabletop } from "../../testing/test_tabletop";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** The table each test's piles lie on, fresh for every test. */
 let table: TestTabletop;
@@ -94,7 +95,7 @@ describe("dealRowFromStock", () => {
 
     dealRowFromStock(table.tabletop, stock, columns);
 
-    const dealt = columns.map((column) => column.topCard!.faceUp);
+    const dealt = columns.map((column) => expectDefined(column.topCard).faceUp);
     expect(dealt).toEqual([true, true, true]);
   });
 

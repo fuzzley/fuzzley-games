@@ -32,7 +32,7 @@ describe("Seahaven Towers's arranged grids", () => {
   it("puts the cells at the bottom right of an upright phone by default", () => {
     const grid = gridFor(UPRIGHT);
 
-    expect(CELLS.map((pileId) => slotOf(grid, pileId)!.column)).toEqual([
+    expect(CELLS.map((pileId) => slotOf(grid, pileId).column)).toEqual([
       9, 8, 7, 6,
     ]);
   });
@@ -50,7 +50,7 @@ describe("Seahaven Towers's arranged grids", () => {
     "stacks the cells down one rail and the foundations the other on its side, %s",
     (_name, grid) => {
       const columnsOf = (piles: string[]) => [
-        ...new Set(piles.map((pileId) => slotOf(grid, pileId)!.column)),
+        ...new Set(piles.map((pileId) => slotOf(grid, pileId).column)),
       ];
 
       expect([columnsOf(CELLS), columnsOf(FOUNDATIONS)]).toEqual([[0], [11]]);

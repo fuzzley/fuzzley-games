@@ -6,6 +6,7 @@ import type { PileMarker } from "@/engine/tableau/zones/pile_marker";
 import { TableGame } from "./table_game";
 import { anyCard, never } from "@/engine/tableau/rules/placement";
 import type { ZoneSpec } from "@/engine/tableau/zones/zone";
+import { expectDefined } from "../../../testing/expect_defined";
 
 const LEFT = "left";
 const RIGHT = "right";
@@ -272,7 +273,10 @@ describe("TableGame", () => {
 
       game.undo();
 
-      expect(game.getPileById(LEFT)!.getCards()).toEqual([bottom, top]);
+      expect(expectDefined(game.getPileById(LEFT)).getCards()).toEqual([
+        bottom,
+        top,
+      ]);
     });
 
     it("takes the move back off the count", () => {
@@ -487,14 +491,16 @@ describe("TableGame", () => {
       const pressable = gameWithPressableSlot();
 
       const artwork = pressable.pileBackgroundKey(
-        pressable.getPileById(PRESSABLE)!,
+        expectDefined(pressable.getPileById(PRESSABLE)),
       );
 
       expect(artwork).toBe(PRESSABLE_ARTWORK);
     });
 
     it("shows no artwork for a pile over bare table", () => {
-      const artwork = game.pileBackgroundKey(game.getPileById(LEFT)!);
+      const artwork = game.pileBackgroundKey(
+        expectDefined(game.getPileById(LEFT)),
+      );
 
       expect(artwork).toBeUndefined();
     });
@@ -503,7 +509,7 @@ describe("TableGame", () => {
       const pressable = gameWithPressableSlot();
 
       const actionable = pressable.isEmptySlotActionable(
-        pressable.getPileById(PRESSABLE)!,
+        expectDefined(pressable.getPileById(PRESSABLE)),
       );
 
       expect(actionable).toBe(true);
@@ -514,14 +520,16 @@ describe("TableGame", () => {
       pressable.place(PRESSABLE, Rank.FIVE);
 
       const actionable = pressable.isEmptySlotActionable(
-        pressable.getPileById(PRESSABLE)!,
+        expectDefined(pressable.getPileById(PRESSABLE)),
       );
 
       expect(actionable).toBe(false);
     });
 
     it("does not treat an empty slot as pressable unless its zone says so", () => {
-      const actionable = game.isEmptySlotActionable(game.getPileById(LEFT)!);
+      const actionable = game.isEmptySlotActionable(
+        expectDefined(game.getPileById(LEFT)),
+      );
 
       expect(actionable).toBe(false);
     });
@@ -534,7 +542,7 @@ describe("TableGame", () => {
       }));
 
       const artwork = pressable.pileBackgroundKey(
-        pressable.getPileById(PRESSABLE)!,
+        expectDefined(pressable.getPileById(PRESSABLE)),
       );
 
       expect(artwork).toBe("marked");
@@ -548,7 +556,7 @@ describe("TableGame", () => {
       }));
 
       const actionable = pressable.isEmptySlotActionable(
-        pressable.getPileById(PRESSABLE)!,
+        expectDefined(pressable.getPileById(PRESSABLE)),
       );
 
       expect(actionable).toBe(false);
@@ -565,7 +573,9 @@ describe("TableGame", () => {
       spent = true;
 
       expect(
-        pressable.pileBackgroundKey(pressable.getPileById(PRESSABLE)!),
+        pressable.pileBackgroundKey(
+          expectDefined(pressable.getPileById(PRESSABLE)),
+        ),
       ).toBe("spent");
     });
 
@@ -578,7 +588,7 @@ describe("TableGame", () => {
       pressable.place(PRESSABLE, Rank.FIVE);
 
       const actionable = pressable.isEmptySlotActionable(
-        pressable.getPileById(PRESSABLE)!,
+        expectDefined(pressable.getPileById(PRESSABLE)),
       );
 
       expect(actionable).toBe(false);

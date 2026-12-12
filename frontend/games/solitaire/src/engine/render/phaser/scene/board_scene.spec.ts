@@ -52,6 +52,7 @@ import { FAKE_TABLE_LAYOUT } from "../../../../testing/fake_table/board";
 import { STOCK_PILE_ID } from "../../../../testing/fake_table/zones";
 import { pileBackgrounds } from "@/engine/tableau/view/pile_backgrounds";
 import { relocate } from "../../../../testing/game_scenarios";
+import { expectDefined, mustGet } from "../../../../testing/expect_defined";
 
 /** The size the fake game's board is designed at, laid out at a scale of 1. */
 const DESIGN = designSize(FAKE_TABLE_LAYOUT);
@@ -1113,11 +1114,14 @@ describe("BoardScene", () => {
   describe("update loop", () => {
     it("lays each card out where its pile's geometry puts it", () => {
       const viewport = run.scene.viewport;
-      const stockOrigin = computePileOrigins(
-        FAKE_TABLE_LAYOUT,
-        viewport,
-        computeScale(FAKE_TABLE_LAYOUT, viewport),
-      ).get(STOCK_PILE_ID)!;
+      const stockOrigin = mustGet(
+        computePileOrigins(
+          FAKE_TABLE_LAYOUT,
+          viewport,
+          computeScale(FAKE_TABLE_LAYOUT, viewport),
+        ),
+        STOCK_PILE_ID,
+      );
       const sprite = stockCardSprite();
 
       run.advance(16);
@@ -1165,7 +1169,7 @@ describe("BoardScene", () => {
   describe("cards the model relocates without a gesture reporting it", () => {
     /** Presses the top of the stock once, which is what draws. */
     function drawFromStock(): GameObjects.Sprite[] {
-      const top = fakeGame.stock.topCard!;
+      const top = expectDefined(fakeGame.stock.topCard);
       run.advance(16); // the first frame snaps the board into place
 
       click(run, cardSprite(top.id));

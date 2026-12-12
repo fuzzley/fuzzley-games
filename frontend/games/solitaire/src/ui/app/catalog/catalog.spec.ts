@@ -18,6 +18,7 @@ import { computeScale } from "@/engine/render/layout/table_metrics";
 import { NO_INSETS, type Viewport } from "@/engine/render/layout/viewport";
 import { TestPresentation } from "../../../testing/presentation";
 import { CATALOG_DEALS as DEALS } from "./testing/catalog_deals";
+import { expectDefined } from "../../../testing/expect_defined";
 
 /** Every game, named for the failure message. */
 const GAMES: [name: string, entry: CatalogEntry][] = GAME_CATALOG.map(
@@ -206,7 +207,7 @@ describe("every game in the catalog", () => {
   it.each(ARRANGED)(
     "%s keeps its cards at least 85%% as big with the piles below on a 1920 × 1080 window",
     (_name, entry) => {
-      const { top, bottom } = entry.arrangement!.layouts.roomy;
+      const { top, bottom } = expectDefined(entry.arrangement).layouts.roomy;
 
       expect(
         computeScale(bottom, FULL_HD) / computeScale(top, FULL_HD),
@@ -291,9 +292,11 @@ describe("a rule's stored values", () => {
   });
 
   it("hands the game its default rule for a stored value no choice has", () => {
-    const variant = catalogEntry("klondike").options.find(
-      (option) => option.id === "variant",
-    )!;
+    const variant = expectDefined(
+      catalogEntry("klondike").options.find(
+        (option) => option.id === "variant",
+      ),
+    );
 
     expect(optionRule({ variant: 99 }, variant)).toBe(KlondikeVariant.KLONDIKE);
   });

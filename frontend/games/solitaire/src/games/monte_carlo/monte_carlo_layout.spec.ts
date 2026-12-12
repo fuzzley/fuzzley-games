@@ -51,7 +51,7 @@ describe("Monte Carlo's arranged grids", () => {
 
     expect(
       [STOCK_PILE_ID, DISCARD_PILE_ID].map((pileId) => {
-        const slot = slotOf(grid, pileId)!;
+        const slot = slotOf(grid, pileId);
         return [slot.column, slot.row];
       }),
     ).toEqual([

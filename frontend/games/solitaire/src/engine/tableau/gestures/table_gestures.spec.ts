@@ -5,6 +5,7 @@ import { FakeTableGame } from "../../../testing/fake_table/game";
 import { FakeRole } from "../../../testing/fake_table/zones";
 import { emptyBoard, relocate } from "../../../testing/game_scenarios";
 import { sequenceRandom } from "../../../testing/sequence_random";
+import { expectDefined } from "../../../testing/expect_defined";
 
 /** Returns a fake game dealt with a fixed shuffle. */
 function dealtGame(): FakeTableGame {
@@ -33,7 +34,7 @@ describe("stocklessGestures", () => {
 
   describe("activate", () => {
     it("leaves a pressed card where it is", () => {
-      const card = game.tableaus[0].topCard!;
+      const card = expectDefined(game.tableaus[0].topCard);
 
       handle({ kind: "activate", cardId: card.id });
 
@@ -42,7 +43,10 @@ describe("stocklessGestures", () => {
     });
 
     it("records no move for a press", () => {
-      handle({ kind: "activate", cardId: game.tableaus[0].topCard!.id });
+      handle({
+        kind: "activate",
+        cardId: expectDefined(game.tableaus[0].topCard).id,
+      });
 
       expect(game.state.moves).toBe(0);
     });

@@ -9,6 +9,7 @@ import {
   itLaysOutArrangedGrids,
   slotOf,
 } from "../../testing/arranged_grids";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** Returns the grid a viewport and arrangement call for. */
 const gridFor = gridChooser({
@@ -36,7 +37,7 @@ describe("Golf's arranged grids", () => {
   });
 
   it("puts the foundation beside the stock, towards the columns, upright", () => {
-    expect(slotOf(gridFor(UPRIGHT), FOUNDATION_PILE_ID)!.column).toBe(5);
+    expect(slotOf(gridFor(UPRIGHT), FOUNDATION_PILE_ID).column).toBe(5);
   });
 
   it("keeps the larger screen's grid with the piles below as tall as the one above", () => {
@@ -55,19 +56,19 @@ describe("Golf's arranged grids", () => {
       "puts the stock above the foundation on the right rail, %s",
       (_name, grid) => {
         const [stock, foundation] = [STOCK_PILE_ID, FOUNDATION_PILE_ID].map(
-          (pileId) => slotOf(grid, pileId)!,
+          (pileId) => slotOf(grid, pileId),
         );
 
         expect([
           stock.column,
           foundation.column,
-          stock.offset!.y < foundation.offset!.y,
+          expectDefined(stock.offset).y < expectDefined(foundation.offset).y,
         ]).toEqual([7, 7, true]);
       },
     );
 
     it("is no taller than the columns need", () => {
-      expect(top.designHeightPx! - 2 * top.padding.y).toBe(
+      expect(expectDefined(top.designHeightPx) - 2 * top.padding.y).toBe(
         columnHeightAtFloors(DEALT) + TABLEAU_HOVER_EXPANSION_OFFSET,
       );
     });

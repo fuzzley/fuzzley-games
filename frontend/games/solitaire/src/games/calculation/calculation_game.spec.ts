@@ -6,6 +6,7 @@ import { calculationGestures } from "./calculation_gestures";
 import { CalculationVariant } from "./calculation_rules";
 import { emptyBoard, relocate } from "../../testing/game_scenarios";
 import { sequenceRandom } from "../../testing/sequence_random";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** A fixed shuffle, so the deal is the same on every run. */
 const SHUFFLE_VALUES = [0.37, 0.11, 0.83, 0.5, 0.06];
@@ -85,7 +86,7 @@ describe("CalculationGame stock and hand", () => {
 
   it("parks the hand on any waste pile", () => {
     game.drawCard();
-    const card = game.hand.topCard!;
+    const card = expectDefined(game.hand.topCard);
 
     const moved = game.moveCardToPile(card.id, game.wastes[2].id);
 
@@ -104,7 +105,7 @@ describe("CalculationGame stock and hand", () => {
   it("draws on a press of the stock", () => {
     const handle = calculationGestures(game);
 
-    handle({ kind: "activate", cardId: game.stock.topCard!.id });
+    handle({ kind: "activate", cardId: expectDefined(game.stock.topCard).id });
 
     expect(game.hand.size).toBe(1);
   });

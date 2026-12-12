@@ -13,6 +13,7 @@ import {
   itLaysOutArrangedGrids,
   slotOf,
 } from "../../testing/arranged_grids";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** Returns the grid a viewport and arrangement call for. */
 const gridFor = gridChooser({
@@ -37,7 +38,7 @@ describe("Nestor's arranged grids", () => {
 
     expect(
       [...RESERVE, DISCARD_PILE_ID].map(
-        (pileId) => slotOf(grid, pileId)!.column,
+        (pileId) => slotOf(grid, pileId).column,
       ),
     ).toEqual([7, 6, 5, 4, 0]);
   });
@@ -52,9 +53,9 @@ describe("Nestor's arranged grids", () => {
       "stacks the reserve above the discard on one rail, %s",
       (_name, grid) => {
         const slots = [...RESERVE, DISCARD_PILE_ID].map((pileId) =>
-          slotOf(grid, pileId)!,
+          slotOf(grid, pileId),
         );
-        const tops = slots.map((slot) => slot.offset!.y);
+        const tops = slots.map((slot) => expectDefined(slot.offset).y);
 
         expect([new Set(slots.map((slot) => slot.column)).size, tops]).toEqual([
           1,
@@ -64,8 +65,8 @@ describe("Nestor's arranged grids", () => {
     );
 
     it("leaves the discard clear of the last reserve card", () => {
-      const lastReserve = slotOf(top, "reserve-3")!.offset!.y;
-      const discard = slotOf(top, DISCARD_PILE_ID)!.offset!.y;
+      const lastReserve = expectDefined(slotOf(top, "reserve-3").offset).y;
+      const discard = expectDefined(slotOf(top, DISCARD_PILE_ID).offset).y;
 
       expect(discard - lastReserve).toBeGreaterThan(top.cardSize.height);
     });

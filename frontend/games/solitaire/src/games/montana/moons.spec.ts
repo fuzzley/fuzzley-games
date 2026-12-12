@@ -11,6 +11,7 @@ import { MontanaGame } from "./montana_game";
 import { MontanaVariant, ROW_COUNT, montanaColumnCount } from "./montana_rules";
 import { emptyBoard, relocate } from "../../testing/game_scenarios";
 import { sequenceRandom } from "../../testing/sequence_random";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** A fixed shuffle, so every deal in this file is the same deal. */
 const SHUFFLE_VALUES = [0.37, 0.11, 0.83, 0.5, 0.06];
@@ -143,7 +144,7 @@ describe("the Red Moon deal", () => {
 describe("a Moon's grid", () => {
   it("never lets an Ace be picked up", () => {
     const game = moonGame(MontanaVariant.RED_MOON);
-    const ace = cell(game, 0, 0).topCard!;
+    const ace = expectDefined(cell(game, 0, 0).topCard);
 
     expect(game.isCardInteractable(ace)).toBe(false);
   });
@@ -160,7 +161,7 @@ describe("a Moon's grid", () => {
 
   it("takes the Two of the Ace's suit into the gap beside it", () => {
     const game = moonGame(MontanaVariant.RED_MOON);
-    const suit = cell(game, 0, 0).topCard!.suit;
+    const suit = expectDefined(cell(game, 0, 0).topCard).suit;
 
     expect(game.moveCardToPile(id(suit, Rank.TWO), cell(game, 0, 1).id)).toBe(
       true,
@@ -169,7 +170,7 @@ describe("a Moon's grid", () => {
 
   it("refuses a Two of another suit there", () => {
     const game = moonGame(MontanaVariant.RED_MOON);
-    const suit = cell(game, 0, 0).topCard!.suit;
+    const suit = expectDefined(cell(game, 0, 0).topCard).suit;
     const other = suit === Suit.SPADE ? Suit.HEART : Suit.SPADE;
 
     expect(game.moveCardToPile(id(other, Rank.TWO), cell(game, 0, 1).id)).toBe(

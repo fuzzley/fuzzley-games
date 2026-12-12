@@ -11,6 +11,7 @@ import { FOUNDATION_COUNT, TABLEAU_COUNT } from "./yukon_zones";
 import { YukonVariant } from "./yukon_rules";
 import { emptyBoard, relocate } from "../../testing/game_scenarios";
 import { sequenceRandom } from "../../testing/sequence_random";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** Returns a game of the given variant, dealt with a fixed shuffle. */
 function dealtGame(variant: YukonVariant = YukonVariant.YUKON): YukonGame {
@@ -128,14 +129,14 @@ describe("YukonGame", () => {
 
     it("moves a face-up card that is out of sequence, which is the whole game", () => {
       buriedOutOfSequence();
-      const nine = game.getCardById("card-spades-9")!;
+      const nine = expectDefined(game.getCardById("card-spades-9"));
 
       expect(game.moveCardToPile(nine.id, game.tableaus[1].id)).toBe(true);
     });
 
     it("carries whatever is resting on it, ordered or not", () => {
       buriedOutOfSequence();
-      const nine = game.getCardById("card-spades-9")!;
+      const nine = expectDefined(game.getCardById("card-spades-9"));
 
       game.moveCardToPile(nine.id, game.tableaus[1].id);
 
@@ -148,7 +149,7 @@ describe("YukonGame", () => {
 
     it("offers the buried card to a drag", () => {
       buriedOutOfSequence();
-      const nine = game.getCardById("card-spades-9")!;
+      const nine = expectDefined(game.getCardById("card-spades-9"));
 
       expect(game.isCardDraggable(nine)).toBe(true);
     });

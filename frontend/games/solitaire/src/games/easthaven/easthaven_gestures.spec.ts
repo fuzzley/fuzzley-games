@@ -8,6 +8,7 @@ import {
   clearPile,
   takeOffBoard,
 } from "../../testing/game_scenarios";
+import { expectDefined } from "../../testing/expect_defined";
 
 describe("easthavenGestures", () => {
   let game: EasthavenGame;
@@ -21,7 +22,7 @@ describe("easthavenGestures", () => {
 
   describe("activate", () => {
     it("deals a row when the stock is pressed", () => {
-      const top = game.stock.topCard!;
+      const top = expectDefined(game.stock.topCard);
 
       handle({ kind: "activate", cardId: top.id });
 
@@ -30,7 +31,7 @@ describe("easthavenGestures", () => {
 
     it("refuses to deal while a column is empty", () => {
       clearPile(game.tableaus[0]);
-      const top = game.stock.topCard!;
+      const top = expectDefined(game.stock.topCard);
 
       handle({ kind: "activate", cardId: top.id });
 
@@ -38,7 +39,7 @@ describe("easthavenGestures", () => {
     });
 
     it("does nothing when a column card is pressed", () => {
-      const card = game.tableaus[0].topCard!;
+      const card = expectDefined(game.tableaus[0].topCard);
 
       handle({ kind: "activate", cardId: card.id });
 
@@ -46,7 +47,7 @@ describe("easthavenGestures", () => {
     });
 
     it("does nothing for a card that is in no pile", () => {
-      const card = game.tableaus[0].topCard!;
+      const card = expectDefined(game.tableaus[0].topCard);
       takeOffBoard(game, card.id);
 
       handle({ kind: "activate", cardId: card.id });
@@ -74,7 +75,7 @@ describe("easthavenGestures", () => {
     });
 
     it("never auto-moves a stock card", () => {
-      const top = game.stock.topCard!;
+      const top = expectDefined(game.stock.topCard);
 
       handle({ kind: "activate-secondary", cardId: top.id });
 
@@ -109,7 +110,7 @@ describe("easthavenGestures", () => {
     });
 
     it("leaves the run where it is when released over no pile", () => {
-      const card = game.tableaus[0].topCard!;
+      const card = expectDefined(game.tableaus[0].topCard);
 
       handle({ kind: "drop", cardIds: [card.id], targetPileId: null });
 

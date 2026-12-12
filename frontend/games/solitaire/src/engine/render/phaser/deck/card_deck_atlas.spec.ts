@@ -34,6 +34,7 @@ import mobileAtlas0_75x from "@/engine/render/assets/sprites/atlas/mobile/0.75x/
 import mobileAtlas1x from "@/engine/render/assets/sprites/atlas/mobile/1x/card_assets_atlas.json";
 import mobileAtlas1_5x from "@/engine/render/assets/sprites/atlas/mobile/1.5x/card_assets_atlas.json";
 import mobileAtlas2x from "@/engine/render/assets/sprites/atlas/mobile/2x/card_assets_atlas.json";
+import { expectDefined } from "../../../../testing/expect_defined";
 
 /** Describes a manifest `yarn build:atlas` writes, for its frames. */
 interface BuiltAtlas {
@@ -114,7 +115,9 @@ describe("card deck atlases", () => {
     // What an atlas swap rests on: it repoints each sprite at the new texture
     // and leaves it on the frame it was showing. An atlas that named its frames
     // differently would draw the whole board as blank rectangles.
-    const names = EVERY_ATLAS.map((atlas) => frameNames(built(atlas)!));
+    const names = EVERY_ATLAS.map((atlas) =>
+      frameNames(expectDefined(built(atlas))),
+    );
 
     expect(names).toEqual(names.map(() => names[0]));
   });
@@ -122,7 +125,7 @@ describe("card deck atlases", () => {
   it("draws every card back in every deck and density", () => {
     // A back is chosen apart from the deck, so any deck may be asked for it.
     const missing = EVERY_ATLAS.flatMap((atlas) => {
-      const names = frameNames(built(atlas)!);
+      const names = frameNames(expectDefined(built(atlas)));
       return CARD_BACKS.filter((back) => !names.includes(back.style)).map(
         (back) => `${atlas.deckId}@${atlas.artScale}x/${back.style}`,
       );
@@ -136,7 +139,7 @@ describe("card deck atlases", () => {
     // axis by the design size over it, so a frame built at any other size
     // would draw the cards at the wrong size.
     const wrongSize = EVERY_ATLAS.flatMap((atlas) =>
-      built(atlas)!
+      expectDefined(built(atlas))
         .textures.flatMap((texture) => texture.frames)
         .filter(({ frame }) => {
           const texels = cardFrameTexels(atlas.artScale);

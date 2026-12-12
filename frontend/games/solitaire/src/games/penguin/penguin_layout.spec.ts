@@ -38,7 +38,7 @@ describe("Penguin's arranged grids", () => {
 
     expect(
       [...FOUNDATIONS, "cell-0"].map((pileId) => {
-        const slot = slotOf(grid, pileId)!;
+        const slot = slotOf(grid, pileId);
         return [slot.column, slot.row];
       }),
     ).toEqual([
@@ -57,7 +57,7 @@ describe("Penguin's arranged grids", () => {
     "stacks the cells down one rail and the foundations the other on its side, %s",
     (_name, grid) => {
       const columnsOf = (piles: string[]) => [
-        ...new Set(piles.map((pileId) => slotOf(grid, pileId)!.column)),
+        ...new Set(piles.map((pileId) => slotOf(grid, pileId).column)),
       ];
 
       expect([columnsOf(CELLS), columnsOf(FOUNDATIONS)]).toEqual([[0], [8]]);

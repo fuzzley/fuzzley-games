@@ -8,6 +8,7 @@ import {
   relocate,
   takeOffBoard,
 } from "../../testing/game_scenarios";
+import { expectDefined } from "../../testing/expect_defined";
 
 describe("fortyThievesGestures", () => {
   let game: FortyThievesGame;
@@ -21,7 +22,7 @@ describe("fortyThievesGestures", () => {
 
   describe("activate", () => {
     it("draws one card when the top of the stock is pressed", () => {
-      const top = game.stock.topCard!;
+      const top = expectDefined(game.stock.topCard);
 
       handle({ kind: "activate", cardId: top.id });
 
@@ -37,7 +38,7 @@ describe("fortyThievesGestures", () => {
     });
 
     it("does nothing when a column card is pressed", () => {
-      const card = game.tableaus[0].topCard!;
+      const card = expectDefined(game.tableaus[0].topCard);
 
       handle({ kind: "activate", cardId: card.id });
 
@@ -45,7 +46,7 @@ describe("fortyThievesGestures", () => {
     });
 
     it("throws for a card that is in no pile, which should never happen", () => {
-      const card = game.tableaus[0].topCard!;
+      const card = expectDefined(game.tableaus[0].topCard);
       takeOffBoard(game, card.id);
 
       expect(() => {
@@ -101,7 +102,7 @@ describe("fortyThievesGestures", () => {
     });
 
     it("never auto-moves a stock card", () => {
-      const top = game.stock.topCard!;
+      const top = expectDefined(game.stock.topCard);
 
       handle({ kind: "activate-secondary", cardId: top.id });
 
@@ -134,7 +135,7 @@ describe("fortyThievesGestures", () => {
     });
 
     it("leaves the card where it is when released over no pile", () => {
-      const card = game.tableaus[0].topCard!;
+      const card = expectDefined(game.tableaus[0].topCard);
 
       handle({ kind: "drop", cardIds: [card.id], targetPileId: null });
 

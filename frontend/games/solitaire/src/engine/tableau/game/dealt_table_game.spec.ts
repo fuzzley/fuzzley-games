@@ -4,6 +4,7 @@ import type { Deal } from "@/engine/tableau/dealing/deal";
 import { DealtTableGame } from "./dealt_table_game";
 import { anyCard } from "@/engine/tableau/rules/placement";
 import type { ZoneSpec } from "@/engine/tableau/zones/zone";
+import { expectDefined } from "../../../testing/expect_defined";
 
 const HAND = "hand";
 const HOME = "home";
@@ -186,7 +187,7 @@ describe("DealtTableGame", () => {
       game.startNewGame();
       // The top card, so the move takes one card rather than the whole stack:
       // this zone gives up any face-up card along with everything resting on it.
-      const top = game.getPileById(HAND)!.topCard!;
+      const top = expectDefined(expectDefined(game.getPileById(HAND)).topCard);
 
       game.moveCardToPile(top.id, HOME);
 

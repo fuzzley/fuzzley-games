@@ -7,6 +7,7 @@ import { GolfVariant } from "./golf_rules";
 import { TABLEAU_COUNT } from "./golf_zones";
 import { emptyBoard, relocate } from "../../testing/game_scenarios";
 import { sequenceRandom } from "../../testing/sequence_random";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** A fixed shuffle, so the deal is the same on every run. */
 const SHUFFLE_VALUES = [0.37, 0.11, 0.83, 0.5, 0.06];
@@ -179,7 +180,7 @@ describe("GolfGame stock", () => {
 
   it("turns the card face up, and undo turns it back", () => {
     const game = newGame();
-    const top = game.stock.topCard!;
+    const top = expectDefined(game.stock.topCard);
     game.drawCard();
 
     game.undo();
@@ -211,7 +212,7 @@ describe("golfGestures", () => {
     const game = newGame();
     const handle = golfGestures(game);
 
-    handle({ kind: "activate", cardId: game.stock.topCard!.id });
+    handle({ kind: "activate", cardId: expectDefined(game.stock.topCard).id });
 
     expect(game.stock.size).toBe(15);
   });

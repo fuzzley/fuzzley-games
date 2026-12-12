@@ -7,6 +7,7 @@ import {
 } from "./board_layouts";
 import { DEFAULT_BOARD_ARRANGEMENT } from "./board_arrangement";
 import { type TableLayoutSpec, tableLayout } from "./table_layout";
+import { expectDefined } from "../../../testing/expect_defined";
 
 /** A five-column grid with one slot of every kind. */
 const GRID = tableLayout({
@@ -22,7 +23,7 @@ const GRID = tableLayout({
 
 /** Returns the slot for a pile. */
 function slotOf(spec: TableLayoutSpec, pileId: string) {
-  return spec.slots.find((slot) => slot.pileId === pileId)!;
+  return expectDefined(spec.slots.find((slot) => slot.pileId === pileId));
 }
 
 describe("mirrorTable", () => {

@@ -10,6 +10,7 @@ import {
   itLaysOutArrangedGrids,
   slotOf,
 } from "../../testing/arranged_grids";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** Returns the grid a viewport and arrangement call for. */
 const gridFor = gridChooser({
@@ -49,7 +50,7 @@ describe("Flower Garden's arranged grids", () => {
 
     expect(
       ["bouquet-0", "bouquet-15"].map((pileId) => {
-        const slot = slotOf(grid, pileId)!;
+        const slot = slotOf(grid, pileId);
         return [slot.column, slot.row, slot.anchor];
       }),
     ).toEqual([
@@ -63,7 +64,7 @@ describe("Flower Garden's arranged grids", () => {
 
     expect(
       FOUNDATIONS.map((pileId) => {
-        const slot = slotOf(grid, pileId)!;
+        const slot = slotOf(grid, pileId);
         return [slot.column, slot.row];
       }),
     ).toEqual([
@@ -84,7 +85,7 @@ describe("Flower Garden's arranged grids", () => {
       "stacks the foundations down one rail and the bouquet the other, %s",
       (_name, grid) => {
         const columnsOf = (piles: string[]) => [
-          ...new Set(piles.map((pileId) => slotOf(grid, pileId)!.column)),
+          ...new Set(piles.map((pileId) => slotOf(grid, pileId).column)),
         ];
 
         expect([columnsOf(FOUNDATIONS), columnsOf(BOUQUET)]).toEqual([
@@ -95,7 +96,9 @@ describe("Flower Garden's arranged grids", () => {
     );
 
     it("shows the index of every bouquet card down the rail", () => {
-      const tops = BOUQUET.map((pileId) => slotOf(top, pileId)!.offset!.y);
+      const tops = BOUQUET.map(
+        (pileId) => expectDefined(slotOf(top, pileId).offset).y,
+      );
       const steps = tops.slice(1).map((y, index) => y - tops[index]);
 
       expect(Math.min(...steps)).toBeGreaterThanOrEqual(RAIL_MIN_STEP);

@@ -26,6 +26,7 @@ import type { CardArtScale } from "@/engine/render/deck/card_art_scale";
 import { cardAtlasTextureKey } from "@/engine/render/phaser/deck/card_deck_atlas";
 import { STOCK_PILE_ID } from "../../../../testing/fake_table/zones";
 import { runSceneWithAtlases } from "../../../../testing/atlas_scene";
+import { mustGet } from "../../../../testing/expect_defined";
 
 /** The distance a hover expansion nudges a card at a layout scale of 1. */
 const HOVER_NUDGE_PX = HIGHLIGHT_ANCHOR_SETTLE_TOLERANCE;
@@ -137,7 +138,7 @@ describe("PhaserTableRenderer", () => {
 
   /** Returns the stock's placeholder sprite. */
   function stockPlaceholder(): GameObjects.Sprite {
-    return pileBackgrounds.get(STOCK_PILE_ID)!;
+    return mustGet(pileBackgrounds, STOCK_PILE_ID);
   }
 
   /** Returns a card view with the fields this suite ignores filled in. */

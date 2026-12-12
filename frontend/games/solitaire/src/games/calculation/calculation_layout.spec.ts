@@ -10,6 +10,7 @@ import {
   itLaysOutArrangedGrids,
   slotOf,
 } from "../../testing/arranged_grids";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** Returns the grid a viewport and arrangement call for. */
 const gridFor = gridChooser({
@@ -38,11 +39,9 @@ describe("Calculation's arranged grids", () => {
     (_name, side) => {
       const grid = gridFor(UPRIGHT, { piles: "auto", stockSide: side });
 
-      const wasteColumns = PAIRS.map(
-        ([, waste]) => slotOf(grid, waste)!.column,
-      );
+      const wasteColumns = PAIRS.map(([, waste]) => slotOf(grid, waste).column);
       const foundationColumns = PAIRS.map(
-        ([foundation]) => slotOf(grid, foundation)!.column,
+        ([foundation]) => slotOf(grid, foundation).column,
       );
 
       expect(wasteColumns.sort()).toEqual(foundationColumns.sort());
@@ -67,17 +66,17 @@ describe("Calculation's arranged grids", () => {
     "puts the foundations down one rail and the stock above the hand on the other on its side, %s",
     (_name, grid) => {
       const foundations = new Set(
-        PAIRS.map(([foundation]) => slotOf(grid, foundation)!.column),
+        PAIRS.map(([foundation]) => slotOf(grid, foundation).column),
       );
       const [stock, hand] = [STOCK_PILE_ID, HAND_PILE_ID].map((pileId) =>
-        slotOf(grid, pileId)!,
+        slotOf(grid, pileId),
       );
 
       expect([
         [...foundations],
         stock.column,
         hand.column,
-        stock.offset!.y < hand.offset!.y,
+        expectDefined(stock.offset).y < expectDefined(hand.offset).y,
       ]).toEqual([[0], 5, 5, true]);
     },
   );

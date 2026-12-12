@@ -15,6 +15,7 @@ import {
   layoutOn,
   slotOf,
 } from "../../testing/arranged_grids";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** Returns the grid a viewport and arrangement call for. */
 const gridFor = gridChooser({
@@ -23,9 +24,9 @@ const gridFor = gridChooser({
 });
 
 /** The stock's own arrangement, before any grid changes it. */
-const OWN_STOCK = easthavenZoneSpecs().find(
-  (zone) => zone.id === STOCK_PILE_ID,
-)!.layout;
+const OWN_STOCK = expectDefined(
+  easthavenZoneSpecs().find((zone) => zone.id === STOCK_PILE_ID),
+).layout;
 
 const FOUNDATIONS = [
   "foundation-0",
@@ -73,7 +74,7 @@ describe("Easthaven's arranged grids", () => {
       (_name, grid) => {
         const columns = new Set(
           [STOCK_PILE_ID, ...FOUNDATIONS].map(
-            (pileId) => slotOf(grid, pileId)!.column,
+            (pileId) => slotOf(grid, pileId).column,
           ),
         );
 
@@ -86,7 +87,7 @@ describe("Easthaven's arranged grids", () => {
       ["on the bottom", bottom],
     ])("puts the stock above the foundations, %s", (_name, grid) => {
       const tops = [STOCK_PILE_ID, ...FOUNDATIONS].map(
-        (pileId) => slotOf(grid, pileId)!.offset!.y,
+        (pileId) => expectDefined(slotOf(grid, pileId).offset).y,
       );
 
       expect(tops).toEqual([...tops].sort((a, b) => a - b));

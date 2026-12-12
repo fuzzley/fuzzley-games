@@ -12,6 +12,7 @@ import {
 import type { Viewport } from "@/engine/render/layout/viewport";
 import { FakeTableGame } from "../../../testing/fake_table/game";
 import { emptyBoard, relocate } from "../../../testing/game_scenarios";
+import { expectDefined } from "../../../testing/expect_defined";
 
 describe("resolveDragTarget", () => {
   let game: FakeTableGame;
@@ -26,15 +27,17 @@ describe("resolveDragTarget", () => {
   /** Returns the drop rectangle the given pile occupies at this viewport. */
   function geometryOf(pileId: string): PileGeometry {
     const metrics = measureFakeTable(viewport);
-    return computeDropGeometries(
-      game.dropTargetPiles.map((pile) => ({
-        pile,
-        layout: game.zoneFor(pile.id)!.layout,
-      })),
-      metrics.origins,
-      { width: CARD_WIDTH_PX, height: CARD_HEIGHT_PX },
-      metrics.scale,
-    ).find((geometry) => geometry.pileId === pileId)!;
+    return expectDefined(
+      computeDropGeometries(
+        game.dropTargetPiles.map((pile) => ({
+          pile,
+          layout: expectDefined(game.zoneFor(pile.id)).layout,
+        })),
+        metrics.origins,
+        { width: CARD_WIDTH_PX, height: CARD_HEIGHT_PX },
+        metrics.scale,
+      ).find((geometry) => geometry.pileId === pileId),
+    );
   }
 
   it("returns the geometry of the pile the drag overlaps most", () => {

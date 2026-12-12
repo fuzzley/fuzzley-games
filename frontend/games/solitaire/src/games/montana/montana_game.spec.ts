@@ -19,6 +19,7 @@ import { REDEAL_PILE_ID } from "./montana_zones";
 import { PIP_COUNTS } from "@/games/common/zone_presets";
 import { emptyBoard, relocate } from "../../testing/game_scenarios";
 import { sequenceRandom } from "../../testing/sequence_random";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** How many columns Montana's grid has. */
 const COLUMN_COUNT = montanaColumnCount(MontanaVariant.MONTANA);
@@ -375,12 +376,16 @@ describe("the Montana redeal marker", () => {
 
   /** Returns the artwork the marker shows now. */
   function markerArtwork(): string | undefined {
-    return game.pileBackgroundKey(game.getPileById(REDEAL_PILE_ID)!);
+    return game.pileBackgroundKey(
+      expectDefined(game.getPileById(REDEAL_PILE_ID)),
+    );
   }
 
   /** Returns whether pressing the marker would do something now. */
   function markerPressable(): boolean {
-    return game.isEmptySlotActionable(game.getPileById(REDEAL_PILE_ID)!);
+    return game.isEmptySlotActionable(
+      expectDefined(game.getPileById(REDEAL_PILE_ID)),
+    );
   }
 
   /** Spends every redeal the game allows. */
@@ -485,7 +490,9 @@ describe("Addiction", () => {
 
   /** Returns the artwork the game's marker shows now. */
   function markerArtwork(game: MontanaGame): string | undefined {
-    return game.pileBackgroundKey(game.getPileById(REDEAL_PILE_ID)!);
+    return game.pileBackgroundKey(
+      expectDefined(game.getPileById(REDEAL_PILE_ID)),
+    );
   }
 
   it("offers three redeals on a fresh deal", () => {

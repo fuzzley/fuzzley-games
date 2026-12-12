@@ -4,6 +4,7 @@ import type { ZoneSpec } from "@/engine/tableau/zones/zone";
 import { KlondikeVariant } from "./klondike_rules";
 import { KlondikeRole, klondikeZoneSpecs } from "./klondike_zones";
 import { emptyBoard, relocate } from "../../testing/game_scenarios";
+import { expectDefined } from "../../testing/expect_defined";
 
 function newGame(variant: KlondikeVariant): KlondikeGame {
   const game = new KlondikeGame({ variant });
@@ -256,7 +257,7 @@ describe("Saratoga", () => {
 describe("klondikeZoneSpecs across variants", () => {
   /** Returns the first zone of a role. */
   function zoneOf(zones: readonly ZoneSpec[], role: string): ZoneSpec {
-    return zones.find((zone) => zone.role === role)!;
+    return expectDefined(zones.find((zone) => zone.role === role));
   }
 
   it("gives each variant its own column grab rule", () => {

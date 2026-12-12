@@ -20,6 +20,7 @@ import {
 import { query, queryAll, queryText } from "../../../testing/dom";
 import { cardSpriteOf, click } from "../../../testing/board_run";
 import { serveWorkspace } from "../../../testing/workspace_files";
+import { expectDefined } from "../../../testing/expect_defined";
 
 describe("GameCanvasComponent", () => {
   let fixture: ComponentFixture<GameCanvasComponent>;
@@ -146,7 +147,7 @@ describe("GameCanvasComponent", () => {
       if (!(game instanceof KlondikeGame)) throw new Error("Not Klondike");
       const board = await runShownBoard();
       board.advance(16);
-      const top = game.stock.topCard!;
+      const top = expectDefined(game.stock.topCard);
 
       click(board, cardSpriteOf(board.scene, top.id));
 

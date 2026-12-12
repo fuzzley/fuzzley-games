@@ -10,6 +10,7 @@ import {
   itLaysOutArrangedGrids,
   slotOf,
 } from "../../testing/arranged_grids";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** Returns the grid a viewport and arrangement call for. */
 const gridFor = gridChooser({
@@ -35,7 +36,7 @@ describe("Double Klondike's arranged grids", () => {
     (_name, side) => {
       const grid = gridFor(UPRIGHT, { piles: "auto", stockSide: side });
 
-      expect(COLUMNS.map((pileId) => slotOf(grid, pileId)!.column)).toEqual([
+      expect(COLUMNS.map((pileId) => slotOf(grid, pileId).column)).toEqual([
         1, 2, 3, 4, 5, 6, 7, 8, 9,
       ]);
     },
@@ -54,7 +55,7 @@ describe("Double Klondike's arranged grids", () => {
     const { top, bottom } = DOUBLE_KLONDIKE_ARRANGED_LAYOUTS.landscape;
 
     it("puts the columns side by side between the rails", () => {
-      expect(COLUMNS.map((pileId) => slotOf(top, pileId)!.column)).toEqual([
+      expect(COLUMNS.map((pileId) => slotOf(top, pileId).column)).toEqual([
         1, 2, 3, 4, 5, 6, 7, 8, 9,
       ]);
     });
@@ -66,13 +67,13 @@ describe("Double Klondike's arranged grids", () => {
       "stands the stock above the waste on the right rail, %s",
       (_name, grid) => {
         const [stock, waste] = [STOCK_PILE_ID, WASTE_PILE_ID].map((pileId) =>
-          slotOf(grid, pileId)!,
+          slotOf(grid, pileId),
         );
 
         expect([
           stock.column,
           waste.column,
-          stock.offset!.y < waste.offset!.y,
+          expectDefined(stock.offset).y < expectDefined(waste.offset).y,
         ]).toEqual([10, 10, true]);
       },
     );

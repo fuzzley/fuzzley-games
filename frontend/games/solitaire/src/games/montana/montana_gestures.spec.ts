@@ -9,6 +9,7 @@ import {
 } from "./montana_rules";
 import { REDEAL_PILE_ID } from "./montana_zones";
 import { emptyBoard, relocate } from "../../testing/game_scenarios";
+import { expectDefined } from "../../testing/expect_defined";
 
 describe("montanaGestures", () => {
   let game: MontanaGame;
@@ -47,7 +48,9 @@ describe("montanaGestures", () => {
 
   describe("activate", () => {
     it("does nothing, since a single press has no meaning here", () => {
-      const card = game.cells.find((pile) => !pile.isEmpty)!.topCard!;
+      const card = expectDefined(
+        expectDefined(game.cells.find((pile) => !pile.isEmpty)).topCard,
+      );
 
       handle({ kind: "activate", cardId: card.id });
 
@@ -93,7 +96,9 @@ describe("montanaGestures", () => {
     });
 
     it("leaves the card where it is when released over no pile", () => {
-      const card = game.cells.find((pile) => !pile.isEmpty)!.topCard!;
+      const card = expectDefined(
+        expectDefined(game.cells.find((pile) => !pile.isEmpty)).topCard,
+      );
       const before = game.getPileContainingCard(card.id)?.id;
 
       handle({ kind: "drop", cardIds: [card.id], targetPileId: null });

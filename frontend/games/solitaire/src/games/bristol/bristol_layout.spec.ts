@@ -11,6 +11,7 @@ import {
   leastRoom,
   slotOf,
 } from "../../testing/arranged_grids";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** Returns the grid a viewport and arrangement call for. */
 const gridFor = gridChooser({
@@ -48,7 +49,7 @@ describe("Bristol's arranged grids", () => {
 
     expect(
       [STOCK_PILE_ID, ...RESERVES, "foundation-3"].map(
-        (pileId) => slotOf(grid, pileId)!.column,
+        (pileId) => slotOf(grid, pileId).column,
       ),
     ).toEqual([7, 6, 5, 4, 0]);
   });
@@ -71,7 +72,7 @@ describe("Bristol's arranged grids", () => {
       ["on the bottom", bottom],
     ])("stacks the foundations down the left rail, %s", (_name, grid) => {
       const columns = new Set(
-        FOUNDATIONS.map((pileId) => slotOf(grid, pileId)!.column),
+        FOUNDATIONS.map((pileId) => slotOf(grid, pileId).column),
       );
 
       expect([...columns]).toEqual([0]);
@@ -84,9 +85,9 @@ describe("Bristol's arranged grids", () => {
       "stacks the stock and then the reserves down the right rail, %s",
       (_name, grid) => {
         const slots = [STOCK_PILE_ID, ...RESERVES].map((pileId) =>
-          slotOf(grid, pileId)!,
+          slotOf(grid, pileId),
         );
-        const tops = slots.map((slot) => slot.offset!.y);
+        const tops = slots.map((slot) => expectDefined(slot.offset).y);
 
         expect([
           new Set(slots.map((slot) => slot.column)).size,

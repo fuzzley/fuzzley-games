@@ -23,6 +23,8 @@ import {
   PLAIN_PLACEHOLDER,
   RAIL_FOUNDATION_PLACEHOLDER,
 } from "./zone_presets";
+import { expectDefined } from "../../testing/expect_defined";
+import { slotOf } from "../../testing/arranged_grids";
 
 const COLUMNS = ["col-0", "col-1", "col-2", "col-3", "col-4"];
 
@@ -71,14 +73,9 @@ const SPREAD: PileLayout = {
   maxVisible: 3,
 };
 
-/** Returns the slot a grid gives a pile. */
-function slotOf(grid: TableLayoutSpec, pileId: string) {
-  return grid.slots.find((slot) => slot.pileId === pileId);
-}
-
 /** Returns how far down its grid cell a pile sits. */
 function topOf(grid: TableLayoutSpec, pileId: string): number {
-  return slotOf(grid, pileId)?.offset?.y ?? 0;
+  return slotOf(grid, pileId).offset?.y ?? 0;
 }
 
 /** Returns how a pile arranges its cards on a grid, given its own spread. */
@@ -136,9 +133,9 @@ describe("arrangedLayouts", () => {
       const above = grid === layouts.portrait.top ? CARD_HEIGHT_PX + 10 : 0;
       const below = grid === layouts.portrait.bottom ? CARD_HEIGHT_PX + 10 : 0;
 
-      expect(grid.designHeightPx! - 2 * grid.padding.y).toBeGreaterThanOrEqual(
-        above + LONGEST + below,
-      );
+      expect(
+        expectDefined(grid.designHeightPx) - 2 * grid.padding.y,
+      ).toBeGreaterThanOrEqual(above + LONGEST + below);
     },
   );
 
@@ -178,7 +175,7 @@ describe("arrangedLayouts", () => {
         7 * ROOMY_FAN_FIT.minFaceUpGap +
         TABLEAU_HOVER_EXPANSION_OFFSET;
 
-      expect(grid.designHeightPx! - 2 * grid.padding.y).toBe(
+      expect(expectDefined(grid.designHeightPx) - 2 * grid.padding.y).toBe(
         longest + grid.gap.y + CARD_HEIGHT_PX,
       );
     });
@@ -295,7 +292,7 @@ describe("arrangedLayouts", () => {
     it("puts the rails at either edge", () => {
       expect(
         [slotOf(grid, "found-0"), slotOf(grid, "stock")].map(
-          (slot) => slot?.column,
+          (slot) => slot.column,
         ),
       ).toEqual([0, 6]);
     });
@@ -334,7 +331,7 @@ describe("arrangedLayouts", () => {
 
     it("stands each rail on the bottom edge", () => {
       expect(
-        ["found-0", "stock"].map((pileId) => slotOf(grid, pileId)?.anchor),
+        ["found-0", "stock"].map((pileId) => slotOf(grid, pileId).anchor),
       ).toEqual(["bottom", "bottom"]);
     });
 
@@ -390,7 +387,7 @@ describe("arrangedLayouts", () => {
     function steps(grid: TableLayoutSpec): number[] {
       const ys = grid.slots
         .filter((slot) => slot.pileId.startsWith("found"))
-        .map((slot) => slot.offset!.y);
+        .map((slot) => expectDefined(slot.offset).y);
       return ys.slice(1).map((y, index) => y - ys[index]);
     }
 
@@ -403,7 +400,7 @@ describe("arrangedLayouts", () => {
       const lastTop = Math.max(...grid.slots.map((s) => s.offset?.y ?? 0));
 
       expect(lastTop + CARD_HEIGHT_PX).toBeCloseTo(
-        grid.designHeightPx! - 2 * grid.padding.y,
+        expectDefined(grid.designHeightPx) - 2 * grid.padding.y,
       );
     });
 
@@ -520,7 +517,7 @@ describe("arrangedLayouts", () => {
       ["piles above", offset.portrait.top],
       ["piles below", offset.portrait.bottom],
     ])("keeps them where the larger screen has them, %s", (_name, grid) => {
-      expect(COLUMNS.map((pileId) => slotOf(grid, pileId)?.column)).toEqual([
+      expect(COLUMNS.map((pileId) => slotOf(grid, pileId).column)).toEqual([
         1, 2, 3, 4, 5,
       ]);
     });
@@ -531,7 +528,7 @@ describe("arrangedLayouts", () => {
 
     it("puts them side by side between the rails on its side", () => {
       expect(
-        COLUMNS.map((pileId) => slotOf(offset.landscape.top, pileId)?.column),
+        COLUMNS.map((pileId) => slotOf(offset.landscape.top, pileId).column),
       ).toEqual([1, 2, 3, 4, 5]);
     });
   });
@@ -577,7 +574,7 @@ describe("arrangedLayouts", () => {
     it("stands beside the columns in the larger screen's order on its side", () => {
       expect(
         ["reserve", "col-0", "col-3"].map(
-          (pileId) => slotOf(beside.landscape.top, pileId)?.column,
+          (pileId) => slotOf(beside.landscape.top, pileId).column,
         ),
       ).toEqual([1, 2, 5]);
     });
@@ -591,7 +588,7 @@ describe("arrangedLayouts", () => {
 
       expect(
         ["stock", "reserve", "col-0"].map(
-          (pileId) => slotOf(mirrored, pileId)?.column,
+          (pileId) => slotOf(mirrored, pileId).column,
         ),
       ).toEqual([5, 5, 0]);
     });
@@ -641,7 +638,7 @@ describe("arrangedLayouts", () => {
 
     /** Returns where a grid puts a pile: its column, row and edge. */
     function placeOf(grid: TableLayoutSpec, pileId: string) {
-      const slot = slotOf(grid, pileId)!;
+      const slot = slotOf(grid, pileId);
       return [slot.column, slot.row, slot.anchor ?? "top"];
     }
 
@@ -658,7 +655,7 @@ describe("arrangedLayouts", () => {
     ])(
       "puts the columns side by side from the left edge, %s",
       (_name, grid) => {
-        expect(COLUMNS.map((pileId) => slotOf(grid, pileId)?.column)).toEqual([
+        expect(COLUMNS.map((pileId) => slotOf(grid, pileId).column)).toEqual([
           0, 1, 2, 3, 4,
         ]);
       },
@@ -691,9 +688,9 @@ describe("arrangedLayouts", () => {
     it("keeps the longest column on screen beside both lines", () => {
       const grid = lined.portrait.bottom;
 
-      expect(grid.designHeightPx! - 2 * grid.padding.y).toBeGreaterThanOrEqual(
-        LONGEST + 2 * (CARD_HEIGHT_PX + 10),
-      );
+      expect(
+        expectDefined(grid.designHeightPx) - 2 * grid.padding.y,
+      ).toBeGreaterThanOrEqual(LONGEST + 2 * (CARD_HEIGHT_PX + 10));
     });
 
     it("leaves the larger screen's row in one line", () => {
@@ -711,13 +708,13 @@ describe("arrangedLayouts", () => {
       expect(() =>
         arrangedLayouts({
           ...BOARD_OF_SEVEN,
-          uprightLines: [BOARD_OF_SEVEN.uprightLines![1]],
+          uprightLines: [expectDefined(BOARD_OF_SEVEN.uprightLines)[1]],
         }),
       ).toThrow(/found-0/);
     });
 
     it("refuses a pile that is in both lines", () => {
-      const [foundations, cells] = BOARD_OF_SEVEN.uprightLines!;
+      const [foundations, cells] = expectDefined(BOARD_OF_SEVEN.uprightLines);
 
       expect(() =>
         arrangedLayouts({

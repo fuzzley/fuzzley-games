@@ -5,6 +5,8 @@ import { PokerSquaresScoring } from "./poker_squares_rules";
 import { squarePileId } from "./poker_squares_zones";
 import { emptyBoard, relocate } from "../../testing/game_scenarios";
 import { sequenceRandom } from "../../testing/sequence_random";
+import { expectDefined } from "../../testing/expect_defined";
+import { itemAt } from "@fz/core/records";
 
 /** A fixed shuffle, so the deal is the same on every run. */
 const SHUFFLE_VALUES = [0.37, 0.11, 0.83, 0.5, 0.06];
@@ -25,7 +27,7 @@ function newGame(
 
 /** Returns the square at a row and column. */
 function square(game: PokerSquaresGame, row: number, column: number) {
-  return game.getPileById(squarePileId(row, column))!;
+  return expectDefined(game.getPileById(squarePileId(row, column)));
 }
 
 describe("PokerSquaresGame deal", () => {
@@ -48,7 +50,7 @@ describe("PokerSquaresGame placing", () => {
   });
 
   it("places the hand's card in an empty square and turns up the next", () => {
-    const placed = game.hand.topCard!;
+    const placed = expectDefined(game.hand.topCard);
     const next = game.stock.topCard;
 
     game.moveCardToPile(placed.id, square(game, 2, 2).id);
@@ -60,10 +62,13 @@ describe("PokerSquaresGame placing", () => {
   });
 
   it("refuses a second card in a square", () => {
-    game.moveCardToPile(game.hand.topCard!.id, square(game, 0, 0).id);
+    game.moveCardToPile(
+      expectDefined(game.hand.topCard).id,
+      square(game, 0, 0).id,
+    );
 
     const moved = game.moveCardToPile(
-      game.hand.topCard!.id,
+      expectDefined(game.hand.topCard).id,
       square(game, 0, 0).id,
     );
 
@@ -71,7 +76,7 @@ describe("PokerSquaresGame placing", () => {
   });
 
   it("never moves a placed card", () => {
-    const placed = game.hand.topCard!;
+    const placed = expectDefined(game.hand.topCard);
     game.moveCardToPile(placed.id, square(game, 0, 0).id);
 
     const moved = game.moveCardToPile(placed.id, square(game, 4, 4).id);
@@ -80,7 +85,7 @@ describe("PokerSquaresGame placing", () => {
   });
 
   it("takes a placement and its draw back in one undo", () => {
-    const placed = game.hand.topCard!;
+    const placed = expectDefined(game.hand.topCard);
     game.moveCardToPile(placed.id, square(game, 0, 0).id);
 
     game.undo();
@@ -197,7 +202,7 @@ describe("PokerSquaresGame win condition", () => {
     // Each square takes the first card sharing no rank with its row or
     // column and no suit with the square to its left: no pairs, no flushes.
     const unused = [...game.cardIds];
-    const placed: (string | undefined)[] = [];
+    const placed: string[] = [];
     const cardAt = (row: number, column: number) =>
       game.getCardById(placed[row * 5 + column] ?? "");
     for (let index = 0; index < 25; index++) {
@@ -207,25 +212,27 @@ describe("PokerSquaresGame win condition", () => {
         cardAt(row, n),
         cardAt(n, column),
       ]);
-      const choice = unused.find((id) => {
-        const card = game.getCardById(id)!;
-        return (
-          neighbours.every((other) => other?.rank !== card.rank) &&
-          cardAt(row, column - 1)?.suit !== card.suit &&
-          cardAt(row - 1, column)?.suit !== card.suit
-        );
-      })!;
+      const choice = expectDefined(
+        unused.find((id) => {
+          const card = expectDefined(game.getCardById(id));
+          return (
+            neighbours.every((other) => other?.rank !== card.rank) &&
+            cardAt(row, column - 1)?.suit !== card.suit &&
+            cardAt(row - 1, column)?.suit !== card.suit
+          );
+        }),
+      );
       unused.splice(unused.indexOf(choice), 1);
       placed.push(choice);
     }
     placed.slice(0, 24).forEach((id, index) => {
-      relocate(game, id!, game.squares[index]);
+      relocate(game, id, game.squares[index]);
     });
-    relocate(game, placed[24]!, game.hand);
+    relocate(game, itemAt(placed, 24), game.hand);
     let won = false;
     game.on("game-won", () => (won = true));
 
-    game.moveCardToPile(placed[24]!, game.squares[24].id);
+    game.moveCardToPile(itemAt(placed, 24), game.squares[24].id);
 
     expect([won, game.squares.every((sq) => !sq.isEmpty)]).toEqual([
       false,

@@ -10,6 +10,7 @@ import {
   leastRoom,
   slotOf,
 } from "../../testing/arranged_grids";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** Returns the grid a viewport and arrangement call for. */
 const gridFor = gridChooser({
@@ -41,8 +42,8 @@ describe("FreeCell's arranged grids", () => {
 
     expect(
       CELLS.map((pileId) => [
-        slotOf(grid, pileId)!.column,
-        slotOf(grid, pileId)!.anchor,
+        slotOf(grid, pileId).column,
+        slotOf(grid, pileId).anchor,
       ]),
     ).toEqual([
       [7, "bottom"],
@@ -56,7 +57,7 @@ describe("FreeCell's arranged grids", () => {
     const grid = gridFor(UPRIGHT);
 
     expect(
-      FOUNDATIONS.map((pileId) => slotOf(grid, pileId)!.column).sort(),
+      FOUNDATIONS.map((pileId) => slotOf(grid, pileId).column).sort(),
     ).toEqual([0, 1, 2, 3]);
   });
 
@@ -78,7 +79,7 @@ describe("FreeCell's arranged grids", () => {
       "stacks the cells down one rail and the foundations the other, %s",
       (_name, grid) => {
         const columnsOf = (piles: string[]) => [
-          ...new Set(piles.map((pileId) => slotOf(grid, pileId)!.column)),
+          ...new Set(piles.map((pileId) => slotOf(grid, pileId).column)),
         ];
 
         expect([columnsOf(CELLS), columnsOf(FOUNDATIONS)]).toEqual([[0], [9]]);
@@ -86,7 +87,9 @@ describe("FreeCell's arranged grids", () => {
     );
 
     it("shows more than half of each cell's card down the rail", () => {
-      const tops = CELLS.map((pileId) => slotOf(top, pileId)!.offset!.y);
+      const tops = CELLS.map(
+        (pileId) => expectDefined(slotOf(top, pileId).offset).y,
+      );
       const steps = tops.slice(1).map((y, index) => y - tops[index]);
 
       expect(Math.min(...steps)).toBeGreaterThan(top.cardSize.height / 2);

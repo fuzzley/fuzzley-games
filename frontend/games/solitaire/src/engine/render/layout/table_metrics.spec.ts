@@ -24,6 +24,7 @@ import {
   LAYOUT_PADDING_X,
   LAYOUT_PADDING_Y,
 } from "./card_metrics";
+import { mustGet } from "../../../testing/expect_defined";
 
 /** Returns an unremarkable board with the given overrides. */
 function layout(overrides: Partial<TableLayoutSpec> = {}): TableLayoutSpec {
@@ -143,19 +144,19 @@ describe("computePileOrigins", () => {
   it("steps a column across by a card and a gap", () => {
     const origins = computePileOrigins(layout(), designViewport(), 1);
 
-    expect(origins.get("b")!.x - origins.get("a")!.x).toBe(3 * 110);
+    expect(mustGet(origins, "b").x - mustGet(origins, "a").x).toBe(3 * 110);
   });
 
   it("steps a row down by a card and a gap", () => {
     const origins = computePileOrigins(layout(), designViewport(), 1);
 
-    expect(origins.get("b")!.y - origins.get("a")!.y).toBe(170);
+    expect(mustGet(origins, "b").y - mustGet(origins, "a").y).toBe(170);
   });
 
   it("starts the board at the top of a viewport with no inset", () => {
     const origins = computePileOrigins(layout(), designViewport(), 1);
 
-    expect(origins.get("a")!.y).toBe(layout().padding.y);
+    expect(mustGet(origins, "a").y).toBe(layout().padding.y);
   });
 
   it("starts the board below the inset, which the pixel ratio scales", () => {
@@ -171,7 +172,7 @@ describe("computePileOrigins", () => {
     );
 
     // The inset is the shell's, in CSS pixels; the padding is the board's.
-    expect(origins.get("a")!.y).toBe(30 * 2 + layout().padding.y);
+    expect(mustGet(origins, "a").y).toBe(30 * 2 + layout().padding.y);
   });
 
   it("starts the board right of a left inset", () => {
@@ -185,7 +186,7 @@ describe("computePileOrigins", () => {
 
     const origins = computePileOrigins(layout(), viewport, 1);
 
-    expect(origins.get("a")!.x).toBe(50 + layout().padding.x);
+    expect(mustGet(origins, "a").x).toBe(50 + layout().padding.x);
   });
 
   it("centres a narrow board in the width the side insets leave", () => {
@@ -200,7 +201,7 @@ describe("computePileOrigins", () => {
     const origins = computePileOrigins(layout(), viewport, 1);
 
     // Twenty spare pixels beside the inset, split either side of the board.
-    expect(origins.get("a")!.x).toBe(100 + layout().padding.x + 10);
+    expect(mustGet(origins, "a").x).toBe(100 + layout().padding.x + 10);
   });
 
   it("keeps an eight-column board inside a viewport sized for it", () => {
@@ -212,7 +213,7 @@ describe("computePileOrigins", () => {
     const design = designSize(spec);
     const viewport: Viewport = { ...design, pixelRatio: 1 };
 
-    const origin = computePileOrigins(spec, viewport, 1).get("last")!;
+    const origin = mustGet(computePileOrigins(spec, viewport, 1), "last");
 
     expect(origin.x + spec.cardSize.width).toBeLessThanOrEqual(design.width);
   });
@@ -240,7 +241,7 @@ describe("computePileOrigins with anchored and offset slots", () => {
     });
     const viewport = tall();
 
-    const origin = computePileOrigins(spec, viewport, 1).get("floor")!;
+    const origin = mustGet(computePileOrigins(spec, viewport, 1), "floor");
 
     expect(origin.y).toBe(viewport.height - spec.padding.y - 150);
   });
@@ -251,7 +252,7 @@ describe("computePileOrigins with anchored and offset slots", () => {
     });
     const viewport = tall();
 
-    const origin = computePileOrigins(spec, viewport, 1).get("above")!;
+    const origin = mustGet(computePileOrigins(spec, viewport, 1), "above");
 
     // One card and one gap above the floor row.
     expect(origin.y).toBe(viewport.height - spec.padding.y - 150 - 170);
@@ -263,7 +264,7 @@ describe("computePileOrigins with anchored and offset slots", () => {
     });
     const viewport = tall({ insets: { ...NO_INSETS, bottom: 40 } });
 
-    const origin = computePileOrigins(spec, viewport, 1).get("floor")!;
+    const origin = mustGet(computePileOrigins(spec, viewport, 1), "floor");
 
     expect(origin.y).toBe(viewport.height - 40 - spec.padding.y - 150);
   });
@@ -278,8 +279,8 @@ describe("computePileOrigins with anchored and offset slots", () => {
 
     const origins = computePileOrigins(spec, tall({ pixelRatio: 2 }), 2);
 
-    const cell = origins.get("cell")!;
-    const nudged = origins.get("nudged")!;
+    const cell = mustGet(origins, "cell");
+    const nudged = mustGet(origins, "nudged");
     expect([nudged.x - cell.x, nudged.y - cell.y]).toEqual([60, 120]);
   });
 });
@@ -554,14 +555,16 @@ describe("computePileOrigins on the fake table's board", () => {
   it("starts the top row below the header", () => {
     const origins = computePileOrigins(FAKE_TABLE_LAYOUT, designViewport(), 1);
 
-    expect(origins.get(STOCK_PILE_ID)!.y).toBe(INSET_TOP + LAYOUT_PADDING_Y);
+    expect(mustGet(origins, STOCK_PILE_ID).y).toBe(
+      INSET_TOP + LAYOUT_PADDING_Y,
+    );
   });
 
   it("puts the tableau row a card and a gap below the top row", () => {
     const origins = computePileOrigins(FAKE_TABLE_LAYOUT, designViewport(), 1);
 
-    const topY = origins.get(STOCK_PILE_ID)!.y;
-    const bottomY = origins.get(tableauPileId(0))!.y;
+    const topY = mustGet(origins, STOCK_PILE_ID).y;
+    const bottomY = mustGet(origins, tableauPileId(0)).y;
     expect(bottomY).toBeGreaterThan(topY + CARD_HEIGHT_PX);
   });
 
@@ -569,8 +572,8 @@ describe("computePileOrigins on the fake table's board", () => {
     const origins = computePileOrigins(FAKE_TABLE_LAYOUT, designViewport(), 1);
 
     const columnWidth = CARD_WIDTH_PX + LAYOUT_GAP_X;
-    const firstX = origins.get(tableauPileId(0))!.x;
-    expect(origins.get(tableauPileId(3))!.x).toBeCloseTo(
+    const firstX = mustGet(origins, tableauPileId(0)).x;
+    expect(mustGet(origins, tableauPileId(3)).x).toBeCloseTo(
       firstX + 3 * columnWidth,
       5,
     );
@@ -583,7 +586,8 @@ describe("computePileOrigins on the fake table's board", () => {
     // the whole of column 2 to grow into.
     const columnWidth = CARD_WIDTH_PX + LAYOUT_GAP_X;
     const gap =
-      origins.get(foundationPileId(0))!.x - origins.get(WASTE_PILE_ID)!.x;
+      mustGet(origins, foundationPileId(0)).x -
+      mustGet(origins, WASTE_PILE_ID).x;
     expect(gap).toBeCloseTo(2 * columnWidth, 5);
   });
 
@@ -595,7 +599,10 @@ describe("computePileOrigins on the fake table's board", () => {
     const layoutWidth =
       TABLEAU_COUNT * CARD_WIDTH_PX + (TABLEAU_COUNT - 1) * LAYOUT_GAP_X;
     const expectedPadding = (wide.width - layoutWidth) / 2;
-    expect(origins.get(tableauPileId(0))!.x).toBeCloseTo(expectedPadding, 5);
+    expect(mustGet(origins, tableauPileId(0)).x).toBeCloseTo(
+      expectedPadding,
+      5,
+    );
   });
 
   it("never squeezes tighter than the layout padding", () => {
@@ -603,7 +610,7 @@ describe("computePileOrigins on the fake table's board", () => {
 
     const origins = computePileOrigins(FAKE_TABLE_LAYOUT, narrow, 1);
 
-    expect(origins.get(tableauPileId(0))!.x).toBe(LAYOUT_PADDING_X);
+    expect(mustGet(origins, tableauPileId(0)).x).toBe(LAYOUT_PADDING_X);
   });
 
   it("converts the header by the pixel ratio, not the layout scale", () => {
@@ -619,7 +626,7 @@ describe("computePileOrigins on the fake table's board", () => {
       2,
     );
 
-    expect(origins.get(STOCK_PILE_ID)!.y).toBe(
+    expect(mustGet(origins, STOCK_PILE_ID).y).toBe(
       INSET_TOP * 2 + LAYOUT_PADDING_Y * 2,
     );
   });

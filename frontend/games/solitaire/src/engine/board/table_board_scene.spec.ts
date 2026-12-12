@@ -42,6 +42,7 @@ import {
   middleOf,
   pickUp,
 } from "../../testing/board_run";
+import { expectDefined, mustGet } from "../../testing/expect_defined";
 
 /** One suit of thirteen cards: fewer than a standard deck holds. */
 const ONE_SUIT = deckCardIds({
@@ -192,10 +193,10 @@ describe("makeTableBoardScene", () => {
     it("lands a released stack on the pile under it on that grid", () => {
       const ace = relocate(game, "card-spades-ace", game.tableaus[0]);
       const foundation = game.foundations[0];
-      const origin = measureTable(
-        FAKE_TABLE_LAYOUT,
-        run.scene.viewport,
-      ).origins.get(foundation.id)!;
+      const origin = mustGet(
+        measureTable(FAKE_TABLE_LAYOUT, run.scene.viewport).origins,
+        foundation.id,
+      );
       run.advance(16);
 
       dragTo(run, cardSprite(ace.id), origin);
@@ -206,7 +207,7 @@ describe("makeTableBoardScene", () => {
 
   describe("the gestures it was given", () => {
     it("carries them out", () => {
-      const top = game.stock.topCard!;
+      const top = expectDefined(game.stock.topCard);
       run.advance(16);
 
       click(run, cardSprite(top.id));
@@ -218,7 +219,7 @@ describe("makeTableBoardScene", () => {
 
   describe("the presentation it was given", () => {
     it("draws new cards on the back the player chose", () => {
-      const card = game.stock.topCard!;
+      const card = expectDefined(game.stock.topCard);
 
       expect(cardSprite(card.id).frame.name).toBe("card-back-red");
     });
@@ -241,7 +242,7 @@ describe("makeTableBoardScene", () => {
 
       presentation.setCardDeck("classic");
 
-      const card = game.stock.topCard!;
+      const card = expectDefined(game.stock.topCard);
       expect(cardSprite(card.id).texture.key).toBe(
         cardAtlasTextureKey(classic),
       );
@@ -274,7 +275,7 @@ describe("makeTableBoardScene", () => {
       game.startNewGame();
       fakeTableGestures(game)({
         kind: "activate",
-        cardId: game.stock.topCard!.id,
+        cardId: expectDefined(game.stock.topCard).id,
       });
 
       // A new deal and a draw would each still reach the ended scene's
@@ -286,7 +287,7 @@ describe("makeTableBoardScene", () => {
 
     it("lifts the cards an action relocates over the board", () => {
       run.advance(16);
-      const top = game.stock.topCard!;
+      const top = expectDefined(game.stock.topCard);
 
       click(run, cardSprite(top.id));
       run.advance(16);
@@ -390,9 +391,10 @@ describe("makeTableBoardScene on a game with arranged grids", () => {
   it("lays the board out on its phone grid on a phone", () => {
     presentation.setBoardArrangement({ piles: "auto", stockSide: "left" });
     const foundation = game.foundations[0];
-    const origin = measureTable(PHONE_GRID, run.scene.viewport).origins.get(
+    const origin = mustGet(
+      measureTable(PHONE_GRID, run.scene.viewport).origins,
       foundation.id,
-    )!;
+    );
 
     const ace = dropAceAt(origin);
 
@@ -402,10 +404,11 @@ describe("makeTableBoardScene on a game with arranged grids", () => {
   it("mirrors its phone grid to put the stock at the right", () => {
     presentation.setBoardArrangement({ piles: "auto", stockSide: "right" });
     const foundation = game.foundations[0];
-    const origin = measureTable(
-      mirrorTable(PHONE_GRID, COLUMNS),
-      run.scene.viewport,
-    ).origins.get(foundation.id)!;
+    const origin = mustGet(
+      measureTable(mirrorTable(PHONE_GRID, COLUMNS), run.scene.viewport)
+        .origins,
+      foundation.id,
+    );
 
     const ace = dropAceAt(origin);
 

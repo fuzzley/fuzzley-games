@@ -12,6 +12,7 @@ import {
   forceWasteRecycle,
   StandardScoringFrom,
 } from "./testing/scenarios";
+import { expectDefined } from "../../testing/expect_defined";
 
 describe("KlondikeGame", () => {
   let game: KlondikeGame;
@@ -433,7 +434,7 @@ describe("KlondikeGame", () => {
     it("rejects a move to the card's current pile", () => {
       game.startNewGame();
       const cardId = game.stock.getCards()[0].id;
-      const sourcePile = game.getPileContainingCard(cardId)!;
+      const sourcePile = expectDefined(game.getPileContainingCard(cardId));
 
       expect(game.moveCardToPile(cardId, sourcePile.id)).toBe(false);
     });
@@ -568,7 +569,7 @@ describe("KlondikeGame", () => {
     it("emits game-won once all 52 cards reach the foundations", () => {
       game.startNewGame();
       almostWon(game);
-      const kingOfClubs = game.getCardById(CLUB_KING_ID)!;
+      const kingOfClubs = expectDefined(game.getCardById(CLUB_KING_ID));
       kingOfClubs.faceUp = true;
       relocate(game, kingOfClubs.id, game.tableaus[0]);
       let wonCount = 0;
@@ -783,7 +784,7 @@ describe("KlondikeGame", () => {
 
     it("does not penalize the first waste recycle in Draw 1 mode", () => {
       const game = dealtFor(1);
-      const king = game.getCardById(CLUB_KING_ID)!;
+      const king = expectDefined(game.getCardById(CLUB_KING_ID));
 
       forceWasteRecycle(game, king);
 
@@ -792,7 +793,7 @@ describe("KlondikeGame", () => {
 
     it("penalizes 100 points for a second waste recycle in Draw 1 mode", () => {
       const game = dealtFor(1);
-      const king = game.getCardById(CLUB_KING_ID)!;
+      const king = expectDefined(game.getCardById(CLUB_KING_ID));
       forceWasteRecycle(game, king);
 
       forceWasteRecycle(game, king);
@@ -802,7 +803,7 @@ describe("KlondikeGame", () => {
 
     it("does not penalize the first three waste recycles in Draw 3 mode", () => {
       const game = dealtFor(3);
-      const king = game.getCardById(CLUB_KING_ID)!;
+      const king = expectDefined(game.getCardById(CLUB_KING_ID));
 
       forceWasteRecycle(game, king);
       forceWasteRecycle(game, king);
@@ -813,7 +814,7 @@ describe("KlondikeGame", () => {
 
     it("penalizes 20 points for a fourth waste recycle in Draw 3 mode", () => {
       const game = dealtFor(3);
-      const king = game.getCardById(CLUB_KING_ID)!;
+      const king = expectDefined(game.getCardById(CLUB_KING_ID));
       forceWasteRecycle(game, king);
       forceWasteRecycle(game, king);
       forceWasteRecycle(game, king);
@@ -906,7 +907,7 @@ describe("KlondikeGame card location tracking", () => {
     const disagreements = ALL_PLAYING_CARD_IDS.map((cardId) =>
       playingCardFaceKey(cardId),
     ).filter((id) => {
-      const card = game.getCardById(id)!;
+      const card = expectDefined(game.getCardById(id));
       const pile = game.getPileContainingCard(id);
       return !pile?.contains(card);
     });
@@ -936,7 +937,7 @@ describe("KlondikeGame card location tracking", () => {
   });
 
   it("follows cards through a stock draw", () => {
-    const drawn = game.stock.topCard!;
+    const drawn = expectDefined(game.stock.topCard);
 
     game.drawCardsFromStock();
 
@@ -944,7 +945,7 @@ describe("KlondikeGame card location tracking", () => {
   });
 
   it("forgets cards once a new deal clears the piles", () => {
-    const card = game.tableaus[0].topCard!;
+    const card = expectDefined(game.tableaus[0].topCard);
     emptyBoard(game);
 
     expect(game.getPileContainingCard(card.id)).toBeUndefined();

@@ -11,6 +11,7 @@ import {
 } from "@/games/common/zone_presets";
 import { emptyBoard, relocate } from "../../testing/game_scenarios";
 import { sequenceRandom } from "../../testing/sequence_random";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** A fixed shuffle, so the deal is the same on every run. */
 const SHUFFLE_VALUES = [0.37, 0.11, 0.83, 0.5, 0.06];
@@ -32,7 +33,7 @@ function newGame(
 
 /** Returns the place at a row and index of the pyramid. */
 function place(game: PyramidGame, row: number, index: number) {
-  return game.getPileById(pyramidPileId(row, index))!;
+  return expectDefined(game.getPileById(pyramidPileId(row, index)));
 }
 
 describe("PyramidGame deal", () => {

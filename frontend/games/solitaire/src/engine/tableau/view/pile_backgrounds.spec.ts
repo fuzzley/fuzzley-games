@@ -10,6 +10,7 @@ import {
   STOCK_PILE_ID,
   WASTE_PILE_ID,
 } from "../../../testing/fake_table/zones";
+import { expectDefined } from "../../../testing/expect_defined";
 
 /** The fake board's grid, drawing the stock's closed outline as a ring. */
 const SWAPPING_GRID: TableLayoutSpec = {
@@ -89,7 +90,7 @@ describe("pileBackgrounds", () => {
 describe("pileBackgroundFrame", () => {
   /** Returns the pile with an id in a game. */
   function pileOf(game: FakeTableGame, pileId: string) {
-    return game.piles.find((pile) => pile.id === pileId)!;
+    return expectDefined(game.piles.find((pile) => pile.id === pileId));
   }
 
   it("draws the artwork the game asks for on a grid that swaps none", () => {

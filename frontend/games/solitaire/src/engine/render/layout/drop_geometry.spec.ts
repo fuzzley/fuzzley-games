@@ -25,6 +25,7 @@ import { NO_INSETS, type Viewport } from "./viewport";
 import type { Rect } from "./geometry";
 import { makePlayingCard } from "../../../testing/card_builder";
 import { emptyBoard, relocate } from "../../../testing/game_scenarios";
+import { expectDefined } from "../../../testing/expect_defined";
 
 const DESIGN_WIDTH_PX = designSize(FAKE_TABLE_LAYOUT).width;
 
@@ -57,7 +58,7 @@ describe("computeDropGeometries", () => {
     return computeDropGeometries(
       game.dropTargetPiles.map((pile) => ({
         pile,
-        layout: game.zoneFor(pile.id)!.layout,
+        layout: expectDefined(game.zoneFor(pile.id)).layout,
       })),
       metrics.origins,
       CARD_SIZE,
@@ -94,7 +95,9 @@ describe("computeDropGeometries", () => {
   });
 
   it("sizes an empty tableau to a single card", () => {
-    expect(geometryFor(tableauPileId(0))!.height).toBe(CARD_HEIGHT_PX);
+    expect(expectDefined(geometryFor(tableauPileId(0))).height).toBe(
+      CARD_HEIGHT_PX,
+    );
   });
 
   it("grows a tableau's target with the cards fanned down it", () => {
@@ -102,7 +105,7 @@ describe("computeDropGeometries", () => {
     relocate(game, "card-hearts-queen", game.tableaus[0]);
 
     // A card dropped low in the column still has to overlap it.
-    expect(geometryFor(tableauPileId(0))!.height).toBe(
+    expect(expectDefined(geometryFor(tableauPileId(0))).height).toBe(
       CARD_HEIGHT_PX + TABLEAU_FACE_UP_OFFSET,
     );
   });
@@ -156,13 +159,15 @@ describe("computeDropGeometries", () => {
     relocate(game, "card-hearts-ace", game.foundations[0]);
     relocate(game, "card-hearts-2", game.foundations[0]);
 
-    expect(geometryFor(foundationPileId(0))!.height).toBe(CARD_HEIGHT_PX);
+    expect(expectDefined(geometryFor(foundationPileId(0))).height).toBe(
+      CARD_HEIGHT_PX,
+    );
   });
 
   it("puts each target where its pile is", () => {
     const origins = computePileOrigins(FAKE_TABLE_LAYOUT, designViewport(), 1);
 
-    const geometry = geometryFor(tableauPileId(2))!;
+    const geometry = expectDefined(geometryFor(tableauPileId(2)));
 
     expect({ x: geometry.x, y: geometry.y }).toEqual(
       origins.get(tableauPileId(2)),
@@ -173,15 +178,17 @@ describe("computeDropGeometries", () => {
     const half = designViewport({ width: DESIGN_WIDTH_PX / 2 });
 
     const metrics = measureFakeTable(half);
-    const geometry = computeDropGeometries(
-      game.dropTargetPiles.map((pile) => ({
-        pile,
-        layout: game.zoneFor(pile.id)!.layout,
-      })),
-      metrics.origins,
-      CARD_SIZE,
-      metrics.scale,
-    ).find((candidate) => candidate.pileId === tableauPileId(0))!;
+    const geometry = expectDefined(
+      computeDropGeometries(
+        game.dropTargetPiles.map((pile) => ({
+          pile,
+          layout: expectDefined(game.zoneFor(pile.id)).layout,
+        })),
+        metrics.origins,
+        CARD_SIZE,
+        metrics.scale,
+      ).find((candidate) => candidate.pileId === tableauPileId(0)),
+    );
 
     expect(geometry.width).toBeCloseTo(
       CARD_WIDTH_PX * computeScale(FAKE_TABLE_LAYOUT, half),

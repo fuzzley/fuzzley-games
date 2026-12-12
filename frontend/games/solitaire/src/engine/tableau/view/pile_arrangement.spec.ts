@@ -11,6 +11,7 @@ import {
   WASTE_PILE_ID,
 } from "../../../testing/fake_table/zones";
 import { emptyBoard, relocate } from "../../../testing/game_scenarios";
+import { expectDefined } from "../../../testing/expect_defined";
 
 const VIEWPORT: Viewport = { width: 1920, height: 1080, pixelRatio: 1 };
 const FIT: FanFit = { minFaceUpGap: 40, maxFaceUpGap: 110, minFaceDownGap: 10 };
@@ -33,7 +34,11 @@ describe("pileArrangement", () => {
       { ...FAKE_TABLE_LAYOUT, ...changes },
       VIEWPORT,
     );
-    return pileArrangement(game, game.getPileById(pileId)!, metrics);
+    return pileArrangement(
+      game,
+      expectDefined(game.getPileById(pileId)),
+      metrics,
+    );
   }
 
   it("takes the zone's own arrangement when the grid says nothing", () => {

@@ -23,6 +23,7 @@ import { loadCardDeckVectors } from "./card_deck_vectors";
 import type { DrawnDeckPlan } from "./drawn_card_deck";
 import mobileAtlas from "@/engine/render/assets/sprites/atlas/mobile/0.75x/card_assets_atlas.json";
 import { runSceneWithAtlases } from "../../../../testing/atlas_scene";
+import { expectDefined } from "../../../../testing/expect_defined";
 
 /** The mobile deck at 0.75x, which a 3x phone draws Klondike from. */
 const MOBILE: CardAtlas = { deckId: "mobile", artScale: 0.75 };
@@ -338,7 +339,7 @@ describe("phaserDrawnDeckTextures", () => {
   it("registers a painted canvas with a frame for every slot", () => {
     const canvas = createBrowserCanvas(PLAN.width, PLAN.height)?.canvas;
 
-    textures().addCanvas("drawn", canvas!, PLAN);
+    textures().addCanvas("drawn", expectDefined(canvas), PLAN);
 
     const texture = run.scene.textures.get("drawn");
     expect(
@@ -356,13 +357,13 @@ describe("phaserDrawnDeckTextures", () => {
     const canvas = createBrowserCanvas(PLAN.width, PLAN.height)?.canvas;
 
     expect(() => {
-      textures().addCanvas(MOBILE_KEY, canvas!, PLAN);
+      textures().addCanvas(MOBILE_KEY, expectDefined(canvas), PLAN);
     }).toThrow("taken");
   });
 
   it("removes a texture", () => {
     const canvas = createBrowserCanvas(PLAN.width, PLAN.height)?.canvas;
-    textures().addCanvas("drawn", canvas!, PLAN);
+    textures().addCanvas("drawn", expectDefined(canvas), PLAN);
 
     textures().remove("drawn");
 

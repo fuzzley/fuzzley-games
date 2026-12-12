@@ -8,6 +8,7 @@ import { FakeTableGame } from "../../../testing/fake_table/game";
 import { FakeRole } from "../../../testing/fake_table/zones";
 import { emptyBoard, relocate } from "../../../testing/game_scenarios";
 import { sequenceRandom } from "../../../testing/sequence_random";
+import { expectDefined } from "../../../testing/expect_defined";
 
 /** Returns a fake game dealt with a fixed shuffle. */
 function dealtGame(): FakeTableGame {
@@ -27,7 +28,7 @@ describe("drawOnStockTop", () => {
   });
 
   it("draws when the stock's top card is pressed", () => {
-    press()(game.stock.topCard!.id, game.stock);
+    press()(expectDefined(game.stock.topCard).id, game.stock);
 
     expect(draws).toBe(1);
   });
@@ -41,7 +42,7 @@ describe("drawOnStockTop", () => {
   it("ignores the top card of a pile of another role", () => {
     const column = game.tableaus[0];
 
-    press()(column.topCard!.id, column);
+    press()(expectDefined(column.topCard).id, column);
 
     expect(draws).toBe(0);
   });
@@ -72,7 +73,7 @@ describe("dealOnStockPress", () => {
   it("ignores a card in a pile of another role", () => {
     const column = game.tableaus[0];
 
-    press()(column.topCard!.id, column);
+    press()(expectDefined(column.topCard).id, column);
 
     expect(deals).toBe(0);
   });

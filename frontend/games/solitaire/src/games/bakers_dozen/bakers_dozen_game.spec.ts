@@ -6,6 +6,7 @@ import { CARDS_PER_COLUMN } from "./bakers_dozen_deal";
 import { FOUNDATION_COUNT, TABLEAU_COUNT } from "./bakers_dozen_zones";
 import { emptyBoard, relocate } from "../../testing/game_scenarios";
 import { sequenceRandom } from "../../testing/sequence_random";
+import { expectDefined } from "../../testing/expect_defined";
 
 /**
  * A fixed shuffle, so the deal is the same on every run and a failure here is a
@@ -203,7 +204,7 @@ describe("BakersDozenGame win condition", () => {
     let won = false;
     game.on("game-won", () => (won = true));
 
-    game.autoMoveCard(game.tableaus[0].topCard!.id);
+    game.autoMoveCard(expectDefined(game.tableaus[0].topCard).id);
 
     expect(won).toBe(false);
   });

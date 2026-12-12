@@ -9,6 +9,7 @@ import { ScorpionGame } from "./scorpion_game";
 import { scorpionGestures } from "./scorpion_gestures";
 import { emptyBoard, relocate, clearPile } from "../../testing/game_scenarios";
 import { sequenceRandom } from "../../testing/sequence_random";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** Returns the instance id of a card in this single-deck game. */
 function id(suit: Suit, rank: Rank): string {
@@ -27,7 +28,7 @@ describe("scorpionGestures", () => {
 
   describe("activate", () => {
     it("deals the whole stock when it is pressed", () => {
-      const top = game.stock.topCard!;
+      const top = expectDefined(game.stock.topCard);
 
       handle({ kind: "activate", cardId: top.id });
 
@@ -35,7 +36,7 @@ describe("scorpionGestures", () => {
     });
 
     it("does nothing when a column card is pressed", () => {
-      const card = game.tableaus[0].topCard!;
+      const card = expectDefined(game.tableaus[0].topCard);
 
       handle({ kind: "activate", cardId: card.id });
 
@@ -71,7 +72,7 @@ describe("scorpionGestures", () => {
     });
 
     it("never auto-moves a stock card", () => {
-      const top = game.stock.topCard!;
+      const top = expectDefined(game.stock.topCard);
 
       handle({ kind: "activate-secondary", cardId: top.id });
 
@@ -94,7 +95,7 @@ describe("scorpionGestures", () => {
     });
 
     it("leaves the stack where it is when released over no pile", () => {
-      const card = game.tableaus[0].topCard!;
+      const card = expectDefined(game.tableaus[0].topCard);
 
       handle({ kind: "drop", cardIds: [card.id], targetPileId: null });
 

@@ -21,6 +21,7 @@ import {
   itLaysOutArrangedGrids,
   slotOf,
 } from "../../testing/arranged_grids";
+import { expectDefined } from "../../testing/expect_defined";
 
 /** Returns the grid a viewport and arrangement call for. */
 const gridFor = gridChooser({
@@ -29,9 +30,9 @@ const gridFor = gridChooser({
 });
 
 /** The stock's own arrangement, before any grid changes it. */
-const OWN_STOCK = spiderZoneSpecs().find(
-  (zone) => zone.id === STOCK_PILE_ID,
-)!.layout;
+const OWN_STOCK = expectDefined(
+  spiderZoneSpecs().find((zone) => zone.id === STOCK_PILE_ID),
+).layout;
 
 /** Returns how the stock arranges its cards on a grid, mirror and all. */
 function stockOn(grid: TableLayoutSpec): PileLayout {
@@ -84,14 +85,15 @@ describe("Spider's arranged grids", () => {
     ])(
       "stacks the foundations down the same rail, below the stock, %s",
       (_name, grid) => {
-        const stockTop = slotOf(grid, STOCK_PILE_ID)!.offset!.y;
+        const stockTop = expectDefined(slotOf(grid, STOCK_PILE_ID).offset).y;
         const foundations = grid.slots.filter((slot) =>
           slot.pileId.startsWith("foundation"),
         );
 
         expect(
           foundations.every(
-            (slot) => slot.column === 10 && slot.offset!.y > stockTop,
+            (slot) =>
+              slot.column === 10 && expectDefined(slot.offset).y > stockTop,
           ),
         ).toBe(true);
       },

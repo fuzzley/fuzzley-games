@@ -51,7 +51,7 @@ describe("Yukon's arranged grids", () => {
     "stacks the foundations down the right rail on its side, %s",
     (_name, grid) => {
       const columns = new Set(
-        FOUNDATIONS.map((pileId) => slotOf(grid, pileId)!.column),
+        FOUNDATIONS.map((pileId) => slotOf(grid, pileId).column),
       );
 
       expect([...columns]).toEqual([7]);

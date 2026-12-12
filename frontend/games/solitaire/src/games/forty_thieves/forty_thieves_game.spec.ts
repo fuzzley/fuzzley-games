@@ -15,6 +15,7 @@ import {
 } from "./forty_thieves_zones";
 import { emptyBoard, relocate } from "../../testing/game_scenarios";
 import { sequenceRandom } from "../../testing/sequence_random";
+import { expectDefined } from "../../testing/expect_defined";
 
 /**
  * A fixed shuffle, so the deal is the same on every run and a failure here is a
@@ -558,9 +559,9 @@ describe("Lucas", () => {
 
   it("lets a Two go straight onto its Ace", () => {
     const game = newGame(FortyThievesVariant.LUCAS);
-    const spadeAce = game.foundations.find(
-      (pile) => pile.topCard?.id === "card-spades-ace",
-    )!;
+    const spadeAce = expectDefined(
+      game.foundations.find((pile) => pile.topCard?.id === "card-spades-ace"),
+    );
     relocate(game, "card-spades-2", game.tableaus[0]);
 
     expect(game.moveCardToPile("card-spades-2", spadeAce.id)).toBe(true);

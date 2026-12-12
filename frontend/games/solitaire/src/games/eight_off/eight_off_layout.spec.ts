@@ -31,7 +31,7 @@ const COLUMNS = Array.from({ length: 8 }, (_, index) => `tableau-${index}`);
 
 /** Returns where a grid puts a pile: its column, row and edge. */
 function placeOf(grid: TableLayoutSpec, pileId: string) {
-  const slot = slotOf(grid, pileId)!;
+  const slot = slotOf(grid, pileId);
   return [slot.column, slot.row, slot.anchor ?? "top"];
 }
 
@@ -49,7 +49,7 @@ describe("Eight Off's arranged grids", () => {
   it("puts the columns side by side from the left edge upright", () => {
     const grid = gridFor(UPRIGHT);
 
-    expect(COLUMNS.map((pileId) => slotOf(grid, pileId)!.column)).toEqual([
+    expect(COLUMNS.map((pileId) => slotOf(grid, pileId).column)).toEqual([
       0, 1, 2, 3, 4, 5, 6, 7,
     ]);
   });
@@ -102,7 +102,7 @@ describe("Eight Off's arranged grids", () => {
     "stacks the cells down one rail and the foundations the other on its side, %s",
     (_name, grid) => {
       const columnsOf = (piles: string[]) => [
-        ...new Set(piles.map((pileId) => slotOf(grid, pileId)!.column)),
+        ...new Set(piles.map((pileId) => slotOf(grid, pileId).column)),
       ];
 
       expect([columnsOf(CELLS), columnsOf(FOUNDATIONS)]).toEqual([[0], [9]]);
