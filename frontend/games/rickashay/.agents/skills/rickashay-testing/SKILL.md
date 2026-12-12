@@ -29,7 +29,7 @@ specs are the `angular-testing` skill's, the headless Phaser harness is
   `src/rules/levels/every_floor/`, the checks in
   `src/rules/levels/every_check/`, the benchmarks in
   `src/rules/flight/benchmarks/`, and First bounce's pinned rally marks in
-  `src/testing/as_sketched/`.
+  `src/testing/pinned_marks/`.
 - **`dom`, in jsdom:** every other spec under `src/`, the scene's and the
   shell's. A spec in a new folder outside those runs here until the config
   names its folder.

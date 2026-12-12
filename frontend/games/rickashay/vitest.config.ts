@@ -55,7 +55,7 @@ export default defineConfig(
         "src/rules/levels/every_floor",
         "src/rules/levels/every_check",
         "src/rules/flight/benchmarks",
-        "src/testing/as_sketched",
+        "src/testing/pinned_marks",
       ],
     },
   }),
