@@ -3,7 +3,7 @@ import { type PlayingCard, Rank } from "@/engine/core/card/playing_card";
 import type { CardTransfer } from "@/engine/tableau/moves/move";
 import type { Tabletop } from "@/engine/tableau/game/tabletop";
 import { isSameSuitRun } from "@/engine/tableau/rules/adjacency";
-import { itemAt } from "@/engine/core/common/item_at";
+import { itemAt } from "@fz/core/records";
 
 /** How many cards a complete run holds: King down to Ace. */
 export const RUN_LENGTH = 13;

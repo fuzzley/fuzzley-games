@@ -1,6 +1,6 @@
 import type { ReadonlyCardPile } from "@/engine/core/card/card_pile";
 import type { PlayingCard } from "@/engine/core/card/playing_card";
-import { itemAt } from "@/engine/core/common/item_at";
+import { itemAt } from "@fz/core/records";
 import type { Adjacency } from "./adjacency";
 import type { BoardQuery } from "./board_query";
 

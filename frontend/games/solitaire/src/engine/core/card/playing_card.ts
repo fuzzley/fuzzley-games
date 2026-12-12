@@ -1,4 +1,4 @@
-import { itemAt } from "../common/item_at";
+import { itemAt } from "@fz/core/records";
 import type { Card } from "./card";
 
 /** Represents a playing card with a suit and a rank. */

@@ -5,7 +5,7 @@ import type {
   TableInteractionState,
 } from "./interaction_state";
 import type { IntentHandler } from "./table_intents";
-import { itemAt } from "@/engine/core/common/item_at";
+import { itemAt } from "@fz/core/records";
 
 /** Maximum milliseconds between two presses for them to count as a double. */
 const DOUBLE_PRESS_MS = 350;

@@ -15,7 +15,7 @@ import { DialogComponent } from "@fz/ui/dialog";
 import { IconComponent } from "@fz/ui/icon";
 import { GameDocumentationService } from "../../service/game_documentation.service";
 import { GameCatalogService } from "../../service/game_catalog.service";
-import { itemAt } from "@/engine/core/common/item_at";
+import { itemAt } from "@fz/core/records";
 
 /** Names a tab of the documentation modal. */
 export type DocTab = "overview" | "rules" | "variants";

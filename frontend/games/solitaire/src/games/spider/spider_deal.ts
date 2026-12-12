@@ -7,7 +7,7 @@ import {
   type PlayingCard,
   Suit,
 } from "@/engine/core/card/playing_card";
-import { itemAt } from "@/engine/core/common/item_at";
+import { itemAt } from "@fz/core/records";
 
 /** Two full decks: 104 cards, with two of every face. */
 export const SPIDER_TWO_DECKS: DeckSpec = {

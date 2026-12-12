@@ -1,4 +1,4 @@
-import { itemAt } from "@/engine/core/common/item_at";
+import { itemAt } from "@fz/core/records";
 
 /**
  * Shuffles `items` in place with a Fisher-Yates shuffle and returns the array.

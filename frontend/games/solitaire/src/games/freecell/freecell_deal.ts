@@ -1,7 +1,7 @@
 import type { Deal } from "@/engine/tableau/dealing/deal";
 import type { ReadonlyCardPile } from "@/engine/core/card/card_pile";
 import { type PlayingCard, Rank } from "@/engine/core/card/playing_card";
-import { itemAt } from "@/engine/core/common/item_at";
+import { itemAt } from "@fz/core/records";
 
 /** Returns whether a card is one Challenge FreeCell deals first. */
 function isAceOrTwo(card: PlayingCard): boolean {

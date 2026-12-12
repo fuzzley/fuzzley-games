@@ -7,7 +7,7 @@ import {
   Rank,
   type Suit,
 } from "@/engine/core/card/playing_card";
-import { itemAt } from "@/engine/core/common/item_at";
+import { itemAt } from "@fz/core/records";
 
 /**
  * The card ranks loaded onto the foundations by an almost-win deal: everything

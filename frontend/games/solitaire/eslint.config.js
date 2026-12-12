@@ -89,10 +89,15 @@ export default defineConfig(
                 "@angular/*",
                 "rxjs",
                 "rxjs/*",
-                "@fz/*",
               ],
               message:
-                "engine/core is the bottom tier: no rendering, no game rules, no frameworks, no library.",
+                "engine/core is the bottom tier: no rendering, no game rules, no frameworks.",
+            },
+            {
+              // As engine/tableau's: @fz/core's entries, and no other library.
+              group: ["@fz/*", "!@fz/core"],
+              message:
+                "engine/core takes no library but @fz/core, which needs no framework.",
             },
           ],
         },

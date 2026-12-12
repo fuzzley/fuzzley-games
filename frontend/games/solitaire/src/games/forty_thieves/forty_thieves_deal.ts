@@ -7,7 +7,7 @@ import {
   type PlayingCard,
   Rank,
 } from "@/engine/core/card/playing_card";
-import { itemAt } from "@/engine/core/common/item_at";
+import { itemAt } from "@fz/core/records";
 import {
   type FortyThievesVariant,
   fortyThievesAcesStartOnFoundations,

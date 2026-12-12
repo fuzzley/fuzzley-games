@@ -4,7 +4,7 @@ import type { PlayingCard } from "@/engine/core/card/playing_card";
 import type { CardTransfer } from "@/engine/tableau/moves/move";
 import type { Tabletop } from "@/engine/tableau/game/tabletop";
 import { collectCompletedRuns } from "./completed_runs";
-import { itemAt } from "@/engine/core/common/item_at";
+import { itemAt } from "@fz/core/records";
 
 /**
  * Deals a fixed number of cards face up to each column, round-robin, then one

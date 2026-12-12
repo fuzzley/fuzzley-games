@@ -8,7 +8,7 @@ import type {
   TableViewState,
 } from "@/engine/render/view/table_view_state";
 import type { TableInteractionState } from "@/engine/render/input/interaction_state";
-import { itemAt } from "@/engine/core/common/item_at";
+import { itemAt } from "@fz/core/records";
 import { type ZoneLook, frameFor, showsFace } from "../zones/zone_look";
 import { highlightViews } from "./highlight_views";
 import { pileArrangement } from "./pile_arrangement";

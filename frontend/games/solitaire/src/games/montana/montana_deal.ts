@@ -5,7 +5,7 @@ import type { DeckSpec } from "@/engine/core/card/deck";
 import { type PlayingCard, Rank } from "@/engine/core/card/playing_card";
 import { seedFrom } from "@/engine/core/random/seed_from";
 import { shuffle } from "@/engine/core/random/shuffle";
-import { itemAt } from "@/engine/core/common/item_at";
+import { itemAt } from "@fz/core/records";
 import {
   MontanaVariant,
   ROW_COUNT,
