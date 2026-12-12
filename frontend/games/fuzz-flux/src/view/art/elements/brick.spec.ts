@@ -1,15 +1,11 @@
 import { itemAt } from "@fz/core/records";
 import { type DrawCommand, extentOf } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
+import { billionths, frameNamed } from "@fz/phaser/testing/pure";
 import {
   BRICK_LAYERS,
   type BrickLayers,
 } from "../../../rules/catalog/elements";
-import {
-  ART_PALETTE,
-  ART_SCALE,
-  billionths,
-} from "../../../testing/art_frames";
+import { ART_PALETTE, ART_SCALE } from "../../../testing/art_frames";
 import { fluffFrames } from "../effects/fluff";
 import { FRAMES } from "../frame_names";
 import { wellFrame } from "../well";

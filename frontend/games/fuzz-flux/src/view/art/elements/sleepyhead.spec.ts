@@ -7,11 +7,8 @@ import {
   extentOf,
   shifted,
 } from "@fz/phaser/shapes";
-import {
-  ART_PALETTE,
-  ART_SCALE,
-  billionths,
-} from "../../../testing/art_frames";
+import { billionths } from "@fz/phaser/testing/pure";
+import { ART_PALETTE, ART_SCALE } from "../../../testing/art_frames";
 import { BODY, SQUARE } from "../design_square";
 import { HOUSE_EYES, eyesDrawing } from "../piece/eyes";
 import { FRAMES } from "../frame_names";

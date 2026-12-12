@@ -5,7 +5,7 @@ import {
   type DrawCommand,
   extentOf,
 } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
+import { billionths, frameNamed } from "@fz/phaser/testing/pure";
 import {
   FUZZBALL,
   FUZZBALL_FACES,
@@ -13,11 +13,7 @@ import {
   lookOffset,
 } from "@fz/style/fuzzball";
 import { KIND_IDS } from "../../../rules/catalog/kinds";
-import {
-  ART_SCALE,
-  SMALLEST_SCALE,
-  billionths,
-} from "../../../testing/art_frames";
+import { ART_SCALE, SMALLEST_SCALE } from "../../../testing/art_frames";
 import { seatOf } from "./bodies";
 import { BODY, SQUARE } from "../design_square";
 import { EYES_GRID, EYES_LOOK, eyesFrames, eyesSeatOf } from "./eyes";

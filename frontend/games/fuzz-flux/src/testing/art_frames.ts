@@ -20,12 +20,3 @@ export const ART_SCALE: ArtScale = { unit: 100, pixelRatio: 2 };
 
 /** The smallest square the board lays out, 40 CSS pixels, at 2 device pixels to one, where the art's least lines are held to a CSS pixel. */
 export const SMALLEST_SCALE: ArtScale = { unit: 40 * 2, pixelRatio: 2 };
-
-/**
- * Returns a number to a billionth, so two worked out alike but for a
- * rounding, such as a point round a curve, are equal.
- */
-export function billionths(n: number): number {
-  // Adding 0 turns -0 into 0, which a deep equality tells apart.
-  return Number(n.toFixed(9)) + 0;
-}

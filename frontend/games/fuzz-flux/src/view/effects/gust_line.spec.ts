@@ -1,5 +1,5 @@
+import { billionths } from "@fz/phaser/testing/pure";
 import type { Wind } from "../../rules/board/board";
-import { billionths } from "../../testing/art_frames";
 import type { Place } from "../timeline/timeline";
 import {
   type GustLine,

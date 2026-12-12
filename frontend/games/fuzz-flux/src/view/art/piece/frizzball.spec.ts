@@ -9,7 +9,7 @@ import {
   circle,
   extentOf,
 } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
+import { billionths, frameNamed } from "@fz/phaser/testing/pure";
 import {
   FUZZBALL,
   FUZZBALL_FACES,
@@ -20,7 +20,6 @@ import {
   ART_ROLES,
   ART_SCALE,
   SMALLEST_SCALE,
-  billionths,
 } from "../../../testing/art_frames";
 import { type BoardPalette, boardPalette } from "../../colors/palette";
 import { BODY, SQUARE } from "../design_square";

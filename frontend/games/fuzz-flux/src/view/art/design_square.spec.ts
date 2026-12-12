@@ -1,5 +1,5 @@
 import { circle } from "@fz/phaser/shapes";
-import { billionths } from "../../testing/art_frames";
+import { billionths } from "@fz/phaser/testing/pure";
 import { BODY, SQUARE, atLeastAPixel, inPixels, polar } from "./design_square";
 
 describe("polar", () => {

@@ -5,8 +5,9 @@ import {
   atlasSize,
   extentOf,
 } from "@fz/phaser/shapes";
+import { billionths } from "@fz/phaser/testing/pure";
 import type { Fuzzball, Piece } from "../../rules/catalog/pieces";
-import { ART_PALETTE, ART_SCALE, billionths } from "../../testing/art_frames";
+import { ART_PALETTE, ART_SCALE } from "../../testing/art_frames";
 import { BURRED_SCALE } from "./elements/burr";
 import { DUSTY, FRAMES, type FrameName } from "./frame_names";
 import { atlasFrames, bakedScale } from "./frames";

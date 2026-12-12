@@ -1,5 +1,5 @@
 import type { Point } from "@fz/phaser/shapes";
-import { billionths } from "../../../testing/art_frames";
+import { billionths } from "@fz/phaser/testing/pure";
 import { BODY } from "../design_square";
 import { type Coat, coat, strand, strokes } from "./kind_art";
 

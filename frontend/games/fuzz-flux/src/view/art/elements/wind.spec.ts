@@ -1,10 +1,6 @@
 import type { CircleCommand, LineCommand } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
-import {
-  ART_PALETTE,
-  ART_SCALE,
-  billionths,
-} from "../../../testing/art_frames";
+import { billionths, frameNamed } from "@fz/phaser/testing/pure";
+import { ART_PALETTE, ART_SCALE } from "../../../testing/art_frames";
 import { LONGEST_GUST_LINE } from "../../effects/gust_line";
 import { FRAMES } from "../frame_names";
 import { windFrames } from "./wind";

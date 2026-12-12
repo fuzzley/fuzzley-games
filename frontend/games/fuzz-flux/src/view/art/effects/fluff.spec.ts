@@ -1,11 +1,10 @@
 import { type ArtFrame, type DrawCommand, extentOf } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
+import { billionths, frameNamed } from "@fz/phaser/testing/pure";
 import { KIND_IDS } from "../../../rules/catalog/kinds";
 import {
   ART_PALETTE,
   ART_SCALE,
   SMALLEST_SCALE,
-  billionths,
 } from "../../../testing/art_frames";
 import { BOLT_LENGTH, STREAK_HEAD, fluffFrames } from "./fluff";
 import { FRAMES, RING_RUNGS } from "../frame_names";

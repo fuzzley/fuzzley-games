@@ -1,6 +1,6 @@
 import { type DrawCommand, extentOf } from "@fz/phaser/shapes";
+import { billionths } from "@fz/phaser/testing/pure";
 import { SPECIAL_IDS } from "../../../rules/catalog/specials";
-import { billionths } from "../../../testing/art_frames";
 import { BODY } from "../design_square";
 import { SPECIAL_ART } from "./specials";
 
