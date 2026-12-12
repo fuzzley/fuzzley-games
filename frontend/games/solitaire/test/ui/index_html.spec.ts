@@ -15,23 +15,9 @@ function noscriptGames(): string[] {
   );
 }
 
-/** Returns the terms in the page's keywords. */
-function keywords(): string[] {
-  const content = /<meta\s+name="keywords"\s+content="([^"]*)"/.exec(
-    indexHtml,
-  )?.[1];
-  return (content ?? "").split(",").map((term) => term.trim());
-}
-
 describe("index.html", () => {
   it("lists every game the browser does, in its order, without JavaScript", () => {
     expect(noscriptGames()).toEqual(ITEMS.map((item) => item.name));
-  });
-
-  it("names every game, and every other name it goes by, in its keywords", () => {
-    const names = ITEMS.flatMap((item) => [item.name, ...item.aliases]);
-
-    expect(keywords()).toEqual(expect.arrayContaining(names));
   });
 
   // @fz/style's Vite plugin writes their tags first in the head, at the base.

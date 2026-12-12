@@ -272,9 +272,8 @@ the right. Most games have them.
 A game missing from the last three doesn't compile. Two more places follow:
 
 - **`index.html` names the game and its named variants** in its `<noscript>`
-  list, in the browser's order, and them and their aliases in its keywords.
-  `test/ui/index_html.spec.ts` fails until it does. The routes and the game
-  browser need no edit.
+  list, in the browser's order. `test/ui/index_html.spec.ts` fails until it
+  does. The routes and the game browser need no edit.
 - **The site lists the game only once its own catalog does:**
   `frontend/site/src/app/provider/games.ts`. The site's build checks that
   file against the `id` and `name` this build writes to `dist/game.json`, so
