@@ -37,10 +37,11 @@ These rules hold for every game under `frontend/games/`. The frontend's, in
   which the fences match anywhere in a path.
 - **A `testing` folder inside one of a game's folders, such as
   `src/rules/levels/testing/`, holds only helpers very specific to this
-  game, which that folder's specs alone use.** A helper that may be shared
-  goes in a shared testing space instead: the game's `src/testing/` when
-  another of its folders may use it, or a library's `testing` entry, which
-  the `fuzzley-ui` skill lists, when another game or a library may.
+  game, which that folder's specs, and its subfolders' specs, alone use.** A
+  helper that may be shared goes in a shared testing space instead: the
+  game's `src/testing/` when another of its folders may use it, or a
+  library's `testing` entry, which the `fuzzley-ui` skill lists, when
+  another game or a library may.
 - **Before writing or changing a scene, read the `phaser-core` skill.** It
   has what a scene lets go of as it ends, since the host's one game
   outlives every scene, and how one hears the keys.
@@ -69,7 +70,11 @@ These rules hold for every game under `frontend/games/`. The frontend's, in
   sound pass.** Whether it holds a level's clear floor, blind ceiling,
   sweet-spot check or leeway, or a sound's leeway on its pinned measures,
   the bound stays fixed: a level that falls short is redrawn, and a sound
-  past its bound is retuned.
+  past its bound is retuned. A sound's pinned measures, such as House of
+  Loom's `tools/sounds/measures.json` and Fuzz Flux's
+  `tools/sounds/measures.mjs`, and a game's pinned feel, its `PINNED_FEEL`,
+  change only at the owner's word, never to let a sound or a feel spec
+  pass: a number of the feel that fails its pin is put back.
 - **Saved games outlive the code.** What a game stores goes through
   `@fz/ui/storage`: settings and records as a `storedSignal()`, a game
   under way with `keepSaved()`. State a change adds to a game in play joins
@@ -99,7 +104,7 @@ These rules hold for every game under `frontend/games/`. The frontend's, in
   drawn with Phaser. Search the repository for the copied game's name to
   find every place that lists the games, the site's `games.json` and
   catalog among them, and give its dev server the next port after the
-  highest in use. A copy of Minesweeper gains a `check:layout`, starting
-  from Sudoku's `sudoku/tools/check-layout.mjs`. It gets an `AGENTS.md`,
-  with a `CLAUDE.md` beside it, only once it has a rule or a skill of its
-  own.
+  highest in use. The `check:layout` it copies checks the copied game's
+  board, such as Minesweeper's Hard field, so it is rewritten for the new
+  one's. It gets an `AGENTS.md`, with a `CLAUDE.md` beside it, only once it
+  has a rule or a skill of its own.

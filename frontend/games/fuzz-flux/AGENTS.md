@@ -13,10 +13,6 @@ These rules are Fuzz Flux's own. Every game's, in
   "When One Fails" says, never one to pass by regenerating fixtures to match
   broken code. A rule changes only at the owner's word, with affected
   fixtures updated deliberately in the same commit and explained in its body.
-- **`PINNED_FEEL` (`src/view/timeline/config/feel.spec.ts`) and the sounds'
-  measures in `tools/sounds/measures.mjs` change only at the owner's word,**
-  like a sound's leeway. A number of the feel that fails its pin is put
-  back, and neither file is edited to pass a check.
 - **A move played by hand that fails is a rules bug.** Its record in
   `MOVE_FIXTURES` or `ENCORE_FIXTURE` is a pinned expected outcome, never
   rewritten blindly from what `play()` or `encore()` makes, or its spec
