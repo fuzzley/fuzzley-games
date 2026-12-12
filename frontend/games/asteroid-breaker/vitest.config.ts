@@ -1,4 +1,4 @@
-import { angularTests } from "@fz/dev/vitest";
+import { angularTests, jointFloor } from "@fz/dev/vitest";
 import { defineConfig } from "vitest/config";
 import { SCRIPT_HELPERS } from "./eslint.config.js";
 
@@ -9,12 +9,6 @@ const PURE_FLOOR = {
   functions: 100,
   lines: 100,
 };
-
-/** The glob matching every helper in `src/testing/` held as the rules are, from `eslint.config.js`. */
-const HELD_AS_RULES_GLOB =
-  SCRIPT_HELPERS.length === 1
-    ? (SCRIPT_HELPERS[0] ?? "")
-    : `{${SCRIPT_HELPERS.join(",")}}`;
 
 export default defineConfig(
   angularTests({
@@ -29,12 +23,12 @@ export default defineConfig(
       "src/view/**": PURE_FLOOR,
       // The specs' helpers held as the rules are, from `eslint.config.js`, a
       // little under their figures.
-      [HELD_AS_RULES_GLOB]: {
+      ...jointFloor(SCRIPT_HELPERS, {
         statements: 98,
         branches: 95,
         functions: 100,
         lines: 100,
-      },
+      }),
       // The scene and the shell a little under what their specs reach, so a
       // part without specs fails the run; raised as they rise.
       "src/scene/**": {
