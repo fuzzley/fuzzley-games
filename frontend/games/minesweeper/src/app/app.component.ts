@@ -9,7 +9,6 @@ import {
 } from "@angular/core";
 import { BugReportDialogComponent } from "@fz/game-ui/bug_report";
 import { refocusWhenUncovered } from "@fz/game-ui/play_room";
-import { StopwatchService } from "@fz/game-ui/stopwatch";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { AnnouncerComponent } from "@fz/ui/announcer";
 import { ConfirmDialogComponent } from "@fz/ui/confirm";
@@ -55,7 +54,6 @@ export class AppComponent {
   protected readonly viewport = inject(GameViewportService);
   private readonly game = inject(GameService);
   private readonly dialogs = inject(DialogService);
-  private readonly stopwatch = inject(StopwatchService);
   private readonly board = viewChild.required(BoardComponent);
 
   protected readonly settingsOpen = signal(false);
@@ -75,15 +73,7 @@ export class AppComponent {
 
   constructor() {
     effect(() => {
-      const shouldRun = this.game.inProgress() && !this.dialogs.anyOpen();
-      // Read `stopwatch.running()` tracked so a game resumed or loaded behind
-      // an open dialog, where `GameService` starts the clock without changing
-      // `inProgress` or `anyOpen`, is caught and stopped here.
-      if (shouldRun && !this.stopwatch.running()) {
-        this.stopwatch.start();
-      } else if (!shouldRun && this.stopwatch.running()) {
-        this.stopwatch.stop();
-      }
+      this.game.cover(this.dialogs.anyOpen());
     });
     refocusWhenUncovered(this.board, this.deals);
   }

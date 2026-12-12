@@ -482,9 +482,71 @@ describe("GameService", () => {
     });
 
     it("stops when the game is over", () => {
+      pauseAtEnd(0);
       const game = playOn(NEARLY_WON, { seconds: 10 });
       game.reveal(6);
 
+      vi.advanceTimersByTime(3000);
+
+      expect(game.seconds()).toBe(10);
+    });
+
+    it("stops while a dialog covers the board", () => {
+      const game = playOn(IN_PLAY, { seconds: 10 });
+
+      game.cover(true);
+      vi.advanceTimersByTime(3000);
+
+      expect(game.seconds()).toBe(10);
+    });
+
+    it("counts on once the board is uncovered", () => {
+      const game = playOn(IN_PLAY, { seconds: 10 });
+      game.cover(true);
+
+      game.cover(false);
+      vi.advanceTimersByTime(3000);
+
+      expect(game.seconds()).toBe(13);
+    });
+
+    it("waits for the board to be uncovered after a game is taken up under a dialog", () => {
+      const game = TestBed.inject(GameService);
+      game.cover(true);
+
+      playOn(IN_PLAY, { seconds: 10 });
+      vi.advanceTimersByTime(3000);
+
+      expect(game.seconds()).toBe(10);
+    });
+
+    it("waits for the board to be uncovered after a move made under a dialog", () => {
+      const game = playOn(IN_PLAY, { seconds: 10 });
+      game.cover(true);
+
+      game.flag(1);
+      vi.advanceTimersByTime(3000);
+
+      expect(game.seconds()).toBe(10);
+    });
+
+    it("waits for the first reveal once the board is uncovered", () => {
+      const game = TestBed.inject(GameService);
+      game.cover(true);
+
+      game.cover(false);
+      vi.advanceTimersByTime(3000);
+
+      expect(game.seconds()).toBe(0);
+    });
+
+    it("stays stopped on a finished game once the board is uncovered", () => {
+      pauseAtEnd(0);
+      const game = playOn(NEARLY_WON, { seconds: 10 });
+      game.reveal(6);
+      game.cover(true);
+
+      game.cover(false);
       vi.advanceTimersByTime(3000);
 
       expect(game.seconds()).toBe(10);

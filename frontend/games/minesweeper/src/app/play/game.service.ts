@@ -133,6 +133,7 @@ export class GameService {
   private readonly resultOpenState = signal(false);
   private readonly lastMoveState = signal<Move | null>(null);
   private readonly endingState = signal(false);
+  private readonly coveredState = signal(false);
   private endingTimer: ReturnType<typeof setTimeout> | undefined;
 
   /** The game on the board. */
@@ -262,6 +263,15 @@ export class GameService {
     this.resultOpenState.set(false);
   }
 
+  /**
+   * Says whether a dialog covers the board, which can't be played
+   * meanwhile, so the clock stops until it is uncovered.
+   */
+  cover(covered: boolean): void {
+    this.coveredState.set(covered);
+    this.syncClock();
+  }
+
   private deal(): Field {
     return createField(
       this.settings.size(),
@@ -345,9 +355,9 @@ export class GameService {
     return this.confirm.ask(question);
   }
 
-  /** Runs the clock while a game is under way. */
+  /** Runs the clock while a game is under way and nothing covers the board. */
   private syncClock(): void {
-    if (this.fieldState().outcome === "playing") {
+    if (this.fieldState().outcome === "playing" && !this.coveredState()) {
       this.stopwatch.start();
     } else {
       this.stopwatch.stop();
