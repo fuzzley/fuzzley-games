@@ -22,7 +22,7 @@ import { momentOf } from "../view/moment/moment_of";
 import type { Moment } from "../view/moment/moment";
 import { placeOf, stageLayout } from "../view/stage/stage_layout";
 import type { OnStage, StageView } from "../view/stage/stage_view";
-import { designPalette } from "./design_palette";
+import { referencePalette } from "./reference_palette";
 import { type ShortLook, lookOf } from "./looks";
 import { type ShortDecor, decorOf } from "./rooms";
 import { type TapMore, tapOn } from "./taps";
@@ -80,7 +80,7 @@ export class FakeShell implements HouseOfLoomSceneOptions {
   /** What stands on the stage. */
   shown: OnStage = lookOn();
   /** The palette the stage is drawn in. */
-  colors: ArtPalette = designPalette("light");
+  colors: ArtPalette = referencePalette("light");
   /** Whether the player asks for less motion. */
   lessMotion = false;
   /** The moment the stage plays, or null before the first. */

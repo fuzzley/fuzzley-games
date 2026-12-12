@@ -1,10 +1,10 @@
-// The feel: every number of the design's "The feel in numbers", composed from
-// cohesive domain slices under feel/ into one flat numeric record, which the
-// view is handed and the debug menu's `createTuning()` takes. Nothing in the
-// view reads one from a module, so retuning changes numbers, never code.
-// Times are in milliseconds; sizes in the design's units, a fuzzball's body
-// 100 across its radius and a room 400 a side; turns in degrees; a share of a
-// size as a share.
+// The feel: every number the moments are timed, sized and counted by,
+// composed from cohesive domain slices under feel/ into one flat numeric
+// record, which the view is handed and the debug menu's `createTuning()`
+// takes. Nothing in the view reads one from a module, so retuning changes
+// numbers, never code. Times are in milliseconds; sizes in the design's
+// units, a fuzzball's body 100 across its radius and a room 400 a side;
+// turns in degrees; a share of a size as a share.
 
 import { DRESSING_FEEL, type DressingFeel } from "./feel/dressing";
 import { EFFECTS_FEEL, type EffectsFeel } from "./feel/effects";

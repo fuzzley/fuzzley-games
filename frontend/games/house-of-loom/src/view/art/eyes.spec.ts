@@ -1,4 +1,4 @@
-import { designPalette } from "../../testing/design_palette";
+import { referencePalette } from "../../testing/reference_palette";
 import { canonicalDigest } from "../../testing/digest";
 import ART_MARKS from "../../testing/fixtures/art_marks.json";
 import { portMarks } from "../../testing/svg_marks";
@@ -22,7 +22,7 @@ describe("eyes", () => {
   )(
     "draws the %s face looking %j matching its pinned marks",
     (face, gaze, index) => {
-      const drawn = eyes(face, designPalette("dark"), gaze);
+      const drawn = eyes(face, referencePalette("dark"), gaze);
 
       expect(canonicalDigest(portMarks(drawn))).toBe(
         ART_MARKS.eyes.dark[face][index],
@@ -33,7 +33,7 @@ describe("eyes", () => {
   it.each(FACES)(
     "draws the %s face in the light palette's ink matching its pinned marks",
     (face) => {
-      const drawn = eyes(face, designPalette("light"));
+      const drawn = eyes(face, referencePalette("light"));
 
       expect(canonicalDigest(portMarks(drawn))).toBe(
         ART_MARKS.eyes.light[face],

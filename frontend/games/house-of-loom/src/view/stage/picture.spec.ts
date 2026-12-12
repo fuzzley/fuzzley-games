@@ -1,5 +1,5 @@
 import { NEW_HOUSE } from "../../rules/house/new_house";
-import { designPalette } from "../../testing/design_palette";
+import { referencePalette } from "../../testing/reference_palette";
 import { lookOf } from "../../testing/looks";
 import { pictureOf } from "../art/drawing";
 import { ROOM_ART } from "../art/room/room_art";
@@ -10,7 +10,7 @@ import { stageDrawing } from "./stage_drawing";
 import type { OnStage } from "./stage_view";
 
 /** The design's light palette, as the picture is drawn in its mock. */
-const PALETTE = designPalette("light");
+const PALETTE = referencePalette("light");
 
 /** A coral fuzzball in a sun hat, on the beach. */
 const BEACH: OnStage = {

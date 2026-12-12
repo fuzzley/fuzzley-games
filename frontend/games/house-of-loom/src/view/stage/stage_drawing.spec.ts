@@ -3,7 +3,7 @@ import type { GroupCommand, Matrix, PaintCommand } from "@fz/phaser/shapes";
 import { ROOM_IDS, ROOMS } from "../../rules/catalog/rooms";
 import type { Decor, House } from "../../rules/house/decor";
 import { type Look, roomSetting } from "../../rules/look/look";
-import { designPalette } from "../../testing/design_palette";
+import { referencePalette } from "../../testing/reference_palette";
 import { canonicalDigest } from "../../testing/digest";
 import ART_MARKS from "../../testing/fixtures/art_marks.json";
 import { lookOf } from "../../testing/looks";
@@ -122,7 +122,7 @@ describe("dollLayers", () => {
   it.each(CASES)(
     "draws the %s look on the %s palette, a layer at a time, matching its pinned marks",
     (name, mode, look) => {
-      const palette = designPalette(mode);
+      const palette = referencePalette(mode);
 
       const layers = dollLayers(look, palette, FEEL);
 
@@ -135,7 +135,7 @@ describe("dollLayers", () => {
   );
 
   it("makes the face it is given, matching its pinned marks", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
 
     const layers = dollLayers(LOOKS.dressed, palette, FEEL, "happy");
 
@@ -145,7 +145,7 @@ describe("dollLayers", () => {
   });
 
   it("presses the fur flat under a hat that presses it", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
 
     const [under, bare] = [lookOf({ hat: "beanie" }), lookOf({})].map(
       (look) => dollLayers(look, palette, FEEL).fur,
@@ -155,7 +155,7 @@ describe("dollLayers", () => {
   });
 
   it("leaves the fur standing under a hat that presses none", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
 
     const [under, bare] = [lookOf({ hat: "earmuffs" }), lookOf({})].map(
       (look) => dollLayers(look, palette, FEEL).fur,
@@ -165,7 +165,7 @@ describe("dollLayers", () => {
   });
 
   it("grows each clinger to the feel's size stuck in the fur", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
     const look = lookOf({ clingers: ["daisy"] });
 
     const [clinger] = dollLayers(look, palette, {
@@ -180,7 +180,7 @@ describe("dollLayers", () => {
 
 describe("roomDrawing", () => {
   it("draws a room behind white fur in the light palette matching its pinned marks, its white walls deepened and its lamp lit", () => {
-    const palette = designPalette("light");
+    const palette = referencePalette("light");
     const white = palette.dyes.cotton.main;
 
     const drawn = roomDrawing(SHELL, palette, ROOM_ART, white);
@@ -193,7 +193,7 @@ describe("roomDrawing", () => {
   it.each(["dark", "light"] as const)(
     "draws a room alone on the %s palette matching its pinned marks, for a tile of the house card",
     (mode) => {
-      const palette = designPalette(mode);
+      const palette = referencePalette(mode);
 
       const drawn = roomDrawing(SHELL, palette, ROOM_ART);
 
@@ -204,7 +204,7 @@ describe("roomDrawing", () => {
   );
 
   it("casts no light from a thing that has none to cast", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
     const lit = decorOf({ walls: { id: "paint", lit: true }, floor: "boards" });
 
     const drawn = roomDrawing(lit, palette, ROOM_ART);
@@ -229,7 +229,7 @@ describe("stageDrawing", () => {
   ] as const)(
     "draws a look on the %s backdrop on the %s palette matching its pinned marks",
     (backdrop, mode, look, index) => {
-      const palette = designPalette(mode);
+      const palette = referencePalette(mode);
       const on: OnStage = {
         kind: "look",
         look: { ...look, backdrop },
@@ -245,7 +245,7 @@ describe("stageDrawing", () => {
   );
 
   it("draws a look in a room of the house, its fur deepening the room's white walls, matching its pinned marks", () => {
-    const palette = designPalette("light");
+    const palette = referencePalette("light");
     const look = lookOf({ dye: "cotton", backdrop: roomSetting("bath") });
     const on: OnStage = { kind: "look", look, house: HOUSE };
 
@@ -261,7 +261,7 @@ describe("stageDrawing", () => {
   });
 
   it("draws the fuzzball small in a room being decorated matching its pinned marks", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
     const on: OnStage = {
       kind: "room",
       room: "bath",
@@ -281,7 +281,7 @@ describe("stageDrawing", () => {
   });
 
   it("makes the face it is given, as the picture does, matching its pinned marks", () => {
-    const palette = designPalette("light");
+    const palette = referencePalette("light");
     const look = lookOf({ backdrop: "snow" });
     const on: OnStage = { kind: "look", look, house: HOUSE };
 
@@ -297,7 +297,7 @@ describe("stageDrawing", () => {
   });
 
   it("throws where it shows a room and no room's drawings were handed in", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
     const on: OnStage = {
       kind: "room",
       room: "bath",
@@ -311,7 +311,7 @@ describe("stageDrawing", () => {
   });
 
   it("clips the stage to its round corners", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
     const on: OnStage = { kind: "look", look: LOOKS.bare, house: HOUSE };
 
     const [stage] = stageDrawing(on, palette, { rounding: 30, feel: FEEL });
@@ -335,7 +335,7 @@ describe("stageDrawing", () => {
   ] as const satisfies readonly (readonly [StagePlace, boolean, OnStage])[])(
     "sets the fuzzball in the %s, seated %s, where stageLayout() places it",
     (place, seated, on) => {
-      const palette = designPalette("dark");
+      const palette = referencePalette("dark");
       const viewport = {
         width: 800,
         height: 800,

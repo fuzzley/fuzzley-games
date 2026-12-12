@@ -1,7 +1,7 @@
 import { keysOf } from "@fz/core/records";
 import { ROOM_THING_IDS } from "../../../rules/catalog/room_things";
 import { ROOM_IDS, ROOMS } from "../../../rules/catalog/rooms";
-import { designPalette } from "../../../testing/design_palette";
+import { referencePalette } from "../../../testing/reference_palette";
 import { canonicalDigest } from "../../../testing/digest";
 import ART_MARKS from "../../../testing/fixtures/art_marks.json";
 import ART_VIEWS from "../../../testing/fixtures/art_views.json";
@@ -27,7 +27,7 @@ describe("ROOM_ART in the rooms as a game finds them", () => {
   it.each(ROOM_IDS)(
     "draws the %s whole on the dark palette matching its pinned marks",
     (id) => {
-      const palette = designPalette("dark");
+      const palette = referencePalette("dark");
 
       const drawn = roomDrawing(ROOMS[id].decor, palette, ROOM_ART);
 
@@ -40,7 +40,7 @@ describe("ROOM_ART in the rooms as a game finds them", () => {
   it.each(ROOM_IDS)(
     "draws the %s whole on the light palette matching its pinned marks",
     (id) => {
-      const palette = designPalette("light");
+      const palette = referencePalette("light");
       const { decor } = ROOMS[id];
 
       const drawn = roomDrawing(decor, palette, ROOM_ART);

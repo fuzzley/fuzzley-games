@@ -8,7 +8,7 @@ import { PATTERN_IDS } from "../../rules/catalog/patterns";
 import { ROOM_IDS } from "../../rules/catalog/rooms";
 import { THING_IDS, WARDROBE } from "../../rules/catalog/wardrobe";
 import { NEW_HOUSE } from "../../rules/house/new_house";
-import { designPalette } from "../../testing/design_palette";
+import { referencePalette } from "../../testing/reference_palette";
 import { lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import { body } from "../art/doll";
@@ -47,7 +47,7 @@ const PLAIN: TileSetting = { look: lookOf({}), house: NEW_HOUSE };
 
 /** Returns how many bytes a picture is as SVG. */
 function bytesOf(tile: TileTap, mode: ColorMode): number {
-  const picture = tilePicture(tile, PLAIN, designPalette(mode), ROOM_ART);
+  const picture = tilePicture(tile, PLAIN, referencePalette(mode), ROOM_ART);
   return picture === null ? 0 : new TextEncoder().encode(svgOf(picture)).length;
 }
 
@@ -64,7 +64,7 @@ describe("tilePicture", () => {
   );
 
   it("draws a thing in its own dye, on its plate, where the look doesn't have it on", () => {
-    const palette = designPalette("light");
+    const palette = referencePalette("light");
 
     expect(
       tilePicture({ kind: "thing", id: "crown" }, PLAIN, palette, undefined),
@@ -74,7 +74,7 @@ describe("tilePicture", () => {
   });
 
   it("draws a thing the look has on in the dye it was given", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
     const look = lookOf({ hat: { id: "crown", dye: "teal" } });
 
     expect(
@@ -88,7 +88,7 @@ describe("tilePicture", () => {
   });
 
   it("draws a thing with its part behind the fuzzball, as a seat's", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
     const cushion: ThingDrawing = THING_ART.cushion;
     const dye = palette.dyes[WARDROBE.cushion.dye];
 
@@ -98,7 +98,7 @@ describe("tilePicture", () => {
   });
 
   it("draws a clinger smaller than a thing worn, in the dye of the last of its kind stuck", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
     const look = lookOf({
       clingers: [
         { id: "daisy", dye: "gold" },
@@ -125,7 +125,7 @@ describe("tilePicture", () => {
   });
 
   it("draws a cut on a fuzzball in the look's dye, Soft and plain", () => {
-    const palette = designPalette("light");
+    const palette = referencePalette("light");
     const look = lookOf({ dye: "gold", pattern: "spots", charge: 3 });
 
     expect(
@@ -144,7 +144,7 @@ describe("tilePicture", () => {
   });
 
   it("draws a dye on a smooth fuzzball", () => {
-    const palette = designPalette("light");
+    const palette = referencePalette("light");
 
     expect(
       tilePicture({ kind: "dye", id: "teal" }, PLAIN, palette, undefined),
@@ -157,7 +157,7 @@ describe("tilePicture", () => {
   });
 
   it("draws a pattern on the look's fur, in its second dye", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
     const look = lookOf({ cut: "spiky", dye: "coral", second: "lime" });
 
     expect(
@@ -182,7 +182,7 @@ describe("tilePicture", () => {
   });
 
   it("draws a static level on the look's fur, from further off, as Frizzy stands out", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
     const look = lookOf({ cut: "curly", dye: "violet" });
 
     expect(
@@ -207,7 +207,7 @@ describe("tilePicture", () => {
     const picture = tilePicture(
       { kind: "backdrop", id },
       PLAIN,
-      designPalette("dark"),
+      referencePalette("dark"),
       ROOM_ART,
     );
 
@@ -219,7 +219,7 @@ describe("tilePicture", () => {
       tilePicture(
         { kind: "backdrop", id: "room:bath" },
         PLAIN,
-        designPalette("dark"),
+        referencePalette("dark"),
         undefined,
       ),
     ).toBeNull();

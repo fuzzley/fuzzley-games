@@ -12,7 +12,7 @@ import {
   playTo,
   startStage,
 } from "../testing/scene_shell";
-import { designPalette } from "../testing/design_palette";
+import { referencePalette } from "../testing/reference_palette";
 import { BACKDROPS, plainColors } from "../view/art/backdrops";
 import { ROOM_SIDE } from "../view/art/room/plan";
 import { THING_ART } from "../view/art/things";
@@ -348,7 +348,7 @@ describe("the look's parts", () => {
       });
       const before = onlyIn(stage, "hat").texture.key;
 
-      stage.shell.colors = designPalette("dark");
+      stage.shell.colors = referencePalette("dark");
       stage.run.advance(16);
 
       expect(onlyIn(stage, "hat").texture.key).not.toBe(before);

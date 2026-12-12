@@ -1,8 +1,8 @@
-import { designPalette } from "./design_palette";
+import { referencePalette } from "./reference_palette";
 
-describe("designPalette", () => {
+describe("referencePalette", () => {
   it("builds the dark Midnight blue reference palette with its pinned role colors", () => {
-    const { page, well, raised, eye, spark } = designPalette("dark");
+    const { page, well, raised, eye, spark } = referencePalette("dark");
 
     expect({ page, well, raised, eye, spark }).toEqual({
       page: 0x0e1a2b,
@@ -14,7 +14,7 @@ describe("designPalette", () => {
   });
 
   it("builds the light Classic felt reference palette with its pinned role colors", () => {
-    const { panel, edge, good } = designPalette("light");
+    const { panel, edge, good } = referencePalette("light");
 
     expect({ panel, edge, good }).toEqual({
       panel: 0xffffff,
@@ -24,7 +24,7 @@ describe("designPalette", () => {
   });
 
   it("dyes as the stage does, rimming a mid-tone dye against its stage", () => {
-    const { dyes } = designPalette("light");
+    const { dyes } = referencePalette("light");
 
     expect({ blue: dyes.blue.rim, gold: dyes.gold.rim }).toEqual({
       blue: undefined,

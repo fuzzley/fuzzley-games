@@ -1,7 +1,7 @@
 import { keysOf } from "@fz/core/records";
 import { cssHex } from "@fz/phaser/color";
 import { DYE_IDS } from "../../../rules/catalog/dyes";
-import { designPalette } from "../../../testing/design_palette";
+import { referencePalette } from "../../../testing/reference_palette";
 import { canonicalDigest } from "../../../testing/digest";
 import ART_MARKS from "../../../testing/fixtures/art_marks.json";
 import { portMarks, thingMarks } from "../../../testing/svg_marks";
@@ -17,7 +17,7 @@ describe("HANGING_ART", () => {
   it.each(CASES)(
     "draws the %s in every dye on the %s palette matching its pinned marks",
     (id, mode) => {
-      const palette = designPalette(mode);
+      const palette = referencePalette(mode);
 
       const drawn = DYE_IDS.map((dye) =>
         thingMarks(HANGING_ART[id], palette.dyes[dye], palette),
@@ -28,7 +28,7 @@ describe("HANGING_ART", () => {
   );
 
   it("draws a Teal fuzzball in a Violet portrait, and a Violet one in any other", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
     const { blue, teal, violet } = palette.dyes;
     const drawn = (dye: DyeInks): string =>
       portMarks(HANGING_ART.portrait.draw(dye, palette)).join("\n");

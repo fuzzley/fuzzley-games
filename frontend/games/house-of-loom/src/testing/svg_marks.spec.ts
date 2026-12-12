@@ -1,6 +1,6 @@
 import type { ThingDrawing } from "../view/art/drawing";
 import { boxPath, disc, group, oval } from "../view/art/kit";
-import { designPalette } from "./design_palette";
+import { referencePalette } from "./reference_palette";
 import { marksOf, portMarks, thingMarks } from "./svg_marks";
 
 describe("marksOf", () => {
@@ -83,7 +83,7 @@ describe("portMarks", () => {
 
 describe("thingMarks", () => {
   it("reads a drawing's over marks with both dye and palette forwarded, and no behind marks when omitted", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
     const drawing: ThingDrawing = {
       view: [0, 0, 10],
       draw: (dye, inks) => [
@@ -101,7 +101,7 @@ describe("thingMarks", () => {
   });
 
   it("reads both over and behind marks with dye and palette forwarded when behind() is defined", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
     const drawing: ThingDrawing = {
       view: [0, 0, 10],
       draw: (dye) => disc(0, 0, 8, dye.main),

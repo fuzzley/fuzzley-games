@@ -1,11 +1,11 @@
-import { designPalette } from "../../testing/design_palette";
+import { referencePalette } from "../../testing/reference_palette";
 import { decorOf } from "../../testing/rooms";
 import { ROOM_ART } from "../art/room/room_art";
 import { platedPicture } from "../art/plates";
 import { roomTileKey, roomTilePicture } from "./room_tiles";
 
 /** The design's dark palette. */
-const PALETTE = designPalette("dark");
+const PALETTE = referencePalette("dark");
 
 /** A room with a braided rug dyed Coral. */
 const CORAL_RUG = decorOf({

@@ -149,19 +149,19 @@ content.
   `storyboards_visits.spec.ts` and `storyboards_room.spec.ts` (sharing
   `src/view/moment/testing/storyboard.ts`) play each storyboard's taps and
   read each frame its caption tells of;
-  `room/sketch.spec.ts` holds every room moment's sampled trajectory and
-  flying marks to `src/testing/fixtures/room_motion.json`; and the measures
-  specs (`measures.spec.ts`, `room/measures.spec.ts`) hold the timing and
-  pool limits, among them a thing on within 330 ms of its tap and no more
-  effects at once than `POOLS` hold.
+  `room/trajectories.spec.ts` holds every room moment's sampled trajectory
+  and flying marks to `src/testing/fixtures/room_motion.json`; and the
+  measures specs (`measures.spec.ts`, `room/measures.spec.ts`) hold the
+  timing and pool limits, among them a thing on within 330 ms of its tap
+  and no more effects at once than `POOLS` hold.
 
 ## The Art and the Sounds
 
 - **A drawing's spec holds it to pinned mark baselines,** through
   `src/testing/svg_marks.ts` (`portMarks()`, `thingMarks()`) and
   `src/testing/digest.ts` (`canonicalDigest()`): every thing worn and room
-  thing in all 12 dyes on both reference palettes (`designPalette()` in
-  `src/testing/design_palette.ts`), plus the fuzzball's parts, Liana,
+  thing in all 12 dyes on both reference palettes (`referencePalette()` in
+  `src/testing/reference_palette.ts`), plus the fuzzball's parts, Liana,
   backdrops, house card, lights and stage drawings against
   `src/testing/fixtures/art_marks.json` and `art_views.json`.
 - **The sounds:** `tools/build-sounds.spec.ts` holds each recipe to the pinned

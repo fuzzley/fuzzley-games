@@ -4,7 +4,7 @@ import {
   type RoomThing,
   type RoomThingId,
 } from "../../../rules/catalog/room_things";
-import { designPalette } from "../../../testing/design_palette";
+import { referencePalette } from "../../../testing/reference_palette";
 import { canonicalDigest } from "../../../testing/digest";
 import ART_MARKS from "../../../testing/fixtures/art_marks.json";
 import { portMarks } from "../../../testing/svg_marks";
@@ -34,7 +34,7 @@ describe("lightOf", () => {
   it.each(CASES)(
     "casts the light of a lit %s behind it on the %s palette matching its pinned marks",
     (id, mode) => {
-      const palette = designPalette(mode);
+      const palette = referencePalette(mode);
       const { dye, answer } = thingOf(id);
       const drawing = ROOM_ART[id];
 
@@ -50,7 +50,7 @@ describe("lightOf", () => {
   );
 
   it("casts no light from a thing that has none to cast", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
     const { answer } = thingOf("sofa");
 
     const light = lightOf(ROOM_ART.sofa.view, answer?.light, palette);

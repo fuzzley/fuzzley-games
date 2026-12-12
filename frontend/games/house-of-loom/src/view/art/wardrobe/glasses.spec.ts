@@ -1,6 +1,6 @@
 import { keysOf } from "@fz/core/records";
 import { DYE_IDS } from "../../../rules/catalog/dyes";
-import { designPalette } from "../../../testing/design_palette";
+import { referencePalette } from "../../../testing/reference_palette";
 import { canonicalDigest } from "../../../testing/digest";
 import ART_MARKS from "../../../testing/fixtures/art_marks.json";
 import { portMarks, thingMarks } from "../../../testing/svg_marks";
@@ -28,7 +28,7 @@ describe("GLASSES_ART", () => {
   it.each(CASES)(
     "draws the %s in every dye on the %s palette matching its pinned marks",
     (id, mode) => {
-      const palette = designPalette(mode);
+      const palette = referencePalette(mode);
 
       const drawn = DYE_IDS.map((dye) =>
         thingMarks(GLASSES_ART[id], palette.dyes[dye], palette),
@@ -39,7 +39,7 @@ describe("GLASSES_ART", () => {
   );
 
   it("fills the star glasses' frames by the even-odd rule, each star a ring about its lens, and strokes them", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
     const { main } = palette.dyes.gold;
 
     const { over } = thingMarks(

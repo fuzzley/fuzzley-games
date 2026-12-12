@@ -54,7 +54,7 @@ const REFERENCE_ROLES = {
  * Classic felt for light) as an ArtPalette, with its dyes, felts and rims
  * computed by the stage palette.
  */
-export function designPalette(mode: ColorMode): ArtPalette {
+export function referencePalette(mode: ColorMode): ArtPalette {
   const roles = REFERENCE_ROLES[mode];
   const stage = stagePalette(
     {

@@ -1,5 +1,5 @@
 import { ROOM_THINGS } from "../../rules/catalog/room_things";
-import { designPalette } from "../../testing/design_palette";
+import { referencePalette } from "../../testing/reference_palette";
 import { type ShortDecor, decorOf } from "../../testing/rooms";
 import type { ArtPalette, DyeInks } from "../art/art_palette";
 import { luminance } from "../colors/deepen";
@@ -27,7 +27,7 @@ const WHITE_WINDOW: ShortDecor = {
 };
 
 describe("inksOf", () => {
-  const light = designPalette("light");
+  const light = referencePalette("light");
 
   it("is a thing's dye where it was given one", () => {
     const room = inking({ walls: "paint", floor: "boards" }, light);
@@ -100,7 +100,7 @@ describe("inksOf", () => {
   });
 
   it("deepens nothing in a dark palette", () => {
-    const dark = designPalette("dark");
+    const dark = referencePalette("dark");
     const room = inking(WHITE_WINDOW, dark, dark.dyes.cotton.main);
 
     expect(wallInks(room)).toBe(dark.dyes.cotton);
@@ -120,7 +120,7 @@ describe("inksOf", () => {
 });
 
 describe("answerInk", () => {
-  const palette = designPalette("dark");
+  const palette = referencePalette("dark");
 
   it.each([
     ["stars", palette.warning],

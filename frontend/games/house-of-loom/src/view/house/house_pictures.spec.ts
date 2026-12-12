@@ -1,6 +1,6 @@
 import { svgOf } from "@fz/phaser/shapes";
 import { NEW_HOUSE } from "../../rules/house/new_house";
-import { designPalette } from "../../testing/design_palette";
+import { referencePalette } from "../../testing/reference_palette";
 import { lookOf } from "../../testing/looks";
 import { decorOf } from "../../testing/rooms";
 import { pictureOf } from "../art/drawing";
@@ -23,7 +23,7 @@ import {
 import { CUTAWAY_BOX, CUTAWAY_PLACE } from "./house_places";
 
 /** The design's dark palette, as the house card is drawn in its mock. */
-const PALETTE = designPalette("dark");
+const PALETTE = referencePalette("dark");
 
 /** A fuzzball in a crown, standing in the parlor. */
 const IN_THE_PARLOR = lookOf({ hat: "crown", backdrop: "room:parlor" });
@@ -131,7 +131,7 @@ describe("doorRing", () => {
   it.each(["dark", "light"] as const)(
     "rings the front door's tile in its bell's Gold, rimmed in its dark shade, in the %s palette",
     (mode) => {
-      const palette = designPalette(mode);
+      const palette = referencePalette(mode);
 
       expect(doorRing(palette)).toEqual({
         ring: palette.dyes.gold.main,
@@ -145,7 +145,7 @@ describe("houseThread", () => {
   it.each(["dark", "light"] as const)(
     "sews the house card in Liana's berry in the %s palette",
     (mode) => {
-      const palette = designPalette(mode);
+      const palette = referencePalette(mode);
 
       expect(houseThread(palette)).toEqual(threadOf(palette, berryInks(mode)));
     },

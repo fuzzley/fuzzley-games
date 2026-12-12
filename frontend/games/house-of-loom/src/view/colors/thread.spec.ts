@@ -1,12 +1,12 @@
 import { DYE_IDS } from "../../rules/catalog/dyes";
-import { designPalette } from "../../testing/design_palette";
+import { referencePalette } from "../../testing/reference_palette";
 import type { ArtPalette, DyeInks } from "../art/art_palette";
 import { mix } from "../art/kit";
 import { contrast } from "./deepen";
 import { READS, paddingOf, threadOf, weaveInkOf } from "./thread";
 
 /** The design's dark palette, Midnight blue's. */
-const DARK = designPalette("dark");
+const DARK = referencePalette("dark");
 
 /** A dye whose main color and shade are the given ones, its tint the main. */
 function dyed(main: number, dark: number): DyeInks {
@@ -26,7 +26,7 @@ describe("threadOf", () => {
   });
 
   it("lays the wave in as much of the felt as the mode takes, where the dimmer text reads on it", () => {
-    const light = designPalette("light");
+    const light = referencePalette("light");
     const { blue } = light.dyes;
 
     const { tint } = threadOf(light, blue);
@@ -75,7 +75,7 @@ describe("threadOf", () => {
   it.each(["dark", "light"] as const)(
     "keeps the panel's dimmer text readable on the wave under every dye, %s",
     (mode) => {
-      const palette = designPalette(mode);
+      const palette = referencePalette(mode);
 
       const faint = DYE_IDS.filter(
         (dye) =>
@@ -106,7 +106,7 @@ describe("paddingOf", () => {
   });
 
   it("pads a raised thing a little toward the dimmer text in a light palette, darker than the page", () => {
-    const light = designPalette("light");
+    const light = referencePalette("light");
 
     const { raised } = paddingOf(light);
 
@@ -127,7 +127,7 @@ describe("weaveInkOf", () => {
   ] as const)(
     "prints the weave in a little of the text over the page in a %s palette",
     (mode, share) => {
-      const palette = designPalette(mode);
+      const palette = referencePalette(mode);
 
       const ink = weaveInkOf(palette);
 

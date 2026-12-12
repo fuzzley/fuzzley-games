@@ -1,5 +1,5 @@
 import { DYE_IDS } from "../../rules/catalog/dyes";
-import { designPalette } from "../../testing/design_palette";
+import { referencePalette } from "../../testing/reference_palette";
 import { portMarks } from "../../testing/svg_marks";
 import { plateBehind } from "../colors/deepen";
 import type { ArtPalette } from "./art_palette";
@@ -21,7 +21,7 @@ const MID_TONES = DYE_IDS.filter((dye) => dye !== "cotton");
 
 describe("plateUnder", () => {
   it("lays a white thing on a plate a tone deeper (#b0b4ba) in the light palette", () => {
-    const palette = designPalette("light");
+    const palette = referencePalette("light");
 
     const plate = plateUnder(SHEET_VIEW, palette.dyes.cotton.main, palette);
 
@@ -33,7 +33,7 @@ describe("plateUnder", () => {
   it.each(MID_TONES)(
     "lays a %s thing on no plate of its own in the light palette",
     (dye) => {
-      const palette = designPalette("light");
+      const palette = referencePalette("light");
 
       const plate = plateUnder(SHEET_VIEW, palette.dyes[dye].main, palette);
 
@@ -44,7 +44,7 @@ describe("plateUnder", () => {
   it.each(DYE_IDS)(
     "lays a %s thing on no plate of its own in the dark palette",
     (dye) => {
-      const palette = designPalette("dark");
+      const palette = referencePalette("dark");
 
       const plate = plateUnder(SHEET_VIEW, palette.dyes[dye].main, palette);
 
@@ -53,7 +53,7 @@ describe("plateUnder", () => {
   );
 
   it("reaches past a thing's view and rounds its corners by shares of its half, about its middle", () => {
-    const palette = designPalette("light");
+    const palette = referencePalette("light");
     const white = palette.dyes.cotton.main;
 
     const plate = plateUnder([-134, 104, 70], white, palette);
@@ -73,7 +73,7 @@ describe("plateUnder", () => {
 
 describe("platedPicture", () => {
   /** The light palette, in which a white thing's plate deepens. */
-  const LIGHT: ArtPalette = designPalette("light");
+  const LIGHT: ArtPalette = referencePalette("light");
 
   it("shows a white thing on its plate, the plate's box the picture's", () => {
     const thing = SQUARE;

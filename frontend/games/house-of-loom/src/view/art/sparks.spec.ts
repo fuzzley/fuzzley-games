@@ -1,4 +1,4 @@
-import { designPalette } from "../../testing/design_palette";
+import { referencePalette } from "../../testing/reference_palette";
 import { canonicalDigest } from "../../testing/digest";
 import ART_MARKS from "../../testing/fixtures/art_marks.json";
 import { portMarks } from "../../testing/svg_marks";
@@ -13,20 +13,20 @@ describe("sparks", () => {
   ] as const)(
     "draws the sparks at a strength of %d, turned %d°, matching their pinned marks",
     (strength, turn, index) => {
-      const drawn = sparks(designPalette("dark"), strength, turn);
+      const drawn = sparks(referencePalette("dark"), strength, turn);
 
       expect(canonicalDigest(portMarks(drawn))).toBe(ART_MARKS.sparks[index]);
     },
   );
 
   it("draws them whole and still where it is given no strength or turn", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
 
     expect(sparks(palette)).toEqual(sparks(palette, 1, 0));
   });
 
   it.each([0, -0.5])("draws none at a strength of %d", (strength) => {
-    expect(sparks(designPalette("dark"), strength)).toEqual([]);
+    expect(sparks(referencePalette("dark"), strength)).toEqual([]);
   });
 });
 

@@ -2,7 +2,7 @@ import { keysOf } from "@fz/core/records";
 import type { ColorMode } from "@fz/style/themes";
 import { BACKDROP_IDS } from "../../rules/catalog/backdrops";
 import { DYE_IDS } from "../../rules/catalog/dyes";
-import { designPalette } from "../../testing/design_palette";
+import { referencePalette } from "../../testing/reference_palette";
 import { canonicalDigest } from "../../testing/digest";
 import ART_MARKS from "../../testing/fixtures/art_marks.json";
 import { portMarks } from "../../testing/svg_marks";
@@ -60,7 +60,7 @@ describe("BACKDROPS", () => {
   it.each(SCENES)(
     "draws the %s backdrop at dusk matching its pinned marks",
     (id) => {
-      const palette = designPalette("dark");
+      const palette = referencePalette("dark");
 
       const drawn = BACKDROPS[id](palette);
 
@@ -71,7 +71,7 @@ describe("BACKDROPS", () => {
   it.each(SCENES)(
     "draws the %s backdrop by day matching its pinned marks",
     (id) => {
-      const palette = designPalette("light");
+      const palette = referencePalette("light");
 
       const drawn = BACKDROPS[id](palette);
 
@@ -82,7 +82,7 @@ describe("BACKDROPS", () => {
   it.each(MODES)(
     "draws the Plain backdrop's shapes in the %s palette matching its pinned marks",
     (mode) => {
-      const palette = designPalette(mode);
+      const palette = referencePalette(mode);
 
       const drawn = BACKDROPS.plain(palette);
 
@@ -95,7 +95,7 @@ describe("BACKDROPS", () => {
   it.each(MODES)(
     "draws the Plain backdrop's floor and seam within 24 levels of the pinned colors in the %s palette",
     (mode) => {
-      const palette = designPalette(mode);
+      const palette = referencePalette(mode);
 
       const drawn = BACKDROPS.plain(palette);
 
@@ -107,7 +107,7 @@ describe("BACKDROPS", () => {
 
   it("draws the Plain backdrop's wall in the palette's well, its floor a step toward the text and its seam a stride", () => {
     const palette = {
-      ...designPalette("dark"),
+      ...referencePalette("dark"),
       well: 0x000000,
       text: 0xffffff,
     };
@@ -126,7 +126,7 @@ describe("backdropBehind", () => {
   it.each(DYE_IDS.filter((dye) => dye !== "cotton"))(
     "draws the Plain backdrop as it is behind %s fur in the light palette",
     (dye) => {
-      const palette = designPalette("light");
+      const palette = referencePalette("light");
 
       const drawn = backdropBehind("plain", palette, palette.dyes[dye].main);
 
@@ -135,7 +135,7 @@ describe("backdropBehind", () => {
   );
 
   it("draws the Plain backdrop a tone deeper behind white fur in the light palette, matching its pinned marks", () => {
-    const palette = designPalette("light");
+    const palette = referencePalette("light");
     const white = palette.dyes.cotton.main;
 
     const drawn = backdropBehind("plain", palette, white);
@@ -146,7 +146,7 @@ describe("backdropBehind", () => {
   });
 
   it("draws the Plain backdrop as it is behind white fur in the dark palette", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
 
     const drawn = backdropBehind("plain", palette, palette.dyes.cotton.main);
 
@@ -156,7 +156,7 @@ describe("backdropBehind", () => {
   it.each(SCENES)(
     "draws the %s backdrop as it is behind white fur in the light palette",
     (id) => {
-      const palette = designPalette("light");
+      const palette = referencePalette("light");
 
       const drawn = backdropBehind(id, palette, palette.dyes.cotton.main);
 
@@ -175,7 +175,7 @@ describe("BACKDROP_ART", () => {
   it.each(BACKDROP_IDS)(
     "shows the %s backdrop's scene whole on its tile, in any dye",
     (id) => {
-      const palette = designPalette("light");
+      const palette = referencePalette("light");
       const { view, draw } = BACKDROP_ART[`backdrop:${id}`];
 
       const drawn = draw(palette.dyes.coral, palette);

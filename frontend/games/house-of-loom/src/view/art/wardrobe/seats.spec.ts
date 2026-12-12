@@ -1,6 +1,6 @@
 import { keysOf } from "@fz/core/records";
 import { DYE_IDS } from "../../../rules/catalog/dyes";
-import { designPalette } from "../../../testing/design_palette";
+import { referencePalette } from "../../../testing/reference_palette";
 import { canonicalDigest } from "../../../testing/digest";
 import ART_MARKS from "../../../testing/fixtures/art_marks.json";
 import { thingMarks } from "../../../testing/svg_marks";
@@ -15,7 +15,7 @@ describe("SEAT_ART", () => {
   it.each(CASES)(
     "draws the %s in every dye on the %s palette, behind the fuzzball and in front of it, matching its pinned marks",
     (id, mode) => {
-      const palette = designPalette(mode);
+      const palette = referencePalette(mode);
 
       const drawn = DYE_IDS.map((dye) =>
         thingMarks(SEAT_ART[id], palette.dyes[dye], palette),
@@ -26,7 +26,7 @@ describe("SEAT_ART", () => {
   );
 
   it("draws a part in front of the fuzzball only for the seats that hold it inside them", () => {
-    const palette = designPalette("dark");
+    const palette = referencePalette("dark");
 
     const holding = keysOf(SEAT_ART).filter(
       (id) => SEAT_ART[id].draw(palette.dyes.blue, palette).length > 0,

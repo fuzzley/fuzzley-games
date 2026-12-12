@@ -1,6 +1,6 @@
 import { CUT_IDS } from "../../rules/catalog/cuts";
 import { PATTERN_IDS } from "../../rules/catalog/patterns";
-import { designPalette } from "../../testing/design_palette";
+import { referencePalette } from "../../testing/reference_palette";
 import { canonicalDigest } from "../../testing/digest";
 import ART_MARKS from "../../testing/fixtures/art_marks.json";
 import ART_VIEWS from "../../testing/fixtures/art_views.json";
@@ -9,10 +9,10 @@ import { body } from "./doll";
 import { type Press, RADIUS, furOf } from "./doll_cuts";
 
 /** The reference dark palette. */
-const PALETTE = designPalette("dark");
+const PALETTE = referencePalette("dark");
 
 /** The reference light palette, whose mid-tone dyes wear a rim. */
-const LIGHT = designPalette("light");
+const LIGHT = referencePalette("light");
 
 /** Each pair of dyes a pattern is held in in the light palette: the fur's rimmed, the second's rimmed, and both. */
 const RIMMED = [

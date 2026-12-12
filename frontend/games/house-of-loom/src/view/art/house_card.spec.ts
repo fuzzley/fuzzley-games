@@ -1,5 +1,5 @@
 import type { ColorMode } from "@fz/style/themes";
-import { designPalette } from "../../testing/design_palette";
+import { referencePalette } from "../../testing/reference_palette";
 import ART_MARKS from "../../testing/fixtures/art_marks.json";
 import { portMarks } from "../../testing/svg_marks";
 import {
@@ -67,7 +67,7 @@ describe("cutaway", () => {
   it.each(CARDS)(
     "draws the chimney, the roof and the walls in $mode mode matching its pinned marks",
     ({ mode, place }) => {
-      const palette = designPalette(mode);
+      const palette = referencePalette(mode);
 
       const drawn = strokedAsOne(portMarks(cutaway(palette, place)));
 
@@ -80,7 +80,7 @@ describe("frontDoor", () => {
   it.each(CARDS)(
     "draws the door in $mode mode matching its pinned marks",
     ({ mode }) => {
-      const palette = designPalette(mode);
+      const palette = referencePalette(mode);
 
       const drawn = strokedAsOne(portMarks(frontDoor(palette)));
 
@@ -91,14 +91,14 @@ describe("frontDoor", () => {
 
 describe("doorParts", () => {
   it("parts the door whole, in order, into the door, the bell, its clapper and the mat", () => {
-    const palette = designPalette("light");
+    const palette = referencePalette("light");
     const { door, bell, clapper, mat } = doorParts(palette);
 
     expect([...door, ...bell, ...clapper, ...mat]).toEqual(frontDoor(palette));
   });
 
   it("draws the bell as its hook and its body, and the clapper as a disc", () => {
-    const { bell, clapper } = doorParts(designPalette("light"));
+    const { bell, clapper } = doorParts(referencePalette("light"));
 
     expect({
       bell: portMarks(bell).map((mark) => mark.split(" ")[0]),

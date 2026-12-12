@@ -8,7 +8,7 @@ import { SPOT_IDS } from "../../rules/catalog/spots";
 import type { Decor } from "../../rules/house/decor";
 import { NO_TURN } from "../../rules/judge/judged";
 import { BARE } from "../../rules/look/look";
-import { designPalette } from "../../testing/design_palette";
+import { referencePalette } from "../../testing/reference_palette";
 import { imagesShown } from "../../testing/images_shown";
 import { lookOf } from "../../testing/looks";
 import { type ShortDecor, answerOf, decorOf } from "../../testing/rooms";
@@ -330,10 +330,10 @@ describe("a room on the stage", () => {
     it("are painted again a tone deeper as the palette turns light", async () => {
       const stage = await startStage((shell) => {
         shell.shown = roomOn("bath", WHITE_WINDOW);
-        shell.colors = designPalette("dark");
+        shell.colors = referencePalette("dark");
       });
 
-      stage.shell.colors = designPalette("light");
+      stage.shell.colors = referencePalette("light");
       stage.run.advance(16);
 
       expect(wallInks(stage)).toEqual(

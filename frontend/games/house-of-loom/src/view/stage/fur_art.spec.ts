@@ -1,5 +1,5 @@
 import { group } from "@fz/phaser/shapes";
-import { designPalette } from "../../testing/design_palette";
+import { referencePalette } from "../../testing/reference_palette";
 import { lookOf } from "../../testing/looks";
 import { body } from "../art/doll";
 import type { Press } from "../art/doll_cuts";
@@ -9,7 +9,7 @@ import { furArt, hatPress, shownFurArt } from "./fur_art";
 import { soakClip } from "./poses";
 
 /** The light palette the specs draw in. */
-const PALETTE = designPalette("light");
+const PALETTE = referencePalette("light");
 
 /** Returns the span of the fur a hat presses flat, failing for a hat that presses none. */
 function pressOf(hat: keyof typeof HAT_ART): Press {

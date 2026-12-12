@@ -2,7 +2,7 @@ import { keysOf } from "@fz/core/records";
 import { BACKDROP_IDS } from "../../rules/catalog/backdrops";
 import { CUT_IDS } from "../../rules/catalog/cuts";
 import { THING_IDS } from "../../rules/catalog/wardrobe";
-import { designPalette } from "../../testing/design_palette";
+import { referencePalette } from "../../testing/reference_palette";
 import { canonicalDigest } from "../../testing/digest";
 import ART_MARKS from "../../testing/fixtures/art_marks.json";
 import ART_VIEWS from "../../testing/fixtures/art_views.json";
@@ -21,7 +21,7 @@ describe("THING_ART", () => {
   it.each(CUT_IDS)(
     "draws the %s cut's tile in Blue matching its pinned marks",
     (cut) => {
-      const palette = designPalette("dark");
+      const palette = referencePalette("dark");
 
       const drawn = THING_ART[`cut:${cut}`].draw(palette.dyes.blue, palette);
 
@@ -32,7 +32,7 @@ describe("THING_ART", () => {
   );
 
   it("draws a cut's tile in the dye it is given, Gold in the light palette, rimmed, matching its pinned marks", () => {
-    const palette = designPalette("light");
+    const palette = referencePalette("light");
 
     const drawn = THING_ART["cut:bunches"].draw(palette.dyes.gold, palette);
 

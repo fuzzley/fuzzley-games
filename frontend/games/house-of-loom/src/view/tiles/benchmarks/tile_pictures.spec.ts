@@ -9,7 +9,7 @@ import { ROOM_IDS } from "../../../rules/catalog/rooms";
 import type { ThingSlot } from "../../../rules/catalog/slots";
 import { THING_IDS, WARDROBE } from "../../../rules/catalog/wardrobe";
 import { NEW_HOUSE } from "../../../rules/house/new_house";
-import { designPalette } from "../../../testing/design_palette";
+import { referencePalette } from "../../../testing/reference_palette";
 import { lookOf } from "../../../testing/looks";
 import { ROOM_ART } from "../../art/room/room_art";
 import { type TileSetting, type TileTap, tilePicture } from "../tile_pictures";
@@ -66,7 +66,7 @@ const PAGES: Readonly<Record<string, readonly TileTap[]>> = {
 
 /** Returns the times, in milliseconds, a page takes to be made as the shell makes it, each picture written as an image's address, each round's after one that warms the code up. */
 function timesOf(page: readonly TileTap[]): readonly number[] {
-  const palette = designPalette("dark");
+  const palette = referencePalette("dark");
   const shown = page.slice(0, PAGE);
   const times: number[] = [];
   for (let round = 0; round <= ROUNDS; round++) {

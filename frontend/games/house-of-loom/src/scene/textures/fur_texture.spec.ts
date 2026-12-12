@@ -5,7 +5,7 @@ import { DYE_IDS } from "../../rules/catalog/dyes";
 import { PATTERN_IDS } from "../../rules/catalog/patterns";
 import { NO_TURN } from "../../rules/judge/judged";
 import { BARE } from "../../rules/look/look";
-import { designPalette } from "../../testing/design_palette";
+import { referencePalette } from "../../testing/reference_palette";
 import {
   type Stage,
   lookOn,
@@ -81,7 +81,7 @@ describe("FUR_REACH", () => {
   it.each(CUT_IDS)(
     "holds the fur cut %s at any pattern and dye, charged as far as a moment charges it and swaying 3 times as far as a clinger sways it",
     (cut) => {
-      const palette = designPalette("light");
+      const palette = referencePalette("light");
       const sway = 3 * FEEL.clingSway;
       const reaches = PATTERN_IDS.flatMap((pattern) =>
         DYE_IDS.flatMap((dye) =>
@@ -247,7 +247,7 @@ describe("FurTexture", () => {
     const stage = await startStage();
     mark(stage);
 
-    stage.shell.colors = designPalette("dark");
+    stage.shell.colors = referencePalette("dark");
     stage.run.advance(16);
 
     expect(paintedSinceMarked(stage)).toBe(true);
