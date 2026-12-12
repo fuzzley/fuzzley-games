@@ -334,8 +334,8 @@ describe("serveReportJobs", () => {
         });
       });
 
-      port1.postMessage({ level: 1, depth: 0 });
-      port1.postMessage({ level: 2, depth: 0 });
+      port1.postMessage({ level: 1 });
+      port1.postMessage({ level: 2 });
 
       await expect(replies).resolves.toEqual([
         playedLevel(api, 1),
@@ -498,7 +498,7 @@ describe("the threads", () => {
     }).toEqual({ levels: api.levels.length, asked: api.asked(1) });
   });
 
-  it("plays each level on a thread of its own, which loads the game's API through Vite, matching its pinned row and file targets", async () => {
+  it("plays the levels on a pool of threads, each loading the game's API through Vite, and returns their figures in the levels' order, matching each one's pinned row and file targets", async () => {
     const played = await playOnThreads([2, 1], 2);
 
     expect(
