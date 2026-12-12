@@ -3,7 +3,7 @@
   [label]="dialogLabel()"
   (closed)="docService.closeHelp()"
 >
-  <div class="modal-dialog">
+  <div ngTabs class="modal-dialog">
     <!-- Modal Header -->
     <div class="modal-header">
       <div class="header-title-group">
@@ -42,182 +42,126 @@
     </div>
 
     @if (doc(); as activeDoc) {
-      <!-- Navigation Tabs -->
-      <div class="modal-tabs" role="tablist" aria-label="Sections">
-        <button
-          type="button"
-          class="tab-btn"
-          role="tab"
-          id="tab-overview"
-          data-tab="overview"
-          [attr.aria-selected]="activeTab() === 'overview'"
-          [attr.tabindex]="activeTab() === 'overview' ? 0 : -1"
-          aria-controls="panel-overview"
-          [class.active]="activeTab() === 'overview'"
-          (click)="selectTab('overview')"
-          (keydown)="onTabKeydown($event, 'overview')"
-        >
-          Overview
-        </button>
-        <button
-          type="button"
-          class="tab-btn"
-          role="tab"
-          id="tab-rules"
-          data-tab="rules"
-          [attr.aria-selected]="activeTab() === 'rules'"
-          [attr.tabindex]="activeTab() === 'rules' ? 0 : -1"
-          aria-controls="panel-rules"
-          [class.active]="activeTab() === 'rules'"
-          (click)="selectTab('rules')"
-          (keydown)="onTabKeydown($event, 'rules')"
-        >
-          Rules
-        </button>
-        @if (activeDoc.settingsAndVariants.length > 0) {
-          <button
-            type="button"
-            class="tab-btn"
-            role="tab"
-            id="tab-variants"
-            data-tab="variants"
-            [attr.aria-selected]="activeTab() === 'variants'"
-            [attr.tabindex]="activeTab() === 'variants' ? 0 : -1"
-            aria-controls="panel-variants"
-            [class.active]="activeTab() === 'variants'"
-            (click)="selectTab('variants')"
-            (keydown)="onTabKeydown($event, 'variants')"
-          >
-            Options
+      <!--
+        Every panel stays rendered, with no ngTabContent, so the overview keeps
+        its screenshot's <img> while another tab or the closed dialog hides it,
+        as heroImageStatus needs. A hidden panel is inert, and the stylesheet
+        hides it.
+      -->
+      <div
+        ngTabList
+        class="modal-tabs"
+        aria-label="Sections"
+        [selectedTab]="activeTab()"
+        (selectedTabChange)="selectTab($event)"
+      >
+        @for (tab of availableTabs(); track tab.id) {
+          <button ngTab type="button" class="tab-btn" [value]="tab.id">
+            {{ tab.label }}
           </button>
         }
       </div>
 
-      <!-- Modal Body Content -->
       <div class="modal-body">
-        @let tab = activeTab();
-        @switch (tab) {
-          @case ("overview") {
-            <section
-              id="panel-overview"
-              role="tabpanel"
-              aria-labelledby="tab-overview"
-              class="doc-section animated-fade"
-            >
-              @if (activeDoc.summary.facts) {
-                <p class="facts">{{ activeDoc.summary.facts }}</p>
-              }
-
-              <div class="callout-card">
-                <h3 class="callout-title">Goal</h3>
-                <p class="goal">{{ activeDoc.summary.goal }}</p>
-              </div>
-
-              @if (activeDoc.screenshot; as screenshot) {
-                <div class="hero-screenshot-card">
-                  <div
-                    class="img-skeleton-container"
-                    [class.is-loaded]="heroImageStatus() === 'loaded'"
-                    [class.is-failed]="heroImageStatus() === 'failed'"
-                  >
-                    @if (heroImageStatus() !== "failed") {
-                      <img
-                        [src]="screenshot.url"
-                        [alt]="screenshot.altText"
-                        class="screenshot-img"
-                        [class.loaded]="heroImageStatus() === 'loaded'"
-                        loading="lazy"
-                        width="800"
-                        height="500"
-                        (load)="onImageLoad()"
-                        (error)="onImageError()"
-                      />
-                    }
-                  </div>
-                  @if (heroImageStatus() === "failed") {
-                    <p class="screenshot-failed-text">
-                      Couldn't load the picture
-                    </p>
-                  } @else {
-                    <p class="screenshot-caption">
-                      {{ screenshot.caption }}
-                    </p>
-                  }
-                </div>
-              }
-            </section>
+        <section ngTabPanel value="overview" class="doc-section animated-fade">
+          @if (activeDoc.summary.facts) {
+            <p class="facts">{{ activeDoc.summary.facts }}</p>
           }
 
-          @case ("rules") {
-            <section
-              id="panel-rules"
-              role="tabpanel"
-              aria-labelledby="tab-rules"
-              class="doc-section animated-fade"
-            >
-              <div class="rules-grid">
-                <div class="rule-card">
-                  <h3>Layout</h3>
-                  <ul>
-                    @for (
-                      item of activeDoc.detailedRules.layout;
-                      track $index
-                    ) {
-                      <li>{{ item }}</li>
-                    }
-                  </ul>
-                </div>
+          <div class="callout-card">
+            <h3 class="callout-title">Goal</h3>
+            <p class="goal">{{ activeDoc.summary.goal }}</p>
+          </div>
 
-                <div class="rule-card">
-                  <h3>Moves</h3>
-                  <ul>
-                    @for (item of activeDoc.detailedRules.moves; track $index) {
-                      <li>{{ item }}</li>
-                    }
-                  </ul>
-                </div>
-
-                @if (goodToKnow(); as notes) {
-                  <div class="rule-card">
-                    <h3>Good to know</h3>
-                    <ul>
-                      @for (item of notes; track $index) {
-                        <li>{{ item }}</li>
-                      }
-                    </ul>
-                  </div>
+          @if (activeDoc.screenshot; as screenshot) {
+            <div class="hero-screenshot-card">
+              <div
+                class="img-skeleton-container"
+                [class.is-loaded]="heroImageStatus() === 'loaded'"
+                [class.is-failed]="heroImageStatus() === 'failed'"
+              >
+                @if (heroImageStatus() !== "failed") {
+                  <img
+                    [src]="screenshot.url"
+                    [alt]="screenshot.altText"
+                    class="screenshot-img"
+                    [class.loaded]="heroImageStatus() === 'loaded'"
+                    loading="lazy"
+                    width="800"
+                    height="500"
+                    (load)="onImageLoad()"
+                    (error)="onImageError()"
+                  />
                 }
               </div>
-            </section>
-          }
-
-          @case ("variants") {
-            <section
-              id="panel-variants"
-              role="tabpanel"
-              aria-labelledby="tab-variants"
-              class="doc-section animated-fade"
-            >
-              @for (variant of variantCards(); track variant.optionId) {
-                <div class="variant-card">
-                  <h3 class="option-title">{{ variant.label }}</h3>
-                  @if (variant.description) {
-                    <p class="option-desc">{{ variant.description }}</p>
-                  }
-
-                  <div class="choices-list">
-                    @for (choice of variant.choices; track choice.value) {
-                      <div class="choice-item">
-                        <span class="choice-badge">{{ choice.label }}</span>
-                        <span class="choice-effect">{{ choice.effect }}</span>
-                      </div>
-                    }
-                  </div>
-                </div>
+              @if (heroImageStatus() === "failed") {
+                <p class="screenshot-failed-text">Couldn't load the picture</p>
+              } @else {
+                <p class="screenshot-caption">
+                  {{ screenshot.caption }}
+                </p>
               }
-            </section>
+            </div>
           }
-          @default never;
+        </section>
+
+        <section ngTabPanel value="rules" class="doc-section animated-fade">
+          <div class="rules-grid">
+            <div class="rule-card">
+              <h3>Layout</h3>
+              <ul>
+                @for (item of activeDoc.detailedRules.layout; track $index) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            </div>
+
+            <div class="rule-card">
+              <h3>Moves</h3>
+              <ul>
+                @for (item of activeDoc.detailedRules.moves; track $index) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            </div>
+
+            @if (goodToKnow(); as notes) {
+              <div class="rule-card">
+                <h3>Good to know</h3>
+                <ul>
+                  @for (item of notes; track $index) {
+                    <li>{{ item }}</li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+        </section>
+
+        @if (hasVariants()) {
+          <section
+            ngTabPanel
+            value="variants"
+            class="doc-section animated-fade"
+          >
+            @for (variant of variantCards(); track variant.optionId) {
+              <div class="variant-card">
+                <h3 class="option-title">{{ variant.label }}</h3>
+                @if (variant.description) {
+                  <p class="option-desc">{{ variant.description }}</p>
+                }
+
+                <div class="choices-list">
+                  @for (choice of variant.choices; track choice.value) {
+                    <div class="choice-item">
+                      <span class="choice-badge">{{ choice.label }}</span>
+                      <span class="choice-effect">{{ choice.effect }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </section>
         }
       </div>
     } @else {

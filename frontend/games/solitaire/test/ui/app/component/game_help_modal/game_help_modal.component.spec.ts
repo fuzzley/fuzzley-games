@@ -12,12 +12,14 @@ import {
   rootElement,
 } from "@test/support/dom";
 import { within } from "@testing-library/dom";
+import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { clickBackdrop, isDialogOpen, pressEscape } from "@test/support/dialog";
 
 describe("GameHelpModalComponent", () => {
   let fixture: ComponentFixture<GameHelpModalComponent>;
   let docService: GameDocumentationService;
   let harness: UiHarness;
+  let user: UserEvent;
 
   beforeEach(async () => {
     harness = await configureUiTestBed(GameHelpModalComponent);
@@ -25,6 +27,7 @@ describe("GameHelpModalComponent", () => {
     fixture = TestBed.createComponent(GameHelpModalComponent);
     docService = TestBed.inject(GameDocumentationService);
     fixture.detectChanges();
+    user = userEvent.setup();
   });
 
   /** Opens the modal and renders it. */
@@ -33,25 +36,43 @@ describe("GameHelpModalComponent", () => {
     fixture.detectChanges();
   }
 
-  /** Returns the tab button for a named tab. */
+  /** Returns the tab of a name, as the tab list shows it. */
   function tab(name: string): HTMLElement {
-    return queryRequired(fixture, `[data-tab="${name}"]`);
+    return within(rootElement(fixture)).getByRole("tab", { name });
+  }
+
+  /** Clicks the tab of a name, and renders the result. */
+  async function chooseTab(name: string): Promise<void> {
+    await user.click(tab(name));
+    fixture.detectChanges();
   }
 
   /** Returns the headings of the rules tab's cards. */
   function ruleHeadings(): string[] {
-    return within(within(rootElement(fixture)).getByRole("tabpanel"))
+    return within(
+      within(rootElement(fixture)).getByRole("tabpanel", { name: "Rules" }),
+    )
       .getAllByRole("heading", { level: 3 })
       .map((heading) => heading.textContent.trim());
   }
 
-  /** Returns which tab is selected. */
+  /** Returns the name of the tab that is selected. */
   function selectedTab(): string | null {
     return (
-      query(fixture, '[role="tab"][aria-selected="true"]')?.getAttribute(
-        "data-tab",
-      ) ?? null
+      within(rootElement(fixture))
+        .queryByRole("tab", { selected: true })
+        ?.textContent.trim() ?? null
     );
+  }
+
+  /** Returns the names of the panels on show, which are not inert. */
+  function shownPanels(): string[] {
+    return ["Overview", "Rules", "Options"].filter((name) => {
+      const panel = within(rootElement(fixture)).queryByRole("tabpanel", {
+        name,
+      });
+      return panel !== null && !panel.hasAttribute("inert");
+    });
   }
 
   describe("showing and hiding", () => {
@@ -163,7 +184,7 @@ describe("GameHelpModalComponent", () => {
     it("opens on the overview tab, with the goal", () => {
       openHelp();
 
-      expect(selectedTab()).toBe("overview");
+      expect(selectedTab()).toBe("Overview");
       expect(queryText(fixture, ".goal")).toBe(
         "Move every card to the foundations.",
       );
@@ -182,42 +203,38 @@ describe("GameHelpModalComponent", () => {
       expect(query(fixture, ".facts")).toBeNull();
     });
 
-    it("shows the detailed rules when the rules tab is clicked", () => {
+    it("shows the detailed rules when the rules tab is clicked", async () => {
       openHelp();
 
-      clickElement(fixture, '[data-tab="rules"]');
-      fixture.detectChanges();
+      await chooseTab("Rules");
 
-      expect(selectedTab()).toBe("rules");
+      expect(selectedTab()).toBe("Rules");
       expect(queryText(fixture, ".rules-grid")).toContain(
         "Seven tableau columns.",
       );
     });
 
-    it("gives what is good to know where the game has any", () => {
+    it("gives what is good to know where the game has any", async () => {
       openHelp();
 
-      clickElement(fixture, '[data-tab="rules"]');
-      fixture.detectChanges();
+      await chooseTab("Rules");
 
       expect(ruleHeadings()).toEqual(["Layout", "Moves", "Good to know"]);
     });
 
-    it("leaves out what is good to know where the game has none", () => {
+    it("leaves out what is good to know where the game has none", async () => {
       harness.catalog.catalog.select("freecell");
       openHelp();
 
-      clickElement(fixture, '[data-tab="rules"]');
-      fixture.detectChanges();
+      await chooseTab("Rules");
 
       expect(ruleHeadings()).toEqual(["Layout", "Moves"]);
     });
 
-    it("explains each choice on the variants tab", () => {
+    it("explains each choice on the variants tab", async () => {
       openHelp();
 
-      clickElement(fixture, '[data-tab="variants"]');
-      fixture.detectChanges();
+      await chooseTab("Options");
 
       // Joined to the catalog: the label comes from the rule the game
       // declares, the explanation from the documentation.
@@ -236,13 +253,12 @@ describe("GameHelpModalComponent", () => {
       expect(queryText(fixture, ".game-title")).toBe("Test Klondike");
     });
 
-    it("labels the choices of a game other than the one on the table", () => {
+    it("labels the choices of a game other than the one on the table", async () => {
       harness.catalog.catalog.select("freecell");
       docService.openHelp("klondike");
       fixture.detectChanges();
 
-      clickElement(fixture, '[data-tab="variants"]');
-      fixture.detectChanges();
+      await chooseTab("Options");
 
       expect(queryText(fixture, ".choice-badge")).toBe("Draw 1");
     });
@@ -251,72 +267,88 @@ describe("GameHelpModalComponent", () => {
       harness.catalog.catalog.select("freecell");
       openHelp();
 
-      expect(query(fixture, '[data-tab="variants"]')).toBeNull();
+      expect(
+        within(rootElement(fixture)).queryByRole("tab", { name: "Options" }),
+      ).toBeNull();
     });
 
-    it("moves to the next tab on ArrowRight", () => {
+    it("moves to the next tab on ArrowRight", async () => {
       openHelp();
+      await chooseTab("Overview");
 
-      tab("overview").dispatchEvent(
-        new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
-      );
+      await user.keyboard("{ArrowRight}");
       fixture.detectChanges();
 
-      expect(selectedTab()).toBe("rules");
+      expect(selectedTab()).toBe("Rules");
     });
 
-    it("wraps to the last tab on ArrowLeft from the first", () => {
+    it("wraps to the last tab on ArrowLeft from the first", async () => {
       openHelp();
+      await chooseTab("Overview");
 
-      tab("overview").dispatchEvent(
-        new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }),
-      );
+      await user.keyboard("{ArrowLeft}");
       fixture.detectChanges();
 
-      expect(selectedTab()).toBe("variants");
+      expect(selectedTab()).toBe("Options");
     });
 
-    it("moves focus to the tab it selects", () => {
+    it("moves to the last tab on End", async () => {
       openHelp();
+      await chooseTab("Overview");
 
-      tab("overview").dispatchEvent(
-        new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
-      );
+      await user.keyboard("{End}");
       fixture.detectChanges();
 
-      expect(document.activeElement).toBe(tab("rules"));
+      expect(selectedTab()).toBe("Options");
     });
 
-    it("keeps the tablist to one tab stop, as a tablist should", () => {
+    it("moves focus to the tab it selects", async () => {
       openHelp();
+      await chooseTab("Overview");
 
-      clickElement(fixture, '[data-tab="rules"]');
+      await user.keyboard("{ArrowRight}");
       fixture.detectChanges();
 
-      expect(tab("overview").getAttribute("tabindex")).toBe("-1");
-      expect(tab("rules").getAttribute("tabindex")).toBe("0");
+      expect(document.activeElement).toBe(tab("Rules"));
     });
 
-    it("returns to the overview tab when reopened", () => {
+    it("shows only the chosen tab's panel", async () => {
       openHelp();
-      clickElement(fixture, '[data-tab="rules"]');
+
+      await chooseTab("Rules");
+
+      expect(shownPanels()).toEqual(["Rules"]);
+    });
+
+    it("keeps the tablist to one tab stop, as a tablist should", async () => {
+      openHelp();
+
+      await chooseTab("Rules");
+
+      expect(tab("Overview").getAttribute("tabindex")).toBe("-1");
+      expect(tab("Rules").getAttribute("tabindex")).toBe("0");
+    });
+
+    it("returns to the overview tab when reopened", async () => {
+      openHelp();
+      await chooseTab("Rules");
       docService.closeHelp();
       fixture.detectChanges();
 
       openHelp();
 
-      expect(selectedTab()).toBe("overview");
+      expect(selectedTab()).toBe("Overview");
     });
 
-    it("falls back to the overview when the new game lacks the tab that was open", () => {
+    it("falls back to the overview when the new game lacks the tab that was open", async () => {
       openHelp();
-      clickElement(fixture, '[data-tab="variants"]');
+      await chooseTab("Options");
       docService.closeHelp();
       harness.catalog.catalog.select("freecell");
 
       openHelp();
 
-      expect(selectedTab()).toBe("overview");
+      expect(selectedTab()).toBe("Overview");
     });
   });
 
@@ -355,6 +387,21 @@ describe("GameHelpModalComponent", () => {
       resolveImage("load");
 
       expect(isImageLoaded()).toBe(true);
+    });
+
+    // Its panel stays rendered while hidden, so the <img> and what it has
+    // loaded outlast a look at another tab.
+    it("keeps the screenshot while another tab is shown", async () => {
+      openHelp();
+
+      await chooseTab("Rules");
+
+      expect(
+        within(rootElement(fixture)).getByRole("img", {
+          name: "A test board.",
+          hidden: true,
+        }),
+      ).toBeTruthy();
     });
 
     it("says so when the image cannot be loaded", () => {

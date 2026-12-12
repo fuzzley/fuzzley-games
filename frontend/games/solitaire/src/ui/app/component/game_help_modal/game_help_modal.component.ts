@@ -1,9 +1,5 @@
 import {
   Component,
-  ElementRef,
-  Injector,
-  afterNextRender,
-  ChangeDetectorRef,
   computed,
   effect,
   inject,
@@ -11,14 +7,31 @@ import {
   signal,
   untracked,
 } from "@angular/core";
+import { Tab, TabList, TabPanel, Tabs } from "@angular/aria/tabs";
+import { isOneOf } from "@fz/core/records";
 import { DialogComponent } from "@fz/ui/dialog";
 import { IconComponent } from "@fz/ui/icon";
 import { GameDocumentationService } from "../../service/game_documentation.service";
 import { GameCatalogService } from "../../service/game_catalog.service";
-import { itemAt } from "@fz/core/records";
+
+/** The tabs of the documentation modal, in the order they stand. */
+const DOC_TABS = ["overview", "rules", "variants"] as const;
 
 /** Names a tab of the documentation modal. */
-export type DocTab = "overview" | "rules" | "variants";
+export type DocTab = (typeof DOC_TABS)[number];
+
+/** The word on each tab. */
+const TAB_LABELS: Readonly<Record<DocTab, string>> = {
+  overview: "Overview",
+  rules: "Rules",
+  variants: "Options",
+};
+
+/** Describes a tab the modal offers. */
+interface ShownTab {
+  readonly id: DocTab;
+  readonly label: string;
+}
 
 /** Names how far the overview tab's screenshot has got. */
 type ImageStatus = "loading" | "loaded" | "failed";
@@ -35,16 +48,13 @@ interface VariantCard {
 /** Shows the rules of the game on the table in a tabbed dialog. */
 @Component({
   selector: "app-game-help-modal",
-  imports: [DialogComponent, IconComponent],
+  imports: [DialogComponent, IconComponent, Tab, TabList, TabPanel, Tabs],
   templateUrl: "./game_help_modal.component.html",
   styleUrl: "./game_help_modal.component.scss",
 })
 export class GameHelpModalComponent {
   protected readonly docService = inject(GameDocumentationService);
   private readonly catalog = inject(GameCatalogService);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly injector = inject(Injector);
-  private readonly changeDetector = inject(ChangeDetectorRef);
 
   /** The tab the player last chose. */
   private readonly selectedTab = signal<DocTab>("overview");
@@ -75,20 +85,24 @@ export class GameHelpModalComponent {
     return notes && notes.length > 0 ? notes : undefined;
   });
 
+  /** Whether the game's documentation explains any of its options. */
+  protected readonly hasVariants = computed(
+    () => (this.doc()?.settingsAndVariants.length ?? 0) > 0,
+  );
+
   /** The tabs this game's documentation actually has content for. */
-  protected readonly availableTabs = computed<readonly DocTab[]>(() => {
-    const doc = this.doc();
-    const tabs: DocTab[] = ["overview", "rules"];
-    if (doc && doc.settingsAndVariants.length > 0) {
-      tabs.push("variants");
-    }
-    return tabs;
-  });
+  protected readonly availableTabs = computed<readonly ShownTab[]>(() =>
+    DOC_TABS.filter((tab) => tab !== "variants" || this.hasVariants()).map(
+      (tab) => ({ id: tab, label: TAB_LABELS[tab] }),
+    ),
+  );
 
   /** Active tab, clamped to one this game actually offers. */
   protected readonly activeTab = computed<DocTab>(() => {
     const tab = this.selectedTab();
-    return this.availableTabs().includes(tab) ? tab : "overview";
+    return this.availableTabs().some((shown) => shown.id === tab)
+      ? tab
+      : "overview";
   });
 
   /** The variants tab's content, joined to the catalog. */
@@ -149,9 +163,9 @@ export class GameHelpModalComponent {
     });
   }
 
-  /** Switches the active tab view in the documentation modal. */
-  protected selectTab(tab: DocTab): void {
-    this.selectedTab.set(tab);
+  /** Shows the tab Angular Aria's tab list chose. */
+  protected selectTab(tab: string | undefined): void {
+    if (isOneOf(tab, DOC_TABS)) this.selectedTab.set(tab);
   }
 
   /** Marks the hero screenshot image as successfully loaded. */
@@ -162,34 +176,5 @@ export class GameHelpModalComponent {
   /** Marks the hero screenshot image as failed to load. */
   protected onImageError(): void {
     this.heroImageStatus.set("failed");
-  }
-
-  /** Moves between tabs with the left and right arrow keys. */
-  protected onTabKeydown(event: KeyboardEvent, currentTab: DocTab): void {
-    const tabs = this.availableTabs();
-    const currentIndex = tabs.indexOf(currentTab);
-    if (currentIndex === -1) return;
-
-    const step =
-      event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
-    if (step === 0) return;
-
-    event.preventDefault();
-    const nextTab = itemAt(
-      tabs,
-      (currentIndex + step + tabs.length) % tabs.length,
-    );
-    this.selectTab(nextTab);
-
-    // Focus the new tab once it has re-rendered with a tabindex of 0.
-    this.changeDetector.markForCheck();
-    afterNextRender(
-      () => {
-        this.host.nativeElement
-          .querySelector<HTMLElement>(`[data-tab="${nextTab}"]`)
-          ?.focus();
-      },
-      { injector: this.injector },
-    );
   }
 }
