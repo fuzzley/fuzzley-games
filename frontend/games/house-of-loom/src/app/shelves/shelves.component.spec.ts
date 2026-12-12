@@ -18,6 +18,7 @@ import { HouseArtService } from "../pictures/house_art.service";
 import { TilePicturesService } from "../pictures/tile_pictures.service";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../play/settings.service";
+import { VIEW_KIT, type ViewKit } from "../play/view_kit";
 import { ViewKitService } from "../play/view_kit.service";
 import { NOTHING_HERE } from "../room/room_words";
 import { LOAD_VIEW_KIT } from "../tokens";
@@ -925,6 +926,41 @@ describe("ShelvesComponent", () => {
         expect(TestBed.inject(TileDragService).lifted()).toBeNull();
       },
     );
+
+    it("lifts a tile's picture under the next finger once it is made, though a finger pressed the tile before it was", async () => {
+      let arrive: (kit: ViewKit) => void = () => undefined;
+      const held = new Promise<ViewKit>((resolve) => {
+        arrive = resolve;
+      });
+      TestBed.configureTestingModule({
+        providers: [{ provide: LOAD_VIEW_KIT, useValue: () => held }],
+      });
+      const { settle } = await renderShelves({}, undefined, () => () => true);
+      fireEvent.pointerDown(tile("Crown"), {
+        pointerId: 1,
+        pointerType: "touch",
+        button: 0,
+      });
+      arrive(VIEW_KIT);
+      await picturesShown(settle);
+      const picture = within(tile("Crown")).getByRole("presentation");
+
+      fireEvent.pointerDown(picture, {
+        pointerId: 2,
+        pointerType: "touch",
+        button: 0,
+      });
+      fireEvent.pointerMove(window, {
+        pointerId: 2,
+        pointerType: "touch",
+        clientX: LIFT_CSS_PX + 1,
+        clientY: 0,
+      });
+
+      expect(TestBed.inject(TileDragService).lifted()?.picture).toBe(
+        picture.getAttribute("src"),
+      );
+    });
 
     it("lifts nothing from a room's tile, a room's things standing in their spots", async () => {
       const { settle } = await renderShelves(

@@ -14,6 +14,7 @@ import {
   viewChild,
   viewChildren,
 } from "@angular/core";
+import { itemAt } from "@fz/core/records";
 import { cssHex } from "@fz/phaser/color";
 import { IconComponent, type IconName } from "@fz/ui/icon";
 import { DYE_IDS, DYE_NAMES, type DyeId } from "../../rules/catalog/dyes";
@@ -402,7 +403,11 @@ export class ShelvesComponent {
     }),
   );
 
-  /** The place of the open tab among the tabs: the one holding the open part. */
+  /**
+   * The place of the open tab among the tabs: the one holding the open part,
+   * as one always does, the dressing room's tabs holding every part and a
+   * room's every spot.
+   */
   private readonly openIndex = computed(() =>
     this.tabs().findIndex((tab) =>
       tab.parts.some((part) => part.id === this.part()),
@@ -410,13 +415,18 @@ export class ShelvesComponent {
   );
 
   /** The open tab, as the shelves show it. */
-  protected readonly openTab = computed(
-    () => this.shownTabs()[this.openIndex()],
+  protected readonly openTab = computed(() =>
+    itemAt(this.shownTabs(), this.openIndex()),
+  );
+
+  /** The open tab's parts, as its tab defines them. */
+  private readonly openParts = computed(
+    () => itemAt(this.tabs(), this.openIndex()).parts,
   );
 
   /** The open tab's parts, each a tab of its own, where it has several; none where it has 1. */
   protected readonly partTabs = computed<readonly ShownPart[]>(() => {
-    const parts = this.tabs()[this.openIndex()]?.parts ?? [];
+    const parts = this.openParts();
     return parts.length > 1
       ? parts.map((part, index) => {
           const locked = part.kept !== undefined;
@@ -443,17 +453,18 @@ export class ShelvesComponent {
   });
 
   /** The open part, as its tab defines it. */
-  private readonly openPart = computed(() =>
-    this.tabs()
-      .flatMap((tab) => tab.parts)
-      .find((part) => part.id === this.part()),
-  );
+  private readonly openPart = computed(() => {
+    const parts = this.openParts();
+    return itemAt(
+      parts,
+      parts.findIndex((part) => part.id === this.part()),
+    );
+  });
 
   /** The open part's name, which names its grid of tiles, read as locked where the game keeps the part, as its tab is. */
   protected readonly partName = computed(() => {
-    const part = this.openPart();
-    if (part === undefined) return undefined;
-    return phrase(part.name, part.kept !== undefined && "locked");
+    const { name, kept } = this.openPart();
+    return phrase(name, kept !== undefined && "locked");
   });
 
   /** The place on the shelf of the first tile shown, which a page turned moves and another part opened puts back. */
@@ -473,7 +484,7 @@ export class ShelvesComponent {
   protected readonly shownRows = computed<readonly (readonly ShownTile[])[]>(
     () => {
       const refusal = this.refusal();
-      const kept = this.openPart()?.kept !== undefined;
+      const kept = this.openPart().kept !== undefined;
       const answerOf = (key: string): Refused | null =>
         refusal?.key === key ? refusal : null;
       return this.shownPage().rows.map((row) =>
@@ -561,14 +572,14 @@ export class ShelvesComponent {
 
   /** Asks for the first part of the tab Angular Aria's tab list chose, where it isn't open. */
   protected chooseTab(key: string | undefined): void {
-    const open = this.openTab()?.key;
+    const open = this.openTab().key;
     if (key === open) return;
     const chosen = this.shownTabs().find((tab) => tab.key === key);
     if (chosen !== undefined) this.open(chosen.key);
     // Angular Aria mutates selectedTab before emitting, and Angular's
     // one-way binding won't re-push an unchanged value if the game refuses
     // the switch, so snap back to whichever tab is actually open.
-    this.tabList().selectedTab.set(this.openTab()?.key);
+    this.tabList().selectedTab.set(this.openTab().key);
   }
 
   /** Asks for the part of the open tab Angular Aria's tab list chose, where it isn't open. */
@@ -616,7 +627,7 @@ export class ShelvesComponent {
   /** Plays a tile's tap from its middle on the page, shaking a refused tile with its words. */
   protected tapTile(tile: ShownTile, button: HTMLButtonElement): void {
     if (tile.refused) {
-      const kept = this.openPart()?.kept;
+      const { kept } = this.openPart();
       this.refusal.set({
         key: tile.key,
         shake: this.refusal()?.shake === "a" ? "b" : "a",

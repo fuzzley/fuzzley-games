@@ -9,7 +9,7 @@
     #tabList
     ngTabList
     class="tabs"
-    [selectedTab]="openTab()?.key"
+    [selectedTab]="openTab().key"
     (selectedTabChange)="chooseTab($event)"
   >
     @for (tab of shownTabs(); track tab.key) {
@@ -36,14 +36,14 @@
   several, written here rather than as Angular Aria's, whose panel takes a
   stop of its own in the tab order.
 -->
-<div class="panel" role="tabpanel" [attr.aria-labelledby]="openTab()?.id">
+<div class="panel" role="tabpanel" [attr.aria-labelledby]="openTab().id">
   @if (showsParts()) {
     <div ngTabs>
       <div
         #partList
         ngTabList
         class="parts"
-        [attr.aria-labelledby]="openTab()?.id"
+        [attr.aria-labelledby]="openTab().id"
         [selectedTab]="part()"
         (selectedTabChange)="choosePart($event)"
       >
