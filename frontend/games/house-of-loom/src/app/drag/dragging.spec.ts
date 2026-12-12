@@ -23,7 +23,7 @@ import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { WELCOME_CLOSED } from "../../testing/welcomed";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { AppComponent } from "../app.component";
-import { provideHouseOfLoomBugReports } from "../bug_report/house_of_loom_bug_reports";
+import { provideHouseOfLoom } from "../app_providers";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../play/settings.service";
 import { ViewKitService } from "../play/view_kit.service";
@@ -60,13 +60,13 @@ function layOut(name: string, { x, y, width, height }: Box): void {
 }
 
 /**
- * Returns what the page is rendered with: the bug reports main.ts
- * provides, every chunk it loads on demand at hand, the stage on a fake
+ * Returns what the page is rendered with: what main.ts starts the game
+ * with, every chunk it loads on demand at hand, the stage on a fake
  * canvas, and Liana's welcome answered.
  */
 function pageProviders(): (Provider | EnvironmentProviders)[] {
   return [
-    provideHouseOfLoomBugReports(),
+    provideHouseOfLoom(),
     ...provideChunksAtHand(),
     provideFakePhaserCanvas(),
     // Liana's welcome waits as every page loads: answered before the page

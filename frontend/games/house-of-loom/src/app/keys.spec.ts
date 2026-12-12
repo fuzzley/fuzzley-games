@@ -23,21 +23,19 @@ import { MIDNIGHT_ROLES } from "../testing/stage_roles";
 import { WELCOME_CLOSED } from "../testing/welcomed";
 import { STAGE_ROLES } from "../view/colors/palette";
 import { AppComponent } from "./app.component";
-import { provideHouseOfLoomBugReports } from "./bug_report/house_of_loom_bug_reports";
-import { provideHouseOfLoomHistory } from "./play/history";
+import { provideHouseOfLoom } from "./app_providers";
 import { GameService } from "./play/game.service";
 import { SettingsService } from "./play/settings.service";
 import { ViewKitService } from "./play/view_kit.service";
 
 /**
- * Returns what the page is rendered with: the bug reports and the history
- * main.ts provides, every chunk it loads on demand at hand, and Liana's
- * welcome answered.
+ * Returns what the page is rendered with: what main.ts starts the game
+ * with, every chunk it loads on demand at hand, and Liana's welcome
+ * answered.
  */
 function pageProviders(): (Provider | EnvironmentProviders)[] {
   return [
-    provideHouseOfLoomBugReports(),
-    provideHouseOfLoomHistory(),
+    provideHouseOfLoom(),
     ...provideChunksAtHand(),
     // Liana's welcome waits as every page loads: answered before the page
     // renders, it never loads.

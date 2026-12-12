@@ -41,7 +41,7 @@ import { STAGE_ROLES } from "../view/colors/palette";
 import { LOAD_LOOKS } from "./album/load_looks";
 import { LooksComponent } from "./album/looks.component";
 import { AppComponent } from "./app.component";
-import { provideHouseOfLoomBugReports } from "./bug_report/house_of_loom_bug_reports";
+import { provideHouseOfLoom } from "./app_providers";
 import { HelpComponent } from "./help/help.component";
 import { LOAD_HELP } from "./help/load_help";
 import { HouseCardComponent } from "./house/house_card.component";
@@ -50,7 +50,6 @@ import { LOAD_YOUR_PICTURE } from "./picture/load_your_picture";
 import { YourPictureComponent } from "./picture/your_picture.component";
 import { HouseArtService } from "./pictures/house_art.service";
 import { GameService } from "./play/game.service";
-import { SavedGameService } from "./play/saved_game.service";
 import { SettingsService } from "./play/settings.service";
 import { LOAD_SETTINGS } from "./settings/load_settings";
 import { SETTINGS_FAILED_WORDS } from "./settings/settings_opening";
@@ -72,7 +71,7 @@ const WELCOME_ANSWERED = provideEnvironmentInitializer(() => {
 });
 
 /**
- * Renders the game, with the bug reports main.ts provides, every chunk it
+ * Renders the game, with what main.ts starts it with, every chunk it
  * loads on demand at hand and any providers given, on a page painted in a
  * dark palette, whose colors the felt is sewn in, its shelves laid out as
  * the design's phone lays them, Liana's welcome waiting, as every page
@@ -83,11 +82,7 @@ async function renderAppAtWelcome(
 ): Promise<RenderedApp> {
   paintRoles(STAGE_ROLES, MIDNIGHT_ROLES);
   const { fixture } = await render(AppComponent, {
-    providers: [
-      provideHouseOfLoomBugReports(),
-      ...provideChunksAtHand(),
-      ...providers,
-    ],
+    providers: [provideHouseOfLoom(), ...provideChunksAtHand(), ...providers],
   });
   layShelvesOut();
   await fixture.whenStable();
@@ -689,7 +684,7 @@ describe("AppComponent", () => {
     }).toEqual({ compact: true, bar: "bottom" });
   });
 
-  it("shows the game kept once started with SavedGameService, as main.ts starts it", async () => {
+  it("takes up the game kept as the page loads, as main.ts starts it", async () => {
     const storage = new MemoryStorage();
     const hatted = lookOf({ hat: "beanie" });
     storage.setItem(
@@ -699,8 +694,9 @@ describe("AppComponent", () => {
 
     await renderAppAtWelcome(
       provideMemoryStorage(storage),
+      // A game taken up waits at Liana's welcome, so it is answered after
+      // main.ts's providers take the game up.
       provideAppInitializer(() => {
-        inject(SavedGameService);
         inject(GameService).play(WELCOME_CLOSED);
       }),
     );
@@ -708,6 +704,23 @@ describe("AppComponent", () => {
     expect(
       within(screen.getByRole("grid")).getByRole("button", { name: "Beanie" }),
     ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("gives the browser's toolbar the page's color, as main.ts starts the game", async () => {
+    document.head.insertAdjacentHTML(
+      "beforeend",
+      '<meta name="theme-color" content="#ffffff">',
+    );
+    onTestFinished(() => {
+      document.head.querySelector('meta[name="theme-color"]')?.remove();
+    });
+
+    await renderApp();
+
+    expect(document.querySelector('meta[name="theme-color"]')).toHaveAttribute(
+      "content",
+      MIDNIGHT_ROLES.page,
+    );
   });
 
   it("greets the player with Liana's welcome as the page loads", async () => {
