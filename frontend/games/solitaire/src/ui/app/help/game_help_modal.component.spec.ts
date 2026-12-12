@@ -37,8 +37,8 @@ describe("GameHelpModalComponent", () => {
   });
 
   /** Opens the modal and renders it. */
-  function openHelp(): void {
-    docService.openHelp();
+  async function openHelp(): Promise<void> {
+    await docService.openHelp();
     fixture.detectChanges();
   }
 
@@ -86,15 +86,15 @@ describe("GameHelpModalComponent", () => {
       expect(isDialogOpen(fixture)).toBe(false);
     });
 
-    it("opens on the documentation for the game on the table", () => {
-      openHelp();
+    it("opens on the documentation for the game on the table", async () => {
+      await openHelp();
 
       expect(isDialogOpen(fixture)).toBe(true);
       expect(queryText(fixture, ".game-title")).toBe("Test Klondike");
     });
 
-    it("names the dialog for the game", () => {
-      openHelp();
+    it("names the dialog for the game", async () => {
+      await openHelp();
 
       expect(
         within(rootElement(fixture)).getByRole("dialog", {
@@ -103,8 +103,8 @@ describe("GameHelpModalComponent", () => {
       ).toBeTruthy();
     });
 
-    it("closes when the close button is clicked", () => {
-      openHelp();
+    it("closes when the close button is clicked", async () => {
+      await openHelp();
 
       clickElement(fixture, "button[aria-label='Close How to play']");
       fixture.detectChanges();
@@ -113,8 +113,8 @@ describe("GameHelpModalComponent", () => {
       expect(isDialogOpen(fixture)).toBe(false);
     });
 
-    it("closes on Escape", () => {
-      openHelp();
+    it("closes on Escape", async () => {
+      await openHelp();
 
       pressEscape();
       fixture.detectChanges();
@@ -122,8 +122,8 @@ describe("GameHelpModalComponent", () => {
       expect(docService.isOpen()).toBe(false);
     });
 
-    it("closes when the backdrop outside the panel is clicked", () => {
-      openHelp();
+    it("closes when the backdrop outside the panel is clicked", async () => {
+      await openHelp();
 
       clickBackdrop(fixture);
       fixture.detectChanges();
@@ -131,8 +131,8 @@ describe("GameHelpModalComponent", () => {
       expect(docService.isOpen()).toBe(false);
     });
 
-    it("stays open when the panel itself is clicked", () => {
-      openHelp();
+    it("stays open when the panel itself is clicked", async () => {
+      await openHelp();
 
       queryRequired(fixture, ".modal-dialog").click();
       fixture.detectChanges();
@@ -147,37 +147,37 @@ describe("GameHelpModalComponent", () => {
       expect(docService.isOpen()).toBe(false);
     });
 
-    it("says so for a game with no documentation written yet", () => {
+    it("says so for a game with no documentation written yet", async () => {
       harness.catalog.catalog.select("scorpion");
-      openHelp();
+      await openHelp();
 
       expect(queryText(fixture, ".callout-title")).toContain("No rules yet");
     });
   });
 
   describe("focus", () => {
-    it("moves focus into the dialog when it opens", () => {
-      openHelp();
+    it("moves focus into the dialog when it opens", async () => {
+      await openHelp();
 
       expect(
         queryRequired(fixture, "dialog").contains(document.activeElement),
       ).toBe(true);
     });
 
-    it("lands on the close button rather than the outbound Wikipedia link", () => {
-      openHelp();
+    it("lands on the close button rather than the outbound Wikipedia link", async () => {
+      await openHelp();
 
       expect(document.activeElement).toBe(
         queryRequired(fixture, "button[aria-label='Close How to play']"),
       );
     });
 
-    it("restores focus to whatever opened it", () => {
+    it("restores focus to whatever opened it", async () => {
       const trigger = document.createElement("button");
       document.body.appendChild(trigger);
       trigger.focus();
 
-      openHelp();
+      await openHelp();
       docService.closeHelp();
       fixture.detectChanges();
 
@@ -187,8 +187,8 @@ describe("GameHelpModalComponent", () => {
   });
 
   describe("tabs", () => {
-    it("opens on the overview tab, with the goal", () => {
-      openHelp();
+    it("opens on the overview tab, with the goal", async () => {
+      await openHelp();
 
       expect(selectedTab()).toBe("Overview");
       expect(queryText(fixture, ".goal")).toBe(
@@ -196,21 +196,21 @@ describe("GameHelpModalComponent", () => {
       );
     });
 
-    it("gives the fact line above the goal", () => {
-      openHelp();
+    it("gives the fact line above the goal", async () => {
+      await openHelp();
 
       expect(queryText(fixture, ".facts")).toBe("1 test deck.");
     });
 
-    it("leaves out a fact line that isn't written yet", () => {
+    it("leaves out a fact line that isn't written yet", async () => {
       harness.catalog.catalog.select("freecell");
-      openHelp();
+      await openHelp();
 
       expect(query(fixture, ".facts")).toBeNull();
     });
 
     it("shows the detailed rules when the rules tab is clicked", async () => {
-      openHelp();
+      await openHelp();
 
       await chooseTab("Rules");
 
@@ -221,7 +221,7 @@ describe("GameHelpModalComponent", () => {
     });
 
     it("gives what is good to know where the game has any", async () => {
-      openHelp();
+      await openHelp();
 
       await chooseTab("Rules");
 
@@ -230,7 +230,7 @@ describe("GameHelpModalComponent", () => {
 
     it("leaves out what is good to know where the game has none", async () => {
       harness.catalog.catalog.select("freecell");
-      openHelp();
+      await openHelp();
 
       await chooseTab("Rules");
 
@@ -238,7 +238,7 @@ describe("GameHelpModalComponent", () => {
     });
 
     it("explains each choice on the variants tab", async () => {
-      openHelp();
+      await openHelp();
 
       await chooseTab("Options");
 
@@ -250,10 +250,10 @@ describe("GameHelpModalComponent", () => {
       );
     });
 
-    it("opens on the rules of a game other than the one on the table", () => {
+    it("opens on the rules of a game other than the one on the table", async () => {
       harness.catalog.catalog.select("freecell");
 
-      docService.openHelp("klondike");
+      await docService.openHelp("klondike");
       fixture.detectChanges();
 
       expect(queryText(fixture, ".game-title")).toBe("Test Klondike");
@@ -261,7 +261,7 @@ describe("GameHelpModalComponent", () => {
 
     it("labels the choices of a game other than the one on the table", async () => {
       harness.catalog.catalog.select("freecell");
-      docService.openHelp("klondike");
+      await docService.openHelp("klondike");
       fixture.detectChanges();
 
       await chooseTab("Options");
@@ -269,9 +269,9 @@ describe("GameHelpModalComponent", () => {
       expect(queryText(fixture, ".choice-badge")).toBe("Draw 1");
     });
 
-    it("offers no variants tab for a game with no options", () => {
+    it("offers no variants tab for a game with no options", async () => {
       harness.catalog.catalog.select("freecell");
-      openHelp();
+      await openHelp();
 
       expect(
         within(rootElement(fixture)).queryByRole("tab", { name: "Options" }),
@@ -279,7 +279,7 @@ describe("GameHelpModalComponent", () => {
     });
 
     it("moves to the next tab on ArrowRight", async () => {
-      openHelp();
+      await openHelp();
       await chooseTab("Overview");
 
       await user.keyboard("{ArrowRight}");
@@ -289,7 +289,7 @@ describe("GameHelpModalComponent", () => {
     });
 
     it("wraps to the last tab on ArrowLeft from the first", async () => {
-      openHelp();
+      await openHelp();
       await chooseTab("Overview");
 
       await user.keyboard("{ArrowLeft}");
@@ -299,7 +299,7 @@ describe("GameHelpModalComponent", () => {
     });
 
     it("moves to the last tab on End", async () => {
-      openHelp();
+      await openHelp();
       await chooseTab("Overview");
 
       await user.keyboard("{End}");
@@ -309,7 +309,7 @@ describe("GameHelpModalComponent", () => {
     });
 
     it("moves focus to the tab it selects", async () => {
-      openHelp();
+      await openHelp();
       await chooseTab("Overview");
 
       await user.keyboard("{ArrowRight}");
@@ -319,7 +319,7 @@ describe("GameHelpModalComponent", () => {
     });
 
     it("shows only the chosen tab's panel", async () => {
-      openHelp();
+      await openHelp();
 
       await chooseTab("Rules");
 
@@ -327,7 +327,7 @@ describe("GameHelpModalComponent", () => {
     });
 
     it("keeps the tablist to one tab stop, as a tablist should", async () => {
-      openHelp();
+      await openHelp();
 
       await chooseTab("Rules");
 
@@ -336,23 +336,23 @@ describe("GameHelpModalComponent", () => {
     });
 
     it("returns to the overview tab when reopened", async () => {
-      openHelp();
+      await openHelp();
       await chooseTab("Rules");
       docService.closeHelp();
       fixture.detectChanges();
 
-      openHelp();
+      await openHelp();
 
       expect(selectedTab()).toBe("Overview");
     });
 
     it("falls back to the overview when the new game lacks the tab that was open", async () => {
-      openHelp();
+      await openHelp();
       await chooseTab("Options");
       docService.closeHelp();
       harness.catalog.catalog.select("freecell");
 
-      openHelp();
+      await openHelp();
 
       expect(selectedTab()).toBe("Overview");
     });
@@ -379,16 +379,16 @@ describe("GameHelpModalComponent", () => {
       ).classList.contains("is-loaded");
     }
 
-    it("shows neither loaded nor failed before the image resolves", () => {
-      openHelp();
+    it("shows neither loaded nor failed before the image resolves", async () => {
+      await openHelp();
 
       const container = queryRequired(fixture, ".img-skeleton-container");
       expect(container.classList.contains("is-loaded")).toBe(false);
       expect(container.classList.contains("is-failed")).toBe(false);
     });
 
-    it("marks itself loaded once the image arrives", () => {
-      openHelp();
+    it("marks itself loaded once the image arrives", async () => {
+      await openHelp();
 
       resolveImage("load");
 
@@ -398,7 +398,7 @@ describe("GameHelpModalComponent", () => {
     // Its panel stays rendered while hidden, so the <img> and what it has
     // loaded outlast a look at another tab.
     it("keeps the screenshot while another tab is shown", async () => {
-      openHelp();
+      await openHelp();
 
       await chooseTab("Rules");
 
@@ -410,8 +410,8 @@ describe("GameHelpModalComponent", () => {
       ).toBeTruthy();
     });
 
-    it("says so when the image cannot be loaded", () => {
-      openHelp();
+    it("says so when the image cannot be loaded", async () => {
+      await openHelp();
 
       resolveImage("error");
 
@@ -422,71 +422,71 @@ describe("GameHelpModalComponent", () => {
 
     // The dialog keeps its <img> while closed, and an image that has loaded
     // does not fire `load` again when it is shown.
-    it("stays loaded when the dialog is reopened", () => {
-      openHelp();
+    it("stays loaded when the dialog is reopened", async () => {
+      await openHelp();
       resolveImage("load");
       closeHelp();
 
-      openHelp();
+      await openHelp();
 
       expect(isImageLoaded()).toBe(true);
     });
 
-    it("shows a new game's screenshot that loaded while the dialog was closed", () => {
-      openHelp();
+    it("shows a new game's screenshot that loaded while the dialog was closed", async () => {
+      await openHelp();
       resolveImage("load");
       closeHelp();
       harness.catalog.catalog.select("freecell");
       fixture.detectChanges();
       resolveImage("load");
 
-      openHelp();
+      await openHelp();
 
       expect(isImageLoaded()).toBe(true);
     });
 
-    it("waits for a new game's screenshot instead of showing the last one's", () => {
-      openHelp();
+    it("waits for a new game's screenshot instead of showing the last one's", async () => {
+      await openHelp();
       resolveImage("load");
       closeHelp();
       harness.catalog.catalog.select("freecell");
 
-      openHelp();
+      await openHelp();
 
       expect(isImageLoaded()).toBe(false);
     });
 
-    it("tries a screenshot that failed again when the dialog is reopened", () => {
-      openHelp();
+    it("tries a screenshot that failed again when the dialog is reopened", async () => {
+      await openHelp();
       resolveImage("error");
       closeHelp();
 
-      openHelp();
+      await openHelp();
 
       expect(query(fixture, ".screenshot-img")).not.toBeNull();
     });
   });
 
   describe("the Wikipedia link", () => {
-    it("is offered when the documentation names an article", () => {
-      openHelp();
+    it("is offered when the documentation names an article", async () => {
+      await openHelp();
 
       expect(query(fixture, ".wiki-badge")?.getAttribute("href")).toContain(
         "wikipedia.org",
       );
     });
 
-    it("opens safely, without handing the new tab an opener", () => {
-      openHelp();
+    it("opens safely, without handing the new tab an opener", async () => {
+      await openHelp();
 
       expect(query(fixture, ".wiki-badge")?.getAttribute("rel")).toContain(
         "noopener",
       );
     });
 
-    it("is absent when the documentation names none", () => {
+    it("is absent when the documentation names none", async () => {
       harness.catalog.catalog.select("freecell");
-      openHelp();
+      await openHelp();
 
       expect(query(fixture, ".wiki-badge")).toBeNull();
     });

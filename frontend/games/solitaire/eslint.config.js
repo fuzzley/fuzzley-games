@@ -33,6 +33,17 @@ const UI_PHASER_FENCE = [
 ];
 
 /**
+ * The rules pages load the first time a page that quotes them opens, through
+ * LOAD_GAME_DOCUMENTATION's import(), so none is in the first download.
+ */
+const DOCS_FENCE = {
+  group: ["**/game_documentation_data", "**/*_docs"],
+  allowTypeImports: true,
+  message:
+    "Load the rules pages through LOAD_GAME_DOCUMENTATION, which imports them lazily, so they stay out of the shell's first download.",
+};
+
+/**
  * The specs and their helpers, which ship in no chunk, so the shell's fences
  * leave them free to deal a real game or build its board.
  */
@@ -294,6 +305,7 @@ export default defineConfig(
                 "Only src/ui/app/catalog names a game. Reach it through the catalog there instead.",
             },
             ...UI_PHASER_FENCE,
+            DOCS_FENCE,
           ],
         },
       ],
@@ -303,7 +315,23 @@ export default defineConfig(
     // Only board_catalog.ts joins a dealt game to the Phaser board; the other
     // catalog modules stay free of Phaser so the shell's first download is too.
     files: ["src/ui/app/catalog/**/*.ts"],
-    ignores: ["src/ui/app/catalog/board_catalog.ts", ...SPECS],
+    ignores: [
+      "src/ui/app/catalog/board_catalog.ts",
+      "src/ui/app/catalog/game_documentation_data.ts",
+      ...SPECS,
+    ],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          patterns: [...UI_PHASER_FENCE, DOCS_FENCE],
+        },
+      ],
+    },
+  },
+  {
+    // The one module that gathers the rules pages, which loads lazily itself.
+    files: ["src/ui/app/catalog/game_documentation_data.ts"],
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",

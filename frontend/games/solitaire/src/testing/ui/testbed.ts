@@ -6,7 +6,7 @@ import { provideSolitaireReports } from "@/ui/app/bug_report/solitaire_report_so
 import { provideSolitaireHistory } from "@/ui/app/history/solitaire_history";
 import { GameCatalogService } from "@/ui/app/catalog/game_catalog.service";
 import { PresentationSettingsService } from "@/ui/app/settings/presentation_settings.service";
-import { GAME_DOCUMENTATION } from "@/ui/app/catalog/game_documentation_data";
+import { LOAD_GAME_DOCUMENTATION } from "@/ui/app/catalog/load_game_documentation";
 import { GAME_PROFILES } from "@/ui/app/catalog/game_profile_data";
 import { TEST_DOCUMENTATION } from "./documentation_mock";
 import { TEST_PROFILES } from "./profile_mock";
@@ -60,7 +60,10 @@ export async function configureUiTestBed(
         useValue: asPresentation(presentation),
       },
       // Test prose, so a spec never fails because a rules page was reworded.
-      { provide: GAME_DOCUMENTATION, useValue: TEST_DOCUMENTATION },
+      {
+        provide: LOAD_GAME_DOCUMENTATION,
+        useValue: () => Promise.resolve(TEST_DOCUMENTATION),
+      },
       { provide: GAME_PROFILES, useValue: TEST_PROFILES },
       // A canvas that loads no Phaser.
       provideFakePhaserCanvas(),

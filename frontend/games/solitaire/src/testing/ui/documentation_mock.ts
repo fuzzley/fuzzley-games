@@ -2,7 +2,7 @@ import type {
   GameDocumentation,
   GameOptionDoc,
 } from "@/ui/app/catalog/game_documentation.model";
-import type { GameDocumentationRegistry } from "@/ui/app/catalog/game_documentation_data";
+import type { GameDocumentationRegistry } from "@/ui/app/catalog/load_game_documentation";
 
 /**
  * Documentation for the two games the mock catalog offers, in place of the real

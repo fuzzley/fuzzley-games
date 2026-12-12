@@ -135,7 +135,7 @@ export class HeaderBarComponent {
 
   /** Opens the rules for the game on the table. */
   protected openHelp(): void {
-    this.docService.openHelp();
+    void this.docService.openHelp();
   }
 
   /**

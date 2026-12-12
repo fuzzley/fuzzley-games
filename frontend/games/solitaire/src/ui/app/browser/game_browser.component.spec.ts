@@ -85,8 +85,8 @@ describe("GameBrowserComponent", () => {
   }
 
   /** Opens the browser and renders it. */
-  function open(): void {
-    browser.open();
+  async function open(): Promise<void> {
+    await browser.open();
     fixture.detectChanges();
   }
 
@@ -181,14 +181,14 @@ describe("GameBrowserComponent", () => {
       expect(isDialogOpen(fixture)).toBe(false);
     });
 
-    it("puts focus in the search field", () => {
-      open();
+    it("puts focus in the search field", async () => {
+      await open();
 
       expect(document.activeElement).toBe(searchField());
     });
 
-    it("lists every game, family by family", () => {
-      open();
+    it("lists every game, family by family", async () => {
+      await open();
 
       const headings = queryAll(fixture, ".section-heading").map((h) =>
         h.textContent.trim(),
@@ -197,43 +197,43 @@ describe("GameBrowserComponent", () => {
       expect(headings).toEqual(["Test builders", "Test cells"]);
     });
 
-    it("says the search covers every game", () => {
-      open();
+    it("says the search covers every game", async () => {
+      await open();
 
       expect(searchField().placeholder).toBe("Search 3 games");
     });
 
-    it("leaves the scrolling list out of the tab order", () => {
-      open();
+    it("leaves the scrolling list out of the tab order", async () => {
+      await open();
 
       expect(query(fixture, ".list-pane")?.getAttribute("tabindex")).toBe("-1");
     });
 
-    it("starts on the game on the table", () => {
-      open();
+    it("starts on the game on the table", async () => {
+      await open();
 
       expect(active()).toBe("Klondike, Easy to Medium, playing now");
     });
 
-    it("shows a range of difficulties with a dash", () => {
-      open();
+    it("shows a range of difficulties with a dash", async () => {
+      await open();
 
       expect(queryText(fixture, ".row .difficulty")).toBe("Easy–Medium");
     });
 
-    it("shows the game on the table in the preview", () => {
-      open();
+    it("shows the game on the table in the preview", async () => {
+      await open();
 
       expect(queryText(fixture, ".title")).toBe("Klondike");
     });
 
-    it("clears a search left from before", () => {
-      open();
+    it("clears a search left from before", async () => {
+      await open();
       type("free");
       browser.close();
       fixture.detectChanges();
 
-      open();
+      await open();
 
       expect(searchField().value).toBe("");
     });
@@ -242,7 +242,7 @@ describe("GameBrowserComponent", () => {
   describe("searching", () => {
     beforeEach(async () => {
       await build();
-      open();
+      await open();
     });
 
     afterEach(() => {
@@ -361,7 +361,7 @@ describe("GameBrowserComponent", () => {
   describe("its shortcut, pressed while open", () => {
     beforeEach(async () => {
       await build();
-      open();
+      await open();
     });
 
     it("takes focus back to the search field", async () => {
@@ -392,7 +392,7 @@ describe("GameBrowserComponent", () => {
   describe("filtering", () => {
     beforeEach(async () => {
       await build();
-      open();
+      await open();
     });
 
     it("keeps the games a chosen filter allows", async () => {
@@ -450,7 +450,7 @@ describe("GameBrowserComponent", () => {
       );
       await build();
       TestBed.tick();
-      open();
+      await open();
 
       const headings = queryAll(fixture, ".section-heading").map((h) =>
         h.textContent.trim(),
@@ -466,7 +466,7 @@ describe("GameBrowserComponent", () => {
       );
       await build();
       TestBed.tick();
-      open();
+      await open();
 
       await click(chip("Hard"));
 
@@ -480,7 +480,7 @@ describe("GameBrowserComponent", () => {
       );
       await build();
       TestBed.tick();
-      open();
+      await open();
 
       expect(queryText(fixture, ".row-rules")).toBe("· Draw 3");
     });
@@ -492,7 +492,7 @@ describe("GameBrowserComponent", () => {
       );
       await build();
       TestBed.tick();
-      open();
+      await open();
 
       expect(listed()[0]).toBe("Klondike, Draw 3, Medium, playing now");
     });
@@ -501,7 +501,7 @@ describe("GameBrowserComponent", () => {
   describe("playing", () => {
     it("plays the best match on Enter, and closes", async () => {
       await build();
-      open();
+      await open();
       type("free");
 
       press("Enter");
@@ -513,7 +513,7 @@ describe("GameBrowserComponent", () => {
 
     it("plays a game on a double click", async () => {
       await build();
-      open();
+      await open();
 
       row("FreeCell").dispatchEvent(new MouseEvent("dblclick"));
       await flushMicrotasks();
@@ -523,7 +523,7 @@ describe("GameBrowserComponent", () => {
 
     it("plays a named variant by the rules that make it", async () => {
       await build();
-      open();
+      await open();
       await click(row("Test Nearly Won"));
 
       await click(queryRequired(fixture, ".btn-play"));
@@ -533,7 +533,7 @@ describe("GameBrowserComponent", () => {
 
     it("offers to deal afresh once a rule is changed in the preview", async () => {
       await build();
-      open();
+      await open();
 
       await click(segment("Draw 1"));
 
@@ -542,7 +542,7 @@ describe("GameBrowserComponent", () => {
 
     it("plays a game by the rules changed in the preview", async () => {
       await build();
-      open();
+      await open();
       await click(segment("Draw 1"));
 
       await click(queryRequired(fixture, ".btn-play"));
@@ -552,14 +552,14 @@ describe("GameBrowserComponent", () => {
 
     it("offers to keep playing the game on the table", async () => {
       await build();
-      open();
+      await open();
 
       expect(queryText(fixture, ".btn-play")).toBe("Keep playing");
     });
 
     it("just closes when the game on the table is kept", async () => {
       await build(WIDE, { moves: 4 });
-      open();
+      await open();
 
       await click(queryRequired(fixture, ".btn-play"));
 
@@ -569,7 +569,7 @@ describe("GameBrowserComponent", () => {
 
     it("stays open when the player keeps the game under way", async () => {
       await build(WIDE, { moves: 4 });
-      open();
+      await open();
       await click(row("FreeCell"));
       await click(queryRequired(fixture, ".btn-play"));
 
@@ -582,7 +582,7 @@ describe("GameBrowserComponent", () => {
 
     it("opens the rules of the game in the preview", async () => {
       await build();
-      open();
+      await open();
       await click(row("FreeCell"));
 
       await click(queryRequired(fixture, ".actions .fz-button-secondary"));
@@ -596,7 +596,7 @@ describe("GameBrowserComponent", () => {
   describe("the preview", () => {
     beforeEach(async () => {
       await build();
-      open();
+      await open();
     });
 
     it("gives the goal from the game's rules page", () => {
@@ -627,7 +627,7 @@ describe("GameBrowserComponent", () => {
   describe("on a narrow screen", () => {
     beforeEach(async () => {
       await build(NARROW);
-      open();
+      await open();
     });
 
     it("leaves focus out of the search field, keeping the keyboard away", () => {

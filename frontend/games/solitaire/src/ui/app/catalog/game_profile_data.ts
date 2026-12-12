@@ -101,20 +101,37 @@ const FAMILIES: readonly GameFamilyProfile[] = [
   },
 ];
 
+/** Each family's profiles, under the id of the family they are for. */
+export const FAMILY_PROFILES = {
+  klondike: KLONDIKE_FAMILY_PROFILES,
+  freecell: FREECELL_FAMILY_PROFILES,
+  spider: SPIDER_FAMILY_PROFILES,
+  yukon: YUKON_FAMILY_PROFILES,
+  fortythieves: FORTY_THIEVES_FAMILY_PROFILES,
+  golf: GOLF_FAMILY_PROFILES,
+  fan: FAN_FAMILY_PROFILES,
+  pairing: PAIRING_FAMILY_PROFILES,
+  canfield: CANFIELD_FAMILY_PROFILES,
+  castle: CASTLE_FAMILY_PROFILES,
+  other: OTHER_FAMILY_PROFILES,
+} as const satisfies Readonly<
+  Record<string, Partial<Record<GameId, GameProfile>>>
+>;
+
 /** The profile of every game in the catalog, and the families they form. */
 export const GAME_PROFILE_REGISTRY: CompleteGameProfiles = {
   families: FAMILIES,
   games: {
-    ...KLONDIKE_FAMILY_PROFILES,
-    ...FREECELL_FAMILY_PROFILES,
-    ...SPIDER_FAMILY_PROFILES,
-    ...YUKON_FAMILY_PROFILES,
-    ...FORTY_THIEVES_FAMILY_PROFILES,
-    ...GOLF_FAMILY_PROFILES,
-    ...FAN_FAMILY_PROFILES,
-    ...PAIRING_FAMILY_PROFILES,
-    ...CANFIELD_FAMILY_PROFILES,
-    ...CASTLE_FAMILY_PROFILES,
-    ...OTHER_FAMILY_PROFILES,
+    ...FAMILY_PROFILES.klondike,
+    ...FAMILY_PROFILES.freecell,
+    ...FAMILY_PROFILES.spider,
+    ...FAMILY_PROFILES.yukon,
+    ...FAMILY_PROFILES.fortythieves,
+    ...FAMILY_PROFILES.golf,
+    ...FAMILY_PROFILES.fan,
+    ...FAMILY_PROFILES.pairing,
+    ...FAMILY_PROFILES.canfield,
+    ...FAMILY_PROFILES.castle,
+    ...FAMILY_PROFILES.other,
   },
 };

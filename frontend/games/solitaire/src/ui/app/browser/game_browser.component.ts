@@ -412,7 +412,7 @@ export class GameBrowserComponent {
 
   /** Opens the full rules of a row's game over the browser. */
   protected showRules(row: BrowserRow): void {
-    this.docs.openHelp(row.item.gameId);
+    void this.docs.openHelp(row.item.gameId);
   }
 
   /** Changes the filters, moving back to the best match. */

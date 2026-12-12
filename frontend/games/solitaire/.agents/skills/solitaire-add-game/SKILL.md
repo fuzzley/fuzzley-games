@@ -45,8 +45,8 @@ No new folder and no new board.
    `gameOption<MyVariant>({ …, defaultRule })`, as `YUKON_VARIANT` is. A
    variant option has the id `variant`, and the catalog spec then holds it
    to `control: "list"` and a one-line `description` on every choice.
-3. **Document the choice under `settingsAndVariants`** in
-   `src/ui/app/catalog/game_documentation_data.ts`.
+3. **Document the choice under `settingsAndVariants`** in the family's
+   `<family>_docs.ts`.
 4. **A variant known by a name of its own, as Whitehead and Russian Solitaire
    are, also joins its game's `variants`** in the family's
    `<family>_profiles.ts` beside it, so the game browser lists it as a game,
@@ -258,7 +258,7 @@ the right. Most games have them.
 
 ## 8. Register it — four catalog edits
 
-A game's catalog entry and profile sit in its family's folder,
+A game's catalog entry, profile and rules page sit in its family's folder,
 `src/ui/app/catalog/families/<family>/`, named for one of the families in
 `src/ui/app/catalog/game_profile_data.ts`; a game that fits none goes in
 `other/`.
@@ -271,7 +271,7 @@ A game's catalog entry and profile sit in its family's folder,
    Its `create` returns `dealt(new MyGame({ … }))`.
 2. **`src/ui/app/catalog/board_catalog.ts`:** map the id to its gestures in
    `GESTURES`. There is no board file for a game.
-3. **`src/ui/app/catalog/game_documentation_data.ts`:** add the rules page.
+3. **`<family>_docs.ts`:** add the rules page.
    Then, with the dev server running, run `yarn capture:screenshots <id>`,
    and point the page's `screenshot.url` at
    `./docs/screenshots/<id>/preview.webp`. Specs fail while one of the

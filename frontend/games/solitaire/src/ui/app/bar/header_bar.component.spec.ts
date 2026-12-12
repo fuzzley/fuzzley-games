@@ -215,8 +215,9 @@ describe("HeaderBarComponent", () => {
       );
     });
 
-    it("opens the game browser", () => {
+    it("opens the game browser", async () => {
       clickElement(fixture, ".game-switcher");
+      await fixture.whenStable();
 
       expect(TestBed.inject(GameBrowserService).isOpen()).toBe(true);
     });
@@ -225,6 +226,15 @@ describe("HeaderBarComponent", () => {
       narrow();
 
       expect(query(fixture, ".game-switcher")).not.toBeNull();
+    });
+
+    it("says it is busy while the rules pages its previews quote load", () => {
+      clickElement(fixture, ".game-switcher");
+      fixture.detectChanges();
+
+      expect(
+        queryRequired(fixture, ".game-switcher").getAttribute("aria-busy"),
+      ).toBe("true");
     });
   });
 
@@ -347,10 +357,22 @@ describe("HeaderBarComponent", () => {
       expect(harness.model.startNewGame).toHaveBeenCalledOnce();
     });
 
-    it("opens the rules", () => {
+    it("opens the rules", async () => {
       clickElement(fixture, "button[title='How to play']");
+      await fixture.whenStable();
 
       expect(TestBed.inject(GameDocumentationService).isOpen()).toBe(true);
+    });
+
+    it("says the rules' button is busy while the rules pages load", () => {
+      clickElement(fixture, "button[title='How to play']");
+      fixture.detectChanges();
+
+      expect(
+        queryRequired(fixture, "button[title='How to play']").getAttribute(
+          "aria-busy",
+        ),
+      ).toBe("true");
     });
 
     it("reports a bug from an icon beside the rules", async () => {
@@ -470,10 +492,11 @@ describe("HeaderBarComponent", () => {
       expect(TestBed.inject(ConfirmService).isOpen()).toBe(true);
     });
 
-    it("opens the rules from the menu", () => {
+    it("opens the rules from the menu", async () => {
       openMenu();
 
       choose("How to play");
+      await fixture.whenStable();
 
       expect(TestBed.inject(GameDocumentationService).isOpen()).toBe(true);
     });

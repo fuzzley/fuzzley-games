@@ -17,6 +17,7 @@
     aria-haspopup="dialog"
     [attr.aria-label]="switcherLabel()"
     [attr.aria-keyshortcuts]="browser.shortcutKeys"
+    [attr.aria-busy]="browser.loading()"
     [title]="switcherTitle"
     (click)="browser.open()"
   >
@@ -93,6 +94,7 @@
       fzBarActions
       type="button"
       class="fz-button fz-button-secondary fz-button-circle action btn-help"
+      [attr.aria-busy]="docService.helpLoading()"
       (click)="openHelp()"
       title="How to play"
     >

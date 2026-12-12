@@ -4,6 +4,7 @@ import { Title } from "@angular/platform-browser";
 import { RouterOutlet } from "@angular/router";
 import { BugReportDialogComponent } from "@fz/game-ui/bug_report";
 import { GameViewportService } from "@fz/game-ui/viewport";
+import { AnnouncerComponent } from "@fz/ui/announcer";
 import { ConfirmDialogComponent } from "@fz/ui/confirm";
 import { GameCatalogService } from "./catalog/game_catalog.service";
 import { PresentationSettingsService } from "./settings/presentation_settings.service";
@@ -13,10 +14,12 @@ import { VictoryOverlayComponent } from "./result/victory_overlay.component";
 import { GameHelpModalComponent } from "./help/game_help_modal.component";
 import { GameBrowserComponent } from "./browser/game_browser.component";
 import { GameBrowserService } from "./browser/game_browser.service";
+import { GameDocumentationService } from "./help/game_documentation.service";
 
 /**
  * Composes the chrome around the routed board: header, game browser, settings
- * drawer, help modal, victory card, confirmation prompt and bug report.
+ * drawer, help modal, victory card, confirmation prompt, bug report and the
+ * live region that speaks for them while no dialog is open.
  */
 @Component({
   selector: "app-root",
@@ -33,6 +36,7 @@ import { GameBrowserService } from "./browser/game_browser.service";
     VictoryOverlayComponent,
     ConfirmDialogComponent,
     BugReportDialogComponent,
+    AnnouncerComponent,
   ],
   templateUrl: "./app.component.html",
   styleUrl: "./app.component.scss",
@@ -43,6 +47,7 @@ export class AppComponent {
 
   private readonly presentation = inject(PresentationSettingsService);
   private readonly catalog = inject(GameCatalogService);
+  private readonly docs = inject(GameDocumentationService);
   private readonly document = inject(DOCUMENT);
   private readonly title = inject(Title);
 
@@ -87,8 +92,9 @@ export class AppComponent {
     });
   }
 
-  /** Opens the settings drawer. */
+  /** Opens the settings drawer, in place of a page waiting to open. */
   protected openSettings(): void {
+    this.docs.dropWaitingOpen();
     this.showSettings.set(true);
   }
 

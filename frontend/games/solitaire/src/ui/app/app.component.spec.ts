@@ -7,6 +7,7 @@ import { AppComponent } from "./app.component";
 import { HeaderBarComponent } from "@/ui/app/bar/header_bar.component";
 import { SettingsDrawerComponent } from "@/ui/app/settings/settings_drawer.component";
 import { GameBrowserService } from "@/ui/app/browser/game_browser.service";
+import { GameDocumentationService } from "@/ui/app/help/game_documentation.service";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { configureUiTestBed, type UiHarness } from "../../testing/ui/testbed";
 import { specProviders } from "../../testing/spec_providers";
@@ -153,6 +154,16 @@ describe("AppComponent Composition", () => {
     expect(drawerIsOpen()).toBe(true);
   });
 
+  it("keeps the rules from opening over the settings asked for after them", async () => {
+    const docs = TestBed.inject(GameDocumentationService);
+    const opening = docs.openHelp();
+
+    emitFromChild(HeaderBarComponent, "openSettings");
+    await opening;
+
+    expect([docs.isOpen(), drawerIsOpen()]).toEqual([false, true]);
+  });
+
   it("closes the settings drawer when it asks to be closed", () => {
     emitFromChild(HeaderBarComponent, "openSettings");
 
@@ -161,10 +172,23 @@ describe("AppComponent Composition", () => {
     expect(drawerIsOpen()).toBe(false);
   });
 
-  it("opens the game browser on Ctrl and K from anywhere", () => {
+  it("keeps a live region outside every dialog, to speak while none is open", () => {
+    const regions = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll(
+        "fz-announcer",
+      ),
+    ];
+
+    expect(regions.some((region) => region.closest("dialog") === null)).toBe(
+      true,
+    );
+  });
+
+  it("opens the game browser on Ctrl and K from anywhere", async () => {
     document.body.dispatchEvent(
       new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }),
     );
+    await fixture.whenStable();
 
     expect(TestBed.inject(GameBrowserService).isOpen()).toBe(true);
   });

@@ -692,11 +692,24 @@ describe("SettingsDrawerComponent", () => {
     );
   });
 
-  it("opens the rules and closes itself out of the way", () => {
+  it("names the game on the table on its How to play button", () => {
+    harness.catalog.select("yukon");
+    openDrawer();
+
+    expect(
+      queryRequired(
+        fixture,
+        ".drawer-content .fz-button-secondary",
+      ).textContent.trim(),
+    ).toBe("How to play Yukon");
+  });
+
+  it("opens the rules and closes itself out of the way", async () => {
     openDrawer();
     const closed = onClose();
 
     clickElement(fixture, ".drawer-content .fz-button-secondary");
+    await fixture.whenStable();
 
     expect(TestBed.inject(GameDocumentationService).isOpen()).toBe(true);
     expect(closed).toHaveBeenCalledOnce();

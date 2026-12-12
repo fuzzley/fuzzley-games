@@ -239,10 +239,8 @@ export class SettingsDrawerComponent {
       .map((option) => ({ option, value: values[option.id] }));
   });
 
-  /** Title of the game currently active. */
-  protected readonly activeGameTitle = computed(
-    () => this.docService.activeGameDoc()?.title ?? "Solitaire",
-  );
+  /** The name of the game on the table. */
+  protected readonly gameName = computed(() => this.catalog.selectedEntry.name);
 
   /** The card backs on offer, with the chosen one marked. */
   protected readonly cardBackChoices = computed<readonly CardBackChoice[]>(
@@ -391,7 +389,7 @@ export class SettingsDrawerComponent {
 
   protected openRules(): void {
     this.closed.emit();
-    this.docService.openHelp();
+    void this.docService.openHelp();
   }
 
   /**
