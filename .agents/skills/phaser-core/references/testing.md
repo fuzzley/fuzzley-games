@@ -132,7 +132,7 @@ fixtures.
   Fuzz Pop's, aimed with keys, the mouse, the wheel and fingers
   (`frontend/games/brick-fuzz-pop/src/scene/wall_scene.spec.ts`);
   Rickashay's, aimed with keys, the wheel and the pointer
-  (`frontend/games/rickashay/src/scene/rickashay_scene.spec.ts`); Fuzz
+  (`frontend/games/rickashay/src/scene/rickashay_scene_input.spec.ts`); Fuzz
   Flux's, its scene run for a fake shell
   (`frontend/games/fuzz-flux/src/scene/fuzz_flux_scene.spec.ts`, on
   `frontend/games/fuzz-flux/src/testing/scene_shell.ts`), swapped with
