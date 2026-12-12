@@ -77,10 +77,6 @@ describe("watchDevicePixelRatio", () => {
     expect(display.listenedTo).toEqual([]);
   });
 
-  it("does not watch a window without media queries", () => {
-    expect(watchDevicePixelRatio({ devicePixelRatio: 2 }, () => {})).toBeNull();
-  });
-
   it("does not watch where there is no window", () => {
     expect(watchDevicePixelRatio(null, () => {})).toBeNull();
   });

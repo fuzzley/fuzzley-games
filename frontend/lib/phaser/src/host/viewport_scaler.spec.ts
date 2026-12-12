@@ -423,21 +423,6 @@ describe("ViewportScaler", () => {
 
     expect([window.resizeListeners.length, window.listenedTo]).toEqual([0, []]);
   });
-
-  it("still sizes the canvas on a host without media query support", async () => {
-    const window: ScalerWindow = {
-      devicePixelRatio: 2,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      getComputedStyle: () => ({ getPropertyValue: () => "" }),
-    };
-    const game = await startScaledGame();
-    const scaler = new ViewportScaler(game, new FakeParent(800, 600, window));
-
-    scaler.start();
-
-    expect(game.canvas.width).toBe(1600);
-  });
 });
 
 describe("ViewportScaler in device pixels", () => {

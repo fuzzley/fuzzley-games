@@ -35,9 +35,8 @@ const TOUCH_QUERY = "(pointer: coarse)";
  * A signal rather than CSS alone, because a compact layout moves controls,
  * and can turn a board, rather than only restyling them. The bar reads none
  * of it: the app binds what it says to the bar's inputs. It asks the
- * document's window, and a document without one, or a window without
- * `matchMedia`, reads as roomy, wider than tall, asking for no motion, and
- * pointed at with a mouse.
+ * document's window, and a document without one reads as roomy, wider than
+ * tall, asking for no motion, and pointed at with a mouse.
  */
 @Injectable({ providedIn: "root" })
 export class GameViewportService {
@@ -130,7 +129,7 @@ export class GameViewportService {
 
   constructor() {
     const view = inject(DOCUMENT).defaultView;
-    if (!view || !("matchMedia" in view)) return;
+    if (!view) return;
 
     this.follow(view, COMPACT_QUERY, this.compact);
     this.follow(view, PORTRAIT_QUERY, this.portrait);

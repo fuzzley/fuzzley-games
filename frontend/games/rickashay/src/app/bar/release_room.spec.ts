@@ -3,13 +3,10 @@ import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { figuresPairedBesideRelease, homeBesideRelease } from "./release_room";
 
-describe("release_room without matchMedia", () => {
-  it.each([
-    ["a document without a window", { defaultView: null }],
-    ["a window without matchMedia", { defaultView: {} }],
-  ])("leaves the link home untouched and pairs no figures for %s", (_, doc) => {
+describe("release_room without a window", () => {
+  it("leaves the link home untouched and pairs no figures for a document without a window", () => {
     TestBed.configureTestingModule({
-      providers: [{ provide: DOCUMENT, useValue: doc }],
+      providers: [{ provide: DOCUMENT, useValue: { defaultView: null } }],
     });
 
     const { home, paired } = TestBed.runInInjectionContext(() => ({

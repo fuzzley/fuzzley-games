@@ -52,13 +52,13 @@ const RAIL_FIGURES_APART_BESIDE_RELEASE_MIN_HEIGHT_PX = 390;
 
 /**
  * Returns whether a media query matches in the document's window, as it
- * changes, or false where the document has no window that asks; it stops
- * listening as the injector it was made in is destroyed.
+ * changes, or false where the document has no window; it stops listening as
+ * the injector it was made in is destroyed.
  */
 function mediaMatches(query: string): Signal<boolean> {
   const matches = signal(false);
   const view = inject(DOCUMENT).defaultView;
-  if (!view || !("matchMedia" in view)) return matches.asReadonly();
+  if (!view) return matches.asReadonly();
   const media = view.matchMedia(query);
   matches.set(media.matches);
   const onChange = (): void => {

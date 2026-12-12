@@ -49,12 +49,6 @@ describe("GameViewportService", () => {
     expect(service.formFactor()).toBe("roomy");
   });
 
-  it("reads roomy for a window without matchMedia", () => {
-    const service = inDocument({ defaultView: {} });
-
-    expect(service.formFactor()).toBe("roomy");
-  });
-
   it("asks the document's window, not the page's", () => {
     const phone = installFakeViewport(390, 844);
     const matchMedia = window.matchMedia.bind(window);

@@ -1,3 +1,4 @@
+import { DOCUMENT } from "@angular/common";
 import { TestBed } from "@angular/core/testing";
 import { fuzzballSvg } from "@fz/style/fuzzball";
 import { DEFAULT_THEMES, THEMES, THEME_STORAGE_KEY } from "@fz/style/themes";
@@ -104,6 +105,20 @@ describe("ThemeService", () => {
     installFakeViewport(1280).setColorScheme("dark");
 
     expect(service().current()).toBe(DEFAULT_THEMES.dark);
+  });
+
+  it("falls back to the light default in a document without a window, whatever the page's scheme", () => {
+    installFakeViewport(1280).setColorScheme("dark");
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: DOCUMENT,
+          useValue: document.implementation.createHTMLDocument(),
+        },
+      ],
+    });
+
+    expect(service().current()).toBe(DEFAULT_THEMES.light);
   });
 
   it("applies a chosen palette to the page", () => {
