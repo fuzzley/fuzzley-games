@@ -4,34 +4,36 @@
     <p class="count">{{ status() }}</p>
   </div>
 
-  @for (section of sections(); track section.category.id) {
-    <section [attr.aria-labelledby]="section.headingId">
-      <div class="head">
-        <h2 [id]="section.headingId">
-          {{ section.category.name }}
-        </h2>
-        <span class="count">{{ section.count }}</span>
-        @if (!searching()) {
-          <a class="see-all" [routerLink]="['/category', section.category.id]"
-            >See all {{ section.total }}</a
-          >
-        }
-      </div>
-      @if (!searching()) {
-        <p class="description">{{ section.category.description }}</p>
-      }
-      <ul class="row">
-        @for (tile of section.tiles; track tile.game.slug) {
-          <li><app-game-tile [game]="tile.game" [eager]="tile.eager" /></li>
-        }
-      </ul>
-    </section>
-  } @empty {
+  @if (nothingFound()) {
     <div class="empty">
       <p class="empty-hint">
         Try a game’s name, or a kind of game like “solitaire”.
       </p>
       <a class="fz-button" routerLink="/">Show all games</a>
     </div>
+  } @else if (searching()) {
+    <ul class="row results">
+      @for (tile of results(); track tile.game.slug) {
+        <li><app-game-tile [game]="tile.game" [eager]="tile.eager" /></li>
+      }
+    </ul>
+  } @else {
+    @for (section of sections; track section.row.id) {
+      <section [attr.aria-labelledby]="section.headingId">
+        <div class="head">
+          <h2 [id]="section.headingId">{{ section.row.name }}</h2>
+          <span class="count">{{ section.count }}</span>
+          <a class="see-all" [routerLink]="['/category', section.row.id]"
+            >See all {{ section.total }}</a
+          >
+        </div>
+        <p class="description">{{ section.row.description }}</p>
+        <ul class="row">
+          @for (tile of section.tiles; track tile.game.slug) {
+            <li><app-game-tile [game]="tile.game" [eager]="tile.eager" /></li>
+          }
+        </ul>
+      </section>
+    }
   }
 </main>

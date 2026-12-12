@@ -14,7 +14,7 @@ describe("game", () => {
     return {
       slug: "minesweeper",
       name: "Minesweeper",
-      category: "classics",
+      tags: ["puzzle"],
       blurb: "Clear the field.",
       players: { min: 1, max: 1 },
       minutes: 5,

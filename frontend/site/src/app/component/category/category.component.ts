@@ -8,7 +8,7 @@ import {
 } from "../game_tile/game_tile.component";
 import { NotFoundComponent } from "../not_found/not_found.component";
 
-/** Lists every game in one category, as a plain grid. */
+/** Lists every game in one of the home page's rows, as a plain grid. */
 @Component({
   selector: "app-category",
   imports: [RouterLink, GameTileComponent, NotFoundComponent],
@@ -21,12 +21,10 @@ export class CategoryComponent {
   /** The `:id` route parameter. */
   readonly id = input.required<string>();
 
-  protected readonly category = computed(() =>
-    this.catalog.findCategory(this.id()),
-  );
+  protected readonly row = computed(() => this.catalog.findRow(this.id()));
   protected readonly tiles = computed(() => {
-    const category = this.category();
-    const games = category ? this.catalog.gamesIn(category.id) : [];
+    const row = this.row();
+    const games = row ? this.catalog.gamesIn(row.id) : [];
     return games.map((game, index) => ({ game, eager: index < EAGER_TILES }));
   });
   protected readonly count = computed(() =>

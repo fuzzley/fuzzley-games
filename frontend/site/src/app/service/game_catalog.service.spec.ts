@@ -1,15 +1,25 @@
 import { TestBed } from "@angular/core/testing";
-import { provideTestCatalog, testGame } from "../testing/catalog";
-import { GameCatalog } from "./game_catalog.service";
+import { TEST_CATALOG, provideTestCatalog, testGame } from "../testing/catalog";
+import { type CatalogData, GameCatalog } from "./game_catalog.service";
 
 describe("GameCatalog", () => {
-  const klondike = testGame("klondike");
   let catalog: GameCatalog;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideTestCatalog()] });
-    catalog = TestBed.inject(GameCatalog);
+    catalog = catalogOf(TEST_CATALOG);
   });
+
+  /** Returns a catalog of the given data. */
+  function catalogOf(data: CatalogData): GameCatalog {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideTestCatalog(data)] });
+    return TestBed.inject(GameCatalog);
+  }
+
+  /** Returns the slugs of the games a search finds, in its order. */
+  function found(query: string): string[] {
+    return catalog.search(query).map((game) => game.slug);
+  }
 
   it("finds a game by its slug", () => {
     expect(catalog.findGame("bakers-game")?.name).toBe("Baker’s Game");
@@ -19,49 +29,90 @@ describe("GameCatalog", () => {
     expect(catalog.findGame("hearts")).toBeUndefined();
   });
 
-  it("finds no category for an unknown id", () => {
-    expect(catalog.findCategory("cards")).toBeUndefined();
+  it("finds a row by its id", () => {
+    expect(catalog.findRow("puzzles")?.name).toBe("Puzzles");
   });
 
-  it("gives a game's category", () => {
-    expect(catalog.categoryOf(klondike).name).toBe("Solitaire");
+  it("finds no row for an unknown id", () => {
+    expect(catalog.findRow("classics")).toBeUndefined();
   });
 
-  it("lists a category's games in the catalog's order", () => {
-    expect(catalog.gamesIn("classics").map((game) => game.slug)).toEqual([
-      "minesweeper",
-      "reversi",
+  it("gives every row a game carries, in the home page's order", () => {
+    expect(catalog.rowsOf(testGame("fuzz-flux")).map((row) => row.id)).toEqual([
+      "originals",
+      "puzzles",
     ]);
   });
 
-  it("matches a game on its name, ignoring case", () => {
-    expect(catalog.matcher("KLON")(klondike)).toBe(true);
+  it("lists a row's games by any of the tags it shows", () => {
+    expect(catalog.gamesIn("solitaire").map((game) => game.slug)).toEqual([
+      "klondike",
+      "bakers-game",
+    ]);
   });
 
-  it("matches a game on its category's name", () => {
-    expect(catalog.matcher("solitaire")(klondike)).toBe(true);
+  it("lists a row's games no earlier row holds first", () => {
+    expect(catalog.gamesIn("puzzles").map((game) => game.slug)).toEqual([
+      "minesweeper",
+      "reversi",
+      "fuzz-flux",
+    ]);
   });
 
-  it("matches a game on its blurb", () => {
-    expect(catalog.matcher("stock")(klondike)).toBe(true);
+  it("lists no games for a row none carry", () => {
+    expect(catalog.gamesIn("arcade")).toEqual([]);
   });
 
-  it("matches a game on its other names", () => {
-    expect(catalog.matcher("whitehead")(klondike)).toBe(true);
+  it("finds a game by its name, ignoring case", () => {
+    expect(found("KLON")).toEqual(["klondike"]);
   });
 
-  it("doesn't match a game on another game's words", () => {
-    expect(catalog.matcher("mine")(klondike)).toBe(false);
+  it("finds a game by its blurb", () => {
+    expect(found("stock")).toEqual(["klondike"]);
+  });
+
+  it("finds a game by its other names", () => {
+    expect(found("whitehead")).toEqual(["klondike"]);
+  });
+
+  it("finds a game by its tags", () => {
+    expect(found("logic")).toEqual(["minesweeper"]);
+  });
+
+  it("finds a game by the rows it's in", () => {
+    expect(found("fuzzley originals")).toEqual(["fuzz-flux"]);
+  });
+
+  it("finds a solitaire game by its family", () => {
+    expect(found("freecell")).toEqual(["bakers-game"]);
+  });
+
+  it("lists the games whose name matches first", () => {
+    catalog = catalogOf({
+      ...TEST_CATALOG,
+      games: [
+        { ...testGame("minesweeper"), blurb: "Not a bit like Fuzz Flux." },
+        testGame("fuzz-flux"),
+      ],
+    });
+
+    expect(found("fuzz flux")).toEqual(["fuzz-flux", "minesweeper"]);
+  });
+
+  it("lists the other matches in the catalog's order", () => {
+    expect(found("puzzle")).toEqual(["fuzz-flux", "minesweeper", "reversi"]);
+  });
+
+  it("finds a game once, however many of its rows match", () => {
+    expect(found("fuzz")).toEqual(["fuzz-flux"]);
   });
 
   it("ignores apostrophes in the query and the game", () => {
-    const bakers = testGame("bakers-game");
-
-    expect(catalog.matcher("bakers")(bakers)).toBe(true);
-    expect(catalog.matcher("baker's game")(bakers)).toBe(true);
+    expect(found("bakers")).toEqual(["bakers-game"]);
+    expect(found("baker's game")).toEqual(["bakers-game"]);
   });
 
   it("needs every word of the query to match", () => {
-    expect(catalog.matcher("solitaire hearts")(klondike)).toBe(false);
+    expect(found("solitaire hearts")).toEqual([]);
   });
 });

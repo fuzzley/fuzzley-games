@@ -11,23 +11,23 @@ describe("CategoryComponent", () => {
     });
   }
 
-  it("names the category and says what it holds", async () => {
-    await renderCategory("classics");
+  it("names the row and says what it holds", async () => {
+    await renderCategory("puzzles");
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Classics" }),
+      screen.getByRole("heading", { level: 1, name: "Puzzles" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Puzzles and board games.")).toBeInTheDocument();
   });
 
-  it("lists every game in the category, in order", async () => {
-    await renderCategory("classics");
+  it("lists every game in the row, in the home page's order", async () => {
+    await renderCategory("puzzles");
 
     expect(
       screen
-        .getAllByRole("link", { name: /^(Minesweeper|Reversi)/ })
+        .getAllByRole("link", { name: /^(Minesweeper|Fuzz Flux)/ })
         .map((link) => link.getAttribute("href")),
-    ).toEqual(["/games/minesweeper"]);
+    ).toEqual(["/games/minesweeper", "/games/fuzz-flux"]);
     expect(screen.getByText("Reversi")).toBeInTheDocument();
   });
 
@@ -47,7 +47,7 @@ describe("CategoryComponent", () => {
   });
 
   it("says when there's no category at the address", async () => {
-    await renderCategory("cards");
+    await renderCategory("hearts");
 
     expect(
       screen.getByRole("heading", {

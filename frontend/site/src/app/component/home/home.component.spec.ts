@@ -24,42 +24,86 @@ describe("HomeComponent", () => {
       .map((heading) => heading.textContent.trim());
   }
 
-  it("shows every category", async () => {
+  /** Returns the labels of the Play links inside an element. */
+  function gamesIn(part: HTMLElement): string[] {
+    return within(part)
+      .getAllByRole("link", { name: /^Play / })
+      .map((link) => link.getAttribute("aria-label") ?? "");
+  }
+
+  it("shows every row that holds a game", async () => {
     await renderHome();
 
-    expect(sectionNames()).toEqual(["Solitaire", "Classics"]);
+    expect(sectionNames()).toEqual([
+      "Fuzzley Originals",
+      "Solitaire",
+      "Puzzles",
+    ]);
   });
 
-  it("links each category to its full list", async () => {
+  it("links each row to its full list", async () => {
     await renderHome();
 
     expect(
       screen
         .getAllByRole("link", { name: /^See all/ })
         .map((link) => link.getAttribute("href")),
-    ).toEqual(["/category/solitaire", "/category/classics"]);
+    ).toEqual([
+      "/category/originals",
+      "/category/solitaire",
+      "/category/puzzles",
+    ]);
   });
 
-  it("keeps only the sections with matches when searching", async () => {
-    await renderHome("whitehead");
-
-    expect(sectionNames()).toEqual(["Solitaire"]);
-    const solitaire = screen.getByRole("region", { name: "Solitaire" });
-    expect(
-      within(solitaire).getByRole("link", { name: /^Klondike/ }),
-    ).toBeInTheDocument();
-  });
-
-  it("counts each section's games", async () => {
+  it("shows a game in every row it's in, after the games new to the page", async () => {
     await renderHome();
 
-    expect(screen.getAllByText("2 games")).toHaveLength(2);
+    expect({
+      originals: gamesIn(
+        screen.getByRole("region", { name: "Fuzzley Originals" }),
+      ),
+      puzzles: gamesIn(screen.getByRole("region", { name: "Puzzles" })),
+    }).toEqual({
+      originals: ["Play Fuzz Flux"],
+      puzzles: ["Play Minesweeper", "Play Fuzz Flux"],
+    });
   });
 
-  it("counts a section of one game as one game", async () => {
+  it("describes each row", async () => {
+    await renderHome();
+
+    expect(
+      [
+        "Fuzzball games you’ll only find here.",
+        "Card games for one player.",
+        "Puzzles and board games.",
+      ].map((line) => screen.queryAllByText(line).length),
+    ).toEqual([1, 1, 1]);
+  });
+
+  it("counts each row's games", async () => {
+    await renderHome();
+
+    expect(
+      ["1 game", "2 games", "3 games"].map(
+        (count) => screen.queryAllByText(count).length,
+      ),
+    ).toEqual([1, 1, 1]);
+  });
+
+  it("shows a search's matches in one grid, with no rows", async () => {
     await renderHome("whitehead");
 
-    expect(screen.getByText("1 game")).toBeInTheDocument();
+    expect({
+      rows: sectionNames(),
+      games: gamesIn(screen.getByRole("main")),
+    }).toEqual({ rows: [], games: ["Play Klondike"] });
+  });
+
+  it("shows a game a search finds once, however many rows it's in", async () => {
+    await renderHome("fuzz");
+
+    expect(gamesIn(screen.getByRole("main"))).toEqual(["Play Fuzz Flux"]);
   });
 
   it("names the search it shows results for", async () => {
@@ -76,7 +120,7 @@ describe("HomeComponent", () => {
   it("counts the matches out of every game", async () => {
     await renderHome("whitehead");
 
-    expect(screen.getByText("1 of 4 games")).toBeInTheDocument();
+    expect(screen.getByText("1 of 5 games")).toBeInTheDocument();
   });
 
   it("says when nothing matches", async () => {
@@ -102,7 +146,7 @@ describe("HomeComponent", () => {
     it("announces what a search found", async () => {
       await renderHome("whitehead");
 
-      expect(announced()).toBe("1 of 4 games");
+      expect(announced()).toBe("1 of 5 games");
     });
 
     it("announces each new search", async () => {

@@ -52,6 +52,21 @@ describe("GamePageComponent", () => {
     expect(stage).toHaveAttribute("aria-hidden", "true");
   });
 
+  it.each([
+    ["bakers-game", false],
+    ["minesweeper", true],
+  ])(
+    "lays the stage of %s on the felt only for a game played with cards",
+    async (slug, plain) => {
+      await renderPage(slug);
+
+      const stage = screen
+        .getByRole("presentation", { hidden: true })
+        .closest("a");
+      expect(stage?.classList.contains("plain")).toBe(plain);
+    },
+  );
+
   it("shows a hosted game's screenshot", async () => {
     await renderPage("bakers-game");
 
@@ -85,12 +100,12 @@ describe("GamePageComponent", () => {
     );
   });
 
-  it("links back to the game's category", async () => {
+  it("links back to every game", async () => {
     await renderPage("bakers-game");
 
-    expect(screen.getByRole("link", { name: "Solitaire" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "All games" })).toHaveAttribute(
       "href",
-      "/category/solitaire",
+      "/",
     );
   });
 

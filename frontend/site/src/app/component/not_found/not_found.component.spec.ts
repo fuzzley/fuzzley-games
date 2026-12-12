@@ -50,12 +50,12 @@ describe("NotFoundComponent", () => {
     ).toBeInTheDocument();
   });
 
-  it("offers every category instead", async () => {
+  it("offers every row's page instead", async () => {
     await renderPage();
 
-    expect(screen.getByRole("link", { name: "Classics" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Puzzles" })).toHaveAttribute(
       "href",
-      "/category/classics",
+      "/category/puzzles",
     );
   });
 

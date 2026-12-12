@@ -1,4 +1,5 @@
 import { TestBed } from "@angular/core/testing";
+import { Router } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { screen } from "@testing-library/angular";
 import { appConfig } from "./app.config";
@@ -55,17 +56,24 @@ describe("routes", () => {
     expect(canonicalAddress()).toBeUndefined();
   });
 
-  it("shows a category's page at its id, titled after it", async () => {
-    await open("/category/classics");
+  it("shows a row's page at its id, titled after it", async () => {
+    await open("/category/originals");
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Classics" }),
+      screen.getByRole("heading", { level: 1, name: "Fuzzley Originals" }),
     ).toBeInTheDocument();
-    expect(document.title).toBe("Classics – Fuzzley Games");
+    expect(document.title).toBe("Fuzzley Originals – Fuzzley Games");
+  });
+
+  it("sends the old Classics address to Puzzles", async () => {
+    await open("/category/classics");
+
+    expect(TestBed.inject(Router).url).toBe("/category/puzzles");
+    expect(canonicalAddress()).toBe("https://fuzzley.games/category/puzzles");
   });
 
   it("titles an unknown category's address as not found", async () => {
-    await open("/category/cards");
+    await open("/category/hearts");
 
     expect(document.title).toBe("Category not found – Fuzzley Games");
   });

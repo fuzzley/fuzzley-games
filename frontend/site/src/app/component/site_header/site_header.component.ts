@@ -14,7 +14,7 @@ import { filter, map } from "rxjs";
 import { GameCatalog } from "../../service/game_catalog.service";
 import { below } from "../../styles/breakpoints";
 
-/** Shows the site's name, category links, search and palette menu on every page. */
+/** Shows the site's name, a link to each row's page, search and palette menu on every page. */
 @Component({
   selector: "app-site-header",
   imports: [
@@ -30,7 +30,7 @@ import { below } from "../../styles/breakpoints";
 export class SiteHeaderComponent {
   private readonly router = inject(Router);
 
-  protected readonly categories = inject(GameCatalog).categories;
+  protected readonly rows = inject(GameCatalog).rows;
 
   /** Whether the screen is narrow enough to shrink the theme menu to its swatch. */
   protected readonly compact = toSignal(

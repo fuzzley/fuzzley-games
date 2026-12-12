@@ -8,16 +8,21 @@ import {
 } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { AnnouncerService } from "@fz/ui/announcer";
-import { describeGameCount } from "../../model/game";
+import { type Game, describeGameCount } from "../../model/game";
 import { GameCatalog } from "../../service/game_catalog.service";
 import {
   EAGER_TILES,
   GameTileComponent,
 } from "../game_tile/game_tile.component";
 
+/** Returns a list's tiles, the first of them loading their pictures at once. */
+function tilesOf(games: readonly Game[]): { game: Game; eager: boolean }[] {
+  return games.map((game, index) => ({ game, eager: index < EAGER_TILES }));
+}
+
 /**
- * Shows the home page: one short row per category linking to its full list, or
- * every match in each non-empty category when searching.
+ * Shows the home page: one short row for each of the catalog's rows, linking
+ * to its full list, or every match of a search in one grid.
  */
 @Component({
   selector: "app-home",
@@ -35,26 +40,27 @@ export class HomeComponent {
   protected readonly query = computed(() => (this.q() ?? "").trim());
   protected readonly searching = computed(() => this.query() !== "");
 
-  protected readonly sections = computed(() => {
-    const matches = this.catalog.matcher(this.query());
-    return this.catalog.categories
-      .map((category) => {
-        const all = this.catalog.gamesIn(category.id);
-        const games = this.searching() ? all.filter(matches) : all;
-        const tiles = games.map((game, index) => ({
-          game,
-          eager: index < EAGER_TILES,
-        }));
-        return {
-          category,
-          headingId: `section-${category.id}`,
-          count: describeGameCount(tiles.length),
-          tiles,
-          total: all.length,
-        };
-      })
-      .filter((section) => section.tiles.length > 0);
-  });
+  /** The rows that hold a game, each with every game, as narrow screens scroll through them. */
+  protected readonly sections = this.catalog.rows
+    .map((row) => {
+      const tiles = tilesOf(this.catalog.gamesIn(row.id));
+      return {
+        row,
+        headingId: `section-${row.id}`,
+        count: describeGameCount(tiles.length),
+        total: tiles.length,
+        tiles,
+      };
+    })
+    .filter((section) => section.tiles.length > 0);
+
+  /** The games a search finds, in one grid. */
+  protected readonly results = computed(() =>
+    this.searching() ? tilesOf(this.catalog.search(this.query())) : [],
+  );
+  protected readonly nothingFound = computed(
+    () => this.searching() && this.results().length === 0,
+  );
 
   protected readonly heading = computed(() =>
     this.searching() ? `Results for “${this.query()}”` : "All games",
@@ -62,10 +68,7 @@ export class HomeComponent {
   /** What a search found, which screen readers announce as it changes. */
   protected readonly status = computed(() => {
     if (!this.searching()) return "";
-    const found = this.sections().reduce(
-      (sum, section) => sum + section.tiles.length,
-      0,
-    );
+    const found = this.results().length;
     return found > 0
       ? `${found} of ${this.catalog.games.length} games`
       : "No games match.";

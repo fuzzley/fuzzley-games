@@ -128,16 +128,24 @@ describe("SiteHeaderComponent", () => {
     },
   );
 
-  it("links each category", async () => {
+  it("links each row's page, by its short name", async () => {
     await renderAt("/");
 
-    expect(screen.getByRole("link", { name: "Classics" })).toHaveAttribute(
-      "href",
-      "/category/classics",
-    );
+    expect(
+      screen
+        .getAllByRole("link", {
+          name: /^(Originals|Solitaire|Puzzles|Arcade)$/,
+        })
+        .map((link) => link.getAttribute("href")),
+    ).toEqual([
+      "/category/originals",
+      "/category/solitaire",
+      "/category/puzzles",
+      "/category/arcade",
+    ]);
   });
 
-  it("marks the category in view as the current page", async () => {
+  it("marks the row in view as the current page", async () => {
     await renderAt("/category/solitaire");
 
     expect(screen.getByRole("link", { name: "Solitaire" })).toHaveAttribute(

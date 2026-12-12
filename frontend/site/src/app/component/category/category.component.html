@@ -1,11 +1,11 @@
-@if (category(); as category) {
+@if (row(); as row) {
   <main class="page">
     <a class="back" routerLink="/">All games</a>
     <div class="head">
-      <h1>{{ category.name }}</h1>
+      <h1>{{ row.name }}</h1>
       <span class="count">{{ count() }}</span>
     </div>
-    <p class="description">{{ category.description }}</p>
+    <p class="description">{{ row.description }}</p>
     <ul class="grid">
       @for (tile of tiles(); track tile.game.slug) {
         <li><app-game-tile [game]="tile.game" [eager]="tile.eager" /></li>

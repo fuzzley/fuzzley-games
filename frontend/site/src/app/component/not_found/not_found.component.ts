@@ -5,7 +5,7 @@ import { CanonicalLink } from "../../service/canonical_link.service";
 import { GameCatalog } from "../../service/game_catalog.service";
 
 /**
- * Says there's nothing at an address, and offers the categories and every
+ * Says there's nothing at an address, and offers the rows' pages and every
  * game instead.
  *
  * The server answers every address with the app, so the page also asks search
@@ -29,7 +29,7 @@ export class NotFoundComponent {
       kind ?? "page",
   });
 
-  protected readonly categories = inject(GameCatalog).categories;
+  protected readonly rows = inject(GameCatalog).rows;
 
   constructor() {
     const meta = inject(Meta);

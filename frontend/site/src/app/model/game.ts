@@ -1,5 +1,5 @@
 import type builds from "../../../games.json";
-import type { CategoryId } from "../provider/categories";
+import type { TagId } from "../provider/tags";
 
 /** A build served under /play/<build>/, by its name in the site's games.json. */
 export type BuildName = keyof typeof builds;
@@ -22,7 +22,8 @@ export interface Game {
   /** Its page is /games/<slug>. */
   readonly slug: string;
   readonly name: string;
-  readonly category: CategoryId;
+  /** What kind of game it is, which sets the rows it's in. */
+  readonly tags: readonly TagId[];
   /** One line on how it plays. */
   readonly blurb: string;
   /** Other names to find it by, such as its rule variants. */

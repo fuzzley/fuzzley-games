@@ -225,7 +225,7 @@ function game(slug: string, more: Partial<Game> = {}): Game {
   return {
     slug,
     name: slug,
-    category: "classics",
+    tags: ["puzzle"],
     blurb: "",
     players: { min: 1, max: 1 },
     minutes: 5,

@@ -16,8 +16,8 @@
  * runs on a clock of steady frames from before its own scripts, which
  * stands still until the board has drawn, and its `Math.random` from a
  * seed, so the move stands at the same moment every time it is held. The
- * palette is Midnight blue, dark as the classics' are in the catalog, and
- * Minesweeper beside it takes the other dark one.
+ * palette is Midnight blue, dark as the Puzzles row's are in the catalog,
+ * and Minesweeper in that row takes the other dark one.
  */
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";

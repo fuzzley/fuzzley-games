@@ -1,8 +1,6 @@
 @if (view(); as view) {
   <main class="page">
-    <a class="back" [routerLink]="['/category', view.category.id]">{{
-      view.category.name
-    }}</a>
+    <a class="back" routerLink="/">All games</a>
     @if (view.play; as play) {
       <div class="intro">
         <h1>

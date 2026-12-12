@@ -41,10 +41,8 @@ export class GamePageComponent {
   protected readonly view = computed(() => {
     const game = this.catalog.findGame(this.slug());
     if (!game) return null;
-    const category = this.catalog.categoryOf(game);
     return {
       game,
-      category,
       meta: `${describePlayers(game.players)}, about ${describeLength(game.minutes)} a game`,
       // Where the game is played, and its screenshot; null for one to come.
       play: game.play
@@ -53,9 +51,9 @@ export class GamePageComponent {
             preview: screenshotUrl(game.play, "preview"),
           }
         : null,
-      // A game not played on a card table shows no felt, where its
-      // screenshot doesn't cover the stage.
-      plain: category.surface === "plain",
+      // A game not played with cards shows no felt, where its screenshot
+      // doesn't cover the stage.
+      plain: !game.tags.includes("cards"),
     };
   });
 

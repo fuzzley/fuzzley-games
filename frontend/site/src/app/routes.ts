@@ -11,7 +11,7 @@ const gameTitle: ResolveFn<string> = (route) =>
   "Game not found";
 
 const categoryTitle: ResolveFn<string> = (route) =>
-  inject(GameCatalog).findCategory(route.paramMap.get("id") ?? "")?.name ??
+  inject(GameCatalog).findRow(route.paramMap.get("id") ?? "")?.name ??
   "Category not found";
 
 /**
@@ -22,6 +22,8 @@ const categoryTitle: ResolveFn<string> = (route) =>
  */
 export const routes: Routes = [
   { path: "", component: HomeComponent },
+  // Classics was a category before the rows; its games are in Puzzles now.
+  { path: "category/classics", redirectTo: "/category/puzzles" },
   { path: "category/:id", component: CategoryComponent, title: categoryTitle },
   { path: "games/:slug", component: GamePageComponent, title: gameTitle },
   { path: "**", component: NotFoundComponent, title: "Page not found" },

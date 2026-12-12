@@ -3,12 +3,12 @@
     <a routerLink="/"><fz-wordmark /></a>
 
     <nav class="categories" aria-label="Categories">
-      @for (category of categories; track category.id) {
+      @for (row of rows; track row.id) {
         <a
-          [routerLink]="['/category', category.id]"
+          [routerLink]="['/category', row.id]"
           routerLinkActive="active"
           ariaCurrentWhenActive="page"
-          >{{ category.name }}</a
+          >{{ row.shortName }}</a
         >
       }
     </nav>

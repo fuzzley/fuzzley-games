@@ -60,14 +60,12 @@ h2 {
   color: var(--fz-muted);
 }
 
-.searching {
-  .results-head {
-    padding-top: 1.75rem;
-  }
+.searching .results-head {
+  padding-top: 1.75rem;
+}
 
-  .head {
-    margin-bottom: 1rem;
-  }
+.results {
+  margin-top: 1.25rem;
 }
 
 .row {
@@ -77,7 +75,7 @@ h2 {
   gap: 1.25rem 1rem;
 }
 
-// One row per category on the home page; the rest is behind See all.
+// One line of each row on the home page; the rest is behind See all.
 .page:not(.searching) .row li:nth-child(n + 7) {
   display: none;
 }
@@ -124,7 +122,7 @@ h2 {
     font-size: 1.1875rem;
   }
 
-  // Each category scrolls sideways on a phone, so every game is in reach.
+  // Each row scrolls sideways on a phone, so every game is in reach.
   .page:not(.searching) .row {
     display: flex;
     gap: 0.75rem;

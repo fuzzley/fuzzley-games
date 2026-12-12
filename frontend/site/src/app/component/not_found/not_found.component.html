@@ -4,9 +4,9 @@
     It may have been renamed or taken down. Try one of these instead:
   </p>
   <ul class="others">
-    @for (category of categories; track category.id) {
+    @for (row of rows; track row.id) {
       <li>
-        <a [routerLink]="['/category', category.id]">{{ category.name }}</a>
+        <a [routerLink]="['/category', row.id]">{{ row.name }}</a>
       </li>
     }
   </ul>

@@ -44,10 +44,10 @@ describe("CanonicalLink", () => {
   it("keeps one link as the page changes", async () => {
     const { harness } = await open("/games/klondike");
 
-    await harness.navigateByUrl("/category/classics");
+    await harness.navigateByUrl("/category/puzzles");
 
     expect(document.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
-    expect(canonical()).toBe("https://fuzzley.games/category/classics");
+    expect(canonical()).toBe("https://fuzzley.games/category/puzzles");
   });
 
   it("withholds the link while a page asks it to", async () => {
@@ -62,7 +62,7 @@ describe("CanonicalLink", () => {
     const { canonicalLink, harness } = await open("/games/klondike");
     canonicalLink.withhold();
 
-    await harness.navigateByUrl("/category/classics");
+    await harness.navigateByUrl("/category/puzzles");
 
     expect(canonical()).toBeUndefined();
   });
