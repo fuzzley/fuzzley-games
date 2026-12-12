@@ -9,7 +9,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 import { ART_SCALES, DESIGN_FRAME_H, DESIGN_FRAME_W } from "./raster.mjs";
-import { COLUMN_STRIP_H, WASTE_STRIP_W } from "./mobile-deck.mjs";
+import { COLUMN_STRIP_H, WASTE_STRIP_W } from "./mobile-layout.mjs";
 
 /** @import { OverlayOptions } from "sharp" */
 /** @import { AtlasTexture } from "./atlas-writer.mjs" */

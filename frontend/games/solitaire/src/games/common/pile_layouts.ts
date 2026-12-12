@@ -7,7 +7,7 @@ import type { FanFit, PileLayout } from "@/engine/render/layout/pile_layout";
  * Downward gap below a face-up tableau card before the next card.
  *
  * The mobile deck sizes its index to this strip; see `COLUMN_STRIP_H` in
- * `tools/card-atlas/mobile-deck.mjs`.
+ * `tools/card-atlas/mobile-layout.mjs`.
  */
 export const TABLEAU_FACE_UP_OFFSET = 45;
 
@@ -51,7 +51,7 @@ export const STACKED_PILE_LAYOUT: PileLayout = { kind: "stacked" };
  *
  * A three card fan stays clear of the first foundation up to a gap of about
  * 125. The mobile deck sizes its index to this strip; see `WASTE_STRIP_W` in
- * `tools/card-atlas/mobile-deck.mjs`.
+ * `tools/card-atlas/mobile-layout.mjs`.
  */
 export const WASTE_FAN_OFFSET_X = 55;
 

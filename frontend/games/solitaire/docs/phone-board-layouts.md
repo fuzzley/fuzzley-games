@@ -151,7 +151,7 @@ card a column shows and how much of the screen the board gets.
   differ in reach and strip, not in card size.
 - **Strip floor: 40 units.** The mobile deck draws its rank from 6 to 42 units
   down the strip (`INDEX_TOP`, `RANK_CAP_H` in
-  `tools/card-atlas/mobile-deck.mjs`). A tighter fan starts to cut the rank.
+  `tools/card-atlas/mobile-layout.mjs`). A tighter fan starts to cut the rank.
 - **Strip cap: 110 units,** about a third of a card, so a short column still
   reads as a column.
 - **Hidden cards first.** Face-down gaps tighten from 18 to 10 units before
@@ -500,7 +500,7 @@ height; a second generated deck could fill them. Separately, a single tap that
 sends a card to its best move, offered as a setting on touch screens, matters as
 much as any layout.
 
-- **Where:** `tools/card-atlas/mobile-deck.mjs`; `tableGestures` in
+- **Where:** `tools/card-atlas/mobile-layout.mjs`; `tableGestures` in
   `src/engine/tableau/gestures/table_gestures.ts`.
 - **Unlocks:** legible Spider indices in portrait; play without dragging.
 
