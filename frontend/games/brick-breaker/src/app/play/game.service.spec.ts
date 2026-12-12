@@ -1666,7 +1666,7 @@ describe("GameService", () => {
       const before = game.run();
 
       await expect(game.startAt(SPEC_LEVELS.length + 1)).rejects.toThrow(
-        `No level ${String(SPEC_LEVELS.length + 1)}.`,
+        `There is no level ${String(SPEC_LEVELS.length + 1)}:`,
       );
 
       expect(game.run()).toBe(before);

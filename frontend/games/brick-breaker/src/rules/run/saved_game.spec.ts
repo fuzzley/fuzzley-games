@@ -1,5 +1,5 @@
 import { isRecord } from "@fz/core/json";
-import { levelsOf } from "@fz/core/levels";
+import { levelAt, levelsOf } from "@fz/core/levels";
 import { SIM_TIMEOUT_MS } from "@fz/core/testing";
 import { playWithoutBall, stepTimes } from "../../testing/field_picture";
 import { type Brick, hitBrick } from "../bricks/bricks";
@@ -121,16 +121,15 @@ const DRAWN_HEADINGS = fieldOf(3).bricks.map((brick) => brick?.heading ?? 0);
 
 /** Returns a new field of one of the levels. */
 function fieldOf(level: number): Field {
-  const entry = LEVELS[level - 1];
-  if (!entry) throw new Error(`No level ${String(level)}.`);
-  return createField(parseLevel(entry), { speed: "normal", seed: 1 });
+  return createField(parseLevel(levelAt(LEVELS, level)), {
+    speed: "normal",
+    seed: 1,
+  });
 }
 
 /** Returns a new field of the level a run is on, as the game makes it. */
 function fieldFor(run: Run): Field {
-  const entry = LEVELS[run.level - 1];
-  if (!entry) throw new Error(`No level ${String(run.level)}.`);
-  return createField(parseLevel(entry), {
+  return createField(parseLevel(levelAt(LEVELS, run.level)), {
     speed: run.speed,
     seed: levelSeed(run),
   });

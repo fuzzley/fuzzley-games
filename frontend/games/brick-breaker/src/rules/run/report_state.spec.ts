@@ -1,4 +1,4 @@
-import { levelsOf } from "@fz/core/levels";
+import { levelAt, levelsOf } from "@fz/core/levels";
 import {
   KEEPER,
   fieldFrom,
@@ -116,9 +116,7 @@ const MOMENT_STATES: readonly string[] = [
 
 /** Returns a new field of the level a run is on, as the game makes it. */
 function fieldFor(run: Run): Field {
-  const entry = LEVELS[run.level - 1];
-  if (!entry) throw new Error(`No level ${String(run.level)}.`);
-  return createField(parseLevel(entry), {
+  return createField(parseLevel(levelAt(LEVELS, run.level)), {
     speed: run.speed,
     seed: levelSeed(run),
   });
@@ -538,11 +536,9 @@ function pairPlay(): { run: Run; field: Field } {
     lastLevel: 2,
     level: 1,
   });
-  const [entry] = PAIR;
-  if (!entry) throw new Error("No level 1.");
   return {
     run,
-    field: createField(parseLevel(entry), {
+    field: createField(parseLevel(levelAt(PAIR, run.level)), {
       speed: run.speed,
       seed: levelSeed(run),
     }),

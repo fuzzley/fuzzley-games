@@ -1,4 +1,5 @@
 import { type Signal, computed, signal } from "@angular/core";
+import { levelAt } from "@fz/core/levels";
 import { hasEnded } from "@fz/core/run";
 import type { BrickKindId } from "../../rules/catalog/bricks";
 import type { CapsuleId } from "../../rules/catalog/capsules";
@@ -28,16 +29,6 @@ export interface HudSources {
   readonly settings: Signal<Settings>;
   readonly bestForSpeed: (speed: Speed) => number;
   readonly starsHeldBy: (levelId: string) => readonly StarId[];
-}
-
-/** Returns a level from the catalog by its 1-based number. */
-export function levelEntry(
-  levels: readonly LevelEntry[],
-  level: number,
-): LevelEntry {
-  const entry = levels[level - 1];
-  if (!entry) throw new Error(`No level ${String(level)}.`);
-  return entry;
 }
 
 /**
@@ -122,7 +113,7 @@ export class HudProjection {
     this.levels = levels;
     this.firsts = firstLevels(levels);
 
-    this.level = computed(() => levelEntry(this.levels, run().level));
+    this.level = computed(() => levelAt(this.levels, run().level));
     const levelLaid = computed(() => parseLevel(this.level()));
     this.levelAfter = computed(() => this.levels[this.level().number] ?? null);
     this.kindsHere = computed(() =>

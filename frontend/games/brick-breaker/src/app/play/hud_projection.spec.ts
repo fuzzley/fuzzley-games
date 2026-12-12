@@ -7,7 +7,7 @@ import type { StarId } from "../../rules/run/stars";
 import type { Speed } from "../../rules/speed";
 import { SPEC_LEVELS } from "../../testing/play";
 import { DEFAULT_SETTINGS, type Settings } from "../settings/settings.service";
-import { HudProjection, levelEntry } from "./hud_projection";
+import { HudProjection } from "./hud_projection";
 
 interface HudHarness {
   readonly run: WritableSignal<Run>;
@@ -59,13 +59,6 @@ function makeHud(options?: {
   });
   return { run, settings, bestBySpeed, starsByLevel, hud };
 }
-
-describe("levelEntry", () => {
-  it("returns the 1-based catalog entry and throws when outside the catalog", () => {
-    expect(levelEntry(SPEC_LEVELS, 1)).toBe(SPEC_LEVELS[0]);
-    expect(() => levelEntry(SPEC_LEVELS, 99)).toThrow("No level 99.");
-  });
-});
 
 describe("HudProjection", () => {
   it("projects run metadata, speed-keyed best, level-keyed stars, and custom speed", () => {

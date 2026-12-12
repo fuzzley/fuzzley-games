@@ -18,7 +18,7 @@ import {
   type RoundRectCommand,
   extentOf,
 } from "@fz/phaser/shapes";
-import { drawnIn, frameNamed } from "@fz/phaser/testing/pure";
+import { billionths, drawnIn, frameNamed } from "@fz/phaser/testing/pure";
 import { luminance, rgbOf } from "@fz/style/testing";
 import { hitBrick } from "../../rules/bricks/bricks";
 import {
@@ -185,11 +185,6 @@ function lineOf(command: DrawCommand): number | null {
 /** Returns a frame's whole cell. */
 function cellOf(frame: ArtFrame): Area {
   return { x: 0, y: 0, width: frame.width, height: frame.height };
-}
-
-/** Returns a number to a billionth, so two worked out alike but for a rounding are equal. */
-function billionths(value: number): number {
-  return Math.round(value * 1e9) / 1e9;
 }
 
 /** Returns the middle and the radius of the circle inside a triangle, each to a billionth. */

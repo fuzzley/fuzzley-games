@@ -1,4 +1,4 @@
-import { levelsOf } from "@fz/core/levels";
+import { levelAt, levelsOf } from "@fz/core/levels";
 import { cssHex } from "@fz/phaser/color";
 import { render, screen, within } from "@testing-library/angular";
 import { createBrick } from "../../rules/bricks/bricks";
@@ -28,13 +28,6 @@ interface BenchOptions {
   readonly levelAfter?: LevelEntry | null;
 }
 
-/** Returns the specs' level of a number. */
-function specLevel(number: number): LevelEntry {
-  const entry = SPEC_LEVELS[number - 1];
-  if (!entry) throw new Error(`No level ${String(number)}.`);
-  return entry;
-}
-
 /** Renders the bench and returns its region. */
 async function renderBench({
   level = SPEC_LEVEL.steel,
@@ -42,11 +35,11 @@ async function renderBench({
   mark = 5,
   livesWaiting = 2,
   nextLifeAt = 20_000,
-  levelAfter = specLevel(level + 1),
+  levelAfter = levelAt(SPEC_LEVELS, level + 1),
 }: BenchOptions = {}): Promise<HTMLElement> {
   await render(BenchComponent, {
     inputs: {
-      level: specLevel(level),
+      level: levelAt(SPEC_LEVELS, level),
       stars,
       mark,
       livesWaiting,
@@ -197,7 +190,7 @@ describe("BenchComponent", () => {
   it("draws the level after this one, each brick in its color, hidden from assistive technology", async () => {
     const panel = await renderBench();
 
-    const after = parseLevel(specLevel(SPEC_LEVEL.few));
+    const after = parseLevel(levelAt(SPEC_LEVELS, SPEC_LEVEL.few));
     const colors = after.cells.flatMap((placed, cell) =>
       placed
         ? [cssHex(brickColor(createBrick(placed, cell), ART_PALETTE))]

@@ -5,6 +5,7 @@ import {
   inject,
   signal,
 } from "@angular/core";
+import { levelAt } from "@fz/core/levels";
 import { hasEnded } from "@fz/core/run";
 import { RunNumbers } from "@fz/core/run_numbers";
 import { GAME_RANDOM } from "@fz/game-ui/random";
@@ -56,7 +57,7 @@ import { StarsService } from "../stats/stars.service";
 import { StatsService } from "../stats/stats.service";
 import { GAME_LEVELS } from "../tokens";
 import { GameAnnouncements } from "./game_announcements";
-import { HudProjection, levelEntry } from "./hud_projection";
+import { HudProjection } from "./hud_projection";
 
 /** What is asked before a reported game is loaded over one in progress. */
 const LOAD_QUESTION: ConfirmRequest = {
@@ -574,7 +575,7 @@ export class GameService extends RunLifecycle {
    * paddle, at the Custom speed the settings keep.
    */
   private fieldOf(run: Run): Field {
-    const field = createField(parseLevel(levelEntry(this.levels, run.level)), {
+    const field = createField(parseLevel(levelAt(this.levels, run.level)), {
       speed: run.speed,
       seed: levelSeed(run),
     });

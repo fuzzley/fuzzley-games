@@ -1,3 +1,4 @@
+import { levelAt } from "@fz/core/levels";
 import { catchCapsule, endEffect } from "../../rules/bricks/capsules";
 import type { Field } from "../../rules/field/field";
 import { parseLevel } from "../../rules/levels/levels";
@@ -31,9 +32,7 @@ function fieldCatching(
 
 /** Returns the specs' level of a number, ready to play. */
 function specLevel(number: number): ReturnType<typeof parseLevel> {
-  const entry = SPEC_LEVELS[number - 1];
-  if (!entry) throw new Error(`No level ${String(number)}.`);
-  return parseLevel(entry);
+  return parseLevel(levelAt(SPEC_LEVELS, number));
 }
 
 describe("nextLifeOf", () => {
