@@ -33,7 +33,7 @@ import { fireEvent, render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { FIELD_SHORT_SIDE } from "../../rules/tuning";
 import { type WaveEntry, wavesOf } from "../../rules/waves/waves";
-import { SOUNDS_KEY } from "../../scene/belt_scene";
+import { SOUNDS_KEY } from "../../scene/belt_audio";
 import { humsIn } from "../../testing/belt_board";
 import {
   ROOMY,

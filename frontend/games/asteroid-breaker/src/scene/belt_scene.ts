@@ -51,11 +51,8 @@ import {
   bakeBeltAtlas,
   bakeDeckAtlas,
 } from "./atlas";
-import { SOUNDS_KEY } from "./belt_audio";
 import { type BeltKit, type BuiltBeltKit, createBeltKit } from "./belt_kit";
 import type { PaintContext } from "./painters/painter";
-
-export { SOUNDS_KEY, type BeltKit };
 
 /** What the scene asks of the shell, and tells it. */
 export interface BeltSceneOptions {

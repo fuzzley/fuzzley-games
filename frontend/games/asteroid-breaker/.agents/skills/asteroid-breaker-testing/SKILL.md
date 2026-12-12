@@ -206,7 +206,8 @@ Run these from `frontend/games/asteroid-breaker/`.
   headless, so a spec spies on `SpritePlayer`'s `play()`, and on
   `LayerPlayer`'s `hold()` and `fetch()` for the beds, both
   `@fz/phaser/sound`'s. `humsIn()` counts the hums a scene holds, after
-  `@fz/phaser/testing`'s `cacheSounds()`, given the scene's `SOUNDS_KEY`.
+  `@fz/phaser/testing`'s `cacheSounds()`, given `SOUNDS_KEY`
+  (`src/scene/belt_audio.ts`).
 - **A thing drawn through `Copies` lies in its layer only while it
   shows.** So `imagesIn()` and `layersOf()` find only the copies that
   show, and a hidden copy keeps the frame, tint, turn, scale and opacity it

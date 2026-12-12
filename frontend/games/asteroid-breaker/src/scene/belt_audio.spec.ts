@@ -33,7 +33,8 @@ import {
   type SoundName,
 } from "../view/effects/audio/sounds";
 import { PATIENCE_MS } from "../view/effects/audio/voice";
-import { type BeltScene, SOUNDS_KEY } from "./belt_scene";
+import { SOUNDS_KEY } from "./belt_audio";
+import type { BeltScene } from "./belt_scene";
 import spritemap from "./sounds/sprite.json";
 
 /** Logs an event of a kind on a field, at its middle, as the rules would. */
