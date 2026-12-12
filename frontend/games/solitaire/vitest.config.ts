@@ -17,14 +17,25 @@ const SRC_ALIAS = {
 const RANDOM_SETUP = "src/random-setup.ts";
 
 const config = angularTests({
+  include: ["src/**/*.ts", "tools/**/*.mjs"],
   exclude: [RANDOM_SETUP, "src/**/testing/**"],
+  // Floors a little under the suite's real figures; raise them as they rise.
   thresholds: {
-    // A floor a little under the suite's real figures; raise it as they
-    // rise.
-    statements: 95,
-    branches: 88,
-    functions: 96,
-    lines: 96,
+    "src/**": {
+      statements: 95,
+      branches: 88,
+      functions: 96,
+      lines: 96,
+    },
+    // Low, since of the scripts only the layout check and the screenshots'
+    // board finder have specs: the card atlas's build, and what runs in
+    // Chrome, are left to the scripts' own runs.
+    "tools/**": {
+      statements: 10,
+      branches: 19,
+      functions: 9,
+      lines: 10,
+    },
   },
   projects: {
     root: import.meta.dirname,
