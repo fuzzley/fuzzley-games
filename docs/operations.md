@@ -171,7 +171,10 @@ anywhere with different configuration.
    the build.
 2. On startup, `docker-entrypoint.d/40-generate-env-config.sh` (run
    automatically by the nginx base image) overwrites the served `env.js` from
-   the container's environment variables.
+   the container's environment variables. A non-empty `GA_AG_MEASUREMENT_ID`
+   other than `G-` followed by letters, digits and dashes is left out of
+   `env.js`, with a line on stderr saying so, and the site is served with
+   analytics off.
 3. `frontend/site/index.html` loads `theme.js` (which picks the palette; the
    build makes it and writes its tag first in the head), then `env.js`, then
    `analytics.js`, the Google Analytics bootstrap, which initializes only
