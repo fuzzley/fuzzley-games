@@ -1,8 +1,7 @@
 // The names of the game's sounds, the one list the sound script builds
 // the sprite from, the view's cues name and the scene plays by, in the
-// order the design's "Sound" lists them and the sprite holds them; and,
-// by sound, the gaps kept between two of one sound and the waves the
-// board's cheers play at.
+// order the sprite holds them; and, by sound, the gaps kept between two of
+// one sound and the waves the board's cheers play at.
 
 import type { FeelTuning } from "../timeline/config/feel";
 

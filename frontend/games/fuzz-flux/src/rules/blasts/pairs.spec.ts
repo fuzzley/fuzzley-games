@@ -2,7 +2,7 @@ import type { KindId } from "../catalog/kinds";
 import type { MadeId } from "../catalog/specials";
 import { type PairId, type Partner, pairOf } from "./pairs";
 
-/** Each pair two specials make, by the two, in the design's "Swapped together" order. */
+/** Each pair two specials make, by the two, in the order `BLAST_IDS` lists their blasts. */
 const PAIRS: readonly (readonly [MadeId, MadeId, PairId])[] = [
   ["dasher-across", "dasher-across", "two-dashers"],
   ["dasher-across", "dasher-down", "two-dashers"],

@@ -1,9 +1,10 @@
 // Less motion, the setting a player turns on in Settings, or the system
-// asks for: as the design's "Accessibility" lists it, no shake, no flash
-// or glow, a quarter of the fluff, no flights to the goal, no hop of the
-// whole board and no gust sway, while swaps, hops and falls stay. A move's
-// draft is built in one motion or the other, and each event plays its own
-// version of what it moves by it.
+// asks for. A move's draft is built in one motion or the other: with Less
+// motion it has no shake, flash or glow, a quarter of the fluff, no
+// flights to the goal, no hop of the whole board and no gust sway, while
+// swaps, hops and falls stay, and each event plays its own version of what
+// it moves by it, as a brick's and a bunch's do. The teaching hand, too,
+// slides with no growing in or out.
 
 import type { FeelTuning } from "./feel";
 import type { Effect } from "../timeline";

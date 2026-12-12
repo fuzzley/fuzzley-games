@@ -1,7 +1,7 @@
 import { BLAST_IDS, MADE_IDS, SPECIAL_IDS } from "./specials";
 
 describe("MADE_IDS", () => {
-  it("lists every special, then the frizzball, the design's five things a bunch leaves", () => {
+  it("lists every special, then the frizzball, the five things a bunch leaves", () => {
     expect(MADE_IDS).toEqual([...SPECIAL_IDS, "frizzball"]);
   });
 });
@@ -11,9 +11,10 @@ describe("BLAST_IDS", () => {
     expect(BLAST_IDS.slice(0, MADE_IDS.length)).toEqual(MADE_IDS);
   });
 
-  // The design's "Swapped together": a wisp and a dasher or a puffer is
-  // one row there, and three blasts here, by what the wisp carries.
-  it("lists each pair the design swaps together after them", () => {
+  // Any two of a dasher, a puffer, a wisp and the frizzball, or two alike,
+  // swapped together make a blast: ten pairs, but a wisp and a dasher make
+  // two, one for each way the dasher runs.
+  it("lists each pair swapped together after them", () => {
     expect(BLAST_IDS.slice(MADE_IDS.length)).toHaveLength(11);
   });
 

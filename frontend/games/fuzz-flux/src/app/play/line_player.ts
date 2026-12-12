@@ -1,5 +1,5 @@
-// Debug-menu automatic move playback: steps through a certificate or replay
-// line one move per board rest, dropping the line whenever the player takes
+// Debug-menu automatic move playback: steps through a certificate's line
+// one move per board rest, dropping the line whenever the player takes
 // over, a move is refused, or another run starts.
 
 import type { LevelInPlay, Move } from "../../rules/run/saved_game";

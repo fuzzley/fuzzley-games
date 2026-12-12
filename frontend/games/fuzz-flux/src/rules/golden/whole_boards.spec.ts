@@ -10,14 +10,13 @@ import type { Level } from "../levels/level";
 import { settle } from "../move/settle";
 import { legalMoves } from "../move/swap";
 
-/** How many random moves are played across the levels' boards, as the sketch's random player made. */
+/** How many random moves are played across the levels' boards. */
 const MOVES = 28_000;
 
 /** The seed of the random player's draws. */
 const SEED = 20261127;
 
-// The sketch's own check of its rules, the design's "The sketch" says: a
-// random player's moves across the boards of the levels the rules play,
+// A random player's moves across the boards of the levels the rules play,
 // a level's share each, each move leaving the board whole.
 describe(
   "random moves on the levels the rules play",

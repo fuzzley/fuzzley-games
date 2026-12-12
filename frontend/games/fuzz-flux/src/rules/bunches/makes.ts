@@ -1,8 +1,8 @@
-// What a bunch leaves behind, and where, by the design's table: the
-// frizzball for 5 or more in a line, a puffer for lines across and down, a
-// dasher for 4 in a line and a wisp for a square of 4, each before the next
-// where a bunch could make two. A bunch a swap made leaves it where the
-// swap moved a fuzzball to; one a fall made, where its shape says.
+// What a bunch leaves behind, and where: the frizzball for 5 or more in a
+// line, a puffer for lines across and down, a dasher for 4 in a line and a
+// wisp for a square of 4, each before the next where a bunch could make
+// two. A bunch a swap made leaves it where the swap moved a fuzzball to;
+// one a fall made, where its shape says.
 
 import { itemAt } from "@fz/core/records";
 import type { Making, Swap } from "../move/record";
@@ -58,7 +58,7 @@ export function makingOf(
   return { what: across ? "dasher-across" : "dasher-down", square };
 }
 
-/** Returns what a bunch leaves by the design's table and its order, or null for one that leaves nothing. */
+/** Returns what a bunch leaves, the first of the frizzball, a puffer, a dasher and a wisp its shape makes, or null for one that leaves nothing. */
 function madeBy(bunch: BunchShape): Made | null {
   const longest = longestLine(bunch).length;
   if (longest >= FRIZZBALL_LINE) {

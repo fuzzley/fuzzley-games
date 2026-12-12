@@ -1,6 +1,6 @@
 // The special fuzzballs, what a bunch can leave behind, and every blast:
-// each special and the frizzball going off alone, and each pair the
-// design's "Swapped together" lists.
+// each special and the frizzball going off alone, and each pair of them
+// swapped together.
 
 /**
  * Every special fuzzball, by the fur it wears: a dasher whose streaks run
@@ -30,8 +30,8 @@ export const MADE_IDS = [
 export type MadeId = (typeof MADE_IDS)[number];
 
 /**
- * Every blast: whatever a bunch leaves going off alone, then each pair the
- * design's "Swapped together" lists, in its order.
+ * Every blast: whatever a bunch leaves going off alone, then each pair of
+ * them swapped together.
  *
  * A wisp swapped with a dasher or a puffer carries it to its square, so
  * that pair's blast is the flight, and the special it carried goes off

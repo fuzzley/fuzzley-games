@@ -1,8 +1,7 @@
 // The debug menu's name for each number of the feel, in words: the moment
-// it plays in, as the design's "The feel, in numbers" names it where it names
-// the number, then what of that moment it sets. The menu shows each number's
-// unit beside its slider, and Copy the numbers writes its id, so a pasted
-// line still names its key.
+// it plays in, then what of that moment it sets. The menu shows each
+// number's unit beside its slider, and Copy the numbers writes its id, so a
+// pasted line still names its key.
 
 import type { FeelTuning } from "../timeline/config/feel";
 
