@@ -11,10 +11,19 @@ import {
   catalogEntry,
   optionValue,
 } from "../provider/game_catalog";
-import { LocalStorageService } from "@fz/ui/storage";
+import { isRecord } from "@fz/core/json";
+import {
+  LocalStorageService,
+  type StoredSignal,
+  storedSignal,
+} from "@fz/ui/storage";
 
 const STORAGE_KEY = "fsolitaire-game";
 const OPTIONS_STORAGE_KEY = "fsolitaire-game-options";
+/** The shape the game chosen is kept in. */
+const STORAGE_VERSION = 1;
+/** The shape the rules chosen are kept in. */
+const OPTIONS_STORAGE_VERSION = 1;
 
 /** Maps each game id to the rule options chosen for it. */
 type StoredOptions = Record<string, GameOptionValues>;
@@ -33,24 +42,20 @@ export class GameCatalogService {
   /** Every game that can be played, in the order they are offered. */
   readonly games: readonly CatalogEntry[] = GAME_CATALOG;
 
+  /** The id of the game on the table, kept as the last one played. */
+  private readonly selectedIdSignal = this.keptChoice();
+
   /**
    * The game to open on when the URL names none: the last one played, or else
    * the first in the catalog.
    */
-  readonly initialGameId = catalogEntry(this.storage.readString(STORAGE_KEY))
-    .id;
-
-  private readonly selectedIdSignal = signal<string>(this.initialGameId);
+  readonly initialGameId = this.selectedIdSignal();
 
   /** The id of the game currently on the table. */
   readonly selectedId = this.selectedIdSignal.asReadonly();
 
   /** Every game's chosen rule options, whether or not it is in play. */
-  private readonly optionsSignal = signal<StoredOptions>(
-    // Checked as each game's are read, by `valuesFor`.
-    (this.storage.readObject(OPTIONS_STORAGE_KEY) as StoredOptions | null) ??
-      {},
-  );
+  private readonly optionsSignal = this.keptOptions();
 
   private readonly sessionSignal = signal<CatalogSession>(
     catalogEntry(this.initialGameId).create(
@@ -150,7 +155,6 @@ export class GameCatalogService {
       [entry.id]: this.valuesFor(entry.id, merged),
     };
     this.optionsSignal.set(updated);
-    this.storage.writeObject(OPTIONS_STORAGE_KEY, updated);
   }
 
   /** Deals a game onto the table by its chosen rules, and remembers it. */
@@ -159,7 +163,55 @@ export class GameCatalogService {
     this.sessionSignal.set(
       entry.create(this.valuesFor(entry.id, this.optionsSignal())),
     );
-    this.storage.writeString(STORAGE_KEY, entry.id);
+  }
+
+  /**
+   * Returns the id of the game last played, kept as it changes, once the id
+   * a build before versions stored bare is rewritten in this build's shape.
+   */
+  private keptChoice(): StoredSignal<string> {
+    const earlier = this.storage.readString(STORAGE_KEY);
+    if (earlier !== null && !earlier.startsWith("{")) {
+      this.storage.writeVersioned(STORAGE_KEY, STORAGE_VERSION, {
+        gameId: catalogEntry(earlier).id,
+      });
+    }
+    return storedSignal({
+      key: STORAGE_KEY,
+      version: STORAGE_VERSION,
+      read: (saved) => {
+        const gameId = saved?.["gameId"];
+        return catalogEntry(typeof gameId === "string" ? gameId : null).id;
+      },
+      write: (gameId) => ({ gameId }),
+    });
+  }
+
+  /**
+   * Returns every game's chosen rules, kept as they change, once the rules a
+   * build before versions stored bare are rewritten in this build's shape.
+   */
+  private keptOptions(): StoredSignal<StoredOptions> {
+    const earlier = this.storage.readObject(OPTIONS_STORAGE_KEY);
+    if (isRecord(earlier) && !("version" in earlier)) {
+      this.storage.writeVersioned(
+        OPTIONS_STORAGE_KEY,
+        OPTIONS_STORAGE_VERSION,
+        {
+          games: earlier,
+        },
+      );
+    }
+    return storedSignal({
+      key: OPTIONS_STORAGE_KEY,
+      version: OPTIONS_STORAGE_VERSION,
+      read: (saved) => {
+        const games = saved?.["games"];
+        // Checked as each game's are read, by `valuesFor`.
+        return isRecord(games) ? (games as StoredOptions) : {};
+      },
+      write: (games) => ({ games }),
+    });
   }
 
   /** Returns the stored values for a game, dropping anything unrecognised. */

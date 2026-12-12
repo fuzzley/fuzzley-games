@@ -27,10 +27,9 @@ game's, in [frontend/games/AGENTS.md](../AGENTS.md), the frontend's, in
   one asks. That line also puts a spec in the `dom` project, the only one
   that loads Angular's compiler, so a spec that imports a library's Angular
   entry, such as `@fz/game-ui/bug_report`, carries it too.
-- **The game choice, the rule options and the game in play are stored bare,
-  with no version, through `LocalStorageService` alone,** not through
-  `storedSignal()` and `keepSaved()` as every game's rules ask. Those read
-  an entry with no version as none, so one moved onto them first reads or
-  rewrites the bare entry, as `RecentGamesService` and
-  `PresentationSettingsService` do, or every player loses what they had
-  stored.
+- **The game in play is stored bare, with no version, through
+  `LocalStorageService` alone,** not with `keepSaved()` as every game's
+  rules ask. That reads an entry with no version as none, so moving the
+  game there first rewrites the bare entry, as `GameCatalogService` and
+  `PresentationSettingsService` do, or every player loses the game they
+  had under way.

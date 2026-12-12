@@ -30,6 +30,7 @@ import {
   siteImagesFolder,
   writeSiteImages,
 } from "@fz/dev/screenshots";
+import { versionedJson } from "@fz/dev/script";
 import sharp from "sharp";
 import { seedFrom } from "../src/engine/core/random/seed_from.ts";
 
@@ -61,6 +62,13 @@ const DEAL_SEED = "screenshots";
  * alone, and its deal hangs on no other game in the catalog.
  */
 const LAST_GAME_KEY = "fsolitaire-game";
+
+/**
+ * The version of the shape the last game is kept in, which follows
+ * `GameCatalogService`'s `STORAGE_VERSION`. Kept at another, it would be
+ * read as no game, and the page would deal its first game before this one.
+ */
+const LAST_GAME_VERSION = 1;
 
 /**
  * How long to let a board settle once its game is running, while the card
@@ -177,7 +185,9 @@ async function capture(page, baseUrl, id) {
   await setUpPage(page, {
     theme: THEME,
     seed: seedFrom([DEAL_SEED, id]),
-    stored: { [LAST_GAME_KEY]: id },
+    stored: {
+      [LAST_GAME_KEY]: versionedJson(LAST_GAME_VERSION, { gameId: id }),
+    },
   });
   await page.navigate(new URL(`#/${id}`, baseUrl).href);
   const state = await page.evaluate(waitForGame, SETTLE_MS);
