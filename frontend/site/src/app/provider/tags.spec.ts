@@ -1,5 +1,5 @@
 import { GAMES } from "./games";
-import { ROWS } from "./rows";
+import { ROWS, rowShows } from "./rows";
 import { TAGS } from "./tags";
 
 // The rules every tag keeps, whatever games the catalog lists.
@@ -20,8 +20,7 @@ describe("TAGS", () => {
 
   it("puts every game in a row of the home page", () => {
     const homeless = GAMES.filter(
-      (game) =>
-        !ROWS.some((row) => row.shows.some((tag) => game.tags.includes(tag))),
+      (game) => !ROWS.some((row) => rowShows(row, game)),
     ).map((game) => game.slug);
 
     expect(homeless).toEqual([]);

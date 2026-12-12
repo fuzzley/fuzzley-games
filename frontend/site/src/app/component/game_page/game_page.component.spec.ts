@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from "@testing-library/angular";
 import type { Game } from "../../model/game";
 import {
@@ -107,6 +108,47 @@ describe("GamePageComponent", () => {
       "href",
       "/",
     );
+  });
+
+  /** Returns where each of the page's tags leads, by its name. */
+  function tagLinks(): Record<string, string | null> {
+    const tags = screen.getByRole("list", { name: "Tags" });
+    return Object.fromEntries(
+      within(tags)
+        .getAllByRole("link")
+        .map((link) => [link.textContent.trim(), link.getAttribute("href")]),
+    );
+  }
+
+  it("leads from each tag a row shows to the row's page, those first", async () => {
+    await renderPage("fuzz-flux");
+
+    expect(Object.entries(tagLinks()).slice(0, 2)).toEqual([
+      ["Originals", "/category/originals"],
+      ["Puzzle", "/category/puzzles"],
+    ]);
+  });
+
+  it("leads from any other tag to a page of its own", async () => {
+    await renderPage("fuzz-flux");
+
+    expect(tagLinks()["Match-3"]).toBe("/category/match-3");
+  });
+
+  it("leads from a solitaire family to its heading on the Solitaire page", async () => {
+    await renderPage("klondike");
+
+    expect(tagLinks()).toEqual({
+      Solitaire: "/category/solitaire",
+      Cards: "/category/cards",
+      Klondike: "/category/solitaire#klondike",
+    });
+  });
+
+  it("shows the tags of a game still to come", async () => {
+    await renderPage("reversi");
+
+    expect(tagLinks()).toEqual({ Board: "/category/puzzles" });
   });
 
   it("says who plays a game and for how long", async () => {

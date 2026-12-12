@@ -1,0 +1,28 @@
+:host {
+  display: block;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fz-space-2);
+  list-style: none;
+}
+
+// Smaller than a tap target, as a chip beside others is, and still past the
+// 24 px a pointer needs.
+.tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--fz-space-8);
+  padding: 0 var(--fz-space-3);
+  border: 1px solid var(--fz-line);
+  border-radius: var(--fz-radius-pill);
+  color: var(--fz-text);
+  font-size: var(--fz-font-sm);
+  font-weight: 600;
+
+  &:hover {
+    background: var(--fz-wash-2);
+  }
+}

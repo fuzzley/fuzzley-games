@@ -40,6 +40,10 @@ h1 {
   color: var(--fz-muted);
 }
 
+app-tag-chips {
+  margin-top: var(--fz-space-3);
+}
+
 // The space the game itself will fill.
 .stage {
   display: grid;

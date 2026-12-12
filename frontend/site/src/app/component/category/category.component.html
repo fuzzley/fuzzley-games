@@ -1,13 +1,15 @@
-@if (row(); as row) {
+@if (view(); as view) {
   <main class="page">
     <a class="back" routerLink="/">All games</a>
     <div class="head">
-      <h1>{{ row.name }}</h1>
-      <span class="count">{{ count() }}</span>
+      <h1>{{ view.name }}</h1>
+      <span class="count">{{ view.count }}</span>
     </div>
-    <p class="description">{{ row.description }}</p>
+    @if (view.description; as description) {
+      <p class="description">{{ description }}</p>
+    }
     <ul class="grid">
-      @for (tile of tiles(); track tile.game.slug) {
+      @for (tile of view.tiles; track tile.game.slug) {
         <li><app-game-tile [game]="tile.game" [eager]="tile.eager" /></li>
       }
     </ul>

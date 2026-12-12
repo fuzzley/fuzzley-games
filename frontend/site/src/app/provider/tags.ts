@@ -1,4 +1,7 @@
-/** The tags a game can carry. */
+/**
+ * The tags a game can carry, in the order a game's page lists them after
+ * those a row shows.
+ */
 export const TAGS = [
   { id: "originals", name: "Originals" },
   { id: "solitaire", name: "Solitaire" },

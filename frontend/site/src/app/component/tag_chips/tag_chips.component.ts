@@ -1,0 +1,14 @@
+import { Component, input } from "@angular/core";
+import { RouterLink } from "@angular/router";
+import type { TagChip } from "../../service/game_catalog.service";
+
+/** Lists a game's tags, each a link to the page that lists its kind. */
+@Component({
+  selector: "app-tag-chips",
+  imports: [RouterLink],
+  templateUrl: "./tag_chips.component.html",
+  styleUrl: "./tag_chips.component.scss",
+})
+export class TagChipsComponent {
+  readonly chips = input.required<readonly TagChip[]>();
+}

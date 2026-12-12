@@ -17,6 +17,7 @@
             may change.
           </p>
         }
+        <app-tag-chips [chips]="view.chips" />
         <a class="fz-button play-cta" [href]="play.href">
           <fz-icon name="play" />
           Play {{ view.game.name }}
@@ -60,6 +61,7 @@
           </h1>
           <p class="blurb">{{ view.game.blurb }}</p>
           <p class="meta">{{ view.meta }}</p>
+          <app-tag-chips [chips]="view.chips" />
         </div>
       </div>
 

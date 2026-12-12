@@ -14,7 +14,18 @@ import { GameThumbComponent } from "../game_thumb/game_thumb.component";
  * How many tiles at the top of a list load their pictures at once: about a
  * row, which is in view as the page opens.
  */
-export const EAGER_TILES = 6;
+const EAGER_TILES = 6;
+
+/** Describes a game's tile in a list, and whether its picture loads at once. */
+export interface Tile {
+  readonly game: Game;
+  readonly eager: boolean;
+}
+
+/** Returns a list's tiles, the first `EAGER_TILES` loading their pictures at once. */
+export function tilesOf(games: readonly Game[]): readonly Tile[] {
+  return games.map((game, index) => ({ game, eager: index < EAGER_TILES }));
+}
 
 /** Returns the badge beside a game's name: coming soon, in development, or none. */
 function badgeFor(game: Game): string | null {

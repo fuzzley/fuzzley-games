@@ -1,3 +1,4 @@
+import type { Game } from "../model/game";
 import type { TagId } from "./tags";
 
 /** Describes a row of the home page but for its id: a name, and the tags whose games it shows. */
@@ -67,4 +68,12 @@ export type RowId = (typeof ROWS)[number]["id"];
 /** Describes a row of the home page: a name, and the tags whose games it shows. */
 export interface Row extends RowFields {
   readonly id: RowId;
+}
+
+/** Returns whether a row shows a game: whether the game carries any tag it shows. */
+export function rowShows(
+  row: Pick<Row, "shows">,
+  game: Pick<Game, "tags">,
+): boolean {
+  return row.shows.some((tag) => game.tags.includes(tag));
 }

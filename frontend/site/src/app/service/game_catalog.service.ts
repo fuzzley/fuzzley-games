@@ -1,13 +1,34 @@
 import { Injectable, InjectionToken, inject } from "@angular/core";
 import type { Game } from "../model/game";
-import { ROWS, type Row, type RowId } from "../provider/rows";
+import { ROWS, type Row, type RowId, rowShows } from "../provider/rows";
 import { GAMES } from "../provider/games";
-import { TAGS, type Tag } from "../provider/tags";
+import { TAGS, type Tag, type TagId } from "../provider/tags";
 
 /** Holds the rows, tags and games a catalog answers for. */
 export interface CatalogData {
   readonly rows: readonly Row[];
   readonly tags: readonly Tag[];
+  readonly games: readonly Game[];
+}
+
+/** Describes one of a game's tags as its page shows it, with where it leads. */
+export interface TagChip {
+  readonly tag: Tag;
+  /** The row that shows the tag, or null. */
+  readonly row: Row | null;
+  /** The page it leads to, as the router's commands. */
+  readonly link: readonly string[];
+  /** The heading on that page it leads to, if any. */
+  readonly fragment: string | undefined;
+}
+
+/** Describes what a /category/<id> page lists: a row's games, or a tag's. */
+export interface CategoryPage {
+  readonly name: string;
+  /** The line under its name, or null for a tag's page, whose name says it. */
+  readonly description: string | null;
+  /** The row it lists, or null for a tag's page. */
+  readonly row: Row | null;
   readonly games: readonly Game[];
 }
 
@@ -43,7 +64,7 @@ export class GameCatalog {
     const shown = new Set<Game>();
     return new Map(
       this.rows.map((row) => {
-        const games = this.games.filter((game) => this.holds(row, game));
+        const games = this.games.filter((game) => rowShows(row, game));
         const fresh = games.filter((game) => !shown.has(game));
         const again = games.filter((game) => shown.has(game));
         for (const game of fresh) shown.add(game);
@@ -85,9 +106,75 @@ export class GameCatalog {
     return this.rows.find((row) => row.id === id);
   }
 
+  /**
+   * Returns what the /category/<id> page lists: a row's games, or those of a
+   * tag no row shows or groups, as the others lead to their row's page.
+   */
+  findCategory(id: string): CategoryPage | undefined {
+    const row = this.findRow(id);
+    if (row) {
+      const { name, description } = row;
+      return { name, description, row, games: this.gamesIn(row.id) };
+    }
+    const tag = this.tags.find(
+      (candidate) =>
+        candidate.id === id &&
+        !this.rows.some(
+          (other) =>
+            other.shows.includes(candidate.id) ||
+            other.groups.includes(candidate.id),
+        ),
+    );
+    return tag
+      ? {
+          name: tag.name,
+          description: null,
+          row: null,
+          games: this.gamesTagged(tag.id),
+        }
+      : undefined;
+  }
+
+  /** Returns the games that carry a tag, in the catalog's order. */
+  gamesTagged(id: TagId): readonly Game[] {
+    return this.games.filter((game) => game.tags.includes(id));
+  }
+
+  /**
+   * Returns a game's tags as its page shows them: first those a row shows,
+   * leading to its page, in the rows' order; then the rest, in the tags'
+   * order, a tag a row groups leading to its heading on the row's page and
+   * any other to a page of its own.
+   */
+  chipsOf(game: Game): readonly TagChip[] {
+    const carried = this.tags.filter((tag) => game.tags.includes(tag.id));
+    const shown = this.rows.flatMap((row) =>
+      carried
+        .filter((tag) => row.shows.includes(tag.id))
+        .map((tag) => ({
+          tag,
+          row,
+          link: ["/category", row.id],
+          fragment: undefined,
+        })),
+    );
+    const rest = carried
+      .filter((tag) => !shown.some((chip) => chip.tag === tag))
+      .map((tag) => {
+        const grouping = this.rows.find((row) => row.groups.includes(tag.id));
+        return {
+          tag,
+          row: null,
+          link: ["/category", grouping?.id ?? tag.id],
+          fragment: grouping ? tag.id : undefined,
+        };
+      });
+    return [...shown, ...rest];
+  }
+
   /** Returns the rows a game is in, in the home page's order. */
   rowsOf(game: Game): readonly Row[] {
-    return this.rows.filter((row) => this.holds(row, game));
+    return this.rows.filter((row) => rowShows(row, game));
   }
 
   /** Returns a row's games, those no earlier row holds first. */
@@ -109,10 +196,5 @@ export class GameCatalog {
     );
     const named = matches.filter((game) => within(this.nameText.get(game)));
     return [...named, ...matches.filter((game) => !named.includes(game))];
-  }
-
-  /** Returns whether a row shows a game. */
-  private holds(row: Row, game: Game): boolean {
-    return row.shows.some((tag) => game.tags.includes(tag));
   }
 }

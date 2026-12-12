@@ -8,17 +8,9 @@ import {
 } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { AnnouncerService } from "@fz/ui/announcer";
-import { type Game, describeGameCount } from "../../model/game";
+import { describeGameCount } from "../../model/game";
 import { GameCatalog } from "../../service/game_catalog.service";
-import {
-  EAGER_TILES,
-  GameTileComponent,
-} from "../game_tile/game_tile.component";
-
-/** Returns a list's tiles, the first of them loading their pictures at once. */
-function tilesOf(games: readonly Game[]): { game: Game; eager: boolean }[] {
-  return games.map((game, index) => ({ game, eager: index < EAGER_TILES }));
-}
+import { GameTileComponent, tilesOf } from "../game_tile/game_tile.component";
 
 /**
  * Shows the home page: one short row for each of the catalog's rows, linking

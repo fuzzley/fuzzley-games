@@ -16,6 +16,7 @@ import {
 import { GameCatalog } from "../../service/game_catalog.service";
 import { GameThumbComponent } from "../game_thumb/game_thumb.component";
 import { NotFoundComponent } from "../not_found/not_found.component";
+import { TagChipsComponent } from "../tag_chips/tag_chips.component";
 
 /**
  * Shows a single game's page, which opens the game itself full-page, or says it
@@ -27,7 +28,13 @@ import { NotFoundComponent } from "../not_found/not_found.component";
  */
 @Component({
   selector: "app-game-page",
-  imports: [RouterLink, GameThumbComponent, IconComponent, NotFoundComponent],
+  imports: [
+    RouterLink,
+    GameThumbComponent,
+    IconComponent,
+    NotFoundComponent,
+    TagChipsComponent,
+  ],
   templateUrl: "./game_page.component.html",
   styleUrl: "./game_page.component.scss",
 })
@@ -43,6 +50,7 @@ export class GamePageComponent {
     if (!game) return null;
     return {
       game,
+      chips: this.catalog.chipsOf(game),
       meta: `${describePlayers(game.players)}, about ${describeLength(game.minutes)} a game`,
       // Where the game is played, and its screenshot; null for one to come.
       play: game.play

@@ -46,6 +46,30 @@ describe("CategoryComponent", () => {
     );
   });
 
+  it("lists every game carrying a tag no row shows, under the tag's name", async () => {
+    await renderCategory("cards");
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Cards" }),
+    ).toBeInTheDocument();
+    expect(
+      screen
+        .getAllByRole("link", { name: /^(Klondike|Baker’s Game)/ })
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["/games/klondike", "/games/bakers-game"]);
+  });
+
+  it("gives no page to a tag a row shows", async () => {
+    await renderCategory("puzzle");
+
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "There’s no category at this address.",
+      }),
+    ).toBeInTheDocument();
+  });
+
   it("says when there's no category at the address", async () => {
     await renderCategory("hearts");
 

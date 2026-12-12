@@ -21,11 +21,12 @@ h1 {
 }
 
 .description {
-  margin: 0.25rem 0 1.5rem;
+  margin-top: 0.25rem;
   color: var(--fz-muted);
 }
 
 .grid {
+  margin-top: 1.5rem;
   list-style: none;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));

@@ -11,7 +11,7 @@ const gameTitle: ResolveFn<string> = (route) =>
   "Game not found";
 
 const categoryTitle: ResolveFn<string> = (route) =>
-  inject(GameCatalog).findRow(route.paramMap.get("id") ?? "")?.name ??
+  inject(GameCatalog).findCategory(route.paramMap.get("id") ?? "")?.name ??
   "Category not found";
 
 /**

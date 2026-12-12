@@ -65,6 +65,12 @@ describe("routes", () => {
     expect(document.title).toBe("Fuzzley Originals – Fuzzley Games");
   });
 
+  it("titles a tag's page after the tag", async () => {
+    await open("/category/logic");
+
+    expect(document.title).toBe("Logic – Fuzzley Games");
+  });
+
   it("sends the old Classics address to Puzzles", async () => {
     await open("/category/classics");
 

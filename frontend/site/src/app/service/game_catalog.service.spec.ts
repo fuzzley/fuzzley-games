@@ -37,6 +37,93 @@ describe("GameCatalog", () => {
     expect(catalog.findRow("classics")).toBeUndefined();
   });
 
+  /** Returns what a category page lists, as plain data. */
+  function categoryAt(id: string): object | undefined {
+    const page = catalog.findCategory(id);
+    return (
+      page && {
+        name: page.name,
+        description: page.description,
+        row: page.row?.id ?? null,
+        games: page.games.map((game) => game.slug),
+      }
+    );
+  }
+
+  it("finds a row's page, listing its games in the home page's order", () => {
+    expect(categoryAt("puzzles")).toEqual({
+      name: "Puzzles",
+      description: "Puzzles and board games.",
+      row: "puzzles",
+      games: ["minesweeper", "reversi", "fuzz-flux"],
+    });
+  });
+
+  it("finds the page of a tag no row shows or groups, with no line", () => {
+    expect(categoryAt("logic")).toEqual({
+      name: "Logic",
+      description: null,
+      row: null,
+      games: ["minesweeper"],
+    });
+  });
+
+  it.each(["puzzle", "klondike", "hearts"])(
+    "finds no page for %s, which a row shows or groups, or no tag is",
+    (id) => {
+      expect(catalog.findCategory(id)).toBeUndefined();
+    },
+  );
+
+  it("lists the games carrying a tag, in the catalog's order", () => {
+    expect(catalog.gamesTagged("puzzle").map((game) => game.slug)).toEqual([
+      "fuzz-flux",
+      "minesweeper",
+    ]);
+  });
+
+  /** Returns a game's chips as plain data. */
+  function chipsOf(slug: string): object[] {
+    return catalog.chipsOf(testGame(slug)).map((chip) => ({
+      name: chip.tag.name,
+      row: chip.row?.id ?? null,
+      link: [...chip.link],
+      fragment: chip.fragment,
+    }));
+  }
+
+  it("gives a game's tags those a row shows first, each leading to the row", () => {
+    expect(chipsOf("fuzz-flux")).toEqual([
+      {
+        name: "Originals",
+        row: "originals",
+        link: ["/category", "originals"],
+        fragment: undefined,
+      },
+      {
+        name: "Puzzle",
+        row: "puzzles",
+        link: ["/category", "puzzles"],
+        fragment: undefined,
+      },
+      {
+        name: "Match-3",
+        row: null,
+        link: ["/category", "match-3"],
+        fragment: undefined,
+      },
+    ]);
+  });
+
+  it("leads from a tag a row groups to its heading on the row's page", () => {
+    expect(chipsOf("bakers-game")).toContainEqual({
+      name: "FreeCell",
+      row: null,
+      link: ["/category", "solitaire"],
+      fragment: "freecell",
+    });
+  });
+
   it("gives every row a game carries, in the home page's order", () => {
     expect(catalog.rowsOf(testGame("fuzz-flux")).map((row) => row.id)).toEqual([
       "originals",
