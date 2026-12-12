@@ -1,4 +1,5 @@
-import { exactMath } from "./index.ts";
+import type { Config } from "eslint/config";
+import { exactMath, phaserGameLayers } from "./index.ts";
 import { FIRST_LINT_TIMEOUT_MS, lint } from "../../testing/eslint_harness.ts";
 
 /** The rule each of exact arithmetic's refusals breaks. */
@@ -7,7 +8,7 @@ const SYNTAX = "no-restricted-syntax";
 /** A row of a table: what it names, and a module that uses it. */
 type Row = readonly [name: string, code: string];
 
-/** What standalone `exactMath()` refuses. */
+/** What exact arithmetic refuses, in every preset that holds code to it. */
 const KEPT_OFF: readonly Row[] = [
   ["Math.sin()", "export const read = Math.sin(1);\n"],
   ["Math.cos()", "export const read = Math.cos(1);\n"],
@@ -19,8 +20,6 @@ const KEPT_OFF: readonly Row[] = [
   ["Math.exp()", "export const read = Math.exp(1);\n"],
   ["Math.log()", "export const read = Math.log(2);\n"],
   ["Math.cbrt()", "export const read = Math.cbrt(8);\n"],
-  ["Math.random()", "export const read = Math.random();\n"],
-  ["Math.imul()", "export const read = Math.imul(7, 9);\n"],
   [
     "Math.clz32(), though exact, until someone checks it",
     "export const read = Math.clz32(1);\n",
@@ -43,7 +42,17 @@ const KEPT_OFF: readonly Row[] = [
   ["**=", "let read = 2;\nread **= 3;\nexport { read };\n"],
 ];
 
-/** What standalone `exactMath()` lets by. */
+/**
+ * What exact arithmetic refuses, and a preset may refuse by a rule of its
+ * own instead, with its own reason, so it is reported once: a number drawn
+ * from no seed, and a seed mixed by hand.
+ */
+const KEPT_OFF_BY_OWN_RULE: readonly Row[] = [
+  ["Math.random()", "export const read = Math.random();\n"],
+  ["Math.imul()", "export const read = Math.imul(7, 9);\n"],
+];
+
+/** What exact arithmetic lets by, in every preset that holds code to it. */
 const LET_BY: readonly Row[] = [
   ...[
     "abs",
@@ -63,39 +72,87 @@ const LET_BY: readonly Row[] = [
   ["+ - * /", "export const read = ((1 + 2 - 3) * 4) / 5;\n"],
 ];
 
-/** Returns the file a row's module is written to, under `src/exact/`. */
-function rowFile(row: number): string {
-  return `src/exact/row_${String(row)}.ts`;
+/** Describes a preset that holds code to exact arithmetic, as the tables lint it. */
+interface Holder {
+  /** Names it in its cases' titles. */
+  readonly name: string;
+  /** The folder it holds, from the workspace's, where each row's module is written. */
+  readonly folder: string;
+  /** Its blocks. */
+  readonly blocks: readonly Config[];
+  /** The rule it keeps code off {@link KEPT_OFF_BY_OWN_RULE}'s rows by. */
+  readonly ownRule: string;
+}
+
+/** Each preset that holds code to exact arithmetic. */
+const HOLDERS: readonly Holder[] = [
+  {
+    name: "exactMath()",
+    folder: "src/exact",
+    blocks: exactMath({ files: ["src/exact/**/*.ts"] }),
+    ownRule: SYNTAX,
+  },
+  {
+    name: "phaserGameLayers({ exact })",
+    folder: "src/rules",
+    blocks: phaserGameLayers({ exact: true }),
+    ownRule: "no-restricted-properties",
+  },
+];
+
+/** Returns the file a row's module is written to, in a folder. */
+function rowFile(folder: string, row: number): string {
+  return `${folder}/row_${String(row)}.ts`;
 }
 
 /** Returns a table's modules, each in its row's file. */
-function rowFiles(table: readonly Row[]): Readonly<Record<string, string>> {
-  return Object.fromEntries(table.map(([, code], row) => [rowFile(row), code]));
+function rowFiles(
+  folder: string,
+  table: readonly Row[],
+): Readonly<Record<string, string>> {
+  return Object.fromEntries(
+    table.map(([, code], row) => [rowFile(folder, row), code]),
+  );
 }
 
 /** Returns a table's rows' names, each with its row's file. */
-function rowCases(table: readonly Row[]): [string, string][] {
-  return table.map(([name], row) => [name, rowFile(row)]);
+function rowCases(folder: string, table: readonly Row[]): [string, string][] {
+  return table.map(([name], row) => [name, rowFile(folder, row)]);
 }
 
-describe("exactMath", () => {
+describe.each(HOLDERS)("$name", ({ folder, blocks, ownRule }) => {
   let keptOff: Record<string, string[]> = {};
+  let keptOffByOwnRule: Record<string, string[]> = {};
   let letBy: Record<string, string[]> = {};
 
+  // Each table is linted once, as one program with each row's module a file
+  // of its own, so its cases share a lint rather than taking one each.
   beforeAll(async () => {
-    const preset = exactMath({ files: ["src/exact/**/*.ts"] });
-    keptOff = await lint(rowFiles(KEPT_OFF), preset);
-    letBy = await lint(rowFiles(LET_BY), preset);
+    keptOff = await lint(rowFiles(folder, KEPT_OFF), blocks);
+    keptOffByOwnRule = await lint(
+      rowFiles(folder, KEPT_OFF_BY_OWN_RULE),
+      blocks,
+    );
+    letBy = await lint(rowFiles(folder, LET_BY), blocks);
   }, FIRST_LINT_TIMEOUT_MS);
 
-  it.each(rowCases(KEPT_OFF))("keeps held files off %s", (_, file) => {
+  it.each(rowCases(folder, KEPT_OFF))("keeps held files off %s", (_, file) => {
     expect(keptOff[file]).toEqual([SYNTAX]);
   });
 
-  it.each(rowCases(LET_BY))("lets held files use %s", (_, file) => {
+  it.each(rowCases(folder, KEPT_OFF_BY_OWN_RULE))(
+    "keeps held files off %s, once",
+    (_, file) => {
+      expect(keptOffByOwnRule[file]).toEqual([ownRule]);
+    },
+  );
+
+  it.each(rowCases(folder, LET_BY))("lets held files use %s", (_, file) => {
     expect(letBy[file]).toEqual([]);
   });
+});
 
+describe("exactMath({ files })", () => {
   it("leaves files it does not name free to use every function of Math and **", async () => {
     const problems = await lint(
       {

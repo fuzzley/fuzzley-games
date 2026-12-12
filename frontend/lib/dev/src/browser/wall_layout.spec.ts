@@ -155,7 +155,10 @@ function layTitle(
   vi.spyOn(title, "scrollWidth", "get").mockReturnValue(scrollWidth);
 }
 
-/** Mounts a Coming next panel with mocked rects and gaps. */
+/**
+ * Mounts a Coming next panel with mocked rects and gaps, its rows' gap in CSS
+ * px, or null for none written, which the page reads as `normal`.
+ */
 function layComingNext({
   gap = 8,
   rowGap = 4,
@@ -165,18 +168,20 @@ function layComingNext({
   wordsTop = 180,
 }: {
   gap?: number;
-  rowGap?: number;
+  rowGap?: number | null;
   levelBottom?: number;
   box?: DOMRect;
   rows?: readonly DOMRect[];
   wordsTop?: number;
 } = {}): void {
   const items = rows.map(() => '<div class="row"></div>').join("");
+  const rowsStyle =
+    rowGap === null ? "" : ` style="row-gap: ${String(rowGap)}px"`;
   const panel = document.createElement("fz-coming-next");
   panel.style.rowGap = `${String(gap)}px`;
   panel.innerHTML = `
     <p class="name">Gatehouse</p>
-    <div class="rows" style="row-gap: ${String(rowGap)}px">${items}</div>
+    <div class="rows"${rowsStyle}>${items}</div>
     <p class="words">2 rows</p>`;
   document.body.append(panel);
   const level = panel.querySelector(".name");
@@ -263,7 +268,64 @@ describe("inspectComingNext", () => {
     ]);
   });
 
-  it("reports a row cut in two at the top or bottom of its box", () => {
+  it("allows a row's height of space above rows with no gap written between them, when rows overflow horizontally", () => {
+    // 1st row sits 30px below level+gap (= 30 + 0, the page reading no gap as `normal`).
+    layComingNext({
+      gap: 0,
+      rowGap: null,
+      levelBottom: 100,
+      box: new DOMRect(10, 100, 160, 70),
+      rows: [new DOMRect(10, 130, 160, 30), new DOMRect(200, 130, 160, 30)],
+      wordsTop: 160,
+    });
+
+    expect(inspectComingNext()).toEqual([]);
+  });
+
+  it("reports space above exceeding a row's height over rows with no gap written between them, when rows overflow horizontally", () => {
+    // 1st row sits 31px below level+gap (> 30 + 0).
+    layComingNext({
+      gap: 0,
+      rowGap: null,
+      levelBottom: 100,
+      box: new DOMRect(10, 100, 160, 70),
+      rows: [new DOMRect(10, 131, 160, 30), new DOMRect(200, 131, 160, 30)],
+      wordsTop: 161,
+    });
+
+    expect(inspectComingNext()).toEqual([
+      "Coming next leaves 31 CSS px empty between the level's name and its wall's picture.",
+    ]);
+  });
+
+  it("reports the space above the rows that show, not above their box, where the box stands low under the level's name", () => {
+    // The box's head is 40px below level+gap, its 1st row's 50px (> 30 + 4).
+    layComingNext({
+      gap: 0,
+      rowGap: 4,
+      levelBottom: 100,
+      box: new DOMRect(10, 140, 160, 70),
+      rows: [new DOMRect(10, 150, 160, 30), new DOMRect(200, 150, 160, 30)],
+      wordsTop: 180,
+    });
+
+    expect(inspectComingNext()).toEqual([
+      "Coming next leaves 50 CSS px empty between the level's name and its wall's picture.",
+    ]);
+  });
+
+  it("reports a row cut in two at the head of its box", () => {
+    layComingNext({
+      rows: [new DOMRect(10, 100, 160, 30), new DOMRect(10, 134, 160, 30)],
+      wordsTop: 172,
+    });
+
+    expect(inspectComingNext()).toEqual([
+      "Coming next cuts a row of its wall's picture in two.",
+    ]);
+  });
+
+  it("reports a row cut in two at the foot of its box", () => {
     layComingNext({
       box: new DOMRect(10, 108, 160, 50),
       rows: [new DOMRect(10, 108, 160, 30), new DOMRect(10, 142, 160, 30)],
@@ -272,6 +334,12 @@ describe("inspectComingNext", () => {
     expect(inspectComingNext()).toContain(
       "Coming next cuts a row of its wall's picture in two.",
     );
+  });
+
+  it("finds nothing wrong with a panel with no rows waiting to picture, however much space it leaves", () => {
+    layComingNext({ levelBottom: 80, rows: [], wordsTop: 200 });
+
+    expect(inspectComingNext()).toEqual([]);
   });
 
   it("reports extra space above or below the wall's picture", () => {

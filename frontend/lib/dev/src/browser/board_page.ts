@@ -143,10 +143,10 @@ export interface DeckSpare {
   readonly least: number;
 }
 
-/** The least width and height a side panel may be, in CSS px (`PANEL_WIDTH_CSS_PX.least` in `@fz/phaser/layout`). */
+/** The least width a side panel may be, in CSS px (`PANEL_WIDTH_CSS_PX.least` in `@fz/phaser/layout`, whose spec holds the two equal). */
 export const SIDE_PANEL_LEAST_PX = 172;
 
-/** The gap between a board and its side panels, in CSS px (`PANEL_GAP_CSS_PX` in `@fz/phaser/layout`). */
+/** The gap between a board and its side panels, in CSS px (`PANEL_GAP_CSS_PX` in `@fz/phaser/layout`, whose spec holds the two equal). */
 export const SIDE_PANEL_GAP_PX = 12;
 
 /**

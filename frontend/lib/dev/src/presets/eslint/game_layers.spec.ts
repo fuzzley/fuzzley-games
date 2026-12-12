@@ -778,24 +778,9 @@ describe("phaserGameLayers({ exact })", () => {
   /** The rule each of exact arithmetic's refusals breaks. */
   const SYNTAX = "no-restricted-syntax";
 
-  // The full refusal/allowlist matrix for inexactMathSyntax() is held by
-  // exact_math.spec.ts; these cases verify phaserGameLayers()'s own wiring.
-  it("keeps the rules off inexact arithmetic and lets exact arithmetic by", async () => {
-    const problems = await lint(
-      {
-        "src/rules/inexact.ts": "export const read = Math.sin(1) + 2 ** 3;\n",
-        "src/rules/exact.ts":
-          "export const read = Math.sqrt(Math.abs(-4)) * 2;\n",
-      },
-      phaserGameLayers({ exact: true }),
-    );
-
-    expect(problems).toEqual({
-      "src/rules/inexact.ts": [SYNTAX, SYNTAX],
-      "src/rules/exact.ts": [],
-    });
-  });
-
+  // exact_math.spec.ts holds the rules to what exact arithmetic refuses and
+  // lets by, as it holds exactMath()'s files; these cases hold what else
+  // phaserGameLayers() holds to it.
   it("holds the files a game names as the rules are to exact arithmetic too", async () => {
     const code = "export const read = Math.sin(1);\n";
 

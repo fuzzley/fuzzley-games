@@ -1,5 +1,10 @@
+import { SIDE_PANEL_GAP_PX, SIDE_PANEL_LEAST_PX } from "@fz/dev/board-page";
 import type { PixelRect } from "./layout";
-import { sidePanels } from "./side_panels";
+import {
+  PANEL_GAP_CSS_PX,
+  PANEL_WIDTH_CSS_PX,
+  sidePanels,
+} from "./side_panels";
 
 /** A roomy window's room at 1×, 1280 by 800 CSS px from the canvas's corner. */
 const ROOM: PixelRect = { x: 0, y: 0, width: 1280, height: 800 };
@@ -160,5 +165,14 @@ describe("sidePanels", () => {
     const empty = { x: 0, y: 0, width: 0, height: 0 };
 
     expect(sidePanels(empty, empty, 1)).toBeNull();
+  });
+});
+
+describe("PANEL_GAP_CSS_PX and PANEL_WIDTH_CSS_PX", () => {
+  it("are the gap and the least width the layout check spares a side panel", () => {
+    expect({
+      gap: PANEL_GAP_CSS_PX,
+      least: PANEL_WIDTH_CSS_PX.least,
+    }).toEqual({ gap: SIDE_PANEL_GAP_PX, least: SIDE_PANEL_LEAST_PX });
   });
 });
