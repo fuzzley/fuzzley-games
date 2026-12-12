@@ -10,6 +10,7 @@
     "build": "vite build",
     "build:atlas": "node tools/build-card-atlas.mjs",
     "capture:screenshots": "node tools/capture-screenshots.mjs",
+    "check:layout": "node tools/check-layout.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",

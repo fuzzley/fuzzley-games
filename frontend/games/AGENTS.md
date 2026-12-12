@@ -92,8 +92,6 @@ These rules hold for every game under `frontend/games/`. The frontend's, in
   nothing out. `check:layout` opens the game's build in headless Chrome at
   each shape a game takes, and `yarn verify:changed` runs it after the
   build. Run alone, it checks `dist/` as last built, so build first.
-  The Solitaire Collection has none: look at its page yourself, roomy, as a
-  phone held upright and as one on its side.
 - **Retake the screenshots with `--force` after a change every image
   should show, such as a palette or a font.** Without it, a retake
   keeps any image in which no pixel moved by more than
