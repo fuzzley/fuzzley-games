@@ -1,6 +1,6 @@
 import path from "node:path";
 import { stylesheetPalettes } from "@fz/style/testing";
-import type { PaletteRoles } from "../view/colors/palette";
+import { type PaletteRoles, beltPalette } from "../view/colors/palette";
 
 /** The colors the page gives the field, as a palette's stylesheet would. */
 export const ROLES = {
@@ -14,6 +14,9 @@ export const ROLES = {
   danger: "#ff6b5e",
   warning: "#ffb347",
 } satisfies PaletteRoles;
+
+/** A dark palette, the colors the page gives the field in a dark palette's inks. */
+export const DARK_PALETTE = beltPalette(ROLES, "dark");
 
 /** The game's palettes, as its global stylesheet sets them. */
 export const PALETTES = stylesheetPalettes(

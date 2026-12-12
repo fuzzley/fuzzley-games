@@ -1,6 +1,14 @@
 import { itemAt } from "@fz/core/records";
 import type { Span } from "../rules/tuning";
 
+/** How far a size may stray from what it should be and still pass, for a rounding. */
+export const SLACK = 1e-9;
+
+/** Returns a number rounded to four places, as the kit's numbers are copied. */
+export function fourPlaces(value: number): number {
+  return Math.round(value * 1e4) / 1e4;
+}
+
 /** Returns how much each of a list's numbers differs from the one before. */
 export function stepsBetween(values: readonly number[]): number[] {
   return values.slice(1).map((value, at) => value - (values[at] ?? value));
