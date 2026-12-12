@@ -1,5 +1,8 @@
 # `fuzzley-games` Code Quality, Readability & Architecture Audit
 
+**Built 2026-12-06 to 12:** [As built](#as-built-2026-12-12) says what each
+run made and where it left this plan.
+
 **Baseline & Scope (Reviewed & Revised 2026-12-06 at `22e4a70bb`):** All **18** Yarn workspaces (`frontend/lib/*` [7], `frontend/site` [1], `frontend/games/*` [10] — **3,978** source/spec files, **~667k LOC**), `frontend/tools/` (1,479 LOC), `.agents/` (22 `AGENTS.md`, 21 `CLAUDE.md`, 25 skills), `docs/` (1,342 tracked files), and CI/Docker/nginx configuration.
 
 > [!NOTE]
@@ -12,6 +15,107 @@
 > - **Disposition of `docs/local-pipeline-audit/` leftovers (before archival):** Drop **#4** (unified full-run scheduler — `yarn verify:changed` already handles ~40 s dev loops and CI shards jobs), **#5** (input-hash step caching — already judged not worth the false-pass risk in `report.md:93`), and **#8** (Analog `fastCompile` for prod builds — small build savings with non-zero output-path risk; revisit once Angular `ngp` stabilizes). Per-suite worker memory claiming and layout per-page timings remain optional future tooling polish outside this plan.
 > - **Two-track execution:** Split into **Track A** (a small immediate batch of confirmed fixes, 11–13 commits) and **Track B** (the phased multi-agent refactor build sized strictly to 3–9 commits per package per [multi-agent-build](../../.agents/skills/multi-agent-build/SKILL.md)).
 > - **False alarms & breaking ideas removed from earlier draft:** Dropped bogus nginx `text/javascript` gzip bug (verified `nginx:1.31.10-alpine3.24` `/etc/nginx/mime.types:8` maps `.js` to `application/javascript`), `.gcloudignore` urgency (Cloud Run builds from git triggers), `BeltScene.switches!` "bug" (all 5 reads follow assignment in `update()`), `random.ts` exact-math claim (`2 ** 32` is exact; rule covers `math.ts`/`sweep.ts`), `chrome.ts` double-stop (already idempotent), `check-image.sh` SIGPIPE, `paint_commands.ts:249` `alpha >= 1`, `made_up.ts` "phantom" claim, `verify.yml` token/shard claims, `warm-up_11.spec.ts` rename (breaks `floorSpecsOf()`), `src/testing/` multi-folder splits that violate `heldTogether()` / break ~175 skill refs, and converting `sketch_moves.ts` to JSON (loses `as const satisfies`).
+
+## As built (2026-12-12)
+
+The six runs of "Budgets, Phasing & `/measure` Runs" built this plan, by
+packages in worktrees of their own, as `multi-agent-build` has it. An
+orchestrator in an Antigravity (Gemini) session built Track A to Phase 2b
+until its quota ran out on 2026-12-07, one Phase 2b package short, and a
+Claude Code session took over on 2026-12-12, finished Phase 2b and built
+Phase 3. Track A to Phase 2a are on `main` in `f44a29088..3beea89a2`,
+126 of its 142 commits, the other 16 being other sessions'. Phase 2b
+followed in `3beea89a2..39a2b599e`, and Phase 3 after `39a2b599e`. The rest
+of this file describes the code at `22e4a70bb`, so check a path against the
+tree before following one.
+
+Commits are counted with `git log`, each run's against the plan's estimate
+in brackets. Every other figure is from the body of the commit named beside
+it, or says `git` where it is git's.
+
+**What each run built:**
+
+- **Track A,** 13 commits (11–13): `A1-quick-fixes-a` 6 and
+  `A2-quick-fixes-b` 7, the items their row lists. Solitaire loads its
+  board catalog only with the board, keeping Phaser's 1.37 MB out of its
+  first chunk (f537e26e3).
+- **Phase 0,** 23 (18–24): `P0-skills-split` 5, `P0-archive-ff` 6,
+  `P0-archive-hol` 7 and `P0-archive-finish` 5. Fuzz Flux and House of Loom
+  test against fixtures of their own, four doc folders moved into
+  `docs/archive/`, and `yarn lint` fails on a `docs/archive` path under
+  `frontend/` or `.agents/` (2c3c73bb2). The skills split landed in two
+  parts: `phaser-core`'s before the archive packages, `fuzzley-ui`'s after
+  `P0-archive-finish`.
+- **Phase 1,** 44 (35–43): `P1-style-ui` 5, `P1-dev-reorg` 7,
+  `P1-core-dev-lint` 4, `P1-phaser` 8, `P1-game-ui` 5, `P1-dev-tools` 6 and
+  `P1-brick-wall` 9. The `TuningSlider` gate settled on `@fz/core/tuning`
+  (559a1f1bc). `P1-dev-tools` ran beside `P1-phaser` and `P1-game-ui` and
+  landed after them, where the graph put it before.
+- **Phase 2a,** 46 (37–46): Snake 4, Sudoku 5, Minesweeper 5, Brick Breaker
+  13 and Asteroid Breaker 19, counted by game, since no commit records how
+  the two breakers' packages split.
+- **Phase 2b,** 60 (44–59): House of Loom's `-a`, `-b` and `-c` 5, 7 and
+  6, Fuzz Flux's `-a` and `-b` 6 and 8, Brick Fuzz Pop and Rickashay 13
+  each, as each ran its `-a` and `-b` as one package, and 2 that held the
+  phase's coverage to `main`'s before it merged. edee7acea drops six
+  branches of Brick Fuzz Pop's `src/view` that no spec reached, where
+  `main` had none, and 39a2b599e brings House of Loom's `src/app` from 9
+  statements and 17 branches unrun, against `main`'s 7 and 16, to 7
+  and 14.
+- **Phase 3,** 32 (23–30). The four Solitaire packages own one folder, so
+  they ran as two: `P3-solitaire-a` 11, prep and chrome, and
+  `P3-solitaire-b` 10, layout and then registries, the plan's order turned
+  round. `P3-closing-polish` ran as two too: `P3-closing-a` 6, beside
+  `P3-solitaire-b`, and `P3-closing-b` 3, once every workspace's specs ran
+  on `setupAngularTests()`. The last 2 are this section and the
+  `angular-testing` skill's line on `matchMedia`, which `P3-closing-b` left
+  stale. Solitaire's main chunk fell from 660.15 kB to 610.85 kB, its rules
+  pages now a 50.73 kB chunk loaded when first needed (9ecf8642f).
+  `P3-closing-b` drops the four guards kept for jsdom's missing
+  `matchMedia`, in `ThemeService`, `GameViewportService`, Rickashay's
+  release room and `watchDevicePixelRatio()`, now that `setupAngularTests()`
+  stands one in (87918cdbc). It also took two notes this section's review
+  raised: `phaser-core`'s testing reference cites Brick Fuzz Pop's steering
+  spec (4716f4253), and `docs/operations.md` says a GA value that is no
+  measurement ID is left out of `env.js` (c33d2e3d6).
+
+**The owner's decision:** the optional game CSP (T1) was not approved, so
+`/play/*` still has no policy. `P3-closing-a` built T1's other two items:
+nginx names its `root` once (60fef38dc), and `env.js` takes a measurement ID
+and nothing else (2229556e2).
+
+**Mutants:** each pass the plan asks for ended with every mutant killed:
+Fuzz Flux's pinned checks 12 of 12 (be799f2a9), House of Loom's 18 of 18
+(099ee2dbb), Rickashay's `faces.ts` 18 of 18 once a spec took the case the
+first run missed (09353dbe5), Brick Fuzz Pop's flight 16 of 16
+(99e6b0074) and House of Loom's spots 15 of 15 (b636d2e3d).
+
+**What the plan had wrong, or what went stale before its package ran:**
+
+- `fuzzley-ui/SKILL.md` was 33.6 kB, not 90.7, when `P0-skills-split` took
+  it to 8.0 kB (1436adf5d). Another session's 93086c17d had already made
+  its tables lists and moved the wall games' pieces into a skill of their
+  own.
+- House of Loom's `feel.spec.ts` and `storyboards.spec.ts` were 352 and
+  1,951 lines by Phase 2b, not 1,098 and 2,002, once `P0-archive-hol` pinned
+  their fixtures (1b10beb59; 352 is `git`'s, 1,951 is 659e1ad5e's). So
+  `P2-house-of-loom-c` left `feel.spec.ts` whole.
+- The shared `<fz-settings-drawer>` replaces only the frame of Solitaire's
+  drawer: its 952 lines became 900, the rest being settings only Solitaire
+  has (cdf588e4d).
+- Of Q3's new `.dockerignore` lines, only `frontend/**/coverage` changes
+  what BuildKit sends, since it sends only what the `Dockerfile`'s COPY
+  lines name, and on a clean tree it sends 57.79 MB either way. The legacy
+  builder's context fell from 139.7 MB to 61.39 MB (34ff9f47a).
+
+**Left open:**
+
+- `.github/scripts/check-image.sh` could request `/50x.html`, which nginx's
+  empty location serves (60fef38dc), and start the image with a bad GA ID,
+  which `env.js` now leaves out (2229556e2).
+- `@fz/dev`'s layout check could hold a canvas to the window at its pixel
+  ratio without a board, as Solitaire's own `check:layout` does
+  (b044feb47).
 
 ---
 
