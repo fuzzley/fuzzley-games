@@ -61,12 +61,12 @@ export function poolOf(game: CertifyTarget): Pool {
  *
  * Once a thread fails, it stops every thread and rejects with what failed.
  *
- * A script whose own pool's threads answer jobs of more than a level and a
- * depth hands those in, and `done` is handed whatever its threads post back.
+ * A script whose own pool's threads answer other jobs, each naming a level,
+ * hands those in, and `done` is handed whatever its threads post back.
  */
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- a thread's message comes untyped, and what it posts is its script's to say.
 export async function solveOnThreads<Done = Certified>(
-  jobs: readonly CertifyJob[],
+  jobs: readonly Pick<CertifyJob, "level">[],
   done: (certified: Done) => void,
   pool: Pool,
 ): Promise<void> {
@@ -91,7 +91,7 @@ export async function solveOnThreads<Done = Certified>(
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- as solveOnThreads()'s.
 function solveOnThread<Done>(
   thread: Worker,
-  queue: CertifyJob[],
+  queue: Pick<CertifyJob, "level">[],
   done: (certified: Done) => void,
 ): Promise<void> {
   return new Promise((resolve, reject) => {

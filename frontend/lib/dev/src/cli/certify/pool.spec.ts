@@ -94,6 +94,20 @@ describe("solveOnThreads", () => {
     expect(certified.map(({ level }) => level).sort()).toEqual([1, 2, 3, 4, 5]);
   });
 
+  it("hands on a job that names a level alone, as a script's own pool takes", async () => {
+    const answered: unknown[] = [];
+
+    // The job's type is what this case holds: `yarn typecheck` fails it where
+    // the pool takes only jobs that name a depth too.
+    await solveOnThreads(
+      [{ level: 3 }],
+      (each: unknown) => answered.push(each),
+      { script: THREAD, threads: 1, workerData: null },
+    );
+
+    expect(answered).toMatchObject([{ level: 3, solved: null }]);
+  });
+
   it("starts as many threads as the pool has, each taking jobs", async () => {
     const threads = new Set<unknown>();
 

@@ -100,14 +100,10 @@ export function loadReportApi() {
 export async function playOnThreads(levels, threads = availableParallelism()) {
   /** @type {Map<number, LevelFigures>} */
   const byLevel = new Map();
-  // `solveOnThreads()` takes a certifier's jobs, each a level on a depth.
-  // The report plays no depths, so each job's is 0, which no thread reads.
-  /** @type {readonly CertifyJob[]} */
-  const jobs = levels.map((level) => ({ level, depth: 0 }));
   /** @type {ReportThread} */
   const data = { pool: THREAD_MARK };
   await solveOnThreads(
-    jobs,
+    levels.map((level) => ({ level })),
     (/** @type {LevelFigures} */ figures) => {
       byLevel.set(figures.number, figures);
     },
