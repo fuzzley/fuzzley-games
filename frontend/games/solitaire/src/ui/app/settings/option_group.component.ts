@@ -1,6 +1,23 @@
 import { Component, computed, input, output } from "@angular/core";
-import type { GameOptionSpec } from "../catalog/catalog_entry";
+import type {
+  GameOptionSpec,
+  GameOptionValues,
+} from "../catalog/catalog_entry";
 import { RadioGroupDirective } from "@fz/ui/radio_group";
+
+/** Describes one rule of the game on the table, with the value chosen. */
+export interface RuleChoice {
+  readonly option: GameOptionSpec;
+  readonly value: number | undefined;
+}
+
+/** Pairs each rule with the value chosen for it, as an option group takes them. */
+export function withChosenValues(
+  options: readonly GameOptionSpec[],
+  values: GameOptionValues,
+): readonly RuleChoice[] {
+  return options.map((option) => ({ option, value: values[option.id] }));
+}
 
 /** A running count, so every group's label has an id its control can name. */
 let nextGroupId = 0;

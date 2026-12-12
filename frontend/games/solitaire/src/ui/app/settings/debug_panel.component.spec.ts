@@ -58,6 +58,13 @@ describe("DebugPanelComponent", () => {
     expect(choices()[0].getAttribute("aria-checked")).toBe("true");
   });
 
+  it("marks Almost Win as checked once it is on", () => {
+    harness.catalog.setOption("almostWin", 1);
+    fixture.detectChanges();
+
+    expect(choices()[1].getAttribute("aria-checked")).toBe("true");
+  });
+
   describe("loading a bug report's game", () => {
     installCompressionStreams();
 

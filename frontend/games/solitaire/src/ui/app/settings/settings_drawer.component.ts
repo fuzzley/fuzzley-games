@@ -34,13 +34,11 @@ import {
   type CardBackStyle,
 } from "@/engine/render/deck/card_back";
 import { DebugPanelComponent } from "./debug_panel.component";
-import { OptionGroupComponent } from "./option_group.component";
-
-/** Describes one rule of the game on the table, with the value chosen. */
-interface RuleChoice {
-  readonly option: GameOptionSpec;
-  readonly value: number | undefined;
-}
+import {
+  OptionGroupComponent,
+  type RuleChoice,
+  withChosenValues,
+} from "./option_group.component";
 
 /** Describes one card back a player can choose, resolved for rendering. */
 interface CardBackChoice extends CardBackSpec {
@@ -232,12 +230,9 @@ export class SettingsDrawerComponent {
   protected readonly debugMenu = inject(DEBUG_MENU);
 
   /** The rules the game on the table lets a player choose, as chosen. */
-  protected readonly ruleChoices = computed<readonly RuleChoice[]>(() => {
-    const values = this.catalog.optionValues();
-    return this.catalog
-      .ruleOptions()
-      .map((option) => ({ option, value: values[option.id] }));
-  });
+  protected readonly ruleChoices = computed<readonly RuleChoice[]>(() =>
+    withChosenValues(this.catalog.ruleOptions(), this.catalog.optionValues()),
+  );
 
   /** The name of the game on the table. */
   protected readonly gameName = computed(() => this.catalog.selectedEntry.name);

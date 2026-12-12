@@ -1,9 +1,13 @@
-import { Component, inject, output } from "@angular/core";
+import { Component, computed, inject, output } from "@angular/core";
 import { BugReportLoaderComponent } from "@fz/game-ui/bug_report";
 import { DEV_BUILD } from "@fz/game-ui/debug_menu";
 import { GameCatalogService } from "../catalog/game_catalog.service";
 import { GameLifecycleService } from "../play/game_lifecycle.service";
-import { OptionGroupComponent } from "./option_group.component";
+import {
+  OptionGroupComponent,
+  type RuleChoice,
+  withChosenValues,
+} from "./option_group.component";
 
 /**
  * Offers the controls the game shows only in its debug menu: loading a game
@@ -17,7 +21,7 @@ import { OptionGroupComponent } from "./option_group.component";
   styleUrl: "./debug_panel.component.scss",
 })
 export class DebugPanelComponent {
-  protected readonly catalog = inject(GameCatalogService);
+  private readonly catalog = inject(GameCatalogService);
   private readonly lifecycle = inject(GameLifecycleService);
 
   /**
@@ -26,6 +30,11 @@ export class DebugPanelComponent {
    * dropped it, with nothing left to turn it off.
    */
   protected readonly devBuild = inject(DEV_BUILD);
+
+  /** The debug rules of the game on the table, as chosen. */
+  protected readonly debugChoices = computed<readonly RuleChoice[]>(() =>
+    withChosenValues(this.catalog.debugOptions(), this.catalog.optionValues()),
+  );
 
   /** Emitted once a bug report's game is on the table. */
   readonly loaded = output();

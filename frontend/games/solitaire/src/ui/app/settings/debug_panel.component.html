@@ -1,12 +1,12 @@
 <div class="debug-panel" role="group" aria-labelledby="debug-panel-label">
   <p class="debug-label" id="debug-panel-label">Debug options</p>
   @if (devBuild) {
-    @for (option of catalog.debugOptions(); track option.id) {
+    @for (rule of debugChoices(); track rule.option.id) {
       <app-option-group
-        [option]="option"
-        [value]="catalog.optionValues()[option.id]"
+        [option]="rule.option"
+        [value]="rule.value"
         [compactLabel]="true"
-        (choose)="chooseRule(option.id, $event)"
+        (choose)="chooseRule(rule.option.id, $event)"
       />
     }
   }
