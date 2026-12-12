@@ -44,28 +44,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@analogjs/vitest-angular@npm:^3.0.1":
-  version: 3.0.1
-  resolution: "@analogjs/vitest-angular@npm:3.0.1"
-  dependencies:
-    oxc-transform: "npm:^0.124.0"
-  peerDependencies:
-    "@analogjs/vite-plugin-angular": "*"
-    "@angular-devkit/architect": ">=0.2000.0 < 0.2300.0"
-    "@angular-devkit/schematics": ^20.0.0 || ^21.0.0 || ^22.0.0
-    vitest: ^4.0.7 || ^5.0.0
-    zone.js: ">=0.15.0"
-  peerDependenciesMeta:
-    "@angular-devkit/architect":
-      optional: true
-    "@angular-devkit/schematics":
-      optional: true
-    zone.js:
-      optional: true
-  checksum: 10c0/95480c6e8e933f0c9ca7308b1c90f70a7f9af55dcbea8d427e62ce3771e056b68508ef7116710cd47af3e89d0dc15228ec106d6dafed9a02f1f0f8bc7434b0f1
-  languageName: node
-  linkType: hard
-
 "@angular-devkit/architect@npm:0.2203.0, @angular-devkit/architect@npm:>= 0.2200.0 < 0.2300.0":
   version: 0.2203.0
   resolution: "@angular-devkit/architect@npm:0.2203.0"
@@ -1463,10 +1441,22 @@ __metadata:
     "@angular/aria": ~22.3.2
     "@angular/cdk": ~22.3.2
     "@angular/common": ^22.3.2
+    "@angular/compiler": ^22.3.2
     "@angular/core": ^22.3.2
+    "@angular/platform-browser": ^22.3.2
     "@testing-library/dom": ^10.4.2
+    "@testing-library/jest-dom": ^8.0.0
+    vitest: ^5.1.2
   peerDependenciesMeta:
+    "@angular/compiler":
+      optional: true
+    "@angular/platform-browser":
+      optional: true
     "@testing-library/dom":
+      optional: true
+    "@testing-library/jest-dom":
+      optional: true
+    vitest:
       optional: true
   languageName: unknown
   linkType: soft
@@ -2898,148 +2888,6 @@ __metadata:
 "@oxc-resolver/binding-win32-x64-msvc@npm:11.25.0":
   version: 11.25.0
   resolution: "@oxc-resolver/binding-win32-x64-msvc@npm:11.25.0"
-  conditions: os=win32 & cpu=x64
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-android-arm-eabi@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-android-arm-eabi@npm:0.124.0"
-  conditions: os=android & cpu=arm
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-android-arm64@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-android-arm64@npm:0.124.0"
-  conditions: os=android & cpu=arm64
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-darwin-arm64@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-darwin-arm64@npm:0.124.0"
-  conditions: os=darwin & cpu=arm64
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-darwin-x64@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-darwin-x64@npm:0.124.0"
-  conditions: os=darwin & cpu=x64
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-freebsd-x64@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-freebsd-x64@npm:0.124.0"
-  conditions: os=freebsd & cpu=x64
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-linux-arm-gnueabihf@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-linux-arm-gnueabihf@npm:0.124.0"
-  conditions: os=linux & cpu=arm
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-linux-arm-musleabihf@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-linux-arm-musleabihf@npm:0.124.0"
-  conditions: os=linux & cpu=arm
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-linux-arm64-gnu@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-linux-arm64-gnu@npm:0.124.0"
-  conditions: os=linux & cpu=arm64 & libc=glibc
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-linux-arm64-musl@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-linux-arm64-musl@npm:0.124.0"
-  conditions: os=linux & cpu=arm64 & libc=musl
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-linux-ppc64-gnu@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-linux-ppc64-gnu@npm:0.124.0"
-  conditions: os=linux & cpu=ppc64 & libc=glibc
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-linux-riscv64-gnu@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-linux-riscv64-gnu@npm:0.124.0"
-  conditions: os=linux & cpu=riscv64 & libc=glibc
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-linux-riscv64-musl@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-linux-riscv64-musl@npm:0.124.0"
-  conditions: os=linux & cpu=riscv64 & libc=musl
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-linux-s390x-gnu@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-linux-s390x-gnu@npm:0.124.0"
-  conditions: os=linux & cpu=s390x & libc=glibc
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-linux-x64-gnu@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-linux-x64-gnu@npm:0.124.0"
-  conditions: os=linux & cpu=x64 & libc=glibc
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-linux-x64-musl@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-linux-x64-musl@npm:0.124.0"
-  conditions: os=linux & cpu=x64 & libc=musl
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-openharmony-arm64@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-openharmony-arm64@npm:0.124.0"
-  conditions: os=openharmony & cpu=arm64
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-wasm32-wasi@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-wasm32-wasi@npm:0.124.0"
-  dependencies:
-    "@napi-rs/wasm-runtime": "npm:^1.1.2"
-  conditions: cpu=wasm32
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-win32-arm64-msvc@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-win32-arm64-msvc@npm:0.124.0"
-  conditions: os=win32 & cpu=arm64
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-win32-ia32-msvc@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-win32-ia32-msvc@npm:0.124.0"
-  conditions: os=win32 & cpu=ia32
-  languageName: node
-  linkType: hard
-
-"@oxc-transform/binding-win32-x64-msvc@npm:0.124.0":
-  version: 0.124.0
-  resolution: "@oxc-transform/binding-win32-x64-msvc@npm:0.124.0"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
@@ -6922,75 +6770,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"oxc-transform@npm:^0.124.0":
-  version: 0.124.0
-  resolution: "oxc-transform@npm:0.124.0"
-  dependencies:
-    "@oxc-transform/binding-android-arm-eabi": "npm:0.124.0"
-    "@oxc-transform/binding-android-arm64": "npm:0.124.0"
-    "@oxc-transform/binding-darwin-arm64": "npm:0.124.0"
-    "@oxc-transform/binding-darwin-x64": "npm:0.124.0"
-    "@oxc-transform/binding-freebsd-x64": "npm:0.124.0"
-    "@oxc-transform/binding-linux-arm-gnueabihf": "npm:0.124.0"
-    "@oxc-transform/binding-linux-arm-musleabihf": "npm:0.124.0"
-    "@oxc-transform/binding-linux-arm64-gnu": "npm:0.124.0"
-    "@oxc-transform/binding-linux-arm64-musl": "npm:0.124.0"
-    "@oxc-transform/binding-linux-ppc64-gnu": "npm:0.124.0"
-    "@oxc-transform/binding-linux-riscv64-gnu": "npm:0.124.0"
-    "@oxc-transform/binding-linux-riscv64-musl": "npm:0.124.0"
-    "@oxc-transform/binding-linux-s390x-gnu": "npm:0.124.0"
-    "@oxc-transform/binding-linux-x64-gnu": "npm:0.124.0"
-    "@oxc-transform/binding-linux-x64-musl": "npm:0.124.0"
-    "@oxc-transform/binding-openharmony-arm64": "npm:0.124.0"
-    "@oxc-transform/binding-wasm32-wasi": "npm:0.124.0"
-    "@oxc-transform/binding-win32-arm64-msvc": "npm:0.124.0"
-    "@oxc-transform/binding-win32-ia32-msvc": "npm:0.124.0"
-    "@oxc-transform/binding-win32-x64-msvc": "npm:0.124.0"
-  dependenciesMeta:
-    "@oxc-transform/binding-android-arm-eabi":
-      optional: true
-    "@oxc-transform/binding-android-arm64":
-      optional: true
-    "@oxc-transform/binding-darwin-arm64":
-      optional: true
-    "@oxc-transform/binding-darwin-x64":
-      optional: true
-    "@oxc-transform/binding-freebsd-x64":
-      optional: true
-    "@oxc-transform/binding-linux-arm-gnueabihf":
-      optional: true
-    "@oxc-transform/binding-linux-arm-musleabihf":
-      optional: true
-    "@oxc-transform/binding-linux-arm64-gnu":
-      optional: true
-    "@oxc-transform/binding-linux-arm64-musl":
-      optional: true
-    "@oxc-transform/binding-linux-ppc64-gnu":
-      optional: true
-    "@oxc-transform/binding-linux-riscv64-gnu":
-      optional: true
-    "@oxc-transform/binding-linux-riscv64-musl":
-      optional: true
-    "@oxc-transform/binding-linux-s390x-gnu":
-      optional: true
-    "@oxc-transform/binding-linux-x64-gnu":
-      optional: true
-    "@oxc-transform/binding-linux-x64-musl":
-      optional: true
-    "@oxc-transform/binding-openharmony-arm64":
-      optional: true
-    "@oxc-transform/binding-wasm32-wasi":
-      optional: true
-    "@oxc-transform/binding-win32-arm64-msvc":
-      optional: true
-    "@oxc-transform/binding-win32-ia32-msvc":
-      optional: true
-    "@oxc-transform/binding-win32-x64-msvc":
-      optional: true
-  checksum: 10c0/710cd3a23e4fb2c971fd5043ce11e215b259f0ba7cf7b000998f2c78154e8b4728840e83efd98fec75fbed374abf09847ad14245a8e3951c2443c3e747a005d5
-  languageName: node
-  linkType: hard
-
 "p-limit@npm:^3.0.2":
   version: 3.1.0
   resolution: "p-limit@npm:3.1.0"
@@ -8081,7 +7860,6 @@ __metadata:
   resolution: "solitaire@workspace:games/solitaire"
   dependencies:
     "@analogjs/vite-plugin-angular": "npm:^3.0.1"
-    "@analogjs/vitest-angular": "npm:^3.0.1"
     "@angular/aria": "npm:~22.3.2"
     "@angular/build": "npm:^22.3.0"
     "@angular/cdk": "npm:~22.3.2"
@@ -8099,6 +7877,7 @@ __metadata:
     "@fz/ui": "workspace:*"
     "@resvg/resvg-js": "npm:^2.6.2"
     "@testing-library/dom": "npm:^10.4.2"
+    "@testing-library/jest-dom": "npm:^8.0.0"
     "@testing-library/user-event": "npm:^14.6.14"
     "@types/node": "npm:^26.6.11"
     "@vitest/coverage-v8": "npm:^5.1.2"

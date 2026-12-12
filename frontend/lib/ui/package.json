@@ -27,11 +27,27 @@
     "@angular/aria": "~22.3.2",
     "@angular/cdk": "~22.3.2",
     "@angular/common": "^22.3.2",
+    "@angular/compiler": "^22.3.2",
     "@angular/core": "^22.3.2",
-    "@testing-library/dom": "^10.4.2"
+    "@angular/platform-browser": "^22.3.2",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "vitest": "^5.1.2"
   },
   "peerDependenciesMeta": {
+    "@angular/compiler": {
+      "optional": true
+    },
+    "@angular/platform-browser": {
+      "optional": true
+    },
     "@testing-library/dom": {
+      "optional": true
+    },
+    "@testing-library/jest-dom": {
+      "optional": true
+    },
+    "vitest": {
       "optional": true
     }
   },
