@@ -22,9 +22,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@analogjs/vite-plugin-angular@npm:^3.0.1":
-  version: 3.0.1
-  resolution: "@analogjs/vite-plugin-angular@npm:3.0.1"
+"@analogjs/vite-plugin-angular@npm:^3.1.0":
+  version: 3.1.0
+  resolution: "@analogjs/vite-plugin-angular@npm:3.1.0"
   dependencies:
     es-toolkit: "npm:^1.45.1"
     magic-string: "npm:^0.30.21"
@@ -40,13 +40,13 @@ __metadata:
       optional: true
     vite:
       optional: true
-  checksum: 10c0/910d34d0d3fe77f8b6dddecb12d0946d7185ac97339a1e84bc69946ede49398487287318e3e581abc46e448dc67946665db9637d3ae3daa15dae6934fb694115
+  checksum: 10c0/f8f1d80a75fbd06f9988e669718cd725140d4697679c15a888cba7aeff6d865ed6bca28ae6ac2500b9b58625911105fc04a981d87f59d7caf4daaaa89f763ca4
   languageName: node
   linkType: hard
 
-"@analogjs/vitest-angular@npm:^3.0.1":
-  version: 3.0.1
-  resolution: "@analogjs/vitest-angular@npm:3.0.1"
+"@analogjs/vitest-angular@npm:^3.1.0":
+  version: 3.1.0
+  resolution: "@analogjs/vitest-angular@npm:3.1.0"
   dependencies:
     oxc-transform: "npm:^0.124.0"
   peerDependencies:
@@ -62,11 +62,23 @@ __metadata:
       optional: true
     zone.js:
       optional: true
-  checksum: 10c0/95480c6e8e933f0c9ca7308b1c90f70a7f9af55dcbea8d427e62ce3771e056b68508ef7116710cd47af3e89d0dc15228ec106d6dafed9a02f1f0f8bc7434b0f1
+  checksum: 10c0/d2019c942276f98413d196d6e4995ef7ddc74014bac9ea54c5a91430b55927590f1a2d19668724ed7f20ce63ed5bc8cbb0d50bfcddaadaea5230efd4d5a2a3d9
   languageName: node
   linkType: hard
 
-"@angular-devkit/architect@npm:0.2203.0, @angular-devkit/architect@npm:>= 0.2200.0 < 0.2300.0":
+"@angular-devkit/architect@npm:0.2203.1":
+  version: 0.2203.1
+  resolution: "@angular-devkit/architect@npm:0.2203.1"
+  dependencies:
+    "@angular-devkit/core": "npm:22.3.1"
+    rxjs: "npm:7.8.2"
+  bin:
+    architect: bin/cli.js
+  checksum: 10c0/8a910ae6d5c0bbab5b5938de5a6cd51e65962cc8b33d03e9109b2c265befe285aea2bcec6658664890d4a05cfdd237074b3fe2c103c1df4ea468f5ca0644572f
+  languageName: node
+  linkType: hard
+
+"@angular-devkit/architect@npm:>= 0.2200.0 < 0.2300.0":
   version: 0.2203.0
   resolution: "@angular-devkit/architect@npm:0.2203.0"
   dependencies:
@@ -97,7 +109,39 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@angular-devkit/schematics@npm:22.3.0, @angular-devkit/schematics@npm:>= 22.0.0 < 23.0.0":
+"@angular-devkit/core@npm:22.3.1":
+  version: 22.3.1
+  resolution: "@angular-devkit/core@npm:22.3.1"
+  dependencies:
+    ajv: "npm:8.20.0"
+    ajv-formats: "npm:3.0.1"
+    jsonc-parser: "npm:3.3.1"
+    picomatch: "npm:4.0.7"
+    rxjs: "npm:7.8.2"
+    source-map: "npm:0.8.0"
+  peerDependencies:
+    chokidar: ^6.0.0
+  peerDependenciesMeta:
+    chokidar:
+      optional: true
+  checksum: 10c0/79f1d1ea4eaea688c3d16eea93866b1d97e7c5761549ea5e5316431323c38837c50c0910f14242057ac45cb0a63ade84241bfb73a93829f19cd03d840f3a2b32
+  languageName: node
+  linkType: hard
+
+"@angular-devkit/schematics@npm:22.3.1":
+  version: 22.3.1
+  resolution: "@angular-devkit/schematics@npm:22.3.1"
+  dependencies:
+    "@angular-devkit/core": "npm:22.3.1"
+    jsonc-parser: "npm:3.3.1"
+    magic-string: "npm:1.4.5"
+    ora: "npm:10.0.0"
+    rxjs: "npm:7.8.2"
+  checksum: 10c0/d52f31acb242edb28551edaefe0b8a7c69db87b1229f2e4d1ac2cf13bc8d3b279109cb2a19901b6c7e9b570cfca8f037a5cc9bbdfee15db0f16d7c69f49d71a6
+  languageName: node
+  linkType: hard
+
+"@angular-devkit/schematics@npm:>= 22.0.0 < 23.0.0":
   version: 22.3.0
   resolution: "@angular-devkit/schematics@npm:22.3.0"
   dependencies:
@@ -204,24 +248,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@angular/aria@npm:~22.3.2":
-  version: 22.3.2
-  resolution: "@angular/aria@npm:22.3.2"
+"@angular/aria@npm:~22.3.3":
+  version: 22.3.3
+  resolution: "@angular/aria@npm:22.3.3"
   dependencies:
     tslib: "npm:^2.3.0"
   peerDependencies:
-    "@angular/cdk": 22.3.2
+    "@angular/cdk": 22.3.3
     "@angular/core": ^22.0.0 || ^23.0.0
-  checksum: 10c0/668d9d899e2a0c87d32859dfc926ae9d3edc21336c7e967c92f6b4f67cf108afa6f8a3dc48dcdb681c5acbf79416168d92effc7f19f9be7f7341d5ff68c738f2
+  checksum: 10c0/c8734a997771ad88b6356571ab27b759f2a6ef6c04aa88489c16ee7d0eff018a4baddfbe235739a78b21fdcf1fea4dbd063f0be013f2cc60ca683e35afc84711
   languageName: node
   linkType: hard
 
-"@angular/build@npm:^22.3.0":
-  version: 22.3.0
-  resolution: "@angular/build@npm:22.3.0"
+"@angular/build@npm:^22.3.1":
+  version: 22.3.1
+  resolution: "@angular/build@npm:22.3.1"
   dependencies:
     "@ampproject/remapping": "npm:2.3.0"
-    "@angular-devkit/architect": "npm:0.2203.0"
+    "@angular-devkit/architect": "npm:0.2203.1"
     "@babel/core": "npm:8.1.0"
     "@inquirer/confirm": "npm:6.4.0"
     "@oxc-parser/binding-wasm32-wasi": "npm:0.158.0"
@@ -258,7 +302,7 @@ __metadata:
     "@angular/platform-browser": ^22.0.0
     "@angular/platform-server": ^22.0.0
     "@angular/service-worker": ^22.0.0
-    "@angular/ssr": ^22.3.0
+    "@angular/ssr": ^22.3.1
     istanbul-lib-instrument: ^6.0.0
     karma: ^6.4.0
     less: ^4.2.0
@@ -303,13 +347,13 @@ __metadata:
       optional: true
     vitest:
       optional: true
-  checksum: 10c0/c7d39c4f2f2fe07b3d9d57511f235aca815f6943471d5f35c083509bfee8597265d0eb0673df5fecb3b6e6e3d9cb942d7cf2390eec35e163a6497ed29bfaf97c
+  checksum: 10c0/79a0043a604d85049ebb2a95b94f0233d563c2e6948ce52554e3d73ff4e7c618663e4ab4f3e97e8b19f64f336ef6f0de7097665924665486fb1c7e90bdb8809d
   languageName: node
   linkType: hard
 
-"@angular/cdk@npm:~22.3.2":
-  version: 22.3.2
-  resolution: "@angular/cdk@npm:22.3.2"
+"@angular/cdk@npm:~22.3.3":
+  version: 22.3.3
+  resolution: "@angular/cdk@npm:22.3.3"
   dependencies:
     parse5: "npm:^8.0.0"
     tslib: "npm:^2.3.0"
@@ -319,21 +363,21 @@ __metadata:
     "@angular/forms": ^22.0.0 || ^23.0.0
     "@angular/platform-browser": ^22.0.0 || ^23.0.0
     rxjs: ^6.5.3 || ^7.4.0
-  checksum: 10c0/3a7c09f10422ec582ce5c7769c6d22a2b10fe46779dc7c6eef768522a44888109a39a2e41a7184f4db0cddab79e8425782c68783ebd76bfd59c9faa74d041e0c
+  checksum: 10c0/05377232bbea5716b79f5753abc3c009f709be821ac96d769ee53c82a5c03b4d2dd0db66159c1f29940e63bb0eeff0995d6b2ea95586e6f9b75886d3794fd7dc
   languageName: node
   linkType: hard
 
-"@angular/cli@npm:^22.3.0":
-  version: 22.3.0
-  resolution: "@angular/cli@npm:22.3.0"
+"@angular/cli@npm:^22.3.1":
+  version: 22.3.1
+  resolution: "@angular/cli@npm:22.3.1"
   dependencies:
-    "@angular-devkit/architect": "npm:0.2203.0"
-    "@angular-devkit/core": "npm:22.3.0"
-    "@angular-devkit/schematics": "npm:22.3.0"
+    "@angular-devkit/architect": "npm:0.2203.1"
+    "@angular-devkit/core": "npm:22.3.1"
+    "@angular-devkit/schematics": "npm:22.3.1"
     "@inquirer/prompts": "npm:8.8.0"
     "@listr2/prompt-adapter-inquirer": "npm:4.3.4"
     "@modelcontextprotocol/server": "npm:2.4.0"
-    "@schematics/angular": "npm:22.3.0"
+    "@schematics/angular": "npm:22.3.1"
     jsonc-parser: "npm:3.3.1"
     listr2: "npm:11.4.1"
     npm-package-arg: "npm:14.0.0"
@@ -343,25 +387,25 @@ __metadata:
     zod: "npm:4.6.7"
   bin:
     ng: bin/ng.js
-  checksum: 10c0/ec96b7be4022124e4d7f786e67f3fc249b33f6cea0269eade5b7f19c0a9f8fcadf978f7540fd5586f52e0128d27646051f782b9f7a216ca81c755c4db3d59897
+  checksum: 10c0/80db68bfea89c0085305b22a8c6ae7997e31ec2baa03d03d05f447b91d060579dd4b1b53f6bc70ddf81ee600510ee3538066809ca87cfcbd3eb119af30918112
   languageName: node
   linkType: hard
 
-"@angular/common@npm:^22.3.2":
-  version: 22.3.2
-  resolution: "@angular/common@npm:22.3.2"
+"@angular/common@npm:^22.3.3":
+  version: 22.3.3
+  resolution: "@angular/common@npm:22.3.3"
   dependencies:
     tslib: "npm:^2.3.0"
   peerDependencies:
-    "@angular/core": 22.3.2
+    "@angular/core": 22.3.3
     rxjs: ^6.5.3 || ^7.4.0
-  checksum: 10c0/d838b7aeb8f9d5bbb94019a4b34dbc64cb68833ea825f74ad38bb4af4d74ae5c7e7d769a14b4bf74064d924e344ba0cc4ff11f125b9c6ac0acb3abf1adeb10ff
+  checksum: 10c0/241e8f36a9e981f6eb7dbdb7fdec84ad0372a18d3cd0779204c2fd71c109527e26dc7817c98c4013da11256af11286181862e00a1f43680ed59d54f9401e58ed
   languageName: node
   linkType: hard
 
-"@angular/compiler-cli@npm:^22.3.2":
-  version: 22.3.2
-  resolution: "@angular/compiler-cli@npm:22.3.2"
+"@angular/compiler-cli@npm:^22.3.3":
+  version: 22.3.3
+  resolution: "@angular/compiler-cli@npm:22.3.3"
   dependencies:
     "@babel/core": "npm:8.1.0"
     "@jridgewell/sourcemap-codec": "npm:^1.6.0"
@@ -372,7 +416,7 @@ __metadata:
     tslib: "npm:^2.3.0"
     yargs: "npm:^18.0.0"
   peerDependencies:
-    "@angular/compiler": 22.3.2
+    "@angular/compiler": 22.3.3
     typescript: ">=6.0 <6.1"
   peerDependenciesMeta:
     typescript:
@@ -380,26 +424,26 @@ __metadata:
   bin:
     ng-xi18n: bundles/src/bin/ng_xi18n.js
     ngc: bundles/src/bin/ngc.js
-  checksum: 10c0/61b62eadaeff5e4950df04db457d0528d0b467e7255e23fbc663a9ce697bc5e816e132a49578a0ec6684cfed77680bb2b0069412302f4124ce0945633a29b49a
+  checksum: 10c0/42f966ed177977cac0ccb475ad7b5b2b695b2d814a7f8c3e924c042c4c2a7a5f4fd2413c60df2ce7276893d272e673727fcdecd8281883f72a4ff3c5a7532478
   languageName: node
   linkType: hard
 
-"@angular/compiler@npm:^22.3.2":
-  version: 22.3.2
-  resolution: "@angular/compiler@npm:22.3.2"
+"@angular/compiler@npm:^22.3.3":
+  version: 22.3.3
+  resolution: "@angular/compiler@npm:22.3.3"
   dependencies:
     tslib: "npm:^2.3.0"
-  checksum: 10c0/6f160714f1f5de98400c18248fcf35ae4acaedb16edf01c07843d12ee4d001407accb94cc09b44f19d6ea4700663965cf43cf255b6ea1b060c8667d2fc8ba431
+  checksum: 10c0/8e9621006260f9a97a8e8579fa1842eae34ee9ffbe0618574d169808d9de5069ac9e41f510172f23906e1fb2cfbd7b86d92eca8a562cc7ffdba8e25ba5d99178
   languageName: node
   linkType: hard
 
-"@angular/core@npm:^22.3.2":
-  version: 22.3.2
-  resolution: "@angular/core@npm:22.3.2"
+"@angular/core@npm:^22.3.3":
+  version: 22.3.3
+  resolution: "@angular/core@npm:22.3.3"
   dependencies:
     tslib: "npm:^2.3.0"
   peerDependencies:
-    "@angular/compiler": 22.3.2
+    "@angular/compiler": 22.3.3
     rxjs: ^6.5.3 || ^7.4.0
     zone.js: ~0.15.0 || ~0.16.0
   peerDependenciesMeta:
@@ -407,53 +451,53 @@ __metadata:
       optional: true
     zone.js:
       optional: true
-  checksum: 10c0/bd835776c2bdf74d061e324fdaab133d06709350a7915b006c71b933eff9a83139552a87506a417f8fa383ff936bab43ef3f58d8fbabf27569d0f085a832523d
+  checksum: 10c0/762aa7c06d064a2923864e11fd491a3a49ff482184618242ad6b8df05d39a38ed00d454572332ed7bb23c1b1a078cc695bedf0192c511d38af87fe04131eae0d
   languageName: node
   linkType: hard
 
-"@angular/forms@npm:^22.3.2":
-  version: 22.3.2
-  resolution: "@angular/forms@npm:22.3.2"
+"@angular/forms@npm:^22.3.3":
+  version: 22.3.3
+  resolution: "@angular/forms@npm:22.3.3"
   dependencies:
     "@standard-schema/spec": "npm:^1.0.0"
     tslib: "npm:^2.3.0"
     zod: "npm:^4.0.10"
   peerDependencies:
-    "@angular/common": 22.3.2
-    "@angular/core": 22.3.2
-    "@angular/platform-browser": 22.3.2
+    "@angular/common": 22.3.3
+    "@angular/core": 22.3.3
+    "@angular/platform-browser": 22.3.3
     rxjs: ^6.5.3 || ^7.4.0
-  checksum: 10c0/66d71a7bcb89af0240d37d46ed4af967c565e7e923099ba3ffa600e0fc163263a0970826c2711022abdc87bfc0a585da8bbb2b28122013b46a09276d4a938cfb
+  checksum: 10c0/dfcd43a550668cf374d523e25e1a379d6d627028a6d7178ea966e27cb880ba30c303d5907c62b6c2dd0327abbb8feaf70bcede409eab57db6f0fe95f178036da
   languageName: node
   linkType: hard
 
-"@angular/platform-browser@npm:^22.3.2":
-  version: 22.3.2
-  resolution: "@angular/platform-browser@npm:22.3.2"
+"@angular/platform-browser@npm:^22.3.3":
+  version: 22.3.3
+  resolution: "@angular/platform-browser@npm:22.3.3"
   dependencies:
     tslib: "npm:^2.3.0"
   peerDependencies:
-    "@angular/animations": 22.3.2
-    "@angular/common": 22.3.2
-    "@angular/core": 22.3.2
+    "@angular/animations": 22.3.3
+    "@angular/common": 22.3.3
+    "@angular/core": 22.3.3
   peerDependenciesMeta:
     "@angular/animations":
       optional: true
-  checksum: 10c0/68ccdb3101af8c0e188dff8848fea93e4138b06c916222e51f5582db93a7d95ccd2e561b52b8329ab65e7356f3840ec70389d11b2d22bf7f50462197b8a64c8d
+  checksum: 10c0/aecab9e26f1e7742da325ba517ab1b897ccac2a453805d63d3845cda587d4117ce00533b44398fcc6adcb422e7ecebea45067694b77a8ecf919e2eaab42fdd51
   languageName: node
   linkType: hard
 
-"@angular/router@npm:^22.3.2":
-  version: 22.3.2
-  resolution: "@angular/router@npm:22.3.2"
+"@angular/router@npm:^22.3.3":
+  version: 22.3.3
+  resolution: "@angular/router@npm:22.3.3"
   dependencies:
     tslib: "npm:^2.3.0"
   peerDependencies:
-    "@angular/common": 22.3.2
-    "@angular/core": 22.3.2
-    "@angular/platform-browser": 22.3.2
+    "@angular/common": 22.3.3
+    "@angular/core": 22.3.3
+    "@angular/platform-browser": 22.3.3
     rxjs: ^6.5.3 || ^7.4.0
-  checksum: 10c0/fce2915187ade20771cecff4054f943183654f83de0194053acbecafa13fedb8f6ea000728e98d7f5edaeecd3e4ff24dbb9782263d58fe2c34e25f3d97cd49b4
+  checksum: 10c0/3595903e75dabe611f31a228c5c3e7cead75dc1bc04461ed92e09eae1ffa41310335d7abe958a6773d4e0e99e65c30a32e45f07ae7c22cfb7013cfef71a5c48e
   languageName: node
   linkType: hard
 
@@ -1178,16 +1222,16 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@fz/brick-wall@workspace:lib/brick-wall"
   dependencies:
-    "@analogjs/vite-plugin-angular": "npm:^3.0.1"
-    "@angular/aria": "npm:~22.3.2"
-    "@angular/build": "npm:^22.3.0"
-    "@angular/cdk": "npm:~22.3.2"
-    "@angular/common": "npm:^22.3.2"
-    "@angular/compiler": "npm:^22.3.2"
-    "@angular/compiler-cli": "npm:^22.3.2"
-    "@angular/core": "npm:^22.3.2"
-    "@angular/platform-browser": "npm:^22.3.2"
-    "@angular/router": "npm:^22.3.2"
+    "@analogjs/vite-plugin-angular": "npm:^3.1.0"
+    "@angular/aria": "npm:~22.3.3"
+    "@angular/build": "npm:^22.3.1"
+    "@angular/cdk": "npm:~22.3.3"
+    "@angular/common": "npm:^22.3.3"
+    "@angular/compiler": "npm:^22.3.3"
+    "@angular/compiler-cli": "npm:^22.3.3"
+    "@angular/core": "npm:^22.3.3"
+    "@angular/platform-browser": "npm:^22.3.3"
+    "@angular/router": "npm:^22.3.3"
     "@fz/core": "workspace:*"
     "@fz/dev": "workspace:*"
     "@fz/game-ui": "workspace:*"
@@ -1213,10 +1257,10 @@ __metadata:
     vite: "npm:^8.4.1"
     vitest: "npm:^5.1.2"
   peerDependencies:
-    "@angular/aria": ~22.3.2
-    "@angular/cdk": ~22.3.2
-    "@angular/common": ^22.3.2
-    "@angular/core": ^22.3.2
+    "@angular/aria": ~22.3.3
+    "@angular/cdk": ~22.3.3
+    "@angular/common": ^22.3.3
+    "@angular/core": ^22.3.3
     "@testing-library/angular": ^19.6.0
     "@testing-library/dom": ^10.4.2
     "@testing-library/user-event": ^14.6.14
@@ -1253,7 +1297,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@fz/dev@workspace:lib/dev"
   dependencies:
-    "@analogjs/vite-plugin-angular": "npm:^3.0.1"
+    "@analogjs/vite-plugin-angular": "npm:^3.1.0"
     "@eslint/js": "npm:^10.0.1"
     "@fz/core": "workspace:*"
     "@fz/style": "workspace:*"
@@ -1270,7 +1314,7 @@ __metadata:
     vite: "npm:^8.4.1"
     vitest: "npm:^5.1.2"
   peerDependencies:
-    "@analogjs/vite-plugin-angular": ^3.0.1
+    "@analogjs/vite-plugin-angular": ^3.1.0
     eslint: ^10.16.0
     typescript: ~6.0.3
     vite: ^8.4.1
@@ -1291,16 +1335,16 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@fz/game-ui@workspace:lib/game-ui"
   dependencies:
-    "@analogjs/vite-plugin-angular": "npm:^3.0.1"
-    "@angular/aria": "npm:~22.3.2"
-    "@angular/build": "npm:^22.3.0"
-    "@angular/cdk": "npm:~22.3.2"
-    "@angular/common": "npm:^22.3.2"
-    "@angular/compiler": "npm:^22.3.2"
-    "@angular/compiler-cli": "npm:^22.3.2"
-    "@angular/core": "npm:^22.3.2"
-    "@angular/platform-browser": "npm:^22.3.2"
-    "@angular/router": "npm:^22.3.2"
+    "@analogjs/vite-plugin-angular": "npm:^3.1.0"
+    "@angular/aria": "npm:~22.3.3"
+    "@angular/build": "npm:^22.3.1"
+    "@angular/cdk": "npm:~22.3.3"
+    "@angular/common": "npm:^22.3.3"
+    "@angular/compiler": "npm:^22.3.3"
+    "@angular/compiler-cli": "npm:^22.3.3"
+    "@angular/core": "npm:^22.3.3"
+    "@angular/platform-browser": "npm:^22.3.3"
+    "@angular/router": "npm:^22.3.3"
     "@fz/core": "workspace:*"
     "@fz/dev": "workspace:*"
     "@fz/style": "workspace:*"
@@ -1323,10 +1367,10 @@ __metadata:
     vite: "npm:^8.4.1"
     vitest: "npm:^5.1.2"
   peerDependencies:
-    "@angular/aria": ~22.3.2
-    "@angular/cdk": ~22.3.2
-    "@angular/common": ^22.3.2
-    "@angular/core": ^22.3.2
+    "@angular/aria": ~22.3.3
+    "@angular/cdk": ~22.3.3
+    "@angular/common": ^22.3.3
+    "@angular/core": ^22.3.3
     "@testing-library/dom": ^10.4.2
     "@testing-library/user-event": ^14.6.14
   peerDependenciesMeta:
@@ -1341,16 +1385,16 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@fz/phaser@workspace:lib/phaser"
   dependencies:
-    "@analogjs/vite-plugin-angular": "npm:^3.0.1"
-    "@angular/aria": "npm:~22.3.2"
-    "@angular/build": "npm:^22.3.0"
-    "@angular/cdk": "npm:~22.3.2"
-    "@angular/common": "npm:^22.3.2"
-    "@angular/compiler": "npm:^22.3.2"
-    "@angular/compiler-cli": "npm:^22.3.2"
-    "@angular/core": "npm:^22.3.2"
-    "@angular/platform-browser": "npm:^22.3.2"
-    "@angular/router": "npm:^22.3.2"
+    "@analogjs/vite-plugin-angular": "npm:^3.1.0"
+    "@angular/aria": "npm:~22.3.3"
+    "@angular/build": "npm:^22.3.1"
+    "@angular/cdk": "npm:~22.3.3"
+    "@angular/common": "npm:^22.3.3"
+    "@angular/compiler": "npm:^22.3.3"
+    "@angular/compiler-cli": "npm:^22.3.3"
+    "@angular/core": "npm:^22.3.3"
+    "@angular/platform-browser": "npm:^22.3.3"
+    "@angular/router": "npm:^22.3.3"
     "@fz/core": "workspace:*"
     "@fz/dev": "workspace:*"
     "@fz/style": "workspace:*"
@@ -1374,10 +1418,10 @@ __metadata:
     vite: "npm:^8.4.1"
     vitest: "npm:^5.1.2"
   peerDependencies:
-    "@angular/aria": ~22.3.2
-    "@angular/cdk": ~22.3.2
-    "@angular/common": ^22.3.2
-    "@angular/core": ^22.3.2
+    "@angular/aria": ~22.3.3
+    "@angular/cdk": ~22.3.3
+    "@angular/common": ^22.3.3
+    "@angular/core": ^22.3.3
     phaser: ^4.2.1
     vitest: ^5.1.2
   peerDependenciesMeta:
@@ -1428,16 +1472,16 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@fz/ui@workspace:lib/ui"
   dependencies:
-    "@analogjs/vite-plugin-angular": "npm:^3.0.1"
-    "@angular/aria": "npm:~22.3.2"
-    "@angular/build": "npm:^22.3.0"
-    "@angular/cdk": "npm:~22.3.2"
-    "@angular/common": "npm:^22.3.2"
-    "@angular/compiler": "npm:^22.3.2"
-    "@angular/compiler-cli": "npm:^22.3.2"
-    "@angular/core": "npm:^22.3.2"
-    "@angular/platform-browser": "npm:^22.3.2"
-    "@angular/router": "npm:^22.3.2"
+    "@analogjs/vite-plugin-angular": "npm:^3.1.0"
+    "@angular/aria": "npm:~22.3.3"
+    "@angular/build": "npm:^22.3.1"
+    "@angular/cdk": "npm:~22.3.3"
+    "@angular/common": "npm:^22.3.3"
+    "@angular/compiler": "npm:^22.3.3"
+    "@angular/compiler-cli": "npm:^22.3.3"
+    "@angular/core": "npm:^22.3.3"
+    "@angular/platform-browser": "npm:^22.3.3"
+    "@angular/router": "npm:^22.3.3"
     "@fz/core": "workspace:*"
     "@fz/dev": "workspace:*"
     "@fz/style": "workspace:*"
@@ -1460,10 +1504,10 @@ __metadata:
     vite: "npm:^8.4.1"
     vitest: "npm:^5.1.2"
   peerDependencies:
-    "@angular/aria": ~22.3.2
-    "@angular/cdk": ~22.3.2
-    "@angular/common": ^22.3.2
-    "@angular/core": ^22.3.2
+    "@angular/aria": ~22.3.3
+    "@angular/cdk": ~22.3.3
+    "@angular/common": ^22.3.3
+    "@angular/core": ^22.3.3
     "@testing-library/dom": ^10.4.2
   peerDependenciesMeta:
     "@testing-library/dom":
@@ -3774,16 +3818,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@schematics/angular@npm:22.3.0":
-  version: 22.3.0
-  resolution: "@schematics/angular@npm:22.3.0"
+"@schematics/angular@npm:22.3.1":
+  version: 22.3.1
+  resolution: "@schematics/angular@npm:22.3.1"
   dependencies:
-    "@angular-devkit/core": "npm:22.3.0"
-    "@angular-devkit/schematics": "npm:22.3.0"
+    "@angular-devkit/core": "npm:22.3.1"
+    "@angular-devkit/schematics": "npm:22.3.1"
     jsonc-parser: "npm:3.3.1"
     oxc-parser: "npm:0.158.0"
     typescript: "npm:6.0.3"
-  checksum: 10c0/20de2f8dcb6eedaf31f42254bd91b498b8cfcd382baa870e08e76e4245c846d628f3edf77002a5b4abb349e74f2e384c784d552a1a9794be9633ce3cc6725474
+  checksum: 10c0/9b1dd6b757f20e5bef4a2e366f37826b4c7ab005b6475b18ff04bafc8a3442dfcf3de39f885f9dba54a4e3cee491ecd7e15152896ef685aff54eafde9b39bb09
   languageName: node
   linkType: hard
 
@@ -4612,16 +4656,16 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "asteroid-breaker@workspace:games/asteroid-breaker"
   dependencies:
-    "@analogjs/vite-plugin-angular": "npm:^3.0.1"
-    "@angular/aria": "npm:~22.3.2"
-    "@angular/build": "npm:^22.3.0"
-    "@angular/cdk": "npm:~22.3.2"
-    "@angular/common": "npm:^22.3.2"
-    "@angular/compiler": "npm:^22.3.2"
-    "@angular/compiler-cli": "npm:^22.3.2"
-    "@angular/core": "npm:^22.3.2"
-    "@angular/platform-browser": "npm:^22.3.2"
-    "@angular/router": "npm:^22.3.2"
+    "@analogjs/vite-plugin-angular": "npm:^3.1.0"
+    "@angular/aria": "npm:~22.3.3"
+    "@angular/build": "npm:^22.3.1"
+    "@angular/cdk": "npm:~22.3.3"
+    "@angular/common": "npm:^22.3.3"
+    "@angular/compiler": "npm:^22.3.3"
+    "@angular/compiler-cli": "npm:^22.3.3"
+    "@angular/core": "npm:^22.3.3"
+    "@angular/platform-browser": "npm:^22.3.3"
+    "@angular/router": "npm:^22.3.3"
     "@fz/core": "workspace:*"
     "@fz/dev": "workspace:*"
     "@fz/game-ui": "workspace:*"
@@ -4727,16 +4771,16 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "brick-breaker@workspace:games/brick-breaker"
   dependencies:
-    "@analogjs/vite-plugin-angular": "npm:^3.0.1"
-    "@angular/aria": "npm:~22.3.2"
-    "@angular/build": "npm:^22.3.0"
-    "@angular/cdk": "npm:~22.3.2"
-    "@angular/common": "npm:^22.3.2"
-    "@angular/compiler": "npm:^22.3.2"
-    "@angular/compiler-cli": "npm:^22.3.2"
-    "@angular/core": "npm:^22.3.2"
-    "@angular/platform-browser": "npm:^22.3.2"
-    "@angular/router": "npm:^22.3.2"
+    "@analogjs/vite-plugin-angular": "npm:^3.1.0"
+    "@angular/aria": "npm:~22.3.3"
+    "@angular/build": "npm:^22.3.1"
+    "@angular/cdk": "npm:~22.3.3"
+    "@angular/common": "npm:^22.3.3"
+    "@angular/compiler": "npm:^22.3.3"
+    "@angular/compiler-cli": "npm:^22.3.3"
+    "@angular/core": "npm:^22.3.3"
+    "@angular/platform-browser": "npm:^22.3.3"
+    "@angular/router": "npm:^22.3.3"
     "@fz/core": "workspace:*"
     "@fz/dev": "workspace:*"
     "@fz/game-ui": "workspace:*"
@@ -4768,16 +4812,16 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "brick-fuzz-pop@workspace:games/brick-fuzz-pop"
   dependencies:
-    "@analogjs/vite-plugin-angular": "npm:^3.0.1"
-    "@angular/aria": "npm:~22.3.2"
-    "@angular/build": "npm:^22.3.0"
-    "@angular/cdk": "npm:~22.3.2"
-    "@angular/common": "npm:^22.3.2"
-    "@angular/compiler": "npm:^22.3.2"
-    "@angular/compiler-cli": "npm:^22.3.2"
-    "@angular/core": "npm:^22.3.2"
-    "@angular/platform-browser": "npm:^22.3.2"
-    "@angular/router": "npm:^22.3.2"
+    "@analogjs/vite-plugin-angular": "npm:^3.1.0"
+    "@angular/aria": "npm:~22.3.3"
+    "@angular/build": "npm:^22.3.1"
+    "@angular/cdk": "npm:~22.3.3"
+    "@angular/common": "npm:^22.3.3"
+    "@angular/compiler": "npm:^22.3.3"
+    "@angular/compiler-cli": "npm:^22.3.3"
+    "@angular/core": "npm:^22.3.3"
+    "@angular/platform-browser": "npm:^22.3.3"
+    "@angular/router": "npm:^22.3.3"
     "@fz/brick-wall": "workspace:*"
     "@fz/core": "workspace:*"
     "@fz/dev": "workspace:*"
@@ -5652,16 +5696,16 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "fuzz-flux@workspace:games/fuzz-flux"
   dependencies:
-    "@analogjs/vite-plugin-angular": "npm:^3.0.1"
-    "@angular/aria": "npm:~22.3.2"
-    "@angular/build": "npm:^22.3.0"
-    "@angular/cdk": "npm:~22.3.2"
-    "@angular/common": "npm:^22.3.2"
-    "@angular/compiler": "npm:^22.3.2"
-    "@angular/compiler-cli": "npm:^22.3.2"
-    "@angular/core": "npm:^22.3.2"
-    "@angular/platform-browser": "npm:^22.3.2"
-    "@angular/router": "npm:^22.3.2"
+    "@analogjs/vite-plugin-angular": "npm:^3.1.0"
+    "@angular/aria": "npm:~22.3.3"
+    "@angular/build": "npm:^22.3.1"
+    "@angular/cdk": "npm:~22.3.3"
+    "@angular/common": "npm:^22.3.3"
+    "@angular/compiler": "npm:^22.3.3"
+    "@angular/compiler-cli": "npm:^22.3.3"
+    "@angular/core": "npm:^22.3.3"
+    "@angular/platform-browser": "npm:^22.3.3"
+    "@angular/router": "npm:^22.3.3"
     "@fz/core": "workspace:*"
     "@fz/dev": "workspace:*"
     "@fz/game-ui": "workspace:*"
@@ -5778,16 +5822,16 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "house-of-loom@workspace:games/house-of-loom"
   dependencies:
-    "@analogjs/vite-plugin-angular": "npm:^3.0.1"
-    "@angular/aria": "npm:~22.3.2"
-    "@angular/build": "npm:^22.3.0"
-    "@angular/cdk": "npm:~22.3.2"
-    "@angular/common": "npm:^22.3.2"
-    "@angular/compiler": "npm:^22.3.2"
-    "@angular/compiler-cli": "npm:^22.3.2"
-    "@angular/core": "npm:^22.3.2"
-    "@angular/platform-browser": "npm:^22.3.2"
-    "@angular/router": "npm:^22.3.2"
+    "@analogjs/vite-plugin-angular": "npm:^3.1.0"
+    "@angular/aria": "npm:~22.3.3"
+    "@angular/build": "npm:^22.3.1"
+    "@angular/cdk": "npm:~22.3.3"
+    "@angular/common": "npm:^22.3.3"
+    "@angular/compiler": "npm:^22.3.3"
+    "@angular/compiler-cli": "npm:^22.3.3"
+    "@angular/core": "npm:^22.3.3"
+    "@angular/platform-browser": "npm:^22.3.3"
+    "@angular/router": "npm:^22.3.3"
     "@fz/core": "workspace:*"
     "@fz/dev": "workspace:*"
     "@fz/game-ui": "workspace:*"
@@ -6413,17 +6457,17 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "minesweeper@workspace:games/minesweeper"
   dependencies:
-    "@analogjs/vite-plugin-angular": "npm:^3.0.1"
-    "@angular/aria": "npm:~22.3.2"
-    "@angular/build": "npm:^22.3.0"
-    "@angular/cdk": "npm:~22.3.2"
-    "@angular/common": "npm:^22.3.2"
-    "@angular/compiler": "npm:^22.3.2"
-    "@angular/compiler-cli": "npm:^22.3.2"
-    "@angular/core": "npm:^22.3.2"
-    "@angular/forms": "npm:^22.3.2"
-    "@angular/platform-browser": "npm:^22.3.2"
-    "@angular/router": "npm:^22.3.2"
+    "@analogjs/vite-plugin-angular": "npm:^3.1.0"
+    "@angular/aria": "npm:~22.3.3"
+    "@angular/build": "npm:^22.3.1"
+    "@angular/cdk": "npm:~22.3.3"
+    "@angular/common": "npm:^22.3.3"
+    "@angular/compiler": "npm:^22.3.3"
+    "@angular/compiler-cli": "npm:^22.3.3"
+    "@angular/core": "npm:^22.3.3"
+    "@angular/forms": "npm:^22.3.3"
+    "@angular/platform-browser": "npm:^22.3.3"
+    "@angular/router": "npm:^22.3.3"
     "@fz/core": "workspace:*"
     "@fz/dev": "workspace:*"
     "@fz/game-ui": "workspace:*"
@@ -7299,16 +7343,16 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "rickashay@workspace:games/rickashay"
   dependencies:
-    "@analogjs/vite-plugin-angular": "npm:^3.0.1"
-    "@angular/aria": "npm:~22.3.2"
-    "@angular/build": "npm:^22.3.0"
-    "@angular/cdk": "npm:~22.3.2"
-    "@angular/common": "npm:^22.3.2"
-    "@angular/compiler": "npm:^22.3.2"
-    "@angular/compiler-cli": "npm:^22.3.2"
-    "@angular/core": "npm:^22.3.2"
-    "@angular/platform-browser": "npm:^22.3.2"
-    "@angular/router": "npm:^22.3.2"
+    "@analogjs/vite-plugin-angular": "npm:^3.1.0"
+    "@angular/aria": "npm:~22.3.3"
+    "@angular/build": "npm:^22.3.1"
+    "@angular/cdk": "npm:~22.3.3"
+    "@angular/common": "npm:^22.3.3"
+    "@angular/compiler": "npm:^22.3.3"
+    "@angular/compiler-cli": "npm:^22.3.3"
+    "@angular/core": "npm:^22.3.3"
+    "@angular/platform-browser": "npm:^22.3.3"
+    "@angular/router": "npm:^22.3.3"
     "@fz/brick-wall": "workspace:*"
     "@fz/core": "workspace:*"
     "@fz/dev": "workspace:*"
@@ -7981,17 +8025,17 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "site@workspace:site"
   dependencies:
-    "@analogjs/vite-plugin-angular": "npm:^3.0.1"
-    "@angular/aria": "npm:~22.3.2"
-    "@angular/build": "npm:^22.3.0"
-    "@angular/cdk": "npm:~22.3.2"
-    "@angular/cli": "npm:^22.3.0"
-    "@angular/common": "npm:^22.3.2"
-    "@angular/compiler": "npm:^22.3.2"
-    "@angular/compiler-cli": "npm:^22.3.2"
-    "@angular/core": "npm:^22.3.2"
-    "@angular/platform-browser": "npm:^22.3.2"
-    "@angular/router": "npm:^22.3.2"
+    "@analogjs/vite-plugin-angular": "npm:^3.1.0"
+    "@angular/aria": "npm:~22.3.3"
+    "@angular/build": "npm:^22.3.1"
+    "@angular/cdk": "npm:~22.3.3"
+    "@angular/cli": "npm:^22.3.1"
+    "@angular/common": "npm:^22.3.3"
+    "@angular/compiler": "npm:^22.3.3"
+    "@angular/compiler-cli": "npm:^22.3.3"
+    "@angular/core": "npm:^22.3.3"
+    "@angular/platform-browser": "npm:^22.3.3"
+    "@angular/router": "npm:^22.3.3"
     "@fz/dev": "workspace:*"
     "@fz/style": "workspace:*"
     "@fz/ui": "workspace:*"
@@ -8039,16 +8083,16 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "snake@workspace:games/snake"
   dependencies:
-    "@analogjs/vite-plugin-angular": "npm:^3.0.1"
-    "@angular/aria": "npm:~22.3.2"
-    "@angular/build": "npm:^22.3.0"
-    "@angular/cdk": "npm:~22.3.2"
-    "@angular/common": "npm:^22.3.2"
-    "@angular/compiler": "npm:^22.3.2"
-    "@angular/compiler-cli": "npm:^22.3.2"
-    "@angular/core": "npm:^22.3.2"
-    "@angular/platform-browser": "npm:^22.3.2"
-    "@angular/router": "npm:^22.3.2"
+    "@analogjs/vite-plugin-angular": "npm:^3.1.0"
+    "@angular/aria": "npm:~22.3.3"
+    "@angular/build": "npm:^22.3.1"
+    "@angular/cdk": "npm:~22.3.3"
+    "@angular/common": "npm:^22.3.3"
+    "@angular/compiler": "npm:^22.3.3"
+    "@angular/compiler-cli": "npm:^22.3.3"
+    "@angular/core": "npm:^22.3.3"
+    "@angular/platform-browser": "npm:^22.3.3"
+    "@angular/router": "npm:^22.3.3"
     "@fz/core": "workspace:*"
     "@fz/dev": "workspace:*"
     "@fz/game-ui": "workspace:*"
@@ -8080,17 +8124,17 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "solitaire@workspace:games/solitaire"
   dependencies:
-    "@analogjs/vite-plugin-angular": "npm:^3.0.1"
-    "@analogjs/vitest-angular": "npm:^3.0.1"
-    "@angular/aria": "npm:~22.3.2"
-    "@angular/build": "npm:^22.3.0"
-    "@angular/cdk": "npm:~22.3.2"
-    "@angular/common": "npm:^22.3.2"
-    "@angular/compiler": "npm:^22.3.2"
-    "@angular/compiler-cli": "npm:^22.3.2"
-    "@angular/core": "npm:^22.3.2"
-    "@angular/platform-browser": "npm:^22.3.2"
-    "@angular/router": "npm:^22.3.2"
+    "@analogjs/vite-plugin-angular": "npm:^3.1.0"
+    "@analogjs/vitest-angular": "npm:^3.1.0"
+    "@angular/aria": "npm:~22.3.3"
+    "@angular/build": "npm:^22.3.1"
+    "@angular/cdk": "npm:~22.3.3"
+    "@angular/common": "npm:^22.3.3"
+    "@angular/compiler": "npm:^22.3.3"
+    "@angular/compiler-cli": "npm:^22.3.3"
+    "@angular/core": "npm:^22.3.3"
+    "@angular/platform-browser": "npm:^22.3.3"
+    "@angular/router": "npm:^22.3.3"
     "@fz/core": "workspace:*"
     "@fz/dev": "workspace:*"
     "@fz/game-ui": "workspace:*"
@@ -8339,16 +8383,16 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "sudoku@workspace:games/sudoku"
   dependencies:
-    "@analogjs/vite-plugin-angular": "npm:^3.0.1"
-    "@angular/aria": "npm:~22.3.2"
-    "@angular/build": "npm:^22.3.0"
-    "@angular/cdk": "npm:~22.3.2"
-    "@angular/common": "npm:^22.3.2"
-    "@angular/compiler": "npm:^22.3.2"
-    "@angular/compiler-cli": "npm:^22.3.2"
-    "@angular/core": "npm:^22.3.2"
-    "@angular/platform-browser": "npm:^22.3.2"
-    "@angular/router": "npm:^22.3.2"
+    "@analogjs/vite-plugin-angular": "npm:^3.1.0"
+    "@angular/aria": "npm:~22.3.3"
+    "@angular/build": "npm:^22.3.1"
+    "@angular/cdk": "npm:~22.3.3"
+    "@angular/common": "npm:^22.3.3"
+    "@angular/compiler": "npm:^22.3.3"
+    "@angular/compiler-cli": "npm:^22.3.3"
+    "@angular/core": "npm:^22.3.3"
+    "@angular/platform-browser": "npm:^22.3.3"
+    "@angular/router": "npm:^22.3.3"
     "@fz/core": "workspace:*"
     "@fz/dev": "workspace:*"
     "@fz/game-ui": "workspace:*"
