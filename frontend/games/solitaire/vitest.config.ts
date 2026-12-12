@@ -1,15 +1,55 @@
-import { defineConfig } from "vitest/config";
-import path from "path";
-import angular from "@analogjs/vite-plugin-angular";
-import { coverage, phaserFromCommonJs, rootSettings } from "@fz/dev/vitest";
+import { globSync, readFileSync } from "node:fs";
+import path from "node:path";
+import angular, {
+  type AnalogIntegrationPlugin,
+} from "@analogjs/vite-plugin-angular";
+import {
+  angularSpecs,
+  coverage,
+  nodeSpecs,
+  phaserFromCommonJs,
+  rootSettings,
+} from "@fz/dev/vitest";
+import { normalizePath } from "vite";
+import { configDefaults, defineConfig } from "vitest/config";
+
+const ROOT = import.meta.dirname;
+
+/** Every spec, as globs from the workspace's folder. */
+const SPECS = ["test/**/*.spec.ts", "tools/**/*.spec.ts"];
+
+/**
+ * The specs that ask for a page with `// @vitest-environment jsdom`, which
+ * run in `dom`, beside Angular's TestBed and a headless Phaser. Every other
+ * spec runs in `pure`, in Node, with neither.
+ *
+ * Read from the specs themselves, the line Vitest reads, since those that ask
+ * for a page are spread through `test/` rather than kept in folders of their
+ * own. They are read as Vitest starts, so a spec added, or given the line or
+ * rid of it, while `yarn test:watch` runs moves to its project once Vitest
+ * starts again.
+ */
+const PAGE_SPECS = SPECS.flatMap((glob) =>
+  globSync(glob, { cwd: ROOT }),
+).filter((file) =>
+  /@vitest-environment\s+jsdom\b/.test(
+    readFileSync(path.join(ROOT, file), "utf8"),
+  ),
+);
+
+/**
+ * The code holding nothing Analog's plugin must compile, such as a decorated
+ * class, which `dom` compiles with Vite's oxc, as `pure` does, so coverage
+ * adds up a file's runs in both: compiled two ways, each of its functions
+ * would count twice, untested in the project that never calls it.
+ */
+const PLAIN_CODE = new RegExp(
+  `^${escaped(normalizePath(ROOT))}/src/(?:engine|games|ui/app/(?:history|model|provider))/.*\\.ts$`,
+);
 
 export default defineConfig({
-  plugins: [angular(), phaserFromCommonJs()],
+  plugins: [phaserFromCommonJs()],
   test: {
-    globals: true,
-    environment: "node",
-    setupFiles: ["test/test-setup.ts"],
-    include: ["test/**/*.spec.ts", "tools/**/*.spec.ts"],
     ...rootSettings(),
     coverage: coverage({
       thresholds: {
@@ -21,17 +61,62 @@ export default defineConfig({
         lines: 96,
       },
     }),
+    projects: [
+      {
+        extends: true,
+        plugins: [angular(), passedByAnalog(PLAIN_CODE)],
+        // Analog's plugin turns oxc off unless a config sets it, so this
+        // turns it back on for the code the plugin passes by.
+        oxc: { include: PLAIN_CODE },
+        test: {
+          ...angularSpecs(),
+          name: "dom",
+          setupFiles: ["test/random-setup.ts", "test/test-setup.ts"],
+          include: PAGE_SPECS,
+        },
+      },
+      {
+        extends: true,
+        test: {
+          ...nodeSpecs(SPECS),
+          name: "pure",
+          setupFiles: ["test/random-setup.ts"],
+          exclude: [...configDefaults.exclude, ...PAGE_SPECS],
+        },
+      },
+    ],
   },
   resolve: {
     alias: [
       {
         find: /^@test\//,
-        replacement: path.resolve(import.meta.dirname, "./test") + "/",
+        replacement: path.resolve(ROOT, "./test") + "/",
       },
       {
         find: /^@\//,
-        replacement: path.resolve(import.meta.dirname, "./src") + "/",
+        replacement: path.resolve(ROOT, "./src") + "/",
       },
     ],
   },
 });
+
+/**
+ * Returns a plugin that has Analog's plugin pass by the files whose path a
+ * pattern matches, through the `analog.setup()` hook Analog runs on every
+ * plugin in its config.
+ */
+function passedByAnalog(files: RegExp): AnalogIntegrationPlugin {
+  return {
+    name: "passed-by-analog",
+    analog: {
+      setup(context) {
+        context.registerTransformFilter((_code, id) => !files.test(id));
+      },
+    },
+  };
+}
+
+/** Returns text a `RegExp` matches as it is. */
+function escaped(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}

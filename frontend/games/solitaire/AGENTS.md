@@ -24,7 +24,9 @@ game's, in [frontend/games/AGENTS.md](../AGENTS.md), the frontend's, in
   (`test/support/ui/testbed.ts`), which stands mocks in for those services.
   A spec of one of the services themselves builds its own. Either goes
   under `// @vitest-environment jsdom`, since specs here run in Node unless
-  one asks.
+  one asks. That line also puts a spec in the `dom` project, the only one
+  that loads Angular's compiler, so a spec that imports a library's Angular
+  entry, such as `@fz/game-ui/bug_report`, carries it too.
 - **The game choice, the rule options and the game in play are stored bare,
   with no version, through `LocalStorageService` alone,** not through
   `storedSignal()` and `keepSaved()` as every game's rules ask. Those read

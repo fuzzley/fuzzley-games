@@ -1,5 +1,7 @@
+// @vitest-environment jsdom
 import { describe, it, expect } from "vitest";
 import { packState, unpackState } from "@fz/game-ui/bug_report";
+import { installCompressionStreams } from "@fz/game-ui/testing";
 import { KlondikeGame } from "@/games/klondike/klondike_game";
 import type { AppliedMove } from "@/engine/tableau/moves/move";
 import {
@@ -58,6 +60,10 @@ const FILED =
   "fs1.H4sIAAAAAAAAA22QsW7DMAxE_-VmZcjQRWOTJVuXToUHwqJiwYokiAyCwvC_F7KdwkG7HvnujpxwpRtfHCzGmJMLI8MgFw05CewEV-lxyveksMfZQBIVGbK2UQmRBfZrQmi8aO5HGPRU3V4u5FgOY0hXGHjq-bPAeorCczebbetBovwXHpiqyoF63rFa7w3tDKTPlWHfDIYgmuv3Qo4hNbY1h4FWSuK5rq7N_7Ik7L07A1_z7SPE9RXPUzT_Ss-Ca4l39kvydsbW5MxRaanjYyiF3en_tAY4ptj01_e8bM0_5pBSFp0BAAA";
 
 describe("a reported game's position", () => {
+  // The packing entry is Angular's, so this runs in a page, which has no
+  // compression streams of its own.
+  installCompressionStreams();
+
   it("reads back as it was packed", async () => {
     const original = position();
 
