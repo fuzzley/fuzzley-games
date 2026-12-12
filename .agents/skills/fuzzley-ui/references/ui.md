@@ -20,6 +20,7 @@ what it does.
 - **A picture of the page, such as a bug report's:** `PageCaptureService.capture()` from `@fz/ui/capture`: a PNG at CSS pixel size, or null, every `<dialog>` and what carries `CAPTURE_SKIP` left out; a canvas board registers a `CaptureSurface`, drawn from its frame
 - **A picture handed to the player, saved or shared:** `PictureService` from `@fz/ui/picture`: `save(blob, name)` downloads it, `share(blob, name, title)` opens the share sheet where `canShare(file)`; each resolves to `saved`, `shared`, `cancelled` or `failed`
 - **A piece kept out of the first download:** `onDemand(load, host, bindings)` from `@fz/ui/on_demand`, in the component's injection context, `load` its file's `import()`, `.then()` to the component: `@defer` without the 6 kB its runtime adds to the main chunk
+- **A tab left open across a deploy, whose lazy chunks the deploy dropped:** `reloadOnStaleChunks()` from `@fz/ui/stale_chunks`, called in every app's `main.ts` before it starts, reloads the page when a lazy chunk fails to load (Vite's `vite:preloadError`), but not offline, nor where session storage is refused, nor within five minutes of that page's last such reload, so a chunk the newest build lacks can't reload it again and again
 
 ## For specs (`testing`)
 
