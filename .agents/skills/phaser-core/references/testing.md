@@ -130,7 +130,7 @@ fixtures.
   Breaker's, played with keys, the mouse and a deck drawn on the canvas
   (`frontend/games/asteroid-breaker/src/scene/belt_scene.spec.ts`); Brick
   Fuzz Pop's, aimed with keys, the mouse, the wheel and fingers
-  (`frontend/games/brick-fuzz-pop/src/scene/wall_scene.spec.ts`);
+  (`frontend/games/brick-fuzz-pop/src/scene/wall_scene_steering.spec.ts`);
   Rickashay's, aimed with keys, the wheel and the pointer
   (`frontend/games/rickashay/src/scene/rickashay_scene_input.spec.ts`); Fuzz
   Flux's, its scene run for a fake shell
