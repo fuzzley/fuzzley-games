@@ -15,30 +15,23 @@ import { clamp } from "@fz/core/math";
 import { AnnouncerComponent, AnnouncerService } from "@fz/ui/announcer";
 import { DialogComponent } from "@fz/ui/dialog";
 import { IconComponent } from "@fz/ui/icon";
-import {
-  type GameOptionSpec,
-  type GameOptionValues,
-  sameOptionValues,
+import type {
+  GameOptionSpec,
+  GameOptionValues,
 } from "../catalog/catalog_entry";
 import { GAME_PROFILES } from "../catalog/game_profile_data";
+import { browserItems } from "./game_browser_item";
+import { DIFFICULTY_LABELS, Difficulty } from "../catalog/game_profile.model";
+import { type GameFilters, NO_FILTERS, hasFilters } from "./game_search";
 import {
-  type GameBrowserItem,
-  browserItems,
-  isPlayedBy,
-} from "./game_browser_item";
-import {
-  DIFFICULTY_LABELS,
-  Difficulty,
-  difficultyFor,
-  difficultyRange,
-} from "../catalog/game_profile.model";
-import {
-  type GameFilters,
-  NO_FILTERS,
-  type TextSegment,
-  hasFilters,
-  searchGames,
-} from "./game_search";
+  type BrowserRow,
+  type BrowserSection,
+  type BrowserTable,
+  browserSections,
+  choosableOptions,
+  overviewOf,
+  toggled,
+} from "./game_browser_view";
 import { GameBrowserService } from "./game_browser.service";
 import { GameCatalogService } from "../catalog/game_catalog.service";
 import { GameDocumentationService } from "../help/game_documentation.service";
@@ -47,47 +40,8 @@ import { RecentGamesService } from "./recent_games.service";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { GamePreviewComponent } from "./game_preview.component";
 
-/** How many recent games the list shows. */
-const RECENT_SHOWN = 4;
-
-/**
- * How many recent games there must be before the list shows them, since the
- * one game on the table is already marked in its family.
- */
-const RECENT_MIN = 2;
-
 /** How long typing must pause before the result count is announced. */
 const ANNOUNCE_DELAY_MS = 500;
-
-/** Describes one row of the browser's list. */
-interface BrowserRow {
-  /** The row's element id, distinct even for a game listed twice. */
-  readonly id: string;
-  readonly item: GameBrowserItem;
-  /** The rules the row deals its game by. */
-  readonly values: GameOptionValues;
-  /** Whether it is listed as a recent game, by the rules it was played by. */
-  readonly recent: boolean;
-  readonly nameSegments: readonly TextSegment[];
-  /** The rules a recent row was played by, such as "Draw 1". */
-  readonly rules: string;
-  readonly difficulty: string;
-  /** Which of the three difficulty dots are filled. */
-  readonly dots: readonly boolean[];
-  readonly playing: boolean;
-  /** The id of the element holding the tagline, which describes the row. */
-  readonly taglineId: string;
-  /** What a screen reader calls the row. */
-  readonly label: string;
-}
-
-/** Describes a titled run of rows. */
-interface BrowserSection {
-  readonly id: string;
-  readonly headingId: string;
-  readonly name: string;
-  readonly rows: readonly BrowserRow[];
-}
 
 /** Describes one filter a player can turn on or off. */
 interface FilterChip {
@@ -156,43 +110,28 @@ export class GameBrowserComponent {
     () => this.query().trim() !== "" || this.filtering(),
   );
 
+  /** The game on the table, and the rules each game would be dealt by. */
+  private readonly table = computed<BrowserTable>(() => ({
+    gameId: this.catalog.selectedId(),
+    values: this.catalog.optionValues(),
+    valuesFor: (gameId) => this.catalog.optionValuesFor(gameId),
+    optionsOf: (gameId) => this.optionsOf(gameId),
+  }));
+
   /**
    * The list: the matches of a search, best first; or else the recent games
    * and then every game family by family.
    */
-  protected readonly sections = computed<readonly BrowserSection[]>(() => {
-    const query = this.query();
-    const results = searchGames(this.items, query, this.filters());
-    if (query.trim() !== "") {
-      const rows = results.map((result) =>
-        this.row(`match-${result.item.key}`, result.item, result.nameSegments),
-      );
-      return rows.length > 0 ? [section("matches", "Best matches", rows)] : [];
-    }
-
-    const recent = this.filtering() ? [] : this.recentRows();
-    const families = this.profiles.families.map((family) =>
-      section(
-        family.id,
-        family.name,
-        results
-          .filter((result) => result.item.family.id === family.id)
-          .map((result) =>
-            this.row(
-              `game-${result.item.key}`,
-              result.item,
-              result.nameSegments,
-            ),
-          ),
-      ),
-    );
-    return [
-      ...(recent.length >= RECENT_MIN
-        ? [section("recent", "Recent", recent)]
-        : []),
-      ...families.filter((family) => family.rows.length > 0),
-    ];
-  });
+  protected readonly sections = computed<readonly BrowserSection[]>(() =>
+    browserSections({
+      table: this.table(),
+      items: this.items,
+      families: this.profiles.families,
+      query: this.query(),
+      filters: this.filters(),
+      recent: this.recentGames.games(),
+    }),
+  );
 
   /** Every row, in the order the arrow keys move through them. */
   private readonly rows = computed(() =>
@@ -208,16 +147,15 @@ export class GameBrowserComponent {
   /** The rules the active game lets the player choose before dealing it. */
   protected readonly activeOptions = computed<readonly GameOptionSpec[]>(() => {
     const item = this.activeRow()?.item;
-    if (!item) return [];
-    return this.optionsOf(item.gameId).filter(
-      (option) => !option.debugOnly && !(option.id in item.pinned),
-    );
+    return item ? choosableOptions(this.optionsOf(item.gameId), item) : [];
   });
 
   /** How the active game plays, from its rules page. */
   protected readonly activeOverview = computed(() => {
     const item = this.activeRow()?.item;
-    return item ? this.overviewOf(item) : "";
+    return item
+      ? overviewOf(item, this.docs.getDocumentation(item.gameId))
+      : "";
   });
 
   /** The filters, grouped by facet. */
@@ -439,132 +377,10 @@ export class GameBrowserComponent {
     );
   }
 
-  /** Returns the rows of the games played most recently. */
-  private recentRows(): BrowserRow[] {
-    return this.recentGames
-      .games()
-      .slice(0, RECENT_SHOWN)
-      .flatMap((game, index) => {
-        const item = this.items.find((i) =>
-          isPlayedBy(i, game.gameId, game.values),
-        );
-        return item ? [this.row(`recent-${index}`, item, [], game.values)] : [];
-      });
-  }
-
-  /**
-   * Returns a row of the list: a game dealt by its pinned rules and the
-   * player's other choices or, for a recent game, by the rules it was
-   * played by.
-   */
-  private row(
-    id: string,
-    item: GameBrowserItem,
-    nameSegments: readonly TextSegment[],
-    remembered?: GameOptionValues,
-  ): BrowserRow {
-    const recent = remembered !== undefined;
-    const values = remembered ?? {
-      ...this.catalog.optionValuesFor(item.gameId),
-      ...item.pinned,
-    };
-    const onTable = this.catalog.selectedId();
-    const playing = recent
-      ? item.gameId === onTable &&
-        sameOptionValues(values, this.catalog.optionValues())
-      : isPlayedBy(item, onTable, this.catalog.optionValues());
-    // A recent game was played by known rules; any other spans its rules.
-    const exact = difficultyFor(item.difficulty, values);
-    const [easiest, hardest] = recent
-      ? ([exact, exact] as const)
-      : difficultyRange(item.difficulty);
-    const levels = (easiest === hardest ? [hardest] : [easiest, hardest]).map(
-      (level) => DIFFICULTY_LABELS[level],
-    );
-    const rules = recent ? this.rulesOf(item, values) : [];
-    const elementId = `game-browser-${id}`;
-    return {
-      id: elementId,
-      item,
-      values,
-      recent,
-      nameSegments:
-        nameSegments.length > 0
-          ? nameSegments
-          : [{ text: item.name, match: false }],
-      rules: rules.join(" · "),
-      difficulty: levels.join("–"),
-      dots: Object.values(Difficulty).map((level) => level <= hardest),
-      playing,
-      taglineId: `${elementId}-tagline`,
-      label: [
-        item.name,
-        item.parentName ? `variant of ${item.parentName}` : "",
-        // Commas and "to", which a screen reader pauses at and says, where
-        // the screen shows a dot and a dash, which it may skip.
-        ...rules,
-        levels.join(" to "),
-        item.decks === 2 ? "2 decks" : "",
-        playing ? "playing now" : "",
-      ]
-        .filter(Boolean)
-        .join(", "),
-    };
-  }
-
-  /** Names the rules a row deals by that its game lets the player choose. */
-  private rulesOf(
-    item: GameBrowserItem,
-    values: GameOptionValues,
-  ): readonly string[] {
-    return this.optionsOf(item.gameId)
-      .filter((option) => !option.debugOnly && !(option.id in item.pinned))
-      .flatMap((option) => {
-        const choice = option.choices.find(
-          (c) => c.value === values[option.id],
-        );
-        return choice ? [choice.label] : [];
-      });
-  }
-
   /** Returns the rules a game offers. */
   private optionsOf(gameId: string): readonly GameOptionSpec[] {
     return (
       this.catalog.games.find((entry) => entry.id === gameId)?.options ?? []
     );
   }
-
-  /**
-   * Returns how a game plays: a named variant's own explanation from its
-   * game's rules page, or else the page's goal.
-   */
-  private overviewOf(item: GameBrowserItem): string {
-    const doc = this.docs.getDocumentation(item.gameId);
-    if (!doc) return item.tagline;
-    if (item.parentName) {
-      for (const [optionId, value] of Object.entries(item.pinned)) {
-        const explanation = doc.settingsAndVariants
-          .find((option) => option.optionId === optionId)
-          ?.choicesExplanation.find((choice) => choice.value === value);
-        if (explanation) return explanation.effect;
-      }
-    }
-    return doc.summary.goal;
-  }
-}
-
-/** Returns a list with a value added if it was missing, or removed if not. */
-function toggled<T>(list: readonly T[], value: T): T[] {
-  return list.includes(value)
-    ? list.filter((item) => item !== value)
-    : [...list, value];
-}
-
-/** Returns a titled run of rows. */
-function section(
-  id: string,
-  name: string,
-  rows: readonly BrowserRow[],
-): BrowserSection {
-  return { id, headingId: `game-browser-section-${id}`, name, rows };
 }
