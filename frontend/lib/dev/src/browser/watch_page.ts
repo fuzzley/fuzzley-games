@@ -15,7 +15,7 @@ export interface WatchPageFormat {
   readonly crossOrigin?: (url: string) => string;
 }
 
-/** Options controlling what {@link watchPage} listens for and how it formats entries. */
+/** Says what {@link watchPage} listens for, and how it words what it finds. */
 export interface WatchPageOptions {
   /**
    * Allowed origin (such as `"http://127.0.0.1:9113"`). When set, `Network`

@@ -1,6 +1,6 @@
 import { GameObjects, type Scene, type Textures } from "phaser";
 import type { HostedScene } from "../../host";
-import { ATLAS_GUTTER, atlasSize } from "../../shapes/packing";
+import { ATLAS_GUTTER, atlasSize } from "../../shapes";
 import { type SceneRun, runBareScene } from "../../testing";
 import { type AtlasFrame, bakeAtlas } from "./bake_atlas";
 

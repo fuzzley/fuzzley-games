@@ -10,8 +10,9 @@
  *   node tools/check-report.mjs [options] [game ...]
  *
  * `@fz/dev/check-report` holds what it does, with its specs. The functions
- * it sends to the page need the DOM's types, which the root scripts' config
- * leaves out, hence the reference above.
+ * it sends to the page, which this script imports through it, need the
+ * DOM's types, which the root scripts' config leaves out, hence the
+ * reference above.
  */
 import { join } from "node:path";
 import { runReportCheck } from "@fz/dev/check-report";

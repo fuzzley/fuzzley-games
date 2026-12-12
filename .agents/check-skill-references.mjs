@@ -156,8 +156,47 @@ const BINARY_EXTENSIONS = new Set([
 ]);
 
 // Matches a `docs/archive` path or bare folder citation without matching
-// kebab-case siblings such as `docs/archive-policy.md`.
-const ARCHIVE_PATH = /(?<![\w-])docs\/archive(?![\w-])/;
+// kebab-case siblings such as `docs/archive-policy.md`: parted by slashes or
+// backslashes, as an escaped `docs\/archive` is, or built from a string that
+// ends at `docs` and the next, which starts at `archive`, as
+// `join("docs", "archive")` and `"docs/" + "archive"` are, even where the
+// call runs over several lines. A backtick counts as a quote, for a
+// template's pieces, so prose that lists `docs`, `archive` as code is
+// flagged too.
+const ARCHIVE_PATH =
+  /(?<![\w-])docs(?:[\\/]+|[\\/]*["'`]\s*[,+]\s*["'`][\\/]*)archive(?![\w-])/;
+
+/**
+ * @typedef {object} ArchiveCases Texts a pattern must flag, and texts it must
+ *   let by.
+ * @property {readonly string[]} flagged The texts it flags.
+ * @property {readonly string[]} passed The texts it lets by.
+ */
+
+// Texts ARCHIVE_PATH flags, and texts it lets by, each checked as a live
+// file is, before the live files are, so a change to it that loses a catch
+// fails the lint.
+/** @type {Readonly<ArchiveCases>} */
+const ARCHIVE_CASES = {
+  flagged: [
+    "See docs/archive/plan.md.",
+    "the docs/archive folder",
+    String.raw`const archived = /docs\/archive\//;`,
+    String.raw`const plan = "docs\\archive\\plan.md";`,
+    'join(root, "docs", "archive", "plan.md")',
+    "['docs', 'archive'].join('/')",
+    '"docs/" + "archive/plan.md"',
+    '"docs" + "/archive"',
+    'join(\n  REPO_ROOT,\n  "docs",\n  "archive",\n  "plan.md",\n)',
+    "the folders `docs`, `archive` and `src`",
+  ],
+  passed: [
+    "docs/archive-policy.md",
+    "mydocs/archive",
+    'join("docs", "archived")',
+    "docs/operations.md",
+  ],
+};
 
 // The most bytes each `AGENTS.md` that many workspaces read may hold, by its
 // path from the repository's root: the repository's, every workspace's and
@@ -269,12 +308,48 @@ function checkArchiveReferences(file, problems) {
   const raw = fs.readFileSync(file);
   // Skip binary files whose extension is not in BINARY_EXTENSIONS.
   if (raw.includes(0)) return;
-  const text = raw.toString("utf8");
-  if (!ARCHIVE_PATH.test(text)) return;
-  const lines = text.replace(/\r\n?/g, "\n").split("\n");
-  for (const [index, line] of lines.entries()) {
-    if (ARCHIVE_PATH.test(line)) {
-      problems.push(`${rel}:${index + 1}: references docs/archive`);
+  for (const line of archiveLinesOf(raw.toString("utf8"))) {
+    problems.push(`${rel}:${line}: references docs/archive`);
+  }
+}
+
+/**
+ * Returns the number of each line of a text on which a `docs/archive` path
+ * that ARCHIVE_PATH matches starts, though the path may run on over the
+ * lines after it.
+ *
+ * @param {string} text
+ * @returns {number[]}
+ */
+function archiveLinesOf(text) {
+  const normal = text.replace(/\r\n?/g, "\n");
+  /** @type {Set<number>} */
+  const lines = new Set();
+  for (const match of normal.matchAll(new RegExp(ARCHIVE_PATH, "g"))) {
+    lines.add(normal.slice(0, match.index).split("\n").length);
+  }
+  return [...lines];
+}
+
+/**
+ * Adds a problem for each of {@link ARCHIVE_CASES} that ARCHIVE_PATH reads
+ * otherwise than the case says.
+ *
+ * @param {string[]} problems
+ */
+function checkArchivePattern(problems) {
+  for (const text of ARCHIVE_CASES.flagged) {
+    if (archiveLinesOf(text).length === 0) {
+      problems.push(
+        `ARCHIVE_PATH lets by a text it must flag: ${JSON.stringify(text)}`,
+      );
+    }
+  }
+  for (const text of ARCHIVE_CASES.passed) {
+    if (archiveLinesOf(text).length > 0) {
+      problems.push(
+        `ARCHIVE_PATH flags a text it must let by: ${JSON.stringify(text)}`,
+      );
     }
   }
 }
@@ -954,6 +1029,7 @@ for (const file of agentsFilesIn(REPO_ROOT)) {
 }
 /** @type {string[]} */
 const archiveProblems = [];
+checkArchivePattern(archiveProblems);
 for (const file of liveFilesIn(LIVE_ROOTS)) {
   checkArchiveReferences(file, archiveProblems);
 }

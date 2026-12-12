@@ -23,7 +23,6 @@ const PHASER_ALLOWED = [
   "host",
   "scene",
   "sound",
-  "shapes/packing",
 ];
 
 /**

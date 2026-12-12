@@ -53,7 +53,9 @@ without knowing of it, changes its line in the same change, as
   and `endedByGap()` ends it with the gap an encoder needs.
 - **`shapes` is what a game's art is drawn in:** each shape of a frame as
   plain data (`DrawCommand`, `ArtFrame`), so the art and its specs need no
-  Phaser, and `scene`'s `atlasFrameOf()` plays a frame into `bakeAtlas()`.
+  Phaser, and `scene`'s `atlasFrameOf()` plays a frame into `bakeAtlas()`,
+  which packs its frames as `pack()` does, `ATLAS_GUTTER` apart, so
+  `atlasSize()` tells a game's spec how big an atlas comes out.
   `Pictured` types the nested records and lists of picture URLs `scene`'s
   `picturesWhenAsked()` returns, kept here so a game's view can declare its
   picture frames without importing Phaser. A

@@ -1,5 +1,5 @@
 import type { Scene } from "phaser";
-import { type FrameSize, pack } from "../../shapes/packing";
+import { type FrameSize, pack } from "../../shapes";
 import { type DrawTexture, bakeTexture } from "./bake_texture";
 
 /** Describes a frame of an atlas: its name, its size and its picture. */

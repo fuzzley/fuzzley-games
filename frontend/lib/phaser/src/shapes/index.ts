@@ -22,7 +22,14 @@ export {
   ellipsePoints,
   quadraticPoints,
 } from "./curves";
-export { type FrameSize, atlasSize } from "./packing";
+export {
+  ATLAS_GUTTER,
+  type FrameSize,
+  type Packing,
+  type Placed,
+  atlasSize,
+  pack,
+} from "./packing";
 export { type GroupStyle, type PathStyle, group, path } from "./paths";
 export { diePips, pipRow } from "./pips";
 export {

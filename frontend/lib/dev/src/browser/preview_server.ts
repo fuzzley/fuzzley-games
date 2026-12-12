@@ -6,19 +6,19 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-/** A running preview server's loopback URL and shutdown callback. */
+/** Describes a running preview server: its loopback URL, and how to close it. */
 export interface PreviewServer {
   readonly url: string;
   readonly close: () => Promise<void>;
 }
 
-/** The minimal surface of Vite's `PreviewServer` needed by {@link servePreview}. */
+/** Holds what {@link servePreview} reads of Vite's `PreviewServer`. */
 export interface VitePreviewHandle {
   readonly resolvedUrls?: { readonly local: readonly string[] } | null;
   readonly close: () => Promise<void>;
 }
 
-/** Signature of Vite's `preview()` function. */
+/** Starts a preview server, as Vite's `preview()` does. */
 export type VitePreviewFn = (config: {
   readonly root: string;
   readonly logLevel: "silent";
@@ -30,7 +30,7 @@ export type VitePreviewFn = (config: {
   };
 }) => Promise<VitePreviewHandle>;
 
-/** Options for {@link servePreview}. */
+/** Says which port {@link servePreview} serves on, and how it loads Vite. */
 export interface PreviewServerOptions {
   /** Loopback port to bind; `0` picks an ephemeral port (default). */
   readonly port?: number;

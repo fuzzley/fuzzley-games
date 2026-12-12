@@ -27,8 +27,9 @@ const EXIT_POLL_MS = 50;
 const MAX_LISTING_BYTES = 64 * 1024 * 1024;
 
 /**
- * A running process; `started`, in milliseconds since the epoch, is only
- * known on Windows, and its working directory `cwd` only on Linux.
+ * Describes a running process, whose start, `started`, in milliseconds since
+ * the epoch, is known only on Windows, and whose working directory, `cwd`,
+ * only on Linux.
  */
 export interface ProcessInfo {
   readonly pid: number;
@@ -39,14 +40,14 @@ export interface ProcessInfo {
   readonly cwd?: string;
 }
 
-/** A process selected to stop, with its nesting depth beneath its launcher root. */
+/** Describes a process chosen to stop, and how deep it nests beneath its launcher. */
 export interface TargetProcess extends ProcessInfo {
   readonly depth: number;
 }
 
 /**
- * The OS operations {@link runStopServers} performs, each defaulted to the
- * live system unless a spec stands in for it.
+ * Holds the calls into the system {@link runStopServers} makes, each the live
+ * system's unless a spec stands in for it.
  */
 export interface StopServersIo extends Partial<Printer> {
   /** Lists the system's running processes. */
@@ -62,7 +63,9 @@ export interface StopServersIo extends Partial<Printer> {
 }
 
 /**
- * The OS hooks used to wait for killed processes to exit, overridable by specs.
+ * Says how long and how often {@link waitForExit} waits for killed processes
+ * to exit, and the calls into the system it makes, each the live system's
+ * unless a spec stands in for it.
  */
 export interface WaitForExitOptions {
   /** Returns whether `pid` is still running. */
@@ -159,7 +162,7 @@ export function isLauncher(proc: ProcessInfo): boolean {
   return LAUNCHERS.some((launcher) => launcher.test(cmdline));
 }
 
-/** A process as PowerShell's `ConvertTo-Json` prints it on Windows. */
+/** Describes a process as PowerShell's `ConvertTo-Json` prints it on Windows. */
 interface Win32Process {
   readonly ProcessId: number;
   readonly ParentProcessId: number;
@@ -387,7 +390,7 @@ export function findDevServers(
   return [...depths].map(([proc, depth]) => ({ ...proc, depth }));
 }
 
-/** Default signal sender wrapping `process.kill`. */
+/** Sends a signal to a process with `process.kill()`. */
 function defaultSignal(pid: number, signal: number | "SIGKILL"): void {
   process.kill(pid, signal);
 }
