@@ -433,9 +433,9 @@ Replace the width-only compact test with a form factor of phone portrait, phone
 landscape or roomy, decided by the shorter side of the window (for example under
 500 CSS px) rather than its width.
 
-- **Where:** `ViewportService` in `src/ui/app/service/viewport.service.ts`;
-  `compactFor` in `src/engine/render/layout/table_metrics.ts`; the card style's
-  Auto rule in `src/ui/app/service/presentation_settings.service.ts`.
+- **Where:** `GameViewportService` in `@fz/game-ui/viewport`; `compactFor` in
+  `src/engine/render/layout/table_metrics.ts`; the card style's Auto rule in
+  `src/ui/app/settings/presentation_settings.service.ts`.
 - **Unlocks:** compact chrome, tight gaps and the mobile deck on a sideways
   phone; choosing a grid by orientation.
 
@@ -477,10 +477,10 @@ A side rail in phone landscape and an optional bottom tool bar in portrait. The
 board learns insets on all four sides, not just the top, and the page opts into
 `viewport-fit=cover` with safe-area insets so a notch does not cover a column.
 
-- **Where:** the `header_bar` component; `--board-inset-top` in
-  `src/ui/app/component/game_canvas/game_canvas.component.scss` and
-  `ViewportScaler` in `src/engine/render/phaser/host/viewport_scaler.ts`; the
-  viewport meta in `index.html`.
+- **Where:** the `header_bar` component; the `--fz-canvas-inset-*` properties
+  in `src/ui/app/play/game_canvas.component.scss` and `ViewportScaler` in
+  `@fz/phaser`'s `src/host/viewport_scaler.ts`; the viewport meta in
+  `index.html`.
 - **Unlocks:** the 73 px header back for cards in landscape; thumb-reach actions
   in K-P2.
 
