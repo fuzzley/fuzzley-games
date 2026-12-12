@@ -243,10 +243,14 @@ describe("YourPictureComponent", () => {
 
     const print = within(card()).getByRole("figure");
     const picture = within(print).getByRole("img", { name: lookWords(BEACH) });
+    const painted = handoff.held.get(picture.getAttribute("src") ?? "");
     expect({
-      held: handoff.held.has(picture.getAttribute("src") ?? ""),
+      painted: [painted?.type, await painted?.text()],
       caption: print.textContent.trim(),
-    }).toEqual({ held: true, caption: "Liana's House of Loom" });
+    }).toEqual({
+      painted: ["image/png", "600x600"],
+      caption: "Liana's House of Loom",
+    });
   });
 
   describe("Save picture", () => {

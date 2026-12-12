@@ -167,7 +167,6 @@ export class VisitResultSheetComponent {
     const result = this.result();
     if (result === null) return null;
     const { entry, judged } = result;
-    const lit = Math.min(result.lit, judged.stars);
     const hint = hintOf(entry.data.wishes, judged.granted);
     const gift = this.gift();
     return {
@@ -175,8 +174,8 @@ export class VisitResultSheetComponent {
       line: resultLine(entry.data),
       title: titleOf(judged.stars, judged.granted.length),
       stars: judged.granted.map((_, at) => ({
-        lit: at < lit,
-        icon: at < lit ? "star" : "star-outline",
+        lit: at < result.lit,
+        icon: at < result.lit ? "star" : "star-outline",
       })),
       wishes: entry.data.wishes,
       granted: judged.granted,

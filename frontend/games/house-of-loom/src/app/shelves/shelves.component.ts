@@ -574,8 +574,13 @@ export class ShelvesComponent {
   protected chooseTab(key: string | undefined): void {
     const open = this.openTab().key;
     if (key === open) return;
-    const chosen = this.shownTabs().find((tab) => tab.key === key);
-    if (chosen !== undefined) this.open(chosen.key);
+    const tabs = this.shownTabs();
+    this.open(
+      itemAt(
+        tabs,
+        tabs.findIndex((tab) => tab.key === key),
+      ).key,
+    );
     // Angular Aria mutates selectedTab before emitting, and Angular's
     // one-way binding won't re-push an unchanged value if the game refuses
     // the switch, so snap back to whichever tab is actually open.
@@ -586,8 +591,13 @@ export class ShelvesComponent {
   protected choosePart(id: string | undefined): void {
     const open = this.part();
     if (id === open) return;
-    const chosen = this.partTabs().find((part) => part.id === id);
-    if (chosen !== undefined) this.open(chosen.id);
+    const parts = this.partTabs();
+    this.open(
+      itemAt(
+        parts,
+        parts.findIndex((part) => part.id === id),
+      ).id,
+    );
     // Snap back if the game refused the switch, as chooseTab() does.
     this.partList().selectedTab.set(this.part());
   }
