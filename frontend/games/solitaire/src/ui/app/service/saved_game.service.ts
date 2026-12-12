@@ -1,11 +1,17 @@
-import { Injectable, effect, inject } from "@angular/core";
-import type { PlayableGame } from "@/engine/tableau/session/playable_game";
+import { Injectable, effect, inject, signal } from "@angular/core";
+import { isRecord } from "@fz/core/json";
+import {
+  LocalStorageService,
+  type StoredFields,
+  keepSaved,
+} from "@fz/ui/storage";
 import { type GamePosition, readGamePosition } from "../model/game_position";
 import { sameOptionValues } from "../provider/game_catalog";
 import { GameCatalogService } from "./game_catalog.service";
-import { LocalStorageService } from "@fz/ui/storage";
 
 const STORAGE_KEY = "fsolitaire-saved-game";
+/** The shape the game in play is kept in. */
+const STORAGE_VERSION = 1;
 
 /**
  * Keeps the game on the table in storage, so a reload carries on with it.
@@ -18,36 +24,51 @@ export class SavedGameService {
   private readonly storage = inject(LocalStorageService);
   private readonly catalog = inject(GameCatalogService);
 
+  /** Counts the changes to the game on the table, each once its action ends. */
+  private readonly changes = signal(0);
+
+  /** Whether the game on the table is won, which leaves nothing to keep. */
+  private won = false;
+
   constructor() {
-    this.restore();
+    this.rewriteEarlier();
+    keepSaved({
+      key: STORAGE_KEY,
+      version: STORAGE_VERSION,
+      save: () => (this.won ? null : this.position()),
+      restore: (saved) => {
+        this.restore(saved);
+      },
+      track: () => this.changes(),
+    });
 
     effect((onCleanup) => {
       const { game } = this.catalog.session();
       let following = true;
-      let won = false;
-      let saveQueued = false;
+      let changeQueued = false;
+      this.won = false;
 
-      // Saved once the action has finished rather than on each metric it
+      // Counted once the action has finished rather than on each metric it
       // publishes: an undo publishes before the game has finished undoing.
-      const queueSave = () => {
-        if (saveQueued) return;
-        saveQueued = true;
+      const queueChange = () => {
+        if (changeQueued) return;
+        changeQueued = true;
         queueMicrotask(() => {
-          saveQueued = false;
-          if (following && !won) this.save(game);
+          changeQueued = false;
+          if (following) this.changes.update((count) => count + 1);
         });
       };
       const onReset = () => {
-        won = false;
-        queueSave();
+        this.won = false;
+        queueChange();
       };
       const onWon = () => {
-        won = true;
-        this.storage.remove(STORAGE_KEY);
+        this.won = true;
+        queueChange();
       };
 
       const stopFollowing = [
-        game.state.onChange(queueSave),
+        game.state.onChange(queueChange),
         game.on("game-reset", onReset),
         game.on("game-won", onWon),
       ];
@@ -58,9 +79,24 @@ export class SavedGameService {
     });
   }
 
+  /**
+   * Rewrites the game a build before versions stored bare in this build's
+   * shape, so it is taken up as it was.
+   *
+   * An entry with a version, this build's or another's, is left as it is.
+   */
+  private rewriteEarlier(): void {
+    const earlier = this.storage.readObject(STORAGE_KEY);
+    if (!isRecord(earlier) || "version" in earlier) return;
+    const position = this.read(earlier);
+    if (position) {
+      this.storage.writeVersioned(STORAGE_KEY, STORAGE_VERSION, position);
+    }
+  }
+
   /** Restores the saved game if it is the game on the table, by its rules. */
-  private restore(): void {
-    const saved = this.read();
+  private restore(kept: StoredFields): void {
+    const saved = this.read(kept);
     if (
       saved?.gameId !== this.catalog.selectedId() ||
       !sameOptionValues(saved.options, this.catalog.optionValues())
@@ -74,9 +110,8 @@ export class SavedGameService {
     }
   }
 
-  private read(): GamePosition | null {
-    const stored = this.storage.readObject(STORAGE_KEY);
-    if (!stored) return null;
+  /** Returns the game stored, or null when it is malformed. */
+  private read(stored: object): GamePosition | null {
     try {
       return readGamePosition(stored);
     } catch (e) {
@@ -85,12 +120,12 @@ export class SavedGameService {
     }
   }
 
-  private save(game: PlayableGame): void {
-    const position: GamePosition = {
+  /** Returns the game on the table, by its rules, as it is kept. */
+  private position(): GamePosition {
+    return {
       gameId: this.catalog.selectedId(),
       options: this.catalog.optionValues(),
-      snapshot: game.snapshot(),
+      snapshot: this.catalog.session().game.snapshot(),
     };
-    this.storage.writeObject(STORAGE_KEY, position);
   }
 }

@@ -54,14 +54,22 @@ interface Harness {
   readonly catalog: MockCatalogHarness;
 }
 
-/** Starts the service over the mock catalog, with `saved` already in storage. */
+/**
+ * Starts the service over the mock catalog, with `saved` already kept as
+ * this build keeps it.
+ */
 function start(
-  saved?: unknown,
+  saved?: object,
   model: MockGameModel = createMockGameModel(),
 ): Harness {
   if (saved !== undefined) {
-    storage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    storage.setItem(STORAGE_KEY, JSON.stringify({ ...saved, version: 1 }));
   }
+  return startOver(model);
+}
+
+/** Starts the service over the mock catalog, with storage as it is. */
+function startOver(model: MockGameModel = createMockGameModel()): Harness {
   const catalog = createMockCatalog(model);
   TestBed.configureTestingModule({
     providers: [
@@ -77,6 +85,12 @@ function start(
 function stored(): GamePosition | null {
   const raw = storage.getItem(STORAGE_KEY);
   return raw ? (JSON.parse(raw) as GamePosition) : null;
+}
+
+/** Lets a change the game published reach storage. */
+async function settle(): Promise<void> {
+  await flushMicrotasks();
+  TestBed.tick();
 }
 
 describe("SavedGameService", () => {
@@ -123,12 +137,13 @@ describe("SavedGameService", () => {
       const { model } = start();
 
       model.state.update({ moves: 1 });
-      await flushMicrotasks();
+      await settle();
 
       expect(stored()).toEqual({
         gameId: "klondike",
         options: { drawCount: 3, almostWin: 0 },
         snapshot: model.snapshot(),
+        version: 1,
       });
     });
 
@@ -137,18 +152,18 @@ describe("SavedGameService", () => {
 
       model.state.update({ moves: 1 });
       model.snapshot.mockReturnValue(SNAPSHOT);
-      await flushMicrotasks();
+      await settle();
 
       expect(stored()?.snapshot).toEqual(SNAPSHOT);
     });
 
     it("saves a freshly dealt game", async () => {
       const { model } = start();
-      await flushMicrotasks();
+      await settle();
       storage.clear();
 
       model.emit("game-reset");
-      await flushMicrotasks();
+      await settle();
 
       expect(stored()).not.toBeNull();
     });
@@ -160,7 +175,7 @@ describe("SavedGameService", () => {
       TestBed.tick();
 
       dealt.state.update({ score: 2 });
-      await flushMicrotasks();
+      await settle();
 
       expect(stored()?.snapshot.score).toBe(2);
     });
@@ -169,20 +184,21 @@ describe("SavedGameService", () => {
   describe("once the game is won", () => {
     it("forgets it, so a reload deals afresh", async () => {
       const { model } = start();
-      await flushMicrotasks();
+      await settle();
 
       model.emit("game-won");
+      await settle();
 
       expect(stored()).toBeNull();
     });
 
     it("does not save it again", async () => {
       const { model } = start();
-      await flushMicrotasks();
+      await settle();
       model.emit("game-won");
 
       model.state.update({ score: 100 });
-      await flushMicrotasks();
+      await settle();
 
       expect(stored()).toBeNull();
     });
@@ -192,9 +208,35 @@ describe("SavedGameService", () => {
       model.emit("game-won");
 
       model.emit("game-reset");
-      await flushMicrotasks();
+      await settle();
 
       expect(stored()).not.toBeNull();
+    });
+  });
+
+  // Builds before versions kept the game bare, with no version.
+  describe("what a build before versions kept", () => {
+    it("restores the game it kept", () => {
+      storage.setItem(STORAGE_KEY, JSON.stringify(SAVED));
+
+      const { model } = startOver();
+
+      expect(model.restore).toHaveBeenCalledWith(SNAPSHOT);
+    });
+
+    it("keeps a fresh deal in place of a game it kept that cannot be read", () => {
+      vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      storage.setItem(STORAGE_KEY, JSON.stringify({ gameId: "klondike" }));
+
+      const { model } = startOver();
+
+      expect(model.restore).not.toHaveBeenCalled();
+      expect(stored()).toEqual({
+        gameId: "klondike",
+        options: { drawCount: 3, almostWin: 0 },
+        snapshot: model.snapshot(),
+        version: 1,
+      });
     });
   });
 });
