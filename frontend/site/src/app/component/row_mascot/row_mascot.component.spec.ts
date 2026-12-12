@@ -5,12 +5,12 @@ import { TEST_CATALOG } from "../../testing/catalog";
 import { RowMascotComponent } from "./row_mascot.component";
 
 describe("RowMascotComponent", () => {
-  /** Renders a row's fuzzball and returns its host. */
-  async function renderMascot(id: RowId): Promise<HTMLElement> {
+  /** Renders a row's fuzzball, or the plain one for null, and returns its host. */
+  async function renderMascot(id: RowId | null): Promise<HTMLElement> {
     const row = TEST_CATALOG.rows.find((candidate) => candidate.id === id);
-    if (!row) throw new Error(`No row "${id}".`);
+    if (id !== null && !row) throw new Error(`No row "${id}".`);
     const { container } = await render(RowMascotComponent, {
-      inputs: { row },
+      inputs: { row: row ?? null },
     });
     return container;
   }
@@ -63,6 +63,16 @@ describe("RowMascotComponent", () => {
     const host = await renderMascot(id);
 
     expect(host.querySelectorAll(`.props ${props}`)).toHaveLength(count);
+  });
+
+  it("draws the plain fuzzball alone, in no hue and holding nothing, for no row", async () => {
+    const host = await renderMascot(null);
+
+    expect({
+      hue: host.dataset["hue"],
+      fuzzballs: host.querySelectorAll("fz-fuzzball").length,
+      props: host.querySelector(".props")?.childElementCount,
+    }).toEqual({ hue: undefined, fuzzballs: 1, props: 0 });
   });
 
   it("has Puzzles' fuzzball look up, its eyes higher than at rest", async () => {

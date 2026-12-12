@@ -145,6 +145,29 @@ describe("GamePageComponent", () => {
     });
   });
 
+  /** Returns the hue each of the page's tags takes, by its name, and whether it draws a fuzzball. */
+  function tagLooks(): Record<string, [string | undefined, boolean]> {
+    const tags = screen.getByRole("list", { name: "Tags" });
+    return Object.fromEntries(
+      within(tags)
+        .getAllByRole("link")
+        .map((link) => [
+          link.textContent.trim(),
+          [link.dataset["hue"], link.querySelector("fz-fuzzball") !== null],
+        ]),
+    );
+  }
+
+  it("sets each tag a row shows in the row's hue with its fuzzball, and the rest plain", async () => {
+    await renderPage("fuzz-flux");
+
+    expect(tagLooks()).toEqual({
+      Originals: ["violet", true],
+      Puzzle: ["blue", true],
+      "Match-3": [undefined, false],
+    });
+  });
+
   it("shows the tags of a game still to come", async () => {
     await renderPage("reversi");
 

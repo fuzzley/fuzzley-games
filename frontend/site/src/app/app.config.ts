@@ -1,3 +1,4 @@
+import { ViewportScroller } from "@angular/common";
 import {
   type ApplicationConfig,
   inject,
@@ -26,12 +27,18 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withComponentInputBinding(),
-      withInMemoryScrolling({ scrollPositionRestoration: "enabled" }),
+      withInMemoryScrolling({
+        scrollPositionRestoration: "enabled",
+        anchorScrolling: "enabled",
+      }),
     ),
     { provide: TitleStrategy, useClass: SiteTitleStrategy },
-    // Started before the first navigation, so it names the first page too.
     provideAppInitializer(() => {
+      // Started before the first navigation, so it names the first page too.
       inject(CanonicalLink);
+      // A heading a link jumps to stops a little below the window's top, as
+      // the router's scrolling reads no CSS scroll margin.
+      inject(ViewportScroller).setOffset([0, 16]);
     }),
   ],
 };

@@ -2,6 +2,7 @@
 // components use it; anything else stays in its component's stylesheet.
 
 @use "@fz/style" as fz;
+@use "breakpoints" as bp;
 
 // A page's main column, within the site's width.
 .page {
@@ -29,10 +30,69 @@
 
 // A part of a page in one of the palette's hues, as a row's shelf and its
 // fuzzball are: the hue as `--row-hue`, and its tint, to set text on, as
-// `--row-tint`.
+// `--row-tint`. Outside one, a reader falls back on the accent and the
+// panel, which stands off the page in every palette, as the raised panel
+// doesn't in a light one.
 @each $hue in fz.$hues {
   [data-hue="#{$hue}"] {
     --row-hue: var(--fz-#{$hue});
     --row-tint: var(--fz-#{$hue}-tint);
+  }
+}
+
+// A panel in its part's tint, as a row's shelf and the band atop its page
+// are, with the row's fuzzball, `.mascot`, peeking over its top from behind
+// it. It is a stacking context, so the tint and the fuzzball sit under what
+// it holds and above the page.
+.tinted {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: var(--fz-radius-2xl);
+    background: var(--row-tint, var(--fz-panel));
+  }
+
+  // Its body's middle 10 px above the panel and 66 px in from its right.
+  > .mascot {
+    position: absolute;
+    z-index: -2;
+    top: -3.05rem;
+    right: 1.875rem;
+    width: 4.5rem;
+  }
+}
+
+// A link drawn as a pill, as a game's tags and the jumps to a row's headings
+// are. Smaller than a tap target, as a chip beside others is, and still past
+// the 24 px a pointer needs.
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fz-space-2);
+  min-height: var(--fz-space-8);
+  padding: 0 var(--fz-space-3);
+  border: 1px solid var(--fz-line);
+  border-radius: var(--fz-radius-pill);
+  color: var(--fz-text);
+  font-size: var(--fz-font-sm);
+  font-weight: 600;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--fz-wash-2);
+  }
+}
+
+@include bp.below(sm) {
+  // Its body's middle 7 px above the panel and 36 px in from its right.
+  .tinted > .mascot {
+    top: -2rem;
+    right: 0.8125rem;
+    width: 2.875rem;
   }
 }

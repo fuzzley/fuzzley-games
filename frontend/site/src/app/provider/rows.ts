@@ -11,7 +11,10 @@ interface RowFields {
   readonly description: string;
   /** It shows every game carrying any of these. */
   readonly shows: readonly TagId[];
-  /** The tags that divide its games, one to each, such as the solitaire families. */
+  /**
+   * The tags that divide its games, one to each, such as the solitaire
+   * families. Its page lists its games under a heading for each.
+   */
   readonly groups: readonly TagId[];
   /** The palette's hue it takes as its own: its shelf's tint and its fuzzball's fur. */
   readonly hue: Hue;

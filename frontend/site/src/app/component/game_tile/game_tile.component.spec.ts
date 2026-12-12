@@ -6,7 +6,7 @@ import {
   provideTestCatalog,
   testGame,
 } from "../../testing/catalog";
-import { GameTileComponent } from "./game_tile.component";
+import { GameTileComponent, tilesOf } from "./game_tile.component";
 
 describe("GameTileComponent", () => {
   async function renderTile(slug: string): Promise<void> {
@@ -72,5 +72,39 @@ describe("GameTileComponent", () => {
     await renderTile("klondike");
 
     expect(screen.queryByText(/Coming soon|In development/)).toBeNull();
+  });
+});
+
+describe("tilesOf", () => {
+  /** Returns whether each of 8 tiles loads its picture at once. */
+  function eagerOf8(above?: number): boolean[] {
+    const games = Array.from({ length: 8 }, () => testGame("klondike"));
+    return tilesOf(games, above).map((tile) => tile.eager);
+  }
+
+  it("loads the pictures of a page's first 6 tiles at once", () => {
+    expect(eagerOf8()).toEqual([
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  it("counts the tiles of the lists above", () => {
+    expect(eagerOf8(4)).toEqual([
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
   });
 });

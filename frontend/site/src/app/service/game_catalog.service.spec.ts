@@ -46,6 +46,10 @@ describe("GameCatalog", () => {
         description: page.description,
         row: page.row?.id ?? null,
         games: page.games.map((game) => game.slug),
+        groups: page.groups.map((group) => ({
+          tag: group.tag.id,
+          games: group.games.map((game) => game.slug),
+        })),
       }
     );
   }
@@ -56,6 +60,16 @@ describe("GameCatalog", () => {
       description: "Puzzles and board games.",
       row: "puzzles",
       games: ["minesweeper", "reversi", "fuzz-flux"],
+      groups: [],
+    });
+  });
+
+  it("groups a row's page under the tags it groups by, leaving out a tag no game carries", () => {
+    expect(categoryAt("solitaire")).toMatchObject({
+      groups: [
+        { tag: "klondike", games: ["klondike"] },
+        { tag: "freecell", games: ["bakers-game"] },
+      ],
     });
   });
 
@@ -65,6 +79,7 @@ describe("GameCatalog", () => {
       description: null,
       row: null,
       games: ["minesweeper"],
+      groups: [],
     });
   });
 

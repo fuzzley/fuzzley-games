@@ -2,9 +2,10 @@
   The props, in the fuzzball's own 32-unit grid, where its body is a circle
   of radius 10.4 about (16, 17.2).
 -->
-@let id = row().id;
+@let id = row()?.id;
 <svg class="props" viewBox="0 0 32 32" focusable="false">
   @switch (id) {
+    @case (undefined) {}
     @case ("originals") {
       <path
         class="gold"

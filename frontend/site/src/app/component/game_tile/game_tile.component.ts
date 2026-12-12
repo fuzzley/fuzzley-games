@@ -22,9 +22,15 @@ export interface Tile {
   readonly eager: boolean;
 }
 
-/** Returns a list's tiles, the first `EAGER_TILES` loading their pictures at once. */
-export function tilesOf(games: readonly Game[]): readonly Tile[] {
-  return games.map((game, index) => ({ game, eager: index < EAGER_TILES }));
+/**
+ * Returns a list's tiles, the first `EAGER_TILES` on the page loading their
+ * pictures at once, counting the tiles of the lists above it.
+ */
+export function tilesOf(games: readonly Game[], above = 0): readonly Tile[] {
+  return games.map((game, index) => ({
+    game,
+    eager: above + index < EAGER_TILES,
+  }));
 }
 
 /** Returns the badge beside a game's name: coming soon, in development, or none. */

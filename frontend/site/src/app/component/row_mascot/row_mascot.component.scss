@@ -24,7 +24,7 @@ fz-fuzzball {
   inset: 0;
   width: 100%;
   height: 100%;
-  color: var(--row-hue);
+  color: var(--row-hue, var(--fz-accent));
 }
 
 // Each 0.6 of the body's size, 1.3 of its radius to either side and a little

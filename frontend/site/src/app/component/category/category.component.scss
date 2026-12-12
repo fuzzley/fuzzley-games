@@ -4,6 +4,12 @@
   display: block;
 }
 
+// Room above for the fuzzball, which peeks up beside the link back.
+.band {
+  margin-top: 1rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
 .head {
   display: flex;
   align-items: baseline;
@@ -25,6 +31,33 @@ h1 {
   color: var(--fz-muted);
 }
 
+.jumps ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fz-space-2);
+  margin-top: 1.25rem;
+  list-style: none;
+}
+
+.group {
+  margin-top: 2.25rem;
+}
+
+// A bar in the row's hue marks each heading.
+.group .head::before {
+  content: "";
+  align-self: center;
+  width: 4px;
+  height: 1.25rem;
+  border-radius: 2px;
+  background: var(--row-hue, var(--fz-accent));
+}
+
+h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
 .grid {
   margin-top: 1.5rem;
   list-style: none;
@@ -33,9 +66,36 @@ h1 {
   gap: 1.75rem 1.25rem;
 }
 
+.group .grid {
+  margin-top: 1rem;
+}
+
 @include bp.below(sm) {
+  // Inset 8 px from the screen's edges, as the home page's shelves are.
+  .band {
+    margin-inline: calc(0.5rem - var(--gutter));
+    padding: 1rem;
+  }
+
   h1 {
     font-size: 1.375rem;
+  }
+
+  h2 {
+    font-size: 1.125rem;
+  }
+
+  // The jumps scroll sideways on a phone, in one line.
+  .jumps ul {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .jumps li {
+    flex: none;
   }
 
   .grid {

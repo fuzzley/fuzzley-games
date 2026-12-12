@@ -1,9 +1,18 @@
 <ul class="tags" aria-label="Tags">
   @for (chip of chips(); track chip.tag.id) {
     <li>
-      <a class="tag" [routerLink]="chip.link" [fragment]="chip.fragment">{{
-        chip.tag.name
-      }}</a>
+      <a
+        class="chip"
+        [class.tinted-chip]="chip.row"
+        [attr.data-hue]="chip.row?.hue"
+        [routerLink]="chip.link"
+        [fragment]="chip.fragment"
+      >
+        @if (chip.row) {
+          <fz-fuzzball />
+        }
+        {{ chip.tag.name }}
+      </a>
     </li>
   }
 </ul>

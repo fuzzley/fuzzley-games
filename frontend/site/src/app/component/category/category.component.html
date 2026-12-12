@@ -1,18 +1,54 @@
 @if (view(); as view) {
-  <main class="page">
+  <main class="page" [attr.data-hue]="view.hue">
     <a class="back" routerLink="/">All games</a>
-    <div class="head">
-      <h1>{{ view.name }}</h1>
-      <span class="count">{{ view.count }}</span>
-    </div>
-    @if (view.description; as description) {
-      <p class="description">{{ description }}</p>
-    }
-    <ul class="grid">
-      @for (tile of view.tiles; track tile.game.slug) {
-        <li><app-game-tile [game]="tile.game" [eager]="tile.eager" /></li>
+    <div class="band tinted">
+      <app-row-mascot class="mascot" [row]="view.row" />
+      <div class="head">
+        <h1>{{ view.name }}</h1>
+        <span class="count">{{ view.count }}</span>
+      </div>
+      @if (view.description; as description) {
+        <p class="description">{{ description }}</p>
       }
-    </ul>
+    </div>
+    @if (view.grouped) {
+      <nav class="jumps" aria-label="On this page">
+        <ul>
+          @for (group of view.groups; track group.tag.id) {
+            <li>
+              <a
+                class="chip"
+                [routerLink]="view.link"
+                [fragment]="group.tag.id"
+                >{{ group.tag.name }}</a
+              >
+            </li>
+          }
+        </ul>
+      </nav>
+      @for (group of view.groups; track group.tag.id) {
+        <section class="group" [attr.aria-labelledby]="group.tag.id">
+          <div class="head">
+            <!-- Focusable, so a jump to it moves a screen reader there too. -->
+            <h2 [id]="group.tag.id" tabindex="-1">{{ group.tag.name }}</h2>
+            <span class="count">{{ group.count }}</span>
+          </div>
+          <ul class="grid">
+            @for (tile of group.tiles; track tile.game.slug) {
+              <li>
+                <app-game-tile [game]="tile.game" [eager]="tile.eager" />
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    } @else {
+      <ul class="grid">
+        @for (tile of view.tiles; track tile.game.slug) {
+          <li><app-game-tile [game]="tile.game" [eager]="tile.eager" /></li>
+        }
+      </ul>
+    }
   </main>
 } @else {
   <app-not-found kind="category" />

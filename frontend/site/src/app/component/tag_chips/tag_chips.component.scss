@@ -9,20 +9,19 @@
   list-style: none;
 }
 
-// Smaller than a tap target, as a chip beside others is, and still past the
-// 24 px a pointer needs.
-.tag {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--fz-space-8);
-  padding: 0 var(--fz-space-3);
-  border: 1px solid var(--fz-line);
-  border-radius: var(--fz-radius-pill);
-  color: var(--fz-text);
-  font-size: var(--fz-font-sm);
-  font-weight: 600;
+// A tag a row shows, in the row's tint with its fuzzball.
+.tinted-chip {
+  padding-left: var(--fz-space-2);
+  border-color: transparent;
+  background: var(--row-tint);
 
   &:hover {
-    background: var(--fz-wash-2);
+    border-color: var(--row-hue);
+    background: var(--row-tint);
+  }
+
+  fz-fuzzball {
+    font-size: 1.125rem;
+    color: var(--row-hue);
   }
 }

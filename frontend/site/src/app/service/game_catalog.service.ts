@@ -22,6 +22,12 @@ export interface TagChip {
   readonly fragment: string | undefined;
 }
 
+/** Describes a heading on a row's page, and the games under it. */
+export interface CategoryGroup {
+  readonly tag: Tag;
+  readonly games: readonly Game[];
+}
+
 /** Describes what a /category/<id> page lists: a row's games, or a tag's. */
 export interface CategoryPage {
   readonly name: string;
@@ -30,6 +36,11 @@ export interface CategoryPage {
   /** The row it lists, or null for a tag's page. */
   readonly row: Row | null;
   readonly games: readonly Game[];
+  /**
+   * Its games under a heading for each tag its row groups by that some game
+   * carries, in the row's order. Empty for a page that is one grid.
+   */
+  readonly groups: readonly CategoryGroup[];
 }
 
 /** Lowercases text and drops apostrophes, so "bakers" finds Baker’s Game. */
@@ -114,7 +125,13 @@ export class GameCatalog {
     const row = this.findRow(id);
     if (row) {
       const { name, description } = row;
-      return { name, description, row, games: this.gamesIn(row.id) };
+      const games = this.gamesIn(row.id);
+      const groups = row.groups.flatMap((group) => {
+        const tag = this.tags.find((candidate) => candidate.id === group);
+        const grouped = games.filter((game) => game.tags.includes(group));
+        return tag && grouped.length > 0 ? [{ tag, games: grouped }] : [];
+      });
+      return { name, description, row, games, groups };
     }
     const tag = this.tags.find(
       (candidate) =>
@@ -131,6 +148,7 @@ export class GameCatalog {
           description: null,
           row: null,
           games: this.gamesTagged(tag.id),
+          groups: [],
         }
       : undefined;
   }

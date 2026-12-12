@@ -22,32 +22,10 @@
   }
 }
 
-// Each row sits on a shelf in its tint, its fuzzball peeking over the top
-// from behind it. The shelf is a stacking context, so the tint and the
-// fuzzball sit under its row and above the page.
+// Each row sits on a shelf in its tint, its fuzzball peeking over the top.
 .shelf {
-  position: relative;
-  isolation: isolate;
   margin-top: 2.75rem;
   padding: 1.25rem 1.5rem 1.5rem;
-
-  &::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    border-radius: var(--fz-radius-2xl);
-    background: var(--row-tint);
-  }
-}
-
-// Its body's middle 10 px above the shelf and 66 px in from its right.
-.mascot {
-  position: absolute;
-  z-index: -2;
-  top: -3.05rem;
-  right: 1.875rem;
-  width: 4.5rem;
 }
 
 // The featured shelf's top is scalloped like fur, clear of its corners, in
@@ -174,13 +152,6 @@ h2 {
   .shelf {
     margin: 2.5rem 0.5rem 0;
     padding: 1rem 0;
-  }
-
-  // Its body's middle 7 px above the shelf and 36 px in from its right.
-  .mascot {
-    top: -2rem;
-    right: 0.8125rem;
-    width: 2.875rem;
   }
 
   .featured::after {

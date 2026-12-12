@@ -20,7 +20,7 @@
   } @else {
     @for (section of sections; track section.row.id) {
       <section
-        class="shelf"
+        class="shelf tinted"
         [class.featured]="section.row.featured"
         [attr.data-hue]="section.row.hue"
         [attr.aria-labelledby]="section.headingId"
