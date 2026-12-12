@@ -9,6 +9,7 @@ import {
   type BarOverflowAction,
   BarOverflowComponent,
   type BarOverflowItem,
+  HELP_MENU_ACTION,
   SETTINGS_MENU_ACTION,
   withHomeLink,
 } from "@fz/game-ui/bar_overflow";
@@ -24,12 +25,12 @@ import { GameBrowserService } from "../../service/game_browser.service";
 import { PresentationSettingsService } from "../../service/presentation_settings.service";
 
 /** Names an action the overflow menu offers. */
-type MenuAction = "restart" | "rules" | "bug" | "settings";
+type MenuAction = "restart" | "help" | "bug" | "settings";
 
 /** The overflow menu's actions, in order. */
 const OVERFLOW_ACTIONS: readonly BarOverflowAction<MenuAction>[] = [
   { id: "restart", label: "Restart", icon: "restart" },
-  { id: "rules", label: "How to play", icon: "help" },
+  HELP_MENU_ACTION,
   { id: "bug", label: "Report a bug", icon: "bug" },
   SETTINGS_MENU_ACTION,
 ];
@@ -110,7 +111,7 @@ export class HeaderBarComponent {
       case "restart":
         this.restart();
         break;
-      case "rules":
+      case "help":
         this.openHelp();
         break;
       case "bug":
