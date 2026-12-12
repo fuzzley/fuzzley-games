@@ -68,12 +68,11 @@ A redraw runs alone, beside no other change to the levels. Never lower
    `src/rules/levels/every_level/certificates.spec.ts` replays to clear each
    deal on its last move.
 4. **Update pinned golden games** in `src/rules/golden/<set>.json` (and
-   `src/testing/fixtures/golden_samples.json` if a sample position moved) for the
-   redrawn level's deals and certified lines. No workspace script writes
-   golden files yet; compute updated lines in the `GOLDEN_GAME` format
-   using `writtenOut()` and `digestOf()` (`src/testing/golden.ts`) and
-   `randomGame()` (`src/testing/random_games.ts`) after verifying the move
-   traces.
+   `src/testing/fixtures/golden_samples.json` if a sample position moved) for
+   the redrawn level's deals and certified lines, with a move of them worked
+   out by hand and pinned as a sample, as the `fuzz-flux-testing` skill's
+   "The Golden Games" says. Lines the game's code writes alone hold the
+   rules only to themselves.
 5. **Check it** with the specs that read what changed:
    `yarn vitest run --project pure src/rules/levels src/testing tools`,
    then `--project sim src/rules`, and `yarn report:levels --set <set id>`,
@@ -117,9 +116,9 @@ leeway. Then, in order:
    (`src/testing/report_api.ts`) and `PINNED_ASKS` alongside each level's
    moves, deals, and stars in `PINNED_LEVEL_TARGETS`
    (`src/testing/report_api.spec.ts`), its golden games committed in
-   `src/rules/golden/<set>.json` (computed via `writtenOut()`, `digestOf()`,
-   and `randomGame()` after verifying the move traces, since no workspace
-   script generates them yet), and its certificates imported in
+   `src/rules/golden/<set>.json` with a move of each level's worked out by
+   hand and pinned as a sample, as the `fuzz-flux-testing` skill's "The
+   Golden Games" says, and its certificates imported in
    `src/testing/certificates.ts` and placed in `CERTIFICATES`, which
    `src/testing/certificates.spec.ts` holds to every level the game plays.
    The golden games and random-play checks (via `PLAYABLE_LEVELS`), the

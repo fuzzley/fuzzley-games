@@ -114,6 +114,45 @@ which `encore.spec.ts` holds.
   that a change to every field shows in the text (`PLANTED`). A field added
   to the game or the record joins `writtenOut()`, `src/testing/fixtures/golden_samples.json`, and
   `PLANTED`, or no golden game checks it.
+- **Golden games written anew are checked against what the game's code
+  didn't write.** No workspace script writes golden games: each line is
+  written as `goldenGamesOf()` reads one, its digests made by `writtenOut()`
+  and `digestOf()` (`src/testing/golden.ts`) of what `play()` makes along a
+  certified line or a game of `randomGame()`
+  (`src/testing/random_games.ts`). Alone, such lines hold the rules only to
+  themselves, so before they are committed:
+  - **Each that replaces a golden game a rule change moved** keeps the old
+    one's digests up to the first move the change reaches, which the old
+    line's replay names.
+  - **Moves of them are worked out by hand and pinned as samples** in
+    `src/testing/fixtures/golden_samples.json`: for a rule change, the first
+    move it reaches in one of the golden games it moved, or, where it
+    reaches the deal, that game as dealt (a sample at move 0, its `record`
+    null) and its first move; and for each level added or redrawn, the
+    earliest move in one of its golden games that plays what the level
+    brings in or crosses the rows the redraw changed.
+  - **A sample is worked from the game before its move,** dealt and played
+    to as `src/rules/golden/golden.spec.ts` does (`deal()`, then `play()` of
+    the moves before it), with `pictureOf()` (`src/testing/board_picture.ts`)
+    of its board to read it by. The board is in its own frame, and the
+    line's moves and the record in the screen's, but for a fall's lane, as
+    `src/rules/move/record.ts` says. From that game and the doc comments of
+    `src/rules/`, write every field of the sample's `record` (a `MoveRecord`)
+    and the `game`, `board`, `dust` and `beds` the move leaves, by hand.
+    Only the draws come from the code, read where each is drawn:
+    `kindsDealt()` for the deal's, `refillKind()`, `wispTarget()`,
+    `spreadAt()` and `shuffle()`, each `hashOf()` (`@fz/core/random`) of
+    what `SALTS` (`src/rules/draws.ts`) says it takes; the moves played, in
+    those that take them, count the move but in a wisp's. A sample's
+    `writtenOut` lines are what `writtenOut()` makes of the rest, and
+    `src/testing/golden_samples.spec.ts` holds the golden game's digest at
+    that move to them.
+  - **A sample a change moves** is worked out again by hand, or dropped for
+    one the change asks for so long as every field the samples wrote is
+    still written by one, and is never rewritten from what the code makes.
+  - **Where a golden game and its sample disagree,** trace the move as
+    "When One Fails" says, to find which is wrong, the rules or the
+    hand-work.
 
 ## The Certificates
 
@@ -188,12 +227,10 @@ Each of these replays committed pinned play. Finding the fault:
    level's moves, deals, or stars shifted. Carry any shifted levels through
    as `fuzz-flux-content`'s "Redrawing a Level" says (updating the level
    JSONs, `PINNED_LEVEL_TARGETS`, and `yarn certify:deals`). Finally,
-   update `src/rules/golden/<set>.json` and `src/testing/fixtures/golden_samples.json`
-   (no workspace script generates them yet; compute entries via
-   `writtenOut()` and `digestOf()` in `src/testing/golden.ts` and
-   `randomGame()` in `src/testing/random_games.ts` after verifying the move
-   traces). Name the rule change and every moved fixture in the commit's
-   body.
+   update `src/rules/golden/<set>.json` and
+   `src/testing/fixtures/golden_samples.json`, the golden games written anew
+   checked against moves worked out by hand, as "The Golden Games" says.
+   Name the rule change and every moved fixture in the commit's body.
 
 A change to how a move plays reaches past the specs: a saved game and a
 reported game are their moves, replayed (`src/rules/run/saved_game.ts`),
