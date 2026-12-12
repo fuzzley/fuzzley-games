@@ -8,8 +8,16 @@ const SRC_ALIAS = {
   replacement: path.resolve(import.meta.dirname, "src") + "/",
 };
 
+/**
+ * The setup file that seeds `Math.random` before each test, in both
+ * projects, so a game built without a source of its own deals the same cards
+ * on every run, and a deal a test fails on is dealt again when it is run
+ * again.
+ */
+const RANDOM_SETUP = "src/random-setup.ts";
+
 const config = angularTests({
-  exclude: ["src/**/testing/**"],
+  exclude: [RANDOM_SETUP, "src/**/testing/**"],
   thresholds: {
     // A floor a little under the suite's real figures; raise it as they
     // rise.
@@ -40,17 +48,27 @@ export default defineConfig({
   test: {
     ...config.test,
     // Each project is declared apart from this config, so takes no alias
-    // from it.
-    projects: (config.test?.projects ?? []).map(withSrcAlias),
+    // from it, and `pure` has no setup file of its own to seed in.
+    projects: (config.test?.projects ?? []).map(withAliasAndSeed),
   },
 });
 
-/** Returns a project that resolves `@/` as the build does. */
-function withSrcAlias(
+/**
+ * Returns a project that resolves `@/` as the build does, and seeds
+ * `Math.random` after its own setup.
+ */
+function withAliasAndSeed(
   project: TestProjectConfiguration,
 ): TestProjectConfiguration {
   if (typeof project !== "object" || project instanceof Promise) {
     return project;
   }
-  return { ...project, resolve: { ...project.resolve, alias: [SRC_ALIAS] } };
+  return {
+    ...project,
+    resolve: { ...project.resolve, alias: [SRC_ALIAS] },
+    test: {
+      ...project.test,
+      setupFiles: [project.test?.setupFiles ?? [], RANDOM_SETUP].flat(),
+    },
+  };
 }

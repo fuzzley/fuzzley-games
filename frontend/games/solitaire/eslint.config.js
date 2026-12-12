@@ -71,7 +71,7 @@ export default defineConfig(
     // The preset fences off a relative path into a testing folder; the `@/`
     // alias reaches one too, so the code may take neither.
     files: ["src/**/*.ts"],
-    ignores: [...SPECS, "src/test-setup.ts"],
+    ignores: [...SPECS, "src/*-setup.ts"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -90,7 +90,7 @@ export default defineConfig(
       ],
     },
   },
-  tests({ files: [...SPECS, "src/test-setup.ts", "tools/**/*.spec.ts"] }),
+  tests({ files: [...SPECS, "src/*-setup.ts", "tools/**/*.spec.ts"] }),
   scripts({
     files: ["tools/**/*.mjs", "eslint.config.js", "stylelint.config.js"],
   }),
