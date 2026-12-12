@@ -6,6 +6,7 @@ import { RADIUS } from "@fz/brick-wall/rules/field";
 import { wallFrom } from "@fz/brick-wall/rules/level_picture";
 import { type Waypoint, positionAt } from "@fz/brick-wall/rules/track";
 import type { FrameChange } from "@fz/brick-wall/view/rounds_played";
+import { itemAt } from "@fz/core/records";
 import { expect } from "vitest";
 import type {
   BallRole,
@@ -150,16 +151,16 @@ export function placeIn(play: RoundPlay, ball: number): Place {
   return { x: view!.x, y: view!.y };
 }
 
-/** Returns how far a fuzzball in the air is from a place, in field units, or NaN if it is not in the air. */
+/** Returns how far a fuzzball in the air is from a place, in field units, failing if it is not in the air. */
 export function offPlace(play: RoundPlay, ball: number, place: Place): number {
-  const view = ballOf(play, ball);
-  return view ? Math.hypot(view.x - place.x, view.y - place.y) : Number.NaN;
+  const { x, y } = placeIn(play, ball);
+  return Math.hypot(x - place.x, y - place.y);
 }
 
 /**
  * Returns how far a fuzzball in the air is from where its track has it at a
- * moment, as the rules' `positionAt()` says, in field units, or NaN if it
- * has no track or is not in the air.
+ * moment, as the rules' `positionAt()` says, in field units, failing if it
+ * has no track, its track has it nowhere then, or it is not in the air.
  */
 export function offTrack(
   play: RoundPlay,
@@ -168,21 +169,25 @@ export function offTrack(
   at: number,
 ): number {
   const track = fixture.round.flight.tracks[ball];
-  const place = track ? positionAt(track, at) : null;
-  return place ? offPlace(play, ball, place) : Number.NaN;
+  expect(track, `${String(ball)} has no track.`).toBeDefined();
+  const place = positionAt(track!, at);
+  expect(
+    place,
+    `${String(ball)}'s track has it nowhere at ${String(at)}.`,
+  ).not.toBeNull();
+  return offPlace(play, ball, place!);
 }
 
-/** Returns how far the fuzzballs in the air are, the furthest of them, from where their tracks have them at a moment, or NaN if none is in the air. */
+/** Returns how far the fuzzballs in the air are, the furthest of them, from where their tracks have them at a moment, failing if none is in the air. */
 export function offTracks(
   play: RoundPlay,
   fixture: FlightFixture,
   at: number,
 ): number {
-  return play.view.balls.length === 0
-    ? Number.NaN
-    : Math.max(
-        ...play.view.balls.map(({ ball }) => offTrack(play, fixture, ball, at)),
-      );
+  expect(play.view.balls, "No fuzzball is in the air.").not.toHaveLength(0);
+  return Math.max(
+    ...play.view.balls.map(({ ball }) => offTrack(play, fixture, ball, at)),
+  );
 }
 
 /** Returns a fuzzball's launch from a place, plain and straight up: the player's unless said. */
@@ -227,7 +232,7 @@ export function flownAlong(
   waypoints: readonly [Waypoint, ...Waypoint[]],
 ): FlightFixture {
   const first = waypoints[0];
-  const last = waypoints[waypoints.length - 1] ?? first;
+  const last = itemAt(waypoints, waypoints.length - 1);
   const flight = {
     events: [
       launchFrom(first),

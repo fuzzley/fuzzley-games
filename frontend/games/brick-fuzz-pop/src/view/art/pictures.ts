@@ -2,7 +2,7 @@ import {
   type BrickPictureEntry,
   brickPictureFrames,
 } from "@fz/brick-wall/view/art";
-import { recordOf } from "@fz/core/records";
+import { itemAt, recordOf } from "@fz/core/records";
 import type { ArtFrame, ArtScale, Pictured } from "@fz/phaser/shapes";
 import {
   BRICK_KIND_IDS,
@@ -21,8 +21,12 @@ import type { FrameName } from "./frames";
 function wholeBrickOf(kind: BrickKindId): BrickLook {
   const { hits } = brickKind(kind);
   const full = hits === "never" ? 0 : hits;
-  const plates =
-    Object.values(LEGEND).find((brick) => brick.kind === kind)?.plates ?? 0;
+  // Every kind the catalog holds has a character, as the legend's spec
+  // holds it to.
+  const { plates } = itemAt(
+    Object.values(LEGEND).filter((brick) => brick.kind === kind),
+    0,
+  );
   return { kind, tint: 0, hits: full, full, plates };
 }
 
