@@ -2,11 +2,11 @@
 import { vi, describe, it, expect, beforeEach } from "vitest";
 import { ErrorHandler } from "@angular/core";
 import { TestBed, type ComponentFixture } from "@angular/core/testing";
-import { HeaderBarComponent } from "@/ui/app/component/header_bar/header_bar.component";
-import { GameDocumentationService } from "@/ui/app/service/game_documentation.service";
+import { HeaderBarComponent } from "@/ui/app/bar/header_bar.component";
+import { GameDocumentationService } from "@/ui/app/help/game_documentation.service";
 import { ConfirmService } from "@fz/ui/confirm";
 import { BugReportService } from "@fz/game-ui/bug_report";
-import { GameBrowserService } from "@/ui/app/service/game_browser.service";
+import { GameBrowserService } from "@/ui/app/browser/game_browser.service";
 import { SolitaireReportSource } from "@/ui/app/bug_report/solitaire_report_source";
 import { By } from "@angular/platform-browser";
 import { GameBarComponent } from "@fz/game-ui/game_bar";

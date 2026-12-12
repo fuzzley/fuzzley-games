@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from "vitest";
 import { TestBed, type ComponentFixture } from "@angular/core/testing";
-import { OptionGroupComponent } from "@/ui/app/component/option_group/option_group.component";
-import type { GameOptionSpec } from "@/ui/app/provider/game_catalog";
+import { OptionGroupComponent } from "@/ui/app/settings/option_group.component";
+import type { GameOptionSpec } from "@/ui/app/catalog/game_catalog";
 import { query, queryAll, queryText, rootElement } from "@test/support/dom";
 
 /**

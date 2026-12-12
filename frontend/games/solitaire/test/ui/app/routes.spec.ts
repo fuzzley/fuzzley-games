@@ -6,8 +6,8 @@ import { RouterTestingHarness } from "@angular/router/testing";
 import { KlondikeGame } from "@/games/klondike/klondike_game";
 import { provideAppRouter } from "@/ui/app/routes";
 import { ConfirmService } from "@fz/ui/confirm";
-import { GameCatalogService } from "@/ui/app/service/game_catalog.service";
-import { GameLifecycleService } from "@/ui/app/service/game_lifecycle.service";
+import { GameCatalogService } from "@/ui/app/catalog/game_catalog.service";
+import { GameLifecycleService } from "@/ui/app/play/game_lifecycle.service";
 import { provideFakePhaserCanvas } from "@fz/phaser/testing";
 
 interface Harness {

@@ -2,16 +2,16 @@ import { describe, it, expect } from "vitest";
 import {
   type GameBrowserItem,
   browserItems,
-} from "@/ui/app/model/game_browser_item";
+} from "@/ui/app/browser/game_browser_item";
 import {
   type GameFilters,
   NO_FILTERS,
   hasFilters,
   searchGames,
-} from "@/ui/app/model/game_search";
-import { Difficulty } from "@/ui/app/model/game_profile.model";
-import { GAME_CATALOG } from "@/ui/app/provider/game_catalog";
-import { GAME_PROFILE_REGISTRY } from "@/ui/app/provider/game_profile_data";
+} from "@/ui/app/browser/game_search";
+import { Difficulty } from "@/ui/app/catalog/game_profile.model";
+import { GAME_CATALOG } from "@/ui/app/catalog/game_catalog";
+import { GAME_PROFILE_REGISTRY } from "@/ui/app/catalog/game_profile_data";
 
 const FAMILY = { id: "test", name: "Test family", description: "Tests." };
 

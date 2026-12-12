@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from "vitest";
-import { makeBoardScene } from "@/ui/app/provider/board_catalog";
+import { makeBoardScene } from "@/ui/app/catalog/board_catalog";
 import {
   type CatalogEntry,
   GAME_CATALOG,
@@ -10,7 +10,7 @@ import {
   storedValue,
   storedValues,
   catalogEntry,
-} from "@/ui/app/provider/game_catalog";
+} from "@/ui/app/catalog/game_catalog";
 import { KlondikeVariant } from "@/games/klondike/klondike_rules";
 import type { PlayableGame } from "@/engine/tableau/session/playable_game";
 import { TableGame } from "@/engine/tableau/game/table_game";

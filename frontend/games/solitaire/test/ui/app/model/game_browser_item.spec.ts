@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { browserItems, isPlayedBy } from "@/ui/app/model/game_browser_item";
-import { Difficulty } from "@/ui/app/model/game_profile.model";
-import { GAME_CATALOG, storedValue } from "@/ui/app/provider/game_catalog";
-import { GAME_PROFILE_REGISTRY } from "@/ui/app/provider/game_profile_data";
+import { browserItems, isPlayedBy } from "@/ui/app/browser/game_browser_item";
+import { Difficulty } from "@/ui/app/catalog/game_profile.model";
+import { GAME_CATALOG, storedValue } from "@/ui/app/catalog/game_catalog";
+import { GAME_PROFILE_REGISTRY } from "@/ui/app/catalog/game_profile_data";
 import { KlondikeVariant } from "@/games/klondike/klondike_rules";
 
 /** Every game the browser lists from the real catalog. */

@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from "vitest";
 import { TestBed, type ComponentFixture } from "@angular/core/testing";
-import { GamePreviewComponent } from "@/ui/app/component/game_preview/game_preview.component";
-import type { GameBrowserItem } from "@/ui/app/model/game_browser_item";
-import { Difficulty } from "@/ui/app/model/game_profile.model";
+import { GamePreviewComponent } from "@/ui/app/browser/game_preview.component";
+import type { GameBrowserItem } from "@/ui/app/browser/game_browser_item";
+import { Difficulty } from "@/ui/app/catalog/game_profile.model";
 import { query, queryAll, queryRequired } from "@test/support/dom";
 
 /** Spider, whose number of suits decides its difficulty. */

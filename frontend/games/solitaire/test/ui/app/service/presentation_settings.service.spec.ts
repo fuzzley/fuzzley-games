@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { TestBed } from "@angular/core/testing";
 import { ThemeService } from "@fz/ui/theme";
-import { PresentationSettingsService } from "@/ui/app/service/presentation_settings.service";
+import { PresentationSettingsService } from "@/ui/app/settings/presentation_settings.service";
 import { DEFAULT_BACKGROUND_COLOR } from "@/engine/render/view/presentation";
 import {
   type CardDeckId,

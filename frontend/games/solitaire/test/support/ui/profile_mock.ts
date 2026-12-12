@@ -1,7 +1,7 @@
 import {
   Difficulty,
   type GameProfileRegistry,
-} from "@/ui/app/model/game_profile.model";
+} from "@/ui/app/catalog/game_profile.model";
 
 /**
  * Profiles for the two games the mock catalog offers, in place of the real

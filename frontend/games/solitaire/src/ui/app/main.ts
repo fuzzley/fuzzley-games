@@ -7,9 +7,9 @@ import {
 import { THEME_COLOR_ROLE } from "@fz/ui/theme";
 import { provideSolitaireReports } from "./bug_report/solitaire_report_source";
 import { provideSolitaireHistory } from "./history/solitaire_history";
-import { AppComponent } from "./component/app/app.component";
-import { SavedGameService } from "./service/saved_game.service";
-import { RecentGamesService } from "./service/recent_games.service";
+import { AppComponent } from "./app.component";
+import { SavedGameService } from "./play/saved_game.service";
+import { RecentGamesService } from "./browser/recent_games.service";
 import { provideAppRouter } from "./routes";
 import "./styles/global.scss";
 

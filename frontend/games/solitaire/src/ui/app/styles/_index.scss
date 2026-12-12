@@ -1,6 +1,6 @@
-// The toolkit every component stylesheet imports:
+// The toolkit every component stylesheet imports, from a feature's folder:
 
-//     @use "../../styles" as *;
+//     @use "../styles" as *;
 
 // It must emit no CSS, or every component would repeat the rules; anything
 // that emits a rule belongs in `global.scss`. `_palette.scss` is not forwarded,

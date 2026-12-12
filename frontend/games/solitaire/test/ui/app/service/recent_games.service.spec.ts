@@ -5,8 +5,8 @@ import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
 import {
   RecentGamesService,
   type RecentGame,
-} from "@/ui/app/service/recent_games.service";
-import { GameCatalogService } from "@/ui/app/service/game_catalog.service";
+} from "@/ui/app/browser/recent_games.service";
+import { GameCatalogService } from "@/ui/app/catalog/game_catalog.service";
 import { createMockGameModel } from "@test/support/ui/game_mock";
 import {
   asCatalog,

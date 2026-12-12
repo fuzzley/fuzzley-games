@@ -1,11 +1,11 @@
 ---
 name: solitaire-add-game
-description: Adds a game or a rule variant to the Solitaire Collection — a catalog entry or an option on one, the files a game is made of, its arranged grids, the four provider edits, and the engine tier new code belongs in. Triggers on: new solitaire game, rule variant, src/games, game_catalog.ts, gameOption, zone_presets, arrangedLayouts, board_catalog.ts, lint refuses an import.
+description: Adds a game or a rule variant to the Solitaire Collection — a catalog entry or an option on one, the files a game is made of, its arranged grids, the four catalog edits, and the engine tier new code belongs in. Triggers on: new solitaire game, rule variant, src/games, game_catalog.ts, gameOption, zone_presets, arrangedLayouts, board_catalog.ts, lint refuses an import.
 ---
 
 # Adding a solitaire game
 
-A new game is up to six files under `src/games/<game>/` and four provider
+A new game is up to six files under `src/games/<game>/` and four catalog
 edits. The board, the moves, undo, the win check, the drag and the sprites are
 the engine's, the same in every game. A game says only what its piles are,
 what they accept, what may be lifted off them and how the cards start out.
@@ -36,7 +36,7 @@ No new folder and no new board.
 
 1. **Add a member to the variant union in `<game>_rules.ts`,** and its row to
    that file's variant table.
-2. **Add a choice to the option in `src/ui/app/provider/game_catalog.ts`.**
+2. **Add a choice to the option in `src/ui/app/catalog/game_catalog.ts`.**
    Its `rule` is the variant member the game is handed, and its `value` the
    number the settings store. Give it a `value` one more than the highest the
    option has, and never reuse or renumber one, or a saved preference picks a
@@ -45,10 +45,10 @@ No new folder and no new board.
    variant option has the id `variant`, and the catalog spec then holds it
    to `control: "list"` and a one-line `description` on every choice.
 3. **Document the choice under `settingsAndVariants`** in
-   `src/ui/app/provider/game_documentation_data.ts`.
+   `src/ui/app/catalog/game_documentation_data.ts`.
 4. **A variant known by a name of its own, as Whitehead and Russian Solitaire
    are, also joins its game's `variants`** in
-   `src/ui/app/provider/game_profile_data.ts`, so the game browser lists it as
+   `src/ui/app/catalog/game_profile_data.ts`, so the game browser lists it as
    a game, and `index.html` names it (step 8). Its `values` come from
    `storedValues()`, never a number spelled out. A choice that only makes the
    game easier or harder, as Spider's suit count does, stays a rule: rate it
@@ -251,21 +251,21 @@ the right. Most games have them.
 - **`autoMoveFrom` lists the roles a double press sends a card from.** Leave
   it out where every pile answers one.
 
-## 8. Register it — four provider edits
+## 8. Register it — four catalog edits
 
-1. **`src/ui/app/provider/game_catalog.ts`:** declare the entry with
+1. **`src/ui/app/catalog/game_catalog.ts`:** declare the entry with
    `satisfies CatalogEntry<MyGame>` and its `id` `as const`, not with a type
    annotation, which would lose the literal id and the game's type that the
    board registry is checked against. Add it to `CATALOG_ENTRIES`. Its
    `create` returns `dealt(new MyGame({ … }))`.
-2. **`src/ui/app/provider/board_catalog.ts`:** map the id to its gestures in
+2. **`src/ui/app/catalog/board_catalog.ts`:** map the id to its gestures in
    `GESTURES`. There is no board file for a game.
-3. **`src/ui/app/provider/game_documentation_data.ts`:** add the rules page.
+3. **`src/ui/app/catalog/game_documentation_data.ts`:** add the rules page.
    Then, with the dev server running, run `yarn capture:screenshots <id>`,
    and point the page's `screenshot.url` at
    `./docs/screenshots/<id>/preview.webp`. Specs fail while one of the
    game's images is missing.
-4. **`src/ui/app/provider/game_profile_data.ts`:** add the profile the game
+4. **`src/ui/app/catalog/game_profile_data.ts`:** add the profile the game
    browser lists it by. `test/ui/app/provider/game_profile.spec.ts` checks
    its `decks` and `allCardsVisible` against a deal.
 
@@ -306,7 +306,7 @@ tier's fence and says what it refuses. When unsure where a piece belongs:
 - **It is one game's rules, deal, layout or gestures:** `src/games/<game>/`.
 - **Two or more games need the same helper:** `src/games/common/`, and not
   before the second needs it.
-- **It names a game from the shell:** `src/ui/app/provider`, the only folder
+- **It names a game from the shell:** `src/ui/app/catalog`, the only folder
   of the shell that may.
 - **No tier under the shell imports `rxjs` or Angular.** A game publishes
   through the engine's own `EventEmitter`

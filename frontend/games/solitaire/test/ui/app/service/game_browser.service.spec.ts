@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from "vitest";
 import { TestBed } from "@angular/core/testing";
-import { GameBrowserService } from "@/ui/app/service/game_browser.service";
+import { GameBrowserService } from "@/ui/app/browser/game_browser.service";
 
 /** Returns a fresh service. */
 function service(): GameBrowserService {

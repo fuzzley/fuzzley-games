@@ -3,7 +3,7 @@ import { computed, signal } from "@angular/core";
 import type {
   CardStyle,
   PresentationSettingsService,
-} from "@/ui/app/service/presentation_settings.service";
+} from "@/ui/app/settings/presentation_settings.service";
 import {
   type CardBackStyle,
   DEFAULT_CARD_BACK,
@@ -18,7 +18,7 @@ import {
   DEFAULT_FELT,
   type FeltChoice,
   TABLE_FELTS,
-} from "@/ui/app/model/table_felt";
+} from "@/ui/app/settings/table_felt";
 import { DEFAULT_BACKGROUND_COLOR } from "@/engine/render/view/presentation";
 import {
   type OrAuto,

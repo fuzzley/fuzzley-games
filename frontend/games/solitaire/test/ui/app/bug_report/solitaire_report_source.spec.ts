@@ -19,11 +19,11 @@ import {
   SolitaireReportSource,
   provideSolitaireReports,
 } from "@/ui/app/bug_report/solitaire_report_source";
-import { readGamePosition } from "@/ui/app/model/game_position";
-import type { GameOptionValues } from "@/ui/app/provider/game_catalog";
+import { readGamePosition } from "@/ui/app/play/game_position";
+import type { GameOptionValues } from "@/ui/app/catalog/game_catalog";
 import { provideAppRouter } from "@/ui/app/routes";
-import { GameCatalogService } from "@/ui/app/service/game_catalog.service";
-import { GameMetricsService } from "@/ui/app/service/game_metrics.service";
+import { GameCatalogService } from "@/ui/app/catalog/game_catalog.service";
+import { GameMetricsService } from "@/ui/app/play/game_metrics.service";
 
 /** Says what the page shows of the game on the table. */
 interface Shown {

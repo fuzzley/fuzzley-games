@@ -8,8 +8,8 @@ import type {
 import type { GameSnapshot } from "@/engine/tableau/session/game_snapshot";
 import type { PlayableGame } from "@/engine/tableau/session/playable_game";
 import { TableGame } from "@/engine/tableau/game/table_game";
-import { gesturesFor } from "@/ui/app/provider/board_catalog";
-import type { GameId } from "@/ui/app/provider/game_catalog";
+import { gesturesFor } from "@/ui/app/catalog/board_catalog";
+import type { GameId } from "@/ui/app/catalog/game_catalog";
 import { shuffle } from "@/engine/core/random/shuffle";
 import { CATALOG_DEALS } from "@test/support/ui/catalog_deals";
 

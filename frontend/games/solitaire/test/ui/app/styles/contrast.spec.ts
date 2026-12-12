@@ -7,7 +7,7 @@ import {
   paletteRoles,
   rgb,
 } from "@fz/style/testing";
-import { FELT_KEYS, TABLE_FELTS } from "@/ui/app/model/table_felt";
+import { FELT_KEYS, TABLE_FELTS } from "@/ui/app/settings/table_felt";
 
 const GLOBAL = fileURLToPath(
   new URL("../../../../src/ui/app/styles/global.scss", import.meta.url),

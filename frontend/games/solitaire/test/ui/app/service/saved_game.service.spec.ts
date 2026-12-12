@@ -2,9 +2,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { TestBed } from "@angular/core/testing";
 import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
-import { SavedGameService } from "@/ui/app/service/saved_game.service";
-import { GameCatalogService } from "@/ui/app/service/game_catalog.service";
-import type { GamePosition } from "@/ui/app/model/game_position";
+import { SavedGameService } from "@/ui/app/play/saved_game.service";
+import { GameCatalogService } from "@/ui/app/catalog/game_catalog.service";
+import type { GamePosition } from "@/ui/app/play/game_position";
 import type { GameSnapshot } from "@/engine/tableau/session/game_snapshot";
 import {
   createMockGameModel,

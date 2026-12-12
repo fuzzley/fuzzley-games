@@ -1,0 +1,45 @@
+@use "../styles" as *;
+
+:host {
+  display: block;
+}
+
+// The negative margins bleed the tinted band out to the drawer's edges, so
+// they must match the drawer's padding.
+.debug-panel {
+  margin-top: var(--fz-space-8);
+  padding-top: var(--fz-space-6);
+  border-top: 1px dashed var(--danger-border);
+  background: var(--fz-danger-wash);
+  margin-left: calc(var(--fz-space-6) * -1);
+  margin-right: calc(var(--fz-space-6) * -1);
+  padding-left: var(--fz-space-6);
+  padding-right: var(--fz-space-6);
+}
+
+.debug-label {
+  display: flex;
+  align-items: center;
+  gap: var(--fz-space-1);
+  margin: 0 0 var(--fz-space-3);
+  font-size: var(--fz-font-sm);
+  font-weight: 700;
+  color: var(--fz-danger);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+
+  // Escaped rather than literal, so the compiled sheet needs no `@charset`
+  // rule — which Angular would inline into a <style> element that ignores it.
+  &::before {
+    content: "\26A1";
+  }
+}
+
+// What loading a report changes, under the loader's field. `--fz-text`, as
+// the loader's own words, which clears 4.5:1 on the panel's tinted band.
+.load-note {
+  margin: 0;
+  color: var(--fz-text);
+  font-size: var(--fz-font-xs);
+  line-height: var(--fz-leading-tight);
+}

@@ -9,8 +9,8 @@ import {
   YUKON_ARRANGED_LAYOUTS,
   YUKON_LAYOUT,
 } from "@/games/yukon/yukon_layout";
-import type { GameOptionSpec } from "@/ui/app/provider/game_catalog";
-import type { GameCatalogService } from "@/ui/app/service/game_catalog.service";
+import type { GameOptionSpec } from "@/ui/app/catalog/game_catalog";
+import type { GameCatalogService } from "@/ui/app/catalog/game_catalog.service";
 import { asGameModel, type MockGameModel } from "./game_mock";
 
 /** The rules the mock catalog offers: Klondike's draw mode and debug board. */

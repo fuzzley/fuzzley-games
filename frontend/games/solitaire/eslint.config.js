@@ -17,7 +17,7 @@ const UI_PHASER_FENCE = [
       "@/engine/board/*",
     ],
     message:
-      "Only src/ui/app/provider/board_catalog.ts may import Phaser or engine/board; the shell loads it lazily through import() so Phaser stays out of the first download.",
+      "Only src/ui/app/catalog/board_catalog.ts may import Phaser or engine/board; the shell loads it lazily through import() so Phaser stays out of the first download.",
   },
   {
     group: [
@@ -48,9 +48,7 @@ export default defineConfig(
   // The settings draw each deck's preview, the tops of two of its cards,
   // from the deck's own data, which no icon holds.
   {
-    files: [
-      "src/ui/app/component/settings_drawer/settings_drawer.component.html",
-    ],
+    files: ["src/ui/app/settings/settings_drawer.component.html"],
     rules: { "fz-template/no-inline-svg": "off" },
   },
   tests({ files: ["test/**/*.ts", "tools/**/*.spec.ts"] }),
@@ -69,7 +67,7 @@ export default defineConfig(
   //     -> engine/core      cards, piles, decks, shuffling
   //
   // Games and engine/board sit side by side: neither names the other, and the
-  // shell's provider folder is where a game meets its board.
+  // shell's catalog folder is where a game meets its board.
   {
     // The bottom tier: card and pile mechanics, free of any framework.
     files: ["src/engine/core/**/*.ts"],
@@ -239,7 +237,7 @@ export default defineConfig(
                 "@/engine/board/*",
               ],
               message:
-                "A game is drawn by whatever board it is handed: engine/board builds the Phaser one, and the shell's provider joins the two.",
+                "A game is drawn by whatever board it is handed: engine/board builds the Phaser one, and the shell's catalog joins the two.",
             },
             {
               // As engine/tableau's: @fz/core's entries, and no other library.
@@ -253,10 +251,10 @@ export default defineConfig(
     },
   },
   {
-    // The provider folder is the only part of the shell that names a game, so
+    // The catalog folder is the only part of the shell that names a game, so
     // adding one touches that folder and nothing else in the shell.
     files: ["src/ui/**/*.ts"],
-    ignores: ["src/ui/app/provider/**/*.ts"],
+    ignores: ["src/ui/app/catalog/**/*.ts"],
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",
@@ -265,7 +263,7 @@ export default defineConfig(
             {
               group: ["@/games/*"],
               message:
-                "Only src/ui/app/provider names a game. Reach it through the catalog there instead.",
+                "Only src/ui/app/catalog names a game. Reach it through the catalog there instead.",
             },
             ...UI_PHASER_FENCE,
           ],
@@ -275,9 +273,9 @@ export default defineConfig(
   },
   {
     // Only board_catalog.ts joins a dealt game to the Phaser board; the other
-    // provider modules stay free of Phaser so the shell's first download is too.
-    files: ["src/ui/app/provider/**/*.ts"],
-    ignores: ["src/ui/app/provider/board_catalog.ts"],
+    // catalog modules stay free of Phaser so the shell's first download is too.
+    files: ["src/ui/app/catalog/**/*.ts"],
+    ignores: ["src/ui/app/catalog/board_catalog.ts"],
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",

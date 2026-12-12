@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from "vitest";
 import { TestBed } from "@angular/core/testing";
-import type { GamePosition } from "@/ui/app/model/game_position";
-import { GameLifecycleService } from "@/ui/app/service/game_lifecycle.service";
-import { GameMetricsService } from "@/ui/app/service/game_metrics.service";
+import type { GamePosition } from "@/ui/app/play/game_position";
+import { GameLifecycleService } from "@/ui/app/play/game_lifecycle.service";
+import { GameMetricsService } from "@/ui/app/play/game_metrics.service";
 import { DEV_BUILD } from "@fz/game-ui/debug_menu";
 import { ConfirmService } from "@fz/ui/confirm";
-import { GameCatalogService } from "@/ui/app/service/game_catalog.service";
+import { GameCatalogService } from "@/ui/app/catalog/game_catalog.service";
 import {
   createMockGameModel,
   type MockGameModel,

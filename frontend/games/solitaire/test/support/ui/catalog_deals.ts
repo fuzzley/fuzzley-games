@@ -3,7 +3,7 @@ import {
   GAME_CATALOG,
   type GameOptionSpec,
   type GameOptionValues,
-} from "@/ui/app/provider/game_catalog";
+} from "@/ui/app/catalog/game_catalog";
 
 /**
  * Returns every combination of the rules a game offers.

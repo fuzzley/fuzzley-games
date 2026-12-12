@@ -4,14 +4,14 @@ import {
   GAME_CATALOG,
   type GameId,
   type GameOptionValues,
-} from "@/ui/app/provider/game_catalog";
-import { GAME_PROFILE_REGISTRY } from "@/ui/app/provider/game_profile_data";
-import { GAME_DOCUMENTATION_REGISTRY } from "@/ui/app/provider/game_documentation_data";
+} from "@/ui/app/catalog/game_catalog";
+import { GAME_PROFILE_REGISTRY } from "@/ui/app/catalog/game_profile_data";
+import { GAME_DOCUMENTATION_REGISTRY } from "@/ui/app/catalog/game_documentation_data";
 import type {
   DifficultyByRule,
   DifficultyRating,
   GameProfile,
-} from "@/ui/app/model/game_profile.model";
+} from "@/ui/app/catalog/game_profile.model";
 import { TableGame } from "@/engine/tableau/game/table_game";
 
 /** Returns the profile of a catalog entry. */

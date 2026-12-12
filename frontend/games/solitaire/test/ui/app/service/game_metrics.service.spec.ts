@@ -2,8 +2,8 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 import { TestBed } from "@angular/core/testing";
 import { setPageVisibility } from "@fz/ui/testing";
-import { GameMetricsService } from "@/ui/app/service/game_metrics.service";
-import { GameCatalogService } from "@/ui/app/service/game_catalog.service";
+import { GameMetricsService } from "@/ui/app/play/game_metrics.service";
+import { GameCatalogService } from "@/ui/app/catalog/game_catalog.service";
 import {
   createMockGameModel,
   type MockGameModel,

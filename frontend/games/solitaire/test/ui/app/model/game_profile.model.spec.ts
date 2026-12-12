@@ -4,7 +4,7 @@ import {
   type DifficultyByRule,
   difficultyFor,
   difficultyRange,
-} from "@/ui/app/model/game_profile.model";
+} from "@/ui/app/catalog/game_profile.model";
 
 /** A difficulty the number of suits decides, as Spider's does. */
 const BY_SUITS: DifficultyByRule = {

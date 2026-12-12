@@ -8,10 +8,10 @@ import {
   POSITION_TAG,
   readGamePosition,
   reportedPosition,
-} from "../model/game_position";
-import { GameCatalogService } from "../service/game_catalog.service";
-import { GameLifecycleService } from "../service/game_lifecycle.service";
-import { PresentationSettingsService } from "../service/presentation_settings.service";
+} from "../play/game_position";
+import { GameCatalogService } from "../catalog/game_catalog.service";
+import { GameLifecycleService } from "../play/game_lifecycle.service";
+import { PresentationSettingsService } from "../settings/presentation_settings.service";
 
 /**
  * Says what the Solitaire Collection puts in a bug report, and takes one

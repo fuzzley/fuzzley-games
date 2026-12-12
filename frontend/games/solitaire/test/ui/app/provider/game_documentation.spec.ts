@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { GAME_DOCUMENTATION_REGISTRY } from "@/ui/app/provider/game_documentation_data";
+import { GAME_DOCUMENTATION_REGISTRY } from "@/ui/app/catalog/game_documentation_data";
 
 describe("the rules pages", () => {
   it("show screenshots that exist", () => {

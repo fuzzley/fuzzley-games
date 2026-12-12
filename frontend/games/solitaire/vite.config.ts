@@ -8,7 +8,7 @@ export default defineConfig(
       port: 9000,
       name: "Solitaire Collection",
       catalog: {
-        module: "src/ui/app/provider/game_catalog.ts",
+        module: "src/ui/app/catalog/game_catalog.ts",
         export: "GAME_CATALOG",
       },
     }),

@@ -1,0 +1,20 @@
+@use "../styles" as *;
+
+// A labelled setting and its control: segmented, or one choice to a row.
+:host {
+  display: block;
+}
+
+@include setting-fields;
+@include segmented;
+@include choice-list;
+
+// Nested under a heading of its own — the debug panel's per-option labels.
+.setting-label-compact {
+  font-size: var(--fz-font-xs);
+  font-weight: 600;
+  color: var(--fz-muted);
+  text-transform: none;
+  letter-spacing: normal;
+  margin-bottom: var(--fz-space-2);
+}

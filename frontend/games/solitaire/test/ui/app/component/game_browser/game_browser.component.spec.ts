@@ -10,9 +10,9 @@ import {
   vi,
 } from "vitest";
 import { TestBed, type ComponentFixture } from "@angular/core/testing";
-import { GameBrowserComponent } from "@/ui/app/component/game_browser/game_browser.component";
-import { GameBrowserService } from "@/ui/app/service/game_browser.service";
-import { GameDocumentationService } from "@/ui/app/service/game_documentation.service";
+import { GameBrowserComponent } from "@/ui/app/browser/game_browser.component";
+import { GameBrowserService } from "@/ui/app/browser/game_browser.service";
+import { GameDocumentationService } from "@/ui/app/help/game_documentation.service";
 import { ConfirmService } from "@fz/ui/confirm";
 import { configureUiTestBed, type UiHarness } from "@test/support/ui/testbed";
 import type { MockGameModelOverrides } from "@test/support/ui/game_mock";

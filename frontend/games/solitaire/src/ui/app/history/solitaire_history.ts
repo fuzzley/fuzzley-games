@@ -1,6 +1,6 @@
 import type { Provider } from "@angular/core";
 import { provideGameHistory } from "@fz/game-ui/history";
-import { RecentGamesService } from "../service/recent_games.service";
+import { RecentGamesService } from "../browser/recent_games.service";
 
 /**
  * Provides the Solitaire Collection's history, which the settings drawer's

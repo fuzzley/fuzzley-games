@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { TestBed, type ComponentFixture } from "@angular/core/testing";
-import { DebugPanelComponent } from "@/ui/app/component/debug_panel/debug_panel.component";
+import { DebugPanelComponent } from "@/ui/app/settings/debug_panel.component";
 import { packState } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU, DEV_BUILD } from "@fz/game-ui/debug_menu";
 import { REPORT_WAIT, installCompressionStreams } from "@fz/game-ui/testing";
-import { POSITION_TAG } from "@/ui/app/model/game_position";
+import { POSITION_TAG } from "@/ui/app/play/game_position";
 import { configureUiTestBed, type UiHarness } from "@test/support/ui/testbed";
 import { within } from "@testing-library/dom";
 import { query, queryAll, queryText, rootElement } from "@test/support/dom";

@@ -9,7 +9,7 @@ import {
   readGamePosition,
   reportedPosition,
   type GamePosition,
-} from "@/ui/app/model/game_position";
+} from "@/ui/app/play/game_position";
 
 /** Returns the position of a Klondike game dealt and drawn from once. */
 function position(): GamePosition {

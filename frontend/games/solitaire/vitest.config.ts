@@ -41,10 +41,12 @@ const PAGE_SPECS = SPECS.flatMap((glob) =>
  * The code holding nothing Analog's plugin must compile, such as a decorated
  * class, which `dom` compiles with Vite's oxc, as `pure` does, so coverage
  * adds up a file's runs in both: compiled two ways, each of its functions
- * would count twice, untested in the project that never calls it.
+ * would count twice, untested in the project that never calls it. In the
+ * shell, that is the history, the catalog but its service, and the browser's,
+ * the board's and the settings' plain modules.
  */
 const PLAIN_CODE = new RegExp(
-  `^${escaped(normalizePath(ROOT))}/src/(?:engine|games|ui/app/(?:history|model|provider))/.*\\.ts$`,
+  `^${escaped(normalizePath(ROOT))}/src/(?:(?:engine|games|ui/app/history)/.*|ui/app/(?:catalog/(?!game_catalog\\.service\\.ts$)[^/]*|browser/game_(?:browser_item|search)|play/(?:game_position|skeleton_slots)|settings/table_felt))\\.ts$`,
 );
 
 export default defineConfig({

@@ -3,7 +3,7 @@ import {
   type TableLayoutSpec,
   tableLayout,
 } from "@/engine/render/layout/table_layout";
-import { skeletonSlots } from "@/ui/app/model/skeleton_slots";
+import { skeletonSlots } from "@/ui/app/play/skeleton_slots";
 
 /** A board four columns by two rows, with one slot between grid lines. */
 const LAYOUT = tableLayout({

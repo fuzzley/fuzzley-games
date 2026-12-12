@@ -7,10 +7,10 @@ import {
   withHashLocation,
   withRouterConfig,
 } from "@angular/router";
-import { GameCanvasComponent } from "./component/game_canvas/game_canvas.component";
-import { GameCatalogService } from "./service/game_catalog.service";
-import { GameLifecycleService } from "./service/game_lifecycle.service";
-import { GAME_CATALOG } from "./provider/game_catalog";
+import { GameCanvasComponent } from "./play/game_canvas.component";
+import { GameCatalogService } from "./catalog/game_catalog.service";
+import { GameLifecycleService } from "./play/game_lifecycle.service";
+import { GAME_CATALOG } from "./catalog/game_catalog";
 
 /**
  * Matches a URL segment only if it names a game the application has, leaving

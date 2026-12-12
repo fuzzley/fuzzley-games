@@ -2,9 +2,9 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { TestBed } from "@angular/core/testing";
 import { provideRouter, withHashLocation } from "@angular/router";
-import { GameDocumentationService } from "@/ui/app/service/game_documentation.service";
-import { GameCatalogService } from "@/ui/app/service/game_catalog.service";
-import { GAME_CATALOG } from "@/ui/app/provider/game_catalog";
+import { GameDocumentationService } from "@/ui/app/help/game_documentation.service";
+import { GameCatalogService } from "@/ui/app/catalog/game_catalog.service";
+import { GAME_CATALOG } from "@/ui/app/catalog/game_catalog";
 
 /*
  * The real documentation, deliberately: this spec is about whether the shipped

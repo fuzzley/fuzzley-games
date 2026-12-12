@@ -1,0 +1,401 @@
+@use "../styles" as *;
+
+// Most of a large screen and all of a small one. The search and filters stay
+// put while the list and the preview scroll on their own.
+.browser {
+  display: flex;
+  flex-direction: column;
+  width: min(var(--browser-width), calc(100vw - 2 * var(--fz-space-8)));
+  height: min(var(--browser-height), calc(100dvh - 2 * var(--fz-space-8)));
+  background: var(--fz-panel-glass);
+  border: 1px solid var(--fz-edge-3);
+  border-radius: var(--fz-radius-xl);
+  box-shadow: var(--fz-shadow-modal);
+  color: var(--fz-text);
+  overflow: hidden;
+  animation: fade-in var(--fz-duration-base) var(--fz-ease-decelerate);
+}
+
+// --- Header ---
+
+.browser-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--fz-space-4) var(--fz-space-4) var(--fz-space-3)
+    var(--fz-space-6);
+}
+
+.browser-title {
+  margin: 0;
+  font-size: var(--fz-font-xl);
+  font-weight: 700;
+  color: var(--fz-text);
+
+  // Focused from script only, where a ring would mark nothing actionable.
+  &:focus {
+    outline: none;
+  }
+}
+
+.close {
+  @include close-button;
+}
+
+// --- Search ---
+
+.search {
+  position: relative;
+  margin: 0 var(--fz-space-6);
+}
+
+.search-icon {
+  position: absolute;
+  left: var(--fz-space-3);
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  color: var(--fz-muted);
+  pointer-events: none;
+}
+
+.search-input {
+  @include transition(border-color, background);
+
+  width: 100%;
+  min-height: var(--fz-tap-target);
+  box-sizing: border-box;
+  padding: var(--fz-space-2) var(--fz-space-3) var(--fz-space-2)
+    var(--fz-space-10);
+  border: 1px solid var(--fz-edge-3);
+  border-radius: var(--fz-radius-md);
+  background: var(--fz-well);
+  color: var(--fz-text);
+  font: inherit;
+  font-size: var(--fz-font-md);
+
+  &::placeholder {
+    color: var(--fz-muted);
+  }
+
+  &:focus {
+    border-color: var(--fz-accent);
+    background: var(--surface-card);
+  }
+
+  // The field's own border already turns the accent, so the shared ring would
+  // only double it.
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.search-shortcut {
+  position: absolute;
+  right: var(--fz-space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0 var(--fz-space-2);
+  border: 1px solid var(--fz-edge-3);
+  border-radius: var(--fz-radius-sm);
+  color: var(--fz-muted);
+  font-family: var(--fz-font);
+  font-size: var(--fz-font-xs);
+  font-weight: 600;
+  pointer-events: none;
+
+  // No keyboard to press it on.
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+// --- Filters ---
+
+// Wrapping rather than scrolling sideways, so every filter stays in view on a
+// phone; a facet's chips wrap as one, keeping them together on a line.
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fz-space-2);
+  padding: var(--fz-space-3) var(--fz-space-6);
+  border-bottom: 1px solid var(--fz-edge-2);
+}
+
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fz-space-2);
+}
+
+.filter-divider {
+  flex: 0 0 1px;
+  align-self: stretch;
+  margin: var(--fz-space-2) var(--fz-space-1);
+  background: var(--fz-edge-2);
+}
+
+.chip {
+  @include transition(background, border-color, color);
+
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fz-space-1);
+  min-height: var(--fz-tap-target);
+  padding: 0 var(--fz-space-4);
+  border: 1px solid var(--fz-edge-3);
+  border-radius: var(--fz-radius-pill);
+  background: transparent;
+  color: var(--fz-muted);
+  font: inherit;
+  font-size: var(--fz-font-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--fz-wash-3);
+    color: var(--fz-text);
+  }
+
+  // A tick as well as the fill, so a chosen filter is not told by colour
+  // alone.
+  &[aria-pressed="true"] {
+    background: var(--fz-accent);
+    border-color: var(--fz-accent);
+    color: var(--fz-on-accent);
+  }
+}
+
+.chip-check {
+  width: 16px;
+  height: 16px;
+  margin-left: calc(-1 * var(--fz-space-1));
+}
+
+.chip-clear {
+  border-color: transparent;
+  color: var(--fz-accent);
+}
+
+// --- Panes ---
+
+.panes {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--browser-list-width) minmax(0, 1fr);
+}
+
+.list-pane {
+  min-height: 0;
+  overflow-y: auto;
+  border-right: 1px solid var(--fz-edge-2);
+  scrollbar-width: thin;
+  scrollbar-color: var(--fz-wash-4) transparent;
+}
+
+.preview-pane {
+  min-height: 0;
+}
+
+.results {
+  padding: 0 var(--fz-space-3) var(--fz-space-4);
+}
+
+.section-heading {
+  @include field-label;
+
+  margin: var(--fz-space-4) var(--fz-space-3) var(--fz-space-2);
+  font-size: var(--fz-font-xs);
+}
+
+// --- Rows ---
+
+.row {
+  @include transition(background, border-color);
+
+  display: grid;
+  grid-template-columns: var(--browser-thumb-width) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--fz-space-3);
+  padding: var(--fz-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--fz-radius-md);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--fz-wash-2);
+  }
+
+  &[aria-selected="true"] {
+    background: var(--fz-accent-wash);
+    border-color: var(--fz-accent);
+  }
+}
+
+.thumb {
+  display: block;
+  width: var(--browser-thumb-width);
+  height: var(--browser-thumb-height);
+  border-radius: var(--fz-radius-sm);
+  background: var(--fz-wash-2);
+  object-fit: cover;
+}
+
+.row-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fz-space-1);
+  min-width: 0;
+}
+
+.row-name {
+  color: var(--fz-text);
+  font-size: var(--fz-font-sm);
+  font-weight: 600;
+
+  // Underlined as well as coloured, so a match is not told by colour alone.
+  mark {
+    background: none;
+    color: var(--fz-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+.row-rules {
+  color: var(--fz-muted);
+  font-weight: 500;
+}
+
+.row-tagline {
+  overflow: hidden;
+  color: var(--fz-muted);
+  font-size: var(--fz-font-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--fz-space-1);
+  color: var(--fz-muted);
+  font-size: var(--fz-font-xs);
+  white-space: nowrap;
+}
+
+.badge-playing {
+  padding: 0 var(--fz-space-2);
+  border: 1px solid var(--fz-accent-glow);
+  border-radius: var(--fz-radius-pill);
+  background: var(--fz-accent-wash);
+  color: var(--fz-accent);
+  font-size: var(--fz-font-2xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.difficulty {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fz-space-1);
+}
+
+.dots {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fz-wash-4);
+
+  &.on {
+    background: var(--fz-muted);
+  }
+}
+
+// --- Empty ---
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fz-space-4);
+  padding: var(--fz-space-10) var(--fz-space-6);
+  text-align: center;
+}
+
+.empty-message {
+  margin: 0;
+  color: var(--fz-muted);
+}
+
+// --- Narrow screens ---
+
+// The whole screen, showing the list or a preview, one at a time.
+@include compact {
+  .browser {
+    width: 100vw;
+    height: 100dvh;
+    border: none;
+    border-radius: 0;
+  }
+
+  .browser-header {
+    padding: var(--fz-space-2) var(--fz-space-2) var(--fz-space-2)
+      var(--fz-space-4);
+  }
+
+  .search {
+    margin: 0 var(--fz-space-4);
+  }
+
+  // A wider gap stands in for the dividers, which would end a line as often
+  // as sit between two facets once the row wraps.
+  .filters {
+    column-gap: var(--fz-space-4);
+    padding: var(--fz-space-3) var(--fz-space-4);
+  }
+
+  .filter-divider {
+    display: none;
+  }
+
+  .panes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .list-pane {
+    border-right: none;
+  }
+
+  .preview-pane {
+    display: none;
+  }
+
+  .showing-detail {
+    .search,
+    .filters,
+    .list-pane {
+      display: none;
+    }
+
+    .preview-pane {
+      display: block;
+    }
+  }
+
+  .results {
+    padding: 0 var(--fz-space-2) var(--fz-space-4);
+  }
+}
