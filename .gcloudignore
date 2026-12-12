@@ -8,7 +8,6 @@ frontend/**/node_modules/
 frontend/.yarn/
 frontend/**/dist/
 frontend/site/public/play/
-backend/
 
 # The Solitaire Collection's design notes and their pictures, which its build
 # doesn't read.
