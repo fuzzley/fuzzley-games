@@ -18,6 +18,7 @@ import { lookWords } from "../../rules/look/look_words";
 import { photoOf } from "../../rules/visits/requests";
 import type { Visit } from "../../rules/visits/visit";
 import { visitInPlay } from "../../rules/visits/visits";
+import { risenWhenUncovered } from "../cover/page_cover";
 import { DebugService } from "../debug/debug.service";
 import { HouseArtService } from "../pictures/house_art.service";
 import { GameService, type PlayedAt } from "../play/game.service";
@@ -59,7 +60,10 @@ const KEEPS_ID = "visit-arrival-keeps";
  *
  * It shows only while its visit is in play and the player is where it is
  * played, so one that rises while the house card is open waits for the
- * player to come back.
+ * player to come back; and it rises only over a page left uncovered
+ * (`risenWhenUncovered()`): one that comes due while a card the player
+ * asked for, such as the settings, is open or on its way waits for it to
+ * close.
  */
 @Component({
   selector: "app-visit-arrival-sheet",
@@ -96,6 +100,12 @@ export class VisitArrivalSheetComponent {
   /** The house as it stands, which changes only as a room is decorated. */
   private readonly houseNow = computed(() => this.game.game().house);
 
+  /** Whether the sheet is up: risen and not put away, while the player is where its visit is played, and the page was uncovered as it rose. */
+  private readonly risen = risenWhenUncovered(() => {
+    const sheet = this.arrival();
+    return sheet?.open === true && shownHere(this.game.game(), sheet.visit);
+  });
+
   /**
    * The photo the visit brings, the look on its backdrop as the stage shows
    * it at rest, with its words; drawn only while its sheet is up, so a tap
@@ -104,7 +114,8 @@ export class VisitArrivalSheetComponent {
    */
   private readonly photo = computed<VisitPicture | null>(() => {
     const sheet = this.arrival();
-    const photo = sheet?.open === true ? photoOf(sheet.visit) : undefined;
+    const photo =
+      sheet !== null && this.risen() ? photoOf(sheet.visit) : undefined;
     const kit = this.views.kit();
     if (photo === undefined || kit === null) return null;
     const picture = kit.HOUSE_CARD.dressed(
@@ -128,7 +139,7 @@ export class VisitArrivalSheetComponent {
     const told = visitTold(visit);
     return {
       ...told,
-      open: sheet.open && here,
+      open: this.risen(),
       granted: judged?.granted ?? NONE_GRANTED,
       photo: this.photo(),
       describedBy: [

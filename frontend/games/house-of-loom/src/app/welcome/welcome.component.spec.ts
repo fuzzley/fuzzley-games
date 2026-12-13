@@ -1,3 +1,4 @@
+import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { installFakeViewport } from "@fz/game-ui/testing";
 import { cssHex } from "@fz/phaser/color";
@@ -13,6 +14,7 @@ import { CHUNK_WAIT } from "../../testing/chunk_wait";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { player, stopTime } from "../../testing/still_clock";
 import { STAGE_ROLES } from "../../view/colors/palette";
+import { PageCoverService } from "../cover/page_cover.service";
 import { LOAD_HOUSE_CARD } from "../house/load_house_card";
 import { HouseArtService } from "../pictures/house_art.service";
 import { GameService } from "../play/game.service";
@@ -87,6 +89,31 @@ describe("WelcomeComponent", () => {
     expect(
       screen.queryByRole("dialog", { name: LIANA_SAYS.hello }),
     ).not.toBeInTheDocument();
+  });
+
+  it("waits while the page is covered, as the settings the player asked for load, for a game begun anew", async () => {
+    const { game, settle } = await renderWelcome({ welcomed: true });
+    TestBed.inject(PageCoverService).cover(signal(true));
+
+    game.takeUp(gameBegun(NEW_HOUSE));
+    await settle();
+
+    expect(
+      screen.queryByRole("dialog", { name: LIANA_SAYS.hello }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("opens as the page is uncovered, the settings closed", async () => {
+    const { game, settle } = await renderWelcome({ welcomed: true });
+    const settings = signal(true);
+    TestBed.inject(PageCoverService).cover(settings);
+    game.takeUp(gameBegun(NEW_HOUSE));
+    await settle();
+
+    settings.set(false);
+    await settle();
+
+    expect(welcome()).toBeVisible();
   });
 
   it.each([

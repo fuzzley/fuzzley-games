@@ -145,6 +145,36 @@ async function inRequest(): Promise<GameService> {
   return game;
 }
 
+/**
+ * Begins the first request as {@link inRequest} does, grants its hat, and
+ * presses Done in full motion, its moment playing, its result due as the
+ * card rises, with time standing still; returns the game.
+ */
+async function doneInFullMotion(): Promise<GameService> {
+  const game = await inRequest();
+  TestBed.inject(SettingsService).update({ lessMotion: false });
+  stopTime();
+  game.play({ kind: "thing", id: "crown" });
+  game.play({ kind: "done" });
+  return game;
+}
+
+/** Returns how long after the last tap its moment has a visit's card rise, failing where it shows none. */
+function cardRisesMs(game: GameService): number {
+  const card = game.lastPlayed()?.moment?.card;
+  if (card === undefined) throw new Error("The tap's moment shows no card");
+  return card.fromMs;
+}
+
+/** Lets the spec's still clock pass on until Done's result is due, as its moment's card rises, and the page settle. */
+async function resultDue(
+  game: GameService,
+  settle: () => Promise<void>,
+): Promise<void> {
+  await vi.advanceTimersByTimeAsync(cardRisesMs(game));
+  await settle();
+}
+
 describe("AppComponent", () => {
   watchResizes();
 
@@ -660,6 +690,60 @@ describe("AppComponent", () => {
       "aria-busy",
       "true",
     );
+  });
+
+  it("keeps the settings asked for as Done's moment plays open, with the focus, as its result comes due", async () => {
+    const { settle } = await renderApp();
+    const game = await doneInFullMotion();
+
+    await player().click(screen.getByRole("button", { name: "Settings" }));
+    await settle();
+    await resultDue(game, settle);
+
+    expect({
+      focused: screen
+        .getByRole("dialog", { name: "Settings" })
+        .contains(document.activeElement),
+      result: screen.queryByRole("dialog", { name: "1 wish granted" }),
+    }).toEqual({ focused: true, result: null });
+  });
+
+  it("raises Done's result as the settings asked for over its moment close", async () => {
+    const { settle } = await renderApp();
+    const game = await doneInFullMotion();
+    const user = player();
+    await user.click(screen.getByRole("button", { name: "Settings" }));
+    await settle();
+    await resultDue(game, settle);
+
+    await user.click(screen.getByRole("button", { name: "Close settings" }));
+    await settle();
+
+    expect(
+      screen.getByRole("dialog", { name: "1 wish granted" }),
+    ).toBeVisible();
+  });
+
+  it("opens the settings asked for as Done's moment plays once they load, though its result came due meanwhile", async () => {
+    const settings = heldLoad(SettingsComponent);
+    const { settle } = await renderApp({
+      provide: LOAD_SETTINGS,
+      useValue: settings.load,
+    });
+    const game = await doneInFullMotion();
+    await player().click(screen.getByRole("button", { name: "Settings" }));
+    // Not settled, as the page settles only once the load is in.
+    TestBed.tick();
+    await vi.advanceTimersByTimeAsync(cardRisesMs(game));
+    TestBed.tick();
+
+    settings.arrive();
+    await settle();
+
+    expect([
+      screen.queryByRole("dialog", { name: "1 wish granted" }),
+      screen.getByRole("dialog", { name: "Settings" }),
+    ]).toEqual([null, expect.any(HTMLElement)]);
   });
 
   it("frames a roomy window with the bar's room across the top", async () => {

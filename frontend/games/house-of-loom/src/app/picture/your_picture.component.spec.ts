@@ -18,6 +18,7 @@ import { player, stopTime } from "../../testing/still_clock";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import { FEEL } from "../../view/moment/feel";
 import type { OnStage } from "../../view/stage/stage_view";
+import { PageCoverService } from "../cover/page_cover.service";
 import { HouseArtService } from "../pictures/house_art.service";
 import { ViewKitService } from "../play/view_kit.service";
 import { LOAD_HOUSE_ART } from "../tokens";
@@ -216,6 +217,31 @@ describe("YourPictureComponent", () => {
     await printRisen(settle, PRINT_AFTER_MS - 1);
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("waits to rise while the page is covered, as the settings are open", async () => {
+    const { page, settle } = await renderPage();
+    TestBed.inject(PageCoverService).cover(signal(true));
+    stopTime();
+
+    take(page);
+    await printRisen(settle, PRINT_AFTER_MS);
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("rises as the page is uncovered, the settings closed", async () => {
+    const { page, settle } = await renderPage();
+    const settings = signal(true);
+    TestBed.inject(PageCoverService).cover(settings);
+    stopTime();
+    take(page);
+    await printRisen(settle, PRINT_AFTER_MS);
+
+    settings.set(false);
+    await settle();
+
+    expect(card()).toBeVisible();
   });
 
   it("shows nothing of a picture put away while it is painted", async () => {

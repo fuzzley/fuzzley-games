@@ -21,6 +21,7 @@ import {
 } from "@fz/ui/picture";
 import { type OnStage, decorOnStage } from "../../view/stage/stage_view";
 import { pictureWords } from "../../view/words/picture_words";
+import { risenWhenUncovered } from "../cover/page_cover";
 import { DebugService } from "../debug/debug.service";
 import { HouseArtService } from "../pictures/house_art.service";
 import { StagePaletteService } from "../play/stage_palette.service";
@@ -84,9 +85,11 @@ interface Linked {
  * browser can.
  *
  * The card shows as the picture's print rises, rising as long as the feel
- * has it; a picture of a room waits for the house's drawings. Where it
- * can't be painted, or a room's drawings can't be loaded, it says so and
- * asks to close.
+ * has it; a picture of a room waits for the house's drawings, and any
+ * picture for a page left uncovered (`risenWhenUncovered()`): one taken
+ * while a card the player asked for is open or on its way waits for it to
+ * close. Where it can't be painted, or a room's drawings can't be loaded,
+ * it says so and asks to close.
  */
 @Component({
   selector: "app-your-picture",
@@ -137,8 +140,8 @@ export class YourPictureComponent {
     };
   });
 
-  /** Whether the card is showing. */
-  protected readonly isOpen = computed(() => this.shown() !== null);
+  /** Whether the card is showing: from when it has a picture to show and the page is uncovered. */
+  protected readonly isOpen = risenWhenUncovered(() => this.shown() !== null);
 
   /** What the card says became of this picture, or null for nothing yet. */
   protected readonly notice = linkedSignal<

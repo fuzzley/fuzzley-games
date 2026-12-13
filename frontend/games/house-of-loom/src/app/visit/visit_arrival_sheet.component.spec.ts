@@ -1,3 +1,4 @@
+import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { NOW } from "@fz/game-ui/stopwatch";
 import { paintRoles } from "@fz/style/testing";
@@ -16,6 +17,7 @@ import { visitEntry } from "../../rules/visits/visits";
 import { MIDNIGHT_ROLES } from "../../testing/stage_roles";
 import { player, stopTime } from "../../testing/still_clock";
 import { STAGE_ROLES } from "../../view/colors/palette";
+import { PageCoverService } from "../cover/page_cover.service";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../play/settings.service";
 import { ViewKitService } from "../play/view_kit.service";
@@ -74,9 +76,11 @@ function photoIn(key: VisitKey): Look {
   return photo;
 }
 
-/** Returns how long after a tap its moment has a visit's card rise. */
+/** Returns how long after a tap its moment has a visit's card rise, failing where it shows none. */
 function risesMs(game: GameService): number {
-  return game.lastPlayed()?.moment?.card?.fromMs ?? Number.NaN;
+  const card = game.lastPlayed()?.moment?.card;
+  if (card === undefined) throw new Error("The tap's moment shows no card");
+  return card.fromMs;
 }
 
 /** Lets time pass, and the page answer it. */
@@ -109,6 +113,29 @@ describe("VisitArrivalSheetComponent, as a visit arrives", () => {
     pass(risesMs(game) - 1);
 
     expect(arrival("First customer")).not.toBeInTheDocument();
+  });
+
+  it("waits to rise while the page is covered, as the settings are open", async () => {
+    const { game } = await renderSheets();
+    TestBed.inject(PageCoverService).cover(signal(true));
+
+    begin(game, "request:first-customer");
+    pass(risesMs(game));
+
+    expect(arrival("First customer")).not.toBeInTheDocument();
+  });
+
+  it("rises as the page is uncovered, the settings closed", async () => {
+    const { game } = await renderSheets();
+    const settings = signal(true);
+    TestBed.inject(PageCoverService).cover(settings);
+    begin(game, "request:first-customer");
+    pass(risesMs(game));
+
+    settings.set(false);
+    TestBed.tick();
+
+    expect(shownArrival("First customer")).toBeVisible();
   });
 
   it("raises the sheet as its moment has the card rise, its line over its name, words, and no photo or kept line", async () => {

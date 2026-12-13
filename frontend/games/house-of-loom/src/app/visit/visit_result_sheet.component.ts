@@ -24,6 +24,7 @@ import {
   resultLine,
   thanksOf,
 } from "../../view/words/result_words";
+import { risenWhenUncovered } from "../cover/page_cover";
 import { TilePicturesService } from "../pictures/tile_pictures.service";
 import { GameService, type PlayedAt } from "../play/game.service";
 import { StagePaletteService } from "../play/stage_palette.service";
@@ -90,6 +91,10 @@ const GIFT_ID = "visit-result-gift";
  * region; one shown as the sheet opens is part of the dialog's description
  * instead.
  *
+ * It rises only over a page left uncovered (`risenWhenUncovered()`): one
+ * that comes due while a card the player asked for, such as the settings,
+ * is open or on its way waits for it to close.
+ *
  * Its buttons are `resultButtons()`'. Next request or Next guest begins
  * the next visit, a guest in the guest room stripped for it; Keep dressing
  * or Keep decorating, and Esc, put the sheet away with the visit still in
@@ -136,10 +141,18 @@ export class VisitResultSheetComponent {
     sheetSide(this.viewport.isPortrait()),
   );
 
+  /** Whether the sheet is up: risen and not put away, while the player is where its visit is played, and the page was uncovered as it rose. */
+  private readonly risen = risenWhenUncovered(() => {
+    const result = this.result();
+    return (
+      result?.open === true && shownHere(this.game.game(), result.entry.data)
+    );
+  });
+
   /** The gift as the sheet shows it, once it is off the loom, drawn only while the sheet is up, or null where it shows none or its picture can't be made. */
   private readonly gift = computed<ShownGift | null>(() => {
     const result = this.result();
-    if (result?.gift === undefined || !result.open || !result.giftShown) {
+    if (result?.gift === undefined || !this.risen() || !result.giftShown) {
       return null;
     }
     const kit = this.views.kit();
@@ -170,7 +183,7 @@ export class VisitResultSheetComponent {
     const hint = hintOf(entry.data.wishes, judged.granted);
     const gift = this.gift();
     return {
-      open: result.open && shownHere(this.game.game(), entry.data),
+      open: this.risen(),
       line: resultLine(entry.data),
       title: titleOf(judged.stars, judged.granted.length),
       stars: judged.granted.map((_, at) => ({

@@ -7,13 +7,14 @@ import {
   signal,
 } from "@angular/core";
 import { GameViewportService } from "@fz/game-ui/viewport";
-import { DialogComponent, DialogService } from "@fz/ui/dialog";
+import { DialogComponent } from "@fz/ui/dialog";
 import { IconComponent } from "@fz/ui/icon";
 import { ThemeService } from "@fz/ui/theme";
 import type { WelcomeAnswer } from "../../rules/game/act_welcome";
 import { LIANA_SAYS } from "../../rules/visits/liana_says";
 import type { ArtPalette } from "../../view/art/art_palette";
 import type { WelcomeFace } from "../../view/art/liana";
+import { risenWhenUncovered } from "../cover/page_cover";
 import { LOAD_HOUSE_CARD } from "../house/load_house_card";
 import { FeltPatchDirective } from "../panel/felt_patch.directive";
 import { threadStyle } from "../panel/thread_style";
@@ -62,8 +63,10 @@ export const BEAM_MS = 320;
 
 /**
  * Shows Liana's welcome while the game waits on it, as every page loads,
- * once no other dialog is open, as one that Clear history began under the
- * settings: a card sewn in Liana's berry, as the house card is, Liana
+ * once the page is uncovered (`risenWhenUncovered()`): one that Clear
+ * history began under the settings waits for them to close, and one due
+ * while a card the player asked for is on its way waits for it to load and
+ * close. It is a card sewn in Liana's berry, as the house card is, Liana
  * looking over its top edge, her hello naming it and her question
  * describing it, two choices, each a picture of the house card's, its
  * title naming it and its line describing it, and a hint about House.
@@ -90,7 +93,6 @@ export class WelcomeComponent {
   private readonly palettes = inject(StagePaletteService);
   private readonly theme = inject(ThemeService);
   private readonly house = inject(HouseArtService);
-  private readonly dialogs = inject(DialogService);
   private readonly viewport = inject(GameViewportService);
 
   protected readonly hello = LIANA_SAYS.hello;
@@ -99,8 +101,10 @@ export class WelcomeComponent {
   /** The id of Liana's question, which describes the welcome. */
   protected readonly question = "welcome-question";
 
-  /** Whether the welcome shows: from when it waits and no other dialog is open until it is answered. */
-  protected readonly open = signal(false);
+  /** Whether the welcome shows: from when it waits and the page is uncovered until it is answered. */
+  protected readonly open = risenWhenUncovered(
+    () => !this.game.game().welcomed,
+  );
 
   /** The choice made, while Liana beams at it, or null before one is. */
   protected readonly chosen = signal<Choice | null>(null);
@@ -196,13 +200,9 @@ export class WelcomeComponent {
       load().catch(() => undefined);
     }
     effect(() => {
-      if (this.game.game().welcomed) {
-        this.open.set(false);
-        this.chosen.set(null);
-        this.pointedAt.set(null);
-      } else if (!this.dialogs.anyOpen()) {
-        this.open.set(true);
-      }
+      if (!this.game.game().welcomed) return;
+      this.chosen.set(null);
+      this.pointedAt.set(null);
     });
     inject(DestroyRef).onDestroy(() => {
       clearTimeout(this.played);

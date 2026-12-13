@@ -26,6 +26,7 @@ import { ROOM_ART } from "../../view/art/room/room_art";
 import { STAGE_ROLES } from "../../view/colors/palette";
 import type { CardShown } from "../../view/moment/moment";
 import type { RoomArt } from "../../view/stage/stage_drawing";
+import { PageCoverService } from "../cover/page_cover.service";
 import { HouseArtService } from "../pictures/house_art.service";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../play/settings.service";
@@ -179,6 +180,29 @@ describe("VisitResultSheetComponent", () => {
     pass(cardOf(game).fromMs - 1);
 
     expect(result()).not.toBeInTheDocument();
+  });
+
+  it("waits to rise while the page is covered, as the settings are open", async () => {
+    const { game } = await renderResult();
+    TestBed.inject(PageCoverService).cover(signal(true));
+
+    doneIn(game, "request:first-customer", ["crown"]);
+    pass(cardOf(game).fromMs);
+
+    expect(result()).not.toBeInTheDocument();
+  });
+
+  it("rises as the page is uncovered, the settings closed", async () => {
+    const { game } = await renderResult();
+    const settings = signal(true);
+    TestBed.inject(PageCoverService).cover(settings);
+    doneIn(game, "request:first-customer", ["crown"]);
+    pass(cardOf(game).fromMs);
+
+    settings.set(false);
+    TestBed.tick();
+
+    expect(shownResult()).toHaveAccessibleName("1 wish granted");
   });
 
   it.each<[readonly ThingId[], string]>([
