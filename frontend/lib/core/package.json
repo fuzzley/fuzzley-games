@@ -11,6 +11,7 @@
     "./field_play": "./src/field_play.ts",
     "./format": "./src/format.ts",
     "./frame_sounds": "./src/frame_sounds.ts",
+    "./grid": "./src/grid.ts",
     "./json": "./src/json.ts",
     "./keyframes": "./src/keyframes.ts",
     "./keys": "./src/keys.ts",

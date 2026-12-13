@@ -39,6 +39,7 @@ Each piece's doc comment says what it takes and what it does.
 - **A number moved over time by its keys, as a timeline plays:** `Key<E>` and `valueAt(from, keys, ms, ease)` from `@fz/core/keyframes`: each key that has started moves it on from where the one before left it, by the game's own easings, handed in as `ease(easing, done)`; `byStart()` puts the keys, or any list, in the order they start
 - **The score the next life comes at, every so many points:** `nextMarkAfter(score, first, every)` from `@fz/core/math`
 - **A streak's or a chain's multiplier, and its tiers:** `multiplierAt(count, tiers)` from `@fz/core/math`, over the game's ladder, listed from the highest, `as const satisfies readonly MultiplierTier[]`; `tierWords(tiers, noun)` from `@fz/core/format` words it for How to play
+- **A board of squares, each known by its column and row or by its index in one flat list:** `Square`, `GridSize`, `indexOf()` and `squareOf()` from `@fz/core/grid`; `neighborsOf()` for the four that touch a square, always right, left, down and up; `rowsOf()` and `columnsOf()` for its lines of indices, and `isOnGrid()`
 - **A ball that can't pass through what it meets:** `sweepFace()`, `sweepCorner()` and `sweepPoint()` from `@fz/core/sweep`: the share of a `Move` at which it first touches, else `MISSED`; `exposureOf()` for which of a box's sides a grid leaves exposed
 - **A debug menu's slider definition, shared by views and shells:** `TuningSlider<Id>` from `@fz/core/tuning`
 
