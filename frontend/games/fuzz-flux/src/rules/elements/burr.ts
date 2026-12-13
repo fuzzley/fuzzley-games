@@ -6,9 +6,9 @@
 // none off, a burr spreads to a plain fuzzball beside a burred one. A wisp
 // seeks a burr out whatever the goals, as no goal counts burrs.
 
+import { neighborsOf } from "@fz/core/grid";
 import { hashOf } from "@fz/core/random";
 import { itemAt } from "@fz/core/records";
-import { neighborsOf } from "../board/cells";
 import type { Fuzzball, Piece } from "../catalog/pieces";
 import { SALTS } from "../draws";
 import { WISP_BURR_WORTH, WISP_RANKS } from "../tuning";

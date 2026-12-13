@@ -3,10 +3,10 @@
 // is worth, the first by its rank that does; a square no element weighs
 // is worth what its fuzzball is, more for a kind a goal still gathers.
 
+import { squareOf } from "@fz/core/grid";
 import { hashOf } from "@fz/core/random";
 import { itemAt } from "@fz/core/records";
 import type { Game } from "../board/board";
-import { squareOf } from "../board/cells";
 import { ELEMENT_IDS, type ElementId } from "../catalog/elements";
 import { SALTS } from "../draws";
 import type { ElementRule, WispAim } from "../elements/element_rule";

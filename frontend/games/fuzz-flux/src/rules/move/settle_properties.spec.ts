@@ -1,8 +1,8 @@
+import { squareOf } from "@fz/core/grid";
 import { createRandom } from "@fz/core/random";
 import { itemAt } from "@fz/core/records";
 import { HOLDS_ONLY } from "../../testing/partial_rules";
 import type { Board, Game, QuarterTurns } from "../board/board";
-import { squareOf } from "../board/cells";
 import { findBunches } from "../bunches/find";
 import { ELEMENT_IDS } from "../catalog/elements";
 import { KIND_IDS } from "../catalog/kinds";

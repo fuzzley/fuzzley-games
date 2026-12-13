@@ -2,8 +2,8 @@
 // dasher or a puffer: every square of each line it runs along, across a
 // row or down a column, from the square it goes off on outward.
 
+import { type Square, columnsOf, rowsOf, squareOf } from "@fz/core/grid";
 import type { Board } from "../board/board";
-import { type Square, columnsOf, rowsOf, squareOf } from "../board/cells";
 import type { BlastId } from "../catalog/specials";
 import type { Strike } from "../move/record";
 import { DASHER_AND_PUFFER_SPREAD } from "../tuning";

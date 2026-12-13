@@ -5,6 +5,7 @@
 // standing, or with fewer moves than a deal opens with, is dealt again, a
 // salt a try.
 
+import { indexOf } from "@fz/core/grid";
 import { hashOf } from "@fz/core/random";
 import { itemAt } from "@fz/core/records";
 import { findBunches, standsInBunch } from "../bunches/find";
@@ -18,7 +19,6 @@ import type { Level, PlacedSpecial } from "../levels/level";
 import { legalMoves } from "../move/swap";
 import { DEAL_TRIES, OPENING_MOVES } from "../tuning";
 import { type Board, type Game, WINDS } from "./board";
-import { indexOf } from "./cells";
 import type { Placed } from "./legend";
 import { freshLanes, turnFrame } from "./orientation";
 import { layOut } from "./picture";

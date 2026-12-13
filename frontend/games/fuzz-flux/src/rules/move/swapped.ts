@@ -7,9 +7,9 @@
 // if one is, going off where it lands unless it lands in a bunch. What
 // goes off is taken off the board, a fuzzball counted as gathered.
 
+import { neighborsOf } from "@fz/core/grid";
 import { itemAt } from "@fz/core/records";
 import type { Game } from "../board/board";
-import { neighborsOf } from "../board/cells";
 import { commonestKind } from "../blasts/frizzball";
 import { type Partner, pairOf } from "../blasts/pairs";
 import type { SetOff } from "../blasts/striking";

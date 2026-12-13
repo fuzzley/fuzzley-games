@@ -5,9 +5,9 @@
 // frizzball, or makes a bunch, but never the frizzball with a piece that is
 // no fuzzball.
 
+import { neighborsOf } from "@fz/core/grid";
 import { itemAt } from "@fz/core/records";
 import type { Board, Game } from "../board/board";
-import { neighborsOf } from "../board/cells";
 import { fromScreen, onScreen } from "../board/orientation";
 import { bunchesAs, findBunches, standsInBunch } from "../bunches/find";
 import { ELEMENT_IDS, type ElementId } from "../catalog/elements";

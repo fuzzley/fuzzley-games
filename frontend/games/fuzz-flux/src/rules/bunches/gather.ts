@@ -3,7 +3,7 @@
 // going off, that one too where it was already special, and then what lies
 // beside the bunch struck.
 
-import { neighborsOf } from "../board/cells";
+import { neighborsOf } from "@fz/core/grid";
 import type { SetOff, Striking, Struck } from "../blasts/striking";
 import type { Bunch } from "../move/record";
 import type { FoundBunch } from "./find";

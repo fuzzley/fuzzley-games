@@ -6,15 +6,9 @@
 // each element's rule does what the board at rest does, as a sleepyhead on
 // a bed is put to bed, and the board falls again after it.
 
+import { columnsOf, indexOf, isOnGrid, rowsOf, squareOf } from "@fz/core/grid";
 import { itemAt, recordOf } from "@fz/core/records";
 import type { Game } from "../board/board";
-import {
-  columnsOf,
-  indexOf,
-  isOnBoard,
-  rowsOf,
-  squareOf,
-} from "../board/cells";
 import { hitOf } from "../blasts/striking";
 import {
   type DustLayers,
@@ -154,7 +148,7 @@ class Settling {
         const sides = (x + y + movesPlayed) % 2 === 0 ? [-1, 1] : [1, -1];
         for (const side of sides) {
           const above = { x: x + side, y: y - 1 };
-          if (!isOnBoard(above, board)) {
+          if (!isOnGrid(above, board)) {
             continue;
           }
           const from = indexOf(above, board.width);

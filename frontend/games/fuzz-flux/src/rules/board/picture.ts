@@ -2,9 +2,9 @@
 // square, the dust's layers and the beds. The deal fills the squares it
 // leaves to any kind, and places the level's specials.
 
+import { squareOf } from "@fz/core/grid";
 import { isKeyOf } from "@fz/core/records";
 import type { DustLayers } from "../catalog/elements";
-import { squareOf } from "./cells";
 import { DUST_LEGEND, LEGEND, type Placed } from "./legend";
 
 /** Describes a board as a level's pictures lay it out, each of its lists by square. */

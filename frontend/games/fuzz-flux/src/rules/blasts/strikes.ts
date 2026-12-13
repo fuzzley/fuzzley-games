@@ -3,9 +3,9 @@
 // indices. A gap is passed over, and a square listed twice is struck once,
 // at the step it is first listed with.
 
+import { type Square, squareOf } from "@fz/core/grid";
 import { itemAt } from "@fz/core/records";
 import type { Board } from "../board/board";
-import { type Square, squareOf } from "../board/cells";
 import type { Strike } from "../move/record";
 
 /**

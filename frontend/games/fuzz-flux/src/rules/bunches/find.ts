@@ -3,16 +3,16 @@
 // one. A fuzzball bunches by its kind alone, special, caged or burred; no
 // other piece bunches.
 
-import { itemAt } from "@fz/core/records";
-import type { Board } from "../board/board";
 import {
   type Square,
   columnsOf,
   indexOf,
-  isOnBoard,
+  isOnGrid,
   rowsOf,
   squareOf,
-} from "../board/cells";
+} from "@fz/core/grid";
+import { itemAt } from "@fz/core/records";
+import type { Board } from "../board/board";
 import type { KindId } from "../catalog/kinds";
 import type { Piece } from "../catalog/pieces";
 import type { Making, Swap } from "../move/record";
@@ -95,7 +95,7 @@ export function standsInBunch(board: Board, square: number): boolean {
   }
   const at = squareOf(square, board.width);
   const isKind = (x: number, y: number): boolean =>
-    isOnBoard({ x, y }, board) &&
+    isOnGrid({ x, y }, board) &&
     bunchesAs(itemAt(board.pieces, indexOf({ x, y }, board.width))) === kind;
   const run = (dx: number, dy: number): number => {
     let length = 0;

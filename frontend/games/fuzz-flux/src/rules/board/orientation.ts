@@ -4,10 +4,11 @@
 // as what comes in is mapped from it. Each frame has lanes of its own, a
 // lane a column of it, which count the fuzzballs let in there.
 
+import { indexOf, squareOf } from "@fz/core/grid";
 import { isKeyOf, itemAt } from "@fz/core/records";
 import type { Piece } from "../catalog/pieces";
 import type { Board, Game, Lanes, QuarterTurns } from "./board";
-import { type BoardSize, indexOf, squareOf } from "./cells";
+import type { BoardSize } from "./cells";
 
 /** Every count of quarter turns a frame can be turned from the screen's, each at its place. */
 const QUARTER_TURNS = [0, 1, 2, 3] as const satisfies readonly QuarterTurns[];

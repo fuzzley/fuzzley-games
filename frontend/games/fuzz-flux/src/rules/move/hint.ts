@@ -2,9 +2,9 @@
 // guesses at what falls in, and the one whose games look best kept. It
 // can't see the deal, so a hint gives nothing away of what falls in.
 
+import { squareOf } from "@fz/core/grid";
 import { itemAt } from "@fz/core/records";
 import type { Game } from "../board/board";
-import { squareOf } from "../board/cells";
 import { onScreen } from "../board/orientation";
 import type { ElementId } from "../catalog/elements";
 import type { ElementGoalId } from "../catalog/goals";

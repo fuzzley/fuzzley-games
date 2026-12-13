@@ -4,10 +4,10 @@
 // refuses whatever the game can't play, and asks nothing of whether a
 // level plays well.
 
+import { type Square, indexOf } from "@fz/core/grid";
 import { isCount, isRecord, isWhole, listOf, unknownKey } from "@fz/core/json";
 import { isKeyOf, isOneOf, itemAt } from "@fz/core/records";
 import { WINDS, type Wind } from "../board/board";
-import { type Square, indexOf } from "../board/cells";
 import { readPictures } from "../board/picture";
 import type { ElementGoalId, Goal } from "../catalog/goals";
 import { type KindId, isKindId } from "../catalog/kinds";
