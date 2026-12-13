@@ -1,8 +1,9 @@
 # Game gallery: tags, rows and a look for each row
 
-A design for the site's gallery, built on 2026-12-12. It replaces a game's
-one category with tags, makes each row of the home page a rule over those
-tags, and gives each row a color and a fuzzball of its own.
+A design for the site's gallery, built on 2026-12-12 and archived the same
+day, at the owner's word, from `docs/gallery-categories/`. It replaces a
+game's one category with tags, makes each row of the home page a rule over
+those tags, and gives each row a color and a fuzzball of its own.
 [As built](#as-built) says where the build differs from it.
 
 The owner asked for it on 2026-12-12, saw three home layouts mocked at phone
@@ -321,10 +322,10 @@ or settles what it left open:
 Run from the repository's root, after `yarn install` in `frontend/`:
 
 ```sh
-node docs/gallery-categories/mocks/make-mocks.mjs            # every picture
-node docs/gallery-categories/mocks/make-mocks.mjs row-kit    # one
-node docs/gallery-categories/mocks/make-mocks.mjs --widget row-kit
-node docs/gallery-categories/row-colors.mjs
+node docs/archive/gallery-categories/mocks/make-mocks.mjs            # every picture
+node docs/archive/gallery-categories/mocks/make-mocks.mjs row-kit    # one
+node docs/archive/gallery-categories/mocks/make-mocks.mjs --widget row-kit
+node docs/archive/gallery-categories/row-colors.mjs
 ```
 
 `--widget` prints a picture as the one line a Claude Docs widget is made

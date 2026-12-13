@@ -2,7 +2,7 @@
 /**
  * Prints each palette's shelf tints and how well the page's words read on them.
  *
- *   node docs/gallery-categories/row-colors.mjs
+ *   node docs/archive/gallery-categories/row-colors.mjs
  *
  * A shelf's tint is its row's hue mixed into the palette's raised panel, as
  * `color-mix(in srgb, <hue> <share>, var(--fz-panel-raised))` would paint it.
