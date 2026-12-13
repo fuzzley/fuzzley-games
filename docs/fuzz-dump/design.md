@@ -1,5 +1,8 @@
 # Fuzz Dump: a design
 
+The build plan is [`implementation-plan.md`](implementation-plan.md). Where
+the two disagree, the plan is the newer, and says why.
+
 A falling-block game for Fuzzley Games, played with fuzzballs. Clumps of 3 or 4
 fuzzballs fall into a tray. You move and turn each clump so it fits, a row
 filled from wall to wall clears, and the game ends when a clump has no room to
