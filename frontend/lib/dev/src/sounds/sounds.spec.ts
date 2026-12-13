@@ -8,12 +8,17 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { recordingPrinter } from "../cli/script.ts";
+import { SR, gain, osc, wav } from "../synth/synth_signal.ts";
 import {
   type RunProgram,
   SAMPLE_RATE,
+  SPRITE_DIGEST,
   type Sound,
+  type SoundBuild,
   type SpriteToEncode,
   arpeggio,
+  builtSpriteOf,
   changedSpriteFiles,
   encodeSprite,
   endedByGap,
@@ -25,6 +30,8 @@ import {
   note,
   packSoundSprite,
   renderSoundSprite,
+  runSoundBuild,
+  spriteDigestOf,
   spritemapOf,
   takeNames,
   thud,
@@ -697,5 +704,214 @@ describe("encodeSprite", () => {
     await encodeSprite(sprite, fakeFfmpeg);
 
     expect(await filesIn(sprite.into)).not.toContain("stale.ogg");
+  });
+});
+
+describe("builtSpriteOf", () => {
+  /** A steady level of a hundredth of a second, at half strength. */
+  const STEADY = { name: "steady", takes: [new Float64Array(441).fill(0.5)] };
+
+  /** A hundred samples of a steady level, at a quarter strength. */
+  const SHORT = { name: "short", takes: [new Float64Array(100).fill(0.25)] };
+
+  it("lays each sound a tenth of a second after the one before, at the synth's rate, the map's times to a tenth of a millisecond", () => {
+    const { packed } = builtSpriteOf([STEADY, SHORT]);
+
+    expect(packed.spritemap).toEqual({
+      steady: { start: 0, end: 0.01, loop: false },
+      // 4,851 samples in, and 4,951, at 44,100 a second.
+      short: { start: 0.11, end: 0.1123, loop: false },
+    });
+  });
+
+  it("fades no sound, as each fades its own", () => {
+    const { packed } = builtSpriteOf([STEADY, SHORT]);
+
+    expect(packed.samples[440]).toBe(0.5);
+  });
+
+  it("writes its WAV at the synth's rate, with one more tenth of a second after its last sound", () => {
+    const sprite = builtSpriteOf([STEADY, SHORT]);
+
+    expect({
+      rate: sprite.wav.readUInt32LE(24),
+      bytes: sprite.wav.length,
+    }).toEqual({ rate: SR, bytes: 44 + 2 * (4951 + 4410) });
+  });
+});
+
+describe("spriteDigestOf", () => {
+  it("writes a WAV's SHA-256 as `sha256sum` does, naming it the sprite's", () => {
+    expect(spriteDigestOf(Buffer.alloc(0))).toBe(
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  sprite.wav\n",
+    );
+  });
+});
+
+describe("runSoundBuild", () => {
+  /** Describes a tone, as a spec's recipe. */
+  interface Tone {
+    readonly name: string;
+    readonly freq: number;
+    readonly seconds: number;
+  }
+
+  /** A short, low tone. */
+  const LOW: Tone = { name: "low", freq: 500, seconds: 0.05 };
+
+  /** A shorter, higher tone. */
+  const HIGH: Tone = { name: "high", freq: 1500, seconds: 0.03 };
+
+  /** Returns a tone's sound, finished, at half strength. */
+  function finish({ freq, seconds }: Tone): Float64Array {
+    return gain(osc("sine", freq, seconds), 0.5);
+  }
+
+  let folder = "";
+  let wavFolder = "";
+  let spriteFolder = "";
+
+  beforeEach(async () => {
+    folder = await mkdtemp(join(tmpdir(), "fz-sound-build-"));
+    wavFolder = join(folder, "wav");
+    spriteFolder = join(folder, "game");
+    await mkdir(spriteFolder);
+  });
+
+  afterEach(async () => {
+    await rm(folder, { recursive: true, force: true });
+  });
+
+  /** Runs the build over the spec's tones, into its folders, with an ffmpeg that runs or none, as where it isn't on the path. */
+  async function build(
+    args: readonly string[],
+    how: Pick<SoundBuild<Tone>, "encoding" | "runFfmpeg"> = {
+      runFfmpeg: missingFfmpeg,
+    },
+  ) {
+    const printer = recordingPrinter();
+    const code = await runSoundBuild(args, {
+      ...printer,
+      recipes: [LOW, HIGH],
+      finish,
+      wavFolder,
+      spriteFolder,
+      ...how,
+    });
+    return { code, out: printer.out, err: printer.err };
+  }
+
+  /** The sprite the build packs of the spec's tones. */
+  const SPRITE = builtSpriteOf(
+    [LOW, HIGH].map((tone) => ({ name: tone.name, takes: [finish(tone)] })),
+  );
+
+  it("writes each sound, finished, as a WAV named for it, and the sprite of them with its map, leaving the game's as it is without ffmpeg", async () => {
+    await writeFile(join(spriteFolder, "sprite.ogg"), "the game's sprite");
+
+    const { code, out } = await build([]);
+
+    expect({
+      code,
+      out,
+      wavs: (await readdir(wavFolder)).sort(),
+      low: (await readFile(join(wavFolder, "low.wav"))).equals(
+        wav(finish(LOW)),
+      ),
+      sprite: (await readFile(join(wavFolder, "sprite.wav"))).equals(
+        SPRITE.wav,
+      ),
+      map: await readFile(join(wavFolder, "sprite.json"), "utf8"),
+      game: await readdir(spriteFolder),
+      ogg: await readFile(join(spriteFolder, "sprite.ogg"), "utf8"),
+    }).toEqual({
+      code: 0,
+      out: [
+        `Wrote 2 sounds to ${wavFolder}.`,
+        `The sprite: 0.2 s, in ${join(wavFolder, "sprite.wav")}.`,
+        expect.stringContaining("ffmpeg isn't on the path") as unknown,
+      ],
+      wavs: ["high.wav", "low.wav", "sprite.json", "sprite.wav"],
+      low: true,
+      sprite: true,
+      map: SPRITE.packed.json,
+      game: ["sprite.ogg"],
+      ogg: "the game's sprite",
+    });
+  });
+
+  it("encodes the sprite into the game's folder with ffmpeg, at the encoding it gives, its map and its WAV's digest beside it", async () => {
+    const { code, out } = await build([], {
+      encoding: { vorbis: 3, aac: "72k" },
+      runFfmpeg: fakeFfmpeg,
+    });
+
+    const shippedText = (file: string): Promise<string> =>
+      readFile(join(spriteFolder, file), "utf8");
+    expect({
+      code,
+      said: out.at(-1),
+      game: (await readdir(spriteFolder)).sort(),
+      ogg: await shippedText("sprite.ogg"),
+      m4a: await shippedText("sprite.m4a"),
+      map: await shippedText("sprite.json"),
+      digest: await shippedText(SPRITE_DIGEST),
+    }).toEqual({
+      code: 0,
+      said: `Encoded the sprite into ${spriteFolder}.`,
+      game: ["sprite.json", "sprite.m4a", "sprite.ogg", SPRITE_DIGEST],
+      ogg: expect.stringContaining(" -q:a 3 ") as unknown,
+      m4a: expect.stringContaining(" -b:a 72k ") as unknown,
+      map: SPRITE.packed.json,
+      digest: spriteDigestOf(SPRITE.wav),
+    });
+  });
+
+  it("encodes the sprite as encodeSprite() does unless it gives an encoding: AAC at 96 kb/s", async () => {
+    await build([], { runFfmpeg: fakeFfmpeg });
+
+    expect(await readFile(join(spriteFolder, "sprite.m4a"), "utf8")).toContain(
+      " -b:a 96k ",
+    );
+  });
+
+  it("throws where an encode fails, leaving the game's sprite as it is", async () => {
+    await writeFile(join(spriteFolder, "sprite.ogg"), "the game's sprite");
+    const failing: RunProgram = (program, args) =>
+      args.some((arg) => arg.endsWith(".m4a"))
+        ? Promise.reject(new Error("This ffmpeg has no AAC."))
+        : fakeFfmpeg(program, args);
+
+    const failed = await build([], { runFfmpeg: failing }).catch(String);
+
+    expect({
+      failed,
+      game: await readdir(spriteFolder),
+      ogg: await readFile(join(spriteFolder, "sprite.ogg"), "utf8"),
+    }).toEqual({
+      failed: "Error: This ffmpeg has no AAC.",
+      game: ["sprite.ogg"],
+      ogg: "the game's sprite",
+    });
+  });
+
+  it("prints the usage asked for and exits with 0, writing nothing", async () => {
+    const { code, out } = await build(["--help"]);
+
+    expect({
+      code,
+      usage: out.join("\n").startsWith("Usage: yarn build:sounds"),
+      made: await readdir(folder),
+    }).toEqual({ code: 0, usage: true, made: ["game"] });
+  });
+
+  it("prints what is wrong with a command line and the usage as an error, and exits with 2, writing nothing", async () => {
+    const { code, err } = await build(["--only", "low"]);
+
+    expect({
+      code,
+      err: /^Unknown option '--only'[^]*\n\nUsage:/.test(err.join("\n")),
+      made: await readdir(folder),
+    }).toEqual({ code: 2, err: true, made: ["game"] });
   });
 });

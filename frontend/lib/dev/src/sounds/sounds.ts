@@ -1,15 +1,26 @@
 // A game's sound effects, synthesized from a few oscillators and envelopes
 // into one WAV sprite and the spritemap Phaser plays it by, the same bytes
 // every run. A game's `tools/build-sounds.mjs` gives its recipes to
-// writeSoundSprite(), which writes both files, or, where it renders its takes
-// with `@fz/dev/synth`, packs them with packSoundSprite(), and ships the
-// sprite as Ogg Vorbis and AAC with encodeSprite().
+// writeSoundSprite(), which writes both files. One that renders its takes
+// with `@fz/dev/synth` packs them with packSoundSprite() and ships the
+// sprite as Ogg Vorbis and AAC with encodeSprite(), or hands its recipes,
+// and how it finishes each, to runSoundBuild(), which does both.
 
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { cp, mkdir, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { promisify } from "node:util";
+import {
+  CONSOLE,
+  type Printer,
+  isStop,
+  readArgs,
+  stopWith,
+  wrapped,
+} from "../cli/script.ts";
+import { SR, type Signal, wav as synthWav } from "../synth/synth_signal.ts";
 
 /** A wave: its value at a time, in seconds. */
 export type Wave = (t: number) => number;
@@ -587,4 +598,137 @@ export async function encodeSprite(
   }
   await cp(staging, into, { recursive: true });
   return true;
+}
+
+/**
+ * How {@link runSoundBuild} packs a sprite: at `@fz/dev/synth`'s rate, a
+ * tenth of a second between two sounds, none faded, as each fades its own,
+ * and the map's times to a tenth of a millisecond.
+ */
+const BUILT_LAYOUT: Required<SpriteLayout> = {
+  sampleRate: SR,
+  gap: 0.1,
+  fade: 0,
+  places: 4,
+};
+
+/** The file {@link runSoundBuild} ships a sprite's WAV's SHA-256 in, as `sha256sum` writes one. */
+export const SPRITE_DIGEST = "sprite.wav.sha256";
+
+/** Describes a sprite as {@link runSoundBuild} packs it: its sounds, with their map, and its WAV. */
+export interface BuiltSprite {
+  readonly packed: PackedSprite;
+  /** Its samples, a gap after the last too, as ffmpeg is handed them. */
+  readonly wav: Buffer;
+}
+
+/**
+ * Returns sounds packed into a sprite, in order, as {@link runSoundBuild}
+ * packs them, and its WAV, ended by the gap an encoder needs.
+ */
+export function builtSpriteOf(sounds: readonly SpriteSound[]): BuiltSprite {
+  const packed = packSoundSprite(sounds, BUILT_LAYOUT);
+  return { packed, wav: synthWav(endedByGap(packed.samples, BUILT_LAYOUT)) };
+}
+
+/** Returns a WAV's SHA-256 as `sha256sum` writes it, naming it `sprite.wav`. */
+export function spriteDigestOf(file: Buffer): string {
+  return `${createHash("sha256").update(file).digest("hex")}  sprite.wav\n`;
+}
+
+/** Describes a recipe of a game's sounds, by the name its sound has in the sprite. */
+export interface SoundRecipe {
+  readonly name: string;
+}
+
+/**
+ * Describes a game's sound build: its recipes, how it finishes each, where
+ * it writes them and how it encodes the sprite, and where it prints.
+ */
+export interface SoundBuild<
+  Recipe extends SoundRecipe,
+> extends Partial<Printer> {
+  /** Its recipes, in the order the sprite holds their sounds. */
+  readonly recipes: readonly Recipe[];
+  /** Returns a recipe's sound, finished, at `@fz/dev/synth`'s rate. */
+  readonly finish: (recipe: Recipe) => Signal;
+  /** Where each sound's WAV, and the sprite's with its map, are written, such as the game's `tools/sounds/wav/`, which git ignores. */
+  readonly wavFolder: string;
+  /** Where the sprite's encodes, its map and its WAV's digest ship, such as the game's `src/scene/sounds/`. */
+  readonly spriteFolder: string;
+  /** How the sprite is encoded, as {@link encodeSprite} does unless given. */
+  readonly encoding?: Encoding;
+  /** Runs ffmpeg, which encodes the sprite. */
+  readonly runFfmpeg?: RunProgram | undefined;
+}
+
+/** What a game's `yarn build:sounds --help` prints. */
+const SOUND_BUILD_USAGE = `Usage: yarn build:sounds [options]
+
+${wrapped(
+  "Renders every sound into the game's WAV folder and packs the sprite there, then, where ffmpeg is on the path, encodes it into the folder the game ships its sounds from.",
+)}
+
+  -h, --help      Show this message`;
+
+/**
+ * Runs a game's sound build from its command line: finishes each recipe's
+ * sound and writes it as a WAV, packs and writes the sprite, and encodes it
+ * where ffmpeg can be run, or prints the usage, and returns the code to
+ * exit with: 0, or 2 for a command line it can't read, having written
+ * nothing. It throws where an encode fails, having changed none of the
+ * game's sounds.
+ */
+export async function runSoundBuild<Recipe extends SoundRecipe>(
+  args: readonly string[],
+  {
+    recipes,
+    finish,
+    wavFolder,
+    spriteFolder,
+    encoding,
+    runFfmpeg,
+    print = CONSOLE.print,
+    printError = CONSOLE.printError,
+  }: SoundBuild<Recipe>,
+): Promise<number> {
+  const read = readArgs(args, { options: {}, usage: SOUND_BUILD_USAGE });
+  if (isStop(read)) return stopWith(read, { print, printError });
+  await mkdir(wavFolder, { recursive: true });
+  const sounds: SpriteSound[] = [];
+  for (const recipe of recipes) {
+    const x = finish(recipe);
+    await writeFile(join(wavFolder, `${recipe.name}.wav`), synthWav(x));
+    sounds.push({ name: recipe.name, takes: [x] });
+  }
+  print(`Wrote ${String(recipes.length)} sounds to ${wavFolder}.`);
+
+  const sprite = builtSpriteOf(sounds);
+  const spriteWav = join(wavFolder, "sprite.wav");
+  await writeFile(spriteWav, sprite.wav);
+  await writeFile(join(wavFolder, "sprite.json"), sprite.packed.json);
+  print(`The sprite: ${sprite.packed.seconds.toFixed(1)} s, in ${spriteWav}.`);
+
+  const encoded = await encodeSprite(
+    {
+      wav: spriteWav,
+      beds: [],
+      alongside: {
+        "sprite.json": sprite.packed.json,
+        [SPRITE_DIGEST]: spriteDigestOf(sprite.wav),
+      },
+      into: spriteFolder,
+      staging: join(wavFolder, "encoded"),
+      ...(encoding === undefined ? {} : { encoding }),
+    },
+    runFfmpeg,
+  );
+  print(
+    encoded
+      ? `Encoded the sprite into ${spriteFolder}.`
+      : wrapped(
+          `ffmpeg isn't on the path, so the sprite in ${spriteFolder} is left as it is.`,
+        ),
+  );
+  return 0;
 }
