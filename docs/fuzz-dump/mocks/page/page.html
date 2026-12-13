@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <title>Fuzz Dump, a sketch</title>
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body data-palette="midnight" data-touch="swipe">
+    <div class="app">
+      <header class="bar">
+        <h1>Fuzz Dump <small>A sketch of the design</small></h1>
+        <button id="pause" type="button">Pause</button>
+        <button id="menu" type="button" aria-expanded="false">Menu</button>
+      </header>
+      <section class="stats" aria-label="This game">
+        <div><span>Score</span><b id="score">0</b></div>
+        <div><span>Level</span><b id="level">1</b></div>
+        <div><span>Rows</span><b id="rows">0</b></div>
+      </section>
+      <section class="waiting">
+        <span>Waiting</span>
+        <canvas id="waiting" aria-label="The clumps still to come"></canvas>
+      </section>
+      <main class="stage" id="stage">
+        <canvas id="board" aria-label="The board"></canvas>
+        <p id="say" aria-live="polite"></p>
+        <div class="card" id="card" hidden>
+          <div>
+            <h2 id="cardTitle"></h2>
+            <p id="cardBody"></p>
+            <div id="help" hidden>
+              <p>
+                Clumps of fuzzballs fall into the board. Move and turn each
+                clump so it fits. When you fill a row from wall to wall, it
+                clears. If a clump has no room to come in, the game is over.
+              </p>
+              <p>
+                Waiting shows the clumps still to come, in no order. The
+                fuzzballs your clump will land on look up at it. They smile if
+                it fits with no gap.
+              </p>
+              <p>
+                Clearing rows builds static. When the meter is full, you can
+                press Shake. Every fuzzball lets go and tumbles down into the
+                holes.
+              </p>
+              <table>
+                <tr>
+                  <td></td>
+                  <th scope="col">Keys</th>
+                  <th scope="col">
+                    <span data-for="swipe">Swipe</span>
+                    <span data-for="tap">Tap a column</span>
+                    <span data-for="buttons">Buttons</span>
+                  </th>
+                </tr>
+                <tr>
+                  <th scope="row">Move</th>
+                  <td><kbd>←</kbd> <kbd>→</kbd></td>
+                  <td>
+                    <span data-for="swipe">Drag sideways</span>
+                    <span data-for="tap">Tap a column</span>
+                    <span data-for="buttons">Tap ← or →</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Turn</th>
+                  <td><kbd>↑</kbd> or <kbd>X</kbd></td>
+                  <td>
+                    <span data-for="swipe">Tap</span>
+                    <span data-for="tap">Tap Turn</span>
+                    <span data-for="buttons">Tap Turn</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Turn back</th>
+                  <td><kbd>Z</kbd> or <kbd>Ctrl</kbd></td>
+                  <td>
+                    <span data-for="swipe">Tap 3 times</span>
+                    <span data-for="tap">Tap Turn 3 times</span>
+                    <span data-for="buttons">Tap ↺</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Move down</th>
+                  <td><kbd>↓</kbd></td>
+                  <td>
+                    <span data-for="swipe">Drag down</span>
+                    <span data-for="tap">None</span>
+                    <span data-for="buttons">Tap ↓</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Drop</th>
+                  <td><kbd>Space</kbd></td>
+                  <td>
+                    <span data-for="swipe">Flick down</span>
+                    <span data-for="tap">Tap the clump's columns</span>
+                    <span data-for="buttons">Tap Drop</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Pocket</th>
+                  <td><kbd>C</kbd> or <kbd>Shift</kbd></td>
+                  <td>
+                    <span data-for="swipe">Swipe up</span>
+                    <span data-for="tap">Tap Pocket</span>
+                    <span data-for="buttons">Tap Pocket</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Shake</th>
+                  <td><kbd>S</kbd></td>
+                  <td>Tap Shake</td>
+                </tr>
+                <tr>
+                  <th scope="row">Pause</th>
+                  <td><kbd>P</kbd> or <kbd>Esc</kbd></td>
+                  <td>Tap Pause</td>
+                </tr>
+              </table>
+              <p>
+                <strong>Pocket.</strong> You can tuck a clump in your pocket and
+                swap it back later, once for each clump you place.
+              </p>
+              <p>
+                <strong>Score.</strong> The more rows you clear at once, the
+                more you score. Every score is multiplied by the level. A row
+                that a shake clears scores 50.
+              </p>
+              <table>
+                <tr>
+                  <th scope="row">1 row</th>
+                  <td>100</td>
+                </tr>
+                <tr>
+                  <th scope="row">2 rows</th>
+                  <td>300</td>
+                </tr>
+                <tr>
+                  <th scope="row">3 rows</th>
+                  <td>600</td>
+                </tr>
+                <tr>
+                  <th scope="row">4 rows</th>
+                  <td>1,000</td>
+                </tr>
+              </table>
+              <p>
+                <strong>Chains.</strong> If the fuzzballs that fall fill another
+                row, it clears too. The second clear of a chain scores double,
+                and the third triple.
+              </p>
+            </div>
+            <div class="row">
+              <button id="cardMain" type="button"></button>
+              <button id="cardOther" type="button" hidden></button>
+            </div>
+          </div>
+        </div>
+      </main>
+      <section class="deck">
+        <button id="pocket" type="button">
+          <canvas id="pocketView"></canvas><span>Pocket</span>
+        </button>
+        <button id="shake" type="button" aria-disabled="true">
+          <span class="meter"><i id="meterFill"></i></span><span>Shake</span>
+        </button>
+      </section>
+      <section class="pad" aria-label="Touch buttons">
+        <button id="padLeft" type="button" aria-label="Move left">←</button>
+        <button id="padRight" type="button" aria-label="Move right">→</button>
+        <button id="padDown" type="button" aria-label="Move down">↓</button>
+        <button id="padBack" type="button" aria-label="Turn back">↺</button>
+        <button id="padTurn" type="button" aria-label="Turn">↻ Turn</button>
+        <button id="padDrop" type="button">Drop</button>
+      </section>
+      <aside class="keys">
+        <h2>Keys</h2>
+        <p><kbd>←</kbd> <kbd>→</kbd> Move</p>
+        <p><kbd>↑</kbd> Turn</p>
+        <p><kbd>Z</kbd> Turn back</p>
+        <p><kbd>↓</kbd> Move down</p>
+        <p><kbd>Space</kbd> Drop</p>
+        <p><kbd>C</kbd> Pocket</p>
+        <p><kbd>S</kbd> Shake</p>
+        <p><kbd>P</kbd> Pause</p>
+      </aside>
+      <section class="chips" id="chips" hidden>
+        <button id="swSound" type="button" aria-pressed="true">Sound</button>
+        <button id="swMotion" type="button" aria-pressed="false">
+          Less motion
+        </button>
+        <button id="swLight" type="button" aria-pressed="false">Light</button>
+        <button id="swRelaxed" type="button" aria-pressed="false">
+          Relaxed
+        </button>
+        <button id="swTouch" type="button">Touch: swipe</button>
+        <button id="swFlick" type="button" aria-pressed="true">
+          Flick to drop
+        </button>
+        <button id="swHelp" type="button">How to play</button>
+      </section>
+    </div>
+    <script>
+      /*SCRIPT*/
+    </script>
+  </body>
+</html>

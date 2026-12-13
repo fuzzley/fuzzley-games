@@ -1,0 +1,14 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="128"
+  height="128"
+  viewBox="0 0 128 128"
+  font-family="Inter, 'DejaVu Sans', sans-serif"
+>
+  <g transform="translate(64 64) scale(117.76)">
+    <path
+      d="M0.04 -0.4L-0.2 0.04L0 0.04L-0.08 0.4L0.2 -0.08L0 -0.08z"
+      fill="#ffe066"
+    />
+  </g>
+</svg>

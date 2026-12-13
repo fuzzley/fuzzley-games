@@ -1,0 +1,6260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <title>Fuzz Dump, a sketch</title>
+    <style>
+/* The sketch's page: a bar, the numbers, the board and its buttons, stacked on
+   a phone and three columns wide on a desk. */
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  --page: #0d1b2b;
+  --panel: #172741;
+  --edge: #2b4470;
+  --ink: #eef3fa;
+  --faint: #8fa3c2;
+  --accent: #4cc4ff;
+  --spark: #ffe066;
+  --spark-ink: #2b2200;
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    15px/1.3 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  overscroll-behavior: contain;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body[data-palette="felt"] {
+  --page: #f3f5f7;
+  --panel: #ffffff;
+  --edge: #c5cedb;
+  --ink: #17212f;
+  --faint: #5b6a80;
+  --accent: #1f6fd0;
+  --spark: #f2b705;
+  --spark-ink: #2b2200;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+button[aria-disabled="true"] {
+  opacity: 0.55;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.app {
+  display: grid;
+  height: 100dvh;
+  box-sizing: border-box;
+  padding: max(8px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+  gap: 8px;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas:
+    "bar bar"
+    "stats waiting"
+    "stage stage"
+    "deck deck"
+    "pad pad"
+    "chips chips";
+}
+
+.bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: 6px 8px 6px 14px;
+}
+
+.bar h1 {
+  font-size: 18px;
+  margin: 0;
+  flex: 1;
+  white-space: nowrap;
+}
+
+.bar small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--faint);
+}
+
+.bar button {
+  min-height: 40px;
+  padding: 0 14px;
+}
+
+.stats {
+  grid-area: stats;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding-left: 6px;
+}
+
+.stats div {
+  display: flex;
+  flex-direction: column;
+}
+
+.stats span,
+.waiting > span,
+.keys h2 {
+  font-size: 12px;
+  color: var(--faint);
+  font-weight: 400;
+  margin: 0;
+}
+
+.stats b {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.waiting {
+  grid-area: waiting;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  padding: 2px 10px 3px;
+}
+
+.waiting canvas {
+  width: 100%;
+  max-width: 190px;
+  height: 34px;
+}
+
+.bar,
+.deck,
+.deck button {
+  min-width: 0;
+}
+
+@media (max-width: 360px) {
+  .bar {
+    gap: 6px;
+    padding-left: 10px;
+  }
+
+  .bar h1 {
+    font-size: 14px;
+  }
+
+  .bar small {
+    display: none;
+  }
+
+  .bar button {
+    padding: 0 9px;
+  }
+
+  .stats {
+    gap: 8px;
+  }
+
+  .stats b {
+    font-size: 16px;
+  }
+}
+
+.stage {
+  grid-area: stage;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+#say {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 3px 14px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  font-size: 14px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#say.on {
+  opacity: 1;
+}
+
+.deck {
+  grid-area: deck;
+  display: flex;
+  gap: 10px;
+}
+
+.deck button {
+  flex: 1;
+  min-height: 56px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+#pocketView {
+  width: 64px;
+  height: 40px;
+}
+
+.meter {
+  position: relative;
+  width: 84px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--page);
+  border: 1px solid var(--edge);
+  overflow: hidden;
+}
+
+.meter i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--spark);
+  border-radius: 999px;
+}
+
+#shake.full {
+  background: var(--spark);
+  border-color: var(--spark);
+  color: var(--spark-ink);
+}
+
+#shake.full .meter {
+  border-color: var(--spark-ink);
+  background: transparent;
+}
+
+#shake.full .meter i {
+  background: var(--spark-ink);
+}
+
+.pad {
+  grid-area: pad;
+  display: none;
+  gap: 8px;
+}
+
+body[data-touch="buttons"] .pad {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+
+body[data-touch="tap"] .pad {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+body[data-touch="tap"] .pad :is(#padLeft, #padRight, #padDown, #padBack) {
+  display: none;
+}
+
+.pad button {
+  min-height: 60px;
+  border-radius: 16px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.chips {
+  grid-area: chips;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.chips[hidden],
+.card[hidden],
+#help[hidden],
+#cardBody[hidden],
+#cardOther[hidden] {
+  display: none;
+}
+
+.card {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--page) 72%, transparent);
+}
+
+.card > div {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  padding: 20px 22px;
+  width: min(86%, 340px);
+  max-height: 92%;
+  overflow: auto;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.card h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+}
+
+.card p {
+  margin: 0 0 14px;
+  color: var(--faint);
+}
+
+.card .row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+#cardMain {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--page);
+  font-weight: 700;
+  min-width: 120px;
+}
+
+#help {
+  text-align: left;
+  font-size: 14px;
+}
+
+#help p {
+  color: var(--ink);
+  margin: 0 0 10px;
+}
+
+#help table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 12px;
+}
+
+#help th,
+#help td {
+  text-align: left;
+  padding: 4px 6px 4px 0;
+  border-top: 1px solid var(--edge);
+  vertical-align: top;
+  font-weight: 400;
+}
+
+#help th,
+#help td:nth-child(2) {
+  white-space: nowrap;
+}
+
+/* The help's last column is for the way to touch that is chosen. */
+#help [data-for] {
+  display: none;
+}
+
+body[data-touch="swipe"] #help [data-for="swipe"],
+body[data-touch="tap"] #help [data-for="tap"],
+body[data-touch="buttons"] #help [data-for="buttons"] {
+  display: inline;
+}
+
+#help th {
+  color: var(--faint);
+}
+
+kbd {
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  padding: 0 5px;
+}
+
+.keys {
+  display: none;
+}
+
+@media (min-width: 760px) and (min-aspect-ratio: 1/1) {
+  .app {
+    gap: 14px 22px;
+    padding: 14px 18px;
+    grid-template-columns: minmax(190px, 1fr) minmax(0, 44vh) minmax(190px, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "bar bar bar"
+      "stats stage waiting"
+      "pocket stage shake"
+      "keys stage chips"
+      "pad stage chips";
+  }
+
+  .stats {
+    justify-self: end;
+    align-self: start;
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    border-radius: 16px;
+    padding: 12px 18px;
+    gap: 22px;
+  }
+
+  .waiting {
+    justify-self: start;
+    align-self: start;
+    padding: 10px 14px;
+    border-radius: 16px;
+  }
+
+  .waiting canvas {
+    width: 190px;
+    height: 64px;
+  }
+
+  .deck {
+    display: contents;
+  }
+
+  #pocket {
+    grid-area: pocket;
+    justify-self: end;
+    flex: none;
+    width: 190px;
+  }
+
+  #shake {
+    grid-area: shake;
+    justify-self: start;
+    flex: none;
+    width: 190px;
+  }
+
+  .keys {
+    grid-area: keys;
+    display: block;
+    justify-self: end;
+    align-self: start;
+    width: 190px;
+    font-size: 13px;
+    color: var(--faint);
+  }
+
+  .keys p {
+    margin: 4px 0;
+  }
+
+  .chips {
+    justify-self: start;
+    align-self: start;
+    justify-content: flex-start;
+    max-width: 230px;
+  }
+
+  .chips[hidden] {
+    display: flex;
+  }
+
+  #menu {
+    display: none;
+  }
+}
+
+</style>
+  </head>
+  <body data-palette="midnight" data-touch="swipe">
+    <div class="app">
+      <header class="bar">
+        <h1>Fuzz Dump <small>A sketch of the design</small></h1>
+        <button id="pause" type="button">Pause</button>
+        <button id="menu" type="button" aria-expanded="false">Menu</button>
+      </header>
+      <section class="stats" aria-label="This game">
+        <div><span>Score</span><b id="score">0</b></div>
+        <div><span>Level</span><b id="level">1</b></div>
+        <div><span>Rows</span><b id="rows">0</b></div>
+      </section>
+      <section class="waiting">
+        <span>Waiting</span>
+        <canvas id="waiting" aria-label="The clumps still to come"></canvas>
+      </section>
+      <main class="stage" id="stage">
+        <canvas id="board" aria-label="The board"></canvas>
+        <p id="say" aria-live="polite"></p>
+        <div class="card" id="card" hidden>
+          <div>
+            <h2 id="cardTitle"></h2>
+            <p id="cardBody"></p>
+            <div id="help" hidden>
+              <p>
+                Clumps of fuzzballs fall into the board. Move and turn each
+                clump so it fits. When you fill a row from wall to wall, it
+                clears. If a clump has no room to come in, the game is over.
+              </p>
+              <p>
+                Waiting shows the clumps still to come, in no order. The
+                fuzzballs your clump will land on look up at it. They smile if
+                it fits with no gap.
+              </p>
+              <p>
+                Clearing rows builds static. When the meter is full, you can
+                press Shake. Every fuzzball lets go and tumbles down into the
+                holes.
+              </p>
+              <table>
+                <tr>
+                  <td></td>
+                  <th scope="col">Keys</th>
+                  <th scope="col">
+                    <span data-for="swipe">Swipe</span>
+                    <span data-for="tap">Tap a column</span>
+                    <span data-for="buttons">Buttons</span>
+                  </th>
+                </tr>
+                <tr>
+                  <th scope="row">Move</th>
+                  <td><kbd>←</kbd> <kbd>→</kbd></td>
+                  <td>
+                    <span data-for="swipe">Drag sideways</span>
+                    <span data-for="tap">Tap a column</span>
+                    <span data-for="buttons">Tap ← or →</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Turn</th>
+                  <td><kbd>↑</kbd> or <kbd>X</kbd></td>
+                  <td>
+                    <span data-for="swipe">Tap</span>
+                    <span data-for="tap">Tap Turn</span>
+                    <span data-for="buttons">Tap Turn</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Turn back</th>
+                  <td><kbd>Z</kbd> or <kbd>Ctrl</kbd></td>
+                  <td>
+                    <span data-for="swipe">Tap 3 times</span>
+                    <span data-for="tap">Tap Turn 3 times</span>
+                    <span data-for="buttons">Tap ↺</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Move down</th>
+                  <td><kbd>↓</kbd></td>
+                  <td>
+                    <span data-for="swipe">Drag down</span>
+                    <span data-for="tap">None</span>
+                    <span data-for="buttons">Tap ↓</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Drop</th>
+                  <td><kbd>Space</kbd></td>
+                  <td>
+                    <span data-for="swipe">Flick down</span>
+                    <span data-for="tap">Tap the clump's columns</span>
+                    <span data-for="buttons">Tap Drop</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Pocket</th>
+                  <td><kbd>C</kbd> or <kbd>Shift</kbd></td>
+                  <td>
+                    <span data-for="swipe">Swipe up</span>
+                    <span data-for="tap">Tap Pocket</span>
+                    <span data-for="buttons">Tap Pocket</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Shake</th>
+                  <td><kbd>S</kbd></td>
+                  <td>Tap Shake</td>
+                </tr>
+                <tr>
+                  <th scope="row">Pause</th>
+                  <td><kbd>P</kbd> or <kbd>Esc</kbd></td>
+                  <td>Tap Pause</td>
+                </tr>
+              </table>
+              <p>
+                <strong>Pocket.</strong> You can tuck a clump in your pocket and
+                swap it back later, once for each clump you place.
+              </p>
+              <p>
+                <strong>Score.</strong> The more rows you clear at once, the
+                more you score. Every score is multiplied by the level. A row
+                that a shake clears scores 50.
+              </p>
+              <table>
+                <tr>
+                  <th scope="row">1 row</th>
+                  <td>100</td>
+                </tr>
+                <tr>
+                  <th scope="row">2 rows</th>
+                  <td>300</td>
+                </tr>
+                <tr>
+                  <th scope="row">3 rows</th>
+                  <td>600</td>
+                </tr>
+                <tr>
+                  <th scope="row">4 rows</th>
+                  <td>1,000</td>
+                </tr>
+              </table>
+              <p>
+                <strong>Chains.</strong> If the fuzzballs that fall fill another
+                row, it clears too. The second clear of a chain scores double,
+                and the third triple.
+              </p>
+            </div>
+            <div class="row">
+              <button id="cardMain" type="button"></button>
+              <button id="cardOther" type="button" hidden></button>
+            </div>
+          </div>
+        </div>
+      </main>
+      <section class="deck">
+        <button id="pocket" type="button">
+          <canvas id="pocketView"></canvas><span>Pocket</span>
+        </button>
+        <button id="shake" type="button" aria-disabled="true">
+          <span class="meter"><i id="meterFill"></i></span><span>Shake</span>
+        </button>
+      </section>
+      <section class="pad" aria-label="Touch buttons">
+        <button id="padLeft" type="button" aria-label="Move left">←</button>
+        <button id="padRight" type="button" aria-label="Move right">→</button>
+        <button id="padDown" type="button" aria-label="Move down">↓</button>
+        <button id="padBack" type="button" aria-label="Turn back">↺</button>
+        <button id="padTurn" type="button" aria-label="Turn">↻ Turn</button>
+        <button id="padDrop" type="button">Drop</button>
+      </section>
+      <aside class="keys">
+        <h2>Keys</h2>
+        <p><kbd>←</kbd> <kbd>→</kbd> Move</p>
+        <p><kbd>↑</kbd> Turn</p>
+        <p><kbd>Z</kbd> Turn back</p>
+        <p><kbd>↓</kbd> Move down</p>
+        <p><kbd>Space</kbd> Drop</p>
+        <p><kbd>C</kbd> Pocket</p>
+        <p><kbd>S</kbd> Shake</p>
+        <p><kbd>P</kbd> Pause</p>
+      </aside>
+      <section class="chips" id="chips" hidden>
+        <button id="swSound" type="button" aria-pressed="true">Sound</button>
+        <button id="swMotion" type="button" aria-pressed="false">
+          Less motion
+        </button>
+        <button id="swLight" type="button" aria-pressed="false">Light</button>
+        <button id="swRelaxed" type="button" aria-pressed="false">
+          Relaxed
+        </button>
+        <button id="swTouch" type="button">Touch: swipe</button>
+        <button id="swFlick" type="button" aria-pressed="true">
+          Flick to drop
+        </button>
+        <button id="swHelp" type="button">How to play</button>
+      </section>
+    </div>
+    <script>
+      "use strict";
+const __m = {};
+__m["engine.mjs"] = (() => {
+/**
+ * The rules of the game as plain functions, with nothing drawn and no clock.
+ *
+ * The bots, the report and the playable page all play on these, so what the
+ * sketch measures is what the page plays.
+ */
+
+/**
+ * @typedef {object} Shape A clump's shape.
+ * @property {string} id
+ * @property {number} kind The fuzzball kind its fuzzballs are, 1 to 6.
+ * @property {number} box The side of the square it turns in.
+ * @property {readonly (readonly [number, number])[]} cells Its fuzzballs as
+ *   [x, y] in the box, before any turn.
+ */
+
+/**
+ * @typedef {object} Rules What a game is played by.
+ * @property {number} width Columns.
+ * @property {number} height Rows inside the board.
+ * @property {number} sky Rows above the rim, where a clump comes in.
+ * @property {'loose' | 'rows'} gravity What falls after a row clears: every
+ *   group cut loose, or only the rows above.
+ * @property {readonly (readonly string[])[]} arrivals Shape ids by the level
+ *   they arrive at: `arrivals[0]` from level 1, `arrivals[1]` from level 2.
+ * @property {'crowd' | 'bag' | 'random'} dealer How the next clump is
+ *   chosen: at random from a crowd the player can see, which a new set of
+ *   every shape joins when those left are all one shape; from a shuffled
+ *   bag of every shape, refilled when empty; or any shape at any time.
+ * @property {number} rowsPerLevel
+ * @property {number} topLevel The level the speed stops rising at.
+ * @property {readonly number[]} rowScore Points for 1, 2, 3 and 4 rows at once,
+ *   before the level and the chain multiply them.
+ * @property {readonly number[]} rowStatic Static for 1, 2, 3 and 4 rows.
+ * @property {number} chainStatic Static for each wave of a chain after the
+ *   first.
+ * @property {number} shakeCost Static a shake takes, which is a full meter.
+ * @property {number} shakeRowScore Points for each row a shake clears.
+ * @property {number} dropScore Points for each row a clump is dropped.
+ */
+
+/**
+ * @typedef {object} Cell A fuzzball at rest on the board.
+ * @property {number} kind
+ */
+
+/**
+ * @typedef {object} Active The clump in play.
+ * @property {Shape} shape
+ * @property {number} turn Quarter turns clockwise, 0 to 3.
+ * @property {number} x The box's left column.
+ * @property {number} y The box's top row.
+ */
+
+/**
+ * @typedef {object} Placed A fuzzball with its place.
+ * @property {number} x
+ * @property {number} y
+ * @property {number} kind
+ */
+
+/**
+ * @typedef {object} Fall A group that fell together.
+ * @property {Placed[]} cells Where each fuzzball was before it fell.
+ * @property {number} by Rows fallen.
+ */
+
+/**
+ * @typedef {object} Round One round of rows clearing and what fell after.
+ * @property {number[]} rows The rows that cleared, top first.
+ * @property {Placed[]} cleared
+ * @property {Fall[]} falls
+ */
+
+/**
+ * @typedef {Round & { score: number, static: number }} Wave A round of
+ *   clearing, with what the game gave for it.
+ */
+
+/**
+ * @typedef {object} LockRecord What happened when a clump came to rest.
+ * @property {Placed[]} placed
+ * @property {number} dropped Rows it was dropped.
+ * @property {Wave[]} waves
+ * @property {number} levelBefore
+ * @property {number} levelAfter
+ * @property {boolean} over
+ */
+
+/**
+ * @typedef {object} ShakeRecord What a shake did.
+ * @property {Fall[]} falls Each fuzzball that tumbled, one to a fall.
+ * @property {number[]} rows
+ * @property {Placed[]} cleared
+ * @property {Fall[]} settle What fell once the rows had cleared.
+ * @property {number} score
+ * @property {number} holesBefore
+ */
+
+/**
+ * @typedef {object} Game A game under way.
+ * @property {Rules} rules
+ * @property {(Cell | null)[][]} grid Rows top to bottom, the sky first.
+ * @property {Active | null} active The clump in play. A game that is over
+ *   keeps one only where it had no room to rest.
+ * @property {Shape[]} queue The clump chosen to come in next, which no
+ *   player is shown.
+ * @property {Shape | null} pocket
+ * @property {boolean} pocketUsed Whether the pocket was used since the last
+ *   clump came to rest.
+ * @property {number} score
+ * @property {number} rows Rows cleared.
+ * @property {number} level
+ * @property {number} static
+ * @property {number} clumps Clumps that have come to rest.
+ * @property {number} shakes
+ * @property {number} holesShaken Holes that shakes have closed.
+ * @property {boolean} over
+ * @property {() => number} random
+ * @property {Shape[]} bag The shapes left to deal this round.
+ */
+
+/** @type {readonly Shape[]} */
+const SHAPES = [
+  {
+    id: "stick-3",
+    kind: 4,
+    box: 3,
+    cells: [
+      [0, 1],
+      [1, 1],
+      [2, 1],
+    ],
+  },
+  {
+    id: "stick-4",
+    kind: 4,
+    box: 4,
+    cells: [
+      [0, 1],
+      [1, 1],
+      [2, 1],
+      [3, 1],
+    ],
+  },
+  {
+    id: "elbow",
+    kind: 2,
+    box: 2,
+    cells: [
+      [0, 0],
+      [0, 1],
+      [1, 1],
+    ],
+  },
+  {
+    id: "square",
+    kind: 6,
+    box: 2,
+    cells: [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1],
+    ],
+  },
+  {
+    id: "tee",
+    kind: 3,
+    box: 3,
+    cells: [
+      [1, 0],
+      [0, 1],
+      [1, 1],
+      [2, 1],
+    ],
+  },
+  {
+    id: "hook-right",
+    kind: 5,
+    box: 3,
+    cells: [
+      [2, 0],
+      [0, 1],
+      [1, 1],
+      [2, 1],
+    ],
+  },
+  {
+    id: "hook-left",
+    kind: 5,
+    box: 3,
+    cells: [
+      [0, 0],
+      [0, 1],
+      [1, 1],
+      [2, 1],
+    ],
+  },
+  {
+    id: "zigzag-right",
+    kind: 1,
+    box: 3,
+    cells: [
+      [1, 0],
+      [2, 0],
+      [0, 1],
+      [1, 1],
+    ],
+  },
+  {
+    id: "zigzag-left",
+    kind: 1,
+    box: 3,
+    cells: [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [2, 1],
+    ],
+  },
+];
+
+/** @type {Rules} */
+const RULES = {
+  width: 8,
+  height: 14,
+  sky: 2,
+  gravity: "loose",
+  arrivals: [
+    ["stick-3", "elbow", "square", "stick-4", "tee"],
+    ["hook-right", "hook-left"],
+    ["zigzag-right", "zigzag-left"],
+  ],
+  dealer: "crowd",
+  rowsPerLevel: 10,
+  topLevel: 15,
+  rowScore: [100, 300, 600, 1000],
+  rowStatic: [1, 3, 5, 8],
+  chainStatic: 2,
+  shakeCost: 12,
+  shakeRowScore: 50,
+  dropScore: 1,
+};
+
+/**
+ * Returns a shape by its id.
+ *
+ * @param {string} id
+ * @returns {Shape}
+ */
+function shapeById(id) {
+  const shape = SHAPES.find((s) => s.id === id);
+  if (!shape) throw new Error(`No shape is called ${id}`);
+  return shape;
+}
+
+/**
+ * Returns a random number source that gives the same numbers for the same
+ * seed.
+ *
+ * @param {number} seed
+ * @returns {() => number}
+ */
+function seeded(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Returns where a clump's fuzzballs are in its box after some quarter turns.
+ *
+ * @param {Shape} shape
+ * @param {number} turn
+ * @returns {[number, number][]}
+ */
+function turned(shape, turn) {
+  /** @type {[number, number][]} */
+  let cells = shape.cells.map(([x, y]) => [x, y]);
+  for (let i = 0; i < ((turn % 4) + 4) % 4; i++) {
+    cells = cells.map(([x, y]) => [shape.box - 1 - y, x]);
+  }
+  return cells;
+}
+
+/**
+ * Returns the squares a clump covers on the board.
+ *
+ * @param {Active} active
+ * @returns {[number, number][]}
+ */
+function squares(active) {
+  return turned(active.shape, active.turn).map(([x, y]) => [
+    active.x + x,
+    active.y + y,
+  ]);
+}
+
+/**
+ * Returns the turns of a shape that look different from each other.
+ *
+ * @param {Shape} shape
+ * @returns {number[]}
+ */
+function distinctTurns(shape) {
+  /** @type {string[]} */
+  const seen = [];
+  /** @type {number[]} */
+  const turns = [];
+  for (let turn = 0; turn < 4; turn++) {
+    const cells = turned(shape, turn);
+    const left = Math.min(...cells.map((c) => c[0]));
+    const top = Math.min(...cells.map((c) => c[1]));
+    const key = cells
+      .map(([x, y]) => `${x - left},${y - top}`)
+      .sort()
+      .join(" ");
+    if (!seen.includes(key)) {
+      seen.push(key);
+      turns.push(turn);
+    }
+  }
+  return turns;
+}
+
+/**
+ * Returns the shapes dealt at a level.
+ *
+ * @param {Rules} rules
+ * @param {number} level
+ * @returns {Shape[]}
+ */
+function shapesAt(rules, level) {
+  return rules.arrivals
+    .slice(0, level)
+    .flat()
+    .map((id) => shapeById(id));
+}
+
+/**
+ * Starts a game.
+ *
+ * @param {Partial<Rules>} [changes] Rules that differ from {@link RULES}.
+ * @param {number} [seed]
+ * @returns {Game}
+ */
+function newGame(changes = {}, seed = 1) {
+  const rules = { ...RULES, ...changes };
+  /** @type {Game} */
+  const game = {
+    rules,
+    grid: Array.from({ length: rules.height + rules.sky }, () =>
+      Array.from({ length: rules.width }, () => null),
+    ),
+    active: null,
+    queue: [],
+    pocket: null,
+    pocketUsed: false,
+    score: 0,
+    rows: 0,
+    level: 1,
+    static: 0,
+    clumps: 0,
+    shakes: 0,
+    holesShaken: 0,
+    over: false,
+    random: seeded(seed),
+    bag: [],
+  };
+  game.queue.push(deal(game));
+  bringIn(game);
+  return game;
+}
+
+/**
+ * Takes the next shape from the dealer.
+ *
+ * @param {Game} game
+ * @returns {Shape}
+ */
+function deal(game) {
+  const shapes = shapesAt(game.rules, game.level);
+  if (game.rules.dealer === "random") {
+    return shapes[Math.floor(game.random() * shapes.length)];
+  }
+  if (game.rules.dealer === "crowd") {
+    // A crowd of one shape would tell the player which clump comes next.
+    const left = new Set([...game.queue, ...game.bag]);
+    if (left.size < 2) game.bag.push(...shapes);
+    const at = Math.floor(game.random() * game.bag.length);
+    return game.bag.splice(at, 1)[0];
+  }
+  if (game.bag.length === 0) {
+    game.bag = [...shapes];
+    for (let i = game.bag.length - 1; i > 0; i--) {
+      const j = Math.floor(game.random() * (i + 1));
+      [game.bag[i], game.bag[j]] = [game.bag[j], game.bag[i]];
+    }
+  }
+  return /** @type {Shape} */ (game.bag.pop());
+}
+
+/**
+ * Returns the clumps still to come this round, in the order the shapes are
+ * listed in and not the order they will come in.
+ *
+ * @param {Game} game
+ * @returns {Shape[]}
+ */
+function waiting(game) {
+  if (game.rules.dealer === "random") return [];
+  return [...game.queue, ...game.bag].sort(
+    (a, b) => SHAPES.indexOf(a) - SHAPES.indexOf(b),
+  );
+}
+
+/**
+ * Sets the level the rows cleared have reached, and has the shapes that
+ * arrive at it join the crowd.
+ *
+ * @param {Game} game
+ */
+function levelUp(game) {
+  const before = game.level;
+  game.level = levelFor(game.rules, game.rows);
+  if (game.rules.dealer !== "crowd") return;
+  for (const ids of game.rules.arrivals.slice(before, game.level)) {
+    game.bag.push(...ids.map((id) => shapeById(id)));
+  }
+}
+
+/**
+ * Returns where a shape comes in: centered, its lowest fuzzballs on the last
+ * row of the sky.
+ *
+ * @param {Rules} rules
+ * @param {Shape} shape
+ * @returns {Active}
+ */
+function entry(rules, shape) {
+  const cells = turned(shape, 0);
+  const left = Math.min(...cells.map((c) => c[0]));
+  const right = Math.max(...cells.map((c) => c[0]));
+  const bottom = Math.max(...cells.map((c) => c[1]));
+  const wide = right - left + 1;
+  return {
+    shape,
+    turn: 0,
+    x: Math.floor((rules.width - wide) / 2) - left,
+    y: rules.sky - 1 - bottom,
+  };
+}
+
+/**
+ * Brings the next clump in, and ends the game if it has no room.
+ *
+ * @param {Game} game
+ * @param {Shape} [shape] A shape to bring in instead of the queue's next.
+ */
+function bringIn(game, shape) {
+  const next = shape ?? /** @type {Shape} */ (game.queue.shift());
+  if (game.queue.length === 0) game.queue.push(deal(game));
+  const active = entry(game.rules, next);
+  if (!fits(game, active)) {
+    game.active = null;
+    game.over = true;
+    return;
+  }
+  game.active = active;
+}
+
+/**
+ * Returns whether a clump has room where it is.
+ *
+ * @param {Game} game
+ * @param {Active} active
+ * @returns {boolean}
+ */
+function fits(game, active) {
+  const rows = game.grid.length;
+  return squares(active).every(
+    ([x, y]) =>
+      x >= 0 &&
+      x < game.rules.width &&
+      y < rows &&
+      (y < 0 || game.grid[y][x] === null),
+  );
+}
+
+/**
+ * Moves the clump sideways if it has room, and returns whether it moved.
+ *
+ * @param {Game} game
+ * @param {number} dx
+ * @returns {boolean}
+ */
+function move(game, dx) {
+  if (!game.active) return false;
+  const moved = { ...game.active, x: game.active.x + dx };
+  if (!fits(game, moved)) return false;
+  game.active = moved;
+  return true;
+}
+
+/**
+ * Returns the nudges a turn tries, in order, as [dx, dy].
+ *
+ * A clump that has no room to turn where it is squeezes a square sideways,
+ * then up, and a stick may squeeze 2.
+ *
+ * @param {Shape} shape
+ * @returns {[number, number][]}
+ */
+function nudges(shape) {
+  /** @type {[number, number][]} */
+  const tries = [
+    [0, 0],
+    [-1, 0],
+    [1, 0],
+    [0, -1],
+    [-1, -1],
+    [1, -1],
+  ];
+  if (shape.box >= 3 && shape.cells.every((c) => c[1] === shape.cells[0][1])) {
+    tries.push([-2, 0], [2, 0], [0, -2]);
+  }
+  return tries;
+}
+
+/**
+ * Turns the clump a quarter if it has room, squeezing if it must, and returns
+ * the nudge it took or null.
+ *
+ * @param {Game} game
+ * @param {1 | -1} way 1 for clockwise.
+ * @returns {[number, number] | null}
+ */
+function turn(game, way) {
+  if (!game.active) return null;
+  const { active } = game;
+  for (const [dx, dy] of nudges(active.shape)) {
+    const turnedTo = {
+      ...active,
+      turn: (active.turn + way + 4) % 4,
+      x: active.x + dx,
+      y: active.y + dy,
+    };
+    if (fits(game, turnedTo)) {
+      game.active = turnedTo;
+      return [dx, dy];
+    }
+  }
+  return null;
+}
+
+/**
+ * Returns how many rows the clump can still fall.
+ *
+ * @param {Game} game
+ * @param {Active} [active]
+ * @returns {number}
+ */
+function fallRoom(game, active = game.active ?? undefined) {
+  if (!active) return 0;
+  let by = 0;
+  while (fits(game, { ...active, y: active.y + by + 1 })) by++;
+  return by;
+}
+
+/**
+ * Lets the clump fall 1 row, and returns whether it did.
+ *
+ * @param {Game} game
+ * @returns {boolean}
+ */
+function fall(game) {
+  if (!game.active) return false;
+  const fallen = { ...game.active, y: game.active.y + 1 };
+  if (!fits(game, fallen)) return false;
+  game.active = fallen;
+  return true;
+}
+
+/**
+ * Swaps the clump with the one in the pocket, or pockets it and brings the
+ * next in, and returns whether it did.
+ *
+ * The pocket can be used once for each clump that comes to rest.
+ *
+ * @param {Game} game
+ * @returns {boolean}
+ */
+function usePocket(game) {
+  if (!game.active || game.pocketUsed || game.over) return false;
+  const kept = game.pocket;
+  game.pocket = game.active.shape;
+  game.pocketUsed = true;
+  bringIn(game, kept ?? undefined);
+  return true;
+}
+
+/**
+ * Drops the clump as far as it goes and brings it to rest.
+ *
+ * @param {Game} game
+ * @returns {LockRecord | null}
+ */
+function drop(game) {
+  if (!game.active) return null;
+  const by = fallRoom(game);
+  game.active = { ...game.active, y: game.active.y + by };
+  return rest(game, by);
+}
+
+/**
+ * Brings the clump to rest where it is, clears what it filled and brings the
+ * next clump in.
+ *
+ * A clump that would rest reaching above the sky has no room: it stays in
+ * play where it is, and the game ends as it does when a clump has no room to
+ * come in.
+ *
+ * @param {Game} game
+ * @param {number} [dropped] Rows it was dropped, for points.
+ * @returns {LockRecord | null}
+ */
+function rest(game, dropped = 0) {
+  if (!game.active) return null;
+  const { active } = game;
+  const cells = squares(active);
+  if (cells.some(([, y]) => y < 0)) {
+    game.over = true;
+    return {
+      placed: [],
+      dropped,
+      waves: [],
+      levelBefore: game.level,
+      levelAfter: game.level,
+      over: true,
+    };
+  }
+  /** @type {Placed[]} */
+  const placed = [];
+  for (const [x, y] of cells) {
+    game.grid[y][x] = { kind: active.shape.kind };
+    placed.push({ x, y, kind: active.shape.kind });
+  }
+  game.active = null;
+  game.clumps++;
+  game.pocketUsed = false;
+  game.score += dropped * game.rules.dropScore;
+  const levelBefore = game.level;
+  const waves = settle(game);
+  levelUp(game);
+  bringIn(game);
+  return {
+    placed,
+    dropped,
+    waves,
+    levelBefore,
+    levelAfter: game.level,
+    over: game.over,
+  };
+}
+
+/**
+ * Returns the level a count of rows has reached.
+ *
+ * @param {Rules} rules
+ * @param {number} rows
+ * @returns {number}
+ */
+function levelFor(rules, rows) {
+  return 1 + Math.floor(rows / rules.rowsPerLevel);
+}
+
+/**
+ * Clears every full row of a grid, lets what is loose fall, and goes again
+ * until nothing is full.
+ *
+ * @param {(Cell | null)[][]} grid
+ * @param {'loose' | 'rows'} gravity
+ * @returns {Round[]}
+ */
+function clearFull(grid, gravity) {
+  /** @type {Round[]} */
+  const waves = [];
+  for (;;) {
+    const rows = fullRows(grid);
+    if (rows.length === 0) return waves;
+    /** @type {Placed[]} */
+    const cleared = [];
+    for (const y of rows) {
+      for (let x = 0; x < grid[y].length; x++) {
+        const cell = /** @type {Cell} */ (grid[y][x]);
+        cleared.push({ x, y, kind: cell.kind });
+        grid[y][x] = null;
+      }
+    }
+    const falls = gravity === "loose" ? looseFall(grid) : rowFall(grid, rows);
+    waves.push({ rows, cleared, falls });
+  }
+}
+
+/**
+ * Clears what a clump filled, and scores it.
+ *
+ * @param {Game} game
+ * @returns {Wave[]}
+ */
+function settle(game) {
+  return clearFull(game.grid, game.rules.gravity).map((wave, i) => {
+    const chain = i + 1;
+    const count = Math.min(wave.rows.length, 4);
+    const score = game.rules.rowScore[count - 1] * game.level * chain;
+    const gained =
+      game.rules.rowStatic[count - 1] +
+      (chain > 1 ? game.rules.chainStatic : 0);
+    game.score += score;
+    game.rows += wave.rows.length;
+    game.static = Math.min(game.rules.shakeCost, game.static + gained);
+    return { ...wave, score, static: gained };
+  });
+}
+
+/**
+ * Returns the rows with a fuzzball in every square, top first.
+ *
+ * @param {(Cell | null)[][]} grid
+ * @returns {number[]}
+ */
+function fullRows(grid) {
+  /** @type {number[]} */
+  const rows = [];
+  grid.forEach((row, y) => {
+    if (row.every((cell) => cell !== null)) rows.push(y);
+  });
+  return rows;
+}
+
+/**
+ * Moves every row above a cleared row down, as the oldest games of the kind
+ * do, and returns what fell.
+ *
+ * @param {(Cell | null)[][]} grid
+ * @param {number[]} rows The cleared rows, top first.
+ * @returns {Fall[]}
+ */
+function rowFall(grid, rows) {
+  /** @type {Fall[]} */
+  const falls = [];
+  const width = grid[0].length;
+  for (let y = grid.length - 1; y >= 0; y--) {
+    const by = rows.filter((r) => r > y).length;
+    if (by === 0 || rows.includes(y)) continue;
+    /** @type {Placed[]} */
+    const cells = [];
+    for (let x = 0; x < width; x++) {
+      const cell = grid[y][x];
+      if (cell) cells.push({ x, y, kind: cell.kind });
+    }
+    if (cells.length > 0) falls.push({ cells, by });
+  }
+  const kept = grid.filter((_, y) => !rows.includes(y));
+  for (let y = grid.length - 1; y >= 0; y--) {
+    const from = kept.length - (grid.length - y);
+    grid[y] =
+      from >= 0 ? kept[from] : Array.from({ length: width }, () => null);
+  }
+  return falls;
+}
+
+/**
+ * Returns the groups of fuzzballs that touch side to side or top to bottom.
+ *
+ * @param {(Cell | null)[][]} grid
+ * @returns {Placed[][]}
+ */
+function groups(grid) {
+  const height = grid.length;
+  const width = grid[0].length;
+  const seen = grid.map((row) => row.map(() => false));
+  /** @type {Placed[][]} */
+  const found = [];
+  for (let y = height - 1; y >= 0; y--) {
+    for (let x = 0; x < width; x++) {
+      if (!grid[y][x] || seen[y][x]) continue;
+      /** @type {Placed[]} */
+      const group = [];
+      const stack = [[x, y]];
+      seen[y][x] = true;
+      while (stack.length > 0) {
+        const [cx, cy] = /** @type {[number, number]} */ (stack.pop());
+        group.push({
+          x: cx,
+          y: cy,
+          kind: /** @type {Cell} */ (grid[cy][cx]).kind,
+        });
+        for (const [dx, dy] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ]) {
+          const nx = cx + dx;
+          const ny = cy + dy;
+          if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+          if (!grid[ny][nx] || seen[ny][nx]) continue;
+          seen[ny][nx] = true;
+          stack.push([nx, ny]);
+        }
+      }
+      found.push(group);
+    }
+  }
+  return found;
+}
+
+/**
+ * Lets every group that nothing holds up fall as one, until all are at rest,
+ * and returns what fell.
+ *
+ * Fuzzballs cling to the ones they touch, so a group keeps its shape as it
+ * falls.
+ *
+ * @param {(Cell | null)[][]} grid
+ * @returns {Fall[]}
+ */
+function looseFall(grid) {
+  const height = grid.length;
+  /** @type {Fall[]} */
+  const falls = [];
+  for (;;) {
+    let moved = false;
+    const found = groups(grid).sort(
+      (a, b) => Math.max(...b.map((c) => c.y)) - Math.max(...a.map((c) => c.y)),
+    );
+    for (const group of found) {
+      for (const c of group) grid[c.y][c.x] = null;
+      let by = 0;
+      while (
+        group.every(
+          (c) => c.y + by + 1 < height && grid[c.y + by + 1][c.x] === null,
+        )
+      ) {
+        by++;
+      }
+      for (const c of group) grid[c.y + by][c.x] = { kind: c.kind };
+      if (by > 0) {
+        falls.push({ cells: group, by });
+        moved = true;
+        break;
+      }
+    }
+    if (!moved) return falls;
+  }
+}
+
+/**
+ * Returns how many empty squares have a fuzzball somewhere above them.
+ *
+ * @param {(Cell | null)[][]} grid
+ * @returns {number}
+ */
+function holes(grid) {
+  let count = 0;
+  for (let x = 0; x < grid[0].length; x++) {
+    let roofed = false;
+    for (let y = 0; y < grid.length; y++) {
+      if (grid[y][x]) roofed = true;
+      else if (roofed) count++;
+    }
+  }
+  return count;
+}
+
+/**
+ * Returns each column's height: the rows from its highest fuzzball down to
+ * the floor, holes and all.
+ *
+ * @param {(Cell | null)[][]} grid
+ * @returns {number[]}
+ */
+function heights(grid) {
+  return grid[0].map((_, x) => {
+    const top = grid.findIndex((row) => row[x] !== null);
+    return top < 0 ? 0 : grid.length - top;
+  });
+}
+
+/**
+ * Returns whether the meter is full, so a shake can be used.
+ *
+ * @param {Game} game
+ * @returns {boolean}
+ */
+function canShake(game) {
+  return !game.over && game.static >= game.rules.shakeCost;
+}
+
+/**
+ * Shakes the board: every fuzzball lets go and tumbles straight down, and
+ * every row that fills clears.
+ *
+ * The clump in play stays where it is unless the settled pile now covers it,
+ * in which case it is lifted clear.
+ *
+ * @param {Game} game
+ * @returns {ShakeRecord | null}
+ */
+function shake(game) {
+  if (!canShake(game)) return null;
+  const { grid } = game;
+  const height = grid.length;
+  const holesBefore = holes(grid);
+  /** @type {Fall[]} */
+  const falls = [];
+  for (let x = 0; x < game.rules.width; x++) {
+    let floor = height - 1;
+    for (let y = height - 1; y >= 0; y--) {
+      const cell = grid[y][x];
+      if (!cell) continue;
+      if (floor !== y) {
+        falls.push({ cells: [{ x, y, kind: cell.kind }], by: floor - y });
+        grid[floor][x] = cell;
+        grid[y][x] = null;
+      }
+      floor--;
+    }
+  }
+  const rows = fullRows(grid);
+  /** @type {Placed[]} */
+  const cleared = [];
+  for (const y of rows) {
+    for (let x = 0; x < game.rules.width; x++) {
+      cleared.push({ x, y, kind: /** @type {Cell} */ (grid[y][x]).kind });
+      grid[y][x] = null;
+    }
+  }
+  const settleFalls = rows.length > 0 ? rowFall(grid, rows) : [];
+  const score = rows.length * game.rules.shakeRowScore * game.level;
+  game.score += score;
+  game.rows += rows.length;
+  levelUp(game);
+  game.static = 0;
+  game.shakes++;
+  game.holesShaken += holesBefore;
+  if (game.active) {
+    while (!fits(game, game.active)) {
+      game.active = { ...game.active, y: game.active.y - 1 };
+    }
+  }
+  return { falls, rows, cleared, settle: settleFalls, score, holesBefore };
+}
+
+/**
+ * Returns the milliseconds a clump takes to fall 1 row at a level.
+ *
+ * @param {Rules} rules
+ * @param {number} level
+ * @returns {number}
+ */
+function fallTime(rules, level) {
+  const step = Math.min(level, rules.topLevel) - 1;
+  return Math.round(1000 * Math.pow(0.84, step));
+}
+
+return { SHAPES, RULES, shapeById, seeded, turned, squares, distinctTurns, shapesAt, newGame, waiting, entry, fits, move, nudges, turn, fallRoom, fall, usePocket, drop, rest, levelFor, clearFull, fullRows, rowFall, groups, looseFall, holes, heights, canShake, shake, fallTime };
+})();
+__m["fuzz.mjs"] = (() => {
+/**
+ * Every shape in the design as path data, in two palettes.
+ *
+ * A picture is a list of strokes and fills in a square 1 unit a side with its
+ * middle at 0, 0. The sheets turn a list into SVG, and the playable page
+ * draws the same list on a canvas, so the two can't drift apart.
+ */
+
+/**
+ * @typedef {object} Op One fill or stroke.
+ * @property {string} d Path data.
+ * @property {string} [fill]
+ * @property {string} [stroke]
+ * @property {number} [width] The stroke's width.
+ * @property {number} [alpha]
+ * @property {number[]} [dash]
+ */
+
+/**
+ * @typedef {object} Palette
+ * @property {string} name
+ * @property {string} page
+ * @property {string} panel
+ * @property {string} board The board's own ground.
+ * @property {string} lane Every other column's ground.
+ * @property {string} aim The columns under the clump in play.
+ * @property {string} rim The board's edge.
+ * @property {string} ink Text.
+ * @property {string} faint Quiet text.
+ * @property {string} accent
+ * @property {string} warning
+ * @property {string} eye
+ * @property {string} glint
+ * @property {string} spark Static.
+ * @property {string} frizz A fuzzball with no color of its own.
+ * @property {readonly string[]} kinds The 6 kinds' colors, by kind less 1.
+ */
+
+/** @type {Palette} */
+const MIDNIGHT = {
+  name: "Midnight blue",
+  page: "#0d1b2b",
+  panel: "#172741",
+  board: "#101f35",
+  lane: "#13253f",
+  aim: "#1a3052",
+  rim: "#2b4470",
+  ink: "#eef3fa",
+  faint: "#8fa3c2",
+  accent: "#4cc4ff",
+  warning: "#ffb347",
+  eye: "#0c1420",
+  glint: "#ffffff",
+  spark: "#ffe066",
+  frizz: "#f4f7fb",
+  kinds: ["#4cc4ff", "#f4635e", "#f6af1c", "#43c774", "#a97bf1", "#ef6bb3"],
+};
+
+/** @type {Palette} */
+const FELT = {
+  name: "Classic felt",
+  page: "#f3f5f7",
+  panel: "#ffffff",
+  board: "#e9edf2",
+  lane: "#e1e6ed",
+  aim: "#d3dae5",
+  rim: "#b4bfce",
+  ink: "#17212f",
+  faint: "#5b6a80",
+  accent: "#1f6fd0",
+  warning: "#b85c00",
+  eye: "#0c1420",
+  glint: "#ffffff",
+  spark: "#d99a00",
+  frizz: "#39424f",
+  kinds: ["#246fd1", "#d5312d", "#c88a00", "#288040", "#8b55d2", "#cc3187"],
+};
+
+const PALETTES = [MIDNIGHT, FELT];
+
+/** The names the design gives the 6 kinds, by kind less 1. */
+const KIND_NAMES = [
+  "Blue, round",
+  "Red, spiky",
+  "Yellow, top-knot",
+  "Green, curly",
+  "Purple, fringed",
+  "Pink, two tufts",
+];
+
+/**
+ * @typedef {'rest' | 'blink' | 'wide' | 'happy' | 'worried' | 'asleep'} Mood
+ */
+
+/**
+ * @typedef {object} Pose How a fuzzball is drawn.
+ * @property {Mood} [mood]
+ * @property {[number, number]} [look] Where it looks, each from -1 to 1.
+ * @property {boolean} [onEnd] Fur on end, as when static runs through it.
+ * @property {boolean} [frizz] Drawn with no color of its own.
+ */
+
+/**
+ * Rounds a number for path data.
+ *
+ * @param {number} n
+ * @returns {string}
+ */
+function f(n) {
+  return String(Math.round(n * 1000) / 1000);
+}
+
+/**
+ * Returns a circle as path data.
+ *
+ * @param {number} cx
+ * @param {number} cy
+ * @param {number} r
+ * @returns {string}
+ */
+function circle(cx, cy, r) {
+  return `M${f(cx - r)} ${f(cy)}a${f(r)} ${f(r)} 0 1 0 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2 * r)} 0z`;
+}
+
+/**
+ * Returns an ellipse as path data.
+ *
+ * @param {number} cx
+ * @param {number} cy
+ * @param {number} rx
+ * @param {number} ry
+ * @returns {string}
+ */
+function ellipse(cx, cy, rx, ry) {
+  return `M${f(cx - rx)} ${f(cy)}a${f(rx)} ${f(ry)} 0 1 0 ${f(2 * rx)} 0a${f(rx)} ${f(ry)} 0 1 0 ${f(-2 * rx)} 0z`;
+}
+
+/**
+ * Returns a line as path data.
+ *
+ * @param {number} x1
+ * @param {number} y1
+ * @param {number} x2
+ * @param {number} y2
+ * @returns {string}
+ */
+function line(x1, y1, x2, y2) {
+  return `M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}`;
+}
+
+/**
+ * Returns a number between 0 and 1 that is always the same for the same two
+ * whole numbers, so the fur's unevenness never changes from one drawing to
+ * the next.
+ *
+ * @param {number} a
+ * @param {number} b
+ * @returns {number}
+ */
+function wobble(a, b) {
+  const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+/**
+ * Returns a ring of fur bumps round a body as one path.
+ *
+ * @param {number} kind
+ * @param {number} count
+ * @param {number} at How far from the middle the bumps sit.
+ * @param {number} size A bump's radius.
+ * @param {number} [from] The angle of the first, in turns.
+ * @param {number} [to] The angle of the last, in turns.
+ * @param {number} [cy]
+ * @returns {string}
+ */
+function bumps(kind, count, at, size, from = 0, to = 1, cy = 0) {
+  let d = "";
+  for (let i = 0; i < count; i++) {
+    const turn =
+      from + ((to - from) * i) / (to - from === 1 ? count : count - 1);
+    const a = turn * 2 * Math.PI;
+    const r = size * (0.86 + 0.28 * wobble(kind, i));
+    d += circle(at * Math.cos(a), cy + at * Math.sin(a), r);
+  }
+  return d;
+}
+
+/**
+ * Returns fur standing on end round a body, as strokes.
+ *
+ * @param {number} kind
+ * @param {number} count
+ * @param {number} from How far from the middle each hair starts.
+ * @param {number} to How far it reaches.
+ * @returns {string}
+ */
+function hairs(kind, count, from, to) {
+  let d = "";
+  for (let i = 0; i < count; i++) {
+    const a = ((i + 0.5 * wobble(kind, i + 40)) / count) * 2 * Math.PI;
+    const reach = to - 0.07 * wobble(kind, i + 80);
+    d += line(
+      from * Math.cos(a),
+      from * Math.sin(a),
+      reach * Math.cos(a),
+      reach * Math.sin(a),
+    );
+  }
+  return d;
+}
+
+/**
+ * Returns a star as path data.
+ *
+ * @param {number} points
+ * @param {number} outer
+ * @param {number} inner
+ * @param {number} kind
+ * @returns {string}
+ */
+function star(points, outer, inner, kind) {
+  let d = "";
+  for (let i = 0; i < points * 2; i++) {
+    const a = (i / (points * 2)) * 2 * Math.PI - Math.PI / 2;
+    const r =
+      i % 2 === 0 ? outer - 0.06 * wobble(kind, i) * ((i / 2) % 2) : inner;
+    d += `${i === 0 ? "M" : "L"}${f(r * Math.cos(a))} ${f(r * Math.sin(a))}`;
+  }
+  return `${d}z`;
+}
+
+/**
+ * Returns a fuzzball's body, without its face.
+ *
+ * Each kind has an outline of its own, so the kinds are told apart with no
+ * color at all.
+ *
+ * @param {number} kind 1 to 6.
+ * @param {string} color
+ * @param {boolean} [onEnd]
+ * @returns {Op[]}
+ */
+function body(kind, color, onEnd = false) {
+  /** @type {Op[]} */
+  const ops = [];
+  const fur = (/** @type {string} */ d, /** @type {number} */ width) =>
+    ops.push({ d, stroke: color, width });
+  if (onEnd) {
+    ops.push({ d: circle(0, 0, 0.3), fill: color });
+    fur(hairs(kind, 20, 0.24, 0.49), 0.05);
+  }
+  switch (kind) {
+    case 1:
+      if (!onEnd) {
+        ops.push({
+          d: circle(0, 0, 0.36) + bumps(1, 17, 0.37, 0.085),
+          fill: color,
+        });
+      }
+      break;
+    case 2:
+      if (onEnd) {
+        ops.push({ d: star(10, 0.5, 0.27, 2), fill: color });
+      } else {
+        ops.push({
+          d: star(10, 0.475, 0.3, 2),
+          fill: color,
+          stroke: color,
+          width: 0.035,
+        });
+      }
+      break;
+    case 3:
+      if (!onEnd) {
+        ops.push({
+          d: circle(0, 0.02, 0.35) + bumps(3, 15, 0.36, 0.08, 0, 1, 0.02),
+          fill: color,
+        });
+      }
+      fur(
+        "M0.04 -0.3Q0.1 -0.46 0.25 -0.49M0.08 -0.3Q0.2 -0.4 0.36 -0.4M0 -0.3Q0 -0.44 0.1 -0.51",
+        0.075,
+      );
+      break;
+    case 4:
+      if (!onEnd) {
+        ops.push({
+          d: circle(0, 0, 0.3) + bumps(4, 7, 0.27, 0.17, 0.02, 1.02),
+          fill: color,
+        });
+      } else {
+        ops.push({ d: bumps(4, 7, 0.2, 0.13, 0.02, 1.02), fill: color });
+      }
+      break;
+    case 5:
+      if (!onEnd) {
+        ops.push({
+          d: circle(0, -0.05, 0.35) + bumps(5, 9, 0.36, 0.08, 0.5, 1, -0.05),
+          fill: color,
+        });
+      }
+      fur(
+        "M-0.27 0.1L-0.29 0.4M-0.14 0.2L-0.15 0.47M0 0.22L0 0.42M0.14 0.2L0.15 0.48M0.27 0.1L0.29 0.39",
+        0.11,
+      );
+      break;
+    default:
+      if (!onEnd) {
+        ops.push({
+          d: circle(0, 0.03, 0.35) + bumps(6, 15, 0.36, 0.08, 0, 1, 0.03),
+          fill: color,
+        });
+      }
+      fur(
+        "M-0.22 -0.24L-0.43 -0.36M-0.2 -0.27L-0.36 -0.47M-0.16 -0.29L-0.25 -0.5" +
+          "M0.22 -0.24L0.43 -0.36M0.2 -0.27L0.36 -0.47M0.16 -0.29L0.25 -0.5",
+        0.075,
+      );
+  }
+  return ops;
+}
+
+/**
+ * Returns a fuzzball's face.
+ *
+ * @param {Palette} palette
+ * @param {Mood} mood
+ * @param {[number, number]} [look]
+ * @param {number} [cy] How far down the body the face sits.
+ * @returns {Op[]}
+ */
+function face(palette, mood, look = [0, 0], cy = 0) {
+  /** @type {Op[]} */
+  const ops = [];
+  const apart = 0.115;
+  const y = cy - 0.015;
+  const ink = palette.eye;
+  if (mood === "blink") {
+    ops.push({
+      d:
+        line(-apart - 0.05, y, -apart + 0.05, y) +
+        line(apart - 0.05, y, apart + 0.05, y),
+      stroke: ink,
+      width: 0.035,
+    });
+    return ops;
+  }
+  if (mood === "happy" || mood === "asleep") {
+    const up = mood === "happy" ? -1 : 1;
+    const arc = (/** @type {number} */ x) =>
+      `M${f(x - 0.055)} ${f(y + 0.02 * up * -1)}Q${f(x)} ${f(y + 0.075 * up)} ${f(x + 0.055)} ${f(y + 0.02 * up * -1)}`;
+    ops.push({ d: arc(-apart) + arc(apart), stroke: ink, width: 0.036 });
+    return ops;
+  }
+  const wide = mood === "wide" || mood === "worried";
+  const rx = wide ? 0.068 : 0.058;
+  const ry = wide ? 0.094 : 0.08;
+  const dx = look[0] * 0.035;
+  const dy = look[1] * 0.035;
+  ops.push({
+    d:
+      ellipse(-apart + dx, y + dy, rx, ry) +
+      ellipse(apart + dx, y + dy, rx, ry),
+    fill: ink,
+  });
+  const gx = -0.018 + look[0] * 0.012;
+  const gy = -0.032 + look[1] * 0.012;
+  ops.push({
+    d:
+      circle(-apart + dx + gx, y + dy + gy, wide ? 0.024 : 0.02) +
+      circle(apart + dx + gx, y + dy + gy, wide ? 0.024 : 0.02),
+    fill: palette.glint,
+  });
+  if (mood === "worried") {
+    ops.push({
+      d:
+        line(-apart - 0.06, y - 0.125, -apart + 0.04, y - 0.155) +
+        line(apart + 0.06, y - 0.125, apart - 0.04, y - 0.155),
+      stroke: ink,
+      width: 0.03,
+    });
+  }
+  return ops;
+}
+
+/**
+ * Returns a whole fuzzball.
+ *
+ * @param {Palette} palette
+ * @param {number} kind 1 to 6.
+ * @param {Pose} [pose]
+ * @returns {Op[]}
+ */
+function fuzzball(palette, kind, pose = {}) {
+  const color = pose.frizz ? palette.frizz : palette.kinds[kind - 1];
+  const cy = kind === 5 ? -0.05 : kind === 3 ? 0.02 : kind === 6 ? 0.03 : 0;
+  return [
+    ...body(kind, color, pose.onEnd ?? false),
+    ...face(palette, pose.mood ?? "rest", pose.look, pose.onEnd ? 0 : cy),
+  ];
+}
+
+/**
+ * Returns a fuzzball as a flat shape with no face, to show that its outline
+ * alone tells its kind.
+ *
+ * @param {number} kind
+ * @param {string} color
+ * @returns {Op[]}
+ */
+function silhouette(kind, color) {
+  return body(kind, color);
+}
+
+/**
+ * Returns a bolt of static from one point to another, as a jagged line.
+ *
+ * @param {number} x1
+ * @param {number} y1
+ * @param {number} x2
+ * @param {number} y2
+ * @param {number} seed Which of its shapes to draw.
+ * @param {number} [jag] How far a kink strays, as a share of its length.
+ * @returns {string}
+ */
+function bolt(x1, y1, x2, y2, seed, jag = 0.16) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const length = Math.hypot(dx, dy) || 1;
+  const kinks = Math.max(2, Math.round(length / 0.28));
+  let d = `M${f(x1)} ${f(y1)}`;
+  for (let i = 1; i < kinks; i++) {
+    const t = i / kinks;
+    const off = (wobble(seed, i) - 0.5) * 2 * jag * Math.min(length, 1);
+    d += `L${f(x1 + dx * t + (-dy / length) * off)} ${f(y1 + dy * t + (dx / length) * off)}`;
+  }
+  return `${d}L${f(x2)} ${f(y2)}`;
+}
+
+/**
+ * Returns a small spark, the sign of static, with its middle at 0, 0.
+ *
+ * @param {Palette} palette
+ * @param {number} [size]
+ * @returns {Op[]}
+ */
+function spark(palette, size = 0.2) {
+  const s = size;
+  return [
+    {
+      d: `M${f(0.1 * s)} ${f(-s)}L${f(-0.5 * s)} ${f(0.1 * s)}L${f(0)} ${f(0.1 * s)}L${f(-0.2 * s)} ${f(s)}L${f(0.5 * s)} ${f(-0.2 * s)}L${f(0)} ${f(-0.2 * s)}z`,
+      fill: palette.spark,
+    },
+  ];
+}
+
+/**
+ * Returns a tuft of fluff, with its middle at 0, 0.
+ *
+ * @param {string} color
+ * @param {number} seed
+ * @returns {Op[]}
+ */
+function tuft(color, seed) {
+  const a = wobble(seed, 1) * Math.PI;
+  const c = 0.07 * Math.cos(a);
+  const s = 0.07 * Math.sin(a);
+  return [
+    {
+      d: line(-c, -s, c, s) + line(-s * 0.7, c * 0.7, s * 0.7, -c * 0.7),
+      stroke: color,
+      width: 0.05,
+    },
+  ];
+}
+
+/**
+ * Returns a picture as SVG elements, placed and sized.
+ *
+ * @param {Op[]} ops
+ * @param {number} x The middle.
+ * @param {number} y
+ * @param {number} size A unit's length in the drawing.
+ * @param {number} [turn] Degrees clockwise.
+ * @returns {string}
+ */
+function toSvg(ops, x, y, size, turn = 0) {
+  const parts = ops.map((op) => {
+    const attrs = [
+      `d="${op.d}"`,
+      `fill="${op.fill ?? "none"}"`,
+      op.stroke
+        ? `stroke="${op.stroke}" stroke-width="${f(op.width ?? 0.04)}" stroke-linecap="round" stroke-linejoin="round"`
+        : "",
+      op.alpha === undefined ? "" : `opacity="${op.alpha}"`,
+      op.dash ? `stroke-dasharray="${op.dash.map(f).join(" ")}"` : "",
+    ];
+    return `<path ${attrs.filter(Boolean).join(" ")}/>`;
+  });
+  const spin = turn ? ` rotate(${f(turn)})` : "";
+  return `<g transform="translate(${f(x)} ${f(y)}) scale(${f(size)})${spin}">${parts.join("")}</g>`;
+}
+
+/**
+ * Draws a picture on a canvas, placed and sized.
+ *
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {Op[]} ops
+ * @param {number} x The middle.
+ * @param {number} y
+ * @param {number} sx A unit's width in the drawing.
+ * @param {number} [sy] A unit's height, where the picture is squashed.
+ * @param {number} [alpha]
+ */
+function paint(ctx, ops, x, y, sx, sy = sx, alpha = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(sx, sy);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  for (const op of ops) {
+    const path = pathOf(op.d);
+    ctx.globalAlpha = alpha * (op.alpha ?? 1);
+    if (op.fill) {
+      ctx.fillStyle = op.fill;
+      ctx.fill(path);
+    }
+    if (op.stroke) {
+      ctx.strokeStyle = op.stroke;
+      ctx.lineWidth = op.width ?? 0.04;
+      ctx.setLineDash(op.dash ?? []);
+      ctx.stroke(path);
+    }
+  }
+  ctx.restore();
+}
+
+/** @type {Map<string, Path2D>} */
+const paths = new Map();
+
+/**
+ * Returns path data as a path a canvas can draw, made once.
+ *
+ * @param {string} d
+ * @returns {Path2D}
+ */
+function pathOf(d) {
+  let path = paths.get(d);
+  if (!path) {
+    path = new Path2D(d);
+    paths.set(d, path);
+  }
+  return path;
+}
+
+return { MIDNIGHT, FELT, PALETTES, KIND_NAMES, circle, body, face, fuzzball, silhouette, bolt, spark, tuft, toSvg, paint };
+})();
+__m["synth.mjs"] = (() => {
+/**
+ * The instrument the game's sounds are made on: oscillators, noise,
+ * envelopes, filters, a mixer, a limiter and a small room, all filling
+ * mono `Float32Array`s at {@link RATE}. It uses nothing but the language, so
+ * it runs the same in Node and in a browser page.
+ */
+
+/** Samples per second of every buffer made here. */
+const RATE = 44100;
+
+const TAU = 2 * Math.PI;
+
+/**
+ * @typedef {object} Layer one signal placed in a mix
+ * @property {Float32Array} signal
+ * @property {number} [at] the start, in seconds
+ * @property {number} [gain]
+ */
+
+/**
+ * @typedef {object} Shape the times of an envelope, in seconds
+ * @property {number} [attack] the smooth rise from silence
+ * @property {number} [hold] the time held at full level
+ * @property {number} [decay] the time to fall by 60 dB after the hold
+ * @property {number} [release] the fade to silence at the very end
+ */
+
+/**
+ * Returns the number of samples in a span of time, at least one.
+ *
+ * @param {number} seconds
+ * @returns {number}
+ */
+function samples(seconds) {
+  return Math.max(1, Math.round(seconds * RATE));
+}
+
+/**
+ * Returns a silent buffer a span of time long.
+ *
+ * @param {number} seconds
+ * @returns {Float32Array}
+ */
+function silence(seconds) {
+  return new Float32Array(samples(seconds));
+}
+
+/**
+ * Returns the linear gain of a level in decibels.
+ *
+ * @param {number} db
+ * @returns {number}
+ */
+function fromDb(db) {
+  return 10 ** (db / 20);
+}
+
+/**
+ * Returns the level in decibels of a linear gain.
+ *
+ * @param {number} gain
+ * @returns {number}
+ */
+function toDb(gain) {
+  return 20 * Math.log10(Math.max(gain, 1e-12));
+}
+
+/**
+ * Returns the value a number-or-signal parameter has at one sample.
+ *
+ * @param {number | Float32Array} value
+ * @param {number} i
+ * @returns {number}
+ */
+function at(value, i) {
+  if (typeof value === "number") {
+    return value;
+  }
+  return value[Math.min(i, value.length - 1)];
+}
+
+/**
+ * Returns a seeded generator of numbers in [0, 1), so a seed always gives
+ * the same sequence.
+ *
+ * @param {number} seed
+ * @returns {() => number}
+ */
+function rng(seed) {
+  let state = seed >>> 0 || 1;
+  /**
+   * Returns the next number in the sequence.
+   *
+   * @returns {number}
+   */
+  return function next() {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Returns a control signal that falls (or rises) exponentially from one
+ * value toward another.
+ *
+ * @param {number} seconds
+ * @param {number} from
+ * @param {number} to
+ * @param {number} tau time in seconds to cover about 63% of the way
+ * @returns {Float32Array}
+ */
+function ramp(seconds, from, to, tau) {
+  const out = new Float32Array(samples(seconds));
+  for (let i = 0; i < out.length; i++) {
+    out[i] = to + (from - to) * Math.exp(-i / RATE / tau);
+  }
+  return out;
+}
+
+/**
+ * Returns the eased progress through one segment of a path.
+ *
+ * @param {number} u progress from 0 to 1
+ * @param {"linear" | "smooth" | "in" | "out"} ease
+ * @returns {number}
+ */
+function eased(u, ease) {
+  switch (ease) {
+    case "smooth":
+      return u * u * (3 - 2 * u);
+    case "in":
+      return u * u;
+    case "out":
+      return 1 - (1 - u) * (1 - u);
+    default:
+      return u;
+  }
+}
+
+/**
+ * Returns a frequency for every sample that glides through points, moving
+ * evenly in pitch (not in hertz) between them.
+ *
+ * @param {number} seconds
+ * @param {Array<[number, number]>} points pairs of time in seconds and
+ *   frequency in hertz, in time order
+ * @param {"linear" | "smooth" | "in" | "out"} [ease]
+ * @returns {Float32Array}
+ */
+function glide(seconds, points, ease = "smooth") {
+  const out = new Float32Array(samples(seconds));
+  let segment = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / RATE;
+    while (segment < points.length - 2 && t > points[segment + 1][0]) {
+      segment++;
+    }
+    const [t0, f0] = points[segment];
+    const [t1, f1] = points[Math.min(segment + 1, points.length - 1)];
+    const u = t1 > t0 ? Math.min(1, Math.max(0, (t - t0) / (t1 - t0))) : 1;
+    out[i] = f0 * (f1 / f0) ** eased(u, ease);
+  }
+  return out;
+}
+
+/**
+ * Returns a sine wave whose frequency may change from sample to sample.
+ *
+ * @param {number} seconds
+ * @param {number | Float32Array} freq in hertz
+ * @param {number} [phase] starting phase in turns
+ * @returns {Float32Array}
+ */
+function sine(seconds, freq, phase = 0) {
+  const out = new Float32Array(samples(seconds));
+  let turns = phase;
+  for (let i = 0; i < out.length; i++) {
+    out[i] = Math.sin(TAU * turns);
+    turns += at(freq, i) / RATE;
+    turns -= Math.floor(turns);
+  }
+  return out;
+}
+
+/**
+ * Returns a two-operator FM tone, a sine carrier whose phase a sine
+ * modulator bends, which with a whole-number ratio gives only harmonics.
+ *
+ * @param {number} seconds
+ * @param {number | Float32Array} freq carrier frequency in hertz
+ * @param {number} ratio modulator frequency over carrier frequency
+ * @param {number | Float32Array} index peak phase bend in radians
+ * @returns {Float32Array}
+ */
+function fm(seconds, freq, ratio, index) {
+  const out = new Float32Array(samples(seconds));
+  let carrier = 0;
+  let modulator = 0;
+  for (let i = 0; i < out.length; i++) {
+    out[i] = Math.sin(TAU * carrier + at(index, i) * Math.sin(TAU * modulator));
+    const f = at(freq, i);
+    carrier += f / RATE;
+    modulator += (f * ratio) / RATE;
+    carrier -= Math.floor(carrier);
+    modulator -= Math.floor(modulator);
+  }
+  return out;
+}
+
+/**
+ * Returns white noise in [-1, 1) from a seeded generator.
+ *
+ * @param {number} seconds
+ * @param {number} seed
+ * @returns {Float32Array}
+ */
+function noise(seconds, seed) {
+  const random = rng(seed);
+  const out = new Float32Array(samples(seconds));
+  for (let i = 0; i < out.length; i++) {
+    out[i] = 2 * random() - 1;
+  }
+  return out;
+}
+
+/**
+ * Returns an amplitude envelope that rises on a smooth curve, holds, decays
+ * exponentially and fades to exactly zero at its end.
+ *
+ * The rise is a quarter sine squared, so it starts with zero slope: an
+ * attack never clicks, however short.
+ *
+ * @param {number} seconds
+ * @param {Shape} [shape]
+ * @returns {Float32Array}
+ */
+function envelope(
+  seconds,
+  { attack = 0.005, hold = 0, decay = Infinity, release = 0.01 } = {},
+) {
+  const out = new Float32Array(samples(seconds));
+  const n = out.length;
+  const rate = Math.log(1000) / decay;
+  const fadeFrom = n - 1 - release * RATE;
+  for (let i = 0; i < n; i++) {
+    const t = i / RATE;
+    let value = 1;
+    if (t < attack) {
+      value = Math.sin((Math.PI / 2) * (t / attack)) ** 2;
+    } else if (t > attack + hold) {
+      value = Math.exp(-(t - attack - hold) * rate);
+    }
+    if (i > fadeFrom) {
+      value *=
+        Math.cos((Math.PI / 2) * ((i - fadeFrom) / (n - 1 - fadeFrom))) ** 2;
+    }
+    out[i] = value;
+  }
+  out[0] = 0;
+  out[n - 1] = 0;
+  return out;
+}
+
+/**
+ * Wobbles a signal's loudness in place at a rate, dipping by a depth from 0
+ * to 1, and returns it.
+ *
+ * @param {Float32Array} x
+ * @param {number} rate in hertz
+ * @param {number} depth
+ * @param {number} [phase] in turns
+ * @returns {Float32Array}
+ */
+function tremolo(x, rate, depth, phase = 0) {
+  for (let i = 0; i < x.length; i++) {
+    const wave = 0.5 + 0.5 * Math.cos(TAU * ((rate * i) / RATE + phase));
+    x[i] *= 1 - depth * (1 - wave);
+  }
+  return x;
+}
+
+/**
+ * Returns a Hann window, a smooth hump from zero to one and back.
+ *
+ * @param {number} seconds
+ * @returns {Float32Array}
+ */
+function hann(seconds) {
+  const out = new Float32Array(samples(seconds));
+  for (let i = 0; i < out.length; i++) {
+    out[i] = Math.sin((Math.PI * i) / Math.max(1, out.length - 1)) ** 2;
+  }
+  return out;
+}
+
+/**
+ * Multiplies a signal in place by a constant or by another signal, sample
+ * by sample, and returns it.
+ *
+ * @param {Float32Array} x
+ * @param {number | Float32Array} by
+ * @returns {Float32Array}
+ */
+function times(x, by) {
+  for (let i = 0; i < x.length; i++) {
+    x[i] *= typeof by === "number" ? by : (by[i] ?? 0);
+  }
+  return x;
+}
+
+/**
+ * Filters a signal in place with a one-pole low-pass, a gentle 6 dB per
+ * octave slope, and returns it.
+ *
+ * @param {Float32Array} x
+ * @param {number} cutoff in hertz
+ * @returns {Float32Array}
+ */
+function lowpass(x, cutoff) {
+  const a = Math.exp((-TAU * cutoff) / RATE);
+  let y = 0;
+  for (let i = 0; i < x.length; i++) {
+    y = (1 - a) * x[i] + a * y;
+    x[i] = y;
+  }
+  return x;
+}
+
+/**
+ * Filters a signal in place with a one-pole high-pass and returns it.
+ *
+ * @param {Float32Array} x
+ * @param {number} cutoff in hertz
+ * @returns {Float32Array}
+ */
+function highpass(x, cutoff) {
+  const a = Math.exp((-TAU * cutoff) / RATE);
+  let low = 0;
+  for (let i = 0; i < x.length; i++) {
+    low = (1 - a) * x[i] + a * low;
+    x[i] -= low;
+  }
+  return x;
+}
+
+/**
+ * Writes the normalized coefficients of a biquad into an array, after the
+ * Audio EQ Cookbook.
+ *
+ * @param {Float64Array} c receives b0, b1, b2, a1, a2
+ * @param {"lowpass" | "highpass" | "bandpass"} type
+ * @param {number} freq
+ * @param {number} q
+ * @returns {void}
+ */
+function coefficients(c, type, freq, q) {
+  const w = (TAU * Math.min(Math.max(freq, 10), RATE * 0.45)) / RATE;
+  const cos = Math.cos(w);
+  const alpha = Math.sin(w) / (2 * q);
+  const a0 = 1 + alpha;
+  if (type === "lowpass") {
+    c[0] = (1 - cos) / 2;
+    c[1] = 1 - cos;
+    c[2] = (1 - cos) / 2;
+  } else if (type === "highpass") {
+    c[0] = (1 + cos) / 2;
+    c[1] = -(1 + cos);
+    c[2] = (1 + cos) / 2;
+  } else {
+    c[0] = alpha;
+    c[1] = 0;
+    c[2] = -alpha;
+  }
+  c[3] = -2 * cos;
+  c[4] = 1 - alpha;
+  for (let k = 0; k < 5; k++) {
+    c[k] /= a0;
+  }
+}
+
+/**
+ * Filters a signal in place with a biquad, a 12 dB per octave low-pass or
+ * high-pass or a band-pass with 0 dB at its center, whose frequency may
+ * change from sample to sample, and returns it.
+ *
+ * @param {Float32Array} x
+ * @param {"lowpass" | "highpass" | "bandpass"} type
+ * @param {number | Float32Array} freq in hertz
+ * @param {number} [q]
+ * @returns {Float32Array}
+ */
+function biquad(x, type, freq, q = Math.SQRT1_2) {
+  const c = new Float64Array(5);
+  coefficients(c, type, at(freq, 0), q);
+  let x1 = 0;
+  let x2 = 0;
+  let y1 = 0;
+  let y2 = 0;
+  for (let i = 0; i < x.length; i++) {
+    if (typeof freq !== "number") {
+      coefficients(c, type, at(freq, i), q);
+    }
+    const y = c[0] * x[i] + c[1] * x1 + c[2] * x2 - c[3] * y1 - c[4] * y2;
+    x2 = x1;
+    x1 = x[i];
+    y2 = y1;
+    y1 = y;
+    x[i] = y;
+  }
+  return x;
+}
+
+/**
+ * Returns the sum of layers, each placed at a time and scaled by a gain,
+ * in a buffer long enough for all of them.
+ *
+ * @param {Layer[]} layers
+ * @param {number} [seconds] the shortest the result may be
+ * @returns {Float32Array}
+ */
+function mix(layers, seconds = 0) {
+  let n = samples(seconds);
+  for (const layer of layers) {
+    n = Math.max(n, Math.round((layer.at ?? 0) * RATE) + layer.signal.length);
+  }
+  const out = new Float32Array(n);
+  for (const { signal, at: start = 0, gain = 1 } of layers) {
+    const offset = Math.round(start * RATE);
+    for (let i = 0; i < signal.length; i++) {
+      out[offset + i] += gain * signal[i];
+    }
+  }
+  return out;
+}
+
+/**
+ * Returns the largest absolute sample of a signal.
+ *
+ * @param {Float32Array} x
+ * @returns {number}
+ */
+function peak(x) {
+  let top = 0;
+  for (let i = 0; i < x.length; i++) {
+    top = Math.max(top, Math.abs(x[i]));
+  }
+  return top;
+}
+
+/**
+ * Scales a signal in place so its peak sits at a level in dBFS, and returns
+ * it.
+ *
+ * @param {Float32Array} x
+ * @param {number} db
+ * @returns {Float32Array}
+ */
+function normalize(x, db) {
+  const top = peak(x);
+  return top > 0 ? times(x, fromDb(db) / top) : x;
+}
+
+/**
+ * Holds a signal's peaks in place under a ceiling with a gentle look-ahead
+ * limiter, which turns loud moments down smoothly instead of clipping them,
+ * and returns it.
+ *
+ * @param {Float32Array} x
+ * @param {number} [ceilingDb]
+ * @param {number} [lookahead] in seconds
+ * @param {number} [release] in seconds
+ * @returns {Float32Array}
+ */
+function limit(x, ceilingDb = -1, lookahead = 0.004, release = 0.12) {
+  const ceiling = fromDb(ceilingDb);
+  const need = new Float32Array(x.length);
+  for (let i = 0; i < x.length; i++) {
+    need[i] = Math.min(1, ceiling / Math.max(Math.abs(x[i]), 1e-12));
+  }
+  const down = 1 / samples(lookahead);
+  for (let i = x.length - 2; i >= 0; i--) {
+    need[i] = Math.min(need[i], need[i + 1] + down);
+  }
+  const up = 1 / samples(release);
+  let gain = 1;
+  for (let i = 0; i < x.length; i++) {
+    gain = Math.min(need[i], gain + up);
+    x[i] *= gain;
+  }
+  return x;
+}
+
+/**
+ * Fades a signal's ends in place on short smooth curves, so it starts and
+ * ends at exactly zero, and returns it.
+ *
+ * @param {Float32Array} x
+ * @param {number} [fadeIn] in seconds
+ * @param {number} [fadeOut] in seconds
+ * @returns {Float32Array}
+ */
+function fade(x, fadeIn = 0.001, fadeOut = 0.003) {
+  const n = x.length;
+  const lead = Math.min(n, samples(fadeIn));
+  const tail = Math.min(n, samples(fadeOut));
+  for (let i = 0; i < lead; i++) {
+    x[i] *= Math.sin((Math.PI / 2) * (i / lead)) ** 2;
+  }
+  for (let i = 0; i < tail; i++) {
+    x[n - 1 - i] *= Math.sin((Math.PI / 2) * (i / tail)) ** 2;
+  }
+  return x;
+}
+
+/**
+ * Runs a signal in place through a Schroeder all-pass, which smears it in
+ * time without coloring it, and returns it.
+ *
+ * @param {Float32Array} x
+ * @param {number} delay in seconds
+ * @param {number} g
+ * @returns {Float32Array}
+ */
+function allpass(x, delay, g) {
+  const line = new Float32Array(samples(delay));
+  let pos = 0;
+  for (let i = 0; i < x.length; i++) {
+    const delayed = line[pos];
+    const input = x[i] + g * delayed;
+    x[i] = delayed - g * input;
+    line[pos] = input;
+    pos = (pos + 1) % line.length;
+  }
+  return x;
+}
+
+/**
+ * Returns a signal with a small room's reflections added, lengthened by a
+ * tail for them to die away in.
+ *
+ * @param {Float32Array} x
+ * @param {{ mix?: number, decay?: number, tail?: number, damp?: number }} [space]
+ *   `decay` is the time in seconds for the reflections to fall by 60 dB,
+ *   and `damp` the cutoff in hertz of the brightness lost on each pass
+ * @returns {Float32Array}
+ */
+function room(
+  x,
+  { mix: wetGain = 0.2, decay = 0.4, tail = decay, damp = 3000 } = {},
+) {
+  const n = x.length + samples(tail);
+  const wet = new Float32Array(n);
+  const delays = [0.0197, 0.0233, 0.0271, 0.0311];
+  const a = Math.exp((-TAU * damp) / RATE);
+  for (const delay of delays) {
+    const line = new Float32Array(samples(delay));
+    const g = 10 ** ((-3 * delay) / decay);
+    let pos = 0;
+    let state = 0;
+    for (let i = 0; i < n; i++) {
+      const delayed = line[pos];
+      state = (1 - a) * delayed + a * state;
+      line[pos] = (i < x.length ? x[i] : 0) + g * state;
+      wet[i] += delayed / delays.length;
+      pos = (pos + 1) % line.length;
+    }
+  }
+  allpass(wet, 0.0051, 0.5);
+  allpass(wet, 0.0017, 0.5);
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    out[i] = (i < x.length ? x[i] : 0) + wetGain * wet[i];
+  }
+  return out;
+}
+
+/**
+ * Returns a signal played back at a rate, which raises its pitch and
+ * shortens it by the same factor, read between samples on a cubic curve.
+ *
+ * @param {Float32Array} x
+ * @param {number} rate 1 for unchanged, 2 for an octave up
+ * @returns {Float32Array}
+ */
+function resample(x, rate) {
+  const n = Math.max(1, Math.floor((x.length - 1) / rate) + 1);
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const pos = i * rate;
+    const k = Math.floor(pos);
+    const f = pos - k;
+    const xm1 = x[k - 1] ?? 0;
+    const x0 = x[k] ?? 0;
+    const x1 = x[k + 1] ?? 0;
+    const x2 = x[k + 2] ?? 0;
+    const c1 = 0.5 * (x1 - xm1);
+    const c2 = xm1 - 2.5 * x0 + 2 * x1 - 0.5 * x2;
+    const c3 = 0.5 * (x2 - xm1) + 1.5 * (x0 - x1);
+    out[i] = ((c3 * f + c2) * f + c1) * f + x0;
+  }
+  return out;
+}
+
+return { RATE, samples, silence, fromDb, toDb, rng, ramp, glide, sine, fm, noise, envelope, tremolo, hann, times, lowpass, highpass, biquad, mix, peak, normalize, limit, fade, room, resample };
+})();
+__m["sounds.mjs"] = (() => {
+/**
+ * The recipes for every sound the game plays, made on the instrument in
+ * `synth.mjs`. Each recipe is deterministic and returns mono samples at
+ * `RATE` that start and end at silence.
+ */
+
+const {
+  RATE,
+  biquad,
+  envelope,
+  fade,
+  fm,
+  glide,
+  hann,
+  lowpass,
+  mix,
+  noise,
+  normalize,
+  ramp,
+  rng,
+  room,
+  sine,
+  times,
+  tremolo,
+} = __m["synth.mjs"];
+
+/** @import { Layer, Shape } from "./synth.mjs" */
+
+/**
+ * Playback rates for chain steps 1 to 8, climbing C major pentatonic from
+ * the root; equal-tempered, so a raised bell agrees with the notes the
+ * other sounds play.
+ *
+ * @type {readonly number[]}
+ */
+const LADDER = [0, 2, 4, 7, 9, 12, 14, 16].map(
+  (semitones) => 2 ** (semitones / 12),
+);
+
+/** @type {Readonly<Record<string, number>>} */
+const PENTATONIC = { C: 0, D: 2, E: 4, G: 7, A: 9 };
+
+/**
+ * Returns the equal-tempered frequency of a note of C major pentatonic,
+ * such as "E5", and throws for any other note, so no tone can clash.
+ *
+ * @param {string} name
+ * @returns {number}
+ */
+function note(name) {
+  const match = /^([A-G])(\d)$/.exec(name);
+  const step = match ? PENTATONIC[match[1]] : undefined;
+  if (!match || step === undefined) {
+    throw new Error(`${name} is not a note of C major pentatonic`);
+  }
+  return 440 * 2 ** ((12 * (Number(match[2]) + 1) + step - 69) / 12);
+}
+
+/**
+ * Returns samples faded to exact silence at both ends and scaled to a peak
+ * in dBFS.
+ *
+ * @param {Float32Array} x
+ * @param {number} peakDb
+ * @param {number} [fadeOut] in seconds, longer for a room's tail
+ * @returns {Float32Array}
+ */
+function finish(x, peakDb, fadeOut = 0.003) {
+  fade(x, 0.001, fadeOut);
+  return normalize(x, peakDb);
+}
+
+/**
+ * Returns a soft tone: a sine with a touch of its harmonics, shaped by an
+ * envelope.
+ *
+ * @param {number} seconds
+ * @param {number | Float32Array} freq
+ * @param {number} warmth the FM index; 0 is a pure sine, 1 round and full
+ * @param {Shape} shape
+ * @returns {Float32Array}
+ */
+function tone(seconds, freq, warmth, shape) {
+  return times(fm(seconds, freq, 1, warmth), envelope(seconds, shape));
+}
+
+/**
+ * Returns a soft bell note: an FM body whose brightness fades fast, its
+ * octave, a slightly detuned twin that makes it shimmer and a faint strike.
+ *
+ * @param {number} freq
+ * @param {number} seconds
+ * @param {{ bright?: number, ring?: number, attack?: number, strike?: number }} [voice]
+ *   `ring` is the time in seconds to fall by 60 dB
+ * @returns {Float32Array}
+ */
+function bell(
+  freq,
+  seconds,
+  { bright = 1.3, ring = seconds, attack = 0.005, strike = 0.05 } = {},
+) {
+  const body = fm(seconds, freq, 1, ramp(seconds, bright, 0.12, 0.06));
+  times(body, envelope(seconds, { attack, decay: ring }));
+  const octave = times(
+    sine(seconds, freq * 2),
+    envelope(seconds, { attack, decay: ring * 0.4 }),
+  );
+  const twin = times(
+    sine(seconds, freq * 1.0017, 0.25),
+    envelope(seconds, { attack: attack * 3, decay: ring * 1.2 }),
+  );
+  const ping = times(
+    sine(seconds, freq * 4),
+    envelope(seconds, { attack, decay: 0.05 }),
+  );
+  return mix([
+    { signal: body },
+    { signal: octave, gain: 0.3 },
+    { signal: twin, gain: 0.25 },
+    { signal: ping, gain: strike },
+  ]);
+}
+
+/**
+ * Returns breathy noise band-passed around a center that may move, with
+ * its top rolled off steeply so it never hisses on a phone speaker.
+ *
+ * @param {number} seconds
+ * @param {number | Float32Array} center in hertz
+ * @param {number} q
+ * @param {number} seed
+ * @returns {Float32Array}
+ */
+function air(seconds, center, q, seed) {
+  const x = noise(seconds, seed);
+  biquad(x, "bandpass", center, q);
+  biquad(x, "lowpass", 3200);
+  biquad(x, "lowpass", 3200);
+  return biquad(x, "highpass", 220);
+}
+
+/**
+ * Returns one crackle, a few cycles of a sine under a Hann window.
+ *
+ * @param {number} seconds
+ * @param {number} freq
+ * @param {number} phase in turns
+ * @returns {Float32Array}
+ */
+function grain(seconds, freq, phase) {
+  return times(sine(seconds, freq, phase), hann(seconds));
+}
+
+/**
+ * Returns a scatter of crackles whose pitch climbs from one band to
+ * another, in clusters evenly spread over a span of time.
+ *
+ * @param {number} seconds
+ * @param {number} clusters
+ * @param {[number, number]} band the center frequencies at the start and
+ *   end, in hertz
+ * @param {number} seed
+ * @returns {Float32Array}
+ */
+function crackles(seconds, clusters, band, seed) {
+  const random = rng(seed);
+  /** @type {Layer[]} */
+  const layers = [];
+  const spacing = seconds / clusters;
+  for (let cluster = 0; cluster < clusters; cluster++) {
+    const progress = cluster / Math.max(1, clusters - 1);
+    const center = band[0] * (band[1] / band[0]) ** progress;
+    const count = 2 + Math.floor(random() * 3);
+    for (let k = 0; k < count; k++) {
+      const length = 0.0016 + random() * 0.0018;
+      layers.push({
+        signal: grain(length, center * (0.8 + 0.4 * random()), random()),
+        at: cluster * spacing + random() * spacing * 0.8,
+        gain: (0.45 + 0.55 * random()) * (k === 0 ? 1 : 0.6),
+      });
+    }
+  }
+  return biquad(mix(layers, seconds), "lowpass", 3600);
+}
+
+/**
+ * Returns the tick of a clump moving one column.
+ *
+ * @returns {Float32Array}
+ */
+function move() {
+  const seconds = 0.038;
+  const body = tone(seconds, note("D5"), 0.3, {
+    attack: 0.004,
+    decay: 0.03,
+    release: 0.006,
+  });
+  const tick = times(
+    air(seconds, 1800, 1.2, 1),
+    envelope(seconds, { attack: 0.003, decay: 0.012, release: 0.006 }),
+  );
+  return finish(mix([{ signal: body }, { signal: tick, gain: 0.6 }]), -22);
+}
+
+/**
+ * Returns the tick of a clump moved down one row, quieter and lower than a
+ * move.
+ *
+ * @returns {Float32Array}
+ */
+function step() {
+  const seconds = 0.025;
+  const body = tone(seconds, note("A4"), 0.25, {
+    attack: 0.004,
+    decay: 0.022,
+    release: 0.005,
+  });
+  return finish(body, -23.5);
+}
+
+/**
+ * Returns the rising "fwip" of a clump turning a quarter.
+ *
+ * @returns {Float32Array}
+ */
+function turn() {
+  const seconds = 0.07;
+  const sweep = glide(seconds, [
+    [0.005, note("A4")],
+    [0.05, note("A5")],
+  ]);
+  const body = tone(seconds, sweep, 0.4, {
+    attack: 0.01,
+    hold: 0.015,
+    decay: 0.06,
+    release: 0.012,
+  });
+  const whoosh = times(
+    air(
+      seconds,
+      glide(seconds, [
+        [0, 1200],
+        [0.06, 2600],
+      ]),
+      1.4,
+      2,
+    ),
+    envelope(seconds, { attack: 0.02, decay: 0.06, release: 0.015 }),
+  );
+  return finish(mix([{ signal: body }, { signal: whoosh, gain: 1.2 }]), -15);
+}
+
+/**
+ * Returns the squish of a turn that squeezed sideways: the pitch dips, then
+ * pops back up.
+ *
+ * @returns {Float32Array}
+ */
+function squeeze() {
+  const seconds = 0.11;
+  const points = /** @type {Array<[number, number]>} */ ([
+    [0, note("E5")],
+    [0.05, note("G4")],
+    [0.095, note("A5")],
+  ]);
+  const body = tone(seconds, glide(seconds, points), 0.9, {
+    attack: 0.008,
+    decay: 0.12,
+    release: 0.015,
+  });
+  tremolo(body, 34, 0.25);
+  const squelch = times(
+    air(
+      seconds,
+      glide(
+        seconds,
+        points.map(([t, f]) => [t, f * 2]),
+      ),
+      2,
+      3,
+    ),
+    envelope(seconds, { attack: 0.01, decay: 0.1, release: 0.015 }),
+  );
+  return finish(mix([{ signal: body }, { signal: squelch, gain: 1 }]), -12);
+}
+
+/**
+ * Returns the dull "thup" of a move or turn with no room.
+ *
+ * @returns {Float32Array}
+ */
+function refuse() {
+  const seconds = 0.06;
+  const path = glide(
+    seconds,
+    [
+      [0, note("E4")],
+      [0.04, note("C4")],
+    ],
+    "out",
+  );
+  const body = tone(seconds, path, 0.6, {
+    attack: 0.005,
+    decay: 0.05,
+    release: 0.01,
+  });
+  const puff = times(
+    air(seconds, 700, 0.8, 4),
+    envelope(seconds, { attack: 0.004, decay: 0.025, release: 0.01 }),
+  );
+  const out = mix([{ signal: body }, { signal: puff, gain: 0.8 }]);
+  return finish(lowpass(out, 1500), -15);
+}
+
+/**
+ * Returns a clump dropped to the pile: a breath of air, then a soft thud.
+ *
+ * @returns {Float32Array}
+ */
+function drop() {
+  const fall = 0.075;
+  const breath = times(
+    air(
+      fall,
+      glide(fall, [
+        [0, 900],
+        [0.07, 1700],
+      ]),
+      0.9,
+      5,
+    ),
+    envelope(fall, { attack: 0.055, release: 0.02 }),
+  );
+  const impact = 0.1;
+  const thud = tone(
+    impact,
+    glide(
+      impact,
+      [
+        [0, note("G4")],
+        [0.07, note("C4")],
+      ],
+      "out",
+    ),
+    0.7,
+    { attack: 0.004, decay: 0.09, release: 0.015 },
+  );
+  const tick = times(lowpass(noise(0.004, 6), 1500), hann(0.004));
+  return finish(
+    mix(
+      [
+        { signal: breath, gain: 0.8 },
+        { signal: thud, at: 0.06 },
+        { signal: tick, at: 0.06, gain: 0.5 },
+      ],
+      0.16,
+    ),
+    -6,
+  );
+}
+
+/**
+ * Returns the soft pat of a clump or group coming to rest on its own.
+ *
+ * @returns {Float32Array}
+ */
+function land() {
+  const seconds = 0.12;
+  const path = glide(
+    seconds,
+    [
+      [0, note("C5")],
+      [0.05, note("E4")],
+    ],
+    "out",
+  );
+  const pat = tone(seconds, path, 0.5, {
+    attack: 0.004,
+    decay: 0.08,
+    release: 0.02,
+  });
+  const brush = times(
+    air(seconds, 1000, 0.7, 7),
+    envelope(seconds, { attack: 0.003, decay: 0.03, release: 0.02 }),
+  );
+  return finish(mix([{ signal: pat }, { signal: brush, gain: 0.8 }]), -15);
+}
+
+/**
+ * Returns the "foop" of a clump tucked into the pocket or swapped out:
+ * down, then up.
+ *
+ * @returns {Float32Array}
+ */
+function pocket() {
+  const seconds = 0.14;
+  const points = /** @type {Array<[number, number]>} */ ([
+    [0, note("E5")],
+    [0.06, note("G4")],
+    [0.13, note("E5")],
+  ]);
+  const body = tone(seconds, glide(seconds, points), 0.5, {
+    attack: 0.012,
+    hold: 0.03,
+    decay: 0.12,
+    release: 0.02,
+  });
+  const breath = times(
+    air(
+      seconds,
+      glide(
+        seconds,
+        points.map(([t, f]) => [t, f * 2.5]),
+      ),
+      1.2,
+      8,
+    ),
+    envelope(seconds, { attack: 0.015, decay: 0.12, release: 0.02 }),
+  );
+  return finish(mix([{ signal: body }, { signal: breath, gain: 0.8 }]), -13);
+}
+
+/**
+ * Returns the bell for one row cleared.
+ *
+ * @returns {Float32Array}
+ */
+function rowOne() {
+  const out = room(bell(note("C5"), 0.55, { ring: 0.75 }), {
+    mix: 0.18,
+    decay: 0.45,
+    tail: 0.08,
+  });
+  return finish(out, -10, 0.04);
+}
+
+/**
+ * Returns the bell for two rows cleared at once: C5 and E5.
+ *
+ * @returns {Float32Array}
+ */
+function rowTwo() {
+  const out = mix([
+    { signal: bell(note("C5"), 0.62, { ring: 0.85 }) },
+    { signal: bell(note("E5"), 0.59, { ring: 0.8 }), at: 0.03, gain: 0.85 },
+  ]);
+  return finish(room(out, { mix: 0.18, decay: 0.5, tail: 0.08 }), -6, 0.04);
+}
+
+/**
+ * Returns the bell for three rows cleared at once: C5, E5 and G5.
+ *
+ * @returns {Float32Array}
+ */
+function rowThree() {
+  const out = mix([
+    { signal: bell(note("C5"), 0.7, { ring: 0.95 }) },
+    { signal: bell(note("E5"), 0.67, { ring: 0.9 }), at: 0.03, gain: 0.85 },
+    { signal: bell(note("G5"), 0.64, { ring: 0.85 }), at: 0.06, gain: 0.75 },
+  ]);
+  return finish(room(out, { mix: 0.2, decay: 0.5, tail: 0.08 }), -4.5, 0.04);
+}
+
+/**
+ * Returns the big bell for four rows cleared at once: C5, E5, G5 and C6
+ * strummed, with a little shimmer over them.
+ *
+ * @returns {Float32Array}
+ */
+function rowFour() {
+  const shimmer = mix([
+    {
+      signal: tremolo(
+        tone(0.7, note("G6"), 0.1, { attack: 0.12, decay: 0.7, release: 0.1 }),
+        7,
+        0.6,
+      ),
+    },
+    {
+      signal: tremolo(
+        tone(0.65, note("C7"), 0.05, {
+          attack: 0.12,
+          decay: 0.6,
+          release: 0.1,
+        }),
+        9,
+        0.6,
+        0.3,
+      ),
+      at: 0.05,
+      gain: 0.7,
+    },
+  ]);
+  const out = mix([
+    { signal: bell(note("C5"), 0.85, { ring: 1.1 }) },
+    { signal: bell(note("E5"), 0.8, { ring: 1.05 }), at: 0.05, gain: 0.85 },
+    { signal: bell(note("G5"), 0.75, { ring: 1 }), at: 0.1, gain: 0.75 },
+    { signal: bell(note("C6"), 0.75, { ring: 1 }), at: 0.15, gain: 0.7 },
+    { signal: shimmer, at: 0.17, gain: 0.12 },
+  ]);
+  return finish(room(out, { mix: 0.22, decay: 0.6, tail: 0.1 }), -4, 0.05);
+}
+
+/**
+ * Returns static running along a row from wall to wall: sparse soft
+ * crackles that rise a little.
+ *
+ * @returns {Float32Array}
+ */
+function crackle() {
+  const out = crackles(0.25, 8, [1300, 2100], 17);
+  const lead = mix([{ signal: out, at: 0.008 }], 0.27);
+  times(lead, envelope(0.27, { attack: 0.015, release: 0.02 }));
+  return finish(room(lead, { mix: 0.15, decay: 0.12, tail: 0.02 }), -10);
+}
+
+/**
+ * Returns the small rising "bip" of one fuzzball frizzing up and hopping
+ * off.
+ *
+ * @returns {Float32Array}
+ */
+function hop() {
+  const seconds = 0.05;
+  const path = glide(
+    seconds,
+    [
+      [0, note("D5")],
+      [0.04, note("D6")],
+    ],
+    "out",
+  );
+  const body = tone(seconds, path, 0.35, {
+    attack: 0.005,
+    decay: 0.05,
+    release: 0.01,
+  });
+  return finish(body, -14);
+}
+
+/**
+ * Returns the light upward "whee" of a fall filling another row.
+ *
+ * @returns {Float32Array}
+ */
+function chain() {
+  const seconds = 0.2;
+  const path = glide(
+    seconds,
+    [
+      [0, note("C5")],
+      [0.17, note("G6")],
+    ],
+    "in",
+  );
+  const whee = tone(seconds, path, 0.3, {
+    attack: 0.02,
+    hold: 0.08,
+    decay: 0.2,
+    release: 0.03,
+  });
+  const breeze = times(
+    air(
+      seconds,
+      glide(
+        seconds,
+        [
+          [0, 1000],
+          [0.17, 2600],
+        ],
+        "in",
+      ),
+      1.2,
+      9,
+    ),
+    envelope(seconds, { attack: 0.04, decay: 0.2, release: 0.03 }),
+  );
+  const out = mix([{ signal: whee }, { signal: breeze, gain: 0.6 }]);
+  return finish(room(out, { mix: 0.12, decay: 0.25, tail: 0.04 }), -10, 0.02);
+}
+
+/**
+ * Returns the level-up: two rising bell notes, G5 then C6.
+ *
+ * @returns {Float32Array}
+ */
+function level() {
+  const out = mix([
+    { signal: bell(note("G5"), 0.3) },
+    { signal: bell(note("C6"), 0.32), at: 0.13 },
+  ]);
+  return finish(room(out, { mix: 0.18, decay: 0.4, tail: 0.04 }), -8, 0.03);
+}
+
+/**
+ * Returns the friendly three-note figure of a new shape joining the deal:
+ * E5, G5, A5.
+ *
+ * @returns {Float32Array}
+ */
+function arrive() {
+  const voice = { bright: 0.9, attack: 0.006, strike: 0.03 };
+  const out = mix([
+    { signal: bell(note("E5"), 0.28, voice) },
+    { signal: bell(note("G5"), 0.28, voice), at: 0.1, gain: 0.9 },
+    { signal: bell(note("A5"), 0.3, voice), at: 0.2, gain: 0.95 },
+  ]);
+  return finish(room(out, { mix: 0.18, decay: 0.35, tail: 0.06 }), -8, 0.03);
+}
+
+/**
+ * Returns the soft rising shimmer, with a few crackles in it, of the static
+ * meter filling.
+ *
+ * @returns {Float32Array}
+ */
+function staticFull() {
+  const seconds = 0.6;
+  const names = ["C6", "E6", "G6", "C7"];
+  /** @type {Layer[]} */
+  const layers = [];
+  for (let k = 0; k < names.length; k++) {
+    const length = seconds - k * 0.08;
+    const voice = tone(length, note(names[k]), 0.2, {
+      attack: 0.16,
+      decay: 0.55,
+      release: 0.08,
+    });
+    layers.push({
+      signal: tremolo(voice, 9 + 2.3 * k, 0.5, k / 4),
+      at: k * 0.08,
+      gain: 1 - 0.18 * k,
+    });
+  }
+  layers.push({
+    signal: crackles(0.36, 6, [1600, 2400], 23),
+    at: 0.12,
+    gain: 1.4,
+  });
+  const out = mix(layers, seconds);
+  return finish(room(out, { mix: 0.2, decay: 0.4, tail: 0.05 }), -6.5, 0.04);
+}
+
+/**
+ * Returns the board being shaken: a soft low rattle of 12 shakes at 14 a
+ * second, fading out.
+ *
+ * @returns {Float32Array}
+ */
+function shake() {
+  const seconds = 0.9;
+  const random = rng(29);
+  /** @type {Layer[][]} */
+  const sides = [[], []];
+  /** @type {Layer[]} */
+  const knocks = [];
+  for (let k = 0; k < 12; k++) {
+    const start = 0.01 + k / 14;
+    const strength = Math.exp(-k * 0.17);
+    for (let g = 0; g < 5; g++) {
+      const length = 0.004 + random() * 0.004;
+      sides[k % 2].push({
+        signal: times(noise(length, 100 + 8 * k + g), hann(length)),
+        at: start + random() * 0.03,
+        gain: strength * (0.5 + 0.5 * random()),
+      });
+    }
+    knocks.push({
+      signal: tone(0.05, note("C4"), 0.5, {
+        attack: 0.006,
+        decay: 0.045,
+        release: 0.01,
+      }),
+      at: start,
+      gain: strength,
+    });
+  }
+  const out = mix(
+    [
+      { signal: biquad(mix(sides[0], seconds), "bandpass", 560, 1.1) },
+      { signal: biquad(mix(sides[1], seconds), "bandpass", 760, 1.1) },
+      { signal: mix(knocks, seconds), gain: 0.25 },
+    ],
+    seconds,
+  );
+  biquad(out, "lowpass", 2400);
+  biquad(out, "highpass", 160);
+  times(out, envelope(out.length / RATE, { attack: 0.008, release: 0.1 }));
+  return finish(out, -6);
+}
+
+/**
+ * Returns the soft knock of one fuzzball tumbling into a hole, lower than a
+ * hop.
+ *
+ * @returns {Float32Array}
+ */
+function tumble() {
+  const seconds = 0.045;
+  const path = glide(
+    seconds,
+    [
+      [0, note("G4")],
+      [0.035, note("D4")],
+    ],
+    "out",
+  );
+  const knock = tone(seconds, path, 0.6, {
+    attack: 0.004,
+    decay: 0.04,
+    release: 0.008,
+  });
+  const tap = times(
+    air(seconds, 900, 0.8, 10),
+    envelope(seconds, { attack: 0.003, decay: 0.015, release: 0.008 }),
+  );
+  return finish(mix([{ signal: knock }, { signal: tap, gain: 0.7 }]), -14);
+}
+
+/**
+ * Returns the nudge of the pile nearing the rim: two low soft pulses.
+ *
+ * @returns {Float32Array}
+ */
+function worry() {
+  const shape = { attack: 0.02, hold: 0.02, decay: 0.16, release: 0.03 };
+  const out = mix(
+    [
+      { signal: tone(0.16, note("C4"), 1, shape) },
+      { signal: tone(0.16, note("C4"), 1, shape), at: 0.18, gain: 0.8 },
+    ],
+    0.35,
+  );
+  return finish(out, -11);
+}
+
+/**
+ * Returns the soft falling sigh of air of the pile leaving danger.
+ *
+ * @returns {Float32Array}
+ */
+function relief() {
+  const seconds = 0.3;
+  const sigh = times(
+    air(
+      seconds,
+      glide(
+        seconds,
+        [
+          [0, 2200],
+          [0.28, 600],
+        ],
+        "out",
+      ),
+      1,
+      11,
+    ),
+    envelope(seconds, { attack: 0.07, decay: 0.3, release: 0.05 }),
+  );
+  const hum = tone(
+    seconds,
+    glide(
+      seconds,
+      [
+        [0, note("G5")],
+        [0.25, note("C5")],
+      ],
+      "out",
+    ),
+    0.1,
+    { attack: 0.06, decay: 0.3, release: 0.05 },
+  );
+  return finish(mix([{ signal: sigh }, { signal: hum, gain: 0.08 }]), -8);
+}
+
+/**
+ * Returns the end of a game: three soft falling notes, A4, G4 and E4, that
+ * settle over a quiet C4.
+ *
+ * @returns {Float32Array}
+ */
+function over() {
+  const voice = { bright: 0.7, attack: 0.012, strike: 0 };
+  const out = mix([
+    { signal: bell(note("A4"), 0.5, voice) },
+    { signal: bell(note("G4"), 0.5, voice), at: 0.26, gain: 0.9 },
+    { signal: bell(note("E4"), 0.58, voice), at: 0.52, gain: 0.85 },
+    { signal: bell(note("C4"), 0.56, voice), at: 0.54, gain: 0.4 },
+  ]);
+  return finish(room(out, { mix: 0.2, decay: 0.6, tail: 0.05 }), -8, 0.05);
+}
+
+/**
+ * Returns a new best score: a rising pentatonic run with a little sparkle
+ * at the top.
+ *
+ * @returns {Float32Array}
+ */
+function best() {
+  const run = ["C5", "D5", "E5", "G5", "A5", "C6"];
+  /** @type {Layer[]} */
+  const layers = [];
+  for (let k = 0; k < run.length; k++) {
+    const last = k === run.length - 1;
+    layers.push({
+      signal: bell(note(run[k]), last ? 0.75 : 0.32, { bright: 1 }),
+      at: k * 0.07,
+      gain: 0.8 + 0.04 * k,
+    });
+  }
+  const sparkle = ["E6", "G6", "C7", "E7"];
+  for (let k = 0; k < sparkle.length; k++) {
+    layers.push({
+      signal: tremolo(
+        tone(0.3, note(sparkle[k]), 0.1, { attack: 0.006, decay: 0.3 }),
+        11,
+        0.4,
+        k / 4,
+      ),
+      at: 0.42 + k * 0.045,
+      gain: 0.22,
+    });
+  }
+  const out = mix(layers, 1.15);
+  return finish(room(out, { mix: 0.2, decay: 0.5, tail: 0.06 }), -5, 0.05);
+}
+
+/**
+ * Returns the soft two-note "ready" of a game starting: C5, then G5.
+ *
+ * @returns {Float32Array}
+ */
+function start() {
+  const voice = { bright: 0.8, attack: 0.006, strike: 0.03 };
+  const out = mix([
+    { signal: bell(note("C5"), 0.22, voice) },
+    { signal: bell(note("G5"), 0.23, voice), at: 0.12 },
+  ]);
+  return finish(room(out, { mix: 0.15, decay: 0.3, tail: 0.02 }), -8, 0.02);
+}
+
+/**
+ * Returns two small notes a step apart, one after the other.
+ *
+ * @param {string} first
+ * @param {string} second
+ * @returns {Float32Array}
+ */
+function steps(first, second) {
+  const shape = { attack: 0.005, decay: 0.06, release: 0.01 };
+  return mix([
+    { signal: tone(0.06, note(first), 0.3, shape) },
+    { signal: tone(0.07, note(second), 0.3, shape), at: 0.05 },
+  ]);
+}
+
+/**
+ * Returns the small step down of the game pausing.
+ *
+ * @returns {Float32Array}
+ */
+function pause() {
+  return finish(steps("G5", "E5"), -13);
+}
+
+/**
+ * Returns the small step up of the game resuming.
+ *
+ * @returns {Float32Array}
+ */
+function resume() {
+  return finish(steps("E5", "G5"), -13);
+}
+
+/**
+ * Returns the soft woodblock tick of the 3-2-1.
+ *
+ * @returns {Float32Array}
+ */
+function count() {
+  const seconds = 0.08;
+  const shape = { attack: 0.003, decay: 0.06, release: 0.01 };
+  const body = times(
+    fm(seconds, note("C6"), 1, ramp(seconds, 1.2, 0, 0.01)),
+    envelope(seconds, shape),
+  );
+  const hollow = tone(seconds, note("G6"), 0, { ...shape, decay: 0.035 });
+  const click = times(
+    air(0.005, 2500, 1, 12),
+    envelope(0.005, { attack: 0.002, release: 0.002 }),
+  );
+  return finish(
+    mix([
+      { signal: body },
+      { signal: hollow, gain: 0.35 },
+      { signal: click, at: 0.001, gain: 0.3 },
+    ]),
+    -17,
+  );
+}
+
+/**
+ * Returns the soft tap of a button on a card.
+ *
+ * @returns {Float32Array}
+ */
+function button() {
+  const seconds = 0.05;
+  const path = glide(
+    seconds,
+    [
+      [0, note("A5")],
+      [0.03, note("E5")],
+    ],
+    "out",
+  );
+  const tap = tone(seconds, path, 0.3, {
+    attack: 0.004,
+    decay: 0.04,
+    release: 0.008,
+  });
+  const touch = times(
+    air(seconds, 1500, 0.9, 13),
+    envelope(seconds, { attack: 0.003, decay: 0.012, release: 0.008 }),
+  );
+  return finish(mix([{ signal: tap }, { signal: touch, gain: 0.6 }]), -18);
+}
+
+/**
+ * Every sound the game plays: when it plays and how to make it.
+ *
+ * @type {Readonly<Record<string, { when: string, make: () => Float32Array }>>}
+ */
+const SOUNDS = {
+  move: {
+    when: "Plays when the player moves a clump one column left or right.",
+    make: move,
+  },
+  step: {
+    when: "Plays when the player moves a clump down one row.",
+    make: step,
+  },
+  turn: { when: "Plays when a clump turns a quarter.", make: turn },
+  squeeze: {
+    when: "Plays when a turn has to squeeze the clump sideways past a wall or the pile.",
+    make: squeeze,
+  },
+  refuse: {
+    when: "Plays when a move or turn has no room, so nothing happens.",
+    make: refuse,
+  },
+  drop: {
+    when: "Plays when the player drops a clump straight onto the pile.",
+    make: drop,
+  },
+  land: {
+    when: "Plays when a clump or a falling group comes to rest on its own.",
+    make: land,
+  },
+  pocket: {
+    when: "Plays when a clump is tucked into the pocket or swapped out of it.",
+    make: pocket,
+  },
+  "row-1": {
+    when: "Plays when one row clears, faster for each later step of a chain.",
+    make: rowOne,
+  },
+  "row-2": {
+    when: "Plays when two rows clear at once, faster for each later step of a chain.",
+    make: rowTwo,
+  },
+  "row-3": {
+    when: "Plays when three rows clear at once, faster for each later step of a chain.",
+    make: rowThree,
+  },
+  "row-4": {
+    when: "Plays when four rows clear at once, faster for each later step of a chain.",
+    make: rowFour,
+  },
+  crackle: {
+    when: "Plays as static runs along a full row from one wall to the other.",
+    make: crackle,
+  },
+  hop: {
+    when: "Plays as each fuzzball of a cleared row frizzes up and hops off, 8 at a time 30 ms apart, each a little higher.",
+    make: hop,
+  },
+  chain: {
+    when: "Plays when a fall fills another row and the chain goes on.",
+    make: chain,
+  },
+  level: { when: "Plays when the level goes up.", make: level },
+  arrive: {
+    when: "Plays when new shapes join the waiting crowd.",
+    make: arrive,
+  },
+  "static-full": {
+    when: "Plays when the static meter fills and a Shake is ready.",
+    make: staticFull,
+  },
+  shake: { when: "Plays when the player shakes the board.", make: shake },
+  tumble: {
+    when: "Plays as each fuzzball tumbles into a hole during a Shake.",
+    make: tumble,
+  },
+  worry: { when: "Plays when the pile comes near the rim.", make: worry },
+  relief: {
+    when: "Plays when the pile drops back out of danger.",
+    make: relief,
+  },
+  over: { when: "Plays when the game is over.", make: over },
+  best: {
+    when: "Plays when a game ends with a new best score.",
+    make: best,
+  },
+  start: { when: "Plays when a game starts.", make: start },
+  pause: { when: "Plays when the game pauses.", make: pause },
+  resume: {
+    when: "Plays when the player resumes the game, before the 3-2-1.",
+    make: resume,
+  },
+  count: {
+    when: "Plays on each tick of the 3-2-1 before play resumes.",
+    make: count,
+  },
+  button: {
+    when: "Plays when the player presses a button on a card.",
+    make: button,
+  },
+};
+
+return { LADDER, SOUNDS };
+})();
+__m["feel.mjs"] = (() => {
+/**
+ * Every number of the feel, in one place, so tuning changes numbers and
+ * never code.
+ *
+ * Times are in ms and distances in squares unless a name says otherwise.
+ */
+
+const FEEL = {
+  /** A held arrow key waits this long, then repeats. */
+  keyDelay: 167,
+  keyRepeat: 33,
+  /** A row a clump is moved down by hand takes this long while Down is held. */
+  softRow: 45,
+  /** A clump on the pile settles after this long without a move. */
+  settle: 500,
+  /** Moves and turns that can put the settling off, for one clump. */
+  settleMoves: 12,
+  /** The next clump waits this long after the board is at rest. */
+  entry: 90,
+
+  /** A touch that moves less than this, in CSS px, and lifts in time, is a tap. */
+  tapTravel: 10,
+  tapTime: 250,
+  /** A flick down this many squares long, this fast, drops the clump. */
+  flickRows: 2,
+  flickTime: 160,
+  /** A clump glides to its square this fast: the time to cover 63% of the way. */
+  glide: 32,
+  /** A turn shrinks the clump to this and lets it spring back. */
+  turnPop: 0.88,
+  turnTime: 110,
+
+  /** A fuzzball that lands squashes by this share, then springs back. */
+  squash: 0.2,
+  squashTime: 220,
+  /** Static runs along a full row, a square in this long. */
+  sparkSquare: 20,
+  /** A fuzzball stands frizzed this long after static reaches it, then hops. */
+  frizzHold: 80,
+  /** A fuzzball hops off in this long. */
+  hop: 150,
+  hopRise: 0.5,
+  hopSwell: 1.28,
+  /** What is left waits this long, then falls. */
+  beforeFall: 40,
+  /** A fall of D squares takes fallBase + fallPer x D^fallPower. */
+  fallBase: 70,
+  fallPer: 55,
+  fallPower: 0.7,
+  /** A wave of a chain starts this long after the last came to rest. */
+  betweenWaves: 90,
+  /** Tufts a fuzzball leaves when it hops off. */
+  tufts: 4,
+
+  /** A shake rattles the board this long, this wide in CSS px. */
+  shakeTime: 520,
+  shakeWidth: 7,
+  /** Each fuzzball lets go at a moment of its own inside this long. */
+  letGo: 220,
+
+  /** The board's shake, in CSS px, for 1 to 4 rows at once. */
+  rowShake: [0, 0, 2.5, 5],
+  /** A shake of the board halves in this long. */
+  shakeHalves: 80,
+
+  /** A fuzzball at rest blinks every so often, between these. */
+  blinkFrom: 3000,
+  blinkTo: 8000,
+  blink: 120,
+  /** One left alone this long, with 2 or more above it, falls asleep. */
+  asleepAfter: 18000,
+  /** The pile is near the rim when it stands within this many rows of it. */
+  nearRim: 3,
+  /**
+   * At the end, the pile falls asleep this long for each square of distance
+   * from where the clumps came in.
+   */
+  nodOff: 45,
+};
+
+return { FEEL };
+})();
+__m["view.mjs"] = (() => {
+/**
+ * Draws the board and plays what the rules hand back.
+ *
+ * The view keeps a fuzzball for every one at rest and moves it by time, so
+ * the rules never wait for a picture and the picture never asks the rules
+ * what happened.
+ */
+
+/**
+ * @import { Game, LockRecord, ShakeRecord, Shape, Fall, Placed } from '../../sketch/engine.mjs'
+ * @import { Palette, Op, Mood } from '../../art/fuzz.mjs'
+ */
+
+const { fallRoom, squares, turned } = __m["engine.mjs"];
+const { bolt, circle, fuzzball, paint, spark, tuft } = __m["fuzz.mjs"];
+const { FEEL } = __m["feel.mjs"];
+
+/** A fuzzball's size, as a share of its square, falling or at rest. */
+const SIZE = 0.96;
+
+/** How much taller a fuzzball stands when a clump is about to touch it. */
+const PERK = 1.12;
+
+/** How far it bobs while it waits for the clump, as a share of its square. */
+const BOB = 0.04;
+
+/** Px kept free under the board for a line that tells the player something. */
+const SAY_ROOM = 26;
+
+/**
+ * @typedef {object} Seen What the fuzzballs at rest can see.
+ * @property {(number[] | null)[]} gaps The empty squares of each row, or
+ *   null for a row with nothing in it.
+ * @property {number} top The pile's highest row.
+ * @property {Set<Sprite>} touched The fuzzballs the clump in play will come
+ *   to rest on.
+ * @property {boolean} snug Whether it will leave no gap under itself.
+ */
+
+/**
+ * @typedef {object} Sprite A fuzzball the view draws.
+ * @property {number} kind
+ * @property {number} x
+ * @property {number} y The row it belongs to.
+ * @property {number} oy How far off that row it is drawn, in squares.
+ * @property {number} sx
+ * @property {number} sy
+ * @property {number} scale
+ * @property {number} alpha
+ * @property {number} spin Degrees.
+ * @property {boolean} onEnd
+ * @property {Mood | null} mood A mood that overrides what the board suggests.
+ * @property {number} restedAt When it last came to rest or was stirred.
+ * @property {number} blinkAt When it next blinks.
+ * @property {number} busyUntil When its last fall ends.
+ */
+
+/**
+ * @typedef {object} Tween Something that changes over a stretch of time.
+ * @property {number} from
+ * @property {number} to
+ * @property {(p: number) => void} step Called with 0 to 1.
+ * @property {boolean} [started]
+ */
+
+/**
+ * @typedef {object} Bit A loose bit on screen: a tuft, a spark or a ring.
+ * @property {'tuft' | 'spark' | 'ring'} what
+ * @property {number} x In squares.
+ * @property {number} y
+ * @property {number} vx Squares a second.
+ * @property {number} vy
+ * @property {number} born
+ * @property {number} life
+ * @property {string} color
+ * @property {number} seed
+ */
+
+/**
+ * @typedef {object} Bolt Static running along a row.
+ * @property {number} y The row.
+ * @property {number} from
+ * @property {number} to When it has crossed.
+ * @property {number} gone When it has faded.
+ */
+
+/**
+ * @typedef {object} Popup A number that floats up from where it was earned.
+ * @property {string} text
+ * @property {number} x
+ * @property {number} y
+ * @property {number} from
+ * @property {number} to
+ */
+
+/**
+ * @typedef {object} SoundOptions How a sound is played.
+ * @property {number} [rate] A step of the ladder, from 0.
+ * @property {number} [gain]
+ * @property {number} [at] Ms from now.
+ */
+
+/**
+ * @typedef {(name: string, options?: SoundOptions) => void} PlaySound Plays
+ *   a sound by its name.
+ */
+
+/**
+ * @typedef {object} ViewOptions
+ * @property {boolean} lessMotion
+ * @property {PlaySound} sound
+ */
+
+const easeOut = (/** @type {number} */ p) => 1 - (1 - p) * (1 - p);
+const easeIn = (/** @type {number} */ p) => p * p;
+
+/**
+ * Returns a number between 0 and 1 that is the same for the same seed.
+ *
+ * @param {number} seed
+ * @returns {number}
+ */
+function chance(seed) {
+  const s = Math.sin(seed * 91.17 + 13.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+class BoardView {
+  /**
+   * @param {HTMLCanvasElement} canvas
+   * @param {Game} game
+   * @param {Palette} palette
+   * @param {ViewOptions} options
+   */
+  constructor(canvas, game, palette, options) {
+    this.canvas = canvas;
+    this.ctx = /** @type {CanvasRenderingContext2D} */ (
+      canvas.getContext("2d")
+    );
+    this.game = game;
+    this.palette = palette;
+    this.options = options;
+    /** The view's clock, in ms. */
+    this.now = 0;
+    this.cell = 32;
+    this.ox = 0;
+    this.oy = 0;
+    /** @type {(Sprite | null)[][]} */
+    this.at = [];
+    /** @type {Sprite[]} */
+    this.leaving = [];
+    /** @type {Tween[]} */
+    this.tweens = [];
+    /** @type {Bit[]} */
+    this.bits = [];
+    /** @type {Bolt[]} */
+    this.bolts = [];
+    /** @type {Popup[]} */
+    this.popups = [];
+    this.shakeWidth = 0;
+    this.shakeAt = 0;
+    /** Where the clump in play is drawn, off its square, in squares. */
+    this.glide = { x: 0, y: 0 };
+    this.lastActive = { x: 0, y: 0, id: "" };
+    this.turnAt = -1e9;
+    this.squeezeAt = -1e9;
+    this.lookAside = { way: 0, at: -1e9 };
+    /** Whether the clump in play is settling on the pile. */
+    this.settling = false;
+    /**
+     * Whether the lanes under the clump are lit and the pile looks up at it:
+     * only while the board is at rest.
+     */
+    this.aiming = true;
+    this.asleepAll = -1;
+    /** The static the rails show, which builds a wave of a chain at a time. */
+    this.staticShown = 0;
+    this.sync();
+  }
+
+  /** Rebuilds every fuzzball from the game's board, at rest. */
+  sync() {
+    this.at = this.game.grid.map((row, y) =>
+      row.map((cell, x) => (cell ? this.sprite(cell.kind, x, y) : null)),
+    );
+    this.leaving = [];
+    this.tweens = [];
+    this.bolts = [];
+    this.bits = [];
+    this.popups = [];
+    this.asleepAll = -1;
+    this.staticShown = this.game.static;
+    const active = this.game.active;
+    this.lastActive = active
+      ? { x: active.x, y: active.y, id: active.shape.id }
+      : { x: 0, y: 0, id: "" };
+    this.glide = { x: 0, y: 0 };
+  }
+
+  /**
+   * Returns a new fuzzball at rest.
+   *
+   * @param {number} kind
+   * @param {number} x
+   * @param {number} y
+   * @returns {Sprite}
+   */
+  sprite(kind, x, y) {
+    return {
+      kind,
+      x,
+      y,
+      oy: 0,
+      sx: 1,
+      sy: 1,
+      scale: 1,
+      alpha: 1,
+      spin: 0,
+      onEnd: false,
+      mood: null,
+      restedAt: this.now - chance(x * 31 + y * 17) * FEEL.asleepAfter,
+      blinkAt:
+        this.now +
+        FEEL.blinkFrom +
+        chance(x * 7 + y * 13 + this.now) * (FEEL.blinkTo - FEEL.blinkFrom),
+      busyUntil: 0,
+    };
+  }
+
+  /**
+   * Fits the board to the canvas.
+   *
+   * @param {number} width In CSS px.
+   * @param {number} height
+   * @param {number} ratio Device pixels to a CSS px.
+   */
+  resize(width, height, ratio) {
+    const { rules } = this.game;
+    const rows = rules.height + rules.sky;
+    this.cell = Math.floor(
+      Math.min(
+        (width - 8) / (rules.width + 0.7),
+        (height - 6 - SAY_ROOM) / (rows + 0.45),
+      ),
+    );
+    this.canvas.width = Math.round(width * ratio);
+    this.canvas.height = Math.round(height * ratio);
+    this.ratio = ratio;
+    this.width = width;
+    this.height = height;
+    this.ox = Math.round((width - rules.width * this.cell) / 2);
+    this.oy = Math.round(
+      height - SAY_ROOM - rows * this.cell - 0.3 * this.cell,
+    );
+  }
+
+  /**
+   * Adds something that changes over a stretch of time.
+   *
+   * @param {number} from
+   * @param {number} length
+   * @param {(p: number) => void} step
+   */
+  tween(from, length, step) {
+    this.tweens.push({ from, to: from + Math.max(1, length), step });
+  }
+
+  /**
+   * Shakes the board.
+   *
+   * @param {number} width In CSS px.
+   */
+  shakeBoard(width) {
+    if (this.options.lessMotion) return;
+    this.shakeWidth = Math.max(this.currentShake(), width);
+    this.shakeAt = this.now;
+  }
+
+  /**
+   * Returns how wide the board's shake is now, in CSS px.
+   *
+   * @returns {number}
+   */
+  currentShake() {
+    const width =
+      this.shakeWidth *
+      Math.pow(0.5, (this.now - this.shakeAt) / FEEL.shakeHalves);
+    return width < 0.05 ? 0 : width;
+  }
+
+  /**
+   * Scatters tufts of fluff from a square.
+   *
+   * @param {number} x
+   * @param {number} y
+   * @param {string} color
+   * @param {number} count
+   * @param {number} at When.
+   */
+  fluff(x, y, color, count, at) {
+    const n = this.options.lessMotion ? Math.ceil(count / 4) : count;
+    for (let i = 0; i < n; i++) {
+      const seed = x * 97 + y * 57 + i * 13 + at;
+      const a = chance(seed) * Math.PI * 2;
+      const speed = 1.2 + 2.2 * chance(seed + 1);
+      this.bits.push({
+        what: "tuft",
+        x,
+        y,
+        vx: Math.cos(a) * speed,
+        vy: Math.sin(a) * speed - 1.2,
+        born: at,
+        life: 420 + 260 * chance(seed + 2),
+        color,
+        seed,
+      });
+    }
+  }
+
+  /**
+   * Plays a clump coming to rest and everything it set off, and returns how
+   * long until the board is at rest again.
+   *
+   * @param {LockRecord} record
+   * @param {boolean} dropped Whether it was dropped, not set down.
+   * @returns {number}
+   */
+  lock(record, dropped) {
+    const { palette } = this;
+    for (const c of record.placed) {
+      const s = this.sprite(c.kind, c.x, c.y);
+      s.restedAt = this.now;
+      this.at[c.y][c.x] = s;
+      this.land(s, this.now, dropped ? 1 : 0.6);
+      if (dropped && record.dropped >= 3) {
+        this.fluff(c.x, c.y + 0.4, palette.kinds[c.kind - 1], 1, this.now);
+      }
+    }
+    this.stir(record.placed);
+    let t = this.now + (record.waves.length > 0 ? 50 : 0);
+    record.waves.forEach((wave, i) => {
+      const rise = t + FEEL.frizzHold;
+      this.popups.push({
+        text: `+${wave.score.toLocaleString("en-US")}`,
+        x: this.game.rules.width / 2,
+        y: wave.rows[0] - 0.2,
+        from: rise,
+        to: rise + 800,
+      });
+      if (i > 0) {
+        this.popups.push({
+          text: `×${i + 1}`,
+          x: this.game.rules.width / 2,
+          y: wave.rows[0] - 1.1,
+          from: t,
+          to: rise + 800,
+        });
+        this.options.sound("chain", { at: t - this.now });
+      }
+      this.tween(rise, 1, () => {
+        this.staticShown = Math.min(
+          this.game.rules.shakeCost,
+          this.staticShown + wave.static,
+        );
+      });
+      t = this.clear(wave.rows, wave.cleared, wave.falls, t, i);
+    });
+    this.tween(t, 1, () => {
+      this.staticShown = this.game.static;
+    });
+    return t - this.now;
+  }
+
+  /**
+   * Plays rows clearing and what falls after, from a time, and returns when
+   * the board is at rest.
+   *
+   * @param {number[]} rows
+   * @param {Placed[]} cleared
+   * @param {Fall[]} falls
+   * @param {number} t
+   * @param {number} step The wave's place in a chain, from 0.
+   * @returns {number}
+   */
+  clear(rows, cleared, falls, t, step) {
+    const { palette, options } = this;
+    const width = this.game.rules.width;
+    const crossed = t + width * FEEL.sparkSquare;
+    for (const y of rows) {
+      this.bolts.push({ y, from: t, to: crossed, gone: crossed + 140 });
+    }
+    options.sound("crackle", { at: t - this.now });
+    const count = Math.min(rows.length, 4);
+    const firstHop = t + FEEL.frizzHold;
+    options.sound(`row-${count}`, { at: firstHop - this.now, rate: step });
+    this.tween(firstHop, 1, () => this.shakeBoard(FEEL.rowShake[count - 1]));
+    for (const c of cleared) {
+      const s = this.at[c.y][c.x];
+      if (!s) continue;
+      this.at[c.y][c.x] = null;
+      this.leaving.push(s);
+      const reached = t + c.x * FEEL.sparkSquare;
+      this.tween(reached, 1, () => {
+        s.onEnd = true;
+        s.mood = "wide";
+      });
+      const from = reached + FEEL.frizzHold;
+      this.tween(from, 1, () => {
+        s.mood = "happy";
+        this.fluff(c.x, c.y, palette.kinds[c.kind - 1], FEEL.tufts, from);
+      });
+      if (c.y === rows[0]) {
+        options.sound("hop", {
+          at: from - this.now,
+          rate: step,
+          gain: 0.7 + 0.04 * c.x,
+        });
+      }
+      this.tween(from, FEEL.hop, (p) => {
+        const swell = options.lessMotion ? 1 : FEEL.hopSwell;
+        s.scale = 1 + (swell - 1) * easeOut(p);
+        s.oy = options.lessMotion ? 0 : -FEEL.hopRise * easeOut(p);
+        s.alpha = p < 0.3 ? 1 : 1 - (p - 0.3) / 0.7;
+        if (p >= 1) this.leaving = this.leaving.filter((l) => l !== s);
+      });
+    }
+    const fallAt = crossed + FEEL.frizzHold + FEEL.hop + FEEL.beforeFall;
+    const end = this.fallAll(falls, fallAt, false);
+    return Math.max(end, fallAt) + FEEL.betweenWaves;
+  }
+
+  /**
+   * Plays groups falling, in the order the rules moved them, and returns
+   * when the last has landed.
+   *
+   * @param {Fall[]} falls
+   * @param {number} t
+   * @param {boolean} tumbling Whether each is a lone fuzzball let go by a
+   *   shake.
+   * @returns {number}
+   */
+  fallAll(falls, t, tumbling) {
+    let end = t;
+    let sounds = 0;
+    falls.forEach((fall, i) => {
+      /** @type {Sprite[]} */
+      const moved = [];
+      for (const c of fall.cells) {
+        const s = this.at[c.y][c.x];
+        if (!s) continue;
+        this.at[c.y][c.x] = null;
+        moved.push(s);
+      }
+      for (const s of moved) {
+        s.y += fall.by;
+        s.oy -= fall.by;
+        this.at[s.y][s.x] = s;
+      }
+      const wait = tumbling ? chance(i * 5 + t) * FEEL.letGo : 0;
+      const from = Math.max(t + wait, ...moved.map((s) => s.busyUntil));
+      const length =
+        FEEL.fallBase + FEEL.fallPer * Math.pow(fall.by, FEEL.fallPower);
+      const way = chance(i * 11 + t) < 0.5 ? -1 : 1;
+      for (const s of moved) {
+        let last = 0;
+        s.busyUntil = from + length;
+        this.tween(from, length, (p) => {
+          const now = easeIn(p);
+          s.oy += fall.by * (now - last);
+          last = now;
+          s.sy = 1 + 0.06 * Math.sin(Math.PI * p);
+          if (tumbling && !this.options.lessMotion) {
+            s.spin = way * 90 * fall.by * (1 - p);
+          }
+          if (p >= 1) {
+            s.spin = 0;
+            s.restedAt = this.now;
+            this.land(s, this.now, 0.8);
+          }
+        });
+      }
+      if (sounds < 6 || !tumbling) {
+        this.options.sound(tumbling ? "tumble" : "land", {
+          at: from + length - this.now,
+          gain: tumbling ? 0.8 : 0.9,
+          rate: tumbling ? chance(i) * 3 : 0,
+        });
+        sounds++;
+      } else if (i % 3 === 0) {
+        this.options.sound("tumble", {
+          at: from + length - this.now,
+          gain: 0.6,
+          rate: chance(i) * 3,
+        });
+      }
+      end = Math.max(end, from + length);
+    });
+    return end;
+  }
+
+  /**
+   * Squashes a fuzzball as it lands, and lets it spring back.
+   *
+   * @param {Sprite} s
+   * @param {number} from
+   * @param {number} weight How hard it landed, 0 to 1.
+   */
+  land(s, from, weight) {
+    const depth = FEEL.squash * weight;
+    this.tween(from, FEEL.squashTime, (p) => {
+      const spring =
+        p < 0.27
+          ? easeOut(p / 0.27)
+          : Math.cos(((p - 0.27) / 0.73) * Math.PI * 1.5) *
+            (1 - (p - 0.27) / 0.73);
+      s.sy = 1 - depth * spring;
+      s.sx = 1 + depth * 0.6 * spring;
+      if (p >= 1) {
+        s.sx = 1;
+        s.sy = 1;
+      }
+    });
+    s.blinkAt = from + 40;
+  }
+
+  /**
+   * Wakes the fuzzballs next to some squares.
+   *
+   * @param {Placed[]} cells
+   */
+  stir(cells) {
+    for (const c of cells) {
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+        [0, 0],
+      ]) {
+        const s = this.at[c.y + dy]?.[c.x + dx];
+        if (s) s.restedAt = this.now;
+      }
+    }
+  }
+
+  /**
+   * Plays a shake, and returns how long until the board is at rest again.
+   *
+   * @param {ShakeRecord} record
+   * @returns {number}
+   */
+  shake(record) {
+    const { options } = this;
+    options.sound("shake");
+    this.staticShown = 0;
+    this.shakeBoard(FEEL.shakeWidth);
+    const rattleEnd =
+      this.now + (options.lessMotion ? 120 : FEEL.shakeTime * 0.5);
+    for (const row of this.at) {
+      for (const s of row) {
+        if (!s) continue;
+        s.onEnd = true;
+        s.mood = "wide";
+        s.restedAt = this.now + 4000;
+        this.tween(rattleEnd, 1, () => {
+          s.onEnd = false;
+          s.mood = null;
+        });
+      }
+    }
+    this.tween(this.now, FEEL.shakeTime * 0.5, () => {
+      this.shakeBoard(FEEL.shakeWidth);
+    });
+    let t = this.fallAll(record.falls, rattleEnd, true) + 120;
+    if (record.rows.length > 0) {
+      this.popups.push({
+        text: `+${record.score.toLocaleString("en-US")}`,
+        x: this.game.rules.width / 2,
+        y: record.rows[0] - 0.2,
+        from: t + FEEL.frizzHold,
+        to: t + FEEL.frizzHold + 800,
+      });
+      t = this.clear(record.rows, record.cleared, record.settle, t, 0);
+    }
+    return t - this.now;
+  }
+
+  /**
+   * Plays the end of a game: the pile nods off, the nearest to where the
+   * clumps came in first.
+   *
+   * @returns {number} How long it takes.
+   */
+  nodOff() {
+    this.asleepAll = this.now;
+    this.options.sound("over");
+    const { rules } = this.game;
+    const far = Math.hypot(rules.width / 2, rules.height);
+    return far * FEEL.nodOff + 500;
+  }
+
+  /**
+   * Returns how far a square is from where the clumps come in, in squares.
+   *
+   * @param {number} x
+   * @param {number} y
+   * @returns {number}
+   */
+  fromEntry(x, y) {
+    const { rules } = this.game;
+    return Math.hypot(x - (rules.width - 1) / 2, y - rules.sky);
+  }
+
+  /**
+   * Marks that the clump in play turned, squeezing or not.
+   *
+   * @param {boolean} squeezed
+   */
+  turned(squeezed) {
+    this.turnAt = this.now;
+    if (squeezed) this.squeezeAt = this.now;
+  }
+
+  /**
+   * Marks that the clump in play moved sideways.
+   *
+   * @param {number} way
+   */
+  slid(way) {
+    this.lookAside = { way, at: this.now };
+  }
+
+  /**
+   * Moves the view's clock on.
+   *
+   * @param {number} ms
+   */
+  advance(ms) {
+    this.now += ms;
+    const { now } = this;
+    for (const tween of this.tweens) {
+      if (now < tween.from) continue;
+      tween.step(Math.min(1, (now - tween.from) / (tween.to - tween.from)));
+    }
+    this.tweens = this.tweens.filter((tween) => now < tween.to);
+    this.bits = this.bits.filter((b) => now < b.born + b.life);
+    this.bolts = this.bolts.filter((b) => now < b.gone);
+    this.popups = this.popups.filter((p) => now < p.to);
+    const active = this.game.active;
+    if (active) {
+      const last = this.lastActive;
+      if (last.id === active.shape.id) {
+        this.glide.x += last.x - active.x;
+        this.glide.y += last.y - active.y;
+      } else {
+        this.glide = { x: 0, y: -0.6 };
+      }
+      if (Math.abs(this.glide.y) > 3)
+        this.glide.y = Math.sign(this.glide.y) * 3;
+      this.lastActive = { x: active.x, y: active.y, id: active.shape.id };
+    } else {
+      this.lastActive = { x: 0, y: 0, id: "" };
+    }
+    const keep = Math.exp(-ms / FEEL.glide);
+    this.glide.x *= keep;
+    this.glide.y *= keep;
+  }
+
+  /**
+   * Returns whether anything is still moving.
+   *
+   * @returns {boolean}
+   */
+  busy() {
+    return this.tweens.length > 0 || this.bolts.length > 0;
+  }
+
+  /**
+   * Returns how far a fuzzball has nodded off at the end of a game, if it has
+   * begun to.
+   *
+   * @param {number} x
+   * @param {number} y
+   * @returns {'blink' | 'asleep' | null}
+   */
+  nodding(x, y) {
+    if (this.asleepAll < 0) return null;
+    const at = this.asleepAll + this.fromEntry(x, y) * FEEL.nodOff;
+    if (this.now >= at + FEEL.blink) return "asleep";
+    return this.now >= at ? "blink" : null;
+  }
+
+  /**
+   * Returns the mood and gaze of a fuzzball at rest, from what is around it.
+   *
+   * @param {Sprite} s
+   * @param {Seen} board
+   * @returns {{ mood: Mood, look: [number, number] }}
+   */
+  moodOf(s, board) {
+    const { now } = this;
+    const nod = this.nodding(s.x, s.y);
+    if (nod) return { mood: nod, look: [0, 0] };
+    if (s.mood) return { mood: s.mood, look: [0, 0] };
+    if (now >= s.blinkAt && now < s.blinkAt + FEEL.blink) {
+      return { mood: "blink", look: [0, 0] };
+    }
+    if (now >= s.blinkAt + FEEL.blink) {
+      s.blinkAt =
+        now +
+        FEEL.blinkFrom +
+        chance(s.x * 3 + s.y * 5 + now) * (FEEL.blinkTo - FEEL.blinkFrom);
+    }
+    // What tells the player where a clump lands comes before worry.
+    if (board.touched.has(s)) {
+      return { mood: board.snug ? "happy" : "rest", look: [0, -1] };
+    }
+    const rim = this.game.rules.sky;
+    if (board.top <= rim + FEEL.nearRim - 1 && s.y <= board.top + 1) {
+      return { mood: "worried", look: [0, -0.6] };
+    }
+    const gaps = board.gaps[s.y];
+    if (gaps && gaps.length === 1) {
+      const dx = gaps[0] - s.x;
+      return { mood: "rest", look: [Math.sign(dx), 0] };
+    }
+    const covered = this.at[s.y - 2]?.[s.x] && this.at[s.y - 1]?.[s.x];
+    if (covered && now - s.restedAt > FEEL.asleepAfter) {
+      return { mood: "asleep", look: [0, 0] };
+    }
+    return { mood: "rest", look: [0, 0] };
+  }
+
+  /** Draws a frame. */
+  draw() {
+    const { ctx, palette, game, cell, now } = this;
+    const { rules } = game;
+    const rows = rules.height + rules.sky;
+    const ratio = this.ratio ?? 1;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, this.width ?? 0, this.height ?? 0);
+    const wide = this.currentShake();
+    const shakeX = wide
+      ? (wide / 2) * Math.sin(now / 17) * (chance(Math.floor(now / 34)) + 0.5)
+      : 0;
+    const shakeY = wide ? (wide / 3) * Math.cos(now / 13) : 0;
+    ctx.save();
+    ctx.translate(this.ox + shakeX, this.oy + shakeY);
+    const px = (/** @type {number} */ x) => (x + 0.5) * cell;
+    const py = (/** @type {number} */ y) => (y + 0.5) * cell;
+
+    // The board's ground: a tray open at the top, with a lane a column.
+    const top = rules.sky * cell;
+    const bw = rules.width * cell;
+    const bh = rules.height * cell;
+    const rail = Math.max(4, Math.round(cell * 0.16));
+    ctx.fillStyle = palette.board;
+    ctx.fillRect(0, top, bw, bh);
+    ctx.fillStyle = palette.lane;
+    for (let x = 1; x < rules.width; x += 2) {
+      ctx.fillRect(x * cell, top, cell, bh);
+    }
+    const { active } = game;
+    // The lanes under the clump are lit. Nothing is drawn where it will land:
+    // the fuzzballs it will touch say so themselves.
+    /** @type {Set<Sprite>} */
+    const touched = new Set();
+    let snug = false;
+    if (active && this.aiming) {
+      ctx.fillStyle = palette.aim;
+      const cells = squares(active);
+      const cols = new Set(cells.map(([x]) => x));
+      for (const x of cols) ctx.fillRect(x * cell, top, cell, bh);
+      const room = fallRoom(game, active);
+      snug = true;
+      for (const x of cols) {
+        const lowest = Math.max(
+          ...cells.filter((c) => c[0] === x).map((c) => c[1]),
+        );
+        const below = lowest + room + 1;
+        const s = this.at[below]?.[x];
+        if (s) touched.add(s);
+        else if (below < rows) snug = false;
+      }
+    }
+    // The rails static runs between, and the floor.
+    ctx.fillStyle = palette.rim;
+    this.bar(-rail, top - cell * 1.1, rail, bh + cell * 1.1 + rail, rail / 2);
+    this.bar(bw, top - cell * 1.1, rail, bh + cell * 1.1 + rail, rail / 2);
+    this.bar(-rail, top + bh, bw + 2 * rail, rail, rail / 2);
+    // Static climbs the rails as it builds, and sparks at their tops when full.
+    const share = Math.min(1, this.staticShown / rules.shakeCost);
+    const railTop = top - cell * 1.1;
+    const railLength = bh + cell * 1.1;
+    const full = share >= 1;
+    if (share > 0) {
+      ctx.fillStyle = palette.spark;
+      ctx.globalAlpha = full ? 1 : 0.8;
+      const filled = railLength * share;
+      this.bar(-rail, railTop + railLength - filled, rail, filled, rail / 2);
+      this.bar(bw, railTop + railLength - filled, rail, filled, rail / 2);
+      ctx.globalAlpha = 1;
+    }
+    const knob = [
+      { d: circle(0, 0, 0.5), fill: full ? palette.spark : palette.rim },
+    ];
+    paint(ctx, knob, -rail / 2, railTop, rail * 1.9);
+    paint(ctx, knob, bw + rail / 2, railTop, rail * 1.9);
+    if (full) {
+      const flick = this.options.lessMotion ? 0 : Math.floor(now / 140) % 3;
+      for (const x of [-rail / 2, bw + rail / 2]) {
+        const lean = x < 0 ? -1 : 1;
+        paint(
+          ctx,
+          spark(palette, 0.2),
+          x + lean * cell * (0.22 + 0.05 * flick),
+          railTop - cell * (0.2 + 0.07 * flick),
+          cell,
+        );
+      }
+    }
+    // The rim: the line the pile must stay under.
+    ctx.strokeStyle = palette.rim;
+    ctx.lineWidth = Math.max(1, cell * 0.04);
+    ctx.setLineDash([cell * 0.12, cell * 0.2]);
+    ctx.beginPath();
+    ctx.moveTo(0, top);
+    ctx.lineTo(bw, top);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // What the fuzzballs at rest can see.
+    /** @type {(number[] | null)[]} */
+    const gaps = [];
+    let pileTop = rows;
+    for (let y = 0; y < rows; y++) {
+      const empty = [];
+      for (let x = 0; x < rules.width; x++) {
+        if (!this.at[y][x]) empty.push(x);
+      }
+      gaps.push(empty.length === rules.width ? null : empty);
+      if (empty.length < rules.width && y < pileTop) pileTop = y;
+    }
+    /** @type {Seen} */
+    const board = { gaps, top: pileTop, touched, snug };
+
+    // Fuzzballs at rest.
+    for (let y = rows - 1; y >= 0; y--) {
+      for (let x = 0; x < rules.width; x++) {
+        const s = this.at[y][x];
+        if (s) this.drawSprite(s, board, true);
+      }
+    }
+    for (const s of this.leaving) this.drawSprite(s, board, false);
+
+    // The clump in play.
+    if (active) {
+      const sinceTurn = now - this.turnAt;
+      const pop =
+        sinceTurn < FEEL.turnTime
+          ? FEEL.turnPop +
+            (1 - FEEL.turnPop) * easeOut(sinceTurn / FEEL.turnTime)
+          : 1;
+      const sinceSqueeze = now - this.squeezeAt;
+      const squeeze =
+        sinceSqueeze < 160
+          ? 0.14 * Math.sin((Math.PI * sinceSqueeze) / 160)
+          : 0;
+      const aside =
+        now - this.lookAside.at < 220 ? this.lookAside.way * 0.7 : 0;
+      const breath = this.settling ? 0.03 * Math.sin(now / 60) : 0;
+      for (const [x, y] of squares(active)) {
+        const cx = px(x + this.glide.x);
+        const cy = py(y + this.glide.y);
+        // A clump the game ended on nods off with the pile.
+        const nod = this.nodding(x, y);
+        const ops = fuzzball(palette, active.shape.kind, {
+          mood: nod ?? (this.settling ? "happy" : "rest"),
+          look: nod ? [0, 0] : [aside, 1],
+        });
+        paint(
+          ctx,
+          ops,
+          cx,
+          cy,
+          cell * SIZE * pop * (1 - squeeze),
+          cell * SIZE * pop * (1 + squeeze * 0.6 + breath),
+        );
+      }
+    }
+
+    // Static along the rows.
+    for (const b of this.bolts) {
+      if (now < b.from) continue;
+      const p = Math.min(1, (now - b.from) / (b.to - b.from));
+      const fade = now > b.to ? 1 - (now - b.to) / (b.gone - b.to) : 1;
+      const head = -0.4 + (rules.width + 0.8) * p;
+      const flicker = this.options.lessMotion ? 0 : Math.floor(now / 45);
+      ctx.save();
+      ctx.translate(0, py(b.y));
+      ctx.scale(cell, cell);
+      ctx.globalAlpha = fade;
+      ctx.strokeStyle = palette.spark;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 0.075;
+      ctx.stroke(new Path2D(bolt(-0.1, 0, head, 0, b.y * 7 + flicker, 0.22)));
+      ctx.restore();
+      if (p < 1) paint(ctx, spark(palette, 0.22), head * cell, py(b.y), cell);
+    }
+
+    // Loose bits.
+    for (const b of this.bits) {
+      if (now < b.born) continue;
+      const age = (now - b.born) / 1000;
+      const p = (now - b.born) / b.life;
+      const slow = 1 - Math.exp(-age * 5);
+      const x = b.x + (b.vx * slow) / 5;
+      const y = b.y + (b.vy * slow) / 5 + 0.9 * age * age;
+      paint(ctx, tuft(b.color, b.seed), px(x), py(y), cell, cell, 1 - p * p);
+    }
+
+    // Numbers earned.
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const p of this.popups) {
+      if (now < p.from) continue;
+      const t = (now - p.from) / (p.to - p.from);
+      ctx.globalAlpha = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3;
+      ctx.font = `700 ${Math.round(cell * 0.62)}px system-ui, sans-serif`;
+      ctx.lineWidth = cell * 0.12;
+      ctx.strokeStyle = palette.page;
+      ctx.fillStyle = palette.ink;
+      const y = py(p.y) - easeOut(t) * cell * 0.7;
+      ctx.strokeText(p.text, p.x * cell, y);
+      ctx.fillText(p.text, p.x * cell, y);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  /**
+   * Fills a bar with rounded ends.
+   *
+   * @param {number} x
+   * @param {number} y
+   * @param {number} w
+   * @param {number} h
+   * @param {number} r
+   */
+  bar(x, y, w, h, r) {
+    const { ctx } = this;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.fill();
+  }
+
+  /**
+   * Draws a fuzzball of the pile.
+   *
+   * @param {Sprite} s
+   * @param {Seen} board
+   * @param {boolean} resting Whether it is on the pile, not hopping off it.
+   */
+  drawSprite(s, board, resting) {
+    const { ctx, palette, cell } = this;
+    const cx = (s.x + 0.5) * cell;
+    const cy = (s.y + s.oy + 0.5) * cell;
+    const { mood, look } = this.moodOf(s, board);
+    const ops = fuzzball(palette, s.kind, { mood, look, onEnd: s.onEnd });
+    // One the clump will touch stands a little taller, and bobs.
+    const waits = board.touched.has(s) && !this.options.lessMotion;
+    const perk = waits ? PERK : 1;
+    const bob = waits ? BOB * cell * (1 + Math.sin(this.now / 130)) : 0;
+    const size = cell * SIZE * s.scale;
+    const sy = s.sy * perk;
+    const foot = resting ? (1 - sy) * cell * 0.4 - bob : 0;
+    if (s.spin) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((s.spin * Math.PI) / 180);
+      paint(ctx, ops, 0, 0, size * s.sx, size * s.sy, s.alpha);
+      ctx.restore();
+    } else {
+      paint(ctx, ops, cx, cy + foot, size * s.sx, size * sy, s.alpha);
+    }
+  }
+}
+
+/**
+ * Draws the clumps still to come this round, small and in rows.
+ *
+ * @param {HTMLCanvasElement} canvas
+ * @param {Palette} palette
+ * @param {Shape[]} shapes In an order that says nothing of who comes first.
+ * @param {number} ratio Device pixels to a CSS px.
+ */
+function drawWaiting(canvas, palette, shapes, ratio) {
+  const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
+  const w = canvas.clientWidth || canvas.width / ratio;
+  const h = canvas.clientHeight || canvas.height / ratio;
+  if (canvas.width !== Math.round(w * ratio)) {
+    canvas.width = Math.round(w * ratio);
+    canvas.height = Math.round(h * ratio);
+  }
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const boxes = shapes.map((shape) => {
+    const cells = turned(shape, 0);
+    const xs = cells.map((c) => c[0]);
+    const ys = cells.map((c) => c[1]);
+    return {
+      shape,
+      cells,
+      left: Math.min(...xs),
+      top: Math.min(...ys),
+      cols: Math.max(...xs) - Math.min(...xs) + 1,
+      rows: Math.max(...ys) - Math.min(...ys) + 1,
+    };
+  });
+  const gap = 0.9;
+  /**
+   * Returns the clumps in rows no wider than the canvas.
+   *
+   * @param {number} size A square's side.
+   * @returns {(typeof boxes)[]}
+   */
+  const rowsAt = (size) => {
+    /** @type {(typeof boxes)[]} */
+    const out = [[]];
+    let used = 0;
+    for (const box of boxes) {
+      if (used > 0 && (used + box.cols) * size > w) {
+        out.push([]);
+        used = 0;
+      }
+      out[out.length - 1].push(box);
+      used += box.cols + gap;
+    }
+    return out;
+  };
+  // The biggest square that lets every clump fit: in 1 row if they can, and
+  // in 2 if not.
+  let cell = Math.floor(h / 2.3);
+  let laid = rowsAt(cell);
+  while (cell > 4 && laid.length * cell * 2.2 > h) {
+    cell--;
+    laid = rowsAt(cell);
+  }
+  const lineTall = cell * 2.2;
+  const topOf = (h - laid.length * lineTall) / 2;
+  laid.forEach((line, i) => {
+    let x = 0;
+    for (const box of line) {
+      const y = topOf + i * lineTall + ((2 - box.rows) * cell) / 2 + cell * 0.1;
+      for (const [cx, cy] of box.cells) {
+        paint(
+          ctx,
+          fuzzball(palette, box.shape.kind, {}),
+          x + (cx - box.left + 0.5) * cell,
+          y + (cy - box.top + 0.5) * cell,
+          cell,
+          cell,
+        );
+      }
+      x += (box.cols + gap) * cell;
+    }
+  });
+}
+
+/**
+ * Draws a shape small, for the pocket.
+ *
+ * @param {HTMLCanvasElement} canvas
+ * @param {Palette} palette
+ * @param {Shape | null} shape
+ * @param {number} ratio Device pixels to a CSS px.
+ * @param {boolean} [dim] Whether it can't be used now.
+ */
+function drawPreview(canvas, palette, shape, ratio, dim = false) {
+  const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
+  const w = canvas.clientWidth || canvas.width / ratio;
+  const h = canvas.clientHeight || canvas.height / ratio;
+  if (canvas.width !== Math.round(w * ratio)) {
+    canvas.width = Math.round(w * ratio);
+    canvas.height = Math.round(h * ratio);
+  }
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  if (!shape) return;
+  const cells = turned(shape, 0);
+  const xs = cells.map((c) => c[0]);
+  const ys = cells.map((c) => c[1]);
+  const cols = Math.max(...xs) - Math.min(...xs) + 1;
+  const rows = Math.max(...ys) - Math.min(...ys) + 1;
+  const cell = Math.min(w / 4.2, h / 2.3);
+  const left = (w - cols * cell) / 2 - Math.min(...xs) * cell;
+  const top = (h - rows * cell) / 2 - Math.min(...ys) * cell;
+  for (const [x, y] of cells) {
+    paint(
+      ctx,
+      fuzzball(palette, shape.kind, {}),
+      left + (x + 0.5) * cell,
+      top + (y + 0.5) * cell,
+      cell,
+      cell,
+      dim ? 0.4 : 1,
+    );
+  }
+}
+
+return { BoardView, drawWaiting, drawPreview };
+})();
+__m["play.mjs"] = (() => {
+/**
+ * Runs a game by the clock: how a clump falls and settles, what each key and
+ * touch does, and which sound goes with it.
+ */
+
+/**
+ * @import { Palette } from '../../art/fuzz.mjs'
+ * @import { PlaySound } from './view.mjs'
+ */
+
+const {
+  canShake,
+  drop,
+  entry,
+  fall,
+  fallRoom,
+  fallTime,
+  move,
+  newGame,
+  rest,
+  shake,
+  shapeById,
+  shapesAt,
+  squares,
+  turn,
+  usePocket,
+} = __m["engine.mjs"];
+const { FEEL } = __m["feel.mjs"];
+const { BoardView } = __m["view.mjs"];
+
+/**
+ * @typedef {'ready' | 'play' | 'busy' | 'paused' | 'over'} Phase Where a
+ *   game stands. It is `busy` while what a rest or a shake set off still
+ *   plays: the clump can be moved, and waits to fall.
+ */
+
+/**
+ * @typedef {object} PlaySettings
+ * @property {boolean} lessMotion
+ * @property {boolean} relaxed Clumps wait for the player and never fall on
+ *   their own.
+ * @property {boolean} flickDrops Whether a flick down drops the clump.
+ * @property {'swipe' | 'tap' | 'buttons'} touch
+ */
+
+/**
+ * @typedef {object} PlayOptions
+ * @property {HTMLCanvasElement} canvas
+ * @property {Palette} palette
+ * @property {PlaySettings} settings
+ * @property {PlaySound} sound
+ * @property {() => void} changed Called when anything the page shows may
+ *   have changed.
+ * @property {(text: string) => void} say Called with a line worth telling
+ *   the player.
+ */
+
+class Play {
+  /**
+   * @param {PlayOptions} options
+   */
+  constructor(options) {
+    this.options = options;
+    this.settings = options.settings;
+    /** @type {Phase} */
+    this.phase = "ready";
+    /** @type {Phase} */
+    this.phaseBeforePause = "play";
+    this.game = newGame({}, 1);
+    this.view = new BoardView(options.canvas, this.game, options.palette, {
+      lessMotion: options.settings.lessMotion,
+      sound: options.sound,
+    });
+    this.settledAt = 0;
+    this.fallClock = 0;
+    this.settleClock = 0;
+    this.settleMoves = 0;
+    this.dropWaiting = false;
+    this.overAt = -1;
+    this.nearRim = false;
+    /** @type {{ left: number, right: number, down: boolean }} */
+    this.held = { left: -1, right: -1, down: false };
+    /** @type {{ id: number, x: number, y: number, at: number, lastX: number, lastY: number, axis: '' | 'x' | 'down' | 'up' | 'done', trail: { at: number, y: number }[] } | null} */
+    this.touch = null;
+    this.clock = 0;
+  }
+
+  /**
+   * Starts a new game.
+   *
+   * @param {number} seed
+   */
+  start(seed) {
+    this.game = newGame({}, seed);
+    this.view.game = this.game;
+    this.view.sync();
+    this.phase = "play";
+    this.fallClock = 0;
+    this.settleClock = 0;
+    this.settleMoves = 0;
+    this.dropWaiting = false;
+    this.overAt = -1;
+    this.nearRim = false;
+    this.options.sound("start");
+    this.options.changed();
+  }
+
+  /** Stops the clock, or starts it again. */
+  pause() {
+    if (this.phase === "play" || this.phase === "busy") {
+      this.phaseBeforePause = this.phase;
+      this.phase = "paused";
+      this.held = { left: -1, right: -1, down: false };
+      this.options.sound("pause");
+    } else if (this.phase === "paused") {
+      this.phase = this.phaseBeforePause;
+      this.options.sound("resume");
+    }
+    this.options.changed();
+  }
+
+  /**
+   * Moves the game on by some time.
+   *
+   * @param {number} ms
+   */
+  step(ms) {
+    if (this.phase === "paused" || this.phase === "ready") return;
+    this.clock += ms;
+    this.view.aiming = this.phase === "play";
+    this.view.advance(ms);
+    if (this.phase === "over") return;
+    if (this.phase === "busy" && this.view.now >= this.settledAt) {
+      if (this.game.over) {
+        this.phase = "over";
+        this.overAt = this.clock + this.view.nodOff();
+        this.options.changed();
+        return;
+      }
+      this.phase = "play";
+      this.fallClock = 0;
+      if (this.dropWaiting) {
+        this.dropWaiting = false;
+        this.dropNow();
+        return;
+      }
+    }
+    this.keys(ms);
+    if (this.phase === "play") this.gravity(ms);
+  }
+
+  /**
+   * Lets the clump fall and settle as time passes.
+   *
+   * @param {number} ms
+   */
+  gravity(ms) {
+    const { game, settings } = this;
+    if (!game.active) return;
+    if (fallRoom(game) === 0) {
+      if (settings.relaxed) {
+        this.view.settling = false;
+        return;
+      }
+      this.view.settling = true;
+      this.settleClock += ms;
+      if (this.settleClock >= FEEL.settle) this.comeToRest(false);
+      return;
+    }
+    this.view.settling = false;
+    this.settleClock = 0;
+    const every = this.held.down
+      ? FEEL.softRow
+      : settings.relaxed
+        ? Infinity
+        : fallTime(game.rules, game.level);
+    this.fallClock += ms;
+    while (this.fallClock >= every) {
+      this.fallClock -= every;
+      if (!fall(game)) break;
+      if (this.held.down) this.options.sound("step");
+    }
+  }
+
+  /**
+   * Repeats a held arrow key.
+   *
+   * @param {number} ms
+   */
+  keys(ms) {
+    for (const side of /** @type {const} */ (["left", "right"])) {
+      if (this.held[side] < 0) continue;
+      const before = this.held[side];
+      this.held[side] += ms;
+      const after = this.held[side];
+      if (after < FEEL.keyDelay) continue;
+      const repeats =
+        Math.floor((after - FEEL.keyDelay) / FEEL.keyRepeat) -
+        Math.floor(Math.max(-1, (before - FEEL.keyDelay) / FEEL.keyRepeat));
+      for (let i = 0; i < repeats; i++) this.slide(side === "left" ? -1 : 1);
+    }
+  }
+
+  /**
+   * Returns whether the clump can be moved, turned or pocketed now.
+   *
+   * @returns {boolean}
+   */
+  movable() {
+    return (this.phase === "play" || this.phase === "busy") && !this.game.over;
+  }
+
+  /**
+   * Puts the settling off after a move, a few times for each clump.
+   *
+   * @param {boolean} onPile Whether the clump was on the pile before it
+   *   moved. One in the air has no settling to put off.
+   */
+  stirred(onPile) {
+    if (!onPile) return;
+    if (this.settleMoves < FEEL.settleMoves) {
+      this.settleMoves++;
+      this.settleClock = 0;
+    }
+  }
+
+  /**
+   * Moves the clump a column.
+   *
+   * @param {number} way -1 for left.
+   * @returns {boolean} Whether it moved.
+   */
+  slide(way) {
+    if (!this.movable()) return false;
+    const onPile = fallRoom(this.game) === 0;
+    if (!move(this.game, way)) return false;
+    this.view.slid(way);
+    this.options.sound("move");
+    this.stirred(onPile);
+    return true;
+  }
+
+  /**
+   * Turns the clump a quarter.
+   *
+   * @param {1 | -1} way 1 for clockwise.
+   */
+  turn(way) {
+    if (!this.movable()) return;
+    const onPile = fallRoom(this.game) === 0;
+    const nudge = turn(this.game, way);
+    if (!nudge) {
+      this.options.sound("refuse");
+      return;
+    }
+    const squeezed = nudge[0] !== 0 || nudge[1] !== 0;
+    this.view.turned(squeezed);
+    this.options.sound(squeezed ? "squeeze" : "turn");
+    this.stirred(onPile);
+  }
+
+  /** Moves the clump down a row, or sets it down if it is on the pile. */
+  down() {
+    if (this.phase !== "play") return;
+    if (fall(this.game)) {
+      this.fallClock = 0;
+      this.options.sound("step");
+    } else if (this.settings.relaxed) {
+      this.comeToRest(false);
+    }
+  }
+
+  /** Drops the clump onto the pile. */
+  dropNow() {
+    if (this.phase === "busy") {
+      this.dropWaiting = true;
+      return;
+    }
+    if (this.phase !== "play") return;
+    this.comeToRest(true);
+  }
+
+  /** Tucks the clump in the pocket, or swaps it with the one there. */
+  pocket() {
+    if (!this.movable()) return;
+    if (!usePocket(this.game)) {
+      this.options.sound("refuse");
+      return;
+    }
+    this.options.sound("pocket");
+    this.fallClock = 0;
+    this.settleClock = 0;
+    this.settleMoves = 0;
+    if (this.game.over) this.end();
+    this.options.changed();
+  }
+
+  /** Shakes the board, if the meter is full. */
+  shakeNow() {
+    if (this.phase !== "play" || !canShake(this.game)) return;
+    const record = shake(this.game);
+    if (!record) return;
+    const ms = this.view.shake(record);
+    this.phase = "busy";
+    this.settledAt = this.view.now + ms + FEEL.entry;
+    this.checkRim(ms);
+    this.options.changed();
+  }
+
+  /**
+   * Brings the clump to rest and plays what follows.
+   *
+   * @param {boolean} dropped
+   */
+  comeToRest(dropped) {
+    const { game, options } = this;
+    const fullBefore = canShake(game);
+    const shapesBefore = shapesAt(game.rules, game.level).length;
+    const record = dropped ? drop(game) : rest(game);
+    if (!record) return;
+    // A clump with no room to rest has not landed: it stays as the pile nods off.
+    if (record.placed.length > 0) options.sound(dropped ? "drop" : "land");
+    const ms = this.view.lock(record, dropped);
+    this.view.settling = false;
+    this.phase = "busy";
+    this.settledAt = this.view.now + ms + FEEL.entry;
+    this.fallClock = 0;
+    this.settleClock = 0;
+    this.settleMoves = 0;
+    if (!fullBefore && canShake(game)) {
+      options.sound("static-full", { at: ms });
+      options.say("Shake ready");
+    }
+    if (record.levelAfter > record.levelBefore) {
+      const arrived = shapesAt(game.rules, game.level).length > shapesBefore;
+      options.sound(arrived ? "arrive" : "level", { at: ms });
+      options.say(
+        arrived ? `Level ${game.level}, new shapes` : `Level ${game.level}`,
+      );
+    }
+    this.checkRim(ms);
+    options.changed();
+  }
+
+  /**
+   * Plays a sound once as the pile comes near the rim, and once as it gets
+   * clear again.
+   *
+   * @param {number} after
+   */
+  checkRim(after) {
+    const { game } = this;
+    const top = game.grid.findIndex((row) => row.some((c) => c !== null));
+    const near = top >= 0 && top <= game.rules.sky + FEEL.nearRim - 1;
+    if (near !== this.nearRim && !game.over) {
+      this.options.sound(near ? "worry" : "relief", { at: after });
+    }
+    this.nearRim = near;
+  }
+
+  /** Ends the game at once, as when a pocketed clump has no room to come in. */
+  end() {
+    this.phase = "busy";
+    this.settledAt = this.view.now;
+  }
+
+  /**
+   * Returns whether the end of the game has finished playing.
+   *
+   * @returns {boolean}
+   */
+  ended() {
+    return this.phase === "over" && this.clock >= this.overAt;
+  }
+
+  /**
+   * Handles a key going down.
+   *
+   * @param {string} key The key's name, as `KeyboardEvent.key` gives it.
+   * @param {boolean} repeat
+   * @returns {boolean} Whether the key was the game's.
+   */
+  keyDown(key, repeat) {
+    const k = key.length === 1 ? key.toLowerCase() : key;
+    switch (k) {
+      case "ArrowLeft":
+        if (!repeat) {
+          this.held.left = 0;
+          this.held.right = -1;
+          this.slide(-1);
+        }
+        return true;
+      case "ArrowRight":
+        if (!repeat) {
+          this.held.right = 0;
+          this.held.left = -1;
+          this.slide(1);
+        }
+        return true;
+      case "ArrowDown":
+        if (!repeat) {
+          this.held.down = true;
+          this.down();
+        }
+        return true;
+      case "ArrowUp":
+      case "x":
+        if (!repeat) this.turn(1);
+        return true;
+      case "z":
+      case "Control":
+        if (!repeat) this.turn(-1);
+        return true;
+      case " ":
+        if (!repeat) this.dropNow();
+        return true;
+      case "c":
+      case "Shift":
+        if (!repeat) this.pocket();
+        return true;
+      case "s":
+        if (!repeat) this.shakeNow();
+        return true;
+      case "p":
+      case "Escape":
+        if (!repeat) this.pause();
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  /**
+   * Handles a key coming up.
+   *
+   * @param {string} key
+   */
+  keyUp(key) {
+    if (key === "ArrowLeft") this.held.left = -1;
+    if (key === "ArrowRight") this.held.right = -1;
+    if (key === "ArrowDown") this.held.down = false;
+  }
+
+  /**
+   * Handles a finger or a mouse going down on the board.
+   *
+   * @param {number} id
+   * @param {number} x In CSS px, from the canvas's left.
+   * @param {number} y
+   */
+  touchStart(id, x, y) {
+    if (this.touch) return;
+    this.touch = {
+      id,
+      x,
+      y,
+      at: this.clock,
+      lastX: x,
+      lastY: y,
+      axis: "",
+      trail: [{ at: this.clock, y }],
+    };
+  }
+
+  /**
+   * Handles a finger moving.
+   *
+   * @param {number} id
+   * @param {number} x
+   * @param {number} y
+   */
+  touchMove(id, x, y) {
+    const t = this.touch;
+    if (!t || t.id !== id || t.axis === "done") return;
+    if (this.settings.touch !== "swipe") return;
+    const cell = this.view.cell;
+    const dx = x - t.x;
+    const dy = y - t.y;
+    if (t.axis === "") {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < FEEL.tapTravel) return;
+      t.axis = Math.abs(dx) > Math.abs(dy) ? "x" : dy > 0 ? "down" : "up";
+    }
+    if (t.axis === "x") {
+      let steps = Math.trunc((x - t.lastX) / cell);
+      t.lastX += steps * cell;
+      while (steps !== 0) {
+        this.slide(Math.sign(steps));
+        steps -= Math.sign(steps);
+      }
+      return;
+    }
+    if (t.axis === "up") {
+      if (dy < -1.5 * cell) {
+        this.pocket();
+        t.axis = "done";
+      }
+      return;
+    }
+    t.trail.push({ at: this.clock, y });
+    while (t.trail.length > 1 && this.clock - t.trail[0].at > FEEL.flickTime) {
+      t.trail.shift();
+    }
+    const quick = y - t.trail[0].y;
+    if (this.settings.flickDrops && quick >= FEEL.flickRows * cell) {
+      this.dropNow();
+      t.axis = "done";
+      return;
+    }
+    let rows = Math.trunc((y - t.lastY) / cell);
+    t.lastY += rows * cell;
+    while (rows > 0) {
+      this.down();
+      rows--;
+    }
+  }
+
+  /**
+   * Handles a finger lifting.
+   *
+   * @param {number} id
+   * @param {number} x
+   * @param {number} y
+   */
+  touchEnd(id, x, y) {
+    const t = this.touch;
+    if (!t || t.id !== id) return;
+    this.touch = null;
+    if (t.axis !== "" || this.clock - t.at > FEEL.tapTime) return;
+    if (this.settings.touch === "tap") {
+      this.tapColumn(Math.floor((x - this.view.ox) / this.view.cell));
+    } else if (this.settings.touch === "swipe") {
+      this.turn(1);
+    }
+  }
+
+  /**
+   * Sends the clump to a column, or drops it if it is there already.
+   *
+   * @param {number} column
+   */
+  tapColumn(column) {
+    const { game } = this;
+    if (!game.active) return;
+    const xs = squares(game.active).map(([x]) => x);
+    const left = Math.min(...xs);
+    const right = Math.max(...xs);
+    if (column >= left && column <= right) {
+      this.dropNow();
+      return;
+    }
+    const wide = right - left + 1;
+    const target = Math.max(
+      0,
+      Math.min(game.rules.width - wide, column - Math.floor((wide - 1) / 2)),
+    );
+    let steps = target - left;
+    while (steps !== 0 && this.slide(Math.sign(steps))) {
+      steps -= Math.sign(steps);
+    }
+  }
+
+  /**
+   * Sets the game up as a picture says, for the mocks.
+   *
+   * @param {object} spec
+   * @param {string[]} spec.rows The board's rows, top first: a digit for a
+   *   fuzzball's kind, a dot for an empty square.
+   * @param {string[]} [spec.queue] Shape ids in the order they come, the
+   *   first in play. The crowd shows the rest of them among the waiting.
+   * @param {string[]} [spec.waiting] The others waiting, instead of what is
+   *   left of a set.
+   * @param {{ turn: number, x: number }} [spec.active] How the clump in
+   *   play is turned, and its box's left column.
+   * @param {string | null} [spec.pocket]
+   * @param {number} [spec.score]
+   * @param {number} [spec.cleared]
+   * @param {number} [spec.level]
+   * @param {number} [spec.static]
+   * @param {number} [spec.seed]
+   */
+  setUp(spec) {
+    this.start(spec.seed ?? 1);
+    const { game } = this;
+    const total = game.grid.length;
+    spec.rows.forEach((row, i) => {
+      const y = total - spec.rows.length + i;
+      [...row].forEach((ch, x) => {
+        game.grid[y][x] = ch === "." ? null : { kind: Number(ch) };
+      });
+    });
+    if (spec.queue) {
+      const shapes = spec.queue.map(shapeById);
+      game.active = entry(game.rules, shapes[0]);
+      game.queue = shapes.slice(1);
+      game.bag = spec.waiting
+        ? spec.waiting.map(shapeById)
+        : shapesAt(game.rules, spec.level ?? 1).filter(
+            (shape) => !shapes.includes(shape),
+          );
+    }
+    if (spec.active && game.active) {
+      game.active = { ...game.active, ...spec.active };
+    }
+    game.pocket = spec.pocket ? shapeById(spec.pocket) : null;
+    game.score = spec.score ?? 0;
+    game.rows = spec.cleared ?? 0;
+    game.level = spec.level ?? 1;
+    game.static = spec.static ?? 0;
+    this.view.sync();
+    this.options.changed();
+  }
+}
+
+return { Play };
+})();
+__m["main.mjs"] = (() => {
+/**
+ * The page around the board: the numbers, the buttons, the cards, the sound
+ * and the clock that drives a game.
+ *
+ * Its row of switches stands in for the house's bar and settings, which a
+ * build would use instead.
+ *
+ * @import { SoundOptions } from './view.mjs'
+ */
+
+const { FELT, MIDNIGHT } = __m["fuzz.mjs"];
+const { canShake, waiting } = __m["engine.mjs"];
+const { LADDER, SOUNDS } = __m["sounds.mjs"];
+const { RATE } = __m["synth.mjs"];
+const { Play } = __m["play.mjs"];
+const { drawPreview, drawWaiting } = __m["view.mjs"];
+
+const NAME = "Fuzz Dump";
+const query = new URLSearchParams(location.search);
+const manual = query.has("manual");
+
+/**
+ * Returns an element of the page by its id.
+ *
+ * @param {string} id
+ * @returns {HTMLElement}
+ */
+function el(id) {
+  return /** @type {HTMLElement} */ (document.getElementById(id));
+}
+
+const settings = {
+  sound: !query.has("quiet"),
+  lessMotion:
+    query.has("less-motion") ||
+    (!manual && matchMedia("(prefers-reduced-motion: reduce)").matches),
+  light: query.get("palette") === "felt",
+  relaxed: query.has("relaxed"),
+  flickDrops: true,
+  touch: /** @type {'swipe' | 'tap' | 'buttons'} */ (
+    query.get("touch") ?? "swipe"
+  ),
+};
+
+/** @type {AudioContext | null} */
+let audio = null;
+/** @type {Record<string, AudioBuffer>} */
+const buffers = {};
+/** @type {{ name: string, at: number, rate: number, gain: number }[]} */
+const soundLog = [];
+
+/** Makes the sounds ready, on the first press the browser lets them play after. */
+function wakeSound() {
+  if (manual) return;
+  if (!audio) {
+    audio = new AudioContext();
+    for (const [name, recipe] of Object.entries(SOUNDS)) {
+      const samples = recipe.make();
+      const buffer = audio.createBuffer(1, samples.length, RATE);
+      buffer.copyToChannel(samples, 0);
+      buffers[name] = buffer;
+    }
+  }
+  if (audio.state === "suspended") void audio.resume();
+}
+
+/**
+ * Plays a sound.
+ *
+ * @param {string} name
+ * @param {SoundOptions} [options]
+ */
+function sound(name, options = {}) {
+  const rate =
+    LADDER[Math.min(LADDER.length - 1, Math.floor(options.rate ?? 0))];
+  const gain = options.gain ?? 1;
+  const at = Math.max(0, options.at ?? 0);
+  if (manual) {
+    soundLog.push({ name, at: play.clock + at, rate, gain });
+    return;
+  }
+  if (!settings.sound || !audio || !buffers[name]) return;
+  const source = audio.createBufferSource();
+  source.buffer = buffers[name];
+  source.playbackRate.value = rate;
+  const level = audio.createGain();
+  level.gain.value = gain;
+  source.connect(level).connect(audio.destination);
+  source.start(audio.currentTime + at / 1000);
+}
+
+let sayUntil = 0;
+
+/**
+ * Shows a line under the board for a few seconds.
+ *
+ * @param {string} text
+ */
+function say(text) {
+  el("say").textContent = text;
+  el("say").classList.add("on");
+  sayUntil = play.clock + 3200;
+}
+
+const canvas = /** @type {HTMLCanvasElement} */ (el("board"));
+const play = new Play({
+  canvas,
+  palette: settings.light ? FELT : MIDNIGHT,
+  settings,
+  sound,
+  changed: () => hud(),
+  say,
+});
+
+/**
+ * Returns a number with commas, as scores are written.
+ *
+ * @param {number} n
+ * @returns {string}
+ */
+function withCommas(n) {
+  return n.toLocaleString("en-US");
+}
+
+/**
+ * Returns the best score kept on this device.
+ *
+ * @returns {number}
+ */
+function best() {
+  try {
+    return Number(localStorage.getItem(bestKey()) ?? 0);
+  } catch {
+    return 0;
+  }
+}
+
+/** Whether this game was relaxed at any point, which sets where its score is kept. */
+let relaxedGame = settings.relaxed;
+
+/**
+ * Returns the name the best score is kept under, apart for relaxed games.
+ *
+ * @returns {string}
+ */
+function bestKey() {
+  return relaxedGame ? "fuzz-sketch-best-relaxed" : "fuzz-sketch-best";
+}
+
+let shown = "";
+
+/** Brings the numbers, the meter and the small pictures up to date. */
+function hud() {
+  const { game, view } = play;
+  const ratio = devicePixelRatio || 1;
+  const key = [
+    game.score,
+    game.level,
+    game.rows,
+    view.staticShown,
+    waiting(game)
+      .map((s) => s.id)
+      .join(),
+    game.pocket?.id,
+    game.pocketUsed,
+    play.phase,
+    settings.light,
+  ].join("|");
+  if (key === shown) return;
+  shown = key;
+  el("score").textContent = withCommas(game.score);
+  el("level").textContent = String(game.level);
+  el("rows").textContent = String(game.rows);
+  drawWaiting(
+    /** @type {HTMLCanvasElement} */ (el("waiting")),
+    view.palette,
+    waiting(game),
+    ratio,
+  );
+  drawPreview(
+    /** @type {HTMLCanvasElement} */ (el("pocketView")),
+    view.palette,
+    game.pocket,
+    ratio,
+    game.pocketUsed,
+  );
+  const full = canShake(game);
+  const share = Math.min(1, view.staticShown / game.rules.shakeCost);
+  el("meterFill").style.width = `${Math.round(share * 100)}%`;
+  el("shake").classList.toggle("full", full);
+  el("shake").setAttribute("aria-disabled", String(!full));
+  el("pocket").setAttribute("aria-disabled", String(game.pocketUsed));
+  el("pause").textContent = play.phase === "paused" ? "Resume" : "Pause";
+}
+
+/**
+ * Shows a card over the board, or takes it away.
+ *
+ * @param {'start' | 'paused' | 'over' | 'help' | ''} which
+ */
+function card(which) {
+  const box = el("card");
+  box.hidden = which === "";
+  box.dataset.card = which;
+  const { game } = play;
+  const title = el("cardTitle");
+  const body = el("cardBody");
+  const main = el("cardMain");
+  const other = el("cardOther");
+  other.hidden = true;
+  el("help").hidden = which !== "help";
+  body.hidden = which === "help";
+  if (which === "start") {
+    title.textContent = NAME;
+    body.textContent = "Fill a row from wall to wall to clear it.";
+    main.textContent = "Play";
+    other.textContent = "How to play";
+    other.hidden = false;
+  } else if (which === "paused") {
+    title.textContent = "Paused";
+    body.textContent = "";
+    main.textContent = "Resume";
+    other.textContent = "New game";
+    other.hidden = false;
+  } else if (which === "over") {
+    const record = game.score > best();
+    const rows = game.rows === 1 ? "1 row" : `${game.rows} rows`;
+    const line = `Score ${withCommas(game.score)}. ${rows}, level ${game.level}.`;
+    title.textContent = record ? "New best" : "Game over";
+    body.textContent = record ? line : `${line} Best ${withCommas(best())}.`;
+    main.textContent = "New game";
+    if (record) {
+      sound("best", { at: 200 });
+      try {
+        localStorage.setItem(bestKey(), String(game.score));
+      } catch {
+        // A page opened from a file may have nowhere to keep a best.
+      }
+    }
+  } else if (which === "help") {
+    title.textContent = "How to play";
+    main.textContent = "Close";
+  }
+}
+
+let cardShown = "start";
+
+/** Starts a fresh game and takes any card away. */
+function newGame() {
+  wakeSound();
+  const seed = Number(query.get("seed") ?? Date.now() % 1000000);
+  relaxedGame = settings.relaxed;
+  play.start(seed);
+  cardShown = "";
+  card("");
+  fit();
+}
+
+/** Fits the board to its part of the page. */
+function fit() {
+  const stage = el("stage");
+  play.view.resize(
+    stage.clientWidth,
+    stage.clientHeight,
+    devicePixelRatio || 1,
+  );
+  shown = "";
+  hud();
+  play.view.draw();
+}
+
+/** Brings the switches up to date with the settings. */
+function switches() {
+  document.body.dataset.palette = settings.light ? "felt" : "midnight";
+  document.body.dataset.touch = settings.touch;
+  play.view.palette = settings.light ? FELT : MIDNIGHT;
+  play.view.options.lessMotion = settings.lessMotion;
+  el("swSound").setAttribute("aria-pressed", String(settings.sound));
+  el("swMotion").setAttribute("aria-pressed", String(settings.lessMotion));
+  el("swLight").setAttribute("aria-pressed", String(settings.light));
+  el("swRelaxed").setAttribute("aria-pressed", String(settings.relaxed));
+  el("swFlick").setAttribute("aria-pressed", String(settings.flickDrops));
+  el("swTouch").textContent = {
+    swipe: "Touch: swipe",
+    tap: "Touch: tap a column",
+    buttons: "Touch: buttons",
+  }[settings.touch];
+  shown = "";
+  fit();
+}
+
+/**
+ * Runs something when a button is pressed.
+ *
+ * @param {string} id
+ * @param {() => void} run
+ */
+function press(id, run) {
+  el(id).addEventListener("click", () => {
+    wakeSound();
+    run();
+  });
+}
+
+press("cardMain", () => {
+  sound("button");
+  if (cardShown === "paused") {
+    play.pause();
+    cardShown = "";
+    card("");
+  } else if (cardShown === "help") {
+    cardShown =
+      play.phase === "ready"
+        ? "start"
+        : play.phase === "paused"
+          ? "paused"
+          : "";
+    card(/** @type {'start' | 'paused' | ''} */ (cardShown));
+  } else {
+    newGame();
+  }
+});
+press("cardOther", () => {
+  sound("button");
+  if (cardShown === "start") {
+    cardShown = "help";
+    card("help");
+  } else {
+    newGame();
+  }
+});
+press("pause", () => {
+  if (play.phase === "ready" || play.phase === "over") return;
+  play.pause();
+  cardShown = play.phase === "paused" ? "paused" : "";
+  card(/** @type {'paused' | ''} */ (cardShown));
+});
+press("menu", () => {
+  const chips = el("chips");
+  chips.hidden = !chips.hidden;
+  el("menu").setAttribute("aria-expanded", String(!chips.hidden));
+  fit();
+});
+press("pocket", () => play.pocket());
+press("shake", () => play.shakeNow());
+press("swSound", () => {
+  settings.sound = !settings.sound;
+  switches();
+});
+press("swMotion", () => {
+  settings.lessMotion = !settings.lessMotion;
+  switches();
+});
+press("swLight", () => {
+  settings.light = !settings.light;
+  switches();
+});
+press("swRelaxed", () => {
+  settings.relaxed = !settings.relaxed;
+  if (settings.relaxed) relaxedGame = true;
+  switches();
+});
+press("swFlick", () => {
+  settings.flickDrops = !settings.flickDrops;
+  switches();
+});
+press("swTouch", () => {
+  settings.touch = /** @type {const} */ ({
+    swipe: "tap",
+    tap: "buttons",
+    buttons: "swipe",
+  })[settings.touch];
+  switches();
+});
+press("swHelp", () => {
+  if (play.phase === "play" || play.phase === "busy") play.pause();
+  cardShown = "help";
+  card("help");
+});
+
+/** @type {Record<string, () => void>} */
+const padActions = {
+  padLeft: () => play.slide(-1),
+  padRight: () => play.slide(1),
+  padTurn: () => play.turn(1),
+  padBack: () => play.turn(-1),
+  padDown: () => play.down(),
+  padDrop: () => play.dropNow(),
+};
+for (const [id, run] of Object.entries(padActions)) {
+  const button = el(id);
+  button.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    wakeSound();
+    run();
+    if (id === "padLeft") play.held.left = 0;
+    if (id === "padRight") play.held.right = 0;
+    if (id === "padDown") play.held.down = true;
+  });
+  for (const type of ["pointerup", "pointercancel", "pointerleave"]) {
+    button.addEventListener(type, () => {
+      if (id === "padLeft") play.held.left = -1;
+      if (id === "padRight") play.held.right = -1;
+      if (id === "padDown") play.held.down = false;
+    });
+  }
+}
+
+addEventListener("keydown", (event) => {
+  if (event.target instanceof HTMLButtonElement && event.key === " ") return;
+  wakeSound();
+  if (cardShown !== "" && event.key === "Enter") {
+    el("cardMain").click();
+    event.preventDefault();
+    return;
+  }
+  if (cardShown === "paused" && (event.key === "p" || event.key === "Escape")) {
+    el("cardMain").click();
+    return;
+  }
+  if (cardShown !== "") return;
+  if (play.keyDown(event.key, event.repeat)) {
+    event.preventDefault();
+    if (play.phase === "paused") {
+      cardShown = "paused";
+      card("paused");
+    }
+  }
+});
+addEventListener("keyup", (event) => play.keyUp(event.key));
+
+const stage = el("stage");
+/**
+ * Returns where a pointer is, from the canvas's top left, in CSS px.
+ *
+ * @param {PointerEvent} event
+ * @returns {[number, number]}
+ */
+function where(event) {
+  const box = canvas.getBoundingClientRect();
+  return [event.clientX - box.left, event.clientY - box.top];
+}
+stage.addEventListener("pointerdown", (event) => {
+  if (event.target !== canvas) return;
+  wakeSound();
+  canvas.setPointerCapture(event.pointerId);
+  play.touchStart(event.pointerId, ...where(event));
+});
+stage.addEventListener("pointermove", (event) => {
+  play.touchMove(event.pointerId, ...where(event));
+});
+stage.addEventListener("pointerup", (event) => {
+  play.touchEnd(event.pointerId, ...where(event));
+});
+stage.addEventListener("pointercancel", () => {
+  play.touch = null;
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && (play.phase === "play" || play.phase === "busy")) {
+    play.pause();
+    cardShown = "paused";
+    card("paused");
+  }
+});
+
+/**
+ * Moves the page on by some time and draws it.
+ *
+ * @param {number} ms
+ */
+function advance(ms) {
+  let left = ms;
+  while (left > 0) {
+    const step = Math.min(left, 1000 / 60);
+    play.step(step);
+    left -= step;
+  }
+  if (sayUntil && play.clock > sayUntil) {
+    el("say").classList.remove("on");
+    sayUntil = 0;
+  }
+  if (play.ended() && cardShown === "") {
+    cardShown = "over";
+    card("over");
+  }
+  hud();
+  play.view.draw();
+}
+
+new ResizeObserver(fit).observe(stage);
+switches();
+card("start");
+
+if (manual) {
+  Object.assign(window, {
+    sketch: {
+      play,
+      settings,
+      soundLog,
+      advance,
+      newGame,
+      switches,
+      /**
+       * Shows a card, for a picture of it.
+       *
+       * @param {'start' | 'paused' | 'over' | 'help' | ''} which
+       */
+      card: (which) => {
+        cardShown = which;
+        card(which);
+      },
+      /**
+       * Sets a game up as a picture says and takes any card away.
+       *
+       * @param {Parameters<Play['setUp']>[0]} spec
+       */
+      setUp: (spec) => {
+        play.setUp(spec);
+        cardShown = "";
+        card("");
+        fit();
+      },
+    },
+  });
+} else {
+  let last = performance.now();
+  /**
+   * Draws a frame and asks for the next.
+   *
+   * @param {number} at
+   */
+  const frame = (at) => {
+    advance(Math.min(50, at - last));
+    last = at;
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+return {  };
+})();
+    </script>
+  </body>
+</html>

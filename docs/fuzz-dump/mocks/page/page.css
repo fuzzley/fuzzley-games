@@ -1,0 +1,511 @@
+/* The sketch's page: a bar, the numbers, the board and its buttons, stacked on
+   a phone and three columns wide on a desk. */
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  --page: #0d1b2b;
+  --panel: #172741;
+  --edge: #2b4470;
+  --ink: #eef3fa;
+  --faint: #8fa3c2;
+  --accent: #4cc4ff;
+  --spark: #ffe066;
+  --spark-ink: #2b2200;
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    15px/1.3 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  overscroll-behavior: contain;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body[data-palette="felt"] {
+  --page: #f3f5f7;
+  --panel: #ffffff;
+  --edge: #c5cedb;
+  --ink: #17212f;
+  --faint: #5b6a80;
+  --accent: #1f6fd0;
+  --spark: #f2b705;
+  --spark-ink: #2b2200;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+button[aria-disabled="true"] {
+  opacity: 0.55;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.app {
+  display: grid;
+  height: 100dvh;
+  box-sizing: border-box;
+  padding: max(8px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+  gap: 8px;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas:
+    "bar bar"
+    "stats waiting"
+    "stage stage"
+    "deck deck"
+    "pad pad"
+    "chips chips";
+}
+
+.bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: 6px 8px 6px 14px;
+}
+
+.bar h1 {
+  font-size: 18px;
+  margin: 0;
+  flex: 1;
+  white-space: nowrap;
+}
+
+.bar small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--faint);
+}
+
+.bar button {
+  min-height: 40px;
+  padding: 0 14px;
+}
+
+.stats {
+  grid-area: stats;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding-left: 6px;
+}
+
+.stats div {
+  display: flex;
+  flex-direction: column;
+}
+
+.stats span,
+.waiting > span,
+.keys h2 {
+  font-size: 12px;
+  color: var(--faint);
+  font-weight: 400;
+  margin: 0;
+}
+
+.stats b {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.waiting {
+  grid-area: waiting;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  padding: 2px 10px 3px;
+}
+
+.waiting canvas {
+  width: 100%;
+  max-width: 190px;
+  height: 34px;
+}
+
+.bar,
+.deck,
+.deck button {
+  min-width: 0;
+}
+
+@media (max-width: 360px) {
+  .bar {
+    gap: 6px;
+    padding-left: 10px;
+  }
+
+  .bar h1 {
+    font-size: 14px;
+  }
+
+  .bar small {
+    display: none;
+  }
+
+  .bar button {
+    padding: 0 9px;
+  }
+
+  .stats {
+    gap: 8px;
+  }
+
+  .stats b {
+    font-size: 16px;
+  }
+}
+
+.stage {
+  grid-area: stage;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+#say {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 3px 14px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  font-size: 14px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#say.on {
+  opacity: 1;
+}
+
+.deck {
+  grid-area: deck;
+  display: flex;
+  gap: 10px;
+}
+
+.deck button {
+  flex: 1;
+  min-height: 56px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+#pocketView {
+  width: 64px;
+  height: 40px;
+}
+
+.meter {
+  position: relative;
+  width: 84px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--page);
+  border: 1px solid var(--edge);
+  overflow: hidden;
+}
+
+.meter i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--spark);
+  border-radius: 999px;
+}
+
+#shake.full {
+  background: var(--spark);
+  border-color: var(--spark);
+  color: var(--spark-ink);
+}
+
+#shake.full .meter {
+  border-color: var(--spark-ink);
+  background: transparent;
+}
+
+#shake.full .meter i {
+  background: var(--spark-ink);
+}
+
+.pad {
+  grid-area: pad;
+  display: none;
+  gap: 8px;
+}
+
+body[data-touch="buttons"] .pad {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+
+body[data-touch="tap"] .pad {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+body[data-touch="tap"] .pad :is(#padLeft, #padRight, #padDown, #padBack) {
+  display: none;
+}
+
+.pad button {
+  min-height: 60px;
+  border-radius: 16px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.chips {
+  grid-area: chips;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.chips[hidden],
+.card[hidden],
+#help[hidden],
+#cardBody[hidden],
+#cardOther[hidden] {
+  display: none;
+}
+
+.card {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--page) 72%, transparent);
+}
+
+.card > div {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  padding: 20px 22px;
+  width: min(86%, 340px);
+  max-height: 92%;
+  overflow: auto;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.card h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+}
+
+.card p {
+  margin: 0 0 14px;
+  color: var(--faint);
+}
+
+.card .row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+#cardMain {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--page);
+  font-weight: 700;
+  min-width: 120px;
+}
+
+#help {
+  text-align: left;
+  font-size: 14px;
+}
+
+#help p {
+  color: var(--ink);
+  margin: 0 0 10px;
+}
+
+#help table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 12px;
+}
+
+#help th,
+#help td {
+  text-align: left;
+  padding: 4px 6px 4px 0;
+  border-top: 1px solid var(--edge);
+  vertical-align: top;
+  font-weight: 400;
+}
+
+#help th,
+#help td:nth-child(2) {
+  white-space: nowrap;
+}
+
+/* The help's last column is for the way to touch that is chosen. */
+#help [data-for] {
+  display: none;
+}
+
+body[data-touch="swipe"] #help [data-for="swipe"],
+body[data-touch="tap"] #help [data-for="tap"],
+body[data-touch="buttons"] #help [data-for="buttons"] {
+  display: inline;
+}
+
+#help th {
+  color: var(--faint);
+}
+
+kbd {
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  padding: 0 5px;
+}
+
+.keys {
+  display: none;
+}
+
+@media (min-width: 760px) and (min-aspect-ratio: 1/1) {
+  .app {
+    gap: 14px 22px;
+    padding: 14px 18px;
+    grid-template-columns: minmax(190px, 1fr) minmax(0, 44vh) minmax(190px, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "bar bar bar"
+      "stats stage waiting"
+      "pocket stage shake"
+      "keys stage chips"
+      "pad stage chips";
+  }
+
+  .stats {
+    justify-self: end;
+    align-self: start;
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    border-radius: 16px;
+    padding: 12px 18px;
+    gap: 22px;
+  }
+
+  .waiting {
+    justify-self: start;
+    align-self: start;
+    padding: 10px 14px;
+    border-radius: 16px;
+  }
+
+  .waiting canvas {
+    width: 190px;
+    height: 64px;
+  }
+
+  .deck {
+    display: contents;
+  }
+
+  #pocket {
+    grid-area: pocket;
+    justify-self: end;
+    flex: none;
+    width: 190px;
+  }
+
+  #shake {
+    grid-area: shake;
+    justify-self: start;
+    flex: none;
+    width: 190px;
+  }
+
+  .keys {
+    grid-area: keys;
+    display: block;
+    justify-self: end;
+    align-self: start;
+    width: 190px;
+    font-size: 13px;
+    color: var(--faint);
+  }
+
+  .keys p {
+    margin: 4px 0;
+  }
+
+  .chips {
+    justify-self: start;
+    align-self: start;
+    justify-content: flex-start;
+    max-width: 230px;
+  }
+
+  .chips[hidden] {
+    display: flex;
+  }
+
+  #menu {
+    display: none;
+  }
+}
