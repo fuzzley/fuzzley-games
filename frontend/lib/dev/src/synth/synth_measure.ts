@@ -93,17 +93,19 @@ export function spectrum(frame: Float64Array): Float64Array {
   return out;
 }
 
-/** Reads the share of a sound's energy under a frequency or over one. */
+/** Reads the share of a sound's energy under a frequency, over one, or between two. */
 export interface EnergyShares {
   /** Returns the share of its energy under a frequency, in Hz, from 0 to 1. */
   readonly under: (freq: number) => number;
   /** Returns the share of its energy over a frequency, in Hz, from 0 to 1. */
   readonly over: (freq: number) => number;
+  /** Returns the share of its energy from one frequency to another, in Hz, both in it, from 0 to 1. */
+  readonly between: (from: number, to: number) => number;
 }
 
 /**
- * Returns what reads the share of a sound's energy under a frequency or
- * over one, from its power at each frequency but 0 Hz, read by one
+ * Returns what reads the share of a sound's energy under a frequency, over
+ * one, or between two, from its power at each frequency but 0 Hz, read by one
  * transform over its whole length, padded with silence to a power of two.
  * A silent sound's shares read 0.
  */
@@ -124,6 +126,7 @@ export function energyShares(x: Signal): EnergyShares {
   return {
     under: (freq) => share((at) => at < freq),
     over: (freq) => share((at) => at > freq),
+    between: (from, to) => share((at) => at >= from && at <= to),
   };
 }
 

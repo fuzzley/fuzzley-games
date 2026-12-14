@@ -12,6 +12,7 @@ import {
   mix,
   osc,
   pitch,
+  silence,
   spectrum,
   wav,
 } from "@fz/dev/synth";
@@ -86,8 +87,8 @@ function measuresOf(x: Signal): Measures {
     peak: decibels(x.reduce((most, v) => Math.max(most, Math.abs(v)), 0)),
     rms: 10 * Math.log10(sum(x.map((v) => v ** 2)) / x.length),
     centroid: sum(bins.map(({ hz, power }) => hz * power)) / total,
-    // The band from 250 to 900 Hz, its edges in it, as the baseline counted it.
-    mid: 1 - shares.under(250) - shares.over(900),
+    // The band's edges in it, as the baseline counted them.
+    mid: shares.between(250, 900),
     high: shares.over(6000),
   };
 }
@@ -251,6 +252,10 @@ describe("each sound, held to its pinned measures", () => {
       );
     },
   );
+
+  it("measures none of a silent sound's energy from 250 to 900 Hz", () => {
+    expect(measuresOf(silence(0.1)).mid).toBe(0);
+  });
 
   it.each(MEASURED)(
     "$name keeps as much of its energy from 250 to 900 Hz as pinned, within 10 points",

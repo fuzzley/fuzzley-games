@@ -83,6 +83,23 @@ describe("energyShares", () => {
     ]);
   });
 
+  it("counts a frequency at either edge in the share between two, and leaves it out past an edge", () => {
+    const shares = energyShares(onBin(93, 0.5));
+
+    const edge = (93 * SR) / LENGTH;
+    expect([
+      shares.between(edge - 100, edge),
+      shares.between(edge, edge + 100),
+      shares.between(edge + 1, edge + 100),
+      shares.between(edge - 100, edge - 1),
+    ]).toEqual([
+      expect.closeTo(1, 9) as unknown,
+      expect.closeTo(1, 9) as unknown,
+      expect.closeTo(0, 9) as unknown,
+      expect.closeTo(0, 9) as unknown,
+    ]);
+  });
+
   it("leaves out 0 Hz, where a sound sits off zero, which is no pitch", () => {
     const offZero = onBin(93, 0.5).map((v) => v + 0.5);
 
@@ -106,7 +123,11 @@ describe("energyShares", () => {
   it("reads none of a silent sound's energy anywhere", () => {
     const shares = energyShares(silence(0.1));
 
-    expect([shares.under(1000), shares.over(1000)]).toEqual([0, 0]);
+    expect([
+      shares.under(1000),
+      shares.over(1000),
+      shares.between(250, 900),
+    ]).toEqual([0, 0, 0]);
   });
 });
 
