@@ -13,16 +13,16 @@ import type { Timeline } from "./timeline";
  * Returns the timeline a rest's or a shake's moment plays as, placed by its
  * beats on the board as laid out, in the view's feel.
  *
- * Stand-in (V2): a rest's landing alone; its waves, a shake and the end
- * move nothing.
+ * Stand-in (V2): a rest's landing and its waves' rows clearing; what they
+ * cut loose, a shake and the end move nothing.
  */
 export function timelineOf(
   record: RestRecord | ShakeRecord,
-  _beats: Beats,
+  beats: Beats,
   layout: BoardLayout,
   feel: Feel,
 ): Timeline {
   const draft = new Draft(feel, layout);
-  if ("waves" in record) playRest(draft, record);
+  if ("waves" in record) playRest(draft, record, beats);
   return draft.finish();
 }

@@ -187,7 +187,7 @@ export function frameOf({ game, layout, sample, moods }: FrameInput): Frame {
   };
 }
 
-/** Returns an effect under way as the scene draws it, as many draws as it shows; none for a shake, which the board's shift shows. */
+/** Returns an effect under way as the scene draws it, as many draws as it shows; none for a chain, not yet drawn, or a shake, which the board's shift shows. */
 function effectDraws(
   { effect, sinceMs }: LiveEffect,
   layout: BoardLayout,
@@ -226,6 +226,7 @@ function effectDraws(
       const { at, points } = effect;
       return [{ what: "score", at: onCanvas(at), points, alpha }];
     }
+    case "chain":
     case "shake":
       return [];
   }

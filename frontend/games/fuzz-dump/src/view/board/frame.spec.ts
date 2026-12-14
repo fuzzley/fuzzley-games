@@ -558,6 +558,8 @@ describe("frameOf(), of the moment's effects", () => {
       what: "bolt",
       atMs: 300,
       ms: 160,
+      wave: 0,
+      row: 15,
       from: { x: 0, y: 15.5 },
       to: { x: 8, y: 15.5 },
     };
@@ -633,7 +635,13 @@ describe("frameOf(), of the moment's effects", () => {
   });
 
   it("draw nothing for a shake, which shifts the board", () => {
-    const shake: TimelineEffect = { what: "shake", atMs: 0, ms: 400, px: 7 };
+    const shake: TimelineEffect = {
+      what: "shake",
+      atMs: 0,
+      ms: 400,
+      holdMs: 0,
+      px: 7,
+    };
 
     expect(effectsOf(shake, 100)).toEqual([]);
   });

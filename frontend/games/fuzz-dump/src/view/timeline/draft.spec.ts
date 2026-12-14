@@ -82,6 +82,37 @@ describe("Draft", () => {
     expect([tracks.get(7)?.doneMs, tracks.get(8)?.doneMs]).toEqual([null, 40]);
   });
 
+  it("has a face a later part gives cut off the faces an earlier part gave from then on", () => {
+    const draft = draftOf();
+    const track = draft.trackOf(RED);
+    draft.face(track, 40, "blink");
+    draft.face(track, 160, "rest");
+
+    draft.face(track, 90, "eep");
+
+    expect(draft.finish().tracks.get(7)?.faces).toEqual([
+      { atMs: 40, face: "blink" },
+      { atMs: 90, face: "eep" },
+    ]);
+  });
+
+  it("shakes the board as far as half its width each way, in device pixels, held, then halving until too faint to see", () => {
+    const draft = new Draft(PINNED_FEEL, layoutOf(viewport(400, 300, 2)));
+
+    draft.shake(100, 7, 260);
+    draft.shake(500, 0.05, 0);
+
+    expect(draft.finish().effects).toEqual([
+      {
+        what: "shake",
+        atMs: 100,
+        ms: 260 + 80 * Math.log2(7 / 0.05),
+        holdMs: 260,
+        px: 7,
+      },
+    ]);
+  });
+
   it("keeps the latest time the moment may not be over before", () => {
     const draft = draftOf();
 
@@ -91,13 +122,11 @@ describe("Draft", () => {
     expect(draft.finish().endMs).toBe(500);
   });
 
-  it("puts each track's keys and faces, the effects and the cues in the order they start", () => {
+  it("puts each track's keys, the effects and the cues in the order they start", () => {
     const draft = draftOf();
     const track = draft.trackOf(RED);
     draft.key(track, "y", { atMs: 90, ms: 10, to: 16, easing: "out" });
     draft.key(track, "y", { atMs: 30, ms: 10, to: 15, easing: "out" });
-    draft.face(track, 60, "happy");
-    draft.face(track, 20, "eep");
     draft.cue({ atMs: 70, sound: "hop", rung: 3 });
     draft.cue({ atMs: 10, sound: "crackle" });
     draft.effect({ what: "sparks", atMs: 80, ms: 100, at: { x: 1, y: 2 } });
@@ -108,12 +137,10 @@ describe("Draft", () => {
 
     expect({
       keys: done?.keys.y?.map(({ atMs }) => atMs),
-      faces: done?.faces.map(({ atMs }) => atMs),
       cues: timeline.cues.map(({ atMs }) => atMs),
       effects: timeline.effects.map(({ atMs }) => atMs),
     }).toEqual({
       keys: [30, 90],
-      faces: [20, 60],
       cues: [10, 70],
       effects: [40, 80],
     });

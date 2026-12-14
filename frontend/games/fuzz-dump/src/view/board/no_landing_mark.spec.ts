@@ -254,7 +254,15 @@ function effectsAt(
 ): LiveEffect[] {
   const row = { x: 0, y: at.y };
   const effects: readonly TimelineEffect[] = [
-    { what: "bolt", atMs: 0, ms: 160, from: row, to: { ...row, x: COLUMNS } },
+    {
+      what: "bolt",
+      atMs: 0,
+      ms: 160,
+      wave: 0,
+      row: Math.floor(at.y),
+      from: row,
+      to: { ...row, x: COLUMNS },
+    },
     { what: "sparks", atMs: 0, ms: 300, at },
     { what: "tufts", atMs: 0, at, kind, id, count: 4 },
     { what: "score", atMs: 0, ms: 800, at, points: 100 },

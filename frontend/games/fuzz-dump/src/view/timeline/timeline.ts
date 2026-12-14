@@ -97,6 +97,9 @@ export type TimelineEffect =
       readonly what: "bolt";
       readonly atMs: number;
       readonly ms: number;
+      /** The place in its chain of the wave whose row it runs along, from 0, which with its row picks its shape. */
+      readonly wave: number;
+      readonly row: number;
       readonly from: Place;
       readonly to: Place;
     }
@@ -125,11 +128,24 @@ export type TimelineEffect =
       readonly at: Place;
       readonly points: number;
     }
-  /** The board shaking, as far as `px` device pixels each way as it starts. */
+  /** A wave's place in a chain, shown at a place as "×2" from its second wave on. */
+  | {
+      readonly what: "chain";
+      readonly atMs: number;
+      readonly ms: number;
+      readonly at: Place;
+      /** The wave's place in its chain, from 2. */
+      readonly times: number;
+    }
+  /**
+   * The board shaking, as far as `px` device pixels each way as it starts,
+   * held so for `holdMs`, then dying away until `ms`.
+   */
   | {
       readonly what: "shake";
       readonly atMs: number;
       readonly ms: number;
+      readonly holdMs: number;
       readonly px: number;
     };
 
@@ -142,6 +158,8 @@ export interface SoundCue {
    * step higher. At its own pitch where left out.
    */
   readonly rung?: number;
+  /** How loud it plays, from 0 to 1. At its full loudness where left out. */
+  readonly gain?: number;
 }
 
 /** Describes how a record's moment plays, from its start. */

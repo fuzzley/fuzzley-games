@@ -81,9 +81,15 @@ export class Draft {
     }
   }
 
-  /** Has a fuzzball's eyes take a face at a time. */
+  /**
+   * Has a fuzzball's eyes take a face from a time on, in place of any a
+   * part played before had it take from then, as a key stops where the
+   * next starts: one cleared as it blinks from landing hops off happy, not
+   * back at rest.
+   */
   face(track: DraftTrack, atMs: number, face: FuzzballFace): void {
-    track.faces.push({ atMs, face });
+    const before = track.faces.filter((key) => key.atMs < atMs);
+    track.faces.splice(0, track.faces.length, ...before, { atMs, face });
   }
 
   /** Has a fuzzball go at a time, the moment not over until it has gone. */
@@ -95,6 +101,24 @@ export class Draft {
   /** Adds an effect. */
   effect(effect: TimelineEffect): void {
     this.effects.push(effect);
+  }
+
+  /**
+   * Shakes the board from a time, as wide as so many CSS pixels as it
+   * starts, held so for a while, then halving every `shakeHalfMs` until it
+   * is too faint to see; not at all where it starts too faint, as with no
+   * width.
+   */
+  shake(atMs: number, cssPx: number, holdMs: number): void {
+    const { shakeHalfMs, shakeStopCssPx } = this.feel;
+    if (cssPx <= shakeStopCssPx) return;
+    this.effects.push({
+      what: "shake",
+      atMs,
+      ms: holdMs + shakeHalfMs * Math.log2(cssPx / shakeStopCssPx),
+      holdMs,
+      px: (cssPx / 2) * this.layout.pixelRatio,
+    });
   }
 
   /** Adds a sound cue. */
@@ -127,7 +151,7 @@ export class Draft {
     };
   }
 
-  /** Returns a track as the timeline keeps it, its keys and faces in the order they start. */
+  /** Returns a track as the timeline keeps it, its keys in the order they start, as its faces already are. */
   private trackDone(track: DraftTrack): Track {
     const keys: Partial<Record<Channel, readonly Key[]>> = {};
     let lastMs = 0;
@@ -144,7 +168,7 @@ export class Draft {
       kind,
       look,
       keys,
-      faces: byStart(track.faces),
+      faces: [...track.faces],
       untilMs,
       doneMs: untilMs ?? (this.holds ? null : lastMs),
     };

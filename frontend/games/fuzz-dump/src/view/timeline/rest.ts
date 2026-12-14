@@ -1,12 +1,16 @@
 // A clump's rest: its fuzzballs land in the tray, squashing as hard as
-// they were dropped, and a long drop throws a tuft from each.
+// they were dropped, and a long drop throws a tuft from each; then each
+// wave of the chain it set off clears its rows.
 
+import { itemAt } from "@fz/core/records";
+import type { Beats } from "../../rules/beats/beats";
 import type { RestRecord } from "../../rules/game/records";
+import { playClear } from "./clear";
 import { type Draft, middleOf } from "./draft";
 import { land } from "./landing";
 
-/** Plays a clump's rest into a draft. */
-export function playRest(draft: Draft, record: RestRecord): void {
+/** Plays a clump's rest into a draft, by its beats. */
+export function playRest(draft: Draft, record: RestRecord, beats: Beats): void {
   const { feel } = draft;
   const weight = record.dropped > 0 ? feel.dropWeight : feel.setDownWeight;
   const fluffs = record.dropped >= feel.dropFluffRows;
@@ -25,4 +29,7 @@ export function playRest(draft: Draft, record: RestRecord): void {
       });
     }
   }
+  record.waves.forEach((wave, index) => {
+    playClear(draft, wave, index, itemAt(beats.waves, index));
+  });
 }
