@@ -5,12 +5,15 @@ import { GameViewportService } from "@fz/game-ui/viewport";
 import { AnnouncerComponent } from "@fz/ui/announcer";
 import { ConfirmDialogComponent } from "@fz/ui/confirm";
 import { BarComponent } from "./bar/bar.component";
+import { WaitingComponent } from "./bar/waiting.component";
 import { BoardComponent } from "./board/board.component";
 import { GameService } from "./play/game.service";
 import { SettingsComponent } from "./settings/settings.component";
 
 /**
- * Shows the game: the bar, the board in the room the bar leaves it, the live
+ * Shows the game: the bar, the board in the room the bar leaves it, with
+ * the room for Pocket and Shake under it, or beside it on a short screen on
+ * its side, and Waiting there where the bar has no room for it, the live
  * region that says what happens, and the dialogs.
  *
  * The board takes the focus as a game begins, as the page loads or after a
@@ -28,6 +31,7 @@ import { SettingsComponent } from "./settings/settings.component";
     ConfirmDialogComponent,
     PlayRoomDirective,
     SettingsComponent,
+    WaitingComponent,
   ],
   host: {
     "[class.compact]": "viewport.isCompact()",

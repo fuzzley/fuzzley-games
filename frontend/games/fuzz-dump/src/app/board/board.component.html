@@ -4,7 +4,12 @@
     <div class="tray"></div>
   </div>
 </fz-phaser-canvas>
-<div class="ring" [style]="ringStyle()"></div>
+<!-- The ring around the board, and under its floor the game's line. -->
+<div class="ring" [style]="ringStyle()">
+  @if (line(); as said) {
+    <p class="line" aria-hidden="true">{{ said }}</p>
+  }
+</div>
 
 <p id="board-keys" class="fz-visually-hidden">
   Left and Right: move the clump. Up or X: turn the clump. Down: move the clump

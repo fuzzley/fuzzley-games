@@ -1,18 +1,52 @@
+import { Injectable, type Provider, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { installCompressionStreams, openBarMenu } from "@fz/game-ui/testing";
+import { recordOf } from "@fz/core/records";
+import {
+  installCompressionStreams,
+  installFakeViewport,
+  openBarMenu,
+} from "@fz/game-ui/testing";
 import { provideFakePhaserCanvas } from "@fz/phaser/testing";
-import { renderOnceFirst } from "@fz/ui/testing";
+import { figures, renderOnceFirst } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
+import { SHAPE_IDS } from "../rules/clumps/shapes";
+import { newGame } from "../rules/game/game";
+import { type ShownGame, shownGame } from "../rules/game/shown";
 import { testProviders } from "../testing/test_providers";
 import { AppComponent } from "./app.component";
 import { provideFuzzDumpBugReports } from "./bug_report/fuzz_dump_bug_reports";
 import { GameService } from "./play/game.service";
 
+/** A game well under way, unlike a new one, as the rules show it. */
+const UNDER_WAY: ShownGame = {
+  ...shownGame(newGame(1)),
+  score: 12_400,
+  level: 3,
+  rows: 86,
+  waiting: { ...recordOf(SHAPE_IDS, () => 0), tee: 2, "zigzag-left": 1 },
+};
+
+/** The game service, showing a game well under way. */
+@Injectable()
+class UnderWayGame extends GameService {
+  override readonly shown = signal(UNDER_WAY).asReadonly();
+}
+
+/** Provides the game service showing a game well under way. */
+const UNDER_WAY_GAME: Provider = {
+  provide: GameService,
+  useClass: UnderWayGame,
+};
+
 /** Renders the game on a fake canvas, and waits for its scene to be drawn. */
-async function renderApp(): Promise<void> {
+async function renderApp(providers: Provider[] = []): Promise<void> {
   const { fixture } = await render(AppComponent, {
-    providers: [provideFakePhaserCanvas(), provideFuzzDumpBugReports()],
+    providers: [
+      provideFakePhaserCanvas(),
+      provideFuzzDumpBugReports(),
+      ...providers,
+    ],
   });
   await fixture.whenStable();
 }
@@ -48,6 +82,38 @@ describe("AppComponent", () => {
     screen.getByRole("application").blur();
 
     expect(game.outcome()).toBe("paused");
+  });
+
+  it("shows the game service's figures in the bar", async () => {
+    await renderApp([UNDER_WAY_GAME]);
+
+    expect(figures()).toEqual([
+      ["Score", "12,400"],
+      ["Level", "3"],
+      ["Rows", "86"],
+    ]);
+  });
+
+  it("shows the game service's Waiting in the bar where it has room", async () => {
+    await renderApp([UNDER_WAY_GAME]);
+
+    expect(
+      within(screen.getByRole("banner")).getByRole("img", {
+        name: "Waiting: 2 tees, 1 left zigzag",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the game service's Waiting under the board on a compact screen", async () => {
+    installFakeViewport(390, 844);
+
+    await renderApp([UNDER_WAY_GAME]);
+
+    expect(
+      within(screen.getByRole("main")).getByRole("img", {
+        name: "Waiting: 2 tees, 1 left zigzag",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("names the game", async () => {

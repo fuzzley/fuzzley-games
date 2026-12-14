@@ -31,10 +31,10 @@ import { boardPalette } from "./board_palette";
 /**
  * Shows the board: the canvas the scene draws on, which hears the keys and
  * the fingers while the board has the focus, a drawing of the empty board in
- * CSS until the scene has drawn, and over it the game's card (Start's,
- * Paused, or the count back into play), or the canvas's own
- * (`<fz-canvas-cards>`), that the board is still loading on a slow
- * connection, or that it couldn't be drawn.
+ * CSS until the scene has drawn, the game's line under its floor (C12), and
+ * over it the game's card (Start's, Paused, or the count back into play),
+ * or the canvas's own (`<fz-canvas-cards>`), that the board is still loading
+ * on a slow connection, or that it couldn't be drawn.
  *
  * The board is an application to assistive technology, named for its size
  * and described by its keys, so a screen reader hands it the arrow keys
@@ -72,6 +72,12 @@ export class BoardComponent {
 
   protected readonly across = COLUMNS;
   protected readonly down = ROWS;
+  /**
+   * The line under the floor, as the game says it, or null while it says
+   * nothing; seen only, as the game says it through the announcer too.
+   */
+  protected readonly line = this.game.line;
+
   /** The board's name: the tray's size under its rim, the sky over it left out. */
   protected readonly label = `Fuzz Dump, ${COLUMNS} by ${ROWS - SKY_ROWS}`;
 

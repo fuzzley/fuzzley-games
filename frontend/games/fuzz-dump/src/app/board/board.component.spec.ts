@@ -1,3 +1,4 @@
+import { Injectable, type Provider, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { readRect } from "@fz/dev/board-page";
 import type { HostedScene } from "@fz/phaser/host";
@@ -23,11 +24,20 @@ import { BOARD_ROLES } from "./board_roles";
 /** The colors the page gives the board, as a palette's stylesheet would. */
 const ROLES = { panel: "#f1f3f5", text: "#1f2328" };
 
+/** The game, saying a line under the board. */
+@Injectable()
+class SayingGame extends GameService {
+  override readonly line = signal<string | null>("Level 2, new shapes");
+}
+
 /**
  * Renders the board on a fake canvas, and waits for its scene to be drawn,
  * unless `readyAtOnce` is false.
  */
-async function renderBoard(options: FakeCanvasOptions = {}): Promise<{
+async function renderBoard(
+  options: FakeCanvasOptions = {},
+  providers: Provider[] = [],
+): Promise<{
   board: HTMLElement;
   fake: FakePhaserCanvas;
   openHelp: ReturnType<typeof vi.fn>;
@@ -35,7 +45,7 @@ async function renderBoard(options: FakeCanvasOptions = {}): Promise<{
 }> {
   const openHelp = vi.fn();
   const view = await render(BoardComponent, {
-    providers: [provideFakePhaserCanvas(options)],
+    providers: [provideFakePhaserCanvas(options), ...providers],
     on: { openHelp },
   });
   await view.fixture.whenStable();
@@ -96,6 +106,23 @@ describe("BoardComponent", () => {
       await renderBoard({ readyAtOnce: false });
 
       expect(TestBed.inject(GameService).drawn()).toBe(false);
+    });
+  });
+
+  describe("the line under the floor", () => {
+    it("shows what the game says", async () => {
+      await renderBoard({}, [{ provide: GameService, useClass: SayingGame }]);
+
+      expect(screen.getByText("Level 2, new shapes")).toBeVisible();
+    });
+
+    it("is seen only, as the game says it through the announcer too", async () => {
+      await renderBoard({}, [{ provide: GameService, useClass: SayingGame }]);
+
+      expect(screen.getByText("Level 2, new shapes")).toHaveAttribute(
+        "aria-hidden",
+        "true",
+      );
     });
   });
 

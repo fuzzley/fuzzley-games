@@ -1,9 +1,11 @@
 import { TestBed } from "@angular/core/testing";
+import { recordOf } from "@fz/core/records";
 import { installFakeViewport, openBarMenu } from "@fz/game-ui/testing";
 import { ConfirmService } from "@fz/ui/confirm";
 import { figures, renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
+import { SHAPE_IDS } from "../../rules/clumps/shapes";
 import { newGame } from "../../rules/game/game";
 import { type ShownGame, shownGame } from "../../rules/game/shown";
 import { testProviders } from "../../testing/test_providers";
@@ -73,6 +75,16 @@ describe("BarComponent", () => {
         ["Level", "9"],
         ["Rows", "86"],
       ]);
+    });
+
+    it("shows Waiting, named for the game's counts", async () => {
+      const waiting = { ...recordOf(SHAPE_IDS, () => 0), tee: 2, square: 1 };
+
+      await renderBar(shownWith({ waiting }));
+
+      expect(
+        screen.getByRole("img", { name: "Waiting: 1 square, 2 tees" }),
+      ).toBeInTheDocument();
     });
 
     it("dims Pause until the game is under way", async () => {
@@ -196,6 +208,16 @@ describe("BarComponent", () => {
       expect(
         screen.getByRole("heading", { level: 1, name: "Fuzz Dump" }),
       ).toHaveClass("fz-visually-hidden");
+    });
+
+    it("leaves Waiting to the room under the board", async () => {
+      installFakeViewport(390, 844);
+
+      await renderBar();
+
+      expect(
+        screen.queryByRole("img", { name: /^Waiting: / }),
+      ).not.toBeInTheDocument();
     });
 
     it("leads the menu with the link home where there is no room for it", async () => {

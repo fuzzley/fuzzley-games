@@ -4,13 +4,54 @@
 // the rest, a size container, which the room and the board in it fill.
 @include game-ui.game-frame;
 
+// How tall Pocket and Shake are (C11), which the deck keeps room for.
+$deck-height: 56px;
+
+// Under this height a stage on its side sets the deck beside the board.
+$short: 600px;
+
+// The board, and under it the deck: the room for Pocket and Shake, and
+// Waiting where the bar has none. `--room` is the room around the board,
+// which the deck keeps too.
 .room {
+  --room: var(--fz-space-6);
+
   display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  grid-template:
+    "board" minmax(0, 1fr)
+    "deck" auto
+    / minmax(0, 1fr);
   height: 100%;
 }
 
-// A compact screen gives the board the room around it.
-:host(.compact) app-board {
+app-board {
+  grid-area: board;
+}
+
+.deck {
+  display: flex;
+  grid-area: deck;
+  justify-content: center;
+  gap: var(--fz-space-2);
+  min-height: $deck-height;
+  padding: 0 var(--room) var(--room);
+}
+
+// A compact screen gives the board less room around it.
+:host(.compact) .room {
   --room: var(--fz-space-3);
+}
+
+// A short stage on its side, as a phone's, keeps its height for the board:
+// the deck stands at the start, beside it, where a thumb reaches it.
+@container stage (orientation: landscape) and (height < #{$short}) {
+  .room {
+    grid-template: "deck board" minmax(0, 1fr) / auto minmax(0, 1fr);
+  }
+
+  .deck {
+    flex-direction: column;
+    width: clamp(120px, 24cqw, 200px);
+    padding: var(--room) 0 var(--room) var(--room);
+  }
 }

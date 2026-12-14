@@ -1,22 +1,26 @@
 @use "../styles" as *;
 
-// The board takes the room the stage gives it. The scene lays the board out
-// `--room` in from each edge, which the canvas reads as its insets, and the
-// placeholder, the focus ring until the scene has drawn and the game's card
-// work out the same square: the largest that fits `--across` of them by `--down`
-// with room for the wall, whole device pixels at `--pixel-ratio`
-// (`layoutOf()`). `--across` and `--down` come from the component, the
-// rules' board.
+// The board takes the room the app gives it, `--line-room` at its foot left
+// to the line under the floor, and the canvas the rest. The scene lays the
+// board out `--room` in from each edge of the canvas, which the canvas reads
+// as its insets, and the placeholder, the focus ring until the scene has
+// drawn and the game's card work out the same square: the largest that fits
+// `--across` of them by `--down` with room for the wall, whole device pixels
+// at `--pixel-ratio` (`layoutOf()`). `--room` comes from the app; `--across`
+// and `--down` from the component, the rules' board.
 :host {
   @include canvas-board-host;
 
-  --room: var(--fz-space-6);
+  --line-room: var(--fz-space-6);
   --wall: 2px;
   --pixel-ratio: 1;
   --fz-canvas-inset-top: var(--room);
   --fz-canvas-inset-right: var(--room);
   --fz-canvas-inset-bottom: var(--room);
   --fz-canvas-inset-left: var(--room);
+
+  // Under the canvas, and inside the size container, so `cqh` is the canvas's.
+  padding-bottom: var(--line-room);
 }
 
 .placeholder,
@@ -50,19 +54,39 @@ app-board-card {
 }
 
 // Around the wall, the focus ring, which shows while the board has the
-// focus from the keyboard.
+// focus from the keyboard, centered on the canvas as the board is.
 .ring {
   @include board-focus-ring(var(--wall));
 
   position: absolute;
-  inset: 0;
+  inset: 0 0 var(--line-room);
   width: var(--width);
   height: var(--height);
   margin: auto;
 }
 
+// The line under the floor, clear of the focus ring, in the room kept for
+// it, so it never covers a clump: centered on the board, and on one line
+// however narrow the board.
+.line {
+  // How far the focus ring reaches past the wall.
+  --ring-reach: calc(var(--fz-focus-ring-offset) + var(--fz-focus-ring-width));
+
+  position: absolute;
+  top: calc(100% + var(--wall) + var(--ring-reach) + var(--fz-space-1));
+  left: 50%;
+  margin: 0;
+  translate: -50% 0;
+  color: var(--fz-text);
+  font-size: var(--fz-font-sm);
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+// Over the board, the line's room left out, so a card is centered on it.
 .cards {
-  @include board-card-layer;
+  @include board-card-layer(var(--line-room));
 }
 
 // The canvas's own cards, Still loading and couldn't be drawn, sit in the

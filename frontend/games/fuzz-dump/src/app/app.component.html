@@ -6,6 +6,12 @@
 <main class="stage">
   <div class="room" fzPlayRoom (away)="game.pause()">
     <app-board #board (openHelp)="helpOpen.set(true)" />
+    <!-- The room under the board for Pocket and Shake, and Waiting where the bar has none. -->
+    <div class="deck">
+      @if (viewport.isCompact()) {
+        <app-waiting [counts]="game.shown().waiting" />
+      }
+    </div>
   </div>
 </main>
 

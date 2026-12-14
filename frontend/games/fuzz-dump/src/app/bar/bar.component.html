@@ -28,6 +28,11 @@
     </div>
   </dl>
 
+  <!-- On a compact screen Waiting stands under the board instead. -->
+  @if (!viewport.isCompact()) {
+    <app-waiting fzBarStatus [counts]="shown().waiting" />
+  }
+
   <button
     fzBarActions
     fzBarPause

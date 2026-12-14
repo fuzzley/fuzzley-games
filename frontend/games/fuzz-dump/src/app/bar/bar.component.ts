@@ -16,6 +16,7 @@ import { IconComponent } from "@fz/ui/icon";
 import type { ShownGame } from "../../rules/game/shown";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
+import { WaitingComponent } from "./waiting.component";
 
 /** Names an action the menu offers. */
 type MenuAction = "help" | "settings" | "new-game" | "sound";
@@ -36,9 +37,9 @@ interface BarFigures {
 
 /**
  * Shows the game bar: the link home, the game's name, the score, the level
- * and the rows cleared, Pause, and the menu, which holds How to play,
- * Settings, New game and Sound at every size, and on the narrowest the link
- * home too.
+ * and the rows cleared, Waiting where the bar has room for it, Pause, and the
+ * menu, which holds How to play, Settings, New game and Sound at every size,
+ * and on the narrowest the link home too.
  *
  * The figures are those of the game the app hands the bar, the picture it
  * hands what else shows the game; the run's actions are the game service's.
@@ -52,6 +53,7 @@ interface BarFigures {
     BarPauseComponent,
     GameBarComponent,
     IconComponent,
+    WaitingComponent,
   ],
   host: {
     "[class.compact]": "viewport.isCompact()",
