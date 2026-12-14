@@ -1,10 +1,12 @@
 // How a flourish that changes a thing's size or place moves over its time,
 // each from 0 as it starts to 1 once it is over, but a shake, which moves by
-// its milliseconds; and how often a cue may blink. A flourish that only
-// fades moves by `math.ts`'s `fadeAlpha()`, and one that eases out with no
-// curve of its own by its `easeOutCubic()`.
+// its milliseconds; how often a cue may blink; and when a thing with an id,
+// such as a fuzzball, blinks. A flourish that only fades moves by
+// `math.ts`'s `fadeAlpha()`, and one that eases out with no curve of its own
+// by its `easeOutCubic()`.
 
 import { easeOutCubic, lerp } from "./math";
+import { hashShareOf } from "./random";
 
 /**
  * How far the overshooting ease swings past its end and back: the usual
@@ -144,4 +146,69 @@ export function blinkShows(elapsedMs: number, periodMs: number): boolean {
     );
   }
   return elapsedMs % periodMs < periodMs / 2;
+}
+
+/** Describes how a thing blinks, in milliseconds: how long each blink lasts, and the least and most time from one blink's start to the next's. */
+export interface BlinkTiming {
+  readonly blinkMs: number;
+  readonly blinkLeastMs: number;
+  readonly blinkMostMs: number;
+}
+
+/** What each draw a thing's blinks take from `hashShareOf()` is for, as its third number. */
+const BLINK_DRAWS = {
+  /** Where its stretches of time start, apart from every other thing's. */
+  start: 0,
+  /** When in a stretch it blinks. */
+  moment: 1,
+} as const satisfies Readonly<Record<string, number>>;
+
+/**
+ * Returns whether a thing with an id, such as a fuzzball, is in one of its
+ * blinks at a moment, in milliseconds: its blink in the stretch of its own
+ * time the moment falls in, or one run on from the stretch before. Its id
+ * and the time choose each blink's moment through `hashShareOf()`, so it
+ * blinks alike at a moment on every run, and no two ids keep step.
+ *
+ * Each stretch lasts halfway between the least and most times between
+ * blinks, and its blink comes within half their difference of its start, so
+ * two blinks in turn lie from that least to that most apart. A least past
+ * the most blinks as the two swapped would.
+ */
+export function isMidBlink(
+  id: number,
+  ms: number,
+  timing: BlinkTiming,
+): boolean {
+  const stretchMs = blinkStretchMs(timing);
+  const sinceMs = ms + blinkShare(id, 0, BLINK_DRAWS.start) * stretchMs;
+  const stretch = Math.floor(sinceMs / stretchMs);
+  return (
+    shutBy(id, stretch, sinceMs, timing) ||
+    shutBy(id, stretch - 1, sinceMs, timing)
+  );
+}
+
+/** Returns whether a thing is in a blink, a time into its own time, by its blink in a stretch of it. */
+function shutBy(
+  id: number,
+  stretch: number,
+  sinceMs: number,
+  timing: BlinkTiming,
+): boolean {
+  const spreadMs = Math.abs(timing.blinkMostMs - timing.blinkLeastMs) / 2;
+  const blinkMs =
+    stretch * blinkStretchMs(timing) +
+    blinkShare(id, stretch, BLINK_DRAWS.moment) * spreadMs;
+  return sinceMs >= blinkMs && sinceMs < blinkMs + timing.blinkMs;
+}
+
+/** Returns how long each stretch of a thing's time lasts, in which it blinks once. */
+function blinkStretchMs(timing: BlinkTiming): number {
+  return (timing.blinkLeastMs + timing.blinkMostMs) / 2;
+}
+
+/** Returns a share from 0 up to 1 for a thing, a stretch of its time and what the draw is for, the same every time. */
+function blinkShare(id: number, stretch: number, draw: number): number {
+  return hashShareOf(id, stretch, draw, 0);
 }

@@ -4,10 +4,12 @@ import {
   MOST_BLINKS_A_SECOND,
   RING_FROM,
   SWELL,
+  type BlinkTiming,
   type Shift,
   blinkShows,
   easeOutBack,
   flareScale,
+  isMidBlink,
   ringScale,
   settleAt,
   shakeOf,
@@ -280,6 +282,105 @@ describe("blinkShows", () => {
           `A cue blinks 3 times a second at the most, over a period of 1000 / 3 ms or more, not ${String(period)} ms.`,
         ),
       );
+    },
+  );
+});
+
+describe("isMidBlink", () => {
+  /** A blink of 120 ms, from 3 to 8 seconds after the one before. */
+  const TIMING: BlinkTiming = {
+    blinkMs: 120,
+    blinkLeastMs: 3000,
+    blinkMostMs: 8000,
+  };
+
+  /** How long the specs watch a thing for, a minute and more. */
+  const WATCH_MS = 90_000;
+
+  /** Returns each moment, to the millisecond, a thing with an id starts a blink while it is watched for a time. */
+  function blinksOf(
+    id: number,
+    timing = TIMING,
+    watchMs = WATCH_MS,
+  ): readonly number[] {
+    const starts: number[] = [];
+    for (let ms = 0; ms < watchMs; ms++) {
+      if (isMidBlink(id, ms, timing) && !isMidBlink(id, ms - 1, timing)) {
+        starts.push(ms);
+      }
+    }
+    return starts;
+  }
+
+  /** Returns the time between the starts of each two blinks in turn, of each of some things. */
+  function gapsOf(ids: readonly number[]): readonly number[] {
+    return ids.flatMap((id) => {
+      const starts = blinksOf(id);
+      return starts.slice(1).map((ms, index) => ms - (starts[index] ?? 0));
+    });
+  }
+
+  const gaps = gapsOf([1, 2, 3, 40, 41]);
+
+  it("blinks a thing again from the least to the most time after its last blink", () => {
+    expect({
+      least: Math.min(...gaps) > TIMING.blinkLeastMs,
+      most: Math.max(...gaps) < TIMING.blinkMostMs,
+    }).toEqual({ least: true, most: true });
+  });
+
+  it("spreads its blinks over that time, some sooner than a second over the least and some later than a second under the most", () => {
+    expect({
+      soon: gaps.some((gap) => gap < TIMING.blinkLeastMs + 1000),
+      late: gaps.some((gap) => gap > TIMING.blinkMostMs - 1000),
+    }).toEqual({ soon: true, late: true });
+  });
+
+  it("keeps a blink for its time", () => {
+    const [start = 0] = blinksOf(1);
+
+    expect([
+      isMidBlink(1, start + TIMING.blinkMs - 1, TIMING),
+      isMidBlink(1, start + TIMING.blinkMs, TIMING),
+    ]).toEqual([true, false]);
+  });
+
+  it("keeps a blink past the start of the thing's next stretch of time, where its blinks lie closer than a blink lasts", () => {
+    const close: BlinkTiming = {
+      ...TIMING,
+      blinkLeastMs: 50,
+      blinkMostMs: 150,
+    };
+    const [start = 0] = blinksOf(1, close);
+
+    const through = Array.from({ length: close.blinkMs }, (_, ms) =>
+      isMidBlink(1, start + ms, close),
+    );
+
+    expect(new Set(through)).toEqual(new Set([true]));
+  });
+
+  it("blinks two things at moments of their own", () => {
+    expect(blinksOf(1)).not.toEqual(blinksOf(2));
+  });
+
+  it("blinks a thing whose least is past its most as it would with the two swapped", () => {
+    const swapped: BlinkTiming = {
+      ...TIMING,
+      blinkLeastMs: TIMING.blinkMostMs,
+      blinkMostMs: TIMING.blinkLeastMs,
+    };
+
+    expect(blinksOf(1, swapped)).toEqual(blinksOf(1));
+  });
+
+  it.each([
+    [1, [2552, 9988, 14687, 20006, 26608]],
+    [2, [4668, 10177, 15932, 21562, 27014]],
+  ])(
+    "blinks thing %i at the moments its id has always chosen, in its first 30 s",
+    (id, starts) => {
+      expect(blinksOf(id, TIMING, 30_000)).toEqual(starts);
     },
   );
 });
