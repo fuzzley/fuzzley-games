@@ -34,6 +34,7 @@ import type { PlayMs } from "../view/timeline/play_ms";
 import { AT_REST, type TimelineSample } from "../view/timeline/sample";
 import { BOARD_ATLAS } from "./atlas";
 import { playByKeys } from "./board_keys";
+import { BoardSounds } from "./board_sounds";
 import { LAYERS, type Layer } from "./layers";
 import { FuzzballsPainter } from "./painters/fuzzballs_painter";
 import { StaticPainter } from "./painters/static_painter";
@@ -64,9 +65,9 @@ export interface FuzzDumpSceneOptions {
   readonly palette: () => ArtPalette;
   /** Returns whether the player welcomes motion; without it, the board plays in Less motion's feel. */
   readonly motion: () => boolean;
-  /** Returns whether the player wants sound. */
+  /** Returns whether the player wants sound, which the scene mutes the game's sound by. */
   readonly sound: () => boolean;
-  /** Returns the shell's own sounds asked for since the last call, in order, which the scene takes each frame so none piles up. */
+  /** Returns the shell's own sounds asked for since the last call, in order, which the scene takes and plays each frame so none piles up. */
   readonly sounds: () => readonly SoundName[];
   /** Takes where the board now lies on the canvas, in CSS pixels. */
   readonly onLayout: (board: CssRect) => void;
@@ -82,6 +83,9 @@ export interface FuzzDumpSceneOptions {
  * in the feel the player set motion in, and draws the frame the board
  * stands at, shaken as it has it, the clump in play moved by its own
  * motions, its art baked for the board's square in the shell's palette.
+ * It plays the sound of each event the play hands on, of each cue of the
+ * moment as the frame passes it, and the shell's own, while the player
+ * wants sound.
  *
  * Stand-in (S1): it draws the tray, the fuzzballs, the tufts and static,
  * but neither a score line nor a chain's mark.
@@ -98,6 +102,8 @@ export class FuzzDumpScene extends Scene {
   tufts!: TuftPainter;
   /** Draws static: each bolt along a row as it clears, and the sparks at their heads and over full rails. */
   staticPainter!: StaticPainter;
+  /** Plays the board's sounds. */
+  sounds!: BoardSounds;
   /** Where the board lies on the canvas, as last laid out. */
   layout!: BoardLayout;
   /** The frame the board stands at, as the last update worked it out. */
@@ -136,8 +142,8 @@ export class FuzzDumpScene extends Scene {
 
   /**
    * Lays the board out, bakes its art for it, makes what draws it in its
-   * layers, back to front, tells the shell where it lies, hears the keys,
-   * and says it is ready once it has drawn.
+   * layers, back to front, tells the shell where it lies, starts loading
+   * the sounds, hears the keys, and says it is ready once it has drawn.
    */
   create(): void {
     this.run = this.options.run();
@@ -159,6 +165,7 @@ export class FuzzDumpScene extends Scene {
       this.atlas.scale,
     );
     this.shake = new CameraShake(this.cameras.main, CAMERA_SCROLL);
+    this.sounds = new BoardSounds(this);
     this.tray.paint(this.atlas.palette);
     this.place();
     this.frameNow();
@@ -173,9 +180,10 @@ export class FuzzDumpScene extends Scene {
   /**
    * Forgets the last game's past as a new one begins, takes the feel anew
    * for a new setting of motion, moves the game on by the time the frame
-   * took, takes the shell's own sounds, the tick's among them, lays the
-   * board out again on a new canvas or under new chrome, bakes its art
-   * again for a new square or palette, and draws the frame it stands at.
+   * took, hears the shell's own sounds, the tick's among them, and the
+   * moment's cues up to now, lays the board out again on a new canvas or
+   * under new chrome, bakes its art again for a new square or palette,
+   * draws the frame it stands at, and plays the frame's sounds.
    */
   override update(_time: number, deltaMs: number): void {
     const run = this.options.run();
@@ -186,7 +194,8 @@ export class FuzzDumpScene extends Scene {
     }
     this.feelNow();
     this.options.tick(deltaMs, this.hear);
-    this.takeShellSounds();
+    this.sounds.hearShell(this.options.sounds());
+    this.sounds.hearMoment(this.moment, this.options.playMs());
     if (this.moved()) {
       this.measure();
       this.place();
@@ -198,6 +207,7 @@ export class FuzzDumpScene extends Scene {
     this.frameNow();
     this.lookAtClump();
     this.draw();
+    this.sounds.play(this.options.sound());
   }
 
   /** Draws the frame the board stands at, shaken by its shift. */
@@ -210,24 +220,17 @@ export class FuzzDumpScene extends Scene {
   }
 
   /**
-   * Plays a rest or a shake as its moment, on the tray as it found it, and
-   * keeps what the clump's own motions need of an event.
+   * Plays a rest or a shake as its moment, on the tray as it found it,
+   * keeps what the clump's own motions need of an event, and hears its
+   * sound.
    */
   private readonly hear = (event: PlayEvent): void => {
     this.moment =
       momentOf(event, this.layout, this.feel, this.options.shown().tray) ??
       this.moment;
     rememberClump(this.clumpMemory, event, this.options.playMs(), this.feel);
+    this.sounds.hearEvent(event);
   };
-
-  /**
-   * Takes the shell's own sounds asked for since the last frame.
-   *
-   * Stand-in (S2): it drops them, where S2's sprite is to play each.
-   */
-  private takeShellSounds(): void {
-    this.options.sounds();
-  }
 
   /** Takes the view's feel anew where the player set motion otherwise. */
   private feelNow(): void {

@@ -56,6 +56,8 @@ export class SceneShell implements FuzzDumpSceneOptions {
   colors: ArtPalette = LIGHT;
   /** Whether the player welcomes motion. */
   welcomesMotion = true;
+  /** Whether the player wants sound. */
+  wantsSound = true;
   /** How many games have begun, as `run()` says. */
   games = 0;
   /** The ways the clump is held going, which the board's keys share with the shell's buttons. */
@@ -110,7 +112,7 @@ export class SceneShell implements FuzzDumpSceneOptions {
   readonly playMs = (): PlayMs => playMsAtStep(this.play.field.now);
   readonly palette = (): ArtPalette => this.colors;
   readonly motion = (): boolean => this.welcomesMotion;
-  readonly sound = (): boolean => false;
+  readonly sound = (): boolean => this.wantsSound;
   readonly sounds = (): readonly SoundName[] => this.cued.splice(0);
   readonly onLayout = (board: CssRect): void => {
     this.layouts.push(board);
