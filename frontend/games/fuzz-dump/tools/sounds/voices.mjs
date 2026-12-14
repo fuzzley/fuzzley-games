@@ -2,11 +2,27 @@
 // that `@fz/dev/synth` lacks, built on its signals: the design's envelope, a
 // glide through several pitches, an exponential ramp, a Hann window, a
 // one-pole low-pass, a tremolo, a mix as long as a time at least, and the
-// small room.
+// small room. Then the voices the design's recipes share, made of them: a
+// note of the key, a soft tone, a bell, breathy air and a scatter of
+// crackles.
 
-import { SR, TAU, gain, lfo, mix, samples, silence } from "@fz/dev/synth";
+import {
+  SR,
+  TAU,
+  filter,
+  fm,
+  gain,
+  lfo,
+  mix,
+  noise,
+  osc,
+  pitch,
+  samples,
+  seeded,
+  silence,
+} from "@fz/dev/synth";
 
-/** @import { Layer, Signal } from "@fz/dev/synth" */
+/** @import { Layer, Param, Signal } from "@fz/dev/synth" */
 
 /**
  * The times of an envelope, as the design's synth draws one, each in
@@ -44,6 +60,15 @@ const ROOM_SMEARS = [
   [0.0051, 0.5],
   [0.0017, 0.5],
 ];
+
+/** Over this, in hertz, air's top is rolled off, twice, so it never hisses. */
+const AIR_TOP = 3200;
+
+/** Under this, in hertz, air's bottom is cut. */
+const AIR_BOTTOM = 220;
+
+/** Over this, in hertz, a scatter of crackles is rolled off. */
+const CRACKLES_TOP = 3600;
 
 /**
  * Returns an envelope that rises on a smooth curve, holds, decays
@@ -284,4 +309,143 @@ export function room(
     out[i] = (x[i] ?? 0) + wetGain * (wet[i] ?? 0);
   }
   return out;
+}
+
+/**
+ * Returns the pitch of a note of the game's key, C major pentatonic, named
+ * by its letter, C, D, E, G or A, and its octave, such as "E5", in hertz,
+ * or throws for any other name, so no two of the game's tones can clash.
+ *
+ * @param {string} name
+ * @returns {number}
+ */
+export function keyNote(name) {
+  if (!/^[CDEGA]-?\d$/.test(name)) {
+    throw new RangeError(`"${name}" is no note of C major pentatonic.`);
+  }
+  return pitch(name);
+}
+
+/**
+ * Returns a soft tone: a sine with a touch of its harmonics, its phase bent
+ * by its own pitch, shaped by an envelope.
+ *
+ * @param {number} seconds
+ * @param {Param} freq In hertz.
+ * @param {number} warmth How far its phase is bent, in radians: 0 for a pure sine, 1 for a round, full tone.
+ * @param {Shape} shape
+ * @returns {Signal}
+ */
+export function tone(seconds, freq, warmth, shape) {
+  return gain(fm(freq, 1, warmth, seconds), envelope(seconds, shape));
+}
+
+/**
+ * How a bell's note is struck.
+ *
+ * @typedef {object} Strike
+ * @property {number} [bright] How far its phase is bent as it is struck, in radians, 1.3 unless given; it fades fast to a little.
+ * @property {number} [ring] The seconds it takes to fall 60 dB, as long as the note unless given.
+ * @property {number} [attack] The seconds its rise takes, 5 ms unless given.
+ * @property {number} [strike] How loud its faint ping two octaves up is, 0.05 unless given.
+ */
+
+/**
+ * Returns a soft bell's note: a body whose brightness fades fast, its
+ * octave, a twin a little out of tune that makes it shimmer, and a faint
+ * ping two octaves up.
+ *
+ * @param {number} freq In hertz.
+ * @param {number} seconds
+ * @param {Strike} [strike]
+ * @returns {Signal}
+ */
+export function bell(
+  freq,
+  seconds,
+  { bright = 1.3, ring = seconds, attack = 0.005, strike = 0.05 } = {},
+) {
+  const body = gain(
+    fm(freq, 1, ramp(seconds, bright, 0.12, 0.06), seconds),
+    envelope(seconds, { attack, decay: ring }),
+  );
+  const octave = gain(
+    osc("sine", freq * 2, seconds),
+    envelope(seconds, { attack, decay: ring * 0.4 }),
+  );
+  const twin = gain(
+    osc("sine", freq * 1.0017, seconds, { phase: 0.25 }),
+    envelope(seconds, { attack: attack * 3, decay: ring * 1.2 }),
+  );
+  const ping = gain(
+    osc("sine", freq * 4, seconds),
+    envelope(seconds, { attack, decay: 0.05 }),
+  );
+  return mix([
+    body,
+    { x: octave, gain: 0.3 },
+    { x: twin, gain: 0.25 },
+    { x: ping, gain: strike },
+  ]);
+}
+
+/**
+ * Returns breathy noise from a seed, band-passed about a center that may
+ * move, in hertz, its top rolled off steeply so it never hisses on a
+ * phone's speaker, and its bottom cut.
+ *
+ * @param {number} seconds
+ * @param {Param} center
+ * @param {number} q How narrow its band is.
+ * @param {number} seed
+ * @returns {Signal}
+ */
+export function air(seconds, center, q, seed) {
+  const band = filter(noise("white", seconds, seed), "bp", center, q);
+  const dull = filter(filter(band, "lp", AIR_TOP), "lp", AIR_TOP);
+  return filter(dull, "hp", AIR_BOTTOM);
+}
+
+/**
+ * Returns one crackle: a few cycles of a sine at a pitch, in hertz, from a
+ * phase, in turns, under a Hann window.
+ *
+ * @param {number} seconds
+ * @param {number} freq
+ * @param {number} phase
+ * @returns {Signal}
+ */
+function grain(seconds, freq, phase) {
+  return gain(osc("sine", freq, seconds, { phase }), hann(seconds));
+}
+
+/**
+ * Returns a scatter of crackles from a seed, in clusters spread evenly over
+ * a time, whose pitch climbs from one band to another, rolled off over
+ * 3.6 kHz.
+ *
+ * @param {number} seconds
+ * @param {number} clusters
+ * @param {readonly [number, number]} band The pitches the clusters center on at the start and at the end, in hertz.
+ * @param {number} seed
+ * @returns {Signal}
+ */
+export function crackles(seconds, clusters, [from, to], seed) {
+  const random = seeded(seed);
+  /** @type {Layer[]} */
+  const layers = [];
+  const spacing = seconds / clusters;
+  for (let cluster = 0; cluster < clusters; cluster++) {
+    const center = from * (to / from) ** (cluster / Math.max(1, clusters - 1));
+    const count = 2 + Math.floor(random() * 3);
+    for (let k = 0; k < count; k++) {
+      const length = 0.0016 + random() * 0.0018;
+      layers.push({
+        x: grain(length, center * (0.8 + 0.4 * random()), random()),
+        at: cluster * spacing + random() * spacing * 0.8,
+        gain: (0.45 + 0.55 * random()) * (k === 0 ? 1 : 0.6),
+      });
+    }
+  }
+  return filter(mixAtLeast(seconds, layers), "lp", CRACKLES_TOP);
 }

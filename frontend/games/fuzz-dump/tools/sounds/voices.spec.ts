@@ -1,12 +1,25 @@
-import { SR, type Signal, amplitudeAt, energyShares, osc } from "@fz/dev/synth";
 import {
+  SR,
+  type Signal,
+  amplitudeAt,
+  energyShares,
+  osc,
+  pitch,
+  seeded,
+} from "@fz/dev/synth";
+import {
+  air,
+  bell,
+  crackles,
   envelope,
   glideThrough,
   hann,
+  keyNote,
   mixAtLeast,
   onePole,
   ramp,
   room,
+  tone,
   tremolo,
 } from "./voices.mjs";
 
@@ -245,5 +258,145 @@ describe("room", () => {
       levelOf(room(CLICK, { mix, tail: 0.2 }), 0.02, 0.2);
 
     expect(echoes(0.4) - echoes(0.2)).toBeCloseTo(decibels(2), 6);
+  });
+});
+
+describe("keyNote", () => {
+  it("gives a note of the key its pitch", () => {
+    expect(keyNote("E5")).toBe(pitch("E5"));
+  });
+
+  it.each(["F4", "B5", "G#4", "B#4", "Fb4"])(
+    "throws for %s, which is no note of the key by name",
+    (name) => {
+      expect(() => keyNote(name)).toThrow(/C major pentatonic/);
+    },
+  );
+});
+
+/** Returns how loud a sound is at a pitch, in hertz, against its loudness at another, in dB. */
+function againstAt(x: Signal, hz: number, against: number): number {
+  return decibels(amplitudeAt(x, hz) / amplitudeAt(x, against));
+}
+
+describe("tone", () => {
+  /** A shape held at full level, but for its ends. */
+  const HELD = { attack: 0.01, release: 0.01 };
+
+  it("is a pure sine with no warmth, and with a warmth of 1 rings its octave about 3 dB under its note", () => {
+    const octaveOf = (warmth: number): number =>
+      againstAt(tone(0.5, 440, warmth, HELD), 880, 440);
+
+    expect({ pure: octaveOf(0) < -60, warm: octaveOf(1) }).toEqual({
+      pure: true,
+      warm: expect.closeTo(-3, 0) as unknown,
+    });
+  });
+});
+
+describe("bell", () => {
+  it("rings loudest at its note, then its octave, then the octave and fifth over it", () => {
+    const x = bell(500, 0.8);
+
+    expect({
+      octave: againstAt(x, 1000, 500) < 0,
+      fifthOver: againstAt(x, 1500, 1000) < 0,
+    }).toEqual({ octave: true, fifthOver: true });
+  });
+
+  it("pings two octaves up as loud as its strike asks, and nowhere else", () => {
+    const loud = bell(500, 0.8, { strike: 0.5 });
+    const unstruck = bell(500, 0.8, { strike: 0 });
+
+    const ping = loud.map((v, i) => v - (unstruck[i] ?? 0));
+    expect({
+      peak: ping.reduce((most, v) => Math.max(most, Math.abs(v)), 0),
+      atItsPitch: energyShares(ping).between(1800, 2200) > 0.9,
+    }).toEqual({ peak: expect.closeTo(0.5, 2) as unknown, atItsPitch: true });
+  });
+
+  it("is struck as bright as it is told: in its first 30 ms, its third harmonic 20 dB or more louder struck at 1.3 than at none", () => {
+    const thirdOf = (bright: number): number =>
+      againstAt(
+        bell(500, 0.5, { bright }).subarray(0, Math.round(0.03 * SR)),
+        1500,
+        500,
+      );
+
+    expect(thirdOf(1.3) - thirdOf(0)).toBeGreaterThan(20);
+  });
+
+  it("rises over its attack: in its first 4 ms, 10 dB or more softer rising over 20 ms than over the 5 ms it takes unless told", () => {
+    const quick = levelOf(bell(500, 0.5), 0, 0.004);
+    const slow = levelOf(bell(500, 0.5, { attack: 0.02 }), 0, 0.004);
+
+    expect(quick - slow).toBeGreaterThan(10);
+  });
+
+  it("dies sooner the shorter it rings: 0.3 s on, 20 dB or more softer ringing 0.3 s than 0.6 s", () => {
+    const at300Ms = (ring: number): number =>
+      levelOf(bell(500, 0.8, { ring }), 0.3, 0.35);
+
+    expect(at300Ms(0.6) - at300Ms(0.3)).toBeGreaterThan(20);
+  });
+});
+
+describe("air", () => {
+  it("keeps most of its energy about its center, little under 200 Hz and next to none over 6 kHz", () => {
+    const shares = energyShares(air(0.5, 1000, 1.2, 1));
+
+    expect({
+      band: shares.between(500, 2000) > 0.6,
+      low: shares.under(200) < 0.01,
+      high: shares.over(6000) < 0.001,
+    }).toEqual({ band: true, low: true, high: true });
+  });
+
+  it("is the same noise for the same seed, and other noise for another", () => {
+    const three = air(0.05, 1000, 1, 3);
+    const again = air(0.05, 1000, 1, 3);
+    const four = air(0.05, 1000, 1, 4);
+
+    expect({
+      same: again.every((v, i) => v === three[i]),
+      other: four.some((v, i) => v !== three[i]),
+    }).toEqual({ same: true, other: true });
+  });
+});
+
+describe("crackles", () => {
+  it("spreads its crackles over its time, climbing from one band to the other", () => {
+    const x = crackles(0.25, 8, [1300, 2100], 17);
+
+    const half = Math.round(x.length / 2);
+    expect({
+      length: x.length,
+      climbs:
+        energyShares(x.subarray(half)).centroid >
+        energyShares(x.subarray(0, half)).centroid,
+      inSecondHalf: levelOf(x, 0.15, 0.25) > -60,
+    }).toEqual({ length: 0.25 * SR, climbs: true, inSecondHalf: true });
+  });
+
+  it("draws its random numbers in the design's order: how many crackles its first cluster has, then each one's length, pitch, phase, start and level, so its first crackle starts where those draws put it", () => {
+    const random = seeded(17);
+    const count = 2 + Math.floor(random() * 3);
+    const starts = Array.from({ length: count }, () => {
+      // Its length, its pitch and its phase.
+      random();
+      random();
+      random();
+      const start = random() * (0.25 / 8) * 0.8;
+      // Its level.
+      random();
+      return start;
+    });
+
+    const x = crackles(0.25, 8, [1300, 2100], 17);
+
+    // A crackle's window opens from zero, so its first sound is a sample on.
+    expect(x.findIndex((v) => v !== 0)).toBe(
+      Math.round(Math.min(...starts) * SR) + 1,
+    );
   });
 });
