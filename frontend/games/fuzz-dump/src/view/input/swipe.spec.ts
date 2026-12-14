@@ -14,9 +14,12 @@ function at(dx: number, dy: number, afterMs = 100): PointerSample {
   return { x: FROM.x + dx, y: FROM.y + dy, atMs: FROM.atMs + afterMs };
 }
 
-/** Returns a reader by the numbers given, a finger put down at {@link FROM}. */
-function swiping(touch: TouchFeel = TOUCH_FEEL): SwipeReader {
-  const reader = new SwipeReader(touch);
+/** Returns a reader by the numbers given, Flick to drop on unless said, a finger put down at {@link FROM}. */
+function swiping(
+  touch: TouchFeel = TOUCH_FEEL,
+  flickDrops: () => boolean = () => true,
+): SwipeReader {
+  const reader = new SwipeReader(touch, flickDrops);
   reader.press(FROM, SQUARE);
   return reader;
 }
@@ -97,10 +100,10 @@ describe("SwipeReader", () => {
       ]);
     });
 
-    it("holds it down once, however far the drag goes", () => {
-      expect(dragged(swiping(), at(0, 10), at(0, 100), at(0, 300))).toEqual([
-        { type: "hold", way: "down" },
-      ]);
+    it("holds it down once, however far the slow drag goes", () => {
+      expect(
+        dragged(swiping(), at(0, 10), at(0, 100, 400), at(0, 300, 800)),
+      ).toEqual([{ type: "hold", way: "down" }]);
     });
 
     it("lets go of it as the finger lifts", () => {
@@ -125,6 +128,94 @@ describe("SwipeReader", () => {
 
       expect(reader.press(at(50, 0, 2000), SQUARE)).toEqual([
         { type: "letGo", way: "down" },
+      ]);
+    });
+  });
+
+  describe("Drop: a flick down", () => {
+    it("drops the clump at 2 squares down within 160 ms", () => {
+      expect(dragged(swiping(), at(0, 80, 160))).toEqual([{ type: "drop" }]);
+    });
+
+    it("drops nothing at a finger under 2 squares down within 160 ms", () => {
+      expect(dragged(swiping(), at(0, 79.9, 160))).toEqual([
+        { type: "hold", way: "down" },
+      ]);
+    });
+
+    it("drops nothing at a finger 2 squares down after 160 ms", () => {
+      expect(dragged(swiping(), at(0, 80, 161))).toEqual([
+        { type: "hold", way: "down" },
+      ]);
+    });
+
+    it("lets go of the hold down a drag down began before it flicks", () => {
+      expect(dragged(swiping(), at(0, 10, 20), at(0, 80, 160))).toEqual([
+        { type: "hold", way: "down" },
+        { type: "letGo", way: "down" },
+        { type: "drop" },
+      ]);
+    });
+
+    it("drops at a flick late in a slow drag down, over its last 160 ms", () => {
+      const reader = swiping();
+      reader.drag(at(0, 10, 100), SQUARE);
+      reader.drag(at(0, 30, 200), SQUARE);
+
+      expect(reader.drag(at(0, 110, 300), SQUARE)).toEqual([
+        { type: "letGo", way: "down" },
+        { type: "drop" },
+      ]);
+    });
+
+    it("drops once, asking nothing more of the swipe", () => {
+      const reader = swiping();
+      reader.drag(at(0, 80, 160), SQUARE);
+
+      expect([
+        ...reader.drag(at(0, 300, 200), SQUARE),
+        ...reader.lift(at(0, 300, 200), SQUARE),
+      ]).toEqual([]);
+    });
+
+    it("only holds the clump going down while Flick to drop is off", () => {
+      const reader = swiping(TOUCH_FEEL, () => false);
+
+      expect([
+        ...reader.drag(at(0, 300, 100), SQUARE),
+        ...reader.lift(at(0, 300, 120), SQUARE),
+      ]).toEqual([
+        { type: "hold", way: "down" },
+        { type: "letGo", way: "down" },
+      ]);
+    });
+
+    it("reads Flick to drop as the finger flicks, not as the reader is made", () => {
+      let flickDrops = false;
+      const reader = swiping(TOUCH_FEEL, () => flickDrops);
+      reader.drag(at(0, 10, 20), SQUARE);
+
+      flickDrops = true;
+
+      expect(reader.drag(at(0, 80, 160), SQUARE)).toEqual([
+        { type: "letGo", way: "down" },
+        { type: "drop" },
+      ]);
+    });
+
+    it("measures by the feel's squares a flick", () => {
+      const reader = swiping({ ...TOUCH_FEEL, flickSquares: 3 });
+
+      expect(dragged(reader, at(0, 119.9, 160))).toEqual([
+        { type: "hold", way: "down" },
+      ]);
+    });
+
+    it("times by the feel's time a flick", () => {
+      const reader = swiping({ ...TOUCH_FEEL, flickMs: 100 });
+
+      expect(dragged(reader, at(0, 80, 101))).toEqual([
+        { type: "hold", way: "down" },
       ]);
     });
   });
@@ -179,7 +270,9 @@ describe("SwipeReader", () => {
     });
 
     it("asks nothing of a finger never put down", () => {
-      expect(new SwipeReader(TOUCH_FEEL).lift(FROM, SQUARE)).toEqual([]);
+      const reader = new SwipeReader(TOUCH_FEEL, () => true);
+
+      expect(reader.lift(FROM, SQUARE)).toEqual([]);
     });
   });
 
