@@ -1,13 +1,9 @@
-import { itemAt, recordOf } from "@fz/core/records";
+import { itemAt } from "@fz/core/records";
 import type { ArtScale, Point } from "@fz/phaser/shapes";
 import type { GameObjects, Scene } from "phaser";
 import {
   BOLT_SHAPES,
   type FrameName,
-  SPARK_LAYERS,
-  SPARKS,
-  type Spark,
-  type SparkLayer,
   boltFrame,
   sparkFrame,
 } from "../../view/art/frame_names";
@@ -30,13 +26,6 @@ const MOST_SPARKS = MOST_BOLTS + 2;
 /** Where each part draws among the others: the bolts beneath the sparks' halos, beneath their cores. */
 const DEPTHS = { bolt: 0, halo: 1, core: 2 } as const;
 
-/** Each spark's frame in each layer, named once so a frame names none anew. */
-const SPARK_FRAMES: Readonly<
-  Record<Spark, Readonly<Record<SparkLayer, FrameName>>>
-> = recordOf(SPARKS, (spark) =>
-  recordOf(SPARK_LAYERS, (layer) => sparkFrame(spark, layer)),
-);
-
 /** Shows a spark of static: its halo at part strength, and its core over it. */
 export class SparkImages {
   /** Its halo, in the static, shown at part strength. */
@@ -46,15 +35,14 @@ export class SparkImages {
 
   /** Makes a spark's images in a layer, hidden till one is painted. */
   constructor(scene: Scene, layer: GameObjects.Layer) {
-    this.halo = layered(scene, layer, SPARK_FRAMES.head.halo, DEPTHS.halo);
-    this.core = layered(scene, layer, SPARK_FRAMES.head.core, DEPTHS.core);
+    this.halo = layered(scene, layer, sparkFrame("head", "halo"), DEPTHS.halo);
+    this.core = layered(scene, layer, sparkFrame("head", "core"), DEPTHS.core);
   }
 
   /** Shows a spark as the frame draws it. */
   paint({ spark, at, alpha }: SparkDraw): void {
-    const frames = SPARK_FRAMES[spark];
-    show(this.halo, frames.halo, at, alpha * SPARK_HALO_ALPHA);
-    show(this.core, frames.core, at, alpha);
+    show(this.halo, sparkFrame(spark, "halo"), at, alpha * SPARK_HALO_ALPHA);
+    show(this.core, sparkFrame(spark, "core"), at, alpha);
   }
 
   /** Hides the spark. */

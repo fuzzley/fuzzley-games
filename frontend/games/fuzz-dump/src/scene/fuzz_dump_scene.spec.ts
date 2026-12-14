@@ -17,7 +17,7 @@ import {
 } from "../testing/scene_shell";
 import { clumpFuzzballId } from "../view/board/clump_ids";
 import { eyesFrame } from "../view/art/frame_names";
-import type { FuzzballDraw } from "../view/board/frame";
+import { FrameBook, type FuzzballDraw } from "../view/board/frame";
 import { type BoardLayout, layoutOf } from "../view/board/layout";
 import { PINNED_LIFE_FEEL } from "../view/life/life_feel";
 import {
@@ -170,6 +170,19 @@ async function clumpInAir(): ReturnType<typeof startBoard> {
   const shell = new SceneShell(gameOn(["........"], squareOn(4)));
   shell.command({ type: "relax", on: true });
   return startBoard(shell);
+}
+
+/**
+ * Returns a count of the frames the scene works out from now on, till the
+ * test finishes: the frame is written over in place, so only the writes
+ * tell one worked out anew.
+ */
+function watchFrameWrites(): () => number {
+  const write = vi.spyOn(FrameBook.prototype, "write");
+  onTestFinished(() => {
+    write.mockRestore();
+  });
+  return () => write.mock.calls.length;
 }
 
 describe("FuzzDumpScene", () => {
@@ -349,12 +362,12 @@ describe("FuzzDumpScene", () => {
 
   describe("the frame", () => {
     it("works it out no more while the game, the layout and the moment hold still", async () => {
-      const { run, scene } = await startBoard(gameWithOne());
-      const before = scene.frame;
+      const { run } = await startBoard(gameWithOne());
+      const writes = watchFrameWrites();
 
       run.advance(48, 16);
 
-      expect(scene.frame).toBe(before);
+      expect(writes()).toBe(0);
     });
 
     it("works it out again as the game changes", async () => {
@@ -386,11 +399,11 @@ describe("FuzzDumpScene", () => {
 
     it("works it out again as the moment plays on", async () => {
       const { run, scene } = await justDropped();
-      const before = scene.frame;
+      const before = scene.frame.fuzzballs.map((draw) => ({ ...draw }));
 
       run.advance(16);
 
-      expect(scene.frame.fuzzballs).not.toEqual(before.fuzzballs);
+      expect(scene.frame.fuzzballs).not.toEqual(before);
     });
   });
 
@@ -626,13 +639,13 @@ describe("FuzzDumpScene", () => {
     });
 
     it("works the frame out no more once the pile is asleep", async () => {
-      const { run, scene } = await overBoard();
+      const { run } = await overBoard();
       run.advance(2000);
-      const before = scene.frame;
+      const writes = watchFrameWrites();
 
       run.advance(48, 16);
 
-      expect(scene.frame).toBe(before);
+      expect(writes()).toBe(0);
     });
 
     it("plays the end out from the step a pocket ended the game at, as long as the shell waits to show the result", async () => {
@@ -771,12 +784,12 @@ describe("FuzzDumpScene", () => {
     });
 
     it("works the frame out no more while each fuzzball's mood comes out as it was", async () => {
-      const { run, scene } = await clumpInAir();
-      const before = scene.frame;
+      const { run } = await clumpInAir();
+      const writes = watchFrameWrites();
 
       run.advance(48, 16);
 
-      expect(scene.frame).toBe(before);
+      expect(writes()).toBe(0);
     });
   });
 

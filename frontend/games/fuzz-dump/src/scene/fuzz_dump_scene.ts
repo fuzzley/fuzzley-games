@@ -16,7 +16,7 @@ import type { ShownGame } from "../rules/game/shown";
 import type { PlayEvent } from "../rules/play/events";
 import type { Step } from "../rules/play/steps";
 import type { Tray } from "../rules/tray/tray";
-import { type Frame, frameOf } from "../view/board/frame";
+import { type Frame, FrameBook } from "../view/board/frame";
 import { type BoardLayout, layoutOf } from "../view/board/layout";
 import type { ArtPalette } from "../view/colors/art_palette";
 import type { BoardCommand } from "../view/input/commands";
@@ -149,8 +149,10 @@ export class FuzzDumpScene extends Scene {
   sounds!: BoardSounds;
   /** Where the board lies on the canvas, as last laid out. */
   layout!: BoardLayout;
-  /** The frame the board stands at, as the last update worked it out. */
+  /** The frame the board stands at, as the last update worked it out, written over in place. */
   frame!: Frame;
+  /** Holds the frame, written over in place, so a frame at rest makes nothing. */
+  private readonly frameBook = new FrameBook();
   /** The moment the board plays, the game's latest rest's or shake's, or its end's, or null before its first and once it is over. */
   moment: Moment | null = null;
   /** How the clump in play is drawn off its squares and scaled by its own motions, as the last update worked it out. */
@@ -390,7 +392,7 @@ export class FuzzDumpScene extends Scene {
     this.framedSample = sample;
     this.framedMoodsWritten = this.moodsWritten;
     const { moods } = this.moodBook;
-    this.frame = frameOf({ game, layout: this.layout, sample, moods });
+    this.frame = this.frameBook.write(game, this.layout, sample, moods);
   }
 
   /**

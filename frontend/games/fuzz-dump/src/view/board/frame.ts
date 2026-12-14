@@ -1,13 +1,12 @@
 // Every place a frame holds is in device pixels on the canvas.
 
-import { type Square, indexOf, squareOf } from "@fz/core/grid";
 import { clamp } from "@fz/core/math";
 import type { Shift } from "@fz/core/motion";
 import { itemAt } from "@fz/core/records";
 import type { PixelRect } from "@fz/phaser/layout";
 import type { Point } from "@fz/phaser/shapes";
-import { squaresOf } from "../../rules/clumps/clump";
-import { type KindId, SHAPES } from "../../rules/clumps/shapes";
+import { turnedCellsOf } from "../../rules/clumps/clump";
+import { KIND_IDS, type KindId, SHAPES } from "../../rules/clumps/shapes";
 import { meterShare } from "../../rules/game/scoring";
 import type { ShownGame } from "../../rules/game/shown";
 import { COLUMNS, ROWS } from "../../rules/tray/tray";
@@ -29,7 +28,7 @@ import type {
   TimelineSample,
   TrackSample,
 } from "../timeline/sample";
-import type { Look, Place } from "../timeline/timeline";
+import type { Place } from "../timeline/timeline";
 import { clumpFuzzballId } from "./clump_ids";
 import type { BoardLayout, Rails } from "./layout";
 
@@ -152,9 +151,6 @@ const PLACES = COLUMNS * ROWS;
  */
 const DEPTHS = { resting: 0, moving: PLACES, clump: 2 * PLACES } as const;
 
-/** A gaze that looks nowhere, so a face's own look has the eyes. */
-const STRAIGHT_OUT: Readonly<Shift> = { x: 0, y: 0 };
-
 /**
  * How far below its square's middle a fuzzball's foot sits, in squares,
  * which stays where it rests as its mood stands it taller, as the design's
@@ -169,36 +165,332 @@ const FOOT = 0.4;
  */
 const RAIL_SPARK = { out: 0.22, up: 0.2 } as const;
 
-/**
- * Returns the frame the scene draws: the board shaken as the moment has
- * it, the lanes under the clump in play lit, the rails as full as the
- * meter, their static dimmed until it is full and sparking once it is, and
- * every fuzzball of the tray and of the clump in play, and those the
- * moment moves out of the tray.
- */
+/** Returns the frame the scene draws for one game alone, as a fresh book writes it. */
 export function frameOf({ game, layout, sample, moods }: FrameInput): Frame {
-  const railFill = meterShare(game.static);
-  const { rails } = layout;
-  return {
-    shift: sample.shake,
-    lanesLit: lanesLitOf(game, sample),
-    railFill,
-    railStatic: {
-      left: staticIn(rails.left, railFill),
-      right: staticIn(rails.right, railFill),
-    },
-    railStaticAlpha: game.meterFull ? 1 : FILLING_STATIC_ALPHA,
-    railsSpark: game.meterFull,
-    fuzzballs: [
-      ...trayFuzzballs(game, layout, sample, moods),
-      ...clumpFuzzballs(game, layout, moods),
-      ...movedOutFuzzballs(game, layout, sample),
-    ],
-    effects: [
-      ...sample.parts.map((part) => effectDraw(part, layout)),
-      ...(game.meterFull ? railSparks(layout) : []),
-    ],
+  return new FrameBook().write(game, layout, sample, moods);
+}
+
+/** Describes a record as the book writes it over, each field writable. */
+type Writable<T> = { -readonly [K in keyof T]: T[K] };
+
+/** Describes a fuzzball's draw the book holds, written over in place. */
+type HeldDraw = Writable<FuzzballDraw> & { readonly look: Shift };
+
+/** The gaze of a fuzzball a moment moves, which looks nowhere, so its face's own look has its eyes. */
+const STRAIGHT_OUT: Readonly<Shift> = { x: 0, y: 0 };
+
+/** Describes what a held draw's eyes were last worked out from, so they are worked out again only where that changes. */
+interface EyesFrom {
+  kind: KindId | null;
+  face: Eyes;
+  gazeX: number;
+  gazeY: number;
+  square: number;
+}
+
+/** Describes the frame the book holds, written over in place. */
+interface HeldFrame {
+  shift: Readonly<Shift>;
+  readonly lanesLit: boolean[];
+  railFill: number;
+  readonly railStatic: {
+    readonly left: Writable<PixelRect>;
+    readonly right: Writable<PixelRect>;
   };
+  railStaticAlpha: number;
+  railsSpark: boolean;
+  readonly fuzzballs: HeldDraw[];
+  readonly effects: EffectDraw[];
+}
+
+/** Describes a spark over a full rail the book holds, written over in place. */
+interface HeldSpark {
+  readonly what: "spark";
+  readonly spark: "rail";
+  readonly at: Writable<Point>;
+  readonly alpha: number;
+}
+
+/**
+ * Holds the frame the scene draws, written over in place frame by frame,
+ * with a draw for each fuzzball made once and kept, so a frame with no
+ * moment under way makes nothing but where a fuzzball's eyes move.
+ */
+export class FrameBook {
+  private readonly frame: HeldFrame = {
+    shift: { x: 0, y: 0 },
+    lanesLit: Array.from({ length: COLUMNS }, () => false),
+    railFill: 0,
+    railStatic: {
+      left: { x: 0, y: 0, width: 0, height: 0 },
+      right: { x: 0, y: 0, width: 0, height: 0 },
+    },
+    railStaticAlpha: 1,
+    railsSpark: false,
+    fuzzballs: [],
+    effects: [],
+  };
+  /** A draw for each fuzzball the board has drawn at once, made as first needed and kept. */
+  private readonly draws: HeldDraw[] = [];
+  /** What each kept draw's eyes were last worked out from, by its place among the draws. */
+  private readonly eyesFrom: EyesFrom[] = [];
+  /** The sparks over the rails' tops, over the left and the right. */
+  private readonly sparks: readonly [HeldSpark, HeldSpark] = [
+    { what: "spark", spark: "rail", at: { x: 0, y: 0 }, alpha: 1 },
+    { what: "spark", spark: "rail", at: { x: 0, y: 0 }, alpha: 1 },
+  ];
+  /** The ids of the fuzzballs in the tray, while a moment moves some. */
+  private readonly inTray = new Set<number>();
+
+  /**
+   * Works the frame out anew into the one the book holds, and returns it,
+   * the same frame each time: the board shaken as the moment has it, the
+   * lanes under the clump in play lit, the rails as full as the meter,
+   * their static dimmed until it is full and sparking once it is, and
+   * every fuzzball of the tray and of the clump in play, and those the
+   * moment moves out of the tray.
+   */
+  write(
+    game: ShownGame,
+    layout: BoardLayout,
+    sample: TimelineSample,
+    moods: Moods,
+  ): Frame {
+    const { frame } = this;
+    const railFill = meterShare(game.static);
+    frame.shift = sample.shake;
+    this.lightLanes(game, sample);
+    frame.railFill = railFill;
+    staticIn(layout.rails.left, railFill, frame.railStatic.left);
+    staticIn(layout.rails.right, railFill, frame.railStatic.right);
+    frame.railStaticAlpha = game.meterFull ? 1 : FILLING_STATIC_ALPHA;
+    frame.railsSpark = game.meterFull;
+    frame.fuzzballs.length = 0;
+    this.writeInTray(game, layout, sample, moods);
+    this.writeClump(game, layout, moods);
+    this.writeMovedOut(game, layout, sample);
+    frame.effects.length = 0;
+    for (const part of sample.parts) {
+      frame.effects.push(effectDraw(part, layout));
+    }
+    if (game.meterFull) this.writeRailSparks(layout);
+    return frame;
+  }
+
+  /**
+   * Lights each column's lane, from the left wall: those the clump in play
+   * covers, whole columns from the rim to the floor, while no moment moves
+   * a fuzzball and the game goes on.
+   *
+   * Only the lanes show where the clump will land: nothing is drawn where
+   * it will come to rest (C19).
+   */
+  private lightLanes(game: ShownGame, sample: TimelineSample): void {
+    const { lanesLit } = this.frame;
+    lanesLit.fill(false);
+    const { clump } = game;
+    if (clump === null || sample.tracks.size > 0 || game.over) return;
+    for (const cell of turnedCellsOf(clump)) {
+      const x = clump.at.x + cell.x;
+      if (x >= 0 && x < COLUMNS) lanesLit[x] = true;
+    }
+  }
+
+  /**
+   * Writes each fuzzball of the tray as the scene draws it, in the tray's
+   * order: as the moment under way moves it, in its face there, or at rest
+   * in its square, as its mood has it: standing taller about its foot,
+   * risen off its square, and its fur lifted.
+   */
+  private writeInTray(
+    game: ShownGame,
+    layout: BoardLayout,
+    sample: TimelineSample,
+    moods: Moods,
+  ): void {
+    const { tray } = game;
+    for (let index = 0; index < tray.length; index++) {
+      const cell = itemAt(tray, index);
+      if (cell === null) continue;
+      const { id, kind } = cell;
+      const track = sample.tracks.get(id);
+      if (track) {
+        this.writeMoved(id, track, index, layout);
+        continue;
+      }
+      const mood = moods.get(id) ?? AT_PEACE;
+      const x = index % COLUMNS;
+      const y = (index - x) / COLUMNS;
+      this.writeResting(id, kind, x, y, DEPTHS.resting + index, mood, layout);
+    }
+  }
+
+  /**
+   * Writes each fuzzball of the clump in play as the scene draws it, in its
+   * shape's order, each in its square under the id of its place there, as
+   * its mood has it; none where no clump is in play.
+   */
+  private writeClump(game: ShownGame, layout: BoardLayout, moods: Moods): void {
+    const { clump } = game;
+    if (clump === null) return;
+    const { kind } = SHAPES[clump.shape];
+    const cells = turnedCellsOf(clump);
+    for (let place = 0; place < cells.length; place++) {
+      const cell = itemAt(cells, place);
+      const id = clumpFuzzballId(place);
+      const mood = moods.get(id) ?? AT_PEACE;
+      const x = clump.at.x + cell.x;
+      const y = clump.at.y + cell.y;
+      this.writeResting(id, kind, x, y, DEPTHS.clump + place, mood, layout);
+    }
+  }
+
+  /**
+   * Writes each fuzzball the moment moves that is no longer in the tray, as
+   * a wave's cleared fuzzballs are while they hop off, as the scene draws
+   * it: in its own kind, where the moment has it and in its face there,
+   * among those it moves by the square it is over.
+   */
+  private writeMovedOut(
+    game: ShownGame,
+    layout: BoardLayout,
+    sample: TimelineSample,
+  ): void {
+    if (sample.tracks.size === 0) return;
+    const { inTray } = this;
+    inTray.clear();
+    for (const cell of game.tray) {
+      if (cell !== null) inTray.add(cell.id);
+    }
+    for (const [id, track] of sample.tracks) {
+      if (inTray.has(id)) continue;
+      const x = clamp(Math.floor(track.look.x), 0, COLUMNS - 1);
+      const y = clamp(Math.floor(track.look.y), 0, ROWS - 1);
+      this.writeMoved(id, track, y * COLUMNS + x, layout);
+    }
+  }
+
+  /** Writes a fuzzball a moment moves as the scene draws it, in its kind, look and face there, among the others by the tray's place given. */
+  private writeMoved(
+    id: number,
+    { kind, look, face }: TrackSample,
+    index: number,
+    layout: BoardLayout,
+  ): void {
+    const draw = this.nextDraw(kind, face, STRAIGHT_OUT, layout.square);
+    draw.id = id;
+    draw.body = kindFrame(kind, coatOf(look.lift));
+    draw.eyes = eyesFrame(face);
+    draw.x = layout.squares.x + look.x * layout.square;
+    draw.y = layout.squares.y + look.y * layout.square;
+    draw.scaleX = look.scaleX;
+    draw.scaleY = look.scaleY;
+    draw.turn = look.turn;
+    draw.alpha = look.alpha;
+    draw.depth = DEPTHS.moving + index;
+  }
+
+  /** Writes a fuzzball at rest in a square as the scene draws it, as its mood has it: standing taller about its foot, risen off its square, and its fur lifted. */
+  private writeResting(
+    id: number,
+    kind: KindId,
+    x: number,
+    y: number,
+    depth: number,
+    mood: Mood,
+    layout: BoardLayout,
+  ): void {
+    const { face, gaze } = mood;
+    const draw = this.nextDraw(kind, face, gaze, layout.square);
+    draw.id = id;
+    draw.body = kindFrame(kind, coatOf(mood.lift));
+    draw.eyes = eyesFrame(face);
+    draw.x = layout.squares.x + (x + 0.5) * layout.square;
+    draw.y =
+      layout.squares.y +
+      (y + 0.5 - mood.stretch * FOOT - mood.rise) * layout.square;
+    draw.scaleX = 1;
+    draw.scaleY = 1 + mood.stretch;
+    draw.turn = 0;
+    draw.alpha = 1;
+    draw.depth = depth;
+  }
+
+  /**
+   * Returns the next draw of the frame, its eyes off its body's middle as a
+   * kind's look in a face and a gaze has them, so many device pixels to a
+   * square, worked out again only where those changed since it was last
+   * written.
+   */
+  private nextDraw(
+    kind: KindId,
+    face: Eyes,
+    gaze: Readonly<Shift>,
+    square: number,
+  ): HeldDraw {
+    const { fuzzballs } = this.frame;
+    const place = fuzzballs.length;
+    if (place === this.draws.length) {
+      this.draws.push(blankDraw());
+      this.eyesFrom.push({ kind: null, face, gazeX: 0, gazeY: 0, square });
+    }
+    const draw = itemAt(this.draws, place);
+    const from = itemAt(this.eyesFrom, place);
+    if (
+      from.kind !== kind ||
+      from.face !== face ||
+      from.gazeX !== gaze.x ||
+      from.gazeY !== gaze.y ||
+      from.square !== square
+    ) {
+      const eyes = eyesOffsetOf(kind, gaze, face);
+      draw.look.x = eyes.x * square;
+      draw.look.y = eyes.y * square;
+      from.kind = kind;
+      from.face = face;
+      from.gazeX = gaze.x;
+      from.gazeY = gaze.y;
+      from.square = square;
+    }
+    fuzzballs.push(draw);
+    return draw;
+  }
+
+  /** Writes the sparks over the rails' tops, one over each knob, out from the tray. */
+  private writeRailSparks({ rails, square }: BoardLayout): void {
+    const [left, right] = this.sparks;
+    sparkOver(rails.left, -1, square, left);
+    sparkOver(rails.right, 1, square, right);
+    this.frame.effects.push(left, right);
+  }
+}
+
+/** Returns a draw with nothing written yet, to be written over. */
+function blankDraw(): HeldDraw {
+  return {
+    id: 0,
+    body: kindFrame(itemAt(KIND_IDS, 0), "rest"),
+    eyes: eyesFrame("rest"),
+    look: { x: 0, y: 0 },
+    x: 0,
+    y: 0,
+    scaleX: 1,
+    scaleY: 1,
+    turn: 0,
+    alpha: 1,
+    depth: 0,
+  };
+}
+
+/** Writes where a spark over a rail's top stands, over the middle of its knob, out from the tray one way or the other. */
+function sparkOver(
+  rail: PixelRect,
+  out: -1 | 1,
+  square: number,
+  spark: HeldSpark,
+): void {
+  spark.at.x = rail.x + rail.width / 2 + out * RAIL_SPARK.out * square;
+  spark.at.y = rail.y - RAIL_SPARK.up * square;
 }
 
 /**
@@ -233,190 +525,17 @@ function canvasPointOf(place: Place, { squares, square }: BoardLayout): Point {
   return { x: squares.x + place.x * square, y: squares.y + place.y * square };
 }
 
-/** Returns the part of a rail's room its static fills, from the floor up, at a share of the rail's height, in whole device pixels. */
-function staticIn(rail: PixelRect, fill: number): PixelRect {
+/** Writes the part of a rail's room its static fills, from the floor up, at a share of the rail's height, in whole device pixels. */
+function staticIn(
+  rail: PixelRect,
+  fill: number,
+  into: Writable<PixelRect>,
+): void {
   const height = Math.round(rail.height * fill);
-  return { ...rail, y: rail.y + rail.height - height, height };
-}
-
-/** Returns the sparks over the rails' tops, one over each knob, out from the tray. */
-function railSparks({ rails, square }: BoardLayout): readonly EffectDraw[] {
-  const over = (rail: PixelRect, out: -1 | 1): EffectDraw => ({
-    what: "spark",
-    spark: "rail",
-    at: {
-      x: rail.x + rail.width / 2 + out * RAIL_SPARK.out * square,
-      y: rail.y - RAIL_SPARK.up * square,
-    },
-    alpha: 1,
-  });
-  return [over(rails.left, -1), over(rails.right, 1)];
-}
-
-/**
- * Returns whether each column's lane is lit, from the left wall: those the
- * clump in play covers, whole columns from the rim to the floor, while no
- * moment moves a fuzzball and the game goes on.
- *
- * Only the lanes show where the clump will land: nothing is drawn where it
- * will come to rest (C19).
- */
-function lanesLitOf(
-  game: ShownGame,
-  sample: TimelineSample,
-): readonly boolean[] {
-  const { clump } = game;
-  const still = sample.tracks.size === 0 && !game.over;
-  const columns = new Set(
-    clump !== null && still ? squaresOf(clump).map(({ x }) => x) : [],
-  );
-  return Array.from({ length: COLUMNS }, (_, column) => columns.has(column));
-}
-
-/**
- * Returns each fuzzball of the tray as the scene draws it, in the tray's
- * order: as the moment under way moves it, in its face there, or at rest
- * in its square, as its mood has it.
- */
-function trayFuzzballs(
-  game: ShownGame,
-  layout: BoardLayout,
-  sample: TimelineSample,
-  moods: Moods,
-): readonly FuzzballDraw[] {
-  const draws: FuzzballDraw[] = [];
-  game.tray.forEach((cell, index) => {
-    if (cell === null) return;
-    const track = sample.tracks.get(cell.id);
-    const { id, kind } = cell;
-    if (track) {
-      draws.push(movedDraw(id, track, index, layout));
-      return;
-    }
-    const mood = moods.get(id) ?? AT_PEACE;
-    const look = restingAt(squareOf(index, COLUMNS), mood);
-    draws.push(
-      drawOf({ id, kind, depth: DEPTHS.resting + index }, look, mood, layout),
-    );
-  });
-  return draws;
-}
-
-/**
- * Returns each fuzzball of the clump in play as the scene draws it, in its
- * shape's order, each in its square under the id of its place there, as
- * its mood has it; none where no clump is in play.
- */
-function clumpFuzzballs(
-  game: ShownGame,
-  layout: BoardLayout,
-  moods: Moods,
-): readonly FuzzballDraw[] {
-  const { clump } = game;
-  if (clump === null) return [];
-  const { kind } = SHAPES[clump.shape];
-  return squaresOf(clump).map((square, place) => {
-    const id = clumpFuzzballId(place);
-    const mood = moods.get(id) ?? AT_PEACE;
-    const look = restingAt(square, mood);
-    return drawOf(
-      { id, kind, depth: DEPTHS.clump + place },
-      look,
-      mood,
-      layout,
-    );
-  });
-}
-
-/**
- * Returns each fuzzball the moment moves that is no longer in the tray, as
- * a wave's cleared fuzzballs are while they hop off, as the scene draws it:
- * in its own kind, where the moment has it and in its face there, among
- * those it moves by the square it is over.
- */
-function movedOutFuzzballs(
-  game: ShownGame,
-  layout: BoardLayout,
-  sample: TimelineSample,
-): readonly FuzzballDraw[] {
-  const inTray = new Set(game.tray.map((cell) => cell?.id));
-  const draws: FuzzballDraw[] = [];
-  for (const [id, track] of sample.tracks) {
-    if (inTray.has(id)) continue;
-    const over = {
-      x: clamp(Math.floor(track.look.x), 0, COLUMNS - 1),
-      y: clamp(Math.floor(track.look.y), 0, ROWS - 1),
-    };
-    draws.push(movedDraw(id, track, indexOf(over, COLUMNS), layout));
-  }
-  return draws;
-}
-
-/** Returns a fuzzball a moment moves as the scene draws it, in its kind, look and face there, among the others by the tray's place given. */
-function movedDraw(
-  id: number,
-  { kind, look, face }: TrackSample,
-  index: number,
-  layout: BoardLayout,
-): FuzzballDraw {
-  const who = { id, kind, depth: DEPTHS.moving + index };
-  return drawOf(who, look, { face, gaze: STRAIGHT_OUT }, layout);
-}
-
-/**
- * Returns the look of a fuzzball at rest in a square as its mood has it:
- * standing taller about its foot, risen off its square, and its fur
- * lifted.
- */
-function restingAt(square: Square, mood: Mood): Look {
-  return {
-    x: square.x + 0.5,
-    y: square.y + 0.5 - mood.stretch * FOOT - mood.rise,
-    scaleX: 1,
-    scaleY: 1 + mood.stretch,
-    turn: 0,
-    alpha: 1,
-    lift: mood.lift,
-  };
-}
-
-/** Names a fuzzball to draw: its id, its kind and its depth among the others. */
-interface Who {
-  readonly id: number;
-  readonly kind: KindId;
-  readonly depth: number;
-}
-
-/** Holds the face a fuzzball shows and where it gazes, from -1 to 1 each way. */
-interface Looking {
-  readonly face: Eyes;
-  readonly gaze: Readonly<Shift>;
-}
-
-/**
- * Returns a fuzzball as the scene draws it, from its look, its place in
- * squares from the top left of the sky, and the face and gaze it looks
- * with.
- */
-function drawOf(
-  { id, kind, depth }: Who,
-  look: Look,
-  looking: Looking,
-  layout: BoardLayout,
-): FuzzballDraw {
-  const eyes = eyesOffsetOf(kind, looking.gaze, looking.face);
-  return {
-    id,
-    body: kindFrame(kind, coatOf(look.lift)),
-    eyes: eyesFrame(looking.face),
-    look: { x: eyes.x * layout.square, y: eyes.y * layout.square },
-    ...canvasPointOf(look, layout),
-    scaleX: look.scaleX,
-    scaleY: look.scaleY,
-    turn: look.turn,
-    alpha: look.alpha,
-    depth,
-  };
+  into.x = rail.x;
+  into.y = rail.y + rail.height - height;
+  into.width = rail.width;
+  into.height = height;
 }
 
 /**

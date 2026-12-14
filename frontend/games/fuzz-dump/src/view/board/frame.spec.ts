@@ -22,7 +22,7 @@ import {
 } from "../timeline/sample";
 import type { TimelineEffect } from "../timeline/timeline";
 import { clumpFuzzballId } from "./clump_ids";
-import { type Frame, type FuzzballDraw, frameOf } from "./frame";
+import { type Frame, FrameBook, type FuzzballDraw, frameOf } from "./frame";
 import { type BoardLayout, layoutOf } from "./layout";
 
 /** The board the frames are worked out on. */
@@ -706,5 +706,83 @@ describe("frameOf(), of the moment's effects", () => {
       drawn: ["bolt", "spark", "tuft", "tuft", "score", "chain"],
       finite: true,
     });
+  });
+});
+
+describe("FrameBook", () => {
+  /** A game of a meter full, a row of 3 on the floor, ids 1 to 3, and a tee in the air. */
+  function busyGame(): ShownGame {
+    const game = gameOn(["123....."], {
+      shape: "tee",
+      turn: 0,
+      at: { x: 4, y: 6 },
+    });
+    game.static = SHAKE_COST;
+    return shownGame(game);
+  }
+
+  /** A game of one fuzzball on the floor, id 1, a stick in the air elsewhere, and a meter all but empty. */
+  function quietGame(): ShownGame {
+    const game = gameOn(["1......."], {
+      shape: "stick-3",
+      turn: 0,
+      at: { x: 1, y: 3 },
+    });
+    game.static = 1;
+    return shownGame(game);
+  }
+
+  /** Each of a busy game's fuzzballs in the tray looking a way, and up or down as given. */
+  function lookingAt(x: number, y: number): Moods {
+    const mood: Mood = { ...AT_PEACE, gaze: { x, y } };
+    return new Map([1, 2, 3].map((id) => [id, mood]));
+  }
+
+  it("writes the same frame and the same draws over, frame after frame", () => {
+    const book = new FrameBook();
+    const first = book.write(busyGame(), LAYOUT, AT_REST, new Map());
+    const draw = first.fuzzballs[0];
+
+    const second = book.write(quietGame(), LAYOUT, AT_REST, new Map());
+
+    expect(second).toBe(first);
+    expect(second.fuzzballs[0]).toBe(draw);
+  });
+
+  it("writes what frameOf() works out, over a frame of another game", () => {
+    const book = new FrameBook();
+    book.write(busyGame(), LAYOUT, AT_REST, lookingAt(1, 0));
+
+    const frame = book.write(quietGame(), LAYOUT, AT_REST, new Map());
+
+    expect(frame).toEqual(frameAtRest(quietGame()));
+  });
+
+  it("works a fuzzball's eyes out anew as its gaze moves", () => {
+    const book = new FrameBook();
+    book.write(busyGame(), LAYOUT, AT_REST, lookingAt(1, 0));
+
+    const frame = book.write(busyGame(), LAYOUT, AT_REST, lookingAt(0, -1));
+
+    expect(frame.fuzzballs).toEqual(
+      frameAtRest(busyGame(), lookingAt(0, -1)).fuzzballs,
+    );
+  });
+
+  it("works a fuzzball's eyes out anew for a square of another size", () => {
+    const book = new FrameBook();
+    const wide = layoutOf(viewport(800, 600, 1));
+    book.write(busyGame(), LAYOUT, AT_REST, lookingAt(1, 0));
+
+    const frame = book.write(busyGame(), wide, AT_REST, lookingAt(1, 0));
+
+    expect(frame.fuzzballs).toEqual(
+      frameOf({
+        game: busyGame(),
+        layout: wide,
+        sample: AT_REST,
+        moods: lookingAt(1, 0),
+      }).fuzzballs,
+    );
   });
 });
