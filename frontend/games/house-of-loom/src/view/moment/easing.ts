@@ -2,7 +2,7 @@
 // share through its time (in, out and in-and-out curves cubic), and how
 // high a hop lifts as its hops rise and fall.
 
-import { easeOutCubic } from "@fz/core/math";
+import { type Ease, SHARED_EASE } from "@fz/core/easing";
 import { wobbleAt, settleAt } from "@fz/core/motion";
 import type { Easing } from "./moment";
 
@@ -16,9 +16,8 @@ export const SETTLE_SWINGS = 1.25;
 export const CLING_WOBBLE_SWINGS = 2;
 
 /** How far through each easing a key has moved its number, a share through its time. */
-const EASE: Readonly<Record<Easing, (done: number) => number>> = {
-  linear: (done) => done,
-  out: easeOutCubic,
+const EASE: Readonly<Record<Easing, Ease>> = {
+  ...SHARED_EASE,
   in: (done) => done ** 3,
   inOut: (done) => (done < 0.5 ? 4 * done ** 3 : 1 - (-2 * done + 2) ** 3 / 2),
   bump: (done) => Math.sin(Math.PI * done),
