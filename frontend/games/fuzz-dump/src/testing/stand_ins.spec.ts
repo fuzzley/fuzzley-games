@@ -16,7 +16,6 @@ const STAND_INS_LEFT: readonly string[] = [
   "R1 src/rules/beats/beats.ts",
   "R1 src/rules/game/game.ts",
   "R1 src/rules/game/shown.ts",
-  "R1 src/rules/timing.ts",
   "R2 src/rules/play/field.ts",
   "V1 src/view/board/frame.ts",
   "V1 src/view/board/layout.ts",
