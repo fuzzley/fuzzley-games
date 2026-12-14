@@ -18,6 +18,7 @@ yarn install                          # install dependencies, once per clone
 yarn workspace fuzz-dump dev          # dev server on http://localhost:9010
 yarn workspace fuzz-dump test         # unit tests
 yarn workspace fuzz-dump build        # production build in dist/
+yarn workspace fuzz-dump check:layout # the build's layout, in headless Chrome
 yarn workspace fuzz-dump check:words  # look for the words the game keeps out
 ```
 
