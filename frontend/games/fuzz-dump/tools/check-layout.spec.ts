@@ -13,8 +13,7 @@ import {
   shapesAt,
 } from "@fz/dev/layout";
 import type { PlayEvent } from "../src/rules/play/events";
-import { createField } from "../src/rules/play/field";
-import { FuzzDumpPlay } from "../src/rules/play/play";
+import { playOf } from "../src/rules/play/play";
 import { lineOf } from "../src/rules/run/describe";
 import { readSavedGame } from "../src/rules/run/saved_game";
 import { TOUCH_NAMES as SHELL_TOUCH_NAMES } from "../src/app/settings/touch_names";
@@ -626,7 +625,7 @@ describe("lineCheck()", () => {
     const { stored } = storedGame(SCREENSHOT_API, LINE_BOARD);
     const game = readSavedGame(JSON.parse(stored));
     if (game === null) throw new Error("The page wouldn't take the game up.");
-    const play = new FuzzDumpPlay(createField(game));
+    const play = playOf(game);
     const said: string[] = [];
     const hear = ({ event }: { event: PlayEvent }): void => {
       const line = lineOf(event);

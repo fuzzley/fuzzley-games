@@ -5,13 +5,7 @@ import type { BoardCommand } from "../view/input/commands";
 import type { PointerSample } from "../view/input/finger";
 import { SwipeReader } from "../view/input/swipe";
 import { ColumnTapReader } from "../view/input/taps";
-import type { TouchFeel } from "../view/input/touch";
-
-/**
- * The ways a finger plays the board, as the settings name them: a swipe, a
- * tap on a column, or none, where the shell's buttons play it.
- */
-export type BoardTouch = "swipe" | "tap" | "buttons";
+import type { TouchFeel, TouchWay } from "../view/input/touch";
 
 /** The mouse's main button, as `MouseEvent.button` numbers it. */
 const MAIN_BUTTON = 0;
@@ -19,7 +13,7 @@ const MAIN_BUTTON = 0;
 /** Says what the board's pointer reads by, and hands its commands to. */
 export interface PointerPorts {
   /** Returns the way a finger plays the board, which a press takes as it starts. */
-  readonly touchWay: () => BoardTouch;
+  readonly touchWay: () => TouchWay;
   /** Returns whether a flick down drops the clump. */
   readonly flickToDrop: () => boolean;
   /** Returns the numbers a finger is read by; a new value is read by from the next press. */
@@ -54,7 +48,7 @@ class BoardPointer {
   /** The pointer whose press is under way, or null between presses. */
   private pressing: number | null = null;
   /** The way the press under way is read, as it took it. */
-  private way: Exclude<BoardTouch, "buttons"> = "swipe";
+  private way: Exclude<TouchWay, "buttons"> = "swipe";
 
   /** Makes the readers by the numbers the ports hand over now. */
   constructor(private readonly ports: PointerPorts) {
@@ -95,7 +89,7 @@ class BoardPointer {
     this.way = way;
     const sample = this.sampleOf(pointer);
     if (way === "swipe") {
-      this.hand(this.swipes.press(sample, this.squareCss()));
+      this.hand(this.swipes.press(sample));
     } else {
       this.taps.press(sample);
     }

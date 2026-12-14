@@ -5,6 +5,7 @@ import type { Clump } from "../rules/clumps/clump";
 import { SHAKE_COST } from "../rules/game/scoring";
 import { nodOffMs } from "../rules/beats/beats";
 import { type PlayEvent, reckonedWith } from "../rules/play/events";
+import { playOf } from "../rules/play/play";
 import { cellAt } from "../rules/tray/tray";
 import { gameOn } from "../testing/game_on";
 import {
@@ -12,7 +13,6 @@ import {
   DARK,
   LIGHT,
   SceneShell,
-  playOf,
   startBoard,
 } from "../testing/scene_shell";
 import { clumpFuzzballId } from "../view/board/clump_ids";

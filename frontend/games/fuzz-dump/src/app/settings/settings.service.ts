@@ -5,19 +5,10 @@ import { lessMotionOf } from "@fz/game-ui/motion";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { type ConfirmRequest, ConfirmService } from "@fz/ui/confirm";
 import { type StoredAt, type StoredFields, storedSignal } from "@fz/ui/storage";
+import { TOUCH_WAYS, type TouchWay } from "../../view/input/touch";
 
 /** Where the settings are kept, and the shape they are kept in. */
 export const SETTINGS: StoredAt = { key: "fuzz-dump-settings", version: 1 };
-
-/** Every way to play by touch: swipe, tap a column, or buttons. */
-export const TOUCH_WAYS = [
-  "swipe",
-  "tap",
-  "buttons",
-] as const satisfies readonly string[];
-
-/** A way to play by touch, such as "swipe". */
-export type TouchWay = (typeof TOUCH_WAYS)[number];
 
 /** Says how the player plays. */
 export interface Settings {

@@ -1,3 +1,4 @@
+import { isOneOf } from "@fz/core/records";
 import {
   type Command,
   HELD_WAYS,
@@ -52,7 +53,9 @@ export class ButtonReader {
 
   /** Takes a button pressed, and returns what it asks. */
   press(button: BoardButton): readonly Command[] {
-    return isHeld(button) ? this.held.press(button, button) : [PRESSED[button]];
+    return isOneOf(button, HELD_WAYS)
+      ? this.held.press(button, button)
+      : [PRESSED[button]];
   }
 
   /** Takes a button let go, and returns what it asks: the let-go of a way it held, if any. */
@@ -68,9 +71,4 @@ export class ButtonReader {
   letGo(): readonly Command[] {
     return this.held.letGo();
   }
-}
-
-/** Returns whether a button holds the clump going while held, as ← → ↓ do, each named for its way. */
-function isHeld(button: BoardButton): button is HeldWay {
-  return HELD_WAYS.some((way) => way === button);
 }

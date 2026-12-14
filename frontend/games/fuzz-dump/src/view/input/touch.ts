@@ -1,3 +1,13 @@
+/** Every way to play by touch, as the settings name them: swipe, tap a column, or the shell's buttons. */
+export const TOUCH_WAYS = [
+  "swipe",
+  "tap",
+  "buttons",
+] as const satisfies readonly string[];
+
+/** A way to play by touch, such as "swipe". */
+export type TouchWay = (typeof TOUCH_WAYS)[number];
+
 /** Describes the numbers a finger on the board is read by (C9). */
 export interface TouchFeel {
   /**

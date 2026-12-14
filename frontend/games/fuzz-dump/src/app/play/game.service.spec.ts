@@ -11,7 +11,7 @@ import { SHAKE_COST } from "../../rules/game/scoring";
 import { levelFor } from "../../rules/game/levels";
 import { shownGame } from "../../rules/game/shown";
 import type { PlayEvent } from "../../rules/play/events";
-import { SHAPE_WORDS, describeEvent } from "../../rules/run/describe";
+import { describeEvent, shapeWords } from "../../rules/run/describe";
 import { COLUMNS, ROWS } from "../../rules/tray/tray";
 import { gameOn } from "../../testing/game_on";
 import { goldenGamesOf } from "../../testing/golden";
@@ -552,7 +552,7 @@ describe("GameService", () => {
 
     it("says what a frame's events did together, a sentence each", () => {
       const left = fillingTwo(8);
-      const coming = SHAPE_WORDS[left.next];
+      const coming = shapeWords(left.next);
       const game = playingOn(left);
 
       game.command({ type: "drop" });

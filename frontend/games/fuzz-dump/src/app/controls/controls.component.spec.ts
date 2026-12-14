@@ -16,7 +16,8 @@ import { paintArt } from "../../testing/art_roles";
 import type { BoardCommand } from "../../view/input/commands";
 import { ClumpPicturesService } from "../clump_pictures/clump_pictures.service";
 import { GameService } from "../play/game.service";
-import { SettingsService, type TouchWay } from "../settings/settings.service";
+import type { TouchWay } from "../../view/input/touch";
+import { SettingsService } from "../settings/settings.service";
 import { ControlsComponent } from "./controls.component";
 
 /** A clump in play, as the rules show one coming in. */

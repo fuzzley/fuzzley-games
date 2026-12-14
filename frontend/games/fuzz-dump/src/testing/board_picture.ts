@@ -70,7 +70,7 @@ export function pictureOf(tray: Tray, rows = ROWS): readonly string[] {
   const picture = Array.from({ length: ROWS }, (_, y) =>
     Array.from({ length: COLUMNS }, (_, x) => {
       const cell = cellAt(tray, { x, y });
-      return cell === null ? EMPTY : String(KIND_IDS.indexOf(cell.kind) + 1);
+      return cell === null ? EMPTY : digitOf(cell.kind);
     }).join(""),
   );
   const left = picture.slice(0, ROWS - rows);
@@ -80,6 +80,11 @@ export function pictureOf(tray: Tray, rows = ROWS): readonly string[] {
     );
   }
   return picture.slice(ROWS - rows);
+}
+
+/** Returns the digit that draws a kind, from 1 in `KIND_IDS`' order. */
+export function digitOf(kind: KindId): string {
+  return String(KIND_IDS.indexOf(kind) + 1);
 }
 
 /** Returns the kind a digit draws. */

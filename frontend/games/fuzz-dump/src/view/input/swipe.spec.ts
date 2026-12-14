@@ -20,7 +20,7 @@ function swiping(
   flickDrops: () => boolean = () => true,
 ): SwipeReader {
   const reader = new SwipeReader(touch, flickDrops);
-  reader.press(FROM, SQUARE);
+  reader.press(FROM);
   return reader;
 }
 
@@ -206,7 +206,7 @@ describe("SwipeReader", () => {
       const reader = swiping();
       reader.drag(at(0, 10), SQUARE);
 
-      expect(reader.press(at(50, 0, 2000), SQUARE)).toEqual([
+      expect(reader.press(at(50, 0, 2000))).toEqual([
         { type: "letGo", way: "down" },
       ]);
     });
@@ -331,14 +331,14 @@ describe("SwipeReader", () => {
       const reader = swiping();
       reader.lift(at(0, 0, 50), SQUARE);
 
-      expect(reader.press(at(0, 50, 2000), SQUARE)).toEqual([]);
+      expect(reader.press(at(0, 50, 2000))).toEqual([]);
     });
 
     it("asks nothing as a finger is put down while one whose lifting never came held nothing", () => {
       const reader = swiping();
       reader.drag(at(SQUARE, 0), SQUARE);
 
-      expect(reader.press(at(0, 50, 2000), SQUARE)).toEqual([]);
+      expect(reader.press(at(0, 50, 2000))).toEqual([]);
     });
   });
 

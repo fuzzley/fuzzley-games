@@ -4,8 +4,7 @@ import { nodOffMs } from "../../rules/beats/beats";
 import type { RestRecord } from "../../rules/game/records";
 import type { Command } from "../../rules/play/commands";
 import type { PlayEvent } from "../../rules/play/events";
-import { createField } from "../../rules/play/field";
-import { FuzzDumpPlay } from "../../rules/play/play";
+import { playOf } from "../../rules/play/play";
 import { stepOf } from "../../rules/play/steps";
 import { PINNED_TIMING, type Timing } from "../../rules/timing";
 import { emptyTray, placeAt } from "../../rules/tray/tray";
@@ -163,7 +162,7 @@ describe("a moment played by a tuned timing", () => {
     command: Command,
     timing: Timing,
   ): RestAndOver {
-    const play = new FuzzDumpPlay(createField(gameOfScene(name), timing));
+    const play = playOf(gameOfScene(name), timing);
     const heard: PlayEvent[] = [];
     play.advance(1, { commands: [command] }, ({ event }) => {
       heard.push(event);

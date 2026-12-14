@@ -8,11 +8,8 @@ import {
   ROW_POINTS,
   SHAKE_ROW_POINTS,
 } from "../../rules/game/scoring";
-import {
-  SettingsService,
-  TOUCH_WAYS,
-  type TouchWay,
-} from "../settings/settings.service";
+import { TOUCH_WAYS, type TouchWay } from "../../view/input/touch";
+import { SettingsService } from "../settings/settings.service";
 import { TOUCH_NAMES } from "../settings/touch_names";
 
 /** The things the player does, each a row of the controls table, in its order. */

@@ -54,7 +54,7 @@ export class SwipeReader {
    * Takes a finger put down, and returns what it asks at once: nothing, but
    * the let-go of a hold that a finger whose lifting never came still kept.
    */
-  press(sample: PointerSample, _squareCss: number): readonly Command[] {
+  press(sample: PointerSample): readonly Command[] {
     const released = this.letGo();
     this.finger = new Finger(sample, this.touch);
     this.fromX = sample.x;

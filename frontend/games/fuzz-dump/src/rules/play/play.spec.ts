@@ -12,8 +12,8 @@ import { newGame } from "../game/game";
 import { PINNED_TIMING, type Timing } from "../timing";
 import type { Command } from "./commands";
 import type { LoggedEvent, PlayEvent } from "./events";
-import { type FieldSteer, createField } from "./field";
-import { FuzzDumpPlay, startPlay } from "./play";
+import type { FieldSteer } from "./field";
+import { type FuzzDumpPlay, playOf, startPlay } from "./play";
 import { stepOf } from "./steps";
 
 /** A frame's steering that asks nothing. */
@@ -159,8 +159,11 @@ describe("a game played by a timing", () => {
   const ON_FLOOR: Clump = { shape: "tee", turn: 0, at: { x: 2, y: 14 } };
 
   /** Returns a play of a game on an empty tray, with a clump in play, by a timing. */
-  function playOf(clump: Clump, timing: Timing = PINNED_TIMING): FuzzDumpPlay {
-    return new FuzzDumpPlay(createField(gameOn([], clump), timing));
+  function playWith(
+    clump: Clump,
+    timing: Timing = PINNED_TIMING,
+  ): FuzzDumpPlay {
+    return playOf(gameOn([], clump), timing);
   }
 
   /**
@@ -233,7 +236,7 @@ describe("a game played by a timing", () => {
   });
 
   it("repeats a held Left by a timing handed to the play from its next step", () => {
-    const play = playOf(AT_RIGHT);
+    const play = playWith(AT_RIGHT);
     const before = playUntil(play, 100, [at(0, { type: "hold", way: "left" })]);
 
     play.tune({ ...PINNED_TIMING, keyDelayMs: 120, keyRepeatMs: 10 });
@@ -245,7 +248,7 @@ describe("a game played by a timing", () => {
   });
 
   it("keeps the pile busy by a timing handed to the play from its next rest", () => {
-    const play = playOf(TEE);
+    const play = playWith(TEE);
     const before = playUntil(play, 100, [at(0, { type: "drop" })]);
 
     play.tune({ ...PINNED_TIMING, entryMs: 400 });
@@ -259,7 +262,7 @@ describe("a game played by a timing", () => {
 
   it("logs each rest with the timing that kept the pile busy, the one handed to the play since the rest before", () => {
     const tuned = { ...PINNED_TIMING, entryMs: 400 };
-    const play = playOf(TEE);
+    const play = playWith(TEE);
     const before = playUntil(play, 100, [at(0, { type: "drop" })]);
 
     play.tune(tuned);
@@ -269,7 +272,7 @@ describe("a game played by a timing", () => {
   });
 
   it("plays out a rest under way by the beats it was reckoned by, whatever timing comes", () => {
-    const play = playOf(TEE);
+    const play = playWith(TEE);
     playUntil(play, 50, [at(0, { type: "drop" })]);
 
     play.tune({ ...PINNED_TIMING, entryMs: 400 });
@@ -279,7 +282,7 @@ describe("a game played by a timing", () => {
   });
 
   it("brings a clump on the pile to rest by the timing's settle", () => {
-    const play = playOf(ON_FLOOR, { ...PINNED_TIMING, settleMs: 150 });
+    const play = playWith(ON_FLOOR, { ...PINNED_TIMING, settleMs: 150 });
 
     const heard = playUntil(play, 200);
 
@@ -287,7 +290,7 @@ describe("a game played by a timing", () => {
   });
 
   it("starts a settle again only as often as the timing lets it", () => {
-    const play = playOf(ON_FLOOR, { ...PINNED_TIMING, settleRestarts: 1 });
+    const play = playWith(ON_FLOOR, { ...PINNED_TIMING, settleRestarts: 1 });
 
     const heard = playUntil(play, 800, [
       at(100, { type: "move", by: -1 }),
@@ -298,7 +301,7 @@ describe("a game played by a timing", () => {
   });
 
   it("moves the clump down by the timing's soft row while Move down is held", () => {
-    const play = playOf(TEE, { ...PINNED_TIMING, softRowMs: 10 });
+    const play = playWith(TEE, { ...PINNED_TIMING, softRowMs: 10 });
 
     const heard = playUntil(play, 35, [at(0, { type: "hold", way: "down" })]);
 

@@ -14,7 +14,8 @@ import { ChoiceListComponent, type ChoiceOption } from "@fz/ui/radio_group";
 import { ThemePickerComponent } from "@fz/ui/theme";
 import { LOAD_DEBUG_MENU } from "../debug/load_debug_menu";
 import { GameService } from "../play/game.service";
-import { SettingsService, TOUCH_WAYS, type TouchWay } from "./settings.service";
+import { TOUCH_WAYS, type TouchWay } from "../../view/input/touch";
+import { SettingsService } from "./settings.service";
 import { TOUCH_NAMES } from "./touch_names";
 
 /** What the drawer says under each way to play by touch. */

@@ -2,8 +2,7 @@ import { Core } from "phaser";
 import type { Clump } from "../rules/clumps/clump";
 import { gameOn } from "../testing/game_on";
 import { type Board, SceneShell, startBoard } from "../testing/scene_shell";
-import { TOUCH_FEEL } from "../view/input/touch";
-import type { BoardTouch } from "./board_pointer";
+import { TOUCH_FEEL, type TouchWay } from "../view/input/touch";
 
 /** A square clump in the air, its top left fuzzball 2 from the left wall. */
 const SQUARE_IN_AIR: Clump = { shape: "square", turn: 0, at: { x: 2, y: 4 } };
@@ -16,7 +15,7 @@ interface Touched extends Board {
 }
 
 /** Returns a board whose square clump is in the air, played by a finger in a way, swiping unless given another. */
-async function touchedBoard(way: BoardTouch = "swipe"): Promise<Touched> {
+async function touchedBoard(way: TouchWay = "swipe"): Promise<Touched> {
   const shell = new SceneShell(gameOn(["........"], SQUARE_IN_AIR));
   shell.wayOfTouch = way;
   const board = await startBoard(shell);

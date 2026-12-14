@@ -5,6 +5,7 @@
 // The scene keeps no number of its own for them.
 
 import { SHARED_EASE } from "@fz/core/easing";
+import { lerp } from "@fz/core/math";
 import { type Shift, shakeOf } from "@fz/core/motion";
 import { hashShareOf } from "@fz/core/random";
 import type { KindId } from "../../rules/clumps/shapes";
@@ -157,8 +158,8 @@ function boltParts(
   const { from, to, ms } = effect;
   const run = doneOf(sinceMs, ms);
   const head = {
-    x: from.x + (to.x - from.x) * run,
-    y: from.y + (to.y - from.y) * run,
+    x: lerp(from.x, to.x, run),
+    y: lerp(from.y, to.y, run),
   };
   parts.push({
     what: "bolt",

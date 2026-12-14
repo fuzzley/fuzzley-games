@@ -26,8 +26,8 @@ import {
   type PlayEvent,
   reckonedWith,
 } from "../../rules/play/events";
-import { type FieldSteer, createField } from "../../rules/play/field";
-import { FuzzDumpPlay, startPlay } from "../../rules/play/play";
+import type { FieldSteer } from "../../rules/play/field";
+import { type FuzzDumpPlay, playOf, startPlay } from "../../rules/play/play";
 import type { Step } from "../../rules/play/steps";
 import { describeEvents, lineOf } from "../../rules/run/describe";
 import type { Timing } from "../../rules/timing";
@@ -131,7 +131,6 @@ export class GameService extends RunLifecycle {
   /** The number the count back into play shows, or null while it isn't counting. */
   private readonly countState = signal<number | null>(null);
   private readonly lineState = signal<string | null>(null);
-  private readonly resultClosedState = signal(false);
   private readonly resultOpenState = signal(false);
   private readonly newBestState = signal(false);
   private readonly savePointsState = signal(0);
@@ -188,8 +187,8 @@ export class GameService extends RunLifecycle {
   /** Whether a game is under way, which a new game would lose. */
   readonly inProgress = computed(() => isUnderWay(this.outcomeState()));
 
-  /** Whether the card over an ended game has been put away. */
-  readonly resultClosed = this.resultClosedState.asReadonly();
+  /** Whether the card over an ended game has been put away, which it never is: only a new game takes it off the board. */
+  readonly resultClosed = signal(false).asReadonly();
 
   /** Whether the ended game's card shows: once the pile has nodded off. */
   readonly resultOpen = this.resultOpenState.asReadonly();
@@ -356,7 +355,7 @@ export class GameService extends RunLifecycle {
    * longer keeps.
    */
   takeUp(game: Game, reported = false): void {
-    this.begin(new FuzzDumpPlay(createField(game)), "paused", reported);
+    this.begin(playOf(game), "paused", reported);
     this.handRelaxed(this.settings.settings().relaxed);
     this.announcer.say(pausedWords(game.score));
   }
@@ -372,7 +371,7 @@ export class GameService extends RunLifecycle {
   async load(game: Game): Promise<boolean> {
     if (!(await this.mayLoseRun(LOAD_QUESTION))) return false;
     if (game.over) {
-      this.begin(new FuzzDumpPlay(createField(game)), "over", true);
+      this.begin(playOf(game), "over", true);
       this.resultOpenState.set(true);
     } else {
       this.takeUp(game, true);
@@ -460,7 +459,6 @@ export class GameService extends RunLifecycle {
     this.endTiming = null;
     this.resultOpenState.set(false);
     this.newBestState.set(false);
-    this.resultClosedState.set(false);
     this.began();
   }
 

@@ -2,6 +2,7 @@
 // wave's place in its chain, and static for the meter, which a shake spends
 // whole.
 
+import { clamp } from "@fz/core/math";
 import { itemAt } from "@fz/core/records";
 import type { Round } from "../tray/falls";
 import type { Wave } from "./records";
@@ -42,6 +43,11 @@ export function scoredWave(round: Round, level: number, chain: number): Wave {
 /** Returns the static in the meter once some is added, the meter holding no more than a shake costs. */
 export function withStatic(meter: number, added: number): number {
   return Math.min(SHAKE_COST, meter + added);
+}
+
+/** Returns how full a meter holding some static is, from 0 to 1, as the rails and the Shake button fill. */
+export function meterShare(meter: number): number {
+  return clamp(meter / SHAKE_COST, 0, 1);
 }
 
 /** Returns whether a meter holding some static is full, so the pile may be shaken. */

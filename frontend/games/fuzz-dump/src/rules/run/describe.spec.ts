@@ -10,7 +10,7 @@ import { SHAKE_COST } from "../game/scoring";
 import { shake } from "../game/shake";
 import type { PlayEvent } from "../play/events";
 import { stepOf } from "../play/steps";
-import { SHAPE_WORDS, describeEvent, describeEvents, lineOf } from "./describe";
+import { describeEvent, describeEvents, lineOf, shapeWords } from "./describe";
 
 /** Returns the event of a rest that left a record. */
 function restedWith(record: RestRecord | null): PlayEvent {
@@ -106,7 +106,7 @@ describe("describeEvents()", () => {
     const game = gameOn(["111111..", "111111.."], filling);
     game.rows = 8;
     game.static = SHAKE_COST - 1;
-    const coming = SHAPE_WORDS[game.next];
+    const coming = shapeWords(game.next);
 
     const { events } = replay(game, [at(0, { type: "drop" })], 1);
 

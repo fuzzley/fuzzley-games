@@ -1,7 +1,7 @@
 import { recordOf } from "@fz/core/records";
 import { SHAPE_IDS, type ShapeId } from "../../rules/clumps/shapes";
 import type { WaitingCounts } from "../../rules/crowd/counts";
-import { crowdWords } from "./shape_names";
+import { crowdWords } from "./crowd_words";
 
 /** Returns counts with none of any shape but those given. */
 function countsOf(some: Partial<Record<ShapeId, number>>): WaitingCounts {

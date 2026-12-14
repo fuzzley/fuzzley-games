@@ -3,7 +3,8 @@ import { isOneOf } from "@fz/core/records";
 import type { Game } from "../../rules/game/game";
 import { readReportedGame, untrustedPart } from "../../rules/run/reported_game";
 import type { ReportedGame } from "../../rules/run/saved_game";
-import { type Settings, TOUCH_WAYS } from "../settings/settings.service";
+import { TOUCH_WAYS } from "../../view/input/touch";
+import type { Settings } from "../settings/settings.service";
 
 /** Holds Fuzz Dump's state in a bug report: the settings, and the game in play, over or under way. */
 export interface FuzzDumpState {

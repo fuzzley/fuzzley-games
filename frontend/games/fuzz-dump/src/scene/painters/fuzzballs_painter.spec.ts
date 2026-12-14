@@ -1,12 +1,8 @@
 import { BakedAtlas } from "@fz/phaser/scene";
 import { runBareScene } from "@fz/phaser/testing";
+import { playOf } from "../../rules/play/play";
 import { gameOn } from "../../testing/game_on";
-import {
-  LIGHT,
-  SceneShell,
-  playOf,
-  startBoard,
-} from "../../testing/scene_shell";
+import { LIGHT, SceneShell, startBoard } from "../../testing/scene_shell";
 import { clumpFuzzballId } from "../../view/board/clump_ids";
 import type { FuzzballDraw } from "../../view/board/frame";
 import type { ClumpLook } from "../../view/timeline/clump_motion";

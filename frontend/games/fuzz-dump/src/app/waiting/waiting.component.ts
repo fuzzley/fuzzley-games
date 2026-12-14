@@ -5,7 +5,7 @@ import {
   type ClumpPicture,
   ClumpPicturesService,
 } from "../clump_pictures/clump_pictures.service";
-import { crowdWords } from "./shape_names";
+import { crowdWords } from "./crowd_words";
 
 /** The room between two clumps of the crowd across, in squares. */
 const GAP_SQUARES = 2 / 3;

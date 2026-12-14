@@ -10,7 +10,7 @@ import {
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { KeepKeysDirective } from "@fz/phaser/canvas";
 import { IconComponent, type IconName } from "@fz/ui/icon";
-import { SHAKE_COST } from "../../rules/game/scoring";
+import { SHAKE_COST, meterShare } from "../../rules/game/scoring";
 import type { Command } from "../../rules/play/commands";
 import { type BoardButton, ButtonReader } from "../../view/input/buttons";
 import {
@@ -18,8 +18,9 @@ import {
   ClumpPicturesService,
 } from "../clump_pictures/clump_pictures.service";
 import { GameService } from "../play/game.service";
-import { SettingsService, type TouchWay } from "../settings/settings.service";
-import { SHAPE_NAMES } from "../waiting/shape_names";
+import type { TouchWay } from "../../view/input/touch";
+import { SettingsService } from "../settings/settings.service";
+import { SHAPE_NAMES } from "../../rules/run/describe";
 import { WaitingComponent } from "../waiting/waiting.component";
 import { SHARED_HELD_WAYS } from "./held_ways";
 
@@ -165,7 +166,7 @@ export class ControlsComponent {
     const { static: held, meterFull } = this.game.shown();
     const dimmed = this.dimmed().shake;
     return {
-      fill: held / SHAKE_COST,
+      fill: meterShare(held),
       tone: meterFull ? "fz-button-warning" : "fz-button-secondary",
       name: dimmed ? `Shake, static ${held} of ${SHAKE_COST}` : "Shake ready",
       dimmed,

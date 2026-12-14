@@ -1,5 +1,5 @@
 import { FieldPlay, type PlayFrame } from "@fz/core/field_play";
-import { newGame } from "../game/game";
+import { type Game, newGame } from "../game/game";
 import { PINNED_TIMING, type Timing } from "../timing";
 import { cameIn } from "./arrival";
 import type { LoggedEvent } from "./events";
@@ -34,6 +34,14 @@ export class FuzzDumpPlay extends FieldPlay<
   tune(timing: Timing): void {
     this.field.timing = timing;
   }
+}
+
+/** Returns the play of a game from where it stands, its clump in play as it has it, played by a timing, the pinned one unless given. */
+export function playOf(
+  game: Game,
+  timing: Timing = PINNED_TIMING,
+): FuzzDumpPlay {
+  return new FuzzDumpPlay(createField(game, timing));
 }
 
 /** Returns the play of a new game from a seed, played by a timing, the pinned one unless given, its first clump coming in as it begins. */

@@ -67,7 +67,7 @@ import { loadScreenshotApi, storedGame } from "./stored_game.mjs";
 
 /**
  * Every way to play by touch, as Settings keeps it: a swipe, a tap on a
- * column, or the touch buttons: a copy of the shell's `TOUCH_WAYS`, as
+ * column, or the touch buttons: a copy of the game's `TOUCH_WAYS`, as
  * {@link SETTINGS} is, which the spec holds to the shell's names of them.
  */
 export const TOUCH_WAYS = /** @type {const} */ (["swipe", "tap", "buttons"]);

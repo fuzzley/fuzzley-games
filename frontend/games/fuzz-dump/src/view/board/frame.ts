@@ -8,7 +8,7 @@ import type { PixelRect } from "@fz/phaser/layout";
 import type { Point } from "@fz/phaser/shapes";
 import { squaresOf } from "../../rules/clumps/clump";
 import { type KindId, SHAPES } from "../../rules/clumps/shapes";
-import { SHAKE_COST } from "../../rules/game/scoring";
+import { meterShare } from "../../rules/game/scoring";
 import type { ShownGame } from "../../rules/game/shown";
 import { COLUMNS, ROWS } from "../../rules/tray/tray";
 import { eyesOffsetOf } from "../art/eyes";
@@ -169,7 +169,7 @@ const RAIL_SPARK = { out: 0.22, up: 0.2 } as const;
  * of the clump in play, and those the moment moves out of the tray.
  */
 export function frameOf({ game, layout, sample, moods }: FrameInput): Frame {
-  const railFill = clamp(game.static / SHAKE_COST, 0, 1);
+  const railFill = meterShare(game.static);
   const { rails } = layout;
   return {
     shift: sample.shake,

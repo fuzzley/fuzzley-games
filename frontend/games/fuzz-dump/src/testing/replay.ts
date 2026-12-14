@@ -9,9 +9,9 @@ import { entryOf } from "../rules/game/arrival";
 import type { Game } from "../rules/game/game";
 import type { Command } from "../rules/play/commands";
 import type { LoggedEvent, PlayEvent } from "../rules/play/events";
-import { type Field, type FieldSteer, createField } from "../rules/play/field";
+import type { Field, FieldSteer } from "../rules/play/field";
 import { isBusy } from "../rules/play/moments";
-import { FuzzDumpPlay } from "../rules/play/play";
+import { playOf } from "../rules/play/play";
 import { PINNED_TIMING } from "../rules/timing";
 import type { GoldenGame } from "./golden";
 
@@ -65,7 +65,7 @@ export function replay(
       `No frame of ${String(frameMs)} ms starts at step ${String(misplaced.at)} of ${String(steps)}.`,
     );
   }
-  const play = new FuzzDumpPlay(createField(game));
+  const play = playOf(game);
   const events: ReplayEvent[] = [];
   const hear = ({ at, event }: Readonly<LoggedEvent>): void => {
     events.push({ at, event });
@@ -108,7 +108,7 @@ const NO_COMMANDS: FieldSteer = { commands: [] };
  * itself, and one that turns Relaxed on may wait for good.
  */
 export function playRests(game: Game, rests: number, script: Script): Game {
-  const play = new FuzzDumpPlay(createField(game));
+  const play = playOf(game);
   const heard = (): void => undefined;
   const last = game.clumps + rests;
   while (!game.over && game.clumps < last) {

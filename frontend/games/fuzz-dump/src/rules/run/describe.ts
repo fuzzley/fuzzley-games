@@ -1,23 +1,36 @@
 // The words a screen reader says for what a step did, and the line under
 // the board that shows some of them (C12): each clump as it comes in, what
-// each clear did, the meter filling, a level gone up, and the end.
+// each clear did, the meter filling, a level gone up, and the end; and each
+// shape's name, which the shell shows too.
 
 import { count, formatPoints } from "@fz/core/format";
 import type { ShapeId } from "../clumps/shapes";
 import type { PlayEvent } from "../play/events";
 
-/** Each shape's name as it is said coming in, in the design's plain words. */
-export const SHAPE_WORDS: Readonly<Record<ShapeId, string>> = {
-  "stick-3": "Stick of 3",
-  "stick-4": "Stick of 4",
-  elbow: "Elbow",
-  square: "Square",
-  tee: "Tee",
-  "hook-right": "Right hook",
-  "hook-left": "Left hook",
-  "zigzag-right": "Right zigzag",
-  "zigzag-left": "Left zigzag",
+/** Describes a shape's name, as a player reads one of it and several. */
+export interface ShapeName {
+  readonly one: string;
+  readonly many: string;
+}
+
+/** Each shape's name, in the design's plain words. */
+export const SHAPE_NAMES: Readonly<Record<ShapeId, ShapeName>> = {
+  "stick-3": { one: "stick of 3", many: "sticks of 3" },
+  "stick-4": { one: "stick of 4", many: "sticks of 4" },
+  elbow: { one: "elbow", many: "elbows" },
+  square: { one: "square", many: "squares" },
+  tee: { one: "tee", many: "tees" },
+  "hook-right": { one: "right hook", many: "right hooks" },
+  "hook-left": { one: "left hook", many: "left hooks" },
+  "zigzag-right": { one: "right zigzag", many: "right zigzags" },
+  "zigzag-left": { one: "left zigzag", many: "left zigzags" },
 };
+
+/** Returns a shape's name as it is said coming in, a sentence of its own: "Stick of 3". */
+export function shapeWords(shape: ShapeId): string {
+  const { one } = SHAPE_NAMES[shape];
+  return one.charAt(0).toUpperCase() + one.slice(1);
+}
 
 /**
  * Returns the line under the board an event shows, "Shake ready" or
@@ -60,7 +73,7 @@ export function describeEvents(events: readonly PlayEvent[]): string | null {
 export function describeEvent(event: PlayEvent): string | null {
   switch (event.type) {
     case "arrived":
-      return SHAPE_WORDS[event.shape];
+      return shapeWords(event.shape);
     case "rested": {
       const { waves } = event.record;
       const rows = waves.reduce((sum, wave) => sum + wave.rows.length, 0);

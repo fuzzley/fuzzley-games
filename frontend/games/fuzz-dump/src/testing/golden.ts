@@ -18,14 +18,14 @@ import { isRecord } from "@fz/core/json";
 import { hashOf } from "@fz/core/random";
 import { itemAt } from "@fz/core/records";
 import { TURNS, type Turn } from "../rules/clumps/clump";
-import { KIND_IDS, SHAPES } from "../rules/clumps/shapes";
+import { SHAPES } from "../rules/clumps/shapes";
 import { type Game, newGame } from "../rules/game/game";
 import { usePocket } from "../rules/game/pocket";
 import type { RestRecord, ShakeRecord } from "../rules/game/records";
 import { drop } from "../rules/game/rest";
 import { shake } from "../rules/game/shake";
 import { type Fall, type Placed, ROWS } from "../rules/tray/tray";
-import { pictureOf } from "./board_picture";
+import { digitOf, pictureOf } from "./board_picture";
 
 /** The players whose games the sketch keeps, by the name of their file. */
 export const GOLDEN_PLAYERS = [
@@ -232,7 +232,7 @@ function listed(numbers: readonly number[]): string {
 
 /** Returns a fuzzball written out as `x,y,kind`, its kind a digit from 1 in `KIND_IDS`' order. */
 function fuzzballOf({ at, cell }: Placed): string {
-  return `${String(at.x)},${String(at.y)},${String(KIND_IDS.indexOf(cell.kind) + 1)}`;
+  return `${String(at.x)},${String(at.y)},${digitOf(cell.kind)}`;
 }
 
 /** Returns fuzzballs written out, or a dash for none. */

@@ -9,7 +9,7 @@ import type { Command } from "./commands";
 import type { PlayEvent } from "./events";
 import { createField } from "./field";
 import { comeToRest } from "./moments";
-import { FuzzDumpPlay } from "./play";
+import { playOf } from "./play";
 
 /** A drop. */
 const DROP = { type: "drop" } as const;
@@ -172,7 +172,7 @@ describe("the timing a rest or a shake logs", () => {
     command: Command,
     type: PlayEvent["type"],
   ): PlayEvent | undefined {
-    const play = new FuzzDumpPlay(createField(game, timing));
+    const play = playOf(game, timing);
     const heard: PlayEvent[] = [];
     play.advance(1, { commands: [command] }, ({ event }) => {
       heard.push(event);

@@ -21,7 +21,7 @@ import { type BoardLayout, layoutOf } from "../view/board/layout";
 import type { ArtPalette } from "../view/colors/art_palette";
 import type { BoardCommand } from "../view/input/commands";
 import type { HeldWays } from "../view/input/held_ways";
-import type { TouchFeel } from "../view/input/touch";
+import type { TouchFeel, TouchWay } from "../view/input/touch";
 import {
   type LifeFeel,
   PINNED_LIFE_FEEL,
@@ -50,7 +50,7 @@ import { AT_REST, type TimelineSample } from "../view/timeline/sample";
 import type { Timeline } from "../view/timeline/timeline";
 import { BOARD_ATLAS } from "./atlas";
 import { playByKeys } from "./board_keys";
-import { type BoardTouch, playByPointer } from "./board_pointer";
+import { playByPointer } from "./board_pointer";
 import { BoardSounds } from "./board_sounds";
 import { LAYERS, type Layer } from "./layers";
 import { FuzzballsPainter } from "./painters/fuzzballs_painter";
@@ -109,7 +109,7 @@ export interface FuzzDumpSceneOptions {
   /** Takes where the board now lies on the canvas, in CSS pixels. */
   readonly onLayout: (board: CssRect) => void;
   /** Returns the way a finger plays the board, as the settings have it: a swipe, a tap on a column, or none, where the shell's buttons play it. */
-  readonly touchWay: () => BoardTouch;
+  readonly touchWay: () => TouchWay;
   /** Returns whether a flick down drops the clump, as the settings have it. */
   readonly flickToDrop: () => boolean;
   /** Returns the numbers a finger is read by, the debug menu's tuned copy or the pinned one; a new value is read by from the next press. */

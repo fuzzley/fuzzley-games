@@ -1,7 +1,6 @@
 import { recordingPrinter } from "@fz/dev/script";
 import type { RestRecord } from "../src/rules/game/records";
-import { createField } from "../src/rules/play/field";
-import { FuzzDumpPlay } from "../src/rules/play/play";
+import { playOf } from "../src/rules/play/play";
 import { readSavedGame } from "../src/rules/run/saved_game";
 import { SCENES } from "../src/testing/scenes";
 import { SCREENSHOT_API } from "../src/testing/screenshot_api";
@@ -70,7 +69,7 @@ describe("SHOWN_BOARD", () => {
     const { stored } = storedGame(SCREENSHOT_API, SHOWN_BOARD);
     const game = readSavedGame(JSON.parse(stored));
     if (game === null) throw new Error("The page wouldn't take the game up.");
-    const play = new FuzzDumpPlay(createField(game));
+    const play = playOf(game);
     const rested: RestRecord[] = [];
 
     play.advance(16, { commands: [{ type: "drop" }] }, ({ event }) => {
