@@ -107,12 +107,13 @@ const NO_SOUNDS: readonly SoundName[] = [];
  * last rest carries, which the scene draws the nod off by, or the end's
  * own where a pocket ended the game.
  *
- * What the rules show changes only as the play hands on an event, or as
- * the clump's settle starts or stops counting down on the pile. The shell
- * follows it as a signal, {@link shown}, which the clump's own motions and
- * its settle leave alone; the scene reads it as it stands through
- * {@link shownNow}, as it reads the time of play, which changes every
- * frame, through {@link playMs}: never a signal a template would follow.
+ * What the rules show changes only as the play hands on an event, as the
+ * clump's settle starts or stops counting down on the pile, or as Relaxed
+ * makes the game a relaxed one. The shell follows it as a signal,
+ * {@link shown}, which the clump's own motions and its settle leave alone;
+ * the scene reads it as it stands through {@link shownNow}, as it reads the
+ * time of play, which changes every frame, through {@link playMs}: never a
+ * signal a template would follow.
  */
 @Injectable({ providedIn: "root" })
 export class GameService extends RunLifecycle {
@@ -157,7 +158,7 @@ export class GameService extends RunLifecycle {
     }
   };
 
-  /** The game as the rules show it, anew at every event and as the clump's settle starts or stops, which the scene reads. */
+  /** The game as the rules show it, anew at every event and as the clump's settle starts or stops or Relaxed makes the game a relaxed one, which the scene reads. */
   private now: ShownGame = this.play.gameShown();
 
   private readonly shownState = signal<ShownGame>(this.now);
@@ -294,9 +295,9 @@ export class GameService extends RunLifecycle {
       for (let i = 0; i < events.length; i++) {
         hear(itemAt(events, i), itemAt(this.frameSteps, i));
       }
-    } else if (this.play.settleChanged(this.now)) {
-      // No event tells of it, as the pile's busy time ends or Relaxed holds the clump.
-      this.now = this.play.gameShown();
+    } else if (this.play.changedWithoutEvent(this.now)) {
+      // No event tells of it, as the pile's busy time ends or Relaxed is turned on or off.
+      this.showAnew(events);
     }
     if (this.resultAt !== null && this.playMs() >= this.resultAt) {
       this.openResult();
@@ -305,8 +306,9 @@ export class GameService extends RunLifecycle {
 
   /**
    * Returns the game as the rules show it now, anew at every event and as
-   * the clump's settle starts or stops, the clump in play where it stands,
-   * for the scene to read each frame.
+   * the clump's settle starts or stops or Relaxed makes the game a relaxed
+   * one, the clump in play where it stands, for the scene to read each
+   * frame.
    */
   shownNow(): ShownGame {
     return this.now;
@@ -437,19 +439,12 @@ export class GameService extends RunLifecycle {
   }
 
   /**
-   * Reads a frame's events into the shell: the game as the scene reads it
-   * anew, and as the shell shows it where an event, or Relaxed, changed
-   * something it shows, the line under the board, what the announcer says
-   * of them together, and the game's end.
+   * Reads a frame's events into the shell: the game shown anew, the line
+   * under the board, what the announcer says of them together, and the
+   * game's end.
    */
   private readFrame(events: readonly PlayEvent[]): void {
-    this.now = this.play.gameShown();
-    if (
-      events.some(showsInShell) ||
-      this.now.relaxed !== this.shownState().relaxed
-    ) {
-      this.shownState.set(this.now);
-    }
+    this.showAnew(events);
     this.lineState.set(lineAfter(this.lineState(), events));
     const said = describeEvents(events);
     if (said !== null) this.announcer.say(said);
@@ -457,6 +452,22 @@ export class GameService extends RunLifecycle {
       this.savePointsState.update((points) => points + 1);
     }
     if (events.some(({ type }) => type === "over")) this.end();
+  }
+
+  /**
+   * Takes the game as the rules show it anew, as the scene reads it, and
+   * shows it in the shell too where one of a frame's events, none or some,
+   * changed something the shell shows, or Relaxed made the game a relaxed
+   * one.
+   */
+  private showAnew(events: readonly PlayEvent[]): void {
+    this.now = this.play.gameShown();
+    if (
+      events.some(showsInShell) ||
+      this.now.relaxed !== this.shownState().relaxed
+    ) {
+      this.shownState.set(this.now);
+    }
   }
 
   /**

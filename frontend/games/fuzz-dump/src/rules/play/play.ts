@@ -43,13 +43,18 @@ export class FuzzDumpPlay extends FieldPlay<
   }
 
   /**
-   * Returns whether the clump's settle began or stopped counting since a
-   * game was shown, as it may with no event: as Relaxed is turned on or
-   * off, or the pile's busy time ends under a clump on the pile. A shell
-   * that shows the game anew only on events shows it anew then too.
+   * Returns whether the game as the rules show it changed since a game was
+   * shown in a way no event tells of: the clump's settle began or stopped
+   * counting, as Relaxed is turned on or off or the pile's busy time ends
+   * under a clump on the pile, or Relaxed, turned on, made the game a
+   * relaxed one. A shell that shows the game anew only on events shows it
+   * anew then too.
    */
-  settleChanged(shown: ShownGame): boolean {
-    return isSettling(this.field) !== shown.settling;
+  changedWithoutEvent(shown: ShownGame): boolean {
+    return (
+      isSettling(this.field) !== shown.settling ||
+      this.field.game.relaxed !== shown.relaxed
+    );
   }
 }
 

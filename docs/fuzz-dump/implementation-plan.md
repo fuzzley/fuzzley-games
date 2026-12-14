@@ -259,8 +259,9 @@ library of its kind, and that game took it from there, held as C21 says:
   (0e9a85e5d).
 - **The breath** (F2). A settling clump breathes 3%, but nothing the scene was
   shown said whether the clump's settle was counting down. `ShownGame` gains
-  `settling`, which only the play's clock knows (`gameShown()`,
-  `settleChanged()`), and the shell shows the scene that game.
+  `settling`, which only the play's clock knows (`gameShown()`, and
+  `changedWithoutEvent()` as Zb named it), and the shell shows the scene that
+  game.
 - **The score and chain lines are not built.** S1 was to draw a clear's points
   and a chain's mark as text in the page's font. Its edit to add their look to
   `src/view/` and a text color to the art's palette was refused by the session's

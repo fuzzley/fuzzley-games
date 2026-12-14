@@ -368,7 +368,7 @@ describe("FuzzDumpPlay.gameShown()", () => {
   });
 });
 
-describe("FuzzDumpPlay.settleChanged()", () => {
+describe("FuzzDumpPlay.changedWithoutEvent()", () => {
   it("tells a game shown before Relaxed held the clump on the pile from the game now", () => {
     const play = playOf(gameOn([], ON_FLOOR), PINNED_TIMING);
     const shown = play.gameShown();
@@ -379,7 +379,7 @@ describe("FuzzDumpPlay.settleChanged()", () => {
       () => undefined,
     );
 
-    expect(play.settleChanged(shown)).toBe(true);
+    expect(play.changedWithoutEvent(shown)).toBe(true);
   });
 
   it("tells a game shown before the pile's busy time ended under a clump on it from the game now", () => {
@@ -389,7 +389,20 @@ describe("FuzzDumpPlay.settleChanged()", () => {
 
     play.advance(16, NO_COMMANDS, () => undefined);
 
-    expect(play.settleChanged(shown)).toBe(true);
+    expect(play.changedWithoutEvent(shown)).toBe(true);
+  });
+
+  it("tells a game shown before Relaxed made it a relaxed one, the clump in the air, from the game now", () => {
+    const play = playOf(gameOn([], entryOf("tee")), PINNED_TIMING);
+    const shown = play.gameShown();
+
+    play.advance(
+      16,
+      { commands: [{ type: "relax", on: true }] },
+      () => undefined,
+    );
+
+    expect(play.changedWithoutEvent(shown)).toBe(true);
   });
 
   it("finds no change while the clump shown settling settles on", () => {
@@ -398,6 +411,6 @@ describe("FuzzDumpPlay.settleChanged()", () => {
 
     play.advance(16, NO_COMMANDS, () => undefined);
 
-    expect(play.settleChanged(shown)).toBe(false);
+    expect(play.changedWithoutEvent(shown)).toBe(false);
   });
 });

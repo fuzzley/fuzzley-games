@@ -126,7 +126,7 @@ export class SceneShell implements FuzzDumpSceneOptions {
     this.queued.length = 0;
     if (
       this.play.field.events.latest !== this.shownAt ||
-      this.play.settleChanged(this.shownNow)
+      this.play.changedWithoutEvent(this.shownNow)
     ) {
       this.show();
     }

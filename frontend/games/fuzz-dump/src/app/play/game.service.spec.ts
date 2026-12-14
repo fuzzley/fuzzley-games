@@ -344,8 +344,10 @@ describe("GameService", () => {
       expect(game.shownNow().settling).toBe(true);
     });
 
-    it("shows the scene the settle stopped as Relaxed holds the clump, though no event tells of it", async () => {
-      const game = playingOn(gameOn([], ON_FLOOR));
+    it("shows the scene the settle stopped as Relaxed holds the clump in a relaxed game, leaving the shell as it was, though no event tells of it", async () => {
+      const left = gameOn([], ON_FLOOR);
+      left.relaxed = true;
+      const game = playingOn(left);
       tickFor(game, FRAME_MS);
       const shell = game.shown();
 
@@ -358,15 +360,28 @@ describe("GameService", () => {
       });
     });
 
-    it("shows the shell Relaxed turned on at the next move", async () => {
+    it("shows the shell Relaxed turned on as it holds the clump on the pile, though no event tells of it", async () => {
+      const game = playingOn(gameOn([], ON_FLOOR));
+      tickFor(game, FRAME_MS);
+
+      await setRelaxed(true);
+      const heard = heardIn(game, FRAME_MS);
+
+      expect({ heard, relaxed: game.shown().relaxed }).toEqual({
+        heard: [],
+        relaxed: true,
+      });
+    });
+
+    it("shows the relaxed best at once as Relaxed is turned on with the clump in the air, though no event tells of it", async () => {
+      TestBed.inject(RecordsService).recordEnd(2000, false);
       const game = playingGame();
       tickFor(game, FRAME_MS);
+
       await setRelaxed(true);
+      const heard = heardIn(game, FRAME_MS);
 
-      game.command({ type: "move", by: -1 });
-      tickFor(game, FRAME_MS);
-
-      expect(game.shown().relaxed).toBe(true);
+      expect({ heard, best: game.best() }).toEqual({ heard: [], best: 0 });
     });
   });
 
