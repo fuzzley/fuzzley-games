@@ -8,27 +8,19 @@
  * The recipes are built on `@fz/dev/synth`, one module per sound group in
  * tools/sounds/, with shared voices in tools/sounds/voices.mjs. Each sound is
  * heard in the small room, its rumble and highs cut, fitted to its length,
- * faded in and out, and leveled under the shared peak. It writes each as a
- * WAV into tools/sounds/wav/, which git ignores, and
- * `tools/build-sounds.spec.ts` holds each to the pinned measures in
- * `tools/sounds/measures.json`.
+ * faded in and out, and leveled under the shared peak.
  *
- * It then packs them into one sprite, in the design's order, a tenth of a
- * second apart, and writes it there too, with its map. With ffmpeg on the
- * path, it encodes the sprite as Ogg Vorbis and as AAC into
- * src/scene/sounds/, beside its map and the SHA-256 of the WAV they were
- * made from, by which the spec knows the encodes are of the recipes as
- * they are. Without, it says so and leaves them as they are.
- *
- * It exits with 2, saying why, for a command line it can't read, before it
- * writes anything.
+ * `@fz/dev/sounds`' `runSoundBuild()` does the rest: it writes each sound as
+ * a WAV into tools/sounds/wav/, which git ignores, packs them into one
+ * sprite, in the design's order, and with ffmpeg on the path encodes it into
+ * src/scene/sounds/, beside its map and its WAV's digest.
+ * `tools/build-sounds.spec.ts` holds each sound to the pinned measures in
+ * `tools/sounds/measures.json`, and the shipped sprite to the recipes as
+ * they are.
  */
-import { createHash } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { CONSOLE, isStop, readArgs, stopWith, wrapped } from "@fz/dev/script";
-import { encodeSprite, endedByGap, packSoundSprite } from "@fz/dev/sounds";
-import { SR, dB, filter, fit, gain, wav } from "@fz/dev/synth";
+import { runSoundBuild } from "@fz/dev/sounds";
+import { SR, dB, filter, fit, gain } from "@fz/dev/synth";
 import { RECIPES as ANSWERS } from "./sounds/answers.mjs";
 import { RECIPES as FUR } from "./sounds/fur.mjs";
 import { RECIPES as HOUSE } from "./sounds/house.mjs";
@@ -40,8 +32,16 @@ import { room, swelled } from "./sounds/voices.mjs";
 import { RECIPES as WEARING } from "./sounds/wearing.mjs";
 
 /** @import { Printer } from "@fz/dev/script" */
-/** @import { PackedSprite, RunProgram, SpriteLayout, SpriteSound } from "@fz/dev/sounds" */
+/** @import { BuiltSprite, RunProgram } from "@fz/dev/sounds" */
 /** @import { Signal } from "@fz/dev/synth" */
+
+// What the spec holds the shipped sprite to: the sprite the recipes make,
+// and the file and the form of its WAV's digest.
+export {
+  SPRITE_DIGEST,
+  spriteDigestOf as digestOf,
+  builtSpriteOf as spriteOf,
+} from "@fz/dev/sounds";
 
 /**
  * A sound, as its group's module describes it.
@@ -68,9 +68,7 @@ import { RECIPES as WEARING } from "./sounds/wearing.mjs";
 /**
  * Describes the sprite: its sounds packed, with their map, and its WAV.
  *
- * @typedef {object} Sprite
- * @property {PackedSprite} packed
- * @property {Buffer} wav Its samples, a gap after the last too, as ffmpeg is handed them.
+ * @typedef {BuiltSprite} Sprite
  */
 
 /**
@@ -95,23 +93,11 @@ export const RECIPES = [
   ...ANSWERS,
 ];
 
-/**
- * How the sprite is packed: at the recipes' rate, a tenth of a second
- * between two sounds, none faded, as each fades its own, and the map's
- * times to a tenth of a millisecond.
- *
- * @type {Required<SpriteLayout>}
- */
-const SPRITE_LAYOUT = { sampleRate: SR, gap: 0.1, fade: 0, places: 4 };
-
 /** Where the WAVs are written, which git ignores. */
 const WAV_FOLDER = join(import.meta.dirname, "sounds/wav");
 
 /** Where the game's sprite, its map and its WAV's digest ship. */
 export const SPRITE_FOLDER = join(import.meta.dirname, "../src/scene/sounds");
-
-/** The file the sprite's WAV's SHA-256 is written in, as `sha256sum` writes one. */
-export const SPRITE_DIGEST = "sprite.wav.sha256";
 
 /** The loudest sample any sound may reach, in dB below full scale. */
 const PEAK = -3.5;
@@ -127,14 +113,6 @@ const FADE_IN = 0.003;
 
 /** The longest a sound's end fades out, in seconds; a short one fades over its last quarter. */
 const FADE_OUT = 0.03;
-
-const USAGE = `Usage: yarn build:sounds [options]
-
-${wrapped(
-  "Renders every sound into tools/sounds/wav/, packs the sprite there, and encodes it into src/scene/sounds/ where ffmpeg is on the path.",
-)}
-
-  -h, --help      Show this message`;
 
 /**
  * Returns a sound scaled to a level over its whole length, or less, where
@@ -198,88 +176,31 @@ export function finished({ seconds, rms, room: wet = 1, make }) {
 }
 
 /**
- * Returns sounds packed into the sprite, in order, and its WAV, ended by
- * the gap an encoder needs.
- *
- * @param {readonly SpriteSound[]} sounds
- * @returns {Sprite}
- */
-export function spriteOf(sounds) {
-  const packed = packSoundSprite(sounds, SPRITE_LAYOUT);
-  return { packed, wav: wav(endedByGap(packed.samples, SPRITE_LAYOUT)) };
-}
-
-/**
- * Returns a WAV's SHA-256 as `sha256sum` writes it, named `sprite.wav`.
- *
- * @param {Buffer} file
- * @returns {string}
- */
-export function digestOf(file) {
-  return `${createHash("sha256").update(file).digest("hex")}  sprite.wav\n`;
-}
-
-/**
- * Renders every sound and writes each as a WAV, packs and writes the
- * sprite, and encodes it where ffmpeg can be run, or prints the script's
- * usage, and returns the code to exit with: 0, or 2 for a command line it
- * can't read, having written nothing. It throws where an encode fails,
- * having changed none of the game's sounds.
+ * Builds the game's sounds from its recipes with `runSoundBuild()`, or
+ * prints the script's usage, and returns the code to exit with: 0, or 2 for
+ * a command line it can't read, having written nothing. It throws where an
+ * encode fails, having changed none of the game's sounds.
  *
  * @param {readonly string[]} args
  * @param {BuildIo} [io]
  * @returns {Promise<number>}
  */
-export async function run(
+export function run(
   args,
   {
-    print = CONSOLE.print,
-    printError = CONSOLE.printError,
     recipes = RECIPES,
     wavFolder = WAV_FOLDER,
     spriteFolder = SPRITE_FOLDER,
-    runFfmpeg,
+    ...io
   } = {},
 ) {
-  const read = readArgs(args, { options: {}, usage: USAGE });
-  if (isStop(read)) return stopWith(read, { print, printError });
-  await mkdir(wavFolder, { recursive: true });
-  /** @type {SpriteSound[]} */
-  const sounds = [];
-  for (const recipe of recipes) {
-    const x = finished(recipe);
-    await writeFile(join(wavFolder, `${recipe.name}.wav`), wav(x));
-    sounds.push({ name: recipe.name, takes: [x] });
-  }
-  print(`Wrote ${String(recipes.length)} sounds to ${wavFolder}.`);
-
-  const sprite = spriteOf(sounds);
-  const spriteWav = join(wavFolder, "sprite.wav");
-  await writeFile(spriteWav, sprite.wav);
-  await writeFile(join(wavFolder, "sprite.json"), sprite.packed.json);
-  print(`The sprite: ${sprite.packed.seconds.toFixed(1)} s, in ${spriteWav}.`);
-
-  const encoded = await encodeSprite(
-    {
-      wav: spriteWav,
-      beds: [],
-      alongside: {
-        "sprite.json": sprite.packed.json,
-        [SPRITE_DIGEST]: digestOf(sprite.wav),
-      },
-      into: spriteFolder,
-      staging: join(wavFolder, "encoded"),
-    },
-    runFfmpeg,
-  );
-  print(
-    encoded
-      ? `Encoded the sprite into ${spriteFolder}.`
-      : wrapped(
-          `ffmpeg isn't on the path, so the sprite in ${spriteFolder} is left as it is.`,
-        ),
-  );
-  return 0;
+  return runSoundBuild(args, {
+    ...io,
+    recipes,
+    finish: finished,
+    wavFolder,
+    spriteFolder,
+  });
 }
 
 if (import.meta.main) process.exitCode = await run(process.argv.slice(2));
