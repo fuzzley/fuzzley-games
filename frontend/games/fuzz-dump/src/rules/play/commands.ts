@@ -1,0 +1,28 @@
+/** Every way the player may hold the clump going: left, right or down. */
+export const HELD_WAYS = [
+  "left",
+  "right",
+  "down",
+] as const satisfies readonly string[];
+
+/** A way the player may hold the clump going, such as "down". */
+export type HeldWay = (typeof HELD_WAYS)[number];
+
+/**
+ * Describes what the player asks of the game in play, from a key, a swipe,
+ * a tap on a column or a button.
+ *
+ * While the pile is busy after a rest, moves, turns and the pocket work,
+ * Move down waits, and Drop and Shake are kept for when it is at rest (C4).
+ */
+export type Command =
+  /** Starts or stops holding the clump going one way, which moves it on while held. */
+  | { readonly type: "hold" | "letGo"; readonly way: HeldWay }
+  /** Moves the clump a column left (-1) or right (1). */
+  | { readonly type: "move"; readonly by: -1 | 1 }
+  /** Moves the clump toward a column, from 0 at the left wall, as a tap on it asks. */
+  | { readonly type: "moveTo"; readonly column: number }
+  /** Turns the clump a quarter clockwise (1) or back (-1). */
+  | { readonly type: "turn"; readonly way: 1 | -1 }
+  /** Drops the clump as far as it goes, tucks it into the pocket, or shakes the pile. */
+  | { readonly type: "drop" | "pocket" | "shake" };

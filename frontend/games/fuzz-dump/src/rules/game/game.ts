@@ -1,6 +1,6 @@
 import type { Clump } from "../clumps/clump";
 import type { ShapeId } from "../clumps/shapes";
-import type { Cell } from "../tray/tray";
+import { type Cell, emptyTray } from "../tray/tray";
 
 /**
  * Describes a game under way, which the rules change in place: the tray, the
@@ -44,4 +44,33 @@ export interface Game {
   /** Whether the game was relaxed for any part of it, which nothing clears before it ends (C14). */
   relaxed: boolean;
   over: boolean;
+}
+
+/**
+ * Returns a new game from a seed.
+ *
+ * Stand-in (R1): an empty tray with no clump in play, a stick-3 chosen to
+ * come next and no other shape in the crowd, nothing drawn from the seed.
+ */
+export function newGame(seed: number): Game {
+  return {
+    tray: emptyTray(),
+    clump: null,
+    crowd: [],
+    next: "stick-3",
+    pocket: null,
+    pocketUsed: false,
+    score: 0,
+    rows: 0,
+    level: 1,
+    static: 0,
+    clumps: 0,
+    shakes: 0,
+    holesShaken: 0,
+    nextId: 1,
+    seed,
+    draws: 0,
+    relaxed: false,
+    over: false,
+  };
 }

@@ -1,0 +1,75 @@
+import type { Square } from "@fz/core/grid";
+import { EventLog, type NumberedEvent } from "@fz/core/event_log";
+import type { ShapeId } from "../clumps/shapes";
+import type { RestRecord, ShakeRecord } from "../game/records";
+import type { Step } from "./steps";
+
+/** Describes what a step did, for the scene and the shell, each once. */
+export type PlayEvent =
+  /** A clump came in through the sky, from the crowd or out of the pocket. */
+  | {
+      readonly type: "arrived";
+      readonly shape: ShapeId;
+      readonly fromPocket: boolean;
+    }
+  /** The clump moved a column left (-1) or right (1). */
+  | { readonly type: "moved"; readonly by: -1 | 1 }
+  /** The clump turned, squeezed by `nudge` to find room, `{ x: 0, y: 0 }` where it had room. */
+  | { readonly type: "turned"; readonly nudge: Square }
+  /** The clump had no room for what was asked. */
+  | { readonly type: "refused" }
+  /** The clump fell a row. */
+  | { readonly type: "stepped" }
+  /** The clump came to rest: what that did, its step, and the step the pile is busy until. */
+  | {
+      readonly type: "rested";
+      readonly record: RestRecord;
+      readonly at: Step;
+      readonly busyUntil: Step;
+    }
+  /** The pile shook: what that did, its step, and the step the pile is busy until. */
+  | {
+      readonly type: "shook";
+      readonly record: ShakeRecord;
+      readonly at: Step;
+      readonly busyUntil: Step;
+    }
+  /** The clump went into the pocket, and the shape there came out where it `swapped`. */
+  | { readonly type: "pocketed"; readonly swapped: boolean }
+  /** The meter filled. */
+  | { readonly type: "meterFull" }
+  /** The level went up, and new shapes joined the crowd where `newShapes` says. */
+  | {
+      readonly type: "level";
+      readonly level: number;
+      readonly newShapes: boolean;
+    }
+  /** The pile came near the rim, or fell back from it. */
+  | { readonly type: "nearRim"; readonly near: boolean }
+  /** The game ended. */
+  | { readonly type: "over" };
+
+/**
+ * Describes a record of the play's event log: an event, numbered.
+ *
+ * The log fills its records in place, so a record holds its event as a
+ * field, which each new event replaces whole.
+ */
+export interface LoggedEvent extends NumberedEvent {
+  event: PlayEvent;
+}
+
+/** How many events the log keeps, far more than a frame's steps make. */
+export const EVENT_LOG_SIZE = 256;
+
+/** Keeps the play's latest events, for the scene to play and the shell to hear. */
+export class PlayEventLog extends EventLog<LoggedEvent> {
+  constructor() {
+    super(EVENT_LOG_SIZE, () => ({ serial: 0, event: { type: "stepped" } }));
+  }
+
+  /** Records an event, numbered one past the latest. */
+  add(event: PlayEvent): void {
+    this.next().event = event;
+  }
+}
