@@ -16,6 +16,7 @@ import { type Command, HELD_WAYS } from "../../rules/play/commands";
 import type { PlayEvent } from "../../rules/play/events";
 import { type FieldSteer, createField } from "../../rules/play/field";
 import { FuzzDumpPlay, startPlay } from "../../rules/play/play";
+import { describeEvents, lineOf } from "../../rules/run/describe";
 import type { BoardCommand } from "../../view/input/commands";
 import type { SoundName } from "../../view/sounds/sounds";
 import { type PlayMs, playMsAtStep } from "../../view/timeline/play_ms";
@@ -48,12 +49,16 @@ const RESUMED = "Resumed.";
  * but the play stands still, and of the game's commands takes only a hold
  * or a let-go, kept for when it goes on.
  *
+ * Each frame's events are read into the shell before the scene hears them:
+ * the game shown anew, the line under the board, and what the announcer
+ * says (C12), all the frame's events at once, since the announcer says
+ * only the last of several things said together.
+ *
  * What the rules show changes only as the play hands on an event, so it is
  * a signal; the time of play changes every frame, so the scene reads it
  * through {@link playMs}, never a signal a template would follow.
  *
- * Stand-in (U2): the line says nothing, and nothing is saved, recorded or
- * announced of the play.
+ * Stand-in (U2): nothing is saved or recorded of the play.
  */
 @Injectable({ providedIn: "root" })
 export class GameService extends RunLifecycle {
@@ -106,7 +111,10 @@ export class GameService extends RunLifecycle {
     }
   });
 
-  /** The line under the board (C12), or null while it says nothing. */
+  /**
+   * The line under the board (C12): what the last rest or shake showed, as
+   * the rules word it, until the next, or null while it shows nothing.
+   */
   readonly line = this.lineState.asReadonly();
 
   /** Whether Pocket may be used now: while the clump may move, as the rules let it. */
@@ -131,8 +139,8 @@ export class GameService extends RunLifecycle {
   /**
    * Moves the game on by the time a frame took, once the board is drawn:
    * the count back into play while it counts, else the play while the clump
-   * may move, handing the play the commands since the last frame, and
-   * `hear` each event it hands on, once.
+   * may move, handing the play the commands since the last frame, reading
+   * the frame's events into the shell, and handing `hear` each, once.
    */
   tick(deltaMs: number, hear: (event: PlayEvent) => void): void {
     if (!this.drawn()) return;
@@ -141,16 +149,14 @@ export class GameService extends RunLifecycle {
       return;
     }
     if (!this.moving()) return;
-    const { field } = this.play;
-    const before = field.events.latest;
+    const frame: PlayEvent[] = [];
     this.play.advance(deltaMs, this.steer, ({ event }) => {
-      if (event.type === "over") this.outcomeState.set("over");
-      hear(event);
+      frame.push(event);
     });
     this.queued.length = 0;
-    if (field.events.latest !== before) {
-      this.shownState.set(shownGame(field.game));
-    }
+    if (frame.length === 0) return;
+    this.readFrame(frame);
+    for (const event of frame) hear(event);
   }
 
   /** Returns how long the game has played, which pause and the count stop. */
@@ -265,6 +271,21 @@ export class GameService extends RunLifecycle {
   }
 
   /**
+   * Reads a frame's events into the shell: the game shown anew, the line
+   * under the board, what the announcer says of them together, and the
+   * game's end.
+   */
+  private readFrame(events: readonly PlayEvent[]): void {
+    this.shownState.set(shownGame(this.play.field.game));
+    this.lineState.set(lineAfter(this.lineState(), events));
+    const said = describeEvents(events);
+    if (said !== null) this.announcer.say(said);
+    if (events.some(({ type }) => type === "over")) {
+      this.outcomeState.set("over");
+    }
+  }
+
+  /**
    * Counts a frame's time toward the next number of the count back into
    * play, showing each with the `count` sound, and goes on with the game,
    * saying so, once it is done.
@@ -292,6 +313,7 @@ export class GameService extends RunLifecycle {
     this.count.stop();
     this.countState.set(null);
     this.shownState.set(shownGame(play.field.game));
+    this.lineState.set(null);
     this.outcomeState.set(outcome);
     this.resultClosedState.set(false);
     this.began();
@@ -313,6 +335,23 @@ export class GameService extends RunLifecycle {
   private create(): FuzzDumpPlay {
     return startPlay(this.numbers.next().seed);
   }
+}
+
+/**
+ * Returns the line under the board after a frame's events: what the last
+ * rest or shake among them showed, as `lineOf()` words it, which may be
+ * nothing, or the line before where nothing came to rest or shook.
+ */
+function lineAfter(
+  line: string | null,
+  events: readonly PlayEvent[],
+): string | null {
+  let shown = line;
+  for (const event of events) {
+    if (event.type === "rested" || event.type === "shook") shown = null;
+    shown = lineOf(event) ?? shown;
+  }
+  return shown;
 }
 
 /** Returns what is said as the game pauses: "Paused. Score 1,200. Press Enter to resume." */

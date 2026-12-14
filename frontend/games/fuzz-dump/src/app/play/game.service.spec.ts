@@ -2,14 +2,28 @@ import { TestBed } from "@angular/core/testing";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
+import { itemAt } from "@fz/core/records";
+import type { Clump } from "../../rules/clumps/clump";
 import { entryOf } from "../../rules/game/arrival";
 import type { Game } from "../../rules/game/game";
+import { SHAKE_COST } from "../../rules/game/scoring";
+import { levelFor } from "../../rules/game/levels";
 import { shownGame } from "../../rules/game/shown";
 import type { PlayEvent } from "../../rules/play/events";
+import { SHAPE_WORDS, describeEvent } from "../../rules/run/describe";
 import { COLUMNS, ROWS } from "../../rules/tray/tray";
 import { gameOn } from "../../testing/game_on";
+import { goldenGamesOf } from "../../testing/golden";
+import { goldenScript } from "../../testing/replay";
 import { COUNT_STEP_MS } from "./countdown";
 import { GameService } from "./game.service";
+import { goldenSeed, playScripted } from "./testing/scripted";
+
+/** A short golden game of the new player's, which shakes once and reaches level 3 in its 79 rests. */
+const SHORT = itemAt(goldenGamesOf("new"), 5);
+
+/** A square over the two rows' gap at the right of `fillingTwo()`'s tray. */
+const FILLING: Clump = { shape: "square", turn: 0, at: { x: 6, y: 0 } };
 
 /** Returns the game, its board drawn. */
 function drawnGame(): GameService {
@@ -68,6 +82,33 @@ function underWay(): Game {
   const game = gameOn(["11.11111"], entryOf("tee"));
   game.score = 1200;
   return game;
+}
+
+/**
+ * Returns a game whose square, dropped, fills two rows: its floor's two
+ * rows are full but for their last two squares, its meter a row's static
+ * short of full, with so many rows cleared before.
+ */
+function fillingTwo(rows: number): Game {
+  const game = gameOn(["111111..", "111111.."], FILLING);
+  game.rows = rows;
+  game.level = levelFor(rows);
+  game.static = SHAKE_COST - 1;
+  return game;
+}
+
+/** Returns the game in play on a game taken up, its count played out. */
+function playingOn(left: Game): GameService {
+  const game = drawnGame();
+  game.takeUp(left);
+  game.resume();
+  countOut(game);
+  return game;
+}
+
+/** Returns what the announcer says now. */
+function said(): string {
+  return TestBed.inject(AnnouncerService).message();
 }
 
 /** Moves a game on by a frame's time, and returns the events it heard. */
@@ -348,6 +389,141 @@ describe("GameService", () => {
       game.takeSounds();
 
       expect(game.takeSounds()).toEqual([]);
+    });
+  });
+
+  describe("the line under the board", () => {
+    it("shows Shake ready as a rest fills the meter", () => {
+      const game = playingOn(fillingTwo(0));
+
+      game.command({ type: "drop" });
+      tickFor(game, FRAME_MS);
+
+      expect(game.line()).toBe("Shake ready");
+    });
+
+    it("shows the level a rest reaches, after the meter it fills", () => {
+      const game = playingOn(fillingTwo(8));
+
+      game.command({ type: "drop" });
+      tickFor(game, FRAME_MS);
+
+      expect(game.line()).toBe("Level 2, new shapes");
+    });
+
+    it("holds what a rest showed while the clump falls on", () => {
+      const game = playingOn(fillingTwo(0));
+      game.command({ type: "drop" });
+      tickFor(game, FRAME_MS);
+
+      playFor(game, 3000);
+
+      expect(game.line()).toBe("Shake ready");
+    });
+
+    it("shows nothing once the pile is shaken", () => {
+      const game = playingOn(fillingTwo(0));
+      game.command({ type: "drop" });
+      tickFor(game, FRAME_MS);
+
+      game.command({ type: "shake" });
+      playFor(game, 3000);
+
+      expect(game.line()).toBeNull();
+    });
+
+    it("shows nothing once the next rest shows nothing", () => {
+      const game = playingOn(fillingTwo(0));
+      game.command({ type: "drop" });
+      tickFor(game, FRAME_MS);
+      playFor(game, 3000);
+
+      game.command({ type: "drop" });
+      tickFor(game, FRAME_MS);
+
+      expect(game.line()).toBeNull();
+    });
+
+    it("shows nothing as a new game begins", async () => {
+      const game = playingOn(fillingTwo(0));
+      game.command({ type: "drop" });
+      tickFor(game, FRAME_MS);
+      game.pause();
+
+      const started = game.newGame();
+      TestBed.inject(ConfirmService).accept();
+      await started;
+
+      expect(game.line()).toBeNull();
+    });
+  });
+
+  describe("the announcer", () => {
+    it("says the first clump, a tee from this seed, as the game starts", () => {
+      const game = playingGame();
+
+      tickFor(game, FRAME_MS);
+
+      expect(said()).toBe("Tee.");
+    });
+
+    it("says what a frame's events did together, a sentence each", () => {
+      const left = fillingTwo(8);
+      const coming = SHAPE_WORDS[left.next];
+      const game = playingOn(left);
+
+      game.command({ type: "drop" });
+      tickFor(game, FRAME_MS);
+
+      expect(said()).toBe(
+        `2 rows, 300 points. Shake ready. Level 2, new shapes. ${coming}.`,
+      );
+    });
+
+    it("says nothing of a frame whose events say nothing", () => {
+      const game = playingOn(underWay());
+
+      game.command({ type: "move", by: 1 });
+      tickFor(game, FRAME_MS);
+
+      expect(said()).toBe("Resumed.");
+    });
+
+    it("says every event's words once, over a whole game", () => {
+      TestBed.overrideProvider(GAME_RANDOM, { useValue: goldenSeed(SHORT) });
+      const game = playingGame();
+
+      const frames = playScripted(
+        game,
+        TestBed.inject(AnnouncerService),
+        goldenScript(SHORT),
+      );
+
+      const saidInFrames = frames.map(({ said: words }) =>
+        words === null ? [] : words.split(/(?<=\.) /),
+      );
+      const words = frames.flatMap(({ events }) =>
+        events.flatMap((event) => {
+          const described = describeEvent(event);
+          return described === null ? [] : [`${described}.`];
+        }),
+      );
+      const heard = new Set(
+        frames.flatMap(({ events }) => events.map(({ type }) => type)),
+      );
+      expect({
+        ended: game.ended(),
+        shook: heard.has("shook"),
+        levelled: heard.has("level"),
+        saidTogether: saidInFrames.some(({ length }) => length >= 2),
+        sentences: saidInFrames.flat(),
+      }).toEqual({
+        ended: true,
+        shook: true,
+        levelled: true,
+        saidTogether: true,
+        sentences: words,
+      });
     });
   });
 
