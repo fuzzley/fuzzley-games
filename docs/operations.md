@@ -51,9 +51,10 @@ Breaker in `frontend/games/asteroid-breaker/`, at
 `/play/asteroid-breaker/`, Brick Fuzz Pop in
 `frontend/games/brick-fuzz-pop/`, at `/play/brick-fuzz-pop/`,
 Rickashay in `frontend/games/rickashay/`, at `/play/rickashay/`, Fuzz
-Flux in `frontend/games/fuzz-flux/`, at `/play/fuzz-flux/`, and Liana's
+Flux in `frontend/games/fuzz-flux/`, at `/play/fuzz-flux/`, Liana's
 House of Loom in `frontend/games/house-of-loom/`, at
-`/play/house-of-loom/`.
+`/play/house-of-loom/`, and Fuzz Dump in `frontend/games/fuzz-dump/`, at
+`/play/fuzz-dump/`.
 
 `frontend/site/games.json` lists each game's build, by the slug it is served
 at: a Yarn workspace under `frontend/games/`, named by its folder in
@@ -101,9 +102,9 @@ workspace, or names one differently from its build, apostrophes aside.
 The Solitaire Collection and Minesweeper began in repositories of their own,
 fSolitaire and fMinesweeper, and were branched off into this one with their
 history; Sudoku, Snake, Brick Breaker, Asteroid Breaker, Brick Fuzz Pop,
-Rickashay, Fuzz Flux and Liana's House of Loom began here. Nothing here
-builds from those repositories or links to them, and each game may diverge
-from its own.
+Rickashay, Fuzz Flux, Liana's House of Loom and Fuzz Dump began here.
+Nothing here builds from those repositories or links to them, and each game
+may diverge from its own.
 
 ## Security headers
 

@@ -7,8 +7,9 @@ the [Solitaire Collection](frontend/games/solitaire/), plus
 [Asteroid Breaker](frontend/games/asteroid-breaker/),
 [Brick Fuzz Pop](frontend/games/brick-fuzz-pop/),
 [Rickaashay](frontend/games/rickashay/),
-[Fuzz Flux](frontend/games/fuzz-flux/) and
-[Liana's House of Loom](frontend/games/house-of-loom/).
+[Fuzz Flux](frontend/games/fuzz-flux/),
+[Liana's House of Loom](frontend/games/house-of-loom/) and
+[Fuzz Dump](frontend/games/fuzz-dump/).
 
 Play at https://fuzzley.games.
 
@@ -24,9 +25,10 @@ Sudoku in `frontend/games/sudoku/`, Snake in `frontend/games/snake/`, Brick
 Breaker in `frontend/games/brick-breaker/`, Asteroid Breaker in
 `frontend/games/asteroid-breaker/`, Brick Fuzz Pop in
 `frontend/games/brick-fuzz-pop/`, Rickaashay in
-`frontend/games/rickashay/`, Fuzz Flux in `frontend/games/fuzz-flux/` and
-Liana's House of Loom in `frontend/games/house-of-loom/`, and served as
-static pages under `/play/<slug>/`.
+`frontend/games/rickashay/`, Fuzz Flux in `frontend/games/fuzz-flux/`,
+Liana's House of Loom in `frontend/games/house-of-loom/` and Fuzz Dump in
+`frontend/games/fuzz-dump/`, and served as static pages under
+`/play/<slug>/`.
 
 Dependency management and development scripts use [Yarn](https://yarnpkg.com/)
 (Berry v4) on Node 26 (`.node-version`). `frontend/` is the workspace root for
@@ -61,7 +63,13 @@ yarn workspace brick-fuzz-pop dev   # work on Brick Fuzz Pop alone, on http://lo
 yarn workspace rickashay dev        # work on Rickaashay alone, on http://localhost:9007
 yarn workspace fuzz-flux dev        # work on Fuzz Flux alone, on http://localhost:9008
 yarn workspace house-of-loom dev    # work on Liana's House of Loom alone, on http://localhost:9009
+yarn workspace fuzz-dump dev        # work on Fuzz Dump alone, on http://localhost:9010
 ```
+
+Alone, each game keeps the port its `vite.config.ts` sets, as listed above.
+Under `yarn dev:all` the games take the ports after the site's, in the order
+of `frontend/site/games.json`, so a game added there moves each game after it
+up one.
 
 No dev server opens a browser by itself. Add `--open` to any of them
 (`yarn dev --open`, `yarn dev:all --open`, `yarn workspace snake dev --open`)
@@ -77,8 +85,9 @@ http://localhost:4200/play/brick-breaker/, Asteroid Breaker at
 http://localhost:4200/play/asteroid-breaker/, Brick Fuzz Pop at
 http://localhost:4200/play/brick-fuzz-pop/, Rickaashay at
 http://localhost:4200/play/rickashay/, Fuzz Flux at
-http://localhost:4200/play/fuzz-flux/ and Liana's House of Loom at
-http://localhost:4200/play/house-of-loom/.
+http://localhost:4200/play/fuzz-flux/, Liana's House of Loom at
+http://localhost:4200/play/house-of-loom/ and Fuzz Dump at
+http://localhost:4200/play/fuzz-dump/.
 
 The portal application code lives in `frontend/site/src/app/` (bootstrapped
 by `frontend/site/src/app/main.ts`), with theme palettes and shared styles in

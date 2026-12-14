@@ -12,6 +12,7 @@ export const TAGS = [
   { id: "board", name: "Board" },
   { id: "arcade", name: "Arcade" },
   { id: "brick-breaker", name: "Brick breaker" },
+  { id: "falling-blocks", name: "Falling blocks" },
   { id: "dress-up", name: "Dress-up" },
   { id: "decorating", name: "Decorating" },
   { id: "klondike", name: "Klondike" },

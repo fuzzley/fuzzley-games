@@ -8,6 +8,9 @@
   "brick-fuzz-pop": {
     "workspace": "games/brick-fuzz-pop"
   },
+  "fuzz-dump": {
+    "workspace": "games/fuzz-dump"
+  },
   "fuzz-flux": {
     "workspace": "games/fuzz-flux"
   },

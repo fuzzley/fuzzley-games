@@ -314,6 +314,17 @@ export const GAMES: readonly Game[] = [
     play: { build: "fuzz-flux" },
   },
   {
+    slug: "fuzz-dump",
+    name: "Fuzz Dump",
+    tags: ["originals", "arcade", "falling-blocks"],
+    blurb:
+      "Fit falling clumps of fuzzballs into rows, and shake the pile flat.",
+    players: SOLO,
+    minutes: 7,
+    play: { build: "fuzz-dump" },
+    inDevelopment: true,
+  },
+  {
     slug: "house-of-loom",
     name: "Liana’s House of Loom",
     tags: ["originals", "dress-up", "decorating"],
