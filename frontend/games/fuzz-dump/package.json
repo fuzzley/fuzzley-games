@@ -8,6 +8,7 @@
     "dev": "vite",
     "start": "vite",
     "build": "vite build",
+    "build:sounds": "node tools/build-sounds.mjs",
     "preview": "vite preview",
     "check:layout": "node tools/check-layout.mjs",
     "check:words": "node tools/check-words.mjs",

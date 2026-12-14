@@ -19,6 +19,7 @@ import {
   onePole,
   ramp,
   room,
+  smoothFade,
   tone,
   tremolo,
 } from "./voices.mjs";
@@ -204,6 +205,40 @@ describe("mixAtLeast", () => {
     const x = mixAtLeast(0.001, [{ x: new Float64Array(100), at: 0.01 }]);
 
     expect(x.length).toBe(0.01 * SR + 100);
+  });
+});
+
+describe("smoothFade", () => {
+  /** Returns a tenth of a second at a steady level of 1, faded at its ends. */
+  const faded = (): Signal =>
+    smoothFade(new Float64Array(0.1 * SR).fill(1), 0.001, 0.004);
+
+  it("rises over its fade-in on a quarter sine squared, from zero", () => {
+    const x = faded();
+
+    expect({
+      first: x[0],
+      quarterIn: x[Math.round(0.00025 * SR)],
+      halfwayIn: x[Math.round(0.0005 * SR)],
+      held: x[Math.round(0.05 * SR)],
+    }).toEqual({
+      first: 0,
+      quarterIn: expect.closeTo(Math.sin(Math.PI / 8) ** 2, 9) as unknown,
+      halfwayIn: expect.closeTo(0.5, 9) as unknown,
+      held: 1,
+    });
+  });
+
+  it("falls over its fade-out on a quarter sine squared, to zero", () => {
+    const x = faded();
+
+    expect({
+      quarterOut: x[x.length - 1 - Math.round(0.001 * SR)],
+      last: x.at(-1),
+    }).toEqual({
+      quarterOut: expect.closeTo(Math.sin(Math.PI / 8) ** 2, 2) as unknown,
+      last: 0,
+    });
   });
 });
 

@@ -1,0 +1,176 @@
+{
+  "move": {
+    "ms": 38,
+    "peak": -22,
+    "rms": -35.5,
+    "centroid": 611
+  },
+  "step": {
+    "ms": 25,
+    "peak": -23.5,
+    "rms": -35.6,
+    "centroid": 446
+  },
+  "turn": {
+    "ms": 70,
+    "peak": -15,
+    "rms": -25.4,
+    "centroid": 566
+  },
+  "squeeze": {
+    "ms": 110,
+    "peak": -12,
+    "rms": -28.5,
+    "centroid": 813
+  },
+  "refuse": {
+    "ms": 60,
+    "peak": -15,
+    "rms": -28.8,
+    "centroid": 343
+  },
+  "drop": {
+    "ms": 160,
+    "peak": -6,
+    "rms": -22.1,
+    "centroid": 544
+  },
+  "land": {
+    "ms": 120,
+    "peak": -15,
+    "rms": -30.9,
+    "centroid": 494
+  },
+  "pocket": {
+    "ms": 140,
+    "peak": -13,
+    "rms": -22.6,
+    "centroid": 564
+  },
+  "row-1": {
+    "ms": 630,
+    "peak": -10,
+    "rms": -27.4,
+    "centroid": 727
+  },
+  "row-2": {
+    "ms": 700,
+    "peak": -6,
+    "rms": -24.4,
+    "centroid": 813
+  },
+  "row-3": {
+    "ms": 780,
+    "peak": -4.5,
+    "rms": -22.5,
+    "centroid": 874
+  },
+  "row-4": {
+    "ms": 1000,
+    "peak": -4,
+    "rms": -20.9,
+    "centroid": 963
+  },
+  "crackle": {
+    "ms": 290,
+    "peak": -10,
+    "rms": -29.3,
+    "centroid": 1683
+  },
+  "hop": {
+    "ms": 50,
+    "peak": -14,
+    "rms": -26.8,
+    "centroid": 755
+  },
+  "chain": {
+    "ms": 240,
+    "peak": -10,
+    "rms": -18.9,
+    "centroid": 663
+  },
+  "level": {
+    "ms": 490,
+    "peak": -8,
+    "rms": -24.4,
+    "centroid": 1390
+  },
+  "arrive": {
+    "ms": 560,
+    "peak": -8,
+    "rms": -23.2,
+    "centroid": 1007
+  },
+  "static-full": {
+    "ms": 650,
+    "peak": -6.5,
+    "rms": -20.9,
+    "centroid": 1388
+  },
+  "shake": {
+    "ms": 900,
+    "peak": -6,
+    "rms": -24.8,
+    "centroid": 512
+  },
+  "tumble": {
+    "ms": 45,
+    "peak": -14,
+    "rms": -26.8,
+    "centroid": 401
+  },
+  "worry": {
+    "ms": 350,
+    "peak": -11,
+    "rms": -23.3,
+    "centroid": 358
+  },
+  "relief": {
+    "ms": 300,
+    "peak": -8,
+    "rms": -25.2,
+    "centroid": 1402
+  },
+  "over": {
+    "ms": 1150,
+    "peak": -8,
+    "rms": -23.1,
+    "centroid": 446
+  },
+  "best": {
+    "ms": 1210,
+    "peak": -5,
+    "rms": -21.1,
+    "centroid": 1113
+  },
+  "start": {
+    "ms": 370,
+    "peak": -8,
+    "rms": -23.5,
+    "centroid": 836
+  },
+  "pause": {
+    "ms": 120,
+    "peak": -13,
+    "rms": -26,
+    "centroid": 739
+  },
+  "resume": {
+    "ms": 120,
+    "peak": -13,
+    "rms": -26,
+    "centroid": 739
+  },
+  "count": {
+    "ms": 80,
+    "peak": -17,
+    "rms": -34,
+    "centroid": 1242
+  },
+  "button": {
+    "ms": 50,
+    "peak": -18,
+    "rms": -31.7,
+    "centroid": 828
+  }
+}

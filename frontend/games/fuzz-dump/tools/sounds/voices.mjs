@@ -1,14 +1,15 @@
 // The shapes of the instrument the design made its sounds on
 // that `@fz/dev/synth` lacks, built on its signals: the design's envelope, a
 // glide through several pitches, an exponential ramp, a Hann window, a
-// one-pole low-pass, a tremolo, a mix as long as a time at least, and the
-// small room. Then the voices the design's recipes share, made of them: a
+// one-pole low-pass, a tremolo, a mix as long as a time at least, the
+// design's fade at a sound's ends, and the small room. Then the voices the design's recipes share, made of them: a
 // note of the key, a soft tone, a bell, breathy air and a scatter of
 // crackles.
 
 import {
   SR,
   TAU,
+  fade,
   filter,
   fm,
   gain,
@@ -238,6 +239,28 @@ export function tremolo(x, rate, depth, phase = 0) {
  */
 export function mixAtLeast(seconds, layers) {
   return mix([silence(seconds), ...layers]);
+}
+
+/**
+ * Returns a signal faded in and out at its ends, each over a time in
+ * seconds, on a quarter sine squared, as the design's instrument fades, so
+ * it starts and ends at zero.
+ *
+ * `@fz/dev/synth`'s `fade()` falls the same way, but rises in a straight
+ * line, which would change the start of every sound the design measured.
+ *
+ * @param {Signal} x
+ * @param {number} fadeIn
+ * @param {number} fadeOut
+ * @returns {Signal}
+ */
+export function smoothFade(x, fadeIn, fadeOut) {
+  const out = fade(x, 0, fadeOut);
+  const lead = Math.min(out.length, samples(fadeIn));
+  for (let i = 0; i < lead; i++) {
+    out[i] = (out[i] ?? 0) * Math.sin((Math.PI / 2) * (i / lead)) ** 2;
+  }
+  return out;
 }
 
 /**
