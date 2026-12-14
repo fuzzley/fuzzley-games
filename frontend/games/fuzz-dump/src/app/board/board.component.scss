@@ -2,8 +2,8 @@
 
 // The board takes the room the stage gives it. The scene lays the board out
 // `--room` in from each edge, which the canvas reads as its insets, and the
-// placeholder, the focus ring until the scene has drawn and the card work
-// out the same square: the largest that fits `--across` of them by `--down`
+// placeholder, the focus ring until the scene has drawn and the game's card
+// work out the same square: the largest that fits `--across` of them by `--down`
 // with room for the wall, whole device pixels at `--pixel-ratio`
 // (`layoutOf()`). `--across` and `--down` come from the component, the
 // rules' board.
@@ -21,7 +21,7 @@
 
 .placeholder,
 .ring,
-.card {
+app-board-card {
   --square: round(
     down,
     min(
@@ -50,7 +50,7 @@
 }
 
 // Around the wall, the focus ring, which shows while the board has the
-// focus from the keyboard: never yet, as the board hears no keys.
+// focus from the keyboard.
 .ring {
   @include board-focus-ring(var(--wall));
 
@@ -65,14 +65,6 @@
   @include board-card-layer;
 }
 
-// In the middle of the board, and no wider than it: the board is half as
-// wide as it is tall.
-.card {
-  @include board-card(var(--room));
-
-  max-width: min(320px, var(--width) - 2 * var(--fz-space-2));
-}
-
 // The canvas's own cards, Still loading and couldn't be drawn, sit in the
 // layer as the others do, as wide as the library sets them.
 fz-canvas-cards {
@@ -80,9 +72,8 @@ fz-canvas-cards {
 }
 
 // On a board under about 240px wide, as on a phone on its side or a small
-// one upright, the card sets smaller.
+// one upright, the canvas's cards set smaller, as the game's do.
 @container (width < 280px) or (height < 520px) {
-  .card,
   fz-canvas-cards {
     @include board-card-small;
   }

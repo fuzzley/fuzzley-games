@@ -1,10 +1,12 @@
 @use "@fz/game-ui" as game-ui;
 
 // The page is the game: the bar stands against one edge, and the stage takes
-// the rest, a size container, which the board fills.
+// the rest, a size container, which the room and the board in it fill.
 @include game-ui.game-frame;
 
-app-board {
+.room {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   height: 100%;
 }
 

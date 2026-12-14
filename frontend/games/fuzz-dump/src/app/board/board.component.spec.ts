@@ -10,8 +10,10 @@ import {
   runShownScene,
 } from "@fz/phaser/testing";
 import { paintRoles } from "@fz/style/testing";
+import { ConfirmService } from "@fz/ui/confirm";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
+import { userEvent } from "@testing-library/user-event";
 import { testProviders } from "../../testing/test_providers";
 import { trayPalette } from "../../view/colors/palette";
 import { GameService } from "../play/game.service";
@@ -28,15 +30,19 @@ const ROLES = { panel: "#f1f3f5", text: "#1f2328" };
 async function renderBoard(options: FakeCanvasOptions = {}): Promise<{
   board: HTMLElement;
   fake: FakePhaserCanvas;
+  openHelp: ReturnType<typeof vi.fn>;
   detectChanges: () => void;
 }> {
+  const openHelp = vi.fn();
   const view = await render(BoardComponent, {
     providers: [provideFakePhaserCanvas(options)],
+    on: { openHelp },
   });
   await view.fixture.whenStable();
   return {
-    board: screen.getByRole("figure"),
+    board: screen.getByRole("application"),
     fake: TestBed.inject(FakePhaserCanvas),
+    openHelp,
     detectChanges: () => {
       view.detectChanges();
     },
@@ -46,12 +52,20 @@ async function renderBoard(options: FakeCanvasOptions = {}): Promise<{
 describe("BoardComponent", () => {
   renderOnceFirst(renderBoard, testProviders());
 
-  it("is named for its size", async () => {
+  it("is named for the tray's size under its rim, and described by its keys", async () => {
     await renderBoard();
 
     expect(
-      screen.getByRole("figure", { name: "Fuzz Dump, 8 by 16" }),
-    ).toBeInTheDocument();
+      screen.getByRole("application", { name: "Fuzz Dump, 8 by 14" }),
+    ).toHaveAccessibleDescription(/^Left and Right: move the clump\./);
+  });
+
+  it("takes the focus for a press on it, so the keys work after a tap", async () => {
+    const { board } = await renderBoard();
+
+    await userEvent.pointer({ keys: "[MouseLeft>]", target: board });
+
+    expect(board).toHaveFocus();
   });
 
   it("points Phaser's keyboard at its own element", async () => {
@@ -86,19 +100,78 @@ describe("BoardComponent", () => {
   });
 
   describe("the cards", () => {
-    it("say the game is still being built", async () => {
+    it("show Start's card over a new game", async () => {
       await renderBoard();
 
-      expect(screen.getByText("In development")).toBeInTheDocument();
       expect(
-        screen.getByText("Fuzz Dump is still being built."),
+        screen.getByText("Fill a row from wall to wall to clear it."),
       ).toBeInTheDocument();
     });
 
-    it("say so while the scene still loads, before it is slow", async () => {
+    it("show no Play while the scene still loads, since it would do nothing", async () => {
       await renderBoard({ readyAtOnce: false });
 
-      expect(screen.getByText("In development")).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Play" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("start the game at Play, the board taking the focus", async () => {
+      const { board } = await renderBoard();
+
+      await userEvent.click(screen.getByRole("button", { name: "Play" }));
+
+      expect({
+        outcome: TestBed.inject(GameService).outcome(),
+        focused: board.matches(":focus"),
+      }).toEqual({ outcome: "playing", focused: true });
+    });
+
+    it("ask how to play from Start's card", async () => {
+      const { openHelp } = await renderBoard();
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "How to play" }),
+      );
+
+      expect(openHelp).toHaveBeenCalledOnce();
+    });
+
+    it("go on with the paused game at Resume, the board taking the focus", async () => {
+      const { board, detectChanges } = await renderBoard();
+      const game = TestBed.inject(GameService);
+      game.command("go");
+      game.pause();
+      detectChanges();
+
+      await userEvent.click(screen.getByRole("button", { name: "Resume" }));
+
+      expect({
+        outcome: game.outcome(),
+        focused: board.matches(":focus"),
+      }).toEqual({ outcome: "playing", focused: true });
+    });
+
+    it("ask before New game throws away the paused game", async () => {
+      const { detectChanges } = await renderBoard();
+      const game = TestBed.inject(GameService);
+      game.command("go");
+      game.pause();
+      detectChanges();
+
+      await userEvent.click(screen.getByRole("button", { name: "New game" }));
+
+      expect(TestBed.inject(ConfirmService).prompt()).toMatchObject({
+        title: "Start a new game?",
+      });
+    });
+
+    it("show none over the game in play", async () => {
+      const { detectChanges } = await renderBoard();
+      TestBed.inject(GameService).command("go");
+      detectChanges();
+
+      expect(screen.queryAllByRole("button")).toEqual([]);
     });
 
     it("show the canvas's card in place of the board's own when the board couldn't be drawn, as the app's error handler is told why", async () => {
@@ -114,7 +187,9 @@ describe("BoardComponent", () => {
       expect(screen.getByRole("alert")).toHaveTextContent(
         "The board couldn't be drawn",
       );
-      expect(screen.queryByText("In development")).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Play" }),
+      ).not.toBeInTheDocument();
       expect(errors).toEqual([new Error("The scene couldn't be loaded")]);
     });
   });

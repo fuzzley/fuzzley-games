@@ -1,0 +1,58 @@
+@let what = card().what;
+@switch (what) {
+  @case ("start") {
+    <div class="card">
+      <p>Fill a row from wall to wall to clear it.</p>
+      <div class="card-actions">
+        <button
+          type="button"
+          class="fz-button"
+          fzKeepKeys
+          (click)="playGame.emit()"
+        >
+          Play
+        </button>
+        <button
+          type="button"
+          class="fz-button fz-button-secondary"
+          fzKeepKeys
+          (click)="openHelp.emit()"
+        >
+          How to play
+        </button>
+      </div>
+    </div>
+  }
+  @case ("paused") {
+    <!-- Left out of a bug report's picture: Settings paused the game. -->
+    <div class="card" data-fz-capture="skip">
+      <p class="card-title">Paused</p>
+      <div class="card-actions">
+        <button
+          type="button"
+          class="fz-button"
+          fzKeepKeys
+          (click)="resumeGame.emit()"
+        >
+          Resume
+        </button>
+        <button
+          type="button"
+          class="fz-button fz-button-secondary"
+          fzKeepKeys
+          (click)="newGame.emit()"
+        >
+          New game
+        </button>
+      </div>
+    </div>
+  }
+  @case ("counting") {
+    <div class="card">
+      @for (number of counted(); track number) {
+        <p class="number">{{ number }}</p>
+      }
+    </div>
+  }
+  @default never;
+}

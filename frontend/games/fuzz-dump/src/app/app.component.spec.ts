@@ -1,3 +1,4 @@
+import { TestBed } from "@angular/core/testing";
 import { installCompressionStreams, openBarMenu } from "@fz/game-ui/testing";
 import { provideFakePhaserCanvas } from "@fz/phaser/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
@@ -6,6 +7,7 @@ import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { testProviders } from "../testing/test_providers";
 import { AppComponent } from "./app.component";
 import { provideFuzzDumpBugReports } from "./bug_report/fuzz_dump_bug_reports";
+import { GameService } from "./play/game.service";
 
 /** Renders the game on a fake canvas, and waits for its scene to be drawn. */
 async function renderApp(): Promise<void> {
@@ -28,8 +30,24 @@ describe("AppComponent", () => {
     await renderApp();
 
     expect(screen.getByRole("main")).toContainElement(
-      screen.getByRole("figure", { name: "Fuzz Dump, 8 by 16" }),
+      screen.getByRole("application", { name: "Fuzz Dump, 8 by 14" }),
     );
+  });
+
+  it("hands the board the focus as the page loads, so the keys play at once", async () => {
+    await renderApp();
+
+    expect(screen.getByRole("application")).toHaveFocus();
+  });
+
+  it("pauses the game as the focus leaves the board", async () => {
+    await renderApp();
+    const game = TestBed.inject(GameService);
+    game.command("go");
+
+    screen.getByRole("application").blur();
+
+    expect(game.outcome()).toBe("paused");
   });
 
   it("names the game", async () => {

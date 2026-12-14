@@ -1,0 +1,48 @@
+@use "../styles" as *;
+
+// The card is the board's card layer's own item, laid out where the layer
+// sets it.
+:host {
+  display: contents;
+}
+
+// In the middle of the board, and no wider than it: the board is half as
+// wide as it is tall. `--room` and `--width` come from the board.
+.card {
+  @include board-card(var(--room));
+
+  max-width: min(320px, var(--width) - 2 * var(--fz-space-2));
+}
+
+// The buttons side by side where they fit, one over the other where not.
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--fz-space-2);
+}
+
+// The count, a number at a time, each popping in as it comes, which the
+// system's reduced motion stills.
+.number {
+  font-size: var(--fz-font-4xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  animation: pop-in 300ms ease-out;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+
+// On a board under about 240px wide, as on a phone on its side or a small
+// one upright, the card sets smaller.
+@container (width < 280px) or (height < 520px) {
+  .card {
+    @include board-card-small;
+  }
+}

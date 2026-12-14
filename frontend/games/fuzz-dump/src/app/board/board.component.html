@@ -6,13 +6,23 @@
 </fz-phaser-canvas>
 <div class="ring" [style]="ringStyle()"></div>
 
+<p id="board-keys" class="fz-visually-hidden">
+  Left and Right: move the clump. Up or X: turn the clump. Down: move the clump
+  down. Space: drop the clump. C: pocket the clump. S: shake the pile. P or Esc:
+  pause. Enter: play or resume.
+</p>
+
+@let shownCard = card();
 <div class="cards">
   <!-- Still loading, and couldn't be drawn: the canvas's own cards. -->
   <fz-canvas-cards [canvas]="canvas" />
-  @if (!canvasCard()) {
-    <div class="card">
-      <p class="card-title">In development</p>
-      <p>Fuzz Dump is still being built.</p>
-    </div>
+  @if (shownCard) {
+    <app-board-card
+      [card]="shownCard"
+      (playGame)="go()"
+      (openHelp)="openHelp.emit()"
+      (resumeGame)="go()"
+      (newGame)="newGame()"
+    />
   }
 </div>
