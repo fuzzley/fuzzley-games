@@ -81,11 +81,11 @@ named by its commit. A Phase 3 commit is named by its package instead, since a
 rebase before G2 may give it a new name. A figure no body has is from a
 package's report to the orchestrator, and says so.
 
-| Gate | Pushed                                   | Commits                                              | The packages, as they landed, with their commits                                                                                                    |
-| ---- | ---------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| G0   | 12-14 04:11 UTC, 3b425db98               | 26, against §5.1's 23 or so                          | LG 4, LS 3, LD 3, LM 5, LK 4 and Q0 7                                                                                                               |
-| G1   | 12-14 14:12 UTC, 8e04c5554               | 151, against §5.2's 168 or so                        | K1 6, K2 6, V4 8, N1 6, U1 6, A1 9, R1 11, U3 5, V1 6, V3 7, R2 10, V2 11, B1 6, U4 7, U2 8, S1 10, U4's second round 2, R3 5, S2 6, T1 10 and Za 6 |
-| G2   | _For the orchestrator to fill in at G2._ | 33 by F4's landing, against 22 or so for all of §5.3 | F1 8, F3's first part 4, F2 12, F3's `simplify` pass 6, F4 3 and Zb _(to come)_                                                                     |
+| Gate | Pushed                                   | Commits                       | The packages, as they landed, with their commits                                                                                                    |
+| ---- | ---------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G0   | 12-14 04:11 UTC, 3b425db98               | 26, against §5.1's 23 or so   | LG 4, LS 3, LD 3, LM 5, LK 4 and Q0 7                                                                                                               |
+| G1   | 12-14 14:12 UTC, 8e04c5554               | 151, against §5.2's 168 or so | K1 6, K2 6, V4 8, N1 6, U1 6, A1 9, R1 11, U3 5, V1 6, V3 7, R2 10, V2 11, B1 6, U4 7, U2 8, S1 10, U4's second round 2, R3 5, S2 6, T1 10 and Za 6 |
+| G2   | _For the orchestrator to fill in at G2._ | 39, against §5.3's 22 or so   | F1 8, F3's first part 4, F2 12, F3's `simplify` pass 6, F4 3 and Zb 6                                                                               |
 
 K1 landed on `fuzz-dump` before G0, and was rebased onto `main` once G0 was in.
 Phase 1's five lifts ran side by side, K1 taking the first slot that freed.
@@ -194,7 +194,19 @@ library of its kind, and that game took it from there, held as C21 says:
   played.
 - **F4:** the catalog's pictures retaken, the line under the design's title,
   and this section.
-- **Zb:** _to come._
+- **Zb:** the phase's review found 4 things. Zb fixed 3: the clump a pocket
+  ended the game on nods off by the end's own timing, as the end's motion and
+  the card do, tuned or not; the shell shows Relaxed turned on at once, though
+  no event tells of it, so the best a game counts toward is the relaxed one from
+  then (`changedWithoutEvent()`); and the game's `AGENTS.md` names its testing
+  skill without listing what it holds. The fourth, a step between the settle the
+  scene is shown and the one the field counts, isn't there: read at a step,
+  `isSettling()` says whether the step from there counts the settle. The life
+  now starts with no timing, rather than the pinned one, so in a game taken up
+  over, as a reported game is loaded, the clump the game ended on dozes at once
+  with the tray. Zb's `simplify` pass gave the tray one list of each place's
+  neighbors, `neighborsAt()`, which the falls and the doze read, and kept the
+  count's number, the board's frame and the landing's shape once each.
 
 ### Where the build departed from this file, and why
 
@@ -375,11 +387,28 @@ library of its kind, and that game took it from there, held as C21 says:
     tuned numbers make which of the debug menu's tables, rather than two kept
     in step by hand; and the timing the shell keeps for the end's nod off
     (`endTiming`) kept elsewhere.
-- **A bug, for Zb** _(to come)_. If you tune the timing at `?debug` and the
-  clump out of the pocket then ends the game, the fuzzballs' faces keep the
-  timing of the last clump to land (`moods.ts`'s `"over"` case), while the
-  end's motion takes the tuned one. The fix is a line and a spec, kept for a
-  change of its own, as it changes how a tuned game looks (F3's report).
+- **What Zb's `simplify` pass left, and why:**
+  - Which timing the end nods off by, which the shell keeps as F3 left it
+    (`endTiming`, above), and which the life now decides too, rather than
+    once, in the rules' `over` event. That changes the event and the field,
+    and a change to the rules ends with a mutation pass.
+  - The shell's list of the events it shows, and its own check for Relaxed,
+    rather than a signal that compares only what the shell shows: a rework of
+    F1's refresh, too large for the pass.
+  - `shownGame()`'s `settling`, false unless given: requiring it would change
+    about 54 spec calls for its one live caller, which gives it.
+  - The landing tell's bob, kept in the moods, so the frame is worked out anew
+    on each frame a clump hangs over the pile. Drawing it as the clump's own
+    motions are reaches the moods, the frame, the painter and the storyboards.
+  - The scene drawing each frame, and the rails' static set each frame, though
+    nothing moved: skipping them risks a stale board after the art is baked
+    again, to save a few thousand cheap calls on a still frame.
+  - Smaller tidy-ups, each more churn than it gains: when each fuzzball dozes,
+    worked out once per event rather than each frame; the eyes kept by id
+    rather than by place; pools for a moment's effects; one table for the
+    swipe's moves; "Resumed." as a constant beside `GAME_OVER`; the clump's
+    picture finding its shape's left and top beside `clumpSpanOf()`; and the
+    frame's eyes kept in a list beside its draws.
 - **A first clear's frame:** warming the sound pool's voices would save about
   0.4 ms of it, but a `prepare()` in `@fz/phaser/sound` would ride in every
   Phaser game's scene chunk, so F2 left it (F2's report).
