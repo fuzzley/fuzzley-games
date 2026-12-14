@@ -2,8 +2,10 @@ import { type Insets, NO_INSETS } from "@fz/phaser/insets";
 import type { PixelRect } from "@fz/phaser/layout";
 import { pixelRatioOf } from "@fz/phaser/scene";
 import type { Clump } from "../rules/clumps/clump";
+import { SHAKE_COST } from "../rules/game/scoring";
 import type { PlayEvent } from "../rules/play/events";
 import { gameOn } from "../testing/game_on";
+import { gameOfScene } from "../testing/scenes";
 import {
   DARK,
   LIGHT,
@@ -12,7 +14,7 @@ import {
   startBoard,
 } from "../testing/scene_shell";
 import { type BoardLayout, layoutOf } from "../view/board/layout";
-import { PINNED_FEEL } from "../view/timeline/feel";
+import { PINNED_FEEL, feelFor } from "../view/timeline/feel";
 import { playMsAtStep } from "../view/timeline/play_ms";
 import type { FuzzDumpScene } from "./fuzz_dump_scene";
 
@@ -81,9 +83,25 @@ function gameWithOne(): SceneShell {
   return new SceneShell(gameOn(["..4....."], null));
 }
 
+/** Returns a board whose game has just dropped its first clump, Relaxed on so the next doesn't fall. */
+async function justDropped(): ReturnType<typeof startBoard> {
+  const board = await startBoard();
+  board.shell.command({ type: "relax", on: true });
+  board.shell.command({ type: "drop" });
+  board.run.advance(16);
+  return board;
+}
+
 /** A square clump, its top left fuzzball on a row of the tray, 2 from the left wall. */
 function squareOn(row: number): Clump {
   return { shape: "square", turn: 0, at: { x: 2, y: row } };
+}
+
+/** A game of three fuzzballs on the floor, ids 1 to 3, a square clump in the air, and the meter full, so the pile may be shaken. */
+function fullMeter(): SceneShell {
+  const game = gameOn(["123....."], squareOn(4));
+  game.static = SHAKE_COST;
+  return new SceneShell(game);
 }
 
 /** A game whose square clump is in the air, Relaxed on so it doesn't fall. */
@@ -124,6 +142,74 @@ describe("FuzzDumpScene", () => {
       expect(scene.moment?.startMs).toBe(playMsAtStep(lastRest(shell)!.at));
     });
 
+    it("plays a moment in Less motion's feel once the player doesn't welcome motion", async () => {
+      const { shell, run, scene } = await startBoard();
+      shell.welcomesMotion = false;
+
+      shell.command({ type: "drop" });
+      run.advance(16);
+
+      expect(scene.moment?.timeline.feel).toEqual(feelFor(PINNED_FEEL, false));
+    });
+
+    it("plays a shake on the tray as it found it, so the fuzzballs it doesn't move stand on end too", async () => {
+      const { shell, run, scene } = await startBoard(fullMeter());
+
+      shell.command({ type: "shake" });
+      run.advance(16);
+
+      expect([...(scene.moment?.timeline.tracks.keys() ?? [])]).toEqual([
+        1, 2, 3,
+      ]);
+    });
+
+    it("keeps a moment past its end while a fuzzball of it still moves", async () => {
+      const { shell, scene } = await justDropped();
+
+      const { moment } = scene;
+      expect({
+        kept: moment !== null,
+        pastItsEnd:
+          moment !== null &&
+          shell.playMs() >= moment.startMs + moment.timeline.endMs,
+      }).toEqual({ kept: true, pastItsEnd: true });
+    });
+
+    it("keeps a game's end past it, its pile held asleep", async () => {
+      const { shell, run, scene } = await startBoard(
+        new SceneShell(gameOfScene("game-over")),
+      );
+      shell.command({ type: "drop" });
+      run.advance(16);
+
+      run.advance(scene.moment!.timeline.endMs + 500, 16);
+
+      expect(scene.moment).not.toBeNull();
+    });
+
+    it("lets a moment go once it is over", async () => {
+      const { run, scene } = await justDropped();
+
+      run.advance(4000, 16);
+
+      expect(scene.moment).toBeNull();
+    });
+
+    it("shakes the board by the frame's shift, in whole pixels", async () => {
+      const { shell, run, scene } = await startBoard(fullMeter());
+
+      shell.command({ type: "shake" });
+      run.advance(32, 16);
+
+      const { scrollX, scrollY } = scene.cameras.main;
+      const { x, y } = scene.frame.shift;
+      expect({ scrollX, scrollY, shaken: Math.hypot(x, y) > 1 }).toEqual({
+        scrollX: -Math.round(x),
+        scrollY: -Math.round(y),
+        shaken: true,
+      });
+    });
+
     it("forgets the last game's moment as a new game begins", async () => {
       const { shell, run, scene } = await startBoard();
       shell.command({ type: "drop" });
@@ -133,6 +219,53 @@ describe("FuzzDumpScene", () => {
       run.advance(16);
 
       expect(scene.moment).toBeNull();
+    });
+  });
+
+  describe("the frame", () => {
+    it("works it out no more while the game, the layout and the moment hold still", async () => {
+      const { run, scene } = await startBoard(gameWithOne());
+      const before = scene.frame;
+
+      run.advance(48, 16);
+
+      expect(scene.frame).toBe(before);
+    });
+
+    it("works it out again as the game changes", async () => {
+      const { shell, run, scene } = await clumpInAir();
+      const before = scene.frame.fuzzballs.map(({ x }) => x);
+
+      shell.command({ type: "move", by: 1 });
+      run.advance(16);
+
+      expect(scene.frame.fuzzballs.map(({ x }) => x)).toEqual(
+        before.map((x) => x + scene.layout.square),
+      );
+    });
+
+    it("works it out again on a new layout", async () => {
+      const { run, scene } = await startBoard(gameWithOne());
+      const before = {
+        x: scene.frame.fuzzballs[0]!.x,
+        boardX: scene.layout.board.x,
+      };
+
+      run.game.scale.resize(600, 400);
+      run.advance(16);
+
+      expect(scene.frame.fuzzballs[0]!.x).toBe(
+        before.x + scene.layout.board.x - before.boardX,
+      );
+    });
+
+    it("works it out again as the moment plays on", async () => {
+      const { run, scene } = await justDropped();
+      const before = scene.frame;
+
+      run.advance(16);
+
+      expect(scene.frame.fuzzballs).not.toEqual(before.fuzzballs);
     });
   });
 

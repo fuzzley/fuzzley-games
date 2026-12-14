@@ -3,6 +3,8 @@ import type { SceneSurroundings } from "@fz/phaser/host";
 import type { CssRect, Viewport } from "@fz/phaser/layout";
 import {
   BakedAtlas,
+  CAMERA_SCROLL,
+  CameraShake,
   canvasChanged,
   onFirstFrame,
   uniqueSceneKey,
@@ -24,9 +26,10 @@ import {
   createClumpMemory,
   rememberClump,
 } from "../view/timeline/clump_motion";
-import { PINNED_FEEL } from "../view/timeline/feel";
+import { type Feel, PINNED_FEEL, feelFor } from "../view/timeline/feel";
 import { type Moment, momentOf, sampleOfMoment } from "../view/timeline/moment";
 import type { PlayMs } from "../view/timeline/play_ms";
+import { AT_REST, type TimelineSample } from "../view/timeline/sample";
 import { BOARD_ATLAS } from "./atlas";
 import { LAYERS, type Layer } from "./layers";
 import { FuzzballsPainter } from "./painters/fuzzballs_painter";
@@ -54,7 +57,7 @@ export interface FuzzDumpSceneOptions {
   readonly playMs: () => PlayMs;
   /** Returns the colors to draw in, from the page's roles; a new value bakes the board's art again. */
   readonly palette: () => ArtPalette;
-  /** Returns whether the player welcomes motion. */
+  /** Returns whether the player welcomes motion; without it, the board plays in Less motion's feel. */
   readonly motion: () => boolean;
   /** Returns whether the player wants sound. */
   readonly sound: () => boolean;
@@ -66,9 +69,10 @@ export interface FuzzDumpSceneOptions {
 
 /**
  * Draws Fuzz Dump's board: moves the game on each frame, plays out each
- * rest and shake the play hears as its moment, and works out the frame the
- * board stands at, the clump in play moved by its own motions, its art
- * baked for the board's square in the shell's palette.
+ * rest and shake the play hears as its moment, in the feel the player set
+ * motion in, and draws the frame the board stands at, shaken as it has it,
+ * the clump in play moved by its own motions, its art baked for the
+ * board's square in the shell's palette.
  *
  * Stand-in (S1): it draws the tray and the fuzzballs, none of the effects.
  */
@@ -84,7 +88,7 @@ export class FuzzDumpScene extends Scene {
   layout!: BoardLayout;
   /** The frame the board stands at, as the last update worked it out. */
   frame!: Frame;
-  /** The moment the board plays, the game's latest rest's or shake's, or null before its first. */
+  /** The moment the board plays, the game's latest rest's or shake's, or null before its first and once it is over. */
   moment: Moment | null = null;
   /** How the clump in play is drawn off its squares and scaled by its own motions, as the last update worked it out. */
   readonly clumpLook: ClumpLook = { x: 0, y: 0, scaleX: 1, scaleY: 1 };
@@ -97,6 +101,15 @@ export class FuzzDumpScene extends Scene {
   private run!: number;
   /** What the clump's own motions keep of the events of the game on the board. */
   private clumpMemory: ClumpMemory = createClumpMemory();
+  /** The view's feel as the player last set motion, and that setting. */
+  private feel: Feel = PINNED_FEEL;
+  private welcomesMotion = true;
+  /** What the frame was last worked out from: the game shown, the layout and the moment as it stood. */
+  private framedGame: ShownGame | null = null;
+  private framedLayout: BoardLayout | null = null;
+  private framedSample: TimelineSample | null = null;
+  /** Shakes the board by the frame's shift. */
+  private shake!: CameraShake;
 
   constructor(
     private readonly options: FuzzDumpSceneOptions,
@@ -114,6 +127,7 @@ export class FuzzDumpScene extends Scene {
    */
   create(): void {
     this.run = this.options.run();
+    this.feelNow();
     this.measure();
     this.atlas = new BakedAtlas(
       this,
@@ -124,9 +138,10 @@ export class FuzzDumpScene extends Scene {
     const layers = this.layers();
     this.tray = new TrayPainter(this, layers.tray);
     this.fuzzballs = new FuzzballsPainter(this, layers.fuzzballs);
+    this.shake = new CameraShake(this.cameras.main, CAMERA_SCROLL);
     this.tray.paint(this.atlas.palette);
     this.place();
-    this.frame = this.frameNow();
+    this.frameNow();
     this.lookAtClump();
     this.draw();
     onFirstFrame(this, () => {
@@ -135,10 +150,11 @@ export class FuzzDumpScene extends Scene {
   }
 
   /**
-   * Forgets the last game's past as a new one begins, moves the game on by
-   * the time the frame took, lays the board out again on a new canvas or
-   * under new chrome, bakes its art again for a new square or palette, and
-   * draws the frame it stands at.
+   * Forgets the last game's past as a new one begins, takes the feel anew
+   * for a new setting of motion, moves the game on by the time the frame
+   * took, lays the board out again on a new canvas or under new chrome,
+   * bakes its art again for a new square or palette, and draws the frame it
+   * stands at.
    */
   override update(_time: number, deltaMs: number): void {
     const run = this.options.run();
@@ -147,6 +163,7 @@ export class FuzzDumpScene extends Scene {
       this.moment = null;
       this.clumpMemory = createClumpMemory();
     }
+    this.feelNow();
     this.options.tick(deltaMs, this.hear);
     if (this.moved()) {
       this.measure();
@@ -155,22 +172,36 @@ export class FuzzDumpScene extends Scene {
     if (this.atlas.bakeFor(this.options.palette(), this.artScale())) {
       this.tray.paint(this.atlas.palette);
     }
-    this.frame = this.frameNow();
+    this.frameNow();
     this.lookAtClump();
     this.draw();
   }
 
-  /** Draws the frame the board stands at. */
+  /** Draws the frame the board stands at, shaken by its shift. */
   private draw(): void {
     this.tray.draw(this.frame, this.layout);
     this.fuzzballs.draw(this.frame, this.clumpLook, this.layout.square);
+    this.shake.shake(this.frame.shift);
   }
 
-  /** Keeps the moment of a rest or a shake, and what the clump's own motions need of an event. */
+  /**
+   * Plays a rest or a shake as its moment, on the tray as it found it, and
+   * keeps what the clump's own motions need of an event.
+   */
   private readonly hear = (event: PlayEvent): void => {
-    this.moment = momentOf(event, this.layout, PINNED_FEEL) ?? this.moment;
-    rememberClump(this.clumpMemory, event, this.options.playMs(), PINNED_FEEL);
+    this.moment =
+      momentOf(event, this.layout, this.feel, this.options.shown().tray) ??
+      this.moment;
+    rememberClump(this.clumpMemory, event, this.options.playMs(), this.feel);
   };
+
+  /** Takes the view's feel anew where the player set motion otherwise. */
+  private feelNow(): void {
+    const welcomesMotion = this.options.motion();
+    if (welcomesMotion === this.welcomesMotion) return;
+    this.welcomesMotion = welcomesMotion;
+    this.feel = feelFor(PINNED_FEEL, welcomesMotion);
+  }
 
   /**
    * Works out how the clump in play is drawn by its own motions now, never
@@ -181,19 +212,50 @@ export class FuzzDumpScene extends Scene {
       this.clumpMemory,
       false,
       this.options.playMs(),
-      PINNED_FEEL,
+      this.feel,
       this.clumpLook,
     );
   }
 
-  /** Returns the frame the board stands at, from the game and the moment under way, every fuzzball at peace. */
-  private frameNow(): Frame {
-    return frameOf({
-      game: this.options.shown(),
+  /**
+   * Works out the frame the board stands at, from the game and the moment
+   * under way, every fuzzball at peace, only where the game, the layout or
+   * the moment moved since the last.
+   */
+  private frameNow(): void {
+    const game = this.options.shown();
+    const sample = this.playMoment();
+    if (
+      game === this.framedGame &&
+      this.layout === this.framedLayout &&
+      sample === this.framedSample
+    ) {
+      return;
+    }
+    this.framedGame = game;
+    this.framedLayout = this.layout;
+    this.framedSample = sample;
+    this.frame = frameOf({
+      game,
       layout: this.layout,
-      sample: sampleOfMoment(this.moment, this.options.playMs()),
+      sample,
       moods: AT_PEACE_ALL,
     });
+  }
+
+  /**
+   * Plays the moment under way on to now, and lets it go once it is over,
+   * so the board at rest is worked out no more; returns how it stands, or
+   * the board at rest.
+   */
+  private playMoment(): TimelineSample {
+    const { moment } = this;
+    if (moment === null) return AT_REST;
+    const now = this.options.playMs();
+    const sample = sampleOfMoment(moment, now);
+    if (!isOver(moment, sample, now)) return sample;
+    this.moment = null;
+    return AT_REST;
   }
 
   /** Returns the scale the board's art is drawn at: a square's side, at the canvas's pixel ratio. */
@@ -225,6 +287,20 @@ export class FuzzDumpScene extends Scene {
     this.tray.layout(this.layout);
     this.options.onLayout(this.layout.css);
   }
+}
+
+/**
+ * Returns whether a moment is over at a time of play, as it stands then:
+ * past its end, with no fuzzball it moves and no effect of it still under
+ * way, as a landing that springs back past the end is, or a game's end,
+ * which holds the pile asleep after it.
+ */
+function isOver(moment: Moment, sample: TimelineSample, now: PlayMs): boolean {
+  return (
+    now >= moment.startMs + moment.timeline.endMs &&
+    sample.tracks.size === 0 &&
+    sample.effects.length === 0
+  );
 }
 
 /** Returns what builds a Fuzz Dump scene, for the canvas to show. */

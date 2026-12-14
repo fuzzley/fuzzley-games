@@ -40,9 +40,13 @@ export function playOf(game: Game): FuzzDumpPlay {
 
 /** Plays the shell's part: a game's real play, which the scene moves on, and what the scene tells it, kept. */
 export class SceneShell implements FuzzDumpSceneOptions {
-  /** The game's play, which each tick moves on while the game is in play. */
+  /** The game's play, which each tick moves on. */
   play: FuzzDumpPlay;
-  /** Whether the game is in play, so a tick moves it on and its commands are taken: no longer once it ends, as the service has it. */
+  /**
+   * Whether the game is in play, so its commands are taken: no longer once
+   * it ends, as the service has it. Its time moves on either way, so the
+   * end's moment plays out.
+   */
   playing = true;
   /** The chrome over the canvas. */
   chrome: Insets = NO_INSETS;
@@ -84,7 +88,6 @@ export class SceneShell implements FuzzDumpSceneOptions {
 
   readonly tick = (deltaMs: number, hear: (event: PlayEvent) => void): void => {
     this.ticks.push(deltaMs);
-    if (!this.playing) return;
     this.play.advance(deltaMs, { commands: this.queued }, ({ event }) => {
       if (event.type === "over") this.playing = false;
       this.heard.push(event);
