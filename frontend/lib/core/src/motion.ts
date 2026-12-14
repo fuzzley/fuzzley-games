@@ -172,8 +172,11 @@ const BLINK_DRAWS = {
  *
  * Each stretch lasts halfway between the least and most times between
  * blinks, and its blink comes within half their difference of its start, so
- * two blinks in turn lie from that least to that most apart. A least past
- * the most blinks as the two swapped would.
+ * two blinks in turn lie from that least to that most apart. For times of 0
+ * or more, the blink of the stretch before so starts by the moment's
+ * stretch and ends no sooner than any earlier one, however long a blink
+ * lasts, and none further back need be asked. A least past the most blinks
+ * as the two swapped would.
  */
 export function isMidBlink(
   id: number,

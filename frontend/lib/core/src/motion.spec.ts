@@ -360,6 +360,23 @@ describe("isMidBlink", () => {
     expect(new Set(through)).toEqual(new Set([true]));
   });
 
+  it("keeps each blink shut for its whole time, where a blink may run on into the stretch after next", () => {
+    const long: BlinkTiming = {
+      blinkMs: 300,
+      blinkLeastMs: 0,
+      blinkMostMs: 400,
+    };
+    const starts = blinksOf(1, long, 20_000);
+
+    const through = starts.flatMap((start) =>
+      Array.from({ length: long.blinkMs }, (_, ms) =>
+        isMidBlink(1, start + ms, long),
+      ),
+    );
+
+    expect(new Set(through)).toEqual(new Set([true]));
+  });
+
   it("blinks two things at moments of their own", () => {
     expect(blinksOf(1)).not.toEqual(blinksOf(2));
   });
