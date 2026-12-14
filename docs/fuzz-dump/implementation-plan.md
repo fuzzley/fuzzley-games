@@ -585,13 +585,13 @@ until a second needs it. So:
 Five packages, side by side, on `fuzz-dump-lift`, each a piece another game
 already holds. Each package's section is in §5.1.
 
-| Package | Moves                                                                                                                                      | From                                                                                                                | Into                                                        | Adopted by                                                              |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------- |
-| LK      | The six kinds' fur, their design square, their inks by place, tufts of fluff                                                               | Fuzz Flux's `src/view/art/kinds/`, `design_square.ts`, `effects/fluff.ts`, `colors/inks.ts`                         | `@fz/phaser/fuzzball`                                       | Fuzz Flux                                                               |
-| LG      | A grid's squares: `Square`, `indexOf`, `squareOf`, `neighborsOf`, `rowsOf`, `columnsOf`, `isOnGrid` (its `isOnBoard`)                      | Fuzz Flux's `src/rules/board/cells.ts`                                                                              | `@fz/core/grid`, new                                        | Fuzz Flux                                                               |
-| LS      | The sound build's script steps: `spriteOf()`, `digestOf()`, `run()`, `SPRITE_DIGEST`; a sound's share of energy under and over a frequency | Fuzz Flux's and House of Loom's `tools/build-sounds.mjs` (the same code twice); House of Loom's band shares         | `@fz/dev/sounds`, `@fz/dev/synth`                           | Fuzz Flux, House of Loom                                                |
-| LD      | The debug menu's words for a tuned number (`tuningLines()` and its steps)                                                                  | Five games' tuning menus                                                                                            | `@fz/game-ui/debug_menu`                                    | Fuzz Flux, House of Loom, and the three others where they mean the same |
-| LM      | A blink's timing by id; a camera shaken in whole device pixels; named easings                                                              | Fuzz Flux's blinks; Fuzz Flux's `BoardShake` and `@fz/brick-wall`'s camera; Fuzz Flux's and House of Loom's easings | `@fz/core/motion`, `@fz/phaser/scene`, `@fz/core/keyframes` | Fuzz Flux, House of Loom, `@fz/brick-wall`                              |
+| Package | Moves                                                                                                                                      | From                                                                                                                | Into                                                     | Adopted by                                                   |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------ |
+| LK      | The six kinds' fur, their design square, their inks by place, tufts of fluff                                                               | Fuzz Flux's `src/view/art/kinds/`, `design_square.ts`, `effects/fluff.ts`, `colors/inks.ts`                         | `@fz/phaser/fuzzball`                                    | Fuzz Flux                                                    |
+| LG      | A grid's squares: `Square`, `indexOf`, `squareOf`, `neighborsOf`, `rowsOf`, `columnsOf`, `isOnGrid` (its `isOnBoard`)                      | Fuzz Flux's `src/rules/board/cells.ts`                                                                              | `@fz/core/grid`, new                                     | Fuzz Flux                                                    |
+| LS      | The sound build's script steps: `spriteOf()`, `digestOf()`, `run()`, `SPRITE_DIGEST`; a sound's share of energy under and over a frequency | Fuzz Flux's and House of Loom's `tools/build-sounds.mjs` (the same code twice); House of Loom's band shares         | `@fz/dev/sounds`, `@fz/dev/synth`                        | Fuzz Flux, House of Loom                                     |
+| LD      | The debug menu's words for a tuned number (`tuningLines()` and its steps)                                                                  | Five games' tuning menus                                                                                            | `@fz/core/tuning`                                        | Fuzz Flux, House of Loom and Rickashay (`roundedTo()` alone) |
+| LM      | A blink's timing by id; a camera shaken in whole device pixels; named easings                                                              | Fuzz Flux's blinks; Fuzz Flux's `BoardShake` and `@fz/brick-wall`'s camera; Fuzz Flux's and House of Loom's easings | `@fz/core/motion`, `@fz/phaser/scene`, `@fz/core/easing` | Fuzz Flux, House of Loom, `@fz/brick-wall`                   |
 
 ### 3.4 What the game writes for itself
 
@@ -916,7 +916,7 @@ commit as the piece (`.agents/skills/fuzzley-ui/references/*.md` or
 `.agents/skills/phaser-core/references/*.md`). The five run side by side; none
 waits on another.
 
-#### LK. The six kinds, into `@fz/phaser/fuzzball` (7 commits)
+#### LK. The six kinds, into `@fz/phaser/fuzzball` (4 commits)
 
 - **Builds:**
   - The six kinds' fur (Fuzz Flux's `src/view/art/kinds/*.ts` and
@@ -924,9 +924,12 @@ waits on another.
     (`src/view/art/design_square.ts`, what the kinds use of it), and their inks
     by place (`colors/inks.ts`' `KIND_INK_PLACES` and the lookup over
     `FUZZBALL_INKS`) move into `@fz/phaser/fuzzball`, which stays free of
-    Phaser, so a game's view may import it.
-  - The tufts of fluff (`src/view/art/effects/fluff.ts`' `tuftOf()` and its
-    frames) move beside them, since a fuzzball's fluff is its fur's.
+    Phaser, so a game's view may import it. The kinds take the random source and
+    the inks as arguments (`kindArts(createRandom)`,
+    `kindInks(FUZZBALL_INKS[mode])`), since the entry's fence lets it import
+    only the shapes and `@fz/style/fuzzball`.
+  - The tuft of fluff (`src/view/art/effects/fluff.ts`' `tuftOf()`) moves beside
+    them, since a fuzzball's fluff is its fur's; its frames stay Fuzz Flux's.
   - Fuzz Flux takes all of it from the library. Its kind ids and its frame names
     stay its own; where its ids differ from the library's, it maps them in its
     own view.
@@ -982,23 +985,27 @@ waits on another.
   (`sprite.wav.sha256` unchanged), their `build-sounds` specs and pinned
   measures pass unchanged.
 
-#### LD. The debug menu's words, into `@fz/game-ui/debug_menu` (5 commits)
+#### LD. The debug menu's words, into `@fz/core/tuning` (3 commits)
 
 - **Builds:** the words a debug menu shows for a tuned number (`tuningLines()`
   with its `stepOf()`, `writtenOf()` and `roundedTo()`), written near alike in
   Fuzz Flux's and House of Loom's `src/view/debug/tuning_menu.ts`, Rickashay's,
   Asteroid Breaker's `src/view/debug_tuning.ts` and Brick Fuzz Pop's
-  `src/view/debug/debug_tuning.ts`, move into `@fz/game-ui/debug_menu`. Fuzz
-  Flux and House of Loom adopt them; the menu's loader stays in each game
-  (§3.5); each of the other three adopts the words where its copy means the
-  same, and keeps its own where it doesn't, which the report lists.
-- **Owns:** `lib/game-ui/src/debug_menu/`, and each adopting game's tuning-menu
-  file.
-- **Adds to:** `.agents/skills/fuzzley-ui/references/game-ui.md`.
+  `src/view/debug/debug_tuning.ts`, move into `@fz/core/tuning`. They go there
+  rather than into `@fz/game-ui`, since every copy lives in a game's view, and
+  `phaserGameLayers()`' fence keeps `@fz/game-ui` out of a view. Fuzz Flux and
+  House of Loom adopt them; the menu's loader stays in each game (§3.5); each of
+  the other three adopts the words where its copy means the same, and keeps its
+  own where it doesn't, which the report lists: Rickashay takes only
+  `roundedTo()`, and Asteroid Breaker and Brick Fuzz Pop keep their own words,
+  since adopting them grew their main chunks.
+- **Owns:** `lib/core/src/tuning.ts` and its spec, and each adopting game's
+  tuning-menu file.
+- **Adds to:** `.agents/skills/fuzzley-ui/references/core.md`.
 - **Done when:** each adopting game's debug menu shows the same lines (its specs
   unchanged), and its main chunk is no larger, since the menu loads on demand.
 
-#### LM. Blinks, board shakes and easings (6 commits)
+#### LM. Blinks, board shakes and easings (5 commits)
 
 - **Builds:**
   - A blink's timing by id: whether a fuzzball with an id is mid-blink at a
@@ -1011,12 +1018,12 @@ waits on another.
     from Fuzz Flux's `src/scene/painters/board_shake.ts` and `@fz/brick-wall`'s
     `src/scene/camera.ts`. Both adopt.
   - The named easings Fuzz Flux's `src/view/timeline/math/easing.ts` and House
-    of Loom's `src/view/moment/easing.ts` both define, beside
-    `@fz/core/keyframes`, where the two compute the same numbers. Each keeps any
-    easing only it has.
-- **Owns:** `lib/core/src/motion.ts`, `lib/core/src/keyframes.ts` (or a new
-  `easing.ts` beside it) and their specs, `lib/phaser/src/scene/` (the shake's
-  file), and the adopting files named above.
+    of Loom's `src/view/moment/easing.ts` both define and compute alike,
+    `linear` and `out`, as `SHARED_EASE` in a new `@fz/core/easing`, beside
+    `@fz/core/keyframes`. Each keeps any easing only it has.
+- **Owns:** `lib/core/src/motion.ts`, `lib/core/src/keyframes.ts`, a new
+  `lib/core/src/easing.ts`, and their specs, `lib/phaser/src/scene/` (the
+  shake's file), and the adopting files named above.
 - **Adds to:** `lib/core/package.json`, `lib/phaser/package.json`,
   `.agents/skills/fuzzley-ui/references/core.md`,
   `.agents/skills/phaser-core/references/library.md` and `scene-lifecycle.md`.
