@@ -248,6 +248,16 @@ describe("SwipeReader", () => {
       ]);
     });
 
+    it("drops at a flick read through one sample written over, as the scene hands it", () => {
+      const sample = { ...FROM };
+      const reader = new SwipeReader(TOUCH_FEEL, () => true);
+      reader.press(sample);
+
+      Object.assign(sample, at(0, 80, 160));
+
+      expect(reader.drag(sample, SQUARE)).toEqual([{ type: "drop" }]);
+    });
+
     it("drops once, asking nothing more of the swipe", () => {
       const reader = swiping();
       reader.drag(at(0, 80, 160), SQUARE);

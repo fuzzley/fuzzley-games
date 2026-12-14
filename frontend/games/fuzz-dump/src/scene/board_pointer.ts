@@ -1,3 +1,4 @@
+import { itemAt } from "@fz/core/records";
 import { onPlayerAway, whenSceneEnds } from "@fz/phaser/scene";
 import { Input, type Scene } from "phaser";
 import type { BoardLayout } from "../view/board/layout";
@@ -49,6 +50,8 @@ class BoardPointer {
   private pressing: number | null = null;
   /** The way the press under way is read, as it took it. */
   private way: Exclude<TouchWay, "buttons"> = "swipe";
+  /** Where a pointer is, and when, written over at each event, as the readers keep none. */
+  private readonly sample = { x: 0, y: 0, atMs: 0 };
 
   /** Makes the readers by the numbers the ports hand over now. */
   constructor(private readonly ports: PointerPorts) {
@@ -139,14 +142,14 @@ class BoardPointer {
     this.taps = new ColumnTapReader(touch);
   }
 
-  /** Returns where a pointer is, in CSS pixels on the canvas, and when, as its event was stamped. */
+  /** Returns where a pointer is, in CSS pixels on the canvas, and when, as its event was stamped, written over the last event's. */
   private sampleOf(pointer: Input.Pointer): PointerSample {
+    const { sample } = this;
     const { pixelRatio } = this.ports.layout();
-    return {
-      x: pointer.x / pixelRatio,
-      y: pointer.y / pixelRatio,
-      atMs: pointer.time,
-    };
+    sample.x = pointer.x / pixelRatio;
+    sample.y = pointer.y / pixelRatio;
+    sample.atMs = pointer.time;
+    return sample;
   }
 
   /** Returns a square's side, in CSS pixels. */
@@ -157,7 +160,9 @@ class BoardPointer {
 
   /** Hands the shell each command, in turn. */
   private hand(commands: readonly BoardCommand[]): void {
-    for (const command of commands) this.ports.command(command);
+    for (let place = 0; place < commands.length; place++) {
+      this.ports.command(itemAt(commands, place));
+    }
   }
 }
 

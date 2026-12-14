@@ -16,14 +16,21 @@ export type DragWay = "across" | "down" | "up";
  * has gone by then decides, and which stays (C10).
  */
 export class Finger {
+  /** Where and when the finger was put down. */
+  readonly from: PointerSample;
   /** The way the drag goes, or null while the finger may still tap. */
   private way: DragWay | null = null;
 
-  /** Follows a finger put down at a place and a moment, by the numbers given. */
+  /**
+   * Follows a finger put down at a place and a moment, by the numbers
+   * given, keeping a copy of the sample, which may be written over.
+   */
   constructor(
-    readonly from: PointerSample,
+    from: PointerSample,
     private readonly touch: TouchFeel,
-  ) {}
+  ) {
+    this.from = { x: from.x, y: from.y, atMs: from.atMs };
+  }
 
   /**
    * Takes the finger at a moment, and returns the way the drag goes,

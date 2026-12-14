@@ -1,6 +1,8 @@
+import { itemAt } from "@fz/core/records";
 import type { Command } from "../../rules/play/commands";
 import { Finger, type PointerSample } from "./finger";
 import type { TouchFeel } from "./touch";
+import { Trail } from "./trail";
 
 /** No command. */
 const NONE: readonly Command[] = [];
@@ -10,6 +12,18 @@ const TURN: Command = { type: "turn", way: 1 };
 
 /** Lets go of the clump held going down, as a drag down ends. */
 const LET_GO_DOWN: Command = { type: "letGo", way: "down" };
+
+/** Moves the clump a column right. */
+const MOVE_RIGHT: Command = { type: "move", by: 1 };
+
+/** Moves the clump a column left. */
+const MOVE_LEFT: Command = { type: "move", by: -1 };
+
+/** The moves right a drag across asks at once, by how many, each made as first asked and kept. */
+const MOVES_RIGHT: (readonly Command[])[] = [];
+
+/** The moves left a drag across asks at once, by how many, each made as first asked and kept. */
+const MOVES_LEFT: (readonly Command[])[] = [];
 
 /**
  * Reads a finger's swipes on the board as commands (C10), from where it is
@@ -23,7 +37,8 @@ const LET_GO_DOWN: Command = { type: "letGo", way: "down" };
  * stretch decides its way, which then stays.
  *
  * Make one for each scene, hand it one finger at a time, and let go of the
- * finger as the player looks away, since its lifting may never come.
+ * finger as the player looks away, since its lifting may never come. It
+ * keeps no sample it is handed, which may be written over for the next.
  */
 export class SwipeReader {
   /** The finger down, or null between swipes. */
@@ -38,8 +53,8 @@ export class SwipeReader {
   private holdingDown = false;
   /** Whether the swipe has asked all it will, as one that pockets or drops has. */
   private done = false;
-  /** Where the finger has been over the last of a flick's time, the latest last. */
-  private trail: readonly PointerSample[] = [];
+  /** Where the finger has been over the last of a flick's time. */
+  private readonly trail: Trail;
 
   /**
    * Reads a finger by the numbers given, a flick down dropping the clump
@@ -48,7 +63,9 @@ export class SwipeReader {
   constructor(
     readonly touch: TouchFeel,
     private readonly flickDrops: () => boolean,
-  ) {}
+  ) {
+    this.trail = new Trail(touch.flickMs);
+  }
 
   /**
    * Takes a finger put down, and returns what it asks at once: nothing, but
@@ -60,7 +77,8 @@ export class SwipeReader {
     this.fromX = sample.x;
     this.lastBy = 0;
     this.furthestX = sample.x;
-    this.trail = [sample];
+    this.trail.clear();
+    this.trail.add(sample);
     return released;
   }
 
@@ -68,9 +86,7 @@ export class SwipeReader {
   drag(sample: PointerSample, squareCss: number): readonly Command[] {
     const finger = this.finger;
     if (finger === null || this.done) return NONE;
-    this.trail = [...this.trail, sample].filter(
-      (then) => sample.atMs - then.atMs <= this.touch.flickMs,
-    );
+    this.trail.add(sample);
     switch (finger.follow(sample)) {
       case null:
         return NONE;
@@ -105,7 +121,7 @@ export class SwipeReader {
     this.finger = null;
     this.holdingDown = false;
     this.done = false;
-    this.trail = [];
+    this.trail.clear();
     return released;
   }
 
@@ -136,7 +152,7 @@ export class SwipeReader {
   private moved(by: -1 | 1, count: number, x: number): readonly Command[] {
     this.lastBy = by;
     this.furthestX = x;
-    return Array.from({ length: count }, (): Command => ({ type: "move", by }));
+    return movesOf(by, count);
   }
 
   /**
@@ -161,7 +177,7 @@ export class SwipeReader {
    * while Flick to drop is on.
    */
   private flicks(sample: PointerSample, squareCss: number): boolean {
-    const then = this.trail[0] ?? sample;
+    const then = this.trail.earliest() ?? sample;
     return (
       sample.y - then.y >= this.touch.flickSquares * squareCss &&
       this.flickDrops()
@@ -174,4 +190,14 @@ export class SwipeReader {
     this.done = true;
     return [{ type: "pocket" }];
   }
+}
+
+/** Returns so many moves a column one way, a list made as first asked and kept. */
+function movesOf(by: -1 | 1, count: number): readonly Command[] {
+  const lists = by > 0 ? MOVES_RIGHT : MOVES_LEFT;
+  const move = by > 0 ? MOVE_RIGHT : MOVE_LEFT;
+  while (lists.length <= count) {
+    lists.push(Array.from({ length: lists.length }, () => move));
+  }
+  return itemAt(lists, count);
 }

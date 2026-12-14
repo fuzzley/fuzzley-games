@@ -26,7 +26,8 @@ export function columnTap(x: number, layout: BoardLayout): Command | null {
  * nothing.
  *
  * Make one for each scene, hand it one finger at a time, and let go of the
- * finger as the player looks away, since its lifting may never come.
+ * finger as the player looks away, since its lifting may never come. It
+ * keeps no sample it is handed, which may be written over for the next.
  */
 export class ColumnTapReader {
   /** The finger down, or null between taps. */

@@ -43,6 +43,15 @@ describe("Finger", () => {
       expect(finger.follow(at(0, 200))).toBe("across");
     });
 
+    it("follows from where the finger was put down, though the sample handed is written over", () => {
+      const sample = { ...FROM };
+      const finger = new Finger(sample, TOUCH_FEEL);
+
+      Object.assign(sample, at(50, 0));
+
+      expect(finger.follow(at(0, 0))).toBeNull();
+    });
+
     it("measures by the feel handed", () => {
       const finger = new Finger(FROM, { ...TOUCH_FEEL, tapTravelCss: 20 });
 
