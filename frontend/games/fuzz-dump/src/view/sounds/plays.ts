@@ -48,8 +48,10 @@ export function soundOfEvent(event: PlayEvent): SoundName | null {
       return event.nudge.x === 0 && event.nudge.y === 0 ? "turn" : "squeeze";
     case "refused":
       return "refuse";
+    // A fall the clump makes by itself plays none, so only the player's
+    // own moves down step.
     case "stepped":
-      return "step";
+      return event.byItself ? null : "step";
     case "rested":
       return event.record.dropped > 0 ? "drop" : "land";
     case "shook":

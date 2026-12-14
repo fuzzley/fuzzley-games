@@ -49,6 +49,10 @@ describe("soundOfEvent()", () => {
     ).toBeNull();
   });
 
+  it("plays nothing for a row the clump falls by itself, so only a move down steps", () => {
+    expect(soundOfEvent({ type: "stepped", byItself: true })).toBeNull();
+  });
+
   it.each<EventCase>([
     {
       what: "a move of a column",
