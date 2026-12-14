@@ -9,6 +9,7 @@ import {
 } from "@angular/core";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { KeepKeysDirective } from "@fz/phaser/canvas";
+import { SHAKE_COST } from "../../rules/game/scoring";
 import type { Command } from "../../rules/play/commands";
 import { type BoardButton, ButtonReader } from "../../view/input/buttons";
 import {
@@ -21,7 +22,7 @@ import { WaitingComponent } from "../waiting/waiting.component";
 import { SHARED_HELD_WAYS } from "./held_ways";
 
 /** A button the controls show. */
-type ControlButton = Extract<BoardButton, "pocket">;
+type ControlButton = Extract<BoardButton, "pocket" | "shake">;
 
 /** Describes Pocket as it shows: the clump in it, its name, and whether it is dim. */
 interface PocketShown {
@@ -33,10 +34,23 @@ interface PocketShown {
   readonly dimmed: boolean;
 }
 
+/** Describes Shake as it shows: its meter, its tone, its name, and whether it is dim. */
+interface ShakeShown {
+  /** How full the meter is, from 0 to 1. */
+  readonly fill: number;
+  /** The house's tone for the button: the warning's, as the meter is full, else the quiet one. */
+  readonly tone: "fz-button-warning" | "fz-button-secondary";
+  /** Its name, which says how full the meter is, or that a press shakes the pile. */
+  readonly name: string;
+  /** Whether it is dim, as it can't be used now. */
+  readonly dimmed: boolean;
+}
+
 /**
  * Shows the controls under the board, or beside it on a short screen on its
  * side (C11): Pocket, with the clump in it, dim until it can be used again;
- * and Waiting, where the bar has no room for it.
+ * Shake, with its meter of static, dim until the meter is full; and
+ * Waiting, where the bar has no room for it.
  *
  * They are buttons, for a finger, a mouse, the keyboard and a screen reader
  * alike, each doing what its key on the board does. A press with a finger or
@@ -63,7 +77,10 @@ export class ControlsComponent {
 
   /** Whether each button is dim now, as it can't be used, so a press on it does nothing. */
   private readonly dimmed = computed<Readonly<Record<ControlButton, boolean>>>(
-    () => ({ pocket: !this.game.canPocket() }),
+    () => ({
+      pocket: !this.game.canPocket(),
+      shake: !this.game.canShake(),
+    }),
   );
 
   protected readonly pocket = computed<PocketShown>(() => {
@@ -72,6 +89,17 @@ export class ControlsComponent {
       picture: shape === null ? null : (this.pictures()?.[shape] ?? null),
       name: `Pocket, ${shape === null ? "empty" : SHAPE_NAMES[shape].one}`,
       dimmed: this.dimmed().pocket,
+    };
+  });
+
+  protected readonly shake = computed<ShakeShown>(() => {
+    const { static: held, meterFull } = this.game.shown();
+    const dimmed = this.dimmed().shake;
+    return {
+      fill: held / SHAKE_COST,
+      tone: meterFull ? "fz-button-warning" : "fz-button-secondary",
+      name: dimmed ? `Shake, static ${held} of ${SHAKE_COST}` : "Shake ready",
+      dimmed,
     };
   });
 

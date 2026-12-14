@@ -13,6 +13,10 @@ $widest: 400px;
 // beside the board.
 $narrow: 240px;
 
+// Shake's meter, across and down.
+$meter-width: 48px;
+$meter-height: 10px;
+
 :host {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -28,7 +32,8 @@ app-waiting {
 }
 
 // A button of the house's, squarer, its picture or meter beside its word.
-.pocket {
+.pocket,
+.shake {
   gap: var(--fz-space-3);
   min-height: $tall;
   padding: 0 var(--fz-space-3);
@@ -57,8 +62,49 @@ img {
   height: calc(var(--down) * var(--square));
 }
 
+// Shake's meter: the static in it, `--fill` of the way across, in the
+// warning color on the raised panel, which the house's palettes hold apart,
+// the track edged in the muted ink so its end shows on the button; full,
+// the warning's own ink, edge and all, across the warning button.
+.meter {
+  overflow: hidden;
+  width: $meter-width;
+  height: $meter-height;
+  flex: none;
+  border: 1px solid var(--fz-muted);
+  border-radius: var(--fz-radius-pill);
+  background: var(--fz-panel-raised);
+
+  &::before {
+    content: "";
+    display: block;
+    width: calc(var(--fill) * 100%);
+    height: 100%;
+    background: var(--fz-warning);
+  }
+}
+
+.fz-button-warning .meter {
+  border-color: var(--fz-on-warning);
+
+  &::before {
+    background: var(--fz-on-warning);
+  }
+}
+
+// Until the meter is full only the word dims, so the meter can still be
+// read; Pocket dims whole, as the house's buttons do.
+.shake[aria-disabled="true"] {
+  opacity: 1;
+
+  .word {
+    opacity: 0.4;
+  }
+}
+
 @container controls (width < #{$narrow}) {
-  .pocket {
+  .pocket,
+  .shake {
     flex-direction: column;
     gap: var(--fz-space-1);
     padding: var(--fz-space-1);

@@ -224,6 +224,138 @@ describe("ControlsComponent's Pocket", () => {
   });
 });
 
+describe("ControlsComponent's Shake", () => {
+  /** Returns Shake, by its name, however full its meter. */
+  function shakeButton(): HTMLElement {
+    return screen.getByRole("button", { name: /^Shake/ });
+  }
+
+  it("is dim until the meter is full", async () => {
+    const { game } = await renderControls();
+
+    game.startWith({ ...IN_PLAY, static: 11 });
+    TestBed.tick();
+
+    expect(shakeButton()).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("is named for the static in the meter", async () => {
+    const { game } = await renderControls();
+
+    game.startWith({ ...IN_PLAY, static: 5 });
+    TestBed.tick();
+
+    expect(
+      screen.getByRole("button", { name: "Shake, static 5 of 12" }),
+    ).toBeInTheDocument();
+  });
+
+  it("fills its meter as far as the static goes", async () => {
+    const { game } = await renderControls();
+
+    game.startWith({ ...IN_PLAY, static: 3 });
+    TestBed.tick();
+
+    expect(shakeButton().style.getPropertyValue("--fill")).toBe("0.25");
+  });
+
+  it("says Shake ready once the meter is full, offered", async () => {
+    const { game } = await renderControls();
+
+    game.startWith({ ...IN_PLAY, static: 12, meterFull: true });
+    TestBed.tick();
+
+    expect(screen.getByRole("button", { name: "Shake ready" })).toHaveAttribute(
+      "aria-disabled",
+      "false",
+    );
+  });
+
+  it("is dim while the game isn't in play, full as the meter is", async () => {
+    const { game } = await renderControls();
+
+    game.show({ static: 12, meterFull: true });
+    TestBed.tick();
+
+    expect(shakeButton()).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("says how full the meter is, not ready, while the game isn't in play", async () => {
+    const { game } = await renderControls();
+
+    game.show({ static: 12, meterFull: true });
+    TestBed.tick();
+
+    expect(
+      screen.getByRole("button", { name: "Shake, static 12 of 12" }),
+    ).toBeInTheDocument();
+  });
+
+  it("takes the warning's tone once the meter is full", async () => {
+    const { game } = await renderControls();
+
+    game.startWith({ ...IN_PLAY, static: 12, meterFull: true });
+    TestBed.tick();
+
+    expect(shakeButton()).toHaveClass("fz-button-warning");
+  });
+
+  it("keeps the quiet tone until the meter is full", async () => {
+    const { game } = await renderControls();
+
+    game.startWith({ ...IN_PLAY, static: 11 });
+    TestBed.tick();
+
+    expect(shakeButton()).toHaveClass("fz-button-secondary");
+  });
+
+  it("shakes the pile as a finger lands on it", async () => {
+    const { game } = await renderControls();
+    game.startWith({ ...IN_PLAY, static: 12, meterFull: true });
+    TestBed.tick();
+
+    fireEvent.pointerDown(shakeButton(), { button: 0 });
+
+    expect(game.heard).toEqual([{ type: "shake" }]);
+  });
+
+  it("does nothing at a press until the meter is full", async () => {
+    const { game } = await renderControls();
+    game.startWith({ ...IN_PLAY, static: 11 });
+    TestBed.tick();
+
+    fireEvent.pointerDown(shakeButton(), { button: 0 });
+    fireEvent.click(shakeButton(), { detail: 0 });
+
+    expect(game.heard).toEqual([]);
+  });
+
+  it("shakes the pile at Enter, keeping the focus", async () => {
+    const { game } = await renderControls();
+    game.startWith({ ...IN_PLAY, static: 12, meterFull: true });
+    TestBed.tick();
+    shakeButton().focus();
+
+    await userEvent.keyboard("{Enter}");
+
+    expect({ heard: game.heard, focused: document.activeElement }).toEqual({
+      heard: [{ type: "shake" }],
+      focused: shakeButton(),
+    });
+  });
+
+  it("keeps its keys, so Space presses it rather than reaching what holds it", async () => {
+    await renderControls();
+    const heard = vi.fn();
+    document.addEventListener("keydown", heard);
+
+    fireEvent.keyDown(shakeButton(), { code: "Space" });
+    document.removeEventListener("keydown", heard);
+
+    expect(heard).not.toHaveBeenCalled();
+  });
+});
+
 describe("ControlsComponent's Waiting", () => {
   it("shows under the board on a compact screen, where the bar has no room for it", async () => {
     installFakeViewport(390, 844);

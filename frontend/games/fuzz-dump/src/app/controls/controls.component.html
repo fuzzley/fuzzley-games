@@ -25,3 +25,19 @@
   </span>
   <span class="word">Pocket</span>
 </button>
+
+@let shakeShown = shake();
+<button
+  type="button"
+  class="fz-button shake"
+  fzKeepKeys
+  [class]="shakeShown.tone"
+  [attr.aria-label]="shakeShown.name"
+  [attr.aria-disabled]="shakeShown.dimmed"
+  [style.--fill]="shakeShown.fill"
+  (pointerdown)="pressWithPointer($event, 'shake')"
+  (click)="pressFromKeys($event, 'shake')"
+>
+  <span class="meter"></span>
+  <span class="word">Shake</span>
+</button>
