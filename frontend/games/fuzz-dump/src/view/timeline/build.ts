@@ -13,12 +13,10 @@ import type { Timeline } from "./timeline";
 
 /**
  * Returns the timeline a rest's or a shake's moment plays as, placed by its
- * beats on the board as laid out, in the view's feel. The tray may be as
- * the moment found it or as it left it: it places only the fuzzballs the
- * record doesn't, which stand still.
- *
- * Stand-in (V2): a rest's landing and its waves, and a shake; the end
- * moves nothing.
+ * beats on the board as laid out, in the view's feel. The tray, as the
+ * moment found it or as it left it, places the still fuzzballs, which the
+ * record doesn't name: those a shake stands on end and the end puts to
+ * sleep.
  */
 export function timelineOf(
   record: RestRecord | ShakeRecord,
@@ -29,7 +27,7 @@ export function timelineOf(
 ): Timeline {
   const draft = new Draft(feel, layout);
   if ("waves" in record) {
-    playRest(draft, record, beats);
+    playRest(draft, record, beats, tray);
   } else {
     playShake(draft, record, beats, tray);
   }

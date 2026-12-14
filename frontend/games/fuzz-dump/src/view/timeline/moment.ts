@@ -23,8 +23,8 @@ const NO_TRAY: Tray = emptyTray();
  * other event.
  *
  * The tray, as the moment finds it or as it leaves it, holds the still
- * fuzzballs that a shake stands on end. With none, only the fuzzballs the
- * record names move.
+ * fuzzballs that a shake stands on end and the end puts to sleep. With
+ * none, only the fuzzballs the record names move.
  */
 export function momentOf(
   event: PlayEvent,

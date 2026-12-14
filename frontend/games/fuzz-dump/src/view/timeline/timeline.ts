@@ -170,8 +170,9 @@ export interface Timeline {
   readonly cues: readonly SoundCue[];
   /**
    * When the moment is over: every fuzzball it moves on its last square or
-   * gone. A track may play on past it to its `doneMs`, as a landing springs
-   * back, and an effect to its own end.
+   * gone, or at the end of a game, once the pile has nodded off and the
+   * end's tail is over. A track may play on past it to its `doneMs`, as a
+   * landing springs back, and an effect to its own end.
    */
   readonly endMs: number;
   /** The feel it was built in, which sampling reads too. */

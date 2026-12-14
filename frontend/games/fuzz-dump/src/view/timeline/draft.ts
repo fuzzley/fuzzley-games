@@ -71,6 +71,11 @@ export class Draft {
     return track;
   }
 
+  /** Returns the track of each fuzzball the moment has met so far. */
+  everyTrack(): readonly DraftTrack[] {
+    return [...this.tracks.values()];
+  }
+
   /** Returns the track of each fuzzball of a tray, begun where the tray has it unless a part began it already. */
   trackEach(tray: Tray): readonly DraftTrack[] {
     return tray.flatMap((cell, index) =>
