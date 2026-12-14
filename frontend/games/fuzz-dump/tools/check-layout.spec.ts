@@ -21,7 +21,6 @@ import { TOUCH_NAMES as SHELL_TOUCH_NAMES } from "../src/app/settings/touch_name
 import { SCREENSHOT_API } from "../src/testing/screenshot_api";
 import {
   BOARD,
-  BOARD_IN_PLAY,
   LAYOUT_SCRIPT,
   LINE,
   LINE_BOARD,
@@ -75,7 +74,7 @@ interface Laid {
   readonly line: { readonly says: string; readonly at: DOMRect } | null;
 }
 
-/** A page laid out as the check asks: a phone upright, its squares 40 CSS px inside the board and the canvas, Pocket and Shake 56 tall under the board, Waiting beside them in the bar, and no line. */
+/** A page laid out as the check asks: a phone upright, its squares 40 CSS px inside the board and the canvas, its card over the board's middle, Pocket and Shake 56 tall under the board, Waiting beside them in the bar, and no line. */
 const LAID: Laid = {
   window: [390, 844],
   shownTouch: null,
@@ -87,7 +86,7 @@ const LAID: Laid = {
   waiting: [new DOMRect(100, 790, 200, 40)],
   waitingInBar: true,
   bar: new DOMRect(0, 784, 390, 60),
-  card: null,
+  card: new DOMRect(40, 280, 310, 120),
   line: null,
 };
 
@@ -102,9 +101,9 @@ function keptOnWindow(name: string): unknown {
 }
 
 /**
- * Lays a page out in the document, in its window, and says which way to
- * play by touch, and which words for the line, the check kept, where it
- * kept any.
+ * Lays a page out in the document, in its window, the room its cards show
+ * in as large as the canvas, and says which way to play by touch, and which
+ * words for the line, the check kept, where it kept any.
  */
 function lay(laid: Laid, kept: { touch?: TouchWay; line?: string } = {}): void {
   const { x, y, width, height } = { x: 20, y: 20, width: 332, height: 644 };
@@ -119,7 +118,7 @@ function lay(laid: Laid, kept: { touch?: TouchWay; line?: string } = {}): void {
     <app-board data-board="${String(x)} ${String(y)} ${String(width)} ${String(height)}"${squares}>
       <fz-phaser-canvas><canvas></canvas></fz-phaser-canvas>
       <div class="ring">${laid.line ? `<p class="line">${laid.line.says}</p>` : ""}</div>
-      ${laid.card ? '<div class="card"></div>' : ""}
+      <div class="cards">${laid.card ? '<app-board-card><div class="card"></div></app-board-card>' : ""}</div>
     </app-board>
     <app-controls>
       ${laid.waitingInBar ? "" : waiting}
@@ -129,6 +128,7 @@ function lay(laid: Laid, kept: { touch?: TouchWay; line?: string } = {}): void {
     </app-controls>
     <fz-game-bar><header class="bar">${laid.waitingInBar ? waiting : ""}</header></fz-game-bar>`;
   measure(document.querySelector("canvas"), laid.canvas);
+  measure(document.querySelector(".cards"), laid.canvas);
   measure(document.querySelector(".pocket"), laid.pocket ?? new DOMRect());
   measure(document.querySelector(".shake"), laid.shake);
   document.querySelectorAll(".moves button").forEach((button, index) => {
@@ -257,6 +257,7 @@ describe("inspectPage()", () => {
         waitingInBar: false,
         pocket: new DOMRect(12, 287, 144, 56),
         shake: new DOMRect(164, 287, 144, 56),
+        card: new DOMRect(20, 40, 280, 100),
       },
       { touch: "buttons" },
     );
@@ -333,6 +334,55 @@ describe("inspectPage()", () => {
     expect(inspectPage(BOX)).toEqual([
       "Waiting lies neither under the board nor beside it.",
     ]);
+  });
+
+  it("finds the card missing as the game opens", () => {
+    lay({ ...LAID, card: null });
+
+    expect(inspectPage(BOX)).toEqual(["The card over the board is missing."]);
+  });
+
+  it("finds the card running out of the room around the board", () => {
+    lay({ ...LAID, card: new DOMRect(-12, 280, 300, 120) });
+
+    expect(inspectPage(BOX)).toEqual([
+      "The card runs out of the room around the board.",
+    ]);
+  });
+
+  it("finds the card out of the room around the board where the board has none", () => {
+    lay(LAID);
+    const room = document.querySelector(".cards");
+    room?.replaceWith(...room.childNodes);
+
+    expect(inspectPage(BOX)).toEqual([
+      "The card runs out of the room around the board.",
+    ]);
+  });
+
+  it("finds nothing wrong with a card wider than the board, inside the room around it", () => {
+    lay({ ...LAID, card: new DOMRect(4, 280, 382, 120) });
+
+    expect(inspectPage(BOX)).toEqual([]);
+  });
+
+  it("finds the card's middle off the board", () => {
+    lay({ ...LAID, card: new DOMRect(356, 300, 30, 40) });
+
+    expect(inspectPage(BOX)).toEqual(["The card's middle lies off the board."]);
+  });
+
+  it("finds nothing wrong with no card as the game goes on, where the check kept the line", () => {
+    lay(
+      {
+        ...LAID,
+        card: null,
+        line: { says: LINE, at: new DOMRect(110, 674, 150, 18) },
+      },
+      { line: LINE },
+    );
+
+    expect(inspectPage(BOX)).toEqual([]);
   });
 
   it("finds nothing wrong with the line the check kept, under the board and under nothing", () => {
@@ -591,14 +641,14 @@ describe("lineCheck()", () => {
     expect(said).toEqual([LINE]);
   });
 
-  it("checks the line over its board's game, kept, played by Buttons, the focus ring standing in for a card", () => {
+  it("checks the line over its board's game, kept, played by Buttons", () => {
     const { key, stored } = storedGame(SCREENSHOT_API, LINE_BOARD);
 
     expect(lineCheck(URL, SCREENSHOT_API)).toEqual({
       url: URL,
       ready: "app-board .line",
       readyTimeoutMs: 60_000,
-      board: BOARD_IN_PLAY,
+      board: BOARD,
       inspect: inspectPage,
       helpers: [leastSquare],
       before: {

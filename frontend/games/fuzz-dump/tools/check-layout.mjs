@@ -14,8 +14,11 @@
  * board, as `@fz/dev/layout` inspects one drawn with Phaser, must be drawn
  * on its canvas at the board's pixel ratio, `--across` squares by `--down`
  * with its rails and floor, in the window, where the placeholder drew it,
- * to the pixel, and inside the focus ring, its card on it. The page must
- * play by the way to play by touch the check kept. Its sky and tray
+ * to the pixel, and inside the focus ring. The card the game opens with
+ * must have its middle over the board and lie inside the room around the
+ * board that its cards show in, which a card takes, as the house's do,
+ * since the board alone is too narrow for one on a small phone. The page
+ * must play by the way to play by touch the check kept. Its sky and tray
  * (`data-squares`) must be 8 squares across and 16 down, inside the board
  * and the canvas, each square at least the floor `leastSquare()` gives the
  * window and the way to play by touch; Pocket, Shake and each touch button
@@ -73,9 +76,11 @@ export const TOUCH_WAYS = /** @type {const} */ (["swipe", "tap", "buttons"]);
 
 /**
  * The board, as `@fz/dev/layout` inspects a board drawn with Phaser: the
- * whole board, its rails and floor beside and under its squares, as many
- * squares across and down as the board writes, and the card the game shows
- * over it as it opens.
+ * whole board, its rails and floor beside and under its squares, and as
+ * many squares across and down as the board writes. That inspection holds
+ * a card to the board alone, so the focus ring, held on the board, stands
+ * in for one there, and {@link inspectPage} holds the game's cards to the
+ * room around the board, which they take.
  *
  * @type {PhaserBoard}
  */
@@ -87,16 +92,8 @@ export const BOARD = {
   down: "--down",
   placeholder: ".tray",
   ring: ".ring",
-  card: ".card",
+  card: ".ring",
 };
-
-/**
- * The board as a game goes on, which shows no card: the focus ring stands
- * in for one, held on the board as a card would be.
- *
- * @type {PhaserBoard}
- */
-export const BOARD_IN_PLAY = { ...BOARD, card: ".ring" };
 
 /**
  * Where the game keeps its settings, and the version it keeps them under:
@@ -173,12 +170,13 @@ export function leastSquare(width, height, touch) {
  * the board or the canvas, or of squares under the floor `leastSquare()`
  * gives; Pocket or Shake missing, or it or a touch button under 56 CSS px
  * tall or out of the window; Waiting shown other than once, or neither in
- * the bar nor under the board or beside it; and the line under the board,
- * where it shows, not the words the check kept for it, out of the window,
- * over the board or under anything. It runs in the page, so it uses
- * nothing from this module, and reads the rectangles with `readRect()`,
- * which is sent with it, and the floor with `leastSquare()`, sent as a
- * helper.
+ * the bar nor under the board or beside it; the card missing as the game
+ * opens, its middle off the board, or out of the room around the board;
+ * and the line under the board, where it shows, not the words the check
+ * kept for it, out of the window, over the board or under anything. It
+ * runs in the page, so it uses nothing from this module, and reads the
+ * rectangles with `readRect()`, which is sent with it, and the floor with
+ * `leastSquare()`, sent as a helper.
  *
  * @param {BoardBox} [box]
  * @returns {string[]}
@@ -337,11 +335,38 @@ export function inspectPage(box) {
     }
   }
 
+  // The card the game opens with, its middle over the board, inside the
+  // room around the board, the layer its cards show in; none, as the game
+  // goes on, where the check kept a game and words for the line.
+  /** @type {unknown} */
+  const said = Reflect.get(window, "keptLine");
+  const card = element?.querySelector("app-board-card .card");
+  if (!card) {
+    if (typeof said !== "string") {
+      problems.push("The card over the board is missing.");
+    }
+  } else {
+    const at = card.getBoundingClientRect();
+    const room = element?.querySelector(".cards")?.getBoundingClientRect();
+    if (!room || !inside(at, room)) {
+      problems.push("The card runs out of the room around the board.");
+    }
+    const middleX = at.left + at.width / 2;
+    const middleY = at.top + at.height / 2;
+    if (
+      box &&
+      (middleX < box.left ||
+        middleX > box.left + box.width ||
+        middleY < box.top ||
+        middleY > box.top + box.height)
+    ) {
+      problems.push("The card's middle lies off the board.");
+    }
+  }
+
   // The line under the board, where it shows, as the check kept it, in the
   // window, under the board, and under none of what else the page shows:
   // the controls, Waiting, the bar and a card.
-  /** @type {unknown} */
-  const said = Reflect.get(window, "keptLine");
   const line = element?.querySelector(".line");
   if (typeof said === "string" && line?.textContent.trim() !== said) {
     problems.push(
@@ -526,7 +551,7 @@ export function lineCheck(url, api) {
     url,
     ready: LINE_SHOWN,
     readyTimeoutMs: LINE_TIMEOUT_MS,
-    board: BOARD_IN_PLAY,
+    board: BOARD,
     inspect: inspectPage,
     helpers: [leastSquare],
     before,

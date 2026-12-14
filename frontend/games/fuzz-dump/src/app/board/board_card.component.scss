@@ -6,12 +6,12 @@
   display: contents;
 }
 
-// In the middle of the board, and no wider than it: the board is half as
-// wide as it is tall. `--room` and `--width` come from the board.
+// In the middle of the board, and as wide as the room around the board
+// lets it be, as the house's cards are, since a board half as wide as it is
+// tall is too narrow for a card's words on a small phone. `--room` comes
+// from the app.
 .card {
   @include board-card(var(--room));
-
-  max-width: min(320px, var(--width) - 2 * var(--fz-space-2));
 }
 
 // The buttons side by side where they fit, one over the other where not.
@@ -22,8 +22,8 @@
   gap: var(--fz-space-2);
 }
 
-// A button's words wrap, rather than run off a card as narrow as a small
-// phone's board on its side.
+// A button's words wrap, rather than run off a card as narrow as the
+// smallest phone's room.
 .card-actions .fz-button {
   max-width: 100%;
   white-space: normal;

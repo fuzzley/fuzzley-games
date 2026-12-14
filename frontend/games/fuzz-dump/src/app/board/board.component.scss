@@ -3,10 +3,10 @@
 // The board takes the room the app gives it, `--line-room` at its foot left
 // to the line under the floor, and the canvas the rest. The scene lays the
 // board out `--room` in from each edge of the canvas, which the canvas reads
-// as its insets, and the placeholder, the focus ring until the scene has
-// drawn and the game's card take the board's size, rails and floor and all,
-// from the component, `--width` by `--height`, as `layoutOf()` lays it out.
-// `--room` comes from the app.
+// as its insets, and the placeholder and the focus ring until the scene has
+// drawn take the board's size, rails and floor and all, from the component,
+// `--width` by `--height`, as `layoutOf()` lays it out. A card takes the
+// room around the board. `--room` comes from the app.
 :host {
   @include canvas-board-host;
 
