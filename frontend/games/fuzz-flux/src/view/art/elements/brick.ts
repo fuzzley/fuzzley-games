@@ -9,6 +9,7 @@
 
 import { clamp } from "@fz/core/math";
 import { itemAt } from "@fz/core/records";
+import { tuftOf } from "@fz/phaser/fuzzball";
 import {
   type ArtFrame,
   type ArtScale,
@@ -30,7 +31,6 @@ import {
 import type { BoardPalette } from "../../colors/palette";
 import type { Place } from "../../timeline/timeline";
 import { SQUARE, inPixels } from "../design_square";
-import { tuftOf } from "../effects/fluff";
 import { FRAMES } from "../frame_names";
 
 /** How tall a pile stands, its middle its square's, in the design's units. */

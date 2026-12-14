@@ -4,7 +4,7 @@
 // stands off the ring. And a tuft of the burr, which flies as the burr is
 // brushed off.
 
-import { polar } from "@fz/phaser/fuzzball";
+import { polar, tuftOf } from "@fz/phaser/fuzzball";
 import {
   type ArtFrame,
   type ArtScale,
@@ -14,7 +14,6 @@ import {
 } from "@fz/phaser/shapes";
 import type { BoardPalette } from "../../colors/palette";
 import { BODY, inPixels } from "../design_square";
-import { tuftOf } from "../effects/fluff";
 import { FRAMES } from "../frame_names";
 
 /** How large a burred fuzzball is drawn, as a share of a plain one, so its fur stands off its ring. */

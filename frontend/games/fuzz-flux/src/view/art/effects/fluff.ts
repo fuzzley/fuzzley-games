@@ -1,11 +1,12 @@
-// The kit every move's effects are drawn from, as the design's fifth rule
-// of motion has it: fluff, a tuft of each kind's fur, which a gathered
-// fuzzball leaves; a thin ring, at each rung of its ladder; a dasher's
-// streak; and a frizzball's bolt of static. And the hint's hand, which
-// shows a level's first move. The rings and the streak are white, for the
-// scene to tint in the ink an effect names.
+// The kit every move's effects are drawn from, as the design's fifth rule of
+// motion has it: fluff, `@fz/phaser/fuzzball`'s tuft in each kind's ink,
+// which a gathered fuzzball leaves; a thin ring, at each rung of its ladder;
+// a dasher's streak; and a frizzball's bolt of static. And the hint's hand,
+// which shows a level's first move. The rings and the streak are white, for
+// the scene to tint in the ink an effect names.
 
 import { createRandom } from "@fz/core/random";
+import { tuftOf } from "@fz/phaser/fuzzball";
 import {
   type ArtFrame,
   type ArtScale,
@@ -15,7 +16,6 @@ import {
   centered,
   circle,
   polygon,
-  quadraticPoints,
   ring,
   stroke,
 } from "@fz/phaser/shapes";
@@ -28,31 +28,6 @@ import { rungRadius, rungRatio } from "./ring_ladder";
 
 /** The color of the frames the scene tints. */
 const WHITE = 0xffffff;
-
-/**
- * Says how a tuft is drawn at the largest a gathered fuzzball throws one,
- * which the scene draws smaller, in the design's units: how long and how
- * wide it is, and how far above its ends its curve's control lies, as a
- * share of its length.
- */
-const TUFT = { length: 18, width: 9.5, control: 0.4 } as const;
-
-/** Returns a tuft of fur in an ink, a curved strand round at its ends, about its middle. */
-export function tuftOf(ink: number): readonly DrawCommand[] {
-  const { length, width, control } = TUFT;
-  const from = { x: -length / 2, y: 0 };
-  return stroke(
-    [
-      from,
-      ...quadraticPoints(
-        from,
-        { x: 0, y: -length * control },
-        { x: length / 2, y: 0 },
-      ),
-    ],
-    { color: ink, width },
-  );
-}
 
 /** Returns the ring at a rung of its ladder, in white, about its middle, as far across as the rung's frame draws it at a scale. */
 function ringOf(rung: RingRung, scale: ArtScale): readonly DrawCommand[] {

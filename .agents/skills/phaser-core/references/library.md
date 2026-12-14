@@ -110,7 +110,9 @@ without knowing of it, changes its line in the same change, as
   wide. `kindArts()` and `coat()`, of a `Coat`, draw from the `SeededRandom`
   a game hands in, such as `@fz/core/random`'s `createRandom()`.
   `kindInks()` gives each kind's ink, the same in every palette of a mode,
-  from the mode's `FUZZBALL_INKS`, which a game hands in.
+  from the mode's `FUZZBALL_INKS`, which a game hands in, and `tuftOf()` a
+  tuft of fluff, a curved strand of fur in any ink on the kinds' square,
+  which a gathered fuzzball throws.
 - **`bricks` draws a brick game's brick:** the slab it stands on
   (`slabCommands()`, with its `slabBody()`, `slabFace()` and `slabRadius()`,
   laid out by a `SlabShares`, whose `corner` rounds its corners and whose

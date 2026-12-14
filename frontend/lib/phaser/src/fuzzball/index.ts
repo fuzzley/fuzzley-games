@@ -36,3 +36,4 @@ export {
 } from "./kind_art";
 export { kindInks } from "./kind_inks";
 export { FUZZBALL_KINDS, type FuzzballKind, kindArts } from "./kinds";
+export { tuftOf } from "./tufts";
