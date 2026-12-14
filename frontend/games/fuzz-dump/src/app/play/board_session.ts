@@ -32,7 +32,7 @@ export function boardSession(
       game.tick(deltaMs, hear);
     },
     run: () => game.runs(),
-    shown: () => game.shown(),
+    shown: () => game.shownNow(),
     playMs: () => game.playMs(),
     palette: board.palette,
     motion: () => !settings.lessMotion(),

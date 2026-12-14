@@ -6,6 +6,7 @@ import {
   signal,
   untracked,
 } from "@angular/core";
+import { itemAt } from "@fz/core/records";
 import { type RunStage, hasEnded, isUnderWay } from "@fz/core/run";
 import { RunNumbers } from "@fz/core/run_numbers";
 import { GAME_RANDOM } from "@fz/game-ui/random";
@@ -61,6 +62,27 @@ const LOAD_QUESTION: ConfirmRequest = {
   tone: "danger",
 };
 
+/**
+ * The events that change nothing the shell shows: the clump's own motions,
+ * a move it had no room for, and the pile nearing the rim, which only the
+ * fuzzballs show.
+ */
+const SCENE_ONLY: ReadonlySet<PlayEvent["type"]> = new Set([
+  "moved",
+  "turned",
+  "refused",
+  "stepped",
+  "nearRim",
+]);
+
+/** Returns whether an event changes something the shell shows. */
+function showsInShell({ type }: PlayEvent): boolean {
+  return !SCENE_ONLY.has(type);
+}
+
+/** No sounds, which {@link GameService.takeSounds} hands back where none were asked for, rather than a new list each frame. */
+const NO_SOUNDS: readonly SoundName[] = [];
+
 /** The events that change what a saved game keeps beyond where the clump in play stands. */
 const SAVE_POINTS: ReadonlySet<PlayEvent["type"]> = new Set([
   "rested",
@@ -85,9 +107,9 @@ const SAVE_POINTS: ReadonlySet<PlayEvent["type"]> = new Set([
  * handed Relaxed as the report had it, until the setting is made to match.
  *
  * Each frame's events are read into the shell before the scene hears them:
- * the game shown anew, the line under the board, and what the announcer
- * says (C12), all the frame's events at once, since the announcer says
- * only the last of several things said together.
+ * the game as the rules show it, the line under the board, and what the
+ * announcer says (C12), all the frame's events at once, since the
+ * announcer says only the last of several things said together.
  *
  * As the game ends, its score goes into the records, unless a bug report
  * carried it. The play goes on while the pile nods off, its card opening
@@ -100,9 +122,11 @@ const SAVE_POINTS: ReadonlySet<PlayEvent["type"]> = new Set([
  * last rest carries, which the scene draws the nod off by, or the end's
  * own where a pocket ended the game.
  *
- * What the rules show changes only as the play hands on an event, so it is
- * a signal; the time of play changes every frame, so the scene reads it
- * through {@link playMs}, never a signal a template would follow.
+ * What the rules show changes only as the play hands on an event. The
+ * shell follows it as a signal, {@link shown}, which the clump's own
+ * motions leave alone; the scene reads it as it stands through
+ * {@link shownNow}, as it reads the time of play, which changes every
+ * frame, through {@link playMs}: never a signal a template would follow.
  */
 @Injectable({ providedIn: "root" })
 export class GameService extends RunLifecycle {
@@ -119,6 +143,10 @@ export class GameService extends RunLifecycle {
   private readonly count = new ResumeCount();
   /** The shell's own sounds asked for since the scene last took them, in order. */
   private readonly cued: SoundName[] = [];
+  /** The events the play handed on in the frame under way, in order: one list for every frame, emptied as each begins. */
+  private readonly frameEvents: PlayEvent[] = [];
+  /** The step each of the frame's events came at, beside it in {@link frameEvents}. */
+  private readonly frameSteps: Step[] = [];
   /** Whether the play was last handed Relaxed on, as a game begins with it off. */
   private relaxedHanded = false;
   /** When the ended game's card opens, once the pile has nodded off, or null where it isn't waiting to. */
@@ -126,9 +154,27 @@ export class GameService extends RunLifecycle {
   /** The timing of the rest the game ended on, which its nod off is drawn by, or null before one. */
   private endTiming: Timing | null = null;
 
-  private readonly shownState = signal<ShownGame>(
-    shownGame(this.play.field.game),
-  );
+  /**
+   * Takes an event the play hands on into the frame's lists, and the time
+   * the ended game's card opens, once the pile has nodded off. It is made
+   * once, rather than a function for each frame.
+   */
+  private readonly takeEvent = ({ at, event }: Readonly<LoggedEvent>): void => {
+    this.frameEvents.push(event);
+    this.frameSteps.push(at);
+    if (event.type === "rested" && event.record.over) {
+      this.endTiming = reckonedWith(event);
+    }
+    if (event.type === "over") {
+      const nodOff = nodOffMs(this.endTiming ?? reckonedWith(event));
+      this.resultAt = playMsOf(playMsAtStep(at) + nodOff);
+    }
+  };
+
+  /** The game as the rules show it, anew at every event, which the scene reads. */
+  private now: ShownGame = shownGame(this.play.field.game);
+
+  private readonly shownState = signal<ShownGame>(this.now);
   private readonly outcomeState = signal<RunStage>("ready");
   /** The number the count back into play shows, or null while it isn't counting. */
   private readonly countState = signal<number | null>(null);
@@ -138,7 +184,12 @@ export class GameService extends RunLifecycle {
   private readonly savePointsState = signal(0);
   private readonly reportedState = signal(false);
 
-  /** The game as the rules show it, as the last event left it. */
+  /**
+   * The game as the shell shows it, as the last event that changed
+   * something here, or Relaxed, left it. Where the clump in play stands
+   * lags, as a move, a turn or a fall refreshes nothing here; the scene
+   * reads {@link shownNow}.
+   */
   readonly shown = this.shownState.asReadonly();
 
   /** Where the run stands: waiting for Play, in play, paused, or over. */
@@ -248,26 +299,29 @@ export class GameService extends RunLifecycle {
       return;
     }
     if (!this.moving() && this.resultAt === null) return;
-    const frame: Pick<LoggedEvent, "event" | "at">[] = [];
+    const events = this.frameEvents;
+    events.length = 0;
+    this.frameSteps.length = 0;
     this.play.tune(this.tuning.timing());
-    this.play.advance(deltaMs, this.steer, ({ at, event }) => {
-      frame.push({ event, at });
-      if (event.type === "rested" && event.record.over) {
-        this.endTiming = reckonedWith(event);
-      }
-      if (event.type === "over") {
-        const nodOff = nodOffMs(this.endTiming ?? reckonedWith(event));
-        this.resultAt = playMsOf(playMsAtStep(at) + nodOff);
-      }
-    });
+    this.play.advance(deltaMs, this.steer, this.takeEvent);
     this.queued.length = 0;
-    if (frame.length > 0) {
-      this.readFrame(frame.map(({ event }) => event));
-      for (const { event, at } of frame) hear(event, at);
+    if (events.length > 0) {
+      this.readFrame(events);
+      for (let i = 0; i < events.length; i++) {
+        hear(itemAt(events, i), itemAt(this.frameSteps, i));
+      }
     }
     if (this.resultAt !== null && this.playMs() >= this.resultAt) {
       this.openResult();
     }
+  }
+
+  /**
+   * Returns the game as the rules show it now, anew at every event, the
+   * clump in play where it stands, for the scene to read each frame.
+   */
+  shownNow(): ShownGame {
+    return this.now;
   }
 
   /** Returns how long the game has played, which pause and the count stop. */
@@ -281,7 +335,7 @@ export class GameService extends RunLifecycle {
    * and `resume`), and `best` as a new best's card opens.
    */
   takeSounds(): readonly SoundName[] {
-    return this.cued.splice(0);
+    return this.cued.length === 0 ? NO_SOUNDS : this.cued.splice(0);
   }
 
   /**
@@ -396,12 +450,19 @@ export class GameService extends RunLifecycle {
   }
 
   /**
-   * Reads a frame's events into the shell: the game shown anew, the line
-   * under the board, what the announcer says of them together, and the
-   * game's end.
+   * Reads a frame's events into the shell: the game as the scene reads it
+   * anew, and as the shell shows it where an event, or Relaxed, changed
+   * something it shows, the line under the board, what the announcer says
+   * of them together, and the game's end.
    */
   private readFrame(events: readonly PlayEvent[]): void {
-    this.shownState.set(shownGame(this.play.field.game));
+    this.now = shownGame(this.play.field.game);
+    if (
+      events.some(showsInShell) ||
+      this.now.relaxed !== this.shownState().relaxed
+    ) {
+      this.shownState.set(this.now);
+    }
     this.lineState.set(lineAfter(this.lineState(), events));
     const said = describeEvents(events);
     if (said !== null) this.announcer.say(said);
@@ -460,7 +521,8 @@ export class GameService extends RunLifecycle {
     this.relaxedHanded = false;
     this.count.stop();
     this.countState.set(null);
-    this.shownState.set(shownGame(play.field.game));
+    this.now = shownGame(play.field.game);
+    this.shownState.set(this.now);
     this.lineState.set(null);
     this.outcomeState.set(outcome);
     this.resultAt = null;

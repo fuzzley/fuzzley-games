@@ -77,7 +77,7 @@ describe("boardSession()", () => {
 
     session.tick(16, () => undefined);
 
-    expect(session.shown()).toBe(game.shown());
+    expect(session.shown()).toBe(game.shownNow());
   });
 
   it("hands the game a key's command", () => {

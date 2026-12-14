@@ -191,7 +191,7 @@ async function setRelaxed(on: boolean): Promise<void> {
 
 /** Returns the column of the clump in play's box, as the rules show it. */
 function clumpColumn(game: GameService): number | undefined {
-  return game.shown().clump?.at.x;
+  return game.shownNow().clump?.at.x;
 }
 
 describe("GameService", () => {
@@ -281,6 +281,54 @@ describe("GameService", () => {
         outcome: "paused",
         card: { what: "paused" },
       });
+    });
+  });
+
+  describe("the game shown", () => {
+    it("shows the shell the clump where it was as it moves, and the scene where it is", () => {
+      const game = playingGame();
+      tickFor(game, FRAME_MS);
+      const column = clumpColumn(game) ?? 0;
+
+      game.command({ type: "move", by: -1 });
+      tickFor(game, FRAME_MS);
+
+      expect({
+        shell: game.shown().clump?.at.x,
+        scene: clumpColumn(game),
+      }).toEqual({ shell: column, scene: column - 1 });
+    });
+
+    it("shows the shell the shape tucked into the pocket", () => {
+      const game = playingGame();
+      tickFor(game, FRAME_MS);
+      const shape = game.shownNow().clump?.shape;
+
+      game.command({ type: "pocket" });
+      tickFor(game, FRAME_MS);
+
+      expect(game.shown().pocket).toBe(shape);
+    });
+
+    it("shows the shell the game anew as the clump comes to rest", () => {
+      const game = playingGame();
+      tickFor(game, FRAME_MS);
+
+      game.command({ type: "drop" });
+      tickFor(game, FRAME_MS);
+
+      expect(game.shown()).toBe(game.shownNow());
+    });
+
+    it("shows the shell Relaxed turned on at the next move", async () => {
+      const game = playingGame();
+      tickFor(game, FRAME_MS);
+      await setRelaxed(true);
+
+      game.command({ type: "move", by: -1 });
+      tickFor(game, FRAME_MS);
+
+      expect(game.shown().relaxed).toBe(true);
     });
   });
 
@@ -472,6 +520,16 @@ describe("GameService", () => {
       game.takeSounds();
 
       expect(game.takeSounds()).toEqual([]);
+    });
+
+    it("come as the same empty list from frame to frame where none were asked for", () => {
+      const game = playingGame();
+      game.takeSounds();
+
+      const first = game.takeSounds();
+      tickFor(game, FRAME_MS);
+
+      expect(game.takeSounds()).toBe(first);
     });
   });
 
