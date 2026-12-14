@@ -12,6 +12,7 @@ import { viewport } from "@fz/phaser/testing/pure";
 import { type Clump, TURNS, squaresOf } from "../../rules/clumps/clump";
 import { KIND_IDS, SHAPE_IDS } from "../../rules/clumps/shapes";
 import { newGame } from "../../rules/game/game";
+import { SHAKE_COST } from "../../rules/game/scoring";
 import { type ShownGame, shownGame } from "../../rules/game/shown";
 import { fits } from "../../rules/tray/landing";
 import {
@@ -172,8 +173,9 @@ function goldenStates(player: GoldenPlayer): State[] {
 
 /**
  * Returns a random state: a pile of a random height, a clump of a random
- * shape and turn where it has room, or none, the game over at times, and
- * some of the pile moving to places between squares at times.
+ * shape and turn where it has room, or none, the game over at times, the
+ * meter as full as it may be, and some of the pile moving to places
+ * between squares at times.
  */
 function randomState(seed: number): State {
   const random = createRandom(seed);
@@ -191,6 +193,7 @@ function randomState(seed: number): State {
     tray: [...tray],
     clump: randomClump(tray, random, pick),
     over: random() < 0.15,
+    static: Math.floor(random() * (SHAKE_COST + 1)),
   };
   // A moment is under way in a third of the states, moving a tenth of the pile.
   const underWay = random() < 1 / 3;

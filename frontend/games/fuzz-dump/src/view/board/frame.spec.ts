@@ -1,7 +1,10 @@
 import { indexOf } from "@fz/core/grid";
+import type { PixelRect } from "@fz/phaser/layout";
+import type { Point } from "@fz/phaser/shapes";
 import { viewport } from "@fz/phaser/testing/pure";
 import type { Clump } from "../../rules/clumps/clump";
 import { newGame } from "../../rules/game/game";
+import { SHAKE_COST } from "../../rules/game/scoring";
 import { type ShownGame, shownGame } from "../../rules/game/shown";
 import { COLUMNS } from "../../rules/tray/tray";
 import { gameOn } from "../../testing/game_on";
@@ -348,6 +351,97 @@ describe("frameOf()", () => {
       const frame = frameAtRest(shownGame(game));
 
       expect(litColumns(frame)).toEqual([]);
+    });
+  });
+});
+
+describe("frameOf(), of the rails", () => {
+  /** Returns the frame of a game with no clump in play and so much static in the meter. */
+  function withStatic(amount: number): Frame {
+    const game = gameOn(["4......."], null);
+    game.static = amount;
+    return frameAtRest(shownGame(game));
+  }
+
+  /** Returns a rail's room filled from the floor up so many device pixels high. */
+  function filledTo(rail: PixelRect, height: number): PixelRect {
+    return { ...rail, y: rail.y + rail.height - height, height };
+  }
+
+  it("fill from the floor up as far as the meter is full", () => {
+    const frame = withStatic(9);
+
+    const { left, right } = LAYOUT.rails;
+    const height = Math.round(0.75 * left.height);
+    expect({ fill: frame.railFill, static: frame.railStatic }).toEqual({
+      fill: 0.75,
+      static: {
+        left: filledTo(left, height),
+        right: filledTo(right, height),
+      },
+    });
+  });
+
+  it("stand empty, with no spark, while the meter is empty", () => {
+    const frame = withStatic(0);
+
+    const { left, right } = LAYOUT.rails;
+    expect(frame).toMatchObject({
+      railFill: 0,
+      railStatic: { left: filledTo(left, 0), right: filledTo(right, 0) },
+      railsSpark: false,
+      effects: [],
+    });
+  });
+
+  it("fill whole once the meter is full", () => {
+    const frame = withStatic(SHAKE_COST);
+
+    expect({ fill: frame.railFill, static: frame.railStatic }).toEqual({
+      fill: 1,
+      static: LAYOUT.rails,
+    });
+  });
+
+  it("spark once the meter is full, a spark over each knob, out from the tray", () => {
+    const frame = withStatic(SHAKE_COST);
+
+    const { rails, square } = LAYOUT;
+    const knob = (rail: PixelRect): Point => ({
+      x: rail.x + rail.width / 2,
+      y: rail.y,
+    });
+    expect({ spark: frame.railsSpark, effects: frame.effects }).toEqual({
+      spark: true,
+      effects: [
+        {
+          what: "spark",
+          spark: "rail",
+          at: {
+            x: knob(rails.left).x - 0.22 * square,
+            y: knob(rails.left).y - 0.2 * square,
+          },
+          alpha: 1,
+        },
+        {
+          what: "spark",
+          spark: "rail",
+          at: {
+            x: knob(rails.right).x + 0.22 * square,
+            y: knob(rails.right).y - 0.2 * square,
+          },
+          alpha: 1,
+        },
+      ],
+    });
+  });
+
+  it("don't spark a step short of full", () => {
+    const frame = withStatic(SHAKE_COST - 1);
+
+    expect({ spark: frame.railsSpark, effects: frame.effects }).toEqual({
+      spark: false,
+      effects: [],
     });
   });
 });

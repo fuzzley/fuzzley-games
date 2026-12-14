@@ -4,9 +4,11 @@ import { type Square, squareOf } from "@fz/core/grid";
 import { clamp } from "@fz/core/math";
 import type { Shift } from "@fz/core/motion";
 import { itemAt } from "@fz/core/records";
+import type { PixelRect } from "@fz/phaser/layout";
 import type { Point } from "@fz/phaser/shapes";
 import { squaresOf } from "../../rules/clumps/clump";
 import { type KindId, SHAPES } from "../../rules/clumps/shapes";
+import { SHAKE_COST } from "../../rules/game/scoring";
 import type { ShownGame } from "../../rules/game/shown";
 import { COLUMNS, ROWS } from "../../rules/tray/tray";
 import { eyesOffsetOf } from "../art/eyes";
@@ -15,13 +17,14 @@ import {
   type FrameName,
   LIFTS,
   type Lift,
+  type Spark,
   eyesFrame,
   kindFrame,
 } from "../art/frame_names";
 import { AT_PEACE, type Mood, type Moods } from "../life/moods";
 import type { TimelineSample } from "../timeline/sample";
 import type { Look } from "../timeline/timeline";
-import type { BoardLayout } from "./layout";
+import type { BoardLayout, Rails } from "./layout";
 
 /** Describes what a frame is worked out from. */
 export interface FrameInput {
@@ -70,7 +73,13 @@ export type EffectDraw =
       readonly to: Point;
       readonly alpha: number;
     }
-  | { readonly what: "spark"; readonly at: Point; readonly alpha: number }
+  | {
+      readonly what: "spark";
+      /** Which spark: the one at a bolt's head, or one over a full rail's top. */
+      readonly spark: Spark;
+      readonly at: Point;
+      readonly alpha: number;
+    }
   | {
       readonly what: "tuft";
       readonly at: Point;
@@ -93,10 +102,17 @@ export interface Frame {
   readonly lanesLit: readonly boolean[];
   /** How full the rails are, from 0 to 1, as the meter is. */
   readonly railFill: number;
-  /** Whether the rails spark, as they do once the meter is full. */
+  /**
+   * Where the static stands in each rail: the rail's room from the floor up
+   * as far as the rails are full, its round top inside it, in whole device
+   * pixels; none high while the meter is empty.
+   */
+  readonly railStatic: Rails;
+  /** Whether the rails spark, as they do once the meter is full: their knobs show full, and their sparks are among the effects. */
   readonly railsSpark: boolean;
   /** Every fuzzball to draw: those in the tray, those of the clump in play, and those a moment still moves. */
   readonly fuzzballs: readonly FuzzballDraw[];
+  /** Every effect to draw: the moment's, and the sparks over full rails. */
   readonly effects: readonly EffectDraw[];
 }
 
@@ -113,6 +129,13 @@ const DEPTHS = { resting: 0, moving: PLACES, clump: 2 * PLACES } as const;
 /** A gaze that looks nowhere, so a face's own look has the eyes. */
 const STRAIGHT_OUT: Readonly<Shift> = { x: 0, y: 0 };
 
+/**
+ * Where each spark over a full rail stands from the middle of the knob on
+ * its top, in squares, out from the tray and up, as the design draws them
+ * standing still.
+ */
+const RAIL_SPARK = { out: 0.22, up: 0.2 } as const;
+
 /** Returns the id a fuzzball of the clump in play is drawn under, by its place among its shape's cells, from 0. */
 export function clumpFuzzballId(place: number): number {
   return -1 - place;
@@ -120,24 +143,51 @@ export function clumpFuzzballId(place: number): number {
 
 /**
  * Returns the frame the scene draws: the board shaken as the moment has
- * it, the lanes under the clump in play lit, and every fuzzball of the
- * tray and of the clump in play.
+ * it, the lanes under the clump in play lit, the rails as full as the
+ * meter and sparking once it is full, and every fuzzball of the tray and
+ * of the clump in play.
  *
- * Stand-in (V1): the rails empty, and no effect. A fuzzball a moment
- * moves out of the tray isn't drawn till its track carries its kind (V2).
+ * Stand-in (V1): no effect of a moment. A fuzzball a moment moves out of
+ * the tray isn't drawn till its track carries its kind (V2).
  */
 export function frameOf({ game, layout, sample, moods }: FrameInput): Frame {
+  const railFill = clamp(game.static / SHAKE_COST, 0, 1);
+  const { rails } = layout;
   return {
     shift: sample.shake,
     lanesLit: lanesLitOf(game, sample),
-    railFill: 0,
-    railsSpark: false,
+    railFill,
+    railStatic: {
+      left: staticIn(rails.left, railFill),
+      right: staticIn(rails.right, railFill),
+    },
+    railsSpark: game.meterFull,
     fuzzballs: [
       ...trayFuzzballs(game, layout, sample, moods),
       ...clumpFuzzballs(game, layout, moods),
     ],
-    effects: [],
+    effects: game.meterFull ? railSparks(layout) : [],
   };
+}
+
+/** Returns the part of a rail's room its static fills, from the floor up, at a share of the rail's height, in whole device pixels. */
+function staticIn(rail: PixelRect, fill: number): PixelRect {
+  const height = Math.round(rail.height * fill);
+  return { ...rail, y: rail.y + rail.height - height, height };
+}
+
+/** Returns the sparks over the rails' tops, one over each knob, out from the tray. */
+function railSparks({ rails, square }: BoardLayout): readonly EffectDraw[] {
+  const over = (rail: PixelRect, out: -1 | 1): EffectDraw => ({
+    what: "spark",
+    spark: "rail",
+    at: {
+      x: rail.x + rail.width / 2 + out * RAIL_SPARK.out * square,
+      y: rail.y - RAIL_SPARK.up * square,
+    },
+    alpha: 1,
+  });
+  return [over(rails.left, -1), over(rails.right, 1)];
 }
 
 /**
