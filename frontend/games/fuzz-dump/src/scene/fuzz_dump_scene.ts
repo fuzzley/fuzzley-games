@@ -35,6 +35,7 @@ import { LAYERS, type Layer } from "./layers";
 import { FuzzballsPainter } from "./painters/fuzzballs_painter";
 import { StaticPainter } from "./painters/static_painter";
 import { TrayPainter } from "./painters/tray_painter";
+import { TuftPainter } from "./painters/tuft_painter";
 
 /** The fuzzballs' moods while none has one of its own, so each is at peace. */
 const AT_PEACE_ALL: Moods = new Map();
@@ -75,7 +76,8 @@ export interface FuzzDumpSceneOptions {
  * the clump in play moved by its own motions, its art baked for the
  * board's square in the shell's palette.
  *
- * Stand-in (S1): it draws the tray, the fuzzballs and static, none of the other effects.
+ * Stand-in (S1): it draws the tray, the fuzzballs, the tufts and static,
+ * but neither a score line nor a chain's mark.
  */
 export class FuzzDumpScene extends Scene {
   /** The key the scene is registered under, which no other shares. */
@@ -85,6 +87,8 @@ export class FuzzDumpScene extends Scene {
   tray!: TrayPainter;
   /** Draws every fuzzball. */
   fuzzballs!: FuzzballsPainter;
+  /** Draws the tufts of fluff the fuzzballs throw. */
+  tufts!: TuftPainter;
   /** Draws static: each bolt along a row as it clears, and the sparks at their heads and over full rails. */
   staticPainter!: StaticPainter;
   /** Where the board lies on the canvas, as last laid out. */
@@ -141,6 +145,7 @@ export class FuzzDumpScene extends Scene {
     const layers = this.layers();
     this.tray = new TrayPainter(this, layers.tray);
     this.fuzzballs = new FuzzballsPainter(this, layers.fuzzballs);
+    this.tufts = new TuftPainter(this, layers.fluff);
     this.staticPainter = new StaticPainter(
       this,
       layers.static,
@@ -190,6 +195,7 @@ export class FuzzDumpScene extends Scene {
   private draw(): void {
     this.tray.draw(this.frame, this.layout);
     this.fuzzballs.draw(this.frame, this.clumpLook, this.layout.square);
+    this.tufts.draw(this.frame.effects);
     this.staticPainter.draw(this.frame.effects);
     this.shake.shake(this.frame.shift);
   }
