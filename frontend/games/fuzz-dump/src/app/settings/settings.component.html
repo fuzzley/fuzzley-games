@@ -6,16 +6,68 @@
         #sound
         id="sound"
         type="checkbox"
+        aria-describedby="sound-desc"
         [checked]="settings().sound"
         (change)="setSound(sound.checked)"
       />
       <label for="sound">Play sounds</label>
+      <p class="setting-desc" id="sound-desc">
+        Turns all sound on or off. Same as the Sound button.
+      </p>
     </div>
   </div>
+
+  <fz-less-motion-setting [on]="lessMotion()" (changed)="setLessMotion($event)">
+    The board stays still, and the fuzzballs don't bob or spin. If your device
+    is set to reduce motion, this starts on.
+  </fz-less-motion-setting>
 
   <div class="setting">
     <span class="setting-label" aria-hidden="true">Theme</span>
     <fz-theme-picker />
+  </div>
+
+  <div class="setting">
+    <span class="setting-label" aria-hidden="true">Speed</span>
+    <div class="setting-check">
+      <input
+        #relaxed
+        id="relaxed"
+        type="checkbox"
+        aria-describedby="relaxed-desc"
+        [checked]="settings().relaxed"
+        (change)="setRelaxed(relaxed)"
+      />
+      <label for="relaxed">Relaxed</label>
+      <p class="setting-desc" id="relaxed-desc">
+        Clumps never fall on their own. Your score counts toward your relaxed
+        best.
+      </p>
+    </div>
+  </div>
+
+  <div class="setting">
+    <span class="setting-label" id="touch-label">Touch</span>
+    <fz-choice-list
+      labelledBy="touch-label"
+      [options]="touchWays"
+      [value]="settings().touch"
+      (choose)="chooseTouch($event)"
+    />
+    <div class="setting-check flick">
+      <input
+        #flick
+        id="flick-to-drop"
+        type="checkbox"
+        aria-describedby="flick-to-drop-desc"
+        [checked]="settings().flickToDrop"
+        (change)="setFlickToDrop(flick.checked)"
+      />
+      <label for="flick-to-drop">Flick to drop</label>
+      <p class="setting-desc" id="flick-to-drop-desc">
+        Works only with Swipe. Turn it off if you drop clumps by accident.
+      </p>
+    </div>
   </div>
 
   <!-- Only in a development build, and on the site at ?debug. -->
