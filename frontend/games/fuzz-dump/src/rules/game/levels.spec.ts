@@ -1,3 +1,4 @@
+import { PINNED_TIMING } from "../timing";
 import { fallMsAt, levelFor, levelUp } from "./levels";
 import { newGame } from "./game";
 
@@ -29,6 +30,12 @@ describe("fallMsAt()", () => {
       expect(fallMsAt(level)).toBe(ms);
     },
   );
+
+  it("falls a row by the table of a timing handed in, as at its last level past it", () => {
+    const timing = { ...PINNED_TIMING, fallMsByLevel: [700, 300, 100] };
+
+    expect([fallMsAt(2, timing), fallMsAt(9, timing)]).toEqual([300, 100]);
+  });
 });
 
 describe("levelUp()", () => {

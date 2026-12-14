@@ -7,7 +7,7 @@
 
 import { itemAt } from "@fz/core/records";
 import type { RestRecord, ShakeRecord } from "../game/records";
-import { PINNED_TIMING } from "../timing";
+import { PINNED_TIMING, type Timing } from "../timing";
 import { COLUMNS, type Fall, ROWS, SKY_ROWS } from "../tray/tray";
 
 /** Describes when one fall of a wave starts and lands. */
@@ -49,65 +49,77 @@ export interface Beats {
   readonly readyAfterMs: number;
 }
 
-/** Returns the beats of a clump's rest or a shake, each number they read in `PINNED_TIMING`. */
-export function beatsOf(record: RestRecord | ShakeRecord): Beats {
-  return "waves" in record ? restBeats(record) : shakeBeats(record);
+/** Returns the beats of a clump's rest or a shake, each number they read in a timing, the pinned one unless given. */
+export function beatsOf(
+  record: RestRecord | ShakeRecord,
+  timing: Timing = PINNED_TIMING,
+): Beats {
+  return "waves" in record
+    ? restBeats(record, timing)
+    : shakeBeats(record, timing);
 }
 
 /**
- * Returns how long the end of a game takes: the pile nods off from where
- * the clumps come in out to the tray's far corner, and the end goes on a
- * while after, in whole steps.
+ * Returns how long the end of a game takes, by a timing, the pinned one
+ * unless given: the pile nods off from where the clumps come in out to the
+ * tray's far corner, and the end goes on a while after, in whole steps.
  *
  * The corner, half the tray's width across and its 14 rows down, lies
  * past every fuzzball's middle, so the sketch bounds the nod off by it.
  */
-export function nodOffMs(): number {
-  const { nodOffSquareMs, nodOffTailMs } = PINNED_TIMING;
+export function nodOffMs(timing: Timing = PINNED_TIMING): number {
+  const { nodOffSquareMs, nodOffTailMs } = timing;
   const across = COLUMNS / 2;
   const down = ROWS - SKY_ROWS;
   const toCorner = Math.sqrt(across * across + down * down);
   return Math.ceil(toCorner * nodOffSquareMs) + nodOffTailMs;
 }
 
-/** Returns how long a group takes to fall so many rows, or a tumbling fuzzball once it lets go. */
-export function groupFallMsOf(rows: number): number {
-  return itemAt(PINNED_TIMING.groupFallMsByRows, rows - 1);
+/** Returns how long a group takes to fall so many rows, or a tumbling fuzzball once it lets go, by a timing, the pinned one unless given. */
+export function groupFallMsOf(
+  rows: number,
+  timing: Timing = PINNED_TIMING,
+): number {
+  return itemAt(timing.groupFallMsByRows, rows - 1);
 }
 
 /** Returns a rest's beats: its chain's waves, one after another. */
-function restBeats({ waves }: RestRecord): Beats {
-  const { firstWaveAfterMs, betweenWavesMs } = PINNED_TIMING;
+function restBeats({ waves }: RestRecord, timing: Timing): Beats {
+  const { firstWaveAfterMs, betweenWavesMs } = timing;
   const beats: WaveBeats[] = [];
   let at = waves.length > 0 ? firstWaveAfterMs : 0;
   for (const { falls } of waves) {
-    const wave = waveBeats(falls, at);
+    const wave = waveBeats(falls, at, timing);
     beats.push(wave);
     at = wave.landMs + betweenWavesMs;
   }
-  return { tumble: null, waves: beats, readyAfterMs: readyAfter(at) };
+  return { tumble: null, waves: beats, readyAfterMs: readyAfter(at, timing) };
 }
 
 /** Returns a shake's beats: the rattle, the tumble, and the rows that fill as one wave. */
-function shakeBeats({ falls, rows, settle }: ShakeRecord): Beats {
-  const { rattleMs, letGoWithinMs, afterTumbleMs, betweenWavesMs } =
-    PINNED_TIMING;
+function shakeBeats(
+  { falls, rows, settle }: ShakeRecord,
+  timing: Timing,
+): Beats {
+  const { rattleMs, letGoWithinMs, afterTumbleMs, betweenWavesMs } = timing;
   const tumble = {
     letGoMs: rattleMs,
     landMs: Math.max(
       rattleMs,
-      ...falls.map(({ by }) => rattleMs + letGoWithinMs + groupFallMsOf(by)),
+      ...falls.map(
+        ({ by }) => rattleMs + letGoWithinMs + groupFallMsOf(by, timing),
+      ),
     ),
   };
   const at = tumble.landMs + afterTumbleMs;
   if (rows.length === 0) {
-    return { tumble, waves: [], readyAfterMs: readyAfter(at) };
+    return { tumble, waves: [], readyAfterMs: readyAfter(at, timing) };
   }
-  const wave = waveBeats(settle, at);
+  const wave = waveBeats(settle, at, timing);
   return {
     tumble,
     waves: [wave],
-    readyAfterMs: readyAfter(wave.landMs + betweenWavesMs),
+    readyAfterMs: readyAfter(wave.landMs + betweenWavesMs, timing),
   };
 }
 
@@ -116,8 +128,12 @@ function shakeBeats({ falls, rows, settle }: ShakeRecord): Beats {
  * square at a time, each fuzzball frizzes and hops off, and what it cut
  * loose falls, a fuzzball that falls again waiting until it has landed.
  */
-function waveBeats(falls: readonly Fall[], startMs: number): WaveBeats {
-  const { sparkSquareMs, frizzHoldMs, hopMs, beforeFallMs } = PINNED_TIMING;
+function waveBeats(
+  falls: readonly Fall[],
+  startMs: number,
+  timing: Timing,
+): WaveBeats {
+  const { sparkSquareMs, frizzHoldMs, hopMs, beforeFallMs } = timing;
   const fallMs =
     startMs + COLUMNS * sparkSquareMs + frizzHoldMs + hopMs + beforeFallMs;
   const landedAt = new Map<number, number>();
@@ -126,7 +142,7 @@ function waveBeats(falls: readonly Fall[], startMs: number): WaveBeats {
       fallMs,
       ...cells.map(({ cell }) => landedAt.get(cell.id) ?? fallMs),
     );
-    const landMs = fromMs + groupFallMsOf(by);
+    const landMs = fromMs + groupFallMsOf(by, timing);
     for (const { cell } of cells) {
       landedAt.set(cell.id, landMs);
     }
@@ -142,6 +158,6 @@ function waveBeats(falls: readonly Fall[], startMs: number): WaveBeats {
 }
 
 /** Returns when the next clump may come down, once a moment that ends at a time is over. */
-function readyAfter(endMs: number): number {
-  return endMs + PINNED_TIMING.entryMs;
+function readyAfter(endMs: number, { entryMs }: Timing): number {
+  return endMs + entryMs;
 }

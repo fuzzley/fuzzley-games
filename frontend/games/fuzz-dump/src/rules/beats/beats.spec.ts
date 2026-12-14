@@ -2,8 +2,27 @@ import { SCENES, gameOfScene } from "../../testing/scenes";
 import type { RestRecord, ShakeRecord, Wave } from "../game/records";
 import { drop } from "../game/rest";
 import { shake } from "../game/shake";
+import { PINNED_TIMING, type Timing } from "../timing";
 import type { Fall } from "../tray/tray";
 import { beatsOf, groupFallMsOf, nodOffMs } from "./beats";
+
+/** A timing whose every beat is far from the pinned one's, so one read from the pinned timing in its place shows. */
+const TUNED: Timing = {
+  ...PINNED_TIMING,
+  firstWaveAfterMs: 500,
+  sparkSquareMs: 100,
+  frizzHoldMs: 300,
+  hopMs: 700,
+  beforeFallMs: 11,
+  groupFallMsByRows: [1000, 2000, 3000, 4000],
+  betweenWavesMs: 900,
+  entryMs: 7,
+  rattleMs: 2000,
+  letGoWithinMs: 3000,
+  afterTumbleMs: 13,
+  nodOffSquareMs: 10,
+  nodOffTailMs: 3,
+};
 
 /** Returns a fall of fuzzballs, by their ids, so many rows. */
 function fallOf(ids: readonly number[], by: number): Fall {
@@ -172,12 +191,56 @@ describe("beatsOf()", () => {
       },
     ]);
   });
+
+  it("reckons each beat of a rest's wave by a timing handed in", () => {
+    const beats = beatsOf(restOf([waveOf([fallOf([1, 2], 1)])]), TUNED);
+
+    // 8 squares of static at 100 ms, the 300 ms frizz, the 700 ms hop and
+    // 11 ms more; a fall of 1,000 ms; then 900 ms and 7 ms of entry.
+    expect(beats).toEqual({
+      tumble: null,
+      waves: [
+        {
+          startMs: 500,
+          clearMs: 800,
+          fallMs: 2311,
+          falls: [{ fromMs: 2311, landMs: 3311 }],
+          landMs: 3311,
+        },
+      ],
+      readyAfterMs: 4218,
+    });
+  });
+
+  it("reckons a shake's tumble, and the wave of the rows it fills, by a timing handed in", () => {
+    const beats = beatsOf(shakeOf([fallOf([1], 2)], [14, 15]), TUNED);
+
+    // The tumble lands at 2,000 + 3,000 + 2,000, and its wave starts 13 ms after.
+    expect(beats).toEqual({
+      tumble: { letGoMs: 2000, landMs: 7000 },
+      waves: [
+        {
+          startMs: 7013,
+          clearMs: 7313,
+          fallMs: 8824,
+          falls: [],
+          landMs: 8824,
+        },
+      ],
+      readyAfterMs: 9731,
+    });
+  });
 });
 
 describe("nodOffMs()", () => {
   it("lets the pile nod off out to the tray's far corner, 45 ms a square, and 500 ms more", () => {
     // The corner is 4 across and 14 down from where clumps come in: 14.56 squares.
     expect(nodOffMs()).toBe(1156);
+  });
+
+  it("lets it nod off by a timing handed in", () => {
+    // 14.56 squares at 10 ms, rounded up, and 3 ms more.
+    expect(nodOffMs(TUNED)).toBe(149);
   });
 });
 
@@ -188,5 +251,9 @@ describe("groupFallMsOf()", () => {
     [15, 436],
   ])("lets a group fall %i rows in %i ms", (rows, ms) => {
     expect(groupFallMsOf(rows)).toBe(ms);
+  });
+
+  it("lets a group fall by the table of a timing handed in", () => {
+    expect(groupFallMsOf(3, TUNED)).toBe(3000);
   });
 });
