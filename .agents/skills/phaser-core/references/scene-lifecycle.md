@@ -115,5 +115,14 @@ scene without shutting it down first, so the end is whichever comes first.
   says the canvas has a new size or pixel ratio. The chrome, and anything
   else it lays out by, are the scene's to compare. `pixelRatioOf()` is the
   ratio Phaser maps the pointer by.
+- **A shake moves the camera by whole device pixels,** so what it shows
+  stays sharp. `CameraShake`, made over a camera and the part a shake moves
+  (a `CameraPart`: `CAMERA_SCROLL`, so what it shows shakes inside its
+  viewport, or `CAMERA_VIEWPORT`, which shakes on the canvas with all it
+  shows), puts that part a shift (`@fz/core/motion`'s `Shift`, in device
+  pixels) against it from where it rests at each `shake(shift)`, and writes
+  the camera only where the whole pixels moved. The part rests where it
+  stands as the shake is made, until `rest()` puts it elsewhere; whatever
+  else moves the part calls `rest()` again.
 - **`strokeShareArc(graphics, x, y, radius, share)` strokes a share of a
   circle,** clockwise from its top: a ring that empties or fills.

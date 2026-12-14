@@ -1,3 +1,9 @@
+export {
+  CAMERA_SCROLL,
+  CAMERA_VIEWPORT,
+  type CameraPart,
+  CameraShake,
+} from "./camera_shake";
 export { type KeyListener, onKeyDown, onKeyUp } from "./keys";
 export { uniqueSceneKey } from "./scene_key";
 export {

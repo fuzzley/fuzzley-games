@@ -1,27 +1,28 @@
+import type { Shift } from "@fz/core/motion";
+import { CAMERA_SCROLL, CameraShake } from "@fz/phaser/scene";
 import type { Cameras } from "phaser";
 import type { PaintContext, Painter } from "./painter";
 
 /**
- * Shakes the board as the play's timeline has it at the frame's moment,
- * by moving the camera, so all it draws shakes whole together, by whole
- * device pixels, so the board stays sharp, and the one place the camera's
- * scroll is written.
+ * Shakes the board as the play's timeline has it at the frame's moment, by
+ * scrolling the camera against it, so all it draws shakes whole together,
+ * by whole device pixels, so the board stays sharp, and the one place the
+ * camera's scroll is written.
  */
 export class BoardShake implements Painter {
-  /** How far the camera is scrolled across, in device pixels. */
-  private x = 0;
-  /** How far the camera is scrolled down, in device pixels. */
-  private y = 0;
+  /** The camera's scroll, shaken. */
+  private readonly scroll: CameraShake;
+  /** How far the board is shaken at the frame's moment, in device pixels, written each frame. */
+  private readonly shift: Shift = { x: 0, y: 0 };
 
-  constructor(private readonly camera: Cameras.Scene2D.Camera) {}
+  constructor(camera: Cameras.Scene2D.Camera) {
+    this.scroll = new CameraShake(camera, CAMERA_SCROLL);
+  }
 
-  /** Moves the camera as far as the board is shaken at the frame's moment, where that moved. */
+  /** Scrolls the camera as far as the board is shaken at the frame's moment, where that moved it. */
   draw({ frame, pixelRatio }: Readonly<PaintContext>): void {
-    const x = -Math.round(frame.board.shake.x * pixelRatio);
-    const y = -Math.round(frame.board.shake.y * pixelRatio);
-    if (x === this.x && y === this.y) return;
-    this.x = x;
-    this.y = y;
-    this.camera.setScroll(x, y);
+    this.shift.x = frame.board.shake.x * pixelRatio;
+    this.shift.y = frame.board.shake.y * pixelRatio;
+    this.scroll.shake(this.shift);
   }
 }
