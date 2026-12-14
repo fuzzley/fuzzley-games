@@ -13,7 +13,6 @@ const GAME = join(import.meta.dirname, "..", "..");
 
 /** Each stand-in left, as the package that replaces it and its file, a line for each. */
 const STAND_INS_LEFT: readonly string[] = [
-  "R1 src/rules/beats/beats.ts",
   "R2 src/rules/play/field.ts",
   "V1 src/view/board/frame.ts",
   "V1 src/view/board/layout.ts",
