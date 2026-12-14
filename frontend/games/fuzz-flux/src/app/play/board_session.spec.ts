@@ -1,5 +1,5 @@
+import { type Square, squareOf } from "@fz/core/grid";
 import { itemAt } from "@fz/core/records";
-import { type Square, squareOf } from "../../rules/board/cells";
 import { ELEMENT_RULES, WIND_RULE } from "../../rules/elements/element_rules";
 import { encore } from "../../rules/move/encore";
 import { carefulMove } from "../../rules/move/hint";

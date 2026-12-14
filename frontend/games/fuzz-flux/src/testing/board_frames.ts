@@ -2,7 +2,7 @@
 // scene's own clock, each taking what the shell hands the board and handing
 // the shell the clock, as the scene does, with nothing drawn.
 
-import type { Square } from "../rules/board/cells";
+import type { Square } from "@fz/core/grid";
 import { type BoardPlay, PlayClock } from "../scene/play_clock";
 import type { BoardCommand } from "../view/input/commands";
 import type { Ring } from "../view/input/keys";

@@ -2,9 +2,9 @@
 // in the levels' legend, with what a fuzzball wears beyond its kind and the
 // dust each drawn beside it, as a level draws its dust.
 
+import { indexOf, squareOf } from "@fz/core/grid";
 import { isKeyOf, keysOf, recordOf } from "@fz/core/records";
 import type { Board, Game, TurningWind } from "../rules/board/board";
-import { indexOf, squareOf } from "../rules/board/cells";
 import { LEGEND, type Placed } from "../rules/board/legend";
 import { layOut } from "../rules/board/picture";
 import type { ElementGoalId, Goal } from "../rules/catalog/goals";

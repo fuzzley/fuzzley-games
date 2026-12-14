@@ -6,8 +6,8 @@
 // blinks.
 
 import type { Wind } from "../../../../rules/board/board";
+import { squareOf } from "@fz/core/grid";
 import { itemAt } from "@fz/core/records";
-import { squareOf } from "../../../../rules/board/cells";
 import type { Piece } from "../../../../rules/catalog/pieces";
 import type { Fall } from "../../../../rules/move/record";
 import { fallingIn } from "../../board/board_after";

@@ -5,9 +5,9 @@
 // Less motion keeps where the player asks for it, holds what the move
 // plays to the design's limits, and hands back the timeline.
 
+import { squareOf } from "@fz/core/grid";
 import { byStart } from "@fz/core/keyframes";
 import type { FuzzballFace } from "@fz/style/fuzzball";
-import { squareOf } from "../../rules/board/cells";
 import type { Piece } from "../../rules/catalog/pieces";
 import { onRung } from "../effects/ladder";
 import type { GoalShown, GridShown } from "../run_state";

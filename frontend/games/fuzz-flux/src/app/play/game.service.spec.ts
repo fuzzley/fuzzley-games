@@ -1,11 +1,11 @@
 import { TestBed } from "@angular/core/testing";
+import { type Square, squareOf } from "@fz/core/grid";
 import { isRecord } from "@fz/core/json";
 import { itemAt } from "@fz/core/records";
 import { installFakeViewport } from "@fz/game-ui/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { type ConfirmRequest, ConfirmService } from "@fz/ui/confirm";
 import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
-import { type Square, squareOf } from "../../rules/board/cells";
 import { onScreen } from "../../rules/board/orientation";
 import { ELEMENT_RULES, WIND_RULE } from "../../rules/elements/element_rules";
 import type { LevelEntry } from "../../rules/levels/levels";

@@ -2,7 +2,7 @@
 // strikes it, with its sound: the square puffs as it shows what is left,
 // and the dust's goal counts the layer.
 
-import { squareOf } from "../../../../rules/board/cells";
+import { squareOf } from "@fz/core/grid";
 import type { HitOf } from "../../phases/hits";
 import { type Part, cue } from "../../part";
 import type { WavePlay } from "../../phases/wave_play";

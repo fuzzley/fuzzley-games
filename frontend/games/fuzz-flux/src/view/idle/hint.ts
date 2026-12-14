@@ -6,7 +6,7 @@
 // what falls in; on a level that teaches something, it is the level's own
 // first move, shown by the hand too, as soon as the level's board rests.
 
-import { indexOf, type Square } from "../../rules/board/cells";
+import { indexOf, type Square } from "@fz/core/grid";
 import type { Hint } from "../../rules/levels/level";
 import type { GridShown } from "../run_state";
 import { Draft } from "../timeline/draft";

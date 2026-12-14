@@ -1,4 +1,5 @@
 import { TestBed } from "@angular/core/testing";
+import { squareOf } from "@fz/core/grid";
 import { DEBUG_MENU, DebugTuningComponent } from "@fz/game-ui/debug_menu";
 import { ConfirmService } from "@fz/ui/confirm";
 import {
@@ -9,7 +10,6 @@ import {
 } from "@fz/ui/testing";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
-import { squareOf } from "../../rules/board/cells";
 import { BoardFrames } from "../../testing/board_frames";
 import { BLUE_LINE, SEEDED_LEVELS } from "../../testing/small_levels";
 import { testProviders } from "../../testing/test_providers";

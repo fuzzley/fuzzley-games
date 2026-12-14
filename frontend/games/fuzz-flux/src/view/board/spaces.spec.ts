@@ -1,5 +1,5 @@
+import { type Square, squareOf } from "@fz/core/grid";
 import type { Point } from "@fz/phaser/shapes";
-import { type Square, squareOf } from "../../rules/board/cells";
 import type { BoardMetrics } from "./metrics";
 import {
   type BoardShape,

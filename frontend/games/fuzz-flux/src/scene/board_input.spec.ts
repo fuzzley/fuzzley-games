@@ -1,5 +1,5 @@
+import type { Square } from "@fz/core/grid";
 import { Core } from "phaser";
-import type { Square } from "../rules/board/cells";
 import { A, B, BOARD_FIXTURE, B_MATES, SPECIAL } from "../testing/input_board";
 import {
   type Board,

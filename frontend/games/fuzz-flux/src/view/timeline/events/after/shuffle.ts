@@ -2,7 +2,7 @@
 // its sound: each plain fuzzball shrinks, slides to its new square and
 // springs back to its size.
 
-import { squareOf } from "../../../../rules/board/cells";
+import { squareOf } from "@fz/core/grid";
 import type { Shuffle } from "../../../../rules/move/record";
 import type { GridShown } from "../../../run_state";
 import type { FeelTuning } from "../../config/feel";

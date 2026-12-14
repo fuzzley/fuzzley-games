@@ -6,7 +6,7 @@
 // the board shakes. Its tufts are of the kind it took, where the sketch's
 // are white, since no tuft is.
 
-import { squareOf } from "../../../../rules/board/cells";
+import { squareOf } from "@fz/core/grid";
 import type { Piece } from "../../../../rules/catalog/pieces";
 import {
   type BlastId,

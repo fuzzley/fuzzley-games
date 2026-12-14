@@ -9,7 +9,7 @@
 // dropping three quarters of every fluff; the hop across stays, as it is a
 // move of the game.
 
-import { squareOf } from "../../../../rules/board/cells";
+import { squareOf } from "@fz/core/grid";
 import type { BurrSpread } from "../../../../rules/move/record";
 import { FRAMES } from "../../../art/frame_names";
 import type { AfterPlay } from "../../phases/after_waves";

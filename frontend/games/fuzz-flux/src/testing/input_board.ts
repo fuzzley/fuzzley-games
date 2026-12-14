@@ -6,7 +6,7 @@
 //   D # E F      # a brick, which can't be swapped
 //   S G H I      S a special
 
-import type { Square } from "../rules/board/cells";
+import type { Square } from "@fz/core/grid";
 import { type BoardShape, sameSquare } from "../view/board/spaces";
 import type { GameInPlay } from "../view/input/picking";
 import type { MoveFixture } from "./fixtures/move_fixtures/shared";

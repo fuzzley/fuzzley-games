@@ -2,7 +2,7 @@
 // its line, one each way, as it stretches along the line, narrows and is
 // gone, and the board shakes.
 
-import { squareOf } from "../../../../rules/board/cells";
+import { squareOf } from "@fz/core/grid";
 import type { Blast } from "../../../../rules/move/record";
 import { blastShakePx } from "../../../effects/shakes";
 import { RAISED } from "../../board/looks";

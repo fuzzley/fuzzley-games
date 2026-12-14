@@ -3,7 +3,7 @@
 // board, a white one and then one of static, to a crackle and a boom, and
 // it shakes its hardest.
 
-import { squareOf } from "../../../../rules/board/cells";
+import { squareOf } from "@fz/core/grid";
 import type { Blast } from "../../../../rules/move/record";
 import { blastShakePx } from "../../../effects/shakes";
 import { type Part, cue, spawns } from "../../part";

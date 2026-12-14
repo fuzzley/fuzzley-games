@@ -1,6 +1,7 @@
 import type { Provider } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
+import { squareOf } from "@fz/core/grid";
 import { BugReportService } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
 import { HELP_FAILED_WORDS } from "@fz/game-ui/help_dialog";
@@ -35,7 +36,6 @@ import {
 } from "@fz/ui/testing";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
-import { squareOf } from "../rules/board/cells";
 import { BoardFrames } from "../testing/board_frames";
 import { BLUE_LINE, SMALL_LEVELS } from "../testing/small_levels";
 import { testProviders } from "../testing/test_providers";

@@ -16,11 +16,11 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { indexOf, type Square, squareOf } from "@fz/core/grid";
 import { isRecord } from "@fz/core/json";
 import { hashOf } from "@fz/core/random";
 import { itemAt } from "@fz/core/records";
 import type { Board, Game, QuarterTurns } from "../rules/board/board";
-import { indexOf, type Square, squareOf } from "../rules/board/cells";
 import type { DustLayers } from "../rules/catalog/elements";
 import type { Piece } from "../rules/catalog/pieces";
 import type { Hit, MoveRecord, Wave } from "../rules/move/record";

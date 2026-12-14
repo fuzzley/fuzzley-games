@@ -8,8 +8,8 @@
 // cushion fades where it lies, the pile takes its new shape with no duck
 // and no spring, and the last cushion bursts with no swell.
 
+import { squareOf } from "@fz/core/grid";
 import { hashShareOf } from "@fz/core/random";
-import { squareOf } from "../../../../rules/board/cells";
 import type { BrickLayers } from "../../../../rules/catalog/elements";
 import {
   LAST_BUTTON,

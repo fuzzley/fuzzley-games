@@ -4,8 +4,8 @@
 // key is read by its place on the keyboard, but H, read by the letter it
 // types, as the layout labels it.
 
+import { type Square, squareOf } from "@fz/core/grid";
 import { type ShortcutModifiers, isShortcut } from "@fz/core/keys";
-import { type Square, squareOf } from "../../rules/board/cells";
 import {
   type BoardShape,
   type Way,

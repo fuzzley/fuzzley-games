@@ -1,9 +1,9 @@
 import { TestBed } from "@angular/core/testing";
+import { squareOf } from "@fz/core/grid";
 import { ConfirmService } from "@fz/ui/confirm";
 import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
-import { squareOf } from "../../rules/board/cells";
 import { BoardFrames } from "../../testing/board_frames";
 import { BLUE_LINE, SMALL_LEVELS } from "../../testing/small_levels";
 import { GameService } from "../play/game.service";

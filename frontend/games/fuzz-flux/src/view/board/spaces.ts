@@ -4,9 +4,9 @@
 // a point on the canvas, where a square lies there, and where a rect on
 // the canvas lies on the board.
 
+import { type Square, indexOf } from "@fz/core/grid";
 import type { CssRect } from "@fz/phaser/layout";
 import type { Point } from "@fz/phaser/shapes";
-import { type Square, indexOf } from "../../rules/board/cells";
 import type { BoardMetrics } from "./metrics";
 
 /**

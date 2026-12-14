@@ -4,7 +4,7 @@
 // and the puff together. A white ring spreads, the board shakes, and the
 // pair is gone at once.
 
-import { squareOf } from "../../../../rules/board/cells";
+import { squareOf } from "@fz/core/grid";
 import type { Blast } from "../../../../rules/move/record";
 import { blastShakePx } from "../../../effects/shakes";
 import { type Part, cue, spawns } from "../../part";

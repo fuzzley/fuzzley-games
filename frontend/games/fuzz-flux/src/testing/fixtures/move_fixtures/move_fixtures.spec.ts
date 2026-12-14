@@ -1,5 +1,5 @@
+import { squareOf } from "@fz/core/grid";
 import { type Board, OUTCOMES } from "../../../rules/board/board";
-import { squareOf } from "../../../rules/board/cells";
 import { MADE_IDS } from "../../../rules/catalog/specials";
 import type { Hit, MoveRecord, Wave } from "../../../rules/move/record";
 import { gameFrom } from "../../board_picture";

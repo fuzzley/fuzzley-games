@@ -2,7 +2,7 @@
 // hinting, current timeline play, hand, shell cues, owed gust, and scene
 // clock) and drives per-frame beat updates and board commands.
 
-import { type Square, indexOf, squareOf } from "../../rules/board/cells";
+import { type Square, indexOf, squareOf } from "@fz/core/grid";
 import { fromScreen } from "../../rules/board/orientation";
 import type { Hint } from "../../rules/levels/level";
 import type { Gust, MoveRecord } from "../../rules/move/record";

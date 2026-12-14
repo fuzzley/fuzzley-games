@@ -1,4 +1,4 @@
-import type { Square } from "../../rules/board/cells";
+import type { Square } from "@fz/core/grid";
 import {
   A,
   B,

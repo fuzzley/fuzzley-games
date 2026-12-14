@@ -4,7 +4,7 @@
 // Two wisps swapped together send three; a wisp with a dasher or a puffer
 // carries it to where it goes off.
 
-import { squareOf } from "../../../../rules/board/cells";
+import { squareOf } from "@fz/core/grid";
 import type { Piece } from "../../../../rules/catalog/pieces";
 import type { Blast } from "../../../../rules/move/record";
 import { curveKeys } from "../../math/curve";

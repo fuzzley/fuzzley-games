@@ -8,10 +8,10 @@
 // setting out from a place and at a moment drawn by `hashShareOf()`, so
 // they play alike every time; `sweep.ts` says when.
 
+import { indexOf, isOnGrid } from "@fz/core/grid";
 import { hashShareOf } from "@fz/core/random";
 import { itemAt } from "@fz/core/records";
 import { WINDS, type Wind } from "../../../../rules/board/board";
-import { indexOf, isOnBoard } from "../../../../rules/board/cells";
 import type { Gust } from "../../../../rules/move/record";
 import type { GridShown } from "../../../run_state";
 import type { AfterPlay } from "../../phases/after_waves";
@@ -126,7 +126,7 @@ function isAgainstFloor(at: Place, blows: Wind, grid: GridShown): boolean {
   const way = WAYS[blows];
   const beyond = { x: at.x + way.x, y: at.y + way.y };
   return (
-    !isOnBoard(beyond, grid) ||
+    !isOnGrid(beyond, grid) ||
     grid.squares[indexOf(beyond, grid.width)] === null
   );
 }

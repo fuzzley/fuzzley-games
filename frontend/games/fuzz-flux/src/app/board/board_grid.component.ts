@@ -8,7 +8,7 @@ import {
   untracked,
   viewChildren,
 } from "@angular/core";
-import { type Square, indexOf, squareOf } from "../../rules/board/cells";
+import { type Square, indexOf, squareOf } from "@fz/core/grid";
 import { describeSquare } from "../../rules/run/describe";
 import type { GridShown } from "../../view/run_state";
 import { GameService } from "../play/game.service";

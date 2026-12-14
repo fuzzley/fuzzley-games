@@ -3,7 +3,7 @@
 // refused swap's shaken heads and every fall: neither is among what the
 // design's Less motion takes away.
 
-import { squareOf } from "../../../../rules/board/cells";
+import { squareOf } from "@fz/core/grid";
 import type { Hit } from "../../../../rules/move/record";
 import type { HitOf } from "../../phases/hits";
 import { RAISED } from "../../board/looks";

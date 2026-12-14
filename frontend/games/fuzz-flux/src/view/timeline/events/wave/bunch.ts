@@ -7,7 +7,7 @@
 // the special or staying to become it, by each element's event in the
 // list, as a cage or a burr.
 
-import { squareOf } from "../../../../rules/board/cells";
+import { squareOf } from "@fz/core/grid";
 import type { KindId } from "../../../../rules/catalog/kinds";
 import type { Bunch, Hit } from "../../../../rules/move/record";
 import type { FeelTuning } from "../../config/feel";

@@ -1,10 +1,10 @@
 import { TestBed } from "@angular/core/testing";
+import { squareOf } from "@fz/core/grid";
 import { itemAt } from "@fz/core/records";
 import { BUG_REPORT_SOURCE } from "@fz/game-ui/bug_report";
 import { installFakeViewport } from "@fz/game-ui/testing";
 import { ConfirmService } from "@fz/ui/confirm";
 import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
-import { squareOf } from "../../rules/board/cells";
 import { reportedGameOf } from "../../rules/run/reported_game";
 import { levelDealt, movePlayed } from "../../rules/run/saved_game";
 import { BoardFrames } from "../../testing/board_frames";

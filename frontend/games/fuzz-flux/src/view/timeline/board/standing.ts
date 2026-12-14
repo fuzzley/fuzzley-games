@@ -1,7 +1,7 @@
 // A piece where it stands on the board as the screen shows it, as an event
 // finds the pieces it moves.
 
-import { squareOf } from "../../../rules/board/cells";
+import { squareOf } from "@fz/core/grid";
 import type { Piece } from "../../../rules/catalog/pieces";
 import type { GridShown } from "../../run_state";
 import type { Place } from "../timeline";

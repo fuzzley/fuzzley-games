@@ -1,7 +1,7 @@
 import { TestBed } from "@angular/core/testing";
+import { squareOf } from "@fz/core/grid";
 import { itemAt } from "@fz/core/records";
 import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
-import { squareOf } from "../../rules/board/cells";
 import { ELEMENT_RULES, WIND_RULE } from "../../rules/elements/element_rules";
 import {
   type LevelInPlay,

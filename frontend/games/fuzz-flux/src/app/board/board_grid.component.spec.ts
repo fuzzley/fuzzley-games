@@ -1,8 +1,8 @@
 import { TestBed } from "@angular/core/testing";
+import { squareOf } from "@fz/core/grid";
 import { levelsOf } from "@fz/core/levels";
 import { itemAt } from "@fz/core/records";
 import { render, screen, within } from "@testing-library/angular";
-import { squareOf } from "../../rules/board/cells";
 import { levelSetOf } from "../../rules/levels/level";
 import type { LevelEntry } from "../../rules/levels/levels";
 import { BoardFrames } from "../../testing/board_frames";

@@ -1,8 +1,8 @@
 import { Injectable, computed, inject, signal } from "@angular/core";
+import { type Square, squareOf } from "@fz/core/grid";
 import { levelAt } from "@fz/core/levels";
 import { itemAt } from "@fz/core/records";
 import { RunLifecycle } from "@fz/game-ui/run_lifecycle";
-import { type Square, squareOf } from "../../rules/board/cells";
 import type { Hint, Level } from "../../rules/levels/level";
 import type { LevelEntry } from "../../rules/levels/levels";
 import { encore } from "../../rules/move/encore";

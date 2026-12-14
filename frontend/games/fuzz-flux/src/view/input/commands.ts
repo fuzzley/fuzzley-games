@@ -2,7 +2,7 @@
 // make of each press and the scene and the shell play, each square in the
 // screen's frame.
 
-import type { Square } from "../../rules/board/cells";
+import type { Square } from "@fz/core/grid";
 
 /** Describes a move the player makes, which the shell plays: a swap, or a special set off where it stands. */
 export type MoveCommand =

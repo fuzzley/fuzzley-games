@@ -3,7 +3,7 @@
 // kept while a move plays, each turned into the commands the scene and the
 // shell play.
 
-import type { Square } from "../../rules/board/cells";
+import type { Square } from "@fz/core/grid";
 import {
   type BoardShape,
   type Way,
