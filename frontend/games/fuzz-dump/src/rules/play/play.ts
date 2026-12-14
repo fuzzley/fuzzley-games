@@ -1,5 +1,6 @@
 import { FieldPlay, type PlayFrame } from "@fz/core/field_play";
 import { newGame } from "../game/game";
+import { PINNED_TIMING, type Timing } from "../timing";
 import { cameIn } from "./arrival";
 import type { LoggedEvent } from "./events";
 import { FIELD_RULES, type Field, type FieldSteer, createField } from "./field";
@@ -20,13 +21,27 @@ export class FuzzDumpPlay extends FieldPlay<
   PlayFrame
 > {
   constructor(field: Field) {
-    super(field, FIELD_RULES, createPlayClock(), { alpha: 0 });
+    super(field, FIELD_RULES, createPlayClock(field.timing), { alpha: 0 });
+  }
+
+  /**
+   * Has the game play by a timing from its next step, as the debug menu
+   * tunes one, but for the most steps a frame, which the play keeps as it
+   * began. A rest or a shake under way keeps the beats it was reckoned by,
+   * and a fall, a settle or a held key's wait counts on toward the timing's
+   * number.
+   */
+  tune(timing: Timing): void {
+    this.field.timing = timing;
   }
 }
 
-/** Returns the play of a new game from a seed, its first clump coming in as it begins. */
-export function startPlay(seed: number): FuzzDumpPlay {
-  const field = createField(newGame(seed));
+/** Returns the play of a new game from a seed, played by a timing, the pinned one unless given, its first clump coming in as it begins. */
+export function startPlay(
+  seed: number,
+  timing: Timing = PINNED_TIMING,
+): FuzzDumpPlay {
+  const field = createField(newGame(seed), timing);
   cameIn(field, false);
   return new FuzzDumpPlay(field);
 }

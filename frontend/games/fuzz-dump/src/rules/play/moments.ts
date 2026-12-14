@@ -144,8 +144,9 @@ function keep(field: Field, what: KeptCommand): void {
   }
 }
 
-/** Keeps the pile busy from the field's step until a record's beats ready the next clump, and returns that step. */
+/** Keeps the pile busy from the field's step until a record's beats, by the field's timing, ready the next clump, and returns that step. */
 function keepBusy(field: Field, record: RestRecord | ShakeRecord): Step {
-  field.busyUntil = stepOf(field.now + beatsOf(record).readyAfterMs);
+  const { readyAfterMs } = beatsOf(record, field.timing);
+  field.busyUntil = stepOf(field.now + readyAfterMs);
   return field.busyUntil;
 }

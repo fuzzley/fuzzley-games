@@ -1,9 +1,19 @@
-import { at, replay, stepsOf } from "../../testing/replay";
+import { gameOn } from "../../testing/game_on";
+import {
+  type ReplayEvent,
+  type TimedCommand,
+  at,
+  replay,
+  stepsOf,
+} from "../../testing/replay";
+import type { Clump } from "../clumps/clump";
+import { entryOf } from "../game/arrival";
 import { newGame } from "../game/game";
+import { PINNED_TIMING, type Timing } from "../timing";
 import type { Command } from "./commands";
 import type { LoggedEvent, PlayEvent } from "./events";
-import type { FieldSteer } from "./field";
-import { startPlay } from "./play";
+import { type FieldSteer, createField } from "./field";
+import { FuzzDumpPlay, startPlay } from "./play";
 import { stepOf } from "./steps";
 
 /** A frame's steering that asks nothing. */
@@ -136,4 +146,150 @@ describe("a game played on", () => {
       });
     },
   );
+});
+
+describe("a game played by a timing", () => {
+  /** A tee as it comes in, in columns 4 to 6 of the sky. */
+  const TEE = entryOf("tee");
+
+  /** A tee in columns 6 to 8 of the sky, with 5 columns of room to its left. */
+  const AT_RIGHT: Clump = { shape: "tee", turn: 0, at: { x: 5, y: 0 } };
+
+  /** A tee lying on the floor in columns 3 to 5. */
+  const ON_FLOOR: Clump = { shape: "tee", turn: 0, at: { x: 2, y: 14 } };
+
+  /** Returns a play of a game on an empty tray, with a clump in play, by a timing. */
+  function playOf(clump: Clump, timing: Timing = PINNED_TIMING): FuzzDumpPlay {
+    return new FuzzDumpPlay(createField(gameOn([], clump), timing));
+  }
+
+  /**
+   * Plays a play on a step at a time until it reaches a step, handing it
+   * each command at the step given for it, and returns what it heard.
+   */
+  function playUntil(
+    play: FuzzDumpPlay,
+    until: number,
+    commands: readonly TimedCommand[] = [],
+  ): ReplayEvent[] {
+    const { heard, hear } = hearer();
+    while (play.field.now < until) {
+      const { now } = play.field;
+      const handed = commands
+        .filter(({ at: step }) => step === now)
+        .map(({ command }) => command);
+      play.advance(1, { commands: handed }, hear);
+    }
+    return heard;
+  }
+
+  /** Returns the steps the clump fell a row at, by itself or moved down, as a play heard them. */
+  function fallsOf(
+    events: readonly ReplayEvent[],
+    byItself: boolean,
+  ): readonly number[] {
+    return events
+      .filter(
+        ({ event }) =>
+          event.type === "stepped" && (event.byItself === true) === byItself,
+      )
+      .map(({ at: step }) => step);
+  }
+
+  /** Returns each rest a play heard, as its step and the step the pile is busy until. */
+  function restsOf(
+    events: readonly ReplayEvent[],
+  ): readonly (readonly [number, number])[] {
+    return events.flatMap(({ event }) =>
+      event.type === "rested" ? [[event.at, event.busyUntil] as const] : [],
+    );
+  }
+
+  it("lets the clump fall by the fall table of the timing the game starts with", () => {
+    const play = startPlay(1, { ...PINNED_TIMING, fallMsByLevel: [300] });
+
+    const heard = playUntil(play, 1000);
+
+    expect(fallsOf(heard, true)).toEqual([300, 600, 900]);
+  });
+
+  it("lets the clump fall by a timing handed to the play from its next step", () => {
+    const play = startPlay(1);
+    const before = playUntil(play, 200);
+
+    play.tune({ ...PINNED_TIMING, fallMsByLevel: [50] });
+    const after = playUntil(play, 400);
+
+    expect(fallsOf([...before, ...after], true)).toEqual([201, 251, 301, 351]);
+  });
+
+  it("repeats a held Left by a timing handed to the play from its next step", () => {
+    const play = playOf(AT_RIGHT);
+    const before = playUntil(play, 100, [at(0, { type: "hold", way: "left" })]);
+
+    play.tune({ ...PINNED_TIMING, keyDelayMs: 120, keyRepeatMs: 10 });
+    const after = playUntil(play, 200);
+
+    expect(stepsOf([...before, ...after], "moved")).toEqual([
+      0, 120, 130, 140, 150,
+    ]);
+  });
+
+  it("keeps the pile busy by a timing handed to the play from its next rest", () => {
+    const play = playOf(TEE);
+    const before = playUntil(play, 100, [at(0, { type: "drop" })]);
+
+    play.tune({ ...PINNED_TIMING, entryMs: 400 });
+    const after = playUntil(play, 101, [at(100, { type: "drop" })]);
+
+    expect(restsOf([...before, ...after])).toEqual([
+      [0, 90],
+      [100, 500],
+    ]);
+  });
+
+  it("plays out a rest under way by the beats it was reckoned by, whatever timing comes", () => {
+    const play = playOf(TEE);
+    playUntil(play, 50, [at(0, { type: "drop" })]);
+
+    play.tune({ ...PINNED_TIMING, entryMs: 400 });
+    playUntil(play, 51);
+
+    expect(play.field.busyUntil).toBe(90);
+  });
+
+  it("brings a clump on the pile to rest by the timing's settle", () => {
+    const play = playOf(ON_FLOOR, { ...PINNED_TIMING, settleMs: 150 });
+
+    const heard = playUntil(play, 200);
+
+    expect(stepsOf(heard, "rested")).toEqual([150]);
+  });
+
+  it("starts a settle again only as often as the timing lets it", () => {
+    const play = playOf(ON_FLOOR, { ...PINNED_TIMING, settleRestarts: 1 });
+
+    const heard = playUntil(play, 800, [
+      at(100, { type: "move", by: -1 }),
+      at(200, { type: "move", by: 1 }),
+    ]);
+
+    expect(stepsOf(heard, "rested")).toEqual([600]);
+  });
+
+  it("moves the clump down by the timing's soft row while Move down is held", () => {
+    const play = playOf(TEE, { ...PINNED_TIMING, softRowMs: 10 });
+
+    const heard = playUntil(play, 35, [at(0, { type: "hold", way: "down" })]);
+
+    expect(fallsOf(heard, false)).toEqual([0, 10, 20, 30]);
+  });
+
+  it("takes at most the steps a frame of the timing the game starts with", () => {
+    const play = startPlay(1, { ...PINNED_TIMING, maxStepsPerFrame: 10 });
+
+    play.advance(100, NO_COMMANDS, () => undefined);
+
+    expect(play.field.now).toBe(10);
+  });
 });

@@ -3,7 +3,6 @@
 
 import { fallMsAt } from "../game/levels";
 import { fall } from "../game/moves";
-import { PINNED_TIMING } from "../timing";
 import type { Field } from "./field";
 import { comeToRest } from "./moments";
 import { isOnPile } from "./settle";
@@ -11,14 +10,15 @@ import { isOnPile } from "./settle";
 /**
  * Plays a step of the clump's fall, by the level's time or every
  * `softRowMs` while Move down is held, or of its settle where it lies on
- * the pile, bringing it to rest once it has lain there `settleMs`.
+ * the pile, bringing it to rest once it has lain there `settleMs`, each as
+ * the field's timing has it.
  *
  * Its wait to fall counts only while it has room to fall, and its settle
  * only while it has none. While Relaxed is on, neither counts, but for a
  * held Move down's (C4).
  */
 export function gravity(field: Field): void {
-  const { game } = field;
+  const { game, timing } = field;
   if (game.clump === null) {
     return;
   }
@@ -27,7 +27,7 @@ export function gravity(field: Field): void {
       return;
     }
     field.settleFor += 1;
-    if (field.settleFor >= PINNED_TIMING.settleMs) {
+    if (field.settleFor >= timing.settleMs) {
       comeToRest(field, false);
     }
     return;
@@ -37,7 +37,9 @@ export function gravity(field: Field): void {
     return;
   }
   field.fallFor += 1;
-  const every = field.heldDown ? PINNED_TIMING.softRowMs : fallMsAt(game.level);
+  const every = field.heldDown
+    ? timing.softRowMs
+    : fallMsAt(game.level, timing);
   if (field.fallFor < every) {
     return;
   }

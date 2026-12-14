@@ -1,5 +1,5 @@
-import { createStepper } from "@fz/core/clock";
-import { PINNED_TIMING } from "../timing";
+import { type Clock, createClock } from "@fz/core/clock";
+import type { Timing } from "../timing";
 
 declare const STEP: unique symbol;
 
@@ -16,8 +16,7 @@ export function stepOf(steps: number): Step {
   return steps as Step;
 }
 
-/** The rules' steps, 1 ms long, at most `PINNED_TIMING.maxStepsPerFrame` a frame. */
-const PLAY_STEPS = createStepper(1, PINNED_TIMING.maxStepsPerFrame);
-
-/** Returns a clock of the rules' steps, with no time under way. */
-export const createPlayClock = PLAY_STEPS.createClock;
+/** Returns a clock of the rules' steps, 1 ms long, at most a timing's `maxStepsPerFrame` a frame, with no time under way. */
+export function createPlayClock({ maxStepsPerFrame }: Timing): Clock {
+  return createClock(1, maxStepsPerFrame);
+}

@@ -1,5 +1,6 @@
 import type { FieldRules } from "@fz/core/field_play";
 import type { Game } from "../game/game";
+import { PINNED_TIMING, type Timing } from "../timing";
 import { isNearRim } from "../tray/pile";
 import type { Command, KeptCommand } from "./commands";
 import { PlayEventLog } from "./events";
@@ -12,6 +13,8 @@ import { takeCommand } from "./taking";
 /** Describes the field the clock moves on a step at a time: the game, the time, and what each step did. */
 export interface Field {
   readonly game: Game;
+  /** The numbers the clock plays by, which each step reads as it begins, so one handed in between frames counts from the next step: all but the most steps a frame, which the play's clock takes as it begins. */
+  timing: Timing;
   /** The steps played since the game began. */
   now: Step;
   /**
@@ -50,13 +53,15 @@ export interface FieldSteer {
 }
 
 /**
- * Returns the field of a game as it begins or is taken up: at its first
- * step, the pile at rest, nothing held or kept, no timer under way,
- * Relaxed off, and no event yet, not even for a pile already near the rim.
+ * Returns the field of a game as it begins or is taken up, played by a
+ * timing, the pinned one unless given: at its first step, the pile at rest,
+ * nothing held or kept, no timer under way, Relaxed off, and no event yet,
+ * not even for a pile already near the rim.
  */
-export function createField(game: Game): Field {
+export function createField(game: Game, timing: Timing = PINNED_TIMING): Field {
   return {
     game,
+    timing,
     now: stepOf(0),
     busyUntil: stepOf(0),
     events: new PlayEventLog(),

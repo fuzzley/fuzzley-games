@@ -1,7 +1,6 @@
 // The keys the player holds: Left or Right, which move the clump on while
 // held, as play.mjs's keys() counts them, and Move down.
 
-import { PINNED_TIMING } from "../timing";
 import type { HeldWay } from "./commands";
 import { moveDown, slide } from "./control";
 import type { Field } from "./field";
@@ -43,7 +42,7 @@ export function letGo(field: Field, way: HeldWay): void {
 /**
  * Counts a step toward a held Left or Right's next move, and moves the
  * clump where it is due: `keyDelayMs` after the hold began, then every
- * `keyRepeatMs`.
+ * `keyRepeatMs`, as the field's timing has them.
  */
 export function repeatHeld(field: Field): void {
   const by = field.heldSideways;
@@ -51,7 +50,7 @@ export function repeatHeld(field: Field): void {
     return;
   }
   field.heldFor += 1;
-  const { keyDelayMs, keyRepeatMs } = PINNED_TIMING;
+  const { keyDelayMs, keyRepeatMs } = field.timing;
   const past = field.heldFor - keyDelayMs;
   if (past >= 0 && past % keyRepeatMs === 0) {
     slide(field, by);
