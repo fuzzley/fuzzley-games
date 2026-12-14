@@ -1,5 +1,5 @@
 import { viewport } from "@fz/phaser/testing/pure";
-import { COLUMNS, ROWS } from "../../rules/board";
+import { COLUMNS, ROWS } from "../../rules/tray/tray";
 import { boardMetrics } from "./board_metrics";
 
 describe("boardMetrics", () => {

@@ -1,5 +1,5 @@
 import { type CellFit, type Viewport, fitCells } from "@fz/phaser/layout";
-import { COLUMNS, ROWS } from "../../rules/board";
+import { COLUMNS, ROWS } from "../../rules/tray/tray";
 
 /** How thick the wall around the board is, in CSS pixels. */
 export const WALL_CSS_PX = 2;

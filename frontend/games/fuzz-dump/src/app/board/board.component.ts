@@ -16,7 +16,7 @@ import {
 } from "@fz/phaser/canvas";
 import { type CssRect, cssRectStyle, rectAttribute } from "@fz/phaser/layout";
 import { ThemeService } from "@fz/ui/theme";
-import { COLUMNS, ROWS } from "../../rules/board";
+import { COLUMNS, ROWS } from "../../rules/tray/tray";
 import type { FuzzDumpSceneOptions } from "../../scene/fuzz_dump_scene";
 import { boardPalette } from "./board_palette";
 

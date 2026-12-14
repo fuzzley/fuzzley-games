@@ -6,7 +6,7 @@ import {
   PHASER_CANVAS_READY,
   PHASER_CHECKED_AT,
 } from "@fz/dev/layout";
-import { COLUMNS, ROWS } from "../src/rules/board";
+import { COLUMNS, ROWS } from "../src/rules/tray/tray";
 import {
   BOARD,
   LAYOUT_SCRIPT,
