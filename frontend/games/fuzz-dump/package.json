@@ -11,6 +11,7 @@
     "build:sounds": "node tools/build-sounds.mjs",
     "preview": "vite preview",
     "check:layout": "node tools/check-layout.mjs",
+    "capture:screenshots": "node tools/capture-screenshots.mjs",
     "check:words": "node tools/check-words.mjs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage --project dom --project pure \"$@\" && vitest run --project sim --passWithNoTests \"$@\"",
