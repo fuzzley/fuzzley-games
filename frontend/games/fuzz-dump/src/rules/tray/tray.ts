@@ -58,6 +58,17 @@ export function cellAt(tray: Tray, square: Square): Cell | null {
 }
 
 /**
+ * Returns the fuzzball in a column and row of the tray, or null for none,
+ * as `cellAt()` does but with no square to make, for what reads the tray at
+ * every step.
+ *
+ * @throws {RangeError} for a place past the tray's end.
+ */
+export function cellOn(tray: Tray, x: number, y: number): Cell | null {
+  return itemAt(tray, y * COLUMNS + x);
+}
+
+/**
  * Puts a fuzzball, or none, on a square of a tray the rules change in
  * place.
  *

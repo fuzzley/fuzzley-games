@@ -2,14 +2,14 @@
 // and the moves that start its settle there again, as play.mjs's stirred()
 // has them.
 
-import { fits, lowered } from "../tray/landing";
+import { fits } from "../tray/landing";
 import type { Game } from "../game/game";
 import type { Field } from "./field";
 import { isBusy } from "./moments";
 
 /** Returns whether the clump in play lies on the pile or the floor, with no room to fall a row. */
 export function isOnPile(game: Game): boolean {
-  return game.clump !== null && !fits(game.tray, lowered(game.clump, 1));
+  return game.clump !== null && !fits(game.tray, game.clump, 1);
 }
 
 /**

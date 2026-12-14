@@ -1,8 +1,9 @@
 // Whether a clump has room, how far it would fall, and what it would come to
 // rest on: the rules the moves, the drop and the landing tell all ask.
 
-import { type Clump, squaresOf } from "../clumps/clump";
-import { COLUMNS, type Placed, ROWS, type Tray, cellAt } from "./tray";
+import { itemAt } from "@fz/core/records";
+import { type Clump, squaresOf, turnedCellsOf } from "../clumps/clump";
+import { COLUMNS, type Placed, ROWS, type Tray, cellAt, cellOn } from "./tray";
 
 /** Describes where the clump in play would come to rest if it fell now, as the pile tells the player. */
 export interface Landing {
@@ -15,24 +16,34 @@ export interface Landing {
 }
 
 /**
- * Returns whether a clump has room where it is: every fuzzball of it
- * between the walls, above the floor, and on an empty square or above the
- * sky.
+ * Returns whether a clump has room where it is, or so many rows down:
+ * every fuzzball of it between the walls, above the floor, and on an empty
+ * square or above the sky.
+ *
+ * It makes nothing, since the clock asks it of the clump in play at every
+ * step.
  */
-export function fits(tray: Tray, clump: Clump): boolean {
-  return squaresOf(clump).every(
-    (square) =>
-      square.x >= 0 &&
-      square.x < COLUMNS &&
-      square.y < ROWS &&
-      (square.y < 0 || cellAt(tray, square) === null),
-  );
+export function fits(tray: Tray, clump: Clump, down = 0): boolean {
+  const { at } = clump;
+  const cells = turnedCellsOf(clump);
+  for (let place = 0; place < cells.length; place++) {
+    const cell = itemAt(cells, place);
+    const x = at.x + cell.x;
+    const y = at.y + cell.y + down;
+    if (x < 0 || x >= COLUMNS || y >= ROWS) {
+      return false;
+    }
+    if (y >= 0 && cellOn(tray, x, y) !== null) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /** Returns how many rows a clump could fall from where it is. */
 export function fallRoomOf(tray: Tray, clump: Clump): number {
   let by = 0;
-  while (fits(tray, lowered(clump, by + 1))) {
+  while (fits(tray, clump, by + 1)) {
     by += 1;
   }
   return by;

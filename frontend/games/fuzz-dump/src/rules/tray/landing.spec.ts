@@ -19,6 +19,13 @@ describe("fits()", () => {
   ])("says a clump %s has room: %s", (_, clump, room) => {
     expect(fits(TRAY, clump)).toBe(room);
   });
+
+  it.each([
+    [13, true],
+    [14, false],
+  ])("says whether a clump would have room %i rows down: %s", (rows, room) => {
+    expect(fits(TRAY, STICK, rows)).toBe(room);
+  });
 });
 
 describe("fits() across the sky's top", () => {

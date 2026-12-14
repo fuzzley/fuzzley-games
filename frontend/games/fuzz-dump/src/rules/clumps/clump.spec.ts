@@ -5,6 +5,7 @@ import {
   nudges,
   squaresOf,
   turned,
+  turnedCellsOf,
   turnedOnce,
 } from "./clump";
 import { SHAPES, SHAPE_IDS } from "./shapes";
@@ -68,6 +69,22 @@ describe("squaresOf()", () => {
       { x: 5, y: 10 },
       { x: 5, y: 11 },
     ]);
+  });
+});
+
+describe("turnedCellsOf()", () => {
+  it("gives where a clump's fuzzballs lie in its box at its turn, wherever the box is", () => {
+    const tee = { shape: "tee", turn: 1, at: { x: 4, y: 9 } } as const;
+
+    expect(turnedCellsOf(tee)).toEqual(turned(SHAPES.tee, 1));
+  });
+
+  it("gives the same list each time, made once", () => {
+    const tee = { shape: "tee", turn: 1, at: { x: 4, y: 9 } } as const;
+
+    expect(turnedCellsOf(tee)).toBe(
+      turnedCellsOf({ ...tee, at: { x: 0, y: 0 } }),
+    );
   });
 });
 

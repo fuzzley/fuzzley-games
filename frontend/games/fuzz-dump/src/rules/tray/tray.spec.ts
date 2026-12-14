@@ -5,6 +5,7 @@ import {
   SKY_ROWS,
   TRAY_GRID,
   cellAt,
+  cellOn,
   emptyTray,
   placeAt,
 } from "./tray";
@@ -64,5 +65,21 @@ describe("cellAt() and placeAt()", () => {
     expect(() => {
       placeAt(tray, square, null);
     }).toThrow(RangeError);
+  });
+});
+
+describe("cellOn()", () => {
+  it("reads the fuzzball in a column and row, as on its square", () => {
+    const tray = emptyTray();
+    placeAt(tray, { x: 6, y: 11 }, { kind: "violet", id: 3 });
+
+    expect([cellOn(tray, 6, 11), cellOn(tray, 5, 11)]).toEqual([
+      { kind: "violet", id: 3 },
+      null,
+    ]);
+  });
+
+  it("refuses a place past the tray's end", () => {
+    expect(() => cellOn(emptyTray(), 0, ROWS)).toThrow(RangeError);
   });
 });

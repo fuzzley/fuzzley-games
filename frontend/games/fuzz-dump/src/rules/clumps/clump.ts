@@ -1,6 +1,6 @@
 import type { Square } from "@fz/core/grid";
-import { itemAt } from "@fz/core/records";
-import { SHAPES, type Shape, type ShapeId } from "./shapes";
+import { itemAt, recordOf } from "@fz/core/records";
+import { SHAPES, SHAPE_IDS, type Shape, type ShapeId } from "./shapes";
 
 /** Every turn a clump may stand at, from its shape's own, each a quarter clockwise from the last. */
 export const TURNS = [0, 1, 2, 3] as const satisfies readonly number[];
@@ -53,9 +53,19 @@ export function turned({ box, cells }: Shape, turn: Turn): readonly Square[] {
   return turnedCells;
 }
 
+/** Where each shape's fuzzballs lie in its box at each turn, worked out once, so a step reads them without making them anew. */
+const TURNED_CELLS: Readonly<Record<ShapeId, readonly (readonly Square[])[]>> =
+  recordOf(SHAPE_IDS, (id) => TURNS.map((turn) => turned(SHAPES[id], turn)));
+
+/** Returns where a clump's fuzzballs lie in its box at its turn, in its shape's order, the same list each time. */
+export function turnedCellsOf({ shape, turn }: Clump): readonly Square[] {
+  return itemAt(TURNED_CELLS[shape], turn);
+}
+
 /** Returns the squares a clump's fuzzballs cover, in its shape's order. */
-export function squaresOf({ shape, turn, at }: Clump): readonly Square[] {
-  return turned(SHAPES[shape], turn).map(({ x, y }) => ({
+export function squaresOf(clump: Clump): readonly Square[] {
+  const { at } = clump;
+  return turnedCellsOf(clump).map(({ x, y }) => ({
     x: at.x + x,
     y: at.y + y,
   }));

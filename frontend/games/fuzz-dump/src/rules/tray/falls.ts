@@ -16,6 +16,7 @@ import {
   TRAY_GRID,
   type Tray,
   cellAt,
+  cellOn,
   placeAt,
 } from "./tray";
 
@@ -40,12 +41,11 @@ export function groups(tray: Tray): readonly (readonly Placed[])[] {
   const found: Placed[][] = [];
   for (let y = ROWS - 1; y >= 0; y--) {
     for (let x = 0; x < COLUMNS; x++) {
-      const first = { x, y };
-      const cell = cellAt(tray, first);
-      const place = indexOf(first, COLUMNS);
+      const cell = cellOn(tray, x, y);
+      const place = indexOf({ x, y }, COLUMNS);
       if (cell !== null && !seen.has(place)) {
         seen.add(place);
-        found.push(groupFrom(tray, { at: first, cell }, seen));
+        found.push(groupFrom(tray, { at: { x, y }, cell }, seen));
       }
     }
   }
@@ -63,9 +63,10 @@ export function groups(tray: Tray): readonly (readonly Placed[])[] {
 export function looseFall(tray: (Cell | null)[]): readonly Fall[] {
   const falls: Fall[] = [];
   for (;;) {
-    const lowestFirst = [...groups(tray)].sort(
-      (a, b) => lowestOf(b) - lowestOf(a),
-    );
+    const lowestFirst = groups(tray)
+      .map((group) => ({ group, lowest: lowestOf(group) }))
+      .sort((a, b) => b.lowest - a.lowest)
+      .map(({ group }) => group);
     const fall = firstFall(tray, lowestFirst);
     if (fall === null) {
       return falls;
@@ -194,7 +195,11 @@ function groupFrom(tray: Tray, first: Placed, seen: Set<number>): Placed[] {
 
 /** Returns the lowest row a group reaches. */
 function lowestOf(group: readonly Placed[]): number {
-  return Math.max(...group.map(({ at }) => at.y));
+  let lowest = Number.NEGATIVE_INFINITY;
+  for (const { at } of group) {
+    if (at.y > lowest) lowest = at.y;
+  }
+  return lowest;
 }
 
 /** Lets the first group that can fall fall as far as it can, and returns its fall, or null where none can. */
@@ -220,8 +225,7 @@ function dropGroup(tray: (Cell | null)[], group: readonly Placed[]): number {
   while (
     group.every(
       ({ at }) =>
-        at.y + by + 1 < ROWS &&
-        cellAt(tray, { x: at.x, y: at.y + by + 1 }) === null,
+        at.y + by + 1 < ROWS && cellOn(tray, at.x, at.y + by + 1) === null,
     )
   ) {
     by += 1;

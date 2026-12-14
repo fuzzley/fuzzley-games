@@ -1,4 +1,5 @@
 import type { FieldRules } from "@fz/core/field_play";
+import { itemAt } from "@fz/core/records";
 import type { Game } from "../game/game";
 import { PINNED_TIMING, type Timing } from "../timing";
 import { isNearRim } from "../tray/pile";
@@ -99,8 +100,9 @@ export const FIELD_RULES: FieldRules<Field, FieldSteer> = {
     field.commands.push(...commands);
   },
   step: (field) => {
-    for (const command of field.commands) {
-      takeCommand(field, command);
+    const { commands } = field;
+    for (let index = 0; index < commands.length; index++) {
+      takeCommand(field, itemAt(commands, index));
     }
     field.commands.length = 0;
     const busy = isBusy(field);
