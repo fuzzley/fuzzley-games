@@ -1,8 +1,8 @@
 // A number moved over time by its keys, each from wherever the key before
 // left it, so a scene can sample where it stands at any moment, the same on
-// every run and at any frame rate. The easings a key names are each game's
-// own, and so is how far each has gone a share through its time, which the
-// game hands in.
+// every run and at any frame rate. The easings a key names are the game's
+// own, which hands in how far each has gone a share through its time; those
+// several games name alike are in `easing.ts`.
 
 import { lerp } from "./math";
 import { itemAt } from "./records";

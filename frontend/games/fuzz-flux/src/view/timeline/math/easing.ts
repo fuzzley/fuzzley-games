@@ -1,7 +1,7 @@
 // The sketch's easings: how far through its way a key has moved its number
 // a share through its time, as sampling and a flight's curve both take it.
 
-import { easeOutCubic } from "@fz/core/math";
+import { type Ease, SHARED_EASE } from "@fz/core/easing";
 import type { Easing } from "../timeline";
 
 /** How far the sketch's "back" easing swings past its end, as a share of the way. */
@@ -18,9 +18,8 @@ const SPRING_DAMPING = 5.2;
  * its time, each the sketch's but that a spring lands on its key's end,
  * which the sketch's misses by a little.
  */
-const EASE: Readonly<Record<Easing, (done: number) => number>> = {
-  linear: (done) => done,
-  out: easeOutCubic,
+const EASE: Readonly<Record<Easing, Ease>> = {
+  ...SHARED_EASE,
   in: (done) => done * done,
   "in-out": (done) =>
     done < 0.5 ? 2 * done * done : 1 - (2 - 2 * done) ** 2 / 2,
