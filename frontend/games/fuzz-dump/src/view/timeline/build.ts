@@ -13,8 +13,8 @@ import type { Timeline } from "./timeline";
  * Returns the timeline a rest's or a shake's moment plays as, placed by its
  * beats on the board as laid out, in the view's feel.
  *
- * Stand-in (V2): a rest's landing and its waves' rows clearing; what they
- * cut loose, a shake and the end move nothing.
+ * Stand-in (V2): a rest's landing and its waves; a shake and the end move
+ * nothing.
  */
 export function timelineOf(
   record: RestRecord | ShakeRecord,

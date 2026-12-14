@@ -104,7 +104,7 @@ describe("a wave's rows clearing", () => {
   it("cues the crackle as the static starts, the row as the first hops, and a hop a step higher for each square of the top row, louder to the right", () => {
     const timeline = timelineFor(droppedOn("a-row"));
 
-    expect(timeline.cues).toEqual([
+    expect(timeline.cues.filter(({ sound }) => sound !== "land")).toEqual([
       { atMs: 50, sound: "crackle" },
       { atMs: 130, sound: "row-1", rung: 1 },
       ...Array.from({ length: 8 }, (_, x) => ({
@@ -122,7 +122,7 @@ describe("a wave's rows clearing", () => {
     expect(
       timeline.cues
         .map(({ sound }) => sound)
-        .filter((sound) => sound !== "hop"),
+        .filter((sound) => sound !== "hop" && sound !== "land"),
     ).toEqual(["crackle", "row-4"]);
     expect(timeline.cues.filter(({ sound }) => sound === "hop")).toHaveLength(
       8,
