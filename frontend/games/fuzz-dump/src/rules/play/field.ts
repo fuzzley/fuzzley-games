@@ -1,10 +1,11 @@
 import type { FieldRules } from "@fz/core/field_play";
 import type { Game } from "../game/game";
+import { isNearRim } from "../tray/pile";
 import type { Command, KeptCommand } from "./commands";
 import { PlayEventLog } from "./events";
 import { gravity } from "./gravity";
 import { repeatHeld } from "./held";
-import { doKept, isBusy } from "./moments";
+import { doKept, isBusy, logEnd } from "./moments";
 import { type Step, stepOf } from "./steps";
 import { takeCommand } from "./taking";
 
@@ -13,7 +14,10 @@ export interface Field {
   readonly game: Game;
   /** The steps played since the game began. */
   now: Step;
-  /** The step the pile is busy until after a rest or a shake, at rest once `now` reaches it (C4). */
+  /**
+   * The step the pile is busy until after a rest or a shake, at rest once
+   * `now` reaches it (C4); a pocket that ends the game sets it to that step.
+   */
   busyUntil: Step;
   readonly events: PlayEventLog;
   /** The commands frames have handed on since the last step, which the next step takes, in order. */
@@ -34,6 +38,10 @@ export interface Field {
   relaxed: boolean;
   /** Drop and Shake pressed while the pile was busy, each once, in the order pressed, done one at a time as it comes to rest (C4). */
   readonly kept: KeptCommand[];
+  /** Whether the pile stood near the rim after the last rest or shake, or as the game began or was taken up. */
+  nearRim: boolean;
+  /** Whether the game's end has been logged. */
+  ended: boolean;
 }
 
 /** Describes what a frame hands the field: the player's commands since the last frame, in order, which it takes before its steps. */
@@ -41,7 +49,11 @@ export interface FieldSteer {
   readonly commands: readonly Command[];
 }
 
-/** Returns the field of a game as it begins: at its first step, the pile at rest, nothing held or kept, no timer under way, Relaxed off, and no event yet. */
+/**
+ * Returns the field of a game as it begins or is taken up: at its first
+ * step, the pile at rest, nothing held or kept, no timer under way,
+ * Relaxed off, and no event yet, not even for a pile already near the rim.
+ */
 export function createField(game: Game): Field {
   return {
     game,
@@ -57,6 +69,8 @@ export function createField(game: Game): Field {
     settleRestarts: 0,
     relaxed: false,
     kept: [],
+    nearRim: isNearRim(game.tray),
+    ended: false,
   };
 }
 
@@ -70,7 +84,7 @@ export function createField(game: Game): Field {
  *
  * So each frame's commands are taken at its first step, and a frame of no
  * step keeps them for the next frame's. Once the game is over, a step
- * counts the time and does nothing else.
+ * counts the time, and logs the end once the pile is at rest.
  */
 export const FIELD_RULES: FieldRules<Field, FieldSteer> = {
   steer: (field, { commands }) => {
@@ -83,7 +97,11 @@ export const FIELD_RULES: FieldRules<Field, FieldSteer> = {
     field.commands.length = 0;
     const busy = isBusy(field);
     field.now = stepOf(field.now + 1);
-    if (field.game.over || (!isBusy(field) && doKept(field))) {
+    if (field.game.over) {
+      logEnd(field);
+      return;
+    }
+    if (!isBusy(field) && doKept(field)) {
       return;
     }
     repeatHeld(field);

@@ -1,4 +1,6 @@
+import { at, replay, stepsOf } from "../../testing/replay";
 import { newGame } from "../game/game";
+import type { Command } from "./commands";
 import type { LoggedEvent, PlayEvent } from "./events";
 import type { FieldSteer } from "./field";
 import { startPlay } from "./play";
@@ -92,4 +94,46 @@ describe("FuzzDumpPlay", () => {
       ],
     });
   });
+});
+
+describe("a game played on", () => {
+  /** The commands a player gives in turn, one every 400 ms, which every frame of the specs below starts at. */
+  const TURNS_OF_PLAY: readonly Command[] = [
+    { type: "move", by: -1 },
+    { type: "turn", way: 1 },
+    { type: "hold", way: "down" },
+    { type: "letGo", way: "down" },
+    { type: "hold", way: "right" },
+    { type: "letGo", way: "right" },
+    { type: "drop" },
+    { type: "pocket" },
+    { type: "turn", way: -1 },
+    { type: "shake" },
+    { type: "moveTo", column: 0 },
+    { type: "drop" },
+  ];
+
+  /** A game's worth of those commands, which seed 3 plays to its end. */
+  const COMMANDS = Array.from({ length: 75 }, (_, i) =>
+    at(i * 400, TURNS_OF_PLAY[i % TURNS_OF_PLAY.length] ?? { type: "drop" }),
+  );
+
+  it.each([16, 50, 100])(
+    "plays to the same end, event for event, in frames of %i ms as in frames of 1",
+    (frameMs) => {
+      const inSteps = replay(newGame(3), COMMANDS, 30_000);
+
+      const inFrames = replay(newGame(3), COMMANDS, 30_000, frameMs);
+
+      expect({
+        ends: stepsOf(inSteps.events, "over").length,
+        game: inFrames.field.game,
+        events: inFrames.events,
+      }).toEqual({
+        ends: 1,
+        game: inSteps.field.game,
+        events: inSteps.events,
+      });
+    },
+  );
 });

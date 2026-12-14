@@ -5,7 +5,7 @@ import { fall, move, turn } from "../game/moves";
 import { usePocket } from "../game/pocket";
 import { cameIn } from "./arrival";
 import type { Field } from "./field";
-import { comeToRest } from "./moments";
+import { comeToRest, endNow } from "./moments";
 import { isOnPile, stirred } from "./settle";
 
 /**
@@ -57,6 +57,9 @@ export function moveDown(field: Field): void {
  * Tucks the clump into the pocket, once between rests, and logs that and
  * the clump that came in, from the pocket or the crowd, its fall and
  * settle started anew, or logs that the pocket was refused.
+ *
+ * Where the clump that comes in has no room, the game ends at once, with
+ * the pile at rest, as play.mjs's end() has it.
  */
 export function pocketClump(field: Field): void {
   const { game } = field;
@@ -66,5 +69,8 @@ export function pocketClump(field: Field): void {
     return;
   }
   field.events.add(field.now, { type: "pocketed", swapped });
+  if (game.over) {
+    endNow(field);
+  }
   cameIn(field, swapped);
 }

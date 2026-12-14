@@ -205,7 +205,7 @@ describe("takeCommand()", () => {
       const { events, field } = replay(game, [at(0, { type: "pocket" })], 1);
 
       expect({ events: eventsOf(events), over: field.game.over }).toEqual({
-        events: [{ type: "pocketed", swapped: false }],
+        events: [{ type: "pocketed", swapped: false }, { type: "over" }],
         over: true,
       });
     });
@@ -349,7 +349,7 @@ describe("takeCommand()", () => {
     });
   });
 
-  it("does nothing once the game is over", () => {
+  it("does nothing but log its end once the game is over", () => {
     const game = gameOn([], TEE);
     game.over = true;
 
@@ -367,6 +367,10 @@ describe("takeCommand()", () => {
       events,
       clump: field.game.clump,
       pocket: field.game.pocket,
-    }).toEqual({ events: [], clump: TEE, pocket: null });
+    }).toEqual({
+      events: [{ at: 1, event: { type: "over" } }],
+      clump: TEE,
+      pocket: null,
+    });
   });
 });
