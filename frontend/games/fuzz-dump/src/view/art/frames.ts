@@ -4,6 +4,7 @@ import type { ArtFrame, ArtScale } from "@fz/phaser/shapes";
 import type { ArtPalette } from "../colors/art_palette";
 import { bodyFrames } from "./bodies";
 import { eyesFrames } from "./eyes";
+import { staticFrames } from "./static";
 import { trayFrames } from "./tray";
 
 /**
@@ -18,5 +19,6 @@ export function artFrames(
     ...bodyFrames(palette, scale),
     ...eyesFrames(scale),
     ...trayFrames(palette, scale),
+    ...staticFrames(palette, scale),
   ];
 }

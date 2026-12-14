@@ -7,12 +7,7 @@
 
 import type { Shift } from "@fz/core/motion";
 import { colorNumber } from "@fz/phaser/color";
-import {
-  type EyesStyle,
-  KIND_BODY,
-  KIND_SQUARE,
-  eyesCommands,
-} from "@fz/phaser/fuzzball";
+import { type EyesStyle, KIND_SQUARE, eyesCommands } from "@fz/phaser/fuzzball";
 import {
   type ArtFrame,
   type ArtScale,
@@ -35,14 +30,7 @@ import {
 import type { KindId } from "../../rules/clumps/shapes";
 import { seatOf } from "./bodies";
 import { EYES, type Eyes, eyesFrame } from "./frame_names";
-import { FILL } from "./fuzzball_square";
-
-/**
- * How many squares a unit of the house fuzzball's grid is, on a fuzzball
- * as the atlas bakes it: the unit its eyes and a look's shift of them are
- * drawn in.
- */
-const HOUSE_GRID = (FILL * KIND_BODY) / FUZZBALL.body.r / KIND_SQUARE;
+import { FILL, HOUSE_GRID } from "./fuzzball_square";
 
 /**
  * How far a whole look shifts a fuzzball's eyes from where they sit, on the
