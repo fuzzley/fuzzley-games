@@ -28,17 +28,23 @@ import {
   goldenGamesOf,
   replayGolden,
 } from "../../testing/golden";
+import { gameOn } from "../../testing/game_on";
 import { SCENE_NAMES, gameOfScene } from "../../testing/scenes";
 import {
   AT_REST,
+  type LiveEffect,
   type TimelineSample,
   type TrackSample,
 } from "../timeline/sample";
+import type { Place, TimelineEffect } from "../timeline/timeline";
 import { type EffectDraw, type Frame, clumpFuzzballId, frameOf } from "./frame";
 import { layoutOf } from "./layout";
 
 /** The board the frames are worked out on: a phone held upright. */
 const LAYOUT = layoutOf(viewport(390, 844, 3));
+
+/** A game with nothing on the board: no fuzzball, no clump in play and an empty meter. */
+const EMPTY: ShownGame = shownGame(gameOn([], null));
 
 /** How many random states are looked at. */
 const RANDOM_STATES = 400;
@@ -53,8 +59,8 @@ interface State {
 interface Drawn {
   /** Each fuzzball as its id and middle, by id. */
   readonly fuzzballs: readonly string[];
-  /** Each effect drawn on the sky or the tray. */
-  readonly effectsOnSquares: readonly EffectDraw["what"][];
+  /** Each effect drawn on the sky or the tray, as what it is and its places. */
+  readonly effectsOnSquares: readonly string[];
   /** Each lit lane that isn't a whole column under the clump in play, as its column and the rows it runs. */
   readonly strayLanes: readonly string[];
 }
@@ -78,7 +84,10 @@ function drawnIn({ game, sample }: State): Drawn {
     ),
     effectsOnSquares: frame.effects
       .filter((effect) => pointsOf(effect).some(onSquares))
-      .map(({ what }) => what),
+      .map((effect) => {
+        const places = pointsOf(effect).map((point) => inSquares(point));
+        return `${effect.what} at ${places.join(" ")}`;
+      }),
     strayLanes: strayLanesOf(frame, game),
   };
 }
@@ -114,7 +123,9 @@ function byId(frame: Frame): Frame["fuzzballs"] {
 
 /** Returns the places an effect is drawn at. */
 function pointsOf(effect: EffectDraw): readonly Point[] {
-  return effect.what === "bolt" ? [effect.from, effect.to] : [effect.at];
+  return effect.what === "bolt"
+    ? [effect.from, effect.head, effect.to]
+    : [effect.at];
 }
 
 /** Returns whether a place on the canvas lies on the sky or the tray. */
@@ -131,8 +142,9 @@ function onSquares({ x, y }: Point): boolean {
 /**
  * Returns what a state's frame may draw: each fuzzball of the tray in its
  * square, or where the moment has it, and each of the clump in play's in
- * its square; no effect on the squares, the moment holding none; and no
- * lane lit but a whole column under the clump.
+ * its square; no effect on the squares but those the moment's own effects
+ * draw on an empty board; and no lane lit but a whole column under the
+ * clump.
  */
 function allowedIn({ game, sample }: State): Drawn {
   const fuzzballs = [
@@ -152,7 +164,7 @@ function allowedIn({ game, sample }: State): Drawn {
   ].sort((a, b) => a.id - b.id);
   return {
     fuzzballs: fuzzballs.map(({ id, x, y }) => fuzzballAt(id, x, y)),
-    effectsOnSquares: [],
+    effectsOnSquares: drawnIn({ game: EMPTY, sample }).effectsOnSquares,
     strayLanes: [],
   };
 }
@@ -219,7 +231,29 @@ function randomState(seed: number): State {
       },
     ]),
   );
-  return { game: shownGame(game), sample: { ...AT_REST, tracks } };
+  const effects = [...tracks].flatMap(([id, { look }]) =>
+    effectsAt(look, cellOf(tray, id), random() * 400),
+  );
+  return { game: shownGame(game), sample: { ...AT_REST, tracks, effects } };
+}
+
+/** Returns the fuzzball of a tray under an id. */
+function cellOf(tray: Tray, id: number): Cell {
+  const cell = tray.find((found) => found?.id === id);
+  if (!cell) throw new Error(`No fuzzball #${String(id)} on the tray.`);
+  return cell;
+}
+
+/** Returns the effects a moment shows about a fuzzball it moves, where it is, so long under way: static running along its row, sparks, tufts and points. */
+function effectsAt(at: Place, { kind }: Cell, sinceMs: number): LiveEffect[] {
+  const row = { x: 0, y: at.y };
+  const effects: readonly TimelineEffect[] = [
+    { what: "bolt", atMs: 0, ms: 160, from: row, to: { ...row, x: COLUMNS } },
+    { what: "sparks", atMs: 0, ms: 300, at },
+    { what: "tufts", atMs: 0, at, kind, count: 4 },
+    { what: "score", atMs: 0, ms: 800, at, points: 100 },
+  ];
+  return effects.map((effect) => ({ effect, sinceMs }));
 }
 
 /** Returns a clump of a random shape and turn at a random place it has room at, or none if a few tries find none. */

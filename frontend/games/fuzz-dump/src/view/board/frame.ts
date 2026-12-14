@@ -1,7 +1,7 @@
 // Every place a frame holds is in device pixels on the canvas.
 
 import { type Square, squareOf } from "@fz/core/grid";
-import { clamp } from "@fz/core/math";
+import { clamp, fadeAlpha, lerp, shareDone } from "@fz/core/math";
 import type { Shift } from "@fz/core/motion";
 import { itemAt } from "@fz/core/records";
 import type { PixelRect } from "@fz/phaser/layout";
@@ -12,6 +12,7 @@ import { SHAKE_COST } from "../../rules/game/scoring";
 import type { ShownGame } from "../../rules/game/shown";
 import { COLUMNS, ROWS } from "../../rules/tray/tray";
 import { eyesOffsetOf } from "../art/eyes";
+import { boltShapeOf } from "../art/static";
 import {
   type Eyes,
   type FrameName,
@@ -22,8 +23,8 @@ import {
   kindFrame,
 } from "../art/frame_names";
 import { AT_PEACE, type Mood, type Moods } from "../life/moods";
-import type { TimelineSample } from "../timeline/sample";
-import type { Look } from "../timeline/timeline";
+import type { LiveEffect, TimelineSample } from "../timeline/sample";
+import type { Look, Place } from "../timeline/timeline";
 import type { BoardLayout, Rails } from "./layout";
 
 /** Describes what a frame is worked out from. */
@@ -69,8 +70,12 @@ export interface FuzzballDraw {
 export type EffectDraw =
   | {
       readonly what: "bolt";
+      /** The shape it shows, its frame's `start` set at `from`. */
+      readonly frame: FrameName;
       readonly from: Point;
       readonly to: Point;
+      /** As far as its head has come from `from` toward `to`, where the scene crops its frame. */
+      readonly head: Point;
       readonly alpha: number;
     }
   | {
@@ -85,6 +90,8 @@ export type EffectDraw =
       readonly at: Point;
       readonly kind: KindId;
       readonly turn: number;
+      /** How large it is, 1 at its frame's own size. */
+      readonly scale: number;
       readonly alpha: number;
     }
   | {
@@ -147,8 +154,12 @@ export function clumpFuzzballId(place: number): number {
  * meter and sparking once it is full, and every fuzzball of the tray and
  * of the clump in play.
  *
- * Stand-in (V1): no effect of a moment. A fuzzball a moment moves out of
- * the tray isn't drawn till its track carries its kind (V2).
+ * Stand-in (V2): each effect of the moment is drawn plainly from the
+ * timeline's own, till the sample hands each resolved: a bolt's head
+ * coming on evenly, its shape keyed on its start in place of its wave and
+ * never flickering, sparks and tufts whole where they spring, and the
+ * points fading evenly. A fuzzball a moment moves out of the tray isn't
+ * drawn till its track carries its kind.
  */
 export function frameOf({ game, layout, sample, moods }: FrameInput): Frame {
   const railFill = clamp(game.static / SHAKE_COST, 0, 1);
@@ -166,8 +177,60 @@ export function frameOf({ game, layout, sample, moods }: FrameInput): Frame {
       ...trayFuzzballs(game, layout, sample, moods),
       ...clumpFuzzballs(game, layout, moods),
     ],
-    effects: game.meterFull ? railSparks(layout) : [],
+    effects: [
+      ...sample.effects.flatMap((live) => effectDraws(live, layout)),
+      ...(game.meterFull ? railSparks(layout) : []),
+    ],
   };
+}
+
+/** Returns an effect under way as the scene draws it, as many draws as it shows; none for a shake, which the board's shift shows. */
+function effectDraws(
+  { effect, sinceMs }: LiveEffect,
+  layout: BoardLayout,
+): readonly EffectDraw[] {
+  const onCanvas = (place: Place): Point => canvasPointOf(place, layout);
+  switch (effect.what) {
+    case "bolt": {
+      const from = onCanvas(effect.from);
+      const to = onCanvas(effect.to);
+      const done = shareDone(0, sinceMs, effect.ms);
+      const head = { x: lerp(from.x, to.x, done), y: lerp(from.y, to.y, done) };
+      const row = Math.floor(effect.from.y);
+      const frame = boltShapeOf(effect.atMs, row, 0);
+      return [
+        { what: "bolt", frame, from, to, head, alpha: 1 },
+        { what: "spark", spark: "head", at: head, alpha: 1 },
+      ];
+    }
+    case "sparks":
+      return [
+        { what: "spark", spark: "head", at: onCanvas(effect.at), alpha: 1 },
+      ];
+    case "tufts": {
+      const { at, kind, count } = effect;
+      return Array.from({ length: count }, (_, index) => ({
+        what: "tuft",
+        at: onCanvas(at),
+        kind,
+        turn: (2 * Math.PI * index) / count,
+        scale: 1,
+        alpha: 1,
+      }));
+    }
+    case "score": {
+      const alpha = fadeAlpha(shareDone(0, sinceMs, effect.ms));
+      const { at, points } = effect;
+      return [{ what: "score", at: onCanvas(at), points, alpha }];
+    }
+    case "shake":
+      return [];
+  }
+}
+
+/** Returns where a place on the board, in squares from the sky's top left, lies on the canvas. */
+function canvasPointOf(place: Place, { squares, square }: BoardLayout): Point {
+  return { x: squares.x + place.x * square, y: squares.y + place.y * square };
 }
 
 /** Returns the part of a rail's room its static fills, from the floor up, at a share of the rail's height, in whole device pixels. */
@@ -302,16 +365,15 @@ function drawOf(
   { id, kind, depth }: Who,
   look: Look,
   looking: Looking,
-  { squares, square }: BoardLayout,
+  layout: BoardLayout,
 ): FuzzballDraw {
   const eyes = eyesOffsetOf(kind, looking.gaze, looking.face);
   return {
     id,
     body: kindFrame(kind, coatOf(look.lift)),
     eyes: eyesFrame(looking.face),
-    look: { x: eyes.x * square, y: eyes.y * square },
-    x: squares.x + look.x * square,
-    y: squares.y + look.y * square,
+    look: { x: eyes.x * layout.square, y: eyes.y * layout.square },
+    ...canvasPointOf(look, layout),
     scaleX: look.scaleX,
     scaleY: look.scaleY,
     turn: look.turn,

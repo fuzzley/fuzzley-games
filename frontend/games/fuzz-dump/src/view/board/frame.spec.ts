@@ -9,6 +9,7 @@ import { type ShownGame, shownGame } from "../../rules/game/shown";
 import { COLUMNS } from "../../rules/tray/tray";
 import { gameOn } from "../../testing/game_on";
 import { eyesOffsetOf } from "../art/eyes";
+import { boltShapeOf } from "../art/static";
 import { eyesFrame, kindFrame } from "../art/frame_names";
 import { AT_PEACE, type Mood, type Moods } from "../life/moods";
 import {
@@ -443,6 +444,108 @@ describe("frameOf(), of the rails", () => {
       spark: false,
       effects: [],
     });
+  });
+});
+
+describe("frameOf(), of the moment's effects", () => {
+  /** Returns the effects drawn on a board with nothing on it and an effect so long under way. */
+  function effectsOf(
+    effect: TimelineEffect,
+    sinceMs: number,
+  ): Frame["effects"] {
+    const sample = { ...AT_REST, effects: [{ effect, sinceMs }] };
+    const game = shownGame(gameOn([], null));
+    return frameOf({ game, layout: LAYOUT, sample, moods: new Map() }).effects;
+  }
+
+  /** Returns where a place on the board, in squares from the sky's top left, lies on the canvas. */
+  function onCanvas(x: number, y: number): Point {
+    const { squares, square } = LAYOUT;
+    return { x: squares.x + x * square, y: squares.y + y * square };
+  }
+
+  it("draw a bolt along its row as far as its head has come, in its row's shape, a spark at its head", () => {
+    const bolt: TimelineEffect = {
+      what: "bolt",
+      atMs: 300,
+      ms: 160,
+      from: { x: 0, y: 15.5 },
+      to: { x: 8, y: 15.5 },
+    };
+
+    const effects = effectsOf(bolt, 40);
+
+    expect(effects).toEqual([
+      {
+        what: "bolt",
+        // The stand-in keys the shape on the bolt's start in place of its wave.
+        frame: boltShapeOf(300, 15, 0),
+        from: onCanvas(0, 15.5),
+        to: onCanvas(8, 15.5),
+        head: onCanvas(2, 15.5),
+        alpha: 1,
+      },
+      { what: "spark", spark: "head", at: onCanvas(2, 15.5), alpha: 1 },
+    ]);
+  });
+
+  it("draw sparks whole where they spring", () => {
+    const sparks: TimelineEffect = {
+      what: "sparks",
+      atMs: 0,
+      ms: 300,
+      at: { x: 2.5, y: 10.5 },
+    };
+
+    const effects = effectsOf(sparks, 150);
+
+    expect(effects).toEqual([
+      { what: "spark", spark: "head", at: onCanvas(2.5, 10.5), alpha: 1 },
+    ]);
+  });
+
+  it("draw each tuft whole where they spring, turned evenly about it", () => {
+    const tufts: TimelineEffect = {
+      what: "tufts",
+      atMs: 0,
+      at: { x: 3.5, y: 12.5 },
+      kind: "pink",
+      count: 4,
+    };
+
+    const effects = effectsOf(tufts, 0);
+
+    const tuft = { what: "tuft", at: onCanvas(3.5, 12.5), kind: "pink" };
+    expect(effects).toEqual(
+      [0, 0.5, 1, 1.5].map((half) => ({
+        ...tuft,
+        turn: half * Math.PI,
+        scale: 1,
+        alpha: 1,
+      })),
+    );
+  });
+
+  it("fade the points evenly over their time", () => {
+    const score: TimelineEffect = {
+      what: "score",
+      atMs: 0,
+      ms: 800,
+      at: { x: 4, y: 14.5 },
+      points: 100,
+    };
+
+    const effects = effectsOf(score, 200);
+
+    expect(effects).toEqual([
+      { what: "score", at: onCanvas(4, 14.5), points: 100, alpha: 0.75 },
+    ]);
+  });
+
+  it("draw nothing for a shake, which shifts the board", () => {
+    const shake: TimelineEffect = { what: "shake", atMs: 0, ms: 400, px: 7 };
+
+    expect(effectsOf(shake, 100)).toEqual([]);
   });
 });
 
