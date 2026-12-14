@@ -1,8 +1,8 @@
-import { installCompressionStreams } from "@fz/game-ui/testing";
+import { installCompressionStreams, openBarMenu } from "@fz/game-ui/testing";
 import { provideFakePhaserCanvas } from "@fz/phaser/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
-import { userEvent } from "@testing-library/user-event";
+import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { testProviders } from "../testing/test_providers";
 import { AppComponent } from "./app.component";
 import { provideFuzzDumpBugReports } from "./bug_report/fuzz_dump_bug_reports";
@@ -13,6 +13,12 @@ async function renderApp(): Promise<void> {
     providers: [provideFakePhaserCanvas(), provideFuzzDumpBugReports()],
   });
   await fixture.whenStable();
+}
+
+/** Opens the settings from the bar's menu. */
+async function openSettings(user: UserEvent): Promise<void> {
+  await openBarMenu(user);
+  await user.click(screen.getByRole("menuitem", { name: "Settings" }));
 }
 
 describe("AppComponent", () => {
@@ -37,7 +43,7 @@ describe("AppComponent", () => {
   it("opens the settings from the bar", async () => {
     await renderApp();
 
-    await userEvent.click(screen.getByRole("button", { name: "Settings" }));
+    await openSettings(userEvent.setup());
 
     expect(
       await screen.findByRole("dialog", { name: "Settings" }),
@@ -46,11 +52,10 @@ describe("AppComponent", () => {
 
   it("shuts the settings as they ask to close", async () => {
     await renderApp();
-    await userEvent.click(screen.getByRole("button", { name: "Settings" }));
+    const user = userEvent.setup();
+    await openSettings(user);
 
-    await userEvent.click(
-      screen.getByRole("button", { name: "Close settings" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Close settings" }));
 
     expect(
       screen.queryByRole("dialog", { name: "Settings" }),
@@ -62,11 +67,10 @@ describe("AppComponent", () => {
 
     it("opens from the settings, filed as Fuzz Dump's, the settings closed", async () => {
       await renderApp();
-      await userEvent.click(screen.getByRole("button", { name: "Settings" }));
+      const user = userEvent.setup();
+      await openSettings(user);
 
-      await userEvent.click(
-        screen.getByRole("button", { name: "Report a bug" }),
-      );
+      await user.click(screen.getByRole("button", { name: "Report a bug" }));
       const report = await screen.findByRole("dialog", {
         name: "Report a bug",
       });

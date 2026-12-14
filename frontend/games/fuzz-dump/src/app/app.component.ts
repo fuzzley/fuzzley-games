@@ -5,6 +5,7 @@ import { AnnouncerComponent } from "@fz/ui/announcer";
 import { ConfirmDialogComponent } from "@fz/ui/confirm";
 import { BarComponent } from "./bar/bar.component";
 import { BoardComponent } from "./board/board.component";
+import { GameService } from "./play/game.service";
 import { SettingsComponent } from "./settings/settings.component";
 
 /**
@@ -30,6 +31,14 @@ import { SettingsComponent } from "./settings/settings.component";
 })
 export class AppComponent {
   protected readonly viewport = inject(GameViewportService);
+  protected readonly game = inject(GameService);
 
   protected readonly settingsOpen = signal(false);
+
+  /**
+   * Whether How to play is open, as the bar asks.
+   *
+   * Stand-in (U4): nothing shows How to play yet, so it opens nothing.
+   */
+  protected readonly helpOpen = signal(false);
 }

@@ -5,4 +5,25 @@
 }
 
 @include bar-title;
+
+// The score, the level and the rows, each a card.
+@include bar-figures(64px, var(--fz-space-2));
 @include bar-actions;
+
+// Below this width the cards tighten too.
+@include below("desktop") {
+  .metric {
+    min-width: 56px;
+    padding: var(--fz-space-1) var(--fz-space-2);
+  }
+}
+
+// A compact bar shows each figure as an icon beside its value, not a card.
+:host(.compact) {
+  @include bar-figures-inline(5px, $padding: 6px var(--fz-space-2));
+}
+
+// On a rail, the figures stacked.
+:host(.rail) {
+  @include bar-figures-stacked;
+}

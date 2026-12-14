@@ -1,34 +1,56 @@
 import { TestBed } from "@angular/core/testing";
-import {
-  type FakeViewport,
-  installFakeViewport,
-  openBarMenu,
-} from "@fz/game-ui/testing";
-import { renderOnceFirst } from "@fz/ui/testing";
+import { installFakeViewport, openBarMenu } from "@fz/game-ui/testing";
+import { ConfirmService } from "@fz/ui/confirm";
+import { figures, renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
+import { newGame } from "../../rules/game/game";
+import { type ShownGame, shownGame } from "../../rules/game/shown";
 import { testProviders } from "../../testing/test_providers";
+import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
 import { BarComponent } from "./bar.component";
 
 /** What a spec gets back from rendering the bar. */
 interface RenderedBar {
   readonly user: UserEvent;
+  readonly openHelp: ReturnType<typeof vi.fn>;
   readonly openSettings: ReturnType<typeof vi.fn>;
+  readonly handBack: ReturnType<typeof vi.fn>;
   readonly detectChanges: () => void;
 }
 
-/** Renders the bar, and listens to what it asks for. */
-async function renderBar(): Promise<RenderedBar> {
+/** Returns a new game as the rules show it, with some of it changed. */
+function shownWith(change: Partial<ShownGame> = {}): ShownGame {
+  return { ...shownGame(newGame(1)), ...change };
+}
+
+/** Renders the bar over a game, and listens to what it asks for. */
+async function renderBar(shown: ShownGame = shownWith()): Promise<RenderedBar> {
+  const openHelp = vi.fn();
   const openSettings = vi.fn();
-  const { fixture } = await render(BarComponent, { on: { openSettings } });
+  const handBack = vi.fn();
+  const { fixture } = await render(BarComponent, {
+    inputs: { shown },
+    on: { openHelp, openSettings, handBack },
+  });
   return {
     user: userEvent.setup(),
+    openHelp,
     openSettings,
+    handBack,
     detectChanges: () => {
       fixture.detectChanges();
     },
   };
+}
+
+/** Returns the game in play, its board drawn. */
+function playingGame(): GameService {
+  const game = TestBed.inject(GameService);
+  game.setDrawn(true);
+  game.command("go");
+  return game;
 }
 
 describe("BarComponent", () => {
@@ -40,78 +62,96 @@ describe("BarComponent", () => {
 
       expect(
         screen.getByRole("heading", { level: 1, name: "Fuzz Dump" }),
-      ).toBeInTheDocument();
+      ).not.toHaveClass("fz-visually-hidden");
     });
 
-    // A browser reads a tooltip that says what an `aria-label` says again,
-    // as the description, so the round button is named by its tooltip.
-    it("gives Settings no label beside its tooltip, so its name is read once", async () => {
-      await renderBar();
+    it("shows the score, the level and the rows, the score with its thousands", async () => {
+      await renderBar(shownWith({ score: 12_400, level: 9, rows: 86 }));
 
-      expect(
-        screen.getByRole("button", { name: "Settings" }),
-      ).not.toHaveAttribute("aria-label");
+      expect(figures()).toEqual([
+        ["Score", "12,400"],
+        ["Level", "9"],
+        ["Rows", "86"],
+      ]);
     });
 
-    it("shows the sound pressed while it is on", async () => {
+    it("dims Pause until the game is under way", async () => {
       await renderBar();
 
-      expect(screen.getByRole("button", { name: "Sound" })).toHaveAttribute(
-        "aria-pressed",
+      expect(screen.getByRole("button", { name: "Pause" })).toHaveAttribute(
+        "aria-disabled",
         "true",
       );
     });
 
-    it("turns the sound off, which the settings keep", async () => {
-      const { user } = await renderBar();
+    it("pauses the game in play", async () => {
+      const { user, detectChanges } = await renderBar();
+      const game = playingGame();
+      detectChanges();
 
-      await user.click(screen.getByRole("button", { name: "Sound" }));
+      await user.click(screen.getByRole("button", { name: "Pause" }));
 
-      expect(TestBed.inject(SettingsService).settings().sound).toBe(false);
+      expect(game.outcome()).toBe("paused");
     });
 
-    it("asks for the settings", async () => {
-      const { user, openSettings } = await renderBar();
+    it("goes on with the paused game, handing the board the focus", async () => {
+      const { user, handBack, detectChanges } = await renderBar();
+      const game = playingGame();
+      game.pause();
+      detectChanges();
 
-      await user.click(screen.getByRole("button", { name: "Settings" }));
+      await user.click(screen.getByRole("button", { name: "Resume" }));
 
-      expect(openSettings).toHaveBeenCalledOnce();
-    });
-  });
-
-  describe("on a compact screen", () => {
-    let viewport: FakeViewport;
-
-    beforeEach(() => {
-      viewport = installFakeViewport(390, 844);
+      expect({
+        outcome: game.outcome(),
+        handedBack: handBack.mock.calls,
+      }).toEqual({ outcome: "playing", handedBack: [[undefined]] });
     });
 
-    it("still shows the game's name in the page's one heading", async () => {
-      await renderBar();
-
-      expect(
-        screen.getByRole("heading", { level: 1, name: "Fuzz Dump" }),
-      ).not.toHaveClass("fz-visually-hidden");
-    });
-
-    it("keeps the name in the heading, but out of sight, on a rail", async () => {
-      viewport.setSize(844, 390);
-      await renderBar();
-
-      expect(
-        screen.getByRole("heading", { level: 1, name: "Fuzz Dump" }),
-      ).toHaveClass("fz-visually-hidden");
-    });
-
-    it("moves the sound and the settings into the menu", async () => {
+    it("keeps How to play, Settings, New game and Sound in the menu", async () => {
       const { user } = await renderBar();
 
       const items = await openBarMenu(user);
 
-      expect(items).toEqual(["Turn sound off", "Settings"]);
+      expect(items).toEqual([
+        "How to play",
+        "Settings",
+        "New game",
+        "Turn sound off",
+      ]);
     });
 
-    it("turns the sound off from the menu", async () => {
+    it("asks for How to play from the menu", async () => {
+      const { user, openHelp } = await renderBar();
+      await openBarMenu(user);
+
+      await user.click(screen.getByRole("menuitem", { name: "How to play" }));
+
+      expect(openHelp).toHaveBeenCalledOnce();
+    });
+
+    it("asks for the settings from the menu", async () => {
+      const { user, openSettings } = await renderBar();
+      await openBarMenu(user);
+
+      await user.click(screen.getByRole("menuitem", { name: "Settings" }));
+
+      expect(openSettings).toHaveBeenCalledOnce();
+    });
+
+    it("asks before New game throws away the game under way", async () => {
+      const { user } = await renderBar();
+      playingGame();
+      await openBarMenu(user);
+
+      await user.click(screen.getByRole("menuitem", { name: "New game" }));
+
+      expect(TestBed.inject(ConfirmService).prompt()).toMatchObject({
+        title: "Start a new game?",
+      });
+    });
+
+    it("turns the sound off from the menu, which the settings keep", async () => {
       const { user } = await renderBar();
       await openBarMenu(user);
 
@@ -129,20 +169,37 @@ describe("BarComponent", () => {
 
       const items = await openBarMenu(user);
 
-      expect(items[0]).toBe("Turn sound on");
+      expect(items.at(-1)).toBe("Turn sound on");
+    });
+  });
+
+  describe("on a compact screen", () => {
+    it("keeps How to play, Settings, New game and Sound in the menu still", async () => {
+      installFakeViewport(390, 844);
+      const { user } = await renderBar();
+
+      const items = await openBarMenu(user);
+
+      expect(items).toEqual([
+        "How to play",
+        "Settings",
+        "New game",
+        "Turn sound off",
+      ]);
     });
 
-    it("asks for the settings from the menu", async () => {
-      const { user, openSettings } = await renderBar();
-      await openBarMenu(user);
+    it("keeps the name in the heading, but out of sight, for the figures' room", async () => {
+      installFakeViewport(390, 844);
 
-      await user.click(screen.getByRole("menuitem", { name: "Settings" }));
+      await renderBar();
 
-      expect(openSettings).toHaveBeenCalledOnce();
+      expect(
+        screen.getByRole("heading", { level: 1, name: "Fuzz Dump" }),
+      ).toHaveClass("fz-visually-hidden");
     });
 
-    it("moves the link home into the menu where there is no room for it", async () => {
-      viewport.setSize(340, 700);
+    it("leads the menu with the link home where there is no room for it", async () => {
+      installFakeViewport(340, 700);
       const { user } = await renderBar();
 
       const items = await openBarMenu(user);

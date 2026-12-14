@@ -7,7 +7,11 @@
   <app-board />
 </main>
 
-<app-bar (openSettings)="settingsOpen.set(true)" />
+<app-bar
+  [shown]="game.shown()"
+  (openHelp)="helpOpen.set(true)"
+  (openSettings)="settingsOpen.set(true)"
+/>
 
 <!-- In the page from the start, so a screen reader is listening to it. -->
 <fz-announcer />

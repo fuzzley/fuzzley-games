@@ -28,6 +28,7 @@ const STAND_INS_LEFT: readonly string[] = [
   "V3 src/view/life/moods.ts",
   "S1 src/scene/fuzz_dump_scene.ts",
   "U2 src/app/play/game.service.ts",
+  "U4 src/app/app.component.ts",
 ];
 
 /** The build's gates passed, such as "G1". */
