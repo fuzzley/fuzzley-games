@@ -67,7 +67,12 @@ describe("BoardComponent", () => {
 
     expect(
       screen.getByRole("application", { name: "Fuzz Dump, 8 by 14" }),
-    ).toHaveAccessibleDescription(/^Left and Right: move the clump\./);
+    ).toHaveAccessibleDescription(
+      "Left, Right and Down: move the clump. Up or X: turn the clump. " +
+        "Z or Ctrl: turn the clump back. Space: drop the clump. " +
+        "C or Shift: pocket the clump. S: shake the pile. P or Esc: pause. " +
+        "Enter: play or resume.",
+    );
   });
 
   it("takes the focus for a press on it, so the keys work after a tap", async () => {
