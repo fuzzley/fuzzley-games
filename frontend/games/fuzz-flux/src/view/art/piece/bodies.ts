@@ -7,7 +7,8 @@
 // squashes and turns it about there. Its eyes are a frame of their own,
 // `FRAMES.eyes`, which sit where `seatOf()` says its body does.
 
-import type { KindArt } from "@fz/phaser/fuzzball";
+import { createRandom } from "@fz/core/random";
+import { type KindArt, kindArts } from "@fz/phaser/fuzzball";
 import {
   type ArtFrame,
   type ArtScale,
@@ -23,24 +24,11 @@ import { KIND_IDS, type KindId } from "../../../rules/catalog/kinds";
 import type { BoardPalette } from "../../colors/palette";
 import { BODY, atLeastAPixel, inPixels } from "../design_square";
 import { FRAMES, FURS, type Fur, LIFTS, type Lift } from "../frame_names";
-import { AMBER } from "../kinds/amber";
-import { BLUE } from "../kinds/blue";
-import { GREEN } from "../kinds/green";
-import { PINK } from "../kinds/pink";
-import { RED } from "../kinds/red";
-import { VIOLET } from "../kinds/violet";
 import { rimOf } from "../rim";
 import { RIM, SPECIAL_ART } from "./specials";
 
 /** Each kind's art, by its id, so a kind cataloged without art fails to compile. */
-const KIND_ART = {
-  blue: BLUE,
-  red: RED,
-  amber: AMBER,
-  green: GREEN,
-  violet: VIOLET,
-  pink: PINK,
-} as const satisfies Readonly<Record<KindId, KindArt>>;
+const KIND_ART: Readonly<Record<KindId, KindArt>> = kindArts(createRandom);
 
 /** How far a body's fur stands at each lift, from 0 at rest to 1 on end. */
 const LIFTED = { rest: 0, "on-end": 1 } as const satisfies Readonly<

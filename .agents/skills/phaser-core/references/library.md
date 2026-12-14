@@ -100,13 +100,15 @@ without knowing of it, changes its line in the same change, as
   `flameTongue()` a tongue of that flame on its own, for a fire a game
   draws, from a `Flame` (its `turn`, its root's distance `from` the point
   it is drawn about and its tip's `to`, its `width` and its `lean`), and
-  `staticSparkCommands()` static's sparks. It draws the kinds of fuzzball
-  too, each a `KindArt` (its `seat` and its `fur(ink, lift)`) on a square
-  `KIND_SQUARE` units across, a body `KIND_BODY` in radius, which a game
-  scales to its own square: `polar()` lays a point on it, and `coat()` of a
-  `Coat`, its strands drawn from the `SeededRandom` a game hands in, such as
-  `@fz/core/random`'s `createRandom()`, `strand()` and `strokes()` draw short
-  fur, `STRAND_WIDTH` wide.
+  `staticSparkCommands()` static's sparks. It draws the six kinds of
+  fuzzball too, each told from the others by its fur's outline:
+  `FUZZBALL_KINDS` names them, each a `FuzzballKind`, and `kindArts()` gives
+  each one's `KindArt` (its `seat` and its `fur(ink, lift)`), drawn on a
+  square `KIND_SQUARE` units across with a body `KIND_BODY` in radius, which
+  a game scales to its own square. `polar()` lays a point on that square,
+  and `coat()`, `strand()` and `strokes()` draw short fur, `STRAND_WIDTH`
+  wide. `kindArts()` and `coat()`, of a `Coat`, draw from the `SeededRandom`
+  a game hands in, such as `@fz/core/random`'s `createRandom()`.
 - **`bricks` draws a brick game's brick:** the slab it stands on
   (`slabCommands()`, with its `slabBody()`, `slabFace()` and `slabRadius()`,
   laid out by a `SlabShares`, whose `corner` rounds its corners and whose

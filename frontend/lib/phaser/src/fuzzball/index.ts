@@ -34,3 +34,4 @@ export {
   strand,
   strokes,
 } from "./kind_art";
+export { FUZZBALL_KINDS, type FuzzballKind, kindArts } from "./kinds";
