@@ -42,10 +42,14 @@ import {
   rememberClump,
 } from "../view/timeline/clump_motion";
 import { type Feel, PINNED_FEEL, feelFor } from "../view/timeline/feel";
-import { type Moment, momentOf, sampleOfMoment } from "../view/timeline/moment";
+import {
+  type Moment,
+  isMomentOver,
+  momentOf,
+  sampleOfMoment,
+} from "../view/timeline/moment";
 import { type PlayMs, playMsAtStep } from "../view/timeline/play_ms";
 import { AT_REST, type TimelineSample } from "../view/timeline/sample";
-import type { Timeline } from "../view/timeline/timeline";
 import { BOARD_ATLAS } from "./atlas";
 import { playByKeys } from "./board_keys";
 import { playByPointer } from "./board_pointer";
@@ -423,7 +427,7 @@ export class FuzzDumpScene extends Scene {
     if (moment === null) return AT_REST;
     const now = this.options.playMs();
     const sample = sampleOfMoment(moment, now);
-    if (!isOver(moment, sample, now)) return sample;
+    if (!isMomentOver(moment, sample, now)) return sample;
     this.moment = null;
     this.momentHeard = null;
     return AT_REST;
@@ -473,29 +477,6 @@ export class FuzzDumpScene extends Scene {
     this.tray.layout(this.layout);
     this.options.onLayout(this.layout.css);
   }
-}
-
-/**
- * Returns whether a moment is over at a time of play, as it stands then:
- * past its end, with no effect of it still under way, and no fuzzball it
- * moves, as a landing that springs back past the end is, but those it
- * holds for good, as a game's end holds the pile asleep, which their moods
- * hold from then.
- */
-function isOver(moment: Moment, sample: TimelineSample, now: PlayMs): boolean {
-  return (
-    now >= moment.startMs + moment.timeline.endMs &&
-    sample.effects.length === 0 &&
-    onlyHeld(sample, moment.timeline)
-  );
-}
-
-/** Returns whether each fuzzball a moment's sample still moves is one its timeline holds for good, as true for none. */
-function onlyHeld({ tracks }: TimelineSample, timeline: Timeline): boolean {
-  for (const id of tracks.keys()) {
-    if (timeline.tracks.get(id)?.doneMs !== null) return false;
-  }
-  return true;
 }
 
 /** Returns what builds a Fuzz Dump scene, for the canvas to show. */

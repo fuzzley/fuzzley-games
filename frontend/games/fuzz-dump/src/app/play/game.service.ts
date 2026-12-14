@@ -30,6 +30,7 @@ import {
   describeResume,
   lineAfter,
 } from "../../rules/run/describe";
+import { isSavePoint } from "../../rules/run/saved_game";
 import type { Timing } from "../../rules/timing";
 import type { BoardCommand } from "../../view/input/commands";
 import type { SoundName } from "../../view/sounds/sounds";
@@ -77,13 +78,6 @@ function showsInShell({ type }: PlayEvent): boolean {
 
 /** No sounds, which {@link GameService.takeSounds} hands back where none were asked for, rather than a new list each frame. */
 const NO_SOUNDS: readonly SoundName[] = [];
-
-/** The events that change what a saved game keeps beyond where the clump in play stands. */
-const SAVE_POINTS: ReadonlySet<PlayEvent["type"]> = new Set([
-  "rested",
-  "pocketed",
-  "shook",
-]);
 
 /**
  * Plays the game: holds its play, moves it on by the time the board's
@@ -466,7 +460,7 @@ export class GameService extends RunLifecycle {
     this.lineState.set(lineAfter(this.lineState(), events));
     const said = describeEvents(events);
     if (said !== null) this.announcer.say(said);
-    if (events.some(({ type }) => SAVE_POINTS.has(type))) {
+    if (events.some(isSavePoint)) {
       this.savePointsState.update((points) => points + 1);
     }
     if (events.some(({ type }) => type === "over")) this.end();

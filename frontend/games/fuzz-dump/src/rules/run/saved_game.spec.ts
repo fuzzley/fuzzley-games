@@ -1,4 +1,4 @@
-import { itemAt } from "@fz/core/records";
+import { itemAt, keysOf } from "@fz/core/records";
 import { gameOn } from "../../testing/game_on";
 import { type GoldenGame, goldenGamesOf } from "../../testing/golden";
 import { goldenScript, playRests } from "../../testing/replay";
@@ -6,10 +6,12 @@ import { entryOf } from "../game/arrival";
 import { type Game, newGame } from "../game/game";
 import { move, turn } from "../game/moves";
 import { usePocket } from "../game/pocket";
+import type { PlayEvent } from "../play/events";
 import {
   REPORTED_KEYS,
   SAVED_KEYS,
   type SavedKey,
+  isSavePoint,
   readGame,
   readSavedGame,
   reportedGameOf,
@@ -105,6 +107,32 @@ function withTray(change: (tray: unknown[]) => void): Record<string, unknown> {
   change(tray);
   return { ...kept, tray };
 }
+
+/**
+ * Whether each kind of event changes what a saved game keeps beyond where
+ * the clump in play stands. The compiler holds it to every kind of event,
+ * so a kind the rules gain is weighed here.
+ */
+const SAVES: Readonly<Record<PlayEvent["type"], boolean>> = {
+  arrived: false,
+  moved: false,
+  turned: false,
+  refused: false,
+  stepped: false,
+  rested: true,
+  shook: true,
+  pocketed: true,
+  meterFull: false,
+  level: false,
+  nearRim: false,
+  over: false,
+};
+
+describe("isSavePoint()", () => {
+  it.each(keysOf(SAVES))("says whether a %s event is one", (type) => {
+    expect(isSavePoint({ type })).toBe(SAVES[type]);
+  });
+});
 
 describe("savedGameOf()", () => {
   it("keeps every field of a game under way but whether it is over", () => {

@@ -11,9 +11,9 @@ import { emptyTray, placeAt } from "../../rules/tray/tray";
 import { type SceneName, gameOfScene } from "../../testing/scenes";
 import { layoutOf } from "../board/layout";
 import { PINNED_FEEL } from "./feel";
-import { momentOf, sampleOfMoment } from "./moment";
-import { playMsAtStep, playMsOf } from "./play_ms";
-import { AT_REST } from "./sample";
+import { type Moment, isMomentOver, momentOf, sampleOfMoment } from "./moment";
+import { type PlayMs, playMsAtStep, playMsOf } from "./play_ms";
+import { AT_REST, type TimelineSample } from "./sample";
 
 /** A rest that placed one fuzzball and cleared nothing. */
 const ONE: RestRecord = {
@@ -214,5 +214,83 @@ describe("a moment played by a tuned timing", () => {
 describe("sampleOfMoment()", () => {
   it("leaves the board at rest with no moment", () => {
     expect(sampleOfMoment(null, playMsOf(1000))).toBe(AT_REST);
+  });
+});
+
+describe("isMomentOver()", () => {
+  /** Returns the moment the clump in play on one of the design's boards plays as, dropped at the game's first step. */
+  function droppedOn(name: SceneName): Moment {
+    const play = playOf(gameOfScene(name));
+    const moments: Moment[] = [];
+    play.advance(1, { commands: [{ type: "drop" }] }, ({ event }) => {
+      const moment = momentOf(event, LAYOUT, PINNED_FEEL, play.field.game.tray);
+      if (moment !== null) moments.push(moment);
+    });
+    const [moment] = moments;
+    assert(moment !== undefined, `Nothing came to rest on ${name}.`);
+    return moment;
+  }
+
+  /** Returns the time of play so many milliseconds after a moment's end. */
+  function pastItsEnd(moment: Moment, ms: number): PlayMs {
+    return playMsOf(moment.startMs + moment.timeline.endMs + ms);
+  }
+
+  /** Returns how a moment stands at the first 10 ms from its start at which a fuzzball moves and an effect plays. */
+  function busySample(moment: Moment): TimelineSample {
+    for (let ms = 0; ms < moment.timeline.endMs; ms += 10) {
+      const sample = sampleOfMoment(moment, playMsOf(moment.startMs + ms));
+      if (sample.tracks.size > 0 && sample.effects.length > 0) return sample;
+    }
+    throw new Error("No fuzzball moved while an effect played.");
+  }
+
+  it("is not over before its end, though nothing of it moves or plays", () => {
+    const moment = droppedOn("a-row");
+
+    expect(isMomentOver(moment, AT_REST, pastItsEnd(moment, -1))).toBe(false);
+  });
+
+  it("is over past its end once nothing of it moves or plays", () => {
+    const moment = droppedOn("a-row");
+    const now = pastItsEnd(moment, 5000);
+
+    expect(isMomentOver(moment, sampleOfMoment(moment, now), now)).toBe(true);
+  });
+
+  it("is not over at its end while an effect of it still plays", () => {
+    const moment = droppedOn("a-row");
+    const sample = { ...AT_REST, effects: busySample(moment).effects };
+
+    expect(isMomentOver(moment, sample, pastItsEnd(moment, 0))).toBe(false);
+  });
+
+  it("is not over at its end while a fuzzball it moves still moves", () => {
+    const moment = droppedOn("a-row");
+    const sample = { ...AT_REST, tracks: busySample(moment).tracks };
+
+    expect(isMomentOver(moment, sample, pastItsEnd(moment, 0))).toBe(false);
+  });
+
+  it("is over at its end while it holds the pile asleep", () => {
+    const tray = emptyTray();
+    placeAt(tray, { x: 0, y: 15 }, { kind: "green", id: 7 });
+    const moment = momentOf(
+      { type: "over", at: stepOf(400), byRest: false },
+      LAYOUT,
+      PINNED_FEEL,
+      tray,
+    );
+    assert(moment !== null);
+    const now = pastItsEnd(moment, 0);
+    const sample = sampleOfMoment(moment, now);
+
+    expect({
+      held: sample.tracks.has(7),
+      over: isMomentOver(moment, sample, now),
+    }).toEqual({
+      held: true,
+      over: true,
+    });
   });
 });

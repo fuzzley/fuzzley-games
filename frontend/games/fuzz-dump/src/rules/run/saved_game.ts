@@ -1,6 +1,6 @@
 // A game as storage keeps it under way (C15) and as a bug report keeps it,
 // its fields the game's own, by name, so a field a game gains joins what is
-// kept only where it is listed here.
+// kept only where it is listed here; and the events that change what is kept.
 
 import { isCount, isRecord, isWhole, listOf } from "@fz/core/json";
 import { isOneOf, pick } from "@fz/core/records";
@@ -10,6 +10,7 @@ import { shapesAt } from "../crowd/deal";
 import type { Game } from "../game/game";
 import { levelFor } from "../game/levels";
 import { SHAKE_COST } from "../game/scoring";
+import type { PlayEvent } from "../play/events";
 import { fits } from "../tray/landing";
 import { fullRows } from "../tray/pile";
 import { type Cell, COLUMNS, ROWS } from "../tray/tray";
@@ -44,6 +45,21 @@ export const SAVED_KEYS = [
 
 /** A field of a game kept under way, such as "pocket". */
 export type SavedKey = (typeof SAVED_KEYS)[number];
+
+/** The kinds of event that are save points, as {@link isSavePoint} says. */
+const SAVE_POINTS: ReadonlySet<PlayEvent["type"]> = new Set([
+  "rested",
+  "pocketed",
+  "shook",
+]);
+
+/**
+ * Returns whether an event changes what a saved game keeps beyond where
+ * the clump in play stands, as a rest, a pocketing or a shake does.
+ */
+export function isSavePoint({ type }: Pick<PlayEvent, "type">): boolean {
+  return SAVE_POINTS.has(type);
+}
 
 /** The fields of a game a bug report keeps: those kept under way, and whether it is over. */
 export const REPORTED_KEYS = [
