@@ -1,0 +1,124 @@
+import {
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  output,
+  untracked,
+} from "@angular/core";
+import { GameViewportService } from "@fz/game-ui/viewport";
+import { KeepKeysDirective } from "@fz/phaser/canvas";
+import type { Command } from "../../rules/play/commands";
+import { type BoardButton, ButtonReader } from "../../view/input/buttons";
+import {
+  type ClumpPicture,
+  ClumpPicturesService,
+} from "../clump_pictures/clump_pictures.service";
+import { GameService } from "../play/game.service";
+import { SHAPE_NAMES } from "../waiting/shape_names";
+import { WaitingComponent } from "../waiting/waiting.component";
+import { SHARED_HELD_WAYS } from "./held_ways";
+
+/** A button the controls show. */
+type ControlButton = Extract<BoardButton, "pocket">;
+
+/** Describes Pocket as it shows: the clump in it, its name, and whether it is dim. */
+interface PocketShown {
+  /** The picture of the clump in the pocket, or null while it is empty. */
+  readonly picture: ClumpPicture | null;
+  /** Its name, which says what is in it. */
+  readonly name: string;
+  /** Whether it is dim, as it can't be used now. */
+  readonly dimmed: boolean;
+}
+
+/**
+ * Shows the controls under the board, or beside it on a short screen on its
+ * side (C11): Pocket, with the clump in it, dim until it can be used again;
+ * and Waiting, where the bar has no room for it.
+ *
+ * They are buttons, for a finger, a mouse, the keyboard and a screen reader
+ * alike, each doing what its key on the board does. A press with a finger or
+ * a mouse acts as it lands and leaves the focus where it was, then asks for
+ * the board to take it (`handBack`), so the keys go on playing; a press from
+ * the keyboard, or a screen reader's, keeps the focus on the button. A
+ * button keeps its keys (`fzKeepKeys`), so Space presses it rather than
+ * dropping the clump.
+ */
+@Component({
+  selector: "app-controls",
+  imports: [KeepKeysDirective, WaitingComponent],
+  templateUrl: "./controls.component.html",
+  styleUrl: "./controls.component.scss",
+})
+export class ControlsComponent {
+  protected readonly game = inject(GameService);
+  protected readonly viewport = inject(GameViewportService);
+  private readonly pictures = inject(ClumpPicturesService).pictures;
+  private readonly reader = new ButtonReader(inject(SHARED_HELD_WAYS));
+
+  /** Emits after a press with a finger or a mouse, for the board to take the focus. */
+  readonly handBack = output();
+
+  /** Whether each button is dim now, as it can't be used, so a press on it does nothing. */
+  private readonly dimmed = computed<Readonly<Record<ControlButton, boolean>>>(
+    () => ({ pocket: !this.game.canPocket() }),
+  );
+
+  protected readonly pocket = computed<PocketShown>(() => {
+    const shape = this.game.shown().pocket;
+    return {
+      picture: shape === null ? null : (this.pictures()?.[shape] ?? null),
+      name: `Pocket, ${shape === null ? "empty" : SHAPE_NAMES[shape].one}`,
+      dimmed: this.dimmed().pocket,
+    };
+  });
+
+  constructor() {
+    // A finger's lifting may never come once the game stops, as it does when
+    // the page loses the focus, or once the buttons go, so whatever they hold
+    // is let go then.
+    effect(() => {
+      if (this.game.outcome() !== "playing") {
+        untracked(() => {
+          this.letGo();
+        });
+      }
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.letGo();
+    });
+  }
+
+  /**
+   * Presses a button as a finger or a mouse lands on it, keeping the focus
+   * off it and handing it to the board.
+   */
+  protected pressWithPointer(event: PointerEvent, button: ControlButton): void {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    this.handBack.emit();
+    if (this.dimmed()[button]) return;
+    this.send(this.reader.press(button));
+  }
+
+  /**
+   * Presses a button from the keyboard or a screen reader, which report no
+   * clicks; a finger or a mouse pressed it already, as it landed.
+   */
+  protected pressFromKeys(event: MouseEvent, button: ControlButton): void {
+    if (event.detail !== 0 || this.dimmed()[button]) return;
+    this.send(this.reader.press(button));
+  }
+
+  /** Lets go of every button held. */
+  private letGo(): void {
+    this.send(this.reader.letGo());
+  }
+
+  /** Hands the game what the buttons ask. */
+  private send(commands: readonly Command[]): void {
+    for (const command of commands) this.game.command(command);
+  }
+}

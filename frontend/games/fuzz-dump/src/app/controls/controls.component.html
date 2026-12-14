@@ -1,0 +1,27 @@
+<!-- Where the bar has no room for it. -->
+@if (viewport.isCompact()) {
+  <app-waiting [counts]="game.shown().waiting" />
+}
+
+@let pocketShown = pocket();
+<button
+  type="button"
+  class="fz-button fz-button-secondary pocket"
+  fzKeepKeys
+  [attr.aria-label]="pocketShown.name"
+  [attr.aria-disabled]="pocketShown.dimmed"
+  (pointerdown)="pressWithPointer($event, 'pocket')"
+  (click)="pressFromKeys($event, 'pocket')"
+>
+  <span class="slot">
+    @if (pocketShown.picture; as picture) {
+      <img
+        alt=""
+        [src]="picture.src"
+        [style.--across]="picture.across"
+        [style.--down]="picture.down"
+      />
+    }
+  </span>
+  <span class="word">Pocket</span>
+</button>

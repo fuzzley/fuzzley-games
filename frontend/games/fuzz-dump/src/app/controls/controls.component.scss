@@ -1,0 +1,67 @@
+// Pocket and the other controls in a grid of 2 columns, as wide as the room
+// under the board allows up to `$widest`, or the room beside it, with Waiting
+// across the top where it shows. A container, so the narrow column beside
+// the board on a short screen on its side stacks what is in each button.
+
+// How tall Pocket, Shake and the touch buttons are at least (C11).
+$tall: 56px;
+
+// The widest the controls grow, under a board that leaves them more room.
+$widest: 400px;
+
+// Under this width a button's picture stands over its word, as in the column
+// beside the board.
+$narrow: 240px;
+
+:host {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: 0 1 auto;
+  gap: var(--fz-space-2);
+  width: 100%;
+  max-width: $widest;
+  container: controls / inline-size;
+}
+
+app-waiting {
+  grid-column: 1 / -1;
+}
+
+// A button of the house's, squarer, its picture or meter beside its word.
+.pocket {
+  gap: var(--fz-space-3);
+  min-height: $tall;
+  padding: 0 var(--fz-space-3);
+  border-radius: var(--fz-radius-lg);
+  font-size: var(--fz-font-md);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+// Room for the widest clump, 4 squares by 2, so the word never moves, and
+// the clump in it at its own size, centered.
+.slot {
+  --square: 10px;
+
+  display: grid;
+  place-items: center;
+  width: calc(4 * var(--square));
+  height: calc(2 * var(--square));
+  flex: none;
+}
+
+img {
+  display: block;
+  width: calc(var(--across) * var(--square));
+  height: calc(var(--down) * var(--square));
+}
+
+@container controls (width < #{$narrow}) {
+  .pocket {
+    flex-direction: column;
+    gap: var(--fz-space-1);
+    padding: var(--fz-space-1);
+    font-size: var(--fz-font-sm);
+  }
+}
