@@ -12,8 +12,11 @@ import { eyesOffsetOf } from "../art/eyes";
 import { boltShapeOf } from "../art/static";
 import { eyesFrame, kindFrame } from "../art/frame_names";
 import { AT_PEACE, type Mood, type Moods } from "../life/moods";
+import { PINNED_FEEL } from "../timeline/feel";
+import { partsOf } from "../timeline/parts";
 import {
   AT_REST,
+  type EffectPart,
   type TimelineSample,
   type TrackSample,
 } from "../timeline/sample";
@@ -53,6 +56,13 @@ function moving(id: number, track: TrackSample): TimelineSample {
 /** Returns the fuzzball a frame draws under an id. */
 function drawn(frame: Frame, id: number): FuzzballDraw | undefined {
   return frame.fuzzballs.find((fuzzball) => fuzzball.id === id);
+}
+
+/** Returns every number in a value, however deep in its records and lists. */
+function numbersIn(value: unknown): number[] {
+  if (typeof value === "number") return [value];
+  if (typeof value !== "object" || value === null) return [];
+  return Object.values(value).flatMap(numbersIn);
 }
 
 describe("frameOf()", () => {
@@ -251,6 +261,31 @@ describe("frameOf()", () => {
       );
     });
 
+    it("is drawn in its own kind where the moment has it once it has left the tray, over those at rest", () => {
+      const game = shownGame(gameOn(["4......."], null));
+
+      const frame = frameOf({
+        game,
+        layout: LAYOUT,
+        sample: moving(9, TRACK),
+        moods: new Map(),
+      });
+
+      const { squares, square } = LAYOUT;
+      const resting = drawn(frame, 1)?.depth ?? Number.POSITIVE_INFINITY;
+      expect({
+        ...drawn(frame, 9),
+        over: (drawn(frame, 9)?.depth ?? 0) > resting,
+      }).toMatchObject({
+        body: kindFrame("amber", "on-end"),
+        eyes: eyesFrame("eep"),
+        x: squares.x + 3.25 * square,
+        y: squares.y + 9.5 * square,
+        alpha: 0.5,
+        over: true,
+      });
+    });
+
     it("draws as it would at rest once the moment has brought it to rest in its square", () => {
       const game = shownGame(gameOn(["3......."], null));
       const atRest = frameAtRest(game);
@@ -414,14 +449,13 @@ describe("frameOf()", () => {
 
     it("stay lit while the points fade with nothing moving", () => {
       const game = shownGame(gameOn(["4......."], TEE));
-      const score: TimelineEffect = {
+      const score: EffectPart = {
         what: "score",
-        atMs: 0,
-        ms: 900,
-        at: { x: 4, y: 15.5 },
+        at: { x: 4, y: 15 },
         points: 100,
+        alpha: 0.5,
       };
-      const sample = { ...AT_REST, effects: [{ effect: score, sinceMs: 600 }] };
+      const sample = { ...AT_REST, parts: [score] };
 
       const frame = frameOf({ game, layout: LAYOUT, sample, moods: new Map() });
 
@@ -537,12 +571,9 @@ describe("frameOf(), of the rails", () => {
 });
 
 describe("frameOf(), of the moment's effects", () => {
-  /** Returns the effects drawn on a board with nothing on it and an effect so long under way. */
-  function effectsOf(
-    effect: TimelineEffect,
-    sinceMs: number,
-  ): Frame["effects"] {
-    const sample = { ...AT_REST, effects: [{ effect, sinceMs }] };
+  /** Returns the effects drawn on a board with nothing on it while the moment's effects show the parts given. */
+  function effectsOf(...parts: readonly EffectPart[]): Frame["effects"] {
+    const sample = { ...AT_REST, parts };
     const game = shownGame(gameOn([], null));
     return frameOf({ game, layout: LAYOUT, sample, moods: new Map() }).effects;
   }
@@ -553,96 +584,97 @@ describe("frameOf(), of the moment's effects", () => {
     return { x: squares.x + x * square, y: squares.y + y * square };
   }
 
-  it("draw a bolt along its row as far as its head has come, in its row's shape, a spark at its head", () => {
-    const bolt: TimelineEffect = {
+  it("draw a bolt as far as its head has come, in the shape its wave, row and flicker pick", () => {
+    const effects = effectsOf({
       what: "bolt",
-      atMs: 300,
-      ms: 160,
-      wave: 0,
+      wave: 1,
       row: 15,
-      from: { x: 0, y: 15.5 },
-      to: { x: 8, y: 15.5 },
-    };
-
-    const effects = effectsOf(bolt, 40);
+      from: { x: -0.4, y: 15.5 },
+      to: { x: 8.4, y: 15.5 },
+      head: { x: 2, y: 15.5 },
+      flicker: 3,
+      alpha: 0.6,
+    });
 
     expect(effects).toEqual([
       {
         what: "bolt",
-        // The stand-in keys the shape on the bolt's start in place of its wave.
-        frame: boltShapeOf(300, 15, 0),
-        from: onCanvas(0, 15.5),
-        to: onCanvas(8, 15.5),
+        frame: boltShapeOf(1, 15, 3),
+        from: onCanvas(-0.4, 15.5),
+        to: onCanvas(8.4, 15.5),
         head: onCanvas(2, 15.5),
-        alpha: 1,
+        alpha: 0.6,
       },
-      { what: "spark", spark: "head", at: onCanvas(2, 15.5), alpha: 1 },
     ]);
   });
 
-  it("draw sparks whole where they spring", () => {
-    const sparks: TimelineEffect = {
-      what: "sparks",
-      atMs: 0,
-      ms: 300,
-      at: { x: 2.5, y: 10.5 },
-    };
-
-    const effects = effectsOf(sparks, 150);
+  it("draw a spark of static as the spark at a bolt's head, as faded as it is", () => {
+    const effects = effectsOf({
+      what: "spark",
+      at: { x: 2, y: 15.5 },
+      alpha: 0.5,
+    });
 
     expect(effects).toEqual([
-      { what: "spark", spark: "head", at: onCanvas(2.5, 10.5), alpha: 1 },
+      { what: "spark", spark: "head", at: onCanvas(2, 15.5), alpha: 0.5 },
     ]);
   });
 
-  it("draw each tuft whole where they spring, turned evenly about it", () => {
-    const tufts: TimelineEffect = {
-      what: "tufts",
-      atMs: 0,
-      at: { x: 3.5, y: 12.5 },
+  it("draw a tuft where it has been thrown, turned, sized and faded as it is", () => {
+    const effects = effectsOf({
+      what: "tuft",
+      at: { x: 3.7, y: 12.1 },
       kind: "pink",
-      id: 1,
-      count: 4,
-    };
-
-    const effects = effectsOf(tufts, 0);
-
-    const tuft = { what: "tuft", at: onCanvas(3.5, 12.5), kind: "pink" };
-    expect(effects).toEqual(
-      [0, 0.5, 1, 1.5].map((half) => ({
-        ...tuft,
-        turn: half * Math.PI,
-        scale: 1,
-        alpha: 1,
-      })),
-    );
-  });
-
-  it("fade the points evenly over their time", () => {
-    const score: TimelineEffect = {
-      what: "score",
-      atMs: 0,
-      ms: 800,
-      at: { x: 4, y: 14.5 },
-      points: 100,
-    };
-
-    const effects = effectsOf(score, 200);
+      turn: 1.2,
+      scale: 1,
+      alpha: 0.4,
+    });
 
     expect(effects).toEqual([
-      { what: "score", at: onCanvas(4, 14.5), points: 100, alpha: 0.75 },
+      {
+        what: "tuft",
+        at: onCanvas(3.7, 12.1),
+        kind: "pink",
+        turn: 1.2,
+        scale: 1,
+        alpha: 0.4,
+      },
     ]);
   });
 
-  it("draw nothing for a shake, which shifts the board", () => {
-    const shake: TimelineEffect = {
-      what: "shake",
-      atMs: 0,
-      ms: 400,
-      holdMs: 0,
-      px: 7,
-    };
+  it("draw the points and a chain's mark where they have risen to, as faded as they are", () => {
+    const effects = effectsOf(
+      { what: "score", at: { x: 4, y: 14 }, points: 300, alpha: 1 },
+      { what: "chain", at: { x: 4, y: 11 }, times: 2, alpha: 0.75 },
+    );
 
-    expect(effectsOf(shake, 100)).toEqual([]);
+    expect(effects).toEqual([
+      { what: "score", at: onCanvas(4, 14), points: 300, alpha: 1 },
+      { what: "chain", at: onCanvas(4, 11), times: 2, alpha: 0.75 },
+    ]);
+  });
+
+  it("draw each effect of no time as it starts in finite numbers", () => {
+    const at = { x: 2.5, y: 10.5 };
+    const row = { from: { x: 0, y: 10.5 }, to: { x: 8, y: 10.5 } };
+    const timeline: readonly TimelineEffect[] = [
+      { what: "bolt", atMs: 0, ms: 0, wave: 0, row: 10, ...row },
+      { what: "sparks", atMs: 0, ms: 0, at },
+      { what: "tufts", atMs: 0, at, kind: "blue", id: 3, count: 2 },
+      { what: "score", atMs: 0, ms: 0, at, points: 100 },
+      { what: "chain", atMs: 0, ms: 0, at, times: 2 },
+      { what: "shake", atMs: 0, ms: 0, holdMs: 0, px: 7 },
+    ];
+    const live = timeline.map((effect) => ({ effect, sinceMs: 0 }));
+
+    const effects = effectsOf(...partsOf(live, PINNED_FEEL));
+
+    expect({
+      drawn: effects.map(({ what }) => what),
+      finite: numbersIn(effects).every(Number.isFinite),
+    }).toEqual({
+      drawn: ["bolt", "spark", "tuft", "tuft", "score", "chain"],
+      finite: true,
+    });
   });
 });

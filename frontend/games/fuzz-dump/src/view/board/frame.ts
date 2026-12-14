@@ -1,7 +1,7 @@
 // Every place a frame holds is in device pixels on the canvas.
 
-import { type Square, squareOf } from "@fz/core/grid";
-import { clamp, fadeAlpha, lerp, shareDone } from "@fz/core/math";
+import { type Square, indexOf, squareOf } from "@fz/core/grid";
+import { clamp } from "@fz/core/math";
 import type { Shift } from "@fz/core/motion";
 import { itemAt } from "@fz/core/records";
 import type { PixelRect } from "@fz/phaser/layout";
@@ -23,7 +23,11 @@ import {
   kindFrame,
 } from "../art/frame_names";
 import { AT_PEACE, type Mood, type Moods } from "../life/moods";
-import type { LiveEffect, TimelineSample } from "../timeline/sample";
+import type {
+  EffectPart,
+  TimelineSample,
+  TrackSample,
+} from "../timeline/sample";
 import type { Look, Place } from "../timeline/timeline";
 import { clumpFuzzballId } from "./clump_ids";
 import type { BoardLayout, Rails } from "./layout";
@@ -100,6 +104,13 @@ export type EffectDraw =
       readonly at: Point;
       readonly points: number;
       readonly alpha: number;
+    }
+  | {
+      readonly what: "chain";
+      readonly at: Point;
+      /** The wave's place in its chain, written "×2". */
+      readonly times: number;
+      readonly alpha: number;
     };
 
 /** Describes everything the scene draws of the board at one time. */
@@ -155,14 +166,7 @@ const RAIL_SPARK = { out: 0.22, up: 0.2 } as const;
  * Returns the frame the scene draws: the board shaken as the moment has
  * it, the lanes under the clump in play lit, the rails as full as the
  * meter and sparking once it is full, and every fuzzball of the tray and
- * of the clump in play.
- *
- * Stand-in (V2): each effect of the moment is drawn plainly from the
- * timeline's own, till the sample hands each resolved: a bolt's head
- * coming on evenly, its shape keyed on its start in place of its wave and
- * never flickering, sparks and tufts whole where they spring, and the
- * points fading evenly. A fuzzball a moment moves out of the tray isn't
- * drawn till its track carries its kind.
+ * of the clump in play, and those the moment moves out of the tray.
  */
 export function frameOf({ game, layout, sample, moods }: FrameInput): Frame {
   const railFill = clamp(game.static / SHAKE_COST, 0, 1);
@@ -179,56 +183,35 @@ export function frameOf({ game, layout, sample, moods }: FrameInput): Frame {
     fuzzballs: [
       ...trayFuzzballs(game, layout, sample, moods),
       ...clumpFuzzballs(game, layout, moods),
+      ...movedOutFuzzballs(game, layout, sample),
     ],
     effects: [
-      ...sample.effects.flatMap((live) => effectDraws(live, layout)),
+      ...sample.parts.map((part) => effectDraw(part, layout)),
       ...(game.meterFull ? railSparks(layout) : []),
     ],
   };
 }
 
-/** Returns an effect under way as the scene draws it, as many draws as it shows; none for a chain, not yet drawn, or a shake, which the board's shift shows. */
-function effectDraws(
-  { effect, sinceMs }: LiveEffect,
-  layout: BoardLayout,
-): readonly EffectDraw[] {
-  const onCanvas = (place: Place): Point => canvasPointOf(place, layout);
-  switch (effect.what) {
+/** Returns what an effect under way shows as the scene draws it: the sample's part, on the canvas, a bolt in its shape. */
+function effectDraw(part: EffectPart, layout: BoardLayout): EffectDraw {
+  switch (part.what) {
     case "bolt": {
-      const from = onCanvas(effect.from);
-      const to = onCanvas(effect.to);
-      const done = shareDone(0, sinceMs, effect.ms);
-      const head = { x: lerp(from.x, to.x, done), y: lerp(from.y, to.y, done) };
-      const row = Math.floor(effect.from.y);
-      const frame = boltShapeOf(effect.atMs, row, 0);
-      return [
-        { what: "bolt", frame, from, to, head, alpha: 1 },
-        { what: "spark", spark: "head", at: head, alpha: 1 },
-      ];
+      const { wave, row, flicker, alpha } = part;
+      return {
+        what: "bolt",
+        frame: boltShapeOf(wave, row, flicker),
+        from: canvasPointOf(part.from, layout),
+        to: canvasPointOf(part.to, layout),
+        head: canvasPointOf(part.head, layout),
+        alpha,
+      };
     }
-    case "sparks":
-      return [
-        { what: "spark", spark: "head", at: onCanvas(effect.at), alpha: 1 },
-      ];
-    case "tufts": {
-      const { at, kind, count } = effect;
-      return Array.from({ length: count }, (_, index) => ({
-        what: "tuft",
-        at: onCanvas(at),
-        kind,
-        turn: (2 * Math.PI * index) / count,
-        scale: 1,
-        alpha: 1,
-      }));
-    }
-    case "score": {
-      const alpha = fadeAlpha(shareDone(0, sinceMs, effect.ms));
-      const { at, points } = effect;
-      return [{ what: "score", at: onCanvas(at), points, alpha }];
-    }
+    case "spark":
+      return { ...part, spark: "head", at: canvasPointOf(part.at, layout) };
+    case "tuft":
+    case "score":
     case "chain":
-    case "shake":
-      return [];
+      return { ...part, at: canvasPointOf(part.at, layout) };
   }
 }
 
@@ -294,9 +277,7 @@ function trayFuzzballs(
     const track = sample.tracks.get(cell.id);
     const { id, kind } = cell;
     if (track) {
-      const looking = { face: track.face, gaze: STRAIGHT_OUT };
-      const who = { id, kind, depth: DEPTHS.moving + index };
-      draws.push(drawOf(who, track.look, looking, layout));
+      draws.push(movedDraw(id, track, index, layout));
       return;
     }
     const mood = moods.get(id) ?? AT_PEACE;
@@ -332,6 +313,41 @@ function clumpFuzzballs(
       layout,
     );
   });
+}
+
+/**
+ * Returns each fuzzball the moment moves that is no longer in the tray, as
+ * a wave's cleared fuzzballs are while they hop off, as the scene draws it:
+ * in its own kind, where the moment has it and in its face there, among
+ * those it moves by the square it is over.
+ */
+function movedOutFuzzballs(
+  game: ShownGame,
+  layout: BoardLayout,
+  sample: TimelineSample,
+): readonly FuzzballDraw[] {
+  const inTray = new Set(game.tray.map((cell) => cell?.id));
+  const draws: FuzzballDraw[] = [];
+  for (const [id, track] of sample.tracks) {
+    if (inTray.has(id)) continue;
+    const over = {
+      x: clamp(Math.floor(track.look.x), 0, COLUMNS - 1),
+      y: clamp(Math.floor(track.look.y), 0, ROWS - 1),
+    };
+    draws.push(movedDraw(id, track, indexOf(over, COLUMNS), layout));
+  }
+  return draws;
+}
+
+/** Returns a fuzzball a moment moves as the scene draws it, in its kind, look and face there, among the others by the tray's place given. */
+function movedDraw(
+  id: number,
+  { kind, look, face }: TrackSample,
+  index: number,
+  layout: BoardLayout,
+): FuzzballDraw {
+  const who = { id, kind, depth: DEPTHS.moving + index };
+  return drawOf(who, look, { face, gaze: STRAIGHT_OUT }, layout);
 }
 
 /**

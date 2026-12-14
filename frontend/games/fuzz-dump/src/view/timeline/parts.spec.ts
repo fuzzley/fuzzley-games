@@ -1,6 +1,6 @@
 import { shakeOf } from "@fz/core/motion";
 import { type Feel, PINNED_FEEL, feelFor } from "./feel";
-import type { EffectPart } from "./parts";
+import { type EffectPart, partsOf } from "./parts";
 import { sampleAt } from "./sample";
 import type { Timeline, TimelineEffect } from "./timeline";
 
@@ -18,7 +18,7 @@ function partsAt(timeline: Timeline, ms: number): readonly EffectPart[] {
 }
 
 /** Returns the parts of one kind of a list. */
-function partsOf<W extends EffectPart["what"]>(
+function partsOfKind<W extends EffectPart["what"]>(
   parts: readonly EffectPart[],
   what: W,
 ): readonly Extract<EffectPart, { what: W }>[] {
@@ -55,6 +55,15 @@ const SCORE: TimelineEffect = {
   ms: 800,
   at: { x: 4, y: 12.3 },
   points: 300,
+};
+
+/** A shake as a wave of 4 rows sets one off: 2.5 device pixels each way. */
+const HELD_SHAKE: TimelineEffect = {
+  what: "shake",
+  atMs: 0,
+  ms: 530,
+  holdMs: 0,
+  px: 2.5,
 };
 
 describe("an effect as sampled", () => {
@@ -109,7 +118,7 @@ describe("an effect as sampled", () => {
     const timeline = timelineWith([BOLT], feelFor(PINNED_FEEL, false));
 
     const flickers = [60, 150, 300].map(
-      (ms) => partsOf(partsAt(timeline, ms), "bolt")[0]?.flicker,
+      (ms) => partsOfKind(partsAt(timeline, ms), "bolt")[0]?.flicker,
     );
 
     expect(flickers).toEqual([0, 0, 0]);
@@ -126,12 +135,12 @@ describe("an effect as sampled", () => {
     ]);
   });
 
-  it("throws each tuft from where it is thrown, at a square's size, each its own way, the same each time", () => {
+  it("throws each tuft from where it is thrown, at its frame's own size, each its own way, the same each time", () => {
     const timeline = timelineWith([TUFTS]);
 
-    const thrown = partsOf(partsAt(timeline, 100), "tuft");
-    const flying = partsOf(partsAt(timeline, 300), "tuft");
-    const again = partsOf(partsAt(timeline, 300), "tuft");
+    const thrown = partsOfKind(partsAt(timeline, 100), "tuft");
+    const flying = partsOfKind(partsAt(timeline, 300), "tuft");
+    const again = partsOfKind(partsAt(timeline, 300), "tuft");
 
     expect({
       thrown: thrown.map(({ at, scale, alpha, kind }) => ({
@@ -159,8 +168,8 @@ describe("an effect as sampled", () => {
     // By 200 ms and 400 ms in, the air has let a tuft go (1 - e^-1) and
     // (1 - e^-2) of the way its throw takes it, while it falls 0.9 a
     // square for each second squared.
-    const at200 = partsOf(partsAt(timeline, 100 + 200), "tuft");
-    const at400 = partsOf(partsAt(timeline, 100 + 400), "tuft");
+    const at200 = partsOfKind(partsAt(timeline, 100 + 200), "tuft");
+    const at400 = partsOfKind(partsAt(timeline, 100 + 400), "tuft");
     const ratio = (1 - Math.exp(-2)) / (1 - Math.exp(-1));
 
     const ratios = at400.map((late, index) => {
@@ -180,7 +189,7 @@ describe("an effect as sampled", () => {
   it("fades a tuft as the square of its time", () => {
     const timeline = timelineWith([TUFTS]);
 
-    const early = partsOf(partsAt(timeline, 100 + 200), "tuft");
+    const early = partsOfKind(partsAt(timeline, 100 + 200), "tuft");
 
     expect(
       early.every(
@@ -194,7 +203,9 @@ describe("an effect as sampled", () => {
     const timeline = timelineWith([TUFTS]);
     const times = Array.from({ length: 35 }, (_, step) => 100 + step * 20);
 
-    const flying = times.map((ms) => partsOf(partsAt(timeline, ms), "tuft"));
+    const flying = times.map((ms) =>
+      partsOfKind(partsAt(timeline, ms), "tuft"),
+    );
 
     expect({
       faded: flying.flat().every(({ alpha }) => alpha > 0),
@@ -206,12 +217,14 @@ describe("an effect as sampled", () => {
     const timeline = timelineWith([SCORE]);
 
     const lines = [0, 400, 680, 800].map((ms) =>
-      partsOf(partsAt(timeline, ms), "score").map(({ at, points, alpha }) => [
-        at.x,
-        at.y.toFixed(4),
-        points,
-        alpha.toFixed(4),
-      ]),
+      partsOfKind(partsAt(timeline, ms), "score").map(
+        ({ at, points, alpha }) => [
+          at.x,
+          at.y.toFixed(4),
+          points,
+          alpha.toFixed(4),
+        ],
+      ),
     );
 
     // Halfway, the cubic ease out has gone 7/8 of the way.
@@ -236,6 +249,44 @@ describe("an effect as sampled", () => {
         alpha: 1,
       },
     ]);
+  });
+
+  it("shows an effect of no time all the way through as it starts", () => {
+    const at = { x: 2, y: 9.5 };
+    const effects: readonly TimelineEffect[] = [
+      { ...BOLT, ms: 0 },
+      { what: "sparks", atMs: 0, ms: 0, at },
+      { ...SCORE, ms: 0 },
+      { what: "chain", atMs: 0, ms: 0, at, times: 3 },
+    ];
+
+    const parts = partsOf(
+      effects.map((effect) => ({ effect, sinceMs: 0 })),
+      PINNED_FEEL,
+    );
+
+    // Risen all the way, the points and the mark stand 0.7 of a square up.
+    expect(parts).toEqual([
+      {
+        what: "bolt",
+        wave: 1,
+        row: 14,
+        from: BOLT.from,
+        to: BOLT.to,
+        head: BOLT.to,
+        flicker: 0,
+        alpha: 1,
+      },
+      { what: "spark", at, alpha: 0 },
+      { what: "score", at: { x: 4, y: 12.3 - 0.7 }, points: 300, alpha: 0 },
+      { what: "chain", at: { x: 2, y: 9.5 - 0.7 }, times: 3, alpha: 0 },
+    ]);
+  });
+
+  it("shows no part for a shake, which the board's shift shows", () => {
+    const parts = partsOf([{ effect: HELD_SHAKE, sinceMs: 100 }], PINNED_FEEL);
+
+    expect(parts).toEqual([]);
   });
 
   it("lists each effect under way with how long since it began", () => {

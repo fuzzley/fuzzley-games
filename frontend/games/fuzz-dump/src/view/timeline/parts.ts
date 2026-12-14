@@ -44,7 +44,7 @@ export type EffectPart =
       readonly kind: KindId;
       /** How far it is turned, in radians. */
       readonly turn: number;
-      /** Its size against a square's. */
+      /** How large it is, 1 at its frame's own size. */
       readonly scale: number;
       readonly alpha: number;
     }
@@ -104,7 +104,7 @@ export function partsOf(
         parts.push({
           what: "spark",
           at: effect.at,
-          alpha: 1 - sinceMs / effect.ms,
+          alpha: 1 - doneOf(sinceMs, effect.ms),
         });
         break;
       case "tufts":
@@ -155,7 +155,7 @@ function boltParts(
   parts: EffectPart[],
 ): void {
   const { from, to, ms } = effect;
-  const run = ms > 0 ? Math.min(1, sinceMs / ms) : 1;
+  const run = doneOf(sinceMs, ms);
   const head = {
     x: from.x + (to.x - from.x) * run,
     y: from.y + (to.y - from.y) * run,
@@ -221,7 +221,7 @@ function linePart(
   sinceMs: number,
   feel: Feel,
 ): EffectPart {
-  const done = sinceMs / effect.ms;
+  const done = doneOf(sinceMs, effect.ms);
   const at = {
     x: effect.at.x,
     y: effect.at.y - feel.scoreRise * SHARED_EASE.out(done),
@@ -233,4 +233,9 @@ function linePart(
   return effect.what === "score"
     ? { what: "score", at, points: effect.points, alpha }
     : { what: "chain", at, times: effect.times, alpha };
+}
+
+/** Returns how far through its time an effect is, from 0 to 1: all the way for one of no time. */
+function doneOf(sinceMs: number, ms: number): number {
+  return ms > 0 ? Math.min(1, sinceMs / ms) : 1;
 }

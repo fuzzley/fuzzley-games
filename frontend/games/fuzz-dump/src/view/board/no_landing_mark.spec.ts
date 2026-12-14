@@ -30,6 +30,8 @@ import {
 } from "../../testing/golden";
 import { gameOn } from "../../testing/game_on";
 import { SCENE_NAMES, gameOfScene } from "../../testing/scenes";
+import { PINNED_FEEL } from "../timeline/feel";
+import { partsOf } from "../timeline/parts";
 import {
   AT_REST,
   type LiveEffect,
@@ -142,8 +144,9 @@ function onSquares({ x, y }: Point): boolean {
 
 /**
  * Returns what a state's frame may draw: each fuzzball of the tray in its
- * square, or where the moment has it, and each of the clump in play's in
- * its square; no effect on the squares but those the moment's own effects
+ * square, or where the moment has it, each the moment moves out of the
+ * tray where it has it, and each of the clump in play's in its square; no
+ * effect on the squares but those the moment's own effects
  * draw on an empty board; and no lane lit but a whole column under the
  * clump.
  */
@@ -157,6 +160,9 @@ function allowedIn({ game, sample }: State): Drawn {
         ? [{ id: cell.id, x: track.look.x, y: track.look.y }]
         : [{ id: cell.id, x: square.x + 0.5, y: square.y + 0.5 }];
     }),
+    ...[...sample.tracks]
+      .filter(([id]) => !game.tray.some((cell) => cell?.id === id))
+      .map(([id, { look }]) => ({ id, x: look.x, y: look.y })),
     ...(game.clump === null ? [] : squaresOf(game.clump)).map((at, place) => ({
       id: clumpFuzzballId(place),
       x: at.x + 0.5,
@@ -188,7 +194,7 @@ function goldenStates(player: GoldenPlayer): State[] {
  * Returns a random state: a pile of a random height, a clump of a random
  * shape and turn where it has room, or none, the game over at times, the
  * meter as full as it may be, and some of the pile moving to places
- * between squares at times.
+ * between squares at times, some of that out of the tray.
  */
 function randomState(seed: number): State {
   const random = createRandom(seed);
@@ -236,7 +242,16 @@ function randomState(seed: number): State {
   const effects = [...tracks].flatMap(([id, { look }]) =>
     effectsAt(look, cellOf(tray, id), random() * 400),
   );
-  return { game: shownGame(game), sample: { ...AT_REST, tracks, effects } };
+  const parts = partsOf(effects, PINNED_FEEL);
+  // Half of those it moves have left the tray, as a wave's cleared fuzzballs do.
+  const left = new Set(
+    moving.filter(() => random() < 0.5).map((cell) => cell.id),
+  );
+  const kept = tray.map((cell) => (cell && left.has(cell.id) ? null : cell));
+  return {
+    game: shownGame({ ...game, tray: kept }),
+    sample: { ...AT_REST, tracks, effects, parts },
+  };
 }
 
 /** Returns the fuzzball of a tray under an id. */
