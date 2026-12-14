@@ -119,7 +119,7 @@ export function energyShares(x: Signal): EnergyShares {
     for (let bin = 1; bin < power.length; bin++) {
       if (within((bin * SR) / size)) part += power[bin]!;
     }
-    return part / Math.max(1e-20, total);
+    return total === 0 ? 0 : part / total;
   };
   return {
     under: (freq) => share((at) => at < freq),

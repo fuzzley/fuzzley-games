@@ -94,6 +94,15 @@ describe("energyShares", () => {
     ]);
   });
 
+  it("reads all of a very quiet tone's energy over a frequency under it", () => {
+    const shares = energyShares(onBin(93, 1e-12));
+
+    expect([shares.under(500), shares.over(500)]).toEqual([
+      expect.closeTo(0, 9) as unknown,
+      expect.closeTo(1, 9) as unknown,
+    ]);
+  });
+
   it("reads none of a silent sound's energy anywhere", () => {
     const shares = energyShares(silence(0.1));
 
