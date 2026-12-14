@@ -1,11 +1,13 @@
 import {
   Component,
   ElementRef,
+  afterRenderEffect,
   computed,
   inject,
   signal,
   viewChild,
 } from "@angular/core";
+import { GameViewportService } from "@fz/game-ui/viewport";
 import {
   CanvasCardsComponent,
   PhaserCanvasComponent,
@@ -18,6 +20,8 @@ import { type CssRect, cssRectStyle, rectAttribute } from "@fz/phaser/layout";
 import { ThemeService } from "@fz/ui/theme";
 import { COLUMNS, ROWS } from "../../rules/tray/tray";
 import type { FuzzDumpSceneOptions } from "../../scene/fuzz_dump_scene";
+import { GameService } from "../play/game.service";
+import { SettingsService } from "../settings/settings.service";
 import { boardPalette } from "./board_palette";
 
 /**
@@ -46,6 +50,9 @@ import { boardPalette } from "./board_palette";
 })
 export class BoardComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly game = inject(GameService);
+  private readonly settings = inject(SettingsService);
+  private readonly viewport = inject(GameViewportService);
   private readonly canvas = viewChild.required(PhaserCanvasComponent);
 
   protected readonly across = COLUMNS;
@@ -88,11 +95,22 @@ export class BoardComponent {
    */
   private readonly palette = boardPalette(inject(ThemeService));
 
-  /** What the scene is handed: plain functions over the board. */
+  /** What the scene is handed: plain functions over the game. */
   private readonly sceneOptions: FuzzDumpSceneOptions = {
+    tick: (deltaMs, hear) => {
+      this.game.tick(deltaMs, hear);
+    },
+    run: () => this.game.runs(),
+    shown: () => this.game.shown(),
+    playMs: () => this.game.playMs(),
     palette: () => this.palette(),
+    motion: () => this.viewport.allowsMotion(),
+    sound: () => this.settings.settings().sound,
     onLayout: (board) => {
       this.laidOut.set(board);
+    },
+    command: (command) => {
+      this.game.command(command);
     },
   };
 
@@ -109,4 +127,12 @@ export class BoardComponent {
     "Fuzz Dump",
     this.host.nativeElement,
   );
+
+  constructor() {
+    // A game can't start, or go on, before the scene that moves it is drawn.
+    // After rendering, since the canvas's state needs the scene it is given.
+    afterRenderEffect(() => {
+      this.game.setDrawn(this.canvas().state() === "ready");
+    });
+  }
 }

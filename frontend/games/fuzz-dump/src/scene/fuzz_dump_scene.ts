@@ -7,21 +7,55 @@ import {
   viewportOf,
 } from "@fz/phaser/scene";
 import { Scene } from "phaser";
-import { layoutOf } from "../view/board/layout";
+import type { ShownGame } from "../rules/game/shown";
+import type { PlayEvent } from "../rules/play/events";
+import { type Frame, frameOf } from "../view/board/frame";
+import { type BoardLayout, layoutOf } from "../view/board/layout";
 import type { TrayPalette } from "../view/colors/palette";
+import type { BoardCommand } from "../view/input/commands";
+import { createMemory, moodsOf, remember } from "../view/life/moods";
+import { PINNED_FEEL } from "../view/timeline/feel";
+import { type Moment, momentOf, sampleOfMoment } from "../view/timeline/moment";
+import type { PlayMs } from "../view/timeline/play_ms";
 import { TrayPainter } from "./tray_painter";
 
 /** What the scene asks of the shell, and tells it. */
 export interface FuzzDumpSceneOptions {
+  /**
+   * Moves the game on by the time a frame took, in milliseconds, handing
+   * `hear` each event of the play since the last frame, once.
+   */
+  readonly tick: (deltaMs: number, hear: (event: PlayEvent) => void) => void;
+  /**
+   * Returns how many games have begun since the page loaded, each new game
+   * or game taken up adding one; at a new number the scene forgets the last
+   * game's past.
+   */
+  readonly run: () => number;
+  /** Returns the game to draw, as the rules show it now. */
+  readonly shown: () => ShownGame;
+  /** Returns how long the game has played, which pause stops, and by which its moments play out. */
+  readonly playMs: () => PlayMs;
   /** Returns the colors to draw in; a new value repaints the board. */
   readonly palette: () => TrayPalette;
+  /** Returns whether the player welcomes motion. */
+  readonly motion: () => boolean;
+  /** Returns whether the player wants sound. */
+  readonly sound: () => boolean;
   /** Takes where the board now lies on the canvas, in CSS pixels. */
   readonly onLayout: (board: CssRect) => void;
+  /** Takes what a key, a swipe or a tap asks of the game. */
+  readonly command: (command: BoardCommand) => void;
 }
 
 /**
- * Draws Fuzz Dump's board: for now the empty tray, laid out again as the
- * canvas or the chrome over it changes, and painted again in a new palette.
+ * Draws Fuzz Dump's board: moves the game on each frame, plays out each
+ * rest and shake the play hears as its moment, and works out the frame the
+ * board stands at.
+ *
+ * Stand-in (S1): it draws the empty tray alone, none of the frame, laid out
+ * again as the canvas or the chrome over it changes, and painted again in
+ * a new palette.
  */
 export class FuzzDumpScene extends Scene {
   /** The key the scene is registered under, which no other shares. */
@@ -29,11 +63,21 @@ export class FuzzDumpScene extends Scene {
 
   /** Draws the tray and its wall. */
   tray!: TrayPainter;
+  /** The frame the board stands at, as the last update worked it out. */
+  frame!: Frame;
+  /** The moment the board plays, the game's latest rest's or shake's, or null before its first. */
+  moment: Moment | null = null;
 
   /** The canvas as the board was last laid out on it. */
   private viewport!: Viewport;
   /** The palette the board was last painted in. */
   private painted!: TrayPalette;
+  /** Where the board lies on the canvas, as last laid out. */
+  private layout!: BoardLayout;
+  /** What the fuzzballs' life keeps of the game's past. */
+  private memory = createMemory();
+  /** The number of the game on the board, as `run()` gave it. */
+  private run!: number;
 
   constructor(
     private readonly options: FuzzDumpSceneOptions,
@@ -46,25 +90,55 @@ export class FuzzDumpScene extends Scene {
 
   /** Builds the board and lays it out. */
   create(): void {
+    this.run = this.options.run();
     this.painted = this.options.palette();
     this.tray = new TrayPainter(this, this.add.layer());
     this.layOut();
+    this.frame = this.frameNow();
     onFirstFrame(this, () => {
       this.surroundings.ready();
     });
   }
 
   /**
-   * Paints the board again in a new palette, and lays it out again on a new
-   * canvas or under new chrome. It allocates nothing but then.
+   * Forgets the last game's past as a new one begins, moves the game on by
+   * the time the frame took, paints the board again in a new palette, lays
+   * it out again on a new canvas or under new chrome, and works out the
+   * frame it stands at.
    */
-  override update(): void {
+  override update(_time: number, deltaMs: number): void {
+    const run = this.options.run();
+    if (run !== this.run) {
+      this.run = run;
+      this.memory = createMemory();
+      this.moment = null;
+    }
+    this.options.tick(deltaMs, this.hear);
     const palette = this.options.palette();
     if (palette !== this.painted) {
       this.painted = palette;
       this.tray.paint(palette);
     }
     if (this.moved()) this.layOut();
+    this.frame = this.frameNow();
+  }
+
+  /** Keeps what the life needs of an event, and the moment of a rest or a shake. */
+  private readonly hear = (event: PlayEvent): void => {
+    remember(this.memory, event);
+    this.moment = momentOf(event, this.layout, PINNED_FEEL) ?? this.moment;
+  };
+
+  /** Returns the frame the board stands at, from the game, the moment under way and the fuzzballs' moods. */
+  private frameNow(): Frame {
+    const game = this.options.shown();
+    const now = this.options.playMs();
+    return frameOf({
+      game,
+      layout: this.layout,
+      sample: sampleOfMoment(this.moment, now),
+      moods: moodsOf(game, this.memory, now, PINNED_FEEL),
+    });
   }
 
   /** Returns whether the canvas, its pixel ratio or the chrome over it changed. */
@@ -78,9 +152,9 @@ export class FuzzDumpScene extends Scene {
   /** Works out where the board lies, puts it there, and tells the shell where. */
   private layOut(): void {
     this.viewport = viewportOf(this, this.surroundings.insets());
-    const layout = layoutOf(this.viewport);
-    this.tray.layout(layout, this.painted);
-    this.options.onLayout(layout.css);
+    this.layout = layoutOf(this.viewport);
+    this.tray.layout(this.layout, this.painted);
+    this.options.onLayout(this.layout.css);
   }
 }
 

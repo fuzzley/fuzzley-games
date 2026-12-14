@@ -14,6 +14,7 @@ import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { testProviders } from "../../testing/test_providers";
 import { trayPalette } from "../../view/colors/palette";
+import { GameService } from "../play/game.service";
 import { BoardComponent } from "./board.component";
 import { BOARD_ROLES } from "./board_roles";
 
@@ -68,6 +69,20 @@ describe("BoardComponent", () => {
       board.style.getPropertyValue("--across"),
       board.style.getPropertyValue("--down"),
     ]).toEqual(["8", "16"]);
+  });
+
+  describe("the game", () => {
+    it("is told the board is drawn once its scene is", async () => {
+      await renderBoard();
+
+      expect(TestBed.inject(GameService).drawn()).toBe(true);
+    });
+
+    it("waits while the scene still loads", async () => {
+      await renderBoard({ readyAtOnce: false });
+
+      expect(TestBed.inject(GameService).drawn()).toBe(false);
+    });
   });
 
   describe("the cards", () => {
@@ -152,6 +167,16 @@ describe("BoardComponent", () => {
         width: `${width}px`,
         height: `${height}px`,
       });
+    });
+
+    it("moves the game on as the scene's frames pass", async () => {
+      const { run } = await runBoardScene();
+      const game = TestBed.inject(GameService);
+      game.command("go");
+
+      run.advance(32, 16);
+
+      expect(game.playMs()).toBe(32);
     });
 
     it("hands the scene the page's colors", async () => {
