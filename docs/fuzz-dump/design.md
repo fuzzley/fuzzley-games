@@ -1,7 +1,12 @@
 # Fuzz Dump: a design
 
-The build plan is [`implementation-plan.md`](implementation-plan.md). Where
-the two disagree, the plan is the newer, and says why.
+The game is built, and has been live on the site since 2026-12-14, marked "In
+development" until the owner takes the mark off. It was built by
+[`implementation-plan.md`](implementation-plan.md). Where the two disagree, the
+plan is the newer, and its §2 says why at each point. Its "As built", at its
+top, says where the build departed from the plan. This design was written before
+the build, and mended since only where the build made it false, so below it
+speaks of the game as not yet built.
 
 A falling-block game for Fuzzley Games, played with fuzzballs. Clumps of 3 or 4
 fuzzballs fall into a tray. You move and turn each clump so it fits, a row
