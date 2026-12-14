@@ -7,6 +7,7 @@ import type { PlayEvent } from "../rules/play/events";
 import { gameOn } from "../testing/game_on";
 import { gameOfScene } from "../testing/scenes";
 import {
+  type Board,
   DARK,
   LIGHT,
   SceneShell,
@@ -81,6 +82,15 @@ function lastRest(
 /** A game with one green fuzzball on the floor 2 from the left wall, its id 1, and no clump in play. */
 function gameWithOne(): SceneShell {
   return new SceneShell(gameOn(["..4....."], null));
+}
+
+/** Presses Space a frame at a time, dropping each clump as it comes in, till the game ends or so many frames pass. */
+function dropTillOver({ shell, run }: Board, mostFrames: number): void {
+  for (let frame = 0; shell.playing && frame < mostFrames; frame++) {
+    run.key("keydown", "Space", " ");
+    run.key("keyup", "Space", " ");
+    run.advance(16);
+  }
 }
 
 /** Returns a board whose game has just dropped its first clump, Relaxed on so the next doesn't fall. */
@@ -421,6 +431,27 @@ describe("FuzzDumpScene", () => {
         DARK.tray,
         DARK.wall,
       ]);
+    });
+  });
+
+  describe("a game played on keys", () => {
+    it("plays from its first clump to its end on Space alone, drawing every fuzzball the tray holds", async () => {
+      const board = await startBoard();
+      board.shell.command({ type: "relax", on: true });
+
+      dropTillOver(board, 1000);
+
+      const { shell, scene } = board;
+      expect({
+        over: shell.shown().over,
+        clump: shell.shown().clump,
+        drawn: scene.fuzzballs.sprites.filter((sprite) => sprite.body.visible)
+          .length,
+      }).toEqual({
+        over: true,
+        clump: null,
+        drawn: shell.shown().tray.filter((cell) => cell !== null).length,
+      });
     });
   });
 });
