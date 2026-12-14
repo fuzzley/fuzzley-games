@@ -31,17 +31,8 @@ import { RECIPES as REQUESTS } from "./sounds/requests.mjs";
 import { room, swelled } from "./sounds/voices.mjs";
 import { RECIPES as WEARING } from "./sounds/wearing.mjs";
 
-/** @import { Printer } from "@fz/dev/script" */
-/** @import { BuiltSprite, RunProgram } from "@fz/dev/sounds" */
+/** @import { SoundBuild } from "@fz/dev/sounds" */
 /** @import { Signal } from "@fz/dev/synth" */
-
-// What the spec holds the shipped sprite to: the sprite the recipes make,
-// and the file and the form of its WAV's digest.
-export {
-  SPRITE_DIGEST,
-  spriteDigestOf as digestOf,
-  builtSpriteOf as spriteOf,
-} from "@fz/dev/sounds";
 
 /**
  * A sound, as its group's module describes it.
@@ -55,26 +46,10 @@ export {
  */
 
 /**
- * Says what the build renders and where, each the build's own unless a
- * spec hands it another.
+ * Says what the build renders, where, and where it prints, each the build's
+ * own unless a spec hands it another.
  *
- * @typedef {object} BuildPlaces
- * @property {readonly Recipe[]} [recipes]
- * @property {string} [wavFolder]
- * @property {string} [spriteFolder]
- * @property {RunProgram} [runFfmpeg] Runs ffmpeg, which encodes the sprite.
- */
-
-/**
- * Describes the sprite: its sounds packed, with their map, and its WAV.
- *
- * @typedef {BuiltSprite} Sprite
- */
-
-/**
- * Says where the build prints, as well as what it renders and where.
- *
- * @typedef {Partial<Printer> & BuildPlaces} BuildIo
+ * @typedef {Partial<Omit<SoundBuild<Recipe>, "finish" | "encoding">>} BuildIo
  */
 
 /**
@@ -185,21 +160,13 @@ export function finished({ seconds, rms, room: wet = 1, make }) {
  * @param {BuildIo} [io]
  * @returns {Promise<number>}
  */
-export function run(
-  args,
-  {
-    recipes = RECIPES,
-    wavFolder = WAV_FOLDER,
-    spriteFolder = SPRITE_FOLDER,
-    ...io
-  } = {},
-) {
+export function run(args, io = {}) {
   return runSoundBuild(args, {
+    recipes: RECIPES,
+    wavFolder: WAV_FOLDER,
+    spriteFolder: SPRITE_FOLDER,
     ...io,
-    recipes,
     finish: finished,
-    wavFolder,
-    spriteFolder,
   });
 }
 

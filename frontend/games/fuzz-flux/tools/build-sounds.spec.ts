@@ -3,7 +3,14 @@ import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { recordingPrinter } from "@fz/dev/script";
-import { type RunProgram, fakeFfmpeg, missingFfmpeg } from "@fz/dev/sounds";
+import {
+  type RunProgram,
+  SPRITE_DIGEST,
+  builtSpriteOf,
+  fakeFfmpeg,
+  missingFfmpeg,
+  spriteDigestOf,
+} from "@fz/dev/sounds";
 import {
   SR,
   type Signal,
@@ -29,12 +36,9 @@ import {
   LADDERED_RECIPES,
   RECIPES,
   type Recipe,
-  SPRITE_DIGEST,
   SPRITE_FOLDER,
-  digestOf,
   finished,
   run,
-  spriteOf,
 } from "./build-sounds.mjs";
 import type { LadderedRecipe } from "./sounds/ladder.mjs";
 import { SOUND_MEASURES, type SoundMeasure } from "./sounds/measures.mjs";
@@ -196,7 +200,7 @@ const RUNGS: readonly Rung[] = LADDERED.flatMap((sound) =>
 );
 
 /** The sprite the recipes make now. */
-const SPRITE = spriteOf(
+const SPRITE = builtSpriteOf(
   FINISHED.map(({ recipe, x }) => ({ name: recipe.name, takes: [x] })),
 );
 
@@ -259,7 +263,7 @@ describe("the shipped sprite", () => {
   });
 
   it("was encoded from the sprite the recipes make now: once a recipe changes, `yarn build:sounds` encodes it again", () => {
-    expect(digestOf(SPRITE.wav)).toBe(
+    expect(spriteDigestOf(SPRITE.wav)).toBe(
       readFileSync(join(SPRITE_FOLDER, SPRITE_DIGEST), "utf8"),
     );
   });
@@ -367,14 +371,6 @@ const HIGH: Recipe = {
   make: () => osc("sine", 1500, 0.03),
 };
 
-describe("digestOf", () => {
-  it("writes a file's SHA-256 as `sha256sum` does, for the sprite's WAV", () => {
-    expect(digestOf(Buffer.alloc(0))).toBe(
-      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  sprite.wav\n",
-    );
-  });
-});
-
 describe("run", () => {
   let wavFolder = "";
   let spriteFolder = "";
@@ -390,23 +386,20 @@ describe("run", () => {
   });
 
   /** Runs the build over the spec's tones, into its folders, with an ffmpeg that runs or none, as where it isn't on the path. */
-  async function build(
-    args: readonly string[],
-    runFfmpeg: RunProgram = missingFfmpeg,
-  ) {
+  async function build(runFfmpeg: RunProgram = missingFfmpeg) {
     const printer = recordingPrinter();
-    const code = await run(args, {
+    const code = await run([], {
       ...printer,
       recipes: [LOW, HIGH],
       wavFolder,
       spriteFolder,
       runFfmpeg,
     });
-    return { code, out: printer.out, err: printer.err };
+    return { code, out: printer.out };
   }
 
   it("writes each sound, finished, as a WAV named for it, and the sprite of them with its map, leaving the game's as it is without ffmpeg", async () => {
-    const { code, out } = await build([]);
+    const { code, out } = await build();
 
     const high = await readFile(join(wavFolder, "high.wav"));
     const spriteWav = await readFile(join(wavFolder, "sprite.wav"));
@@ -441,7 +434,7 @@ describe("run", () => {
   });
 
   it("encodes the sprite into the game's sounds with ffmpeg, AAC at 72 kb/s, its map and its WAV's digest beside it", async () => {
-    const { code } = await build([], fakeFfmpeg);
+    const { code } = await build(fakeFfmpeg);
 
     const spriteWav = await readFile(join(wavFolder, "sprite.wav"));
     const shippedText = (file: string): Promise<string> =>
@@ -457,27 +450,22 @@ describe("run", () => {
       game: ["sprite.json", "sprite.m4a", "sprite.ogg", SPRITE_DIGEST],
       m4a: expect.stringContaining(" -b:a 72k ") as unknown,
       map: await readFile(join(wavFolder, "sprite.json"), "utf8"),
-      digest: digestOf(spriteWav),
+      digest: spriteDigestOf(spriteWav),
     });
   });
 
-  it("prints the usage asked for and exits with 0, writing nothing", async () => {
-    const { code, out } = await build(["--help"]);
+  it("hands on its command line: asked for the usage, it writes nothing", async () => {
+    const code = await run(["--help"], {
+      ...recordingPrinter(),
+      recipes: [LOW, HIGH],
+      wavFolder,
+      spriteFolder,
+      runFfmpeg: missingFfmpeg,
+    });
 
-    expect({
-      code,
-      usage: out.join("\n").startsWith("Usage: yarn build:sounds"),
-      wavs: await readdir(wavFolder),
-    }).toEqual({ code: 0, usage: true, wavs: [] });
-  });
-
-  it("prints what is wrong with a command line and the usage as an error, and exits with 2, writing nothing", async () => {
-    const { code, err } = await build(["--only", "pop"]);
-
-    expect({
-      code,
-      err: /^Unknown option '--only'[^]*\n\nUsage:/.test(err.join("\n")),
-      wavs: await readdir(wavFolder),
-    }).toEqual({ code: 2, err: true, wavs: [] });
+    expect({ code, wavs: await readdir(wavFolder) }).toEqual({
+      code: 0,
+      wavs: [],
+    });
   });
 });
