@@ -274,14 +274,12 @@ export class FuzzDumpScene extends Scene {
     this.options.tick(deltaMs, this.hear);
     this.sounds.hearShell(this.options.sounds());
     this.sounds.hearMoment(this.moment, this.options.playMs());
-    if (this.moved()) {
+    const moved = this.moved();
+    if (moved) {
       this.measure();
       this.place();
     }
-    if (this.atlas.bakeFor(this.options.palette(), this.artScale())) {
-      this.tray.paint(this.atlas.palette);
-      this.staticPainter.paint(this.atlas.scale);
-    }
+    this.bakeNow(moved);
     this.frameNow();
     this.lookAtClump();
     this.draw();
@@ -429,6 +427,21 @@ export class FuzzDumpScene extends Scene {
     this.moment = null;
     this.momentHeard = null;
     return AT_REST;
+  }
+
+  /**
+   * Bakes the board's art again where it was laid out anew or the shell
+   * hands another palette, and paints what draws in the new bake's colors
+   * and scale. The atlas isn't asked otherwise, since asking makes a record
+   * of the scale.
+   */
+  private bakeNow(laidOut: boolean): void {
+    const palette = this.options.palette();
+    if (!laidOut && palette === this.atlas.palette) return;
+    if (this.atlas.bakeFor(palette, this.artScale())) {
+      this.tray.paint(this.atlas.palette);
+      this.staticPainter.paint(this.atlas.scale);
+    }
   }
 
   /** Returns the scale the board's art is drawn at: a square's side, at the canvas's pixel ratio. */

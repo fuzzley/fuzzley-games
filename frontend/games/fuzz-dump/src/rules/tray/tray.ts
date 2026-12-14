@@ -69,6 +69,20 @@ export function cellOn(tray: Tray, x: number, y: number): Cell | null {
 }
 
 /**
+ * Returns whether two trays hold the same fuzzballs in every place, as a
+ * tray and its copy do, place by place, so a reader may keep what it made
+ * of one for the other.
+ */
+export function sameCells(tray: Tray, other: Tray): boolean {
+  if (tray === other) return true;
+  if (tray.length !== other.length) return false;
+  for (let place = 0; place < tray.length; place++) {
+    if (tray[place] !== other[place]) return false;
+  }
+  return true;
+}
+
+/**
  * Puts a fuzzball, or none, on a square of a tray the rules change in
  * place.
  *

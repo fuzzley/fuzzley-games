@@ -12,7 +12,12 @@ import type { ShownGame } from "../../rules/game/shown";
 import { type PlayEvent, reckonedWith } from "../../rules/play/events";
 import { PINNED_TIMING, type Timing } from "../../rules/timing";
 import { landingOf } from "../../rules/tray/landing";
-import { COLUMNS, type Placed, type Tray } from "../../rules/tray/tray";
+import {
+  COLUMNS,
+  type Placed,
+  type Tray,
+  sameCells,
+} from "../../rules/tray/tray";
 import type { Eyes } from "../art/frame_names";
 import { clumpFuzzballId } from "../board/clump_ids";
 import { nodsOffAfterMs } from "../timeline/end";
@@ -353,10 +358,14 @@ export class MoodBook {
     }
   }
 
-  /** Returns what the fuzzballs at rest see of a tray, worked out again only for another tray or life. */
+  /**
+   * Returns what the fuzzballs at rest see of a tray, worked out again only
+   * for another life or a tray holding other fuzzballs, not for the copy
+   * each game shown holds.
+   */
   private cachedSight(tray: Tray, life: LifeFeel): PileSight {
     const { sight } = this;
-    if (sight !== null && sight.tray === tray && sight.life === life) {
+    if (sight !== null && sight.life === life && sameCells(sight.tray, tray)) {
       return sight.sight;
     }
     const seen = sightOf(tray, life);

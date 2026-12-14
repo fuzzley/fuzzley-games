@@ -8,6 +8,7 @@ import {
   cellOn,
   emptyTray,
   placeAt,
+  sameCells,
 } from "./tray";
 
 describe("the tray", () => {
@@ -65,6 +66,40 @@ describe("cellAt() and placeAt()", () => {
     expect(() => {
       placeAt(tray, square, null);
     }).toThrow(RangeError);
+  });
+});
+
+describe("sameCells()", () => {
+  it("finds a tray and its copy the same", () => {
+    const tray = emptyTray();
+    placeAt(tray, { x: 6, y: 11 }, { kind: "violet", id: 3 });
+
+    expect(sameCells(tray, [...tray])).toBe(true);
+  });
+
+  it("finds trays apart where a place holds another fuzzball", () => {
+    const tray = emptyTray();
+    placeAt(tray, { x: 6, y: 11 }, { kind: "violet", id: 3 });
+    const other = [...tray];
+
+    placeAt(other, { x: 6, y: 11 }, { kind: "violet", id: 4 });
+
+    expect(sameCells(tray, other)).toBe(false);
+  });
+
+  it("finds a tray apart from one with more places, alike as far as it goes", () => {
+    expect(sameCells(emptyTray().slice(1), emptyTray())).toBe(false);
+  });
+
+  it("finds trays apart where a fuzzball stands in another place", () => {
+    const tray = emptyTray();
+    const cell = { kind: "violet", id: 3 } as const;
+    placeAt(tray, { x: 6, y: 11 }, cell);
+    const other = emptyTray();
+
+    placeAt(other, { x: 6, y: 12 }, cell);
+
+    expect(sameCells(tray, other)).toBe(false);
   });
 });
 
