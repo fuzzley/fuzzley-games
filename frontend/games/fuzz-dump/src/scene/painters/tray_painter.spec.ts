@@ -205,6 +205,28 @@ describe("TrayPainter", () => {
       );
     });
 
+    it("shows the static, its round top and all, as strong as the frame says while the meter fills", async () => {
+      const { scene } = await startBoard(withStatic(SHAKE_COST / 2));
+
+      const static_ = [
+        ...showing(scene, "rail-fill"),
+        ...showing(scene, "rail-fill-end"),
+      ];
+      expect(new Set(static_.map(({ alpha }) => alpha))).toEqual(
+        new Set([scene.frame.railStaticAlpha]),
+      );
+    });
+
+    it("shows the static whole once the meter is full", async () => {
+      const { scene } = await startBoard(withStatic(SHAKE_COST));
+
+      const static_ = [
+        ...showing(scene, "rail-fill"),
+        ...showing(scene, "rail-fill-end"),
+      ];
+      expect(new Set(static_.map(({ alpha }) => alpha))).toEqual(new Set([1]));
+    });
+
     it("cuts the last tile of a run down where its length ends", async () => {
       const shown = watchCrops();
       const { scene } = await startBoard(withStatic(0));

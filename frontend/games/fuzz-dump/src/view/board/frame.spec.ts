@@ -518,6 +518,14 @@ describe("frameOf(), of the rails", () => {
     });
   });
 
+  it("dim their static while the meter fills, as the design's page draws it, and show it whole once full", () => {
+    const strengths = [SHAKE_COST - 1, SHAKE_COST].map(
+      (amount) => withStatic(amount).railStaticAlpha,
+    );
+
+    expect(strengths).toEqual([0.8, 1]);
+  });
+
   it("fill whole once the meter is full", () => {
     const frame = withStatic(SHAKE_COST);
 

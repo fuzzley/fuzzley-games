@@ -45,12 +45,17 @@ class RailPainter {
   }
 
   /**
-   * Draws the rail in its room: the static as high as it stands, its round
-   * top inside it, cut down to the static's height where that is less, the
-   * empty rail, centered in the room, only above it, and the knob on the
-   * room's top, full while the rails spark.
+   * Draws the rail in its room: the static as high as it stands, at an alpha,
+   * its round top inside it, cut down to the static's height where that is
+   * less, the empty rail, centered in the room, only above it, and the knob
+   * on the room's top, full while the rails spark.
    */
-  draw(rail: PixelRect, standing: PixelRect, sparks: boolean): void {
+  draw(
+    rail: PixelRect,
+    standing: PixelRect,
+    alpha: number,
+    sparks: boolean,
+  ): void {
     const empty = this.scene.textures.getFrame(ATLAS, "rail").width;
     this.empty.lay(
       "rail",
@@ -58,14 +63,14 @@ class RailPainter {
       rail.y,
       standing.y - rail.y,
     );
-    this.drawStatic(standing);
+    this.drawStatic(standing, alpha);
     const knob: TrayPart = sparks ? "rail-knob-full" : "rail-knob";
     if (this.knob.frame.name !== knob) this.knob.setFrame(knob);
     this.knob.setPosition(rail.x + rail.width / 2, rail.y);
   }
 
-  /** Draws the static as high as it stands, its round top inside it, or none while it stands at nothing. */
-  private drawStatic(standing: PixelRect): void {
+  /** Draws the static as high as it stands, at an alpha, its round top inside it, or none while it stands at nothing. */
+  private drawStatic(standing: PixelRect, alpha: number): void {
     const { end } = this;
     if (standing.height <= 0) {
       end.setVisible(false);
@@ -77,12 +82,14 @@ class RailPainter {
     end
       .setCrop(0, top.height - shown, top.width, shown)
       .setPosition(standing.x, standing.y + shown - top.height)
+      .setAlpha(alpha)
       .setVisible(true);
     this.fill.lay(
       "rail-fill",
       standing.x,
       standing.y + shown,
       standing.height - shown,
+      alpha,
     );
   }
 }
@@ -151,9 +158,10 @@ export class TrayPainter {
         this.lanes[column]?.lay(shows, lane.x, lane.y, lane.height);
       }
     }
-    const { railStatic, railsSpark } = frame;
-    this.rails.left.draw(layout.rails.left, railStatic.left, railsSpark);
-    this.rails.right.draw(layout.rails.right, railStatic.right, railsSpark);
+    const { railStatic, railStaticAlpha, railsSpark } = frame;
+    const { left, right } = layout.rails;
+    this.rails.left.draw(left, railStatic.left, railStaticAlpha, railsSpark);
+    this.rails.right.draw(right, railStatic.right, railStaticAlpha, railsSpark);
     this.floor.setPosition(layout.floor.x, layout.floor.y);
     const { tray } = layout;
     this.rim.setPosition(

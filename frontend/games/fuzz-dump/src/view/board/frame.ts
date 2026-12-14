@@ -12,6 +12,7 @@ import { meterShare } from "../../rules/game/scoring";
 import type { ShownGame } from "../../rules/game/shown";
 import { COLUMNS, ROWS } from "../../rules/tray/tray";
 import { eyesOffsetOf } from "../art/eyes";
+import { FILLING_STATIC_ALPHA } from "../art/tray";
 import { BOLT_FROM, boltShapeOf } from "../art/static";
 import {
   type Eyes,
@@ -131,6 +132,8 @@ export interface Frame {
    * pixels; none high while the meter is empty.
    */
   readonly railStatic: Rails;
+  /** How strong the static in the rails shows, from 0 to 1: dimmed while the meter fills, and whole once it is full. */
+  readonly railStaticAlpha: number;
   /** Whether the rails spark, as they do once the meter is full: their knobs show full, and their sparks are among the effects. */
   readonly railsSpark: boolean;
   /** Every fuzzball to draw: those in the tray, those of the clump in play, and those a moment still moves. */
@@ -169,8 +172,9 @@ const RAIL_SPARK = { out: 0.22, up: 0.2 } as const;
 /**
  * Returns the frame the scene draws: the board shaken as the moment has
  * it, the lanes under the clump in play lit, the rails as full as the
- * meter and sparking once it is full, and every fuzzball of the tray and
- * of the clump in play, and those the moment moves out of the tray.
+ * meter, their static dimmed until it is full and sparking once it is, and
+ * every fuzzball of the tray and of the clump in play, and those the
+ * moment moves out of the tray.
  */
 export function frameOf({ game, layout, sample, moods }: FrameInput): Frame {
   const railFill = meterShare(game.static);
@@ -183,6 +187,7 @@ export function frameOf({ game, layout, sample, moods }: FrameInput): Frame {
       left: staticIn(rails.left, railFill),
       right: staticIn(rails.right, railFill),
     },
+    railStaticAlpha: game.meterFull ? 1 : FILLING_STATIC_ALPHA,
     railsSpark: game.meterFull,
     fuzzballs: [
       ...trayFuzzballs(game, layout, sample, moods),

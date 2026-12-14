@@ -8,6 +8,7 @@ interface Laid {
   x: number;
   top: number;
   height: number;
+  alpha: number;
 }
 
 /**
@@ -25,7 +26,13 @@ export class TileRun {
   /** Every tile, from the top, those past the length hidden. */
   private readonly tiles: GameObjects.Image[] = [];
   /** What the run was last laid as. */
-  private readonly laid: Laid = { frame: null, x: 0, top: 0, height: 0 };
+  private readonly laid: Laid = {
+    frame: null,
+    x: 0,
+    top: 0,
+    height: 0,
+    alpha: 1,
+  };
   /** How many tiles the run last showed. */
   private shown = 0;
 
@@ -39,14 +46,21 @@ export class TileRun {
     for (let index = 0; index < count; index++) this.added(frame);
   }
 
-  /** Lays a frame down a length from a top, its top left corner at a place across. */
-  lay(frame: FrameName, x: number, top: number, height: number): void {
+  /** Lays a frame down a length from a top, its top left corner at a place across, at an alpha, whole unless given. */
+  lay(
+    frame: FrameName,
+    x: number,
+    top: number,
+    height: number,
+    alpha = 1,
+  ): void {
     const { laid } = this;
     if (
       laid.frame === frame &&
       laid.x === x &&
       laid.top === top &&
-      laid.height === height
+      laid.height === height &&
+      laid.alpha === alpha
     ) {
       return;
     }
@@ -54,13 +68,17 @@ export class TileRun {
     laid.x = x;
     laid.top = top;
     laid.height = height;
+    laid.alpha = alpha;
     const tile = this.scene.textures.getFrame(ATLAS, frame);
     const count = height > 0 ? Math.ceil(height / tile.height) : 0;
     for (let index = 0; index < count; index++) {
       const image = this.tiles[index] ?? this.added(frame);
       const down = index * tile.height;
       if (image.frame.name !== frame) image.setFrame(frame);
-      image.setPosition(x, top + down).setVisible(true);
+      image
+        .setPosition(x, top + down)
+        .setAlpha(alpha)
+        .setVisible(true);
       if (down + tile.height > height) {
         image.setCrop(0, 0, tile.width, height - down);
       } else if (image.isCropped) {

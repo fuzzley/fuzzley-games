@@ -1,9 +1,10 @@
 import path from "node:path";
-import { colorNumber } from "@fz/phaser/color";
+import { colorNumber, mixColors } from "@fz/phaser/color";
 import { FUZZBALL } from "@fz/style/fuzzball";
 import { type Rgb, paint, stylesheetPalettes } from "@fz/style/testing";
 import { against, holdContrast } from "@fz/style/testing/contrast";
 import { KIND_IDS } from "../../rules/clumps/shapes";
+import { FILLING_STATIC_ALPHA } from "../art/tray";
 import { ART_ROLES, type ArtPalette, artPalette } from "./art_palette";
 
 /** A color, named for what it draws. */
@@ -38,8 +39,9 @@ function numberOf([red, green, blue]: Rgb): number {
 // once full and runs along a row as it clears; and the cores of static's
 // sparks, at the rails' tops and the head of a row's static. Each lies on
 // the board, in the sky and in the tray, and on its lanes, lit or not. The
-// eyes keep it against each kind, and so do worry's brows, which are drawn
-// in the eyes' ink.
+// static in the rails, dimmed while the meter fills, keeps it against the
+// board, where its sides and its end are told. The eyes keep it against
+// each kind, and so do worry's brows, which are drawn in the eyes' ink.
 //
 // A lane against the board, and a lit lane against either, keep only a
 // shade, as the design's do: each kind keeps 3:1 against them all, so no
@@ -71,6 +73,12 @@ describe("the art's contrast", () => {
     ];
     return [
       ...grounds.flatMap(([ground, color]) => against(ground, color, marks)),
+      ...against("board", palette.tray, [
+        [
+          "rails' static while the meter fills",
+          mixColors(palette.static, palette.tray, FILLING_STATIC_ALPHA),
+        ],
+      ]),
       ...kinds.flatMap(([kind, color]) =>
         against(kind, color, [["eyes", EYES]]),
       ),

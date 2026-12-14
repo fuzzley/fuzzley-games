@@ -43,6 +43,12 @@ const TRAY_SIZES = {
   gap: 0.2,
 } as const;
 
+/**
+ * How strong a rail's static shows while the meter fills, as the design's
+ * page draws it, so the rails show full only once a shake is ready.
+ */
+export const FILLING_STATIC_ALPHA = 0.8;
+
 /** How many points the round top of a rail's static is drawn with. */
 const ROUND_TOP_POINTS = 16;
 
