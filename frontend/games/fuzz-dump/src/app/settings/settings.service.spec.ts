@@ -6,6 +6,8 @@ import {
   DEFAULT_SETTINGS,
   RELAXED_QUESTION,
   SETTINGS,
+  type Settings,
+  type SettingsChange,
   SettingsService,
 } from "./settings.service";
 
@@ -114,6 +116,11 @@ describe("SettingsService", () => {
   });
 
   describe("Relaxed", () => {
+    it("is left alone by a change to the other settings", () => {
+      expectTypeOf<{ relaxed: boolean }>().not.toExtend<SettingsChange>();
+      expectTypeOf<Settings>().not.toExtend<SettingsChange>();
+    });
+
     it("asks before it turns on during a game", () => {
       const settings = TestBed.inject(SettingsService);
 
@@ -153,7 +160,7 @@ describe("SettingsService", () => {
       ["turns off during a game", false, true, true],
     ])("%s without asking", async (_, relaxed, duringGame, wasRelaxed) => {
       const settings = TestBed.inject(SettingsService);
-      settings.update({ relaxed: wasRelaxed });
+      await settings.setRelaxed(wasRelaxed, false);
 
       const turned = await settings.setRelaxed(relaxed, duringGame);
 

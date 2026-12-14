@@ -43,6 +43,15 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 /**
+ * A change to some of the settings, which leaves Relaxed alone: only
+ * {@link SettingsService.setRelaxed} turns it on or off, asking first
+ * during a game.
+ */
+export type SettingsChange = Partial<Omit<Settings, "relaxed">> & {
+  readonly relaxed?: never;
+};
+
+/**
  * The question before Relaxed is turned on during a game, which stays a
  * relaxed game whatever the player turns after (C14).
  */
@@ -71,12 +80,10 @@ export class SettingsService {
   );
 
   /**
-   * Changes some of the settings, and keeps them.
-   *
-   * Relaxed is turned on through {@link setRelaxed}, which asks first during
-   * a game.
+   * Changes some of the settings, and keeps them: any but Relaxed, which
+   * {@link setRelaxed} alone turns on, asking first during a game.
    */
-  update(change: Partial<Settings>): void {
+  update(change: SettingsChange): void {
     this.state.update((settings) => ({ ...settings, ...change }));
   }
 
@@ -94,7 +101,7 @@ export class SettingsService {
   async setRelaxed(relaxed: boolean, duringGame: boolean): Promise<boolean> {
     const asks = relaxed && duringGame && !this.state().relaxed;
     if (asks && !(await this.confirm.ask(RELAXED_QUESTION))) return false;
-    this.update({ relaxed });
+    this.state.update((settings) => ({ ...settings, relaxed }));
     return true;
   }
 }
