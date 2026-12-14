@@ -16,6 +16,9 @@ $narrow: 240px;
 $meter-width: 48px;
 $meter-height: 10px;
 
+// The room round the clump in Pocket's slot.
+$slot-padding: 2px;
+
 :host {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -44,15 +47,22 @@ app-waiting {
 }
 
 // Room for the widest clump, 4 squares by 2, so the word never moves, and
-// the clump in it at its own size, centered.
+// the clump in it at its own size, centered, edged and filled as Shake's
+// meter's track is, since a fuzzball keeps less than 3:1 on Pocket lit by
+// a hover in a light palette.
 .slot {
   --square: 10px;
 
   display: grid;
   place-items: center;
+  box-sizing: content-box;
   width: calc(4 * var(--square));
   height: calc(2 * var(--square));
   flex: none;
+  padding: $slot-padding;
+  border: 1px solid var(--fz-muted);
+  border-radius: var(--fz-radius-sm);
+  background: var(--fz-panel-raised);
 }
 
 img {
@@ -162,6 +172,12 @@ img {
     gap: var(--fz-space-1);
     padding: var(--fz-space-1);
     font-size: var(--fz-font-sm);
+  }
+
+  // Smaller squares, so the slot, its edge and padding with them, fits
+  // inside the narrowest Pocket.
+  .slot {
+    --square: 8px;
   }
 
   .moves[data-touch="buttons"] {

@@ -94,6 +94,10 @@ describe("the art's contrast", () => {
 // the raised panel, and, once full, its edge and static in the warning's
 // own ink on the warning, are pairs the house's palettes hold.
 //
+// Pocket's clump lies in a slot edged and filled as the meter's track is,
+// since a fuzzball keeps less than 3:1 on Pocket lit by a hover in a light
+// palette. The slot's edge keeps 3:1 on the button, lit or not.
+//
 // Waiting's fuzzballs, each kind in its own ink, lie on Waiting's card, a
 // wash over the page under or beside the board, and over the bar's glass
 // in the bar, which, in a dark palette, lets the page show through.
@@ -102,14 +106,27 @@ describe("the shell's contrast", () => {
     const roles = PALETTES.palette(id);
     const page = paint("var(--fz-page)", roles);
     const button = paint("var(--fz-wash-3)", roles, page);
+    const lit = paint("var(--fz-wash-4)", roles, page);
+    const edge = numberOf(paint("var(--fz-muted)", roles));
     const bar = paint("var(--fz-bar-glass)", roles, page);
     const fuzzballs = fuzzballsIn(
       artPalette(PALETTES.rolesIn(id, ART_ROLES), mode).kinds,
     );
     return [
       ...against("Shake button", numberOf(button), [
-        ["Shake's track edge", numberOf(paint("var(--fz-muted)", roles))],
+        ["Shake's track edge", edge],
       ]),
+      ...against("Pocket button", numberOf(button), [
+        ["Pocket's slot edge", edge],
+      ]),
+      ...against("Pocket button lit", numberOf(lit), [
+        ["Pocket's slot edge", edge],
+      ]),
+      ...against(
+        "Pocket's slot",
+        numberOf(paint("var(--fz-panel-raised)", roles)),
+        fuzzballs,
+      ),
       ...against(
         "Waiting card on the page",
         numberOf(paint("var(--fz-wash-2)", roles, page)),
