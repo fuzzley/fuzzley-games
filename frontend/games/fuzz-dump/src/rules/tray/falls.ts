@@ -20,6 +20,12 @@ import {
   placeAt,
 } from "./tray";
 
+/** The places that touch each place of the tray, as `neighborsOf()` lists them, found once for every search. */
+const NEIGHBORS: readonly (readonly number[])[] = Array.from(
+  { length: COLUMNS * ROWS },
+  (_, place) => neighborsOf(place, TRAY_GRID),
+);
+
 /** Describes one round of rows clearing at once, and what fell after. */
 export interface Round {
   /** The rows that cleared, top first. */
@@ -41,8 +47,8 @@ export function groups(tray: Tray): readonly (readonly Placed[])[] {
   const found: Placed[][] = [];
   for (let y = ROWS - 1; y >= 0; y--) {
     for (let x = 0; x < COLUMNS; x++) {
-      const cell = cellOn(tray, x, y);
       const place = indexOf({ x, y }, COLUMNS);
+      const cell = itemAt(tray, place);
       if (cell !== null && !seen.has(place)) {
         seen.add(place);
         found.push(groupFrom(tray, { at: { x, y }, cell }, seen));
@@ -182,7 +188,7 @@ function groupFrom(tray: Tray, first: Placed, seen: Set<number>): Placed[] {
   const stack = [first];
   for (let found = stack.pop(); found !== undefined; found = stack.pop()) {
     group.push(found);
-    for (const place of neighborsOf(indexOf(found.at, COLUMNS), TRAY_GRID)) {
+    for (const place of itemAt(NEIGHBORS, indexOf(found.at, COLUMNS))) {
       const cell = itemAt(tray, place);
       if (cell !== null && !seen.has(place)) {
         seen.add(place);
@@ -222,16 +228,22 @@ function dropGroup(tray: (Cell | null)[], group: readonly Placed[]): number {
     placeAt(tray, at, null);
   }
   let by = 0;
-  while (
-    group.every(
-      ({ at }) =>
-        at.y + by + 1 < ROWS && cellOn(tray, at.x, at.y + by + 1) === null,
-    )
-  ) {
-    by += 1;
-  }
+  while (hasRoomBelow(tray, group, by + 1)) by += 1;
   for (const { at, cell } of group) {
     placeAt(tray, { x: at.x, y: at.y + by }, cell);
   }
   return by;
+}
+
+/** Returns whether every fuzzball of a group has room so many rows below where it stands, on the tray and in an empty square. */
+function hasRoomBelow(
+  tray: Tray,
+  group: readonly Placed[],
+  down: number,
+): boolean {
+  for (const { at } of group) {
+    const y = at.y + down;
+    if (y >= ROWS || cellOn(tray, at.x, y) !== null) return false;
+  }
+  return true;
 }
