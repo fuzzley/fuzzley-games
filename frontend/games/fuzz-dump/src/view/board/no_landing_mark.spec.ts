@@ -219,6 +219,7 @@ function randomState(seed: number): State {
     moving.map((cell): [number, TrackSample] => [
       cell.id,
       {
+        kind: cell.kind,
         look: {
           x: quarter(COLUMNS),
           y: quarter(ROWS),

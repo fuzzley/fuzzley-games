@@ -1,9 +1,29 @@
-import type { Shift } from "@fz/core/motion";
-import type { FuzzballFace } from "@fz/style/fuzzball";
-import type { Look, Timeline, TimelineEffect } from "./timeline";
+// Where a moment's timeline stands at a time from its start: each
+// fuzzball it still moves, its look and its face, and the board at rest
+// or shaken. A frame is a time, so a moment samples alike on every run and
+// at any frame rate.
 
-/** Describes a fuzzball as a moment has it at one time: its look and its face. */
+import { valueAt } from "@fz/core/keyframes";
+import type { Shift } from "@fz/core/motion";
+import { itemAt } from "@fz/core/records";
+import type { FuzzballFace } from "@fz/style/fuzzball";
+import type { KindId } from "../../rules/clumps/shapes";
+import { eased } from "./easing";
+import type { Feel } from "./feel";
+import {
+  CHANNELS,
+  type Channel,
+  type FaceKey,
+  type Key,
+  type Look,
+  type Timeline,
+  type TimelineEffect,
+  type Track,
+} from "./timeline";
+
+/** Describes a fuzzball as a moment has it at one time: its kind, its look and its face. */
 export interface TrackSample {
+  readonly kind: KindId;
   readonly look: Look;
   readonly face: FuzzballFace;
 }
@@ -31,11 +51,56 @@ export const AT_REST: TimelineSample = {
   shake: { x: 0, y: 0 },
 };
 
+/** The face a fuzzball shows before a moment gives it one. */
+const RESTING_FACE: FuzzballFace = "rest";
+
+/** The keys of a number no key moves. */
+const NO_KEYS: readonly Key[] = [];
+
 /**
- * Returns a moment as it stands some milliseconds from its start.
+ * Returns a moment as it stands some milliseconds from its start, in the
+ * feel its timeline was built in.
  *
- * Stand-in (V2): the board at rest, whatever the moment.
+ * Stand-in (V2): no effect is under way and the board never shakes,
+ * whatever the moment.
  */
-export function sampleAt(_timeline: Timeline, _ms: number): TimelineSample {
-  return AT_REST;
+export function sampleAt(timeline: Timeline, ms: number): TimelineSample {
+  const tracks = new Map<number, TrackSample>();
+  for (const track of timeline.tracks.values()) {
+    if (track.doneMs === null || ms < track.doneMs) {
+      tracks.set(track.id, trackAt(track, ms, timeline.feel));
+    }
+  }
+  return { tracks, effects: [], shake: { x: 0, y: 0 } };
+}
+
+/** Returns how a fuzzball stands at a time: each number of its look moved by its keys, and the last face it took by then. */
+function trackAt(track: Track, ms: number, feel: Feel): TrackSample {
+  const ease = (easing: Key["easing"], done: number): number =>
+    eased(easing, done, feel);
+  const look: Record<Channel, number> = { ...track.look };
+  for (let index = 0; index < CHANNELS.length; index++) {
+    const channel = itemAt(CHANNELS, index);
+    look[channel] = valueAt(
+      track.look[channel],
+      track.keys[channel] ?? NO_KEYS,
+      ms,
+      ease,
+    );
+  }
+  return {
+    kind: track.kind,
+    look,
+    face: faceAt(track.faces, ms),
+  };
+}
+
+/** Returns the last face of a list in the order they come that a fuzzball has taken by a time, or its resting face before the first. */
+function faceAt(faces: readonly FaceKey[], ms: number): FuzzballFace {
+  let face = RESTING_FACE;
+  for (const key of faces) {
+    if (key.atMs > ms) break;
+    face = key.face;
+  }
+  return face;
 }

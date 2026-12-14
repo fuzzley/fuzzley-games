@@ -27,6 +27,7 @@ const LAYOUT: BoardLayout = layoutOf(viewport(400, 300, 1));
 
 /** A look a moment gives a fuzzball: between squares, squashed, turned and fading, its fur on end. */
 const TRACK: TrackSample = {
+  kind: "amber",
   look: {
     x: 3.25,
     y: 9.5,
@@ -254,6 +255,7 @@ describe("frameOf()", () => {
       const game = shownGame(gameOn(["3......."], null));
       const atRest = frameAtRest(game);
       const placed: TrackSample = {
+        kind: "amber",
         look: {
           x: 0.5,
           y: 15.5,

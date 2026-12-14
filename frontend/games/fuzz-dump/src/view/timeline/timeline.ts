@@ -15,8 +15,19 @@ import type { BoardLayout } from "../board/layout";
 import type { SoundName } from "../sounds/sounds";
 import type { Feel } from "./feel";
 
-/** Every easing a key moves by. */
-export const EASINGS = ["linear", "out"] as const satisfies readonly string[];
+/**
+ * Every easing a key moves by: a straight line; out, fast then slowing;
+ * in, slow then faster; an arch, out to its number at its middle and back
+ * where it started; and a spring, to its number, past it and back, as a
+ * landing fuzzball springs.
+ */
+export const EASINGS = [
+  "linear",
+  "out",
+  "in",
+  "arch",
+  "spring",
+] as const satisfies readonly string[];
 
 /** An easing a key moves by, such as "out". */
 export type Easing = (typeof EASINGS)[number];
@@ -58,6 +69,7 @@ export interface FaceKey {
 export interface Track {
   /** The fuzzball's id (C18). */
   readonly id: number;
+  readonly kind: KindId;
   /** Its look as the moment starts, before its keys move it. */
   readonly look: Look;
   readonly keys: Keys;
@@ -65,6 +77,14 @@ export interface Track {
   readonly faces: readonly FaceKey[];
   /** When it is gone, as one of a cleared row is, or null for one still in the tray once the moment is over. */
   readonly untilMs: number | null;
+  /**
+   * When the moment is done with it, after which it is drawn as the tray
+   * has it: once it is gone, or once its last key and face are over; or
+   * null for one the moment holds to its end and after, as the end holds
+   * each fuzzball asleep. For one that goes, it is its `untilMs`: sampling
+   * reads this alone.
+   */
+  readonly doneMs: number | null;
 }
 
 /** Describes a place on the board, in squares from its top left corner. */
@@ -133,6 +153,8 @@ export interface Timeline {
   readonly cues: readonly SoundCue[];
   /** When the moment is over, every fuzzball in it at rest or gone. */
   readonly endMs: number;
+  /** The feel it was built in, which sampling reads too. */
+  readonly feel: Feel;
 }
 
 /**
@@ -145,7 +167,7 @@ export function timelineOf(
   _record: RestRecord | ShakeRecord,
   _beats: Beats,
   _layout: BoardLayout,
-  _feel: Feel,
+  feel: Feel,
 ): Timeline {
-  return { tracks: new Map(), effects: [], cues: [], endMs: 0 };
+  return { tracks: new Map(), effects: [], cues: [], endMs: 0, feel };
 }

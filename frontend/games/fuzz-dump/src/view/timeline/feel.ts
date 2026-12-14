@@ -34,6 +34,8 @@ export interface Feel {
   readonly squashMs: number;
   /** How far through its squash a landing fuzzball is squashed most, and starts to spring back. */
   readonly squashTurnAt: number;
+  /** How many half turns its spring back swings through: up past its size and back, dying away by its end. */
+  readonly squashSpringHalfTurns: number;
   /** How far a squashed fuzzball sinks for each share it is squashed, so its foot stays where it landed. */
   readonly footSink: number;
   /** How hard a clump the player dropped lands, from 0 to 1. */
@@ -138,6 +140,7 @@ export const PINNED_FEEL: Feel = {
   squash: 0.2,
   squashMs: 220,
   squashTurnAt: 0.27,
+  squashSpringHalfTurns: 1.5,
   footSink: 0.4,
   dropWeight: 1,
   setDownWeight: 0.6,

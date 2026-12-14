@@ -21,6 +21,7 @@ describe("PINNED_FEEL", () => {
       squash: 0.2,
       squashMs: 220,
       squashTurnAt: 0.27,
+      squashSpringHalfTurns: 1.5,
       footSink: 0.4,
       dropWeight: 1,
       setDownWeight: 0.6,
