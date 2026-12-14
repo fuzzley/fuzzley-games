@@ -1,0 +1,207 @@
+// What falls once rows clear: every group of fuzzballs cut loose falls as one
+// as far as it can, nearest the floor first, and full rows go on clearing
+// until none is left; or, after a shake, the rows above move down whole.
+// Each fuzzball keeps its cell, and so its id (C18), as it falls.
+
+import { indexOf, neighborsOf, rowsOf, squareOf } from "@fz/core/grid";
+import { itemAt } from "@fz/core/records";
+import { fullRows } from "./pile";
+import {
+  COLUMNS,
+  type Cell,
+  type Fall,
+  type Placed,
+  ROWS,
+  TRAY_GRID,
+  type Tray,
+  cellAt,
+  placeAt,
+} from "./tray";
+
+/** Describes one round of rows clearing at once, and what fell after. */
+export interface Round {
+  /** The rows that cleared, top first. */
+  readonly rows: readonly number[];
+  /** Each fuzzball of those rows, as it stood. */
+  readonly cleared: readonly Placed[];
+  /** What fell once the rows had cleared, each group that fell together, in the order they fell. */
+  readonly falls: readonly Fall[];
+}
+
+/**
+ * Returns the groups of fuzzballs that touch side to side or top to bottom:
+ * from the floor up and from the left wall, by where each group's first
+ * fuzzball lies, and each group's fuzzballs in the order a search from its
+ * first finds them, as the sketch's does.
+ */
+export function groups(tray: Tray): readonly (readonly Placed[])[] {
+  const seen = new Set<number>();
+  const found: Placed[][] = [];
+  for (let y = ROWS - 1; y >= 0; y--) {
+    for (let x = 0; x < COLUMNS; x++) {
+      const first = { x, y };
+      const cell = cellAt(tray, first);
+      const place = indexOf(first, COLUMNS);
+      if (cell !== null && !seen.has(place)) {
+        seen.add(place);
+        found.push(groupFrom(tray, { at: first, cell }, seen));
+      }
+    }
+  }
+  return found;
+}
+
+/**
+ * Lets every group that nothing holds up fall as one, until all are at
+ * rest, and returns what fell, in the order it fell.
+ *
+ * Fuzzballs cling to the ones they touch, so a group keeps its shape as it
+ * falls. The groups nearest the floor go first, and once one has fallen
+ * the groups are found again, since it may now hold another up.
+ */
+export function looseFall(tray: (Cell | null)[]): readonly Fall[] {
+  const falls: Fall[] = [];
+  for (;;) {
+    const lowestFirst = [...groups(tray)].sort(
+      (a, b) => lowestOf(b) - lowestOf(a),
+    );
+    const fall = firstFall(tray, lowestFirst);
+    if (fall === null) {
+      return falls;
+    }
+    falls.push(fall);
+  }
+}
+
+/**
+ * Moves every row above cleared rows down by how many cleared rows lie
+ * under it, as a shake's rows clear, and returns what fell, a group to a
+ * row, from the floor up.
+ *
+ * @param rows The cleared rows, already empty.
+ * @throws {RangeError} for a row off the tray, which no play reaches.
+ */
+export function rowFall(
+  tray: (Cell | null)[],
+  rows: readonly number[],
+): readonly Fall[] {
+  const offTray = rows.find(
+    (row) => !Number.isInteger(row) || row < 0 || row >= ROWS,
+  );
+  if (offTray !== undefined) {
+    throw new RangeError(`Row ${String(offTray)} is off the tray.`);
+  }
+  const lines = rowsOf(TRAY_GRID);
+  const falls: Fall[] = [];
+  for (let y = ROWS - 1; y >= 0; y--) {
+    const by = rows.filter((row) => row > y).length;
+    const cells = fuzzballsIn(tray, itemAt(lines, y));
+    if (by > 0 && !rows.includes(y) && cells.length > 0) {
+      falls.push({ cells, by });
+    }
+  }
+  const kept = lines
+    .filter((_, y) => !rows.includes(y))
+    .map((line) => line.map((place) => itemAt(tray, place)));
+  lines.forEach((line, y) => {
+    const from = kept.length - (ROWS - y);
+    line.forEach((place, x) => {
+      tray[place] = from >= 0 ? itemAt(itemAt(kept, from), x) : null;
+    });
+  });
+  return falls;
+}
+
+/**
+ * Clears every full row, lets what is cut loose fall, and goes again until
+ * no row is full, and returns each round.
+ */
+export function clearFull(tray: (Cell | null)[]): readonly Round[] {
+  const rounds: Round[] = [];
+  for (let rows = fullRows(tray); rows.length > 0; rows = fullRows(tray)) {
+    const cleared = clearRows(tray, rows);
+    rounds.push({ rows, cleared, falls: looseFall(tray) });
+  }
+  return rounds;
+}
+
+/** Takes the fuzzballs of some rows off the tray, and returns each as it stood, the rows in the order given. */
+export function clearRows(
+  tray: (Cell | null)[],
+  rows: readonly number[],
+): readonly Placed[] {
+  const lines = rowsOf(TRAY_GRID);
+  return rows.flatMap((y) => {
+    const line = itemAt(lines, y);
+    const cleared = fuzzballsIn(tray, line);
+    for (const place of line) {
+      tray[place] = null;
+    }
+    return cleared;
+  });
+}
+
+/** Returns the fuzzballs on some of the tray's places, each with its square, in the places' order. */
+function fuzzballsIn(tray: Tray, places: readonly number[]): Placed[] {
+  return places.flatMap((place) => {
+    const cell = itemAt(tray, place);
+    return cell === null ? [] : [{ at: squareOf(place, COLUMNS), cell }];
+  });
+}
+
+/** Returns the group a fuzzball belongs to, searching from it, marking each fuzzball it finds as seen. */
+function groupFrom(tray: Tray, first: Placed, seen: Set<number>): Placed[] {
+  const group: Placed[] = [];
+  const stack = [first];
+  for (let found = stack.pop(); found !== undefined; found = stack.pop()) {
+    group.push(found);
+    for (const place of neighborsOf(indexOf(found.at, COLUMNS), TRAY_GRID)) {
+      const cell = itemAt(tray, place);
+      if (cell !== null && !seen.has(place)) {
+        seen.add(place);
+        stack.push({ at: squareOf(place, COLUMNS), cell });
+      }
+    }
+  }
+  return group;
+}
+
+/** Returns the lowest row a group reaches. */
+function lowestOf(group: readonly Placed[]): number {
+  return Math.max(...group.map(({ at }) => at.y));
+}
+
+/** Lets the first group that can fall fall as far as it can, and returns its fall, or null where none can. */
+function firstFall(
+  tray: (Cell | null)[],
+  groupsInTurn: readonly (readonly Placed[])[],
+): Fall | null {
+  for (const group of groupsInTurn) {
+    const by = dropGroup(tray, group);
+    if (by > 0) {
+      return { cells: group, by };
+    }
+  }
+  return null;
+}
+
+/** Moves a group as far down as it can go, held by nothing but itself, and returns how many rows it fell. */
+function dropGroup(tray: (Cell | null)[], group: readonly Placed[]): number {
+  for (const { at } of group) {
+    placeAt(tray, at, null);
+  }
+  let by = 0;
+  while (
+    group.every(
+      ({ at }) =>
+        at.y + by + 1 < ROWS &&
+        cellAt(tray, { x: at.x, y: at.y + by + 1 }) === null,
+    )
+  ) {
+    by += 1;
+  }
+  for (const { at, cell } of group) {
+    placeAt(tray, { x: at.x, y: at.y + by }, cell);
+  }
+  return by;
+}

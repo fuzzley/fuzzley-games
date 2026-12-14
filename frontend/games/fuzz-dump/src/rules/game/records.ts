@@ -2,16 +2,11 @@
 // view to play out and the shell to say: each fuzzball by its id and place
 // (C18), never a picture of the tray.
 
+import type { Round } from "../tray/falls";
 import type { Fall, Placed } from "../tray/tray";
 
 /** Describes one wave of a rest's chain: the rows that cleared at once, what they cut loose, and what the game gave for it. */
-export interface Wave {
-  /** The rows that cleared, top first. */
-  readonly rows: readonly number[];
-  /** Each fuzzball of those rows, as it stood. */
-  readonly cleared: readonly Placed[];
-  /** What fell once the rows had cleared, each group that fell together. */
-  readonly falls: readonly Fall[];
+export interface Wave extends Round {
   /** The points the wave scored. */
   readonly score: number;
   /** The static the wave added to the meter. */
