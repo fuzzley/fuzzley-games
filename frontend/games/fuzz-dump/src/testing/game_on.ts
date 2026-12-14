@@ -1,6 +1,6 @@
-import { trayFrom } from "../../../testing/board_picture";
-import type { Clump } from "../../clumps/clump";
-import { type Game, newGame } from "../game";
+import type { Clump } from "../rules/clumps/clump";
+import { type Game, newGame } from "../rules/game/game";
+import { trayFrom } from "./board_picture";
 
 /**
  * Returns a new game of seed 1 on a tray drawn as rows of digits, as

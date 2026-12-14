@@ -1,6 +1,6 @@
+import { gameOn } from "../../testing/game_on";
 import type { Clump } from "../clumps/clump";
 import { fall, fallRoom, move, turn } from "./moves";
-import { gameOn } from "./testing/game_on";
 
 /** A stick of 3 standing in column 7, against the right wall. */
 const AT_WALL: Clump = { shape: "stick-3", turn: 1, at: { x: 6, y: 5 } };

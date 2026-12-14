@@ -1,9 +1,9 @@
+import { gameOn } from "../../testing/game_on";
 import { pictureOf } from "../../testing/board_picture";
 import type { Clump } from "../clumps/clump";
 import { waitingOf } from "../crowd/counts";
 import { entryOf } from "./arrival";
 import { drop, rest } from "./rest";
-import { gameOn } from "./testing/game_on";
 
 /** A square resting on the floor in columns 4 and 5. */
 const ON_FLOOR: Clump = { shape: "square", turn: 0, at: { x: 3, y: 14 } };

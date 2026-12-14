@@ -1,7 +1,7 @@
+import { gameOn } from "../../testing/game_on";
 import { pictureOf } from "../../testing/board_picture";
 import { entryOf } from "./arrival";
 import { shake } from "./shake";
-import { gameOn } from "./testing/game_on";
 
 /** A board whose bottom row a shake fills, with a fuzzball over a hole besides. */
 const FILLS_A_ROW = ["1.......", "....2222", "1111...."];
