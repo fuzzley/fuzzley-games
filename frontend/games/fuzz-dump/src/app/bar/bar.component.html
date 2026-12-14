@@ -1,0 +1,43 @@
+<fz-game-bar
+  [placement]="viewport.barPlacement()"
+  [compact]="viewport.isCompact()"
+  [home]="viewport.barHome()"
+>
+  <!-- The page's one <h1>, heard rather than seen on a rail. -->
+  <h1 fzBarTitle class="title" [class.fz-visually-hidden]="onRail()">
+    Fuzz Dump
+  </h1>
+
+  <!--
+    Each control in a block of its own: the bar projects a block into its
+    actions only where the block holds one element.
+  -->
+  @if (viewport.isCompact()) {
+    <fz-bar-overflow
+      fzBarActions
+      [items]="overflowItems()"
+      (choose)="chooseFromMenu($event)"
+    />
+  }
+  @if (!viewport.isCompact()) {
+    <button
+      fzBarActions
+      fzBarSound
+      type="button"
+      class="action"
+      [soundOn]="sound()"
+      (click)="toggleSound()"
+    ></button>
+  }
+  @if (!viewport.isCompact()) {
+    <button
+      fzBarActions
+      type="button"
+      class="fz-button fz-button-secondary fz-button-circle action settings"
+      title="Settings"
+      (click)="openSettings.emit()"
+    >
+      <fz-icon name="settings" />
+    </button>
+  }
+</fz-game-bar>

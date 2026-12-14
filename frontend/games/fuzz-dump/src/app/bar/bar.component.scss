@@ -1,0 +1,8 @@
+@use "../styles" as *;
+
+:host {
+  display: block;
+}
+
+@include bar-title;
+@include bar-actions;

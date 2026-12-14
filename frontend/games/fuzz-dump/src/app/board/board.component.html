@@ -1,0 +1,18 @@
+<fz-phaser-canvas #canvas [scene]="scene" [options]="hostOptions">
+  <!-- The empty board, sized as the scene sizes it, until the scene draws. -->
+  <div fzCanvasPlaceholder class="placeholder" aria-hidden="true">
+    <div class="tray"></div>
+  </div>
+</fz-phaser-canvas>
+<div class="ring" [style]="ringStyle()"></div>
+
+<div class="cards">
+  <!-- Still loading, and couldn't be drawn: the canvas's own cards. -->
+  <fz-canvas-cards [canvas]="canvas" />
+  @if (!canvasCard()) {
+    <div class="card">
+      <p class="card-title">In development</p>
+      <p>Fuzz Dump is still being built.</p>
+    </div>
+  }
+</div>

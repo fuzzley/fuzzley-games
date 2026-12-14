@@ -1,0 +1,89 @@
+@use "../styles" as *;
+
+// The board takes the room the stage gives it. The scene lays the board out
+// `--room` in from each edge, which the canvas reads as its insets, and the
+// placeholder, the focus ring until the scene has drawn and the card work
+// out the same square: the largest that fits `--across` of them by `--down`
+// with room for the wall, whole device pixels at `--pixel-ratio`
+// (`boardMetrics()`). `--across` and `--down` come from the component, the
+// rules' board.
+:host {
+  @include canvas-board-host;
+
+  --room: var(--fz-space-6);
+  --wall: 2px;
+  --pixel-ratio: 1;
+  --fz-canvas-inset-top: var(--room);
+  --fz-canvas-inset-right: var(--room);
+  --fz-canvas-inset-bottom: var(--room);
+  --fz-canvas-inset-left: var(--room);
+}
+
+.placeholder,
+.ring,
+.card {
+  --square: round(
+    down,
+    min(
+      (100cqw - 2 * var(--room) - 2 * var(--wall)) / var(--across),
+      (100cqh - 2 * var(--room) - 2 * var(--wall)) / var(--down)
+    ),
+    1px / var(--pixel-ratio)
+  );
+  --width: calc(var(--across) * var(--square));
+  --height: calc(var(--down) * var(--square));
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+}
+
+// The tray in the panel's color, and the wall around it in the fourth wash
+// over the panel, as the scene draws them.
+.tray {
+  box-sizing: content-box;
+  width: var(--width);
+  height: var(--height);
+  border: var(--wall) solid var(--fz-wash-4);
+  background-color: var(--fz-panel);
+}
+
+// Around the wall, the focus ring, which shows while the board has the
+// focus from the keyboard: never yet, as the board hears no keys.
+.ring {
+  @include board-focus-ring(var(--wall));
+
+  position: absolute;
+  inset: 0;
+  width: var(--width);
+  height: var(--height);
+  margin: auto;
+}
+
+.cards {
+  @include board-card-layer;
+}
+
+// In the middle of the board, and no wider than it: the board is half as
+// wide as it is tall.
+.card {
+  @include board-card(var(--room));
+
+  max-width: min(320px, var(--width) - 2 * var(--fz-space-2));
+}
+
+// The canvas's own cards, Still loading and couldn't be drawn, sit in the
+// layer as the others do, as wide as the library sets them.
+fz-canvas-cards {
+  --fz-canvas-card-room: var(--room);
+}
+
+// On a board under about 240px wide, as on a phone on its side or a small
+// one upright, the card sets smaller.
+@container (width < 280px) or (height < 520px) {
+  .card,
+  fz-canvas-cards {
+    @include board-card-small;
+  }
+}

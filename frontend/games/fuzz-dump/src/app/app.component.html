@@ -1,3 +1,17 @@
-<main>
-  <h1>Fuzz Dump</h1>
+<!--
+  The board first and the bar after it, as in the other games: a <main>
+  landmark a screen reader can jump to, under the bar, whose menu opens over
+  it.
+-->
+<main class="stage">
+  <app-board />
 </main>
+
+<app-bar (openSettings)="settingsOpen.set(true)" />
+
+<!-- In the page from the start, so a screen reader is listening to it. -->
+<fz-announcer />
+
+<app-settings [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
+<fz-confirm-dialog />
+<fz-bug-report-dialog [touch]="viewport.isTouchScreen()" />

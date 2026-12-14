@@ -3,6 +3,7 @@ import { bootstrapApplication } from "@angular/platform-browser";
 import { reloadOnStaleChunks } from "@fz/ui/stale_chunks";
 import { THEME_COLOR_ROLE } from "@fz/ui/theme";
 import { AppComponent } from "./app/app.component";
+import { provideFuzzDumpBugReports } from "./app/bug_report/fuzz_dump_bug_reports";
 import "./app/styles/global.scss";
 
 reloadOnStaleChunks();
@@ -13,6 +14,8 @@ bootstrapApplication(AppComponent, {
   providers: [
     provideBrowserGlobalErrorListeners(),
     { provide: THEME_COLOR_ROLE, useValue: "page" },
+    // The settings drawer offers Report a bug, filed with the settings.
+    provideFuzzDumpBugReports(),
   ],
 }).catch((err: unknown) => {
   console.error(err);
