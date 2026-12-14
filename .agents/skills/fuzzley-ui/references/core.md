@@ -42,6 +42,7 @@ Each piece's doc comment says what it takes and what it does.
 - **A board of squares, each known by its column and row or by its index in one flat list:** `Square`, `GridSize`, `indexOf()` and `squareOf()` from `@fz/core/grid`; `neighborsOf()` for the four that touch a square, always right, left, down and up; `rowsOf()` and `columnsOf()` for its lines of indices, and `isOnGrid()`
 - **A ball that can't pass through what it meets:** `sweepFace()`, `sweepCorner()` and `sweepPoint()` from `@fz/core/sweep`: the share of a `Move` at which it first touches, else `MISSED`; `exposureOf()` for which of a box's sides a grid leaves exposed
 - **A debug menu's slider definition, shared by views and shells:** `TuningSlider<Id>` from `@fz/core/tuning`
+- **A debug menu's words for a feel spread over files, as Fuzz Flux's and House of Loom's:** `feelWords(feel)` from `@fz/core/tuning`, made once from a `TunedFeel` that names the design's numbers, its `FeelFile`s, how far a slider runs and which numbers count, and, for each design's number to lie on a step, a `placeOf` from `lastPlaceOf()`: its `stepOf()` gives a slider's step, `writtenOf()` a number to that step, and `tuningLines()` the lines of the files a tuning would replace; `roundedTo(value, step)` rounds a number to a power of ten's places
 
 ## For specs (`testing`)
 

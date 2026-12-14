@@ -6,7 +6,12 @@
 // straight back in, file by file. Only the debug menu's chunk loads it.
 
 import { keysOf } from "@fz/core/records";
-import type { TuningSlider } from "@fz/core/tuning";
+import {
+  type FeelFile,
+  type TuningSlider,
+  feelWords,
+  roundedTo,
+} from "@fz/core/tuning";
 import { FEEL, type FeelTuning } from "../timeline/config/feel";
 import { AFTER_AND_AUDIO_FEEL } from "../timeline/config/feel/after_and_audio";
 import { DESIGN_MOTION_FEEL } from "../timeline/config/feel/design_motion";
@@ -81,9 +86,6 @@ const SHARES: ReadonlySet<keyof FeelTuning> = new Set([
 /** How many times the design's number a slider runs to. */
 const MOST_TIMES = 3;
 
-/** How many steps a slider takes over its range at the least, but a count's, which steps whole things. */
-const LEAST_STEPS = 100;
-
 /** The units of the feel's numbers, by the ending of their names, as the debug menu writes them. */
 const UNITS = [
   ["Ms", "ms"],
@@ -94,15 +96,8 @@ const UNITS = [
 /** The folder of `FEEL`'s files, which each file's path starts with and the line saying no number has moved names. */
 const FEEL_FOLDER = "src/view/timeline/config/feel/";
 
-/** Describes a file `FEEL` is spread from, as Copy the numbers names it over the lines it writes for it: where it lies, the record its numbers are written in, and its numbers, in its order. */
-interface FeelFile {
-  readonly path: string;
-  readonly record: string;
-  readonly ids: readonly (keyof FeelTuning)[];
-}
-
 /** The files `FEEL` is spread from, in its order. */
-const FEEL_FILES: readonly FeelFile[] = [
+const FEEL_FILES: readonly FeelFile<keyof FeelTuning>[] = [
   {
     path: `${FEEL_FOLDER}design_motion.ts`,
     record: "DESIGN_MOTION_FEEL",
@@ -141,6 +136,20 @@ const FEEL_FILES: readonly FeelFile[] = [
 ];
 
 /**
+ * The words the debug menu shows the feel in, each number to its slider's
+ * step: the power of ten that crosses its range, though a design's number
+ * may then lie between two steps, as the refused swap's reach, a third,
+ * does.
+ */
+const WORDS = feelWords({
+  design: FEEL,
+  folder: FEEL_FOLDER,
+  files: FEEL_FILES,
+  mostTimes: MOST_TIMES,
+  countsWhole,
+});
+
+/**
  * The debug menu's sliders, one for each number of the feel, file by file
  * in `FEEL`'s order, as Copy the numbers writes them, each named in words
  * (`SLIDER_NAMES`). Each runs from one step, never 0, since some numbers
@@ -148,7 +157,7 @@ const FEEL_FILES: readonly FeelFile[] = [
  */
 export const TUNING_SLIDERS: readonly TuningSlider<keyof FeelTuning>[] =
   FEEL_FILES.flatMap(({ ids }) => ids).map((id) => {
-    const step = stepOf(id);
+    const step = WORDS.stepOf(id);
     return {
       id,
       name: SLIDER_NAMES[id],
@@ -160,36 +169,13 @@ export const TUNING_SLIDERS: readonly TuningSlider<keyof FeelTuning>[] =
 
 /** Returns a number of the feel in its unit, as the debug menu writes it beside its slider: "120 ms", "2.5 px", "0.4 squares", "1.14". */
 export function formatTuning(id: keyof FeelTuning, value: number): string {
-  const written = writtenOf(id, value);
+  const written = WORDS.writtenOf(id, value);
   const unit = UNITS.find(([ending]) => id.endsWith(ending));
   return unit === undefined ? written : `${written} ${unit[1]}`;
 }
 
-/**
- * Returns the lines of `FEEL`'s files a tuning would replace, a block for
- * each file holding a number its slider writes otherwise than the
- * design's: a comment naming the file and its record, then each such
- * number by its id and as the file writes it, in the file's order. Where
- * no number has moved, it returns a line saying so.
- */
-export function tuningLines(tuned: FeelTuning): string {
-  const blocks = FEEL_FILES.flatMap(({ path, record, ids }) => {
-    const moved = ids.filter(
-      (id) => writtenOf(id, tuned[id]) !== writtenOf(id, FEEL[id]),
-    );
-    return moved.length === 0
-      ? []
-      : [
-          [
-            `// ${path}, ${record}`,
-            ...moved.map((id) => `  ${id}: ${writtenOf(id, tuned[id])},`),
-          ].join("\n"),
-        ];
-  });
-  return blocks.length === 0
-    ? `// ${FEEL_FOLDER}: no number moved off the design's`
-    : blocks.join("\n\n");
-}
+/** Returns the lines of `FEEL`'s files a tuning would replace, under a comment naming each file, or a line saying no number has moved. */
+export const tuningLines: (tuned: FeelTuning) => string = WORDS.tuningLines;
 
 /** Returns the top of a number's slider: three times the design's number, but all of a share at the most. */
 function mostOf(id: keyof FeelTuning, step: number): number {
@@ -197,24 +183,7 @@ function mostOf(id: keyof FeelTuning, step: number): number {
   return SHARES.has(id) ? Math.min(1, most) : most;
 }
 
-/** Returns the step of a number's slider: the power of ten that crosses its range in a hundred steps or more, and a whole one at the least for a count. */
-function stepOf(id: keyof FeelTuning): number {
-  const step =
-    10 ** Math.floor(Math.log10((MOST_TIMES * FEEL[id]) / LEAST_STEPS));
-  return countsWhole(id) ? Math.max(1, step) : step;
-}
-
 /** Returns whether a number of the feel counts whole things. */
 function countsWhole(id: keyof FeelTuning): boolean {
   return COUNTED.has(id) || COUNT_ENDINGS.some((ending) => id.endsWith(ending));
-}
-
-/** Returns a number of the feel as the debug menu writes it, to its slider's step. */
-function writtenOf(id: keyof FeelTuning, value: number): string {
-  return String(roundedTo(value, stepOf(id)));
-}
-
-/** Returns a number rounded to as many places as a step, a power of ten, has. */
-function roundedTo(value: number, step: number): number {
-  return Number(value.toFixed(Math.max(0, -Math.log10(step))));
 }
