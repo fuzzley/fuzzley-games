@@ -112,9 +112,29 @@ export class Draft {
     this.endAt(atMs);
   }
 
-  /** Adds an effect. */
+  /**
+   * Adds an effect; of a throw of tufts, only as many as may fly beside
+   * those thrown within a tuft's longest flight of it, the feel's most at
+   * once, so which tufts fly is settled as the moment is built, not as it
+   * plays.
+   */
   effect(effect: TimelineEffect): void {
-    this.effects.push(effect);
+    if (effect.what !== "tufts") {
+      this.effects.push(effect);
+      return;
+    }
+    const { tuftMostMs, mostTufts } = this.feel;
+    let flying = 0;
+    for (const other of this.effects) {
+      if (
+        other.what === "tufts" &&
+        Math.abs(other.atMs - effect.atMs) < tuftMostMs
+      ) {
+        flying += other.count;
+      }
+    }
+    const count = Math.max(0, Math.min(effect.count, mostTufts - flying));
+    this.effects.push({ ...effect, count });
   }
 
   /**

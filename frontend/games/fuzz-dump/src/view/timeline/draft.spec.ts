@@ -113,6 +113,37 @@ describe("Draft", () => {
     ]);
   });
 
+  it("throws no more tufts within a tuft's longest flight of each other than the feel allows", () => {
+    const draft = new Draft(
+      { ...PINNED_FEEL, mostTufts: 5 },
+      layoutOf(viewport(400, 300, 1)),
+    );
+    const tufts = {
+      what: "tufts",
+      at: { x: 1.5, y: 2.5 },
+      kind: "red",
+      id: 7,
+      count: 4,
+    } as const;
+
+    draft.effect({ ...tufts, atMs: 100 });
+    draft.effect({ ...tufts, atMs: 0 });
+    draft.effect({ ...tufts, atMs: 100 + 680 });
+
+    expect(
+      draft
+        .finish()
+        .effects.map((effect) => [
+          effect.atMs,
+          effect.what === "tufts" ? effect.count : 0,
+        ]),
+    ).toEqual([
+      [0, 1],
+      [100, 4],
+      [780, 4],
+    ]);
+  });
+
   it("keeps the latest time the moment may not be over before", () => {
     const draft = draftOf();
 

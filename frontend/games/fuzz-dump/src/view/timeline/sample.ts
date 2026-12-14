@@ -1,7 +1,7 @@
 // Where a moment's timeline stands at a time from its start: each
-// fuzzball it still moves, its look and its face, and the board at rest
-// or shaken. A frame is a time, so a moment samples alike on every run and
-// at any frame rate.
+// fuzzball it still moves, its look and its face, each effect under way
+// and what it shows, and the board at rest or shaken. A frame is a time,
+// so a moment samples alike on every run and at any frame rate.
 
 import { valueAt } from "@fz/core/keyframes";
 import type { Shift } from "@fz/core/motion";
@@ -11,13 +11,19 @@ import type { KindId } from "../../rules/clumps/shapes";
 import { eased } from "./easing";
 import type { Feel } from "./feel";
 import {
+  type EffectPart,
+  type LiveEffect,
+  lastingMsOf,
+  partsOf,
+  shiftOf,
+} from "./parts";
+import {
   CHANNELS,
   type Channel,
   type FaceKey,
   type Key,
   type Look,
   type Timeline,
-  type TimelineEffect,
   type Track,
 } from "./timeline";
 
@@ -28,11 +34,7 @@ export interface TrackSample {
   readonly face: FuzzballFace;
 }
 
-/** Describes an effect under way at one time, and how long since it began. */
-export interface LiveEffect {
-  readonly effect: TimelineEffect;
-  readonly sinceMs: number;
-}
+export type { EffectPart, LiveEffect } from "./parts";
 
 /** Describes a moment as it stands at one time. */
 export interface TimelineSample {
@@ -40,6 +42,8 @@ export interface TimelineSample {
   readonly tracks: ReadonlyMap<number, TrackSample>;
   /** Each effect under way, in the order they began. */
   readonly effects: readonly LiveEffect[];
+  /** What the effects under way show, resolved to what the scene draws, in the order they began. */
+  readonly parts: readonly EffectPart[];
   /** How far the board is shaken from where it rests, in device pixels. */
   readonly shake: Readonly<Shift>;
 }
@@ -48,6 +52,7 @@ export interface TimelineSample {
 export const AT_REST: TimelineSample = {
   tracks: new Map(),
   effects: [],
+  parts: [],
   shake: { x: 0, y: 0 },
 };
 
@@ -60,18 +65,28 @@ const NO_KEYS: readonly Key[] = [];
 /**
  * Returns a moment as it stands some milliseconds from its start, in the
  * feel its timeline was built in.
- *
- * Stand-in (V2): no effect is under way and the board never shakes,
- * whatever the moment.
  */
 export function sampleAt(timeline: Timeline, ms: number): TimelineSample {
+  const { feel } = timeline;
   const tracks = new Map<number, TrackSample>();
   for (const track of timeline.tracks.values()) {
     if (track.doneMs === null || ms < track.doneMs) {
-      tracks.set(track.id, trackAt(track, ms, timeline.feel));
+      tracks.set(track.id, trackAt(track, ms, feel));
     }
   }
-  return { tracks, effects: [], shake: { x: 0, y: 0 } };
+  const effects: LiveEffect[] = [];
+  for (const effect of timeline.effects) {
+    const sinceMs = ms - effect.atMs;
+    if (sinceMs >= 0 && sinceMs < lastingMsOf(effect, feel)) {
+      effects.push({ effect, sinceMs });
+    }
+  }
+  return {
+    tracks,
+    effects,
+    parts: partsOf(effects, feel),
+    shake: shiftOf(effects, feel, { x: 0, y: 0 }),
+  };
 }
 
 /** Returns how a fuzzball stands at a time: each number of its look moved by its keys, and the last face it took by then. */
