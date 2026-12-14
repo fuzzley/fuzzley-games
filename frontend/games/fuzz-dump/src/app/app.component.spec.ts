@@ -6,6 +6,7 @@ import {
   installFakeViewport,
   openBarMenu,
 } from "@fz/game-ui/testing";
+import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
 import { LESS_MOTION_ATTRIBUTE } from "@fz/game-ui/motion";
 import { provideFakePhaserCanvas } from "@fz/phaser/testing";
 import { figures, renderOnceFirst } from "@fz/ui/testing";
@@ -47,6 +48,8 @@ async function renderApp(providers: Provider[] = []): Promise<void> {
     providers: [
       provideFakePhaserCanvas(),
       provideFuzzDumpBugReports(),
+      // No debug menu in the drawer, as a build for players offers none.
+      { provide: DEBUG_MENU, useValue: false },
       ...providers,
     ],
   });

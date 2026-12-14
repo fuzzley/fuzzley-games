@@ -1,0 +1,10 @@
+<fz-debug-tuning
+  [sliders]="sliders()"
+  [lines]="lines()"
+  (tune)="tune($event)"
+  (resetNumbers)="resetNumbers()"
+>
+  <fz-bug-report-loader (loaded)="played.emit()">
+    <p class="setting-desc">Your settings change to the ones in the report.</p>
+  </fz-bug-report-loader>
+</fz-debug-tuning>

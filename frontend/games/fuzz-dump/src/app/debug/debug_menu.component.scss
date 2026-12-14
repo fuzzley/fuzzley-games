@@ -1,0 +1,12 @@
+@use "../styles" as *;
+
+// The settings as the drawer draws them, for the controls this component
+// projects into the menu, whose rules stop at its edge.
+@include setting-fields;
+
+// The drawer's last settings, Found a problem?, keep as far from the menu
+// as each setting does from the one above it.
+:host {
+  display: block;
+  margin-bottom: var(--fz-space-6);
+}

@@ -1,9 +1,18 @@
-import { Component, inject, input, output } from "@angular/core";
-import { BugReportLoaderComponent } from "@fz/game-ui/bug_report";
+import {
+  Component,
+  ViewContainerRef,
+  inject,
+  input,
+  output,
+  outputBinding,
+  viewChild,
+} from "@angular/core";
+import { onDemandDebugMenu } from "@fz/game-ui/debug_menu";
 import { LessMotionSettingComponent } from "@fz/game-ui/motion";
 import { SettingsDrawerComponent } from "@fz/game-ui/settings_drawer";
 import { ChoiceListComponent, type ChoiceOption } from "@fz/ui/radio_group";
 import { ThemePickerComponent } from "@fz/ui/theme";
+import { LOAD_DEBUG_MENU } from "../debug/load_debug_menu";
 import { GameService } from "../play/game.service";
 import { SettingsService, TOUCH_WAYS, type TouchWay } from "./settings.service";
 import { TOUCH_NAMES } from "./touch_names";
@@ -23,12 +32,14 @@ const TOUCH_CHOICES: readonly ChoiceOption<TouchWay>[] = TOUCH_WAYS.map(
 /**
  * Shows the settings in a drawer (`<fz-settings-drawer>`): the sound, Less
  * motion, the palette, Relaxed, the way to play by touch and Flick to drop,
- * each taken at once and kept for the next visit.
+ * each taken at once and kept for the next visit; and, where `DEBUG_MENU`
+ * offers it, the debug menu (`<app-debug-menu>`) below them, loaded once
+ * the drawer is first drawn (`onDemandDebugMenu()`), so a page that doesn't
+ * offer it never loads its chunk.
  */
 @Component({
   selector: "app-settings",
   imports: [
-    BugReportLoaderComponent,
     ChoiceListComponent,
     LessMotionSettingComponent,
     SettingsDrawerComponent,
@@ -50,8 +61,25 @@ export class SettingsComponent {
   /** Whether the drawer is showing. */
   readonly open = input.required<boolean>();
 
-  /** Emitted when the drawer asks to close. */
+  /** Emitted when the drawer asks to close, or once the debug menu has put a reported state in play. */
   readonly closed = output();
+
+  /** Where the debug menu goes, below the settings. */
+  private readonly menuHost = viewChild.required("menuHost", {
+    read: ViewContainerRef,
+  });
+
+  /** Whether the debug menu is loading, which the drawer says where it goes. */
+  protected readonly menuLoading = onDemandDebugMenu(
+    inject(LOAD_DEBUG_MENU),
+    () => this.menuHost(),
+    this.open,
+    [
+      outputBinding("played", () => {
+        this.closed.emit();
+      }),
+    ],
+  );
 
   /** Turns the sound on or off, as its checkbox says. */
   protected setSound(sound: boolean): void {

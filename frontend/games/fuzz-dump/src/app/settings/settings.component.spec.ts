@@ -1,14 +1,21 @@
 import type { Provider } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { packState } from "@fz/game-ui/bug_report";
-import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
+import { DEBUG_MENU, MENU_FAILED_WORDS } from "@fz/game-ui/debug_menu";
 import {
   REPORT_WAIT,
   installCompressionStreams,
   installFakeViewport,
 } from "@fz/game-ui/testing";
 import { ConfirmDialogComponent } from "@fz/ui/confirm";
-import { renderOnceFirst } from "@fz/ui/testing";
+import { collectErrors } from "@fz/phaser/testing";
+import {
+  type HeldLoad,
+  OFFLINE,
+  heldLoad,
+  loadsSettled,
+  renderOnceFirst,
+} from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { testProviders } from "../../testing/test_providers";
@@ -16,6 +23,8 @@ import {
   FuzzDumpBugReports,
   provideFuzzDumpBugReports,
 } from "../bug_report/fuzz_dump_bug_reports";
+import { DebugMenuComponent } from "../debug/debug_menu.component";
+import { LOAD_DEBUG_MENU } from "../debug/load_debug_menu";
 import { GameService } from "../play/game.service";
 import { SettingsComponent } from "./settings.component";
 import { SettingsService } from "./settings.service";
@@ -31,22 +40,50 @@ function gameUnderWay(): void {
 interface RenderedSettings {
   readonly user: UserEvent;
   readonly closed: ReturnType<typeof vi.fn>;
+  /** Lets the page settle, the debug menu's load among what it waits for. */
+  readonly settle: () => Promise<void>;
 }
 
-/** Renders the settings, open, beside the dialog that asks the confirm service's questions. */
+/**
+ * Renders the settings, open, beside the dialog that asks the confirm
+ * service's questions. The drawer offers no debug menu, as a build for
+ * players doesn't, unless the providers given offer it, and a menu offered
+ * loads at once, already imported, unless they hold its load.
+ */
 async function renderSettings(
   providers: Provider[] = [],
 ): Promise<RenderedSettings> {
   const closed = vi.fn();
-  await render(
+  const { fixture } = await render(
     `<app-settings [open]="true" (closed)="closed()" /><fz-confirm-dialog />`,
     {
       imports: [ConfirmDialogComponent, SettingsComponent],
       componentProperties: { closed },
-      providers,
+      providers: [
+        { provide: DEBUG_MENU, useValue: false },
+        {
+          provide: LOAD_DEBUG_MENU,
+          useValue: () => Promise.resolve(DebugMenuComponent),
+        },
+        ...providers,
+      ],
     },
   );
-  return { user: userEvent.setup(), closed };
+  return {
+    user: userEvent.setup(),
+    closed,
+    settle: () => loadsSettled(fixture),
+  };
+}
+
+/** Offers the debug menu, its load held until the spec lets it arrive or fail where given. */
+function offerDebugMenu(menu?: HeldLoad): Provider[] {
+  return [
+    { provide: DEBUG_MENU, useValue: true },
+    ...(menu === undefined
+      ? []
+      : [{ provide: LOAD_DEBUG_MENU, useValue: menu.load }]),
+  ];
 }
 
 /** Returns the settings in use. */
@@ -274,38 +311,46 @@ describe("SettingsComponent", () => {
     });
   });
 
-  describe("a bug report", () => {
+  it("offers to report a bug, as the game takes reports", async () => {
+    await renderSettings([provideFuzzDumpBugReports()]);
+
+    expect(
+      screen.getByRole("button", { name: "Report a bug" }),
+    ).toBeInTheDocument();
+  });
+
+  describe("the debug menu", () => {
     installCompressionStreams();
 
-    /** Has the game take bug reports, and offer its debug menu or not. */
-    function takeReports(debugMenu: boolean): Provider[] {
-      return [
+    it("is offered in the drawer where DEBUG_MENU says so", async () => {
+      const { settle } = await renderSettings(offerDebugMenu());
+
+      await settle();
+
+      expect(
+        within(screen.getByRole("dialog")).getByRole("region", {
+          name: "Debug",
+        }),
+      ).toBeInTheDocument();
+    });
+
+    it("isn't offered in a build for players, nor a reported state to load", async () => {
+      const { settle } = await renderSettings([provideFuzzDumpBugReports()]);
+
+      await settle();
+
+      expect([
+        screen.queryByRole("region", { name: "Debug" }),
+        screen.queryByRole("textbox", { name: "Load game state" }),
+      ]).toEqual([null, null]);
+    });
+
+    it("asks to close once the menu has loaded a reported state", async () => {
+      const { user, closed, settle } = await renderSettings([
         provideFuzzDumpBugReports(),
-        { provide: DEBUG_MENU, useValue: debugMenu },
-      ];
-    }
-
-    it("is offered as the game takes reports", async () => {
-      await renderSettings(takeReports(false));
-
-      expect(
-        screen.getByRole("button", { name: "Report a bug" }),
-      ).toBeInTheDocument();
-    });
-
-    it("asks for a reported state to load where the game offers its debug menu", async () => {
-      await renderSettings(takeReports(true));
-
-      expect(
-        screen.getByRole("textbox", { name: "Load game state" }),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText("Your settings change to the ones in the report."),
-      ).toBeInTheDocument();
-    });
-
-    it("asks to close once a reported state is loaded", async () => {
-      const { user, closed } = await renderSettings(takeReports(true));
+        ...offerDebugMenu(),
+      ]);
+      await settle();
       const state = TestBed.inject(FuzzDumpBugReports).capture().value;
 
       await user.click(
@@ -317,6 +362,51 @@ describe("SettingsComponent", () => {
       await vi.waitFor(() => {
         expect(closed).toHaveBeenCalledOnce();
       }, REPORT_WAIT);
+    });
+
+    it("says it is loading while its chunk is on its way", async () => {
+      await renderSettings(offerDebugMenu(heldLoad(DebugMenuComponent)));
+
+      expect(
+        within(screen.getByRole("dialog")).getByText("Loading the debug menu…"),
+      ).toBeVisible();
+    });
+
+    it("shows the menu in its place once it has loaded", async () => {
+      const menu = heldLoad(DebugMenuComponent);
+      const { settle } = await renderSettings(offerDebugMenu(menu));
+
+      menu.arrive();
+      await settle();
+
+      expect({
+        loading: screen.queryByText("Loading the debug menu…"),
+        menu: screen.getByRole("region", { name: "Debug" }),
+      }).toEqual({
+        loading: null,
+        menu: expect.toBeInTheDocument() as unknown,
+      });
+    });
+
+    it("says in the drawer that it couldn't be loaded, as the app's error handler is told why", async () => {
+      const errors = collectErrors();
+      const menu = heldLoad(DebugMenuComponent);
+      const { settle } = await renderSettings(offerDebugMenu(menu));
+
+      menu.fail();
+      await settle();
+
+      expect({
+        said: await within(screen.getByRole("dialog")).findByText(
+          MENU_FAILED_WORDS,
+        ),
+        loading: screen.queryByText("Loading the debug menu…"),
+        errors,
+      }).toEqual({
+        said: expect.toBeInTheDocument() as unknown,
+        loading: null,
+        errors: [OFFLINE],
+      });
     });
   });
 });
