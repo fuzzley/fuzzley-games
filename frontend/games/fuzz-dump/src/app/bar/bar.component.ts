@@ -16,7 +16,7 @@ import { IconComponent } from "@fz/ui/icon";
 import type { ShownGame } from "../../rules/game/shown";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
-import { WaitingComponent } from "./waiting.component";
+import { WaitingComponent } from "../waiting/waiting.component";
 
 /** Names an action the menu offers. */
 type MenuAction = "help" | "settings" | "new-game" | "sound";

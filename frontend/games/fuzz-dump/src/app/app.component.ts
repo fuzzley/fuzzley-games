@@ -6,12 +6,12 @@ import { GameViewportService } from "@fz/game-ui/viewport";
 import { AnnouncerComponent } from "@fz/ui/announcer";
 import { ConfirmDialogComponent } from "@fz/ui/confirm";
 import { BarComponent } from "./bar/bar.component";
-import { WaitingComponent } from "./bar/waiting.component";
 import { BoardComponent } from "./board/board.component";
 import { GameService } from "./play/game.service";
 import { type GameEnd, ResultComponent } from "./result/result.component";
 import { SettingsComponent } from "./settings/settings.component";
 import { SettingsService } from "./settings/settings.service";
+import { WaitingComponent } from "./waiting/waiting.component";
 
 /**
  * Shows the game: the bar, the board in the room the bar leaves it, the live

@@ -1,0 +1,13 @@
+<span class="label">Waiting</span>
+<span class="crowd">
+  <span class="clumps">
+    @for (clump of crowd().clumps; track $index) {
+      <img
+        alt=""
+        [src]="clump.src"
+        [style.--across]="clump.across"
+        [style.--down]="clump.down"
+      />
+    }
+  </span>
+</span>

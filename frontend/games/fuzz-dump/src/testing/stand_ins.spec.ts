@@ -25,7 +25,6 @@ const STAND_INS_LEFT: readonly string[] = [
   "U2 src/app/app.component.ts",
   "U2 src/app/app.component.ts",
   "U2 src/app/play/game.service.ts",
-  "U3 src/app/bar/waiting.component.ts",
   "U4 src/app/app.component.ts",
 ];
 

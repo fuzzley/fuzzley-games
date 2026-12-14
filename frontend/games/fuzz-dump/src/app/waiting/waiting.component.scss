@@ -1,0 +1,59 @@
+// A fuzzball of the crowd at its full size, the least at which the design
+// has a fuzzball still its own shape.
+$square: 12px;
+
+// A card like the bar's figures, its label beside the crowd, or over it
+// where its holder sets `--crowd-flow: column`.
+:host {
+  display: flex;
+  flex-direction: var(--crowd-flow, row);
+  align-items: center;
+  gap: var(--fz-space-1) var(--fz-space-2);
+  min-width: 0;
+  padding: var(--fz-space-1) var(--fz-space-3);
+  border: 1px solid var(--fz-edge-2);
+  border-radius: var(--fz-radius-md);
+  background: var(--fz-wash-2);
+}
+
+.label {
+  flex: none;
+  color: var(--fz-muted);
+  font-size: var(--fz-font-2xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+// The crowd's room: as wide as its clumps in 1 row at their full size, or
+// as much of that as the card leaves it, which its fuzzballs are sized by.
+// The pixel to spare keeps a row that fits exactly from wrapping as it
+// rounds.
+.crowd {
+  flex: 0 1 auto;
+  width: calc(var(--one-row) * #{$square} + 1px);
+  min-width: 0;
+  max-width: 100%;
+  container-type: inline-size;
+}
+
+// The crowd in 1 row where it fits and 2 where it doesn't, each clump
+// standing on its row's floor, each fuzzball at its full size. A crowd that
+// 2 rows of the room can't hold at that size shrinks until they do, below
+// what the design vouches for, rather than spill out of the bar. The
+// squares across, `--one-row`, `--fewest-rows` and `--gap-squares`, are the
+// component's.
+.clumps {
+  --square: min(#{$square}, (100cqi - 1px) / var(--fewest-rows));
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: calc(var(--square) / 3) calc(var(--square) * var(--gap-squares));
+}
+
+img {
+  display: block;
+  width: calc(var(--across) * var(--square));
+  height: calc(var(--down) * var(--square));
+}

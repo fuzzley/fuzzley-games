@@ -10,10 +10,8 @@
 @include bar-figures(64px, var(--fz-space-2));
 @include bar-actions;
 
-// Waiting beside the figures, its crowd in the 2 lines the bar has room for.
+// Waiting beside the figures.
 app-waiting {
-  --crowd-lines: 2;
-
   max-width: 320px;
   margin-inline-start: var(--fz-space-2);
 }
