@@ -3,20 +3,24 @@
 // alone, so the same moment always looks the same. The eyes follow the game,
 // never the pointer.
 
+import { type Square, squareOf } from "@fz/core/grid";
 import type { Shift } from "@fz/core/motion";
-import type { FuzzballFace } from "@fz/style/fuzzball";
 import { squaresOf } from "../../rules/clumps/clump";
 import type { ShownGame } from "../../rules/game/shown";
 import type { PlayEvent } from "../../rules/play/events";
 import { landingOf } from "../../rules/tray/landing";
+import { COLUMNS } from "../../rules/tray/tray";
+import type { Eyes } from "../art/frame_names";
 import { clumpFuzzballId } from "../board/frame";
 import type { Feel } from "../timeline/feel";
 import { type PlayMs, playMsAtStep, playMsOf } from "../timeline/play_ms";
 import { type LifeFeel, PINNED_LIFE_FEEL } from "./life_feel";
+import { type PileSight, sightOf } from "./pile_sight";
 
 /** Describes how a fuzzball looks of itself: its face, where it looks, its fur, and how it stands. */
 export interface Mood {
-  readonly face: FuzzballFace;
+  /** Its face, or worry, the game's own look of the eyes. */
+  readonly face: Eyes;
   /** Where its eyes look, each way a share of the farthest they look, from -1 to 1. */
   readonly gaze: Readonly<Shift>;
   /** How far its fur stands on end, from 0 to 1, which its frame draws in its body's coat at rest or on end. */
@@ -73,8 +77,7 @@ export function createMemory(): LifeMemory {
  * life's feel: those in the tray by their ids, and those of the clump in
  * play by `clumpFuzzballId()` of their places among its shape's cells.
  *
- * Stand-in (V3): every fuzzball in the tray at peace but those the clump will
- * land on.
+ * Stand-in (V3): no fuzzball in the tray dozes, wakes or blinks.
  */
 export function moodsOf(
   game: ShownGame,
@@ -85,14 +88,17 @@ export function moodsOf(
   life: LifeFeel = PINNED_LIFE_FEEL,
 ): Moods {
   const moods = new Map<number, Mood>();
-  for (const cell of game.tray) {
-    if (cell !== null) moods.set(cell.id, AT_PEACE);
-  }
+  const sight = sightOf(game.tray, life);
+  game.tray.forEach((cell, index) => {
+    if (cell === null) return;
+    moods.set(cell.id, restingMood(squareOf(index, COLUMNS), sight, life));
+  });
   if (game.clump !== null) {
     const falling = fallingMood(memory, now, life);
     squaresOf(game.clump).forEach((_, place) => {
       moods.set(clumpFuzzballId(place), falling);
     });
+    // Set last, so the landing tell comes before worry and the gap's look.
     if (now >= memory.busyUntil) {
       const { restsOn, snug } = landingOf(game.tray, game.clump);
       const waiting = waitingMood(snug, now, motion, life);
@@ -136,6 +142,25 @@ export function remember(
     case "over":
       return;
   }
+}
+
+/**
+ * Returns how a fuzzball at rest looks at what it sees of the pile: worried,
+ * looking up, in the top rows of a pile near the rim; at the gap of its row
+ * where that is 1 short; and otherwise at peace.
+ */
+function restingMood(
+  { x, y }: Square,
+  { gaps, worriedTo }: PileSight,
+  life: LifeFeel,
+): Mood {
+  if (worriedTo !== null && y <= worriedTo) {
+    return { ...AT_PEACE, face: "worry", gaze: { x: 0, y: -life.worryLook } };
+  }
+  const gap = gaps.get(y);
+  return gap === undefined
+    ? AT_PEACE
+    : { ...AT_PEACE, gaze: { x: Math.sign(gap - x), y: 0 } };
 }
 
 /** Returns how the clump in play looks as it falls: down, and the way it last moved while its glance lasts. */

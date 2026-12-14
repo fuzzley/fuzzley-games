@@ -10,6 +10,8 @@ describe("PINNED_LIFE_FEEL", () => {
       tellStretch: 0.12,
       tellBob: 0.04,
       tellBobRadianMs: 130,
+      worriedRows: 2,
+      worryLook: 0.6,
     });
   });
 });

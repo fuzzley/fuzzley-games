@@ -7,7 +7,6 @@ import { gameOn } from "../../testing/game_on";
 import { clumpFuzzballId } from "../board/frame";
 import { PINNED_FEEL } from "../timeline/feel";
 import { playMsOf } from "../timeline/play_ms";
-import type { LifeFeel } from "./life_feel";
 import {
   AT_PEACE,
   type LifeMemory,
@@ -17,15 +16,7 @@ import {
   moodsOf,
   remember,
 } from "./moods";
-
-/** A feel of the life's own for the specs, apart from the pinned one, whose numbers its own spec holds. */
-const LIFE: LifeFeel = {
-  glance: 0.5,
-  glanceMs: 100,
-  tellStretch: 0.2,
-  tellBob: 0.05,
-  tellBobRadianMs: 100,
-};
+import { SPEC_LIFE } from "./testing/spec_life";
 
 /** A stick of 3 lying in the sky over an empty tray, its box's top left a column in. */
 const STICK_IN_THE_SKY = gameOn([], {
@@ -45,7 +36,7 @@ function clumpMoods(
     playMsOf(ms),
     PINNED_FEEL,
     true,
-    LIFE,
+    SPEC_LIFE,
   );
   return [0, 1, 2].map((place) => moods.get(clumpFuzzballId(place)));
 }
@@ -72,6 +63,15 @@ const OVER_A_GAP = stickOver("2.2..1..");
 /** The stick over a floor it would rest on all along, with no gap under it, beside a fuzzball (4) apart. */
 const OVER_A_RUN = stickOver("222..1..");
 
+/** A column of 12 fuzzballs up the left wall, its top in the last row within 3 of the rim, so the pile is near it; their ids from 1 at the top. */
+const NEAR_THE_RIM: readonly string[] = Array.from(
+  { length: 12 },
+  () => "1.......",
+);
+
+/** A floor 1 short of full, its gap in the 5th column, the fuzzballs' ids from 1 at the left. */
+const ONE_SHORT = "1111.111";
+
 /** Returns each fuzzball's mood in a game, a time into play, as the life remembers it. */
 function moodsAt(
   game: Game,
@@ -85,7 +85,7 @@ function moodsAt(
     playMsOf(ms),
     PINNED_FEEL,
     motion,
-    LIFE,
+    SPEC_LIFE,
   );
 }
 
@@ -270,6 +270,69 @@ describe("moodsOf()'s landing tell", () => {
     const moods = moodsAt(OVER_A_GAP, 1500, restedAt(1000, 1500));
 
     expect(moods.get(1)?.gaze).toEqual({ x: 0, y: -1 });
+  });
+});
+
+describe("moodsOf()'s pile at rest", () => {
+  it("has the top rows of a pile near the rim worry, looking up", () => {
+    const moods = moodsAt(gameOn(NEAR_THE_RIM, null), 0);
+
+    expect([1, 2, 3].map((id) => moods.get(id))).toEqual([
+      { ...AT_PEACE, face: "worry", gaze: { x: 0, y: -0.5 } },
+      { ...AT_PEACE, face: "worry", gaze: { x: 0, y: -0.5 } },
+      { ...AT_PEACE, face: "worry", gaze: { x: 0, y: -0.5 } },
+    ]);
+  });
+
+  it("leaves the rows under the worried ones at peace", () => {
+    const moods = moodsAt(gameOn(NEAR_THE_RIM, null), 0);
+
+    expect(moods.get(4)).toEqual(AT_PEACE);
+  });
+
+  it("has a worried fuzzball worry rather than look at its row's gap", () => {
+    const game = gameOn([ONE_SHORT, ...NEAR_THE_RIM.slice(1)], null);
+
+    const moods = moodsAt(game, 0);
+
+    expect(moods.get(1)).toEqual({
+      ...AT_PEACE,
+      face: "worry",
+      gaze: { x: 0, y: -0.5 },
+    });
+  });
+
+  it("has a row 1 short look at its gap, from either side", () => {
+    const moods = moodsAt(gameOn([ONE_SHORT], null), 0);
+
+    expect([1, 4, 5, 7].map((id) => moods.get(id)?.gaze)).toEqual([
+      { x: 1, y: 0 },
+      { x: 1, y: 0 },
+      { x: -1, y: 0 },
+      { x: -1, y: 0 },
+    ]);
+  });
+
+  it("has the landing tell come before worry", () => {
+    const game = gameOn(NEAR_THE_RIM, {
+      shape: "stick-3",
+      turn: 0,
+      at: { x: 0, y: 0 },
+    });
+
+    const moods = moodsAt(game, 0);
+
+    expect(moods.get(1)).toEqual(
+      expect.objectContaining({ face: "rest", gaze: { x: 0, y: -1 } }),
+    );
+  });
+
+  it("has the landing tell come before the gap's look", () => {
+    const moods = moodsAt(stickOver(ONE_SHORT), 0);
+
+    expect(moods.get(1)).toEqual(
+      expect.objectContaining({ face: "happy", gaze: { x: 0, y: -1 } }),
+    );
   });
 });
 
