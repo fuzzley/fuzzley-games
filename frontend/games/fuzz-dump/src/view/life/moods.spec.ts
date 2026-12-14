@@ -1,8 +1,11 @@
 import { indexOf } from "@fz/core/grid";
+import { itemAt } from "@fz/core/records";
+import { beatsOf } from "../../rules/beats/beats";
 import { type Game, newGame } from "../../rules/game/game";
+import type { RestRecord } from "../../rules/game/records";
 import { shownGame } from "../../rules/game/shown";
 import { stepOf } from "../../rules/play/steps";
-import { COLUMNS } from "../../rules/tray/tray";
+import { COLUMNS, type Placed } from "../../rules/tray/tray";
 import { gameOn } from "../../testing/game_on";
 import { clumpFuzzballId } from "../board/frame";
 import { PINNED_FEEL } from "../timeline/feel";
@@ -125,6 +128,89 @@ function shakenAt(ms: number, busyUntilMs: number): LifeMemory {
     busyUntil: stepOf(busyUntilMs),
   });
   return memory;
+}
+
+/** A column of 4 up the left wall, beside a fuzzball (5) on the floor: the floor's fuzzball (4) is under 3, their ids from 1 at the top. */
+const UNDER_3: readonly string[] = [
+  "1.......",
+  "1.......",
+  "1.......",
+  "11......",
+];
+
+/** Two columns of 4, apart: the floor's fuzzballs (7 and 8) are each under 3, their ids from 1 at the top. */
+const TWO_COLUMNS: readonly string[] = [
+  "1...1...",
+  "1...1...",
+  "1...1...",
+  "1...1...",
+];
+
+/** A wave's falls of the floor's fuzzballs of `TWO_COLUMNS`, each falling its own distance, so each lands at a beat of its own. */
+const TWO_FALLS = [
+  { ids: [7], by: 1 },
+  { ids: [8], by: 3 },
+];
+
+/** Returns a fuzzball with an id where a clump came to rest, its square no matter to the life. */
+function placedOf(id: number): Placed {
+  return { at: { x: 0, y: 0 }, cell: { kind: "red", id } };
+}
+
+/** Returns a record of a clump's rest that placed fuzzballs, by their ids, and set off a wave that cleared some and let others fall, each fall by its ids and how far, or none. */
+function restOf(
+  placed: readonly number[],
+  wave: {
+    readonly cleared: readonly number[];
+    readonly falls: readonly {
+      readonly ids: readonly number[];
+      readonly by: number;
+    }[];
+  } | null = null,
+): RestRecord {
+  return {
+    placed: placed.map(placedOf),
+    dropped: 0,
+    waves:
+      wave === null
+        ? []
+        : [
+            {
+              rows: [15],
+              cleared: wave.cleared.map(placedOf),
+              falls: wave.falls.map(({ ids, by }) => ({
+                cells: ids.map(placedOf),
+                by,
+              })),
+              score: 100,
+              static: 1,
+            },
+          ],
+    levelBefore: 1,
+    levelAfter: 1,
+    over: false,
+  };
+}
+
+/** Keeps a rest in a memory, heard at a time of play, the pile busy till another or no longer, and returns the memory. */
+function heardRest(
+  memory: LifeMemory,
+  record: RestRecord,
+  ms: number,
+  busyUntilMs = ms,
+): LifeMemory {
+  remember(memory, {
+    type: "rested",
+    record,
+    at: stepOf(ms),
+    busyUntil: stepOf(busyUntilMs),
+  });
+  return memory;
+}
+
+/** Returns a memory that heard the column of 4 and the fuzzball beside it come to rest as play began. */
+function restedAtStart(): LifeMemory {
+  return heardRest(createMemory(), restOf([1, 2, 3, 4, 5]), 0);
 }
 
 describe("moodsOf()", () => {
@@ -336,6 +422,139 @@ describe("moodsOf()'s pile at rest", () => {
   });
 });
 
+describe("moodsOf()'s dozing", () => {
+  it("has a fuzzball under as many others as the feel says doze once it has been awake as long as it lets", () => {
+    const moods = moodsAt(gameOn(UNDER_3, null), 10001, restedAtStart());
+
+    expect(moods.get(4)).toEqual({ ...AT_PEACE, face: "sleepy" });
+  });
+
+  it("keeps it awake till then", () => {
+    const moods = moodsAt(gameOn(UNDER_3, null), 10000, restedAtStart());
+
+    expect(moods.get(4)).toEqual(AT_PEACE);
+  });
+
+  it("keeps a fuzzball under fewer others awake", () => {
+    const moods = moodsAt(gameOn(UNDER_3, null), 10001, restedAtStart());
+
+    expect(moods.get(3)).toEqual(AT_PEACE);
+  });
+
+  it("wakes a fuzzball beside a clump as it comes to rest", () => {
+    const memory = heardRest(restedAtStart(), restOf([5]), 5000);
+
+    const moods = moodsAt(gameOn(UNDER_3, null), 10001, memory);
+
+    expect(moods.get(4)).toEqual(AT_PEACE);
+  });
+
+  it("keeps a fuzzball dozing as a clump comes to rest away from it", () => {
+    const game = gameOn([...UNDER_3.slice(0, 3), "11.....1"], null);
+    const memory = heardRest(createMemory(), restOf([1, 2, 3, 4, 5, 6]), 0);
+    heardRest(memory, restOf([6]), 5000);
+
+    const moods = moodsAt(game, 10001, memory);
+
+    expect(moods.get(4)?.face).toBe("sleepy");
+  });
+
+  it.each([
+    { id: 7, fall: 0, after: 10000, mood: AT_PEACE },
+    { id: 7, fall: 0, after: 10001, mood: { ...AT_PEACE, face: "sleepy" } },
+    { id: 8, fall: 1, after: 10000, mood: AT_PEACE },
+    { id: 8, fall: 1, after: 10001, mood: { ...AT_PEACE, face: "sleepy" } },
+  ])(
+    "wakes a fuzzball that falls in a chain as its own fall lands, by the rules' beats: $id, $after ms on",
+    ({ id, fall, after, mood }) => {
+      const record = restOf([], { cleared: [], falls: TWO_FALLS });
+      const memory = heardRest(
+        createMemory(),
+        restOf([1, 2, 3, 4, 5, 6, 7, 8]),
+        0,
+      );
+      heardRest(memory, record, 5000);
+      const { falls } = itemAt(beatsOf(record).waves, 0);
+      const landed = 5000 + itemAt(falls, fall).landMs;
+
+      const moods = moodsAt(gameOn(TWO_COLUMNS, null), landed + after, memory);
+
+      expect(moods.get(id)).toEqual(mood);
+    },
+  );
+
+  it("wakes every fuzzball as a shake settles, a while after it", () => {
+    const memory = restedAtStart();
+    remember(memory, {
+      type: "shook",
+      record: {
+        falls: [],
+        rows: [],
+        cleared: [],
+        settle: [],
+        score: 0,
+        holesBefore: 0,
+      },
+      at: stepOf(5000),
+      busyUntil: stepOf(5000),
+    });
+
+    const moods = moodsAt(gameOn(UNDER_3, null), 17000, memory);
+
+    expect(moods.get(4)).toEqual(AT_PEACE);
+  });
+
+  it("has a row 1 short look at its gap rather than doze", () => {
+    const game = gameOn([...UNDER_3.slice(0, 3), "1111.111"], null);
+
+    const moods = moodsAt(game, 10001, restedAtStart());
+
+    expect(moods.get(4)?.gaze).toEqual({ x: 1, y: 0 });
+  });
+
+  it("has every fuzzball it knows nothing of doze once play has gone on as long as the feel lets one stay awake", () => {
+    const moods = moodsAt(gameOn(NEAR_THE_RIM, null), 10001);
+
+    expect(
+      [4, 5, 6, 7, 8, 9, 10, 11, 12].map((id) => moods.get(id)?.face),
+    ).toEqual(Array.from({ length: 9 }, () => "sleepy"));
+  });
+
+  it("has those it knows nothing of doze one by one, not all at once", () => {
+    const moods = moodsAt(gameOn(NEAR_THE_RIM, null), 5000);
+
+    const faces = new Set(
+      [4, 5, 6, 7, 8, 9, 10, 11, 12].map((id) => moods.get(id)?.face),
+    );
+
+    expect(faces).toEqual(new Set(["rest", "sleepy"]));
+  });
+});
+
+describe("moodsOf()'s game over", () => {
+  /** The stick over a gap, the game over with its last rest, the pile busy till 1,500 ms. */
+  function overAt(ms: number): Moods {
+    const game = stickOver("2.2..1..");
+    game.over = true;
+    const memory = heardRest(createMemory(), restOf([]), 1000, 1500);
+    return moodsAt(game, ms, memory);
+  }
+
+  it("has every fuzzball doze once the game's last moment is done, the clump's too", () => {
+    const moods = overAt(1500);
+
+    expect([...moods.values()]).toEqual(
+      Array.from({ length: 6 }, () => ({ ...AT_PEACE, face: "sleepy" })),
+    );
+  });
+
+  it("leaves the fuzzballs as they were while the game's last moment plays", () => {
+    const moods = overAt(1499);
+
+    expect(moods.get(3)).toEqual(AT_PEACE);
+  });
+});
+
 describe("remember()", () => {
   it("remembers no shake till one comes, whatever else does", () => {
     const memory = createMemory();
@@ -355,5 +574,41 @@ describe("remember()", () => {
     });
 
     expect(memory.shookAt).toBeNull();
+  });
+
+  it("forgets a fuzzball once its row clears", () => {
+    const memory = heardRest(
+      restedAtStart(),
+      restOf([], { cleared: [4], falls: [] }),
+      5000,
+    );
+
+    expect([memory.wokeAt.has(4), memory.landedAt.has(4)]).toEqual([
+      false,
+      false,
+    ]);
+  });
+
+  it("forgets a fuzzball once a shake clears its row", () => {
+    const memory = restedAtStart();
+
+    remember(memory, {
+      type: "shook",
+      record: {
+        falls: [],
+        rows: [15],
+        cleared: [placedOf(4)],
+        settle: [],
+        score: 100,
+        holesBefore: 1,
+      },
+      at: stepOf(5000),
+      busyUntil: stepOf(6000),
+    });
+
+    expect([memory.wokeAt.has(4), memory.landedAt.has(4)]).toEqual([
+      false,
+      false,
+    ]);
   });
 });

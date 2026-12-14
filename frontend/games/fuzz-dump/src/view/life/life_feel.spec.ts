@@ -12,6 +12,9 @@ describe("PINNED_LIFE_FEEL", () => {
       tellBobRadianMs: 130,
       worriedRows: 2,
       worryLook: 0.6,
+      dozeUnder: 2,
+      dozeAfterMs: 18000,
+      shakeSettlesMs: 4000,
     });
   });
 });
