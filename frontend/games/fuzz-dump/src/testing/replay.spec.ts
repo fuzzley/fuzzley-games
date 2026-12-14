@@ -1,6 +1,8 @@
 import { entryOf } from "../rules/game/arrival";
+import { newGame } from "../rules/game/game";
 import { gameOn } from "./game_on";
-import { at, replay, stepsOf } from "./replay";
+import type { GoldenGame, GoldenMove } from "./golden";
+import { at, goldenScript, playRests, replay, stepsOf } from "./replay";
 
 /** A move a column left. */
 const LEFT = { type: "move", by: -1 } as const;
@@ -50,5 +52,75 @@ describe("replay()", () => {
 
   it("refuses a frame of part of a step", () => {
     expect(() => replay(gameOn([], null), [], 400, 2.5)).toThrow(RangeError);
+  });
+});
+
+describe("playRests()", () => {
+  it("plays a rest for each batch of a script's commands, given once the pile is at rest", () => {
+    const game = newGame(1);
+
+    playRests(game, 3, () => [{ type: "drop" }]);
+
+    expect(game.clumps).toBe(3);
+  });
+
+  it("stops at the game's end", () => {
+    const game = newGame(1);
+
+    playRests(game, 1000, () => [{ type: "drop" }]);
+
+    expect({ over: game.over, short: game.clumps < 1000 }).toEqual({
+      over: true,
+      short: true,
+    });
+  });
+});
+
+describe("goldenScript()", () => {
+  /** Returns a golden game of one move on seed 1. */
+  function oneMove(move: GoldenMove): GoldenGame {
+    return { player: "new", place: 0, seed: 1, moves: [move], digests: [] };
+  }
+
+  it("makes a move as a shake, the pocket, the turns and moves from where the clump comes in, and a drop", () => {
+    const game = newGame(1);
+    const script = goldenScript(
+      oneMove({
+        shakes: true,
+        pockets: true,
+        drop: { from: "above", turn: 3, x: entryOf(game.next).at.x - 2 },
+      }),
+    );
+
+    expect(script(game)).toEqual([
+      { type: "shake" },
+      { type: "pocket" },
+      { type: "turn", way: -1 },
+      { type: "move", by: -1 },
+      { type: "move", by: -1 },
+      { type: "drop" },
+    ]);
+  });
+
+  it("drops a clump where it is, for a move made where it lies", () => {
+    const script = goldenScript(
+      oneMove({ shakes: false, pockets: false, drop: { from: "where it is" } }),
+    );
+
+    expect(script(newGame(1))).toEqual([{ type: "drop" }]);
+  });
+
+  it("drops each clump where it comes in past the last move", () => {
+    const game = newGame(1);
+    game.clumps = 1;
+    const script = goldenScript(
+      oneMove({
+        shakes: false,
+        pockets: false,
+        drop: { from: "above", turn: 0, x: 0 },
+      }),
+    );
+
+    expect(script(game)).toEqual([{ type: "drop" }]);
   });
 });
