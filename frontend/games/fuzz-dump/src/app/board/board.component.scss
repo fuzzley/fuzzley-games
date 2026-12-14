@@ -5,7 +5,7 @@
 // placeholder, the focus ring until the scene has drawn and the card work
 // out the same square: the largest that fits `--across` of them by `--down`
 // with room for the wall, whole device pixels at `--pixel-ratio`
-// (`boardMetrics()`). `--across` and `--down` come from the component, the
+// (`layoutOf()`). `--across` and `--down` come from the component, the
 // rules' board.
 :host {
   @include canvas-board-host;

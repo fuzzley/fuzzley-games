@@ -1,5 +1,5 @@
-import type { CellFit } from "@fz/phaser/layout";
 import type { GameObjects, Scene } from "phaser";
+import type { BoardLayout } from "../view/board/layout";
 import type { TrayPalette } from "../view/colors/palette";
 
 /** Draws the empty tray, and the wall around it. */
@@ -15,12 +15,15 @@ export class TrayPainter {
     layer.add([this.wall, this.tray]);
   }
 
-  /** Lays the tray out where the metrics put it, in a palette. */
-  layout(metrics: CellFit, palette: TrayPalette): void {
-    const { x, y, width, height, frame } = metrics;
+  /**
+   * Lays the tray out where the layout puts it, in a palette: over the whole
+   * board, sky, rails and floor too, until the scene draws each part.
+   */
+  layout({ board, wall }: BoardLayout, palette: TrayPalette): void {
+    const { x, y, width, height } = board;
     this.wall
-      .setPosition(x - frame, y - frame)
-      .setSize(width + 2 * frame, height + 2 * frame);
+      .setPosition(x - wall, y - wall)
+      .setSize(width + 2 * wall, height + 2 * wall);
     this.tray.setPosition(x, y).setSize(width, height);
     this.paint(palette);
   }

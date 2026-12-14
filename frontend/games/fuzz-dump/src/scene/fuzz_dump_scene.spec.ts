@@ -1,8 +1,8 @@
 import { type Insets, NO_INSETS } from "@fz/phaser/insets";
-import type { CellFit, CssRect, PixelRect } from "@fz/phaser/layout";
+import type { CssRect, PixelRect } from "@fz/phaser/layout";
 import { pixelRatioOf } from "@fz/phaser/scene";
 import { type SceneRun, runScene } from "@fz/phaser/testing";
-import { boardMetrics } from "../view/board/board_metrics";
+import { type BoardLayout, layoutOf } from "../view/board/layout";
 import { type TrayPalette, trayPalette } from "../view/colors/palette";
 import {
   FuzzDumpScene,
@@ -56,11 +56,11 @@ interface TrayRects {
 }
 
 /** Returns where the board lies on a canvas, at the pixel ratio the scene renders at. */
-function metricsFor(
+function layoutFor(
   scene: FuzzDumpScene,
   { width = 400, insets = NO_INSETS }: Canvas = {},
-): CellFit {
-  return boardMetrics({
+): BoardLayout {
+  return layoutOf({
     width,
     height: 400,
     pixelRatio: pixelRatioOf(scene),
@@ -77,15 +77,16 @@ function drawn(scene: FuzzDumpScene): TrayRects {
   };
 }
 
-/** Returns where the metrics put the tray and its wall. */
-function expected({ x, y, width, height, frame }: CellFit): TrayRects {
+/** Returns where the layout puts the tray and its wall: over the whole board, and around it. */
+function expected({ board, wall }: BoardLayout): TrayRects {
+  const { x, y, width, height } = board;
   return {
     tray: { x, y, width, height },
     wall: {
-      x: x - frame,
-      y: y - frame,
-      width: width + 2 * frame,
-      height: height + 2 * frame,
+      x: x - wall,
+      y: y - wall,
+      width: width + 2 * wall,
+      height: height + 2 * wall,
     },
   };
 }
@@ -103,13 +104,13 @@ describe("FuzzDumpScene", () => {
 
       const { shell, scene } = await startBoard(insets);
 
-      expect(shell.layouts).toEqual([metricsFor(scene, { insets }).css]);
+      expect(shell.layouts).toEqual([layoutFor(scene, { insets }).css]);
     });
 
     it("lays the tray over the board, and the wall around it", async () => {
       const { scene } = await startBoard();
 
-      expect(drawn(scene)).toEqual(expected(metricsFor(scene)));
+      expect(drawn(scene)).toEqual(expected(layoutFor(scene)));
     });
 
     it("lays the board out again when the canvas changes size", async () => {
@@ -118,10 +119,10 @@ describe("FuzzDumpScene", () => {
       run.game.scale.resize(600, 400);
       run.advance(16);
 
-      const metrics = metricsFor(scene, { width: 600 });
+      const layout = layoutFor(scene, { width: 600 });
       expect({ told: shell.layouts.at(-1), drawn: drawn(scene) }).toEqual({
-        told: metrics.css,
-        drawn: expected(metrics),
+        told: layout.css,
+        drawn: expected(layout),
       });
     });
 
@@ -140,10 +141,10 @@ describe("FuzzDumpScene", () => {
       insets = { top: 0, right: 0, bottom: 60, left: 0 };
       run.advance(16);
 
-      const metrics = metricsFor(run.scene, { insets });
+      const layout = layoutFor(run.scene, { insets });
       expect({ told: shell.layouts.at(-1), drawn: drawn(run.scene) }).toEqual({
-        told: metrics.css,
-        drawn: expected(metrics),
+        told: layout.css,
+        drawn: expected(layout),
       });
     });
 

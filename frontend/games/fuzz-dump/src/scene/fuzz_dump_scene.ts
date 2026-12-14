@@ -7,7 +7,7 @@ import {
   viewportOf,
 } from "@fz/phaser/scene";
 import { Scene } from "phaser";
-import { boardMetrics } from "../view/board/board_metrics";
+import { layoutOf } from "../view/board/layout";
 import type { TrayPalette } from "../view/colors/palette";
 import { TrayPainter } from "./tray_painter";
 
@@ -78,9 +78,9 @@ export class FuzzDumpScene extends Scene {
   /** Works out where the board lies, puts it there, and tells the shell where. */
   private layOut(): void {
     this.viewport = viewportOf(this, this.surroundings.insets());
-    const metrics = boardMetrics(this.viewport);
-    this.tray.layout(metrics, this.painted);
-    this.options.onLayout(metrics.css);
+    const layout = layoutOf(this.viewport);
+    this.tray.layout(layout, this.painted);
+    this.options.onLayout(layout.css);
   }
 }
 
