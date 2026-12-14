@@ -1,6 +1,13 @@
 import { Component, computed, inject, input, output } from "@angular/core";
+import { count, formatPoints } from "@fz/core/format";
 import { HelpDialogComponent } from "@fz/game-ui/help_dialog";
 import { GameViewportService } from "@fz/game-ui/viewport";
+import { ROWS_PER_LEVEL } from "../../rules/game/levels";
+import {
+  DROP_POINTS,
+  ROW_POINTS,
+  SHAKE_ROW_POINTS,
+} from "../../rules/game/scoring";
 import {
   SettingsService,
   TOUCH_WAYS,
@@ -92,9 +99,16 @@ interface ControlsShown {
   readonly rows: readonly ControlShown[];
 }
 
+/** Describes a row of the score's table: how many rows clear at once, and their points before the level multiplies them. */
+interface ScoreRow {
+  readonly rows: number;
+  readonly points: string;
+}
+
 /**
  * Shows How to play (`<fz-help-dialog>`): the design's three paragraphs,
- * which are the whole game, then the controls.
+ * which are the whole game, then the controls, then Pocket, Score and
+ * Chains.
  *
  * The controls table has a column for the keys and one for each way to
  * play by touch, but on a compact screen, where it has room for one, the
@@ -116,6 +130,20 @@ export class HelpComponent {
 
   /** Emitted when the dialog asks to close. */
   readonly closed = output();
+
+  /** The score's table, a row for each count of rows that clear at once. */
+  protected readonly scores: readonly ScoreRow[] = ROW_POINTS.map(
+    (points, index) => ({ rows: index + 1, points: formatPoints(points) }),
+  );
+
+  /** What a drop scores for each row the clump falls. */
+  protected readonly dropPoints = count(DROP_POINTS, "point", "points");
+
+  /** What each row a shake clears scores, times the level. */
+  protected readonly shakeRowPoints = SHAKE_ROW_POINTS;
+
+  /** How many rows take the game up a level. */
+  protected readonly rowsPerLevel = ROWS_PER_LEVEL;
 
   protected readonly controls = computed<ControlsShown>(() => {
     const { touch, flickToDrop } = this.settings();

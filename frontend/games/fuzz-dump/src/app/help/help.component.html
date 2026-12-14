@@ -48,4 +48,38 @@
       }
     </tbody>
   </table>
+
+  <p>
+    <strong>Pocket.</strong> Press Pocket to tuck the clump away for later. If a
+    clump is already in the pocket, they swap. You can use it once for each
+    clump you place.
+  </p>
+  <p>
+    <strong>Score.</strong> If you drop a clump, you score {{ dropPoints }} for
+    each row it falls. If a shake clears rows, each row scores
+    {{ shakeRowPoints }} times the level. Every {{ rowsPerLevel }} rows, the
+    level goes up and clumps fall faster. The more rows you clear at once, the
+    more they score.
+  </p>
+  <table aria-label="Score">
+    <thead>
+      <tr>
+        <th scope="col">Rows at once</th>
+        <th scope="col">Points, times the level</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of scores; track row.rows) {
+        <tr>
+          <th scope="row">{{ row.rows }}</th>
+          <td>{{ row.points }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <p>
+    <strong>Chains.</strong> When rows clear, any group of fuzzballs with
+    nothing under it falls until it lands. If that fills a row, it clears too.
+    The second clear in a chain scores double, the third triple, and so on.
+  </p>
 </fz-help-dialog>

@@ -33,6 +33,13 @@ function cellsOf(name: string): readonly string[] {
     .map((cell) => cell.textContent.replace(/\s+/gu, " ").trim());
 }
 
+/** Returns what each paragraph of How to play says, its spaces as a browser shows them. */
+function paragraphs(): readonly string[] {
+  return within(screen.getByRole("dialog", { name: "How to play" }))
+    .getAllByRole("paragraph")
+    .map((paragraph) => paragraph.textContent.replace(/\s+/gu, " ").trim());
+}
+
 describe("HelpComponent", () => {
   renderOnceFirst(renderHelp, testProviders());
 
@@ -56,15 +63,38 @@ describe("HelpComponent", () => {
   it("says the whole game in the design's three paragraphs", async () => {
     await renderHelp();
 
-    expect(
-      within(screen.getByRole("dialog", { name: "How to play" }))
-        .getAllByRole("paragraph")
-        .slice(0, 3)
-        .map((paragraph) => paragraph.textContent.replace(/\s+/gu, " ").trim()),
-    ).toEqual([
+    expect(paragraphs().slice(0, 3)).toEqual([
       "Clumps of fuzzballs fall into the board. Move and turn each clump so it fits. When you fill a row from wall to wall, it clears. If a clump has no room to come in, the game is over.",
       "Waiting shows the clumps still to come, in no order. The fuzzballs your clump will land on look up at it. They smile if it fits with no gap.",
       "Clearing rows builds static. When the meter is full, you can press Shake. Every fuzzball lets go and tumbles down into the holes.",
+    ]);
+  });
+
+  it("says how the pocket, the score and chains work, after the controls", async () => {
+    await renderHelp();
+
+    expect(paragraphs().slice(3)).toEqual([
+      "Pocket. Press Pocket to tuck the clump away for later. If a clump is already in the pocket, they swap. You can use it once for each clump you place.",
+      "Score. If you drop a clump, you score 1 point for each row it falls. If a shake clears rows, each row scores 50 times the level. Every 10 rows, the level goes up and clumps fall faster. The more rows you clear at once, the more they score.",
+      "Chains. When rows clear, any group of fuzzballs with nothing under it falls until it lands. If that fills a row, it clears too. The second clear in a chain scores double, the third triple, and so on.",
+    ]);
+  });
+
+  it("sets out the points for each count of rows cleared at once", async () => {
+    await renderHelp();
+
+    expect(
+      within(screen.getByRole("table", { name: "Score" }))
+        .getAllByRole("row")
+        .map((row) =>
+          Array.from(row.children, (cell) => cell.textContent.trim()),
+        ),
+    ).toEqual([
+      ["Rows at once", "Points, times the level"],
+      ["1", "100"],
+      ["2", "300"],
+      ["3", "600"],
+      ["4", "1,000"],
     ]);
   });
 

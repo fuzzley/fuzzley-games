@@ -1,3 +1,9 @@
 @use "../styles" as *;
 @include help-text;
 @include help-controls;
+
+// Paragraphs follow the tables too, so each keeps as far from them as from
+// those above it.
+table {
+  margin-bottom: var(--fz-space-4);
+}
