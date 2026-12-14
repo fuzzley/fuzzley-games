@@ -82,9 +82,9 @@ const RESUMED = "Resumed.";
  * says (C12), all the frame's events at once, since the announcer says
  * only the last of several things said together.
  *
- * As the game ends, its score goes into the records, and the play goes on
- * while the pile nods off, its card opening once it has, with the `best`
- * sound on a new best.
+ * As the game ends, its score goes into the records, unless a bug report
+ * carried it. The play goes on while the pile nods off, its card opening
+ * once it has, with the `best` sound on a new best.
  *
  * Each frame hands the play the timing in use before its steps,
  * `TuningService.timing()`, the pinned one until the debug menu tunes it,
@@ -130,6 +130,7 @@ export class GameService extends RunLifecycle {
   private readonly resultOpenState = signal(false);
   private readonly newBestState = signal(false);
   private readonly savePointsState = signal(0);
+  private readonly reportedState = signal(false);
 
   /** The game as the rules show it, as the last event left it. */
   readonly shown = this.shownState.asReadonly();
@@ -208,6 +209,12 @@ export class GameService extends RunLifecycle {
    * be saved at, rather than at every move.
    */
   readonly savePoints = this.savePointsState.asReadonly();
+
+  /**
+   * Whether the game on the board is one a bug report carried, which is not
+   * the player's own, so nothing of it goes into the records.
+   */
+  readonly reported = this.reportedState.asReadonly();
 
   constructor() {
     super();
@@ -337,13 +344,14 @@ export class GameService extends RunLifecycle {
 
   /**
    * Takes up a game where it was left, paused, with its pile at rest and no
-   * clump coming in, as a saved game is after a reload, and says so.
+   * clump coming in, as a saved game is after a reload, and says so: the
+   * player's own unless `reported` says a bug report carried it.
    *
    * The play changes the game in place, so a caller hands over one it no
    * longer keeps.
    */
-  takeUp(game: Game): void {
-    this.begin(new FuzzDumpPlay(createField(game)), "paused");
+  takeUp(game: Game, reported = false): void {
+    this.begin(new FuzzDumpPlay(createField(game)), "paused", reported);
     this.handRelaxed(this.settings.settings().relaxed);
     this.announcer.say(pausedWords(game.score));
   }
@@ -359,10 +367,10 @@ export class GameService extends RunLifecycle {
   async load(game: Game): Promise<boolean> {
     if (!(await this.mayLoseRun(LOAD_QUESTION))) return false;
     if (game.over) {
-      this.begin(new FuzzDumpPlay(createField(game)), "over");
+      this.begin(new FuzzDumpPlay(createField(game)), "over", true);
       this.resultOpenState.set(true);
     } else {
-      this.takeUp(game);
+      this.takeUp(game, true);
     }
     return true;
   }
@@ -391,11 +399,15 @@ export class GameService extends RunLifecycle {
     if (events.some(({ type }) => type === "over")) this.end();
   }
 
-  /** Ends the game, its score going into the records toward the best it counts for. */
+  /**
+   * Ends the game, its score going into the records toward the best it
+   * counts for, unless a bug report carried it.
+   */
   private end(): void {
-    const { score, relaxed } = this.play.field.game;
-    const newBest = this.records.recordEnd(score, relaxed);
-    this.newBestState.set(newBest);
+    if (!this.reportedState()) {
+      const { score, relaxed } = this.play.field.game;
+      this.newBestState.set(this.records.recordEnd(score, relaxed));
+    }
     this.outcomeState.set("over");
   }
 
@@ -426,10 +438,12 @@ export class GameService extends RunLifecycle {
 
   /**
    * Puts a game's play on the board at a stage, as each game begins,
-   * leaving nothing of the last: its commands, its count or its card.
+   * leaving nothing of the last: its commands, its count or its card. It is
+   * the player's own unless `reported` says a bug report carried it.
    */
-  private begin(play: FuzzDumpPlay, outcome: RunStage): void {
+  private begin(play: FuzzDumpPlay, outcome: RunStage, reported = false): void {
     this.play = play;
+    this.reportedState.set(reported);
     this.queued.length = 0;
     this.relaxedHanded = false;
     this.count.stop();

@@ -1,5 +1,5 @@
 import { Injectable, inject } from "@angular/core";
-import { keepSaved } from "@fz/ui/storage";
+import { type Unversioned, keepSaved } from "@fz/ui/storage";
 import { readSavedGame, savedGameOf } from "../../rules/run/saved_game";
 import { GameService } from "./game.service";
 import { SAVED_GAME } from "./saved_game";
@@ -13,6 +13,10 @@ import { SAVED_GAME } from "./saved_game";
  * as a clump comes to rest, is pocketed or the pile is shaken, and as the
  * page is hidden or goes away, rather than at every frame. Something must
  * inject it at startup for the game to be taken up.
+ *
+ * A game a bug report carried is kept marked so (`reported`), and taken up
+ * so, as it is still not the player's own; an entry kept without the mark
+ * is the player's.
  */
 @Injectable({ providedIn: "root" })
 export class SavedGameService {
@@ -21,11 +25,10 @@ export class SavedGameService {
   constructor() {
     keepSaved({
       ...SAVED_GAME,
-      save: () =>
-        this.game.inProgress() ? savedGameOf(this.game.game()) : null,
+      save: () => this.saved(),
       restore: (saved) => {
         const game = readSavedGame(saved);
-        if (game !== null) this.game.takeUp(game);
+        if (game !== null) this.game.takeUp(game, saved["reported"] === true);
       },
       track: () => {
         this.game.outcome();
@@ -33,5 +36,14 @@ export class SavedGameService {
         this.game.savePoints();
       },
     });
+  }
+
+  /** Returns the game under way as it is kept, marked where a bug report carried it, or null where none is. */
+  private saved(): Unversioned | null {
+    if (!this.game.inProgress()) return null;
+    const saved = savedGameOf(this.game.game());
+    return saved !== null && this.game.reported()
+      ? { ...saved, reported: true }
+      : saved;
   }
 }

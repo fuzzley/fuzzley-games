@@ -49,8 +49,13 @@ function stored(): unknown {
 }
 
 /** Returns a game as storage keeps it, its version among its fields. */
-function keptOf(game: Game): unknown {
+function keptOf(game: Game): Readonly<Record<string, unknown>> {
   return { version: SAVED_GAME.version, ...savedGameOf(game) };
+}
+
+/** Returns a game a bug report carried as storage keeps it, marked so. */
+function reportedKeptOf(game: Game): Readonly<Record<string, unknown>> {
+  return { ...keptOf(game), reported: true };
 }
 
 /** Returns a game as a player leaves one: its first clump in play, and 1,200 points. */
@@ -169,7 +174,7 @@ describe("SavedGameService", () => {
       });
     });
 
-    it("keeps a reported game loaded over a paused one", async () => {
+    it("keeps a reported game loaded over a paused one, marked as a bug report's", async () => {
       store(keptOf(left()));
       const game = start();
       const reported = newGame(2);
@@ -179,7 +184,7 @@ describe("SavedGameService", () => {
       await loaded;
       TestBed.tick();
 
-      expect(stored()).toEqual(keptOf(reported));
+      expect(stored()).toEqual(reportedKeptOf(reported));
     });
 
     it("forgets a paused game once a new game takes its place", async () => {
@@ -239,7 +244,23 @@ describe("SavedGameService", () => {
       expect({
         outcome: game.outcome(),
         kept: savedGameOf(game.game()),
-      }).toEqual({ outcome: "paused", kept: savedGameOf(left()) });
+        reported: game.reported(),
+      }).toEqual({
+        outcome: "paused",
+        kept: savedGameOf(left()),
+        reported: false,
+      });
+    });
+
+    it("takes up a game kept marked as a bug report's as one", () => {
+      store(reportedKeptOf(left()));
+
+      const game = start();
+
+      expect({
+        kept: savedGameOf(game.game()),
+        reported: game.reported(),
+      }).toEqual({ kept: savedGameOf(left()), reported: true });
     });
 
     it("starts afresh, keeping nothing, where what was kept can't be trusted", () => {

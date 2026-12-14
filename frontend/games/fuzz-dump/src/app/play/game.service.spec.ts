@@ -823,6 +823,53 @@ describe("GameService", () => {
       expect(records()).toEqual({ best: 0, relaxedBest: 0, played: 0 });
     });
 
+    it("leaves the records as they were, where it was played on to its end", async () => {
+      const game = drawnGame();
+      await game.load(lastRest(500));
+      game.resume();
+      countOut(game);
+
+      game.command({ type: "drop" });
+      playFor(game, LAST_REST_ENDS_MS + nodOffMs());
+
+      expect({
+        outcome: game.outcome(),
+        newBest: game.newBest(),
+        records: records(),
+      }).toEqual({
+        outcome: "over",
+        newBest: false,
+        records: { best: 0, relaxedBest: 0, played: 0 },
+      });
+    });
+
+    it("is marked as a bug report's", async () => {
+      const game = drawnGame();
+
+      await game.load(underWay());
+
+      expect(game.reported()).toBe(true);
+    });
+
+    it("is marked no more once a new game begins", async () => {
+      const game = drawnGame();
+      await game.load(underWay());
+
+      const begun = game.newGame();
+      TestBed.inject(ConfirmService).accept();
+      await begun;
+
+      expect(game.reported()).toBe(false);
+    });
+
+    it("lets a game taken up after it go into the records as it ends", async () => {
+      await drawnGame().load(underWay());
+
+      droppedLast(lastRest(500), LAST_REST_ENDS_MS);
+
+      expect(records()).toEqual({ best: 500, relaxedBest: 0, played: 1 });
+    });
+
     it("asks first while a game is under way", () => {
       const game = playingGame();
 
