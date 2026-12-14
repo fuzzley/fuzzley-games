@@ -1,5 +1,6 @@
 import { beatsOf } from "../../rules/beats/beats";
 import type { PlayEvent } from "../../rules/play/events";
+import { type Tray, emptyTray } from "../../rules/tray/tray";
 import type { BoardLayout } from "../board/layout";
 import { timelineOf } from "./build";
 import type { Feel } from "./feel";
@@ -13,20 +14,28 @@ export interface Moment {
   readonly startMs: PlayMs;
 }
 
+/** A tray with no fuzzball in it, for a moment handed none. */
+const NO_TRAY: Tray = emptyTray();
+
 /**
  * Returns the moment an event plays as, from its step, placed on the board
  * as laid out, in the view's feel: a rest's or a shake's, and null for any
  * other event.
+ *
+ * The tray, as the moment finds it or as it leaves it, holds the still
+ * fuzzballs that a shake stands on end. With none, only the fuzzballs the
+ * record names move.
  */
 export function momentOf(
   event: PlayEvent,
   layout: BoardLayout,
   feel: Feel,
+  tray: Tray = NO_TRAY,
 ): Moment | null {
   if (event.type !== "rested" && event.type !== "shook") return null;
   const { record } = event;
   return {
-    timeline: timelineOf(record, beatsOf(record), layout, feel),
+    timeline: timelineOf(record, beatsOf(record), tray, layout, feel),
     startMs: playMsAtStep(event.at),
   };
 }

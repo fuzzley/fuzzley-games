@@ -1,6 +1,7 @@
 import { viewport } from "@fz/phaser/testing/pure";
 import type { RestRecord } from "../../rules/game/records";
 import { stepOf } from "../../rules/play/steps";
+import { emptyTray, placeAt } from "../../rules/tray/tray";
 import { layoutOf } from "../board/layout";
 import { PINNED_FEEL } from "./feel";
 import { momentOf, sampleOfMoment } from "./moment";
@@ -18,6 +19,21 @@ const ONE: RestRecord = {
 };
 
 const LAYOUT = layoutOf(viewport(400, 300, 1));
+
+/** A shake at step 400 that moved nothing, busy until step 700. */
+const SHOOK = {
+  type: "shook",
+  record: {
+    falls: [],
+    rows: [],
+    cleared: [],
+    settle: [],
+    score: 0,
+    holesBefore: 0,
+  },
+  at: stepOf(400),
+  busyUntil: stepOf(700),
+} as const;
 
 describe("momentOf()", () => {
   it("starts a rest's moment at its step", () => {
@@ -50,6 +66,23 @@ describe("momentOf()", () => {
     );
 
     expect(moment?.startMs).toBe(playMsOf(400));
+  });
+
+  it("stands a shake's still fuzzballs on end from the tray it is handed", () => {
+    const tray = emptyTray();
+    placeAt(tray, { x: 2, y: 15 }, { kind: "green", id: 7 });
+
+    const moment = momentOf(SHOOK, LAYOUT, PINNED_FEEL, tray);
+
+    expect(sampleOfMoment(moment, playMsOf(500)).tracks.get(7)?.look.lift).toBe(
+      1,
+    );
+  });
+
+  it("moves only the fuzzballs a shake's record names without a tray", () => {
+    const moment = momentOf(SHOOK, LAYOUT, PINNED_FEEL);
+
+    expect(moment?.timeline.tracks.size).toBe(0);
   });
 
   it("makes no moment of a clump's move", () => {

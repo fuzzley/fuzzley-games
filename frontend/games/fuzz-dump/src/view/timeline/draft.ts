@@ -2,11 +2,11 @@
 // moment move it, the effects and the sound cues, each added at its time,
 // and when the moment is over, then made the timeline.
 
-import type { Square } from "@fz/core/grid";
+import { type Square, squareOf } from "@fz/core/grid";
 import { byStart } from "@fz/core/keyframes";
 import type { FuzzballFace } from "@fz/style/fuzzball";
 import type { KindId } from "../../rules/clumps/shapes";
-import type { Placed } from "../../rules/tray/tray";
+import { COLUMNS, type Placed, type Tray } from "../../rules/tray/tray";
 import type { BoardLayout } from "../board/layout";
 import type { Feel } from "./feel";
 import {
@@ -69,6 +69,15 @@ export class Draft {
     };
     this.tracks.set(cell.id, track);
     return track;
+  }
+
+  /** Returns the track of each fuzzball of a tray, begun where the tray has it unless a part began it already. */
+  trackEach(tray: Tray): readonly DraftTrack[] {
+    return tray.flatMap((cell, index) =>
+      cell === null
+        ? []
+        : [this.trackOf({ at: squareOf(index, COLUMNS), cell })],
+    );
   }
 
   /** Adds a key that moves a number of a fuzzball's look. */
