@@ -5,12 +5,14 @@ import { PINNED_TIMING } from "../timing";
 import type { HeldWay } from "./commands";
 import { moveDown, slide } from "./control";
 import type { Field } from "./field";
+import { isBusy } from "./moments";
 
 /** The way each of Left and Right holds the clump going: a column left (-1) or right (1). */
 const SIDEWAYS = { left: -1, right: 1 } as const;
 
 /**
- * Starts holding the clump going one way, and moves it that way at once.
+ * Starts holding the clump going one way, and moves it that way at once,
+ * except down while the pile is busy, when Move down waits (C4).
  *
  * Left and Right are one hold between them: the one held last wins, and
  * its wait to repeat starts again.
@@ -18,7 +20,9 @@ const SIDEWAYS = { left: -1, right: 1 } as const;
 export function hold(field: Field, way: HeldWay): void {
   if (way === "down") {
     field.heldDown = true;
-    moveDown(field);
+    if (!isBusy(field)) {
+      moveDown(field);
+    }
     return;
   }
   const by = SIDEWAYS[way];

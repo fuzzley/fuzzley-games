@@ -8,6 +8,9 @@ export const HELD_WAYS = [
 /** A way the player may hold the clump going, such as "down". */
 export type HeldWay = (typeof HELD_WAYS)[number];
 
+/** A command the field keeps while the pile is busy, to do once it is at rest: a Drop or a Shake (C4). */
+export type KeptCommand = Extract<Command["type"], "drop" | "shake">;
+
 /**
  * Describes what the player asks of the game in play, from a key, a swipe,
  * a tap on a column or a button.

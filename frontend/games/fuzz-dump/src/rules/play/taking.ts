@@ -5,7 +5,7 @@ import type { Command } from "./commands";
 import { pocketClump, slide, turnClump } from "./control";
 import type { Field } from "./field";
 import { hold, letGo } from "./held";
-import { comeToRest, shakePile } from "./moments";
+import { dropNow, shakeNow } from "./moments";
 
 /** Does what a command asks of the clump in play, at the field's step, or nothing with none in play or once the game is over. */
 export function takeCommand(field: Field, command: Command): void {
@@ -30,13 +30,13 @@ export function takeCommand(field: Field, command: Command): void {
       turnClump(field, command.way);
       break;
     case "drop":
-      comeToRest(field, true);
+      dropNow(field);
       break;
     case "pocket":
       pocketClump(field);
       break;
     case "shake":
-      shakePile(field);
+      shakeNow(field);
       break;
   }
 }
@@ -54,7 +54,7 @@ function moveTo(field: Field, clump: Clump, column: number): void {
   const left = Math.min(...columns);
   const right = Math.max(...columns);
   if (column >= left && column <= right) {
-    comeToRest(field, true);
+    dropNow(field);
     return;
   }
   const wide = right - left + 1;
