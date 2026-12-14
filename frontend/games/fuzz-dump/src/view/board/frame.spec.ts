@@ -87,7 +87,12 @@ describe("frameOf()", () => {
 
     it("looks as its mood has it: its face, its eyes where it gazes, its coat on end once its fur is lifted half or more", () => {
       const game = gameOn(["2......."], null);
-      const mood: Mood = { face: "happy", gaze: { x: 1, y: -0.5 }, lift: 0.5 };
+      const mood: Mood = {
+        ...AT_PEACE,
+        face: "happy",
+        gaze: { x: 1, y: -0.5 },
+        lift: 0.5,
+      };
 
       const frame = frameAtRest(shownGame(game), new Map([[1, mood]]));
 
@@ -147,7 +152,7 @@ describe("frameOf()", () => {
     it("looks out in its face as the moment has it, whatever its mood", () => {
       const game = shownGame(gameOn(["3......."], null));
       const moods = new Map<number, Mood>([
-        [1, { face: "happy", gaze: { x: 1, y: 0 }, lift: 0 }],
+        [1, { ...AT_PEACE, face: "happy", gaze: { x: 1, y: 0 } }],
       ]);
 
       const frame = frameOf({
@@ -250,7 +255,7 @@ describe("frameOf()", () => {
 
     it("looks as the moods have it by its own ids", () => {
       const game = shownGame(gameOn([], CLUMP));
-      const mood: Mood = { face: "set", gaze: { x: 0, y: 1 }, lift: 0 };
+      const mood: Mood = { ...AT_PEACE, face: "set", gaze: { x: 0, y: 1 } };
 
       const frame = frameAtRest(game, new Map([[clumpFuzzballId(2), mood]]));
 

@@ -1,5 +1,5 @@
 import { indexOf } from "@fz/core/grid";
-import { newGame } from "../../rules/game/game";
+import { type Game, newGame } from "../../rules/game/game";
 import { shownGame } from "../../rules/game/shown";
 import { stepOf } from "../../rules/play/steps";
 import { COLUMNS } from "../../rules/tray/tray";
@@ -9,15 +9,23 @@ import { PINNED_FEEL } from "../timeline/feel";
 import { playMsOf } from "../timeline/play_ms";
 import type { LifeFeel } from "./life_feel";
 import {
+  AT_PEACE,
   type LifeMemory,
   type Mood,
+  type Moods,
   createMemory,
   moodsOf,
   remember,
 } from "./moods";
 
 /** A feel of the life's own for the specs, apart from the pinned one, whose numbers its own spec holds. */
-const LIFE: LifeFeel = { glance: 0.5, glanceMs: 100 };
+const LIFE: LifeFeel = {
+  glance: 0.5,
+  glanceMs: 100,
+  tellStretch: 0.2,
+  tellBob: 0.05,
+  tellBobRadianMs: 100,
+};
 
 /** A stick of 3 lying in the sky over an empty tray, its box's top left a column in. */
 const STICK_IN_THE_SKY = gameOn([], {
@@ -36,6 +44,7 @@ function clumpMoods(
     memory,
     playMsOf(ms),
     PINNED_FEEL,
+    true,
     LIFE,
   );
   return [0, 1, 2].map((place) => moods.get(clumpFuzzballId(place)));
@@ -45,6 +54,76 @@ function clumpMoods(
 function movedAt(by: -1 | 1, ms: number): LifeMemory {
   const memory = createMemory();
   remember(memory, { type: "moved", by }, playMsOf(ms));
+  return memory;
+}
+
+/**
+ * Returns a game of a stick of 3 lying in the sky over the tray's 3 left
+ * columns, on a floor drawn as a row of digits: the stick rests on those of
+ * them under it, the fuzzballs' ids counting up from 1 from the left.
+ */
+function stickOver(floor: string): Game {
+  return gameOn([floor], { shape: "stick-3", turn: 0, at: { x: 0, y: 0 } });
+}
+
+/** The stick over a floor it would rest on at either end, leaving a gap under its middle, beside a fuzzball (3) apart. */
+const OVER_A_GAP = stickOver("2.2..1..");
+
+/** The stick over a floor it would rest on all along, with no gap under it, beside a fuzzball (4) apart. */
+const OVER_A_RUN = stickOver("222..1..");
+
+/** Returns each fuzzball's mood in a game, a time into play, as the life remembers it. */
+function moodsAt(
+  game: Game,
+  ms: number,
+  memory = createMemory(),
+  motion = true,
+): Moods {
+  return moodsOf(
+    shownGame(game),
+    memory,
+    playMsOf(ms),
+    PINNED_FEEL,
+    motion,
+    LIFE,
+  );
+}
+
+/** Returns a memory that heard a fuzzball (99) come to rest at a time of play, the pile busy till another. */
+function restedAt(ms: number, busyUntilMs: number): LifeMemory {
+  const memory = createMemory();
+  remember(memory, {
+    type: "rested",
+    record: {
+      placed: [{ at: { x: 7, y: 15 }, cell: { kind: "red", id: 99 } }],
+      dropped: 0,
+      waves: [],
+      levelBefore: 1,
+      levelAfter: 1,
+      over: false,
+    },
+    at: stepOf(ms),
+    busyUntil: stepOf(busyUntilMs),
+  });
+  return memory;
+}
+
+/** Returns a memory that heard the pile shake at a time of play, the pile busy till another. */
+function shakenAt(ms: number, busyUntilMs: number): LifeMemory {
+  const memory = createMemory();
+  remember(memory, {
+    type: "shook",
+    record: {
+      falls: [],
+      rows: [],
+      cleared: [],
+      settle: [],
+      score: 0,
+      holesBefore: 0,
+    },
+    at: stepOf(ms),
+    busyUntil: stepOf(busyUntilMs),
+  });
   return memory;
 }
 
@@ -120,6 +199,77 @@ describe("moodsOf()", () => {
     const [mood] = clumpMoods(memory, 0);
 
     expect(mood?.gaze).toEqual({ x: 0, y: 1 });
+  });
+});
+
+describe("moodsOf()'s landing tell", () => {
+  it("has the fuzzballs the clump will land on look up and stand taller", () => {
+    const moods = moodsAt(OVER_A_GAP, 0);
+
+    expect([1, 2].map((id) => moods.get(id))).toEqual([
+      expect.objectContaining({ gaze: { x: 0, y: -1 }, stretch: 0.2 }),
+      expect.objectContaining({ gaze: { x: 0, y: -1 }, stretch: 0.2 }),
+    ]);
+  });
+
+  it("leaves a fuzzball the clump won't land on at peace", () => {
+    const moods = moodsAt(OVER_A_GAP, 0);
+
+    expect(moods.get(3)).toEqual(AT_PEACE);
+  });
+
+  it("has them smile where the clump will fit with no gap under it", () => {
+    const moods = moodsAt(OVER_A_RUN, 0);
+
+    expect([1, 2, 3].map((id) => moods.get(id)?.face)).toEqual([
+      "happy",
+      "happy",
+      "happy",
+    ]);
+  });
+
+  it("has them keep the rest face where the clump would leave a gap", () => {
+    const moods = moodsAt(OVER_A_GAP, 0);
+
+    expect([1, 2].map((id) => moods.get(id)?.face)).toEqual(["rest", "rest"]);
+  });
+
+  it.each([
+    { ms: 0, rise: 0.05 },
+    { ms: (100 * Math.PI) / 2, rise: 0.1 },
+    { ms: (100 * 3 * Math.PI) / 2, rise: 0 },
+  ])("bobs them up $rise squares $ms ms into play", ({ ms, rise }) => {
+    const moods = moodsAt(OVER_A_GAP, ms);
+
+    expect(moods.get(1)?.rise).toBeCloseTo(rise, 9);
+  });
+
+  it("has them look up and smile, but neither stretch nor bob, with Less motion", () => {
+    const moods = moodsAt(OVER_A_RUN, 300, createMemory(), false);
+
+    expect(moods.get(1)).toEqual({
+      ...AT_PEACE,
+      face: "happy",
+      gaze: { x: 0, y: -1 },
+    });
+  });
+
+  it("tells nothing while the pile is busy after a rest", () => {
+    const moods = moodsAt(OVER_A_GAP, 1499, restedAt(1000, 1500));
+
+    expect(moods.get(1)).toEqual(AT_PEACE);
+  });
+
+  it("tells nothing while the pile is busy after a shake", () => {
+    const moods = moodsAt(OVER_A_GAP, 1899, shakenAt(1000, 1900));
+
+    expect(moods.get(1)).toEqual(AT_PEACE);
+  });
+
+  it("tells again once the pile is at rest", () => {
+    const moods = moodsAt(OVER_A_GAP, 1500, restedAt(1000, 1500));
+
+    expect(moods.get(1)?.gaze).toEqual({ x: 0, y: -1 });
   });
 });
 

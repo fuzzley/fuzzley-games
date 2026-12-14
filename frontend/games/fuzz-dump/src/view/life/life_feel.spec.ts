@@ -7,6 +7,9 @@ describe("PINNED_LIFE_FEEL", () => {
     expect(PINNED_LIFE_FEEL).toEqual({
       glance: 0.7,
       glanceMs: 220,
+      tellStretch: 0.12,
+      tellBob: 0.04,
+      tellBobRadianMs: 130,
     });
   });
 });

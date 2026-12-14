@@ -1,13 +1,22 @@
-/** Describes the numbers of the fuzzballs' life (C9): how they look about as the game goes on. */
+/** Describes the numbers of the fuzzballs' life (C9): how they look about and stand as the game goes on. */
 export interface LifeFeel {
   /** How far the clump in play glances the way it moves, as a share of the farthest its eyes look. */
   readonly glance: number;
   /** How long a glance lasts after a move, in milliseconds. */
   readonly glanceMs: number;
+  /** How much taller a fuzzball the clump will land on stands, as a share of its height. */
+  readonly tellStretch: number;
+  /** How far such a fuzzball bobs, in squares: from its square up twice this far and back. */
+  readonly tellBob: number;
+  /** How long its bob takes to turn through a radian, in milliseconds, so a bob takes 2π times this. */
+  readonly tellBobRadianMs: number;
 }
 
 /** The numbers of the fuzzballs' life, as the design and its sketch pin them. */
 export const PINNED_LIFE_FEEL: LifeFeel = {
   glance: 0.7,
   glanceMs: 220,
+  tellStretch: 0.12,
+  tellBob: 0.04,
+  tellBobRadianMs: 130,
 };

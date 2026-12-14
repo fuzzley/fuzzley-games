@@ -8,18 +8,23 @@ import type { FuzzballFace } from "@fz/style/fuzzball";
 import { squaresOf } from "../../rules/clumps/clump";
 import type { ShownGame } from "../../rules/game/shown";
 import type { PlayEvent } from "../../rules/play/events";
+import { landingOf } from "../../rules/tray/landing";
 import { clumpFuzzballId } from "../board/frame";
 import type { Feel } from "../timeline/feel";
-import type { PlayMs } from "../timeline/play_ms";
+import { type PlayMs, playMsAtStep, playMsOf } from "../timeline/play_ms";
 import { type LifeFeel, PINNED_LIFE_FEEL } from "./life_feel";
 
-/** Describes how a fuzzball looks of itself: its face, where it looks, and its fur. */
+/** Describes how a fuzzball looks of itself: its face, where it looks, its fur, and how it stands. */
 export interface Mood {
   readonly face: FuzzballFace;
   /** Where its eyes look, each way a share of the farthest they look, from -1 to 1. */
   readonly gaze: Readonly<Shift>;
   /** How far its fur stands on end, from 0 to 1, which its frame draws in its body's coat at rest or on end. */
   readonly lift: number;
+  /** How much taller it stands, as a share of its height, its foot where it rests. */
+  readonly stretch: number;
+  /** How far it rises off where it rests, in squares. */
+  readonly rise: number;
 }
 
 /** Describes each fuzzball's mood, by its id. */
@@ -39,29 +44,44 @@ export interface LifeMemory {
   shookAt: PlayMs | null;
   /** The clump in play's last move, or null where it has made none since it came in. */
   glance: Glance | null;
+  /** When the pile is at rest again after the latest rest or shake, as the rules keep it busy. */
+  busyUntil: PlayMs;
 }
 
-/** A fuzzball at peace: at rest with the rest face, looking ahead, its fur flat. */
-export const AT_PEACE: Mood = { face: "rest", gaze: { x: 0, y: 0 }, lift: 0 };
+/** A fuzzball at peace: at rest with the rest face, looking ahead, its fur flat, standing as it rests. */
+export const AT_PEACE: Mood = {
+  face: "rest",
+  gaze: { x: 0, y: 0 },
+  lift: 0,
+  stretch: 0,
+  rise: 0,
+};
 
 /** Returns a memory of no past, as a game begins. */
 export function createMemory(): LifeMemory {
-  return { wokeAt: new Map(), shookAt: null, glance: null };
+  return {
+    wokeAt: new Map(),
+    shookAt: null,
+    glance: null,
+    busyUntil: playMsOf(0),
+  };
 }
 
 /**
  * Returns each fuzzball's mood, from the game, what the life remembers, the
- * time of play, and the view's and the life's feels: those in the tray by
- * their ids, and those of the clump in play by `clumpFuzzballId()` of their
- * places among its shape's cells.
+ * time of play, the view's feel, whether the player welcomes motion, and the
+ * life's feel: those in the tray by their ids, and those of the clump in
+ * play by `clumpFuzzballId()` of their places among its shape's cells.
  *
- * Stand-in (V3): every fuzzball in the tray at peace.
+ * Stand-in (V3): every fuzzball in the tray at peace but those the clump will
+ * land on.
  */
 export function moodsOf(
   game: ShownGame,
   memory: LifeMemory,
   now: PlayMs,
   _feel: Feel,
+  motion = true,
   life: LifeFeel = PINNED_LIFE_FEEL,
 ): Moods {
   const moods = new Map<number, Mood>();
@@ -73,16 +93,22 @@ export function moodsOf(
     squaresOf(game.clump).forEach((_, place) => {
       moods.set(clumpFuzzballId(place), falling);
     });
+    if (now >= memory.busyUntil) {
+      const { restsOn, snug } = landingOf(game.tray, game.clump);
+      const waiting = waitingMood(snug, now, motion, life);
+      for (const { cell } of restsOn) moods.set(cell.id, waiting);
+    }
   }
   return moods;
 }
 
 /**
  * Keeps in the memory what the life needs of an event, heard at a time of
- * play: a move by the time it was heard, so without one it keeps no glance.
+ * play: a rest and a shake by the steps they carry, and a move by the time it
+ * was heard, so without one it keeps no glance.
  *
- * Stand-in (V3): it keeps the clump's moves alone, nothing of a rest or a
- * shake.
+ * Stand-in (V3): it keeps the clump's moves and how long the pile is busy
+ * alone, nothing of what a rest or a shake wakes.
  */
 export function remember(
   memory: LifeMemory,
@@ -96,11 +122,13 @@ export function remember(
     case "moved":
       if (now !== undefined) memory.glance = { way: event.by, at: now };
       return;
+    case "rested":
+    case "shook":
+      memory.busyUntil = playMsAtStep(event.busyUntil);
+      return;
     case "turned":
     case "refused":
     case "stepped":
-    case "rested":
-    case "shook":
     case "pocketed":
     case "meterFull":
     case "level":
@@ -117,5 +145,30 @@ function fallingMood(memory: LifeMemory, now: PlayMs, life: LifeFeel): Mood {
     glance !== null && now - glance.at < life.glanceMs
       ? glance.way * life.glance
       : 0;
-  return { face: "rest", gaze: { x: aside, y: 1 }, lift: 0 };
+  return { ...AT_PEACE, gaze: { x: aside, y: 1 } };
+}
+
+/**
+ * Returns how a fuzzball the clump will land on waits for it, as the pile
+ * tells where it lands: looking up, smiling where it will fit with no gap
+ * under it, and, where the player welcomes motion, standing taller and
+ * bobbing.
+ */
+function waitingMood(
+  snug: boolean,
+  now: PlayMs,
+  motion: boolean,
+  life: LifeFeel,
+): Mood {
+  return {
+    ...AT_PEACE,
+    face: snug ? "happy" : "rest",
+    gaze: { x: 0, y: -1 },
+    ...(motion
+      ? {
+          stretch: life.tellStretch,
+          rise: life.tellBob * (1 + Math.sin(now / life.tellBobRadianMs)),
+        }
+      : {}),
+  };
 }
