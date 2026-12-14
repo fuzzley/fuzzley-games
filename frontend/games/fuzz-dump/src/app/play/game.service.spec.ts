@@ -2,7 +2,12 @@ import { TestBed } from "@angular/core/testing";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
+import { entryOf } from "../../rules/game/arrival";
+import type { Game } from "../../rules/game/game";
+import { shownGame } from "../../rules/game/shown";
+import type { PlayEvent } from "../../rules/play/events";
 import { COLUMNS, ROWS } from "../../rules/tray/tray";
+import { gameOn } from "../../testing/game_on";
 import { COUNT_STEP_MS } from "./countdown";
 import { GameService } from "./game.service";
 
@@ -56,6 +61,20 @@ function countOut(game: GameService): void {
   tickFor(game, COUNT_STEP_MS);
   tickFor(game, COUNT_STEP_MS);
   tickFor(game, COUNT_STEP_MS);
+}
+
+/** Returns a game well under way: a row of the floor all but full, a tee in play, and 1,200 points. */
+function underWay(): Game {
+  const game = gameOn(["11.11111"], entryOf("tee"));
+  game.score = 1200;
+  return game;
+}
+
+/** Moves a game on by a frame's time, and returns the events it heard. */
+function heardIn(game: GameService, deltaMs: number): PlayEvent["type"][] {
+  const heard: PlayEvent["type"][] = [];
+  game.tick(deltaMs, (event) => heard.push(event.type));
+  return heard;
 }
 
 /** Returns the column of the clump in play's box, as the rules show it. */
@@ -329,6 +348,136 @@ describe("GameService", () => {
       game.takeSounds();
 
       expect(game.takeSounds()).toEqual([]);
+    });
+  });
+
+  describe("a game taken up", () => {
+    it("waits under the paused card, showing the game as it was left", () => {
+      const game = drawnGame();
+      const left = underWay();
+
+      game.takeUp(left);
+
+      expect({
+        outcome: game.outcome(),
+        card: game.card(),
+        shown: game.shown(),
+      }).toEqual({
+        outcome: "paused",
+        card: { what: "paused" },
+        shown: shownGame(left),
+      });
+    });
+
+    it("says it is paused, with its score", () => {
+      const game = drawnGame();
+
+      game.takeUp(underWay());
+
+      expect(TestBed.inject(AnnouncerService).message()).toBe(
+        "Paused. Score 1,200. Press Enter to resume.",
+      );
+    });
+
+    it("counts as a game begun", () => {
+      const game = drawnGame();
+
+      game.takeUp(underWay());
+
+      expect(game.runs()).toBe(1);
+    });
+
+    it("plays on with no clump coming in, the one in play being in already", () => {
+      const game = drawnGame();
+      game.takeUp(underWay());
+      game.resume();
+      countOut(game);
+
+      expect(heardIn(game, FRAME_MS)).not.toContain("arrived");
+    });
+
+    it("is the game in play", () => {
+      const game = drawnGame();
+      const left = underWay();
+
+      game.takeUp(left);
+
+      expect(game.game()).toBe(left);
+    });
+  });
+
+  describe("a reported game", () => {
+    it("is taken up at once while no game is under way", async () => {
+      const game = drawnGame();
+      const reported = underWay();
+
+      const loaded = await game.load(reported);
+
+      expect({
+        loaded,
+        game: game.game(),
+        outcome: game.outcome(),
+        asked: TestBed.inject(ConfirmService).isOpen(),
+      }).toEqual({
+        loaded: true,
+        game: reported,
+        outcome: "paused",
+        asked: false,
+      });
+    });
+
+    it("is loaded over, with no card, where it was over", async () => {
+      const game = drawnGame();
+      const reported = underWay();
+      reported.over = true;
+
+      await game.load(reported);
+
+      expect({
+        game: game.game(),
+        outcome: game.outcome(),
+        card: game.card(),
+      }).toEqual({ game: reported, outcome: "over", card: null });
+    });
+
+    it("asks first while a game is under way", () => {
+      const game = playingGame();
+
+      void game.load(underWay());
+
+      expect(TestBed.inject(ConfirmService).prompt()).toMatchObject({
+        title: "Load this game?",
+        message: "You'll lose the game in progress.",
+        confirmLabel: "Load",
+        tone: "danger",
+      });
+    });
+
+    it("is taken up once the player says yes", async () => {
+      const game = playingGame();
+      const reported = underWay();
+
+      const loaded = game.load(reported);
+      TestBed.inject(ConfirmService).accept();
+
+      expect({ loaded: await loaded, game: game.game() }).toEqual({
+        loaded: true,
+        game: reported,
+      });
+    });
+
+    it("leaves the game under way once the player says no", async () => {
+      const game = playingGame();
+      const before = game.game();
+
+      const loaded = game.load(underWay());
+      TestBed.inject(ConfirmService).cancel();
+
+      expect({
+        loaded: await loaded,
+        game: game.game(),
+        outcome: game.outcome(),
+      }).toEqual({ loaded: false, game: before, outcome: "playing" });
     });
   });
 

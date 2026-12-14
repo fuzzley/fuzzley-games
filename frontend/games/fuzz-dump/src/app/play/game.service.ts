@@ -4,6 +4,8 @@ import { type RunStage, hasEnded, isUnderWay } from "@fz/core/run";
 import { RunNumbers } from "@fz/core/run_numbers";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { RunLifecycle } from "@fz/game-ui/run_lifecycle";
+import type { ConfirmRequest } from "@fz/ui/confirm";
+import type { Game } from "../../rules/game/game";
 import {
   type ShownGame,
   canPocket,
@@ -12,8 +14,8 @@ import {
 } from "../../rules/game/shown";
 import { type Command, HELD_WAYS } from "../../rules/play/commands";
 import type { PlayEvent } from "../../rules/play/events";
-import type { FieldSteer } from "../../rules/play/field";
-import { type FuzzDumpPlay, startPlay } from "../../rules/play/play";
+import { type FieldSteer, createField } from "../../rules/play/field";
+import { FuzzDumpPlay, startPlay } from "../../rules/play/play";
 import type { BoardCommand } from "../../view/input/commands";
 import type { SoundName } from "../../view/sounds/sounds";
 import { type PlayMs, playMsAtStep } from "../../view/timeline/play_ms";
@@ -24,6 +26,14 @@ export type BoardCard =
   | { readonly what: "start" }
   | { readonly what: "paused" }
   | { readonly what: "counting"; readonly count: number };
+
+/** What loading a reported game asks before it throws away the one under way. */
+const LOAD_QUESTION: ConfirmRequest = {
+  title: "Load this game?",
+  message: "You'll lose the game in progress.",
+  confirmLabel: "Load",
+  tone: "danger",
+};
 
 /** What is said as the game goes on, once the count back into play is done. */
 const RESUMED = "Resumed.";
@@ -215,15 +225,43 @@ export class GameService extends RunLifecycle {
    */
   async newGame(): Promise<boolean> {
     if (!(await this.mayLoseRun())) return false;
-    this.play = this.create();
-    this.queued.length = 0;
-    this.count.stop();
-    this.countState.set(null);
-    this.shownState.set(shownGame(this.play.field.game));
-    this.outcomeState.set("ready");
-    this.resultClosedState.set(false);
-    this.began();
+    this.begin(this.create(), "ready");
     return true;
+  }
+
+  /**
+   * Takes up a game where it was left, paused, with its pile at rest and no
+   * clump coming in, as a saved game is after a reload, and says so.
+   *
+   * The play changes the game in place, so a caller hands over one it no
+   * longer keeps.
+   */
+  takeUp(game: Game): void {
+    this.begin(new FuzzDumpPlay(createField(game)), "paused");
+    this.announcer.say(pausedWords(game.score));
+  }
+
+  /**
+   * Takes up a game a bug report carried, as {@link takeUp} takes up a
+   * saved one, or one that was over as over, asking first if one is under
+   * way, and resolves to whether it did.
+   */
+  async load(game: Game): Promise<boolean> {
+    if (!(await this.mayLoseRun(LOAD_QUESTION))) return false;
+    if (game.over) {
+      this.begin(new FuzzDumpPlay(createField(game)), "over");
+    } else {
+      this.takeUp(game);
+    }
+    return true;
+  }
+
+  /**
+   * Returns the rules' game in play, for a bug report to carry. The play
+   * changes it in place, so a caller copies what it keeps.
+   */
+  game(): Game {
+    return this.play.field.game;
   }
 
   /**
@@ -242,6 +280,21 @@ export class GameService extends RunLifecycle {
     this.countState.set(null);
     this.cued.push("resume");
     this.announcer.say(RESUMED);
+  }
+
+  /**
+   * Puts a game's play on the board at a stage, as each game begins,
+   * leaving nothing of the last: its commands, its count or its card.
+   */
+  private begin(play: FuzzDumpPlay, outcome: RunStage): void {
+    this.play = play;
+    this.queued.length = 0;
+    this.count.stop();
+    this.countState.set(null);
+    this.shownState.set(shownGame(play.field.game));
+    this.outcomeState.set(outcome);
+    this.resultClosedState.set(false);
+    this.began();
   }
 
   /** Returns whether the play takes a command of the game now, for the next frame to hand it. */
