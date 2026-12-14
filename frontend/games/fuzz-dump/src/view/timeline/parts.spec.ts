@@ -143,9 +143,8 @@ describe("an effect as sampled", () => {
     const again = partsOfKind(partsAt(timeline, 300), "tuft");
 
     expect({
-      thrown: thrown.map(({ at, scale, alpha, kind }) => ({
+      thrown: thrown.map(({ at, alpha, kind }) => ({
         at,
-        scale,
         alpha,
         kind,
       })),
@@ -154,7 +153,6 @@ describe("an effect as sampled", () => {
     }).toEqual({
       thrown: Array.from({ length: 4 }, () => ({
         at: { x: 3.5, y: 10.5 },
-        scale: 1,
         alpha: 1,
         kind: "red",
       })),

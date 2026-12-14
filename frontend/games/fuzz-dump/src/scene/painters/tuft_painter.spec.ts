@@ -26,14 +26,13 @@ function tuftOf(
     at: { x: 200, y: 200 },
     kind: "red",
     turn: 0,
-    scale: 1,
     alpha: 1,
     ...changes,
   };
 }
 
 describe("TuftPainter", () => {
-  it("shows a tuft in its kind's frame, where it flies, turned, scaled and faded as the frame has it", async () => {
+  it("shows a tuft in its kind's frame, where it flies, turned and faded as the frame has it, at its frame's size", async () => {
     const painter = await barePainter();
 
     painter.draw([
@@ -41,7 +40,6 @@ describe("TuftPainter", () => {
         at: { x: 30, y: 40 },
         kind: "amber",
         turn: 1,
-        scale: 0.5,
         alpha: 0.25,
       }),
     ]);
@@ -57,7 +55,7 @@ describe("TuftPainter", () => {
       frame: "tuft-amber",
       at: [30, 40],
       turn: 1,
-      scale: [0.5, 0.5],
+      scale: [1, 1],
       alpha: 0.25,
     });
   });

@@ -45,8 +45,6 @@ export type EffectPart =
       readonly kind: KindId;
       /** How far it is turned, in radians. */
       readonly turn: number;
-      /** How large it is, 1 at its frame's own size. */
-      readonly scale: number;
       readonly alpha: number;
     }
   /** The points a wave scored, written "+100". */
@@ -221,7 +219,6 @@ function tuftParts(
       },
       kind,
       turn: 2 * Math.PI * hashShareOf(id, index, atMs, TUFT_SALTS.turn),
-      scale: 1,
       alpha: 1 - done * done,
     });
   }

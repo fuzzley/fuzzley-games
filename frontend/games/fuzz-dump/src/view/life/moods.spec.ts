@@ -105,40 +105,48 @@ function moodsAt(
 /** Returns a memory that heard a fuzzball (99) come to rest at a time of play, the pile busy till another. */
 function restedAt(ms: number, busyUntilMs: number): LifeMemory {
   const memory = createMemory();
-  remember(memory, {
-    type: "rested",
-    record: {
-      placed: [{ at: { x: 7, y: 15 }, cell: { kind: "red", id: 99 } }],
-      dropped: 0,
-      waves: [],
-      levelBefore: 1,
-      levelAfter: 1,
-      over: false,
+  remember(
+    memory,
+    {
+      type: "rested",
+      record: {
+        placed: [{ at: { x: 7, y: 15 }, cell: { kind: "red", id: 99 } }],
+        dropped: 0,
+        waves: [],
+        levelBefore: 1,
+        levelAfter: 1,
+        over: false,
+      },
+      at: stepOf(ms),
+      busyUntil: stepOf(busyUntilMs),
+      timing: PINNED_TIMING,
     },
-    at: stepOf(ms),
-    busyUntil: stepOf(busyUntilMs),
-    timing: PINNED_TIMING,
-  });
+    playMsOf(ms),
+  );
   return memory;
 }
 
 /** Returns a memory that heard the pile shake at a time of play, the pile busy till another. */
 function shakenAt(ms: number, busyUntilMs: number): LifeMemory {
   const memory = createMemory();
-  remember(memory, {
-    type: "shook",
-    record: {
-      falls: [],
-      rows: [],
-      cleared: [],
-      settle: [],
-      score: 0,
-      holesBefore: 0,
+  remember(
+    memory,
+    {
+      type: "shook",
+      record: {
+        falls: [],
+        rows: [],
+        cleared: [],
+        settle: [],
+        score: 0,
+        holesBefore: 0,
+      },
+      at: stepOf(ms),
+      busyUntil: stepOf(busyUntilMs),
+      timing: PINNED_TIMING,
     },
-    at: stepOf(ms),
-    busyUntil: stepOf(busyUntilMs),
-    timing: PINNED_TIMING,
-  });
+    playMsOf(ms),
+  );
   return memory;
 }
 
@@ -216,13 +224,17 @@ function heardRest(
   busyUntilMs = ms,
   timing: Timing = PINNED_TIMING,
 ): LifeMemory {
-  remember(memory, {
-    type: "rested",
-    record,
-    at: stepOf(ms),
-    busyUntil: stepOf(busyUntilMs),
-    timing,
-  });
+  remember(
+    memory,
+    {
+      type: "rested",
+      record,
+      at: stepOf(ms),
+      busyUntil: stepOf(busyUntilMs),
+      timing,
+    },
+    playMsOf(ms),
+  );
   return memory;
 }
 
@@ -291,18 +303,13 @@ describe("moodsOf()", () => {
 
   it("gives a new clump no glance of the last one's move", () => {
     const memory = movedAt(1, 1000);
-    remember(memory, { type: "arrived", shape: "stick-3", fromPocket: false });
+    remember(
+      memory,
+      { type: "arrived", shape: "stick-3", fromPocket: false },
+      playMsOf(1000),
+    );
 
     const [mood] = clumpMoods(memory, 1050);
-
-    expect(mood?.gaze).toEqual({ x: 0, y: 1 });
-  });
-
-  it("keeps no glance of a move heard at no time", () => {
-    const memory = createMemory();
-    remember(memory, { type: "moved", by: 1 });
-
-    const [mood] = clumpMoods(memory, 0);
 
     expect(mood?.gaze).toEqual({ x: 0, y: 1 });
   });
@@ -505,20 +512,24 @@ describe("moodsOf()'s dozing", () => {
 
   it("wakes every fuzzball as a shake settles, a while after it", () => {
     const memory = restedAtStart();
-    remember(memory, {
-      type: "shook",
-      record: {
-        falls: [],
-        rows: [],
-        cleared: [],
-        settle: [],
-        score: 0,
-        holesBefore: 0,
+    remember(
+      memory,
+      {
+        type: "shook",
+        record: {
+          falls: [],
+          rows: [],
+          cleared: [],
+          settle: [],
+          score: 0,
+          holesBefore: 0,
+        },
+        at: stepOf(5000),
+        busyUntil: stepOf(5000),
+        timing: PINNED_TIMING,
       },
-      at: stepOf(5000),
-      busyUntil: stepOf(5000),
-      timing: PINNED_TIMING,
-    });
+      playMsOf(5000),
+    );
 
     const moods = moodsAt(gameOn(UNDER_3, null), 17000, memory);
 
@@ -619,12 +630,16 @@ describe("moodsOf()'s game over", () => {
     const game = stickOver("2.2..1..");
     game.over = true;
     const memory = heardRest(createMemory(), restOf([]), 1000, 1500);
-    remember(memory, {
-      type: "over",
-      at: stepOf(1010),
-      byRest: false,
-      timing: PINNED_TIMING,
-    });
+    remember(
+      memory,
+      {
+        type: "over",
+        at: stepOf(1010),
+        byRest: false,
+        timing: PINNED_TIMING,
+      },
+      playMsOf(1010),
+    );
 
     const moods = moodsAt(game, 1010, memory, true, SELDOM_BLINKING);
 
@@ -822,13 +837,17 @@ describe("remember()", () => {
     const { falls } = itemAt(beatsOf(record, timing).waves, 0);
     const memory = createMemory();
 
-    remember(memory, {
-      type: "rested",
-      record,
-      at: stepOf(1000),
-      busyUntil: stepOf(1000),
-      timing,
-    });
+    remember(
+      memory,
+      {
+        type: "rested",
+        record,
+        at: stepOf(1000),
+        busyUntil: stepOf(1000),
+        timing,
+      },
+      playMsOf(1000),
+    );
 
     expect(memory.wokeAt.get(3)).toBe(1000 + itemAt(falls, 0).landMs);
   });
@@ -836,20 +855,24 @@ describe("remember()", () => {
   it("remembers no shake till one comes, whatever else does", () => {
     const memory = createMemory();
 
-    remember(memory, {
-      type: "rested",
-      record: {
-        placed: [{ at: { x: 3, y: 15 }, cell: { kind: "red", id: 1 } }],
-        dropped: 0,
-        waves: [],
-        levelBefore: 1,
-        levelAfter: 1,
-        over: false,
+    remember(
+      memory,
+      {
+        type: "rested",
+        record: {
+          placed: [{ at: { x: 3, y: 15 }, cell: { kind: "red", id: 1 } }],
+          dropped: 0,
+          waves: [],
+          levelBefore: 1,
+          levelAfter: 1,
+          over: false,
+        },
+        at: stepOf(1000),
+        busyUntil: stepOf(1200),
+        timing: PINNED_TIMING,
       },
-      at: stepOf(1000),
-      busyUntil: stepOf(1200),
-      timing: PINNED_TIMING,
-    });
+      playMsOf(1000),
+    );
 
     expect(memory.shookAt).toBeNull();
   });
@@ -870,20 +893,24 @@ describe("remember()", () => {
   it("forgets a fuzzball once a shake clears its row", () => {
     const memory = restedAtStart();
 
-    remember(memory, {
-      type: "shook",
-      record: {
-        falls: [],
-        rows: [15],
-        cleared: [placedOf(4)],
-        settle: [],
-        score: 100,
-        holesBefore: 1,
+    remember(
+      memory,
+      {
+        type: "shook",
+        record: {
+          falls: [],
+          rows: [15],
+          cleared: [placedOf(4)],
+          settle: [],
+          score: 100,
+          holesBefore: 1,
+        },
+        at: stepOf(5000),
+        busyUntil: stepOf(6000),
+        timing: PINNED_TIMING,
       },
-      at: stepOf(5000),
-      busyUntil: stepOf(6000),
-      timing: PINNED_TIMING,
-    });
+      playMsOf(5000),
+    );
 
     expect([memory.wokeAt.has(4), memory.landedAt.has(4)]).toEqual([
       false,

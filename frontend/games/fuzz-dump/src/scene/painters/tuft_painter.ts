@@ -11,7 +11,7 @@ type TuftDraw = Extract<EffectDraw, { what: "tuft" }>;
 
 /**
  * Draws the tufts of fluff the frame throws, each in its kind's ink,
- * turned, scaled and faded as the frame has it, from a pool made once for
+ * turned and faded as the frame has it, from a pool made once for
  * as many as fly at once, in a layer of their own.
  */
 export class TuftPainter {
@@ -66,7 +66,6 @@ function paint(image: GameObjects.Image, tuft: TuftDraw): void {
   image
     .setPosition(tuft.at.x, tuft.at.y)
     .setRotation(tuft.turn)
-    .setScale(tuft.scale)
     .setAlpha(tuft.alpha)
     .setVisible(true);
 }

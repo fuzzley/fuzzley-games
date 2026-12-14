@@ -181,22 +181,19 @@ export class FuzzDumpScene extends Scene {
   private tunedLife: LifeFeel = PINNED_LIFE_FEEL;
   /**
    * Each fuzzball's mood as the last update worked it out, written over in
-   * place, how many times one has come out otherwise, and what they were
-   * worked out from: the game shown and the time of play, and whether an
-   * event, a feel or a life came since.
+   * place, and what they were worked out from: the game shown and the time
+   * of play, and whether an event, a feel or a life came since.
    */
   private moodBook = new MoodBook();
-  private moodsWritten = 0;
   private moodedGame: ShownGame | null = null;
   private moodedAt: PlayMs | null = null;
   private moodsStale = true;
   /** What the moment the board plays was built from, or null while it plays none. */
   private momentHeard: MomentHeard | null = null;
-  /** What the frame was last worked out from: the game shown, the layout, the moment as it stood and the moods, by how many of their writes had changed them. */
+  /** What the frame was last worked out from: the game shown, the layout and the moment as it stood. */
   private framedGame: ShownGame | null = null;
   private framedLayout: BoardLayout | null = null;
   private framedSample: TimelineSample | null = null;
-  private framedMoodsWritten = -1;
   /** Shakes the board by the frame's shift. */
   private shake!: CameraShake;
 
@@ -380,19 +377,18 @@ export class FuzzDumpScene extends Scene {
   private frameNow(): void {
     const game = this.options.shown();
     const sample = this.playMoment();
-    this.moodsNow(game);
+    const moodsMoved = this.moodsNow(game);
     if (
       game === this.framedGame &&
       this.layout === this.framedLayout &&
       sample === this.framedSample &&
-      this.moodsWritten === this.framedMoodsWritten
+      !moodsMoved
     ) {
       return;
     }
     this.framedGame = game;
     this.framedLayout = this.layout;
     this.framedSample = sample;
-    this.framedMoodsWritten = this.moodsWritten;
     const { moods } = this.moodBook;
     this.frame = this.frameBook.write(game, this.layout, sample, moods);
   }
@@ -400,21 +396,19 @@ export class FuzzDumpScene extends Scene {
   /**
    * Works out each fuzzball's mood in a game now, only where the game, the
    * time of play, an event, the feel or the life moved since the last,
-   * written over in place, and counts a write where one came out otherwise,
-   * so the frame is worked out again only then.
+   * written over in place, and returns whether one came out otherwise, so
+   * the frame is worked out again only then.
    */
-  private moodsNow(game: ShownGame): void {
+  private moodsNow(game: ShownGame): boolean {
     const now = this.options.playMs();
     if (game === this.moodedGame && now === this.moodedAt && !this.moodsStale) {
-      return;
+      return false;
     }
     this.moodedGame = game;
     this.moodedAt = now;
     this.moodsStale = false;
     const { lifeMemory, feel, life } = this;
-    if (this.moodBook.write(game, lifeMemory, now, feel, life)) {
-      this.moodsWritten += 1;
-    }
+    return this.moodBook.write(game, lifeMemory, now, feel, life);
   }
 
   /**

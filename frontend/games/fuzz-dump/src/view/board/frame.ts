@@ -99,8 +99,6 @@ export type EffectDraw =
       readonly at: Point;
       readonly kind: KindId;
       readonly turn: number;
-      /** How large it is, 1 at its frame's own size. */
-      readonly scale: number;
       readonly alpha: number;
     }
   | {
@@ -299,8 +297,8 @@ export class FrameBook {
   /**
    * Writes each fuzzball of the tray as the scene draws it, in the tray's
    * order: as the moment under way moves it, in its face there, or at rest
-   * in its square, as its mood has it: standing taller about its foot,
-   * risen off its square, and its fur lifted.
+   * in its square, as its mood has it: standing taller about its foot, and
+   * risen off its square.
    */
   private writeInTray(
     game: ShownGame,
@@ -390,7 +388,7 @@ export class FrameBook {
     draw.depth = DEPTHS.moving + index;
   }
 
-  /** Writes a fuzzball at rest in a square as the scene draws it, as its mood has it: standing taller about its foot, risen off its square, and its fur lifted. */
+  /** Writes a fuzzball at rest in a square as the scene draws it, in its coat at rest, as its mood has it: standing taller about its foot, and risen off its square. */
   private writeResting(
     id: number,
     kind: KindId,
@@ -403,7 +401,7 @@ export class FrameBook {
     const { face, gaze } = mood;
     const draw = this.nextDraw(kind, face, gaze, layout.square);
     draw.id = id;
-    draw.body = kindFrame(kind, coatOf(mood.lift));
+    draw.body = kindFrame(kind, "rest");
     draw.eyes = eyesFrame(face);
     draw.x = layout.squares.x + (x + 0.5) * layout.square;
     draw.y =

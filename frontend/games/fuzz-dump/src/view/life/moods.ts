@@ -28,14 +28,12 @@ import { isDozing } from "./doze";
 import type { LifeFeel } from "./life_feel";
 import { type PileSight, sightOf } from "./pile_sight";
 
-/** Describes how a fuzzball looks of itself: its face, where it looks, its fur, and how it stands. */
+/** Describes how a fuzzball looks of itself: its face, where it looks, and how it stands. */
 export interface Mood {
   /** Its face, or worry, the game's own look of the eyes. */
   readonly face: Eyes;
   /** Where its eyes look, each way a share of the farthest they look, from -1 to 1. */
   readonly gaze: Readonly<Shift>;
-  /** How far its fur stands on end, from 0 to 1, which its frame draws in its body's coat at rest or on end. */
-  readonly lift: number;
   /** How much taller it stands, as a share of its height, its foot where it rests. */
   readonly stretch: number;
   /** How far it rises off where it rests, in squares. */
@@ -67,11 +65,10 @@ export interface LifeMemory {
   timing: Timing;
 }
 
-/** A fuzzball at peace: at rest with the rest face, looking ahead, its fur flat, standing as it rests. */
+/** A fuzzball at peace: at rest with the rest face, looking ahead, standing as it rests. */
 export const AT_PEACE: Mood = {
   face: "rest",
   gaze: { x: 0, y: 0 },
-  lift: 0,
   stretch: 0,
   rise: 0,
 };
@@ -115,7 +112,6 @@ export function moodsOf(
 interface HeldMood {
   face: Eyes;
   readonly gaze: Shift;
-  lift: number;
   stretch: number;
   rise: number;
 }
@@ -208,7 +204,6 @@ export class MoodBook {
           isBlinking(id, memory, now, feel, life) ? "blink" : face,
           0,
           -1,
-          0,
           life.tellStretch,
           bob,
         );
@@ -220,7 +215,7 @@ export class MoodBook {
       const aside = glanceOf(memory, now, life);
       const count = turnedCellsOf(game.clump).length;
       for (let place = 0; place < count; place++) {
-        this.put(clumpFuzzballId(place), "rest", aside, 1, 0, 0, 0);
+        this.put(clumpFuzzballId(place), "rest", aside, 1, 0, 0);
       }
     }
   }
@@ -259,7 +254,7 @@ export class MoodBook {
     if (face !== "sleepy" && isBlinking(id, memory, now, feel, life)) {
       face = "blink";
     }
-    this.put(id, face, gazeX, gazeY, 0, 0, 0);
+    this.put(id, face, gazeX, gazeY, 0, 0);
   }
 
   /**
@@ -278,7 +273,7 @@ export class MoodBook {
     life: LifeFeel,
   ): void {
     for (const cell of game.tray) {
-      if (cell !== null) this.put(cell.id, "sleepy", 0, 0, 0, 0, 0);
+      if (cell !== null) this.put(cell.id, "sleepy", 0, 0, 0, 0);
     }
     const { clump } = game;
     if (clump === null) return;
@@ -292,12 +287,11 @@ export class MoodBook {
       const sinceMs =
         now - memory.busyUntil - nodsOffAfterMs(square, memory.timing);
       if (sinceMs < 0) {
-        this.put(id, "rest", glanceOf(memory, now, life), 1, 0, 0, 0);
+        this.put(id, "rest", glanceOf(memory, now, life), 1, 0, 0);
       } else {
         this.put(
           id,
           sinceMs < feel.blink.blinkMs ? "blink" : "sleepy",
-          0,
           0,
           0,
           0,
@@ -313,7 +307,6 @@ export class MoodBook {
     face: Eyes,
     gazeX: number,
     gazeY: number,
-    lift: number,
     stretch: number,
     rise: number,
   ): void {
@@ -322,7 +315,6 @@ export class MoodBook {
       this.held.set(id, {
         face,
         gaze: { x: gazeX, y: gazeY },
-        lift,
         stretch,
         rise,
       });
@@ -331,14 +323,12 @@ export class MoodBook {
       mood.face !== face ||
       mood.gaze.x !== gazeX ||
       mood.gaze.y !== gazeY ||
-      mood.lift !== lift ||
       mood.stretch !== stretch ||
       mood.rise !== rise
     ) {
       mood.face = face;
       mood.gaze.x = gazeX;
       mood.gaze.y = gazeY;
-      mood.lift = lift;
       mood.stretch = stretch;
       mood.rise = rise;
       this.changed = true;
@@ -398,20 +388,19 @@ export class MoodBook {
 /**
  * Keeps in the memory what the life needs of an event that came at a time
  * of play: a rest, a shake and the game's end by the steps they carry, the
- * pile at rest as the game ends, and a move by that time, so without one it
- * keeps no glance.
+ * pile at rest as the game ends, and a move by that time.
  */
 export function remember(
   memory: LifeMemory,
   event: PlayEvent,
-  now?: PlayMs,
+  now: PlayMs,
 ): void {
   switch (event.type) {
     case "arrived":
       memory.glance = null;
       return;
     case "moved":
-      if (now !== undefined) memory.glance = { way: event.by, at: now };
+      memory.glance = { way: event.by, at: now };
       return;
     case "rested":
       rememberRest(memory, event.record, playMsAtStep(event.at), event.timing);

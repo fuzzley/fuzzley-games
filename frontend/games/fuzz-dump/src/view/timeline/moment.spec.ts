@@ -55,6 +55,7 @@ describe("momentOf()", () => {
       },
       LAYOUT,
       PINNED_FEEL,
+      emptyTray(),
     );
 
     expect(moment?.startMs).toBe(playMsOf(900));
@@ -78,6 +79,7 @@ describe("momentOf()", () => {
       },
       LAYOUT,
       PINNED_FEEL,
+      emptyTray(),
     );
 
     expect(moment?.startMs).toBe(playMsOf(400));
@@ -89,19 +91,22 @@ describe("momentOf()", () => {
 
     const moment = momentOf(SHOOK, LAYOUT, PINNED_FEEL, tray);
 
+    assert(moment !== null);
     expect(sampleOfMoment(moment, playMsOf(500)).tracks.get(7)?.look.lift).toBe(
       1,
     );
   });
 
-  it("moves only the fuzzballs a shake's record names without a tray", () => {
-    const moment = momentOf(SHOOK, LAYOUT, PINNED_FEEL);
+  it("moves only the fuzzballs a shake's record names on an empty tray", () => {
+    const moment = momentOf(SHOOK, LAYOUT, PINNED_FEEL, emptyTray());
 
     expect(moment?.timeline.tracks.size).toBe(0);
   });
 
   it("makes no moment of a clump's move", () => {
-    expect(momentOf({ type: "moved", by: 1 }, LAYOUT, PINNED_FEEL)).toBeNull();
+    expect(
+      momentOf({ type: "moved", by: 1 }, LAYOUT, PINNED_FEEL, emptyTray()),
+    ).toBeNull();
   });
 
   it("makes no moment of a game's end the last rest plays", () => {
@@ -112,7 +117,7 @@ describe("momentOf()", () => {
       timing: PINNED_TIMING,
     } as const;
 
-    expect(momentOf(over, LAYOUT, PINNED_FEEL)).toBeNull();
+    expect(momentOf(over, LAYOUT, PINNED_FEEL, emptyTray())).toBeNull();
   });
 
   it("nods the tray it is handed off from the game's end, its step, as the end's own moment", () => {
@@ -126,11 +131,12 @@ describe("momentOf()", () => {
       tray,
     );
 
+    assert(moment !== null);
     const faceAt = (ms: number): string | undefined =>
       sampleOfMoment(moment, playMsOf(ms)).tracks.get(7)?.face;
     expect({
-      startMs: moment?.startMs,
-      endMs: moment?.timeline.endMs,
+      startMs: moment.startMs,
+      endMs: moment.timeline.endMs,
       faces: [faceAt(400), faceAt(400 + nodOffMs(PINNED_TIMING))],
     }).toEqual({
       startMs: playMsOf(400),
@@ -218,15 +224,10 @@ describe("a moment played by a tuned timing", () => {
       { type: "over", at: stepOf(400), byRest: false, timing: TUNED },
       LAYOUT,
       PINNED_FEEL,
+      emptyTray(),
     );
 
     expect(moment?.timeline.endMs).toBe(nodOffMs(TUNED));
-  });
-});
-
-describe("sampleOfMoment()", () => {
-  it("leaves the board at rest with no moment", () => {
-    expect(sampleOfMoment(null, playMsOf(1000))).toBe(AT_REST);
   });
 });
 

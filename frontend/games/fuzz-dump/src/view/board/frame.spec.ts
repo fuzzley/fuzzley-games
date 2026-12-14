@@ -92,20 +92,19 @@ describe("frameOf()", () => {
       ]);
     });
 
-    it("looks as its mood has it: its face, its eyes where it gazes, its coat on end once its fur is lifted half or more", () => {
+    it("looks as its mood has it, its face and its eyes where it gazes, in its coat at rest", () => {
       const game = gameOn(["2......."], null);
       const mood: Mood = {
         ...AT_PEACE,
         face: "happy",
         gaze: { x: 1, y: -0.5 },
-        lift: 0.5,
       };
 
       const frame = frameAtRest(shownGame(game), new Map([[1, mood]]));
 
       const eyes = eyesOffsetOf("red", mood.gaze, "happy");
       expect(drawn(frame, 1)).toMatchObject({
-        body: kindFrame("red", "on-end"),
+        body: kindFrame("red", "rest"),
         eyes: eyesFrame("happy"),
         look: { x: eyes.x * LAYOUT.square, y: eyes.y * LAYOUT.square },
       });
@@ -160,17 +159,6 @@ describe("frameOf()", () => {
       );
     });
 
-    it("keeps its coat at rest while its fur is lifted less than half", () => {
-      const game = gameOn(["2......."], null);
-
-      const frame = frameAtRest(
-        shownGame(game),
-        new Map([[1, { ...AT_PEACE, lift: 0.4 }]]),
-      );
-
-      expect(drawn(frame, 1)?.body).toBe(kindFrame("red", "rest"));
-    });
-
     it("is at peace where it has no mood", () => {
       const frame = frameAtRest(shownGame(gameOn(["4......."], null)));
 
@@ -203,6 +191,30 @@ describe("frameOf()", () => {
         turn: 0.3,
         alpha: 0.5,
       });
+    });
+
+    it("wears its coat on end once the moment lifts its fur half or more", () => {
+      const game = shownGame(gameOn(["3......."], null));
+      const liftedBy = (lift: number): TimelineSample =>
+        moving(1, { ...TRACK, look: { ...TRACK.look, lift } });
+
+      const bodies = [0.4, 0.5].map(
+        (lift) =>
+          drawn(
+            frameOf({
+              game,
+              layout: LAYOUT,
+              sample: liftedBy(lift),
+              moods: new Map(),
+            }),
+            1,
+          )?.body,
+      );
+
+      expect(bodies).toEqual([
+        kindFrame("amber", "rest"),
+        kindFrame("amber", "on-end"),
+      ]);
     });
 
     it("looks out in its face as the moment has it, whatever its mood", () => {
@@ -650,13 +662,12 @@ describe("frameOf(), of the moment's effects", () => {
     ]);
   });
 
-  it("draw a tuft where it has been thrown, turned, sized and faded as it is", () => {
+  it("draw a tuft where it has been thrown, turned and faded as it is", () => {
     const effects = effectsOf({
       what: "tuft",
       at: { x: 3.7, y: 12.1 },
       kind: "pink",
       turn: 1.2,
-      scale: 1,
       alpha: 0.4,
     });
 
@@ -666,7 +677,6 @@ describe("frameOf(), of the moment's effects", () => {
         at: onCanvas(3.7, 12.1),
         kind: "pink",
         turn: 1.2,
-        scale: 1,
         alpha: 0.4,
       },
     ]);
