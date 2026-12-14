@@ -20,7 +20,10 @@ export type Command =
   | { readonly type: "hold" | "letGo"; readonly way: HeldWay }
   /** Moves the clump a column left (-1) or right (1). */
   | { readonly type: "move"; readonly by: -1 | 1 }
-  /** Moves the clump toward a column, from 0 at the left wall, as a tap on it asks. */
+  /**
+   * Moves the clump toward a column, from 0 at the left wall, as a tap on it
+   * asks, or drops it where the column is one of the clump's own (C10).
+   */
   | { readonly type: "moveTo"; readonly column: number }
   /** Turns the clump a quarter clockwise (1) or back (-1). */
   | { readonly type: "turn"; readonly way: 1 | -1 }

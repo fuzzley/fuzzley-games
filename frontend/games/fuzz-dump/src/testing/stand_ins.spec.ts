@@ -18,7 +18,12 @@ const STAND_INS_LEFT: readonly string[] = [
   "R1 src/rules/game/shown.ts",
   "R1 src/rules/timing.ts",
   "R2 src/rules/play/field.ts",
+  "A1 src/view/art/frames.ts",
   "V1 src/view/board/layout.ts",
+  "V4 src/view/input/keys.ts",
+  "V4 src/view/input/swipe.ts",
+  "V4 src/view/input/taps.ts",
+  "V4 src/view/input/touch.ts",
 ];
 
 /** The build's gates passed, such as "G1". */
