@@ -312,9 +312,12 @@ describe("the board's shake as sampled", () => {
     px: 3.5,
   };
 
-  /** Returns how far a shake as wide as given moves the board a time after it starts. */
-  function shiftAt(sinceMs: number, reach: number): { x: number; y: number } {
-    return shakeOf(sinceMs, HELD.ms, reach, () => 1, { x: 0, y: 0 });
+  /** Returns how far a shake as wide as given moves the board a time into the moment. */
+  function shiftAt(ms: number, reach: number): { x: number; y: number } {
+    return shakeOf(ms, Number.POSITIVE_INFINITY, reach, () => 1, {
+      x: 0,
+      y: 0,
+    });
   }
 
   it("shakes the board its whole reach while it holds, then half as far every 80 ms", () => {
@@ -331,18 +334,19 @@ describe("the board's shake as sampled", () => {
     ]);
   });
 
-  it("shakes the board as the widest of the shakes under way, whichever began first", () => {
+  it("shakes the board as the widest of the shakes under way, whichever began first, on the moment's clock", () => {
     const narrower = timelineWith([HELD, { ...HELD, holdMs: 0, px: 1.25 }]);
-    // At 400 ms the first has halved for 140 ms, to about 1.04, while the
-    // second, begun at 300 ms, still holds its 2.
+    // At 350 ms the first has halved for 90 ms, to about 1.6, while the
+    // second, begun at 300 ms, still holds its 2, which swings at 350 ms
+    // on the moment's clock, not at 50 ms on its own.
     const wider = timelineWith([
       HELD,
       { ...HELD, atMs: 300, holdMs: 200, px: 2 },
     ]);
 
-    const shakes = [sampleAt(narrower, 100).shake, sampleAt(wider, 400).shake];
+    const shakes = [sampleAt(narrower, 100).shake, sampleAt(wider, 350).shake];
 
-    expect(shakes).toEqual([shiftAt(100, 3.5), shiftAt(100, 2)]);
+    expect(shakes).toEqual([shiftAt(100, 3.5), shiftAt(350, 2)]);
   });
 
   it("leaves the board still once a shake is over", () => {

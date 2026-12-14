@@ -125,6 +125,10 @@ export function partsOf(
 /**
  * Writes how far the widest of the board's shakes under way moves it,
  * in device pixels, into a record and returns it.
+ *
+ * Every shake swings on the moment's clock, as the design's page shakes on
+ * its own, so a wider shake that takes over carries the board on from
+ * where it was rather than jumping back to the start of its swing.
  */
 export function shiftOf(
   live: readonly LiveEffect[],
@@ -142,7 +146,14 @@ export function shiftOf(
         : effect.px * 0.5 ** ((sinceMs - effect.holdMs) / feel.shakeHalfMs);
     if (reach > widest) {
       widest = reach;
-      shakeOf(sinceMs, effect.ms, reach, UNFADED, into);
+      // The timeline ends each shake; this only swings it.
+      shakeOf(
+        effect.atMs + sinceMs,
+        Number.POSITIVE_INFINITY,
+        reach,
+        UNFADED,
+        into,
+      );
     }
   }
   return into;
