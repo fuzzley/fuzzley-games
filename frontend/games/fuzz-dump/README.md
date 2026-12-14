@@ -14,11 +14,18 @@ Fuzz Dump is a Yarn workspace of the Fuzzley Games frontend. Run these from
 `frontend/`:
 
 ```sh
-yarn install                    # install dependencies, once per clone
-yarn workspace fuzz-dump dev    # dev server on http://localhost:9010
-yarn workspace fuzz-dump test   # unit tests
-yarn workspace fuzz-dump build  # production build in dist/
+yarn install                          # install dependencies, once per clone
+yarn workspace fuzz-dump dev          # dev server on http://localhost:9010
+yarn workspace fuzz-dump test         # unit tests
+yarn workspace fuzz-dump build        # production build in dist/
+yarn workspace fuzz-dump check:words  # look for the words the game keeps out
 ```
+
+The game is never named after the classic falling-block game it calls to
+mind, and its pieces are clumps. `check:words` searches the workspace, the
+rest of `frontend/`, `.agents/` and `.github/` for what of that name they
+must not hold, and with `--commits fuzz-dump..HEAD`, each commit message
+too. The unit tests run it over the files.
 
 ## License
 

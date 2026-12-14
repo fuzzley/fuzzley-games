@@ -9,11 +9,12 @@
     "start": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "check:words": "node tools/check-words.mjs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage --project dom --project pure \"$@\" && vitest run --project sim --passWithNoTests \"$@\"",
     "test:watch": "vitest",
     "typecheck": "ngc -p tsconfig.app.json --noEmit && tsc7 -p tsconfig.spec.json --noEmit && tsc7 -p tsconfig.node.json && tsc7 -p tsconfig.scripts.json",
-    "lint": "eslint src eslint.config.js stylelint.config.js vite.config.ts vitest.config.ts && yarn lint:styles",
+    "lint": "eslint src tools eslint.config.js stylelint.config.js vite.config.ts vitest.config.ts && yarn lint:styles",
     "lint:styles": "stylelint \"src/**/*.scss\""
   },
   "repository": {
