@@ -25,6 +25,7 @@ import {
 import { AT_PEACE, type Mood, type Moods } from "../life/moods";
 import type { LiveEffect, TimelineSample } from "../timeline/sample";
 import type { Look, Place } from "../timeline/timeline";
+import { clumpFuzzballId } from "./clump_ids";
 import type { BoardLayout, Rails } from "./layout";
 
 /** Describes what a frame is worked out from. */
@@ -137,16 +138,18 @@ const DEPTHS = { resting: 0, moving: PLACES, clump: 2 * PLACES } as const;
 const STRAIGHT_OUT: Readonly<Shift> = { x: 0, y: 0 };
 
 /**
+ * How far below its square's middle a fuzzball's foot sits, in squares,
+ * which stays where it rests as its mood stands it taller, as the design's
+ * sketch draws it.
+ */
+const FOOT = 0.4;
+
+/**
  * Where each spark over a full rail stands from the middle of the knob on
  * its top, in squares, out from the tray and up, as the design draws them
  * standing still.
  */
 const RAIL_SPARK = { out: 0.22, up: 0.2 } as const;
-
-/** Returns the id a fuzzball of the clump in play is drawn under, by its place among its shape's cells, from 0. */
-export function clumpFuzzballId(place: number): number {
-  return -1 - place;
-}
 
 /**
  * Returns the frame the scene draws: the board shaken as the moment has
@@ -330,13 +333,17 @@ function clumpFuzzballs(
   });
 }
 
-/** Returns the look of a fuzzball at rest in a square, its fur as its mood lifts it. */
+/**
+ * Returns the look of a fuzzball at rest in a square as its mood has it:
+ * standing taller about its foot, risen off its square, and its fur
+ * lifted.
+ */
 function restingAt(square: Square, mood: Mood): Look {
   return {
     x: square.x + 0.5,
-    y: square.y + 0.5,
+    y: square.y + 0.5 - mood.stretch * FOOT - mood.rise,
     scaleX: 1,
-    scaleY: 1,
+    scaleY: 1 + mood.stretch,
     turn: 0,
     alpha: 1,
     lift: mood.lift,

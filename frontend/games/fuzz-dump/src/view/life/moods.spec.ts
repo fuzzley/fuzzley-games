@@ -7,7 +7,7 @@ import { shownGame } from "../../rules/game/shown";
 import { stepOf } from "../../rules/play/steps";
 import { COLUMNS, type Placed } from "../../rules/tray/tray";
 import { gameOn } from "../../testing/game_on";
-import { clumpFuzzballId } from "../board/frame";
+import { clumpFuzzballId } from "../board/clump_ids";
 import type { Feel } from "../timeline/feel";
 import { playMsOf } from "../timeline/play_ms";
 import {

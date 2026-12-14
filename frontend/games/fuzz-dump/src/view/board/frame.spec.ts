@@ -18,12 +18,8 @@ import {
   type TrackSample,
 } from "../timeline/sample";
 import type { TimelineEffect } from "../timeline/timeline";
-import {
-  type Frame,
-  type FuzzballDraw,
-  clumpFuzzballId,
-  frameOf,
-} from "./frame";
+import { clumpFuzzballId } from "./clump_ids";
+import { type Frame, type FuzzballDraw, frameOf } from "./frame";
 import { type BoardLayout, layoutOf } from "./layout";
 
 /** The board the frames are worked out on. */
@@ -104,6 +100,55 @@ describe("frameOf()", () => {
       });
     });
 
+    it("worries as its mood has it, its worried eyes where it gazes", () => {
+      const game = gameOn(["2......."], null);
+      const mood: Mood = {
+        ...AT_PEACE,
+        face: "worry",
+        gaze: { x: 0, y: -0.6 },
+      };
+
+      const frame = frameAtRest(shownGame(game), new Map([[1, mood]]));
+
+      const eyes = eyesOffsetOf("red", mood.gaze, "worry");
+      expect(drawn(frame, 1)).toMatchObject({
+        eyes: eyesFrame("worry"),
+        look: { x: eyes.x * LAYOUT.square, y: eyes.y * LAYOUT.square },
+      });
+    });
+
+    it("stands taller as its mood stretches it, its foot, 0.4 of a square under its middle, where it rests", () => {
+      const game = gameOn(["2......."], null);
+
+      const frame = frameAtRest(
+        shownGame(game),
+        new Map([[1, { ...AT_PEACE, stretch: 0.12 }]]),
+      );
+
+      const { tray, square } = LAYOUT;
+      const foot = tray.y + tray.height - square / 2 + 0.4 * square;
+      const fuzzball = drawn(frame, 1);
+      expect(fuzzball?.scaleX).toBe(1);
+      expect(fuzzball?.scaleY).toBeCloseTo(1.12);
+      expect(fuzzball?.y).toBeCloseTo(foot - 1.12 * 0.4 * square);
+    });
+
+    it("rises off its square as far as its mood has it, in squares", () => {
+      const game = gameOn(["2......."], null);
+
+      const frame = frameAtRest(
+        shownGame(game),
+        new Map([[1, { ...AT_PEACE, rise: 0.25 }]]),
+      );
+
+      const { tray, square } = LAYOUT;
+      const fuzzball = drawn(frame, 1);
+      expect(fuzzball?.scaleY).toBe(1);
+      expect(fuzzball?.y).toBeCloseTo(
+        tray.y + tray.height - square / 2 - 0.25 * square,
+      );
+    });
+
     it("keeps its coat at rest while its fur is lifted less than half", () => {
       const game = gameOn(["2......."], null);
 
@@ -163,9 +208,29 @@ describe("frameOf()", () => {
       });
 
       const eyes = eyesOffsetOf("amber", { x: 0, y: 0 }, "eep");
-      expect(drawn(frame, 1)?.look).toEqual({
-        x: eyes.x * LAYOUT.square,
-        y: eyes.y * LAYOUT.square,
+      expect(drawn(frame, 1)).toMatchObject({
+        eyes: eyesFrame("eep"),
+        look: { x: eyes.x * LAYOUT.square, y: eyes.y * LAYOUT.square },
+      });
+    });
+
+    it("stands where the moment has it, however its mood stands it", () => {
+      const game = shownGame(gameOn(["3......."], null));
+      const moods = new Map<number, Mood>([
+        [1, { ...AT_PEACE, stretch: 0.12, rise: 0.25 }],
+      ]);
+
+      const frame = frameOf({
+        game,
+        layout: LAYOUT,
+        sample: moving(1, TRACK),
+        moods,
+      });
+
+      const { squares, square } = LAYOUT;
+      expect(drawn(frame, 1)).toMatchObject({
+        y: squares.y + 9.5 * square,
+        scaleY: 0.8,
       });
     });
 
@@ -260,6 +325,23 @@ describe("frameOf()", () => {
       const frame = frameAtRest(game, new Map([[clumpFuzzballId(2), mood]]));
 
       expect(drawn(frame, clumpFuzzballId(2))?.eyes).toBe(eyesFrame("set"));
+    });
+
+    it("stands taller about its foot and rises as the moods have it by its own ids", () => {
+      const game = shownGame(gameOn([], CLUMP));
+      const mood: Mood = { ...AT_PEACE, stretch: 0.12, rise: 0.25 };
+
+      const frame = frameAtRest(game, new Map([[clumpFuzzballId(2), mood]]));
+
+      // Its square is the fifth of the sky's second row: its middle 1.5
+      // squares down, its foot 0.4 of a square under that.
+      const { squares, square } = LAYOUT;
+      const foot = squares.y + 1.9 * square;
+      const fuzzball = drawn(frame, clumpFuzzballId(2));
+      expect(fuzzball?.scaleY).toBeCloseTo(1.12);
+      expect(fuzzball?.y).toBeCloseTo(
+        foot - 1.12 * 0.4 * square - 0.25 * square,
+      );
     });
 
     it("draws over the tray's fuzzballs", () => {
@@ -551,19 +633,5 @@ describe("frameOf(), of the moment's effects", () => {
     const shake: TimelineEffect = { what: "shake", atMs: 0, ms: 400, px: 7 };
 
     expect(effectsOf(shake, 100)).toEqual([]);
-  });
-});
-
-describe("clumpFuzzballId()", () => {
-  it("gives the clump's fuzzballs ids of their own, none a fuzzball at rest takes", () => {
-    const ids = [0, 1, 2, 3].map(clumpFuzzballId);
-
-    expect({
-      distinct: new Set(ids).size,
-      atRest: ids.filter((id) => id >= 1),
-    }).toEqual({
-      distinct: 4,
-      atRest: [],
-    });
   });
 });

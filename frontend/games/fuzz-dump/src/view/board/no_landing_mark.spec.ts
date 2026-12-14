@@ -37,7 +37,8 @@ import {
   type TrackSample,
 } from "../timeline/sample";
 import type { Place, TimelineEffect } from "../timeline/timeline";
-import { type EffectDraw, type Frame, clumpFuzzballId, frameOf } from "./frame";
+import { clumpFuzzballId } from "./clump_ids";
+import { type EffectDraw, type Frame, frameOf } from "./frame";
 import { layoutOf } from "./layout";
 
 /** The board the frames are worked out on: a phone held upright. */

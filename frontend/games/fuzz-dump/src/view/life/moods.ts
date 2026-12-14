@@ -14,7 +14,7 @@ import type { PlayEvent } from "../../rules/play/events";
 import { landingOf } from "../../rules/tray/landing";
 import { COLUMNS, type Placed, type Tray } from "../../rules/tray/tray";
 import type { Eyes } from "../art/frame_names";
-import { clumpFuzzballId } from "../board/frame";
+import { clumpFuzzballId } from "../board/clump_ids";
 import type { Feel } from "../timeline/feel";
 import { type PlayMs, playMsAtStep, playMsOf } from "../timeline/play_ms";
 import { isBlinking } from "./blink";
