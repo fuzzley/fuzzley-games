@@ -1,5 +1,4 @@
-import { beatsOf } from "../../rules/beats/beats";
-import type { PlayEvent } from "../../rules/play/events";
+import { type PlayEvent, reckonedWith } from "../../rules/play/events";
 import { type Tray, emptyTray } from "../../rules/tray/tray";
 import type { BoardLayout } from "../board/layout";
 import { timelineOf } from "./build";
@@ -20,7 +19,8 @@ const NO_TRAY: Tray = emptyTray();
 /**
  * Returns the moment an event plays as, from its step, placed on the board
  * as laid out, in the view's feel: a rest's or a shake's, and null for any
- * other event.
+ * other event. It is placed by the timing the rules reckoned its beats
+ * with, which the event carries, so it ends as the pile comes to rest.
  *
  * The tray, as the moment finds it or as it leaves it, holds the still
  * fuzzballs that a shake stands on end and the end puts to sleep. With
@@ -33,9 +33,8 @@ export function momentOf(
   tray: Tray = NO_TRAY,
 ): Moment | null {
   if (event.type !== "rested" && event.type !== "shook") return null;
-  const { record } = event;
   return {
-    timeline: timelineOf(record, beatsOf(record), tray, layout, feel),
+    timeline: timelineOf(event.record, reckonedWith(event), tray, layout, feel),
     startMs: playMsAtStep(event.at),
   };
 }

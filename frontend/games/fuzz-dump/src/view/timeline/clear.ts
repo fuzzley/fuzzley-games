@@ -7,7 +7,6 @@
 import { itemAt } from "@fz/core/records";
 import type { WaveBeats } from "../../rules/beats/beats";
 import type { Wave } from "../../rules/game/records";
-import { PINNED_TIMING } from "../../rules/timing";
 import { COLUMNS } from "../../rules/tray/tray";
 import type { SoundName } from "../sounds/sounds";
 import { type Draft, middleOf } from "./draft";
@@ -21,9 +20,9 @@ const ROW_SOUNDS = [
 ] as const satisfies readonly SoundName[];
 
 /**
- * Plays a wave's rows clearing into a draft, by its beats: its rows, the
- * fuzzballs in them and the points it scored, a rest's wave or a shake's,
- * and its place in its chain, from 0.
+ * Plays a wave's rows clearing into a draft, by its beats and the draft's
+ * timing: its rows, the fuzzballs in them and the points it scored, a
+ * rest's wave or a shake's, and its place in its chain, from 0.
  */
 export function playClear(
   draft: Draft,
@@ -32,7 +31,7 @@ export function playClear(
   beats: WaveBeats,
 ): void {
   const { feel } = draft;
-  const { sparkSquareMs, hopMs } = PINNED_TIMING;
+  const { sparkSquareMs, hopMs } = draft.timing;
   const { startMs, clearMs } = beats;
   for (const row of rows) {
     const { y } = middleOf({ x: 0, y: row });

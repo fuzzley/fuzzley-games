@@ -1,4 +1,6 @@
 import { itemAt } from "@fz/core/records";
+import { PINNED_TIMING } from "../../rules/timing";
+import { emptyTray } from "../../rules/tray/tray";
 import { feelFor, PINNED_FEEL } from "./feel";
 import { droppedOn, fuzzballAt, timelineFor } from "./testing/moments";
 import type { Timeline, TimelineEffect } from "./timeline";
@@ -20,6 +22,25 @@ function effectsOf<W extends TimelineEffect["what"]>(
 const A_ROW_GREEN = 4;
 
 describe("a wave's rows clearing", () => {
+  it("runs the static and hops each fuzzball off by the timing the timeline is built by", () => {
+    const timing = { ...PINNED_TIMING, sparkSquareMs: 100, hopMs: 700 };
+
+    const timeline = timelineFor(
+      droppedOn("a-row"),
+      PINNED_FEEL,
+      emptyTray(),
+      timing,
+    );
+
+    // The static crosses the row's 8 squares in 800 ms. The first fuzzball
+    // hops off at 130 ms; the green one, 3 squares in, 300 ms later, and is
+    // gone 700 ms after that.
+    expect({
+      bolt: effectsOf(timeline, "bolt")[0]?.ms,
+      gone: timeline.tracks.get(A_ROW_GREEN)?.untilMs,
+    }).toEqual({ bolt: 800, gone: 1130 });
+  });
+
   it("runs a bolt of static along each row from beyond the left wall to beyond the right as the wave starts, over 160 ms", () => {
     const timeline = timelineFor(droppedOn("a-row"));
 

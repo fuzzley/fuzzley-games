@@ -69,7 +69,7 @@ describe("the end of a game", () => {
       squareOf(index, COLUMNS),
     );
 
-    const latest = Math.max(...squares.map(nodsOffAfterMs));
+    const latest = Math.max(...squares.map((square) => nodsOffAfterMs(square)));
 
     expect(latest).toBeLessThan(nodOffMs() - PINNED_TIMING.nodOffTailMs);
   });
@@ -105,6 +105,26 @@ describe("the end of a game", () => {
 
   it("is over 1,156 ms after the pile is at rest", () => {
     expect(endTimeline().endMs).toBe(90 + 1156);
+  });
+
+  it("nods the pile off by the timing the timeline is built by, from when the pile is at rest by it", () => {
+    const timing = {
+      ...PINNED_TIMING,
+      entryMs: 300,
+      nodOffSquareMs: 200,
+      nodOffTailMs: 7,
+    };
+    const { record, tray } = theEnd();
+    const far = idAt(0, 15);
+    const farMs = 300 + Math.hypot(3.5, 13) * 200;
+
+    const timeline = timelineFor(record, PINNED_FEEL, tray, timing);
+
+    expect({
+      before: fuzzballAt(timeline, far, farMs - 1)?.face,
+      at: fuzzballAt(timeline, far, farMs)?.face,
+      endMs: timeline.endMs,
+    }).toEqual({ before: "rest", at: "blink", endMs: 300 + nodOffMs(timing) });
   });
 
   it("leaves a fuzzball its rows took gone, not asleep", () => {

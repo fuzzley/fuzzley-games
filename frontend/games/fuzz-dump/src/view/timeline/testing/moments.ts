@@ -1,13 +1,14 @@
 // The timeline's specs' helpers: the record of a drop or a shake on one
 // of the design's boards and the tray it left, a record's timeline on a
-// board 400 by 300, in a feel, and one fuzzball of it sampled at a time.
+// board 400 by 300, in a feel and by a timing, and one fuzzball of it
+// sampled at a time.
 
 import { viewport } from "@fz/phaser/testing/pure";
 import { assert } from "vitest";
-import { beatsOf } from "../../../rules/beats/beats";
 import type { RestRecord, ShakeRecord } from "../../../rules/game/records";
 import type { Game } from "../../../rules/game/game";
 import { drop } from "../../../rules/game/rest";
+import { PINNED_TIMING, type Timing } from "../../../rules/timing";
 import { type Tray, emptyTray } from "../../../rules/tray/tray";
 import { type SceneName, gameOfScene } from "../../../testing/scenes";
 import { layoutOf } from "../../board/layout";
@@ -42,15 +43,17 @@ export function droppedOn(name: SceneName): RestRecord {
 }
 
 /**
- * Returns a record's timeline by its beats, on the specs' board, in a
- * feel, the design's unless given, with a tray, an empty one unless given.
+ * Returns a record's timeline on the specs' board, in a feel, the design's
+ * unless given, with a tray, an empty one unless given, by a timing, the
+ * pinned one unless given.
  */
 export function timelineFor(
   record: RestRecord | ShakeRecord,
   feel: Feel = PINNED_FEEL,
   tray: Tray = emptyTray(),
+  timing: Timing = PINNED_TIMING,
 ): Timeline {
-  return timelineOf(record, beatsOf(record), tray, LAYOUT, feel);
+  return timelineOf(record, timing, tray, LAYOUT, feel);
 }
 
 /** Returns a fuzzball of a timeline as it stands at a time, or undefined where the moment has done with it. */

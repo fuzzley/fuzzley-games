@@ -2,8 +2,10 @@
  * Describes every number the beats and the clock read (C9), each in steps,
  * which are milliseconds.
  *
- * The view's timelines read the beats' numbers from here too, so what is
- * drawn and how long the pile is busy can't disagree.
+ * The view's timelines read the beats' numbers from the same record as the
+ * rules, the one each rest's or shake's event carries, so what is drawn and
+ * how long the pile is busy can't disagree, however the debug menu tunes
+ * them.
  */
 export interface Timing {
   /** The most steps one frame takes, however long it was, so a stall slows the game rather than leaping it on. */

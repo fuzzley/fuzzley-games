@@ -8,7 +8,6 @@ import { hashShareOf } from "@fz/core/random";
 import { itemAt } from "@fz/core/records";
 import { type Beats, groupFallMsOf } from "../../rules/beats/beats";
 import type { ShakeRecord } from "../../rules/game/records";
-import { PINNED_TIMING } from "../../rules/timing";
 import type { Tray } from "../../rules/tray/tray";
 import { playClear } from "./clear";
 import type { Draft } from "./draft";
@@ -25,9 +24,10 @@ const WAY_SALT = 0x77617973;
 const RUNG_SALT = 0x72756e67;
 
 /**
- * Plays a shake into a draft, by its beats, every fuzzball of the pile
- * standing on end until the rattle is over: those the record moves, and
- * the rest where the tray, as the shake found it or left it, has them.
+ * Plays a shake into a draft, by its beats and the draft's timing, every
+ * fuzzball of the pile standing on end until the rattle is over: those the
+ * record moves, and the rest where the tray, as the shake found it or left
+ * it, has them.
  */
 export function playShake(
   draft: Draft,
@@ -35,8 +35,8 @@ export function playShake(
   beats: Beats,
   tray: Tray,
 ): void {
-  const { feel } = draft;
-  const { rattleMs, letGoWithinMs } = PINNED_TIMING;
+  const { feel, timing } = draft;
+  const { rattleMs, letGoWithinMs } = timing;
   // Each fuzzball's track begins where it stood before the shake: one that
   // tumbled where its fall starts, one that the rows took or that settled
   // after them where it stood once the pile had tumbled, and the rest
@@ -59,7 +59,7 @@ export function playShake(
   }
   draft.shake(0, feel.shakeCssPx, rattleMs);
   record.falls.forEach(({ cells, by }, index) => {
-    const ms = groupFallMsOf(by);
+    const ms = groupFallMsOf(by, timing);
     let landedMs = 0;
     for (const placed of cells) {
       const { id } = placed.cell;

@@ -6,6 +6,7 @@ import { type Square, squareOf } from "@fz/core/grid";
 import { byStart } from "@fz/core/keyframes";
 import type { FuzzballFace } from "@fz/style/fuzzball";
 import type { KindId } from "../../rules/clumps/shapes";
+import type { Timing } from "../../rules/timing";
 import { COLUMNS, type Placed, type Tray } from "../../rules/tray/tray";
 import type { BoardLayout } from "../board/layout";
 import type { Feel } from "./feel";
@@ -40,7 +41,11 @@ export function middleOf({ x, y }: Square): Place {
   return { x: x + 0.5, y: y + 0.5 };
 }
 
-/** Builds a timeline: each part of a moment adds what it plays, at its time, and `finish()` makes the timeline. */
+/**
+ * Builds a timeline in a feel, on a board as laid out, by a timing: each
+ * part of a moment adds what it plays, at its time, and `finish()` makes
+ * the timeline.
+ */
 export class Draft {
   private readonly tracks = new Map<number, DraftTrack>();
   private readonly effects: TimelineEffect[] = [];
@@ -51,6 +56,8 @@ export class Draft {
   constructor(
     readonly feel: Feel,
     readonly layout: BoardLayout,
+    /** The numbers the moment's beats were reckoned with, which its parts read as the rules did. */
+    readonly timing: Timing,
   ) {}
 
   /** Returns a fuzzball's track, begun at rest where it stands as the moment first meets it. */

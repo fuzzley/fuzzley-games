@@ -1,11 +1,19 @@
 import { viewport } from "@fz/phaser/testing/pure";
+import { assert } from "vitest";
+import { nodOffMs } from "../../rules/beats/beats";
 import type { RestRecord } from "../../rules/game/records";
+import type { Command } from "../../rules/play/commands";
+import type { PlayEvent } from "../../rules/play/events";
+import { createField } from "../../rules/play/field";
+import { FuzzDumpPlay } from "../../rules/play/play";
 import { stepOf } from "../../rules/play/steps";
+import { PINNED_TIMING, type Timing } from "../../rules/timing";
 import { emptyTray, placeAt } from "../../rules/tray/tray";
+import { type SceneName, gameOfScene } from "../../testing/scenes";
 import { layoutOf } from "../board/layout";
 import { PINNED_FEEL } from "./feel";
 import { momentOf, sampleOfMoment } from "./moment";
-import { playMsOf } from "./play_ms";
+import { playMsAtStep, playMsOf } from "./play_ms";
 import { AT_REST } from "./sample";
 
 /** A rest that placed one fuzzball and cleared nothing. */
@@ -87,6 +95,80 @@ describe("momentOf()", () => {
 
   it("makes no moment of a clump's move", () => {
     expect(momentOf({ type: "moved", by: 1 }, LAYOUT, PINNED_FEEL)).toBeNull();
+  });
+});
+
+describe("a moment played by a tuned timing", () => {
+  /** A timing whose every beat is far from the pinned one's, so a moment placed by the pinned timing in its place shows. */
+  const TUNED: Timing = {
+    ...PINNED_TIMING,
+    firstWaveAfterMs: 500,
+    sparkSquareMs: 100,
+    frizzHoldMs: 300,
+    hopMs: 700,
+    beforeFallMs: 11,
+    groupFallMsByRows: PINNED_TIMING.groupFallMsByRows.map((ms) => ms * 7),
+    betweenWavesMs: 900,
+    entryMs: 7,
+    rattleMs: 2000,
+    letGoWithinMs: 3000,
+    afterTumbleMs: 13,
+    nodOffSquareMs: 10,
+    nodOffTailMs: 3,
+  };
+
+  /** Describes when a moment's pile is at rest, as the rules keep it busy, and when its timeline is over, each in play. */
+  interface RestAndOver {
+    readonly rest: number;
+    readonly over: number;
+  }
+
+  /**
+   * Returns when the pile is at rest after the rest or shake a play of one
+   * of the design's boards by a timing logs, a command taken at its first
+   * step, and when the moment it plays as is over.
+   */
+  function restAndOver(
+    name: SceneName,
+    command: Command,
+    timing: Timing,
+  ): RestAndOver {
+    const play = new FuzzDumpPlay(createField(gameOfScene(name), timing));
+    const heard: PlayEvent[] = [];
+    play.advance(1, { commands: [command] }, ({ event }) => {
+      heard.push(event);
+    });
+    const event = heard.find(
+      ({ type }) => type === "rested" || type === "shook",
+    );
+    assert(
+      event?.type === "rested" || event?.type === "shook",
+      `Nothing came to rest or shook on ${name}.`,
+    );
+    const moment = momentOf(event, LAYOUT, PINNED_FEEL, play.field.game.tray);
+    assert(moment !== null);
+    return {
+      rest: playMsAtStep(event.busyUntil),
+      over: moment.startMs + moment.timeline.endMs,
+    };
+  }
+
+  it("lands a chain's last fall a wave's gap and the entry before the pile, busy by the same timing, is at rest", () => {
+    const { rest, over } = restAndOver("a-chain", { type: "drop" }, TUNED);
+
+    expect(rest - over).toBe(TUNED.betweenWavesMs + TUNED.entryMs);
+  });
+
+  it("lands the last fall of the rows a shake fills a wave's gap and the entry before the pile, busy by the same timing, is at rest", () => {
+    const { rest, over } = restAndOver("the-shake", { type: "shake" }, TUNED);
+
+    expect(rest - over).toBe(TUNED.betweenWavesMs + TUNED.entryMs);
+  });
+
+  it("nods off a game's last rest from when the pile, busy by the same timing, is at rest", () => {
+    const { rest, over } = restAndOver("game-over", { type: "drop" }, TUNED);
+
+    expect(over - rest).toBe(nodOffMs(TUNED));
   });
 });
 

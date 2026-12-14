@@ -1,4 +1,5 @@
 import { viewport } from "@fz/phaser/testing/pure";
+import { PINNED_TIMING } from "../../rules/timing";
 import type { Placed } from "../../rules/tray/tray";
 import { layoutOf } from "../board/layout";
 import { Draft, middleOf } from "./draft";
@@ -10,9 +11,9 @@ const RED: Placed = { at: { x: 2, y: 15 }, cell: { kind: "red", id: 7 } };
 /** A blue fuzzball, numbered 8, beside it. */
 const BLUE: Placed = { at: { x: 3, y: 15 }, cell: { kind: "blue", id: 8 } };
 
-/** Returns an empty draft on a board 400 by 300, in the design's feel. */
+/** Returns an empty draft on a board 400 by 300, in the design's feel, by the pinned timing. */
 function draftOf(): Draft {
-  return new Draft(PINNED_FEEL, layoutOf(viewport(400, 300, 1)));
+  return new Draft(PINNED_FEEL, layoutOf(viewport(400, 300, 1)), PINNED_TIMING);
 }
 
 describe("middleOf()", () => {
@@ -97,7 +98,11 @@ describe("Draft", () => {
   });
 
   it("shakes the board as far as half its width each way, in device pixels, held, then halving until too faint to see", () => {
-    const draft = new Draft(PINNED_FEEL, layoutOf(viewport(400, 300, 2)));
+    const draft = new Draft(
+      PINNED_FEEL,
+      layoutOf(viewport(400, 300, 2)),
+      PINNED_TIMING,
+    );
 
     draft.shake(100, 7, 260);
     draft.shake(500, 0.05, 0);
@@ -117,6 +122,7 @@ describe("Draft", () => {
     const draft = new Draft(
       { ...PINNED_FEEL, mostTufts: 5 },
       layoutOf(viewport(400, 300, 1)),
+      PINNED_TIMING,
     );
     const tufts = {
       what: "tufts",

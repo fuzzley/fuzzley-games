@@ -2,6 +2,7 @@ import { itemAt } from "@fz/core/records";
 import { beatsOf, groupFallMsOf } from "../../rules/beats/beats";
 import type { ShakeRecord } from "../../rules/game/records";
 import { shake } from "../../rules/game/shake";
+import { PINNED_TIMING } from "../../rules/timing";
 import { gameOfScene } from "../../testing/scenes";
 import { feelFor, PINNED_FEEL, type Feel } from "./feel";
 import { sampleAt } from "./sample";
@@ -102,6 +103,36 @@ describe("a shake", () => {
       turn: (Math.PI / 2) * by,
       landed: [at.x + 0.5, at.y + by + 0.5, 0],
     });
+  });
+
+  it("rattles the pile and lets each tumbling fuzzball go by the timing the timeline is built by", () => {
+    const timing = { ...PINNED_TIMING, rattleMs: 2000, letGoWithinMs: 3000 };
+    const { record, tray } = theShake();
+
+    const timeline = timelineFor(record, PINNED_FEEL, tray, timing);
+
+    const rattling = [...sampleAt(timeline, 1999).tracks.values()];
+    expect({
+      lifts: new Set(rattling.map(({ look }) => look.lift)),
+      within: letGosOf(timeline, record).every(
+        (ms) => ms >= 2000 && ms < 2000 + 3000,
+      ),
+    }).toEqual({ lifts: new Set([1]), within: true });
+  });
+
+  it("drops a tumbling fuzzball its rows by the timing the timeline is built by", () => {
+    const timing = {
+      ...PINNED_TIMING,
+      groupFallMsByRows: PINNED_TIMING.groupFallMsByRows.map((ms) => ms * 7),
+    };
+    const { record, tray } = theShake();
+    const { cells, by } = itemAt(record.falls, 0);
+
+    const timeline = timelineFor(record, PINNED_FEEL, tray, timing);
+
+    // A tumbler's first y key is its fall.
+    const fall = timeline.tracks.get(itemAt(cells, 0).cell.id)?.keys.y?.[0];
+    expect(fall?.ms).toBe(groupFallMsOf(by, timing));
   });
 
   it("lands every tumbling fuzzball by the latest its beats allow", () => {

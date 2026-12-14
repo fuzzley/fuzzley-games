@@ -10,7 +10,8 @@ import { beatsOf } from "../../rules/beats/beats";
 import { squaresOf } from "../../rules/clumps/clump";
 import type { RestRecord } from "../../rules/game/records";
 import type { ShownGame } from "../../rules/game/shown";
-import type { PlayEvent } from "../../rules/play/events";
+import { type PlayEvent, reckonedWith } from "../../rules/play/events";
+import type { Timing } from "../../rules/timing";
 import { landingOf } from "../../rules/tray/landing";
 import { COLUMNS, type Placed, type Tray } from "../../rules/tray/tray";
 import type { Eyes } from "../art/frame_names";
@@ -147,7 +148,12 @@ export function remember(
       if (now !== undefined) memory.glance = { way: event.by, at: now };
       return;
     case "rested":
-      rememberRest(memory, event.record, playMsAtStep(event.at));
+      rememberRest(
+        memory,
+        event.record,
+        playMsAtStep(event.at),
+        reckonedWith(event),
+      );
       memory.busyUntil = playMsAtStep(event.busyUntil);
       return;
     case "shook":
@@ -212,18 +218,20 @@ function asleep(game: ShownGame): Moods {
 /**
  * Keeps in the memory what a clump's rest woke: its own fuzzballs, landed
  * at its time, and each that fell in its chain, as its fall lands by the
- * rules' beats; and forgets each that cleared.
+ * rules' beats, reckoned with the timing they were; and forgets each that
+ * cleared.
  */
 function rememberRest(
   memory: LifeMemory,
   record: RestRecord,
   at: PlayMs,
+  timing: Timing,
 ): void {
   for (const { cell } of record.placed) {
     memory.wokeAt.set(cell.id, at);
     memory.landedAt.set(cell.id, at);
   }
-  const { waves } = beatsOf(record);
+  const { waves } = beatsOf(record, timing);
   record.waves.forEach((wave, w) => {
     forget(memory, wave.cleared);
     const { falls } = itemAt(waves, w);

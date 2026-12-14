@@ -5,6 +5,7 @@ import { type Game, newGame } from "../../rules/game/game";
 import type { RestRecord } from "../../rules/game/records";
 import { shownGame } from "../../rules/game/shown";
 import { stepOf } from "../../rules/play/steps";
+import { PINNED_TIMING } from "../../rules/timing";
 import { COLUMNS, type Placed } from "../../rules/tray/tray";
 import { gameOn } from "../../testing/game_on";
 import { clumpFuzzballId } from "../board/clump_ids";
@@ -652,6 +653,23 @@ describe("moodsOf()'s blinks", () => {
 });
 
 describe("remember()", () => {
+  it("wakes a fuzzball that falls in a chain as its fall lands by the timing its rest carries", () => {
+    const timing = { ...PINNED_TIMING, hopMs: 900 };
+    const record = restOf([], { cleared: [], falls: [{ ids: [3], by: 2 }] });
+    const { falls } = itemAt(beatsOf(record, timing).waves, 0);
+    const memory = createMemory();
+
+    remember(memory, {
+      type: "rested",
+      record,
+      at: stepOf(1000),
+      busyUntil: stepOf(1000),
+      timing,
+    });
+
+    expect(memory.wokeAt.get(3)).toBe(1000 + itemAt(falls, 0).landMs);
+  });
+
   it("remembers no shake till one comes, whatever else does", () => {
     const memory = createMemory();
 
