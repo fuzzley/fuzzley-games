@@ -13,7 +13,6 @@ import {
   osc,
   pitch,
   silence,
-  spectrum,
   wav,
 } from "@fz/dev/synth";
 import shipped from "../src/scene/sounds/sprite.json";
@@ -70,23 +69,16 @@ function sum(values: Iterable<number>): number {
 /**
  * Returns a sound measured the same way the pinned baseline in
  * `tools/sounds/measures.json` was: its power read by one transform over its
- * whole length, padded with silence to a power of two, so its numbers are
- * comparable.
+ * whole length, padded with silence to a power of two, as `energyShares()`
+ * reads it, so its numbers are comparable.
  */
 function measuresOf(x: Signal): Measures {
-  const size = 2 ** Math.ceil(Math.log2(x.length));
-  const padded = new Float64Array(size);
-  padded.set(x);
-  const bins = [...spectrum(padded)]
-    .map((magnitude, bin) => ({ hz: (bin * SR) / size, power: magnitude ** 2 }))
-    .slice(1);
-  const total = sum(bins.map(({ power }) => power));
   const shares = energyShares(x);
   return {
     ms: (x.length / SR) * 1000,
     peak: decibels(x.reduce((most, v) => Math.max(most, Math.abs(v)), 0)),
     rms: 10 * Math.log10(sum(x.map((v) => v ** 2)) / x.length),
-    centroid: sum(bins.map(({ hz, power }) => hz * power)) / total,
+    centroid: shares.centroid,
     // The band's edges in it, as the baseline counted them.
     mid: shares.between(250, 900),
     high: shares.over(6000),

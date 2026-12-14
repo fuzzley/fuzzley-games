@@ -93,7 +93,7 @@ export function spectrum(frame: Float64Array): Float64Array {
   return out;
 }
 
-/** Reads the share of a sound's energy under a frequency, over one, or between two. */
+/** Reads where a sound's energy lies: its share under a frequency, over one, or between two, and where it centers. */
 export interface EnergyShares {
   /** Returns the share of its energy under a frequency, in Hz, from 0 to 1. */
   readonly under: (freq: number) => number;
@@ -101,13 +101,15 @@ export interface EnergyShares {
   readonly over: (freq: number) => number;
   /** Returns the share of its energy from one frequency to another, in Hz, both in it, from 0 to 1. */
   readonly between: (from: number, to: number) => number;
+  /** Where its energy centers, in Hz: its frequencies' mean, each weighed by its power. */
+  readonly centroid: number;
 }
 
 /**
- * Returns what reads the share of a sound's energy under a frequency, over
- * one, or between two, from its power at each frequency but 0 Hz, read by one
- * transform over its whole length, padded with silence to a power of two.
- * A silent sound's shares read 0.
+ * Returns what reads where a sound's energy lies, from its power at each
+ * frequency but 0 Hz, read by one transform over its whole length, padded
+ * with silence to a power of two. A silent sound's shares and centroid read
+ * 0.
  */
 export function energyShares(x: Signal): EnergyShares {
   const size = 2 ** Math.ceil(Math.log2(x.length));
@@ -115,7 +117,11 @@ export function energyShares(x: Signal): EnergyShares {
   padded.set(x);
   const power = spectrum(padded).map((magnitude) => magnitude ** 2);
   let total = 0;
-  for (let bin = 1; bin < power.length; bin++) total += power[bin]!;
+  let weighed = 0;
+  for (let bin = 1; bin < power.length; bin++) {
+    total += power[bin]!;
+    weighed += ((bin * SR) / size) * power[bin]!;
+  }
   const share = (within: (freq: number) => boolean): number => {
     let part = 0;
     for (let bin = 1; bin < power.length; bin++) {
@@ -127,6 +133,7 @@ export function energyShares(x: Signal): EnergyShares {
     under: (freq) => share((at) => at < freq),
     over: (freq) => share((at) => at > freq),
     between: (from, to) => share((at) => at >= from && at <= to),
+    centroid: total === 0 ? 0 : weighed / total,
   };
 }
 

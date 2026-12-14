@@ -120,14 +120,25 @@ describe("energyShares", () => {
     ]);
   });
 
-  it("reads none of a silent sound's energy anywhere", () => {
+  it("centers two tones nearer the louder, by their power", () => {
+    const tones = mix([onBin(93, 0.5), onBin(186, 0.25)]);
+
+    // The louder has four times the other's power.
+    expect(energyShares(tones).centroid).toBeCloseTo(
+      (((4 * 93 + 186) / 5) * SR) / LENGTH,
+      6,
+    );
+  });
+
+  it("reads none of a silent sound's energy anywhere, and centers it at 0", () => {
     const shares = energyShares(silence(0.1));
 
     expect([
       shares.under(1000),
       shares.over(1000),
       shares.between(250, 900),
-    ]).toEqual([0, 0, 0]);
+      shares.centroid,
+    ]).toEqual([0, 0, 0, 0]);
   });
 });
 
