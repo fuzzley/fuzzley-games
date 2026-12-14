@@ -2,7 +2,7 @@ import type { Square } from "@fz/core/grid";
 import { EventLog, type NumberedEvent } from "@fz/core/event_log";
 import type { ShapeId } from "../clumps/shapes";
 import type { RestRecord, ShakeRecord } from "../game/records";
-import type { Step } from "./steps";
+import { type Step, stepOf } from "./steps";
 
 /** Describes what a step did, for the scene and the shell, each once. */
 export type PlayEvent =
@@ -50,12 +50,15 @@ export type PlayEvent =
   | { readonly type: "over" };
 
 /**
- * Describes a record of the play's event log: an event, numbered.
+ * Describes a record of the play's event log: an event, numbered, and the
+ * step it happened at.
  *
  * The log fills its records in place, so a record holds its event as a
  * field, which each new event replaces whole.
  */
 export interface LoggedEvent extends NumberedEvent {
+  /** The step it happened at: a command's as its step begins, a timer's as its step ends. */
+  at: Step;
   event: PlayEvent;
 }
 
@@ -65,11 +68,17 @@ export const EVENT_LOG_SIZE = 256;
 /** Keeps the play's latest events, for the scene to play and the shell to hear. */
 export class PlayEventLog extends EventLog<LoggedEvent> {
   constructor() {
-    super(EVENT_LOG_SIZE, () => ({ serial: 0, event: { type: "stepped" } }));
+    super(EVENT_LOG_SIZE, () => ({
+      serial: 0,
+      at: stepOf(0),
+      event: { type: "stepped" },
+    }));
   }
 
-  /** Records an event, numbered one past the latest. */
-  add(event: PlayEvent): void {
-    this.next().event = event;
+  /** Records an event at a step, numbered one past the latest. */
+  add(at: Step, event: PlayEvent): void {
+    const record = this.next();
+    record.at = at;
+    record.event = event;
   }
 }

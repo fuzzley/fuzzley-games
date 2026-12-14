@@ -2,7 +2,9 @@ import type { FieldRules } from "@fz/core/field_play";
 import type { Game } from "../game/game";
 import type { Command } from "./commands";
 import { PlayEventLog } from "./events";
+import { repeatHeld } from "./held";
 import { type Step, stepOf } from "./steps";
+import { takeCommand } from "./taking";
 
 /** Describes the field the clock moves on a step at a time: the game, the time, and what each step did. */
 export interface Field {
@@ -12,6 +14,14 @@ export interface Field {
   /** The step the pile is busy until after a rest or a shake, at rest once `now` reaches it (C4). */
   busyUntil: Step;
   readonly events: PlayEventLog;
+  /** The commands frames have handed on since the last step, which the next step takes, in order. */
+  readonly commands: Command[];
+  /** The way the player holds the clump going sideways, left (-1) or right (1), the latest held of the two, or neither (0). */
+  heldSideways: -1 | 0 | 1;
+  /** How many steps the clump has been held going sideways. */
+  heldFor: number;
+  /** Whether the player holds Move down. */
+  heldDown: boolean;
 }
 
 /** Describes what a frame hands the field: the player's commands since the last frame, in order, which it takes before its steps. */
@@ -19,28 +29,38 @@ export interface FieldSteer {
   readonly commands: readonly Command[];
 }
 
-/** Returns the field of a game as it begins: at its first step, the pile at rest, and no event yet. */
+/** Returns the field of a game as it begins: at its first step, the pile at rest, nothing held, and no event yet. */
 export function createField(game: Game): Field {
   return {
     game,
     now: stepOf(0),
     busyUntil: stepOf(0),
     events: new PlayEventLog(),
+    commands: [],
+    heldSideways: 0,
+    heldFor: 0,
+    heldDown: false,
   };
 }
 
 /**
- * How the rules move the field on: the commands of a frame taken, and a
- * step.
+ * How the rules move the field on: a frame's commands handed on, and a
+ * step, which takes them as it begins and then plays its millisecond
+ * (C4).
  *
- * Stand-in (R2): it takes no command, and a step counts the time and does
- * nothing else.
+ * So each frame's commands are taken at its first step, and a frame of no
+ * step keeps them for the next frame's.
  */
 export const FIELD_RULES: FieldRules<Field, FieldSteer> = {
-  steer: () => {
-    // A stand-in takes no command.
+  steer: (field, { commands }) => {
+    field.commands.push(...commands);
   },
   step: (field) => {
+    for (const command of field.commands) {
+      takeCommand(field, command);
+    }
+    field.commands.length = 0;
     field.now = stepOf(field.now + 1);
+    repeatHeld(field);
   },
 };
