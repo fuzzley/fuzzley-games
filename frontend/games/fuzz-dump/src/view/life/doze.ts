@@ -2,10 +2,9 @@
 // last woke, as it came to rest, as a clump landed beside it, or as a shake
 // settled.
 
-import { neighborsOf } from "@fz/core/grid";
 import { hashShareOf } from "@fz/core/random";
 import { itemAt } from "@fz/core/records";
-import { COLUMNS, TRAY_GRID, type Tray } from "../../rules/tray/tray";
+import { COLUMNS, type Tray } from "../../rules/tray/tray";
 import type { PlayMs } from "../timeline/play_ms";
 import type { LifeFeel } from "./life_feel";
 import type { LifeMemory } from "./moods";
@@ -61,12 +60,28 @@ function wokeAtOf(
   let woke =
     memory.wokeAt.get(id) ??
     -hashShareOf(id, 0, 0, DOZE_SALTS.wokeBefore) * life.dozeAfterMs;
-  for (const beside of neighborsOf(place, TRAY_GRID)) {
-    const cell = itemAt(tray, beside);
-    const landed = cell === null ? undefined : memory.landedAt.get(cell.id);
-    if (landed !== undefined) woke = Math.max(woke, landed);
+  // The four places beside, read by hand, as `neighborsOf()` makes a list
+  // for each fuzzball in each frame.
+  const x = place % COLUMNS;
+  if (place >= COLUMNS) woke = landedBy(tray, place - COLUMNS, memory, woke);
+  if (x > 0) woke = landedBy(tray, place - 1, memory, woke);
+  if (x < COLUMNS - 1) woke = landedBy(tray, place + 1, memory, woke);
+  if (place + COLUMNS < tray.length) {
+    woke = landedBy(tray, place + COLUMNS, memory, woke);
   }
   return memory.shookAt === null
     ? woke
     : Math.max(woke, memory.shookAt + life.shakeSettlesMs);
+}
+
+/** Returns the later of a time and when the clump of the fuzzball at a place beside landed, where the life knows it. */
+function landedBy(
+  tray: Tray,
+  beside: number,
+  memory: LifeMemory,
+  woke: number,
+): number {
+  const cell = itemAt(tray, beside);
+  const landed = cell === null ? undefined : memory.landedAt.get(cell.id);
+  return landed === undefined ? woke : Math.max(woke, landed);
 }

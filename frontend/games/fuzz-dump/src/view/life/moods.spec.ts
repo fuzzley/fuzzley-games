@@ -17,13 +17,13 @@ import {
   AT_PEACE,
   type LifeMemory,
   type Mood,
+  MoodBook,
   type Moods,
   createMemory,
   moodsOf,
   remember,
-  sameMoods,
 } from "./moods";
-import { lifeFor } from "./life_feel";
+import { type LifeFeel, lifeFor } from "./life_feel";
 import {
   BLINKING,
   SELDOM_BLINKING,
@@ -716,42 +716,97 @@ describe("moodsOf()'s blinks", () => {
   });
 });
 
-describe("sameMoods()", () => {
-  /** A fuzzball's moods, by id, from a mood for each. */
-  function moodsWith(...moods: readonly Mood[]): Moods {
-    return new Map(moods.map((mood, id) => [id, mood]));
+describe("MoodBook", () => {
+  /** Writes the moods of a game a time into play into a book, as `moodsAt()` works them out, in a life, the spec's with motion unless given, and returns whether any changed. */
+  function writeAt(
+    book: MoodBook,
+    game: Game,
+    ms: number,
+    life: LifeFeel = lifeFor(SPEC_LIFE, true),
+  ): boolean {
+    return book.write(
+      shownGame(game),
+      createMemory(),
+      playMsOf(ms),
+      UNBLINKING,
+      life,
+    );
   }
 
-  it("finds moods alike that give each fuzzball the same look, made apart", () => {
-    expect(
-      sameMoods(
-        moodsWith(AT_PEACE, { ...AT_PEACE, gaze: { x: 1, y: 0 } }),
-        moodsWith({ ...AT_PEACE }, { ...AT_PEACE, gaze: { x: 1, y: 0 } }),
-      ),
-    ).toBe(true);
+  /** Returns a book that has written the moods of a game a time into play. */
+  function bookAt(game: Game, ms: number): MoodBook {
+    const book = new MoodBook();
+    writeAt(book, game, ms);
+    return book;
+  }
+
+  it("writes them over in place, the same records in the same map", () => {
+    const book = bookAt(OVER_A_GAP, 300);
+    const { moods } = book;
+    const waiting = moods.get(1);
+
+    writeAt(book, OVER_A_GAP, 400);
+
+    expect(book.moods).toBe(moods);
+    expect(moods.get(1)).toBe(waiting);
   });
 
-  it.each<[string, Mood]>([
-    ["its face", { ...AT_PEACE, face: "blink" }],
-    ["its gaze across", { ...AT_PEACE, gaze: { x: 1, y: 0 } }],
-    ["its gaze up", { ...AT_PEACE, gaze: { x: 0, y: -1 } }],
-    ["its fur", { ...AT_PEACE, lift: 1 }],
-    ["how tall it stands", { ...AT_PEACE, stretch: 0.1 }],
-    ["how far it rises", { ...AT_PEACE, rise: 0.1 }],
-  ])("tells moods apart by a fuzzball's %s", (_, mood) => {
-    expect(sameMoods(moodsWith(AT_PEACE), moodsWith(mood))).toBe(false);
+  it("says none changed where every mood comes out as it was", () => {
+    const book = bookAt(OVER_A_GAP, 300);
+
+    expect(writeAt(book, OVER_A_GAP, 300)).toBe(false);
   });
 
-  it("tells moods apart that give a fuzzball more or fewer", () => {
-    expect(sameMoods(moodsWith(AT_PEACE), moodsWith(AT_PEACE, AT_PEACE))).toBe(
-      false,
+  it("says one changed where one comes out otherwise, and writes it so", () => {
+    const book = bookAt(OVER_A_GAP, 0);
+
+    const changed = writeAt(book, OVER_A_GAP, (100 * Math.PI) / 2);
+
+    expect({ changed, rise: book.moods.get(1)?.rise }).toEqual({
+      changed: true,
+      rise: moodsAt(OVER_A_GAP, (100 * Math.PI) / 2).get(1)?.rise,
+    });
+  });
+
+  it("lets go of a fuzzball gone from the game, and says so", () => {
+    const book = bookAt(OVER_A_GAP, 300);
+
+    const changed = writeAt(book, stickOver("2.2....."), 300);
+
+    expect({ changed, moods: book.moods }).toEqual({
+      changed: true,
+      moods: moodsAt(stickOver("2.2....."), 300),
+    });
+  });
+
+  it("sees the pile anew in another life, the tray the same", () => {
+    const shown = shownGame(gameOn(NEAR_THE_RIM, null));
+    const worriedLife: LifeFeel = {
+      ...lifeFor(SPEC_LIFE, true),
+      worriedRows: 6,
+    };
+    const book = new MoodBook();
+    const at = playMsOf(0);
+    book.write(shown, createMemory(), at, UNBLINKING, lifeFor(SPEC_LIFE, true));
+
+    book.write(shown, createMemory(), at, UNBLINKING, worriedLife);
+
+    expect(book.moods).toEqual(
+      moodsOf(shown, createMemory(), at, UNBLINKING, worriedLife),
     );
   });
 
-  it("tells moods apart that give different fuzzballs a look", () => {
-    expect(sameMoods(new Map([[1, AT_PEACE]]), new Map([[2, AT_PEACE]]))).toBe(
-      false,
-    );
+  it("finds where the clump will land anew as it moves over the same tray", () => {
+    const moved = gameOn(["2.2..1.."], {
+      shape: "stick-3",
+      turn: 0,
+      at: { x: 3, y: 0 },
+    });
+    const book = bookAt(OVER_A_GAP, 300);
+
+    writeAt(book, moved, 300);
+
+    expect(book.moods).toEqual(moodsAt(moved, 300));
   });
 });
 

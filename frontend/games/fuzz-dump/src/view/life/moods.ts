@@ -3,11 +3,10 @@
 // alone, so the same moment always looks the same. The eyes follow the game,
 // never the pointer.
 
-import { type Square, squareOf } from "@fz/core/grid";
 import type { Shift } from "@fz/core/motion";
 import { itemAt } from "@fz/core/records";
 import { beatsOf } from "../../rules/beats/beats";
-import { squaresOf } from "../../rules/clumps/clump";
+import { turnedCellsOf } from "../../rules/clumps/clump";
 import type { RestRecord } from "../../rules/game/records";
 import type { ShownGame } from "../../rules/game/shown";
 import { type PlayEvent, reckonedWith } from "../../rules/play/events";
@@ -72,12 +71,6 @@ export const AT_PEACE: Mood = {
   rise: 0,
 };
 
-/** A fuzzball dozing, its eyes shut, looking nowhere. */
-const DOZING: Mood = { ...AT_PEACE, face: "sleepy" };
-
-/** A fuzzball nodding off, the blink before it dozes. */
-const NODDING: Mood = { ...AT_PEACE, face: "blink" };
-
 /** Returns a memory of no past, as a game begins. */
 export function createMemory(): LifeMemory {
   return {
@@ -108,64 +101,289 @@ export function moodsOf(
   feel: Feel,
   life: LifeFeel,
 ): Moods {
-  if (game.over && now >= memory.busyUntil) {
-    return asleep(game, memory, now, feel, life);
-  }
-  const moods = new Map<number, Mood>();
-  const resting: Resting = {
-    tray: game.tray,
-    sight: sightOf(game.tray, life),
-    memory,
-    now,
-    life,
-  };
-  const waiting = waitingMoods(game, memory, now, life);
-  game.tray.forEach((cell, place) => {
-    if (cell === null) return;
-    // The landing tell comes before worry, the gap's look and dozing.
-    const mood = waiting.get(cell.id) ?? restingMood(place, resting);
-    moods.set(
-      cell.id,
-      mood.face !== "sleepy" && isBlinking(cell.id, memory, now, feel, life)
-        ? { ...mood, face: "blink" }
-        : mood,
-    );
-  });
-  if (game.clump !== null) {
-    const falling = fallingMood(memory, now, life);
-    squaresOf(game.clump).forEach((_, place) => {
-      moods.set(clumpFuzzballId(place), falling);
-    });
-  }
-  return moods;
+  const book = new MoodBook();
+  book.write(game, memory, now, feel, life);
+  return book.moods;
+}
+
+/** Describes a mood the book holds, written over in place as it is worked out anew. */
+interface HeldMood {
+  face: Eyes;
+  readonly gaze: Shift;
+  lift: number;
+  stretch: number;
+  rise: number;
 }
 
 /**
- * Returns whether two sets of moods are alike, each fuzzball in one in the
- * other with the same face, gaze, lift, stretch and rise, so what they draw
- * need not be worked out again.
+ * Holds each fuzzball's mood as `moodsOf()` works them out, written over in
+ * place frame by frame, and what they are worked out from that changes only
+ * with the tray, the game shown or the life, so a frame makes nothing where
+ * no fuzzball comes or goes.
  */
-export function sameMoods(a: Moods, b: Moods): boolean {
-  if (a === b) return true;
-  if (a.size !== b.size) return false;
-  for (const [id, mood] of a) {
-    const other = b.get(id);
-    if (other === undefined || !sameMood(mood, other)) return false;
-  }
-  return true;
-}
+export class MoodBook {
+  /** Each fuzzball's mood, by its id, written over in place. */
+  private readonly held = new Map<number, HeldMood>();
+  /** The write each fuzzball's mood was last written in, by its id. */
+  private readonly writtenIn = new Map<number, number>();
+  /** How many writes the book has had. */
+  private writes = 0;
+  /** How many moods the write under way has written. */
+  private written = 0;
+  /** Whether the write under way has changed a mood. */
+  private changed = false;
+  /** What the fuzzballs at rest see of a tray, as the life last had it. */
+  private sight: {
+    readonly tray: Tray;
+    readonly life: LifeFeel;
+    readonly sight: PileSight;
+  } | null = null;
+  /** Which fuzzballs the clump in play of a game shown will land on, and whether snug. */
+  private landing: {
+    readonly game: ShownGame;
+    readonly ids: ReadonlySet<number>;
+    readonly snug: boolean;
+  } | null = null;
+  /** A square to work a place out in, written over. */
+  private readonly square = { x: 0, y: 0 };
 
-/** Returns whether two moods are alike. */
-function sameMood(a: Mood, b: Mood): boolean {
-  return (
-    a === b ||
-    (a.face === b.face &&
-      a.gaze.x === b.gaze.x &&
-      a.gaze.y === b.gaze.y &&
-      a.lift === b.lift &&
-      a.stretch === b.stretch &&
-      a.rise === b.rise)
-  );
+  /** Each fuzzball's mood, by its id, as last written: the same map each time, written over in place. */
+  get moods(): Moods {
+    return this.held;
+  }
+
+  /**
+   * Works each fuzzball's mood out anew, as `moodsOf()` has them, into the
+   * moods the book holds, and returns whether any came out otherwise than
+   * they were, or came or went.
+   */
+  write(
+    game: ShownGame,
+    memory: LifeMemory,
+    now: PlayMs,
+    feel: Feel,
+    life: LifeFeel,
+  ): boolean {
+    this.writes += 1;
+    this.written = 0;
+    this.changed = false;
+    if (game.over && now >= memory.busyUntil) {
+      this.writeAsleep(game, memory, now, feel, life);
+    } else {
+      this.writeAwake(game, memory, now, feel, life);
+    }
+    if (this.held.size !== this.written) this.forgetUnwritten();
+    return this.changed;
+  }
+
+  /** Writes the moods of a game under way: those in the tray at rest or waiting for the clump, blinking now and then, and the clump's falling. */
+  private writeAwake(
+    game: ShownGame,
+    memory: LifeMemory,
+    now: PlayMs,
+    feel: Feel,
+    life: LifeFeel,
+  ): void {
+    const { tray } = game;
+    const sight = this.cachedSight(tray, life);
+    const landing =
+      game.clump === null || now < memory.busyUntil
+        ? null
+        : this.cachedLanding(game);
+    const bob = life.tellBob * (1 + Math.sin(now / life.tellBobRadianMs));
+    for (let place = 0; place < tray.length; place++) {
+      const cell = itemAt(tray, place);
+      if (cell === null) continue;
+      const { id } = cell;
+      // The landing tell comes before worry, the gap's look and dozing.
+      if (landing?.ids.has(id) === true) {
+        const face = landing.snug ? "happy" : "rest";
+        this.put(
+          id,
+          isBlinking(id, memory, now, feel, life) ? "blink" : face,
+          0,
+          -1,
+          0,
+          life.tellStretch,
+          bob,
+        );
+      } else {
+        this.putResting(id, place, tray, sight, memory, now, feel, life);
+      }
+    }
+    if (game.clump !== null) {
+      const aside = glanceOf(memory, now, life);
+      const count = turnedCellsOf(game.clump).length;
+      for (let place = 0; place < count; place++) {
+        this.put(clumpFuzzballId(place), "rest", aside, 1, 0, 0, 0);
+      }
+    }
+  }
+
+  /**
+   * Writes how a fuzzball at rest, by its place in the tray, looks at what
+   * it sees of the pile: worried, looking up, in the top rows of a pile
+   * near the rim; at the gap of its row where that is 1 short; dozing where
+   * it has been left under others long enough; and otherwise at peace;
+   * blinking now and then where it doesn't doze.
+   */
+  private putResting(
+    id: number,
+    place: number,
+    tray: Tray,
+    sight: PileSight,
+    memory: LifeMemory,
+    now: PlayMs,
+    feel: Feel,
+    life: LifeFeel,
+  ): void {
+    const x = place % COLUMNS;
+    const y = (place - x) / COLUMNS;
+    let face: Eyes = "rest";
+    let gazeX = 0;
+    let gazeY = 0;
+    const gap = sight.gaps.get(y);
+    if (sight.worriedTo !== null && y <= sight.worriedTo) {
+      face = "worry";
+      gazeY = -life.worryLook;
+    } else if (gap !== undefined) {
+      gazeX = Math.sign(gap - x);
+    } else if (isDozing(tray, place, memory, now, life)) {
+      face = "sleepy";
+    }
+    if (face !== "sleepy" && isBlinking(id, memory, now, feel, life)) {
+      face = "blink";
+    }
+    this.put(id, face, gazeX, gazeY, 0, 0, 0);
+  }
+
+  /**
+   * Writes the moods of a game over: those in the tray dozing, as the end's
+   * moment leaves them, and any of the clump the game ended on nodding off
+   * with them, as the end's moment has each in the tray do: looking down as
+   * it fell till `nodsOffAfterMs()` of its square after the pile came to
+   * rest, by the timing the rest was reckoned with, then blinking, then
+   * dozing.
+   */
+  private writeAsleep(
+    game: ShownGame,
+    memory: LifeMemory,
+    now: PlayMs,
+    feel: Feel,
+    life: LifeFeel,
+  ): void {
+    for (const cell of game.tray) {
+      if (cell !== null) this.put(cell.id, "sleepy", 0, 0, 0, 0, 0);
+    }
+    const { clump } = game;
+    if (clump === null) return;
+    const { square } = this;
+    const cells = turnedCellsOf(clump);
+    for (let place = 0; place < cells.length; place++) {
+      const cell = itemAt(cells, place);
+      square.x = clump.at.x + cell.x;
+      square.y = clump.at.y + cell.y;
+      const id = clumpFuzzballId(place);
+      const sinceMs =
+        now - memory.busyUntil - nodsOffAfterMs(square, memory.timing);
+      if (sinceMs < 0) {
+        this.put(id, "rest", glanceOf(memory, now, life), 1, 0, 0, 0);
+      } else {
+        this.put(
+          id,
+          sinceMs < feel.blink.blinkMs ? "blink" : "sleepy",
+          0,
+          0,
+          0,
+          0,
+          0,
+        );
+      }
+    }
+  }
+
+  /** Writes a fuzzball's mood, noting whether it came out otherwise than it was. */
+  private put(
+    id: number,
+    face: Eyes,
+    gazeX: number,
+    gazeY: number,
+    lift: number,
+    stretch: number,
+    rise: number,
+  ): void {
+    const mood = this.held.get(id);
+    if (mood === undefined) {
+      this.held.set(id, {
+        face,
+        gaze: { x: gazeX, y: gazeY },
+        lift,
+        stretch,
+        rise,
+      });
+      this.changed = true;
+    } else if (
+      mood.face !== face ||
+      mood.gaze.x !== gazeX ||
+      mood.gaze.y !== gazeY ||
+      mood.lift !== lift ||
+      mood.stretch !== stretch ||
+      mood.rise !== rise
+    ) {
+      mood.face = face;
+      mood.gaze.x = gazeX;
+      mood.gaze.y = gazeY;
+      mood.lift = lift;
+      mood.stretch = stretch;
+      mood.rise = rise;
+      this.changed = true;
+    }
+    this.writtenIn.set(id, this.writes);
+    this.written += 1;
+  }
+
+  /** Lets go of the moods of fuzzballs the latest write didn't write, gone from the game. */
+  private forgetUnwritten(): void {
+    for (const [id, write] of this.writtenIn) {
+      if (write !== this.writes) {
+        this.writtenIn.delete(id);
+        this.held.delete(id);
+        this.changed = true;
+      }
+    }
+  }
+
+  /** Returns what the fuzzballs at rest see of a tray, worked out again only for another tray or life. */
+  private cachedSight(tray: Tray, life: LifeFeel): PileSight {
+    const { sight } = this;
+    if (sight !== null && sight.tray === tray && sight.life === life) {
+      return sight.sight;
+    }
+    const seen = sightOf(tray, life);
+    this.sight = { tray, life, sight: seen };
+    return seen;
+  }
+
+  /** Returns which fuzzballs a game's clump in play will land on, worked out again only for another game shown. */
+  private cachedLanding(game: ShownGame): {
+    readonly ids: ReadonlySet<number>;
+    readonly snug: boolean;
+  } {
+    const { landing } = this;
+    if (landing !== null && landing.game === game) return landing;
+    const clump = game.clump;
+    const { restsOn, snug } =
+      clump === null
+        ? { restsOn: [], snug: false }
+        : landingOf(game.tray, clump);
+    const found = {
+      game,
+      ids: new Set(restsOn.map(({ cell }) => cell.id)),
+      snug,
+    };
+    this.landing = found;
+    return found;
+  }
 }
 
 /**
@@ -215,80 +433,6 @@ export function remember(
   }
 }
 
-/** Describes what the moods of the fuzzballs at rest are worked out from in a frame. */
-interface Resting {
-  readonly tray: Tray;
-  readonly sight: PileSight;
-  readonly memory: LifeMemory;
-  readonly now: PlayMs;
-  readonly life: LifeFeel;
-}
-
-/**
- * Returns how a fuzzball at rest, by its place in the tray, looks at what it
- * sees of the pile: worried, looking up, in the top rows of a pile
- * near the rim; at the gap of its row where that is 1 short; dozing where it
- * has been left under others long enough; and otherwise at peace.
- */
-function restingMood(place: number, resting: Resting): Mood {
-  const { tray, sight, memory, now, life } = resting;
-  const { x, y } = squareOf(place, COLUMNS);
-  if (sight.worriedTo !== null && y <= sight.worriedTo) {
-    return { ...AT_PEACE, face: "worry", gaze: { x: 0, y: -life.worryLook } };
-  }
-  const gap = sight.gaps.get(y);
-  if (gap !== undefined) {
-    return { ...AT_PEACE, gaze: { x: Math.sign(gap - x), y: 0 } };
-  }
-  return isDozing(tray, place, memory, now, life) ? DOZING : AT_PEACE;
-}
-
-/**
- * Returns the moods of a game over: those in the tray dozing, as the end's
- * moment leaves them, and any of the clump the game ended on nodding off
- * with them.
- */
-function asleep(
-  game: ShownGame,
-  memory: LifeMemory,
-  now: PlayMs,
-  feel: Feel,
-  life: LifeFeel,
-): Moods {
-  const moods = new Map<number, Mood>();
-  for (const cell of game.tray) {
-    if (cell !== null) moods.set(cell.id, DOZING);
-  }
-  if (game.clump !== null) {
-    squaresOf(game.clump).forEach((square, place) => {
-      moods.set(
-        clumpFuzzballId(place),
-        noddingOff(square, memory, now, feel, life),
-      );
-    });
-  }
-  return moods;
-}
-
-/**
- * Returns how a fuzzball of the clump the game ended on nods off, as the
- * end's moment has each in the tray do: looking down as it fell till
- * `nodsOffAfterMs()` of its square after the pile came to rest, by the
- * timing the rest was reckoned with, then blinking, then dozing.
- */
-function noddingOff(
-  square: Square,
-  memory: LifeMemory,
-  now: PlayMs,
-  feel: Feel,
-  life: LifeFeel,
-): Mood {
-  const sinceMs =
-    now - memory.busyUntil - nodsOffAfterMs(square, memory.timing);
-  if (sinceMs < 0) return fallingMood(memory, now, life);
-  return sinceMs < feel.blink.blinkMs ? NODDING : DOZING;
-}
-
 /**
  * Keeps in the memory what a clump's rest woke: its own fuzzballs, landed
  * at its time, and each that fell in its chain, as its fall lands by the
@@ -324,47 +468,10 @@ function forget(memory: LifeMemory, gone: readonly Placed[]): void {
   }
 }
 
-/** Returns how the clump in play looks as it falls: down, and the way it last moved while its glance lasts. */
-function fallingMood(memory: LifeMemory, now: PlayMs, life: LifeFeel): Mood {
+/** Returns how far the clump in play looks aside as it falls: the way it last moved while its glance lasts, or none. */
+function glanceOf(memory: LifeMemory, now: PlayMs, life: LifeFeel): number {
   const { glance } = memory;
-  const aside =
-    glance !== null && now - glance.at < life.glanceMs
-      ? glance.way * life.glance
-      : 0;
-  return { ...AT_PEACE, gaze: { x: aside, y: 1 } };
-}
-
-/**
- * Returns the moods of the fuzzballs the clump in play will land on, by
- * their ids, while the pile is at rest: none where there is no clump, or
- * while the pile is busy after a rest or a shake.
- */
-function waitingMoods(
-  game: ShownGame,
-  memory: LifeMemory,
-  now: PlayMs,
-  life: LifeFeel,
-): ReadonlyMap<number, Mood> {
-  const waiting = new Map<number, Mood>();
-  if (game.clump === null || now < memory.busyUntil) return waiting;
-  const { restsOn, snug } = landingOf(game.tray, game.clump);
-  const mood = waitingMood(snug, now, life);
-  for (const { cell } of restsOn) waiting.set(cell.id, mood);
-  return waiting;
-}
-
-/**
- * Returns how a fuzzball the clump will land on waits for it, as the pile
- * tells where it lands: looking up, smiling where it will fit with no gap
- * under it, standing taller and bobbing, as far as the life's numbers say,
- * which Less motion makes none.
- */
-function waitingMood(snug: boolean, now: PlayMs, life: LifeFeel): Mood {
-  return {
-    ...AT_PEACE,
-    face: snug ? "happy" : "rest",
-    gaze: { x: 0, y: -1 },
-    stretch: life.tellStretch,
-    rise: life.tellBob * (1 + Math.sin(now / life.tellBobRadianMs)),
-  };
+  return glance !== null && now - glance.at < life.glanceMs
+    ? glance.way * life.glance
+    : 0;
 }

@@ -29,11 +29,9 @@ import {
 } from "../view/life/life_feel";
 import {
   type LifeMemory,
-  type Moods,
+  MoodBook,
   createMemory,
-  moodsOf,
   remember,
-  sameMoods,
 } from "../view/life/moods";
 import type { SoundName } from "../view/sounds/sounds";
 import {
@@ -63,9 +61,6 @@ interface MomentHeard {
   readonly event: PlayEvent;
   readonly tray: Tray;
 }
-
-/** The fuzzballs' moods before the life has worked any out, so each is at peace. */
-const AT_PEACE_ALL: Moods = new Map();
 
 /** What the scene asks of the shell, and tells it. */
 export interface FuzzDumpSceneOptions {
@@ -179,21 +174,23 @@ export class FuzzDumpScene extends Scene {
   private life: LifeFeel = PINNED_LIFE_FEEL;
   private tunedLife: LifeFeel = PINNED_LIFE_FEEL;
   /**
-   * Each fuzzball's mood as the last update worked it out, and what from:
-   * the game shown and the time of play, and whether an event, a feel or a
-   * life came since.
+   * Each fuzzball's mood as the last update worked it out, written over in
+   * place, how many times one has come out otherwise, and what they were
+   * worked out from: the game shown and the time of play, and whether an
+   * event, a feel or a life came since.
    */
-  private moods: Moods = AT_PEACE_ALL;
+  private moodBook = new MoodBook();
+  private moodsWritten = 0;
   private moodedGame: ShownGame | null = null;
   private moodedAt: PlayMs | null = null;
   private moodsStale = true;
   /** What the moment the board plays was built from, or null while it plays none. */
   private momentHeard: MomentHeard | null = null;
-  /** What the frame was last worked out from: the game shown, the layout, the moment as it stood and the moods. */
+  /** What the frame was last worked out from: the game shown, the layout, the moment as it stood and the moods, by how many of their writes had changed them. */
   private framedGame: ShownGame | null = null;
   private framedLayout: BoardLayout | null = null;
   private framedSample: TimelineSample | null = null;
-  private framedMoods: Moods | null = null;
+  private framedMoodsWritten = -1;
   /** Shakes the board by the frame's shift. */
   private shake!: CameraShake;
 
@@ -268,6 +265,7 @@ export class FuzzDumpScene extends Scene {
       this.momentHeard = null;
       this.clumpMemory = createClumpMemory();
       this.lifeMemory = createMemory();
+      this.moodBook = new MoodBook();
       this.moodsStale = true;
     }
     this.feelNow();
@@ -378,39 +376,41 @@ export class FuzzDumpScene extends Scene {
   private frameNow(): void {
     const game = this.options.shown();
     const sample = this.playMoment();
-    const moods = this.moodsNow(game);
+    this.moodsNow(game);
     if (
       game === this.framedGame &&
       this.layout === this.framedLayout &&
       sample === this.framedSample &&
-      moods === this.framedMoods
+      this.moodsWritten === this.framedMoodsWritten
     ) {
       return;
     }
     this.framedGame = game;
     this.framedLayout = this.layout;
     this.framedSample = sample;
-    this.framedMoods = moods;
+    this.framedMoodsWritten = this.moodsWritten;
+    const { moods } = this.moodBook;
     this.frame = frameOf({ game, layout: this.layout, sample, moods });
   }
 
   /**
    * Works out each fuzzball's mood in a game now, only where the game, the
-   * time of play, an event, the feel or the life moved since the last, and
-   * keeps the last moods where they come out alike, so the frame is not
-   * worked out again for them.
+   * time of play, an event, the feel or the life moved since the last,
+   * written over in place, and counts a write where one came out otherwise,
+   * so the frame is worked out again only then.
    */
-  private moodsNow(game: ShownGame): Moods {
+  private moodsNow(game: ShownGame): void {
     const now = this.options.playMs();
     if (game === this.moodedGame && now === this.moodedAt && !this.moodsStale) {
-      return this.moods;
+      return;
     }
     this.moodedGame = game;
     this.moodedAt = now;
     this.moodsStale = false;
-    const moods = moodsOf(game, this.lifeMemory, now, this.feel, this.life);
-    if (!sameMoods(moods, this.moods)) this.moods = moods;
-    return this.moods;
+    const { lifeMemory, feel, life } = this;
+    if (this.moodBook.write(game, lifeMemory, now, feel, life)) {
+      this.moodsWritten += 1;
+    }
   }
 
   /**
