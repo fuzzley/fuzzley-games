@@ -52,6 +52,16 @@ function bodyOf(kind: KindId, lift: Lift, ink: number): readonly DrawCommand[] {
   ].map((command) => shifted(command, art.seat));
 }
 
+/** Returns a kind's body in its ink in a palette, its fur at a lift, in device pixels at a scale, about its square's middle. */
+export function bodyDrawing(
+  kind: KindId,
+  lift: Lift,
+  palette: ArtPalette,
+  scale: ArtScale,
+): readonly DrawCommand[] {
+  return fuzzballPixels(bodyOf(kind, lift, palette.kinds[kind]), scale);
+}
+
 /** Returns each kind's body at each lift, in its ink in a palette, at a scale. */
 export function bodyFrames(
   palette: ArtPalette,
@@ -59,10 +69,7 @@ export function bodyFrames(
 ): readonly ArtFrame[] {
   return KIND_IDS.flatMap((kind) =>
     LIFTS.map((lift) =>
-      centered(
-        kindFrame(kind, lift),
-        fuzzballPixels(bodyOf(kind, lift, palette.kinds[kind]), scale),
-      ),
+      centered(kindFrame(kind, lift), bodyDrawing(kind, lift, palette, scale)),
     ),
   );
 }
