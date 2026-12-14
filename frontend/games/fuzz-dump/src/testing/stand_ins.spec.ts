@@ -27,6 +27,8 @@ const STAND_INS_LEFT: readonly string[] = [
   "V3 src/view/life/moods.ts",
   "V3 src/view/life/moods.ts",
   "S1 src/scene/fuzz_dump_scene.ts",
+  "U2 src/app/app.component.ts",
+  "U2 src/app/app.component.ts",
   "U2 src/app/play/game.service.ts",
   "U3 src/app/bar/waiting.component.ts",
   "U4 src/app/app.component.ts",

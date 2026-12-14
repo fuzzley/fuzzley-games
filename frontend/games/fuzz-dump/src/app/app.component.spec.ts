@@ -116,6 +116,12 @@ describe("AppComponent", () => {
     ).toBeInTheDocument();
   });
 
+  it("keeps the ended game's card away while the game goes on", async () => {
+    await renderApp();
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  });
+
   it("names the game", async () => {
     await renderApp();
 

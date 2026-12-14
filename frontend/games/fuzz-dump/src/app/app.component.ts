@@ -1,4 +1,4 @@
-import { Component, inject, signal, viewChild } from "@angular/core";
+import { Component, computed, inject, signal, viewChild } from "@angular/core";
 import { BugReportDialogComponent } from "@fz/game-ui/bug_report";
 import { PlayRoomDirective, refocusWhenUncovered } from "@fz/game-ui/play_room";
 import { GameViewportService } from "@fz/game-ui/viewport";
@@ -8,13 +8,17 @@ import { BarComponent } from "./bar/bar.component";
 import { WaitingComponent } from "./bar/waiting.component";
 import { BoardComponent } from "./board/board.component";
 import { GameService } from "./play/game.service";
+import { type GameEnd, ResultComponent } from "./result/result.component";
 import { SettingsComponent } from "./settings/settings.component";
 
 /**
- * Shows the game: the bar, the board in the room the bar leaves it, with
- * the room for Pocket and Shake under it, or beside it on a short screen on
- * its side, and Waiting there where the bar has no room for it, the live
+ * Shows the game: the bar, the board in the room the bar leaves it, the live
  * region that says what happens, and the dialogs.
+ *
+ * Under the board, or beside it on a short screen on its side, the deck
+ * keeps room for Pocket and Shake, and holds Waiting where the bar has no
+ * room for it. The dialogs are the settings, the ended game's card, the one
+ * confirm dialog and the bug report.
  *
  * The board takes the focus as a game begins, as the page loads or after a
  * new game, and whenever the last dialog over it closes, so the keys play at
@@ -30,6 +34,7 @@ import { SettingsComponent } from "./settings/settings.component";
     BugReportDialogComponent,
     ConfirmDialogComponent,
     PlayRoomDirective,
+    ResultComponent,
     SettingsComponent,
     WaitingComponent,
   ],
@@ -54,7 +59,31 @@ export class AppComponent {
    */
   protected readonly helpOpen = signal(false);
 
+  /**
+   * Whether the ended game's card shows.
+   *
+   * Stand-in (U2): it opens as the game ends, not once the pile has nodded
+   * off, which the game service will say.
+   */
+  protected readonly resultOpen = this.game.ended;
+
+  /**
+   * The ended game, as its card shows it.
+   *
+   * Stand-in (U2): the game service keeps no records yet, so the best is
+   * this game's score, and never new.
+   */
+  protected readonly end = computed<GameEnd>(() => {
+    const { score, rows, level } = this.game.shown();
+    return { score, rows, level, best: score, newBest: false };
+  });
+
   constructor() {
     refocusWhenUncovered(this.board, this.game.runs);
+  }
+
+  /** Starts a new game, from the ended game's card. */
+  protected newGame(): void {
+    void this.game.newGame();
   }
 }

@@ -1,0 +1,18 @@
+<fz-result-dialog
+  [open]="open()"
+  [title]="title()"
+  [icon]="icon()"
+  [description]="description()"
+  [figures]="figures()"
+  [dismissible]="false"
+  (enter)="newGame.emit()"
+>
+  <button
+    fzResultActions
+    type="button"
+    class="fz-button fz-button-large fz-button-block"
+    (click)="newGame.emit()"
+  >
+    New game
+  </button>
+</fz-result-dialog>
