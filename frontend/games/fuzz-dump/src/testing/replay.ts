@@ -65,7 +65,7 @@ export function replay(
       `No frame of ${String(frameMs)} ms starts at step ${String(misplaced.at)} of ${String(steps)}.`,
     );
   }
-  const play = playOf(game);
+  const play = playOf(game, PINNED_TIMING);
   const events: ReplayEvent[] = [];
   const hear = ({ at, event }: Readonly<LoggedEvent>): void => {
     events.push({ at, event });
@@ -108,7 +108,7 @@ const NO_COMMANDS: FieldSteer = { commands: [] };
  * itself, and one that turns Relaxed on may wait for good.
  */
 export function playRests(game: Game, rests: number, script: Script): Game {
-  const play = playOf(game);
+  const play = playOf(game, PINNED_TIMING);
   const heard = (): void => undefined;
   const last = game.clumps + rests;
   while (!game.over && game.clumps < last) {

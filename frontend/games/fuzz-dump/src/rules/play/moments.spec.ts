@@ -68,7 +68,7 @@ function gameWith(
 
 describe("comeToRest()", () => {
   it("brings nothing to rest with no clump in play", () => {
-    const field = createField(gameOn([], null));
+    const field = createField(gameOn([], null), PINNED_TIMING);
 
     comeToRest(field, true);
 

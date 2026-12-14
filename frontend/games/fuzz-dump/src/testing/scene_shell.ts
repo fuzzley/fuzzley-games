@@ -17,6 +17,7 @@ import type { Command } from "../rules/play/commands";
 import type { PlayEvent } from "../rules/play/events";
 import type { Step } from "../rules/play/steps";
 import { type FuzzDumpPlay, playOf, startPlay } from "../rules/play/play";
+import { PINNED_TIMING } from "../rules/timing";
 import {
   type FuzzDumpScene,
   type FuzzDumpSceneOptions,
@@ -93,13 +94,16 @@ export class SceneShell implements FuzzDumpSceneOptions {
 
   /** Starts with a game set up as a spec draws it, or a new game of seed 1, its first clump coming in. */
   constructor(game?: Game) {
-    this.play = game === undefined ? startPlay(1) : playOf(game);
+    this.play =
+      game === undefined
+        ? startPlay(1, PINNED_TIMING)
+        : playOf(game, PINNED_TIMING);
     this.shownNow = this.play.gameShown();
     this.shownAt = this.play.field.events.latest;
   }
 
   /** Begins another game, a new game of seed 2 unless given another play, which the scene hears as a new run. */
-  begin(play: FuzzDumpPlay = startPlay(2)): void {
+  begin(play: FuzzDumpPlay = startPlay(2, PINNED_TIMING)): void {
     this.play = play;
     this.queued.length = 0;
     this.games++;

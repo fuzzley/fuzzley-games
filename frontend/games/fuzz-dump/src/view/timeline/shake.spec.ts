@@ -92,9 +92,10 @@ describe("a shake", () => {
     const letGo = itemAt(letGosOf(timeline, record), 0);
 
     const going = sampleAt(timeline, letGo).tracks.get(cell.id)?.look;
-    const landed = sampleAt(timeline, letGo + groupFallMsOf(by)).tracks.get(
-      cell.id,
-    )?.look;
+    const landed = sampleAt(
+      timeline,
+      letGo + groupFallMsOf(by, PINNED_TIMING),
+    ).tracks.get(cell.id)?.look;
 
     expect({
       turn: Math.abs(going?.turn ?? 0),
@@ -146,7 +147,7 @@ describe("a shake", () => {
     });
 
     expect(Math.max(...landings)).toBeLessThanOrEqual(
-      beatsOf(record).tumble?.landMs ?? 0,
+      beatsOf(record, PINNED_TIMING).tumble?.landMs ?? 0,
     );
   });
 

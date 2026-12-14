@@ -16,11 +16,7 @@ import { nodOffMs } from "../../rules/beats/beats";
 import type { Game } from "../../rules/game/game";
 import { type ShownGame, canPocket, canShake } from "../../rules/game/shown";
 import { type Command, HELD_WAYS } from "../../rules/play/commands";
-import {
-  type LoggedEvent,
-  type PlayEvent,
-  reckonedWith,
-} from "../../rules/play/events";
+import type { LoggedEvent, PlayEvent } from "../../rules/play/events";
 import type { FieldSteer } from "../../rules/play/field";
 import { type FuzzDumpPlay, playOf, startPlay } from "../../rules/play/play";
 import type { Step } from "../../rules/play/steps";
@@ -153,10 +149,10 @@ export class GameService extends RunLifecycle {
     this.frameEvents.push(event);
     this.frameSteps.push(at);
     if (event.type === "rested" && event.record.over) {
-      this.endTiming = reckonedWith(event);
+      this.endTiming = event.timing;
     }
     if (event.type === "over") {
-      const nodOff = nodOffMs(this.endTiming ?? reckonedWith(event));
+      const nodOff = nodOffMs(this.endTiming ?? event.timing);
       this.resultAt = playMsOf(playMsAtStep(at) + nodOff);
     }
   };
@@ -427,7 +423,7 @@ export class GameService extends RunLifecycle {
   async load(game: Game, relaxed: boolean): Promise<boolean> {
     if (!(await this.mayLoseRun(LOAD_QUESTION))) return false;
     if (game.over) {
-      this.begin(playOf(game), "over", true);
+      this.begin(playOf(game, this.tuning.timing()), "over", true);
       this.resultOpenState.set(true);
     } else {
       this.pausedOn(game, { relaxed, reported: true });
@@ -537,7 +533,7 @@ export class GameService extends RunLifecycle {
       reported,
     }: { readonly relaxed: boolean; readonly reported: boolean },
   ): void {
-    this.begin(playOf(game), "paused", reported);
+    this.begin(playOf(game, this.tuning.timing()), "paused", reported);
     this.handRelaxed(relaxed);
     this.announcer.say(describePause(game.score));
   }
@@ -568,6 +564,6 @@ export class GameService extends RunLifecycle {
 
   /** Returns the play of a new game, from the next run's seed. */
   private create(): FuzzDumpPlay {
-    return startPlay(this.numbers.next().seed);
+    return startPlay(this.numbers.next().seed, this.tuning.timing());
   }
 }

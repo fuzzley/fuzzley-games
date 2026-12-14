@@ -5,7 +5,7 @@
 
 import type { Square } from "@fz/core/grid";
 import { nodOffMs } from "../../rules/beats/beats";
-import { PINNED_TIMING, type Timing } from "../../rules/timing";
+import type { Timing } from "../../rules/timing";
 import { COLUMNS, SKY_ROWS, type Tray } from "../../rules/tray/tray";
 import type { Draft } from "./draft";
 
@@ -14,13 +14,13 @@ const ENTRY = { x: (COLUMNS - 1) / 2, y: SKY_ROWS };
 
 /**
  * Returns how long after the pile is at rest the fuzzball on a square
- * starts to nod off: a timing's `nodOffSquareMs`, the pinned one's unless
- * given, for each square it lies from where the clumps come in. A clump the
- * game ended on, which stays in play, nods off by it too.
+ * starts to nod off: a timing's `nodOffSquareMs` for each square it lies
+ * from where the clumps come in. A clump the game ended on, which stays in
+ * play, nods off by it too.
  */
 export function nodsOffAfterMs(
   { x, y }: Square,
-  { nodOffSquareMs }: Timing = PINNED_TIMING,
+  { nodOffSquareMs }: Timing,
 ): number {
   return Math.hypot(x - ENTRY.x, y - ENTRY.y) * nodOffSquareMs;
 }

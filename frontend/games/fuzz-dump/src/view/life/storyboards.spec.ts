@@ -4,6 +4,7 @@ import { fall, move, turn } from "../../rules/game/moves";
 import { drop } from "../../rules/game/rest";
 import { shownGame } from "../../rules/game/shown";
 import { stepOf } from "../../rules/play/steps";
+import { PINNED_TIMING } from "../../rules/timing";
 import { COLUMNS, ROWS, cellAt } from "../../rules/tray/tray";
 import { SCENES, type SceneName, gameOfScene } from "../../testing/scenes";
 import { playMsOf } from "../timeline/play_ms";
@@ -50,10 +51,16 @@ function dropAt({ game, memory }: Played, ms: number): void {
   if (record === null) {
     throw new Error("The clump came to no rest.");
   }
-  const busyUntil = ms + beatsOf(record).readyAfterMs;
+  const busyUntil = ms + beatsOf(record, PINNED_TIMING).readyAfterMs;
   remember(
     memory,
-    { type: "rested", record, at: stepOf(ms), busyUntil: stepOf(busyUntil) },
+    {
+      type: "rested",
+      record,
+      at: stepOf(ms),
+      busyUntil: stepOf(busyUntil),
+      timing: PINNED_TIMING,
+    },
     playMsOf(ms),
   );
 }

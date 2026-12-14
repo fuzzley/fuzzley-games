@@ -40,12 +40,19 @@ const SHOOK = {
   },
   at: stepOf(400),
   busyUntil: stepOf(700),
+  timing: PINNED_TIMING,
 } as const;
 
 describe("momentOf()", () => {
   it("starts a rest's moment at its step", () => {
     const moment = momentOf(
-      { type: "rested", record: ONE, at: stepOf(900), busyUntil: stepOf(1300) },
+      {
+        type: "rested",
+        record: ONE,
+        at: stepOf(900),
+        busyUntil: stepOf(1300),
+        timing: PINNED_TIMING,
+      },
       LAYOUT,
       PINNED_FEEL,
     );
@@ -67,6 +74,7 @@ describe("momentOf()", () => {
         },
         at: stepOf(400),
         busyUntil: stepOf(700),
+        timing: PINNED_TIMING,
       },
       LAYOUT,
       PINNED_FEEL,
@@ -97,7 +105,12 @@ describe("momentOf()", () => {
   });
 
   it("makes no moment of a game's end the last rest plays", () => {
-    const over = { type: "over", at: stepOf(400), byRest: true } as const;
+    const over = {
+      type: "over",
+      at: stepOf(400),
+      byRest: true,
+      timing: PINNED_TIMING,
+    } as const;
 
     expect(momentOf(over, LAYOUT, PINNED_FEEL)).toBeNull();
   });
@@ -107,7 +120,7 @@ describe("momentOf()", () => {
     placeAt(tray, { x: 0, y: 15 }, { kind: "green", id: 7 });
 
     const moment = momentOf(
-      { type: "over", at: stepOf(400), byRest: false },
+      { type: "over", at: stepOf(400), byRest: false, timing: PINNED_TIMING },
       LAYOUT,
       PINNED_FEEL,
       tray,
@@ -118,10 +131,10 @@ describe("momentOf()", () => {
     expect({
       startMs: moment?.startMs,
       endMs: moment?.timeline.endMs,
-      faces: [faceAt(400), faceAt(400 + nodOffMs())],
+      faces: [faceAt(400), faceAt(400 + nodOffMs(PINNED_TIMING))],
     }).toEqual({
       startMs: playMsOf(400),
-      endMs: nodOffMs(),
+      endMs: nodOffMs(PINNED_TIMING),
       faces: ["rest", "sleepy"],
     });
   });
@@ -220,7 +233,7 @@ describe("sampleOfMoment()", () => {
 describe("isMomentOver()", () => {
   /** Returns the moment the clump in play on one of the design's boards plays as, dropped at the game's first step. */
   function droppedOn(name: SceneName): Moment {
-    const play = playOf(gameOfScene(name));
+    const play = playOf(gameOfScene(name), PINNED_TIMING);
     const moments: Moment[] = [];
     play.advance(1, { commands: [{ type: "drop" }] }, ({ event }) => {
       const moment = momentOf(event, LAYOUT, PINNED_FEEL, play.field.game.tray);
@@ -276,7 +289,7 @@ describe("isMomentOver()", () => {
     const tray = emptyTray();
     placeAt(tray, { x: 0, y: 15 }, { kind: "green", id: 7 });
     const moment = momentOf(
-      { type: "over", at: stepOf(400), byRest: false },
+      { type: "over", at: stepOf(400), byRest: false, timing: PINNED_TIMING },
       LAYOUT,
       PINNED_FEEL,
       tray,

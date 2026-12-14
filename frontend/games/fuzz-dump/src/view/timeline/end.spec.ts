@@ -69,9 +69,13 @@ describe("the end of a game", () => {
       squareOf(index, COLUMNS),
     );
 
-    const latest = Math.max(...squares.map((square) => nodsOffAfterMs(square)));
+    const latest = Math.max(
+      ...squares.map((square) => nodsOffAfterMs(square, PINNED_TIMING)),
+    );
 
-    expect(latest).toBeLessThan(nodOffMs() - PINNED_TIMING.nodOffTailMs);
+    expect(latest).toBeLessThan(
+      nodOffMs(PINNED_TIMING) - PINNED_TIMING.nodOffTailMs,
+    );
   });
 
   it("holds every fuzzball of the pile asleep for good, and none besides", () => {

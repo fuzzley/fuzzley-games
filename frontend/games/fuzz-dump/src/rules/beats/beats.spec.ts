@@ -67,14 +67,14 @@ function readyOf(
   if (record === null) {
     return null;
   }
-  const { readyAfterMs } = beatsOf(record);
+  const { readyAfterMs } = beatsOf(record, PINNED_TIMING);
   return { ms: readyAfterMs, rounded: Math.ceil(readyAfterMs / 10) * 10 };
 }
 
 describe("beatsOf()", () => {
   describe("the design's five figures, to the next clump's fall", () => {
     it("readies the next clump 90 ms after a rest that fills no row", () => {
-      expect(beatsOf(restOf([])).readyAfterMs).toBe(90);
+      expect(beatsOf(restOf([]), PINNED_TIMING).readyAfterMs).toBe(90);
     });
 
     // The waits the arithmetic of the sketch's view.mjs comes to, each the
@@ -106,7 +106,7 @@ describe("beatsOf()", () => {
   });
 
   it("starts a rest's first wave 50 ms in, clears 80 ms later, and lets fall 430 ms after it starts", () => {
-    const beats = beatsOf(restOf([waveOf([fallOf([1, 2], 1)])]));
+    const beats = beatsOf(restOf([waveOf([fallOf([1, 2], 1)])]), PINNED_TIMING);
 
     // 8 squares of static at 20 ms, the 80 ms frizz, the 150 ms hop and 40 ms more.
     expect(beats).toEqual({
@@ -127,6 +127,7 @@ describe("beatsOf()", () => {
   it("lets a group fall by the table, and a fuzzball that falls again wait until it has landed", () => {
     const beats = beatsOf(
       restOf([waveOf([fallOf([1], 1), fallOf([2], 3), fallOf([1, 3], 2)])]),
+      PINNED_TIMING,
     );
 
     expect(beats.waves[0]?.falls).toEqual([
@@ -137,7 +138,7 @@ describe("beatsOf()", () => {
   });
 
   it("lands a wave that cut nothing loose as its fall would start", () => {
-    const beats = beatsOf(restOf([waveOf([])]));
+    const beats = beatsOf(restOf([waveOf([])]), PINNED_TIMING);
 
     expect({
       landMs: beats.waves[0]?.landMs,
@@ -148,6 +149,7 @@ describe("beatsOf()", () => {
   it("starts each wave of a chain 90 ms after the last has landed", () => {
     const beats = beatsOf(
       restOf([waveOf([fallOf([1], 1)]), waveOf([fallOf([2], 1)])]),
+      PINNED_TIMING,
     );
 
     expect(beats.waves.map(({ startMs, landMs }) => [startMs, landMs])).toEqual(
@@ -159,7 +161,10 @@ describe("beatsOf()", () => {
   });
 
   it("lets a shake's fuzzballs tumble once the 260 ms rattle ends, each letting go within 220 ms and landing its fall after", () => {
-    const beats = beatsOf(shakeOf([fallOf([1], 1), fallOf([2], 4)], []));
+    const beats = beatsOf(
+      shakeOf([fallOf([1], 1), fallOf([2], 4)], []),
+      PINNED_TIMING,
+    );
 
     // The last lands at 260 + 220 + 215, and the pile rests 120 ms after.
     expect(beats).toEqual({
@@ -170,7 +175,7 @@ describe("beatsOf()", () => {
   });
 
   it("rattles a shake that tumbles nothing, and readies the next clump 120 and 90 ms after", () => {
-    const beats = beatsOf(shakeOf([], []));
+    const beats = beatsOf(shakeOf([], []), PINNED_TIMING);
 
     expect({
       tumble: beats.tumble,
@@ -179,7 +184,7 @@ describe("beatsOf()", () => {
   });
 
   it("clears the rows a shake fills as one wave, 120 ms after the tumble lands", () => {
-    const beats = beatsOf(shakeOf([fallOf([1], 1)], [14, 15]));
+    const beats = beatsOf(shakeOf([fallOf([1], 1)], [14, 15]), PINNED_TIMING);
 
     expect(beats.waves).toEqual([
       {
@@ -235,7 +240,7 @@ describe("beatsOf()", () => {
 describe("nodOffMs()", () => {
   it("lets the pile nod off out to the tray's far corner, 45 ms a square, and 500 ms more", () => {
     // The corner is 4 across and 14 down from where clumps come in: 14.56 squares.
-    expect(nodOffMs()).toBe(1156);
+    expect(nodOffMs(PINNED_TIMING)).toBe(1156);
   });
 
   it("lets it nod off by a timing handed in", () => {
@@ -250,7 +255,7 @@ describe("groupFallMsOf()", () => {
     [4, 215],
     [15, 436],
   ])("lets a group fall %i rows in %i ms", (rows, ms) => {
-    expect(groupFallMsOf(rows)).toBe(ms);
+    expect(groupFallMsOf(rows, PINNED_TIMING)).toBe(ms);
   });
 
   it("lets a group fall by the table of a timing handed in", () => {

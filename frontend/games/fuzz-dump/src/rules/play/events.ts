@@ -2,7 +2,7 @@ import type { Square } from "@fz/core/grid";
 import { EventLog, type NumberedEvent } from "@fz/core/event_log";
 import type { ShapeId } from "../clumps/shapes";
 import type { RestRecord, ShakeRecord } from "../game/records";
-import { PINNED_TIMING, type Timing } from "../timing";
+import type { Timing } from "../timing";
 import { type Step, stepOf } from "./steps";
 
 /** Describes what a step did, for the scene and the shell, each once. */
@@ -30,8 +30,8 @@ export type PlayEvent =
       readonly record: RestRecord;
       readonly at: Step;
       readonly busyUntil: Step;
-      /** The timing, which the rules always write; read it with `reckonedWith()`, as an event built without a play may leave it out. */
-      readonly timing?: Timing;
+      /** The timing in play, which its beats were reckoned with. */
+      readonly timing: Timing;
     }
   /** The pile shook: what that did, its step, the step the pile is busy until, and the timing its beats were reckoned with. */
   | {
@@ -39,8 +39,8 @@ export type PlayEvent =
       readonly record: ShakeRecord;
       readonly at: Step;
       readonly busyUntil: Step;
-      /** The timing, which the rules always write; read it with `reckonedWith()`, as an event built without a play may leave it out. */
-      readonly timing?: Timing;
+      /** The timing in play, which its beats were reckoned with. */
+      readonly timing: Timing;
     }
   /** The clump went into the pocket, and the shape there came out where it `swapped`. */
   | { readonly type: "pocketed"; readonly swapped: boolean }
@@ -64,8 +64,8 @@ export type PlayEvent =
       readonly at: Step;
       /** Whether the game's last rest ended it, the rest's beats playing the end, which comes as they end. */
       readonly byRest: boolean;
-      /** The timing, which the rules always write; read it with `reckonedWith()`, as an event built without a play may leave it out. */
-      readonly timing?: Timing;
+      /** The timing in play as the game ended, by which the pile nods off where no rest played the end. */
+      readonly timing: Timing;
     };
 
 /**
@@ -79,16 +79,6 @@ export interface LoggedEvent extends NumberedEvent {
   /** The step it happened at: a command's as its step begins, a timer's as its step ends. */
   at: Step;
   event: PlayEvent;
-}
-
-/**
- * Returns the timing the beats of a rest's or a shake's event were
- * reckoned with, so the view places its moment by the numbers that kept
- * the pile busy: the one it carries, or the pinned one for an event built
- * without a play, which carries none.
- */
-export function reckonedWith(event: { readonly timing?: Timing }): Timing {
-  return event.timing ?? PINNED_TIMING;
 }
 
 /** How many events the log keeps, far more than a frame's steps make. */

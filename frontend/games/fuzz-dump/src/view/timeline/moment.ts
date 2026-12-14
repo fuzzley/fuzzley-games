@@ -1,4 +1,4 @@
-import { type PlayEvent, reckonedWith } from "../../rules/play/events";
+import type { PlayEvent } from "../../rules/play/events";
 import { type Tray, emptyTray } from "../../rules/tray/tray";
 import type { BoardLayout } from "../board/layout";
 import { endTimelineOf, timelineOf } from "./build";
@@ -38,13 +38,13 @@ export function momentOf(
   if (event.type === "over") {
     if (event.byRest) return null;
     return {
-      timeline: endTimelineOf(reckonedWith(event), tray, layout, feel),
+      timeline: endTimelineOf(event.timing, tray, layout, feel),
       startMs: playMsAtStep(event.at),
     };
   }
   if (event.type !== "rested" && event.type !== "shook") return null;
   return {
-    timeline: timelineOf(event.record, reckonedWith(event), tray, layout, feel),
+    timeline: timelineOf(event.record, event.timing, tray, layout, feel),
     startMs: playMsAtStep(event.at),
   };
 }

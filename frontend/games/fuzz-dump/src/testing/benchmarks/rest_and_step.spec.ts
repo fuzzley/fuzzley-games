@@ -113,7 +113,7 @@ describe("a rest's and a step's time", { timeout: SIM_TIMEOUT_MS }, () => {
   it(`is printed for a step, at its median and 99th percentile, over ${String(STEPS)} steps from every state of the casual player's games`, () => {
     const fields: Field[] = [];
     const fieldOf = (state: Game): Field => {
-      const field = createField(structuredClone(state));
+      const field = createField(structuredClone(state), PINNED_TIMING);
       fields.push(field);
       return field;
     };

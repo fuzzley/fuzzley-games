@@ -4,8 +4,9 @@ import { pixelRatioOf } from "@fz/phaser/scene";
 import type { Clump } from "../rules/clumps/clump";
 import { SHAKE_COST } from "../rules/game/scoring";
 import { nodOffMs } from "../rules/beats/beats";
-import { type PlayEvent, reckonedWith } from "../rules/play/events";
+import type { PlayEvent } from "../rules/play/events";
 import { playOf } from "../rules/play/play";
+import { PINNED_TIMING } from "../rules/timing";
 import { cellAt } from "../rules/tray/tray";
 import { gameOn } from "../testing/game_on";
 import {
@@ -521,7 +522,7 @@ describe("FuzzDumpScene", () => {
       shell.command({ type: "move", by: 1 });
       run.advance(16);
 
-      shell.begin(playOf(gameOn(["........"], squareOn(4))));
+      shell.begin(playOf(gameOn(["........"], squareOn(4)), PINNED_TIMING));
       run.advance(16);
 
       expect(scene.clumpLook.x).toBe(0);
@@ -613,7 +614,7 @@ describe("FuzzDumpScene", () => {
       const end = scene.moment!.startMs + scene.moment!.timeline.endMs;
 
       expect(end).toBe(
-        playMsAtStep(shell.overAt!) + nodOffMs(reckonedWith(lastRest(shell)!)),
+        playMsAtStep(shell.overAt!) + nodOffMs(lastRest(shell)!.timing),
       );
     });
 
@@ -655,7 +656,7 @@ describe("FuzzDumpScene", () => {
 
       expect({ startMs, endMs: startMs + timeline.endMs }).toEqual({
         startMs: playMsAtStep(shell.overAt!),
-        endMs: playMsAtStep(shell.overAt!) + nodOffMs(),
+        endMs: playMsAtStep(shell.overAt!) + nodOffMs(PINNED_TIMING),
       });
     });
 
@@ -775,7 +776,7 @@ describe("FuzzDumpScene", () => {
       shell.command({ type: "drop" });
       run.advance(16);
 
-      shell.begin(playOf(gameOn(ROW_1_SHORT, squareOn(4))));
+      shell.begin(playOf(gameOn(ROW_1_SHORT, squareOn(4)), PINNED_TIMING));
       run.advance(16);
 
       expect(drawOf(scene, 3).scaleY).toBeCloseTo(

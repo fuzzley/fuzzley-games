@@ -1,6 +1,7 @@
 import { SIM_TIMEOUT_MS } from "@fz/core/testing";
 import { beatsOf, nodOffMs } from "../../rules/beats/beats";
 import type { RestRecord, ShakeRecord } from "../../rules/game/records";
+import { PINNED_TIMING } from "../../rules/timing";
 import { type Tray, emptyTray } from "../../rules/tray/tray";
 import {
   GOLDEN_PLAYERS,
@@ -29,7 +30,9 @@ const STILL: RestRecord = {
  */
 function lateIn(record: RestRecord | ShakeRecord, tray: Tray): string | null {
   const over = "over" in record && record.over;
-  const dueMs = beatsOf(record).readyAfterMs + (over ? nodOffMs() : 0);
+  const dueMs =
+    beatsOf(record, PINNED_TIMING).readyAfterMs +
+    (over ? nodOffMs(PINNED_TIMING) : 0);
   const { endMs } = timelineFor(record, PINNED_FEEL, tray);
   return endMs > dueMs
     ? `ends at ${String(endMs)}, due by ${String(dueMs)}`

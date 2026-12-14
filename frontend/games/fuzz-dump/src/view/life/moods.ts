@@ -9,7 +9,7 @@ import { beatsOf } from "../../rules/beats/beats";
 import { turnedCellsOf } from "../../rules/clumps/clump";
 import type { RestRecord } from "../../rules/game/records";
 import type { ShownGame } from "../../rules/game/shown";
-import { type PlayEvent, reckonedWith } from "../../rules/play/events";
+import type { PlayEvent } from "../../rules/play/events";
 import { PINNED_TIMING, type Timing } from "../../rules/timing";
 import { landingOf } from "../../rules/tray/landing";
 import {
@@ -414,14 +414,9 @@ export function remember(
       if (now !== undefined) memory.glance = { way: event.by, at: now };
       return;
     case "rested":
-      rememberRest(
-        memory,
-        event.record,
-        playMsAtStep(event.at),
-        reckonedWith(event),
-      );
+      rememberRest(memory, event.record, playMsAtStep(event.at), event.timing);
       memory.busyUntil = playMsAtStep(event.busyUntil);
-      memory.timing = reckonedWith(event);
+      memory.timing = event.timing;
       return;
     case "shook":
       memory.shookAt = playMsAtStep(event.at);

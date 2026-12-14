@@ -27,7 +27,7 @@ describe("fallMsAt()", () => {
   ])(
     "falls a row at level %i in %i ms, as fast as level 15 from there on",
     (level, ms) => {
-      expect(fallMsAt(level)).toBe(ms);
+      expect(fallMsAt(level, PINNED_TIMING)).toBe(ms);
     },
   );
 

@@ -1,6 +1,7 @@
 import { BakedAtlas } from "@fz/phaser/scene";
 import { runBareScene } from "@fz/phaser/testing";
 import { playOf } from "../../rules/play/play";
+import { PINNED_TIMING } from "../../rules/timing";
 import { gameOn } from "../../testing/game_on";
 import { LIGHT, SceneShell, startBoard } from "../../testing/scene_shell";
 import { clumpFuzzballId } from "../../view/board/clump_ids";
@@ -130,7 +131,7 @@ describe("FuzzballsPainter", () => {
   it("hides the fuzzballs the frame no longer draws", async () => {
     const { shell, run, scene } = await startBoard(gameOfThree());
 
-    shell.begin(playOf(gameOn(["4......."], null)));
+    shell.begin(playOf(gameOn(["4......."], null), PINNED_TIMING));
     run.advance(16);
 
     expect(shownSprites(scene)).toHaveLength(1);

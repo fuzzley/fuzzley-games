@@ -1,6 +1,7 @@
 import type { RestRecord, ShakeRecord } from "../../rules/game/records";
 import type { PlayEvent } from "../../rules/play/events";
 import { stepOf } from "../../rules/play/steps";
+import { PINNED_TIMING } from "../../rules/timing";
 import { playOfCue, soundOfEvent } from "./plays";
 import type { SoundName } from "./sounds";
 
@@ -34,7 +35,7 @@ interface EventCase {
 }
 
 /** When a rest or a shake comes, and how long the pile is busy after. */
-const AT = { at: stepOf(0), busyUntil: stepOf(0) };
+const AT = { at: stepOf(0), busyUntil: stepOf(0), timing: PINNED_TIMING };
 
 describe("soundOfEvent()", () => {
   it.each([
@@ -132,7 +133,12 @@ describe("soundOfEvent()", () => {
     },
     {
       what: "the game ending",
-      event: { type: "over", at: stepOf(900), byRest: true },
+      event: {
+        type: "over",
+        at: stepOf(900),
+        byRest: true,
+        timing: PINNED_TIMING,
+      },
       sound: "over",
     },
   ])('plays "$sound" for $what', ({ event, sound }) => {

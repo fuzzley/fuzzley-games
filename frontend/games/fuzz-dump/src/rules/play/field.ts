@@ -1,7 +1,7 @@
 import type { FieldRules } from "@fz/core/field_play";
 import { itemAt } from "@fz/core/records";
 import type { Game } from "../game/game";
-import { PINNED_TIMING, type Timing } from "../timing";
+import type { Timing } from "../timing";
 import { isNearRim } from "../tray/pile";
 import type { Command, KeptCommand } from "./commands";
 import { PlayEventLog } from "./events";
@@ -57,11 +57,11 @@ export interface FieldSteer {
 
 /**
  * Returns the field of a game as it begins or is taken up, played by a
- * timing, the pinned one unless given: at its first step, the pile at rest,
- * nothing held or kept, no timer under way, Relaxed off, and no event yet,
- * not even for a pile already near the rim.
+ * timing: at its first step, the pile at rest, nothing held or kept, no
+ * timer under way, Relaxed off, and no event yet, not even for a pile
+ * already near the rim.
  */
-export function createField(game: Game, timing: Timing = PINNED_TIMING): Field {
+export function createField(game: Game, timing: Timing): Field {
   return {
     game,
     timing,

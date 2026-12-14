@@ -11,6 +11,7 @@ import type { Game } from "../../rules/game/game";
 import type { RestRecord, ShakeRecord } from "../../rules/game/records";
 import { drop } from "../../rules/game/rest";
 import { shake } from "../../rules/game/shake";
+import { PINNED_TIMING } from "../../rules/timing";
 import {
   COLUMNS,
   type Fall,
@@ -38,7 +39,7 @@ function played<R extends RestRecord | ShakeRecord>(
 ): Played<R> {
   const { record, tray } = pressedOn(name, press);
   const timeline = timelineFor(record, PINNED_FEEL, tray);
-  return { record, tray, beats: beatsOf(record), timeline };
+  return { record, tray, beats: beatsOf(record, PINNED_TIMING), timeline };
 }
 
 /** Returns a time rounded up to the next 10 ms, as a storyboard captions it. */
@@ -517,6 +518,9 @@ describe("the storyboard game-over", () => {
     expect({
       endMs: timeline.endMs,
       done: timeline.endMs <= 1510,
-    }).toEqual({ endMs: beats.readyAfterMs + nodOffMs(), done: true });
+    }).toEqual({
+      endMs: beats.readyAfterMs + nodOffMs(PINNED_TIMING),
+      done: true,
+    });
   });
 });

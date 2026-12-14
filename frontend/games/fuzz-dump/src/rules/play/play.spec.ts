@@ -38,7 +38,7 @@ function hearer(): {
 
 describe("FuzzDumpPlay", () => {
   it("moves the field on a step for each millisecond a frame takes", () => {
-    const play = startPlay(1);
+    const play = startPlay(1, PINNED_TIMING);
 
     play.advance(40, NO_COMMANDS, () => undefined);
     play.advance(25, NO_COMMANDS, () => undefined);
@@ -47,7 +47,7 @@ describe("FuzzDumpPlay", () => {
   });
 
   it("hands on each of the field's events once, oldest first, with the step it happened at", () => {
-    const play = startPlay(1);
+    const play = startPlay(1, PINNED_TIMING);
     const { heard, hear } = hearer();
     play.advance(16, NO_COMMANDS, () => undefined);
     play.field.events.add(stepOf(3), { type: "moved", by: 1 });
@@ -63,7 +63,7 @@ describe("FuzzDumpPlay", () => {
   });
 
   it("takes a frame's commands at its first step, before its millisecond plays", () => {
-    const play = startPlay(1);
+    const play = startPlay(1, PINNED_TIMING);
     const { heard, hear } = hearer();
     play.advance(16, NO_COMMANDS, () => undefined);
 
@@ -73,7 +73,7 @@ describe("FuzzDumpPlay", () => {
   });
 
   it("keeps the commands of a frame too short for a step for the next frame's first step", () => {
-    const play = startPlay(1);
+    const play = startPlay(1, PINNED_TIMING);
     const { heard, hear } = hearer();
     play.advance(0.5, { commands: [{ type: "move", by: -1 }] }, hear);
 
@@ -87,7 +87,7 @@ describe("FuzzDumpPlay", () => {
 
   it("begins at the game's first step, the pile at rest, its first clump coming in", () => {
     const { clump } = newGame(7);
-    const play = startPlay(7);
+    const play = startPlay(7, PINNED_TIMING);
     const { heard, hear } = hearer();
 
     play.advance(0, NO_COMMANDS, hear);
@@ -229,7 +229,7 @@ describe("a game played by a timing", () => {
   });
 
   it("lets the clump fall by a timing handed to the play from its next step", () => {
-    const play = startPlay(1);
+    const play = startPlay(1, PINNED_TIMING);
     const before = playUntil(play, 200);
 
     play.tune({ ...PINNED_TIMING, fallMsByLevel: [50] });
@@ -322,7 +322,7 @@ describe("a game played by a timing", () => {
 
 describe("FuzzDumpPlay.gameShown()", () => {
   it("shows the clump settling once it lies on the pile", () => {
-    const play = playOf(gameOn([], ON_FLOOR));
+    const play = playOf(gameOn([], ON_FLOOR), PINNED_TIMING);
 
     play.advance(16, NO_COMMANDS, () => undefined);
 
@@ -330,7 +330,7 @@ describe("FuzzDumpPlay.gameShown()", () => {
   });
 
   it("shows no settle while the clump has room to fall", () => {
-    const play = playOf(gameOn([], entryOf("tee")));
+    const play = playOf(gameOn([], entryOf("tee")), PINNED_TIMING);
 
     play.advance(16, NO_COMMANDS, () => undefined);
 
@@ -338,7 +338,7 @@ describe("FuzzDumpPlay.gameShown()", () => {
   });
 
   it("shows no settle while Relaxed holds the clump on the pile", () => {
-    const play = playOf(gameOn([], ON_FLOOR));
+    const play = playOf(gameOn([], ON_FLOOR), PINNED_TIMING);
 
     play.advance(
       16,
@@ -350,7 +350,7 @@ describe("FuzzDumpPlay.gameShown()", () => {
   });
 
   it("shows no settle while the pile is busy under a clump on it", () => {
-    const play = playOf(gameOn([], ON_FLOOR));
+    const play = playOf(gameOn([], ON_FLOOR), PINNED_TIMING);
     play.field.busyUntil = stepOf(500);
 
     play.advance(16, NO_COMMANDS, () => undefined);
@@ -362,7 +362,7 @@ describe("FuzzDumpPlay.gameShown()", () => {
     const game = gameOn([], ON_FLOOR);
     game.over = true;
 
-    const play = playOf(game);
+    const play = playOf(game, PINNED_TIMING);
 
     expect(play.gameShown().settling).toBe(false);
   });
@@ -370,7 +370,7 @@ describe("FuzzDumpPlay.gameShown()", () => {
 
 describe("FuzzDumpPlay.settleChanged()", () => {
   it("tells a game shown before Relaxed held the clump on the pile from the game now", () => {
-    const play = playOf(gameOn([], ON_FLOOR));
+    const play = playOf(gameOn([], ON_FLOOR), PINNED_TIMING);
     const shown = play.gameShown();
 
     play.advance(
@@ -383,7 +383,7 @@ describe("FuzzDumpPlay.settleChanged()", () => {
   });
 
   it("tells a game shown before the pile's busy time ended under a clump on it from the game now", () => {
-    const play = playOf(gameOn([], ON_FLOOR));
+    const play = playOf(gameOn([], ON_FLOOR), PINNED_TIMING);
     play.field.busyUntil = stepOf(10);
     const shown = play.gameShown();
 
@@ -393,7 +393,7 @@ describe("FuzzDumpPlay.settleChanged()", () => {
   });
 
   it("finds no change while the clump shown settling settles on", () => {
-    const play = playOf(gameOn([], ON_FLOOR));
+    const play = playOf(gameOn([], ON_FLOOR), PINNED_TIMING);
     const shown = play.gameShown();
 
     play.advance(16, NO_COMMANDS, () => undefined);

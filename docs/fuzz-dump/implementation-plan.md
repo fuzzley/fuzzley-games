@@ -361,10 +361,10 @@ glance, tell, worry, doze and blinks (`src/view/life/life_feel.ts`,
 `PINNED_LIFE_FEEL`). The fuzzball's fill, 0.985 of its square, is the art's
 (`FILL`), in no record. Every number `beatsOf()` reads, those inside a wave
 among them, is a `Timing`'s, with the clock's; `feel.ts` holds only numbers no
-beat reads. The rules and the view read `PINNED_TIMING` only where no timing is
-handed in: the play carries a `Timing` (`startPlay(seed, timing)`, tuned with
-`play.tune()`), and each rest's and shake's event carries the timing its beats
-were reckoned by, which the view's timelines and the life read, so the motion
+beat reads. The rules and the view never read `PINNED_TIMING` themselves: every
+reckoning is handed a `Timing`, the play carries one (`startPlay(seed, timing)`,
+tuned with `play.tune()`), and each rest's and shake's event carries the timing
+its beats were reckoned by, which the view's timelines and the life read, so the motion
 and the busy pile can't disagree (R3, added during the build). The touch
 numbers, a swipe up of 1.5 squares for the pocket among them, are a fourth
 record, `TOUCH_FEEL` (C10). Each is pinned by its spec, which changes only at

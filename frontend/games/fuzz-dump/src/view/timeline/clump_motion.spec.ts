@@ -1,6 +1,7 @@
 import type { RestRecord, ShakeRecord } from "../../rules/game/records";
 import type { PlayEvent } from "../../rules/play/events";
 import { stepOf } from "../../rules/play/steps";
+import { PINNED_TIMING } from "../../rules/timing";
 import {
   type ClumpLook,
   type ClumpMemory,
@@ -187,18 +188,20 @@ describe("rememberClump()", () => {
       record: STILL_REST,
       at: stepOf(1010),
       busyUntil: stepOf(1100),
+      timing: PINNED_TIMING,
     },
     {
       type: "shook",
       record: STILL_SHAKE,
       at: stepOf(1010),
       busyUntil: stepOf(1500),
+      timing: PINNED_TIMING,
     },
     { type: "pocketed", swapped: true },
     { type: "meterFull" },
     { type: "level", level: 2, newShapes: false },
     { type: "nearRim", near: true },
-    { type: "over", at: stepOf(1010), byRest: true },
+    { type: "over", at: stepOf(1010), byRest: true, timing: PINNED_TIMING },
   ])("keeps nothing of a $type event", (event) => {
     const memory = heard([
       [1000, SQUEEZED_LEFT],

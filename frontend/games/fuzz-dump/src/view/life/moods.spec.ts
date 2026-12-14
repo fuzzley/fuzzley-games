@@ -494,7 +494,7 @@ describe("moodsOf()'s dozing", () => {
         0,
       );
       heardRest(memory, record, 5000);
-      const { falls } = itemAt(beatsOf(record).waves, 0);
+      const { falls } = itemAt(beatsOf(record, PINNED_TIMING).waves, 0);
       const landed = 5000 + itemAt(falls, fall).landMs;
 
       const moods = moodsAt(gameOn(TWO_COLUMNS, null), landed + after, memory);
@@ -564,7 +564,7 @@ describe("moodsOf()'s game over", () => {
   /** The first whole millisecond of play at which the stick's first fuzzball has started to nod off, by the pinned timing, the pile at rest at 1,500 ms. */
   function firstNodsOffAt(): number {
     const [first] = squaresOf(OVER_A_GAP.clump!);
-    return Math.ceil(1500 + nodsOffAfterMs(first!));
+    return Math.ceil(1500 + nodsOffAfterMs(first!, PINNED_TIMING));
   }
 
   /** The mood of the stick's first fuzzball. */
@@ -619,7 +619,12 @@ describe("moodsOf()'s game over", () => {
     const game = stickOver("2.2..1..");
     game.over = true;
     const memory = heardRest(createMemory(), restOf([]), 1000, 1500);
-    remember(memory, { type: "over", at: stepOf(1010), byRest: false });
+    remember(memory, {
+      type: "over",
+      at: stepOf(1010),
+      byRest: false,
+      timing: PINNED_TIMING,
+    });
 
     const moods = moodsAt(game, 1010, memory, true, SELDOM_BLINKING);
 
@@ -686,7 +691,7 @@ describe("moodsOf()'s blinks", () => {
   it("blinks a fuzzball a while after it falls in a chain, as its fall lands", () => {
     const record = restOf([], { cleared: [], falls: [{ ids: [3], by: 2 }] });
     const memory = heardRest(createMemory(), record, 1000);
-    const { falls } = itemAt(beatsOf(record).waves, 0);
+    const { falls } = itemAt(beatsOf(record, PINNED_TIMING).waves, 0);
     const landed = 1000 + itemAt(falls, 0).landMs;
 
     const moods = blinkingAt(OVER_A_GAP, landed + 30, SELDOM_BLINKING, memory);

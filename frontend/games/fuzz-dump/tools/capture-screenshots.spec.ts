@@ -2,6 +2,7 @@ import { recordingPrinter } from "@fz/dev/script";
 import type { RestRecord } from "../src/rules/game/records";
 import { playOf } from "../src/rules/play/play";
 import { readSavedGame } from "../src/rules/run/saved_game";
+import { PINNED_TIMING } from "../src/rules/timing";
 import { SCENES } from "../src/testing/scenes";
 import { SCREENSHOT_API } from "../src/testing/screenshot_api";
 import viteConfig from "../vite.config";
@@ -69,7 +70,7 @@ describe("SHOWN_BOARD", () => {
     const { stored } = storedGame(SCREENSHOT_API, SHOWN_BOARD);
     const game = readSavedGame(JSON.parse(stored));
     if (game === null) throw new Error("The page wouldn't take the game up.");
-    const play = playOf(game);
+    const play = playOf(game, PINNED_TIMING);
     const rested: RestRecord[] = [];
 
     play.advance(16, { commands: [{ type: "drop" }] }, ({ event }) => {

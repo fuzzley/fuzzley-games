@@ -12,6 +12,7 @@ import { levelFor } from "../../rules/game/levels";
 import { shownGame } from "../../rules/game/shown";
 import type { PlayEvent } from "../../rules/play/events";
 import { describeEvent, shapeWords } from "../../rules/run/describe";
+import { PINNED_TIMING } from "../../rules/timing";
 import { COLUMNS, ROWS } from "../../rules/tray/tray";
 import { gameOn } from "../../testing/game_on";
 import { goldenGamesOf } from "../../testing/golden";
@@ -937,7 +938,7 @@ describe("GameService", () => {
       countOut(game);
 
       game.command({ type: "drop" });
-      playFor(game, LAST_REST_ENDS_MS + nodOffMs());
+      playFor(game, LAST_REST_ENDS_MS + nodOffMs(PINNED_TIMING));
 
       expect({
         outcome: game.outcome(),
@@ -1063,7 +1064,7 @@ describe("GameService", () => {
     it("keeps the card shut while the pile nods off", () => {
       const game = droppedLast(
         lastRest(500),
-        LAST_REST_ENDS_MS + nodOffMs() - FRAME_MS,
+        LAST_REST_ENDS_MS + nodOffMs(PINNED_TIMING) - FRAME_MS,
       );
 
       expect({
@@ -1073,7 +1074,10 @@ describe("GameService", () => {
     });
 
     it("opens the card once the pile has nodded off, on a new best with the best sound", () => {
-      const game = droppedLast(lastRest(500), LAST_REST_ENDS_MS + nodOffMs());
+      const game = droppedLast(
+        lastRest(500),
+        LAST_REST_ENDS_MS + nodOffMs(PINNED_TIMING),
+      );
 
       expect({
         resultOpen: game.resultOpen(),
@@ -1091,7 +1095,10 @@ describe("GameService", () => {
     it("shows the best a game fell short of, with no best sound", () => {
       TestBed.inject(RecordsService).recordEnd(2000, false);
 
-      const game = droppedLast(lastRest(500), LAST_REST_ENDS_MS + nodOffMs());
+      const game = droppedLast(
+        lastRest(500),
+        LAST_REST_ENDS_MS + nodOffMs(PINNED_TIMING),
+      );
 
       expect({
         best: game.best(),
@@ -1105,7 +1112,10 @@ describe("GameService", () => {
       const left = lastRest(500);
       left.relaxed = true;
 
-      const game = droppedLast(left, LAST_REST_ENDS_MS + nodOffMs());
+      const game = droppedLast(
+        left,
+        LAST_REST_ENDS_MS + nodOffMs(PINNED_TIMING),
+      );
 
       expect({ best: game.best(), newBest: game.newBest() }).toEqual({
         best: 500,
@@ -1114,7 +1124,10 @@ describe("GameService", () => {
     });
 
     it("shuts the card as a new game begins", async () => {
-      const game = droppedLast(lastRest(500), LAST_REST_ENDS_MS + nodOffMs());
+      const game = droppedLast(
+        lastRest(500),
+        LAST_REST_ENDS_MS + nodOffMs(PINNED_TIMING),
+      );
 
       await game.newGame();
 
@@ -1193,7 +1206,7 @@ describe("GameService", () => {
       const game = droppedLast(lastRest(500), 48);
 
       TestBed.inject(TuningService).tuning.tune("nodOffTailMs", 2000);
-      playFor(game, LAST_REST_ENDS_MS + nodOffMs() - 48);
+      playFor(game, LAST_REST_ENDS_MS + nodOffMs(PINNED_TIMING) - 48);
 
       expect(game.resultOpen()).toBe(true);
     });

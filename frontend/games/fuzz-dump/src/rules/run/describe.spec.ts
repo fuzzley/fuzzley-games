@@ -10,6 +10,7 @@ import { SHAKE_COST } from "../game/scoring";
 import { shake } from "../game/shake";
 import type { PlayEvent } from "../play/events";
 import { stepOf } from "../play/steps";
+import { PINNED_TIMING } from "../timing";
 import {
   describeEvent,
   describeEvents,
@@ -25,7 +26,13 @@ function restedWith(record: RestRecord | null): PlayEvent {
   if (record === null) {
     throw new Error("The scene's clump came to rest nowhere.");
   }
-  return { type: "rested", record, at: stepOf(0), busyUntil: stepOf(90) };
+  return {
+    type: "rested",
+    record,
+    at: stepOf(0),
+    busyUntil: stepOf(90),
+    timing: PINNED_TIMING,
+  };
 }
 
 /** Returns the event of a shake that left a record. */
@@ -33,7 +40,13 @@ function shookWith(record: ShakeRecord | null): PlayEvent {
   if (record === null) {
     throw new Error("The scene's meter wasn't full.");
   }
-  return { type: "shook", record, at: stepOf(0), busyUntil: stepOf(470) };
+  return {
+    type: "shook",
+    record,
+    at: stepOf(0),
+    busyUntil: stepOf(470),
+    timing: PINNED_TIMING,
+  };
 }
 
 describe("describeEvent()", () => {
@@ -91,7 +104,10 @@ describe("describeEvent()", () => {
     [{ type: "meterFull" }, "Shake ready"],
     [{ type: "level", level: 2, newShapes: true }, "Level 2, new shapes"],
     [{ type: "level", level: 4, newShapes: false }, "Level 4"],
-    [{ type: "over", at: stepOf(900), byRest: true }, "Game over"],
+    [
+      { type: "over", at: stepOf(900), byRest: true, timing: PINNED_TIMING },
+      "Game over",
+    ],
   ])("says %j as %j", (event, words) => {
     expect(describeEvent(event)).toBe(words);
   });
@@ -136,7 +152,10 @@ describe("lineOf()", () => {
     [{ type: "level", level: 3, newShapes: true }, "Level 3, new shapes"],
     [{ type: "level", level: 9, newShapes: false }, "Level 9"],
     [{ type: "arrived", shape: "tee", fromPocket: false }, null],
-    [{ type: "over", at: stepOf(900), byRest: true }, null],
+    [
+      { type: "over", at: stepOf(900), byRest: true, timing: PINNED_TIMING },
+      null,
+    ],
   ])("shows %j as %j", (event, line) => {
     expect(lineOf(event)).toBe(line);
   });
