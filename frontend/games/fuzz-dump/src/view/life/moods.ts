@@ -3,7 +3,7 @@
 // alone, so the same moment always looks the same. The eyes follow the game,
 // never the pointer.
 
-import { squareOf } from "@fz/core/grid";
+import { type Square, squareOf } from "@fz/core/grid";
 import type { Shift } from "@fz/core/motion";
 import { itemAt } from "@fz/core/records";
 import { beatsOf } from "../../rules/beats/beats";
@@ -11,11 +11,12 @@ import { squaresOf } from "../../rules/clumps/clump";
 import type { RestRecord } from "../../rules/game/records";
 import type { ShownGame } from "../../rules/game/shown";
 import { type PlayEvent, reckonedWith } from "../../rules/play/events";
-import type { Timing } from "../../rules/timing";
+import { PINNED_TIMING, type Timing } from "../../rules/timing";
 import { landingOf } from "../../rules/tray/landing";
 import { COLUMNS, type Placed, type Tray } from "../../rules/tray/tray";
 import type { Eyes } from "../art/frame_names";
 import { clumpFuzzballId } from "../board/clump_ids";
+import { nodsOffAfterMs } from "../timeline/end";
 import type { Feel } from "../timeline/feel";
 import { type PlayMs, playMsAtStep, playMsOf } from "../timeline/play_ms";
 import { isBlinking } from "./blink";
@@ -58,6 +59,8 @@ export interface LifeMemory {
   glance: Glance | null;
   /** When the pile is at rest again after the latest rest or shake, as the rules keep it busy. */
   busyUntil: PlayMs;
+  /** The timing the latest rest was reckoned with, by which a clump the game ended on nods off. */
+  timing: Timing;
 }
 
 /** A fuzzball at peace: at rest with the rest face, looking ahead, its fur flat, standing as it rests. */
@@ -72,6 +75,9 @@ export const AT_PEACE: Mood = {
 /** A fuzzball dozing, its eyes shut, looking nowhere. */
 const DOZING: Mood = { ...AT_PEACE, face: "sleepy" };
 
+/** A fuzzball nodding off, the blink before it dozes. */
+const NODDING: Mood = { ...AT_PEACE, face: "blink" };
+
 /** Returns a memory of no past, as a game begins. */
 export function createMemory(): LifeMemory {
   return {
@@ -80,6 +86,7 @@ export function createMemory(): LifeMemory {
     shookAt: null,
     glance: null,
     busyUntil: playMsOf(0),
+    timing: PINNED_TIMING,
   };
 }
 
@@ -91,7 +98,8 @@ export function createMemory(): LifeMemory {
  * shape's cells.
  *
  * A fuzzball in the tray that is awake blinks now and then, keeping where it
- * looks. Once the game is over and its moment done, every fuzzball dozes.
+ * looks. Once the game is over and its moment done, those in the tray doze,
+ * and the clump the game ended on nods off with them.
  */
 export function moodsOf(
   game: ShownGame,
@@ -100,7 +108,9 @@ export function moodsOf(
   feel: Feel,
   life: LifeFeel,
 ): Moods {
-  if (game.over && now >= memory.busyUntil) return asleep(game);
+  if (game.over && now >= memory.busyUntil) {
+    return asleep(game, memory, now, feel, life);
+  }
   const moods = new Map<number, Mood>();
   const resting: Resting = {
     tray: game.tray,
@@ -183,6 +193,7 @@ export function remember(
         reckonedWith(event),
       );
       memory.busyUntil = playMsAtStep(event.busyUntil);
+      memory.timing = reckonedWith(event);
       return;
     case "shook":
       memory.shookAt = playMsAtStep(event.at);
@@ -229,18 +240,50 @@ function restingMood(place: number, resting: Resting): Mood {
   return isDozing(tray, place, memory, now, life) ? DOZING : AT_PEACE;
 }
 
-/** Returns every fuzzball of a game over dozing, those in the tray and any of the clump in play. */
-function asleep(game: ShownGame): Moods {
+/**
+ * Returns the moods of a game over: those in the tray dozing, as the end's
+ * moment leaves them, and any of the clump the game ended on nodding off
+ * with them.
+ */
+function asleep(
+  game: ShownGame,
+  memory: LifeMemory,
+  now: PlayMs,
+  feel: Feel,
+  life: LifeFeel,
+): Moods {
   const moods = new Map<number, Mood>();
   for (const cell of game.tray) {
     if (cell !== null) moods.set(cell.id, DOZING);
   }
   if (game.clump !== null) {
-    squaresOf(game.clump).forEach((_, place) => {
-      moods.set(clumpFuzzballId(place), DOZING);
+    squaresOf(game.clump).forEach((square, place) => {
+      moods.set(
+        clumpFuzzballId(place),
+        noddingOff(square, memory, now, feel, life),
+      );
     });
   }
   return moods;
+}
+
+/**
+ * Returns how a fuzzball of the clump the game ended on nods off, as the
+ * end's moment has each in the tray do: looking down as it fell till
+ * `nodsOffAfterMs()` of its square after the pile came to rest, by the
+ * timing the rest was reckoned with, then blinking, then dozing.
+ */
+function noddingOff(
+  square: Square,
+  memory: LifeMemory,
+  now: PlayMs,
+  feel: Feel,
+  life: LifeFeel,
+): Mood {
+  const sinceMs =
+    now - memory.busyUntil - nodsOffAfterMs(square, memory.timing);
+  if (sinceMs < 0) return fallingMood(memory, now, life);
+  return sinceMs < feel.blink.blinkMs ? NODDING : DOZING;
 }
 
 /**

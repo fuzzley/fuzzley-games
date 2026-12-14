@@ -16,6 +16,7 @@ import { type ShownGame, shownGame } from "../rules/game/shown";
 import type { Command } from "../rules/play/commands";
 import type { PlayEvent } from "../rules/play/events";
 import { createField } from "../rules/play/field";
+import type { Step } from "../rules/play/steps";
 import { FuzzDumpPlay, startPlay } from "../rules/play/play";
 import {
   type FuzzDumpScene,
@@ -52,6 +53,8 @@ export class SceneShell implements FuzzDumpSceneOptions {
    * end's moment plays out.
    */
   playing = true;
+  /** The step the game ended at, as the play logged its end, or null before it ends. */
+  overAt: Step | null = null;
   /** The chrome over the canvas. */
   chrome: Insets = NO_INSETS;
   /** The palette the board is drawn in. */
@@ -104,8 +107,11 @@ export class SceneShell implements FuzzDumpSceneOptions {
 
   readonly tick = (deltaMs: number, hear: (event: PlayEvent) => void): void => {
     this.ticks.push(deltaMs);
-    this.play.advance(deltaMs, { commands: this.queued }, ({ event }) => {
-      if (event.type === "over") this.playing = false;
+    this.play.advance(deltaMs, { commands: this.queued }, ({ at, event }) => {
+      if (event.type === "over") {
+        this.playing = false;
+        this.overAt = at;
+      }
       this.heard.push(event);
       hear(event);
     });

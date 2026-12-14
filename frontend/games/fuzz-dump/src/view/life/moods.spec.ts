@@ -3,12 +3,14 @@ import { itemAt } from "@fz/core/records";
 import { beatsOf } from "../../rules/beats/beats";
 import { type Game, newGame } from "../../rules/game/game";
 import type { RestRecord } from "../../rules/game/records";
+import { squaresOf } from "../../rules/clumps/clump";
 import { shownGame } from "../../rules/game/shown";
 import { stepOf } from "../../rules/play/steps";
-import { PINNED_TIMING } from "../../rules/timing";
+import { PINNED_TIMING, type Timing } from "../../rules/timing";
 import { COLUMNS, type Placed } from "../../rules/tray/tray";
 import { gameOn } from "../../testing/game_on";
 import { clumpFuzzballId } from "../board/clump_ids";
+import { nodsOffAfterMs } from "../timeline/end";
 import type { Feel } from "../timeline/feel";
 import { playMsOf } from "../timeline/play_ms";
 import {
@@ -115,6 +117,7 @@ function restedAt(ms: number, busyUntilMs: number): LifeMemory {
     },
     at: stepOf(ms),
     busyUntil: stepOf(busyUntilMs),
+    timing: PINNED_TIMING,
   });
   return memory;
 }
@@ -134,6 +137,7 @@ function shakenAt(ms: number, busyUntilMs: number): LifeMemory {
     },
     at: stepOf(ms),
     busyUntil: stepOf(busyUntilMs),
+    timing: PINNED_TIMING,
   });
   return memory;
 }
@@ -200,18 +204,24 @@ function restOf(
   };
 }
 
-/** Keeps a rest in a memory, heard at a time of play, the pile busy till another or no longer, and returns the memory. */
+/**
+ * Keeps a rest in a memory, heard at a time of play, the pile busy till
+ * another or no longer, reckoned with a timing, the pinned one unless
+ * given, and returns the memory.
+ */
 function heardRest(
   memory: LifeMemory,
   record: RestRecord,
   ms: number,
   busyUntilMs = ms,
+  timing: Timing = PINNED_TIMING,
 ): LifeMemory {
   remember(memory, {
     type: "rested",
     record,
     at: stepOf(ms),
     busyUntil: stepOf(busyUntilMs),
+    timing,
   });
   return memory;
 }
@@ -507,6 +517,7 @@ describe("moodsOf()'s dozing", () => {
       },
       at: stepOf(5000),
       busyUntil: stepOf(5000),
+      timing: PINNED_TIMING,
     });
 
     const moods = moodsAt(gameOn(UNDER_3, null), 17000, memory);
@@ -542,20 +553,60 @@ describe("moodsOf()'s dozing", () => {
 });
 
 describe("moodsOf()'s game over", () => {
-  /** The stick over a gap, the game over with its last rest, the pile busy till 1,500 ms. */
-  function overAt(ms: number): Moods {
+  /** Returns the moods of the stick over a gap, the game over with its last rest, reckoned with a timing, the pinned one unless given, the pile busy till 1,500 ms, under blinks of 100 ms that come only as the pile nods off. */
+  function overAt(ms: number, timing: Timing = PINNED_TIMING): Moods {
     const game = stickOver("2.2..1..");
     game.over = true;
-    const memory = heardRest(createMemory(), restOf([]), 1000, 1500);
-    return moodsAt(game, ms, memory);
+    const memory = heardRest(createMemory(), restOf([]), 1000, 1500, timing);
+    return moodsAt(game, ms, memory, true, SELDOM_BLINKING);
   }
 
-  it("has every fuzzball doze once the game's last moment is done, the clump's too", () => {
+  /** The first whole millisecond of play at which the stick's first fuzzball has started to nod off, by the pinned timing, the pile at rest at 1,500 ms. */
+  function firstNodsOffAt(): number {
+    const [first] = squaresOf(OVER_A_GAP.clump!);
+    return Math.ceil(1500 + nodsOffAfterMs(first!));
+  }
+
+  /** The mood of the stick's first fuzzball. */
+  function firstOfStick(moods: Moods): Mood | undefined {
+    return moods.get(clumpFuzzballId(0));
+  }
+
+  it("has every fuzzball in the tray doze once the game's last moment is done", () => {
     const moods = overAt(1500);
 
-    expect([...moods.values()]).toEqual(
-      Array.from({ length: 6 }, () => ({ ...AT_PEACE, face: "sleepy" })),
+    expect([1, 2, 3].map((id) => moods.get(id))).toEqual(
+      Array.from({ length: 3 }, () => ({ ...AT_PEACE, face: "sleepy" })),
     );
+  });
+
+  it("keeps the clump the game ended on looking down till its square's turn to nod off", () => {
+    const moods = overAt(firstNodsOffAt() - 1);
+
+    expect(firstOfStick(moods)).toEqual({ ...AT_PEACE, gaze: { x: 0, y: 1 } });
+  });
+
+  it("has it blink as its square's turn comes", () => {
+    const moods = overAt(firstNodsOffAt() + 1);
+
+    expect(firstOfStick(moods)).toEqual({ ...AT_PEACE, face: "blink" });
+  });
+
+  it("has it doze a blink after", () => {
+    const moods = overAt(firstNodsOffAt() + SELDOM_BLINKING.blink.blinkMs + 1);
+
+    expect(firstOfStick(moods)).toEqual({ ...AT_PEACE, face: "sleepy" });
+  });
+
+  it("nods it off by the timing the game's last rest was reckoned with", () => {
+    const slower: Timing = {
+      ...PINNED_TIMING,
+      nodOffSquareMs: 2 * PINNED_TIMING.nodOffSquareMs,
+    };
+
+    const moods = overAt(firstNodsOffAt() + 1, slower);
+
+    expect(firstOfStick(moods)).toEqual({ ...AT_PEACE, gaze: { x: 0, y: 1 } });
   });
 
   it("leaves the fuzzballs as they were while the game's last moment plays", () => {
@@ -726,6 +777,7 @@ describe("remember()", () => {
       },
       at: stepOf(1000),
       busyUntil: stepOf(1200),
+      timing: PINNED_TIMING,
     });
 
     expect(memory.shookAt).toBeNull();
@@ -759,6 +811,7 @@ describe("remember()", () => {
       },
       at: stepOf(5000),
       busyUntil: stepOf(6000),
+      timing: PINNED_TIMING,
     });
 
     expect([memory.wokeAt.has(4), memory.landedAt.has(4)]).toEqual([

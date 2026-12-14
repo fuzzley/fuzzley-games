@@ -3,9 +3,9 @@ import type { PixelRect } from "@fz/phaser/layout";
 import { pixelRatioOf } from "@fz/phaser/scene";
 import type { Clump } from "../rules/clumps/clump";
 import { SHAKE_COST } from "../rules/game/scoring";
-import type { PlayEvent } from "../rules/play/events";
+import { nodOffMs } from "../rules/beats/beats";
+import { type PlayEvent, reckonedWith } from "../rules/play/events";
 import { gameOn } from "../testing/game_on";
-import { gameOfScene } from "../testing/scenes";
 import {
   type Board,
   DARK,
@@ -15,6 +15,7 @@ import {
   startBoard,
 } from "../testing/scene_shell";
 import { clumpFuzzballId } from "../view/board/clump_ids";
+import { eyesFrame } from "../view/art/frame_names";
 import type { FuzzballDraw } from "../view/board/frame";
 import { type BoardLayout, layoutOf } from "../view/board/layout";
 import { PINNED_LIFE_FEEL } from "../view/life/life_feel";
@@ -257,18 +258,6 @@ describe("FuzzDumpScene", () => {
       }).toEqual({ kept: true, pastItsEnd: true });
     });
 
-    it("keeps a game's end past it, its pile held asleep", async () => {
-      const { shell, run, scene } = await startBoard(
-        new SceneShell(gameOfScene("game-over")),
-      );
-      shell.command({ type: "drop" });
-      run.advance(16);
-
-      run.advance(scene.moment!.timeline.endMs + 500, 16);
-
-      expect(scene.moment).not.toBeNull();
-    });
-
     it("lets a moment go once it is over", async () => {
       const { run, scene } = await justDropped();
 
@@ -438,6 +427,65 @@ describe("FuzzDumpScene", () => {
       run.advance(16);
 
       expect(scene.clumpLook.x).toBe(0);
+    });
+  });
+
+  describe("the end", () => {
+    /**
+     * Returns a board whose game has just ended, its square clump dropped
+     * half above the tray onto a pile up to the sky's lower row, so it has
+     * no room to rest and stays in play.
+     */
+    async function overBoard(): Promise<Board> {
+      const pile = Array.from({ length: 15 }, () => "...33...");
+      const board = await startBoard(
+        new SceneShell(
+          gameOn(pile, { shape: "square", turn: 0, at: { x: 3, y: -1 } }),
+        ),
+      );
+      dropTillOver(board, 200);
+      return board;
+    }
+
+    it("plays the end out as long as the shell waits to show the result, the nod-off after the game ends", async () => {
+      const { shell, scene } = await overBoard();
+
+      const end = scene.moment!.startMs + scene.moment!.timeline.endMs;
+
+      expect(end).toBe(
+        playMsAtStep(shell.overAt!) + nodOffMs(reckonedWith(lastRest(shell)!)),
+      );
+    });
+
+    it("keeps the clump the game ended on awake as the pile begins to nod off", async () => {
+      const { scene } = await overBoard();
+
+      const { eyes, look } = drawOf(scene, clumpFuzzballId(0));
+      expect({ eyes, lookingDown: look.y > 0 }).toEqual({
+        eyes: eyesFrame("rest"),
+        lookingDown: true,
+      });
+    });
+
+    it("lets the end go once the pile has nodded off, every fuzzball asleep", async () => {
+      const { run, scene } = await overBoard();
+
+      run.advance(2000);
+
+      expect({
+        moment: scene.moment,
+        eyes: new Set(scene.frame.fuzzballs.map(({ eyes }) => eyes)),
+      }).toEqual({ moment: null, eyes: new Set([eyesFrame("sleepy")]) });
+    });
+
+    it("works the frame out no more once the pile is asleep", async () => {
+      const { run, scene } = await overBoard();
+      run.advance(2000);
+      const before = scene.frame;
+
+      run.advance(48, 16);
+
+      expect(scene.frame).toBe(before);
     });
   });
 
