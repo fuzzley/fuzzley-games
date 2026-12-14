@@ -109,6 +109,15 @@ export class BoardSounds {
     this.cuedUntil = ms;
   }
 
+  /**
+   * Takes up a moment in place of the one whose cues it hears, played from
+   * the same start, as one built again in a new feel is, so none of its
+   * cues already heard plays again.
+   */
+  retake(moment: Moment): void {
+    this.cued = moment;
+  }
+
   /** Follows the Sound setting, and plays each sound the frame called for, once. */
   play(wanted: boolean): void {
     this.player.follow(wanted);

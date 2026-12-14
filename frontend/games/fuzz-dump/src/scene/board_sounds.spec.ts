@@ -115,6 +115,17 @@ describe("BoardSounds", () => {
     expect(callsOf(played, "row-2")).toEqual([["row-2", 0, 0, 1]]);
   });
 
+  it("hears no cue again of the moment under way as Less motion plays it anew", async () => {
+    const { shell, run, played } = await overTwoRows();
+    shell.command({ type: "drop" });
+    run.advance(112);
+
+    shell.welcomesMotion = false;
+    run.advance(3000);
+
+    expect(callsOf(played, "crackle")).toEqual([["crackle", 0, 0, 1]]);
+  });
+
   it("plays a sound called for twice in a frame once, as high as it rose and as loud as its loudest call", async () => {
     const sounds = await bareSounds();
     const played = vi.spyOn(sounds.player, "playAt");

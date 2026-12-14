@@ -21,6 +21,7 @@ import { type CssRect, cssRectStyle, rectAttribute } from "@fz/phaser/layout";
 import { ThemeService } from "@fz/ui/theme";
 import { COLUMNS, ROWS, SKY_ROWS } from "../../rules/tray/tray";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
+import { TuningService } from "../debug/tuning.service";
 import { boardSession } from "../play/board_session";
 import { type BoardCard, GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
@@ -150,15 +151,21 @@ export class BoardComponent {
   /**
    * What the scene is handed: the session between it and the game, drawing
    * in the art's colors from the palette on the page, a new object when the
-   * art's roles or the palette's mode change.
+   * art's roles or the palette's mode change, by the numbers the debug menu
+   * tunes.
    */
-  private readonly sceneOptions = boardSession(this.game, this.settings, {
-    palette: boardPalette(inject(ThemeService)),
-    onLayout: (board) => {
-      this.laidOut.set(board);
+  private readonly sceneOptions = boardSession(
+    this.game,
+    this.settings,
+    inject(TuningService),
+    {
+      palette: boardPalette(inject(ThemeService)),
+      onLayout: (board) => {
+        this.laidOut.set(board);
+      },
+      held: inject(SHARED_HELD_WAYS),
     },
-    held: inject(SHARED_HELD_WAYS),
-  });
+  );
 
   /**
    * Loads the scene, and Phaser with it, only once the canvas asks, so the

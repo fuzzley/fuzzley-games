@@ -1,11 +1,13 @@
 import { TestBed } from "@angular/core/testing";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import type { CssRect } from "@fz/phaser/layout";
+import type { FuzzDumpSceneOptions } from "../../scene/fuzz_dump_scene";
 import { LIGHT_ART } from "../../testing/art_roles";
 import { type ArtPalette, artPalette } from "../../view/colors/art_palette";
 import { HeldWays } from "../../view/input/held_ways";
+import { TuningService } from "../debug/tuning.service";
 import { SettingsService } from "../settings/settings.service";
-import { type BoardSession, boardSession } from "./board_session";
+import { boardSession } from "./board_session";
 import { GameService } from "./game.service";
 
 /** The colors a board hands its session. */
@@ -16,7 +18,7 @@ const LAID_OUT: CssRect = { x: 10, y: 20, width: 300, height: 500 };
 
 /** Describes a session, the game it plays and where it last told the board it was laid out. */
 interface Session {
-  readonly session: BoardSession;
+  readonly session: FuzzDumpSceneOptions;
   readonly game: GameService;
   readonly laidOut: () => CssRect | null;
 }
@@ -25,13 +27,18 @@ interface Session {
 function startSession(): Session {
   let laidOut: CssRect | null = null;
   const game = TestBed.inject(GameService);
-  const session = boardSession(game, TestBed.inject(SettingsService), {
-    palette: () => PALETTE,
-    onLayout: (board) => {
-      laidOut = board;
+  const session = boardSession(
+    game,
+    TestBed.inject(SettingsService),
+    TestBed.inject(TuningService),
+    {
+      palette: () => PALETTE,
+      onLayout: (board) => {
+        laidOut = board;
+      },
+      held: new HeldWays(),
     },
-    held: new HeldWays(),
-  });
+  );
   return { session, game, laidOut: () => laidOut };
 }
 
@@ -108,6 +115,14 @@ describe("boardSession()", () => {
     TestBed.inject(SettingsService).update({ sound });
 
     expect(session.sound()).toBe(sound);
+  });
+
+  it("plays by the feel the debug menu tunes", () => {
+    const { session } = startSession();
+
+    TestBed.inject(TuningService).tuning.tune("glideMs", 77);
+
+    expect(session.feel().glideMs).toBe(77);
   });
 
   it("draws in the board's colors", () => {

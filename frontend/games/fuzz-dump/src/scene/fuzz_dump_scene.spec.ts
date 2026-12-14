@@ -162,6 +162,60 @@ describe("FuzzDumpScene", () => {
       expect(scene.moment?.timeline.feel).toEqual(feelFor(PINNED_FEEL, false));
     });
 
+    it("plays a moment in the feel the shell hands it", async () => {
+      const { shell, run, scene } = await startBoard();
+      shell.tunedFeel = { ...PINNED_FEEL, squash: 0.5 };
+
+      shell.command({ type: "drop" });
+      run.advance(16);
+
+      expect(scene.moment?.timeline.feel).toEqual(shell.tunedFeel);
+    });
+
+    it("keeps the numbers of the feel the shell hands it in Less motion", async () => {
+      const { shell, run, scene } = await startBoard();
+      shell.tunedFeel = { ...PINNED_FEEL, squash: 0.5 };
+      shell.welcomesMotion = false;
+
+      shell.command({ type: "drop" });
+      run.advance(16);
+
+      expect(scene.moment?.timeline.feel).toEqual(
+        feelFor(shell.tunedFeel, false),
+      );
+    });
+
+    it("shakes the board 3 frames into a shake while the player welcomes motion", async () => {
+      const { shell, run, scene } = await startBoard(fullMeter());
+      shell.command({ type: "shake" });
+
+      run.advance(48, 16);
+
+      const { scrollX, scrollY } = scene.cameras.main;
+      expect([scrollX, scrollY]).not.toEqual([0, 0]);
+    });
+
+    it("plays the moment under way in Less motion's feel at once, as the player turns it on, from the same start", async () => {
+      const { shell, run, scene } = await startBoard(fullMeter());
+      shell.command({ type: "shake" });
+      run.advance(32, 16);
+      const startMs = scene.moment?.startMs;
+
+      shell.welcomesMotion = false;
+      run.advance(16);
+
+      const { scrollX, scrollY } = scene.cameras.main;
+      expect({
+        feel: scene.moment?.timeline.feel,
+        startMs: scene.moment?.startMs,
+        scroll: [scrollX, scrollY],
+      }).toEqual({
+        feel: feelFor(PINNED_FEEL, false),
+        startMs,
+        scroll: [0, 0],
+      });
+    });
+
     it("plays a shake on the tray as it found it, so the fuzzballs it doesn't move stand on end too", async () => {
       const { shell, run, scene } = await startBoard(fullMeter());
 
@@ -314,6 +368,16 @@ describe("FuzzDumpScene", () => {
         scaleX: 1,
         scaleY: 1,
       });
+    });
+
+    it("draws a new clump in from as far above as the feel the shell hands it says", async () => {
+      const { shell, run, scene } = await startBoard();
+      shell.tunedFeel = { ...PINNED_FEEL, enterFromSquares: 1 };
+
+      shell.begin();
+      run.advance(16);
+
+      expect(scene.clumpLook.y).toBe(-1);
     });
 
     it("draws a move a column back on its frame", async () => {

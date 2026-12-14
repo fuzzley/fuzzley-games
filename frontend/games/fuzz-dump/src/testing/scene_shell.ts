@@ -26,6 +26,7 @@ import { type ArtPalette, artPalette } from "../view/colors/art_palette";
 import type { BoardCommand } from "../view/input/commands";
 import { HeldWays } from "../view/input/held_ways";
 import type { SoundName } from "../view/sounds/sounds";
+import { type Feel, PINNED_FEEL } from "../view/timeline/feel";
 import { type PlayMs, playMsAtStep } from "../view/timeline/play_ms";
 import { DARK_ART, LIGHT_ART } from "./art_roles";
 
@@ -58,6 +59,8 @@ export class SceneShell implements FuzzDumpSceneOptions {
   welcomesMotion = true;
   /** Whether the player wants sound. */
   wantsSound = true;
+  /** The view's feel the shell hands the scene, as the debug menu tunes it. */
+  tunedFeel: Feel = PINNED_FEEL;
   /** How many games have begun, as `run()` says. */
   games = 0;
   /** The ways the clump is held going, which the board's keys share with the shell's buttons. */
@@ -112,6 +115,7 @@ export class SceneShell implements FuzzDumpSceneOptions {
   readonly playMs = (): PlayMs => playMsAtStep(this.play.field.now);
   readonly palette = (): ArtPalette => this.colors;
   readonly motion = (): boolean => this.welcomesMotion;
+  readonly feel = (): Feel => this.tunedFeel;
   readonly sound = (): boolean => this.wantsSound;
   readonly sounds = (): readonly SoundName[] => this.cued.splice(0);
   readonly onLayout = (board: CssRect): void => {

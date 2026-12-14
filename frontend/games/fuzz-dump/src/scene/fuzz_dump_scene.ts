@@ -14,6 +14,7 @@ import type { ArtScale } from "@fz/phaser/shapes";
 import { type GameObjects, Scene } from "phaser";
 import type { ShownGame } from "../rules/game/shown";
 import type { PlayEvent } from "../rules/play/events";
+import type { Tray } from "../rules/tray/tray";
 import { type Frame, frameOf } from "../view/board/frame";
 import { type BoardLayout, layoutOf } from "../view/board/layout";
 import type { ArtPalette } from "../view/colors/art_palette";
@@ -41,6 +42,12 @@ import { StaticPainter } from "./painters/static_painter";
 import { TrayPainter } from "./painters/tray_painter";
 import { TuftPainter } from "./painters/tuft_painter";
 
+/** Describes the event a moment plays, and the tray as the moment found it, from which it is built again in a new feel. */
+interface MomentHeard {
+  readonly event: PlayEvent;
+  readonly tray: Tray;
+}
+
 /** The fuzzballs' moods while none has one of its own, so each is at peace. */
 const AT_PEACE_ALL: Moods = new Map();
 
@@ -65,6 +72,11 @@ export interface FuzzDumpSceneOptions {
   readonly palette: () => ArtPalette;
   /** Returns whether the player welcomes motion; without it, the board plays in Less motion's feel. */
   readonly motion: () => boolean;
+  /**
+   * Returns the view's feel before Less motion, the debug menu's tuned copy
+   * or the pinned one; a new value plays at once.
+   */
+  readonly feel: () => Feel;
   /** Returns whether the player wants sound, which the scene mutes the game's sound by. */
   readonly sound: () => boolean;
   /** Returns the shell's own sounds asked for since the last call, in order, which the scene takes and plays each frame so none piles up. */
@@ -80,7 +92,8 @@ export interface FuzzDumpSceneOptions {
 /**
  * Draws Fuzz Dump's board, and plays it by its keys: moves the game on
  * each frame, plays out each rest and shake the play hears as its moment,
- * in the feel the player set motion in, and draws the frame the board
+ * in the feel the shell hands it, as the player set motion, the moment
+ * under way played in a new one at once, and draws the frame the board
  * stands at, shaken as it has it, the clump in play moved by its own
  * motions, its art baked for the board's square in the shell's palette.
  * It plays the sound of each event the play hands on, of each cue of the
@@ -121,9 +134,12 @@ export class FuzzDumpScene extends Scene {
   private run!: number;
   /** What the clump's own motions keep of the events of the game on the board. */
   private clumpMemory: ClumpMemory = createClumpMemory();
-  /** The view's feel as the player last set motion, and that setting. */
+  /** The view's feel as the shell last handed it and the player last set motion, and those two. */
   private feel: Feel = PINNED_FEEL;
+  private tunedFeel: Feel = PINNED_FEEL;
   private welcomesMotion = true;
+  /** What the moment the board plays was built from, or null while it plays none. */
+  private momentHeard: MomentHeard | null = null;
   /** What the frame was last worked out from: the game shown, the layout and the moment as it stood. */
   private framedGame: ShownGame | null = null;
   private framedLayout: BoardLayout | null = null;
@@ -147,7 +163,6 @@ export class FuzzDumpScene extends Scene {
    */
   create(): void {
     this.run = this.options.run();
-    this.feelNow();
     this.measure();
     this.atlas = new BakedAtlas(
       this,
@@ -166,6 +181,7 @@ export class FuzzDumpScene extends Scene {
     );
     this.shake = new CameraShake(this.cameras.main, CAMERA_SCROLL);
     this.sounds = new BoardSounds(this);
+    this.feelNow();
     this.tray.paint(this.atlas.palette);
     this.place();
     this.frameNow();
@@ -179,17 +195,19 @@ export class FuzzDumpScene extends Scene {
 
   /**
    * Forgets the last game's past as a new one begins, takes the feel anew
-   * for a new setting of motion, moves the game on by the time the frame
-   * took, hears the shell's own sounds, the tick's among them, and the
-   * moment's cues up to now, lays the board out again on a new canvas or
-   * under new chrome, bakes its art again for a new square or palette,
-   * draws the frame it stands at, and plays the frame's sounds.
+   * as the shell hands a new one or the player sets motion otherwise,
+   * moves the game on by the time the frame took, hears the shell's own
+   * sounds, the tick's among them, and the moment's cues up to now, lays
+   * the board out again on a new canvas or under new chrome, bakes its
+   * art again for a new square or palette, draws the frame it stands at,
+   * and plays the frame's sounds.
    */
   override update(_time: number, deltaMs: number): void {
     const run = this.options.run();
     if (run !== this.run) {
       this.run = run;
       this.moment = null;
+      this.momentHeard = null;
       this.clumpMemory = createClumpMemory();
     }
     this.feelNow();
@@ -225,19 +243,44 @@ export class FuzzDumpScene extends Scene {
    * sound.
    */
   private readonly hear = (event: PlayEvent): void => {
-    this.moment =
-      momentOf(event, this.layout, this.feel, this.options.shown().tray) ??
-      this.moment;
+    const { tray } = this.options.shown();
+    const moment = momentOf(event, this.layout, this.feel, tray);
+    if (moment !== null) {
+      this.moment = moment;
+      this.momentHeard = { event, tray };
+    }
     rememberClump(this.clumpMemory, event, this.options.playMs(), this.feel);
     this.sounds.hearEvent(event);
   };
 
-  /** Takes the view's feel anew where the player set motion otherwise. */
+  /**
+   * Takes the view's feel anew where the shell hands another or the player
+   * set motion otherwise, and plays the moment under way in it at once.
+   */
   private feelNow(): void {
+    const tuned = this.options.feel();
     const welcomesMotion = this.options.motion();
-    if (welcomesMotion === this.welcomesMotion) return;
+    if (tuned === this.tunedFeel && welcomesMotion === this.welcomesMotion) {
+      return;
+    }
+    this.tunedFeel = tuned;
     this.welcomesMotion = welcomesMotion;
-    this.feel = feelFor(PINNED_FEEL, welcomesMotion);
+    this.feel = feelFor(tuned, welcomesMotion);
+    this.replayMoment();
+  }
+
+  /**
+   * Builds the moment under way again in the feel now, from the same start,
+   * so Less motion stills a shake as it is turned on, its cues already
+   * heard not heard again.
+   */
+  private replayMoment(): void {
+    const heard = this.momentHeard;
+    if (this.moment === null || heard === null) return;
+    const moment = momentOf(heard.event, this.layout, this.feel, heard.tray);
+    if (moment === null) return;
+    this.moment = moment;
+    this.sounds.retake(moment);
   }
 
   /**
@@ -292,6 +335,7 @@ export class FuzzDumpScene extends Scene {
     const sample = sampleOfMoment(moment, now);
     if (!isOver(moment, sample, now)) return sample;
     this.moment = null;
+    this.momentHeard = null;
     return AT_REST;
   }
 

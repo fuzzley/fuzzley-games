@@ -2,7 +2,7 @@ import type { CssRect } from "@fz/phaser/layout";
 import type { FuzzDumpSceneOptions } from "../../scene/fuzz_dump_scene";
 import type { ArtPalette } from "../../view/colors/art_palette";
 import type { HeldWays } from "../../view/input/held_ways";
-import type { SoundName } from "../../view/sounds/sounds";
+import type { TuningService } from "../debug/tuning.service";
 import type { SettingsService } from "../settings/settings.service";
 import type { GameService } from "./game.service";
 
@@ -16,26 +16,17 @@ export interface BoardSurface {
   readonly held: HeldWays;
 }
 
-/** Describes what a session hands the board's scene: its options, and the shell's own sounds. */
-export interface BoardSession extends FuzzDumpSceneOptions {
-  /**
-   * Returns the shell's own sounds asked for since the last call, as
-   * `GameService.takeSounds()` gives them, for the scene to play at once.
-   * Call it once a frame.
-   */
-  readonly sounds: () => readonly SoundName[];
-}
-
 /**
  * Returns the session between the board's scene and the shell: the scene's
- * options as plain functions over the game in play, the player's settings
- * and the board.
+ * options as plain functions over the game in play, the player's settings,
+ * the numbers the debug menu tunes, and the board.
  */
 export function boardSession(
   game: GameService,
   settings: SettingsService,
+  tuning: TuningService,
   board: BoardSurface,
-): BoardSession {
+): FuzzDumpSceneOptions {
   return {
     tick: (deltaMs, hear) => {
       game.tick(deltaMs, hear);
@@ -45,6 +36,7 @@ export function boardSession(
     playMs: () => game.playMs(),
     palette: board.palette,
     motion: () => !settings.lessMotion(),
+    feel: () => tuning.feel(),
     sound: () => settings.settings().sound,
     onLayout: board.onLayout,
     command: (command) => {
