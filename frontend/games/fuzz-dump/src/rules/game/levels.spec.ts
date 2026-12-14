@@ -1,4 +1,5 @@
-import { fallMsAt, levelFor } from "./levels";
+import { fallMsAt, levelFor, levelUp } from "./levels";
+import { newGame } from "./game";
 
 describe("levelFor()", () => {
   it.each([
@@ -28,4 +29,32 @@ describe("fallMsAt()", () => {
       expect(fallMsAt(level)).toBe(ms);
     },
   );
+});
+
+describe("levelUp()", () => {
+  it("sets the level the cleared rows have reached and has the shapes of each level passed join the crowd", () => {
+    const game = newGame(7);
+    game.rows = 25;
+    game.crowd = ["tee"];
+
+    levelUp(game);
+
+    expect({ level: game.level, crowd: game.crowd }).toEqual({
+      level: 3,
+      crowd: ["tee", "hook-right", "hook-left", "zigzag-right", "zigzag-left"],
+    });
+  });
+
+  it("has no shape join where the level stays", () => {
+    const game = newGame(7);
+    game.rows = 9;
+    game.crowd = ["tee"];
+
+    levelUp(game);
+
+    expect({ level: game.level, crowd: game.crowd }).toEqual({
+      level: 1,
+      crowd: ["tee"],
+    });
+  });
 });

@@ -68,6 +68,6 @@ export function landingOf(tray: Tray, clump: Clump): Landing {
 }
 
 /** Returns a clump moved so many rows down. */
-function lowered(clump: Clump, rows: number): Clump {
+export function lowered(clump: Clump, rows: number): Clump {
   return { ...clump, at: { x: clump.at.x, y: clump.at.y + rows } };
 }

@@ -30,9 +30,9 @@ export function entryOf(shape: ShapeId): Clump {
  * after, or a shape out of the pocket. Where it has no room the game is
  * over, with no clump in play.
  */
-export function bringIn(game: Game, fromPocket?: ShapeId): void {
+export function bringIn(game: Game, fromPocket: ShapeId | null = null): void {
   let coming = fromPocket;
-  if (coming === undefined) {
+  if (coming === null) {
     coming = game.next;
     game.next = dealNext(game);
   }

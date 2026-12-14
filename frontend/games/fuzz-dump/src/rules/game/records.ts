@@ -15,7 +15,7 @@ export interface Wave extends Round {
 
 /** Describes what happened as a clump came to rest. */
 export interface RestRecord {
-  /** The clump's fuzzballs, each with the id it took, where it came to rest. */
+  /** The clump's fuzzballs, each with the id it took, where it came to rest; none where it had no room to. */
   readonly placed: readonly Placed[];
   /** How many rows the player dropped it, 0 for a clump that fell by itself. */
   readonly dropped: number;
@@ -25,7 +25,7 @@ export interface RestRecord {
   readonly levelBefore: number;
   /** The level the rows it cleared have reached. */
   readonly levelAfter: number;
-  /** Whether the game ended with it, the next clump finding no room. */
+  /** Whether the game ended with it: it had no room to rest, reaching above the sky, or the next clump had none to come in. */
   readonly over: boolean;
 }
 

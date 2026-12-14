@@ -1,22 +1,13 @@
-import { trayFrom } from "../../testing/board_picture";
 import type { Clump } from "../clumps/clump";
-import { type Game, newGame } from "./game";
 import { fall, fallRoom, move, turn } from "./moves";
-
-/** Returns a new game on a tray drawn as rows of digits, with a clump in play. */
-function gameWith(rows: readonly string[], clump: Clump | null): Game {
-  const game = newGame(1);
-  game.tray.splice(0, game.tray.length, ...trayFrom(rows));
-  game.clump = clump;
-  return game;
-}
+import { gameOn } from "./testing/game_on";
 
 /** A stick of 3 standing in column 7, against the right wall. */
 const AT_WALL: Clump = { shape: "stick-3", turn: 1, at: { x: 6, y: 5 } };
 
 describe("move()", () => {
   it("moves the clump a column where it has room", () => {
-    const game = gameWith([], AT_WALL);
+    const game = gameOn([], AT_WALL);
 
     const moved = move(game, -1);
 
@@ -27,7 +18,7 @@ describe("move()", () => {
   });
 
   it("refuses to move the clump into the wall, and leaves it be", () => {
-    const game = gameWith([], AT_WALL);
+    const game = gameOn([], AT_WALL);
 
     const moved = move(game, 1);
 
@@ -38,7 +29,7 @@ describe("move()", () => {
   });
 
   it("refuses to move a clump into the pile", () => {
-    const game = gameWith(
+    const game = gameOn(
       Array.from({ length: 11 }, () => "......1."),
       AT_WALL,
     );
@@ -47,13 +38,13 @@ describe("move()", () => {
   });
 
   it("moves nothing with no clump in play", () => {
-    expect(move(gameWith([], null), 1)).toBe(false);
+    expect(move(gameOn([], null), 1)).toBe(false);
   });
 });
 
 describe("turn()", () => {
   it("turns the clump a quarter where it has room as it is, taking no nudge", () => {
-    const game = gameWith([], { shape: "tee", turn: 0, at: { x: 2, y: 5 } });
+    const game = gameOn([], { shape: "tee", turn: 0, at: { x: 2, y: 5 } });
 
     const nudge = turn(game, 1);
 
@@ -64,7 +55,7 @@ describe("turn()", () => {
   });
 
   it("turns back a quarter the other way", () => {
-    const game = gameWith([], { shape: "tee", turn: 0, at: { x: 2, y: 5 } });
+    const game = gameOn([], { shape: "tee", turn: 0, at: { x: 2, y: 5 } });
 
     turn(game, -1);
 
@@ -72,7 +63,7 @@ describe("turn()", () => {
   });
 
   it("squeezes a square from the wall where it has no room to turn there", () => {
-    const game = gameWith([], AT_WALL);
+    const game = gameOn([], AT_WALL);
 
     const nudge = turn(game, 1);
 
@@ -85,7 +76,7 @@ describe("turn()", () => {
   it("lets a stick squeeze 2 up out of a well", () => {
     // Standing in column 3, rows 10 to 12, in a well 1 wide from row 10 down.
     const well = Array.from({ length: 6 }, () => "111.1111");
-    const game = gameWith(well, {
+    const game = gameOn(well, {
       shape: "stick-3",
       turn: 1,
       at: { x: 2, y: 10 },
@@ -102,7 +93,7 @@ describe("turn()", () => {
   it("refuses to turn where no nudge has room, and leaves the clump be", () => {
     const well = Array.from({ length: 8 }, () => "111.1111");
     const clump: Clump = { shape: "stick-3", turn: 1, at: { x: 2, y: 10 } };
-    const game = gameWith(well, clump);
+    const game = gameOn(well, clump);
 
     const nudge = turn(game, 1);
 
@@ -110,7 +101,7 @@ describe("turn()", () => {
   });
 
   it("turns nothing with no clump in play", () => {
-    expect(turn(gameWith([], null), 1)).toBeNull();
+    expect(turn(gameOn([], null), 1)).toBeNull();
   });
 });
 
@@ -118,7 +109,7 @@ describe("fall() and fallRoom()", () => {
   const ON_PILE: Clump = { shape: "square", turn: 0, at: { x: 0, y: 13 } };
 
   it("let the clump fall a row where it has room", () => {
-    const game = gameWith(["22......"], { ...ON_PILE, at: { x: 0, y: 11 } });
+    const game = gameOn(["22......"], { ...ON_PILE, at: { x: 0, y: 11 } });
 
     const fell = fall(game);
 
@@ -130,7 +121,7 @@ describe("fall() and fallRoom()", () => {
   });
 
   it("refuse to let a clump on the pile fall", () => {
-    const game = gameWith(["22......"], ON_PILE);
+    const game = gameOn(["22......"], ON_PILE);
 
     expect({
       fell: fall(game),
@@ -140,7 +131,7 @@ describe("fall() and fallRoom()", () => {
   });
 
   it("let nothing fall with no clump in play", () => {
-    const game = gameWith([], null);
+    const game = gameOn([], null);
 
     expect({ fell: fall(game), room: fallRoom(game) }).toEqual({
       fell: false,
