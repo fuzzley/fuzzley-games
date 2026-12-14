@@ -209,7 +209,10 @@ describe("takeCommand()", () => {
       const { events, field } = replay(game, [at(0, { type: "pocket" })], 1);
 
       expect({ events: eventsOf(events), over: field.game.over }).toEqual({
-        events: [{ type: "pocketed", swapped: false }, { type: "over" }],
+        events: [
+          { type: "pocketed", swapped: false },
+          { type: "over", at: 1, byRest: false, timing: PINNED_TIMING },
+        ],
         over: true,
       });
     });
@@ -372,7 +375,12 @@ describe("takeCommand()", () => {
       clump: field.game.clump,
       pocket: field.game.pocket,
     }).toEqual({
-      events: [{ at: 1, event: { type: "over" } }],
+      events: [
+        {
+          at: 1,
+          event: { type: "over", at: 1, byRest: false, timing: PINNED_TIMING },
+        },
+      ],
       clump: TEE,
       pocket: null,
     });

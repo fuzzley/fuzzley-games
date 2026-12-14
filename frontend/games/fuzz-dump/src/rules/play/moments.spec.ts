@@ -198,6 +198,17 @@ describe("the timing a rest or a shake logs", () => {
       expect.objectContaining({ busyUntil: 780, timing: TUNED }),
     );
   });
+
+  it("logs the end with its step and the timing in play, where the clump from the pocket has no room", () => {
+    const game = gameOn(
+      ["..1111..", "..1111..", ...Array.from({ length: 14 }, () => "........")],
+      { shape: "square", turn: 0, at: { x: 0, y: 8 } },
+    );
+
+    const over = heardBy(game, TUNED, { type: "pocket" }, "over");
+
+    expect(over).toEqual({ type: "over", at: 1, byRest: false, timing: TUNED });
+  });
 });
 
 describe("the game's end", () => {
@@ -218,6 +229,17 @@ describe("the game's end", () => {
     const { events } = replay(lastRest(), [at(0, DROP)], 300);
 
     expect(stepsOf(events, "over")).toEqual([90]);
+  });
+
+  it("logs the end as one the last rest brought", () => {
+    const { events } = replay(lastRest(), [at(0, DROP)], 300);
+
+    expect(firstOf(events, "over")).toEqual({
+      type: "over",
+      at: 90,
+      byRest: true,
+      timing: PINNED_TIMING,
+    });
   });
 
   it("logs no clump coming in after one at rest would reach above the sky, which it keeps", () => {
@@ -259,6 +281,12 @@ describe("the game's end", () => {
       300,
     );
 
-    expect(stepsOf(events, "over")).toEqual([11]);
+    expect({
+      steps: stepsOf(events, "over"),
+      over: firstOf(events, "over"),
+    }).toEqual({
+      steps: [11],
+      over: { type: "over", at: 11, byRest: false, timing: PINNED_TIMING },
+    });
   });
 });

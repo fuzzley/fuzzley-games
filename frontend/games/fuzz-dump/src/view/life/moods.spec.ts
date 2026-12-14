@@ -614,6 +614,17 @@ describe("moodsOf()'s game over", () => {
 
     expect(moods.get(3)).toEqual(AT_PEACE);
   });
+
+  it("has every fuzzball in the tray doze from a game's end that cut its last rest short, as one the pocket ended", () => {
+    const game = stickOver("2.2..1..");
+    game.over = true;
+    const memory = heardRest(createMemory(), restOf([]), 1000, 1500);
+    remember(memory, { type: "over", at: stepOf(1010), byRest: false });
+
+    const moods = moodsAt(game, 1010, memory, true, SELDOM_BLINKING);
+
+    expect(moods.get(3)).toEqual({ ...AT_PEACE, face: "sleepy" });
+  });
 });
 
 describe("moodsOf()'s blinks", () => {

@@ -83,7 +83,7 @@ describe("describeEvent()", () => {
     [{ type: "meterFull" }, "Shake ready"],
     [{ type: "level", level: 2, newShapes: true }, "Level 2, new shapes"],
     [{ type: "level", level: 4, newShapes: false }, "Level 4"],
-    [{ type: "over" }, "Game over"],
+    [{ type: "over", at: stepOf(900), byRest: true }, "Game over"],
   ])("says %j as %j", (event, words) => {
     expect(describeEvent(event)).toBe(words);
   });
@@ -128,7 +128,7 @@ describe("lineOf()", () => {
     [{ type: "level", level: 3, newShapes: true }, "Level 3, new shapes"],
     [{ type: "level", level: 9, newShapes: false }, "Level 9"],
     [{ type: "arrived", shape: "tee", fromPocket: false }, null],
-    [{ type: "over" }, null],
+    [{ type: "over", at: stepOf(900), byRest: true }, null],
   ])("shows %j as %j", (event, line) => {
     expect(lineOf(event)).toBe(line);
   });

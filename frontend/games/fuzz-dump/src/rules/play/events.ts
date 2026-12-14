@@ -54,8 +54,19 @@ export type PlayEvent =
     }
   /** The pile came near the rim, or fell back from it. */
   | { readonly type: "nearRim"; readonly near: boolean }
-  /** The game ended. */
-  | { readonly type: "over" };
+  /**
+   * The game ended: its step, whether its last rest ended it, and the
+   * timing in play then, by which the pile nods off where no rest plays
+   * the end, as where the clump out of the pocket had no room.
+   */
+  | {
+      readonly type: "over";
+      readonly at: Step;
+      /** Whether the game's last rest ended it, the rest's beats playing the end, which comes as they end. */
+      readonly byRest: boolean;
+      /** The timing, which the rules always write; read it with `reckonedWith()`, as an event built without a play may leave it out. */
+      readonly timing?: Timing;
+    };
 
 /**
  * Describes a record of the play's event log: an event, numbered, and the

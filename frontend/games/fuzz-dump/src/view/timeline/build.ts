@@ -1,5 +1,5 @@
 // A rest's or a shake's timeline, built from its record, its beats and
-// the tray before it plays.
+// the tray before it plays; and the end's alone, where no rest plays it.
 
 import { beatsOf } from "../../rules/beats/beats";
 import type { RestRecord, ShakeRecord } from "../../rules/game/records";
@@ -7,6 +7,7 @@ import type { Timing } from "../../rules/timing";
 import type { Tray } from "../../rules/tray/tray";
 import type { BoardLayout } from "../board/layout";
 import { Draft } from "./draft";
+import { playEnd } from "./end";
 import type { Feel } from "./feel";
 import { playRest } from "./rest";
 import { playShake } from "./shake";
@@ -34,5 +35,21 @@ export function timelineOf(
   } else {
     playShake(draft, record, beats, tray);
   }
+  return draft.finish();
+}
+
+/**
+ * Returns the timeline of a game's end that no rest plays, as where the
+ * clump out of the pocket had no room: the tray's fuzzballs nod off from
+ * its start, by a timing, on the board as laid out, in the view's feel.
+ */
+export function endTimelineOf(
+  timing: Timing,
+  tray: Tray,
+  layout: BoardLayout,
+  feel: Feel,
+): Timeline {
+  const draft = new Draft(feel, layout, timing);
+  playEnd(draft, 0, tray);
   return draft.finish();
 }

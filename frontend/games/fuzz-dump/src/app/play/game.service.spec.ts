@@ -126,6 +126,18 @@ function lastRest(score: number): Game {
   return game;
 }
 
+/**
+ * Returns a game whose clump in play, tucked into the empty pocket, brings
+ * in the next shape with no room, as the sky's middle is full: a square
+ * beside the pile in the sky's two rows.
+ */
+function pocketEnds(): Game {
+  return gameOn(
+    ["..1111..", "..1111..", ...Array.from({ length: 14 }, () => "........")],
+    { shape: "square", turn: 0, at: { x: 0, y: 8 } },
+  );
+}
+
 /** Returns the game in play on a game taken up, its count played out. */
 function playingOn(left: Game): GameService {
   const game = drawnGame();
@@ -1030,6 +1042,31 @@ describe("GameService", () => {
         lastRest(500),
         LAST_REST_ENDS_MS + nodOffMs(tuning.timing()),
       );
+
+      expect(game.resultOpen()).toBe(true);
+    });
+
+    it("keeps the card shut while the pile nods off after a pocket's end, as the menu tuned it", () => {
+      const tuning = TestBed.inject(TuningService);
+      tuning.tuning.tune("nodOffTailMs", 2000);
+      const game = playingOn(pocketEnds());
+
+      game.command({ type: "pocket" });
+      playFor(game, nodOffMs(tuning.timing()) - FRAME_MS);
+
+      expect({
+        outcome: game.outcome(),
+        resultOpen: game.resultOpen(),
+      }).toEqual({ outcome: "over", resultOpen: false });
+    });
+
+    it("opens the card once the pile has nodded off after a pocket's end, as the menu tuned it", () => {
+      const tuning = TestBed.inject(TuningService);
+      tuning.tuning.tune("nodOffTailMs", 100);
+      const game = playingOn(pocketEnds());
+
+      game.command({ type: "pocket" });
+      playFor(game, nodOffMs(tuning.timing()) + FRAME_MS);
 
       expect(game.resultOpen()).toBe(true);
     });

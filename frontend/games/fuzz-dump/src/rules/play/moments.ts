@@ -3,7 +3,8 @@
 // beats give, and the timing they were reckoned with; what it did to the
 // meter, the level and the pile's height, and the clump that comes in;
 // the Drop or Shake pressed while the pile is busy, kept until it is at
-// rest; and the game's end.
+// rest; and the game's end, logged with its step, whether the last rest
+// ended the game, and the timing in play.
 
 import { beatsOf } from "../beats/beats";
 import { arrivalsBetween } from "../crowd/deal";
@@ -46,7 +47,9 @@ export function comeToRest(field: Field, dropped: boolean): void {
   logLevel(field, record.levelBefore);
   checkRim(field);
   // A game over keeps the clump that had no room to rest, which never came in.
-  if (!record.over) {
+  if (record.over) {
+    field.endedByRest = true;
+  } else {
     cameIn(field, false);
   }
 }
@@ -110,12 +113,18 @@ export function doKept(field: Field): boolean {
 
 /**
  * Logs the game's end once the pile is at rest, as the last rest's beats
- * end, or at once after a pocket with no room to come in.
+ * end, or at once after a pocket with no room to come in, with its step,
+ * whether the last rest ended the game, and the field's timing.
  */
 export function logEnd(field: Field): void {
   if (!field.ended && !isBusy(field)) {
     field.ended = true;
-    field.events.add(field.now, { type: "over" });
+    field.events.add(field.now, {
+      type: "over",
+      at: field.now,
+      byRest: field.endedByRest,
+      timing: field.timing,
+    });
   }
 }
 

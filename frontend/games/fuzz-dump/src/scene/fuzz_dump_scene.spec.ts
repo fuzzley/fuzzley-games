@@ -5,6 +5,7 @@ import type { Clump } from "../rules/clumps/clump";
 import { SHAKE_COST } from "../rules/game/scoring";
 import { nodOffMs } from "../rules/beats/beats";
 import { type PlayEvent, reckonedWith } from "../rules/play/events";
+import { cellAt } from "../rules/tray/tray";
 import { gameOn } from "../testing/game_on";
 import {
   type Board,
@@ -492,6 +493,68 @@ describe("FuzzDumpScene", () => {
       return board;
     }
 
+    /**
+     * Returns a board whose game the pocket has just ended: its square
+     * clump, beside a pile that blocks the sky's middle where clumps come
+     * in, tucked into the empty pocket, so the next shape has no room.
+     * Besides those in the sky, one fuzzball lies in the floor's corner.
+     */
+    async function pocketedOver(): Promise<Board> {
+      const rows = [
+        "..1111..",
+        "..1111..",
+        ...Array.from({ length: 13 }, () => "........"),
+        "1.......",
+      ];
+      const board = await startBoard(
+        new SceneShell(
+          gameOn(rows, { shape: "square", turn: 0, at: { x: 0, y: 8 } }),
+        ),
+      );
+      board.shell.command({ type: "pocket" });
+      board.run.advance(16);
+      return board;
+    }
+
+    /**
+     * Returns a board whose game the pocket ended while the pile was busy:
+     * its square clump, dropped beside a column that reaches the sky, filled
+     * the floor's row, which cleared and brought the column's top down to
+     * the sky's lower row, and the square that came in was swapped for the
+     * stick in the pocket, which has no room there.
+     */
+    async function pocketedMidRest(): Promise<Board> {
+      const rows = [
+        ...Array.from({ length: 15 }, () => "..1....."),
+        "..111111",
+      ];
+      const game = gameOn(rows, {
+        shape: "square",
+        turn: 0,
+        at: { x: 0, y: 8 },
+      });
+      game.next = "square";
+      game.pocket = "stick-4";
+      const board = await startBoard(new SceneShell(game));
+      board.shell.command({ type: "drop" });
+      board.run.advance(16);
+      board.shell.command({ type: "pocket" });
+      board.run.advance(16);
+      return board;
+    }
+
+    /** Returns the eyes the scene drew a fuzzball of the tray in, by its square. */
+    function eyesAt({ shell, scene }: Board, x: number, y: number): string {
+      const id = cellAt(shell.shown().tray, { x, y })?.id ?? 0;
+      return drawOf(scene, id).eyes;
+    }
+
+    it("keeps playing the end as the moment of the rest the game ended on", async () => {
+      const { shell, scene } = await overBoard();
+
+      expect(scene.moment?.startMs).toBe(playMsAtStep(lastRest(shell)!.at));
+    });
+
     it("plays the end out as long as the shell waits to show the result, the nod-off after the game ends", async () => {
       const { shell, scene } = await overBoard();
 
@@ -531,6 +594,63 @@ describe("FuzzDumpScene", () => {
       run.advance(48, 16);
 
       expect(scene.frame).toBe(before);
+    });
+
+    it("plays the end out from the step a pocket ended the game at, as long as the shell waits to show the result", async () => {
+      const { shell, scene } = await pocketedOver();
+
+      const { startMs, timeline } = scene.moment!;
+
+      expect({ startMs, endMs: startMs + timeline.endMs }).toEqual({
+        startMs: playMsAtStep(shell.overAt!),
+        endMs: playMsAtStep(shell.overAt!) + nodOffMs(),
+      });
+    });
+
+    it("closes the pile's eyes one after another after a pocket's end, from where clumps come in", async () => {
+      const board = await pocketedOver();
+
+      // About 300 ms after the end: the sky's fuzzball by the entry nodded
+      // off at 50 ms, and the one in the floor's corner nods off at 606.
+      board.run.advance(288);
+
+      expect([eyesAt(board, 3, 1), eyesAt(board, 0, 15)]).toEqual([
+        eyesFrame("sleepy"),
+        eyesFrame("rest"),
+      ]);
+    });
+
+    it("plays a pocket's end, in place of the rest it cut short, from the step it ended the game at", async () => {
+      const { shell, scene } = await pocketedMidRest();
+
+      expect({
+        busy: lastRest(shell)!.busyUntil > shell.overAt!,
+        startMs: scene.moment?.startMs,
+      }).toEqual({ busy: true, startMs: playMsAtStep(shell.overAt!) });
+    });
+
+    it("closes the pile's eyes one after another after a pocket's end that cut a rest short", async () => {
+      const board = await pocketedMidRest();
+
+      // About 300 ms after the end: the column's top by the entry nodded
+      // off, and the fuzzball the floor's row left in its corner hasn't.
+      board.run.advance(288);
+
+      expect([eyesAt(board, 2, 1), eyesAt(board, 0, 15)]).toEqual([
+        eyesFrame("sleepy"),
+        eyesFrame("rest"),
+      ]);
+    });
+
+    it("lets a pocket's end go once the pile has nodded off, every fuzzball asleep", async () => {
+      const { run, scene } = await pocketedOver();
+
+      run.advance(2000);
+
+      expect({
+        moment: scene.moment,
+        eyes: new Set(scene.frame.fuzzballs.map(({ eyes }) => eyes)),
+      }).toEqual({ moment: null, eyes: new Set([eyesFrame("sleepy")]) });
     });
   });
 

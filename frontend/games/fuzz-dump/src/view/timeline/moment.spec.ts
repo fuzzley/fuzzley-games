@@ -96,6 +96,36 @@ describe("momentOf()", () => {
   it("makes no moment of a clump's move", () => {
     expect(momentOf({ type: "moved", by: 1 }, LAYOUT, PINNED_FEEL)).toBeNull();
   });
+
+  it("makes no moment of a game's end the last rest plays", () => {
+    const over = { type: "over", at: stepOf(400), byRest: true } as const;
+
+    expect(momentOf(over, LAYOUT, PINNED_FEEL)).toBeNull();
+  });
+
+  it("nods the tray it is handed off from the game's end, its step, as the end's own moment", () => {
+    const tray = emptyTray();
+    placeAt(tray, { x: 0, y: 15 }, { kind: "green", id: 7 });
+
+    const moment = momentOf(
+      { type: "over", at: stepOf(400), byRest: false },
+      LAYOUT,
+      PINNED_FEEL,
+      tray,
+    );
+
+    const faceAt = (ms: number): string | undefined =>
+      sampleOfMoment(moment, playMsOf(ms)).tracks.get(7)?.face;
+    expect({
+      startMs: moment?.startMs,
+      endMs: moment?.timeline.endMs,
+      faces: [faceAt(400), faceAt(400 + nodOffMs())],
+    }).toEqual({
+      startMs: playMsOf(400),
+      endMs: nodOffMs(),
+      faces: ["rest", "sleepy"],
+    });
+  });
 });
 
 describe("a moment played by a tuned timing", () => {
@@ -169,6 +199,16 @@ describe("a moment played by a tuned timing", () => {
     const { rest, over } = restAndOver("game-over", { type: "drop" }, TUNED);
 
     expect(over - rest).toBe(nodOffMs(TUNED));
+  });
+
+  it("nods off a game's end no rest plays by the timing the end carries", () => {
+    const moment = momentOf(
+      { type: "over", at: stepOf(400), byRest: false, timing: TUNED },
+      LAYOUT,
+      PINNED_FEEL,
+    );
+
+    expect(moment?.timeline.endMs).toBe(nodOffMs(TUNED));
   });
 });
 

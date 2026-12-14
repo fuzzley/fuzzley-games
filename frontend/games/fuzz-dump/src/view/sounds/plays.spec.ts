@@ -130,7 +130,11 @@ describe("soundOfEvent()", () => {
       event: { type: "nearRim", near: false },
       sound: "relief",
     },
-    { what: "the game ending", event: { type: "over" }, sound: "over" },
+    {
+      what: "the game ending",
+      event: { type: "over", at: stepOf(900), byRest: true },
+      sound: "over",
+    },
   ])('plays "$sound" for $what', ({ event, sound }) => {
     expect(soundOfEvent(event)).toBe(sound);
   });

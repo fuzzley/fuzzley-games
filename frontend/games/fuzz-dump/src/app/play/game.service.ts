@@ -95,8 +95,8 @@ const RESUMED = "Resumed.";
  * `TuningService.timing()`, the pinned one until the debug menu tunes it,
  * so each play starts by it and a number tuned at `?debug` counts from the
  * next step (C9). The card waits on the nod off by the timing the game's
- * last rest carries, which the scene draws the nod off by, or the play's
- * where a pocket ended the game.
+ * last rest carries, which the scene draws the nod off by, or the end's
+ * own where a pocket ended the game.
  *
  * What the rules show changes only as the play hands on an event, so it is
  * a signal; the time of play changes every frame, so the scene reads it
@@ -255,7 +255,7 @@ export class GameService extends RunLifecycle {
         this.endTiming = reckonedWith(event);
       }
       if (event.type === "over") {
-        const nodOff = nodOffMs(this.endTiming ?? this.play.field.timing);
+        const nodOff = nodOffMs(this.endTiming ?? reckonedWith(event));
         this.resultAt = playMsOf(playMsAtStep(at) + nodOff);
       }
     });

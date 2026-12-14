@@ -45,6 +45,8 @@ export interface Field {
   nearRim: boolean;
   /** Whether the game's end has been logged. */
   ended: boolean;
+  /** Whether the game's last rest ended it, so the rest's beats play the end. */
+  endedByRest: boolean;
 }
 
 /** Describes what a frame hands the field: the player's commands since the last frame, in order, which it takes before its steps. */
@@ -76,6 +78,7 @@ export function createField(game: Game, timing: Timing = PINNED_TIMING): Field {
     kept: [],
     nearRim: isNearRim(game.tray),
     ended: false,
+    endedByRest: false,
   };
 }
 

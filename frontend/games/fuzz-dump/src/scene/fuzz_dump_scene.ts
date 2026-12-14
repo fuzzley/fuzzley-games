@@ -58,7 +58,7 @@ import { StaticPainter } from "./painters/static_painter";
 import { TrayPainter } from "./painters/tray_painter";
 import { TuftPainter } from "./painters/tuft_painter";
 
-/** Describes the event a moment plays, and the tray as the moment found it, from which it is built again in a new feel. */
+/** Describes the event a moment plays, and the tray as the moment heard it, from which it is built again in a new feel. */
 interface MomentHeard {
   readonly event: PlayEvent;
   readonly tray: Tray;
@@ -124,11 +124,12 @@ export interface FuzzDumpSceneOptions {
  * Draws Fuzz Dump's board, and plays it by its keys and by a finger or
  * the mouse, in the way the settings say a finger plays it: moves the
  * game on each frame, plays out each rest and shake the play hears as its
- * moment, in the feel the shell hands it, as the player set motion, the
- * moment under way played in a new one at once, and draws the frame the
- * board stands at, shaken as it has it, each fuzzball in the mood the life
- * gives it, the clump in play moved by its own motions, its art baked for
- * the board's square in the shell's palette.
+ * moment, and a game's end no rest plays as the end's own, in the feel the
+ * shell hands it, as the player set motion, the moment under way played
+ * in a new one at once, and draws the frame the board stands at, shaken
+ * as it has it, each fuzzball in the mood the life gives it, the clump in
+ * play moved by its own motions, its art baked for the board's square in
+ * the shell's palette.
  *
  * It plays the sound of each event the play hands on, of each cue of the
  * moment as the frame passes it, and the shell's own, while the player
@@ -155,7 +156,7 @@ export class FuzzDumpScene extends Scene {
   layout!: BoardLayout;
   /** The frame the board stands at, as the last update worked it out. */
   frame!: Frame;
-  /** The moment the board plays, the game's latest rest's or shake's, or null before its first and once it is over. */
+  /** The moment the board plays, the game's latest rest's or shake's, or its end's, or null before its first and once it is over. */
   moment: Moment | null = null;
   /** How the clump in play is drawn off its squares and scaled by its own motions, as the last update worked it out. */
   readonly clumpLook: ClumpLook = { x: 0, y: 0, scaleX: 1, scaleY: 1 };
@@ -297,10 +298,10 @@ export class FuzzDumpScene extends Scene {
   }
 
   /**
-   * Plays a rest or a shake as its moment, on the tray as it found it,
-   * keeps what the clump's own motions and the life need of an event, as
-   * of the time of play its step came at, so they play alike at any frame
-   * rate, and hears its sound.
+   * Plays a rest, a shake, or a game's end no rest plays, as its moment,
+   * on the tray as it found it; keeps what the clump's own motions and the
+   * life need of an event, as of the time of play its step came at, so
+   * they play alike at any frame rate; and hears its sound.
    */
   private readonly hear = (event: PlayEvent, at: Step): void => {
     const { tray } = this.options.shown();

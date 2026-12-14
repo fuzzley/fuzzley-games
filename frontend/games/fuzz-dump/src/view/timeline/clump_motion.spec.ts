@@ -198,7 +198,7 @@ describe("rememberClump()", () => {
     { type: "meterFull" },
     { type: "level", level: 2, newShapes: false },
     { type: "nearRim", near: true },
-    { type: "over" },
+    { type: "over", at: stepOf(1010), byRest: true },
   ])("keeps nothing of a $type event", (event) => {
     const memory = heard([
       [1000, SQUEEZED_LEFT],

@@ -57,7 +57,7 @@ export interface LifeMemory {
   shookAt: PlayMs | null;
   /** The clump in play's last move, or null where it has made none since it came in. */
   glance: Glance | null;
-  /** When the pile is at rest again after the latest rest or shake, as the rules keep it busy. */
+  /** When the pile is at rest again after the latest rest or shake, as the rules keep it busy, or as the game ended, which brings it to rest. */
   busyUntil: PlayMs;
   /** The timing the latest rest was reckoned with, by which a clump the game ended on nods off. */
   timing: Timing;
@@ -170,8 +170,9 @@ function sameMood(a: Mood, b: Mood): boolean {
 
 /**
  * Keeps in the memory what the life needs of an event that came at a time
- * of play: a rest and a shake by the steps they carry, and a move by that
- * time, so without one it keeps no glance.
+ * of play: a rest, a shake and the game's end by the steps they carry, the
+ * pile at rest as the game ends, and a move by that time, so without one it
+ * keeps no glance.
  */
 export function remember(
   memory: LifeMemory,
@@ -200,6 +201,9 @@ export function remember(
       forget(memory, event.record.cleared);
       memory.busyUntil = playMsAtStep(event.busyUntil);
       return;
+    case "over":
+      memory.busyUntil = playMsAtStep(event.at);
+      return;
     case "turned":
     case "refused":
     case "stepped":
@@ -207,7 +211,6 @@ export function remember(
     case "meterFull":
     case "level":
     case "nearRim":
-    case "over":
       return;
   }
 }
