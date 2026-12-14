@@ -106,6 +106,12 @@ function fillingTwo(rows: number): Game {
   return game;
 }
 
+/** A square on the floor of an empty tray, its settle to count down. */
+const ON_FLOOR: Clump = { shape: "square", turn: 0, at: { x: 3, y: 14 } };
+
+/** A square two rows over the floor of an empty tray. */
+const OVER_FLOOR: Clump = { shape: "square", turn: 0, at: { x: 3, y: 12 } };
+
 /** A stick of 4 standing in column 4, from the sky's last row to the top of a column of 11 under it. */
 const TOWER: Clump = { shape: "stick-4", turn: 1, at: { x: 1, y: 1 } };
 
@@ -318,6 +324,37 @@ describe("GameService", () => {
       tickFor(game, FRAME_MS);
 
       expect(game.shown()).toBe(game.shownNow());
+    });
+
+    it("shows the scene the clump settling in a game taken up with it on the pile", () => {
+      const game = drawnGame();
+
+      game.takeUp(gameOn([], ON_FLOOR));
+
+      expect(game.shownNow().settling).toBe(true);
+    });
+
+    it("shows the scene the clump settling once it comes down onto the pile", () => {
+      const game = playingOn(gameOn([], OVER_FLOOR));
+
+      game.command({ type: "hold", way: "down" });
+      playFor(game, 10 * FRAME_MS);
+
+      expect(game.shownNow().settling).toBe(true);
+    });
+
+    it("shows the scene the settle stopped as Relaxed holds the clump, though no event tells of it", async () => {
+      const game = playingOn(gameOn([], ON_FLOOR));
+      tickFor(game, FRAME_MS);
+      const shell = game.shown();
+
+      await setRelaxed(true);
+      tickFor(game, FRAME_MS);
+
+      expect({ scene: game.shownNow().settling, shell: game.shown() }).toEqual({
+        scene: false,
+        shell,
+      });
     });
 
     it("shows the shell Relaxed turned on at the next move", async () => {

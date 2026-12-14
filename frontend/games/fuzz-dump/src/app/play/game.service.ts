@@ -14,12 +14,7 @@ import { RunLifecycle } from "@fz/game-ui/run_lifecycle";
 import type { ConfirmRequest } from "@fz/ui/confirm";
 import { nodOffMs } from "../../rules/beats/beats";
 import type { Game } from "../../rules/game/game";
-import {
-  type ShownGame,
-  canPocket,
-  canShake,
-  shownGame,
-} from "../../rules/game/shown";
+import { type ShownGame, canPocket, canShake } from "../../rules/game/shown";
 import { type Command, HELD_WAYS } from "../../rules/play/commands";
 import {
   type LoggedEvent,
@@ -122,9 +117,10 @@ const SAVE_POINTS: ReadonlySet<PlayEvent["type"]> = new Set([
  * last rest carries, which the scene draws the nod off by, or the end's
  * own where a pocket ended the game.
  *
- * What the rules show changes only as the play hands on an event. The
- * shell follows it as a signal, {@link shown}, which the clump's own
- * motions leave alone; the scene reads it as it stands through
+ * What the rules show changes only as the play hands on an event, or as
+ * the clump's settle starts or stops counting down on the pile. The shell
+ * follows it as a signal, {@link shown}, which the clump's own motions and
+ * its settle leave alone; the scene reads it as it stands through
  * {@link shownNow}, as it reads the time of play, which changes every
  * frame, through {@link playMs}: never a signal a template would follow.
  */
@@ -171,8 +167,8 @@ export class GameService extends RunLifecycle {
     }
   };
 
-  /** The game as the rules show it, anew at every event, which the scene reads. */
-  private now: ShownGame = shownGame(this.play.field.game);
+  /** The game as the rules show it, anew at every event and as the clump's settle starts or stops, which the scene reads. */
+  private now: ShownGame = this.play.gameShown();
 
   private readonly shownState = signal<ShownGame>(this.now);
   private readonly outcomeState = signal<RunStage>("ready");
@@ -186,9 +182,9 @@ export class GameService extends RunLifecycle {
 
   /**
    * The game as the shell shows it, as the last event that changed
-   * something here, or Relaxed, left it. Where the clump in play stands
-   * lags, as a move, a turn or a fall refreshes nothing here; the scene
-   * reads {@link shownNow}.
+   * something here, or Relaxed, left it. Where the clump in play stands,
+   * and whether it settles, lags, as a move, a turn, a fall or a settle
+   * refreshes nothing here; the scene reads {@link shownNow}.
    */
   readonly shown = this.shownState.asReadonly();
 
@@ -310,6 +306,9 @@ export class GameService extends RunLifecycle {
       for (let i = 0; i < events.length; i++) {
         hear(itemAt(events, i), itemAt(this.frameSteps, i));
       }
+    } else if (this.play.settleChanged(this.now)) {
+      // No event tells of it, as the pile's busy time ends or Relaxed holds the clump.
+      this.now = this.play.gameShown();
     }
     if (this.resultAt !== null && this.playMs() >= this.resultAt) {
       this.openResult();
@@ -317,8 +316,9 @@ export class GameService extends RunLifecycle {
   }
 
   /**
-   * Returns the game as the rules show it now, anew at every event, the
-   * clump in play where it stands, for the scene to read each frame.
+   * Returns the game as the rules show it now, anew at every event and as
+   * the clump's settle starts or stops, the clump in play where it stands,
+   * for the scene to read each frame.
    */
   shownNow(): ShownGame {
     return this.now;
@@ -456,7 +456,7 @@ export class GameService extends RunLifecycle {
    * of them together, and the game's end.
    */
   private readFrame(events: readonly PlayEvent[]): void {
-    this.now = shownGame(this.play.field.game);
+    this.now = this.play.gameShown();
     if (
       events.some(showsInShell) ||
       this.now.relaxed !== this.shownState().relaxed
@@ -521,7 +521,7 @@ export class GameService extends RunLifecycle {
     this.relaxedHanded = false;
     this.count.stop();
     this.countState.set(null);
-    this.now = shownGame(play.field.game);
+    this.now = play.gameShown();
     this.shownState.set(this.now);
     this.lineState.set(null);
     this.outcomeState.set(outcome);
