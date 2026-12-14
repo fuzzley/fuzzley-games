@@ -8,7 +8,7 @@ import { stepOf } from "../../rules/play/steps";
 import { COLUMNS, type Placed } from "../../rules/tray/tray";
 import { gameOn } from "../../testing/game_on";
 import { clumpFuzzballId } from "../board/frame";
-import { PINNED_FEEL } from "../timeline/feel";
+import type { Feel } from "../timeline/feel";
 import { playMsOf } from "../timeline/play_ms";
 import {
   AT_PEACE,
@@ -19,7 +19,13 @@ import {
   moodsOf,
   remember,
 } from "./moods";
-import { SPEC_LIFE } from "./testing/spec_life";
+import {
+  BLINKING,
+  SELDOM_BLINKING,
+  SPEC_LIFE,
+  UNBLINKING,
+  blinkMsOf,
+} from "./testing/spec_life";
 
 /** A stick of 3 lying in the sky over an empty tray, its box's top left a column in. */
 const STICK_IN_THE_SKY = gameOn([], {
@@ -37,7 +43,7 @@ function clumpMoods(
     shownGame(STICK_IN_THE_SKY),
     memory,
     playMsOf(ms),
-    PINNED_FEEL,
+    UNBLINKING,
     true,
     SPEC_LIFE,
   );
@@ -75,18 +81,19 @@ const NEAR_THE_RIM: readonly string[] = Array.from(
 /** A floor 1 short of full, its gap in the 5th column, the fuzzballs' ids from 1 at the left. */
 const ONE_SHORT = "1111.111";
 
-/** Returns each fuzzball's mood in a game, a time into play, as the life remembers it. */
+/** Returns each fuzzball's mood in a game, a time into play, as the life remembers it, by default with motion and no blinks. */
 function moodsAt(
   game: Game,
   ms: number,
   memory = createMemory(),
   motion = true,
+  feel: Feel = UNBLINKING,
 ): Moods {
   return moodsOf(
     shownGame(game),
     memory,
     playMsOf(ms),
-    PINNED_FEEL,
+    feel,
     motion,
     SPEC_LIFE,
   );
@@ -224,7 +231,7 @@ describe("moodsOf()", () => {
       shownGame(game),
       createMemory(),
       playMsOf(0),
-      PINNED_FEEL,
+      UNBLINKING,
     );
 
     expect(new Set(moods.keys())).toEqual(new Set([3, 10]));
@@ -235,7 +242,7 @@ describe("moodsOf()", () => {
       shownGame(STICK_IN_THE_SKY),
       createMemory(),
       playMsOf(0),
-      PINNED_FEEL,
+      UNBLINKING,
     );
 
     expect(new Set(moods.keys())).toEqual(
@@ -552,6 +559,95 @@ describe("moodsOf()'s game over", () => {
     const moods = overAt(1499);
 
     expect(moods.get(3)).toEqual(AT_PEACE);
+  });
+});
+
+describe("moodsOf()'s blinks", () => {
+  /** Returns the moods at a time of play under a feel's blinks. */
+  function blinkingAt(
+    game: Game,
+    ms: number,
+    feel: Feel,
+    memory = createMemory(),
+  ): Moods {
+    return moodsAt(game, ms, memory, true, feel);
+  }
+
+  it("shuts a fuzzball's eyes as its id and the time have it blink", () => {
+    const moods = blinkingAt(OVER_A_GAP, blinkMsOf(3, BLINKING), BLINKING);
+
+    expect(moods.get(3)).toEqual({ ...AT_PEACE, face: "blink" });
+  });
+
+  it("keeps its eyes open between blinks", () => {
+    const ms = blinkMsOf(3, BLINKING) - 1;
+
+    const moods = blinkingAt(OVER_A_GAP, ms, BLINKING);
+
+    expect(moods.get(3)).toEqual(AT_PEACE);
+  });
+
+  it("keeps where it looks as it blinks", () => {
+    const game = gameOn([ONE_SHORT], null);
+
+    const moods = blinkingAt(game, blinkMsOf(1, BLINKING), BLINKING);
+
+    expect(moods.get(1)).toEqual({
+      ...AT_PEACE,
+      face: "blink",
+      gaze: { x: 1, y: 0 },
+    });
+  });
+
+  it("blinks a fuzzball a while after its clump comes to rest", () => {
+    const memory = heardRest(createMemory(), restOf([3]), 1000);
+
+    const moods = blinkingAt(OVER_A_GAP, 1030, SELDOM_BLINKING, memory);
+
+    expect(moods.get(3)?.face).toBe("blink");
+  });
+
+  it.each([1029, 1130])(
+    "keeps its eyes open %i ms into play, before or after that blink",
+    (ms) => {
+      const memory = heardRest(createMemory(), restOf([3]), 1000);
+
+      const moods = blinkingAt(OVER_A_GAP, ms, SELDOM_BLINKING, memory);
+
+      expect(moods.get(3)?.face).toBe("rest");
+    },
+  );
+
+  it("blinks a fuzzball a while after it falls in a chain, as its fall lands", () => {
+    const record = restOf([], { cleared: [], falls: [{ ids: [3], by: 2 }] });
+    const memory = heardRest(createMemory(), record, 1000);
+    const { falls } = itemAt(beatsOf(record).waves, 0);
+    const landed = 1000 + itemAt(falls, 0).landMs;
+
+    const moods = blinkingAt(OVER_A_GAP, landed + 30, SELDOM_BLINKING, memory);
+
+    expect(moods.get(3)?.face).toBe("blink");
+  });
+
+  it("lets no dozing fuzzball blink", () => {
+    const ms = blinkMsOf(4, BLINKING, 10001);
+
+    const moods = blinkingAt(
+      gameOn(UNDER_3, null),
+      ms,
+      BLINKING,
+      restedAtStart(),
+    );
+
+    expect(moods.get(4)?.face).toBe("sleepy");
+  });
+
+  it("lets no fuzzball of the falling clump blink", () => {
+    const ms = blinkMsOf(clumpFuzzballId(0), BLINKING);
+
+    const moods = blinkingAt(STICK_IN_THE_SKY, ms, BLINKING);
+
+    expect(moods.get(clumpFuzzballId(0))?.face).toBe("rest");
   });
 });
 

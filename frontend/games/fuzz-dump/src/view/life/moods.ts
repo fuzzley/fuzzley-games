@@ -17,6 +17,7 @@ import type { Eyes } from "../art/frame_names";
 import { clumpFuzzballId } from "../board/frame";
 import type { Feel } from "../timeline/feel";
 import { type PlayMs, playMsAtStep, playMsOf } from "../timeline/play_ms";
+import { isBlinking } from "./blink";
 import { isDozing } from "./doze";
 import { type LifeFeel, PINNED_LIFE_FEEL } from "./life_feel";
 import { type PileSight, sightOf } from "./pile_sight";
@@ -87,15 +88,14 @@ export function createMemory(): LifeMemory {
  * life's feel: those in the tray by their ids, and those of the clump in
  * play by `clumpFuzzballId()` of their places among its shape's cells.
  *
- * Once the game is over and its moment done, every fuzzball dozes.
- *
- * Stand-in (V3): no fuzzball blinks.
+ * A fuzzball in the tray that is awake blinks now and then, keeping where it
+ * looks. Once the game is over and its moment done, every fuzzball dozes.
  */
 export function moodsOf(
   game: ShownGame,
   memory: LifeMemory,
   now: PlayMs,
-  _feel: Feel,
+  feel: Feel,
   motion = true,
   life: LifeFeel = PINNED_LIFE_FEEL,
 ): Moods {
@@ -108,20 +108,23 @@ export function moodsOf(
     now,
     life,
   };
+  const waiting = waitingMoods(game, memory, now, motion, life);
   game.tray.forEach((cell, place) => {
-    if (cell !== null) moods.set(cell.id, restingMood(place, resting));
+    if (cell === null) return;
+    // The landing tell comes before worry, the gap's look and dozing.
+    const mood = waiting.get(cell.id) ?? restingMood(place, resting);
+    moods.set(
+      cell.id,
+      mood.face !== "sleepy" && isBlinking(cell.id, memory, now, feel, life)
+        ? { ...mood, face: "blink" }
+        : mood,
+    );
   });
   if (game.clump !== null) {
     const falling = fallingMood(memory, now, life);
     squaresOf(game.clump).forEach((_, place) => {
       moods.set(clumpFuzzballId(place), falling);
     });
-    // Set last, so the landing tell comes before worry and the gap's look.
-    if (now >= memory.busyUntil) {
-      const { restsOn, snug } = landingOf(game.tray, game.clump);
-      const waiting = waitingMood(snug, now, motion, life);
-      for (const { cell } of restsOn) moods.set(cell.id, waiting);
-    }
   }
   return moods;
 }
@@ -247,6 +250,26 @@ function fallingMood(memory: LifeMemory, now: PlayMs, life: LifeFeel): Mood {
       ? glance.way * life.glance
       : 0;
   return { ...AT_PEACE, gaze: { x: aside, y: 1 } };
+}
+
+/**
+ * Returns the moods of the fuzzballs the clump in play will land on, by
+ * their ids, while the pile is at rest: none where there is no clump, or
+ * while the pile is busy after a rest or a shake.
+ */
+function waitingMoods(
+  game: ShownGame,
+  memory: LifeMemory,
+  now: PlayMs,
+  motion: boolean,
+  life: LifeFeel,
+): ReadonlyMap<number, Mood> {
+  const waiting = new Map<number, Mood>();
+  if (game.clump === null || now < memory.busyUntil) return waiting;
+  const { restsOn, snug } = landingOf(game.tray, game.clump);
+  const mood = waitingMood(snug, now, motion, life);
+  for (const { cell } of restsOn) waiting.set(cell.id, mood);
+  return waiting;
 }
 
 /**

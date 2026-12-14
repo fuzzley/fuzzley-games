@@ -1,4 +1,4 @@
-/** Describes the numbers of the fuzzballs' life (C9): how they look about, stand, worry and doze as the game goes on. */
+/** Describes the numbers of the fuzzballs' life (C9): how they look about, stand, worry, doze and blink as the game goes on. */
 export interface LifeFeel {
   /** How far the clump in play glances the way it moves, as a share of the farthest its eyes look. */
   readonly glance: number;
@@ -20,6 +20,8 @@ export interface LifeFeel {
   readonly dozeAfterMs: number;
   /** How long after a shake its fuzzballs wake, as it settles, in milliseconds. */
   readonly shakeSettlesMs: number;
+  /** How long after it lands, with its clump or at the end of a fall, a fuzzball blinks, in milliseconds. */
+  readonly landingBlinkMs: number;
 }
 
 /** The numbers of the fuzzballs' life, as the design and its sketch pin them. */
@@ -34,4 +36,5 @@ export const PINNED_LIFE_FEEL: LifeFeel = {
   dozeUnder: 2,
   dozeAfterMs: 18000,
   shakeSettlesMs: 4000,
+  landingBlinkMs: 40,
 };

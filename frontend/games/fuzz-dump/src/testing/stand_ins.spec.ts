@@ -18,7 +18,6 @@ const STAND_INS_LEFT: readonly string[] = [
   "V2 src/view/timeline/feel.ts",
   "V2 src/view/timeline/sample.ts",
   "V2 src/view/timeline/timeline.ts",
-  "V3 src/view/life/moods.ts",
   "S1 src/scene/fuzz_dump_scene.ts",
   "U2 src/app/app.component.ts",
   "U2 src/app/app.component.ts",

@@ -15,6 +15,7 @@ describe("PINNED_LIFE_FEEL", () => {
       dozeUnder: 2,
       dozeAfterMs: 18000,
       shakeSettlesMs: 4000,
+      landingBlinkMs: 40,
     });
   });
 });
