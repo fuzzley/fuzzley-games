@@ -13,10 +13,10 @@ import { levelUp } from "./levels";
 import type { RestRecord, Wave } from "./records";
 import { DROP_POINTS, scoredWave, withStatic } from "./scoring";
 
-/** Drops the clump in play as far as it can fall and brings it to rest, and returns what that did, or null with no clump in play. */
+/** Drops the clump in play as far as it can fall and brings it to rest, and returns what that did, or null with no clump in play or the game over. */
 export function drop(game: Game): RestRecord | null {
   const { clump } = game;
-  if (clump === null) {
+  if (clump === null || game.over) {
     return null;
   }
   const by = fallRoomOf(game.tray, clump);
@@ -27,18 +27,19 @@ export function drop(game: Game): RestRecord | null {
 /**
  * Brings the clump in play to rest where it is, clears what it filled,
  * brings the next clump in, and returns what that did, or null with no
- * clump in play.
+ * clump in play or the game over.
  *
  * A clump that would rest reaching above the sky has no room: it stays in
  * play where it is, and the game is over, as where a clump has no room to
- * come in.
+ * come in. Once it is over, the clump it keeps comes to rest nowhere, so
+ * nothing fills the tray at the end (C19).
  *
  * @param dropped How many rows the player dropped it, which score a point
  *   each.
  */
 export function rest(game: Game, dropped = 0): RestRecord | null {
   const { clump } = game;
-  if (clump === null) {
+  if (clump === null || game.over) {
     return null;
   }
   const squares = squaresOf(clump);

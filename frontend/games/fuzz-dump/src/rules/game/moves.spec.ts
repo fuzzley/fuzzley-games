@@ -37,6 +37,16 @@ describe("move()", () => {
     expect(move(game, -1)).toBe(false);
   });
 
+  it("moves nothing once the game is over", () => {
+    const game = gameOn([], AT_WALL);
+    game.over = true;
+
+    expect({ moved: move(game, -1), clump: game.clump }).toEqual({
+      moved: false,
+      clump: AT_WALL,
+    });
+  });
+
   it("moves nothing with no clump in play", () => {
     expect(move(gameOn([], null), 1)).toBe(false);
   });
@@ -100,6 +110,16 @@ describe("turn()", () => {
     expect({ nudge, clump: game.clump }).toEqual({ nudge: null, clump });
   });
 
+  it("turns nothing once the game is over", () => {
+    const game = gameOn([], AT_WALL);
+    game.over = true;
+
+    expect({ nudge: turn(game, 1), clump: game.clump }).toEqual({
+      nudge: null,
+      clump: AT_WALL,
+    });
+  });
+
   it("turns nothing with no clump in play", () => {
     expect(turn(gameOn([], null), 1)).toBeNull();
   });
@@ -128,6 +148,17 @@ describe("fall() and fallRoom()", () => {
       room: fallRoom(game),
       clump: game.clump,
     }).toEqual({ fell: false, room: 0, clump: ON_PILE });
+  });
+
+  it("let nothing fall once the game is over", () => {
+    const clump: Clump = { ...ON_PILE, at: { x: 0, y: 11 } };
+    const game = gameOn(["22......"], clump);
+    game.over = true;
+
+    expect({ fell: fall(game), clump: game.clump }).toEqual({
+      fell: false,
+      clump,
+    });
   });
 
   it("let nothing fall with no clump in play", () => {

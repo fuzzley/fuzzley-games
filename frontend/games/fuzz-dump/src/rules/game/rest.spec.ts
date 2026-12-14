@@ -214,6 +214,16 @@ describe("rest()", () => {
   it("does nothing with no clump in play", () => {
     expect(rest(gameOn([], null))).toBeNull();
   });
+
+  it("rests nothing once the game is over, so the clump it kept fills nothing", () => {
+    const game = gameOn([], ON_FLOOR);
+    game.over = true;
+
+    expect({ record: rest(game), tray: pictureOf(game.tray, 2) }).toEqual({
+      record: null,
+      tray: ["........", "........"],
+    });
+  });
 });
 
 describe("drop()", () => {
@@ -231,5 +241,15 @@ describe("drop()", () => {
 
   it("does nothing with no clump in play", () => {
     expect(drop(gameOn([], null))).toBeNull();
+  });
+
+  it("drops nothing once the game is over", () => {
+    const game = gameOn([], ON_FLOOR);
+    game.over = true;
+
+    expect({ record: drop(game), clump: game.clump }).toEqual({
+      record: null,
+      clump: ON_FLOOR,
+    });
   });
 });

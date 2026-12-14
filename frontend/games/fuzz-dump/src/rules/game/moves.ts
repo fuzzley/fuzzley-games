@@ -1,5 +1,6 @@
 // What the player does with the clump in play: move it, turn it, and let
-// it fall a row, each only where it has room.
+// it fall a row, each only where it has room and while the game goes on. A
+// game that is over keeps a clump that had no room to rest where it was.
 
 import type { Square } from "@fz/core/grid";
 import { type Clump, nudges, turnedOnce } from "../clumps/clump";
@@ -16,11 +17,11 @@ export function move(game: Game, by: -1 | 1): boolean {
  * Turns the clump a quarter clockwise (1) or back (-1) where it has room,
  * squeezing to the first of its shape's nudges that has, and returns the
  * nudge it took, `{ x: 0, y: 0 }` where it had room as it was, or null
- * where none had.
+ * where none had or the game is over.
  */
 export function turn(game: Game, way: 1 | -1): Square | null {
   const { clump } = game;
-  if (clump === null) {
+  if (clump === null || game.over) {
     return null;
   }
   for (const nudge of nudges(SHAPES[clump.shape])) {
@@ -47,10 +48,10 @@ export function fallRoom(game: Game): number {
   return game.clump === null ? 0 : fallRoomOf(game.tray, game.clump);
 }
 
-/** Moves the clump by a step where it has room, and returns whether it moved. */
+/** Moves the clump by a step where it has room while the game goes on, and returns whether it moved. */
 function moveBy(game: Game, step: Square): boolean {
   const { clump } = game;
-  if (clump === null) {
+  if (clump === null || game.over) {
     return false;
   }
   const moved: Clump = {
