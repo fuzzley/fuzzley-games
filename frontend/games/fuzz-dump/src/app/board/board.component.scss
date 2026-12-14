@@ -4,10 +4,9 @@
 // to the line under the floor, and the canvas the rest. The scene lays the
 // board out `--room` in from each edge of the canvas, which the canvas reads
 // as its insets, and the placeholder, the focus ring until the scene has
-// drawn and the game's card work out the same square: the largest that fits
-// `--across` of them by `--down` with room for the wall, whole device pixels
-// at `--pixel-ratio` (`layoutOf()`). `--room` comes from the app; `--across`
-// and `--down` from the component, the rules' board.
+// drawn and the game's card take the board's size, rails and floor and all,
+// from the component, `--width` by `--height`, as `layoutOf()` lays it out.
+// `--room` comes from the app.
 :host {
   @include canvas-board-host;
 
@@ -21,21 +20,6 @@
 
   // Under the canvas, and inside the size container, so `cqh` is the canvas's.
   padding-bottom: var(--line-room);
-}
-
-.placeholder,
-.ring,
-app-board-card {
-  --square: round(
-    down,
-    min(
-      (100cqw - 2 * var(--room) - 2 * var(--wall)) / var(--across),
-      (100cqh - 2 * var(--room) - 2 * var(--wall)) / var(--down)
-    ),
-    1px / var(--pixel-ratio)
-  );
-  --width: calc(var(--across) * var(--square));
-  --height: calc(var(--down) * var(--square));
 }
 
 .placeholder {

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { join } from "node:path";
 import { DevToolsConnection } from "@fz/dev/chrome";
 import {
@@ -11,7 +12,7 @@ import {
   BOARD,
   LAYOUT_SCRIPT,
   checkFuzzDumpLayout,
-  inspectNothingMore,
+  inspectSquares,
 } from "./check-layout.mjs";
 
 const FAKE_DEVTOOLS = new DevToolsConnection({
@@ -20,13 +21,45 @@ const FAKE_DEVTOOLS = new DevToolsConnection({
   addEventListener: () => undefined,
 });
 
-describe("check-layout", () => {
-  it("inspects the board at the rules' size", () => {
-    expect([BOARD.across, BOARD.down]).toEqual([COLUMNS, ROWS]);
-  });
+/** Where the whole board lies, as the board writes it in `data-board`: squares of 40 CSS px between rails of 6 over a floor of 4. */
+const BOARD_RECT = { x: 20, y: 30, width: 332, height: 644 };
 
-  it("asks nothing more of the empty tray", () => {
-    expect(inspectNothingMore()).toEqual([]);
+/** Lays a board out in the document, writing where its whole board and its squares lie, the squares as x, y, width and height, or not at all. */
+function lay(squares: readonly number[] | null): void {
+  const { x, y, width, height } = BOARD_RECT;
+  const written = squares ? ` data-squares="${squares.join(" ")}"` : "";
+  document.body.innerHTML = `<app-board data-board="${String(x)} ${String(y)} ${String(width)} ${String(height)}"${written}></app-board>`;
+}
+
+describe("check-layout", () => {
+  describe("inspectSquares()", () => {
+    it("finds nothing wrong with the rules' squares across and down inside the board", () => {
+      lay([26, 30, COLUMNS * 40, ROWS * 40]);
+
+      expect(inspectSquares()).toEqual([]);
+    });
+
+    it("finds squares short of the rules' rows", () => {
+      lay([26, 30, COLUMNS * 40, (ROWS - 1) * 40]);
+
+      expect(inspectSquares()).toEqual([
+        "The squares are 320 by 600 CSS px, not 8 squares by 16.",
+      ]);
+    });
+
+    it("finds squares that run off the board", () => {
+      lay([40, 30, COLUMNS * 40, ROWS * 40]);
+
+      expect(inspectSquares()).toEqual(["The squares run off the board."]);
+    });
+
+    it("finds a board that doesn't say where its squares lie", () => {
+      lay(null);
+
+      expect(inspectSquares()).toEqual([
+        "app-board doesn't say where the squares lie (data-squares).",
+      ]);
+    });
   });
 
   it("checks the board once the canvas is ready, and hands back what it finds", async () => {
@@ -54,7 +87,7 @@ describe("check-layout", () => {
             url: "http://localhost:4173/",
             ready: PHASER_CANVAS_READY,
             board: BOARD,
-            inspect: inspectNothingMore,
+            inspect: inspectSquares,
           },
         },
       ],

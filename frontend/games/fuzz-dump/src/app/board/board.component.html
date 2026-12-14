@@ -1,4 +1,9 @@
-<fz-phaser-canvas #canvas [scene]="scene" [options]="hostOptions">
+<fz-phaser-canvas
+  #canvas
+  appCanvasLayout
+  [scene]="scene"
+  [options]="hostOptions"
+>
   <!-- The empty board, sized as the scene sizes it, until the scene draws. -->
   <div fzCanvasPlaceholder class="placeholder" aria-hidden="true">
     <div class="tray"></div>

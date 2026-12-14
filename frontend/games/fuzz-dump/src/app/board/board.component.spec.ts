@@ -8,14 +8,18 @@ import {
   type SceneRun,
   collectErrors,
   provideFakePhaserCanvas,
+  resize,
   runShownScene,
+  watchResizes,
 } from "@fz/phaser/testing";
+import { viewport } from "@fz/phaser/testing/pure";
 import { paintRoles } from "@fz/style/testing";
 import { ConfirmService } from "@fz/ui/confirm";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { testProviders } from "../../testing/test_providers";
+import { layoutOf } from "../../view/board/layout";
 import { trayPalette } from "../../view/colors/palette";
 import { GameService } from "../play/game.service";
 import { BoardComponent } from "./board.component";
@@ -86,13 +90,58 @@ describe("BoardComponent", () => {
     });
   });
 
-  it("hands the placeholder the board's size in squares", async () => {
-    const { board } = await renderBoard();
+  describe("on its canvas as measured", () => {
+    watchResizes();
 
-    expect([
-      board.style.getPropertyValue("--across"),
-      board.style.getPropertyValue("--down"),
-    ]).toEqual(["8", "16"]);
+    /** Renders the board, and measures its canvas at a size in CSS px, as a browser would. */
+    async function renderMeasured(
+      width: number,
+      height: number,
+    ): Promise<{ board: HTMLElement; fake: FakePhaserCanvas }> {
+      const { board, fake, detectChanges } = await renderBoard();
+      const canvas = board.querySelector("fz-phaser-canvas");
+      if (!canvas) throw new Error("The board holds no canvas.");
+      resize(canvas, width, height);
+      detectChanges();
+      return { board, fake };
+    }
+
+    it("hands the placeholder the whole board's size, rails and floor and all, as the scene will lay it out", async () => {
+      const { board } = await renderMeasured(390, 600);
+
+      const { css } = layoutOf(viewport(390, 600));
+      expect([
+        board.style.getPropertyValue("--width"),
+        board.style.getPropertyValue("--height"),
+      ]).toEqual([`${String(css.width)}px`, `${String(css.height)}px`]);
+    });
+
+    it("gives the layout check the whole board's size in squares", async () => {
+      const { board } = await renderMeasured(390, 600);
+
+      const { board: whole, square } = layoutOf(viewport(390, 600));
+      expect([
+        Number(board.style.getPropertyValue("--across")),
+        Number(board.style.getPropertyValue("--down")),
+      ]).toEqual([whole.width / square, whole.height / square]);
+    });
+
+    it("publishes where the sky and the tray lie once the scene has laid the board out", async () => {
+      paintRoles(BOARD_ROLES, ROLES);
+      const { board, fake } = await renderMeasured(390, 600);
+      const before = board.getAttribute("data-squares");
+
+      (await runShownScene(fake, board)).advance(16);
+      TestBed.tick();
+
+      expect({
+        before,
+        after: readRect(board.getAttribute("data-squares")),
+      }).toEqual({
+        before: null,
+        after: layoutOf(viewport(390, 600)).squaresCss,
+      });
+    });
   });
 
   describe("the game", () => {

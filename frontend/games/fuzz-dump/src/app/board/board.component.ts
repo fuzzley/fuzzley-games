@@ -16,7 +16,6 @@ import {
   PhaserCanvasComponent,
   type SceneSource,
   boardHostOptions,
-  canvasRoom,
 } from "@fz/phaser/canvas";
 import { type CssRect, cssRectStyle, rectAttribute } from "@fz/phaser/layout";
 import { ThemeService } from "@fz/ui/theme";
@@ -26,6 +25,7 @@ import { type BoardCard, GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
 import { BoardCardComponent } from "./board_card.component";
 import { boardPalette } from "./board_palette";
+import { CanvasLayoutDirective } from "./canvas_layout.directive";
 
 /**
  * Shows the board: the canvas the scene draws on, which hears the keys and
@@ -41,7 +41,12 @@ import { boardPalette } from "./board_palette";
  */
 @Component({
   selector: "app-board",
-  imports: [BoardCardComponent, CanvasCardsComponent, PhaserCanvasComponent],
+  imports: [
+    BoardCardComponent,
+    CanvasCardsComponent,
+    CanvasLayoutDirective,
+    PhaserCanvasComponent,
+  ],
   host: {
     tabindex: "0",
     role: "application",
@@ -49,8 +54,11 @@ import { boardPalette } from "./board_palette";
     "[attr.aria-label]": "label",
     "aria-describedby": "board-keys",
     "[attr.data-board]": "boardRect()",
-    "[style.--across]": "across",
-    "[style.--down]": "down",
+    "[attr.data-squares]": "squaresRect()",
+    "[style.--across]": "boardSize()?.across",
+    "[style.--down]": "boardSize()?.down",
+    "[style.--width]": "boardSize()?.width",
+    "[style.--height]": "boardSize()?.height",
     "[style.--pixel-ratio]": "pixelRatio()",
     "(pointerdown)": "takeFocus()",
   },
@@ -64,12 +72,11 @@ export class BoardComponent {
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly canvas = viewChild.required(PhaserCanvasComponent);
+  private readonly canvasLayout = viewChild.required(CanvasLayoutDirective);
 
   /** Emitted when the player asks how to play, from Start's card. */
   readonly openHelp = output();
 
-  protected readonly across = COLUMNS;
-  protected readonly down = ROWS;
   /**
    * The line under the floor, as the game says it, or null while it says
    * nothing; seen only, as the game says it through the announcer too.
@@ -79,12 +86,29 @@ export class BoardComponent {
   /** The board's name: the tray's size under its rim, the sky over it left out. */
   protected readonly label = `Fuzz Dump, ${COLUMNS} by ${ROWS - SKY_ROWS}`;
 
+  /** The device pixels to a CSS pixel the canvas renders at, as the canvas was last measured, which the layout check reads. */
+  protected readonly pixelRatio = computed(() =>
+    this.canvasLayout().pixelRatio(),
+  );
+
   /**
-   * The device pixels to a CSS pixel the canvas renders at, as the board
-   * last measured it, or as the display has it until then, so the
-   * placeholder sizes its squares in whole device pixels as the scene does.
+   * The whole board's size, rails and floor and all, as the scene will lay
+   * it out on the canvas as last measured: in CSS pixels, for the
+   * placeholder, the focus ring until the scene has drawn and the game's
+   * card, and in squares, which the layout check measures it in; or null
+   * before the canvas is measured.
    */
-  protected readonly pixelRatio = canvasRoom().pixelRatio;
+  protected readonly boardSize = computed(() => {
+    const layout = this.canvasLayout().layout();
+    if (!layout) return null;
+    const { board, square, css } = layout;
+    return {
+      across: board.width / square,
+      down: board.height / square,
+      width: `${String(css.width)}px`,
+      height: `${String(css.height)}px`,
+    };
+  });
 
   /** Where the scene last laid the board out, in CSS pixels on the canvas. */
   private readonly laidOut = signal<CssRect | null>(null);
@@ -96,8 +120,17 @@ export class BoardComponent {
   });
 
   /**
-   * Lays the focus ring around the board where the scene drew it, or where
-   * the stylesheet works it out until then.
+   * Where the sky and the tray lie, for the layout check, as the board's
+   * rectangle is written, once the scene has laid the board out.
+   */
+  protected readonly squaresRect = computed(() => {
+    const layout = this.canvasLayout().layout();
+    return this.laidOut() && layout ? rectAttribute(layout.squaresCss) : null;
+  });
+
+  /**
+   * Lays the focus ring around the board where the scene drew it, or at the
+   * size the component gives the stylesheet until then.
    */
   protected readonly ringStyle = computed(() => {
     const rect = this.laidOut();

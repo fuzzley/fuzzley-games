@@ -15,7 +15,6 @@ const GAME = join(import.meta.dirname, "..", "..");
 const STAND_INS_LEFT: readonly string[] = [
   "R2 src/rules/play/field.ts",
   "V1 src/view/board/frame.ts",
-  "V1 src/view/board/layout.ts",
   "V2 src/view/timeline/feel.ts",
   "V2 src/view/timeline/sample.ts",
   "V2 src/view/timeline/timeline.ts",
