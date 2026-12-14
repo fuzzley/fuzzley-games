@@ -91,9 +91,9 @@ export class SettingsService {
    * Turns Relaxed on or off, and resolves to whether it did: on, during a
    * game, only once the player says yes to {@link RELAXED_QUESTION}.
    *
-   * It changes the setting alone. This service can't see the game, so a
-   * caller that turns Relaxed on during one marks that game's run relaxed
-   * once this resolves to true, as C14 asks.
+   * It changes the setting alone. The game service hands each change to
+   * the game under way, and turning Relaxed on marks that game relaxed for
+   * good (C14).
    *
    * @param duringGame Whether a game is under way, as the game service's
    *   `inProgress` says.
