@@ -1,22 +1,25 @@
 import type { SceneSurroundings } from "@fz/phaser/host";
 import type { CssRect, Viewport } from "@fz/phaser/layout";
 import {
+  BakedAtlas,
   canvasChanged,
   onFirstFrame,
   uniqueSceneKey,
   viewportOf,
 } from "@fz/phaser/scene";
+import type { ArtScale } from "@fz/phaser/shapes";
 import { Scene } from "phaser";
 import type { ShownGame } from "../rules/game/shown";
 import type { PlayEvent } from "../rules/play/events";
 import { type Frame, frameOf } from "../view/board/frame";
 import { type BoardLayout, layoutOf } from "../view/board/layout";
-import type { TrayPalette } from "../view/colors/palette";
+import type { ArtPalette } from "../view/colors/art_palette";
 import type { BoardCommand } from "../view/input/commands";
 import { createMemory, moodsOf, remember } from "../view/life/moods";
 import { PINNED_FEEL } from "../view/timeline/feel";
 import { type Moment, momentOf, sampleOfMoment } from "../view/timeline/moment";
 import type { PlayMs } from "../view/timeline/play_ms";
+import { BOARD_ATLAS } from "./atlas";
 import { TrayPainter } from "./tray_painter";
 
 /** What the scene asks of the shell, and tells it. */
@@ -36,8 +39,8 @@ export interface FuzzDumpSceneOptions {
   readonly shown: () => ShownGame;
   /** Returns how long the game has played, which pause stops, and by which its moments play out. */
   readonly playMs: () => PlayMs;
-  /** Returns the colors to draw in; a new value repaints the board. */
-  readonly palette: () => TrayPalette;
+  /** Returns the colors to draw in, from the page's roles; a new value bakes the board's art again. */
+  readonly palette: () => ArtPalette;
   /** Returns whether the player welcomes motion. */
   readonly motion: () => boolean;
   /** Returns whether the player wants sound. */
@@ -51,7 +54,8 @@ export interface FuzzDumpSceneOptions {
 /**
  * Draws Fuzz Dump's board: moves the game on each frame, plays out each
  * rest and shake the play hears as its moment, and works out the frame the
- * board stands at.
+ * board stands at, its art baked for the board's square in the shell's
+ * palette.
  *
  * Stand-in (S1): it draws the empty tray alone, none of the frame, laid out
  * again as the canvas or the chrome over it changes, and painted again in
@@ -70,10 +74,10 @@ export class FuzzDumpScene extends Scene {
 
   /** The canvas as the board was last laid out on it. */
   private viewport!: Viewport;
-  /** The palette the board was last painted in. */
-  private painted!: TrayPalette;
   /** Where the board lies on the canvas, as last laid out. */
   private layout!: BoardLayout;
+  /** Bakes the board's art, in the shell's palette and for the board's square. */
+  private atlas!: BakedAtlas<ArtPalette>;
   /** What the fuzzballs' life keeps of the game's past. */
   private memory = createMemory();
   /** The number of the game on the board, as `run()` gave it. */
@@ -88,12 +92,18 @@ export class FuzzDumpScene extends Scene {
     this.key = key;
   }
 
-  /** Builds the board and lays it out. */
+  /** Lays the board out, bakes its art for it, and builds what draws it. */
   create(): void {
     this.run = this.options.run();
-    this.painted = this.options.palette();
     this.tray = new TrayPainter(this, this.add.layer());
     this.layOut();
+    this.atlas = new BakedAtlas(
+      this,
+      BOARD_ATLAS,
+      this.options.palette(),
+      this.artScale(),
+    );
+    this.tray.paint(this.atlas.palette);
     this.frame = this.frameNow();
     onFirstFrame(this, () => {
       this.surroundings.ready();
@@ -102,9 +112,9 @@ export class FuzzDumpScene extends Scene {
 
   /**
    * Forgets the last game's past as a new one begins, moves the game on by
-   * the time the frame took, paints the board again in a new palette, lays
-   * it out again on a new canvas or under new chrome, and works out the
-   * frame it stands at.
+   * the time the frame took, lays the board out again on a new canvas or
+   * under new chrome, bakes its art again for a new square or palette, and
+   * works out the frame it stands at.
    */
   override update(_time: number, deltaMs: number): void {
     const run = this.options.run();
@@ -114,12 +124,10 @@ export class FuzzDumpScene extends Scene {
       this.moment = null;
     }
     this.options.tick(deltaMs, this.hear);
-    const palette = this.options.palette();
-    if (palette !== this.painted) {
-      this.painted = palette;
-      this.tray.paint(palette);
-    }
     if (this.moved()) this.layOut();
+    if (this.atlas.bakeFor(this.options.palette(), this.artScale())) {
+      this.tray.paint(this.atlas.palette);
+    }
     this.frame = this.frameNow();
   }
 
@@ -141,6 +149,11 @@ export class FuzzDumpScene extends Scene {
     });
   }
 
+  /** Returns the scale the board's art is drawn at: a square's side, at the canvas's pixel ratio. */
+  private artScale(): ArtScale {
+    return { unit: this.layout.square, pixelRatio: this.layout.pixelRatio };
+  }
+
   /** Returns whether the canvas, its pixel ratio or the chrome over it changed. */
   private moved(): boolean {
     return (
@@ -153,7 +166,7 @@ export class FuzzDumpScene extends Scene {
   private layOut(): void {
     this.viewport = viewportOf(this, this.surroundings.insets());
     this.layout = layoutOf(this.viewport);
-    this.tray.layout(this.layout, this.painted);
+    this.tray.layout(this.layout);
     this.options.onLayout(this.layout.css);
   }
 }

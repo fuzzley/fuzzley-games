@@ -1,13 +1,14 @@
 import { TestBed } from "@angular/core/testing";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import type { CssRect } from "@fz/phaser/layout";
-import { type TrayPalette, trayPalette } from "../../view/colors/palette";
+import { LIGHT_ART } from "../../testing/art_roles";
+import { type ArtPalette, artPalette } from "../../view/colors/art_palette";
 import { SettingsService } from "../settings/settings.service";
 import { type BoardSession, boardSession } from "./board_session";
 import { GameService } from "./game.service";
 
 /** The colors a board hands its session. */
-const PALETTE: TrayPalette = trayPalette({ panel: "#f1f3f5", text: "#1f2328" });
+const PALETTE: ArtPalette = artPalette(LIGHT_ART, "light");
 
 /** Where a scene laid a board out. */
 const LAID_OUT: CssRect = { x: 10, y: 20, width: 300, height: 500 };

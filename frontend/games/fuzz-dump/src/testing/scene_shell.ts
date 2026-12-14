@@ -1,0 +1,150 @@
+// The shell's part, played for the scene's specs: a real play of a game,
+// moved on by the scene's ticks as the game service moves it, and what the
+// scene tells the shell, kept; and `startBoard()`, which runs the scene for
+// it.
+
+import { type Insets, NO_INSETS } from "@fz/phaser/insets";
+import type { CssRect } from "@fz/phaser/layout";
+import {
+  type SceneRun,
+  type SceneRunOptions,
+  runScene,
+} from "@fz/phaser/testing";
+import type { RunCommand } from "@fz/core/run";
+import type { Game } from "../rules/game/game";
+import { type ShownGame, shownGame } from "../rules/game/shown";
+import type { Command } from "../rules/play/commands";
+import type { PlayEvent } from "../rules/play/events";
+import { createField } from "../rules/play/field";
+import { FuzzDumpPlay, startPlay } from "../rules/play/play";
+import {
+  type FuzzDumpScene,
+  type FuzzDumpSceneOptions,
+  makeFuzzDumpScene,
+} from "../scene/fuzz_dump_scene";
+import { type ArtPalette, artPalette } from "../view/colors/art_palette";
+import type { BoardCommand } from "../view/input/commands";
+import { type PlayMs, playMsAtStep } from "../view/timeline/play_ms";
+import { DARK_ART, LIGHT_ART } from "./art_roles";
+
+/** The art's colors in a light palette. */
+export const LIGHT: ArtPalette = artPalette(LIGHT_ART, "light");
+
+/** The art's colors in a dark palette. */
+export const DARK: ArtPalette = artPalette(DARK_ART, "dark");
+
+/** Returns the play of a game set up as a spec draws it, from where it stands, its clump in play as it has it. */
+export function playOf(game: Game): FuzzDumpPlay {
+  return new FuzzDumpPlay(createField(game));
+}
+
+/** Plays the shell's part: a game's real play, which the scene moves on, and what the scene tells it, kept. */
+export class SceneShell implements FuzzDumpSceneOptions {
+  /** The game's play, which each tick moves on while the game is in play. */
+  play: FuzzDumpPlay;
+  /** Whether the game is in play, so a tick moves it on and its commands are taken: no longer once it ends, as the service has it. */
+  playing = true;
+  /** The chrome over the canvas. */
+  chrome: Insets = NO_INSETS;
+  /** The palette the board is drawn in. */
+  colors: ArtPalette = LIGHT;
+  /** Whether the player welcomes motion. */
+  welcomesMotion = true;
+  /** How many games have begun, as `run()` says. */
+  games = 0;
+  /** Each event the play handed the scene, in order. */
+  readonly heard: PlayEvent[] = [];
+  /** Each command the scene sent, in order, the run's among them. */
+  readonly commands: BoardCommand[] = [];
+  /** Each frame's time the scene moved the game on by. */
+  readonly ticks: number[] = [];
+  /** Where the scene said the board lies, each time it laid it out. */
+  readonly layouts: CssRect[] = [];
+  /** The game's commands since the last frame, which the next tick hands the play. */
+  private readonly queued: Command[] = [];
+  /** The game as the rules last showed it. */
+  private shownNow: ShownGame;
+  /** The serial of the play's latest event as the game was last shown. */
+  private shownAt: number;
+
+  /** Starts with a game set up as a spec draws it, or a new game of seed 1, its first clump coming in. */
+  constructor(game?: Game) {
+    this.play = game === undefined ? startPlay(1) : playOf(game);
+    this.shownNow = shownGame(this.play.field.game);
+    this.shownAt = this.play.field.events.latest;
+  }
+
+  /** Begins another game, a new game of seed 2 unless given another play, which the scene hears as a new run. */
+  begin(play: FuzzDumpPlay = startPlay(2)): void {
+    this.play = play;
+    this.queued.length = 0;
+    this.games++;
+    this.show();
+  }
+
+  readonly tick = (deltaMs: number, hear: (event: PlayEvent) => void): void => {
+    this.ticks.push(deltaMs);
+    if (!this.playing) return;
+    this.play.advance(deltaMs, { commands: this.queued }, ({ event }) => {
+      if (event.type === "over") this.playing = false;
+      this.heard.push(event);
+      hear(event);
+    });
+    this.queued.length = 0;
+    if (this.play.field.events.latest !== this.shownAt) this.show();
+  };
+  readonly run = (): number => this.games;
+  readonly shown = (): ShownGame => this.shownNow;
+  readonly playMs = (): PlayMs => playMsAtStep(this.play.field.now);
+  readonly palette = (): ArtPalette => this.colors;
+  readonly motion = (): boolean => this.welcomesMotion;
+  readonly sound = (): boolean => false;
+  readonly onLayout = (board: CssRect): void => {
+    this.layouts.push(board);
+  };
+  readonly command = (command: BoardCommand): void => {
+    this.commands.push(command);
+    if (typeof command !== "string" && this.playing) this.queued.push(command);
+  };
+
+  /** Returns the run's commands the scene sent, in order. */
+  runCommands(): readonly RunCommand[] {
+    return this.commands.filter(
+      (command): command is RunCommand => typeof command === "string",
+    );
+  }
+
+  /** Shows the game as the play has it now. */
+  private show(): void {
+    this.shownNow = shownGame(this.play.field.game);
+    this.shownAt = this.play.field.events.latest;
+  }
+}
+
+/** Describes the scene run for a shell. */
+export interface Board {
+  readonly shell: SceneShell;
+  readonly run: SceneRun<FuzzDumpScene>;
+  readonly scene: FuzzDumpScene;
+}
+
+/**
+ * Runs the scene for a shell, on a canvas 400 pixels square unless given
+ * another, until the test finishes, and draws its first frame; the chrome
+ * over the canvas is the shell's to change as it runs.
+ */
+export async function startBoard(
+  shell: SceneShell = new SceneShell(),
+  canvas: Pick<SceneRunOptions, "width" | "height"> = {},
+): Promise<Board> {
+  const make = makeFuzzDumpScene(shell);
+  const run = await runScene(
+    (surroundings) => make({ ...surroundings, insets: () => shell.chrome }),
+    canvas,
+  );
+  onTestFinished(() => {
+    run.destroy();
+  });
+  run.advance(16);
+  return { shell, run, scene: run.scene };
+}

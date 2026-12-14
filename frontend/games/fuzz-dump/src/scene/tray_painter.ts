@@ -16,16 +16,15 @@ export class TrayPainter {
   }
 
   /**
-   * Lays the tray out where the layout puts it, in a palette: over the whole
-   * board, sky, rails and floor too, until the scene draws each part.
+   * Lays the tray out where the layout puts it: over the whole board, sky,
+   * rails and floor too, until the scene draws each part.
    */
-  layout({ board, wall }: BoardLayout, palette: TrayPalette): void {
+  layout({ board, wall }: BoardLayout): void {
     const { x, y, width, height } = board;
     this.wall
       .setPosition(x - wall, y - wall)
       .setSize(width + 2 * wall, height + 2 * wall);
     this.tray.setPosition(x, y).setSize(width, height);
-    this.paint(palette);
   }
 
   /** Paints the tray in a palette. */

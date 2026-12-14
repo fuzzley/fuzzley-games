@@ -1,100 +1,12 @@
 import { type Insets, NO_INSETS } from "@fz/phaser/insets";
-import type { CssRect, PixelRect } from "@fz/phaser/layout";
+import type { PixelRect } from "@fz/phaser/layout";
 import { pixelRatioOf } from "@fz/phaser/scene";
-import { type SceneRun, runScene } from "@fz/phaser/testing";
-import { indexOf } from "@fz/core/grid";
-import { newGame } from "../rules/game/game";
-import { type ShownGame, shownGame } from "../rules/game/shown";
 import type { PlayEvent } from "../rules/play/events";
-import { stepOf } from "../rules/play/steps";
-import { COLUMNS } from "../rules/tray/tray";
+import { gameOn } from "../testing/game_on";
+import { DARK, LIGHT, SceneShell, startBoard } from "../testing/scene_shell";
 import { type BoardLayout, layoutOf } from "../view/board/layout";
-import { type TrayPalette, trayPalette } from "../view/colors/palette";
-import type { BoardCommand } from "../view/input/commands";
-import { type PlayMs, playMsOf } from "../view/timeline/play_ms";
-import {
-  FuzzDumpScene,
-  type FuzzDumpSceneOptions,
-  makeFuzzDumpScene,
-} from "./fuzz_dump_scene";
-
-const LIGHT = trayPalette({ panel: "#ffffff", text: "#000000" });
-
-const DARK = trayPalette({ panel: "#1b1b1f", text: "#f2f2f2" });
-
-/** Plays the shell's part, keeping what the scene tells it. */
-class FakeShell implements FuzzDumpSceneOptions {
-  colors: TrayPalette = LIGHT;
-  game: ShownGame = shownGame(newGame(1));
-  /** The events the next tick hands the scene. */
-  readonly coming: PlayEvent[] = [];
-  readonly ticks: number[] = [];
-  readonly layouts: CssRect[] = [];
-  readonly commands: BoardCommand[] = [];
-  games = 0;
-  private ms = 0;
-
-  readonly tick = (deltaMs: number, hear: (event: PlayEvent) => void): void => {
-    this.ticks.push(deltaMs);
-    this.ms += deltaMs;
-    this.coming.splice(0).forEach(hear);
-  };
-  readonly run = (): number => this.games;
-  readonly shown = (): ShownGame => this.game;
-  readonly playMs = (): PlayMs => playMsOf(this.ms);
-  readonly palette = (): TrayPalette => this.colors;
-  readonly motion = (): boolean => true;
-  readonly sound = (): boolean => false;
-  readonly onLayout = (board: CssRect): void => {
-    this.layouts.push(board);
-  };
-  readonly command = (command: BoardCommand): void => {
-    this.commands.push(command);
-  };
-}
-
-/** Returns a rest of one green fuzzball, id 7, on the floor, at a step. */
-function restAt(step: number): PlayEvent {
-  return {
-    type: "rested",
-    record: {
-      placed: [{ at: { x: 2, y: 15 }, cell: { kind: "green", id: 7 } }],
-      dropped: 0,
-      waves: [],
-      levelBefore: 1,
-      levelAfter: 1,
-      over: false,
-    },
-    at: stepOf(step),
-    busyUntil: stepOf(step),
-  };
-}
-
-/** Returns a game shown with one green fuzzball, id 7, on the floor 2 from the left wall, and no clump in play. */
-function gameWithOne(): ShownGame {
-  const game = newGame(1);
-  game.tray[indexOf({ x: 2, y: 15 }, COLUMNS)] = { kind: "green", id: 7 };
-  game.clump = null;
-  return shownGame(game);
-}
-
-/** The scene run for a shell, its first frame drawn. */
-interface Board {
-  readonly shell: FakeShell;
-  readonly run: SceneRun<FuzzDumpScene>;
-  readonly scene: FuzzDumpScene;
-}
-
-/** Runs the scene for a shell, under the chrome given, till the case that runs it finishes. */
-async function startBoard(insets: Insets = NO_INSETS): Promise<Board> {
-  const shell = new FakeShell();
-  const run = await runScene(makeFuzzDumpScene(shell), { insets });
-  onTestFinished(() => {
-    run.destroy();
-  });
-  run.advance(16);
-  return { shell, run, scene: run.scene };
-}
+import { playMsAtStep } from "../view/timeline/play_ms";
+import type { FuzzDumpScene } from "./fuzz_dump_scene";
 
 /** Says the canvas a board is laid out on: 400 × 400 and no chrome, unless given. */
 interface Canvas {
@@ -144,6 +56,23 @@ function expected({ board, wall }: BoardLayout): TrayRects {
   };
 }
 
+/** Returns the last rest the play handed the scene. */
+function lastRest(
+  shell: SceneShell,
+): Extract<PlayEvent, { type: "rested" }> | undefined {
+  return shell.heard
+    .filter(
+      (event): event is Extract<PlayEvent, { type: "rested" }> =>
+        event.type === "rested",
+    )
+    .at(-1);
+}
+
+/** A game with one green fuzzball on the floor 2 from the left wall, its id 1, and no clump in play. */
+function gameWithOne(): SceneShell {
+  return new SceneShell(gameOn(["..4....."], null));
+}
+
 describe("FuzzDumpScene", () => {
   it("says it is ready once it has drawn its first frame", async () => {
     const { run } = await startBoard();
@@ -161,29 +90,26 @@ describe("FuzzDumpScene", () => {
     });
 
     it("works out the frame of the game the shell shows", async () => {
-      const { shell, run, scene } = await startBoard();
+      const { scene } = await startBoard(gameWithOne());
 
-      shell.game = gameWithOne();
-      run.advance(16);
-
-      expect(scene.frame.fuzzballs.map(({ id }) => id)).toEqual([7]);
+      expect(scene.frame.fuzzballs.map(({ id }) => id)).toEqual([1]);
     });
 
     it("plays a rest the play hands it as a moment from its step", async () => {
       const { shell, run, scene } = await startBoard();
 
-      shell.coming.push(restAt(16));
+      shell.command({ type: "drop" });
       run.advance(16);
 
-      expect(scene.moment?.startMs).toBe(playMsOf(16));
+      expect(scene.moment?.startMs).toBe(playMsAtStep(lastRest(shell)!.at));
     });
 
     it("forgets the last game's moment as a new game begins", async () => {
       const { shell, run, scene } = await startBoard();
-      shell.coming.push(restAt(16));
+      shell.command({ type: "drop" });
       run.advance(16);
 
-      shell.games++;
+      shell.begin();
       run.advance(16);
 
       expect(scene.moment).toBeNull();
@@ -193,8 +119,10 @@ describe("FuzzDumpScene", () => {
   describe("the layout", () => {
     it("tells the shell where the board lies, inside the chrome", async () => {
       const insets = { top: 48, right: 0, bottom: 0, left: 0 };
+      const shell = new SceneShell();
+      shell.chrome = insets;
 
-      const { shell, scene } = await startBoard(insets);
+      const { scene } = await startBoard(shell);
 
       expect(shell.layouts).toEqual([layoutFor(scene, { insets }).css]);
     });
@@ -219,22 +147,13 @@ describe("FuzzDumpScene", () => {
     });
 
     it("lays the board out again under new chrome", async () => {
-      const shell = new FakeShell();
-      let insets: Insets = NO_INSETS;
-      const run = await runScene(
-        (surroundings) =>
-          new FuzzDumpScene(shell, { ...surroundings, insets: () => insets }),
-      );
-      onTestFinished(() => {
-        run.destroy();
-      });
+      const { shell, run, scene } = await startBoard();
+
+      shell.chrome = { top: 0, right: 0, bottom: 60, left: 0 };
       run.advance(16);
 
-      insets = { top: 0, right: 0, bottom: 60, left: 0 };
-      run.advance(16);
-
-      const layout = layoutFor(run.scene, { insets });
-      expect({ told: shell.layouts.at(-1), drawn: drawn(run.scene) }).toEqual({
+      const layout = layoutFor(scene, { insets: shell.chrome });
+      expect({ told: shell.layouts.at(-1), drawn: drawn(scene) }).toEqual({
         told: layout.css,
         drawn: expected(layout),
       });

@@ -148,8 +148,8 @@ export class BoardComponent {
 
   /**
    * What the scene is handed: the session between it and the game, drawing
-   * in the board's colors from the palette on the page, whose palette is a
-   * new object when the board's roles change.
+   * in the art's colors from the palette on the page, a new object when the
+   * art's roles or the palette's mode change.
    */
   private readonly sceneOptions = boardSession(this.game, this.settings, {
     palette: boardPalette(inject(ThemeService)),

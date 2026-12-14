@@ -13,20 +13,16 @@ import {
   watchResizes,
 } from "@fz/phaser/testing";
 import { viewport } from "@fz/phaser/testing/pure";
-import { paintRoles } from "@fz/style/testing";
 import { ConfirmService } from "@fz/ui/confirm";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { testProviders } from "../../testing/test_providers";
 import { layoutOf } from "../../view/board/layout";
-import { trayPalette } from "../../view/colors/palette";
+import { artPalette } from "../../view/colors/art_palette";
+import { LIGHT_ART, paintArt } from "../../testing/art_roles";
 import { GameService } from "../play/game.service";
 import { BoardComponent } from "./board.component";
-import { BOARD_ROLES } from "./board_roles";
-
-/** The colors the page gives the board, as a palette's stylesheet would. */
-const ROLES = { panel: "#f1f3f5", text: "#1f2328" };
 
 /** The game, saying a line under the board. */
 @Injectable()
@@ -127,7 +123,7 @@ describe("BoardComponent", () => {
     });
 
     it("publishes where the sky and the tray lie once the scene has laid the board out", async () => {
-      paintRoles(BOARD_ROLES, ROLES);
+      paintArt();
       const { board, fake } = await renderMeasured(390, 600);
       const before = board.getAttribute("data-squares");
 
@@ -280,7 +276,7 @@ describe("BoardComponent", () => {
     }, 30_000);
 
     beforeEach(() => {
-      paintRoles(BOARD_ROLES, ROLES);
+      paintArt();
     });
 
     /** Runs the scene the board hands its canvas, as Phaser would. */
@@ -334,7 +330,7 @@ describe("BoardComponent", () => {
       const { run } = await runBoardScene();
 
       expect(run.scene).toMatchObject({
-        tray: { tray: { fillColor: trayPalette(ROLES).tray } },
+        tray: { tray: { fillColor: artPalette(LIGHT_ART, "light").tray } },
       });
     });
   });

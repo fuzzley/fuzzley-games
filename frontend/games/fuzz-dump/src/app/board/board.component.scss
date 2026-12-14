@@ -27,14 +27,14 @@
   place-items: center;
 }
 
-// The tray in the panel's color, and the wall around it in the fourth wash
-// over the panel, as the scene draws them.
+// The board in the field's color, and the wall around it in the fourth wash,
+// as the scene draws them.
 .tray {
   box-sizing: content-box;
   width: var(--width);
   height: var(--height);
   border: var(--wall) solid var(--fz-wash-4);
-  background-color: var(--fz-panel);
+  background-color: var(--fz-field);
 }
 
 // Around the wall, the focus ring, which shows while the board has the
