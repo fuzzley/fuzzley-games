@@ -16,13 +16,17 @@ import { type Frame, frameOf } from "../view/board/frame";
 import { type BoardLayout, layoutOf } from "../view/board/layout";
 import type { ArtPalette } from "../view/colors/art_palette";
 import type { BoardCommand } from "../view/input/commands";
-import { createMemory, moodsOf, remember } from "../view/life/moods";
+import type { Moods } from "../view/life/moods";
 import { PINNED_FEEL } from "../view/timeline/feel";
 import { type Moment, momentOf, sampleOfMoment } from "../view/timeline/moment";
 import type { PlayMs } from "../view/timeline/play_ms";
 import { BOARD_ATLAS } from "./atlas";
 import { LAYERS, type Layer } from "./layers";
+import { FuzzballsPainter } from "./painters/fuzzballs_painter";
 import { TrayPainter } from "./painters/tray_painter";
+
+/** The fuzzballs' moods while none has one of its own, so each is at peace. */
+const AT_PEACE_ALL: Moods = new Map();
 
 /** What the scene asks of the shell, and tells it. */
 export interface FuzzDumpSceneOptions {
@@ -59,8 +63,7 @@ export interface FuzzDumpSceneOptions {
  * board stands at, its art baked for the board's square in the shell's
  * palette.
  *
- * Stand-in (S1): it draws the tray alone, none of the fuzzballs and none of
- * the effects.
+ * Stand-in (S1): it draws the tray and the fuzzballs, none of the effects.
  */
 export class FuzzDumpScene extends Scene {
   /** The key the scene is registered under, which no other shares. */
@@ -68,6 +71,8 @@ export class FuzzDumpScene extends Scene {
 
   /** Draws the tray: its ground and wall, lanes, rails, static, floor and rim. */
   tray!: TrayPainter;
+  /** Draws every fuzzball. */
+  fuzzballs!: FuzzballsPainter;
   /** Where the board lies on the canvas, as last laid out. */
   layout!: BoardLayout;
   /** The frame the board stands at, as the last update worked it out. */
@@ -79,8 +84,6 @@ export class FuzzDumpScene extends Scene {
   private viewport!: Viewport;
   /** Bakes the board's art, in the shell's palette and for the board's square. */
   private atlas!: BakedAtlas<ArtPalette>;
-  /** What the fuzzballs' life keeps of the game's past. */
-  private memory = createMemory();
   /** The number of the game on the board, as `run()` gave it. */
   private run!: number;
 
@@ -109,6 +112,7 @@ export class FuzzDumpScene extends Scene {
     );
     const layers = this.layers();
     this.tray = new TrayPainter(this, layers.tray);
+    this.fuzzballs = new FuzzballsPainter(this, layers.fuzzballs);
     this.tray.paint(this.atlas.palette);
     this.place();
     this.frame = this.frameNow();
@@ -128,7 +132,6 @@ export class FuzzDumpScene extends Scene {
     const run = this.options.run();
     if (run !== this.run) {
       this.run = run;
-      this.memory = createMemory();
       this.moment = null;
     }
     this.options.tick(deltaMs, this.hear);
@@ -146,23 +149,21 @@ export class FuzzDumpScene extends Scene {
   /** Draws the frame the board stands at. */
   private draw(): void {
     this.tray.draw(this.frame, this.layout);
+    this.fuzzballs.draw(this.frame);
   }
 
-  /** Keeps what the life needs of an event, and the moment of a rest or a shake. */
+  /** Keeps the moment of a rest or a shake. */
   private readonly hear = (event: PlayEvent): void => {
-    remember(this.memory, event);
     this.moment = momentOf(event, this.layout, PINNED_FEEL) ?? this.moment;
   };
 
-  /** Returns the frame the board stands at, from the game, the moment under way and the fuzzballs' moods. */
+  /** Returns the frame the board stands at, from the game and the moment under way, every fuzzball at peace. */
   private frameNow(): Frame {
-    const game = this.options.shown();
-    const now = this.options.playMs();
     return frameOf({
-      game,
+      game: this.options.shown(),
       layout: this.layout,
-      sample: sampleOfMoment(this.moment, now),
-      moods: moodsOf(game, this.memory, now, PINNED_FEEL),
+      sample: sampleOfMoment(this.moment, this.options.playMs()),
+      moods: AT_PEACE_ALL,
     });
   }
 
