@@ -5,6 +5,7 @@ import { fall, move, turn } from "../game/moves";
 import { usePocket } from "../game/pocket";
 import { cameIn } from "./arrival";
 import type { Field } from "./field";
+import { comeToRest } from "./moments";
 import { isOnPile, stirred } from "./settle";
 
 /**
@@ -40,12 +41,15 @@ export function turnClump(field: Field, way: 1 | -1): void {
 
 /**
  * Moves the clump down a row, as a press of Move down asks, where it has
- * room, logs the step, and starts its wait to fall by itself again.
+ * room, logs the step, and starts its wait to fall by itself again; or,
+ * while Relaxed is on, brings it to rest where it has none (C4).
  */
 export function moveDown(field: Field): void {
   if (fall(field.game)) {
     field.fallFor = 0;
     field.events.add(field.now, { type: "stepped" });
+  } else if (field.relaxed) {
+    comeToRest(field, false);
   }
 }
 

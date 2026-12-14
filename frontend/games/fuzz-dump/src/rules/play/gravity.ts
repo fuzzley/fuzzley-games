@@ -14,7 +14,8 @@ import { isOnPile } from "./settle";
  * the pile, bringing it to rest once it has lain there `settleMs`.
  *
  * Its wait to fall counts only while it has room to fall, and its settle
- * only while it has none.
+ * only while it has none. While Relaxed is on, neither counts, but for a
+ * held Move down's (C4).
  */
 export function gravity(field: Field): void {
   const { game } = field;
@@ -22,6 +23,9 @@ export function gravity(field: Field): void {
     return;
   }
   if (isOnPile(game)) {
+    if (field.relaxed) {
+      return;
+    }
     field.settleFor += 1;
     if (field.settleFor >= PINNED_TIMING.settleMs) {
       comeToRest(field, false);
@@ -29,6 +33,9 @@ export function gravity(field: Field): void {
     return;
   }
   field.settleFor = 0;
+  if (field.relaxed && !field.heldDown) {
+    return;
+  }
   field.fallFor += 1;
   const every = field.heldDown ? PINNED_TIMING.softRowMs : fallMsAt(game.level);
   if (field.fallFor < every) {

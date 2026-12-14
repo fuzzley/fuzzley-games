@@ -7,7 +7,7 @@ import type { Field } from "./field";
 import { hold, letGo } from "./held";
 import { dropNow, shakeNow } from "./moments";
 
-/** Does what a command asks of the clump in play, at the field's step, or nothing with none in play or once the game is over. */
+/** Does what a command asks of the game in play, at the field's step, or nothing once the game is over or no clump is in play. */
 export function takeCommand(field: Field, command: Command): void {
   const { clump, over } = field.game;
   if (clump === null || over) {
@@ -38,6 +38,17 @@ export function takeCommand(field: Field, command: Command): void {
     case "shake":
       shakeNow(field);
       break;
+    case "relax":
+      relax(field, command.on);
+      break;
+  }
+}
+
+/** Turns Relaxed on or off, marking the game relaxed for good once it is on (C14). */
+function relax(field: Field, on: boolean): void {
+  field.relaxed = on;
+  if (on) {
+    field.game.relaxed = true;
   }
 }
 

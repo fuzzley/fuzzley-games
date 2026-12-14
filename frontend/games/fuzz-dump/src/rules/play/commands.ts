@@ -13,7 +13,7 @@ export type KeptCommand = Extract<Command["type"], "drop" | "shake">;
 
 /**
  * Describes what the player asks of the game in play, from a key, a swipe,
- * a tap on a column or a button.
+ * a tap on a column, a button or the Relaxed setting.
  *
  * While the pile is busy after a rest, moves, turns and the pocket work,
  * Move down waits, and Drop and Shake are kept for when it is at rest (C4).
@@ -31,4 +31,12 @@ export type Command =
   /** Turns the clump a quarter clockwise (1) or back (-1). */
   | { readonly type: "turn"; readonly way: 1 | -1 }
   /** Drops the clump as far as it goes, tucks it into the pocket, or shakes the pile. */
-  | { readonly type: "drop" | "pocket" | "shake" };
+  | { readonly type: "drop" | "pocket" | "shake" }
+  /**
+   * Turns Relaxed on or off, as the setting changes, which marks the game
+   * relaxed for good once on (C14).
+   *
+   * Like every command, it is taken at the next frame's first step, so hand
+   * it on as a game starts and at each change, even while the game is paused.
+   */
+  | { readonly type: "relax"; readonly on: boolean };

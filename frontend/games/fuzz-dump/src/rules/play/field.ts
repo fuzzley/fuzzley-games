@@ -30,6 +30,8 @@ export interface Field {
   settleFor: number;
   /** How many moves and turns made on the pile have started the clump's settle again. */
   settleRestarts: number;
+  /** Whether Relaxed is on, so the clump neither falls nor settles by itself (C4). */
+  relaxed: boolean;
   /** Drop and Shake pressed while the pile was busy, each once, in the order pressed, done one at a time as it comes to rest (C4). */
   readonly kept: KeptCommand[];
 }
@@ -39,7 +41,7 @@ export interface FieldSteer {
   readonly commands: readonly Command[];
 }
 
-/** Returns the field of a game as it begins: at its first step, the pile at rest, nothing held or kept, no timer under way, and no event yet. */
+/** Returns the field of a game as it begins: at its first step, the pile at rest, nothing held or kept, no timer under way, Relaxed off, and no event yet. */
 export function createField(game: Game): Field {
   return {
     game,
@@ -53,6 +55,7 @@ export function createField(game: Game): Field {
     fallFor: 0,
     settleFor: 0,
     settleRestarts: 0,
+    relaxed: false,
     kept: [],
   };
 }
