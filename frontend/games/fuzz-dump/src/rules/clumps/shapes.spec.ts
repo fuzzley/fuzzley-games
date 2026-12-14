@@ -1,20 +1,12 @@
-import { ARRIVALS, SHAPES, SHAPE_IDS, type Shape } from "./shapes";
-
-/** Returns a shape's box as rows from the top, `#` for a fuzzball and `.` for none. */
-function pictureOf({ box, cells }: Shape): readonly string[] {
-  return Array.from({ length: box }, (_, y) =>
-    Array.from({ length: box }, (_, x) =>
-      cells.some((cell) => cell.x === x && cell.y === y) ? "#" : ".",
-    ).join(""),
-  );
-}
+import { ARRIVALS, SHAPES, SHAPE_IDS } from "./shapes";
+import { boxPictureOf } from "./testing/box_picture";
 
 describe("SHAPES", () => {
   it("draws each shape in its box as the sketch does, in the sketch's kind", () => {
     const drawn = SHAPE_IDS.map((id) => ({
       id,
       kind: SHAPES[id].kind,
-      picture: pictureOf(SHAPES[id]),
+      picture: boxPictureOf(SHAPES[id].cells, SHAPES[id].box),
     }));
 
     expect(drawn).toEqual([
