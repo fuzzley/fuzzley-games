@@ -10,6 +10,16 @@ export interface Timing {
   readonly maxStepsPerFrame: number;
   /** How long the clump takes to fall a row by itself at each level, from level 1; past the last level, as at the last. */
   readonly fallMsByLevel: readonly number[];
+  /** How long the clump takes to fall a row while Move down is held. */
+  readonly softRowMs: number;
+  /** How long a held Left or Right waits after its first move before it moves again. */
+  readonly keyDelayMs: number;
+  /** How long a held Left or Right waits between its moves after the first wait. */
+  readonly keyRepeatMs: number;
+  /** How long a clump lies on the pile before it comes to rest, counted again from a restart. */
+  readonly settleMs: number;
+  /** How many moves and turns made on the pile may start a clump's settle again: a count of moves, not a time. */
+  readonly settleRestarts: number;
   /** How long after a clump comes to rest the first wave of a chain starts, where it filled a row. */
   readonly firstWaveAfterMs: number;
   /** How long static takes to cross one square of a full row, running from the left wall. */
@@ -52,6 +62,11 @@ export const PINNED_TIMING: Timing = {
   fallMsByLevel: [
     1000, 840, 706, 593, 498, 418, 351, 295, 248, 208, 175, 147, 123, 104, 87,
   ],
+  softRowMs: 45,
+  keyDelayMs: 167,
+  keyRepeatMs: 33,
+  settleMs: 500,
+  settleRestarts: 12,
   firstWaveAfterMs: 50,
   sparkSquareMs: 20,
   frizzHoldMs: 80,
