@@ -38,10 +38,10 @@ class SeenGame extends GameService {
 
   override readonly shown = this.showing.asReadonly();
   override readonly canPocket = computed(
-    () => this.outcome() === "playing" && canPocket(this.shown()),
+    () => this.moving() && canPocket(this.shown()),
   );
   override readonly canShake = computed(
-    () => this.outcome() === "playing" && canShake(this.shown()),
+    () => this.moving() && canShake(this.shown()),
   );
 
   override command(command: BoardCommand): void {
@@ -55,6 +55,13 @@ class SeenGame extends GameService {
     this.command("go");
     this.heard.length = 0;
     this.show(change);
+  }
+
+  /** Pauses the game and resumes it, so it counts back into play. */
+  countBack(): void {
+    this.pause();
+    this.command("go");
+    this.heard.length = 0;
   }
 
   /** Shows the game with some of it changed. */
@@ -426,6 +433,60 @@ describe("ControlsComponent's touch buttons", () => {
       "aria-disabled",
       "false",
     );
+  });
+
+  it.each(["Turn back", "Turn", "Drop"])(
+    "dims %s while the game counts back into play",
+    async (name) => {
+      const { game } = await renderInPlay();
+
+      game.countBack();
+      TestBed.tick();
+
+      expect(screen.getByRole("button", { name })).toHaveAttribute(
+        "aria-disabled",
+        "true",
+      );
+    },
+  );
+
+  it.each(["Move left", "Move right", "Move down"])(
+    "offers %s while the game counts back into play",
+    async (name) => {
+      const { game } = await renderInPlay();
+
+      game.countBack();
+      TestBed.tick();
+
+      expect(screen.getByRole("button", { name })).toHaveAttribute(
+        "aria-disabled",
+        "false",
+      );
+    },
+  );
+
+  it("holds the clump going at ← pressed while the game counts back into play", async () => {
+    const { game } = await renderInPlay();
+    game.countBack();
+    TestBed.tick();
+
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Move left" }), {
+      button: 0,
+    });
+
+    expect(game.heard).toEqual([{ type: "hold", way: "left" }]);
+  });
+
+  it("does nothing at a press on Drop while the game counts back into play", async () => {
+    const { game } = await renderInPlay();
+    game.countBack();
+    TestBed.tick();
+    const drop = screen.getByRole("button", { name: "Drop" });
+
+    fireEvent.pointerDown(drop, { button: 0 });
+    fireEvent.click(drop, { detail: 0 });
+
+    expect(game.heard).toEqual([]);
   });
 
   it("holds the clump going left while a finger stays on ←", async () => {

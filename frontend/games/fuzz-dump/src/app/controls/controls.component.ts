@@ -66,18 +66,18 @@ const MOVES_BY_TOUCH: Readonly<Record<TouchWay, readonly Move[]>> = {
   buttons: MOVES,
 };
 
-/** Describes a touch button as it shows: which it is, and how it looks. */
+/** Describes a touch button as it shows: which it is, how it looks, and whether it is dim. */
 interface MoveShown extends MoveLook {
   readonly button: Move;
+  /** Whether it is dim, as a press on it would do nothing now. */
+  readonly dimmed: boolean;
 }
 
-/** Describes the touch buttons as they show: whether there are any, which, for which way to play by touch, and whether they are dim. */
+/** Describes the touch buttons as they show: whether there are any, and which, for which way to play by touch. */
 interface MovesShown {
   readonly shown: boolean;
   readonly touch: TouchWay;
   readonly looks: readonly MoveShown[];
-  /** Whether they are dim, as the game isn't in play. */
-  readonly dimmed: boolean;
 }
 
 /** Describes Pocket as it shows: the clump in it, its name, and whether it is dim. */
@@ -107,7 +107,9 @@ interface ShakeShown {
  * side (C11): Pocket, with the clump in it, dim until it can be used again;
  * Shake, with its meter of static, dim until the meter is full; the touch
  * buttons the way to play by touch asks for (C10), ← → ↓ holding the clump
- * going while held; and Waiting, where the bar has no room for it.
+ * going while held, and Turn, ↺ and Drop dim while the game counts back
+ * into play, as Pocket and Shake are; and Waiting, where the bar has no
+ * room for it.
  *
  * They are buttons, for a finger, a mouse, the keyboard and a screen reader
  * alike, each doing what its key on the board does. A press with a finger or
@@ -133,17 +135,25 @@ export class ControlsComponent {
   /** Emits after a press with a finger or a mouse, for the board to take the focus. */
   readonly handBack = output();
 
-  /** Whether the game is in play, so the clump may move. */
+  /**
+   * Whether the game is in play, counting back into it too, so it takes a
+   * hold: one held through the count holds the clump going as it ends.
+   */
   private readonly inPlay = computed(() => this.game.outcome() === "playing");
 
-  /** Whether each button is dim now, as it can't be used, so a press on it does nothing. */
+  /**
+   * Whether each button is dim now, as it can't be used, so a press on it
+   * does nothing: ← → ↓ until the game is in play, and the others too while
+   * it counts back into play, as the clump may not move yet.
+   */
   private readonly dimmed = computed<Readonly<Record<BoardButton, boolean>>>(
     () => {
-      const still = !this.inPlay();
+      const unheld = !this.inPlay();
+      const still = !this.game.moving();
       return {
-        left: still,
-        right: still,
-        down: still,
+        left: unheld,
+        right: unheld,
+        down: unheld,
         turn: still,
         turnBack: still,
         drop: still,
@@ -176,11 +186,15 @@ export class ControlsComponent {
   protected readonly moves = computed<MovesShown>(() => {
     const { touch } = this.settings();
     const moves = MOVES_BY_TOUCH[touch];
+    const dimmed = this.dimmed();
     return {
       shown: moves.length > 0,
       touch,
-      looks: moves.map((button) => ({ button, ...MOVE_LOOKS[button] })),
-      dimmed: !this.inPlay(),
+      looks: moves.map((button) => ({
+        button,
+        ...MOVE_LOOKS[button],
+        dimmed: dimmed[button],
+      })),
     };
   });
 
@@ -196,7 +210,7 @@ export class ControlsComponent {
       }
     });
     effect(() => {
-      const shown = this.moves().looks.map(({ button }) => button);
+      const shown = MOVES_BY_TOUCH[this.settings().touch];
       untracked(() => {
         for (const move of MOVES) {
           if (!shown.includes(move)) this.send(this.reader.release(move));
