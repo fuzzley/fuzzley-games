@@ -74,6 +74,30 @@ function mountSettingsButton(onOpen?: (drawer: HTMLDialogElement) => void): {
   return { button, drawer };
 }
 
+/**
+ * Mounts a bar's visible More actions button, named by its title, whose
+ * menu, once it opens, offers an item that opens a Settings dialog, unless
+ * told to offer none.
+ */
+function mountBarMenu({ offersSettings = true } = {}): HTMLDialogElement {
+  const more = document.createElement("button");
+  more.title = "More actions";
+  show(more);
+  const drawer = makeDialog("Settings", false);
+  more.addEventListener("click", () => {
+    const item = document.createElement("div");
+    item.setAttribute("role", "menuitem");
+    item.textContent = offersSettings ? "Settings" : "How to play";
+    show(item);
+    item.addEventListener("click", () => {
+      drawer.setAttribute("open", "");
+    });
+    document.body.append(item);
+  });
+  document.body.append(more);
+  return drawer;
+}
+
 /** Mounts Settings + Report a bug button + Report a bug dialog with optional elements. */
 function mountReportFixture({
   opensDialog = true,
@@ -300,6 +324,28 @@ describe("waitFor, openSettings, and waitForGame", () => {
     await asserted;
   });
 
+  it("opens the settings from the bar's menu where the page shows no Settings button", async () => {
+    const drawer = mountBarMenu();
+
+    expect(await runSerialized(openSettings, 100)).toBe(drawer);
+  });
+
+  it("throws when the bar's menu, once open, offers no Settings", async () => {
+    vi.useFakeTimers();
+    mountBarMenu({ offersSettings: false });
+
+    const opening = openSettings(20);
+    const asserted = expect(opening).rejects.toThrow(
+      "The bar's menu offers no Settings.",
+    );
+    await vi.advanceTimersByTimeAsync(40);
+    await asserted;
+
+    expect(shownNamed(document, '[role="menuitem"]', "How to play")).not.toBe(
+      null,
+    );
+  });
+
   it("reports when the game never shows", async () => {
     vi.useFakeTimers();
 
@@ -337,6 +383,20 @@ describe("waitFor, openSettings, and waitForGame", () => {
       SETTLED_SELECTOR,
       100,
     );
+    await vi.advanceTimersByTimeAsync(1600);
+
+    expect(await waiting).toBe("");
+  });
+
+  it("shows the game once its bar's More actions shows, where it keeps the settings in that menu", async () => {
+    vi.useFakeTimers();
+    Object.defineProperty(document, "fonts", {
+      configurable: true,
+      value: { ready: Promise.resolve() },
+    });
+    mountBarMenu();
+
+    const waiting = waitForGame(READY_SELECTOR, SETTLED_SELECTOR, 100);
     await vi.advanceTimersByTimeAsync(1600);
 
     expect(await waiting).toBe("");

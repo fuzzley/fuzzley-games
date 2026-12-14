@@ -121,13 +121,23 @@ export function waitFor<T>(
 }
 
 /**
- * Opens the settings, failing where it can't, and returns the drawer. It
- * runs in the page.
+ * Opens the settings, from their button or, where a game keeps them in its
+ * bar's menu, from there, failing where it can't, and returns the drawer.
+ * It runs in the page.
  */
 export async function openSettings(
   timeoutMs: number,
 ): Promise<HTMLDialogElement> {
-  const button = shownNamed(document, "button", "Settings");
+  let button = shownNamed(document, "button", "Settings");
+  const menu = shownNamed(document, "button", "More actions");
+  if (!button && menu) {
+    menu.click();
+    button = await waitFor(
+      () => shownNamed(document, '[role="menuitem"]', "Settings"),
+      timeoutMs,
+    );
+    if (!button) throw new Error("The bar's menu offers no Settings.");
+  }
   if (!button) throw new Error("The page has no Settings button.");
   button.click();
   const drawer = await waitFor(() => openDialog("Settings"), timeoutMs);
@@ -136,8 +146,9 @@ export async function openSettings(
 }
 
 /**
- * Waits for the game to show, its Settings button there and every canvas
- * board drawn or failed, then, once its fonts have loaded, gives it a
+ * Waits for the game to show, its Settings button there, or its bar's
+ * More actions where it keeps them in that menu, and every canvas board
+ * drawn or failed, then, once its fonts have loaded, gives it a
  * second and a half to settle, so the first picture's time isn't the
  * game's start's. It resolves to what went wrong, or to "" once the game
  * shows. It runs in the page.
@@ -151,7 +162,8 @@ export async function waitForGame(
     document.querySelectorAll("fz-phaser-canvas").length;
   const shown = await waitFor(
     () =>
-      shownNamed(document, "button", "Settings") &&
+      (shownNamed(document, "button", "Settings") ??
+        shownNamed(document, "button", "More actions")) &&
       document.querySelectorAll(settled).length === boards()
         ? true
         : null,
