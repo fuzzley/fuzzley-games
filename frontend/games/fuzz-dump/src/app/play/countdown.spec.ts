@@ -20,10 +20,9 @@ describe("ResumeCount", () => {
   it("starts at 3", () => {
     const count = new ResumeCount();
 
-    expect({ started: count.start(), count: count.count }).toEqual({
-      started: { what: "number", count: 3 },
-      count: 3,
-    });
+    count.start();
+
+    expect(count.count()).toBe(3);
   });
 
   it("counts 2, then 1, then ends, a step apart", () => {
@@ -49,7 +48,7 @@ describe("ResumeCount", () => {
 
     const step = count.advance(5 * COUNT_STEP_MS);
 
-    expect({ step, count: count.count }).toEqual({
+    expect({ step, count: count.count() }).toEqual({
       step: { what: "number", count: 2 },
       count: 2,
     });
@@ -70,7 +69,10 @@ describe("ResumeCount", () => {
 
     playFrames(count, 3 * FRAMES_A_STEP);
 
-    expect({ count: count.count, next: count.advance(COUNT_STEP_MS) }).toEqual({
+    expect({
+      count: count.count(),
+      next: count.advance(COUNT_STEP_MS),
+    }).toEqual({
       count: null,
       next: null,
     });
@@ -79,7 +81,10 @@ describe("ResumeCount", () => {
   it("brings nothing before it starts", () => {
     const count = new ResumeCount();
 
-    expect({ count: count.count, step: count.advance(COUNT_STEP_MS) }).toEqual({
+    expect({
+      count: count.count(),
+      step: count.advance(COUNT_STEP_MS),
+    }).toEqual({
       count: null,
       step: null,
     });
@@ -92,7 +97,10 @@ describe("ResumeCount", () => {
 
     count.stop();
 
-    expect({ count: count.count, step: count.advance(COUNT_STEP_MS) }).toEqual({
+    expect({
+      count: count.count(),
+      step: count.advance(COUNT_STEP_MS),
+    }).toEqual({
       count: null,
       step: null,
     });
@@ -108,7 +116,7 @@ describe("ResumeCount", () => {
     count.start();
 
     expect({
-      count: count.count,
+      count: count.count(),
       before: count.advance(COUNT_STEP_MS - 1),
     }).toEqual({ count: 3, before: null });
   });

@@ -162,8 +162,6 @@ export class GameService extends RunLifecycle {
 
   private readonly shownState = signal<ShownGame>(this.now);
   private readonly outcomeState = signal<RunStage>("ready");
-  /** The number the count back into play shows, or null while it isn't counting. */
-  private readonly countState = signal<number | null>(null);
   private readonly lineState = signal<string | null>(null);
   private readonly resultOpenState = signal(false);
   private readonly newBestState = signal(false);
@@ -186,12 +184,12 @@ export class GameService extends RunLifecycle {
    * into it, so a button that moves it may be used.
    */
   readonly moving = computed(
-    () => this.outcomeState() === "playing" && this.countState() === null,
+    () => this.outcomeState() === "playing" && this.count.count() === null,
   );
 
   /** The card over the board, or null while none shows. */
   readonly card = computed<BoardCard | null>(() => {
-    const count = this.countState();
+    const count = this.count.count();
     switch (this.outcomeState()) {
       case "ready":
         return { what: "start" };
@@ -280,7 +278,7 @@ export class GameService extends RunLifecycle {
    */
   tick(deltaMs: number, hear: (event: PlayEvent, at: Step) => void): void {
     if (!this.drawn()) return;
-    if (this.countState() !== null) {
+    if (this.count.count() !== null) {
       this.countFor(deltaMs);
       return;
     }
@@ -353,7 +351,6 @@ export class GameService extends RunLifecycle {
   pause(): void {
     if (this.outcomeState() !== "playing") return;
     this.count.stop();
-    this.countState.set(null);
     this.outcomeState.set("paused");
     for (const way of HELD_WAYS) this.queued.push({ type: "letGo", way });
     this.cued.push("pause");
@@ -373,7 +370,7 @@ export class GameService extends RunLifecycle {
         this.cued.push("start");
         return;
       case "paused":
-        this.countState.set(this.count.start().count);
+        this.count.start();
         this.outcomeState.set("playing");
         this.cued.push("count");
         return;
@@ -483,18 +480,16 @@ export class GameService extends RunLifecycle {
 
   /**
    * Counts a frame's time toward the next number of the count back into
-   * play, showing each with the `count` sound, and goes on with the game,
-   * saying so, once it is done.
+   * play, with the `count` sound for each, and goes on with the game, saying
+   * so, once it is done.
    */
   private countFor(deltaMs: number): void {
     const step = this.count.advance(deltaMs);
     if (step === null) return;
     if (step.what === "number") {
-      this.countState.set(step.count);
       this.cued.push("count");
       return;
     }
-    this.countState.set(null);
     this.cued.push("resume");
     this.announcer.say(describeResume());
   }
@@ -510,7 +505,6 @@ export class GameService extends RunLifecycle {
     this.queued.length = 0;
     this.relaxedHanded = false;
     this.count.stop();
-    this.countState.set(null);
     this.now = play.gameShown();
     this.shownState.set(this.now);
     this.lineState.set(null);

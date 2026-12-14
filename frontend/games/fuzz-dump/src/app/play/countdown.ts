@@ -1,3 +1,4 @@
+import { type Signal, signal } from "@angular/core";
 import { Countdown } from "@fz/core/clock";
 
 /** The number the count back into play starts at (C13). */
@@ -21,32 +22,26 @@ export type CountStep = CountNumber | { readonly what: "done" };
  * done (C13).
  *
  * The game starts it as the player resumes, and hands it each frame's time
- * while it counts, showing each number it hands back on the card with the
- * `count` sound, and going on with the game once it hands back its end. A
- * pause stops it, so Resume counts from 3 again.
+ * while it counts, the card showing the number it counts, with the `count`
+ * sound for each it hands back, and the game going on once it hands back
+ * its end. A pause stops it, so Resume counts from 3 again.
  */
 export class ResumeCount {
   private readonly clock = new Countdown();
-  private shown: number | null = null;
+  private readonly shown = signal<number | null>(null);
 
   /** The number the count shows, or null while it isn't counting. */
-  get count(): number | null {
-    return this.shown;
-  }
+  readonly count: Signal<number | null> = this.shown.asReadonly();
 
-  /**
-   * Starts the count at its first number, which it returns as
-   * {@link advance} returns the rest, afresh whether or not it was counting.
-   */
-  start(): CountNumber {
-    this.shown = COUNT_FROM;
+  /** Starts the count at its first number, afresh whether or not it was counting. */
+  start(): void {
+    this.shown.set(COUNT_FROM);
     this.clock.start();
-    return { what: "number", count: COUNT_FROM };
   }
 
   /** Stops the count, as a pause does, so it shows no number until it starts again. */
   stop(): void {
-    this.shown = null;
+    this.shown.set(null);
     this.clock.stop();
   }
 
@@ -59,15 +54,16 @@ export class ResumeCount {
    * long frame moves the count on by one number at most.
    */
   advance(deltaMs: number): CountStep | null {
-    if (this.shown === null || !this.clock.count(deltaMs, COUNT_STEP_MS)) {
+    const shown = this.shown();
+    if (shown === null || !this.clock.count(deltaMs, COUNT_STEP_MS)) {
       return null;
     }
-    if (this.shown <= 1) {
-      this.shown = null;
+    if (shown <= 1) {
+      this.shown.set(null);
       return { what: "done" };
     }
-    this.shown -= 1;
+    this.shown.set(shown - 1);
     this.clock.start();
-    return { what: "number", count: this.shown };
+    return { what: "number", count: shown - 1 };
   }
 }
