@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from "@angular/core";
+import { formatPoints } from "@fz/core/format";
 import { type RunStage, hasEnded, isUnderWay } from "@fz/core/run";
 import { RunNumbers } from "@fz/core/run_numbers";
 import { GAME_RANDOM } from "@fz/game-ui/random";
@@ -9,12 +10,14 @@ import {
   canShake,
   shownGame,
 } from "../../rules/game/shown";
-import type { Command } from "../../rules/play/commands";
+import { type Command, HELD_WAYS } from "../../rules/play/commands";
 import type { PlayEvent } from "../../rules/play/events";
 import type { FieldSteer } from "../../rules/play/field";
 import { type FuzzDumpPlay, startPlay } from "../../rules/play/play";
 import type { BoardCommand } from "../../view/input/commands";
+import type { SoundName } from "../../view/sounds/sounds";
 import { type PlayMs, playMsAtStep } from "../../view/timeline/play_ms";
+import { ResumeCount } from "./countdown";
 
 /** Names the card over the board: the start's, the pause's, or the count back into play (C13). */
 export type BoardCard =
@@ -22,17 +25,25 @@ export type BoardCard =
   | { readonly what: "paused" }
   | { readonly what: "counting"; readonly count: number };
 
+/** What is said as the game goes on, once the count back into play is done. */
+const RESUMED = "Resumed.";
+
 /**
  * Plays the game: holds its play, moves it on by the time the board's
- * frames take, hands it the player's commands, pauses and starts it as the
- * player asks, and shows what the rules show of it.
+ * frames take, hands it the player's commands, pauses it and starts it as
+ * the player asks, counting 3, 2, 1 back into play at Resume (C13), and
+ * shows what the rules show of it.
+ *
+ * While it counts, the run is in play, so Pause, Esc and P pause it again,
+ * but the play stands still, and of the game's commands takes only a hold
+ * or a let-go, kept for when it goes on.
  *
  * What the rules show changes only as the play hands on an event, so it is
  * a signal; the time of play changes every frame, so the scene reads it
  * through {@link playMs}, never a signal a template would follow.
  *
- * Stand-in (U2): Play and Resume go straight into play, with no count; the
- * line says nothing; and nothing is saved, recorded or announced.
+ * Stand-in (U2): the line says nothing, and nothing is saved, recorded or
+ * announced of the play.
  */
 @Injectable({ providedIn: "root" })
 export class GameService extends RunLifecycle {
@@ -42,11 +53,17 @@ export class GameService extends RunLifecycle {
   /** The commands since the last frame, which the next frame hands the play, then empties. */
   private readonly queued: Command[] = [];
   private readonly steer: FieldSteer = { commands: this.queued };
+  /** The count back into play, which counts only while the player resumes. */
+  private readonly count = new ResumeCount();
+  /** The shell's own sounds asked for since the scene last took them, in order. */
+  private readonly cued: SoundName[] = [];
 
   private readonly shownState = signal<ShownGame>(
     shownGame(this.play.field.game),
   );
   private readonly outcomeState = signal<RunStage>("ready");
+  /** The number the count back into play shows, or null while it isn't counting. */
+  private readonly countState = signal<number | null>(null);
   private readonly lineState = signal<string | null>(null);
   private readonly resultClosedState = signal(false);
 
@@ -56,13 +73,24 @@ export class GameService extends RunLifecycle {
   /** Where the run stands: waiting for Play, in play, paused, or over. */
   readonly outcome = this.outcomeState.asReadonly();
 
+  /**
+   * Whether the clump may move: the game is in play, and not counting back
+   * into it, so a button that moves it may be used.
+   */
+  readonly moving = computed(
+    () => this.outcomeState() === "playing" && this.countState() === null,
+  );
+
   /** The card over the board, or null while none shows. */
   readonly card = computed<BoardCard | null>(() => {
+    const count = this.countState();
     switch (this.outcomeState()) {
       case "ready":
         return { what: "start" };
       case "paused":
         return { what: "paused" };
+      case "playing":
+        return count === null ? null : { what: "counting", count };
       default:
         return null;
     }
@@ -71,14 +99,14 @@ export class GameService extends RunLifecycle {
   /** The line under the board (C12), or null while it says nothing. */
   readonly line = this.lineState.asReadonly();
 
-  /** Whether Pocket may be used now: in play, as the rules let it. */
+  /** Whether Pocket may be used now: while the clump may move, as the rules let it. */
   readonly canPocket = computed(
-    () => this.outcomeState() === "playing" && canPocket(this.shownState()),
+    () => this.moving() && canPocket(this.shownState()),
   );
 
-  /** Whether Shake may be used now: in play, as the rules let it. */
+  /** Whether Shake may be used now: while the clump may move, as the rules let it. */
   readonly canShake = computed(
-    () => this.outcomeState() === "playing" && canShake(this.shownState()),
+    () => this.moving() && canShake(this.shownState()),
   );
 
   /** Whether the game has ended. */
@@ -91,12 +119,18 @@ export class GameService extends RunLifecycle {
   readonly resultClosed = this.resultClosedState.asReadonly();
 
   /**
-   * Moves the play on by the time a frame took, while it is in play and the
-   * board is drawn, handing it the commands since the last frame, and
+   * Moves the game on by the time a frame took, once the board is drawn:
+   * the count back into play while it counts, else the play while the clump
+   * may move, handing the play the commands since the last frame, and
    * `hear` each event it hands on, once.
    */
   tick(deltaMs: number, hear: (event: PlayEvent) => void): void {
-    if (this.outcomeState() !== "playing" || !this.drawn()) return;
+    if (!this.drawn()) return;
+    if (this.countState() !== null) {
+      this.countFor(deltaMs);
+      return;
+    }
+    if (!this.moving()) return;
     const { field } = this.play;
     const before = field.events.latest;
     this.play.advance(deltaMs, this.steer, ({ event }) => {
@@ -109,31 +143,69 @@ export class GameService extends RunLifecycle {
     }
   }
 
-  /** Returns how long the game has played, which pause stops. */
+  /** Returns how long the game has played, which pause and the count stop. */
   playMs(): PlayMs {
     return playMsAtStep(this.play.field.now);
   }
 
-  /** Does what a key, a swipe or a tap on the board asks: the run's commands, and the game's while it is in play. */
+  /**
+   * Returns the shell's own sounds asked for since the last call, in order,
+   * for the scene to play at once: the cards' (`start`, `pause`, `count`
+   * and `resume`).
+   */
+  takeSounds(): readonly SoundName[] {
+    return this.cued.splice(0);
+  }
+
+  /**
+   * Does what a key, a swipe, a tap or a button asks: the run's commands,
+   * and the game's while the clump may move.
+   *
+   * A let-go always passes, so nothing held sticks. A hold passes while the
+   * game counts back into play too, so a key held through the count holds
+   * the clump going as the count ends.
+   */
   override command(command: BoardCommand): void {
     if (typeof command === "string") {
       super.command(command);
-    } else if (this.outcomeState() === "playing") {
+    } else if (this.takes(command)) {
       this.queued.push(command);
     }
   }
 
-  /** Pauses the game in play. */
+  /**
+   * Pauses the game in play, or counting back into it, letting go of every
+   * way the clump is held going, since the keys' and the buttons' release
+   * may never come, and says so.
+   */
   pause(): void {
-    if (this.outcomeState() === "playing") this.outcomeState.set("paused");
+    if (this.outcomeState() !== "playing") return;
+    this.count.stop();
+    this.countState.set(null);
+    this.outcomeState.set("paused");
+    for (const way of HELD_WAYS) this.queued.push({ type: "letGo", way });
+    this.cued.push("pause");
+    this.announcer.say(pausedWords(this.shownState().score));
   }
 
-  /** Starts a game waiting for Play, or goes on with one paused, once the board is drawn. */
+  /**
+   * Starts a game waiting for Play at once, or counts a paused one back into
+   * play (C13), once the board is drawn.
+   */
   resume(): void {
     if (!this.drawn()) return;
-    const outcome = this.outcomeState();
-    if (outcome === "ready" || outcome === "paused") {
-      this.outcomeState.set("playing");
+    switch (this.outcomeState()) {
+      case "ready":
+        this.outcomeState.set("playing");
+        this.cued.push("start");
+        return;
+      case "paused":
+        this.countState.set(this.count.start().count);
+        this.outcomeState.set("playing");
+        this.cued.push("count");
+        return;
+      default:
+        return;
     }
   }
 
@@ -145,6 +217,8 @@ export class GameService extends RunLifecycle {
     if (!(await this.mayLoseRun())) return false;
     this.play = this.create();
     this.queued.length = 0;
+    this.count.stop();
+    this.countState.set(null);
     this.shownState.set(shownGame(this.play.field.game));
     this.outcomeState.set("ready");
     this.resultClosedState.set(false);
@@ -152,8 +226,43 @@ export class GameService extends RunLifecycle {
     return true;
   }
 
+  /**
+   * Counts a frame's time toward the next number of the count back into
+   * play, showing each with the `count` sound, and goes on with the game,
+   * saying so, once it is done.
+   */
+  private countFor(deltaMs: number): void {
+    const step = this.count.advance(deltaMs);
+    if (step === null) return;
+    if (step.what === "number") {
+      this.countState.set(step.count);
+      this.cued.push("count");
+      return;
+    }
+    this.countState.set(null);
+    this.cued.push("resume");
+    this.announcer.say(RESUMED);
+  }
+
+  /** Returns whether the play takes a command of the game now, for the next frame to hand it. */
+  private takes(command: Command): boolean {
+    switch (command.type) {
+      case "letGo":
+        return true;
+      case "hold":
+        return this.outcomeState() === "playing";
+      default:
+        return this.moving();
+    }
+  }
+
   /** Returns the play of a new game, from the next run's seed. */
   private create(): FuzzDumpPlay {
     return startPlay(this.numbers.next().seed);
   }
+}
+
+/** Returns what is said as the game pauses: "Paused. Score 1,200. Press Enter to resume." */
+function pausedWords(score: number): string {
+  return `Paused. Score ${formatPoints(score)}. Press Enter to resume.`;
 }
