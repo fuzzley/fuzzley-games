@@ -19,8 +19,14 @@ import { eyesFrame } from "../view/art/frame_names";
 import type { FuzzballDraw } from "../view/board/frame";
 import { type BoardLayout, layoutOf } from "../view/board/layout";
 import { PINNED_LIFE_FEEL } from "../view/life/life_feel";
-import { PINNED_FEEL, feelFor } from "../view/timeline/feel";
-import { playMsAtStep } from "../view/timeline/play_ms";
+import {
+  type ClumpLook,
+  clumpLookAt,
+  createClumpMemory,
+  rememberClump,
+} from "../view/timeline/clump_motion";
+import { type Feel, PINNED_FEEL, feelFor } from "../view/timeline/feel";
+import { playMsAtStep, playMsOf } from "../view/timeline/play_ms";
 import type { FuzzDumpScene } from "./fuzz_dump_scene";
 
 /** Says the canvas a board is laid out on: 400 × 400 and no chrome, unless given. */
@@ -117,6 +123,31 @@ function fullMeter(): SceneShell {
   game.static = SHAKE_COST;
   return new SceneShell(game);
 }
+
+/**
+ * Returns how the clump's own motions draw a clump so long after an event
+ * came, as the view works it out, in a feel, the pinned one unless given.
+ */
+function lookAfter(
+  event: PlayEvent,
+  ms: number,
+  feel: Feel = PINNED_FEEL,
+): ClumpLook {
+  const memory = createClumpMemory();
+  rememberClump(memory, event, playMsOf(0), feel);
+  return clumpLookAt(memory, false, playMsOf(ms), feel, {
+    x: 0,
+    y: 0,
+    scaleX: 1,
+    scaleY: 1,
+  });
+}
+
+/** A clump coming in from the crowd, as a new game's first does. */
+const ARRIVED: PlayEvent = { type: "arrived", shape: "tee", fromPocket: false };
+
+/** A move a column right. */
+const MOVED: PlayEvent = { type: "moved", by: 1 };
 
 /** Returns how the scene drew a fuzzball, by its id. */
 function drawOf(scene: FuzzDumpScene, id: number): FuzzballDraw {
@@ -363,7 +394,7 @@ describe("FuzzDumpScene", () => {
   });
 
   describe("the clump's own motions", () => {
-    it("draws a new clump in above its squares, as it comes in", async () => {
+    it("draws a new clump in above its squares, gliding down from the step it came at", async () => {
       const { shell, run, scene } = await startBoard();
 
       shell.begin();
@@ -371,7 +402,7 @@ describe("FuzzDumpScene", () => {
 
       expect(scene.clumpLook).toEqual({
         x: 0,
-        y: -PINNED_FEEL.enterFromSquares,
+        y: -PINNED_FEEL.enterFromSquares * Math.exp(-16 / PINNED_FEEL.glideMs),
         scaleX: 1,
         scaleY: 1,
       });
@@ -379,21 +410,31 @@ describe("FuzzDumpScene", () => {
 
     it("draws a new clump in from as far above as the feel the shell hands it says", async () => {
       const { shell, run, scene } = await startBoard();
-      shell.tunedFeel = { ...PINNED_FEEL, enterFromSquares: 1 };
+      const feel = { ...PINNED_FEEL, enterFromSquares: 1 };
+      shell.tunedFeel = feel;
 
       shell.begin();
       run.advance(16);
 
-      expect(scene.clumpLook.y).toBe(-1);
+      expect(scene.clumpLook.y).toBe(lookAfter(ARRIVED, 16, feel).y);
     });
 
-    it("draws a move a column back on its frame", async () => {
+    it("draws a move a column back, gliding home from the step it was made at", async () => {
       const { shell, run, scene } = await clumpInAir();
 
       shell.command({ type: "move", by: 1 });
       run.advance(16);
 
-      expect(scene.clumpLook.x).toBe(-1);
+      expect(scene.clumpLook.x).toBe(lookAfter(MOVED, 16).x);
+    });
+
+    it("glides a clump moved in a long frame as far home as the frame's time since the step it was made at", async () => {
+      const { shell, run, scene } = await clumpInAir();
+
+      shell.command({ type: "move", by: 1 });
+      run.advance(96, 96);
+
+      expect(scene.clumpLook.x).toBe(lookAfter(MOVED, 96).x);
     });
 
     it("glides a moved clump home to its squares", async () => {
@@ -406,15 +447,19 @@ describe("FuzzDumpScene", () => {
       expect(scene.clumpLook.x).toBeCloseTo(0, 4);
     });
 
-    it("shrinks a turned clump as it turns", async () => {
+    it("shrinks a turned clump as it turns, springing back from the step it turned at", async () => {
       const { shell, run, scene } = await clumpInAir();
 
       shell.command({ type: "turn", way: 1 });
       run.advance(16);
 
+      const { scaleX, scaleY } = lookAfter(
+        { type: "turned", nudge: { x: 0, y: 0 } },
+        16,
+      );
       expect([scene.clumpLook.scaleX, scene.clumpLook.scaleY]).toEqual([
-        PINNED_FEEL.turnScale,
-        PINNED_FEEL.turnScale,
+        scaleX,
+        scaleY,
       ]);
     });
 
@@ -503,6 +548,16 @@ describe("FuzzDumpScene", () => {
       run.advance(16);
 
       expect(drawOf(scene, clumpFuzzballId(0)).look.x).toBeGreaterThan(0);
+    });
+
+    it("ends the clump's glance the glance's time after the step it moved at, though heard at the end of a long frame", async () => {
+      const { shell, run, scene } = await clumpInAir();
+      shell.command({ type: "move", by: 1 });
+      run.advance(96, 96);
+
+      run.advance(PINNED_LIFE_FEEL.glanceMs - 96, 4);
+
+      expect(drawOf(scene, clumpFuzzballId(0)).look.x).toBe(0);
     });
 
     it("stands a fuzzball the clump will land on taller as the player welcomes motion", async () => {

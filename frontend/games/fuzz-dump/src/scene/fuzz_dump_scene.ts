@@ -14,6 +14,7 @@ import type { ArtScale } from "@fz/phaser/shapes";
 import { type GameObjects, Scene } from "phaser";
 import type { ShownGame } from "../rules/game/shown";
 import type { PlayEvent } from "../rules/play/events";
+import type { Step } from "../rules/play/steps";
 import type { Tray } from "../rules/tray/tray";
 import { type Frame, frameOf } from "../view/board/frame";
 import { type BoardLayout, layoutOf } from "../view/board/layout";
@@ -44,7 +45,7 @@ import {
 } from "../view/timeline/clump_motion";
 import { type Feel, PINNED_FEEL, feelFor } from "../view/timeline/feel";
 import { type Moment, momentOf, sampleOfMoment } from "../view/timeline/moment";
-import type { PlayMs } from "../view/timeline/play_ms";
+import { type PlayMs, playMsAtStep } from "../view/timeline/play_ms";
 import { AT_REST, type TimelineSample } from "../view/timeline/sample";
 import type { Timeline } from "../view/timeline/timeline";
 import { BOARD_ATLAS } from "./atlas";
@@ -70,9 +71,13 @@ const AT_PEACE_ALL: Moods = new Map();
 export interface FuzzDumpSceneOptions {
   /**
    * Moves the game on by the time a frame took, in milliseconds, handing
-   * `hear` each event of the play since the last frame, once.
+   * `hear` each event of the play since the last frame, once, with the step
+   * it came at.
    */
-  readonly tick: (deltaMs: number, hear: (event: PlayEvent) => void) => void;
+  readonly tick: (
+    deltaMs: number,
+    hear: (event: PlayEvent, at: Step) => void,
+  ) => void;
   /**
    * Returns how many games have begun since the page loaded, each new game
    * or game taken up adding one; at a new number the scene forgets the last
@@ -293,17 +298,18 @@ export class FuzzDumpScene extends Scene {
 
   /**
    * Plays a rest or a shake as its moment, on the tray as it found it,
-   * keeps what the clump's own motions and the life need of an event, and
-   * hears its sound.
+   * keeps what the clump's own motions and the life need of an event, as
+   * of the time of play its step came at, so they play alike at any frame
+   * rate, and hears its sound.
    */
-  private readonly hear = (event: PlayEvent): void => {
+  private readonly hear = (event: PlayEvent, at: Step): void => {
     const { tray } = this.options.shown();
     const moment = momentOf(event, this.layout, this.feel, tray);
     if (moment !== null) {
       this.moment = moment;
       this.momentHeard = { event, tray };
     }
-    const now = this.options.playMs();
+    const now = playMsAtStep(at);
     rememberClump(this.clumpMemory, event, now, this.feel);
     remember(this.lifeMemory, event, now);
     this.moodsStale = true;

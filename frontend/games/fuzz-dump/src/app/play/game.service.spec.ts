@@ -1064,5 +1064,22 @@ describe("GameService", () => {
 
       expect(game.playMs()).toBe(0);
     });
+
+    it("hands each event on with the step it came at, though a frame holds several", () => {
+      const game = playingGame();
+      tickFor(game, 32);
+      const heard: { readonly type: PlayEvent["type"]; readonly at: number }[] =
+        [];
+
+      game.command({ type: "hold", way: "down" });
+      game.tick(96, (event, at) => heard.push({ type: event.type, at }));
+
+      // Move down held steps the clump down at once, then every 45 ms.
+      expect(heard).toEqual([
+        { type: "stepped", at: 32 },
+        { type: "stepped", at: 77 },
+        { type: "stepped", at: 122 },
+      ]);
+    });
   });
 });

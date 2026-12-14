@@ -113,7 +113,10 @@ export class SceneShell implements FuzzDumpSceneOptions {
     this.show();
   }
 
-  readonly tick = (deltaMs: number, hear: (event: PlayEvent) => void): void => {
+  readonly tick = (
+    deltaMs: number,
+    hear: (event: PlayEvent, at: Step) => void,
+  ): void => {
     this.ticks.push(deltaMs);
     this.play.advance(deltaMs, { commands: this.queued }, ({ at, event }) => {
       if (event.type === "over") {
@@ -121,7 +124,7 @@ export class SceneShell implements FuzzDumpSceneOptions {
         this.overAt = at;
       }
       this.heard.push(event);
-      hear(event);
+      hear(event, at);
     });
     this.queued.length = 0;
     if (this.play.field.events.latest !== this.shownAt) this.show();

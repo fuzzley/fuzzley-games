@@ -41,7 +41,7 @@ export interface Mood {
 /** Describes each fuzzball's mood, by its id. */
 export type Moods = ReadonlyMap<number, Mood>;
 
-/** Describes the clump in play's last move: the way it went, left (-1) or right (1), and when it was heard. */
+/** Describes the clump in play's last move: the way it went, left (-1) or right (1), and when in play it came. */
 export interface Glance {
   readonly way: -1 | 1;
   readonly at: PlayMs;
@@ -169,9 +169,9 @@ function sameMood(a: Mood, b: Mood): boolean {
 }
 
 /**
- * Keeps in the memory what the life needs of an event, heard at a time of
- * play: a rest and a shake by the steps they carry, and a move by the time it
- * was heard, so without one it keeps no glance.
+ * Keeps in the memory what the life needs of an event that came at a time
+ * of play: a rest and a shake by the steps they carry, and a move by that
+ * time, so without one it keeps no glance.
  */
 export function remember(
   memory: LifeMemory,

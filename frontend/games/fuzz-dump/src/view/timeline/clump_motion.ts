@@ -47,8 +47,9 @@ export function createClumpMemory(): ClumpMemory {
 }
 
 /**
- * Keeps in the memory what the clump's own motions need of an event, heard
- * at a time of play: a clump coming in, moving, falling a row or turning.
+ * Keeps in the memory what the clump's own motions need of an event that
+ * came at a time of play: a clump coming in, moving, falling a row or
+ * turning.
  */
 export function rememberClump(
   memory: ClumpMemory,

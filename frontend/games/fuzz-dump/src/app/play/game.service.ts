@@ -21,9 +21,14 @@ import {
   shownGame,
 } from "../../rules/game/shown";
 import { type Command, HELD_WAYS } from "../../rules/play/commands";
-import { type PlayEvent, reckonedWith } from "../../rules/play/events";
+import {
+  type LoggedEvent,
+  type PlayEvent,
+  reckonedWith,
+} from "../../rules/play/events";
 import { type FieldSteer, createField } from "../../rules/play/field";
 import { FuzzDumpPlay, startPlay } from "../../rules/play/play";
+import type { Step } from "../../rules/play/steps";
 import { describeEvents, lineOf } from "../../rules/run/describe";
 import type { Timing } from "../../rules/timing";
 import type { BoardCommand } from "../../view/input/commands";
@@ -233,19 +238,19 @@ export class GameService extends RunLifecycle {
    * the count back into play while it counts, else the play while the clump
    * may move, or the pile nods off, handing the play the commands since the
    * last frame, reading the frame's events into the shell, and handing
-   * `hear` each, once.
+   * `hear` each, once, with the step it came at.
    */
-  tick(deltaMs: number, hear: (event: PlayEvent) => void): void {
+  tick(deltaMs: number, hear: (event: PlayEvent, at: Step) => void): void {
     if (!this.drawn()) return;
     if (this.countState() !== null) {
       this.countFor(deltaMs);
       return;
     }
     if (!this.moving() && this.resultAt === null) return;
-    const frame: PlayEvent[] = [];
+    const frame: Pick<LoggedEvent, "event" | "at">[] = [];
     this.play.tune(this.tuning.timing());
     this.play.advance(deltaMs, this.steer, ({ at, event }) => {
-      frame.push(event);
+      frame.push({ event, at });
       if (event.type === "rested" && event.record.over) {
         this.endTiming = reckonedWith(event);
       }
@@ -256,8 +261,8 @@ export class GameService extends RunLifecycle {
     });
     this.queued.length = 0;
     if (frame.length > 0) {
-      this.readFrame(frame);
-      for (const event of frame) hear(event);
+      this.readFrame(frame.map(({ event }) => event));
+      for (const { event, at } of frame) hear(event, at);
     }
     if (this.resultAt !== null && this.playMs() >= this.resultAt) {
       this.openResult();
