@@ -20,12 +20,14 @@ describe("loadScreenshotApi()", () => {
       points: api.formatPoints(1470),
       key: api.savedGameKey,
       version: api.savedGameVersion,
+      columns: api.columns,
     }).toEqual({
       boards: SCREENSHOT_API.boards,
       kept: SCREENSHOT_API.keptRun("a-chain"),
       points: SCREENSHOT_API.formatPoints(1470),
       key: SCREENSHOT_API.savedGameKey,
       version: SCREENSHOT_API.savedGameVersion,
+      columns: SCREENSHOT_API.columns,
     });
   });
 });

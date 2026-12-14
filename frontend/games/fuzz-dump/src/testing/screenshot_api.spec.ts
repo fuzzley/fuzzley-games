@@ -1,5 +1,6 @@
 import { formatPoints } from "@fz/core/format";
 import { SAVED_GAME } from "../app/play/saved_game";
+import { COLUMNS } from "../rules/tray/tray";
 import { keptRun } from "./kept_run";
 import { SCENE_NAMES, gameOfScene } from "./scenes";
 import { SCREENSHOT_API } from "./screenshot_api";
@@ -26,6 +27,10 @@ describe("SCREENSHOT_API", () => {
       key: SCREENSHOT_API.savedGameKey,
       version: SCREENSHOT_API.savedGameVersion,
     }).toEqual(SAVED_GAME);
+  });
+
+  it("says how many squares the tray has across", () => {
+    expect(SCREENSHOT_API.columns).toBe(COLUMNS);
   });
 
   it("writes points as the game writes them", () => {

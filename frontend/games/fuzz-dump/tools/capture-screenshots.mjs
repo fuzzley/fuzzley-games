@@ -6,7 +6,8 @@
  *   yarn dev
  *   yarn capture:screenshots
  *
- * Writes `preview.webp`, the whole page, and `thumb.webp`, the board, to
+ * Writes `preview.webp`, the whole page, and `thumb.webp`, the foot of the
+ * board, its 6 rows up from the floor, the floor and its rails, to
  * `public/docs/screenshots/fuzz-dump/`. Both show the design's board
  * "four-rows", kept as the game keeps one and taken up paused on load.
  * Resume is pressed on its card, as a player would, and once the count
@@ -45,7 +46,7 @@ import { CONSOLE } from "@fz/dev/script";
 import { loadScreenshotApi, storedGame } from "./stored_game.mjs";
 
 /** @import { Page } from "@fz/dev/chrome" */
-/** @import { Missed, ScreenshotScript, ScreenshotScriptIo, Shot, SteadyClock } from "@fz/dev/screenshots" */
+/** @import { Missed, Region, ScreenshotScript, ScreenshotScriptIo, Shot, SteadyClock } from "@fz/dev/screenshots" */
 /** @import { ScreenshotApi } from "../src/testing/script_api.ts" */
 
 const ROOT = join(import.meta.dirname, "..");
@@ -84,6 +85,18 @@ const FRAMES_IN = 10;
 
 /** How many rows the drop fills. */
 const ROWS_FILLED = 4;
+
+/**
+ * How many rows up from the floor the thumb shows: the 4 the drop fills,
+ * and the 2 of the pile over them.
+ */
+const THUMB_ROWS = 6;
+
+/**
+ * The page the thumb keeps over and under the board's foot, in CSS px:
+ * little, so the board fills it from top to bottom.
+ */
+const THUMB_MARGIN = 8;
 
 /**
  * What the page says once it is held: whether it took the game up paused,
@@ -159,6 +172,34 @@ export async function dropAndHold(dropAt, framesIn) {
 }
 
 /**
+ * Returns where the foot of the board lies on the page, in CSS px: rail to
+ * rail, from a number of rows up from the floor down to the floor's foot,
+ * as the board says where it and its squares lie on the canvas; none
+ * without a canvas, or where the board doesn't say. It runs in the page,
+ * sent with `readRect()`.
+ *
+ * @param {number} rows
+ * @param {number} columns How many squares the tray has across.
+ * @returns {Region | null}
+ */
+export function boardFootOnPage(rows, columns) {
+  const element = document.querySelector("app-board");
+  const canvas = document
+    .querySelector("fz-phaser-canvas canvas")
+    ?.getBoundingClientRect();
+  const board = readRect(element?.getAttribute("data-board") ?? null);
+  const squares = readRect(element?.getAttribute("data-squares") ?? null);
+  if (!canvas || !board || !squares) return null;
+  const top = squares.y + squares.height - (rows * squares.width) / columns;
+  return {
+    left: canvas.left + board.x,
+    top: canvas.top + top,
+    width: board.width,
+    height: board.y + board.height - top,
+  };
+}
+
+/**
  * Opens the game on a page of its own and returns the screenshot, or why
  * it could not be taken.
  *
@@ -189,6 +230,15 @@ async function capture(page, url, api) {
       problem: `the game was not taken up: the score reads ${shown.score}`,
     };
   }
+  const foot = await page.evaluateWith(
+    [readRect],
+    boardFootOnPage,
+    THUMB_ROWS,
+    api.columns,
+  );
+  if (foot === null) {
+    return { problem: "the board doesn't say where its foot lies" };
+  }
   const held = await page.evaluateWith(
     [clickResumeButton, pressPhaserKey, holdSteadyFrames],
     dropAndHold,
@@ -213,7 +263,7 @@ async function capture(page, url, api) {
   }
   return {
     png: await page.screenshot(),
-    thumbRegion: thumbRegionAround(shown.board, SCREENSHOT_VIEWPORT),
+    thumbRegion: thumbRegionAround(foot, SCREENSHOT_VIEWPORT, THUMB_MARGIN),
     says: `Took up the design's board "${SHOWN_BOARD}", dropped its clump and held ${String(FRAMES_IN)} frames into the ${String(ROWS_FILLED)} rows it filled.`,
   };
 }

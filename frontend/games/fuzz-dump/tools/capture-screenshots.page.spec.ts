@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-// The page `dropAndHold()` runs in, apart from the script's other specs,
-// since jsdom breaks the Vite config they import.
+// The page `dropAndHold()` and `boardFootOnPage()` run in, apart from the
+// script's other specs, since jsdom breaks the Vite config they import.
 import {
   STEADY_FRAME_MS,
   type SteadyClock,
   steadyFrames,
 } from "@fz/dev/page-helpers";
-import { dropAndHold } from "./capture-screenshots.mjs";
+import { boardFootOnPage, dropAndHold } from "./capture-screenshots.mjs";
 
 describe("dropAndHold", () => {
   /** The frame the clump is dropped on, and how many the page is held into the drop. */
@@ -153,5 +153,54 @@ describe("dropAndHold", () => {
       },
       heard: [],
     });
+  });
+});
+
+describe("boardFootOnPage", () => {
+  /**
+   * Lays out a board drawn 10 CSS px in and 20 down on a canvas that lies
+   * 400 in and 600 down the page: its squares 30 CSS px, 10 across and 16
+   * down, with rails 6 wide beside them and a floor 6 deep under them, as
+   * the board writes them, but for what a test leaves out.
+   */
+  function layBoard({
+    canvas = true,
+    board = "10 20 312 486",
+    squares = "16 20 300 480",
+  } = {}): void {
+    document.body.innerHTML = `
+      ${canvas ? "<fz-phaser-canvas><canvas></canvas></fz-phaser-canvas>" : ""}
+      <app-board data-board="${board}" data-squares="${squares}"></app-board>`;
+    const drawn = document.querySelector("canvas");
+    if (drawn) {
+      vi.spyOn(drawn, "getBoundingClientRect").mockReturnValue(
+        new DOMRect(400, 600, 300, 560),
+      );
+    }
+  }
+
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  it("returns the board's foot on the page, rail to rail, from the rows asked for down to the floor's foot", () => {
+    layBoard();
+
+    expect(boardFootOnPage(6, 10)).toEqual({
+      left: 410,
+      top: 920,
+      width: 312,
+      height: 186,
+    });
+  });
+
+  it.each([
+    ["no canvas", { canvas: false }],
+    ["a board that doesn't say where it lies", { board: "" }],
+    ["a board that doesn't say where its squares lie", { squares: "" }],
+  ])("returns none for %s", (_what, laid) => {
+    layBoard(laid);
+
+    expect(boardFootOnPage(6, 10)).toBeNull();
   });
 });

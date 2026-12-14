@@ -13,7 +13,7 @@ export interface ScriptSavedGame {
   readonly rows: number;
 }
 
-/** Holds what `tools/check-layout.mjs` and `tools/capture-screenshots.mjs` take from the game: a game under way kept, where and how storage keeps it, and how the page writes its points. */
+/** Holds what `tools/check-layout.mjs` and `tools/capture-screenshots.mjs` take from the game: a game under way kept, where and how storage keeps it, how many squares the tray has across, and how the page writes its points. */
 export interface ScreenshotApi {
   /** The names of the design's 13 boards, in its order, any of which `keptRun()` keeps. */
   readonly boards: readonly string[];
@@ -22,6 +22,8 @@ export interface ScreenshotApi {
    * name, as storage keeps it, for a page to take up.
    */
   readonly keptRun: (board: string) => ScriptSavedGame;
+  /** How many squares the tray has across, wall to wall. */
+  readonly columns: number;
   /** Returns points as the game writes them, grouped in thousands. */
   readonly formatPoints: (points: number) => string;
   /** Where storage keeps a game under way. */
