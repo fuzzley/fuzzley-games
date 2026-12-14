@@ -70,10 +70,11 @@ function restAt(step: number): PlayEvent {
   };
 }
 
-/** Returns a game shown with one green fuzzball, id 7, on the floor 2 from the left wall. */
+/** Returns a game shown with one green fuzzball, id 7, on the floor 2 from the left wall, and no clump in play. */
 function gameWithOne(): ShownGame {
   const game = newGame(1);
   game.tray[indexOf({ x: 2, y: 15 }, COLUMNS)] = { kind: "green", id: 7 };
+  game.clump = null;
   return shownGame(game);
 }
 

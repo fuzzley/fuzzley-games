@@ -1,14 +1,26 @@
 // Every place a frame holds is in device pixels on the canvas.
 
-import { squareOf } from "@fz/core/grid";
+import { type Square, squareOf } from "@fz/core/grid";
+import { clamp } from "@fz/core/math";
 import type { Shift } from "@fz/core/motion";
+import { itemAt } from "@fz/core/records";
 import type { Point } from "@fz/phaser/shapes";
-import type { KindId } from "../../rules/clumps/shapes";
+import { squaresOf } from "../../rules/clumps/clump";
+import { type KindId, SHAPES } from "../../rules/clumps/shapes";
 import type { ShownGame } from "../../rules/game/shown";
-import { COLUMNS, SKY_ROWS } from "../../rules/tray/tray";
-import { type FrameName, eyesFrame, kindFrame } from "../art/frame_names";
-import { AT_PEACE, type Moods } from "../life/moods";
+import { COLUMNS, ROWS } from "../../rules/tray/tray";
+import { eyesOffsetOf } from "../art/eyes";
+import {
+  type Eyes,
+  type FrameName,
+  LIFTS,
+  type Lift,
+  eyesFrame,
+  kindFrame,
+} from "../art/frame_names";
+import { AT_PEACE, type Mood, type Moods } from "../life/moods";
 import type { TimelineSample } from "../timeline/sample";
+import type { Look } from "../timeline/timeline";
 import type { BoardLayout } from "./layout";
 
 /** Describes what a frame is worked out from. */
@@ -88,44 +100,163 @@ export interface Frame {
   readonly effects: readonly EffectDraw[];
 }
 
+/** How many places the tray has, sky and all, which each tier of depth leaves room for. */
+const PLACES = COLUMNS * ROWS;
+
+/**
+ * Where each sort of fuzzball draws among the others, the first depth of
+ * its tier, a tier of {@link PLACES} each: those at rest under those a
+ * moment moves, and the clump in play over both.
+ */
+const DEPTHS = { resting: 0, moving: PLACES, clump: 2 * PLACES } as const;
+
+/** A gaze that looks nowhere, so a face's own look has the eyes. */
+const STRAIGHT_OUT: Readonly<Shift> = { x: 0, y: 0 };
+
 /** Returns the id a fuzzball of the clump in play is drawn under, by its place among its shape's cells, from 0. */
 export function clumpFuzzballId(place: number): number {
   return -1 - place;
 }
 
 /**
- * Returns the frame the scene draws.
+ * Returns the frame the scene draws: the board shaken as the moment has
+ * it, and every fuzzball of the tray and of the clump in play.
  *
- * Stand-in (V1): the tray's fuzzballs alone, each at rest in its square, in
- * its mood's face and its fur at rest, no lane lit, the rails empty, and
- * nothing moving.
+ * Stand-in (V1): no lane lit, the rails empty, and no effect. A fuzzball
+ * a moment moves out of the tray isn't drawn till its track carries its
+ * kind (V2).
  */
-export function frameOf({ game, layout, moods }: FrameInput): Frame {
-  const { tray, square } = layout;
-  const fuzzballs: FuzzballDraw[] = [];
-  game.tray.forEach((cell, index) => {
-    if (cell === null) return;
-    const { x, y } = squareOf(index, COLUMNS);
-    fuzzballs.push({
-      id: cell.id,
-      body: kindFrame(cell.kind, "rest"),
-      eyes: eyesFrame((moods.get(cell.id) ?? AT_PEACE).face),
-      look: { x: 0, y: 0 },
-      x: tray.x + (x + 0.5) * square,
-      y: tray.y + (y - SKY_ROWS + 0.5) * square,
-      scaleX: 1,
-      scaleY: 1,
-      turn: 0,
-      alpha: 1,
-      depth: index,
-    });
-  });
+export function frameOf({ game, layout, sample, moods }: FrameInput): Frame {
   return {
-    shift: { x: 0, y: 0 },
+    shift: sample.shake,
     lanesLit: Array.from({ length: COLUMNS }, () => false),
     railFill: 0,
     railsSpark: false,
-    fuzzballs,
+    fuzzballs: [
+      ...trayFuzzballs(game, layout, sample, moods),
+      ...clumpFuzzballs(game, layout, moods),
+    ],
     effects: [],
   };
+}
+
+/**
+ * Returns each fuzzball of the tray as the scene draws it, in the tray's
+ * order: as the moment under way moves it, in its face there, or at rest
+ * in its square, as its mood has it.
+ */
+function trayFuzzballs(
+  game: ShownGame,
+  layout: BoardLayout,
+  sample: TimelineSample,
+  moods: Moods,
+): readonly FuzzballDraw[] {
+  const draws: FuzzballDraw[] = [];
+  game.tray.forEach((cell, index) => {
+    if (cell === null) return;
+    const track = sample.tracks.get(cell.id);
+    const { id, kind } = cell;
+    if (track) {
+      const looking = { face: track.face, gaze: STRAIGHT_OUT };
+      const who = { id, kind, depth: DEPTHS.moving + index };
+      draws.push(drawOf(who, track.look, looking, layout));
+      return;
+    }
+    const mood = moods.get(id) ?? AT_PEACE;
+    const look = restingAt(squareOf(index, COLUMNS), mood);
+    draws.push(
+      drawOf({ id, kind, depth: DEPTHS.resting + index }, look, mood, layout),
+    );
+  });
+  return draws;
+}
+
+/**
+ * Returns each fuzzball of the clump in play as the scene draws it, in its
+ * shape's order, each in its square under the id of its place there, as
+ * its mood has it; none where no clump is in play.
+ */
+function clumpFuzzballs(
+  game: ShownGame,
+  layout: BoardLayout,
+  moods: Moods,
+): readonly FuzzballDraw[] {
+  const { clump } = game;
+  if (clump === null) return [];
+  const { kind } = SHAPES[clump.shape];
+  return squaresOf(clump).map((square, place) => {
+    const id = clumpFuzzballId(place);
+    const mood = moods.get(id) ?? AT_PEACE;
+    const look = restingAt(square, mood);
+    return drawOf(
+      { id, kind, depth: DEPTHS.clump + place },
+      look,
+      mood,
+      layout,
+    );
+  });
+}
+
+/** Returns the look of a fuzzball at rest in a square, its fur as its mood lifts it. */
+function restingAt(square: Square, mood: Mood): Look {
+  return {
+    x: square.x + 0.5,
+    y: square.y + 0.5,
+    scaleX: 1,
+    scaleY: 1,
+    turn: 0,
+    alpha: 1,
+    lift: mood.lift,
+  };
+}
+
+/** Names a fuzzball to draw: its id, its kind and its depth among the others. */
+interface Who {
+  readonly id: number;
+  readonly kind: KindId;
+  readonly depth: number;
+}
+
+/** Holds the face a fuzzball shows and where it gazes, from -1 to 1 each way. */
+interface Looking {
+  readonly face: Eyes;
+  readonly gaze: Readonly<Shift>;
+}
+
+/**
+ * Returns a fuzzball as the scene draws it, from its look, its place in
+ * squares from the top left of the sky, and the face and gaze it looks
+ * with.
+ */
+function drawOf(
+  { id, kind, depth }: Who,
+  look: Look,
+  looking: Looking,
+  { squares, square }: BoardLayout,
+): FuzzballDraw {
+  const eyes = eyesOffsetOf(kind, looking.gaze, looking.face);
+  return {
+    id,
+    body: kindFrame(kind, coatOf(look.lift)),
+    eyes: eyesFrame(looking.face),
+    look: { x: eyes.x * square, y: eyes.y * square },
+    x: squares.x + look.x * square,
+    y: squares.y + look.y * square,
+    scaleX: look.scaleX,
+    scaleY: look.scaleY,
+    turn: look.turn,
+    alpha: look.alpha,
+    depth,
+  };
+}
+
+/**
+ * Returns the coat a body shows at a lift, from 0 to 1: the one whose lift
+ * is nearest, the higher at a tie, so on end from half lifted.
+ *
+ * It takes the coats as spread evenly from 0 at rest to 1 on end in
+ * `LIFTS`' order, as the art draws their fur.
+ */
+function coatOf(lift: number): Lift {
+  return itemAt(LIFTS, Math.round(clamp(lift, 0, 1) * (LIFTS.length - 1)));
 }
