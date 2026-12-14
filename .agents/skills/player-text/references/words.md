@@ -91,6 +91,11 @@ spell them the same way every time.
 - **Fuzz Flux:** fuzzball, bunch, dasher, puffer, wisp, frizzball, dust,
   brick, cage, burr, sleepyhead, wind, deal, moves to spare. Best is a level's
   most moves to spare.
+- **Fuzz Dump:** fuzzball, clump, row, pile, chain, static, the meter, the
+  pocket, Waiting, Pocket, Shake, Turn back, Drop, Relaxed, relaxed best, Swipe,
+  Tap a column, Buttons, Flick to drop. The clumps' shapes are the stick of
+  3, the stick of 4, the elbow, the square, the tee, the right and left hooks
+  and the right and left zigzags.
 
 ## Spelling and form
 

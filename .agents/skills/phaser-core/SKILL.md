@@ -14,8 +14,8 @@ Snake (`frontend/games/snake/`) is the small game to read first. Its board
 (`frontend/games/snake/src/app/board/board.component.ts`, with its template)
 shows a scene, and its scene (`frontend/games/snake/src/scene/snake_scene.ts`)
 does most of what this skill asks of one. Brick Breaker, Asteroid Breaker,
-Brick Fuzz Pop, Rickashay and Fuzz Flux are laid out as Snake is, and bake
-their art into one atlas at run time
+Brick Fuzz Pop, Rickashay, Fuzz Flux and Fuzz Dump are laid out as Snake is,
+and bake their art into one atlas at run time
 (`frontend/games/brick-breaker/src/scene/atlas.ts`).
 The Solitaire Collection is laid out its own way, which its
 `solitaire-add-game` skill covers.
