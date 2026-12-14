@@ -161,4 +161,20 @@ describe("roundedTo", () => {
   ])("rounds %s to the places of %s: %s", (value, step, rounded) => {
     expect(roundedTo(value, step)).toBe(rounded);
   });
+
+  it.each([-6, -5, -4, -3, -2, -1, 0, 1, 2])(
+    "rounds to the places of a step of ten to the power %i, as a feel's step may be",
+    (place) => {
+      expect(roundedTo(1.23456789, 10 ** place)).toBe(
+        Number((1.23456789).toFixed(Math.max(0, -place))),
+      );
+    },
+  );
+
+  it.each([0.25, 0.5, 2, 0, -0.1])(
+    "refuses a step of %s, which is no power of ten",
+    (step) => {
+      expect(() => roundedTo(0.3, step)).toThrow(RangeError);
+    },
+  );
 });

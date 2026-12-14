@@ -111,9 +111,22 @@ export function feelWords<Id extends string>(
   return { stepOf, writtenOf, tuningLines };
 }
 
-/** Returns a number rounded to as many places as a step, a power of ten, has: none for a step of 1 or more. */
+/**
+ * Returns a number rounded to as many places as a step, a power of ten, has:
+ * none for a step of 1 or more. It throws a `RangeError` for a step that is
+ * no power of ten, such as 0.25, whose places don't round to it.
+ */
 export function roundedTo(value: number, step: number): number {
-  return Number(value.toFixed(Math.max(0, -Math.log10(step))));
+  const exact = -Math.log10(step);
+  const places = Math.round(exact);
+  // Within what floating point loses, since no engine promises a power of
+  // ten's logarithm whole; asked this way round, so NaN is refused too.
+  if (!(Math.abs(exact - places) < 1e-9)) {
+    throw new RangeError(
+      `A number is rounded to a step that is a power of ten, such as 0.01, not ${String(step)}.`,
+    );
+  }
+  return Number(value.toFixed(Math.max(0, places)));
 }
 
 /** Returns the power of ten of a number above 0's last figure, to a place at the finest: 1 for 420, which is 42 tens, and -3 for 0.965. */
