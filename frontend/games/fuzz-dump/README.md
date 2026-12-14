@@ -1,7 +1,8 @@
 # Fuzz Dump
 
-Fit falling clumps of fuzzballs into rows, and shake the pile flat. Play it
-at https://fuzzley.games/play/fuzz-dump/.
+Fit falling clumps of fuzzballs into rows, and shake the pile flat. When the
+rows you clear fill the static meter, press Shake, and every fuzzball tumbles
+down into the holes. Play it at https://fuzzley.games/play/fuzz-dump/.
 
 Fuzz Dump is still being built. It is an [Angular](https://angular.dev/) app
 on the Fuzzley Games shared libraries (`frontend/lib/`), built with
@@ -14,12 +15,14 @@ Fuzz Dump is a Yarn workspace of the Fuzzley Games frontend. Run these from
 `frontend/`:
 
 ```sh
-yarn install                          # install dependencies, once per clone
-yarn workspace fuzz-dump dev          # dev server on http://localhost:9010
-yarn workspace fuzz-dump test         # unit tests
-yarn workspace fuzz-dump build        # production build in dist/
-yarn workspace fuzz-dump check:layout # the build's layout, in headless Chrome
-yarn workspace fuzz-dump check:words  # look for the words the game keeps out
+yarn install                                  # install dependencies, once per clone
+yarn workspace fuzz-dump dev                  # dev server on http://localhost:9010
+yarn workspace fuzz-dump test                 # unit tests
+yarn workspace fuzz-dump build                # production build in dist/
+yarn workspace fuzz-dump check:layout         # the build's layout, in headless Chrome
+yarn workspace fuzz-dump capture:screenshots  # the site's images, from yarn dev
+yarn workspace fuzz-dump build:sounds         # write the sounds again
+yarn workspace fuzz-dump check:words          # look for the words the game keeps out
 ```
 
 The game is never named after the classic falling-block game it calls to
