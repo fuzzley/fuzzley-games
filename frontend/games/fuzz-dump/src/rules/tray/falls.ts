@@ -4,7 +4,7 @@
 // shake begins, every fuzzball tumbles straight down its column.
 // Each fuzzball keeps its cell, and so its id (C18), as it falls.
 
-import { indexOf, neighborsOf, rowsOf, squareOf } from "@fz/core/grid";
+import { indexOf, rowsOf, squareOf } from "@fz/core/grid";
 import { itemAt } from "@fz/core/records";
 import { fullRows } from "./pile";
 import {
@@ -17,14 +17,9 @@ import {
   type Tray,
   cellAt,
   cellOn,
+  neighborsAt,
   placeAt,
 } from "./tray";
-
-/** The places that touch each place of the tray, as `neighborsOf()` lists them, found once for every search. */
-const NEIGHBORS: readonly (readonly number[])[] = Array.from(
-  { length: COLUMNS * ROWS },
-  (_, place) => neighborsOf(place, TRAY_GRID),
-);
 
 /** Describes one round of rows clearing at once, and what fell after. */
 export interface Round {
@@ -188,7 +183,7 @@ function groupFrom(tray: Tray, first: Placed, seen: Set<number>): Placed[] {
   const stack = [first];
   for (let found = stack.pop(); found !== undefined; found = stack.pop()) {
     group.push(found);
-    for (const place of itemAt(NEIGHBORS, indexOf(found.at, COLUMNS))) {
+    for (const place of neighborsAt(indexOf(found.at, COLUMNS))) {
       const cell = itemAt(tray, place);
       if (cell !== null && !seen.has(place)) {
         seen.add(place);

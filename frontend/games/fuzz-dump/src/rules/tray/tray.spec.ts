@@ -7,6 +7,7 @@ import {
   cellAt,
   cellOn,
   emptyTray,
+  neighborsAt,
   placeAt,
   sameCells,
 } from "./tray";
@@ -100,6 +101,34 @@ describe("sameCells()", () => {
     placeAt(other, { x: 6, y: 12 }, cell);
 
     expect(sameCells(tray, other)).toBe(false);
+  });
+});
+
+describe("neighborsAt()", () => {
+  it("lists the places beside a place in the tray's middle, above, below and either side", () => {
+    const place = indexOf({ x: 3, y: 5 }, COLUMNS);
+
+    expect([...neighborsAt(place)].sort((a, b) => a - b)).toEqual([
+      place - COLUMNS,
+      place - 1,
+      place + 1,
+      place + COLUMNS,
+    ]);
+  });
+
+  it("lists only the two places beside the floor's left corner that lie in the tray", () => {
+    const corner = indexOf({ x: 0, y: ROWS - 1 }, COLUMNS);
+
+    expect([...neighborsAt(corner)].sort((a, b) => a - b)).toEqual([
+      corner - COLUMNS,
+      corner + 1,
+    ]);
+  });
+
+  it("hands back the same list for a place each time", () => {
+    const place = indexOf({ x: 0, y: 5 }, COLUMNS);
+
+    expect(neighborsAt(place)).toBe(neighborsAt(place));
   });
 });
 

@@ -3,7 +3,13 @@
 // is a square, x from the left wall and y from the top, and the tray is one
 // flat list of its 128 places, by `indexOf()`.
 
-import { type GridSize, type Square, indexOf, isOnGrid } from "@fz/core/grid";
+import {
+  type GridSize,
+  type Square,
+  indexOf,
+  isOnGrid,
+  neighborsOf,
+} from "@fz/core/grid";
 import { itemAt } from "@fz/core/records";
 import type { KindId } from "../clumps/shapes";
 
@@ -41,6 +47,23 @@ export interface Fall {
   readonly cells: readonly Placed[];
   /** How many rows they fell. */
   readonly by: number;
+}
+
+/** The places that touch each place of the tray, as `neighborsOf()` lists them, found once. */
+const NEIGHBORS: readonly (readonly number[])[] = Array.from(
+  { length: COLUMNS * ROWS },
+  (_, place) => neighborsOf(place, TRAY_GRID),
+);
+
+/**
+ * Returns the places that touch a place of the tray, as `neighborsOf()`
+ * lists them, but the same list each time, for what reads them at every
+ * step or frame.
+ *
+ * @throws {RangeError} for a place past the tray's end.
+ */
+export function neighborsAt(place: number): readonly number[] {
+  return itemAt(NEIGHBORS, place);
 }
 
 /** Returns a tray with no fuzzball in it, for a game to fill in place. */
