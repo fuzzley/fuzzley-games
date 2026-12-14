@@ -300,17 +300,16 @@ describe("takeCommand()", () => {
       }).toEqual({ moved: [0], x: 3 });
     });
 
-    it("drops the clump where the tapped column is one of its own", () => {
-      const game = gameOn([], TEE);
+    it.each([2, 3, 4])(
+      "drops the clump where the tapped column, %i, is one of its own",
+      (column) => {
+        const game = gameOn([], TEE);
 
-      const { events } = replay(
-        game,
-        [at(0, { type: "moveTo", column: 4 })],
-        1,
-      );
+        const { events } = replay(game, [at(0, { type: "moveTo", column })], 1);
 
-      expect(stepsOf(events, "rested")).toEqual([0]);
-    });
+        expect(stepsOf(events, "rested")).toEqual([0]);
+      },
+    );
   });
 
   it("takes a frame's commands in the order they came", () => {

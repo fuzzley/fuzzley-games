@@ -22,6 +22,12 @@ describe("replay()", () => {
     });
   });
 
+  it("plays the last frame short, to stop at the step asked for", () => {
+    const { field } = replay(gameOn([], null), [], 10, 4);
+
+    expect(field.now).toBe(10);
+  });
+
   it("refuses a command at a step no frame starts at", () => {
     expect(() => replay(gameOn([], null), [at(8, LEFT)], 48, 16)).toThrow(
       "No frame of 16 ms starts at step 8 of 48.",
@@ -55,6 +61,18 @@ describe("replay()", () => {
   });
 });
 
+describe("stepsOf()", () => {
+  it("lists the steps of a replay's events of a type alone", () => {
+    const events = [
+      { at: 3, event: { type: "moved", by: 1 } },
+      { at: 5, event: { type: "refused" } },
+      { at: 8, event: { type: "moved", by: -1 } },
+    ] as const;
+
+    expect(stepsOf(events, "moved")).toEqual([3, 8]);
+  });
+});
+
 describe("playRests()", () => {
   it("plays a rest for each batch of a script's commands, given once the pile is at rest", () => {
     const game = newGame(1);
@@ -82,13 +100,14 @@ describe("goldenScript()", () => {
     return { player: "new", place: 0, seed: 1, moves: [move], digests: [] };
   }
 
-  it("makes a move as a shake, the pocket, the turns and moves from where the clump comes in, and a drop", () => {
-    const game = newGame(1);
+  it("makes a move as a shake, the pocket, the turns and moves from where the clump out of it comes in, and a drop", () => {
+    const game = gameOn([], entryOf("tee"));
+    game.next = "square";
     const script = goldenScript(
       oneMove({
         shakes: true,
         pockets: true,
-        drop: { from: "above", turn: 3, x: entryOf(game.next).at.x - 2 },
+        drop: { from: "above", turn: 3, x: entryOf("square").at.x - 2 },
       }),
     );
 

@@ -116,6 +116,19 @@ describe("what a rest logs", () => {
     expect(firstOf(events, "nearRim")).toEqual({ type: "nearRim", near: true });
   });
 
+  it("says the pile near the rim once, however many rests leave it there", () => {
+    const { events } = replay(
+      gameOn(COLUMN, ONTO_COLUMN),
+      [at(0, DROP), at(100, DROP)],
+      101,
+    );
+
+    expect({
+      rested: stepsOf(events, "rested"),
+      nearRim: stepsOf(events, "nearRim"),
+    }).toEqual({ rested: [0, 100], nearRim: [0] });
+  });
+
   it("says nothing of a pile near the rim already as the game is taken up", () => {
     const { events } = replay(
       gameOn(AT_THE_RIM, ONTO_COLUMN),
@@ -163,6 +176,25 @@ describe("the game's end", () => {
     const { events } = replay(lastRest(), [at(0, DROP)], 300);
 
     expect(stepsOf(events, "over")).toEqual([90]);
+  });
+
+  it("logs no clump coming in after one at rest would reach above the sky, which it keeps", () => {
+    const game = gameOn(
+      Array.from({ length: 15 }, () => "..111..."),
+      { shape: "tee", turn: 0, at: { x: 2, y: -1 } },
+    );
+
+    const { events, field } = replay(game, [at(0, DROP)], 1);
+
+    expect({
+      types: typesAt(events, 0),
+      over: field.game.over,
+      clump: field.game.clump,
+    }).toEqual({
+      types: ["rested"],
+      over: true,
+      clump: { shape: "tee", turn: 0, at: { x: 2, y: -1 } },
+    });
   });
 
   it("says nothing of the pile at the rim as the game ends", () => {

@@ -53,6 +53,12 @@ function wiggles(steps: readonly number[]): TimedCommand[] {
 }
 
 describe("the fall", () => {
+  it("lets nothing fall with no clump in play", () => {
+    const { events } = replay(gameOn([], null), [], 1100);
+
+    expect(events).toEqual([]);
+  });
+
   it("lets the clump fall a row every 1,000 ms at level 1", () => {
     const { events, field } = replay(gameOn([], TEE), [], 3500);
 
@@ -182,6 +188,52 @@ describe("the settle", () => {
     );
 
     expect(stepsOf(events, "rested")).toEqual([1900]);
+  });
+
+  it("judges a turn by where the clump lay before it, so a turn that lands it starts nothing", () => {
+    const moves = Array.from({ length: 12 }, (_, place) => 400 * (place + 1));
+
+    const { events } = replay(
+      gameOn([], OVER_FLOOR),
+      [at(100, { type: "turn", way: 1 }), ...wiggles(moves)],
+      5400,
+    );
+
+    expect(stepsOf(events, "rested")).toEqual([5300]);
+  });
+
+  it("starts again once the clump that moved off the pile with its restarts spent lands", () => {
+    const onLedge = Array.from({ length: 12 }, (_, place) =>
+      at(100 * (place + 1), place % 2 === 0 ? RIGHT : LEFT),
+    );
+
+    const { events } = replay(
+      gameOn(["111....."], { shape: "tee", turn: 0, at: { x: 1, y: 13 } }),
+      [...onLedge, at(1500, RIGHT), at(1600, RIGHT)],
+      3200,
+    );
+
+    expect({
+      falls: fallsOf(events).byItself,
+      rested: stepsOf(events, "rested"),
+    }).toEqual({ falls: [2600], rested: [3100] });
+  });
+
+  it("starts anew for a clump that comes in on the pile", () => {
+    const { events } = replay(
+      gameOn(
+        Array.from({ length: 14 }, () => "..1111.."),
+        {
+          shape: "square",
+          turn: 0,
+          at: { x: 0, y: 14 },
+        },
+      ),
+      [],
+      1100,
+    );
+
+    expect(stepsOf(events, "rested")).toEqual([500, 1090]);
   });
 
   it("counts a move off the pile among the restarts, judging where the clump lay before it moved", () => {

@@ -64,6 +64,19 @@ describe("the busy pile", () => {
     expect(stepsOf(events, "rested")).toEqual([0, 90]);
   });
 
+  it("does nothing else at the step it does a kept Drop, so a held move waits a step more", () => {
+    const { events } = replay(
+      gameOn([], TEE),
+      [at(0, DROP), at(10, { type: "hold", way: "left" }), at(20, DROP)],
+      200,
+    );
+
+    expect({
+      rested: stepsOf(events, "rested"),
+      moved: stepsOf(events, "moved"),
+    }).toEqual({ rested: [0, 90], moved: [10, 178] });
+  });
+
   it("drops one clump for a Drop pressed several times", () => {
     const { events } = replay(
       gameOn([], TEE),

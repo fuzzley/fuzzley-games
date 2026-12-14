@@ -1,6 +1,4 @@
-import { clamp } from "@fz/core/math";
 import { type Clump, squaresOf } from "../clumps/clump";
-import { COLUMNS } from "../tray/tray";
 import type { Command } from "./commands";
 import { pocketClump, slide, turnClump } from "./control";
 import type { Field } from "./field";
@@ -69,7 +67,7 @@ function moveTo(field: Field, clump: Clump, column: number): void {
     return;
   }
   const wide = right - left + 1;
-  const target = clamp(column - Math.floor((wide - 1) / 2), 0, COLUMNS - wide);
+  const target = column - Math.floor((wide - 1) / 2);
   const by = target < left ? -1 : 1;
   let x = left;
   while (x !== target && slide(field, by)) {

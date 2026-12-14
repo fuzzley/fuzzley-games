@@ -284,7 +284,12 @@ describe("readGame()", () => {
       "at a part of a column",
       { clump: { shape: "tee", turn: 0, at: { x: 2.5, y: 0 } } },
     ],
-    ["clump", "at no square", { clump: { shape: "tee", turn: 0, at: [2, 0] } }],
+    [
+      "clump",
+      "above the sky, at a part of a row",
+      { clump: { shape: "tee", turn: 0, at: { x: 2, y: -3.5 } } },
+    ],
+    ["clump", "at no square", { clump: { shape: "tee", turn: 0, at: null } }],
   ])("names %s, %s", (field, _how, change) => {
     const kept = { ...throughStorage(twoAtRest()), ...change };
 
