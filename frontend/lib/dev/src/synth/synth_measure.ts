@@ -93,6 +93,40 @@ export function spectrum(frame: Float64Array): Float64Array {
   return out;
 }
 
+/** Reads the share of a sound's energy under a frequency or over one. */
+export interface EnergyShares {
+  /** Returns the share of its energy under a frequency, in Hz, from 0 to 1. */
+  readonly under: (freq: number) => number;
+  /** Returns the share of its energy over a frequency, in Hz, from 0 to 1. */
+  readonly over: (freq: number) => number;
+}
+
+/**
+ * Returns what reads the share of a sound's energy under a frequency or
+ * over one, from its power at each frequency but 0 Hz, read by one
+ * transform over its whole length, padded with silence to a power of two.
+ * A silent sound's shares read 0.
+ */
+export function energyShares(x: Signal): EnergyShares {
+  const size = 2 ** Math.ceil(Math.log2(x.length));
+  const padded = new Float64Array(size);
+  padded.set(x);
+  const power = spectrum(padded).map((magnitude) => magnitude ** 2);
+  let total = 0;
+  for (let bin = 1; bin < power.length; bin++) total += power[bin]!;
+  const share = (within: (freq: number) => boolean): number => {
+    let part = 0;
+    for (let bin = 1; bin < power.length; bin++) {
+      if (within((bin * SR) / size)) part += power[bin]!;
+    }
+    return part / Math.max(1e-20, total);
+  };
+  return {
+    under: (freq) => share((at) => at < freq),
+    over: (freq) => share((at) => at > freq),
+  };
+}
+
 /**
  * Returns a sound's frames of spectrum: a window of `size` samples, a power
  * of two, every `hop`, each shaped by a Hann window.

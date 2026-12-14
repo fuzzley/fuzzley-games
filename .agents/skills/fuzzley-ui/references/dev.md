@@ -51,6 +51,7 @@ and sound specs:
 - **Reading a Phaser board's written rectangles and ready selector without loading Vite or Chrome:** `readRect()`, `readNamedRects()` and `PHASER_CANVAS_READY` (also re-exported by `@fz/dev/layout`) from `@fz/dev/board-page`, which imports nothing
 - **Holding a game's field layout to the checked viewports:** `SHAPES`, `SMALLEST` and `shapesAt()` from `@fz/dev/layout`
 - **Measuring synthesized audio in sound specs:** `measure()`, `loudness()`, `amplitudeAt()`, `seam()`, `spectrum()` and `frames()` from `@fz/dev/synth`
+- **Holding a sound's energy under or over a frequency in sound specs:** `energyShares()` from `@fz/dev/synth` reads its power by one transform over its whole length, and returns an `EnergyShares` whose `under()` and `over()` give its share under a frequency and over one
 - **Holding detune ladders, report seeds, queue messages and build stamps across specs:** `centsOf()` and `CHAIN_CENTS` from `@fz/dev/synth`, `SEED_STRIDE` from `@fz/dev/report`, `waitingWords()` and `waitedWords()` from `@fz/dev/queue`, and `commitHash()` and `stampTags()` from `@fz/dev/build-info`
 
 ### Internal `@fz/dev` spec helpers

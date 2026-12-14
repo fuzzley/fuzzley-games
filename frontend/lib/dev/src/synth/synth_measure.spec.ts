@@ -1,5 +1,6 @@
 import {
   amplitudeAt,
+  energyShares,
   frames,
   loudness,
   measure,
@@ -37,6 +38,66 @@ describe("amplitudeAt", () => {
       expect.closeTo(0.5, 3) as unknown,
       expect.closeTo(0, 3) as unknown,
     ]);
+  });
+});
+
+describe("energyShares", () => {
+  /** How long the spec's sounds are, in samples: a power of two, so none is padded. */
+  const LENGTH = 4096;
+
+  /** Returns a sine of an amplitude whose frequency lies on a bin of the transform, by the bin. */
+  function onBin(bin: number, amplitude: number): Float64Array {
+    return Float64Array.from(
+      { length: LENGTH },
+      (_, i) => amplitude * Math.sin((2 * Math.PI * bin * i) / LENGTH),
+    );
+  }
+
+  it("reads half of two tones as loud under a frequency between them, and half over it", () => {
+    const tones = mix([osc("sine", 200, 0.5), osc("sine", 2000, 0.5)]);
+
+    const shares = energyShares(tones);
+
+    expect([shares.under(1000), shares.over(1000)]).toEqual([
+      expect.closeTo(0.5, 2) as unknown,
+      expect.closeTo(0.5, 2) as unknown,
+    ]);
+  });
+
+  it("reads a tone over 6 kHz a tenth as loud as another under it as a hundredth of their energy", () => {
+    const tones = mix([
+      osc("sine", 1000, 0.5),
+      gain(osc("sine", 8000, 0.5), 0.1),
+    ]);
+
+    expect(energyShares(tones).over(6000)).toBeCloseTo(0.01 / 1.01, 3);
+  });
+
+  it("leaves a frequency out of what lies under it and over it, so a band's edges are its own", () => {
+    const shares = energyShares(onBin(93, 0.5));
+
+    const edge = (93 * SR) / LENGTH;
+    expect([shares.under(edge), shares.over(edge)]).toEqual([
+      expect.closeTo(0, 9) as unknown,
+      expect.closeTo(0, 9) as unknown,
+    ]);
+  });
+
+  it("leaves out 0 Hz, where a sound sits off zero, which is no pitch", () => {
+    const offZero = onBin(93, 0.5).map((v) => v + 0.5);
+
+    const shares = energyShares(offZero);
+
+    expect([shares.under(500), shares.over(500)]).toEqual([
+      expect.closeTo(0, 9) as unknown,
+      expect.closeTo(1, 9) as unknown,
+    ]);
+  });
+
+  it("reads none of a silent sound's energy anywhere", () => {
+    const shares = energyShares(silence(0.1));
+
+    expect([shares.under(1000), shares.over(1000)]).toEqual([0, 0]);
   });
 });
 

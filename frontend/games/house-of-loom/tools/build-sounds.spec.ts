@@ -8,6 +8,7 @@ import {
   SR,
   type Signal,
   amplitudeAt,
+  energyShares,
   mix,
   osc,
   pitch,
@@ -79,15 +80,15 @@ function measuresOf(x: Signal): Measures {
     .map((magnitude, bin) => ({ hz: (bin * SR) / size, power: magnitude ** 2 }))
     .slice(1);
   const total = sum(bins.map(({ power }) => power));
-  const shareWhere = (within: (hz: number) => boolean): number =>
-    sum(bins.filter(({ hz }) => within(hz)).map(({ power }) => power)) / total;
+  const shares = energyShares(x);
   return {
     ms: (x.length / SR) * 1000,
     peak: decibels(x.reduce((most, v) => Math.max(most, Math.abs(v)), 0)),
     rms: 10 * Math.log10(sum(x.map((v) => v ** 2)) / x.length),
     centroid: sum(bins.map(({ hz, power }) => hz * power)) / total,
-    mid: shareWhere((hz) => hz >= 250 && hz <= 900),
-    high: shareWhere((hz) => hz > 6000),
+    // The band from 250 to 900 Hz, its edges in it, as the baseline counted it.
+    mid: 1 - shares.under(250) - shares.over(900),
+    high: shares.over(6000),
   };
 }
 
