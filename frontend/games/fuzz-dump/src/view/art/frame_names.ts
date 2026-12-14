@@ -1,12 +1,18 @@
 import type { FuzzballFace } from "@fz/style/fuzzball";
 import type { KindId } from "../../rules/clumps/shapes";
 
-/** Names a frame of the game's atlas: a kind's body, or the eyes at a face. */
-export type FrameName = `kind-${KindId}` | `eyes-${FuzzballFace}`;
+/** Every way a body's fur stands: at rest, or on end, as a fuzzball's lift reaches it. */
+export const LIFTS = ["rest", "on-end"] as const satisfies readonly string[];
 
-/** Returns the name of a kind's body's frame. */
-export function kindFrame(kind: KindId): FrameName {
-  return `kind-${kind}`;
+/** How a body's fur stands. */
+export type Lift = (typeof LIFTS)[number];
+
+/** Names a frame of the game's atlas: a kind's body in a coat, or the eyes at a face. */
+export type FrameName = `kind-${KindId}-${Lift}` | `eyes-${FuzzballFace}`;
+
+/** Returns the name of a kind's body's frame, its fur standing as a lift has it. */
+export function kindFrame(kind: KindId, lift: Lift): FrameName {
+  return `kind-${kind}-${lift}`;
 }
 
 /** Returns the name of the frame of the eyes at a face. */

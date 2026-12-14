@@ -2,12 +2,14 @@ import type { ArtFrame } from "@fz/phaser/shapes";
 import { FUZZBALL_FACES } from "@fz/style/fuzzball";
 import { KIND_IDS } from "../../rules/clumps/shapes";
 import { trayPalette } from "../colors/palette";
-import { eyesFrame, kindFrame } from "./frame_names";
+import { LIFTS, eyesFrame, kindFrame } from "./frame_names";
 import { artFrames } from "./frames";
 
 const PALETTE = trayPalette({ panel: "#ffffff", text: "#000000" });
 const SCALE = { unit: 20.5, pixelRatio: 2 };
-const KIND_FRAMES: readonly string[] = KIND_IDS.map(kindFrame);
+const KIND_FRAMES: readonly string[] = KIND_IDS.flatMap((kind) =>
+  LIFTS.map((lift) => kindFrame(kind, lift)),
+);
 
 /** Returns the names of the frames that break a rule. */
 function breaking(
@@ -18,7 +20,7 @@ function breaking(
 }
 
 describe("artFrames()", () => {
-  it("draws each kind's body and the eyes at each face, each once", () => {
+  it("draws each kind's body, at rest and on end, and the eyes at each face, each once", () => {
     const names = artFrames(PALETTE, SCALE).map(({ name }) => name);
 
     expect({
