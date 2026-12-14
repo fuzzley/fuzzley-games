@@ -4,6 +4,7 @@ import type { ArtFrame, ArtScale } from "@fz/phaser/shapes";
 import type { ArtPalette } from "../colors/art_palette";
 import { bodyFrames } from "./bodies";
 import { eyesFrames } from "./eyes";
+import { trayFrames } from "./tray";
 
 /**
  * Returns every frame the atlas holds, in a palette at a scale whose unit
@@ -13,5 +14,9 @@ export function artFrames(
   palette: ArtPalette,
   scale: ArtScale,
 ): readonly ArtFrame[] {
-  return [...bodyFrames(palette, scale), ...eyesFrames(scale)];
+  return [
+    ...bodyFrames(palette, scale),
+    ...eyesFrames(scale),
+    ...trayFrames(palette, scale),
+  ];
 }
