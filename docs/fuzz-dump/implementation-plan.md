@@ -1,5 +1,11 @@
 # Fuzz Dump: the implementation plan
 
+**Built** on 2026-12-13 and 14, and live on the site since G1, marked "In
+development" until you take the mark off (§11).
+[As built](#as-built-2026-12-14), below, says what each phase landed, where the
+build departed from this file, the budgets as measured, and what is left for
+you.
+
 Written 2026-12-13, as a companion to [`design.md`](design.md). The design says
 what the game is: the tray, the 9 clumps, the waiting crowd, the pile that
 watches, static and the shake, the numbers, the look, the sounds and the words.
@@ -59,17 +65,396 @@ where a section says so.
   Dec 16, 02:00 UTC. The ledger's last two game builds: Fuzz Flux's game, $5.79
   and 0.205% of a week a commit; House of Loom, $5.46 and 0.193%.
 
+## As built (2026-12-14)
+
+Built on 2026-12-13 and 14 by the `multi-agent-build` skill, in the three
+phases of §5, each ending merged into `main` and pushed as §6.8 has it. Every
+commit was reviewed as `commit-review-process` says, each finding taken or left
+with its reason in the commit's message. Phases 1 and 2 are on `main`, and the
+game has been live at https://fuzzley.games since G1, marked "In development".
+Phase 3 reaches `main` at G2. The packages came to 31 against §5's 30, as R3
+joined Phase 2 during the build (below).
+
+Each package's commits are counted on its integration branch, from its landing
+back to the one before it. The figures below are from the commits' bodies, each
+named by its commit. A Phase 3 commit is named by its package instead, since a
+rebase before G2 may give it a new name. A figure no body has is from a
+package's report to the orchestrator, and says so.
+
+| Gate | Pushed                                   | Commits                                              | The packages, as they landed, with their commits                                                                                                    |
+| ---- | ---------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G0   | 12-14 04:11 UTC, 3b425db98               | 26, against §5.1's 23 or so                          | LG 4, LS 3, LD 3, LM 5, LK 4 and Q0 7                                                                                                               |
+| G1   | 12-14 14:12 UTC, 8e04c5554               | 151, against §5.2's 168 or so                        | K1 6, K2 6, V4 8, N1 6, U1 6, A1 9, R1 11, U3 5, V1 6, V3 7, R2 10, V2 11, B1 6, U4 7, U2 8, S1 10, U4's second round 2, R3 5, S2 6, T1 10 and Za 6 |
+| G2   | _For the orchestrator to fill in at G2._ | 33 by F4's landing, against 22 or so for all of §5.3 | F1 8, F3's first part 4, F2 12, F3's `simplify` pass 6, F4 3 and Zb _(to come)_                                                                     |
+
+K1 landed on `fuzz-dump` before G0, and was rebased onto `main` once G0 was in.
+Phase 1's five lifts ran side by side, K1 taking the first slot that freed.
+After K2 five ran at once, as §6.2 has it: R1, A1, U1, N1 and V4, then V2, R2,
+V1 and V3 beside U3, B1 taking the next slot that freed. U4's second round wired
+the bug report's game and Clear history once U2 had landed. T1 started beside S2
+and took the pictures once S2 had landed. F1 and F2 ran side by side, and F3
+wrote its docs beside F2's second round. F3's `simplify` pass waited for F2 to
+land, and F4 began beside it.
+
+### What each phase landed
+
+**Phase 1, the lifts (G0).** Each moved a piece another game held into the
+library of its kind, and that game took it from there, held as C21 says:
+
+- **LG:** Fuzz Flux's squares, in `@fz/core/grid`; Fuzz Flux's rules keep 100%
+  of lines and 99.89% of branches (09a8e2321).
+- **LS:** `runSoundBuild()` in `@fz/dev/sounds`, which Fuzz Flux's and House of
+  Loom's sound builds now call, their sprites the same bytes; and a sound's
+  share of energy under and over a frequency, `energyShares()` in
+  `@fz/dev/synth`. Fuzz Flux's `shaped()` stays its own, as it isn't the
+  design's envelope (LS's report).
+- **LD:** a debug menu's words for a tuned number, in `@fz/core/tuning`. Fuzz
+  Flux and House of Loom take them whole, and Rickashay takes `roundedTo()`.
+  Asteroid Breaker and Brick Fuzz Pop keep their own, since taking them grew
+  their main chunks.
+- **LM:** `isMidBlink()` in `@fz/core/motion`; `CameraShake` in
+  `@fz/phaser/scene`, which Fuzz Flux's board and `@fz/brick-wall`'s field shake
+  by; and `SHARED_EASE`, `linear` and `out`, in a new `@fz/core/easing`.
+- **LK:** the six kinds, their square, their coat, their inks by place and the
+  tuft of fluff, in `@fz/phaser/fuzzball`, which takes the random source and the
+  inks as arguments. Fuzz Flux's atlas bakes from the same inputs, byte for
+  byte, in 4 palettes at 3 scales (LK's report). The tuft's frames stay Fuzz
+  Flux's.
+- **Q0:** the phase's review found 5 things. Q0 fixed 3: `roundedTo()` refuses a
+  step that is no power of ten, a very quiet sound's shares are read by its true
+  total, and House of Loom's mid band is measured directly. A doc answers the
+  fourth, which was wrong, and the fifth, pieces with one user until Fuzz Dump,
+  is the plan's design. Q0 also read the centroid from `energyShares()` and
+  corrected this file where the lifts proved it wrong.
+
+**Phase 2, the game (G1).** All of §5.2, and R3:
+
+- **The rules (R1, R2):** the sketch's rules, ported and held to its 40 golden
+  games record for record (117,316 bytes of fixtures, a046b7d5a), to the
+  design's 13 boards and to the beats' five figures; the clock on 1 ms steps,
+  the busy pile with Drop and Shake kept for it, Relaxed, the saved and reported
+  games and the words said for each event. A mutation pass over each left no
+  mutant without a spec or a reason (below).
+- **The players and the long games (B1):** the sketch's four players, held to
+  its figures in all 80 games (c4a8f026c); 1,024 long games watching what C18
+  and C19 promise (fa40e6e0c); and a benchmark, where a rest takes a median of
+  6 µs and 182 µs at the 99th percentile (288447897).
+- **The look (A1, V1, V2, V3):** the house's kinds at the game's size, every
+  face and worry, the tray, bolts, sparks and tufts, in all four palettes; the
+  layout and the frame, C19's third point held over the 13 boards, every golden
+  step and 400 random states (V1's report); the timelines, held to the design's
+  storyboards; and the pile's life, held to the faces those storyboards show.
+- **Input and sound (V4, N1):** the keys, the swipe, column taps and the
+  buttons; the 29 sounds ported onto the house's synth, their measures pinned,
+  the sprite in Ogg and AAC, and a sound lab that plays the design's 4 reels.
+- **The scene (S1, S2):** one atlas, painters from pools, each rest's and
+  shake's moment, the keys and touch, the sounds from the sprite, the life
+  drawn, and a whole game played on its keys in a headless spec.
+- **The shell (U1 to U4):** the bar, the board and its cards, the count of 3, 2,
+  1, the line under the board, the result card, Pocket, Shake, the touch
+  buttons, Waiting, Settings, How to play, Clear history, the bug report and the
+  debug menu at `?debug`.
+- **R3:** the timing the debug menu tunes reaches the play and the motion
+  (below).
+- **T1:** the layout check in each way to play by touch, the scripts' APIs, the
+  pictures, each layer's coverage floor raised, and the README.
+- **Za:** the phase's review found 5 things, and Za fixed them all: a reported
+  game kept out of the records, a pocket's end nodding off, the clump's motions
+  started at their event's step, the board's description naming Turn back's
+  keys and Shift, and one list of the touch ways. Za's `simplify` pass kept each
+  list and helper in one place, and it mended this file and the design where the
+  build had made them false.
+
+**Phase 3, finishing (G2).**
+
+- **F1:** every word checked by the `player-text` skill, and the game played
+  with keys alone, by Tap a column and by Buttons, its announcements read back.
+  It moved the words said into `describe.ts`, with "Game over" in one place; it
+  dims Turn, Turn back and Drop during the count; it hands a reported game the
+  Relaxed its report had; it refreshes the shell only for what it shows; and it
+  holds Shake's meter edge and Waiting's fuzzballs at 3:1, and gave Pocket's
+  clump its slot (below).
+- **F2:** each bolt starts inside the left rail; the rails' static is dimmed
+  until the meter is full; a wider shake carries on from where the board was;
+  the storyboards picture the cut-loose square mid-fall; the clump breathes
+  while it settles; and a steady frame makes far less garbage, the clock's step
+  nothing.
+- **F3:** the `fuzz-dump-testing` skill, the game's `AGENTS.md` and `CLAUDE.md`,
+  the game named in `phaser-core` and `player-text`, and the README's list of
+  the pieces a library may take later and of the three timelines. Its `simplify`
+  pass put two things in their layers: whether a moment is over is the view's
+  `isMomentOver()`, and which events change a saved game is the rules'
+  `isSavePoint()`. Every reckoning now takes its timing, with no pinned default,
+  and a rest's, a shake's and an end's event always carry theirs. `ResumeCount`
+  holds the count back into play as a signal. The layout carries the tray's
+  look, by which the painter places the rails and the rim. What the view kept
+  but nothing ever set is gone. The shell and the view share `clumpSpanOf()`,
+  the golden games take `PLAYER_NAMES`, and lint holds the players as it holds
+  the rules, so their games and figures come out the same wherever they are
+  played.
+- **F4:** the catalog's pictures retaken, the line under the design's title,
+  and this section.
+- **Zb:** _to come._
+
+### Where the build departed from this file, and why
+
+- **R3 was added.** U4 had the debug menu tune `PINNED_TIMING`, but the rules'
+  beats and the view's timelines read it as a constant, so nothing could take a
+  tuned one, and C9's promise, that a beat tuned at `?debug` moves the busy pile
+  and the motion together, couldn't hold. R3, added once U4's report showed it,
+  has the play carry a `Timing` (`startPlay(seed, timing)`, and `play.tune()`
+  from the next step), and each rest's or shake's event carry the timing its
+  beats were reckoned by, which the moments and the life read (5120d7dac). F3's
+  `simplify` pass made that field required, as the rules had always written
+  it, and took the pinned default out of every reckoning, so a caller that
+  forgets the timing in play no longer reads the pinned one without a word.
+- **The square's floor is set by shape** (T1). A board 16 squares tall, with the
+  bar and the controls, can't keep §9's 26 px on the smaller shapes. So
+  `check:layout` holds each shape to the largest whole floor its pages keep, as
+  Brick Breaker's does: 26 px roomy and on a phone upright, 21 on a phone on its
+  side, 16 on a small phone on its side, and for Swipe, Tap a column and
+  Buttons, 18, 14 and 14 on a small phone upright and 14, 10 and 10 on the
+  smallest (f45dfd068).
+- **`FILL` is 0.985** (A1), where C3 first said 0.96: the largest one scale at
+  which no kind with its fur on end spans more than its square, red the tallest.
+  The house's kinds stand further out on end than the design's, so blue at rest
+  spans 0.77 of its square where the design's spans 0.87 (ebfc39bf1). The
+  design's fuller look would take a scale of 1.111, and the fur on end would
+  spill up to an eighth of a square as rows clear (A1's report). It's yours to
+  choose, in the list below.
+- **The ready times are rounded up to 10 ms** (R1). The beats give 90, 785, 875,
+  1,464 and 1,558 ms, where the design gives 90, 790, 880, 1,470 and 1,560: the
+  design's figures are the sketch page's measures, rounded. The specs hold the
+  beats to the sketch's arithmetic exactly, and, rounded up to 10 ms, to the
+  design's figures. `PINNED_TIMING` rounds nothing (96abc7978).
+- **`PINNED_LIFE_FEEL` stays apart from `PINNED_FEEL`.** V3 built the life
+  beside V2's motion, so it kept its numbers in a record of its own,
+  `life_feel.ts`, to be joined to `PINNED_FEEL` once both had landed. The two
+  stayed apart: the scene hands the life its own record, and the debug menu
+  tunes it as a group of its own, as C9 now says.
+- **No `report_api.ts`, and no CI part of the game's own** (T1, F3). No script
+  of the game reports anything, so T1 wrote no API for one. With the game in it,
+  CI's test part "the rest" took 267 s, against 214 s for Asteroid Breaker's and
+  Brick Breaker's part. But "the rest" is bound by House of Loom's 266 s, and
+  the game's own suite takes 73 s beside it, so a part of its own would save
+  about a second (T1's report). F3 added none.
+- **The cards take the room around the board** (T1). With Tap a column or
+  Buttons on the smallest phone, the board is about 100 CSS px wide, and the
+  Start card, held to the board's width, stood 252 px tall and ran off it. A
+  card now takes the room around the board, as Brick Breaker's do, its middle
+  over the board's (058762d53).
+- **Pocket's clump has a slot of its own** (F1), a change to the design's look,
+  for contrast. On the quiet button lit by a hover, green kept 2.65:1 in Soft
+  pastel, and every kind kept under 3:1 there. The slot is edged and filled as
+  Shake's meter's track is, and its fuzzballs keep 4.37:1 or more on it, its
+  edge 3.5:1 or more on the button.
+- **A reported game is kept out of the records** (Za). A game loaded from a bug
+  report and played to its end went into the best and the games played. It is
+  now marked as a report's, saved with `reported: true`, read back as optional,
+  and its end records nothing (5c0d3e884).
+- **The pocket's end nods off** (Za). Where the clump out of the pocket has no
+  room, the game ends with no rest, so no moment played the end, and the pile
+  fell asleep in one frame. `over` now carries its step, whether a rest ended
+  the game, and its timing, and such an end has a moment of its own
+  (0e9a85e5d).
+- **The breath** (F2). A settling clump breathes 3%, but nothing the scene was
+  shown said whether the clump's settle was counting down. `ShownGame` gains
+  `settling`, which only the play's clock knows (`gameShown()`,
+  `settleChanged()`), and the shell shows the scene that game.
+- **The score and chain lines are not built.** S1 was to draw a clear's points
+  and a chain's mark as text in the page's font. Its edit to add their look to
+  `src/view/` and a text color to the art's palette was refused by the session's
+  permission check, as its brief didn't cover those files. S1's stand-in stays,
+  listed in `src/testing/stand_ins.spec.ts`, and the lines wait on your word.
+- **The rules refuse a move once the game is over** (R1). The sketch's rules let
+  a clump left in play at the end move, turn and come to rest below the sky,
+  which only its page prevented. A fault in the sketch, settled in the port as
+  §2.4's are (a046b7d5a).
+- **The contracts, as K2 read §4.** A `LoggedEvent` holds each `PlayEvent` as a
+  field, since the log writes its records over in place, where §4.3 makes the
+  two one type (f544da7c0). `layoutOf()` takes the viewport alone, which holds
+  the insets (6777c1571).
+- **A swipe counts a column for each square the finger travels**, on from each
+  edge and back from the furthest point since the last move, so a fast sweep
+  gives every column and turning back takes a whole square (V4, 8793db33c). Za
+  mended the design's Swipe line to say so.
+- **Two of the design's storyboards were retimed** (F2). Cut-loose and a-chain
+  caught their third picture at 430 and 460 ms, before the square they cut
+  loose starts to fall at 480. It is now at 580 ms, mid-fall, in the design's
+  `mocks/scenes.mjs`, and the two storyboards were made again.
+- **Waiting takes 3 rows in the column beside the board** on a phone on its
+  side, where C11 says 1 or 2, so the crowd keeps the design's 12 px. On the
+  smallest phone on its side, 568 by 320, its fuzzballs are 7.9 px (U3,
+  5b68eb697).
+- **The game names this folder.** C1 kept the arrow one way, so that archiving
+  the folder would move nothing, and nothing in `frontend/` reads it. But the
+  game's comments cite this file's calls by their C-numbers, some of its specs
+  name the design's files, and its `fuzz-dump-testing` skill tells an agent to
+  run `golden.mjs` here (F3's report). §11's line on archiving is mended to say
+  so, and "Left for later" lists what to mend first.
+
+**Choices the packages made where this file left a point open:**
+
+- The touch buttons show by the setting alone, on a touch screen or not (U3,
+  163a2e64c).
+- A crowd too wide for 2 rows at 12 px shrinks its fuzzballs below the design's
+  size, rather than spill out of the bar (U3, f0998ceaa).
+- The rails' empty part is thinner than their static, since no color keeps 3:1
+  against both the board and the static (A1, 272e7e4db).
+- The busy pile ends 1 ms later than `play.mjs`'s; Relaxed turned off goes on
+  with the timers where they stood; a pocket that ends the game ends it at once;
+  a shake logs the level and the rim as a rest does; and a tap on a column
+  slides the clump until that column is under its middle, the left of the two
+  for an even width (R2's report).
+- A key held through a pause is pressed again to move (S1's report).
+
+### The budgets, as measured
+
+| What (§9)                         | Bound                                                                                                            | As measured                                                                                                                                                                                                                                                                                                                                                                                                                |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The rules against the sketch      | Every record of every golden game                                                                                | All 40 games, record for record (a046b7d5a)                                                                                                                                                                                                                                                                                                                                                                                |
+| The players against the sketch    | Every figure of every seed                                                                                       | All 80 games (c4a8f026c)                                                                                                                                                                                                                                                                                                                                                                                                   |
+| The design's ready times          | 90, 790, 880, 1,470 and 1,560 ms, each rounded up to 10 ms                                                       | 90, 785, 875, 1,464 and 1,558 ms, each the design's figure once rounded up (96abc7978)                                                                                                                                                                                                                                                                                                                                     |
+| The six things kept out           | Never eased                                                                                                      | C19's specs in each layer, and 1,024 long games (fa40e6e0c)                                                                                                                                                                                                                                                                                                                                                                |
+| The kept-out words                | None found                                                                                                       | None, by `check-words.mjs` over the workspace and every landing's commit messages, and by hand over `docs/fuzz-dump/` at G0 and G1 (the orchestrator's searches) and over F4's text                                                                                                                                                                                                                                        |
+| Colors                            | 3:1 in all four palettes                                                                                         | Every pair `contrast.spec.ts` lists, the least Waiting's green on its card in Soft pastel, 3.58:1 (F1); the lanes kept 1.07:1 off the board on purpose, as the design's are (272e7e4db)                                                                                                                                                                                                                                    |
+| Sounds                            | Pinned measures; under 3% of energy below 200 Hz and 0.1% above 6 kHz                                            | Every sound to its pins; the most below 200 Hz the shake's 2.2%, above 6 kHz the drop's 0.06%; every length, peak and centroid the design's own, every level within 0.05 dB (cb18be91a)                                                                                                                                                                                                                                    |
+| Coverage                          | Rules and view 100% of lines and functions, branches 99.5% and 97%; scene and shell a little under their figures | Statements, branches, functions and lines: rules 100 across; view 99.90, 97.01, 100 and 99.89, its lines 0.11 under the bound; scene 99.43, 96.43, 100 and 99.38; shell 99.40, 96.98, 99.43 and 99.49 (4f47683b2, at T1)                                                                                                                                                                                                   |
+| Mutants on the rules              | None survive without a spec or a reason                                                                          | R1: 87, of which 81 died, 4 more to new specs, and 2 that no spec can tell from the code (9363f5418). R2: 119, of which 104 died, and the other 15 to new specs, with dead code, or named (7034daf19)                                                                                                                                                                                                                      |
+| The main chunk                    | No more than 135 kB gzipped                                                                                      | 119.90 kB (F2's report)                                                                                                                                                                                                                                                                                                                                                                                                    |
+| The scene's and the view's chunks | No more than 25 kB and 15 kB gzipped                                                                             | 20.44 kB, the view 9.4 kB of it (F2's report)                                                                                                                                                                                                                                                                                                                                                                              |
+| Other games' chunks after a lift  | Within 1%                                                                                                        | Main chunks the same to the byte where LD's words were taken, and the debug menus' chunks 0.29% to 0.92% larger (b2df1d088, 207e2fe39, 2d544ef5b), 1.8% to 1.95% gzipped (LD's report); Fuzz Flux's brick chunk 1.53% and House of Loom's moment chunk 1.25% larger, 374 and 13 bytes (LM's report); Rickashay's debug menu 1.40% gzipped (Q0's report). Kept, as you accept about 2% where the fix would contort the code |
+| The atlas                         | No side over 2,048 px at the largest scale                                                                       | 850 by 476 at the largest square, 99 device px (c97c784b7)                                                                                                                                                                                                                                                                                                                                                                 |
+| The sprite                        | No more than 250 kB in each format                                                                               | 112 KB Ogg, 172 KB M4A (dfe8e564a)                                                                                                                                                                                                                                                                                                                                                                                         |
+| A frame                           | Update and draw under 4 ms in a full-board chain and a full shake; no garbage in a steady frame                  | Met once warm: a chain or a shake played again takes 2.4 to 3.2 ms. Over on first use: the first of its kind after one earlier clear 4.1 to 4.6 ms, and a page's first chain or shake 7.4 to 9.4 ms, first use and the JIT (F2's report). A steady frame makes nothing on the clock's step; what it still makes is numbers the engine boxes, and the game shown at each event (F2)                                         |
+| The layout                        | Every shape; squares at least its floor, 26 px down to 10; Pocket and Shake at least 56 px tall                  | Passes at every shape and turn, in each way to play by touch, floors set by shape as above (f45dfd068, 058762d53)                                                                                                                                                                                                                                                                                                          |
+| The long games                    | Under two minutes on the devbox                                                                                  | The `sim` project's 132 tests in 27 s (F3's report); 29 s at F2 (F2's report), and 35 s at B1 (fa40e6e0c)                                                                                                                                                                                                                                                                                                                  |
+
+**What the `measure` run cost:** _for the orchestrator to fill in at G2._
+
+### Left for later
+
+- **Pieces the packages named for a library, not lifted:** House of Loom's
+  tremolo into `@fz/dev/synth`, and the key ladder Fuzz Flux and Rickashay copy,
+  as the game's `KEY_CENTS` does, into `@fz/core` (N1, F3); the cue cursor, and
+  a gain beside `FrameSounds`, into `@fz/core` (S2, 868e4aecd); the
+  fur-then-disc body, and a spark's core as Asteroid Breaker's `sparkCore()`
+  mixes it, into `@fz/phaser/fuzzball` (A1, ebfc39bf1); the bug report's words
+  for a setting on or off, `onOrOff()`, into `@fz/game-ui` (U4); a card's room
+  in `@fz/dev/layout`'s check (T1, 058762d53); `namedLayoutProblems()` moved
+  from `@fz/dev/wall-layout` to `@fz/dev/layout`, so that the copies of it
+  called `namedFor()` in this game's, Fuzz Flux's and House of Loom's layout
+  checks can go (F3); and Fuzz Flux's `isWithinEdges()`, which repeats
+  `isOnGrid()` (LG). The game's own candidates are in its README (§3.4).
+- **What a steady frame still makes:** small numbers the browser must clean up
+  later, from the library's helpers that time each fuzzball's blinks. A blink
+  state in `@fz/core/motion`, kept by the game, could stop it, but it must give
+  the same answers to the bit, for Fuzz Flux's certificates and this game's
+  storyboards. Without copying the library's private parts, the game alone
+  could save about half (F3's report).
+- **What F3's `simplify` pass left, and why** (F3's report):
+  - `Beats.tumble`, a shake's timing kept beside its waves, which a spec of
+    the view checks the fuzzballs' landings against; without it, that spec
+    would copy the rules' sum.
+  - The key and button readers each start their own record of the arrows held
+    when none is handed in. Requiring one would change 30 spec calls for a
+    harmless default.
+  - `moodsOf()` where it is, as the life's documented way in.
+  - A view of the board, the clump's look in the frame, the bolts' geometry
+    and the cue cursor, as too large for the pass.
+  - Caches of the moments' samples, of the tufts and of the moods, and the tray
+    the scene is shown kept and used again rather than made anew. Each would
+    save work only on a moment's or an event's frame, not on a steady one.
+  - Several smaller tidy-ups, each more churn or risk than it gains: one way
+    in for the swipe and the column taps (about 54 spec calls for 3 branches);
+    a rest's, a shake's and an end's event without the step the log already
+    gives it (about 40 events written out in specs); the layout check taking
+    the game's constants from the game, not copies a spec holds equal; one
+    helper in place of 3 loops that hand each command on; one list of which
+    tuned numbers make which of the debug menu's tables, rather than two kept
+    in step by hand; and the timing the shell keeps for the end's nod off
+    (`endTiming`) kept elsewhere.
+- **A bug, for Zb** _(to come)_. If you tune the timing at `?debug` and the
+  clump out of the pocket then ends the game, the fuzzballs' faces keep the
+  timing of the last clump to land (`moods.ts`'s `"over"` case), while the
+  end's motion takes the tuned one. The fix is a line and a spec, kept for a
+  change of its own, as it changes how a tuned game looks (F3's report).
+- **A first clear's frame:** warming the sound pool's voices would save about
+  0.4 ms of it, but a `prepare()` in `@fz/phaser/sound` would ride in every
+  Phaser game's scene chunk, so F2 left it (F2's report).
+- **Before this folder is archived,** what in the game names it needs mending,
+  since nothing live may cite or run an archived plan. About 142 lines in 65
+  files cite this file's C-numbers (F3's report). 19 files name the design's
+  own, such as `play.mjs`, `scenes.mjs`, `sight.md` and `golden.mjs`: among
+  them `src/testing/golden.ts` and `scenes.ts`, the clock's files in
+  `src/rules/play/`, the sounds' recipes in `tools/sounds/`, and the
+  `fuzz-dump-testing` skill, whose steps run `golden.mjs` to trace a golden game
+  or write the fixtures again. Once the folder is archived the sketch is never
+  run again, as C1 says, and a rule changed after that changes its fixtures by
+  hand, in the same commit.
+
+### For you
+
+- **Play it on your phone.** Watch for the landing tell: the fuzzballs under the
+  clump look up, stand a little taller and bob, and smile if the clump would fit
+  with no gap. Try each way to play by touch in Settings: Swipe, Tap a column
+  and Buttons. Try Flick to drop too. The touch numbers are first guesses. You
+  can tune them at `?debug` while you play.
+- **Listen to the 29 sounds.** You hear them as you play. The sound lab plays
+  the design's 4 reels. To open it, run `yarn dev` in the game's folder and go
+  to `/sound-lab/`. If you dislike a sound, say so, and it will be retuned.
+- **Look over the calls in §2.3.** The address and the keys can't change now
+  without losing what players have kept. The others can.
+  - The address and the storage keys (C16).
+  - The new Falling blocks tag, and the game in both rows (C17).
+  - The house's six kinds, with worry drawn over their wide eyes (C3).
+  - Static in the warning color, dark amber in the light palettes (C8).
+  - Shake kept while the pile is busy (C4).
+  - The question before Relaxed turns on (C14).
+  - Gates that push without waiting for you (§6.8).
+- **Say whether you want the score and chain lines.** They would show the
+  points for each clear, and a mark for a chain, as text on the board. Building
+  them adds their look and a text color to the game's art.
+- **Choose how big a fuzzball looks.** Now a blue fuzzball at rest is about
+  0.77 of its square across, where the design's is 0.87. Fur standing on end
+  stays inside the square. If you want the design's size, fur on end will spill
+  up to an eighth of a square when rows clear.
+- **Say whether the touch buttons should grow to 44 px.** Every control on the
+  site is meant to be at least 44 px each way (`--fz-tap-target`). If you play
+  by Buttons on the smallest phone, 320 by 480, the touch buttons are 43 by 57
+  px. On a phone 568 by 320 on its side, they are 31 by 56. Bigger buttons there
+  would leave the board less room, and its squares are 10 px already (F1's
+  report).
+- **Look over the changes to the design's look, and the choices the packages
+  made,** above. Pocket shows its clump in a slot of its own. The touch buttons
+  show whenever Settings picks them, on a touch screen or not. If the crowd is
+  too long for Waiting, its fuzzballs shrink. On a phone on its side, Waiting
+  takes 3 rows beside the board, where the design has 1 or 2. On the smallest
+  such phone, its fuzzballs are 7.9 px.
+- **Read the catalog's line again.** "Fit falling clumps of fuzzballs into rows,
+  and shake the pile flat." It gives two things to do and no catch. If you want
+  one, the page's description and the README's opening change with it (K1).
+- **Say whether the rule on the classic game's name should hold for every
+  game.** Today only this game's `AGENTS.md` has it (F3's report).
+- **Search the name before the mark comes off.** No trademark register has been
+  searched for "Fuzz Dump", and "dump" has a rude slang sense (§10).
+- **Take "In development" off when you're happy with it.** It stays until you
+  do.
+- **Say when to archive.** The design and this plan move to `docs/archive/` at
+  your word. The game's mentions of them are mended first, as "Left for later"
+  says.
+
 ## Your rules
 
 ### For the game, from the design (2026-12-13)
 
-| You said                                                                                                                                         | What the build does                                                                                                                                                                                                                                                                                               | Where   |
-| ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| "do not copy any assets. This must all be original"                                                                                              | Every picture is drawn from numbers and every sound synthesized, as in the design. The fuzzballs are the house's own six kinds, which Fuzz Flux draws and the design describes by the same names (C3). Nothing is taken from any game outside the house. Reading the house's code is this ask's, not the design's | C3, C7  |
-| The classic game's name appears in nothing generated                                                                                             | Not in code, identifiers, file names, words a player reads, docs, commit messages or briefs. A script in the game checks every file of the workspace, `docs/fuzz-dump/` and the build's commit messages, and every gate runs it                                                                                   | C20, §9 |
-| Games whose names are built on it are described, never named                                                                                     | The same script checks for the word's first 4 letters and its last 4, over the game's workspace, `docs/fuzz-dump/` and the build's commit messages                                                                                                                                                                | C20     |
-| Six things kept out: a 20 by 10 field, junk rows, a landing shadow, a next display, a color change at rest, squares filling the board at the end | Each is held by a spec in the layer that could break it, so no change can bring one back unseen                                                                                                                                                                                                                   | C19, §9 |
-| The 7 choices of 2026-12-13                                                                                                                      | All stand: cut-loose falls, the crowd, zigzags at level 3, a shake at 12, Relaxed as a switch, touch on swipe, and the name                                                                                                                                                                                       | §2.1    |
+| You said                                                                                                                                         | What the build does                                                                                                                                                                                                                                                                                                                                                  | Where   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| "do not copy any assets. This must all be original"                                                                                              | Every picture is drawn from numbers and every sound synthesized, as in the design. The fuzzballs are the house's own six kinds, which Fuzz Flux draws and the design describes by the same names (C3). Nothing is taken from any game outside the house. Reading the house's code is this ask's, not the design's                                                    | C3, C7  |
+| The classic game's name appears in nothing generated                                                                                             | Not in code, identifiers, file names, words a player reads, docs, commit messages or briefs. A script in the game checks every file of the workspace and the build's commit messages, and every tracked file under `frontend/`, `.agents/` and `.github/` for the name's first 5 letters; every gate runs it, and `docs/fuzz-dump/` is searched by hand at each gate | C20, §9 |
+| Games whose names are built on it are described, never named                                                                                     | The same script checks for the word's first 4 letters and its last 4, over the game's workspace and the build's commit messages, and `docs/fuzz-dump/` is searched by hand for them too                                                                                                                                                                              | C20     |
+| Six things kept out: a 20 by 10 field, junk rows, a landing shadow, a next display, a color change at rest, squares filling the board at the end | Each is held by a spec in the layer that could break it, so no change can bring one back unseen                                                                                                                                                                                                                                                                      | C19, §9 |
+| The 7 choices of 2026-12-13                                                                                                                      | All stand: cut-loose falls, the crowd, zigzags at level 3, a shake at 12, Relaxed as a switch, touch on swipe, and the name                                                                                                                                                                                                                                          | §2.1    |
 
 ### For this plan (2026-12-13)
 
@@ -364,9 +749,9 @@ among them, is a `Timing`'s, with the clock's; `feel.ts` holds only numbers no
 beat reads. The rules and the view never read `PINNED_TIMING` themselves: every
 reckoning is handed a `Timing`, the play carries one (`startPlay(seed, timing)`,
 tuned with `play.tune()`), and each rest's and shake's event carries the timing
-its beats were reckoned by, which the view's timelines and the life read, so the motion
-and the busy pile can't disagree (R3, added during the build). The touch
-numbers, a swipe up of 1.5 squares for the pocket among them, are a fourth
+its beats were reckoned by, which the view's timelines and the life read, so
+the motion and the busy pile can't disagree (R3, added during the build). The
+touch numbers, a swipe up of 1.5 squares for the pocket among them, are a fourth
 record, `TOUCH_FEEL` (C10). Each is pinned by its spec, which changes only at
 your word, as `frontend/games/AGENTS.md` asks. The debug menu tunes all four
 while you play, at `?debug`, the life's as a group of its own; a beat's number
@@ -816,14 +1201,14 @@ export type PlayEvent = NumberedEvent &
         readonly record: RestRecord;
         readonly at: Step;
         readonly busyUntil: Step;
-        readonly timing?: Timing;
+        readonly timing: Timing;
       }
     | {
         readonly type: "shook";
         readonly record: ShakeRecord;
         readonly at: Step;
         readonly busyUntil: Step;
-        readonly timing?: Timing;
+        readonly timing: Timing;
       }
     | { readonly type: "pocketed"; readonly swapped: boolean }
     | { readonly type: "meterFull" }
@@ -837,7 +1222,7 @@ export type PlayEvent = NumberedEvent &
         readonly type: "over";
         readonly at: Step;
         readonly byRest: boolean;
-        readonly timing?: Timing;
+        readonly timing: Timing;
       }
   );
 
@@ -1856,6 +2241,8 @@ the briefs quote them.
   trademark search on the name before the mark comes off.
 - **"In development"** stays until you take it off.
 - **The design and this plan** move to `docs/archive/` at your word. Nothing in
-  `frontend/` reads `docs/fuzz-dump/` (C1), so the move takes nothing with it.
+  `frontend/` reads `docs/fuzz-dump/` (C1), but the game's comments, specs and
+  testing skill name it, so "As built"'s "Left for later" says what to mend
+  first.
 - **The branches and worktrees** of the build are deleted once G2 is in, by
   `merge-to-main`'s last step.
