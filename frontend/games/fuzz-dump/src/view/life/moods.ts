@@ -10,7 +10,7 @@ import { turnedCellsOf } from "../../rules/clumps/clump";
 import type { RestRecord } from "../../rules/game/records";
 import type { ShownGame } from "../../rules/game/shown";
 import type { PlayEvent } from "../../rules/play/events";
-import { PINNED_TIMING, type Timing } from "../../rules/timing";
+import type { Timing } from "../../rules/timing";
 import { landingOf } from "../../rules/tray/landing";
 import {
   COLUMNS,
@@ -61,8 +61,13 @@ export interface LifeMemory {
   glance: Glance | null;
   /** When the pile is at rest again after the latest rest or shake, as the rules keep it busy, or as the game ended, which brings it to rest. */
   busyUntil: PlayMs;
-  /** The timing the latest rest was reckoned with, by which a clump the game ended on nods off. */
-  timing: Timing;
+  /**
+   * The timing a clump the game ended on nods off by: the latest rest's,
+   * whose moment plays an end the rest brought, or the end's own where no
+   * rest brought it, as where the clump out of the pocket had no room; or
+   * null before the life heard either.
+   */
+  timing: Timing | null;
 }
 
 /** A fuzzball at peace: at rest with the rest face, looking ahead, standing as it rests. */
@@ -81,7 +86,7 @@ export function createMemory(): LifeMemory {
     shookAt: null,
     glance: null,
     busyUntil: playMsOf(0),
-    timing: PINNED_TIMING,
+    timing: null,
   };
 }
 
@@ -262,8 +267,9 @@ export class MoodBook {
    * moment leaves them, and any of the clump the game ended on nodding off
    * with them, as the end's moment has each in the tray do: looking down as
    * it fell till `nodsOffAfterMs()` of its square after the pile came to
-   * rest, by the timing the rest was reckoned with, then blinking, then
-   * dozing.
+   * rest, by the memory's timing, then blinking, then dozing; or dozing at
+   * once where the life heard nothing of the end, as in a game taken up
+   * over, whose pile nodded off long since.
    */
   private writeAsleep(
     game: ShownGame,
@@ -280,10 +286,14 @@ export class MoodBook {
     const { square } = this;
     const cells = turnedCellsOf(clump);
     for (let place = 0; place < cells.length; place++) {
+      const id = clumpFuzzballId(place);
+      if (memory.timing === null) {
+        this.put(id, "sleepy", 0, 0, 0, 0);
+        continue;
+      }
       const cell = itemAt(cells, place);
       square.x = clump.at.x + cell.x;
       square.y = clump.at.y + cell.y;
-      const id = clumpFuzzballId(place);
       const sinceMs =
         now - memory.busyUntil - nodsOffAfterMs(square, memory.timing);
       if (sinceMs < 0) {
@@ -388,7 +398,8 @@ export class MoodBook {
 /**
  * Keeps in the memory what the life needs of an event that came at a time
  * of play: a rest, a shake and the game's end by the steps they carry, the
- * pile at rest as the game ends, and a move by that time.
+ * pile at rest as the game ends, the timing a clump the game ended on nods
+ * off by, and a move by that time.
  */
 export function remember(
   memory: LifeMemory,
@@ -414,6 +425,8 @@ export function remember(
       return;
     case "over":
       memory.busyUntil = playMsAtStep(event.at);
+      // A rest that ended the game plays its end by the rest's own timing.
+      if (!event.byRest) memory.timing = event.timing;
       return;
     case "turned":
     case "refused":
