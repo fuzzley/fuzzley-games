@@ -12,6 +12,7 @@ import { RunNumbers } from "@fz/core/run_numbers";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { RunLifecycle } from "@fz/game-ui/run_lifecycle";
 import type { ConfirmRequest } from "@fz/ui/confirm";
+import { nodOffMs } from "../../rules/beats/beats";
 import type { Game } from "../../rules/game/game";
 import {
   type ShownGame,
@@ -26,8 +27,13 @@ import { FuzzDumpPlay, startPlay } from "../../rules/play/play";
 import { describeEvents, lineOf } from "../../rules/run/describe";
 import type { BoardCommand } from "../../view/input/commands";
 import type { SoundName } from "../../view/sounds/sounds";
-import { type PlayMs, playMsAtStep } from "../../view/timeline/play_ms";
+import {
+  type PlayMs,
+  playMsAtStep,
+  playMsOf,
+} from "../../view/timeline/play_ms";
 import { SettingsService } from "../settings/settings.service";
+import { RecordsService } from "../stats/records.service";
 import { ResumeCount } from "./countdown";
 
 /** Names the card over the board: the start's, the pause's, or the count back into play (C13). */
@@ -67,16 +73,21 @@ const RESUMED = "Resumed.";
  * says (C12), all the frame's events at once, since the announcer says
  * only the last of several things said together.
  *
+ * As the game ends, its score goes into the records, and the play goes on
+ * while the pile nods off, its card opening once it has, with the `best`
+ * sound on a new best.
+ *
  * What the rules show changes only as the play hands on an event, so it is
  * a signal; the time of play changes every frame, so the scene reads it
  * through {@link playMs}, never a signal a template would follow.
  *
- * Stand-in (U2): nothing is saved or recorded of the play.
+ * Stand-in (U2): nothing is saved of the play.
  */
 @Injectable({ providedIn: "root" })
 export class GameService extends RunLifecycle {
   private readonly numbers = new RunNumbers(inject(GAME_RANDOM));
   private readonly settings = inject(SettingsService);
+  private readonly records = inject(RecordsService);
 
   private play: FuzzDumpPlay = this.create();
   /** The commands since the last frame, which the next frame hands the play, then empties. */
@@ -88,6 +99,8 @@ export class GameService extends RunLifecycle {
   private readonly cued: SoundName[] = [];
   /** Whether the play was last handed Relaxed on, as a game begins with it off. */
   private relaxedHanded = false;
+  /** When the ended game's card opens, once the pile has nodded off, or null where it isn't waiting to. */
+  private resultAt: PlayMs | null = null;
 
   private readonly shownState = signal<ShownGame>(
     shownGame(this.play.field.game),
@@ -97,6 +110,8 @@ export class GameService extends RunLifecycle {
   private readonly countState = signal<number | null>(null);
   private readonly lineState = signal<string | null>(null);
   private readonly resultClosedState = signal(false);
+  private readonly resultOpenState = signal(false);
+  private readonly newBestState = signal(false);
 
   /** The game as the rules show it, as the last event left it. */
   readonly shown = this.shownState.asReadonly();
@@ -152,6 +167,23 @@ export class GameService extends RunLifecycle {
   /** Whether the card over an ended game has been put away. */
   readonly resultClosed = this.resultClosedState.asReadonly();
 
+  /** Whether the ended game's card shows: once the pile has nodded off. */
+  readonly resultOpen = this.resultOpenState.asReadonly();
+
+  /**
+   * The best the game counts toward: the relaxed best for a relaxed game,
+   * else the best, as the records keep it, with this game's score among
+   * them, as a reported game's is though the records never take it.
+   */
+  readonly best = computed(() => {
+    const { best, relaxedBest } = this.records.records();
+    const { relaxed, score } = this.shownState();
+    return Math.max(relaxed ? relaxedBest : best, score);
+  });
+
+  /** Whether the ended game set a new best. */
+  readonly newBest = this.newBestState.asReadonly();
+
   constructor() {
     super();
     // An effect sees only the setting's latest value, which holds each
@@ -167,8 +199,9 @@ export class GameService extends RunLifecycle {
   /**
    * Moves the game on by the time a frame took, once the board is drawn:
    * the count back into play while it counts, else the play while the clump
-   * may move, handing the play the commands since the last frame, reading
-   * the frame's events into the shell, and handing `hear` each, once.
+   * may move, or the pile nods off, handing the play the commands since the
+   * last frame, reading the frame's events into the shell, and handing
+   * `hear` each, once.
    */
   tick(deltaMs: number, hear: (event: PlayEvent) => void): void {
     if (!this.drawn()) return;
@@ -176,15 +209,22 @@ export class GameService extends RunLifecycle {
       this.countFor(deltaMs);
       return;
     }
-    if (!this.moving()) return;
+    if (!this.moving() && this.resultAt === null) return;
     const frame: PlayEvent[] = [];
-    this.play.advance(deltaMs, this.steer, ({ event }) => {
+    this.play.advance(deltaMs, this.steer, ({ at, event }) => {
       frame.push(event);
+      if (event.type === "over") {
+        this.resultAt = playMsOf(playMsAtStep(at) + nodOffMs());
+      }
     });
     this.queued.length = 0;
-    if (frame.length === 0) return;
-    this.readFrame(frame);
-    for (const event of frame) hear(event);
+    if (frame.length > 0) {
+      this.readFrame(frame);
+      for (const event of frame) hear(event);
+    }
+    if (this.resultAt !== null && this.playMs() >= this.resultAt) {
+      this.openResult();
+    }
   }
 
   /** Returns how long the game has played, which pause and the count stop. */
@@ -195,7 +235,7 @@ export class GameService extends RunLifecycle {
   /**
    * Returns the shell's own sounds asked for since the last call, in order,
    * for the scene to play at once: the cards' (`start`, `pause`, `count`
-   * and `resume`).
+   * and `resume`), and `best` as a new best's card opens.
    */
   takeSounds(): readonly SoundName[] {
     return this.cued.splice(0);
@@ -280,13 +320,17 @@ export class GameService extends RunLifecycle {
 
   /**
    * Takes up a game a bug report carried, as {@link takeUp} takes up a
-   * saved one, or one that was over as over, asking first if one is under
-   * way, and resolves to whether it did.
+   * saved one, or one that was over as over, under its card, asking first
+   * if one is under way, and resolves to whether it did.
+   *
+   * A reported game is not the player's own, so nothing of it goes into
+   * the records.
    */
   async load(game: Game): Promise<boolean> {
     if (!(await this.mayLoseRun(LOAD_QUESTION))) return false;
     if (game.over) {
       this.begin(new FuzzDumpPlay(createField(game)), "over");
+      this.resultOpenState.set(true);
     } else {
       this.takeUp(game);
     }
@@ -311,9 +355,22 @@ export class GameService extends RunLifecycle {
     this.lineState.set(lineAfter(this.lineState(), events));
     const said = describeEvents(events);
     if (said !== null) this.announcer.say(said);
-    if (events.some(({ type }) => type === "over")) {
-      this.outcomeState.set("over");
-    }
+    if (events.some(({ type }) => type === "over")) this.end();
+  }
+
+  /** Ends the game, its score going into the records toward the best it counts for. */
+  private end(): void {
+    const { score, relaxed } = this.play.field.game;
+    const newBest = this.records.recordEnd(score, relaxed);
+    this.newBestState.set(newBest);
+    this.outcomeState.set("over");
+  }
+
+  /** Opens the ended game's card, with the `best` sound on a new best. */
+  private openResult(): void {
+    this.resultAt = null;
+    this.resultOpenState.set(true);
+    if (this.newBestState()) this.cued.push("best");
   }
 
   /**
@@ -347,6 +404,9 @@ export class GameService extends RunLifecycle {
     this.shownState.set(shownGame(play.field.game));
     this.lineState.set(null);
     this.outcomeState.set(outcome);
+    this.resultAt = null;
+    this.resultOpenState.set(false);
+    this.newBestState.set(false);
     this.resultClosedState.set(false);
     this.began();
   }

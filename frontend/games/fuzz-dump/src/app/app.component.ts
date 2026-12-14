@@ -61,23 +61,19 @@ export class AppComponent {
   /** Whether How to play is open, as the bar and Start's card ask. */
   protected readonly helpOpen = signal(false);
 
-  /**
-   * Whether the ended game's card shows.
-   *
-   * Stand-in (U2): it opens as the game ends, not once the pile has nodded
-   * off, which the game service will say.
-   */
-  protected readonly resultOpen = this.game.ended;
+  /** Whether the ended game's card shows: once the pile has nodded off. */
+  protected readonly resultOpen = this.game.resultOpen;
 
-  /**
-   * The ended game, as its card shows it.
-   *
-   * Stand-in (U2): the game service keeps no records yet, so the best is
-   * this game's score, and never new.
-   */
+  /** The ended game, as its card shows it, with the best it counted toward. */
   protected readonly end = computed<GameEnd>(() => {
     const { score, rows, level } = this.game.shown();
-    return { score, rows, level, best: score, newBest: false };
+    return {
+      score,
+      rows,
+      level,
+      best: this.game.best(),
+      newBest: this.game.newBest(),
+    };
   });
 
   constructor() {

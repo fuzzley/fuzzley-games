@@ -3,6 +3,7 @@ import { GAME_RANDOM } from "@fz/game-ui/random";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
 import { itemAt } from "@fz/core/records";
+import { nodOffMs } from "../../rules/beats/beats";
 import type { Clump } from "../../rules/clumps/clump";
 import { entryOf } from "../../rules/game/arrival";
 import type { Game } from "../../rules/game/game";
@@ -16,6 +17,8 @@ import { gameOn } from "../../testing/game_on";
 import { goldenGamesOf } from "../../testing/golden";
 import { goldenScript } from "../../testing/replay";
 import { SettingsService } from "../settings/settings.service";
+import type { Records } from "../stats/records";
+import { RecordsService } from "../stats/records.service";
 import { COUNT_STEP_MS } from "./countdown";
 import { GameService } from "./game.service";
 import { goldenSeed, playScripted } from "./testing/scripted";
@@ -102,6 +105,26 @@ function fillingTwo(rows: number): Game {
   return game;
 }
 
+/** A stick of 4 standing in column 4, from the sky's last row to the top of a column of 11 under it. */
+const TOWER: Clump = { shape: "stick-4", turn: 1, at: { x: 1, y: 1 } };
+
+/**
+ * How long after its drop the last rest's beats end, and with them the
+ * game, as the rules' spec of the game's end has it.
+ */
+const LAST_REST_ENDS_MS = 90;
+
+/** Returns a game of so many points whose clump in play, dropped, leaves the next no room to come in. */
+function lastRest(score: number): Game {
+  const game = gameOn(
+    Array.from({ length: 11 }, () => "...1...."),
+    TOWER,
+  );
+  game.next = "square";
+  game.score = score;
+  return game;
+}
+
 /** Returns the game in play on a game taken up, its count played out. */
 function playingOn(left: Game): GameService {
   const game = drawnGame();
@@ -109,6 +132,23 @@ function playingOn(left: Game): GameService {
   game.resume();
   countOut(game);
   return game;
+}
+
+/**
+ * Returns the game in play on a game taken up, its last clump dropped and
+ * played on for so long, the sounds it asked for before the drop taken.
+ */
+function droppedLast(left: Game, ms: number): GameService {
+  const game = playingOn(left);
+  game.takeSounds();
+  game.command({ type: "drop" });
+  playFor(game, ms);
+  return game;
+}
+
+/** Returns the records as they stand. */
+function records(): Records {
+  return TestBed.inject(RecordsService).records();
 }
 
 /** Returns what the announcer says now. */
@@ -726,7 +766,7 @@ describe("GameService", () => {
       });
     });
 
-    it("is loaded over, with no card, where it was over", async () => {
+    it("is loaded over, under its card, where it was over", async () => {
       const game = drawnGame();
       const reported = underWay();
       reported.over = true;
@@ -737,7 +777,37 @@ describe("GameService", () => {
         game: game.game(),
         outcome: game.outcome(),
         card: game.card(),
-      }).toEqual({ game: reported, outcome: "over", card: null });
+        resultOpen: game.resultOpen(),
+      }).toEqual({
+        game: reported,
+        outcome: "over",
+        card: null,
+        resultOpen: true,
+      });
+    });
+
+    it("shows its own score as the best, where it was over and beat the player's", async () => {
+      TestBed.inject(RecordsService).recordEnd(1000, false);
+      const game = drawnGame();
+      const reported = underWay();
+      reported.over = true;
+
+      await game.load(reported);
+
+      expect({ best: game.best(), newBest: game.newBest() }).toEqual({
+        best: 1200,
+        newBest: false,
+      });
+    });
+
+    it("leaves the records as they were, where it was over", async () => {
+      const game = drawnGame();
+      const reported = underWay();
+      reported.over = true;
+
+      await game.load(reported);
+
+      expect(records()).toEqual({ best: 0, relaxedBest: 0, played: 0 });
     });
 
     it("asks first while a game is under way", () => {
@@ -778,6 +848,90 @@ describe("GameService", () => {
         game: game.game(),
         outcome: game.outcome(),
       }).toEqual({ loaded: false, game: before, outcome: "playing" });
+    });
+  });
+
+  describe("the end", () => {
+    it("comes as the last rest's beats end, the score kept as the best", () => {
+      const game = droppedLast(lastRest(500), LAST_REST_ENDS_MS);
+
+      expect({ outcome: game.outcome(), records: records() }).toEqual({
+        outcome: "over",
+        records: { best: 500, relaxedBest: 0, played: 1 },
+      });
+    });
+
+    it("keeps a relaxed game's score as the relaxed best", () => {
+      const left = lastRest(500);
+      left.relaxed = true;
+
+      droppedLast(left, LAST_REST_ENDS_MS);
+
+      expect(records()).toEqual({ best: 0, relaxedBest: 500, played: 1 });
+    });
+
+    it("keeps the card shut while the pile nods off", () => {
+      const game = droppedLast(
+        lastRest(500),
+        LAST_REST_ENDS_MS + nodOffMs() - FRAME_MS,
+      );
+
+      expect({
+        outcome: game.outcome(),
+        resultOpen: game.resultOpen(),
+      }).toEqual({ outcome: "over", resultOpen: false });
+    });
+
+    it("opens the card once the pile has nodded off, on a new best with the best sound", () => {
+      const game = droppedLast(lastRest(500), LAST_REST_ENDS_MS + nodOffMs());
+
+      expect({
+        resultOpen: game.resultOpen(),
+        best: game.best(),
+        newBest: game.newBest(),
+        sounds: game.takeSounds(),
+      }).toEqual({
+        resultOpen: true,
+        best: 500,
+        newBest: true,
+        sounds: ["best"],
+      });
+    });
+
+    it("shows the best a game fell short of, with no best sound", () => {
+      TestBed.inject(RecordsService).recordEnd(2000, false);
+
+      const game = droppedLast(lastRest(500), LAST_REST_ENDS_MS + nodOffMs());
+
+      expect({
+        best: game.best(),
+        newBest: game.newBest(),
+        sounds: game.takeSounds(),
+      }).toEqual({ best: 2000, newBest: false, sounds: [] });
+    });
+
+    it("shows a relaxed game the relaxed best", () => {
+      TestBed.inject(RecordsService).recordEnd(2000, false);
+      const left = lastRest(500);
+      left.relaxed = true;
+
+      const game = droppedLast(left, LAST_REST_ENDS_MS + nodOffMs());
+
+      expect({ best: game.best(), newBest: game.newBest() }).toEqual({
+        best: 500,
+        newBest: true,
+      });
+    });
+
+    it("shuts the card as a new game begins", async () => {
+      const game = droppedLast(lastRest(500), LAST_REST_ENDS_MS + nodOffMs());
+
+      await game.newGame();
+
+      expect({
+        resultOpen: game.resultOpen(),
+        newBest: game.newBest(),
+      }).toEqual({ resultOpen: false, newBest: false });
     });
   });
 

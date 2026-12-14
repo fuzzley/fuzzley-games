@@ -42,6 +42,15 @@ const UNDER_WAY_GAME: Provider = {
   useClass: UnderWayGame,
 };
 
+/** The game service, showing a game ended under its card, short of a best of 20,000. */
+@Injectable()
+class EndedGame extends GameService {
+  override readonly shown = signal(UNDER_WAY).asReadonly();
+  override readonly resultOpen = signal(true).asReadonly();
+  override readonly best = signal(20_000).asReadonly();
+  override readonly newBest = signal(false).asReadonly();
+}
+
 /** Renders the game on a fake canvas, and waits for its scene to be drawn. */
 async function renderApp(providers: Provider[] = []): Promise<void> {
   const { fixture } = await render(AppComponent, {
@@ -125,6 +134,14 @@ describe("AppComponent", () => {
     await renderApp();
 
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  });
+
+  it("shows the ended game's card, with the best the game counted toward, as the game service opens it", async () => {
+    await renderApp([{ provide: GameService, useClass: EndedGame }]);
+
+    expect(screen.getByRole("alertdialog")).toHaveAccessibleDescription(
+      "Score 12,400. 86 rows, level 3. Best 20,000.",
+    );
   });
 
   it("has the page's stylesheets keep to Less motion", async () => {
