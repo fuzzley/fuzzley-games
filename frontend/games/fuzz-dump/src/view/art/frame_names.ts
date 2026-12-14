@@ -1,7 +1,7 @@
 // The names of the atlas's frames, the one list the art draws, the scene
 // bakes and the view's frame names: each kind's body as its fur stands, the
-// eyes apart from it, a frame for each look of them, the tray's parts and
-// static's bolts and sparks.
+// eyes apart from it, a frame for each look of them, the tray's parts,
+// static's bolts and sparks, and each kind's tufts of fluff.
 
 import { FUZZBALL_FACES, type FuzzballFace } from "@fz/style/fuzzball";
 import { KIND_IDS, type KindId } from "../../rules/clumps/shapes";
@@ -64,13 +64,14 @@ export const SPARK_LAYERS = [
 /** A layer of a spark. */
 export type SparkLayer = (typeof SPARK_LAYERS)[number];
 
-/** Names a frame of the game's atlas: a kind's body in a coat, the eyes in a look, a part of the tray, or static's bolt in a shape or spark in a layer. */
+/** Names a frame of the game's atlas: a kind's body in a coat, the eyes in a look, a part of the tray, static's bolt in a shape or spark in a layer, or a kind's tuft. */
 export type FrameName =
   | `kind-${KindId}-${Lift}`
   | `eyes-${Eyes}`
   | TrayPart
   | `bolt-${BoltShape}`
-  | `spark-${Spark}-${SparkLayer}`;
+  | `spark-${Spark}-${SparkLayer}`
+  | `tuft-${KindId}`;
 
 /** Returns the name of a kind's body's frame, its fur standing as a lift has it. */
 export function kindFrame(kind: KindId, lift: Lift): FrameName {
@@ -92,6 +93,11 @@ export function sparkFrame(spark: Spark, layer: SparkLayer): FrameName {
   return `spark-${spark}-${layer}`;
 }
 
+/** Returns the name of the frame of a kind's tuft of fluff. */
+export function tuftFrame(kind: KindId): FrameName {
+  return `tuft-${kind}`;
+}
+
 /** Every frame the atlas holds, each family's in the order of its names' lists. */
 export const FRAME_NAMES: readonly FrameName[] = [
   ...KIND_IDS.flatMap((kind) => LIFTS.map((lift) => kindFrame(kind, lift))),
@@ -101,4 +107,5 @@ export const FRAME_NAMES: readonly FrameName[] = [
   ...SPARKS.flatMap((spark) =>
     SPARK_LAYERS.map((layer) => sparkFrame(spark, layer)),
   ),
+  ...KIND_IDS.map(tuftFrame),
 ];

@@ -6,6 +6,7 @@ import { bodyFrames } from "./bodies";
 import { eyesFrames } from "./eyes";
 import { staticFrames } from "./static";
 import { trayFrames } from "./tray";
+import { tuftFrames } from "./tufts";
 
 /**
  * Returns every frame the atlas holds, in a palette at a scale whose unit
@@ -20,5 +21,6 @@ export function artFrames(
     ...eyesFrames(scale),
     ...trayFrames(palette, scale),
     ...staticFrames(palette, scale),
+    ...tuftFrames(palette, scale),
   ];
 }
