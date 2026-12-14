@@ -599,6 +599,7 @@ describe("frameOf(), of the moment's effects", () => {
       atMs: 0,
       at: { x: 3.5, y: 12.5 },
       kind: "pink",
+      id: 1,
       count: 4,
     };
 

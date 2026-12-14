@@ -247,12 +247,16 @@ function cellOf(tray: Tray, id: number): Cell {
 }
 
 /** Returns the effects a moment shows about a fuzzball it moves, where it is, so long under way: static running along its row, sparks, tufts and points. */
-function effectsAt(at: Place, { kind }: Cell, sinceMs: number): LiveEffect[] {
+function effectsAt(
+  at: Place,
+  { kind, id }: Cell,
+  sinceMs: number,
+): LiveEffect[] {
   const row = { x: 0, y: at.y };
   const effects: readonly TimelineEffect[] = [
     { what: "bolt", atMs: 0, ms: 160, from: row, to: { ...row, x: COLUMNS } },
     { what: "sparks", atMs: 0, ms: 300, at },
-    { what: "tufts", atMs: 0, at, kind, count: 4 },
+    { what: "tufts", atMs: 0, at, kind, id, count: 4 },
     { what: "score", atMs: 0, ms: 800, at, points: 100 },
   ];
   return effects.map((effect) => ({ effect, sinceMs }));

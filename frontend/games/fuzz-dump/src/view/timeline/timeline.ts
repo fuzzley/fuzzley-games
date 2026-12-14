@@ -8,10 +8,7 @@
 
 import type { Key as CoreKey } from "@fz/core/keyframes";
 import type { FuzzballFace } from "@fz/style/fuzzball";
-import type { Beats } from "../../rules/beats/beats";
 import type { KindId } from "../../rules/clumps/shapes";
-import type { RestRecord, ShakeRecord } from "../../rules/game/records";
-import type { BoardLayout } from "../board/layout";
 import type { SoundName } from "../sounds/sounds";
 import type { Feel } from "./feel";
 
@@ -116,6 +113,8 @@ export type TimelineEffect =
       readonly atMs: number;
       readonly at: Place;
       readonly kind: KindId;
+      /** The id of the fuzzball that throws them, from which each tuft's throw is its own, the same every time. */
+      readonly id: number;
       readonly count: number;
     }
   /** The points a wave scored, shown at a place. */
@@ -151,23 +150,12 @@ export interface Timeline {
   readonly tracks: ReadonlyMap<number, Track>;
   readonly effects: readonly TimelineEffect[];
   readonly cues: readonly SoundCue[];
-  /** When the moment is over, every fuzzball in it at rest or gone. */
+  /**
+   * When the moment is over: every fuzzball it moves on its last square or
+   * gone. A track may play on past it to its `doneMs`, as a landing springs
+   * back, and an effect to its own end.
+   */
   readonly endMs: number;
   /** The feel it was built in, which sampling reads too. */
   readonly feel: Feel;
-}
-
-/**
- * Returns the timeline a rest's or a shake's moment plays as, placed by its
- * beats on the board as laid out, in the view's feel.
- *
- * Stand-in (V2): a moment that moves nothing and is over as it starts.
- */
-export function timelineOf(
-  _record: RestRecord | ShakeRecord,
-  _beats: Beats,
-  _layout: BoardLayout,
-  feel: Feel,
-): Timeline {
-  return { tracks: new Map(), effects: [], cues: [], endMs: 0, feel };
 }

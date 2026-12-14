@@ -1,10 +1,11 @@
 import { beatsOf } from "../../rules/beats/beats";
 import type { PlayEvent } from "../../rules/play/events";
 import type { BoardLayout } from "../board/layout";
+import { timelineOf } from "./build";
 import type { Feel } from "./feel";
 import { type PlayMs, playMsAtStep } from "./play_ms";
 import { AT_REST, type TimelineSample, sampleAt } from "./sample";
-import { type Timeline, timelineOf } from "./timeline";
+import type { Timeline } from "./timeline";
 
 /** Describes a moment the board plays: a rest's or a shake's timeline, and when in play it began. */
 export interface Moment {

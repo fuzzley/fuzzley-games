@@ -1,0 +1,152 @@
+// What a timeline is built in: each fuzzball's track as the parts of the
+// moment move it, the effects and the sound cues, each added at its time,
+// and when the moment is over, then made the timeline.
+
+import type { Square } from "@fz/core/grid";
+import { byStart } from "@fz/core/keyframes";
+import type { FuzzballFace } from "@fz/style/fuzzball";
+import type { KindId } from "../../rules/clumps/shapes";
+import type { Placed } from "../../rules/tray/tray";
+import type { BoardLayout } from "../board/layout";
+import type { Feel } from "./feel";
+import {
+  CHANNELS,
+  type Channel,
+  type FaceKey,
+  type Key,
+  type Look,
+  type Place,
+  type SoundCue,
+  type Timeline,
+  type TimelineEffect,
+  type Track,
+} from "./timeline";
+
+/** Describes a fuzzball's track as a draft builds it, and where it stands so far. */
+export interface DraftTrack {
+  readonly id: number;
+  readonly kind: KindId;
+  readonly look: Look;
+  readonly keys: Partial<Record<Channel, Key[]>>;
+  readonly faces: FaceKey[];
+  /** When it is gone, or null while it stays. */
+  untilMs: number | null;
+  /** The square it stands on, or will once what moves it is over, as the parts played so far have it. */
+  at: Square;
+}
+
+/** Returns the middle of a square, as a place on the board. */
+export function middleOf({ x, y }: Square): Place {
+  return { x: x + 0.5, y: y + 0.5 };
+}
+
+/** Builds a timeline: each part of a moment adds what it plays, at its time, and `finish()` makes the timeline. */
+export class Draft {
+  private readonly tracks = new Map<number, DraftTrack>();
+  private readonly effects: TimelineEffect[] = [];
+  private readonly cues: SoundCue[] = [];
+  private endMs = 0;
+  private holds = false;
+
+  constructor(
+    readonly feel: Feel,
+    readonly layout: BoardLayout,
+  ) {}
+
+  /** Returns a fuzzball's track, begun at rest where it stands as the moment first meets it. */
+  trackOf({ at, cell }: Placed): DraftTrack {
+    const known = this.tracks.get(cell.id);
+    if (known !== undefined) return known;
+    const { x, y } = middleOf(at);
+    const track: DraftTrack = {
+      id: cell.id,
+      kind: cell.kind,
+      look: { x, y, scaleX: 1, scaleY: 1, turn: 0, alpha: 1, lift: 0 },
+      keys: {},
+      faces: [],
+      untilMs: null,
+      at,
+    };
+    this.tracks.set(cell.id, track);
+    return track;
+  }
+
+  /** Adds a key that moves a number of a fuzzball's look. */
+  key(track: DraftTrack, channel: Channel, key: Key): void {
+    const keys = track.keys[channel];
+    if (keys === undefined) {
+      track.keys[channel] = [key];
+    } else {
+      keys.push(key);
+    }
+  }
+
+  /** Has a fuzzball's eyes take a face at a time. */
+  face(track: DraftTrack, atMs: number, face: FuzzballFace): void {
+    track.faces.push({ atMs, face });
+  }
+
+  /** Has a fuzzball go at a time, the moment not over until it has gone. */
+  gone(track: DraftTrack, atMs: number): void {
+    track.untilMs = atMs;
+    this.endAt(atMs);
+  }
+
+  /** Adds an effect. */
+  effect(effect: TimelineEffect): void {
+    this.effects.push(effect);
+  }
+
+  /** Adds a sound cue. */
+  cue(cue: SoundCue): void {
+    this.cues.push(cue);
+  }
+
+  /** Keeps the moment from being over before a time, as when a fuzzball lands on its last square. */
+  endAt(atMs: number): void {
+    this.endMs = Math.max(this.endMs, atMs);
+  }
+
+  /** Has the moment hold each fuzzball it moves as it last left it, to its end and after, as the end holds each asleep. */
+  holdAll(): void {
+    this.holds = true;
+  }
+
+  /** Returns the timeline built, each list in the order it starts. */
+  finish(): Timeline {
+    const tracks = new Map<number, Track>();
+    for (const track of this.tracks.values()) {
+      tracks.set(track.id, this.trackDone(track));
+    }
+    return {
+      tracks,
+      effects: byStart(this.effects),
+      cues: byStart(this.cues),
+      endMs: this.endMs,
+      feel: this.feel,
+    };
+  }
+
+  /** Returns a track as the timeline keeps it, its keys and faces in the order they start. */
+  private trackDone(track: DraftTrack): Track {
+    const keys: Partial<Record<Channel, readonly Key[]>> = {};
+    let lastMs = 0;
+    for (const channel of CHANNELS) {
+      const moves = track.keys[channel];
+      if (moves === undefined) continue;
+      keys[channel] = byStart(moves);
+      for (const { atMs, ms } of moves) lastMs = Math.max(lastMs, atMs + ms);
+    }
+    for (const { atMs } of track.faces) lastMs = Math.max(lastMs, atMs);
+    const { id, kind, look, untilMs } = track;
+    return {
+      id,
+      kind,
+      look,
+      keys,
+      faces: byStart(track.faces),
+      untilMs,
+      doneMs: untilMs ?? (this.holds ? null : lastMs),
+    };
+  }
+}
