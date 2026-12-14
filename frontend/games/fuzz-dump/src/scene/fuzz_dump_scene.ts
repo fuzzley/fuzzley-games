@@ -17,6 +17,13 @@ import { type BoardLayout, layoutOf } from "../view/board/layout";
 import type { ArtPalette } from "../view/colors/art_palette";
 import type { BoardCommand } from "../view/input/commands";
 import type { Moods } from "../view/life/moods";
+import {
+  type ClumpLook,
+  type ClumpMemory,
+  clumpLookAt,
+  createClumpMemory,
+  rememberClump,
+} from "../view/timeline/clump_motion";
 import { PINNED_FEEL } from "../view/timeline/feel";
 import { type Moment, momentOf, sampleOfMoment } from "../view/timeline/moment";
 import type { PlayMs } from "../view/timeline/play_ms";
@@ -60,8 +67,8 @@ export interface FuzzDumpSceneOptions {
 /**
  * Draws Fuzz Dump's board: moves the game on each frame, plays out each
  * rest and shake the play hears as its moment, and works out the frame the
- * board stands at, its art baked for the board's square in the shell's
- * palette.
+ * board stands at, the clump in play moved by its own motions, its art
+ * baked for the board's square in the shell's palette.
  *
  * Stand-in (S1): it draws the tray and the fuzzballs, none of the effects.
  */
@@ -79,6 +86,8 @@ export class FuzzDumpScene extends Scene {
   frame!: Frame;
   /** The moment the board plays, the game's latest rest's or shake's, or null before its first. */
   moment: Moment | null = null;
+  /** How the clump in play is drawn off its squares and scaled by its own motions, as the last update worked it out. */
+  readonly clumpLook: ClumpLook = { x: 0, y: 0, scaleX: 1, scaleY: 1 };
 
   /** The canvas as the board was last laid out on it. */
   private viewport!: Viewport;
@@ -86,6 +95,8 @@ export class FuzzDumpScene extends Scene {
   private atlas!: BakedAtlas<ArtPalette>;
   /** The number of the game on the board, as `run()` gave it. */
   private run!: number;
+  /** What the clump's own motions keep of the events of the game on the board. */
+  private clumpMemory: ClumpMemory = createClumpMemory();
 
   constructor(
     private readonly options: FuzzDumpSceneOptions,
@@ -116,6 +127,7 @@ export class FuzzDumpScene extends Scene {
     this.tray.paint(this.atlas.palette);
     this.place();
     this.frame = this.frameNow();
+    this.lookAtClump();
     this.draw();
     onFirstFrame(this, () => {
       this.surroundings.ready();
@@ -133,6 +145,7 @@ export class FuzzDumpScene extends Scene {
     if (run !== this.run) {
       this.run = run;
       this.moment = null;
+      this.clumpMemory = createClumpMemory();
     }
     this.options.tick(deltaMs, this.hear);
     if (this.moved()) {
@@ -143,19 +156,35 @@ export class FuzzDumpScene extends Scene {
       this.tray.paint(this.atlas.palette);
     }
     this.frame = this.frameNow();
+    this.lookAtClump();
     this.draw();
   }
 
   /** Draws the frame the board stands at. */
   private draw(): void {
     this.tray.draw(this.frame, this.layout);
-    this.fuzzballs.draw(this.frame);
+    this.fuzzballs.draw(this.frame, this.clumpLook, this.layout.square);
   }
 
-  /** Keeps the moment of a rest or a shake. */
+  /** Keeps the moment of a rest or a shake, and what the clump's own motions need of an event. */
   private readonly hear = (event: PlayEvent): void => {
     this.moment = momentOf(event, this.layout, PINNED_FEEL) ?? this.moment;
+    rememberClump(this.clumpMemory, event, this.options.playMs(), PINNED_FEEL);
   };
+
+  /**
+   * Works out how the clump in play is drawn by its own motions now, never
+   * breathing, since no game shown says whether its settle counts down.
+   */
+  private lookAtClump(): void {
+    clumpLookAt(
+      this.clumpMemory,
+      false,
+      this.options.playMs(),
+      PINNED_FEEL,
+      this.clumpLook,
+    );
+  }
 
   /** Returns the frame the board stands at, from the game and the moment under way, every fuzzball at peace. */
   private frameNow(): Frame {

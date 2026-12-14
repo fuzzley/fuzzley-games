@@ -1,10 +1,18 @@
 import { type Insets, NO_INSETS } from "@fz/phaser/insets";
 import type { PixelRect } from "@fz/phaser/layout";
 import { pixelRatioOf } from "@fz/phaser/scene";
+import type { Clump } from "../rules/clumps/clump";
 import type { PlayEvent } from "../rules/play/events";
 import { gameOn } from "../testing/game_on";
-import { DARK, LIGHT, SceneShell, startBoard } from "../testing/scene_shell";
+import {
+  DARK,
+  LIGHT,
+  SceneShell,
+  playOf,
+  startBoard,
+} from "../testing/scene_shell";
 import { type BoardLayout, layoutOf } from "../view/board/layout";
+import { PINNED_FEEL } from "../view/timeline/feel";
 import { playMsAtStep } from "../view/timeline/play_ms";
 import type { FuzzDumpScene } from "./fuzz_dump_scene";
 
@@ -73,6 +81,18 @@ function gameWithOne(): SceneShell {
   return new SceneShell(gameOn(["..4....."], null));
 }
 
+/** A square clump, its top left fuzzball on a row of the tray, 2 from the left wall. */
+function squareOn(row: number): Clump {
+  return { shape: "square", turn: 0, at: { x: 2, y: row } };
+}
+
+/** A game whose square clump is in the air, Relaxed on so it doesn't fall. */
+async function clumpInAir(): ReturnType<typeof startBoard> {
+  const shell = new SceneShell(gameOn(["........"], squareOn(4)));
+  shell.command({ type: "relax", on: true });
+  return startBoard(shell);
+}
+
 describe("FuzzDumpScene", () => {
   it("says it is ready once it has drawn its first frame", async () => {
     const { run } = await startBoard();
@@ -113,6 +133,64 @@ describe("FuzzDumpScene", () => {
       run.advance(16);
 
       expect(scene.moment).toBeNull();
+    });
+  });
+
+  describe("the clump's own motions", () => {
+    it("draws a new clump in above its squares, as it comes in", async () => {
+      const { shell, run, scene } = await startBoard();
+
+      shell.begin();
+      run.advance(16);
+
+      expect(scene.clumpLook).toEqual({
+        x: 0,
+        y: -PINNED_FEEL.enterFromSquares,
+        scaleX: 1,
+        scaleY: 1,
+      });
+    });
+
+    it("draws a move a column back on its frame", async () => {
+      const { shell, run, scene } = await clumpInAir();
+
+      shell.command({ type: "move", by: 1 });
+      run.advance(16);
+
+      expect(scene.clumpLook.x).toBe(-1);
+    });
+
+    it("glides a moved clump home to its squares", async () => {
+      const { shell, run, scene } = await clumpInAir();
+      shell.command({ type: "move", by: 1 });
+      run.advance(16);
+
+      run.advance(480, 16);
+
+      expect(scene.clumpLook.x).toBeCloseTo(0, 4);
+    });
+
+    it("shrinks a turned clump as it turns", async () => {
+      const { shell, run, scene } = await clumpInAir();
+
+      shell.command({ type: "turn", way: 1 });
+      run.advance(16);
+
+      expect([scene.clumpLook.scaleX, scene.clumpLook.scaleY]).toEqual([
+        PINNED_FEEL.turnScale,
+        PINNED_FEEL.turnScale,
+      ]);
+    });
+
+    it("forgets the last game's clump as a new game begins", async () => {
+      const { shell, run, scene } = await clumpInAir();
+      shell.command({ type: "move", by: 1 });
+      run.advance(16);
+
+      shell.begin(playOf(gameOn(["........"], squareOn(4))));
+      run.advance(16);
+
+      expect(scene.clumpLook.x).toBe(0);
     });
   });
 

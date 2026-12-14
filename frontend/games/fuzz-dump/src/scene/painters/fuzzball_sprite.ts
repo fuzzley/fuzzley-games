@@ -3,6 +3,7 @@ import type { GameObjects, Scene } from "phaser";
 import { KIND_IDS } from "../../rules/clumps/shapes";
 import { eyesFrame, kindFrame } from "../../view/art/frame_names";
 import type { FuzzballDraw } from "../../view/board/frame";
+import type { ClumpLook } from "../../view/timeline/clump_motion";
 import { ATLAS } from "../atlas";
 
 /** How far apart in depth a fuzzball's two images are: its eyes over its body, under the next fuzzball's body. */
@@ -34,10 +35,16 @@ export class FuzzballSprite {
     layer.add([this.body, this.eyes]);
   }
 
-  /** Draws a fuzzball as the frame has it. */
-  paint(draw: FuzzballDraw): void {
+  /**
+   * Draws a fuzzball as the frame has it, off its place and scaled
+   * further by a clump's own motions, so many device pixels to a square.
+   */
+  paint(draw: FuzzballDraw, motion: Readonly<ClumpLook>, square: number): void {
     const { body, eyes } = this;
-    const { x, y, scaleX, scaleY } = draw;
+    const x = draw.x + motion.x * square;
+    const y = draw.y + motion.y * square;
+    const scaleX = draw.scaleX * motion.scaleX;
+    const scaleY = draw.scaleY * motion.scaleY;
     const depth = draw.depth * DEPTHS_EACH;
     const lookX = draw.look.x * scaleX;
     const lookY = draw.look.y * scaleY;
