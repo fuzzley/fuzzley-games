@@ -9,6 +9,7 @@ import { THEME_COLOR_ROLE } from "@fz/ui/theme";
 import { AppComponent } from "./app/app.component";
 import { provideFuzzDumpBugReports } from "./app/bug_report/fuzz_dump_bug_reports";
 import { SavedGameService } from "./app/play/saved_game.service";
+import { provideFuzzDumpHistory } from "./app/stats/history";
 import "./app/styles/global.scss";
 
 reloadOnStaleChunks();
@@ -21,6 +22,8 @@ bootstrapApplication(AppComponent, {
     { provide: THEME_COLOR_ROLE, useValue: "page" },
     // The settings drawer offers Report a bug, filed with the settings.
     provideFuzzDumpBugReports(),
+    // The settings drawer offers Clear history, which forgets the records.
+    provideFuzzDumpHistory(),
     // The game under way is taken up as the page loads.
     provideAppInitializer(() => {
       inject(SavedGameService);
