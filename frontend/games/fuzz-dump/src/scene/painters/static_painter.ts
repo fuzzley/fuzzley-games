@@ -136,15 +136,25 @@ export class StaticPainter {
     this.sparksDrawn = sparks;
   }
 
-  /** Shows a bolt as the frame draws it: its start at `from`, turned toward `to`, as far as its head has come. */
+  /**
+   * Shows a bolt as the frame draws it: its start at `from`, turned toward
+   * `to`, as far as its head has come past `from`, and not at all while its
+   * head is behind it.
+   */
   private paintBolt(image: GameObjects.Image, bolt: BoltDraw): void {
     const { frame, from, to, head, alpha } = bolt;
+    const turn = Math.atan2(to.y - from.y, to.x - from.x);
+    const run =
+      (head.x - from.x) * Math.cos(turn) + (head.y - from.y) * Math.sin(turn);
+    if (run <= 0) {
+      image.setVisible(false);
+      return;
+    }
     const { start } = this;
     show(image, frame, from, alpha);
     const { width, height } = image.frame;
     image.setOrigin(start.x / width, start.y / height);
-    image.setRotation(Math.atan2(to.y - from.y, to.x - from.x));
-    const run = Math.hypot(head.x - from.x, head.y - from.y);
+    image.setRotation(turn);
     image.setCrop(0, 0, Math.min(width, start.x + run), height);
   }
 

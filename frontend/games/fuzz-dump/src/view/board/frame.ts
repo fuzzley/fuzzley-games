@@ -12,7 +12,7 @@ import { meterShare } from "../../rules/game/scoring";
 import type { ShownGame } from "../../rules/game/shown";
 import { COLUMNS, ROWS } from "../../rules/tray/tray";
 import { eyesOffsetOf } from "../art/eyes";
-import { boltShapeOf } from "../art/static";
+import { BOLT_FROM, boltShapeOf } from "../art/static";
 import {
   type Eyes,
   type FrameName,
@@ -77,9 +77,13 @@ export type EffectDraw =
       readonly what: "bolt";
       /** The shape it shows, its frame's `start` set at `from`. */
       readonly frame: FrameName;
+      /** Where its line starts: on its row, at the art's {@link BOLT_FROM}, wherever its head set off from. */
       readonly from: Point;
       readonly to: Point;
-      /** As far as its head has come from `from` toward `to`, where the scene crops its frame. */
+      /**
+       * As far as its head has come toward `to`, where the scene crops its
+       * frame; behind `from` as it sets off, where no line shows yet.
+       */
       readonly head: Point;
       readonly alpha: number;
     }
@@ -192,7 +196,11 @@ export function frameOf({ game, layout, sample, moods }: FrameInput): Frame {
   };
 }
 
-/** Returns what an effect under way shows as the scene draws it: the sample's part, on the canvas, a bolt in its shape. */
+/**
+ * Returns what an effect under way shows as the scene draws it: the
+ * sample's part, on the canvas, a bolt in its shape, its line from where
+ * the art starts it on its row.
+ */
 function effectDraw(part: EffectPart, layout: BoardLayout): EffectDraw {
   switch (part.what) {
     case "bolt": {
@@ -200,7 +208,7 @@ function effectDraw(part: EffectPart, layout: BoardLayout): EffectDraw {
       return {
         what: "bolt",
         frame: boltShapeOf(wave, row, flicker),
-        from: canvasPointOf(part.from, layout),
+        from: canvasPointOf({ x: BOLT_FROM, y: part.from.y }, layout),
         to: canvasPointOf(part.to, layout),
         head: canvasPointOf(part.head, layout),
         alpha,

@@ -108,6 +108,15 @@ describe("StaticPainter", () => {
     );
   });
 
+  it("hides a bolt it showed once its head is behind where its line starts", async () => {
+    const { painter } = await barePainter();
+    painter.draw([boltOf()]);
+
+    painter.draw([boltOf({ head: { x: 90, y: 200 } })]);
+
+    expect(itemAt(painter.bolts, 0).visible).toBe(false);
+  });
+
   it("takes where a bolt starts in its frame anew once the art is baked at a new scale", async () => {
     const { painter, atlas } = await barePainter();
     const scale = { unit: 60, pixelRatio: 1 };

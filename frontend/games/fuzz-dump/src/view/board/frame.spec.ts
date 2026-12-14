@@ -9,7 +9,7 @@ import { type ShownGame, shownGame } from "../../rules/game/shown";
 import { COLUMNS } from "../../rules/tray/tray";
 import { gameOn } from "../../testing/game_on";
 import { eyesOffsetOf } from "../art/eyes";
-import { boltShapeOf } from "../art/static";
+import { BOLT_FROM, boltShapeOf } from "../art/static";
 import { eyesFrame, kindFrame } from "../art/frame_names";
 import { AT_PEACE, type Mood, type Moods } from "../life/moods";
 import { PINNED_FEEL } from "../timeline/feel";
@@ -584,8 +584,11 @@ describe("frameOf(), of the moment's effects", () => {
     return { x: squares.x + x * square, y: squares.y + y * square };
   }
 
-  it("draw a bolt as far as its head has come, in the shape its wave, row and flicker pick", () => {
-    const effects = effectsOf({
+  /** A bolt's part along the floor's row, its head set off from 0.4 of a square outside the left wall, as a spec changes it. */
+  function boltPart(
+    changes: Partial<Extract<EffectPart, { what: "bolt" }>> = {},
+  ): EffectPart {
+    return {
       what: "bolt",
       wave: 1,
       row: 15,
@@ -594,18 +597,37 @@ describe("frameOf(), of the moment's effects", () => {
       head: { x: 2, y: 15.5 },
       flicker: 3,
       alpha: 0.6,
-    });
+      ...changes,
+    };
+  }
+
+  /** Returns how far across the canvas the first effect drawn starts, where it is a bolt. */
+  function boltStartOf(effects: Frame["effects"]): number | undefined {
+    const [first] = effects;
+    return first?.what === "bolt" ? first.from.x : undefined;
+  }
+
+  it("draw a bolt from where the art starts its line, as far as its head has come, in the shape its wave, row and flicker pick", () => {
+    const effects = effectsOf(boltPart());
 
     expect(effects).toEqual([
       {
         what: "bolt",
         frame: boltShapeOf(1, 15, 3),
-        from: onCanvas(-0.4, 15.5),
+        from: onCanvas(BOLT_FROM, 15.5),
         to: onCanvas(8.4, 15.5),
         head: onCanvas(2, 15.5),
         alpha: 0.6,
       },
     ]);
+  });
+
+  it("start a bolt's line inside the left rail, not where its head sets off past it", () => {
+    const start = boltStartOf(effectsOf(boltPart()));
+
+    const rail = LAYOUT.rails.left;
+    expect(start).toBeGreaterThan(rail.x);
+    expect(start).toBeLessThan(rail.x + rail.width);
   });
 
   it("draw a spark of static as the spark at a bolt's head, as faded as it is", () => {

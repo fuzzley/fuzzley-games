@@ -51,6 +51,13 @@ const BOLT = {
 const BOLT_TO = COLUMNS + BOLT.past;
 
 /**
+ * Where a bolt's line starts along its row, in squares from the tray's left
+ * wall: just inside the left rail, as the design draws it, wherever its
+ * head sets off from.
+ */
+export const BOLT_FROM: number = BOLT.from;
+
+/**
  * How strong the scene shows a spark's halo beneath its core, as
  * `SPARK_LOOK` has static's sparks drawn, for the scene, which reads
  * nothing of `@fz/style`.
@@ -97,26 +104,18 @@ function kinksOf(shape: number): readonly Point[] {
 
 /** Describes where a bolt's frame is set: the point in it, in device pixels, that the scene sets where the bolt starts. */
 export interface BoltLook {
-  /** Where the bolt starts in its frame, its row's middle. */
+  /** Where the bolt starts in its frame, its row's middle, at {@link BOLT_FROM}. */
   readonly start: Point;
-  /** Where the bolt starts, in squares from the tray's left wall. */
-  readonly from: number;
-  /** As far as the bolt's head goes, in squares from the tray's left wall. */
-  readonly to: number;
 }
 
 /**
  * Returns where a bolt's frame is set at a scale: the scene sets the
- * frame's `start` where the bolt starts in its row and crops it to its
- * head, which a spark covers.
+ * frame's `start` where the bolt starts in its row, at {@link BOLT_FROM},
+ * and crops it to its head, which a spark covers.
  */
 export function boltLookOf(scale: ArtScale): BoltLook {
   const half = Math.ceil(widthOf(BOLT.width, scale) / 2);
-  return {
-    start: { x: half, y: Math.ceil(BOLT.jag * scale.unit) + half },
-    from: BOLT.from,
-    to: BOLT_TO,
-  };
+  return { start: { x: half, y: Math.ceil(BOLT.jag * scale.unit) + half } };
 }
 
 /** Returns each of a bolt's shapes in a palette at a scale. */
