@@ -16,24 +16,40 @@ import { eyesDrawing, eyesOffsetOf } from "./eyes";
 /** The scale a clump's picture is drawn at: a square 100 of its units across, a CSS pixel each, which an image scales as it shows. */
 const PICTURE_SCALE: ArtScale = { unit: 100, pixelRatio: 1 };
 
+/** Describes how many squares a clump's picture is across and down. */
+export interface ClumpSpan {
+  readonly across: number;
+  readonly down: number;
+}
+
+/** Returns the squares a shape fills across and down, before any turn, which its picture is as large as. */
+export function clumpSpanOf(shape: ShapeId): ClumpSpan {
+  const { cells } = SHAPES[shape];
+  const xs = cells.map(({ x }) => x);
+  const ys = cells.map(({ y }) => y);
+  return {
+    across: Math.max(...xs) - Math.min(...xs) + 1,
+    down: Math.max(...ys) - Math.min(...ys) + 1,
+  };
+}
+
 /**
  * Returns a clump's picture in a palette: each of its fuzzballs at rest,
  * its body and its eyes looking straight out, in a square of its own, the
- * picture as large as the squares its shape fills across and down.
+ * picture as large as {@link clumpSpanOf} says.
  */
 export function clumpPicture(shape: ShapeId, palette: ArtPalette): Drawing {
   const { kind, cells } = SHAPES[shape];
   const square = PICTURE_SCALE.unit;
   const left = Math.min(...cells.map(({ x }) => x));
   const top = Math.min(...cells.map(({ y }) => y));
-  const right = Math.max(...cells.map(({ x }) => x)) + 1;
-  const bottom = Math.max(...cells.map(({ y }) => y)) + 1;
+  const { across, down } = clumpSpanOf(shape);
   const body = bodyDrawing(kind, "rest", palette, PICTURE_SCALE);
   const eyes = eyesDrawing("rest", PICTURE_SCALE);
   const eyesAt = eyesOffsetOf(kind, { x: 0, y: 0 }, "rest");
   return {
-    width: (right - left) * square,
-    height: (bottom - top) * square,
+    width: across * square,
+    height: down * square,
     commands: cells.flatMap(({ x, y }) => {
       const middle = {
         x: (x - left + 0.5) * square,

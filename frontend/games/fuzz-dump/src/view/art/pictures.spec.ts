@@ -12,16 +12,19 @@ import { SHAPES, SHAPE_IDS, type ShapeId } from "../../rules/clumps/shapes";
 import { artPalette } from "../colors/art_palette";
 import { eyesDrawing } from "./eyes";
 import { FILL } from "./fuzzball_square";
-import { clumpImage, clumpPicture } from "./pictures";
+import {
+  type ClumpSpan,
+  clumpImage,
+  clumpPicture,
+  clumpSpanOf,
+} from "./pictures";
 import { SPEC_PALETTE, SPEC_ROLES } from "./testing/art_frames";
 
 /** How far a drawing may stray past its picture and still pass, for a rounding. */
 const SLACK = 1e-9;
 
 /** How large each clump's picture is, in squares across and down, as its shape fills them. */
-const PICTURE_SQUARES: Readonly<
-  Record<ShapeId, { readonly across: number; readonly down: number }>
-> = {
+const PICTURE_SQUARES: Readonly<Record<ShapeId, ClumpSpan>> = {
   "stick-3": { across: 3, down: 1 },
   "stick-4": { across: 4, down: 1 },
   elbow: { across: 2, down: 2 },
@@ -74,6 +77,15 @@ function fuzzballsOf(commands: readonly DrawCommand[]): readonly {
     };
   });
 }
+
+describe("clumpSpanOf", () => {
+  it.each(SHAPE_IDS)(
+    "spans the squares the %s clump fills across and down",
+    (shape) => {
+      expect(clumpSpanOf(shape)).toEqual(PICTURE_SQUARES[shape]);
+    },
+  );
+});
 
 describe("clumpPicture", () => {
   it.each(SHAPE_IDS)(

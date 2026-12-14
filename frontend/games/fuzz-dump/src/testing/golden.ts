@@ -26,14 +26,10 @@ import { drop } from "../rules/game/rest";
 import { shake } from "../rules/game/shake";
 import { type Fall, type Placed, ROWS } from "../rules/tray/tray";
 import { digitOf, pictureOf } from "./board_picture";
+import { PLAYER_NAMES } from "./players/players";
 
-/** The players whose games the sketch keeps, by the name of their file. */
-export const GOLDEN_PLAYERS = [
-  "careful",
-  "steady",
-  "casual",
-  "new",
-] as const satisfies readonly string[];
+/** The players whose games the sketch keeps, by the name of their file: every player. */
+export const GOLDEN_PLAYERS = PLAYER_NAMES;
 
 /** One of the players whose games the sketch keeps. */
 export type GoldenPlayer = (typeof GOLDEN_PLAYERS)[number];

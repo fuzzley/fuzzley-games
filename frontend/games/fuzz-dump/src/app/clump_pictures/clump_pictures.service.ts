@@ -1,8 +1,12 @@
 import { Injectable, type Signal, computed, inject } from "@angular/core";
 import { recordOf } from "@fz/core/records";
 import { ThemeService } from "@fz/ui/theme";
-import { SHAPES, SHAPE_IDS, type ShapeId } from "../../rules/clumps/shapes";
-import { clumpImage } from "../../view/art/pictures";
+import { SHAPE_IDS, type ShapeId } from "../../rules/clumps/shapes";
+import {
+  type ClumpSpan,
+  clumpImage,
+  clumpSpanOf,
+} from "../../view/art/pictures";
 import {
   ART_ROLES,
   type ArtPalette,
@@ -14,10 +18,8 @@ import {
  * Describes a clump's picture as the shell shows it: the image's address,
  * and the squares its shape fills across and down, which size it.
  */
-export interface ClumpPicture {
+export interface ClumpPicture extends ClumpSpan {
   readonly src: string;
-  readonly across: number;
-  readonly down: number;
 }
 
 /** Each shape's picture, by its id. */
@@ -45,7 +47,7 @@ export class ClumpPicturesService {
     if (palette === null) return null;
     return recordOf(SHAPE_IDS, (shape) => ({
       src: clumpImage(shape, palette),
-      ...spanOf(shape),
+      ...clumpSpanOf(shape),
     }));
   });
 }
@@ -53,15 +55,4 @@ export class ClumpPicturesService {
 /** Returns whether the page sets every role the art is drawn in. */
 function isPainted(roles: ArtRoles): boolean {
   return Object.values(roles).every((color) => color !== "");
-}
-
-/** Returns the squares a shape fills across and down, before any turn. */
-function spanOf(shape: ShapeId): Pick<ClumpPicture, "across" | "down"> {
-  const { cells } = SHAPES[shape];
-  const xs = cells.map(({ x }) => x);
-  const ys = cells.map(({ y }) => y);
-  return {
-    across: Math.max(...xs) - Math.min(...xs) + 1,
-    down: Math.max(...ys) - Math.min(...ys) + 1,
-  };
 }
