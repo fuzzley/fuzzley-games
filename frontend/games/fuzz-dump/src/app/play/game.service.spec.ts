@@ -16,6 +16,7 @@ import { COLUMNS, ROWS } from "../../rules/tray/tray";
 import { gameOn } from "../../testing/game_on";
 import { goldenGamesOf } from "../../testing/golden";
 import { goldenScript } from "../../testing/replay";
+import { TuningService } from "../debug/tuning.service";
 import { SettingsService } from "../settings/settings.service";
 import type { Records } from "../stats/records";
 import { RecordsService } from "../stats/records.service";
@@ -944,6 +945,55 @@ describe("GameService", () => {
         resultOpen: game.resultOpen(),
         newBest: game.newBest(),
       }).toEqual({ resultOpen: false, newBest: false });
+    });
+  });
+
+  describe("the debug menu's timing", () => {
+    it("lets the clump fall by a fall time tuned in the menu from the next frame's first step", () => {
+      const game = playingGame();
+      playFor(game, 48);
+
+      TestBed.inject(TuningService).tuning.tune("fallFirstMs", 40);
+      const heard = heardIn(game, FRAME_MS);
+
+      // It has waited 48 ms toward a fall the pinned timing has at 1,000.
+      expect(heard).toContain("stepped");
+    });
+
+    it("keeps the card shut while the pile nods off as the menu tuned it", () => {
+      const tuning = TestBed.inject(TuningService);
+      tuning.tuning.tune("nodOffTailMs", 2000);
+
+      const game = droppedLast(
+        lastRest(500),
+        LAST_REST_ENDS_MS + nodOffMs(tuning.timing()) - FRAME_MS,
+      );
+
+      expect({
+        outcome: game.outcome(),
+        resultOpen: game.resultOpen(),
+      }).toEqual({ outcome: "over", resultOpen: false });
+    });
+
+    it("opens the card once the pile has nodded off as the menu tuned it", () => {
+      const tuning = TestBed.inject(TuningService);
+      tuning.tuning.tune("nodOffTailMs", 100);
+
+      const game = droppedLast(
+        lastRest(500),
+        LAST_REST_ENDS_MS + nodOffMs(tuning.timing()),
+      );
+
+      expect(game.resultOpen()).toBe(true);
+    });
+
+    it("waits on the nod off by the timing the last rest was reckoned with, though the menu tunes it after", () => {
+      const game = droppedLast(lastRest(500), 48);
+
+      TestBed.inject(TuningService).tuning.tune("nodOffTailMs", 2000);
+      playFor(game, LAST_REST_ENDS_MS + nodOffMs() - 48);
+
+      expect(game.resultOpen()).toBe(true);
     });
   });
 

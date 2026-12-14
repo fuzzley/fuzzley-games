@@ -21,10 +21,11 @@ import {
   shownGame,
 } from "../../rules/game/shown";
 import { type Command, HELD_WAYS } from "../../rules/play/commands";
-import type { PlayEvent } from "../../rules/play/events";
+import { type PlayEvent, reckonedWith } from "../../rules/play/events";
 import { type FieldSteer, createField } from "../../rules/play/field";
 import { FuzzDumpPlay, startPlay } from "../../rules/play/play";
 import { describeEvents, lineOf } from "../../rules/run/describe";
+import type { Timing } from "../../rules/timing";
 import type { BoardCommand } from "../../view/input/commands";
 import type { SoundName } from "../../view/sounds/sounds";
 import {
@@ -32,6 +33,7 @@ import {
   playMsAtStep,
   playMsOf,
 } from "../../view/timeline/play_ms";
+import { TuningService } from "../debug/tuning.service";
 import { SettingsService } from "../settings/settings.service";
 import { RecordsService } from "../stats/records.service";
 import { ResumeCount } from "./countdown";
@@ -84,6 +86,13 @@ const RESUMED = "Resumed.";
  * while the pile nods off, its card opening once it has, with the `best`
  * sound on a new best.
  *
+ * Each frame hands the play the timing in use before its steps,
+ * `TuningService.timing()`, the pinned one until the debug menu tunes it,
+ * so each play starts by it and a number tuned at `?debug` counts from the
+ * next step (C9). The card waits on the nod off by the timing the game's
+ * last rest carries, which the scene draws the nod off by, or the play's
+ * where a pocket ended the game.
+ *
  * What the rules show changes only as the play hands on an event, so it is
  * a signal; the time of play changes every frame, so the scene reads it
  * through {@link playMs}, never a signal a template would follow.
@@ -93,6 +102,7 @@ export class GameService extends RunLifecycle {
   private readonly numbers = new RunNumbers(inject(GAME_RANDOM));
   private readonly settings = inject(SettingsService);
   private readonly records = inject(RecordsService);
+  private readonly tuning = inject(TuningService);
 
   private play: FuzzDumpPlay = this.create();
   /** The commands since the last frame, which the next frame hands the play, then empties. */
@@ -106,6 +116,8 @@ export class GameService extends RunLifecycle {
   private relaxedHanded = false;
   /** When the ended game's card opens, once the pile has nodded off, or null where it isn't waiting to. */
   private resultAt: PlayMs | null = null;
+  /** The timing of the rest the game ended on, which its nod off is drawn by, or null before one. */
+  private endTiming: Timing | null = null;
 
   private readonly shownState = signal<ShownGame>(
     shownGame(this.play.field.game),
@@ -224,10 +236,15 @@ export class GameService extends RunLifecycle {
     }
     if (!this.moving() && this.resultAt === null) return;
     const frame: PlayEvent[] = [];
+    this.play.tune(this.tuning.timing());
     this.play.advance(deltaMs, this.steer, ({ at, event }) => {
       frame.push(event);
+      if (event.type === "rested" && event.record.over) {
+        this.endTiming = reckonedWith(event);
+      }
       if (event.type === "over") {
-        this.resultAt = playMsOf(playMsAtStep(at) + nodOffMs());
+        const nodOff = nodOffMs(this.endTiming ?? this.play.field.timing);
+        this.resultAt = playMsOf(playMsAtStep(at) + nodOff);
       }
     });
     this.queued.length = 0;
@@ -421,6 +438,7 @@ export class GameService extends RunLifecycle {
     this.lineState.set(null);
     this.outcomeState.set(outcome);
     this.resultAt = null;
+    this.endTiming = null;
     this.resultOpenState.set(false);
     this.newBestState.set(false);
     this.resultClosedState.set(false);
