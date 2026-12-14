@@ -38,7 +38,11 @@ export default defineConfig(
       // the other specs alone hold the layers to their floors. A folder of
       // specs that play whole games joins them here. test:coverage runs them
       // with --passWithNoTests until the first is written.
-      sim: ["src/**/benchmarks"],
+      sim: [
+        "src/**/benchmarks",
+        // The players' figures and their long games.
+        "src/testing/long_games",
+      ],
     },
   }),
 );
