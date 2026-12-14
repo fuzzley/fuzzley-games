@@ -102,12 +102,66 @@ img {
   }
 }
 
+// The touch buttons in a row across the controls, each as wide as the next.
+.moves {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--fz-space-2);
+}
+
+// A touch button, as tall as Pocket and Shake, its icon over its word, or
+// beside it where there are only Turn and Drop. It takes none of the
+// browser's gestures, so a finger held on it goes on holding.
+.move {
+  --fz-icon-size: 24px;
+
+  flex-direction: column;
+  gap: 0;
+  min-height: $tall;
+  padding: var(--fz-space-1);
+  border-radius: var(--fz-radius-lg);
+  font-size: var(--fz-font-md);
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+.moves[data-touch="tap"] .move {
+  flex-direction: row;
+  gap: var(--fz-space-2);
+}
+
+// The chevron points down, and turns for ← and →; ↺ is ↻ the other way.
+.move[data-move="left"] fz-icon {
+  rotate: 90deg;
+}
+
+.move[data-move="right"] fz-icon {
+  rotate: -90deg;
+}
+
+.move[data-move="turnBack"] fz-icon {
+  scale: -1 1;
+}
+
 @container controls (width < #{$narrow}) {
   .pocket,
   .shake {
     flex-direction: column;
     gap: var(--fz-space-1);
     padding: var(--fz-space-1);
+    font-size: var(--fz-font-sm);
+  }
+
+  .moves {
+    grid-template-columns: repeat(auto-fit, minmax(30%, 1fr));
+    grid-auto-flow: row;
+  }
+
+  .move {
     font-size: var(--fz-font-sm);
   }
 }

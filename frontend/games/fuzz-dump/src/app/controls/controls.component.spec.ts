@@ -2,7 +2,7 @@ import { Injectable, computed, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { recordOf } from "@fz/core/records";
 import { installFakeViewport } from "@fz/game-ui/testing";
-import { fireEvent, render, screen } from "@testing-library/angular";
+import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { SHAPE_IDS } from "../../rules/clumps/shapes";
 import { newGame } from "../../rules/game/game";
@@ -16,8 +16,8 @@ import { paintArt } from "../../testing/art_roles";
 import type { BoardCommand } from "../../view/input/commands";
 import { ClumpPicturesService } from "../clump_pictures/clump_pictures.service";
 import { GameService } from "../play/game.service";
+import { SettingsService, type TouchWay } from "../settings/settings.service";
 import { ControlsComponent } from "./controls.component";
-import { SHARED_HELD_WAYS } from "./held_ways";
 
 /** A clump in play, as the rules show one coming in. */
 const IN_PLAY: Pick<ShownGame, "clump"> = {
@@ -83,6 +83,22 @@ async function renderControls(): Promise<RenderedControls> {
       fixture.destroy();
     },
   };
+}
+
+/** Renders the controls for a way to play by touch, and returns them. */
+async function renderFor(touch: TouchWay): Promise<RenderedControls> {
+  const rendered = await renderControls();
+  TestBed.inject(SettingsService).update({ touch });
+  TestBed.tick();
+  return rendered;
+}
+
+/** Renders the controls for the touch buttons, a clump in play, and returns them. */
+async function renderInPlay(): Promise<RenderedControls> {
+  const rendered = await renderFor("buttons");
+  rendered.game.startWith(IN_PLAY);
+  TestBed.tick();
+  return rendered;
 }
 
 /** Returns Pocket, by its name, whatever is in it. */
@@ -356,6 +372,190 @@ describe("ControlsComponent's Shake", () => {
   });
 });
 
+describe("ControlsComponent's touch buttons", () => {
+  /** Returns the names of the touch buttons, in their order: each its label, or else its word. */
+  function moveNames(): string[] {
+    const moves = within(screen.getByRole("group", { name: "Moves" }));
+    return moves
+      .getAllByRole("button")
+      .map(
+        (button) =>
+          button.getAttribute("aria-label") ?? button.textContent.trim(),
+      );
+  }
+
+  it("shows none beside a swipe", async () => {
+    await renderFor("swipe");
+
+    expect(screen.queryByRole("group", { name: "Moves" })).toBeNull();
+  });
+
+  it("shows every one for Buttons, in the order they stand", async () => {
+    await renderFor("buttons");
+
+    expect(moveNames()).toEqual([
+      "Move left",
+      "Move right",
+      "Move down",
+      "Turn back",
+      "Turn",
+      "Drop",
+    ]);
+  });
+
+  it("shows Turn and Drop beside tapping a column", async () => {
+    await renderFor("tap");
+
+    expect(moveNames()).toEqual(["Turn", "Drop"]);
+  });
+
+  it("is dim until the game is in play", async () => {
+    await renderFor("buttons");
+
+    expect(screen.getByRole("button", { name: "Move left" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+  });
+
+  it("is offered in play", async () => {
+    await renderInPlay();
+
+    expect(screen.getByRole("button", { name: "Drop" })).toHaveAttribute(
+      "aria-disabled",
+      "false",
+    );
+  });
+
+  it("holds the clump going left while a finger stays on ←", async () => {
+    const { game } = await renderInPlay();
+
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Move left" }), {
+      button: 0,
+    });
+
+    expect(game.heard).toEqual([{ type: "hold", way: "left" }]);
+  });
+
+  it("lets go of ↓ as the finger lifts", async () => {
+    const { game } = await renderInPlay();
+    const down = screen.getByRole("button", { name: "Move down" });
+
+    fireEvent.pointerDown(down, { button: 0 });
+    fireEvent.pointerUp(down);
+
+    expect(game.heard).toEqual([
+      { type: "hold", way: "down" },
+      { type: "letGo", way: "down" },
+    ]);
+  });
+
+  it("lets go of → as a mouse slides off it", async () => {
+    const { game } = await renderInPlay();
+    const right = screen.getByRole("button", { name: "Move right" });
+
+    fireEvent.pointerDown(right, { button: 0, pointerType: "mouse" });
+    fireEvent.pointerLeave(right, { pointerType: "mouse" });
+
+    expect(game.heard).toEqual([
+      { type: "hold", way: "right" },
+      { type: "letGo", way: "right" },
+    ]);
+  });
+
+  it("lets go of ← as the browser takes the finger", async () => {
+    const { game } = await renderInPlay();
+    const left = screen.getByRole("button", { name: "Move left" });
+
+    fireEvent.pointerDown(left, { button: 0 });
+    fireEvent.pointerCancel(left);
+
+    expect(game.heard).toEqual([
+      { type: "hold", way: "left" },
+      { type: "letGo", way: "left" },
+    ]);
+  });
+
+  it("moves the clump once at Enter on ←, keeping the focus", async () => {
+    const { game } = await renderInPlay();
+    const left = screen.getByRole("button", { name: "Move left" });
+    left.focus();
+
+    await userEvent.keyboard("{Enter}");
+
+    expect({ heard: game.heard, focused: document.activeElement }).toEqual({
+      heard: [
+        { type: "hold", way: "left" },
+        { type: "letGo", way: "left" },
+      ],
+      focused: left,
+    });
+  });
+
+  it("turns the clump as a finger lands on Turn", async () => {
+    const { game } = await renderInPlay();
+
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Turn" }), {
+      button: 0,
+    });
+
+    expect(game.heard).toEqual([{ type: "turn", way: 1 }]);
+  });
+
+  it("turns the clump back as a finger lands on ↺", async () => {
+    const { game } = await renderInPlay();
+
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Turn back" }), {
+      button: 0,
+    });
+
+    expect(game.heard).toEqual([{ type: "turn", way: -1 }]);
+  });
+
+  it("drops the clump as a finger lands on Drop", async () => {
+    const { game } = await renderInPlay();
+
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Drop" }), {
+      button: 0,
+    });
+
+    expect(game.heard).toEqual([{ type: "drop" }]);
+  });
+
+  it("hands the focus to the board as a finger lands on one", async () => {
+    const { handBack } = await renderInPlay();
+
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Drop" }), {
+      button: 0,
+    });
+
+    expect(handBack).toHaveBeenCalledOnce();
+  });
+
+  it("does nothing at a press while dim", async () => {
+    const { game } = await renderFor("buttons");
+    const left = screen.getByRole("button", { name: "Move left" });
+
+    fireEvent.pointerDown(left, { button: 0 });
+    fireEvent.click(left, { detail: 0 });
+
+    expect(game.heard).toEqual([]);
+  });
+
+  it("keeps its keys, so Space presses it rather than reaching what holds it", async () => {
+    await renderFor("buttons");
+    const heard = vi.fn();
+    document.addEventListener("keydown", heard);
+
+    fireEvent.keyDown(screen.getByRole("button", { name: "Drop" }), {
+      code: "Space",
+    });
+    document.removeEventListener("keydown", heard);
+
+    expect(heard).not.toHaveBeenCalled();
+  });
+});
+
 describe("ControlsComponent's Waiting", () => {
   it("shows under the board on a compact screen, where the bar has no room for it", async () => {
     installFakeViewport(390, 844);
@@ -380,24 +580,46 @@ describe("ControlsComponent's Waiting", () => {
 
 describe("ControlsComponent's ways held", () => {
   it("lets go of a way held as the game stops, as a finger's lifting may never come", async () => {
-    const { game } = await renderControls();
-    game.startWith(IN_PLAY);
-    TestBed.inject(SHARED_HELD_WAYS).press("left", "left");
+    const { game } = await renderInPlay();
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Move left" }), {
+      button: 0,
+    });
 
     game.pause();
     TestBed.tick();
 
-    expect(game.heard).toEqual([{ type: "letGo", way: "left" }]);
+    expect(game.heard).toEqual([
+      { type: "hold", way: "left" },
+      { type: "letGo", way: "left" },
+    ]);
   });
 
   it("lets go of a way held as the controls go", async () => {
-    const { game, destroy } = await renderControls();
-    game.startWith(IN_PLAY);
-    TestBed.tick();
-    TestBed.inject(SHARED_HELD_WAYS).press("left", "left");
+    const { game, destroy } = await renderInPlay();
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Move left" }), {
+      button: 0,
+    });
 
     destroy();
 
-    expect(game.heard).toEqual([{ type: "letGo", way: "left" }]);
+    expect(game.heard).toEqual([
+      { type: "hold", way: "left" },
+      { type: "letGo", way: "left" },
+    ]);
+  });
+
+  it("lets go of a way held as its button goes, the way to play by touch changing", async () => {
+    const { game } = await renderInPlay();
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Move down" }), {
+      button: 0,
+    });
+
+    TestBed.inject(SettingsService).update({ touch: "tap" });
+    TestBed.tick();
+
+    expect(game.heard).toEqual([
+      { type: "hold", way: "down" },
+      { type: "letGo", way: "down" },
+    ]);
   });
 });

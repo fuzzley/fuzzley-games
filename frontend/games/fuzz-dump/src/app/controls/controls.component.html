@@ -41,3 +41,36 @@
   <span class="meter"></span>
   <span class="word">Shake</span>
 </button>
+
+@let movesShown = moves();
+@if (movesShown.shown) {
+  <div
+    class="moves"
+    role="group"
+    aria-label="Moves"
+    [attr.data-touch]="movesShown.touch"
+  >
+    @for (move of movesShown.looks; track move.button) {
+      <button
+        type="button"
+        class="fz-button fz-button-secondary move"
+        fzKeepKeys
+        [attr.data-move]="move.button"
+        [attr.aria-label]="move.name"
+        [attr.aria-disabled]="movesShown.dimmed"
+        (pointerdown)="pressWithPointer($event, move.button)"
+        (pointerup)="releaseWithPointer(move.button)"
+        (pointercancel)="releaseWithPointer(move.button)"
+        (pointerleave)="releaseWithPointer(move.button)"
+        (click)="pressFromKeys($event, move.button)"
+      >
+        @if (move.icon; as icon) {
+          <fz-icon [name]="icon" />
+        }
+        @if (move.word; as word) {
+          <span>{{ word }}</span>
+        }
+      </button>
+    }
+  </div>
+}
