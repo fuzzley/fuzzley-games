@@ -1,7 +1,7 @@
 import path from "node:path";
 import { colorNumber } from "@fz/phaser/color";
 import { FUZZBALL } from "@fz/style/fuzzball";
-import { stylesheetPalettes } from "@fz/style/testing";
+import { type Rgb, paint, stylesheetPalettes } from "@fz/style/testing";
 import { against, holdContrast } from "@fz/style/testing/contrast";
 import { KIND_IDS } from "../../rules/clumps/shapes";
 import { ART_ROLES, artPalette } from "./art_palette";
@@ -20,6 +20,11 @@ const EYES = colorNumber(FUZZBALL.ink);
 
 /** The least contrast a lane keeps against the board, and a lit lane against both: about as far apart as the design's lanes stand. */
 const SHADE = 1.07;
+
+/** Returns a color as a number, `0xrrggbb`, each channel rounded as the browser paints it. */
+function numberOf([red, green, blue]: Rgb): number {
+  return (Math.round(red) << 16) | (Math.round(green) << 8) | Math.round(blue);
+}
 
 // Everything the player must tell from what it lies on keeps 3:1, the bar
 // for graphics, in every palette: each kind, which a tuft of its fluff
@@ -78,5 +83,21 @@ describe("the art's contrast", () => {
       ),
       ...against("lane", palette.lane, [["lit lane", palette.laneLit]], SHADE),
     ];
+  });
+});
+
+// Shake's meter is a track edged in the muted ink, so the track's end shows
+// against the quiet button it lies on until the meter is full, a button
+// dim all that time, so never lit by a hover. Its static, the warning on
+// the raised panel, and, once full, its edge and static in the warning's
+// own ink on the warning, are pairs the house's palettes hold.
+describe("the controls' contrast", () => {
+  holdContrast(({ id }) => {
+    const roles = PALETTES.palette(id);
+    const page = paint("var(--fz-page)", roles);
+    const button = paint("var(--fz-wash-3)", roles, page);
+    return against("Shake button", numberOf(button), [
+      ["Shake's track edge", numberOf(paint("var(--fz-muted)", roles))],
+    ]);
   });
 });
