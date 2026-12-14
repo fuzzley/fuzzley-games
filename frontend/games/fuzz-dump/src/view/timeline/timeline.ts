@@ -118,6 +118,11 @@ export type TimelineEffect =
 export interface SoundCue {
   readonly atMs: number;
   readonly sound: SoundName;
+  /**
+   * How far up its ladder it plays, from 1 at its own pitch, each rung a
+   * step higher. At its own pitch where left out.
+   */
+  readonly rung?: number;
 }
 
 /** Describes how a record's moment plays, from its start. */
