@@ -1,5 +1,13 @@
 import { indexOf } from "@fz/core/grid";
-import { COLUMNS, ROWS, SKY_ROWS, TRAY_GRID, emptyTray } from "./tray";
+import {
+  COLUMNS,
+  ROWS,
+  SKY_ROWS,
+  TRAY_GRID,
+  cellAt,
+  emptyTray,
+  placeAt,
+} from "./tray";
 
 describe("the tray", () => {
   it("is 8 squares across and 16 down, 2 of them sky over the tray's 14", () => {
@@ -29,5 +37,32 @@ describe("emptyTray()", () => {
     first[0] = { kind: "blue", id: 1 };
 
     expect(emptyTray()[0]).toBeNull();
+  });
+});
+
+describe("cellAt() and placeAt()", () => {
+  it("put a fuzzball on a square and read it back there", () => {
+    const tray = emptyTray();
+
+    placeAt(tray, { x: 7, y: 15 }, { kind: "violet", id: 3 });
+
+    expect({
+      there: cellAt(tray, { x: 7, y: 15 }),
+      place: tray.findIndex((cell) => cell !== null),
+    }).toEqual({ there: { kind: "violet", id: 3 }, place: 127 });
+  });
+
+  it.each([
+    ["past the left wall", { x: -1, y: 5 }],
+    ["past the right wall", { x: 8, y: 5 }],
+    ["above the sky", { x: 3, y: -1 }],
+    ["under the floor", { x: 3, y: 16 }],
+  ])("refuse a square %s", (_, square) => {
+    const tray = emptyTray();
+
+    expect(() => cellAt(tray, square)).toThrow(RangeError);
+    expect(() => {
+      placeAt(tray, square, null);
+    }).toThrow(RangeError);
   });
 });

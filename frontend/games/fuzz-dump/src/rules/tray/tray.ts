@@ -3,7 +3,8 @@
 // is a square, x from the left wall and y from the top, and the tray is one
 // flat list of its 128 places, by `indexOf()`.
 
-import type { GridSize, Square } from "@fz/core/grid";
+import { type GridSize, type Square, indexOf, isOnGrid } from "@fz/core/grid";
+import { itemAt } from "@fz/core/records";
 import type { KindId } from "../clumps/shapes";
 
 /** How many squares the tray has across, wall to wall. */
@@ -45,4 +46,41 @@ export interface Fall {
 /** Returns a tray with no fuzzball in it, for a game to fill in place. */
 export function emptyTray(): (Cell | null)[] {
   return Array.from({ length: COLUMNS * ROWS }, () => null);
+}
+
+/**
+ * Returns the fuzzball on a square of the tray, or null for none.
+ *
+ * @throws {RangeError} for a square off the tray.
+ */
+export function cellAt(tray: Tray, square: Square): Cell | null {
+  return itemAt(tray, placeOf(square));
+}
+
+/**
+ * Puts a fuzzball, or none, on a square of a tray the rules change in
+ * place.
+ *
+ * @throws {RangeError} for a square off the tray.
+ */
+export function placeAt(
+  tray: (Cell | null)[],
+  square: Square,
+  cell: Cell | null,
+): void {
+  tray[placeOf(square)] = cell;
+}
+
+/**
+ * Returns a square's place in the tray's list.
+ *
+ * @throws {RangeError} for a square off the tray, which no play reaches.
+ */
+function placeOf(square: Square): number {
+  if (!isOnGrid(square, TRAY_GRID)) {
+    throw new RangeError(
+      `The square ${String(square.x)}, ${String(square.y)} is off the tray.`,
+    );
+  }
+  return indexOf(square, COLUMNS);
 }
