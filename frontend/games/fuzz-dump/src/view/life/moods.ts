@@ -6,7 +6,7 @@
 import type { Shift } from "@fz/core/motion";
 import { itemAt } from "@fz/core/records";
 import { beatsOf } from "../../rules/beats/beats";
-import { turnedCellsOf } from "../../rules/clumps/clump";
+import { type Clump, turnedCellsOf } from "../../rules/clumps/clump";
 import type { RestRecord } from "../../rules/game/records";
 import type { ShownGame } from "../../rules/game/shown";
 import type { PlayEvent } from "../../rules/play/events";
@@ -113,6 +113,13 @@ export function moodsOf(
   return book.moods;
 }
 
+/** Describes which fuzzballs the clump in play of a game shown, `game`, will land on, by their ids, and whether it lands snug, as worked out for that game. */
+interface FoundLanding {
+  readonly game: ShownGame;
+  readonly ids: ReadonlySet<number>;
+  readonly snug: boolean;
+}
+
 /** Describes a mood the book holds, written over in place as it is worked out anew. */
 interface HeldMood {
   face: Eyes;
@@ -144,12 +151,8 @@ export class MoodBook {
     readonly life: LifeFeel;
     readonly sight: PileSight;
   } | null = null;
-  /** Which fuzzballs the clump in play of a game shown will land on, and whether snug. */
-  private landing: {
-    readonly game: ShownGame;
-    readonly ids: ReadonlySet<number>;
-    readonly snug: boolean;
-  } | null = null;
+  /** Which fuzzballs the clump in play of a game shown will land on, and whether snug, or null before the first. */
+  private landing: FoundLanding | null = null;
   /** A square to work a place out in, written over. */
   private readonly square = { x: 0, y: 0 };
 
@@ -190,12 +193,12 @@ export class MoodBook {
     feel: Feel,
     life: LifeFeel,
   ): void {
-    const { tray } = game;
+    const { tray, clump } = game;
     const sight = this.cachedSight(tray, life);
     const landing =
-      game.clump === null || now < memory.busyUntil
+      clump === null || now < memory.busyUntil
         ? null
-        : this.cachedLanding(game);
+        : this.cachedLanding(game, clump);
     const bob = life.tellBob * (1 + Math.sin(now / life.tellBobRadianMs));
     for (let place = 0; place < tray.length; place++) {
       const cell = itemAt(tray, place);
@@ -216,9 +219,9 @@ export class MoodBook {
         this.putResting(id, place, tray, sight, memory, now, feel, life);
       }
     }
-    if (game.clump !== null) {
+    if (clump !== null) {
       const aside = glanceOf(memory, now, life);
-      const count = turnedCellsOf(game.clump).length;
+      const count = turnedCellsOf(clump).length;
       for (let place = 0; place < count; place++) {
         this.put(clumpFuzzballId(place), "rest", aside, 1, 0, 0);
       }
@@ -373,18 +376,15 @@ export class MoodBook {
     return seen;
   }
 
-  /** Returns which fuzzballs a game's clump in play will land on, worked out again only for another game shown. */
-  private cachedLanding(game: ShownGame): {
-    readonly ids: ReadonlySet<number>;
-    readonly snug: boolean;
-  } {
+  /**
+   * Returns which fuzzballs a game's clump in play will land on, handed in
+   * as `clump`, which must be `game.clump`, worked out again only for
+   * another game shown.
+   */
+  private cachedLanding(game: ShownGame, clump: Clump): FoundLanding {
     const { landing } = this;
     if (landing !== null && landing.game === game) return landing;
-    const clump = game.clump;
-    const { restsOn, snug } =
-      clump === null
-        ? { restsOn: [], snug: false }
-        : landingOf(game.tray, clump);
+    const { restsOn, snug } = landingOf(game.tray, clump);
     const found = {
       game,
       ids: new Set(restsOn.map(({ cell }) => cell.id)),

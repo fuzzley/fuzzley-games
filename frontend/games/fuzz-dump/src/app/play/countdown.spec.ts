@@ -11,7 +11,7 @@ function playFrames(count: ResumeCount, frames: number): CountStep[] {
   const steps: CountStep[] = [];
   for (let frame = 0; frame < frames; frame++) {
     const step = count.advance(FRAME_MS);
-    if (step) steps.push(step);
+    if (step !== null) steps.push(step);
   }
   return steps;
 }
@@ -29,16 +29,23 @@ describe("ResumeCount", () => {
     const count = new ResumeCount();
     count.start();
 
-    const steps = [
-      playFrames(count, FRAMES_A_STEP),
-      playFrames(count, FRAMES_A_STEP),
-      playFrames(count, FRAMES_A_STEP),
-    ];
+    const two = {
+      steps: playFrames(count, FRAMES_A_STEP),
+      count: count.count(),
+    };
+    const one = {
+      steps: playFrames(count, FRAMES_A_STEP),
+      count: count.count(),
+    };
+    const end = {
+      steps: playFrames(count, FRAMES_A_STEP),
+      count: count.count(),
+    };
 
-    expect(steps).toEqual([
-      [{ what: "number", count: 2 }],
-      [{ what: "number", count: 1 }],
-      [{ what: "done" }],
+    expect([two, one, end]).toEqual([
+      { steps: ["number"], count: 2 },
+      { steps: ["number"], count: 1 },
+      { steps: ["done"], count: null },
     ]);
   });
 
@@ -49,7 +56,7 @@ describe("ResumeCount", () => {
     const step = count.advance(5 * COUNT_STEP_MS);
 
     expect({ step, count: count.count() }).toEqual({
-      step: { what: "number", count: 2 },
+      step: "number",
       count: 2,
     });
   });
@@ -60,7 +67,7 @@ describe("ResumeCount", () => {
 
     const steps = [count.advance(COUNT_STEP_MS - 1), count.advance(1)];
 
-    expect(steps).toEqual([null, { what: "number", count: 2 }]);
+    expect(steps).toEqual([null, "number"]);
   });
 
   it("shows no number once it has ended", () => {

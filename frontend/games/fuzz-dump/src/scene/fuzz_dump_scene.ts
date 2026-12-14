@@ -153,8 +153,6 @@ export class FuzzDumpScene extends Scene {
   sounds!: BoardSounds;
   /** Where the board lies on the canvas, as last laid out. */
   layout!: BoardLayout;
-  /** The frame the board stands at, as the last update worked it out, written over in place. */
-  frame!: Frame;
   /** Holds the frame, written over in place, so a frame at rest makes nothing. */
   private readonly frameBook = new FrameBook();
   /** The moment the board plays, the game's latest rest's or shake's, or its end's, or null before its first and once it is over. */
@@ -204,6 +202,11 @@ export class FuzzDumpScene extends Scene {
     const key = uniqueSceneKey("fuzz-dump-scene");
     super(key);
     this.key = key;
+  }
+
+  /** The frame the board stands at, as the last update worked it out, written over in place. */
+  get frame(): Frame {
+    return this.frameBook.frame;
   }
 
   /**
@@ -389,8 +392,7 @@ export class FuzzDumpScene extends Scene {
     this.framedGame = game;
     this.framedLayout = this.layout;
     this.framedSample = sample;
-    const { moods } = this.moodBook;
-    this.frame = this.frameBook.write(game, this.layout, sample, moods);
+    this.frameBook.write(game, this.layout, sample, this.moodBook.moods);
   }
 
   /**

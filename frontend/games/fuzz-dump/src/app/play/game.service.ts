@@ -497,7 +497,7 @@ export class GameService extends RunLifecycle {
   private countFor(deltaMs: number): void {
     const step = this.count.advance(deltaMs);
     if (step === null) return;
-    if (step.what === "number") {
+    if (step === "number") {
       this.cued.push("count");
       return;
     }

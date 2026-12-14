@@ -7,14 +7,8 @@ export const COUNT_FROM = 3;
 /** How long each number of the count back into play shows, in milliseconds. */
 export const COUNT_STEP_MS = 600;
 
-/** Describes a number the count shows. */
-export interface CountNumber {
-  readonly what: "number";
-  readonly count: number;
-}
-
-/** Describes what a frame of the count brings: the number it moved on to, or its end. */
-export type CountStep = CountNumber | { readonly what: "done" };
+/** Names what a frame of the count brings: its next number, which `count` shows, or its end. */
+export type CountStep = "number" | "done";
 
 /**
  * Counts 3, 2, 1 back into play as the board's frames pass, each number
@@ -46,9 +40,9 @@ export class ResumeCount {
   }
 
   /**
-   * Counts a frame's time, and returns the number the count moves on to, or
-   * its end, where the frame reaches either: null for a frame that reaches
-   * neither, and for any while it isn't counting.
+   * Counts a frame's time, and returns whether the count moves on to its
+   * next number or its end, where the frame reaches either: null for a frame
+   * that reaches neither, and for any while it isn't counting.
    *
    * A frame's time past a number's step is not carried into the next, so a
    * long frame moves the count on by one number at most.
@@ -60,10 +54,10 @@ export class ResumeCount {
     }
     if (shown <= 1) {
       this.shown.set(null);
-      return { what: "done" };
+      return "done";
     }
     this.shown.set(shown - 1);
     this.clock.start();
-    return { what: "number", count: shown - 1 };
+    return "number";
   }
 }

@@ -215,7 +215,8 @@ interface HeldSpark {
  * moment under way makes nothing but where a fuzzball's eyes move.
  */
 export class FrameBook {
-  private readonly frame: HeldFrame = {
+  /** The frame, written over in place. */
+  private readonly held: HeldFrame = {
     shift: { x: 0, y: 0 },
     lanesLit: Array.from({ length: COLUMNS }, () => false),
     railFill: 0,
@@ -240,6 +241,11 @@ export class FrameBook {
   /** The ids of the fuzzballs in the tray, while a moment moves some. */
   private readonly inTray = new Set<number>();
 
+  /** The frame as last written: the same frame each time, written over in place. */
+  get frame(): Frame {
+    return this.held;
+  }
+
   /**
    * Works the frame out anew into the one the book holds, and returns it,
    * the same frame each time: the board shaken as the moment has it, the
@@ -254,7 +260,7 @@ export class FrameBook {
     sample: TimelineSample,
     moods: Moods,
   ): Frame {
-    const { frame } = this;
+    const frame = this.held;
     const railFill = meterShare(game.static);
     frame.shift = sample.shake;
     this.lightLanes(game, sample);
@@ -284,7 +290,7 @@ export class FrameBook {
    * it will come to rest (C19).
    */
   private lightLanes(game: ShownGame, sample: TimelineSample): void {
-    const { lanesLit } = this.frame;
+    const { lanesLit } = this.held;
     lanesLit.fill(false);
     const { clump } = game;
     if (clump === null || sample.tracks.size > 0 || game.over) return;
@@ -426,7 +432,7 @@ export class FrameBook {
     gaze: Readonly<Shift>,
     square: number,
   ): HeldDraw {
-    const { fuzzballs } = this.frame;
+    const { fuzzballs } = this.held;
     const place = fuzzballs.length;
     if (place === this.draws.length) {
       this.draws.push(blankDraw());
@@ -459,7 +465,7 @@ export class FrameBook {
     const [left, right] = this.sparks;
     sparkOver(rails.left, -1, square, left);
     sparkOver(rails.right, 1, square, right);
-    this.frame.effects.push(left, right);
+    this.held.effects.push(left, right);
   }
 }
 
