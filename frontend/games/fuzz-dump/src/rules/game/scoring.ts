@@ -43,3 +43,8 @@ export function scoredWave(round: Round, level: number, chain: number): Wave {
 export function withStatic(meter: number, added: number): number {
   return Math.min(SHAKE_COST, meter + added);
 }
+
+/** Returns whether a meter holding some static is full, so the pile may be shaken. */
+export function isMeterFull(meter: number): boolean {
+  return meter >= SHAKE_COST;
+}

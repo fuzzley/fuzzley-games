@@ -20,6 +20,16 @@ describe("shownGame()", () => {
     });
   });
 
+  it.each([
+    [11, false],
+    [12, true],
+  ])("shows a meter holding %i static as full: %s", (meter, meterFull) => {
+    const game = newGame(1);
+    game.static = meter;
+
+    expect(shownGame(game).meterFull).toBe(meterFull);
+  });
+
   it("copies the tray, so the game may change on without it", () => {
     const game = newGame(1);
     const shown = shownGame(game);
@@ -47,13 +57,13 @@ describe("canPocket()", () => {
 });
 
 describe("canShake()", () => {
-  it("lets the pile shake once the meter is full", () => {
-    expect(canShake(shownWith({ meterFull: true }))).toBe(true);
+  it("lets the pile shake once the meter holds 12 static", () => {
+    expect(canShake(shownWith({ static: 12 }))).toBe(true);
   });
 
   it.each<[string, Partial<ShownGame>]>([
-    ["before the meter is full", { meterFull: false }],
-    ["once the game is over", { meterFull: true, over: true }],
+    ["before the meter is full", { static: 11 }],
+    ["once the game is over", { static: 12, over: true }],
   ])("refuses %s", (_, change) => {
     expect(canShake(shownWith(change))).toBe(false);
   });

@@ -1,5 +1,12 @@
 import { pictureOf, trayFrom } from "../../testing/board_picture";
-import { clearFull, clearRows, groups, looseFall, rowFall } from "./falls";
+import {
+  clearFull,
+  clearRows,
+  groups,
+  looseFall,
+  rowFall,
+  tumble,
+} from "./falls";
 import { type Fall, type Placed, cellAt } from "./tray";
 
 /** Returns fuzzballs by their squares, as `x,y`, in their order. */
@@ -209,5 +216,35 @@ describe("clearFull()", () => {
     const tray = trayFrom(["4444444."]);
 
     expect(clearFull(tray)).toEqual([]);
+  });
+});
+
+describe("tumble()", () => {
+  it("lets each fuzzball fall straight down its column, one to a fall, column by column and each from the floor up", () => {
+    const tray = trayFrom(["1..4....", "........", "2..5....", ".2.5...."]);
+
+    const falls = tumble(tray);
+
+    expect({
+      falls: falls.map(({ cells, by }) => ({
+        from: squaresOf(cells),
+        ids: cells.map(({ cell }) => cell.id),
+        by,
+      })),
+      after: pictureOf(tray, 4),
+    }).toEqual({
+      falls: [
+        { from: ["0,14"], ids: [3], by: 1 },
+        { from: ["0,12"], ids: [1], by: 2 },
+        { from: ["3,12"], ids: [2], by: 1 },
+      ],
+      after: ["........", "...4....", "1..5....", "22.5...."],
+    });
+  });
+
+  it("lets nothing fall where every column is packed down", () => {
+    const tray = trayFrom(["...4....", "1..5...."]);
+
+    expect(tumble(tray)).toEqual([]);
   });
 });

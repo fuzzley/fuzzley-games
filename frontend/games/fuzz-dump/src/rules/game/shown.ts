@@ -3,6 +3,7 @@ import type { ShapeId } from "../clumps/shapes";
 import { type WaitingCounts, waitingOf } from "../crowd/counts";
 import type { Tray } from "../tray/tray";
 import type { Game } from "./game";
+import { isMeterFull } from "./scoring";
 
 /**
  * Describes what the view and the shell may read of a game: never the next
@@ -35,9 +36,6 @@ export interface ShownGame {
 /**
  * Returns what the view and the shell may read of a game as it stands, its
  * tray copied and its crowd counted, so the game may change on.
- *
- * Stand-in (R1): the meter never shows full, as a shake's cost is the rules'
- * to port.
  */
 export function shownGame(game: Game): ShownGame {
   return {
@@ -50,7 +48,7 @@ export function shownGame(game: Game): ShownGame {
     rows: game.rows,
     level: game.level,
     static: game.static,
-    meterFull: false,
+    meterFull: isMeterFull(game.static),
     relaxed: game.relaxed,
     over: game.over,
   };
@@ -69,7 +67,13 @@ export function canPocket(
   return game.clump !== null && !game.pocketUsed && !game.over;
 }
 
-/** Returns whether the player may shake the pile: once the meter is full, while the game goes on. */
-export function canShake(game: ShownGame): boolean {
-  return game.meterFull && !game.over;
+/**
+ * Returns whether the player may shake the pile: once the meter is full,
+ * while the game goes on.
+ *
+ * It reads only what a `Game` holds too, so the rules check a shake by it
+ * as well.
+ */
+export function canShake(game: Pick<ShownGame, "static" | "over">): boolean {
+  return isMeterFull(game.static) && !game.over;
 }

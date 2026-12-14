@@ -67,7 +67,7 @@ export function landingOf(tray: Tray, clump: Clump): Landing {
   return { by, restsOn, snug };
 }
 
-/** Returns a clump moved so many rows down. */
+/** Returns a clump moved so many rows down, or up for fewer than none. */
 export function lowered(clump: Clump, rows: number): Clump {
   return { ...clump, at: { x: clump.at.x, y: clump.at.y + rows } };
 }

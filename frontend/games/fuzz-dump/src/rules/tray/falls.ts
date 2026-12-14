@@ -1,6 +1,7 @@
 // What falls once rows clear: every group of fuzzballs cut loose falls as one
 // as far as it can, nearest the floor first, and full rows go on clearing
-// until none is left; or, after a shake, the rows above move down whole.
+// until none is left; or, after a shake, the rows above move down whole. As a
+// shake begins, every fuzzball tumbles straight down its column.
 // Each fuzzball keeps its cell, and so its id (C18), as it falls.
 
 import { indexOf, neighborsOf, rowsOf, squareOf } from "@fz/core/grid";
@@ -109,6 +110,31 @@ export function rowFall(
       tray[place] = from >= 0 ? itemAt(itemAt(kept, from), x) : null;
     });
   });
+  return falls;
+}
+
+/**
+ * Lets every fuzzball fall straight down its column as far as it can, as a
+ * shake tumbles them, and returns each that fell, one to a fall, column by
+ * column from the left wall and each from the floor up.
+ */
+export function tumble(tray: (Cell | null)[]): readonly Fall[] {
+  const falls: Fall[] = [];
+  for (let x = 0; x < COLUMNS; x++) {
+    let floor = ROWS - 1;
+    for (let y = ROWS - 1; y >= 0; y--) {
+      const at = { x, y };
+      const cell = cellAt(tray, at);
+      if (cell !== null) {
+        if (floor !== y) {
+          falls.push({ cells: [{ at, cell }], by: floor - y });
+          placeAt(tray, { x, y: floor }, cell);
+          placeAt(tray, at, null);
+        }
+        floor -= 1;
+      }
+    }
+  }
   return falls;
 }
 
