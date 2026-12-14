@@ -33,6 +33,7 @@ import { AT_REST, type TimelineSample } from "../view/timeline/sample";
 import { BOARD_ATLAS } from "./atlas";
 import { LAYERS, type Layer } from "./layers";
 import { FuzzballsPainter } from "./painters/fuzzballs_painter";
+import { StaticPainter } from "./painters/static_painter";
 import { TrayPainter } from "./painters/tray_painter";
 
 /** The fuzzballs' moods while none has one of its own, so each is at peace. */
@@ -74,7 +75,7 @@ export interface FuzzDumpSceneOptions {
  * the clump in play moved by its own motions, its art baked for the
  * board's square in the shell's palette.
  *
- * Stand-in (S1): it draws the tray and the fuzzballs, none of the effects.
+ * Stand-in (S1): it draws the tray, the fuzzballs and static, none of the other effects.
  */
 export class FuzzDumpScene extends Scene {
   /** The key the scene is registered under, which no other shares. */
@@ -84,6 +85,8 @@ export class FuzzDumpScene extends Scene {
   tray!: TrayPainter;
   /** Draws every fuzzball. */
   fuzzballs!: FuzzballsPainter;
+  /** Draws static: each bolt along a row as it clears, and the sparks at their heads and over full rails. */
+  staticPainter!: StaticPainter;
   /** Where the board lies on the canvas, as last laid out. */
   layout!: BoardLayout;
   /** The frame the board stands at, as the last update worked it out. */
@@ -138,6 +141,11 @@ export class FuzzDumpScene extends Scene {
     const layers = this.layers();
     this.tray = new TrayPainter(this, layers.tray);
     this.fuzzballs = new FuzzballsPainter(this, layers.fuzzballs);
+    this.staticPainter = new StaticPainter(
+      this,
+      layers.static,
+      this.atlas.scale,
+    );
     this.shake = new CameraShake(this.cameras.main, CAMERA_SCROLL);
     this.tray.paint(this.atlas.palette);
     this.place();
@@ -171,6 +179,7 @@ export class FuzzDumpScene extends Scene {
     }
     if (this.atlas.bakeFor(this.options.palette(), this.artScale())) {
       this.tray.paint(this.atlas.palette);
+      this.staticPainter.paint(this.atlas.scale);
     }
     this.frameNow();
     this.lookAtClump();
@@ -181,6 +190,7 @@ export class FuzzDumpScene extends Scene {
   private draw(): void {
     this.tray.draw(this.frame, this.layout);
     this.fuzzballs.draw(this.frame, this.clumpLook, this.layout.square);
+    this.staticPainter.draw(this.frame.effects);
     this.shake.shake(this.frame.shift);
   }
 

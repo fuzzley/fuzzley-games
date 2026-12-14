@@ -19,6 +19,7 @@ import {
   stroke,
   widthOf,
 } from "@fz/phaser/shapes";
+import { SPARK_LOOK } from "@fz/style/fuzzball";
 import { COLUMNS } from "../../rules/tray/tray";
 import type { ArtPalette } from "../colors/art_palette";
 import {
@@ -48,6 +49,13 @@ const BOLT = {
 
 /** As far as a bolt's head goes, in squares from the tray's left wall. */
 const BOLT_TO = COLUMNS + BOLT.past;
+
+/**
+ * How strong the scene shows a spark's halo beneath its core, as
+ * `SPARK_LOOK` has static's sparks drawn, for the scene, which reads
+ * nothing of `@fz/style`.
+ */
+export const SPARK_HALO_ALPHA: number = SPARK_LOOK.haloAlpha;
 
 /** How large each spark is, in squares from its middle to its tips, as the design draws them. */
 const SPARK_SIZES = {
