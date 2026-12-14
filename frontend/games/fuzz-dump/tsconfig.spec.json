@@ -1,6 +1,11 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    // `@fz/dev/layout`, whose windows a spec lays the board out in, imports
+    // its modules by their full file names, as Node needs. Rewriting those
+    // names, rather than not emitting, allows them while Analog's plugin
+    // still compiles the libraries' Angular code for the specs.
+    "rewriteRelativeImportExtensions": true,
     "types": ["node", "vite/client", "vitest/globals"]
   },
   "include": ["src/**/*.ts"]

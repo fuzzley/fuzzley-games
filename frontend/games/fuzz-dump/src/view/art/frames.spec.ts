@@ -1,3 +1,4 @@
+import { SHAPES, SMALLEST } from "@fz/dev/layout";
 import {
   type ArtFrame,
   type ArtScale,
@@ -14,34 +15,22 @@ import { SMALLEST_SCALE, SPEC_PALETTE, SPEC_SCALE } from "./testing/art_frames";
 /** The widest or tallest the atlas may be, in device pixels. */
 const MOST_ATLAS_SIDE = 2048;
 
-/**
- * The windows the layout check lays the board out in, in CSS pixels, at
- * the pixel ratio it lays them out at: `@fz/dev/layout`'s `SHAPES` and
- * `SMALLEST` at 2, copied until this game's specs' types rewrite the full
- * file names that entry imports its modules by, as Rickashay's do, when
- * `shapesAt(2, [...SHAPES, SMALLEST])` takes their place.
- */
-const CHECKED_WINDOWS: readonly (readonly [number, number])[] = [
-  [1280, 800],
-  [390, 844],
-  [844, 390],
-  [375, 553],
-  [568, 320],
-  [320, 480],
-];
+/** The device pixels to a CSS pixel the layout check opens its windows at. */
+const CHECKED_RATIO = 2;
 
 /**
  * The largest scale a layout asks the atlas for: the largest square the
- * board is laid out at in the layout check's windows, with no chrome over
- * it, and their pixel ratio.
+ * board is laid out at in the windows the layout check opens, at the pixel
+ * ratio it opens them at, with no chrome over it, and that ratio.
  */
 const LARGEST_SCALE: ArtScale = {
   unit: Math.max(
-    ...CHECKED_WINDOWS.map(
-      ([width, height]) => layoutOf(viewport(width, height, 2)).square,
+    ...[...SHAPES, SMALLEST].map(
+      ({ viewport: { width, height } }) =>
+        layoutOf(viewport(width, height, CHECKED_RATIO)).square,
     ),
   ),
-  pixelRatio: 2,
+  pixelRatio: CHECKED_RATIO,
 };
 
 /** How far a drawing may stray past its frame and still pass, for a rounding. */
