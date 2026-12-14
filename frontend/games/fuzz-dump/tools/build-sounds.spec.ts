@@ -1,3 +1,4 @@
+import { readFileSync, statSync } from "node:fs";
 import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -5,13 +6,21 @@ import { recordingPrinter } from "@fz/dev/script";
 import {
   type RunProgram,
   SPRITE_DIGEST,
+  builtSpriteOf,
   fakeFfmpeg,
   missingFfmpeg,
   spriteDigestOf,
 } from "@fz/dev/sounds";
 import { SR, type Signal, energyShares, osc, wav } from "@fz/dev/synth";
+import shipped from "../src/scene/sounds/sprite.json";
 import { SOUNDS } from "../src/view/sounds/sounds";
-import { RECIPES, type Recipe, finished, run } from "./build-sounds.mjs";
+import {
+  RECIPES,
+  type Recipe,
+  SPRITE_FOLDER,
+  finished,
+  run,
+} from "./build-sounds.mjs";
 import pinnedMeasures from "./sounds/measures.json";
 
 /** Describes a sound by its pinned measures, taken from the port as it was first made. */
@@ -95,10 +104,51 @@ function measuredOf(name: string): Measured {
   return found;
 }
 
+/** The sprite the recipes make now. */
+const SPRITE = builtSpriteOf(
+  MEASURED.map(({ name, x }) => ({ name, takes: [x] })),
+);
+
+/** The most a format of the sprite may weigh, in bytes. */
+const SPRITE_BUDGET = 250 * 1024;
+
 describe("the recipes", () => {
   it("make every sound of the view's, each once, in the view's order", () => {
     expect(RECIPES.map(({ name }) => name)).toEqual(SOUNDS);
   });
+});
+
+describe("the shipped sprite", () => {
+  it("holds every sound of the view's, by name, in its order", () => {
+    expect(Object.keys(shipped.spritemap)).toEqual(SOUNDS);
+  });
+
+  it("lays each sound where the recipes lay it now, to the byte", () => {
+    expect(SPRITE.packed.json).toBe(
+      readFileSync(join(SPRITE_FOLDER, "sprite.json"), "utf8"),
+    );
+  });
+
+  it("was encoded from the sprite the recipes make now: once a recipe changes, `yarn build:sounds` encodes it again", () => {
+    expect(spriteDigestOf(SPRITE.wav)).toBe(
+      readFileSync(join(SPRITE_FOLDER, SPRITE_DIGEST), "utf8"),
+    );
+  });
+
+  it("loops none of its sounds: each plays once, with something the player sees", () => {
+    expect(Object.values(shipped.spritemap).filter(({ loop }) => loop)).toEqual(
+      [],
+    );
+  });
+
+  it.each(["sprite.ogg", "sprite.m4a"])(
+    "is encoded as %s, in 250 KB or less",
+    (file) => {
+      expect(statSync(join(SPRITE_FOLDER, file)).size).toBeLessThanOrEqual(
+        SPRITE_BUDGET,
+      );
+    },
+  );
 });
 
 describe("each sound, held to its pinned measures", () => {

@@ -1,0 +1,149 @@
+{
+  "spritemap": {
+    "move": {
+      "start": 0,
+      "end": 0.038,
+      "loop": false
+    },
+    "step": {
+      "start": 0.138,
+      "end": 0.163,
+      "loop": false
+    },
+    "turn": {
+      "start": 0.263,
+      "end": 0.333,
+      "loop": false
+    },
+    "squeeze": {
+      "start": 0.433,
+      "end": 0.543,
+      "loop": false
+    },
+    "refuse": {
+      "start": 0.643,
+      "end": 0.703,
+      "loop": false
+    },
+    "drop": {
+      "start": 0.803,
+      "end": 0.963,
+      "loop": false
+    },
+    "land": {
+      "start": 1.063,
+      "end": 1.183,
+      "loop": false
+    },
+    "pocket": {
+      "start": 1.283,
+      "end": 1.423,
+      "loop": false
+    },
+    "row-1": {
+      "start": 1.523,
+      "end": 2.153,
+      "loop": false
+    },
+    "row-2": {
+      "start": 2.253,
+      "end": 2.953,
+      "loop": false
+    },
+    "row-3": {
+      "start": 3.053,
+      "end": 3.833,
+      "loop": false
+    },
+    "row-4": {
+      "start": 3.933,
+      "end": 4.933,
+      "loop": false
+    },
+    "crackle": {
+      "start": 5.033,
+      "end": 5.323,
+      "loop": false
+    },
+    "hop": {
+      "start": 5.423,
+      "end": 5.473,
+      "loop": false
+    },
+    "chain": {
+      "start": 5.573,
+      "end": 5.813,
+      "loop": false
+    },
+    "level": {
+      "start": 5.913,
+      "end": 6.403,
+      "loop": false
+    },
+    "arrive": {
+      "start": 6.503,
+      "end": 7.063,
+      "loop": false
+    },
+    "static-full": {
+      "start": 7.163,
+      "end": 7.813,
+      "loop": false
+    },
+    "shake": {
+      "start": 7.913,
+      "end": 8.813,
+      "loop": false
+    },
+    "tumble": {
+      "start": 8.913,
+      "end": 8.958,
+      "loop": false
+    },
+    "worry": {
+      "start": 9.058,
+      "end": 9.408,
+      "loop": false
+    },
+    "relief": {
+      "start": 9.508,
+      "end": 9.808,
+      "loop": false
+    },
+    "over": {
+      "start": 9.908,
+      "end": 11.058,
+      "loop": false
+    },
+    "best": {
+      "start": 11.158,
+      "end": 12.368,
+      "loop": false
+    },
+    "start": {
+      "start": 12.468,
+      "end": 12.838,
+      "loop": false
+    },
+    "pause": {
+      "start": 12.938,
+      "end": 13.058,
+      "loop": false
+    },
+    "resume": {
+      "start": 13.158,
+      "end": 13.278,
+      "loop": false
+    },
+    "count": {
+      "start": 13.378,
+      "end": 13.458,
+      "loop": false
+    },
+    "button": {
+      "start": 13.558,
+      "end": 13.608,
+      "loop": false
+    }
+  }
+}
