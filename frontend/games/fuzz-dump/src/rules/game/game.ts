@@ -1,6 +1,8 @@
 import type { Clump } from "../clumps/clump";
 import type { ShapeId } from "../clumps/shapes";
+import { dealNext } from "../crowd/deal";
 import { type Cell, emptyTray } from "../tray/tray";
+import { bringIn } from "./arrival";
 
 /**
  * Describes a game under way, which the rules change in place: the tray, the
@@ -13,7 +15,7 @@ import { type Cell, emptyTray } from "../tray/tray";
 export interface Game {
   /** Each of the tray's 128 places, by `indexOf()`, the sky's first. */
   readonly tray: (Cell | null)[];
-  /** The clump in play, or none; a game that is over keeps one only where it found no room. */
+  /** The clump in play, or none; a game that is over keeps one only where it found no room to come to rest. */
   clump: Clump | null;
   /** The shapes still to come this round besides `next`, in the order the deal draws from. */
   crowd: ShapeId[];
@@ -47,16 +49,16 @@ export interface Game {
 }
 
 /**
- * Returns a new game from a seed.
- *
- * Stand-in (R1): an empty tray with no clump in play, a stick-3 chosen to
- * come next and no other shape in the crowd, nothing drawn from the seed.
+ * Returns a new game from a seed: an empty tray, the first clump drawn from
+ * a crowd of level 1's set and in play in the sky, and the next drawn from
+ * what is left.
  */
 export function newGame(seed: number): Game {
-  return {
+  const game: Game = {
     tray: emptyTray(),
     clump: null,
     crowd: [],
+    // The crowd's first draw takes its place before the game is handed on.
     next: "stick-3",
     pocket: null,
     pocketUsed: false,
@@ -73,4 +75,7 @@ export function newGame(seed: number): Game {
     relaxed: false,
     over: false,
   };
+  game.next = dealNext(game);
+  bringIn(game);
+  return game;
 }

@@ -1,0 +1,31 @@
+import { fallMsAt, levelFor } from "./levels";
+
+describe("levelFor()", () => {
+  it.each([
+    [0, 1],
+    [9, 1],
+    [10, 2],
+    [25, 3],
+    [140, 15],
+    [200, 21],
+  ])("puts %i rows at level %i, a level every 10 rows", (rows, level) => {
+    expect(levelFor(rows)).toBe(level);
+  });
+});
+
+describe("fallMsAt()", () => {
+  it.each([
+    [1, 1000],
+    [2, 840],
+    [5, 498],
+    [10, 208],
+    [15, 87],
+    [16, 87],
+    [21, 87],
+  ])(
+    "falls a row at level %i in %i ms, as fast as level 15 from there on",
+    (level, ms) => {
+      expect(fallMsAt(level)).toBe(ms);
+    },
+  );
+});
