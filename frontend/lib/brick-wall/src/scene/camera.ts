@@ -2,7 +2,7 @@
 
 import { fadeAlpha } from "@fz/core/math";
 import { type Shift, shakeOf } from "@fz/core/motion";
-import type { PixelRect } from "@fz/phaser/layout";
+import { CAMERA_VIEWPORT, CameraShake } from "@fz/phaser/scene";
 import type { Cameras } from "phaser";
 import {
   type FieldMetrics,
@@ -22,8 +22,8 @@ import type { PaintContext, Painter } from "./painter";
  * frame shake whole together.
  */
 export class FieldCamera implements Painter<PaintContext<unknown>> {
-  /** Where the viewport rests on the canvas: the frame's outer edge, in device pixels. */
-  private rest: PixelRect = { x: 0, y: 0, width: 0, height: 0 };
+  /** The viewport, shaken from where it rests on the canvas: the frame's outer edge, in device pixels. */
+  private readonly viewport: CameraShake;
   /** When the level was lost, in the scene's time. */
   private shakenAt = Number.NEGATIVE_INFINITY;
   /** Whether the field is shaken from where it rests. */
@@ -31,15 +31,17 @@ export class FieldCamera implements Painter<PaintContext<unknown>> {
   /** How far the shake moves the field, written each frame it shakes. */
   private readonly shift: Shift = { x: 0, y: 0 };
 
-  constructor(private readonly camera: Cameras.Scene2D.Camera) {}
+  constructor(private readonly camera: Cameras.Scene2D.Camera) {
+    this.viewport = new CameraShake(camera, CAMERA_VIEWPORT);
+  }
 
   /** Frames the camera on the field as it is laid out in a shape, at rest. */
   fit(metrics: FieldMetrics, shape: FieldShape): void {
     const rest = frameBounds(metrics, shape);
-    this.rest = rest;
     this.camera
       .setViewport(rest.x, rest.y, rest.width, rest.height)
       .setScroll(rest.x, rest.y);
+    this.viewport.rest(rest.x, rest.y);
   }
 
   /** Shakes the field, from a time. */
@@ -59,16 +61,14 @@ export class FieldCamera implements Painter<PaintContext<unknown>> {
   }: Readonly<Pick<PaintContext<unknown>, "now" | "metrics">>): void {
     if (!this.shaken) return;
     const since = now - this.shakenAt;
-    const { x, y } = shakeOf(
-      since,
-      SHAKE_MS,
-      SHAKE_CSS_PX * metrics.pixelRatio,
-      fadeAlpha,
-      this.shift,
-    );
-    this.camera.setPosition(
-      this.rest.x - Math.round(x),
-      this.rest.y - Math.round(y),
+    this.viewport.shake(
+      shakeOf(
+        since,
+        SHAKE_MS,
+        SHAKE_CSS_PX * metrics.pixelRatio,
+        fadeAlpha,
+        this.shift,
+      ),
     );
     if (since >= SHAKE_MS) this.shaken = false;
   }
