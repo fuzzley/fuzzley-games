@@ -393,6 +393,18 @@ describe("GameService", () => {
       },
     );
 
+    it("doesn't start at Resume while the game is in play", () => {
+      const game = playingGame();
+      game.takeSounds();
+
+      game.resume();
+
+      expect({ card: game.card(), sounds: game.takeSounds() }).toEqual({
+        card: null,
+        sounds: [],
+      });
+    });
+
     it("counts from 3 again at Resume after it was paused", () => {
       const game = countingGame();
       tickFor(game, COUNT_STEP_MS);

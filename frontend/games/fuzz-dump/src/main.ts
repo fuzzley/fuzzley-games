@@ -1,9 +1,14 @@
-import { provideBrowserGlobalErrorListeners } from "@angular/core";
+import {
+  inject,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { reloadOnStaleChunks } from "@fz/ui/stale_chunks";
 import { THEME_COLOR_ROLE } from "@fz/ui/theme";
 import { AppComponent } from "./app/app.component";
 import { provideFuzzDumpBugReports } from "./app/bug_report/fuzz_dump_bug_reports";
+import { SavedGameService } from "./app/play/saved_game.service";
 import "./app/styles/global.scss";
 
 reloadOnStaleChunks();
@@ -16,6 +21,10 @@ bootstrapApplication(AppComponent, {
     { provide: THEME_COLOR_ROLE, useValue: "page" },
     // The settings drawer offers Report a bug, filed with the settings.
     provideFuzzDumpBugReports(),
+    // The game under way is taken up as the page loads.
+    provideAppInitializer(() => {
+      inject(SavedGameService);
+    }),
   ],
 }).catch((err: unknown) => {
   console.error(err);

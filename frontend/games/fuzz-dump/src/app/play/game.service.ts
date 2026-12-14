@@ -50,6 +50,13 @@ const LOAD_QUESTION: ConfirmRequest = {
   tone: "danger",
 };
 
+/** The events that change what a saved game keeps beyond where the clump in play stands. */
+const SAVE_POINTS: ReadonlySet<PlayEvent["type"]> = new Set([
+  "rested",
+  "pocketed",
+  "shook",
+]);
+
 /** What is said as the game goes on, once the count back into play is done. */
 const RESUMED = "Resumed.";
 
@@ -80,8 +87,6 @@ const RESUMED = "Resumed.";
  * What the rules show changes only as the play hands on an event, so it is
  * a signal; the time of play changes every frame, so the scene reads it
  * through {@link playMs}, never a signal a template would follow.
- *
- * Stand-in (U2): nothing is saved of the play.
  */
 @Injectable({ providedIn: "root" })
 export class GameService extends RunLifecycle {
@@ -112,6 +117,7 @@ export class GameService extends RunLifecycle {
   private readonly resultClosedState = signal(false);
   private readonly resultOpenState = signal(false);
   private readonly newBestState = signal(false);
+  private readonly savePointsState = signal(0);
 
   /** The game as the rules show it, as the last event left it. */
   readonly shown = this.shownState.asReadonly();
@@ -183,6 +189,13 @@ export class GameService extends RunLifecycle {
 
   /** Whether the ended game set a new best. */
   readonly newBest = this.newBestState.asReadonly();
+
+  /**
+   * Counts the frames that changed what a saved game keeps beyond where the
+   * clump in play stands: each rest, pocketing and shake, for the game to
+   * be saved at, rather than at every move.
+   */
+  readonly savePoints = this.savePointsState.asReadonly();
 
   constructor() {
     super();
@@ -355,6 +368,9 @@ export class GameService extends RunLifecycle {
     this.lineState.set(lineAfter(this.lineState(), events));
     const said = describeEvents(events);
     if (said !== null) this.announcer.say(said);
+    if (events.some(({ type }) => SAVE_POINTS.has(type))) {
+      this.savePointsState.update((points) => points + 1);
+    }
     if (events.some(({ type }) => type === "over")) this.end();
   }
 

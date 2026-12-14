@@ -29,7 +29,7 @@ export function goldenSeed(golden: GoldenGame): () => number {
 
 /**
  * Plays the game in play on through the service, a frame of
- * `SCRIPTED_FRAME_MS` at a time, until it ends, and returns
+ * `SCRIPTED_FRAME_MS` at a time, until it ends or `stop` says, and returns
  * each frame: once the pile is at rest and the clump may move, it hands the
  * service a script's commands for the clump in play, once for each.
  *
@@ -39,11 +39,12 @@ export function playScripted(
   game: GameService,
   announcer: AnnouncerService,
   script: Script,
+  stop: () => boolean = () => false,
 ): readonly PlayedFrame[] {
   const frames: PlayedFrame[] = [];
   let busyUntil = playMsAtStep(stepOf(0));
   let scriptedFor = -1;
-  while (!game.ended()) {
+  while (!game.ended() && !stop()) {
     if (frames.length >= MOST_FRAMES) {
       throw new RangeError(
         `A scripted game outlasted ${String(MOST_FRAMES)} frames.`,
