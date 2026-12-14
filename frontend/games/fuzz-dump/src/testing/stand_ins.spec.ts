@@ -17,7 +17,6 @@ const STAND_INS_LEFT: readonly string[] = [
   "U2 src/app/app.component.ts",
   "U2 src/app/app.component.ts",
   "U2 src/app/play/game.service.ts",
-  "U4 src/app/app.component.ts",
 ];
 
 /** The build's gates passed, such as "G1". */

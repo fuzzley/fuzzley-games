@@ -8,6 +8,7 @@ import { ConfirmDialogComponent } from "@fz/ui/confirm";
 import { BarComponent } from "./bar/bar.component";
 import { BoardComponent } from "./board/board.component";
 import { ControlsComponent } from "./controls/controls.component";
+import { HelpComponent } from "./help/help.component";
 import { GameService } from "./play/game.service";
 import { type GameEnd, ResultComponent } from "./result/result.component";
 import { SettingsComponent } from "./settings/settings.component";
@@ -19,8 +20,8 @@ import { SettingsService } from "./settings/settings.service";
  *
  * Under the board, or beside it on a short screen on its side, the deck
  * keeps room for Pocket and Shake, and holds Waiting where the bar has no
- * room for it. The dialogs are the settings, the ended game's card, the one
- * confirm dialog and the bug report.
+ * room for it. The dialogs are the settings, How to play, the ended game's
+ * card, the one confirm dialog and the bug report.
  *
  * The board takes the focus as a game begins, as the page loads or after a
  * new game, and whenever the last dialog over it closes, so the keys play at
@@ -37,6 +38,7 @@ import { SettingsService } from "./settings/settings.service";
     BugReportDialogComponent,
     ConfirmDialogComponent,
     ControlsComponent,
+    HelpComponent,
     PlayRoomDirective,
     ResultComponent,
     SettingsComponent,
@@ -56,11 +58,7 @@ export class AppComponent {
 
   protected readonly settingsOpen = signal(false);
 
-  /**
-   * Whether How to play is open, as the bar and Start's card ask.
-   *
-   * Stand-in (U4): nothing shows How to play yet, so it opens nothing.
-   */
+  /** Whether How to play is open, as the bar and Start's card ask. */
   protected readonly helpOpen = signal(false);
 
   /**

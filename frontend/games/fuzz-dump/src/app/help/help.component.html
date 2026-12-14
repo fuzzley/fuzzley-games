@@ -1,0 +1,51 @@
+<fz-help-dialog [open]="open()" (closed)="closed.emit()">
+  <p>
+    Clumps of fuzzballs fall into the board. Move and turn each clump so it
+    fits. When you fill a row from wall to wall, it clears. If a clump has no
+    room to come in, the game is over.
+  </p>
+  <p>
+    Waiting shows the clumps still to come, in no order. The fuzzballs your
+    clump will land on look up at it. They smile if it fits with no gap.
+  </p>
+  <p>
+    Clearing rows builds static. When the meter is full, you can press Shake.
+    Every fuzzball lets go and tumbles down into the holes.
+  </p>
+
+  @let shown = controls();
+  <table aria-label="Controls">
+    <thead>
+      <tr>
+        <td></td>
+        <th scope="col">Keys</th>
+        @for (way of shown.ways; track way.id) {
+          <th scope="col">{{ way.name }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of shown.rows; track row.id) {
+        <tr>
+          <th scope="row">{{ row.name }}</th>
+          <td>
+            @for (choice of row.keys; track $index) {
+              @if (!$first) {
+                or
+              }
+              @for (key of choice; track key) {
+                @if (!$first) {
+                  &ngsp;
+                }
+                <kbd>{{ key }}</kbd>
+              }
+            }
+          </td>
+          @for (cell of row.touch; track $index) {
+            <td>{{ cell }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</fz-help-dialog>

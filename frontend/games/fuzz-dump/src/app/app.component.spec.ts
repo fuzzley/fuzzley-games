@@ -163,6 +163,43 @@ describe("AppComponent", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("opens How to play from the bar", async () => {
+    await renderApp();
+    const user = userEvent.setup();
+    await openBarMenu(user);
+
+    await user.click(screen.getByRole("menuitem", { name: "How to play" }));
+
+    expect(
+      await screen.findByRole("dialog", { name: "How to play" }),
+    ).toBeVisible();
+  });
+
+  it("opens How to play from Start's card", async () => {
+    await renderApp();
+
+    await userEvent.click(screen.getByRole("button", { name: "How to play" }));
+
+    expect(
+      await screen.findByRole("dialog", { name: "How to play" }),
+    ).toBeVisible();
+  });
+
+  it("shuts How to play as it asks to close", async () => {
+    await renderApp();
+    const user = userEvent.setup();
+    await openBarMenu(user);
+    await user.click(screen.getByRole("menuitem", { name: "How to play" }));
+
+    await user.click(
+      await screen.findByRole("button", { name: "Close How to play" }),
+    );
+
+    expect(
+      screen.queryByRole("dialog", { name: "How to play" }),
+    ).not.toBeInTheDocument();
+  });
+
   describe("a bug report", () => {
     installCompressionStreams();
 

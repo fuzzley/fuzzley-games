@@ -24,6 +24,7 @@
 <fz-announcer />
 
 <app-settings [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
+<app-help [open]="helpOpen()" (closed)="helpOpen.set(false)" />
 <app-result [open]="resultOpen()" [end]="end()" (newGame)="newGame()" />
 <fz-confirm-dialog />
 <fz-bug-report-dialog [touch]="viewport.isTouchScreen()" />
