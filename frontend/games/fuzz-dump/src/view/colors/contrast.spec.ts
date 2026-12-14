@@ -1,0 +1,82 @@
+import path from "node:path";
+import { colorNumber } from "@fz/phaser/color";
+import { FUZZBALL } from "@fz/style/fuzzball";
+import { stylesheetPalettes } from "@fz/style/testing";
+import { against, holdContrast } from "@fz/style/testing/contrast";
+import { KIND_IDS } from "../../rules/clumps/shapes";
+import { ART_ROLES, artPalette } from "./art_palette";
+
+/** A color, named for what it draws. */
+type Named = readonly [string, number];
+
+/** The game's palettes, as its global stylesheet sets them. */
+const PALETTES = stylesheetPalettes(
+  // Built from `import.meta.dirname`, since jsdom's `URL` isn't Node's.
+  path.join(import.meta.dirname, "../../app/styles/global.scss"),
+);
+
+/** The eyes every fuzzball wears, as the house's fuzzball has them, and worry's brows over them. */
+const EYES = colorNumber(FUZZBALL.ink);
+
+/** The least contrast a lane keeps against the board, and a lit lane against both: about as far apart as the design's lanes stand. */
+const SHADE = 1.07;
+
+// Everything the player must tell from what it lies on keeps 3:1, the bar
+// for graphics, in every palette: each kind, which a tuft of its fluff
+// takes too; the tray's edges, its rails, floor, knobs and rim, which show
+// where a clump may go; static, which fills the rails, lights their knobs
+// once full and runs along a row as it clears; and the cores of static's
+// sparks, at the rails' tops and the head of a row's static. Each lies on
+// the board, in the sky and in the tray, and on its lanes, lit or not. The
+// eyes keep it against each kind, and so do worry's brows, which are drawn
+// in the eyes' ink.
+//
+// A lane against the board, and a lit lane against either, keep only a
+// shade, as the design's do: each kind keeps 3:1 against them all, so no
+// lane may stand further off the board. They keep 1.07:1 at the least, so
+// the lanes, and the lanes the clump in play lights in place of any mark
+// where it will land, never fade into the board.
+//
+// Some keep less, which a player needn't tell apart. The wall round the
+// board, which only frames it, as the tray's edges show where play ends.
+// Static against the empty rail: no ink keeps 3:1 against both the board
+// and a rail that keeps 3:1 against it, so the static runs wider than the
+// rail, and its sides and its end are told against the board. A row's
+// static against the fuzzballs it runs across, which frizz as it reaches
+// them. And a spark's halo, drawn faint beneath its core.
+describe("the art's contrast", () => {
+  holdContrast(({ id, mode }) => {
+    const palette = artPalette(PALETTES.rolesIn(id, ART_ROLES), mode);
+    const grounds: readonly Named[] = [
+      ["board", palette.tray],
+      ["lane", palette.lane],
+      ["lit lane", palette.laneLit],
+    ];
+    const kinds = KIND_IDS.map((kind): Named => [
+      `${kind} fuzzball`,
+      palette.kinds[kind],
+    ]);
+    const marks: readonly Named[] = [
+      ...kinds,
+      ["tray's edge", palette.edge],
+      ["static", palette.static],
+      ["spark's core", palette.sparkCore],
+    ];
+    return [
+      ...grounds.flatMap(([ground, color]) => against(ground, color, marks)),
+      ...kinds.flatMap(([kind, color]) =>
+        against(kind, color, [["eyes", EYES]]),
+      ),
+      ...against(
+        "board",
+        palette.tray,
+        [
+          ["lane", palette.lane],
+          ["lit lane", palette.laneLit],
+        ],
+        SHADE,
+      ),
+      ...against("lane", palette.lane, [["lit lane", palette.laneLit]], SHADE),
+    ];
+  });
+});
