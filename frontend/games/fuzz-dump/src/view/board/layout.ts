@@ -55,6 +55,8 @@ export interface BoardLayout {
   readonly floor: PixelRect;
   /** Each column's lane, from the left wall, from the rim to the floor. */
   readonly lanes: readonly PixelRect[];
+  /** How large each part of the tray is, as the board's atlas bakes it. */
+  readonly trayLook: TrayLook;
   /** The whole board in CSS pixels, which the shell is told. */
   readonly css: CssRect;
   /** The sky and the tray in CSS pixels, which the layout check measures in squares. */
@@ -113,6 +115,7 @@ export function layoutOf(viewport: Viewport): BoardLayout {
       x: tray.x + column * square,
       width: square,
     })),
+    trayLook: look,
     css: cssRectOf(board, pixelRatio),
     squaresCss: cssRectOf(squares, pixelRatio),
   };

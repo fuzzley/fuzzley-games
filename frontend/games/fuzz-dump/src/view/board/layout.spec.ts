@@ -171,6 +171,12 @@ describe("layoutOf()", () => {
     });
   });
 
+  it("carries the tray's look at its square, as the board's atlas bakes it", () => {
+    const { trayLook, square } = layoutOf(viewport(390, 844, 3));
+
+    expect(trayLook).toEqual(trayLookOf({ unit: square, pixelRatio: 3 }));
+  });
+
   it("makes the board the rails, the squares between them and the floor under them", () => {
     const { board, rails, squares, floor } = layoutOf(viewport(390, 844, 3));
 

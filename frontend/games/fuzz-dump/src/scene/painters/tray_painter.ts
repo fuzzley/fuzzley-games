@@ -2,9 +2,9 @@ import type { PixelRect } from "@fz/phaser/layout";
 import type { GameObjects, Scene } from "phaser";
 import { COLUMNS, ROWS, SKY_ROWS } from "../../rules/tray/tray";
 import type { TrayPart } from "../../view/art/frame_names";
-import { laneFrame } from "../../view/art/tray";
+import { type TrayLook, laneFrame } from "../../view/art/tray";
 import type { Frame } from "../../view/board/frame";
-import type { BoardLayout } from "../../view/board/layout";
+import type { BoardLayout, Rails } from "../../view/board/layout";
 import type { TrayPalette } from "../../view/colors/palette";
 import { ATLAS } from "../atlas";
 import { TileRun } from "./tile_run";
@@ -19,7 +19,7 @@ const LANE_TILES = ROWS - SKY_ROWS;
  */
 const RAIL_TILES = LANE_TILES + 2;
 
-/** Draws one rail: its empty part above the static, the static climbing it with its round top, and the knob on its top. */
+/** Draws the rail on one side of the tray: its empty part above the static, the static climbing it with its round top, and the knob on its top. */
 class RailPainter {
   /** The empty rail, above the static. */
   readonly empty: TileRun;
@@ -31,8 +31,9 @@ class RailPainter {
   readonly knob: GameObjects.Image;
 
   constructor(
-    private readonly scene: Scene,
+    scene: Scene,
     layer: GameObjects.Layer,
+    private readonly side: keyof Rails,
   ) {
     this.empty = new TileRun(scene, layer, "rail", RAIL_TILES);
     this.fill = new TileRun(scene, layer, "rail-fill", RAIL_TILES);
@@ -45,43 +46,46 @@ class RailPainter {
   }
 
   /**
-   * Draws the rail in its room: the static as high as it stands, at an alpha,
-   * its round top inside it, cut down to the static's height where that is
-   * less, the empty rail, centered in the room, only above it, and the knob
-   * on the room's top, full while the rails spark.
+   * Draws the rail in its room as a frame has it, its parts as large as the
+   * tray's look has them: the static as high as it stands, at the frame's
+   * alpha, its round top inside it, cut down to the static's height where
+   * that is less, the empty rail, centered in the room, only above it, and
+   * the knob on the room's top, full while the frame's rails spark.
    */
   draw(
-    rail: PixelRect,
-    standing: PixelRect,
-    alpha: number,
-    sparks: boolean,
+    { railStatic, railStaticAlpha, railsSpark }: Frame,
+    { rails, trayLook: look }: BoardLayout,
   ): void {
-    const empty = this.scene.textures.getFrame(ATLAS, "rail").width;
+    const rail = rails[this.side];
+    const standing = railStatic[this.side];
     this.empty.lay(
       "rail",
-      rail.x + (rail.width - empty) / 2,
+      rail.x + (rail.width - look.rail) / 2,
       rail.y,
       standing.y - rail.y,
     );
-    this.drawStatic(standing, alpha);
-    const knob: TrayPart = sparks ? "rail-knob-full" : "rail-knob";
+    this.drawStatic(standing, look, railStaticAlpha);
+    const knob: TrayPart = railsSpark ? "rail-knob-full" : "rail-knob";
     if (this.knob.frame.name !== knob) this.knob.setFrame(knob);
     this.knob.setPosition(rail.x + rail.width / 2, rail.y);
   }
 
   /** Draws the static as high as it stands, at an alpha, its round top inside it, or none while it stands at nothing. */
-  private drawStatic(standing: PixelRect, alpha: number): void {
+  private drawStatic(
+    standing: PixelRect,
+    { fill, fillTop }: TrayLook,
+    alpha: number,
+  ): void {
     const { end } = this;
     if (standing.height <= 0) {
       end.setVisible(false);
       this.fill.hide();
       return;
     }
-    const top = this.scene.textures.getFrame(ATLAS, "rail-fill-end");
-    const shown = Math.min(top.height, standing.height);
+    const shown = Math.min(fillTop, standing.height);
     end
-      .setCrop(0, top.height - shown, top.width, shown)
-      .setPosition(standing.x, standing.y + shown - top.height)
+      .setCrop(0, fillTop - shown, fill, shown)
+      .setPosition(standing.x, standing.y + shown - fillTop)
       .setAlpha(alpha)
       .setVisible(true);
     this.fill.lay(
@@ -124,8 +128,8 @@ export class TrayPainter {
       () => new TileRun(scene, layer, "lane", LANE_TILES),
     );
     this.rails = {
-      left: new RailPainter(scene, layer),
-      right: new RailPainter(scene, layer),
+      left: new RailPainter(scene, layer, "left"),
+      right: new RailPainter(scene, layer, "right"),
     };
     this.floor = scene.add.image(0, 0, ATLAS, "floor").setOrigin(0);
     this.rim = scene.add.image(0, 0, ATLAS, "rim").setOrigin(0);
@@ -158,15 +162,10 @@ export class TrayPainter {
         this.lanes[column]?.lay(shows, lane.x, lane.y, lane.height);
       }
     }
-    const { railStatic, railStaticAlpha, railsSpark } = frame;
-    const { left, right } = layout.rails;
-    this.rails.left.draw(left, railStatic.left, railStaticAlpha, railsSpark);
-    this.rails.right.draw(right, railStatic.right, railStaticAlpha, railsSpark);
+    this.rails.left.draw(frame, layout);
+    this.rails.right.draw(frame, layout);
     this.floor.setPosition(layout.floor.x, layout.floor.y);
-    const { tray } = layout;
-    this.rim.setPosition(
-      tray.x,
-      tray.y - Math.floor(this.rim.frame.height / 2),
-    );
+    const { tray, trayLook } = layout;
+    this.rim.setPosition(tray.x, tray.y - Math.floor(trayLook.rim / 2));
   }
 }

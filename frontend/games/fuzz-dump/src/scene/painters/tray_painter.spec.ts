@@ -187,6 +187,24 @@ describe("TrayPainter", () => {
       );
     });
 
+    it("centers each empty rail in its room, as wide as the atlas bakes it", async () => {
+      const { scene } = await startBoard(withStatic(0));
+
+      const empty = scene.textures.getFrame(ATLAS, "rail").width;
+      const { rails } = scene.layout;
+      expect(
+        SIDES.map((side) => [
+          ...new Set(
+            showing(scene, "rail")
+              .filter(inRail(rails[side]))
+              .map(({ x }) => x),
+          ),
+        ]),
+      ).toEqual(
+        SIDES.map((side) => [rails[side].x + (rails[side].width - empty) / 2]),
+      );
+    });
+
     it("fills each rail with the static as high as the meter, its round top inside, the empty rail only above it", async () => {
       const shown = watchCrops();
       const { scene } = await startBoard(withStatic(SHAKE_COST / 2));

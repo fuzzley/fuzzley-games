@@ -58,6 +58,8 @@ export interface TrayLook {
   readonly rail: number;
   /** A rail's static's width, and the room each rail takes beside the tray, which its static fills. */
   readonly fill: number;
+  /** The round top of a rail's static, high: half its width, rounded up. */
+  readonly fillTop: number;
   /** The knob on each rail's top, across, its middle on the middle of the rail's top. */
   readonly knob: number;
   /** How far each rail stands above the rim. */
@@ -73,9 +75,11 @@ export interface TrayLook {
  */
 export function trayLookOf(scale: ArtScale): TrayLook {
   const rail = widthOf(TRAY_SIZES.rail, scale);
+  const fill = rail + 2 * widthOf(TRAY_SIZES.fillPast, scale);
   return {
     rail,
-    fill: rail + 2 * widthOf(TRAY_SIZES.fillPast, scale),
+    fill,
+    fillTop: Math.ceil(fill / 2),
     knob: widthOf(TRAY_SIZES.knob, scale),
     rise: Math.round(TRAY_SIZES.rise * scale.unit),
     rim: widthOf(TRAY_SIZES.rim, scale),
@@ -122,9 +126,12 @@ function disc(name: TrayPart, width: number, color: number): ArtFrame {
 }
 
 /** Returns the round top of a rail's static, a half disc as wide as it, its flat side at the frame's foot. */
-function roundTop(name: TrayPart, fill: number, color: number): ArtFrame {
+function roundTop(
+  name: TrayPart,
+  { fill, fillTop: height }: TrayLook,
+  color: number,
+): ArtFrame {
   const radius = fill / 2;
-  const height = Math.ceil(radius);
   const points: Point[] = Array.from(
     { length: ROUND_TOP_POINTS + 1 },
     (_, i) => {
@@ -171,7 +178,7 @@ export function trayFrames(
       case "rail-fill":
         return filled(part, look.fill, square, palette.static);
       case "rail-fill-end":
-        return roundTop(part, look.fill, palette.static);
+        return roundTop(part, look, palette.static);
       case "rail-knob":
         return disc(part, look.knob, palette.edge);
       case "rail-knob-full":

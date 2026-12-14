@@ -61,6 +61,7 @@ describe("trayLookOf", () => {
     expect(trayLookOf(SPEC_SCALE)).toEqual({
       rail: 10,
       fill: 16,
+      fillTop: 8,
       knob: 30,
       rise: 110,
       rim: 4,
@@ -71,6 +72,7 @@ describe("trayLookOf", () => {
     expect(trayLookOf(SMALLEST_SCALE)).toEqual({
       rail: 3,
       fill: 7,
+      fillTop: 4,
       knob: 8,
       rise: 29,
       rim: 2,
@@ -116,7 +118,7 @@ describe("trayFrames", () => {
     },
   );
 
-  it("rounds the static's top, a half disc as wide as the static, flat at its foot", () => {
+  it("rounds the static's top, a half disc as wide and as high as the look has it, flat at its foot", () => {
     const frame = partNamed("rail-fill-end");
     const points = frame.commands
       .filter(isPolygon)
@@ -126,12 +128,14 @@ describe("trayFrames", () => {
 
     expect({
       width: frame.width,
+      height: frame.height,
       left: Math.min(...xs),
       right: Math.max(...xs),
       foot: Math.max(...ys),
       top: Math.min(...ys),
     }).toEqual({
       width: trayLookOf(SPEC_SCALE).fill,
+      height: trayLookOf(SPEC_SCALE).fillTop,
       left: 0,
       right: expect.closeTo(frame.width, 9) as unknown,
       foot: frame.height,
