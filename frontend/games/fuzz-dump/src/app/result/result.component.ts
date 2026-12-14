@@ -2,6 +2,7 @@ import { Component, computed, input, output } from "@angular/core";
 import { formatPoints } from "@fz/core/format";
 import { type ResultFigure, ResultDialogComponent } from "@fz/game-ui/result";
 import type { IconName } from "@fz/ui/icon";
+import { GAME_OVER } from "../../rules/run/describe";
 
 /** Describes an ended game as its card shows it. */
 export interface GameEnd {
@@ -37,7 +38,7 @@ export class ResultComponent {
   readonly newGame = output();
 
   protected readonly title = computed(() =>
-    this.end().newBest ? "New best" : "Game over",
+    this.end().newBest ? "New best" : GAME_OVER,
   );
 
   protected readonly icon = computed<IconName | null>(() =>

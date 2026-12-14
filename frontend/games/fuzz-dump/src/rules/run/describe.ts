@@ -1,7 +1,8 @@
 // The words a screen reader says for what a step did, and the line under
 // the board that shows some of them (C12): each clump as it comes in, what
-// each clear did, the meter filling, a level gone up, and the end; and each
-// shape's name, which the shell shows too.
+// each clear did, the meter filling, a level gone up, and the end; what it
+// says as the game pauses and goes on; and the names the shell shows too:
+// each shape's, and the ended game's.
 
 import { count, formatPoints } from "@fz/core/format";
 import type { ShapeId } from "../clumps/shapes";
@@ -26,6 +27,9 @@ export const SHAPE_NAMES: Readonly<Record<ShapeId, ShapeName>> = {
   "zigzag-left": { one: "left zigzag", many: "left zigzags" },
 };
 
+/** What an ended game is called, but where it set a new best. */
+export const GAME_OVER = "Game over";
+
 /** Returns a shape's name as it is said coming in, a sentence of its own: "Stick of 3". */
 export function shapeWords(shape: ShapeId): string {
   const { one } = SHAPE_NAMES[shape];
@@ -45,6 +49,24 @@ export function lineOf(event: PlayEvent): string | null {
     return newShapes ? `Level ${level}, new shapes` : `Level ${level}`;
   }
   return null;
+}
+
+/**
+ * Returns the line under the board after events heard together, such as a
+ * frame's: what the last rest or shake among them showed, as
+ * {@link lineOf} words it, which may be nothing, or the line before where
+ * nothing came to rest or shook.
+ */
+export function lineAfter(
+  line: string | null,
+  events: readonly PlayEvent[],
+): string | null {
+  let shown = line;
+  for (const event of events) {
+    if (event.type === "rested" || event.type === "shook") shown = null;
+    shown = lineOf(event) ?? shown;
+  }
+  return shown;
 }
 
 /**
@@ -86,7 +108,7 @@ export function describeEvent(event: PlayEvent): string | null {
     case "level":
       return lineOf(event);
     case "over":
-      return "Game over";
+      return GAME_OVER;
     case "moved":
     case "turned":
     case "refused":
@@ -108,4 +130,14 @@ function clearWords(
   }
   const words = `${count(rows, "row", "rows")}, ${formatPoints(points)} points`;
   return chain ? `Chain, ${words}` : words;
+}
+
+/** Returns what is said as the game pauses: "Paused. Score 1,200. Press Enter to resume." */
+export function describePause(score: number): string {
+  return `Paused. Score ${formatPoints(score)}. Press Enter to resume.`;
+}
+
+/** Returns what is said as a paused game goes on, once the count back into play is done. */
+export function describeResume(): string {
+  return "Resumed.";
 }

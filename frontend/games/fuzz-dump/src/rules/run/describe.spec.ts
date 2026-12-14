@@ -10,7 +10,15 @@ import { SHAKE_COST } from "../game/scoring";
 import { shake } from "../game/shake";
 import type { PlayEvent } from "../play/events";
 import { stepOf } from "../play/steps";
-import { describeEvent, describeEvents, lineOf, shapeWords } from "./describe";
+import {
+  describeEvent,
+  describeEvents,
+  describePause,
+  describeResume,
+  lineAfter,
+  lineOf,
+  shapeWords,
+} from "./describe";
 
 /** Returns the event of a rest that left a record. */
 function restedWith(record: RestRecord | null): PlayEvent {
@@ -131,5 +139,70 @@ describe("lineOf()", () => {
     [{ type: "over", at: stepOf(900), byRest: true }, null],
   ])("shows %j as %j", (event, line) => {
     expect(lineOf(event)).toBe(line);
+  });
+});
+
+describe("lineAfter()", () => {
+  const rested = restedWith(drop(gameOfScene("a-clump")));
+  const game = gameOfScene("a-clump");
+  game.static = SHAKE_COST;
+  const shook = shookWith(shake(game));
+
+  it("shows only what came after the last rest", () => {
+    expect(
+      lineAfter(null, [
+        { type: "level", level: 2, newShapes: true },
+        rested,
+        { type: "meterFull" },
+      ]),
+    ).toBe("Shake ready");
+  });
+
+  it("shows only what came after the last shake", () => {
+    expect(
+      lineAfter(null, [
+        { type: "meterFull" },
+        shook,
+        { type: "level", level: 3, newShapes: false },
+      ]),
+    ).toBe("Level 3");
+  });
+
+  it("keeps the line where nothing came to rest or shook", () => {
+    expect(
+      lineAfter("Shake ready", [
+        { type: "moved", by: 1 },
+        { type: "stepped" },
+        { type: "arrived", shape: "tee", fromPocket: false },
+      ]),
+    ).toBe("Shake ready");
+  });
+
+  it.each<[string, PlayEvent]>([
+    ["a rest", rested],
+    ["a shake", shook],
+  ])("shows nothing after %s that shows nothing", (_, event) => {
+    expect(lineAfter("Shake ready", [event])).toBeNull();
+  });
+
+  it.each<[string, PlayEvent]>([
+    ["a rest", rested],
+    ["a shake", shook],
+  ])("shows nothing of what came before %s among the events", (_, event) => {
+    expect(lineAfter(null, [{ type: "meterFull" }, event])).toBeNull();
+  });
+});
+
+describe("describePause()", () => {
+  it("says the score and the key that resumes", () => {
+    expect(describePause(1200)).toBe(
+      "Paused. Score 1,200. Press Enter to resume.",
+    );
+  });
+});
+
+describe("describeResume()", () => {
+  it("says the game resumed", () => {
+    expect(describeResume()).toBe("Resumed.");
   });
 });

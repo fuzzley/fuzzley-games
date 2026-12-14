@@ -7,6 +7,7 @@ import {
   type ReportState,
 } from "@fz/game-ui/bug_report";
 import type { Game } from "../../rules/game/game";
+import { GAME_OVER } from "../../rules/run/describe";
 import { reportedGameOf } from "../../rules/run/saved_game";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
@@ -20,7 +21,7 @@ function onOrOff(name: string, on: boolean): string {
 
 /**
  * Returns where a game stands, as a report's summary ends: not started,
- * in play, paused, or "Game over", as the end card says.
+ * in play, paused, or over, in the words the announcer says it ends with.
  */
 function standing(outcome: RunStage): string {
   switch (outcome) {
@@ -31,7 +32,7 @@ function standing(outcome: RunStage): string {
     case "paused":
       return "Paused";
     case "over":
-      return "Game over";
+      return GAME_OVER;
     default:
       // Cleared and won, which this game never reaches, by the stage's name.
       return outcome;

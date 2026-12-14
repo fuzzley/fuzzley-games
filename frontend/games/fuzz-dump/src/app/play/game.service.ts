@@ -6,7 +6,6 @@ import {
   signal,
   untracked,
 } from "@angular/core";
-import { formatPoints } from "@fz/core/format";
 import { type RunStage, hasEnded, isUnderWay } from "@fz/core/run";
 import { RunNumbers } from "@fz/core/run_numbers";
 import { GAME_RANDOM } from "@fz/game-ui/random";
@@ -29,7 +28,12 @@ import {
 import type { FieldSteer } from "../../rules/play/field";
 import { type FuzzDumpPlay, playOf, startPlay } from "../../rules/play/play";
 import type { Step } from "../../rules/play/steps";
-import { describeEvents, lineOf } from "../../rules/run/describe";
+import {
+  describeEvents,
+  describePause,
+  describeResume,
+  lineAfter,
+} from "../../rules/run/describe";
 import type { Timing } from "../../rules/timing";
 import type { BoardCommand } from "../../view/input/commands";
 import type { SoundName } from "../../view/sounds/sounds";
@@ -63,9 +67,6 @@ const SAVE_POINTS: ReadonlySet<PlayEvent["type"]> = new Set([
   "pocketed",
   "shook",
 ]);
-
-/** What is said as the game goes on, once the count back into play is done. */
-const RESUMED = "Resumed.";
 
 /**
  * Plays the game: holds its play, moves it on by the time the board's
@@ -311,7 +312,7 @@ export class GameService extends RunLifecycle {
     this.outcomeState.set("paused");
     for (const way of HELD_WAYS) this.queued.push({ type: "letGo", way });
     this.cued.push("pause");
-    this.announcer.say(pausedWords(this.shownState().score));
+    this.announcer.say(describePause(this.shownState().score));
   }
 
   /**
@@ -357,7 +358,7 @@ export class GameService extends RunLifecycle {
   takeUp(game: Game, reported = false): void {
     this.begin(playOf(game), "paused", reported);
     this.handRelaxed(this.settings.settings().relaxed);
-    this.announcer.say(pausedWords(game.score));
+    this.announcer.say(describePause(game.score));
   }
 
   /**
@@ -437,7 +438,7 @@ export class GameService extends RunLifecycle {
     }
     this.countState.set(null);
     this.cued.push("resume");
-    this.announcer.say(RESUMED);
+    this.announcer.say(describeResume());
   }
 
   /**
@@ -490,26 +491,4 @@ export class GameService extends RunLifecycle {
   private create(): FuzzDumpPlay {
     return startPlay(this.numbers.next().seed);
   }
-}
-
-/**
- * Returns the line under the board after a frame's events: what the last
- * rest or shake among them showed, as `lineOf()` words it, which may be
- * nothing, or the line before where nothing came to rest or shook.
- */
-function lineAfter(
-  line: string | null,
-  events: readonly PlayEvent[],
-): string | null {
-  let shown = line;
-  for (const event of events) {
-    if (event.type === "rested" || event.type === "shook") shown = null;
-    shown = lineOf(event) ?? shown;
-  }
-  return shown;
-}
-
-/** Returns what is said as the game pauses: "Paused. Score 1,200. Press Enter to resume." */
-function pausedWords(score: number): string {
-  return `Paused. Score ${formatPoints(score)}. Press Enter to resume.`;
 }
