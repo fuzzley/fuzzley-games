@@ -52,10 +52,90 @@ describe("SwipeReader", () => {
       ]);
     });
 
-    it("moves the clump back as the finger comes back", () => {
-      expect(dragged(swiping(), at(80, 0), at(79, 0))).toEqual([
+    it("moves the clump back as the finger comes a whole square back", () => {
+      expect(dragged(swiping(), at(80, 0), at(40, 0))).toEqual([
         { type: "move", by: 1 },
         { type: "move", by: 1 },
+        { type: "move", by: -1 },
+      ]);
+    });
+
+    it("moves nothing back as the finger comes under a square back", () => {
+      expect(dragged(swiping(), at(80, 0), at(40.1, 0))).toEqual([
+        { type: "move", by: 1 },
+        { type: "move", by: 1 },
+      ]);
+    });
+
+    it("moves nothing more as the finger rests just either side of the square's edge", () => {
+      expect(
+        dragged(swiping(), at(40, 0), at(39.9, 0), at(40.1, 0), at(39.9, 0)),
+      ).toEqual([{ type: "move", by: 1 }]);
+    });
+
+    it.each<[string, readonly PointerSample[]]>([
+      ["one sample", [at(140, 0)]],
+      ["two samples", [at(70, 0), at(140, 0)]],
+    ])(
+      "moves 3 columns at a fast sweep of 3.5 squares in %s",
+      (_samples, samples) => {
+        expect(dragged(swiping(), ...samples)).toEqual([
+          { type: "move", by: 1 },
+          { type: "move", by: 1 },
+          { type: "move", by: 1 },
+        ]);
+      },
+    );
+
+    it("moves nothing short of the next square's edge after a move", () => {
+      const reader = swiping();
+      reader.drag(at(50, 0), SQUARE);
+
+      expect(reader.drag(at(79.9, 0), SQUARE)).toEqual([]);
+    });
+
+    it("moves again at the next square's edge after a move, however far past the last the finger went", () => {
+      const reader = swiping();
+      reader.drag(at(50, 0), SQUARE);
+
+      expect(reader.drag(at(80, 0), SQUARE)).toEqual([{ type: "move", by: 1 }]);
+    });
+
+    it("moves nothing back as the finger turns back under a square from the furthest it went", () => {
+      const reader = swiping();
+      reader.drag(at(50, 0), SQUARE);
+      reader.drag(at(79, 0), SQUARE);
+
+      expect(reader.drag(at(39.1, 0), SQUARE)).toEqual([]);
+    });
+
+    it("moves the clump back as the finger turns back a whole square from the furthest it went", () => {
+      const reader = swiping();
+      reader.drag(at(50, 0), SQUARE);
+      reader.drag(at(79, 0), SQUARE);
+
+      expect(reader.drag(at(39, 0), SQUARE)).toEqual([
+        { type: "move", by: -1 },
+      ]);
+    });
+
+    it("moves the clump right as the finger turns back a whole square from the furthest it went left", () => {
+      const reader = swiping();
+      reader.drag(at(-50, 0), SQUARE);
+      reader.drag(at(-79, 0), SQUARE);
+
+      expect(reader.drag(at(-39, 0), SQUARE)).toEqual([
+        { type: "move", by: 1 },
+      ]);
+    });
+
+    it("counts on from the edge of its turn as the finger keeps coming back", () => {
+      expect(
+        dragged(swiping(), at(100, 0), at(50, 0), at(20.1, 0), at(20, 0)),
+      ).toEqual([
+        { type: "move", by: 1 },
+        { type: "move", by: 1 },
+        { type: "move", by: -1 },
         { type: "move", by: -1 },
       ]);
     });

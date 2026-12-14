@@ -14,11 +14,13 @@ const LET_GO_DOWN: Command = { type: "letGo", way: "down" };
 /**
  * Reads a finger's swipes on the board as commands (C10), from where it is
  * at each moment and the square's size in CSS pixels: a drag across moves
- * the clump a column for each square the finger travels from where it was
- * put down; a drag down holds the clump going down until the finger lifts,
- * and, where Flick to drop is on, a flick down drops it; a swipe up tucks
- * it into the pocket; and a tap turns it. The drag's first stretch decides
- * its way, which then stays.
+ * the clump a column for each square the finger travels, counted on from
+ * where it went down, then from the edge of the last square it moved the
+ * clump by, and back from the furthest it went since, so a change of way
+ * takes a whole square; a drag down holds the clump going down until the
+ * finger lifts, and, where Flick to drop is on, a flick down drops it; a
+ * swipe up tucks it into the pocket; and a tap turns it. The drag's first
+ * stretch decides its way, which then stays.
  *
  * Make one for each scene, hand it one finger at a time, and let go of the
  * finger as the player looks away, since its lifting may never come.
@@ -26,8 +28,12 @@ const LET_GO_DOWN: Command = { type: "letGo", way: "down" };
 export class SwipeReader {
   /** The finger down, or null between swipes. */
   private finger: Finger | null = null;
-  /** How many columns the drag has moved the clump, to the right, or to the left below 0. */
-  private columns = 0;
+  /** Where across the canvas the drag counts its next square on from: where the finger went down, or the edge of the last square it moved the clump by. */
+  private fromX = 0;
+  /** The way the drag last moved the clump, right (1) or left (-1), or 0 before its first move. */
+  private lastBy: -1 | 0 | 1 = 0;
+  /** The furthest the finger has gone that way since the drag last moved the clump, which a move back is counted from. */
+  private furthestX = 0;
   /** Whether the drag holds the clump going down. */
   private holdingDown = false;
   /** Whether the swipe has asked all it will, as one that pockets or drops has. */
@@ -51,6 +57,9 @@ export class SwipeReader {
   press(sample: PointerSample, _squareCss: number): readonly Command[] {
     const released = this.letGo();
     this.finger = new Finger(sample, this.touch);
+    this.fromX = sample.x;
+    this.lastBy = 0;
+    this.furthestX = sample.x;
     this.trail = [sample];
     return released;
   }
@@ -66,7 +75,7 @@ export class SwipeReader {
       case null:
         return NONE;
       case "across":
-        return this.across(sample.x - finger.from.x, squareCss);
+        return this.across(sample.x, squareCss);
       case "down":
         return this.down(sample, squareCss);
       case "up":
@@ -94,23 +103,40 @@ export class SwipeReader {
   letGo(): readonly Command[] {
     const released = this.holdingDown ? [LET_GO_DOWN] : NONE;
     this.finger = null;
-    this.columns = 0;
     this.holdingDown = false;
     this.done = false;
     this.trail = [];
     return released;
   }
 
-  /** Returns the moves that bring the clump to a column for each square the finger is across from where it was put down. */
-  private across(dx: number, squareCss: number): readonly Command[] {
-    const columns = Math.trunc(dx / (this.touch.columnSquares * squareCss));
-    const by = columns > this.columns ? 1 : -1;
-    const moves = Array.from(
-      { length: Math.abs(columns - this.columns) },
-      (): Command => ({ type: "move", by }),
-    );
-    this.columns = columns;
-    return moves;
+  /**
+   * Returns a move back for each whole square the finger has come back
+   * from the furthest it went since the last move, or else a move on for
+   * each whole square it is past the edge the drag counts on from.
+   */
+  private across(x: number, squareCss: number): readonly Command[] {
+    const square = this.touch.columnSquares * squareCss;
+    if ((x - this.furthestX) * this.lastBy > 0) this.furthestX = x;
+    const back = Math.trunc(((this.furthestX - x) * this.lastBy) / square);
+    if (back > 0) {
+      this.fromX = this.furthestX - this.lastBy * back * square;
+      return this.moved(this.lastBy > 0 ? -1 : 1, back, x);
+    }
+    const on = Math.trunc((x - this.fromX) / square);
+    if (on === 0) return NONE;
+    this.fromX += on * square;
+    return this.moved(on > 0 ? 1 : -1, Math.abs(on), x);
+  }
+
+  /**
+   * Notes the way the clump moved and where across the canvas the finger
+   * is, which a move back counts from next, and returns that many moves
+   * that way.
+   */
+  private moved(by: -1 | 1, count: number, x: number): readonly Command[] {
+    this.lastBy = by;
+    this.furthestX = x;
+    return Array.from({ length: count }, (): Command => ({ type: "move", by }));
   }
 
   /**
