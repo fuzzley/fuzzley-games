@@ -1,4 +1,3 @@
-import { createRandom } from "@fz/core/random";
 import { newGame } from "../game/game";
 import { arrivalsBetween, dealNext, joinArrivals, shapesAt } from "./deal";
 
@@ -85,18 +84,15 @@ describe("dealNext()", () => {
   });
 
   it("draws by place with the seed's next number, as the sketch's deal does, counting it", () => {
-    const crowd = ["stick-3", "elbow", "square", "stick-4"] as const;
-    const game = newGame(3);
-    game.crowd = [...crowd];
-    const random = createRandom(3);
-    random();
-    random();
-    const place = Math.floor(random() * crowd.length);
+    // Seed 7's third number is 0.977, which picks the last of 4 places.
+    const game = newGame(7);
+    game.crowd = ["stick-3", "elbow", "square", "stick-4"];
 
     const dealt = dealNext(game);
 
-    expect({ dealt, draws: game.draws }).toEqual({
-      dealt: crowd[place],
+    expect({ dealt, crowd: game.crowd, draws: game.draws }).toEqual({
+      dealt: "stick-4",
+      crowd: ["stick-3", "elbow", "square"],
       draws: 3,
     });
   });

@@ -8,6 +8,9 @@ import { drop, rest } from "./rest";
 /** A square resting on the floor in columns 4 and 5. */
 const ON_FLOOR: Clump = { shape: "square", turn: 0, at: { x: 3, y: 14 } };
 
+/** A square at the top of columns 4 and 5, with the whole tray to fall. */
+const AT_TOP: Clump = { shape: "square", turn: 0, at: { x: 3, y: 0 } };
+
 /** A square filling the last 2 squares of the floor's row. */
 const FILLING: Clump = { shape: "square", turn: 0, at: { x: 6, y: 14 } };
 
@@ -160,6 +163,16 @@ describe("rest()", () => {
     expect(game.score).toBe(300);
   });
 
+  it("records the level a rest began and ended at", () => {
+    const game = gameOn(["111111.."], FILLING);
+    game.rows = 20;
+    game.level = 3;
+
+    const record = rest(game);
+
+    expect([record?.levelBefore, record?.levelAfter]).toEqual([3, 3]);
+  });
+
   it("lets the pocket be used again", () => {
     const game = gameOn([], ON_FLOOR);
     game.pocketUsed = true;
@@ -228,7 +241,7 @@ describe("rest()", () => {
 
 describe("drop()", () => {
   it("drops the clump as far as it can fall and brings it to rest there, scoring a point a row", () => {
-    const game = gameOn([], { shape: "square", turn: 0, at: { x: 3, y: 0 } });
+    const game = gameOn([], AT_TOP);
 
     const record = drop(game);
 
@@ -243,13 +256,13 @@ describe("drop()", () => {
     expect(drop(gameOn([], null))).toBeNull();
   });
 
-  it("drops nothing once the game is over", () => {
-    const game = gameOn([], ON_FLOOR);
+  it("drops nothing once the game is over, leaving the clump where it was", () => {
+    const game = gameOn([], AT_TOP);
     game.over = true;
 
     expect({ record: drop(game), clump: game.clump }).toEqual({
       record: null,
-      clump: ON_FLOOR,
+      clump: AT_TOP,
     });
   });
 });

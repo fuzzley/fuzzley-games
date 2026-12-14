@@ -16,6 +16,15 @@ const OVERHANG = [
   ".11.....",
 ];
 
+/** A board with an overhang 1 deep over the gap in column 1 where a stick of 3 stands. */
+const SHALLOW_OVERHANG = [
+  ".11.....",
+  "..1.....",
+  "..1.....",
+  "..1.....",
+  ".11.....",
+];
+
 /** Returns a game on a board, its first clump in play and its meter full. */
 function fullMeterOn(rows: readonly string[]) {
   const game = gameOn(rows, entryOf("tee"));
@@ -117,6 +126,19 @@ describe("shake()", () => {
         ".11.....",
         ".11.....",
       ],
+    });
+  });
+
+  it("lifts the clump in play only as far as it takes to clear the pile that tumbled onto it", () => {
+    const game = fullMeterOn(SHALLOW_OVERHANG);
+    game.clump = { shape: "stick-3", turn: 1, at: { x: 0, y: 12 } };
+
+    shake(game);
+
+    expect(game.clump).toEqual({
+      shape: "stick-3",
+      turn: 1,
+      at: { x: 0, y: 11 },
     });
   });
 
