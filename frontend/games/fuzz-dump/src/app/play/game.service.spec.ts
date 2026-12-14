@@ -776,7 +776,7 @@ describe("GameService", () => {
       const game = drawnGame();
       const reported = underWay();
 
-      const loaded = await game.load(reported);
+      const loaded = await game.load(reported, false);
 
       expect({
         loaded,
@@ -796,7 +796,7 @@ describe("GameService", () => {
       const reported = underWay();
       reported.over = true;
 
-      await game.load(reported);
+      await game.load(reported, false);
 
       expect({
         game: game.game(),
@@ -817,7 +817,7 @@ describe("GameService", () => {
       const reported = underWay();
       reported.over = true;
 
-      await game.load(reported);
+      await game.load(reported, false);
 
       expect({ best: game.best(), newBest: game.newBest() }).toEqual({
         best: 1200,
@@ -830,14 +830,14 @@ describe("GameService", () => {
       const reported = underWay();
       reported.over = true;
 
-      await game.load(reported);
+      await game.load(reported, false);
 
       expect(records()).toEqual({ best: 0, relaxedBest: 0, played: 0 });
     });
 
     it("leaves the records as they were, where it was played on to its end", async () => {
       const game = drawnGame();
-      await game.load(lastRest(500));
+      await game.load(lastRest(500), false);
       game.resume();
       countOut(game);
 
@@ -855,17 +855,40 @@ describe("GameService", () => {
       });
     });
 
+    it("plays a game under way unrelaxed where the report had Relaxed off, the setting on", async () => {
+      await setRelaxed(true);
+      const game = drawnGame();
+      await game.load(underWay(), false);
+
+      game.resume();
+      countOut(game);
+      tickFor(game, FRAME_MS);
+
+      expect(game.game().relaxed).toBe(false);
+    });
+
+    it("plays a game under way relaxed where the report had Relaxed on, the setting off", async () => {
+      const game = drawnGame();
+      await game.load(underWay(), true);
+
+      game.resume();
+      countOut(game);
+      tickFor(game, FRAME_MS);
+
+      expect(game.game().relaxed).toBe(true);
+    });
+
     it("is marked as a bug report's", async () => {
       const game = drawnGame();
 
-      await game.load(underWay());
+      await game.load(underWay(), false);
 
       expect(game.reported()).toBe(true);
     });
 
     it("is marked no more once a new game begins", async () => {
       const game = drawnGame();
-      await game.load(underWay());
+      await game.load(underWay(), false);
 
       const begun = game.newGame();
       TestBed.inject(ConfirmService).accept();
@@ -875,7 +898,7 @@ describe("GameService", () => {
     });
 
     it("lets a game taken up after it go into the records as it ends", async () => {
-      await drawnGame().load(underWay());
+      await drawnGame().load(underWay(), false);
 
       droppedLast(lastRest(500), LAST_REST_ENDS_MS);
 
@@ -885,7 +908,7 @@ describe("GameService", () => {
     it("asks first while a game is under way", () => {
       const game = playingGame();
 
-      void game.load(underWay());
+      void game.load(underWay(), false);
 
       expect(TestBed.inject(ConfirmService).prompt()).toMatchObject({
         title: "Load this game?",
@@ -899,7 +922,7 @@ describe("GameService", () => {
       const game = playingGame();
       const reported = underWay();
 
-      const loaded = game.load(reported);
+      const loaded = game.load(reported, false);
       TestBed.inject(ConfirmService).accept();
 
       expect({ loaded: await loaded, game: game.game() }).toEqual({
@@ -912,7 +935,7 @@ describe("GameService", () => {
       const game = playingGame();
       const before = game.game();
 
-      const loaded = game.load(underWay());
+      const loaded = game.load(underWay(), false);
       TestBed.inject(ConfirmService).cancel();
 
       expect({

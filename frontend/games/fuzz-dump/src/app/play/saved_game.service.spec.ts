@@ -179,7 +179,7 @@ describe("SavedGameService", () => {
       const game = start();
       const reported = newGame(2);
 
-      const loaded = game.load(reported);
+      const loaded = game.load(reported, false);
       TestBed.inject(ConfirmService).accept();
       await loaded;
       TestBed.tick();

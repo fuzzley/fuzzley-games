@@ -81,7 +81,8 @@ const SAVE_POINTS: ReadonlySet<PlayEvent["type"]> = new Set([
  * It hands the play Relaxed as the setting has it, as each game starts
  * and at each change while one is under way, paused or not, so a game
  * Relaxed was turned on in for any part of it stays a relaxed one (C14),
- * though turned off before it goes on.
+ * though turned off before it goes on. A game a bug report carried is
+ * handed Relaxed as the report had it, until the setting is made to match.
  *
  * Each frame's events are read into the shell before the scene hears them:
  * the game shown anew, the line under the board, and what the announcer
@@ -356,9 +357,10 @@ export class GameService extends RunLifecycle {
    * longer keeps.
    */
   takeUp(game: Game, reported = false): void {
-    this.begin(playOf(game), "paused", reported);
-    this.handRelaxed(this.settings.settings().relaxed);
-    this.announcer.say(describePause(game.score));
+    this.pausedOn(game, {
+      relaxed: this.settings.settings().relaxed,
+      reported,
+    });
   }
 
   /**
@@ -366,16 +368,21 @@ export class GameService extends RunLifecycle {
    * saved one, or one that was over as over, under its card, asking first
    * if one is under way, and resolves to whether it did.
    *
+   * It hands a game under way Relaxed as the report had it, `relaxed`,
+   * rather than as the setting stands, so the setting is left alone until
+   * the player says yes. A caller then sets it to match at once, before
+   * the setting's next change reaches the game.
+   *
    * A reported game is not the player's own, so nothing of it goes into
    * the records.
    */
-  async load(game: Game): Promise<boolean> {
+  async load(game: Game, relaxed: boolean): Promise<boolean> {
     if (!(await this.mayLoseRun(LOAD_QUESTION))) return false;
     if (game.over) {
       this.begin(playOf(game), "over", true);
       this.resultOpenState.set(true);
     } else {
-      this.takeUp(game, true);
+      this.pausedOn(game, { relaxed, reported: true });
     }
     return true;
   }
@@ -461,6 +468,22 @@ export class GameService extends RunLifecycle {
     this.resultOpenState.set(false);
     this.newBestState.set(false);
     this.began();
+  }
+
+  /**
+   * Puts a game on the board, paused, hands it Relaxed on or off, and says
+   * so: the player's own unless `reported` says a bug report carried it.
+   */
+  private pausedOn(
+    game: Game,
+    {
+      relaxed,
+      reported,
+    }: { readonly relaxed: boolean; readonly reported: boolean },
+  ): void {
+    this.begin(playOf(game), "paused", reported);
+    this.handRelaxed(relaxed);
+    this.announcer.say(describePause(game.score));
   }
 
   /**

@@ -148,7 +148,7 @@ describe("FuzzDumpBugReports", () => {
     over.score = 12_400;
     over.rows = 86;
     over.level = 9;
-    await TestBed.inject(GameService).load(over);
+    await TestBed.inject(GameService).load(over, false);
 
     expect(reports().capture().summary).toBe(
       "Level 9 · Score 12,400 · 86 rows · Game over",
@@ -247,6 +247,18 @@ describe("FuzzDumpBugReports", () => {
         settings: settings(),
         game: reportedGameOf(game.game()),
       }).toEqual({ taken: false, settings: DEFAULT_SETTINGS, game: before });
+    });
+
+    it("leaves Relaxed as it stands while the player is asked", async () => {
+      await TestBed.inject(SettingsService).setRelaxed(true, false);
+      gameUnderWay(30);
+
+      void reports().load(reportOf({ ...REPORTED, relaxed: false }));
+
+      expect({
+        asked: TestBed.inject(ConfirmService).isOpen(),
+        relaxed: settings().relaxed,
+      }).toEqual({ asked: true, relaxed: true });
     });
 
     it("leaves Relaxed on where the player cancels a report with it off", async () => {

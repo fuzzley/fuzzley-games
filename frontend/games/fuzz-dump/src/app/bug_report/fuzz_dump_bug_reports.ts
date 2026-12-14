@@ -97,13 +97,13 @@ export class FuzzDumpBugReports implements BugReportSource {
    * Puts a report's game in play, paused, or over under its card, as
    * `GameService.load()` does, asking first where a game is under way, then
    * takes on its settings, and resolves to whether it did. Where the player
-   * cancels, nothing is taken. Relaxed is taken without its question, as
-   * the player has said yes to losing the game it would have marked.
+   * cancels, nothing is taken, the settings left as they were while asked.
    *
-   * A report with Relaxed off turns it off before its game is taken up,
-   * as taking a game up hands it Relaxed as the setting stands, and on
-   * would mark the report's game relaxed for good (C14). Where the player
-   * then cancels, Relaxed goes back as it was.
+   * The game is handed Relaxed as the report has it, never the player's,
+   * which would mark a game played without it relaxed for good (C14).
+   * Relaxed then turns on or off with the other settings, without its
+   * question, as the player has said yes to losing the game it would have
+   * marked.
    *
    * @throws Error naming the first part of the state that doesn't fit this
    *   build, such as `game.tray`, before asking or taking anything.
@@ -111,14 +111,7 @@ export class FuzzDumpBugReports implements BugReportSource {
   async load(value: unknown): Promise<boolean> {
     const { settings, game } = readFuzzDumpState(value);
     const { relaxed, ...others } = settings;
-    const was = this.store.settings().relaxed;
-    // Turning Relaxed off never asks, so it is taken at once, unawaited,
-    // and the question to load comes up as load() is called.
-    if (!relaxed) void this.store.setRelaxed(false, false);
-    if (!(await this.play.load(game))) {
-      if (!relaxed) await this.store.setRelaxed(was, false);
-      return false;
-    }
+    if (!(await this.play.load(game, relaxed))) return false;
     await this.store.setRelaxed(relaxed, false);
     this.store.update(others);
     return true;
