@@ -20,7 +20,7 @@ import {
 import { type CssRect, cssRectStyle, rectAttribute } from "@fz/phaser/layout";
 import { ThemeService } from "@fz/ui/theme";
 import { COLUMNS, ROWS, SKY_ROWS } from "../../rules/tray/tray";
-import type { FuzzDumpSceneOptions } from "../../scene/fuzz_dump_scene";
+import { boardSession } from "../play/board_session";
 import { type BoardCard, GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
 import { BoardCardComponent } from "./board_card.component";
@@ -147,29 +147,16 @@ export class BoardComponent {
   );
 
   /**
-   * The board's colors, from the palette on the page, a new object when the
-   * board's roles change.
+   * What the scene is handed: the session between it and the game, drawing
+   * in the board's colors from the palette on the page, whose palette is a
+   * new object when the board's roles change.
    */
-  private readonly palette = boardPalette(inject(ThemeService));
-
-  /** What the scene is handed: plain functions over the game. */
-  private readonly sceneOptions: FuzzDumpSceneOptions = {
-    tick: (deltaMs, hear) => {
-      this.game.tick(deltaMs, hear);
-    },
-    run: () => this.game.runs(),
-    shown: () => this.game.shown(),
-    playMs: () => this.game.playMs(),
-    palette: () => this.palette(),
-    motion: () => !this.settings.lessMotion(),
-    sound: () => this.settings.settings().sound,
+  private readonly sceneOptions = boardSession(this.game, this.settings, {
+    palette: boardPalette(inject(ThemeService)),
     onLayout: (board) => {
       this.laidOut.set(board);
     },
-    command: (command) => {
-      this.game.command(command);
-    },
-  };
+  });
 
   /**
    * Loads the scene, and Phaser with it, only once the canvas asks, so the

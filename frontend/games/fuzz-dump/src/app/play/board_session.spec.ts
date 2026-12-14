@@ -1,0 +1,121 @@
+import { TestBed } from "@angular/core/testing";
+import { GAME_RANDOM } from "@fz/game-ui/random";
+import type { CssRect } from "@fz/phaser/layout";
+import { type TrayPalette, trayPalette } from "../../view/colors/palette";
+import { SettingsService } from "../settings/settings.service";
+import { type BoardSession, boardSession } from "./board_session";
+import { GameService } from "./game.service";
+
+/** The colors a board hands its session. */
+const PALETTE: TrayPalette = trayPalette({ panel: "#f1f3f5", text: "#1f2328" });
+
+/** Where a scene laid a board out. */
+const LAID_OUT: CssRect = { x: 10, y: 20, width: 300, height: 500 };
+
+/** Describes a session, the game it plays and where it last told the board it was laid out. */
+interface Session {
+  readonly session: BoardSession;
+  readonly game: GameService;
+  readonly laidOut: () => CssRect | null;
+}
+
+/** Returns a session over the game, its board drawn, in `PALETTE`. */
+function startSession(): Session {
+  let laidOut: CssRect | null = null;
+  const game = TestBed.inject(GameService);
+  const session = boardSession(game, TestBed.inject(SettingsService), {
+    palette: () => PALETTE,
+    onLayout: (board) => {
+      laidOut = board;
+    },
+  });
+  return { session, game, laidOut: () => laidOut };
+}
+
+describe("boardSession()", () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: GAME_RANDOM, useValue: () => 0.5 }],
+    });
+  });
+
+  it("moves the game on by each frame's time, handing on each event", () => {
+    const { session, game } = startSession();
+    const heard: string[] = [];
+    game.command("go");
+
+    session.tick(16, (event) => heard.push(event.type));
+
+    expect({ playMs: session.playMs(), heard }).toEqual({
+      playMs: 16,
+      heard: ["arrived"],
+    });
+  });
+
+  it("counts the games begun", async () => {
+    const { session, game } = startSession();
+    const before = session.run();
+
+    await game.newGame();
+
+    expect([before, session.run()]).toEqual([0, 1]);
+  });
+
+  it("shows the game as the rules show it", () => {
+    const { session, game } = startSession();
+    game.command("go");
+
+    session.tick(16, () => undefined);
+
+    expect(session.shown()).toBe(game.shown());
+  });
+
+  it("hands the game a key's command", () => {
+    const { session, game } = startSession();
+
+    session.command("go");
+
+    expect(game.outcome()).toBe("playing");
+  });
+
+  it("hands the scene the cards' sounds, each once", () => {
+    const { session } = startSession();
+    session.command("go");
+
+    expect([session.sounds(), session.sounds()]).toEqual([["start"], []]);
+  });
+
+  it.each([
+    [false, true],
+    [true, false],
+  ])(
+    "welcomes motion only without Less motion: with it %s, %s",
+    (lessMotion, motion) => {
+      const { session } = startSession();
+
+      TestBed.inject(SettingsService).update({ lessMotion });
+
+      expect(session.motion()).toBe(motion);
+    },
+  );
+
+  it.each([true, false])("plays sound as the settings say: %s", (sound) => {
+    const { session } = startSession();
+
+    TestBed.inject(SettingsService).update({ sound });
+
+    expect(session.sound()).toBe(sound);
+  });
+
+  it("draws in the board's colors", () => {
+    expect(startSession().session.palette()).toBe(PALETTE);
+  });
+
+  it("tells the board where the scene laid it out", () => {
+    const { session, laidOut } = startSession();
+
+    session.onLayout(LAID_OUT);
+
+    expect(laidOut()).toBe(LAID_OUT);
+  });
+});
