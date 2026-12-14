@@ -1,35 +1,24 @@
-import { FUZZBALL_INKS } from "@fz/phaser/color";
-import { kindInks } from "@fz/phaser/fuzzball";
-import { type ArtFrame, type ArtScale, circle } from "@fz/phaser/shapes";
+// Every frame the atlas holds, as the scene bakes them.
+
+import type { ArtFrame, ArtScale } from "@fz/phaser/shapes";
 import { FUZZBALL_FACES } from "@fz/style/fuzzball";
-import { KIND_IDS } from "../../rules/clumps/shapes";
-import type { TrayPalette } from "../colors/palette";
-import { LIFTS, eyesFrame, kindFrame } from "./frame_names";
+import type { ArtPalette } from "../colors/art_palette";
+import { bodyFrames } from "./bodies";
+import { eyesFrame } from "./frame_names";
 
 /**
- * Returns the atlas's frames in a palette, at a scale whose unit is a
- * square's side in device pixels, for the scene to bake.
+ * Returns every frame the atlas holds, in a palette at a scale whose unit
+ * is a square's side in device pixels, for the scene to bake.
  *
- * Stand-in (A1): each kind a plain disc a square across, in its ink for a
- * light palette, its fur at rest and on end alike, and the eyes at every face
- * drawn as nothing.
+ * Stand-in (A1): the eyes at every face drawn as nothing, a square across.
  */
 export function artFrames(
-  _palette: TrayPalette,
+  palette: ArtPalette,
   scale: ArtScale,
 ): readonly ArtFrame[] {
   const side = Math.ceil(scale.unit);
-  const middle = { x: side / 2, y: side / 2 };
-  const inks = kindInks(FUZZBALL_INKS.light);
   return [
-    ...KIND_IDS.flatMap((kind) =>
-      LIFTS.map((lift) => ({
-        name: kindFrame(kind, lift),
-        width: side,
-        height: side,
-        commands: [circle(middle, side / 2, { color: inks[kind] })],
-      })),
-    ),
+    ...bodyFrames(palette, scale),
     ...FUZZBALL_FACES.map((face) => ({
       name: eyesFrame(face),
       width: side,

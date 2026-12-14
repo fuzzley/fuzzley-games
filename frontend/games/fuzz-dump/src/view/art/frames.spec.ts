@@ -1,15 +1,21 @@
-import type { ArtFrame } from "@fz/phaser/shapes";
-import { FUZZBALL_FACES } from "@fz/style/fuzzball";
-import { KIND_IDS } from "../../rules/clumps/shapes";
-import { trayPalette } from "../colors/palette";
-import { LIFTS, eyesFrame, kindFrame } from "./frame_names";
+import { type ArtFrame, type DrawCommand, extentOf } from "@fz/phaser/shapes";
+import { FRAME_NAMES } from "./frame_names";
 import { artFrames } from "./frames";
+import { SMALLEST_SCALE, SPEC_PALETTE, SPEC_SCALE } from "./testing/art_frames";
 
-const PALETTE = trayPalette({ panel: "#ffffff", text: "#000000" });
-const SCALE = { unit: 20.5, pixelRatio: 2 };
-const KIND_FRAMES: readonly string[] = KIND_IDS.flatMap((kind) =>
-  LIFTS.map((lift) => kindFrame(kind, lift)),
-);
+/** How far a drawing may stray past its frame and still pass, for a rounding. */
+const SLACK = 1e-9;
+
+/** Returns whether a shape lies within its frame, give or take a rounding. */
+function drawsWithin(command: DrawCommand, frame: ArtFrame): boolean {
+  const { x, y, width, height } = extentOf(command);
+  return (
+    x >= -SLACK &&
+    y >= -SLACK &&
+    x + width <= frame.width + SLACK &&
+    y + height <= frame.height + SLACK
+  );
+}
 
 /** Returns the names of the frames that break a rule. */
 function breaking(
@@ -19,44 +25,37 @@ function breaking(
   return frames.filter((frame) => !keeps(frame)).map(({ name }) => name);
 }
 
-describe("artFrames()", () => {
-  it("draws each kind's body, at rest and on end, and the eyes at each face, each once", () => {
-    const names = artFrames(PALETTE, SCALE).map(({ name }) => name);
+describe("artFrames", () => {
+  it("draws every frame FRAME_NAMES lists, each once, and no other", () => {
+    const names = artFrames(SPEC_PALETTE, SPEC_SCALE).map(({ name }) => name);
 
     expect({
       once: new Set(names).size === names.length,
-      names,
-    }).toEqual({
-      once: true,
-      names: expect.arrayContaining([
-        ...KIND_FRAMES,
-        ...FUZZBALL_FACES.map(eyesFrame),
-      ]) as unknown,
-    });
+      names: new Set(names),
+    }).toEqual({ once: true, names: new Set(FRAME_NAMES) });
   });
 
-  it("draws every frame a whole number of device pixels wide and high", () => {
-    const frames = artFrames(PALETTE, SCALE);
+  it.each([SMALLEST_SCALE, SPEC_SCALE, { unit: 20.5, pixelRatio: 3 }])(
+    "draws every frame a whole number of device pixels wide and high, at a square of $unit device pixels",
+    (scale) => {
+      expect(
+        breaking(
+          artFrames(SPEC_PALETTE, scale),
+          ({ width, height }) =>
+            Number.isInteger(width) && Number.isInteger(height),
+        ),
+      ).toEqual([]);
+    },
+  );
 
-    expect(
-      breaking(
-        frames,
-        ({ width, height }) =>
-          Number.isInteger(width) && Number.isInteger(height),
-      ),
-    ).toEqual([]);
-  });
-
-  it("draws each kind's body a square or more across", () => {
-    const kinds = artFrames(PALETTE, SCALE).filter(({ name }) =>
-      KIND_FRAMES.includes(name),
-    );
-
-    expect(
-      breaking(
-        kinds,
-        ({ width, height }) => width >= SCALE.unit && height >= SCALE.unit,
-      ),
-    ).toEqual([]);
-  });
+  it.each([SMALLEST_SCALE, SPEC_SCALE])(
+    "draws each frame within itself, at a square of $unit device pixels",
+    (scale) => {
+      expect(
+        breaking(artFrames(SPEC_PALETTE, scale), (frame) =>
+          frame.commands.every((command) => drawsWithin(command, frame)),
+        ),
+      ).toEqual([]);
+    },
+  );
 });

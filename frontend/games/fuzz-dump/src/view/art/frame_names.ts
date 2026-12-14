@@ -1,5 +1,9 @@
-import type { FuzzballFace } from "@fz/style/fuzzball";
-import type { KindId } from "../../rules/clumps/shapes";
+// The names of the atlas's frames, the one list the art draws, the scene
+// bakes and the view's frame names: each kind's body as its fur stands, and
+// the eyes apart from it, a frame a face.
+
+import { FUZZBALL_FACES, type FuzzballFace } from "@fz/style/fuzzball";
+import { KIND_IDS, type KindId } from "../../rules/clumps/shapes";
 
 /** Every way a body's fur stands: at rest, or on end, as a fuzzball's lift reaches it. */
 export const LIFTS = ["rest", "on-end"] as const satisfies readonly string[];
@@ -19,3 +23,9 @@ export function kindFrame(kind: KindId, lift: Lift): FrameName {
 export function eyesFrame(face: FuzzballFace): FrameName {
   return `eyes-${face}`;
 }
+
+/** Every frame the atlas holds, each family's in the order of its names' lists. */
+export const FRAME_NAMES: readonly FrameName[] = [
+  ...KIND_IDS.flatMap((kind) => LIFTS.map((lift) => kindFrame(kind, lift))),
+  ...FUZZBALL_FACES.map(eyesFrame),
+];
