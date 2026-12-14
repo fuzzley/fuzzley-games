@@ -5,7 +5,7 @@
 // loads them.
 
 import { count } from "@fz/core/format";
-import type { TuningSlider } from "@fz/core/tuning";
+import { type TuningSlider, roundedTo } from "@fz/core/tuning";
 import type { TunedNumber, TunedNumbers } from "./debug_tuning";
 
 /** Returns a slider of a flight's speed, from 4 to 60 units a second. */
@@ -108,5 +108,5 @@ export function tuningLines(tuned: TunedNumbers): string {
 
 /** Returns a number as its file writes it, to two places at most, as a slider's steps leave it. */
 function numberOf(value: number): string {
-  return String(Math.round(value * 100) / 100);
+  return String(roundedTo(value, 0.01));
 }
