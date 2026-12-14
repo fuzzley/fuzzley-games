@@ -1,5 +1,6 @@
 import { isRecord, unknownKey } from "@fz/core/json";
-import type { Settings } from "../settings/settings.service";
+import { isOneOf } from "@fz/core/records";
+import { type Settings, TOUCH_WAYS } from "../settings/settings.service";
 
 /** Holds Fuzz Dump's state in a bug report: for now, the settings. */
 export interface FuzzDumpState {
@@ -12,6 +13,10 @@ const STATE_KEYS: Readonly<Record<keyof FuzzDumpState, true>> = {
 
 const SETTINGS_KEYS: Readonly<Record<keyof Settings, true>> = {
   sound: true,
+  lessMotion: true,
+  relaxed: true,
+  touch: true,
+  flickToDrop: true,
 };
 
 /**
@@ -33,9 +38,17 @@ function readSettings(value: unknown): Settings {
   if (!isRecord(value)) throw untrusted("settings");
   const extra = unknownKey(value, SETTINGS_KEYS);
   if (extra !== null) throw untrusted(`settings.${extra}`);
-  const { sound } = value;
+  const { sound, lessMotion, relaxed, touch, flickToDrop } = value;
   if (typeof sound !== "boolean") throw untrusted("settings.sound");
-  return { sound };
+  if (lessMotion !== null && typeof lessMotion !== "boolean") {
+    throw untrusted("settings.lessMotion");
+  }
+  if (typeof relaxed !== "boolean") throw untrusted("settings.relaxed");
+  if (!isOneOf(touch, TOUCH_WAYS)) throw untrusted("settings.touch");
+  if (typeof flickToDrop !== "boolean") {
+    throw untrusted("settings.flickToDrop");
+  }
+  return { sound, lessMotion, relaxed, touch, flickToDrop };
 }
 
 /** Returns the error for a part of a reported state that doesn't fit this build. */

@@ -6,6 +6,7 @@ import {
   installFakeViewport,
   openBarMenu,
 } from "@fz/game-ui/testing";
+import { LESS_MOTION_ATTRIBUTE } from "@fz/game-ui/motion";
 import { provideFakePhaserCanvas } from "@fz/phaser/testing";
 import { figures, renderOnceFirst } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
@@ -17,6 +18,7 @@ import { testProviders } from "../testing/test_providers";
 import { AppComponent } from "./app.component";
 import { provideFuzzDumpBugReports } from "./bug_report/fuzz_dump_bug_reports";
 import { GameService } from "./play/game.service";
+import { SettingsService } from "./settings/settings.service";
 
 /** A game well under way, unlike a new one, as the rules show it. */
 const UNDER_WAY: ShownGame = {
@@ -120,6 +122,15 @@ describe("AppComponent", () => {
     await renderApp();
 
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  });
+
+  it("has the page's stylesheets keep to Less motion", async () => {
+    await renderApp();
+
+    TestBed.inject(SettingsService).update({ lessMotion: true });
+    TestBed.tick();
+
+    expect(document.documentElement).toHaveAttribute(LESS_MOTION_ATTRIBUTE);
   });
 
   it("names the game", async () => {

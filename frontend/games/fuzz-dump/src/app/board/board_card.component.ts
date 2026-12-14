@@ -5,8 +5,7 @@ import type { BoardCard } from "../play/game.service";
 /**
  * Shows the card over the board: Start's, with Play and How to play;
  * Paused, with Resume and New game; or the count back into play, 3, 2, 1
- * (C13), each number popping in, or changing in place with the system's
- * reduced motion.
+ * (C13), each number popping in, or changing in place with Less motion.
  *
  * Its buttons take their keys themselves (`fzKeepKeys`), so the board's
  * scene never hears a press meant for one.

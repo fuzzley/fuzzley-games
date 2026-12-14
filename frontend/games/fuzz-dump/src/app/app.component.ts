@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal, viewChild } from "@angular/core";
 import { BugReportDialogComponent } from "@fz/game-ui/bug_report";
+import { followLessMotion } from "@fz/game-ui/motion";
 import { PlayRoomDirective, refocusWhenUncovered } from "@fz/game-ui/play_room";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { AnnouncerComponent } from "@fz/ui/announcer";
@@ -10,6 +11,7 @@ import { BoardComponent } from "./board/board.component";
 import { GameService } from "./play/game.service";
 import { type GameEnd, ResultComponent } from "./result/result.component";
 import { SettingsComponent } from "./settings/settings.component";
+import { SettingsService } from "./settings/settings.service";
 
 /**
  * Shows the game: the bar, the board in the room the bar leaves it, the live
@@ -23,7 +25,8 @@ import { SettingsComponent } from "./settings/settings.component";
  * The board takes the focus as a game begins, as the page loads or after a
  * new game, and whenever the last dialog over it closes, so the keys play at
  * once. The game pauses whenever the player looks away from the room
- * (`[fzPlayRoom]`).
+ * (`[fzPlayRoom]`). The page's stylesheets keep to Less motion, as the
+ * scene does (`followLessMotion()`).
  */
 @Component({
   selector: "app-root",
@@ -48,6 +51,7 @@ import { SettingsComponent } from "./settings/settings.component";
 export class AppComponent {
   protected readonly viewport = inject(GameViewportService);
   protected readonly game = inject(GameService);
+  private readonly settings = inject(SettingsService);
   private readonly board = viewChild.required(BoardComponent);
 
   protected readonly settingsOpen = signal(false);
@@ -80,6 +84,7 @@ export class AppComponent {
 
   constructor() {
     refocusWhenUncovered(this.board, this.game.runs);
+    followLessMotion(this.settings.lessMotion);
   }
 
   /** Starts a new game, from the ended game's card. */

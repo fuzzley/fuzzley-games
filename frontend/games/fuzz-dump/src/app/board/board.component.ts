@@ -11,7 +11,6 @@ import {
   signal,
   viewChild,
 } from "@angular/core";
-import { GameViewportService } from "@fz/game-ui/viewport";
 import {
   CanvasCardsComponent,
   PhaserCanvasComponent,
@@ -62,7 +61,6 @@ export class BoardComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly game = inject(GameService);
   private readonly settings = inject(SettingsService);
-  private readonly viewport = inject(GameViewportService);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly canvas = viewChild.required(PhaserCanvasComponent);
@@ -130,7 +128,7 @@ export class BoardComponent {
     shown: () => this.game.shown(),
     playMs: () => this.game.playMs(),
     palette: () => this.palette(),
-    motion: () => this.viewport.allowsMotion(),
+    motion: () => !this.settings.lessMotion(),
     sound: () => this.settings.settings().sound,
     onLayout: (board) => {
       this.laidOut.set(board);

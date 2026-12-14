@@ -29,8 +29,8 @@
   white-space: normal;
 }
 
-// The count, a number at a time, each popping in as it comes, which the
-// system's reduced motion stills.
+// The count, a number at a time, each popping in as it comes, which Less
+// motion stills, the game's or the device's (`followLessMotion()`).
 .number {
   font-size: var(--fz-font-4xl);
   font-weight: 700;

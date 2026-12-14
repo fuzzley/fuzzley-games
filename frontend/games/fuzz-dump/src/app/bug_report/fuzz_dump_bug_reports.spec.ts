@@ -1,6 +1,9 @@
 import { TestBed } from "@angular/core/testing";
 import { BUG_REPORT_SOURCE } from "@fz/game-ui/bug_report";
-import { SettingsService } from "../settings/settings.service";
+import {
+  DEFAULT_SETTINGS,
+  SettingsService,
+} from "../settings/settings.service";
 import {
   FuzzDumpBugReports,
   provideFuzzDumpBugReports,
@@ -42,25 +45,27 @@ describe("FuzzDumpBugReports", () => {
 
     expect(reports().capture()).toEqual({
       summary: "Empty tray",
-      value: { settings: { sound: false } },
+      value: { settings: { ...DEFAULT_SETTINGS, sound: false } },
     });
   });
 
   it("takes on a report's settings", async () => {
-    const taken = await reports().load({ settings: { sound: false } });
+    const reported = { ...DEFAULT_SETTINGS, sound: false, relaxed: true };
+
+    const taken = await reports().load({ settings: reported });
 
     expect({
       taken,
       settings: TestBed.inject(SettingsService).settings(),
-    }).toEqual({ taken: true, settings: { sound: false } });
+    }).toEqual({ taken: true, settings: reported });
   });
 
   it("takes nothing from a report that doesn't fit this build", () => {
-    expect(() => reports().load({ settings: { sound: "off" } })).toThrow(
-      "The game state's settings.sound doesn't fit this build.",
+    expect(() =>
+      reports().load({ settings: { ...DEFAULT_SETTINGS, sound: "off" } }),
+    ).toThrow("The game state's settings.sound doesn't fit this build.");
+    expect(TestBed.inject(SettingsService).settings()).toEqual(
+      DEFAULT_SETTINGS,
     );
-    expect(TestBed.inject(SettingsService).settings()).toEqual({
-      sound: true,
-    });
   });
 });
