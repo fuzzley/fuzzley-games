@@ -24,6 +24,7 @@ import {
 } from "../scene/fuzz_dump_scene";
 import { type ArtPalette, artPalette } from "../view/colors/art_palette";
 import type { BoardCommand } from "../view/input/commands";
+import { HeldWays } from "../view/input/held_ways";
 import { type PlayMs, playMsAtStep } from "../view/timeline/play_ms";
 import { DARK_ART, LIGHT_ART } from "./art_roles";
 
@@ -56,6 +57,8 @@ export class SceneShell implements FuzzDumpSceneOptions {
   welcomesMotion = true;
   /** How many games have begun, as `run()` says. */
   games = 0;
+  /** The ways the clump is held going, which the board's keys share with the shell's buttons. */
+  readonly held = new HeldWays();
   /** Each event the play handed the scene, in order. */
   readonly heard: PlayEvent[] = [];
   /** Each command the scene sent, in order, the run's among them. */

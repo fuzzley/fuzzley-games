@@ -20,6 +20,7 @@ import {
 import { type CssRect, cssRectStyle, rectAttribute } from "@fz/phaser/layout";
 import { ThemeService } from "@fz/ui/theme";
 import { COLUMNS, ROWS, SKY_ROWS } from "../../rules/tray/tray";
+import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { boardSession } from "../play/board_session";
 import { type BoardCard, GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
@@ -156,6 +157,7 @@ export class BoardComponent {
     onLayout: (board) => {
       this.laidOut.set(board);
     },
+    held: inject(SHARED_HELD_WAYS),
   });
 
   /**

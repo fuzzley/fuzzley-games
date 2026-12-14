@@ -1,16 +1,19 @@
 import type { CssRect } from "@fz/phaser/layout";
 import type { FuzzDumpSceneOptions } from "../../scene/fuzz_dump_scene";
 import type { ArtPalette } from "../../view/colors/art_palette";
+import type { HeldWays } from "../../view/input/held_ways";
 import type { SoundName } from "../../view/sounds/sounds";
 import type { SettingsService } from "../settings/settings.service";
 import type { GameService } from "./game.service";
 
-/** Describes what the board gives its scene: the colors to draw in, and a place to hear where the board was laid out. */
+/** Describes what the board gives its scene: the colors to draw in, a place to hear where the board was laid out, and the ways held. */
 export interface BoardSurface {
   /** Returns the colors to draw in, a new value as the art's roles or the palette's mode change. */
   readonly palette: () => ArtPalette;
   /** Takes where the scene laid the board out on the canvas, in CSS pixels. */
   readonly onLayout: (board: CssRect) => void;
+  /** The ways the clump is held going, which the board's keys share with the shell's buttons. */
+  readonly held: HeldWays;
 }
 
 /** Describes what a session hands the board's scene: its options, and the shell's own sounds. */
@@ -48,5 +51,6 @@ export function boardSession(
       game.command(command);
     },
     sounds: () => game.takeSounds(),
+    held: board.held,
   };
 }

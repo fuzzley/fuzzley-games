@@ -18,6 +18,7 @@ import { type Frame, frameOf } from "../view/board/frame";
 import { type BoardLayout, layoutOf } from "../view/board/layout";
 import type { ArtPalette } from "../view/colors/art_palette";
 import type { BoardCommand } from "../view/input/commands";
+import type { HeldWays } from "../view/input/held_ways";
 import type { Moods } from "../view/life/moods";
 import {
   type ClumpLook,
@@ -31,6 +32,7 @@ import { type Moment, momentOf, sampleOfMoment } from "../view/timeline/moment";
 import type { PlayMs } from "../view/timeline/play_ms";
 import { AT_REST, type TimelineSample } from "../view/timeline/sample";
 import { BOARD_ATLAS } from "./atlas";
+import { playByKeys } from "./board_keys";
 import { LAYERS, type Layer } from "./layers";
 import { FuzzballsPainter } from "./painters/fuzzballs_painter";
 import { StaticPainter } from "./painters/static_painter";
@@ -67,14 +69,16 @@ export interface FuzzDumpSceneOptions {
   readonly onLayout: (board: CssRect) => void;
   /** Takes what a key, a swipe or a tap asks of the game. */
   readonly command: (command: BoardCommand) => void;
+  /** The ways the clump is held going, which the board's keys share with the shell's buttons, so a key and a button held together hold as two keys would. */
+  readonly held: HeldWays;
 }
 
 /**
- * Draws Fuzz Dump's board: moves the game on each frame, plays out each
- * rest and shake the play hears as its moment, in the feel the player set
- * motion in, and draws the frame the board stands at, shaken as it has it,
- * the clump in play moved by its own motions, its art baked for the
- * board's square in the shell's palette.
+ * Draws Fuzz Dump's board, and plays it by its keys: moves the game on
+ * each frame, plays out each rest and shake the play hears as its moment,
+ * in the feel the player set motion in, and draws the frame the board
+ * stands at, shaken as it has it, the clump in play moved by its own
+ * motions, its art baked for the board's square in the shell's palette.
  *
  * Stand-in (S1): it draws the tray, the fuzzballs, the tufts and static,
  * but neither a score line nor a chain's mark.
@@ -129,8 +133,8 @@ export class FuzzDumpScene extends Scene {
 
   /**
    * Lays the board out, bakes its art for it, makes what draws it in its
-   * layers, back to front, tells the shell where it lies, and says it is
-   * ready once it has drawn.
+   * layers, back to front, tells the shell where it lies, hears the keys,
+   * and says it is ready once it has drawn.
    */
   create(): void {
     this.run = this.options.run();
@@ -157,6 +161,7 @@ export class FuzzDumpScene extends Scene {
     this.frameNow();
     this.lookAtClump();
     this.draw();
+    playByKeys(this, this.options.held, this.options.command);
     onFirstFrame(this, () => {
       this.surroundings.ready();
     });

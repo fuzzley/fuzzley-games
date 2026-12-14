@@ -4,6 +4,7 @@ import { renderOnceFirst } from "@fz/ui/testing";
 import { render } from "@testing-library/angular";
 import type { FuzzDumpSceneOptions } from "../../scene/fuzz_dump_scene";
 import { testProviders } from "../../testing/test_providers";
+import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { SettingsService } from "../settings/settings.service";
 import { BoardComponent } from "./board.component";
 
@@ -61,4 +62,10 @@ describe("the board's scene", () => {
       expect(options?.motion()).toBe(motion);
     },
   );
+
+  it("hands the scene the ways held that the shell's buttons share", async () => {
+    const options = await sceneOptions();
+
+    expect(options?.held).toBe(TestBed.inject(SHARED_HELD_WAYS));
+  });
 });

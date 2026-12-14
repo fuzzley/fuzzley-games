@@ -3,6 +3,7 @@ import { GAME_RANDOM } from "@fz/game-ui/random";
 import type { CssRect } from "@fz/phaser/layout";
 import { LIGHT_ART } from "../../testing/art_roles";
 import { type ArtPalette, artPalette } from "../../view/colors/art_palette";
+import { HeldWays } from "../../view/input/held_ways";
 import { SettingsService } from "../settings/settings.service";
 import { type BoardSession, boardSession } from "./board_session";
 import { GameService } from "./game.service";
@@ -29,6 +30,7 @@ function startSession(): Session {
     onLayout: (board) => {
       laidOut = board;
     },
+    held: new HeldWays(),
   });
   return { session, game, laidOut: () => laidOut };
 }
