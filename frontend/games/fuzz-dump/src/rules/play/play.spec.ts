@@ -205,6 +205,15 @@ describe("a game played by a timing", () => {
     );
   }
 
+  /** Returns the timing each rest a play heard was logged with. */
+  function timingsOf(
+    events: readonly ReplayEvent[],
+  ): readonly (Timing | undefined)[] {
+    return events.flatMap(({ event }) =>
+      event.type === "rested" ? [event.timing] : [],
+    );
+  }
+
   it("lets the clump fall by the fall table of the timing the game starts with", () => {
     const play = startPlay(1, { ...PINNED_TIMING, fallMsByLevel: [300] });
 
@@ -246,6 +255,17 @@ describe("a game played by a timing", () => {
       [0, 90],
       [100, 500],
     ]);
+  });
+
+  it("logs each rest with the timing that kept the pile busy, the one handed to the play since the rest before", () => {
+    const tuned = { ...PINNED_TIMING, entryMs: 400 };
+    const play = playOf(TEE);
+    const before = playUntil(play, 100, [at(0, { type: "drop" })]);
+
+    play.tune(tuned);
+    const after = playUntil(play, 101, [at(100, { type: "drop" })]);
+
+    expect(timingsOf([...before, ...after])).toEqual([PINNED_TIMING, tuned]);
   });
 
   it("plays out a rest under way by the beats it was reckoned by, whatever timing comes", () => {

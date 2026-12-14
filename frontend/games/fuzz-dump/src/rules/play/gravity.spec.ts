@@ -3,6 +3,7 @@ import { type TimedCommand, at, replay, stepsOf } from "../../testing/replay";
 import type { Clump } from "../clumps/clump";
 import { entryOf } from "../game/arrival";
 import type { Game } from "../game/game";
+import { PINNED_TIMING } from "../timing";
 import type { PlayEvent } from "./events";
 
 /** A tee as it comes in, in columns 3 to 5 of the sky. */
@@ -141,6 +142,7 @@ describe("the settle", () => {
         record: expect.objectContaining({ dropped: 0 }) as unknown,
         at: 500,
         busyUntil: 590,
+        timing: PINNED_TIMING,
       },
     });
   });

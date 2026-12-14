@@ -3,6 +3,7 @@ import { gameOn } from "../../testing/game_on";
 import { at, replay, stepsOf } from "../../testing/replay";
 import type { Clump } from "../clumps/clump";
 import { entryOf } from "../game/arrival";
+import { PINNED_TIMING } from "../timing";
 import type { PlayEvent } from "./events";
 
 /** A tee as it comes in, in columns 3 to 5 of the sky. */
@@ -122,6 +123,7 @@ describe("takeCommand()", () => {
               }) as unknown,
               at: 5,
               busyUntil: 95,
+              timing: PINNED_TIMING,
             },
           },
           { at: 5, event: { type: "arrived", shape: next, fromPocket: false } },
@@ -144,6 +146,7 @@ describe("takeCommand()", () => {
         record: expect.objectContaining({ dropped: 14 }) as unknown,
         at: 10,
         busyUntil: 795,
+        timing: PINNED_TIMING,
       });
     });
 
@@ -159,6 +162,7 @@ describe("takeCommand()", () => {
             record: expect.objectContaining({ over: true }) as unknown,
             at: 0,
             busyUntil: 90,
+            timing: PINNED_TIMING,
           },
         ],
         over: true,
@@ -230,6 +234,7 @@ describe("takeCommand()", () => {
               }) as unknown,
               at: 3,
               busyUntil: 473,
+              timing: PINNED_TIMING,
             },
           },
         ],

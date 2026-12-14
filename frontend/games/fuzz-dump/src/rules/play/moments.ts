@@ -1,8 +1,9 @@
 // What the clock does as a clump comes to rest or the pile shakes: the
 // rules' record logged with the step the pile is busy until, which its
-// beats give, what it did to the meter, the level and the pile's height,
-// and the clump that comes in; the Drop or Shake pressed while the pile is
-// busy, kept until it is at rest; and the game's end.
+// beats give, and the timing they were reckoned with; what it did to the
+// meter, the level and the pile's height, and the clump that comes in;
+// the Drop or Shake pressed while the pile is busy, kept until it is at
+// rest; and the game's end.
 
 import { beatsOf } from "../beats/beats";
 import { arrivalsBetween } from "../crowd/deal";
@@ -32,7 +33,13 @@ export function comeToRest(field: Field, dropped: boolean): void {
   }
   const at = field.now;
   const busyUntil = keepBusy(field, record);
-  field.events.add(at, { type: "rested", record, at, busyUntil });
+  field.events.add(at, {
+    type: "rested",
+    record,
+    at,
+    busyUntil,
+    timing: field.timing,
+  });
   if (!fullBefore && canShake(game)) {
     field.events.add(at, { type: "meterFull" });
   }
@@ -74,7 +81,13 @@ export function shakeNow(field: Field): void {
   }
   const at = field.now;
   const busyUntil = keepBusy(field, record);
-  field.events.add(at, { type: "shook", record, at, busyUntil });
+  field.events.add(at, {
+    type: "shook",
+    record,
+    at,
+    busyUntil,
+    timing: field.timing,
+  });
   logLevel(field, levelBefore);
   checkRim(field);
   // The clump waits to fall while the pile is busy, then waits its whole time.

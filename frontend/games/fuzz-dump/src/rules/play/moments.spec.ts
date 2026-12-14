@@ -4,9 +4,12 @@ import type { Clump } from "../clumps/clump";
 import { entryOf } from "../game/arrival";
 import type { Game } from "../game/game";
 import { levelFor } from "../game/levels";
+import { PINNED_TIMING, type Timing } from "../timing";
+import type { Command } from "./commands";
 import type { PlayEvent } from "./events";
 import { createField } from "./field";
 import { comeToRest } from "./moments";
+import { FuzzDumpPlay } from "./play";
 
 /** A drop. */
 const DROP = { type: "drop" } as const;
@@ -155,6 +158,45 @@ describe("what a shake logs", () => {
       { type: "level", level: 2, newShapes: true },
       { type: "nearRim", near: false },
     ]);
+  });
+});
+
+describe("the timing a rest or a shake logs", () => {
+  /** A timing the debug menu might tune, its entry far from the pinned one's. */
+  const TUNED: Timing = { ...PINNED_TIMING, entryMs: 400 };
+
+  /** Returns the first event of a type a play of a game by a timing hears, a command taken at its first step. */
+  function heardBy(
+    game: Game,
+    timing: Timing,
+    command: Command,
+    type: PlayEvent["type"],
+  ): PlayEvent | undefined {
+    const play = new FuzzDumpPlay(createField(game, timing));
+    const heard: PlayEvent[] = [];
+    play.advance(1, { commands: [command] }, ({ event }) => {
+      heard.push(event);
+    });
+    return heard.find((event) => event.type === type);
+  }
+
+  it("logs a rest with the timing its beats kept the pile busy by", () => {
+    const rested = heardBy(gameOn([], FILLING), TUNED, DROP, "rested");
+
+    expect(rested).toEqual(
+      expect.objectContaining({ busyUntil: 400, timing: TUNED }),
+    );
+  });
+
+  it("logs a shake with the timing its beats kept the pile busy by", () => {
+    const game = gameWith(["1......."], entryOf("tee"), { meter: 12 });
+
+    const shook = heardBy(game, TUNED, SHAKE, "shook");
+
+    // The rattle's 260 ms and the 120 ms after its tumble, then the entry.
+    expect(shook).toEqual(
+      expect.objectContaining({ busyUntil: 780, timing: TUNED }),
+    );
   });
 });
 
