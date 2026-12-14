@@ -65,11 +65,13 @@ export type ReportedGame = { readonly [K in ReportedKey]: Kept<Game[K]> };
 
 /** Returns a game under way as storage keeps it, or null for one that is over, which nothing keeps. */
 export function savedGameOf(game: Game): SavedGame | null {
-  if (game.over) {
-    return null;
-  }
+  return game.over ? null : pick(reportedGameOf(game), SAVED_KEYS);
+}
+
+/** Returns a game as a bug report carries it, over or under way, its tray and crowd copied. */
+export function reportedGameOf(game: Game): ReportedGame {
   return {
-    ...pick(game, SAVED_KEYS),
+    ...pick(game, REPORTED_KEYS),
     tray: [...game.tray],
     crowd: [...game.crowd],
   };

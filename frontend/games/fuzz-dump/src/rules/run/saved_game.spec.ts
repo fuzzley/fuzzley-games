@@ -12,6 +12,7 @@ import {
   type SavedKey,
   readGame,
   readSavedGame,
+  reportedGameOf,
   savedGameOf,
 } from "./saved_game";
 
@@ -130,6 +131,28 @@ describe("savedGameOf()", () => {
     expect({ over: game.over, saved: savedGameOf(game) }).toEqual({
       over: true,
       saved: null,
+    });
+  });
+});
+
+describe("reportedGameOf()", () => {
+  it("carries every field of a game that is over", () => {
+    expect({
+      over: SHORT_ENDED.over,
+      reported: reportedGameOf(SHORT_ENDED),
+    }).toEqual({ over: true, reported: SHORT_ENDED });
+  });
+
+  it("carries its tray and crowd as they were, whatever the game does next", () => {
+    const game = playedTo(SHORT, 40);
+    const { tray, crowd } = structuredClone(game);
+
+    const reported = reportedGameOf(game);
+    playRests(game, 1, goldenScript(SHORT));
+
+    expect({ tray: reported.tray, crowd: reported.crowd }).toEqual({
+      tray,
+      crowd,
     });
   });
 });
