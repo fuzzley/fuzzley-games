@@ -37,14 +37,20 @@ $square: 12px;
   container-type: inline-size;
 }
 
-// The crowd in 1 row where it fits and 2 where it doesn't, each clump
-// standing on its row's floor, each fuzzball at its full size. A crowd that
-// 2 rows of the room can't hold at that size shrinks until they do, below
-// what the design vouches for, rather than spill out of the bar. The
-// squares across, `--one-row`, `--fewest-rows` and `--gap-squares`, are the
+// The crowd in 1 row where it fits and 2 where it doesn't, or 3 where its
+// holder has the height, each clump standing on its row's floor, each
+// fuzzball at its full size. A crowd that its rows can't hold at that size
+// shrinks until they do, below what the design vouches for, rather than
+// spill out of the bar. `--crowd-across` is how many squares across the
+// rows are sized for: `--two-rows`, or `var(--three-rows)` set on the
+// `app-waiting` element itself, where that holds. The squares across,
+// `--one-row`, `--two-rows`, `--three-rows` and `--gap-squares`, are the
 // component's.
 .clumps {
-  --square: min(#{$square}, (100cqi - 1px) / var(--fewest-rows));
+  --square: min(
+    #{$square},
+    (100cqi - 1px) / var(--crowd-across, var(--two-rows))
+  );
 
   display: flex;
   flex-wrap: wrap;

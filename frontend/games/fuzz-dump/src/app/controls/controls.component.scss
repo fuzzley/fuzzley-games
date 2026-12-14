@@ -1,7 +1,7 @@
 // Pocket and the other controls in a grid of 2 columns, as wide as the room
 // under the board allows up to `$widest`, or the room beside it, with Waiting
 // across the top where it shows. A container, so the narrow column beside
-// the board on a short screen on its side stacks what is in each button.
+// the board on a short screen on its side lays them out for itself.
 
 // How tall Pocket, Shake and the touch buttons are at least (C11).
 $tall: 56px;
@@ -9,8 +9,7 @@ $tall: 56px;
 // The widest the controls grow, under a board that leaves them more room.
 $widest: 400px;
 
-// Under this width a button's picture stands over its word, as in the column
-// beside the board.
+// Under this width the controls are the column beside the board.
 $narrow: 240px;
 
 // Shake's meter, across and down.
@@ -147,7 +146,16 @@ img {
   scale: -1 1;
 }
 
+// In the narrow column beside the board, Waiting's label stands over its
+// crowd, to give the crowd the column's width, and the crowd takes 3 rows,
+// which the column has the height for; the 6 touch buttons stand in 2 rows
+// of 3.
 @container controls (width < #{$narrow}) {
+  app-waiting {
+    --crowd-flow: column;
+    --crowd-across: var(--three-rows);
+  }
+
   .pocket,
   .shake {
     flex-direction: column;
@@ -156,8 +164,8 @@ img {
     font-size: var(--fz-font-sm);
   }
 
-  .moves {
-    grid-template-columns: repeat(auto-fit, minmax(30%, 1fr));
+  .moves[data-touch="buttons"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-auto-flow: row;
   }
 

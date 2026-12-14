@@ -22,12 +22,17 @@ async function renderWaiting(counts: WaitingCounts): Promise<string[]> {
   return [...waiting.querySelectorAll("img")].map((image) => image.src);
 }
 
-/** Returns how many squares across Waiting reckons its crowd takes, in 1 row and at the fewest rows, the gaps counted. */
-function crowdSquares(): { oneRow: number; fewestRows: number } {
+/** Returns how many squares across Waiting reckons its crowd takes, in 1 row, in 2 and in 3, the gaps counted. */
+function crowdSquares(): {
+  oneRow: number;
+  twoRows: number;
+  threeRows: number;
+} {
   const { style } = screen.getByRole("img", { name: /^Waiting: / });
   return {
     oneRow: Number(style.getPropertyValue("--one-row")),
-    fewestRows: Number(style.getPropertyValue("--fewest-rows")),
+    twoRows: Number(style.getPropertyValue("--two-rows")),
+    threeRows: Number(style.getPropertyValue("--three-rows")),
   };
 }
 
@@ -89,7 +94,16 @@ describe("WaitingComponent", () => {
     await renderWaiting(countsOf({ "stick-3": 1, tee: 2 }));
 
     // 3 squares, a gap and 3 squares; then 3 squares.
-    expect(crowdSquares().fewestRows).toBeCloseTo(20 / 3);
+    expect(crowdSquares().twoRows).toBeCloseTo(20 / 3);
+  });
+
+  it("reckons the narrowest row that holds the crowd in 3, for a holder with the height", async () => {
+    paintArt();
+
+    await renderWaiting(recordOf(SHAPE_IDS, () => 1));
+
+    // 3, 4 and 2 squares; 2, 3 and 3; then 3, 3 and 3, each with 2 gaps.
+    expect(crowdSquares().threeRows).toBeCloseTo(9 + 2 * (2 / 3));
   });
 
   it("reckons no row narrower than its widest clump", async () => {
@@ -97,7 +111,7 @@ describe("WaitingComponent", () => {
 
     await renderWaiting(countsOf({ "stick-4": 1, elbow: 1 }));
 
-    expect(crowdSquares().fewestRows).toBeCloseTo(4);
+    expect(crowdSquares().twoRows).toBeCloseTo(4);
   });
 
   it("breaks the crowd's rows only between whole clumps", async () => {
@@ -106,7 +120,7 @@ describe("WaitingComponent", () => {
     await renderWaiting(countsOf({ "stick-4": 9 }));
 
     // 5 sticks of 4 and their 4 gaps over 4 sticks, not half of 9.
-    expect(crowdSquares().fewestRows).toBeCloseTo(20 + 4 * (2 / 3));
+    expect(crowdSquares().twoRows).toBeCloseTo(20 + 4 * (2 / 3));
   });
 
   it("splits the whole set of shapes after its first 5", async () => {
@@ -115,7 +129,7 @@ describe("WaitingComponent", () => {
     await renderWaiting(recordOf(SHAPE_IDS, () => 1));
 
     // 3, 4, 2, 2 and 3 squares and their 4 gaps, over 4 clumps of 3.
-    expect(crowdSquares().fewestRows).toBeCloseTo(14 + 4 * (2 / 3));
+    expect(crowdSquares().twoRows).toBeCloseTo(14 + 4 * (2 / 3));
   });
 });
 

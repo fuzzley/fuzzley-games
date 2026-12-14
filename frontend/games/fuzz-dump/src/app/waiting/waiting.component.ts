@@ -10,9 +10,6 @@ import { crowdWords } from "./shape_names";
 /** The room between two clumps of the crowd across, in squares. */
 const GAP_SQUARES = 2 / 3;
 
-/** How many rows the crowd takes at most before its fuzzballs shrink. */
-const ROWS = 2;
-
 /** How far apart two sums of the same widths, in squares, may come out when taken in another order. */
 const SUM_SLACK = 1e-9;
 
@@ -21,15 +18,18 @@ interface CrowdShown {
   readonly clumps: readonly ClumpPicture[];
   /** How many squares across the crowd takes in 1 row. */
   readonly oneRow: number;
-  /** How many squares across the narrowest row is that holds the crowd in `ROWS` rows. */
-  readonly fewestRows: number;
+  /** How many squares across the narrowest row is that holds the crowd in 2 rows. */
+  readonly twoRows: number;
+  /** How many squares across the narrowest row is that holds the crowd in 3 rows, for a holder with the height for them. */
+  readonly threeRows: number;
 }
 
 /**
  * Shows Waiting: the clumps still to come, each as its picture, small, in
  * the shapes' fixed order, so nothing says which comes next (C11), in 1 row
- * where they fit and 2 where they don't, in the bar where it has room and
- * under the board where it hasn't.
+ * where they fit and 2 where they don't, or 3 where its holder has the
+ * height, in the bar where it has room and under the board or beside it
+ * where it hasn't.
  *
  * It is drawn from the counts alone, and is a picture to assistive
  * technology, named for them: "Waiting: 2 sticks of 3, 1 elbow, 1 square".
@@ -40,7 +40,8 @@ interface CrowdShown {
     role: "img",
     "[attr.aria-label]": "label()",
     "[style.--one-row]": "crowd().oneRow",
-    "[style.--fewest-rows]": "crowd().fewestRows",
+    "[style.--two-rows]": "crowd().twoRows",
+    "[style.--three-rows]": "crowd().threeRows",
     "[style.--gap-squares]": "gapSquares",
   },
   templateUrl: "./waiting.component.html",
@@ -57,7 +58,9 @@ export class WaitingComponent {
   /** Each clump still to come, as its picture, in the shapes' fixed order; none until there are pictures. */
   protected readonly crowd = computed<CrowdShown>(() => {
     const pictures = this.pictures();
-    if (pictures === null) return { clumps: [], oneRow: 0, fewestRows: 0 };
+    if (pictures === null) {
+      return { clumps: [], oneRow: 0, twoRows: 0, threeRows: 0 };
+    }
     const counts = this.counts();
     const clumps = SHAPE_IDS.flatMap((shape) =>
       Array.from({ length: counts[shape] }, () => pictures[shape]),
@@ -66,7 +69,8 @@ export class WaitingComponent {
     return {
       clumps,
       oneRow: widthOf(widths),
-      fewestRows: narrowestRow(widths),
+      twoRows: narrowestRow(widths, 2),
+      threeRows: narrowestRow(widths, 3),
     };
   });
 
@@ -77,18 +81,18 @@ export class WaitingComponent {
 
 /**
  * Returns how many squares across the narrowest row is in which clumps of
- * these widths, wrapped as a flex row wraps them, take `ROWS` rows at most.
+ * these widths, wrapped as a flex row wraps them, take `rows` rows at most.
  *
  * Only a run of whole clumps can end a row, so the answer is the width of
  * one such run: the narrowest that holds them all.
  */
-function narrowestRow(widths: readonly number[]): number {
+function narrowestRow(widths: readonly number[], rows: number): number {
   const runs = widths.flatMap((_, start) =>
     widths
       .slice(start)
       .map((_, last) => widthOf(widths.slice(start, start + last + 1))),
   );
-  return Math.min(...runs.filter((room) => rowsIn(widths, room) <= ROWS));
+  return Math.min(...runs.filter((room) => rowsIn(widths, room) <= rows));
 }
 
 /** Returns how many squares across clumps of these widths take in one row, the gaps between them counted. */
