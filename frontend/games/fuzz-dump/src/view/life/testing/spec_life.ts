@@ -2,7 +2,7 @@ import { isMidBlink } from "@fz/core/motion";
 import { type Feel, PINNED_FEEL } from "../../timeline/feel";
 import type { LifeFeel } from "../life_feel";
 
-/** A feel of the life's own for the specs, apart from the pinned one, whose numbers its own spec alone holds. */
+/** A feel of the life's own for the specs, apart from the pinned one, whose numbers only its own spec and the storyboards' spec hold. */
 export const SPEC_LIFE: LifeFeel = {
   glance: 0.5,
   glanceMs: 100,
