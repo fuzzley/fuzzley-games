@@ -266,7 +266,7 @@ describe("SettingsComponent", () => {
         ],
         [
           expect.stringMatching(
-            /^Tap a column\s*Tap a column to send the clump there\. Tap a column it's in to drop it\.$/,
+            /^Tap a column\s*Tap a column to send the clump there\. Tap a column the clump is in to drop it\.$/,
           ),
           "false",
         ],

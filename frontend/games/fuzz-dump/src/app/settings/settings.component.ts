@@ -21,7 +21,7 @@ import { TOUCH_NAMES } from "./touch_names";
 /** What the drawer says under each way to play by touch. */
 const TOUCH_DETAILS: Readonly<Record<TouchWay, string>> = {
   swipe: "Drag anywhere on the board to move the clump.",
-  tap: "Tap a column to send the clump there. Tap a column it's in to drop it.",
+  tap: "Tap a column to send the clump there. Tap a column the clump is in to drop it.",
   buttons: "Every move has a touch button, so you never need to drag.",
 };
 
