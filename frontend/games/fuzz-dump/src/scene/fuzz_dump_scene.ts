@@ -1,3 +1,4 @@
+import { recordOf } from "@fz/core/records";
 import type { SceneSurroundings } from "@fz/phaser/host";
 import type { CssRect, Viewport } from "@fz/phaser/layout";
 import {
@@ -8,7 +9,7 @@ import {
   viewportOf,
 } from "@fz/phaser/scene";
 import type { ArtScale } from "@fz/phaser/shapes";
-import { Scene } from "phaser";
+import { type GameObjects, Scene } from "phaser";
 import type { ShownGame } from "../rules/game/shown";
 import type { PlayEvent } from "../rules/play/events";
 import { type Frame, frameOf } from "../view/board/frame";
@@ -20,7 +21,8 @@ import { PINNED_FEEL } from "../view/timeline/feel";
 import { type Moment, momentOf, sampleOfMoment } from "../view/timeline/moment";
 import type { PlayMs } from "../view/timeline/play_ms";
 import { BOARD_ATLAS } from "./atlas";
-import { TrayPainter } from "./tray_painter";
+import { LAYERS, type Layer } from "./layers";
+import { TrayPainter } from "./painters/tray_painter";
 
 /** What the scene asks of the shell, and tells it. */
 export interface FuzzDumpSceneOptions {
@@ -57,16 +59,17 @@ export interface FuzzDumpSceneOptions {
  * board stands at, its art baked for the board's square in the shell's
  * palette.
  *
- * Stand-in (S1): it draws the empty tray alone, none of the frame, laid out
- * again as the canvas or the chrome over it changes, and painted again in
- * a new palette.
+ * Stand-in (S1): it draws the tray alone, none of the fuzzballs and none of
+ * the effects.
  */
 export class FuzzDumpScene extends Scene {
   /** The key the scene is registered under, which no other shares. */
   readonly key: string;
 
-  /** Draws the tray and its wall. */
+  /** Draws the tray: its ground and wall, lanes, rails, static, floor and rim. */
   tray!: TrayPainter;
+  /** Where the board lies on the canvas, as last laid out. */
+  layout!: BoardLayout;
   /** The frame the board stands at, as the last update worked it out. */
   frame!: Frame;
   /** The moment the board plays, the game's latest rest's or shake's, or null before its first. */
@@ -74,8 +77,6 @@ export class FuzzDumpScene extends Scene {
 
   /** The canvas as the board was last laid out on it. */
   private viewport!: Viewport;
-  /** Where the board lies on the canvas, as last laid out. */
-  private layout!: BoardLayout;
   /** Bakes the board's art, in the shell's palette and for the board's square. */
   private atlas!: BakedAtlas<ArtPalette>;
   /** What the fuzzballs' life keeps of the game's past. */
@@ -92,19 +93,26 @@ export class FuzzDumpScene extends Scene {
     this.key = key;
   }
 
-  /** Lays the board out, bakes its art for it, and builds what draws it. */
+  /**
+   * Lays the board out, bakes its art for it, makes what draws it in its
+   * layers, back to front, tells the shell where it lies, and says it is
+   * ready once it has drawn.
+   */
   create(): void {
     this.run = this.options.run();
-    this.tray = new TrayPainter(this, this.add.layer());
-    this.layOut();
+    this.measure();
     this.atlas = new BakedAtlas(
       this,
       BOARD_ATLAS,
       this.options.palette(),
       this.artScale(),
     );
+    const layers = this.layers();
+    this.tray = new TrayPainter(this, layers.tray);
     this.tray.paint(this.atlas.palette);
+    this.place();
     this.frame = this.frameNow();
+    this.draw();
     onFirstFrame(this, () => {
       this.surroundings.ready();
     });
@@ -114,7 +122,7 @@ export class FuzzDumpScene extends Scene {
    * Forgets the last game's past as a new one begins, moves the game on by
    * the time the frame took, lays the board out again on a new canvas or
    * under new chrome, bakes its art again for a new square or palette, and
-   * works out the frame it stands at.
+   * draws the frame it stands at.
    */
   override update(_time: number, deltaMs: number): void {
     const run = this.options.run();
@@ -124,11 +132,20 @@ export class FuzzDumpScene extends Scene {
       this.moment = null;
     }
     this.options.tick(deltaMs, this.hear);
-    if (this.moved()) this.layOut();
+    if (this.moved()) {
+      this.measure();
+      this.place();
+    }
     if (this.atlas.bakeFor(this.options.palette(), this.artScale())) {
       this.tray.paint(this.atlas.palette);
     }
     this.frame = this.frameNow();
+    this.draw();
+  }
+
+  /** Draws the frame the board stands at. */
+  private draw(): void {
+    this.tray.draw(this.frame, this.layout);
   }
 
   /** Keeps what the life needs of an event, and the moment of a rest or a shake. */
@@ -162,10 +179,19 @@ export class FuzzDumpScene extends Scene {
     );
   }
 
-  /** Works out where the board lies, puts it there, and tells the shell where. */
-  private layOut(): void {
+  /** Returns a layer for each entry of the list, made back to front. */
+  private layers(): Readonly<Record<Layer, GameObjects.Layer>> {
+    return recordOf(LAYERS, () => this.add.layer());
+  }
+
+  /** Works out where the board lies on the canvas as it now is. */
+  private measure(): void {
     this.viewport = viewportOf(this, this.surroundings.insets());
     this.layout = layoutOf(this.viewport);
+  }
+
+  /** Puts the board where it was last laid out, and tells the shell where. */
+  private place(): void {
     this.tray.layout(this.layout);
     this.options.onLayout(this.layout.css);
   }
