@@ -1,9 +1,9 @@
 // The green kind, curly: nine round curls about its body, a scalloped edge
 // like a sheep's, so its outline is a flower with no strand at all.
 
+import { type KindArt, polar } from "@fz/phaser/fuzzball";
 import { ORIGIN, circle } from "@fz/phaser/shapes";
-import { BODY, polar } from "../design_square";
-import type { KindArt } from "./kind_art";
+import { BODY } from "../design_square";
 
 /** How many curls it has, the first at its top. */
 const CURLS = 9;

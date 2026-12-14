@@ -2,7 +2,7 @@
 // either side of its crown, so its outline has ears. It sits low in its
 // square to make room for them.
 
-import { BODY } from "../design_square";
+import { createRandom } from "@fz/core/random";
 import {
   type Coat,
   type KindArt,
@@ -10,7 +10,8 @@ import {
   coat,
   strand,
   strokes,
-} from "./kind_art";
+} from "@fz/phaser/fuzzball";
+import { BODY } from "../design_square";
 
 /** Its coat, short and nearly even. */
 const COAT: Coat = { count: 24, reach: 1.13, vary: 0.08, bend: 0.16, seed: 53 };
@@ -40,7 +41,7 @@ const TUFT_THICKENS = 0.1;
 export const PINK: KindArt = {
   seat: { x: 0, y: BODY * 0.22 },
   fur: (ink, lift) => [
-    ...strokes(coat(COAT, lift), ink, STRAND_WIDTH),
+    ...strokes(coat(COAT, lift, createRandom), ink, STRAND_WIDTH),
     ...strokes(
       [-1, 1].flatMap((side) =>
         TUFT.map(({ turn, reach, bend }) =>

@@ -7,6 +7,7 @@
 // room for its second fur, and wears a rim in the square's color between
 // the two.
 
+import { polar, strand, strokes } from "@fz/phaser/fuzzball";
 import {
   type DrawCommand,
   type Point,
@@ -15,8 +16,7 @@ import {
   stroke,
 } from "@fz/phaser/shapes";
 import type { SpecialId } from "../../../rules/catalog/specials";
-import { BODY, polar } from "../design_square";
-import { strand, strokes } from "../kinds/kind_art";
+import { BODY } from "../design_square";
 
 /** Says how a special is drawn, on the design's square, about its fuzzball's body's middle. */
 interface SpecialArt {

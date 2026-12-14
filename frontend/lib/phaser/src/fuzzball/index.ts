@@ -22,3 +22,15 @@ export {
   fuzzballWearing,
   strandsOf,
 } from "./fuzzball";
+export {
+  type Coat,
+  KIND_BODY,
+  KIND_SQUARE,
+  type KindArt,
+  STRAND_WIDTH,
+  type SeededRandom,
+  coat,
+  polar,
+  strand,
+  strokes,
+} from "./kind_art";

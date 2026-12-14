@@ -1,19 +1,29 @@
-// How a kind of fuzzball is drawn, each kind's in a file of its own beside
-// this one: where its body sits in its square, and its fur, which tells it
-// from the other five by its outline alone. Most wear a coat of short fur,
-// each strand a curve from inside the body out to its tip, drawn round at
-// its ends.
+// The square the six kinds of fuzzball are drawn on, 100 units across, a
+// fuzzball's body a disc 58 of them across about its middle; where a point
+// lies on it by its angle and distance from a middle, as a kind's fur is
+// laid out; and the coat of short fur most kinds wear, each strand a curve
+// from inside the body out to its tip, drawn round at its ends. A game
+// scales a drawing on the square to its own square's size.
 
-import { createRandom } from "@fz/core/random";
 import {
   type DrawCommand,
   type Point,
   quadraticPoints,
   stroke,
-} from "@fz/phaser/shapes";
-import { BODY, polar } from "../design_square";
+} from "../shapes";
 
-/** Says how a kind of fuzzball is drawn, on the design's square, about its body's middle. */
+/** How many units across the square the kinds are drawn on is. */
+export const KIND_SQUARE = 100;
+
+/** A kind's body's radius, in its square's units: a disc 58% of the square across. */
+export const KIND_BODY = 29;
+
+/** Returns the point at an angle, in radians clockwise from the right, and a distance from the middle. */
+export function polar(angle: number, radius: number): Point {
+  return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius };
+}
+
+/** Says how a kind of fuzzball is drawn, on its square, about its body's middle. */
 export interface KindArt {
   /** Where its body's middle sits from its square's middle, so the whole of it, fur and all, looks centered there. */
   readonly seat: Point;
@@ -24,11 +34,11 @@ export interface KindArt {
   readonly fur: (ink: number, lift: number) => readonly DrawCommand[];
 }
 
-/** How wide a strand of a coat is, in the design's units. */
-export const STRAND_WIDTH = BODY * 0.27;
+/** How wide a strand of a coat is, in the square's units. */
+export const STRAND_WIDTH = KIND_BODY * 0.27;
 
-/** How far out a coat's strands grow from, in the design's units: a little inside the body's edge, so no gap shows at their roots. */
-const ROOT = BODY * 0.78;
+/** How far out a coat's strands grow from, in the square's units: a little inside the body's edge, so no gap shows at their roots. */
+const ROOT = KIND_BODY * 0.78;
 
 /** How much further a coat's tips reach with its fur on end, as a share of their reach at rest. */
 const RISE = 0.22;
@@ -64,6 +74,13 @@ export function strokes(
   return strands.flatMap((points) => stroke(points, { color: ink, width }));
 }
 
+/**
+ * Starts a sequence of numbers from 0 up to 1 at a seed, the same sequence
+ * for the same seed, as `@fz/core/random`'s `createRandom()` does, which a
+ * game hands in.
+ */
+export type SeededRandom = (seed: number) => () => number;
+
 /** Says how a coat of short fur grows: its strands, their reach and bend, and where round the body it grows. */
 export interface Coat {
   readonly count: number;
@@ -82,19 +99,22 @@ export interface Coat {
 /**
  * Returns a coat's strands, standing `lift` of the way from at rest, 0, to
  * on end, 1: each strand's angle a little off even, its reach a little off
- * the coat's, longer and straighter the further it stands.
+ * the coat's, longer and straighter the further it stands, each drawn from
+ * a seeded random started at the coat's seed.
  */
 export function coat(
   { count, reach, vary, bend, seed, arc }: Coat,
   lift: number,
+  seeded: SeededRandom,
 ): readonly (readonly Point[])[] {
-  const random = createRandom(seed);
+  const random = seeded(seed);
   const from = arc?.from ?? 0;
   const span = arc ? arc.to - arc.from : 2 * Math.PI;
   return Array.from({ length: count }, (_, i) => {
     const step = arc ? i / (count - 1) : i / count;
     const angle = from + span * step + (random() - 0.5) * (span / count) * 0.5;
-    const tip = BODY * (reach + (random() - 0.5) * vary) * (1 + lift * RISE);
+    const tip =
+      KIND_BODY * (reach + (random() - 0.5) * vary) * (1 + lift * RISE);
     return strand(angle, ROOT, tip, bend * (1 - lift));
   });
 }

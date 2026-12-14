@@ -8,6 +8,7 @@
 // dark as a fuzzball's on a dark palette, and on a light one white, each
 // open eye holding a fuzzball's eye shrunk to a pupil.
 
+import { polar } from "@fz/phaser/fuzzball";
 import {
   type ArtFrame,
   type ArtScale,
@@ -24,7 +25,7 @@ import {
 } from "@fz/phaser/shapes";
 import { FUZZBALL_FACES, type FuzzballFace } from "@fz/style/fuzzball";
 import type { BoardPalette, FrizzballColors } from "../../colors/palette";
-import { BODY, inPixels, polar } from "../design_square";
+import { BODY, inPixels } from "../design_square";
 import { type EyesSeat, eyesDrawing, eyesFrame } from "./eyes";
 import { FRAMES } from "../frame_names";
 

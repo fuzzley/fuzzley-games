@@ -2,9 +2,9 @@
 // turn, filled and rounded a little at their corners, so its outline is a
 // star.
 
+import { type KindArt, polar } from "@fz/phaser/fuzzball";
 import { type DrawCommand, ORIGIN, polygon, stroke } from "@fz/phaser/shapes";
-import { BODY, polar } from "../design_square";
-import type { KindArt } from "./kind_art";
+import { BODY } from "../design_square";
 
 /** How many spikes it has. */
 const SPIKES = 12;

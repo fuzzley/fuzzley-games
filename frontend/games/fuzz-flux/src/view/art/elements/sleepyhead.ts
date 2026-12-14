@@ -6,6 +6,7 @@
 // It sits a little below its square's middle, which leaves its cap room.
 
 import { createRandom } from "@fz/core/random";
+import { STRAND_WIDTH, strand, strokes } from "@fz/phaser/fuzzball";
 import {
   type ArtFrame,
   type ArtScale,
@@ -24,7 +25,6 @@ import type { BoardPalette } from "../../colors/palette";
 import { BODY, SQUARE, inPixels } from "../design_square";
 import { EYES_LOOK, HOUSE_EYES, eyesDrawing } from "../piece/eyes";
 import { FRAMES } from "../frame_names";
-import { STRAND_WIDTH, strand, strokes } from "../kinds/kind_art";
 
 /** How far below its square's middle a sleepyhead's body sits, in its radii. */
 const SEAT_DOWN = 0.2;

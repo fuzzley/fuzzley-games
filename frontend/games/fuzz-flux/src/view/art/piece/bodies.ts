@@ -7,6 +7,7 @@
 // squashes and turns it about there. Its eyes are a frame of their own,
 // `FRAMES.eyes`, which sit where `seatOf()` says its body does.
 
+import type { KindArt } from "@fz/phaser/fuzzball";
 import {
   type ArtFrame,
   type ArtScale,
@@ -25,7 +26,6 @@ import { FRAMES, FURS, type Fur, LIFTS, type Lift } from "../frame_names";
 import { AMBER } from "../kinds/amber";
 import { BLUE } from "../kinds/blue";
 import { GREEN } from "../kinds/green";
-import type { KindArt } from "../kinds/kind_art";
 import { PINK } from "../kinds/pink";
 import { RED } from "../kinds/red";
 import { VIOLET } from "../kinds/violet";

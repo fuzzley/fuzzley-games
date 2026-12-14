@@ -4,6 +4,7 @@
 // stands off the ring. And a tuft of the burr, which flies as the burr is
 // brushed off.
 
+import { polar } from "@fz/phaser/fuzzball";
 import {
   type ArtFrame,
   type ArtScale,
@@ -12,7 +13,7 @@ import {
   stroke,
 } from "@fz/phaser/shapes";
 import type { BoardPalette } from "../../colors/palette";
-import { BODY, inPixels, polar } from "../design_square";
+import { BODY, inPixels } from "../design_square";
 import { tuftOf } from "../effects/fluff";
 import { FRAMES } from "../frame_names";
 

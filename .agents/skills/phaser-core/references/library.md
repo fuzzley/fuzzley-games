@@ -100,7 +100,13 @@ without knowing of it, changes its line in the same change, as
   `flameTongue()` a tongue of that flame on its own, for a fire a game
   draws, from a `Flame` (its `turn`, its root's distance `from` the point
   it is drawn about and its tip's `to`, its `width` and its `lean`), and
-  `staticSparkCommands()` static's sparks.
+  `staticSparkCommands()` static's sparks. It draws the kinds of fuzzball
+  too, each a `KindArt` (its `seat` and its `fur(ink, lift)`) on a square
+  `KIND_SQUARE` units across, a body `KIND_BODY` in radius, which a game
+  scales to its own square: `polar()` lays a point on it, and `coat()` of a
+  `Coat`, its strands drawn from the `SeededRandom` a game hands in, such as
+  `@fz/core/random`'s `createRandom()`, `strand()` and `strokes()` draw short
+  fur, `STRAND_WIDTH` wide.
 - **`bricks` draws a brick game's brick:** the slab it stands on
   (`slabCommands()`, with its `slabBody()`, `slabFace()` and `slabRadius()`,
   laid out by a `SlabShares`, whose `corner` rounds its corners and whose

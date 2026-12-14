@@ -4,15 +4,15 @@
 // the fringe, which splays as its fur stands on end.
 
 import { createRandom } from "@fz/core/random";
-import { type Point, quadraticPoints } from "@fz/phaser/shapes";
-import { BODY } from "../design_square";
 import {
   type Coat,
   type KindArt,
   STRAND_WIDTH,
   coat,
   strokes,
-} from "./kind_art";
+} from "@fz/phaser/fuzzball";
+import { type Point, quadraticPoints } from "@fz/phaser/shapes";
+import { BODY } from "../design_square";
 
 /** Its coat, over its top half alone, from its left round to its right. */
 const COAT: Coat = {
@@ -84,7 +84,7 @@ function fringe(lift: number): readonly (readonly Point[])[] {
 export const VIOLET: KindArt = {
   seat: { x: 0, y: -BODY * 0.22 },
   fur: (ink, lift) => [
-    ...strokes(coat(COAT, lift), ink, STRAND_WIDTH),
+    ...strokes(coat(COAT, lift, createRandom), ink, STRAND_WIDTH),
     ...strokes(fringe(lift), ink, FRINGE_WIDTH),
   ],
 };

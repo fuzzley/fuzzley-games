@@ -1,10 +1,13 @@
-import type { Point } from "@fz/phaser/shapes";
-import { billionths } from "@fz/phaser/testing/pure";
-import { BODY } from "../design_square";
-import { type Coat, coat, strand, strokes } from "./kind_art";
+import { createRandom } from "@fz/core/random";
+import type { Point } from "../shapes";
+import { billionths } from "../testing/pure";
+import { type Coat, KIND_BODY, coat, polar, strand, strokes } from "./kind_art";
 
 /** A whole coat, as the kinds grow theirs. */
 const WHOLE: Coat = { count: 20, reach: 1.2, vary: 0.1, bend: 0.3, seed: 7 };
+
+/** How far round a whole coat's strands are spaced, in radians. */
+const STEP = (2 * Math.PI) / WHOLE.count;
 
 /** Where no point is. */
 const NOWHERE: Point = { x: NaN, y: NaN };
@@ -34,6 +37,21 @@ function rootOf(points: readonly Point[]): Point {
 function tipOf(points: readonly Point[]): Point {
   return points.at(-1) ?? NOWHERE;
 }
+
+describe("polar", () => {
+  it.each([
+    [0, { x: 2, y: 0 }],
+    [Math.PI / 2, { x: 0, y: 2 }],
+    [Math.PI, { x: -2, y: 0 }],
+  ])(
+    "lies at %f radians clockwise from the right, down the screen at a quarter turn",
+    (angle, point) => {
+      const { x, y } = polar(angle, 2);
+
+      expect({ x: billionths(x), y: billionths(y) }).toEqual(point);
+    },
+  );
+});
 
 describe("strand", () => {
   it("runs from its root at its angle out to its tip, carried round by its bend", () => {
@@ -78,26 +96,52 @@ describe("strokes", () => {
 
 describe("coat", () => {
   it("grows its count of strands, every one alike for its seed", () => {
-    expect({ count: coat(WHOLE, 0).length, again: coat(WHOLE, 0) }).toEqual({
+    expect({
+      count: coat(WHOLE, 0, createRandom).length,
+      again: coat(WHOLE, 0, createRandom),
+    }).toEqual({
       count: 20,
-      again: coat(WHOLE, 0),
+      again: coat(WHOLE, 0, createRandom),
+    });
+  });
+
+  it("draws its strands from the seeded random it is handed, started at its seed, each at an even step and its reach where the random draws a half", () => {
+    const seeds: number[] = [];
+    const even = (seed: number): (() => number) => {
+      seeds.push(seed);
+      return () => 0.5;
+    };
+
+    const strands = coat(WHOLE, 0, even).map((points) => ({
+      root: billionths(angleOf(rootOf(points))),
+      tip: billionths(radiusOf(tipOf(points))),
+    }));
+
+    expect({ strands, seeds }).toEqual({
+      strands: Array.from({ length: WHOLE.count }, (_, i) => ({
+        root: billionths(Math.atan2(Math.sin(i * STEP), Math.cos(i * STEP))),
+        tip: billionths(KIND_BODY * WHOLE.reach),
+      })),
+      seeds: [WHOLE.seed],
     });
   });
 
   it("grows its tips within its reach, give or take half its variation, at rest", () => {
-    const tips = coat(WHOLE, 0).map((points) => radiusOf(tipOf(points)));
+    const tips = coat(WHOLE, 0, createRandom).map((points) =>
+      radiusOf(tipOf(points)),
+    );
 
     expect({
-      least: Math.min(...tips) >= BODY * 1.15,
-      most: Math.max(...tips) <= BODY * 1.25,
+      least: Math.min(...tips) >= KIND_BODY * 1.15,
+      most: Math.max(...tips) <= KIND_BODY * 1.25,
     }).toEqual({ least: true, most: true });
   });
 
   it("stands its strands straight out on end, 22% longer", () => {
-    const rest = coat(WHOLE, 0);
+    const rest = coat(WHOLE, 0, createRandom);
 
     expect(
-      coat(WHOLE, 1).map((points, i) => ({
+      coat(WHOLE, 1, createRandom).map((points, i) => ({
         turned: billionths(offAngle(tipOf(points), angleOf(rootOf(points)))),
         longer: billionths(
           radiusOf(tipOf(points)) / radiusOf(tipOf(rest[i] ?? [])),
@@ -107,11 +151,9 @@ describe("coat", () => {
   });
 
   it("grows a whole coat all the way round, a strand to each step of the turn, give or take a quarter of one", () => {
-    const step = (2 * Math.PI) / WHOLE.count;
-
     expect(
-      coat(WHOLE, 0).filter(
-        (points, i) => offAngle(rootOf(points), i * step) > step / 4,
+      coat(WHOLE, 0, createRandom).filter(
+        (points, i) => offAngle(rootOf(points), i * STEP) > STEP / 4,
       ),
     ).toEqual([]);
   });
@@ -120,6 +162,7 @@ describe("coat", () => {
     const strands = coat(
       { ...WHOLE, count: 11, arc: { from: Math.PI, to: 2 * Math.PI } },
       0,
+      createRandom,
     );
     const quarter = Math.PI / 11 / 4;
 
