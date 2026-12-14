@@ -120,16 +120,16 @@ export function clumpFuzzballId(place: number): number {
 
 /**
  * Returns the frame the scene draws: the board shaken as the moment has
- * it, and every fuzzball of the tray and of the clump in play.
+ * it, the lanes under the clump in play lit, and every fuzzball of the
+ * tray and of the clump in play.
  *
- * Stand-in (V1): no lane lit, the rails empty, and no effect. A fuzzball
- * a moment moves out of the tray isn't drawn till its track carries its
- * kind (V2).
+ * Stand-in (V1): the rails empty, and no effect. A fuzzball a moment
+ * moves out of the tray isn't drawn till its track carries its kind (V2).
  */
 export function frameOf({ game, layout, sample, moods }: FrameInput): Frame {
   return {
     shift: sample.shake,
-    lanesLit: Array.from({ length: COLUMNS }, () => false),
+    lanesLit: lanesLitOf(game, sample),
     railFill: 0,
     railsSpark: false,
     fuzzballs: [
@@ -138,6 +138,26 @@ export function frameOf({ game, layout, sample, moods }: FrameInput): Frame {
     ],
     effects: [],
   };
+}
+
+/**
+ * Returns whether each column's lane is lit, from the left wall: those the
+ * clump in play covers, whole columns from the rim to the floor, while no
+ * moment moves a fuzzball and the game goes on.
+ *
+ * Only the lanes show where the clump will land: nothing is drawn where it
+ * will come to rest (C19).
+ */
+function lanesLitOf(
+  game: ShownGame,
+  sample: TimelineSample,
+): readonly boolean[] {
+  const { clump } = game;
+  const still = sample.tracks.size === 0 && !game.over;
+  const columns = new Set(
+    clump !== null && still ? squaresOf(clump).map(({ x }) => x) : [],
+  );
+  return Array.from({ length: COLUMNS }, (_, column) => columns.has(column));
 }
 
 /**

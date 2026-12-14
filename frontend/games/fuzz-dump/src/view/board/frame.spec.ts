@@ -13,6 +13,7 @@ import {
   type TimelineSample,
   type TrackSample,
 } from "../timeline/sample";
+import type { TimelineEffect } from "../timeline/timeline";
 import {
   type Frame,
   type FuzzballDraw,
@@ -23,6 +24,20 @@ import { type BoardLayout, layoutOf } from "./layout";
 
 /** The board the frames are worked out on. */
 const LAYOUT: BoardLayout = layoutOf(viewport(400, 300, 1));
+
+/** A look a moment gives a fuzzball: between squares, squashed, turned and fading, its fur on end. */
+const TRACK: TrackSample = {
+  look: {
+    x: 3.25,
+    y: 9.5,
+    scaleX: 1.2,
+    scaleY: 0.8,
+    turn: 0.3,
+    alpha: 0.5,
+    lift: 1,
+  },
+  face: "eep",
+};
 
 /** Returns the frame of a game with no moment under way, every fuzzball at peace but as the moods given say. */
 function frameAtRest(game: ShownGame, moods: Moods = new Map()): Frame {
@@ -102,20 +117,6 @@ describe("frameOf()", () => {
   });
 
   describe("a fuzzball a moment moves", () => {
-    /** A look a moment gives a fuzzball: between squares, squashed, turned and fading, its fur on end. */
-    const TRACK: TrackSample = {
-      look: {
-        x: 3.25,
-        y: 9.5,
-        scaleX: 1.2,
-        scaleY: 0.8,
-        turn: 0.3,
-        alpha: 0.5,
-        lift: 1,
-      },
-      face: "eep",
-    };
-
     it("is drawn where the moment has it, squashed, turned and faded as it has it, in its face there", () => {
       const game = shownGame(gameOn(["3......."], null));
 
@@ -284,8 +285,70 @@ describe("frameOf()", () => {
     expect(frame.shift).toEqual({ x: 3, y: -2 });
   });
 
-  it("says of each column's lane whether it is lit", () => {
-    expect(frameAtRest(shownGame(newGame(1))).lanesLit).toHaveLength(COLUMNS);
+  describe("the lanes", () => {
+    /** The clump in play the lanes are lit under: a tee in the sky, over columns 3 to 5. */
+    const TEE: Clump = { shape: "tee", turn: 0, at: { x: 3, y: 0 } };
+
+    /** Returns the columns whose lanes a frame lights, from the left wall, once it says of every column. */
+    function litColumns(frame: Frame): readonly number[] {
+      expect(frame.lanesLit).toHaveLength(COLUMNS);
+      return frame.lanesLit.flatMap((lit, column) => (lit ? [column] : []));
+    }
+
+    it("are lit in the columns the clump in play covers", () => {
+      const frame = frameAtRest(shownGame(gameOn(["4......."], TEE)));
+
+      expect(litColumns(frame)).toEqual([3, 4, 5]);
+    });
+
+    it("are lit in one column under a clump standing on end", () => {
+      // A stick of 4 turned once stands in its box's third column.
+      const upright: Clump = { shape: "stick-4", turn: 1, at: { x: 1, y: 4 } };
+
+      const frame = frameAtRest(shownGame(gameOn([], upright)));
+
+      expect(litColumns(frame)).toEqual([3]);
+    });
+
+    it("go dark while a moment moves a fuzzball", () => {
+      const game = shownGame(gameOn(["4......."], TEE));
+      const sample = moving(1, TRACK);
+
+      const frame = frameOf({ game, layout: LAYOUT, sample, moods: new Map() });
+
+      expect(litColumns(frame)).toEqual([]);
+    });
+
+    it("stay lit while the points fade with nothing moving", () => {
+      const game = shownGame(gameOn(["4......."], TEE));
+      const score: TimelineEffect = {
+        what: "score",
+        atMs: 0,
+        ms: 900,
+        at: { x: 4, y: 15.5 },
+        points: 100,
+      };
+      const sample = { ...AT_REST, effects: [{ effect: score, sinceMs: 600 }] };
+
+      const frame = frameOf({ game, layout: LAYOUT, sample, moods: new Map() });
+
+      expect(litColumns(frame)).toEqual([3, 4, 5]);
+    });
+
+    it("are dark with no clump in play", () => {
+      const frame = frameAtRest(shownGame(gameOn(["4......."], null)));
+
+      expect(litColumns(frame)).toEqual([]);
+    });
+
+    it("are dark once the game is over", () => {
+      const game = gameOn(["4......."], { ...TEE, at: { x: 3, y: -1 } });
+      game.over = true;
+
+      const frame = frameAtRest(shownGame(game));
+
+      expect(litColumns(frame)).toEqual([]);
+    });
   });
 });
 
