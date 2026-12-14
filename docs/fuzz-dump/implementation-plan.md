@@ -67,25 +67,25 @@ where a section says so.
 
 ## As built (2026-12-14)
 
-Built on 2026-12-13 and 14 by the `multi-agent-build` skill, in the three
-phases of §5, each ending merged into `main` and pushed as §6.8 has it. Every
-commit was reviewed as `commit-review-process` says, each finding taken or left
-with its reason in the commit's message. Phases 1 and 2 are on `main`, and the
-game has been live at https://fuzzley.games since G1, marked "In development".
-Phase 3 reaches `main` at G2. The packages came to 31 against §5's 30, as R3
-joined Phase 2 during the build (below).
+Built on 2026-12-13 and 14 by the `multi-agent-build` skill, in the three phases
+of §5, each ending merged into `main` and pushed as §6.8 has it. Every commit
+was reviewed as `commit-review-process` says, each finding taken or left with
+its reason in the commit's message. All three phases are on `main`, and the game
+has been live at https://fuzzley.games since G1, marked "In development". The
+packages came to 31 against §5's 30, as R3 joined Phase 2 during the build
+(below).
 
 Each package's commits are counted on its integration branch, from its landing
 back to the one before it. The figures below are from the commits' bodies, each
 named by its commit. A Phase 3 commit is named by its package instead, since a
-rebase before G2 may give it a new name. A figure no body has is from a
+rebase before G2 could have given it a new name. A figure no body has is from a
 package's report to the orchestrator, and says so.
 
-| Gate | Pushed                                   | Commits                       | The packages, as they landed, with their commits                                                                                                    |
-| ---- | ---------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| G0   | 12-14 04:11 UTC, 3b425db98               | 26, against §5.1's 23 or so   | LG 4, LS 3, LD 3, LM 5, LK 4 and Q0 7                                                                                                               |
-| G1   | 12-14 14:12 UTC, 8e04c5554               | 151, against §5.2's 168 or so | K1 6, K2 6, V4 8, N1 6, U1 6, A1 9, R1 11, U3 5, V1 6, V3 7, R2 10, V2 11, B1 6, U4 7, U2 8, S1 10, U4's second round 2, R3 5, S2 6, T1 10 and Za 6 |
-| G2   | _For the orchestrator to fill in at G2._ | 39, against §5.3's 22 or so   | F1 8, F3's first part 4, F2 12, F3's `simplify` pass 6, F4 3 and Zb 6                                                                               |
+| Gate | Pushed                     | Commits                       | The packages, as they landed, with their commits                                                                                                    |
+| ---- | -------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G0   | 12-14 04:11 UTC, 3b425db98 | 26, against §5.1's 23 or so   | LG 4, LS 3, LD 3, LM 5, LK 4 and Q0 7                                                                                                               |
+| G1   | 12-14 14:12 UTC, 8e04c5554 | 151, against §5.2's 168 or so | K1 6, K2 6, V4 8, N1 6, U1 6, A1 9, R1 11, U3 5, V1 6, V3 7, R2 10, V2 11, B1 6, U4 7, U2 8, S1 10, U4's second round 2, R3 5, S2 6, T1 10 and Za 6 |
+| G2   | 12-14 18:26 UTC, e837ab5ba | 39, against §5.3's 22 or so   | F1 8, F3's first part 4, F2 12, F3's `simplify` pass 6, F4 3 and Zb 6                                                                               |
 
 K1 landed on `fuzz-dump` before G0, and was rebased onto `main` once G0 was in.
 Phase 1's five lifts ran side by side, K1 taking the first slot that freed.
@@ -329,7 +329,7 @@ library of its kind, and that game took it from there, held as C21 says:
 | The players against the sketch    | Every figure of every seed                                                                                       | All 80 games (c4a8f026c)                                                                                                                                                                                                                                                                                                                                                                                                   |
 | The design's ready times          | 90, 790, 880, 1,470 and 1,560 ms, each rounded up to 10 ms                                                       | 90, 785, 875, 1,464 and 1,558 ms, each the design's figure once rounded up (96abc7978)                                                                                                                                                                                                                                                                                                                                     |
 | The six things kept out           | Never eased                                                                                                      | C19's specs in each layer, and 1,024 long games (fa40e6e0c)                                                                                                                                                                                                                                                                                                                                                                |
-| The kept-out words                | None found                                                                                                       | None, by `check-words.mjs` over the workspace and every landing's commit messages, and by hand over `docs/fuzz-dump/` at G0 and G1 (the orchestrator's searches) and over F4's text                                                                                                                                                                                                                                        |
+| The kept-out words                | None found                                                                                                       | None, by `check-words.mjs` over the workspace and every landing's commit messages, and by hand over `docs/fuzz-dump/` at G0, G1 and G2 (the orchestrator's searches) and over F4's text                                                                                                                                                                                                                                    |
 | Colors                            | 3:1 in all four palettes                                                                                         | Every pair `contrast.spec.ts` lists, the least Waiting's green on its card in Soft pastel, 3.58:1 (F1); the lanes kept 1.07:1 off the board on purpose, as the design's are (272e7e4db)                                                                                                                                                                                                                                    |
 | Sounds                            | Pinned measures; under 3% of energy below 200 Hz and 0.1% above 6 kHz                                            | Every sound to its pins; the most below 200 Hz the shake's 2.2%, above 6 kHz the drop's 0.06%; every length, peak and centroid the design's own, every level within 0.05 dB (cb18be91a)                                                                                                                                                                                                                                    |
 | Coverage                          | Rules and view 100% of lines and functions, branches 99.5% and 97%; scene and shell a little under their figures | Statements, branches, functions and lines: rules 100 across; view 99.90, 97.01, 100 and 99.89, its lines 0.11 under the bound; scene 99.43, 96.43, 100 and 99.38; shell 99.40, 96.98, 99.43 and 99.49 (4f47683b2, at T1)                                                                                                                                                                                                   |
@@ -343,7 +343,15 @@ library of its kind, and that game took it from there, held as C21 says:
 | The layout                        | Every shape; squares at least its floor, 26 px down to 10; Pocket and Shake at least 56 px tall                  | Passes at every shape and turn, in each way to play by touch, floors set by shape as above (f45dfd068, 058762d53)                                                                                                                                                                                                                                                                                                          |
 | The long games                    | Under two minutes on the devbox                                                                                  | The `sim` project's 132 tests in 27 s (F3's report); 29 s at F2 (F2's report), and 35 s at B1 (fa40e6e0c)                                                                                                                                                                                                                                                                                                                  |
 
-**What the `measure` run cost:** _for the orchestrator to fill in at G2._
+**What the `measure` run cost:** $819 at list prices (`/measure stop`), an
+estimated 31% of a week, over 20 hours from 12-13 22:42 to 12-14 18:42 UTC,
+against §1's estimate of $1,200 to $1,280 and 42% to 46% of a week, or $1,200 to
+$1,900 and 42% to 68% with the last plans' overrun. Its 217 commits, this plan's
+own among them, came to $3.77 each, against $5.46 and $5.79 for the last two
+builds, and 50,417 lines of source and specs to $1.62 a hundred. The workers
+took $560 of it, the 245 reviews $159, the median one $0.47, and the
+orchestrator and its helpers $99. The weekly limit read 30 points higher at the
+stop than at the start.
 
 ### Left for later
 
