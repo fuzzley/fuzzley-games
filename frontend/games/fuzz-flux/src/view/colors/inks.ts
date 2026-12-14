@@ -1,15 +1,17 @@
 // The inks the board's pieces are drawn in, the same in every palette of a
-// mode, as no palette's role gives them: each kind's, from the house's
-// fuzzball inks, and a special's second fur; a brick's cushions, a cage's
-// steel, a burr's thorns and their edges, and the sleepyhead. Each keeps
-// 3:1 against what it lies on in every palette of its mode, the squares,
-// dust and thick dust, or for a cage's bars every kind they cross, so
-// several stand further off the board than the design's art, its colors
-// sampled from pictures, drew them. Only a burr's edges keep less, on a
-// dark palette, where they outline the thorns that keep it.
+// mode, as no palette's role gives them: each kind's, as
+// `@fz/phaser/fuzzball` places it among the house's fuzzball inks, and a
+// special's second fur; a brick's cushions, a cage's steel, a burr's thorns
+// and their edges, and the sleepyhead. Each keeps 3:1 against what it lies
+// on in every palette of its mode, the squares, dust and thick dust, or for
+// a cage's bars every kind they cross, so several stand further off the
+// board than the design's art, its colors sampled from pictures, drew them.
+// Only a burr's edges keep less, on a dark palette, where they outline the
+// thorns that keep it.
 
-import { itemAt, recordOf } from "@fz/core/records";
+import { recordOf } from "@fz/core/records";
 import { FUZZBALL_INKS, colorNumber, mixColors } from "@fz/phaser/color";
+import { kindInks } from "@fz/phaser/fuzzball";
 import { FUZZBALL } from "@fz/style/fuzzball";
 import type { ColorMode } from "@fz/style/themes";
 import type { BrickLayers } from "../../rules/catalog/elements";
@@ -67,20 +69,6 @@ export interface PieceInks extends ElementInks {
 }
 
 /**
- * Each kind's place among `FUZZBALL_INKS`, whose inks there are named in
- * the library's comments: blue, coral for the red kind, gold for amber,
- * green, violet and pink.
- */
-const KIND_INK_PLACES = {
-  blue: 5,
-  red: 0,
-  amber: 2,
-  green: 3,
-  violet: 6,
-  pink: 7,
-} as const satisfies Readonly<Record<KindId, number>>;
-
-/**
  * What a special's second fur is mixed from its kind's ink toward, and how
  * far, in each mode, as the design's art mixes it: 0.38 of the way to black
  * in a light palette, and half way to white in a dark one.
@@ -128,9 +116,7 @@ const ELEMENT_INKS: Readonly<Record<ColorMode, ElementInks>> = {
 
 /** Returns the inks the board's pieces are drawn in, in a palette of a mode. */
 export function pieceInks(mode: ColorMode): PieceInks {
-  const kinds = recordOf(KIND_IDS, (kind) =>
-    itemAt(FUZZBALL_INKS[mode], KIND_INK_PLACES[kind]),
-  );
+  const kinds: Readonly<Record<KindId, number>> = kindInks(FUZZBALL_INKS[mode]);
   const { toward, share } = SECOND_FUR[mode];
   const elements = ELEMENT_INKS[mode];
   const underside = (place: BrickLayers): number =>
