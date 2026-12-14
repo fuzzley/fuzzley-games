@@ -12,7 +12,7 @@ import {
 } from "@fz/phaser/testing";
 import type { RunCommand } from "@fz/core/run";
 import type { Game } from "../rules/game/game";
-import { type ShownGame, shownGame } from "../rules/game/shown";
+import type { ShownGame } from "../rules/game/shown";
 import type { Command } from "../rules/play/commands";
 import type { PlayEvent } from "../rules/play/events";
 import type { Step } from "../rules/play/steps";
@@ -94,7 +94,7 @@ export class SceneShell implements FuzzDumpSceneOptions {
   /** Starts with a game set up as a spec draws it, or a new game of seed 1, its first clump coming in. */
   constructor(game?: Game) {
     this.play = game === undefined ? startPlay(1) : playOf(game);
-    this.shownNow = shownGame(this.play.field.game);
+    this.shownNow = this.play.gameShown();
     this.shownAt = this.play.field.events.latest;
   }
 
@@ -120,7 +120,12 @@ export class SceneShell implements FuzzDumpSceneOptions {
       hear(event, at);
     });
     this.queued.length = 0;
-    if (this.play.field.events.latest !== this.shownAt) this.show();
+    if (
+      this.play.field.events.latest !== this.shownAt ||
+      this.play.settleChanged(this.shownNow)
+    ) {
+      this.show();
+    }
     this.cued.push(...this.cuedInTick.splice(0));
   };
   readonly run = (): number => this.games;
@@ -152,7 +157,7 @@ export class SceneShell implements FuzzDumpSceneOptions {
 
   /** Shows the game as the play has it now. */
   private show(): void {
-    this.shownNow = shownGame(this.play.field.game);
+    this.shownNow = this.play.gameShown();
     this.shownAt = this.play.field.events.latest;
   }
 }

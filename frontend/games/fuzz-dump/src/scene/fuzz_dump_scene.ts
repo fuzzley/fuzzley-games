@@ -357,13 +357,13 @@ export class FuzzDumpScene extends Scene {
   }
 
   /**
-   * Works out how the clump in play is drawn by its own motions now, never
-   * breathing, since no game shown says whether its settle counts down.
+   * Works out how the clump in play is drawn by its own motions now,
+   * breathing while the game shown has its settle counting down.
    */
   private lookAtClump(): void {
     clumpLookAt(
       this.clumpMemory,
-      false,
+      this.options.shown().settling,
       this.options.playMs(),
       this.feel,
       this.clumpLook,

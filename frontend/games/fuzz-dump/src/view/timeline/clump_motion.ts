@@ -98,8 +98,8 @@ export function rememberClump(
  * by a turn as it springs back, narrowed and stretched by a squeeze, and
  * breathing while it settles on the pile.
  *
- * @param settling Whether its settle is counting down, as it lies on the
- *   pile in a game that isn't relaxed, so its breath says it will rest.
+ * @param settling Whether its settle is counting down, as the game shown
+ *   says, so its breath says it will rest.
  */
 export function clumpLookAt(
   memory: ClumpMemory,

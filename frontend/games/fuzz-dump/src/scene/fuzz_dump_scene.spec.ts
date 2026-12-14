@@ -464,6 +464,45 @@ describe("FuzzDumpScene", () => {
       ]);
     });
 
+    it("breathes a clump lying on the floor, its settle counting down", async () => {
+      const { shell, run, scene } = await startBoard(
+        new SceneShell(gameOn(["........"], squareOn(14))),
+      );
+
+      run.advance(16);
+
+      const breathing = clumpLookAt(
+        createClumpMemory(),
+        true,
+        shell.playMs(),
+        PINNED_FEEL,
+        { x: 0, y: 0, scaleX: 1, scaleY: 1 },
+      );
+      expect(scene.clumpLook.scaleY).toBe(breathing.scaleY);
+    });
+
+    it("stops the breath of a clump on the floor as Relaxed holds it there", async () => {
+      const { shell, run, scene } = await startBoard(
+        new SceneShell(gameOn(["........"], squareOn(14))),
+      );
+      run.advance(16);
+
+      shell.command({ type: "relax", on: true });
+      run.advance(16);
+
+      expect(scene.clumpLook.scaleY).toBe(1);
+    });
+
+    it("breathes no clump with room to fall", async () => {
+      const { run, scene } = await startBoard(
+        new SceneShell(gameOn(["........"], squareOn(4))),
+      );
+
+      run.advance(16);
+
+      expect(scene.clumpLook.scaleY).toBe(1);
+    });
+
     it("forgets the last game's clump as a new game begins", async () => {
       const { shell, run, scene } = await clumpInAir();
       shell.command({ type: "move", by: 1 });

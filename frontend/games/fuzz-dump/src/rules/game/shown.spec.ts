@@ -38,6 +38,10 @@ describe("shownGame()", () => {
 
     expect(shown.tray[0]).toBeNull();
   });
+
+  it("shows no clump settling where the play's clock says none", () => {
+    expect(shownGame(newGame(1)).settling).toBe(false);
+  });
 });
 
 describe("canPocket()", () => {

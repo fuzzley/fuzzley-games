@@ -31,13 +31,16 @@ export interface ShownGame {
   /** Whether the game was relaxed for any part of it (C14). */
   readonly relaxed: boolean;
   readonly over: boolean;
+  /** Whether the clump in play lies on the pile with its settle counting down, which only the play's clock knows: never, for a game shown without it. */
+  readonly settling: boolean;
 }
 
 /**
  * Returns what the view and the shell may read of a game as it stands, its
- * tray copied and its crowd counted, so the game may change on.
+ * tray copied and its crowd counted, so the game may change on, its clump
+ * settling as the play's clock says, or not, where none is given.
  */
-export function shownGame(game: Game): ShownGame {
+export function shownGame(game: Game, settling = false): ShownGame {
   return {
     tray: [...game.tray],
     clump: game.clump,
@@ -51,6 +54,7 @@ export function shownGame(game: Game): ShownGame {
     meterFull: isMeterFull(game.static),
     relaxed: game.relaxed,
     over: game.over,
+    settling,
   };
 }
 

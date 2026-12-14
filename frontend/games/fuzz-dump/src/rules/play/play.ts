@@ -1,9 +1,11 @@
 import { FieldPlay, type PlayFrame } from "@fz/core/field_play";
 import { type Game, newGame } from "../game/game";
+import { type ShownGame, shownGame } from "../game/shown";
 import { PINNED_TIMING, type Timing } from "../timing";
 import { cameIn } from "./arrival";
 import type { LoggedEvent } from "./events";
 import { FIELD_RULES, type Field, type FieldSteer, createField } from "./field";
+import { isSettling } from "./settle";
 import { createPlayClock } from "./steps";
 
 /**
@@ -33,6 +35,21 @@ export class FuzzDumpPlay extends FieldPlay<
    */
   tune(timing: Timing): void {
     this.field.timing = timing;
+  }
+
+  /** Returns what the view and the shell may read of the game as it stands, its clump settling as the clock counts its settle. */
+  gameShown(): ShownGame {
+    return shownGame(this.field.game, isSettling(this.field));
+  }
+
+  /**
+   * Returns whether the clump's settle began or stopped counting since a
+   * game was shown, as it may with no event: as Relaxed is turned on or
+   * off, or the pile's busy time ends under a clump on the pile. A shell
+   * that shows the game anew only on events shows it anew then too.
+   */
+  settleChanged(shown: ShownGame): boolean {
+    return isSettling(this.field) !== shown.settling;
   }
 }
 

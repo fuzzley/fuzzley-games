@@ -16,6 +16,9 @@ import type { FieldSteer } from "./field";
 import { type FuzzDumpPlay, playOf, startPlay } from "./play";
 import { stepOf } from "./steps";
 
+/** A tee lying on the floor in columns 3 to 5. */
+const ON_FLOOR: Clump = { shape: "tee", turn: 0, at: { x: 2, y: 14 } };
+
 /** A frame's steering that asks nothing. */
 const NO_COMMANDS: FieldSteer = { commands: [] };
 
@@ -314,5 +317,87 @@ describe("a game played by a timing", () => {
     play.advance(100, NO_COMMANDS, () => undefined);
 
     expect(play.field.now).toBe(10);
+  });
+});
+
+describe("FuzzDumpPlay.gameShown()", () => {
+  it("shows the clump settling once it lies on the pile", () => {
+    const play = playOf(gameOn([], ON_FLOOR));
+
+    play.advance(16, NO_COMMANDS, () => undefined);
+
+    expect(play.gameShown().settling).toBe(true);
+  });
+
+  it("shows no settle while the clump has room to fall", () => {
+    const play = playOf(gameOn([], entryOf("tee")));
+
+    play.advance(16, NO_COMMANDS, () => undefined);
+
+    expect(play.gameShown().settling).toBe(false);
+  });
+
+  it("shows no settle while Relaxed holds the clump on the pile", () => {
+    const play = playOf(gameOn([], ON_FLOOR));
+
+    play.advance(
+      16,
+      { commands: [{ type: "relax", on: true }] },
+      () => undefined,
+    );
+
+    expect(play.gameShown().settling).toBe(false);
+  });
+
+  it("shows no settle while the pile is busy under a clump on it", () => {
+    const play = playOf(gameOn([], ON_FLOOR));
+    play.field.busyUntil = stepOf(500);
+
+    play.advance(16, NO_COMMANDS, () => undefined);
+
+    expect(play.gameShown().settling).toBe(false);
+  });
+
+  it("shows no settle once the game is over, though its last clump lies on the pile", () => {
+    const game = gameOn([], ON_FLOOR);
+    game.over = true;
+
+    const play = playOf(game);
+
+    expect(play.gameShown().settling).toBe(false);
+  });
+});
+
+describe("FuzzDumpPlay.settleChanged()", () => {
+  it("tells a game shown before Relaxed held the clump on the pile from the game now", () => {
+    const play = playOf(gameOn([], ON_FLOOR));
+    const shown = play.gameShown();
+
+    play.advance(
+      16,
+      { commands: [{ type: "relax", on: true }] },
+      () => undefined,
+    );
+
+    expect(play.settleChanged(shown)).toBe(true);
+  });
+
+  it("tells a game shown before the pile's busy time ended under a clump on it from the game now", () => {
+    const play = playOf(gameOn([], ON_FLOOR));
+    play.field.busyUntil = stepOf(10);
+    const shown = play.gameShown();
+
+    play.advance(16, NO_COMMANDS, () => undefined);
+
+    expect(play.settleChanged(shown)).toBe(true);
+  });
+
+  it("finds no change while the clump shown settling settles on", () => {
+    const play = playOf(gameOn([], ON_FLOOR));
+    const shown = play.gameShown();
+
+    play.advance(16, NO_COMMANDS, () => undefined);
+
+    expect(play.settleChanged(shown)).toBe(false);
   });
 });
