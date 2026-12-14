@@ -13,6 +13,7 @@ import { drop } from "../../rules/game/rest";
 import { shake } from "../../rules/game/shake";
 import {
   COLUMNS,
+  type Fall,
   type Placed,
   SKY_ROWS,
   type Tray,
@@ -106,6 +107,29 @@ function standsIn(sample: TimelineSample, id: number): boolean {
     look.x === Math.floor(look.x) + 0.5 &&
     Math.abs(look.y - (Math.floor(look.y) + 0.5)) < 0.1
   );
+}
+
+/**
+ * Returns whether a fuzzball is on its way down: past the square it stood
+ * in, short of the one `by` rows below it, and in no square's middle.
+ */
+function fallingFrom(
+  sample: TimelineSample,
+  { cell, at }: Placed,
+  by: number,
+): boolean {
+  const y = sample.tracks.get(cell.id)?.look.y;
+  return (
+    y !== undefined &&
+    y > at.y + 0.5 &&
+    y < at.y + by + 0.5 &&
+    squareIn(sample, cell.id) === "between squares"
+  );
+}
+
+/** Returns the square a rest's first wave cut loose, as cut-loose and a-chain have it. */
+function cutLooseSquare(record: RestRecord): Fall | undefined {
+  return itemAt(record.waves, 0).falls.find(({ cells }) => cells.length === 4);
 }
 
 describe("the storyboard a-row", () => {
@@ -267,15 +291,12 @@ describe("the storyboard four-rows", () => {
 /**
  * Holds what cut-loose and a-chain show alike, the same square cut loose
  * by the first row's clearing: the row frizzed up at 200 ms, and gone at
- * a time given, with nothing it held fallen yet.
+ * 580 ms, with the square on its way down.
  */
-function holdsTheFirstRow(
-  { record, timeline }: Played<RestRecord>,
-  goneMs: number,
-): void {
+function holdsTheFirstRow({ record, timeline }: Played<RestRecord>): void {
   const wave = itemAt(record.waves, 0);
   const cleared = idsOf(wave.cleared);
-  const cutLoose = wave.falls.flatMap(({ cells }) => cells);
+  const square = cutLooseSquare(record);
 
   it("at 200 ms, the row under the square clears, every fuzzball of it frizzed up", () => {
     const sample = sampleAt(timeline, 200);
@@ -285,28 +306,25 @@ function holdsTheFirstRow(
     );
   });
 
-  it(`at ${String(goneMs)} ms, the row has gone, and nothing it held has fallen yet`, () => {
-    const sample = sampleAt(timeline, goneMs);
+  it("at 580 ms, the row has gone, and nothing holds the square, so it falls", () => {
+    const sample = sampleAt(timeline, 580);
 
     expect({
       cleared: facesOf(sample, cleared).filter((face) => face !== undefined),
-      cutLoose: cutLoose.map((stood) => whereIn(sample, stood)),
-    }).toEqual({
-      cleared: [],
-      cutLoose: cutLoose.map(({ at }) => middleWritten(at.x, at.y)),
-    });
+      square: square?.cells.map((stood) =>
+        fallingFrom(sample, stood, square.by),
+      ),
+    }).toEqual({ cleared: [], square: [true, true, true, true] });
   });
 }
 
 describe("the storyboard cut-loose", () => {
   const cutLoose = played("cut-loose", drop);
-  holdsTheFirstRow(cutLoose, 430);
+  holdsTheFirstRow(cutLoose);
 
   it("at 690 ms, the square has landed 2 rows down, in the gap, not 1 row down over it", () => {
     const { record, timeline } = cutLoose;
-    const square = itemAt(record.waves, 0).falls.find(
-      ({ cells }) => cells.length === 4,
-    );
+    const square = cutLooseSquare(record);
     const sample = sampleAt(timeline, 690);
 
     expect(square?.cells.map(({ cell }) => squareIn(sample, cell.id))).toEqual(
@@ -317,12 +335,12 @@ describe("the storyboard cut-loose", () => {
 
 describe("the storyboard a-chain", () => {
   const aChain = played("a-chain", drop);
-  holdsTheFirstRow(aChain, 460);
+  holdsTheFirstRow(aChain);
   const { record, timeline } = aChain;
-  const [first, second] = record.waves;
+  const second = record.waves[1];
 
   it("at 700 ms, the square has landed in the gap, filling that row, and its static has yet to run", () => {
-    const square = first?.falls.find(({ cells }) => cells.length === 4);
+    const square = cutLooseSquare(record);
     const sample = sampleAt(timeline, 700);
 
     expect({
