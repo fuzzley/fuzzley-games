@@ -4,7 +4,7 @@ import { FUZZBALL } from "@fz/style/fuzzball";
 import { type Rgb, paint, stylesheetPalettes } from "@fz/style/testing";
 import { against, holdContrast } from "@fz/style/testing/contrast";
 import { KIND_IDS } from "../../rules/clumps/shapes";
-import { ART_ROLES, artPalette } from "./art_palette";
+import { ART_ROLES, type ArtPalette, artPalette } from "./art_palette";
 
 /** A color, named for what it draws. */
 type Named = readonly [string, number];
@@ -20,6 +20,11 @@ const EYES = colorNumber(FUZZBALL.ink);
 
 /** The least contrast a lane keeps against the board, and a lit lane against both: about as far apart as the design's lanes stand. */
 const SHADE = 1.07;
+
+/** Returns each kind's fuzzball in its ink, named for its kind. */
+function fuzzballsIn(kinds: ArtPalette["kinds"]): readonly Named[] {
+  return KIND_IDS.map((kind) => [`${kind} fuzzball`, kinds[kind]]);
+}
 
 /** Returns a color as a number, `0xrrggbb`, each channel rounded as the browser paints it. */
 function numberOf([red, green, blue]: Rgb): number {
@@ -57,10 +62,7 @@ describe("the art's contrast", () => {
       ["lane", palette.lane],
       ["lit lane", palette.laneLit],
     ];
-    const kinds = KIND_IDS.map((kind): Named => [
-      `${kind} fuzzball`,
-      palette.kinds[kind],
-    ]);
+    const kinds = fuzzballsIn(palette.kinds);
     const marks: readonly Named[] = [
       ...kinds,
       ["tray's edge", palette.edge],
@@ -91,13 +93,33 @@ describe("the art's contrast", () => {
 // dim all that time, so never lit by a hover. Its static, the warning on
 // the raised panel, and, once full, its edge and static in the warning's
 // own ink on the warning, are pairs the house's palettes hold.
-describe("the controls' contrast", () => {
-  holdContrast(({ id }) => {
+//
+// Waiting's fuzzballs, each kind in its own ink, lie on Waiting's card, a
+// wash over the page under or beside the board, and over the bar's glass
+// in the bar, which, in a dark palette, lets the page show through.
+describe("the shell's contrast", () => {
+  holdContrast(({ id, mode }) => {
     const roles = PALETTES.palette(id);
     const page = paint("var(--fz-page)", roles);
     const button = paint("var(--fz-wash-3)", roles, page);
-    return against("Shake button", numberOf(button), [
-      ["Shake's track edge", numberOf(paint("var(--fz-muted)", roles))],
-    ]);
+    const bar = paint("var(--fz-bar-glass)", roles, page);
+    const fuzzballs = fuzzballsIn(
+      artPalette(PALETTES.rolesIn(id, ART_ROLES), mode).kinds,
+    );
+    return [
+      ...against("Shake button", numberOf(button), [
+        ["Shake's track edge", numberOf(paint("var(--fz-muted)", roles))],
+      ]),
+      ...against(
+        "Waiting card on the page",
+        numberOf(paint("var(--fz-wash-2)", roles, page)),
+        fuzzballs,
+      ),
+      ...against(
+        "Waiting card in the bar",
+        numberOf(paint("var(--fz-wash-2)", roles, bar)),
+        fuzzballs,
+      ),
+    ];
   });
 });
