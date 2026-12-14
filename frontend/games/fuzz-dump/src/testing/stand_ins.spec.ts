@@ -29,7 +29,6 @@ const STAND_INS_LEFT: readonly string[] = [
   "V4 src/view/input/keys.ts",
   "V4 src/view/input/swipe.ts",
   "V4 src/view/input/taps.ts",
-  "V4 src/view/input/touch.ts",
   "S1 src/scene/fuzz_dump_scene.ts",
   "U2 src/app/play/game.service.ts",
 ];
