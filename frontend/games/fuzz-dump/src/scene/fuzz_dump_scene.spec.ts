@@ -222,6 +222,28 @@ describe("FuzzDumpScene", () => {
     });
   });
 
+  describe("the shell's own sounds", () => {
+    it("takes those asked for each frame, so none piles up", async () => {
+      const { shell, run } = await startBoard();
+
+      shell.cued.push("start", "pause");
+      run.advance(16);
+      shell.cued.push("resume");
+      run.advance(16);
+
+      expect(shell.cued).toEqual([]);
+    });
+
+    it("takes those the tick asks for in its own frame, as the count or card they go with shows", async () => {
+      const { shell, run } = await startBoard();
+      shell.cuedInTick.push("count");
+
+      run.advance(16);
+
+      expect(shell.cued).toEqual([]);
+    });
+  });
+
   describe("the frame", () => {
     it("works it out no more while the game, the layout and the moment hold still", async () => {
       const { run, scene } = await startBoard(gameWithOne());

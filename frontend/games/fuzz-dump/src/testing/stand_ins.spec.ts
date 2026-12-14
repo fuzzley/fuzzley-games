@@ -12,7 +12,10 @@ import { join, sep } from "node:path";
 const GAME = join(import.meta.dirname, "..", "..");
 
 /** Each stand-in left, as the package that replaces it and its file, a line for each. */
-const STAND_INS_LEFT: readonly string[] = ["S1 src/scene/fuzz_dump_scene.ts"];
+const STAND_INS_LEFT: readonly string[] = [
+  "S1 src/scene/fuzz_dump_scene.ts",
+  "S2 src/scene/fuzz_dump_scene.ts",
+];
 
 /** The build's gates passed, such as "G1". */
 const GATES_PASSED: readonly string[] = [];

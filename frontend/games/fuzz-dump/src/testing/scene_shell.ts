@@ -25,6 +25,7 @@ import {
 import { type ArtPalette, artPalette } from "../view/colors/art_palette";
 import type { BoardCommand } from "../view/input/commands";
 import { HeldWays } from "../view/input/held_ways";
+import type { SoundName } from "../view/sounds/sounds";
 import { type PlayMs, playMsAtStep } from "../view/timeline/play_ms";
 import { DARK_ART, LIGHT_ART } from "./art_roles";
 
@@ -59,6 +60,10 @@ export class SceneShell implements FuzzDumpSceneOptions {
   games = 0;
   /** The ways the clump is held going, which the board's keys share with the shell's buttons. */
   readonly held = new HeldWays();
+  /** The shell's own sounds asked for since the scene last took them, in order. */
+  readonly cued: SoundName[] = [];
+  /** The shell's own sounds the next tick asks for, as the service's count and result card do. */
+  readonly cuedInTick: SoundName[] = [];
   /** Each event the play handed the scene, in order. */
   readonly heard: PlayEvent[] = [];
   /** Each command the scene sent, in order, the run's among them. */
@@ -98,6 +103,7 @@ export class SceneShell implements FuzzDumpSceneOptions {
     });
     this.queued.length = 0;
     if (this.play.field.events.latest !== this.shownAt) this.show();
+    this.cued.push(...this.cuedInTick.splice(0));
   };
   readonly run = (): number => this.games;
   readonly shown = (): ShownGame => this.shownNow;
@@ -105,6 +111,7 @@ export class SceneShell implements FuzzDumpSceneOptions {
   readonly palette = (): ArtPalette => this.colors;
   readonly motion = (): boolean => this.welcomesMotion;
   readonly sound = (): boolean => false;
+  readonly sounds = (): readonly SoundName[] => this.cued.splice(0);
   readonly onLayout = (board: CssRect): void => {
     this.layouts.push(board);
   };

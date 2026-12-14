@@ -20,6 +20,7 @@ import type { ArtPalette } from "../view/colors/art_palette";
 import type { BoardCommand } from "../view/input/commands";
 import type { HeldWays } from "../view/input/held_ways";
 import type { Moods } from "../view/life/moods";
+import type { SoundName } from "../view/sounds/sounds";
 import {
   type ClumpLook,
   type ClumpMemory,
@@ -65,6 +66,8 @@ export interface FuzzDumpSceneOptions {
   readonly motion: () => boolean;
   /** Returns whether the player wants sound. */
   readonly sound: () => boolean;
+  /** Returns the shell's own sounds asked for since the last call, in order, which the scene takes each frame so none piles up. */
+  readonly sounds: () => readonly SoundName[];
   /** Takes where the board now lies on the canvas, in CSS pixels. */
   readonly onLayout: (board: CssRect) => void;
   /** Takes what a key, a swipe or a tap asks of the game. */
@@ -170,9 +173,9 @@ export class FuzzDumpScene extends Scene {
   /**
    * Forgets the last game's past as a new one begins, takes the feel anew
    * for a new setting of motion, moves the game on by the time the frame
-   * took, lays the board out again on a new canvas or under new chrome,
-   * bakes its art again for a new square or palette, and draws the frame it
-   * stands at.
+   * took, takes the shell's own sounds, the tick's among them, lays the
+   * board out again on a new canvas or under new chrome, bakes its art
+   * again for a new square or palette, and draws the frame it stands at.
    */
   override update(_time: number, deltaMs: number): void {
     const run = this.options.run();
@@ -183,6 +186,7 @@ export class FuzzDumpScene extends Scene {
     }
     this.feelNow();
     this.options.tick(deltaMs, this.hear);
+    this.takeShellSounds();
     if (this.moved()) {
       this.measure();
       this.place();
@@ -215,6 +219,15 @@ export class FuzzDumpScene extends Scene {
       this.moment;
     rememberClump(this.clumpMemory, event, this.options.playMs(), this.feel);
   };
+
+  /**
+   * Takes the shell's own sounds asked for since the last frame.
+   *
+   * Stand-in (S2): it drops them, where S2's sprite is to play each.
+   */
+  private takeShellSounds(): void {
+    this.options.sounds();
+  }
 
   /** Takes the view's feel anew where the player set motion otherwise. */
   private feelNow(): void {
