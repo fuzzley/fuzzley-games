@@ -31,7 +31,4 @@ These rules are Fuzz Dump's own. Every game's, in
   `yarn workspace fuzz-dump check:words --commits <base>..HEAD` before your
   work lands, and ease nothing it looks for, or where it looks.
 - **Before writing or changing a spec, read the `fuzz-dump-testing`
-  skill.** It has the three Vitest projects, the helpers that draw a tray
-  and play the clock, the golden games, the players' figures and the long
-  games, what to do when one fails, the four pinned feels, and the scene's,
-  the view's and the shell's helpers.
+  skill.**
