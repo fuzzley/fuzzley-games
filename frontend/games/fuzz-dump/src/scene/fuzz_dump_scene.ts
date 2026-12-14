@@ -20,6 +20,7 @@ import { type BoardLayout, layoutOf } from "../view/board/layout";
 import type { ArtPalette } from "../view/colors/art_palette";
 import type { BoardCommand } from "../view/input/commands";
 import type { HeldWays } from "../view/input/held_ways";
+import type { TouchFeel } from "../view/input/touch";
 import {
   type LifeFeel,
   PINNED_LIFE_FEEL,
@@ -48,6 +49,7 @@ import { AT_REST, type TimelineSample } from "../view/timeline/sample";
 import type { Timeline } from "../view/timeline/timeline";
 import { BOARD_ATLAS } from "./atlas";
 import { playByKeys } from "./board_keys";
+import { type BoardTouch, playByPointer } from "./board_pointer";
 import { BoardSounds } from "./board_sounds";
 import { LAYERS, type Layer } from "./layers";
 import { FuzzballsPainter } from "./painters/fuzzballs_painter";
@@ -101,6 +103,12 @@ export interface FuzzDumpSceneOptions {
   readonly sounds: () => readonly SoundName[];
   /** Takes where the board now lies on the canvas, in CSS pixels. */
   readonly onLayout: (board: CssRect) => void;
+  /** Returns the way a finger plays the board, as the settings have it: a swipe, a tap on a column, or none, where the shell's buttons play it. */
+  readonly touchWay: () => BoardTouch;
+  /** Returns whether a flick down drops the clump, as the settings have it. */
+  readonly flickToDrop: () => boolean;
+  /** Returns the numbers a finger is read by, the debug menu's tuned copy or the pinned one; a new value is read by from the next press. */
+  readonly touch: () => TouchFeel;
   /** Takes what a key, a swipe or a tap asks of the game. */
   readonly command: (command: BoardCommand) => void;
   /** The ways the clump is held going, which the board's keys share with the shell's buttons, so a key and a button held together hold as two keys would. */
@@ -108,13 +116,15 @@ export interface FuzzDumpSceneOptions {
 }
 
 /**
- * Draws Fuzz Dump's board, and plays it by its keys: moves the game on
- * each frame, plays out each rest and shake the play hears as its moment,
- * in the feel the shell hands it, as the player set motion, the moment
- * under way played in a new one at once, and draws the frame the board
- * stands at, shaken as it has it, each fuzzball in the mood the life gives
- * it, the clump in play moved by its own motions, its art baked for the
- * board's square in the shell's palette.
+ * Draws Fuzz Dump's board, and plays it by its keys and by a finger or
+ * the mouse, in the way the settings say a finger plays it: moves the
+ * game on each frame, plays out each rest and shake the play hears as its
+ * moment, in the feel the shell hands it, as the player set motion, the
+ * moment under way played in a new one at once, and draws the frame the
+ * board stands at, shaken as it has it, each fuzzball in the mood the life
+ * gives it, the clump in play moved by its own motions, its art baked for
+ * the board's square in the shell's palette.
+ *
  * It plays the sound of each event the play hands on, of each cue of the
  * moment as the frame passes it, and the shell's own, while the player
  * wants sound.
@@ -193,7 +203,8 @@ export class FuzzDumpScene extends Scene {
   /**
    * Lays the board out, bakes its art for it, makes what draws it in its
    * layers, back to front, tells the shell where it lies, starts loading
-   * the sounds, hears the keys, and says it is ready once it has drawn.
+   * the sounds, hears the keys and the pointer, and says it is ready once
+   * it has drawn.
    */
   create(): void {
     this.run = this.options.run();
@@ -222,6 +233,13 @@ export class FuzzDumpScene extends Scene {
     this.lookAtClump();
     this.draw();
     playByKeys(this, this.options.held, this.options.command);
+    playByPointer(this, {
+      touchWay: this.options.touchWay,
+      flickToDrop: this.options.flickToDrop,
+      touch: this.options.touch,
+      layout: () => this.layout,
+      command: this.options.command,
+    });
     onFirstFrame(this, () => {
       this.surroundings.ready();
     });

@@ -39,6 +39,9 @@ export function boardSession(
     feel: () => tuning.feel(),
     life: () => tuning.life(),
     sound: () => settings.settings().sound,
+    touchWay: () => settings.settings().touch,
+    flickToDrop: () => settings.settings().flickToDrop,
+    touch: () => tuning.touch(),
     onLayout: board.onLayout,
     command: (command) => {
       game.command(command);

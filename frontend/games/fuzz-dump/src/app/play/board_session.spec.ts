@@ -125,6 +125,36 @@ describe("boardSession()", () => {
     expect(session.feel().glideMs).toBe(77);
   });
 
+  it.each(["tap", "buttons"] as const)(
+    "reads a finger in the way the settings say: %s",
+    (touch) => {
+      const { session } = startSession();
+
+      TestBed.inject(SettingsService).update({ touch });
+
+      expect(session.touchWay()).toBe(touch);
+    },
+  );
+
+  it.each([true, false])(
+    "drops the clump at a flick as the settings say: %s",
+    (flickToDrop) => {
+      const { session } = startSession();
+
+      TestBed.inject(SettingsService).update({ flickToDrop });
+
+      expect(session.flickToDrop()).toBe(flickToDrop);
+    },
+  );
+
+  it("reads a finger by the numbers the debug menu tunes", () => {
+    const { session } = startSession();
+
+    TestBed.inject(TuningService).tuning.tune("flickMs", 77);
+
+    expect(session.touch().flickMs).toBe(77);
+  });
+
   it("plays the fuzzballs' life by the numbers the debug menu tunes", () => {
     const { session } = startSession();
 

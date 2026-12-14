@@ -18,6 +18,7 @@ import type { PlayEvent } from "../rules/play/events";
 import { createField } from "../rules/play/field";
 import type { Step } from "../rules/play/steps";
 import { FuzzDumpPlay, startPlay } from "../rules/play/play";
+import type { BoardTouch } from "../scene/board_pointer";
 import {
   type FuzzDumpScene,
   type FuzzDumpSceneOptions,
@@ -26,6 +27,7 @@ import {
 import { type ArtPalette, artPalette } from "../view/colors/art_palette";
 import type { BoardCommand } from "../view/input/commands";
 import { HeldWays } from "../view/input/held_ways";
+import { TOUCH_FEEL, type TouchFeel } from "../view/input/touch";
 import { type LifeFeel, PINNED_LIFE_FEEL } from "../view/life/life_feel";
 import type { SoundName } from "../view/sounds/sounds";
 import { type Feel, PINNED_FEEL } from "../view/timeline/feel";
@@ -63,6 +65,12 @@ export class SceneShell implements FuzzDumpSceneOptions {
   welcomesMotion = true;
   /** Whether the player wants sound. */
   wantsSound = true;
+  /** The way a finger plays the board, as the settings have it. */
+  wayOfTouch: BoardTouch = "swipe";
+  /** Whether a flick down drops the clump, as the settings have it. */
+  flickDrops = true;
+  /** The numbers a finger is read by, as the debug menu tunes them. */
+  tunedTouch: TouchFeel = TOUCH_FEEL;
   /** The view's feel the shell hands the scene, as the debug menu tunes it. */
   tunedFeel: Feel = PINNED_FEEL;
   /** The numbers of the fuzzballs' life the shell hands the scene, as the debug menu tunes them. */
@@ -127,6 +135,9 @@ export class SceneShell implements FuzzDumpSceneOptions {
   readonly feel = (): Feel => this.tunedFeel;
   readonly life = (): LifeFeel => this.tunedLife;
   readonly sound = (): boolean => this.wantsSound;
+  readonly touchWay = (): BoardTouch => this.wayOfTouch;
+  readonly flickToDrop = (): boolean => this.flickDrops;
+  readonly touch = (): TouchFeel => this.tunedTouch;
   readonly sounds = (): readonly SoundName[] => this.cued.splice(0);
   readonly onLayout = (board: CssRect): void => {
     this.layouts.push(board);
