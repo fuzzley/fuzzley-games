@@ -125,6 +125,14 @@ describe("boardSession()", () => {
     expect(session.feel().glideMs).toBe(77);
   });
 
+  it("plays the fuzzballs' life by the numbers the debug menu tunes", () => {
+    const { session } = startSession();
+
+    TestBed.inject(TuningService).tuning.tune("glanceMs", 77);
+
+    expect(session.life().glanceMs).toBe(77);
+  });
+
   it("draws in the board's colors", () => {
     expect(startSession().session.palette()).toBe(PALETTE);
   });

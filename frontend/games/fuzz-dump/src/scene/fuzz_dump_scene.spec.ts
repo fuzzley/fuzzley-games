@@ -14,7 +14,10 @@ import {
   playOf,
   startBoard,
 } from "../testing/scene_shell";
+import { clumpFuzzballId } from "../view/board/clump_ids";
+import type { FuzzballDraw } from "../view/board/frame";
 import { type BoardLayout, layoutOf } from "../view/board/layout";
+import { PINNED_LIFE_FEEL } from "../view/life/life_feel";
 import { PINNED_FEEL, feelFor } from "../view/timeline/feel";
 import { playMsAtStep } from "../view/timeline/play_ms";
 import type { FuzzDumpScene } from "./fuzz_dump_scene";
@@ -112,6 +115,21 @@ function fullMeter(): SceneShell {
   const game = gameOn(["123....."], squareOn(4));
   game.static = SHAKE_COST;
   return new SceneShell(game);
+}
+
+/** Returns how the scene drew a fuzzball, by its id. */
+function drawOf(scene: FuzzDumpScene, id: number): FuzzballDraw {
+  return scene.frame.fuzzballs.find((fuzzball) => fuzzball.id === id)!;
+}
+
+/** A row 1 short of full on the floor, its gap at the right wall, ids 1 to 7 from the left. */
+const ROW_1_SHORT = ["1234123."];
+
+/** A game of `ROW_1_SHORT` and a square clump in the air over ids 3 and 4, Relaxed on so it doesn't fall. */
+async function clumpOverARow(): ReturnType<typeof startBoard> {
+  const shell = new SceneShell(gameOn(ROW_1_SHORT, squareOn(4)));
+  shell.command({ type: "relax", on: true });
+  return startBoard(shell);
 }
 
 /** A game whose square clump is in the air, Relaxed on so it doesn't fall. */
@@ -420,6 +438,83 @@ describe("FuzzDumpScene", () => {
       run.advance(16);
 
       expect(scene.clumpLook.x).toBe(0);
+    });
+  });
+
+  describe("the fuzzballs' life", () => {
+    it("turns a fuzzball's eyes toward the gap of its row, 1 short of full", async () => {
+      const { scene } = await clumpOverARow();
+
+      expect(drawOf(scene, 1).look.x).toBeGreaterThan(0);
+    });
+
+    it("turns the clump's eyes the way it last moved", async () => {
+      const { shell, run, scene } = await clumpInAir();
+
+      shell.command({ type: "move", by: 1 });
+      run.advance(16);
+
+      expect(drawOf(scene, clumpFuzzballId(0)).look.x).toBeGreaterThan(0);
+    });
+
+    it("stands a fuzzball the clump will land on taller as the player welcomes motion", async () => {
+      const { scene } = await clumpOverARow();
+
+      expect(drawOf(scene, 3).scaleY).toBeCloseTo(
+        1 + PINNED_LIFE_FEEL.tellStretch,
+      );
+    });
+
+    it("bobs a fuzzball the clump will land on as time passes", async () => {
+      const { run, scene } = await clumpOverARow();
+      const before = drawOf(scene, 3).y;
+
+      run.advance(160, 16);
+
+      expect(drawOf(scene, 3).y).not.toBe(before);
+    });
+
+    it("stands it as it rests, at once, as the player turns Less motion on", async () => {
+      const { shell, run, scene } = await clumpOverARow();
+
+      shell.welcomesMotion = false;
+      run.advance(16);
+
+      expect([drawOf(scene, 3).scaleY, drawOf(scene, 3).y]).toEqual([
+        1,
+        drawOf(scene, 1).y,
+      ]);
+    });
+
+    it("stands it as tall as the life the shell hands it says", async () => {
+      const { shell, run, scene } = await clumpOverARow();
+
+      shell.tunedLife = { ...PINNED_LIFE_FEEL, tellStretch: 0.5 };
+      run.advance(16);
+
+      expect(drawOf(scene, 3).scaleY).toBeCloseTo(1.5);
+    });
+
+    it("forgets the last game's life as a new game begins", async () => {
+      const { shell, run, scene } = await clumpOverARow();
+      shell.command({ type: "drop" });
+      run.advance(16);
+
+      shell.begin(playOf(gameOn(ROW_1_SHORT, squareOn(4))));
+      run.advance(16);
+
+      expect(drawOf(scene, 3).scaleY).toBeCloseTo(
+        1 + PINNED_LIFE_FEEL.tellStretch,
+      );
+    });
+
+    it("works the frame out no more while each fuzzball's mood comes out as it was", async () => {
+      const { run, scene } = await clumpInAir();
+      const before = scene.frame;
+
+      run.advance(48, 16);
+
+      expect(scene.frame).toBe(before);
     });
   });
 

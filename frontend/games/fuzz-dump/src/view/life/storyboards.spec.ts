@@ -69,7 +69,6 @@ function pictureAt(
     memory,
     playMsOf(ms),
     UNBLINKING,
-    true,
     PINNED_LIFE_FEEL,
   );
   const top = ROWS - SCENES[name].rows.length;

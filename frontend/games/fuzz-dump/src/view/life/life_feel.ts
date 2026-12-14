@@ -24,6 +24,16 @@ export interface LifeFeel {
   readonly landingBlinkMs: number;
 }
 
+/**
+ * Returns the life's numbers as the player sets motion: themselves where
+ * they welcome it, and with Less motion where not, in which a fuzzball the
+ * clump will land on neither stands taller nor bobs, so numbers tuned while
+ * playing keep either way.
+ */
+export function lifeFor(life: LifeFeel, welcomesMotion: boolean): LifeFeel {
+  return welcomesMotion ? life : { ...life, tellStretch: 0, tellBob: 0 };
+}
+
 /** The numbers of the fuzzballs' life, as the design and its sketch pin them. */
 export const PINNED_LIFE_FEEL: LifeFeel = {
   glance: 0.7,

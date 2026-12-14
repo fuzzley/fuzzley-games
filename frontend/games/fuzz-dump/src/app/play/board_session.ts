@@ -37,6 +37,7 @@ export function boardSession(
     palette: board.palette,
     motion: () => !settings.lessMotion(),
     feel: () => tuning.feel(),
+    life: () => tuning.life(),
     sound: () => settings.settings().sound,
     onLayout: board.onLayout,
     command: (command) => {

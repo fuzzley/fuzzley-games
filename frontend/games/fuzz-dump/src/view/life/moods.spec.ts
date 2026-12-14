@@ -19,7 +19,9 @@ import {
   createMemory,
   moodsOf,
   remember,
+  sameMoods,
 } from "./moods";
+import { lifeFor } from "./life_feel";
 import {
   BLINKING,
   SELDOM_BLINKING,
@@ -45,7 +47,6 @@ function clumpMoods(
     memory,
     playMsOf(ms),
     UNBLINKING,
-    true,
     SPEC_LIFE,
   );
   return [0, 1, 2].map((place) => moods.get(clumpFuzzballId(place)));
@@ -95,8 +96,7 @@ function moodsAt(
     memory,
     playMsOf(ms),
     feel,
-    motion,
-    SPEC_LIFE,
+    lifeFor(SPEC_LIFE, motion),
   );
 }
 
@@ -233,6 +233,7 @@ describe("moodsOf()", () => {
       createMemory(),
       playMsOf(0),
       UNBLINKING,
+      SPEC_LIFE,
     );
 
     expect(new Set(moods.keys())).toEqual(new Set([3, 10]));
@@ -244,6 +245,7 @@ describe("moodsOf()", () => {
       createMemory(),
       playMsOf(0),
       UNBLINKING,
+      SPEC_LIFE,
     );
 
     expect(new Set(moods.keys())).toEqual(
@@ -649,6 +651,45 @@ describe("moodsOf()'s blinks", () => {
     const moods = blinkingAt(STICK_IN_THE_SKY, ms, BLINKING);
 
     expect(moods.get(clumpFuzzballId(0))?.face).toBe("rest");
+  });
+});
+
+describe("sameMoods()", () => {
+  /** A fuzzball's moods, by id, from a mood for each. */
+  function moodsWith(...moods: readonly Mood[]): Moods {
+    return new Map(moods.map((mood, id) => [id, mood]));
+  }
+
+  it("finds moods alike that give each fuzzball the same look, made apart", () => {
+    expect(
+      sameMoods(
+        moodsWith(AT_PEACE, { ...AT_PEACE, gaze: { x: 1, y: 0 } }),
+        moodsWith({ ...AT_PEACE }, { ...AT_PEACE, gaze: { x: 1, y: 0 } }),
+      ),
+    ).toBe(true);
+  });
+
+  it.each<[string, Mood]>([
+    ["its face", { ...AT_PEACE, face: "blink" }],
+    ["its gaze across", { ...AT_PEACE, gaze: { x: 1, y: 0 } }],
+    ["its gaze up", { ...AT_PEACE, gaze: { x: 0, y: -1 } }],
+    ["its fur", { ...AT_PEACE, lift: 1 }],
+    ["how tall it stands", { ...AT_PEACE, stretch: 0.1 }],
+    ["how far it rises", { ...AT_PEACE, rise: 0.1 }],
+  ])("tells moods apart by a fuzzball's %s", (_, mood) => {
+    expect(sameMoods(moodsWith(AT_PEACE), moodsWith(mood))).toBe(false);
+  });
+
+  it("tells moods apart that give a fuzzball more or fewer", () => {
+    expect(sameMoods(moodsWith(AT_PEACE), moodsWith(AT_PEACE, AT_PEACE))).toBe(
+      false,
+    );
+  });
+
+  it("tells moods apart that give different fuzzballs a look", () => {
+    expect(sameMoods(new Map([[1, AT_PEACE]]), new Map([[2, AT_PEACE]]))).toBe(
+      false,
+    );
   });
 });
 

@@ -20,7 +20,19 @@ import { type BoardLayout, layoutOf } from "../view/board/layout";
 import type { ArtPalette } from "../view/colors/art_palette";
 import type { BoardCommand } from "../view/input/commands";
 import type { HeldWays } from "../view/input/held_ways";
-import type { Moods } from "../view/life/moods";
+import {
+  type LifeFeel,
+  PINNED_LIFE_FEEL,
+  lifeFor,
+} from "../view/life/life_feel";
+import {
+  type LifeMemory,
+  type Moods,
+  createMemory,
+  moodsOf,
+  remember,
+  sameMoods,
+} from "../view/life/moods";
 import type { SoundName } from "../view/sounds/sounds";
 import {
   type ClumpLook,
@@ -48,7 +60,7 @@ interface MomentHeard {
   readonly tray: Tray;
 }
 
-/** The fuzzballs' moods while none has one of its own, so each is at peace. */
+/** The fuzzballs' moods before the life has worked any out, so each is at peace. */
 const AT_PEACE_ALL: Moods = new Map();
 
 /** What the scene asks of the shell, and tells it. */
@@ -77,6 +89,11 @@ export interface FuzzDumpSceneOptions {
    * or the pinned one; a new value plays at once.
    */
   readonly feel: () => Feel;
+  /**
+   * Returns the numbers of the fuzzballs' life before Less motion, the debug
+   * menu's tuned copy or the pinned one; a new value plays at once.
+   */
+  readonly life: () => LifeFeel;
   /** Returns whether the player wants sound, which the scene mutes the game's sound by. */
   readonly sound: () => boolean;
   /** Returns the shell's own sounds asked for since the last call, in order, which the scene takes and plays each frame so none piles up. */
@@ -94,8 +111,9 @@ export interface FuzzDumpSceneOptions {
  * each frame, plays out each rest and shake the play hears as its moment,
  * in the feel the shell hands it, as the player set motion, the moment
  * under way played in a new one at once, and draws the frame the board
- * stands at, shaken as it has it, the clump in play moved by its own
- * motions, its art baked for the board's square in the shell's palette.
+ * stands at, shaken as it has it, each fuzzball in the mood the life gives
+ * it, the clump in play moved by its own motions, its art baked for the
+ * board's square in the shell's palette.
  * It plays the sound of each event the play hands on, of each cue of the
  * moment as the frame passes it, and the shell's own, while the player
  * wants sound.
@@ -134,16 +152,31 @@ export class FuzzDumpScene extends Scene {
   private run!: number;
   /** What the clump's own motions keep of the events of the game on the board. */
   private clumpMemory: ClumpMemory = createClumpMemory();
+  /** What the fuzzballs' life keeps of the events of the game on the board. */
+  private lifeMemory: LifeMemory = createMemory();
   /** The view's feel as the shell last handed it and the player last set motion, and those two. */
   private feel: Feel = PINNED_FEEL;
   private tunedFeel: Feel = PINNED_FEEL;
   private welcomesMotion = true;
+  /** The life's numbers as the shell last handed them and the player last set motion, and the shell's. */
+  private life: LifeFeel = PINNED_LIFE_FEEL;
+  private tunedLife: LifeFeel = PINNED_LIFE_FEEL;
+  /**
+   * Each fuzzball's mood as the last update worked it out, and what from:
+   * the game shown and the time of play, and whether an event, a feel or a
+   * life came since.
+   */
+  private moods: Moods = AT_PEACE_ALL;
+  private moodedGame: ShownGame | null = null;
+  private moodedAt: PlayMs | null = null;
+  private moodsStale = true;
   /** What the moment the board plays was built from, or null while it plays none. */
   private momentHeard: MomentHeard | null = null;
-  /** What the frame was last worked out from: the game shown, the layout and the moment as it stood. */
+  /** What the frame was last worked out from: the game shown, the layout, the moment as it stood and the moods. */
   private framedGame: ShownGame | null = null;
   private framedLayout: BoardLayout | null = null;
   private framedSample: TimelineSample | null = null;
+  private framedMoods: Moods | null = null;
   /** Shakes the board by the frame's shift. */
   private shake!: CameraShake;
 
@@ -194,13 +227,13 @@ export class FuzzDumpScene extends Scene {
   }
 
   /**
-   * Forgets the last game's past as a new one begins, takes the feel anew
-   * as the shell hands a new one or the player sets motion otherwise,
-   * moves the game on by the time the frame took, hears the shell's own
-   * sounds, the tick's among them, and the moment's cues up to now, lays
-   * the board out again on a new canvas or under new chrome, bakes its
-   * art again for a new square or palette, draws the frame it stands at,
-   * and plays the frame's sounds.
+   * Forgets the last game's past as a new one begins, takes the feel and
+   * the life anew as the shell hands others or the player sets motion
+   * otherwise, moves the game on by the time the frame took, hears the
+   * shell's own sounds, the tick's among them, and the moment's cues up to
+   * now, lays the board out again on a new canvas or under new chrome,
+   * bakes its art again for a new square or palette, draws the frame it
+   * stands at, each fuzzball in its mood, and plays the frame's sounds.
    */
   override update(_time: number, deltaMs: number): void {
     const run = this.options.run();
@@ -209,6 +242,8 @@ export class FuzzDumpScene extends Scene {
       this.moment = null;
       this.momentHeard = null;
       this.clumpMemory = createClumpMemory();
+      this.lifeMemory = createMemory();
+      this.moodsStale = true;
     }
     this.feelNow();
     this.options.tick(deltaMs, this.hear);
@@ -239,8 +274,8 @@ export class FuzzDumpScene extends Scene {
 
   /**
    * Plays a rest or a shake as its moment, on the tray as it found it,
-   * keeps what the clump's own motions need of an event, and hears its
-   * sound.
+   * keeps what the clump's own motions and the life need of an event, and
+   * hears its sound.
    */
   private readonly hear = (event: PlayEvent): void => {
     const { tray } = this.options.shown();
@@ -249,23 +284,35 @@ export class FuzzDumpScene extends Scene {
       this.moment = moment;
       this.momentHeard = { event, tray };
     }
-    rememberClump(this.clumpMemory, event, this.options.playMs(), this.feel);
+    const now = this.options.playMs();
+    rememberClump(this.clumpMemory, event, now, this.feel);
+    remember(this.lifeMemory, event, now);
+    this.moodsStale = true;
     this.sounds.hearEvent(event);
   };
 
   /**
-   * Takes the view's feel anew where the shell hands another or the player
-   * set motion otherwise, and plays the moment under way in it at once.
+   * Takes the view's feel and the life's anew where the shell hands others
+   * or the player set motion otherwise, and plays the moment under way and
+   * the fuzzballs' moods in them at once.
    */
   private feelNow(): void {
     const tuned = this.options.feel();
+    const tunedLife = this.options.life();
     const welcomesMotion = this.options.motion();
-    if (tuned === this.tunedFeel && welcomesMotion === this.welcomesMotion) {
+    if (
+      tuned === this.tunedFeel &&
+      tunedLife === this.tunedLife &&
+      welcomesMotion === this.welcomesMotion
+    ) {
       return;
     }
     this.tunedFeel = tuned;
+    this.tunedLife = tunedLife;
     this.welcomesMotion = welcomesMotion;
     this.feel = feelFor(tuned, welcomesMotion);
+    this.life = lifeFor(tunedLife, welcomesMotion);
+    this.moodsStale = true;
     this.replayMoment();
   }
 
@@ -298,29 +345,46 @@ export class FuzzDumpScene extends Scene {
   }
 
   /**
-   * Works out the frame the board stands at, from the game and the moment
-   * under way, every fuzzball at peace, only where the game, the layout or
-   * the moment moved since the last.
+   * Works out the frame the board stands at, from the game, the moment
+   * under way and each fuzzball's mood, only where the game, the layout,
+   * the moment or a mood moved since the last.
    */
   private frameNow(): void {
     const game = this.options.shown();
     const sample = this.playMoment();
+    const moods = this.moodsNow(game);
     if (
       game === this.framedGame &&
       this.layout === this.framedLayout &&
-      sample === this.framedSample
+      sample === this.framedSample &&
+      moods === this.framedMoods
     ) {
       return;
     }
     this.framedGame = game;
     this.framedLayout = this.layout;
     this.framedSample = sample;
-    this.frame = frameOf({
-      game,
-      layout: this.layout,
-      sample,
-      moods: AT_PEACE_ALL,
-    });
+    this.framedMoods = moods;
+    this.frame = frameOf({ game, layout: this.layout, sample, moods });
+  }
+
+  /**
+   * Works out each fuzzball's mood in a game now, only where the game, the
+   * time of play, an event, the feel or the life moved since the last, and
+   * keeps the last moods where they come out alike, so the frame is not
+   * worked out again for them.
+   */
+  private moodsNow(game: ShownGame): Moods {
+    const now = this.options.playMs();
+    if (game === this.moodedGame && now === this.moodedAt && !this.moodsStale) {
+      return this.moods;
+    }
+    this.moodedGame = game;
+    this.moodedAt = now;
+    this.moodsStale = false;
+    const moods = moodsOf(game, this.lifeMemory, now, this.feel, this.life);
+    if (!sameMoods(moods, this.moods)) this.moods = moods;
+    return this.moods;
   }
 
   /**

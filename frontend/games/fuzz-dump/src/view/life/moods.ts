@@ -20,7 +20,7 @@ import type { Feel } from "../timeline/feel";
 import { type PlayMs, playMsAtStep, playMsOf } from "../timeline/play_ms";
 import { isBlinking } from "./blink";
 import { isDozing } from "./doze";
-import { type LifeFeel, PINNED_LIFE_FEEL } from "./life_feel";
+import type { LifeFeel } from "./life_feel";
 import { type PileSight, sightOf } from "./pile_sight";
 
 /** Describes how a fuzzball looks of itself: its face, where it looks, its fur, and how it stands. */
@@ -85,9 +85,10 @@ export function createMemory(): LifeMemory {
 
 /**
  * Returns each fuzzball's mood, from the game, what the life remembers, the
- * time of play, the view's feel, whether the player welcomes motion, and the
- * life's feel: those in the tray by their ids, and those of the clump in
- * play by `clumpFuzzballId()` of their places among its shape's cells.
+ * time of play, the view's feel and the life's, as `lifeFor()` gives it for
+ * the player's setting of motion: those in the tray by their ids, and those
+ * of the clump in play by `clumpFuzzballId()` of their places among its
+ * shape's cells.
  *
  * A fuzzball in the tray that is awake blinks now and then, keeping where it
  * looks. Once the game is over and its moment done, every fuzzball dozes.
@@ -97,8 +98,7 @@ export function moodsOf(
   memory: LifeMemory,
   now: PlayMs,
   feel: Feel,
-  motion = true,
-  life: LifeFeel = PINNED_LIFE_FEEL,
+  life: LifeFeel,
 ): Moods {
   if (game.over && now >= memory.busyUntil) return asleep(game);
   const moods = new Map<number, Mood>();
@@ -109,7 +109,7 @@ export function moodsOf(
     now,
     life,
   };
-  const waiting = waitingMoods(game, memory, now, motion, life);
+  const waiting = waitingMoods(game, memory, now, life);
   game.tray.forEach((cell, place) => {
     if (cell === null) return;
     // The landing tell comes before worry, the gap's look and dozing.
@@ -128,6 +128,34 @@ export function moodsOf(
     });
   }
   return moods;
+}
+
+/**
+ * Returns whether two sets of moods are alike, each fuzzball in one in the
+ * other with the same face, gaze, lift, stretch and rise, so what they draw
+ * need not be worked out again.
+ */
+export function sameMoods(a: Moods, b: Moods): boolean {
+  if (a === b) return true;
+  if (a.size !== b.size) return false;
+  for (const [id, mood] of a) {
+    const other = b.get(id);
+    if (other === undefined || !sameMood(mood, other)) return false;
+  }
+  return true;
+}
+
+/** Returns whether two moods are alike. */
+function sameMood(a: Mood, b: Mood): boolean {
+  return (
+    a === b ||
+    (a.face === b.face &&
+      a.gaze.x === b.gaze.x &&
+      a.gaze.y === b.gaze.y &&
+      a.lift === b.lift &&
+      a.stretch === b.stretch &&
+      a.rise === b.rise)
+  );
 }
 
 /**
@@ -269,13 +297,12 @@ function waitingMoods(
   game: ShownGame,
   memory: LifeMemory,
   now: PlayMs,
-  motion: boolean,
   life: LifeFeel,
 ): ReadonlyMap<number, Mood> {
   const waiting = new Map<number, Mood>();
   if (game.clump === null || now < memory.busyUntil) return waiting;
   const { restsOn, snug } = landingOf(game.tray, game.clump);
-  const mood = waitingMood(snug, now, motion, life);
+  const mood = waitingMood(snug, now, life);
   for (const { cell } of restsOn) waiting.set(cell.id, mood);
   return waiting;
 }
@@ -283,24 +310,15 @@ function waitingMoods(
 /**
  * Returns how a fuzzball the clump will land on waits for it, as the pile
  * tells where it lands: looking up, smiling where it will fit with no gap
- * under it, and, where the player welcomes motion, standing taller and
- * bobbing.
+ * under it, standing taller and bobbing, as far as the life's numbers say,
+ * which Less motion makes none.
  */
-function waitingMood(
-  snug: boolean,
-  now: PlayMs,
-  motion: boolean,
-  life: LifeFeel,
-): Mood {
+function waitingMood(snug: boolean, now: PlayMs, life: LifeFeel): Mood {
   return {
     ...AT_PEACE,
     face: snug ? "happy" : "rest",
     gaze: { x: 0, y: -1 },
-    ...(motion
-      ? {
-          stretch: life.tellStretch,
-          rise: life.tellBob * (1 + Math.sin(now / life.tellBobRadianMs)),
-        }
-      : {}),
+    stretch: life.tellStretch,
+    rise: life.tellBob * (1 + Math.sin(now / life.tellBobRadianMs)),
   };
 }
