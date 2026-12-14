@@ -351,9 +351,10 @@ moves.
 | Pause     | P or Esc   | Pause button                        | Pause button                         | Pause   |
 
 - **Swipe.** The drag does not start on the clump: it moves the clump a column
-  for each square your finger travels, from wherever you put it down. The
-  first 10 px decide whether the drag is sideways, down or up, and it stays
-  that. A tap is under 10 px and under 250 ms.
+  for each square your finger travels, from wherever you put it down. If you
+  turn back, it counts from the furthest your finger went, so going back
+  takes a whole square. The first 10 px decide whether the drag is sideways,
+  down or up, and it stays that. A tap is under 10 px and under 250 ms.
 - **Flick down** is 2 squares or more of downward travel within 160 ms. A
   slower drag down only moves down. **Flick to drop** is a switch, because a
   drop by accident is the complaint players make most about touch.

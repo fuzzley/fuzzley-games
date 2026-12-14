@@ -117,8 +117,9 @@ is published as a private page.
   `@fz/core/clock` in a `FieldPlay`, with the design's timings held as pinned
   numbers. How long the pile is busy after a clump comes to rest is worked out
   by the rules, from the record, by the same arithmetic the motion is built on,
-  so the clump never falls before the pile is still and the design's figures
-  (90, 790, 880, 1,470 and 1,560 ms) hold to the millisecond.
+  so the clump never falls before the pile is still. The beats give 90, 785,
+  875, 1,464 and 1,558 ms, which the specs hold to the design's figures (90,
+  790, 880, 1,470 and 1,560 ms), each rounded up to 10 ms.
 - **A clear is a moment built in advance** (C5), as Fuzz Flux's moves are: a
   pure function turns a record into tracks for every fuzzball, effects and sound
   cues, keyed on `@fz/core/keyframes`, and the scene samples it. The pile's life
@@ -152,6 +153,7 @@ Phase 2, on fuzz-dump (K1 from the start, beside Phase 1)
   after R1                  V2, R2, V1, V3, B1
   after R2                  U2
   after R2, V1, V2          S1
+  after R2, V2, V3          R3, added during the build
   after S1, V3, V4, N1      S2
   after U1, A1              U3
   after U1, R2, V2, V4      U4
@@ -236,7 +238,7 @@ the site, so LK lifts Fuzz Flux's kind art into `@fz/phaser/fuzzball` and the
 game draws with it, at its own size. What the game keeps from the design's
 drawing:
 
-- A fuzzball fills 0.96 of its square with its fur, so a clump reads as one
+- A fuzzball fills 0.985 of its square with its fur, so a clump reads as one
   body. It is the bake's scale, not a new drawing.
 - The eyes are the house's (`eyesCommands()`), centered on the body as Fuzz Flux
   centers them. The glint stays on the house's side.
@@ -346,23 +348,29 @@ Every color the player must tell from what it lies on joins the game's
 between the kinds are measured again for the house's inks, and pinned.
 
 **C9. The feel is data, pinned.** `feel.mjs`'s `FEEL`, the numbers `view.mjs`
-keeps in its code (the fuzzball's 0.96, the bob's 0.04 of a square, waves 50 ms
+keeps in its code (the bob's 0.04 of a square, waves 50 ms
 after a landing, the bolt's 140 ms fade and 45 ms flicker, the score line's 800
 ms, the fall's 6% stretch, a tumble's 90° a row, the landing spring's turn at
 27%, a blink 40 ms after landing, a new clump gliding in from 0.6 of a square, a
 squeeze's 14% for 160 ms, a glance's 220 ms, a settling clump's 3% breath, the
 shake's 260 ms rattle, no doze for 4 s after a shake, nodding off's 500 ms tail,
-fluff living 420 to 680 ms) and the design's table become two records: the
-rules' timings (`src/rules/timing.ts`, `PINNED_TIMING`) and the view's feel
-(`src/view/timeline/feel.ts`, `PINNED_FEEL`). Every number `beatsOf()` reads,
-those inside a wave among them, lives in `src/rules/timing.ts` alone, with the
-clock's, and the view's timelines read it from there, so the motion and the busy
-pile can't disagree; `feel.ts` holds only numbers no beat reads. The touch
-numbers, a swipe up of 1.5 squares for the pocket among them, are a third
+fluff living 420 to 680 ms) and the design's table become three records: the
+rules' timings (`src/rules/timing.ts`, `PINNED_TIMING`), the view's feel
+(`src/view/timeline/feel.ts`, `PINNED_FEEL`) and the fuzzballs' life, its
+glance, tell, worry, doze and blinks (`src/view/life/life_feel.ts`,
+`PINNED_LIFE_FEEL`). The fuzzball's fill, 0.985 of its square, is the art's
+(`FILL`), in no record. Every number `beatsOf()` reads, those inside a wave
+among them, is a `Timing`'s, with the clock's; `feel.ts` holds only numbers no
+beat reads. The rules and the view read `PINNED_TIMING` only where no timing is
+handed in: the play carries a `Timing` (`startPlay(seed, timing)`, tuned with
+`play.tune()`), and each rest's and shake's event carries the timing its beats
+were reckoned by, which the view's timelines and the life read, so the motion
+and the busy pile can't disagree (R3, added during the build). The touch
+numbers, a swipe up of 1.5 squares for the pocket among them, are a fourth
 record, `TOUCH_FEEL` (C10). Each is pinned by its spec, which changes only at
-your word, as `frontend/games/AGENTS.md` asks. The debug menu tunes all three
-while you play, at `?debug`; a beat's number tuned there moves the busy pile and
-the motion together.
+your word, as `frontend/games/AGENTS.md` asks. The debug menu tunes all four
+while you play, at `?debug`, the life's as a group of its own; a beat's number
+tuned there moves the busy pile and the motion together.
 
 **C10. Input: keys and the three ways to touch.** The design's table holds.
 
@@ -431,9 +439,11 @@ clump comes to rest, the pocket is used or a shake goes off, and taken up paused
 after a reload, as Snake's is. It keeps the tray (each fuzzball's kind and id),
 the clump in play and its place, the crowd, the hidden next shape, the pocket
 and whether it was used, the score, rows, level, static and counts, the seed and
-the draws, and the relaxed flag. Nothing of the busy pile is kept: a game taken
-up shows the pile at rest. It is version 1 under `fuzz-dump-game`, and its
-reader drops an entry it can't trust rather than failing.
+the draws, and the relaxed flag. A game a bug report carried is kept marked as
+one, so its end stays out of the records (C14). Nothing of the busy pile is
+kept: a game taken up shows the pile at rest. It is version 1 under
+`fuzz-dump-game`, and its reader drops an entry it can't trust rather than
+failing.
 
 **C16. The address, keys and tags.** The slug is `fuzz-dump`; the game is served
 at `/play/fuzz-dump/`; its storage keys are `fuzz-dump-game`,
@@ -662,7 +672,7 @@ src/view/           plain TypeScript; imports the rules and @fz/phaser's view en
   colors/           inks and the board's colors in each palette; contrast.spec.ts
   board/            the layout in device pixels; the frame the scene draws
   timeline/         a record's moment and the clump's own motion; feel.ts (PINNED_FEEL); sampling
-  life/             each fuzzball's face, gaze and lift from the game and the time
+  life/             each fuzzball's face, gaze and lift from the game and the time; life_feel.ts (PINNED_LIFE_FEEL)
   input/            keys, the swipe reader, column taps, buttons, as commands; touch.ts (TOUCH_FEEL)
   sounds/           the sprite's names; which event and cue plays which
   debug/            the debug menu's sliders and their words
@@ -786,7 +796,8 @@ export type Command =
   | { readonly type: "move"; readonly by: -1 | 1 }
   | { readonly type: "moveTo"; readonly column: number }
   | { readonly type: "turn"; readonly way: 1 | -1 }
-  | { readonly type: "drop" | "pocket" | "shake" };
+  | { readonly type: "drop" | "pocket" | "shake" }
+  | { readonly type: "relax"; readonly on: boolean };
 
 /** What a step did, for the scene and the shell, each once (EventLog). */
 export type PlayEvent = NumberedEvent &
@@ -805,12 +816,14 @@ export type PlayEvent = NumberedEvent &
         readonly record: RestRecord;
         readonly at: Step;
         readonly busyUntil: Step;
+        readonly timing?: Timing;
       }
     | {
         readonly type: "shook";
         readonly record: ShakeRecord;
         readonly at: Step;
         readonly busyUntil: Step;
+        readonly timing?: Timing;
       }
     | { readonly type: "pocketed"; readonly swapped: boolean }
     | { readonly type: "meterFull" }
@@ -820,7 +833,12 @@ export type PlayEvent = NumberedEvent &
         readonly newShapes: boolean;
       }
     | { readonly type: "nearRim"; readonly near: boolean }
-    | { readonly type: "over" }
+    | {
+        readonly type: "over";
+        readonly at: Step;
+        readonly byRest: boolean;
+        readonly timing?: Timing;
+      }
   );
 
 /** When each part of a record's moment happens, from its start; the view places its tracks by it. */
@@ -846,27 +864,31 @@ meaning; a package may add a field, never rename one.
   body frame, its eyes' frame and look, place, scale on each axis, turn, alpha,
   depth), and the effects to draw (bolts, sparks, tufts, score lines). The scene
   draws a frame and nothing else.
-- **`timelineOf(record, beats, layout, feel): Timeline`**: tracks by fuzzball
-  id, each channel keyed on `@fz/core/keyframes`, faces over time, effects and
-  sound cues, each at its millisecond; `sampleAt()` reads it at a time.
-- **`moodsOf(game, memory, now, feel): Moods`**: each fuzzball's face, gaze and
-  lift; `remember(memory, event)` keeps what the life needs of the past (when
-  each fuzzball last woke, when the last shake was).
-- **Input readers:** `commandOfKey(code, down, ctrlAlone)`, `SwipeReader`
-  (pointer samples in CSS pixels and the square's size in, commands out),
-  `columnTap(x, layout)`.
+- **`timelineOf(record, timing, tray, layout, feel): Timeline`**: tracks by
+  fuzzball id, each channel keyed on `@fz/core/keyframes`, faces over time,
+  effects and sound cues, each at its millisecond; `sampleAt()` reads it at a
+  time.
+- **`moodsOf(game, memory, now, feel, life): Moods`**: each fuzzball's face,
+  gaze and lift; `remember(memory, event, now)` keeps what the life needs of the
+  past (when each fuzzball last woke, when the last shake was).
+- **Input readers:** `KeyReader` (`press`, `release`, `interrupt`, `letGo`:
+  keys in, commands out, Ctrl alone as Turn back), `SwipeReader` (pointer
+  samples in CSS pixels and the square's size in, commands out),
+  `ColumnTapReader` and `ButtonReader`.
 - **`SOUNDS`**: the 29 names, `as const`, which the sprite's map must hold every
   one of.
 - **Stand-ins.** For each function above, K2 writes a stand-in in the file its
   owner will fill (plain discs for the kinds, an empty timeline, every fuzzball
   at rest with the `rest` face, no commands), so the scene and the shell run
   before the art, the motion and the input are whole. Each owner replaces its
-  own stand-ins, and a spec fails while any is left at G1
-  (`src/testing/stand_ins.spec.ts`, which K2 writes and Za removes).
+  own stand-ins, and a spec fails while any is left once G1 is listed as passed
+  in it (`src/testing/stand_ins.spec.ts`, which K2 writes). S1's stand-in for
+  the score lines and the chain's mark stays past Za, while those wait on your
+  word.
 
 ### 4.5 A drop, end to end
 
-1. Space reaches the scene through `onKeyDown()`. The view's `commandOfKey()`
+1. Space reaches the scene through `onKeyDown()`. The view's `KeyReader`
    makes it `{ type: "drop" }`, which the scene hands the field for the next
    step.
 2. The rules drop the clump, bring it to rest, clear what it filled and let what
@@ -1116,11 +1138,11 @@ unless they start with `frontend/`, `docs/`, `.agents/` or `.github/`.
     and static of a wave and of a shake, the fall times as a table (C4), the
     fuzzballs' ids (C18), `shownGame()`. The `Game` record is changed only by
     these functions; everything else reads `ShownGame` or `Readonly` types.
-  - `beats/`: `beatsOf(record)`, with every number it reads in
-    `src/rules/timing.ts` (`PINNED_TIMING`, C9), ported from `view.mjs`'s
-    `lock()`, `clear()`, `fallAll()`, `shake()` and `nodOff()` arithmetic and
-    `feel.mjs` (C4), with the design's five figures as specs, and the group fall
-    times as a table.
+  - `beats/`: `beatsOf(record, timing)`, every number it reads a `Timing`'s
+    (`src/rules/timing.ts`, pinned as `PINNED_TIMING`, C9), ported from
+    `view.mjs`'s `lock()`, `clear()`, `fallAll()`, `shake()` and `nodOff()`
+    arithmetic and `feel.mjs` (C4), with the design's five figures as specs,
+    and the group fall times as a table.
   - `docs/fuzz-dump/sketch/golden.mjs` (C1), and `golden/` with what it writes:
     40 games (10 seeds for each of the sketch's 4 players), each with every move
     and every record; and for 20 seeds a player, the rows, clumps and shakes
@@ -1189,7 +1211,7 @@ unless they start with `frontend/`, `docs/`, `.agents/` or `.github/`.
 - **Waits on:** K2 (the frames' names and stand-ins), G0 (the kinds, the tufts).
 - **Builds:**
   - `art/`: every frame the scene bakes: each kind at rest and with fur on end,
-    filling 0.96 of the square, from `@fz/phaser/fuzzball`; the eyes in each
+    filling 0.985 of the square, from `@fz/phaser/fuzzball`; the eyes in each
     face the game uses (`rest`, `blink`, `eep`, `happy`, `sleepy`), and worry,
     `eep`'s eyes under the game's own brows (C3), and each look, baked apart so
     the scene moves them, as Fuzz Flux bakes its eyes; the tray's floor, rails,
@@ -1231,8 +1253,9 @@ unless they start with `frontend/`, `docs/`, `.agents/` or `.github/`.
   move glides 63% of the way in 32 ms, a turn shrinks to 88% and springs back in
   110 ms, a landing squashes 20% and springs back in 220 ms, a squeeze squashes
   14% for 160 ms, a new clump glides in from 0.6 of a square above, a settling
-  clump breathes 3%); every number of C9 that no beat reads in `feel.ts`, pinned
-  by `PINNED_FEEL`, and every one a beat reads taken from `src/rules/timing.ts`;
+  clump breathes 3%); every number of C9 that no beat reads, but the life's, in
+  `feel.ts`, pinned by `PINNED_FEEL`, and every one a beat reads taken from the
+  timing its rest or shake carries;
   the spec of C19's fifth point; the board's shake (2.5, 5 and 7 px for 3 rows,
   4 rows and a shake, halving every 80 ms, none for 1 or 2 rows); the end (eyes
   close from where clumps come in, 45 ms a square, then 500 ms); Less motion (no
@@ -1263,7 +1286,7 @@ unless they start with `frontend/`, `docs/`, `.agents/` or `.github/`.
 - **Waits on:** K2 (the commands).
 - **Builds:** `input/`: the keys of the design's table and `RUN_KEYS`, a held
   move as hold and let-go, Ctrl pressed alone as Turn back (C10); `SwipeReader`
-  (C10's numbers in `touch.ts`, pinned by `TOUCH_FEEL`); `columnTap()`; the
+  (C10's numbers in `touch.ts`, pinned by `TOUCH_FEEL`); `ColumnTapReader`; the
   buttons' commands; Flick to drop as a switch it is handed.
 - **Owns:** `src/view/input/`.
 - **Done when:** a spec for each row of the design's controls table, and for
@@ -1298,8 +1321,9 @@ unless they start with `frontend/`, `docs/`, `.agents/` or `.github/`.
   for a new palette or scale; the layers; painters for the tray, the pile and
   the clump (a body image and an eyes image for each fuzzball, from a pool), and
   the effects (bolts, sparks, tufts, score lines as pooled `Text` in the page's
-  font); the `FieldPlay` stepped each frame; each `rested` and `shook` turned
-  into a timeline; the frame drawn; `onFirstFrame()`, the insets,
+  font, the score lines left a stand-in that waits on your word, §4.4); the
+  `FieldPlay` stepped each frame; each `rested` and `shook` turned into a
+  timeline; the frame drawn; `onFirstFrame()`, the insets,
   `canvasChanged()`, `onContextRestored()`, `rectAttribute()` for the layout
   check; the keys through `onKeyDown()` and `onKeyUp()` to V4's commands, let go
   through `onPlayerAway()`; `src/testing/scene_shell.ts`, a fake shell for
@@ -1385,7 +1409,8 @@ unless they start with `frontend/`, `docs/`, `.agents/` or `.github/`.
   then Pocket, Score and Chains), by the `player-text` skill; Clear history
   (`provideGameHistory()`); the bug report's source (`fd1`); the debug menu
   (LD's words, and a loader of its own as Fuzz Flux's), its sliders over
-  `PINNED_TIMING`, `PINNED_FEEL` and `TOUCH_FEEL`, and the report loader.
+  `PINNED_TIMING`, `PINNED_FEEL`, `TOUCH_FEEL` and, as a group of its own,
+  `PINNED_LIFE_FEEL`, and the report loader.
 - **Owns:** `src/app/settings/settings.component.*`, `src/app/help/`,
   `src/app/stats/history.ts`, `src/app/bug_report/`, `src/app/debug/`,
   `src/view/debug/`.
@@ -1396,14 +1421,18 @@ unless they start with `frontend/`, `docs/`, `.agents/` or `.github/`.
 
 - **Waits on:** S2, U2, U3.
 - **Builds:** `tools/check-layout.mjs` for this board, at every shape: the
-  tray's squares inside the canvas, at least 26 px at the smallest; Pocket and
+  tray's squares inside the canvas, at least the floor of each shape (26 px
+  roomy and on a phone upright, 21 on a phone on its side, 18, 14 and 14 on a
+  small phone upright for Swipe, Tap a column and Buttons, 16 on a small phone
+  on its side, 14, 10 and 10 on the smallest phone); Pocket and
   Shake at least 56 px tall and in view; Waiting inside the bar or under the
   board; nothing over the line under the board. `tools/capture-screenshots.mjs`
   (the catalog's `thumb.webp` and `preview.webp` from one of the 13 boards, set
   up through the game's script API, in a palette chosen against its row's
-  neighbours); `src/testing/script_api.ts`, `screenshot_api.ts`, `report_api.ts`
-  and `kept_run.ts`; `check-report` passing for the game; the floors raised to a
-  little under the suite's figures; the game's README.
+  neighbours); `src/testing/script_api.ts`, `screenshot_api.ts` and
+  `kept_run.ts`, with no `report_api.ts`, as no script reports anything;
+  `check-report` passing for the game; the floors raised to a little under the
+  suite's figures; the game's README.
 - **Owns:** `tools/check-layout*`, `tools/capture-screenshots*`,
   `src/testing/*_api.ts`, `src/testing/kept_run.ts`, `vitest.config.ts`'s
   floors, the game's `README.md`.
@@ -1414,7 +1443,8 @@ unless they start with `frontend/`, `docs/`, `.agents/` or `.github/`.
 #### Za. The game's gate pass (about 3 commits)
 
 Once every Phase 2 package has landed, B1 and U4 among them: as Q0, over
-`origin/main..fuzz-dump`, with `stand_ins.spec.ts` removed and
+`origin/main..fuzz-dump`, with `stand_ins.spec.ts` keeping S1's stand-in for
+the score lines and the chain's mark, which wait on your word, and
 `check-words.mjs --commits origin/main..fuzz-dump` clean. Then **G1, Demo 1**:
 merged and pushed (§6.8). The game is live, marked "In development".
 
@@ -1448,14 +1478,14 @@ merged and pushed (§6.8). The game is live, marked "In development".
 - **Builds:** the `simplify` skill over the whole game, and what it finds; the
   game's `AGENTS.md` (with a `CLAUDE.md` beside it) holding only rules an agent
   would get wrong without them: the golden games are the oracle and are never
-  written again to pass; `PINNED_TIMING`, `PINNED_FEEL` and `TOUCH_FEEL` change
-  only at your word; the six kept-out specs and `check-words.mjs` are never
-  eased; a `fuzz-dump-testing` skill if one earns its place; the game's name in
-  the skills that list games (`phaser-core`'s games laid out as Snake is,
-  `player-text`'s word lists); its own CI part if T1 found the need, by the
-  `github-actions-ci-cd` skill, with every `run:` block passing `bash -n`; the
-  README's list of the game's own pieces that a library may take later (§3.4)
-  and the three timelines (§3.5).
+  written again to pass; `PINNED_TIMING`, `PINNED_FEEL`, `PINNED_LIFE_FEEL` and
+  `TOUCH_FEEL` change only at your word; the six kept-out specs and
+  `check-words.mjs` are never eased; a `fuzz-dump-testing` skill if one earns
+  its place; the game's name in the skills that list games (`phaser-core`'s
+  games laid out as Snake is, `player-text`'s word lists); its own CI part if T1
+  found the need, by the `github-actions-ci-cd` skill, with every `run:` block
+  passing `bash -n`; the README's list of the game's own pieces that a library
+  may take later (§3.4) and the three timelines (§3.5).
 - **Owns:** the game's `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `README.md`;
   adds to `.agents/skills/phaser-core/SKILL.md`, `.agents/skills/player-text/`,
   `.github/workflows/verify.yml`.
@@ -1680,14 +1710,15 @@ the briefs quote them.
 ### The view
 
 - Plain TypeScript, no Phaser, no Angular: what to draw, where and when, as
-  data. Every number of the feel lives in `feel.ts`, `touch.ts` or the rules'
-  timings, never in a function's body.
+  data. Every number of the feel lives in `feel.ts`, `life_feel.ts`,
+  `touch.ts`, the art's `FILL` or the rules' timings, never in a function's
+  body.
 - Every draw that looks random is `hashShareOf()` or `hashOf()` over a
   fuzzball's id and a salt named for what it draws, so the same moment looks the
   same in a replay, a screenshot and a spec.
 - The view's timeline and the rules' beats agree by construction (C4, C9): a
   wave's start is read from the beats, and every duration a beat counts from
-  `src/rules/timing.ts`, never worked out again.
+  the `Timing` its rest or shake carries, never worked out again.
 
 ### Phaser 4 (the `phaser-core` and `phaser-canvas-performance` skills)
 
@@ -1762,9 +1793,9 @@ the briefs quote them.
 | ------------------------------------ | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | The rules against the sketch         | `src/rules/golden/golden.spec.ts`                                                                 | Every record of every golden game                                                                                                 |
 | The players against the sketch       | `src/testing/players/` specs                                                                      | Every figure of every seed                                                                                                        |
-| The design's ready times             | `src/rules/beats/` specs                                                                          | 90, 790, 880, 1,470 and 1,560 ms exactly                                                                                          |
+| The design's ready times             | `src/rules/beats/` specs                                                                          | 90, 790, 880, 1,470 and 1,560 ms, each rounded up to 10 ms                                                                        |
 | The clock's timers and the busy pile | Replays by hand (`src/testing/replay.ts`)                                                         | Each as written                                                                                                                   |
-| The feel                             | `PINNED_TIMING`, `PINNED_FEEL`, `TOUCH_FEEL`                                                      | Changed only at your word                                                                                                         |
+| The feel                             | `PINNED_TIMING`, `PINNED_FEEL`, `PINNED_LIFE_FEEL`, `TOUCH_FEEL`                                  | Changed only at your word                                                                                                         |
 | The six things kept out              | C19's specs, and the long games                                                                   | Never eased                                                                                                                       |
 | The kept-out words                   | `tools/check-words.mjs`, its spec, each landing and gate; `docs/fuzz-dump/` searched at each gate | None found                                                                                                                        |
 | Colors                               | `src/view/colors/contrast.spec.ts`                                                                | 3:1 in all four palettes                                                                                                          |
@@ -1777,7 +1808,7 @@ the briefs quote them.
 | The atlas                            | A1's spec                                                                                         | No side over 2,048 px at the largest scale                                                                                        |
 | The sprite                           | N1's spec                                                                                         | No more than 250 kB in each format                                                                                                |
 | A frame                              | F2's measure, by `phaser-canvas-performance`                                                      | Update and draw under 4 ms on the devbox's Chrome in a full-board chain and a full shake; no garbage in a steady frame            |
-| The layout                           | `tools/check-layout.mjs`                                                                          | Every shape; squares at least 26 px; Pocket and Shake at least 56 px tall                                                         |
+| The layout                           | `tools/check-layout.mjs`                                                                          | Every shape; squares at least its shape's floor, 26 px down to 10 px; Pocket and Shake at least 56 px tall                        |
 | The long games                       | The `sim` project                                                                                 | Under two minutes on the devbox                                                                                                   |
 
 ---
