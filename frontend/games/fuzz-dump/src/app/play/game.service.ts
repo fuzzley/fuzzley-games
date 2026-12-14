@@ -1,4 +1,11 @@
-import { Injectable, computed, inject, signal } from "@angular/core";
+import {
+  Injectable,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from "@angular/core";
 import { formatPoints } from "@fz/core/format";
 import { type RunStage, hasEnded, isUnderWay } from "@fz/core/run";
 import { RunNumbers } from "@fz/core/run_numbers";
@@ -20,6 +27,7 @@ import { describeEvents, lineOf } from "../../rules/run/describe";
 import type { BoardCommand } from "../../view/input/commands";
 import type { SoundName } from "../../view/sounds/sounds";
 import { type PlayMs, playMsAtStep } from "../../view/timeline/play_ms";
+import { SettingsService } from "../settings/settings.service";
 import { ResumeCount } from "./countdown";
 
 /** Names the card over the board: the start's, the pause's, or the count back into play (C13). */
@@ -49,6 +57,11 @@ const RESUMED = "Resumed.";
  * but the play stands still, and of the game's commands takes only a hold
  * or a let-go, kept for when it goes on.
  *
+ * It hands the play Relaxed as the setting has it, as each game starts
+ * and at each change while one is under way, paused or not, so a game
+ * Relaxed was turned on in for any part of it stays a relaxed one (C14),
+ * though turned off before it goes on.
+ *
  * Each frame's events are read into the shell before the scene hears them:
  * the game shown anew, the line under the board, and what the announcer
  * says (C12), all the frame's events at once, since the announcer says
@@ -63,6 +76,7 @@ const RESUMED = "Resumed.";
 @Injectable({ providedIn: "root" })
 export class GameService extends RunLifecycle {
   private readonly numbers = new RunNumbers(inject(GAME_RANDOM));
+  private readonly settings = inject(SettingsService);
 
   private play: FuzzDumpPlay = this.create();
   /** The commands since the last frame, which the next frame hands the play, then empties. */
@@ -72,6 +86,8 @@ export class GameService extends RunLifecycle {
   private readonly count = new ResumeCount();
   /** The shell's own sounds asked for since the scene last took them, in order. */
   private readonly cued: SoundName[] = [];
+  /** Whether the play was last handed Relaxed on, as a game begins with it off. */
+  private relaxedHanded = false;
 
   private readonly shownState = signal<ShownGame>(
     shownGame(this.play.field.game),
@@ -136,6 +152,18 @@ export class GameService extends RunLifecycle {
   /** Whether the card over an ended game has been put away. */
   readonly resultClosed = this.resultClosedState.asReadonly();
 
+  constructor() {
+    super();
+    // An effect sees only the setting's latest value, which holds each
+    // change, since turning Relaxed on during a game waits on its question.
+    effect(() => {
+      const { relaxed } = this.settings.settings();
+      untracked(() => {
+        if (this.inProgress()) this.handRelaxed(relaxed);
+      });
+    });
+  }
+
   /**
    * Moves the game on by the time a frame took, once the board is drawn:
    * the count back into play while it counts, else the play while the clump
@@ -179,7 +207,8 @@ export class GameService extends RunLifecycle {
    *
    * A let-go always passes, so nothing held sticks. A hold passes while the
    * game counts back into play too, so a key held through the count holds
-   * the clump going as the count ends.
+   * the clump going as the count ends. Relaxed follows the setting alone,
+   * so a relax command is never taken here.
    */
   override command(command: BoardCommand): void {
     if (typeof command === "string") {
@@ -212,6 +241,7 @@ export class GameService extends RunLifecycle {
     if (!this.drawn()) return;
     switch (this.outcomeState()) {
       case "ready":
+        this.handRelaxed(this.settings.settings().relaxed);
         this.outcomeState.set("playing");
         this.cued.push("start");
         return;
@@ -244,6 +274,7 @@ export class GameService extends RunLifecycle {
    */
   takeUp(game: Game): void {
     this.begin(new FuzzDumpPlay(createField(game)), "paused");
+    this.handRelaxed(this.settings.settings().relaxed);
     this.announcer.say(pausedWords(game.score));
   }
 
@@ -310,6 +341,7 @@ export class GameService extends RunLifecycle {
   private begin(play: FuzzDumpPlay, outcome: RunStage): void {
     this.play = play;
     this.queued.length = 0;
+    this.relaxedHanded = false;
     this.count.stop();
     this.countState.set(null);
     this.shownState.set(shownGame(play.field.game));
@@ -319,6 +351,16 @@ export class GameService extends RunLifecycle {
     this.began();
   }
 
+  /**
+   * Hands the play Relaxed on or off, for the next frame to take, where it
+   * was last handed otherwise.
+   */
+  private handRelaxed(on: boolean): void {
+    if (on === this.relaxedHanded) return;
+    this.relaxedHanded = on;
+    this.queued.push({ type: "relax", on });
+  }
+
   /** Returns whether the play takes a command of the game now, for the next frame to hand it. */
   private takes(command: Command): boolean {
     switch (command.type) {
@@ -326,6 +368,8 @@ export class GameService extends RunLifecycle {
         return true;
       case "hold":
         return this.outcomeState() === "playing";
+      case "relax":
+        return false;
       default:
         return this.moving();
     }

@@ -15,6 +15,7 @@ import { COLUMNS, ROWS } from "../../rules/tray/tray";
 import { gameOn } from "../../testing/game_on";
 import { goldenGamesOf } from "../../testing/golden";
 import { goldenScript } from "../../testing/replay";
+import { SettingsService } from "../settings/settings.service";
 import { COUNT_STEP_MS } from "./countdown";
 import { GameService } from "./game.service";
 import { goldenSeed, playScripted } from "./testing/scripted";
@@ -63,10 +64,14 @@ function countingGame(): GameService {
 /** How long a frame of the board takes, as a spec plays one. */
 const FRAME_MS = 16;
 
-/** Moves a game on, a frame of `FRAME_MS` at a time, for about so long. */
-function playFor(game: GameService, ms: number): void {
+/** Moves a game on, a frame of `FRAME_MS` at a time, for about so long, handing `hear` each event. */
+function playFor(
+  game: GameService,
+  ms: number,
+  hear: (event: PlayEvent) => void = () => undefined,
+): void {
   for (let played = 0; played < ms; played += FRAME_MS) {
-    tickFor(game, FRAME_MS);
+    game.tick(FRAME_MS, hear);
   }
 }
 
@@ -116,6 +121,19 @@ function heardIn(game: GameService, deltaMs: number): PlayEvent["type"][] {
   const heard: PlayEvent["type"][] = [];
   game.tick(deltaMs, (event) => heard.push(event.type));
   return heard;
+}
+
+/** Moves a game on, a frame of `FRAME_MS` at a time, for about so long, and returns the events it heard. */
+function heardOver(game: GameService, ms: number): PlayEvent["type"][] {
+  const heard: PlayEvent["type"][] = [];
+  playFor(game, ms, (event) => heard.push(event.type));
+  return heard;
+}
+
+/** Turns Relaxed on or off, as the setting is changed with no question, and lets the game hear of it. */
+async function setRelaxed(on: boolean): Promise<void> {
+  await TestBed.inject(SettingsService).setRelaxed(on, false);
+  TestBed.tick();
 }
 
 /** Returns the column of the clump in play's box, as the rules show it. */
@@ -524,6 +542,112 @@ describe("GameService", () => {
         saidTogether: true,
         sentences: words,
       });
+    });
+  });
+
+  describe("Relaxed", () => {
+    it("plays a game started with it on relaxed, the clump never falling on its own", async () => {
+      await setRelaxed(true);
+      const game = playingGame();
+
+      const heard = heardOver(game, 3000);
+
+      expect({
+        relaxed: game.game().relaxed,
+        fell: heard.includes("stepped"),
+      }).toEqual({
+        relaxed: true,
+        fell: false,
+      });
+    });
+
+    it("plays a game in play relaxed once it is turned on", async () => {
+      const game = playingGame();
+      tickFor(game, FRAME_MS);
+
+      await setRelaxed(true);
+      const heard = heardOver(game, 3000);
+
+      expect({
+        relaxed: game.game().relaxed,
+        fell: heard.includes("stepped"),
+      }).toEqual({
+        relaxed: true,
+        fell: false,
+      });
+    });
+
+    it("lets the clump fall again once it is turned off, the game still a relaxed one", async () => {
+      await setRelaxed(true);
+      const game = playingGame();
+      tickFor(game, FRAME_MS);
+
+      await setRelaxed(false);
+      const heard = heardOver(game, 3000);
+
+      expect({
+        relaxed: game.game().relaxed,
+        fell: heard.includes("stepped"),
+      }).toEqual({
+        relaxed: true,
+        fell: true,
+      });
+    });
+
+    it("leaves a paused game relaxed for being turned on, though turned off before it goes on", async () => {
+      const game = pausedGame();
+      await setRelaxed(true);
+      await setRelaxed(false);
+
+      game.resume();
+      countOut(game);
+      tickFor(game, FRAME_MS);
+
+      expect(game.game().relaxed).toBe(true);
+    });
+
+    it("leaves a game unrelaxed for being turned on and off before Play", async () => {
+      const game = drawnGame();
+      await setRelaxed(true);
+      await setRelaxed(false);
+
+      game.resume();
+      tickFor(game, FRAME_MS);
+
+      expect(game.game().relaxed).toBe(false);
+    });
+
+    it("plays a game taken up relaxed while it is on", async () => {
+      await setRelaxed(true);
+
+      const game = playingOn(underWay());
+      tickFor(game, FRAME_MS);
+
+      expect(game.game().relaxed).toBe(true);
+    });
+
+    it("plays each new game relaxed while it is on", async () => {
+      await setRelaxed(true);
+      const game = playingGame();
+      tickFor(game, FRAME_MS);
+      game.pause();
+      const started = game.newGame();
+      TestBed.inject(ConfirmService).accept();
+      await started;
+
+      game.resume();
+      tickFor(game, FRAME_MS);
+
+      expect(game.game().relaxed).toBe(true);
+    });
+
+    it("takes no relax command from the board", () => {
+      const game = playingGame();
+
+      game.command({ type: "relax", on: true });
+      tickFor(game, FRAME_MS);
+
+      expect(game.game().relaxed).toBe(false);
     });
   });
 
