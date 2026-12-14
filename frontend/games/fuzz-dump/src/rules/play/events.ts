@@ -18,8 +18,11 @@ export type PlayEvent =
   | { readonly type: "turned"; readonly nudge: Square }
   /** The clump had no room for what was asked. */
   | { readonly type: "refused" }
-  /** The clump fell a row. */
-  | { readonly type: "stepped" }
+  /**
+   * The clump fell a row: moved down by the player, or by itself where
+   * `byItself` says, which plays no step.
+   */
+  | { readonly type: "stepped"; readonly byItself?: true }
   /** The clump came to rest: what that did, its step, and the step the pile is busy until. */
   | {
       readonly type: "rested";

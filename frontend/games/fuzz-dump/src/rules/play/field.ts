@@ -2,7 +2,9 @@ import type { FieldRules } from "@fz/core/field_play";
 import type { Game } from "../game/game";
 import type { Command } from "./commands";
 import { PlayEventLog } from "./events";
+import { gravity } from "./gravity";
 import { repeatHeld } from "./held";
+import { isBusy } from "./moments";
 import { type Step, stepOf } from "./steps";
 import { takeCommand } from "./taking";
 
@@ -22,6 +24,12 @@ export interface Field {
   heldFor: number;
   /** Whether the player holds Move down. */
   heldDown: boolean;
+  /** How many steps the clump has waited toward its next fall, counted while it has room to fall. */
+  fallFor: number;
+  /** How many steps the clump has lain on the pile toward its settle, since it landed or the last restart. */
+  settleFor: number;
+  /** How many moves and turns made on the pile have started the clump's settle again. */
+  settleRestarts: number;
 }
 
 /** Describes what a frame hands the field: the player's commands since the last frame, in order, which it takes before its steps. */
@@ -29,7 +37,7 @@ export interface FieldSteer {
   readonly commands: readonly Command[];
 }
 
-/** Returns the field of a game as it begins: at its first step, the pile at rest, nothing held, and no event yet. */
+/** Returns the field of a game as it begins: at its first step, the pile at rest, nothing held, no timer under way, and no event yet. */
 export function createField(game: Game): Field {
   return {
     game,
@@ -40,16 +48,21 @@ export function createField(game: Game): Field {
     heldSideways: 0,
     heldFor: 0,
     heldDown: false,
+    fallFor: 0,
+    settleFor: 0,
+    settleRestarts: 0,
   };
 }
 
 /**
  * How the rules move the field on: a frame's commands handed on, and a
  * step, which takes them as it begins and then plays its millisecond
- * (C4).
+ * (C4): a held Left or Right's wait to move again, then the clump's fall
+ * or its settle, where the pile was at rest as the millisecond began.
  *
  * So each frame's commands are taken at its first step, and a frame of no
- * step keeps them for the next frame's.
+ * step keeps them for the next frame's. Once the game is over, a step
+ * counts the time and does nothing else.
  */
 export const FIELD_RULES: FieldRules<Field, FieldSteer> = {
   steer: (field, { commands }) => {
@@ -60,7 +73,14 @@ export const FIELD_RULES: FieldRules<Field, FieldSteer> = {
       takeCommand(field, command);
     }
     field.commands.length = 0;
+    const busy = isBusy(field);
     field.now = stepOf(field.now + 1);
+    if (field.game.over) {
+      return;
+    }
     repeatHeld(field);
+    if (!busy) {
+      gravity(field);
+    }
   },
 };

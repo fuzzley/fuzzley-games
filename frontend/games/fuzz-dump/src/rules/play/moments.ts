@@ -6,14 +6,14 @@ import { beatsOf } from "../beats/beats";
 import type { RestRecord, ShakeRecord } from "../game/records";
 import { drop, rest } from "../game/rest";
 import { shake } from "../game/shake";
-import { logArrival } from "./control";
+import { cameIn } from "./arrival";
 import type { Field } from "./field";
 import { type Step, stepOf } from "./steps";
 
 /**
  * Brings the clump in play to rest, dropped as far as it falls or where it
- * lies, logs what that did and the clump that came in, and keeps the pile
- * busy while it plays out.
+ * lies, logs what that did and the clump that came in, its fall and settle
+ * started anew, and keeps the pile busy while it plays out.
  */
 export function comeToRest(field: Field, dropped: boolean): void {
   const { game } = field;
@@ -26,7 +26,7 @@ export function comeToRest(field: Field, dropped: boolean): void {
   field.events.add(at, { type: "rested", record, at, busyUntil });
   // A game over keeps the clump that had no room to rest, which never came in.
   if (!record.over) {
-    logArrival(field, false);
+    cameIn(field, false);
   }
 }
 
@@ -39,6 +39,13 @@ export function shakePile(field: Field): void {
   const at = field.now;
   const busyUntil = keepBusy(field, record);
   field.events.add(at, { type: "shook", record, at, busyUntil });
+  // The clump waits to fall while the pile is busy, then waits its whole time.
+  field.fallFor = 0;
+}
+
+/** Returns whether the pile is still busy after a rest or a shake, so the clump in play waits to fall (C4). */
+export function isBusy(field: Field): boolean {
+  return field.now < field.busyUntil;
 }
 
 /** Keeps the pile busy from the field's step until a record's beats ready the next clump, and returns that step. */

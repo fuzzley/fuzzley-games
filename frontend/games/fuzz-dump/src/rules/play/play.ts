@@ -1,6 +1,6 @@
 import { FieldPlay, type PlayFrame } from "@fz/core/field_play";
 import { newGame } from "../game/game";
-import { logArrival } from "./control";
+import { cameIn } from "./arrival";
 import type { LoggedEvent } from "./events";
 import { FIELD_RULES, type Field, type FieldSteer, createField } from "./field";
 import { createPlayClock } from "./steps";
@@ -27,6 +27,6 @@ export class FuzzDumpPlay extends FieldPlay<
 /** Returns the play of a new game from a seed, its first clump coming in as it begins. */
 export function startPlay(seed: number): FuzzDumpPlay {
   const field = createField(newGame(seed));
-  logArrival(field, false);
+  cameIn(field, false);
   return new FuzzDumpPlay(field);
 }
