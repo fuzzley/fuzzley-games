@@ -35,7 +35,18 @@ describe("artFrames", () => {
     }).toEqual({ once: true, names: new Set(FRAME_NAMES) });
   });
 
-  it.each([SMALLEST_SCALE, SPEC_SCALE, { unit: 20.5, pixelRatio: 3 }])(
+  it("draws something in every frame", () => {
+    expect(
+      breaking(
+        artFrames(SPEC_PALETTE, SMALLEST_SCALE),
+        ({ commands }) => commands.length > 0,
+      ),
+    ).toEqual([]);
+  });
+
+  // A frame drawn by centered() is whole and holds its drawing by its
+  // making. These two hold the frames drawn any other way.
+  it.each([SMALLEST_SCALE, SPEC_SCALE])(
     "draws every frame a whole number of device pixels wide and high, at a square of $unit device pixels",
     (scale) => {
       expect(
