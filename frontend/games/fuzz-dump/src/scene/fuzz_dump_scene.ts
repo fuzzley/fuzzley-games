@@ -56,6 +56,7 @@ import { playByPointer } from "./board_pointer";
 import { BoardSounds } from "./board_sounds";
 import { LAYERS, type Layer } from "./layers";
 import { FuzzballsPainter } from "./painters/fuzzballs_painter";
+import { ScoreLinePainter } from "./painters/score_line_painter";
 import { StaticPainter } from "./painters/static_painter";
 import { TrayPainter } from "./painters/tray_painter";
 import { TuftPainter } from "./painters/tuft_painter";
@@ -134,8 +135,8 @@ export interface FuzzDumpSceneOptions {
  * moment as the frame passes it, and the shell's own, while the player
  * wants sound.
  *
- * Stand-in (S1): it draws the tray, the fuzzballs, the tufts and static,
- * but neither a score line nor a chain's mark.
+ * It draws the tray, the fuzzballs, the tufts and static, and over them
+ * the lines: each clear's points, and a chain's mark over its later waves.
  */
 export class FuzzDumpScene extends Scene {
   /** The key the scene is registered under, which no other shares. */
@@ -149,6 +150,8 @@ export class FuzzDumpScene extends Scene {
   tufts!: TuftPainter;
   /** Draws static: each bolt along a row as it clears, and the sparks at their heads and over full rails. */
   staticPainter!: StaticPainter;
+  /** Writes the lines over the board: each clear's points and a chain's mark. */
+  lines!: ScoreLinePainter;
   /** Plays the board's sounds. */
   sounds!: BoardSounds;
   /** Where the board lies on the canvas, as last laid out. */
@@ -233,6 +236,12 @@ export class FuzzDumpScene extends Scene {
       layers.static,
       this.atlas.scale,
     );
+    this.lines = new ScoreLinePainter(
+      this,
+      layers.lines,
+      this.atlas.palette,
+      this.atlas.scale,
+    );
     this.shake = new CameraShake(this.cameras.main, CAMERA_SCROLL);
     this.sounds = new BoardSounds(this);
     this.feelNow();
@@ -296,6 +305,7 @@ export class FuzzDumpScene extends Scene {
     this.fuzzballs.draw(this.frame, this.clumpLook, this.layout.square);
     this.tufts.draw(this.frame.effects);
     this.staticPainter.draw(this.frame.effects);
+    this.lines.draw(this.frame.effects);
     this.shake.shake(this.frame.shift);
   }
 
@@ -441,6 +451,7 @@ export class FuzzDumpScene extends Scene {
     if (this.atlas.bakeFor(palette, this.artScale())) {
       this.tray.paint(this.atlas.palette);
       this.staticPainter.paint(this.atlas.scale);
+      this.lines.paint(this.atlas.palette, this.atlas.scale);
     }
   }
 

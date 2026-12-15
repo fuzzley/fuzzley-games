@@ -9,7 +9,14 @@ import {
   watchUploads,
 } from "@fz/phaser/testing";
 import { GameObjects } from "phaser";
-import { DARK, LIGHT } from "../../testing/scene_shell";
+import {
+  type Board,
+  DARK,
+  LIGHT,
+  SceneShell,
+  startBoard,
+} from "../../testing/scene_shell";
+import { gameOfScene } from "../../testing/scenes";
 import type { EffectDraw } from "../../view/board/frame";
 import { ScoreLinePainter } from "./score_line_painter";
 
@@ -133,6 +140,27 @@ function watchWrites(): () => number {
     write.mockRestore();
   });
   return () => write.mock.calls.length;
+}
+
+/** Describes the lines a board showed as it played: the words of each, once, in the order they first showed, and how many still show at the end. */
+interface LinesShown {
+  readonly words: readonly string[];
+  readonly showingAtEnd: number;
+}
+
+/** Plays a board a frame at a time, so many frames, and returns the lines it showed. */
+function linesShownOver({ run, scene }: Board, frames: number): LinesShown {
+  const words = new Set<string>();
+  for (let frame = 0; frame < frames; frame++) {
+    run.advance(16);
+    for (const text of scene.lines.texts) {
+      if (text.visible) words.add(text.text);
+    }
+  }
+  return {
+    words: [...words],
+    showingAtEnd: scene.lines.texts.filter(({ visible }) => visible).length,
+  };
 }
 
 describe("ScoreLinePainter", () => {
@@ -318,5 +346,42 @@ describe("ScoreLinePainter", () => {
     expect(painter.texts.every(({ canvas }) => uploaded.includes(canvas))).toBe(
       true,
     );
+  });
+
+  describe("on the board", () => {
+    it("shows a clear's points, then a chain's mark and its points, as the design's chain plays, and hides them once it is over", async () => {
+      const shell = new SceneShell(gameOfScene("a-chain"));
+      // Relaxed, so the next clump doesn't fall, land and clear a row of its own.
+      shell.command({ type: "relax", on: true });
+      const board = await startBoard(shell);
+
+      shell.command({ type: "drop" });
+
+      expect(linesShownOver(board, 200)).toEqual({
+        words: ["+100", "×2", "+200"],
+        showingAtEnd: 0,
+      });
+    });
+
+    it("writes the lines in the last of the board's layers, over static", async () => {
+      const { scene } = await startBoard();
+
+      const front = scene.children.list.at(-1);
+
+      expect(
+        scene.lines.texts.map(({ displayList }) => displayList === front),
+      ).toEqual(scene.lines.texts.map(() => true));
+    });
+
+    it("writes the lines again in a new palette", async () => {
+      const { shell, run, scene } = await startBoard();
+
+      shell.colors = DARK;
+      run.advance(16);
+
+      expect(scene.lines.texts.map(({ style }) => style.color)).toEqual(
+        scene.lines.texts.map(() => cssHex(DARK.text)),
+      );
+    });
   });
 });
