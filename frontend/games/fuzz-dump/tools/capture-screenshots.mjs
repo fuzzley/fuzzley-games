@@ -13,12 +13,13 @@
  * Resume is pressed on its card, as a player would, and once the count
  * back into play has run out, its stick of 4 is dropped by Space into the
  * gap, which fills 4 rows. The page is held 10 frames into the drop, as
- * static runs along them. It runs on a clock of steady frames from before
- * its own scripts, which stands still until the board has drawn, and its
- * `Math.random` from a seed, so the drop stands at the same moment every
- * time it is held. The palette is Casino night: Fuzz Dump's neighbours in
- * the Originals row, Fuzz Flux and Liana's House of Loom, wear Midnight
- * blue, as Brick Fuzz Pop beside it in the Arcade row does.
+ * static runs along them and their points show over them. It runs on a
+ * clock of steady frames from before its own scripts, which stands still
+ * until the board has drawn, and its `Math.random` from a seed, so the
+ * drop stands at the same moment every time it is held. The palette is
+ * Casino night: Fuzz Dump's neighbours in the Originals row, Fuzz Flux and
+ * Liana's House of Loom, wear Midnight blue, as Brick Fuzz Pop beside it
+ * in the Arcade row does.
  */
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -80,7 +81,7 @@ export const SHOWN_BOARD = "four-rows";
  */
 const DROP_AT = 130;
 
-/** How many of the page's frames the drop plays before the page is held: static runs along the rows it filled. */
+/** How many of the page's frames the drop plays before the page is held: static runs along the rows it filled, and their points show. */
 const FRAMES_IN = 10;
 
 /** How many rows the drop fills. */
