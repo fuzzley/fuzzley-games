@@ -2,7 +2,7 @@ import path from "node:path";
 import { colorNumber, mixColors } from "@fz/phaser/color";
 import { FUZZBALL } from "@fz/style/fuzzball";
 import { type Rgb, paint, stylesheetPalettes } from "@fz/style/testing";
-import { against, holdContrast } from "@fz/style/testing/contrast";
+import { TEXT, against, holdContrast } from "@fz/style/testing/contrast";
 import { KIND_IDS } from "../../rules/clumps/shapes";
 import { FILLING_STATIC_ALPHA } from "../art/tray";
 import { ART_ROLES, type ArtPalette, artPalette } from "./art_palette";
@@ -49,6 +49,11 @@ function numberOf([red, green, blue]: Rgb): number {
 // the lanes, and the lanes the clump in play lights in place of any mark
 // where it will land, never fade into the board.
 //
+// The lines written over the board, a clear's points and a chain's mark,
+// keep 4.5:1, the bar for text, against the board. Each is outlined in the
+// board's own ground, so that is what it is read against, whatever lies
+// under it.
+//
 // Some keep less, which a player needn't tell apart. The wall round the
 // board, which only frames it, as the tray's edges show where play ends.
 // Static against the empty rail: no ink keeps 3:1 against both the board
@@ -92,6 +97,7 @@ describe("the art's contrast", () => {
         SHADE,
       ),
       ...against("lane", palette.lane, [["lit lane", palette.laneLit]], SHADE),
+      ...against("board", palette.tray, [["lines' text", palette.text]], TEXT),
     ];
   });
 });

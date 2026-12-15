@@ -50,6 +50,10 @@ describe("artPalette", () => {
     },
   );
 
+  it("writes the lines over the board in the text", () => {
+    expect(artPalette(ROLES, "dark").text).toBe(0x101010);
+  });
+
   it.each(["light", "dark"] as const)(
     "inks each kind as the house's fuzzball inks of a %s palette place it",
     (mode) => {

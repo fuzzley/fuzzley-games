@@ -1,8 +1,9 @@
 // The colors the art is drawn in, from the palette's roles, as the numbers
 // Phaser takes: the board on the field, its lanes and the lanes the clump in
-// play lights mixed into it, the tray's edges in the muted text, and static
-// in the warning color; and each kind's ink, the same in every palette of a
-// mode, from the house's fuzzball inks by its place among them.
+// play lights mixed into it, the tray's edges in the muted text, static in
+// the warning color, and the lines written over the board in the text; and
+// each kind's ink, the same in every palette of a mode, from the house's
+// fuzzball inks by its place among them.
 
 import { recordOf } from "@fz/core/records";
 import { FUZZBALL_INKS, colorNumber, mixColors } from "@fz/phaser/color";
@@ -35,7 +36,8 @@ export const ART_ROLES: Readonly<Record<keyof ArtRoles, PaletteRole>> = {
 
 /**
  * Describes every color the art is drawn in, as the numbers Phaser takes:
- * the board's, its wall's and the tray's, and the kinds' inks.
+ * the board's, its wall's and the tray's, the lines' over the board, and
+ * the kinds' inks.
  */
 export interface ArtPalette extends TrayPalette {
   /** Every other column's lane, from the second: the field a shade toward the line, as `LANE_SHARES` takes it, lighter in a dark palette and darker in a light one. */
@@ -52,6 +54,8 @@ export interface ArtPalette extends TrayPalette {
    * dark one, as `SPARK_LOOK.coreMix` takes a fuzzball's sparks.
    */
   readonly sparkCore: number;
+  /** The lines written over the board, a clear's points and a chain's mark: the text, outlined in the board's ground. */
+  readonly text: number;
   /** Each kind's ink. */
   readonly kinds: Readonly<Record<KindId, number>>;
 }
@@ -72,27 +76,29 @@ const LANE_SHARES: Readonly<Record<ColorMode, number>> = {
 const LIT_SHARE = 0.16;
 
 /** What a spark's core is taken toward from the static, in each mode: the text in a light palette and white in a dark one. */
-function coreToward(roles: ArtRoles, mode: ColorMode): number {
-  return mode === "light" ? colorNumber(roles.text) : 0xffffff;
+function coreToward(text: number, mode: ColorMode): number {
+  return mode === "light" ? text : 0xffffff;
 }
 
 /** Returns the art's colors in a palette's roles, with the inks of its mode. */
 export function artPalette(roles: ArtRoles, mode: ColorMode): ArtPalette {
   const field = colorNumber(roles.field);
+  const text = colorNumber(roles.text);
   const warning = colorNumber(roles.warning);
   const inks = kindInks(FUZZBALL_INKS[mode]);
   return {
     tray: field,
-    wall: mixColors(colorNumber(roles.text), field, WALL_WASH),
+    wall: mixColors(text, field, WALL_WASH),
     lane: mixColors(colorNumber(roles.line), field, LANE_SHARES[mode]),
     laneLit: mixColors(colorNumber(roles.accent), field, LIT_SHARE),
     edge: colorNumber(roles.muted),
     static: warning,
     sparkCore: mixColors(
-      coreToward(roles, mode),
+      coreToward(text, mode),
       warning,
       SPARK_LOOK.coreMix[mode],
     ),
+    text,
     kinds: recordOf(KIND_IDS, (kind) => inks[HOUSE_KINDS[kind]]),
   };
 }
