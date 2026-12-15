@@ -1,6 +1,7 @@
 import { itemAt } from "@fz/core/records";
 import { cssHex } from "@fz/phaser/color";
-import { onContextRestored, whenSceneEnds } from "@fz/phaser/scene";
+import { fontFamilyOf } from "@fz/phaser/measure";
+import { onContextRestored, whenFaceLoads } from "@fz/phaser/scene";
 import type { ArtScale } from "@fz/phaser/shapes";
 import type { GameObjects, Scene, Types } from "phaser";
 import { LINE_LOOK, chainWords, pointsWords } from "../../view/art/score_lines";
@@ -26,9 +27,6 @@ interface LineStyle {
 
 /** How many lines the pool is made for: a wave's points, and a later wave's mark and points. A frame that draws more grows it. */
 const MOST_LINES = 3;
-
-/** The family a canvas writes in where the page names none. */
-const FALLBACK_FAMILY = "sans-serif";
 
 /**
  * Draws the lines over the board as the frame has them, each clear's
@@ -59,7 +57,7 @@ export class ScoreLinePainter {
     palette: ArtPalette,
     scale: ArtScale,
   ) {
-    this.family = familyOf(scene.game.canvas);
+    this.family = fontFamilyOf(scene.game.canvas);
     this.style = styleOf(palette, scale);
     for (let line = 0; line < MOST_LINES; line++) this.grow();
     const writeAgain = (): void => {
@@ -164,33 +162,5 @@ function sameStyle(one: LineStyle, other: LineStyle): boolean {
     one.outline === other.outline &&
     one.fill === other.fill &&
     one.edge === other.edge
-  );
-}
-
-/** Returns the font family a canvas inherits from the page, or a canvas's own where it names none. */
-function familyOf(canvas: HTMLCanvasElement): string {
-  const family =
-    canvas.ownerDocument.defaultView?.getComputedStyle(canvas).fontFamily ?? "";
-  return family === "" ? FALLBACK_FAMILY : family;
-}
-
-/**
- * Calls `then` once the page has loaded a face, unless the scene has ended:
- * a canvas writes in a fallback rather than wait for one. A page with no
- * font loading, as jsdom's, never calls it.
- */
-function whenFaceLoads(scene: Scene, face: string, then: () => void): void {
-  const page = scene.game.canvas.ownerDocument;
-  if (!("fonts" in page)) return;
-  let ended = false;
-  whenSceneEnds(scene, () => {
-    ended = true;
-  });
-  void page.fonts.load(face).then(
-    () => {
-      if (!ended) then();
-    },
-    // A face that can't be loaded leaves the lines in the fallback.
-    () => undefined,
   );
 }

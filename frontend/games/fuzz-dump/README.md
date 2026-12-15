@@ -92,10 +92,6 @@ a piece a library holds already, or one another app writes alike.
     `src/app/play/game.service.ts`), which most games and `@fz/brick-wall`
     ask in the same words, for `@fz/game-ui/run_lifecycle`, beside its
     question before a new game;
-  - the font family a canvas takes from the page, and a `Text` written
-    again once the page has loaded the face (`familyOf()` and
-    `whenFaceLoads()`, `src/scene/painters/score_line_painter.ts`), which
-    Brick Breaker's streak painter writes alike, for `@fz/phaser/scene`;
   - `numberOf()`, a color's channels as one number, which only
     `src/view/colors/contrast.spec.ts` uses, for `@fz/style/testing`,
     beside `paint()`.

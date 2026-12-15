@@ -1,12 +1,13 @@
 import { Cameras, Scene } from "phaser";
 import type { HostedScene, SceneSurroundings } from "../host";
-import { type SceneRun, runScene } from "../testing";
+import { type SceneRun, holdFaceLoads, runScene } from "../testing";
 import {
   onContextRestored,
   onFirstFrame,
   onPlayerAway,
   onScaleResize,
   pixelRatioOf,
+  whenFaceLoads,
   whenSceneEnds,
 } from "./scene_lifetime";
 
@@ -82,6 +83,75 @@ describe("onScaleResize", () => {
     run.game.scale.resize(300, 200);
 
     expect(listener).not.toHaveBeenCalled();
+    run.destroy();
+  });
+});
+
+describe("whenFaceLoads", () => {
+  it("asks the page for the face, and calls back once it has loaded", async () => {
+    const faces = holdFaceLoads();
+    const run = await runBare();
+    const then = vi.fn();
+    whenFaceLoads(run.scene, "700 16px Figtree", then);
+
+    faces.load();
+    await Promise.resolve();
+
+    expect({ asked: faces.asked, calls: then.mock.calls.length }).toEqual({
+      asked: ["700 16px Figtree"],
+      calls: 1,
+    });
+    run.destroy();
+  });
+
+  it("waits for the face to load", async () => {
+    holdFaceLoads();
+    const run = await runBare();
+    const then = vi.fn();
+
+    whenFaceLoads(run.scene, "700 16px Figtree", then);
+    await Promise.resolve();
+
+    expect(then).not.toHaveBeenCalled();
+    run.destroy();
+  });
+
+  it("doesn't call back once the scene has ended before the face loaded", async () => {
+    const faces = holdFaceLoads();
+    const run = await runBare();
+    const then = vi.fn();
+    whenFaceLoads(run.scene, "700 16px Figtree", then);
+    run.game.scene.stop("bare");
+    run.advance(16);
+
+    faces.load();
+    await Promise.resolve();
+
+    expect(then).not.toHaveBeenCalled();
+    run.destroy();
+  });
+
+  it("doesn't call back for a face that fails to load", async () => {
+    const faces = holdFaceLoads();
+    const run = await runBare();
+    const then = vi.fn();
+    whenFaceLoads(run.scene, "700 16px Figtree", then);
+
+    faces.fail();
+    await Promise.resolve();
+
+    expect(then).not.toHaveBeenCalled();
+    run.destroy();
+  });
+
+  it("never calls back on a page with no font loading", async () => {
+    const run = await runBare();
+    const then = vi.fn();
+
+    whenFaceLoads(run.scene, "700 16px Figtree", then);
+    await Promise.resolve();
+
+    expect(then).not.toHaveBeenCalled();
     run.destroy();
   });
 });

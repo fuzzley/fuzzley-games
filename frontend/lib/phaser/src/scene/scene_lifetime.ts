@@ -82,6 +82,33 @@ export function onFirstFrame(scene: Scene, listener: () => void): void {
 }
 
 /**
+ * Calls `then` once the page has loaded a face, as a CSS `font` names one
+ * (`700 16px Figtree`), unless the scene has ended first: a canvas writes
+ * in a fallback rather than wait for a face, so what it wrote is written
+ * again then. A page with no font loading, as jsdom's, never calls it, nor
+ * does a face that fails to load.
+ */
+export function whenFaceLoads(
+  scene: Scene,
+  face: string,
+  then: () => void,
+): void {
+  const page = scene.game.canvas.ownerDocument;
+  if (!("fonts" in page)) return;
+  let ended = false;
+  whenSceneEnds(scene, () => {
+    ended = true;
+  });
+  void page.fonts.load(face).then(
+    () => {
+      if (!ended) then();
+    },
+    // A face that can't be loaded leaves what was written in the fallback.
+    () => undefined,
+  );
+}
+
+/**
  * Returns the device pixels per CSS pixel the canvas renders at, from the
  * scale manager, so a scene lays itself out by the same ratio Phaser maps the
  * pointer by; 1 before the canvas has been sized.

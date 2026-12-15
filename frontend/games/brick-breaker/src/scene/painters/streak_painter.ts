@@ -1,6 +1,7 @@
 import { fadeAlpha, lerp, shareDone } from "@fz/core/math";
 import { cssHex } from "@fz/phaser/color";
-import { whenSceneEnds } from "@fz/phaser/scene";
+import { fontFamilyOf } from "@fz/phaser/measure";
+import { whenFaceLoads } from "@fz/phaser/scene";
 import type { GameObjects, Scene, Types } from "phaser";
 import { OWN_INK } from "../../rules/paddle/balls";
 import { ballColor } from "../../view/art/ball_art";
@@ -19,9 +20,6 @@ import { toCanvasX, toCanvasY } from "../../view/field/field_metrics";
 import type { FieldEvent, FieldView } from "../../view/field/frame";
 import { ATLAS } from "../atlas";
 import type { Baked, PaintContext, Painter } from "./painter";
-
-/** The family a canvas writes in where the page names none. */
-const FALLBACK_FAMILY = "sans-serif";
 
 /** Describes the streak's step playing: when it began, where its ball was last drawn, and what it shows. */
 interface Step extends FieldPlace {
@@ -75,7 +73,7 @@ export class StreakPainter implements Painter {
    * palette, and makes the mark's, which each field writes as it starts.
    */
   constructor(scene: Scene, layer: GameObjects.Layer, baked: Readonly<Baked>) {
-    this.family = familyOf(scene.game.canvas);
+    this.family = fontFamilyOf(scene.game.canvas);
     this.ring = scene.add
       .image(0, 0, ATLAS, STREAK_FRAMES.ring)
       .setVisible(false);
@@ -90,7 +88,9 @@ export class StreakPainter implements Painter {
     this.markCount = scene.add.text(0, 0, "", style).setVisible(false);
     this.texts = [...this.counts.values(), this.markCount];
     layer.add([this.ring, ...this.texts]);
-    rewriteOnceLoaded(scene, this.family, this.texts);
+    whenFaceLoads(scene, `${String(COUNT_WEIGHT)} 16px ${this.family}`, () => {
+      for (const count of this.texts) count.style.update(true);
+    });
   }
 
   /** Plays a step, or the mark, a broken brick took the streak to, about the ball in flight nearest it. */
@@ -178,13 +178,6 @@ export class StreakPainter implements Painter {
   }
 }
 
-/** Returns the font family a canvas inherits from the page, or a canvas's own where it names none. */
-function familyOf(canvas: HTMLCanvasElement): string {
-  const family =
-    canvas.ownerDocument.defaultView?.getComputedStyle(canvas).fontFamily ?? "";
-  return family === "" ? FALLBACK_FAMILY : family;
-}
-
 /** Returns how a count is written at the unit the atlas was baked at, in its palette: bold, in a normal ball's color, outlined as a ball is. */
 function countStyle(
   family: string,
@@ -198,32 +191,4 @@ function countStyle(
     stroke: cssHex(palette.outline),
     strokeThickness: Math.round(COUNT_TEXT.outline * metrics.unit),
   };
-}
-
-/**
- * Writes the counts again once the page has loaded their face, unless the
- * scene has ended: a canvas writes in a fallback rather than wait for one.
- * A page with no font loading, as jsdom's, writes them once.
- */
-function rewriteOnceLoaded(
-  scene: Scene,
-  family: string,
-  counts: Iterable<GameObjects.Text>,
-): void {
-  const page = scene.game.canvas.ownerDocument;
-  if (!("fonts" in page)) return;
-  const { fonts } = page;
-  let ended = false;
-  whenSceneEnds(scene, () => {
-    ended = true;
-  });
-  const written = [...counts];
-  void fonts.load(`${String(COUNT_WEIGHT)} 16px ${family}`).then(
-    () => {
-      if (ended) return;
-      for (const count of written) count.style.update(true);
-    },
-    // A face that can't be loaded leaves the counts in the fallback.
-    () => undefined,
-  );
 }

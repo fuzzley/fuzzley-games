@@ -84,6 +84,10 @@ fixtures.
   listens for it there while it acts.
 - **A spec of what a scene draws again** loses and restores the context as a
   browser may, with `await loseContext()` and `await restoreContext()`.
+  jsdom loads no fonts, so a spec of a `Text` written again once its face
+  loads takes `holdFaceLoads()`, which gives the page a font loading that
+  holds each face it is asked for until the spec calls `load()` or
+  `fail()`, and whose `check()` says a face is in once it has loaded.
 - **What a scene drew is read through the harness,** never by hand.
   `objectsIn()` and `imagesIn()` count and find its game objects, in its
   layers too. A `Graphics` is read with `commandsOf()`, its commands by name,

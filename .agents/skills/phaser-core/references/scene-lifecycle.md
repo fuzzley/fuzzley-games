@@ -84,6 +84,11 @@ scene without shutting it down first, so the end is whichever comes first.
   draw in one batch. Each draws it again after a lost WebGL context, which
   Phaser restores only for the textures it loaded. Anything else drawn at run
   time redraws itself through `onContextRestored()`.
+- **A `Text` in the page's font is written again once the face loads,**
+  since a canvas writes in a fallback rather than wait for it.
+  `whenFaceLoads(scene, face, then)` calls `then` once the page has loaded
+  the face a CSS `font` names (`700 16px Figtree`), unless the scene has
+  ended first, and `then` calls each text's `style.update(true)`.
 - **A dynamic texture comes from `dynamicTexture(scene, key)`,** which
   hands back the one an earlier scene of the game made under the key, or
   makes it, in place of a texture of another kind there: the game outlives

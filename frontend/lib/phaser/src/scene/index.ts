@@ -12,6 +12,7 @@ export {
   onPlayerAway,
   onScaleResize,
   pixelRatioOf,
+  whenFaceLoads,
   whenSceneEnds,
 } from "./scene_lifetime";
 export { strokeShareArc } from "./share_arc";

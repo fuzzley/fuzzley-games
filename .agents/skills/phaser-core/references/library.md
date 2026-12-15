@@ -139,7 +139,9 @@ without knowing of it, changes its line in the same change, as
   and `namedRectsAttribute()` write where the scene drew a board, or a deck's
   zones, into the board's attributes, where the layout check reads them, and
   `cssRectStyle()` lays the board's focus ring there.
-- **`measure` reads the page for a canvas,** for the host and `canvasRoom()`.
-  A game's view can't import it.
+- **`measure` reads the page for a canvas,** for the host and `canvasRoom()`,
+  and for a scene's `Text`, which writes in a family of its own unless
+  handed the page's, as `fontFamilyOf(scene.game.canvas)` reads it. A
+  game's view can't import it.
 - **`testing` holds the headless harness and the fake canvas,** covered in
   [testing.md](testing.md).

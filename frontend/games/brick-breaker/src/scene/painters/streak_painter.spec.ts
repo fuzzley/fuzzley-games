@@ -1,4 +1,5 @@
 import { cssHex } from "@fz/phaser/color";
+import { holdFaceLoads } from "@fz/phaser/testing";
 import { GameObjects } from "phaser";
 import { hitBrick } from "../../rules/bricks/bricks";
 import { ballOf, brickAt } from "../../testing/field_picture";
@@ -12,50 +13,6 @@ import {
   markedAt,
   stepTo,
 } from "../testing/scene_helpers";
-
-/**
- * Stands in for the page's font loading, holding each load until the spec
- * lets them all finish or fail, and returns the fonts asked for and what
- * finishes or fails them.
- */
-function holdFontLoads(): {
-  readonly asked: readonly string[];
-  readonly finish: () => void;
-  readonly fail: () => void;
-} {
-  const asked: string[] = [];
-  const held: { finish: () => void; fail: () => void }[] = [];
-  Object.defineProperty(document, "fonts", {
-    configurable: true,
-    value: {
-      load: (font: string): Promise<[]> => {
-        asked.push(font);
-        return new Promise((resolve, reject) => {
-          held.push({
-            finish: () => {
-              resolve([]);
-            },
-            fail: () => {
-              reject(new DOMException("The face didn't load.", "NetworkError"));
-            },
-          });
-        });
-      },
-    },
-  });
-  onTestFinished(() => {
-    Reflect.deleteProperty(document, "fonts");
-  });
-  return {
-    asked,
-    finish: () => {
-      for (const load of held) load.finish();
-    },
-    fail: () => {
-      for (const load of held) load.fail();
-    },
-  };
-}
 
 /**
  * Watches for a text's style measured again, and returns what reads the
@@ -184,19 +141,19 @@ describe("StreakPainter", () => {
     });
 
     it("writes each count again in the page's font once the page has loaded it", async () => {
-      const fonts = holdFontLoads();
+      const faces = holdFaceLoads();
       const { scene } = await startBoard(undefined, (game) => {
         game.canvas.style.fontFamily = "Figtree";
       });
       const counts = countsOf(scene);
       const measuredAgain = watchMeasures();
 
-      fonts.finish();
+      faces.load();
       await Promise.resolve();
 
       expect({
         families: new Set(counts.map(({ style }) => style.fontFamily)),
-        asked: fonts.asked,
+        asked: faces.asked,
         measuredAgain: measuredAgain(),
       }).toEqual({
         families: new Set(["Figtree"]),
@@ -206,33 +163,33 @@ describe("StreakPainter", () => {
     });
 
     it("writes no count again once the scene has ended before the page loaded its font", async () => {
-      const fonts = holdFontLoads();
+      const faces = holdFaceLoads();
       const { run, scene } = await startBoard(undefined, (game) => {
         game.canvas.style.fontFamily = "Figtree";
       });
       const measuredAgain = watchMeasures();
       run.game.scene.stop(scene.key);
 
-      fonts.finish();
+      faces.load();
       await Promise.resolve();
 
-      expect({ asked: fonts.asked, measuredAgain: measuredAgain() }).toEqual({
+      expect({ asked: faces.asked, measuredAgain: measuredAgain() }).toEqual({
         asked: ["700 16px Figtree"],
         measuredAgain: [],
       });
     });
 
     it("leaves each count in the fallback where the page can't load its font", async () => {
-      const fonts = holdFontLoads();
+      const faces = holdFaceLoads();
       await startBoard(undefined, (game) => {
         game.canvas.style.fontFamily = "Figtree";
       });
       const measuredAgain = watchMeasures();
 
-      fonts.fail();
+      faces.fail();
       await Promise.resolve();
 
-      expect({ asked: fonts.asked, measuredAgain: measuredAgain() }).toEqual({
+      expect({ asked: faces.asked, measuredAgain: measuredAgain() }).toEqual({
         asked: ["700 16px Figtree"],
         measuredAgain: [],
       });

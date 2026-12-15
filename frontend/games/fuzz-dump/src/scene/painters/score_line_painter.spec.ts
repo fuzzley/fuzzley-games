@@ -4,6 +4,7 @@ import type { HostedScene } from "@fz/phaser/host";
 import type { Point } from "@fz/phaser/shapes";
 import {
   type SceneRun,
+  holdFaceLoads,
   objectsIn,
   runBareScene,
   watchUploads,
@@ -70,52 +71,6 @@ function markOf(
     times: 2,
     alpha: 1,
     ...changes,
-  };
-}
-
-/** Describes the page's font loading as a spec holds it: each face asked for, and what ends every load. */
-interface HeldFaces {
-  readonly asked: readonly string[];
-  readonly load: () => void;
-  readonly fail: () => void;
-}
-
-/**
- * Gives jsdom's page a font loading that holds each load until the spec
- * loads or fails them all, till the test finishes.
- */
-function holdFaces(): HeldFaces {
-  const asked: string[] = [];
-  const loads: { load: () => void; fail: () => void }[] = [];
-  Object.defineProperty(document, "fonts", {
-    configurable: true,
-    value: {
-      load: (face: string): Promise<FontFace[]> => {
-        asked.push(face);
-        return new Promise((resolve, reject) => {
-          loads.push({
-            load: () => {
-              resolve([]);
-            },
-            fail: () => {
-              reject(new DOMException("No such face.", "NetworkError"));
-            },
-          });
-        });
-      },
-    },
-  });
-  onTestFinished(() => {
-    Reflect.deleteProperty(document, "fonts");
-  });
-  return {
-    asked,
-    load: () => {
-      for (const held of loads) held.load();
-    },
-    fail: () => {
-      for (const held of loads) held.fail();
-    },
   };
 }
 
@@ -219,7 +174,7 @@ describe("ScoreLinePainter", () => {
   });
 
   it("writes each text again once the page has loaded the font's bold face", async () => {
-    const faces = holdFaces();
+    const faces = holdFaceLoads();
     const { painter } = await barePainter("Fuzzy Sans");
     const writes = watchWrites();
 
@@ -230,29 +185,6 @@ describe("ScoreLinePainter", () => {
       asked: ["700 16px Fuzzy Sans"],
       writes: painter.texts.length,
     });
-  });
-
-  it("writes nothing again where the scene ended before the page loaded the font", async () => {
-    const faces = holdFaces();
-    const { run } = await barePainter("Fuzzy Sans");
-    run.game.scene.stop(run.scene.key);
-    const writes = watchWrites();
-
-    faces.load();
-    await Promise.resolve();
-
-    expect(writes()).toBe(0);
-  });
-
-  it("writes nothing again where the page fails to load the font", async () => {
-    const faces = holdFaces();
-    await barePainter("Fuzzy Sans");
-    const writes = watchWrites();
-
-    faces.fail();
-    await Promise.resolve();
-
-    expect(writes()).toBe(0);
   });
 
   it("hides the lines a frame no longer draws", async () => {

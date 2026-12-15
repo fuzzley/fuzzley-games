@@ -8,6 +8,7 @@ export {
   provideFakePhaserCanvas,
 } from "./angular/fake_canvas";
 export { resize } from "./angular/resize";
+export { type HeldFaceLoads, holdFaceLoads } from "./headless/face_loads";
 export { installHeadlessPhaser } from "./headless/headless";
 export type { FileServer, ServedFile } from "./headless/served_files";
 export {

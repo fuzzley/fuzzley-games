@@ -4,6 +4,7 @@ export {
   type StyledElement,
   canvasInsetsOf,
 } from "./canvas_insets";
+export { fontFamilyOf } from "./font_family";
 export {
   type PixelRatioQuery,
   type PixelRatioWindow,
