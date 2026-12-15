@@ -4,10 +4,10 @@ Fit falling clumps of fuzzballs into rows, and shake the pile flat. When the
 rows you clear fill the static meter, press Shake, and every fuzzball tumbles
 down into the holes. Play it at https://fuzzley.games/play/fuzz-dump/.
 
-Fuzz Dump is still being built. It is an [Angular](https://angular.dev/) app
-on the Fuzzley Games shared libraries (`frontend/lib/`), built with
-[Vite](https://vite.dev/) and tested with [Vitest](https://vitest.dev/).
-[Phaser](https://phaser.io/) draws its board, through `@fz/phaser`.
+It is an [Angular](https://angular.dev/) app on the Fuzzley Games shared
+libraries (`frontend/lib/`), built with [Vite](https://vite.dev/) and tested
+with [Vitest](https://vitest.dev/). [Phaser](https://phaser.io/) draws its
+board, through `@fz/phaser`.
 
 ## Development
 

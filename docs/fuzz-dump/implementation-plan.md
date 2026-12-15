@@ -1,7 +1,7 @@
 # Fuzz Dump: the implementation plan
 
 **Built** on 2026-12-13 and 14, and live on the site since G1, marked "In
-development" until you take the mark off (§11).
+development" until 12-15.
 [As built](#as-built-2026-12-14), below, says what each phase landed, where the
 build departed from this file, the budgets as measured, and what is left for
 you.
@@ -71,9 +71,10 @@ Built on 2026-12-13 and 14 by the `multi-agent-build` skill, in the three phases
 of §5, each ending merged into `main` and pushed as §6.8 has it. Every commit
 was reviewed as `commit-review-process` says, each finding taken or left with
 its reason in the commit's message. All three phases are on `main`, and the game
-has been live at https://fuzzley.games since G1, marked "In development". The
-packages came to 31 against §5's 30, as R3 joined Phase 2 during the build
-(below). A 32nd, SL, drew the score and chain lines after G2, on 12-15.
+has been live at https://fuzzley.games since G1. It was marked "In development"
+until 12-15, when you took the mark off. The packages came to 31 against §5's
+30, as R3 joined Phase 2 during the build (below). A 32nd, SL, drew the score
+and chain lines after G2, on 12-15.
 
 Each package's commits are counted on its integration branch, from its landing
 back to the one before it. The figures below are from the commits' bodies, each
@@ -492,10 +493,9 @@ stop than at the start.
   one, the page's description and the README's opening change with it (K1).
 - **Say whether the rule on the classic game's name should hold for every
   game.** Today only this game's `AGENTS.md` has it (F3's report).
-- **Search the name before the mark comes off.** No trademark register has been
-  searched for "Fuzz Dump", and "dump" has a rude slang sense (§10).
-- **Take "In development" off when you're happy with it.** It stays until you
-  do.
+- **Search the name.** The mark came off with no trademark search recorded for
+  "Fuzz Dump", and "dump" has a rude slang sense (§10). The search is still
+  yours to make.
 - **Say when to archive.** The design and this plan move to `docs/archive/` at
   your word. The game's mentions of them are mended first, as "Left for later"
   says.
