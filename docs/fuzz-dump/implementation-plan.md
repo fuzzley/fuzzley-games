@@ -73,7 +73,7 @@ was reviewed as `commit-review-process` says, each finding taken or left with
 its reason in the commit's message. All three phases are on `main`, and the game
 has been live at https://fuzzley.games since G1, marked "In development". The
 packages came to 31 against §5's 30, as R3 joined Phase 2 during the build
-(below).
+(below). A 32nd, SL, drew the score and chain lines after G2, on 12-15.
 
 Each package's commits are counted on its integration branch, from its landing
 back to the one before it. The figures below are from the commits' bodies, each
@@ -81,11 +81,12 @@ named by its commit. A Phase 3 commit is named by its package instead, since a
 rebase before G2 could have given it a new name. A figure no body has is from a
 package's report to the orchestrator, and says so.
 
-| Gate | Pushed                     | Commits                       | The packages, as they landed, with their commits                                                                                                    |
-| ---- | -------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| G0   | 12-14 04:11 UTC, 3b425db98 | 26, against §5.1's 23 or so   | LG 4, LS 3, LD 3, LM 5, LK 4 and Q0 7                                                                                                               |
-| G1   | 12-14 14:12 UTC, 8e04c5554 | 151, against §5.2's 168 or so | K1 6, K2 6, V4 8, N1 6, U1 6, A1 9, R1 11, U3 5, V1 6, V3 7, R2 10, V2 11, B1 6, U4 7, U2 8, S1 10, U4's second round 2, R3 5, S2 6, T1 10 and Za 6 |
-| G2   | 12-14 18:26 UTC, e837ab5ba | 39, against §5.3's 22 or so   | F1 8, F3's first part 4, F2 12, F3's `simplify` pass 6, F4 3 and Zb 6                                                                               |
+| Gate | Pushed                         | Commits                       | The packages, as they landed, with their commits                                                                                                    |
+| ---- | ------------------------------ | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G0   | 12-14 04:11 UTC, 3b425db98     | 26, against §5.1's 23 or so   | LG 4, LS 3, LD 3, LM 5, LK 4 and Q0 7                                                                                                               |
+| G1   | 12-14 14:12 UTC, 8e04c5554     | 151, against §5.2's 168 or so | K1 6, K2 6, V4 8, N1 6, U1 6, A1 9, R1 11, U3 5, V1 6, V3 7, R2 10, V2 11, B1 6, U4 7, U2 8, S1 10, U4's second round 2, R3 5, S2 6, T1 10 and Za 6 |
+| G2   | 12-14 18:26 UTC, e837ab5ba     | 39, against §5.3's 22 or so   | F1 8, F3's first part 4, F2 12, F3's `simplify` pass 6, F4 3 and Zb 6                                                                               |
+| SL   | 12-15, the push this row is in | 6, after §5's phases          | SL 6, at your word                                                                                                                                  |
 
 K1 landed on `fuzz-dump` before G0, and was rebased onto `main` once G0 was in.
 Phase 1's five lifts ran side by side, K1 taking the first slot that freed.
@@ -208,6 +209,25 @@ library of its kind, and that game took it from there, held as C21 says:
   neighbors, `neighborsAt()`, which the falls and the doze read, and kept the
   count's number, the board's frame and the landing's shape once each.
 
+**After G2, the lines (SL, 6 commits).** At your word of 12-15, SL drew the
+score and chain lines, which the game timed but didn't draw: each clear's points
+("+1,200") and, over a chain's later waves, its mark ("×2"). They are written
+as pooled `Text`, bold at 0.62 of a square, in the page's font, in the page's
+text and outlined in the board's ground. The text keeps 4.5:1 or more against
+the board in all four palettes. The words and the look's numbers are the view's
+(`src/view/art/score_lines.ts`), and `ScoreLinePainter` writes them in the
+`lines` layer, in front of static. S1's stand-in is gone, and
+`src/testing/stand_ins.spec.ts` lists G1 and G2 as passed, so its spec that
+none is left now runs. The catalog's preview and thumb were retaken, as both
+now show the drop's "+2,000". At the code review's word, SL lifted what the
+painter wrote as Brick Breaker's streak painter does into `@fz/phaser`: the
+font family the page gives the canvas (`fontFamilyOf()`, in `measure`, where
+the library reads a computed style), the texts written again once the page
+has loaded the face (`whenFaceLoads()`, in `scene`), and a stand-in for the
+page's font loading in specs (`holdFaceLoads()`, in `testing`), which Brick
+Breaker's streak painter's spec takes in place of its own. Brick Breaker's
+specs pass as they did, their assertions unchanged.
+
 ### Where the build departed from this file, and why
 
 - **R3 was added.** U4 had the debug menu tune `PINNED_TIMING`, but the rules'
@@ -274,11 +294,12 @@ library of its kind, and that game took it from there, held as C21 says:
   `settling`, which only the play's clock knows (`gameShown()`, and
   `changedWithoutEvent()` as Zb named it), and the shell shows the scene that
   game.
-- **The score and chain lines are not built.** S1 was to draw a clear's points
-  and a chain's mark as text in the page's font. Its edit to add their look to
+- **The score and chain lines were built after G2,** at your word of 12-15, by
+  SL (above, after Phase 3's landings). S1 was to draw a clear's points and a
+  chain's mark as text in the page's font, but its edit to add their look to
   `src/view/` and a text color to the art's palette was refused by the session's
-  permission check, as its brief didn't cover those files. S1's stand-in stays,
-  listed in `src/testing/stand_ins.spec.ts`, and the lines wait on your word.
+  permission check, as its brief didn't cover those files. S1's stand-in stayed
+  until SL replaced it.
 - **The rules refuse a move once the game is over** (R1). The sketch's rules let
   a clump left in play at the end move, turn and come to rest below the sky,
   which only its page prevented. A fault in the sketch, settled in the port as
@@ -450,9 +471,6 @@ stop than at the start.
   - Shake kept while the pile is busy (C4).
   - The question before Relaxed turns on (C14).
   - Gates that push without waiting for you (§6.8).
-- **Say whether you want the score and chain lines.** They would show the
-  points for each clear, and a mark for a chain, as text on the board. Building
-  them adds their look and a text color to the game's art.
 - **Choose how big a fuzzball looks.** Now a blue fuzzball at rest is about
   0.77 of its square across, where the design's is 0.87. Fur standing on end
   stays inside the square. If you want the design's size, fur on end will spill
