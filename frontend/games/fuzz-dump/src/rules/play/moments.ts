@@ -54,7 +54,7 @@ export function comeToRest(field: Field, dropped: boolean): void {
   }
 }
 
-/** Drops the clump in play to rest, or keeps the Drop for when the pile is at rest, while it is busy (C4). */
+/** Drops the clump in play to rest, or keeps the Drop for when the pile is at rest, while it is busy. */
 export function dropNow(field: Field): void {
   if (isBusy(field)) {
     keep(field, "drop");
@@ -67,8 +67,8 @@ export function dropNow(field: Field): void {
  * Shakes the pile where the meter is full, keeps the pile busy while that
  * plays out, and logs what it did: the shake, a level gone up, and the
  * pile coming near the rim or falling back from it. While the pile is
- * busy, it keeps the Shake for when the pile is at rest instead, as the
- * design lets a shake be made at any time a clump is in play (C4).
+ * busy, it keeps the Shake for when the pile is at rest instead, since a
+ * shake may be made at any time a clump is in play.
  */
 export function shakeNow(field: Field): void {
   if (isBusy(field)) {
@@ -133,7 +133,7 @@ export function endNow(field: Field): void {
   field.busyUntil = field.now;
 }
 
-/** Returns whether the pile is still busy after a rest or a shake, so the clump in play waits to fall (C4). */
+/** Returns whether the pile is still busy after a rest or a shake, so the clump in play waits to fall. */
 export function isBusy(field: Field): boolean {
   return field.now < field.busyUntil;
 }

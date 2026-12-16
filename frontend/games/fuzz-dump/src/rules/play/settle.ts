@@ -1,5 +1,5 @@
 // Whether the clump lies on the pile, whether its settle counts down there,
-// and the moves that start its settle there again, as play.mjs's stirred()
+// and the moves that start its settle there again, as the design's sketch
 // has them.
 
 import { fits } from "../tray/landing";

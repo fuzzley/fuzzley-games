@@ -11,7 +11,7 @@ import { createPlayClock } from "./steps";
 /**
  * Plays a game's field, as `FieldPlay` plays a field: moves it on by the
  * time the board's frames take, in 1 ms steps, takes the player's commands
- * as each frame begins, and hands on each event once (C4).
+ * as each frame begins, and hands on each event once.
  *
  * Make one for each game, so nothing of one game's play carries to the
  * next.

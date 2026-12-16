@@ -8,7 +8,7 @@ export const HELD_WAYS = [
 /** A way the player may hold the clump going, such as "down". */
 export type HeldWay = (typeof HELD_WAYS)[number];
 
-/** A command the field keeps while the pile is busy, to do once it is at rest: a Drop or a Shake (C4). */
+/** A command the field keeps while the pile is busy, to do once it is at rest: a Drop or a Shake. */
 export type KeptCommand = Extract<Command["type"], "drop" | "shake">;
 
 /**
@@ -16,7 +16,7 @@ export type KeptCommand = Extract<Command["type"], "drop" | "shake">;
  * a tap on a column, a button or the Relaxed setting.
  *
  * While the pile is busy after a rest, moves, turns and the pocket work,
- * Move down waits, and Drop and Shake are kept for when it is at rest (C4).
+ * Move down waits, and Drop and Shake are kept for when it is at rest.
  */
 export type Command =
   /** Starts or stops holding the clump going one way, which moves it on while held. */
@@ -25,7 +25,7 @@ export type Command =
   | { readonly type: "move"; readonly by: -1 | 1 }
   /**
    * Moves the clump toward a column, from 0 at the left wall, as a tap on it
-   * asks, or drops it where the column is one of the clump's own (C10).
+   * asks, or drops it where the column is one of the clump's own.
    */
   | { readonly type: "moveTo"; readonly column: number }
   /** Turns the clump a quarter clockwise (1) or back (-1). */
@@ -34,7 +34,7 @@ export type Command =
   | { readonly type: "drop" | "pocket" | "shake" }
   /**
    * Turns Relaxed on or off, as the setting changes, which marks the game
-   * relaxed for good once on (C14).
+   * relaxed for good once on.
    *
    * Like every command, it is taken at the next frame's first step, so hand
    * it on as a game starts and at each change, even while the game is paused.

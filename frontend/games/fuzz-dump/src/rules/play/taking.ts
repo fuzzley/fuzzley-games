@@ -42,7 +42,7 @@ export function takeCommand(field: Field, command: Command): void {
   }
 }
 
-/** Turns Relaxed on or off, marking the game relaxed for good once it is on (C14). */
+/** Turns Relaxed on or off, marking the game relaxed for good once it is on. */
 function relax(field: Field, on: boolean): void {
   field.relaxed = on;
   if (on) {
@@ -53,7 +53,7 @@ function relax(field: Field, on: boolean): void {
 /**
  * Moves the clump toward a column a finger tapped, a column at a time as
  * far as it has room, until the column lies under its middle, or drops it
- * where the column is one of its own, as the design's tapColumn() does.
+ * where the column is one of its own.
  *
  * Its middle is the left of the two for a clump an even number of columns
  * wide, and a clump goes no further than a wall lets its whole width.

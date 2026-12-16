@@ -1,16 +1,14 @@
-// The golden games: the design's sketch played by its players, which
-// docs/fuzz-dump/sketch/golden.mjs writes under `src/rules/golden/`, a file
-// a player, and the rules are held to move by move. A golden game is a
-// seed and each clump's move, beside the pinned digest of the game as dealt
-// and after each move.
+// The golden games: the design's sketch played by its players, which the
+// sketch wrote under `src/rules/golden/`, a file a player, and the rules
+// are held to move by move. A golden game is a seed and each clump's move,
+// beside the pinned digest of the game as dealt and after each move.
 //
 // A digest is a move's records and the game it leaves, written out a line
-// each and hashed, as golden.mjs writes them from the sketch: the shake's
-// every part, the rest's, each wave's, then the game's fields and its tray
-// a row a line. It writes what the sketch's game has: no seed, no ids,
-// which the sketch's fuzzballs lack (C18) and the golden games' spec holds
-// apart, and not whether the game was relaxed, which the sketch's rules
-// know nothing of.
+// each and hashed, as the sketch wrote them: the shake's every part, the
+// rest's, each wave's, then the game's fields and its tray a row a line.
+// It writes what the sketch's game has: no seed, no ids, which the
+// sketch's fuzzballs lack and the golden games' spec holds apart, and not
+// whether the game was relaxed, which the sketch's rules know nothing of.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -68,7 +66,7 @@ export interface GoldenStep {
 /** The folder that holds each player's golden games, a file a player. */
 const GOLDEN = join(import.meta.dirname, "../rules/golden");
 
-/** The salt of a digest's hash, as golden.mjs salts it. */
+/** The salt of a digest's hash, as the sketch salted it. */
 const DIGEST_SALT = 0;
 
 /** A golden game as its player's file writes it: its seed, its moves, then its digests. */

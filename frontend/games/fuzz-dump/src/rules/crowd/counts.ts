@@ -2,7 +2,7 @@ import { recordOf } from "@fz/core/records";
 import { SHAPE_IDS, type ShapeId } from "../clumps/shapes";
 import type { Game } from "../game/game";
 
-/** Describes how many of each shape wait, in `SHAPE_IDS`' order: never which comes next (C19). */
+/** Describes how many of each shape wait, in `SHAPE_IDS`' order: never which comes next. */
 export type WaitingCounts = Readonly<Record<ShapeId, number>>;
 
 /** Returns how many of each shape a game has still to come, the next among them, every shape counted, in `SHAPE_IDS`' order. */

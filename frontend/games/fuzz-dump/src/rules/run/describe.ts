@@ -1,5 +1,5 @@
 // The words a screen reader says for what a step did, and the line under
-// the board that shows some of them (C12): each clump as it comes in, what
+// the board that shows some of them: each clump as it comes in, what
 // each clear did, the meter filling, a level gone up, and the end; what it
 // says as the game pauses and goes on; and the names the shell shows too:
 // each shape's, and the ended game's.
@@ -38,7 +38,7 @@ export function shapeWords(shape: ShapeId): string {
 
 /**
  * Returns the line under the board an event shows, "Shake ready" or
- * "Level 2, new shapes", or null for one that shows none (C12).
+ * "Level 2, new shapes", or null for one that shows none.
  */
 export function lineOf(event: PlayEvent): string | null {
   if (event.type === "meterFull") {
@@ -88,7 +88,7 @@ export function describeEvents(events: readonly PlayEvent[]): string | null {
 
 /**
  * Returns what a screen reader says for an event, or null for one it says
- * nothing of (C12): the line under the board, and what the canvas can't
+ * nothing of: the line under the board, and what the canvas can't
  * say, which is each clump as it comes in and what each clear did, then
  * the end.
  */

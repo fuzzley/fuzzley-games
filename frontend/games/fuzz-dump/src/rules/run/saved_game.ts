@@ -1,4 +1,4 @@
-// A game as storage keeps it under way (C15) and as a bug report keeps it,
+// A game as storage keeps it under way and as a bug report keeps it,
 // its fields the game's own, by name, so a field a game gains joins what is
 // kept only where it is listed here; and the events that change what is kept.
 
@@ -19,7 +19,7 @@ import { type Cell, COLUMNS, ROWS } from "../tray/tray";
  * The fields of a game kept under way: the tray, each fuzzball's kind and
  * id, the clump in play and its place, the crowd and the hidden next shape,
  * the pocket and whether it was used, the score, rows, level, static and
- * counts, the seed and the draws, and the relaxed flag (C15).
+ * counts, the seed and the draws, and the relaxed flag.
  *
  * Nothing of the busy pile is kept: a game is taken up at rest.
  */
@@ -73,7 +73,7 @@ export type ReportedKey = (typeof REPORTED_KEYS)[number];
 /** Holds a game's field as it is kept: a list as one no reader may change. */
 type Kept<T> = T extends readonly (infer Item)[] ? readonly Item[] : T;
 
-/** Describes a game as storage keeps it under way (C15). */
+/** Describes a game as storage keeps it under way. */
 export type SavedGame = { readonly [K in SavedKey]: Kept<Game[K]> };
 
 /** Describes a game as a bug report keeps it: as it is kept under way, and whether it is over. */

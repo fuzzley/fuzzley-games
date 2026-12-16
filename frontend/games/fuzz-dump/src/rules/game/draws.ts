@@ -3,7 +3,7 @@ import type { Game } from "./game";
 
 /**
  * Returns the next number of a game's seed, from 0 up to 1, and counts it
- * among the game's draws (C2).
+ * among the game's draws.
  *
  * It draws `createRandom()`'s sequence for the seed, the sketch's, again up
  * to the count each time, rather than `drawAt()`'s, whose numbers the golden

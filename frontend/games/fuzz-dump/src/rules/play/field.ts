@@ -20,7 +20,7 @@ export interface Field {
   now: Step;
   /**
    * The step the pile is busy until after a rest or a shake, at rest once
-   * `now` reaches it (C4); a pocket that ends the game sets it to that step.
+   * `now` reaches it; a pocket that ends the game sets it to that step.
    */
   busyUntil: Step;
   readonly events: PlayEventLog;
@@ -38,9 +38,9 @@ export interface Field {
   settleFor: number;
   /** How many moves and turns made on the pile have started the clump's settle again. */
   settleRestarts: number;
-  /** Whether Relaxed is on, so the clump neither falls nor settles by itself (C4). */
+  /** Whether Relaxed is on, so the clump neither falls nor settles by itself. */
   relaxed: boolean;
-  /** Drop and Shake pressed while the pile was busy, each once, in the order pressed, done one at a time as it comes to rest (C4). */
+  /** Drop and Shake pressed while the pile was busy, each once, in the order pressed, done one at a time as it comes to rest. */
   readonly kept: KeptCommand[];
   /** Whether the pile stood near the rim after the last rest or shake, or as the game began or was taken up. */
   nearRim: boolean;
@@ -85,9 +85,9 @@ export function createField(game: Game, timing: Timing): Field {
 
 /**
  * How the rules move the field on: a frame's commands handed on, and a
- * step, which takes them as it begins and then plays its millisecond
- * (C4): a held Left or Right's wait to move again, then the clump's fall
- * or its settle, where the pile was at rest as the millisecond began. As
+ * step, which takes them as it begins and then plays its millisecond: a
+ * held Left or Right's wait to move again, then the clump's fall or its
+ * settle, where the pile was at rest as the millisecond began. As
  * the pile comes to rest, a Drop or a Shake kept while it was busy is done
  * in their place.
  *

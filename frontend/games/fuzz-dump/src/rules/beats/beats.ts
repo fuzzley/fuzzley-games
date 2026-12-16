@@ -2,8 +2,8 @@
 // that moment happens, from its start, in steps, which are milliseconds.
 // The clock keeps the pile busy until the moment is over, and the view
 // places its tracks by the same beats, so what is drawn and what is played
-// end together. Ported from the arithmetic of the design's view.mjs:
-// lock(), clear(), fallAll(), shake() and nodOff().
+// end together. Ported from the arithmetic by which the design's sketch
+// times a rest, a clear, the falls after it, a shake and the nod off.
 
 import { itemAt } from "@fz/core/records";
 import type { RestRecord, ShakeRecord } from "../game/records";

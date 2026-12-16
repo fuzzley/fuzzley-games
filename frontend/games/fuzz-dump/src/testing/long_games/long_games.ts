@@ -1,5 +1,5 @@
 // The long games: many seeded games of the players, each watched in every
-// state for what the rules promise of every game (C18, C19): the crowd
+// state for what the rules promise of every game: the crowd
 // shows 2 shapes or more and never which comes next, no row is full at
 // rest, no id is given twice, no fuzzball is on the tray but those rests
 // put there, and nothing fills the tray as a game ends, or after.

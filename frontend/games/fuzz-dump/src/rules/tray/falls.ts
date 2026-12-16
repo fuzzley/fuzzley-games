@@ -2,7 +2,7 @@
 // as far as it can, nearest the floor first, and full rows go on clearing
 // until none is left; or, after a shake, the rows above move down whole. As a
 // shake begins, every fuzzball tumbles straight down its column.
-// Each fuzzball keeps its cell, and so its id (C18), as it falls.
+// Each fuzzball keeps its cell, and so its id, as it falls.
 
 import { indexOf, rowsOf, squareOf } from "@fz/core/grid";
 import { itemAt } from "@fz/core/records";

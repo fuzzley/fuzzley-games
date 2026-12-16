@@ -1,5 +1,5 @@
 // The keys the player holds: Left or Right, which move the clump on while
-// held, as play.mjs's keys() counts them, and Move down.
+// held, as the design's sketch counts them, and Move down.
 
 import type { HeldWay } from "./commands";
 import { moveDown, slide } from "./control";
@@ -11,7 +11,7 @@ const SIDEWAYS = { left: -1, right: 1 } as const;
 
 /**
  * Starts holding the clump going one way, and moves it that way at once,
- * except down while the pile is busy, when Move down waits (C4).
+ * except down while the pile is busy, when Move down waits.
  *
  * Left and Right are one hold between them: the one held last wins, and
  * its wait to repeat starts again.

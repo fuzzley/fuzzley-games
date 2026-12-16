@@ -1,6 +1,6 @@
 // What a clump's rest and a shake did to the tray, kept as records for the
-// view to play out and the shell to say: each fuzzball by its id and place
-// (C18), never a picture of the tray.
+// view to play out and the shell to say: each fuzzball by its id and place,
+// never a picture of the tray.
 
 import type { Round } from "../tray/falls";
 import type { Fall, Placed } from "../tray/tray";

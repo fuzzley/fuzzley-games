@@ -1,5 +1,5 @@
 // The clump's own fall, and its settle on the pile, a step at a time, as
-// play.mjs's gravity() has them.
+// the design's sketch has them.
 
 import { fallMsAt } from "../game/levels";
 import { fall } from "../game/moves";
@@ -15,7 +15,7 @@ import { isOnPile } from "./settle";
  *
  * Its wait to fall counts only while it has room to fall, and its settle
  * only while it has none. While Relaxed is on, neither counts, but for a
- * held Move down's (C4).
+ * held Move down's.
  */
 export function gravity(field: Field): void {
   const { game, timing } = field;

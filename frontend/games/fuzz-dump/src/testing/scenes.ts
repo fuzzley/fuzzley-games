@@ -1,8 +1,7 @@
-// The 13 boards the design's mocks show (docs/fuzz-dump/mocks/scenes.mjs),
-// each as the sketch's page set it up, and what the design says happens on
-// it, written by hand from its captions. The rules' specs hold the rules to
-// what the rules decide, the beats' spec reads the ready times, and the
-// view's the rows 1 short.
+// The 13 boards the design's mocks show, each as the sketch's page set it
+// up, and what the design says happens on it, written by hand from its
+// captions. The rules' specs hold the rules to what the rules decide, the
+// beats' spec reads the ready times, and the view's the rows 1 short.
 
 import type { Turn } from "../rules/clumps/clump";
 import type { ShapeId } from "../rules/clumps/shapes";

@@ -84,9 +84,10 @@ describe("the golden games", { timeout: SIM_TIMEOUT_MS }, () => {
     },
   );
 
-  // C18 and C19 (2): a fuzzball keeps its id, its kind and its column from
-  // the moment it comes to rest, and only falls; no fuzzball is on the tray
-  // that no rest put there.
+  // A fuzzball keeps its id, its kind and its column from the moment it
+  // comes to rest, and only falls; and no fuzzball is on the tray that no
+  // rest put there, so none comes that no clump brought, one of the six
+  // things kept out.
   it("keep each fuzzball's id, kind and column through every fall and shake, and put none on the tray but a rest", () => {
     const steps = goldenSteps();
 
@@ -98,8 +99,9 @@ describe("the golden games", { timeout: SIM_TIMEOUT_MS }, () => {
     });
   });
 
-  // C19 (4): the crowd shows 2 shapes or more in every state, so it never
-  // tells which comes next.
+  // No display of the clump to come, one of the six things kept out: the
+  // crowd shows 2 shapes or more in every state, so it never tells which
+  // comes next.
   it("show 2 shapes waiting or more in every state", () => {
     const steps = goldenSteps().flat();
 
@@ -114,7 +116,8 @@ describe("the golden games", { timeout: SIM_TIMEOUT_MS }, () => {
     });
   });
 
-  // C19 (6): once a game is over, nothing the player does fills the tray.
+  // Nothing filling the board at the end, one of the six things kept out:
+  // once a game is over, nothing the player does fills the tray.
   it("fill nothing on the tray once a game is over", () => {
     const ended = goldenSteps()
       .map((steps) => steps.at(-1)?.game)

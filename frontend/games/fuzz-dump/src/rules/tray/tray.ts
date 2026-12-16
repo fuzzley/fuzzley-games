@@ -25,7 +25,7 @@ export const ROWS = 16;
 /** The tray's size in squares, its sky among them, for `@fz/core/grid`. */
 export const TRAY_GRID: GridSize = { width: COLUMNS, height: ROWS };
 
-/** Describes a fuzzball at rest: its kind, and the id it took as its clump came to rest (C18). */
+/** Describes a fuzzball at rest: its kind, and the id it took as its clump came to rest. */
 export interface Cell {
   readonly kind: KindId;
   /** A whole number, from 1 in each game, no two fuzzballs of a game alike. */

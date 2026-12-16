@@ -47,7 +47,7 @@ describe("newGame()", () => {
       return { clump: clump?.shape, next, crowd };
     });
 
-    // From the sketch's newGame() at the same seeds.
+    // As the design's sketch deals at the same seeds.
     expect(dealt).toEqual([
       { clump: "stick-3", next: "elbow", crowd: ["square", "stick-4", "tee"] },
       { clump: "stick-4", next: "elbow", crowd: ["stick-3", "square", "tee"] },

@@ -1,7 +1,7 @@
 // The players' dice: numbers rolled from a seed, the same numbers the
 // design's sketch's players roll from it, bit for bit, so the players' games
 // are the sketch's. They are the players' own, apart from the game's draws,
-// which the deal takes from the game's seed (C2).
+// which the deal takes from the game's seed.
 
 /** Rolls a number from 0 up to 1. */
 export type Dice = () => number;

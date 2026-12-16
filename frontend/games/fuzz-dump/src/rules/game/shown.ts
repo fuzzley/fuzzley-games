@@ -7,7 +7,7 @@ import { isMeterFull } from "./scoring";
 
 /**
  * Describes what the view and the shell may read of a game: never the next
- * shape (C19).
+ * shape.
  *
  * It is a picture of the game at one step, which the rules hand on anew as
  * the game changes, so a reader may keep it.
@@ -28,7 +28,7 @@ export interface ShownGame {
   readonly static: number;
   /** Whether the meter is full, so a shake may be made. */
   readonly meterFull: boolean;
-  /** Whether the game was relaxed for any part of it (C14). */
+  /** Whether the game was relaxed for any part of it. */
   readonly relaxed: boolean;
   readonly over: boolean;
   /** Whether the clump in play lies on the pile with its settle counting down, which only the play's clock knows: never, for a game shown without it. */

@@ -12,7 +12,7 @@ export type Turn = (typeof TURNS)[number];
  * Describes the clump in play: its shape, quarter turns clockwise, and its
  * box's top left.
  *
- * Its fuzzballs carry no ids until it comes to rest (C18), so the clump is
+ * Its fuzzballs carry no ids until it comes to rest, so the clump is
  * its shape and its place alone.
  */
 export interface Clump {

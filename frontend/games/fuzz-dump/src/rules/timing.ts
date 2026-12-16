@@ -1,5 +1,5 @@
 /**
- * Describes every number the beats and the clock read (C9), each in steps,
+ * Describes every number the beats and the clock read, each in steps,
  * which are milliseconds.
  *
  * The view's timelines read the beats' numbers from the same record as the
@@ -52,8 +52,8 @@ export interface Timing {
 
 /**
  * The numbers the beats and the clock read, as the design's sketch has
- * them in its `feel.mjs` and the arithmetic of its view, but for the most
- * steps a frame takes, which is the plan's (C4).
+ * them, in its numbers of the feel and the arithmetic of its view, but for
+ * the most steps a frame takes, which is the game's own.
  *
  * The two powers of the sketch are tables, since the rules keep to exact
  * arithmetic: a row's fall time by level, `1000 × 0.84^(level - 1)`, and a

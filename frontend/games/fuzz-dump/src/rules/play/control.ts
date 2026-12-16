@@ -42,7 +42,7 @@ export function turnClump(field: Field, way: 1 | -1): void {
 /**
  * Moves the clump down a row, as a press of Move down asks, where it has
  * room, logs the step, and starts its wait to fall by itself again; or,
- * while Relaxed is on, brings it to rest where it has none (C4).
+ * while Relaxed is on, brings it to rest where it has none.
  */
 export function moveDown(field: Field): void {
   if (fall(field.game)) {
@@ -59,7 +59,7 @@ export function moveDown(field: Field): void {
  * settle started anew, or logs that the pocket was refused.
  *
  * Where the clump that comes in has no room, the game ends at once, with
- * the pile at rest, as play.mjs's end() has it.
+ * the pile at rest, as the design's sketch ends it.
  */
 export function pocketClump(field: Field): void {
   const { game } = field;

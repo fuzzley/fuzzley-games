@@ -77,7 +77,7 @@ describe("beatsOf()", () => {
       expect(beatsOf(restOf([]), PINNED_TIMING).readyAfterMs).toBe(90);
     });
 
-    // The waits the arithmetic of the sketch's view.mjs comes to, each the
+    // The waits the arithmetic of the sketch's view comes to, each the
     // design's figure once rounded up to 10 ms.
     it.each([
       ["a-row", 785],

@@ -32,7 +32,7 @@ export function drop(game: Game): RestRecord | null {
  * A clump that would rest reaching above the sky has no room: it stays in
  * play where it is, and the game is over, as where a clump has no room to
  * come in. Once it is over, the clump it keeps comes to rest nowhere, so
- * nothing fills the tray at the end (C19).
+ * nothing fills the tray at the end.
  *
  * @param dropped How many rows the player dropped it, which score a point
  *   each.
