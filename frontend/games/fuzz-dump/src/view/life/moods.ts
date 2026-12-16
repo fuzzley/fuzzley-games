@@ -1,4 +1,4 @@
-// The pile's life (C6): each fuzzball's face, where it looks and how it
+// The pile's life: each fuzzball's face, where it looks and how it
 // stands, worked out from the game, what the life remembers and the time
 // alone, so the same moment always looks the same. The eyes follow the game,
 // never the pointer.

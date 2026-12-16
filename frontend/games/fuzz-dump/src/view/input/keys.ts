@@ -1,4 +1,4 @@
-// The keys the board is played by, the design's (C10) and those every game
+// The keys the board is played by, the design's and those every game
 // shares, each read by its place on the keyboard (`event.code`), so Z, X
 // and C stay side by side on any layout.
 

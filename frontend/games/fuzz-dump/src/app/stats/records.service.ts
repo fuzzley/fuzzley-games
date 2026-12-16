@@ -8,7 +8,7 @@ import { RECORDS, type Records } from "./records";
 const NO_RECORDS: Records = { best: 0, relaxedBest: 0, played: 0 };
 
 /**
- * Keeps the player's records on the device (C14): the best score, the
+ * Keeps the player's records on the device: the best score, the
  * relaxed best apart from it, and how many games were played, each written
  * as a game ends.
  */

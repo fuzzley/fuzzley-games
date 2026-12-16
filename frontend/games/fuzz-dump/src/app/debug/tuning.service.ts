@@ -17,7 +17,7 @@ import { type LifeFeel, PINNED_LIFE_FEEL } from "../../view/life/life_feel";
 import { type Feel, PINNED_FEEL } from "../../view/timeline/feel";
 
 /**
- * Holds the numbers the game plays by (C9): the pinned records, until the
+ * Holds the numbers the game plays by: the pinned records, until the
  * debug menu tunes copies of them, which it keeps nowhere, so they change
  * the player's own game only, until the page loads again. Nothing here
  * writes a pinned record.

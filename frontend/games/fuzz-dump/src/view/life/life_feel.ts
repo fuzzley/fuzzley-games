@@ -1,4 +1,4 @@
-/** Describes the numbers of the fuzzballs' life (C9): how they look about, stand, worry, doze and blink as the game goes on. */
+/** Describes the numbers of the fuzzballs' life: how they look about, stand, worry, doze and blink as the game goes on. */
 export interface LifeFeel {
   /** How far the clump in play glances the way it moves, as a share of the farthest its eyes look. */
   readonly glance: number;

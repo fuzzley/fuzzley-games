@@ -57,7 +57,7 @@ const MOVE_LOOKS: Readonly<Record<Move, MoveLook>> = {
 
 /**
  * The touch buttons each way to play by touch shows, in the order they
- * stand (C10): every one for Buttons, Turn and Drop beside tapping a column,
+ * stand: every one for Buttons, Turn and Drop beside tapping a column,
  * and none beside a swipe, which does all they do.
  */
 const MOVES_BY_TOUCH: Readonly<Record<TouchWay, readonly Move[]>> = {
@@ -104,9 +104,9 @@ interface ShakeShown {
 
 /**
  * Shows the controls under the board, or beside it on a short screen on its
- * side (C11): Pocket, with the clump in it, dim until it can be used again;
+ * side: Pocket, with the clump in it, dim until it can be used again;
  * Shake, with its meter of static, dim until the meter is full; the touch
- * buttons the way to play by touch asks for (C10), ← → ↓ holding the clump
+ * buttons the way to play by touch asks for, ← → ↓ holding the clump
  * going while held, and Turn, ↺ and Drop dim while the game counts back
  * into play, as Pocket and Shake are; and Waiting, where the bar has no
  * room for it.

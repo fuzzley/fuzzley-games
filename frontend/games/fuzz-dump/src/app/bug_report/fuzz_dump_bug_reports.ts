@@ -100,7 +100,7 @@ export class FuzzDumpBugReports implements BugReportSource {
    * cancels, nothing is taken, the settings left as they were while asked.
    *
    * The game is handed Relaxed as the report has it, never the player's,
-   * which would mark a game played without it relaxed for good (C14).
+   * which would mark a game played without it relaxed for good.
    * Relaxed then turns on or off with the other settings, without its
    * question, as the player has said yes to losing the game it would have
    * marked.

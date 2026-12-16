@@ -1,7 +1,7 @@
-// C19's third point: no mark where a clump will land. In any state, the
-// frame draws nothing in an empty square but the clump in play's own
-// fuzzballs, and the lanes it lights are whole columns from the rim to the
-// floor, those under the clump.
+// One of the six things kept out: no mark where a clump will land. In any
+// state, the frame draws nothing in an empty square but the clump in play's
+// own fuzzballs, and the lanes it lights are whole columns from the rim to
+// the floor, those under the clump.
 
 import { squareOf } from "@fz/core/grid";
 import { createRandom } from "@fz/core/random";
@@ -305,7 +305,7 @@ function randomClump(
   return null;
 }
 
-describe("frameOf(), marking nowhere a clump will land (C19)", () => {
+describe("frameOf(), marking nowhere a clump will land", () => {
   it.each(SCENE_NAMES)("on the design's board %s", (name) => {
     const state = atRest(shownGame(gameOfScene(name)));
 

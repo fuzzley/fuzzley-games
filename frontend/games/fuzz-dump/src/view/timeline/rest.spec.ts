@@ -105,8 +105,9 @@ describe("a rest's timeline", () => {
     ).toEqual([1, 1, 1]);
   });
 
-  // C19, point 5: no change of color at rest. Once its squash is over, the
-  // moment is done with it, and it is drawn as the tray has it.
+  // One of the six things kept out: no fuzzball that changes its look as it
+  // comes to rest. Once its squash is over, the moment is done with it, and
+  // it is drawn as the tray has it.
   it("keeps each landed fuzzball's opacity, fur and turn as it squashes", () => {
     const timeline = timelineFor(restDropped(5));
     const times = Array.from({ length: 44 }, (_, step) => step * 5);

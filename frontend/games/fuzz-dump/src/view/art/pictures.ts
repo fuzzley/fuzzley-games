@@ -1,6 +1,6 @@
 // Each clump's picture for the shell, its fuzzballs at rest in its shape
 // before any turn, drawn from the same commands as the frames the scene
-// bakes, in the palette in use, for Pocket and Waiting to show (C11).
+// bakes, in the palette in use, for Pocket and Waiting to show.
 
 import {
   type ArtScale,

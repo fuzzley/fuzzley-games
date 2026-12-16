@@ -139,7 +139,8 @@ describe("WaitingComponent in the bar", () => {
     return shownGame({ ...newGame(1), next, crowd: rest });
   }
 
-  it("shows the same bar for two games that differ only in which shape comes next (C19)", async () => {
+  // No display of the clump to come, one of the six things kept out.
+  it("shows the same bar for two games that differ only in which shape comes next", async () => {
     paintArt();
     const { container, rerender } = await render(BarComponent, {
       inputs: { shown: gameComing("tee", "elbow", "square") },

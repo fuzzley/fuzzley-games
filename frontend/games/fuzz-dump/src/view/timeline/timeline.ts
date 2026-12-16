@@ -64,7 +64,7 @@ export interface FaceKey {
 
 /** Describes how a fuzzball moves and looks through a moment. */
 export interface Track {
-  /** The fuzzball's id (C18). */
+  /** The fuzzball's id. */
   readonly id: number;
   readonly kind: KindId;
   /** Its look as the moment starts, before its keys move it. */

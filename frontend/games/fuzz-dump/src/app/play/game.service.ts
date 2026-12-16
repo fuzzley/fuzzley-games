@@ -40,7 +40,7 @@ import { SettingsService } from "../settings/settings.service";
 import { RecordsService } from "../stats/records.service";
 import { ResumeCount } from "./countdown";
 
-/** Names the card over the board: the start's, the pause's, or the count back into play (C13). */
+/** Names the card over the board: the start's, the pause's, or the count back into play. */
 export type BoardCard =
   | { readonly what: "start" }
   | { readonly what: "paused" }
@@ -78,7 +78,7 @@ const NO_SOUNDS: readonly SoundName[] = [];
 /**
  * Plays the game: holds its play, moves it on by the time the board's
  * frames take, hands it the player's commands, pauses it and starts it as
- * the player asks, counting 3, 2, 1 back into play at Resume (C13), and
+ * the player asks, counting 3, 2, 1 back into play at Resume, and
  * shows what the rules show of it.
  *
  * While it counts, the run is in play, so Pause, Esc and P pause it again,
@@ -87,13 +87,13 @@ const NO_SOUNDS: readonly SoundName[] = [];
  *
  * It hands the play Relaxed as the setting has it, as each game starts
  * and at each change while one is under way, paused or not, so a game
- * Relaxed was turned on in for any part of it stays a relaxed one (C14),
+ * Relaxed was turned on in for any part of it stays a relaxed one,
  * though turned off before it goes on. A game a bug report carried is
  * handed Relaxed as the report had it, until the setting is made to match.
  *
  * Each frame's events are read into the shell before the scene hears them:
  * the game as the rules show it, the line under the board, and what the
- * announcer says (C12), all the frame's events at once, since the
+ * announcer says, all the frame's events at once, since the
  * announcer says only the last of several things said together.
  *
  * As the game ends, its score goes into the records, unless a bug report
@@ -103,7 +103,7 @@ const NO_SOUNDS: readonly SoundName[] = [];
  * Each frame hands the play the timing in use before its steps,
  * `TuningService.timing()`, the pinned one until the debug menu tunes it,
  * so each play starts by it and a number tuned at `?debug` counts from the
- * next step (C9). The card waits on the nod off by the timing the game's
+ * next step. The card waits on the nod off by the timing the game's
  * last rest carries, which the scene draws the nod off by, or the end's
  * own where a pocket ended the game.
  *
@@ -204,7 +204,7 @@ export class GameService extends RunLifecycle {
   });
 
   /**
-   * The line under the board (C12): what the last rest or shake showed, as
+   * The line under the board: what the last rest or shake showed, as
    * the rules word it, until the next, or null while it shows nothing.
    */
   readonly line = this.lineState.asReadonly();
@@ -361,7 +361,7 @@ export class GameService extends RunLifecycle {
 
   /**
    * Starts a game waiting for Play at once, or counts a paused one back into
-   * play (C13), once the board is drawn.
+   * play, once the board is drawn.
    */
   resume(): void {
     if (!this.drawn()) return;

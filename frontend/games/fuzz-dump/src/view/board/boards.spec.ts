@@ -1,7 +1,7 @@
 // The frame of each of the design's 13 boards, held to what its picture in
-// docs/fuzz-dump/mocks/storyboards/ shows as its page sets it up: every
-// fuzzball in its square, the clump in play in the sky, the lanes lit under
-// it, and the rails as full as the static.
+// the design's mocks shows as its page sets it up: every fuzzball in its
+// square, the clump in play in the sky, the lanes lit under it, and the
+// rails as full as the static.
 
 import { viewport } from "@fz/phaser/testing/pure";
 import { KIND_IDS } from "../../rules/clumps/shapes";

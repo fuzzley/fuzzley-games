@@ -1,4 +1,4 @@
-// The view's feel (C9): every number of how the fuzzballs and the board
+// The view's feel: every number of how the fuzzballs and the board
 // move and live that no beat reads, in squares, milliseconds and shares
 // unless a name says otherwise. Every number a beat reads, those inside a
 // wave among them, is the rules' (`src/rules/timing.ts`), and the
@@ -7,7 +7,7 @@
 
 import type { BlinkTiming } from "@fz/core/motion";
 
-/** Describes the numbers of the view's feel (C9): how the fuzzballs and the board move and live. */
+/** Describes the numbers of the view's feel: how the fuzzballs and the board move and live. */
 export interface Feel {
   /** How long each fuzzball's blink lasts, and how far apart they come. */
   readonly blink: BlinkTiming;

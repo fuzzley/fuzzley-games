@@ -1,7 +1,7 @@
 import { type Signal, signal } from "@angular/core";
 import { Countdown } from "@fz/core/clock";
 
-/** The number the count back into play starts at (C13). */
+/** The number the count back into play starts at. */
 export const COUNT_FROM = 3;
 
 /** How long each number of the count back into play shows, in milliseconds. */
@@ -13,7 +13,7 @@ export type CountStep = "number" | "done";
 /**
  * Counts 3, 2, 1 back into play as the board's frames pass, each number
  * for {@link COUNT_STEP_MS}, so the clump moves again only once the count is
- * done (C13).
+ * done.
  *
  * The game starts it as the player resumes, and hands it each frame's time
  * while it counts, the card showing the number it counts, with the `count`

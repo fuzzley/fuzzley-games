@@ -36,7 +36,7 @@ interface ControlRow {
   readonly touch: Readonly<Record<TouchWay, string>>;
 }
 
-/** Every row of the controls table, as the keys and the fingers are read (C10). */
+/** Every row of the controls table, as the keys and the fingers are read. */
 const CONTROLS: Readonly<Record<Control, ControlRow>> = {
   move: {
     name: "Move",

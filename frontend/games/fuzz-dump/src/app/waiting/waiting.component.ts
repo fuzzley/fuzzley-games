@@ -26,7 +26,7 @@ interface CrowdShown {
 
 /**
  * Shows Waiting: the clumps still to come, each as its picture, small, in
- * the shapes' fixed order, so nothing says which comes next (C11), in 1 row
+ * the shapes' fixed order, so nothing says which comes next, in 1 row
  * where they fit and 2 where they don't, or 3 where its holder has the
  * height, in the bar where it has room and under the board or beside it
  * where it hasn't.

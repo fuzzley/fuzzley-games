@@ -13,7 +13,7 @@ export type DragWay = "across" | "down" | "up";
 /**
  * Follows a finger from where it was put down: whether it may still tap,
  * and, once it travels too far to, the way the drag goes, which the way it
- * has gone by then decides, and which stays (C10).
+ * has gone by then decides, and which stays.
  */
 export class Finger {
   /** Where and when the finger was put down. */

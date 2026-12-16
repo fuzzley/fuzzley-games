@@ -44,7 +44,7 @@ export type SettingsChange = Partial<Omit<Settings, "relaxed">> & {
 
 /**
  * The question before Relaxed is turned on during a game, which stays a
- * relaxed game whatever the player turns after (C14).
+ * relaxed game whatever the player turns after.
  */
 export const RELAXED_QUESTION: ConfirmRequest = {
   title: "Turn on Relaxed?",
@@ -84,7 +84,7 @@ export class SettingsService {
    *
    * It changes the setting alone. The game service hands each change to
    * the game under way, and turning Relaxed on marks that game relaxed for
-   * good (C14).
+   * good.
    *
    * @param duringGame Whether a game is under way, as the game service's
    *   `inProgress` says.

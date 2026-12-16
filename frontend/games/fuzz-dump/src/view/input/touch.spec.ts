@@ -1,7 +1,7 @@
 import { TOUCH_FEEL, type TouchFeel } from "./touch";
 
 /**
- * The touch numbers of C10, which change only at the owner's word:
+ * The touch numbers, which change only at the owner's word:
  * a tap under 10 px and 250 ms, a column for each square dragged across, a
  * flick down of 2 squares within 160 ms, and a swipe up of 1.5 squares.
  */

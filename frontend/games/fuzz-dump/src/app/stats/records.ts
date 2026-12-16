@@ -4,7 +4,7 @@ import type { StoredAt } from "@fz/ui/storage";
 export const RECORDS: StoredAt = { key: "fuzz-dump-records", version: 1 };
 
 /**
- * Describes the player's records (C14): the best score, the relaxed best
+ * Describes the player's records: the best score, the relaxed best
  * apart from it, and the games played.
  *
  * A game relaxed for any part of it is a relaxed game, so its score counts

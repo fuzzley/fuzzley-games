@@ -7,7 +7,7 @@ import {
 import { HeldWays } from "./held_ways";
 
 /**
- * Every button the shell shows for the game in play (C10): ← → ↓, each
+ * Every button the shell shows for the game in play: ← → ↓, each
  * named for the way it holds the clump going, ↻ Turn, ↺, Drop, Pocket and
  * Shake. Pause is the game bar's own.
  */

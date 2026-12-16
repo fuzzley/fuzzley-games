@@ -1,4 +1,4 @@
-// The debug menu's sliders over the numbers the game plays by (C9), one
+// The debug menu's sliders over the numbers the game plays by, one
 // for each, and the words it shows them in: each number named in words and
 // shown in its unit, and the lines of the pinned records' files that the
 // numbers moved off the design's would replace, which Copy the numbers

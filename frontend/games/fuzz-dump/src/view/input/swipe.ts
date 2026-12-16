@@ -26,7 +26,7 @@ const MOVES_RIGHT: (readonly Command[])[] = [];
 const MOVES_LEFT: (readonly Command[])[] = [];
 
 /**
- * Reads a finger's swipes on the board as commands (C10), from where it is
+ * Reads a finger's swipes on the board as commands, from where it is
  * at each moment and the square's size in CSS pixels: a drag across moves
  * the clump a column for each square the finger travels, counted on from
  * where it went down, then from the edge of the last square it moved the

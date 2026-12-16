@@ -20,7 +20,7 @@ export function columnTap(x: number, layout: BoardLayout): Command | null {
 }
 
 /**
- * Reads a finger's taps on the board as Tap a column plays them (C10): a
+ * Reads a finger's taps on the board as Tap a column plays them: a
  * tap sends the clump to the column under where the finger went down, or
  * drops it on one of its own, and a finger that drags or stays down asks
  * nothing.

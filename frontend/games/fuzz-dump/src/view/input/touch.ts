@@ -8,7 +8,7 @@ export const TOUCH_WAYS = [
 /** A way to play by touch, such as "swipe". */
 export type TouchWay = (typeof TOUCH_WAYS)[number];
 
-/** Describes the numbers a finger on the board is read by (C9). */
+/** Describes the numbers a finger on the board is read by. */
 export interface TouchFeel {
   /**
    * How far a finger travels along its longer axis, in CSS pixels, before
@@ -27,7 +27,7 @@ export interface TouchFeel {
   readonly pocketSquares: number;
 }
 
-/** The numbers a finger on the board is read by (C10), which its spec pins. */
+/** The numbers a finger on the board is read by, which its spec pins. */
 export const TOUCH_FEEL: TouchFeel = {
   tapTravelCss: 10,
   tapMs: 250,

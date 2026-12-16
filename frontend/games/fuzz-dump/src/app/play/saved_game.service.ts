@@ -6,7 +6,7 @@ import { SAVED_GAME } from "./saved_game";
 
 /**
  * Keeps the game under way, and takes it up again, paused, as the page
- * loads (C15), so a reload or a phone dropping the tab loses little.
+ * loads, so a reload or a phone dropping the tab loses little.
  *
  * Only a game under way is kept: one waiting for Play, or one that has
  * ended, is not. It is written as a game begins, pauses, goes on or ends,

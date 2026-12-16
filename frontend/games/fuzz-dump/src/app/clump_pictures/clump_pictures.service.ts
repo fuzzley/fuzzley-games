@@ -26,7 +26,7 @@ export interface ClumpPicture extends ClumpSpan {
 export type ClumpPictures = Readonly<Record<ShapeId, ClumpPicture>>;
 
 /**
- * Draws each clump's picture for Pocket and Waiting (C11), from the art the
+ * Draws each clump's picture for Pocket and Waiting, from the art the
  * scene bakes, in the palette on the page.
  */
 @Injectable({ providedIn: "root" })

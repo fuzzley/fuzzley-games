@@ -4,7 +4,7 @@
 // the rest, a size container, which the room and the board in it fill.
 @include game-ui.game-frame;
 
-// How tall Pocket and Shake are (C11), which the deck keeps room for.
+// How tall Pocket and Shake are, which the deck keeps room for.
 $deck-height: 56px;
 
 // Under this height a stage on its side sets the deck beside the board.

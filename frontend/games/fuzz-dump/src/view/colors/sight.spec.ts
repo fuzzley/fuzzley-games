@@ -6,11 +6,11 @@ import { KIND_IDS, type KindId } from "../../rules/clumps/shapes";
 import { ART_ROLES, artPalette } from "./art_palette";
 
 // How far apart the kinds' inks stay for each sort of eyes, measured as
-// `docs/fuzz-dump/art/sight.md` measures the design's: each ink put
-// through the matrices of Machado, Oliveira and Fernandes (2009) for eyes
-// that lack one kind of cone altogether, and through luminance alone for
-// eyes that see no color, rounded to a whole color, and the closest two
-// kinds' plain CIE76 distance in L*a*b*, to a whole number. Where a pair
+// the design measured its own: each ink put through the matrices of
+// Machado, Oliveira and Fernandes (2009) for eyes that lack one kind of
+// cone altogether, and through luminance alone for eyes that see no color,
+// rounded to a whole color, and the closest two kinds' plain CIE76
+// distance in L*a*b*, to a whole number. Where a pair
 // comes close, the kinds' outlines tell them apart, as the round blue and
 // the fringed violet, the house's closest for eyes with no green cones,
 // are told by their shapes.
@@ -27,7 +27,7 @@ type Row = readonly [number, number, number];
 /** A 3 × 3 matrix that takes linear red, green and blue to the same as some eyes see them. */
 type Matrix = readonly [Row, Row, Row];
 
-/** How each sort of eyes sees linear red, green and blue, by its name in `sight.md`. */
+/** How each sort of eyes sees linear red, green and blue, by the name the design's measure gives it. */
 const SIGHTS = {
   "Full color": [
     [1, 0, 0],
@@ -56,7 +56,7 @@ const SIGHTS = {
   ],
 } as const satisfies Readonly<Record<string, Matrix>>;
 
-/** A sort of eyes, as `sight.md` names it. */
+/** A sort of eyes, as the design's measure names it. */
 type Sight = keyof typeof SIGHTS;
 
 /** Describes the two kinds whose inks come closest for one sort of eyes, and how far apart they are. */
@@ -133,14 +133,14 @@ function closestOf(
   return { pair: closest.pair, distance: Math.round(closest.distance) };
 }
 
-/** Describes one of the design's palettes as `sight.md` measures it: its kinds' inks, as `docs/fuzz-dump/art/fuzz.mjs` sets them, and the closest pair for each sort of eyes, as `sight.md` gives it. */
+/** Describes one of the design's palettes as the design measured it: its kinds' inks, as the design's art sets them, and the closest pair for each sort of eyes, as the design's measure gives it. */
 interface DesignSight {
   readonly name: string;
   readonly inks: Readonly<Record<KindId, number>>;
   readonly closest: Readonly<Record<Sight, Closest>>;
 }
 
-/** The design's two palettes, as `sight.md` measures them. */
+/** The design's two palettes, as the design measured them. */
 const DESIGN_SIGHTS: readonly DesignSight[] = [
   {
     name: "Midnight blue",
@@ -189,7 +189,7 @@ function measuredOf(
 
 describe("the kinds' distances", () => {
   it.each(DESIGN_SIGHTS)(
-    "are measured as sight.md measures the design's own inks in $name",
+    "are measured as the design measured its own inks in $name",
     ({ inks, closest }) => {
       expect(measuredOf(inks)).toEqual(closest);
     },

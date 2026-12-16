@@ -1,4 +1,4 @@
-// The numbers the debug menu tunes (C9), one flat record of them, as
+// The numbers the debug menu tunes, one flat record of them, as
 // `createTuning()` holds them, and the records the game reads, made from
 // it: the clock's (`PINNED_TIMING`), the view's feel (`PINNED_FEEL`), a
 // finger's (`TOUCH_FEEL`) and the fuzzballs' life (`PINNED_LIFE_FEEL`).

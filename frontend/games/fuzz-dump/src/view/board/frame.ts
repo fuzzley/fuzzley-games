@@ -38,7 +38,7 @@ export interface FrameInput {
   readonly layout: BoardLayout;
   /**
    * The moment under way, the latest record's timeline sampled at the
-   * frame's time; the clump in play's own short motions (C5) are no
+   * frame's time; the clump in play's own short motions are no
    * timeline, and are not in it.
    */
   readonly sample: TimelineSample;
@@ -48,7 +48,7 @@ export interface FrameInput {
 /** Describes a fuzzball as the scene draws it. */
 export interface FuzzballDraw {
   /**
-   * Its id (C18); a fuzzball of the clump in play, which has none till it
+   * Its id; a fuzzball of the clump in play, which has none till it
    * rests, is drawn under `clumpFuzzballId()` of its place among its
    * shape's cells.
    */
@@ -287,7 +287,7 @@ export class FrameBook {
    * a fuzzball and the game goes on.
    *
    * Only the lanes show where the clump will land: nothing is drawn where
-   * it will come to rest (C19).
+   * it will come to rest.
    */
   private lightLanes(game: ShownGame, sample: TimelineSample): void {
     const { lanesLit } = this.held;

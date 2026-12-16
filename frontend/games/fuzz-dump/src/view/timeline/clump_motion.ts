@@ -1,4 +1,4 @@
-// The clump in play's own short motions (C5), which are no timeline: it
+// The clump in play's own short motions, which are no timeline: it
 // glides to each square it moves to, a new one glides in from above, a
 // turn shrinks it and lets it spring back, a squeeze narrows it and lets it
 // go, and while it settles on the pile it breathes. Each is worked out from

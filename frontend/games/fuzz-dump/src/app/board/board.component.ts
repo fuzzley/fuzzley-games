@@ -32,7 +32,7 @@ import { CanvasLayoutDirective } from "./canvas_layout.directive";
 /**
  * Shows the board: the canvas the scene draws on, which hears the keys and
  * the fingers while the board has the focus, a drawing of the empty board in
- * CSS until the scene has drawn, the game's line under its floor (C12), and
+ * CSS until the scene has drawn, the game's line under its floor, and
  * over it the game's card (Start's, Paused, or the count back into play),
  * or the canvas's own (`<fz-canvas-cards>`), that the board is still loading
  * on a slow connection, or that it couldn't be drawn.

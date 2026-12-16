@@ -64,7 +64,7 @@ describe("the end of a game", () => {
     ]);
   });
 
-  it("starts every square of the board nodding off within the time R1's beats give the end, less its tail", () => {
+  it("starts every square of the board nodding off within the time the beats give the end, less its tail", () => {
     const squares = Array.from({ length: COLUMNS * ROWS }, (_, index) =>
       squareOf(index, COLUMNS),
     );
