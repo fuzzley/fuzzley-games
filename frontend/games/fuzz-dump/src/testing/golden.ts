@@ -162,6 +162,25 @@ export function replayGolden(
   });
 }
 
+/**
+ * Returns what a golden game's moves write out, played on the rules as they
+ * stand from a new game of its seed, whatever its pinned digests: the game
+ * as dealt, then the game and the records after each move.
+ */
+export function goldenTextsOf(
+  seed: number,
+  moves: readonly GoldenMove[],
+): readonly string[] {
+  const game = newGame(seed);
+  return [
+    writtenOut(game, null, null),
+    ...moves.map((move) => {
+      const { shook, rested } = played(game, move);
+      return writtenOut(game, shook, rested);
+    }),
+  ];
+}
+
 /** Plays a golden move on a game: the shake, the pocket, then the drop. */
 function played(game: Game, move: GoldenMove): GoldenStep {
   const shook = move.shakes ? shake(game) : null;

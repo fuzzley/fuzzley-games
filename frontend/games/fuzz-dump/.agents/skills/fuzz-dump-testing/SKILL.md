@@ -10,8 +10,7 @@ that holds the game to its design fails. The patterns of every Angular
 workspace's specs are the `angular-testing` skill's, the headless Phaser
 harness is `phaser-core`'s, and the rules every spec follows are in
 `.agents/AGENTS.md`, under "Writing Unit Tests". Paths are relative to
-`frontend/games/fuzz-dump/`, where the commands run, but for those under
-`docs/`, which are the repository's.
+`frontend/games/fuzz-dump/`, where the commands run.
 
 ## Commands and Coverage
 
@@ -41,9 +40,9 @@ Then:
   a spec of its own beside it,** as `board_picture.ts`, `golden.ts`,
   `replay.ts` and `scenes.ts` do, so one that answers wrongly can't let a
   spec pass that tests nothing.
-- **The specs read nothing under `docs/`.** What the design gives the game
-  is copied into committed fixtures: the golden games, the figures, the
-  design's boards and the sounds' measures.
+- **The specs read nothing under `docs/`.** What the design gave the game
+  is copied into committed fixtures, the game's own: the golden games, the
+  figures, the design's boards and the sounds' measures.
 
 ## Trays, Games and the Clock
 
@@ -61,10 +60,10 @@ Then:
   commands handed it at steps (`at()`), how many steps, and how long a
   frame is, so a timer or a rule of the busy pile holds at any frame rate.
   A step is a millisecond, and `stepsOf()` reads the steps an event of a
-  type happened at. A replay's steps are worked out from the design's
-  timings by hand, as `src/rules/play/busy.spec.ts`'s are. `playRests()`
-  plays a script's commands a rest at a time, and `goldenScript()` makes a
-  golden game's moves into such a script.
+  type happened at. A replay's steps are worked out from the game's
+  timings (`PINNED_TIMING`) by hand, as `src/rules/play/busy.spec.ts`'s
+  are. `playRests()` plays a script's commands a rest at a time, and
+  `goldenScript()` makes a golden game's moves into such a script.
 
 ## The Golden Games and the Players
 
@@ -77,16 +76,19 @@ Then:
   waiting or more, and to nothing filled once a game is over.
 - **A digest is a text, hashed:** `writtenOut()` writes a move's records
   and the game it leaves a line each, and `digestOf()` hashes it, as the
-  design's sketch does. It writes only what the sketch's game has, so a
+  design's sketch did. It writes only what the sketch's game has, so a
   field the game adds is held by a spec of its own, never by the golden
   games.
 - **`src/rules/golden/figures.json` holds the rows, clumps and shakes** each
   player's games came to for seeds 1 to 20, which the players' port
   (`playGame()`, `PLAYERS` and `seededDice()`, in `src/testing/players/`)
   matches game for game in `src/testing/long_games/figures.spec.ts`.
-- **The design's sketch wrote both,** with
-  `docs/fuzz-dump/sketch/golden.mjs`, on its own rules and players. No
-  script of the workspace writes them.
+- **The design's sketch wrote both,** on its own rules and players, and is
+  run no more. They are pinned fixtures, the game's own, as the design's
+  boards are: no script writes them, and only a rule changed at the
+  owner's word changes them, by hand, as "When One Fails" says, with
+  `goldenTextsOf()` (`src/testing/golden.ts`) to write out a golden game's
+  moves on the rules as they stand.
 - **The long games** (`playLongGames()`, `src/testing/long_games/`) play 256
   seeded games of each player, to `LONG_GAME_LIMIT` clumps or their end,
   and watch every state for each of `CHECKS`: among them that the crowd
@@ -96,29 +98,48 @@ Then:
 ## When One Fails
 
 1. **A golden game** names the player, the game and its seed, the move,
-   the two digests and the game written out.
-   `node ../../../docs/fuzz-dump/sketch/golden.mjs --show <player> <seed> <move>`
-   prints the sketch's text at that move, to set beside it, given the seed
-   the failure names rather than the game's place. Trace the first line
-   that differs to the rule that wrote it, give that rule's spec a small
-   case on `gameOn()` that fails as the golden game did, then fix the rule.
+   the two digests and the game written out. `goldenTextsOf()`
+   (`src/testing/golden.ts`) writes out each step of its moves. The step
+   before that move matched its pinned digest: work out by hand, from it
+   and the rules' doc comments, what the move should write, or, for a
+   game that differs as dealt, what `newGame()` should deal. The code the
+   change grew from, where the golden game passes, writes the text the
+   digest pins, to set beside it as well. Trace the first line that
+   differs to the rule that wrote it, give that rule's spec a small case
+   on `gameOn()` that fails as the golden game did, then fix the rule.
 2. **A figure, with the golden games passing,** is the players' port: no
-   golden game keeps a player's choices or its dice. Find the first clump
-   where `playClump()` does other than the sketch's player
-   (`docs/fuzz-dump/sketch/bots.mjs`), pin it in
-   `src/testing/players/play.spec.ts`, then fix the port.
+   golden game keeps a player's choices or its dice. Play the seed's game
+   as `src/testing/long_games/figures.spec.ts` does (`newGame(seed)`,
+   `seededDice(seed * figures.dice)`, to `figures.limit` clumps), with
+   `playGame()`'s `onAction`, on the code the change grew from, where the
+   figure holds, and on the change. Find the first clump, by the game's
+   `clumps`, where `playClump()` does otherwise, pin what the player's doc
+   comments ask of it there in `src/testing/players/play.spec.ts`, then
+   fix the port.
 3. **A long game's check** is a promise of the rules broken. Play the seed
    its breach names to that state, give the rule a small case that fails
    alike, then fix the rule. A seed, the limit and a check stay as they
    are.
-4. **A rule changed at the owner's word, or a fault found in the
-   sketch,** is changed in the sketch the same way, in the same commit as
-   the game. `node ../../../docs/fuzz-dump/sketch/golden.mjs` then writes
-   the golden games and the figures again, and the commit's body names the
-   change and each player whose games moved. A `says` the change moves is
-   worked out again by hand. Once the design's folder is archived, the
-   sketch is run no more: a rule changed after that changes its fixtures
-   by hand, in the same commit.
+4. **A rule changed at the owner's word,** a fault in the sketch's rules
+   included, changes its fixtures by hand, in the same commit as the rule,
+   since nothing writes them. Each golden game the change moves keeps its
+   seed, and its moves and digests up to the first move the change
+   reaches, which its failure names: none before it moves. Its moves from
+   there stay, up to the move its game now ends on, and short of the first
+   whose game before it is written out otherwise than the code the change
+   grew from wrote it, in its `clump`, `next` or `pocket` line, so that the
+   move would set a clump its player never chose it for. Its digests from
+   there are `digestOf()` of `goldenTextsOf()`'s texts on the changed
+   rules. Each game's first move the change reaches is worked out by hand
+   first, from the game before it, the change and the rules' doc comments,
+   and set beside `goldenTextsOf()`'s text; at least one is pinned as a
+   case on `gameOn()` in the changed rule's spec, which the rules must
+   pass. A change that moves the game as dealt, or leaves a line no move,
+   leaves nothing to keep by hand: ask the owner how those golden games
+   are written again. Each figure the change moves is what `playGame()` now
+   comes to, played as step 2 says. The commit's body names the change,
+   each player whose games moved and each figure that did. A `says` the
+   change moves is worked out again by hand, from the changed rule.
 
 ## The Feel
 

@@ -4,15 +4,15 @@ These rules are Fuzz Dump's own. Every game's, in
 [frontend/games/AGENTS.md](../AGENTS.md), the frontend's, in
 [frontend/AGENTS.md](../../AGENTS.md), and the repository's apply too.
 
-- **The golden games are the oracle.** The rules and the players are held
-  to what the design's sketch wrote into `src/rules/golden/`: its golden
-  games and its players' figures. A golden game or a figure that fails is
-  a fault in the game, found as the `fuzz-dump-testing` skill's "When One
-  Fails" says, never a file to write again until it passes. The same holds
-  for the design's boards in `src/testing/scenes.ts`: what each `says` is
-  written by hand from the design's captions, never from what the code
-  does. A rule changes only at the owner's word, and its fixtures with it
-  as that section says.
+- **The golden games are the oracle.** The golden games and the players'
+  figures in `src/rules/golden/` and the design's boards in
+  `src/testing/scenes.ts` are pinned fixtures, the game's own. A golden
+  game or a figure that fails is a fault in the game, found with the
+  game's own tools as the `fuzz-dump-testing` skill's "When One Fails"
+  says, never a file to write again until it passes. What each board
+  `says` is written by hand, never from what the code does. A rule changes
+  only at the owner's word, and its fixtures with it, by hand, in the same
+  commit, as that section says.
 - **`PINNED_TIMING`, `PINNED_FEEL`, `PINNED_LIFE_FEEL` and `TOUCH_FEEL` are
   each the game's pinned feel,** which `frontend/games/AGENTS.md` keeps to
   the owner's word.

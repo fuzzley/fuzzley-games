@@ -6,6 +6,7 @@ import {
   digestOf,
   goldenFileOf,
   goldenGamesOf,
+  goldenTextsOf,
   replayGolden,
   writtenOut,
 } from "./golden";
@@ -252,5 +253,15 @@ describe("replayGolden()", () => {
     expect(() => {
       replayGolden(golden);
     }).toThrow(/after move 2\./);
+  });
+});
+
+describe("goldenTextsOf()", () => {
+  it("writes out each step of a golden game's moves as its pinned digests hash them", () => {
+    const golden = itemAt(goldenGamesOf("new"), 0);
+
+    const texts = goldenTextsOf(golden.seed, golden.moves);
+
+    expect(texts.map(digestOf)).toEqual(golden.digests);
   });
 });
