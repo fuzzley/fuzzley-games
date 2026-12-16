@@ -24,4 +24,4 @@ docs/archive/fuzz-flux/sketch/results-table.md
 docs/archive/fuzz-flux/levels/*.json
 
 # What the Fuzz Dump design's scripts write: its sketch as one page.
-docs/fuzz-dump/mocks/play.html
+docs/archive/fuzz-dump/mocks/play.html

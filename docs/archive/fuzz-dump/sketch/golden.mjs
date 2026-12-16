@@ -418,7 +418,7 @@ function show([name, seed, move]) {
  */
 async function writeAll() {
   const golden = new URL(
-    "../../../frontend/games/fuzz-dump/src/rules/golden/",
+    "../../../../frontend/games/fuzz-dump/src/rules/golden/",
     import.meta.url,
   );
   for (const player of PLAYERS) {

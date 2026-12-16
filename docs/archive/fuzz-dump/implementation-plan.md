@@ -1,7 +1,8 @@
 # Fuzz Dump: the implementation plan
 
 **Built** on 2026-12-13 and 14, and live on the site since G1, marked "In
-development" until 12-15.
+development" until 12-15. **Archived** with the design on 2026-12-16, at your
+word, once the game's mentions of them were mended, as "Left for later" says.
 [As built](#as-built-2026-12-14), below, says what each phase landed, where the
 build departed from this file, the budgets as measured, and what is left for
 you.
@@ -74,7 +75,9 @@ its reason in the commit's message. All three phases are on `main`, and the game
 has been live at https://fuzzley.games since G1. It was marked "In development"
 until 12-15, when you took the mark off. The packages came to 31 against §5's
 30, as R3 joined Phase 2 during the build (below). A 32nd, SL, drew the score
-and chain lines after G2, on 12-15.
+and chain lines after G2, on 12-15. On 12-16, at your word, this folder moved
+from `docs/fuzz-dump/` to `docs/archive/fuzz-dump/`, as the last item of "Left
+for later" says.
 
 Each package's commits are counted on its integration branch, from its landing
 back to the one before it. The figures below are from the commits' bodies, each
@@ -442,16 +445,22 @@ stop than at the start.
 - **A first clear's frame:** warming the sound pool's voices would save about
   0.4 ms of it, but a `prepare()` in `@fz/phaser/sound` would ride in every
   Phaser game's scene chunk, so F2 left it (F2's report).
-- **Before this folder is archived,** what in the game names it needs mending,
-  since nothing live may cite or run an archived plan. About 142 lines in 65
-  files cite this file's C-numbers (F3's report). 19 files name the design's
-  own, such as `play.mjs`, `scenes.mjs`, `sight.md` and `golden.mjs`: among
-  them `src/testing/golden.ts` and `scenes.ts`, the clock's files in
-  `src/rules/play/`, the sounds' recipes in `tools/sounds/`, and the
-  `fuzz-dump-testing` skill, whose steps run `golden.mjs` to trace a golden game
-  or write the fixtures again. Once the folder is archived the sketch is never
-  run again, as C1 says, and a rule changed after that changes its fixtures by
-  hand, in the same commit.
+- **Before this folder was archived,** what in the game named it was mended,
+  since nothing live may cite or run an archived plan, and on 12-16, at your
+  word, the folder moved to `docs/archive/fuzz-dump/`. The game's comments,
+  specs, `fuzz-dump-testing` skill and `AGENTS.md` no longer cite this file's
+  C-numbers or name the design's own files or folder: a comment says in its own
+  words what the code keeps, or "the design's sketch" or "the design's mocks"
+  where it says where a number or a fixture came from. The golden games, the
+  players' figures and the design's boards are the game's own pinned fixtures.
+  The skill traces a failing one with the game's own tools, among them a new
+  `goldenTextsOf()` in `src/testing/golden.ts`, and the sketch is never run
+  again, as C1 says: a rule changed from now on changes its fixtures by hand, in
+  the same commit. To check the move, `sketch/golden.mjs` was run once from its
+  new place before the move landed, and wrote the game's golden games and
+  figures byte for byte as they were; the art, sound and mock scripts, which
+  redraw images, were not run. This file's own text keeps the paths it was
+  written with.
 
 ### For you
 
@@ -496,9 +505,9 @@ stop than at the start.
 - **Search the name.** The mark came off with no trademark search recorded for
   "Fuzz Dump", and "dump" has a rude slang sense (§10). The search is still
   yours to make.
-- **Say when to archive.** The design and this plan move to `docs/archive/` at
-  your word. The game's mentions of them are mended first, as "Left for later"
-  says.
+- **Say when to archive.** Done: at your word, the design and this plan moved
+  to `docs/archive/` on 12-16, the game's mentions of them mended first, as
+  "Left for later" says.
 
 ## Your rules
 

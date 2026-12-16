@@ -6,7 +6,7 @@
 import { createRequire } from "node:module";
 
 const require = createRequire(
-  new URL("../../frontend/package.json", import.meta.url),
+  new URL("../../../frontend/package.json", import.meta.url),
 );
 /** @type {typeof import('prettier')} */
 const prettier = require("prettier");
