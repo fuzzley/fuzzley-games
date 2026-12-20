@@ -1,0 +1,3956 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fuzz Snooze: a sketch to play</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --page: #0d1b2b;
+        --text: #f1f5fd;
+        --edge: #2c4370;
+        --panel: #182845;
+        --static: #fee267;
+        --onStatic: #1b1503;
+        --muted: #92a4c0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--text);
+        font:
+          15px/1.45 Inter,
+          system-ui,
+          sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+      main {
+        margin: 0 auto;
+        padding: 10px 0 40px;
+        min-width: 240px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 4px 6px 12px;
+        border: 1.5px solid var(--edge);
+        border-radius: 18px;
+      }
+      h1 {
+        font-size: 19px;
+        margin: 0;
+      }
+      h2 {
+        font-size: 22px;
+        margin: 0 0 8px;
+      }
+      h3 {
+        font-size: 16px;
+        margin: 26px 0 8px;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        color: inherit;
+        background: transparent;
+        border: 1.5px solid var(--edge);
+        border-radius: 999px;
+        min-height: 44px;
+        padding: 0 18px;
+        cursor: pointer;
+      }
+      button.lit {
+        background: var(--static);
+        border-color: var(--static);
+        color: var(--onStatic);
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--static);
+        outline-offset: 2px;
+      }
+      canvas:focus-visible {
+        outline: 2px solid var(--muted);
+        outline-offset: 2px;
+      }
+      .stats {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 10px;
+      }
+      .stats span {
+        display: block;
+        font-size: 12px;
+        opacity: 0.7;
+      }
+      .stats b {
+        font-size: 21px;
+        font-variant-numeric: tabular-nums;
+      }
+      .stage {
+        position: relative;
+      }
+      canvas {
+        display: block;
+        border-radius: 14px;
+        border: 1.5px solid var(--edge);
+        touch-action: none;
+      }
+      #card {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: min(300px, 92%);
+        padding: 22px;
+        text-align: center;
+        border: 1.5px solid var(--edge);
+        border-radius: 22px;
+        background: var(--panel);
+        color: var(--text);
+      }
+      #card[hidden] {
+        display: none;
+      }
+      #card p {
+        margin: 0 0 4px;
+        opacity: 0.8;
+      }
+      #card button {
+        display: block;
+        width: 100%;
+        margin-top: 12px;
+      }
+      #line {
+        min-height: 22px;
+        margin: 6px 0;
+        text-align: center;
+        font-weight: 600;
+        opacity: 0.85;
+      }
+      .thumb {
+        display: flex;
+        gap: 10px;
+        height: 96px;
+      }
+      #strip {
+        flex: 1;
+        display: grid;
+        place-items: center;
+        border: 1.5px dashed var(--edge);
+        border-radius: 18px;
+        opacity: 0.8;
+        touch-action: none;
+        user-select: none;
+      }
+      #jolt {
+        width: 34%;
+        border-radius: 18px;
+        font-size: 19px;
+        background: linear-gradient(
+          to top,
+          color-mix(in srgb, var(--static) 35%, transparent) var(--full, 0%),
+          transparent var(--full, 0%)
+        );
+      }
+      #jolt.lit {
+        background: var(--static);
+      }
+      #said {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+      }
+      input[type="checkbox"] {
+        width: 22px;
+        height: 22px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 7px 4px;
+        border-top: 1px solid var(--edge);
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      li {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin: 6px 0;
+      }
+      .note {
+        opacity: 0.7;
+        font-size: 13px;
+      }
+      .setting .note {
+        margin: -6px 0 8px 32px;
+      }
+      section {
+        padding: 0 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="page">
+      <header class="bar">
+        <h1>Fuzz Snooze</h1>
+        <button id="pause" type="button">Pause</button>
+      </header>
+      <div class="stats">
+        <div><span>Score</span><b id="score">0</b></div>
+        <div><span>Wave</span><b id="wave">1</b></div>
+        <div><span>Best</span><b id="best">0</b></div>
+      </div>
+      <div class="stage">
+        <canvas
+          id="sky"
+          tabindex="0"
+          role="application"
+          aria-label="Fuzz Snooze, the sky. Left and Right: slide. Space: spark. X: jolt. P: pause."
+        ></canvas>
+        <div id="card" role="dialog" aria-label="Fuzz Snooze" hidden></div>
+      </div>
+      <p id="line"></p>
+      <div class="thumb">
+        <div id="strip">&lsaquo;&nbsp; Drag to slide &nbsp;&rsaquo;</div>
+        <button id="jolt" type="button">Jolt</button>
+      </div>
+      <p id="said" aria-live="polite"></p>
+      <section>
+        <h3>Settings</h3>
+        <div class="setting">
+          <label><input id="set-sound" type="checkbox" /> Play sounds</label>
+        </div>
+        <div class="setting">
+          <label
+            ><input
+              id="set-slow"
+              type="checkbox"
+              aria-describedby="set-slow-note"
+            />
+            Speed: Slow</label
+          >
+          <p class="note" id="set-slow-note">
+            On Slow, the sleepyheads move at 3/4 speed. Changing this starts a
+            new game.
+          </p>
+        </div>
+        <div class="setting">
+          <label
+            ><input
+              id="set-always"
+              type="checkbox"
+              aria-describedby="set-always-note"
+            />
+            Always spark</label
+          >
+          <p class="note" id="set-always-note">Sparks fly on their own.</p>
+        </div>
+        <div class="setting">
+          <label
+            ><input
+              id="set-less"
+              type="checkbox"
+              aria-describedby="set-less-note"
+            />
+            Less motion</label
+          >
+          <p class="note" id="set-less-note">
+            The sky doesn't shake and you don't lean. A woken sleepyhead floats
+            straight up and leaves less fluff.
+          </p>
+        </div>
+        <div class="setting">
+          <label
+            ><input
+              id="set-light"
+              type="checkbox"
+              aria-describedby="set-light-note"
+            />
+            Classic felt palette</label
+          >
+          <p class="note" id="set-light-note">
+            Shows this page in the other palette.
+          </p>
+        </div>
+      </section>
+      <section id="help">
+        <h3>How to play</h3>
+        <p>
+          Wake the sleepyheads before they land on your rug. Slide under them
+          and send up sparks. A spark wakes the first sleepyhead it hits. A Deep
+          sleeper takes 2 sparks. When the whole flock is awake, the next wave
+          comes. If a sleepyhead in the flock reaches your rug, the game is
+          over.
+        </p>
+        <table>
+          <tr>
+            <td></td>
+            <th scope="col">Keys</th>
+            <th scope="col">Touch</th>
+          </tr>
+          <tr>
+            <th scope="row">Slide</th>
+            <td>← → or A D</td>
+            <td>Drag</td>
+          </tr>
+          <tr>
+            <th scope="row">Spark</th>
+            <td>Hold Space</td>
+            <td>Touch and hold</td>
+          </tr>
+          <tr>
+            <th scope="row">Jolt</th>
+            <td>X or ↑</td>
+            <td>Jolt</td>
+          </tr>
+          <tr>
+            <th scope="row">Pause</th>
+            <td>P or Esc</td>
+            <td>Pause</td>
+          </tr>
+        </table>
+        <h3>Sleepyheads</h3>
+        <ul>
+          <li>
+            <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+              <g transform="translate(22 22) scale(36 36)">
+                <circle cx="0" cy="0" r="0.35" fill="#4cc4ff" />
+                <circle cx="0.338" cy="0.091" r="0.085" fill="#4cc4ff" />
+                <circle cx="0.247" cy="0.247" r="0.085" fill="#4cc4ff" />
+                <circle cx="0.091" cy="0.338" r="0.085" fill="#4cc4ff" />
+                <circle cx="-0.091" cy="0.338" r="0.085" fill="#4cc4ff" />
+                <circle cx="-0.247" cy="0.247" r="0.085" fill="#4cc4ff" />
+                <circle cx="-0.338" cy="0.091" r="0.085" fill="#4cc4ff" />
+                <circle cx="-0.338" cy="-0.091" r="0.085" fill="#4cc4ff" />
+                <circle cx="-0.247" cy="-0.247" r="0.085" fill="#4cc4ff" />
+                <circle cx="-0.091" cy="-0.338" r="0.085" fill="#4cc4ff" />
+                <circle cx="0.091" cy="-0.338" r="0.085" fill="#4cc4ff" />
+                <circle cx="0.247" cy="-0.247" r="0.085" fill="#4cc4ff" />
+                <circle cx="0.338" cy="-0.091" r="0.085" fill="#4cc4ff" />
+                <path
+                  d="M-0.165 -0.02Q-0.11 0.045 -0.055 -0.02"
+                  fill="none"
+                  stroke="#0e1022"
+                  stroke-width="0.03"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M0.055 -0.02Q0.11 0.045 0.165 -0.02"
+                  fill="none"
+                  stroke="#0e1022"
+                  stroke-width="0.03"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </g>
+            </svg>
+            <div><b>Light sleeper</b><br />Wakes with 1 spark.</div>
+          </li>
+          <li>
+            <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+              <g transform="translate(22 22) scale(36 36)">
+                <circle cx="0" cy="-0.09" r="0.3" fill="#a97bf1" />
+                <circle cx="-0.291" cy="-0.015" r="0.075" fill="#a97bf1" />
+                <circle cx="-0.294" cy="-0.151" r="0.075" fill="#a97bf1" />
+                <circle cx="-0.237" cy="-0.274" r="0.075" fill="#a97bf1" />
+                <circle cx="-0.132" cy="-0.359" r="0.075" fill="#a97bf1" />
+                <circle cx="0" cy="-0.39" r="0.075" fill="#a97bf1" />
+                <circle cx="0.132" cy="-0.359" r="0.075" fill="#a97bf1" />
+                <circle cx="0.237" cy="-0.274" r="0.075" fill="#a97bf1" />
+                <circle cx="0.294" cy="-0.151" r="0.075" fill="#a97bf1" />
+                <circle cx="0.291" cy="-0.015" r="0.075" fill="#a97bf1" />
+                <path
+                  d="M-0.24 0.02L-0.24 0.34"
+                  fill="none"
+                  stroke="#a97bf1"
+                  stroke-width="0.092"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M-0.12 0.02L-0.12 0.43"
+                  fill="none"
+                  stroke="#a97bf1"
+                  stroke-width="0.092"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M0 0.02L0 0.38"
+                  fill="none"
+                  stroke="#a97bf1"
+                  stroke-width="0.092"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M0.12 0.02L0.12 0.43"
+                  fill="none"
+                  stroke="#a97bf1"
+                  stroke-width="0.092"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M0.24 0.02L0.24 0.34"
+                  fill="none"
+                  stroke="#a97bf1"
+                  stroke-width="0.092"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M-0.165 -0.1Q-0.11 -0.035 -0.055 -0.1"
+                  fill="none"
+                  stroke="#0e1022"
+                  stroke-width="0.03"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M0.055 -0.1Q0.11 -0.035 0.165 -0.1"
+                  fill="none"
+                  stroke="#0e1022"
+                  stroke-width="0.03"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </g>
+            </svg>
+            <div><b>Yawner</b><br />Sends down yawns. Wakes with 1 spark.</div>
+          </li>
+          <li>
+            <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+              <g transform="translate(22 22) scale(36 36)">
+                <circle cx="0" cy="0.03" r="0.33" fill="#f6af1c" />
+                <circle cx="0.317" cy="0.123" r="0.08" fill="#f6af1c" />
+                <circle cx="0.216" cy="0.279" r="0.08" fill="#f6af1c" />
+                <circle cx="0.047" cy="0.357" r="0.08" fill="#f6af1c" />
+                <circle cx="-0.137" cy="0.33" r="0.08" fill="#f6af1c" />
+                <circle cx="-0.278" cy="0.208" r="0.08" fill="#f6af1c" />
+                <circle cx="-0.33" cy="0.03" r="0.08" fill="#f6af1c" />
+                <circle cx="-0.278" cy="-0.148" r="0.08" fill="#f6af1c" />
+                <circle cx="-0.137" cy="-0.27" r="0.08" fill="#f6af1c" />
+                <circle cx="0.047" cy="-0.297" r="0.08" fill="#f6af1c" />
+                <circle cx="0.216" cy="-0.219" r="0.08" fill="#f6af1c" />
+                <circle cx="0.317" cy="-0.063" r="0.08" fill="#f6af1c" />
+                <path
+                  d="M0.02 -0.26Q0.078 -0.37 0.31 -0.33"
+                  fill="none"
+                  stroke="#f6af1c"
+                  stroke-width="0.055"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M0.02 -0.26Q0.068 -0.47 0.27 -0.43"
+                  fill="none"
+                  stroke="#f6af1c"
+                  stroke-width="0.055"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M0.02 -0.26Q0.045 -0.53 0.18 -0.49"
+                  fill="none"
+                  stroke="#f6af1c"
+                  stroke-width="0.055"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M0.02 -0.26Q0.018 -0.54 0.07 -0.5"
+                  fill="none"
+                  stroke="#f6af1c"
+                  stroke-width="0.055"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M-0.165 0Q-0.11 0.065 -0.055 0"
+                  fill="none"
+                  stroke="#0e1022"
+                  stroke-width="0.03"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M0.055 0Q0.11 0.065 0.165 0"
+                  fill="none"
+                  stroke="#0e1022"
+                  stroke-width="0.03"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </g>
+            </svg>
+            <div>
+              <b>Deep sleeper</b><br />Wakes with 2 sparks, and scores double.
+            </div>
+          </li>
+          <li>
+            <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+              <g transform="translate(22 22) scale(36 36)">
+                <path
+                  d="M0 -0.47L0.103 -0.282L0.302 -0.36L0.26 -0.15L0.463 -0.082L0.295 0.052L0.407 0.235L0.193 0.23L0.161 0.442L0 0.3L-0.161 0.442L-0.193 0.23L-0.407 0.235L-0.295 0.052L-0.463 -0.082L-0.26 -0.15L-0.302 -0.36L-0.103 -0.282Z"
+                  fill="#f2635f"
+                />
+                <path
+                  d="M0 -0.47L0.103 -0.282L0.302 -0.36L0.26 -0.15L0.463 -0.082L0.295 0.052L0.407 0.235L0.193 0.23L0.161 0.442L0 0.3L-0.161 0.442L-0.193 0.23L-0.407 0.235L-0.295 0.052L-0.463 -0.082L-0.26 -0.15L-0.302 -0.36L-0.103 -0.282Z"
+                  fill="none"
+                  stroke="#f2635f"
+                  stroke-width="0.035"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M-0.165 -0.02Q-0.11 0.045 -0.055 -0.02"
+                  fill="none"
+                  stroke="#0e1022"
+                  stroke-width="0.03"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M0.055 -0.02Q0.11 0.045 0.165 -0.02"
+                  fill="none"
+                  stroke="#0e1022"
+                  stroke-width="0.03"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </g>
+            </svg>
+            <div>
+              <b>Tumbler</b><br />Rolls out of the flock and lands on your rug.
+              Push it to wake it.
+            </div>
+          </li>
+          <li>
+            <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+              <g transform="translate(22 22) scale(36 36)">
+                <circle cx="0" cy="0" r="0.27" fill="#43c774" />
+                <circle cx="0.204" cy="0.117" r="0.2" fill="#43c774" />
+                <circle cx="0" cy="0.235" r="0.2" fill="#43c774" />
+                <circle cx="-0.204" cy="0.118" r="0.2" fill="#43c774" />
+                <circle cx="-0.204" cy="-0.118" r="0.2" fill="#43c774" />
+                <circle cx="0" cy="-0.235" r="0.2" fill="#43c774" />
+                <circle cx="0.204" cy="-0.117" r="0.2" fill="#43c774" />
+                <path
+                  d="M-0.165 -0.02Q-0.11 0.045 -0.055 -0.02"
+                  fill="none"
+                  stroke="#0e1022"
+                  stroke-width="0.03"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M0.055 -0.02Q0.11 0.045 0.165 -0.02"
+                  fill="none"
+                  stroke="#0e1022"
+                  stroke-width="0.03"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </g>
+            </svg>
+            <div>
+              <b>Sinker</b><br />Pulls the flock down faster until you wake it.
+            </div>
+          </li>
+        </ul>
+        <p>
+          <b>Static.</b> Sliding builds static, and your fur stands up. When
+          your static is full, press Jolt. A jolt wakes the first sleepyhead
+          above you and every sleepyhead of the same kind that touches it. Each
+          of them scores double.
+        </p>
+        <p>
+          <b>Yawns.</b> If a yawn reaches you, you get drowsy for a moment. You
+          slow down, your sparks stop and you lose your static. A spark pops a
+          yawn.
+        </p>
+        <p>
+          <b>The last 3.</b> The last 3 sleepyheads of a flock roll out one
+          after another. If you wake a sleepyhead in the air, it scores 100.
+        </p>
+        <p>
+          <b>Score.</b> The higher a sleepyhead is when you wake it, the more it
+          scores.
+        </p>
+        <table>
+          <tr>
+            <th scope="row">A sleepyhead</th>
+            <td>10 to 50</td>
+          </tr>
+          <tr>
+            <th scope="row">A Deep sleeper</th>
+            <td>Double</td>
+          </tr>
+          <tr>
+            <th scope="row">With a jolt</th>
+            <td>Double</td>
+          </tr>
+          <tr>
+            <th scope="row">In the air</th>
+            <td>100</td>
+          </tr>
+          <tr>
+            <th scope="row">On your rug</th>
+            <td>Always 10</td>
+          </tr>
+          <tr>
+            <th scope="row">A cleared wave</th>
+            <td>100 for each wave so far</td>
+          </tr>
+        </table>
+        <p class="note">
+          This page is a sketch of the design, made to feel the rules with. It
+          is not the game. It leaves out the Buttons and Tap ways to slide, the
+          Drag speed setting and the wide layout.
+        </p>
+      </section>
+    </main>
+    <script type="module">
+      const M = {};
+      M["levels/flocks.mjs"] = (() => {
+        const FLOCK_COLUMNS = 7;
+
+        const FLOCK_ROWS = 5;
+
+        const MOST_TOUCHING = 7;
+
+        const FEWEST_TOUCHING = 4;
+
+        const ARRIVES = { s: 1, y: 2, d: 3, t: 4, k: 6 };
+
+        const LOOP_FROM = 9;
+
+        const FLOCKS = [
+          {
+            name: "Two pillows",
+            rows: [".ss.ss.", "sss.sss", ".ss.ss."],
+            sway: "together",
+            amp: 0.8,
+            period: 5,
+          },
+          {
+            name: "First yawn",
+            rows: ["..y.y..", ".ss.ss.", "sss.sss"],
+            sway: "together",
+            amp: 0.8,
+            period: 5,
+          },
+          {
+            name: "Bunk beds",
+            rows: ["ss...ss", "dd...dd", "ss...ss", "ss...ss"],
+            sway: "together",
+            amp: 0.8,
+            period: 4.6,
+          },
+          {
+            name: "Rolling over",
+            rows: ["t.....t", ".sssss.", "..sys..", "...s..."],
+            sway: "ripple",
+            amp: 0.7,
+            period: 5,
+          },
+          {
+            name: "The big yawn",
+            rows: ["..yyy..", ".s...s.", ".s...s.", ".ds.sd.", "..sss.."],
+            sway: "together",
+            amp: 0.8,
+            period: 4.6,
+          },
+          {
+            name: "Lead weight",
+            rows: ["sssksss", ".ss.ss.", "..s.s..", "..t.t.."],
+            sway: "ripple",
+            amp: 0.7,
+            period: 4.6,
+          },
+          {
+            name: "Patchwork quilt",
+            rows: ["ss.dd.s", "ss.dd.s", ".y.ss.y", "t..ss.t"],
+            sway: "counter",
+            amp: 0.5,
+            period: 5,
+          },
+          {
+            name: "Hammock",
+            rows: ["s.....s", "ss...ss", ".sdkds.", "..yty.."],
+            sway: "together",
+            amp: 0.8,
+            period: 4.2,
+          },
+          {
+            name: "Heart of the night",
+            rows: [".ss.ss.", "sysssys", ".sdkds.", "..sts..", "...s..."],
+            sway: "together",
+            amp: 0.8,
+            period: 4.2,
+          },
+          {
+            name: "Stairs to bed",
+            rows: ["s......", "ds.....", "ydss...", "sksst.."],
+            sway: "ripple",
+            amp: 0.8,
+            period: 4.2,
+          },
+          {
+            name: "Two clouds",
+            rows: [".ss.ss.", "sss.sss", ".dy.yd.", ".kt.tk."],
+            sway: "counter",
+            amp: 0.5,
+            period: 4.6,
+          },
+          {
+            name: "Tossing and turning",
+            rows: ["ss...yy", ".ss.dd.", "..tkt..", ".dd.ss.", "yy...ss"],
+            sway: "counter",
+            amp: 0.6,
+            period: 4.2,
+          },
+          {
+            name: "New moon",
+            rows: ["..ssss.", ".sdd...", ".sk....", ".sdd...", "..ytss."],
+            sway: "together",
+            amp: 0.8,
+            period: 4,
+          },
+          {
+            name: "Curtains",
+            rows: ["yssdssy", "kssdssk", "tssdsst"],
+            sway: "ripple",
+            amp: 0.8,
+            period: 4,
+          },
+          {
+            name: "Diamond in the fluff",
+            rows: ["...y...", "..sds..", ".sskss.", "..sds..", "...t..."],
+            sway: "ripple",
+            amp: 0.8,
+            period: 4,
+          },
+          {
+            name: "Picket fence",
+            rows: ["ddd.ddd", "sss.sss", "sss.sss", "k.y.y.k", "t.....t"],
+            sway: "counter",
+            amp: 0.5,
+            period: 4.2,
+          },
+          {
+            name: "Down we go",
+            rows: ["ddddddd", ".ykyky.", "..ttt..", "...s..."],
+            sway: "together",
+            amp: 0.8,
+            period: 3.8,
+          },
+          {
+            name: "Bookends",
+            rows: ["kd...dk", "ys...sy", "ts...st", "ss...ss", "dd...dd"],
+            sway: "counter",
+            amp: 0.5,
+            period: 4,
+          },
+          {
+            name: "Snore choir",
+            rows: ["yyyyyyy", "sdsdsds", ".k.t.k."],
+            sway: "ripple",
+            amp: 0.8,
+            period: 3.8,
+          },
+          {
+            name: "The whole dorm",
+            rows: ["ydkykdy", "dssdssd", "tssdsst", "sk.y.ks", "sss.sss"],
+            sway: "ripple",
+            amp: 0.8,
+            period: 3.8,
+          },
+        ];
+
+        function flockOfWave(wave) {
+          if (wave <= FLOCKS.length) {
+            return FLOCKS[wave - 1];
+          }
+          const span = FLOCKS.length - LOOP_FROM + 1;
+          const index = LOOP_FROM - 1 + ((wave - FLOCKS.length - 1) % span);
+          return FLOCKS[index];
+        }
+
+        function biggestGroup(flock) {
+          const grid = flock.rows.map((row) => [...row]);
+          const seen = new Set();
+          let most = 0;
+          grid.forEach((row, r) => {
+            row.forEach((letter, c) => {
+              if (letter === "." || seen.has(`${r},${c}`)) return;
+              let size = 0;
+              const todo = [[r, c]];
+              seen.add(`${r},${c}`);
+              while (todo.length > 0) {
+                const [a, b] = todo.pop();
+                size += 1;
+                for (const [da, db] of [
+                  [1, 0],
+                  [-1, 0],
+                  [0, 1],
+                  [0, -1],
+                ]) {
+                  const next = `${a + da},${b + db}`;
+                  if (grid[a + da]?.[b + db] === letter && !seen.has(next)) {
+                    seen.add(next);
+                    todo.push([a + da, b + db]);
+                  }
+                }
+              }
+              most = Math.max(most, size);
+            });
+          });
+          return most;
+        }
+
+        function faults() {
+          const found = [];
+          FLOCKS.forEach((flock, index) => {
+            const wave = index + 1;
+            if (flock.rows.length > FLOCK_ROWS) {
+              found.push(`wave ${wave}: ${flock.rows.length} rows`);
+            }
+            for (const row of flock.rows) {
+              if (row.length !== FLOCK_COLUMNS) {
+                found.push(`wave ${wave}: a row of ${row.length}`);
+              }
+              for (const letter of row) {
+                if (letter === ".") continue;
+                const first = ARRIVES[letter];
+                if (first === undefined) {
+                  found.push(`wave ${wave}: no kind "${letter}"`);
+                } else if (first > wave) {
+                  found.push(
+                    `wave ${wave}: "${letter}" comes at wave ${first}`,
+                  );
+                }
+              }
+            }
+            if (flock.amp > (9 - FLOCK_COLUMNS) / 2 - 0.1) {
+              found.push(`wave ${wave}: sways off the screen`);
+            }
+            const most = biggestGroup(flock);
+            if (most > MOST_TOUCHING) {
+              found.push(`wave ${wave}: ${most} of a kind touch`);
+            }
+            if (most < FEWEST_TOUCHING) {
+              found.push(`wave ${wave}: only ${most} of a kind touch`);
+            }
+          });
+          return found;
+        }
+
+        return {
+          FLOCK_COLUMNS,
+          FLOCK_ROWS,
+          MOST_TOUCHING,
+          FEWEST_TOUCHING,
+          ARRIVES,
+          LOOP_FROM,
+          FLOCKS,
+          flockOfWave,
+          biggestGroup,
+          faults,
+        };
+      })();
+
+      M["sketch/engine.mjs"] = (() => {
+        const { flockOfWave } = M["levels/flocks.mjs"];
+
+        const RULES = {
+          fieldW: 9,
+          fieldH: 14,
+          step: 1 / 60,
+          speed: 1,
+          firstWave: 1,
+          slide: 6,
+          sparkSpeed: 10,
+          sparkEvery: 0.3,
+          sparksUp: 1,
+          staticTime: 12,
+          drowsyTime: 1.2,
+          drowsySlide: 0.5,
+          drowsyLoss: 1,
+          wideTime: 1.5,
+          pushTime: 0.8,
+          rugCarries: false,
+          startY: 9,
+          landY: 1.45,
+          landTime: 1.9,
+          landSpare: 6,
+          landShrink: 0.94,
+          sinkCap: 28,
+          sinkerBoost: 0.25,
+          yawnMin: 4,
+          yawnMax: 8,
+          yawnTell: 0.45,
+          yawnSpeed: 2,
+          tumbleEvery: 6,
+          tumbleTell: 0.8,
+          tumbleSpeed: 3,
+          lastFew: 3,
+          lastGap: 0.45,
+          joltReach: 0.6,
+          joltStep: 0.07,
+          waveGap: 1.6,
+          hurryWhenFew: 0,
+          lives: 0,
+          calm: false,
+        };
+
+        const SLOW = 0.75;
+
+        const HIT = 0.46;
+
+        const REACH = 0.62;
+
+        function roll(game) {
+          game.seed = (game.seed + 0x6d2b79f5) | 0;
+          let t = Math.imul(game.seed ^ (game.seed >>> 15), 1 | game.seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        }
+
+        function newGame(seed, rules = {}) {
+          const game = {
+            rules: { ...RULES, ...rules },
+            seed: seed | 0,
+            t: 0,
+            wave: 0,
+            score: 0,
+            over: false,
+            started: false,
+            you: {
+              x: RULES.fieldW / 2,
+              v: 0,
+              drowsy: 0,
+              wide: 0,
+              static: 0,
+              sparkIn: 0,
+              pushing: 0,
+            },
+            flock: null,
+            gap: 0,
+            sparks: [],
+            yawns: [],
+            tumblers: [],
+            rug: [],
+            events: [],
+            tally: {
+              drowsy: 0,
+              jolts: 0,
+              joltWakes: 0,
+              landed: 0,
+              pushed: 0,
+              woken: 0,
+              sparks: 0,
+              met: 0,
+              slid: 0,
+            },
+            nextId: 1,
+          };
+          game.wave = game.rules.firstWave - 1;
+          bringFlock(game);
+          return game;
+        }
+
+        function sinkOfFlock(rules, wave, sparks) {
+          const waves = Math.min(wave, rules.sinkCap) - 1;
+          const time =
+            (sparks + rules.landSpare) *
+            rules.landTime *
+            rules.landShrink ** waves;
+          return ((rules.startY - rules.landY) / time) * rules.speed;
+        }
+
+        function hurry(wave, from) {
+          return Math.max(0.55, 0.96 ** Math.max(0, Math.min(wave, 20) - from));
+        }
+
+        function yawnWait(game) {
+          const { yawnMin, yawnMax, speed } = game.rules;
+          const pace = hurry(game.wave, 2) / speed;
+          return (yawnMin + roll(game) * (yawnMax - yawnMin)) * pace;
+        }
+
+        function bringFlock(game) {
+          game.wave += 1;
+          const plan = flockOfWave(game.wave);
+
+          const sleepers = [];
+          const rows = plan.rows.length;
+          plan.rows.forEach((row, fromTop) => {
+            [...row].forEach((letter, c) => {
+              if (letter === ".") return;
+              const kind = letter;
+              sleepers.push({
+                id: game.nextId++,
+                c,
+                r: rows - 1 - fromTop,
+                kind,
+                sparks: kind === "d" ? 2 : 1,
+                stirring: false,
+                yawnIn:
+                  (1.5 + roll(game) * game.rules.yawnMax) / game.rules.speed,
+                telling: false,
+                rocking: -1,
+                wakeIn: -1,
+              });
+            });
+          });
+          game.flock = {
+            name: plan.name,
+            sway: plan.sway,
+            amp: plan.amp,
+            period: plan.period / game.rules.speed,
+            columns: plan.rows[0]?.length ?? 0,
+            y: game.rules.fieldH + 0.6,
+            t: 0,
+            coming: true,
+            sink: sinkOfFlock(
+              game.rules,
+              game.wave,
+              sleepers.reduce((sum, sleeper) => sum + sleeper.sparks, 0),
+            ),
+            whole: sleepers.length,
+            tumbleIn: game.rules.tumbleEvery * hurry(game.wave, 4) * 0.6,
+            lastIn: 0,
+            sleepers,
+          };
+          game.events.push({ type: "wave", x: 0, y: 0, n: game.wave });
+        }
+
+        function whereIs(game, place) {
+          const flock = game.flock;
+          if (!flock) return { x: 0, y: 0 };
+          const turn = (2 * Math.PI * flock.t) / flock.period;
+          const lag =
+            flock.sway === "ripple"
+              ? (place.r * Math.PI) / 4
+              : flock.sway === "counter"
+                ? place.r * Math.PI
+                : 0;
+          const x =
+            game.rules.fieldW / 2 +
+            (place.c - (flock.columns - 1) / 2) +
+            flock.amp * Math.sin(turn - lag);
+          return { x, y: flock.y + place.r };
+        }
+
+        function pointsAt(y) {
+          const band = 1 + Math.floor((y - RULES.landY) / 1.7);
+          return 10 * Math.max(1, Math.min(5, band));
+        }
+
+        function wake(game, sleeper, times) {
+          const flock = game.flock;
+          if (!flock) return;
+          const at = whereIs(game, sleeper);
+          flock.sleepers = flock.sleepers.filter((other) => other !== sleeper);
+          const worth = pointsAt(at.y) * (sleeper.kind === "d" ? 2 : 1) * times;
+          game.score += worth;
+          game.tally.woken += 1;
+          game.events.push({
+            type: "wake",
+            ...at,
+            kind: sleeper.kind,
+            n: worth,
+          });
+        }
+
+        function sparkInto(game, sleeper) {
+          sleeper.sparks -= 1;
+          if (sleeper.sparks <= 0) {
+            wake(game, sleeper, 1);
+          } else {
+            sleeper.stirring = true;
+            game.events.push({ type: "stir", ...whereIs(game, sleeper) });
+          }
+        }
+
+        function room(game) {
+          let left = 0.5;
+          let right = game.rules.fieldW - 0.5;
+          for (const sleeper of game.rug) {
+            if (sleeper.x < game.you.x) left = Math.max(left, sleeper.x + 1);
+            else right = Math.min(right, sleeper.x - 1);
+          }
+          return { left, right };
+        }
+
+        function drowse(game, by) {
+          const you = game.you;
+          if (you.drowsy > 0 || you.wide > 0) return;
+          you.drowsy = game.rules.drowsyTime;
+          you.static *= 1 - game.rules.drowsyLoss;
+          game.tally.drowsy += 1;
+          game.events.push({
+            type: "drowsy",
+            x: you.x,
+            y: 0.5,
+            n: by === "yawn" ? 1 : 2,
+          });
+          if (game.rules.lives > 0 && game.tally.drowsy >= game.rules.lives) {
+            game.over = true;
+            game.events.push({ type: "over", x: 0, y: 0, n: game.score });
+          }
+        }
+
+        function land(game, tumbler) {
+          const you = game.you;
+          if (Math.abs(tumbler.x1 - you.x) < REACH + 0.2)
+            drowse(game, "tumbler");
+          const taken = [you.x, ...game.rug.map((sleeper) => sleeper.x)];
+
+          let place = null;
+          for (
+            let far = 0;
+            far <= game.rules.fieldW && place === null;
+            far += 0.25
+          ) {
+            for (const x of [tumbler.x1 - far, tumbler.x1 + far]) {
+              const inside = x >= 0.5 && x <= game.rules.fieldW - 0.5;
+              if (inside && taken.every((other) => Math.abs(other - x) >= 1)) {
+                place = x;
+                break;
+              }
+            }
+          }
+          if (place === null) {
+            game.events.push({
+              type: "wake",
+              x: tumbler.x1,
+              y: 0.5,
+              kind: tumbler.kind,
+              n: 0,
+            });
+            return;
+          }
+          game.rug.push({ x: place, kind: tumbler.kind, pushed: 0 });
+          game.tally.landed += 1;
+          game.events.push({ type: "land", x: place, y: 0.5 });
+        }
+
+        function jolt(game) {
+          const you = game.you;
+          you.static = 0;
+          game.tally.jolts += 1;
+          game.events.push({ type: "jolt", x: you.x, y: 1 });
+          for (const sleeper of game.rug) {
+            game.score += 10;
+            game.tally.woken += 1;
+            game.tally.joltWakes += 1;
+            game.events.push({
+              type: "wake",
+              x: sleeper.x,
+              y: 0.5,
+              kind: sleeper.kind,
+              n: 10,
+            });
+          }
+          game.rug = [];
+          game.yawns = game.yawns.filter(
+            (yawn) => Math.abs(yawn.x - you.x) > game.rules.joltReach,
+          );
+          for (const tumbler of [...game.tumblers]) {
+            if (Math.abs(tumbler.x - you.x) <= game.rules.joltReach) {
+              game.tumblers = game.tumblers.filter(
+                (other) => other !== tumbler,
+              );
+              game.score += 200;
+              game.tally.woken += 1;
+              game.tally.joltWakes += 1;
+              game.events.push({
+                type: "wake",
+                x: tumbler.x,
+                y: tumbler.y,
+                kind: tumbler.kind,
+                n: 200,
+              });
+            }
+          }
+          const flock = game.flock;
+          if (!flock || flock.coming) return;
+
+          let first = null;
+          let lowest = Infinity;
+          for (const sleeper of flock.sleepers) {
+            const at = whereIs(game, sleeper);
+            if (
+              Math.abs(at.x - you.x) <= game.rules.joltReach &&
+              at.y < lowest
+            ) {
+              lowest = at.y;
+              first = sleeper;
+            }
+          }
+          if (!first) return;
+          for (const [sleeper, steps] of touching(game, first)) {
+            sleeper.wakeIn = 0.0001 + steps * game.rules.joltStep;
+          }
+        }
+
+        function touching(game, start) {
+          const steps = new Map([[start, 0]]);
+          const flock = game.flock;
+          if (!flock) return steps;
+          const same = flock.sleepers.filter(
+            (sleeper) => sleeper.kind === start.kind,
+          );
+          const places = new Map(
+            same.map((sleeper) => [sleeper, whereIs(game, sleeper)]),
+          );
+          let edge = [start];
+          for (let step = 1; edge.length > 0; step++) {
+            const next = [];
+            for (const from of edge) {
+              const here = places.get(from);
+              for (const other of same) {
+                if (steps.has(other)) continue;
+                const there = places.get(other);
+                if (Math.hypot(there.x - here.x, there.y - here.y) <= 1.2) {
+                  steps.set(other, step);
+                  next.push(other);
+                }
+              }
+            }
+            edge = next;
+          }
+          return steps;
+        }
+
+        function step(game, input) {
+          const rules = game.rules;
+          const dt = rules.step;
+          const you = game.you;
+          game.events = [];
+          if (game.over) return;
+          if (!game.started) {
+            if (
+              input.move === 0 &&
+              !input.spark &&
+              !input.jolt &&
+              input.goTo === undefined
+            ) {
+              return;
+            }
+            game.started = true;
+          }
+          game.t += dt;
+
+          // You.
+          you.sparkIn = Math.max(0, you.sparkIn - dt);
+          const drowsy = you.drowsy > 0;
+          if (drowsy) {
+            you.drowsy -= dt;
+            if (you.drowsy <= 0) {
+              you.drowsy = 0;
+              you.wide = rules.wideTime;
+              game.events.push({ type: "wide", x: you.x, y: 0.5 });
+            }
+          } else {
+            you.wide = Math.max(0, you.wide - dt);
+          }
+          {
+            const slide = rules.slide * (drowsy ? rules.drowsySlide : 1);
+            let move = input.move;
+            if (input.goTo !== undefined) {
+              const gap = input.goTo - you.x;
+              move =
+                Math.abs(gap) < slide * dt
+                  ? gap / (slide * dt)
+                  : Math.sign(gap);
+            }
+            const { left, right } = room(game);
+            const wanted = you.x + move * slide * dt;
+            const x = Math.max(left, Math.min(right, wanted));
+            const moved = Math.abs(x - you.x);
+            you.v = (x - you.x) / dt;
+            you.x = x;
+            game.tally.slid += moved;
+            if (!drowsy && moved > 0.3 * rules.slide * dt && you.static < 1) {
+              you.static = Math.min(1, you.static + dt / rules.staticTime);
+              if (you.static >= 1)
+                game.events.push({ type: "ready", x: you.x, y: 0.5 });
+            }
+            // Pushing a sleepyhead that is in your way wakes it.
+            you.pushing = 0;
+            if (wanted !== x && move !== 0) {
+              const side = Math.sign(move);
+              const blocker = game.rug.find(
+                (sleeper) => Math.abs(sleeper.x - (you.x + side)) < 0.02,
+              );
+              if (blocker) {
+                blocker.pushed += dt;
+                you.pushing = side;
+                if (blocker.pushed >= rules.pushTime) {
+                  game.rug = game.rug.filter((sleeper) => sleeper !== blocker);
+                  game.score += 10;
+                  game.tally.pushed += 1;
+                  game.tally.woken += 1;
+                  game.events.push({
+                    type: "wake",
+                    x: blocker.x,
+                    y: 0.5,
+                    kind: blocker.kind,
+                    n: 10,
+                  });
+                }
+              }
+            }
+            for (const sleeper of game.rug) {
+              if (you.pushing === 0)
+                sleeper.pushed = Math.max(0, sleeper.pushed - dt);
+            }
+            if (input.jolt && you.static >= 1 && !drowsy) jolt(game);
+            if (
+              input.spark &&
+              !drowsy &&
+              you.sparkIn <= 0 &&
+              game.sparks.length < rules.sparksUp
+            ) {
+              game.sparks.push({ x: you.x, y: 1 });
+              you.sparkIn = rules.sparkEvery;
+              game.tally.sparks += 1;
+              game.events.push({ type: "spark", x: you.x, y: 1 });
+            }
+          }
+
+          // The flock.
+          const flock = game.flock;
+          if (flock) {
+            flock.t += dt;
+            if (flock.coming) {
+              flock.y -= 4 * dt;
+              if (flock.y <= rules.startY) {
+                flock.y = rules.startY;
+                flock.coming = false;
+              }
+            } else {
+              const sinkers = flock.sleepers.filter(
+                (sleeper) => sleeper.kind === "k",
+              ).length;
+              const thin =
+                1 +
+                rules.hurryWhenFew * (1 - flock.sleepers.length / flock.whole);
+              flock.y -=
+                flock.sink * (1 + rules.sinkerBoost * sinkers) * thin * dt;
+
+              // Static from a jolt, running from one sleepyhead to the next.
+              for (const sleeper of [...flock.sleepers]) {
+                if (sleeper.wakeIn < 0) continue;
+                sleeper.wakeIn -= dt;
+                if (sleeper.wakeIn <= 0) {
+                  game.tally.joltWakes += 1;
+                  wake(game, sleeper, 2);
+                }
+              }
+
+              // Yawns.
+              const yawnsUp = Math.min(4, 2 + Math.floor(game.wave / 4));
+              for (const sleeper of flock.sleepers) {
+                if (sleeper.kind !== "y" || rules.calm) continue;
+                sleeper.yawnIn -= dt;
+                if (
+                  !sleeper.telling &&
+                  sleeper.yawnIn <= rules.yawnTell / rules.speed
+                ) {
+                  // A tell is a promise, so one starts only where its yawn may go.
+                  const promised = flock.sleepers.filter(
+                    (other) => other.telling,
+                  ).length;
+                  if (game.yawns.length + promised < yawnsUp && !drowsy) {
+                    sleeper.telling = true;
+                  } else {
+                    sleeper.yawnIn = yawnWait(game);
+                  }
+                }
+                if (sleeper.telling && sleeper.yawnIn <= 0) {
+                  sleeper.telling = false;
+                  sleeper.yawnIn = yawnWait(game);
+                  const at = whereIs(game, sleeper);
+                  game.yawns.push({ x0: at.x, x: at.x, y: at.y - 0.4, t: 0 });
+                  game.events.push({ type: "yawn", ...at });
+                }
+              }
+
+              // Tumblers rocking, then rolling out.
+              flock.tumbleIn -= dt;
+              const rockers = flock.sleepers.filter(
+                (sleeper) => sleeper.kind === "t",
+              );
+              if (flock.tumbleIn <= 0 && rockers.length > 0 && !rules.calm) {
+                flock.tumbleIn =
+                  (rules.tumbleEvery * hurry(game.wave, 4)) / rules.speed;
+                const still = rockers.filter((sleeper) => sleeper.rocking < 0);
+                const pick = still[Math.floor(roll(game) * still.length)];
+                if (pick) {
+                  pick.rocking = 0;
+                  game.events.push({ type: "rock", ...whereIs(game, pick) });
+                }
+              }
+              // A flock's last few roll out one after another, whatever their kind.
+              const few = flock.sleepers.length <= rules.lastFew;
+              if (
+                few &&
+                !rules.calm &&
+                flock.sleepers.every((sleeper) => sleeper.wakeIn < 0)
+              ) {
+                flock.lastIn -= dt;
+                const next = flock.sleepers.find(
+                  (sleeper) => sleeper.rocking < 0,
+                );
+                if (next && flock.lastIn <= 0) {
+                  next.rocking = 0;
+                  flock.lastIn = rules.lastGap / rules.speed;
+                  game.events.push({ type: "rock", ...whereIs(game, next) });
+                }
+              }
+              for (const sleeper of flock.sleepers) {
+                if (sleeper.rocking < 0) continue;
+                sleeper.rocking += dt;
+                if (sleeper.rocking >= rules.tumbleTell / rules.speed) {
+                  const at = whereIs(game, sleeper);
+                  flock.sleepers = flock.sleepers.filter(
+                    (other) => other !== sleeper,
+                  );
+                  const fall =
+                    rules.tumbleSpeed *
+                    rules.speed *
+                    (1 + 0.02 * Math.min(game.wave, 20));
+                  game.tumblers.push({
+                    id: sleeper.id,
+                    kind: sleeper.kind,
+                    x0: at.x,
+                    y0: at.y,
+                    x1: Math.max(0.5, Math.min(rules.fieldW - 0.5, you.x)),
+                    t: 0,
+                    time: (at.y - 0.5) / fall,
+                    side: roll(game) < 0.5 ? -1 : 1,
+                    x: at.x,
+                    y: at.y,
+                  });
+                  game.events.push({ type: "roll", ...at });
+                }
+              }
+
+              // Landing.
+              const low = Math.min(
+                ...flock.sleepers.map((sleeper) => flock.y + sleeper.r),
+              );
+              if (flock.sleepers.length > 0 && low <= rules.landY) {
+                game.over = true;
+                game.events.push({ type: "over", x: 0, y: 0, n: game.score });
+                return;
+              }
+            }
+            if (flock.sleepers.length === 0 && game.tumblers.length === 0) {
+              game.score += 100 * game.wave;
+              game.events.push({ type: "cleared", x: 0, y: 0, n: game.wave });
+              game.flock = null;
+              game.gap = rules.waveGap;
+              if (!rules.rugCarries) {
+                for (const sleeper of game.rug) {
+                  game.events.push({
+                    type: "wake",
+                    x: sleeper.x,
+                    y: 0.5,
+                    kind: sleeper.kind,
+                    n: 0,
+                  });
+                }
+                game.rug = [];
+              }
+            }
+          } else {
+            game.gap -= dt;
+            if (game.gap <= 0) bringFlock(game);
+          }
+
+          // Tumblers falling.
+          for (const tumbler of [...game.tumblers]) {
+            tumbler.t += dt;
+            const s = Math.min(1, tumbler.t / tumbler.time);
+            const ease = s * s * (3 - 2 * s);
+            tumbler.x =
+              tumbler.x0 +
+              (tumbler.x1 - tumbler.x0) * ease +
+              tumbler.side * 1.1 * Math.sin(Math.PI * s);
+            tumbler.x = Math.max(0.5, Math.min(rules.fieldW - 0.5, tumbler.x));
+            tumbler.y = tumbler.y0 + (0.5 - tumbler.y0) * s;
+            if (s >= 1) {
+              game.tumblers = game.tumblers.filter(
+                (other) => other !== tumbler,
+              );
+              land(game, tumbler);
+            }
+          }
+
+          // Yawns drifting down.
+          const yawnSpeed =
+            rules.yawnSpeed *
+            rules.speed *
+            (1 + 0.025 * Math.min(game.wave, 15));
+          for (const yawn of [...game.yawns]) {
+            yawn.t += dt;
+            yawn.y -= yawnSpeed * dt;
+            yawn.x = yawn.x0 + 0.35 * Math.sin((2 * Math.PI * yawn.t) / 2.4);
+            if (yawn.y < 0.2) {
+              game.yawns = game.yawns.filter((other) => other !== yawn);
+            } else if (yawn.y < 1.1 && Math.abs(yawn.x - you.x) < REACH) {
+              game.yawns = game.yawns.filter((other) => other !== yawn);
+              drowse(game, "yawn");
+            }
+          }
+
+          // Sparks climbing.
+          for (const spark of [...game.sparks]) {
+            spark.y += rules.sparkSpeed * dt;
+            let spent = spark.y > rules.fieldH + 0.5;
+            if (!spent) {
+              const yawn = game.yawns.find(
+                (other) =>
+                  Math.hypot(other.x - spark.x, other.y - spark.y) < 0.4,
+              );
+              if (yawn) {
+                game.yawns = game.yawns.filter((other) => other !== yawn);
+                game.events.push({ type: "pop", x: yawn.x, y: yawn.y });
+                spent = true;
+              }
+            }
+            if (!spent) {
+              const tumbler = game.tumblers.find(
+                (other) =>
+                  Math.hypot(other.x - spark.x, other.y - spark.y) < HIT,
+              );
+              if (tumbler) {
+                game.tumblers = game.tumblers.filter(
+                  (other) => other !== tumbler,
+                );
+                game.score += 100;
+                game.tally.woken += 1;
+                game.tally.met += 1;
+                game.events.push({
+                  type: "wake",
+                  x: tumbler.x,
+                  y: tumbler.y,
+                  kind: tumbler.kind,
+                  n: 100,
+                });
+                spent = true;
+              }
+            }
+            if (!spent && game.flock) {
+              for (const sleeper of game.flock.sleepers) {
+                const at = whereIs(game, sleeper);
+                if (Math.hypot(at.x - spark.x, at.y - spark.y) < HIT) {
+                  game.tally.met += 1;
+                  sparkInto(game, sleeper);
+                  spent = true;
+                  break;
+                }
+              }
+            }
+            if (spent)
+              game.sparks = game.sparks.filter((other) => other !== spark);
+          }
+        }
+
+        return {
+          RULES,
+          SLOW,
+          newGame,
+          sinkOfFlock,
+          whereIs,
+          pointsAt,
+          room,
+          touching,
+          step,
+        };
+      })();
+
+      M["art/fuzz.mjs"] = (() => {
+        const PALETTES = {
+          midnight: {
+            name: "Midnight blue",
+            page: "#0d1b2b",
+            panel: "#182845",
+            edge: "#2c4370",
+            sky: "#14243e",
+            speck: "#2a416b",
+            text: "#f1f5fd",
+            muted: "#92a4c0",
+            static: "#fee267",
+            onStatic: "#1b1503",
+            yawn: "#c7d3e8",
+            eye: "#0e1022",
+            glint: "#ffffff",
+            rug: "#3a3f7a",
+            rugBand: "#5a5fa6",
+            rugFringe: "#8f96d6",
+            shape: "#8fa3c1",
+            fur: {
+              s: "#4cc4ff",
+              y: "#a97bf1",
+              d: "#f6af1c",
+              t: "#f2635f",
+              k: "#43c774",
+              you: "#ef6bb3",
+            },
+          },
+          felt: {
+            name: "Classic felt",
+            page: "#f3f5f7",
+            panel: "#ffffff",
+            edge: "#c9d1dc",
+            sky: "#dde4ed",
+            speck: "#c3cddb",
+            text: "#171d2d",
+            muted: "#5e6978",
+            static: "#946400",
+            onStatic: "#ffffff",
+            yawn: "#6f7c93",
+            eye: "#06151c",
+            glint: "#ffffff",
+            rug: "#fbf7ee",
+            rugBand: "#cdbf9f",
+            rugFringe: "#a89877",
+            shape: "#5b6980",
+            fur: {
+              s: "#246fd1",
+              y: "#8b55d2",
+              d: "#a06e00",
+              t: "#d1332f",
+              k: "#288040",
+              you: "#cc3187",
+            },
+          },
+        };
+
+        const LOOKS = {
+          s: "round",
+          y: "fringed",
+          d: "topknot",
+          t: "spiky",
+          k: "curly",
+          you: "tufts",
+        };
+
+        function r3(value) {
+          return Math.round(value * 1000) / 1000;
+        }
+
+        function scallops(
+          count,
+          ring,
+          size,
+          color,
+          from = 0,
+          sweep = 1,
+          cy = 0,
+        ) {
+          const shapes = [];
+          for (let index = 0; index < count; index++) {
+            const share = sweep === 1 ? index / count : index / (count - 1);
+            const angle = 2 * Math.PI * (from + sweep * share);
+            shapes.push({
+              c: [
+                r3(ring * Math.cos(angle)),
+                r3(cy + ring * Math.sin(angle)),
+                size,
+              ],
+              f: color,
+            });
+          }
+          return shapes;
+        }
+
+        function body(look, color) {
+          switch (look) {
+            case "round":
+              return [
+                { c: [0, 0, 0.35], f: color },
+                ...scallops(12, 0.35, 0.085, color, 1 / 24),
+              ];
+            case "tufts": {
+              const shapes = [
+                { c: [0, 0.02, 0.33], f: color },
+                ...scallops(11, 0.33, 0.08, color, 0, 1, 0.02),
+              ];
+              for (const side of [-1, 1]) {
+                for (const fan of [-27, -9, 9, 27]) {
+                  const angle = ((-90 + side * 38 + fan) * Math.PI) / 180;
+                  const from = 0.3;
+                  const to = 0.3 + (Math.abs(fan) > 10 ? 0.17 : 0.22);
+                  shapes.push({
+                    d: `M${r3(from * Math.cos(angle))} ${r3(0.02 + from * Math.sin(angle))}L${r3(to * Math.cos(angle))} ${r3(0.02 + to * Math.sin(angle))}`,
+                    s: color,
+                    w: 0.055,
+                  });
+                }
+              }
+              return shapes;
+            }
+            case "topknot": {
+              const shapes = [
+                { c: [0, 0.03, 0.33], f: color },
+                ...scallops(11, 0.33, 0.08, color, 1 / 22, 1, 0.03),
+              ];
+              const ends = [
+                [0.31, -0.33],
+                [0.27, -0.43],
+                [0.18, -0.49],
+                [0.07, -0.5],
+              ];
+              for (const [x, y] of ends) {
+                shapes.push({
+                  d: `M0.02 -0.26Q${r3(x * 0.25)} ${r3(y - 0.04)} ${x} ${y}`,
+                  s: color,
+                  w: 0.055,
+                });
+              }
+              return shapes;
+            }
+            case "spiky": {
+              const points = [];
+              for (let index = 0; index < 18; index++) {
+                const angle = (2 * Math.PI * index) / 18 - Math.PI / 2;
+                const far = index % 2 === 0 ? 0.47 : 0.3;
+                points.push(
+                  `${r3(far * Math.cos(angle))} ${r3(far * Math.sin(angle))}`,
+                );
+              }
+              const d = `M${points.join("L")}Z`;
+              return [
+                { d, f: color },
+                { d, s: color, w: 0.035 },
+              ];
+            }
+            case "curly":
+              return [
+                { c: [0, 0, 0.27], f: color },
+                ...scallops(6, 0.235, 0.2, color, 1 / 12),
+              ];
+            case "fringed": {
+              const shapes = [
+                { c: [0, -0.09, 0.3], f: color },
+                ...scallops(9, 0.3, 0.075, color, 0.46, 0.58, -0.09),
+              ];
+              const lengths = [0.34, 0.43, 0.38, 0.43, 0.34];
+              lengths.forEach((length, index) => {
+                const x = r3(-0.24 + 0.12 * index);
+                shapes.push({
+                  d: `M${x} 0.02L${x} ${length}`,
+                  s: color,
+                  w: 0.092,
+                });
+              });
+              return shapes;
+            }
+          }
+        }
+
+        function frizz(color, level, cy = 0) {
+          const shapes = [];
+          const count = 20;
+          for (let index = 0; index < count; index++) {
+            const angle = (2 * Math.PI * (index + 0.5)) / count;
+            const reach = 0.36 + level * (index % 2 === 0 ? 0.2 : 0.12);
+            shapes.push({
+              d: `M${r3(0.26 * Math.cos(angle))} ${r3(cy + 0.26 * Math.sin(angle))}L${r3(reach * Math.cos(angle))} ${r3(cy + reach * Math.sin(angle))}`,
+              s: color,
+              w: 0.05,
+            });
+          }
+          return shapes;
+        }
+
+        function eyes(mood, inks, cy = -0.02, gaze = [0, 0]) {
+          const shapes = [];
+          for (const side of [-1, 1]) {
+            const x = r3(side * 0.11 + gaze[0]);
+            const y = r3(cy + gaze[1]);
+            const lidded = mood === "stir" && side === 1;
+            if (
+              mood === "open" ||
+              mood === "wide" ||
+              mood === "worried" ||
+              lidded
+            ) {
+              const wide = mood === "wide";
+              const rx = wide ? 0.062 : 0.05;
+              const ry = lidded ? 0.036 : wide ? 0.085 : 0.07;
+              shapes.push({
+                e: [x, lidded ? r3(y + 0.02) : y, rx, ry],
+                f: inks.eye,
+              });
+              if (!lidded) {
+                shapes.push({
+                  c: [r3(x + 0.017), r3(y - 0.03), wide ? 0.024 : 0.018],
+                  f: inks.glint,
+                });
+              } else {
+                shapes.push({
+                  d: `M${r3(x - 0.06)} ${r3(y - 0.015)}L${r3(x + 0.06)} ${r3(y - 0.015)}`,
+                  s: inks.eye,
+                  w: 0.028,
+                });
+              }
+              if (mood === "worried") {
+                shapes.push({
+                  d: `M${r3(x - side * 0.065)} ${r3(y - 0.1)}L${r3(x + side * 0.03)} ${r3(y - 0.135)}`,
+                  s: inks.eye,
+                  w: 0.026,
+                });
+              }
+            } else if (mood === "asleep" || mood === "stir") {
+              shapes.push({
+                d: `M${r3(x - 0.055)} ${y}Q${x} ${r3(y + 0.065)} ${r3(x + 0.055)} ${y}`,
+                s: inks.eye,
+                w: 0.03,
+              });
+            } else if (mood === "smile") {
+              shapes.push({
+                d: `M${r3(x - 0.055)} ${r3(y + 0.025)}Q${x} ${r3(y - 0.05)} ${r3(x + 0.055)} ${r3(y + 0.025)}`,
+                s: inks.eye,
+                w: 0.03,
+              });
+            } else if (mood === "blink") {
+              shapes.push({
+                d: `M${r3(x - 0.05)} ${y}L${r3(x + 0.05)} ${y}`,
+                s: inks.eye,
+                w: 0.03,
+              });
+            } else {
+              shapes.push({
+                d: `M${r3(x + side * 0.045)} ${r3(y - 0.045)}L${r3(x - side * 0.03)} ${y}L${r3(x + side * 0.045)} ${r3(y + 0.045)}`,
+                s: inks.eye,
+                w: 0.03,
+              });
+            }
+          }
+          return shapes;
+        }
+
+        function fuzzball({
+          look,
+          color,
+          inks,
+          mood = "open",
+          frizz: level = 0,
+          gaze = [0, 0],
+          faceless = false,
+        }) {
+          const eyeY =
+            look === "fringed"
+              ? -0.1
+              : look === "tufts" || look === "topknot"
+                ? 0.0
+                : -0.02;
+          const middle = look === "fringed" ? -0.09 : 0;
+
+          const shapes =
+            level >= 1
+              ? [{ c: [0, middle, 0.29], f: color }, ...frizz(color, 1, middle)]
+              : [
+                  ...(level > 0 ? frizz(color, level, middle) : []),
+                  ...body(look, color),
+                ];
+          if (!faceless) shapes.push(...eyes(mood, inks, eyeY, gaze));
+          return shapes;
+        }
+
+        function spark(color) {
+          return [
+            {
+              d: "M0.02 0.26L-0.07 0.08L0.06 0.02L-0.05 -0.14L0.03 -0.27",
+              s: color,
+              w: 0.075,
+            },
+          ];
+        }
+
+        function yawn(color, turn = 0) {
+          const squeeze = 0.03 * Math.sin(2 * Math.PI * turn);
+          const rx = r3(0.2 + squeeze);
+          const ry = r3(0.2 - squeeze);
+          return [
+            {
+              d: `M${-rx} 0.04A${rx} ${ry} 0 1 0 ${rx} 0.04A${rx} ${ry} 0 1 0 ${-rx} 0.04Z`,
+              s: color,
+              w: 0.06,
+            },
+            { d: "M-0.12 -0.3L-0.12 -0.38", s: color, w: 0.045 },
+            { d: "M0 -0.33L0 -0.44", s: color, w: 0.045 },
+            { d: "M0.12 -0.3L0.12 -0.38", s: color, w: 0.045 },
+          ];
+        }
+
+        function tuft(color) {
+          return [
+            { d: "M0 0.08L-0.09 -0.07", s: color, w: 0.05 },
+            { d: "M0 0.08L0 -0.11", s: color, w: 0.05 },
+            { d: "M0 0.08L0.09 -0.07", s: color, w: 0.05 },
+          ];
+        }
+
+        function bolt(x0, y0, x1, y1, color, pick, width = 0.09) {
+          const length = Math.hypot(x1 - x0, y1 - y0);
+          const steps = Math.max(3, Math.round(length / 0.3));
+          const nx = -(y1 - y0) / (length || 1);
+          const ny = (x1 - x0) / (length || 1);
+          let d = `M${r3(x0)} ${r3(y0)}`;
+          for (let index = 1; index < steps; index++) {
+            const share = index / steps;
+            const wild =
+              0.6 + 0.4 * Math.abs(Math.sin(pick * 12.9898 + index * 78.233));
+            const jag = 0.13 * wild * (index % 2 === 0 ? 1 : -1);
+            d += `L${r3(x0 + (x1 - x0) * share + nx * jag)} ${r3(y0 + (y1 - y0) * share + ny * jag)}`;
+          }
+          d += `L${r3(x1)} ${r3(y1)}`;
+          return [{ d, s: color, w: width }];
+        }
+
+        function svg(
+          shapes,
+          { x, y, size, turn = 0, sx = 1, sy = 1, alpha = 1 },
+        ) {
+          const parts = shapes.map((shape) => {
+            if (shape.c)
+              return `<circle cx="${shape.c[0]}" cy="${shape.c[1]}" r="${shape.c[2]}" fill="${shape.f}"/>`;
+            if (shape.e) {
+              return `<ellipse cx="${shape.e[0]}" cy="${shape.e[1]}" rx="${shape.e[2]}" ry="${shape.e[3]}" fill="${shape.f}"/>`;
+            }
+            if (shape.s) {
+              return `<path d="${shape.d}" fill="none" stroke="${shape.s}" stroke-width="${shape.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+            }
+            return `<path d="${shape.d}" fill="${shape.f}"/>`;
+          });
+          const transform =
+            `translate(${r3(x)} ${r3(y)})` +
+            (turn ? ` rotate(${r3(turn)})` : "") +
+            ` scale(${r3(size * sx)} ${r3(size * sy)})`;
+          const fade = alpha < 1 ? ` opacity="${r3(alpha)}"` : "";
+          return `<g transform="${transform}"${fade}>${parts.join("")}</g>`;
+        }
+
+        function paint(
+          ctx,
+          shapes,
+          { x, y, size, turn = 0, sx = 1, sy = 1, alpha = 1 },
+        ) {
+          ctx.save();
+          ctx.translate(x, y);
+          if (turn) ctx.rotate((turn * Math.PI) / 180);
+          ctx.scale(size * sx, size * sy);
+          ctx.globalAlpha *= alpha;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          for (const shape of shapes) {
+            if (shape.c) {
+              ctx.fillStyle = shape.f ?? "#000";
+              ctx.beginPath();
+              ctx.arc(shape.c[0], shape.c[1], shape.c[2], 0, 2 * Math.PI);
+              ctx.fill();
+            } else if (shape.e) {
+              ctx.fillStyle = shape.f ?? "#000";
+              ctx.beginPath();
+              ctx.ellipse(
+                shape.e[0],
+                shape.e[1],
+                shape.e[2],
+                shape.e[3],
+                0,
+                0,
+                2 * Math.PI,
+              );
+              ctx.fill();
+            } else if (shape.d && shape.s) {
+              ctx.strokeStyle = shape.s;
+              ctx.lineWidth = shape.w ?? 0.05;
+              ctx.stroke(new Path2D(shape.d));
+            } else if (shape.d) {
+              ctx.fillStyle = shape.f ?? "#000";
+              ctx.fill(new Path2D(shape.d));
+            }
+          }
+          ctx.restore();
+        }
+
+        return {
+          PALETTES,
+          LOOKS,
+          body,
+          frizz,
+          eyes,
+          fuzzball,
+          spark,
+          yawn,
+          tuft,
+          bolt,
+          svg,
+          paint,
+        };
+      })();
+
+      M["sound/synth.mjs"] = (() => {
+        const RATE = 44100;
+
+        function dice(seed) {
+          let state = seed >>> 0;
+          return () => {
+            state = (state + 0x6d2b79f5) >>> 0;
+            let mixed = state;
+            mixed = Math.imul(mixed ^ (mixed >>> 15), mixed | 1);
+            mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
+            return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+
+        function shape(t, length, attack, curve) {
+          if (t < 0 || t >= length) return 0;
+          if (t < attack) return t / attack;
+          const left = 1 - (t - attack) / (length - attack);
+          return Math.pow(left, curve);
+        }
+
+        function cycle(wave, phase) {
+          if (wave === "triangle") return 1 - 4 * Math.abs(phase - 0.5);
+          if (wave === "square") return phase < 0.5 ? 0.6 : -0.6;
+          if (wave === "saw") return 0.7 * (2 * phase - 1);
+          return Math.sin(2 * Math.PI * phase);
+        }
+
+        function render(recipe, seed = 1) {
+          const tones = recipe.tones ?? [];
+          const hiss = recipe.hiss ?? [];
+          const end = Math.max(
+            0,
+            ...tones.map((tone) => tone.at + tone.for),
+            ...hiss.map((one) => one.at + one.for),
+          );
+          const out = new Float32Array(Math.ceil((end + 0.01) * RATE));
+
+          for (const tone of tones) {
+            const first = Math.floor(tone.at * RATE);
+            const count = Math.floor(tone.for * RATE);
+            let phase = 0;
+            for (let index = 0; index < count; index++) {
+              const t = index / RATE;
+              const along = t / tone.for;
+              let pitch =
+                tone.from * Math.pow((tone.to ?? tone.from) / tone.from, along);
+              if (tone.wobble)
+                pitch *=
+                  1 +
+                  (tone.wobbleBy ?? 0.02) *
+                    Math.sin(2 * Math.PI * tone.wobble * t);
+              phase = (phase + pitch / RATE) % 1;
+              let loud =
+                (tone.gain ?? 0.5) *
+                shape(t, tone.for, tone.attack ?? 0.005, tone.curve ?? 2);
+              if (tone.flutter)
+                loud *=
+                  0.55 +
+                  0.45 * Math.sign(Math.sin(2 * Math.PI * tone.flutter * t));
+              out[first + index] =
+                out[first + index] + loud * cycle(tone.wave ?? "sine", phase);
+            }
+          }
+
+          hiss.forEach((one, voice) => {
+            const roll = dice(seed * 977 + voice * 131 + 7);
+            const first = Math.floor(one.at * RATE);
+            const count = Math.floor(one.for * RATE);
+            // A state-variable filter, taking its band-pass output.
+            let low = 0;
+            let band = 0;
+            const damp = 1 / (one.width ?? 2);
+            for (let index = 0; index < count; index++) {
+              const t = index / RATE;
+              const along = t / one.for;
+              const middle =
+                one.from * Math.pow((one.to ?? one.from) / one.from, along);
+              const f =
+                2 * Math.sin((Math.PI * Math.min(middle, RATE / 6.5)) / RATE);
+              const high = roll() * 2 - 1 - low - damp * band;
+              band += f * high;
+              low += f * band;
+              let loud =
+                (one.gain ?? 0.5) *
+                shape(t, one.for, one.attack ?? 0.003, one.curve ?? 2);
+              if (one.flutter)
+                loud *=
+                  0.5 +
+                  0.5 * Math.sign(Math.sin(2 * Math.PI * one.flutter * t));
+              out[first + index] = out[first + index] + loud * band;
+            }
+          });
+
+          if (recipe.soften) {
+            const k = 1 - Math.exp((-2 * Math.PI * recipe.soften) / RATE);
+            let held = 0;
+            for (let index = 0; index < out.length; index++) {
+              held += k * ((out[index] ?? 0) - held);
+              out[index] = held;
+            }
+          }
+          const gain = recipe.gain ?? 1;
+          // A few milliseconds of fade at the end, so no sound stops on a click.
+          const fade = Math.floor(0.004 * RATE);
+          for (let index = 0; index < out.length; index++) {
+            const tail = Math.min(1, (out.length - 1 - index) / fade);
+            out[index] = Math.max(-1, Math.min(1, out[index] * gain * tail));
+          }
+          return out;
+        }
+
+        function note(semitones) {
+          return 440 * Math.pow(2, semitones / 12);
+        }
+
+        function measure(samples) {
+          let peak = 0;
+          let squares = 0;
+          for (const sample of samples) {
+            peak = Math.max(peak, Math.abs(sample));
+            squares += sample * sample;
+          }
+          // The spectrum, by a plain Fourier transform of windowed pieces.
+          const size = 2048;
+          const power = new Float64Array(size / 2);
+          for (let start = 0; start < samples.length; start += size / 2) {
+            const re = new Float64Array(size);
+            const im = new Float64Array(size);
+            for (let index = 0; index < size; index++) {
+              const window =
+                0.5 - 0.5 * Math.cos((2 * Math.PI * index) / (size - 1));
+              re[index] = (samples[start + index] ?? 0) * window;
+            }
+            transform(re, im);
+            for (let bin = 0; bin < size / 2; bin++) {
+              power[bin] = power[bin] + re[bin] ** 2 + im[bin] ** 2;
+            }
+          }
+          let total = 0;
+          let weighted = 0;
+          let phone = 0;
+          power.forEach((value, bin) => {
+            const hertz = (bin * RATE) / size;
+            total += value;
+            weighted += value * hertz;
+            if (hertz >= 300 && hertz <= 5000) phone += value;
+          });
+          const db = (value) =>
+            Math.round(200 * Math.log10(Math.max(value, 1e-6))) / 10;
+          return {
+            ms: Math.round((1000 * samples.length) / RATE),
+            peak: db(peak),
+            loudness: db(Math.sqrt(squares / Math.max(1, samples.length))),
+            middle: total > 0 ? Math.round(weighted / total) : 0,
+            phone: total > 0 ? Math.round((100 * phone) / total) / 100 : 0,
+          };
+        }
+
+        function transform(re, im) {
+          const size = re.length;
+          for (let index = 1, swap = 0; index < size; index++) {
+            let bit = size >> 1;
+            for (; swap & bit; bit >>= 1) swap ^= bit;
+            swap ^= bit;
+            if (index < swap) {
+              const keptRe = re[index];
+              re[index] = re[swap];
+              re[swap] = keptRe;
+              const keptIm = im[index];
+              im[index] = im[swap];
+              im[swap] = keptIm;
+            }
+          }
+          for (let span = 2; span <= size; span <<= 1) {
+            const angle = (-2 * Math.PI) / span;
+            for (let start = 0; start < size; start += span) {
+              for (let index = 0; index < span / 2; index++) {
+                const cos = Math.cos(angle * index);
+                const sin = Math.sin(angle * index);
+                const a = start + index;
+                const b = a + span / 2;
+                const bRe = re[b] * cos - im[b] * sin;
+                const bIm = re[b] * sin + im[b] * cos;
+                re[b] = re[a] - bRe;
+                im[b] = im[a] - bIm;
+                re[a] = re[a] + bRe;
+                im[a] = im[a] + bIm;
+              }
+            }
+          }
+        }
+
+        return { RATE, render, note, measure };
+      })();
+
+      M["sound/sounds.mjs"] = (() => {
+        const { note } = M["sound/synth.mjs"];
+
+        const LADDER = [3, 5, 7, 10, 12, 15, 17, 19];
+
+        const LADDER_HOLDS = 1.5;
+
+        function wake(rung) {
+          const pitch = note(LADDER[rung]);
+          return {
+            tones: [
+              {
+                at: 0,
+                for: 0.09,
+                from: pitch * 0.72,
+                to: pitch,
+                gain: 0.5,
+                curve: 1.6,
+              },
+              { at: 0.06, for: 0.17, from: pitch, gain: 0.42, curve: 2.4 },
+              {
+                at: 0.06,
+                for: 0.12,
+                from: pitch * 2,
+                wave: "triangle",
+                gain: 0.1,
+                curve: 3,
+              },
+            ],
+            hiss: [
+              {
+                at: 0,
+                for: 0.05,
+                from: 2600,
+                to: 3600,
+                width: 2,
+                gain: 0.16,
+                curve: 3,
+              },
+            ],
+            gain: 0.6,
+          };
+        }
+
+        function run(semitones, every, each, more = {}) {
+          return semitones.map((semitone, index) => ({
+            at: index * every,
+            for: each,
+            from: note(semitone),
+            ...more,
+          }));
+        }
+
+        const SOUNDS = [
+          {
+            name: "spark",
+            when: "You send up a spark.",
+            often: "all the time",
+            recipe: {
+              tones: [
+                {
+                  at: 0,
+                  for: 0.055,
+                  from: 950,
+                  to: 1900,
+                  gain: 0.5,
+                  curve: 2.6,
+                },
+              ],
+              hiss: [
+                {
+                  at: 0,
+                  for: 0.03,
+                  from: 3200,
+                  width: 2.5,
+                  gain: 0.12,
+                  curve: 3,
+                },
+              ],
+              gain: 0.3,
+            },
+          },
+          ...LADDER.map((_, rung) => ({
+            name: `wake-${rung + 1}`,
+            when:
+              rung === 0
+                ? "A sleepyhead wakes."
+                : `A sleepyhead wakes within ${LADDER_HOLDS} seconds of the one before, ${rung} up the ladder.`,
+            often: rung < 3 ? "often" : "now and then",
+            recipe: wake(rung),
+          })),
+          {
+            name: "stir",
+            when: "A deep sleeper takes its first spark and stirs.",
+            often: "often",
+            recipe: {
+              tones: [
+                {
+                  at: 0,
+                  for: 0.14,
+                  from: 415,
+                  to: 330,
+                  wave: "triangle",
+                  gain: 0.5,
+                  attack: 0.015,
+                  curve: 1.6,
+                  wobble: 14,
+                  wobbleBy: 0.03,
+                },
+              ],
+              soften: 2200,
+              gain: 0.6,
+            },
+          },
+          {
+            name: "yawn",
+            when: "A yawner sends down a yawn.",
+            often: "often",
+            recipe: {
+              tones: [
+                {
+                  at: 0,
+                  for: 0.46,
+                  from: 640,
+                  to: 370,
+                  gain: 0.5,
+                  attack: 0.09,
+                  curve: 1.3,
+                  wobble: 5,
+                  wobbleBy: 0.015,
+                },
+              ],
+              hiss: [
+                {
+                  at: 0.02,
+                  for: 0.4,
+                  from: 1100,
+                  to: 600,
+                  width: 1.4,
+                  gain: 0.07,
+                  attack: 0.1,
+                  curve: 1.2,
+                },
+              ],
+              gain: 0.42,
+            },
+          },
+          {
+            name: "pop",
+            when: "A spark pops a yawn.",
+            often: "now and then",
+            recipe: {
+              tones: [
+                { at: 0, for: 0.045, from: 700, to: 1150, gain: 0.4, curve: 2 },
+              ],
+              hiss: [
+                {
+                  at: 0,
+                  for: 0.05,
+                  from: 1800,
+                  to: 2700,
+                  width: 3,
+                  gain: 0.4,
+                  curve: 2.5,
+                },
+              ],
+              gain: 0.5,
+            },
+          },
+          {
+            name: "drowsy",
+            when: "A yawn reaches you.",
+            often: "now and then",
+            recipe: {
+              tones: [
+                {
+                  at: 0,
+                  for: 0.14,
+                  from: note(7),
+                  wave: "triangle",
+                  gain: 0.5,
+                  attack: 0.01,
+                  curve: 1.5,
+                },
+                {
+                  at: 0.11,
+                  for: 0.15,
+                  from: note(3),
+                  wave: "triangle",
+                  gain: 0.5,
+                  attack: 0.01,
+                  curve: 1.5,
+                },
+                {
+                  at: 0.22,
+                  for: 0.27,
+                  from: note(0),
+                  to: note(-1),
+                  wave: "triangle",
+                  gain: 0.5,
+                  attack: 0.01,
+                  curve: 1.3,
+                  wobble: 4,
+                  wobbleBy: 0.02,
+                },
+              ],
+              soften: 2400,
+              gain: 0.56,
+            },
+          },
+          {
+            name: "wide",
+            when: "You wake up again.",
+            often: "now and then",
+            recipe: {
+              tones: run([3, 10], 0.065, 0.1, { gain: 0.5, curve: 2 }),
+              gain: 0.5,
+            },
+          },
+          {
+            name: "rock",
+            when: "A tumbler starts to rock.",
+            often: "often",
+            recipe: {
+              tones: [0, 0.2, 0.4].map((at) => ({
+                at,
+                for: 0.06,
+                from: 520,
+                to: 330,
+                wave: "triangle",
+                gain: 0.55,
+                curve: 2.5,
+              })),
+              hiss: [0, 0.2, 0.4].map((at) => ({
+                at,
+                for: 0.03,
+                from: 900,
+                width: 2,
+                gain: 0.25,
+                curve: 3,
+              })),
+              gain: 0.55,
+            },
+          },
+          {
+            name: "roll",
+            when: "A tumbler rolls out of the flock.",
+            often: "often",
+            recipe: {
+              tones: [
+                {
+                  at: 0,
+                  for: 0.36,
+                  from: 900,
+                  to: 430,
+                  wave: "triangle",
+                  gain: 0.5,
+                  attack: 0.02,
+                  curve: 1.2,
+                  wobble: 9,
+                  wobbleBy: 0.03,
+                },
+              ],
+              gain: 0.36,
+            },
+          },
+          {
+            name: "land",
+            when: "A sleepyhead lands on your rug.",
+            often: "now and then",
+            recipe: {
+              tones: [
+                { at: 0, for: 0.17, from: 300, to: 170, gain: 0.3, curve: 2 },
+                {
+                  at: 0,
+                  for: 0.11,
+                  from: 700,
+                  to: 400,
+                  wave: "triangle",
+                  gain: 0.7,
+                  curve: 2,
+                },
+              ],
+              hiss: [
+                {
+                  at: 0,
+                  for: 0.09,
+                  from: 1100,
+                  to: 600,
+                  width: 1.2,
+                  gain: 0.5,
+                  curve: 2.5,
+                },
+              ],
+              gain: 0.5,
+            },
+          },
+          {
+            name: "push",
+            when: "You start to push a sleepyhead on your rug.",
+            often: "now and then",
+            recipe: {
+              hiss: [
+                {
+                  at: 0,
+                  for: 0.24,
+                  from: 600,
+                  to: 1700,
+                  width: 2.2,
+                  gain: 0.5,
+                  attack: 0.12,
+                  curve: 1.5,
+                },
+              ],
+              tones: [
+                {
+                  at: 0.02,
+                  for: 0.2,
+                  from: 300,
+                  to: 420,
+                  wave: "triangle",
+                  gain: 0.2,
+                  attack: 0.1,
+                  curve: 1.5,
+                },
+              ],
+              gain: 0.5,
+            },
+          },
+          {
+            name: "ready",
+            when: "Your static is full.",
+            often: "now and then",
+            recipe: {
+              tones: [
+                { at: 0, for: 0.13, from: note(19), gain: 0.45, curve: 2 },
+                {
+                  at: 0.09,
+                  for: 0.3,
+                  from: note(26),
+                  gain: 0.45,
+                  curve: 2,
+                  flutter: 28,
+                },
+              ],
+              hiss: [
+                {
+                  at: 0.09,
+                  for: 0.22,
+                  from: 3600,
+                  width: 3,
+                  gain: 0.07,
+                  curve: 2,
+                  flutter: 28,
+                },
+              ],
+              gain: 0.55,
+            },
+          },
+          {
+            name: "jolt",
+            when: "You press Jolt with static full.",
+            often: "rarely",
+            recipe: {
+              tones: [
+                {
+                  at: 0,
+                  for: 0.3,
+                  from: 330,
+                  to: 1500,
+                  wave: "saw",
+                  gain: 0.5,
+                  curve: 0.7,
+                },
+                {
+                  at: 0,
+                  for: 0.12,
+                  from: 440,
+                  to: 330,
+                  wave: "square",
+                  gain: 0.3,
+                  curve: 2,
+                },
+              ],
+              hiss: [
+                {
+                  at: 0,
+                  for: 0.34,
+                  from: 1300,
+                  to: 3400,
+                  width: 1.4,
+                  gain: 0.5,
+                  curve: 0.9,
+                  flutter: 52,
+                },
+              ],
+              gain: 0.95,
+            },
+          },
+          {
+            name: "wave",
+            when: "A new flock comes in.",
+            often: "now and then",
+            recipe: {
+              tones: run([10, 7], 0.2, 0.28, {
+                gain: 0.5,
+                attack: 0.03,
+                curve: 1.6,
+                wobble: 4,
+                wobbleBy: 0.008,
+              }),
+              soften: 3000,
+              gain: 0.5,
+            },
+          },
+          {
+            name: "cleared",
+            when: "The whole flock is awake.",
+            often: "now and then",
+            recipe: {
+              tones: [
+                ...run([3, 7, 10], 0.085, 0.14, {
+                  wave: "triangle",
+                  gain: 0.5,
+                  curve: 2,
+                }),
+                {
+                  at: 0.255,
+                  for: 0.23,
+                  from: note(15),
+                  wave: "triangle",
+                  gain: 0.5,
+                  curve: 2,
+                },
+                { at: 0.255, for: 0.23, from: note(3), gain: 0.2, curve: 2 },
+              ],
+              gain: 0.62,
+            },
+          },
+          {
+            name: "low",
+            when: "The flock comes within 2 widths of your rug, once a wave.",
+            often: "rarely",
+            recipe: {
+              tones: [0, 0.2].flatMap((at) => [
+                {
+                  at,
+                  for: 0.15,
+                  from: note(0),
+                  gain: 0.5,
+                  attack: 0.02,
+                  curve: 1.4,
+                },
+                {
+                  at,
+                  for: 0.15,
+                  from: note(12),
+                  wave: "triangle",
+                  gain: 0.18,
+                  attack: 0.02,
+                  curve: 1.6,
+                },
+              ]),
+              gain: 0.5,
+            },
+          },
+          {
+            name: "over",
+            when: "A sleepyhead in the flock reaches your rug, and you nod off.",
+            often: "rarely",
+            recipe: {
+              tones: [
+                ...run([10, 7, 5], 0.3, 0.36, {
+                  gain: 0.5,
+                  attack: 0.03,
+                  curve: 1.5,
+                }),
+                {
+                  at: 0.9,
+                  for: 0.8,
+                  from: note(3),
+                  gain: 0.5,
+                  attack: 0.03,
+                  curve: 1.4,
+                  wobble: 3.5,
+                  wobbleBy: 0.012,
+                },
+                {
+                  at: 0.9,
+                  for: 0.8,
+                  from: note(-9),
+                  gain: 0.22,
+                  attack: 0.03,
+                  curve: 1.4,
+                },
+              ],
+              soften: 2600,
+              gain: 0.5,
+            },
+          },
+          {
+            name: "best",
+            when: "A game ends with a new best.",
+            often: "rarely",
+            recipe: {
+              tones: [
+                ...run([3, 7, 10, 15], 0.08, 0.13, {
+                  wave: "triangle",
+                  gain: 0.5,
+                  curve: 2,
+                }),
+                {
+                  at: 0.32,
+                  for: 0.5,
+                  from: note(19),
+                  wave: "triangle",
+                  gain: 0.5,
+                  curve: 1.8,
+                  flutter: 14,
+                },
+                { at: 0.32, for: 0.5, from: note(7), gain: 0.2, curve: 1.8 },
+              ],
+              hiss: [
+                {
+                  at: 0.32,
+                  for: 0.3,
+                  from: 3400,
+                  width: 3,
+                  gain: 0.06,
+                  curve: 2,
+                  flutter: 14,
+                },
+              ],
+              gain: 0.66,
+            },
+          },
+          {
+            name: "start",
+            when: "A game starts.",
+            often: "rarely",
+            recipe: {
+              tones: run([10, 15], 0.07, 0.12, { gain: 0.5, curve: 2 }),
+              gain: 0.42,
+            },
+          },
+          {
+            name: "pause",
+            when: "The game pauses.",
+            often: "rarely",
+            recipe: {
+              tones: run([7, 3], 0.06, 0.08, {
+                wave: "triangle",
+                gain: 0.5,
+                curve: 2,
+              }),
+              gain: 0.34,
+            },
+          },
+          {
+            name: "resume",
+            when: "The game resumes.",
+            often: "rarely",
+            recipe: {
+              tones: run([3, 7], 0.06, 0.08, {
+                wave: "triangle",
+                gain: 0.5,
+                curve: 2,
+              }),
+              gain: 0.34,
+            },
+          },
+          {
+            name: "button",
+            when: "You press a button on a card or in the settings.",
+            often: "now and then",
+            recipe: {
+              tones: [
+                {
+                  at: 0,
+                  for: 0.035,
+                  from: 1050,
+                  to: 900,
+                  wave: "triangle",
+                  gain: 0.5,
+                  curve: 2.5,
+                },
+              ],
+              gain: 0.3,
+            },
+          },
+        ];
+
+        return { LADDER, LADDER_HOLDS, SOUNDS };
+      })();
+
+      M["words.mjs"] = (() => {
+        const NAME = "Fuzz Snooze";
+
+        const BLURB = "Wake the sleepyheads before they land on your rug.";
+
+        const META =
+          "A gentle arcade game with fuzzballs, free in your browser. Wake the sleeping flock with sparks of static before it lands on your rug.";
+
+        const LABELS = {
+          pause: "Pause",
+          menu: "Menu",
+          jolt: "Jolt",
+          close: "Close",
+          score: "Score",
+          wave: "Wave",
+          best: "Best",
+          strip: "Drag to slide",
+          settings: "Settings",
+          help: "How to play",
+          kinds: "Sleepyheads",
+          keys: "Keys",
+          touch: "Touch",
+        };
+
+        const HELP_TOP =
+          "Wake the sleepyheads before they land on your rug. Slide under them and send up sparks. A spark wakes the first sleepyhead it hits. A Deep sleeper takes 2 sparks. When the whole flock is awake, the next wave comes. If a sleepyhead in the flock reaches your rug, the game is over.";
+
+        const HELP_SECTIONS = [
+          {
+            lead: "Static.",
+            words:
+              "Sliding builds static, and your fur stands up. When your static is full, press Jolt. A jolt wakes the first sleepyhead above you and every sleepyhead of the same kind that touches it. Each of them scores double.",
+          },
+          {
+            lead: "Yawns.",
+            words:
+              "If a yawn reaches you, you get drowsy for a moment. You slow down, your sparks stop and you lose your static. A spark pops a yawn.",
+          },
+          {
+            lead: "The last 3.",
+            words:
+              "The last 3 sleepyheads of a flock roll out one after another. If you wake a sleepyhead in the air, it scores 100.",
+          },
+        ];
+
+        const HELP_SCORE = {
+          lead: "Score.",
+          words:
+            "The higher a sleepyhead is when you wake it, the more it scores.",
+          rows: [
+            ["A sleepyhead", "10 to 50"],
+            ["A Deep sleeper", "Double"],
+            ["With a jolt", "Double"],
+            ["In the air", "100"],
+            ["On your rug", "Always 10"],
+            ["A cleared wave", "100 for each wave so far"],
+          ],
+        };
+
+        const CONTROLS = [
+          ["Slide", "← → or A D", "Drag"],
+          ["Spark", "Hold Space", "Touch and hold"],
+          ["Jolt", "X or ↑", "Jolt"],
+          ["Pause", "P or Esc", "Pause"],
+        ];
+
+        const KEY_HINTS = [
+          ["← →", "Slide"],
+          ["Space", "Spark"],
+          ["X", "Jolt"],
+          ["P", "Pause"],
+        ];
+
+        const KIND_WORDS = [
+          {
+            kind: "s",
+            name: "Light sleeper",
+            does: "Wakes with 1 spark.",
+            wave: 1,
+          },
+          {
+            kind: "y",
+            name: "Yawner",
+            does: "Sends down yawns. Wakes with 1 spark.",
+            wave: 2,
+          },
+          {
+            kind: "d",
+            name: "Deep sleeper",
+            does: "Wakes with 2 sparks, and scores double.",
+            wave: 3,
+          },
+          {
+            kind: "t",
+            name: "Tumbler",
+            does: "Rolls out of the flock and lands on your rug. Push it to wake it.",
+            wave: 4,
+          },
+          {
+            kind: "k",
+            name: "Sinker",
+            does: "Pulls the flock down faster until you wake it.",
+            wave: 6,
+          },
+        ];
+
+        const SETTINGS = [
+          { name: "Play sounds", options: ["On", "Off"], under: "" },
+          {
+            name: "Speed",
+            options: ["Normal", "Slow"],
+            under:
+              "On Slow, the sleepyheads move at 3/4 speed. Changing this starts a new game.",
+          },
+          {
+            name: "Touch controls",
+            options: ["Drag", "Buttons", "Tap"],
+            under:
+              "Buttons shows a left and a right button. Tap slides you to where you tap.",
+          },
+          {
+            name: "Always spark",
+            options: ["Off", "On"],
+            under: "Sparks fly on their own.",
+          },
+          {
+            name: "Drag speed",
+            options: ["Normal", "Slow", "Fast"],
+            under:
+              "Slow moves you half as far as your finger. Fast moves you 1.5 times as far.",
+          },
+          {
+            name: "Less motion",
+            options: ["Off", "On"],
+            under:
+              "The sky doesn't shake and you don't lean. A woken sleepyhead floats straight up and leaves less fluff.",
+          },
+        ];
+
+        function overLines(wave, score) {
+          return [
+            `A sleepyhead landed on wave ${wave}.`,
+            `Score ${score.toLocaleString("en-US")}`,
+          ];
+        }
+
+        const CARDS = {
+          start: {
+            title: NAME,
+            lines: ["Wake the sleepyheads", "before they land on your rug."],
+            buttons: ["Play", "How to play"],
+          },
+          paused: {
+            title: "Paused",
+            lines: [],
+            buttons: ["Resume", "New game"],
+          },
+          over: {
+            title: "Game over",
+            lines: overLines(12, 16200),
+            buttons: ["Try again"],
+          },
+          best: {
+            title: "New best!",
+            lines: overLines(12, 21350),
+            buttons: ["Try again"],
+          },
+          newGame: {
+            title: "Start a new game?",
+            lines: ["You'll lose the game in progress."],
+            buttons: ["New game", "Cancel"],
+          },
+        };
+
+        const PROMPTS = {
+          keys: "Press ← or → to start.",
+          touch: "Drag to start.",
+          ready: "Jolt ready",
+
+          cleared: (wave) => `Wave ${wave} cleared!`,
+
+          wave: (wave, name) => `Wave ${wave}: ${name}`,
+        };
+
+        const SPOKEN = {
+          board: `${NAME}, the sky. Left and Right: slide. Space: spark. X: jolt. P: pause.`,
+
+          wave: (wave, name, count) =>
+            `Wave ${wave}, ${name}. ${count} sleepyheads.`,
+          ready: "Jolt ready.",
+          drowsy: "Drowsy. Static lost.",
+          low: "The flock is low.",
+
+          cleared: (wave, score) =>
+            `Wave ${wave} cleared. Score ${score.toLocaleString("en-US")}.`,
+
+          paused: (wave, score) =>
+            `Paused on wave ${wave}. Score ${score.toLocaleString("en-US")}. Press Enter to resume.`,
+
+          over: (wave, score) =>
+            `Game over. ${overLines(wave, score).join(" ")}.`,
+        };
+
+        return {
+          NAME,
+          BLURB,
+          META,
+          LABELS,
+          HELP_TOP,
+          HELP_SECTIONS,
+          HELP_SCORE,
+          CONTROLS,
+          KEY_HINTS,
+          KIND_WORDS,
+          SETTINGS,
+          overLines,
+          CARDS,
+          PROMPTS,
+          SPOKEN,
+        };
+      })();
+
+      M["mocks/view.mjs"] = (() => {
+        const { LOOKS, bolt, fuzzball, spark, tuft, yawn } = M["art/fuzz.mjs"];
+        const { whereIs } = M["sketch/engine.mjs"];
+
+        function newView(lessMotion = false) {
+          return { t: 0, effects: [], shake: 0, lessMotion };
+        }
+
+        const SPECKS = [
+          [0.08, 0.93],
+          [0.22, 0.82],
+          [0.41, 0.95],
+          [0.63, 0.88],
+          [0.86, 0.94],
+          [0.94, 0.74],
+          [0.05, 0.62],
+          [0.31, 0.58],
+          [0.55, 0.69],
+          [0.78, 0.55],
+          [0.15, 0.4],
+          [0.47, 0.37],
+          [0.71, 0.33],
+          [0.92, 0.42],
+          [0.28, 0.22],
+          [0.6, 0.18],
+        ];
+
+        function follow(view, game) {
+          const dt = game.rules.step;
+          view.t += dt;
+          view.shake *= 0.86;
+          for (const effect of view.effects) effect.t += dt;
+          view.effects = view.effects.filter((effect) => {
+            const lasts =
+              effect.type === "float" ? 3 : effect.type === "bolt" ? 0.16 : 0.5;
+            return effect.t < lasts;
+          });
+          for (const event of game.events) {
+            if (event.type === "wake" && event.kind) {
+              view.effects.push({
+                type: "float",
+                x: event.x,
+                y: event.y,
+                t: 0,
+                kind: event.kind,
+                pick: view.t,
+              });
+              view.effects.push({ type: "ring", x: event.x, y: event.y, t: 0 });
+              const tufts = view.lessMotion ? 1 : 4;
+              for (let index = 0; index < tufts; index++) {
+                const angle = (2 * Math.PI * (index + 0.5)) / 4 + view.t;
+                view.effects.push({
+                  type: "tuft",
+                  x: event.x,
+                  y: event.y,
+                  t: 0,
+                  kind: event.kind,
+                  dx: Math.cos(angle),
+                  dy: Math.sin(angle),
+                });
+              }
+            } else if (event.type === "pop") {
+              view.effects.push({ type: "pop", x: event.x, y: event.y, t: 0 });
+            } else if (event.type === "stir" || event.type === "land") {
+              view.effects.push({ type: "ring", x: event.x, y: event.y, t: 0 });
+            } else if (event.type === "drowsy") {
+              view.effects.push({ type: "puff", x: event.x, y: event.y, t: 0 });
+            } else if (event.type === "jolt") {
+              if (!view.lessMotion) view.shake = 0.12;
+              const flock = game.flock;
+              const struck = flock
+                ? flock.sleepers.filter((sleeper) => sleeper.wakeIn >= 0)
+                : [];
+              struck.sort((a, b) => a.wakeIn - b.wakeIn);
+              struck.forEach((sleeper, index) => {
+                const to = whereIs(game, sleeper);
+                const from =
+                  index === 0
+                    ? { x: event.x, y: event.y }
+                    : whereIs(
+                        game,
+                        struck.find(
+                          (other) =>
+                            other.wakeIn < sleeper.wakeIn &&
+                            Math.abs(other.c - sleeper.c) +
+                              Math.abs(other.r - sleeper.r) ===
+                              1,
+                        ) ?? sleeper,
+                      );
+                view.effects.push({
+                  type: "bolt",
+                  x: from.x,
+                  y: from.y,
+                  x1: to.x,
+                  y1: to.y,
+                  t: -Math.max(0, sleeper.wakeIn - game.rules.joltStep),
+                  pick: index + 1,
+                });
+              });
+              if (struck.length === 0) {
+                view.effects.push({
+                  type: "bolt",
+                  x: event.x,
+                  y: event.y,
+                  x1: event.x,
+                  y1: event.y + 2.5,
+                  t: 0,
+                  pick: 9,
+                });
+              }
+              for (const [from, to] of [
+                [event.x, 0.5],
+                [event.x, game.rules.fieldW - 0.5],
+              ]) {
+                view.effects.push({
+                  type: "bolt",
+                  x: from,
+                  y: 0.95,
+                  x1: to,
+                  y1: 0.95,
+                  t: 0,
+                  pick: 5,
+                });
+              }
+            }
+          }
+        }
+
+        function draw(game, view, palette) {
+          const out = [];
+          const inks = { eye: palette.eye, glint: palette.glint };
+          const still = view.lessMotion;
+          const you = game.you;
+          const W = game.rules.fieldW;
+          const H = game.rules.fieldH;
+
+          // The sky's specks, and the rug with its bands and fringe.
+          out.push({
+            shapes: SPECKS.map(([x, y]) => ({
+              c: [x * W, -y * H, 0.045],
+              f: palette.speck,
+            })),
+            x: 0,
+            y: 0,
+          });
+
+          const rug = [
+            {
+              d: `M0.12 -0.04L${W - 0.12} -0.04L${W - 0.12} -0.9L0.12 -0.9Z`,
+              f: palette.rug,
+            },
+          ];
+          for (let x = 0.45; x < W - 0.6; x += 0.6) {
+            const at = (add) => (x + add).toFixed(2);
+            rug.push({
+              d: `M${at(0)} -0.4L${at(0.15)} -0.54L${at(0.3)} -0.4L${at(0.45)} -0.54`,
+              s: palette.rugBand,
+              w: 0.05,
+            });
+          }
+          rug.push({
+            d: `M0.3 -0.2L${W - 0.3} -0.2`,
+            s: palette.rugBand,
+            w: 0.04,
+          });
+          rug.push({
+            d: `M0.3 -0.74L${W - 0.3} -0.74`,
+            s: palette.rugBand,
+            w: 0.04,
+          });
+          for (let up = 0.1; up < 0.9; up += 0.13) {
+            rug.push({
+              d: `M0.02 ${(-up).toFixed(2)}L0.12 ${(-up).toFixed(2)}`,
+              s: palette.rugFringe,
+              w: 0.035,
+            });
+            rug.push({
+              d: `M${W - 0.12} ${(-up).toFixed(2)}L${W - 0.02} ${(-up).toFixed(2)}`,
+              s: palette.rugFringe,
+              w: 0.035,
+            });
+          }
+          out.push({ shapes: rug, x: 0, y: 0 });
+
+          // Sleepyheads on the rug, which are in your way.
+          for (const sleeper of game.rug) {
+            const lean =
+              sleeper.pushed > 0
+                ? Math.sign(sleeper.x - you.x) *
+                  8 *
+                  Math.min(1, sleeper.pushed / game.rules.pushTime)
+                : 0;
+            out.push({
+              shapes: fuzzball({
+                look: LOOKS[sleeper.kind],
+                color: palette.fur[sleeper.kind],
+                inks,
+                mood: "asleep",
+                frizz:
+                  sleeper.pushed > 0
+                    ? 0.5 * (sleeper.pushed / game.rules.pushTime)
+                    : 0,
+              }),
+              x: sleeper.x,
+              y: 0.47,
+              sx: 1.06,
+              sy: 0.9,
+              turn: lean,
+            });
+          }
+
+          // You.
+          const drowsy = you.drowsy > 0;
+
+          const mood = game.over
+            ? "asleep"
+            : drowsy
+              ? "stir"
+              : you.wide > 0
+                ? "wide"
+                : "open";
+          out.push({
+            shapes: fuzzball({
+              look: "tufts",
+              color: palette.fur.you,
+              inks,
+              mood,
+              frizz: drowsy || game.over ? 0 : Math.min(0.99, you.static),
+              gaze: drowsy
+                ? [0, 0.01]
+                : [Math.max(-0.02, Math.min(0.02, you.v / 300)), -0.025],
+            }),
+            x: you.x,
+            y: 0.5,
+            sx: drowsy || game.over ? 1.06 : 1,
+            sy: drowsy || game.over ? 0.9 : 1,
+            turn: still
+              ? 0
+              : Math.max(-10, Math.min(10, you.v * 1.4)) +
+                (you.pushing !== 0 ? you.pushing * 8 : 0),
+          });
+
+          // The flock.
+          const flock = game.flock;
+          if (flock) {
+            for (const sleeper of flock.sleepers) {
+              const at = whereIs(game, sleeper);
+              const breath = still
+                ? 0
+                : 0.02 * Math.sin(view.t * 2.2 + sleeper.id);
+              const struck = sleeper.wakeIn >= 0;
+              const yawning = sleeper.telling;
+              const rocking = sleeper.rocking >= 0;
+
+              const face = struck
+                ? "wide"
+                : sleeper.stirring
+                  ? "stir"
+                  : yawning
+                    ? "squeeze"
+                    : "asleep";
+              out.push({
+                shapes: fuzzball({
+                  look: LOOKS[sleeper.kind],
+                  color: palette.fur[sleeper.kind],
+                  inks,
+                  mood: face,
+                  frizz: struck ? 0.7 : sleeper.stirring ? 0.45 : 0,
+                }),
+                x: at.x,
+                y: at.y - (sleeper.kind === "k" ? 0.07 : 0),
+                sx: yawning ? 0.95 : 1.04 - breath,
+                sy: yawning ? 1.1 : 0.93 + breath,
+                turn: rocking
+                  ? 16 * Math.sin(sleeper.rocking * 2 * Math.PI * 3.2)
+                  : 0,
+              });
+            }
+          }
+
+          // Tumblers on their way down.
+          for (const tumbler of game.tumblers) {
+            out.push({
+              shapes: fuzzball({
+                look: LOOKS[tumbler.kind],
+                color: palette.fur[tumbler.kind],
+                inks,
+                mood: "asleep",
+              }),
+              x: tumbler.x,
+              y: tumbler.y,
+              turn: still ? 0 : tumbler.side * 400 * tumbler.t,
+            });
+          }
+
+          for (const drifting of game.yawns) {
+            out.push({
+              shapes: yawn(palette.yawn, still ? 0 : drifting.t / 0.9),
+              x: drifting.x,
+              y: drifting.y,
+            });
+          }
+          for (const flying of game.sparks) {
+            out.push({
+              shapes: spark(palette.static),
+              x: flying.x,
+              y: flying.y,
+              size: 0.9,
+            });
+          }
+
+          // What is left for a moment after something happened.
+          for (const effect of view.effects) {
+            if (effect.t < 0) continue;
+            const t = effect.t;
+            if (effect.type === "float" && effect.kind) {
+              const start = 0.14;
+              const rising = Math.max(0, t - start);
+              const y = effect.y + 1.2 * rising + 3.4 * rising * rising;
+              if (y > H + 0.6) continue;
+              out.push({
+                shapes: fuzzball({
+                  look: LOOKS[effect.kind],
+                  color: palette.fur[effect.kind],
+                  inks,
+                  mood: t < start + 0.12 ? "wide" : "smile",
+                  frizz: t < start + 0.3 ? 1 : 0,
+                }),
+                x:
+                  effect.x +
+                  (still
+                    ? 0
+                    : 0.18 * Math.sin(rising * 5 + (effect.pick ?? 0))),
+                y,
+                size: t < start ? 1 + 1.6 * t : 1.12,
+                alpha: Math.max(0, Math.min(1, (H + 0.3 - y) / 2)),
+              });
+            } else if (effect.type === "tuft" && effect.kind) {
+              const far = 0.9 * (1 - Math.exp(-6 * t));
+              out.push({
+                shapes: tuft(palette.fur[effect.kind]),
+                x: effect.x + (effect.dx ?? 0) * far,
+                y: effect.y + (effect.dy ?? 0) * far - 0.6 * t * t,
+                size: 0.6,
+                alpha: Math.max(0, 1 - t / 0.5),
+              });
+            } else if (effect.type === "ring") {
+              const r = 0.35 + 1.6 * t;
+              out.push({
+                shapes: [
+                  {
+                    d: `M${-r} 0A${r} ${r} 0 1 0 ${r} 0A${r} ${r} 0 1 0 ${-r} 0Z`,
+                    s: palette.static,
+                    w: 0.035,
+                  },
+                ],
+                x: effect.x,
+                y: effect.y,
+                alpha: Math.max(0, 1 - t / 0.3),
+              });
+            } else if (effect.type === "pop") {
+              const r = 0.2 + 0.9 * t;
+              out.push({
+                shapes: [0, 1, 2, 3].map((quarter) => {
+                  const a = (quarter * Math.PI) / 2 + 0.4;
+                  const b = a + 0.7;
+                  return {
+                    d: `M${r * Math.cos(a)} ${r * Math.sin(a)}A${r} ${r} 0 0 1 ${r * Math.cos(b)} ${r * Math.sin(b)}`,
+                    s: palette.yawn,
+                    w: 0.05,
+                  };
+                }),
+                x: effect.x,
+                y: effect.y,
+                alpha: Math.max(0, 1 - t / 0.3),
+              });
+            } else if (effect.type === "puff") {
+              out.push({
+                shapes: yawn(palette.yawn, 0),
+                x: effect.x,
+                y: effect.y + 0.5 + 1.2 * t,
+                size: 1 + 1.5 * t,
+                alpha: Math.max(0, 0.8 - t / 0.5),
+              });
+            } else if (effect.type === "bolt") {
+              out.push({
+                shapes: bolt(
+                  effect.x,
+                  -effect.y,
+                  effect.x1 ?? effect.x,
+                  -(effect.y1 ?? effect.y),
+                  palette.static,
+                  (effect.pick ?? 1) + Math.floor(t / 0.05),
+                ),
+                x: 0,
+                y: 0,
+                alpha: Math.max(0, 1 - t / 0.16),
+              });
+            }
+          }
+          return out;
+        }
+
+        function placed(drawn, frame) {
+          return {
+            x: frame.x + drawn.x * frame.w,
+            y: frame.y + (frame.H - drawn.y) * frame.w,
+            size: (drawn.size ?? 1) * frame.w,
+            turn: drawn.turn ?? 0,
+            sx: drawn.sx ?? 1,
+            sy: drawn.sy ?? 1,
+            alpha: drawn.alpha ?? 1,
+          };
+        }
+
+        return { newView, follow, draw, placed };
+      })();
+
+      M["mocks/play.mjs"] = (() => {
+        const { PALETTES, paint } = M["art/fuzz.mjs"];
+        const { RULES, SLOW, newGame, step, whereIs } = M["sketch/engine.mjs"];
+        const { LADDER, LADDER_HOLDS, SOUNDS } = M["sound/sounds.mjs"];
+        const { RATE, render } = M["sound/synth.mjs"];
+        const { CARDS, PROMPTS, SPOKEN, overLines } = M["words.mjs"];
+        const { draw, follow, newView, placed } = M["mocks/view.mjs"];
+
+        function el(id) {
+          const found = document.getElementById(id);
+          if (!found) throw new Error(`no element with the id ${id}`);
+          return found;
+        }
+
+        const canvas = el("sky");
+        const ctx = canvas.getContext("2d");
+
+        const settings = {
+          sound: true,
+          slow: false,
+          always: false,
+          less: matchMedia("(prefers-reduced-motion: reduce)").matches,
+          light: false,
+          drag: 1,
+        };
+        try {
+          Object.assign(
+            settings,
+            JSON.parse(localStorage.getItem("fuzz-snooze-sketch") ?? "{}"),
+          );
+        } catch {
+          // A page opened from a file may have no storage, and plays without it.
+        }
+
+        let game = newGame(Date.now() % 100000, {
+          speed: settings.slow ? SLOW : 1,
+        });
+        let view = newView(settings.less);
+        let paused = false;
+        let width = 40;
+        let line = "";
+        let lineUntil = 0;
+        let rung = 0;
+        let lastWake = -9;
+        let saidLow = false;
+        let wasPushing = false;
+        let wasStarted = false;
+
+        let waiting = false;
+
+        const held = {
+          left: false,
+          right: false,
+          spark: false,
+          finger: false,
+          jolt: false,
+        };
+
+        let goTo;
+        let fingerX = 0;
+
+        // --- Sound ---------------------------------------------------------------
+
+        let audio;
+
+        const buffers = new Map();
+
+        function play(name) {
+          if (!settings.sound || !audio) return;
+          const buffer = buffers.get(name);
+          if (!buffer) return;
+          const source = audio.createBufferSource();
+          source.buffer = buffer;
+          source.connect(audio.destination);
+          source.start();
+        }
+
+        function wakeAudio() {
+          if (audio) {
+            if (audio.state === "suspended") void audio.resume();
+            return;
+          }
+          audio = new AudioContext();
+          SOUNDS.forEach((sound, index) => {
+            const samples = render(sound.recipe, index + 1);
+            const buffer = audio.createBuffer(1, samples.length, RATE);
+            buffer.getChannelData(0).set(samples);
+            buffers.set(sound.name, buffer);
+          });
+        }
+
+        // --- The game ------------------------------------------------------------
+
+        function best() {
+          try {
+            return Number(
+              localStorage.getItem(
+                settings.slow
+                  ? "fuzz-snooze-sketch-best-slow"
+                  : "fuzz-snooze-sketch-best",
+              ) ?? 0,
+            );
+          } catch {
+            return 0;
+          }
+        }
+
+        function keep(score) {
+          try {
+            localStorage.setItem(
+              "fuzz-snooze-sketch",
+              JSON.stringify(settings),
+            );
+            if (score !== undefined) {
+              localStorage.setItem(
+                settings.slow
+                  ? "fuzz-snooze-sketch-best-slow"
+                  : "fuzz-snooze-sketch-best",
+                String(score),
+              );
+            }
+          } catch {
+            // Nothing is kept where there is no storage.
+          }
+        }
+
+        function say(shown, spoken = shown, seconds = 2.6) {
+          line = shown;
+          lineUntil = performance.now() + seconds * 1000;
+          el("said").textContent = spoken;
+        }
+
+        function show(card, does = []) {
+          const box = el("card");
+          box.hidden = !card;
+          if (!card) {
+            canvas.focus();
+            return;
+          }
+          box.replaceChildren();
+          const title = document.createElement("h2");
+          title.textContent = card.title;
+          box.append(title);
+          for (const words of card.lines) {
+            const p = document.createElement("p");
+            p.textContent = words;
+            box.append(p);
+          }
+          card.buttons.forEach((label, index) => {
+            const button = document.createElement("button");
+            button.textContent = label;
+            if (index === 0) button.className = "lit";
+            button.addEventListener("click", () => {
+              wakeAudio();
+              play("button");
+              does[index]?.();
+            });
+            box.append(button);
+          });
+          box.querySelector("button")?.focus();
+        }
+
+        function fresh() {
+          game = newGame(Date.now() % 100000, {
+            speed: settings.slow ? SLOW : 1,
+          });
+          view = newView(settings.less);
+          paused = false;
+          waiting = false;
+          rung = 0;
+          saidLow = false;
+          wasStarted = false;
+          goTo = undefined;
+          show(undefined);
+          say(
+            matchMedia("(pointer: coarse)").matches
+              ? PROMPTS.touch
+              : PROMPTS.keys,
+            undefined,
+            600,
+          );
+        }
+
+        function pause() {
+          if (paused || game.over || !game.started) return;
+          paused = true;
+          play("pause");
+          el("said").textContent = SPOKEN.paused(game.wave, game.score);
+          show(CARDS.paused, [resume, fresh]);
+        }
+
+        function resume() {
+          if (!paused) return;
+          paused = false;
+          waiting = true;
+          play("resume");
+          show(undefined);
+        }
+
+        function hear() {
+          if (game.started && !wasStarted) {
+            // The first flock came in before the first move, so its line is said here.
+            wasStarted = true;
+            const first = game.flock;
+            if (first)
+              say(
+                PROMPTS.wave(game.wave, first.name),
+                SPOKEN.wave(game.wave, first.name, first.sleepers.length),
+              );
+            play("start");
+          }
+          for (const event of game.events) {
+            if (event.type === "wake") {
+              rung =
+                game.t - lastWake <= LADDER_HOLDS
+                  ? Math.min(LADDER.length - 1, rung + 1)
+                  : 0;
+              lastWake = game.t;
+              play(`wake-${rung + 1}`);
+            } else if (event.type === "wave") {
+              saidLow = false;
+              const flock = game.flock;
+              if (flock)
+                say(
+                  PROMPTS.wave(game.wave, flock.name),
+                  SPOKEN.wave(game.wave, flock.name, flock.sleepers.length),
+                );
+              play("wave");
+            } else if (event.type === "cleared") {
+              say(
+                PROMPTS.cleared(game.wave),
+                SPOKEN.cleared(game.wave, game.score),
+                1.5,
+              );
+              play("cleared");
+            } else if (event.type === "ready") {
+              el("said").textContent = SPOKEN.ready;
+              play("ready");
+            } else if (event.type === "drowsy") {
+              el("said").textContent = SPOKEN.drowsy;
+              play("drowsy");
+            } else if (event.type === "over") {
+              const record = game.score > best();
+              if (record) keep(game.score);
+              play("over");
+              if (record) setTimeout(() => play("best"), 1500);
+              const lines = overLines(game.wave, game.score);
+              el("said").textContent = SPOKEN.over(game.wave, game.score);
+              setTimeout(
+                () =>
+                  show(
+                    {
+                      title: record ? CARDS.best.title : CARDS.over.title,
+                      lines,
+                      buttons: CARDS.over.buttons,
+                    },
+                    [fresh],
+                  ),
+                1200,
+              );
+            } else if (
+              [
+                "spark",
+                "stir",
+                "yawn",
+                "pop",
+                "wide",
+                "rock",
+                "roll",
+                "land",
+                "jolt",
+              ].includes(event.type)
+            ) {
+              play(event.type);
+            }
+          }
+          const pushing = game.you.pushing !== 0;
+          if (pushing && !wasPushing) play("push");
+          wasPushing = pushing;
+          const flock = game.flock;
+          if (flock && !flock.coming && !saidLow && flock.sleepers.length > 0) {
+            const lowest = Math.min(
+              ...flock.sleepers.map((sleeper) => whereIs(game, sleeper).y),
+            );
+            if (lowest < RULES.landY + 2) {
+              saidLow = true;
+              el("said").textContent = SPOKEN.low;
+              play("low");
+            }
+          }
+        }
+
+        // --- Drawing -------------------------------------------------------------
+
+        function fit() {
+          const most = Math.min(
+            (innerWidth - 24) / RULES.fieldW,
+            (innerHeight - 250) / RULES.fieldH,
+          );
+          width = Math.max(18, Math.min(48, Math.floor(most)));
+          const ratio = devicePixelRatio || 1;
+          canvas.style.width = `${RULES.fieldW * width}px`;
+          canvas.style.height = `${RULES.fieldH * width}px`;
+          canvas.width = Math.round(RULES.fieldW * width * ratio);
+          canvas.height = Math.round(RULES.fieldH * width * ratio);
+          el("page").style.width = `${RULES.fieldW * width}px`;
+        }
+
+        function frame() {
+          const palette = settings.light ? PALETTES.felt : PALETTES.midnight;
+          const ratio = devicePixelRatio || 1;
+          if (document.body.dataset["palette"] !== palette.name) {
+            document.body.dataset["palette"] = palette.name;
+            const root = document.documentElement.style;
+            root.colorScheme = settings.light ? "light" : "dark";
+            for (const name of [
+              "page",
+              "text",
+              "edge",
+              "panel",
+              "static",
+              "onStatic",
+              "muted",
+            ]) {
+              root.setProperty(`--${name}`, palette[name]);
+            }
+          }
+          ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+          ctx.fillStyle = palette.sky;
+          ctx.fillRect(0, 0, RULES.fieldW * width, RULES.fieldH * width);
+          const shake = settings.less
+            ? 0
+            : view.shake * width * Math.sin(view.t * 90);
+          const at = { x: shake, y: 0, w: width, H: RULES.fieldH };
+          for (const drawn of draw(game, view, palette))
+            paint(ctx, drawn.shapes, placed(drawn, at));
+
+          el("score").textContent = game.score.toLocaleString("en-US");
+          el("wave").textContent = String(game.wave);
+          el("best").textContent = Math.max(best(), game.score).toLocaleString(
+            "en-US",
+          );
+          const ready = game.you.static >= 1 && game.you.drowsy <= 0;
+          const jolt = el("jolt");
+          jolt.classList.toggle("lit", ready);
+          jolt.style.setProperty(
+            "--full",
+            `${Math.round(100 * Math.min(1, game.you.static))}%`,
+          );
+          el("line").textContent = ready
+            ? PROMPTS.ready
+            : performance.now() < lineUntil || !game.started
+              ? line
+              : "";
+        }
+
+        let then = performance.now();
+        let owed = 0;
+
+        function tick(now) {
+          owed += Math.min(0.1, (now - then) / 1000);
+          then = now;
+          while (owed >= RULES.step) {
+            owed -= RULES.step;
+            if (paused) continue;
+
+            const input = {
+              move: (held.right ? 1 : 0) - (held.left ? 1 : 0),
+              spark:
+                held.spark || held.finger || (settings.always && game.started),
+              jolt: held.jolt,
+              ...(goTo === undefined ? {} : { goTo }),
+            };
+            held.jolt = false;
+            if (waiting) {
+              if (
+                input.move === 0 &&
+                !held.spark &&
+                !held.finger &&
+                !input.jolt
+              )
+                continue;
+              waiting = false;
+            }
+            step(game, input);
+            follow(view, game);
+            hear();
+          }
+          frame();
+          requestAnimationFrame(tick);
+        }
+
+        // --- Keys, fingers and buttons -------------------------------------------
+
+        addEventListener("keydown", (event) => {
+          if (
+            event.target instanceof HTMLButtonElement &&
+            (event.code === "Space" || event.code === "Enter")
+          )
+            return;
+          wakeAudio();
+          const code = event.code;
+          if (code === "ArrowLeft" || code === "KeyA") held.left = true;
+          else if (code === "ArrowRight" || code === "KeyD") held.right = true;
+          else if (code === "Space") held.spark = true;
+          else if ((code === "KeyX" || code === "ArrowUp") && !event.repeat)
+            held.jolt = true;
+          else if (code === "KeyP" || code === "Escape") {
+            if (paused) resume();
+            else pause();
+          } else if (code === "Enter" && paused) resume();
+          else return;
+          goTo = undefined;
+          event.preventDefault();
+        });
+        addEventListener("keyup", (event) => {
+          const code = event.code;
+          if (code === "ArrowLeft" || code === "KeyA") held.left = false;
+          else if (code === "ArrowRight" || code === "KeyD") held.right = false;
+          else if (code === "Space") held.spark = false;
+        });
+
+        for (const pad of [canvas, el("strip")]) {
+          pad.addEventListener("pointerdown", (event) => {
+            wakeAudio();
+            if (paused || game.over) return;
+            pad.setPointerCapture(event.pointerId);
+            held.finger = true;
+            fingerX = event.clientX;
+            goTo = game.you.x;
+            event.preventDefault();
+          });
+          pad.addEventListener("pointermove", (event) => {
+            if (!held.finger || goTo === undefined) return;
+            goTo = Math.max(
+              0.5,
+              Math.min(
+                RULES.fieldW - 0.5,
+                goTo + ((event.clientX - fingerX) / width) * settings.drag,
+              ),
+            );
+            fingerX = event.clientX;
+          });
+          for (const type of ["pointerup", "pointercancel"]) {
+            pad.addEventListener(type, () => {
+              held.finger = false;
+              goTo = undefined;
+            });
+          }
+        }
+
+        el("jolt").addEventListener("click", () => {
+          wakeAudio();
+          held.jolt = true;
+        });
+        el("pause").addEventListener("click", () => {
+          wakeAudio();
+          if (paused) resume();
+          else pause();
+        });
+
+        function wire(id, name, then) {
+          const box = el(id);
+          box.checked = settings[name];
+          box.addEventListener("change", () => {
+            settings[name] = box.checked;
+            keep();
+            then?.();
+          });
+        }
+        wire("set-sound", "sound");
+        wire("set-slow", "slow", fresh);
+        wire("set-always", "always");
+        wire("set-less", "less", () => {
+          view.lessMotion = settings.less;
+        });
+        wire("set-light", "light");
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) pause();
+        });
+        addEventListener("blur", pause);
+        addEventListener("resize", fit);
+
+        fit();
+        show(CARDS.start, [
+          fresh,
+          () => {
+            el("help").scrollIntoView({
+              behavior: settings.less ? "auto" : "smooth",
+            });
+          },
+        ]);
+        requestAnimationFrame(tick);
+
+        return {};
+      })();
+    </script>
+  </body>
+</html>
