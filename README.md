@@ -8,8 +8,9 @@ the [Solitaire Collection](frontend/games/solitaire/), plus
 [Brick Fuzz Pop](frontend/games/brick-fuzz-pop/),
 [Rickaashay](frontend/games/rickashay/),
 [Fuzz Flux](frontend/games/fuzz-flux/),
-[Liana's House of Loom](frontend/games/house-of-loom/) and
-[Fuzz Dump](frontend/games/fuzz-dump/).
+[Liana's House of Loom](frontend/games/house-of-loom/),
+[Fuzz Dump](frontend/games/fuzz-dump/) and
+[Fuzz Snooze](frontend/games/fuzz-snooze/).
 
 Play at https://fuzzley.games.
 
@@ -26,8 +27,9 @@ Breaker in `frontend/games/brick-breaker/`, Asteroid Breaker in
 `frontend/games/asteroid-breaker/`, Brick Fuzz Pop in
 `frontend/games/brick-fuzz-pop/`, Rickaashay in
 `frontend/games/rickashay/`, Fuzz Flux in `frontend/games/fuzz-flux/`,
-Liana's House of Loom in `frontend/games/house-of-loom/` and Fuzz Dump in
-`frontend/games/fuzz-dump/`, and served as static pages under
+Liana's House of Loom in `frontend/games/house-of-loom/`, Fuzz Dump in
+`frontend/games/fuzz-dump/` and Fuzz Snooze in
+`frontend/games/fuzz-snooze/`, and served as static pages under
 `/play/<slug>/`.
 
 Dependency management and development scripts use [Yarn](https://yarnpkg.com/)
@@ -64,6 +66,7 @@ yarn workspace rickashay dev        # work on Rickaashay alone, on http://localh
 yarn workspace fuzz-flux dev        # work on Fuzz Flux alone, on http://localhost:9008
 yarn workspace house-of-loom dev    # work on Liana's House of Loom alone, on http://localhost:9009
 yarn workspace fuzz-dump dev        # work on Fuzz Dump alone, on http://localhost:9010
+yarn workspace fuzz-snooze dev      # work on Fuzz Snooze alone, on http://localhost:9011
 ```
 
 Alone, each game keeps the port its `vite.config.ts` sets, as listed above.
@@ -86,8 +89,9 @@ http://localhost:4200/play/asteroid-breaker/, Brick Fuzz Pop at
 http://localhost:4200/play/brick-fuzz-pop/, Rickaashay at
 http://localhost:4200/play/rickashay/, Fuzz Flux at
 http://localhost:4200/play/fuzz-flux/, Liana's House of Loom at
-http://localhost:4200/play/house-of-loom/ and Fuzz Dump at
-http://localhost:4200/play/fuzz-dump/.
+http://localhost:4200/play/house-of-loom/, Fuzz Dump at
+http://localhost:4200/play/fuzz-dump/ and Fuzz Snooze at
+http://localhost:4200/play/fuzz-snooze/.
 
 The portal application code lives in `frontend/site/src/app/` (bootstrapped
 by `frontend/site/src/app/main.ts`), with theme palettes and shared styles in
