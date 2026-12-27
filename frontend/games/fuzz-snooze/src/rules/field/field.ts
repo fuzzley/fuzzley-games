@@ -14,6 +14,7 @@ import { type Yawn, driftYawns, takeYawnersTurn } from "../hazards/yawns";
 import { type Speed, tuningAt } from "../speed";
 import type { Tuning } from "../tuning";
 import { passDrowsiness } from "../you/drowsiness";
+import { pushNapper } from "../you/push";
 import { slideYou } from "../you/slide";
 import { climbSparks, sendSpark } from "../you/sparks";
 import { buildStatic } from "../you/static";
@@ -209,7 +210,7 @@ export function steerField(field: Field, steer: Readonly<Steer>): void {
  * the next one comes; tumblers fall; yawns drift; and sparks climb. The
  * order settles what a step comes to, so a game played again plays the same.
  *
- * Stand-in: no one is pushed or jolted, and no flock lands or is cleared.
+ * Stand-in: no jolt fires, and no flock lands or is cleared.
  */
 export function stepField(field: Field): void {
   if (field.waiting) return;
@@ -217,8 +218,9 @@ export function stepField(field: Field): void {
   if (field.over) return;
   field.steps += 1;
   const isDrowsy = passDrowsiness(field);
-  slideYou(field, isDrowsy);
+  const stopped = slideYou(field, isDrowsy);
   buildStatic(field, isDrowsy);
+  pushNapper(field, stopped);
   field.joltAsked = false;
   sendSpark(field, isDrowsy);
   if (field.flock !== null) stepFlock(field, field.flock, isDrowsy);
