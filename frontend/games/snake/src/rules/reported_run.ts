@@ -1,5 +1,5 @@
 import { count } from "@fz/core/format";
-import { isCount, isRecord, unknownKey, untrustedPart } from "@fz/core/json";
+import { isCount, trustedRecord, untrustedPart } from "@fz/core/json";
 import { isKeyOf, isOneOf } from "@fz/core/records";
 import { BOARD_SIZE } from "./arena";
 import { directionTo } from "./geometry";
@@ -69,14 +69,13 @@ export function reportRun(run: Run): ReportedRun {
  *   the run itself, as `restoreRun()` refuses it.
  */
 export function readReportedRun(value: unknown, id: number): Run {
-  if (!isRecord(value)) throw untrustedPart("run");
-  const extra = unknownKey(value, REPORTED_RUN_KEYS);
-  if (extra !== null) throw untrustedPart(`run.${extra}`);
-  const { outcome } = value;
+  const reported = trustedRecord(value, REPORTED_RUN_KEYS, "run");
+  const { outcome } = reported;
   if (!isKeyOf(outcome, LAST_STEPS)) throw untrustedPart("run.outcome");
-  const crash = crashOf(value["crash"], outcome);
-  const last = lastOf(value["last"], outcome);
-  const run = outcome === "won" ? restoreWon(value, id) : restoreRun(value, id);
+  const crash = crashOf(reported["crash"], outcome);
+  const last = lastOf(reported["last"], outcome);
+  const run =
+    outcome === "won" ? restoreWon(reported, id) : restoreRun(reported, id);
   if (!run) throw untrustedPart("run");
   return { ...run, outcome, crash, last };
 }

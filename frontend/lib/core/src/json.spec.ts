@@ -10,6 +10,7 @@ import {
   isWhole,
   knownIdsOf,
   listOf,
+  trustedRecord,
   unknownKey,
   untrustedPart,
   withHigherCount,
@@ -182,6 +183,43 @@ describe("untrustedPart", () => {
     expect(untrustedPart("game.tray").message).toBe(
       "The game state's game.tray doesn't fit this build.",
     );
+  });
+});
+
+describe("trustedRecord", () => {
+  /** The keys a spec's records may have. */
+  const KNOWN = { sound: true, touch: true } as const;
+
+  it("returns a record with no key but the known ones, whatever they hold", () => {
+    const value = { sound: "loud" };
+
+    expect(trustedRecord(value, KNOWN, "settings")).toBe(value);
+  });
+
+  it.each([
+    [
+      "a list for the state itself",
+      [],
+      undefined,
+      "The game state doesn't fit this build.",
+    ],
+    [
+      "nothing for a part of it",
+      null,
+      "settings",
+      "The game state's settings doesn't fit this build.",
+    ],
+  ])("refuses %s", (_, value, path, message) => {
+    expect(() => trustedRecord(value, KNOWN, path)).toThrow(message);
+  });
+
+  it.each([
+    ["the state itself", undefined, "The game state's volume doesn't fit"],
+    ["a part of it", "settings", "The game state's settings.volume doesn't"],
+  ])("names the first key it doesn't know of %s", (_, path, message) => {
+    const value = { sound: true, volume: 1, speed: 2 };
+
+    expect(() => trustedRecord(value, KNOWN, path)).toThrow(message);
   });
 });
 

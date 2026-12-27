@@ -2,7 +2,7 @@
 // fields read as a saved game's are, so a report loads back only a game
 // this build can trust.
 
-import { isRecord, unknownKey, untrustedPart } from "@fz/core/json";
+import { trustedRecord, untrustedPart } from "@fz/core/json";
 import { recordOf } from "@fz/core/records";
 import type { Game } from "../game/game";
 import { REPORTED_KEYS, type ReportedKey, readGame } from "./saved_game";
@@ -23,18 +23,12 @@ const REPORTED_FIELDS: Readonly<Record<ReportedKey, true>> = recordOf(
  *   a field `readGame()` names.
  */
 export function readReportedGame(value: unknown): Game {
-  if (!isRecord(value)) {
-    throw untrustedPart("game");
-  }
-  const extra = unknownKey(value, REPORTED_FIELDS);
-  if (extra !== null) {
-    throw untrustedPart(`game.${extra}`);
-  }
-  const { over } = value;
+  const reported = trustedRecord(value, REPORTED_FIELDS, "game");
+  const { over } = reported;
   if (typeof over !== "boolean") {
     throw untrustedPart("game.over");
   }
-  const game = readGame(value, over);
+  const game = readGame(reported, over);
   if (typeof game === "string") {
     throw untrustedPart(`game.${game}`);
   }

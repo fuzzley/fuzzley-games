@@ -1,4 +1,4 @@
-import { isRecord, unknownKey, untrustedPart } from "@fz/core/json";
+import { trustedRecord, untrustedPart } from "@fz/core/json";
 import { isKeyOf } from "@fz/core/records";
 import { type ReportedRun, readReportedRun } from "../../rules/reported_run";
 import type { Run } from "../../rules/run";
@@ -57,24 +57,17 @@ const SETTINGS_KEYS: Readonly<Record<keyof Settings, true>> = {
  * @throws Error naming the first part that doesn't fit this build.
  */
 export function readSnakeState(value: unknown, id: number): ReadState {
-  if (!isRecord(value)) {
-    throw new Error("The game state doesn't fit this build.");
-  }
-  const extra = unknownKey(value, STATE_KEYS);
-  if (extra !== null) throw untrustedPart(extra);
+  const { run, stage, settings } = trustedRecord(value, STATE_KEYS);
   return {
-    run: readReportedRun(value["run"], id),
-    stage: readStage(value["stage"]),
-    settings: readSettings(value["settings"]),
+    run: readReportedRun(run, id),
+    stage: readStage(stage),
+    settings: readSettings(settings),
   };
 }
 
 /** Returns what a report says the board showed of its run. */
 function readStage(value: unknown): EndStage {
-  if (!isRecord(value)) throw untrustedPart("stage");
-  const extra = unknownKey(value, STAGE_KEYS);
-  if (extra !== null) throw untrustedPart(`stage.${extra}`);
-  const { newBest, card } = value;
+  const { newBest, card } = trustedRecord(value, STAGE_KEYS, "stage");
   if (typeof newBest !== "boolean") throw untrustedPart("stage.newBest");
   if (!isKeyOf(card, CARDS)) throw untrustedPart("stage.card");
   return { newBest, card };
@@ -82,10 +75,11 @@ function readStage(value: unknown): EndStage {
 
 /** Returns a report's settings, each as the settings offer it. */
 function readSettings(value: unknown): Settings {
-  if (!isRecord(value)) throw untrustedPart("settings");
-  const extra = unknownKey(value, SETTINGS_KEYS);
-  if (extra !== null) throw untrustedPart(`settings.${extra}`);
-  const { speed, movement, arrows, sound } = value;
+  const { speed, movement, arrows, sound } = trustedRecord(
+    value,
+    SETTINGS_KEYS,
+    "settings",
+  );
   if (!isSpeed(speed)) throw untrustedPart("settings.speed");
   if (!isMovement(movement)) throw untrustedPart("settings.movement");
   if (!isArrows(arrows)) throw untrustedPart("settings.arrows");

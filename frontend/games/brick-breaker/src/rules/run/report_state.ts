@@ -4,6 +4,7 @@ import {
   isFiniteNumber,
   isRecord,
   isWhole,
+  trustedRecord,
   unknownKey,
   untrustedPart,
 } from "@fz/core/json";
@@ -242,38 +243,36 @@ export function layMoment(field: Field, moment: FieldMoment): void {
  *   capsule, or a field cleared, which no report's moment is.
  */
 export function readMoment(value: unknown): FieldMoment {
-  if (!isRecord(value)) throw untrustedPart("moment");
-  const unknown = unknownKey(value, MOMENT_PARTS);
-  if (unknown !== null) throw untrustedPart(`moment.${unknown}`);
+  const moment = trustedRecord(value, MOMENT_PARTS, "moment");
   return {
-    state: checked(value, "state", (state) => isOneOf(state, MOMENT_STATES)),
-    height: checked(value, "height", isHeight),
-    balls: readRecords(value["balls"], MAX_BALLS, BALL_CHECKS, "moment.balls"),
-    paddle: readRecord(value["paddle"], PADDLE_CHECKS, "moment.paddle"),
-    pay: checked(value, "pay", isAtLeast(1)),
-    streak: checked(value, "streak", isCount),
-    climbRate: checked(value, "climbRate", isAtLeast(0)),
-    paceScale: checked(value, "paceScale", isPositive),
-    ballSpeedScale: checked(value, "ballSpeedScale", isPositive),
-    customPercent: checked(value, "customPercent", isCustomPercent),
-    ballKind: checked(value, "ballKind", (kind) => isKeyOf(kind, BALL_KINDS)),
+    state: checked(moment, "state", (state) => isOneOf(state, MOMENT_STATES)),
+    height: checked(moment, "height", isHeight),
+    balls: readRecords(moment["balls"], MAX_BALLS, BALL_CHECKS, "moment.balls"),
+    paddle: readRecord(moment["paddle"], PADDLE_CHECKS, "moment.paddle"),
+    pay: checked(moment, "pay", isAtLeast(1)),
+    streak: checked(moment, "streak", isCount),
+    climbRate: checked(moment, "climbRate", isAtLeast(0)),
+    paceScale: checked(moment, "paceScale", isPositive),
+    ballSpeedScale: checked(moment, "ballSpeedScale", isPositive),
+    customPercent: checked(moment, "customPercent", isCustomPercent),
+    ballKind: checked(moment, "ballKind", (kind) => isKeyOf(kind, BALL_KINDS)),
     mode: checked(
-      value,
+      moment,
       "mode",
       (mode) => mode === null || isKeyOf(mode, PADDLE_MODES),
     ),
-    net: checked(value, "net", isBoolean),
-    seeking: checked(value, "seeking", isBoolean),
+    net: checked(moment, "net", isBoolean),
+    seeking: checked(moment, "seeking", isBoolean),
     falling: readRecords(
-      value["falling"],
+      moment["falling"],
       FALLING_POOL,
       FALLING_CHECKS,
       "moment.falling",
     ),
-    effects: readEffects(value["effects"]),
-    bolts: readRecords(value["bolts"], BOLT_POOL, BOLT_CHECKS, "moment.bolts"),
-    boltsReadyAt: checked(value, "boltsReadyAt", isCount),
-    friendsFreed: checked(value, "friendsFreed", isCount),
+    effects: readEffects(moment["effects"]),
+    bolts: readRecords(moment["bolts"], BOLT_POOL, BOLT_CHECKS, "moment.bolts"),
+    boltsReadyAt: checked(moment, "boltsReadyAt", isCount),
+    friendsFreed: checked(moment, "friendsFreed", isCount),
   };
 }
 

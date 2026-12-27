@@ -1,9 +1,4 @@
-import {
-  isFiniteNumber,
-  isRecord,
-  unknownKey,
-  untrustedPart,
-} from "@fz/core/json";
+import { isFiniteNumber, trustedRecord, untrustedPart } from "@fz/core/json";
 import type { ReportState } from "@fz/game-ui/bug_report";
 import type { LevelEntry } from "../../rules/levels/levels";
 import {
@@ -96,12 +91,7 @@ export function readBrickBreakerState(
   levels: readonly LevelEntry[],
   id: number,
 ): ReadState {
-  if (!isRecord(value)) {
-    throw new Error("The game state doesn't fit this build.");
-  }
-  const unknown = unknownKey(value, PARTS);
-  if (unknown !== null) throw untrustedPart(unknown);
-  const { game, moment, ballSpeedScale } = value;
+  const { game, moment, ballSpeedScale } = trustedRecord(value, PARTS);
   if (game === null) {
     throw new Error(
       "This game was over when it was reported. There's nothing to load.",

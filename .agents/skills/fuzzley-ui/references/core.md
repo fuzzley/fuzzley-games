@@ -27,6 +27,7 @@ Each piece's doc comment says what it takes and what it does.
 - **A best kept by id and key, as each level's at each speed:** `CountsById` from `@fz/core/json`, read with `countsByIdOf()`, raised with `withHigherCount()`
 - **A data file's key that its type doesn't name:** `unknownKey()` from `@fz/core/json`, against known keys typed `Readonly<Record<keyof Data, true>>`, so a key the type gains must be listed
 - **The error a bug report's reader throws for a part it won't take:** `untrustedPart(part)` from `@fz/core/json`, the part named by its path, such as `game.tray`
+- **A part of a bug report's state read as a record of known keys:** `trustedRecord(value, known, path?)` from `@fz/core/json`, the path left out for the state itself, which throws for a value that isn't a record, or for the first key it doesn't know, named by its path as `untrustedPart()` names one
 - **A catalog's ids, typed as its own:** `keysOf()` from `@fz/core/records`, in the order the catalog writes them, and `recordOf()` for a record with an entry for each
 - **A list's item at a place the code worked out:** `itemAt()` from `@fz/core/records`, which throws a `RangeError` for a place the list hasn't, rather than handing back undefined
 - **A value's earlier states, for the player's Undo:** `UndoSteps<T>` from `@fz/core/undo`, frozen, for the rules to keep in their state: `stepsOf(depth)` holds none, keeping at most `depth`; `withStep(steps, state)` adds the state a change leaves, the oldest dropped past it; `stepBack(steps)` gives the latest and the rest, or null

@@ -96,6 +96,33 @@ export function untrustedPart(part: string): Error {
 }
 
 /**
+ * Returns a value from a bug report's state once it is known to be a record
+ * with no key but the known ones, what each holds left to its reader.
+ *
+ * @param known The keys it may have, typed as {@link unknownKey} says.
+ * @param path Where it lies in the state, such as `settings`, or left out
+ *   for the state itself.
+ * @throws Error naming the value, where it isn't a record, or else the first
+ *   key that isn't known, by its path, such as `settings.volume`.
+ */
+export function trustedRecord(
+  value: unknown,
+  known: Readonly<Record<string, true>>,
+  path?: string,
+): Record<string, unknown> {
+  if (!isRecord(value)) {
+    throw path === undefined
+      ? new Error("The game state doesn't fit this build.")
+      : untrustedPart(path);
+  }
+  const extra = unknownKey(value, known);
+  if (extra !== null) {
+    throw untrustedPart(path === undefined ? extra : `${path}.${extra}`);
+  }
+  return value;
+}
+
+/**
  * Returns the known ids a list read from JSON holds, or none for a value
  * that isn't a list.
  */

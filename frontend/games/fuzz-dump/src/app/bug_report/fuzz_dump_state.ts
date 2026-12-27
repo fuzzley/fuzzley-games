@@ -1,4 +1,4 @@
-import { isRecord, unknownKey, untrustedPart } from "@fz/core/json";
+import { trustedRecord, untrustedPart } from "@fz/core/json";
 import { isOneOf } from "@fz/core/records";
 import type { Game } from "../../rules/game/game";
 import { readReportedGame } from "../../rules/run/reported_game";
@@ -37,23 +37,17 @@ const SETTINGS_KEYS: Readonly<Record<keyof Settings, true>> = {
  * @throws Error naming the first part that doesn't fit this build.
  */
 export function readFuzzDumpState(value: unknown): LoadedFuzzDumpState {
-  if (!isRecord(value)) {
-    throw new Error("The game state doesn't fit this build.");
-  }
-  const extra = unknownKey(value, STATE_KEYS);
-  if (extra !== null) throw untrustedPart(extra);
-  return {
-    settings: readSettings(value["settings"]),
-    game: readReportedGame(value["game"]),
-  };
+  const { settings, game } = trustedRecord(value, STATE_KEYS);
+  return { settings: readSettings(settings), game: readReportedGame(game) };
 }
 
 /** Returns a report's settings, each as the settings offer it. */
 function readSettings(value: unknown): Settings {
-  if (!isRecord(value)) throw untrustedPart("settings");
-  const extra = unknownKey(value, SETTINGS_KEYS);
-  if (extra !== null) throw untrustedPart(`settings.${extra}`);
-  const { sound, lessMotion, relaxed, touch, flickToDrop } = value;
+  const { sound, lessMotion, relaxed, touch, flickToDrop } = trustedRecord(
+    value,
+    SETTINGS_KEYS,
+    "settings",
+  );
   if (typeof sound !== "boolean") throw untrustedPart("settings.sound");
   if (lessMotion !== null && typeof lessMotion !== "boolean") {
     throw untrustedPart("settings.lessMotion");
