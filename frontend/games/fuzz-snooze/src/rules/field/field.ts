@@ -11,13 +11,15 @@ import {
   takeTumblersTurn,
 } from "../hazards/tumblers";
 import { type Yawn, driftYawns, takeYawnersTurn } from "../hazards/yawns";
+import { fireJolt } from "../jolt/jolt";
+import { runStatic } from "../jolt/running";
 import { type Speed, tuningAt } from "../speed";
 import type { Tuning } from "../tuning";
 import { passDrowsiness } from "../you/drowsiness";
 import { pushNapper } from "../you/push";
 import { slideYou } from "../you/slide";
 import { climbSparks, sendSpark } from "../you/sparks";
-import { buildStatic } from "../you/static";
+import { buildStatic, isStaticFull } from "../you/static";
 import {
   type MutableSteer,
   STILL,
@@ -210,7 +212,7 @@ export function steerField(field: Field, steer: Readonly<Steer>): void {
  * the next one comes; tumblers fall; yawns drift; and sparks climb. The
  * order settles what a step comes to, so a game played again plays the same.
  *
- * Stand-in: no jolt fires, and no flock lands or is cleared.
+ * Stand-in: no flock lands or is cleared.
  */
 export function stepField(field: Field): void {
   if (field.waiting) return;
@@ -221,6 +223,7 @@ export function stepField(field: Field): void {
   const stopped = slideYou(field, isDrowsy);
   buildStatic(field, isDrowsy);
   pushNapper(field, stopped);
+  if (field.joltAsked && !isDrowsy && isStaticFull(field)) fireJolt(field);
   field.joltAsked = false;
   sendSpark(field, isDrowsy);
   if (field.flock !== null) stepFlock(field, field.flock, isDrowsy);
@@ -249,6 +252,7 @@ export function holdField(field: Field): void {
 function stepFlock(field: Field, flock: Flock, isDrowsy: boolean): void {
   const wasComing = flock.coming;
   moveFlock(flock, field.tuning);
+  runStatic(field, flock);
   if (wasComing) return;
   takeYawnersTurn(field, flock, isDrowsy);
   takeTumblersTurn(field, flock);
