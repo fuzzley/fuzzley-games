@@ -1,7 +1,7 @@
 import { type Insets, NO_INSETS } from "@fz/phaser/insets";
 import type { PixelRect } from "@fz/phaser/layout";
 import { pixelRatioOf } from "@fz/phaser/scene";
-import { imagesIn } from "@fz/phaser/testing";
+import { colorsOf, imagesIn } from "@fz/phaser/testing";
 import type { GameObjects } from "phaser";
 import { type FieldParts, builtField } from "../testing/built_field";
 import {
@@ -236,6 +236,15 @@ describe("FuzzSnoozeScene", () => {
         (PINNED_FEEL.sparkScale * 240) / 224,
         9,
       );
+    });
+
+    it("draws a jolt's bolts, in the palette's static", async () => {
+      const { shell, run, scene } = await startSky(stillShell());
+
+      shell.field.events.addArc({ x: 4, y: 9 }, "deep", { x: 4, y: 1 });
+      run.advance(16);
+
+      expect(colorsOf(scene.bolts.graphics)).toEqual([LIGHT.static]);
     });
 
     it("forgets what the last game set off as another begins", async () => {

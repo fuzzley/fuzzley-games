@@ -20,7 +20,7 @@ export type SpriteList = (typeof SPRITE_LISTS)[number];
 
 /**
  * The layers the scene is drawn in, back to front: all that lies still, in
- * one, then the fuzzballs, then each list of sprites, in the order the frame
- * gives them.
+ * one, then the fuzzballs, then each list of sprites and the bolts, in the
+ * order the frame gives them.
  */
-export const LAYERS = ["sky", "fuzzballs", ...SPRITE_LISTS] as const;
+export const LAYERS = ["sky", "fuzzballs", ...SPRITE_LISTS, "bolts"] as const;

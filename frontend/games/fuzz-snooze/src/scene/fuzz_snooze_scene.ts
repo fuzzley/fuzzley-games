@@ -35,6 +35,7 @@ import {
   SPRITE_LISTS,
   type SpriteList,
 } from "./layers";
+import { BoltsPainter } from "./painters/bolts_painter";
 import { FuzzballsPainter } from "./painters/fuzzballs_painter";
 import { SkyPainter } from "./painters/sky_painter";
 import { SpritesPainter } from "./painters/sprites_painter";
@@ -94,8 +95,8 @@ export interface FuzzSnoozeSceneOptions {
  * or the chrome over it changes, and painted again in a new palette, and
  * moves the game on with each frame.
  *
- * Stand-in: it draws no bolt, shakes nothing, hears no key and no finger,
- * and plays no sound.
+ * Stand-in: it shakes nothing, hears no key and no finger, and plays no
+ * sound.
  */
 export class FuzzSnoozeScene extends Scene {
   /** The key the scene is registered under, which no other shares. */
@@ -107,6 +108,8 @@ export class FuzzSnoozeScene extends Scene {
   fuzzballs!: FuzzballsPainter;
   /** Draws each of a frame's lists of sprites, over the fuzzballs: the yawns, the sparks, the tufts and the rings. */
   sprites!: Readonly<Record<SpriteList, SpritesPainter>>;
+  /** Draws a jolt's bolts, over all else. */
+  bolts!: BoltsPainter;
 
   /** What each frame draws of the field. */
   private readonly drawing = new FieldDrawing();
@@ -158,6 +161,7 @@ export class FuzzSnoozeScene extends Scene {
       SPRITE_LISTS,
       (list) => new SpritesPainter(this, layers[list], SPRITES_AT_FIRST[list]),
     );
+    this.bolts = new BoltsPainter(this, layers.bolts);
     this.paint();
     this.place();
     onFirstFrame(this, () => {
@@ -185,6 +189,7 @@ export class FuzzSnoozeScene extends Scene {
     const zoom = this.zoom();
     this.fuzzballs.draw(frame.fuzzballs, zoom);
     for (const list of SPRITE_LISTS) this.sprites[list].draw(frame[list], zoom);
+    this.bolts.draw(frame.bolts, this.atlas.palette.static);
   }
 
   /** Works the feel out anew where the shell hands another or the player set motion otherwise. */
