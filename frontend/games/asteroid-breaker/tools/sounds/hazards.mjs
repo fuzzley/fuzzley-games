@@ -25,6 +25,7 @@ import {
   perc,
   pitch,
   reverb,
+  riseAndFall,
   rubble,
   samples,
   seeded,
@@ -33,23 +34,6 @@ import {
 
 /** @import { Recipe } from "../build-sounds.mjs" */
 /** @import { Signal } from "@fz/dev/synth" */
-
-/**
- * Returns a rise and a fall over a time: 0 at its start, 1 at its peak and
- * 0 at its end.
- *
- * @param {number} peak When it peaks, in seconds.
- * @param {number} seconds
- * @param {number} [rise] Above 1 it swells late.
- * @param {number} [fall] Above 1 it falls away early.
- * @returns {(t: number) => number}
- */
-function swell(peak, seconds, rise = 2, fall = 2) {
-  return (t) =>
-    t < peak
-      ? (t / peak) ** rise
-      : Math.max(0, 1 - (t - peak) / (seconds - peak)) ** fall;
-}
 
 /**
  * Returns a pitch that climbs to a peak and falls after it, by ratio, as
@@ -160,11 +144,11 @@ export const SOUNDS = [
           arc(320 * lift, 2600 * lift, 420, peak, seconds),
           1.3,
         ),
-        swell(peak, seconds, 2.2, 1.8),
+        riseAndFall(peak, seconds, 2.2, 1.8),
       );
       const hiss = gain(
         filter(noise("white", seconds, seed + 3), "hp", 3500, 0.707),
-        swell(peak, seconds, 3, 2.5),
+        riseAndFall(peak, seconds, 3, 2.5),
       );
       const rushing = comb(
         mix([unit(air), { x: unit(hiss), gain: 0.25 }]),
@@ -183,7 +167,7 @@ export const SOUNDS = [
           ),
           flutter,
         ),
-        swell(peak, seconds, 1.6, 1.5),
+        riseAndFall(peak, seconds, 1.6, 1.5),
       );
       const core = gain(
         filter(
@@ -199,7 +183,7 @@ export const SOUNDS = [
           arc(500, 1600, 400, peak, seconds),
           1.5,
         ),
-        swell(peak, seconds, 2.5, 2),
+        riseAndFall(peak, seconds, 2.5, 2),
       );
       return reverb(
         mix([
@@ -375,7 +359,7 @@ export const SOUNDS = [
           ),
           lfo(0.65, 0.35, 52 * near(random, 0.15), seconds),
         ),
-        swell(0.04, seconds, 1.5, 1.5),
+        riseAndFall(0.04, seconds, 1.5, 1.5),
       );
       return reverb(
         mix([
@@ -470,7 +454,7 @@ export const SOUNDS = [
         arc(700 * lift, 3400 * lift, 1100 * lift, peak, seconds),
         2.2,
       );
-      return reverb(gain(air, swell(peak, seconds, 1.8, 1.6)), {
+      return reverb(gain(air, riseAndFall(peak, seconds, 1.8, 1.6)), {
         decay: 0.08,
         mix: 0.05,
       });

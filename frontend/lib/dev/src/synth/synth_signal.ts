@@ -213,6 +213,23 @@ export function glide(
 }
 
 /**
+ * Returns a level that rises from 0 to 1 at `peak`, in seconds, and falls
+ * back to 0 at `seconds`, as a thing rushing past is heard to: with `rise`
+ * above 1 it swells late, and with `fall` above 1 it dies away early.
+ */
+export function riseAndFall(
+  peak: number,
+  seconds: number,
+  rise: number,
+  fall: number,
+): (t: number) => number {
+  return (t) =>
+    t < peak
+      ? (t / peak) ** rise
+      : Math.max(0, 1 - (t - peak) / (seconds - peak)) ** fall;
+}
+
+/**
  * Returns a slow wobble about a middle, a sine at a rate in Hz from a phase
  * in turns, for vibrato or tremolo.
  */

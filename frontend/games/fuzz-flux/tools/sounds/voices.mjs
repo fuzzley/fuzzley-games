@@ -19,6 +19,7 @@ import {
   points,
   read,
   reverb,
+  riseAndFall,
   samples,
   scatter,
 } from "@fz/dev/synth";
@@ -189,10 +190,7 @@ export function whoosh({
     "lp",
     5200,
   );
-  return gain(air, (t) => {
-    const u = t / seconds;
-    return u < lean ? (u / lean) ** 1.6 : (1 - (u - lean) / (1 - lean)) ** 1.8;
-  });
+  return gain(air, riseAndFall(lean * seconds, seconds, 1.6, 1.8));
 }
 
 /**

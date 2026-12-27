@@ -36,6 +36,7 @@ import {
   reverb,
   reverbStereo,
   reversed,
+  riseAndFall,
   samples,
   scatter,
   seeded,
@@ -192,6 +193,28 @@ describe("the envelopes", () => {
     expect([pitch[1102], pitch[8000]]).toEqual([
       expect.closeTo(200, 0) as unknown,
       1600,
+    ]);
+  });
+
+  it("rises from nothing to its peak, falls back to nothing at its end, and stays there", () => {
+    const level = riseAndFall(0.1, 0.3, 1, 1);
+
+    expect([0, 0.05, 0.1, 0.2, 0.3, 0.4].map(level)).toEqual([
+      0,
+      0.5,
+      1,
+      expect.closeTo(0.5, 6) as unknown,
+      expect.closeTo(0, 6) as unknown,
+      0,
+    ]);
+  });
+
+  it("swells late by its rise, and dies away early by its fall", () => {
+    const level = riseAndFall(0.1, 0.3, 2, 3);
+
+    expect([level(0.05), level(0.2)]).toEqual([
+      expect.closeTo(0.25, 6) as unknown,
+      expect.closeTo(0.125, 6) as unknown,
     ]);
   });
 

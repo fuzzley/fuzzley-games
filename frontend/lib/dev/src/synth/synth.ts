@@ -60,6 +60,7 @@ export {
   reverb,
   reverbStereo,
   reversed,
+  riseAndFall,
   samples,
   scatter,
   seeded,
