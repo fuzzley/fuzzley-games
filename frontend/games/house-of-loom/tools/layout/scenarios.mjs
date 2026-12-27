@@ -6,6 +6,7 @@ import {
   PHASER_CANVAS_READY,
   checkLayout as checkShapes,
   checkTurns,
+  inspectButtonSizes,
   namedLayoutProblems,
   whenAllSettle,
 } from "@fz/dev/layout";
@@ -87,6 +88,7 @@ export async function checkEach(devtools, url) {
     ready: presses.length === 0 ? ready : `${PRESSED} ${ready}`,
     readyTimeoutMs: READY_TIMEOUT_MS,
     inspect: inspectPage,
+    helpers: [inspectButtonSizes],
     before: { run: takeUp, args: [stored, shelf, presses] },
   });
   const hats = { tab: "Hats", swatches: false };

@@ -1,6 +1,9 @@
 // Browser-evaluated layout inspection function. Runs inside headless Chrome
 // via `page.evaluateWith()`, so every helper MUST remain nested inside
-// `inspectPage()` with zero external imports or module-scope references.
+// `inspectPage()`, or be sent with it, as `inspectButtonSizes()` is, with no
+// other import or module-scope reference.
+
+import { inspectButtonSizes } from "@fz/dev/layout";
 
 /**
  * Returns what is wrong with the page beside what `@fz/dev/layout` checks of
@@ -22,7 +25,8 @@
  * and a visit's tile; a tile under the least the window's shape asks; a tab
  * under 52 CSS px tall or its word cut short; a corner of the stage the
  * scene drew square; and the fuzzball's button off the fuzzball the scene
- * drew. It runs in the page, so it uses nothing from this module.
+ * drew. It runs in the page, so it uses nothing from this module but
+ * `inspectButtonSizes()`, which is sent with it.
  *
  * @returns {string[]}
  */
@@ -471,15 +475,9 @@ export function inspectPage() {
    * word not cut short.
    */
   const checkControls = () => {
-    for (const [button, at] of shown(
-      "button:not(.dot):not(app-front-door .visit)",
-    )) {
-      if (at.width < leastButton - 0.5 || at.height < leastButton - 0.5) {
-        problems.push(
-          `The ${nameOf(button)} button is ${at.width} by ${at.height} CSS px, under ${leastButton} across or down.`,
-        );
-      }
-    }
+    problems.push(
+      ...inspectButtonSizes(leastButton, ".dot, app-front-door .visit"),
+    );
     const tiles = shown("app-shelves .tile");
     if (tiles.length === 0) problems.push("The shelf shows no tiles.");
     for (const [tile, at] of tiles) {

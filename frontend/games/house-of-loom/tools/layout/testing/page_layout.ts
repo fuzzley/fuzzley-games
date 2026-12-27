@@ -77,9 +77,8 @@ export interface Laid {
   readonly tabs: readonly Box[];
   readonly tiles: readonly Box[];
   readonly swatches: readonly Box[];
-  /** The bar's buttons, each written as `button` is. */
+  /** The bar's buttons, each named Sound by its tooltip. */
   readonly buttons: readonly Box[];
-  readonly button: string;
   /** A dot of the shelf's pages, where they show. */
   readonly dot: Box | null;
   /** In a room, each spot's button on the stage. */
@@ -166,7 +165,6 @@ export const LAID: Laid = {
   tiles: row(4, [12, 560, 86, 86], 93),
   swatches: row(7, [12, 500, 52, 44], 52),
   buttons: [[290, 792, 44, 44]],
-  button: '<button title="Sound"></button>',
   dot: null,
   spots: [],
   tabWords: [],
@@ -307,7 +305,7 @@ export function lay(laid: Laid): void {
   vi.stubGlobal("innerHeight", innerHeight);
   const words = ["Fur", "Face", "Hats", "Glasses", "Neck", "Clingers", "Scene"];
   document.body.innerHTML = `
-    <fz-game-bar>${laid.buttons.map(() => laid.button).join("")}</fz-game-bar>
+    <fz-game-bar>${laid.buttons.map(() => '<button title="Sound"></button>').join("")}</fz-game-bar>
     <app-panel>
       ${
         laid.acting === null

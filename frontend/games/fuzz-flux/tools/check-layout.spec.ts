@@ -71,8 +71,6 @@ interface Laid {
   /** The board's cells, as many across as the board. */
   readonly cells: readonly DOMRect[];
   readonly buttons: readonly DOMRect[];
-  /** How each button is written. */
-  readonly button: string;
   /** How much of what the panel holds it shows, across and down, in CSS px. */
   readonly panel: {
     readonly shows: readonly [across: number, down: number];
@@ -92,7 +90,6 @@ const LAID: Laid = {
   room: "0 0 390 784",
   cells: cellsOn(BOX),
   buttons: [new DOMRect(290, 792, 44, 44)],
-  button: "<button>Hint</button>",
   panel: { shows: [172, 300], holds: [172, 300] },
 };
 
@@ -122,7 +119,7 @@ function lay(
       ${laid.cells.map((_, index) => `<div role="gridcell" data-index="${String(index)}"></div>`).join("")}
       <section class="panel"></section>
     </app-board>
-    ${laid.buttons.map(() => laid.button).join("")}`;
+    ${laid.buttons.map(() => "<button>Hint</button>").join("")}`;
   const pairs: [string, readonly DOMRect[]][] = [
     ["fz-game-bar .bar", [laid.bar]],
     ["fz-game-bar .status", [laid.status]],
@@ -262,25 +259,6 @@ describe("inspectPage", () => {
     expect(inspected({ buttons: [new DOMRect(290, 792, 120, 42)] })).toEqual([
       "The Hint button is 120 by 42 CSS px, under 44 across or down.",
     ]);
-  });
-
-  it.each([
-    ["its label", '<button aria-label="Close"><b>x</b></button>', "Close"],
-    [
-      "its tooltip, where it has no words",
-      '<button title="Turn sound off"></button>',
-      "Turn sound off",
-    ],
-  ])("names a button by %s, as a screen reader does", (_, button, name) => {
-    expect(
-      inspected({ buttons: [new DOMRect(290, 792, 40, 40)], button }),
-    ).toEqual([
-      `The ${name} button is 40 by 40 CSS px, under 44 across or down.`,
-    ]);
-  });
-
-  it("leaves a button out of sight be, as in a closed dialog", () => {
-    expect(inspected({ buttons: [new DOMRect()] })).toEqual([]);
   });
 
   it("says a figure the bar's status cuts off", () => {

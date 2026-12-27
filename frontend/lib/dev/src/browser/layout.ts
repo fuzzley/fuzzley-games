@@ -64,6 +64,7 @@ export {
   readRect,
   sidePanelDeck,
 } from "./board_page.ts";
+export { inspectButtonSizes } from "./layout_page.ts";
 export {
   type PhaserKeyPress,
   clickResumeButton,

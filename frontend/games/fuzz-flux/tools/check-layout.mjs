@@ -37,6 +37,7 @@ import {
   PHASER_CANVAS_READY,
   PHASER_CHECKED_AT,
   checkPhaserLayout,
+  inspectButtonSizes,
   namedLayoutProblems,
   pressPhaserKey,
   readRect,
@@ -153,8 +154,8 @@ export const OUT_OF_MOVES = {
  * shown under 44 CSS px across or down; a figure of the bar cut off
  * by it, or out of the row the bar's figures stand in across the window;
  * and a panel that cuts off what it holds. It runs in the page, so it uses
- * nothing from this module, and reads the board's room with `readRect()`,
- * which is sent with it.
+ * nothing from this module, and reads the board's room with `readRect()`
+ * and the buttons with `inspectButtonSizes()`, each sent with it.
  *
  * @param {BoardBox} [box]
  * @returns {string[]}
@@ -255,20 +256,7 @@ export function inspectPage(box) {
     }
   }
 
-  for (const button of document.querySelectorAll("button")) {
-    const at = button.getBoundingClientRect();
-    // A button out of sight, as in a closed dialog or menu, takes no room.
-    if (at.width === 0 || at.height === 0) continue;
-    if (at.width < leastButton - 0.5 || at.height < leastButton - 0.5) {
-      // Named as a screen reader names it: its label, its words, its tooltip.
-      const label =
-        button.getAttribute("aria-label") ??
-        (button.textContent.trim() || (button.getAttribute("title") ?? ""));
-      problems.push(
-        `The ${label} button is ${at.width} by ${at.height} CSS px, under ${leastButton} across or down.`,
-      );
-    }
-  }
+  problems.push(...inspectButtonSizes(leastButton));
 
   // The bar's figures, each whole inside the bar's status, which cuts off
   // what overflows it, and the bar; in a row where the bar lies across the
@@ -433,6 +421,7 @@ async function checkEach(devtools, url) {
     readyTimeoutMs: CARD_TIMEOUT_MS,
     board: BOARD,
     inspect: inspectPage,
+    helpers: [inspectButtonSizes],
     before: {
       run: keepEndingRun,
       args: [
@@ -454,6 +443,7 @@ async function checkEach(devtools, url) {
       ready: PHASER_CANVAS_READY,
       board: BOARD_AS_LEVEL_BEGINS,
       inspect: inspectPage,
+      helpers: [inspectButtonSizes],
       before: keepingNone,
     }),
     checkPhaserLayout(devtools, cleared),

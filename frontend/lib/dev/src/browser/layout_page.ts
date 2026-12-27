@@ -2,7 +2,7 @@
 // each uses nothing from outside itself, and the patience its waits are
 // given; a screenshot script waits for its page to draw with settle() too.
 // Only a browser runs the functions, so the specs' coverage leaves this file
-// out, though its spec runs its waits in jsdom.
+// out, though its spec runs all but scrolling() in jsdom.
 
 /**
  * Says how long a page is waited for: till both its least time and its
@@ -170,6 +170,34 @@ export function barOutOfWindow(): string[] {
         control.getAttribute("aria-label") ??
         (control.textContent.trim() || (control.getAttribute("title") ?? ""));
       problems.push(`The bar's ${name} runs out of the window.`);
+    }
+  }
+  return problems;
+}
+
+/**
+ * Returns each button shown under a least size, in CSS px, across or down,
+ * leaving out those the selector `except` matches, such as ones held to a
+ * size of their own.
+ *
+ * It runs in the page: a game's own inspection calls it by its name, sent
+ * with it as one of the check's `helpers`.
+ */
+export function inspectButtonSizes(least: number, except?: string): string[] {
+  const problems: string[] = [];
+  for (const button of document.querySelectorAll("button")) {
+    if (except !== undefined && button.matches(except)) continue;
+    const at = button.getBoundingClientRect();
+    // A button out of sight, as in a closed dialog or menu, takes no room.
+    if (at.width === 0 || at.height === 0) continue;
+    if (at.width < least - 0.5 || at.height < least - 0.5) {
+      // Named as a screen reader names it: its label, its words, its tooltip.
+      const name =
+        button.getAttribute("aria-label") ??
+        (button.textContent.trim() || (button.getAttribute("title") ?? ""));
+      problems.push(
+        `The ${name} button is ${at.width} by ${at.height} CSS px, under ${least} across or down.`,
+      );
     }
   }
   return problems;

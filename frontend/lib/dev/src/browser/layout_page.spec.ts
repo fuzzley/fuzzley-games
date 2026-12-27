@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
+import { runInThisContext } from "node:vm";
 import { DevToolsConnection, Page } from "./chrome.ts";
 import { type Answer, FakeBrowser } from "../testing/fake_browser.ts";
 import {
   type Patience,
   type Settled,
   barOutOfWindow,
+  inspectButtonSizes,
   patienceFor,
   settleTurn,
 } from "./layout_page.ts";
@@ -274,6 +276,100 @@ describe("barOutOfWindow", () => {
 
     expect(barOutOfWindow()).toEqual([
       "The bar's Sound runs out of the window.",
+    ]);
+  });
+});
+
+describe("inspectButtonSizes", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  /** Lays buttons out on the page, each as it is written and as wide and tall as Chrome measures it. */
+  function layButtons(
+    ...buttons: readonly (readonly [
+      written: string,
+      width: number,
+      height: number,
+    ])[]
+  ): void {
+    document.body.innerHTML = buttons.map(([written]) => written).join("");
+    document.querySelectorAll("button").forEach((button, index) => {
+      const [, width, height] = buttons[index] ?? ["", 0, 0];
+      vi.spyOn(button, "getBoundingClientRect").mockReturnValue(
+        new DOMRect(10, 10, width, height),
+      );
+    });
+  }
+
+  it("says each button under the least across or down, to half a pixel", () => {
+    layButtons(
+      ["<button>Undo</button>", 43.5, 43.5],
+      ["<button>Hint</button>", 43.4, 60],
+      ["<button>Shake</button>", 60, 43.4],
+    );
+
+    expect(inspectButtonSizes(44)).toEqual([
+      "The Hint button is 43.4 by 60 CSS px, under 44 across or down.",
+      "The Shake button is 60 by 43.4 CSS px, under 44 across or down.",
+    ]);
+  });
+
+  it.each([
+    ["its label", '<button aria-label="Sound" title="Turn"> On </button>'],
+    [
+      "its words, where it has no label",
+      '<button title="Turn"> Sound </button>',
+    ],
+    ["its tooltip, where it has neither", '<button title="Sound"></button>'],
+  ])("names a button by %s", (_, written) => {
+    layButtons([written, 40, 40]);
+
+    expect(inspectButtonSizes(44)).toEqual([
+      "The Sound button is 40 by 40 CSS px, under 44 across or down.",
+    ]);
+  });
+
+  it("leaves a button out of sight be, as in a closed dialog", () => {
+    layButtons(
+      ["<button>Close</button>", 0, 0],
+      ["<button>Undo</button>", 120, 0],
+      ["<button>Hint</button>", 0, 44],
+    );
+
+    expect(inspectButtonSizes(44)).toEqual([]);
+  });
+
+  it("leaves be the buttons its selector matches, and no others", () => {
+    layButtons(
+      ['<button class="dot">Page 1</button>', 7, 7],
+      ['<div class="door"><button class="visit">Guest</button></div>', 25, 52],
+      ['<button class="visit">Request</button>', 25, 52],
+    );
+
+    expect(inspectButtonSizes(44, ".dot, .door .visit")).toEqual([
+      "The Request button is 25 by 52 CSS px, under 44 across or down.",
+    ]);
+  });
+
+  it("runs in the page from its source alone, called by its name", async () => {
+    layButtons(["<button>Hint</button>", 40, 40]);
+    // Written as source, as Node hands on a function of a game's script.
+    const inspect = runInThisContext(
+      "(function inspectPage() { return inspectButtonSizes(44); })",
+    ) as () => string[];
+    const browser = new FakeBrowser();
+    await new Page(new DevToolsConnection(browser), "page").evaluateWith(
+      [inspectButtonSizes],
+      inspect,
+    );
+
+    const problems: unknown = runInThisContext(
+      String(browser.last("Runtime.evaluate")?.params["expression"]),
+    );
+
+    expect(problems).toEqual([
+      "The Hint button is 40 by 40 CSS px, under 44 across or down.",
     ]);
   });
 });

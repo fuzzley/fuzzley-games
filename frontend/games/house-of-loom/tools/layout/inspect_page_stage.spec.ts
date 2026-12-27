@@ -85,22 +85,11 @@ describe("inspectPage — shelf, stage, panel and controls", () => {
     ).toEqual(["The Surprise me button lies off the stage."]);
   });
 
-  it.each([
-    [
-      "its tooltip, where it has no words",
-      '<button title="Sound"></button>',
-      "Sound",
-    ],
-    ["its label", '<button aria-label="Close"><b>x</b></button>', "Close"],
-    ["its words", "<button>Shake off</button>", "Shake off"],
-  ])(
-    "says a button under 44 CSS px across or down, named by %s, as a screen reader does",
-    (_, button, name) => {
-      expect(inspected({ buttons: [[290, 792, 44, 42]], button })).toEqual([
-        `The ${name} button is 44 by 42 CSS px, under 44 across or down.`,
-      ]);
-    },
-  );
+  it("says a button under 44 CSS px across or down", () => {
+    expect(inspected({ buttons: [[290, 792, 44, 42]] })).toEqual([
+      "The Sound button is 44 by 42 CSS px, under 44 across or down.",
+    ]);
+  });
 
   it("finds nothing wrong with a room's spots' buttons on the stage", () => {
     expect(
@@ -184,10 +173,6 @@ describe("inspectPage — shelf, stage, panel and controls", () => {
     expect(inspected({ done: [290, 110, 76, 44] })).toEqual([
       "Done, 76 by 44 CSS px at 290, 110, lies off the top panel.",
     ]);
-  });
-
-  it("leaves a button out of sight be, as in a closed dialog", () => {
-    expect(inspected({ buttons: [[0, 0, 0, 0]] })).toEqual([]);
   });
 
   it("leaves a page's dot be, as the arrows either side of the dots turn the pages", () => {
