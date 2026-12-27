@@ -1,5 +1,4 @@
-import { itemAt } from "@fz/core/records";
-import { showFrame } from "@fz/phaser/scene";
+import { DrawnPool, showFrame } from "@fz/phaser/scene";
 import type { ArtScale, Point } from "@fz/phaser/shapes";
 import type { GameObjects, Scene } from "phaser";
 import {
@@ -60,37 +59,37 @@ export class SparkImages {
  */
 export class StaticPainter {
   /** A bolt's image for each bolt the board may draw at once. */
-  private readonly boltPool: GameObjects.Image[];
+  private readonly boltPool: DrawnPool<GameObjects.Image>;
   /** A spark's images for each spark the board may draw at once. */
-  private readonly sparkPool: SparkImages[];
+  private readonly sparkPool: DrawnPool<SparkImages>;
   /** Where a bolt starts in its frame, at the scale the art was last baked at. */
   private start: Point;
-  /** How many bolts and sparks the last frame drew. */
-  private boltsDrawn = 0;
-  private sparksDrawn = 0;
 
   /** Makes the pools in a layer, for the art baked at a scale. */
-  constructor(
-    private readonly scene: Scene,
-    private readonly layer: GameObjects.Layer,
-    scale: ArtScale,
-  ) {
+  constructor(scene: Scene, layer: GameObjects.Layer, scale: ArtScale) {
     this.start = boltLookOf(scale).start;
-    this.boltPool = Array.from({ length: MOST_BOLTS }, () => this.bolt());
-    this.sparkPool = Array.from(
-      { length: MOST_SPARKS },
+    this.boltPool = new DrawnPool(
+      MOST_BOLTS,
+      () => layered(scene, layer, boltFrame(BOLT_SHAPES[0]), DEPTHS.bolt),
+      (bolt) => bolt.setVisible(false),
+    );
+    this.sparkPool = new DrawnPool(
+      MOST_SPARKS,
       () => new SparkImages(scene, layer),
+      (spark) => {
+        spark.hide();
+      },
     );
   }
 
   /** Each bolt's image, those the last frame drew first. */
   get bolts(): readonly GameObjects.Image[] {
-    return this.boltPool;
+    return this.boltPool.all;
   }
 
   /** Each spark's images, those the last frame drew first. */
   get sparks(): readonly SparkImages[] {
-    return this.sparkPool;
+    return this.sparkPool.all;
   }
 
   /** Takes where a bolt starts in its frame anew, for the art baked again at a scale. */
@@ -100,29 +99,18 @@ export class StaticPainter {
 
   /** Draws each bolt and spark of a frame's effects, and hides those the frame before drew that this one doesn't. */
   draw(effects: readonly EffectDraw[]): void {
-    let bolts = 0;
-    let sparks = 0;
+    const { boltPool, sparkPool } = this;
+    boltPool.begin();
+    sparkPool.begin();
     for (const effect of effects) {
       if (effect.what === "bolt") {
-        if (bolts === this.boltPool.length) this.boltPool.push(this.bolt());
-        this.paintBolt(itemAt(this.boltPool, bolts), effect);
-        bolts++;
+        this.paintBolt(boltPool.next(), effect);
       } else if (effect.what === "spark") {
-        if (sparks === this.sparkPool.length) {
-          this.sparkPool.push(new SparkImages(this.scene, this.layer));
-        }
-        itemAt(this.sparkPool, sparks).paint(effect);
-        sparks++;
+        sparkPool.next().paint(effect);
       }
     }
-    for (let index = bolts; index < this.boltsDrawn; index++) {
-      itemAt(this.boltPool, index).setVisible(false);
-    }
-    for (let index = sparks; index < this.sparksDrawn; index++) {
-      itemAt(this.sparkPool, index).hide();
-    }
-    this.boltsDrawn = bolts;
-    this.sparksDrawn = sparks;
+    boltPool.end();
+    sparkPool.end();
   }
 
   /**
@@ -145,16 +133,6 @@ export class StaticPainter {
     image.setOrigin(start.x / width, start.y / height);
     image.setRotation(turn);
     image.setCrop(0, 0, Math.min(width, start.x + run), height);
-  }
-
-  /** Makes a bolt's image in the layer, hidden till one is painted. */
-  private bolt(): GameObjects.Image {
-    return layered(
-      this.scene,
-      this.layer,
-      boltFrame(BOLT_SHAPES[0]),
-      DEPTHS.bolt,
-    );
   }
 }
 

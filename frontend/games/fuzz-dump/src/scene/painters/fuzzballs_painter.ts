@@ -1,4 +1,4 @@
-import { itemAt } from "@fz/core/records";
+import { DrawnPool } from "@fz/phaser/scene";
 import type { GameObjects, Scene } from "phaser";
 import { SHAPES, SHAPE_IDS } from "../../rules/clumps/shapes";
 import { COLUMNS, ROWS } from "../../rules/tray/tray";
@@ -35,24 +35,22 @@ const UNMOVED: Readonly<ClumpLook> = { x: 0, y: 0, scaleX: 1, scaleY: 1 };
  */
 export class FuzzballsPainter {
   /** A sprite for each fuzzball the board may draw at once. */
-  private readonly pool: FuzzballSprite[];
-  /** How many sprites the last frame drew. */
-  private drawn = 0;
+  private readonly pool: DrawnPool<FuzzballSprite>;
 
   /** Makes every fuzzball's sprite, hidden, in a layer. */
-  constructor(
-    private readonly scene: Scene,
-    private readonly layer: GameObjects.Layer,
-  ) {
-    this.pool = Array.from(
-      { length: MOST_FUZZBALLS },
+  constructor(scene: Scene, layer: GameObjects.Layer) {
+    this.pool = new DrawnPool(
+      MOST_FUZZBALLS,
       () => new FuzzballSprite(scene, layer),
+      (sprite) => {
+        sprite.hide();
+      },
     );
   }
 
   /** Every fuzzball's sprite, those the frame draws first. */
   get sprites(): readonly FuzzballSprite[] {
-    return this.pool;
+    return this.pool.all;
   }
 
   /**
@@ -62,18 +60,11 @@ export class FuzzballsPainter {
    */
   draw(frame: Frame, clump: Readonly<ClumpLook>, square: number): void {
     const { pool } = this;
-    const { fuzzballs } = frame;
-    while (pool.length < fuzzballs.length) {
-      pool.push(new FuzzballSprite(this.scene, this.layer));
-    }
-    for (let index = 0; index < fuzzballs.length; index++) {
-      const draw = itemAt(fuzzballs, index);
+    pool.begin();
+    for (const draw of frame.fuzzballs) {
       const motion = CLUMP_IDS.has(draw.id) ? clump : UNMOVED;
-      itemAt(pool, index).paint(draw, motion, square);
+      pool.next().paint(draw, motion, square);
     }
-    for (let index = fuzzballs.length; index < this.drawn; index++) {
-      itemAt(pool, index).hide();
-    }
-    this.drawn = fuzzballs.length;
+    pool.end();
   }
 }

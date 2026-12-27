@@ -1,5 +1,4 @@
-import { itemAt } from "@fz/core/records";
-import { showFrame } from "@fz/phaser/scene";
+import { DrawnPool, showFrame } from "@fz/phaser/scene";
 import type { GameObjects, Scene } from "phaser";
 import { KIND_IDS } from "../../rules/clumps/shapes";
 import { tuftFrame } from "../../view/art/frame_names";
@@ -17,47 +16,39 @@ type TuftDraw = Extract<EffectDraw, { what: "tuft" }>;
  */
 export class TuftPainter {
   /** A tuft's image for each tuft that may fly at once. */
-  private readonly pool: GameObjects.Image[];
-  /** How many tufts the last frame drew. */
-  private drawn = 0;
+  private readonly pool: DrawnPool<GameObjects.Image>;
 
   /** Makes the pool in a layer. */
-  constructor(
-    private readonly scene: Scene,
-    private readonly layer: GameObjects.Layer,
-  ) {
-    this.pool = Array.from({ length: PINNED_FEEL.mostTufts }, () =>
-      this.tuft(),
+  constructor(scene: Scene, layer: GameObjects.Layer) {
+    this.pool = new DrawnPool(
+      PINNED_FEEL.mostTufts,
+      () => tuftIn(scene, layer),
+      (tuft) => tuft.setVisible(false),
     );
   }
 
   /** Each tuft's image, those the last frame drew first. */
   get tufts(): readonly GameObjects.Image[] {
-    return this.pool;
+    return this.pool.all;
   }
 
   /** Draws each tuft of a frame's effects, and hides those the frame before drew that this one doesn't. */
   draw(effects: readonly EffectDraw[]): void {
-    let tufts = 0;
+    const { pool } = this;
+    pool.begin();
     for (const effect of effects) {
-      if (effect.what !== "tuft") continue;
-      if (tufts === this.pool.length) this.pool.push(this.tuft());
-      paint(itemAt(this.pool, tufts), effect);
-      tufts++;
+      if (effect.what === "tuft") paint(pool.next(), effect);
     }
-    for (let index = tufts; index < this.drawn; index++) {
-      itemAt(this.pool, index).setVisible(false);
-    }
-    this.drawn = tufts;
+    pool.end();
   }
+}
 
-  /** Makes a tuft's image in the layer, hidden till one is painted. */
-  private tuft(): GameObjects.Image {
-    const image = this.scene.add.image(0, 0, ATLAS, tuftFrame(KIND_IDS[0]));
-    image.setVisible(false);
-    this.layer.add(image);
-    return image;
-  }
+/** Makes a tuft's image in a layer, hidden till one is painted. */
+function tuftIn(scene: Scene, layer: GameObjects.Layer): GameObjects.Image {
+  const image = scene.add.image(0, 0, ATLAS, tuftFrame(KIND_IDS[0]));
+  image.setVisible(false);
+  layer.add(image);
+  return image;
 }
 
 /** Shows a tuft as the frame draws it. */

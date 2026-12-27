@@ -4,6 +4,7 @@ export {
   type CameraPart,
   CameraShake,
 } from "./camera_shake";
+export { DrawnPool } from "./drawn_pool";
 export { type KeyListener, onKeyDown, onKeyUp } from "./keys";
 export { uniqueSceneKey } from "./scene_key";
 export {

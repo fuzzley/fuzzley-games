@@ -33,9 +33,10 @@ without knowing of it, changes its line in the same change, as
   adds nothing for its board.
 - **`scene` holds a scene's helpers,** which
   [scene-lifecycle.md](scene-lifecycle.md) and
-  [phaser4-surprises.md](phaser4-surprises.md) name. For an image drawn each
-  frame, `showFrame(image, frame)` sets its frame only where it shows
-  another.
+  [phaser4-surprises.md](phaser4-surprises.md) name. For what a painter draws
+  each frame, `showFrame(image, frame)` sets an image's frame only where it
+  shows another, and `DrawnPool` hands out game objects made once, as many
+  as the frame draws, and hides the rest.
 - **`sound` plays a sound sprite.** `SpritePlayer`, made in a scene's
   `create()` so the scene never waits for its sprite, plays the sprite's
   sounds by name (`play()`), mutes the game while the player wants no sound

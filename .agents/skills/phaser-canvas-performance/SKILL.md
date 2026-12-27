@@ -60,6 +60,11 @@ and write to it each time.
   Brick Fuzz Pop's, Rickashay's and Fuzz Flux's painters do. A tween
   or a timer that runs again and again is one object too, not a new one each
   time.
+- **What each frame draws anew, some number of a thing, takes a
+  `DrawnPool`** from `@fz/phaser/scene`, as Fuzz Dump's bolts and sparks do
+  (`frontend/games/fuzz-dump/src/scene/painters/static_painter.ts`). It
+  makes more where a frame draws more than it holds, so a pool that drops
+  what is past its size stays its game's own.
 - **A pooled object that hides still costs a frame while it lies in a
   `Layer`.** The layer's render asks each of its children whether it renders,
   hidden or not, every frame, and a painter that sets each hidden one's
