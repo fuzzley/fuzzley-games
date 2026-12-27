@@ -1,12 +1,6 @@
 import { statSync } from "node:fs";
 import { join } from "node:path";
-import {
-  builtSpriteOf,
-  changedBuiltFiles,
-  fakeFfmpeg,
-  missingFfmpeg,
-  trySoundBuild,
-} from "@fz/dev/sounds";
+import { builtSpriteOf, changedBuiltFiles } from "@fz/dev/sounds";
 import {
   SR,
   type Signal,
@@ -17,7 +11,6 @@ import {
   osc,
   resample,
   spectrum,
-  wav,
 } from "@fz/dev/synth";
 import shipped from "../src/scene/sounds/sprite.json";
 import {
@@ -28,14 +21,7 @@ import {
   takesOf,
 } from "../src/view/effects/ladder";
 import { SOUNDS } from "../src/view/effects/sounds";
-import {
-  LADDERED_RECIPES,
-  RECIPES,
-  type Recipe,
-  SPRITE_FOLDER,
-  finished,
-  run,
-} from "./build-sounds.mjs";
+import { LADDERED_RECIPES, type Recipe, SOUND_BUILD } from "./build-sounds.mjs";
 import type { LadderedRecipe } from "./sounds/ladder.mjs";
 import { SOUND_MEASURES, type SoundMeasure } from "./sounds/measures.mjs";
 
@@ -103,9 +89,9 @@ interface Finished {
 }
 
 /** Every recipe's sound, finished once for every case. */
-const FINISHED: readonly Finished[] = RECIPES.map((recipe) => ({
+const FINISHED: readonly Finished[] = SOUND_BUILD.recipes.map((recipe) => ({
   recipe,
-  x: finished(recipe),
+  x: SOUND_BUILD.finish(recipe),
 }));
 
 /** The takes of the laddered sounds above the foot, which are checked per rung. */
@@ -179,7 +165,7 @@ function recipeOf(sound: LadderedSound): LadderedRecipe {
 /** Returns a laddered sound made at a rung, 0 at the foot, at its own pitch, and finished. */
 function madeOn(sound: LadderedSound, rung: number): Signal {
   const recipe = recipeOf(sound);
-  return finished({ ...recipe, make: () => recipe.makeAt(rung) });
+  return SOUND_BUILD.finish({ ...recipe, make: () => recipe.makeAt(rung) });
 }
 
 /** Every rung of every laddered sound, as the scene plays it. */
@@ -209,7 +195,7 @@ const SPRITE_BUDGET = 300 * 1024;
 
 describe("the recipes", () => {
   it("are named by the view's sounds, in the order the sprite holds them", () => {
-    expect(RECIPES.map(({ name }) => name)).toEqual(SOUNDS);
+    expect(SOUND_BUILD.recipes.map(({ name }) => name)).toEqual(SOUNDS);
   });
 });
 
@@ -257,15 +243,15 @@ describe("the shipped sprite", () => {
   });
 
   it("is laid out and encoded from the sprite the recipes make now, to the byte: once a recipe changes, `yarn build:sounds` ships it again", () => {
-    expect(changedBuiltFiles(SPRITE, SPRITE_FOLDER)).toEqual([]);
+    expect(changedBuiltFiles(SPRITE, SOUND_BUILD.spriteFolder)).toEqual([]);
   });
 
   it.each(["sprite.ogg", "sprite.m4a"])(
     "is encoded as %s, in 300 KB or less",
     (file) => {
-      expect(statSync(join(SPRITE_FOLDER, file)).size).toBeLessThanOrEqual(
-        SPRITE_BUDGET,
-      );
+      expect(
+        statSync(join(SOUND_BUILD.spriteFolder, file)).size,
+      ).toBeLessThanOrEqual(SPRITE_BUDGET);
     },
   );
 });
@@ -309,7 +295,7 @@ describe("each sound, held to its pinned measures", () => {
   );
 });
 
-describe("finished", () => {
+describe("finish", () => {
   // How long a recipe's fade-out is, as it gives it, and in seconds.
   it.each([
     ["12 ms unless its recipe says", {}, 0.012],
@@ -321,7 +307,7 @@ describe("finished", () => {
       const make = (): Signal =>
         osc("sine", 1000, 0.3).map((v, i) => v * 10 ** ((-10 * i) / SR));
 
-      const x = finished({ name: "tone", peak: -6, make, ...fading });
+      const x = SOUND_BUILD.finish({ name: "tone", peak: -6, make, ...fading });
 
       const kept = Math.round(seconds * SR);
       expect({
@@ -340,55 +326,13 @@ describe("finished", () => {
     // A tone off the middle, as loud at its end as at its start.
     const make = (): Signal => osc("sine", 1000, 1).map((v) => v + 0.5);
 
-    const { edge, dc } = measure(finished({ name: "tone", peak: -6, make }));
+    const { edge, dc } = measure(
+      SOUND_BUILD.finish({ name: "tone", peak: -6, make }),
+    );
 
     expect({ edge, offTheMiddle: Math.abs(dc) > 0.01 }).toEqual({
       edge: 0,
       offTheMiddle: false,
     });
-  });
-});
-
-/** A short tone, which a spec builds in place of the game's sounds. */
-const TONE: Recipe = {
-  name: "tone",
-  peak: -10,
-  make: () => osc("sine", 500, 0.05),
-};
-
-describe("run", () => {
-  it("writes each sound, finished, as a WAV named for it, and ships nothing without ffmpeg", async () => {
-    const { code, wavs, shipped } = await trySoundBuild(run, [], {
-      recipes: [TONE],
-      runFfmpeg: missingFfmpeg,
-    });
-
-    expect({
-      code,
-      tone: wavs.get("tone.wav")?.equals(wav(finished(TONE))),
-      shipped: shipped.size,
-    }).toEqual({ code: 0, tone: true, shipped: 0 });
-  });
-
-  it("encodes the sprite with ffmpeg, AAC at 72 kb/s", async () => {
-    const { shipped } = await trySoundBuild(run, [], {
-      recipes: [TONE],
-      runFfmpeg: fakeFfmpeg,
-    });
-
-    expect(String(shipped.get("sprite.m4a"))).toContain(" -b:a 72k ");
-  });
-
-  it("hands on its command line: asked for the usage, it prints it and writes nothing", async () => {
-    const { code, out, wavs } = await trySoundBuild(run, ["--help"], {
-      recipes: [TONE],
-      runFfmpeg: missingFfmpeg,
-    });
-
-    expect({
-      code,
-      usage: out.join("\n").startsWith("Usage: yarn build:sounds"),
-      wavs: wavs.size,
-    }).toEqual({ code: 0, usage: true, wavs: 0 });
   });
 });

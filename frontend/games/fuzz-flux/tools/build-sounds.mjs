@@ -28,7 +28,7 @@ import { RECIPES as LEVEL } from "./sounds/level.mjs";
 import { RECIPES as MOVE, NOTE, POP } from "./sounds/move.mjs";
 import { RECIPES as SPECIALS, ZAP } from "./sounds/specials.mjs";
 
-/** @import { Encoding, SoundBuildIo } from "@fz/dev/sounds" */
+/** @import { Encoding, SoundBuild } from "@fz/dev/sounds" */
 /** @import { Signal } from "@fz/dev/synth" */
 /** @import { LadderedRecipe } from "./sounds/ladder.mjs" */
 
@@ -41,13 +41,6 @@ import { RECIPES as SPECIALS, ZAP } from "./sounds/specials.mjs";
  * @property {number} [fadeOut] How long its end fades out, in seconds, 12 ms unless given.
  * @property {() => Signal} make Returns its samples, at any level.
  */
-
-/**
- * Every recipe, in the order the sprite holds them.
- *
- * @type {readonly Recipe[]}
- */
-export const RECIPES = [...MOVE, ...SPECIALS, ...BOARD, ...LEVEL];
 
 /**
  * The sounds that climb the ladder, each made at any rung, in the order
@@ -64,12 +57,6 @@ export const LADDERED_RECIPES = [NOTE, POP, ZAP];
  * @type {Encoding}
  */
 const SPRITE_ENCODING = { vorbis: 5, aac: "72k" };
-
-/** Where the WAVs are written, which git ignores. */
-const WAV_FOLDER = join(import.meta.dirname, "sounds/wav");
-
-/** Where the game's sprite, its map and its WAV's digest ship. */
-export const SPRITE_FOLDER = join(import.meta.dirname, "../src/scene/sounds");
 
 /** The level, in dB below full scale, under which a sound's tail is cut. */
 const TAIL_FLOOR = -52;
@@ -88,7 +75,7 @@ const FADE_OUT = 0.012;
  * @param {Recipe} recipe
  * @returns {Signal}
  */
-export function finished({ peak, fadeOut = FADE_OUT, make }) {
+function finished({ peak, fadeOut = FADE_OUT, make }) {
   const x = normalize(fade(centered(make()), FADE_IN, 0), peak);
   const floor = dB(TAIL_FLOOR);
   let end = x.length - 1;
@@ -97,24 +84,19 @@ export function finished({ peak, fadeOut = FADE_OUT, make }) {
 }
 
 /**
- * Builds the game's sounds from its recipes with `runSoundBuild()`, or
- * prints the script's usage, and returns the code to exit with: 0, or 2 for
- * a command line it can't read, having written nothing. It throws where an
- * encode fails, having changed none of the game's sounds.
+ * The game's sound build, its recipes in the order the sprite holds them, the
+ * view's.
  *
- * @param {readonly string[]} args
- * @param {SoundBuildIo<Recipe>} [io]
- * @returns {Promise<number>}
+ * @type {SoundBuild<Recipe>}
  */
-export function run(args, io = {}) {
-  return runSoundBuild(args, {
-    recipes: RECIPES,
-    wavFolder: WAV_FOLDER,
-    spriteFolder: SPRITE_FOLDER,
-    ...io,
-    finish: finished,
-    encoding: SPRITE_ENCODING,
-  });
-}
+export const SOUND_BUILD = {
+  recipes: [...MOVE, ...SPECIALS, ...BOARD, ...LEVEL],
+  finish: finished,
+  wavFolder: join(import.meta.dirname, "sounds/wav"),
+  spriteFolder: join(import.meta.dirname, "../src/scene/sounds"),
+  encoding: SPRITE_ENCODING,
+};
 
-if (import.meta.main) process.exitCode = await run(process.argv.slice(2));
+if (import.meta.main) {
+  process.exitCode = await runSoundBuild(process.argv.slice(2), SOUND_BUILD);
+}

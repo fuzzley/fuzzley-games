@@ -1,29 +1,10 @@
 import { statSync } from "node:fs";
 import { join } from "node:path";
-import {
-  builtSpriteOf,
-  changedBuiltFiles,
-  fakeFfmpeg,
-  missingFfmpeg,
-  trySoundBuild,
-} from "@fz/dev/sounds";
-import {
-  SR,
-  type Signal,
-  energyShares,
-  loudness,
-  osc,
-  wav,
-} from "@fz/dev/synth";
+import { builtSpriteOf, changedBuiltFiles } from "@fz/dev/sounds";
+import { SR, type Signal, energyShares, loudness } from "@fz/dev/synth";
 import shipped from "../src/scene/sounds/sprite.json";
 import { SOUNDS } from "../src/view/sounds/sounds";
-import {
-  RECIPES,
-  type Recipe,
-  SPRITE_FOLDER,
-  finished,
-  run,
-} from "./build-sounds.mjs";
+import { type Recipe, SOUND_BUILD } from "./build-sounds.mjs";
 import pinnedMeasures from "./sounds/measures.json";
 
 /** Describes a sound by its pinned measures, taken from the port as it was first made. */
@@ -75,7 +56,7 @@ function measured(recipe: Recipe): Measured {
   if (pinned === undefined) {
     throw new Error(`No measures are pinned for "${recipe.name}".`);
   }
-  const x = finished(recipe);
+  const x = SOUND_BUILD.finish(recipe);
   const { peak, rms } = loudness(x);
   const shares = energyShares(x);
   return {
@@ -93,7 +74,7 @@ function measured(recipe: Recipe): Measured {
 }
 
 /** Every recipe's sound, finished and measured once for every case. */
-const MEASURED = RECIPES.map(measured);
+const MEASURED = SOUND_BUILD.recipes.map(measured);
 
 /** Returns a recipe's sound, finished and measured, by its name, or throws for a name no recipe has. */
 function measuredOf(name: string): Measured {
@@ -112,7 +93,7 @@ const SPRITE_BUDGET = 250 * 1024;
 
 describe("the recipes", () => {
   it("make every sound of the view's, each once, in the view's order", () => {
-    expect(RECIPES.map(({ name }) => name)).toEqual(SOUNDS);
+    expect(SOUND_BUILD.recipes.map(({ name }) => name)).toEqual(SOUNDS);
   });
 });
 
@@ -122,7 +103,7 @@ describe("the shipped sprite", () => {
   });
 
   it("is laid out and encoded from the sprite the recipes make now, to the byte: once a recipe changes, `yarn build:sounds` ships it again", () => {
-    expect(changedBuiltFiles(SPRITE, SPRITE_FOLDER)).toEqual([]);
+    expect(changedBuiltFiles(SPRITE, SOUND_BUILD.spriteFolder)).toEqual([]);
   });
 
   it("loops none of its sounds: each plays once, with something the player sees", () => {
@@ -134,9 +115,9 @@ describe("the shipped sprite", () => {
   it.each(["sprite.ogg", "sprite.m4a"])(
     "is encoded as %s, in 250 KB or less",
     (file) => {
-      expect(statSync(join(SPRITE_FOLDER, file)).size).toBeLessThanOrEqual(
-        SPRITE_BUDGET,
-      );
+      expect(
+        statSync(join(SOUND_BUILD.spriteFolder, file)).size,
+      ).toBeLessThanOrEqual(SPRITE_BUDGET);
     },
   );
 });
@@ -211,7 +192,7 @@ describe("each sound, held to the design's bounds", () => {
   });
 });
 
-describe("finished", () => {
+describe("finish", () => {
   /** A tenth of a second at a steady level, off the middle. */
   const make = (): Signal => new Float64Array(0.1 * SR).fill(0.5);
 
@@ -220,7 +201,7 @@ describe("finished", () => {
     x[x.length - 1 - samples] ?? Number.NaN;
 
   it("brings a sound to its peak, its start faded in over a millisecond on the design's curve and its end out over 3 ms, so it starts and ends at zero", () => {
-    const x = finished({ name: "level", peak: -6, make });
+    const x = SOUND_BUILD.finish({ name: "level", peak: -6, make });
 
     const top = 10 ** (-6 / 20);
     expect({
@@ -239,55 +220,16 @@ describe("finished", () => {
   });
 
   it("fades a sound's end out over its recipe's fade, where it gives one", () => {
-    const x = finished({ name: "level", peak: -6, fadeOut: 0.05, make });
+    const x = SOUND_BUILD.finish({
+      name: "level",
+      peak: -6,
+      fadeOut: 0.05,
+      make,
+    });
 
     expect(fromEnd(x, Math.round(0.025 * SR))).toBeCloseTo(
       10 ** (-6 / 20) / 2,
       2,
     );
-  });
-});
-
-/** A short tone, which a spec builds in place of the game's sounds. */
-const TONE: Recipe = {
-  name: "tone",
-  peak: -10,
-  make: () => osc("sine", 500, 0.05),
-};
-
-describe("run", () => {
-  it("writes each sound, finished, as a WAV named for it, and ships nothing without ffmpeg", async () => {
-    const { code, wavs, shipped } = await trySoundBuild(run, [], {
-      recipes: [TONE],
-      runFfmpeg: missingFfmpeg,
-    });
-
-    expect({
-      code,
-      tone: wavs.get("tone.wav")?.equals(wav(finished(TONE))),
-      shipped: shipped.size,
-    }).toEqual({ code: 0, tone: true, shipped: 0 });
-  });
-
-  it("encodes the sprite with ffmpeg, AAC at 96 kb/s as the design's was", async () => {
-    const { shipped } = await trySoundBuild(run, [], {
-      recipes: [TONE],
-      runFfmpeg: fakeFfmpeg,
-    });
-
-    expect(String(shipped.get("sprite.m4a"))).toContain(" -b:a 96k ");
-  });
-
-  it("hands on its command line: asked for the usage, it prints it and writes nothing", async () => {
-    const { code, out, wavs } = await trySoundBuild(run, ["--help"], {
-      recipes: [TONE],
-      runFfmpeg: missingFfmpeg,
-    });
-
-    expect({
-      code,
-      usage: out.join("\n").startsWith("Usage: yarn build:sounds"),
-      wavs: wavs.size,
-    }).toEqual({ code: 0, usage: true, wavs: 0 });
   });
 });

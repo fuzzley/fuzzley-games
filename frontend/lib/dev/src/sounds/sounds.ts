@@ -9,16 +9,7 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
-import {
-  cp,
-  mkdir,
-  mkdtemp,
-  readFile,
-  readdir,
-  rm,
-  writeFile,
-} from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { cp, mkdir, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { promisify } from "node:util";
 import {
@@ -26,7 +17,6 @@ import {
   type Printer,
   isStop,
   readArgs,
-  recordingPrinter,
   stopWith,
   wrapped,
 } from "../cli/script.ts";
@@ -692,8 +682,10 @@ export interface SoundRecipe {
 }
 
 /**
- * Describes a game's sound build: its recipes, how it finishes each, where
- * it writes them and how it encodes the sprite, and where it prints.
+ * Describes a game's sound build, as its `tools/build-sounds.mjs` exports
+ * it for {@link runSoundBuild} and the game's spec: its recipes, how it
+ * finishes each, where it writes them and how it encodes the sprite, and
+ * where it prints.
  */
 export interface SoundBuild<
   Recipe extends SoundRecipe,
@@ -709,17 +701,8 @@ export interface SoundBuild<
   /** How the sprite is encoded, as {@link encodeSprite} does unless given. */
   readonly encoding?: Encoding;
   /** Runs ffmpeg, which encodes the sprite. */
-  readonly runFfmpeg?: RunProgram | undefined;
+  readonly runFfmpeg?: RunProgram;
 }
-
-/**
- * Says what a game's sound build renders, where, and where it prints, each
- * the game's own unless a spec hands it another: a {@link SoundBuild}, but
- * for how it finishes and encodes, which are what the spec is there to hold.
- */
-export type SoundBuildIo<Recipe extends SoundRecipe> = Partial<
-  Omit<SoundBuild<Recipe>, "finish" | "encoding">
->;
 
 /** What a game's `yarn build:sounds --help` prints. */
 const SOUND_BUILD_USAGE = `Usage: yarn build:sounds [options]
@@ -787,61 +770,4 @@ export async function runSoundBuild<Recipe extends SoundRecipe>(
         ),
   );
   return 0;
-}
-
-/** Describes what a sound build came to under {@link trySoundBuild}. */
-export interface TriedSoundBuild {
-  /** The code it returned to exit with. */
-  readonly code: number;
-  /** The lines of output it printed, in order. */
-  readonly out: readonly string[];
-  /** The files it left in its WAV folder, by name. */
-  readonly wavs: ReadonlyMap<string, Buffer>;
-  /** The files it shipped into the game's folder, by name. */
-  readonly shipped: ReadonlyMap<string, Buffer>;
-}
-
-/**
- * Runs a game's sound build for its spec, from a command line, over recipes
- * of the spec's own and with a stand-in for ffmpeg, {@link fakeFfmpeg} or
- * {@link missingFfmpeg}, and returns what it printed and wrote, in folders
- * removed as it ends.
- */
-export async function trySoundBuild<Recipe extends SoundRecipe>(
-  run: (args: readonly string[], io: SoundBuildIo<Recipe>) => Promise<number>,
-  args: readonly string[],
-  io: Pick<SoundBuild<Recipe>, "recipes"> & { readonly runFfmpeg: RunProgram },
-): Promise<TriedSoundBuild> {
-  const folder = await mkdtemp(join(tmpdir(), "fz-tried-sounds-"));
-  const wavFolder = join(folder, "wav");
-  const spriteFolder = join(folder, "game");
-  const printer = recordingPrinter();
-  try {
-    await mkdir(wavFolder);
-    await mkdir(spriteFolder);
-    const code = await run(args, {
-      ...io,
-      ...printer,
-      wavFolder,
-      spriteFolder,
-    });
-    return {
-      code,
-      out: printer.out,
-      wavs: await filesIn(wavFolder),
-      shipped: await filesIn(spriteFolder),
-    };
-  } finally {
-    await rm(folder, { recursive: true, force: true });
-  }
-}
-
-/** Returns the files of a folder, by name, leaving out its folders. */
-async function filesIn(folder: string): Promise<Map<string, Buffer>> {
-  const files = new Map<string, Buffer>();
-  for (const entry of await readdir(folder, { withFileTypes: true })) {
-    if (!entry.isFile()) continue;
-    files.set(entry.name, await readFile(join(folder, entry.name)));
-  }
-  return files;
 }

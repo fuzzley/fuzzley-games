@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import {
   mkdir,
   mkdtemp,
@@ -8,7 +7,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { recordingPrinter } from "../cli/script.ts";
 import { SR, gain, osc, wav } from "../synth/synth_signal.ts";
 import {
@@ -18,7 +17,6 @@ import {
   SPRITE_DIGEST,
   type Sound,
   type SoundBuild,
-  type SoundBuildIo,
   type SpriteToEncode,
   arpeggio,
   builtSpriteOf,
@@ -39,7 +37,6 @@ import {
   spritemapOf,
   takeNames,
   thud,
-  trySoundBuild,
   withBurst,
   writeSoundSprite,
 } from "./sounds.ts";
@@ -976,108 +973,4 @@ describe("runSoundBuild", () => {
       made: await readdir(folder),
     }).toEqual({ code: 2, err: true, made: ["game"] });
   });
-});
-
-describe("trySoundBuild", () => {
-  /** Describes a steady level of a hundredth of a second, as a spec's recipe. */
-  interface Steady {
-    readonly name: string;
-    readonly level: number;
-  }
-
-  /** The recipe the specs build. */
-  const STEADY: Steady = { name: "steady", level: 0.5 };
-
-  /** Returns a level's sound. */
-  function finish({ level }: Steady): Float64Array {
-    return new Float64Array(441).fill(level);
-  }
-
-  /** The folder the last build was given its folders in. */
-  let ranIn = "";
-
-  /** Runs a game's build, whose own recipes and folders the helper stands in for. */
-  function run(
-    args: readonly string[],
-    io: SoundBuildIo<Steady> = {},
-  ): Promise<number> {
-    ranIn = dirname(io.wavFolder ?? "");
-    return runSoundBuild(args, {
-      recipes: [],
-      wavFolder: "",
-      spriteFolder: "",
-      ...io,
-      finish,
-    });
-  }
-
-  /** An ffmpeg that runs, but fails every encode. */
-  const failingFfmpeg: RunProgram = (_, args) =>
-    args.includes("-version")
-      ? Promise.resolve()
-      : Promise.reject(new Error("This ffmpeg has no Vorbis."));
-
-  it("returns the code, the lines printed, and each WAV and each file shipped, by name", async () => {
-    const { code, out, wavs, shipped } = await trySoundBuild(run, [], {
-      recipes: [STEADY],
-      runFfmpeg: fakeFfmpeg,
-    });
-
-    expect({
-      code,
-      out,
-      wavs: [...wavs.keys()].sort(),
-      steady: wavs.get("steady.wav")?.equals(wav(finish(STEADY))),
-      shipped: [...shipped.keys()].sort(),
-      m4a: String(shipped.get("sprite.m4a")),
-    }).toEqual({
-      code: 0,
-      out: [
-        `Wrote 1 sounds to ${join(ranIn, "wav")}.`,
-        `The sprite: 0.0 s, in ${join(ranIn, "wav", "sprite.wav")}.`,
-        `Encoded the sprite into ${join(ranIn, "game")}.`,
-      ],
-      wavs: ["sprite.json", "sprite.wav", "steady.wav"],
-      steady: true,
-      shipped: ["sprite.json", "sprite.m4a", "sprite.ogg", SPRITE_DIGEST],
-      m4a: expect.stringContaining(" -b:a 96k ") as unknown,
-    });
-  });
-
-  it("hands the build its command line", async () => {
-    const { code, wavs } = await trySoundBuild(run, ["--only", "steady"], {
-      recipes: [STEADY],
-      runFfmpeg: fakeFfmpeg,
-    });
-
-    expect({ code, wavs: wavs.size }).toEqual({ code: 2, wavs: 0 });
-  });
-
-  it("hands the build its ffmpeg", async () => {
-    const { code, shipped } = await trySoundBuild(run, [], {
-      recipes: [STEADY],
-      runFfmpeg: missingFfmpeg,
-    });
-
-    expect({ code, shipped: shipped.size }).toEqual({ code: 0, shipped: 0 });
-  });
-
-  // How the build ends, with which ffmpeg, and what it comes to.
-  it.each([
-    ["ships its sprite", fakeFfmpeg, "shipped"],
-    ["throws", failingFfmpeg, "Error: This ffmpeg has no Vorbis."],
-  ] as const)(
-    "removes the folder it ran in where the build %s",
-    async (_, runFfmpeg, end) => {
-      const ended = await trySoundBuild(run, [], {
-        recipes: [STEADY],
-        runFfmpeg,
-      }).then(() => "shipped", String);
-
-      expect({ ended, left: existsSync(ranIn) }).toEqual({
-        ended: end,
-        left: false,
-      });
-    },
-  );
 });

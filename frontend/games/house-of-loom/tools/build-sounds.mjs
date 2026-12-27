@@ -31,7 +31,7 @@ import { RECIPES as REQUESTS } from "./sounds/requests.mjs";
 import { room, swelled } from "./sounds/voices.mjs";
 import { RECIPES as WEARING } from "./sounds/wearing.mjs";
 
-/** @import { SoundBuildIo } from "@fz/dev/sounds" */
+/** @import { SoundBuild } from "@fz/dev/sounds" */
 /** @import { Signal } from "@fz/dev/synth" */
 
 /**
@@ -44,28 +44,6 @@ import { RECIPES as WEARING } from "./sounds/wearing.mjs";
  * @property {number} [room] The room's level under it, as a multiple of the shared one, 1 unless given.
  * @property {() => Signal} make Returns its samples, dry, at any level.
  */
-
-/**
- * Every recipe, in the order the sprite holds them, the design's.
- *
- * @type {readonly Recipe[]}
- */
-export const RECIPES = [
-  ...INTERFACE,
-  ...WEARING,
-  ...FUR,
-  ...REACTIONS,
-  ...REQUESTS,
-  ...PICTURE,
-  ...HOUSE,
-  ...ANSWERS,
-];
-
-/** Where the WAVs are written, which git ignores. */
-const WAV_FOLDER = join(import.meta.dirname, "sounds/wav");
-
-/** Where the game's sprite, its map and its WAV's digest ship. */
-export const SPRITE_FOLDER = join(import.meta.dirname, "../src/scene/sounds");
 
 /** The loudest sample any sound may reach, in dB below full scale. */
 const PEAK = -3.5;
@@ -126,7 +104,7 @@ function lean(x) {
  * @param {Recipe} recipe
  * @returns {Signal}
  */
-export function finished({ seconds, rms, room: wet = 1, make }) {
+function finished({ seconds, rms, room: wet = 1, make }) {
   const roomy = lean(room(make(), wet));
   // A fourth-order Butterworth low-pass, as two two-pole stages.
   const dull = filter(filter(roomy, "lp", TOP_HZ, 0.54), "lp", TOP_HZ, 1.31);
@@ -139,23 +117,27 @@ export function finished({ seconds, rms, room: wet = 1, make }) {
 }
 
 /**
- * Builds the game's sounds from its recipes with `runSoundBuild()`, or
- * prints the script's usage, and returns the code to exit with: 0, or 2 for
- * a command line it can't read, having written nothing. It throws where an
- * encode fails, having changed none of the game's sounds.
+ * The game's sound build, its recipes in the order the sprite holds them, the
+ * design's.
  *
- * @param {readonly string[]} args
- * @param {SoundBuildIo<Recipe>} [io]
- * @returns {Promise<number>}
+ * @type {SoundBuild<Recipe>}
  */
-export function run(args, io = {}) {
-  return runSoundBuild(args, {
-    recipes: RECIPES,
-    wavFolder: WAV_FOLDER,
-    spriteFolder: SPRITE_FOLDER,
-    ...io,
-    finish: finished,
-  });
-}
+export const SOUND_BUILD = {
+  recipes: [
+    ...INTERFACE,
+    ...WEARING,
+    ...FUR,
+    ...REACTIONS,
+    ...REQUESTS,
+    ...PICTURE,
+    ...HOUSE,
+    ...ANSWERS,
+  ],
+  finish: finished,
+  wavFolder: join(import.meta.dirname, "sounds/wav"),
+  spriteFolder: join(import.meta.dirname, "../src/scene/sounds"),
+};
 
-if (import.meta.main) process.exitCode = await run(process.argv.slice(2));
+if (import.meta.main) {
+  process.exitCode = await runSoundBuild(process.argv.slice(2), SOUND_BUILD);
+}

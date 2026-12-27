@@ -28,7 +28,7 @@ import { RECIPES as PILE } from "./sounds/pile.mjs";
 import { RECIPES as ROWS } from "./sounds/rows.mjs";
 import { smoothFade } from "./sounds/voices.mjs";
 
-/** @import { SoundBuildIo } from "@fz/dev/sounds" */
+/** @import { SoundBuild } from "@fz/dev/sounds" */
 /** @import { Signal } from "@fz/dev/synth" */
 
 /**
@@ -40,19 +40,6 @@ import { smoothFade } from "./sounds/voices.mjs";
  * @property {number} [fadeOut] How long its end fades out, in seconds, 3 ms unless given, longer for a room's tail.
  * @property {() => Signal} make Returns its samples, at any level.
  */
-
-/**
- * Every recipe, in the order the sprite holds them, the view's.
- *
- * @type {readonly Recipe[]}
- */
-export const RECIPES = [...CLUMP, ...ROWS, ...PILE, ...CARDS];
-
-/** Where the WAVs are written, which git ignores. */
-const WAV_FOLDER = join(import.meta.dirname, "sounds/wav");
-
-/** Where the game's sprite, its map and its WAV's digest ship. */
-export const SPRITE_FOLDER = join(import.meta.dirname, "../src/scene/sounds");
 
 /** How long a sound's start fades in, in seconds, so it never clicks. */
 const FADE_IN = 0.001;
@@ -67,28 +54,23 @@ const FADE_OUT = 0.003;
  * @param {Recipe} recipe
  * @returns {Signal}
  */
-export function finished({ peak, fadeOut = FADE_OUT, make }) {
+function finished({ peak, fadeOut = FADE_OUT, make }) {
   return normalize(smoothFade(make(), FADE_IN, fadeOut), peak);
 }
 
 /**
- * Builds the game's sounds from its recipes with `runSoundBuild()`, or
- * prints the script's usage, and returns the code to exit with: 0, or 2 for
- * a command line it can't read, having written nothing. It throws where an
- * encode fails, having changed none of the game's sounds.
+ * The game's sound build, its recipes in the order the sprite holds them, the
+ * view's.
  *
- * @param {readonly string[]} args
- * @param {SoundBuildIo<Recipe>} [io]
- * @returns {Promise<number>}
+ * @type {SoundBuild<Recipe>}
  */
-export function run(args, io = {}) {
-  return runSoundBuild(args, {
-    recipes: RECIPES,
-    wavFolder: WAV_FOLDER,
-    spriteFolder: SPRITE_FOLDER,
-    ...io,
-    finish: finished,
-  });
-}
+export const SOUND_BUILD = {
+  recipes: [...CLUMP, ...ROWS, ...PILE, ...CARDS],
+  finish: finished,
+  wavFolder: join(import.meta.dirname, "sounds/wav"),
+  spriteFolder: join(import.meta.dirname, "../src/scene/sounds"),
+};
 
-if (import.meta.main) process.exitCode = await run(process.argv.slice(2));
+if (import.meta.main) {
+  process.exitCode = await runSoundBuild(process.argv.slice(2), SOUND_BUILD);
+}
