@@ -1,19 +1,40 @@
-import { SR, type Signal, energyShares, loudness } from "@fz/dev/synth";
+import {
+  SR,
+  type Signal,
+  amplitudeAt,
+  energyShares,
+  loudness,
+  pitch,
+} from "@fz/dev/synth";
 import { SOUNDS, type SoundName, WAKE_SOUNDS } from "../src/view/sounds/sounds";
 import { SOUND_BUILD } from "./build-sounds.mjs";
+import pinnedMeasures from "./sounds/measures.json";
 import type { Recipe } from "./sounds/voices.mjs";
 
-/** Describes a recipe's sound, finished and measured. */
-interface Measured {
-  readonly name: string;
+/** Describes a sound by its pinned measures. */
+interface Measures {
   /** Its length, in milliseconds. */
   readonly ms: number;
   /** Its loudest sample, in dB below full scale. */
   readonly peak: number;
   /** Its level over its whole length, in dB below full scale. */
   readonly rms: number;
+  /** Where its energy centers, in Hz. */
+  readonly centroid: number;
+}
+
+/** The pinned measures of the game's sounds, by name, which change only at the owner's word, never to let a sound pass. */
+const PINNED: ReadonlyMap<string, Measures> = new Map(
+  Object.entries(pinnedMeasures),
+);
+
+/** Describes a recipe's sound, finished and measured, beside its pinned measures. */
+interface Measured extends Measures {
+  readonly name: string;
+  readonly x: Signal;
   /** The share of its energy from 300 to 5,000 Hz, which a phone's speaker plays, from 0 to 1. */
   readonly phone: number;
+  readonly pinned: Measures;
 }
 
 /** The sounds that play rarely, the design's: a jolt, the flock near to landing, and a game's start, stops and end. */
@@ -27,16 +48,24 @@ const RARE: ReadonlySet<string> = new Set<SoundName>([
   "resume",
 ]);
 
-/** Returns a recipe's sound, finished and measured. */
+/** Returns a recipe's sound, finished and measured, or throws for one with no measures pinned. */
 function measured(recipe: Recipe): Measured {
-  const x: Signal = SOUND_BUILD.finish(recipe);
+  const pinned = PINNED.get(recipe.name);
+  if (pinned === undefined) {
+    throw new Error(`No measures are pinned for "${recipe.name}".`);
+  }
+  const x = SOUND_BUILD.finish(recipe);
   const { peak, rms } = loudness(x);
+  const shares = energyShares(x);
   return {
     name: recipe.name,
+    x,
     ms: (x.length / SR) * 1000,
     peak,
     rms,
-    phone: energyShares(x).between(300, 5000),
+    centroid: shares.centroid,
+    phone: shares.between(300, 5000),
+    pinned,
   };
 }
 
@@ -53,6 +82,23 @@ function measuredOf(name: SoundName): Measured {
 /** The notes a run of wakes climbs, finished and measured. */
 const WAKES = WAKE_SOUNDS.map(measuredOf);
 
+/** Returns the note a sound rings loudest, of some notes. */
+function loudestNoteOf(x: Signal, notes: readonly string[]): string {
+  const heard = notes.map((note) => ({
+    note,
+    amplitude: amplitudeAt(x, pitch(note)),
+  }));
+  return heard.reduce((most, each) =>
+    each.amplitude > most.amplitude ? each : most,
+  ).note;
+}
+
+/** Returns a sound's first half and its second. */
+function halvesOf(x: Signal): readonly Signal[] {
+  const middle = Math.round(x.length / 2);
+  return [x.subarray(0, middle), x.subarray(middle)];
+}
+
 /** Returns the name of the sound that is the most by a measure. */
 function mostBy(measure: "ms" | "rms"): string | undefined {
   return [...MEASURED].sort((a, b) => b[measure] - a[measure])[0]?.name;
@@ -61,6 +107,63 @@ function mostBy(measure: "ms" | "rms"): string | undefined {
 describe("the recipes", () => {
   it("make every sound of the view's, each once, in the view's order", () => {
     expect(SOUND_BUILD.recipes.map(({ name }) => name)).toEqual(SOUNDS);
+  });
+});
+
+describe("each sound, held to its pinned measures", () => {
+  it("pins measures for every sound of the view's, in its order, and no other", () => {
+    expect([...PINNED.keys()]).toEqual(SOUNDS);
+  });
+
+  it.each(MEASURED)(
+    "$name lasts as long as pinned, within 10%",
+    ({ ms, pinned }) => {
+      expect(Math.abs(ms / pinned.ms - 1)).toBeLessThanOrEqual(0.1);
+    },
+  );
+
+  it.each(MEASURED)(
+    "$name peaks at its pinned peak, within 1 dB",
+    ({ peak, pinned }) => {
+      expect(Math.abs(peak - pinned.peak)).toBeLessThanOrEqual(1);
+    },
+  );
+
+  it.each(MEASURED)(
+    "$name sits at its pinned level, within 1 dB",
+    ({ rms, pinned }) => {
+      expect(Math.abs(rms - pinned.rms)).toBeLessThanOrEqual(1);
+    },
+  );
+
+  it.each(MEASURED)(
+    "$name centers its energy where pinned, within 15%",
+    ({ centroid, pinned }) => {
+      expect(Math.abs(centroid / pinned.centroid - 1)).toBeLessThanOrEqual(
+        0.15,
+      );
+    },
+  );
+});
+
+describe("the notes", () => {
+  it("climb the house's key with each wake of a run, which rings its own of the 8 the loudest", () => {
+    const key = ["C5", "D5", "E5", "G5", "A5", "C6", "D6", "E6"];
+
+    expect(WAKES.map(({ x }) => loudestNoteOf(x, key))).toEqual(key);
+  });
+
+  it("fall as the game pauses, and rise as it goes on", () => {
+    const key = ["C5", "E5"];
+
+    const [pause, resume] = (["pause", "resume"] as const).map((name) =>
+      halvesOf(measuredOf(name).x).map((half) => loudestNoteOf(half, key)),
+    );
+
+    expect({ pause, resume }).toEqual({
+      pause: ["E5", "C5"],
+      resume: ["C5", "E5"],
+    });
   });
 });
 

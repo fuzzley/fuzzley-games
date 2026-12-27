@@ -1,0 +1,176 @@
+{
+  "spark": {
+    "ms": 65,
+    "peak": -16,
+    "rms": -27.7,
+    "centroid": 1124
+  },
+  "wake-1": {
+    "ms": 240,
+    "peak": -9.5,
+    "rms": -20.8,
+    "centroid": 483
+  },
+  "wake-2": {
+    "ms": 240,
+    "peak": -9.2,
+    "rms": -20.8,
+    "centroid": 542
+  },
+  "wake-3": {
+    "ms": 240,
+    "peak": -9.3,
+    "rms": -20.9,
+    "centroid": 605
+  },
+  "wake-4": {
+    "ms": 240,
+    "peak": -9.5,
+    "rms": -20.9,
+    "centroid": 717
+  },
+  "wake-5": {
+    "ms": 240,
+    "peak": -9,
+    "rms": -20.8,
+    "centroid": 802
+  },
+  "wake-6": {
+    "ms": 240,
+    "peak": -9.7,
+    "rms": -20.8,
+    "centroid": 951
+  },
+  "wake-7": {
+    "ms": 240,
+    "peak": -9,
+    "rms": -20.8,
+    "centroid": 1066
+  },
+  "wake-8": {
+    "ms": 240,
+    "peak": -9.4,
+    "rms": -20.8,
+    "centroid": 1195
+  },
+  "stir": {
+    "ms": 150,
+    "peak": -11.2,
+    "rms": -21.7,
+    "centroid": 405
+  },
+  "yawn": {
+    "ms": 470,
+    "peak": -13.4,
+    "rms": -22,
+    "centroid": 540
+  },
+  "pop": {
+    "ms": 60,
+    "peak": -9.5,
+    "rms": -23.9,
+    "centroid": 1082
+  },
+  "drowsy": {
+    "ms": 500,
+    "peak": -11.6,
+    "rms": -21.3,
+    "centroid": 523
+  },
+  "wide": {
+    "ms": 175,
+    "peak": -11.9,
+    "rms": -21.3,
+    "centroid": 654
+  },
+  "rock": {
+    "ms": 470,
+    "peak": -10.2,
+    "rms": -26.7,
+    "centroid": 504
+  },
+  "roll": {
+    "ms": 370,
+    "peak": -15,
+    "rms": -25.1,
+    "centroid": 782
+  },
+  "land": {
+    "ms": 180,
+    "peak": -6.3,
+    "rms": -21.2,
+    "centroid": 568
+  },
+  "push": {
+    "ms": 250,
+    "peak": -13,
+    "rms": -27.8,
+    "centroid": 971
+  },
+  "ready": {
+    "ms": 400,
+    "peak": -10.8,
+    "rms": -23.3,
+    "centroid": 1703
+  },
+  "jolt": {
+    "ms": 350,
+    "peak": -3.8,
+    "rms": -18,
+    "centroid": 1470
+  },
+  "wave": {
+    "ms": 490,
+    "peak": -11.9,
+    "rms": -20.8,
+    "centroid": 725
+  },
+  "cleared": {
+    "ms": 495,
+    "peak": -7.8,
+    "rms": -20.3,
+    "centroid": 799
+  },
+  "low": {
+    "ms": 360,
+    "peak": -11.2,
+    "rms": -21.2,
+    "centroid": 475
+  },
+  "over": {
+    "ms": 1710,
+    "peak": -9.3,
+    "rms": -20.3,
+    "centroid": 581
+  },
+  "best": {
+    "ms": 830,
+    "peak": -6.5,
+    "rms": -20.7,
+    "centroid": 961
+  },
+  "start": {
+    "ms": 200,
+    "peak": -12.8,
+    "rms": -22.6,
+    "centroid": 915
+  },
+  "pause": {
+    "ms": 150,
+    "peak": -15.6,
+    "rms": -26.7,
+    "centroid": 613
+  },
+  "resume": {
+    "ms": 150,
+    "peak": -15.5,
+    "rms": -26.7,
+    "centroid": 613
+  },
+  "button": {
+    "ms": 45,
+    "peak": -16.6,
+    "rms": -29.5,
+    "centroid": 1052
+  }
+}

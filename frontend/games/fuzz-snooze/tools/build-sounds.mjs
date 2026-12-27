@@ -16,7 +16,8 @@
  * a WAV into tools/sounds/wav/, which git ignores, packs them into one
  * sprite, in the view's order, and with ffmpeg on the path encodes it into
  * src/scene/sounds/, beside its map and its WAV's digest.
- * `tools/build-sounds.spec.ts` holds the sounds to the design's checks.
+ * `tools/build-sounds.spec.ts` holds each sound to its pinned measures in
+ * `tools/sounds/measures.json`, and all of them to the design's checks.
  */
 import { join } from "node:path";
 import { runSoundBuild } from "@fz/dev/sounds";
