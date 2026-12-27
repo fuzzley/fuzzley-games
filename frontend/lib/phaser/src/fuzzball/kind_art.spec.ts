@@ -22,10 +22,14 @@ function radiusOf({ x, y }: Point): number {
   return Math.hypot(x, y);
 }
 
+/** Returns how far round it is from one angle to another, in radians, the shorter way, clockwise above 0. */
+function turnBetween(from: number, to: number): number {
+  return Math.atan2(Math.sin(to - from), Math.cos(to - from));
+}
+
 /** Returns how far a point lies round from an angle, in radians, the shorter way, either side. */
 function offAngle(point: Point, angle: number): number {
-  const off = angleOf(point) - angle;
-  return Math.abs(Math.atan2(Math.sin(off), Math.cos(off)));
+  return Math.abs(turnBetween(angle, angleOf(point)));
 }
 
 /** Returns a strand's root, its first point. */
@@ -148,6 +152,21 @@ describe("coat", () => {
         ),
       })),
     ).toEqual(rest.map(() => ({ turned: 0, longer: 1.22 })));
+  });
+
+  it("stands its strands further out past on end, longer still, their tips carried round the other way", () => {
+    const rest = coat(WHOLE, 0, createRandom);
+
+    expect(
+      coat(WHOLE, 1.5, createRandom).map((points, i) => ({
+        turned: billionths(
+          turnBetween(angleOf(rootOf(points)), angleOf(tipOf(points))),
+        ),
+        longer: billionths(
+          radiusOf(tipOf(points)) / radiusOf(tipOf(rest[i] ?? [])),
+        ),
+      })),
+    ).toEqual(rest.map(() => ({ turned: -WHOLE.bend / 2, longer: 1.33 })));
   });
 
   it("grows a whole coat all the way round, a strand to each step of the turn, give or take a quarter of one", () => {

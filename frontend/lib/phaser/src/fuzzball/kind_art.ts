@@ -30,6 +30,8 @@ export interface KindArt {
   /**
    * Returns its fur in an ink, which lies behind its body, standing `lift`
    * of the way from at rest, 0, to on end, 1.
+   *
+   * A lift past 1 stands it past on end, spread wider still the higher it is.
    */
   readonly fur: (ink: number, lift: number) => readonly DrawCommand[];
 }
@@ -101,6 +103,8 @@ export interface Coat {
  * on end, 1: each strand's angle a little off even, its reach a little off
  * the coat's, longer and straighter the further it stands, each drawn from
  * a seeded random started at the coat's seed.
+ *
+ * Past 1 a strand is longer still, its tip carried round the other way.
  */
 export function coat(
   { count, reach, vary, bend, seed, arc }: Coat,

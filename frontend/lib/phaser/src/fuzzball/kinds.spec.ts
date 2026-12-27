@@ -49,6 +49,19 @@ function reachOf(commands: readonly DrawCommand[]): Reach {
   };
 }
 
+/** Returns how far a drawing spreads from side to side, in the square's units. */
+function spreadOf(commands: readonly DrawCommand[]): number {
+  const { left, right } = edgesOf(commands);
+  return left + right;
+}
+
+/** Returns how wide the widest of a drawing's lines is, in the square's units. */
+function widestLineIn(commands: readonly DrawCommand[]): number {
+  return Math.max(
+    ...commands.map((command) => (command.kind === "line" ? command.width : 0)),
+  );
+}
+
 /** Returns the whole of a kind at rest about its square's middle, its fur and its body set at its seat. */
 function wholeOf(kind: FuzzballKind): readonly DrawCommand[] {
   const { seat, fur } = KINDS[kind];
@@ -82,6 +95,41 @@ describe("kindArts", () => {
       expect(onEnd.left + onEnd.right).toBeGreaterThan(rest.left + rest.right);
     },
   );
+
+  it.each(FUZZBALL_KINDS)(
+    "spreads the %s kind's fur wider still past on end, the wider the higher its lift",
+    (kind) => {
+      const spreads = [1, 1.25, 1.5, 1.75].map((lift) =>
+        spreadOf(furOf(kind, lift)),
+      );
+
+      expect(
+        spreads.slice(1).every((spread, i) => spread > (spreads[i] ?? NaN)),
+      ).toBe(true);
+    },
+  );
+
+  it.each(["amber", "pink"] as const)(
+    "thickens the %s kind's longest strands further past on end",
+    (kind) => {
+      expect(widestLineIn(furOf(kind, 1.5))).toBeGreaterThan(
+        widestLineIn(furOf(kind, 1)),
+      );
+    },
+  );
+
+  it("splays the violet kind's fringe further past on end", () => {
+    const [onEnd, past] = [1, 1.5].map((lift) =>
+      // Its coat, over its top half alone, reaches nowhere near so low.
+      spreadOf(
+        furOf("violet", lift).filter(
+          (command) => extentOf(command).y > KIND_BODY / 2,
+        ),
+      ),
+    );
+
+    expect(past).toBeGreaterThan(onEnd ?? NaN);
+  });
 
   it.each([
     ["amber", "up"],
