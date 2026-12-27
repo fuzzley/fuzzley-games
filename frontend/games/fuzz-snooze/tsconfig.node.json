@@ -1,6 +1,7 @@
 {
-  // The build's own TypeScript, which runs in Node: vite.config.ts,
-  // vitest.config.ts, and the specs under tools/.
+  // What runs through Vite rather than in the app: vite.config.ts,
+  // vitest.config.ts, the specs under tools/, and the sound lab's page, which
+  // the dev server alone serves.
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": true,
