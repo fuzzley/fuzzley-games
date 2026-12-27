@@ -21,8 +21,7 @@ import { type FieldFrame, type Frame, clearFrame, createFrame } from "./frame";
  * It is handed each event once, and remembers what it set off until that has
  * played out.
  *
- * Stand-in: a jolt sends out no bolt and shakes nothing, and the end leaves
- * the flock where it landed.
+ * Stand-in: the end leaves the flock where it landed.
  */
 export class FieldDrawing {
   /** The frame, written over each time. */

@@ -6,6 +6,7 @@ import { addFuzzball } from "../board/draws";
 import type { Frame } from "../board/frame";
 import type { Moment } from "../life/moment";
 import type { Pose } from "../life/pose";
+import { Bolts } from "./bolts";
 import {
   type RingFrame,
   addPuff,
@@ -13,6 +14,7 @@ import {
   createPuff,
   createRing,
 } from "./rings";
+import { shake } from "./shake";
 import { addTufts, createWake, poseFloat } from "./wakes";
 
 /** How many wakes play out at once, more than wake in the 2 seconds one floats for. */
@@ -24,14 +26,18 @@ const MOST_RINGS = 16;
 /**
  * Plays out what each event of the field sets off, from the moment it was
  * heard until it has faded: a woken sleeper floats off and its tufts fly, a
- * ring spreads where one wakes, stirs or lands and where a yawn pops, and a
- * puff of a yawn rises over you as you turn drowsy.
+ * ring spreads where one wakes, stirs or lands and where a yawn pops, a puff
+ * of a yawn rises over you as you turn drowsy, and a jolt's static crackles
+ * on its way and shakes the sky.
  */
 export class Effects {
   private readonly wakes = new Turns(MOST_WAKES, createWake);
   private readonly rings = new Turns(MOST_RINGS, createRing);
   /** The puff over you, of which there is one at a time. */
   private readonly puffs = new Turns(1, createPuff);
+  private readonly bolts = new Bolts();
+  /** The play's milliseconds as the last jolt was heard, long ago before the first. */
+  private joltedAt = -Infinity;
 
   /** Starts what an event sets off, at the milliseconds of play it was heard at. */
   hear(event: Readonly<FieldEvent>, playMs: number): void {
@@ -49,11 +55,16 @@ export class Effects {
       case "drowsy":
         this.puffs.play(event.x, event.y, playMs);
         return;
+      case "jolt":
+        this.bolts.jolt(event, playMs);
+        this.joltedAt = playMs;
+        return;
+      case "arc":
+        this.bolts.arc(event, playMs);
+        return;
       case "wave":
       case "wide":
       case "ready":
-      case "jolt":
-      case "arc":
       case "spark":
       case "yawn":
       case "push":
@@ -81,6 +92,8 @@ export class Effects {
     for (const puff of this.puffs.all) {
       addPuff(frame.yawns, layout, puff, moment);
     }
+    this.bolts.addTo(frame.bolts, layout, moment);
+    shake(frame.shift, layout, this.joltedAt, moment);
   }
 
   /** Has a sleeper float off from where it woke. */

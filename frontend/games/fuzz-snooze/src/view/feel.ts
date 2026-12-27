@@ -77,6 +77,8 @@ export interface Feel {
   readonly boltCornerEvery: number;
   /** How far off its line a bolt's corners reach, at the most. */
   readonly boltJag: number;
+  /** How far off it they reach at the least, as a share of {@link boltJag}. */
+  readonly boltJagLeast: number;
   /** How wide a bolt is drawn. */
   readonly boltWidth: number;
   /** How far up a bolt goes that found no sleeper of the flock. */
@@ -195,6 +197,7 @@ export const PINNED_FEEL: Feel = {
   boltFlickerMs: 50,
   boltCornerEvery: 0.3,
   boltJag: 0.13,
+  boltJagLeast: 0.6,
   boltWidth: 0.09,
   boltMissHeight: 2.5,
   boltRugY: 0.95,
@@ -246,16 +249,17 @@ export function feelFor(feel: Feel, welcomesMotion: boolean): Feel {
 }
 
 /**
- * Returns a feel with Less motion: 1 tuft at a wake, no shake, no sway as a
- * woken sleeper rises, no breath, no turn as a tumbler falls, no wobble of a
- * yawn and no lean of yours. What warns the player still moves, as a sleeper
- * rocks before it rolls out.
+ * Returns a feel with Less motion: 1 tuft at a wake, no shake, a bolt that
+ * holds one shape, no sway as a woken sleeper rises, no breath, no turn as a
+ * tumbler falls, no wobble of a yawn and no lean of yours. What warns the
+ * player still moves, as a sleeper rocks before it rolls out.
  */
 function lessMotionOf(feel: Feel): Feel {
   return {
     ...feel,
     tufts: Math.min(1, feel.tufts),
     shake: 0,
+    boltFlickerMs: Number.POSITIVE_INFINITY,
     floatSway: 0,
     breath: 0,
     tumbleTurnMs: Number.POSITIVE_INFINITY,

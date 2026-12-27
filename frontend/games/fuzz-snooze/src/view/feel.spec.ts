@@ -37,6 +37,7 @@ describe("PINNED_FEEL", () => {
       boltFlickerMs: 50,
       boltCornerEvery: 0.3,
       boltJag: 0.13,
+      boltJagLeast: 0.6,
       boltWidth: 0.09,
       boltMissHeight: 2.5,
       boltRugY: 0.95,
@@ -94,6 +95,7 @@ describe("feelFor", () => {
     expect(Object.fromEntries(changed)).toEqual({
       tufts: 1,
       shake: 0,
+      boltFlickerMs: Number.POSITIVE_INFINITY,
       floatSway: 0,
       breath: 0,
       tumbleTurnMs: Number.POSITIVE_INFINITY,

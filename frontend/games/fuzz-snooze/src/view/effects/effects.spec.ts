@@ -19,6 +19,11 @@ const WAKE = eventOf((events) => {
   events.addWake({ x: 4.5, y: 9 }, "light", 50, "spark");
 });
 
+/** A jolt that found sleepers of the flock. */
+const JOLT = eventOf((events) => {
+  events.addJolt({ x: 4, y: 1 }, 5);
+});
+
 /** A yawn popped by a spark. */
 const POP = eventOf((events) => {
   events.addPop({ x: 3, y: 6 });
@@ -27,6 +32,11 @@ const POP = eventOf((events) => {
 /** You turned drowsy by a tumbler. */
 const DROWSY = eventOf((events) => {
   events.addDrowsy({ x: 4, y: 0.5 }, "tumbler");
+});
+
+/** A jolt's static on its way to a sleeper. */
+const ARC = eventOf((events) => {
+  events.addArc({ x: 4, y: 9 }, "light", { x: 4, y: 1 });
 });
 
 /** Returns what effects draw so many milliseconds after the events of a spec were heard. */
@@ -63,13 +73,13 @@ function floatFrom(y: number): readonly { y: number; alpha: number }[] {
 }
 
 describe("Effects", () => {
-  it("draws nothing before an event", () => {
-    const frame = drawnAt(new Effects(), 0);
+  it("draws nothing before an event, as play starts", () => {
+    const frame = drawnAt(new Effects(), 10 - HEARD_MS);
 
-    const { fuzzballs, tufts, rings, yawns } = frame;
-    expect([fuzzballs, tufts, rings, yawns].map(({ count }) => count)).toEqual([
-      0, 0, 0, 0,
-    ]);
+    const { fuzzballs, tufts, rings, yawns, bolts, shift } = frame;
+    const lists = [fuzzballs, tufts, rings, yawns, bolts];
+    expect(lists.map(({ count }) => count)).toEqual([0, 0, 0, 0, 0]);
+    expect(shift).toEqual({ x: 0, y: 0 });
   });
 
   describe("where a sleeper wakes", () => {
@@ -283,6 +293,57 @@ describe("Effects", () => {
       expect(starts.frame).toBe("pop");
       expect(starts.scaleX * 0.5).toBeCloseTo(0.2);
       expect(half.scaleX * 0.5).toBeCloseTo(0.2 + 0.9 * 0.15);
+    });
+  });
+
+  it("shows a jolt's static, along the rug and on its way to a sleeper", () => {
+    const effects = new Effects();
+    effects.hear(JOLT, HEARD_MS);
+    effects.hear(ARC, HEARD_MS);
+
+    expect(drawnAt(effects, 0).bolts.count).toBe(3);
+  });
+
+  it("shows a bolt to every sleeper of a big chain at once", () => {
+    const effects = new Effects();
+    effects.hear(JOLT, HEARD_MS);
+    for (let serial = 1; serial <= 12; serial++) {
+      effects.hear({ ...ARC, serial }, HEARD_MS);
+    }
+
+    expect(drawnAt(effects, 0).bolts.count).toBe(14);
+  });
+
+  describe("as a jolt shakes the sky", () => {
+    /** Returns the furthest the sky is shaken each way in a stretch of time after a jolt, in widths. */
+    function shakenIn(fromMs: number, toMs: number, feel?: Feel): number {
+      let most = 0;
+      for (let ms = fromMs; ms < toMs; ms++) {
+        const { x, y } = playedOut(JOLT, ms, feel).shift;
+        most = Math.max(most, Math.abs(x), Math.abs(y));
+      }
+      return most / LAYOUT.cell;
+    }
+
+    it("shakes it up to 0.12 widths at the start, and half as far every 77 ms", () => {
+      expect(shakenIn(0, 20)).toBeCloseTo(0.12 * 2 ** (-11 / 77), 2);
+      expect(shakenIn(77, 154)).toBeLessThanOrEqual(0.06);
+      expect(shakenIn(77, 154)).toBeGreaterThan(0.03);
+    });
+
+    it("shakes on until it is too little to see", () => {
+      const last = shakenIn(308, 385);
+
+      expect(last).toBeGreaterThan(0);
+      expect(last).toBeLessThanOrEqual(0.12 / 16);
+    });
+
+    it("is still within 400 ms", () => {
+      expect(shakenIn(385, 500)).toBe(0);
+    });
+
+    it("leaves it still with Less motion", () => {
+      expect(shakenIn(0, 400, feelFor(PINNED_FEEL, false))).toBe(0);
     });
   });
 
