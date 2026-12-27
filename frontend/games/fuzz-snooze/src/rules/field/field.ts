@@ -4,7 +4,7 @@ import type { Flock, Sleeper } from "../flock/flock";
 import { moveFlock } from "../flock/motion";
 import type { Napper } from "../hazards/rug";
 import type { Tumbler } from "../hazards/tumblers";
-import type { Yawn } from "../hazards/yawns";
+import { type Yawn, driftYawns, takeYawnersTurn } from "../hazards/yawns";
 import { type Speed, tuningAt } from "../speed";
 import type { Tuning } from "../tuning";
 import { passDrowsiness } from "../you/drowsiness";
@@ -203,8 +203,8 @@ export function steerField(field: Field, steer: Readonly<Steer>): void {
  * the next one comes; tumblers fall; yawns drift; and sparks climb. The
  * order settles what a step comes to, so a game played again plays the same.
  *
- * Stand-in: your drowsiness wears on, you slide, build static and send up
- * sparks, which climb, and the flock moves; nothing else does.
+ * Stand-in: no one is pushed or jolted, no one rocks, rolls out or falls,
+ * and no flock lands or is cleared.
  */
 export function stepField(field: Field): void {
   if (field.waiting) return;
@@ -216,7 +216,8 @@ export function stepField(field: Field): void {
   buildStatic(field, isDrowsy);
   field.joltAsked = false;
   sendSpark(field, isDrowsy);
-  if (field.flock !== null) moveFlock(field.flock, field.tuning);
+  if (field.flock !== null) stepFlock(field, field.flock, isDrowsy);
+  driftYawns(field);
   climbSparks(field);
 }
 
@@ -234,6 +235,13 @@ export function holdField(field: Field): void {
   field.waiting = true;
   field.joltAsked = false;
   settleAll(field);
+}
+
+/** Moves the flock on by a step, with all its sleepers do in it once it has come in. */
+function stepFlock(field: Field, flock: Flock, isDrowsy: boolean): void {
+  const wasComing = flock.coming;
+  moveFlock(flock, field.tuning);
+  if (!wasComing) takeYawnersTurn(field, flock, isDrowsy);
 }
 
 /** Has each thing's last place be its place now, as a step begins and as nothing is to be drawn on its way. */
