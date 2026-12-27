@@ -115,7 +115,7 @@ export interface Feel {
 
   // In the air.
 
-  /** How long a tumbler takes to turn right round, to the side it swings to. */
+  /** About how long a tumbler takes to turn right round, to the side it swings to: so many whole turns fill its fall, so it lands upright. */
   readonly tumbleTurnMs: number;
   /** How much of its size a yawn's wobble adds to its width and takes off its height, and back. */
   readonly yawnWobble: number;

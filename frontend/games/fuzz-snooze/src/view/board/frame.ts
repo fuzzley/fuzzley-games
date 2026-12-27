@@ -9,7 +9,7 @@ export interface FieldFrame {
   readonly field: FieldView;
   /** How far the field is from its last step to its next, from 0 to 1. */
   readonly alpha: number;
-  /** How long the game has played, in milliseconds, which only a pause stops: a wait and the end don't. Every effect, breath and wobble goes by it. */
+  /** How long the game has played, in milliseconds, which only a pause stops: a wait and the end don't. Every effect and breath goes by it, but a sleeper's rock, a tumbler's turn and a yawn's wobble go by their own steps, and stop with them. */
   readonly playMs: number;
 }
 

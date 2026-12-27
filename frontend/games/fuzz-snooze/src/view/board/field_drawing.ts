@@ -7,6 +7,9 @@ import type { Feel } from "../feel";
 import { poseSleeper } from "../life/flock_life";
 import { type Moment, momentOf } from "../life/moment";
 import { createPose, standAt } from "../life/pose";
+import { poseNapper } from "../life/rug_life";
+import { poseTumbler } from "../life/tumbler_life";
+import { addSpark, addYawn } from "./air";
 import { addFuzzball } from "./draws";
 import { type FieldFrame, type Frame, clearFrame, createFrame } from "./frame";
 
@@ -18,8 +21,8 @@ import { type FieldFrame, type Frame, clearFrame, createFrame } from "./frame";
  * It is handed each event once, and remembers what it set off until that has
  * played out.
  *
- * Stand-in: only the flock lives. You and those on the rug or falling are
- * drawn where they are, at rest, and nothing plays out after an event.
+ * Stand-in: you are drawn where you are, at rest, and nothing plays out after
+ * an event.
  */
 export class FieldDrawing {
   /** The frame, written over each time. */
@@ -45,16 +48,16 @@ export class FieldDrawing {
    */
   draw(fieldFrame: FieldFrame, layout: CellFit, feel: Feel): Readonly<Frame> {
     const { frame, pose } = this;
-    const { you, rug, flock, tumblers, over } = fieldFrame.field;
+    const { field } = fieldFrame;
+    const { you, flock } = field;
     const moment = (this.moment = momentOf(fieldFrame, feel, this.moment));
-    const { share } = moment;
     clearFrame(frame);
-    for (const { x, kind } of rug) {
-      standAt(pose, x, RUG_MIDDLE);
-      this.add(kind, layout);
+    for (const napper of field.rug) {
+      poseNapper(pose, napper, you.x, moment);
+      this.add(napper.kind, layout);
     }
-    standAt(pose, lerp(you.lastX, you.x, share), RUG_MIDDLE);
-    if (!over) pose.face = "open";
+    standAt(pose, lerp(you.lastX, you.x, moment.share), RUG_MIDDLE);
+    if (!field.over) pose.face = "open";
     this.add("you", layout);
     if (flock !== null) {
       for (const sleeper of flock.sleepers) {
@@ -62,9 +65,13 @@ export class FieldDrawing {
         this.add(sleeper.kind, layout);
       }
     }
-    for (const { kind, x, y, lastX, lastY } of tumblers) {
-      standAt(pose, lerp(lastX, x, share), lerp(lastY, y, share));
-      this.add(kind, layout);
+    for (const tumbler of field.tumblers) {
+      poseTumbler(pose, tumbler, moment);
+      this.add(tumbler.kind, layout);
+    }
+    for (const yawn of field.yawns) addYawn(frame.yawns, layout, yawn, moment);
+    for (const spark of field.sparks) {
+      addSpark(frame.sparks, layout, spark, moment);
     }
     return frame;
   }

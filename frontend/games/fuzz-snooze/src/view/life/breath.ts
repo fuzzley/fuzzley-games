@@ -1,5 +1,6 @@
 import { hashShareOf } from "@fz/core/random";
 import type { Moment } from "./moment";
+import { swungAt } from "./swing";
 
 /** Salts the draw of where in its breath a fuzzball starts. */
 const BREATH_SALT = 0x62726561;
@@ -11,6 +12,7 @@ const BREATH_SALT = 0x62726561;
  * id sets, so no two keep step.
  */
 export function breathOf(id: number, { playMs, feel }: Moment): number {
-  const beat = playMs / feel.breathMs + hashShareOf(id, BREATH_SALT, 0, 0);
-  return feel.breath * Math.sin(2 * Math.PI * beat);
+  const { breath, breathMs } = feel;
+  const aheadMs = breathMs * hashShareOf(id, BREATH_SALT, 0, 0);
+  return breath * swungAt(playMs + aheadMs, breathMs);
 }

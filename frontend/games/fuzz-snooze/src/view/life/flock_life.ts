@@ -7,6 +7,7 @@ import type { Feel } from "../feel";
 import { breathOf } from "./breath";
 import { type Moment, countedDown, countedUp } from "./moment";
 import { type Pose, standAt } from "./pose";
+import { swungAt } from "./swing";
 
 /**
  * Poses a sleeper of the flock in its place: asleep and breathing, or
@@ -58,7 +59,7 @@ function rockOf(sleeper: Readonly<Sleeper>, moment: Moment): number {
   if (rocking < 0) return 0;
   const { rockDegrees, rockMs } = moment.feel;
   const steps = isStruck(sleeper) ? rocking : countedUp(rocking, moment);
-  return rockDegrees * Math.sin((2 * Math.PI * steps * STEP_MS) / rockMs);
+  return rockDegrees * swungAt(steps * STEP_MS, rockMs);
 }
 
 /** Returns whether a jolt's static is on its way to a sleeper, when its yawn's count and its rock's stand still. */

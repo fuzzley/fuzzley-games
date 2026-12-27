@@ -67,6 +67,63 @@ describe("FieldDrawing", () => {
     expect(you?.x).toBe(LAYOUT.x + 2.5 * LAYOUT.cell);
   });
 
+  it("draws those on the rug under you, you under the flock, and the flock under those falling", () => {
+    const field = builtField({
+      rug: [{ x: 2, kind: "deep" }],
+      sleepers: [{ x: 4, y: 9, kind: "yawner" }],
+      tumblers: [{ x: 5, y: 9, kind: "tumbler" }],
+    });
+
+    const drawn = fuzzballsOf(field, 1);
+
+    expect(drawn.map(({ body }) => body)).toEqual([
+      "deep-rest",
+      "you-0",
+      "yawner-rest",
+      "tumbler-rest",
+    ]);
+  });
+
+  it("leans a napper away from you as you push it", () => {
+    const field = builtField({ you: { x: 3 }, rug: [{ x: 4, pushed: 30 }] });
+
+    const [napper] = fuzzballsOf(field, 1);
+
+    expect(napper?.turn).toBeGreaterThan(0);
+  });
+
+  it("turns a tumbler as it falls", () => {
+    const field = builtField({ tumblers: [{ x: 4, y: 6, steps: 20 }] });
+
+    const [, tumbler] = fuzzballsOf(field, 1);
+
+    expect(tumbler?.turn).toBeGreaterThan(0);
+  });
+
+  it("draws every yawn and every spark in the air", () => {
+    const field = builtField({
+      yawns: [
+        { x: 2, y: 6 },
+        { x: 7, y: 3 },
+      ],
+      sparks: [{ x: 4, y: 5 }],
+    });
+
+    const { yawns, sparks } = new FieldDrawing().draw(
+      { field, alpha: 1, playMs: 0 },
+      LAYOUT,
+      PINNED_FEEL,
+    );
+
+    expect(allOf(yawns).map((yawn) => placeOf(LAYOUT, yawn))).toEqual([
+      { x: 2, y: 6 },
+      { x: 7, y: 3 },
+    ]);
+    expect(allOf(sparks).map((spark) => placeOf(LAYOUT, spark))).toEqual([
+      { x: 4, y: 5 },
+    ]);
+  });
+
   it("poses each sleeper of the flock by what it does, at its own place", () => {
     const field = builtField({
       sleepers: [
