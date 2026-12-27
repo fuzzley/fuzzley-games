@@ -1,3 +1,4 @@
+import { TestBed } from "@angular/core/testing";
 import {
   installCompressionStreams,
   installFakeViewport,
@@ -8,8 +9,13 @@ import { provideFakePhaserCanvas } from "@fz/phaser/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
+import { STILL, type Steer } from "../rules/you/steer";
 import { AppComponent } from "./app.component";
 import { provideFuzzSnoozeBugReports } from "./bug_report/fuzz_snooze_bug_reports";
+import { GameService } from "./play/game.service";
+
+/** What a player holding sparks asks for, which starts the game. */
+const SPARKING: Steer = { ...STILL, sparks: true };
 
 /**
  * Renders the game on a fake canvas, waits for its scene to be drawn, and
@@ -36,8 +42,44 @@ describe("AppComponent", () => {
     await renderApp();
 
     expect(screen.getByRole("main")).toContainElement(
-      screen.getByRole("figure", { name: "Fuzz Snooze" }),
+      screen.getByRole("application", { name: "Fuzz Snooze, the sky" }),
     );
+  });
+
+  it("hands the board the focus as the page loads, so the keys play at once", async () => {
+    await renderApp();
+
+    expect(screen.getByRole("application")).toHaveFocus();
+  });
+
+  it("hands the board the focus back as the settings close", async () => {
+    const user = userEvent.setup();
+    await renderApp();
+    await openSettings(user);
+
+    await user.click(screen.getByRole("button", { name: "Close settings" }));
+
+    expect(screen.getByRole("application")).toHaveFocus();
+  });
+
+  it("hands the board the focus as a new game begins", async () => {
+    await renderApp();
+    screen.getByRole("application").blur();
+
+    await TestBed.inject(GameService).newGame();
+    TestBed.tick();
+
+    expect(screen.getByRole("application")).toHaveFocus();
+  });
+
+  it("pauses the game as the focus leaves the board", async () => {
+    await renderApp();
+    const game = TestBed.inject(GameService);
+    game.tick(16, SPARKING, () => undefined);
+
+    screen.getByRole("application").blur();
+
+    expect(game.outcome()).toBe("paused");
   });
 
   it("names the game", async () => {

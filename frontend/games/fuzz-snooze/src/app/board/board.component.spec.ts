@@ -16,7 +16,7 @@ import {
 import { viewport } from "@fz/phaser/testing/pure";
 import { paintRoles } from "@fz/style/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
-import { render, screen } from "@testing-library/angular";
+import { fireEvent, render, screen } from "@testing-library/angular";
 import { layoutOf } from "../../view/board/layout";
 import { ART_ROLES, artPalette } from "../../view/colors/art_palette";
 import { GameService } from "../play/game.service";
@@ -44,7 +44,7 @@ async function renderBoard(options: FakeCanvasOptions = {}): Promise<{
   });
   await view.fixture.whenStable();
   return {
-    board: screen.getByRole("figure"),
+    board: screen.getByRole("application"),
     fake: TestBed.inject(FakePhaserCanvas),
     detectChanges: () => {
       view.detectChanges();
@@ -55,12 +55,25 @@ async function renderBoard(options: FakeCanvasOptions = {}): Promise<{
 describe("BoardComponent", () => {
   renderOnceFirst(renderBoard, shellSpecProviders());
 
-  it("is named for the game", async () => {
+  it("is named for the sky, and described by its keys", async () => {
     await renderBoard();
 
     expect(
-      screen.getByRole("figure", { name: "Fuzz Snooze" }),
-    ).toBeInTheDocument();
+      screen.getByRole("application", { name: "Fuzz Snooze, the sky" }),
+    ).toHaveAccessibleDescription(
+      "Left and Right: slide. Hold Space: spark. X: jolt. " +
+        "P: pause and resume. Enter: play or resume.",
+    );
+  });
+
+  it("takes the focus for a press on it, so the keys work after a tap", async () => {
+    const { board } = await renderBoard();
+
+    // user-event would focus the board itself, as a browser does and Phaser
+    // keeps it from doing.
+    fireEvent.pointerDown(board);
+
+    expect(board).toHaveFocus();
   });
 
   it("points Phaser's keyboard at its own element", async () => {

@@ -11,6 +11,7 @@ import {
   CanvasCardsComponent,
   PhaserCanvasComponent,
   type SceneSource,
+  boardFocus,
   boardHostOptions,
   canvasRoom,
 } from "@fz/phaser/canvas";
@@ -30,25 +31,32 @@ import { SettingsService } from "../settings/settings.service";
 const NO_SOUNDS: readonly never[] = [];
 
 /**
- * Shows the board: the canvas the scene draws the game on, a drawing of the
- * empty sky in CSS until the scene has drawn, and over it the canvas's own
- * cards (`<fz-canvas-cards>`), that the board is still loading on a slow
+ * Shows the board: the canvas the scene draws the game on, which hears the
+ * keys and the fingers while the board has the focus, a drawing of the empty
+ * sky in CSS until the scene has drawn, and over it the canvas's own cards
+ * (`<fz-canvas-cards>`), that the board is still loading on a slow
  * connection, or that it couldn't be drawn.
  *
- * The board is a figure to assistive technology, named for the game, as it
- * hears no keys yet; the canvas in it is hidden.
+ * The board is an application to assistive technology, named for the sky
+ * and described by its keys, so a screen reader hands it the arrow keys
+ * rather than reading with them; the canvas in it is hidden.
  *
  * Stand-in: the scene is handed the pinned feel and the first touch
- * settings, no sound of the shell's, and nowhere to put its pictures.
+ * settings, no sound of the shell's, and nowhere to put its pictures, and
+ * hears no key and no finger yet.
  */
 @Component({
   selector: "app-board",
   imports: [CanvasCardsComponent, PhaserCanvasComponent],
   host: {
-    role: "figure",
-    "aria-label": "Fuzz Snooze",
+    tabindex: "0",
+    role: "application",
+    "aria-roledescription": "game board",
+    "aria-label": "Fuzz Snooze, the sky",
+    "aria-describedby": "board-keys",
     "[attr.data-board]": "boardRect()",
     "[style.--pixel-ratio]": "pixelRatio()",
+    "(pointerdown)": "boardFocus.take()",
   },
   templateUrl: "./board.component.html",
   styleUrl: "./board.component.scss",
@@ -59,6 +67,9 @@ export class BoardComponent {
   private readonly game = inject(GameService);
   private readonly settings = inject(SettingsService);
   private readonly viewport = inject(GameViewportService);
+
+  /** Hands the board the focus, as a game begins and for a press on it. */
+  protected readonly boardFocus = boardFocus();
 
   /** The canvas, as the board last measured it. */
   private readonly room = canvasRoom();
@@ -145,5 +156,10 @@ export class BoardComponent {
     afterRenderEffect(() => {
       this.game.setDrawn(this.canvas().state() === "ready");
     });
+  }
+
+  /** Puts the focus on the board after Angular's next render, as a game begins. */
+  focus(options?: FocusOptions): void {
+    this.boardFocus.focus(options);
   }
 }

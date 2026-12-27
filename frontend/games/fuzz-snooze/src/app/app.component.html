@@ -4,7 +4,9 @@
   it.
 -->
 <main class="stage">
-  <app-board />
+  <div class="room" fzPlayRoom (away)="game.pause()">
+    <app-board />
+  </div>
 </main>
 
 <app-bar (openSettings)="settingsOpen.set(true)" />

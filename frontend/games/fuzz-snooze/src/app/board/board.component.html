@@ -6,6 +6,11 @@
 </fz-phaser-canvas>
 <div class="ring" [style]="skyStyle()"></div>
 
+<p id="board-keys" class="fz-visually-hidden">
+  Left and Right: slide. Hold Space: spark. X: jolt. P: pause and resume. Enter:
+  play or resume.
+</p>
+
 <div class="cards" [style]="skyStyle()">
   <!-- Still loading, and couldn't be drawn: the canvas's own cards. -->
   <fz-canvas-cards [canvas]="canvas" />

@@ -25,7 +25,7 @@
 }
 
 // Around the sky's edge, the focus ring, which shows while the board has the
-// focus from the keyboard: never yet, as the board hears no keys.
+// focus from the keyboard.
 .ring {
   @include board-focus-ring(var(--edge));
 
