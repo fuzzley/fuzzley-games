@@ -5,11 +5,7 @@ export {
   CameraShake,
 } from "./camera_shake";
 export { DrawnPool } from "./drawn_pool";
-export {
-  FuzzballSprite,
-  type FuzzballSpriteFrames,
-  type FuzzballSpritePose,
-} from "./fuzzball_sprite";
+export { FuzzballSprite, type FuzzballSpritePose } from "./fuzzball_sprite";
 export { type KeyListener, onKeyDown, onKeyUp } from "./keys";
 export { uniqueSceneKey } from "./scene_key";
 export {

@@ -12,7 +12,7 @@ interface Bare {
   readonly layer: GameObjects.Layer;
 }
 
-/** Returns a fuzzball's sprite in a scene of its own, not yet painted, in the frames "body" and "eyes" of an atlas. */
+/** Returns a fuzzball's sprite in a scene of its own, not yet painted, of an atlas with 2 frames for a body and 2 for eyes. */
 async function bareSprite(): Promise<Bare> {
   run = await runBareScene();
   const { scene } = run;
@@ -27,8 +27,7 @@ async function bareSprite(): Promise<Bare> {
     })),
   );
   const layer = scene.add.layer();
-  const frames = { body: "body", eyes: "eyes" };
-  return { sprite: new FuzzballSprite(scene, layer, "atlas", frames), layer };
+  return { sprite: new FuzzballSprite(scene, layer, "atlas"), layer };
 }
 
 /** Returns a pose at rest, in the middle of a canvas 400 pixels square, as a spec changes it. */

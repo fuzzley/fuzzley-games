@@ -19,9 +19,11 @@ interface Shown {
   readonly y: number;
 }
 
-/** Returns the sprites of the fuzzballs the scene shows. */
+/** Returns the sprites of the fuzzballs the scene shows, any of whose images shows. */
 function shownSprites(scene: FuzzDumpScene): readonly FuzzballSprite[] {
-  return scene.fuzzballs.sprites.filter(({ body }) => body.visible);
+  return scene.fuzzballs.sprites.filter(
+    ({ body, eyes }) => body.visible || eyes.visible,
+  );
 }
 
 /** A game of three fuzzballs on the floor, blue, red and amber, and no clump in play. */
@@ -154,66 +156,37 @@ describe("FuzzballsPainter", () => {
     expect(shownSprites(scene)).toHaveLength(1);
   });
 
-  it("draws the eyes in the face the frame has", async () => {
-    const { painter, sprite } = await barePainter();
-
-    drawOnly(painter, [drawOf({ eyes: "eyes-worry" })]);
-
-    expect(sprite.eyes.frame.name).toBe("eyes-worry");
-  });
-
-  it("draws the eyes just over the body, at twice the fuzzball's depth", async () => {
-    const { painter, sprite } = await barePainter();
-
-    drawOnly(painter, [drawOf({ depth: 3 })]);
-
-    expect([sprite.body.depth, sprite.eyes.depth]).toEqual([6, 7]);
-  });
-
-  it("scales the body and its eyes' place off its middle on each axis together", async () => {
+  it("draws a fuzzball in its face, stretched, turned, faded and as deep as the frame has it", async () => {
     const { painter, sprite } = await barePainter();
 
     drawOnly(painter, [
-      drawOf({ look: { x: 4, y: 6 }, scaleX: 1.5, scaleY: 0.5 }),
+      drawOf({
+        eyes: "eyes-worry",
+        look: { x: 4, y: 6 },
+        scaleX: 1.5,
+        scaleY: 0.5,
+        turn: Math.PI / 2,
+        alpha: 0.25,
+        depth: 5,
+      }),
     ]);
 
+    const { body, eyes } = sprite;
     expect({
-      body: [sprite.body.scaleX, sprite.body.scaleY],
-      eyes: [
-        sprite.eyes.scaleX,
-        sprite.eyes.scaleY,
-        sprite.eyes.x,
-        sprite.eyes.y,
-      ],
-    }).toEqual({ body: [1.5, 0.5], eyes: [1.5, 0.5, 206, 203] });
-  });
-
-  it("turns the body and its eyes' place about its middle together", async () => {
-    const { painter, sprite } = await barePainter();
-
-    drawOnly(painter, [drawOf({ look: { x: 10, y: 0 }, turn: Math.PI / 2 })]);
-
-    expect({
-      turns: [sprite.body.rotation, sprite.eyes.rotation],
-      eyes: [Math.round(sprite.eyes.x), Math.round(sprite.eyes.y)],
-    }).toEqual({ turns: [Math.PI / 2, Math.PI / 2], eyes: [200, 210] });
-  });
-
-  it("fades the body and its eyes together", async () => {
-    const { painter, sprite } = await barePainter();
-
-    drawOnly(painter, [drawOf({ alpha: 0.25 })]);
-
-    expect([sprite.body.alpha, sprite.eyes.alpha]).toEqual([0.25, 0.25]);
-  });
-
-  it("hides the body and the eyes of a fuzzball the frame no longer draws", async () => {
-    const { painter, sprite } = await barePainter();
-    drawOnly(painter, [drawOf()]);
-
-    drawOnly(painter, []);
-
-    expect([sprite.body.visible, sprite.eyes.visible]).toEqual([false, false]);
+      eyes: [eyes.frame.name, Math.round(eyes.x), Math.round(eyes.y)],
+      scale: [body.scaleX, body.scaleY],
+      turn: body.rotation,
+      alpha: body.alpha,
+      depth: body.depth,
+    }).toEqual({
+      // Its look, 6 across and 3 down once stretched, turned a quarter turn.
+      eyes: ["eyes-worry", 197, 206],
+      scale: [1.5, 0.5],
+      turn: Math.PI / 2,
+      alpha: 0.25,
+      // The sprite's body lies at twice its depth.
+      depth: 10,
+    });
   });
 
   it("moves a fuzzball off its place and scales it further by a clump's motion, so many pixels to a square", async () => {

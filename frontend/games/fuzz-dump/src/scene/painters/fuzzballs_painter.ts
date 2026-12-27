@@ -1,14 +1,11 @@
-import { itemAt } from "@fz/core/records";
 import {
   DrawnPool,
   FuzzballSprite,
-  type FuzzballSpriteFrames,
   type FuzzballSpritePose,
 } from "@fz/phaser/scene";
 import type { GameObjects, Scene } from "phaser";
-import { KIND_IDS, SHAPES, SHAPE_IDS } from "../../rules/clumps/shapes";
+import { SHAPES, SHAPE_IDS } from "../../rules/clumps/shapes";
 import { COLUMNS, ROWS } from "../../rules/tray/tray";
-import { eyesFrame, kindFrame } from "../../view/art/frame_names";
 import { clumpFuzzballId } from "../../view/board/clump_ids";
 import type { Frame, FuzzballDraw } from "../../view/board/frame";
 import type { ClumpLook } from "../../view/timeline/clump_motion";
@@ -34,12 +31,6 @@ const CLUMP_IDS: ReadonlySet<number> = new Set(
 /** How a fuzzball no clump's motion moves is drawn: on its place, at its size. */
 const UNMOVED: Readonly<ClumpLook> = { x: 0, y: 0, scaleX: 1, scaleY: 1 };
 
-/** The frames a fuzzball's images are made in, before one is painted. */
-const FIRST_FRAMES: Readonly<FuzzballSpriteFrames> = {
-  body: kindFrame(itemAt(KIND_IDS, 0), "rest"),
-  eyes: eyesFrame("rest"),
-};
-
 /**
  * Draws every fuzzball of the frame, each as its body and its eyes, from a
  * pool made once, in a layer of their own, ordered by their depth, those
@@ -51,7 +42,8 @@ export class FuzzballsPainter {
   private readonly pool: DrawnPool<FuzzballSprite>;
   /** The pose of the fuzzball being drawn, written over for each. */
   private readonly pose: FuzzballSpritePose = {
-    ...FIRST_FRAMES,
+    body: "",
+    eyes: "",
     x: 0,
     y: 0,
     scaleX: 1,
@@ -67,7 +59,7 @@ export class FuzzballsPainter {
   constructor(scene: Scene, layer: GameObjects.Layer) {
     this.pool = new DrawnPool(
       MOST_FUZZBALLS,
-      () => new FuzzballSprite(scene, layer, ATLAS, FIRST_FRAMES),
+      () => new FuzzballSprite(scene, layer, ATLAS),
       (sprite) => {
         sprite.hide();
       },

@@ -7,16 +7,12 @@ const EYES_DEPTH = 1;
 /** How many depths each fuzzball takes: one for its body and one for its eyes. */
 const DEPTHS_EACH = 2;
 
-/** Describes the frames of a texture a fuzzball's two images show. */
-export interface FuzzballSpriteFrames {
-  /** The frame its body shows. */
+/** Describes how a frame draws a fuzzball, each length in device pixels. */
+export interface FuzzballSpritePose {
+  /** The frame of its texture its body shows. */
   body: string;
   /** The frame its eyes show. */
   eyes: string;
-}
-
-/** Describes how a frame draws a fuzzball, each length in device pixels. */
-export interface FuzzballSpritePose extends FuzzballSpriteFrames {
   /** Where its middle is, across. */
   x: number;
   /** Where its middle is, down. */
@@ -56,15 +52,10 @@ export class FuzzballSprite {
   /** Its eyes, over its body. */
   readonly eyes: GameObjects.Image;
 
-  /** Makes the fuzzball's images in a layer, hidden until it is painted, showing frames of a texture. */
-  constructor(
-    scene: Scene,
-    layer: GameObjects.Layer,
-    texture: string,
-    frames: Readonly<FuzzballSpriteFrames>,
-  ) {
-    this.body = scene.add.image(0, 0, texture, frames.body).setVisible(false);
-    this.eyes = scene.add.image(0, 0, texture, frames.eyes).setVisible(false);
+  /** Makes the fuzzball's images of a texture in a layer, hidden until it is painted. */
+  constructor(scene: Scene, layer: GameObjects.Layer, texture: string) {
+    this.body = scene.add.image(0, 0, texture).setVisible(false);
+    this.eyes = scene.add.image(0, 0, texture).setVisible(false);
     layer.add([this.body, this.eyes]);
   }
 
