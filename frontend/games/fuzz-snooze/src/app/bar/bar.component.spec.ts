@@ -1,8 +1,11 @@
-import { installFakeViewport, openBarMenu } from "@fz/game-ui/testing";
+import {
+  installFakeViewport,
+  openBarMenu,
+  shellSpecProviders,
+} from "@fz/game-ui/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
-import { testProviders } from "../../testing/test_providers";
 import { BarComponent } from "./bar.component";
 
 /** What a spec gets back from rendering the bar. */
@@ -24,7 +27,7 @@ function title(): HTMLElement {
 }
 
 describe("BarComponent", () => {
-  renderOnceFirst(renderBar, testProviders());
+  renderOnceFirst(renderBar, shellSpecProviders());
 
   it.each([
     ["a roomy screen", 1280, 800],

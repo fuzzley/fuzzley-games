@@ -2,12 +2,12 @@ import {
   installCompressionStreams,
   installFakeViewport,
   openBarMenu,
+  shellSpecProviders,
 } from "@fz/game-ui/testing";
 import { provideFakePhaserCanvas } from "@fz/phaser/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
-import { testProviders } from "../testing/test_providers";
 import { AppComponent } from "./app.component";
 import { provideFuzzSnoozeBugReports } from "./bug_report/fuzz_snooze_bug_reports";
 
@@ -30,7 +30,7 @@ async function openSettings(user: UserEvent): Promise<void> {
 }
 
 describe("AppComponent", () => {
-  renderOnceFirst(renderApp, testProviders());
+  renderOnceFirst(renderApp, shellSpecProviders());
 
   it("puts the board in the page's main landmark", async () => {
     await renderApp();

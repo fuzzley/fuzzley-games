@@ -1,5 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { readRect } from "@fz/dev/board-page";
+import { shellSpecProviders } from "@fz/game-ui/testing";
 import type { HostedScene } from "@fz/phaser/host";
 import { cssRectStyle } from "@fz/phaser/layout";
 import {
@@ -16,7 +17,6 @@ import { viewport } from "@fz/phaser/testing/pure";
 import { paintRoles } from "@fz/style/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
-import { testProviders } from "../../testing/test_providers";
 import { layoutOf } from "../../view/board/layout";
 import { ART_ROLES, artPalette } from "../../view/colors/art_palette";
 import { GameService } from "../play/game.service";
@@ -53,7 +53,7 @@ async function renderBoard(options: FakeCanvasOptions = {}): Promise<{
 }
 
 describe("BoardComponent", () => {
-  renderOnceFirst(renderBoard, testProviders());
+  renderOnceFirst(renderBoard, shellSpecProviders());
 
   it("is named for the game", async () => {
     await renderBoard();

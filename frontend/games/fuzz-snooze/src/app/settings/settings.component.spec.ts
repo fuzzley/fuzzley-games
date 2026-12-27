@@ -1,11 +1,14 @@
 import { TestBed } from "@angular/core/testing";
 import { packState } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
-import { REPORT_WAIT, installCompressionStreams } from "@fz/game-ui/testing";
+import {
+  REPORT_WAIT,
+  installCompressionStreams,
+  shellSpecProviders,
+} from "@fz/game-ui/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
-import { testProviders } from "../../testing/test_providers";
 import {
   FuzzSnoozeBugReports,
   provideFuzzSnoozeBugReports,
@@ -27,7 +30,7 @@ async function renderSettings(): Promise<RenderedSettings> {
 }
 
 describe("SettingsComponent", () => {
-  renderOnceFirst(renderSettings, testProviders());
+  renderOnceFirst(renderSettings, shellSpecProviders());
 
   it("stays shut until asked to open", async () => {
     await render(SettingsComponent, { inputs: { open: false } });
