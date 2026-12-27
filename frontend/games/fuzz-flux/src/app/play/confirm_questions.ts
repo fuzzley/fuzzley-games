@@ -13,7 +13,7 @@ export const RESTART_QUESTION: ConfirmRequest = {
   tone: "danger",
 };
 
-/** What loading a reported game asks before the moves made on the level in progress are lost, as every game's loader asks it. */
+/** What loading a reported game asks before the moves made on the level in progress are lost. */
 export const LOAD_QUESTION: ConfirmRequest = {
   title: "Load this game?",
   message: MOVES_LOST,

@@ -1,4 +1,5 @@
 import { Injectable, inject } from "@angular/core";
+import { LOAD_QUESTION } from "@fz/game-ui/bug_report";
 import { DEV_BUILD } from "@fz/game-ui/debug_menu";
 import { type ConfirmRequest, ConfirmService } from "@fz/ui/confirm";
 import type { GamePosition } from "./game_position";
@@ -156,15 +157,7 @@ export class GameLifecycleService {
         throw new Error(`${entry.name} has no rule "${optionId}" of ${value}.`);
       }
     }
-    if (
-      !(await this.confirmIfInProgress({
-        title: "Load this game?",
-        message: GAME_LOST,
-        confirmLabel: "Load",
-      }))
-    ) {
-      return false;
-    }
+    if (!(await this.confirmIfInProgress(LOAD_QUESTION))) return false;
 
     const rules = Object.fromEntries(
       Object.entries(options).filter(

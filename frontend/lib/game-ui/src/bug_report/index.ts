@@ -1,6 +1,7 @@
 export { BugReportService, type OpenReport } from "./bug_report.service";
 export { BugReportDialogComponent } from "./bug_report_dialog.component";
 export { BugReportLoaderComponent } from "./bug_report_loader.component";
+export { LOAD_QUESTION } from "./load_question";
 export {
   decodeBase64Url,
   encodeBase64Url,

@@ -9,9 +9,9 @@ import {
 import { itemAt } from "@fz/core/records";
 import { type RunStage, hasEnded, isUnderWay } from "@fz/core/run";
 import { RunNumbers } from "@fz/core/run_numbers";
+import { LOAD_QUESTION } from "@fz/game-ui/bug_report";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { RunLifecycle } from "@fz/game-ui/run_lifecycle";
-import type { ConfirmRequest } from "@fz/ui/confirm";
 import { nodOffMs } from "../../rules/beats/beats";
 import type { Game } from "../../rules/game/game";
 import { type ShownGame, canPocket, canShake } from "../../rules/game/shown";
@@ -45,14 +45,6 @@ export type BoardCard =
   | { readonly what: "start" }
   | { readonly what: "paused" }
   | { readonly what: "counting"; readonly count: number };
-
-/** What loading a reported game asks before it throws away the one under way. */
-const LOAD_QUESTION: ConfirmRequest = {
-  title: "Load this game?",
-  message: "You'll lose the game in progress.",
-  confirmLabel: "Load",
-  tone: "danger",
-};
 
 /**
  * The events that change nothing the shell shows: the clump's own motions,

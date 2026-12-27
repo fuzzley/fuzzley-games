@@ -9,11 +9,11 @@ import {
 import { keysOf } from "@fz/core/records";
 import { hasEnded } from "@fz/core/run";
 import { RunNumbers } from "@fz/core/run_numbers";
+import { LOAD_QUESTION } from "@fz/game-ui/bug_report";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { RunLifecycle, speedQuestion } from "@fz/game-ui/run_lifecycle";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import type { Viewport } from "@fz/phaser/layout";
-import type { ConfirmRequest } from "@fz/ui/confirm";
 import { type Field, reshapeField } from "../../rules/field/field";
 import {
   type FieldMoment,
@@ -69,14 +69,6 @@ import { resumedWaveWords, waitingWaveWords } from "./wave_words";
 const FIRST_TORUS: Torus = {
   width: FIELD_SHORT_SIDE,
   height: FIELD_SHORT_SIDE,
-};
-
-/** What loading a reported run asks before it throws away one in progress, as Solitaire asks. */
-const LOAD_QUESTION: ConfirmRequest = {
-  title: "Load this game?",
-  message: "You'll lose the game in progress.",
-  confirmLabel: "Load",
-  tone: "danger",
 };
 
 /** Describes a run a bug report carried, as the game takes it up: one with a run to take up. */

@@ -2,10 +2,10 @@ import { Injectable, computed, inject, signal } from "@angular/core";
 import { Countdown } from "@fz/core/clock";
 import { hasEnded, isUnderWay } from "@fz/core/run";
 import { RunNumbers } from "@fz/core/run_numbers";
+import { LOAD_QUESTION } from "@fz/game-ui/bug_report";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { RunLifecycle, speedQuestion } from "@fz/game-ui/run_lifecycle";
 import { GameViewportService } from "@fz/game-ui/viewport";
-import type { ConfirmRequest } from "@fz/ui/confirm";
 import {
   describeEnd,
   describePause,
@@ -33,14 +33,6 @@ export interface EndStage {
   readonly newBest: boolean;
   readonly card: ResultCard;
 }
-
-/** What loading a reported run asks before it throws away the one under way. */
-const LOAD_QUESTION: ConfirmRequest = {
-  title: "Load this game?",
-  message: "You'll lose the game in progress.",
-  confirmLabel: "Load",
-  tone: "danger",
-};
 
 /** The frame the scene is handed, one object written again each frame. */
 interface Frame {

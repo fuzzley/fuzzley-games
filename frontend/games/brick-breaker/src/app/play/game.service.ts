@@ -8,10 +8,10 @@ import {
 import { levelAt } from "@fz/core/levels";
 import { hasEnded } from "@fz/core/run";
 import { RunNumbers } from "@fz/core/run_numbers";
+import { LOAD_QUESTION } from "@fz/game-ui/bug_report";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { RunLifecycle, speedQuestion } from "@fz/game-ui/run_lifecycle";
 import { GameViewportService } from "@fz/game-ui/viewport";
-import type { ConfirmRequest } from "@fz/ui/confirm";
 import { fireBolts } from "../../rules/paddle/bolts";
 import {
   type Field,
@@ -58,14 +58,6 @@ import { StatsService } from "../stats/stats.service";
 import { GAME_LEVELS } from "../tokens";
 import { GameAnnouncements } from "./game_announcements";
 import { HudProjection } from "./hud_projection";
-
-/** What is asked before a reported game is loaded over one in progress. */
-const LOAD_QUESTION: ConfirmRequest = {
-  title: "Load this game?",
-  message: "You'll lose the game in progress.",
-  confirmLabel: "Load",
-  tone: "danger",
-};
 
 /**
  * Plays the game: holds the run and the level in play's field, moves the

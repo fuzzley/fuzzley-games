@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from "@angular/core";
+import { LOAD_QUESTION } from "@fz/game-ui/bug_report";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { StopwatchService, formatClock } from "@fz/game-ui/stopwatch";
 import { AnnouncerService } from "@fz/ui/announcer";
@@ -49,14 +50,6 @@ const RESTART_QUESTION: ConfirmRequest = {
   title: "Restart this puzzle?",
   message: "You'll lose your digits and notes. The clock resets.",
   confirmLabel: "Restart",
-  tone: "danger",
-};
-
-/** What loading a reported game asks before it throws away the game under way. */
-const LOAD_QUESTION: ConfirmRequest = {
-  title: "Load this game?",
-  message: "You'll lose the game in progress.",
-  confirmLabel: "Load",
   tone: "danger",
 };
 

@@ -85,10 +85,6 @@ a piece a library holds already, or one another app writes alike.
     (`tools/check-layout.mjs`), for `@fz/dev/layout`;
   - the cue cursor and the loudest gain kept beside `FrameSounds`
     (`src/scene/board_sounds.ts`), for `@fz/core/frame_sounds`;
-  - the question before a reported game is loaded (`LOAD_QUESTION`,
-    `src/app/play/game.service.ts`), which most games and `@fz/brick-wall`
-    ask in the same words, for `@fz/game-ui/run_lifecycle`, beside its
-    question before a new game;
   - `numberOf()`, a color's channels as one number, which only
     `src/view/colors/contrast.spec.ts` uses, for `@fz/style/testing`,
     beside `paint()`.

@@ -6,6 +6,7 @@ import {
   inject,
   signal,
 } from "@angular/core";
+import { LOAD_QUESTION } from "@fz/game-ui/bug_report";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { StopwatchService } from "@fz/game-ui/stopwatch";
 import { GameViewportService } from "@fz/game-ui/viewport";
@@ -77,14 +78,6 @@ const RESTART_QUESTION: ConfirmRequest = {
   title: "Restart this field?",
   message: "The mines stay where they are. The clock and your lives reset.",
   confirmLabel: "Restart",
-  tone: "danger",
-};
-
-/** What loading a reported game asks before it throws away the game under way. */
-const LOAD_QUESTION: ConfirmRequest = {
-  title: "Load this game?",
-  message: "You'll lose the game in progress.",
-  confirmLabel: "Load",
   tone: "danger",
 };
 

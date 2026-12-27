@@ -6,7 +6,11 @@
 
 import type { Signal } from "@angular/core";
 import { count, formatPoints } from "@fz/core/format";
-import type { BugReportSource, ReportState } from "@fz/game-ui/bug_report";
+import {
+  type BugReportSource,
+  LOAD_QUESTION,
+  type ReportState,
+} from "@fz/game-ui/bug_report";
 import type { ConfirmRequest } from "@fz/ui/confirm";
 import {
   type ReplayedGame,
@@ -17,17 +21,6 @@ import {
 import type { Run } from "../rules/run";
 import type { FieldShape } from "../view/field_metrics";
 import type { DrivenLevel, DrivenStart } from "./round_driver";
-
-/**
- * What loading a reported game asks before it throws away a run under way,
- * as every game's loader asks it.
- */
-const LOAD_QUESTION: ConfirmRequest = {
-  title: "Load this game?",
-  message: "You'll lose the game in progress.",
-  confirmLabel: "Load",
-  tone: "danger",
-};
 
 /** Describes a reported game read back and played again, as a wall game's reports take it up, whatever the game's own types. */
 export type LoadedReport = ReplayedGame<
