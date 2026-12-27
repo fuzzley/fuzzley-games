@@ -2,7 +2,11 @@ import { TestBed } from "@angular/core/testing";
 import type { CertificateFiles } from "@fz/brick-wall/app/certificates";
 import { packState } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU, MENU_FAILED_WORDS } from "@fz/game-ui/debug_menu";
-import { REPORT_WAIT, installCompressionStreams } from "@fz/game-ui/testing";
+import {
+  REPORT_WAIT,
+  installCompressionStreams,
+  shellSpecProviders,
+} from "@fz/game-ui/testing";
 import { collectErrors } from "@fz/phaser/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import {
@@ -18,7 +22,6 @@ import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { filesHolding } from "../../testing/lines";
 import { provideSpecPlay } from "../../testing/spec_play";
-import { testProviders } from "../../testing/test_providers";
 import {
   REPORT_TAG,
   RickashayReports,
@@ -142,7 +145,7 @@ function stored(storage: MemoryStorage): unknown {
 describe("SettingsComponent", () => {
   // Angular compiles the drawer as it first renders, which on a busy
   // machine can outlast a test's 5 s; rendered once first, it is no test's.
-  renderOnceFirst(() => renderSettings(), testProviders());
+  renderOnceFirst(() => renderSettings(), shellSpecProviders());
 
   it("stays shut until asked to open", async () => {
     await render(SettingsComponent, { inputs: { open: false } });

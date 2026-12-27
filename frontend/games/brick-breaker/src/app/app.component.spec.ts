@@ -5,6 +5,7 @@ import {
   type FakeViewport,
   installCompressionStreams,
   installFakeViewport,
+  shellSpecProviders,
 } from "@fz/game-ui/testing";
 import type { HostedScene } from "@fz/phaser/host";
 import {
@@ -38,7 +39,6 @@ import {
 } from "../testing/play";
 import { paintRoles } from "@fz/style/testing";
 import { FIELD_ROLES } from "./board/field_roles";
-import { specProviders } from "../testing/providers";
 import { ROLES } from "../testing/roles";
 import { AppComponent } from "./app.component";
 import { provideBrickBreakerBugReports } from "./bug_report/brick_breaker_bug_reports";
@@ -120,7 +120,7 @@ async function settle(): Promise<void> {
 }
 
 describe("AppComponent", () => {
-  renderOnceFirst(renderApp, [...specProviders(), BUG_REPORTS]);
+  renderOnceFirst(renderApp, [...shellSpecProviders(), BUG_REPORTS]);
 
   afterEach(() => {
     vi.useRealTimers();

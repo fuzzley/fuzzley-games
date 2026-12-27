@@ -1,6 +1,10 @@
 import { TestBed } from "@angular/core/testing";
 import { readRect } from "@fz/dev/board-page";
-import { type FakeViewport, installFakeViewport } from "@fz/game-ui/testing";
+import {
+  type FakeViewport,
+  installFakeViewport,
+  shellSpecProviders,
+} from "@fz/game-ui/testing";
 import type { HostedScene } from "@fz/phaser/host";
 import {
   type FakeCanvasOptions,
@@ -21,7 +25,6 @@ import { fireEvent, render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { stepMs } from "../../rules/speed";
 import { playToTheEnd, provideFixedSeed } from "../../testing/play";
-import { testProviders } from "../../testing/test_providers";
 import { GameService } from "../play/game.service";
 import { BoardComponent } from "./board.component";
 import { BOARD_ROLES } from "./board_roles";
@@ -69,7 +72,7 @@ async function renderBoard(
 }
 
 describe("BoardComponent", () => {
-  renderOnceFirst(renderBoard, testProviders());
+  renderOnceFirst(renderBoard, shellSpecProviders());
   describe("the board", () => {
     it("is named for its size, and described by its keys", async () => {
       await renderBoard();

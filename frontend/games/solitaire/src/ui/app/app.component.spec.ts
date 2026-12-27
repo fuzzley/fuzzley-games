@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { TestBed, type ComponentFixture } from "@angular/core/testing";
 import { By, Title } from "@angular/platform-browser";
+import { shellSpecProviders } from "@fz/game-ui/testing";
 import type { ThemeId } from "@fz/style/themes";
 import { ThemeService } from "@fz/ui/theme";
 import { AppComponent } from "./app.component";
@@ -10,7 +11,6 @@ import { GameBrowserService } from "@/ui/app/browser/game_browser.service";
 import { GameDocumentationService } from "@/ui/app/help/game_documentation.service";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { configureUiTestBed, type UiHarness } from "../../testing/ui/testbed";
-import { specProviders } from "../../testing/spec_providers";
 import { query, queryRequired } from "../../testing/dom";
 
 describe("AppComponent Composition", () => {
@@ -27,7 +27,7 @@ describe("AppComponent Composition", () => {
     await configureUiTestBed(AppComponent);
     TestBed.createComponent(AppComponent).detectChanges();
     clearPage();
-  }, specProviders());
+  }, shellSpecProviders());
 
   beforeEach(async () => {
     harness = await configureUiTestBed(AppComponent);

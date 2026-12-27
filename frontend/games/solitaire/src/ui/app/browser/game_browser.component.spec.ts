@@ -18,7 +18,7 @@ import {
   type UiHarness,
 } from "../../../testing/ui/testbed";
 import type { MockGameModelOverrides } from "../../../testing/ui/game_mock";
-import { installFakeViewport } from "@fz/game-ui/testing";
+import { installFakeViewport, shellSpecProviders } from "@fz/game-ui/testing";
 import {
   MemoryStorage,
   provideMemoryStorage,
@@ -32,7 +32,6 @@ import {
 } from "../../../testing/dom";
 import { isDialogOpen, pressEscape } from "../../../testing/dialog";
 import { flushMicrotasks } from "../../../testing/async";
-import { specProviders } from "../../../testing/spec_providers";
 
 /** What the player's browser keeps, empty for each test. */
 let storage: MemoryStorage;
@@ -70,7 +69,7 @@ describe("GameBrowserComponent", () => {
   renderOnceFirst(async () => {
     await configureUiTestBed(GameBrowserComponent);
     TestBed.createComponent(GameBrowserComponent).detectChanges();
-  }, specProviders());
+  }, shellSpecProviders());
 
   /** Builds the browser at a width, over a game in the given state. */
   async function build(

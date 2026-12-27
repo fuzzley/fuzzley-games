@@ -2,7 +2,11 @@ import { TestBed } from "@angular/core/testing";
 import type { CertificateFiles } from "@fz/brick-wall/app/certificates";
 import { packState } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU, MENU_FAILED_WORDS } from "@fz/game-ui/debug_menu";
-import { REPORT_WAIT, installCompressionStreams } from "@fz/game-ui/testing";
+import {
+  REPORT_WAIT,
+  installCompressionStreams,
+  shellSpecProviders,
+} from "@fz/game-ui/testing";
 import { collectErrors } from "@fz/phaser/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import {
@@ -18,7 +22,6 @@ import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { filesCertifying } from "../../testing/certificates";
 import { provideSpecPlay } from "../../testing/play";
-import { specProviders } from "../../testing/providers";
 import {
   BrickFuzzPopReports,
   REPORT_TAG,
@@ -124,7 +127,7 @@ function checkbox(name: string): HTMLElement {
 describe("SettingsComponent", () => {
   renderOnceFirst(
     () => renderSettings({}, { debugMenu: true }),
-    specProviders(),
+    shellSpecProviders(),
   );
 
   it("stays shut until asked to open", async () => {

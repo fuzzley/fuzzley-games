@@ -1,12 +1,15 @@
 import { TestBed } from "@angular/core/testing";
 import { packState } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU, DebugTuningComponent } from "@fz/game-ui/debug_menu";
-import { REPORT_WAIT, installCompressionStreams } from "@fz/game-ui/testing";
+import {
+  REPORT_WAIT,
+  installCompressionStreams,
+  shellSpecProviders,
+} from "@fz/game-ui/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { fireEvent, render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { PINNED_TIMING } from "../../rules/timing";
-import { testProviders } from "../../testing/test_providers";
 import { TUNING_SLIDERS } from "../../view/debug/tuning_menu";
 import {
   FuzzDumpBugReports,
@@ -50,7 +53,7 @@ function tuning(): TuningService {
 }
 
 describe("DebugMenuComponent", () => {
-  renderOnceFirst(() => renderMenu(), testProviders());
+  renderOnceFirst(() => renderMenu(), shellSpecProviders());
 
   it("offers a slider for each number, at the design's", async () => {
     await renderMenu();

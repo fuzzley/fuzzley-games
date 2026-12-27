@@ -10,6 +10,7 @@ import {
   REPORT_WAIT,
   installCompressionStreams,
   installFakeViewport,
+  shellSpecProviders,
 } from "@fz/game-ui/testing";
 import { collectErrors, provideFakePhaserCanvas } from "@fz/phaser/testing";
 import { paintRoles, paintRolesWhile } from "@fz/style/testing";
@@ -43,7 +44,6 @@ import {
   scriptedRounds,
 } from "../testing/play";
 import { filesCertifying } from "../testing/certificates";
-import { specProviders } from "../testing/providers";
 import { PALETTES } from "../testing/roles";
 import { AppComponent } from "./app.component";
 import {
@@ -205,7 +205,7 @@ describe("AppComponent", () => {
         PALETTES.rolesIn("classic", FIELD_ROLES),
         renderApp,
       ),
-    specProviders(),
+    shellSpecProviders(),
   );
 
   beforeEach(() => {

@@ -1,9 +1,9 @@
 import { TestBed } from "@angular/core/testing";
+import { shellSpecProviders } from "@fz/game-ui/testing";
 import { FakePhaserCanvas, provideFakePhaserCanvas } from "@fz/phaser/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render } from "@testing-library/angular";
 import type { FuzzDumpSceneOptions } from "../../scene/fuzz_dump_scene";
-import { testProviders } from "../../testing/test_providers";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { SettingsService } from "../settings/settings.service";
 import { BoardComponent } from "./board.component";
@@ -47,7 +47,7 @@ beforeEach(() => {
 });
 
 describe("the board's scene", () => {
-  renderOnceFirst(renderBoard, testProviders());
+  renderOnceFirst(renderBoard, shellSpecProviders());
 
   it.each([
     ["off", false, true],

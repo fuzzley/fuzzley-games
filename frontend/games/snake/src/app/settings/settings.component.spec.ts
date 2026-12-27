@@ -1,12 +1,14 @@
 import { TestBed } from "@angular/core/testing";
 import { packState } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
-import { installCompressionStreams } from "@fz/game-ui/testing";
+import {
+  installCompressionStreams,
+  shellSpecProviders,
+} from "@fz/game-ui/testing";
 import { ConfirmService } from "@fz/ui/confirm";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
-import { testProviders } from "../../testing/test_providers";
 import {
   SnakeBugReports,
   provideSnakeBugReports,
@@ -34,7 +36,7 @@ function settings(): Settings {
 }
 
 describe("SettingsComponent", () => {
-  renderOnceFirst(renderSettings, testProviders());
+  renderOnceFirst(renderSettings, shellSpecProviders());
   it("stays shut until asked to open", async () => {
     await render(SettingsComponent, { inputs: { open: false } });
 

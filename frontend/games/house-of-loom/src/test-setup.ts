@@ -1,14 +1,14 @@
 // Imported first so `@angular/compiler` loads before any module below
 // triggers Angular's partial-compilation static initializers.
 import { setupAngularTests } from "@fz/ui/testing";
+import { shellSpecProviders } from "@fz/game-ui/testing";
 import { installHeadlessPhaser } from "@fz/phaser/testing";
 import { pageTimeout } from "./testing/painted";
-import { specProviders } from "./testing/providers";
 
 // Before anything imports Phaser, so the scene's specs run it for real.
 installHeadlessPhaser();
 
-setupAngularTests({ providers: specProviders });
+setupAngularTests({ providers: shellSpecProviders });
 
 // jsdom can't encode a canvas as an image. A picture painted on one is a
 // file of its type that names the canvas's size, as "600x600", so a spec

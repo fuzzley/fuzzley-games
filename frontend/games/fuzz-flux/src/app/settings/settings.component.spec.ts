@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { DEBUG_MENU, MENU_FAILED_WORDS } from "@fz/game-ui/debug_menu";
-import { installFakeViewport } from "@fz/game-ui/testing";
+import { installFakeViewport, shellSpecProviders } from "@fz/game-ui/testing";
 import { collectErrors } from "@fz/phaser/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import {
@@ -13,7 +13,6 @@ import {
 import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { SMALL_LEVELS } from "../../testing/small_levels";
-import { testProviders } from "../../testing/test_providers";
 import { DebugMenuComponent } from "../debug/debug_menu.component";
 import { LOAD_DEBUG_MENU } from "../debug/load_debug_menu";
 import { GAME_LEVELS } from "../tokens";
@@ -81,7 +80,7 @@ function settings(): SettingsService {
 }
 
 describe("SettingsComponent", () => {
-  renderOnceFirst(() => renderSettings(), testProviders());
+  renderOnceFirst(() => renderSettings(), shellSpecProviders());
 
   beforeEach(() => {
     // A system that allows motion, which jsdom alone doesn't say.

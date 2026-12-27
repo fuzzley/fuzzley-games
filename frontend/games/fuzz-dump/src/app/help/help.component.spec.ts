@@ -1,9 +1,8 @@
 import { TestBed } from "@angular/core/testing";
-import { installFakeViewport } from "@fz/game-ui/testing";
+import { installFakeViewport, shellSpecProviders } from "@fz/game-ui/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
-import { testProviders } from "../../testing/test_providers";
 import { SettingsService } from "../settings/settings.service";
 import { HelpComponent } from "./help.component";
 
@@ -41,7 +40,7 @@ function paragraphs(): readonly string[] {
 }
 
 describe("HelpComponent", () => {
-  renderOnceFirst(renderHelp, testProviders());
+  renderOnceFirst(renderHelp, shellSpecProviders());
 
   it("stays shut until asked to open", async () => {
     await render(HelpComponent, { inputs: { open: false } });

@@ -1,7 +1,7 @@
+import { shellSpecProviders } from "@fz/game-ui/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
-import { testProviders } from "../../testing/test_providers";
 import type { BoardCard } from "../play/game.service";
 import { BoardCardComponent } from "./board_card.component";
 
@@ -39,7 +39,7 @@ async function renderCard(card: BoardCard): Promise<RenderedCard> {
 }
 
 describe("BoardCardComponent", () => {
-  renderOnceFirst(() => renderCard({ what: "start" }), testProviders());
+  renderOnceFirst(() => renderCard({ what: "start" }), shellSpecProviders());
 
   describe("Start's card", () => {
     it("says how to clear a row", async () => {

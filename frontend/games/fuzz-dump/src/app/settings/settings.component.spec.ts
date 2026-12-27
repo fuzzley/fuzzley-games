@@ -6,6 +6,7 @@ import {
   REPORT_WAIT,
   installCompressionStreams,
   installFakeViewport,
+  shellSpecProviders,
 } from "@fz/game-ui/testing";
 import { ConfirmDialogComponent } from "@fz/ui/confirm";
 import { collectErrors } from "@fz/phaser/testing";
@@ -18,7 +19,6 @@ import {
 } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
-import { testProviders } from "../../testing/test_providers";
 import {
   FuzzDumpBugReports,
   provideFuzzDumpBugReports,
@@ -97,7 +97,7 @@ function checkbox(name: string): HTMLInputElement {
 }
 
 describe("SettingsComponent", () => {
-  renderOnceFirst(() => renderSettings(), testProviders());
+  renderOnceFirst(() => renderSettings(), shellSpecProviders());
 
   beforeEach(() => {
     // A system that allows motion, which jsdom alone doesn't say.

@@ -7,7 +7,7 @@ import {
   fieldShape,
 } from "@fz/brick-wall/view/field_metrics";
 import { FRAME_MS, playFor, playUntil } from "@fz/core/testing";
-import { installFakeViewport } from "@fz/game-ui/testing";
+import { installFakeViewport, shellSpecProviders } from "@fz/game-ui/testing";
 import type { HostedScene } from "@fz/phaser/host";
 import { NO_INSETS } from "@fz/phaser/insets";
 import { type Viewport, cssRectStyle } from "@fz/phaser/layout";
@@ -36,7 +36,6 @@ import {
   release,
   scriptedRounds,
 } from "../../testing/spec_play";
-import { testProviders } from "../../testing/test_providers";
 import { FIELD_ROLES } from "../../view/colors/palette";
 import { CALL_MS } from "../../view/effects/timing";
 import { GameService } from "../play/game.service";
@@ -172,7 +171,7 @@ describe("BoardComponent", () => {
         PALETTES.rolesIn("classic", FIELD_ROLES),
         renderBoard,
       ),
-    testProviders(),
+    shellSpecProviders(),
   );
   beforeAll(async () => {
     await import("../../scene/rickashay_scene");

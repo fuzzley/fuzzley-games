@@ -1,10 +1,10 @@
 import type { ComponentFixture } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
+import { shellSpecProviders } from "@fz/game-ui/testing";
 import { IconComponent, type IconName } from "@fz/ui/icon";
 import { figures, renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
-import { testProviders } from "../../testing/test_providers";
 import { type GameEnd, ResultComponent } from "./result.component";
 
 /** An ended game that set no best. */
@@ -41,7 +41,7 @@ function iconName(fixture: ComponentFixture<ResultComponent>): IconName | null {
 }
 
 describe("ResultComponent", () => {
-  renderOnceFirst(renderResult, testProviders());
+  renderOnceFirst(renderResult, shellSpecProviders());
 
   it("says the game is over", async () => {
     await renderResult();

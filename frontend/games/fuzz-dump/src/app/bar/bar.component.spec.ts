@@ -1,6 +1,10 @@
 import { TestBed } from "@angular/core/testing";
 import { recordOf } from "@fz/core/records";
-import { installFakeViewport, openBarMenu } from "@fz/game-ui/testing";
+import {
+  installFakeViewport,
+  openBarMenu,
+  shellSpecProviders,
+} from "@fz/game-ui/testing";
 import { ConfirmService } from "@fz/ui/confirm";
 import { figures, renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
@@ -8,7 +12,6 @@ import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { SHAPE_IDS } from "../../rules/clumps/shapes";
 import { newGame } from "../../rules/game/game";
 import { type ShownGame, shownGame } from "../../rules/game/shown";
-import { testProviders } from "../../testing/test_providers";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
 import { BarComponent } from "./bar.component";
@@ -56,7 +59,7 @@ function playingGame(): GameService {
 }
 
 describe("BarComponent", () => {
-  renderOnceFirst(renderBar, testProviders());
+  renderOnceFirst(renderBar, shellSpecProviders());
 
   describe("on a roomy screen", () => {
     it("names the page with one heading", async () => {

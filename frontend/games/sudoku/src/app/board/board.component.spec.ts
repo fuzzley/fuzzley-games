@@ -1,11 +1,11 @@
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
+import { shellSpecProviders } from "@fz/game-ui/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { fireEvent } from "@testing-library/dom";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { type GameOptions, playOn } from "../../testing/game";
 import { squareAt } from "../../testing/grid_picture";
-import { specProviders } from "../../testing/providers";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
 import { BoardComponent } from "./board.component";
@@ -55,7 +55,7 @@ async function renderAndSelect(
 }
 
 describe("BoardComponent", () => {
-  renderOnceFirst(renderBoard, specProviders());
+  renderOnceFirst(renderBoard, shellSpecProviders());
 
   it("is a grid named for its size", async () => {
     await renderBoard();

@@ -4,7 +4,11 @@ import { By } from "@angular/platform-browser";
 import { BugReportService } from "@fz/game-ui/bug_report";
 import { BUILD_INFO } from "@fz/game-ui/build_info";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
-import { REPORT_WAIT, installCompressionStreams } from "@fz/game-ui/testing";
+import {
+  REPORT_WAIT,
+  installCompressionStreams,
+  shellSpecProviders,
+} from "@fz/game-ui/testing";
 import { ConfirmService } from "@fz/ui/confirm";
 import { ThemeService } from "@fz/ui/theme";
 import { SettingsDrawerComponent } from "./settings_drawer.component";
@@ -16,7 +20,6 @@ import {
   configureUiTestBed,
   type UiHarness,
 } from "../../../testing/ui/testbed";
-import { specProviders } from "../../../testing/spec_providers";
 import {
   clickElement,
   query,
@@ -50,7 +53,7 @@ describe("SettingsDrawerComponent", () => {
     await configureUiTestBed(SettingsDrawerComponent);
     TestBed.createComponent(SettingsDrawerComponent).detectChanges();
     clearPage();
-  }, specProviders());
+  }, shellSpecProviders());
 
   beforeEach(async () => {
     harness = await configureUiTestBed(SettingsDrawerComponent);

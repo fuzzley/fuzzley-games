@@ -3,7 +3,11 @@ import { TestBed } from "@angular/core/testing";
 import { packState } from "@fz/game-ui/bug_report";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
 import { HELP_FAILED_WORDS } from "@fz/game-ui/help_dialog";
-import { REPORT_WAIT, installCompressionStreams } from "@fz/game-ui/testing";
+import {
+  REPORT_WAIT,
+  installCompressionStreams,
+  shellSpecProviders,
+} from "@fz/game-ui/testing";
 import { collectErrors, provideFakePhaserCanvas } from "@fz/phaser/testing";
 import { paintRoles, paintRolesWhile } from "@fz/style/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
@@ -24,7 +28,6 @@ import {
   release,
   scriptedRounds,
 } from "../testing/spec_play";
-import { testProviders } from "../testing/test_providers";
 import type { Pictures } from "../view/art/pictures";
 import { FIELD_ROLES } from "../view/colors/palette";
 import { AppComponent } from "./app.component";
@@ -146,7 +149,7 @@ describe("AppComponent", () => {
         PALETTES.rolesIn("classic", FIELD_ROLES),
         renderApp,
       ),
-    testProviders(),
+    shellSpecProviders(),
   );
 
   beforeEach(() => {

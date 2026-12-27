@@ -11,6 +11,7 @@ import { AIMS_PER_DEGREE, type Aim } from "@fz/brick-wall/rules/aims";
 import { levelAt } from "@fz/core/levels";
 import { FRAME_MS } from "@fz/core/testing";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
+import { shellSpecProviders } from "@fz/game-ui/testing";
 import type { HostedScene } from "@fz/phaser/host";
 import {
   FakePhaserCanvas,
@@ -32,7 +33,6 @@ import {
   provideSpecPlay,
   scriptedRounds,
 } from "../testing/spec_play";
-import { testProviders } from "../testing/test_providers";
 import { FIELD_ROLES } from "../view/colors/palette";
 import { AppComponent } from "./app.component";
 import { provideBugReports } from "./bug_report/bug_report_source";
@@ -201,7 +201,7 @@ describe("a level played through", () => {
         PALETTES.rolesIn("classic", FIELD_ROLES),
         renderApp,
       ),
-    testProviders(),
+    shellSpecProviders(),
   );
   beforeAll(async () => {
     await import("../scene/rickashay_scene");

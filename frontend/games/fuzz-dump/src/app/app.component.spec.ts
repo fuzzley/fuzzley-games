@@ -5,6 +5,7 @@ import {
   installCompressionStreams,
   installFakeViewport,
   openBarMenu,
+  shellSpecProviders,
 } from "@fz/game-ui/testing";
 import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
 import { LESS_MOTION_ATTRIBUTE } from "@fz/game-ui/motion";
@@ -15,7 +16,6 @@ import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { SHAPE_IDS } from "../rules/clumps/shapes";
 import { newGame } from "../rules/game/game";
 import { type ShownGame, shownGame } from "../rules/game/shown";
-import { testProviders } from "../testing/test_providers";
 import { AppComponent } from "./app.component";
 import { provideFuzzDumpBugReports } from "./bug_report/fuzz_dump_bug_reports";
 import { GameService } from "./play/game.service";
@@ -72,7 +72,7 @@ async function openSettings(user: UserEvent): Promise<void> {
 }
 
 describe("AppComponent", () => {
-  renderOnceFirst(renderApp, testProviders());
+  renderOnceFirst(renderApp, shellSpecProviders());
 
   it("puts the board in the page's main landmark", async () => {
     await renderApp();

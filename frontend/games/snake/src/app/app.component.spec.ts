@@ -3,6 +3,7 @@ import {
   type FakeViewport,
   installCompressionStreams,
   installFakeViewport,
+  shellSpecProviders,
 } from "@fz/game-ui/testing";
 import { FakePhaserCanvas, provideFakePhaserCanvas } from "@fz/phaser/testing";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
@@ -14,7 +15,6 @@ import {
   setPageVisibility,
 } from "@fz/ui/testing";
 import { playToTheEnd, provideFixedSeed } from "../testing/play";
-import { testProviders } from "../testing/test_providers";
 import { AppComponent } from "./app.component";
 import { provideSnakeBugReports } from "./bug_report/snake_bug_reports";
 import { GameService } from "./play/game.service";
@@ -64,7 +64,7 @@ function wantArrows(arrows: Arrows): void {
 }
 
 describe("AppComponent", () => {
-  renderOnceFirst(renderApp, testProviders());
+  renderOnceFirst(renderApp, shellSpecProviders());
   /** Makes the window a phone's, pointed at with a finger. */
   function onTouchScreen(): void {
     installFakeViewport(390, 844).setCoarsePointer(true);

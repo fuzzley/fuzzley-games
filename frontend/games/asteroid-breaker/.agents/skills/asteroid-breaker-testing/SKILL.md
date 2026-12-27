@@ -230,8 +230,8 @@ Run these from `frontend/games/asteroid-breaker/`.
 
 - **A shell spec whose first test runs far over the rest renders once
   first,** with `@fz/ui/testing`'s `renderOnceFirst()`, given
-  `testProviders()` (`src/testing/test_providers.ts`), what the test setup
-  hands each test. A render there that needs the field's colors runs in
+  `@fz/game-ui/testing`'s `shellSpecProviders()`, what the test setup hands
+  each test. A render there that needs the field's colors runs in
   `@fz/style/testing`'s `paintRolesWhile(FIELD_ROLES, ROLES, …)`, since
   `paintRoles()` throws before a test.
 - **A component that shows the board runs it on

@@ -7,6 +7,7 @@ import {
   chooseInBar,
   installFakeViewport,
   openBarMenu,
+  shellSpecProviders,
 } from "@fz/game-ui/testing";
 import { paintRoles, paintRolesWhile } from "@fz/style/testing";
 import { ConfirmService } from "@fz/ui/confirm";
@@ -18,7 +19,6 @@ import { STATIC_STEPS } from "../../rules/tuning";
 import type { WaveEntry } from "../../rules/waves/waves";
 import { inkOf, pilotsIn, poseIn, posesIn } from "../../testing/pilots";
 import { ROLES } from "../../testing/roles";
-import { testProviders } from "../../testing/test_providers";
 import {
   SPEC_WAVE,
   STRAY_WAVES,
@@ -125,7 +125,7 @@ function pips(): boolean[] {
 describe("BarComponent", () => {
   renderOnceFirst(
     () => paintRolesWhile(FIELD_ROLES, ROLES, renderBar),
-    testProviders(),
+    shellSpecProviders(),
   );
 
   // The field's colors, as a stylesheet would give the page, which the face

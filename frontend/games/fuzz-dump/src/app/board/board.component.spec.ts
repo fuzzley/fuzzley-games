@@ -1,6 +1,7 @@
 import { Injectable, type Provider, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { readRect } from "@fz/dev/board-page";
+import { shellSpecProviders } from "@fz/game-ui/testing";
 import type { HostedScene } from "@fz/phaser/host";
 import {
   type FakeCanvasOptions,
@@ -17,7 +18,6 @@ import { ConfirmService } from "@fz/ui/confirm";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
-import { testProviders } from "../../testing/test_providers";
 import { layoutOf } from "../../view/board/layout";
 import { artPalette } from "../../view/colors/art_palette";
 import { LIGHT_ART, paintArt } from "../../testing/art_roles";
@@ -60,7 +60,7 @@ async function renderBoard(
 }
 
 describe("BoardComponent", () => {
-  renderOnceFirst(renderBoard, testProviders());
+  renderOnceFirst(renderBoard, shellSpecProviders());
 
   it("is named for the tray's size under its rim, and described by its keys", async () => {
     await renderBoard();

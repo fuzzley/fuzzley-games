@@ -1,6 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { squareOf } from "@fz/core/grid";
 import { DEBUG_MENU, DebugTuningComponent } from "@fz/game-ui/debug_menu";
+import { shellSpecProviders } from "@fz/game-ui/testing";
 import { ConfirmService } from "@fz/ui/confirm";
 import {
   MemoryStorage,
@@ -12,7 +13,6 @@ import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { BoardFrames } from "../../testing/board_frames";
 import { BLUE_LINE, SEEDED_LEVELS } from "../../testing/small_levels";
-import { testProviders } from "../../testing/test_providers";
 import { TUNING_SLIDERS } from "../../view/debug/tuning_menu";
 import { FEEL } from "../../view/timeline/config/feel";
 import { provideFuzzFluxBugReports } from "../bug_report/fuzz_flux_bug_reports";
@@ -90,7 +90,7 @@ function slider(name: string): HTMLInputElement {
 }
 
 describe("DebugMenuComponent", () => {
-  renderOnceFirst(() => renderMenu({ sliders: true }), testProviders());
+  renderOnceFirst(() => renderMenu({ sliders: true }), shellSpecProviders());
 
   it("offers a slider for each number of the feel, at the design's", async () => {
     await renderMenu({ sliders: true });

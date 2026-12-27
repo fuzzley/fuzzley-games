@@ -1,10 +1,13 @@
 import type { RunStage } from "@fz/core/run";
-import { installFakeViewport, openBarMenu } from "@fz/game-ui/testing";
+import {
+  installFakeViewport,
+  openBarMenu,
+  shellSpecProviders,
+} from "@fz/game-ui/testing";
 import { figure, figureValue, renderOnceFirst } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import type { Mock } from "vitest";
-import { specProviders } from "../../testing/providers";
 import { BarComponent } from "./bar.component";
 
 /** Green, the fourth of the friends' inks. */
@@ -120,7 +123,7 @@ const ROOMY_ACTIONS = [
 ] as const;
 
 describe("BarComponent", () => {
-  renderOnceFirst(renderBar, specProviders());
+  renderOnceFirst(renderBar, shellSpecProviders());
 
   describe("on a roomy screen", () => {
     it("names the page with one heading", async () => {

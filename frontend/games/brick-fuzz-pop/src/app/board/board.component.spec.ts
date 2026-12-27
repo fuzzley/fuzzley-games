@@ -14,7 +14,7 @@ import {
 import { FIELD_ROLES } from "@fz/brick-wall/view/palette";
 import { formatPoints } from "@fz/core/format";
 import { FRAME_MS, playUntil } from "@fz/core/testing";
-import { installFakeViewport } from "@fz/game-ui/testing";
+import { installFakeViewport, shellSpecProviders } from "@fz/game-ui/testing";
 import { PICTURES_SETTLE_MS } from "@fz/phaser/canvas";
 import type { HostedScene } from "@fz/phaser/host";
 import { cssHex } from "@fz/phaser/color";
@@ -65,7 +65,6 @@ import {
   release,
   scriptedRounds,
 } from "../../testing/play";
-import { specProviders } from "../../testing/providers";
 import { PALETTES } from "../../testing/roles";
 import { FRAMES, INKS } from "../../view/art/frames";
 import { brickColor } from "../../view/colors/brick_colors";
@@ -256,7 +255,7 @@ describe("BoardComponent", () => {
         PALETTES.rolesIn("classic", FIELD_ROLES),
         renderBoard,
       ),
-    specProviders(),
+    shellSpecProviders(),
   );
 
   beforeEach(() => {

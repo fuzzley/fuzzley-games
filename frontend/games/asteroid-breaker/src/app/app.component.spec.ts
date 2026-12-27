@@ -5,6 +5,7 @@ import {
   type FakeViewport,
   installCompressionStreams,
   installFakeViewport,
+  shellSpecProviders,
 } from "@fz/game-ui/testing";
 import type { HostedScene } from "@fz/phaser/host";
 import {
@@ -30,7 +31,6 @@ import { STILL } from "../rules/ship/ship";
 import { FIELD_SHORT_SIDE } from "../rules/tuning";
 import { parseWave, waveEntryOf } from "../rules/waves/waves";
 import { stepTimes } from "../testing/field_picture";
-import { testProviders } from "../testing/test_providers";
 import {
   SPEC_WAVE,
   SPEC_WAVES,
@@ -142,7 +142,7 @@ async function settle(): Promise<void> {
 describe("AppComponent", () => {
   renderOnceFirst(
     () => paintRolesWhile(FIELD_ROLES, ROLES, renderApp),
-    testProviders(),
+    shellSpecProviders(),
   );
 
   afterEach(() => {

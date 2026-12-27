@@ -7,6 +7,7 @@ import {
   chooseInBar,
   installFakeViewport,
   openBarMenu,
+  shellSpecProviders,
 } from "@fz/game-ui/testing";
 import { ConfirmService } from "@fz/ui/confirm";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
@@ -25,7 +26,6 @@ import {
   provideSpecLevels,
   under,
 } from "../../testing/play";
-import { specProviders } from "../../testing/providers";
 import { GameService } from "../play/game.service";
 import { SETTINGS_KEY, SettingsService } from "../settings/settings.service";
 import { BarComponent } from "./bar.component";
@@ -89,7 +89,7 @@ function terms(): string[] {
 }
 
 describe("BarComponent", () => {
-  renderOnceFirst(renderBar, specProviders());
+  renderOnceFirst(renderBar, shellSpecProviders());
 
   describe("on a roomy screen", () => {
     // A browser reads a tooltip that says what an `aria-label` says again,

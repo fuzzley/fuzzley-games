@@ -81,7 +81,8 @@ with nothing else around them.
    `frontend/games/solitaire/src/ui/app/main.ts` does. Have the specs' setup
    call `setupAngularTests()` from `@fz/ui/testing`, which installs the
    dialog polyfill, and hand each test `provideMemoryStorage()` through its
-   `providers`, as `frontend/games/solitaire/src/test-setup.ts` does.
+   `providers`: in a game, by `@fz/game-ui/testing`'s `shellSpecProviders()`,
+   which holds it, as `frontend/games/solitaire/src/test-setup.ts` does.
 6. **Check text on the table.** Text on glass over the app's own table
    depends on the table too: hold it to 4.5:1 over every table color, as
    `frontend/games/solitaire/src/ui/app/styles/contrast.spec.ts` does. A

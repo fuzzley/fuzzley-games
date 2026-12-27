@@ -1,5 +1,9 @@
 import { itemAt } from "@fz/core/records";
-import { installFakeViewport, openBarMenu } from "@fz/game-ui/testing";
+import {
+  installFakeViewport,
+  openBarMenu,
+  shellSpecProviders,
+} from "@fz/game-ui/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
@@ -7,7 +11,6 @@ import { ELEMENT_RULES, WIND_RULE } from "../../rules/elements/element_rules";
 import { levelDealt } from "../../rules/run/saved_game";
 import { PICTURES } from "../../testing/pictures";
 import { SMALL_LEVELS } from "../../testing/small_levels";
-import { testProviders } from "../../testing/test_providers";
 import type { RunState } from "../../view/run_state";
 import { gridOf, runStateOf } from "../play/shown";
 import { BarComponent } from "./bar.component";
@@ -55,7 +58,7 @@ async function renderBar(
 }
 
 describe("BarComponent", () => {
-  renderOnceFirst(() => renderBar(), testProviders());
+  renderOnceFirst(() => renderBar(), shellSpecProviders());
 
   it("names the game in the page's one heading", async () => {
     await renderBar();
