@@ -9,10 +9,4 @@
 <div class="cards">
   <!-- Still loading, and couldn't be drawn: the canvas's own cards. -->
   <fz-canvas-cards [canvas]="canvas" />
-  @if (!canvasCard()) {
-    <div class="card">
-      <p class="card-title">In development</p>
-      <p>There's nothing to play yet.</p>
-    </div>
-  }
 </div>

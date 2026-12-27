@@ -11,16 +11,20 @@ const SRC = join(import.meta.dirname, "..");
 
 /** Each stand-in left, as its file and its name. */
 const STAND_INS_LEFT: readonly string[] = [
+  "app/board/board.component.ts BoardComponent",
+  "app/play/game.service.ts GameService",
   "rules/field/field.ts layOut",
   "rules/field/field.ts stepField",
   "rules/flocks/flocks.ts flockOfWave",
+  "scene/fuzz_snooze_scene.ts FuzzSnoozeScene",
+  "scene/painters/disc_painter.ts DiscPainter",
   "view/board/field_drawing.ts FieldDrawing",
   "view/sounds/field_sounds.ts FieldSounds",
 ];
 
 /** What marks a stand-in, and the name of what its doc comment is on, where that is exported: no mark is passed over for having none. */
 const MARK =
-  /Stand-in:(?:(?:[^*]|\*(?!\/))*\*\/\s*(?:@\w+\([^)]*\)\s*)?export (?:function|class|const) (\w+))?/g;
+  /Stand-in:(?:(?:[^*]|\*(?!\/))*\*\/\s*(?:@\w+\((?:[^)]*|[\s\S]*?\n\})\)\s*)?export (?:function|class|const) (\w+))?/g;
 
 /** Returns each stand-in marked in the game's code, as its file and its name. */
 function standInsMarked(): readonly string[] {

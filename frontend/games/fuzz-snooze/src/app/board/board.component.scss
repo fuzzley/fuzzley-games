@@ -2,11 +2,10 @@
 
 // The board takes the room the stage gives it. The scene lays the sky out
 // `--room` in from each edge, which the canvas reads as its insets, and the
-// placeholder, the focus ring until the scene has drawn and the card work
-// out the same size: the largest sky that fits, `--across` widths by
-// `--down` with room for its edge, each width whole device pixels at
-// `--pixel-ratio` (`layoutOf()`). `--across` and `--down` come from the
-// component, the rules' sky.
+// placeholder and the focus ring until the scene has drawn work out the same
+// size: the largest sky that fits, `--across` widths by `--down` with room for
+// its edge, each width whole device pixels at `--pixel-ratio` (`layoutOf()`).
+// `--across` and `--down` come from the component, the rules' sky.
 :host {
   @include canvas-board-host;
 
@@ -20,8 +19,7 @@
 }
 
 .placeholder,
-.ring,
-.card {
+.ring {
   --one-width: round(
     down,
     min(
@@ -65,23 +63,15 @@
   @include board-card-layer;
 }
 
-// In the middle of the sky, and no wider than it.
-.card {
-  @include board-card(var(--room));
-
-  max-width: min(320px, var(--width) - 2 * var(--fz-space-2));
-}
-
-// The canvas's own cards, Still loading and couldn't be drawn, sit in the
-// layer as the others do, as wide as the library sets them.
+// The canvas's own cards, Still loading and couldn't be drawn, as wide as the
+// library sets them.
 fz-canvas-cards {
   --fz-canvas-card-room: var(--room);
 }
 
 // On a sky under about 240px wide, as on a phone on its side or a small one
-// upright, the card sets smaller.
+// upright, a card sets smaller.
 @container (width < 280px) or (height < 430px) {
-  .card,
   fz-canvas-cards {
     @include board-card-small;
   }

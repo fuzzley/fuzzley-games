@@ -1,5 +1,6 @@
+import type { RunCommand } from "@fz/core/run";
 import type { SceneSurroundings } from "@fz/phaser/host";
-import type { CssRect, Viewport } from "@fz/phaser/layout";
+import type { CellFit, Viewport } from "@fz/phaser/layout";
 import {
   canvasChanged,
   onFirstFrame,
@@ -7,21 +8,77 @@ import {
   viewportOf,
 } from "@fz/phaser/scene";
 import { Scene } from "phaser";
-import { layoutOf } from "../view/board/layout";
-import type { SkyPalette } from "../view/colors/palette";
+import type { FieldEvent } from "../rules/field/events";
+import { STILL, type Steer } from "../rules/you/steer";
+import type { Pictures } from "../view/art/pictures";
+import { FieldDrawing } from "../view/board/field_drawing";
+import type { FieldFrame } from "../view/board/frame";
+import { type CssLayout, cssLayoutOf, layoutOf } from "../view/board/layout";
+import type { ArtPalette } from "../view/colors/art_palette";
+import { type Feel, feelFor } from "../view/feel";
+import type { HeldWays } from "../view/input/held_ways";
+import type { TouchSettings } from "../view/input/touch";
+import type { SoundName } from "../view/sounds/sounds";
+import { DiscPainter } from "./painters/disc_painter";
 import { SkyPainter } from "./painters/sky_painter";
 
 /** What the scene asks of the shell, and tells it. */
 export interface FuzzSnoozeSceneOptions {
-  /** Returns the colors to draw in; a new value repaints the sky. */
-  readonly palette: () => SkyPalette;
-  /** Takes where the sky now lies on the canvas, in CSS pixels. */
-  readonly onLayout: (sky: CssRect) => void;
+  /**
+   * Moves the game on by the time a frame took, in milliseconds, steered as
+   * the frame's keys, buttons and fingers steer it, and hands `hear` each
+   * event of the field since the last frame, once: called once a frame,
+   * whether or not the game is paused.
+   */
+  readonly tick: (
+    deltaMs: number,
+    steer: Readonly<Steer>,
+    hear: (event: Readonly<FieldEvent>) => void,
+  ) => void;
+  /** Returns the field to draw, as the last {@link tick} left it: one object for the whole of a game. */
+  readonly frame: () => FieldFrame;
+  /**
+   * Returns how many games have begun since the page loaded, each new game
+   * or game taken up adding one; at a new number the scene forgets what the
+   * last game set off.
+   */
+  readonly run: () => number;
+  /** Returns the colors to draw in, from the page's roles; a new value paints everything again. */
+  readonly palette: () => ArtPalette;
+  /** Returns the feel before Less motion, the debug menu's tuned copy or the pinned one; a new value plays at once. */
+  readonly feel: () => Feel;
+  /** Returns whether the player welcomes motion; without it, the feel is Less motion's. */
+  readonly motion: () => boolean;
+  /** Returns whether the player wants sound, which the scene mutes the game's sound by. */
+  readonly sound: () => boolean;
+  /** Returns the shell's own sounds asked for since the last call, in order, which the scene takes and plays each frame so none piles up. */
+  readonly shellSounds: () => readonly SoundName[];
+  /** Returns how the player steers by touch and sparks, as the settings have it: a new way or drag speed is read by from the next press, and Always spark goes into each frame's steering. */
+  readonly touch: () => TouchSettings;
+  /**
+   * What the keys and the shell's buttons ask for, which the scene writes
+   * its keys into and reads into each frame's steering.
+   *
+   * The shell lets go of it as a game goes on after a pause and as another
+   * begins, and the scene then drops every finger already down as well, by
+   * its {@link HeldWays.timesLetGo}.
+   */
+  readonly held: HeldWays;
+  /** Takes what one of `RUN_KEYS` asks of the run, once for each press and never for a key's repeat, whatever the game is at: the shell makes of it what fits where the run stands, another game among it once one has ended. */
+  readonly command: (command: RunCommand) => void;
+  /** Takes where the sky now lies on the canvas, as it is first laid out and at each change. */
+  readonly onLayout: (layout: CssLayout) => void;
+  /** Takes how the shell gets the pictures it shows beside the canvas, once they can be drawn and again as a new palette draws them anew. */
+  readonly onPictures: (pictures: () => Pictures) => void;
 }
 
 /**
- * Draws Fuzz Snooze's sky, laid out again as the canvas or the chrome over
- * it changes, and painted again in a new palette.
+ * Draws Fuzz Snooze's sky and all that is on it, laid out again as the canvas
+ * or the chrome over it changes, and painted again in a new palette, and
+ * moves the game on with each frame.
+ *
+ * Stand-in: it draws the fuzzballs alone, as discs, on a sky with no rug,
+ * hears no key and no finger, plays no sound and draws no picture.
  */
 export class FuzzSnoozeScene extends Scene {
   /** The key the scene is registered under, which no other shares. */
@@ -29,11 +86,29 @@ export class FuzzSnoozeScene extends Scene {
 
   /** Draws the sky's ground and its edge. */
   sky!: SkyPainter;
+  /** Draws the fuzzballs, over the sky. */
+  fuzzballs!: DiscPainter;
 
+  /** What each frame draws of the field. */
+  private readonly drawing = new FieldDrawing();
   /** The canvas as the sky was last laid out on it. */
   private viewport!: Viewport;
+  /** Where the sky was last laid out. */
+  private layout!: CellFit;
   /** The palette the sky was last painted in. */
-  private painted!: SkyPalette;
+  private painted!: ArtPalette;
+  /** The game last drawn, as {@link FuzzSnoozeSceneOptions.run} counts them. */
+  private drawnRun!: number;
+  /** The feel before Less motion, and whether the player welcomed motion, as {@link feel} was last worked out from them. */
+  private tunedFeel!: Feel;
+  private welcomesMotion!: boolean;
+  /** The feel each frame is drawn by. */
+  private feel!: Feel;
+
+  /** Takes an event of the field in: made once, so a frame makes no function for it. */
+  private readonly hear = (event: Readonly<FieldEvent>): void => {
+    this.drawing.hear(event, this.options.frame().playMs);
+  };
 
   constructor(
     private readonly options: FuzzSnoozeSceneOptions,
@@ -44,9 +119,11 @@ export class FuzzSnoozeScene extends Scene {
     this.key = key;
   }
 
-  /** Builds the sky, paints it and lays it out. */
+  /** Builds the sky and what draws on it, paints it and lays it out. */
   create(): void {
     this.sky = new SkyPainter(this, this.add.layer());
+    this.fuzzballs = new DiscPainter(this, this.add.layer());
+    this.drawnRun = this.options.run();
     this.paint(this.options.palette());
     this.layOut();
     onFirstFrame(this, () => {
@@ -55,13 +132,43 @@ export class FuzzSnoozeScene extends Scene {
   }
 
   /**
-   * Paints the sky again in a new palette, and lays it out again on a new
-   * canvas or under new chrome. It allocates nothing but then.
+   * Moves the game on by the frame's time and draws it, the sky painted
+   * again in a new palette and laid out again on a new canvas or under new
+   * chrome.
    */
-  override update(): void {
+  override update(_time: number, deltaMs: number): void {
     const palette = this.options.palette();
     if (palette !== this.painted) this.paint(palette);
     if (this.moved()) this.layOut();
+    this.forgetLastRun();
+    this.options.tick(deltaMs, STILL, this.hear);
+    this.feelNow();
+    const frame = this.drawing.draw(
+      this.options.frame(),
+      this.layout,
+      this.feel,
+    );
+    this.fuzzballs.paint(frame.fuzzballs, this.layout, palette);
+  }
+
+  /** Works the feel out anew where the shell hands another or the player set motion otherwise. */
+  private feelNow(): void {
+    const tuned = this.options.feel();
+    const welcomesMotion = this.options.motion();
+    if (tuned === this.tunedFeel && welcomesMotion === this.welcomesMotion) {
+      return;
+    }
+    this.tunedFeel = tuned;
+    this.welcomesMotion = welcomesMotion;
+    this.feel = feelFor(tuned, welcomesMotion);
+  }
+
+  /** Forgets what the last game set off, once another is on the board. */
+  private forgetLastRun(): void {
+    const run = this.options.run();
+    if (run === this.drawnRun) return;
+    this.drawnRun = run;
+    this.drawing.forget();
   }
 
   /** Returns whether the canvas, its pixel ratio or the chrome over it changed. */
@@ -73,7 +180,7 @@ export class FuzzSnoozeScene extends Scene {
   }
 
   /** Paints the sky in a palette, and keeps it to tell a new one by. */
-  private paint(palette: SkyPalette): void {
+  private paint(palette: ArtPalette): void {
     this.painted = palette;
     this.sky.paint(palette);
   }
@@ -81,9 +188,9 @@ export class FuzzSnoozeScene extends Scene {
   /** Works out where the sky lies, puts it there, and tells the shell where. */
   private layOut(): void {
     this.viewport = viewportOf(this, this.surroundings.insets());
-    const layout = layoutOf(this.viewport);
-    this.sky.place(layout);
-    this.options.onLayout(layout.css);
+    this.layout = layoutOf(this.viewport);
+    this.sky.place(this.layout);
+    this.options.onLayout(cssLayoutOf(this.layout));
   }
 }
 

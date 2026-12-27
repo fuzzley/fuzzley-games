@@ -1,0 +1,170 @@
+import { TestBed } from "@angular/core/testing";
+import { ConfirmService } from "@fz/ui/confirm";
+import { STEP_MS } from "../../rules/stepper";
+import { STILL, type Steer } from "../../rules/you/steer";
+import { SHARED_HELD_WAYS } from "../controls/held_ways";
+import { GameService } from "./game.service";
+
+/** The steering of a player who asks for something, which starts a game. */
+const PRESSING: Steer = { ...STILL, way: 1 };
+
+/** Moves a game on by a time, steered as given, hearing nothing. */
+function tickFor(
+  game: GameService,
+  deltaMs: number,
+  steer: Steer = STILL,
+): void {
+  game.tick(deltaMs, steer, () => undefined);
+}
+
+/** Returns the game, its board drawn. */
+function drawnGame(): GameService {
+  const game = TestBed.inject(GameService);
+  game.setDrawn(true);
+  return game;
+}
+
+/** Returns the game under way, its first step taken. */
+function playingGame(): GameService {
+  const game = drawnGame();
+  tickFor(game, STEP_MS, PRESSING);
+  return game;
+}
+
+/** Returns the steps the game on the board has taken. */
+function stepsOf(game: GameService): number {
+  return game.frame().field.steps;
+}
+
+describe("GameService", () => {
+  it("waits for the player's first key or touch", () => {
+    const game = drawnGame();
+
+    tickFor(game, 3 * STEP_MS);
+
+    expect({ outcome: game.outcome(), steps: stepsOf(game) }).toEqual({
+      outcome: "ready",
+      steps: 0,
+    });
+  });
+
+  it("starts as the player asks for something, and steps the field by the time that goes by", () => {
+    const game = drawnGame();
+
+    tickFor(game, 3 * STEP_MS, PRESSING);
+
+    expect({ outcome: game.outcome(), steps: stepsOf(game) }).toEqual({
+      outcome: "playing",
+      steps: 3,
+    });
+  });
+
+  it("waits for the board to be drawn", () => {
+    const game = TestBed.inject(GameService);
+    game.setDrawn(false);
+
+    tickFor(game, STEP_MS, PRESSING);
+
+    expect(game.outcome()).toBe("ready");
+  });
+
+  it("goes on with the time of play while the field waits, a stalled frame no more than its steps", () => {
+    const game = drawnGame();
+
+    tickFor(game, 10);
+    tickFor(game, 5000);
+
+    expect(game.frame().playMs).toBeCloseTo(10 + 5 * STEP_MS);
+  });
+
+  it("stands still while paused", () => {
+    const game = playingGame();
+    const { playMs } = game.frame();
+
+    game.command("pause");
+    tickFor(game, STEP_MS, PRESSING);
+
+    expect({
+      outcome: game.outcome(),
+      steps: stepsOf(game),
+      playMs: game.frame().playMs,
+    }).toEqual({ outcome: "paused", steps: 1, playMs });
+  });
+
+  it("goes on after a pause, still until a fresh key or touch", () => {
+    const game = playingGame();
+    const held = TestBed.inject(SHARED_HELD_WAYS);
+    held.press("ArrowRight", ["right"]);
+    game.command("pause");
+
+    game.command("go");
+    tickFor(game, STEP_MS);
+
+    expect({
+      outcome: game.outcome(),
+      steps: stepsOf(game),
+      side: held.side,
+    }).toEqual({ outcome: "playing", steps: 1, side: 0 });
+  });
+
+  it("leaves what is held alone when a game under way is asked to go on", () => {
+    const game = playingGame();
+    const held = TestBed.inject(SHARED_HELD_WAYS);
+    held.press("ArrowRight", ["right"]);
+
+    game.command("go");
+
+    expect({ outcome: game.outcome(), side: held.side }).toEqual({
+      outcome: "playing",
+      side: 1,
+    });
+  });
+
+  it("says how far the field is from one step to the next", () => {
+    const game = drawnGame();
+
+    tickFor(game, 1.5 * STEP_MS, PRESSING);
+
+    expect(game.frame().alpha).toBeCloseTo(0.5);
+  });
+
+  it("lets go of what is held as another game starts", async () => {
+    const game = drawnGame();
+    const held = TestBed.inject(SHARED_HELD_WAYS);
+    held.press("ArrowRight", ["right"]);
+    held.pressJolt();
+
+    await game.newGame();
+
+    expect({ side: held.side, jolt: held.takeJolt() }).toEqual({
+      side: 0,
+      jolt: false,
+    });
+  });
+
+  it("starts another game once the player agrees to lose the one under way", async () => {
+    const game = playingGame();
+    vi.spyOn(TestBed.inject(ConfirmService), "ask").mockResolvedValue(true);
+
+    const started = await game.newGame();
+
+    expect({
+      started,
+      outcome: game.outcome(),
+      steps: stepsOf(game),
+      runs: game.runs(),
+    }).toEqual({ started: true, outcome: "ready", steps: 0, runs: 1 });
+  });
+
+  it("keeps the game under way when the player would rather", async () => {
+    const game = playingGame();
+    vi.spyOn(TestBed.inject(ConfirmService), "ask").mockResolvedValue(false);
+
+    const started = await game.newGame();
+
+    expect({ started, steps: stepsOf(game) }).toEqual({
+      started: false,
+      steps: 1,
+    });
+  });
+});

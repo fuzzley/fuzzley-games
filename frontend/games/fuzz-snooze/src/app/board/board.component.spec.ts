@@ -13,11 +13,17 @@ import { paintRoles } from "@fz/style/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { testProviders } from "../../testing/test_providers";
-import { SKY_ROLES, skyPalette } from "../../view/colors/palette";
+import { ART_ROLES, artPalette } from "../../view/colors/art_palette";
+import { GameService } from "../play/game.service";
 import { BoardComponent } from "./board.component";
 
 /** The colors the page gives the board, as a palette's stylesheet would. */
-const ROLES = { panel: "#f1f3f5", text: "#1f2328" };
+const ROLES = {
+  panel: "#f1f3f5",
+  text: "#1f2328",
+  muted: "#5e6978",
+  warning: "#946400",
+};
 
 /**
  * Renders the board on a fake canvas, and waits for its scene to be drawn,
@@ -77,38 +83,31 @@ describe("BoardComponent", () => {
     expect(board.style.getPropertyValue("--pixel-ratio")).toBe("2");
   });
 
-  describe("the cards", () => {
-    it("say there is nothing to play yet", async () => {
-      await renderBoard();
+  it("says when the canvas is drawn, which the game waits for", async () => {
+    const { fake } = await renderBoard({ readyAtOnce: false });
+    const game = TestBed.inject(GameService);
+    const whileLoading = game.drawn();
 
-      expect(screen.getByText("In development")).toBeInTheDocument();
-      expect(
-        screen.getByText("There's nothing to play yet."),
-      ).toBeInTheDocument();
+    fake.host.latest.ready();
+    await vi.waitFor(() => {
+      expect(game.drawn()).toBe(true);
     });
 
-    it("say so while the scene still loads, before it is slow", async () => {
-      await renderBoard({ readyAtOnce: false });
+    expect(whileLoading).toBe(false);
+  });
 
-      expect(screen.getByText("In development")).toBeInTheDocument();
-    });
+  it("shows the canvas's card when the board couldn't be drawn, as the app's error handler is told why", async () => {
+    const errors = collectErrors();
+    const { fake, detectChanges } = await renderBoard({ readyAtOnce: false });
 
-    it("show the canvas's card in place of the board's own when the board couldn't be drawn, as the app's error handler is told why", async () => {
-      const errors = collectErrors();
-      const { fake, detectChanges } = await renderBoard({
-        readyAtOnce: false,
-      });
+    fake.host.latest.fail();
+    await Promise.resolve();
+    detectChanges();
 
-      fake.host.latest.fail();
-      await Promise.resolve();
-      detectChanges();
-
-      expect(screen.getByRole("alert")).toHaveTextContent(
-        "The board couldn't be drawn",
-      );
-      expect(screen.queryByText("In development")).not.toBeInTheDocument();
-      expect(errors).toEqual([new Error("The scene couldn't be loaded")]);
-    });
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "The board couldn't be drawn",
+    );
+    expect(errors).toEqual([new Error("The scene couldn't be loaded")]);
   });
 
   describe("with the scene it loads", () => {
@@ -121,7 +120,7 @@ describe("BoardComponent", () => {
     }, 30_000);
 
     beforeEach(() => {
-      paintRoles(SKY_ROLES, ROLES);
+      paintRoles(ART_ROLES, ROLES);
     });
 
     /** Runs the scene the board hands its canvas, as Phaser would. */
@@ -165,7 +164,7 @@ describe("BoardComponent", () => {
       const { run } = await runBoardScene();
 
       expect(run.scene).toMatchObject({
-        sky: { ground: { fillColor: skyPalette(ROLES).ground } },
+        sky: { ground: { fillColor: artPalette(ROLES, "light").ground } },
       });
     });
   });

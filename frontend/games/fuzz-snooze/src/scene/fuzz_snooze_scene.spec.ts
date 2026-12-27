@@ -1,30 +1,71 @@
 import type { SceneSurroundings } from "@fz/phaser/host";
 import { type Insets, NO_INSETS } from "@fz/phaser/insets";
-import type { CellFit, CssRect, PixelRect } from "@fz/phaser/layout";
+import type { CellFit, PixelRect } from "@fz/phaser/layout";
 import { pixelRatioOf } from "@fz/phaser/scene";
 import { type SceneRun, runScene } from "@fz/phaser/testing";
 import type { GameObjects } from "phaser";
-import { layoutOf } from "../view/board/layout";
-import { type SkyPalette, skyPalette } from "../view/colors/palette";
+import { layOut } from "../rules/field/field";
+import { PINNED_TUNING } from "../rules/tuning";
+import type { FieldFrame } from "../view/board/frame";
+import {
+  type CssLayout,
+  acrossOf,
+  cssLayoutOf,
+  downOf,
+  layoutOf,
+} from "../view/board/layout";
+import { type ArtPalette, artPalette } from "../view/colors/art_palette";
+import { type Feel, PINNED_FEEL } from "../view/feel";
+import { HeldWays } from "../view/input/held_ways";
+import { DEFAULT_TOUCH, type TouchSettings } from "../view/input/touch";
+import type { SoundName } from "../view/sounds/sounds";
 import {
   FuzzSnoozeScene,
   type FuzzSnoozeSceneOptions,
   makeFuzzSnoozeScene,
 } from "./fuzz_snooze_scene";
 
-const LIGHT = skyPalette({ panel: "#f1f3f5", text: "#1b1f24" });
+const LIGHT = artPalette(
+  { panel: "#f1f3f5", text: "#1b1f24", muted: "#5e6978", warning: "#946400" },
+  "light",
+);
 
-const DARK = skyPalette({ panel: "#172741", text: "#e6edf7" });
+const DARK = artPalette(
+  { panel: "#172741", text: "#e6edf7", muted: "#92a4c0", warning: "#fee267" },
+  "dark",
+);
 
-/** Plays the shell's part, keeping what the scene tells it. */
+/** Plays the shell's part over a new game's field, keeping what the scene tells it. */
 class FakeShell implements FuzzSnoozeSceneOptions {
-  colors: SkyPalette = LIGHT;
-  readonly layouts: CssRect[] = [];
+  colors: ArtPalette = LIGHT;
+  readonly layouts: CssLayout[] = [];
+  /** The time each frame asked the game to move on by, in milliseconds. */
+  readonly ticks: number[] = [];
+  readonly field = layOut(1, "normal", PINNED_TUNING);
+  readonly held = new HeldWays();
+  /** How far the field is from its last step to its next. */
+  alpha = 0;
 
-  readonly palette = (): SkyPalette => this.colors;
-  readonly onLayout = (sky: CssRect): void => {
-    this.layouts.push(sky);
+  readonly tick = (deltaMs: number): void => {
+    this.ticks.push(deltaMs);
   };
+  readonly frame = (): FieldFrame => ({
+    field: this.field,
+    alpha: this.alpha,
+    playMs: 0,
+  });
+  readonly run = (): number => 0;
+  readonly palette = (): ArtPalette => this.colors;
+  readonly feel = (): Feel => PINNED_FEEL;
+  readonly motion = (): boolean => true;
+  readonly sound = (): boolean => true;
+  readonly shellSounds = (): readonly SoundName[] => [];
+  readonly touch = (): TouchSettings => DEFAULT_TOUCH;
+  readonly command = (): void => undefined;
+  readonly onLayout = (layout: CssLayout): void => {
+    this.layouts.push(layout);
+  };
+  readonly onPictures = (): void => undefined;
 }
 
 /** The scene run for a shell, its first frame drawn. */
@@ -123,7 +164,9 @@ describe("FuzzSnoozeScene", () => {
 
       const { shell, scene } = await startSky(insets);
 
-      expect(shell.layouts).toEqual([layoutFor(scene, { insets }).css]);
+      expect(shell.layouts).toEqual([
+        cssLayoutOf(layoutFor(scene, { insets })),
+      ]);
     });
 
     it("lays the ground over the sky, and the edge around it", async () => {
@@ -149,7 +192,7 @@ describe("FuzzSnoozeScene", () => {
 
       const layout = layoutFor(scene, { width: 200 });
       expect({ told: shell.layouts.at(-1), drawn: drawn(scene) }).toEqual({
-        told: layout.css,
+        told: cssLayoutOf(layout),
         drawn: expected(layout),
       });
     });
@@ -168,7 +211,7 @@ describe("FuzzSnoozeScene", () => {
 
       const layout = layoutFor(run.scene, { insets });
       expect({ told: shell.layouts.at(-1), drawn: drawn(run.scene) }).toEqual({
-        told: layout.css,
+        told: cssLayoutOf(layout),
         drawn: expected(layout),
       });
     });
@@ -179,6 +222,54 @@ describe("FuzzSnoozeScene", () => {
       run.advance(48, 16);
 
       expect(shell.layouts).toHaveLength(1);
+    });
+  });
+
+  describe("the game", () => {
+    it("moves on by each frame's time", async () => {
+      const { shell, run } = await startSky();
+      shell.ticks.length = 0;
+
+      run.advance(32, 16);
+
+      expect(shell.ticks).toEqual([16, 16]);
+    });
+
+    it("draws you as a disc in your fur's color, where you are on the rug", async () => {
+      const { shell, scene } = await startSky();
+
+      const layout = layoutFor(scene);
+      const inYourFur = scene.fuzzballs.discs.filter(
+        ({ fillColor }) => fillColor === LIGHT.fur.you,
+      );
+      expect(inYourFur.map(({ x, y }) => ({ x, y }))).toEqual([
+        { x: acrossOf(layout, shell.field.you.x), y: downOf(layout, 0.5) },
+      ]);
+    });
+
+    it("draws you on your way from your last place, as far as the frame is between two steps", async () => {
+      const { shell, run, scene } = await startSky();
+
+      Object.assign(shell.field.you, { lastX: 2, x: 4 });
+      shell.alpha = 0.25;
+      run.advance(16);
+
+      const yours = scene.fuzzballs.discs.find(
+        ({ fillColor }) => fillColor === LIGHT.fur.you,
+      );
+      expect(yours?.x).toBe(acrossOf(layoutFor(scene), 2.5));
+    });
+
+    it("hides the disc of a sleeper that has left the flock", async () => {
+      const { shell, run, scene } = await startSky();
+      const shown = (): number =>
+        scene.fuzzballs.discs.filter(({ visible }) => visible).length;
+      const before = shown();
+
+      shell.field.flock?.sleepers.pop();
+      run.advance(16);
+
+      expect(shown()).toBe(before - 1);
     });
   });
 
