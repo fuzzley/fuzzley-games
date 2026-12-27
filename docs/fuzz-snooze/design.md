@@ -59,7 +59,7 @@ of reflexes cannot be judged from prose alone.
 
 The picture below is a moment of wave 9, drawn by the rules sketch itself.
 
-![A phone screen in play: a flock of blue and purple sleepyheads, one waking, a spark climbing and a tumbler falling toward the pink fuzzball on the rug](mocks/screens/phone.webp)
+![A phone screen in play: a flock of blue, purple, green and yellow sleepyheads, one waking, a spark climbing and a yawn and a tumbler on their way down to the pink fuzzball on the rug](mocks/screens/phone.webp)
 
 ## Things kept out, and what the game does instead
 
@@ -89,28 +89,31 @@ design's own, made from the hallmarks of the four landmark fixed shooters of
 Seven choices were put to the owner, each with a recommendation. On
 2026-12-20 the owner took all seven: "Go with recommendations." Each is below
 with what the other way would do. The numbers are the sketch's: the wave the
-middle game of 3 bots ended in.
+middle game of 3 bots ended in. They were measured again on 2026-12-27, once
+the sketch was made exact, and here and below each that moved is followed by
+what it was. The reason given for each choice still holds.
 
 1. **The name is Fuzz Snooze.** [Names](#names) has the others.
 2. **1 spark in the air, not 2.** It is what makes aim and distance matter,
    and it keeps the screen quiet. The research note suggests 2, because a miss
-   with 1 is dead time. With 2, the bots end at waves 21, 29 and 32 in place
-   of 17, 20 and 30, so 2 would also need faster flocks.
+   with 1 is dead time. With 2, the bots end at waves 20, 30 and 32 (were 21,
+   29 and 32) in place of 17, 20 and 30, so 2 would also need faster flocks.
 3. **A yawn takes all your static,** not half and not none. It is what makes
    a yawn worth dodging. The bots end within 1 wave of the design either way:
    at 18, 20 and 30 with half taken, and the same with none. What changes is
-   jolts a game: 3.7 for the New bot at all, 5.3 at half, 7.7 at none.
+   jolts a game: 3.8 (was 3.7) for the New bot at all, 5.5 (was 5.3) at half,
+   7.7 at none.
 4. **Sleepyheads on your rug wake when the flock is done.** The other way is
-   that they stay for the next wave. That costs the bots 1, 2 and 4 waves, and
-   it leaves a chore between waves.
+   that they stay for the next wave. That costs the bots 3, 2 and 4 waves
+   (were 1, 2 and 4), and it leaves a chore between waves.
 5. **No lives.** With 3 lives the New bot's middle game ends on wave 7 after
-   2.6 minutes, and with 5 on wave 9.
+   2.6 minutes, and with 5 on wave 10 (was 9).
 6. **A game's length stays, to be decided after playing.** The bots' middle
-   games last 6.5 to 8.2 minutes. The research note suggests 3 to 5, to fit
-   one sitting on a phone. One number sets it: each wave's flock has 94% of
-   the time of the wave before.
+   games last 6.4 (was 6.5) to 8.2 minutes. The research note suggests 3 to 5,
+   to fit one sitting on a phone. One number sets it: each wave's flock has 94%
+   of the time of the wave before.
 7. **A Slow speed is in the first build,** with its own best. On Slow the
-   bots end at waves 20, 28 and 31.
+   bots end at waves 20, 26 and 31 (were 20, 28 and 31).
 
 ## Names
 
@@ -146,7 +149,7 @@ Steady bots, against 17, 20 and 30 for the design.
    released fixed shooter built on waking its targets was found.
 2. **One losing condition.** The flock landing is the clock and the only loss.
    It is one rule to learn, and it has precedent in the genre. Lives were
-   tried: 7, 7 and 12 with 3 lives.
+   tried: 7, 9 and 12 (were 7, 7 and 12) with 3 lives.
 3. **1 spark in the air.** See the owner's choices.
 4. **Time to land is set from the flock's size.** A flock lands after
    (sparks it needs + 6) × 1.9 seconds, times 0.94 for each wave before it, up
@@ -161,8 +164,8 @@ Steady bots, against 17, 20 and 30 for the design.
    rule helps new players most and makes the end of a wave busier.
 7. **A yawn slows you; it does not freeze you.** The research found that
    stuns anger players more than a loss does, and that slows are tolerated.
-   Tried as a freeze: 18, 20 and 30. The bots do not mind a freeze, so this
-   choice rests on the research.
+   Tried as a freeze: 16, 20 and 30 (were 18, 20 and 30). The bots hardly
+   mind a freeze, so this choice rests on the research.
 8. **Drowsy lasts 1.2 seconds, then you are wide awake for 1.5.** Nothing can
    make you drowsy while you are wide awake, and no tell starts while you are
    drowsy, so spells never stack. Tried at 0.8 and 1.8 seconds: no bot moved
@@ -170,20 +173,24 @@ Steady bots, against 17, 20 and 30 for the design.
 9. **Static builds only while you slide.** It rewards moving and never takes
    the spark away from a player who stands still. No fixed shooter was found
    that charges its shot this way.
-10. **12 seconds of sliding fills static.** That is 3 to 4.5 jolts a game.
-    Tried at 8 seconds: 5.7 to 8.5 jolts. At 18: 1.1 to 2.1.
+10. **12 seconds of sliding fills static.** That is 3.1 to 4.8 jolts a game
+    (was 3 to 4.5). Tried at 8 seconds: 5.9 to 8.6 jolts (was 5.7 to 8.5). At
+    18: 1.2 to 2 (was 1.1 to 2.1).
 11. **A jolt runs through touching sleepyheads of one kind.** It makes the
     shape of a flock matter, and it is why each flock is drawn so that its
     biggest group of one kind is 4 to 7. An early flock was one group of 17,
     and a jolt woke all of it.
-12. **The jolt is for score.** With no jolt at all the bots end at 17, 20 and 30. It does not decide how far you get. It decides how much you score, and
-    it clears your rug. That is a risk as well as a decision: see
+12. **The jolt is for score.** With no jolt at all the bots end at 18, 20 and
+    30 (were 17, 20 and 30), so it does not decide how far you get. It pays
+    double for what it wakes, and it clears your rug. The bots score little by
+    it: without it they scored 27,280, 32,300 and 65,820 (were 25,870, 33,300
+    and 65,760). That is a risk as well as a decision: see
     [Risks](#risks-and-what-is-not-verified).
 13. **A tumbler on the rug blocks you, and a push wakes it.** You wake it by
     doing the thing it stops you doing. A push takes 0.8 seconds. Tried at 0.4
-    and 1.6: 17, 20, 30 and 17, 20, 26.
+    and 1.6: 17, 20, 30 and 14, 19, 29 (was 17, 20, 26).
 14. **Each sleeping Sinker adds 25% to the flock's speed.** Tried at nothing:
-    19, 24 and 31. At 50%: 14, 18 and 20.
+    19, 24 and 30 (were 19, 24 and 31). At 50%: 14, 18 and 20.
 15. **No pickups, and no upgrades.** Static is the one power, and you make it
     yourself.
 16. **20 flocks, then 9 to 20 again.** After wave 20 the game goes round
@@ -250,9 +257,13 @@ Light sleeper, beside the Deep sleeper.
   under the sky.
 - **Jolt** works only when static is full, and spends all of it.
 - Static leaps to the lowest sleepyhead within 0.6 widths of straight above
-  you. It runs on through every sleepyhead of that kind that touches it:
-  middles within 1.2 widths, as they are drawn at that moment. It takes 70
-  milliseconds a step, and each wakes for double. A Deep sleeper wakes at once.
+  you, and of 2 level with each other to the one nearer to straight above. It
+  runs on through every sleepyhead of that kind that touches it: middles within
+  1.2 widths, as they are drawn at that moment. It takes 70 milliseconds a step,
+  and each wakes for double. A Deep sleeper wakes at once.
+- A jolt reaches a flock that is still coming in. A sleepyhead that static is on
+  its way to keeps its place in the flock, and sinks and sways with it. It does
+  not yawn or roll out, and a spark that meets it is spent.
 - Static also runs along the whole rug, and wakes every sleepyhead on it for
   10 each. It pops every yawn within 0.6 widths of straight above you, however
   high, and wakes every tumbler in the air there for 200.
@@ -335,7 +346,7 @@ gone and nothing is left in the air.
 | A wave cleared                                            | 100 for each wave so far: 100, 200, 300                             |
 
 Waking a flock early, while it is high, is what scores. The middle games of
-the 3 bots scored 26,280, 33,630 and 66,560.
+the 3 bots scored 26,040, 33,990 and 66,960 (were 26,280, 33,630 and 66,560).
 
 ### The waves
 
@@ -385,7 +396,7 @@ won.
 
 | What                                              | Number                                                                                                                      |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| The rules' step                                   | 1/60 of a second                                                                                                            |
+| The rules' step                                   | 1/60 of a second. Every length of time is counted in whole steps, to the nearest                                            |
 | Your slide                                        | 6 widths a second, at once                                                                                                  |
 | A spark                                           | 10 widths a second. At least 0.3 seconds between 2                                                                          |
 | A wake                                            | Fur on end and eyes wide for 0.26 seconds, growing to 1.12 of its size, then a float upward that gathers speed              |
@@ -548,18 +559,20 @@ and you do not lean.
 ## The sketch, and what it measured
 
 [sketch/engine.mjs](sketch/engine.mjs) is the rules as plain functions, with
-fixed steps and its own dice, so a game with one seed always plays the same.
+fixed steps and its own dice, so a game with one seed always plays the same. It
+keeps to the arithmetic of [sketch/exact.mjs](sketch/exact.mjs), which comes out
+the same in every browser, bit for bit.
 [sketch/bots.mjs](sketch/bots.mjs) is 3 players made of dice: New, Casual and
 Steady. They differ in how often they look, how well they line up, how far
 ahead they notice a yawn and when they jolt.
 [sketch/report.mjs](sketch/report.mjs) plays 300 games each of the design and
 120 of each of 21 other rules, and writes [sketch/results.md](sketch/results.md).
 
-| Bot    | Wave the middle game ended in | 1 game in 10 ended by | Minutes | Score  | Drowsy spells | Jolts | Woken a jolt | Sparks that met a sleepyhead |
-| ------ | ----------------------------- | --------------------- | ------- | ------ | ------------- | ----- | ------------ | ---------------------------- |
-| New    | 17                            | 12                    | 6.5     | 26,280 | 9.4           | 3.7   | 2.0          | 61%                          |
-| Casual | 20                            | 18                    | 6.5     | 33,630 | 11.4          | 3.0   | 3.4          | 81%                          |
-| Steady | 30                            | 20                    | 8.2     | 66,560 | 12.3          | 4.5   | 3.7          | 94%                          |
+| Bot    | Wave the middle game ended in | 1 game in 10 ended by | Minutes      | Score              | Drowsy spells  | Jolts        | Woken a jolt | Sparks that met a sleepyhead |
+| ------ | ----------------------------- | --------------------- | ------------ | ------------------ | -------------- | ------------ | ------------ | ---------------------------- |
+| New    | 17                            | 12                    | 6.4, was 6.5 | 26,040, was 26,280 | 9.0, was 9.4   | 3.8, was 3.7 | 2.1, was 2.0 | 61%                          |
+| Casual | 20                            | 18                    | 6.6, was 6.5 | 33,990, was 33,630 | 11.7, was 11.4 | 3.1, was 3.0 | 3.4          | 81%                          |
+| Steady | 30                            | 20                    | 8.2          | 66,960, was 66,560 | 12.3           | 4.8, was 4.5 | 3.8, was 3.7 | 94%                          |
 
 The last column is the share of the sparks a bot sent that reached a
 sleepyhead, in the flock or in the air.
@@ -568,16 +581,16 @@ What the numbers say:
 
 - **Nobody loses early.** Of the New bot's 300 games, 2 ended before wave 8.
 - **Games are about the same length for everyone, and the score tells players
-  apart.** The Steady bot plays 1.7 minutes longer than the New bot and scores
-  2.5 times as much.
-- **Some flocks are walls.** 41% of the New bot's games end on wave 18,
-  Bookends, and 60% of the Steady bot's on wave 30, which is Bookends again.
-  Its 2 Sinkers sit at the top of columns of 5.
+  apart.** The Steady bot plays 1.8 (was 1.7) minutes longer than the New bot
+  and scores 2.6 (was 2.5) times as much.
+- **Some flocks are walls.** 39% (was 41%) of the New bot's games end on wave
+  18, Bookends, and 67% (was 60%) of the Steady bot's on wave 30, which is
+  Bookends again. Its 2 Sinkers sit at the top of columns of 5.
 - **The jolt does not decide how far a bot gets.** See decision 12.
-- **Yawns and tumblers do not decide it either.** With neither, the bots end
-  at 14, 20 and 28. The New bot does worse, since a Tumbler that rolls out is
-  one fewer to spark, and the last 3 no longer roll out. What yawns and
-  tumblers cost is static, score and room to move.
+- **Yawns and tumblers do not decide it either.** With neither, the bots end at
+  14, 20 and 28. The New bot does worse, since a Tumbler that rolls out is one
+  fewer to spark, and the last 3 no longer roll out. What yawns and tumblers
+  cost is static and room to move.
 
 The bots are not people. They show how one rule compares with another, not how
 long a person will last.
@@ -639,9 +652,10 @@ likely take the sounds as they are.
 
 - **Nobody has played it.** Every number about difficulty comes from bots.
   The page to play exists so that a person can.
-- **The jolt may feel weak.** It scores, and it clears the rug, but the bots
-  get no further with it. If it should save you as well, the plain fix is for
-  a jolt to lift the flock a little. That is not designed here.
+- **The jolt may feel weak.** It pays double, and it clears the rug, but the
+  bots get no further with it and score little more. If it should save you as
+  well, the plain fix is for a jolt to lift the flock a little. That is not
+  designed here.
 - **A jolt that finds nothing still spends 12 seconds of sliding.** That may
   sting. The other way is to keep the static when nothing is above you and
   the rug is empty. It was not tried.
@@ -704,9 +718,9 @@ The first two are deliberate. The rest are open.
 
 ## How this was made
 
-- **No code was read for this design.** Not the site's, not another game's,
-  and not the scripts in other designs' folders. What was read: the
-  repository's rules for agents, its skills for player text and
+- **No code was read for this design** as it was first made. Not the site's, not
+  another game's, and not the scripts in other designs' folders. What was read:
+  the repository's rules for agents, its skills for player text and
   accessibility, the prose of two earlier designs, and 3 of their finished
   pictures, for the house's look and words. The colors of the 2 palettes were
   sampled from those pictures. The folder names under `frontend/` were listed,
@@ -720,6 +734,14 @@ The first two are deliberate. The rest are open.
 - **The research** was done from public web pages by 3 helpers, each of which
   wrote one note. They were told to keep the site's name and its owner's out
   of every search, and reported that they did.
+- **The sketch was made exact on 2026-12-27,** so that a build can hold the game
+  to it. Its times are counted in whole steps, and its steps and dice are
+  reckoned as the site's own library reckons them. That library's code was read
+  for it. Six faults in it were mended on the way: static could reach an empty
+  place, a jolt passed through a flock still coming in, the first Tumbler on
+  Slow rocked too soon, a jolt between 2 level sleepyheads took the first in its
+  list, points did not follow a change to where a flock lands, and the first
+  flock came unannounced. Its games were then played again.
 - **Checks run:** `faults()` in the flocks file returns nothing. The sounds'
   7 checks hold. Every contrast pair meets what is asked. The page to play
   was opened in headless Chrome at 390 by 844 and driven by a script: keys,
@@ -730,7 +752,7 @@ To make everything again, from this folder:
 
 ```sh
 node art/make-art.mjs        # the sheets, sight.md and the SVG files
-node sketch/report.mjs       # about 5 minutes: results.md and results.json
+node sketch/report.mjs       # about a minute in 12 processes: results.md and results.json
 node sound/make-sounds.mjs   # needs ffmpeg: the sprite, measures.md, the sheet
 node mocks/make-mocks.mjs    # the screens, the storyboards, the flocks sheet
 node mocks/make-play.mjs     # play.html
