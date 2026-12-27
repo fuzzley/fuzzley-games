@@ -4,8 +4,9 @@
 // has come in.
 
 import { clamp } from "@fz/core/math";
+import { type Draws, nextDraw } from "@fz/core/random";
 import { RADIANS_PER_DEGREE, TURN } from "../angles";
-import { type Draws, drawIn, nextDraw } from "../draws";
+import { drawIn } from "../draws";
 import { type Place, type Torus, distanceSquared } from "../torus";
 import { ENTRY_ALONG, STEP_S } from "../tuning";
 

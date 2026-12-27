@@ -6,7 +6,7 @@ Each piece's doc comment says what it takes and what it does.
 
 ## A game's rules and view
 
-- **A seeded random, a new seed, a shuffle, a draw:** `createRandom(seed)`, `randomSeed()`, `shuffled()` and `drawFrom(items, random)`, an item drawn from a list, from `@fz/core/random`; `drawAt(seed, n)` for the nth draw with none before it
+- **A seeded random, a new seed, a shuffle, a draw:** `createRandom(seed)`, `randomSeed()`, `shuffled()` and `drawFrom(items, random)`, an item drawn from a list, from `@fz/core/random`; `drawAt(seed, n)` for the nth draw with none before it, and `nextDraw(field)` for the next of a field that keeps its seed and how many it has drawn (`Draws`), so a saved field draws on as it would have
 - **A design sketch's seeded numbers, bit for bit:** `createXorshift(seed)` from `@fz/core/random`, the sketches' 32-bit xorshift; `xorshiftSeed(seed)` and `nextXorshift(state)` for its bare states, as dice rolled by remainder take them
 - **A seed of its own for each level, wave or what is drawn:** `mixSeed(seed, n, stream)` from `@fz/core/random`, in the stream named for what it seeds, never `seed ^ Math.imul(n, …)` by hand; a new use takes a stream of its own, so the old ones keep their numbers
 - **A draw that keeps its place whatever else a move drew:** `hashOf(a, b, c, d)` from `@fz/core/random`, a whole number below 2³² from four, one of them a salt named for what it draws; `hashShareOf(a, b, c, d)` for a share from 0 up to 1, `hashOf()`'s number over 2³²

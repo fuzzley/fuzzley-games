@@ -67,6 +67,24 @@ export function drawAt(seed: number, n: number): number {
   return createRandom(mixSeed(seed, n, "draw"))();
 }
 
+/** Describes where a field's random numbers come from: its seed, and how many it has drawn. */
+export interface Draws {
+  /** The seed everything random on the field is drawn from. */
+  readonly seed: number;
+  /** How many random draws the field has made, which seeds the next. */
+  draws: number;
+}
+
+/**
+ * Returns a field's next random number, from 0 up to 1, and counts it: the
+ * {@link drawAt} of its seed at the new count, so a field saved as its seed
+ * and its count draws on as it would have.
+ */
+export function nextDraw(field: Draws): number {
+  field.draws += 1;
+  return drawAt(field.seed, field.draws);
+}
+
 /**
  * The multiplier each stream mixes a number into a seed with: odd, so each
  * number mixes a seed of its own in a stream, and its own, so the streams part

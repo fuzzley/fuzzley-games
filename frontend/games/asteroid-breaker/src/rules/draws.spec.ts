@@ -1,27 +1,10 @@
-import { type Draws, drawIn, nextDraw } from "./draws";
+import { type Draws, nextDraw } from "@fz/core/random";
+import { drawIn } from "./draws";
 
 /** Returns the draws of a field seeded with a seed, none drawn yet. */
 function drawsOf(seed: number): Draws {
   return { seed, draws: 0 };
 }
-
-describe("nextDraw", () => {
-  it("keeps the numbers a field draws, which saved games will rely on", () => {
-    const field = drawsOf(1);
-
-    const draws = [nextDraw(field), nextDraw(field)].map((n) => n * 2 ** 32);
-
-    expect(draws).toEqual([2197834832, 2224532361]);
-  });
-
-  it("counts each draw", () => {
-    const field = drawsOf(1);
-
-    nextDraw(field);
-
-    expect(field.draws).toBe(1);
-  });
-});
 
 describe("drawIn", () => {
   it("draws a number from a span's least up to its most, as the draw's share of the way", () => {

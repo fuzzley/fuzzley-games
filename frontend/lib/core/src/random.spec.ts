@@ -1,4 +1,5 @@
 import {
+  type Draws,
   type SeedStream,
   createRandom,
   createXorshift,
@@ -7,6 +8,7 @@ import {
   hashOf,
   hashShareOf,
   mixSeed,
+  nextDraw,
   nextXorshift,
   randomSeed,
   shuffled,
@@ -151,6 +153,30 @@ describe("drawAt", () => {
     const draws = [1, 2, 3].map((n) => drawAt(-7, n) * 2 ** 32);
 
     expect(draws).toEqual([1618267339, 634116645, 624449489]);
+  });
+});
+
+describe("nextDraw", () => {
+  it("draws a seed's numbers in turn, which saved games rely on", () => {
+    const field: Draws = { seed: 1, draws: 0 };
+
+    const draws = [nextDraw(field), nextDraw(field)].map((n) => n * 2 ** 32);
+
+    expect(draws).toEqual([2197834832, 2224532361]);
+  });
+
+  it("counts each draw", () => {
+    const field: Draws = { seed: 1, draws: 4 };
+
+    nextDraw(field);
+
+    expect(field.draws).toBe(5);
+  });
+
+  it("draws on from the count a field was saved at", () => {
+    const field: Draws = { seed: 1, draws: 1 };
+
+    expect(nextDraw(field) * 2 ** 32).toBe(2224532361);
   });
 });
 

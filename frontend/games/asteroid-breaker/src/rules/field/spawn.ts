@@ -3,9 +3,10 @@
 // flies it, that keeps clear of it for a while. A new ship waits where it
 // is safest.
 
+import { nextDraw } from "@fz/core/random";
 import { TURN } from "../angles";
 import type { RockKindId, RockSize } from "../catalog/rocks";
-import { drawIn, nextDraw } from "../draws";
+import { drawIn } from "../draws";
 import {
   type CourseField,
   type Rock,

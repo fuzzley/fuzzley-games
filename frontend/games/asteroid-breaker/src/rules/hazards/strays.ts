@@ -4,9 +4,10 @@
 // none knocked loose to catch again, is thrown one at once, once a wave,
 // beyond those the wave sends.
 
+import { nextDraw } from "@fz/core/random";
 import { RADIANS_PER_DEGREE } from "../angles";
 import type { PickupId } from "../catalog/pickups";
-import { drawIn, nextDraw } from "../draws";
+import { drawIn } from "../draws";
 import { type ScoreField, scoreStray } from "../field/scoring";
 import {
   type Crew,

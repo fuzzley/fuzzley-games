@@ -2,10 +2,10 @@
 // and after a drought, drawn by weight from the wave's pool into records
 // made once.
 
+import { type Draws, nextDraw } from "@fz/core/random";
 import { TURN } from "../angles";
 import { type PickupId, pickup } from "../catalog/pickups";
 import { rockKind } from "../catalog/rocks";
-import { type Draws, nextDraw } from "../draws";
 import type { FieldEventLog } from "../field/events";
 import type { Rock } from "./rocks";
 import { stepsIn } from "../stepper";

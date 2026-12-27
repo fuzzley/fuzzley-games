@@ -2,6 +2,7 @@
 // across the wrap at the field's pace, and hit, holding or breaking into
 // pieces of the size after, with what each kind's traits add.
 
+import { nextDraw } from "@fz/core/random";
 import { RADIANS_PER_DEGREE, TURN } from "../angles";
 import {
   type PieceKind,
@@ -12,7 +13,7 @@ import {
   rockKind,
   sizeAfter,
 } from "../catalog/rocks";
-import { drawIn, nextDraw } from "../draws";
+import { drawIn } from "../draws";
 import { type DropField, dropFrom } from "./drops";
 import { type ScoreField, scoreBreak } from "../field/scoring";
 import { multiplierOf } from "../sparks/charge";
