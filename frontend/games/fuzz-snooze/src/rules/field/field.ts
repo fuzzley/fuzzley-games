@@ -1,13 +1,11 @@
 import type { EventLogView } from "@fz/core/event_log";
-import { isOneOf, keysOf } from "@fz/core/records";
+import { bringFlock } from "../flock/coming";
 import type { Flock, Sleeper } from "../flock/flock";
-import { type FlockPlan, LETTERS, flockOfWave } from "../flocks/flocks";
-import { KINDS } from "../flocks/kinds";
+import { moveFlock } from "../flock/motion";
 import type { Napper } from "../hazards/rug";
 import type { Tumbler } from "../hazards/tumblers";
 import type { Yawn } from "../hazards/yawns";
 import { type Speed, tuningAt } from "../speed";
-import { stepsIn } from "../stepper";
 import type { Tuning } from "../tuning";
 import {
   type MutableSteer,
@@ -131,25 +129,20 @@ export interface FieldView extends Readonly<
  * numbers handed in for Normal: you in the middle of the rug, the first
  * wave's flock on its way in, its `wave` event logged, and all of it waiting
  * for the player.
- *
- * Stand-in: the flock stands where it would start to sink, and no event is
- * logged.
  */
 export function layOut(seed: number, speed: Speed, normal: Tuning): Field {
-  const tuning = tuningAt(speed, normal);
-  const flock = standingFlock(flockOfWave(1), tuning);
-  return {
+  const field: Field = {
     seed,
     draws: 0,
     speed,
-    tuning,
+    tuning: tuningAt(speed, normal),
     steer: { ...STILL },
     joltAsked: false,
-    nextId: flock.sleepers.length + 1,
+    nextId: 1,
     steps: 0,
     waiting: true,
     over: false,
-    wave: 1,
+    wave: 0,
     score: 0,
     you: {
       x: SKY_WIDTH / 2,
@@ -160,7 +153,7 @@ export function layOut(seed: number, speed: Speed, normal: Tuning): Field {
       sparkIn: 0,
       pushing: 0,
     },
-    flock,
+    flock: null,
     gap: 0,
     sparks: [],
     yawns: [],
@@ -179,6 +172,8 @@ export function layOut(seed: number, speed: Speed, normal: Tuning): Field {
     },
     events: new FieldEventLog(),
   };
+  bringFlock(field);
+  return field;
 }
 
 /**
@@ -204,7 +199,7 @@ export function steerField(field: Field, steer: Readonly<Steer>): void {
  * yawns drift; and sparks climb. The order settles what a step comes to, so
  * a game played again plays the same.
  *
- * Stand-in: nothing moves, and the step is only counted.
+ * Stand-in: the flock moves, and nothing else does.
  */
 export function stepField(field: Field): void {
   if (field.waiting) return;
@@ -212,6 +207,7 @@ export function stepField(field: Field): void {
   if (field.over) return;
   field.steps += 1;
   field.joltAsked = false;
+  if (field.flock !== null) moveFlock(field.flock, field.tuning);
 }
 
 /**
@@ -237,51 +233,4 @@ function settleAll(field: Field): void {
   field.sparks.forEach(settle);
   field.yawns.forEach(settle);
   field.tumblers.forEach(settle);
-}
-
-/** Returns a flock as its plan writes it, standing where it would start to sink. */
-function standingFlock(plan: FlockPlan, tuning: Tuning): Flock {
-  const columns = plan.rows[0]?.length ?? 0;
-  const sleepers: Sleeper[] = [];
-  plan.rows.forEach((letters, fromTop) => {
-    const row = plan.rows.length - 1 - fromTop;
-    Array.from(letters).forEach((letter, column) => {
-      if (!isOneOf(letter, keysOf(LETTERS))) return;
-      const kind = LETTERS[letter];
-      const x = SKY_WIDTH / 2 + column - (columns - 1) / 2;
-      const y = tuning.startY + row;
-      sleepers.push({
-        id: sleepers.length + 1,
-        column,
-        row,
-        kind,
-        sparks: KINDS[kind].sparks,
-        stirring: false,
-        yawnIn: stepsIn(tuning.firstYawnMs),
-        stretching: false,
-        rocking: -1,
-        staticIn: -1,
-        staticFrom: null,
-        x,
-        y,
-        lastX: x,
-        lastY: y,
-      });
-    });
-  });
-  return {
-    name: plan.name,
-    sway: plan.sway,
-    swayWidth: plan.swayWidth,
-    swaySteps: stepsIn(plan.swayMs),
-    columns,
-    y: tuning.startY,
-    steps: 0,
-    coming: false,
-    low: false,
-    sinkSpeed: 0,
-    tumbleIn: 0,
-    lastIn: 0,
-    sleepers,
-  };
 }

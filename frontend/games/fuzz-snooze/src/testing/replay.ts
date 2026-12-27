@@ -7,10 +7,7 @@
 // before it and what happened in them.
 
 import { createHash } from "node:crypto";
-import { keysOf } from "@fz/core/records";
 import type { FieldEvent } from "../rules/field/events";
-import { LETTERS } from "../rules/flocks/flocks";
-import type { SleeperKind } from "../rules/flocks/kinds";
 import casualNormal from "../rules/golden/casual-normal.json";
 import casualSlow from "../rules/golden/casual-slow.json";
 import newNormal from "../rules/golden/new-normal.json";
@@ -19,6 +16,7 @@ import steadyNormal from "../rules/golden/steady-normal.json";
 import steadySlow from "../rules/golden/steady-slow.json";
 import { type Speed, isSpeed } from "../rules/speed";
 import { STILL, type Steer } from "../rules/you/steer";
+import { letterOf } from "./field_picture";
 
 /** Describes how a game stood as a wave came or as it ended, and what led to it from the mark before. */
 export interface RecordedMark {
@@ -120,13 +118,6 @@ function recordedGameOf(
   const { speed } = file;
   if (!isSpeed(speed)) throw new Error(`No game is played at "${speed}".`);
   return { ...file, speed };
-}
-
-/** Returns the letter a flock's plan writes a kind of sleeper with. */
-function letterOf(kind: SleeperKind): string {
-  const letter = keysOf(LETTERS).find((each) => LETTERS[each] === kind);
-  if (letter === undefined) throw new Error(`No letter writes a ${kind}.`);
-  return letter;
 }
 
 /** Returns a length to a hundredth of a width. */
