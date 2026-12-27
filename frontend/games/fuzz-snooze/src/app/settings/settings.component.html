@@ -60,6 +60,11 @@
     </p>
   </div>
 
+  <fz-less-motion-setting [on]="lessMotion()" (changed)="setLessMotion($event)">
+    The sky doesn't shake and you don't lean. A woken sleepyhead floats straight
+    up and leaves less fluff.
+  </fz-less-motion-setting>
+
   <div class="setting">
     <span class="setting-label" aria-hidden="true">Theme</span>
     <fz-theme-picker />

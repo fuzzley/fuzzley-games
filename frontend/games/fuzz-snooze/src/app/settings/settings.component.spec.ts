@@ -4,6 +4,7 @@ import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
 import {
   REPORT_WAIT,
   installCompressionStreams,
+  installFakeViewport,
   shellSpecProviders,
 } from "@fz/game-ui/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
@@ -134,6 +135,32 @@ describe("SettingsComponent", () => {
       alwaysSpark: TestBed.inject(SettingsService).settings().alwaysSpark,
     }).toEqual({ atFirst: false, alwaysSpark: true });
     expect(box).toHaveAccessibleDescription("Sparks fly on their own.");
+  });
+
+  describe("Less motion", () => {
+    it("says what it stops", async () => {
+      await renderSettings();
+
+      expect(
+        screen.getByRole("checkbox", { name: "Less motion" }),
+      ).toHaveAccessibleDescription(
+        "The sky doesn't shake and you don't lean. A woken sleepyhead floats straight up and leaves less fluff.",
+      );
+    });
+
+    it("is on where the device asks for less motion, until the player turns it off", async () => {
+      installFakeViewport(390, 844).setReducedMotion(true);
+      const { user } = await renderSettings();
+      const box = screen.getByRole("checkbox", { name: "Less motion" });
+      const atFirst = box.matches(":checked");
+
+      await user.click(box);
+
+      expect({
+        atFirst,
+        lessMotion: TestBed.inject(SettingsService).lessMotion(),
+      }).toEqual({ atFirst: true, lessMotion: false });
+    });
   });
 
   it("offers the palettes", async () => {

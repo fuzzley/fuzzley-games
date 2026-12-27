@@ -1,5 +1,6 @@
 import { Component, inject, signal, viewChild } from "@angular/core";
 import { BugReportDialogComponent } from "@fz/game-ui/bug_report";
+import { followLessMotion } from "@fz/game-ui/motion";
 import { PlayRoomDirective, refocusWhenUncovered } from "@fz/game-ui/play_room";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { AnnouncerComponent } from "@fz/ui/announcer";
@@ -43,12 +44,14 @@ import { SettingsService } from "./settings/settings.service";
 export class AppComponent {
   protected readonly viewport = inject(GameViewportService);
   protected readonly game = inject(GameService);
-  protected readonly settings = inject(SettingsService).settings;
+  private readonly store = inject(SettingsService);
+  protected readonly settings = this.store.settings;
   private readonly board = viewChild.required(BoardComponent);
 
   protected readonly settingsOpen = signal(false);
 
   constructor() {
+    followLessMotion(this.store.lessMotion);
     refocusWhenUncovered(this.board, this.game.runs);
   }
 }

@@ -182,6 +182,20 @@ describe("the board's scene", () => {
     expect(TestBed.inject(GameService).outcome()).toBe("playing");
   });
 
+  it.each([
+    { lessMotion: false, motion: true },
+    { lessMotion: true, motion: false },
+  ])(
+    "hands the scene motion $motion with Less motion $lessMotion",
+    async ({ lessMotion, motion }) => {
+      const { options } = await renderScene();
+
+      TestBed.inject(SettingsService).update({ lessMotion });
+
+      expect(options.motion()).toBe(motion);
+    },
+  );
+
   it("has the player steer as the settings say, from when they say it", async () => {
     const { options } = await renderScene();
 

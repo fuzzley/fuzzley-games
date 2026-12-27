@@ -15,7 +15,6 @@ import {
   boardHostOptions,
   canvasRoom,
 } from "@fz/phaser/canvas";
-import { GameViewportService } from "@fz/game-ui/viewport";
 import { cssRectStyle, rectAttribute } from "@fz/phaser/layout";
 import { ThemeService } from "@fz/ui/theme";
 import { STILL } from "../../rules/you/steer";
@@ -71,7 +70,6 @@ export class BoardComponent {
   private readonly canvas = viewChild.required(PhaserCanvasComponent);
   private readonly game = inject(GameService);
   private readonly settings = inject(SettingsService);
-  private readonly viewport = inject(GameViewportService);
   private readonly held = inject(SHARED_HELD_WAYS);
 
   /** Hands the board the focus, as a game begins and for a press on it. */
@@ -158,7 +156,7 @@ export class BoardComponent {
     run: () => this.game.runs(),
     palette: () => this.palette(),
     feel: () => PINNED_FEEL,
-    motion: () => this.viewport.allowsMotion(),
+    motion: () => !this.settings.lessMotion(),
     sound: () => this.settings.settings().sound,
     shellSounds: () => NO_SOUNDS,
     touch: () => this.settings.settings(),

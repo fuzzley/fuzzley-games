@@ -1,4 +1,5 @@
 import { TestBed } from "@angular/core/testing";
+import { installFakeViewport } from "@fz/game-ui/testing";
 import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
 import {
   DEFAULT_SETTINGS,
@@ -10,6 +11,7 @@ import {
 /** Settings the player changed, every one of them. */
 const CHANGED: Settings = {
   sound: false,
+  lessMotion: false,
   way: "tap",
   dragSpeed: "fast",
   alwaysSpark: true,
@@ -35,11 +37,12 @@ function settingsOf(stored: Record<string, unknown>): Settings {
 }
 
 describe("SettingsService", () => {
-  it("starts a new player with sound, sliding by drag, sparking as they ask", () => {
+  it("starts a new player with sound, motion as their device has it, sliding by drag, sparking as they ask", () => {
     const settings = TestBed.inject(SettingsService).settings();
 
     expect(settings).toEqual({
       sound: true,
+      lessMotion: null,
       way: "drag",
       dragSpeed: "normal",
       alwaysSpark: false,
@@ -77,6 +80,7 @@ describe("SettingsService", () => {
 
   it.each([
     ["sound", "off"],
+    ["lessMotion", "less"],
     ["way", "swipe"],
     ["dragSpeed", "fastest"],
     ["alwaysSpark", 1],
@@ -89,4 +93,39 @@ describe("SettingsService", () => {
       });
     },
   );
+
+  describe("Less motion", () => {
+    it.each([
+      ["allows motion", false],
+      ["asks for less motion", true],
+    ])(
+      "follows a device that %s until the player sets it",
+      (_device, asksForLess) => {
+        installFakeViewport(390, 844).setReducedMotion(asksForLess);
+
+        const settings = TestBed.inject(SettingsService);
+
+        expect(settings.lessMotion()).toBe(asksForLess);
+      },
+    );
+
+    it("follows a device that comes to ask for less motion", () => {
+      const device = installFakeViewport(390, 844);
+      const settings = TestBed.inject(SettingsService);
+      const before = settings.lessMotion();
+
+      device.setReducedMotion(true);
+
+      expect([before, settings.lessMotion()]).toEqual([false, true]);
+    });
+
+    it("is as the player set it, whatever the device asks for", () => {
+      installFakeViewport(390, 844).setReducedMotion(true);
+      const settings = TestBed.inject(SettingsService);
+
+      settings.update({ lessMotion: false });
+
+      expect(settings.lessMotion()).toBe(false);
+    });
+  });
 });

@@ -1,5 +1,6 @@
 import { Component, inject, input, output } from "@angular/core";
 import { BugReportLoaderComponent } from "@fz/game-ui/bug_report";
+import { LessMotionSettingComponent } from "@fz/game-ui/motion";
 import { SettingsDrawerComponent } from "@fz/game-ui/settings_drawer";
 import { ChoiceListComponent } from "@fz/ui/radio_group";
 import { ThemePickerComponent } from "@fz/ui/theme";
@@ -8,14 +9,15 @@ import { DRAG_SPEED_CHOICES, TOUCH_CHOICES } from "./choices";
 import { SettingsService } from "./settings.service";
 
 /**
- * Shows the settings in a drawer: the sound, how you slide and spark, and the
- * palette, each taken at once and kept for the next visit.
+ * Shows the settings in a drawer: the sound, how you slide and spark, Less
+ * motion and the palette, each taken at once and kept for the next visit.
  */
 @Component({
   selector: "app-settings",
   imports: [
     BugReportLoaderComponent,
     ChoiceListComponent,
+    LessMotionSettingComponent,
     SettingsDrawerComponent,
     ThemePickerComponent,
   ],
@@ -26,6 +28,8 @@ export class SettingsComponent {
   private readonly store = inject(SettingsService);
 
   protected readonly settings = this.store.settings;
+
+  protected readonly lessMotion = this.store.lessMotion;
 
   protected readonly ways = TOUCH_CHOICES;
 
@@ -55,5 +59,10 @@ export class SettingsComponent {
   /** Sets how far a drag slides you. */
   protected chooseDragSpeed(dragSpeed: DragSpeed): void {
     this.store.update({ dragSpeed });
+  }
+
+  /** Turns Less motion on or off, as its setting says. */
+  protected setLessMotion(lessMotion: boolean): void {
+    this.store.update({ lessMotion });
   }
 }

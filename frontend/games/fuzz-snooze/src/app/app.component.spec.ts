@@ -5,6 +5,7 @@ import {
   openBarMenu,
   shellSpecProviders,
 } from "@fz/game-ui/testing";
+import { LESS_MOTION_ATTRIBUTE } from "@fz/game-ui/motion";
 import { provideFakePhaserCanvas, watchResizes } from "@fz/phaser/testing";
 import { figures, renderOnceFirst } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
@@ -102,6 +103,15 @@ describe("AppComponent", () => {
       outcome: "playing",
       focused: screen.getByRole("application"),
     });
+  });
+
+  it("has the page's stylesheets keep to Less motion", async () => {
+    await renderApp();
+
+    TestBed.inject(SettingsService).update({ lessMotion: true });
+    TestBed.tick();
+
+    expect(document.documentElement).toHaveAttribute(LESS_MOTION_ATTRIBUTE);
   });
 
   it("names the game", async () => {
