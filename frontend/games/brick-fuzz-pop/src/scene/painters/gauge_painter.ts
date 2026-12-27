@@ -2,6 +2,7 @@ import { ATLAS } from "@fz/brick-wall/scene/atlas";
 import { placeDot } from "@fz/brick-wall/scene/painter";
 import type { FieldMetrics } from "@fz/brick-wall/view/field_metrics";
 import { itemAt } from "@fz/core/records";
+import { showFrame } from "@fz/phaser/scene";
 import type { GameObjects, Scene } from "phaser";
 import { MOST_CHARGE } from "../../rules/tuning";
 import { FRAMES } from "../../view/art/frames";
@@ -83,7 +84,7 @@ export class GaugePainter implements Painter {
     let at = 0;
     for (const pip of this.pips) {
       const frame = at < lit ? FRAMES.gaugeOn : FRAMES.gaugeOff;
-      if (pip.frame.name !== frame) pip.setFrame(frame);
+      showFrame(pip, frame);
       const { x, y } = itemAt(place.pips, at);
       placeDot(pip, x, y, 1).setVisible(true);
       at++;

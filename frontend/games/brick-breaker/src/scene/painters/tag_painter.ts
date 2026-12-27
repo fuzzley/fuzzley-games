@@ -1,6 +1,6 @@
 import { lerp } from "@fz/core/math";
 import { recordOf } from "@fz/core/records";
-import { strokeShareArc } from "@fz/phaser/scene";
+import { showFrame, strokeShareArc } from "@fz/phaser/scene";
 import { lineWidth } from "@fz/phaser/shapes";
 import type { GameObjects, Scene } from "phaser";
 import { EFFECT_KINDS } from "../../rules/bricks/capsules";
@@ -53,7 +53,7 @@ export class TagPainter implements Painter {
       image.setVisible(effect.capsule !== null);
       if (effect.capsule === null) continue;
       const frame = tagFrame(effect.capsule);
-      if (image.frame.name !== frame) image.setFrame(frame);
+      showFrame(image, frame);
       const middle = toCanvasX(metrics, x);
       image.setPosition(middle, y);
       this.rings

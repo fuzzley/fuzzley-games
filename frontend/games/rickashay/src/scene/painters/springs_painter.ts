@@ -4,6 +4,7 @@ import type {
   FieldShape,
 } from "@fz/brick-wall/view/field_metrics";
 import { shareDone } from "@fz/core/math";
+import { showFrame } from "@fz/phaser/scene";
 import type { ArtScale } from "@fz/phaser/shapes";
 import type { GameObjects, Scene } from "phaser";
 import { FRAMES } from "../../view/art/frames";
@@ -88,9 +89,7 @@ export class SpringsPainter implements Painter {
       for (let at = 0; at < made.length; at++) {
         const spring = made[at];
         const frame = at < view.held ? FRAMES.bounceOn : FRAMES.bounceOff;
-        if (spring !== undefined && spring.frame.name !== frame) {
-          spring.setFrame(frame);
-        }
+        if (spring !== undefined) showFrame(spring, frame);
       }
     }
     if (this.kicked.spring >= 0) this.drawKick(now);

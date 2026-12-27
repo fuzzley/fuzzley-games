@@ -1,5 +1,6 @@
 import { itemAt } from "@fz/core/records";
 import { type Playing, Turns } from "@fz/core/turns";
+import { showFrame } from "@fz/phaser/scene";
 import { type GameObjects, type Scene, TintModes } from "phaser";
 import { MOST_SQUARES } from "../../rules/levels/level_rules";
 import { FRAMES } from "../../view/art/frame_names";
@@ -117,7 +118,7 @@ export class LoosePainter implements Painter {
       }
       if (bits >= most) continue;
       const image = itemAt(this.images, bits++);
-      if (image.frame.name !== drawn.frame) image.setFrame(drawn.frame);
+      showFrame(image, drawn.frame);
       fillIn(image, null);
       placeSprite(image, sampled, context);
     }
@@ -185,7 +186,7 @@ export class LoosePainter implements Painter {
       }
       if (bits >= most) break;
       const image = itemAt(this.images, bits++);
-      if (image.frame.name !== tuft.fluff.tuft) image.setFrame(tuft.fluff.tuft);
+      showFrame(image, tuft.fluff.tuft);
       fillIn(image, flight.frizzy ? palette.frizzball.body : null);
       placeTuft(image, flight, context);
     }

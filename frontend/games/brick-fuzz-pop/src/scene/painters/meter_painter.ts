@@ -6,6 +6,7 @@ import {
   type Place,
   toCanvas,
 } from "@fz/brick-wall/view/field_metrics";
+import { showFrame } from "@fz/phaser/scene";
 import type { ArtScale } from "@fz/phaser/shapes";
 import type { GameObjects, Scene } from "phaser";
 import { MOST_CHARGE } from "../../rules/tuning";
@@ -92,7 +93,7 @@ export class MeterPainter implements Painter {
     for (const pip of this.pips) {
       const { across, down } = PIPS[at] ?? { across: 0, down: 1 };
       const frame = at < lit ? FRAMES.meterOn : FRAMES.meterOff;
-      if (pip.frame.name !== frame) pip.setFrame(frame);
+      showFrame(pip, frame);
       placeDot(pip, x + across * reach, y + down * reach, scale).setVisible(
         true,
       );

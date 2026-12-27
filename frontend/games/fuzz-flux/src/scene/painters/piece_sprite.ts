@@ -1,3 +1,4 @@
+import { showFrame } from "@fz/phaser/scene";
 import type { GameObjects, Scene } from "phaser";
 import type { Piece } from "../../rules/catalog/pieces";
 import { FRAMES } from "../../view/art/frame_names";
@@ -145,7 +146,7 @@ export class PieceSprite {
     }
     const { pose } = this;
     const depth = pose.depth + place * IMAGE_DEPTH;
-    if (image.frame.name !== shown.frame) image.setFrame(shown.frame);
+    showFrame(image, shown.frame);
     if (image.depth !== depth) image.setDepth(depth);
     image
       .setPosition(pose.x, pose.y)

@@ -6,6 +6,7 @@ import {
 } from "@fz/brick-wall/view/field_metrics";
 import { shareDone } from "@fz/core/math";
 import { itemAt } from "@fz/core/records";
+import { showFrame } from "@fz/phaser/scene";
 import type { ArtScale } from "@fz/phaser/shapes";
 import type { GameObjects, Scene } from "phaser";
 import {
@@ -151,7 +152,7 @@ export class RallyPainter implements Painter {
         digit.setVisible(false);
         continue;
       }
-      setFrameOf(digit, digitFrameOf(look, digitAt(rally, at)));
+      showFrame(digit, digitFrameOf(look, digitAt(rally, at)));
       digit.setAlpha(strength).setVisible(true);
     }
   }
@@ -214,9 +215,4 @@ export class RallyPainter implements Painter {
     for (const digit of this.digits) digit.setVisible(false);
     for (const flame of this.flames) flame.setVisible(false);
   }
-}
-
-/** Shows a frame on an image, setting it only where it shows another. */
-function setFrameOf(image: GameObjects.Image, frame: string): void {
-  if (image.frame.name !== frame) image.setFrame(frame);
 }

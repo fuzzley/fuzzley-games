@@ -7,6 +7,7 @@ import {
 import { FLARE_MS } from "@fz/brick-wall/view/timing";
 import { shareDone } from "@fz/core/math";
 import { flareScale } from "@fz/core/motion";
+import { showFrame } from "@fz/phaser/scene";
 import type { GameObjects, Scene } from "phaser";
 import { EFFECT_FRAMES } from "../../view/art/effect_frames";
 import { FRAMES } from "../../view/art/frames";
@@ -67,11 +68,11 @@ export class BallPainter implements Painter {
     const { body, eyes, place } = this;
     this.drawStreak(ball, metrics, unit);
     const look = bodyFrameOf(ball);
-    if (body.frame.name !== look) body.setFrame(look);
+    showFrame(body, look);
     toCanvas(metrics, ball.x, ball.y, place);
     body.setPosition(place.x, place.y).setScale(scale);
     const shut = eyesFrameOf(ball);
-    if (eyes.frame.name !== shut) eyes.setFrame(shut);
+    showFrame(eyes, shut);
     eyesAt(ball, place);
     toCanvas(metrics, place.x, place.y, place);
     eyes.setPosition(place.x, place.y).setScale(scale);
@@ -91,7 +92,7 @@ export class BallPainter implements Painter {
       return;
     }
     const frame = ball.hot ? EFFECT_FRAMES.hotStreak : EFFECT_FRAMES.streak;
-    if (streak.frame.name !== frame) streak.setFrame(frame);
+    showFrame(streak, frame);
     const { x, y, angle } = shows;
     toCanvas(metrics, x, y, this.place);
     streak

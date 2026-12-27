@@ -1,4 +1,5 @@
 import { lerp, shareDone } from "@fz/core/math";
+import { showFrame } from "@fz/phaser/scene";
 import type { GameObjects, Scene } from "phaser";
 import type { Pilot } from "../../../rules/ship/pilots";
 import type { Moving } from "../../../rules/torus";
@@ -179,8 +180,8 @@ export class StrayPainter implements Painter {
     const radius = STRAY_RADIUS * scale;
     const sits = y + (STRAY_DROP + bobShare(now / 1000, 0, motion)) * radius;
     eyesShift(this.look, "adrift", this.shift);
-    if (images.pilot.frame.name !== drawn.fur) images.pilot.setFrame(drawn.fur);
-    if (images.eyes.frame.name !== drawn.eyes) images.eyes.setFrame(drawn.eyes);
+    showFrame(images.pilot, drawn.fur);
+    showFrame(images.eyes, drawn.eyes);
     images.pilot.setTint(palette.pilots[pilot] ?? palette.accent);
     this.put(images.bubble, x, y, metrics).setScale(zoom * scale);
     this.put(images.pilot, x, sits, metrics).setScale(zoom * scale);

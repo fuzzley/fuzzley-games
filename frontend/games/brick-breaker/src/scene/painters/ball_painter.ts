@@ -1,5 +1,6 @@
 import { lerp, shareDone } from "@fz/core/math";
 import { FUZZBALL_LOOK } from "@fz/phaser/fuzzball";
+import { showFrame } from "@fz/phaser/scene";
 import type { GameObjects, Scene } from "phaser";
 import type { BallKindId } from "../../rules/catalog/balls";
 import { BALL_RADIUS, MAX_BALLS } from "../../rules/tuning";
@@ -109,7 +110,7 @@ export class BallPainter implements Painter {
         continue;
       }
       const frame = ballFrame(field.ballKind, field.streak, ball.ink);
-      if (image.frame.name !== frame) image.setFrame(frame);
+      showFrame(image, frame);
       image.setPosition(
         toCanvasX(metrics, lerp(ball.lastX, ball.x, alpha)),
         toCanvasY(metrics, lerp(ball.lastY, ball.y, alpha)),

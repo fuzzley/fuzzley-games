@@ -1,5 +1,5 @@
 import { recordOf } from "@fz/core/records";
-import { strokeShareArc } from "@fz/phaser/scene";
+import { showFrame, strokeShareArc } from "@fz/phaser/scene";
 import { lineWidth } from "@fz/phaser/shapes";
 import type { GameObjects, Scene } from "phaser";
 import type { EffectKind } from "../../../rules/catalog/pickups";
@@ -47,7 +47,7 @@ export class TagPainter implements Painter {
       image.setVisible(id !== null);
       if (id === null) continue;
       const frame = tagFrame(id);
-      if (image.frame.name !== frame) image.setFrame(frame);
+      showFrame(image, frame);
       const { x, y } = toCanvas(metrics, tagX(shown), tagsY, this.at);
       image.setPosition(x, y).setScale(zoom);
       this.rings

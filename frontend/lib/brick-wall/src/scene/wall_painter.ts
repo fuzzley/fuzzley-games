@@ -4,7 +4,7 @@
 
 import { shareDone } from "@fz/core/math";
 import { swellScale } from "@fz/core/motion";
-import { dynamicTexture, onContextRestored } from "@fz/phaser/scene";
+import { dynamicTexture, onContextRestored, showFrame } from "@fz/phaser/scene";
 import type { ArtScale } from "@fz/phaser/shapes";
 import type { GameObjects, Scene, Textures } from "phaser";
 import { COLUMNS, MOST_DEPTH } from "../rules/field";
@@ -360,7 +360,7 @@ export class WallPainter<K extends string> implements Painter<
           image.setVisible(false);
           continue;
         }
-        if (image.frame.name !== frame) image.setFrame(frame);
+        showFrame(image, frame);
         image.setPosition(middleX, middleY).setScale(swollen).setVisible(true);
       }
     }

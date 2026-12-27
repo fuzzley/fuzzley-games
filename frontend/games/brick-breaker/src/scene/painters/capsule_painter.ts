@@ -1,4 +1,5 @@
 import { lerp } from "@fz/core/math";
+import { showFrame } from "@fz/phaser/scene";
 import type { GameObjects, Scene } from "phaser";
 import { FALLING_POOL } from "../../rules/bricks/capsules";
 import { capsuleFrame } from "../../view/art/capsule_art";
@@ -26,7 +27,7 @@ export class CapsulePainter implements Painter {
       image.setVisible(falling?.live === true);
       if (!falling?.live) continue;
       const frame = capsuleFrame(falling.id);
-      if (image.frame.name !== frame) image.setFrame(frame);
+      showFrame(image, frame);
       image.setPosition(
         toCanvasX(metrics, falling.x),
         toCanvasY(metrics, lerp(falling.lastY, falling.y, alpha)),

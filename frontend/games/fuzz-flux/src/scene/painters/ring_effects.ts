@@ -4,6 +4,7 @@
 
 import { itemAt } from "@fz/core/records";
 import { type Playing, Turns } from "@fz/core/turns";
+import { showFrame } from "@fz/phaser/scene";
 import type { GameObjects, Scene } from "phaser";
 import {
   onLadder,
@@ -56,7 +57,7 @@ function showRung(
   const { metrics, baked, palette } = context;
   const rung = ringRung(done, radius);
   const frame = itemAt(RUNG_FRAMES, rung);
-  if (image.frame.name !== frame) image.setFrame(frame);
+  showFrame(image, frame);
   tintIn(image, inkOf(ink, palette));
   image
     .setPosition(acrossOf(metrics, x), downOf(metrics, y))
