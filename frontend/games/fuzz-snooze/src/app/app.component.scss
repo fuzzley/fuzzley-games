@@ -1,7 +1,14 @@
-// The page is the game, and its name stands in the middle of it.
-:host {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
+@use "@fz/game-ui" as game-ui;
+
+// The page is the game: the bar stands against one edge, and the stage takes
+// the rest, a size container, which the board fills.
+@include game-ui.game-frame;
+
+app-board {
+  height: 100%;
+}
+
+// A compact screen gives the board the room around it.
+:host(.compact) app-board {
+  --room: var(--fz-space-3);
 }

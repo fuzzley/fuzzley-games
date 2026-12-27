@@ -1,0 +1,17 @@
+<fz-game-bar
+  [placement]="viewport.barPlacement()"
+  [compact]="viewport.isCompact()"
+  [home]="viewport.barHome()"
+>
+  <!-- The page's one <h1>, heard rather than seen on a rail. -->
+  <h1 fzBarTitle class="title" [class.fz-visually-hidden]="onRail()">
+    Fuzz Snooze
+  </h1>
+
+  <!-- Only Settings asks for anything: the browser follows the link home. -->
+  <fz-bar-overflow
+    fzBarActions
+    [items]="menuItems()"
+    (choose)="openSettings.emit()"
+  />
+</fz-game-bar>

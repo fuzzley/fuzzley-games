@@ -1,0 +1,25 @@
+<fz-settings-drawer [open]="open()" (closed)="closed.emit()">
+  <div class="setting">
+    <span class="setting-label" aria-hidden="true">Sound</span>
+    <div class="setting-check">
+      <input
+        #sound
+        id="sound"
+        type="checkbox"
+        [checked]="settings().sound"
+        (change)="setSound(sound.checked)"
+      />
+      <label for="sound">Play sounds</label>
+    </div>
+  </div>
+
+  <div class="setting">
+    <span class="setting-label" aria-hidden="true">Theme</span>
+    <fz-theme-picker />
+  </div>
+
+  <!-- Only in a development build, and on the site at ?debug. -->
+  <fz-bug-report-loader (loaded)="closed.emit()">
+    <p class="setting-desc">Your settings change to the ones in the report.</p>
+  </fz-bug-report-loader>
+</fz-settings-drawer>
