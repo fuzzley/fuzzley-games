@@ -1,4 +1,5 @@
 import { itemAt } from "@fz/core/records";
+import { showFrame } from "@fz/phaser/scene";
 import type { GameObjects, Scene } from "phaser";
 import { KIND_IDS } from "../../rules/clumps/shapes";
 import { tuftFrame } from "../../view/art/frame_names";
@@ -59,10 +60,9 @@ export class TuftPainter {
   }
 }
 
-/** Shows a tuft as the frame draws it, setting its frame only where it changed. */
+/** Shows a tuft as the frame draws it. */
 function paint(image: GameObjects.Image, tuft: TuftDraw): void {
-  const frame = tuftFrame(tuft.kind);
-  if (image.frame.name !== frame) image.setFrame(frame);
+  showFrame(image, tuftFrame(tuft.kind));
   image
     .setPosition(tuft.at.x, tuft.at.y)
     .setRotation(tuft.turn)

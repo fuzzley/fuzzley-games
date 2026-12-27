@@ -1,4 +1,5 @@
 import { itemAt } from "@fz/core/records";
+import { showFrame } from "@fz/phaser/scene";
 import type { ArtScale, Point } from "@fz/phaser/shapes";
 import type { GameObjects, Scene } from "phaser";
 import {
@@ -170,13 +171,13 @@ function layered(
   return image;
 }
 
-/** Shows an image in a frame, at a place, so strong, setting its frame only where it changed. */
+/** Shows an image in a frame, at a place, so strong. */
 function show(
   image: GameObjects.Image,
   frame: FrameName,
   at: Point,
   alpha: number,
 ): void {
-  if (image.frame.name !== frame) image.setFrame(frame);
+  showFrame(image, frame);
   image.setPosition(at.x, at.y).setAlpha(alpha).setVisible(true);
 }

@@ -1,4 +1,5 @@
 import { itemAt } from "@fz/core/records";
+import { showFrame } from "@fz/phaser/scene";
 import type { GameObjects, Scene } from "phaser";
 import { KIND_IDS } from "../../rules/clumps/shapes";
 import { eyesFrame, kindFrame } from "../../view/art/frame_names";
@@ -71,9 +72,9 @@ export class FuzzballSprite {
   }
 }
 
-/** Shows an image in a frame at a depth, setting each only where it changed, as a layer sorts again at each change of depth. */
+/** Shows an image in a frame at a depth, set only where it changed, as a layer sorts again at each change of depth. */
 function show(image: GameObjects.Image, frame: string, depth: number): void {
-  if (image.frame.name !== frame) image.setFrame(frame);
+  showFrame(image, frame);
   if (image.depth !== depth) image.setDepth(depth);
   image.setVisible(true);
 }

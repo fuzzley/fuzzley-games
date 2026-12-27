@@ -1,3 +1,4 @@
+import { showFrame } from "@fz/phaser/scene";
 import type { GameObjects, Scene } from "phaser";
 import type { FrameName } from "../../view/art/frame_names";
 import { ATLAS } from "../atlas";
@@ -74,7 +75,7 @@ export class TileRun {
     for (let index = 0; index < count; index++) {
       const image = this.tiles[index] ?? this.added(frame);
       const down = index * tile.height;
-      if (image.frame.name !== frame) image.setFrame(frame);
+      showFrame(image, frame);
       image
         .setPosition(x, top + down)
         .setAlpha(alpha)

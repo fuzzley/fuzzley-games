@@ -16,6 +16,7 @@ export {
   whenSceneEnds,
 } from "./scene_lifetime";
 export { strokeShareArc } from "./share_arc";
+export { showFrame } from "./show_frame";
 export { type AtlasFrame, bakeAtlas } from "./textures/bake_atlas";
 export { type DrawTexture, bakeTexture } from "./textures/bake_texture";
 export {

@@ -1,4 +1,5 @@
 import type { PixelRect } from "@fz/phaser/layout";
+import { showFrame } from "@fz/phaser/scene";
 import type { GameObjects, Scene } from "phaser";
 import { COLUMNS, ROWS, SKY_ROWS } from "../../rules/tray/tray";
 import type { TrayPart } from "../../view/art/frame_names";
@@ -66,7 +67,7 @@ class RailPainter {
     );
     this.drawStatic(standing, look, railStaticAlpha);
     const knob: TrayPart = railsSpark ? "rail-knob-full" : "rail-knob";
-    if (this.knob.frame.name !== knob) this.knob.setFrame(knob);
+    showFrame(this.knob, knob);
     this.knob.setPosition(rail.x + rail.width / 2, rail.y);
   }
 
