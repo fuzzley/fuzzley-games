@@ -16,7 +16,12 @@ import { defineConfig } from "eslint/config";
  *
  * @type {readonly string[]}
  */
-const HELD_AS_RULES = ["src/testing/players/sight.ts"];
+const HELD_AS_RULES = [
+  "src/testing/players/bot.ts",
+  "src/testing/players/play.ts",
+  "src/testing/players/players.ts",
+  "src/testing/players/sight.ts",
+];
 
 export default defineConfig(
   typescript({
