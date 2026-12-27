@@ -32,21 +32,25 @@
   position: absolute;
 }
 
-// Over the sky, so a card is centered on it, not on the parts around it.
+// Over the sky, and a size container, so each card is a little narrower than
+// the sky, whatever stands around it.
 .cards {
   @include board-card-layer;
+
+  --card-room: var(--fz-space-1);
+
+  container-type: size;
 }
 
-// The canvas's own cards, Still loading and couldn't be drawn, as wide as the
-// library sets them.
+// The canvas's own cards, Still loading and couldn't be drawn, are as wide as
+// the game's.
 fz-canvas-cards {
-  --fz-canvas-card-room: var(--room);
+  --fz-canvas-card-room: var(--card-room);
 }
 
-// On a sky under about 240px wide, a card sets smaller: on a small phone
-// upright, where the parts over and under the sky take 112px or more of the
-// height, and on one on its side, where they take none.
-@container (width < 280px) or (height < 430px) or ((height < 540px) and (orientation: portrait)) {
+// On a small sky, as on a phone on its side, they set smaller, as the game's
+// do.
+@container (width < 280px) {
   fz-canvas-cards {
     @include board-card-small;
   }

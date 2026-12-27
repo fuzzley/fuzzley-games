@@ -1,0 +1,28 @@
+@use "../styles" as *;
+
+// The card is the board's card layer's own item, laid out where the layer
+// sets it.
+:host {
+  display: contents;
+}
+
+// In the middle of the sky, and a little narrower. `--card-room` comes from
+// the board.
+.card {
+  @include board-card(var(--card-room));
+}
+
+// The buttons side by side where they fit, one over the other where not.
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--fz-space-2);
+}
+
+// On a small sky, as on a phone on its side, the card sets smaller.
+@container (width < 280px) {
+  .card {
+    @include board-card-small;
+  }
+}

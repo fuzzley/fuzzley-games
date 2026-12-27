@@ -11,7 +11,16 @@
   play or resume.
 </p>
 
+@let shownCard = card();
 <div class="cards" [style]="skyStyle()">
   <!-- Still loading, and couldn't be drawn: the canvas's own cards. -->
   <fz-canvas-cards [canvas]="canvas" />
+  @if (shownCard) {
+    <app-board-card
+      [card]="shownCard"
+      (playGame)="play()"
+      (resumeGame)="resume()"
+      (newGame)="newGame()"
+    />
+  }
 </div>

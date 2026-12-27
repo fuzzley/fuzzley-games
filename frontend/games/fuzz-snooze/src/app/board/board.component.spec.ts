@@ -15,10 +15,14 @@ import {
 } from "@fz/phaser/testing";
 import { viewport } from "@fz/phaser/testing/pure";
 import { paintRoles } from "@fz/style/testing";
+import { ConfirmService } from "@fz/ui/confirm";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { fireEvent, render, screen } from "@testing-library/angular";
+import { userEvent } from "@testing-library/user-event";
+import { startPlay } from "../../testing/start_play";
 import { layoutOf } from "../../view/board/layout";
 import { ART_ROLES, artPalette } from "../../view/colors/art_palette";
+import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { GameService } from "../play/game.service";
 import { BoardComponent } from "./board.component";
 
@@ -50,6 +54,19 @@ async function renderBoard(options: FakeCanvasOptions = {}): Promise<{
       view.detectChanges();
     },
   };
+}
+
+/** Renders the board with its game paused under way. */
+async function renderPaused(): Promise<{
+  board: HTMLElement;
+  game: GameService;
+}> {
+  const { board, detectChanges } = await renderBoard();
+  const game = TestBed.inject(GameService);
+  startPlay(game);
+  game.pause();
+  detectChanges();
+  return { board, game };
 }
 
 describe("BoardComponent", () => {
@@ -136,6 +153,66 @@ describe("BoardComponent", () => {
     });
 
     expect(whileLoading).toBe(false);
+  });
+
+  it("shows no card of the game's until the scene has drawn", async () => {
+    await renderBoard({ readyAtOnce: false });
+
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("puts the card the game starts from away at Play, and takes the focus", async () => {
+    const { board, detectChanges } = await renderBoard();
+
+    await userEvent.click(screen.getByRole("button", { name: "Play" }));
+    detectChanges();
+
+    expect({
+      play: screen.queryByRole("button", { name: "Play" }),
+      focused: document.activeElement,
+    }).toEqual({ play: null, focused: board });
+  });
+
+  it("lets go at Play of what was held behind the card", async () => {
+    await renderBoard();
+    const held = TestBed.inject(SHARED_HELD_WAYS);
+    held.press("ArrowLeft", ["left"]);
+
+    await userEvent.click(screen.getByRole("button", { name: "Play" }));
+
+    expect(held.side).toBe(0);
+  });
+
+  it("doesn't bring that card back for a new game", async () => {
+    const { detectChanges } = await renderBoard();
+
+    await TestBed.inject(GameService).newGame();
+    detectChanges();
+
+    expect(
+      screen.queryByRole("button", { name: "Play" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("goes on from Paused's card, and takes the focus", async () => {
+    const { board, game } = await renderPaused();
+
+    await userEvent.click(screen.getByRole("button", { name: "Resume" }));
+
+    expect({
+      outcome: game.outcome(),
+      focused: document.activeElement,
+    }).toEqual({ outcome: "playing", focused: board });
+  });
+
+  it("asks before New game on Paused's card throws the game away", async () => {
+    await renderPaused();
+
+    await userEvent.click(screen.getByRole("button", { name: "New game" }));
+
+    expect(TestBed.inject(ConfirmService).prompt()).toMatchObject({
+      title: "Start a new game?",
+    });
   });
 
   it("shows the canvas's card when the board couldn't be drawn, as the app's error handler is told why", async () => {

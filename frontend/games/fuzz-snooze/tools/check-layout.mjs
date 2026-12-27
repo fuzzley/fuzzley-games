@@ -12,7 +12,8 @@
  * sky, as `@fz/dev/layout` inspects a board drawn with Phaser, must be drawn
  * on its canvas at the board's pixel ratio, 9 widths across and 14 down, in
  * the window, where the placeholder drew it, to the pixel, and inside the
- * focus ring. It prints what is wrong and fails, or says the layout holds.
+ * focus ring, with the card the game starts from on it. It prints what is
+ * wrong and fails, or says the layout holds.
  */
 import { join } from "node:path";
 import {
@@ -33,8 +34,8 @@ import {
  */
 
 /**
- * The sky, as `@fz/dev/layout` inspects a board drawn with Phaser. No card
- * shows over it yet, so the focus ring, held on the board, stands in for one.
+ * The sky, as `@fz/dev/layout` inspects a board drawn with Phaser, under the
+ * card the game starts from.
  *
  * @type {PhaserBoard}
  */
@@ -46,12 +47,12 @@ export const BOARD = {
   down: 14,
   placeholder: ".sky",
   ring: ".ring",
-  card: ".ring",
+  card: ".card",
 };
 
 /**
- * Returns nothing wrong beyond what `@fz/dev/layout` finds of the sky, as
- * nothing lies over it or beside it yet. It runs in the page.
+ * Returns nothing wrong beyond what `@fz/dev/layout` finds of the sky and
+ * the card over it. It runs in the page.
  *
  * @returns {string[]}
  */

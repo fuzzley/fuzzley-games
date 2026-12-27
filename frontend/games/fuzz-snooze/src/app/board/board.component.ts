@@ -18,6 +18,7 @@ import {
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { cssRectStyle, rectAttribute } from "@fz/phaser/layout";
 import { ThemeService } from "@fz/ui/theme";
+import { STILL } from "../../rules/you/steer";
 import type { FuzzSnoozeSceneOptions } from "../../scene/fuzz_snooze_scene";
 import { type CssLayout, layoutOf } from "../../view/board/layout";
 import { ART_ROLES, artPalette } from "../../view/colors/art_palette";
@@ -26,6 +27,7 @@ import { DEFAULT_TOUCH } from "../../view/input/touch";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
+import { type BoardCard, BoardCardComponent } from "./board_card.component";
 
 /** The shell's own sounds, of which none is asked for yet. */
 const NO_SOUNDS: readonly never[] = [];
@@ -33,9 +35,13 @@ const NO_SOUNDS: readonly never[] = [];
 /**
  * Shows the board: the canvas the scene draws the game on, which hears the
  * keys and the fingers while the board has the focus, a drawing of the empty
- * sky in CSS until the scene has drawn, and over it the canvas's own cards
- * (`<fz-canvas-cards>`), that the board is still loading on a slow
- * connection, or that it couldn't be drawn.
+ * sky in CSS until the scene has drawn, and over it the game's card (the one
+ * it starts from, or Paused), or the canvas's own (`<fz-canvas-cards>`), that
+ * the board is still loading on a slow connection, or that it couldn't be
+ * drawn.
+ *
+ * Nothing the player steers by starts the game behind the card it starts
+ * from: only from Play, or Enter, does the field wait for a key or a touch.
  *
  * The board is an application to assistive technology, named for the sky
  * and described by its keys, so a screen reader hands it the arrow keys
@@ -47,7 +53,7 @@ const NO_SOUNDS: readonly never[] = [];
  */
 @Component({
   selector: "app-board",
-  imports: [CanvasCardsComponent, PhaserCanvasComponent],
+  imports: [BoardCardComponent, CanvasCardsComponent, PhaserCanvasComponent],
   host: {
     tabindex: "0",
     role: "application",
@@ -67,6 +73,7 @@ export class BoardComponent {
   private readonly game = inject(GameService);
   private readonly settings = inject(SettingsService);
   private readonly viewport = inject(GameViewportService);
+  private readonly held = inject(SHARED_HELD_WAYS);
 
   /** Hands the board the focus, as a game begins and for a press on it. */
   protected readonly boardFocus = boardFocus();
@@ -102,6 +109,22 @@ export class BoardComponent {
     return layout ? cssRectStyle(layout.sky) : this.placeholderStyle();
   });
 
+  /** Whether the player pressed Play, or Enter as it, which puts the card the game starts from away for good. */
+  private readonly playPressed = signal(false);
+
+  /**
+   * The game's card over the sky, or null for none: until the scene has
+   * drawn, as Play does nothing before then, while the canvas shows its own,
+   * and once a game has begun, since a new game is asked for already.
+   */
+  protected readonly card = computed<BoardCard | null>(() => {
+    if (this.canvas().state() !== "ready") return null;
+    const outcome = this.game.outcome();
+    if (outcome === "paused") return "paused";
+    const unasked = this.game.runs() === 0 && !this.playPressed();
+    return outcome === "ready" && unasked ? "start" : null;
+  });
+
   /**
    * The colors the game is drawn in, from the palette on the page, a new
    * object when their roles or the palette's mode change.
@@ -114,7 +137,7 @@ export class BoardComponent {
   /** What the scene is handed: plain functions over the board and the game. */
   private readonly sceneOptions: FuzzSnoozeSceneOptions = {
     tick: (deltaMs, steer, hear) => {
-      this.game.tick(deltaMs, steer, hear);
+      this.game.tick(deltaMs, this.card() === "start" ? STILL : steer, hear);
     },
     frame: () => this.game.frame(),
     run: () => this.game.runs(),
@@ -124,9 +147,10 @@ export class BoardComponent {
     sound: () => this.settings.settings().sound,
     shellSounds: () => NO_SOUNDS,
     touch: () => DEFAULT_TOUCH,
-    held: inject(SHARED_HELD_WAYS),
+    held: this.held,
     command: (command) => {
-      this.game.command(command);
+      if (this.card() !== "start") this.game.command(command);
+      else if (command === "go") this.play();
     },
     onLayout: (layout) => {
       this.laidOut.set(layout);
@@ -161,5 +185,27 @@ export class BoardComponent {
   /** Puts the focus on the board after Angular's next render, as a game begins or goes on. */
   focus(options?: FocusOptions): void {
     this.boardFocus.focus(options);
+  }
+
+  /**
+   * Puts the card the game starts from away, and has the board wait for the
+   * player's first move, with the focus: a fresh one, as a key or a finger
+   * down behind the card counts for nothing.
+   */
+  protected play(): void {
+    this.playPressed.set(true);
+    this.held.letGo();
+    this.host.nativeElement.focus();
+  }
+
+  /** Goes on with the paused game, and hands the focus back to the board. */
+  protected resume(): void {
+    this.game.resume();
+    this.host.nativeElement.focus();
+  }
+
+  /** Starts a new game, from Paused's card, asking first. */
+  protected newGame(): void {
+    void this.game.newGame();
   }
 }
