@@ -121,6 +121,24 @@ describe("withChrome", () => {
   );
 
   it.skipIf(process.platform === "win32")(
+    "has Chrome draw WebGL in software where there is no GPU, so a page is seen as WebGL draws it",
+    async () => {
+      const chrome = await fakeChrome(
+        `printf '%s\\n' "$@" > "$(dirname "$0")/options"\n${LISTENING}\nexec sleep 30`,
+      );
+
+      await withChrome(
+        { chrome, name: "fz-dev-spec" },
+        () => Promise.resolve(),
+        { connect: connectingTo(new FakeBrowser()) },
+      );
+
+      const options = await readFile(join(dirname(chrome), "options"), "utf8");
+      expect(options.split("\n")).toContain("--enable-unsafe-swiftshader");
+    },
+  );
+
+  it.skipIf(process.platform === "win32")(
     "stops Chrome once its use is done, killing it where it won't stop when told",
     async () => {
       const chrome = await fakeChrome(`${DEAF}\n${LISTENING}\nexec sleep 30`);

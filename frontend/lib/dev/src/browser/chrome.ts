@@ -185,6 +185,10 @@ async function launchChrome(
         "--no-first-run",
         "--no-default-browser-check",
         "--hide-scrollbars",
+        // Draws WebGL in software where there is no GPU, as on CI's runners.
+        // Since Chrome 159 it isn't drawn there without this, and Phaser
+        // would draw each game with its Canvas renderer instead.
+        "--enable-unsafe-swiftshader",
         "about:blank",
       ],
       { stdio: ["ignore", "ignore", "pipe"] },

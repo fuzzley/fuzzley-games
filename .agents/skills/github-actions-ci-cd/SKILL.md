@@ -161,11 +161,13 @@ passes on `main` moves it forward again.
   `yarn verify:full` and `yarn check:layout`, which checks several games
   at once where CI checks one. CI's runner has four cores, so
   `CI=true taskset -c 0-3 <command>` on Linux comes closest to it. CI's
-  Chrome draws WebGL in software, so a layout check that fails there and
-  passes here wants a Chrome that does too: a script that runs it with
-  `--disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader`,
-  handed over as `CHROME_PATH`, and `taskset -c 0` standing in for a slow
-  runner.
+  Chrome has no GPU and draws WebGL in software, so a layout check that
+  fails there and passes here wants a Chrome that does too: a script that
+  runs it with `--disable-gpu` alone, handed over as `CHROME_PATH`, and
+  `taskset -c 0` standing in for a slow runner. `launchChrome()` asks for
+  the software WebGL itself, so a script that asks too would hide the loss
+  of it. The runner's Chrome may be newer than yours: the job's "Set up job"
+  step links the list of what its image has.
   `yarn typecheck` runs `tsc7` over `frontend/tsconfig.scripts.json` (the
   `.agents` scripts), then each workspace's, such as the site's: `ngc`
   over `frontend/site/tsconfig.app.json`, then `tsc7` over
