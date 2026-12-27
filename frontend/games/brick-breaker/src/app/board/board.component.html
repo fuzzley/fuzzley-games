@@ -11,7 +11,7 @@
   aria-roledescription="game board"
   aria-describedby="board-keys"
   [attr.aria-label]="label()"
-  (pointerdown)="takeFocus()"
+  (pointerdown)="boardFocus.take()"
 >
   <fz-phaser-canvas #canvas [scene]="scene" [options]="hostOptions">
     <!-- The empty field, sized as the scene sizes it, until the scene draws. -->

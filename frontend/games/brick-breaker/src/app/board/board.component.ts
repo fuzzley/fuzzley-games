@@ -1,8 +1,6 @@
 import {
   Component,
   ElementRef,
-  Injector,
-  afterNextRender,
   afterRenderEffect,
   computed,
   effect,
@@ -16,6 +14,7 @@ import {
   CanvasCardsComponent,
   PhaserCanvasComponent,
   type SceneSource,
+  boardFocus,
   boardHostOptions,
   canvasCardOf,
   canvasRoom,
@@ -133,9 +132,10 @@ export class BoardComponent {
   private readonly viewport = inject(GameViewportService);
   private readonly settings = inject(SettingsService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly injector = inject(Injector);
   private readonly canvas = viewChild.required(PhaserCanvasComponent);
   private readonly play = viewChild.required<ElementRef<HTMLElement>>("play");
+  /** Hands the board the focus, as a run begins and for a press on it. */
+  protected readonly boardFocus = boardFocus(this.play);
 
   protected readonly across = FIELD_WIDTH;
   protected readonly cardDrop = CARD_DROP;
@@ -417,12 +417,7 @@ export class BoardComponent {
 
   /** Puts the focus on the board after Angular's next render, as a run begins. */
   focus(options?: FocusOptions): void {
-    afterNextRender(
-      () => {
-        this.play().nativeElement.focus(options);
-      },
-      { injector: this.injector },
-    );
+    this.boardFocus.focus(options);
   }
 
   /** Goes on with the paused level, and hands the focus back to the board. */
@@ -454,13 +449,5 @@ export class BoardComponent {
         this.game.setFieldHeight(height);
       });
     });
-  }
-
-  /**
-   * Takes the focus for a press on the board, which Phaser's pointer
-   * otherwise keeps from it, so the keys work after a tap or a click.
-   */
-  protected takeFocus(): void {
-    this.play().nativeElement.focus({ preventScroll: true });
   }
 }

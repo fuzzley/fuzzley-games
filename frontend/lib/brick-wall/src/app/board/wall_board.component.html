@@ -6,7 +6,7 @@
   aria-roledescription="game board"
   aria-describedby="fz-board-keys"
   [attr.aria-label]="label()"
-  (pointerdown)="takeFocusForPress()"
+  (pointerdown)="boardFocus.take()"
 >
   <fz-phaser-canvas [scene]="source" [options]="hostOptions()">
     <!-- The empty field, where the scene will draw it, until it does. -->

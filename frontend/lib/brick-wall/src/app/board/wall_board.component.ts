@@ -2,8 +2,6 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  Injector,
-  afterNextRender,
   afterRenderEffect,
   computed,
   effect,
@@ -19,6 +17,7 @@ import type { RunStage } from "@fz/core/run";
 import {
   PhaserCanvasComponent,
   type SceneSource,
+  boardFocus,
   boardHostOptions,
   canvasRoom,
 } from "@fz/phaser/canvas";
@@ -101,9 +100,10 @@ export const BOARD_CONTEXT_WORDS = {
 })
 export class WallBoardComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly injector = inject(Injector);
   private readonly announcer = inject(AnnouncerService);
   private readonly play = viewChild.required<ElementRef<HTMLElement>>("play");
+  /** Hands the board the focus, as a run begins and for a press on it. */
+  protected readonly boardFocus = boardFocus(this.play);
 
   /** The canvas, whose own cards (`<fz-canvas-cards>`) the game's card shows over the field. */
   readonly canvas = viewChild.required(PhaserCanvasComponent);
@@ -454,12 +454,7 @@ export class WallBoardComponent {
 
   /** Puts the focus on the board after Angular's next render, as a run begins. */
   focus(options?: FocusOptions): void {
-    afterNextRender(
-      () => {
-        this.play().nativeElement.focus(options);
-      },
-      { injector: this.injector },
-    );
+    this.boardFocus.focus(options);
   }
 
   /**
@@ -468,13 +463,5 @@ export class WallBoardComponent {
    */
   takeFocus(): void {
     this.play().nativeElement.focus();
-  }
-
-  /**
-   * Takes the focus for a press on the board, which Phaser's pointer
-   * otherwise keeps from it, so the keys work after a tap or a click.
-   */
-  protected takeFocusForPress(): void {
-    this.play().nativeElement.focus({ preventScroll: true });
   }
 }

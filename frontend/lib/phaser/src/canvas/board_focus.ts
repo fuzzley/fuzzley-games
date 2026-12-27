@@ -1,6 +1,7 @@
 import {
   ElementRef,
   Injector,
+  type Signal,
   afterNextRender,
   assertInInjectionContext,
   inject,
@@ -13,35 +14,39 @@ export interface BoardFocus {
   /**
    * Takes the focus for a press on the board, which Phaser's pointer
    * otherwise keeps from it, so the keys work after a tap or a click. A
-   * button on the board that has the focus, such as its card's, keeps it.
+   * button inside the board's tab stop that has the focus, such as a card's
+   * there, keeps it, and one beside it doesn't.
    */
   readonly take: () => void;
 }
 
 /**
- * Hands the focus to the element of the component it is called in, for a
- * board whose own element is its tab stop.
+ * Hands the focus to a board's tab stop: the element of the component it is
+ * called in, or the one inside it whose view query it is given.
  *
- * On an element with no `tabindex`, it does nothing and gives no error, so a
- * board whose tab stop lies inside it focuses that itself.
+ * On an element with no `tabindex`, it does nothing and gives no error.
  *
  * Call it in a component's or a directive's injection context, as a field's
  * initializer is; anywhere else it throws.
  */
-export function boardFocus(): BoardFocus {
+export function boardFocus(
+  inside?: Signal<ElementRef<HTMLElement>>,
+): BoardFocus {
   assertInInjectionContext(boardFocus);
-  const board = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  const host = inject<ElementRef<HTMLElement>>(ElementRef);
   const injector = inject(Injector);
+  const tabStop = (): HTMLElement => (inside?.() ?? host).nativeElement;
   return {
     focus: (options) => {
       afterNextRender(
         () => {
-          board.focus(options);
+          tabStop().focus(options);
         },
         { injector },
       );
     },
     take: () => {
+      const board = tabStop();
       if (!board.contains(board.ownerDocument.activeElement)) {
         board.focus({ preventScroll: true });
       }

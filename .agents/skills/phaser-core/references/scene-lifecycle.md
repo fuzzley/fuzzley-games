@@ -63,9 +63,9 @@ Scene helpers below come from `@fz/phaser/scene`, `HostedScene` and
   browser clicks a button.
 - **Phaser's mouse prevents the default of `mousedown`,** which keeps the
   focus off the board. An element that should take the focus at a click
-  focuses itself on `pointerdown`: a board whose own element is its tab stop
-  with `boardFocus()`'s `take()`, as Snake's does, and any other with a
-  handler of its own.
+  focuses itself on `pointerdown`: a board's tab stop with `boardFocus()`'s
+  `take()`, as Snake's own element and the one inside Brick Breaker's do, and
+  any other with a handler of its own.
 - **In a play room, the canvas lies in an element that can take the focus,**
   if only by a `tabindex` of -1, as Fuzz Flux's board does. While the focus
   is in it, `fzPlayRoom` cancels the `pointerdown` of a press on what can't,
