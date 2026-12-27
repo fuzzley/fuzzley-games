@@ -1,8 +1,9 @@
 import { NgTemplateOutlet } from "@angular/common";
-import { Component, computed, input } from "@angular/core";
+import { Component, computed, input, output } from "@angular/core";
 import { cssRectStyle } from "@fz/phaser/layout";
 import type { ShellParts } from "../../view/board/layout";
 import type { TouchWay } from "../../view/input/touch";
+import { JoltComponent } from "../controls/jolt.component";
 import { LineComponent } from "../line/line.component";
 import { ReadoutsComponent } from "../readouts/readouts.component";
 import type { ShownField } from "./shown_field";
@@ -16,18 +17,24 @@ type LaidParts =
       readonly arrangement: "stacked";
       readonly readouts: PartStyle;
       readonly line: PartStyle;
+      readonly strip: PartStyle;
     }
-  | { readonly arrangement: "beside"; readonly left: PartStyle };
+  | {
+      readonly arrangement: "beside";
+      readonly left: PartStyle;
+      readonly right: PartStyle;
+    };
 
 /**
  * Lays what stands around the sky where the board has room for it: the
- * readouts and the line, over the sky and under it, or beside it.
+ * readouts, the line and Jolt, over the sky and under it, or on either side.
  *
- * It lets a finger through to the board, so one slides you from anywhere.
+ * It lets a finger through to the board, all but its buttons, so one slides
+ * you from anywhere.
  */
 @Component({
   selector: "app-around-sky",
-  imports: [LineComponent, NgTemplateOutlet, ReadoutsComponent],
+  imports: [JoltComponent, LineComponent, NgTemplateOutlet, ReadoutsComponent],
   templateUrl: "./around_sky.component.html",
   styleUrl: "./around_sky.component.scss",
 })
@@ -44,6 +51,9 @@ export class AroundSkyComponent {
   /** Whether the game takes what the player steers by. */
   readonly inPlay = input.required<boolean>();
 
+  /** Emits after a press on a button with a finger or a mouse, for the board to take the focus. */
+  readonly handBack = output();
+
   protected readonly parts = computed<LaidParts>(() => {
     const layout = this.layout();
     return layout.arrangement === "stacked"
@@ -51,10 +61,12 @@ export class AroundSkyComponent {
           arrangement: "stacked",
           readouts: cssRectStyle(layout.readouts),
           line: cssRectStyle(layout.line),
+          strip: cssRectStyle(layout.strip),
         }
       : {
           arrangement: "beside",
           left: cssRectStyle(layout.left),
+          right: cssRectStyle(layout.right),
         };
   });
 }

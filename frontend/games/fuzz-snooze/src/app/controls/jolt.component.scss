@@ -1,0 +1,59 @@
+@use "play_button" as *;
+
+:host {
+  display: block;
+}
+
+button {
+  @include play-button;
+
+  flex-direction: column;
+  gap: 0;
+  padding: var(--fz-space-2) var(--fz-space-3) var(--fz-space-3);
+}
+
+// In the middle of the room the meter leaves it, so the two never meet.
+.word {
+  flex: 1;
+  align-content: center;
+}
+
+// Your static, along the button's foot: as much of it as there is in the
+// warning color on the raised panel, which the house's palettes hold apart,
+// edged in the muted ink so the meter's end shows on the button.
+.meter {
+  flex: none;
+  overflow: hidden;
+  width: 100%;
+  height: 10px;
+  border: 1px solid var(--fz-muted);
+  border-radius: var(--fz-radius-pill);
+  background: var(--fz-panel-raised);
+}
+
+.static {
+  display: block;
+  height: 100%;
+  background: var(--fz-warning);
+}
+
+// Full, the whole button is the warning color, and its meter that color's
+// own ink.
+.fz-button-warning {
+  .meter {
+    border-color: var(--fz-on-warning);
+  }
+
+  .static {
+    background: var(--fz-on-warning);
+  }
+}
+
+// Until then only the word dims, so the meter can still be read.
+button[aria-disabled="true"] {
+  opacity: 1;
+
+  .word {
+    opacity: 0.4;
+  }
+}

@@ -6,10 +6,16 @@
   <div class="row" [style]="laid.line">
     <ng-container [ngTemplateOutlet]="line" />
   </div>
+  <div class="row" [style]="laid.strip">
+    <ng-container [ngTemplateOutlet]="jolt" />
+  </div>
 } @else {
   <div class="column" [style]="laid.left">
     <ng-container [ngTemplateOutlet]="readouts" />
     <ng-container [ngTemplateOutlet]="line" />
+  </div>
+  <div class="column" [style]="laid.right">
+    <ng-container [ngTemplateOutlet]="jolt" />
   </div>
 }
 
@@ -19,4 +25,12 @@
 
 <ng-template #line>
   <app-line [shown]="shown()" [way]="way()" [inPlay]="inPlay()" />
+</ng-template>
+
+<ng-template #jolt>
+  <app-jolt
+    [charge]="shown().charge"
+    [inPlay]="inPlay()"
+    (handBack)="handBack.emit()"
+  />
 </ng-template>

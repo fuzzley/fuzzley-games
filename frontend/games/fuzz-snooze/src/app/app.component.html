@@ -13,6 +13,7 @@
         [shown]="board.shown()"
         [way]="board.touch().way"
         [inPlay]="board.inPlay()"
+        (handBack)="board.focus()"
       />
     }
   </div>

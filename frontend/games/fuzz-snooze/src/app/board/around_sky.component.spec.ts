@@ -73,4 +73,16 @@ describe("AroundSkyComponent", () => {
     expect(screen.getByText("Wave 12 cleared!")).toBeInTheDocument();
     expect(partOf("app-line")).toHaveStyle(cssRectStyle(rect));
   });
+
+  it.each([
+    ["under an upright sky", UPRIGHT, UPRIGHT.strip],
+    ["at the right of a wide one", WIDE, WIDE.right],
+  ])("shows Jolt filling %s", async (_where, layout, rect) => {
+    await renderAround(layout);
+
+    expect(
+      screen.getByRole("button", { name: "Jolt, static 40%" }),
+    ).toBeInTheDocument();
+    expect(partOf("app-jolt")).toHaveStyle(cssRectStyle(rect));
+  });
 });

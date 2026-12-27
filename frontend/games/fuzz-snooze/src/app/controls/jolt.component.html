@@ -1,0 +1,17 @@
+@let shown = look();
+<button
+  type="button"
+  class="fz-button"
+  appThumbButton
+  [class]="shown.tone"
+  [able]="shown.able"
+  [attr.aria-label]="shown.name"
+  (handBack)="handBack.emit()"
+  (landed)="press()"
+  (clicked)="press()"
+>
+  <span class="word">Jolt</span>
+  <span class="meter"
+    ><span class="static" [style.width]="shown.fill"></span
+  ></span>
+</button>

@@ -29,3 +29,18 @@ app-readouts {
   align-content: end;
   height: 48px;
 }
+
+// At the right of the strip under the sky, as wide as a thumb's room.
+.row app-jolt {
+  flex: none;
+  width: calc((100% - 2 * var(--fz-space-2)) / 3);
+  margin-left: auto;
+}
+
+// Down at the right column's foot, for a thumb: as tall as the strip under the
+// sky at its most, or a third of a short column.
+.column app-jolt {
+  flex: none;
+  height: min(108px, 33%);
+  margin-top: auto;
+}

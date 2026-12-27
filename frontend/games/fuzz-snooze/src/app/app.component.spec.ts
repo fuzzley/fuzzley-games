@@ -158,6 +158,20 @@ describe("AppComponent", () => {
       expect(behindCard).not.toBeInTheDocument();
       expect(screen.getByText("Press ← or → to start.")).toBeInTheDocument();
     });
+
+    it("hands the board the focus as a finger lands on Jolt", async () => {
+      await renderApp();
+      const board = screen.getByRole("application");
+      board.blur();
+
+      await userEvent.pointer({
+        keys: "[TouchA>]",
+        target: screen.getByRole("button", { name: /^Jolt/ }),
+      });
+      TestBed.tick();
+
+      expect(board).toHaveFocus();
+    });
   });
 
   it("opens the settings from the bar's menu", async () => {
