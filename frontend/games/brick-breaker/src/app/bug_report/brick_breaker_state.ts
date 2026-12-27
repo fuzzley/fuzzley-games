@@ -1,11 +1,15 @@
-import { isFiniteNumber, isRecord, unknownKey } from "@fz/core/json";
+import {
+  isFiniteNumber,
+  isRecord,
+  unknownKey,
+  untrustedPart,
+} from "@fz/core/json";
 import type { ReportState } from "@fz/game-ui/bug_report";
 import type { LevelEntry } from "../../rules/levels/levels";
 import {
   type FieldMoment,
   type ReportedPlay,
   readMoment,
-  untrustedPart,
 } from "../../rules/run/report_state";
 import {
   type SavedGame,

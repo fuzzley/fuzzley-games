@@ -2,7 +2,7 @@
 // fields read as a saved game's are, so a report loads back only a game
 // this build can trust.
 
-import { isRecord, unknownKey } from "@fz/core/json";
+import { isRecord, unknownKey, untrustedPart } from "@fz/core/json";
 import { recordOf } from "@fz/core/records";
 import type { Game } from "../game/game";
 import { REPORTED_KEYS, type ReportedKey, readGame } from "./saved_game";
@@ -39,9 +39,4 @@ export function readReportedGame(value: unknown): Game {
     throw untrustedPart(`game.${game}`);
   }
   return game;
-}
-
-/** Returns the error a reported state throws for a part this build can't trust, naming it, such as `game.tray`. */
-export function untrustedPart(part: string): Error {
-  return new Error(`The game state's ${part} doesn't fit this build.`);
 }

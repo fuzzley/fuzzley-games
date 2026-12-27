@@ -1,7 +1,7 @@
-import { isRecord, unknownKey } from "@fz/core/json";
+import { isRecord, unknownKey, untrustedPart } from "@fz/core/json";
 import { isOneOf } from "@fz/core/records";
 import type { Game } from "../../rules/game/game";
-import { readReportedGame, untrustedPart } from "../../rules/run/reported_game";
+import { readReportedGame } from "../../rules/run/reported_game";
 import type { ReportedGame } from "../../rules/run/saved_game";
 import { TOUCH_WAYS } from "../../view/input/touch";
 import type { Settings } from "../settings/settings.service";

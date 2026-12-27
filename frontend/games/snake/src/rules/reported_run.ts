@@ -1,5 +1,5 @@
 import { count } from "@fz/core/format";
-import { isCount, isRecord, unknownKey } from "@fz/core/json";
+import { isCount, isRecord, unknownKey, untrustedPart } from "@fz/core/json";
 import { isKeyOf, isOneOf } from "@fz/core/records";
 import { BOARD_SIZE } from "./arena";
 import { directionTo } from "./geometry";
@@ -58,14 +58,6 @@ export function reportRun(run: Run): ReportedRun {
     crash: run.crash,
     last: run.last,
   };
-}
-
-/**
- * Returns the error a reported state throws for a part this build can't
- * trust, naming the part, such as `run.crash`.
- */
-export function untrustedPart(part: string): Error {
-  return new Error(`The game state's ${part} doesn't fit this build.`);
 }
 
 /**

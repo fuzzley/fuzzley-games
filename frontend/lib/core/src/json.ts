@@ -88,6 +88,14 @@ export function unknownKey(
 }
 
 /**
+ * Returns the error a reader of a bug report's state throws for a part this
+ * build can't trust, the part named by its path, such as `game.tray`.
+ */
+export function untrustedPart(part: string): Error {
+  return new Error(`The game state's ${part} doesn't fit this build.`);
+}
+
+/**
  * Returns the known ids a list read from JSON holds, or none for a value
  * that isn't a list.
  */

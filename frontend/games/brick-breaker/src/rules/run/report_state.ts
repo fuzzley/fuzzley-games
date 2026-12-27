@@ -5,6 +5,7 @@ import {
   isRecord,
   isWhole,
   unknownKey,
+  untrustedPart,
 } from "@fz/core/json";
 import { isKeyOf, isOneOf, recordOf } from "@fz/core/records";
 import {
@@ -230,14 +231,6 @@ export function layMoment(field: Field, moment: FieldMoment): void {
     Object.assign(field.effects[kind], effects[kind]);
   }
   field.aim = null;
-}
-
-/**
- * Returns the error a reported state throws for a part this build can't
- * trust, naming the part, such as `moment.balls`.
- */
-export function untrustedPart(part: string): Error {
-  return new Error(`The game state's ${part} doesn't fit this build.`);
 }
 
 /**

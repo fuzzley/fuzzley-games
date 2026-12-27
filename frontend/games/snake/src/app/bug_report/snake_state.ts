@@ -1,10 +1,6 @@
-import { isRecord, unknownKey } from "@fz/core/json";
+import { isRecord, unknownKey, untrustedPart } from "@fz/core/json";
 import { isKeyOf } from "@fz/core/records";
-import {
-  type ReportedRun,
-  readReportedRun,
-  untrustedPart,
-} from "../../rules/reported_run";
+import { type ReportedRun, readReportedRun } from "../../rules/reported_run";
 import type { Run } from "../../rules/run";
 import { isSpeed } from "../../rules/speed";
 import type { EndStage, ResultCard } from "../play/game.service";

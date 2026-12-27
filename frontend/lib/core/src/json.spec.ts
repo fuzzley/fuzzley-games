@@ -11,6 +11,7 @@ import {
   knownIdsOf,
   listOf,
   unknownKey,
+  untrustedPart,
   withHigherCount,
 } from "./json";
 
@@ -173,6 +174,14 @@ describe("unknownKey", () => {
 
   it("knows no key from the known keys' prototype", () => {
     expect(unknownKey({ toString: 1 }, KNOWN)).toBe("toString");
+  });
+});
+
+describe("untrustedPart", () => {
+  it("names the part a reader won't take", () => {
+    expect(untrustedPart("game.tray").message).toBe(
+      "The game state's game.tray doesn't fit this build.",
+    );
   });
 });
 
