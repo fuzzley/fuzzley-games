@@ -41,6 +41,7 @@ import {
   checkLayout,
   checkPhaserLayout,
   clickResumeButton,
+  namedLayoutProblems,
   runLayoutScript,
   shapesAt,
   sidePanelDeck,
@@ -239,13 +240,7 @@ async function checkBoth(devtools, url) {
       CLEARED_AT,
     ),
   ]);
-  return [
-    ...waiting,
-    ...cleared.map(({ shape, problem }) => ({
-      shape: `${shape}, the Cleared card`,
-      problem,
-    })),
-  ];
+  return [...waiting, ...namedLayoutProblems(cleared, "the Cleared card")];
 }
 
 if (import.meta.main) {

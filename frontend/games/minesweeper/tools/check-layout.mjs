@@ -19,6 +19,7 @@ import { join } from "node:path";
 import {
   SHAPES,
   checkLayout as checkShapes,
+  namedLayoutProblems,
   runLayoutScript,
   whenAllSettle,
 } from "@fz/dev/layout";
@@ -284,13 +285,7 @@ export async function checkMinesweeperLayout(url, runShapes) {
       PORTRAIT_SHAPES,
     ),
   ]);
-  return [
-    ...medium,
-    ...hard.map(({ shape, problem }) => ({
-      shape: `${shape}, Hard`,
-      problem,
-    })),
-  ];
+  return [...medium, ...namedLayoutProblems(hard, "Hard")];
 }
 
 /** @type {LayoutScript} */

@@ -22,6 +22,7 @@ import {
   PHASER_CANVAS_READY,
   PHASER_CHECKED_AT,
   checkPhaserLayout,
+  namedLayoutProblems,
   runLayoutScript,
   whenAllSettle,
 } from "@fz/dev/layout";
@@ -141,10 +142,7 @@ export async function checkSnakeLayout(
   ]);
   return [
     ...withoutArrows,
-    ...withArrows.map((found) => ({
-      ...found,
-      shape: `${found.shape}, with the arrows`,
-    })),
+    ...namedLayoutProblems(withArrows, "with the arrows"),
   ];
 }
 
