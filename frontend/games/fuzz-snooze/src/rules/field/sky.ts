@@ -13,3 +13,9 @@ export const RUG_HEIGHT = 1;
 
 /** The height of your middle and of every napper's, on the rug, which a tumbler falls to. */
 export const RUG_MIDDLE = RUG_HEIGHT / 2;
+
+/** How near a wall the middle of a fuzzball comes, in widths: half of it. */
+export const NEAREST_WALL = 0.5;
+
+/** How near each other the middles of two fuzzballs on the rug come, in widths: side by side. */
+export const NEAREST_NEIGHBOR = 1;

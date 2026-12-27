@@ -15,7 +15,6 @@ const STAND_INS_LEFT: readonly string[] = [
   "app/play/game.service.ts GameService",
   "rules/field/field.ts layOut",
   "rules/field/field.ts stepField",
-  "rules/flocks/flocks.ts flockOfWave",
   "scene/fuzz_snooze_scene.ts FuzzSnoozeScene",
   "scene/painters/disc_painter.ts DiscPainter",
 ];

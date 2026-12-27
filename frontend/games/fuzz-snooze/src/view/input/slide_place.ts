@@ -1,13 +1,11 @@
 import { clamp } from "@fz/core/math";
 import type { FieldView } from "../../rules/field/field";
-import { SKY_WIDTH } from "../../rules/field/sky";
+import {
+  NEAREST_NEIGHBOR,
+  NEAREST_WALL,
+  SKY_WIDTH,
+} from "../../rules/field/sky";
 import { STEP_S } from "../../rules/stepper";
-
-/** How near a wall your middle comes, in widths: half of you. */
-const TO_WALL = 0.5;
-
-/** How near a napper's middle yours comes, in widths: the two of you side by side. */
-const TO_NAPPER = 1;
 
 /**
  * Holds the place you are sent to slide to, in widths from the sky's left
@@ -72,9 +70,9 @@ function withinReach(x: number, field: FieldView): number {
  */
 function farthest({ you, rug, tuning }: FieldView, side: -1 | 1): number {
   const past = tuning.slideSpeed * STEP_S;
-  let end = side < 0 ? TO_WALL : SKY_WIDTH - TO_WALL;
+  let end = side < 0 ? NEAREST_WALL : SKY_WIDTH - NEAREST_WALL;
   for (const { x } of rug) {
-    const pushing = x - side * (TO_NAPPER - past);
+    const pushing = x - side * (NEAREST_NEIGHBOR - past);
     const isThatWay = (x - you.x) * side > 0;
     if (isThatWay && (pushing - end) * side < 0) end = pushing;
   }
