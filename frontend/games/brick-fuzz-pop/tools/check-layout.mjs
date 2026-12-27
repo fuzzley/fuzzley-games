@@ -10,23 +10,20 @@
  *
  * Delegates the shared wall-game board, bar title, Coming next panel, field
  * geometry, and wall-row checks to `@fz/dev/wall-layout` (`wallLayoutCheck()`,
- * `wallPassBefore()`, `namedLayoutProblems()`), running two passes: first as
- * a level waits for its first shot, then over a kept run taken up paused.
+ * `wallPassBefore()`), running two passes: first as a level waits for its
+ * first shot, then over a kept run taken up paused.
  * It prints what is wrong and fails, or says the layout holds.
  */
 import { join } from "node:path";
 import {
   PHASER_CHECKED_AT,
   checkPhaserLayout,
+  namedLayoutProblems,
   runLayoutScript,
   whenAllSettle,
 } from "@fz/dev/layout";
 import { storedRun } from "@fz/dev/script";
-import {
-  namedLayoutProblems,
-  wallLayoutCheck,
-  wallPassBefore,
-} from "@fz/dev/wall-layout";
+import { wallLayoutCheck, wallPassBefore } from "@fz/dev/wall-layout";
 import {
   LAYOUT_RUN,
   SAVED_GAME_KEY,

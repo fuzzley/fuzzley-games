@@ -1,7 +1,7 @@
 // Shared layout checks for wall games (`@fz/brick-wall` / `fz-wall-board`):
 // the field's `PhaserBoard` description, page inspections for the game bar's
-// title, Coming next panel and wall-field geometry, `BeforeLoad` state
-// seeding, and pass naming.
+// title, Coming next panel and wall-field geometry, and `BeforeLoad` state
+// seeding.
 //
 // `inspectBarTitle()`, `inspectComingNext()` and `inspectWallField()` run in
 // the page, sent as their source with `WALL_LAYOUT_HELPERS` (which
@@ -15,7 +15,7 @@ import {
   type PhaserBoard,
   sidePanelDeck,
 } from "./board_page.ts";
-import type { BeforeLoad, LayoutCheck, LayoutProblem } from "./layout.ts";
+import type { BeforeLoad, LayoutCheck } from "./layout.ts";
 import type { PageFunction } from "./page.ts";
 
 /**
@@ -305,17 +305,6 @@ export function wallPassBefore({
   flags = {},
 }: WallPassOptions): BeforeLoad<Parameters<typeof keepWallState>> {
   return { run: keepWallState, args: [stored, wallRow, flags] };
-}
-
-/** Returns layout problems with each shape labeled by its pass name. */
-export function namedLayoutProblems(
-  problems: readonly LayoutProblem[],
-  pass: string,
-): LayoutProblem[] {
-  return problems.map(({ shape, problem }) => ({
-    shape: `${shape}, ${pass}`,
-    problem,
-  }));
 }
 
 /** Customizes a wall game's {@link LayoutCheck}. */

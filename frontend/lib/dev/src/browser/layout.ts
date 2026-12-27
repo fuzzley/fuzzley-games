@@ -392,6 +392,20 @@ export async function whenAllSettle<T extends readonly unknown[] | []>(
   return Promise.all(checks);
 }
 
+/**
+ * Returns the problems one pass of a game's check found, each shape named
+ * for the pass, as in "roomy, a run taken up".
+ */
+export function namedLayoutProblems(
+  problems: readonly LayoutProblem[],
+  pass: string,
+): LayoutProblem[] {
+  return problems.map(({ shape, problem }) => ({
+    shape: `${shape}, ${pass}`,
+    problem,
+  }));
+}
+
 /** Says what a game's `tools/check-layout.mjs` checks its build with. */
 export interface LayoutScript {
   /** The game's name, as the script's words say it, such as "Snake". */

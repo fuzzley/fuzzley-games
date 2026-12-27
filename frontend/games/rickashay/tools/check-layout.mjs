@@ -20,13 +20,13 @@ import { join } from "node:path";
 import {
   PHASER_CHECKED_AT,
   checkPhaserLayout,
+  namedLayoutProblems,
   runLayoutScript,
   whenAllSettle,
 } from "@fz/dev/layout";
 import { storedRun, versionedJson } from "@fz/dev/script";
 import {
   inspectWallField,
-  namedLayoutProblems,
   wallLayoutCheck,
   wallPassBefore,
 } from "@fz/dev/wall-layout";

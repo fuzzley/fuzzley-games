@@ -9,7 +9,6 @@ import {
   inspectComingNext,
   inspectWallField,
   keepWallState,
-  namedLayoutProblems,
   wallLayoutCheck,
   wallPassBefore,
 } from "./wall_layout.ts";
@@ -501,7 +500,7 @@ describe("inspectWallField", () => {
   });
 });
 
-describe("keepWallState, wallPassBefore, namedLayoutProblems and wallLayoutCheck", () => {
+describe("keepWallState, wallPassBefore and wallLayoutCheck", () => {
   it("seeds localStorage, keptWallRow and optional window flags", () => {
     const before = wallPassBefore({
       stored: { "wall-game": '{"score":1}', "wall-settings": '{"v":1}' },
@@ -549,15 +548,6 @@ describe("keepWallState, wallPassBefore, namedLayoutProblems and wallLayoutCheck
       game: localStorage.getItem("wall-game"),
       row: Reflect.get(window, "keptWallRow") as unknown,
     }).toEqual({ game: "{}", row: 3 });
-  });
-
-  it("appends pass names to each layout problem's shape", () => {
-    expect(
-      namedLayoutProblems(
-        [{ shape: "roomy", problem: "Scrolled." }],
-        "a run taken up",
-      ),
-    ).toEqual([{ shape: "roomy, a run taken up", problem: "Scrolled." }]);
   });
 
   it("builds a wall LayoutCheck with WALL_FIELD and WALL_LAYOUT_HELPERS", () => {

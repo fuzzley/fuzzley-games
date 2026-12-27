@@ -19,6 +19,7 @@ import {
   checkLayout,
   checkPhaserLayout,
   checkTurns,
+  namedLayoutProblems,
   runLayoutScript,
   shapesAt,
   whenAllSettle,
@@ -864,6 +865,20 @@ describe("whenAllSettle", () => {
     await checked;
 
     expect(settled).toEqual(["the slow check", "thrown"]);
+  });
+});
+
+describe("namedLayoutProblems", () => {
+  it("names each problem's shape for the pass that found it", () => {
+    const found = [
+      { shape: "roomy", problem: "Scrolled." },
+      { shape: "phone portrait", problem: "Cut short." },
+    ];
+
+    expect(namedLayoutProblems(found, "a run taken up")).toEqual([
+      { shape: "roomy, a run taken up", problem: "Scrolled." },
+      { shape: "phone portrait, a run taken up", problem: "Cut short." },
+    ]);
   });
 });
 
