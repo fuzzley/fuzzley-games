@@ -1,3 +1,6 @@
+import { statSync } from "node:fs";
+import { join } from "node:path";
+import { builtSpriteOf, changedBuiltFiles } from "@fz/dev/sounds";
 import {
   SR,
   type Signal,
@@ -6,6 +9,7 @@ import {
   loudness,
   pitch,
 } from "@fz/dev/synth";
+import shipped from "../src/scene/sounds/sprite.json";
 import { SOUNDS, type SoundName, WAKE_SOUNDS } from "../src/view/sounds/sounds";
 import { SOUND_BUILD } from "./build-sounds.mjs";
 import pinnedMeasures from "./sounds/measures.json";
@@ -79,6 +83,14 @@ function measuredOf(name: SoundName): Measured {
   return found;
 }
 
+/** The sprite the recipes make now. */
+const SPRITE = builtSpriteOf(
+  MEASURED.map(({ name, x }) => ({ name, takes: [x] })),
+);
+
+/** The most a format of the sprite may weigh, in bytes. */
+const SPRITE_BUDGET = 250 * 1024;
+
 /** The notes a run of wakes climbs, finished and measured. */
 const WAKES = WAKE_SOUNDS.map(measuredOf);
 
@@ -108,6 +120,25 @@ describe("the recipes", () => {
   it("make every sound of the view's, each once, in the view's order", () => {
     expect(SOUND_BUILD.recipes.map(({ name }) => name)).toEqual(SOUNDS);
   });
+});
+
+describe("the shipped sprite", () => {
+  it("holds every sound of the view's, by name, in its order", () => {
+    expect(Object.keys(shipped.spritemap)).toEqual(SOUNDS);
+  });
+
+  it("ships the map and the WAV's digest of the sprite the recipes make now, to the byte: once a recipe changes, `yarn build:sounds` ships it again", () => {
+    expect(changedBuiltFiles(SPRITE, SOUND_BUILD.spriteFolder)).toEqual([]);
+  });
+
+  it.each(["sprite.ogg", "sprite.m4a"])(
+    "is encoded as %s, in 250 KB or less",
+    (file) => {
+      expect(
+        statSync(join(SOUND_BUILD.spriteFolder, file)).size,
+      ).toBeLessThanOrEqual(SPRITE_BUDGET);
+    },
+  );
 });
 
 describe("each sound, held to its pinned measures", () => {

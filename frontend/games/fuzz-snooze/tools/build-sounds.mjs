@@ -17,7 +17,8 @@
  * sprite, in the view's order, and with ffmpeg on the path encodes it into
  * src/scene/sounds/, beside its map and its WAV's digest.
  * `tools/build-sounds.spec.ts` holds each sound to its pinned measures in
- * `tools/sounds/measures.json`, and all of them to the design's checks.
+ * `tools/sounds/measures.json`, all of them to the design's checks, and the
+ * shipped sprite to the recipes as they are.
  */
 import { join } from "node:path";
 import { runSoundBuild } from "@fz/dev/sounds";
