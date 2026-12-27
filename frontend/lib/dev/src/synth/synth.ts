@@ -49,6 +49,7 @@ export {
   modes,
   noise,
   normalize,
+  onePole,
   osc,
   perc,
   pluck,

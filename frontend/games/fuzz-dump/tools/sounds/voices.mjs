@@ -1,10 +1,10 @@
 // The shapes of the instrument the design made its sounds on
 // that `@fz/dev/synth` lacks, built on its signals: the design's envelope, a
 // glide through several pitches, an exponential ramp, a Hann window, a
-// one-pole low-pass, a tremolo, a mix as long as a time at least, the
-// design's fade at a sound's ends, and the small room. Then the voices the design's recipes share, made of them: a
-// note of the key, a soft tone, a bell, breathy air and a scatter of
-// crackles.
+// tremolo, a mix as long as a time at least, the design's fade at a sound's
+// ends, and the small room. Then the voices the design's recipes share, made
+// of them: a note of the key, a soft tone, a bell, breathy air and a scatter
+// of crackles.
 
 import {
   SR,
@@ -187,25 +187,6 @@ export function hann(seconds) {
   const out = new Float64Array(samples(seconds));
   for (let i = 0; i < out.length; i++) {
     out[i] = Math.sin((Math.PI * i) / Math.max(1, out.length - 1)) ** 2;
-  }
-  return out;
-}
-
-/**
- * Returns a signal through a one-pole low-pass, a gentle 6 dB an octave
- * over its cutoff, in hertz, where `@fz/dev/synth`'s filters fall 12.
- *
- * @param {Signal} x
- * @param {number} cutoff
- * @returns {Signal}
- */
-export function onePole(x, cutoff) {
-  const a = Math.exp((-TAU * cutoff) / SR);
-  const out = new Float64Array(x.length);
-  let y = 0;
-  for (let i = 0; i < x.length; i++) {
-    y = (1 - a) * (x[i] ?? 0) + a * y;
-    out[i] = y;
   }
   return out;
 }

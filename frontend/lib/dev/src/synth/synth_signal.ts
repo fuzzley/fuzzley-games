@@ -570,6 +570,22 @@ export function filter(
 }
 
 /**
+ * Returns a signal through a one-pole low-pass, which falls a gentle 6 dB an
+ * octave over its cutoff, in Hz, where {@link filter}'s falls 12. A signal
+ * less what this returns of it is as gently high-passed.
+ */
+export function onePole(x: Signal, cutoff: number): Signal {
+  const kept = Math.exp((-TAU * cutoff) / SR);
+  const out = new Float64Array(x.length);
+  let y = 0;
+  for (let i = 0; i < x.length; i++) {
+    y = (1 - kept) * x[i]! + kept * y;
+    out[i] = y;
+  }
+  return out;
+}
+
+/**
  * Returns a signal with its lows or its highs lifted by a shelf at a corner
  * in Hz, or cut where the decibels are negative.
  */

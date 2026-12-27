@@ -3,7 +3,7 @@
 // squeeze, a move or turn with no room, a drop, a rest on its own, and the
 // pocket.
 
-import { gain, mix, noise } from "@fz/dev/synth";
+import { gain, mix, noise, onePole } from "@fz/dev/synth";
 import {
   air,
   envelope,
@@ -11,7 +11,6 @@ import {
   hann,
   keyNote,
   mixAtLeast,
-  onePole,
   tone,
   tremolo,
 } from "./voices.mjs";

@@ -20,7 +20,7 @@
  */
 import { join } from "node:path";
 import { runSoundBuild } from "@fz/dev/sounds";
-import { SR, dB, filter, fit, gain } from "@fz/dev/synth";
+import { dB, filter, fit, gain, mix, onePole } from "@fz/dev/synth";
 import { RECIPES as ANSWERS } from "./sounds/answers.mjs";
 import { RECIPES as FUR } from "./sounds/fur.mjs";
 import { RECIPES as HOUSE } from "./sounds/house.mjs";
@@ -122,12 +122,7 @@ export function leveled(x, rms, peak) {
  * @returns {Signal}
  */
 function lean(x) {
-  const step = 1 - Math.exp((-2 * Math.PI * RUMBLE_HZ) / SR);
-  let low = 0;
-  return x.map((v) => {
-    low += step * (v - low);
-    return v - low;
-  });
+  return mix([x, { x: onePole(x, RUMBLE_HZ), gain: -1 }]);
 }
 
 /**

@@ -25,6 +25,7 @@ import {
   modes,
   noise,
   normalize,
+  onePole,
   osc,
   perc,
   pluck,
@@ -475,6 +476,20 @@ describe("filter", () => {
       filter(x, "lp", (t) => (t < 0.5 ? 100 : 10000));
 
     expect(passed(opening, 3000)).toBeCloseTo(0, 0);
+  });
+
+  it("passes what lies well under a one-pole's cutoff, 3 dB down at it and about 12 dB two octaves over it", () => {
+    const gentle = (x: Float64Array): Float64Array => onePole(x, 1000);
+
+    expect([
+      passed(gentle, 100),
+      passed(gentle, 1000),
+      passed(gentle, 4000),
+    ]).toEqual([
+      expect.closeTo(0, 1) as unknown,
+      expect.closeTo(-3, 1) as unknown,
+      expect.closeTo(-12.2, 1) as unknown,
+    ]);
   });
 
   it("lifts or cuts a shelf's side by its decibels", () => {

@@ -3,7 +3,6 @@ import {
   type Signal,
   amplitudeAt,
   energyShares,
-  osc,
   pitch,
   seeded,
 } from "@fz/dev/synth";
@@ -16,7 +15,6 @@ import {
   hann,
   keyNote,
   mixAtLeast,
-  onePole,
   ramp,
   room,
   smoothFade,
@@ -147,19 +145,6 @@ describe("hann", () => {
       middle: expect.closeTo(1, 4) as unknown,
       last: expect.closeTo(0, 12) as unknown,
     });
-  });
-});
-
-describe("onePole", () => {
-  it("passes a tone well under its cutoff, loses 3 dB at it, and about 12 dB two octaves over it, falling 6 dB an octave", () => {
-    const heard = (hz: number): number =>
-      decibels(amplitudeAt(onePole(osc("sine", hz, 0.5), 1000), hz));
-
-    expect([heard(100), heard(1000), heard(4000)]).toEqual([
-      expect.closeTo(0, 1),
-      expect.closeTo(-3, 1),
-      expect.closeTo(-12.2, 1),
-    ]);
   });
 });
 
