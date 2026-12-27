@@ -11,11 +11,12 @@ import {
 import { defineConfig } from "eslint/config";
 
 /**
- * The specs' helpers that play the game, held as the rules are: none yet.
+ * What plays whole games for the specs, and what it sees by, held as the
+ * rules are.
  *
  * @type {readonly string[]}
  */
-const HELD_AS_RULES = [];
+const HELD_AS_RULES = ["src/testing/players/sight.ts"];
 
 export default defineConfig(
   typescript({
