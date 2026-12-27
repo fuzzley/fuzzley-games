@@ -1,0 +1,216 @@
+{
+  "player": "New",
+  "speed": "normal",
+  "seed": 77,
+  "marks": [
+    {
+      "wave": 1,
+      "step": 0,
+      "score": 0,
+      "x": 4.5,
+      "static": 0,
+      "draws": 14,
+      "presses": "",
+      "events": "0,wave,,,,1",
+      "digest": "caabbb05"
+    },
+    {
+      "wave": 2,
+      "step": 1135,
+      "score": 670,
+      "x": 3.200000000000001,
+      "static": 155,
+      "draws": 28,
+      "presses": "-60 s1 ls11 s20 ls1 s149 rs16 s25 rs1 s39 ls4 s39 rs19 s58 rs5 s35 ls3 s66 ls10 s62 rs3 s38 rs9 s26 rs2 s34 rs2 s33 ls49 s27 ls3 s105 ls3 s100 rs14 s123",
+      "events": "1,spark,4.5,1 57,wake,4.24,10.8,s,50,spark 58,spark,3.3,1 103,wake,3.17,8.94,s,50,spark 104,spark,3.3,1 154,wake,3.43,9.77,s,50,spark 155,spark,3.3,1 237,spark,5,1 278,wake,5.14,8.36,s,50,spark 279,spark,4.6,1 361,spark,6.5,1 406,wake,6.14,8.94,s,50,spark 407,spark,7,1 446,wake,6.57,7.8,s,40,spark 447,spark,6.7,1 490,wake,6.91,8.66,s,50,spark 491,spark,6.7,1 573,spark,6,1 619,wake,5.81,9.23,s,50,spark 620,spark,6.9,1 660,wake,7.26,8.1,s,40,spark 661,spark,7.1,1 705,wake,7.15,8.95,s,50,spark 706,spark,7.3,1 788,spark,2.3,1 831,wake,2.71,8.53,s,50,spark 832,spark,2.1,1 832,rock,1.71,8.53,s 859,rock,0.89,7.44,s 867,wake,1.99,7.41,s,40,spark 868,spark,2.1,1 879,roll,2.16,8.37,s 906,roll,1.6,7.28,s 950,spark,1.8,1 1032,spark,3.2,1 1032,land,2.1,0.5,s 1038,land,1.05,0.5,s 1039,cleared,,,,1 1039,wake,2.1,0.5,s 1039,wake,1.05,0.5,s 1114,spark,3.2,1 1135,wave,,,,2",
+      "digest": "6e61a8ab"
+    },
+    {
+      "wave": 3,
+      "step": 2460,
+      "score": 1240,
+      "x": 2.8000000000000007,
+      "static": 351,
+      "draws": 52,
+      "presses": "s8 rs5 s37 rs2 s13 sj1 s27 rs2 s28 ls3 s31 ls5 s74 ls4 s27 rs1 s33 rs4 s25 rs5 s33 rs8 s64 rs12 s26 rs1 s32 ls2 s37 ls10 s23 rs3 s27 rs8 s35 rs2 s40 rs4 s34 rs17 s23 ls7 s31 ls4 s72 rs3 s37 ls15 s18 ls18 s23 ls1 s60 ls28 s7 ls2 s31 ls1 s40 rs19 s72 sj1 s59",
+      "events": "1176,wake,3.11,11.87,s,50,spark 1177,spark,3.7,1 1259,spark,4,1 1341,spark,3.3,1 1390,wake,2.85,9.33,s,50,spark 1391,spark,2.9,1 1408,yawn,5.07,10.26,y 1438,wake,2.55,9.15,s,50,spark 1439,spark,3.3,1 1521,spark,4.7,1 1543,pop,4.95,5.1 1544,spark,4.7,1 1626,spark,6,1 1649,yawn,4.72,9.32,y 1661,wake,5.7,7.27,s,40,spark 1662,spark,5.8,1 1699,yawn,2.95,9.13,y 1702,wake,5.99,8.11,s,40,spark 1703,spark,4.8,1 1731,pop,4.56,6.02 1732,spark,5.1,1 1814,spark,6.1,1 1844,wake,6.11,6.56,s,40,spark 1845,spark,6.5,1 1927,spark,7.5,1 2009,spark,7.1,1 2036,wake,7.52,5.81,s,30,spark 2037,spark,7.4,1 2052,yawn,3.78,7.74,y 2073,yawn,6.07,7.66,y 2119,spark,4.1,1 2142,wake,4.13,5.39,s,30,spark 2143,spark,4,1 2178,wake,3.62,7.25,y,40,spark 2179,spark,4,1 2179,rock,5.6,7.25,y 2187,pop,3.66,2.58 2197,spark,4,1 2206,rock,5.16,6.14,s 2226,roll,4.89,7.06,y 2233,rock,0.82,5.03,s 2253,roll,4.71,5.96,s 2279,spark,0.9,1 2280,roll,0.77,4.85,s 2351,land,1.4,0.5,y 2357,land,4,0.5,s 2361,spark,2.8,1 2363,land,5.15,0.5,s 2364,cleared,,,,2 2364,wake,1.4,0.5,y 2364,wake,4,0.5,s 2364,wake,5.15,0.5,s 2443,spark,2.8,1 2460,wave,,,,3",
+      "digest": "1cf31a40"
+    },
+    {
+      "wave": 4,
+      "step": 4188,
+      "score": 2380,
+      "x": 6.700000000000006,
+      "static": 556,
+      "draws": 65,
+      "presses": "s39 rs4 s35 ls9 s71 ls9 s24 ls8 s65 rs7 s29 rs7 s54 rs6 s34 rs4 s139 ls7 s35 ls1 s63 rs1 s31 rs2 s29 ls7 s56 ls4 s27 ls5 s30 rs12 s20 rs2 s35 ls1 s28 rs7 s66 rs28 s14 rs1 s37 rs14 s33 sj1 s29 rs32 ls1 s39 ls11 s22 ls5 s65 rs3 s81 ls1 s70 rs11 s89 ls14 s114",
+      "events": "2505,wake,3.18,11.6,s,50,spark 2506,spark,3.2,1 2557,wake,3.14,9.97,s,50,spark 2558,spark,2.3,1 2614,stir,2.22,10.8,d 2615,spark,2.3,1 2697,spark,0.6,1 2779,spark,2,1 2819,wake,2.26,8.21,s,40,spark 2820,spark,2,1 2866,wake,1.64,9.07,s,50,spark 2867,spark,3,1 2949,spark,3,1 3031,spark,2.3,1 3079,stir,2.3,9.46,d 3080,spark,2.2,1 3127,wake,1.9,9.32,d,100,spark 3128,spark,2.3,1 3174,wake,2.08,9.19,d,100,spark 3175,spark,2.3,1 3257,spark,1.4,1 3339,spark,2.3,1 3387,wake,2.12,9.57,s,50,spark 3388,spark,2.2,1 3435,wake,2.34,9.43,s,50,spark 3436,spark,2.9,1 3518,spark,5.8,1 3547,wake,6.2,6.11,s,30,spark 3548,spark,5.8,1 3630,spark,7.2,1 3661,wake,7.14,6.78,s,40,spark 3662,spark,8.5,1 3744,spark,6.8,1 3768,wake,6.7,5.47,s,30,spark 3769,spark,6.8,1 3798,wake,6.85,6.39,s,30,spark 3799,spark,6.8,1 3835,stir,6.41,7.28,d 3836,spark,7.1,1 3870,wake,7,7.18,d,80,spark 3871,spark,7.1,1 3871,rock,7.02,8.18,s 3898,rock,8.28,8.1,s 3910,wake,7.3,8.06,s,40,spark 3911,spark,7,1 3925,rock,8.25,7.02,d 3945,roll,8.05,7.96,s 3972,roll,7.61,6.89,d 3993,spark,8.1,1 4075,spark,6.7,1 4075,wake,6.77,1.03,s,100,spark 4091,land,8.1,0.5,d 4092,cleared,,,,3 4092,wake,8.1,0.5,d 4093,spark,6.7,1 4175,spark,6.7,1 4188,wave,,,,4",
+      "digest": "8af0642b"
+    },
+    {
+      "wave": 5,
+      "step": 5086,
+      "score": 3270,
+      "x": 0.5000000000000134,
+      "static": 682,
+      "draws": 83,
+      "presses": "s20 ls18 s17 rs5 s28 ls6 s113 rs2 s102 rs19 s92 ls33 s7 rs5 s62 ls12 s25 rs1 s31 ls4 s10 sj1 s17 ls9 s133 ls12 s114",
+      "events": "4245,wake,6.24,12.8,s,50,spark 4246,spark,5.2,1 4290,wake,5.09,8.92,s,50,spark 4291,spark,4.8,1 4340,wake,4.97,9.69,y,50,spark 4341,spark,4.8,1 4394,wake,4.77,10.43,s,50,spark 4395,spark,4.8,1 4441,wake,4.81,9.21,s,50,spark 4442,spark,5,1 4489,rock,6.99,10.99,t 4493,wake,4.8,9.97,s,50,spark 4494,spark,5,1 4536,roll,6.82,10.77,t 4576,spark,6.9,1 4658,spark,4.1,1 4725,land,6.9,0.5,t 4740,spark,2.9,1 4777,wake,2.91,7.64,s,40,spark 4778,spark,3,1 4778,rock,1.12,9.63,t 4805,rock,1.84,8.5,s 4819,wake,2.94,8.44,s,50,spark 4820,spark,2.4,1 4825,roll,0.8,9.41,t 4852,roll,2.34,8.28,s 4859,wake,2.14,7.85,s,100,spark 4860,spark,1.7,1 4942,spark,1.7,1 4989,land,1.9,0.5,t 4990,cleared,,,,4 4990,wake,6.9,0.5,t 4990,wake,1.9,0.5,t 5024,spark,0.5,1 5086,wave,,,,5",
+      "digest": "887d7f14"
+    },
+    {
+      "wave": 6,
+      "step": 7036,
+      "score": 4570,
+      "x": 8.3,
+      "static": 279,
+      "draws": 104,
+      "presses": "s20 rs31 s5 rs7 rsj1 s59 ls17 s16 ls3 s26 ls5 s35 ls2 s34 rs4 s32 rs10 s101 ls5 s29 ls4 s32 ls2 s30 ls3 s34 rs7 s106 rs8 s104 ls18 s62 rs11 s20 rs12 s19 sj1 s6 ls2 s27 ls7 s32 ls5 s36 ls8 s133 rs16 s54 ls7 s59 ls5 s31 ls3 s39 rs9 s33 rs9 s25 ls1 s30 ls8 s29 ls2 s35 ls6 s27 rs36 s2 ls4 s31 rs19 s23 rs4 s28 ls3 s60 rs14 s127",
+      "events": "5106,spark,0.5,1 5149,ready,4.3,0.5 5150,jolt,4.4,1,,5 5150,arc,4.29,10.4,s,,,4.4,1 5150,arc,4.29,11.33,s,,,4.29,10.33 5150,wake,4.29,10.33,s,100,static 5150,arc,5.29,10.33,s,,,4.29,10.33 5154,wake,4.3,11.07,s,100,static 5154,wake,5.3,10.07,s,100,static 5154,arc,6.3,10.07,s,,,5.3,10.07 5158,arc,6.3,10.8,s,,,6.3,9.8 5158,wake,6.3,9.8,s,100,static 5162,wake,6.29,10.53,s,100,static 5188,spark,4.4,1 5257,wake,3.95,12.67,y,50,spark 5258,spark,2.4,1 5340,spark,1.7,1 5340,yawn,3.12,12.35,y 5405,yawn,6.16,12.1,y 5422,spark,3.1,1 5459,pop,2.81,7.45 5460,spark,3.1,1 5521,wake,3.13,11.65,y,50,spark 5522,spark,2.6,1 5604,spark,1.7,1 5686,spark,2.4,1 5768,spark,3.2,1 5804,yawn,5.02,10.56,y 5850,spark,3.2,1 5932,spark,1.4,1 6014,spark,3.5,1 6096,spark,2.3,1 6178,spark,1.5,1 6215,yawn,5.93,8.97,y 6260,spark,1.8,1 6342,spark,2.4,1 6424,spark,1.9,1 6446,stir,2.15,5.08,d 6447,spark,1.6,1 6529,spark,3.4,1 6548,yawn,6.27,7.69,y 6548,wake,3.27,4.69,d,40,spark 6549,spark,3.3,1 6574,wake,3,5.59,s,30,spark 6575,spark,3.3,1 6657,spark,1.8,1 6685,wake,1.73,6.16,s,30,spark 6686,spark,1.8,1 6768,spark,5.9,1 6800,wake,6.28,6.72,y,40,spark 6801,spark,6.9,1 6801,rock,7.28,5.72,s 6815,stir,7.3,3.66,d 6819,spark,7.2,1 6828,rock,7.24,4.61,s 6831,wake,7.22,3.6,d,40,spark 6837,spark,6.9,1 6848,roll,7.03,5.53,s 6855,wake,6.93,4.51,s,20,spark 6856,spark,6.9,1 6938,spark,8.3,1 6939,land,6.9,0.5,s 6940,cleared,,,,5 6940,wake,6.9,0.5,s 7020,spark,8.3,1 7036,wave,,,,6",
+      "digest": "8c99c91d"
+    },
+    {
+      "wave": 7,
+      "step": 8228,
+      "score": 5870,
+      "x": 5.900000000000008,
+      "static": 0,
+      "draws": 126,
+      "presses": "s3 ls30 s45 rs9 s33 ls6 s35 ls3 lsj1 s31 ls5 s32 ls19 s64 rs15 s90 ls14 s54 ls7 s24 ls3 s33 rs2 s33 ls6 s64 rs39 s38 rs77 s39 rs1 s39 ls4 s294",
+      "events": "7102,spark,5.3,1 7165,wake,4.88,11.76,k,50,spark 7166,spark,5.6,1 7214,wake,5.41,9.55,s,50,spark 7215,spark,5.2,1 7257,wake,4.84,8.37,t,50,spark 7258,spark,4.7,1 7310,wake,4.8,10.14,s,50,spark 7311,spark,2.8,1 7320,rock,3.63,8.1,t 7363,wake,3.22,9.91,s,50,spark 7364,spark,4,1 7367,roll,4.16,7.9,t 7407,wake,4.19,8.72,s,50,spark 7408,spark,4.3,1 7462,wake,4.11,10.49,s,50,spark 7463,spark,3.7,1 7498,land,4.3,0.5,t 7545,spark,2.2,1 7591,wake,1.8,8.93,s,50,spark 7592,spark,1.9,1 7641,wake,1.86,9.72,s,50,spark 7642,spark,1.5,1 7690,wake,1.48,9.51,s,50,spark 7691,spark,1.5,1 7715,push,4.3,0.5,t 7773,spark,3.3,1 7775,push,4.3,0.5,t 7822,wake,4.3,0.5,t,10,push 7855,spark,6.2,1 7892,wake,5.94,7.64,s,40,spark 7893,spark,6.3,1 7893,rock,4.81,8.64,s 7920,rock,5.88,8.52,s 7935,wake,6.03,8.45,s,50,spark 7936,spark,5.9,1 7940,roll,5.09,8.43,s 7947,rock,7.19,8.4,s 7968,wake,5.84,6.81,s,100,spark 7969,spark,5.9,1 7994,roll,7.9,8.2,s 8051,spark,5.9,1 8131,drowsy,5.9,0.5,,,tumbler 8131,land,4.9,0.5,s 8132,cleared,,,,6 8132,wake,4.9,0.5,s 8203,wide,5.9,0.5 8204,spark,5.9,1 8228,wave,,,,7",
+      "digest": "c661a533"
+    },
+    {
+      "wave": 8,
+      "step": 9491,
+      "score": 7650,
+      "x": 6.200000000000007,
+      "static": 223,
+      "draws": 151,
+      "presses": "ls3 s26 rs1 s77 ls10 s55 sj1 s3 ls3 s37 ls6 s35 rs1 s42 rs36 ls5 s30 rs3 s82 rs4 s26 ls6 s114 ls49 s22 ls4 s27 rs4 s35 rs6 s35 ls8 s30 ls3 s28 ls9 s30 rs6 s72 rs38 s4 ls4 s112 rs14 s117",
+      "events": "8267,wake,5.86,12,s,50,spark 8268,spark,5.7,1 8325,stir,5.95,10.96,d 8326,spark,5.7,1 8376,wake,5.48,9.78,s,50,spark 8377,spark,4.7,1 8426,wake,4.92,9.61,s,50,spark 8427,spark,4.4,1 8442,yawn,2.99,9.56,y 8470,wake,4.03,8.46,s,50,spark 8471,spark,3.8,1 8504,rock,7.26,8.35,t 8530,yawn,7.48,9.26,y 8551,roll,7.73,8.18,t 8553,spark,6.4,1 8605,wake,6,10,d,100,spark 8606,spark,7.3,1 8627,pop,7.16,5.02 8628,spark,7.3,1 8638,wake,7.6,3.18,t,100,spark 8646,spark,7.3,1 8690,wake,7.62,8.71,y,50,spark 8691,spark,7.7,1 8724,yawn,2.91,8.59,y 8745,wake,7.99,10.52,s,50,spark 8746,spark,7.1,1 8793,wake,7.17,9.35,s,50,spark 8794,spark,7.1,1 8823,rock,1.45,7.25,t 8870,roll,1.89,7.09,t 8876,spark,2.9,1 8880,pop,3.1,2.04 8894,spark,2.2,1 8925,yawn,2.05,7.9,y 8929,pop,2.13,7.31 8930,spark,1.8,1 8939,wake,1.9,3.11,t,100,spark 8948,spark,2.2,1 8986,wake,2.58,7.69,y,40,spark 8987,spark,2.8,1 9035,wake,2.96,9.52,s,50,spark 9036,spark,2,1 9077,wake,2.06,8.38,s,50,spark 9078,spark,1.7,1 9119,wake,1.41,8.24,s,40,spark 9120,spark,0.8,1 9166,wake,1.14,9.08,s,50,spark 9167,spark,1.4,1 9167,rock,4.14,9.07,d 9194,rock,5.01,8.98,d 9214,roll,4.01,8.91,d 9221,rock,4.96,7.89,d 9241,roll,5.15,8.82,d 9249,spark,4.8,1 9268,roll,4.6,7.73,d 9273,wake,4.56,5.5,d,100,spark 9274,spark,4.8,1 9356,spark,4.8,1 9359,wake,4.59,2.04,d,100,spark 9374,spark,6.2,1 9394,land,4.8,0.5,d 9395,cleared,,,,7 9395,wake,4.8,0.5,d 9456,spark,6.2,1 9491,wave,,,,8",
+      "digest": "7a2ea5fa"
+    },
+    {
+      "wave": 9,
+      "step": 10742,
+      "score": 9170,
+      "x": 7.400000000000003,
+      "static": 349,
+      "draws": 176,
+      "presses": "s16 ls4 s27 ls6 s23 rs1 s32 sj1 s7 ls5 s36 ls7 s26 ls4 s29 ls1 s39 rs14 s64 ls1 s65 ls8 s62 ls9 s169 ls3 s73 rs31 s9 rs7 s105 ls2 s75 ls7 s111 rs16 s156",
+      "events": "9522,wake,6.06,12.53,y,50,spark 9523,spark,5.8,1 9575,stir,6.19,10,d 9576,spark,5.3,1 9625,wake,5.34,9.72,d,100,spark 9626,spark,4.8,1 9708,spark,3.7,1 9747,wake,3.58,8.01,y,40,spark 9748,spark,3.6,1 9759,rock,4.81,7.94,t 9792,wake,3.25,8.75,s,50,spark 9793,spark,5,1 9806,roll,5.3,7.67,t 9824,wake,4.77,6.57,t,100,spark 9825,spark,5,1 9907,spark,4.1,1 9946,wake,3.75,7.85,k,40,spark 9947,spark,4.1,1 10029,spark,3.2,1 10069,wake,3.27,8.28,s,50,spark 10070,spark,3.2,1 10152,spark,2.9,1 10184,stir,2.7,6.75,d 10185,spark,2.9,1 10215,wake,2.93,6.6,d,80,spark 10216,spark,2.9,1 10298,spark,6.7,1 10380,spark,6.5,1 10412,wake,6.84,6.69,s,40,spark 10413,spark,6.5,1 10449,wake,6.74,7.52,s,40,spark 10450,spark,6.5,1 10475,wake,6.05,5.4,s,30,spark 10476,spark,5.8,1 10476,rock,1.07,7.39,s 10503,rock,1.58,6.27,s 10523,roll,1.95,7.17,s 10530,rock,7.06,6.14,s 10550,roll,2.26,6.05,s 10558,spark,5.8,1 10577,roll,7.24,5.92,s 10637,land,5.8,0.5,s 10640,spark,7.4,1 10643,wake,7.51,2.06,s,100,spark 10645,land,4.8,0.5,s 10646,cleared,,,,8 10646,wake,5.8,0.5,s 10646,wake,4.8,0.5,s 10658,spark,7.4,1 10740,spark,7.4,1 10742,wave,,,,9",
+      "digest": "934ad367"
+    },
+    {
+      "wave": 10,
+      "step": 12308,
+      "score": 10940,
+      "x": 4.100000000000015,
+      "static": 506,
+      "draws": 196,
+      "presses": "s21 rs5 s32 sj1 ls1 s73 ls13 s66 ls8 s68 ls5 s31 rs1 s35 rs7 s30 ls3 s107 rs1 s31 ls15 s16 rs5 s33 ls7 s35 ls9 s21 rs5 s33 ls13 s121 rs3 s66 ls7 s105 rs21 s14 ls1 s78 ls7 s33 ls6 s65 sj1 s136 rs14 s157",
+      "events": "10805,wake,7.3,12.4,s,50,spark 10806,spark,7.8,1 10868,wake,7.5,11.8,s,50,spark 10869,spark,7.8,1 10951,spark,6.5,1 10954,yawn,5.83,11.38,y 10973,yawn,2.1,11.29,y 10998,pop,6.15,9.15 10999,spark,5.7,1 11003,rock,4.68,9.15,t 11045,wake,5.26,8.94,t,50,spark 11046,spark,5.2,1 11083,wake,5.14,7.76,s,40,spark 11084,spark,5.3,1 11126,wake,5.38,8.55,s,50,spark 11127,spark,6,1 11180,wake,5.7,10.29,y,50,spark 11181,spark,5.7,1 11234,yawn,2.26,10.03,y 11234,wake,5.26,10.03,s,50,spark 11235,spark,5.7,1 11280,stir,6.1,8.8,d 11281,spark,5.8,1 11325,wake,6.24,8.58,d,100,spark 11326,spark,4.8,1 11367,wake,4.6,8.38,k,50,spark 11368,spark,4.1,1 11415,wake,3.8,9.19,s,50,spark 11416,spark,3.2,1 11451,wake,2.76,7.05,s,40,spark 11452,spark,3.7,1 11491,stir,3.36,7.9,d 11492,spark,2.4,1 11536,wake,2.15,8.73,s,50,spark 11537,spark,2.4,1 11569,yawn,3.28,8.6,y 11619,spark,2.7,1 11654,wake,2.96,7.27,d,80,spark 11655,spark,2.7,1 11671,pop,2.94,3.99 11673,spark,2,1 11706,wake,1.79,7.07,s,40,spark 11707,spark,2,1 11747,wake,2.44,7.91,y,40,spark 11748,spark,2,1 11830,spark,4,1 11866,wake,3.7,7.44,s,40,spark 11867,spark,4,1 11949,spark,2.7,1 11990,wake,2.26,7.96,s,40,spark 11991,spark,2.7,1 11991,rock,3.28,7.96,s 12018,rock,5.81,7.85,s 12038,roll,4.13,7.78,s 12045,rock,7.2,7.75,s 12065,roll,6.3,7.67,s 12073,spark,2.7,1 12092,roll,7.13,7.57,s 12155,spark,4.1,1 12160,land,2.7,0.5,s 12186,land,1.7,0.5,s 12211,land,0.7,0.5,s 12212,cleared,,,,9 12212,wake,2.7,0.5,s 12212,wake,1.7,0.5,s 12212,wake,0.7,0.5,s 12237,spark,4.1,1 12308,wave,,,,10",
+      "digest": "4a3ac109"
+    },
+    {
+      "wave": 11,
+      "step": 13055,
+      "score": 12580,
+      "x": 3.4000000000000146,
+      "static": 609,
+      "draws": 216,
+      "presses": "s41 rs5 s27 rs5 s27 ls2 s30 rs8 s29 ls16 s59 ls22 s8 ls1 s38 rs15 s52 ls7 s31 ls7 s33 rs2 s101 rs9 s26 rs4 s142",
+      "events": "12319,spark,4.1,1 12372,wake,4.3,10.33,s,50,spark 12373,spark,4.6,1 12417,wake,4.83,8.83,s,50,spark 12418,spark,4.9,1 12460,wake,5.02,8.52,t,50,spark 12461,spark,5.7,1 12543,spark,4.1,1 12586,wake,4.39,8.61,s,50,spark 12587,spark,1.9,1 12623,wake,2.3,7.34,s,40,spark 12624,spark,1.8,1 12636,yawn,2.22,8.24,y 12671,stir,2.24,8.99,d 12672,spark,3.3,1 12710,wake,3.65,7.71,s,40,spark 12711,spark,2.6,1 12752,wake,2.44,8.41,s,50,spark 12753,spark,1.9,1 12760,pop,1.96,2.64 12771,spark,1.9,1 12799,wake,2.25,6.07,k,30,spark 12800,spark,2.1,1 12832,stir,2.27,6.88,d 12833,spark,2.1,1 12864,wake,1.89,6.69,y,40,spark 12865,spark,2.1,1 12865,rock,0.81,8.69,s 12892,rock,1.83,7.53,d 12901,wake,1.98,7.48,d,80,spark 12902,spark,3,1 12912,roll,1.61,8.41,s 12919,rock,3.26,6.37,d 12931,wake,3.16,6.3,d,60,spark 12932,spark,3.4,1 12958,wake,3.09,5.6,s,100,spark 12959,spark,3.4,1 12959,cleared,,,,10 13041,spark,3.4,1 13055,wave,,,,11",
+      "digest": "64a88f58"
+    },
+    {
+      "wave": 12,
+      "step": 14224,
+      "score": 14580,
+      "x": 6.300000000000007,
+      "static": 41,
+      "draws": 239,
+      "presses": "s32 rs5 s66 ls12 s30 sj1 s66 ls7 s129 rs7 s30 ls2 s36 rs1 s30 rs9 s26 rs25 s44 rs7 s27 rs4 s38 ls11 s65 ls3 s40 rs13 s115 ls5 lsj1 ls7 s29 rs3 s30 rs17 s68 ls14 s114",
+      "events": "13106,wake,3.04,12.2,y,50,spark 13107,spark,3.9,1 13151,wake,3.91,8.92,t,50,spark 13152,spark,3.9,1 13212,wake,3.71,11.49,s,50,spark 13213,spark,2.7,1 13259,stir,3,9.16,d 13260,spark,2.7,1 13302,rock,5.19,7.85,t 13304,wake,2.79,8.84,d,100,spark 13305,spark,2,1 13349,roll,5.7,7.52,t 13353,wake,1.74,9.49,s,50,spark 13354,spark,2,1 13405,wake,2,10.12,s,50,spark 13406,spark,2.3,1 13451,wake,2.7,8.79,s,50,spark 13452,spark,2.5,1 13452,wake,2.42,1.17,t,100,spark 13470,spark,2.5,1 13500,wake,2.18,6.45,k,30,spark 13501,spark,2.6,1 13517,yawn,5.94,7.35,y 13542,wake,3,8.2,s,40,spark 13543,spark,3.5,1 13625,spark,6.7,1 13649,wake,6.91,5.57,k,30,spark 13650,spark,7,1 13685,wake,6.99,7.4,s,40,spark 13686,spark,7.1,1 13768,spark,5.7,1 13794,wake,5.95,5.88,y,30,spark 13795,spark,5.7,1 13832,wake,5.96,7.7,s,40,spark 13833,spark,7,1 13858,stir,6.77,5.58,d 13859,spark,7,1 13941,ready,6.5,0.5 13941,spark,6.5,1 13942,jolt,6.4,1,,1 13942,arc,6.02,5.18,d,,,6.4,1 13942,wake,6.01,5.18,d,120,static 13942,rock,6.01,7.18,s 13969,rock,5.96,6.05,s 13976,wake,6.07,7.02,s,40,spark 13977,spark,5.7,1 13996,rock,7.77,5.92,s 14003,wake,5.7,5.89,s,30,spark 14004,spark,6,1 14043,roll,7.26,5.7,s 14086,spark,7.7,1 14127,land,7.7,0.5,s 14128,cleared,,,,11 14128,wake,7.7,0.5,s 14168,spark,6.3,1 14224,wave,,,,12",
+      "digest": "b58e80b7"
+    },
+    {
+      "wave": 13,
+      "step": 15701,
+      "score": 16750,
+      "x": 3.1000000000000143,
+      "static": 0,
+      "draws": 270,
+      "presses": "s18 rs7 s31 rs1 s40 rs2 s33 rs1 s43 sj1 s28 ls16 s25 rs6 s27 rs7 s100 ls14 s52 rs7 s24 ls5 s32 ls3 s35 ls4 s36 ls2 s29 rs3 s30 rs5 s74 ls2 s34 ls53 s55 rs4 s71 rs4 s26 ls38 s106 ls7 s34 ls7 s24 rs4 s32 rs11 s27 rs14 s23 ls6 s53 sj1 s100",
+      "events": "14244,wake,6.21,14.27,s,50,spark 14245,spark,6.6,1 14315,wake,6.96,12.97,y,50,spark 14316,spark,7.1,1 14360,wake,7.35,8.71,s,50,spark 14361,spark,7.4,1 14421,stir,7.09,11.37,d 14422,spark,7.4,1 14450,yawn,2.14,8.21,y 14465,rock,5.34,10.12,t 14485,wake,7.63,12.01,y,50,spark 14486,spark,6.4,1 14512,roll,5.97,9.86,t 14568,spark,7.1,1 14571,yawn,1.92,7.52,y 14621,wake,6.77,10.24,d,100,spark 14622,spark,5.9,1 14629,wake,6.26,2.54,t,100,spark 14640,spark,5.7,1 14673,wake,5.91,6.95,s,40,spark 14674,spark,5.7,1 14711,wake,5.75,7.73,s,40,spark 14712,spark,5.9,1 14725,rock,3.46,8.65,t 14748,yawn,2.79,6.52,y 14772,roll,4.03,8.39,t 14794,spark,5.2,1 14835,wake,4.77,8.03,k,40,spark 14836,spark,5,1 14847,yawn,1.6,5.98,y 14898,drowsy,5.8,0.5,,,tumbler 14898,land,4.6,0.5,t 14970,wide,5.7,0.5 14971,spark,5.7,1 15003,push,4.6,0.5,t 15050,wake,4.6,0.5,t,10,push 15053,spark,5.3,1 15091,stir,5.28,7.88,d 15092,spark,5.2,1 15140,yawn,2.05,4.66,y 15147,yawn,0.99,4.63,y 15174,spark,5.6,1 15209,wake,5.83,7.35,d,80,spark 15210,spark,6,1 15292,spark,2.2,1 15306,wake,2.08,3.91,y,20,spark 15310,spark,2.2,1 15325,yawn,2.94,3.82,y 15330,stir,2.11,4.8,d 15331,spark,2.2,1 15350,wake,2.38,4.71,d,40,spark 15351,spark,2.2,1 15364,wake,2.41,3.65,y,20,spark 15369,spark,1.5,1 15406,wake,1.94,7.46,s,40,spark 15407,spark,0.8,1 15442,wake,0.98,7.3,s,40,spark 15443,spark,1.2,1 15443,rock,3.01,6.29,s 15470,rock,3.71,6.17,s 15490,roll,2.41,6.08,s 15497,rock,3.31,4.05,d 15517,roll,3.06,5.96,s 15525,spark,3.7,1 15536,wake,3.45,3.17,s,100,spark 15543,spark,3.5,1 15544,roll,2.9,3.84,d 15553,wake,3.55,3.22,d,100,spark 15561,spark,3.1,1 15604,drowsy,3.1,0.5,,,tumbler 15604,land,4.1,0.5,s 15605,cleared,,,,12 15605,wake,4.1,0.5,s 15676,wide,3.1,0.5 15677,spark,3.1,1 15701,wave,,,,13",
+      "digest": "0c952d21"
+    },
+    {
+      "wave": 14,
+      "step": 17007,
+      "score": 18760,
+      "x": 5.600000000000009,
+      "static": 139,
+      "draws": 294,
+      "presses": "s31 rs8 s22 rs3 s61 ls2 s33 rs9 s20 ls4 s62 rs2 s40 ls6 s75 rs2 s35 rs13 s58 rs8 s34 rs9 s26 ls3 s37 ls5 s166 ls2 s39 ls28 s38 ls6 s33 ls1 s42 rs8 s29 rs5 s30 rs1 s63 sj1 s44 rs14 s148",
+      "events": "15744,wake,3.22,12.73,s,50,spark 15745,spark,3.9,1 15790,wake,4.08,8.97,y,50,spark 15791,spark,4.2,1 15834,wake,4.23,8.68,t,50,spark 15835,spark,4,1 15883,stir,3.7,9.35,d 15884,spark,4.9,1 15924,wake,5.16,8.08,s,40,spark 15925,spark,4.5,1 15971,stir,4.07,8.76,d 15972,spark,4.7,1 16027,stir,5.12,10.39,d 16028,spark,4.1,1 16068,wake,4.35,8.11,d,80,spark 16069,spark,4.1,1 16120,wake,3.7,9.77,d,100,spark 16121,spark,4.8,1 16176,wake,4.4,10.39,s,50,spark 16177,spark,5.6,1 16259,spark,7.3,1 16341,spark,6.5,1 16423,spark,6.5,1 16443,wake,6.94,4.6,s,20,spark 16444,spark,6.5,1 16485,wake,6.3,8.32,s,50,spark 16486,spark,6.3,1 16568,spark,3.5,1 16650,spark,2.8,1 16671,wake,2.71,5.08,s,30,spark 16672,spark,3.6,1 16688,wake,4.02,3.97,d,40,spark 16690,spark,3.6,1 16716,wake,3.29,5.78,s,30,spark 16717,spark,4.1,1 16736,wake,4.24,4.64,k,20,spark 16737,spark,4.2,1 16737,rock,4.23,6.64,s 16761,stir,3.9,5.51,d 16762,spark,4.2,1 16764,rock,6.84,6.49,s 16784,roll,3.44,6.39,s 16791,rock,3.29,5.35,d 16811,roll,5.93,6.24,s 16838,roll,2.7,5.1,d 16844,spark,4.2,1 16855,wake,3.98,3.4,s,100,spark 16862,spark,5.6,1 16876,land,4.2,0.5,s 16910,land,3.2,0.5,d 16911,cleared,,,,13 16911,wake,4.2,0.5,s 16911,wake,3.2,0.5,d 16944,spark,5.6,1 17007,wave,,,,14",
+      "digest": "1f422e16"
+    },
+    {
+      "wave": 15,
+      "step": 18064,
+      "score": 20920,
+      "x": 3.5000000000000155,
+      "static": 272,
+      "draws": 315,
+      "presses": "s38 ls3 s37 ls3 s71 rs12 s62 rs11 s32 rs7 s63 ls14 s27 ls3 s27 rs3 s27 ls30 s39 rs5 s28 rs4 s34 ls3 s28 ls3 s39 ls5 s65 ls3 s37 ls3 s62 ls3 s30 ls4 s35 rs14 s79 sj1 s63",
+      "events": "17018,wake,5.73,13.87,s,50,spark 17019,spark,5.6,1 17072,stir,5.29,10.27,d 17073,spark,5.3,1 17123,stir,5.12,9.77,d 17124,spark,5,1 17172,wake,5.19,9.41,s,50,spark 17173,spark,6.2,1 17195,yawn,1.33,10.24,y 17213,wake,5.88,8.1,s,40,spark 17214,spark,6.2,1 17236,rock,1.27,7.93,t 17257,wake,6.1,8.78,s,50,spark 17258,spark,7.3,1 17283,roll,2.15,7.59,t 17305,wake,7.46,9.42,y,50,spark 17306,spark,8,1 17340,wake,8.02,7.16,t,40,spark 17341,spark,8,1 17379,wake,7.86,7.88,k,40,spark 17380,spark,6.6,1 17393,land,8,0.5,t 17422,wake,6.6,8.61,s,50,spark 17423,spark,6.6,1 17485,yawn,0.7,8.22,y 17505,spark,3.6,1 17532,wake,3.24,5.93,s,30,spark 17533,spark,4.1,1 17559,wake,4.26,5.77,s,30,spark 17560,spark,4.5,1 17586,wake,4.92,5.6,d,60,spark 17587,spark,4.5,1 17618,wake,4.88,6.4,d,60,spark 17619,spark,4.1,1 17654,wake,3.77,7.18,s,40,spark 17655,spark,3.9,1 17684,yawn,1.16,6.99,y 17688,stir,4.08,6.97,d 17689,spark,3.4,1 17721,wake,3.71,6.77,d,80,spark 17722,spark,3.4,1 17747,wake,3.29,5.61,s,30,spark 17748,spark,3.1,1 17772,wake,2.81,5.45,s,30,spark 17773,spark,2.8,1 17801,wake,2.79,6.27,s,30,spark 17802,spark,2.8,1 17802,rock,1.81,6.27,y 17829,rock,6.21,6.1,s 17849,roll,2.3,5.98,y 17856,rock,1.92,4.93,k 17876,roll,6.08,5.81,s 17884,spark,2.1,1 17903,roll,1,4.64,k 17934,land,2.5,0.5,y 17958,land,1.35,0.5,s 17966,spark,3.5,1 17967,land,4.6,0.5,k 17968,cleared,,,,14 17968,wake,8,0.5,t 17968,wake,2.5,0.5,y 17968,wake,1.35,0.5,s 17968,wake,4.6,0.5,k 18048,spark,3.5,1 18064,wave,,,,15",
+      "digest": "785a0b58"
+    },
+    {
+      "wave": 16,
+      "step": 18956,
+      "score": 23070,
+      "x": 0.7000000000000134,
+      "static": 410,
+      "draws": 343,
+      "presses": "s28 rs19 s20 ls4 s34 rs1 s29 ls4 s68 ls9 s30 rs6 s98 rs6 s37 ls4 s60 rs10 s69 rs10 s33 rs3 s59 ls17 s13 ls31 s31 ls1 s33 ls13 s112",
+      "events": "18114,wake,3.9,12.27,s,50,spark 18115,spark,5.4,1 18161,wake,4.95,8.89,t,50,spark 18162,spark,5,1 18211,stir,4.56,9.42,d 18212,spark,4.7,1 18257,wake,4.78,8.99,s,50,spark 18258,spark,4.7,1 18306,wake,4.7,9.53,s,50,spark 18307,spark,3.8,1 18358,stir,3.85,10.04,d 18359,spark,4.4,1 18402,wake,4.17,8.63,s,50,spark 18403,spark,4.4,1 18439,wake,4.81,7.28,d,80,spark 18440,spark,5,1 18480,wake,4.58,7.9,k,40,spark 18481,spark,4.6,1 18524,wake,4.29,8.57,d,100,spark 18525,spark,5,1 18566,wake,4.72,8.25,s,50,spark 18567,spark,5.6,1 18591,yawn,3.75,9.06,y 18649,spark,6.9,1 18679,wake,7.24,6.4,s,30,spark 18680,spark,6.9,1 18680,rock,4.83,8.4,y 18707,rock,4.25,7.19,s 18727,roll,5.3,8.04,y 18734,rock,2.29,5.99,s 18754,roll,3.5,6.84,s 18762,spark,2.5,1 18781,roll,1.7,5.64,s 18783,wake,2.55,4.9,s,100,spark 18784,spark,2.1,1 18842,land,5.2,0.5,y 18859,land,2.1,0.5,s 18860,cleared,,,,15 18860,wake,5.2,0.5,y 18860,wake,2.1,0.5,s 18866,spark,0.7,1 18948,spark,0.7,1 18956,wave,,,,16",
+      "digest": "8202bff3"
+    },
+    {
+      "wave": 17,
+      "step": 20580,
+      "score": 25930,
+      "x": 4.100000000000015,
+      "static": 592,
+      "draws": 365,
+      "presses": "s3 rs7 s59 rs10 s24 rs5 s24 ls6 s25 rs3 s34 rs3 s41 sj1 s33 rs23 s10 ls4 s31 rs2 s27 rs3 s27 rs3 s28 rs1 s28 rs5 s32 rs10 s32 ls1 s101 ls2 s32 ls2 s29 rs1 s39 ls4 s38 rs3 s34 rs3 s68 rs2 s106 ls18 s46 ls14 s15 ls42 s32 ls40 s31 ls5 s27 ls16 s57 rs3 s29 rs3 s28 rs4 s25 sj1 s7 rs5 s26 rs9 s132",
+      "events": "19011,wake,1.01,11.93,k,50,spark 19012,spark,1.4,1 19057,wake,1.79,8.91,t,50,spark 19058,spark,2.4,1 19113,wake,2.15,10.58,s,50,spark 19114,spark,2.3,1 19173,rock,7.12,8.23,t 19174,wake,1.87,11.23,s,50,spark 19175,spark,2.9,1 19220,roll,7.65,7.96,t 19221,wake,3.34,8.95,y,50,spark 19222,spark,2.9,1 19277,wake,3.01,10.63,s,50,spark 19278,spark,4.8,1 19303,yawn,5.15,8.48,y 19332,land,2.9,0.5,t 19360,spark,5.3,1 19379,pop,5.08,4.55 19380,spark,5.6,1 19418,wake,5.93,7.81,y,40,spark 19419,spark,5.7,1 19461,wake,5.51,8.56,s,50,spark 19462,spark,6.6,1 19504,wake,6.94,8.31,s,50,spark 19505,spark,7.1,1 19538,wake,7.03,7.11,k,40,spark 19539,spark,7.1,1 19584,wake,7.48,8.89,s,50,spark 19585,spark,7.1,1 19622,wake,7.11,7.72,s,40,spark 19623,spark,6.9,1 19665,wake,6.96,8.52,s,50,spark 19666,spark,6.7,1 19713,stir,6.51,9.29,d 19714,spark,6.4,1 19761,stir,5.97,9.07,d 19762,spark,6.7,1 19806,wake,6.86,8.86,d,100,spark 19807,spark,7,1 19851,stir,7.34,8.65,d 19852,spark,7,1 19893,wake,7.01,8.46,d,100,spark 19894,spark,7.2,1 19976,spark,6.1,1 20014,wake,5.97,7.89,d,80,spark 20015,spark,5.4,1 20047,wake,5.06,6.74,s,40,spark 20048,spark,4,1 20060,push,2.9,0.5,t 20073,wake,3.71,5.62,s,30,spark 20074,spark,3.9,1 20133,push,2.9,0.5,t 20156,spark,3.9,1 20171,wake,2.9,0.5,t,10,push 20238,spark,3,1 20269,stir,2.98,6.71,d 20270,spark,1.7,1 20289,wake,1.98,4.61,s,20,spark 20290,spark,1.7,1 20320,stir,1.76,6.47,d 20321,spark,2,1 20351,wake,2.39,6.33,d,60,spark 20352,spark,2.3,1 20352,rock,1.38,6.32,d 20379,rock,3.1,6.19,d 20399,roll,1.01,6.1,d 20406,rock,3,5.07,s 20426,roll,3.07,5.98,d 20434,spark,3.2,1 20453,roll,2.68,4.85,s 20455,wake,2.85,4.65,s,100,spark 20456,spark,4.1,1 20466,wake,4.23,3.27,d,100,spark 20474,spark,4.1,1 20483,land,2.7,0.5,d 20484,cleared,,,,16 20484,wake,2.7,0.5,d 20556,spark,4.1,1 20580,wave,,,,17",
+      "digest": "8b81da83"
+    },
+    {
+      "wave": 18,
+      "step": 22006,
+      "score": 28550,
+      "x": 7.400000000000003,
+      "static": 0,
+      "draws": 395,
+      "presses": "s26 rs11 s28 ls2 s136 ls7 s32 ls7 s144 ls18 s17 ls1 s35 rs12 s23 rs8 s32 ls5 s37 ls7 s22 ls6 s26 ls2 s67 rs11 s21 rs4 s30 ls1 s175 rs2 s31 rs1 s33 sj1 ls7 s27 ls10 s139 rs27 rsj1 rs21 s24 ls6 s34 rs28 s81",
+      "events": "20623,wake,4.24,12.73,t,50,spark 20624,spark,5.2,1 20669,wake,5.01,8.96,s,50,spark 20670,spark,5,1 20718,wake,5.01,9.51,t,50,spark 20719,spark,5,1 20770,wake,4.81,10.03,k,50,spark 20771,spark,5,1 20792,rock,4.16,8.86,t 20815,wake,4.65,8.69,t,50,spark 20816,spark,4.3,1 20863,wake,4.3,9.32,k,50,spark 20864,spark,3.6,1 20881,yawn,3.22,9.21,y 20902,pop,3.51,7.8 20903,spark,3.6,1 20948,wake,3.97,8.8,y,50,spark 20949,spark,3.6,1 20997,stir,3.8,9.49,d 20998,spark,1.8,1 21044,stir,1.67,9.21,d 21045,spark,1.8,1 21051,yawn,2.82,8.16,y 21127,spark,3.2,1 21168,stir,3.12,8.44,d 21169,spark,2.5,1 21173,pop,2.54,2.12 21187,spark,2.5,1 21200,yawn,5.71,7.25,y 21227,wake,2.82,8.08,d,80,spark 21228,spark,1.7,1 21266,wake,1.54,7.84,d,80,spark 21267,spark,1.7,1 21292,yawn,3.06,6.68,y 21349,spark,3.2,1 21359,pop,3.12,3.16 21367,spark,3.1,1 21449,spark,3.1,1 21456,yawn,5.83,5.67,y 21531,spark,3.1,1 21546,yawn,3.3,5.12,y 21550,pop,3.37,4.49 21551,spark,3.3,1 21572,wake,3.14,4.96,y,30,spark 21573,spark,3.4,1 21655,spark,1.7,1 21678,stir,1.77,5.31,d 21679,spark,1.7,1 21688,yawn,5.88,4.25,y 21702,wake,2.12,5.16,d,60,spark 21703,spark,1.7,1 21785,spark,1.8,1 21790,ready,2.3,0.5 21812,jolt,4.5,1,,4 21812,arc,4.97,4.49,d,,,4.5,1 21812,wake,4.96,4.48,d,80,static 21812,arc,5.96,4.48,d,,,4.96,4.48 21816,wake,5.88,4.46,d,80,static 21816,arc,6.88,4.46,d,,,5.88,4.46 21818,low 21820,wake,6.8,4.44,d,80,static 21820,arc,7.8,4.44,d,,,6.8,4.44 21824,wake,7.72,4.41,d,80,static 21824,rock,6.72,3.41,y 21849,yawn,6.18,3.26,y 21867,spark,6,1 21871,roll,5.82,3.12,y 21887,drowsy,6,0.5,,,yawn 21909,land,5.5,0.5,y 21910,cleared,,,,17 21910,wake,5.5,0.5,y 21959,wide,7.4,0.5 21960,spark,7.4,1 22006,wave,,,,18",
+      "digest": "3a3e3974"
+    },
+    {
+      "wave": 18,
+      "step": 22998,
+      "score": 29160,
+      "x": 2.3000000000000136,
+      "static": 159,
+      "draws": 407,
+      "presses": "s36 ls4 s30 rs3 s40 rs2 s64 ls19 s11 rs11 s30 rs1 s33 rs4 s32 ls3 s97 ls10 s93 rs13 s18 ls9 s29 rs5 s29 ls5 s71 ls1 s41 rs7 s31 rs1 s11 sj1 s53 rs7 s35 ls1 s38 ls53 s10",
+      "events": "22030,stir,7.79,13,d 22031,spark,7.4,1 22081,stir,6.96,9.6,d 22082,spark,7.3,1 22125,wake,7.51,8.7,d,100,spark 22126,spark,7.5,1 22208,spark,5.6,1 22213,rock,1.12,9.92,t 22225,yawn,7.76,10.81,y 22260,roll,1.68,9.5,t 22287,yawn,1.06,10.26,y 22290,spark,6.8,1 22323,wake,6.95,6.94,d,80,spark 22324,spark,7.2,1 22345,pop,7.47,4.86 22346,spark,6.9,1 22355,wake,6.7,2.95,t,100,spark 22364,spark,6.9,1 22378,yawn,7.65,9.45,y 22398,wake,6.87,7.27,s,40,spark 22399,spark,6.9,1 22416,rock,7.02,8.11,t 22437,wake,7.02,7.92,t,40,spark 22438,spark,5.9,1 22485,yawn,1.51,8.5,y 22520,spark,5.9,1 22558,wake,6.02,7.85,s,40,spark 22559,spark,7.2,1 22584,wake,7.23,5.62,s,30,spark 22585,spark,6.3,1 22597,yawn,7.38,7.5,y 22614,wake,6.4,6.35,s,30,spark 22615,spark,6.8,1 22654,wake,7.02,8,k,40,spark 22655,spark,6.3,1 22666,yawn,2,6.91,y 22692,stir,6.11,7.71,d 22693,spark,6.3,1 22728,low 22729,wake,6.54,7.44,d,80,spark 22730,spark,6.2,1 22757,yawn,7.14,6.23,y 22812,spark,7,1 22821,pop,7.24,2.85 22830,spark,7,1 22850,yawn,1.55,5.54,y 22912,spark,7.6,1 22913,yawn,7.99,5.08,y 22933,wake,7.88,4.93,y,30,spark 22934,spark,7.6,1 22998,over,,,,29160",
+      "digest": "5c0c0cd7"
+    }
+  ]
+}
