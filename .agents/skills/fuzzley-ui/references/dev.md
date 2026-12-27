@@ -45,9 +45,10 @@ Exported by `@fz/dev` entries for workspace `tools/*.spec.ts`, board, layout
 and sound specs:
 
 - **Capturing a script's output in `tools/*.spec.ts`:** `recordingPrinter()` from `@fz/dev/script` returns a `RecordingPrinter` that records `print` and `printError` lines in place of `CONSOLE`
-- **Standing in for `ffmpeg` in sound-build specs:** `fakeFfmpeg` and `missingFfmpeg` (typed `RunProgram`) from `@fz/dev/sounds`, handed to `encodeSprite()`
+- **Standing in for `ffmpeg` in sound-build specs:** `fakeFfmpeg` and `missingFfmpeg` (typed `RunProgram`) from `@fz/dev/sounds`, handed to `encodeSprite()` or `trySoundBuild()`
+- **Running a game's `runSoundBuild()` in `tools/build-sounds.spec.ts`:** `trySoundBuild()` from `@fz/dev/sounds`, handed the game's `run()` (which takes a `SoundBuildIo`), a command line, the spec's recipes and a stand-in for `ffmpeg`, runs it in folders of its own and returns its code, what it printed, and its WAVs and what it shipped, by name
 - **Holding a game's checked-in sound sprite to its recipes in `tools/build-sounds.spec.ts`:** `changedSpriteFiles()` from `@fz/dev/sounds` names the files (each a `SpriteFile`) `writeSoundSprite()` would change in a folder to write a rendered sprite there, none where it matches to the byte
-- **Holding the sprite `runSoundBuild()` shipped to a game's recipes in `tools/build-sounds.spec.ts`:** `builtSpriteOf()` from `@fz/dev/sounds` packs their sounds as the build does (a `BuiltSprite`), and `spriteDigestOf()` writes its WAV's digest as the build ships it
+- **Holding the sprite `runSoundBuild()` shipped to a game's recipes in `tools/build-sounds.spec.ts`:** `builtSpriteOf()` from `@fz/dev/sounds` packs their sounds as the build does (a `BuiltSprite`), `changedBuiltFiles()` names the files (each a `BuiltFile`) the build would change to ship it, its map or its WAV's digest, none where it matches to the byte, and `spriteDigestOf()` writes such a digest
 - **Reading a Phaser board's written rectangles and ready selector without loading Vite or Chrome:** `readRect()`, `readNamedRects()` and `PHASER_CANVAS_READY` (also re-exported by `@fz/dev/layout`) from `@fz/dev/board-page`, which imports nothing
 - **Holding a game's field layout to the checked viewports:** `SHAPES`, `SMALLEST` and `shapesAt()` from `@fz/dev/layout`
 - **Measuring synthesized audio in sound specs:** `measure()`, `loudness()`, `amplitudeAt()`, `seam()`, `spectrum()` and `frames()` from `@fz/dev/synth`

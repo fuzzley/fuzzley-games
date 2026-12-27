@@ -28,7 +28,7 @@ import { RECIPES as PILE } from "./sounds/pile.mjs";
 import { RECIPES as ROWS } from "./sounds/rows.mjs";
 import { smoothFade } from "./sounds/voices.mjs";
 
-/** @import { SoundBuild } from "@fz/dev/sounds" */
+/** @import { SoundBuildIo } from "@fz/dev/sounds" */
 /** @import { Signal } from "@fz/dev/synth" */
 
 /**
@@ -39,13 +39,6 @@ import { smoothFade } from "./sounds/voices.mjs";
  * @property {number} peak Its loudest sample, in dB below full scale, the design's.
  * @property {number} [fadeOut] How long its end fades out, in seconds, 3 ms unless given, longer for a room's tail.
  * @property {() => Signal} make Returns its samples, at any level.
- */
-
-/**
- * Says what the build renders, where, and where it prints, each the build's
- * own unless a spec hands it another.
- *
- * @typedef {Partial<Omit<SoundBuild<Recipe>, "finish" | "encoding">>} BuildIo
  */
 
 /**
@@ -85,7 +78,7 @@ export function finished({ peak, fadeOut = FADE_OUT, make }) {
  * encode fails, having changed none of the game's sounds.
  *
  * @param {readonly string[]} args
- * @param {BuildIo} [io]
+ * @param {SoundBuildIo<Recipe>} [io]
  * @returns {Promise<number>}
  */
 export function run(args, io = {}) {

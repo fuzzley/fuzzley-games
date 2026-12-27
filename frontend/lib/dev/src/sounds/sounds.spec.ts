@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import {
   mkdir,
   mkdtemp,
@@ -7,18 +8,21 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { recordingPrinter } from "../cli/script.ts";
 import { SR, gain, osc, wav } from "../synth/synth_signal.ts";
 import {
+  type BuiltSprite,
   type RunProgram,
   SAMPLE_RATE,
   SPRITE_DIGEST,
   type Sound,
   type SoundBuild,
+  type SoundBuildIo,
   type SpriteToEncode,
   arpeggio,
   builtSpriteOf,
+  changedBuiltFiles,
   changedSpriteFiles,
   encodeSprite,
   endedByGap,
@@ -35,6 +39,7 @@ import {
   spritemapOf,
   takeNames,
   thud,
+  trySoundBuild,
   withBurst,
   writeSoundSprite,
 } from "./sounds.ts";
@@ -748,6 +753,63 @@ describe("spriteDigestOf", () => {
   });
 });
 
+describe("changedBuiltFiles", () => {
+  let folder = "";
+  let spriteFolder = "";
+
+  beforeEach(async () => {
+    folder = await mkdtemp(join(tmpdir(), "fz-built-files-"));
+    spriteFolder = join(folder, "game");
+    await runSoundBuild([], {
+      ...recordingPrinter(),
+      recipes: [{ name: "steady" }],
+      finish: () => steady(0.5),
+      wavFolder: join(folder, "wav"),
+      spriteFolder,
+      runFfmpeg: fakeFfmpeg,
+    });
+  });
+
+  afterEach(async () => {
+    await rm(folder, { recursive: true, force: true });
+  });
+
+  /** Returns a hundredth of a second of a steady level. */
+  const steady = (level: number): Float64Array =>
+    new Float64Array(441).fill(level);
+
+  /** Returns the sprite of one steady sound, of a name and at a level. */
+  const spriteOf = (name: string, level: number): BuiltSprite =>
+    builtSpriteOf([{ name, takes: [steady(level)] }]);
+
+  it("names no file of a folder runSoundBuild() shipped the sprite into", () => {
+    expect(changedBuiltFiles(spriteOf("steady", 0.5), spriteFolder)).toEqual(
+      [],
+    );
+  });
+
+  it("names the digest alone where the sprite's sounds lie where they did but sound otherwise", () => {
+    expect(changedBuiltFiles(spriteOf("steady", 0.25), spriteFolder)).toEqual([
+      SPRITE_DIGEST,
+    ]);
+  });
+
+  it("names the map alone where the sprite's sounds sound as they did but are named otherwise", () => {
+    expect(changedBuiltFiles(spriteOf("level", 0.5), spriteFolder)).toEqual([
+      "sprite.json",
+    ]);
+  });
+
+  it("names each file the folder lacks", () => {
+    const empty = join(folder, "empty");
+
+    expect(changedBuiltFiles(spriteOf("steady", 0.5), empty)).toEqual([
+      "sprite.json",
+      SPRITE_DIGEST,
+    ]);
+  });
+});
+
 describe("runSoundBuild", () => {
   /** Describes a tone, as a spec's recipe. */
   interface Tone {
@@ -914,4 +976,108 @@ describe("runSoundBuild", () => {
       made: await readdir(folder),
     }).toEqual({ code: 2, err: true, made: ["game"] });
   });
+});
+
+describe("trySoundBuild", () => {
+  /** Describes a steady level of a hundredth of a second, as a spec's recipe. */
+  interface Steady {
+    readonly name: string;
+    readonly level: number;
+  }
+
+  /** The recipe the specs build. */
+  const STEADY: Steady = { name: "steady", level: 0.5 };
+
+  /** Returns a level's sound. */
+  function finish({ level }: Steady): Float64Array {
+    return new Float64Array(441).fill(level);
+  }
+
+  /** The folder the last build was given its folders in. */
+  let ranIn = "";
+
+  /** Runs a game's build, whose own recipes and folders the helper stands in for. */
+  function run(
+    args: readonly string[],
+    io: SoundBuildIo<Steady> = {},
+  ): Promise<number> {
+    ranIn = dirname(io.wavFolder ?? "");
+    return runSoundBuild(args, {
+      recipes: [],
+      wavFolder: "",
+      spriteFolder: "",
+      ...io,
+      finish,
+    });
+  }
+
+  /** An ffmpeg that runs, but fails every encode. */
+  const failingFfmpeg: RunProgram = (_, args) =>
+    args.includes("-version")
+      ? Promise.resolve()
+      : Promise.reject(new Error("This ffmpeg has no Vorbis."));
+
+  it("returns the code, the lines printed, and each WAV and each file shipped, by name", async () => {
+    const { code, out, wavs, shipped } = await trySoundBuild(run, [], {
+      recipes: [STEADY],
+      runFfmpeg: fakeFfmpeg,
+    });
+
+    expect({
+      code,
+      out,
+      wavs: [...wavs.keys()].sort(),
+      steady: wavs.get("steady.wav")?.equals(wav(finish(STEADY))),
+      shipped: [...shipped.keys()].sort(),
+      m4a: String(shipped.get("sprite.m4a")),
+    }).toEqual({
+      code: 0,
+      out: [
+        `Wrote 1 sounds to ${join(ranIn, "wav")}.`,
+        `The sprite: 0.0 s, in ${join(ranIn, "wav", "sprite.wav")}.`,
+        `Encoded the sprite into ${join(ranIn, "game")}.`,
+      ],
+      wavs: ["sprite.json", "sprite.wav", "steady.wav"],
+      steady: true,
+      shipped: ["sprite.json", "sprite.m4a", "sprite.ogg", SPRITE_DIGEST],
+      m4a: expect.stringContaining(" -b:a 96k ") as unknown,
+    });
+  });
+
+  it("hands the build its command line", async () => {
+    const { code, wavs } = await trySoundBuild(run, ["--only", "steady"], {
+      recipes: [STEADY],
+      runFfmpeg: fakeFfmpeg,
+    });
+
+    expect({ code, wavs: wavs.size }).toEqual({ code: 2, wavs: 0 });
+  });
+
+  it("hands the build its ffmpeg", async () => {
+    const { code, shipped } = await trySoundBuild(run, [], {
+      recipes: [STEADY],
+      runFfmpeg: missingFfmpeg,
+    });
+
+    expect({ code, shipped: shipped.size }).toEqual({ code: 0, shipped: 0 });
+  });
+
+  // How the build ends, with which ffmpeg, and what it comes to.
+  it.each([
+    ["ships its sprite", fakeFfmpeg, "shipped"],
+    ["throws", failingFfmpeg, "Error: This ffmpeg has no Vorbis."],
+  ] as const)(
+    "removes the folder it ran in where the build %s",
+    async (_, runFfmpeg, end) => {
+      const ended = await trySoundBuild(run, [], {
+        recipes: [STEADY],
+        runFfmpeg,
+      }).then(() => "shipped", String);
+
+      expect({ ended, left: existsSync(ranIn) }).toEqual({
+        ended: end,
+        left: false,
+      });
+    },
+  );
 });

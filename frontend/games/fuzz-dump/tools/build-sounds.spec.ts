@@ -1,15 +1,11 @@
-import { readFileSync, statSync } from "node:fs";
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { statSync } from "node:fs";
 import { join } from "node:path";
-import { recordingPrinter } from "@fz/dev/script";
 import {
-  type RunProgram,
-  SPRITE_DIGEST,
   builtSpriteOf,
+  changedBuiltFiles,
   fakeFfmpeg,
   missingFfmpeg,
-  spriteDigestOf,
+  trySoundBuild,
 } from "@fz/dev/sounds";
 import { SR, type Signal, energyShares, osc, wav } from "@fz/dev/synth";
 import shipped from "../src/scene/sounds/sprite.json";
@@ -123,16 +119,8 @@ describe("the shipped sprite", () => {
     expect(Object.keys(shipped.spritemap)).toEqual(SOUNDS);
   });
 
-  it("lays each sound where the recipes lay it now, to the byte", () => {
-    expect(SPRITE.packed.json).toBe(
-      readFileSync(join(SPRITE_FOLDER, "sprite.json"), "utf8"),
-    );
-  });
-
-  it("was encoded from the sprite the recipes make now: once a recipe changes, `yarn build:sounds` encodes it again", () => {
-    expect(spriteDigestOf(SPRITE.wav)).toBe(
-      readFileSync(join(SPRITE_FOLDER, SPRITE_DIGEST), "utf8"),
-    );
+  it("is laid out and encoded from the sprite the recipes make now, to the byte: once a recipe changes, `yarn build:sounds` ships it again", () => {
+    expect(changedBuiltFiles(SPRITE, SPRITE_FOLDER)).toEqual([]);
   });
 
   it("loops none of its sounds: each plays once, with something the player sees", () => {
@@ -258,115 +246,46 @@ describe("finished", () => {
   });
 });
 
-/** A short, low tone, which a spec builds in place of the game's sounds. */
-const LOW: Recipe = {
-  name: "low",
+/** A short tone, which a spec builds in place of the game's sounds. */
+const TONE: Recipe = {
+  name: "tone",
   peak: -10,
   make: () => osc("sine", 500, 0.05),
 };
 
-/** A shorter, higher tone. */
-const HIGH: Recipe = {
-  name: "high",
-  peak: -20,
-  make: () => osc("sine", 1500, 0.03),
-};
-
 describe("run", () => {
-  let wavFolder = "";
-  let spriteFolder = "";
-
-  beforeEach(async () => {
-    wavFolder = await mkdtemp(join(tmpdir(), "fuzz-dump-sounds-"));
-    spriteFolder = await mkdtemp(join(tmpdir(), "fuzz-dump-sprite-"));
-  });
-
-  afterEach(async () => {
-    await rm(wavFolder, { recursive: true, force: true });
-    await rm(spriteFolder, { recursive: true, force: true });
-  });
-
-  /** Runs the build over the spec's tones, into its folders, with an ffmpeg that runs or none, as where it isn't on the path. */
-  async function build(runFfmpeg: RunProgram = missingFfmpeg) {
-    const printer = recordingPrinter();
-    const code = await run([], {
-      ...printer,
-      recipes: [LOW, HIGH],
-      wavFolder,
-      spriteFolder,
-      runFfmpeg,
-    });
-    return { code, out: printer.out };
-  }
-
-  it("writes each sound, finished, as a WAV named for it, and the sprite of them with its map, leaving the game's as it is without ffmpeg", async () => {
-    const { code, out } = await build();
-
-    const high = await readFile(join(wavFolder, "high.wav"));
-    const spriteWav = await readFile(join(wavFolder, "sprite.wav"));
-    expect({
-      code,
-      out,
-      wavs: (await readdir(wavFolder)).sort(),
-      high: high.equals(wav(finished(HIGH))),
-      spriteBytes: spriteWav.length,
-      map: Object.keys(
-        (
-          JSON.parse(
-            await readFile(join(wavFolder, "sprite.json"), "utf8"),
-          ) as { spritemap: object }
-        ).spritemap,
-      ),
-      game: await readdir(spriteFolder),
-    }).toEqual({
-      code: 0,
-      out: [
-        `Wrote 2 sounds to ${wavFolder}.`,
-        `The sprite: 0.2 s, in ${join(wavFolder, "sprite.wav")}.`,
-        expect.stringContaining("ffmpeg isn't on the path") as unknown,
-      ],
-      wavs: ["high.wav", "low.wav", "sprite.json", "sprite.wav"],
-      high: true,
-      // The two tones, and a tenth of a second after each, the last's too.
-      spriteBytes: 44 + 2 * (0.05 * SR + 0.1 * SR + 0.03 * SR + 0.1 * SR),
-      map: ["low", "high"],
-      game: [],
-    });
-  });
-
-  it("encodes the sprite into the game's sounds with ffmpeg, AAC at 96 kb/s as the design's was, its map and its WAV's digest beside it", async () => {
-    const { code } = await build(fakeFfmpeg);
-
-    const spriteWav = await readFile(join(wavFolder, "sprite.wav"));
-    const shippedText = (file: string): Promise<string> =>
-      readFile(join(spriteFolder, file), "utf8");
-    expect({
-      code,
-      game: (await readdir(spriteFolder)).sort(),
-      m4a: await shippedText("sprite.m4a"),
-      map: await shippedText("sprite.json"),
-      digest: await shippedText(SPRITE_DIGEST),
-    }).toEqual({
-      code: 0,
-      game: ["sprite.json", "sprite.m4a", "sprite.ogg", SPRITE_DIGEST],
-      m4a: expect.stringContaining(" -b:a 96k ") as unknown,
-      map: await readFile(join(wavFolder, "sprite.json"), "utf8"),
-      digest: spriteDigestOf(spriteWav),
-    });
-  });
-
-  it("hands on its command line: asked for the usage, it writes nothing", async () => {
-    const code = await run(["--help"], {
-      ...recordingPrinter(),
-      recipes: [LOW, HIGH],
-      wavFolder,
-      spriteFolder,
+  it("writes each sound, finished, as a WAV named for it, and ships nothing without ffmpeg", async () => {
+    const { code, wavs, shipped } = await trySoundBuild(run, [], {
+      recipes: [TONE],
       runFfmpeg: missingFfmpeg,
     });
 
-    expect({ code, wavs: await readdir(wavFolder) }).toEqual({
-      code: 0,
-      wavs: [],
+    expect({
+      code,
+      tone: wavs.get("tone.wav")?.equals(wav(finished(TONE))),
+      shipped: shipped.size,
+    }).toEqual({ code: 0, tone: true, shipped: 0 });
+  });
+
+  it("encodes the sprite with ffmpeg, AAC at 96 kb/s as the design's was", async () => {
+    const { shipped } = await trySoundBuild(run, [], {
+      recipes: [TONE],
+      runFfmpeg: fakeFfmpeg,
     });
+
+    expect(String(shipped.get("sprite.m4a"))).toContain(" -b:a 96k ");
+  });
+
+  it("hands on its command line: asked for the usage, it prints it and writes nothing", async () => {
+    const { code, out, wavs } = await trySoundBuild(run, ["--help"], {
+      recipes: [TONE],
+      runFfmpeg: missingFfmpeg,
+    });
+
+    expect({
+      code,
+      usage: out.join("\n").startsWith("Usage: yarn build:sounds"),
+      wavs: wavs.size,
+    }).toEqual({ code: 0, usage: true, wavs: 0 });
   });
 });

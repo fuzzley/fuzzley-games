@@ -31,7 +31,7 @@ import { RECIPES as REQUESTS } from "./sounds/requests.mjs";
 import { room, swelled } from "./sounds/voices.mjs";
 import { RECIPES as WEARING } from "./sounds/wearing.mjs";
 
-/** @import { SoundBuild } from "@fz/dev/sounds" */
+/** @import { SoundBuildIo } from "@fz/dev/sounds" */
 /** @import { Signal } from "@fz/dev/synth" */
 
 /**
@@ -43,13 +43,6 @@ import { RECIPES as WEARING } from "./sounds/wearing.mjs";
  * @property {number} rms Its level over its whole length, in dB below full scale, which it is brought to where the shared peak allows.
  * @property {number} [room] The room's level under it, as a multiple of the shared one, 1 unless given.
  * @property {() => Signal} make Returns its samples, dry, at any level.
- */
-
-/**
- * Says what the build renders, where, and where it prints, each the build's
- * own unless a spec hands it another.
- *
- * @typedef {Partial<Omit<SoundBuild<Recipe>, "finish" | "encoding">>} BuildIo
  */
 
 /**
@@ -152,7 +145,7 @@ export function finished({ seconds, rms, room: wet = 1, make }) {
  * encode fails, having changed none of the game's sounds.
  *
  * @param {readonly string[]} args
- * @param {BuildIo} [io]
+ * @param {SoundBuildIo<Recipe>} [io]
  * @returns {Promise<number>}
  */
 export function run(args, io = {}) {

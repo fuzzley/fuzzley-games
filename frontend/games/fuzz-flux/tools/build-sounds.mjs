@@ -28,7 +28,7 @@ import { RECIPES as LEVEL } from "./sounds/level.mjs";
 import { RECIPES as MOVE, NOTE, POP } from "./sounds/move.mjs";
 import { RECIPES as SPECIALS, ZAP } from "./sounds/specials.mjs";
 
-/** @import { Encoding, SoundBuild } from "@fz/dev/sounds" */
+/** @import { Encoding, SoundBuildIo } from "@fz/dev/sounds" */
 /** @import { Signal } from "@fz/dev/synth" */
 /** @import { LadderedRecipe } from "./sounds/ladder.mjs" */
 
@@ -40,13 +40,6 @@ import { RECIPES as SPECIALS, ZAP } from "./sounds/specials.mjs";
  * @property {number} peak Its loudest sample, in dB below full scale.
  * @property {number} [fadeOut] How long its end fades out, in seconds, 12 ms unless given.
  * @property {() => Signal} make Returns its samples, at any level.
- */
-
-/**
- * Says what the build renders, where, and where it prints, each the build's
- * own unless a spec hands it another.
- *
- * @typedef {Partial<Omit<SoundBuild<Recipe>, "finish" | "encoding">>} BuildIo
  */
 
 /**
@@ -110,7 +103,7 @@ export function finished({ peak, fadeOut = FADE_OUT, make }) {
  * encode fails, having changed none of the game's sounds.
  *
  * @param {readonly string[]} args
- * @param {BuildIo} [io]
+ * @param {SoundBuildIo<Recipe>} [io]
  * @returns {Promise<number>}
  */
 export function run(args, io = {}) {
