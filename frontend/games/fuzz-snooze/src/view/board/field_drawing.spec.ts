@@ -10,6 +10,9 @@ import { layoutOf } from "./layout";
 /** A sky of 20 device pixels a width. */
 const LAYOUT = layoutOf(viewport(440, 284, 1));
 
+/** A feel in which no one breathes, so what else moves them stands alone. */
+const BREATHLESS = { ...PINNED_FEEL, breath: 0 };
+
 /** Returns the fuzzballs drawn of a field, a share of the way to its next step. */
 function fuzzballsOf(field: Field, alpha: number): readonly FuzzballDraw[] {
   const { fuzzballs } = new FieldDrawing().draw(
@@ -115,6 +118,57 @@ describe("FieldDrawing", () => {
       drawing.forget();
 
       expect(turnAt(drawing, builtField(), 0)).toBe(0);
+    });
+  });
+
+  describe("at the end of a game", () => {
+    const over = eventOf((events) => {
+      events.add("over", 1200);
+    });
+    const field = builtField({
+      over: true,
+      sleepers: [{ x: 4, y: 1.45 }],
+    });
+
+    /** Returns how high you and the flock's sleeper are drawn at a moment of play, and how tall. */
+    function lieAt(drawing: FieldDrawing, playMs: number): readonly number[][] {
+      const { fuzzballs } = drawing.draw(
+        { field, alpha: 1, playMs },
+        LAYOUT,
+        BREATHLESS,
+      );
+      return allOf(fuzzballs).map((drawn) => [
+        placeOf(LAYOUT, drawn).y,
+        Number(drawn.scaleY.toFixed(3)),
+      ]);
+    }
+
+    it("settles the flock on the rug and nods you off from the moment it hears of it", () => {
+      const drawing = new FieldDrawing();
+      drawing.hear(over, 5000);
+
+      const lands = lieAt(drawing, 5000);
+      const settled = lieAt(drawing, 5800);
+
+      expect(lands).toEqual([
+        [0.5, 1],
+        [1.45, 0.93],
+      ]);
+      expect(settled).toEqual([
+        [0.5, 0.9],
+        [1.33, 0.9],
+      ]);
+    });
+
+    it("draws it settled where the game was over before it came on the board", () => {
+      const drawing = new FieldDrawing();
+      drawing.hear(over, 5000);
+      drawing.forget();
+
+      expect(lieAt(drawing, 5000)).toEqual([
+        [0.5, 0.9],
+        [1.33, 0.9],
+      ]);
     });
   });
 

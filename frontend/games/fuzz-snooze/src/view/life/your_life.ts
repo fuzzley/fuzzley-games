@@ -36,7 +36,7 @@ export class YourLife {
 
   /** Poses you as a frame draws you at a moment. */
   pose(pose: Pose, { you, over, waiting }: YourField, moment: Moment): void {
-    const { playMs, share, feel, tuning } = moment;
+    const { playMs, share, settled, feel, tuning } = moment;
     const moves = !over && !waiting;
     const speed = moves ? (you.x - you.lastX) / STEP_S : 0;
     const pushing = moves ? you.pushing : 0;
@@ -46,7 +46,7 @@ export class YourLife {
     this.posedAt = playMs;
     this.lean = lerp(this.lean, leanAt(speed, pushing, feel), near);
     this.aside = lerp(this.aside, asideAt(speed, pushing, tuning), near);
-    this.sag = lerp(this.sag, drowsy || over ? 1 : 0, near);
+    this.sag = lerp(this.sag, drowsy ? 1 : settled, near);
 
     standAt(pose, lerp(you.lastX, you.x, share), RUG_MIDDLE);
     const breath = over ? this.sag * breathOf(YOUR_ID, moment) : 0;

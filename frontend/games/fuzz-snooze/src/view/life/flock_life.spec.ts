@@ -145,6 +145,60 @@ describe("poseSleeper", () => {
     });
   });
 
+  describe("once the game is over", () => {
+    it("settles 0.12 widths into the rug, sagging as it does", () => {
+      const half = posed({}, { settled: 0.5 });
+      const settled = posed({}, { settled: 1 });
+
+      expect(half.y).toBeCloseTo(8.94);
+      expect(half.wide).toBeCloseTo(1.05);
+      expect(settled.y).toBeCloseTo(8.88);
+      expect(settled.wide).toBeCloseTo(1.06);
+      expect(settled.tall).toBeCloseTo(0.9);
+    });
+
+    it.each<{ what: string; sleeper: Partial<Sleeper> }>([
+      { what: "stirs", sleeper: { stirring: true } },
+      { what: "stretches", sleeper: { stretching: true, yawnIn: 5 } },
+      { what: "rocks", sleeper: { rocking: 5 } },
+      { what: "is struck", sleeper: { staticIn: 3 } },
+    ])("sleeps on, whatever it was at: one that $what", ({ sleeper }) => {
+      const asleep = posed({}, { settled: 1 });
+
+      const settled = posed(sleeper, { settled: 1 });
+
+      expect(settled).toEqual(asleep);
+    });
+
+    it.each<{ what: string; sleeper: Partial<Sleeper> }>([
+      { what: "stirs", sleeper: { stirring: true } },
+      { what: "is struck", sleeper: { staticIn: 3 } },
+    ])(
+      "shuts the eyes of one that $what as it starts to settle",
+      ({ sleeper }) => {
+        const settling = posed(sleeper, { settled: 0.1 });
+
+        expect(settling).toMatchObject({ face: "asleep", lift: 0 });
+      },
+    );
+
+    it("rocks to rest rather than stopping short", () => {
+      const rocking = posed({ rocking: 5 }).turnDegrees;
+
+      const { turnDegrees } = posed({ rocking: 5 }, { settled: 0.75 });
+
+      expect(turnDegrees).toBeCloseTo(rocking / 4);
+    });
+
+    it("breathes on", () => {
+      const talls = [0, 714, 1428, 2142].map(
+        (playMs) => posed({}, { settled: 1, playMs, feel: PINNED_FEEL }).tall,
+      );
+
+      expect(Math.max(...talls) - Math.min(...talls)).toBeGreaterThan(0.02);
+    });
+  });
+
   describe("as static is on its way to it", () => {
     it("opens its eyes wide with its fur raised, whatever it did before", () => {
       const struck = posed({ staticIn: 8, stirring: true, stretching: true });

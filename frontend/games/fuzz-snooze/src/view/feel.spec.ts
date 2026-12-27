@@ -75,6 +75,9 @@ describe("PINNED_FEEL", () => {
       sagWide: 1.06,
       sagTall: 0.9,
 
+      settleMs: 600,
+      settleDrop: 0.12,
+
       ladderHoldsMs: 1500,
       endCardMs: 1200,
     });

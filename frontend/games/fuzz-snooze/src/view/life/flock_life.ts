@@ -13,23 +13,31 @@ import { swungAt } from "./swing";
  * Poses a sleeper of the flock in its place: asleep and breathing, or
  * stretching before it yawns, rocking before it rolls out, one eye open once
  * a spark has made it stir, or wide-eyed as static is on its way to it.
+ *
+ * Once the game is over it leaves off all but its breath, and settles where
+ * the flock landed.
  */
 export function poseSleeper(
   pose: Pose,
   sleeper: Readonly<Sleeper>,
   moment: Moment,
 ): void {
-  const { feel, share } = moment;
+  const { feel, share, settled } = moment;
   const { id, kind, x, y, lastX, lastY } = sleeper;
   standAt(pose, lerp(lastX, x, share), lerp(lastY, y, share));
   if (kind === "sinker") pose.y -= feel.sinkerHangs;
-  const breath = breathOf(id, moment);
+  pose.y -= feel.settleDrop * settled;
   const stretched = stretchOf(sleeper, moment);
-  pose.wide = lerp(feel.asleepWide - breath, feel.stretchWide, stretched);
-  pose.tall = lerp(feel.asleepTall + breath, feel.stretchTall, stretched);
-  pose.turnDegrees = rockOf(sleeper, moment);
-  pose.face = faceOf(sleeper);
-  pose.lift = liftOf(sleeper, feel);
+  const wide = lerp(feel.asleepWide, feel.stretchWide, stretched);
+  const tall = lerp(feel.asleepTall, feel.stretchTall, stretched);
+  const breath = (1 - stretched) * breathOf(id, moment);
+  pose.wide = lerp(wide, feel.sagWide, settled) - breath;
+  pose.tall = lerp(tall, feel.sagTall, settled) + breath;
+  pose.turnDegrees = (1 - settled) * rockOf(sleeper, moment);
+  if (settled === 0) {
+    pose.face = faceOf(sleeper);
+    pose.lift = liftOf(sleeper, feel);
+  }
 }
 
 /** Returns the face a sleeper of the flock wears. */

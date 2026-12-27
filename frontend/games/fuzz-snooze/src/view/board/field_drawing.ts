@@ -20,8 +20,6 @@ import { type FieldFrame, type Frame, clearFrame, createFrame } from "./frame";
  *
  * It is handed each event once, and remembers what it set off until that has
  * played out.
- *
- * Stand-in: the end leaves the flock where it landed.
  */
 export class FieldDrawing {
   /** The frame, written over each time. */
@@ -30,6 +28,8 @@ export class FieldDrawing {
   private readonly pose = createPose();
   /** The moment being drawn, written over each time. */
   private moment: Moment | null = null;
+  /** The play's milliseconds as the game was heard to end, or long ago for one that hasn't been. */
+  private endedAt = -Infinity;
   /** What plays out after the events heard so far. */
   private effects = new Effects();
   /** You, as you have leaned and sagged so far. */
@@ -37,11 +37,13 @@ export class FieldDrawing {
 
   /** Takes an event of the field in, at the milliseconds of play it was heard at, to play out from there. */
   hear(event: Readonly<FieldEvent>, playMs: number): void {
+    if (event.kind === "over") this.endedAt = playMs;
     this.effects.hear(event, playMs);
   }
 
   /** Forgets how you leaned and sagged and what earlier events set off, as another game comes on the board. */
   forget(): void {
+    this.endedAt = -Infinity;
     this.effects = new Effects();
     this.you = new YourLife();
   }
@@ -53,7 +55,12 @@ export class FieldDrawing {
   draw(fieldFrame: FieldFrame, layout: CellFit, feel: Feel): Readonly<Frame> {
     const { frame, pose } = this;
     const { field } = fieldFrame;
-    const moment = (this.moment = momentOf(fieldFrame, feel, this.moment));
+    const moment = (this.moment = momentOf(
+      fieldFrame,
+      feel,
+      this.endedAt,
+      this.moment,
+    ));
     clearFrame(frame);
     for (const napper of field.rug) {
       poseNapper(pose, napper, field.you.x, moment);

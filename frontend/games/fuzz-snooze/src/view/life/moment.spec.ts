@@ -9,12 +9,14 @@ describe("momentOf", () => {
     const moment = momentOf(
       { field, alpha: 0.25, playMs: 900 },
       PINNED_FEEL,
+      -Infinity,
       null,
     );
 
     expect(moment).toEqual({
       playMs: 900,
       share: 0.25,
+      settled: 0,
       feel: PINNED_FEEL,
       tuning: field.tuning,
     });
@@ -28,6 +30,7 @@ describe("momentOf", () => {
       const { share } = momentOf(
         { field, alpha: 0.25, playMs: 0 },
         PINNED_FEEL,
+        -Infinity,
         null,
       );
 
@@ -35,10 +38,34 @@ describe("momentOf", () => {
     },
   );
 
+  describe("once the game is over", () => {
+    /** Returns how far the flock has settled at a moment of play, on a field that is over or not, a game heard to end at some moment. */
+    function settledAt(playMs: number, endedAt: number, over = true): number {
+      const field = builtField({ over });
+      return momentOf({ field, alpha: 0, playMs }, PINNED_FEEL, endedAt, null)
+        .settled;
+    }
+
+    it("settles in 600 ms from its end, fast and then slowing", () => {
+      expect([2000, 2300, 2600, 9000].map((ms) => settledAt(ms, 2000))).toEqual(
+        [0, 0.875, 1, 1],
+      );
+    });
+
+    it("has long settled where it ended before it was drawn", () => {
+      expect(settledAt(0, -Infinity)).toBe(1);
+    });
+
+    it("hasn't settled while the game goes on", () => {
+      expect(settledAt(5000, -Infinity, false)).toBe(0);
+    });
+  });
+
   it("writes each moment over the last", () => {
     const first = momentOf(
       { field: builtField(), alpha: 0, playMs: 0 },
       PINNED_FEEL,
+      -Infinity,
       null,
     );
     const field = builtField({ tuning: { pace: 1.2 } });
@@ -46,6 +73,7 @@ describe("momentOf", () => {
     const next = momentOf(
       { field, alpha: 0.5, playMs: 16 },
       { ...PINNED_FEEL, breath: 0 },
+      -Infinity,
       first,
     );
 
@@ -53,6 +81,7 @@ describe("momentOf", () => {
     expect(next).toEqual({
       playMs: 16,
       share: 0.5,
+      settled: 0,
       feel: { ...PINNED_FEEL, breath: 0 },
       tuning: field.tuning,
     });

@@ -74,6 +74,17 @@ describe("poseNapper", () => {
     expect(turnDegrees).toBe(8);
   });
 
+  it("comes to rest as the flock settles, a push of yours left off", () => {
+    const pushed = PUSH_STEPS;
+
+    const [half, settled] = [0.5, 1].map((share) =>
+      posed({ pushed }, { settled: share }),
+    );
+
+    expect(half).toMatchObject({ turnDegrees: 4, lift: 0.25 });
+    expect(settled).toMatchObject({ turnDegrees: 0, lift: 0 });
+  });
+
   it("leans no further once the push is over", () => {
     expect(posed({ pushed: 2 * PUSH_STEPS })).toMatchObject({
       turnDegrees: 8,

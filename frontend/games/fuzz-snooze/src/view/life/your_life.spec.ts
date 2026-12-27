@@ -1,6 +1,10 @@
 import type { You } from "../../rules/you/you";
 import { STEP_MS } from "../../rules/stepper";
-import { type FieldParts, builtField } from "../../testing/built_field";
+import {
+  AS_STEPPED,
+  type FieldParts,
+  builtField,
+} from "../../testing/built_field";
 import { type Feel, PINNED_FEEL, feelFor } from "../feel";
 import { momentOf } from "./moment";
 import { type Pose, createPose } from "./pose";
@@ -21,7 +25,8 @@ function poseAt(
 ): Pose {
   const field = builtField(parts);
   const pose = createPose();
-  life.pose(pose, field, momentOf({ field, alpha: 1, playMs }, feel, null));
+  const moment = momentOf({ field, alpha: 1, playMs }, feel, -Infinity, null);
+  life.pose(pose, field, moment);
   return pose;
 }
 
@@ -50,11 +55,7 @@ describe("YourLife", () => {
     const field = builtField({ you: { lastX: 2, x: 4 } });
     const pose = createPose();
 
-    new YourLife().pose(
-      pose,
-      field,
-      momentOf({ field, alpha: 0.25, playMs: 0 }, PINNED_FEEL, null),
-    );
+    new YourLife().pose(pose, field, { ...AS_STEPPED, share: 0.25 });
 
     expect(pose.x).toBe(2.5);
   });
@@ -181,7 +182,21 @@ describe("YourLife", () => {
     expect(posed({ wide: 20 })).toMatchObject({ face: "wide", tall: 1 });
   });
 
-  it("nods you off once the game is over: asleep, sagging and breathing", () => {
+  it("nods you off as the flock settles, your eyes shut at once", () => {
+    const field = builtField({ over: true });
+    const pose = createPose();
+
+    new YourLife().pose(pose, field, {
+      ...AS_STEPPED,
+      settled: 0.5,
+      feel: { ...PINNED_FEEL, breath: 0 },
+    });
+
+    expect(pose.face).toBe("asleep");
+    expect(pose.tall).toBeCloseTo(0.95);
+  });
+
+  it("sleeps on once the game is over, sagging and breathing", () => {
     const life = new YourLife();
     const over = { over: true, you: { static: FULL_STATIC, wide: 9 } };
 

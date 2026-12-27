@@ -18,7 +18,6 @@ const STAND_INS_LEFT: readonly string[] = [
   "rules/flocks/flocks.ts flockOfWave",
   "scene/fuzz_snooze_scene.ts FuzzSnoozeScene",
   "scene/painters/disc_painter.ts DiscPainter",
-  "view/board/field_drawing.ts FieldDrawing",
   "view/sounds/field_sounds.ts FieldSounds",
 ];
 

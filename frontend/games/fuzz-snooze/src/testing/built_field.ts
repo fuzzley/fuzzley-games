@@ -24,6 +24,7 @@ export type Built<T extends Place> = Place & Partial<T>;
 export const AS_STEPPED: Moment = {
   playMs: 0,
   share: 1,
+  settled: 0,
   feel: PINNED_FEEL,
   tuning: PINNED_TUNING,
 };
