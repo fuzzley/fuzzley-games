@@ -1,6 +1,6 @@
 // The recorded games: whole games a sketch of the rules played, one for each
 // of its bots at each speed, kept in src/rules/golden/. This reads them, and
-// writes an event as they do.
+// plays them again on the rules, which golden.spec.ts there holds to them.
 //
 // A recorded game is its seed, its speed and a mark for each wave that came
 // and for its end, each with the keys held in every step since the mark
@@ -8,6 +8,7 @@
 
 import { createHash } from "node:crypto";
 import type { FieldEvent } from "../rules/field/events";
+import { layOut, steerField, stepField } from "../rules/field/field";
 import casualNormal from "../rules/golden/casual-normal.json";
 import casualSlow from "../rules/golden/casual-slow.json";
 import newNormal from "../rules/golden/new-normal.json";
@@ -15,6 +16,7 @@ import newSlow from "../rules/golden/new-slow.json";
 import steadyNormal from "../rules/golden/steady-normal.json";
 import steadySlow from "../rules/golden/steady-slow.json";
 import { type Speed, isSpeed } from "../rules/speed";
+import { PINNED_TUNING } from "../rules/tuning";
 import { STILL, type Steer } from "../rules/you/steer";
 import { letterOf } from "./field_picture";
 
@@ -56,6 +58,40 @@ export const RECORDED_GAMES: readonly RecordedGame[] = [
   casualSlow,
   steadySlow,
 ].map(recordedGameOf);
+
+/** Plays a recorded game's presses on the rules, and returns a mark for each of its own, as its file writes one. */
+export function replay(game: RecordedGame): readonly RecordedMark[] {
+  const field = layOut(game.seed, game.speed, PINNED_TUNING);
+  let heard = 0;
+  return game.marks.map(({ presses }) => {
+    const words: string[] = [];
+    const events: FieldEvent[] = [];
+    const hear = (): void => {
+      field.events.forEachSince(heard, (event) => {
+        events.push({ ...event });
+        words.push(wordOf(event, field.steps));
+      });
+      heard = field.events.latest;
+    };
+    hear();
+    for (const steer of steersOf(presses)) {
+      steerField(field, steer);
+      stepField(field);
+      hear();
+    }
+    return {
+      wave: field.wave,
+      step: field.steps,
+      score: field.score,
+      x: field.you.x,
+      static: field.you.static,
+      draws: field.draws,
+      presses,
+      events: words.join(" "),
+      digest: digestOf(events),
+    };
+  });
+}
 
 /** A run of steps as a mark writes it: what is held, `l` or `r` for a slide, `s` for sparks and `j` for a jolt, or `-` for nothing, and for how many steps, one or more. */
 const RUN = /^(?:-|(?=[lrsj])([lr])?(s)?(j)?)([1-9]\d*)$/;

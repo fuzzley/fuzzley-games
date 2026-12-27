@@ -40,6 +40,13 @@ export function landOnRug(field: Field, tumbler: Readonly<Tumbler>): void {
   events.addSleeper("land", { x, y: RUG_MIDDLE }, kind);
 }
 
+/** Wakes everyone on the rug, for no points, as their flock is cleared. */
+export function clearRug({ rug, events }: Field): void {
+  for (const { x, kind } of rug.splice(0)) {
+    events.addWake({ x, y: RUG_MIDDLE }, kind, 0, null);
+  }
+}
+
 /** Returns the place on the rug nearest to one that is clear of the walls, of you and of every napper, trying places at even steps to both sides, the left first; or null for a rug with no room. */
 function placeNear({ you, rug, tuning }: Field, toX: number): number | null {
   const taken = [you.x, ...rug.map(({ x }) => x)];

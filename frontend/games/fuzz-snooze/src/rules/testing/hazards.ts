@@ -1,5 +1,6 @@
 import { standingAt } from "../field/moving";
 import type { Tumbler } from "../hazards/tumblers";
+import type { Yawn } from "../hazards/yawns";
 
 /** Returns a tumbler that comes down at a place on the rug in its next step. */
 export function landingAt(toX: number): Tumbler {
@@ -14,4 +15,9 @@ export function landingAt(toX: number): Tumbler {
     steps: 0,
     side: 1,
   };
+}
+
+/** Returns a yawn that has drifted down low enough to reach whoever is there. */
+export function yawnLowAt(x: number): Yawn {
+  return { ...standingAt({ x, y: 0.9 }), fromX: x, steps: 0 };
 }

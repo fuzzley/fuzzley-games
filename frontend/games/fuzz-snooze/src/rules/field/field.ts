@@ -1,6 +1,8 @@
 import type { EventLogView } from "@fz/core/event_log";
+import { clearWave } from "../flock/clearing";
 import { bringFlock } from "../flock/coming";
 import type { Flock, Sleeper } from "../flock/flock";
+import { landFlock } from "../flock/landing";
 import { moveFlock } from "../flock/motion";
 import type { Napper } from "../hazards/rug";
 import {
@@ -211,25 +213,11 @@ export function steerField(field: Field, steer: Readonly<Steer>): void {
  * yawn; its tumblers rock and roll out; it lands; its wave is cleared, or
  * the next one comes; tumblers fall; yawns drift; and sparks climb. The
  * order settles what a step comes to, so a game played again plays the same.
- *
- * Stand-in: no flock lands or is cleared.
  */
 export function stepField(field: Field): void {
   if (field.waiting) return;
   settleAll(field);
-  if (field.over) return;
-  field.steps += 1;
-  const isDrowsy = passDrowsiness(field);
-  const stopped = slideYou(field, isDrowsy);
-  buildStatic(field, isDrowsy);
-  pushNapper(field, stopped);
-  if (field.joltAsked && !isDrowsy && isStaticFull(field)) fireJolt(field);
-  field.joltAsked = false;
-  sendSpark(field, isDrowsy);
-  if (field.flock !== null) stepFlock(field, field.flock, isDrowsy);
-  dropTumblers(field);
-  driftYawns(field);
-  climbSparks(field);
+  if (!field.over) playStep(field);
 }
 
 /**
@@ -248,16 +236,44 @@ export function holdField(field: Field): void {
   settleAll(field);
 }
 
-/** Moves the flock on by a step, with all its sleepers do in it once it has come in. */
+/** Plays a step of a game that is under way. */
+function playStep(field: Field): void {
+  field.steps += 1;
+  const isDrowsy = passDrowsiness(field);
+  const stopped = slideYou(field, isDrowsy);
+  buildStatic(field, isDrowsy);
+  pushNapper(field, stopped);
+  if (field.joltAsked && !isDrowsy && isStaticFull(field)) fireJolt(field);
+  field.joltAsked = false;
+  sendSpark(field, isDrowsy);
+  if (field.flock === null) waitForFlock(field);
+  else stepFlock(field, field.flock, isDrowsy);
+  if (field.over) return;
+  dropTumblers(field);
+  driftYawns(field);
+  climbSparks(field);
+}
+
+/** Counts the empty sky a step on to the next wave, which comes in its time. */
+function waitForFlock(field: Field): void {
+  field.gap -= 1;
+  if (field.gap <= 0) bringFlock(field);
+}
+
+/** Moves the flock on by a step, with all its sleepers do in it, up to its landing or its clearing. */
 function stepFlock(field: Field, flock: Flock, isDrowsy: boolean): void {
   const wasComing = flock.coming;
   moveFlock(flock, field.tuning);
   runStatic(field, flock);
-  if (wasComing) return;
-  takeYawnersTurn(field, flock, isDrowsy);
-  takeTumblersTurn(field, flock);
-  takeLastFewsTurn(field, flock);
-  rockSleepers(field, flock);
+  if (!wasComing) {
+    takeYawnersTurn(field, flock, isDrowsy);
+    takeTumblersTurn(field, flock);
+    takeLastFewsTurn(field, flock);
+    rockSleepers(field, flock);
+    landFlock(field, flock);
+  }
+  const isCleared = flock.sleepers.length + field.tumblers.length === 0;
+  if (isCleared) clearWave(field);
 }
 
 /** Has each thing's last place be its place now, as a step begins and as nothing is to be drawn on its way. */

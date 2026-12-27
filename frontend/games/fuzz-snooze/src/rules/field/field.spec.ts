@@ -1,3 +1,5 @@
+import { playSteps } from "../../testing/field_picture";
+import { landingAt, yawnLowAt } from "../testing/hazards";
 import { PINNED_TUNING } from "../tuning";
 import { STILL } from "../you/steer";
 import { type Field, holdField, layOut, steerField, stepField } from "./field";
@@ -125,6 +127,25 @@ describe("stepField", () => {
       expect(field.steps).toBe(0);
     },
   );
+
+  it("lands a tumbler before a yawn drifts, where both reach you", () => {
+    const field = fieldInPlay();
+    field.tumblers.push(landingAt(field.you.x));
+    field.yawns.push(yawnLowAt(field.you.x));
+
+    const events = playSteps(field, 1);
+
+    expect(events[0]).toMatchObject({ kind: "drowsy", by: "tumbler" });
+  });
+
+  it("drifts a yawn onto you before your spark climbs to pop it", () => {
+    const field = fieldInPlay();
+    field.yawns.push(yawnLowAt(field.you.x));
+
+    const events = playSteps(field, 1, { sparks: true });
+
+    expect(events.map(({ kind }) => kind)).toEqual(["spark", "drowsy"]);
+  });
 });
 
 describe("stepField once the game is over", () => {

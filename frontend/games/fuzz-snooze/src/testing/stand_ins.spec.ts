@@ -13,7 +13,6 @@ const SRC = join(import.meta.dirname, "..");
 const STAND_INS_LEFT: readonly string[] = [
   "app/board/board.component.ts BoardComponent",
   "app/play/game.service.ts GameService",
-  "rules/field/field.ts stepField",
   "scene/fuzz_snooze_scene.ts FuzzSnoozeScene",
   "scene/painters/disc_painter.ts DiscPainter",
 ];
