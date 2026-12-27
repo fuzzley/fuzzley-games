@@ -3,8 +3,9 @@ import { nodeTests } from "./src/presets/vitest.ts";
 
 export default defineConfig(
   nodeTests({
-    // What only a browser runs: the layout check's waits, and the sound
-    // lab's page, whose mix, notes and player have specs of their own
+    // What only a browser runs: the functions the layout check sends to a
+    // page, though their spec runs all but scrolling() in jsdom, and the
+    // sound lab's page, whose mix, notes and player have specs of their own
     // (src/sound_lab/sound_lab_mix.ts, src/sound_lab/sound_lab_notes.ts,
     // src/sound_lab/sound_lab_player.ts).
     exclude: ["src/browser/layout_page.ts", "src/sound_lab/sound_lab_page.ts"],
