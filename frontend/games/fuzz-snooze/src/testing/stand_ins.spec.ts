@@ -18,7 +18,6 @@ const STAND_INS_LEFT: readonly string[] = [
   "rules/flocks/flocks.ts flockOfWave",
   "scene/fuzz_snooze_scene.ts FuzzSnoozeScene",
   "scene/painters/disc_painter.ts DiscPainter",
-  "view/sounds/field_sounds.ts FieldSounds",
 ];
 
 /** What marks a stand-in, and the name of what its doc comment is on, where that is exported: no mark is passed over for having none. */
