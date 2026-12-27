@@ -13,7 +13,7 @@ const LAYOUT = layoutOf(viewport(390, 780));
 /** Returns a painter of a sky laid out on a phone, its art baked at that size and drawn so many times as large. */
 async function placedSky(zoom = 1): Promise<SkyPainter> {
   const { scene, layer } = await runArtScene(LAYOUT.cell / zoom);
-  const sky = new SkyPainter(scene, layer);
+  const sky = new SkyPainter(scene, layer, scene.add.layer());
   sky.place(LAYOUT, zoom);
   return sky;
 }
@@ -38,6 +38,18 @@ describe("SkyPainter", () => {
         height: height + 2 * frame,
       },
     ]);
+  });
+
+  it("lays the edge along the sky's top over all else as well", async () => {
+    const { lintel } = await placedSky();
+
+    const { x, y, width, frame } = LAYOUT;
+    expect(boundsOf(lintel)).toEqual({
+      x: x - frame,
+      y: y - frame,
+      width: width + 2 * frame,
+      height: frame,
+    });
   });
 
   it.each([1, 2])(
@@ -74,12 +86,20 @@ describe("SkyPainter", () => {
     );
   });
 
-  it("draws the ground over the edge, and the specks and the rug over the ground", async () => {
+  it("draws the ground over the edge, the specks and the rug over the ground, and the edge along the top in the layer over all else", async () => {
     const { scene, layer } = await runArtScene();
+    const over = scene.add.layer();
 
-    const { edge, ground, specks, rug } = new SkyPainter(scene, layer);
+    const { edge, ground, specks, rug, lintel } = new SkyPainter(
+      scene,
+      layer,
+      over,
+    );
 
-    expect(layer.getChildren()).toEqual([edge, ground, ...specks, rug]);
+    expect([layer, over].map((parts) => parts.getChildren())).toEqual([
+      [edge, ground, ...specks, rug],
+      [lintel],
+    ]);
   });
 
   it("colors the ground, its edge and its specks in a palette", async () => {
@@ -89,8 +109,12 @@ describe("SkyPainter", () => {
 
     expect({
       ground: sky.ground.fillColor,
-      edge: sky.edge.fillColor,
+      edge: [sky.edge.fillColor, sky.lintel.fillColor],
       specks: [...new Set(sky.specks.map(({ fillColor }) => fillColor))],
-    }).toEqual({ ground: DARK.ground, edge: DARK.edge, specks: [DARK.speck] });
+    }).toEqual({
+      ground: DARK.ground,
+      edge: [DARK.edge, DARK.edge],
+      specks: [DARK.speck],
+    });
   });
 });

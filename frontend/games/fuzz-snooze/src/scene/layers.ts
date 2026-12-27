@@ -19,8 +19,15 @@ export const SPRITE_LISTS = keysOf(SPRITES_AT_FIRST);
 export type SpriteList = (typeof SPRITE_LISTS)[number];
 
 /**
- * The layers the scene is drawn in, back to front: all that lies still, in
+ * The layers the scene is drawn in, back to front: the sky and the rug, in
  * one, then the fuzzballs, then each list of sprites and the bolts, in the
- * order the frame gives them.
+ * order the frame gives them, and over them the edge along the sky's top,
+ * from behind which all that comes in above it comes.
  */
-export const LAYERS = ["sky", "fuzzballs", ...SPRITE_LISTS, "bolts"] as const;
+export const LAYERS = [
+  "sky",
+  "fuzzballs",
+  ...SPRITE_LISTS,
+  "bolts",
+  "lintel",
+] as const;

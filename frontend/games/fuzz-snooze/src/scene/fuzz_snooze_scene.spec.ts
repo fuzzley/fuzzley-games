@@ -131,6 +131,20 @@ describe("FuzzSnoozeScene", () => {
       });
     });
 
+    it("cuts off what is above the sky's edge, where the sky is laid out again too", async () => {
+      const { shell, run, scene } = await startSky();
+      const before = scene.cameras.main.y;
+
+      const insets = { top: 60, right: 0, bottom: 0, left: 0 };
+      shell.chrome = insets;
+      run.advance(16);
+
+      const layouts = [layoutFor(scene), layoutFor(scene, { insets })];
+      expect([before, scene.cameras.main.y]).toEqual(
+        layouts.map(({ y, frame }) => y - frame),
+      );
+    });
+
     it("lays the sky out once while nothing changes", async () => {
       const { shell, run } = await startSky();
 
@@ -227,6 +241,14 @@ describe("FuzzSnoozeScene", () => {
       ]);
     });
 
+    it("draws the edge along the sky's top over all of them", async () => {
+      const { scene } = await startSky();
+
+      expect(scene.children.getChildren().at(-1)).toBe(
+        scene.sky.lintel.displayList,
+      );
+    });
+
     it("draws a spark as large as the sky where that is larger than the art is ever baked", async () => {
       const { scene } = await startLargestSky(
         stillShell({ sparks: [{ x: 2, y: 5 }] }),
@@ -245,6 +267,22 @@ describe("FuzzSnoozeScene", () => {
       run.advance(16);
 
       expect(colorsOf(scene.bolts.graphics)).toEqual([LIGHT.static]);
+    });
+
+    it.each([
+      ["shakes all that is drawn after a jolt", true],
+      ["shakes nothing where the player wants less motion", false],
+    ])("%s", async (_, welcomesMotion) => {
+      const shell = stillShell();
+      shell.welcomesMotion = welcomesMotion;
+      const { run, scene } = await startSky(shell);
+      const { main } = scene.cameras;
+      const atRest = `${main.x}, ${main.y}`;
+
+      shell.field.events.addJolt({ x: 4.5, y: 1 }, 0);
+      run.advance(32, 16);
+
+      expect(`${main.x}, ${main.y}` !== atRest).toBe(welcomesMotion);
     });
 
     it("forgets what the last game set off as another begins", async () => {
