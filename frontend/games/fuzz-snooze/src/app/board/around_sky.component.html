@@ -1,0 +1,14 @@
+@let laid = parts();
+@if (laid.arrangement === "stacked") {
+  <div class="row" [style]="laid.readouts">
+    <ng-container [ngTemplateOutlet]="readouts" />
+  </div>
+} @else {
+  <div class="column" [style]="laid.left">
+    <ng-container [ngTemplateOutlet]="readouts" />
+  </div>
+}
+
+<ng-template #readouts>
+  <app-readouts [score]="shown().score" [wave]="shown().wave" />
+</ng-template>

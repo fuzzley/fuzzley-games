@@ -20,7 +20,7 @@ import { cssRectStyle, rectAttribute } from "@fz/phaser/layout";
 import { ThemeService } from "@fz/ui/theme";
 import { STILL } from "../../rules/you/steer";
 import type { FuzzSnoozeSceneOptions } from "../../scene/fuzz_snooze_scene";
-import { type CssLayout, layoutOf } from "../../view/board/layout";
+import { type CssLayout, cssLayoutOf, layoutOf } from "../../view/board/layout";
 import { ART_ROLES, artPalette } from "../../view/colors/art_palette";
 import { PINNED_FEEL } from "../../view/feel";
 import { DEFAULT_TOUCH } from "../../view/input/touch";
@@ -28,6 +28,7 @@ import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
 import { type BoardCard, BoardCardComponent } from "./board_card.component";
+import { showAlike, shownField } from "./shown_field";
 
 /** The shell's own sounds, of which none is asked for yet. */
 const NO_SOUNDS: readonly never[] = [];
@@ -84,15 +85,15 @@ export class BoardComponent {
   /** The device pixels to a CSS pixel the canvas renders at, as the board last measured it, or as the display has it until then, which the layout check reads. */
   protected readonly pixelRatio = this.room.pixelRatio;
 
-  /**
-   * Lays the placeholder's sky where the scene will lay its own on the
-   * canvas as last measured, by the view's own numbers rather than a copy of
-   * them in CSS, or nowhere before it is measured.
-   */
-  protected readonly placeholderStyle = computed(() => {
-    const viewport = this.room.viewport();
-    return viewport && cssRectStyle(layoutOf(viewport).css);
-  });
+  private readonly shownState = signal(
+    shownField(this.game.frame().field, PINNED_FEEL),
+    {
+      equal: showAlike,
+    },
+  );
+
+  /** The game as what stands around the sky shows it, as the last frame left it. */
+  readonly shown = this.shownState.asReadonly();
 
   /** Where the scene last laid the sky out, in CSS pixels on the canvas. */
   private readonly laidOut = signal<CssLayout | null>(null);
@@ -103,10 +104,20 @@ export class BoardComponent {
     return layout && rectAttribute(layout.sky);
   });
 
-  /** Lays the focus ring and the cards over the sky where the scene drew it, or where the placeholder shows it until then. */
+  /**
+   * Where the sky lies, and all that stands around it: as the scene last laid
+   * them out or, until it has, as it will on the canvas as last measured, or
+   * null before it is measured.
+   */
+  readonly layout = computed<CssLayout | null>(() => {
+    const viewport = this.room.viewport();
+    return this.laidOut() ?? (viewport && cssLayoutOf(layoutOf(viewport)));
+  });
+
+  /** Lays the placeholder, the focus ring and the cards over the sky. */
   protected readonly skyStyle = computed(() => {
-    const layout = this.laidOut();
-    return layout ? cssRectStyle(layout.sky) : this.placeholderStyle();
+    const layout = this.layout();
+    return layout && cssRectStyle(layout.sky);
   });
 
   /** Whether the player pressed Play, or Enter as it, which puts the card the game starts from away for good. */
@@ -138,6 +149,7 @@ export class BoardComponent {
   private readonly sceneOptions: FuzzSnoozeSceneOptions = {
     tick: (deltaMs, steer, hear) => {
       this.game.tick(deltaMs, this.card() === "start" ? STILL : steer, hear);
+      this.shownState.set(shownField(this.game.frame().field, PINNED_FEEL));
     },
     frame: () => this.game.frame(),
     run: () => this.game.runs(),

@@ -1,7 +1,7 @@
 <fz-phaser-canvas #canvas [scene]="scene" [options]="hostOptions">
   <!-- The empty sky, laid where the scene lays it, until the scene draws. -->
   <div fzCanvasPlaceholder aria-hidden="true">
-    <div class="sky" [style]="placeholderStyle()"></div>
+    <div class="sky" [style]="skyStyle()"></div>
   </div>
 </fz-phaser-canvas>
 <div class="ring" [style]="skyStyle()"></div>

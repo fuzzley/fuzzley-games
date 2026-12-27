@@ -5,8 +5,8 @@ import {
   openBarMenu,
   shellSpecProviders,
 } from "@fz/game-ui/testing";
-import { provideFakePhaserCanvas } from "@fz/phaser/testing";
-import { renderOnceFirst } from "@fz/ui/testing";
+import { provideFakePhaserCanvas, watchResizes } from "@fz/phaser/testing";
+import { figures, renderOnceFirst } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { startPlay } from "../testing/start_play";
@@ -125,6 +125,28 @@ describe("AppComponent", () => {
       compact: host.classList.contains("compact"),
       bar: host.dataset["bar"],
     }).toEqual(framed);
+  });
+
+  it("shows nothing around the sky until the board is measured", async () => {
+    await renderApp();
+
+    expect(screen.queryAllByRole("term")).toEqual([]);
+  });
+
+  describe("around the sky, as measured", () => {
+    watchResizes();
+
+    it("shows the score and the wave, outside the board, where a screen reader reads them", async () => {
+      await renderApp();
+
+      expect(figures()).toEqual([
+        ["Score", "0"],
+        ["Wave", "1"],
+      ]);
+      expect(screen.getByRole("application")).not.toContainElement(
+        screen.getByText("Score"),
+      );
+    });
   });
 
   it("opens the settings from the bar's menu", async () => {

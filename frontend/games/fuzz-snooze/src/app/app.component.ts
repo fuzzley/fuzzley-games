@@ -5,13 +5,15 @@ import { GameViewportService } from "@fz/game-ui/viewport";
 import { AnnouncerComponent } from "@fz/ui/announcer";
 import { ConfirmDialogComponent } from "@fz/ui/confirm";
 import { BarComponent } from "./bar/bar.component";
+import { AroundSkyComponent } from "./board/around_sky.component";
 import { BoardComponent } from "./board/board.component";
 import { GameService } from "./play/game.service";
 import { SettingsComponent } from "./settings/settings.component";
 
 /**
- * Shows the game: the bar, the board in the room the bar leaves it, the live
- * region that says what happens, and the dialogs.
+ * Shows the game: the bar, the board in the room the bar leaves it with what
+ * stands around the sky, the live region that says what happens, and the
+ * dialogs.
  *
  * The board takes the focus as a game begins, as the page loads or after a
  * new game, after the bar's Resume, and whenever the last dialog over it
@@ -22,6 +24,7 @@ import { SettingsComponent } from "./settings/settings.component";
   selector: "app-root",
   imports: [
     AnnouncerComponent,
+    AroundSkyComponent,
     BarComponent,
     BoardComponent,
     BugReportDialogComponent,

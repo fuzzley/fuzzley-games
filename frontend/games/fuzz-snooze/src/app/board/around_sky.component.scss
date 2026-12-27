@@ -1,0 +1,17 @@
+// Over the board, each where the layout has it, and laid out as a row of it
+// or a column.
+.row,
+.column {
+  display: flex;
+  position: absolute;
+  pointer-events: none;
+}
+
+.column {
+  flex-direction: column;
+}
+
+// The readouts take what the rest of their row or column leaves.
+app-readouts {
+  flex: 1;
+}

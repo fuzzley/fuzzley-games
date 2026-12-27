@@ -1,0 +1,9 @@
+<!-- Not a live region: the announcer says what a player needs to hear. -->
+<dl class="readouts">
+  @for (readout of readouts(); track readout.label) {
+    <div class="readout">
+      <dt>{{ readout.label }}</dt>
+      <dd>{{ readout.value }}</dd>
+    </div>
+  }
+</dl>

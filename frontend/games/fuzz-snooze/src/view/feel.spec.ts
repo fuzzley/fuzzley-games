@@ -78,6 +78,7 @@ describe("PINNED_FEEL", () => {
       settleMs: 600,
       settleDrop: 0.12,
 
+      flockNamedMs: 2600,
       ladderHoldsMs: 1500,
       endCardMs: 1200,
     });

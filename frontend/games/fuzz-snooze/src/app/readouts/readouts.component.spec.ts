@@ -1,0 +1,26 @@
+import { figures } from "@fz/ui/testing";
+import { render } from "@testing-library/angular";
+import { ReadoutsComponent } from "./readouts.component";
+
+describe("ReadoutsComponent", () => {
+  it("shows the score, the wave and the best as a player reads them", async () => {
+    await render(ReadoutsComponent, {
+      inputs: { score: 16_200, wave: 12, best: 21_350 },
+    });
+
+    expect(figures()).toEqual([
+      ["Score", "16,200"],
+      ["Wave", "12"],
+      ["Best", "21,350"],
+    ]);
+  });
+
+  it("leaves the best out while there is none", async () => {
+    await render(ReadoutsComponent, { inputs: { score: 0, wave: 1 } });
+
+    expect(figures()).toEqual([
+      ["Score", "0"],
+      ["Wave", "1"],
+    ]);
+  });
+});

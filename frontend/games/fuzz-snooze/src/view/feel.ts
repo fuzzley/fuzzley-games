@@ -164,6 +164,8 @@ export interface Feel {
 
   // Pacing the scene and the shell share.
 
+  /** How long a wave's flock is named once it has come, time to read it. */
+  readonly flockNamedMs: number;
   /** How long after a wake the next one still climbs the notes, rather than starting them again. */
   readonly ladderHoldsMs: number;
   /** How long after the end its card waits to open. */
@@ -245,6 +247,7 @@ export const PINNED_FEEL: Feel = {
   settleMs: 600,
   settleDrop: 0.12,
 
+  flockNamedMs: 2600,
   ladderHoldsMs: 1500,
   endCardMs: 1200,
 };

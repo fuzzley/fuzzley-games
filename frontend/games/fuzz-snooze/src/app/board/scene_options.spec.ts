@@ -33,20 +33,24 @@ vi.mock(import("../../scene/fuzz_snooze_scene"), async (importOriginal) => {
 /** What a player holding sparks asks for in a frame, which starts a game that waits. */
 const SPARKING: Steer = { ...STILL, sparks: true };
 
-/** Renders the board on a fake canvas, and waits for it to settle. */
-async function renderBoard(): Promise<void> {
+/** Renders the board on a fake canvas, waits for it to settle, and returns it. */
+async function renderBoard(): Promise<BoardComponent> {
   const { fixture } = await render(BoardComponent, {
     providers: [provideFakePhaserCanvas()],
   });
   await fixture.whenStable();
+  return fixture.componentInstance;
 }
 
-/** Renders the board, has it make the scene it hands its canvas, and returns the options it made the scene with. */
-async function sceneOptions(): Promise<FuzzSnoozeSceneOptions> {
-  await renderBoard();
+/** Renders the board, has it make the scene it hands its canvas, and returns it with the options it made the scene with. */
+async function renderScene(): Promise<{
+  board: BoardComponent;
+  options: FuzzSnoozeSceneOptions;
+}> {
+  const board = await renderBoard();
   await TestBed.inject(FakePhaserCanvas).host.latest.source();
   if (!handed.options) throw new Error("The board made no scene.");
-  return handed.options;
+  return { board, options: handed.options };
 }
 
 /** Plays a frame of a step, steered. */
@@ -80,7 +84,7 @@ describe("the board's scene", () => {
   });
 
   it("starts no game behind the card it starts from, whatever steers", async () => {
-    const options = await sceneOptions();
+    const { options } = await renderScene();
 
     playFrame(options, SPARKING);
 
@@ -88,7 +92,7 @@ describe("the board's scene", () => {
   });
 
   it("starts the game at the first move after Play", async () => {
-    const options = await sceneOptions();
+    const { options } = await renderScene();
     await userEvent.click(screen.getByRole("button", { name: "Play" }));
 
     playFrame(options, SPARKING);
@@ -96,8 +100,28 @@ describe("the board's scene", () => {
     expect(TestBed.inject(GameService).outcome()).toBe("playing");
   });
 
+  it("shows the game as each frame leaves it", async () => {
+    const { board, options } = await renderScene();
+    pressEnter(options);
+
+    playFrame(options, SPARKING);
+
+    expect(board.shown().waiting).toBe(false);
+  });
+
+  it("shows it anew only where something shown changed", async () => {
+    const { board, options } = await renderScene();
+    pressEnter(options);
+    playFrame(options, SPARKING);
+    const before = board.shown();
+
+    playFrame(options, SPARKING);
+
+    expect(board.shown()).toBe(before);
+  });
+
   it("puts that card away at Enter on the board, as Play does", async () => {
-    const options = await sceneOptions();
+    const { options } = await renderScene();
 
     pressEnter(options);
 
@@ -105,7 +129,7 @@ describe("the board's scene", () => {
   });
 
   it("keeps that card at P, which has nothing to pause", async () => {
-    const options = await sceneOptions();
+    const { options } = await renderScene();
 
     options.command("toggle");
     TestBed.tick();
@@ -114,7 +138,7 @@ describe("the board's scene", () => {
   });
 
   it("goes on with the paused game at Enter on the board", async () => {
-    const options = await sceneOptions();
+    const { options } = await renderScene();
     pressEnter(options);
     playFrame(options, SPARKING);
     options.command("pause");
@@ -125,7 +149,7 @@ describe("the board's scene", () => {
   });
 
   it("hands the scene the ways held that the shell's buttons share", async () => {
-    const options = await sceneOptions();
+    const { options } = await renderScene();
 
     expect(options.held).toBe(TestBed.inject(SHARED_HELD_WAYS));
   });

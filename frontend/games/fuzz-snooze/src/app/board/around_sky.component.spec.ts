@@ -1,0 +1,56 @@
+import { cssRectStyle } from "@fz/phaser/layout";
+import { figures } from "@fz/ui/testing";
+import { render } from "@testing-library/angular";
+import type { ShellParts } from "../../view/board/layout";
+import { AroundSkyComponent } from "./around_sky.component";
+import type { ShownField } from "./shown_field";
+
+/** Where the parts lie on an upright phone. */
+const UPRIGHT = {
+  arrangement: "stacked",
+  readouts: { x: 12, y: 12, width: 366, height: 44 },
+  line: { x: 12, y: 636, width: 366, height: 20 },
+  strip: { x: 12, y: 664, width: 366, height: 108 },
+} as const satisfies ShellParts;
+
+/** Where the parts lie on a wide window. */
+const WIDE = {
+  arrangement: "beside",
+  left: { x: 90, y: 25, width: 320, height: 676 },
+  right: { x: 870, y: 25, width: 320, height: 676 },
+} as const satisfies ShellParts;
+
+/** A game well under way. */
+const UNDER_WAY: ShownField = {
+  score: 16_200,
+  wave: 12,
+  newFlock: null,
+  cleared: false,
+  waiting: false,
+  charge: 40,
+};
+
+/** Renders what stands around the sky of a game under way, laid out so. */
+async function renderAround(layout: ShellParts): Promise<void> {
+  await render(AroundSkyComponent, { inputs: { layout, shown: UNDER_WAY } });
+}
+
+/** Returns the part of the layout a component stands in, which only lays it out, so has no role to find it by. */
+function partOf(selector: string): HTMLElement | null {
+  return document.querySelector(selector)?.parentElement ?? null;
+}
+
+describe("AroundSkyComponent", () => {
+  it.each([
+    ["over an upright sky", UPRIGHT, UPRIGHT.readouts],
+    ["at the left of a wide one", WIDE, WIDE.left],
+  ])("shows the score and the wave %s", async (_where, layout, rect) => {
+    await renderAround(layout);
+
+    expect(figures()).toEqual([
+      ["Score", "16,200"],
+      ["Wave", "12"],
+    ]);
+    expect(partOf("app-readouts")).toHaveStyle(cssRectStyle(rect));
+  });
+});

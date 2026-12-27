@@ -1,0 +1,113 @@
+// The figures fill the room they are given, a size container, and lay out by
+// its shape: a row over the sky, each name over its value, or beside it where
+// the row is low; and a card down a column beside the sky, each name over its
+// value, or beside it where the column is short.
+
+// Under this height a row has one line, not two.
+$low: 41px;
+
+// From this height the room is a column's, however wide: a row is lower.
+$column: 60px;
+
+// Under this width a column's figures are smaller: the least a panel is.
+$narrow: 172px;
+
+// Under this height a column gives each figure one line, not two.
+$short: 260px;
+
+:host {
+  display: block;
+  container: readouts / size;
+}
+
+.readouts {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--fz-space-4);
+  margin: 0;
+}
+
+.readout {
+  display: flex;
+  flex-direction: column;
+}
+
+dt {
+  color: var(--fz-muted);
+  font-size: var(--fz-font-xs);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+dd {
+  margin: 0;
+  color: var(--fz-text);
+  font-size: var(--fz-font-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+@container readouts (height < #{$low}) {
+  .readout {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--fz-space-2);
+  }
+
+  dd {
+    font-size: var(--fz-font-md);
+    line-height: 1.1;
+  }
+}
+
+@container readouts (height >= #{$column}) {
+  .readouts {
+    flex-direction: column;
+    padding: var(--fz-space-5) var(--fz-space-6);
+    border: 1px solid var(--fz-edge-2);
+    border-radius: var(--fz-radius-xl);
+    background: var(--fz-panel);
+  }
+
+  dt {
+    font-size: var(--fz-font-sm);
+  }
+
+  dd {
+    font-size: var(--fz-font-3xl);
+  }
+}
+
+@container readouts (height >= #{$column}) and (width < #{$narrow}) {
+  .readouts {
+    padding: var(--fz-space-3);
+  }
+
+  dd {
+    font-size: var(--fz-font-xl);
+  }
+}
+
+@container readouts (height >= #{$column}) and (height < #{$short}) {
+  .readouts {
+    gap: var(--fz-space-1);
+    padding: var(--fz-space-2) var(--fz-space-3);
+  }
+
+  // A value too long to stand beside its name goes under it.
+  .readout {
+    flex-flow: row wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--fz-space-2);
+  }
+
+  dt {
+    font-size: var(--fz-font-xs);
+  }
+
+  dd {
+    font-size: var(--fz-font-md);
+  }
+}
