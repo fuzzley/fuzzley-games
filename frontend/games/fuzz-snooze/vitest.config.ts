@@ -34,11 +34,10 @@ export default defineConfig(
       // The rules, the view, the specs' helpers and the scripts touch no
       // page.
       pure: ["src/rules", "src/view", "src/testing", "tools"],
-      // The specs that time the game, in a folder named benchmarks in any
-      // layer, and those that play whole games, without the coverage that
-      // would slow them several times over: the other specs alone hold the
-      // layers to their floors. test:coverage runs them with
-      // --passWithNoTests until the first is written.
+      // The specs that time the game or measure what it makes, in a folder
+      // named benchmarks in any layer, and those that play whole games,
+      // without the coverage that would slow them several times over: the
+      // other specs alone hold the layers to their floors.
       sim: ["src/**/benchmarks", "src/testing/long_games"],
     },
   }),
