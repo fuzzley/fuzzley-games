@@ -1,11 +1,11 @@
 import { type Insets, NO_INSETS } from "@fz/phaser/insets";
-import type { CellFit, PixelRect } from "@fz/phaser/layout";
+import type { PixelRect } from "@fz/phaser/layout";
 import { pixelRatioOf } from "@fz/phaser/scene";
-import type { GameObjects } from "phaser";
 import {
   DARK,
   FakeShell,
   LIGHT,
+  type Sky,
   runSky,
   startSky,
 } from "../testing/fake_shell";
@@ -24,12 +24,6 @@ interface Canvas {
   readonly insets?: Insets;
 }
 
-/** Where the sky's ground and its edge lie on the canvas, in device pixels. */
-interface SkyRects {
-  readonly ground: PixelRect;
-  readonly edge: PixelRect;
-}
-
 /** Returns where the sky lies on a canvas, at the pixel ratio the scene renders at. */
 function layoutFor(
   scene: FuzzSnoozeScene,
@@ -43,29 +37,21 @@ function layoutFor(
   });
 }
 
-/** Returns where a rectangle is drawn, its origin counted. */
-function boundsOf(part: GameObjects.Rectangle): PixelRect {
-  const { x, y, width, height } = part.getBounds();
+/** Returns where a layout has the sky, in device pixels. */
+function skyOf({ x, y, width, height }: SkyLayout): PixelRect {
   return { x, y, width, height };
 }
 
-/** Returns where the scene drew the sky's ground and its edge. */
-function drawn(scene: FuzzSnoozeScene): SkyRects {
-  const { ground, edge } = scene.sky;
-  return { ground: boundsOf(ground), edge: boundsOf(edge) };
+/** Returns where the scene drew the sky's ground. */
+function groundOf({ sky }: FuzzSnoozeScene): PixelRect {
+  const { x, y, width, height } = sky.ground.getBounds();
+  return { x, y, width, height };
 }
 
-/** Returns where a layout puts the sky's ground and its edge. */
-function expected({ x, y, width, height, frame }: CellFit): SkyRects {
-  return {
-    ground: { x, y, width, height },
-    edge: {
-      x: x - frame,
-      y: y - frame,
-      width: width + 2 * frame,
-      height: height + 2 * frame,
-    },
-  };
+/** Has the canvas render at so many device pixels to a CSS pixel, as a page zoomed or moved to another display has it, and draws a frame. */
+function renderAt({ run }: Sky, pixelRatio: number): void {
+  run.game.scale.displayScale.set(pixelRatio, pixelRatio);
+  run.advance(16);
 }
 
 describe("FuzzSnoozeScene", () => {
@@ -79,31 +65,18 @@ describe("FuzzSnoozeScene", () => {
   });
 
   describe("the layout", () => {
-    it("tells the shell where the sky lies, inside the chrome", async () => {
+    it("lays the sky inside the chrome, and tells the shell where", async () => {
       const insets = { top: 48, right: 0, bottom: 0, left: 0 };
       const shell = new FakeShell();
       shell.chrome = insets;
 
       const { scene } = await startSky(shell);
 
-      expect(shell.layouts).toEqual([
-        cssLayoutOf(layoutFor(scene, { insets })),
-      ]);
-    });
-
-    it("lays the ground over the sky, and the edge around it", async () => {
-      const { scene } = await startSky();
-
-      expect(drawn(scene)).toEqual(expected(layoutFor(scene)));
-    });
-
-    it("draws the ground over the edge", async () => {
-      const { scene } = await startSky();
-
-      const { edge, ground } = scene.sky;
-      expect(
-        [edge, ground].map((part) => part.displayList?.getIndex(part)),
-      ).toEqual([0, 1]);
+      const layout = layoutFor(scene, { insets });
+      expect({ told: shell.layouts, drawn: groundOf(scene) }).toEqual({
+        told: [cssLayoutOf(layout)],
+        drawn: skyOf(layout),
+      });
     });
 
     it("lays the sky out again when the canvas changes size", async () => {
@@ -113,9 +86,9 @@ describe("FuzzSnoozeScene", () => {
       run.advance(16);
 
       const layout = layoutFor(scene, { width: 200 });
-      expect({ told: shell.layouts.at(-1), drawn: drawn(scene) }).toEqual({
+      expect({ told: shell.layouts.at(-1), drawn: groundOf(scene) }).toEqual({
         told: cssLayoutOf(layout),
-        drawn: expected(layout),
+        drawn: skyOf(layout),
       });
     });
 
@@ -127,9 +100,9 @@ describe("FuzzSnoozeScene", () => {
       run.advance(16);
 
       const layout = layoutFor(scene, { insets });
-      expect({ told: shell.layouts.at(-1), drawn: drawn(scene) }).toEqual({
+      expect({ told: shell.layouts.at(-1), drawn: groundOf(scene) }).toEqual({
         told: cssLayoutOf(layout),
-        drawn: expected(layout),
+        drawn: skyOf(layout),
       });
     });
 
@@ -139,6 +112,21 @@ describe("FuzzSnoozeScene", () => {
       run.advance(48, 16);
 
       expect(shell.layouts).toHaveLength(1);
+    });
+
+    it("draws the rug as wide as the sky where that is larger than the art is ever baked", async () => {
+      const sky = await startSky(new FakeShell(), {
+        width: 2400,
+        height: 4000,
+      });
+
+      renderAt(sky, 5);
+
+      const { ground, rug } = sky.scene.sky;
+      expect({ sky: ground.width, rug: rug.displayWidth }).toEqual({
+        sky: 9 * 240,
+        rug: 9 * 240,
+      });
     });
   });
 
@@ -177,26 +165,16 @@ describe("FuzzSnoozeScene", () => {
     });
   });
 
-  describe("the palette", () => {
-    it("paints the ground and its edge in the palette", async () => {
-      const { scene } = await startSky();
+  it("paints the sky in the palette, and again in a new one", async () => {
+    const { shell, run, scene } = await startSky();
+    const first = scene.sky.ground.fillColor;
 
-      expect([scene.sky.ground.fillColor, scene.sky.edge.fillColor]).toEqual([
-        LIGHT.ground,
-        LIGHT.edge,
-      ]);
-    });
+    shell.colors = DARK;
+    run.advance(16);
 
-    it("paints the sky again in a new palette", async () => {
-      const { shell, run, scene } = await startSky();
-
-      shell.colors = DARK;
-      run.advance(16);
-
-      expect([scene.sky.ground.fillColor, scene.sky.edge.fillColor]).toEqual([
-        DARK.ground,
-        DARK.edge,
-      ]);
-    });
+    expect([first, scene.sky.ground.fillColor]).toEqual([
+      LIGHT.ground,
+      DARK.ground,
+    ]);
   });
 });

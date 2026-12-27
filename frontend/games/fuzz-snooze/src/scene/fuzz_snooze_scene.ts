@@ -86,14 +86,14 @@ export interface FuzzSnoozeSceneOptions {
  * or the chrome over it changes, and painted again in a new palette, and
  * moves the game on with each frame.
  *
- * Stand-in: it draws the fuzzballs alone, as discs, on a sky with no rug,
- * hears no key and no finger, and plays no sound.
+ * Stand-in: it draws the fuzzballs alone, as discs, over the sky and the
+ * rug, hears no key and no finger, and plays no sound.
  */
 export class FuzzSnoozeScene extends Scene {
   /** The key the scene is registered under, which no other shares. */
   readonly key: string;
 
-  /** Draws the sky's ground and its edge. */
+  /** Draws what lies still: the sky's ground, its edge and its specks, and the rug. */
   sky!: SkyPainter;
   /** Draws the fuzzballs, over the sky. */
   fuzzballs!: DiscPainter;
@@ -230,7 +230,8 @@ export class FuzzSnoozeScene extends Scene {
 
   /** Puts the sky where it was last laid out, and tells the shell where. */
   private place(): void {
-    this.sky.place(this.layout);
+    // Over 1 only on a canvas larger than the art is baked for.
+    this.sky.place(this.layout, this.layout.cell / this.atlas.scale.unit);
     this.options.onLayout(cssLayoutOf(this.layout));
   }
 }
