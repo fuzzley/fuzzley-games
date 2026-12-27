@@ -1,9 +1,11 @@
 import { NgTemplateOutlet } from "@angular/common";
-import { Component, computed, input, output } from "@angular/core";
-import { cssRectStyle } from "@fz/phaser/layout";
+import { Component, computed, inject, input, output } from "@angular/core";
+import { GameViewportService } from "@fz/game-ui/viewport";
+import { PANEL_WIDTH_CSS_PX, cssRectStyle } from "@fz/phaser/layout";
 import type { ShellParts } from "../../view/board/layout";
 import type { TouchWay } from "../../view/input/touch";
 import { JoltComponent } from "../controls/jolt.component";
+import { KeysComponent } from "../controls/keys.component";
 import { StripComponent } from "../controls/strip.component";
 import { LineComponent } from "../line/line.component";
 import { ReadoutsComponent } from "../readouts/readouts.component";
@@ -28,8 +30,8 @@ type LaidParts =
 
 /**
  * Lays what stands around the sky where the board has room for it: the
- * readouts, the line, the strip for a thumb and Jolt, over the sky and under
- * it, or on either side.
+ * readouts, the line, the strip for a thumb, Jolt and the keys, over the sky
+ * and under it, or on either side.
  *
  * It lets a finger through to the board, all but its buttons, so one slides
  * you from anywhere.
@@ -38,6 +40,7 @@ type LaidParts =
   selector: "app-around-sky",
   imports: [
     JoltComponent,
+    KeysComponent,
     LineComponent,
     NgTemplateOutlet,
     ReadoutsComponent,
@@ -47,6 +50,8 @@ type LaidParts =
   styleUrl: "./around_sky.component.scss",
 })
 export class AroundSkyComponent {
+  private readonly viewport = inject(GameViewportService);
+
   /** Where each part lies on the stage. */
   readonly layout = input.required<ShellParts>();
 
@@ -80,4 +85,15 @@ export class AroundSkyComponent {
 
   /** Whether the strip has a place beside the sky, as only its buttons do: a finger slides you from anywhere there. */
   protected readonly stripBeside = computed(() => this.way() === "buttons");
+
+  /** Whether the keys are listed: at the right of the sky, where there is room for a panel and a player is likely to have keys. */
+  protected readonly keysListed = computed(() => {
+    const layout = this.layout();
+    return (
+      layout.arrangement === "beside" &&
+      layout.right.width >= PANEL_WIDTH_CSS_PX.least &&
+      !this.viewport.isCompact() &&
+      !this.viewport.isTouchScreen()
+    );
+  });
 }

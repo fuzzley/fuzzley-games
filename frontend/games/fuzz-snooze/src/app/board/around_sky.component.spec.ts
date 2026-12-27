@@ -1,3 +1,4 @@
+import { installFakeViewport } from "@fz/game-ui/testing";
 import { cssRectStyle } from "@fz/phaser/layout";
 import { figures } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
@@ -59,11 +60,12 @@ describe("AroundSkyComponent", () => {
   ])("shows the score and the wave %s", async (_where, layout, rect) => {
     await renderAround(layout);
 
-    expect(figures()).toEqual([
+    const readouts = partOf("app-readouts");
+    expect(readouts && figures(readouts)).toEqual([
       ["Score", "16,200"],
       ["Wave", "12"],
     ]);
-    expect(partOf("app-readouts")).toHaveStyle(cssRectStyle(rect));
+    expect(readouts).toHaveStyle(cssRectStyle(rect));
   });
 
   it.each([
@@ -110,5 +112,49 @@ describe("AroundSkyComponent", () => {
     await renderAround(WIDE);
 
     expect(screen.queryByText("Drag to slide")).not.toBeInTheDocument();
+  });
+
+  describe("the keys", () => {
+    /** Returns whether the keys are listed, by their heading. */
+    function listed(): boolean {
+      return screen.queryByRole("heading", { name: "Keys" }) !== null;
+    }
+
+    it("are listed at the right of a wide sky", async () => {
+      await renderAround(WIDE);
+
+      expect(listed()).toBe(true);
+      expect(partOf("app-keys")).toHaveStyle(cssRectStyle(WIDE.right));
+    });
+
+    it("aren't around an upright one", async () => {
+      await renderAround(UPRIGHT);
+
+      expect(listed()).toBe(false);
+    });
+
+    it("aren't where there is no room for a panel", async () => {
+      const right = { ...WIDE.right, width: 171 };
+
+      await renderAround({ ...WIDE, right });
+
+      expect(listed()).toBe(false);
+    });
+
+    it("aren't on a touch screen, which likely has none", async () => {
+      installFakeViewport(1280, 800).setCoarsePointer(true);
+
+      await renderAround(WIDE);
+
+      expect(listed()).toBe(false);
+    });
+
+    it("aren't on a phone", async () => {
+      installFakeViewport(844, 390);
+
+      await renderAround(WIDE);
+
+      expect(listed()).toBe(false);
+    });
   });
 });

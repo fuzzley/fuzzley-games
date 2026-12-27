@@ -43,13 +43,19 @@ app-readouts {
   flex: 1;
 }
 
-// Beside it each stands at the foot of its column, for a thumb on each side.
+// Beside it each is as tall as a thumb needs, at the foot of its column.
 .column app-strip,
 .column app-jolt {
   flex: none;
   height: $beside;
 }
 
-.column app-jolt {
+.column app-jolt:last-child {
   margin-top: auto;
+}
+
+// Over the keys Jolt stands at the top instead, and less tall, as a mouse
+// presses it there.
+.column app-jolt:not(:last-child) {
+  height: 64px;
 }

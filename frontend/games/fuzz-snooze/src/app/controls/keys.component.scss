@@ -1,0 +1,48 @@
+:host {
+  display: block;
+}
+
+// Each key's row in two columns, the keys' as wide as the widest of them.
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--fz-space-3) var(--fz-space-4);
+  margin: 0;
+  padding: var(--fz-space-5) var(--fz-space-6);
+  border: 1px solid var(--fz-edge-2);
+  border-radius: var(--fz-radius-xl);
+  background: var(--fz-panel);
+}
+
+.hint {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+dt {
+  display: flex;
+  gap: var(--fz-space-1);
+}
+
+dd {
+  margin: 0;
+  color: var(--fz-muted);
+  font-size: var(--fz-font-sm);
+}
+
+// A keycap as the house's How to play draws one.
+kbd {
+  min-width: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--fz-edge-3);
+  border-bottom-width: 2px;
+  border-radius: var(--fz-radius-sm);
+  background: var(--fz-wash-2);
+  color: var(--fz-text);
+  font-family: var(--fz-font-mono);
+  font-size: var(--fz-font-xs);
+  line-height: 1.6;
+  text-align: center;
+}

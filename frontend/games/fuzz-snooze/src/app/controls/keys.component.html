@@ -1,0 +1,13 @@
+<h2 class="fz-visually-hidden">Keys</h2>
+<dl>
+  @for (hint of hints; track hint.does) {
+    <div class="hint">
+      <dt>
+        @for (key of hint.keys; track key) {
+          <kbd>{{ key }}</kbd>
+        }
+      </dt>
+      <dd>{{ hint.does }}</dd>
+    </div>
+  }
+</dl>

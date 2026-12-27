@@ -20,6 +20,9 @@
   </div>
   <div class="column" [style]="laid.right">
     <ng-container [ngTemplateOutlet]="jolt" />
+    @if (keysListed()) {
+      <app-keys />
+    }
   </div>
 }
 
