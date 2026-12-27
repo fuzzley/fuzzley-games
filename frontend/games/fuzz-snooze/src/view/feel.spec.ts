@@ -63,6 +63,7 @@ describe("PINNED_FEEL", () => {
       lookUp: 0.025,
       lookAside: 0.02,
       lookDrowsy: 0.01,
+      leanMs: 70,
       leanDegrees: 1.4,
       leanMostDegrees: 10,
       pushLeanDegrees: 8,

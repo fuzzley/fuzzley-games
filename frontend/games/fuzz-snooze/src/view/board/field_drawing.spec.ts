@@ -84,6 +84,40 @@ describe("FieldDrawing", () => {
     ]);
   });
 
+  describe("as you slide from one frame to the next", () => {
+    const sliding = builtField({ you: { lastX: 4, x: 4.1 } });
+
+    /** Returns how far you are turned at a moment of play. */
+    function turnAt(drawing: FieldDrawing, field: Field, ms: number): number {
+      const { fuzzballs } = drawing.draw(
+        { field, alpha: 1, playMs: ms },
+        LAYOUT,
+        PINNED_FEEL,
+      );
+      return fuzzballs.at(0).turn;
+    }
+
+    it("brings you to a lean over a few frames", () => {
+      const drawing = new FieldDrawing();
+      turnAt(drawing, builtField(), 0);
+
+      const soon = turnAt(drawing, sliding, 16);
+      const later = turnAt(drawing, sliding, 200);
+
+      expect(soon).toBeGreaterThan(0);
+      expect(later).toBeGreaterThan(2 * soon);
+    });
+
+    it("stands you upright at once as another game comes on the board", () => {
+      const drawing = new FieldDrawing();
+      turnAt(drawing, sliding, 200);
+
+      drawing.forget();
+
+      expect(turnAt(drawing, builtField(), 0)).toBe(0);
+    });
+  });
+
   it("leans a napper away from you as you push it", () => {
     const field = builtField({ you: { x: 3 }, rug: [{ x: 4, pushed: 30 }] });
 

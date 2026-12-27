@@ -128,10 +128,12 @@ export interface Feel {
 
   /** How far up your eyes look. */
   readonly lookUp: number;
-  /** How far to the side your eyes look at a full slide. */
+  /** How far to the side your eyes look at a full slide, or at a napper you push. */
   readonly lookAside: number;
   /** How far down your eyes look while drowsy. */
   readonly lookDrowsy: number;
+  /** How long you take to come 63% of the way to how you should lean, look or sag, a share of 1 - 1/e, and the rest as gently: above 0. */
+  readonly leanMs: number;
   /** How far you lean for each width a second you slide. */
   readonly leanDegrees: number;
   /** The most you lean into a slide. */
@@ -219,6 +221,7 @@ export const PINNED_FEEL: Feel = {
   lookUp: 0.025,
   lookAside: 0.02,
   lookDrowsy: 0.01,
+  leanMs: 70,
   leanDegrees: 1.4,
   leanMostDegrees: 10,
   pushLeanDegrees: 8,

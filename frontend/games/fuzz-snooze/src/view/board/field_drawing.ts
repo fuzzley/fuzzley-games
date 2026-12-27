@@ -1,14 +1,13 @@
-import { lerp } from "@fz/core/math";
 import type { CellFit } from "@fz/phaser/layout";
 import type { FieldEvent } from "../../rules/field/events";
-import { RUG_MIDDLE } from "../../rules/field/sky";
 import type { Fuzzball } from "../art/fuzzballs";
 import type { Feel } from "../feel";
 import { poseSleeper } from "../life/flock_life";
 import { type Moment, momentOf } from "../life/moment";
-import { createPose, standAt } from "../life/pose";
+import { createPose } from "../life/pose";
 import { poseNapper } from "../life/rug_life";
 import { poseTumbler } from "../life/tumbler_life";
+import { YourLife } from "../life/your_life";
 import { addSpark, addYawn } from "./air";
 import { addFuzzball } from "./draws";
 import { type FieldFrame, type Frame, clearFrame, createFrame } from "./frame";
@@ -21,8 +20,7 @@ import { type FieldFrame, type Frame, clearFrame, createFrame } from "./frame";
  * It is handed each event once, and remembers what it set off until that has
  * played out.
  *
- * Stand-in: you are drawn where you are, at rest, and nothing plays out after
- * an event.
+ * Stand-in: nothing plays out after an event.
  */
 export class FieldDrawing {
   /** The frame, written over each time. */
@@ -31,15 +29,17 @@ export class FieldDrawing {
   private readonly pose = createPose();
   /** The moment being drawn, written over each time. */
   private moment: Moment | null = null;
+  /** You, as you have leaned and sagged so far. */
+  private you = new YourLife();
 
   /** Takes an event of the field in, at the milliseconds of play it was heard at, to play out from there. */
   hear(_event: Readonly<FieldEvent>, _playMs: number): void {
     // Nothing plays out yet.
   }
 
-  /** Forgets what earlier events set off, as another game comes on the board. */
+  /** Forgets how you leaned and sagged and what earlier events set off, as another game comes on the board. */
   forget(): void {
-    // Nothing is remembered yet.
+    this.you = new YourLife();
   }
 
   /**
@@ -49,18 +49,16 @@ export class FieldDrawing {
   draw(fieldFrame: FieldFrame, layout: CellFit, feel: Feel): Readonly<Frame> {
     const { frame, pose } = this;
     const { field } = fieldFrame;
-    const { you, flock } = field;
     const moment = (this.moment = momentOf(fieldFrame, feel, this.moment));
     clearFrame(frame);
     for (const napper of field.rug) {
-      poseNapper(pose, napper, you.x, moment);
+      poseNapper(pose, napper, field.you.x, moment);
       this.add(napper.kind, layout);
     }
-    standAt(pose, lerp(you.lastX, you.x, moment.share), RUG_MIDDLE);
-    if (!field.over) pose.face = "open";
+    this.you.pose(pose, field, moment);
     this.add("you", layout);
-    if (flock !== null) {
-      for (const sleeper of flock.sleepers) {
+    if (field.flock !== null) {
+      for (const sleeper of field.flock.sleepers) {
         poseSleeper(pose, sleeper, moment);
         this.add(sleeper.kind, layout);
       }
