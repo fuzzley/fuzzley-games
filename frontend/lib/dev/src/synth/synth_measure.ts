@@ -34,6 +34,8 @@ export interface Measured {
   readonly peak: number;
   /** The level of its loudest 50 ms, in dB. */
   readonly rms50: number;
+  /** Its level over its whole length, in dB below full scale. */
+  readonly rms: number;
   /** Its loudness as an ear weighs it, over its active stretch. */
   readonly lufs: number;
   /** Its peak over its loudest 50 ms, in dB: high for a sharp hit, low for a dense one. */
@@ -198,13 +200,25 @@ function rms50Of(x: Signal): number {
   return Math.sqrt(most / window);
 }
 
+/** Returns the RMS of a sound over its whole length. */
+function rmsOf(x: Signal): number {
+  let energy = 0;
+  for (const v of x) energy += v ** 2;
+  return Math.sqrt(energy / x.length);
+}
+
 /**
- * Returns how loud a sound is, in dB, as a game's build levels it: its
- * loudest sample and the level of its loudest 50 ms, as {@link measure}
- * reads them, without the rest, which takes far longer to read.
+ * Returns how loud a sound is, in dB, as a game's build levels it and its
+ * spec pins it: its loudest sample, and the level of its loudest 50 ms and
+ * of the whole of it, as {@link measure} reads them, without the rest, which
+ * takes far longer to read.
  */
-export function loudness(x: Signal): Pick<Measured, "peak" | "rms50"> {
-  return { peak: decibels(peakOf(x)), rms50: decibels(rms50Of(x)) };
+export function loudness(x: Signal): Pick<Measured, "peak" | "rms50" | "rms"> {
+  return {
+    peak: decibels(peakOf(x)),
+    rms50: decibels(rms50Of(x)),
+    rms: decibels(rmsOf(x)),
+  };
 }
 
 /** Returns what the instruments read of a sound. */
@@ -260,6 +274,7 @@ export function measure(x: Signal): Measured {
     active: (last + 1) / SR,
     peak: decibels(peak),
     rms50: decibels(rms50),
+    rms: decibels(rmsOf(x)),
     lufs,
     crest: decibels(peak) - decibels(rms50),
     centroid: weighted / Math.max(1e-20, all),

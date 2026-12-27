@@ -51,6 +51,9 @@ const HOP = 256;
 /**
  * Returns a sound's power at each frequency up to half the sample rate,
  * summed over Hann-windowed frames from its start.
+ *
+ * The pinned centers were read this way. `energyShares()` reads a sound in
+ * one piece, and would put some of them far from their pins.
  */
 function powerOf(x: Signal): Float64Array {
   const power = new Float64Array(FRAME / 2);
@@ -120,12 +123,13 @@ function measured({ recipe, x }: Finished): Measured {
   if (pinned === undefined) {
     throw new Error(`No pinned measures for sound "${recipe.name}".`);
   }
+  const { peak, rms } = loudness(x);
   const power = powerOf(x);
   return {
     name: recipe.name,
     ms: (x.length / SR) * 1000,
-    peak: loudness(x).peak,
-    average: 10 * Math.log10(sum(x.map((v) => v ** 2)) / x.length),
+    peak,
+    average: rms,
     centroid: sum(power.map((p, bin) => p * frequencyOf(bin))) / sum(power),
     aboveSixKhz: aboveSixKhzOf(x),
     pinned,

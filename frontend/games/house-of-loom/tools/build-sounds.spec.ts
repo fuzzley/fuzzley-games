@@ -14,6 +14,7 @@ import {
   type Signal,
   amplitudeAt,
   energyShares,
+  loudness,
   mix,
   osc,
   pitch,
@@ -74,11 +75,12 @@ function sum(values: Iterable<number>): number {
  * reads it, so its numbers are comparable.
  */
 function measuresOf(x: Signal): Measures {
+  const { peak, rms } = loudness(x);
   const shares = energyShares(x);
   return {
     ms: (x.length / SR) * 1000,
-    peak: decibels(x.reduce((most, v) => Math.max(most, Math.abs(v)), 0)),
-    rms: 10 * Math.log10(sum(x.map((v) => v ** 2)) / x.length),
+    peak,
+    rms,
     centroid: shares.centroid,
     // The band's edges in it, as the baseline counted them.
     mid: shares.between(250, 900),
@@ -289,7 +291,7 @@ function levelsOf(x: Signal, parts: number): readonly number[] {
       Math.round((k * x.length) / parts),
       Math.round(((k + 1) * x.length) / parts),
     );
-    return 10 * Math.log10(sum(part.map((v) => v ** 2)) / part.length);
+    return loudness(part).rms;
   });
 }
 

@@ -3,6 +3,7 @@ import {
   type Signal,
   amplitudeAt,
   energyShares,
+  loudness,
   pitch,
   seeded,
 } from "@fz/dev/synth";
@@ -34,10 +35,7 @@ function decibels(amplitude: number): number {
 
 /** Returns the level of a stretch of a signal, from one time to another in seconds, in dB. */
 function levelOf(x: Signal, from: number, to: number): number {
-  const part = x.subarray(Math.round(from * SR), Math.round(to * SR));
-  let energy = 0;
-  for (const v of part) energy += v * v;
-  return 10 * Math.log10(energy / part.length);
+  return loudness(x.subarray(Math.round(from * SR), Math.round(to * SR))).rms;
 }
 
 /** A second of a steady level of 1. */

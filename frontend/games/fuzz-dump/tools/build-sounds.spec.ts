@@ -7,7 +7,14 @@ import {
   missingFfmpeg,
   trySoundBuild,
 } from "@fz/dev/sounds";
-import { SR, type Signal, energyShares, osc, wav } from "@fz/dev/synth";
+import {
+  SR,
+  type Signal,
+  energyShares,
+  loudness,
+  osc,
+  wav,
+} from "@fz/dev/synth";
 import shipped from "../src/scene/sounds/sprite.json";
 import { SOUNDS } from "../src/view/sounds/sounds";
 import {
@@ -36,11 +43,6 @@ const PINNED: ReadonlyMap<string, Measures> = new Map(
   Object.entries(pinnedMeasures),
 );
 
-/** Returns an amplitude in dB. */
-function decibels(amplitude: number): number {
-  return 20 * Math.log10(amplitude);
-}
-
 /** Describes a recipe's sound, finished and measured, beside its pinned measures. */
 interface Measured extends Measures {
   readonly name: string;
@@ -54,6 +56,15 @@ interface Measured extends Measures {
   readonly pinned: Measures;
 }
 
+/** Returns when a sound peaks, in milliseconds from its start. */
+function peakAtMsOf(x: Signal): number {
+  let loudest = 0;
+  x.forEach((v, i) => {
+    if (Math.abs(v) > Math.abs(x[loudest] ?? 0)) loudest = i;
+  });
+  return (loudest / SR) * 1000;
+}
+
 /**
  * Returns a recipe's sound, finished and measured as its measures were
  * pinned, its energy read by `energyShares()`, or throws for one with no
@@ -65,25 +76,16 @@ function measured(recipe: Recipe): Measured {
     throw new Error(`No measures are pinned for "${recipe.name}".`);
   }
   const x = finished(recipe);
-  let loudest = 0;
-  let loudestAt = 0;
-  let energy = 0;
-  x.forEach((v, i) => {
-    if (Math.abs(v) > loudest) {
-      loudest = Math.abs(v);
-      loudestAt = i;
-    }
-    energy += v * v;
-  });
+  const { peak, rms } = loudness(x);
   const shares = energyShares(x);
   return {
     name: recipe.name,
     x,
     ms: (x.length / SR) * 1000,
-    peak: decibels(loudest),
-    rms: 10 * Math.log10(energy / x.length),
+    peak,
+    rms,
     centroid: shares.centroid,
-    peakAtMs: (loudestAt / SR) * 1000,
+    peakAtMs: peakAtMsOf(x),
     low: shares.under(200),
     high: shares.over(6000),
     pinned,

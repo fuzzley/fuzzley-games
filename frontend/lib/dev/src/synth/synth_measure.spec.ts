@@ -153,15 +153,25 @@ describe("frames", () => {
 });
 
 describe("loudness", () => {
-  it("reads a sound's peak and its loudest 50 ms, as measure() does", () => {
+  it("reads a sound's peak, its loudest 50 ms and its whole, as measure() does", () => {
     const tone = mix([
       osc("sine", 1000, 0.2),
       { x: gain(osc("sine", 1000, 0.05), 3), at: 0.1 },
     ]);
 
-    const { peak, rms50 } = measure(tone);
+    const { peak, rms50, rms } = measure(tone);
 
-    expect(loudness(tone)).toEqual({ peak, rms50 });
+    expect(loudness(tone)).toEqual({ peak, rms50, rms });
+  });
+
+  it("reads a sound's level over the whole of it, silence and all", () => {
+    // A tone 3 dB under full scale, then three times as long of nothing.
+    const tone = mix([osc("sine", 1000, 0.1), silence(0.4)]);
+
+    expect(loudness(tone).rms).toBeCloseTo(
+      20 * Math.log10(Math.SQRT1_2 / 2),
+      2,
+    );
   });
 
   it("reads a sound shorter than 50 ms over the whole of it", () => {
