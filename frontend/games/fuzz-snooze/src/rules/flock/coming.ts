@@ -1,7 +1,7 @@
 import { nextDraw } from "@fz/core/random";
 import { isKeyOf } from "@fz/core/records";
 import type { Field } from "../field/field";
-import { settle } from "../field/moving";
+import { settle, standingAt } from "../field/moving";
 import { sinkSpeedAt, waitShareAt } from "../field/waves";
 import { type FlockPlan, LETTERS, flockOfWave } from "../flocks/flocks";
 import { KINDS, type SleeperKind } from "../flocks/kinds";
@@ -63,6 +63,7 @@ function sleeperAt(
   const { firstYawnMs, yawnMostMs, pace } = field.tuning;
   return {
     ...place,
+    ...standingAt({ x: 0, y: 0 }),
     id: field.nextId++,
     kind,
     sparks: KINDS[kind].sparks,
@@ -72,9 +73,5 @@ function sleeperAt(
     rocking: -1,
     staticIn: -1,
     staticFrom: null,
-    x: 0,
-    y: 0,
-    lastX: 0,
-    lastY: 0,
   };
 }

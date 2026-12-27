@@ -19,7 +19,7 @@ import {
   steerField,
   stepField,
 } from "../rules/field/field";
-import type { Moving, Place } from "../rules/field/moving";
+import { type Moving, type Place, standingAt } from "../rules/field/moving";
 import { RUG_MIDDLE, SKY_HEIGHT, SKY_WIDTH } from "../rules/field/sky";
 import type { Flock, Sleeper } from "../rules/flock/flock";
 import { LETTERS } from "../rules/flocks/flocks";
@@ -208,7 +208,7 @@ function flockFrom(
 function sleeperFrom(field: Field, mark: Mark, lowest: number): Sleeper {
   const kind = kindOf(mark.character);
   return {
-    ...standingAt(mark),
+    ...placeOf(mark),
     id: field.nextId++,
     column: mark.column,
     row: mark.row - lowest,
@@ -226,7 +226,7 @@ function sleeperFrom(field: Field, mark: Mark, lowest: number): Sleeper {
 /** Puts what a mark of no one in the flock draws on a field. */
 function putOn(field: Field, mark: Mark): void {
   const { character, column, row } = mark;
-  const place = standingAt(mark);
+  const place = placeOf(mark);
   if (row === 0 && character === "@") {
     field.you.x = place.x;
     field.you.lastX = place.x;
@@ -257,10 +257,8 @@ function putOn(field: Field, mark: Mark): void {
 }
 
 /** Returns the place of what a mark draws, which hasn't moved. */
-function standingAt({ column, row }: Mark): Moving {
-  const x = middleOf(column);
-  const y = middleOf(row);
-  return { x, y, lastX: x, lastY: y };
+function placeOf({ column, row }: Mark): Moving {
+  return standingAt({ x: middleOf(column), y: middleOf(row) });
 }
 
 /** Returns the middle of a column or a row, in widths. */

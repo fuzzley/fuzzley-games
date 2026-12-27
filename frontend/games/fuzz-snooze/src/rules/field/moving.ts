@@ -17,6 +17,11 @@ export interface Moving extends Place {
   lastY: number;
 }
 
+/** Returns a thing at a place, with no way behind it. */
+export function standingAt({ x, y }: Readonly<Place>): Moving {
+  return { x, y, lastX: x, lastY: y };
+}
+
 /**
  * Has a thing's last place be its place now, so nothing is drawn between the
  * two: as a step begins, before it moves the thing, and as the field is held

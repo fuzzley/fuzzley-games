@@ -9,6 +9,7 @@ import { type Speed, tuningAt } from "../speed";
 import type { Tuning } from "../tuning";
 import { passDrowsiness } from "../you/drowsiness";
 import { slideYou } from "../you/slide";
+import { climbSparks, sendSpark } from "../you/sparks";
 import { buildStatic } from "../you/static";
 import {
   type MutableSteer,
@@ -202,8 +203,8 @@ export function steerField(field: Field, steer: Readonly<Steer>): void {
  * the next one comes; tumblers fall; yawns drift; and sparks climb. The
  * order settles what a step comes to, so a game played again plays the same.
  *
- * Stand-in: your drowsiness wears on, you slide and build static, and the
- * flock moves; nothing else does.
+ * Stand-in: your drowsiness wears on, you slide, build static and send up
+ * sparks, which climb, and the flock moves; nothing else does.
  */
 export function stepField(field: Field): void {
   if (field.waiting) return;
@@ -214,7 +215,9 @@ export function stepField(field: Field): void {
   slideYou(field, isDrowsy);
   buildStatic(field, isDrowsy);
   field.joltAsked = false;
+  sendSpark(field, isDrowsy);
   if (field.flock !== null) moveFlock(field.flock, field.tuning);
+  climbSparks(field);
 }
 
 /**
