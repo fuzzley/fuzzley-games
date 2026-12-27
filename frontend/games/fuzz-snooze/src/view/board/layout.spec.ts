@@ -1,5 +1,5 @@
 import { viewport } from "@fz/phaser/testing/pure";
-import { layoutOf } from "./layout";
+import { acrossOf, cssLayoutOf, downOf, layoutOf } from "./layout";
 
 describe("layoutOf", () => {
   it("fits the tallest sky the canvas holds, with its edge", () => {
@@ -27,5 +27,25 @@ describe("layoutOf", () => {
     );
 
     expect(y - frame).toBeGreaterThanOrEqual(100);
+  });
+});
+
+describe("cssLayoutOf", () => {
+  it("says where the sky lies, and how large a width of it is, in CSS pixels", () => {
+    // At 2 device pixels to a CSS pixel, 1200 less two edges of 4 leaves
+    // 1192: 14 widths of 85, each 42.5 CSS pixels.
+    const fit = layoutOf(viewport(800, 600, 2));
+
+    expect(cssLayoutOf(fit)).toEqual({ sky: fit.css, oneWidth: 42.5 });
+  });
+});
+
+describe("acrossOf and downOf", () => {
+  it("put the sky's foot on the left at its bottom left, and its top on the right at its top right", () => {
+    const fit = layoutOf(viewport(400, 300, 1));
+    const { x, y, width, height } = fit;
+
+    expect([acrossOf(fit, 0), downOf(fit, 0)]).toEqual([x, y + height]);
+    expect([acrossOf(fit, 9), downOf(fit, 14)]).toEqual([x + width, y]);
   });
 });

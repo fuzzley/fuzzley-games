@@ -51,6 +51,9 @@ export default defineConfig(
   // plays alike in every browser.
   phaserGameLayers({
     exact: true,
+    // The faces of the house's fuzzball, which the view's name for each
+    // look of the eyes is one of.
+    viewAllows: ["@fz/style/fuzzball"],
     heldAsRules: { root: import.meta.dirname, files: HELD_AS_RULES },
   }),
 );

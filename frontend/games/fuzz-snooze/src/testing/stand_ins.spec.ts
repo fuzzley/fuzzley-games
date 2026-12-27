@@ -14,6 +14,8 @@ const STAND_INS_LEFT: readonly string[] = [
   "rules/field/field.ts layOut",
   "rules/field/field.ts stepField",
   "rules/flocks/flocks.ts flockOfWave",
+  "view/board/field_drawing.ts FieldDrawing",
+  "view/sounds/field_sounds.ts FieldSounds",
 ];
 
 /** What marks a stand-in, and the name of what its doc comment is on, where that is exported: no mark is passed over for having none. */
