@@ -246,6 +246,16 @@ export function bot(player, seed) {
  */
 
 /**
+ * Returns the seed of a bot's own dice in the game a seed starts.
+ *
+ * @param {number} seed The game's.
+ * @returns {number}
+ */
+export function diceOf(seed) {
+  return seed * 7919 + 13;
+}
+
+/**
  * Plays one game to its end, or to a limit of minutes or of waves.
  *
  * @param {Player} player
@@ -257,7 +267,7 @@ export function bot(player, seed) {
  */
 export function play(player, seed, rules, minutes, waves = Infinity) {
   const game = newGame(seed, rules);
-  const act = bot(player, seed * 7919 + 13);
+  const act = bot(player, diceOf(seed));
   let wave = game.wave;
   let low = Infinity;
   let lowSum = 0;

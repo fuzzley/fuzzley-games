@@ -567,6 +567,12 @@ Steady. They differ in how often they look, how well they line up, how far
 ahead they notice a yawn and when they jolt.
 [sketch/report.mjs](sketch/report.mjs) plays 300 games each of the design and
 120 of each of 21 other rules, and writes [sketch/results.md](sketch/results.md).
+It shares the games out by [sketch/crew.mjs](sketch/crew.mjs) to processes that
+each run [sketch/hand.mjs](sketch/hand.mjs).
+[sketch/golden.mjs](sketch/golden.mjs) records games for a build of the rules to
+be held to: a whole one for each bot at each speed, played with the keys alone,
+and what each bot came to in 20 more at each speed, sliding to a place as a
+finger does.
 
 | Bot    | Wave the middle game ended in | 1 game in 10 ended by | Minutes      | Score              | Drowsy spells  | Jolts        | Woken a jolt | Sparks that met a sleepyhead |
 | ------ | ----------------------------- | --------------------- | ------------ | ------------------ | -------------- | ------------ | ------------ | ---------------------------- |
@@ -757,6 +763,9 @@ node sound/make-sounds.mjs   # needs ffmpeg: the sprite, measures.md, the sheet
 node mocks/make-mocks.mjs    # the screens, the storyboards, the flocks sheet
 node mocks/make-play.mjs     # play.html
 ```
+
+`node sketch/golden.mjs <folder>` records the games into a folder you name. They
+are not kept here.
 
 The scripts take `sharp` and `prettier` from `frontend/node_modules`, so the
 repository's packages have to be installed.
