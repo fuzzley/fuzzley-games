@@ -27,6 +27,7 @@ import { HeldWays } from "../view/input/held_ways";
 import { DEFAULT_TOUCH, type TouchSettings } from "../view/input/touch";
 import { SnoozePlay } from "../view/snooze_play";
 import type { SoundName } from "../view/sounds/sounds";
+import { type FieldParts, builtField } from "./built_field";
 
 /** The art's colors in a light palette. */
 export const LIGHT: ArtPalette = artPalette(
@@ -114,6 +115,11 @@ export class FakeShell implements FuzzSnoozeSceneOptions {
   readonly onPictures = (pictures: () => Pictures): void => {
     this.pictures.push(pictures);
   };
+}
+
+/** Returns a shell of a field that waits, with just what is named on it and you, so nothing comes, moves or happens but what a spec has happen. */
+export function stillShell(parts: FieldParts = {}): FakeShell {
+  return new FakeShell(builtField({ waiting: true, ...parts }));
 }
 
 /** Describes the scene run for a shell. */

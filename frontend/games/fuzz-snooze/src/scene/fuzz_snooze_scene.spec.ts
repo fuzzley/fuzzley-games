@@ -3,7 +3,7 @@ import type { PixelRect } from "@fz/phaser/layout";
 import { pixelRatioOf } from "@fz/phaser/scene";
 import { colorsOf, imagesIn } from "@fz/phaser/testing";
 import type { GameObjects } from "phaser";
-import { type FieldParts, builtField } from "../testing/built_field";
+import { builtField } from "../testing/built_field";
 import {
   DARK,
   FakeShell,
@@ -11,6 +11,7 @@ import {
   type Sky,
   runSky,
   startSky,
+  stillShell,
 } from "../testing/fake_shell";
 import {
   type SkyLayout,
@@ -26,11 +27,6 @@ import type { FuzzSnoozeScene } from "./fuzz_snooze_scene";
 interface Canvas {
   readonly width?: number;
   readonly insets?: Insets;
-}
-
-/** Returns a shell of a field that waits, with just what is named on it and you, so nothing comes, moves or happens but what a spec has happen. */
-function stillShell(parts: FieldParts = {}): FakeShell {
-  return new FakeShell(builtField({ waiting: true, ...parts }));
 }
 
 /** Runs the scene for a shell where a width of the sky is laid out 240 device pixels wide, more than the 224 the art is ever baked at. */

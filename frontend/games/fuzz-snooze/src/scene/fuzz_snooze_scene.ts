@@ -42,6 +42,7 @@ import { SkyPainter } from "./painters/sky_painter";
 import { SpritesPainter } from "./painters/sprites_painter";
 import { hearFingers, hearKeys, letGoAway } from "./player_input";
 import { SkyCamera } from "./sky_camera";
+import { SkySounds } from "./sky_sounds";
 
 /** What the scene asks of the shell, and tells it. */
 export interface FuzzSnoozeSceneOptions {
@@ -96,9 +97,8 @@ export interface FuzzSnoozeSceneOptions {
 /**
  * Draws Fuzz Snooze's sky and all that is on it, laid out again as the canvas
  * or the chrome over it changes, and painted again in a new palette, and
- * moves the game on with each frame.
- *
- * Stand-in: it plays no sound.
+ * moves the game on with each frame, steered as the player steers it, and
+ * plays its sounds while they want them.
  */
 export class FuzzSnoozeScene extends Scene {
   /** The key the scene is registered under, which no other shares. */
@@ -112,6 +112,8 @@ export class FuzzSnoozeScene extends Scene {
   sprites!: Readonly<Record<SpriteList, SpritesPainter>>;
   /** Draws a jolt's bolts, over the sprites. */
   bolts!: BoltsPainter;
+  /** Plays the sounds. */
+  sounds!: SkySounds;
   /** Shows it all from the top of the sky's edge down, and shakes it. */
   private camera!: SkyCamera;
 
@@ -135,7 +137,9 @@ export class FuzzSnoozeScene extends Scene {
 
   /** Takes an event of the field in: made once, so a frame makes no function for it. */
   private readonly hear = (event: Readonly<FieldEvent>): void => {
-    this.drawing.hear(event, this.options.frame().playMs);
+    const { playMs } = this.options.frame();
+    this.drawing.hear(event, playMs);
+    this.sounds.hearEvent(event, playMs, this.feel);
   };
 
   constructor(
@@ -149,8 +153,8 @@ export class FuzzSnoozeScene extends Scene {
 
   /**
    * Lays the sky out, bakes the art for it, builds what draws it, back to
-   * front, tells the shell where it lies and how it gets its pictures, and
-   * hears the keys and the fingers.
+   * front, tells the shell where it lies and how it gets its pictures,
+   * starts loading the sounds, and hears the keys and the fingers.
    */
   create(): void {
     this.drawnRun = this.options.run();
@@ -171,6 +175,7 @@ export class FuzzSnoozeScene extends Scene {
     );
     this.bolts = new BoltsPainter(this, layers.bolts);
     this.camera = new SkyCamera(this.cameras.main);
+    this.sounds = new SkySounds(this);
     this.paint();
     this.place();
     hearKeys(this, this.steering.keys, this.options.command);
@@ -189,14 +194,17 @@ export class FuzzSnoozeScene extends Scene {
   /**
    * Moves the game on by the frame's time, steered as the player steers it,
    * and draws it, the sky laid out again on a new canvas or under new
-   * chrome, and the art baked again for that and in a new palette.
+   * chrome, and the art baked again for that and in a new palette; and plays
+   * each sound the frame called for.
    */
   override update(_time: number, deltaMs: number): void {
     this.fit();
     this.forgetLastRun();
     this.feelNow();
     this.options.tick(deltaMs, this.steer(), this.hear);
+    this.sounds.hearShell(this.options.shellSounds());
     this.draw();
+    this.sounds.play(this.options.sound());
   }
 
   /** Draws the field as it now stands. */
@@ -234,6 +242,7 @@ export class FuzzSnoozeScene extends Scene {
     if (run === this.drawnRun) return;
     this.drawnRun = run;
     this.drawing.forget();
+    this.sounds.forget();
   }
 
   /**

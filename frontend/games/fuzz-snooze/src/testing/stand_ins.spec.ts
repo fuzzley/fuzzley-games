@@ -13,7 +13,6 @@ const SRC = join(import.meta.dirname, "..");
 const STAND_INS_LEFT: readonly string[] = [
   "app/board/board.component.ts BoardComponent",
   "app/play/game.service.ts GameService",
-  "scene/fuzz_snooze_scene.ts FuzzSnoozeScene",
 ];
 
 /** What marks a stand-in, and the name of what its doc comment is on, where that is exported: no mark is passed over for having none. */
