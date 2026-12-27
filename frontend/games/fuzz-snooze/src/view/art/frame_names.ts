@@ -35,10 +35,10 @@ export type SleeperFur = keyof typeof SLEEPER_FURS;
 /**
  * Names a frame of a fuzzball's body, without its eyes.
  *
- * At a scale of 1 the house's square for its kind is 1 width across. The
- * middle of the body's disc is the frame's middle, wherever the house seats
- * the disc in the square, so the eyes sit on every kind alike; the fur may
- * reach past the square.
+ * At a scale of 1 the house's square for its kind is `FILL` of a width
+ * across. The middle of the body's disc is the frame's middle, wherever the
+ * house seats the disc in the square, so the eyes sit on every kind alike;
+ * the fur may reach past the square.
  */
 export type BodyFrame = `you-${YourFur}` | `${SleeperKind}-${SleeperFur}`;
 
