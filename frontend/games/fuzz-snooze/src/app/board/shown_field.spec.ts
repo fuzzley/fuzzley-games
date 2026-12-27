@@ -27,10 +27,18 @@ function chargedFor(ms: number): Field {
 }
 
 describe("shownField", () => {
-  it("shows the score, the wave and whether the game waits", () => {
+  it("shows the score and the wave", () => {
     const shown = shownField(fieldWith({ score: 1240, wave: 4 }), FEEL);
 
-    expect(shown).toMatchObject({ score: 1240, wave: 4, waiting: true });
+    expect(shown).toMatchObject({ score: 1240, wave: 4 });
+  });
+
+  it.each([
+    ["to start before its first step", { waiting: true, steps: 0 }, "start"],
+    ["to resume after a pause", { waiting: true, steps: 9 }, "resume"],
+    ["for nothing once it goes on", { waiting: false, steps: 9 }, null],
+  ] as const)("shows a game waiting %s", (_what, change, waitsTo) => {
+    expect(shownField(fieldWith(change), FEEL).waitsTo).toBe(waitsTo);
   });
 
   it.each([
@@ -64,7 +72,7 @@ describe("shownField", () => {
 
 describe("showAlike", () => {
   it("holds for a field that changed in nothing shown", () => {
-    const field = fieldWith();
+    const field = fieldWith({ waiting: false });
     const before = shownField(field, FEEL);
     field.steps += 1;
 
@@ -76,7 +84,7 @@ describe("showAlike", () => {
     { wave: 2 },
     { newFlock: "Bunk beds" },
     { cleared: true },
-    { waiting: false },
+    { waitsTo: null },
     { charge: 1 },
   ])("doesn't for a change of %o", (change) => {
     const shown = shownField(fieldWith(), FEEL);

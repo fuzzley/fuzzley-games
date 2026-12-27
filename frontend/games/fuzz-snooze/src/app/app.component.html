@@ -8,7 +8,12 @@
     <app-board #board />
     <!-- Over the board, but outside it, so a screen reader reads it as a page. -->
     @if (board.layout(); as layout) {
-      <app-around-sky [layout]="layout" [shown]="board.shown()" />
+      <app-around-sky
+        [layout]="layout"
+        [shown]="board.shown()"
+        [way]="board.touch().way"
+        [inPlay]="board.inPlay()"
+      />
     }
   </div>
 </main>

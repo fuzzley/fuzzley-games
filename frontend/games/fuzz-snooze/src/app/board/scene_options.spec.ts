@@ -106,7 +106,7 @@ describe("the board's scene", () => {
 
     playFrame(options, SPARKING);
 
-    expect(board.shown().waiting).toBe(false);
+    expect(board.shown().waitsTo).toBeNull();
   });
 
   it("shows it anew only where something shown changed", async () => {
@@ -118,6 +118,39 @@ describe("the board's scene", () => {
     playFrame(options, SPARKING);
 
     expect(board.shown()).toBe(before);
+  });
+
+  describe("takes steering", () => {
+    it("no sooner than the card it starts from is away", async () => {
+      const { board, options } = await renderScene();
+      const behindCard = board.inPlay();
+
+      pressEnter(options);
+
+      expect({ behindCard, after: board.inPlay() }).toEqual({
+        behindCard: false,
+        after: true,
+      });
+    });
+
+    it("no longer once the game is paused", async () => {
+      const { board, options } = await renderScene();
+      pressEnter(options);
+      playFrame(options, SPARKING);
+
+      options.command("pause");
+
+      expect(board.inPlay()).toBe(false);
+    });
+
+    it("no longer once the game is over", async () => {
+      const { board, options } = await renderScene();
+      vi.spyOn(TestBed.inject(GameService), "ended").mockReturnValue(true);
+
+      pressEnter(options);
+
+      expect(board.inPlay()).toBe(false);
+    });
   });
 
   it("puts that card away at Enter on the board, as Play does", async () => {

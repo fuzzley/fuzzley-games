@@ -23,7 +23,7 @@ import type { FuzzSnoozeSceneOptions } from "../../scene/fuzz_snooze_scene";
 import { type CssLayout, cssLayoutOf, layoutOf } from "../../view/board/layout";
 import { ART_ROLES, artPalette } from "../../view/colors/art_palette";
 import { PINNED_FEEL } from "../../view/feel";
-import { DEFAULT_TOUCH } from "../../view/input/touch";
+import { DEFAULT_TOUCH, type TouchSettings } from "../../view/input/touch";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
@@ -85,6 +85,9 @@ export class BoardComponent {
   /** The device pixels to a CSS pixel the canvas renders at, as the board last measured it, or as the display has it until then, which the layout check reads. */
   protected readonly pixelRatio = this.room.pixelRatio;
 
+  /** How the player steers by touch and sparks. */
+  readonly touch = signal<TouchSettings>(DEFAULT_TOUCH).asReadonly();
+
   private readonly shownState = signal(
     shownField(this.game.frame().field, PINNED_FEEL),
     {
@@ -136,6 +139,11 @@ export class BoardComponent {
     return outcome === "ready" && unasked ? "start" : null;
   });
 
+  /** Whether the game takes what the player steers by: it is drawn, under no card, and not over. */
+  readonly inPlay = computed(
+    () => this.game.drawn() && !this.game.ended() && this.card() === null,
+  );
+
   /**
    * The colors the game is drawn in, from the palette on the page, a new
    * object when their roles or the palette's mode change.
@@ -158,7 +166,7 @@ export class BoardComponent {
     motion: () => this.viewport.allowsMotion(),
     sound: () => this.settings.settings().sound,
     shellSounds: () => NO_SOUNDS,
-    touch: () => DEFAULT_TOUCH,
+    touch: () => this.touch(),
     held: this.held,
     command: (command) => {
       if (this.card() !== "start") this.game.command(command);

@@ -147,6 +147,17 @@ describe("AppComponent", () => {
         screen.getByText("Score"),
       );
     });
+
+    it("says what starts the game only once Play puts its card away", async () => {
+      const user = userEvent.setup();
+      await renderApp();
+      const behindCard = screen.queryByText("Press ← or → to start.");
+
+      await user.click(screen.getByRole("button", { name: "Play" }));
+
+      expect(behindCard).not.toBeInTheDocument();
+      expect(screen.getByText("Press ← or → to start.")).toBeInTheDocument();
+    });
   });
 
   it("opens the settings from the bar's menu", async () => {

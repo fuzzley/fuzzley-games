@@ -3,12 +3,20 @@
   <div class="row" [style]="laid.readouts">
     <ng-container [ngTemplateOutlet]="readouts" />
   </div>
+  <div class="row" [style]="laid.line">
+    <ng-container [ngTemplateOutlet]="line" />
+  </div>
 } @else {
   <div class="column" [style]="laid.left">
     <ng-container [ngTemplateOutlet]="readouts" />
+    <ng-container [ngTemplateOutlet]="line" />
   </div>
 }
 
 <ng-template #readouts>
   <app-readouts [score]="shown().score" [wave]="shown().wave" />
+</ng-template>
+
+<ng-template #line>
+  <app-line [shown]="shown()" [way]="way()" [inPlay]="inPlay()" />
 </ng-template>

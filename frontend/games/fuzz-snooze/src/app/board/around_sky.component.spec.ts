@@ -1,6 +1,6 @@
 import { cssRectStyle } from "@fz/phaser/layout";
 import { figures } from "@fz/ui/testing";
-import { render } from "@testing-library/angular";
+import { render, screen } from "@testing-library/angular";
 import type { ShellParts } from "../../view/board/layout";
 import { AroundSkyComponent } from "./around_sky.component";
 import type { ShownField } from "./shown_field";
@@ -26,13 +26,23 @@ const UNDER_WAY: ShownField = {
   wave: 12,
   newFlock: null,
   cleared: false,
-  waiting: false,
+  waitsTo: null,
   charge: 40,
 };
 
 /** Renders what stands around the sky of a game under way, laid out so. */
-async function renderAround(layout: ShellParts): Promise<void> {
-  await render(AroundSkyComponent, { inputs: { layout, shown: UNDER_WAY } });
+async function renderAround(
+  layout: ShellParts,
+  shown: Partial<ShownField> = {},
+): Promise<void> {
+  await render(AroundSkyComponent, {
+    inputs: {
+      layout,
+      shown: { ...UNDER_WAY, ...shown },
+      way: "drag",
+      inPlay: true,
+    },
+  });
 }
 
 /** Returns the part of the layout a component stands in, which only lays it out, so has no role to find it by. */
@@ -52,5 +62,15 @@ describe("AroundSkyComponent", () => {
       ["Wave", "12"],
     ]);
     expect(partOf("app-readouts")).toHaveStyle(cssRectStyle(rect));
+  });
+
+  it.each([
+    ["under an upright sky", UPRIGHT, UPRIGHT.line],
+    ["at the left of a wide one", WIDE, WIDE.left],
+  ])("says what the game has to say %s", async (_where, layout, rect) => {
+    await renderAround(layout, { cleared: true });
+
+    expect(screen.getByText("Wave 12 cleared!")).toBeInTheDocument();
+    expect(partOf("app-line")).toHaveStyle(cssRectStyle(rect));
   });
 });
