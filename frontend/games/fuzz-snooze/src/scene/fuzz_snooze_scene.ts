@@ -28,7 +28,7 @@ import type { HeldWays } from "../view/input/held_ways";
 import type { TouchSettings } from "../view/input/touch";
 import type { SoundName } from "../view/sounds/sounds";
 import { ATLAS, SKY_ATLAS } from "./atlas";
-import { DiscPainter } from "./painters/disc_painter";
+import { FuzzballsPainter } from "./painters/fuzzballs_painter";
 import { SkyPainter } from "./painters/sky_painter";
 
 /** What the scene asks of the shell, and tells it. */
@@ -86,8 +86,8 @@ export interface FuzzSnoozeSceneOptions {
  * or the chrome over it changes, and painted again in a new palette, and
  * moves the game on with each frame.
  *
- * Stand-in: it draws the fuzzballs alone, as discs, over the sky and the
- * rug, hears no key and no finger, and plays no sound.
+ * Stand-in: it draws the fuzzballs alone, over the sky and the rug, hears no
+ * key and no finger, and plays no sound.
  */
 export class FuzzSnoozeScene extends Scene {
   /** The key the scene is registered under, which no other shares. */
@@ -96,7 +96,7 @@ export class FuzzSnoozeScene extends Scene {
   /** Draws what lies still: the sky's ground, its edge and its specks, and the rug. */
   sky!: SkyPainter;
   /** Draws the fuzzballs, over the sky. */
-  fuzzballs!: DiscPainter;
+  fuzzballs!: FuzzballsPainter;
 
   /** What each frame draws of the field. */
   private readonly drawing = new FieldDrawing();
@@ -142,7 +142,7 @@ export class FuzzSnoozeScene extends Scene {
       this.artScale(),
     );
     this.sky = new SkyPainter(this, this.add.layer());
-    this.fuzzballs = new DiscPainter(this, this.add.layer());
+    this.fuzzballs = new FuzzballsPainter(this, this.add.layer());
     this.paint();
     this.place();
     onFirstFrame(this, () => {
@@ -165,7 +165,7 @@ export class FuzzSnoozeScene extends Scene {
       this.layout,
       this.feel,
     );
-    this.fuzzballs.paint(frame.fuzzballs, this.layout, this.atlas.palette);
+    this.fuzzballs.draw(frame.fuzzballs, this.zoom());
   }
 
   /** Works the feel out anew where the shell hands another or the player set motion otherwise. */
@@ -222,6 +222,11 @@ export class FuzzSnoozeScene extends Scene {
     return { unit: this.layout.cell, pixelRatio: this.viewport.pixelRatio };
   }
 
+  /** Returns how many times the size it was baked at the art is drawn: 1, but on a canvas larger than it is ever baked for. */
+  private zoom(): number {
+    return this.layout.cell / this.atlas.scale.unit;
+  }
+
   /** Paints what isn't baked in the palette the art was last baked in, and hands the shell that bake's pictures. */
   private paint(): void {
     this.sky.paint(this.atlas.palette);
@@ -230,8 +235,7 @@ export class FuzzSnoozeScene extends Scene {
 
   /** Puts the sky where it was last laid out, and tells the shell where. */
   private place(): void {
-    // Over 1 only on a canvas larger than the art is baked for.
-    this.sky.place(this.layout, this.layout.cell / this.atlas.scale.unit);
+    this.sky.place(this.layout, this.zoom());
     this.options.onLayout(cssLayoutOf(this.layout));
   }
 }

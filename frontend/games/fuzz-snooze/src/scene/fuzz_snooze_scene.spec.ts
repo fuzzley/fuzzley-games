@@ -1,6 +1,8 @@
 import { type Insets, NO_INSETS } from "@fz/phaser/insets";
 import type { PixelRect } from "@fz/phaser/layout";
 import { pixelRatioOf } from "@fz/phaser/scene";
+import type { GameObjects } from "phaser";
+import { type FieldParts, builtField } from "../testing/built_field";
 import {
   DARK,
   FakeShell,
@@ -22,6 +24,18 @@ import type { FuzzSnoozeScene } from "./fuzz_snooze_scene";
 interface Canvas {
   readonly width?: number;
   readonly insets?: Insets;
+}
+
+/** Returns a shell of a field that waits, with just what is named on it and you, so nothing comes, moves or happens but what a spec has happen. */
+function stillShell(parts: FieldParts = {}): FakeShell {
+  return new FakeShell(builtField({ waiting: true, ...parts }));
+}
+
+/** Runs the scene for a shell where a width of the sky is laid out 240 device pixels wide, more than the 224 the art is ever baked at. */
+async function startLargestSky(shell?: FakeShell): Promise<Sky> {
+  const sky = await startSky(shell, { width: 2400, height: 4000 });
+  renderAt(sky, 5);
+  return sky;
 }
 
 /** Returns where the sky lies on a canvas, at the pixel ratio the scene renders at. */
@@ -46,6 +60,15 @@ function skyOf({ x, y, width, height }: SkyLayout): PixelRect {
 function groundOf({ sky }: FuzzSnoozeScene): PixelRect {
   const { x, y, width, height } = sky.ground.getBounds();
   return { x, y, width, height };
+}
+
+/** Returns the body of each fuzzball the scene shows, in the order they are drawn. */
+function bodiesOf({
+  fuzzballs,
+}: FuzzSnoozeScene): readonly GameObjects.Image[] {
+  return fuzzballs.fuzzballs
+    .map(({ body }) => body)
+    .filter(({ visible }) => visible);
 }
 
 /** Has the canvas render at so many device pixels to a CSS pixel, as a page zoomed or moved to another display has it, and draws a frame. */
@@ -115,14 +138,9 @@ describe("FuzzSnoozeScene", () => {
     });
 
     it("draws the rug as wide as the sky where that is larger than the art is ever baked", async () => {
-      const sky = await startSky(new FakeShell(), {
-        width: 2400,
-        height: 4000,
-      });
+      const { scene } = await startLargestSky();
 
-      renderAt(sky, 5);
-
-      const { ground, rug } = sky.scene.sky;
+      const { ground, rug } = scene.sky;
       expect({ sky: ground.width, rug: rug.displayWidth }).toEqual({
         sky: 9 * 240,
         rug: 9 * 240,
@@ -140,28 +158,58 @@ describe("FuzzSnoozeScene", () => {
       expect(shell.ticks).toEqual([16, 16]);
     });
 
-    it("draws you as a disc in your fur's color, where you are on the rug", async () => {
+    it("draws you where you are on the rug", async () => {
       const { shell, scene } = await startSky();
 
       const layout = layoutFor(scene);
-      const inYourFur = scene.fuzzballs.discs.filter(
-        ({ fillColor }) => fillColor === LIGHT.fur.you,
+      const [you] = bodiesOf(scene).filter(({ frame }) =>
+        frame.name.startsWith("you"),
       );
-      expect(inYourFur.map(({ x, y }) => ({ x, y }))).toEqual([
-        { x: acrossOf(layout, shell.field.you.x), y: downOf(layout, 0.5) },
+      expect({ x: you?.x, y: you?.y }).toEqual({
+        x: acrossOf(layout, shell.field.you.x),
+        y: downOf(layout, 0.5),
+      });
+    });
+
+    it("draws the fuzzballs as large as the sky where that is larger than the art is ever baked", async () => {
+      const { scene } = await startLargestSky(stillShell());
+
+      expect(bodiesOf(scene).map(({ scaleX }) => scaleX)).toEqual([
+        expect.closeTo(240 / 224, 9),
       ]);
     });
 
-    it("hides the disc of a sleeper that has left the flock", async () => {
+    it("hides a sleeper that has left the flock", async () => {
       const { shell, run, scene } = await startSky();
-      const shown = (): number =>
-        scene.fuzzballs.discs.filter(({ visible }) => visible).length;
-      const before = shown();
+      const before = bodiesOf(scene).length;
 
       shell.field.flock?.sleepers.pop();
       run.advance(16);
 
-      expect(shown()).toBe(before - 1);
+      expect(bodiesOf(scene)).toHaveLength(before - 1);
+    });
+
+    it("plays out what an event of the field sets off, as a woken sleeper floating off", async () => {
+      const { shell, run, scene } = await startSky(stillShell());
+
+      shell.field.events.addWake({ x: 4, y: 9 }, "deep", 100, "spark");
+      run.advance(16);
+
+      expect(bodiesOf(scene).map(({ frame }) => frame.name)).toEqual([
+        "you-0",
+        "deep-woken",
+      ]);
+    });
+
+    it("forgets what the last game set off as another begins", async () => {
+      const { shell, run, scene } = await startSky(stillShell());
+      shell.field.events.addWake({ x: 4, y: 9 }, "deep", 100, "spark");
+      run.advance(16);
+
+      shell.begin(builtField({ waiting: true }));
+      run.advance(16);
+
+      expect(bodiesOf(scene).map(({ frame }) => frame.name)).toEqual(["you-0"]);
     });
   });
 
