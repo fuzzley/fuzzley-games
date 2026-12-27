@@ -1,4 +1,6 @@
 import type { Moving } from "../field/moving";
+import { stepsIn } from "../stepper";
+import type { Tuning } from "../tuning";
 
 /**
  * Describes a yawn drifting down, swaying about where it set out.
@@ -11,4 +13,9 @@ export interface Yawn extends Moving {
   readonly fromX: number;
   /** How many steps it has drifted, which its sway is told by. */
   steps: number;
+}
+
+/** Returns how many steps a yawner stretches for before its yawn goes, at the pace. */
+export function yawnTellSteps({ yawnTellMs, pace }: Tuning): number {
+  return stepsIn(yawnTellMs / pace);
 }

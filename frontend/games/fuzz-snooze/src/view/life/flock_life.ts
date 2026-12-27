@@ -1,0 +1,67 @@
+import { clamp, easeOutCubic, lerp } from "@fz/core/math";
+import type { Sleeper } from "../../rules/flock/flock";
+import { yawnTellSteps } from "../../rules/hazards/yawns";
+import { STEP_MS } from "../../rules/stepper";
+import { type Face, SLEEPER_FURS } from "../art/frame_names";
+import type { Feel } from "../feel";
+import { breathOf } from "./breath";
+import { type Moment, countedDown, countedUp } from "./moment";
+import { type Pose, standAt } from "./pose";
+
+/**
+ * Poses a sleeper of the flock in its place: asleep and breathing, or
+ * stretching before it yawns, rocking before it rolls out, one eye open once
+ * a spark has made it stir, or wide-eyed as static is on its way to it.
+ */
+export function poseSleeper(
+  pose: Pose,
+  sleeper: Readonly<Sleeper>,
+  moment: Moment,
+): void {
+  const { feel, share } = moment;
+  const { id, kind, x, y, lastX, lastY } = sleeper;
+  standAt(pose, lerp(lastX, x, share), lerp(lastY, y, share));
+  if (kind === "sinker") pose.y -= feel.sinkerHangs;
+  const breath = breathOf(id, moment);
+  const stretched = stretchOf(sleeper, moment);
+  pose.wide = lerp(feel.asleepWide - breath, feel.stretchWide, stretched);
+  pose.tall = lerp(feel.asleepTall + breath, feel.stretchTall, stretched);
+  pose.turnDegrees = rockOf(sleeper, moment);
+  pose.face = faceOf(sleeper);
+  pose.lift = liftOf(sleeper, feel);
+}
+
+/** Returns the face a sleeper of the flock wears. */
+function faceOf(sleeper: Readonly<Sleeper>): Face {
+  if (isStruck(sleeper)) return "woken";
+  if (sleeper.stirring) return "peeking";
+  return sleeper.stretching ? "squeezed" : "asleep";
+}
+
+/** Returns how far a sleeper's fur stands. */
+function liftOf(sleeper: Readonly<Sleeper>, { struckLift }: Feel): number {
+  if (isStruck(sleeper)) return struckLift;
+  return sleeper.stirring ? SLEEPER_FURS.raised : SLEEPER_FURS.rest;
+}
+
+/** Returns how far a yawner has stretched, from 0 at rest to 1 as its yawn goes: fast, then slowing, all through its tell. */
+function stretchOf(sleeper: Readonly<Sleeper>, moment: Moment): number {
+  const { stretching, yawnIn } = sleeper;
+  if (!stretching) return 0;
+  const left = isStruck(sleeper) ? yawnIn : countedDown(yawnIn, moment);
+  return easeOutCubic(clamp(1 - left / yawnTellSteps(moment.tuning), 0, 1));
+}
+
+/** Returns how far a sleeper is rocked, in degrees clockwise, or 0 while it doesn't rock. */
+function rockOf(sleeper: Readonly<Sleeper>, moment: Moment): number {
+  const { rocking } = sleeper;
+  if (rocking < 0) return 0;
+  const { rockDegrees, rockMs } = moment.feel;
+  const steps = isStruck(sleeper) ? rocking : countedUp(rocking, moment);
+  return rockDegrees * Math.sin((2 * Math.PI * steps * STEP_MS) / rockMs);
+}
+
+/** Returns whether a jolt's static is on its way to a sleeper, when its yawn's count and its rock's stand still. */
+function isStruck({ staticIn }: Readonly<Sleeper>): boolean {
+  return staticIn >= 0;
+}

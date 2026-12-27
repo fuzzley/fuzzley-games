@@ -1,6 +1,7 @@
 import { viewport } from "@fz/phaser/testing/pure";
 import { type Field, layOut } from "../../rules/field/field";
 import { PINNED_TUNING } from "../../rules/tuning";
+import { allOf, builtField, placeOf } from "../../testing/built_field";
 import { PINNED_FEEL } from "../feel";
 import { FieldDrawing } from "./field_drawing";
 import type { FuzzballDraw } from "./frame";
@@ -16,7 +17,7 @@ function fuzzballsOf(field: Field, alpha: number): readonly FuzzballDraw[] {
     LAYOUT,
     PINNED_FEEL,
   );
-  return Array.from({ length: fuzzballs.count }, (_, at) => fuzzballs.at(at));
+  return allOf(fuzzballs);
 }
 
 describe("FieldDrawing", () => {
@@ -59,11 +60,32 @@ describe("FieldDrawing", () => {
   });
 
   it("draws a thing between its last place and its place", () => {
-    const field = layOut(1, "normal", PINNED_TUNING);
-    Object.assign(field.you, { lastX: 2, x: 4 });
+    const field = builtField({ you: { lastX: 2, x: 4 } });
 
     const [you] = fuzzballsOf(field, 0.25);
 
     expect(you?.x).toBe(LAYOUT.x + 2.5 * LAYOUT.cell);
+  });
+
+  it("poses each sleeper of the flock by what it does, at its own place", () => {
+    const field = builtField({
+      sleepers: [
+        { x: 4, y: 9, kind: "deep", stirring: true },
+        { x: 5, y: 9, kind: "light", rocking: 5 },
+      ],
+    });
+
+    const [, stirring, rocking] = fuzzballsOf(field, 1);
+
+    expect(stirring).toMatchObject({ body: "deep-raised", eyes: "eyes-peek" });
+    expect(rocking).toMatchObject({ body: "light-rest", eyes: "eyes-blink" });
+    expect(rocking?.turn).not.toBe(0);
+    const places = [stirring, rocking].map((drawn) =>
+      drawn ? placeOf(LAYOUT, drawn) : null,
+    );
+    expect(places).toEqual([
+      { x: 4, y: 9 },
+      { x: 5, y: 9 },
+    ]);
   });
 });

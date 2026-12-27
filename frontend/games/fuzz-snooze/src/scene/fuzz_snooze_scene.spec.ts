@@ -251,6 +251,7 @@ describe("FuzzSnoozeScene", () => {
     it("draws you on your way from your last place, as far as the frame is between two steps", async () => {
       const { shell, run, scene } = await startSky();
 
+      shell.field.waiting = false;
       Object.assign(shell.field.you, { lastX: 2, x: 4 });
       shell.alpha = 0.25;
       run.advance(16);
