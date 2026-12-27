@@ -120,7 +120,7 @@ export type Face = keyof typeof FACES;
 
 /** What moves over the sky besides the fuzzballs and their tufts, a frame of each. */
 export const MARKS = [
-  /** A spark on its way up, about half a width tall at a scale of 1. */
+  /** A spark on its way up, about 0.6 widths tall at a scale of 1. */
   "spark",
   /** A yawn, and the puff of one as you turn drowsy: a ring about half a width across at a scale of 1, about the frame's middle, its breath over it. */
   "yawn",
@@ -130,17 +130,20 @@ export const MARKS = [
   "pop",
 ] as const satisfies readonly string[];
 
+/** Names one of {@link MARKS}. */
+export type Mark = (typeof MARKS)[number];
+
 /**
  * The radius each ring is drawn at, to the middle of its line, in widths at
  * a scale of 1: about as far as it spreads, so it is hardly ever drawn
  * larger than it was baked.
  */
 export const RING_RADII = { ring: 0.85, pop: 0.5 } as const satisfies Partial<
-  Record<(typeof MARKS)[number], number>
+  Record<Mark, number>
 >;
 
-/** Names a frame of what else moves over the sky, its middle in the frame's middle: a mark, or a tuft of a sleeper's fur, about a fifth of a width across at a scale of 1. */
-export type SpriteFrame = (typeof MARKS)[number] | `tuft-${SleeperKind}`;
+/** Names a frame of what else moves over the sky, its middle in the frame's middle: a mark, or a tuft of a sleeper's fur, a little over a quarter of a width across at a scale of 1. */
+export type SpriteFrame = Mark | `tuft-${SleeperKind}`;
 
 /** The frame of each kind of sleeper's tuft. */
 export const TUFTS: Readonly<Record<SleeperKind, SpriteFrame>> = recordOf(
