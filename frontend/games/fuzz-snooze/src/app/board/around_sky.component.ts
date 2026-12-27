@@ -4,6 +4,7 @@ import { cssRectStyle } from "@fz/phaser/layout";
 import type { ShellParts } from "../../view/board/layout";
 import type { TouchWay } from "../../view/input/touch";
 import { JoltComponent } from "../controls/jolt.component";
+import { StripComponent } from "../controls/strip.component";
 import { LineComponent } from "../line/line.component";
 import { ReadoutsComponent } from "../readouts/readouts.component";
 import type { ShownField } from "./shown_field";
@@ -27,14 +28,21 @@ type LaidParts =
 
 /**
  * Lays what stands around the sky where the board has room for it: the
- * readouts, the line and Jolt, over the sky and under it, or on either side.
+ * readouts, the line, the strip for a thumb and Jolt, over the sky and under
+ * it, or on either side.
  *
  * It lets a finger through to the board, all but its buttons, so one slides
  * you from anywhere.
  */
 @Component({
   selector: "app-around-sky",
-  imports: [JoltComponent, LineComponent, NgTemplateOutlet, ReadoutsComponent],
+  imports: [
+    JoltComponent,
+    LineComponent,
+    NgTemplateOutlet,
+    ReadoutsComponent,
+    StripComponent,
+  ],
   templateUrl: "./around_sky.component.html",
   styleUrl: "./around_sky.component.scss",
 })
@@ -69,4 +77,7 @@ export class AroundSkyComponent {
           right: cssRectStyle(layout.right),
         };
   });
+
+  /** Whether the strip has a place beside the sky, as only its buttons do: a finger slides you from anywhere there. */
+  protected readonly stripBeside = computed(() => this.way() === "buttons");
 }

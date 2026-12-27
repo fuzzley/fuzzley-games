@@ -7,12 +7,16 @@
     <ng-container [ngTemplateOutlet]="line" />
   </div>
   <div class="row" [style]="laid.strip">
+    <ng-container [ngTemplateOutlet]="strip" />
     <ng-container [ngTemplateOutlet]="jolt" />
   </div>
 } @else {
   <div class="column" [style]="laid.left">
     <ng-container [ngTemplateOutlet]="readouts" />
     <ng-container [ngTemplateOutlet]="line" />
+    @if (stripBeside()) {
+      <ng-container [ngTemplateOutlet]="strip" />
+    }
   </div>
   <div class="column" [style]="laid.right">
     <ng-container [ngTemplateOutlet]="jolt" />
@@ -25,6 +29,10 @@
 
 <ng-template #line>
   <app-line [shown]="shown()" [way]="way()" [inPlay]="inPlay()" />
+</ng-template>
+
+<ng-template #strip>
+  <app-strip [way]="way()" [inPlay]="inPlay()" (handBack)="handBack.emit()" />
 </ng-template>
 
 <ng-template #jolt>

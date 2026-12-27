@@ -1,0 +1,23 @@
+@if (hint(); as words) {
+  <p>
+    <fz-icon name="chevron" class="left" />
+    {{ words }}
+    <fz-icon name="chevron" class="right" />
+  </p>
+} @else {
+  @for (button of buttons; track button.way) {
+    <button
+      type="button"
+      class="fz-button fz-button-secondary"
+      appThumbButton
+      [able]="inPlay()"
+      [attr.aria-label]="button.name"
+      (handBack)="handBack.emit()"
+      (landed)="hold(button)"
+      (lifted)="release(button, $event)"
+      (clicked)="nudge(button)"
+    >
+      <fz-icon name="chevron" [class]="button.way" />
+    </button>
+  }
+}

@@ -1,0 +1,38 @@
+@use "play_button" as *;
+
+:host {
+  display: flex;
+  gap: var(--fz-space-2);
+}
+
+p {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fz-space-3);
+  margin: 0;
+  border: 2px dashed var(--fz-edge-3);
+  border-radius: var(--fz-radius-xl);
+  background: var(--fz-panel);
+  color: var(--fz-muted);
+  font-size: var(--fz-font-sm);
+  font-weight: 600;
+}
+
+button {
+  @include play-button;
+
+  --fz-icon-size: 32px;
+
+  flex: 1;
+}
+
+// The chevron points down, and turns for each way.
+.left {
+  rotate: 90deg;
+}
+
+.right {
+  rotate: -90deg;
+}

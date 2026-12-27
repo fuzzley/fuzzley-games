@@ -2,6 +2,7 @@ import { cssRectStyle } from "@fz/phaser/layout";
 import { figures } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import type { ShellParts } from "../../view/board/layout";
+import type { TouchWay } from "../../view/input/touch";
 import { AroundSkyComponent } from "./around_sky.component";
 import type { ShownField } from "./shown_field";
 
@@ -34,12 +35,13 @@ const UNDER_WAY: ShownField = {
 async function renderAround(
   layout: ShellParts,
   shown: Partial<ShownField> = {},
+  way: TouchWay = "drag",
 ): Promise<void> {
   await render(AroundSkyComponent, {
     inputs: {
       layout,
       shown: { ...UNDER_WAY, ...shown },
-      way: "drag",
+      way,
       inPlay: true,
     },
   });
@@ -84,5 +86,29 @@ describe("AroundSkyComponent", () => {
       screen.getByRole("button", { name: "Jolt, static 40%" }),
     ).toBeInTheDocument();
     expect(partOf("app-jolt")).toHaveStyle(cssRectStyle(rect));
+  });
+
+  it.each([
+    ["under an upright sky", UPRIGHT, UPRIGHT.strip],
+    ["at the left of a wide one", WIDE, WIDE.left],
+  ])("shows the buttons to slide by %s", async (_where, layout, rect) => {
+    await renderAround(layout, {}, "buttons");
+
+    expect(
+      screen.getByRole("button", { name: "Slide left" }),
+    ).toBeInTheDocument();
+    expect(partOf("app-strip")).toHaveStyle(cssRectStyle(rect));
+  });
+
+  it("says where to drag under an upright sky, where a thumb reaches", async () => {
+    await renderAround(UPRIGHT);
+
+    expect(screen.getByText("Drag to slide")).toBeInTheDocument();
+  });
+
+  it("says no such thing beside a wide one, as a finger slides you from anywhere there", async () => {
+    await renderAround(WIDE);
+
+    expect(screen.queryByText("Drag to slide")).not.toBeInTheDocument();
   });
 });

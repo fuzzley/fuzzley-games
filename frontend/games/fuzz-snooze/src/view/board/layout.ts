@@ -63,7 +63,7 @@ export interface StackedParts {
 /** Says where the parts of the shell lie on either side of the sky, each as tall as the sky with its edge. */
 export interface BesideParts {
   readonly arrangement: "beside";
-  /** The room at the left, for the readouts and the line of words. */
+  /** The room at the left, for the readouts, the line of words and, where the player slides by them, the slide buttons. */
   readonly left: CssRect;
   /** The room at the right, for Jolt, and for the keys where it is as wide as a panel (`PANEL_WIDTH_CSS_PX`). */
   readonly right: CssRect;

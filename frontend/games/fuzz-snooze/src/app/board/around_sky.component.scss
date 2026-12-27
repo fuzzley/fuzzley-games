@@ -1,3 +1,7 @@
+// How tall a button to play by is beside the sky, for a thumb: as the strip
+// under the sky at its most, or a third of a short column.
+$beside: min(108px, 33%);
+
 // Over the board, each where the layout has it, and laid out as a row of it
 // or a column.
 .row,
@@ -23,24 +27,29 @@ app-readouts {
 }
 
 // Three lines, as a wave's longest name takes in the narrowest column, the
-// last down at the column's foot.
+// last down at the column's foot, over the slide buttons.
 .column app-line {
   flex: none;
   align-content: end;
   height: 48px;
 }
 
-// At the right of the strip under the sky, as wide as a thumb's room.
-.row app-jolt {
-  flex: none;
-  width: calc((100% - 2 * var(--fz-space-2)) / 3);
-  margin-left: auto;
+// Under the sky the strip has room for two thumbs' buttons, and Jolt for one.
+.row app-strip {
+  flex: 2;
 }
 
-// Down at the right column's foot, for a thumb: as tall as the strip under the
-// sky at its most, or a third of a short column.
+.row app-jolt {
+  flex: 1;
+}
+
+// Beside it each stands at the foot of its column, for a thumb on each side.
+.column app-strip,
 .column app-jolt {
   flex: none;
-  height: min(108px, 33%);
+  height: $beside;
+}
+
+.column app-jolt {
   margin-top: auto;
 }

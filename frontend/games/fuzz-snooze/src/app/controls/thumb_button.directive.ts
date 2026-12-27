@@ -1,4 +1,4 @@
-import { Directive, input, output } from "@angular/core";
+import { Directive, effect, input, output } from "@angular/core";
 import { KeepKeysDirective } from "@fz/phaser/canvas";
 
 /** Holds the finger or the mouse on a button: which it is, and when it landed, by its events' own time. */
@@ -41,7 +41,7 @@ export class ThumbButtonDirective {
   /**
    * Emits as the finger that landed lifts, wherever it slid to meanwhile, or
    * the mouse lifts or slides off, with how long it was there, in
-   * milliseconds.
+   * milliseconds: never for one still there as the button dims.
    */
   readonly lifted = output<number>();
 
@@ -50,6 +50,14 @@ export class ThumbButtonDirective {
 
   /** The finger or the mouse on the button, or null with none on it. */
   private hold: Hold | null = null;
+
+  constructor() {
+    // The lift of a finger there as the game stops may never be heard, and
+    // the button would wait for it, deaf to every later one.
+    effect(() => {
+      if (!this.able()) this.hold = null;
+    });
+  }
 
   protected land(event: PointerEvent): void {
     if (event.button !== 0) return;
