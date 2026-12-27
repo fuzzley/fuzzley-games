@@ -43,10 +43,10 @@ export interface ArtPalette extends SkyPalette {
 
 /** How much of the text each still color takes over the sky's ground, a share. */
 const WASHES = {
-  speck: 0.1,
+  speck: 0.14,
   rug: 0.08,
-  rugBand: 0.2,
-  rugFringe: 0.35,
+  rugBand: 0.26,
+  rugFringe: 0.4,
 } as const;
 
 /** Returns the colors the game is drawn in in a palette's roles, with the inks of its mode. */

@@ -27,10 +27,10 @@ describe("artPalette", () => {
     const { speck, rug, rugBand, rugFringe } = artPalette(roles, "dark");
 
     expect({ speck, rug, rugBand, rugFringe }).toEqual({
-      speck: 0x1a1a1a,
+      speck: 0x242424,
       rug: 0x141414,
-      rugBand: 0x333333,
-      rugFringe: 0x595959,
+      rugBand: 0x424242,
+      rugFringe: 0x666666,
     });
   });
 
