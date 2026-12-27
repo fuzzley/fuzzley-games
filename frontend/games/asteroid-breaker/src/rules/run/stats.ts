@@ -6,6 +6,7 @@
 
 import {
   type CountsById,
+  countOr,
   countsByIdOf,
   isCount,
   isRecord,
@@ -338,7 +339,7 @@ function readSpeedStats(value: unknown): SpeedStats {
   return {
     runs,
     best,
-    bestRules: isCount(bestRules) ? bestRules : rulesOfUnnumbered(best),
+    bestRules: countOr(bestRules, rulesOfUnnumbered(best)),
     furthest,
     strays,
     clearedAll: clearedAll === true,

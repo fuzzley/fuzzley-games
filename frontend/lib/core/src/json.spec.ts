@@ -1,6 +1,7 @@
 import {
   type CountsById,
   booleanOr,
+  countOr,
   countsByIdOf,
   isCount,
   isFiniteNumber,
@@ -136,6 +137,19 @@ describe("booleanOr", () => {
   ])("takes the fallback for %j", (value, fallback) => {
     expect(booleanOr(value, fallback)).toBe(fallback);
   });
+});
+
+describe("countOr", () => {
+  it.each([0, 12])("takes %j", (value) => {
+    expect(countOr(value, 7)).toBe(value);
+  });
+
+  it.each([-1, 1.5, "3", null, undefined])(
+    "takes the fallback for %j",
+    (value) => {
+      expect(countOr(value, 7)).toBe(7);
+    },
+  );
 });
 
 describe("unknownKey", () => {

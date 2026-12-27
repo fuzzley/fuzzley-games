@@ -65,6 +65,15 @@ export function booleanOr(value: unknown, fallback: boolean): boolean {
 }
 
 /**
+ * Returns a value read from JSON if it is a count, as {@link isCount} says,
+ * else a fallback, as a record added after an entry was stored takes its
+ * default.
+ */
+export function countOr(value: unknown, fallback: number): number {
+  return isCount(value) ? value : fallback;
+}
+
+/**
  * Returns the first key of a value read from JSON that the known keys lack,
  * or null, so a key a typo misspells isn't left unread.
  *

@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { isCount } from "@fz/core/json";
+import { countOr } from "@fz/core/json";
 import type { HistoryStore } from "@fz/game-ui/history";
 import { type StoredFields, storedSignal } from "@fz/ui/storage";
 import { RECORDS, type Records } from "./records";
@@ -53,9 +53,4 @@ function recordsFrom(saved: StoredFields | null): Records {
     relaxedBest: countOr(saved?.["relaxedBest"], NO_RECORDS.relaxedBest),
     played: countOr(saved?.["played"], NO_RECORDS.played),
   };
-}
-
-/** Returns a value read from storage where it is a count, else the fallback. */
-function countOr(value: unknown, fallback: number): number {
-  return isCount(value) ? value : fallback;
 }
