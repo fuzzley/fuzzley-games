@@ -1,4 +1,8 @@
-import { HELP_MENU_ACTION, SETTINGS_MENU_ACTION } from "./menu_actions";
+import {
+  HELP_MENU_ACTION,
+  NEW_GAME_MENU_ACTION,
+  SETTINGS_MENU_ACTION,
+} from "./menu_actions";
 
 describe("the overflow menu's shared actions", () => {
   it("opens How to play", () => {
@@ -14,6 +18,14 @@ describe("the overflow menu's shared actions", () => {
       id: "settings",
       label: "Settings",
       icon: "settings",
+    });
+  });
+
+  it("starts a new game", () => {
+    expect(NEW_GAME_MENU_ACTION).toEqual({
+      id: "new-game",
+      label: "New game",
+      icon: "plus",
     });
   });
 });

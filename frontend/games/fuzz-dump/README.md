@@ -70,9 +70,6 @@ a piece a library holds already, or one another app writes alike.
     round top (`src/view/art/tray.ts`) and the tufts' flight
     (`src/view/timeline/parts.ts`), as `@fz/phaser/fuzzball`'s `polar()`
     places them, which would sit in `@fz/phaser/shapes`;
-  - the menu's New game item (`src/app/bar/bar.component.ts`), which
-    Asteroid Breaker, Brick Fuzz Pop and Rickashay write alike, for
-    `@fz/game-ui/bar_overflow`;
   - `countOr()` (`src/app/stats/records.service.ts`), a count read from
     storage or a fallback, for `@fz/core/json`, beside `booleanOr()`;
   - the space kept under How to play's tables (`margin-bottom`, in

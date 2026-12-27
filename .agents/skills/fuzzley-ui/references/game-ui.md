@@ -8,7 +8,7 @@ choice, Pause, Sound and the overflow menu.
 ## A game's chrome
 
 - **A game's bar:** `<fz-game-bar>` from `@fz/game-ui/game_bar`, filled through `fzBarTitle`, `fzBarStatus` and `fzBarActions`, its `placement`, `compact` and `home` bound to `GameViewportService`
-- **What the bar has no room for:** `<fz-bar-overflow>` from `@fz/game-ui/bar_overflow`, its items given through `withHomeLink(items, barHome)`: `HELP_MENU_ACTION` and `SETTINGS_MENU_ACTION` beside the game's own, and `soundMenuAction()` from `@fz/game-ui/bar_sound`
+- **What the bar has no room for:** `<fz-bar-overflow>` from `@fz/game-ui/bar_overflow`, its items given through `withHomeLink(items, barHome)`: `HELP_MENU_ACTION`, `SETTINGS_MENU_ACTION` and `NEW_GAME_MENU_ACTION` beside the game's own, and `soundMenuAction()` from `@fz/game-ui/bar_sound`
 - **A choice in a game's bar, such as its level:** `<fz-bar-choice>` from `@fz/game-ui/bar_choice`, in `fzBarTitle` in place of a `.fz-badge`; `choose` emits any choice but the one checked, for the app to start a game with, asking first through `ConfirmService`
 - **Pause and Sound in a game's bar:** `button[fzBarPause]` from `@fz/game-ui/bar_pause`, given the run's `outcome` and `fitsLabel`, the app handing the board back the focus on `resumeRun`; `button[fzBarSound]` from `@fz/game-ui/bar_sound`, given `soundOn`
 - **The title, figures and actions in a game's bar:** The bar's mixins, in the game's toolkit (`@use "../styles" as *;`): `bar-title`, `bar-figures` and `bar-actions`; then, in the host's state that calls for them, `bar-figures-inline`, `bar-figures-paired` and `bar-figures-stacked`

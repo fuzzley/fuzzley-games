@@ -7,6 +7,7 @@ import {
   BarOverflowComponent,
   type BarOverflowItem,
   HELP_MENU_ACTION,
+  NEW_GAME_MENU_ACTION,
   SETTINGS_MENU_ACTION,
   withHomeLink,
 } from "@fz/game-ui/bar_overflow";
@@ -169,7 +170,7 @@ export class BarComponent {
     const actions: readonly BarOverflowAction<MenuAction>[] = [
       soundMenuAction(this.soundOn()),
       { id: "levels", label: "Levels", icon: "grid" },
-      { id: "new-game", label: "New game", icon: "plus" },
+      NEW_GAME_MENU_ACTION,
       HELP_MENU_ACTION,
       SETTINGS_MENU_ACTION,
     ];

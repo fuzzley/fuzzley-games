@@ -5,6 +5,7 @@ import {
   BarOverflowComponent,
   type BarOverflowItem,
   HELP_MENU_ACTION,
+  NEW_GAME_MENU_ACTION,
   SETTINGS_MENU_ACTION,
   withHomeLink,
 } from "@fz/game-ui/bar_overflow";
@@ -20,13 +21,6 @@ import { WaitingComponent } from "../waiting/waiting.component";
 
 /** Names an action the menu offers. */
 type MenuAction = "help" | "settings" | "new-game" | "sound";
-
-/** The menu's item that starts a new game, asking first while one is under way. */
-const NEW_GAME_MENU_ACTION: BarOverflowAction<"new-game"> = {
-  id: "new-game",
-  label: "New game",
-  icon: "plus",
-};
 
 /** Describes the game's figures as the bar writes them. */
 interface BarFigures {
