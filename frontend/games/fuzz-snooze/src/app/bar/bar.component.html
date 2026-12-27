@@ -8,10 +8,20 @@
     Fuzz Snooze
   </h1>
 
-  <!-- Only Settings asks for anything: the browser follows the link home. -->
+  <button
+    fzBarActions
+    fzBarPause
+    type="button"
+    class="action"
+    [outcome]="game.outcome()"
+    [fitsLabel]="viewport.fitsActionLabels()"
+    (pauseRun)="game.pause()"
+    (resumeRun)="resume()"
+  ></button>
+
   <fz-bar-overflow
     fzBarActions
     [items]="menuItems()"
-    (choose)="openSettings.emit()"
+    (choose)="chooseFromMenu($event)"
   />
 </fz-game-bar>

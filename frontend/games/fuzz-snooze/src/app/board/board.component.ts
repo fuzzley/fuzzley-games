@@ -158,7 +158,7 @@ export class BoardComponent {
     });
   }
 
-  /** Puts the focus on the board after Angular's next render, as a game begins. */
+  /** Puts the focus on the board after Angular's next render, as a game begins or goes on. */
   focus(options?: FocusOptions): void {
     this.boardFocus.focus(options);
   }

@@ -14,8 +14,8 @@ import { SettingsComponent } from "./settings/settings.component";
  * region that says what happens, and the dialogs.
  *
  * The board takes the focus as a game begins, as the page loads or after a
- * new game, and whenever the last dialog over it closes, so the keys play at
- * once. The game pauses whenever the player looks away from the room it is
+ * new game, after the bar's Resume, and whenever the last dialog over it
+ * closes, so the keys play at once. The game pauses whenever the player looks away from the room it is
  * played in (`[fzPlayRoom]`).
  */
 @Component({

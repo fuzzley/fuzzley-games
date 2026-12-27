@@ -9,13 +9,10 @@ import { provideFakePhaserCanvas } from "@fz/phaser/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
-import { STILL, type Steer } from "../rules/you/steer";
+import { startPlay } from "../testing/start_play";
 import { AppComponent } from "./app.component";
 import { provideFuzzSnoozeBugReports } from "./bug_report/fuzz_snooze_bug_reports";
 import { GameService } from "./play/game.service";
-
-/** What a player holding sparks asks for, which starts the game. */
-const SPARKING: Steer = { ...STILL, sparks: true };
 
 /**
  * Renders the game on a fake canvas, waits for its scene to be drawn, and
@@ -62,12 +59,12 @@ describe("AppComponent", () => {
     expect(screen.getByRole("application")).toHaveFocus();
   });
 
-  it("hands the board the focus as a new game begins", async () => {
+  it("hands the board the focus as the menu's New game begins", async () => {
+    const user = userEvent.setup();
     await renderApp();
-    screen.getByRole("application").blur();
+    await openBarMenu(user);
 
-    await TestBed.inject(GameService).newGame();
-    TestBed.tick();
+    await user.click(screen.getByRole("menuitem", { name: "New game" }));
 
     expect(screen.getByRole("application")).toHaveFocus();
   });
@@ -75,11 +72,35 @@ describe("AppComponent", () => {
   it("pauses the game as the focus leaves the board", async () => {
     await renderApp();
     const game = TestBed.inject(GameService);
-    game.tick(16, SPARKING, () => undefined);
+    startPlay(game);
 
     screen.getByRole("application").blur();
 
     expect(game.outcome()).toBe("paused");
+  });
+
+  it("hands the board the focus as the bar's Resume goes on with the game", async () => {
+    const user = userEvent.setup();
+    await renderApp();
+    const game = TestBed.inject(GameService);
+    startPlay(game);
+    game.pause();
+    TestBed.tick();
+    const resume = within(screen.getByRole("banner")).getByRole("button", {
+      name: "Resume",
+    });
+    resume.focus();
+
+    await user.keyboard("{Enter}");
+    TestBed.tick();
+
+    expect({
+      outcome: game.outcome(),
+      focused: document.activeElement,
+    }).toEqual({
+      outcome: "playing",
+      focused: screen.getByRole("application"),
+    });
   });
 
   it("names the game", async () => {
