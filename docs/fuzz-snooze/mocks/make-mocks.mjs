@@ -8,7 +8,7 @@
  */
 
 /** @import { Palette } from "../art/fuzz.mjs" */
-/** @import { Game, Input } from "../sketch/engine.mjs" */
+/** @import { Event, EventKind, Game, Input } from "../sketch/engine.mjs" */
 /** @import { View } from "./view.mjs" */
 /** @import { CardWords } from "../words.mjs" */
 import { dirname, join } from "node:path";
@@ -17,7 +17,13 @@ import { PALETTES, svg } from "../art/fuzz.mjs";
 import { text, webp } from "../art/picture.mjs";
 import { FLOCKS } from "../levels/flocks.mjs";
 import { PLAYERS, bot } from "../sketch/bots.mjs";
-import { newGame, step, whereIs } from "../sketch/engine.mjs";
+import {
+  fullStatic,
+  newGame,
+  step,
+  stepsOf,
+  whereIs,
+} from "../sketch/engine.mjs";
 import {
   CARDS,
   CONTROLS,
@@ -169,6 +175,37 @@ function wrap(words, most) {
  */
 
 /**
+ * Returns how full your static is, from 0 to 1.
+ *
+ * @param {Game} game
+ * @returns {number}
+ */
+function charge(game) {
+  return game.you.static / fullStatic(game.rules);
+}
+
+/**
+ * Fills your static to a share of full.
+ *
+ * @param {Game} game
+ * @param {number} share From 0 to 1.
+ * @returns {void}
+ */
+function chargeTo(game, share) {
+  game.you.static = Math.round(share * fullStatic(game.rules));
+}
+
+/**
+ * Returns how long a game has been played, in seconds.
+ *
+ * @param {Game} game
+ * @returns {number}
+ */
+function played(game) {
+  return game.steps * game.rules.step;
+}
+
+/**
  * Draws a whole screen of the game.
  *
  * @param {Screen} screen
@@ -185,7 +222,7 @@ function screen({
   touch = "drag",
   card,
 }) {
-  const ready = game.you.static >= 1 && game.you.drowsy <= 0;
+  const ready = charge(game) >= 1 && game.you.drowsy <= 0;
   const score = game.score.toLocaleString("en-US");
   const high = Math.max(best, game.score).toLocaleString("en-US");
   let inner = "";
@@ -214,7 +251,7 @@ function screen({
       lit: ready,
       dim: !ready,
       size: 20,
-      fill: game.you.static,
+      fill: charge(game),
     });
     KEY_HINTS.forEach(([key, does], index) => {
       const y = 222 + index * 40;
@@ -314,7 +351,7 @@ function screen({
       stripH,
       LABELS.jolt,
       palette,
-      { lit: ready, dim: !ready, size: 20, fill: game.you.static },
+      { lit: ready, dim: !ready, size: 20, fill: charge(game) },
     );
   }
   inner += sky(game, view, palette, skyBox.x, skyBox.y, skyBox.w);
@@ -370,7 +407,7 @@ function cardOf({ title, lines, buttons }) {
  * @param {number} wave
  * @param {object} [how]
  * @param {number} [how.y] The height of the flock's bottom row.
- * @param {number} [how.t] How long the flock has been swinging.
+ * @param {number} [how.t] How long the flock has been swinging, in seconds.
  * @param {(sleeper: {c: number, r: number, kind: string}) => boolean} [how.keep]
  * @param {number} [how.score]
  * @returns {Game}
@@ -383,9 +420,9 @@ function stage(wave, { y = 7, t = 0, keep, score = 0 } = {}) {
   if (flock) {
     flock.coming = false;
     flock.y = y;
-    flock.t = t;
-    flock.tumbleIn = 999;
-    for (const sleeper of flock.sleepers) sleeper.yawnIn = 999;
+    flock.t = stepsOf(game.rules, t);
+    flock.tumbleIn = Infinity;
+    for (const sleeper of flock.sleepers) sleeper.yawnIn = Infinity;
     if (keep) flock.sleepers = flock.sleepers.filter(keep);
   }
   return game;
@@ -402,7 +439,7 @@ function stage(wave, { y = 7, t = 0, keep, score = 0 } = {}) {
  * @returns {boolean} Whether `until` came to hold.
  */
 function run(game, view, seconds, input = {}, until) {
-  const steps = Math.round(seconds / game.rules.step);
+  const steps = stepsOf(game.rules, seconds);
   let pressed = input.jolt ?? false;
   for (let index = 0; index < steps; index++) {
     step(game, { move: 0, spark: false, ...input, jolt: pressed });
@@ -425,20 +462,30 @@ function under(game, sleeper) {
   if (!flock) return 0;
   const now = whereIs(game, sleeper);
   const kept = flock.t;
-  flock.t += (now.y - 1) / game.rules.sparkSpeed;
+  flock.t += (now.y - 1) / game.rules.sparkSpeed / game.rules.step;
   const x = whereIs(game, sleeper).x;
   flock.t = kept;
   return x;
 }
 
 /**
+ * Returns what happened in a game's last step.
+ *
+ * @param {Game} game
+ * @returns {Event[]}
+ */
+function eventsNow(game) {
+  return game.events.filter((event) => event.step === game.steps);
+}
+
+/**
  * Returns whether a kind of thing happened in a game's last step.
  *
- * @param {string} type
+ * @param {EventKind} kind
  * @returns {(game: Game) => boolean}
  */
-function happened(type) {
-  return (game) => game.events.some((event) => event.type === type);
+function happened(kind) {
+  return (game) => eventsNow(game).some((event) => event.kind === kind);
 }
 
 /**
@@ -494,16 +541,16 @@ async function storyboard(name, title, play) {
  *
  * @param {number} wave
  * @param {(game: Game, view: View) => boolean} test
- * @param {number} [charge] The static you begin the wave with, as a game that came from wave 1 would have some.
+ * @param {number} [share] How full your static is as the wave begins, as a game that came from wave 1 would have some.
  * @returns {{game: Game, view: View}}
  */
-function moment(wave, test, charge = 0) {
+function moment(wave, test, share = 0) {
   for (let seed = 1; seed < 200; seed++) {
     const game = newGame(seed, { firstWave: wave });
-    game.you.static = charge;
+    chargeTo(game, share);
     const view = newView();
     const act = bot(/** @type {typeof PLAYERS[number]} */ (PLAYERS[1]), seed);
-    while (!game.over && game.wave === wave && game.t < 40) {
+    while (!game.over && game.wave === wave && played(game) < 40) {
       step(game, act(game));
       follow(view, game);
       if (test(game, view)) return { game, view };
@@ -520,8 +567,8 @@ const busy = moment(
     game.yawns.length >= 1 &&
     (game.tumblers.length >= 1 || game.rug.length >= 1) &&
     game.sparks.length === 1 &&
-    game.you.static > 0.55 &&
-    game.you.static < 0.95 &&
+    charge(game) > 0.55 &&
+    charge(game) < 0.95 &&
     game.you.drowsy <= 0 &&
     (game.flock?.sleepers.length ?? 0) > 11 &&
     view.effects.some(
@@ -598,7 +645,7 @@ await write("paused", {
   const ready = moment(
     6,
     (game) =>
-      game.you.static >= 1 &&
+      charge(game) >= 1 &&
       game.you.drowsy <= 0 &&
       game.sparks.length === 1 &&
       (game.flock?.sleepers.length ?? 0) > 9,
@@ -769,14 +816,14 @@ await storyboard("a-spark", "A spark wakes a sleepyhead", (shoot) => {
   shoot(
     game,
     view,
-    `${Math.round(game.t * 1000)} ms`,
+    `${Math.round(played(game) * 1000)} ms`,
     "It wakes: fur on end, eyes wide.",
   );
   run(game, view, 0.45);
   shoot(
     game,
     view,
-    `${Math.round(game.t * 1000)} ms`,
+    `${Math.round(played(game) * 1000)} ms`,
     "It floats off with a smile, and leaves a little fluff.",
   );
 });
@@ -788,7 +835,7 @@ await storyboard(
     const game = stage(1, { y: 6, t: 0.95 });
     const view = newView();
     game.you.x = 2;
-    game.you.static = 0.4;
+    chargeTo(game, 0.4);
     run(game, view, 0.3, { move: 1 });
     shoot(
       game,
@@ -796,7 +843,7 @@ await storyboard(
       "5 s of sliding",
       "Your fur stands up as static builds. It builds only while you slide.",
     );
-    game.you.static = 0.999;
+    chargeTo(game, 0.999);
     game.you.x = under(game, { c: 1, r: 0 }) - 0.3;
     run(game, view, 0.05, { move: 1 });
     shoot(
@@ -836,9 +883,9 @@ await storyboard("a-yawn", "A yawn makes you drowsy", (shoot) => {
     (sleeper) => sleeper.kind === "y" && sleeper.c === 2,
   );
   if (!yawner) throw new Error("no yawner");
-  yawner.yawnIn = 0.4;
+  yawner.yawnIn = stepsOf(game.rules, 0.4);
   game.you.x = whereIs(game, yawner).x + 0.3;
-  game.you.static = 0.6;
+  chargeTo(game, 0.6);
   run(game, view, 0.2);
   shoot(
     game,
@@ -858,14 +905,14 @@ await storyboard("a-yawn", "A yawn makes you drowsy", (shoot) => {
   shoot(
     game,
     view,
-    `${(game.t - 0.2).toFixed(1)} s`,
+    `${(played(game) - 0.2).toFixed(1)} s`,
     "It reaches you. For 1.2 s you slide at half speed and send no sparks, and your static is gone.",
   );
   run(game, view, 1.2);
   shoot(
     game,
     view,
-    `${(game.t - 0.2).toFixed(1)} s`,
+    `${(played(game) - 0.2).toFixed(1)} s`,
     "Then you are wide awake for 1.5 s, and nothing can make you drowsy.",
   );
 });
@@ -878,7 +925,7 @@ await storyboard(
     const view = newView();
     const flock = game.flock;
     if (!flock) throw new Error("no flock");
-    flock.tumbleIn = 0.02;
+    flock.tumbleIn = 1;
     game.you.x = 5.6;
     run(game, view, 0.45);
     shoot(
@@ -900,7 +947,7 @@ await storyboard(
     shoot(
       game,
       view,
-      `${(game.t - 0.45).toFixed(1)} s`,
+      `${(played(game) - 0.45).toFixed(1)} s`,
       "It lands on your rug and sleeps there. You can't slide past it.",
     );
     run(game, view, 0.5, { move: 1 }, (now) => now.you.pushing !== 0);
@@ -932,7 +979,7 @@ await storyboard("a-deep-sleeper", "A deep sleeper takes 2 sparks", (shoot) => {
   shoot(
     game,
     view,
-    `${Math.round(game.t * 1000)} ms`,
+    `${Math.round(played(game) * 1000)} ms`,
     "The first spark makes it stir: 1 eye opens and its fur lifts.",
   );
   game.you.x = under(game, deep);
@@ -941,7 +988,7 @@ await storyboard("a-deep-sleeper", "A deep sleeper takes 2 sparks", (shoot) => {
   shoot(
     game,
     view,
-    `${Math.round(game.t * 1000)} ms`,
+    `${Math.round(played(game) * 1000)} ms`,
     "The second wakes it. It scores double.",
   );
 });
@@ -967,13 +1014,15 @@ await storyboard("the-last-3", "The last 3 of a flock roll out", (shoot) => {
   run(game, view, 1.5, { spark: true });
   shoot(game, view, "1.5 s", "So you never hunt for a last sleepyhead.");
   const woke = run(game, view, 3, { spark: true }, (now) =>
-    now.events.some((event) => event.type === "wake" && event.n === 100),
+    eventsNow(now).some(
+      (event) => event.kind === "wake" && event.count === 100,
+    ),
   );
   run(game, view, 0.15);
   shoot(
     game,
     view,
-    `${game.t.toFixed(1)} s`,
+    `${played(game).toFixed(1)} s`,
     woke ? "Wake one in the air for 100." : "They come down toward you.",
   );
   run(game, view, 6, { spark: true }, happened("cleared"));
@@ -981,7 +1030,7 @@ await storyboard("the-last-3", "The last 3 of a flock roll out", (shoot) => {
   shoot(
     game,
     view,
-    `${game.t.toFixed(1)} s`,
+    `${played(game).toFixed(1)} s`,
     game.you.drowsy > 0
       ? "One landed beside you, so you are drowsy. Anyone left on the rug wakes with the flock."
       : "When the flock is all awake, anyone left on the rug wakes too, and the next wave comes.",
@@ -1002,14 +1051,14 @@ await storyboard("the-flock-lands", "The flock lands", (shoot) => {
   shoot(
     game,
     view,
-    `${Math.round(game.t)} s`,
+    `${Math.round(played(game))} s`,
     "Nothing flashes and no alarm sounds. The flock is simply near.",
   );
   run(game, view, 30, {}, (now) => now.over);
   shoot(
     game,
     view,
-    `${Math.round(game.t)} s`,
+    `${Math.round(played(game))} s`,
     "A sleepyhead in the flock reaches the rug. The game is over, and you nod off too.",
   );
 });

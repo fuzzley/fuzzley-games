@@ -10,7 +10,14 @@
 /** @import { Game, Input } from "../sketch/engine.mjs" */
 /** @import { CardWords } from "../words.mjs" */
 import { PALETTES, paint } from "../art/fuzz.mjs";
-import { RULES, SLOW, newGame, step, whereIs } from "../sketch/engine.mjs";
+import {
+  RULES,
+  SLOW,
+  fullStatic,
+  newGame,
+  step,
+  stepsOf,
+} from "../sketch/engine.mjs";
 import { LADDER, LADDER_HOLDS, SOUNDS } from "../sound/sounds.mjs";
 import { RATE, render } from "../sound/synth.mjs";
 import { CARDS, PROMPTS, SPOKEN, overLines } from "../words.mjs";
@@ -56,11 +63,11 @@ let paused = false;
 let width = 40;
 let line = "";
 let lineUntil = 0;
+/** How many of the game's events have been heard. */
+let heard = 0;
 let rung = 0;
-let lastWake = -9;
-let saidLow = false;
-let wasPushing = false;
-let wasStarted = false;
+/** The step of the last wake. */
+let lastWake = -Infinity;
 /** Whether a resumed game is still waiting for a key or a touch. */
 let waiting = false;
 
@@ -226,9 +233,9 @@ function fresh() {
   view = newView(settings.less);
   paused = false;
   waiting = false;
+  heard = 0;
   rung = 0;
-  saidLow = false;
-  wasStarted = false;
+  lastWake = -Infinity;
   goTo = undefined;
   show(undefined);
   say(
@@ -265,53 +272,47 @@ function resume() {
 }
 
 /**
- * Takes in what happened in a step: its sounds, its lines and its cards.
+ * Takes in what has happened since it last did: its sounds, its lines and its
+ * cards. The first flock comes before the first move, and is heard with it.
  *
  * @returns {void}
  */
 function hear() {
-  if (game.started && !wasStarted) {
-    // The first flock came in before the first move, so its line is said here.
-    wasStarted = true;
-    const first = game.flock;
-    if (first)
-      say(
-        PROMPTS.wave(game.wave, first.name),
-        SPOKEN.wave(game.wave, first.name, first.sleepers.length),
-      );
-    play("start");
-  }
-  for (const event of game.events) {
-    if (event.type === "wake") {
+  if (!game.started) return;
+  for (const event of game.events.slice(heard)) {
+    heard += 1;
+    if (event.kind === "wake") {
       rung =
-        game.t - lastWake <= LADDER_HOLDS
+        event.step - lastWake <= stepsOf(game.rules, LADDER_HOLDS)
           ? Math.min(LADDER.length - 1, rung + 1)
           : 0;
-      lastWake = game.t;
+      lastWake = event.step;
       play(`wake-${rung + 1}`);
-    } else if (event.type === "wave") {
-      saidLow = false;
+    } else if (event.kind === "wave") {
       const flock = game.flock;
       if (flock)
         say(
           PROMPTS.wave(game.wave, flock.name),
           SPOKEN.wave(game.wave, flock.name, flock.sleepers.length),
         );
-      play("wave");
-    } else if (event.type === "cleared") {
+      play(event.count === 1 ? "start" : "wave");
+    } else if (event.kind === "cleared") {
       say(
         PROMPTS.cleared(game.wave),
         SPOKEN.cleared(game.wave, game.score),
         1.5,
       );
       play("cleared");
-    } else if (event.type === "ready") {
+    } else if (event.kind === "ready") {
       el("said").textContent = SPOKEN.ready;
       play("ready");
-    } else if (event.type === "drowsy") {
+    } else if (event.kind === "low") {
+      el("said").textContent = SPOKEN.low;
+      play("low");
+    } else if (event.kind === "drowsy") {
       el("said").textContent = SPOKEN.drowsy;
       play("drowsy");
-    } else if (event.type === "over") {
+    } else if (event.kind === "over") {
       const record = game.score > best();
       if (record) keep(game.score);
       play("over");
@@ -330,34 +331,8 @@ function hear() {
           ),
         1200,
       );
-    } else if (
-      [
-        "spark",
-        "stir",
-        "yawn",
-        "pop",
-        "wide",
-        "rock",
-        "roll",
-        "land",
-        "jolt",
-      ].includes(event.type)
-    ) {
-      play(event.type);
-    }
-  }
-  const pushing = game.you.pushing !== 0;
-  if (pushing && !wasPushing) play("push");
-  wasPushing = pushing;
-  const flock = game.flock;
-  if (flock && !flock.coming && !saidLow && flock.sleepers.length > 0) {
-    const lowest = Math.min(
-      ...flock.sleepers.map((sleeper) => whereIs(game, sleeper).y),
-    );
-    if (lowest < RULES.landY + 2) {
-      saidLow = true;
-      el("said").textContent = SPOKEN.low;
-      play("low");
+    } else if (event.kind !== "arc") {
+      play(event.kind);
     }
   }
 }
@@ -418,12 +393,13 @@ function frame() {
   el("score").textContent = game.score.toLocaleString("en-US");
   el("wave").textContent = String(game.wave);
   el("best").textContent = Math.max(best(), game.score).toLocaleString("en-US");
-  const ready = game.you.static >= 1 && game.you.drowsy <= 0;
+  const full = fullStatic(game.rules);
+  const ready = game.you.static >= full && game.you.drowsy <= 0;
   const jolt = el("jolt");
   jolt.classList.toggle("lit", ready);
   jolt.style.setProperty(
     "--full",
-    `${Math.round(100 * Math.min(1, game.you.static))}%`,
+    `${Math.round(100 * Math.min(1, game.you.static / full))}%`,
   );
   el("line").textContent = ready
     ? PROMPTS.ready

@@ -884,8 +884,63 @@
         };
       })();
 
+      M["sketch/exact.mjs"] = (() => {
+        const TURN = 6.283185307179586;
+
+        const HIGHEST_POWER = 17;
+
+        function sineOf(turns) {
+          // The angle's place in its turn, from half a turn back to half a turn on,
+          // folded to the quarter turn whose sine is the same.
+          let part = turns - Math.floor(turns + 0.5);
+          if (part > 0.25) part = 0.5 - part;
+          else if (part < -0.25) part = -0.5 - part;
+          const angle = part * TURN;
+          const squared = angle * angle;
+          let sum = 1;
+          for (let power = HIGHEST_POWER; power > 1; power -= 2) {
+            sum = 1 - (squared * sum) / (power * (power - 1));
+          }
+          return angle * sum;
+        }
+
+        function powerOf(base, power) {
+          let product = 1;
+          for (let times = 0; times < power; times++) product *= base;
+          return product;
+        }
+
+        function isWithin(a, b, reach) {
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          return dx * dx + dy * dy <= reach * reach;
+        }
+
+        function stepsIn(ms, stepMs) {
+          return Math.round(ms / stepMs);
+        }
+
+        function createRandom(seed) {
+          let state = seed | 0;
+          return () => {
+            state = (state + 0x6d2b79f5) | 0;
+            let t = Math.imul(state ^ (state >>> 15), 1 | state);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+
+        function drawAt(seed, n) {
+          return createRandom(seed ^ Math.imul(n, 0x9e3779b1))();
+        }
+
+        return { sineOf, powerOf, isWithin, stepsIn, createRandom, drawAt };
+      })();
+
       M["sketch/engine.mjs"] = (() => {
         const { flockOfWave } = M["levels/flocks.mjs"];
+        const { drawAt, isWithin, powerOf, sineOf, stepsIn } =
+          M["sketch/exact.mjs"];
 
         const RULES = {
           fieldW: 9,
@@ -934,18 +989,41 @@
 
         const REACH = 0.62;
 
+        const LOW = 2;
+
+        function stepsOf(rules, seconds) {
+          return stepsIn(seconds * 1000, rules.step * 1000);
+        }
+
+        function fullStatic(rules) {
+          return stepsOf(rules, rules.staticTime);
+        }
+
         function roll(game) {
-          game.seed = (game.seed + 0x6d2b79f5) | 0;
-          let t = Math.imul(game.seed ^ (game.seed >>> 15), 1 | game.seed);
-          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          game.draws += 1;
+          return drawAt(game.seed, game.draws);
+        }
+
+        function log(game, event) {
+          game.events.push({
+            step: game.steps,
+            x: 0,
+            y: 0,
+            sleeper: null,
+            count: 0,
+            by: null,
+            fromX: 0,
+            fromY: 0,
+            ...event,
+          });
         }
 
         function newGame(seed, rules = {}) {
           const game = {
             rules: { ...RULES, ...rules },
             seed: seed | 0,
-            t: 0,
+            draws: 0,
+            steps: 0,
             wave: 0,
             score: 0,
             over: false,
@@ -989,22 +1067,27 @@
           const time =
             (sparks + rules.landSpare) *
             rules.landTime *
-            rules.landShrink ** waves;
+            powerOf(rules.landShrink, waves);
           return ((rules.startY - rules.landY) / time) * rules.speed;
         }
 
         function hurry(wave, from) {
-          return Math.max(0.55, 0.96 ** Math.max(0, Math.min(wave, 20) - from));
+          return Math.max(
+            0.55,
+            powerOf(0.96, Math.max(0, Math.min(wave, 20) - from)),
+          );
         }
 
         function yawnWait(game) {
           const { yawnMin, yawnMax, speed } = game.rules;
           const pace = hurry(game.wave, 2) / speed;
-          return (yawnMin + roll(game) * (yawnMax - yawnMin)) * pace;
+          const wait = yawnMin + roll(game) * (yawnMax - yawnMin);
+          return stepsOf(game.rules, wait * pace);
         }
 
         function bringFlock(game) {
           game.wave += 1;
+          const rules = game.rules;
           const plan = flockOfWave(game.wave);
 
           const sleepers = [];
@@ -1020,11 +1103,14 @@
                 kind,
                 sparks: kind === "d" ? 2 : 1,
                 stirring: false,
-                yawnIn:
-                  (1.5 + roll(game) * game.rules.yawnMax) / game.rules.speed,
+                yawnIn: stepsOf(
+                  rules,
+                  (1.5 + roll(game) * rules.yawnMax) / rules.speed,
+                ),
                 telling: false,
                 rocking: -1,
                 wakeIn: -1,
+                from: null,
               });
             });
           });
@@ -1032,69 +1118,79 @@
             name: plan.name,
             sway: plan.sway,
             amp: plan.amp,
-            period: plan.period / game.rules.speed,
+            period: stepsOf(rules, plan.period / rules.speed),
             columns: plan.rows[0]?.length ?? 0,
-            y: game.rules.fieldH + 0.6,
+            y: rules.fieldH + 0.6,
             t: 0,
             coming: true,
+            low: false,
             sink: sinkOfFlock(
-              game.rules,
+              rules,
               game.wave,
               sleepers.reduce((sum, sleeper) => sum + sleeper.sparks, 0),
             ),
             whole: sleepers.length,
-            tumbleIn: game.rules.tumbleEvery * hurry(game.wave, 4) * 0.6,
+            tumbleIn: stepsOf(
+              rules,
+              (rules.tumbleEvery * hurry(game.wave, 4) * 0.6) / rules.speed,
+            ),
             lastIn: 0,
             sleepers,
           };
-          game.events.push({ type: "wave", x: 0, y: 0, n: game.wave });
+          log(game, { kind: "wave", count: game.wave });
         }
 
         function whereIs(game, place) {
           const flock = game.flock;
           if (!flock) return { x: 0, y: 0 };
-          const turn = (2 * Math.PI * flock.t) / flock.period;
           const lag =
             flock.sway === "ripple"
-              ? (place.r * Math.PI) / 4
+              ? place.r / 8
               : flock.sway === "counter"
-                ? place.r * Math.PI
+                ? place.r / 2
                 : 0;
           const x =
             game.rules.fieldW / 2 +
             (place.c - (flock.columns - 1) / 2) +
-            flock.amp * Math.sin(turn - lag);
+            flock.amp * sineOf(flock.t / flock.period - lag);
           return { x, y: flock.y + place.r };
         }
 
-        function pointsAt(y) {
-          const band = 1 + Math.floor((y - RULES.landY) / 1.7);
+        function pointsAt(rules, y) {
+          const band = 1 + Math.floor((y - rules.landY) / 1.7);
           return 10 * Math.max(1, Math.min(5, band));
         }
 
-        function wake(game, sleeper, times) {
+        function wake(game, sleeper, times, by) {
           const flock = game.flock;
           if (!flock) return;
           const at = whereIs(game, sleeper);
           flock.sleepers = flock.sleepers.filter((other) => other !== sleeper);
-          const worth = pointsAt(at.y) * (sleeper.kind === "d" ? 2 : 1) * times;
+          const worth =
+            pointsAt(game.rules, at.y) * (sleeper.kind === "d" ? 2 : 1) * times;
           game.score += worth;
           game.tally.woken += 1;
-          game.events.push({
-            type: "wake",
+          log(game, {
+            kind: "wake",
             ...at,
-            kind: sleeper.kind,
-            n: worth,
+            sleeper: sleeper.kind,
+            count: worth,
+            by,
           });
         }
 
         function sparkInto(game, sleeper) {
+          if (sleeper.wakeIn >= 0) return;
           sleeper.sparks -= 1;
           if (sleeper.sparks <= 0) {
-            wake(game, sleeper, 1);
+            wake(game, sleeper, 1, "spark");
           } else {
             sleeper.stirring = true;
-            game.events.push({ type: "stir", ...whereIs(game, sleeper) });
+            log(game, {
+              kind: "stir",
+              ...whereIs(game, sleeper),
+              sleeper: sleeper.kind,
+            });
           }
         }
 
@@ -1111,18 +1207,13 @@
         function drowse(game, by) {
           const you = game.you;
           if (you.drowsy > 0 || you.wide > 0) return;
-          you.drowsy = game.rules.drowsyTime;
-          you.static *= 1 - game.rules.drowsyLoss;
+          you.drowsy = stepsOf(game.rules, game.rules.drowsyTime);
+          you.static = Math.round(you.static * (1 - game.rules.drowsyLoss));
           game.tally.drowsy += 1;
-          game.events.push({
-            type: "drowsy",
-            x: you.x,
-            y: 0.5,
-            n: by === "yawn" ? 1 : 2,
-          });
+          log(game, { kind: "drowsy", x: you.x, y: 0.5, by });
           if (game.rules.lives > 0 && game.tally.drowsy >= game.rules.lives) {
             game.over = true;
-            game.events.push({ type: "over", x: 0, y: 0, n: game.score });
+            log(game, { kind: "over", count: game.score });
           }
         }
 
@@ -1147,113 +1238,125 @@
             }
           }
           if (place === null) {
-            game.events.push({
-              type: "wake",
+            log(game, {
+              kind: "wake",
               x: tumbler.x1,
               y: 0.5,
-              kind: tumbler.kind,
-              n: 0,
+              sleeper: tumbler.kind,
             });
             return;
           }
           game.rug.push({ x: place, kind: tumbler.kind, pushed: 0 });
           game.tally.landed += 1;
-          game.events.push({ type: "land", x: place, y: 0.5 });
+          log(game, { kind: "land", x: place, y: 0.5, sleeper: tumbler.kind });
+        }
+
+        function firstAbove(game) {
+          let first = null;
+          let lowest = Infinity;
+          let nearest = Infinity;
+          for (const sleeper of game.flock?.sleepers ?? []) {
+            const at = whereIs(game, sleeper);
+            const off = Math.abs(at.x - game.you.x);
+            if (off > game.rules.joltReach) continue;
+            if (at.y < lowest || (at.y === lowest && off < nearest)) {
+              first = sleeper;
+              lowest = at.y;
+              nearest = off;
+            }
+          }
+          return first;
+        }
+
+        function joltReaches(game) {
+          const reached = new Map();
+          const first = firstAbove(game);
+          if (!first) return reached;
+          reached.set(first, { links: 0, from: null });
+          const places = new Map(
+            (game.flock?.sleepers ?? [])
+              .filter((sleeper) => sleeper.kind === first.kind)
+              .map((sleeper) => [sleeper, whereIs(game, sleeper)]),
+          );
+          // A map is read on through what is added to it on the way.
+          for (const [from, { links }] of reached) {
+            const here = places.get(from);
+            for (const [other, there] of places) {
+              if (!reached.has(other) && isWithin(here, there, 1.2)) {
+                reached.set(other, { links: links + 1, from });
+              }
+            }
+          }
+          return reached;
+        }
+
+        function logArc(game, sleeper) {
+          const from = sleeper.from
+            ? whereIs(game, sleeper.from)
+            : { x: game.you.x, y: 1 };
+          log(game, {
+            kind: "arc",
+            ...whereIs(game, sleeper),
+            sleeper: sleeper.kind,
+            fromX: from.x,
+            fromY: from.y,
+          });
         }
 
         function jolt(game) {
           const you = game.you;
+          const rules = game.rules;
+          const reached = joltReaches(game);
           you.static = 0;
           game.tally.jolts += 1;
-          game.events.push({ type: "jolt", x: you.x, y: 1 });
+          log(game, { kind: "jolt", x: you.x, y: 1, count: reached.size });
+          for (const [sleeper, { links, from }] of reached) {
+            // The first wakes in this very step.
+            sleeper.wakeIn = 1 + links * stepsOf(rules, rules.joltStep);
+            sleeper.from = from && { c: from.c, r: from.r };
+            if (!from) logArc(game, sleeper);
+          }
           for (const sleeper of game.rug) {
             game.score += 10;
             game.tally.woken += 1;
             game.tally.joltWakes += 1;
-            game.events.push({
-              type: "wake",
+            log(game, {
+              kind: "wake",
               x: sleeper.x,
               y: 0.5,
-              kind: sleeper.kind,
-              n: 10,
+              sleeper: sleeper.kind,
+              count: 10,
+              by: "jolt",
             });
           }
           game.rug = [];
           game.yawns = game.yawns.filter(
-            (yawn) => Math.abs(yawn.x - you.x) > game.rules.joltReach,
+            (yawn) => Math.abs(yawn.x - you.x) > rules.joltReach,
           );
           for (const tumbler of [...game.tumblers]) {
-            if (Math.abs(tumbler.x - you.x) <= game.rules.joltReach) {
+            if (Math.abs(tumbler.x - you.x) <= rules.joltReach) {
               game.tumblers = game.tumblers.filter(
                 (other) => other !== tumbler,
               );
               game.score += 200;
               game.tally.woken += 1;
               game.tally.joltWakes += 1;
-              game.events.push({
-                type: "wake",
+              log(game, {
+                kind: "wake",
                 x: tumbler.x,
                 y: tumbler.y,
-                kind: tumbler.kind,
-                n: 200,
+                sleeper: tumbler.kind,
+                count: 200,
+                by: "jolt",
               });
             }
           }
-          const flock = game.flock;
-          if (!flock || flock.coming) return;
-
-          let first = null;
-          let lowest = Infinity;
-          for (const sleeper of flock.sleepers) {
-            const at = whereIs(game, sleeper);
-            if (
-              Math.abs(at.x - you.x) <= game.rules.joltReach &&
-              at.y < lowest
-            ) {
-              lowest = at.y;
-              first = sleeper;
-            }
-          }
-          if (!first) return;
-          for (const [sleeper, steps] of touching(game, first)) {
-            sleeper.wakeIn = 0.0001 + steps * game.rules.joltStep;
-          }
-        }
-
-        function touching(game, start) {
-          const steps = new Map([[start, 0]]);
-          const flock = game.flock;
-          if (!flock) return steps;
-          const same = flock.sleepers.filter(
-            (sleeper) => sleeper.kind === start.kind,
-          );
-          const places = new Map(
-            same.map((sleeper) => [sleeper, whereIs(game, sleeper)]),
-          );
-          let edge = [start];
-          for (let step = 1; edge.length > 0; step++) {
-            const next = [];
-            for (const from of edge) {
-              const here = places.get(from);
-              for (const other of same) {
-                if (steps.has(other)) continue;
-                const there = places.get(other);
-                if (Math.hypot(there.x - here.x, there.y - here.y) <= 1.2) {
-                  steps.set(other, step);
-                  next.push(other);
-                }
-              }
-            }
-            edge = next;
-          }
-          return steps;
         }
 
         function step(game, input) {
           const rules = game.rules;
           const dt = rules.step;
           const you = game.you;
-          game.events = [];
           if (game.over) return;
           if (!game.started) {
             if (
@@ -1266,22 +1369,22 @@
             }
             game.started = true;
           }
-          game.t += dt;
+          game.steps += 1;
 
           // You.
-          you.sparkIn = Math.max(0, you.sparkIn - dt);
+          you.sparkIn = Math.max(0, you.sparkIn - 1);
           const drowsy = you.drowsy > 0;
           if (drowsy) {
-            you.drowsy -= dt;
-            if (you.drowsy <= 0) {
-              you.drowsy = 0;
-              you.wide = rules.wideTime;
-              game.events.push({ type: "wide", x: you.x, y: 0.5 });
+            you.drowsy -= 1;
+            if (you.drowsy === 0) {
+              you.wide = stepsOf(rules, rules.wideTime);
+              log(game, { kind: "wide", x: you.x, y: 0.5 });
             }
           } else {
-            you.wide = Math.max(0, you.wide - dt);
+            you.wide = Math.max(0, you.wide - 1);
           }
           {
+            const full = fullStatic(rules);
             const slide = rules.slide * (drowsy ? rules.drowsySlide : 1);
             let move = input.move;
             if (input.goTo !== undefined) {
@@ -1298,12 +1401,17 @@
             you.v = (x - you.x) / dt;
             you.x = x;
             game.tally.slid += moved;
-            if (!drowsy && moved > 0.3 * rules.slide * dt && you.static < 1) {
-              you.static = Math.min(1, you.static + dt / rules.staticTime);
-              if (you.static >= 1)
-                game.events.push({ type: "ready", x: you.x, y: 0.5 });
+            if (
+              !drowsy &&
+              moved > 0.3 * rules.slide * dt &&
+              you.static < full
+            ) {
+              you.static += 1;
+              if (you.static >= full)
+                log(game, { kind: "ready", x: you.x, y: 0.5 });
             }
             // Pushing a sleepyhead that is in your way wakes it.
+            const pushed = you.pushing;
             you.pushing = 0;
             if (wanted !== x && move !== 0) {
               const side = Math.sign(move);
@@ -1311,28 +1419,37 @@
                 (sleeper) => Math.abs(sleeper.x - (you.x + side)) < 0.02,
               );
               if (blocker) {
-                blocker.pushed += dt;
+                blocker.pushed += 1;
                 you.pushing = side;
-                if (blocker.pushed >= rules.pushTime) {
+                if (side !== pushed) {
+                  log(game, {
+                    kind: "push",
+                    x: blocker.x,
+                    y: 0.5,
+                    sleeper: blocker.kind,
+                  });
+                }
+                if (blocker.pushed >= stepsOf(rules, rules.pushTime)) {
                   game.rug = game.rug.filter((sleeper) => sleeper !== blocker);
                   game.score += 10;
                   game.tally.pushed += 1;
                   game.tally.woken += 1;
-                  game.events.push({
-                    type: "wake",
+                  log(game, {
+                    kind: "wake",
                     x: blocker.x,
                     y: 0.5,
-                    kind: blocker.kind,
-                    n: 10,
+                    sleeper: blocker.kind,
+                    count: 10,
+                    by: "push",
                   });
                 }
               }
             }
             for (const sleeper of game.rug) {
               if (you.pushing === 0)
-                sleeper.pushed = Math.max(0, sleeper.pushed - dt);
+                sleeper.pushed = Math.max(0, sleeper.pushed - 1);
             }
-            if (input.jolt && you.static >= 1 && !drowsy) jolt(game);
+            if (input.jolt && you.static >= full && !drowsy) jolt(game);
             if (
               input.spark &&
               !drowsy &&
@@ -1340,17 +1457,18 @@
               game.sparks.length < rules.sparksUp
             ) {
               game.sparks.push({ x: you.x, y: 1 });
-              you.sparkIn = rules.sparkEvery;
+              you.sparkIn = stepsOf(rules, rules.sparkEvery);
               game.tally.sparks += 1;
-              game.events.push({ type: "spark", x: you.x, y: 1 });
+              log(game, { kind: "spark", x: you.x, y: 1 });
             }
           }
 
           // The flock.
           const flock = game.flock;
           if (flock) {
-            flock.t += dt;
-            if (flock.coming) {
+            flock.t += 1;
+            const coming = flock.coming;
+            if (coming) {
               flock.y -= 4 * dt;
               if (flock.y <= rules.startY) {
                 flock.y = rules.startY;
@@ -1365,25 +1483,32 @@
                 rules.hurryWhenFew * (1 - flock.sleepers.length / flock.whole);
               flock.y -=
                 flock.sink * (1 + rules.sinkerBoost * sinkers) * thin * dt;
+            }
 
-              // Static from a jolt, running from one sleepyhead to the next.
-              for (const sleeper of [...flock.sleepers]) {
-                if (sleeper.wakeIn < 0) continue;
-                sleeper.wakeIn -= dt;
-                if (sleeper.wakeIn <= 0) {
-                  game.tally.joltWakes += 1;
-                  wake(game, sleeper, 2);
-                }
+            // Static from a jolt, running from one sleepyhead to the next. One that
+            // static is on its way to stays where it is: it neither yawns nor rolls.
+            const link = stepsOf(rules, rules.joltStep);
+            for (const sleeper of [...flock.sleepers]) {
+              if (sleeper.wakeIn < 0) continue;
+              sleeper.wakeIn -= 1;
+              if (sleeper.wakeIn === 0) {
+                game.tally.joltWakes += 1;
+                wake(game, sleeper, 2, "static");
+              } else if (sleeper.wakeIn === link) {
+                logArc(game, sleeper);
               }
+            }
 
+            if (!coming) {
               // Yawns.
               const yawnsUp = Math.min(4, 2 + Math.floor(game.wave / 4));
               for (const sleeper of flock.sleepers) {
-                if (sleeper.kind !== "y" || rules.calm) continue;
-                sleeper.yawnIn -= dt;
+                if (sleeper.kind !== "y" || sleeper.wakeIn >= 0 || rules.calm)
+                  continue;
+                sleeper.yawnIn -= 1;
                 if (
                   !sleeper.telling &&
-                  sleeper.yawnIn <= rules.yawnTell / rules.speed
+                  sleeper.yawnIn <= stepsOf(rules, rules.yawnTell / rules.speed)
                 ) {
                   // A tell is a promise, so one starts only where its yawn may go.
                   const promised = flock.sleepers.filter(
@@ -1400,23 +1525,31 @@
                   sleeper.yawnIn = yawnWait(game);
                   const at = whereIs(game, sleeper);
                   game.yawns.push({ x0: at.x, x: at.x, y: at.y - 0.4, t: 0 });
-                  game.events.push({ type: "yawn", ...at });
+                  log(game, { kind: "yawn", ...at, sleeper: sleeper.kind });
                 }
               }
 
               // Tumblers rocking, then rolling out.
-              flock.tumbleIn -= dt;
+              flock.tumbleIn -= 1;
               const rockers = flock.sleepers.filter(
                 (sleeper) => sleeper.kind === "t",
               );
               if (flock.tumbleIn <= 0 && rockers.length > 0 && !rules.calm) {
-                flock.tumbleIn =
-                  (rules.tumbleEvery * hurry(game.wave, 4)) / rules.speed;
-                const still = rockers.filter((sleeper) => sleeper.rocking < 0);
+                flock.tumbleIn = stepsOf(
+                  rules,
+                  (rules.tumbleEvery * hurry(game.wave, 4)) / rules.speed,
+                );
+                const still = rockers.filter(
+                  (sleeper) => sleeper.rocking < 0 && sleeper.wakeIn < 0,
+                );
                 const pick = still[Math.floor(roll(game) * still.length)];
                 if (pick) {
                   pick.rocking = 0;
-                  game.events.push({ type: "rock", ...whereIs(game, pick) });
+                  log(game, {
+                    kind: "rock",
+                    ...whereIs(game, pick),
+                    sleeper: pick.kind,
+                  });
                 }
               }
               // A flock's last few roll out one after another, whatever their kind.
@@ -1426,20 +1559,27 @@
                 !rules.calm &&
                 flock.sleepers.every((sleeper) => sleeper.wakeIn < 0)
               ) {
-                flock.lastIn -= dt;
+                flock.lastIn -= 1;
                 const next = flock.sleepers.find(
                   (sleeper) => sleeper.rocking < 0,
                 );
                 if (next && flock.lastIn <= 0) {
                   next.rocking = 0;
-                  flock.lastIn = rules.lastGap / rules.speed;
-                  game.events.push({ type: "rock", ...whereIs(game, next) });
+                  flock.lastIn = stepsOf(rules, rules.lastGap / rules.speed);
+                  log(game, {
+                    kind: "rock",
+                    ...whereIs(game, next),
+                    sleeper: next.kind,
+                  });
                 }
               }
               for (const sleeper of flock.sleepers) {
-                if (sleeper.rocking < 0) continue;
-                sleeper.rocking += dt;
-                if (sleeper.rocking >= rules.tumbleTell / rules.speed) {
+                if (sleeper.rocking < 0 || sleeper.wakeIn >= 0) continue;
+                sleeper.rocking += 1;
+                if (
+                  sleeper.rocking >=
+                  stepsOf(rules, rules.tumbleTell / rules.speed)
+                ) {
                   const at = whereIs(game, sleeper);
                   flock.sleepers = flock.sleepers.filter(
                     (other) => other !== sleeper,
@@ -1455,57 +1595,60 @@
                     y0: at.y,
                     x1: Math.max(0.5, Math.min(rules.fieldW - 0.5, you.x)),
                     t: 0,
-                    time: (at.y - 0.5) / fall,
+                    time: stepsOf(rules, (at.y - 0.5) / fall),
                     side: roll(game) < 0.5 ? -1 : 1,
                     x: at.x,
                     y: at.y,
                   });
-                  game.events.push({ type: "roll", ...at });
+                  log(game, { kind: "roll", ...at, sleeper: sleeper.kind });
                 }
               }
 
               // Landing.
-              const low = Math.min(
+              const foot = Math.min(
                 ...flock.sleepers.map((sleeper) => flock.y + sleeper.r),
               );
-              if (flock.sleepers.length > 0 && low <= rules.landY) {
+              if (!flock.low && foot < rules.landY + LOW) {
+                flock.low = true;
+                log(game, { kind: "low" });
+              }
+              if (foot <= rules.landY) {
                 game.over = true;
-                game.events.push({ type: "over", x: 0, y: 0, n: game.score });
+                log(game, { kind: "over", count: game.score });
                 return;
               }
             }
             if (flock.sleepers.length === 0 && game.tumblers.length === 0) {
               game.score += 100 * game.wave;
-              game.events.push({ type: "cleared", x: 0, y: 0, n: game.wave });
+              log(game, { kind: "cleared", count: game.wave });
               game.flock = null;
-              game.gap = rules.waveGap;
+              game.gap = stepsOf(rules, rules.waveGap);
               if (!rules.rugCarries) {
                 for (const sleeper of game.rug) {
-                  game.events.push({
-                    type: "wake",
+                  log(game, {
+                    kind: "wake",
                     x: sleeper.x,
                     y: 0.5,
-                    kind: sleeper.kind,
-                    n: 0,
+                    sleeper: sleeper.kind,
                   });
                 }
                 game.rug = [];
               }
             }
           } else {
-            game.gap -= dt;
+            game.gap -= 1;
             if (game.gap <= 0) bringFlock(game);
           }
 
           // Tumblers falling.
           for (const tumbler of [...game.tumblers]) {
-            tumbler.t += dt;
+            tumbler.t += 1;
             const s = Math.min(1, tumbler.t / tumbler.time);
             const ease = s * s * (3 - 2 * s);
             tumbler.x =
               tumbler.x0 +
               (tumbler.x1 - tumbler.x0) * ease +
-              tumbler.side * 1.1 * Math.sin(Math.PI * s);
+              tumbler.side * 1.1 * sineOf(s / 2);
             tumbler.x = Math.max(0.5, Math.min(rules.fieldW - 0.5, tumbler.x));
             tumbler.y = tumbler.y0 + (0.5 - tumbler.y0) * s;
             if (s >= 1) {
@@ -1522,9 +1665,9 @@
             rules.speed *
             (1 + 0.025 * Math.min(game.wave, 15));
           for (const yawn of [...game.yawns]) {
-            yawn.t += dt;
+            yawn.t += 1;
             yawn.y -= yawnSpeed * dt;
-            yawn.x = yawn.x0 + 0.35 * Math.sin((2 * Math.PI * yawn.t) / 2.4);
+            yawn.x = yawn.x0 + 0.35 * sineOf(yawn.t / stepsOf(rules, 2.4));
             if (yawn.y < 0.2) {
               game.yawns = game.yawns.filter((other) => other !== yawn);
             } else if (yawn.y < 1.1 && Math.abs(yawn.x - you.x) < REACH) {
@@ -1538,20 +1681,18 @@
             spark.y += rules.sparkSpeed * dt;
             let spent = spark.y > rules.fieldH + 0.5;
             if (!spent) {
-              const yawn = game.yawns.find(
-                (other) =>
-                  Math.hypot(other.x - spark.x, other.y - spark.y) < 0.4,
+              const yawn = game.yawns.find((other) =>
+                isWithin(other, spark, 0.4),
               );
               if (yawn) {
                 game.yawns = game.yawns.filter((other) => other !== yawn);
-                game.events.push({ type: "pop", x: yawn.x, y: yawn.y });
+                log(game, { kind: "pop", x: yawn.x, y: yawn.y });
                 spent = true;
               }
             }
             if (!spent) {
-              const tumbler = game.tumblers.find(
-                (other) =>
-                  Math.hypot(other.x - spark.x, other.y - spark.y) < HIT,
+              const tumbler = game.tumblers.find((other) =>
+                isWithin(other, spark, HIT),
               );
               if (tumbler) {
                 game.tumblers = game.tumblers.filter(
@@ -1560,20 +1701,20 @@
                 game.score += 100;
                 game.tally.woken += 1;
                 game.tally.met += 1;
-                game.events.push({
-                  type: "wake",
+                log(game, {
+                  kind: "wake",
                   x: tumbler.x,
                   y: tumbler.y,
-                  kind: tumbler.kind,
-                  n: 100,
+                  sleeper: tumbler.kind,
+                  count: 100,
+                  by: "spark",
                 });
                 spent = true;
               }
             }
             if (!spent && game.flock) {
               for (const sleeper of game.flock.sleepers) {
-                const at = whereIs(game, sleeper);
-                if (Math.hypot(at.x - spark.x, at.y - spark.y) < HIT) {
+                if (isWithin(whereIs(game, sleeper), spark, HIT)) {
                   game.tally.met += 1;
                   sparkInto(game, sleeper);
                   spent = true;
@@ -1589,12 +1730,14 @@
         return {
           RULES,
           SLOW,
+          stepsOf,
+          fullStatic,
           newGame,
           sinkOfFlock,
           whereIs,
           pointsAt,
           room,
-          touching,
+          joltReaches,
           step,
         };
       })();
@@ -3038,10 +3181,10 @@
 
       M["mocks/view.mjs"] = (() => {
         const { LOOKS, bolt, fuzzball, spark, tuft, yawn } = M["art/fuzz.mjs"];
-        const { whereIs } = M["sketch/engine.mjs"];
+        const { fullStatic, stepsOf, whereIs } = M["sketch/engine.mjs"];
 
         function newView(lessMotion = false) {
-          return { t: 0, effects: [], shake: 0, lessMotion };
+          return { t: 0, seen: 0, effects: [], shake: 0, lessMotion };
         }
 
         const SPECKS = [
@@ -3073,14 +3216,15 @@
               effect.type === "float" ? 3 : effect.type === "bolt" ? 0.16 : 0.5;
             return effect.t < lasts;
           });
-          for (const event of game.events) {
-            if (event.type === "wake" && event.kind) {
+          for (const event of game.events.slice(view.seen)) {
+            view.seen += 1;
+            if (event.kind === "wake" && event.sleeper) {
               view.effects.push({
                 type: "float",
                 x: event.x,
                 y: event.y,
                 t: 0,
-                kind: event.kind,
+                kind: event.sleeper,
                 pick: view.t,
               });
               view.effects.push({ type: "ring", x: event.x, y: event.y, t: 0 });
@@ -3092,50 +3236,30 @@
                   x: event.x,
                   y: event.y,
                   t: 0,
-                  kind: event.kind,
+                  kind: event.sleeper,
                   dx: Math.cos(angle),
                   dy: Math.sin(angle),
                 });
               }
-            } else if (event.type === "pop") {
+            } else if (event.kind === "pop") {
               view.effects.push({ type: "pop", x: event.x, y: event.y, t: 0 });
-            } else if (event.type === "stir" || event.type === "land") {
+            } else if (event.kind === "stir" || event.kind === "land") {
               view.effects.push({ type: "ring", x: event.x, y: event.y, t: 0 });
-            } else if (event.type === "drowsy") {
+            } else if (event.kind === "drowsy") {
               view.effects.push({ type: "puff", x: event.x, y: event.y, t: 0 });
-            } else if (event.type === "jolt") {
-              if (!view.lessMotion) view.shake = 0.12;
-              const flock = game.flock;
-              const struck = flock
-                ? flock.sleepers.filter((sleeper) => sleeper.wakeIn >= 0)
-                : [];
-              struck.sort((a, b) => a.wakeIn - b.wakeIn);
-              struck.forEach((sleeper, index) => {
-                const to = whereIs(game, sleeper);
-                const from =
-                  index === 0
-                    ? { x: event.x, y: event.y }
-                    : whereIs(
-                        game,
-                        struck.find(
-                          (other) =>
-                            other.wakeIn < sleeper.wakeIn &&
-                            Math.abs(other.c - sleeper.c) +
-                              Math.abs(other.r - sleeper.r) ===
-                              1,
-                        ) ?? sleeper,
-                      );
-                view.effects.push({
-                  type: "bolt",
-                  x: from.x,
-                  y: from.y,
-                  x1: to.x,
-                  y1: to.y,
-                  t: -Math.max(0, sleeper.wakeIn - game.rules.joltStep),
-                  pick: index + 1,
-                });
+            } else if (event.kind === "arc") {
+              view.effects.push({
+                type: "bolt",
+                x: event.fromX,
+                y: event.fromY,
+                x1: event.x,
+                y1: event.y,
+                t: 0,
+                pick: view.seen,
               });
-              if (struck.length === 0) {
+            } else if (event.kind === "jolt") {
+              if (!view.lessMotion) view.shake = 0.12;
+              if (event.count === 0) {
                 view.effects.push({
                   type: "bolt",
                   x: event.x,
@@ -3169,6 +3293,7 @@
           const inks = { eye: palette.eye, glint: palette.glint };
           const still = view.lessMotion;
           const you = game.you;
+          const dt = game.rules.step;
           const W = game.rules.fieldW;
           const H = game.rules.fieldH;
 
@@ -3222,11 +3347,11 @@
 
           // Sleepyheads on the rug, which are in your way.
           for (const sleeper of game.rug) {
+            const pushed =
+              sleeper.pushed / stepsOf(game.rules, game.rules.pushTime);
             const lean =
-              sleeper.pushed > 0
-                ? Math.sign(sleeper.x - you.x) *
-                  8 *
-                  Math.min(1, sleeper.pushed / game.rules.pushTime)
+              pushed > 0
+                ? Math.sign(sleeper.x - you.x) * 8 * Math.min(1, pushed)
                 : 0;
             out.push({
               shapes: fuzzball({
@@ -3234,10 +3359,7 @@
                 color: palette.fur[sleeper.kind],
                 inks,
                 mood: "asleep",
-                frizz:
-                  sleeper.pushed > 0
-                    ? 0.5 * (sleeper.pushed / game.rules.pushTime)
-                    : 0,
+                frizz: 0.5 * pushed,
               }),
               x: sleeper.x,
               y: 0.47,
@@ -3263,7 +3385,10 @@
               color: palette.fur.you,
               inks,
               mood,
-              frizz: drowsy || game.over ? 0 : Math.min(0.99, you.static),
+              frizz:
+                drowsy || game.over
+                  ? 0
+                  : Math.min(0.99, you.static / fullStatic(game.rules)),
               gaze: drowsy
                 ? [0, 0.01]
                 : [Math.max(-0.02, Math.min(0.02, you.v / 300)), -0.025],
@@ -3310,7 +3435,7 @@
                 sx: yawning ? 0.95 : 1.04 - breath,
                 sy: yawning ? 1.1 : 0.93 + breath,
                 turn: rocking
-                  ? 16 * Math.sin(sleeper.rocking * 2 * Math.PI * 3.2)
+                  ? 16 * Math.sin(sleeper.rocking * dt * 2 * Math.PI * 3.2)
                   : 0,
               });
             }
@@ -3327,13 +3452,13 @@
               }),
               x: tumbler.x,
               y: tumbler.y,
-              turn: still ? 0 : tumbler.side * 400 * tumbler.t,
+              turn: still ? 0 : tumbler.side * 400 * tumbler.t * dt,
             });
           }
 
           for (const drifting of game.yawns) {
             out.push({
-              shapes: yawn(palette.yawn, still ? 0 : drifting.t / 0.9),
+              shapes: yawn(palette.yawn, still ? 0 : (drifting.t * dt) / 0.9),
               x: drifting.x,
               y: drifting.y,
             });
@@ -3349,7 +3474,6 @@
 
           // What is left for a moment after something happened.
           for (const effect of view.effects) {
-            if (effect.t < 0) continue;
             const t = effect.t;
             if (effect.type === "float" && effect.kind) {
               const start = 0.14;
@@ -3456,7 +3580,8 @@
 
       M["mocks/play.mjs"] = (() => {
         const { PALETTES, paint } = M["art/fuzz.mjs"];
-        const { RULES, SLOW, newGame, step, whereIs } = M["sketch/engine.mjs"];
+        const { RULES, SLOW, fullStatic, newGame, step, stepsOf } =
+          M["sketch/engine.mjs"];
         const { LADDER, LADDER_HOLDS, SOUNDS } = M["sound/sounds.mjs"];
         const { RATE, render } = M["sound/synth.mjs"];
         const { CARDS, PROMPTS, SPOKEN, overLines } = M["words.mjs"];
@@ -3496,11 +3621,11 @@
         let width = 40;
         let line = "";
         let lineUntil = 0;
+
+        let heard = 0;
         let rung = 0;
-        let lastWake = -9;
-        let saidLow = false;
-        let wasPushing = false;
-        let wasStarted = false;
+
+        let lastWake = -Infinity;
 
         let waiting = false;
 
@@ -3623,9 +3748,9 @@
           view = newView(settings.less);
           paused = false;
           waiting = false;
+          heard = 0;
           rung = 0;
-          saidLow = false;
-          wasStarted = false;
+          lastWake = -Infinity;
           goTo = undefined;
           show(undefined);
           say(
@@ -3654,48 +3779,41 @@
         }
 
         function hear() {
-          if (game.started && !wasStarted) {
-            // The first flock came in before the first move, so its line is said here.
-            wasStarted = true;
-            const first = game.flock;
-            if (first)
-              say(
-                PROMPTS.wave(game.wave, first.name),
-                SPOKEN.wave(game.wave, first.name, first.sleepers.length),
-              );
-            play("start");
-          }
-          for (const event of game.events) {
-            if (event.type === "wake") {
+          if (!game.started) return;
+          for (const event of game.events.slice(heard)) {
+            heard += 1;
+            if (event.kind === "wake") {
               rung =
-                game.t - lastWake <= LADDER_HOLDS
+                event.step - lastWake <= stepsOf(game.rules, LADDER_HOLDS)
                   ? Math.min(LADDER.length - 1, rung + 1)
                   : 0;
-              lastWake = game.t;
+              lastWake = event.step;
               play(`wake-${rung + 1}`);
-            } else if (event.type === "wave") {
-              saidLow = false;
+            } else if (event.kind === "wave") {
               const flock = game.flock;
               if (flock)
                 say(
                   PROMPTS.wave(game.wave, flock.name),
                   SPOKEN.wave(game.wave, flock.name, flock.sleepers.length),
                 );
-              play("wave");
-            } else if (event.type === "cleared") {
+              play(event.count === 1 ? "start" : "wave");
+            } else if (event.kind === "cleared") {
               say(
                 PROMPTS.cleared(game.wave),
                 SPOKEN.cleared(game.wave, game.score),
                 1.5,
               );
               play("cleared");
-            } else if (event.type === "ready") {
+            } else if (event.kind === "ready") {
               el("said").textContent = SPOKEN.ready;
               play("ready");
-            } else if (event.type === "drowsy") {
+            } else if (event.kind === "low") {
+              el("said").textContent = SPOKEN.low;
+              play("low");
+            } else if (event.kind === "drowsy") {
               el("said").textContent = SPOKEN.drowsy;
               play("drowsy");
-            } else if (event.type === "over") {
+            } else if (event.kind === "over") {
               const record = game.score > best();
               if (record) keep(game.score);
               play("over");
@@ -3714,34 +3832,8 @@
                   ),
                 1200,
               );
-            } else if (
-              [
-                "spark",
-                "stir",
-                "yawn",
-                "pop",
-                "wide",
-                "rock",
-                "roll",
-                "land",
-                "jolt",
-              ].includes(event.type)
-            ) {
-              play(event.type);
-            }
-          }
-          const pushing = game.you.pushing !== 0;
-          if (pushing && !wasPushing) play("push");
-          wasPushing = pushing;
-          const flock = game.flock;
-          if (flock && !flock.coming && !saidLow && flock.sleepers.length > 0) {
-            const lowest = Math.min(
-              ...flock.sleepers.map((sleeper) => whereIs(game, sleeper).y),
-            );
-            if (lowest < RULES.landY + 2) {
-              saidLow = true;
-              el("said").textContent = SPOKEN.low;
-              play("low");
+            } else if (event.kind !== "arc") {
+              play(event.kind);
             }
           }
         }
@@ -3796,12 +3888,13 @@
           el("best").textContent = Math.max(best(), game.score).toLocaleString(
             "en-US",
           );
-          const ready = game.you.static >= 1 && game.you.drowsy <= 0;
+          const full = fullStatic(game.rules);
+          const ready = game.you.static >= full && game.you.drowsy <= 0;
           const jolt = el("jolt");
           jolt.classList.toggle("lit", ready);
           jolt.style.setProperty(
             "--full",
-            `${Math.round(100 * Math.min(1, game.you.static))}%`,
+            `${Math.round(100 * Math.min(1, game.you.static / full))}%`,
           );
           el("line").textContent = ready
             ? PROMPTS.ready

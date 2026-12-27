@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { FLOCKS } from "../levels/flocks.mjs";
 import { tidy } from "../tidy.mjs";
 import { PLAYERS, bot, play } from "./bots.mjs";
-import { RULES, SLOW, newGame, sinkOfFlock, step } from "./engine.mjs";
+import { RULES, SLOW, newGame, sinkOfFlock, step, stepsOf } from "./engine.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -104,7 +104,7 @@ function sum(results) {
     ),
     minutes: Number(
       at(
-        results.map((result) => result.minutes),
+        results.map((result) => (result.steps * RULES.step) / 60),
         0.5,
       ).toFixed(1),
     ),
@@ -184,8 +184,9 @@ const flocks = FLOCKS.map((flock, index) => {
     for (let game = 0; game < 40; game++) {
       const state = newGame(50 + game, { firstWave: wave, landTime: 4000 });
       const act = bot(player, game + 3);
-      while (state.wave === wave && state.t < 600) step(state, act(state));
-      times.push(state.t - RULES.waveGap);
+      const most = stepsOf(RULES, 600);
+      while (state.wave === wave && state.steps < most) step(state, act(state));
+      times.push(state.steps * RULES.step - RULES.waveGap);
     }
     return Math.round(at(times, 0.5));
   });

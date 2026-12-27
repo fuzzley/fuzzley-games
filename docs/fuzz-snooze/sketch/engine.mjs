@@ -3,11 +3,13 @@
  * their own.
  *
  * Lengths are in widths: 1 is the distance between 2 neighbors in a flock.
- * Heights are measured up from the foot of the rug. Times are in seconds.
+ * Heights are measured up from the foot of the rug. The rules' times are in
+ * seconds, and a game counts its own in whole steps.
  */
 
 /** @import { Flock, Kind } from "../levels/flocks.mjs" */
 import { flockOfWave } from "../levels/flocks.mjs";
+import { drawAt, isWithin, powerOf, sineOf, stepsIn } from "./exact.mjs";
 
 /**
  * @typedef {object} Rules
@@ -104,6 +106,9 @@ const HIT = 0.46;
 /** How near a yawn or a tumbler comes to you before it reaches you. */
 const REACH = 0.62;
 
+/** How near landing a flock comes before it is low. */
+const LOW = 2;
+
 /**
  * @typedef {object} Sleeper A sleepyhead in the flock.
  * @property {number} id
@@ -112,10 +117,18 @@ const REACH = 0.62;
  * @property {Kind} kind
  * @property {number} sparks How many more sparks it takes to wake.
  * @property {boolean} stirring Whether a spark has reached it and it sleeps on.
- * @property {number} yawnIn The time until its next yawn, for a yawner.
+ * @property {number} yawnIn The steps until its next yawn, for a yawner.
  * @property {boolean} telling Whether it is stretching, which always ends in a yawn.
- * @property {number} rocking The time it has rocked before rolling out, or -1.
- * @property {number} wakeIn The time until a jolt's static reaches it, or -1.
+ * @property {number} rocking The steps it has rocked before rolling out, or -1.
+ * @property {number} wakeIn The steps until a jolt's static reaches it, or -1.
+ * @property {Place | null} from The place static on its way to it comes from, or null where
+ *   that is you.
+ */
+
+/**
+ * @typedef {object} Place A place in the flock, which its sleepyhead may have left.
+ * @property {number} c Its column.
+ * @property {number} r Its row.
  */
 
 /**
@@ -125,43 +138,64 @@ const REACH = 0.62;
  * @property {number} x0 Where it left the flock.
  * @property {number} y0
  * @property {number} x1 Where on the rug it is heading.
- * @property {number} t The time it has been falling.
- * @property {number} time The time its fall takes.
+ * @property {number} t The steps it has been falling.
+ * @property {number} time The steps its fall takes.
  * @property {number} side Which way its fall swings: -1 or 1.
  * @property {number} x
  * @property {number} y
  */
 
 /**
- * @typedef {object} Event Something that happened in a step, for sound and drawing.
- * @property {string} type
- * @property {number} x
+ * @typedef {"wave" | "wake" | "stir" | "drowsy" | "wide" | "ready" | "jolt"
+ *   | "arc" | "spark" | "yawn" | "pop" | "push" | "rock" | "roll" | "land"
+ *   | "low" | "cleared" | "over"} EventKind
+ *   What happened. An `arc` is static setting out for a sleepyhead of the
+ *   flock, a `push` your starting on one on the rug, and `low` the flock
+ *   coming near landing, once a flock.
+ */
+
+/**
+ * @typedef {object} Event Something that happened, for sound and drawing.
+ * @property {EventKind} kind
+ * @property {number} step The step it happened in, 0 for what a game starts with.
+ * @property {number} x Where it happened, or 0 with `y` where it has no place.
  * @property {number} y
- * @property {Kind} [kind]
- * @property {number} [n]
+ * @property {Kind | null} sleeper The kind of sleepyhead it happened to, if to one.
+ * @property {number} count The points of a `wake` and of a game that is `over`, the number of
+ *   a `wave` that comes or is `cleared`, how many of the flock a `jolt` will wake, or 0.
+ * @property {"spark" | "static" | "jolt" | "push" | "yawn" | "tumbler" | null} by What brought
+ *   on a `wake` or a `drowsy`. Static wakes the flock, and the jolt itself those on the rug and
+ *   in the air. A sleepyhead that wakes with its flock, or for want of room on the rug, has null.
+ * @property {number} fromX Where an `arc` sets out from, or 0.
+ * @property {number} fromY
  */
 
 /**
  * @typedef {object} Game
  * @property {Rules} rules
- * @property {number} seed The state of the dice.
- * @property {number} t The time played.
+ * @property {number} seed What the dice are rolled from.
+ * @property {number} draws How many times the dice have been rolled.
+ * @property {number} steps How many steps it has played.
  * @property {number} wave
  * @property {number} score
  * @property {boolean} over
  * @property {boolean} started Whether you have made your first move.
  * @property {{x: number, v: number, drowsy: number, wide: number, static: number,
  *   sparkIn: number, pushing: number}} you
+ *   `static` is the steps of sliding it holds, `v` your slide a second, and `pushing` the side
+ *   you push toward, or 0.
  * @property {{name: string, sway: Flock["sway"], amp: number, period: number,
- *   columns: number, y: number, t: number, coming: boolean, sink: number,
+ *   columns: number, y: number, t: number, coming: boolean, low: boolean, sink: number,
  *   whole: number, tumbleIn: number, lastIn: number,
  *   sleepers: Sleeper[]} | null} flock
- * @property {number} gap The time left before the next flock comes.
+ *   `sink` is how fast it sinks a second, and `low` whether it was said to be low.
+ * @property {number} gap The steps left before the next flock comes.
  * @property {{x: number, y: number}[]} sparks
  * @property {{x0: number, x: number, y: number, t: number}[]} yawns
  * @property {Tumbler[]} tumblers
  * @property {{x: number, kind: Kind, pushed: number}[]} rug
- * @property {Event[]} events What happened in the last step.
+ * @property {Event[]} events What has happened since the game began, oldest first, which each
+ *   reader reads on from the last it saw.
  * @property {{drowsy: number, jolts: number, joltWakes: number, landed: number,
  *   pushed: number, woken: number, sparks: number, met: number, slid: number}} tally
  *   Counts for the report. `met` is the sparks that reached a sleepyhead.
@@ -177,16 +211,55 @@ const REACH = 0.62;
  */
 
 /**
+ * Returns how many whole steps a time takes, to the nearest.
+ *
+ * @param {Rules} rules
+ * @param {number} seconds
+ * @returns {number}
+ */
+export function stepsOf(rules, seconds) {
+  return stepsIn(seconds * 1000, rules.step * 1000);
+}
+
+/**
+ * Returns how many steps of sliding fill your static.
+ *
+ * @param {Rules} rules
+ * @returns {number}
+ */
+export function fullStatic(rules) {
+  return stepsOf(rules, rules.staticTime);
+}
+
+/**
  * Rolls the game's dice, returning a number from 0 up to 1.
  *
  * @param {Game} game
  * @returns {number}
  */
 function roll(game) {
-  game.seed = (game.seed + 0x6d2b79f5) | 0;
-  let t = Math.imul(game.seed ^ (game.seed >>> 15), 1 | game.seed);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  game.draws += 1;
+  return drawAt(game.seed, game.draws);
+}
+
+/**
+ * Adds an event of this step to the game's log.
+ *
+ * @param {Game} game
+ * @param {Partial<Event> & {kind: EventKind}} event What it says; the rest it leaves empty.
+ */
+function log(game, event) {
+  game.events.push({
+    step: game.steps,
+    x: 0,
+    y: 0,
+    sleeper: null,
+    count: 0,
+    by: null,
+    fromX: 0,
+    fromY: 0,
+    ...event,
+  });
 }
 
 /**
@@ -201,7 +274,8 @@ export function newGame(seed, rules = {}) {
   const game = {
     rules: { ...RULES, ...rules },
     seed: seed | 0,
-    t: 0,
+    draws: 0,
+    steps: 0,
     wave: 0,
     score: 0,
     over: false,
@@ -252,7 +326,9 @@ export function newGame(seed, rules = {}) {
 export function sinkOfFlock(rules, wave, sparks) {
   const waves = Math.min(wave, rules.sinkCap) - 1;
   const time =
-    (sparks + rules.landSpare) * rules.landTime * rules.landShrink ** waves;
+    (sparks + rules.landSpare) *
+    rules.landTime *
+    powerOf(rules.landShrink, waves);
   return ((rules.startY - rules.landY) / time) * rules.speed;
 }
 
@@ -264,11 +340,11 @@ export function sinkOfFlock(rules, wave, sparks) {
  * @returns {number}
  */
 function hurry(wave, from) {
-  return Math.max(0.55, 0.96 ** Math.max(0, Math.min(wave, 20) - from));
+  return Math.max(0.55, powerOf(0.96, Math.max(0, Math.min(wave, 20) - from)));
 }
 
 /**
- * Returns how long a yawner waits for its next yawn.
+ * Returns how many steps a yawner waits for its next yawn.
  *
  * @param {Game} game
  * @returns {number}
@@ -276,7 +352,8 @@ function hurry(wave, from) {
 function yawnWait(game) {
   const { yawnMin, yawnMax, speed } = game.rules;
   const pace = hurry(game.wave, 2) / speed;
-  return (yawnMin + roll(game) * (yawnMax - yawnMin)) * pace;
+  const wait = yawnMin + roll(game) * (yawnMax - yawnMin);
+  return stepsOf(game.rules, wait * pace);
 }
 
 /**
@@ -286,6 +363,7 @@ function yawnWait(game) {
  */
 function bringFlock(game) {
   game.wave += 1;
+  const rules = game.rules;
   const plan = flockOfWave(game.wave);
   /** @type {Sleeper[]} */
   const sleepers = [];
@@ -301,10 +379,14 @@ function bringFlock(game) {
         kind,
         sparks: kind === "d" ? 2 : 1,
         stirring: false,
-        yawnIn: (1.5 + roll(game) * game.rules.yawnMax) / game.rules.speed,
+        yawnIn: stepsOf(
+          rules,
+          (1.5 + roll(game) * rules.yawnMax) / rules.speed,
+        ),
         telling: false,
         rocking: -1,
         wakeIn: -1,
+        from: null,
       });
     });
   });
@@ -312,56 +394,60 @@ function bringFlock(game) {
     name: plan.name,
     sway: plan.sway,
     amp: plan.amp,
-    period: plan.period / game.rules.speed,
+    period: stepsOf(rules, plan.period / rules.speed),
     columns: plan.rows[0]?.length ?? 0,
-    y: game.rules.fieldH + 0.6,
+    y: rules.fieldH + 0.6,
     t: 0,
     coming: true,
+    low: false,
     sink: sinkOfFlock(
-      game.rules,
+      rules,
       game.wave,
       sleepers.reduce((sum, sleeper) => sum + sleeper.sparks, 0),
     ),
     whole: sleepers.length,
-    tumbleIn: game.rules.tumbleEvery * hurry(game.wave, 4) * 0.6,
+    tumbleIn: stepsOf(
+      rules,
+      (rules.tumbleEvery * hurry(game.wave, 4) * 0.6) / rules.speed,
+    ),
     lastIn: 0,
     sleepers,
   };
-  game.events.push({ type: "wave", x: 0, y: 0, n: game.wave });
+  log(game, { kind: "wave", count: game.wave });
 }
 
 /**
- * Returns where a sleepyhead of the flock is on the screen.
+ * Returns where a place in the flock is on the screen.
  *
  * @param {Game} game
- * @param {{c: number, r: number}} place
+ * @param {Place} place
  * @returns {{x: number, y: number}}
  */
 export function whereIs(game, place) {
   const flock = game.flock;
   if (!flock) return { x: 0, y: 0 };
-  const turn = (2 * Math.PI * flock.t) / flock.period;
   const lag =
     flock.sway === "ripple"
-      ? (place.r * Math.PI) / 4
+      ? place.r / 8
       : flock.sway === "counter"
-        ? place.r * Math.PI
+        ? place.r / 2
         : 0;
   const x =
     game.rules.fieldW / 2 +
     (place.c - (flock.columns - 1) / 2) +
-    flock.amp * Math.sin(turn - lag);
+    flock.amp * sineOf(flock.t / flock.period - lag);
   return { x, y: flock.y + place.r };
 }
 
 /**
  * Returns the points a sleepyhead scores for waking at a height.
  *
+ * @param {Rules} rules
  * @param {number} y
  * @returns {number}
  */
-export function pointsAt(y) {
-  const band = 1 + Math.floor((y - RULES.landY) / 1.7);
+export function pointsAt(rules, y) {
+  const band = 1 + Math.floor((y - rules.landY) / 1.7);
   return 10 * Math.max(1, Math.min(5, band));
 }
 
@@ -371,31 +457,41 @@ export function pointsAt(y) {
  * @param {Game} game
  * @param {Sleeper} sleeper
  * @param {number} times How many times over it scores.
+ * @param {"spark" | "static"} by
  */
-function wake(game, sleeper, times) {
+function wake(game, sleeper, times, by) {
   const flock = game.flock;
   if (!flock) return;
   const at = whereIs(game, sleeper);
   flock.sleepers = flock.sleepers.filter((other) => other !== sleeper);
-  const worth = pointsAt(at.y) * (sleeper.kind === "d" ? 2 : 1) * times;
+  const worth =
+    pointsAt(game.rules, at.y) * (sleeper.kind === "d" ? 2 : 1) * times;
   game.score += worth;
   game.tally.woken += 1;
-  game.events.push({ type: "wake", ...at, kind: sleeper.kind, n: worth });
+  log(game, { kind: "wake", ...at, sleeper: sleeper.kind, count: worth, by });
 }
 
 /**
- * Sends a spark, or a jolt's static, into a sleepyhead.
+ * Sends a spark into a sleepyhead of the flock.
+ *
+ * One that static is on its way to is left for the static to wake, so a jolt
+ * wakes as many as it says it will.
  *
  * @param {Game} game
  * @param {Sleeper} sleeper
  */
 function sparkInto(game, sleeper) {
+  if (sleeper.wakeIn >= 0) return;
   sleeper.sparks -= 1;
   if (sleeper.sparks <= 0) {
-    wake(game, sleeper, 1);
+    wake(game, sleeper, 1, "spark");
   } else {
     sleeper.stirring = true;
-    game.events.push({ type: "stir", ...whereIs(game, sleeper) });
+    log(game, {
+      kind: "stir",
+      ...whereIs(game, sleeper),
+      sleeper: sleeper.kind,
+    });
   }
 }
 
@@ -419,23 +515,18 @@ export function room(game) {
  * Makes you drowsy for a moment, unless you are wide awake.
  *
  * @param {Game} game
- * @param {string} by What reached you.
+ * @param {"yawn" | "tumbler"} by What reached you.
  */
 function drowse(game, by) {
   const you = game.you;
   if (you.drowsy > 0 || you.wide > 0) return;
-  you.drowsy = game.rules.drowsyTime;
-  you.static *= 1 - game.rules.drowsyLoss;
+  you.drowsy = stepsOf(game.rules, game.rules.drowsyTime);
+  you.static = Math.round(you.static * (1 - game.rules.drowsyLoss));
   game.tally.drowsy += 1;
-  game.events.push({
-    type: "drowsy",
-    x: you.x,
-    y: 0.5,
-    n: by === "yawn" ? 1 : 2,
-  });
+  log(game, { kind: "drowsy", x: you.x, y: 0.5, by });
   if (game.rules.lives > 0 && game.tally.drowsy >= game.rules.lives) {
     game.over = true;
-    game.events.push({ type: "over", x: 0, y: 0, n: game.score });
+    log(game, { kind: "over", count: game.score });
   }
 }
 
@@ -461,18 +552,97 @@ function land(game, tumbler) {
     }
   }
   if (place === null) {
-    game.events.push({
-      type: "wake",
+    log(game, {
+      kind: "wake",
       x: tumbler.x1,
       y: 0.5,
-      kind: tumbler.kind,
-      n: 0,
+      sleeper: tumbler.kind,
     });
     return;
   }
   game.rug.push({ x: place, kind: tumbler.kind, pushed: 0 });
   game.tally.landed += 1;
-  game.events.push({ type: "land", x: place, y: 0.5 });
+  log(game, { kind: "land", x: place, y: 0.5, sleeper: tumbler.kind });
+}
+
+/**
+ * Returns the sleepyhead of the flock that a jolt fired from where you are
+ * strikes first: the lowest within its reach, and of 2 level with each other
+ * the nearest to straight above you.
+ *
+ * @param {Game} game
+ * @returns {Sleeper | null}
+ */
+function firstAbove(game) {
+  /** @type {Sleeper | null} */
+  let first = null;
+  let lowest = Infinity;
+  let nearest = Infinity;
+  for (const sleeper of game.flock?.sleepers ?? []) {
+    const at = whereIs(game, sleeper);
+    const off = Math.abs(at.x - game.you.x);
+    if (off > game.rules.joltReach) continue;
+    if (at.y < lowest || (at.y === lowest && off < nearest)) {
+      first = sleeper;
+      lowest = at.y;
+      nearest = off;
+    }
+  }
+  return first;
+}
+
+/**
+ * Returns every sleepyhead of the flock that a jolt fired from where you are
+ * wakes, each with how static comes to it.
+ *
+ * Static runs on through every one of the first one's kind that touches. Two
+ * touch when their middles are within 1.2 widths, as they are drawn, so rows
+ * that have swung out of line pass less on.
+ *
+ * @param {Game} game
+ * @returns {Map<Sleeper, {links: number, from: Sleeper | null}>} How many it runs through
+ *   before each, and the last of them, or null where it comes from you.
+ */
+export function joltReaches(game) {
+  /** @type {Map<Sleeper, {links: number, from: Sleeper | null}>} */
+  const reached = new Map();
+  const first = firstAbove(game);
+  if (!first) return reached;
+  reached.set(first, { links: 0, from: null });
+  const places = new Map(
+    (game.flock?.sleepers ?? [])
+      .filter((sleeper) => sleeper.kind === first.kind)
+      .map((sleeper) => [sleeper, whereIs(game, sleeper)]),
+  );
+  // A map is read on through what is added to it on the way.
+  for (const [from, { links }] of reached) {
+    const here = /** @type {{x: number, y: number}} */ (places.get(from));
+    for (const [other, there] of places) {
+      if (!reached.has(other) && isWithin(here, there, 1.2)) {
+        reached.set(other, { links: links + 1, from });
+      }
+    }
+  }
+  return reached;
+}
+
+/**
+ * Logs static setting out for a sleepyhead of the flock.
+ *
+ * @param {Game} game
+ * @param {Sleeper} sleeper
+ */
+function logArc(game, sleeper) {
+  const from = sleeper.from
+    ? whereIs(game, sleeper.from)
+    : { x: game.you.x, y: 1 };
+  log(game, {
+    kind: "arc",
+    ...whereIs(game, sleeper),
+    sleeper: sleeper.kind,
+    fromX: from.x,
+    fromY: from.y,
+  });
 }
 
 /**
@@ -483,96 +653,50 @@ function land(game, tumbler) {
  */
 function jolt(game) {
   const you = game.you;
+  const rules = game.rules;
+  const reached = joltReaches(game);
   you.static = 0;
   game.tally.jolts += 1;
-  game.events.push({ type: "jolt", x: you.x, y: 1 });
+  log(game, { kind: "jolt", x: you.x, y: 1, count: reached.size });
+  for (const [sleeper, { links, from }] of reached) {
+    // The first wakes in this very step.
+    sleeper.wakeIn = 1 + links * stepsOf(rules, rules.joltStep);
+    sleeper.from = from && { c: from.c, r: from.r };
+    if (!from) logArc(game, sleeper);
+  }
   for (const sleeper of game.rug) {
     game.score += 10;
     game.tally.woken += 1;
     game.tally.joltWakes += 1;
-    game.events.push({
-      type: "wake",
+    log(game, {
+      kind: "wake",
       x: sleeper.x,
       y: 0.5,
-      kind: sleeper.kind,
-      n: 10,
+      sleeper: sleeper.kind,
+      count: 10,
+      by: "jolt",
     });
   }
   game.rug = [];
   game.yawns = game.yawns.filter(
-    (yawn) => Math.abs(yawn.x - you.x) > game.rules.joltReach,
+    (yawn) => Math.abs(yawn.x - you.x) > rules.joltReach,
   );
   for (const tumbler of [...game.tumblers]) {
-    if (Math.abs(tumbler.x - you.x) <= game.rules.joltReach) {
+    if (Math.abs(tumbler.x - you.x) <= rules.joltReach) {
       game.tumblers = game.tumblers.filter((other) => other !== tumbler);
       game.score += 200;
       game.tally.woken += 1;
       game.tally.joltWakes += 1;
-      game.events.push({
-        type: "wake",
+      log(game, {
+        kind: "wake",
         x: tumbler.x,
         y: tumbler.y,
-        kind: tumbler.kind,
-        n: 200,
+        sleeper: tumbler.kind,
+        count: 200,
+        by: "jolt",
       });
     }
   }
-  const flock = game.flock;
-  if (!flock || flock.coming) return;
-  /** @type {Sleeper | null} */
-  let first = null;
-  let lowest = Infinity;
-  for (const sleeper of flock.sleepers) {
-    const at = whereIs(game, sleeper);
-    if (Math.abs(at.x - you.x) <= game.rules.joltReach && at.y < lowest) {
-      lowest = at.y;
-      first = sleeper;
-    }
-  }
-  if (!first) return;
-  for (const [sleeper, steps] of touching(game, first)) {
-    sleeper.wakeIn = 0.0001 + steps * game.rules.joltStep;
-  }
-}
-
-/**
- * Returns a sleepyhead of the flock with every one of its kind that static
- * would run on to from it, each with how many steps away it is.
- *
- * Two touch when their middles are within 1.2 widths, as they are drawn, so
- * rows that have swung out of line pass less on.
- *
- * @param {Game} game
- * @param {Sleeper} start
- * @returns {Map<Sleeper, number>}
- */
-export function touching(game, start) {
-  /** @type {Map<Sleeper, number>} */
-  const steps = new Map([[start, 0]]);
-  const flock = game.flock;
-  if (!flock) return steps;
-  const same = flock.sleepers.filter((sleeper) => sleeper.kind === start.kind);
-  const places = new Map(
-    same.map((sleeper) => [sleeper, whereIs(game, sleeper)]),
-  );
-  let edge = [start];
-  for (let step = 1; edge.length > 0; step++) {
-    /** @type {Sleeper[]} */
-    const next = [];
-    for (const from of edge) {
-      const here = /** @type {{x: number, y: number}} */ (places.get(from));
-      for (const other of same) {
-        if (steps.has(other)) continue;
-        const there = /** @type {{x: number, y: number}} */ (places.get(other));
-        if (Math.hypot(there.x - here.x, there.y - here.y) <= 1.2) {
-          steps.set(other, step);
-          next.push(other);
-        }
-      }
-    }
-    edge = next;
-  }
-  return steps;
 }
 
 /**
@@ -585,7 +709,6 @@ export function step(game, input) {
   const rules = game.rules;
   const dt = rules.step;
   const you = game.you;
-  game.events = [];
   if (game.over) return;
   if (!game.started) {
     if (
@@ -598,22 +721,22 @@ export function step(game, input) {
     }
     game.started = true;
   }
-  game.t += dt;
+  game.steps += 1;
 
   // You.
-  you.sparkIn = Math.max(0, you.sparkIn - dt);
+  you.sparkIn = Math.max(0, you.sparkIn - 1);
   const drowsy = you.drowsy > 0;
   if (drowsy) {
-    you.drowsy -= dt;
-    if (you.drowsy <= 0) {
-      you.drowsy = 0;
-      you.wide = rules.wideTime;
-      game.events.push({ type: "wide", x: you.x, y: 0.5 });
+    you.drowsy -= 1;
+    if (you.drowsy === 0) {
+      you.wide = stepsOf(rules, rules.wideTime);
+      log(game, { kind: "wide", x: you.x, y: 0.5 });
     }
   } else {
-    you.wide = Math.max(0, you.wide - dt);
+    you.wide = Math.max(0, you.wide - 1);
   }
   {
+    const full = fullStatic(rules);
     const slide = rules.slide * (drowsy ? rules.drowsySlide : 1);
     let move = input.move;
     if (input.goTo !== undefined) {
@@ -627,12 +750,12 @@ export function step(game, input) {
     you.v = (x - you.x) / dt;
     you.x = x;
     game.tally.slid += moved;
-    if (!drowsy && moved > 0.3 * rules.slide * dt && you.static < 1) {
-      you.static = Math.min(1, you.static + dt / rules.staticTime);
-      if (you.static >= 1)
-        game.events.push({ type: "ready", x: you.x, y: 0.5 });
+    if (!drowsy && moved > 0.3 * rules.slide * dt && you.static < full) {
+      you.static += 1;
+      if (you.static >= full) log(game, { kind: "ready", x: you.x, y: 0.5 });
     }
     // Pushing a sleepyhead that is in your way wakes it.
+    const pushed = you.pushing;
     you.pushing = 0;
     if (wanted !== x && move !== 0) {
       const side = Math.sign(move);
@@ -640,27 +763,36 @@ export function step(game, input) {
         (sleeper) => Math.abs(sleeper.x - (you.x + side)) < 0.02,
       );
       if (blocker) {
-        blocker.pushed += dt;
+        blocker.pushed += 1;
         you.pushing = side;
-        if (blocker.pushed >= rules.pushTime) {
+        if (side !== pushed) {
+          log(game, {
+            kind: "push",
+            x: blocker.x,
+            y: 0.5,
+            sleeper: blocker.kind,
+          });
+        }
+        if (blocker.pushed >= stepsOf(rules, rules.pushTime)) {
           game.rug = game.rug.filter((sleeper) => sleeper !== blocker);
           game.score += 10;
           game.tally.pushed += 1;
           game.tally.woken += 1;
-          game.events.push({
-            type: "wake",
+          log(game, {
+            kind: "wake",
             x: blocker.x,
             y: 0.5,
-            kind: blocker.kind,
-            n: 10,
+            sleeper: blocker.kind,
+            count: 10,
+            by: "push",
           });
         }
       }
     }
     for (const sleeper of game.rug) {
-      if (you.pushing === 0) sleeper.pushed = Math.max(0, sleeper.pushed - dt);
+      if (you.pushing === 0) sleeper.pushed = Math.max(0, sleeper.pushed - 1);
     }
-    if (input.jolt && you.static >= 1 && !drowsy) jolt(game);
+    if (input.jolt && you.static >= full && !drowsy) jolt(game);
     if (
       input.spark &&
       !drowsy &&
@@ -668,17 +800,18 @@ export function step(game, input) {
       game.sparks.length < rules.sparksUp
     ) {
       game.sparks.push({ x: you.x, y: 1 });
-      you.sparkIn = rules.sparkEvery;
+      you.sparkIn = stepsOf(rules, rules.sparkEvery);
       game.tally.sparks += 1;
-      game.events.push({ type: "spark", x: you.x, y: 1 });
+      log(game, { kind: "spark", x: you.x, y: 1 });
     }
   }
 
   // The flock.
   const flock = game.flock;
   if (flock) {
-    flock.t += dt;
-    if (flock.coming) {
+    flock.t += 1;
+    const coming = flock.coming;
+    if (coming) {
       flock.y -= 4 * dt;
       if (flock.y <= rules.startY) {
         flock.y = rules.startY;
@@ -691,25 +824,31 @@ export function step(game, input) {
       const thin =
         1 + rules.hurryWhenFew * (1 - flock.sleepers.length / flock.whole);
       flock.y -= flock.sink * (1 + rules.sinkerBoost * sinkers) * thin * dt;
+    }
 
-      // Static from a jolt, running from one sleepyhead to the next.
-      for (const sleeper of [...flock.sleepers]) {
-        if (sleeper.wakeIn < 0) continue;
-        sleeper.wakeIn -= dt;
-        if (sleeper.wakeIn <= 0) {
-          game.tally.joltWakes += 1;
-          wake(game, sleeper, 2);
-        }
+    // Static from a jolt, running from one sleepyhead to the next. One that
+    // static is on its way to stays where it is: it neither yawns nor rolls.
+    const link = stepsOf(rules, rules.joltStep);
+    for (const sleeper of [...flock.sleepers]) {
+      if (sleeper.wakeIn < 0) continue;
+      sleeper.wakeIn -= 1;
+      if (sleeper.wakeIn === 0) {
+        game.tally.joltWakes += 1;
+        wake(game, sleeper, 2, "static");
+      } else if (sleeper.wakeIn === link) {
+        logArc(game, sleeper);
       }
+    }
 
+    if (!coming) {
       // Yawns.
       const yawnsUp = Math.min(4, 2 + Math.floor(game.wave / 4));
       for (const sleeper of flock.sleepers) {
-        if (sleeper.kind !== "y" || rules.calm) continue;
-        sleeper.yawnIn -= dt;
+        if (sleeper.kind !== "y" || sleeper.wakeIn >= 0 || rules.calm) continue;
+        sleeper.yawnIn -= 1;
         if (
           !sleeper.telling &&
-          sleeper.yawnIn <= rules.yawnTell / rules.speed
+          sleeper.yawnIn <= stepsOf(rules, rules.yawnTell / rules.speed)
         ) {
           // A tell is a promise, so one starts only where its yawn may go.
           const promised = flock.sleepers.filter(
@@ -726,21 +865,29 @@ export function step(game, input) {
           sleeper.yawnIn = yawnWait(game);
           const at = whereIs(game, sleeper);
           game.yawns.push({ x0: at.x, x: at.x, y: at.y - 0.4, t: 0 });
-          game.events.push({ type: "yawn", ...at });
+          log(game, { kind: "yawn", ...at, sleeper: sleeper.kind });
         }
       }
 
       // Tumblers rocking, then rolling out.
-      flock.tumbleIn -= dt;
+      flock.tumbleIn -= 1;
       const rockers = flock.sleepers.filter((sleeper) => sleeper.kind === "t");
       if (flock.tumbleIn <= 0 && rockers.length > 0 && !rules.calm) {
-        flock.tumbleIn =
-          (rules.tumbleEvery * hurry(game.wave, 4)) / rules.speed;
-        const still = rockers.filter((sleeper) => sleeper.rocking < 0);
+        flock.tumbleIn = stepsOf(
+          rules,
+          (rules.tumbleEvery * hurry(game.wave, 4)) / rules.speed,
+        );
+        const still = rockers.filter(
+          (sleeper) => sleeper.rocking < 0 && sleeper.wakeIn < 0,
+        );
         const pick = still[Math.floor(roll(game) * still.length)];
         if (pick) {
           pick.rocking = 0;
-          game.events.push({ type: "rock", ...whereIs(game, pick) });
+          log(game, {
+            kind: "rock",
+            ...whereIs(game, pick),
+            sleeper: pick.kind,
+          });
         }
       }
       // A flock's last few roll out one after another, whatever their kind.
@@ -750,18 +897,22 @@ export function step(game, input) {
         !rules.calm &&
         flock.sleepers.every((sleeper) => sleeper.wakeIn < 0)
       ) {
-        flock.lastIn -= dt;
+        flock.lastIn -= 1;
         const next = flock.sleepers.find((sleeper) => sleeper.rocking < 0);
         if (next && flock.lastIn <= 0) {
           next.rocking = 0;
-          flock.lastIn = rules.lastGap / rules.speed;
-          game.events.push({ type: "rock", ...whereIs(game, next) });
+          flock.lastIn = stepsOf(rules, rules.lastGap / rules.speed);
+          log(game, {
+            kind: "rock",
+            ...whereIs(game, next),
+            sleeper: next.kind,
+          });
         }
       }
       for (const sleeper of flock.sleepers) {
-        if (sleeper.rocking < 0) continue;
-        sleeper.rocking += dt;
-        if (sleeper.rocking >= rules.tumbleTell / rules.speed) {
+        if (sleeper.rocking < 0 || sleeper.wakeIn >= 0) continue;
+        sleeper.rocking += 1;
+        if (sleeper.rocking >= stepsOf(rules, rules.tumbleTell / rules.speed)) {
           const at = whereIs(game, sleeper);
           flock.sleepers = flock.sleepers.filter((other) => other !== sleeper);
           const fall =
@@ -775,57 +926,60 @@ export function step(game, input) {
             y0: at.y,
             x1: Math.max(0.5, Math.min(rules.fieldW - 0.5, you.x)),
             t: 0,
-            time: (at.y - 0.5) / fall,
+            time: stepsOf(rules, (at.y - 0.5) / fall),
             side: roll(game) < 0.5 ? -1 : 1,
             x: at.x,
             y: at.y,
           });
-          game.events.push({ type: "roll", ...at });
+          log(game, { kind: "roll", ...at, sleeper: sleeper.kind });
         }
       }
 
       // Landing.
-      const low = Math.min(
+      const foot = Math.min(
         ...flock.sleepers.map((sleeper) => flock.y + sleeper.r),
       );
-      if (flock.sleepers.length > 0 && low <= rules.landY) {
+      if (!flock.low && foot < rules.landY + LOW) {
+        flock.low = true;
+        log(game, { kind: "low" });
+      }
+      if (foot <= rules.landY) {
         game.over = true;
-        game.events.push({ type: "over", x: 0, y: 0, n: game.score });
+        log(game, { kind: "over", count: game.score });
         return;
       }
     }
     if (flock.sleepers.length === 0 && game.tumblers.length === 0) {
       game.score += 100 * game.wave;
-      game.events.push({ type: "cleared", x: 0, y: 0, n: game.wave });
+      log(game, { kind: "cleared", count: game.wave });
       game.flock = null;
-      game.gap = rules.waveGap;
+      game.gap = stepsOf(rules, rules.waveGap);
       if (!rules.rugCarries) {
         for (const sleeper of game.rug) {
-          game.events.push({
-            type: "wake",
+          log(game, {
+            kind: "wake",
             x: sleeper.x,
             y: 0.5,
-            kind: sleeper.kind,
-            n: 0,
+            sleeper: sleeper.kind,
           });
         }
         game.rug = [];
       }
     }
   } else {
-    game.gap -= dt;
+    game.gap -= 1;
     if (game.gap <= 0) bringFlock(game);
   }
 
   // Tumblers falling.
   for (const tumbler of [...game.tumblers]) {
-    tumbler.t += dt;
+    tumbler.t += 1;
     const s = Math.min(1, tumbler.t / tumbler.time);
     const ease = s * s * (3 - 2 * s);
     tumbler.x =
       tumbler.x0 +
       (tumbler.x1 - tumbler.x0) * ease +
-      tumbler.side * 1.1 * Math.sin(Math.PI * s);
+      tumbler.side * 1.1 * sineOf(s / 2);
     tumbler.x = Math.max(0.5, Math.min(rules.fieldW - 0.5, tumbler.x));
     tumbler.y = tumbler.y0 + (0.5 - tumbler.y0) * s;
     if (s >= 1) {
@@ -838,9 +992,9 @@ export function step(game, input) {
   const yawnSpeed =
     rules.yawnSpeed * rules.speed * (1 + 0.025 * Math.min(game.wave, 15));
   for (const yawn of [...game.yawns]) {
-    yawn.t += dt;
+    yawn.t += 1;
     yawn.y -= yawnSpeed * dt;
-    yawn.x = yawn.x0 + 0.35 * Math.sin((2 * Math.PI * yawn.t) / 2.4);
+    yawn.x = yawn.x0 + 0.35 * sineOf(yawn.t / stepsOf(rules, 2.4));
     if (yawn.y < 0.2) {
       game.yawns = game.yawns.filter((other) => other !== yawn);
     } else if (yawn.y < 1.1 && Math.abs(yawn.x - you.x) < REACH) {
@@ -854,38 +1008,36 @@ export function step(game, input) {
     spark.y += rules.sparkSpeed * dt;
     let spent = spark.y > rules.fieldH + 0.5;
     if (!spent) {
-      const yawn = game.yawns.find(
-        (other) => Math.hypot(other.x - spark.x, other.y - spark.y) < 0.4,
-      );
+      const yawn = game.yawns.find((other) => isWithin(other, spark, 0.4));
       if (yawn) {
         game.yawns = game.yawns.filter((other) => other !== yawn);
-        game.events.push({ type: "pop", x: yawn.x, y: yawn.y });
+        log(game, { kind: "pop", x: yawn.x, y: yawn.y });
         spent = true;
       }
     }
     if (!spent) {
-      const tumbler = game.tumblers.find(
-        (other) => Math.hypot(other.x - spark.x, other.y - spark.y) < HIT,
+      const tumbler = game.tumblers.find((other) =>
+        isWithin(other, spark, HIT),
       );
       if (tumbler) {
         game.tumblers = game.tumblers.filter((other) => other !== tumbler);
         game.score += 100;
         game.tally.woken += 1;
         game.tally.met += 1;
-        game.events.push({
-          type: "wake",
+        log(game, {
+          kind: "wake",
           x: tumbler.x,
           y: tumbler.y,
-          kind: tumbler.kind,
-          n: 100,
+          sleeper: tumbler.kind,
+          count: 100,
+          by: "spark",
         });
         spent = true;
       }
     }
     if (!spent && game.flock) {
       for (const sleeper of game.flock.sleepers) {
-        const at = whereIs(game, sleeper);
-        if (Math.hypot(at.x - spark.x, at.y - spark.y) < HIT) {
+        if (isWithin(whereIs(game, sleeper), spark, HIT)) {
           game.tally.met += 1;
           sparkInto(game, sleeper);
           spent = true;

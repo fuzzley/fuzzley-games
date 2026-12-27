@@ -9,7 +9,7 @@
 /** @import { Game } from "../sketch/engine.mjs" */
 /** @import { Mood, Palette, Shape } from "../art/fuzz.mjs" */
 import { LOOKS, bolt, fuzzball, spark, tuft, yawn } from "../art/fuzz.mjs";
-import { whereIs } from "../sketch/engine.mjs";
+import { fullStatic, stepsOf, whereIs } from "../sketch/engine.mjs";
 
 /**
  * @typedef {object} Drawn Shapes with where they go.
@@ -28,7 +28,7 @@ import { whereIs } from "../sketch/engine.mjs";
  * @property {"float" | "tuft" | "ring" | "bolt" | "pop" | "puff"} type
  * @property {number} x
  * @property {number} y
- * @property {number} t The time since it began, which is under 0 while it waits.
+ * @property {number} t The time since it began.
  * @property {keyof typeof LOOKS} [kind] The kind of fuzzball it is, where it is one.
  * @property {number} [dx]
  * @property {number} [dy]
@@ -40,6 +40,7 @@ import { whereIs } from "../sketch/engine.mjs";
 /**
  * @typedef {object} View What the drawing remembers from one step to the next.
  * @property {number} t
+ * @property {number} seen How many of the game's events it has taken in.
  * @property {Effect[]} effects
  * @property {number} shake How far the screen is shaken, in widths.
  * @property {boolean} lessMotion
@@ -52,7 +53,7 @@ import { whereIs } from "../sketch/engine.mjs";
  * @returns {View}
  */
 export function newView(lessMotion = false) {
-  return { t: 0, effects: [], shake: 0, lessMotion };
+  return { t: 0, seen: 0, effects: [], shake: 0, lessMotion };
 }
 
 /** The specks in the sky, as places across and up, each a share of the sky. */
@@ -91,14 +92,15 @@ export function follow(view, game) {
       effect.type === "float" ? 3 : effect.type === "bolt" ? 0.16 : 0.5;
     return effect.t < lasts;
   });
-  for (const event of game.events) {
-    if (event.type === "wake" && event.kind) {
+  for (const event of game.events.slice(view.seen)) {
+    view.seen += 1;
+    if (event.kind === "wake" && event.sleeper) {
       view.effects.push({
         type: "float",
         x: event.x,
         y: event.y,
         t: 0,
-        kind: event.kind,
+        kind: event.sleeper,
         pick: view.t,
       });
       view.effects.push({ type: "ring", x: event.x, y: event.y, t: 0 });
@@ -110,50 +112,30 @@ export function follow(view, game) {
           x: event.x,
           y: event.y,
           t: 0,
-          kind: event.kind,
+          kind: event.sleeper,
           dx: Math.cos(angle),
           dy: Math.sin(angle),
         });
       }
-    } else if (event.type === "pop") {
+    } else if (event.kind === "pop") {
       view.effects.push({ type: "pop", x: event.x, y: event.y, t: 0 });
-    } else if (event.type === "stir" || event.type === "land") {
+    } else if (event.kind === "stir" || event.kind === "land") {
       view.effects.push({ type: "ring", x: event.x, y: event.y, t: 0 });
-    } else if (event.type === "drowsy") {
+    } else if (event.kind === "drowsy") {
       view.effects.push({ type: "puff", x: event.x, y: event.y, t: 0 });
-    } else if (event.type === "jolt") {
-      if (!view.lessMotion) view.shake = 0.12;
-      const flock = game.flock;
-      const struck = flock
-        ? flock.sleepers.filter((sleeper) => sleeper.wakeIn >= 0)
-        : [];
-      struck.sort((a, b) => a.wakeIn - b.wakeIn);
-      struck.forEach((sleeper, index) => {
-        const to = whereIs(game, sleeper);
-        const from =
-          index === 0
-            ? { x: event.x, y: event.y }
-            : whereIs(
-                game,
-                struck.find(
-                  (other) =>
-                    other.wakeIn < sleeper.wakeIn &&
-                    Math.abs(other.c - sleeper.c) +
-                      Math.abs(other.r - sleeper.r) ===
-                      1,
-                ) ?? sleeper,
-              );
-        view.effects.push({
-          type: "bolt",
-          x: from.x,
-          y: from.y,
-          x1: to.x,
-          y1: to.y,
-          t: -Math.max(0, sleeper.wakeIn - game.rules.joltStep),
-          pick: index + 1,
-        });
+    } else if (event.kind === "arc") {
+      view.effects.push({
+        type: "bolt",
+        x: event.fromX,
+        y: event.fromY,
+        x1: event.x,
+        y1: event.y,
+        t: 0,
+        pick: view.seen,
       });
-      if (struck.length === 0) {
+    } else if (event.kind === "jolt") {
+      if (!view.lessMotion) view.shake = 0.12;
+      if (event.count === 0) {
         view.effects.push({
           type: "bolt",
           x: event.x,
@@ -196,6 +178,7 @@ export function draw(game, view, palette) {
   const inks = { eye: palette.eye, glint: palette.glint };
   const still = view.lessMotion;
   const you = game.you;
+  const dt = game.rules.step;
   const W = game.rules.fieldW;
   const H = game.rules.fieldH;
 
@@ -245,20 +228,16 @@ export function draw(game, view, palette) {
 
   // Sleepyheads on the rug, which are in your way.
   for (const sleeper of game.rug) {
+    const pushed = sleeper.pushed / stepsOf(game.rules, game.rules.pushTime);
     const lean =
-      sleeper.pushed > 0
-        ? Math.sign(sleeper.x - you.x) *
-          8 *
-          Math.min(1, sleeper.pushed / game.rules.pushTime)
-        : 0;
+      pushed > 0 ? Math.sign(sleeper.x - you.x) * 8 * Math.min(1, pushed) : 0;
     out.push({
       shapes: fuzzball({
         look: LOOKS[sleeper.kind],
         color: palette.fur[sleeper.kind],
         inks,
         mood: "asleep",
-        frizz:
-          sleeper.pushed > 0 ? 0.5 * (sleeper.pushed / game.rules.pushTime) : 0,
+        frizz: 0.5 * pushed,
       }),
       x: sleeper.x,
       y: 0.47,
@@ -284,7 +263,10 @@ export function draw(game, view, palette) {
       color: palette.fur.you,
       inks,
       mood,
-      frizz: drowsy || game.over ? 0 : Math.min(0.99, you.static),
+      frizz:
+        drowsy || game.over
+          ? 0
+          : Math.min(0.99, you.static / fullStatic(game.rules)),
       gaze: drowsy
         ? [0, 0.01]
         : [Math.max(-0.02, Math.min(0.02, you.v / 300)), -0.025],
@@ -328,7 +310,9 @@ export function draw(game, view, palette) {
         y: at.y - (sleeper.kind === "k" ? 0.07 : 0),
         sx: yawning ? 0.95 : 1.04 - breath,
         sy: yawning ? 1.1 : 0.93 + breath,
-        turn: rocking ? 16 * Math.sin(sleeper.rocking * 2 * Math.PI * 3.2) : 0,
+        turn: rocking
+          ? 16 * Math.sin(sleeper.rocking * dt * 2 * Math.PI * 3.2)
+          : 0,
       });
     }
   }
@@ -344,13 +328,13 @@ export function draw(game, view, palette) {
       }),
       x: tumbler.x,
       y: tumbler.y,
-      turn: still ? 0 : tumbler.side * 400 * tumbler.t,
+      turn: still ? 0 : tumbler.side * 400 * tumbler.t * dt,
     });
   }
 
   for (const drifting of game.yawns) {
     out.push({
-      shapes: yawn(palette.yawn, still ? 0 : drifting.t / 0.9),
+      shapes: yawn(palette.yawn, still ? 0 : (drifting.t * dt) / 0.9),
       x: drifting.x,
       y: drifting.y,
     });
@@ -366,7 +350,6 @@ export function draw(game, view, palette) {
 
   // What is left for a moment after something happened.
   for (const effect of view.effects) {
-    if (effect.t < 0) continue;
     const t = effect.t;
     if (effect.type === "float" && effect.kind) {
       const start = 0.14;

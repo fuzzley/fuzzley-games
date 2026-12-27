@@ -29,6 +29,7 @@ const root = resolve(here, "..");
 /** The modules the page runs, each after the ones it imports. */
 const MODULES = [
   "levels/flocks.mjs",
+  "sketch/exact.mjs",
   "sketch/engine.mjs",
   "art/fuzz.mjs",
   "sound/synth.mjs",
