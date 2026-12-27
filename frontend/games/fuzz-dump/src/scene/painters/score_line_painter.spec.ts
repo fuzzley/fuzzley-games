@@ -244,6 +244,17 @@ describe("ScoreLinePainter", () => {
     ]);
   });
 
+  it("writes a text made after a new palette in that palette", async () => {
+    const { painter } = await barePainter();
+    painter.paint(DARK, SCALE);
+
+    painter.draw(Array.from({ length: 5 }, () => pointsOf()));
+
+    expect(painter.texts.map(({ style }) => style.color)).toEqual(
+      Array.from({ length: 5 }, () => cssHex(DARK.text)),
+    );
+  });
+
   it("writes each text again at a new square", async () => {
     const { painter } = await barePainter();
     painter.draw([pointsOf()]);

@@ -1,7 +1,6 @@
-import { itemAt } from "@fz/core/records";
 import { cssHex } from "@fz/phaser/color";
 import { fontFamilyOf } from "@fz/phaser/measure";
-import { onContextRestored, whenFaceLoads } from "@fz/phaser/scene";
+import { DrawnPool, onContextRestored, whenFaceLoads } from "@fz/phaser/scene";
 import type { ArtScale } from "@fz/phaser/shapes";
 import type { GameObjects, Scene, Types } from "phaser";
 import { LINE_LOOK, chainWords, pointsWords } from "../../view/art/score_lines";
@@ -11,8 +10,9 @@ import type { ArtPalette } from "../../view/colors/art_palette";
 /** A line the frame draws over the board: a clear's points or a chain's mark. */
 type LineDraw = Extract<EffectDraw, { what: "score" | "chain" }>;
 
-/** Describes what a line's text was last written to show: a clear's points or a chain's mark, and its number, or nothing yet. */
-interface Shown {
+/** Describes a line's text, and what it was last written to show: a clear's points or a chain's mark, and its number, or nothing yet. */
+interface Line {
+  readonly text: GameObjects.Text;
   what: LineDraw["what"] | null;
   value: number;
 }
@@ -40,28 +40,32 @@ const MOST_LINES = 3;
  */
 export class ScoreLinePainter {
   /** A text for each line that may show at once. */
-  private readonly pool: GameObjects.Text[] = [];
-  /** What each text was last written to show. */
-  private readonly shown: Shown[] = [];
+  private readonly pool: DrawnPool<Line>;
   /** The family the lines are written in: the page's, as the canvas has it. */
   private readonly family: string;
   /** How the lines are written now. */
   private style: LineStyle;
-  /** How many lines the last frame drew. */
-  private drawn = 0;
 
   /** Makes the pool in a layer, written at a scale in a palette. */
   constructor(
-    private readonly scene: Scene,
-    private readonly layer: GameObjects.Layer,
+    scene: Scene,
+    layer: GameObjects.Layer,
     palette: ArtPalette,
     scale: ArtScale,
   ) {
     this.family = fontFamilyOf(scene.game.canvas);
     this.style = styleOf(palette, scale);
-    for (let line = 0; line < MOST_LINES; line++) this.grow();
+    this.pool = new DrawnPool(
+      MOST_LINES,
+      (): Line => {
+        const text = scene.add.text(0, 0, "", this.textStyle());
+        layer.add(text.setVisible(false));
+        return { text, what: null, value: 0 };
+      },
+      ({ text }) => text.setVisible(false),
+    );
     const writeAgain = (): void => {
-      for (const text of this.pool) text.style.update(true);
+      for (const text of this.texts) text.style.update(true);
     };
     onContextRestored(scene, writeAgain);
     whenFaceLoads(
@@ -73,7 +77,7 @@ export class ScoreLinePainter {
 
   /** Returns each line's text, those the last frame drew first. */
   get texts(): readonly GameObjects.Text[] {
-    return this.pool;
+    return this.pool.all.map(({ text }) => text);
   }
 
   /** Writes the lines again at a scale in a palette, unless their size and colors stay as they are. */
@@ -82,53 +86,19 @@ export class ScoreLinePainter {
     if (sameStyle(style, this.style)) return;
     this.style = style;
     const written = this.textStyle();
-    for (const text of this.pool) text.setStyle(written);
+    for (const text of this.texts) text.setStyle(written);
   }
 
   /** Draws each line of a frame's effects, and hides those the frame before drew that this one doesn't. */
   draw(effects: readonly EffectDraw[]): void {
-    let lines = 0;
+    const { pool } = this;
+    pool.begin();
     for (const effect of effects) {
-      if (effect.what !== "score" && effect.what !== "chain") continue;
-      if (lines === this.pool.length) this.grow();
-      this.show(lines, effect);
-      lines++;
+      if (effect.what === "score" || effect.what === "chain") {
+        show(pool.next(), effect);
+      }
     }
-    for (let index = lines; index < this.drawn; index++) {
-      itemAt(this.pool, index).setVisible(false);
-    }
-    this.drawn = lines;
-  }
-
-  /** Shows the text at a place in the pool as a line the frame draws, writing its words only where they changed. */
-  private show(index: number, line: LineDraw): void {
-    const text = itemAt(this.pool, index);
-    const shown = itemAt(this.shown, index);
-    const value = line.what === "score" ? line.points : line.times;
-    if (shown.what !== line.what || shown.value !== value) {
-      shown.what = line.what;
-      shown.value = value;
-      text.setText(
-        line.what === "score" ? pointsWords(value) : chainWords(value),
-      );
-    }
-    // Whole pixels, so the text's canvas shows a pixel to a pixel, crisp.
-    text
-      .setPosition(
-        Math.round(line.at.x - text.width / 2),
-        Math.round(line.at.y - text.height / 2),
-      )
-      .setAlpha(line.alpha)
-      .setVisible(true);
-  }
-
-  /** Makes another text in the layer, hidden till a line is shown in it. */
-  private grow(): void {
-    const text = this.scene.add.text(0, 0, "", this.textStyle());
-    text.setVisible(false);
-    this.layer.add(text);
-    this.pool.push(text);
-    this.shown.push({ what: null, value: 0 });
+    pool.end();
   }
 
   /** Returns how Phaser writes the lines now. */
@@ -143,6 +113,27 @@ export class ScoreLinePainter {
       strokeThickness: outline,
     };
   }
+}
+
+/** Shows a line as the frame draws it, writing its words only where they changed. */
+function show(line: Line, draw: LineDraw): void {
+  const { text } = line;
+  const value = draw.what === "score" ? draw.points : draw.times;
+  if (line.what !== draw.what || line.value !== value) {
+    line.what = draw.what;
+    line.value = value;
+    text.setText(
+      draw.what === "score" ? pointsWords(value) : chainWords(value),
+    );
+  }
+  // Whole pixels, so the text's canvas shows a pixel to a pixel, crisp.
+  text
+    .setPosition(
+      Math.round(draw.at.x - text.width / 2),
+      Math.round(draw.at.y - text.height / 2),
+    )
+    .setAlpha(draw.alpha)
+    .setVisible(true);
 }
 
 /** Returns how the lines are written at a scale in a palette: in the text, outlined in the board's ground. */
