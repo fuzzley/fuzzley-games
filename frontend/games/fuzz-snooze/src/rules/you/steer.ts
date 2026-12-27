@@ -2,9 +2,9 @@
 export interface Steer {
   /** The way a key or a button held slides you: left (-1), right (1) or neither (0). */
   readonly way: -1 | 0 | 1;
-  /** The place a finger slides you to, in widths from the sky's left edge, which may lie off the sky, or null for none; a way held wins over it. */
+  /** The place a finger, or a slide button clicked without a hold, slides you to, in widths from the sky's left edge, which may lie off the sky or past a napper, or null for none; a way held wins over it. */
   readonly to: number | null;
-  /** Whether the player holds sparks: by a key, or by a finger held to slide. */
+  /** Whether the player holds sparks: by a key, by a button on the screen, or by any finger on the canvas. */
   readonly sparks: boolean;
   /** Whether sparks fly by themselves, as Always spark has it, which asks for nothing and so never ends the field's wait. */
   readonly alwaysSpark: boolean;

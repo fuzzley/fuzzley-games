@@ -1,4 +1,5 @@
-import type { Moving } from "../field/moving";
+import type { Moving, Place } from "../field/moving";
+import { RUG_HEIGHT, RUG_MIDDLE } from "../field/sky";
 
 /**
  * Describes you, on the rug, your middle always at its middle's height.
@@ -30,3 +31,13 @@ export interface You {
  * set out. Its `x` never changes.
  */
 export type Spark = Moving;
+
+/** Returns where your middle is on the sky. */
+export function middleOf({ x }: Readonly<You>): Place {
+  return { x, y: RUG_MIDDLE };
+}
+
+/** Returns the rug's top over you, where your sparks and your jolt leave you. */
+export function topOf({ x }: Readonly<You>): Place {
+  return { x, y: RUG_HEIGHT };
+}

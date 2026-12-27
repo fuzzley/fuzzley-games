@@ -7,6 +7,9 @@ import type { Tumbler } from "../hazards/tumblers";
 import type { Yawn } from "../hazards/yawns";
 import { type Speed, tuningAt } from "../speed";
 import type { Tuning } from "../tuning";
+import { passDrowsiness } from "../you/drowsiness";
+import { slideYou } from "../you/slide";
+import { buildStatic } from "../you/static";
 import {
   type MutableSteer,
   STILL,
@@ -192,20 +195,24 @@ export function steerField(field: Field, steer: Readonly<Steer>): void {
  * Moves the field on by a step, unless it waits, or is over, when it only
  * leaves nothing between any thing's last place and its place.
  *
- * Each thing's last place becomes its place, and then in turn: you slide,
- * build static, push, jolt and send up a spark; the flock sways and sinks;
- * static runs on through it; its yawners yawn; its tumblers rock and roll
- * out; it lands; its wave is cleared, or the next one comes; tumblers fall;
- * yawns drift; and sparks climb. The order settles what a step comes to, so
- * a game played again plays the same.
+ * Each thing's last place becomes its place, and then in turn: your
+ * drowsiness wears on; you slide, build static, push, jolt and send up a
+ * spark; the flock sways and sinks; static runs on through it; its yawners
+ * yawn; its tumblers rock and roll out; it lands; its wave is cleared, or
+ * the next one comes; tumblers fall; yawns drift; and sparks climb. The
+ * order settles what a step comes to, so a game played again plays the same.
  *
- * Stand-in: the flock moves, and nothing else does.
+ * Stand-in: your drowsiness wears on, you slide and build static, and the
+ * flock moves; nothing else does.
  */
 export function stepField(field: Field): void {
   if (field.waiting) return;
   settleAll(field);
   if (field.over) return;
   field.steps += 1;
+  const isDrowsy = passDrowsiness(field);
+  slideYou(field, isDrowsy);
+  buildStatic(field, isDrowsy);
   field.joltAsked = false;
   if (field.flock !== null) moveFlock(field.flock, field.tuning);
 }
