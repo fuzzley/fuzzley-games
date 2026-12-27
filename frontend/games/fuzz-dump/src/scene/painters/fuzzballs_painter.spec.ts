@@ -1,15 +1,16 @@
-import { BakedAtlas } from "@fz/phaser/scene";
+import { itemAt } from "@fz/core/records";
+import { BakedAtlas, type FuzzballSprite } from "@fz/phaser/scene";
 import { runBareScene } from "@fz/phaser/testing";
 import { playOf } from "../../rules/play/play";
 import { PINNED_TIMING } from "../../rules/timing";
 import { gameOn } from "../../testing/game_on";
 import { LIGHT, SceneShell, startBoard } from "../../testing/scene_shell";
 import { clumpFuzzballId } from "../../view/board/clump_ids";
-import type { FuzzballDraw } from "../../view/board/frame";
+import { FrameBook, type FuzzballDraw } from "../../view/board/frame";
 import type { ClumpLook } from "../../view/timeline/clump_motion";
 import { BOARD_ATLAS } from "../atlas";
 import type { FuzzDumpScene } from "../fuzz_dump_scene";
-import { FuzzballSprite } from "./fuzzball_sprite";
+import { FuzzballsPainter } from "./fuzzballs_painter";
 
 /** Describes where an image shows, and in which frame. */
 interface Shown {
@@ -49,15 +50,31 @@ function drawOf(changes: Partial<FuzzballDraw> = {}): FuzzballDraw {
 /** How a fuzzball no clump's motion moves is drawn. */
 const STILL: ClumpLook = { x: 0, y: 0, scaleX: 1, scaleY: 1 };
 
-/** Returns a fuzzball's sprite in a scene of its own, the atlas baked, till the test finishes. */
-async function bareSprite(): Promise<FuzzballSprite> {
+/** Describes a painter in a scene of its own, and the sprite of the first fuzzball it draws. */
+interface Bare {
+  readonly painter: FuzzballsPainter;
+  readonly sprite: FuzzballSprite;
+}
+
+/** Returns a painter in a scene of its own, the atlas baked, till the test finishes. */
+async function barePainter(): Promise<Bare> {
   const run = await runBareScene();
   onTestFinished(() => {
     run.destroy();
   });
   const { scene } = run;
   new BakedAtlas(scene, BOARD_ATLAS, LIGHT, { unit: 40, pixelRatio: 1 });
-  return new FuzzballSprite(scene, scene.add.layer());
+  const painter = new FuzzballsPainter(scene, scene.add.layer());
+  return { painter, sprite: itemAt(painter.sprites, 0) };
+}
+
+/** Draws a frame of some fuzzballs, those of the clump in play as its motion has them, 40 pixels to a square. */
+function drawOnly(
+  painter: FuzzballsPainter,
+  fuzzballs: readonly FuzzballDraw[],
+  clump: ClumpLook = STILL,
+): void {
+  painter.draw({ ...new FrameBook().frame, fuzzballs }, clump, 40);
 }
 
 describe("FuzzballsPainter", () => {
@@ -136,25 +153,29 @@ describe("FuzzballsPainter", () => {
 
     expect(shownSprites(scene)).toHaveLength(1);
   });
-});
 
-describe("FuzzballSprite", () => {
+  it("draws the eyes in the face the frame has", async () => {
+    const { painter, sprite } = await barePainter();
+
+    drawOnly(painter, [drawOf({ eyes: "eyes-worry" })]);
+
+    expect(sprite.eyes.frame.name).toBe("eyes-worry");
+  });
+
   it("draws the eyes just over the body, at twice the fuzzball's depth", async () => {
-    const sprite = await bareSprite();
+    const { painter, sprite } = await barePainter();
 
-    sprite.paint(drawOf({ depth: 3 }), STILL, 40);
+    drawOnly(painter, [drawOf({ depth: 3 })]);
 
     expect([sprite.body.depth, sprite.eyes.depth]).toEqual([6, 7]);
   });
 
   it("scales the body and its eyes' place off its middle on each axis together", async () => {
-    const sprite = await bareSprite();
+    const { painter, sprite } = await barePainter();
 
-    sprite.paint(
+    drawOnly(painter, [
       drawOf({ look: { x: 4, y: 6 }, scaleX: 1.5, scaleY: 0.5 }),
-      STILL,
-      40,
-    );
+    ]);
 
     expect({
       body: [sprite.body.scaleX, sprite.body.scaleY],
@@ -168,13 +189,9 @@ describe("FuzzballSprite", () => {
   });
 
   it("turns the body and its eyes' place about its middle together", async () => {
-    const sprite = await bareSprite();
+    const { painter, sprite } = await barePainter();
 
-    sprite.paint(
-      drawOf({ look: { x: 10, y: 0 }, turn: Math.PI / 2 }),
-      STILL,
-      40,
-    );
+    drawOnly(painter, [drawOf({ look: { x: 10, y: 0 }, turn: Math.PI / 2 })]);
 
     expect({
       turns: [sprite.body.rotation, sprite.eyes.rotation],
@@ -183,29 +200,35 @@ describe("FuzzballSprite", () => {
   });
 
   it("fades the body and its eyes together", async () => {
-    const sprite = await bareSprite();
+    const { painter, sprite } = await barePainter();
 
-    sprite.paint(drawOf({ alpha: 0.25 }), STILL, 40);
+    drawOnly(painter, [drawOf({ alpha: 0.25 })]);
 
     expect([sprite.body.alpha, sprite.eyes.alpha]).toEqual([0.25, 0.25]);
   });
 
-  it("hides the body and its eyes", async () => {
-    const sprite = await bareSprite();
-    sprite.paint(drawOf(), STILL, 40);
+  it("hides the body and the eyes of a fuzzball the frame no longer draws", async () => {
+    const { painter, sprite } = await barePainter();
+    drawOnly(painter, [drawOf()]);
 
-    sprite.hide();
+    drawOnly(painter, []);
 
     expect([sprite.body.visible, sprite.eyes.visible]).toEqual([false, false]);
   });
 
   it("moves a fuzzball off its place and scales it further by a clump's motion, so many pixels to a square", async () => {
-    const sprite = await bareSprite();
+    const { painter, sprite } = await barePainter();
 
-    sprite.paint(
-      drawOf({ look: { x: 4, y: 0 }, scaleX: 1.5 }),
+    drawOnly(
+      painter,
+      [
+        drawOf({
+          id: clumpFuzzballId(0),
+          look: { x: 4, y: 0 },
+          scaleX: 1.5,
+        }),
+      ],
       { x: 0.5, y: -0.25, scaleX: 0.5, scaleY: 2 },
-      40,
     );
 
     expect({
