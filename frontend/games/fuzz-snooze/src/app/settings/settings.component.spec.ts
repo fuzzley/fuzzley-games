@@ -7,7 +7,7 @@ import {
   shellSpecProviders,
 } from "@fz/game-ui/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
-import { render, screen } from "@testing-library/angular";
+import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import {
   FuzzSnoozeBugReports,
@@ -27,6 +27,18 @@ async function renderSettings(): Promise<RenderedSettings> {
   const closed = vi.fn();
   await render(SettingsComponent, { inputs: { open: true }, on: { closed } });
   return { user: userEvent.setup(), closed };
+}
+
+/** Returns a setting's list of choices, by its name. */
+function choicesOf(name: string): HTMLElement {
+  return screen.getByRole("radiogroup", { name });
+}
+
+/** Returns the names of the choices a setting offers, in order. */
+function offered(name: string): (string | null)[] {
+  return within(choicesOf(name))
+    .getAllByRole("radio")
+    .map(({ textContent }) => textContent.trim());
 }
 
 describe("SettingsComponent", () => {
@@ -50,6 +62,78 @@ describe("SettingsComponent", () => {
     await user.click(screen.getByRole("checkbox", { name: "Play sounds" }));
 
     expect(TestBed.inject(SettingsService).settings().sound).toBe(false);
+  });
+
+  it("shows what the player set before", async () => {
+    await renderSettings();
+
+    TestBed.inject(SettingsService).update({
+      alwaysSpark: true,
+      dragSpeed: "slow",
+    });
+    TestBed.tick();
+
+    expect(
+      screen.getByRole("checkbox", { name: "Always spark" }),
+    ).toBeChecked();
+    expect(
+      within(choicesOf("Drag speed")).getByRole("radio", { name: "Slow" }),
+    ).toBeChecked();
+  });
+
+  describe("Touch controls", () => {
+    it("offers the ways to slide, saying what the two that need it do", async () => {
+      await renderSettings();
+
+      expect(offered("Touch controls")).toEqual(["Drag", "Buttons", "Tap"]);
+      expect(choicesOf("Touch controls")).toHaveAccessibleDescription(
+        "Buttons shows a left and a right button. Tap slides you to where you tap.",
+      );
+    });
+
+    it("sets the way chosen", async () => {
+      const { user } = await renderSettings();
+
+      await user.click(screen.getByRole("radio", { name: "Buttons" }));
+
+      expect(TestBed.inject(SettingsService).settings().way).toBe("buttons");
+      expect(screen.getByRole("radio", { name: "Buttons" })).toBeChecked();
+    });
+  });
+
+  describe("Drag speed", () => {
+    it("offers the speeds, saying how far each moves you", async () => {
+      await renderSettings();
+
+      expect(offered("Drag speed")).toEqual(["Normal", "Slow", "Fast"]);
+      expect(choicesOf("Drag speed")).toHaveAccessibleDescription(
+        "Slow moves you half as far as your finger. Fast moves you 1.5 times as far.",
+      );
+    });
+
+    it("sets the speed chosen", async () => {
+      const { user } = await renderSettings();
+
+      await user.click(
+        within(choicesOf("Drag speed")).getByRole("radio", { name: "Fast" }),
+      );
+
+      expect(TestBed.inject(SettingsService).settings().dragSpeed).toBe("fast");
+    });
+  });
+
+  it("has sparks fly on their own at Always spark, which starts off", async () => {
+    const { user } = await renderSettings();
+    const box = screen.getByRole("checkbox", { name: "Always spark" });
+    const atFirst = box.matches(":checked");
+
+    await user.click(box);
+
+    expect({
+      atFirst,
+      alwaysSpark: TestBed.inject(SettingsService).settings().alwaysSpark,
+    }).toEqual({ atFirst: false, alwaysSpark: true });
+    expect(box).toHaveAccessibleDescription("Sparks fly on their own.");
   });
 
   it("offers the palettes", async () => {

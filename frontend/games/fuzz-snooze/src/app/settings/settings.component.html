@@ -14,6 +14,53 @@
   </div>
 
   <div class="setting">
+    <span class="setting-label" id="touch-label">Touch controls</span>
+    <fz-choice-list
+      labelledBy="touch-label"
+      describedBy="touch-desc"
+      [options]="ways"
+      [value]="settings().way"
+      (choose)="chooseWay($event)"
+    />
+    <p class="setting-desc" id="touch-desc">
+      Buttons shows a left and a right button. Tap slides you to where you tap.
+    </p>
+  </div>
+
+  <div class="setting">
+    <span class="setting-label" aria-hidden="true">Sparks</span>
+    <div class="setting-check">
+      <input
+        #alwaysSpark
+        id="always-spark"
+        type="checkbox"
+        aria-describedby="always-spark-desc"
+        [checked]="settings().alwaysSpark"
+        (change)="setAlwaysSpark(alwaysSpark.checked)"
+      />
+      <label for="always-spark">Always spark</label>
+      <p class="setting-desc" id="always-spark-desc">
+        Sparks fly on their own.
+      </p>
+    </div>
+  </div>
+
+  <div class="setting">
+    <span class="setting-label" id="drag-speed-label">Drag speed</span>
+    <fz-choice-list
+      labelledBy="drag-speed-label"
+      describedBy="drag-speed-desc"
+      [options]="dragSpeeds"
+      [value]="settings().dragSpeed"
+      (choose)="chooseDragSpeed($event)"
+    />
+    <p class="setting-desc" id="drag-speed-desc">
+      Slow moves you half as far as your finger. Fast moves you 1.5 times as
+      far.
+    </p>
+  </div>
+
+  <div class="setting">
     <span class="setting-label" aria-hidden="true">Theme</span>
     <fz-theme-picker />
   </div>

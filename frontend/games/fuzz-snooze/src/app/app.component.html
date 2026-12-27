@@ -11,7 +11,7 @@
       <app-around-sky
         [layout]="layout"
         [shown]="board.shown()"
-        [way]="board.touch().way"
+        [way]="settings().way"
         [inPlay]="board.inPlay()"
         (handBack)="board.focus()"
       />

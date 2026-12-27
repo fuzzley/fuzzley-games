@@ -9,7 +9,7 @@ import { type FuzzSnoozeState, readFuzzSnoozeState } from "./fuzz_snooze_state";
 
 /**
  * Says what Fuzz Snooze puts in a bug report, and takes one back: for now, the
- * settings.
+ * sound's setting.
  */
 @Injectable({ providedIn: "root" })
 export class FuzzSnoozeBugReports implements BugReportSource {
@@ -23,14 +23,15 @@ export class FuzzSnoozeBugReports implements BugReportSource {
     return this.title;
   }
 
-  /** Returns each setting as the settings word it: "Play sounds: On". */
+  /** Returns the settings a report holds as the drawer words them: "Play sounds: On". */
   settings(): readonly string[] {
     return [`Play sounds: ${this.store.settings().sound ? "On" : "Off"}`];
   }
 
-  /** Takes the settings as they stand. */
+  /** Takes the settings a report holds, as they stand. */
   capture(): ReportState {
-    const state: FuzzSnoozeState = { settings: this.store.settings() };
+    const { sound } = this.store.settings();
+    const state: FuzzSnoozeState = { settings: { sound } };
     return { summary: "Empty sky", value: state };
   }
 

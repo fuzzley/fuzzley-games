@@ -13,6 +13,7 @@ import { startPlay } from "../testing/start_play";
 import { AppComponent } from "./app.component";
 import { provideFuzzSnoozeBugReports } from "./bug_report/fuzz_snooze_bug_reports";
 import { GameService } from "./play/game.service";
+import { SettingsService } from "./settings/settings.service";
 
 /**
  * Renders the game on a fake canvas, waits for its scene to be drawn, and
@@ -157,6 +158,17 @@ describe("AppComponent", () => {
 
       expect(behindCard).not.toBeInTheDocument();
       expect(screen.getByText("Press ← or → to start.")).toBeInTheDocument();
+    });
+
+    it("shows the buttons to slide by where the settings have the player use them", async () => {
+      await renderApp();
+
+      TestBed.inject(SettingsService).update({ way: "buttons" });
+      TestBed.tick();
+
+      expect(
+        screen.getByRole("button", { name: "Slide left" }),
+      ).toBeInTheDocument();
     });
 
     it("hands the board the focus as a finger lands on Jolt", async () => {

@@ -1,16 +1,19 @@
 import { isRecord, unknownKey } from "@fz/core/json";
 import type { Settings } from "../settings/settings.service";
 
-/** Holds Fuzz Snooze's state in a bug report: for now, the settings. */
+/** The settings a report holds: for now, the sound alone. */
+type ReportedSettings = Pick<Settings, "sound">;
+
+/** Holds Fuzz Snooze's state in a bug report: for now, some of the settings. */
 export interface FuzzSnoozeState {
-  readonly settings: Settings;
+  readonly settings: ReportedSettings;
 }
 
 const STATE_KEYS: Readonly<Record<keyof FuzzSnoozeState, true>> = {
   settings: true,
 };
 
-const SETTINGS_KEYS: Readonly<Record<keyof Settings, true>> = {
+const SETTINGS_KEYS: Readonly<Record<keyof ReportedSettings, true>> = {
   sound: true,
 };
 
@@ -29,7 +32,7 @@ export function readFuzzSnoozeState(value: unknown): FuzzSnoozeState {
 }
 
 /** Returns a report's settings, each as the settings offer it. */
-function readSettings(value: unknown): Settings {
+function readSettings(value: unknown): ReportedSettings {
   if (!isRecord(value)) throw untrustedPart("settings");
   const extra = unknownKey(value, SETTINGS_KEYS);
   if (extra !== null) throw untrustedPart(`settings.${extra}`);

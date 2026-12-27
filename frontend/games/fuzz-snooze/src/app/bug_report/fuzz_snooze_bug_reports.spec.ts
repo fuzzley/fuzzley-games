@@ -1,6 +1,9 @@
 import { TestBed } from "@angular/core/testing";
 import { BUG_REPORT_SOURCE } from "@fz/game-ui/bug_report";
-import { SettingsService } from "../settings/settings.service";
+import {
+  DEFAULT_SETTINGS,
+  SettingsService,
+} from "../settings/settings.service";
 import {
   FuzzSnoozeBugReports,
   provideFuzzSnoozeBugReports,
@@ -52,7 +55,10 @@ describe("FuzzSnoozeBugReports", () => {
     expect({
       taken,
       settings: TestBed.inject(SettingsService).settings(),
-    }).toEqual({ taken: true, settings: { sound: false } });
+    }).toEqual({
+      taken: true,
+      settings: { ...DEFAULT_SETTINGS, sound: false },
+    });
   });
 
   it("takes nothing from a report that doesn't fit this build", async () => {
@@ -61,8 +67,8 @@ describe("FuzzSnoozeBugReports", () => {
     ).rejects.toThrow(
       "The game state's settings.sound doesn't fit this build.",
     );
-    expect(TestBed.inject(SettingsService).settings()).toEqual({
-      sound: true,
-    });
+    expect(TestBed.inject(SettingsService).settings()).toEqual(
+      DEFAULT_SETTINGS,
+    );
   });
 });

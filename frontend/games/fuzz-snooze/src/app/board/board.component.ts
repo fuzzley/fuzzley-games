@@ -23,7 +23,6 @@ import type { FuzzSnoozeSceneOptions } from "../../scene/fuzz_snooze_scene";
 import { type CssLayout, cssLayoutOf, layoutOf } from "../../view/board/layout";
 import { ART_ROLES, artPalette } from "../../view/colors/art_palette";
 import { PINNED_FEEL } from "../../view/feel";
-import { DEFAULT_TOUCH, type TouchSettings } from "../../view/input/touch";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
@@ -48,9 +47,8 @@ const NO_SOUNDS: readonly never[] = [];
  * and described by its keys, so a screen reader hands it the arrow keys
  * rather than reading with them; the canvas in it is hidden.
  *
- * Stand-in: the scene is handed the pinned feel and the first touch
- * settings, no sound of the shell's, and nowhere to put its pictures, and
- * hears no key and no finger yet.
+ * Stand-in: the scene is handed the pinned feel, no sound of the shell's, and
+ * nowhere to put its pictures, and hears no key and no finger yet.
  */
 @Component({
   selector: "app-board",
@@ -84,9 +82,6 @@ export class BoardComponent {
 
   /** The device pixels to a CSS pixel the canvas renders at, as the board last measured it, or as the display has it until then, which the layout check reads. */
   protected readonly pixelRatio = this.room.pixelRatio;
-
-  /** How the player steers by touch and sparks. */
-  readonly touch = signal<TouchSettings>(DEFAULT_TOUCH).asReadonly();
 
   private readonly shownState = signal(
     shownField(this.game.frame().field, PINNED_FEEL),
@@ -166,7 +161,7 @@ export class BoardComponent {
     motion: () => this.viewport.allowsMotion(),
     sound: () => this.settings.settings().sound,
     shellSounds: () => NO_SOUNDS,
-    touch: () => this.touch(),
+    touch: () => this.settings.settings(),
     held: this.held,
     command: (command) => {
       if (this.card() !== "start") this.game.command(command);

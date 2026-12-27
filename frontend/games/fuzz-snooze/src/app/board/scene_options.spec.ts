@@ -9,6 +9,7 @@ import { STILL, type Steer } from "../../rules/you/steer";
 import type { FuzzSnoozeSceneOptions } from "../../scene/fuzz_snooze_scene";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { GameService } from "../play/game.service";
+import { SettingsService } from "../settings/settings.service";
 import { BoardComponent } from "./board.component";
 
 // The scene stands in for the one to come, and hands on no key and no finger,
@@ -179,6 +180,22 @@ describe("the board's scene", () => {
     pressEnter(options);
 
     expect(TestBed.inject(GameService).outcome()).toBe("playing");
+  });
+
+  it("has the player steer as the settings say, from when they say it", async () => {
+    const { options } = await renderScene();
+
+    TestBed.inject(SettingsService).update({
+      way: "tap",
+      dragSpeed: "slow",
+      alwaysSpark: true,
+    });
+
+    expect(options.touch()).toMatchObject({
+      way: "tap",
+      dragSpeed: "slow",
+      alwaysSpark: true,
+    });
   });
 
   it("hands the scene the ways held that the shell's buttons share", async () => {

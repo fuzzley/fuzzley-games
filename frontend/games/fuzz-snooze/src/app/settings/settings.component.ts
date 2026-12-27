@@ -1,14 +1,21 @@
 import { Component, inject, input, output } from "@angular/core";
 import { BugReportLoaderComponent } from "@fz/game-ui/bug_report";
 import { SettingsDrawerComponent } from "@fz/game-ui/settings_drawer";
+import { ChoiceListComponent } from "@fz/ui/radio_group";
 import { ThemePickerComponent } from "@fz/ui/theme";
+import type { DragSpeed, TouchWay } from "../../view/input/touch";
+import { DRAG_SPEED_CHOICES, TOUCH_CHOICES } from "./choices";
 import { SettingsService } from "./settings.service";
 
-/** Shows the settings in a drawer: the sound and the palette, each taken at once. */
+/**
+ * Shows the settings in a drawer: the sound, how you slide and spark, and the
+ * palette, each taken at once and kept for the next visit.
+ */
 @Component({
   selector: "app-settings",
   imports: [
     BugReportLoaderComponent,
+    ChoiceListComponent,
     SettingsDrawerComponent,
     ThemePickerComponent,
   ],
@@ -20,6 +27,10 @@ export class SettingsComponent {
 
   protected readonly settings = this.store.settings;
 
+  protected readonly ways = TOUCH_CHOICES;
+
+  protected readonly dragSpeeds = DRAG_SPEED_CHOICES;
+
   /** Whether the drawer is showing. */
   readonly open = input.required<boolean>();
 
@@ -29,5 +40,20 @@ export class SettingsComponent {
   /** Turns the sound on or off, as its checkbox says. */
   protected setSound(sound: boolean): void {
     this.store.update({ sound });
+  }
+
+  /** Sets the way to slide by touch. */
+  protected chooseWay(way: TouchWay): void {
+    this.store.update({ way });
+  }
+
+  /** Has sparks fly on their own or not, as its checkbox says. */
+  protected setAlwaysSpark(alwaysSpark: boolean): void {
+    this.store.update({ alwaysSpark });
+  }
+
+  /** Sets how far a drag slides you. */
+  protected chooseDragSpeed(dragSpeed: DragSpeed): void {
+    this.store.update({ dragSpeed });
   }
 }
