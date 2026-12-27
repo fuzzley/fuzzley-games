@@ -2,24 +2,40 @@
  * Plays thousands of games with the bots and writes what they came to, as
  * `results.json` and `results.md` beside this script.
  *
- * Run it as `node sketch/report.mjs`. It takes a few minutes.
+ * Run it as `node sketch/report.mjs`. It plays on half the machine's cores, for
+ * about a minute where that is 12.
  */
 
 /** @import { Rules } from "./engine.mjs" */
 /** @import { Player, Result } from "./bots.mjs" */
+/** @import { Batch } from "./crew.mjs" */
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FLOCKS } from "../levels/flocks.mjs";
 import { tidy } from "../tidy.mjs";
-import { PLAYERS, bot, play } from "./bots.mjs";
-import { RULES, SLOW, newGame, sinkOfFlock, step, stepsOf } from "./engine.mjs";
+import { PLAYERS } from "./bots.mjs";
+import { HANDS, hire } from "./crew.mjs";
+import { RULES, SLOW, sinkOfFlock } from "./engine.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-/** How many games each bot plays of the design, and of each rule tried. */
+/** How many games each bot plays of the design, of each rule tried and of each flock. */
 const GAMES = 300;
 const TRIED = 120;
+const FLOCK_GAMES = 40;
+
+/** The most minutes a game is played, and one of a single flock. */
+const MINUTES = 40;
+const FLOCK_MINUTES = 10;
+
+/** The first game's seed, the same for every bot and rule, each later game's being 1 more. */
+const FIRST_SEED = 1000;
+
+/** How many games one process plays before it takes more, few enough that all end together. */
+const BATCH = 10;
+
+const crew = hire();
 
 /**
  * Returns the value a share of the way up a list of numbers.
@@ -48,20 +64,28 @@ function mean(values) {
 }
 
 /**
- * Plays a bot through a number of games.
+ * Plays a bot through a number of games, in batches the crew shares out.
  *
  * @param {Player} player
  * @param {number} games
  * @param {Partial<Rules>} rules
- * @returns {Result[]}
+ * @param {Pick<Batch, "minutes" | "waves">} [most] The most to play of each.
+ * @returns {Promise<Result[]>} What each came to, in the order of their seeds.
  */
-function games(player, games, rules) {
-  /** @type {Result[]} */
-  const results = [];
-  for (let game = 0; game < games; game++) {
-    results.push(play(player, 1000 + game, rules, 40));
+async function play(player, games, rules, most = { minutes: MINUTES }) {
+  const batches = [];
+  for (let from = 0; from < games; from += BATCH) {
+    batches.push(
+      crew.play({
+        player,
+        seed: FIRST_SEED + from,
+        games: Math.min(BATCH, games - from),
+        rules,
+        ...most,
+      }),
+    );
   }
-  return results;
+  return (await Promise.all(batches)).flat();
 }
 
 /**
@@ -157,8 +181,8 @@ const TRIALS = [
 
 const started = Date.now();
 
-const design = PLAYERS.map((player) => {
-  const results = games(player, GAMES, {});
+const designed = PLAYERS.map(async (player) => {
+  const results = await play(player, GAMES, {});
   /** @type {Record<number, number>} */
   const endsAt = {};
   for (const result of results)
@@ -166,7 +190,7 @@ const design = PLAYERS.map((player) => {
   return { player: player.name, ...sum(results), endsAt };
 });
 
-const flocks = FLOCKS.map((flock, index) => {
+const flown = FLOCKS.map(async (flock, index) => {
   const wave = index + 1;
   let sparks = 0;
   let count = 0;
@@ -178,18 +202,22 @@ const flocks = FLOCKS.map((flock, index) => {
     }
   }
   const lands = (RULES.startY - RULES.landY) / sinkOfFlock(RULES, wave, sparks);
-  const takes = PLAYERS.map((player) => {
-    /** @type {number[]} */
-    const times = [];
-    for (let game = 0; game < 40; game++) {
-      const state = newGame(50 + game, { firstWave: wave, landTime: 4000 });
-      const act = bot(player, game + 3);
-      const most = stepsOf(RULES, 600);
-      while (state.wave === wave && state.steps < most) step(state, act(state));
-      times.push(state.steps * RULES.step - RULES.waveGap);
-    }
-    return Math.round(at(times, 0.5));
-  });
+  const takes = await Promise.all(
+    PLAYERS.map(async (player) => {
+      // A flock that all but stands still, for the time it takes to wake.
+      const results = await play(
+        player,
+        FLOCK_GAMES,
+        { firstWave: wave, landTime: 4000 },
+        { minutes: FLOCK_MINUTES, waves: 1 },
+      );
+      const middle = at(
+        results.map((result) => result.steps),
+        0.5,
+      );
+      return Math.round(middle * RULES.step - RULES.waveGap);
+    }),
+  );
   return {
     wave,
     name: flock.name,
@@ -200,11 +228,18 @@ const flocks = FLOCKS.map((flock, index) => {
   };
 });
 
-const trials = TRIALS.map(([name, rules]) => ({
+const tried = TRIALS.map(async ([name, rules]) => ({
   name,
   rules,
-  players: PLAYERS.map((player) => sum(games(player, TRIED, rules))),
+  players: await Promise.all(
+    PLAYERS.map(async (player) => sum(await play(player, TRIED, rules))),
+  ),
 }));
+
+const design = await Promise.all(designed);
+const flocks = await Promise.all(flown);
+const trials = await Promise.all(tried);
+crew.dismiss();
 
 const seconds = Math.round((Date.now() - started) / 1000);
 const results = {
@@ -235,7 +270,7 @@ function table(head, rows) {
 
 const md = `# What the sketch measured
 
-Written by \`node sketch/report.mjs\`, which took ${seconds} seconds. Each bot played ${GAMES} games of the design and ${TRIED} of each rule tried, up to 40 minutes a game. The bots are in [bots.mjs](bots.mjs) and the rules in [engine.mjs](engine.mjs).
+Written by \`node sketch/report.mjs\`, which took ${seconds} seconds in ${HANDS} processes. Each bot played ${GAMES} games of the design and ${TRIED} of each rule tried, up to ${MINUTES} minutes a game. The bots are in [bots.mjs](bots.mjs) and the rules in [engine.mjs](engine.mjs).
 
 The bots are not people. They show how one rule compares with another, not how long a person will last.
 

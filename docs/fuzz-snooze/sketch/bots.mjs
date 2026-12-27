@@ -246,23 +246,25 @@ export function bot(player, seed) {
  */
 
 /**
- * Plays one game to its end, or to a limit of minutes.
+ * Plays one game to its end, or to a limit of minutes or of waves.
  *
  * @param {Player} player
  * @param {number} seed
- * @param {Partial<Rules>} [rules]
- * @param {number} [limit] The most minutes to play.
+ * @param {Partial<Rules>} rules Rules to try in place of the design's.
+ * @param {number} minutes The most to play.
+ * @param {number} [waves] The most to play, which is all of them unless given.
  * @returns {Result}
  */
-export function play(player, seed, rules = {}, limit = 30) {
+export function play(player, seed, rules, minutes, waves = Infinity) {
   const game = newGame(seed, rules);
   const act = bot(player, seed * 7919 + 13);
   let wave = game.wave;
   let low = Infinity;
   let lowSum = 0;
-  let waves = 0;
-  const most = stepsOf(game.rules, limit * 60);
-  while (!game.over && game.steps < most) {
+  let flocks = 0;
+  const mostSteps = stepsOf(game.rules, minutes * 60);
+  const end = wave + waves;
+  while (!game.over && game.steps < mostSteps && game.wave < end) {
     step(game, act(game));
     const flock = game.flock;
     if (flock && !flock.coming && flock.sleepers.length > 0) {
@@ -274,7 +276,7 @@ export function play(player, seed, rules = {}, limit = 30) {
       wave = game.wave;
       if (low < Infinity) {
         lowSum += low;
-        waves += 1;
+        flocks += 1;
       }
       low = Infinity;
     }
@@ -285,6 +287,6 @@ export function play(player, seed, rules = {}, limit = 30) {
     score: game.score,
     ...game.tally,
     ended: game.over,
-    lowest: waves > 0 ? lowSum / waves : 0,
+    lowest: flocks > 0 ? lowSum / flocks : 0,
   };
 }
