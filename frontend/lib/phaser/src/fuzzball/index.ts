@@ -39,10 +39,10 @@ export {
 export {
   type KindEyesRange,
   type KindEyesStyle,
-  MARK_EYES_RIGHT,
   kindEyes,
   kindEyesShift,
   kindGrid,
+  kindMarks,
 } from "./kind_eyes";
 export { kindInks } from "./kind_inks";
 export { FUZZBALL_KINDS, type FuzzballKind, kindArts } from "./kinds";

@@ -119,12 +119,14 @@ without knowing of it, changes its line in the same change, as
   and its body over it, for a game to scale or rim, then seat in its square.
   `kindEyes()` draws the house's eyes centered across it, looking straight
   out, for a frame of their own, which a game moves by `kindEyesShift()` as
-  the fuzzball looks, both at `kindGrid()` of its squares to a unit of the
-  house's grid; what it draws about the eyes it moves left by
-  `MARK_EYES_RIGHT`, as they are. `polar()` lays a point on the kinds'
-  square, and `coat()`, `strand()` and `strokes()` draw short fur,
-  `STRAND_WIDTH` wide. `kindArts()` and `coat()`, of a `Coat`, draw from the
-  `SeededRandom` a game hands in, such as `@fz/core/random`'s
+  the fuzzball looks, and `kindMarks()` draws there a face of a game's own,
+  such as an eye from each of two of the house's, or what lies about the
+  eyes, such as brows, from marks as `@fz/style`'s `eyesOf()` gives them.
+  `kindGrid()` is how many of a game's squares a unit of the house's grid is
+  on a kind, for what else a game draws in it, such as sparks. `polar()` lays
+  a point on the kinds' square, and `coat()`, `strand()` and `strokes()` draw
+  short fur, `STRAND_WIDTH` wide. `kindArts()` and `coat()`, of a `Coat`,
+  draw from the `SeededRandom` a game hands in, such as `@fz/core/random`'s
   `createRandom()`. `kindInks()` gives each kind's ink, the same in every
   palette of a mode, from the mode's `FUZZBALL_INKS`, which a game hands in,
   and `tuftOf()` a tuft of fluff, a curved strand of fur in any ink on the

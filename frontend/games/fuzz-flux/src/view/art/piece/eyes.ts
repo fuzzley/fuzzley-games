@@ -11,7 +11,6 @@ import {
   type EyesStyle,
   type KindEyesRange,
   kindEyes,
-  kindGrid,
 } from "@fz/phaser/fuzzball";
 import {
   type ArtFrame,
@@ -26,29 +25,20 @@ import {
 } from "@fz/style/fuzzball";
 import { KIND_IDS, type KindId } from "../../../rules/catalog/kinds";
 import { seatOf } from "./bodies";
-import { SQUARE } from "../design_square";
+import { FILL, SQUARE } from "../design_square";
 import { FRAMES, type FrameName, FURS, type Fur } from "../frame_names";
-
-/**
- * How many squares a unit of the house fuzzball's grid is on a plain
- * fuzzball, the unit its eyes, and a look's shift of them, are drawn in.
- *
- * The eyes' frames look straight out, so a scene moves a fuzzball's eyes
- * from where they sit by `eyesShiftOf()`, times their seat's scale.
- */
-export const EYES_GRID: number = kindGrid(1);
 
 /**
  * How far a whole look shifts a fuzzball's eyes from where they sit, on the
  * house fuzzball's grid: as far as the design's looks shift them, 0.13 of
- * its body's radius across and 0.11 down. It shifts them from where they
- * sit, not from the body's middle (`centered`), since their frames have
- * them centered on it already.
+ * its body's radius across and 0.11 down.
+ *
+ * The eyes' frames look straight out, so a scene moves a fuzzball's eyes
+ * from where they sit by `eyesShiftOf()`, times their seat's scale.
  */
 export const EYES_LOOK: KindEyesRange = {
   across: 0.13 * FUZZBALL.body.r,
   down: 0.11 * FUZZBALL.body.r,
-  centered: false,
 };
 
 /** Describes where a fuzzball's eyes sit: the middle of their frame, in squares from its square's middle, and how large they are drawn there, 1 on a plain fuzzball. */
@@ -97,7 +87,7 @@ export function eyesDrawing(
   leastScale: number,
 ): readonly DrawCommand[] {
   const leastLine = Math.ceil(scale.pixelRatio) / leastScale;
-  return kindEyes(face, { ...inks, leastLine }, scale, EYES_GRID);
+  return kindEyes(face, { ...inks, leastLine }, scale, FILL);
 }
 
 /** Returns a frame of {@link eyesDrawing}'s eyes, under a name. */

@@ -153,10 +153,22 @@ export function fuzzballWearing(
  */
 export function eyesCommands(
   by: number,
-  { color, glint, leastLine = 0 }: EyesStyle,
+  style: EyesStyle,
   pose: EyesPose = {},
 ): readonly DrawCommand[] {
-  return eyesOf(pose).flatMap((mark) => {
+  return faceCommands(by, style, eyesOf(pose));
+}
+
+/**
+ * Returns the marks of a face about its body's middle, in their order, as
+ * {@link eyesCommands} draws those of one of the house's faces.
+ */
+export function faceCommands(
+  by: number,
+  { color, glint, leastLine = 0 }: EyesStyle,
+  marks: readonly EyeMark[],
+): readonly DrawCommand[] {
+  return marks.flatMap((mark) => {
     if (mark.tone === "eye") return markCommands(mark, by, color, leastLine);
     if (glint === undefined) return [];
     const drawn = markCommands(mark, by, glint, leastLine);

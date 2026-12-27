@@ -13,12 +13,15 @@ export const SQUARE = KIND_SQUARE;
 /** A fuzzball's body's radius, in the design's units: the kinds' own, a disc 58% of its square across. */
 export const BODY = KIND_BODY;
 
+/** How much of a square the kinds' square fills, as the design's fills it: the whole of it. */
+export const FILL = 1;
+
 /** Returns a drawing on the design's square in device pixels, at a scale whose unit is a square, the design's square filling the whole of it. */
 export function inPixels(
   commands: readonly DrawCommand[],
   scale: ArtScale,
 ): readonly DrawCommand[] {
-  return onSquare(commands, scale, 1);
+  return onSquare(commands, scale, FILL);
 }
 
 /** Returns a width in the design's units, or a CSS pixel's whole device pixels where it would draw less at a scale. */

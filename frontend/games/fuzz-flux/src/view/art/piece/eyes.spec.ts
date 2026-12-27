@@ -10,13 +10,12 @@ import {
   FUZZBALL,
   FUZZBALL_FACES,
   type FuzzballFace,
-  lookOffset,
 } from "@fz/style/fuzzball";
 import { KIND_IDS } from "../../../rules/catalog/kinds";
 import { ART_SCALE, SMALLEST_SCALE } from "../../../testing/art_frames";
 import { seatOf } from "./bodies";
 import { BODY, SQUARE } from "../design_square";
-import { EYES_GRID, EYES_LOOK, eyesFrames, eyesSeatOf } from "./eyes";
+import { eyesFrames, eyesSeatOf } from "./eyes";
 import { FRAMES, FURS } from "../frame_names";
 
 /** The eyes at the specs' scale, a device pixel to each of the design's units. */
@@ -126,23 +125,4 @@ describe("eyesSeatOf", () => {
       });
     },
   );
-});
-
-describe("EYES_LOOK", () => {
-  it("shifts the eyes as far as the design's looks, 0.13 of a body's radius across and 0.11 down, from where they sit", () => {
-    const across = lookOffset({ x: 1, y: 0 }, EYES_LOOK);
-    const down = lookOffset({ x: 0, y: 1 }, EYES_LOOK);
-
-    expect(
-      [across.x, across.y, down.x, down.y].map((shift) =>
-        billionths((shift * EYES_GRID * SQUARE) / BODY),
-      ),
-    ).toEqual([0.13, 0, 0, 0.11]);
-  });
-});
-
-describe("EYES_GRID", () => {
-  it("counts a unit of the house fuzzball's grid in squares, its body as large as a fuzzball's", () => {
-    expect(billionths(EYES_GRID * FUZZBALL.body.r)).toBe(BODY / SQUARE);
-  });
 });

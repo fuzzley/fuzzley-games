@@ -11,17 +11,15 @@ import {
   type EyesStyle,
   KIND_SQUARE,
   type KindEyesRange,
-  MARK_EYES_RIGHT,
   kindEyes,
   kindEyesShift,
+  kindMarks,
 } from "@fz/phaser/fuzzball";
 import {
   type ArtFrame,
   type ArtScale,
   type DrawCommand,
   centered,
-  placed,
-  stroke,
 } from "@fz/phaser/shapes";
 import {
   type EyeEllipse,
@@ -33,7 +31,7 @@ import {
 import type { KindId } from "../../rules/clumps/shapes";
 import { seatOf } from "./bodies";
 import { EYES, type Eyes, eyesFrame } from "./frame_names";
-import { FILL, HOUSE_GRID } from "./fuzzball_square";
+import { FILL } from "./fuzzball_square";
 
 /**
  * How far a whole look shifts a fuzzball's eyes from where they sit, on the
@@ -43,7 +41,6 @@ import { FILL, HOUSE_GRID } from "./fuzzball_square";
 const EYES_LOOK: KindEyesRange = {
   across: 0.117 * FUZZBALL.body.r,
   down: 0.117 * FUZZBALL.body.r,
-  centered: false,
 };
 
 /** The house fuzzball's eyes' inks, which every kind wears, and worry's brows. */
@@ -74,12 +71,14 @@ function isEye(mark: EyeMark): mark is EyeEllipse {
   return mark.kind === "ellipse" && mark.tone === "eye";
 }
 
-/** Worry's brows, a line each over `eep`'s eyes from the left, on the house fuzzball's grid, made once. */
-const BROWS = eyesOf({ face: "eep", look: { x: 0, y: 0 } })
+/** Worry's brows, a line each over `eep`'s eyes from the left, made once. */
+const BROWS: readonly EyeMark[] = eyesOf({ face: "eep", look: { x: 0, y: 0 } })
   .filter(isEye)
   .map(({ at, rx, ry }, i) => {
     const side = i === 0 ? -1 : 1;
     return {
+      kind: "stroke",
+      tone: "eye",
       points: [
         {
           x: at.x + side * BROW.outer.out * rx,
@@ -105,20 +104,10 @@ export function eyesDrawing(
 ): readonly DrawCommand[] {
   const leastLine = Math.ceil(scale.pixelRatio);
   const style = { ...HOUSE_EYES, leastLine };
-  const drawn = kindEyes(faceOf(eyes), style, scale, HOUSE_GRID);
-  return eyes === "worry" ? [...drawn, ...browsAt(scale, leastLine)] : drawn;
-}
-
-/** Returns worry's brows at a scale, centered across a body as its eyes are, each `leastLine` device pixels wide at least. */
-function browsAt(scale: ArtScale, leastLine: number): readonly DrawCommand[] {
-  const by = HOUSE_GRID * scale.unit;
-  const centering = { x: -MARK_EYES_RIGHT * by, y: 0 };
-  return BROWS.flatMap(({ points, width }) =>
-    stroke(placed(points, by, centering), {
-      color: HOUSE_EYES.color,
-      width: Math.max(width * by, leastLine),
-    }),
-  );
+  const drawn = kindEyes(faceOf(eyes), style, scale, FILL);
+  return eyes === "worry"
+    ? [...drawn, ...kindMarks(BROWS, style, scale, FILL)]
+    : drawn;
 }
 
 /** Returns each look of the eyes at a scale, a frame each about a body's middle. */
@@ -143,7 +132,7 @@ export function eyesOffsetOf(
   eyes: Eyes,
 ): Shift {
   const seat = seatOf(kind);
-  const shift = kindEyesShift(gaze, faceOf(eyes), EYES_LOOK, HOUSE_GRID);
+  const shift = kindEyesShift(gaze, faceOf(eyes), EYES_LOOK, FILL);
   return {
     x: (seat.x * FILL) / KIND_SQUARE + shift.x,
     y: (seat.y * FILL) / KIND_SQUARE + shift.y,

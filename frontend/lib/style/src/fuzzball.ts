@@ -189,8 +189,15 @@ const EYES = FUZZBALL.eyes.map((eye, i) => {
   };
 });
 
-/** How far right of the body's middle the mark's eyes sit, between them, and half the way from one to the other. */
-const EYES_RIGHT = EYES.reduce((sum, { at }) => sum + at.x, 0) / EYES.length;
+/**
+ * How far right of the body's middle the mark's eyes sit, between them, on
+ * its grid. A drawing that centers them across a body moves them left by
+ * it, and whatever it draws about them.
+ */
+export const EYES_RIGHT: number =
+  EYES.reduce((sum, { at }) => sum + at.x, 0) / EYES.length;
+
+/** Half the way from one of the mark's eyes to the other. */
 const EYES_APART = ((EYES.at(-1)?.at.x ?? 0) - (EYES[0]?.at.x ?? 0)) / 2;
 
 /** Returns the way a face looks unless told where: up for `plead`, straight out for the rest. */

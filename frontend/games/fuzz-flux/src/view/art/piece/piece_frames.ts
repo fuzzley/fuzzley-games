@@ -9,7 +9,8 @@ import type { FuzzballFace } from "@fz/style/fuzzball";
 import { KIND_IDS } from "../../../rules/catalog/kinds";
 import type { Piece } from "../../../rules/catalog/pieces";
 import { BURRED_SCALE } from "../elements/burr";
-import { EYES_GRID, EYES_LOOK, type EyesSeat, eyesSeatOf } from "./eyes";
+import { FILL } from "../design_square";
+import { EYES_LOOK, type EyesSeat, eyesSeatOf } from "./eyes";
 import { FRAMES, type FrameName, type Fur, type Lift } from "../frame_names";
 import { FRIZZBALL_EYES_SEAT } from "./frizzball";
 
@@ -114,7 +115,7 @@ export function eyesShiftOf(
   lookY: number,
   face: FuzzballFace,
 ): EyesShift {
-  return kindEyesShift({ x: lookX, y: lookY }, face, EYES_LOOK, EYES_GRID);
+  return kindEyesShift({ x: lookX, y: lookY }, face, EYES_LOOK, FILL);
 }
 
 /** Returns the frame of what a piece wears behind its body, a burr's ring of thorns or the frizzball's sparks, or null for nothing. */

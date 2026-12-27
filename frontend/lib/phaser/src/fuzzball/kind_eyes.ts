@@ -5,29 +5,24 @@
 // `kindEyesShift()` as its fuzzball looks about.
 
 import {
+  EYES_RIGHT,
+  type EyeMark,
   FUZZBALL,
   type FuzzballFace,
   type FuzzballLook,
+  eyesOf,
   lookOffset,
   restingLook,
 } from "@fz/style/fuzzball";
 import {
   type ArtScale,
   type DrawCommand,
+  ORIGIN,
   type Point,
   shifted,
 } from "../shapes";
-import { type EyesStyle, eyesCommands } from "./fuzzball";
+import { type EyesStyle, faceCommands } from "./fuzzball";
 import { KIND_BODY, KIND_SQUARE } from "./kind_art";
-
-/**
- * How far right of its body's middle the house's mark has its eyes, between
- * them, on its grid: as far left as `kindEyes()` moves them, and as a game
- * moves what it draws about them, such as brows.
- */
-export const MARK_EYES_RIGHT: number =
-  FUZZBALL.eyes.reduce((sum, eye) => sum + eye.cx - FUZZBALL.body.cx, 0) /
-  FUZZBALL.eyes.length;
 
 /**
  * Returns how many of a game's squares a unit of the house fuzzball's grid
@@ -48,44 +43,61 @@ export interface KindEyesStyle extends EyesStyle {
 /**
  * Returns the house fuzzball's eyes in a face as a kind wears them, centered
  * across its body and looking straight out, in a frame's device pixels
- * about its body's middle, at a scale whose unit is a game's square.
- *
- * @param grid How many of the game's squares a unit of the house's grid is,
- *   from {@link kindGrid}.
+ * about its body's middle, at a scale whose unit is a game's square, of
+ * which the kind's fills `fill`.
  */
 export function kindEyes(
   face: FuzzballFace,
   style: KindEyesStyle,
   scale: ArtScale,
-  grid: number,
+  fill: number,
 ): readonly DrawCommand[] {
-  const by = grid * scale.unit;
-  const centering = { x: -MARK_EYES_RIGHT * by, y: 0 };
-  return eyesCommands(by, style, { face, look: { x: 0, y: 0 } }).map(
-    (command) => shifted(command, centering),
-  );
-}
-
-/** Says how far a whole look shifts a kind's eyes, on the house's grid, from where {@link kindEyes} draws them, so it never centers them a second time. */
-export interface KindEyesRange extends FuzzballLook {
-  readonly centered: false;
+  return kindMarks(eyesOf({ face, look: ORIGIN }), style, scale, fill);
 }
 
 /**
- * Returns how far a kind's eyes shift, in a game's squares, from where
- * {@link kindEyes} draws them as it looks a way, or as its face's own look
- * has them where it looks nowhere.
+ * Returns marks of a game's own as a kind wears them, where and as large as
+ * {@link kindEyes} draws the house's eyes: a face made of an eye from each
+ * of two of the house's, or what lies about the eyes, such as brows.
  *
- * @param grid How many of the game's squares a unit of the house's grid is,
- *   from {@link kindGrid}.
+ * @param marks The marks in the order they are drawn, laid out as
+ *   `eyesOf({ face, look: { x: 0, y: 0 } })` lays out a face of the house's
+ *   looking straight out.
+ */
+export function kindMarks(
+  marks: readonly EyeMark[],
+  style: KindEyesStyle,
+  scale: ArtScale,
+  fill: number,
+): readonly DrawCommand[] {
+  const by = kindGrid(fill) * scale.unit;
+  const centering = { x: -EYES_RIGHT * by, y: 0 };
+  return faceCommands(by, style, marks).map((command) =>
+    shifted(command, centering),
+  );
+}
+
+/** Says how far a whole look shifts a kind's eyes across and down, on the house's grid, from where {@link kindEyes} draws them. */
+export type KindEyesRange = Pick<FuzzballLook, "across" | "down">;
+
+/**
+ * Returns how far a kind's eyes shift, in a game's squares, of which the
+ * kind's fills `fill`, from where {@link kindEyes} draws them as it looks a
+ * way, or as its face's own look has them where it looks nowhere.
  */
 export function kindEyesShift(
   look: Point,
   face: FuzzballFace,
-  range: KindEyesRange,
-  grid: number,
+  { across, down }: KindEyesRange,
+  fill: number,
 ): Point {
   const looksNowhere = look.x === 0 && look.y === 0;
-  const { x, y } = lookOffset(looksNowhere ? restingLook(face) : look, range);
+  const { x, y } = lookOffset(looksNowhere ? restingLook(face) : look, {
+    across,
+    down,
+    // The eyes are drawn centered already.
+    centered: false,
+  });
+  const grid = kindGrid(fill);
   return { x: x * grid, y: y * grid };
 }
