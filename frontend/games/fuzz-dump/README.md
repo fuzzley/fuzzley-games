@@ -58,10 +58,7 @@ a piece a library holds already, or one another app writes alike.
   - the landing tell, the fuzzballs a clump will land on looking up at it
     (`src/rules/tray/landing.ts`, `src/view/life/`).
 - **Smaller pieces:**
-  - the bodies, fur drawn and then a disc over it
-    (`src/view/art/bodies.ts`), as Fuzz Flux's are
-    (`frontend/games/fuzz-flux/src/view/art/piece/bodies.ts`), and the
-    sparks' bright core, the static mixed toward the text in a light
+  - the sparks' bright core, the static mixed toward the text in a light
     palette and white in a dark one (`sparkCore`,
     `src/view/colors/art_palette.ts`), for `@fz/phaser/fuzzball`;
   - the tremolo of the sounds' voices (`tools/sounds/voices.mjs`), for

@@ -9,18 +9,16 @@
 import { createRandom } from "@fz/core/random";
 import {
   type FuzzballKind,
-  KIND_BODY,
   type KindArt,
   kindArts,
+  kindBody,
 } from "@fz/phaser/fuzzball";
 import {
   type ArtFrame,
   type ArtScale,
   type DrawCommand,
-  ORIGIN,
   type Point,
   centered,
-  circle,
   shifted,
 } from "@fz/phaser/shapes";
 import { KIND_IDS, type KindId } from "../../rules/clumps/shapes";
@@ -46,10 +44,9 @@ export function seatOf(kind: KindId): Point {
 /** Returns a kind's body in an ink, its fur at a lift, on the kinds' square about its square's middle: its fur, then its body over it. */
 function bodyOf(kind: KindId, lift: Lift, ink: number): readonly DrawCommand[] {
   const art = KIND_ART[HOUSE_KINDS[kind]];
-  return [
-    ...art.fur(ink, LIFTED[lift]),
-    circle(ORIGIN, KIND_BODY, { color: ink }),
-  ].map((command) => shifted(command, art.seat));
+  return kindBody(art, ink, LIFTED[lift]).map((command) =>
+    shifted(command, art.seat),
+  );
 }
 
 /** Returns a kind's body in its ink in a palette, its fur at a lift, in device pixels at a scale, about its square's middle. */

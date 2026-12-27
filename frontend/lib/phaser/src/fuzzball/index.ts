@@ -30,6 +30,8 @@ export {
   STRAND_WIDTH,
   type SeededRandom,
   coat,
+  kindBody,
+  onSquare,
   polar,
   strand,
   strokes,

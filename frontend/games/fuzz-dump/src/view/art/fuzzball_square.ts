@@ -4,8 +4,8 @@
 // on end, spans more than its square. It is the bake's scale, one for all
 // six kinds, not a new drawing.
 
-import { KIND_BODY, KIND_SQUARE } from "@fz/phaser/fuzzball";
-import { type ArtScale, type DrawCommand, scaledBy } from "@fz/phaser/shapes";
+import { KIND_BODY, KIND_SQUARE, onSquare } from "@fz/phaser/fuzzball";
+import type { ArtScale, DrawCommand } from "@fz/phaser/shapes";
 import { FUZZBALL } from "@fz/style/fuzzball";
 
 /**
@@ -31,6 +31,5 @@ export function fuzzballPixels(
   commands: readonly DrawCommand[],
   scale: ArtScale,
 ): readonly DrawCommand[] {
-  const by = (scale.unit * FILL) / KIND_SQUARE;
-  return commands.map((command) => scaledBy(command, by));
+  return onSquare(commands, scale, FILL);
 }

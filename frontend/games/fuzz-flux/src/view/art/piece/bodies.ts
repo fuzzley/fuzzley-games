@@ -8,21 +8,19 @@
 // `FRAMES.eyes`, which sit where `seatOf()` says its body does.
 
 import { createRandom } from "@fz/core/random";
-import { type KindArt, kindArts } from "@fz/phaser/fuzzball";
+import { type KindArt, kindArts, kindBody } from "@fz/phaser/fuzzball";
 import {
   type ArtFrame,
   type ArtScale,
   type DrawCommand,
-  ORIGIN,
   type Point,
   centered,
-  circle,
   scaledBy,
   shifted,
 } from "@fz/phaser/shapes";
 import { KIND_IDS, type KindId } from "../../../rules/catalog/kinds";
 import type { BoardPalette } from "../../colors/palette";
-import { BODY, atLeastAPixel, inPixels } from "../design_square";
+import { atLeastAPixel, inPixels } from "../design_square";
 import { FRAMES, FURS, type Fur, LIFTS, type Lift } from "../frame_names";
 import { rimOf } from "../rim";
 import { RIM, SPECIAL_ART } from "./specials";
@@ -77,10 +75,9 @@ export function bodyOf(
   rim: number,
 ): readonly DrawCommand[] {
   const seat = seatOf(kind, fur);
-  const own = [
-    ...KIND_ART[kind].fur(inks.ink, LIFTED[lift]),
-    circle(ORIGIN, BODY, { color: inks.ink }),
-  ].map((command) => scaledBy(command, seat.scale));
+  const own = kindBody(KIND_ART[kind], inks.ink, LIFTED[lift]).map((command) =>
+    scaledBy(command, seat.scale),
+  );
   const drawn =
     fur === "plain"
       ? own

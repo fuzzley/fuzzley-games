@@ -1,6 +1,6 @@
 import { createRandom } from "@fz/core/random";
-import { type DrawCommand, ORIGIN, circle, extentOf, shifted } from "../shapes";
-import { KIND_BODY, KIND_SQUARE } from "./kind_art";
+import { type DrawCommand, extentOf, shifted } from "../shapes";
+import { KIND_BODY, KIND_SQUARE, kindBody } from "./kind_art";
 import { FUZZBALL_KINDS, type FuzzballKind, kindArts } from "./kinds";
 
 /** The kinds' art as a game draws them, from `@fz/core`'s seeded random. */
@@ -64,10 +64,8 @@ function widestLineIn(commands: readonly DrawCommand[]): number {
 
 /** Returns the whole of a kind at rest about its square's middle, its fur and its body set at its seat. */
 function wholeOf(kind: FuzzballKind): readonly DrawCommand[] {
-  const { seat, fur } = KINDS[kind];
-  return [...fur(INK, 0), circle(ORIGIN, KIND_BODY, { color: INK })].map(
-    (command) => shifted(command, seat),
-  );
+  const art = KINDS[kind];
+  return kindBody(art, INK, 0).map((command) => shifted(command, art.seat));
 }
 
 /** Returns a kind's fur in the specs' ink, standing `lift` of the way to on end. */

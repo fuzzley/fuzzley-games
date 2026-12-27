@@ -2,13 +2,18 @@
 // fuzzball's body a disc 58 of them across about its middle; where a point
 // lies on it by its angle and distance from a middle, as a kind's fur is
 // laid out; and the coat of short fur most kinds wear, each strand a curve
-// from inside the body out to its tip, drawn round at its ends. A game
-// scales a drawing on the square to its own square's size.
+// from inside the body out to its tip, drawn round at its ends. A game sets
+// a drawing on the square in its own square, in device pixels, by
+// `onSquare()`.
 
 import {
+  type ArtScale,
   type DrawCommand,
+  ORIGIN,
   type Point,
+  circle,
   quadraticPoints,
+  scaledBy,
   stroke,
 } from "../shapes";
 
@@ -17,6 +22,20 @@ export const KIND_SQUARE = 100;
 
 /** A kind's body's radius, in its square's units: a disc 58% of the square across. */
 export const KIND_BODY = 29;
+
+/**
+ * Returns a drawing on the kinds' square in a frame's device pixels, at a
+ * scale whose unit is a game's own square, of which the kinds' square fills
+ * `fill`, 1 for the whole of it.
+ */
+export function onSquare(
+  commands: readonly DrawCommand[],
+  scale: ArtScale,
+  fill: number,
+): readonly DrawCommand[] {
+  const by = (scale.unit * fill) / KIND_SQUARE;
+  return commands.map((command) => scaledBy(command, by));
+}
 
 /** Returns the point at an angle, in radians clockwise from the right, and a distance from the middle. */
 export function polar(angle: number, radius: number): Point {
@@ -34,6 +53,21 @@ export interface KindArt {
    * A lift past 1 stands it past on end, spread wider still the higher it is.
    */
   readonly fur: (ink: number, lift: number) => readonly DrawCommand[];
+}
+
+/**
+ * Returns a kind's body in an ink, its fur at a lift, about its body's
+ * middle: its fur, then its body over it.
+ *
+ * It isn't seated in its square: a game shifts it by the art's `seat`, or,
+ * where it scales it or lays a rim about it first, by a seat of its own.
+ */
+export function kindBody(
+  { fur }: KindArt,
+  ink: number,
+  lift: number,
+): readonly DrawCommand[] {
+  return [...fur(ink, lift), circle(ORIGIN, KIND_BODY, { color: ink })];
 }
 
 /** How wide a strand of a coat is, in the square's units. */

@@ -1,7 +1,18 @@
 import { createRandom } from "@fz/core/random";
-import type { Point } from "../shapes";
+import { ORIGIN, type Point, circle } from "../shapes";
 import { billionths } from "../testing/pure";
-import { type Coat, KIND_BODY, coat, polar, strand, strokes } from "./kind_art";
+import {
+  type Coat,
+  KIND_BODY,
+  KIND_SQUARE,
+  type KindArt,
+  coat,
+  kindBody,
+  onSquare,
+  polar,
+  strand,
+  strokes,
+} from "./kind_art";
 
 /** A whole coat, as the kinds grow theirs. */
 const WHOLE: Coat = { count: 20, reach: 1.2, vary: 0.1, bend: 0.3, seed: 7 };
@@ -42,6 +53,16 @@ function tipOf(points: readonly Point[]): Point {
   return points.at(-1) ?? NOWHERE;
 }
 
+describe("onSquare", () => {
+  it("draws the kinds' square over as much of a game's square as it fills, in device pixels, sizes and places alike", () => {
+    const right = circle({ x: KIND_SQUARE / 2, y: -10 }, 15, { color: 1 });
+
+    expect(onSquare([right], { unit: 80, pixelRatio: 2 }, 0.5)).toEqual([
+      circle({ x: 20, y: -4 }, 6, { color: 1 }),
+    ]);
+  });
+});
+
 describe("polar", () => {
   it.each([
     [0, { x: 2, y: 0 }],
@@ -55,6 +76,20 @@ describe("polar", () => {
       expect({ x: billionths(x), y: billionths(y) }).toEqual(point);
     },
   );
+});
+
+describe("kindBody", () => {
+  it("draws a kind's fur in an ink at a lift, then its body in the ink over it, about its body's middle wherever it is seated", () => {
+    const art: KindArt = {
+      seat: { x: 3, y: 5 },
+      fur: (ink, lift) => [circle({ x: lift, y: 0 }, 2, { color: ink })],
+    };
+
+    expect(kindBody(art, 0x123456, 1.5)).toEqual([
+      circle({ x: 1.5, y: 0 }, 2, { color: 0x123456 }),
+      circle(ORIGIN, KIND_BODY, { color: 0x123456 }),
+    ]);
+  });
 });
 
 describe("strand", () => {
