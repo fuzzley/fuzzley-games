@@ -18,6 +18,9 @@ export const SPEC_PALETTE = artPalette(SPEC_ROLES, "light");
 /** The scale the art's specs draw at: a width 100 device pixels across, at 2 to a CSS pixel. */
 export const SPEC_SCALE: ArtScale = { unit: 100, pixelRatio: 2 };
 
+/** The smallest scale the art is held at: a width 18 device pixels across, at 1 to a CSS pixel. */
+export const SMALLEST_SCALE: ArtScale = { unit: 18, pixelRatio: 1 };
+
 /** Describes how far a drawing reaches from the point it is drawn about, each way. */
 export interface Reach {
   readonly left: number;
