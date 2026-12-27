@@ -1,6 +1,7 @@
 import { type Insets, NO_INSETS } from "@fz/phaser/insets";
 import type { PixelRect } from "@fz/phaser/layout";
 import { pixelRatioOf } from "@fz/phaser/scene";
+import { imagesIn } from "@fz/phaser/testing";
 import type { GameObjects } from "phaser";
 import { type FieldParts, builtField } from "../testing/built_field";
 import {
@@ -18,6 +19,7 @@ import {
   downOf,
   layoutOf,
 } from "../view/board/layout";
+import { PINNED_FEEL } from "../view/feel";
 import type { FuzzSnoozeScene } from "./fuzz_snooze_scene";
 
 /** Says the canvas a sky is laid out on: 400 × 400 and no chrome, unless given. */
@@ -199,6 +201,41 @@ describe("FuzzSnoozeScene", () => {
         "you-0",
         "deep-woken",
       ]);
+    });
+
+    it("draws a frame's lists over the rug and over each other, in the order the frame has them", async () => {
+      const { shell, run, scene } = await startSky(
+        stillShell({ sparks: [{ x: 2, y: 5 }], yawns: [{ x: 6, y: 5 }] }),
+      );
+
+      shell.field.events.addWake({ x: 4, y: 9 }, "deep", 100, "spark");
+      run.advance(16);
+
+      const shown = imagesIn(scene)
+        .filter(({ visible }) => visible)
+        .map(({ frame }) => frame.name);
+      expect(shown).toEqual([
+        "rug",
+        "you-0",
+        "eyes-rest",
+        "deep-woken",
+        "eyes-eep",
+        "yawn",
+        "spark",
+        ...Array.from({ length: PINNED_FEEL.tufts }, () => "tuft-deep"),
+        "ring",
+      ]);
+    });
+
+    it("draws a spark as large as the sky where that is larger than the art is ever baked", async () => {
+      const { scene } = await startLargestSky(
+        stillShell({ sparks: [{ x: 2, y: 5 }] }),
+      );
+
+      expect(scene.sprites.sparks.images[0]?.scaleX).toBeCloseTo(
+        (PINNED_FEEL.sparkScale * 240) / 224,
+        9,
+      );
     });
 
     it("forgets what the last game set off as another begins", async () => {

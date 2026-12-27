@@ -1,3 +1,4 @@
+import { recordOf } from "@fz/core/records";
 import type { RunCommand } from "@fz/core/run";
 import type { SceneSurroundings } from "@fz/phaser/host";
 import type { Viewport } from "@fz/phaser/layout";
@@ -28,8 +29,15 @@ import type { HeldWays } from "../view/input/held_ways";
 import type { TouchSettings } from "../view/input/touch";
 import type { SoundName } from "../view/sounds/sounds";
 import { ATLAS, SKY_ATLAS } from "./atlas";
+import {
+  LAYERS,
+  SPRITES_AT_FIRST,
+  SPRITE_LISTS,
+  type SpriteList,
+} from "./layers";
 import { FuzzballsPainter } from "./painters/fuzzballs_painter";
 import { SkyPainter } from "./painters/sky_painter";
+import { SpritesPainter } from "./painters/sprites_painter";
 
 /** What the scene asks of the shell, and tells it. */
 export interface FuzzSnoozeSceneOptions {
@@ -86,8 +94,8 @@ export interface FuzzSnoozeSceneOptions {
  * or the chrome over it changes, and painted again in a new palette, and
  * moves the game on with each frame.
  *
- * Stand-in: it draws the fuzzballs alone, over the sky and the rug, hears no
- * key and no finger, and plays no sound.
+ * Stand-in: it draws no bolt, shakes nothing, hears no key and no finger,
+ * and plays no sound.
  */
 export class FuzzSnoozeScene extends Scene {
   /** The key the scene is registered under, which no other shares. */
@@ -97,6 +105,8 @@ export class FuzzSnoozeScene extends Scene {
   sky!: SkyPainter;
   /** Draws the fuzzballs, over the sky. */
   fuzzballs!: FuzzballsPainter;
+  /** Draws each of a frame's lists of sprites, over the fuzzballs: the yawns, the sparks, the tufts and the rings. */
+  sprites!: Readonly<Record<SpriteList, SpritesPainter>>;
 
   /** What each frame draws of the field. */
   private readonly drawing = new FieldDrawing();
@@ -141,8 +151,13 @@ export class FuzzSnoozeScene extends Scene {
       this.options.palette(),
       this.artScale(),
     );
-    this.sky = new SkyPainter(this, this.add.layer());
-    this.fuzzballs = new FuzzballsPainter(this, this.add.layer());
+    const layers = recordOf(LAYERS, () => this.add.layer());
+    this.sky = new SkyPainter(this, layers.sky);
+    this.fuzzballs = new FuzzballsPainter(this, layers.fuzzballs);
+    this.sprites = recordOf(
+      SPRITE_LISTS,
+      (list) => new SpritesPainter(this, layers[list], SPRITES_AT_FIRST[list]),
+    );
     this.paint();
     this.place();
     onFirstFrame(this, () => {
@@ -160,12 +175,16 @@ export class FuzzSnoozeScene extends Scene {
     this.forgetLastRun();
     this.feelNow();
     this.options.tick(deltaMs, STILL, this.hear);
-    const frame = this.drawing.draw(
-      this.options.frame(),
-      this.layout,
-      this.feel,
-    );
-    this.fuzzballs.draw(frame.fuzzballs, this.zoom());
+    this.draw();
+  }
+
+  /** Draws the field as it now stands. */
+  private draw(): void {
+    const { drawing, options, layout, feel } = this;
+    const frame = drawing.draw(options.frame(), layout, feel);
+    const zoom = this.zoom();
+    this.fuzzballs.draw(frame.fuzzballs, zoom);
+    for (const list of SPRITE_LISTS) this.sprites[list].draw(frame[list], zoom);
   }
 
   /** Works the feel out anew where the shell hands another or the player set motion otherwise. */
