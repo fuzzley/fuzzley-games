@@ -35,7 +35,7 @@ export default defineConfig(
       // page.
       pure: ["src/rules", "src/view", "src/testing", "tools"],
       // The specs that time the game or measure what it makes, in a folder
-      // named benchmarks in any layer, and those that play whole games,
+      // named benchmarks in any layer, and those that play many whole games,
       // without the coverage that would slow them several times over: the
       // other specs alone hold the layers to their floors.
       sim: ["src/**/benchmarks", "src/testing/long_games"],

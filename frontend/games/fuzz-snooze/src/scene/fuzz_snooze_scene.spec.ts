@@ -2,7 +2,7 @@ import { type Insets, NO_INSETS } from "@fz/phaser/insets";
 import type { PixelRect } from "@fz/phaser/layout";
 import { pixelRatioOf } from "@fz/phaser/scene";
 import { colorsOf, imagesIn } from "@fz/phaser/testing";
-import type { GameObjects } from "phaser";
+import type { Game, GameObjects } from "phaser";
 import { builtField } from "../testing/built_field";
 import {
   DARK,
@@ -67,6 +67,45 @@ function bodiesOf({
   return fuzzballs.fuzzballs
     .map(({ body }) => body)
     .filter(({ visible }) => visible);
+}
+
+/** Returns how many listen to each event of what a game keeps for longer than any scene of it, those that nobody hears left out. */
+function listenersOn(game: Game): Readonly<Record<string, number>> {
+  const { events, scale, renderer, textures, sound, input, anims } = game;
+  const kept = {
+    events,
+    scale,
+    renderer,
+    textures,
+    sound,
+    input: input.events,
+    anims,
+  };
+  return Object.fromEntries(
+    Object.entries(kept).flatMap(([name, emitter]) =>
+      emitter
+        .eventNames()
+        .map((event) => [
+          `${name}: ${String(event)}`,
+          emitter.listenerCount(event),
+        ]),
+    ),
+  );
+}
+
+/** Returns how often the scene has handed a shell each thing it does. */
+function handedOver({
+  ticks,
+  commands,
+  layouts,
+  pictures,
+}: FakeShell): Readonly<Record<string, number>> {
+  return {
+    ticks: ticks.length,
+    commands: commands.length,
+    layouts: layouts.length,
+    pictures: pictures.length,
+  };
 }
 
 /** Has the canvas render at so many device pixels to a CSS pixel, as a page zoomed or moved to another display has it, and draws a frame. */
@@ -304,5 +343,29 @@ describe("FuzzSnoozeScene", () => {
       LIGHT.ground,
       DARK.ground,
     ]);
+  });
+
+  describe("once it ends", () => {
+    it("lets go of all it follows: the game's own events, and the shell", async () => {
+      const shell = new FakeShell();
+      let before = {};
+      const { run, scene } = await startSky(shell, {
+        prepare: (game) => {
+          before = listenersOn(game);
+        },
+      });
+      const handed = handedOver(shell);
+
+      run.game.scene.remove(scene.key);
+      run.advance(48, 16);
+      run.key("keydown", "KeyP", "p");
+      run.game.scale.resize(200, 400);
+      run.advance(16);
+
+      expect({
+        listeners: listenersOn(run.game),
+        handed: handedOver(shell),
+      }).toEqual({ listeners: before, handed });
+    });
   });
 });
