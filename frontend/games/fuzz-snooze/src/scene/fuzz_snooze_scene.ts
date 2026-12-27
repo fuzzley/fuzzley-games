@@ -2,15 +2,18 @@ import type { RunCommand } from "@fz/core/run";
 import type { SceneSurroundings } from "@fz/phaser/host";
 import type { Viewport } from "@fz/phaser/layout";
 import {
+  BakedAtlas,
   canvasChanged,
   onFirstFrame,
+  picturesWhenAsked,
   uniqueSceneKey,
   viewportOf,
 } from "@fz/phaser/scene";
+import type { ArtScale } from "@fz/phaser/shapes";
 import { Scene } from "phaser";
 import type { FieldEvent } from "../rules/field/events";
 import { STILL, type Steer } from "../rules/you/steer";
-import type { Pictures } from "../view/art/pictures";
+import { PICTURE_FRAMES, type Pictures } from "../view/art/pictures";
 import { FieldDrawing } from "../view/board/field_drawing";
 import type { FieldFrame } from "../view/board/frame";
 import {
@@ -24,6 +27,7 @@ import { type Feel, feelFor } from "../view/feel";
 import type { HeldWays } from "../view/input/held_ways";
 import type { TouchSettings } from "../view/input/touch";
 import type { SoundName } from "../view/sounds/sounds";
+import { ATLAS, SKY_ATLAS } from "./atlas";
 import { DiscPainter } from "./painters/disc_painter";
 import { SkyPainter } from "./painters/sky_painter";
 
@@ -73,7 +77,7 @@ export interface FuzzSnoozeSceneOptions {
   readonly command: (command: RunCommand) => void;
   /** Takes where the sky and the shell's parts around it now lie on the canvas, as they are first laid out and at each change. */
   readonly onLayout: (layout: CssLayout) => void;
-  /** Takes how the shell gets the pictures it shows beside the canvas, once they can be drawn and again as a new palette draws them anew. */
+  /** Takes how the shell gets the pictures it shows beside the canvas, once they can be drawn and again each time they are drawn anew, in a new palette or at a new size: it encodes them as it is first called, so call it only as they are shown. */
   readonly onPictures: (pictures: () => Pictures) => void;
 }
 
@@ -83,7 +87,7 @@ export interface FuzzSnoozeSceneOptions {
  * moves the game on with each frame.
  *
  * Stand-in: it draws the fuzzballs alone, as discs, on a sky with no rug,
- * hears no key and no finger, plays no sound and draws no picture.
+ * hears no key and no finger, and plays no sound.
  */
 export class FuzzSnoozeScene extends Scene {
   /** The key the scene is registered under, which no other shares. */
@@ -100,8 +104,8 @@ export class FuzzSnoozeScene extends Scene {
   private viewport!: Viewport;
   /** Where the sky was last laid out. */
   private layout!: SkyLayout;
-  /** The palette the sky was last painted in. */
-  private painted!: ArtPalette;
+  /** Bakes the art, in the shell's palette and for the width the sky is laid out at. */
+  private atlas!: BakedAtlas<ArtPalette>;
   /** The game last drawn, as {@link FuzzSnoozeSceneOptions.run} counts them. */
   private drawnRun!: number;
   /** The feel before Less motion, and whether the player welcomed motion, as {@link feel} was last worked out from them. */
@@ -124,36 +128,44 @@ export class FuzzSnoozeScene extends Scene {
     this.key = key;
   }
 
-  /** Builds the sky and what draws on it, paints it and lays it out. */
+  /**
+   * Lays the sky out, bakes the art for it, builds what draws it, back to
+   * front, and tells the shell where it lies and how it gets its pictures.
+   */
   create(): void {
+    this.drawnRun = this.options.run();
+    this.measure();
+    this.atlas = new BakedAtlas(
+      this,
+      SKY_ATLAS,
+      this.options.palette(),
+      this.artScale(),
+    );
     this.sky = new SkyPainter(this, this.add.layer());
     this.fuzzballs = new DiscPainter(this, this.add.layer());
-    this.drawnRun = this.options.run();
-    this.paint(this.options.palette());
-    this.layOut();
+    this.paint();
+    this.place();
     onFirstFrame(this, () => {
       this.surroundings.ready();
     });
   }
 
   /**
-   * Moves the game on by the frame's time and draws it, the sky painted
-   * again in a new palette and laid out again on a new canvas or under new
-   * chrome.
+   * Moves the game on by the frame's time and draws it, the sky laid out
+   * again on a new canvas or under new chrome, and the art baked again for
+   * that and in a new palette.
    */
   override update(_time: number, deltaMs: number): void {
-    const palette = this.options.palette();
-    if (palette !== this.painted) this.paint(palette);
-    if (this.moved()) this.layOut();
+    this.fit();
     this.forgetLastRun();
-    this.options.tick(deltaMs, STILL, this.hear);
     this.feelNow();
+    this.options.tick(deltaMs, STILL, this.hear);
     const frame = this.drawing.draw(
       this.options.frame(),
       this.layout,
       this.feel,
     );
-    this.fuzzballs.paint(frame.fuzzballs, this.layout, palette);
+    this.fuzzballs.paint(frame.fuzzballs, this.layout, this.atlas.palette);
   }
 
   /** Works the feel out anew where the shell hands another or the player set motion otherwise. */
@@ -176,6 +188,21 @@ export class FuzzSnoozeScene extends Scene {
     this.drawing.forget();
   }
 
+  /**
+   * Lays the sky out again where the canvas or the chrome over it changed,
+   * and bakes and paints the art again where that or a new palette asks for
+   * it. The atlas isn't asked otherwise, since asking makes a record.
+   */
+  private fit(): void {
+    const palette = this.options.palette();
+    const moved = this.moved();
+    if (moved) this.measure();
+    if (moved || palette !== this.atlas.palette) {
+      if (this.atlas.bakeFor(palette, this.artScale())) this.paint();
+    }
+    if (moved) this.place();
+  }
+
   /** Returns whether the canvas, its pixel ratio or the chrome over it changed. */
   private moved(): boolean {
     return (
@@ -184,16 +211,25 @@ export class FuzzSnoozeScene extends Scene {
     );
   }
 
-  /** Paints the sky in a palette, and keeps it to tell a new one by. */
-  private paint(palette: ArtPalette): void {
-    this.painted = palette;
-    this.sky.paint(palette);
-  }
-
-  /** Works out where the sky lies, puts it there, and tells the shell where. */
-  private layOut(): void {
+  /** Works out where the sky lies on the canvas as it now is. */
+  private measure(): void {
     this.viewport = viewportOf(this, this.surroundings.insets());
     this.layout = layoutOf(this.viewport);
+  }
+
+  /** Returns the scale the art is drawn at: a width of the sky, at the canvas's pixel ratio. */
+  private artScale(): ArtScale {
+    return { unit: this.layout.cell, pixelRatio: this.viewport.pixelRatio };
+  }
+
+  /** Paints what isn't baked in the palette the art was last baked in, and hands the shell that bake's pictures. */
+  private paint(): void {
+    this.sky.paint(this.atlas.palette);
+    this.options.onPictures(picturesWhenAsked(this, ATLAS, PICTURE_FRAMES));
+  }
+
+  /** Puts the sky where it was last laid out, and tells the shell where. */
+  private place(): void {
     this.sky.place(this.layout);
     this.options.onLayout(cssLayoutOf(this.layout));
   }
