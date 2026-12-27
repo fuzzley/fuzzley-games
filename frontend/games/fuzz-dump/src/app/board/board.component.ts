@@ -1,9 +1,6 @@
-import { DOCUMENT } from "@angular/common";
 import {
   Component,
   ElementRef,
-  Injector,
-  afterNextRender,
   afterRenderEffect,
   computed,
   inject,
@@ -15,6 +12,7 @@ import {
   CanvasCardsComponent,
   PhaserCanvasComponent,
   type SceneSource,
+  boardFocus,
   boardHostOptions,
 } from "@fz/phaser/canvas";
 import { type CssRect, cssRectStyle, rectAttribute } from "@fz/phaser/layout";
@@ -62,7 +60,7 @@ import { CanvasLayoutDirective } from "./canvas_layout.directive";
     "[style.--width]": "boardSize()?.width",
     "[style.--height]": "boardSize()?.height",
     "[style.--pixel-ratio]": "pixelRatio()",
-    "(pointerdown)": "takeFocus()",
+    "(pointerdown)": "boardFocus.take()",
   },
   templateUrl: "./board.component.html",
   styleUrl: "./board.component.scss",
@@ -71,10 +69,11 @@ export class BoardComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly game = inject(GameService);
   private readonly settings = inject(SettingsService);
-  private readonly document = inject(DOCUMENT);
-  private readonly injector = inject(Injector);
   private readonly canvas = viewChild.required(PhaserCanvasComponent);
   private readonly canvasLayout = viewChild.required(CanvasLayoutDirective);
+
+  /** Hands the board the focus, as a game begins and for a press on it. */
+  protected readonly boardFocus = boardFocus();
 
   /** Emitted when the player asks how to play, from Start's card. */
   readonly openHelp = output();
@@ -191,12 +190,7 @@ export class BoardComponent {
 
   /** Puts the focus on the board after Angular's next render, as a game begins. */
   focus(options?: FocusOptions): void {
-    afterNextRender(
-      () => {
-        this.host.nativeElement.focus(options);
-      },
-      { injector: this.injector },
-    );
+    this.boardFocus.focus(options);
   }
 
   /** Starts the game waiting for Play, or goes on with the paused one, and hands the focus back to the board. */
@@ -208,16 +202,5 @@ export class BoardComponent {
   /** Starts a new game, from Paused's card, asking first. */
   protected newGame(): void {
     void this.game.newGame();
-  }
-
-  /**
-   * Takes the focus for a press on the board, which Phaser's pointer
-   * otherwise keeps from it, so the keys work after a tap or a click.
-   */
-  protected takeFocus(): void {
-    const board = this.host.nativeElement;
-    if (!board.contains(this.document.activeElement)) {
-      board.focus({ preventScroll: true });
-    }
   }
 }

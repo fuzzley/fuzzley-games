@@ -1,3 +1,4 @@
+export { type BoardFocus, boardFocus } from "./board_focus";
 export { boardHostOptions } from "./board_host_options";
 export {
   type CanvasCard,

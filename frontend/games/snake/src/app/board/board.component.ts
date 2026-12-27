@@ -1,9 +1,6 @@
-import { DOCUMENT } from "@angular/common";
 import {
   Component,
   ElementRef,
-  Injector,
-  afterNextRender,
   afterRenderEffect,
   computed,
   inject,
@@ -17,6 +14,7 @@ import {
   KeepKeysDirective,
   PhaserCanvasComponent,
   type SceneSource,
+  boardFocus,
   boardHostOptions,
   canvasCardOf,
   canvasRoom,
@@ -57,7 +55,7 @@ type Card = "start" | "paused" | "ended" | null;
     "[attr.data-outcome]": "game.outcome()",
     "[style.--squares]": "squares",
     "[style.--pixel-ratio]": "pixelRatio()",
-    "(pointerdown)": "takeFocus()",
+    "(pointerdown)": "boardFocus.take()",
   },
   templateUrl: "./board.component.html",
   styleUrl: "./board.component.scss",
@@ -67,9 +65,10 @@ export class BoardComponent {
   private readonly viewport = inject(GameViewportService);
   private readonly settings = inject(SettingsService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly document = inject(DOCUMENT);
-  private readonly injector = inject(Injector);
   private readonly canvas = viewChild.required(PhaserCanvasComponent);
+
+  /** Hands the board the focus, as a run begins and for a press on it. */
+  protected readonly boardFocus = boardFocus();
 
   /** Whether the on-screen arrows show beside the board. */
   readonly arrows = input(false);
@@ -180,14 +179,9 @@ export class BoardComponent {
     });
   }
 
-  /** Puts the focus on the board once it has drawn, as a run begins. */
+  /** Puts the focus on the board after Angular's next render, as a run begins. */
   focus(options?: FocusOptions): void {
-    afterNextRender(
-      () => {
-        this.host.nativeElement.focus(options);
-      },
-      { injector: this.injector },
-    );
+    this.boardFocus.focus(options);
   }
 
   /** Goes on with the paused run, and hands the focus back to the board. */
@@ -199,16 +193,5 @@ export class BoardComponent {
   /** Starts another run, from the card over an ended one. */
   protected newGame(): void {
     void this.game.newGame();
-  }
-
-  /**
-   * Takes the focus for a press on the board, which Phaser's pointer
-   * otherwise keeps from it, so the keys work after a tap or a click.
-   */
-  protected takeFocus(): void {
-    const board = this.host.nativeElement;
-    if (!board.contains(this.document.activeElement)) {
-      board.focus({ preventScroll: true });
-    }
   }
 }

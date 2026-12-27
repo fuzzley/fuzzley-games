@@ -20,7 +20,10 @@ without knowing of it, changes its line in the same change, as
   drawn, and `canvasCardOf(canvas)` names the card it shows, so the board
   shows none of its own meanwhile. `canvasRoom()` gives a board the canvas's
   size and pixel ratio as signals, so its placeholder lays the board out as
-  the scene will. `fzKeepKeys` keeps a button's keys from the board.
+  the scene will. `boardFocus()` hands the focus to a board whose own element
+  is its tab stop: its `focus()` as a run begins, and its `take()` for a press
+  on it, which leaves a button on the board the focus it has.
+  `fzKeepKeys` keeps a button's keys from the board.
   `settledPictures(hand)` hands on the pictures of each bake of the scene's
   atlas, a later one only once a resize has stopped.
 - **`host` holds types alone:** `HostedScene`, `SceneSurroundings` and

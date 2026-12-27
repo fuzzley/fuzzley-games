@@ -3,8 +3,6 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  Injector,
-  afterNextRender,
   afterRenderEffect,
   computed,
   effect,
@@ -18,6 +16,7 @@ import {
   CanvasCardsComponent,
   PhaserCanvasComponent,
   type SceneSource,
+  boardFocus,
   boardHostOptions,
   canvasRoom,
 } from "@fz/phaser/canvas";
@@ -93,7 +92,7 @@ const POINTS_SAMPLE = POINTS_CHARACTERS.join("");
     "[class.in-play]": "inPlay()",
     "[style.--margin.px]": "board().marginCss",
     "[style.--frame.px]": "frameCss",
-    "(pointerdown)": "takeFocus()",
+    "(pointerdown)": "boardFocus.take()",
   },
   templateUrl: "./board.component.html",
   styleUrl: "./board.component.scss",
@@ -104,9 +103,11 @@ export class BoardComponent {
   private readonly settings = inject(SettingsService).settings;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly document = inject(DOCUMENT);
-  private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly canvas = viewChild.required(PhaserCanvasComponent);
+
+  /** Hands the board the focus, as a run begins and for a press on it. */
+  protected readonly boardFocus = boardFocus();
 
   /**
    * The canvas the board makes, as the host sizes it, and the ratio it
@@ -296,12 +297,7 @@ export class BoardComponent {
 
   /** Puts the focus on the board after Angular's next render, as a run begins. */
   focus(options?: FocusOptions): void {
-    afterNextRender(
-      () => {
-        this.host.nativeElement.focus(options);
-      },
-      { injector: this.injector },
-    );
+    this.boardFocus.focus(options);
   }
 
   /**
@@ -310,17 +306,6 @@ export class BoardComponent {
    */
   protected takeFocusBack(): void {
     this.host.nativeElement.focus();
-  }
-
-  /**
-   * Takes the focus for a press on the board, which Phaser's pointer
-   * otherwise keeps from it, so the keys work after a tap or a click.
-   */
-  protected takeFocus(): void {
-    const board = this.host.nativeElement;
-    if (!board.contains(this.document.activeElement)) {
-      board.focus({ preventScroll: true });
-    }
   }
 
   /**
