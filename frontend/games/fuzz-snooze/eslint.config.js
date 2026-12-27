@@ -1,0 +1,56 @@
+import {
+  angular,
+  phaser,
+  phaserGameLayers,
+  pureTestingHelpers,
+  scripts,
+  templates,
+  tests,
+  typescript,
+} from "@fz/dev/eslint";
+import { defineConfig } from "eslint/config";
+
+/**
+ * The specs' helpers that play the game, held as the rules are: none yet.
+ *
+ * @type {readonly string[]}
+ */
+const HELD_AS_RULES = [];
+
+export default defineConfig(
+  typescript({
+    root: import.meta.dirname,
+    files: [
+      "src/**/*.ts",
+      "tools/**/*.ts",
+      "vite.config.ts",
+      "vitest.config.ts",
+    ],
+  }),
+  angular({ files: ["src/**/*.ts"], prefix: "app" }),
+  templates({ files: ["src/**/*.html"] }),
+  tests({
+    files: [
+      "src/**/*.spec.ts",
+      "src/**/testing/**/*.ts",
+      "src/test-setup.ts",
+      "tools/**/*.spec.ts",
+    ],
+  }),
+  phaser({ files: ["src/scene/**/*.ts"] }),
+  scripts({
+    files: ["tools/**/*.mjs", "eslint.config.js", "stylelint.config.js"],
+  }),
+  // The specs' helpers in src/testing/ run in the pure project, compiled
+  // without Analog's plugin, so they take Angular by type alone. It sits
+  // before phaserGameLayers(), whose fence on HELD_AS_RULES overrides it.
+  pureTestingHelpers(),
+  // Each layer imports only the layers below it, and the rules and the view
+  // read only what they are handed. The rules, and what is held as they are,
+  // keep to arithmetic every engine rounds alike, so a game played in Node
+  // plays alike in every browser.
+  phaserGameLayers({
+    exact: true,
+    heldAsRules: { root: import.meta.dirname, files: HELD_AS_RULES },
+  }),
+);
