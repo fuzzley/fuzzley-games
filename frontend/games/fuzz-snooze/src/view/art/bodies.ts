@@ -6,6 +6,7 @@
 import { createRandom } from "@fz/core/random";
 import {
   type FuzzballKind,
+  KIND_SQUARE,
   type KindArt,
   kindArts,
   kindBody,
@@ -15,6 +16,7 @@ import {
   type ArtFrame,
   type ArtScale,
   type DrawCommand,
+  type Point,
   centered,
 } from "@fz/phaser/shapes";
 import type { ArtPalette } from "../colors/art_palette";
@@ -25,6 +27,12 @@ import { FUZZBALLS, type Fuzzball, HOUSE_KINDS } from "./fuzzballs";
 /** The house's art of each of its kinds, drawn the same every time. */
 const KIND_ART: Readonly<Record<FuzzballKind, KindArt>> =
   kindArts(createRandom);
+
+/** Returns where the house seats a fuzzball's body's middle from the middle of its square, in widths, so the whole of it, fur and all, looks centered there. */
+export function seatOf(fuzzball: Fuzzball): Point {
+  const { x, y } = KIND_ART[HOUSE_KINDS[fuzzball]].seat;
+  return { x: (x * FILL) / KIND_SQUARE, y: (y * FILL) / KIND_SQUARE };
+}
 
 /** Returns a fuzzball's body with its fur at a lift, in device pixels at a scale whose unit is a width, about its body's middle. */
 export function bodyDrawing(
