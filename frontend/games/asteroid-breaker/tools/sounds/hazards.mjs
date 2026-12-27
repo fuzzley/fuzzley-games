@@ -6,6 +6,7 @@
 
 import {
   adsr,
+  arc,
   between,
   comb,
   crack,
@@ -34,24 +35,6 @@ import {
 
 /** @import { Recipe } from "../build-sounds.mjs" */
 /** @import { Signal } from "@fz/dev/synth" */
-
-/**
- * Returns a pitch that climbs to a peak and falls after it, by ratio, as
- * what rushes past is heard to.
- *
- * @param {number} from
- * @param {number} top
- * @param {number} to
- * @param {number} peak When it peaks, in seconds.
- * @param {number} seconds
- * @returns {(t: number) => number}
- */
-function arc(from, top, to, peak, seconds) {
-  return (t) =>
-    t < peak
-      ? from * (top / from) ** (t / peak)
-      : top * (to / top) ** Math.min(1, (t - peak) / (seconds - peak));
-}
 
 /**
  * Returns a pulse of the comet's warning: a warm tone at a note, its

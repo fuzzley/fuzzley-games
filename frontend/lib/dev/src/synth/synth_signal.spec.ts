@@ -1,6 +1,7 @@
 import {
   SR,
   adsr,
+  arc,
   biquad,
   cents,
   centered,
@@ -193,6 +194,19 @@ describe("the envelopes", () => {
     expect([pitch[1102], pitch[8000]]).toEqual([
       expect.closeTo(200, 0) as unknown,
       1600,
+    ]);
+  });
+
+  it("goes by ratio to its second value at its turn, then to its third at its end, and stays there", () => {
+    const pitch = arc(100, 400, 25, 0.1, 0.3);
+
+    expect([0, 0.05, 0.1, 0.2, 0.3, 0.4].map(pitch)).toEqual([
+      100,
+      expect.closeTo(200, 6) as unknown,
+      400,
+      expect.closeTo(100, 6) as unknown,
+      expect.closeTo(25, 6) as unknown,
+      expect.closeTo(25, 6) as unknown,
     ]);
   });
 

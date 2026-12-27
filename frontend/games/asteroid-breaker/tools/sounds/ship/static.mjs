@@ -48,7 +48,7 @@ import { crack, thump } from "./damage.mjs";
  *   seconds.
  * @returns {Signal}
  */
-function arc(seconds, seed, { rate, jitter = 1.4, burst = 0.003 }) {
+function arcing(seconds, seed, { rate, jitter = 1.4, burst = 0.003 }) {
   const random = seeded(seed);
   const hiss = noise("white", seconds, seed + 1);
   const keep = Math.exp(-Math.log(1000) / (burst * SR));
@@ -87,7 +87,7 @@ export const STATIC_SOUNDS = [
         0.7,
       );
       const snaps = filter(
-        arc(length, seed, {
+        arcing(length, seed, {
           rate: glide(45, 420, climb, length),
           jitter: 1.4,
           burst: 0.003,
@@ -99,7 +99,11 @@ export const STATIC_SOUNDS = [
       const pitched = glide(pitch("C3"), pitch("C5"), climb, length);
       const buzz = filter(
         mix([
-          arc(length, seed + 5, { rate: pitched, jitter: 0.15, burst: 0.004 }),
+          arcing(length, seed + 5, {
+            rate: pitched,
+            jitter: 0.15,
+            burst: 0.004,
+          }),
           { x: osc("pulse", pitched, length, { width: 0.18 }), gain: 0.2 },
         ]),
         "bp",
@@ -172,7 +176,7 @@ export const STATIC_SOUNDS = [
       const seconds = 0.64;
       const tear = gain(
         filter(
-          arc(0.44, seed + 1, {
+          arcing(0.44, seed + 1, {
             rate: glide(360, 80, 0.4, 0.44),
             jitter: 1.4,
             burst: 0.0025,
@@ -195,7 +199,7 @@ export const STATIC_SOUNDS = [
           fold(
             gain(
               filter(
-                arc(0.4, seed + 2, {
+                arcing(0.4, seed + 2, {
                   rate: glide(170, 75, 0.36, 0.4),
                   jitter: 0.3,
                   burst: 0.005,
@@ -314,7 +318,7 @@ export const STATIC_SOUNDS = [
       const length = lasts + 0.02;
       const snap = gain(
         filter(
-          arc(length, seed + 1, {
+          arcing(length, seed + 1, {
             rate: glide(520 * vary(0.2), 150, lasts, length),
             jitter: 1.5,
             burst: 0.003,
@@ -327,7 +331,7 @@ export const STATIC_SOUNDS = [
       );
       const zzt = gain(
         filter(
-          arc(length, seed + 3, {
+          arcing(length, seed + 3, {
             rate: 230 * vary(0.15),
             jitter: 0.25,
             burst: 0.004,

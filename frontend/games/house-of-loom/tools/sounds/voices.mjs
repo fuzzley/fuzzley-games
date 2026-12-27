@@ -6,6 +6,7 @@
 
 import {
   SR,
+  arc,
   filter,
   fit,
   gain,
@@ -411,20 +412,7 @@ export function pip(freq, seconds) {
  * @returns {Signal}
  */
 export function bloop(from, low, lift, seconds) {
-  const fallEnds = seconds * 0.6;
-  const liftEnds = seconds * 0.85;
-  /**
-   * Returns the bloop's pitch at a time, moving by equal ratios in equal
-   * times, as a pitch does.
-   *
-   * @param {number} t
-   * @returns {number}
-   */
-  const bend = (t) =>
-    t < fallEnds
-      ? from * (low / from) ** (t / fallEnds)
-      : low *
-        (lift / low) ** Math.min(1, (t - fallEnds) / (liftEnds - fallEnds));
+  const bend = arc(from, low, lift, seconds * 0.6, seconds * 0.85);
   return swelled(osc("sine", bend, seconds), 0.008, seconds * 0.3);
 }
 

@@ -25,6 +25,7 @@ export {
   SR,
   TAU,
   adsr,
+  arc,
   biquad,
   cents,
   centered,

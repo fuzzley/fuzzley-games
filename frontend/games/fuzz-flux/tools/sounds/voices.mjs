@@ -7,6 +7,7 @@
 import {
   SR,
   TAU,
+  arc,
   cents,
   degree,
   fade,
@@ -179,12 +180,7 @@ export function whoosh({
   seed = 5,
   lean = 0.4,
 }) {
-  const band = (/** @type {number} */ t) => {
-    const u = t / seconds;
-    return u < lean
-      ? from * (peak / from) ** (u / lean)
-      : peak * (to / peak) ** ((u - lean) / (1 - lean));
-  };
+  const band = arc(from, peak, to, lean * seconds, seconds);
   const air = filter(
     filter(noise("white", seconds, seed), "bp", band, q),
     "lp",

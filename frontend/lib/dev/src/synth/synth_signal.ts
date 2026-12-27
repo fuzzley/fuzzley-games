@@ -213,6 +213,25 @@ export function glide(
 }
 
 /**
+ * Returns a value that moves by ratio, as pitch does, from `from` to
+ * `through` at `turn`, then on to `to` at `end`, where it stays, both times
+ * in seconds: up and down, as a thing rushing past is heard to, or down and
+ * up, as a bubble's plop does.
+ */
+export function arc(
+  from: number,
+  through: number,
+  to: number,
+  turn: number,
+  end: number,
+): (t: number) => number {
+  return (t) =>
+    t < turn
+      ? from * (through / from) ** (t / turn)
+      : through * (to / through) ** Math.min(1, (t - turn) / (end - turn));
+}
+
+/**
  * Returns a level that rises from 0 to 1 at `peak`, in seconds, and falls
  * back to 0 at `seconds`, as a thing rushing past is heard to: with `rise`
  * above 1 it swells late, and with `fall` above 1 it dies away early.
