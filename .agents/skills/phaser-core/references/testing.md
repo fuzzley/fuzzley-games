@@ -116,10 +116,12 @@ fixtures.
   the start is given back between steps.
 - **A spec in Node, of a game's view, takes `@fz/phaser/testing/pure`,**
   which loads no Phaser: `viewport()` makes a canvas's `Viewport`,
-  `frameNamed()` and `drawnIn()` read the frames of a game's atlas, and
+  `frameNamed()` and `drawnIn()` read the frames of a game's atlas,
   `billionths()`, `pointInBillionths()`, `commandInBillionths()` and
   `distanceToSegment()` round floating-point geometry and measure distance to
-  a line segment.
+  a line segment, `coverageOf()` says which points of a `Grid` a drawing
+  covers, whatever its colors, and `shareApart()` how far two such coverages
+  differ.
 - **In `@fz/phaser` itself, code that takes a game,** such as the host and
   the scaler, is checked on a real one, which its specs start with
   `src/testing/runner/start_game.ts`. The harness's own specs

@@ -5,10 +5,9 @@ import {
   scaledBy,
   shifted,
 } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
+import { type Grid, coverageOf, frameNamed } from "@fz/phaser/testing/pure";
 import { KIND_IDS, type KindId } from "../../../rules/catalog/kinds";
 import { ART_PALETTE, ART_SCALE } from "../../../testing/art_frames";
-import { type Grid, coverageOf } from "../../../testing/coverage";
 import { bodyInksOf, bodyOf } from "../piece/bodies";
 import { BODY } from "../design_square";
 import { fluffFrames } from "../effects/fluff";

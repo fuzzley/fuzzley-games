@@ -1,8 +1,7 @@
 import { itemAt } from "@fz/core/records";
 import { type ArtFrame, extentOf } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
+import { type Grid, coverageOf, frameNamed } from "@fz/phaser/testing/pure";
 import { ART_PALETTE, ART_SCALE } from "../../../testing/art_frames";
-import { type Grid, coverageOf } from "../../../testing/coverage";
 import { FRAMES } from "../frame_names";
 import { wellFrame } from "../well";
 import { cageFrames } from "./cage";

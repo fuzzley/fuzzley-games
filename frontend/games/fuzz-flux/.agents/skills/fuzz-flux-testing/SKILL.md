@@ -270,8 +270,8 @@ so one the change no longer replays is dropped.
   `src/testing/at_once.ts`).
 - **The art's specs** draw in `ART_PALETTE` at `ART_SCALE`, or at the
   smallest square, `SMALLEST_SCALE` (`src/testing/art_frames.ts`), and hold
-  shapes apart by what they cover (`coverageOf()` and `shareApart()`,
-  `src/testing/coverage.ts`). A color the player must tell from what it
+  shapes apart by what they cover (`@fz/phaser/testing/pure`'s
+  `coverageOf()` and `shareApart()`). A color the player must tell from what it
   lies on is a pair in `src/view/colors/contrast.spec.ts`.
 
 ## The Scene and the Shell

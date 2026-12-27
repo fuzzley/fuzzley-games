@@ -5,4 +5,5 @@ export {
   distanceToSegment,
   pointInBillionths,
 } from "./geometry";
+export { type Grid, coverageOf, shareApart } from "./outline_coverage";
 export { viewport } from "./viewports";

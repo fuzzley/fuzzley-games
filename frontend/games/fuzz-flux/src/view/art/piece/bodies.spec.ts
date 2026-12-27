@@ -1,5 +1,10 @@
 import { type ArtFrame, type DrawCommand, extentOf } from "@fz/phaser/shapes";
-import { billionths, frameNamed } from "@fz/phaser/testing/pure";
+import {
+  billionths,
+  coverageOf,
+  frameNamed,
+  shareApart,
+} from "@fz/phaser/testing/pure";
 import { KIND_IDS, type KindId } from "../../../rules/catalog/kinds";
 import { SPECIAL_IDS } from "../../../rules/catalog/specials";
 import {
@@ -7,7 +12,6 @@ import {
   ART_SCALE,
   SMALLEST_SCALE,
 } from "../../../testing/art_frames";
-import { coverageOf, shareApart } from "../../../testing/coverage";
 import { bodyFrames, bodyInksOf, bodyOf, seatOf } from "./bodies";
 import { BODY, SQUARE } from "../design_square";
 import {

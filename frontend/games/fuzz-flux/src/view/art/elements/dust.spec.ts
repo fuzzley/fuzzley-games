@@ -1,9 +1,8 @@
 import { recordOf } from "@fz/core/records";
 import { type DrawCommand, extentOf, shifted } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
+import { type Grid, coverageOf, frameNamed } from "@fz/phaser/testing/pure";
 import { KIND_IDS, type KindId } from "../../../rules/catalog/kinds";
 import { ART_PALETTE, ART_SCALE } from "../../../testing/art_frames";
-import { type Grid, coverageOf } from "../../../testing/coverage";
 import { bodyInksOf, bodyOf } from "../piece/bodies";
 import { SQUARE, inPixels } from "../design_square";
 import { type Dusty, FRAMES } from "../frame_names";

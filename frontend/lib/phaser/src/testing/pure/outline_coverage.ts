@@ -3,7 +3,7 @@
 // even grid of points stands for the area under it, each point's share of
 // it the same.
 
-import { type DrawCommand, type Point, extentOf } from "@fz/phaser/shapes";
+import { type DrawCommand, type Point, extentOf } from "../../shapes";
 
 /** Describes a grid of points, in rows from its top left one: where that one lies, how far apart two neighbors lie, and how many there are across and down. */
 export interface Grid {

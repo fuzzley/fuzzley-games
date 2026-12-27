@@ -7,8 +7,8 @@ import {
   rect,
   ring,
   roundRect,
-} from "@fz/phaser/shapes";
-import { type Grid, coverageOf, shareApart } from "./coverage";
+} from "../../shapes";
+import { type Grid, coverageOf, shareApart } from "./outline_coverage";
 
 /** A grid of 10 by 10 points a pixel apart, from the middle of the top left pixel of a drawing 10 pixels square. */
 const GRID: Grid = { from: { x: 0.5, y: 0.5 }, step: 1, across: 10, down: 10 };
