@@ -44,6 +44,7 @@ import {
   checkLayout,
   checkPhaserLayout,
   clickResumeButton,
+  namedLayoutProblems,
   pressPhaserKey,
   readRect,
   runLayoutScript,
@@ -491,20 +492,6 @@ const LINE_AT = shapesAt(2, [...SHAPES, SMALLEST]);
 const LINE_TIMEOUT_MS = 60_000;
 
 /**
- * Returns the problems a pass found, each shape named for the pass.
- *
- * @param {LayoutProblem[]} problems
- * @param {string} pass
- * @returns {LayoutProblem[]}
- */
-function namedFor(problems, pass) {
-  return problems.map(({ shape, problem }) => ({
-    shape: `${shape}, ${pass}`,
-    problem,
-  }));
-}
-
-/**
  * Returns the check of the game as it opens, played by a way to play by
  * touch.
  *
@@ -598,9 +585,12 @@ export async function checkEach(
   ]);
   return [
     ...swiped,
-    ...namedFor(tapped, TOUCH_NAMES.tap),
-    ...namedFor(pressed, TOUCH_NAMES.buttons),
-    ...namedFor(lined, `${TOUCH_NAMES.buttons}, the line under the board`),
+    ...namedLayoutProblems(tapped, TOUCH_NAMES.tap),
+    ...namedLayoutProblems(pressed, TOUCH_NAMES.buttons),
+    ...namedLayoutProblems(
+      lined,
+      `${TOUCH_NAMES.buttons}, the line under the board`,
+    ),
   ];
 }
 

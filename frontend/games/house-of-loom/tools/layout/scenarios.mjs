@@ -6,6 +6,7 @@ import {
   PHASER_CANVAS_READY,
   checkLayout as checkShapes,
   checkTurns,
+  namedLayoutProblems,
   whenAllSettle,
 } from "@fz/dev/layout";
 import {
@@ -42,20 +43,6 @@ import {
 /** @import { LayoutCheck, LayoutProblem } from "@fz/dev/layout" */
 /** @import { Press } from "../stored_game.mjs" */
 /** @import { Shelf } from "./take_up.mjs" */
-
-/**
- * Returns the problems a pass found, each shape named for the pass.
- *
- * @param {LayoutProblem[]} problems
- * @param {string} pass
- * @returns {LayoutProblem[]}
- */
-function namedFor(problems, pass) {
-  return problems.map(({ shape, problem }) => ({
-    shape: `${shape}, ${pass}`,
-    problem,
-  }));
-}
 
 /**
  * Checks the layout at each shape and turn as a new player's game begins, at
@@ -211,14 +198,14 @@ export async function checkEach(devtools, url) {
   ]);
   return [
     ...begun,
-    ...namedFor(kept, "dressed"),
-    ...namedFor(room, "in the parlor"),
-    ...namedFor(house, "at the house card"),
-    ...namedFor(request, "with a request in play"),
-    ...namedFor(result, "at the request's result"),
-    ...namedFor(door, "at the front door"),
-    ...namedFor(guest, "with a guest in its room"),
-    ...namedFor(looks, "at Looks, 24 kept"),
-    ...namedFor(picture, "at Your picture"),
+    ...namedLayoutProblems(kept, "dressed"),
+    ...namedLayoutProblems(room, "in the parlor"),
+    ...namedLayoutProblems(house, "at the house card"),
+    ...namedLayoutProblems(request, "with a request in play"),
+    ...namedLayoutProblems(result, "at the request's result"),
+    ...namedLayoutProblems(door, "at the front door"),
+    ...namedLayoutProblems(guest, "with a guest in its room"),
+    ...namedLayoutProblems(looks, "at Looks, 24 kept"),
+    ...namedLayoutProblems(picture, "at Your picture"),
   ];
 }

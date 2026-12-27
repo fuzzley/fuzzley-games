@@ -37,6 +37,7 @@ import {
   PHASER_CANVAS_READY,
   PHASER_CHECKED_AT,
   checkPhaserLayout,
+  namedLayoutProblems,
   pressPhaserKey,
   readRect,
   runLayoutScript,
@@ -399,20 +400,6 @@ export function keepEndingRun(key, stored, level, last, outcome, drawn) {
 }
 
 /**
- * Returns the problems a pass found, each shape named for the pass.
- *
- * @param {LayoutProblem[]} problems
- * @param {string} pass
- * @returns {LayoutProblem[]}
- */
-function namedFor(problems, pass) {
-  return problems.map(({ shape, problem }) => ({
-    shape: `${shape}, ${pass}`,
-    problem,
-  }));
-}
-
-/**
  * The least time a page has to show a level's card, the check waiting too
  * for as many frames as it holds at 60 a second, up to three minutes: long
  * enough for the frames
@@ -474,8 +461,8 @@ async function checkEach(devtools, url) {
   ]);
   return [
     ...begun,
-    ...namedFor(endedCleared, "The big bunch cleared"),
-    ...namedFor(endedOver, "Better together out of moves"),
+    ...namedLayoutProblems(endedCleared, "The big bunch cleared"),
+    ...namedLayoutProblems(endedOver, "Better together out of moves"),
   ];
 }
 
