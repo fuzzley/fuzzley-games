@@ -114,6 +114,12 @@ describe("worry", () => {
     );
   });
 
+  it("centers its brows across the body's middle, as its eyes are", () => {
+    const { left, right } = reachOf(brows);
+
+    expect((left + right) / 2).toBeCloseTo(0, 9);
+  });
+
   it("slants each brow up to the middle, its inner end higher than its outer", () => {
     const { left, right } = reachOf(eep);
     const middle = (left + right) / 2;

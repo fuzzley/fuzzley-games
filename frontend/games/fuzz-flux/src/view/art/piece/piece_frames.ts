@@ -4,7 +4,8 @@
 // wears behind it and over it.
 
 import { recordOf } from "@fz/core/records";
-import { type FuzzballFace, lookOffset, restingLook } from "@fz/style/fuzzball";
+import { kindEyesShift } from "@fz/phaser/fuzzball";
+import type { FuzzballFace } from "@fz/style/fuzzball";
 import { KIND_IDS } from "../../../rules/catalog/kinds";
 import type { Piece } from "../../../rules/catalog/pieces";
 import { BURRED_SCALE } from "../elements/burr";
@@ -113,10 +114,7 @@ export function eyesShiftOf(
   lookY: number,
   face: FuzzballFace,
 ): EyesShift {
-  const look =
-    lookX === 0 && lookY === 0 ? restingLook(face) : { x: lookX, y: lookY };
-  const offset = lookOffset(look, EYES_LOOK);
-  return { x: offset.x * EYES_GRID, y: offset.y * EYES_GRID };
+  return kindEyesShift({ x: lookX, y: lookY }, face, EYES_LOOK, EYES_GRID);
 }
 
 /** Returns the frame of what a piece wears behind its body, a burr's ring of thorns or the frizzball's sparks, or null for nothing. */

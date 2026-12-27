@@ -1,5 +1,5 @@
 // The fuzzballs' eyes: the house fuzzball's, `@fz/phaser/fuzzball`'s
-// `eyesCommands()` at each of its faces, a frame of their own a face, which
+// `kindEyes()` at each of its faces, a frame of their own a face, which
 // the scene sets over a body where they sit on its kind and moves as it
 // looks. They are drawn as large for the body as the house's are, which is
 // as large as the design draws them, and centered across it, as the design
@@ -7,36 +7,36 @@
 
 import { recordOf } from "@fz/core/records";
 import { colorNumber } from "@fz/phaser/color";
-import { type EyesStyle, eyesCommands } from "@fz/phaser/fuzzball";
+import {
+  type EyesStyle,
+  type KindEyesRange,
+  kindEyes,
+  kindGrid,
+} from "@fz/phaser/fuzzball";
 import {
   type ArtFrame,
   type ArtScale,
   type DrawCommand,
   centered,
-  shifted,
 } from "@fz/phaser/shapes";
 import {
   FUZZBALL,
   FUZZBALL_FACES,
   type FuzzballFace,
-  type FuzzballLook,
 } from "@fz/style/fuzzball";
 import { KIND_IDS, type KindId } from "../../../rules/catalog/kinds";
 import { seatOf } from "./bodies";
-import { BODY, SQUARE } from "../design_square";
+import { SQUARE } from "../design_square";
 import { FRAMES, type FrameName, FURS, type Fur } from "../frame_names";
 
 /**
  * How many squares a unit of the house fuzzball's grid is on a plain
- * fuzzball, the unit `@fz/style/fuzzball`'s `lookOffset()` counts a look's
- * shift of the eyes in.
+ * fuzzball, the unit its eyes, and a look's shift of them, are drawn in.
  *
  * The eyes' frames look straight out, so a scene moves a fuzzball's eyes
- * from where they sit by `lookOffset(look, EYES_LOOK)` units of it, times
- * their seat's scale, its look the face's own (`restingLook()`, up for
- * `plead`) unless it looks somewhere else.
+ * from where they sit by `eyesShiftOf()`, times their seat's scale.
  */
-export const EYES_GRID = BODY / FUZZBALL.body.r / SQUARE;
+export const EYES_GRID: number = kindGrid(1);
 
 /**
  * How far a whole look shifts a fuzzball's eyes from where they sit, on the
@@ -45,16 +45,11 @@ export const EYES_GRID = BODY / FUZZBALL.body.r / SQUARE;
  * sit, not from the body's middle (`centered`), since their frames have
  * them centered on it already.
  */
-export const EYES_LOOK: FuzzballLook = {
+export const EYES_LOOK: KindEyesRange = {
   across: 0.13 * FUZZBALL.body.r,
   down: 0.11 * FUZZBALL.body.r,
   centered: false,
 };
-
-/** How far right of its body's middle the house's mark has its eyes, between them, on its grid. */
-const MARK_EYES_RIGHT =
-  FUZZBALL.eyes.reduce((sum, eye) => sum + eye.cx - FUZZBALL.body.cx, 0) /
-  FUZZBALL.eyes.length;
 
 /** Describes where a fuzzball's eyes sit: the middle of their frame, in squares from its square's middle, and how large they are drawn there, 1 on a plain fuzzball. */
 export interface EyesSeat {
@@ -101,15 +96,8 @@ export function eyesDrawing(
   scale: ArtScale,
   leastScale: number,
 ): readonly DrawCommand[] {
-  const by = EYES_GRID * scale.unit;
-  const style = {
-    ...inks,
-    leastLine: Math.ceil(scale.pixelRatio) / leastScale,
-  };
-  const centering = { x: -MARK_EYES_RIGHT * by, y: 0 };
-  return eyesCommands(by, style, { face, look: { x: 0, y: 0 } }).map(
-    (command) => shifted(command, centering),
-  );
+  const leastLine = Math.ceil(scale.pixelRatio) / leastScale;
+  return kindEyes(face, { ...inks, leastLine }, scale, EYES_GRID);
 }
 
 /** Returns a frame of {@link eyesDrawing}'s eyes, under a name. */

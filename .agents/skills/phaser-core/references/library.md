@@ -109,13 +109,18 @@ without knowing of it, changes its line in the same change, as
   `onSquare()` sets in a game's own square, in device pixels, filling as
   much of it as the game says. `kindBody()` draws one of them whole, its fur
   and its body over it, for a game to scale or rim, then seat in its square.
-  `polar()` lays a point on that square, and `coat()`, `strand()` and
-  `strokes()` draw short fur, `STRAND_WIDTH` wide. `kindArts()` and
-  `coat()`, of a `Coat`, draw from the `SeededRandom` a game hands in, such
-  as `@fz/core/random`'s `createRandom()`. `kindInks()` gives each kind's
-  ink, the same in every palette of a mode, from the mode's `FUZZBALL_INKS`,
-  which a game hands in, and `tuftOf()` a tuft of fluff, a curved strand of
-  fur in any ink on the kinds' square, which a gathered fuzzball throws.
+  `kindEyes()` draws the house's eyes centered across it, looking straight
+  out, for a frame of their own, which a game moves by `kindEyesShift()` as
+  the fuzzball looks, both at `kindGrid()` of its squares to a unit of the
+  house's grid; what it draws about the eyes it moves left by
+  `MARK_EYES_RIGHT`, as they are. `polar()` lays a point on the kinds'
+  square, and `coat()`, `strand()` and `strokes()` draw short fur,
+  `STRAND_WIDTH` wide. `kindArts()` and `coat()`, of a `Coat`, draw from the
+  `SeededRandom` a game hands in, such as `@fz/core/random`'s
+  `createRandom()`. `kindInks()` gives each kind's ink, the same in every
+  palette of a mode, from the mode's `FUZZBALL_INKS`, which a game hands in,
+  and `tuftOf()` a tuft of fluff, a curved strand of fur in any ink on the
+  kinds' square, which a gathered fuzzball throws.
 - **`bricks` draws a brick game's brick:** the slab it stands on
   (`slabCommands()`, with its `slabBody()`, `slabFace()` and `slabRadius()`,
   laid out by a `SlabShares`, whose `corner` rounds its corners and whose

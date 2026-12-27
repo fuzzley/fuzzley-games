@@ -1,20 +1,26 @@
 // The fuzzballs' eyes: the house fuzzball's, `@fz/phaser/fuzzball`'s
-// `eyesCommands()` at each of its faces, and worry, the game's own, `eep`'s
+// `kindEyes()` at each of its faces, and worry, the game's own, `eep`'s
 // eyes under two short brows, each a frame of its own, which the scene sets
 // over a body where its kind's eyes sit and moves as it looks. They are as
-// large for the body as the house's are, and centered across it, as Fuzz
-// Flux centers them, where the house's mark has them a little to the right.
+// large for the body as the house's are, and centered across it, where the
+// house's mark has them a little to the right.
 
 import type { Shift } from "@fz/core/motion";
 import { colorNumber } from "@fz/phaser/color";
-import { type EyesStyle, KIND_SQUARE, eyesCommands } from "@fz/phaser/fuzzball";
+import {
+  type EyesStyle,
+  KIND_SQUARE,
+  type KindEyesRange,
+  MARK_EYES_RIGHT,
+  kindEyes,
+  kindEyesShift,
+} from "@fz/phaser/fuzzball";
 import {
   type ArtFrame,
   type ArtScale,
   type DrawCommand,
   centered,
   placed,
-  shifted,
   stroke,
 } from "@fz/phaser/shapes";
 import {
@@ -22,10 +28,7 @@ import {
   type EyeMark,
   FUZZBALL,
   type FuzzballFace,
-  type FuzzballLook,
   eyesOf,
-  lookOffset,
-  restingLook,
 } from "@fz/style/fuzzball";
 import type { KindId } from "../../rules/clumps/shapes";
 import { seatOf } from "./bodies";
@@ -37,16 +40,11 @@ import { FILL, HOUSE_GRID } from "./fuzzball_square";
  * house fuzzball's grid: as far as the design's looks shift them, 0.117 of
  * its body's radius each way.
  */
-const EYES_LOOK: FuzzballLook = {
+const EYES_LOOK: KindEyesRange = {
   across: 0.117 * FUZZBALL.body.r,
   down: 0.117 * FUZZBALL.body.r,
   centered: false,
 };
-
-/** How far right of its body's middle the house's mark has its eyes, between them, on its grid. */
-const MARK_EYES_RIGHT =
-  FUZZBALL.eyes.reduce((sum, eye) => sum + eye.cx - FUZZBALL.body.cx, 0) /
-  FUZZBALL.eyes.length;
 
 /** The house fuzzball's eyes' inks, which every kind wears, and worry's brows. */
 const HOUSE_EYES: Pick<EyesStyle, "color" | "glint"> = {
@@ -105,24 +103,22 @@ export function eyesDrawing(
   eyes: Eyes,
   scale: ArtScale,
 ): readonly DrawCommand[] {
-  const by = HOUSE_GRID * scale.unit;
   const leastLine = Math.ceil(scale.pixelRatio);
-  const drawn = eyesCommands(
-    by,
-    { ...HOUSE_EYES, leastLine },
-    { face: faceOf(eyes), look: { x: 0, y: 0 } },
-  );
-  const brows =
-    eyes === "worry"
-      ? BROWS.flatMap(({ points, width }) =>
-          stroke(placed(points, by), {
-            color: HOUSE_EYES.color,
-            width: Math.max(width * by, leastLine),
-          }),
-        )
-      : [];
+  const style = { ...HOUSE_EYES, leastLine };
+  const drawn = kindEyes(faceOf(eyes), style, scale, HOUSE_GRID);
+  return eyes === "worry" ? [...drawn, ...browsAt(scale, leastLine)] : drawn;
+}
+
+/** Returns worry's brows at a scale, centered across a body as its eyes are, each `leastLine` device pixels wide at least. */
+function browsAt(scale: ArtScale, leastLine: number): readonly DrawCommand[] {
+  const by = HOUSE_GRID * scale.unit;
   const centering = { x: -MARK_EYES_RIGHT * by, y: 0 };
-  return [...drawn, ...brows].map((command) => shifted(command, centering));
+  return BROWS.flatMap(({ points, width }) =>
+    stroke(placed(points, by, centering), {
+      color: HOUSE_EYES.color,
+      width: Math.max(width * by, leastLine),
+    }),
+  );
 }
 
 /** Returns each look of the eyes at a scale, a frame each about a body's middle. */
@@ -147,10 +143,9 @@ export function eyesOffsetOf(
   eyes: Eyes,
 ): Shift {
   const seat = seatOf(kind);
-  const look = gaze.x === 0 && gaze.y === 0 ? restingLook(faceOf(eyes)) : gaze;
-  const shift = lookOffset(look, EYES_LOOK);
+  const shift = kindEyesShift(gaze, faceOf(eyes), EYES_LOOK, HOUSE_GRID);
   return {
-    x: (seat.x * FILL) / KIND_SQUARE + shift.x * HOUSE_GRID,
-    y: (seat.y * FILL) / KIND_SQUARE + shift.y * HOUSE_GRID,
+    x: (seat.x * FILL) / KIND_SQUARE + shift.x,
+    y: (seat.y * FILL) / KIND_SQUARE + shift.y,
   };
 }
