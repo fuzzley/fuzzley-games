@@ -13,7 +13,7 @@ import {
 import type { ArtScale } from "@fz/phaser/shapes";
 import { Scene } from "phaser";
 import type { FieldEvent } from "../rules/field/events";
-import { STILL, type Steer } from "../rules/you/steer";
+import type { Steer } from "../rules/you/steer";
 import { PICTURE_FRAMES, type Pictures } from "../view/art/pictures";
 import { FieldDrawing } from "../view/board/field_drawing";
 import type { FieldFrame } from "../view/board/frame";
@@ -26,6 +26,7 @@ import {
 import type { ArtPalette } from "../view/colors/art_palette";
 import { type Feel, feelFor } from "../view/feel";
 import type { HeldWays } from "../view/input/held_ways";
+import { Steering } from "../view/input/steering";
 import type { TouchSettings } from "../view/input/touch";
 import type { SoundName } from "../view/sounds/sounds";
 import { ATLAS, SKY_ATLAS } from "./atlas";
@@ -39,6 +40,7 @@ import { BoltsPainter } from "./painters/bolts_painter";
 import { FuzzballsPainter } from "./painters/fuzzballs_painter";
 import { SkyPainter } from "./painters/sky_painter";
 import { SpritesPainter } from "./painters/sprites_painter";
+import { hearFingers, hearKeys, letGoAway } from "./player_input";
 import { SkyCamera } from "./sky_camera";
 
 /** What the scene asks of the shell, and tells it. */
@@ -96,7 +98,7 @@ export interface FuzzSnoozeSceneOptions {
  * or the chrome over it changes, and painted again in a new palette, and
  * moves the game on with each frame.
  *
- * Stand-in: it hears no key and no finger, and plays no sound.
+ * Stand-in: it plays no sound.
  */
 export class FuzzSnoozeScene extends Scene {
   /** The key the scene is registered under, which no other shares. */
@@ -113,6 +115,8 @@ export class FuzzSnoozeScene extends Scene {
   /** Shows it all from the top of the sky's edge down, and shakes it. */
   private camera!: SkyCamera;
 
+  /** Makes each frame's steering of the keys, the fingers and the shell's buttons. */
+  private steering!: Steering;
   /** What each frame draws of the field. */
   private readonly drawing = new FieldDrawing();
   /** The canvas as the sky was last laid out on it. */
@@ -145,11 +149,13 @@ export class FuzzSnoozeScene extends Scene {
 
   /**
    * Lays the sky out, bakes the art for it, builds what draws it, back to
-   * front, and tells the shell where it lies and how it gets its pictures.
+   * front, tells the shell where it lies and how it gets its pictures, and
+   * hears the keys and the fingers.
    */
   create(): void {
     this.drawnRun = this.options.run();
     this.measure();
+    this.steering = new Steering(this.options.held, this.layout);
     this.atlas = new BakedAtlas(
       this,
       SKY_ATLAS,
@@ -167,21 +173,29 @@ export class FuzzSnoozeScene extends Scene {
     this.camera = new SkyCamera(this.cameras.main);
     this.paint();
     this.place();
+    hearKeys(this, this.steering.keys, this.options.command);
+    hearFingers(this, this.steering.fingers, {
+      touch: this.options.touch,
+      fit: () => {
+        this.fit();
+      },
+    });
+    letGoAway(this, this.options.held);
     onFirstFrame(this, () => {
       this.surroundings.ready();
     });
   }
 
   /**
-   * Moves the game on by the frame's time and draws it, the sky laid out
-   * again on a new canvas or under new chrome, and the art baked again for
-   * that and in a new palette.
+   * Moves the game on by the frame's time, steered as the player steers it,
+   * and draws it, the sky laid out again on a new canvas or under new
+   * chrome, and the art baked again for that and in a new palette.
    */
   override update(_time: number, deltaMs: number): void {
     this.fit();
     this.forgetLastRun();
     this.feelNow();
-    this.options.tick(deltaMs, STILL, this.hear);
+    this.options.tick(deltaMs, this.steer(), this.hear);
     this.draw();
   }
 
@@ -194,6 +208,12 @@ export class FuzzSnoozeScene extends Scene {
     for (const list of SPRITE_LISTS) this.sprites[list].draw(frame[list], zoom);
     this.bolts.draw(frame.bolts, this.atlas.palette.static);
     this.camera.shake(frame.shift);
+  }
+
+  /** Returns how the player steers the frame, as the keys, the fingers and the shell's buttons have it: once a frame, as it takes the presses since the last. */
+  private steer(): Readonly<Steer> {
+    const { frame, touch } = this.options;
+    return this.steering.read(frame().field, touch(), this.feel);
   }
 
   /** Works the feel out anew where the shell hands another or the player set motion otherwise. */
@@ -261,8 +281,9 @@ export class FuzzSnoozeScene extends Scene {
     this.options.onPictures(picturesWhenAsked(this, ATLAS, PICTURE_FRAMES));
   }
 
-  /** Puts the sky where it was last laid out, and tells the shell where. */
+  /** Puts the sky where it was last laid out, has the fingers read by it, and tells the shell where. */
   private place(): void {
+    this.steering.fingers.measure(this.layout);
     this.sky.place(this.layout, this.zoom());
     this.camera.fit(this.layout, this.viewport);
     this.options.onLayout(cssLayoutOf(this.layout));
