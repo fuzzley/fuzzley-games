@@ -17,9 +17,8 @@ import {
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { cssRectStyle, rectAttribute } from "@fz/phaser/layout";
 import { ThemeService } from "@fz/ui/theme";
-import { SKY_HEIGHT, SKY_WIDTH } from "../../rules/field/sky";
 import type { FuzzSnoozeSceneOptions } from "../../scene/fuzz_snooze_scene";
-import type { CssLayout } from "../../view/board/layout";
+import { type CssLayout, layoutOf } from "../../view/board/layout";
 import { ART_ROLES, artPalette } from "../../view/colors/art_palette";
 import { PINNED_FEEL } from "../../view/feel";
 import { DEFAULT_TOUCH } from "../../view/input/touch";
@@ -49,8 +48,6 @@ const NO_SOUNDS: readonly never[] = [];
     role: "figure",
     "aria-label": "Fuzz Snooze",
     "[attr.data-board]": "boardRect()",
-    "[style.--across]": "across",
-    "[style.--down]": "down",
     "[style.--pixel-ratio]": "pixelRatio()",
   },
   templateUrl: "./board.component.html",
@@ -63,15 +60,21 @@ export class BoardComponent {
   private readonly settings = inject(SettingsService);
   private readonly viewport = inject(GameViewportService);
 
-  protected readonly across = SKY_WIDTH;
-  protected readonly down = SKY_HEIGHT;
+  /** The canvas, as the board last measured it. */
+  private readonly room = canvasRoom();
+
+  /** The device pixels to a CSS pixel the canvas renders at, as the board last measured it, or as the display has it until then, which the layout check reads. */
+  protected readonly pixelRatio = this.room.pixelRatio;
 
   /**
-   * The device pixels to a CSS pixel the canvas renders at, as the board
-   * last measured it, or as the display has it until then, so the
-   * placeholder sizes the sky in whole device pixels as the scene does.
+   * Lays the placeholder's sky where the scene will lay its own on the
+   * canvas as last measured, by the view's own numbers rather than a copy of
+   * them in CSS, or nowhere before it is measured.
    */
-  protected readonly pixelRatio = canvasRoom().pixelRatio;
+  protected readonly placeholderStyle = computed(() => {
+    const viewport = this.room.viewport();
+    return viewport && cssRectStyle(layoutOf(viewport).css);
+  });
 
   /** Where the scene last laid the sky out, in CSS pixels on the canvas. */
   private readonly laidOut = signal<CssLayout | null>(null);
@@ -82,13 +85,10 @@ export class BoardComponent {
     return layout && rectAttribute(layout.sky);
   });
 
-  /**
-   * Lays the focus ring around the sky where the scene drew it, or where the
-   * stylesheet works it out until then.
-   */
-  protected readonly ringStyle = computed(() => {
+  /** Lays the focus ring and the cards over the sky where the scene drew it, or where the placeholder shows it until then. */
+  protected readonly skyStyle = computed(() => {
     const layout = this.laidOut();
-    return layout && cssRectStyle(layout.sky);
+    return layout ? cssRectStyle(layout.sky) : this.placeholderStyle();
   });
 
   /**

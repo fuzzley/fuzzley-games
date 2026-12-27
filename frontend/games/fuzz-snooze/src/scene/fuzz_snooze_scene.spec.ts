@@ -9,6 +9,7 @@ import { PINNED_TUNING } from "../rules/tuning";
 import type { FieldFrame } from "../view/board/frame";
 import {
   type CssLayout,
+  type SkyLayout,
   acrossOf,
   cssLayoutOf,
   downOf,
@@ -114,7 +115,7 @@ interface SkyRects {
 function layoutFor(
   scene: FuzzSnoozeScene,
   { width = 400, insets = NO_INSETS }: Canvas = {},
-): CellFit {
+): SkyLayout {
   return layoutOf({
     width,
     height: 400,

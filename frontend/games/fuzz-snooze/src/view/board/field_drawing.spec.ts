@@ -6,8 +6,8 @@ import { FieldDrawing } from "./field_drawing";
 import type { FuzzballDraw } from "./frame";
 import { layoutOf } from "./layout";
 
-/** A sky of 20 device pixels a width, its left edge at 60 and its top at 2. */
-const LAYOUT = layoutOf(viewport(300, 284, 1));
+/** A sky of 20 device pixels a width. */
+const LAYOUT = layoutOf(viewport(440, 284, 1));
 
 /** Returns the fuzzballs drawn of a field, a share of the way to its next step. */
 function fuzzballsOf(field: Field, alpha: number): readonly FuzzballDraw[] {

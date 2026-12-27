@@ -1,49 +1,26 @@
 @use "../styles" as *;
 
-// The board takes the room the stage gives it. The scene lays the sky out
-// `--room` in from each edge, which the canvas reads as its insets, and the
-// placeholder and the focus ring until the scene has drawn work out the same
-// size: the largest sky that fits, `--across` widths by `--down` with room for
-// its edge, each width whole device pixels at `--pixel-ratio` (`layoutOf()`).
-// `--across` and `--down` come from the component, the rules' sky.
+// The board takes the room the stage gives it. The scene lays the sky out,
+// and the shell's parts around it, `--room` in from each edge, which the
+// canvas reads as its insets. The placeholder, and the focus ring until the
+// scene has drawn, are laid by the component where `layoutOf()` puts the sky.
 :host {
   @include canvas-board-host;
 
   --room: var(--fz-space-6);
   --edge: 2px;
-  --pixel-ratio: 1;
   --fz-canvas-inset-top: var(--room);
   --fz-canvas-inset-right: var(--room);
   --fz-canvas-inset-bottom: var(--room);
   --fz-canvas-inset-left: var(--room);
 }
 
-.placeholder,
-.ring {
-  --one-width: round(
-    down,
-    min(
-      (100cqw - 2 * var(--room) - 2 * var(--edge)) / var(--across),
-      (100cqh - 2 * var(--room) - 2 * var(--edge)) / var(--down)
-    ),
-    1px / var(--pixel-ratio)
-  );
-  --width: calc(var(--across) * var(--one-width));
-  --height: calc(var(--down) * var(--one-width));
-}
-
-.placeholder {
-  display: grid;
-  place-items: center;
-}
-
 // The sky in the panel's color, and the edge around it in the fourth wash
-// over the panel, as the scene draws them.
+// over the panel, as the scene draws them: an outline, which takes no room
+// from where the sky is laid.
 .sky {
-  box-sizing: content-box;
-  width: var(--width);
-  height: var(--height);
-  border: var(--edge) solid var(--fz-wash-4);
+  position: absolute;
+  outline: var(--edge) solid var(--fz-wash-4);
   background-color: var(--fz-panel);
 }
 
@@ -53,12 +30,9 @@
   @include board-focus-ring(var(--edge));
 
   position: absolute;
-  inset: 0;
-  width: var(--width);
-  height: var(--height);
-  margin: auto;
 }
 
+// Over the sky, so a card is centered on it, not on the parts around it.
 .cards {
   @include board-card-layer;
 }
@@ -69,9 +43,10 @@ fz-canvas-cards {
   --fz-canvas-card-room: var(--room);
 }
 
-// On a sky under about 240px wide, as on a phone on its side or a small one
-// upright, a card sets smaller.
-@container (width < 280px) or (height < 430px) {
+// On a sky under about 240px wide, a card sets smaller: on a small phone
+// upright, where the parts over and under the sky take 112px or more of the
+// height, and on one on its side, where they take none.
+@container (width < 280px) or (height < 430px) or ((height < 540px) and (orientation: portrait)) {
   fz-canvas-cards {
     @include board-card-small;
   }

@@ -1,18 +1,23 @@
 import { TestBed } from "@angular/core/testing";
 import { readRect } from "@fz/dev/board-page";
 import type { HostedScene } from "@fz/phaser/host";
+import { cssRectStyle } from "@fz/phaser/layout";
 import {
   type FakeCanvasOptions,
   FakePhaserCanvas,
   type SceneRun,
   collectErrors,
   provideFakePhaserCanvas,
+  resize,
   runShownScene,
+  watchResizes,
 } from "@fz/phaser/testing";
+import { viewport } from "@fz/phaser/testing/pure";
 import { paintRoles } from "@fz/style/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { testProviders } from "../../testing/test_providers";
+import { layoutOf } from "../../view/board/layout";
 import { ART_ROLES, artPalette } from "../../view/colors/art_palette";
 import { GameService } from "../play/game.service";
 import { BoardComponent } from "./board.component";
@@ -66,21 +71,45 @@ describe("BoardComponent", () => {
     });
   });
 
-  it("hands the placeholder the sky's size in widths", async () => {
-    const { board } = await renderBoard();
-
-    expect([
-      board.style.getPropertyValue("--across"),
-      board.style.getPropertyValue("--down"),
-    ]).toEqual(["9", "14"]);
-  });
-
-  it("sizes the placeholder in the display's device pixels", async () => {
-    vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(2);
+  it("says the display's pixel ratio, until it is measured, for the layout check", async () => {
+    const ratio = vi.spyOn(window, "devicePixelRatio", "get");
+    ratio.mockReturnValue(2);
+    onTestFinished(() => {
+      ratio.mockRestore();
+    });
 
     const { board } = await renderBoard();
 
     expect(board.style.getPropertyValue("--pixel-ratio")).toBe("2");
+  });
+
+  describe("on its canvas as measured, before the scene draws", () => {
+    watchResizes();
+
+    /** Renders the board still loading, and measures it at a size in CSS pixels, as a browser would. */
+    async function renderMeasured(
+      width: number,
+      height: number,
+    ): Promise<HTMLElement> {
+      const { board, detectChanges } = await renderBoard({
+        readyAtOnce: false,
+      });
+      resize(board, width, height);
+      detectChanges();
+      return board;
+    }
+
+    // Each is only drawn, so it has no role to find it by.
+    it.each([
+      ["the placeholder's sky", ".sky"],
+      ["the focus ring", ".ring"],
+      ["the cards", ".cards"],
+    ])("lays %s where the scene will lay the sky", async (_what, selector) => {
+      const board = await renderMeasured(390, 784);
+
+      const { css } = layoutOf(viewport(390, 784));
+      expect(board.querySelector(selector)).toHaveStyle(cssRectStyle(css));
+    });
   });
 
   it("says when the canvas is drawn, which the game waits for", async () => {

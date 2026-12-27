@@ -1,12 +1,12 @@
 <fz-phaser-canvas #canvas [scene]="scene" [options]="hostOptions">
-  <!-- The empty sky, sized as the scene sizes it, until the scene draws. -->
-  <div fzCanvasPlaceholder class="placeholder" aria-hidden="true">
-    <div class="sky"></div>
+  <!-- The empty sky, laid where the scene lays it, until the scene draws. -->
+  <div fzCanvasPlaceholder aria-hidden="true">
+    <div class="sky" [style]="placeholderStyle()"></div>
   </div>
 </fz-phaser-canvas>
-<div class="ring" [style]="ringStyle()"></div>
+<div class="ring" [style]="skyStyle()"></div>
 
-<div class="cards">
+<div class="cards" [style]="skyStyle()">
   <!-- Still loading, and couldn't be drawn: the canvas's own cards. -->
   <fz-canvas-cards [canvas]="canvas" />
 </div>

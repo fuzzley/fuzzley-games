@@ -1,6 +1,6 @@
 import type { RunCommand } from "@fz/core/run";
 import type { SceneSurroundings } from "@fz/phaser/host";
-import type { CellFit, Viewport } from "@fz/phaser/layout";
+import type { Viewport } from "@fz/phaser/layout";
 import {
   canvasChanged,
   onFirstFrame,
@@ -13,7 +13,12 @@ import { STILL, type Steer } from "../rules/you/steer";
 import type { Pictures } from "../view/art/pictures";
 import { FieldDrawing } from "../view/board/field_drawing";
 import type { FieldFrame } from "../view/board/frame";
-import { type CssLayout, cssLayoutOf, layoutOf } from "../view/board/layout";
+import {
+  type CssLayout,
+  type SkyLayout,
+  cssLayoutOf,
+  layoutOf,
+} from "../view/board/layout";
 import type { ArtPalette } from "../view/colors/art_palette";
 import { type Feel, feelFor } from "../view/feel";
 import type { HeldWays } from "../view/input/held_ways";
@@ -66,7 +71,7 @@ export interface FuzzSnoozeSceneOptions {
   readonly held: HeldWays;
   /** Takes what one of `RUN_KEYS` asks of the run, once for each press and never for a key's repeat, whatever the game is at: the shell makes of it what fits where the run stands, another game among it once one has ended. */
   readonly command: (command: RunCommand) => void;
-  /** Takes where the sky now lies on the canvas, as it is first laid out and at each change. */
+  /** Takes where the sky and the shell's parts around it now lie on the canvas, as they are first laid out and at each change. */
   readonly onLayout: (layout: CssLayout) => void;
   /** Takes how the shell gets the pictures it shows beside the canvas, once they can be drawn and again as a new palette draws them anew. */
   readonly onPictures: (pictures: () => Pictures) => void;
@@ -94,7 +99,7 @@ export class FuzzSnoozeScene extends Scene {
   /** The canvas as the sky was last laid out on it. */
   private viewport!: Viewport;
   /** Where the sky was last laid out. */
-  private layout!: CellFit;
+  private layout!: SkyLayout;
   /** The palette the sky was last painted in. */
   private painted!: ArtPalette;
   /** The game last drawn, as {@link FuzzSnoozeSceneOptions.run} counts them. */
