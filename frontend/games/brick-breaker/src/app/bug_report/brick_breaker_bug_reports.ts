@@ -3,6 +3,7 @@ import {
   BUG_REPORT_SOURCE,
   type BugReportSource,
   type ReportState,
+  onOrOff,
 } from "@fz/game-ui/bug_report";
 import { formatCustomPercent } from "../../rules/run/describe";
 import { SPEED_INFO } from "../../rules/speed";
@@ -54,7 +55,7 @@ export class BrickBreakerBugReports implements BugReportSource {
         ? []
         : [`Custom ball speed: ${formatCustomPercent(custom)}`]),
       `Touch controls: ${TOUCH_INFO[touch].name}`,
-      `Sound: ${sound ? "On" : "Off"}`,
+      onOrOff("Sound", sound),
       ...(scale === 1 ? [] : [`Ball speed (debug): ${formatScale(scale)}`]),
     ];
   }

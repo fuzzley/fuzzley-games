@@ -5,6 +5,8 @@ import {
   BUG_REPORT_SOURCE,
   type BugReportSource,
   type ReportState,
+  lessMotionLine,
+  onOrOff,
 } from "@fz/game-ui/bug_report";
 import type { Game } from "../../rules/game/game";
 import { GAME_OVER } from "../../rules/run/describe";
@@ -13,11 +15,6 @@ import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
 import { TOUCH_NAMES } from "../settings/touch_names";
 import { type FuzzDumpState, readFuzzDumpState } from "./fuzz_dump_state";
-
-/** Returns a setting that is on or off, as the report lists it. */
-function onOrOff(name: string, on: boolean): string {
-  return `${name}: ${on ? "On" : "Off"}`;
-}
 
 /**
  * Returns where a game stands, as a report's summary ends: not started,
@@ -73,10 +70,9 @@ export class FuzzDumpBugReports implements BugReportSource {
   settings(): readonly string[] {
     const { sound, lessMotion, relaxed, touch, flickToDrop } =
       this.store.settings();
-    const motion = onOrOff("Less motion", this.store.lessMotion());
     return [
       onOrOff("Play sounds", sound),
-      lessMotion === null ? `${motion} (device setting)` : motion,
+      lessMotionLine(lessMotion, this.store.lessMotion()),
       onOrOff("Relaxed", relaxed),
       `Touch: ${TOUCH_NAMES[touch]}`,
       onOrOff("Flick to drop", flickToDrop),

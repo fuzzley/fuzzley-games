@@ -2,7 +2,7 @@ import { isRecord } from "@fz/core/json";
 import { formatPoints } from "@fz/core/format";
 import { isOneOf, keysOf, pick } from "@fz/core/records";
 import { hasEnded } from "@fz/core/run";
-import type { ReportState } from "@fz/game-ui/bug_report";
+import { type ReportState, onOrOff } from "@fz/game-ui/bug_report";
 import { readTorus } from "../../rules/field/kept_field";
 import type { FieldMoment } from "../../rules/field/moment";
 import { readMoment } from "../../rules/field/read_moment";
@@ -194,18 +194,17 @@ export function gameLine(run: Run, entry: WaveEntry): string {
 
 /** Returns the settings as the drawer words them, for a report's Environment. */
 export function settingsLines(settings: Settings): readonly string[] {
-  const onOff = (on: boolean): string => (on ? "On" : "Off");
   return [
     `Speed: ${SPEED_INFO[settings.speed].name}`,
     `Touch controls: ${DECK_WORDS[settings.deck]}`,
-    `Stick on the right: ${onOff(settings.stickOnRight)}`,
-    `Auto-fire: ${onOff(settings.fireByItself)}`,
-    `Buzz the phone: ${onOff(settings.haptics)}`,
-    `Play sounds: ${onOff(settings.sound)}`,
-    `Play sound effects: ${onOff(settings.effects)}`,
-    `Play fuzzball voices: ${onOff(settings.voice)}`,
-    `Play music: ${onOff(settings.bed)}`,
-    `One speaker: ${onOff(settings.mono)}`,
+    onOrOff("Stick on the right", settings.stickOnRight),
+    onOrOff("Auto-fire", settings.fireByItself),
+    onOrOff("Buzz the phone", settings.haptics),
+    onOrOff("Play sounds", settings.sound),
+    onOrOff("Play sound effects", settings.effects),
+    onOrOff("Play fuzzball voices", settings.voice),
+    onOrOff("Play music", settings.bed),
+    onOrOff("One speaker", settings.mono),
   ];
 }
 

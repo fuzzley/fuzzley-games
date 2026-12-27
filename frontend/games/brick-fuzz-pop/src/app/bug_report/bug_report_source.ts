@@ -1,6 +1,6 @@
 import { Injectable, type Provider, inject } from "@angular/core";
 import { WallReports } from "@fz/brick-wall/app/reported";
-import { BUG_REPORT_SOURCE } from "@fz/game-ui/bug_report";
+import { BUG_REPORT_SOURCE, onOrOff } from "@fz/game-ui/bug_report";
 import {
   type PlayedGame,
   type ReplayedGame,
@@ -36,11 +36,6 @@ const SPEED_NAMES: Readonly<Record<FlightSpeed, string>> = {
   normal: "Normal",
   fast: "Fast",
 };
-
-/** Returns a setting that is on or off, as the report lists it. */
-function onOrOff(name: string, on: boolean): string {
-  return `${name}: ${on ? "On" : "Off"}`;
-}
 
 /**
  * Says what Brick Fuzz Pop puts in a bug report, as every wall game's

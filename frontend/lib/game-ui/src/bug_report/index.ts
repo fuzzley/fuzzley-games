@@ -11,6 +11,7 @@ export {
   unpackState,
 } from "./packed";
 export { ReportBugButtonComponent } from "./report_bug_button.component";
+export { lessMotionLine, onOrOff } from "./setting_lines";
 export {
   BUG_REPORT_CONFIG,
   BUG_REPORT_SOURCE,

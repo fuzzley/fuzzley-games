@@ -1,5 +1,9 @@
 import { Injectable, inject } from "@angular/core";
-import type { BugReportSource, ReportState } from "@fz/game-ui/bug_report";
+import {
+  type BugReportSource,
+  type ReportState,
+  onOrOff,
+} from "@fz/game-ui/bug_report";
 import { LEVEL_INFO } from "../../rules/difficulty";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
@@ -37,8 +41,8 @@ export class SudokuReports implements BugReportSource {
     const { level, markMistakes, clearNotes } = this.settingsInUse.settings();
     return [
       `Level: ${LEVEL_INFO[level].name}`,
-      `Mark mistakes: ${onOrOff(markMistakes)}`,
-      `Auto-clear notes: ${onOrOff(clearNotes)}`,
+      onOrOff("Mark mistakes", markMistakes),
+      onOrOff("Auto-clear notes", clearNotes),
     ];
   }
 
@@ -71,9 +75,4 @@ export class SudokuReports implements BugReportSource {
       replay: this.play.replay(),
     };
   }
-}
-
-/** Returns how a report words a setting turned on or off. */
-function onOrOff(on: boolean): string {
-  return on ? "On" : "Off";
 }

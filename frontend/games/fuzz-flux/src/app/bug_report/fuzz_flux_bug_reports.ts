@@ -3,6 +3,8 @@ import {
   BUG_REPORT_SOURCE,
   type BugReportSource,
   type ReportState,
+  lessMotionLine,
+  onOrOff,
 } from "@fz/game-ui/bug_report";
 import {
   REPORT_TAG,
@@ -14,11 +16,6 @@ import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
 import { SPEED_NAMES } from "../settings/speed_names";
 import { GAME_LEVELS, GAME_RULES } from "../tokens";
-
-/** Returns a setting that is on or off, as the report lists it. */
-function onOrOff(name: string, on: boolean): string {
-  return `${name}: ${on ? "On" : "Off"}`;
-}
 
 /**
  * Says what Fuzz Flux puts in a bug report, and puts a reported game back
@@ -49,10 +46,9 @@ export class FuzzFluxBugReports implements BugReportSource {
    */
   settings(): readonly string[] {
     const { speed, lessMotion, sound } = this.store.settings();
-    const motion = onOrOff("Less motion", this.store.lessMotion());
     return [
       `Speed: ${SPEED_NAMES[speed]}`,
-      lessMotion === null ? `${motion} (device setting)` : motion,
+      lessMotionLine(lessMotion, this.store.lessMotion()),
       onOrOff("Play sounds", sound),
     ];
   }

@@ -3,6 +3,7 @@ import {
   BUG_REPORT_SOURCE,
   type BugReportSource,
   type ReportState,
+  onOrOff,
 } from "@fz/game-ui/bug_report";
 import { reportRun, summarizeRun } from "../../rules/reported_run";
 import { SPEED_INFO } from "../../rules/speed";
@@ -35,7 +36,7 @@ export class SnakeBugReports implements BugReportSource {
       `Speed: ${SPEED_INFO[speed].name}`,
       `Movement: ${MOVEMENT_INFO[movement].name}`,
       `On-screen arrows: ${ARROW_INFO[arrows].name}`,
-      `Sound: ${sound ? "On" : "Off"}`,
+      onOrOff("Sound", sound),
     ];
   }
 

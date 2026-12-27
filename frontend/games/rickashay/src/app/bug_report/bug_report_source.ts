@@ -1,7 +1,7 @@
 import { Injectable, type Provider, inject } from "@angular/core";
 import { WallReports } from "@fz/brick-wall/app/reported";
 import type { PlayedGame } from "@fz/brick-wall/rules/reported";
-import { BUG_REPORT_SOURCE } from "@fz/game-ui/bug_report";
+import { BUG_REPORT_SOURCE, onOrOff } from "@fz/game-ui/bug_report";
 import type { RoundStart } from "../../rules/flight/events";
 import {
   type ReplayedGame,
@@ -27,11 +27,6 @@ export const REPORT_TAG = "rk1";
 
 /** The game as the round's driver reports it, each round as it was released. */
 type DrivenGame = PlayedGame<LevelTally, RoundStart, Shot, FlightRules>;
-
-/** Returns a setting that is on or off, as the report lists it. */
-function onOrOff(name: string, on: boolean): string {
-  return `${name}: ${on ? "On" : "Off"}`;
-}
 
 /**
  * Says what Rickashay puts in a bug report, as every wall game's reports

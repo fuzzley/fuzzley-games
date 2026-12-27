@@ -75,9 +75,6 @@ a piece a library holds already, or one another app writes alike.
     `@fz/game-ui/bar_overflow`;
   - `countOr()` (`src/app/stats/records.service.ts`), a count read from
     storage or a fallback, for `@fz/core/json`, beside `booleanOr()`;
-  - `onOrOff()` (`src/app/bug_report/fuzz_dump_bug_reports.ts`), a setting
-    as a bug report lists it, which most games' bug reports write alike,
-    for `@fz/game-ui/bug_report`;
   - the space kept under How to play's tables (`margin-bottom`, in
     `src/app/help/help.component.scss`), which most games' How to play
     keep alike, for `@fz/style`'s `help-controls`;

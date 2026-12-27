@@ -3,6 +3,8 @@ import {
   BUG_REPORT_SOURCE,
   type BugReportSource,
   type ReportState,
+  lessMotionLine,
+  onOrOff,
 } from "@fz/game-ui/bug_report";
 import { type ConfirmRequest, ConfirmService } from "@fz/ui/confirm";
 import { gameBegun } from "../../rules/game/act";
@@ -24,11 +26,6 @@ const LOAD_QUESTION: ConfirmRequest = {
   confirmLabel: "Load",
   tone: "danger",
 };
-
-/** Returns a setting that is on or off, as the report lists it. */
-function onOrOff(name: string, on: boolean): string {
-  return `${name}: ${on ? "On" : "Off"}`;
-}
 
 /**
  * Says what Liana's House of Loom puts in a bug report, and puts a reported
@@ -57,9 +54,8 @@ export class HouseOfLoomBugReports implements BugReportSource {
    */
   settings(): readonly string[] {
     const { lessMotion, sound, hints } = this.store.settings();
-    const motion = onOrOff("Less motion", this.store.lessMotion());
     return [
-      lessMotion === null ? `${motion} (device setting)` : motion,
+      lessMotionLine(lessMotion, this.store.lessMotion()),
       onOrOff("Play sounds", sound),
       onOrOff("Hint", hints),
     ];
