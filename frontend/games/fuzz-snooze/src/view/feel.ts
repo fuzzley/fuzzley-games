@@ -25,7 +25,7 @@ export interface Feel {
   readonly floatSway: number;
   /** How long it takes to sway there and back. */
   readonly floatSwayMs: number;
-  /** Over how many widths, up to {@link floatGoneAbove}, it fades out. */
+  /** Over how many widths, up to {@link floatGoneAbove}, it fades out, or over all it has left to rise where that is less. */
   readonly floatFade: number;
   /** How far over the sky's top it is gone. */
   readonly floatGoneAbove: number;

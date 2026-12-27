@@ -1,6 +1,7 @@
 import type { CellFit } from "@fz/phaser/layout";
 import type { FieldEvent } from "../../rules/field/events";
 import type { Fuzzball } from "../art/fuzzballs";
+import { Effects } from "../effects/effects";
 import type { Feel } from "../feel";
 import { poseSleeper } from "../life/flock_life";
 import { type Moment, momentOf } from "../life/moment";
@@ -20,7 +21,8 @@ import { type FieldFrame, type Frame, clearFrame, createFrame } from "./frame";
  * It is handed each event once, and remembers what it set off until that has
  * played out.
  *
- * Stand-in: nothing plays out after an event.
+ * Stand-in: a jolt sends out no bolt and shakes nothing, and the end leaves
+ * the flock where it landed.
  */
 export class FieldDrawing {
   /** The frame, written over each time. */
@@ -29,16 +31,19 @@ export class FieldDrawing {
   private readonly pose = createPose();
   /** The moment being drawn, written over each time. */
   private moment: Moment | null = null;
+  /** What plays out after the events heard so far. */
+  private effects = new Effects();
   /** You, as you have leaned and sagged so far. */
   private you = new YourLife();
 
   /** Takes an event of the field in, at the milliseconds of play it was heard at, to play out from there. */
-  hear(_event: Readonly<FieldEvent>, _playMs: number): void {
-    // Nothing plays out yet.
+  hear(event: Readonly<FieldEvent>, playMs: number): void {
+    this.effects.hear(event, playMs);
   }
 
   /** Forgets how you leaned and sagged and what earlier events set off, as another game comes on the board. */
   forget(): void {
+    this.effects = new Effects();
     this.you = new YourLife();
   }
 
@@ -71,6 +76,7 @@ export class FieldDrawing {
     for (const spark of field.sparks) {
       addSpark(frame.sparks, layout, spark, moment);
     }
+    this.effects.addTo(frame, layout, pose, moment);
     return frame;
   }
 

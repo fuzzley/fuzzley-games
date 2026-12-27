@@ -1,7 +1,7 @@
 import { viewport } from "@fz/phaser/testing/pure";
 import { type Field, layOut } from "../../rules/field/field";
 import { PINNED_TUNING } from "../../rules/tuning";
-import { allOf, builtField, placeOf } from "../../testing/built_field";
+import { allOf, builtField, eventOf, placeOf } from "../../testing/built_field";
 import { PINNED_FEEL } from "../feel";
 import { FieldDrawing } from "./field_drawing";
 import type { FuzzballDraw } from "./frame";
@@ -156,6 +156,28 @@ describe("FieldDrawing", () => {
     expect(allOf(sparks).map((spark) => placeOf(LAYOUT, spark))).toEqual([
       { x: 4, y: 5 },
     ]);
+  });
+
+  it("plays out what it hears, over everything on the field, until another game comes on", () => {
+    const field = builtField({ tumblers: [{ x: 5, y: 9 }] });
+    const drawing = new FieldDrawing();
+    /** Returns the bodies drawn, the undermost first. */
+    const bodies = (): readonly string[] =>
+      allOf(
+        drawing.draw({ field, alpha: 1, playMs: 900 }, LAYOUT, PINNED_FEEL)
+          .fuzzballs,
+      ).map(({ body }) => body);
+    const wake = eventOf((events) => {
+      events.addWake({ x: 4, y: 9 }, "deep", 100, "spark");
+    });
+
+    drawing.hear(wake, 900);
+    const heard = bodies();
+    drawing.forget();
+    const forgotten = bodies();
+
+    expect(heard).toEqual(["you-0", "tumbler-rest", "deep-woken"]);
+    expect(forgotten).toEqual(["you-0", "tumbler-rest"]);
   });
 
   it("poses each sleeper of the flock by what it does, at its own place", () => {
