@@ -2,19 +2,11 @@
 // shares, each read by its place on the keyboard (`event.code`), so Z, X
 // and C stay side by side on any layout.
 
-import { type ShortcutModifiers, isShortcut } from "@fz/core/keys";
+import { type KeyPress, isShortcut } from "@fz/core/keys";
 import { RUN_KEYS } from "@fz/core/run";
 import type { HeldWay } from "../../rules/play/commands";
 import type { BoardCommand } from "./commands";
 import { HeldWays } from "./held_ways";
-
-/** Holds what a key's meaning depends on, as a `KeyboardEvent` has it. */
-export interface KeyPress extends ShortcutModifiers {
-  /** The key's place on the keyboard. */
-  readonly code: string;
-  /** Whether it repeats as it is held. */
-  readonly repeat: boolean;
-}
 
 /** No command. */
 const NONE: readonly BoardCommand[] = [];

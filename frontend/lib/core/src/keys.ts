@@ -5,6 +5,14 @@ export interface ShortcutModifiers {
   readonly metaKey: boolean;
 }
 
+/** Describes a key pressed, as a `KeyboardEvent` has it. */
+export interface KeyPress extends ShortcutModifiers {
+  /** The key's place on the keyboard, whatever it types there. */
+  readonly code: string;
+  /** Whether it is a held key's repeat. */
+  readonly repeat: boolean;
+}
+
 /**
  * Returns whether a key was pressed with Ctrl, Alt or Meta held, as the
  * browser's and the system's shortcuts are, which a game leaves to them

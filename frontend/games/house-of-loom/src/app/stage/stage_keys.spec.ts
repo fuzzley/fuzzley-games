@@ -1,10 +1,8 @@
-import { type StageKeyPress, stageTapOf } from "./stage_keys";
+import type { KeyPress } from "@fz/core/keys";
+import { stageTapOf } from "./stage_keys";
 
 /** Returns a key pressed by where it lies on the keyboard, once, with no other key held. */
-function pressOf(
-  code: string,
-  more: Partial<StageKeyPress> = {},
-): StageKeyPress {
+function pressOf(code: string, more: Partial<KeyPress> = {}): KeyPress {
   return {
     code,
     repeat: false,

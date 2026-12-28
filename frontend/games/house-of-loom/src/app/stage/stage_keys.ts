@@ -4,14 +4,8 @@
 // they sit in the same place on every layout.
 // Enter on the fuzzball, a click, is the fuzzball's button's own.
 
-import { type ShortcutModifiers, isShortcut } from "@fz/core/keys";
+import { type KeyPress, isShortcut } from "@fz/core/keys";
 import type { Tap } from "../../rules/game/act";
-
-/** Describes a key pressed, as a `keydown` event has it. */
-export interface StageKeyPress extends ShortcutModifiers {
-  readonly code: string;
-  readonly repeat: boolean;
-}
 
 /** The tap Z plays: Undo. */
 const UNDO: Tap = { kind: "undo" };
@@ -33,7 +27,7 @@ const HOUSE: Tap = { kind: "house" };
  * stage doesn't play, one held down and repeating, and one pressed with
  * Ctrl, Alt or Cmd, which is the browser's shortcut.
  */
-export function stageTapOf(press: StageKeyPress): Tap | null {
+export function stageTapOf(press: KeyPress): Tap | null {
   if (press.repeat || isShortcut(press)) return null;
   switch (press.code) {
     case "KeyZ":

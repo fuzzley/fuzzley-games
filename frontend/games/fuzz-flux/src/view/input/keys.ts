@@ -5,7 +5,7 @@
 // types, as the layout labels it.
 
 import { type Square, squareOf } from "@fz/core/grid";
-import { type ShortcutModifiers, isShortcut } from "@fz/core/keys";
+import { type KeyPress, isShortcut } from "@fz/core/keys";
 import {
   type BoardShape,
   type Way,
@@ -18,14 +18,10 @@ import {
 import type { BoardCommand } from "./commands";
 import type { Picking } from "./picking";
 
-/** Holds what a key's meaning depends on, as a `KeyboardEvent` has it. */
-export interface KeyPress extends ShortcutModifiers {
-  /** The key's place on the keyboard. */
-  readonly code: string;
+/** Describes a key pressed that is read by what it types too. */
+export interface TypedKeyPress extends KeyPress {
   /** What it types. */
   readonly key: string;
-  /** Whether it repeats as it is held. */
-  readonly repeat: boolean;
 }
 
 /** Says what a key asks of the board. */
@@ -80,7 +76,7 @@ export class Ring {
    * key the board leaves to the page, as it does any held with Ctrl, Alt or
    * Meta, and Esc with nothing held. A held key's repeats give none.
    */
-  press(pressed: KeyPress): readonly BoardCommand[] | null {
+  press(pressed: TypedKeyPress): readonly BoardCommand[] | null {
     const key = boardKeyOf(pressed);
     if (key === null) return null;
     if (pressed.repeat) return [];
@@ -157,7 +153,7 @@ export class Ring {
 }
 
 /** Returns what a key asks of the board, or null for a key it leaves to the page. */
-function boardKeyOf(pressed: KeyPress): BoardKey | null {
+function boardKeyOf(pressed: TypedKeyPress): BoardKey | null {
   if (isShortcut(pressed)) return null;
   if (pressed.key.toLowerCase() === "h") return { what: "hint" };
   return KEYS.get(pressed.code) ?? null;

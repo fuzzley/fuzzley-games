@@ -1,10 +1,10 @@
 // What the input's specs press: a key of the keyboard, and a finger over a
 // sky.
 
+import type { KeyPress } from "@fz/core/keys";
 import { viewport } from "@fz/phaser/testing/pure";
 import { acrossOf, layoutOf } from "../../board/layout";
 import type { PointerView } from "../fingers";
-import type { KeyPress } from "../keys";
 
 /** A sky of 20 device pixels a width. */
 export const SKY = layoutOf(viewport(300, 284, 1));

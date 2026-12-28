@@ -33,6 +33,7 @@ Each piece's doc comment says what it takes and what it does.
 - **A list's item at a place the code worked out:** `itemAt()` from `@fz/core/records`, which throws a `RangeError` for a place the list hasn't, rather than handing back undefined
 - **A value's earlier states, for the player's Undo:** `UndoSteps<T>` from `@fz/core/undo`, frozen, for the rules to keep in their state: `stepsOf(depth)` holds none, keeping at most `depth`; `withStep(steps, state)` adds the state a change leaves, the oldest dropped past it; `stepBack(steps)` gives the latest and the rest, or null
 - **What of a record storage keeps:** `pick()` from `@fz/core/records`, under a tuple of the keys play changes, `as const satisfies readonly (keyof T)[]`
+- **A key pressed, as a game reads it:** `KeyPress` from `@fz/core/keys`, the part of a `KeyboardEvent` a key's meaning depends on, for code that takes no event itself, such as a view
 - **A key pressed with Ctrl, Alt or Meta, the browser's:** `isShortcut()` from `@fz/core/keys`, in a scene's keys and a shell's alike, before the game reads the key
 - **The keys a game steers by while they are held:** `HeldKeys` from `@fz/core/keys`, made with what each `event.code` steers; `axis()` takes the way pressed last while both are held
 - **A thing drawn between two steps, or a flourish over time:** `lerp()` and `clamp()` from `@fz/core/math`, and `shareDone()` with its curves, `easeOutCubic()` and `fadeAlpha()`

@@ -1,11 +1,11 @@
-import type { ShortcutModifiers } from "@fz/core/keys";
+import type { KeyPress, ShortcutModifiers } from "@fz/core/keys";
 import type { BoardCommand } from "./commands";
-import { type KeyPress, KeyReader } from "./keys";
+import { KeyReader } from "./keys";
 
 /** Returns a key pressed by its place on the keyboard, with no modifier held unless given, and not repeating. */
 function key(
   code: string,
-  held: Partial<ShortcutModifiers & Pick<KeyPress, "repeat">> = {},
+  held: Partial<Omit<KeyPress, "code">> = {},
 ): KeyPress {
   return {
     code,

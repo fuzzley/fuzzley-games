@@ -16,15 +16,15 @@ import {
 } from "../../testing/input_board";
 import type { BoardShape } from "../board/spaces";
 import type { BoardCommand } from "./commands";
-import { type KeyPress, Ring } from "./keys";
+import { Ring, type TypedKeyPress } from "./keys";
 import { Picking } from "./picking";
 
 /** Returns a key pressed at its place on the keyboard, typing a key, with nothing held with it but what is given. */
 function press(
   code: string,
   key: string,
-  held: Partial<KeyPress> = {},
-): KeyPress {
+  held: Partial<TypedKeyPress> = {},
+): TypedKeyPress {
   return {
     code,
     key,
@@ -47,7 +47,7 @@ const ESC = press("Escape", "Escape");
 /** Returns a ring on a board, {@link BOARD} where none is given, with the picking it plays on, the ring moved by the keys given. */
 function ringOn(
   board: BoardShape = BOARD,
-  ...moves: readonly KeyPress[]
+  ...moves: readonly TypedKeyPress[]
 ): { ring: Ring; hand: Picking } {
   const hand = new Picking(board, new GameOnBoard());
   const ring = new Ring(board, hand);
@@ -178,7 +178,7 @@ describe("Ring", () => {
   });
 
   describe("an arrow key with nothing held", () => {
-    it.each<[string, KeyPress, Square]>([
+    it.each<[string, TypedKeyPress, Square]>([
       ["up", UP, C],
       ["right", RIGHT, F],
       ["down", DOWN, H],
@@ -196,7 +196,7 @@ describe("Ring", () => {
       expect(ring.press(RIGHT)).toEqual([ringAt({ x: 2, y: 0 })]);
     });
 
-    it.each<[string, KeyPress]>([
+    it.each<[string, TypedKeyPress]>([
       ["up", UP],
       ["left", LEFT],
     ])("keeps the ring at the board's edge %s", (_, arrow) => {
@@ -221,7 +221,7 @@ describe("Ring", () => {
   });
 
   describe("Space or Enter", () => {
-    it.each<[string, KeyPress]>([
+    it.each<[string, TypedKeyPress]>([
       ["Space", SPACE],
       ["Enter", ENTER],
       ["the number pad's Enter", press("NumpadEnter", "Enter")],
@@ -287,7 +287,7 @@ describe("Ring", () => {
     expect(ringOn().ring.press(ESC)).toBeNull();
   });
 
-  it.each<[string, KeyPress]>([
+  it.each<[string, TypedKeyPress]>([
     ["H", press("KeyH", "h")],
     ["H with Shift", press("KeyH", "H")],
     ["H where the layout puts it", press("KeyJ", "h")],
@@ -295,7 +295,7 @@ describe("Ring", () => {
     expect(ringOn().ring.press(key)).toEqual([{ what: "hint" }]);
   });
 
-  it.each<[string, KeyPress]>([
+  it.each<[string, TypedKeyPress]>([
     [
       "an arrow with Ctrl",
       press("ArrowRight", "ArrowRight", { ctrlKey: true }),

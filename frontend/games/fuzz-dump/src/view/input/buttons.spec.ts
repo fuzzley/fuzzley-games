@@ -1,7 +1,8 @@
+import type { KeyPress } from "@fz/core/keys";
 import type { Command, HeldWay } from "../../rules/play/commands";
 import { type BoardButton, ButtonReader } from "./buttons";
 import { HeldWays } from "./held_ways";
-import { type KeyPress, KeyReader } from "./keys";
+import { KeyReader } from "./keys";
 
 describe("ButtonReader", () => {
   describe("the design's buttons", () => {

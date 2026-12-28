@@ -1,13 +1,5 @@
-import { type ShortcutModifiers, isShortcut } from "@fz/core/keys";
+import { type KeyPress, isShortcut } from "@fz/core/keys";
 import type { HeldWay, HeldWays } from "./held_ways";
-
-/** Describes a key pressed, as a `KeyboardEvent` has it. */
-export interface KeyPress extends ShortcutModifiers {
-  /** The key's place on the keyboard. */
-  readonly code: string;
-  /** Whether it is a held key's repeat. */
-  readonly repeat: boolean;
-}
 
 /**
  * What each key asks for, by `event.code`, the key's place on the keyboard
