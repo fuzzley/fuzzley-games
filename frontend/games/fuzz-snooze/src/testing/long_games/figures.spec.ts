@@ -1,5 +1,7 @@
 // What the players' games come to, pinned to the digit, so a change to how
-// the rules play a whole game, or to how a player plays one, shows here.
+// the rules play a whole game, or to how a player plays one, shows here. A
+// figure changes only with a rule, a number or a player changed at the owner's
+// word, never to let this spec pass.
 
 import { SIM_TIMEOUT_MS } from "@fz/core/testing";
 import { type Field, layOut } from "../../rules/field/field";

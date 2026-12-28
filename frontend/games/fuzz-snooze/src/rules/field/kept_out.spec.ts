@@ -1,5 +1,7 @@
-// What this game leaves to others, each held by playing it: any of them could
-// come back with a change that only means to help.
+// What this game leaves to others, at its owner's word, each held by playing
+// it: any of them could come back with a change that only means to help.
+// Unless the owner asks for one, the change is then put right, not what its
+// spec holds.
 
 import { fieldFrom, playSteps } from "../../testing/field_picture";
 import type { Flock } from "../flock/flock";

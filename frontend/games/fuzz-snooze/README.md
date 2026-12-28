@@ -28,6 +28,8 @@ yarn workspace fuzz-snooze build:sounds         # write the sounds again
 `src/rules/golden/` holds 6 whole games, recorded from a sketch of the rules:
 one by each of 3 bots at each speed. The unit tests play each again and compare
 every event, so a change to the rules that alters one of them fails a test.
+They are recorded again only when a rule or a number changes at the owner's
+word, as `src/testing/replay.ts` says.
 
 ## License
 

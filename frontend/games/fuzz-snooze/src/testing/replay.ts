@@ -5,6 +5,19 @@
 // A recorded game is its seed, its speed and a mark for each wave that came
 // and for its end, each with the keys held in every step since the mark
 // before it and what happened in them.
+//
+// They are pinned. Unless the owner asked for the change, a game that no
+// longer matches is a fault in it, never a file to write again so it passes.
+//
+// A rule or a number changed at the owner's word has the games it moves
+// recorded again, in the same commit and from the same seeds, as these were:
+// nothing held for 60 steps, then what players/play.ts has the bot do, its
+// `pace` at 1, but with the keys alone. A key slides it toward its `to` while
+// that is over half a step's slide away. Jolt is pressed too in the step after
+// every 1,200 the field has counted, its `steps`, where its static is then
+// over a step short of full, which comes to nothing. A spec that stands on a
+// moment found in one, as kept_games.ts's does, then has its moment found
+// again.
 
 import { createHash } from "node:crypto";
 import { eventsSince } from "@fz/core/testing";

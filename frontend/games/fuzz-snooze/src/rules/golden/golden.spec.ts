@@ -1,3 +1,6 @@
+// Pinned: a recorded game changes only with a rule or a number changed at the
+// owner's word, as replay.ts says, never to let this spec pass.
+
 import { RECORDED_GAMES, replay } from "../../testing/replay";
 
 describe("the rules", () => {
