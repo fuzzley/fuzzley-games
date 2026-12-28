@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { readRect } from "@fz/dev/board-page";
-import { shellSpecProviders } from "@fz/game-ui/testing";
+import { installFakeViewport, shellSpecProviders } from "@fz/game-ui/testing";
 import type { HostedScene } from "@fz/phaser/host";
 import { cssRectStyle } from "@fz/phaser/layout";
 import {
@@ -15,6 +15,7 @@ import {
 } from "@fz/phaser/testing";
 import { viewport } from "@fz/phaser/testing/pure";
 import { paintRoles } from "@fz/style/testing";
+import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { fireEvent, render, screen } from "@testing-library/angular";
@@ -25,6 +26,7 @@ import { layoutOf } from "../../view/board/layout";
 import { ART_ROLES, artPalette } from "../../view/colors/art_palette";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { GameService } from "../play/game.service";
+import { SettingsService } from "../settings/settings.service";
 import { BoardComponent } from "./board.component";
 
 /**
@@ -50,6 +52,11 @@ async function renderBoard(options: FakeCanvasOptions = {}): Promise<{
       view.detectChanges();
     },
   };
+}
+
+/** Returns what a screen reader was last told. */
+function announced(): string {
+  return TestBed.inject(AnnouncerService).message();
 }
 
 /** Renders the board with its game paused under way. */
@@ -205,6 +212,47 @@ describe("BoardComponent", () => {
       outcome: game.outcome(),
       focused: document.activeElement,
     }).toEqual({ outcome: "playing", focused: board });
+  });
+
+  describe("tells a screen reader", () => {
+    it("nothing of what starts the game behind its card", async () => {
+      await renderBoard();
+
+      expect(announced()).toBe("");
+    });
+
+    it("what starts it once Play puts the card away, by the names of the keys", async () => {
+      const { detectChanges } = await renderBoard();
+
+      await userEvent.click(screen.getByRole("button", { name: "Play" }));
+      detectChanges();
+
+      expect(announced()).toBe("Press Left or Right to start.");
+    });
+
+    it("what starts it by the way the player slides by touch", async () => {
+      installFakeViewport(390, 844).setCoarsePointer(true);
+      const { detectChanges } = await renderBoard();
+      TestBed.inject(SettingsService).update({ way: "buttons" });
+
+      await userEvent.click(screen.getByRole("button", { name: "Play" }));
+      detectChanges();
+
+      expect(announced()).toBe("Tap an arrow to start.");
+    });
+
+    it("no more of it as a setting that has no part in it changes", async () => {
+      installFakeViewport(390, 844).setCoarsePointer(true);
+      const { detectChanges } = await renderBoard();
+      await userEvent.click(screen.getByRole("button", { name: "Play" }));
+      detectChanges();
+
+      TestBed.inject(SettingsService).update({ sound: false });
+      detectChanges();
+
+      // The announcer marks words said twice in a row, so these are the first.
+      expect(announced()).toBe("Drag to start.");
+    });
   });
 
   it("asks before New game on Paused's card throws the game away", async () => {

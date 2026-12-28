@@ -5,10 +5,12 @@ import {
   computed,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   viewChild,
 } from "@angular/core";
+import { GameViewportService } from "@fz/game-ui/viewport";
 import {
   CanvasCardsComponent,
   PhaserCanvasComponent,
@@ -19,6 +21,7 @@ import {
   settledPictures,
 } from "@fz/phaser/canvas";
 import { cssRectStyle, rectAttribute } from "@fz/phaser/layout";
+import { AnnouncerService } from "@fz/ui/announcer";
 import { ThemeService } from "@fz/ui/theme";
 import { STILL } from "../../rules/you/steer";
 import type { FuzzSnoozeSceneOptions } from "../../scene/fuzz_snooze_scene";
@@ -27,6 +30,7 @@ import { type CssLayout, cssLayoutOf, layoutOf } from "../../view/board/layout";
 import { ART_ROLES, artPalette } from "../../view/colors/art_palette";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { TuningService } from "../debug/tuning.service";
+import { type Prompt, promptFor } from "../line/prompt";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
 import { type BoardCard, BoardCardComponent } from "./board_card.component";
@@ -42,6 +46,10 @@ import { type ShownField, showAlike, shownField } from "./shown_field";
  *
  * Nothing the player steers by starts the game behind the card it starts
  * from: only from Play, or Enter, does the field wait for a key or a touch.
+ *
+ * It has a screen reader told what starts or resumes the game, rather than
+ * the line that shows it, which is made anew as a phone is turned and would
+ * say it again.
  *
  * The board is an application to assistive technology, named for the sky
  * and described by its keys, so a screen reader hands it the arrow keys
@@ -68,6 +76,8 @@ export class BoardComponent {
   private readonly canvas = viewChild.required(PhaserCanvasComponent);
   private readonly game = inject(GameService);
   private readonly settings = inject(SettingsService);
+  private readonly announcer = inject(AnnouncerService);
+  private readonly viewport = inject(GameViewportService);
   private readonly held = inject(SHARED_HELD_WAYS);
   private readonly feel = inject(TuningService).feel;
 
@@ -86,9 +96,11 @@ export class BoardComponent {
   /** The device pixels to a CSS pixel the canvas renders at, as the board last measured it, or as the display has it until then, which the layout check reads. */
   protected readonly pixelRatio = this.room.pixelRatio;
 
-  private readonly shownState = signal(this.shownNow(), { equal: showAlike });
+  private readonly shownState = linkedSignal(() => this.shownNow(), {
+    equal: showAlike,
+  });
 
-  /** The game as what stands around the sky shows it, as the last frame left it. */
+  /** The game as what stands around the sky shows it: as the last frame left it, or as it stood when it came on the board after that. */
   readonly shown = this.shownState.asReadonly();
 
   /** Where the scene last laid the sky out, in CSS pixels on the canvas. */
@@ -136,6 +148,18 @@ export class BoardComponent {
   readonly inPlay = computed(
     () => this.game.drawn() && !this.game.ended() && this.card() === null,
   );
+
+  /** The way the player slides on a touch screen, or null where there are keys. */
+  private readonly touchWay = computed(() =>
+    this.viewport.isTouchScreen() ? this.settings.settings().way : null,
+  );
+
+  /** What asks for the move that starts or resumes the game, or null while nothing waits for one. */
+  readonly prompt = computed<Prompt | null>(() => {
+    const { waitsTo } = this.shown();
+    if (!this.inPlay() || waitsTo === null) return null;
+    return promptFor(waitsTo, this.touchWay());
+  });
 
   /**
    * The colors the game is drawn in, from the palette on the page, a new
@@ -201,10 +225,18 @@ export class BoardComponent {
   );
 
   constructor() {
-    // Nothing goes on before the scene that moves it is drawn. After
-    // rendering, since the canvas's state needs the scene it is given.
+    // Both after rendering, since the canvas's state needs the scene it is
+    // given. Nothing goes on before the scene that moves it is drawn, and this
+    // comes first, as a game counts as drawn until it is told otherwise.
     afterRenderEffect(() => {
       this.game.setDrawn(this.canvas().state() === "ready");
+    });
+    afterRenderEffect(() => {
+      // Said again for a new game begun as the last one waited too, since what
+      // was said is cleared as a game begins.
+      this.game.runs();
+      const prompt = this.prompt();
+      if (prompt !== null) this.announcer.say(prompt.said);
     });
   }
 

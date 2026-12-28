@@ -21,6 +21,7 @@ import {
   collectErrors,
   provideFakePhaserCanvas,
   runShownScene,
+  resize,
   watchResizes,
 } from "@fz/phaser/testing";
 import { paintRoles } from "@fz/style/testing";
@@ -353,6 +354,25 @@ describe("AppComponent", () => {
       expect(TestBed.inject(AnnouncerService).message()).toBe(
         "Press Left or Right to start.",
       );
+    });
+
+    it("has it told once, however often the phone is turned", async () => {
+      const user = userEvent.setup();
+      await renderApp();
+      const board = screen.getByRole("application");
+      resize(board, 390, 784);
+      await user.click(screen.getByRole("button", { name: "Play" }));
+      TestBed.tick();
+      const upright = document.querySelector("app-line");
+
+      resize(board, 844, 330);
+      TestBed.tick();
+
+      // The announcer marks words said twice in a row, so these are the first.
+      expect(TestBed.inject(AnnouncerService).message()).toBe(
+        "Press Left or Right to start.",
+      );
+      expect(document.querySelector("app-line")).not.toBe(upright);
     });
 
     it("shows the buttons to slide by where the settings have the player use them", async () => {

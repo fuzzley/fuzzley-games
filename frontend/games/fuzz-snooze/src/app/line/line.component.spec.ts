@@ -1,10 +1,7 @@
-import { TestBed } from "@angular/core/testing";
-import { installFakeViewport } from "@fz/game-ui/testing";
-import { AnnouncerService } from "@fz/ui/announcer";
 import { render, screen } from "@testing-library/angular";
-import type { TouchWay } from "../../view/input/touch";
 import type { ShownField } from "../board/shown_field";
 import { LineComponent } from "./line.component";
+import type { Prompt } from "./prompt";
 
 /** A game well under way, with nothing to say. */
 const UNDER_WAY: ShownField = {
@@ -16,16 +13,19 @@ const UNDER_WAY: ShownField = {
   charge: 40,
 };
 
+/** What asks for the move that starts the game. */
+const TO_START: Prompt = { shown: "Tap to start.", said: "Said to start." };
+
 /** Renders the line of a game under way, some of it changed. */
 async function renderLine(
   change: Partial<ShownField>,
   {
-    way = "drag",
+    prompt = null,
     inPlay = true,
-  }: { readonly way?: TouchWay; readonly inPlay?: boolean } = {},
+  }: { readonly prompt?: Prompt | null; readonly inPlay?: boolean } = {},
 ): Promise<void> {
   await render(LineComponent, {
-    inputs: { shown: { ...UNDER_WAY, ...change }, way, inPlay, runs: 0 },
+    inputs: { shown: { ...UNDER_WAY, ...change }, prompt, inPlay },
   });
 }
 
@@ -34,34 +34,14 @@ function said(): string | null {
   return screen.queryByRole("paragraph")?.textContent ?? null;
 }
 
-/** Returns what a screen reader was last told. */
-function announced(): string {
-  return TestBed.inject(AnnouncerService).message();
-}
-
 describe("LineComponent", () => {
-  it("says which keys start the game while it holds still", async () => {
-    await renderLine({ waitsTo: "start", newFlock: "Rolling over" });
+  it("asks for the move that starts the game, over naming its flock", async () => {
+    await renderLine(
+      { waitsTo: "start", newFlock: "Rolling over" },
+      { prompt: TO_START },
+    );
 
-    expect(said()).toBe("Press ← or → to start.");
-  });
-
-  it("says they resume it after a pause", async () => {
-    await renderLine({ waitsTo: "resume" });
-
-    expect(said()).toBe("Press ← or → to resume.");
-  });
-
-  it.each([
-    ["drag", "Drag to start."],
-    ["buttons", "Tap an arrow to start."],
-    ["tap", "Tap to start."],
-  ] as const)("says what starts it by touch: %s", async (way, words) => {
-    installFakeViewport(390, 844).setCoarsePointer(true);
-
-    await renderLine({ waitsTo: "start" }, { way });
-
-    expect(said()).toBe(words);
+    expect(said()).toBe("Tap to start.");
   });
 
   it("names the flock a wave brings, over Jolt being ready", async () => {
@@ -100,34 +80,8 @@ describe("LineComponent", () => {
   });
 
   it("says nothing while the game takes no steering, as under a card", async () => {
-    await renderLine({ waitsTo: "start", charge: 100 }, { inPlay: false });
+    await renderLine({ charge: 100 }, { inPlay: false });
 
     expect(said()).toBeNull();
-  });
-
-  it("has a screen reader say what goes on with the game, as nothing else does", async () => {
-    installFakeViewport(390, 844).setCoarsePointer(true);
-
-    await renderLine({ waitsTo: "resume" }, { way: "buttons" });
-
-    expect(announced()).toBe("Tap an arrow to resume.");
-  });
-
-  it("has it name the keys, which it may not read as arrows", async () => {
-    await renderLine({ waitsTo: "start" });
-
-    expect(announced()).toBe("Press Left or Right to start.");
-  });
-
-  it("has it say nothing of the rest, which the game does", async () => {
-    await renderLine({ newFlock: "Rolling over", charge: 100 });
-
-    expect(announced()).toBe("");
-  });
-
-  it("has it say nothing under a card", async () => {
-    await renderLine({ waitsTo: "start" }, { inPlay: false });
-
-    expect(announced()).toBe("");
   });
 });

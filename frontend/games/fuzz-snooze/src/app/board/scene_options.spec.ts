@@ -1,6 +1,8 @@
 import { TestBed } from "@angular/core/testing";
 import { shellSpecProviders } from "@fz/game-ui/testing";
 import { FakePhaserCanvas, provideFakePhaserCanvas } from "@fz/phaser/testing";
+import { AnnouncerService } from "@fz/ui/announcer";
+import { ConfirmService } from "@fz/ui/confirm";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
@@ -69,6 +71,21 @@ function pressEnter(options: FuzzSnoozeSceneOptions): void {
   TestBed.tick();
 }
 
+/** Renders the board, and has its game started and then paused. */
+async function renderPaused(): ReturnType<typeof renderScene> {
+  const scene = await renderScene();
+  pressEnter(scene.options);
+  playFrame(scene.options, SPARKING);
+  scene.options.command("pause");
+  TestBed.tick();
+  return scene;
+}
+
+/** Returns what a screen reader was last told. */
+function announced(): string {
+  return TestBed.inject(AnnouncerService).message();
+}
+
 /** Returns the text of the card over the sky, or null for none. */
 function shownCard(): string | null {
   return document.querySelector("app-board-card")?.textContent.trim() ?? null;
@@ -122,6 +139,30 @@ describe("the board's scene", () => {
     playFrame(options, SPARKING);
 
     expect(board.shown()).toBe(before);
+  });
+
+  it("has a screen reader told what resumes a paused game", async () => {
+    const { options } = await renderPaused();
+
+    pressEnter(options);
+    playFrame(options, STILL);
+
+    expect(announced()).toBe("Press Left or Right to resume.");
+  });
+
+  it("asks for what starts a new game, before its first frame too, though the last one waited to be resumed", async () => {
+    const { board, options } = await renderPaused();
+    pressEnter(options);
+    playFrame(options, STILL);
+    vi.spyOn(TestBed.inject(ConfirmService), "ask").mockResolvedValue(true);
+
+    await TestBed.inject(GameService).newGame();
+    TestBed.tick();
+
+    expect([board.prompt()?.said, announced()]).toEqual([
+      "Press Left or Right to start.",
+      "Press Left or Right to start.",
+    ]);
   });
 
   describe("takes steering", () => {

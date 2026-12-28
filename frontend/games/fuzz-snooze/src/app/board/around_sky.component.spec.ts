@@ -42,10 +42,10 @@ async function renderAround(
     inputs: {
       layout,
       shown: { ...UNDER_WAY, ...shown },
+      prompt: null,
       best: 21_350,
       way,
       inPlay: true,
-      runs: 0,
     },
   });
 }

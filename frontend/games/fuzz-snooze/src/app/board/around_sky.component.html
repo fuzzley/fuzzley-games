@@ -31,12 +31,7 @@
 </ng-template>
 
 <ng-template #line>
-  <app-line
-    [shown]="shown()"
-    [way]="way()"
-    [inPlay]="inPlay()"
-    [runs]="runs()"
-  />
+  <app-line [shown]="shown()" [prompt]="prompt()" [inPlay]="inPlay()" />
 </ng-template>
 
 <ng-template #strip>

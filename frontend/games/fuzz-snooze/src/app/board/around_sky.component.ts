@@ -8,6 +8,7 @@ import { JoltComponent } from "../controls/jolt.component";
 import { KeysComponent } from "../controls/keys.component";
 import { StripComponent } from "../controls/strip.component";
 import { LineComponent } from "../line/line.component";
+import type { Prompt } from "../line/prompt";
 import { ReadoutsComponent } from "../readouts/readouts.component";
 import type { ShownField } from "./shown_field";
 
@@ -58,6 +59,9 @@ export class AroundSkyComponent {
   /** The game as it is shown. */
   readonly shown = input.required<ShownField>();
 
+  /** What asks for the player's next move, or null while the game goes on. */
+  readonly prompt = input.required<Prompt | null>();
+
   /** The best score kept at the speed played at, this game's among them once it has ended, or null while there is none. */
   readonly best = input.required<number | null>();
 
@@ -66,9 +70,6 @@ export class AroundSkyComponent {
 
   /** Whether the game takes what the player steers by. */
   readonly inPlay = input.required<boolean>();
-
-  /** How many games have begun. */
-  readonly runs = input.required<number>();
 
   /** Emits after a press on a button with a finger or a mouse, for the board to take the focus. */
   readonly handBack = output();
