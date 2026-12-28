@@ -148,7 +148,7 @@ export const SLIDER_NAMES: Readonly<Record<keyof TunedNumbers, string>> = {
   leanDegrees: "Lean: for each width a second",
   leanMostDegrees: "Lean: most",
   pushLeanDegrees: "Push: how far you lean",
-  nudge: "Slide: one press of a button",
+  nudge: "Slide: a press with no hold",
   napperLeanDegrees: "Push: how far it leans away",
   napperLift: "Push: how far its fur rises",
   napperHangs: "On the rug: lies low by",

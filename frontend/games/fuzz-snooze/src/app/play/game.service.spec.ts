@@ -173,7 +173,7 @@ describe("GameService", () => {
 
     await game.newGame();
 
-    expect({ side: held.side, jolt: held.takeJolt() }).toEqual({
+    expect({ side: held.side, jolt: held.takePresses().jolt }).toEqual({
       side: 0,
       jolt: false,
     });

@@ -9,6 +9,7 @@ import {
   untracked,
 } from "@angular/core";
 import { IconComponent } from "@fz/ui/icon";
+import type { HeldWay } from "../../view/input/held_ways";
 import type { TouchWay } from "../../view/input/touch";
 import { SHARED_HELD_WAYS } from "./held_ways";
 import { ThumbButtonDirective } from "./thumb_button.directive";
@@ -16,13 +17,12 @@ import { ThumbButtonDirective } from "./thumb_button.directive";
 /** Describes a button to slide by. */
 interface SlideButton {
   readonly way: "left" | "right";
-  readonly side: -1 | 1;
   readonly name: string;
 }
 
 const SLIDE_BUTTONS: readonly SlideButton[] = [
-  { way: "left", side: -1, name: "Slide left" },
-  { way: "right", side: 1, name: "Slide right" },
+  { way: "left", name: "Slide left" },
+  { way: "right", name: "Slide right" },
 ];
 
 /** What a finger does on the strip to slide you, by each way to slide by touch, or null where buttons stand on it. */
@@ -32,15 +32,15 @@ const HINTS: Readonly<Record<TouchWay, string | null>> = {
   buttons: null,
 };
 
-/** The hold, in milliseconds, under which the game may never have seen a button held: a frame at 30 a second, as on a phone saving its power. */
-const LONG_FRAME_MS = 1000 / 30;
+/** The hold, in milliseconds, under which a press is too short for a finger's: a switch's or a screen reader's, which holds nothing though a frame may have come in it. */
+const NO_HOLD_MS = 1000 / 30;
 
 /**
  * Shows the strip for a thumb: what a finger does there to slide you, which
  * the board under it hears, or the two buttons to slide by.
  *
  * A slide button held slides you and sends up sparks. One pressed with no
- * hold, as from the keyboard or a screen reader, slides you a step.
+ * hold, as from the keyboard or a screen reader, nudges you and sends up one.
  */
 @Component({
   selector: "app-strip",
@@ -79,24 +79,29 @@ export class StripComponent {
 
   /** Takes a button held. */
   protected hold(button: SlideButton): void {
-    this.held.press(nameOf(button), [button.way, "sparks"]);
+    this.held.press(nameOf(button), askedBy(button));
   }
 
-  /** Lets go of a button, having slid you a step if it was held too short to be seen. */
+  /** Lets go of a button, held for so long. */
   protected release(button: SlideButton, heldMs: number): void {
-    this.held.release(nameOf(button));
-    if (heldMs < LONG_FRAME_MS) this.nudge(button);
+    const wasTap = this.held.release(nameOf(button));
+    if (!wasTap && heldMs < NO_HOLD_MS) this.tap(button);
   }
 
-  /** Slides you a step. */
-  protected nudge({ side }: SlideButton): void {
-    this.held.nudge(side);
+  /** Takes a button pressed with no hold. */
+  protected tap(button: SlideButton): void {
+    this.held.tap(askedBy(button));
   }
 
   /** Lets go of both buttons. */
   private letGo(): void {
-    for (const button of SLIDE_BUTTONS) this.held.release(nameOf(button));
+    for (const button of SLIDE_BUTTONS) this.held.forget(nameOf(button));
   }
+}
+
+/** Returns what a button asks for: its way, and sparks. */
+function askedBy({ way }: SlideButton): readonly HeldWay[] {
+  return [way, "sparks"];
 }
 
 /** Returns what a button's hold goes by, a name no key has. */

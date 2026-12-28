@@ -67,7 +67,7 @@ describe("JoltComponent", () => {
     await userEvent.pointer({ keys: "[TouchA>]", target: jolt() });
 
     expect({
-      asked: TestBed.inject(SHARED_HELD_WAYS).takeJolt(),
+      asked: TestBed.inject(SHARED_HELD_WAYS).takePresses().jolt,
       handedBack: handBack.mock.calls.length,
     }).toEqual({ asked: true, handedBack: 1 });
   });
@@ -78,7 +78,7 @@ describe("JoltComponent", () => {
 
     await userEvent.keyboard("{Enter}");
 
-    expect(TestBed.inject(SHARED_HELD_WAYS).takeJolt()).toBe(true);
+    expect(TestBed.inject(SHARED_HELD_WAYS).takePresses().jolt).toBe(true);
   });
 
   it("asks for none while dim", async () => {
@@ -86,6 +86,6 @@ describe("JoltComponent", () => {
 
     await userEvent.click(jolt());
 
-    expect(TestBed.inject(SHARED_HELD_WAYS).takeJolt()).toBe(false);
+    expect(TestBed.inject(SHARED_HELD_WAYS).takePresses().jolt).toBe(false);
   });
 });

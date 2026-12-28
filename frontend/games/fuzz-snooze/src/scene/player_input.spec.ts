@@ -183,7 +183,7 @@ describe("the shell's part in the steering", () => {
     const from = sky.shell.field.you.x;
     sky.shell.tunedFeel = { ...PINNED_FEEL, nudge: 2 };
 
-    sky.shell.held.nudge(1);
+    sky.shell.held.tap(["right"]);
 
     expect(steerNext(sky)?.to).toBeCloseTo(from + 2, 9);
   });

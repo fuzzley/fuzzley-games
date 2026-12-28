@@ -142,7 +142,7 @@ export interface Feel {
   readonly leanMostDegrees: number;
   /** How far you lean into a napper as you push it. */
   readonly pushLeanDegrees: number;
-  /** How far a slide button slides you where it is clicked without a hold, as a keyboard or a screen reader presses it. */
+  /** How far a slide button slides you where it is pressed with no hold, as a switch or a screen reader presses it, and a key let go before a frame sees it. */
   readonly nudge: number;
   /** How far a napper leans away from you as it is about to wake, less the less you have pushed it. */
   readonly napperLeanDegrees: number;

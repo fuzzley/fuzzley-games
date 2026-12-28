@@ -41,10 +41,10 @@ export class Steering {
   }
 
   /**
-   * Returns the steering for a frame, once a frame, taking the jolt and the
-   * clicks since the last: the object returned is the same each frame.
+   * Returns the steering for a frame, once a frame, taking the presses since
+   * the last: the object returned is the same each frame.
    *
-   * @param feel How far a slide button clicked without a hold slides you.
+   * @param feel How far a press with no hold slides you.
    */
   read(
     field: FieldView,
@@ -54,13 +54,14 @@ export class Steering {
     const { held, slide, steer } = this;
     // The fingers first, as they forget where they sent you once let go of.
     const fingerDown = this.fingers.read();
-    slide.moveBy(held.takeNudges() * nudge);
+    const pressed = held.takePresses();
+    slide.moveBy(pressed.nudges * nudge);
     steer.way = held.side;
     if (steer.way !== 0) slide.stop();
     steer.to = slide.read(field);
-    steer.sparks = held.sparks || fingerDown;
+    steer.sparks = held.sparks || pressed.sparks || fingerDown;
     steer.alwaysSpark = alwaysSpark;
-    steer.jolt = held.takeJolt();
+    steer.jolt = pressed.jolt;
     return steer;
   }
 }

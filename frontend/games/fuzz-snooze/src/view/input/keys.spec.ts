@@ -18,9 +18,10 @@ function key(code: string, otherwise: Partial<KeyPress> = {}): KeyPress {
 /** What a player who presses nothing asks for. */
 const NOTHING = { side: 0, sparks: false, jolt: false };
 
-/** Returns what is asked for, taking the jolt. */
+/** Returns what a frame sees held, and whether Jolt was pressed since the last. */
 function askedOf(held: HeldWays): typeof NOTHING {
-  return { side: held.side, sparks: held.sparks, jolt: held.takeJolt() };
+  const { side, sparks } = held;
+  return { side, sparks, jolt: held.takePresses().jolt };
 }
 
 describe("KeyReader", () => {
@@ -41,7 +42,7 @@ describe("KeyReader", () => {
   });
 
   it.each(["ArrowLeft", "KeyD", "Space"])(
-    "asks for nothing once %s is let go",
+    "holds nothing once %s is let go",
     (code) => {
       const held = new HeldWays();
       const keys = new KeyReader(held);
@@ -68,11 +69,11 @@ describe("KeyReader", () => {
     const held = new HeldWays();
     const keys = new KeyReader(held);
     keys.press(key("KeyX"));
-    held.takeJolt();
+    held.takePresses();
 
     const steers = keys.press(key("KeyX", { repeat: true }));
 
-    expect([steers, held.takeJolt()]).toEqual([true, false]);
+    expect([steers, held.takePresses().jolt]).toEqual([true, false]);
   });
 
   it("asks for nothing by a key held since before all was let go of, though it repeats", () => {

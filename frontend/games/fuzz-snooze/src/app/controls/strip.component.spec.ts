@@ -6,10 +6,27 @@ import {
   screen,
 } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
-import type { HeldWays } from "../../view/input/held_ways";
+import type { HeldWays, Presses } from "../../view/input/held_ways";
 import type { TouchWay } from "../../view/input/touch";
 import { SHARED_HELD_WAYS } from "./held_ways";
 import { StripComponent } from "./strip.component";
+
+/** Describes what a player asks for: the way held, and what was pressed since the last frame. */
+interface Asked {
+  readonly side: number;
+  readonly presses: Presses;
+}
+
+/** What a player who holds nothing and pressed nothing asks for. */
+const NOTHING: Asked = {
+  side: 0,
+  presses: { jolt: false, sparks: false, nudges: 0 },
+};
+
+/** Returns what a frame reads the player as asking for. */
+function askedOf(held: HeldWays): Asked {
+  return { side: held.side, presses: held.takePresses() };
+}
 
 /** What a spec gets back from rendering the strip. */
 interface RenderedStrip {
@@ -57,13 +74,14 @@ function landRight(finger = 1): void {
   fireEvent.pointerDown(right(), { button: 0, pointerId: finger });
 }
 
-/** Presses the button that slides you right for so long, by the time each event says it came, which is no time apart in a spec. */
-function pressRightFor(heldMs: number): void {
+/** Presses the button that slides you right for so long, by the time each event says it came, with a frame between the two. */
+function pressRightFor(heldMs: number, held: HeldWays): void {
   const landing = createEvent.pointerDown(right(), { button: 0 });
   const lifting = createEvent.pointerUp(right());
   Object.defineProperty(landing, "timeStamp", { value: 1000 });
   Object.defineProperty(lifting, "timeStamp", { value: 1000 + heldMs });
   fireEvent(right(), landing);
+  held.takePresses();
   fireEvent(right(), lifting);
 }
 
@@ -106,7 +124,7 @@ describe("StripComponent", () => {
     it("stops as the finger lifts", async () => {
       const { held } = await renderStrip("buttons");
 
-      pressRightFor(200);
+      pressRightFor(200, held);
 
       expect({ side: held.side, sparks: held.sparks }).toEqual({
         side: 0,
@@ -114,36 +132,49 @@ describe("StripComponent", () => {
       });
     });
 
-    it("slides you no step more for a finger held there", async () => {
+    it("asks for nothing more as a finger held there lifts", async () => {
       const { held } = await renderStrip("buttons");
 
-      pressRightFor(200);
+      pressRightFor(200, held);
 
-      expect(held.takeNudges()).toBe(0);
+      expect(askedOf(held)).toEqual(NOTHING);
     });
 
     it.each([
       ["Slide left", -1],
       ["Slide right", 1],
-    ])("slides you a step at Enter on %s", async (name, step) => {
+    ])(
+      "nudges you and sends up a spark at Enter on %s",
+      async (name, nudges) => {
+        const { held } = await renderStrip("buttons");
+        screen.getByRole("button", { name }).focus();
+
+        await userEvent.keyboard("{Enter}");
+
+        expect(held.takePresses()).toMatchObject({
+          sparks: true,
+          nudges,
+        });
+      },
+    );
+
+    it("does as much for a press too short for a finger's, as a screen reader's, though a frame came in it", async () => {
       const { held } = await renderStrip("buttons");
-      screen.getByRole("button", { name }).focus();
 
-      await userEvent.keyboard("{Enter}");
-
-      expect(held.takeNudges()).toBe(step);
-    });
-
-    it("slides you a step for a press too short for the game to see, as a screen reader's", async () => {
-      const { held } = await renderStrip("buttons");
-
-      pressRightFor(1);
+      pressRightFor(1, held);
       fireEvent.click(right(), { detail: 1 });
 
-      expect({ side: held.side, step: held.takeNudges() }).toEqual({
-        side: 0,
-        step: 1,
-      });
+      expect(held.takePresses()).toMatchObject({ sparks: true, nudges: 1 });
+    });
+
+    it("counts such a press once where no frame came in it", async () => {
+      const { held } = await renderStrip("buttons");
+
+      landRight();
+      fireEvent.pointerUp(right(), { pointerId: 1 });
+      fireEvent.click(right(), { detail: 1 });
+
+      expect(held.takePresses()).toMatchObject({ sparks: true, nudges: 1 });
     });
 
     it("hands the board the focus as a finger lands", async () => {
@@ -166,7 +197,7 @@ describe("StripComponent", () => {
 
       change({ inPlay: false });
 
-      expect(held.side).toBe(0);
+      expect(askedOf(held)).toEqual(NOTHING);
     });
 
     it("hears the next finger once the game goes on, though the last one's lift was lost", async () => {
@@ -186,7 +217,7 @@ describe("StripComponent", () => {
 
       change({ way: "drag" });
 
-      expect(held.side).toBe(0);
+      expect(askedOf(held)).toEqual(NOTHING);
     });
 
     it("lets go of a button held as the strip goes", async () => {
@@ -195,7 +226,7 @@ describe("StripComponent", () => {
 
       destroy();
 
-      expect(held.side).toBe(0);
+      expect(askedOf(held)).toEqual(NOTHING);
     });
   });
 });

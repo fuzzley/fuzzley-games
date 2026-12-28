@@ -7,8 +7,10 @@ import {
 } from "../../rules/field/field";
 import { PINNED_TUNING } from "../../rules/tuning";
 import { STILL, type Steer } from "../../rules/you/steer";
+import { builtField } from "../../testing/built_field";
 import { acrossOf, layoutOf } from "../board/layout";
 import { PINNED_FEEL } from "../feel";
+import { SnoozePlay } from "../snooze_play";
 import type { PointerView } from "./fingers";
 import { HeldWays } from "./held_ways";
 import type { KeyPress } from "./keys";
@@ -44,11 +46,16 @@ interface Seat {
   readonly field: Field;
 }
 
-/** Returns a steering of a new game's field, with you at 4 widths. */
-function newSeat(): Seat {
-  const held = new HeldWays();
+/** Returns a new game's field, with you at 4 widths. */
+function newField(): Field {
   const field = layOut(1, "normal", PINNED_TUNING);
   field.you.x = 4;
+  return field;
+}
+
+/** Returns a steering of a field, a new game's unless given another. */
+function newSeat(field = newField()): Seat {
+  const held = new HeldWays();
   return { held, steering: new Steering(held, SKY), field };
 }
 
@@ -107,6 +114,38 @@ const OF_BUTTON: Press = {
   },
 };
 
+/** How far apart presses are, in seconds: longer than a spark is in the air, as another waits for that. */
+const PRESS_EVERY_S = 1.51;
+
+/**
+ * Plays a field no flock comes to by a press again and again, the first
+ * ending its wait, each held over so many frames, and returns how many sparks
+ * went up.
+ */
+function sparksFrom(
+  { down, up }: Press,
+  presses: number,
+  framesHeld: number,
+  framesASecond: number,
+): number {
+  const seat = newSeat(builtField({ waiting: true }));
+  seat.field.gap = Infinity;
+  const play = new SnoozePlay(seat.field);
+  const playFrames = (frames: number): void => {
+    for (let frame = 0; frame < frames; frame++) {
+      const steer = seat.steering.read(seat.field, DEFAULT_TOUCH, PINNED_FEEL);
+      play.advance(1000 / framesASecond, steer, () => undefined);
+    }
+  };
+  for (let press = 0; press < presses; press++) {
+    down(seat);
+    playFrames(framesHeld);
+    up(seat);
+    playFrames(Math.round(PRESS_EVERY_S * framesASecond) - framesHeld);
+  }
+  return seat.field.tally.sparks;
+}
+
 describe("Steering", () => {
   it("asks for nothing while the player does nothing", () => {
     expect(read(newSeat())).toEqual(STILL);
@@ -125,6 +164,7 @@ describe("Steering", () => {
     const seat = newSeat();
     seat.steering.keys.press(key("ArrowRight"));
     seat.held.press("right button", ["right", "sparks"]);
+    read(seat);
 
     seat.steering.keys.release("ArrowRight");
 
@@ -200,22 +240,52 @@ describe("Steering", () => {
     });
   });
 
+  describe("with one pressed and let go between two frames", () => {
+    it.each([
+      { press: ofKey("ArrowLeft"), asked: { to: 3 } },
+      { press: ofKey("Space"), asked: { sparks: true } },
+      { press: ofKey("KeyX"), asked: { jolt: true } },
+      { press: OF_BUTTON, asked: { to: 3, sparks: true } },
+      { press: ofFinger("drag"), asked: { sparks: true } },
+      { press: ofFinger("tap"), asked: { to: 7, sparks: true } },
+    ])("asks for a tap's worth: $press.name", ({ press, asked }) => {
+      const seat = newSeat();
+
+      press.down(seat);
+      press.up(seat);
+
+      expect(read(seat)).toEqual({ ...STILL, ...asked });
+    });
+  });
+
+  describe.each([60, 120, 144])("on a screen of %i frames a second", (fps) => {
+    it.each([ofKey("Space"), ofFinger("drag"), OF_BUTTON])(
+      "sends up a spark for each short press of $name, the one that starts the game among them",
+      (press) => {
+        const betweenFrames = sparksFrom(press, 20, 0, fps);
+        const overOne = sparksFrom(press, 20, 1, fps);
+
+        expect([betweenFrames, overOne]).toEqual([20, 20]);
+      },
+    );
+  });
+
   describe("with a slide button clicked without a hold", () => {
     it.each([
-      ["left", [-1], 3],
-      ["right", [1], 5],
-      ["right twice", [1, 1], 6],
+      ["left", ["left"], 3],
+      ["right", ["right"], 5],
+      ["right twice", ["right", "right"], 6],
     ] as const)("slides you a nudge a click, %s", (_, clicks, to) => {
       const seat = newSeat();
 
-      for (const side of clicks) seat.held.nudge(side);
+      for (const way of clicks) seat.held.tap([way]);
 
       expect(read(seat)).toEqual({ ...STILL, to });
     });
 
     it("slides you as far as the feel has a nudge", () => {
       const { held, steering, field } = newSeat();
-      held.nudge(1);
+      held.tap(["right"]);
 
       const { to } = steering.read(field, DEFAULT_TOUCH, { nudge: 0.5 });
 
@@ -226,7 +296,7 @@ describe("Steering", () => {
       const seat = newSeat();
       seat.held.letGo();
 
-      seat.held.nudge(1);
+      seat.held.tap(["right"]);
 
       expect(read(seat)).toEqual({ ...STILL, to: 5 });
     });
@@ -234,7 +304,7 @@ describe("Steering", () => {
     it("slides you nowhere by a click while a way is held, nor once it is let go", () => {
       const seat = newSeat();
       seat.steering.keys.press(key("ArrowLeft"));
-      seat.held.nudge(1);
+      seat.held.tap(["right"]);
       const whileHeld = read(seat);
 
       seat.steering.keys.release("ArrowLeft");
@@ -244,7 +314,7 @@ describe("Steering", () => {
 
     it("slides you on to there in the frames after", () => {
       const seat = newSeat();
-      seat.held.nudge(1);
+      seat.held.tap(["right"]);
       read(seat);
       seat.field.you.x = 4.1;
 
@@ -273,7 +343,7 @@ describe("Steering", () => {
     seat.steering.keys.press(key("Space"));
     seat.steering.keys.press(key("ArrowUp"));
     seat.held.press("left button", ["left", "sparks"]);
-    seat.held.nudge(1);
+    seat.held.tap(["right"]);
 
     seat.held.letGo();
 
@@ -300,6 +370,18 @@ describe("Steering", () => {
     });
 
     it.each(PRESSES)(
+      "ends it by $name let go before the frame",
+      ({ down, up }) => {
+        const seat = newSeat();
+
+        down(seat);
+        up(seat);
+
+        expect(waitsAfterFrame(seat)).toBe(false);
+      },
+    );
+
+    it.each(PRESSES)(
       "goes on waiting after a pause for $name down since before, until it is pressed again",
       ({ down, up }) => {
         const seat = newSeat();
@@ -324,7 +406,7 @@ describe("Steering", () => {
     it("ends the wait by a slide button clicked without a hold", () => {
       const seat = newSeat();
 
-      seat.held.nudge(-1);
+      seat.held.tap(["left"]);
 
       expect(waitsAfterFrame(seat)).toBe(false);
     });
