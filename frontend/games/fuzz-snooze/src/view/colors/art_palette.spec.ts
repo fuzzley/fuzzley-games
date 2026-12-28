@@ -1,6 +1,5 @@
 import { FUZZBALL_INKS } from "@fz/phaser/color";
 import { artPalette } from "./art_palette";
-import { skyPalette } from "./palette";
 
 /** The roles of a page, as a palette's stylesheet sets them. */
 const ROLES = {
@@ -11,22 +10,23 @@ const ROLES = {
 };
 
 describe("artPalette", () => {
-  it("draws the sky as before, static in the warning color and a yawn in the muted text", () => {
+  it("draws the sky in the panel, static in the warning color and a yawn in the muted text", () => {
     const palette = artPalette(ROLES, "dark");
 
     expect(palette).toMatchObject({
-      ...skyPalette(ROLES),
+      ground: 0x182845,
       static: 0xfee267,
       yawn: 0x92a4c0,
     });
   });
 
-  it("washes the text over the sky for its specks and the rug, the fringe the most", () => {
+  it("washes the text over the sky for its edge, its specks and the rug, the fringe the most", () => {
     const roles = { ...ROLES, panel: "#000000", text: "#ffffff" };
 
-    const { speck, rug, rugBand, rugFringe } = artPalette(roles, "dark");
+    const palette = artPalette(roles, "dark");
 
-    expect({ speck, rug, rugBand, rugFringe }).toEqual({
+    expect(palette).toMatchObject({
+      edge: 0x333333,
       speck: 0x242424,
       rug: 0x141414,
       rugBand: 0x424242,
