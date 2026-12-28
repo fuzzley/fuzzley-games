@@ -1,4 +1,15 @@
-import type { Point } from "@fz/phaser/shapes";
+// The few still specks of the sky: where they lie, and the frame that each of
+// them shows.
+
+import {
+  type ArtFrame,
+  type ArtScale,
+  ORIGIN,
+  type Point,
+  centered,
+  circle,
+} from "@fz/phaser/shapes";
+import type { ArtPalette } from "../colors/art_palette";
 
 /** How large each of the sky's still specks is, its radius in widths. */
 export const SPECK_RADIUS = 0.045;
@@ -26,3 +37,11 @@ export const SPECKS: readonly Point[] = [
   { x: 2.5, y: 3.1 },
   { x: 5.4, y: 2.5 },
 ];
+
+/** Returns a speck about its middle, in a palette at a scale whose unit is a width: baked, since Phaser works a live circle's corners out anew every frame. */
+export function speckFrame(
+  { speck: color }: ArtPalette,
+  { unit }: ArtScale,
+): ArtFrame {
+  return centered("speck", [circle(ORIGIN, SPECK_RADIUS * unit, { color })]);
+}

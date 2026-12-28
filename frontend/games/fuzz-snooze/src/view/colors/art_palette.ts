@@ -25,7 +25,7 @@ export const ART_ROLES: Readonly<Record<keyof ArtRoles, PaletteRole>> = {
 
 /** Describes every color the game is drawn in, as the numbers Phaser takes, but its eyes', which the house's marks bring: the sky's, and those of all that is drawn on it. */
 export interface ArtPalette extends SkyPalette {
-  /** The few still specks in the sky, which are drawn with its ground and only decorate it: the text at a wash over the ground, as the rug's colors are, each at its own of {@link WASHES}. */
+  /** The few still specks in the sky, which only decorate it: the text at a wash over the ground, as the rug's colors are, each at its own of {@link WASHES}. */
   readonly speck: number;
   /** The rug, which you and the nappers stand out from. */
   readonly rug: number;

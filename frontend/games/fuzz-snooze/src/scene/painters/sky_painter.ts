@@ -3,13 +3,13 @@ import type { CellFit } from "@fz/phaser/layout";
 import type { GameObjects, Scene } from "phaser";
 import { RUG_HEIGHT } from "../../rules/field/sky";
 import type { FrameName } from "../../view/art/frame_names";
-import { SPECKS, SPECK_RADIUS } from "../../view/art/specks";
+import { SPECKS } from "../../view/art/specks";
 import { acrossOf, downOf } from "../../view/board/layout";
 import type { ArtPalette } from "../../view/colors/art_palette";
 import { ATLAS } from "../atlas";
 
-/** How far round a speck each corner of its outline is from the last, as a share of the circle: further than Phaser's own, whose extra corners can't be seen on one so small, yet are drawn every frame. */
-const SPECK_CORNER_EVERY = 1 / 20;
+/** The frame of the atlas that every speck shows. */
+const SPECK: FrameName = "speck";
 
 /** The rug's frame of the atlas. */
 const RUG: FrameName = "rug";
@@ -21,7 +21,7 @@ export class SkyPainter {
   /** The ground, over the edge. */
   readonly ground: GameObjects.Rectangle;
   /** The specks, over the ground. */
-  readonly specks: readonly GameObjects.Arc[];
+  readonly specks: readonly GameObjects.Image[];
   /** The rug, over the ground. */
   readonly rug: GameObjects.Image;
   /** The edge along the sky's top again, which a flock comes in from behind and a woken sleeper floats off behind. */
@@ -31,18 +31,16 @@ export class SkyPainter {
   constructor(scene: Scene, layer: GameObjects.Layer, over: GameObjects.Layer) {
     this.edge = scene.add.rectangle(0, 0, 1, 1).setOrigin(0);
     this.ground = scene.add.rectangle(0, 0, 1, 1).setOrigin(0);
-    this.specks = SPECKS.map(() =>
-      scene.add.circle(0, 0, 1).setIterations(SPECK_CORNER_EVERY),
-    );
+    this.specks = SPECKS.map(() => scene.add.image(0, 0, ATLAS, SPECK));
     this.rug = scene.add.image(0, 0, ATLAS, RUG).setOrigin(0);
     layer.add([this.edge, this.ground, ...this.specks, this.rug]);
     this.lintel = scene.add.rectangle(0, 0, 1, 1).setOrigin(0);
     over.add(this.lintel);
   }
 
-  /** Puts the sky where a layout has it, the rug drawn so many times the size it was baked at. */
+  /** Puts the sky where a layout has it, the specks and the rug drawn so many times the size they were baked at. */
   place(layout: CellFit, zoom: number): void {
-    const { x, y, cell, width, height, frame } = layout;
+    const { x, y, width, height, frame } = layout;
     this.edge
       .setPosition(x - frame, y - frame)
       .setSize(width + 2 * frame, height + 2 * frame);
@@ -54,16 +52,15 @@ export class SkyPainter {
       const place = itemAt(SPECKS, at);
       speck
         .setPosition(acrossOf(layout, place.x), downOf(layout, place.y))
-        .setRadius(SPECK_RADIUS * cell);
+        .setScale(zoom);
     });
     this.rug.setPosition(x, downOf(layout, RUG_HEIGHT)).setScale(zoom);
   }
 
-  /** Colors what isn't baked: the ground, its edge and its specks. */
+  /** Colors what isn't baked: the ground and its edge. */
   paint(palette: ArtPalette): void {
     this.edge.setFillStyle(palette.edge);
     this.lintel.setFillStyle(palette.edge);
     this.ground.setFillStyle(palette.ground);
-    for (const speck of this.specks) speck.setFillStyle(palette.speck);
   }
 }

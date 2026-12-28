@@ -50,6 +50,13 @@ handler: at 60 to 120 events a second, that turns into pauses for garbage
 collection mid-gesture. Keep a scratch object, such as one `Geom.Rectangle`,
 and write to it each time.
 
+A shape drawn from an outline (`add.circle()`, `add.ellipse()`,
+`add.polygon()`) allocates though it lies still, since Phaser works its
+corners out into new lists every frame: sixteen circles cut down to 20
+corners each made 47 kB a frame, and Phaser gives a circle about 100. Bake
+it into the atlas and show an image of it, as Fuzz Snooze's specks are
+(`frontend/games/fuzz-snooze/src/view/art/specks.ts`).
+
 ## 4. Pooled objects
 
 - **Pool what comes and goes often.** Take a burst of sprites from a `Group`

@@ -13,6 +13,7 @@ import {
   startSky,
   stillShell,
 } from "../testing/fake_shell";
+import { SPECKS } from "../view/art/specks";
 import {
   type SkyLayout,
   acrossOf,
@@ -252,7 +253,7 @@ describe("FuzzSnoozeScene", () => {
       ]);
     });
 
-    it("draws a frame's lists over the rug and over each other, in the order the frame has them", async () => {
+    it("draws a frame's lists over the specks and the rug and over each other, in the order the frame has them", async () => {
       const { shell, run, scene } = await startSky(
         stillShell({ sparks: [{ x: 2, y: 5 }], yawns: [{ x: 6, y: 5 }] }),
       );
@@ -264,6 +265,7 @@ describe("FuzzSnoozeScene", () => {
         .filter(({ visible }) => visible)
         .map(({ frame }) => frame.name);
       expect(shown).toEqual([
+        ...SPECKS.map(() => "speck"),
         "rug",
         "you-0",
         "eyes-rest",

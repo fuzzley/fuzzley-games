@@ -1,5 +1,7 @@
 import { RUG_HEIGHT, SKY_HEIGHT, SKY_WIDTH } from "../../rules/field/sky";
-import { SPECKS, SPECK_RADIUS } from "./specks";
+import type { FrameName } from "./frame_names";
+import { SPECKS, SPECK_RADIUS, speckFrame } from "./specks";
+import { SPEC_PALETTE, SPEC_SCALE } from "./testing/art_frames";
 
 describe("SPECKS", () => {
   it("lie whole in the sky, over the rug", () => {
@@ -34,5 +36,27 @@ describe("SPECKS", () => {
     );
 
     expect(Math.min(...gaps)).toBeGreaterThan(1.5);
+  });
+});
+
+describe("speckFrame", () => {
+  it("draws one disc in the specks' ink, 0.09 widths across, about the middle of its frame", () => {
+    const { name, width, height, commands } = speckFrame(
+      SPEC_PALETTE,
+      SPEC_SCALE,
+    );
+
+    expect({ name, commands }).toEqual({
+      name: "speck" satisfies FrameName,
+      commands: [
+        {
+          kind: "circle",
+          x: width / 2,
+          y: height / 2,
+          radius: 4.5,
+          color: SPEC_PALETTE.speck,
+        },
+      ],
+    });
   });
 });

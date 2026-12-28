@@ -1,6 +1,7 @@
 // The names of the atlas's frames, the one list the art draws, the scene
 // bakes and the frame it is handed names: each fuzzball's body as its fur
-// stands, the eyes apart from it, and all else that moves over the sky.
+// stands, the eyes apart from it, all else that moves over the sky, and what
+// lies still under it.
 
 import { keysOf, recordOf } from "@fz/core/records";
 import type { FuzzballFace } from "@fz/style/fuzzball";
@@ -151,8 +152,8 @@ export const TUFTS: Readonly<Record<SleeperKind, SpriteFrame>> = recordOf(
   (kind): SpriteFrame => `tuft-${kind}`,
 );
 
-/** Names any frame of the atlas the scene draws with: a body, the eyes, what else moves, or the rug under it all, as wide as the sky. */
-export type FrameName = BodyFrame | EyesFrame | SpriteFrame | "rug";
+/** Names any frame of the atlas the scene draws with: a body, the eyes, what else moves, or what lies still under it all, a speck of the sky or the rug, as wide as the sky. */
+export type FrameName = BodyFrame | EyesFrame | SpriteFrame | "speck" | "rug";
 
 /** Every frame of the atlas the scene draws with, once each; the pictures the shell shows are further frames of it, named in `pictures.ts`. */
 export const FRAMES: readonly FrameName[] = [
@@ -162,5 +163,6 @@ export const FRAMES: readonly FrameName[] = [
   ...EYES.map((eyes): EyesFrame => `eyes-${eyes}`),
   ...MARKS,
   ...Object.values(TUFTS),
+  "speck",
   "rug",
 ];

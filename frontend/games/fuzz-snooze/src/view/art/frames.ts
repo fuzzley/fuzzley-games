@@ -7,6 +7,7 @@ import { eyesFrames } from "./eyes";
 import { markFrames } from "./marks";
 import { pictureFrames } from "./pictures";
 import { rugFrame } from "./rug";
+import { speckFrame } from "./specks";
 import { tuftFrames } from "./tufts";
 
 /**
@@ -38,6 +39,7 @@ export function atlasFrames(
     ...eyesFrames(scale),
     ...markFrames(palette, scale),
     ...tuftFrames(palette, scale),
+    speckFrame(palette, scale),
     rugFrame(palette, scale),
     ...pictureFrames(palette, scale),
   ];

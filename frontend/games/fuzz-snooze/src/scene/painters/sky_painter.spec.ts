@@ -2,6 +2,7 @@ import type { PixelRect } from "@fz/phaser/layout";
 import { viewport } from "@fz/phaser/testing/pure";
 import type { GameObjects } from "phaser";
 import { DARK } from "../../testing/fake_shell";
+import type { FrameName } from "../../view/art/frame_names";
 import { SPECKS } from "../../view/art/specks";
 import { layoutOf } from "../../view/board/layout";
 import { runArtScene } from "../testing/art_scene";
@@ -67,24 +68,32 @@ describe("SkyPainter", () => {
     },
   );
 
-  it("draws the specks where the art has them, from the sky's foot up, as large as the sky's width makes them", async () => {
-    const { specks } = await placedSky();
+  it.each([1, 2])(
+    "draws a speck about each place the art has one, from the sky's foot up, where the art is drawn %i times as large as it was baked",
+    async (zoom) => {
+      const { specks } = await placedSky(zoom);
 
-    const { x, y, height, cell } = LAYOUT;
-    expect(
-      specks.map((speck) => ({
-        x: (speck.x - x) / cell,
-        y: (y + height - speck.y) / cell,
-        radius: speck.radius / cell,
-      })),
-    ).toEqual(
-      SPECKS.map((speck) => ({
-        x: expect.closeTo(speck.x, 9) as number,
-        y: expect.closeTo(speck.y, 9) as number,
-        radius: expect.closeTo(0.045, 9) as number,
-      })),
-    );
-  });
+      const { x, y, height, cell } = LAYOUT;
+      expect(
+        specks.map((speck) => {
+          const middle = speck.getCenter();
+          return {
+            frame: speck.frame.name,
+            x: (middle.x - x) / cell,
+            y: (y + height - middle.y) / cell,
+            scale: [speck.scaleX, speck.scaleY],
+          };
+        }),
+      ).toEqual(
+        SPECKS.map((speck) => ({
+          frame: "speck" satisfies FrameName,
+          x: expect.closeTo(speck.x, 9) as number,
+          y: expect.closeTo(speck.y, 9) as number,
+          scale: [zoom, zoom],
+        })),
+      );
+    },
+  );
 
   it("draws the ground over the edge, the specks and the rug over the ground, and the edge along the top in the layer over all else", async () => {
     const { scene, layer } = await runArtScene();
@@ -102,7 +111,7 @@ describe("SkyPainter", () => {
     ]);
   });
 
-  it("colors the ground, its edge and its specks in a palette", async () => {
+  it("colors the ground and its edge in a palette", async () => {
     const sky = await placedSky();
 
     sky.paint(DARK);
@@ -110,11 +119,9 @@ describe("SkyPainter", () => {
     expect({
       ground: sky.ground.fillColor,
       edge: [sky.edge.fillColor, sky.lintel.fillColor],
-      specks: [...new Set(sky.specks.map(({ fillColor }) => fillColor))],
     }).toEqual({
       ground: DARK.ground,
       edge: [DARK.edge, DARK.edge],
-      specks: [DARK.speck],
     });
   });
 });
