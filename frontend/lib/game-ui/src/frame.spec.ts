@@ -48,6 +48,17 @@ function topOf(css: string): readonly (CompiledLayer | string)[] {
   );
 }
 
+/** The arc of the accent that turns on a busy button, wherever it lies. */
+const BUSY_ARC = {
+  position: "absolute",
+  border: "2px solid transparent",
+  "border-radius": "50%",
+  "border-top-color": "var(--fz-accent)",
+  content: '""',
+  "pointer-events": "none",
+  animation: "fz-busy-turn 0.9s linear infinite",
+};
+
 describe("the games' global stylesheet", () => {
   const styleGlobal = compiled("fixtures/style_global.scss");
   const gameGlobal = compiled("fixtures/game_global.scss");
@@ -57,7 +68,7 @@ describe("the games' global stylesheet", () => {
     expect(gameGlobal.startsWith(styleGlobal)).toBe(true);
   });
 
-  it("then publishes the bar's size, keeps the page still, stills motion under the game's Less motion and rings a busy round button, in layers alone", () => {
+  it("then publishes the bar's size, keeps the page still, stills motion under the game's Less motion and turns an arc on a busy button, in layers alone", () => {
     expect(added).toEqual([
       {
         layer: "fz.tokens",
@@ -103,15 +114,22 @@ describe("the games' global stylesheet", () => {
           },
           {
             selector: ".fz-button-circle[aria-busy=true]::after",
+            declarations: { ...BUSY_ARC, inset: "-3px" },
+          },
+          {
+            selector:
+              ".fz-button-secondary[aria-busy=true]:not(.fz-button-circle)",
+            declarations: { position: "relative", color: "transparent" },
+          },
+          {
+            selector:
+              ".fz-button-secondary[aria-busy=true]:not(.fz-button-circle)::after",
             declarations: {
-              position: "absolute",
-              inset: "-3px",
-              border: "2px solid transparent",
-              "border-radius": "50%",
-              "border-top-color": "var(--fz-accent)",
-              content: '""',
-              "pointer-events": "none",
-              animation: "fz-busy-turn 0.9s linear infinite",
+              ...BUSY_ARC,
+              inset: "0",
+              width: "1.25em",
+              height: "1.25em",
+              margin: "auto",
             },
           },
         ],
@@ -119,7 +137,7 @@ describe("the games' global stylesheet", () => {
     ]);
   });
 
-  it("turns a busy round button's ring a whole turn at a time", () => {
+  it("turns a busy button's arc a whole turn at a time", () => {
     const turns: Record<string, string>[] = [];
     parse(gameGlobal.slice(styleGlobal.length)).walkAtRules(
       "keyframes",

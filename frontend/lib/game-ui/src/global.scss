@@ -35,24 +35,45 @@
   }
 }
 
-// A round button marked busy, as one waiting for what it opens, such as How
-// to play's chunk, ringed by an arc of the accent turning round it, so what
-// shows is what a screen reader hears. Here once, rather than in each
-// component that marks one. The reduced-motion rule stills the arc, which
-// still shows.
+// The arc of the accent that turns on a busy button.
+@mixin -busy-arc {
+  position: absolute;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  border-top-color: var(--fz-accent);
+  content: "";
+  pointer-events: none;
+  animation: fz-busy-turn 0.9s linear infinite;
+}
+
+// A button marked busy, as one waiting for what it opens, such as How to
+// play's chunk: an arc turns round a round one, and in place of a wide
+// secondary one's words and icon, so what shows is what a screen reader
+// hears. A wide one of another tone keeps its words, since the arc wouldn't
+// show on its fill. Here once, rather than in each component that marks one.
+// The reduced-motion rule stills the arc, which still shows.
 @layer fz.fragments {
   .fz-button-circle[aria-busy="true"] {
     position: relative;
 
     &::after {
-      position: absolute;
+      @include -busy-arc;
+
       inset: -3px;
-      border: 2px solid transparent;
-      border-radius: 50%;
-      border-top-color: var(--fz-accent);
-      content: "";
-      pointer-events: none;
-      animation: fz-busy-turn 0.9s linear infinite;
+    }
+  }
+
+  .fz-button-secondary[aria-busy="true"]:not(.fz-button-circle) {
+    position: relative;
+    color: transparent;
+
+    &::after {
+      @include -busy-arc;
+
+      inset: 0;
+      width: 1.25em;
+      height: 1.25em;
+      margin: auto;
     }
   }
 
