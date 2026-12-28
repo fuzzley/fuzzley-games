@@ -1,3 +1,4 @@
+import { keysOf } from "@fz/core/records";
 import type { FieldView } from "../../rules/field/field";
 import { stepsIn } from "../../rules/stepper";
 import { staticShare } from "../../rules/you/static";
@@ -42,12 +43,5 @@ function waitsTo({ waiting, steps }: FieldView): ShownField["waitsTo"] {
 
 /** Returns whether two fields show alike, so a frame that changes nothing shown renders nothing. */
 export function showAlike(a: ShownField, b: ShownField): boolean {
-  return (
-    a.score === b.score &&
-    a.wave === b.wave &&
-    a.newFlock === b.newFlock &&
-    a.cleared === b.cleared &&
-    a.waitsTo === b.waitsTo &&
-    a.charge === b.charge
-  );
+  return keysOf(a).every((part) => a[part] === b[part]);
 }
