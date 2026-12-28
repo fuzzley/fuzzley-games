@@ -1,0 +1,75 @@
+<fz-help-dialog [open]="open()" (closed)="closed.emit()">
+  <p>
+    Wake the sleepyheads before they land on your rug. Slide under them and send
+    up sparks. A spark wakes the first sleepyhead it hits. A Deep sleeper takes
+    {{ deepSparks }}. When the whole flock is awake, the next wave comes. If a
+    sleepyhead in the flock reaches your rug, the game is over.
+  </p>
+
+  <table aria-label="Controls">
+    <thead>
+      <tr>
+        <td></td>
+        <th scope="col">Keys</th>
+        <th scope="col">Touch</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Slide</th>
+        <td>
+          <kbd>←</kbd>&ngsp;<kbd>→</kbd> or <kbd>A</kbd>&ngsp;<kbd>D</kbd>
+        </td>
+        <td>{{ slide() }}</td>
+      </tr>
+      <tr>
+        <th scope="row">Spark</th>
+        <td>Hold <kbd>Space</kbd></td>
+        <td>Touch and hold</td>
+      </tr>
+      <tr>
+        <th scope="row">Jolt</th>
+        <td><kbd>X</kbd> or <kbd>↑</kbd></td>
+        <td>Jolt</td>
+      </tr>
+      <tr>
+        <th scope="row">Pause</th>
+        <td><kbd>P</kbd> or <kbd>Esc</kbd></td>
+        <td>Pause</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <fz-help-catalog [catalog]="sleepyheads()" />
+
+  <p>
+    <strong>Static.</strong> Sliding builds static, and your fur stands up. When
+    your static is full, press Jolt. A jolt wakes the first sleepyhead above
+    you, then spreads to every touching sleepyhead of the same kind. Each of
+    them scores double.
+  </p>
+  <p>
+    <strong>Yawns.</strong> If a yawn reaches you or a sleepyhead lands on you,
+    you get drowsy for a moment. You slow down, your sparks stop and you lose
+    your static. A spark pops a yawn.
+  </p>
+  <p>
+    <strong>The last {{ lastFew }}.</strong> The last {{ lastFew }} sleepyheads
+    of a flock roll out one after another. If you wake a sleepyhead in the air,
+    it scores {{ inTheAir }}.
+  </p>
+  <p>
+    <strong>Score.</strong> The higher a sleepyhead is when you wake it, the
+    more it scores.
+  </p>
+  <table aria-label="Score">
+    <tbody>
+      @for (row of scores; track row.what) {
+        <tr>
+          <th scope="row">{{ row.what }}</th>
+          <td>{{ row.points }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</fz-help-dialog>

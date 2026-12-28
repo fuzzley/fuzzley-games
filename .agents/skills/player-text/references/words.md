@@ -31,7 +31,8 @@ look here first. When you settle a new one, add it.
 | Best                               | the highest score or fastest time                                             | High score, Record              |
 | Lives                              | how many misses are left                                                      |                                 |
 | Level                              | a stage in Brick Breaker, Brick Fuzz Pop, Rickaashay and Fuzz Flux            | Stage, Round                    |
-| Wave, Sector                       | a stage and a group of stages in Asteroid Breaker                             |                                 |
+| Wave                               | a stage in Asteroid Breaker and Fuzz Snooze                                   |                                 |
+| Sector                             | a group of stages in Asteroid Breaker                                         |                                 |
 | game                               | one play from start to end                                                    | run                             |
 | shot                               | one launch of the fuzzball                                                    | flight, round                   |
 | board                              | where a puzzle or card game is played. Minesweeper calls its board the field. | field (in Sudoku and Solitaire) |
@@ -96,6 +97,9 @@ spell them the same way every time.
   Tap a column, Buttons, Flick to drop. The clumps' shapes are the stick of
   3, the stick of 4, the elbow, the square, the tee, the right and left hooks
   and the right and left zigzags.
+- **Fuzz Snooze:** sleepyhead, flock, rug, spark, static, jolt, yawn, drowsy,
+  Light sleeper, Yawner, Deep sleeper, Tumbler, Sinker, Always spark. Each
+  flock has a name, such as Two pillows or Snore choir.
 
 ## Spelling and form
 
