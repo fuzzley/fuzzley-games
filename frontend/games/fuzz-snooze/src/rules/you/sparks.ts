@@ -9,9 +9,9 @@ import { type Spark, topOf } from "./you";
 
 /** Counts a step off the wait since your last spark, and sends up another where the player asks for one, unless you are drowsy, the wait goes on or as many as may be are in the air. */
 export function sendSpark(field: Field, isDrowsy: boolean): void {
-  const { you, tuning, steer, sparks } = field;
+  const { you, tuning, steer, sparksAsked, sparks } = field;
   you.sparkIn = Math.max(0, you.sparkIn - 1);
-  const isAsked = steer.sparks || steer.alwaysSpark;
+  const isAsked = sparksAsked || steer.sparks || steer.alwaysSpark;
   const isHeldBack = you.sparkIn > 0 || sparks.length >= tuning.sparksUp;
   if (!isAsked || isDrowsy || isHeldBack) return;
   const from = topOf(you);

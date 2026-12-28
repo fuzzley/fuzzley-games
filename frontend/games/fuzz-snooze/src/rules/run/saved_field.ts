@@ -2,8 +2,9 @@ import type { FieldView } from "../field/field";
 
 /**
  * Describes a field as storage and a bug report keep it: all of it but what
- * a game taken up starts again. What happened, the steering and a jolt asked
- * for start empty, and the numbers it plays by are worked out from its speed.
+ * a game taken up starts again. What happened, the steering, and sparks or a
+ * jolt asked for start empty, and the numbers it plays by are worked out from
+ * its speed.
  */
 export type SavedField = Omit<FieldView, "events" | "tuning">;
 

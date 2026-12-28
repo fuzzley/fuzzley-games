@@ -1,4 +1,5 @@
 import { playSteps } from "../../testing/field_picture";
+import { stepsIn } from "../stepper";
 import { landingAt, yawnLowAt } from "../testing/hazards";
 import { PINNED_TUNING } from "../tuning";
 import { STILL } from "../you/steer";
@@ -86,6 +87,16 @@ describe("steerField", () => {
     expect(field.joltAsked).toBe(true);
   });
 
+  it("keeps sparks asked for in a frame of no step", () => {
+    const field = fieldInPlay();
+    steerField(field, { ...STILL, sparks: true });
+    steerField(field, STILL);
+
+    stepField(field);
+
+    expect(field.sparks).toHaveLength(1);
+  });
+
   it("ends the wait once the player asks for something", () => {
     const field = newField();
 
@@ -114,6 +125,16 @@ describe("stepField", () => {
       steps: 1,
       joltAsked: false,
     });
+  });
+
+  it("takes the sparks asked for in one step alone", () => {
+    const field = fieldInPlay();
+    playSteps(field, 1, { sparks: true });
+    field.sparks.length = 0;
+
+    playSteps(field, stepsIn(PINNED_TUNING.sparkEveryMs));
+
+    expect(field.sparks).toEqual([]);
   });
 
   it.each(["waiting", "over"] as const)(
@@ -161,14 +182,17 @@ describe("stepField once the game is over", () => {
 });
 
 describe("holdField", () => {
-  it("waits for the player again, a jolt asked for before forgotten", () => {
+  it("waits for the player again, sparks and a jolt asked for before forgotten", () => {
     const field = fieldInPlay();
+    field.sparksAsked = true;
     field.joltAsked = true;
 
     holdField(field);
 
-    expect({ waiting: field.waiting, joltAsked: field.joltAsked }).toEqual({
+    const { waiting, sparksAsked, joltAsked } = field;
+    expect({ waiting, sparksAsked, joltAsked }).toEqual({
       waiting: true,
+      sparksAsked: false,
       joltAsked: false,
     });
   });

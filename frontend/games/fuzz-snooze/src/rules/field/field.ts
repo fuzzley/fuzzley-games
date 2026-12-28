@@ -63,8 +63,9 @@ export interface Tally {
  * alone write it, but for {@link Field.tuning}, which the shell sets to the
  * numbers in use as each frame begins.
  *
- * A saved game keeps all of it but `events`, `steer` and `joltAsked`, which
- * start again empty, and `tuning`, which is worked out again from `speed`.
+ * A saved game keeps all of it but `events`, `steer`, `sparksAsked` and
+ * `joltAsked`, which start again empty, and `tuning`, which is worked out again
+ * from `speed`.
  */
 export interface Field {
   /** What everything random is drawn from, a whole number: the same seed, steered alike, plays the same. */
@@ -77,6 +78,8 @@ export interface Field {
   tuning: Tuning;
   /** The last frame's steering, which each step until the next frame follows, but for its `jolt`, which {@link joltAsked} keeps. */
   readonly steer: MutableSteer;
+  /** Whether the player asked for sparks since the last step, though they may ask no longer: set by {@link steerField}, and cleared by the next step, whether or not it sends one up, and by {@link holdField}. */
+  sparksAsked: boolean;
   /** Whether a jolt was asked for that no step has taken yet: set by {@link steerField}, and cleared by the step that takes it, whether or not it fires, and by {@link holdField}. */
   joltAsked: boolean;
   /** The id the next sleeper to come takes, a whole number from 1. */
@@ -119,6 +122,7 @@ export interface FieldView extends Readonly<
   Omit<
     Field,
     | "steer"
+    | "sparksAsked"
     | "joltAsked"
     | "you"
     | "flock"
@@ -153,6 +157,7 @@ export function layOut(seed: number, speed: Speed, normal: Tuning): Field {
     speed,
     tuning: tuningAt(speed, normal),
     steer: { ...STILL },
+    sparksAsked: false,
     joltAsked: false,
     nextId: 1,
     steps: 0,
@@ -195,11 +200,13 @@ export function layOut(seed: number, speed: Speed, normal: Tuning): Field {
 /**
  * Takes a frame's steering in, which each step until the next frame follows.
  *
- * A jolt pressed is kept for the next step, so a frame of no step doesn't
- * lose it. Steering that asks for anything ends the field's wait.
+ * Sparks and a jolt asked for are kept for the next step, so a press as short
+ * as a frame of no step isn't lost. Steering that asks for anything ends the
+ * field's wait.
  */
 export function steerField(field: Field, steer: Readonly<Steer>): void {
   Object.assign(field.steer, steer);
+  if (steer.sparks) field.sparksAsked = true;
   if (steer.jolt) field.joltAsked = true;
   if (asksForSomething(steer)) field.waiting = false;
 }
@@ -224,8 +231,8 @@ export function stepField(field: Field): void {
 /**
  * Holds the field still until the player asks for something, as it goes on
  * after a pause or is taken up: each thing's last place becomes its place,
- * so nothing is drawn on its way, and a jolt asked for before no longer
- * counts.
+ * so nothing is drawn on its way, and sparks or a jolt asked for before no
+ * longer count.
  *
  * Any steering that asks for something ends the wait, so whoever reads the
  * keys and the fingers hands on nothing for one already down until it is let
@@ -233,6 +240,7 @@ export function stepField(field: Field): void {
  */
 export function holdField(field: Field): void {
   field.waiting = true;
+  field.sparksAsked = false;
   field.joltAsked = false;
   settleAll(field);
 }
@@ -247,6 +255,7 @@ function playStep(field: Field): void {
   if (field.joltAsked && !isDrowsy && isStaticFull(field)) fireJolt(field);
   field.joltAsked = false;
   sendSpark(field, isDrowsy);
+  field.sparksAsked = false;
   if (field.flock === null) waitForFlock(field);
   else stepFlock(field, field.flock, isDrowsy);
   if (field.over) return;

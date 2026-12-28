@@ -236,6 +236,7 @@ function canPushOut(field: Field, way: -1 | 1): boolean {
   const alone: Field = {
     ...field,
     steer: { ...field.steer },
+    sparksAsked: false,
     joltAsked: false,
     you: { ...you },
     flock: null,

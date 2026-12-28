@@ -30,6 +30,7 @@ const IS_KEPT: Readonly<Record<keyof Field, boolean>> = {
   // Empty again as the game is taken up.
   events: false,
   steer: false,
+  sparksAsked: false,
   joltAsked: false,
   // Worked out again from the speed.
   tuning: false,

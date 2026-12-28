@@ -221,6 +221,7 @@ export function readField(value: unknown, normal: Tuning, path: string): Field {
     flock: flock && { ...flock, ...pick(flockOfWave(wave), OF_ITS_WAVE) },
     tuning: tuningAt(kept.speed, normal),
     steer: { ...STILL },
+    sparksAsked: false,
     joltAsked: false,
     events: new FieldEventLog(),
   };

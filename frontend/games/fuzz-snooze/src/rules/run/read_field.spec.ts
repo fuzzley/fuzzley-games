@@ -65,6 +65,7 @@ function asReadBack(stood: Field): object {
     ...comparable(stood),
     events: 0,
     steer: STILL,
+    sparksAsked: false,
     joltAsked: false,
   };
 }
