@@ -209,8 +209,9 @@ export class GameService extends RunLifecycle {
    * a step, steered and aimed as the player steers and aims it, says the
    * aim as the guide shows and again as the keys end a turn of it, and
    * takes what it came to into the run; or, with the level cleared or the
-   * run ended, opens the card it waits for once its time has run. A paused
-   * level stays as it is.
+   * run ended, opens the card it waits for once its time has run, though
+   * the wait for an ended run's stands still while a dialog covers the
+   * board. A paused level stays as it is.
    */
   tick(deltaMs: number, steer: Readonly<PlayerSteer>): void {
     const outcome = this.runState().outcome;
@@ -225,6 +226,7 @@ export class GameService extends RunLifecycle {
       case "over":
       case "won":
         if (
+          !this.covered() &&
           this.openAfter(deltaMs, resultDelayMs, this.resultOpenState) &&
           this.newBestState()
         ) {

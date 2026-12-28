@@ -2,6 +2,8 @@ import { Injectable, computed, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
+import { DialogComponent } from "@fz/ui/dialog";
+import { render } from "@testing-library/angular";
 import {
   type RunCommand,
   RunLifecycle,
@@ -51,6 +53,11 @@ class SpecRun extends RunLifecycle {
     if (!(await this.mayLoseRun(speedQuestion(speedName)))) return false;
     this.begin();
     return true;
+  }
+
+  /** Returns whether a dialog covers the board, as a game's waits ask. */
+  isCovered(): boolean {
+    return this.covered();
   }
 
   /** Puts a new run on the board, waiting for its first move. */
@@ -227,6 +234,23 @@ describe("RunLifecycle", () => {
       run.setDrawn(false);
 
       expect(run.drawn()).toBe(false);
+    });
+  });
+
+  describe("the board covered", () => {
+    it("says a dialog covers the board only while one is open", async () => {
+      const { rerender } = await render(DialogComponent, {
+        inputs: { open: true },
+      });
+      const run = TestBed.inject(SpecRun);
+      const open = run.isCovered();
+
+      await rerender({ inputs: { open: false } });
+
+      expect({ open, closed: run.isCovered() }).toEqual({
+        open: true,
+        closed: false,
+      });
     });
   });
 

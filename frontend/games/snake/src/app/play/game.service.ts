@@ -121,7 +121,8 @@ export class GameService extends RunLifecycle {
 
   /**
    * Moves the run on by the time a frame took, stepping it as often as the
-   * time holds, and opens the result card once an ended run's fade has run.
+   * time holds, and opens the result card once an ended run's fade has run,
+   * a wait that stands still while a dialog covers the board.
    */
   tick(deltaMs: number): void {
     const run = this.runState();
@@ -133,7 +134,9 @@ export class GameService extends RunLifecycle {
       return;
     }
     const waitMs = resultDelayMs(this.viewport.allowsMotion());
-    if (this.resultWait.count(deltaMs, waitMs)) this.resultOpenState.set(true);
+    if (!this.covered() && this.resultWait.count(deltaMs, waitMs)) {
+      this.resultOpenState.set(true);
+    }
   }
 
   /**

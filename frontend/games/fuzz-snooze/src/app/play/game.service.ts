@@ -6,7 +6,6 @@ import { RunNumbers } from "@fz/core/run_numbers";
 import { LOAD_QUESTION } from "@fz/game-ui/bug_report";
 import { RunLifecycle, speedQuestion } from "@fz/game-ui/run_lifecycle";
 import { GAME_RANDOM } from "@fz/game-ui/random";
-import { DialogService } from "@fz/ui/dialog";
 import type { FieldEvent } from "../../rules/field/events";
 import { type FieldView, layOut } from "../../rules/field/field";
 import { describeEvents, describePause } from "../../rules/run/describe";
@@ -76,7 +75,6 @@ export class GameService extends RunLifecycle {
   private readonly settings = inject(SettingsService);
   private readonly records = inject(RecordsService);
   private readonly tuning = inject(TuningService);
-  private readonly dialogs = inject(DialogService);
 
   /** The play of the game on the board, a signal that changes as a game begins, never as its field moves on. */
   private readonly play = signal(this.newPlay());
@@ -311,10 +309,7 @@ export class GameService extends RunLifecycle {
   /** Counts a frame's time toward what waits on a game's end: its card, which waits while a dialog is open, and a new best's sound. */
   private countEndWait(deltaMs: number): void {
     const { endCardMs, endBestMs } = this.tuning.feel();
-    if (
-      !this.dialogs.anyOpen() &&
-      this.play().countCardWait(deltaMs, endCardMs)
-    ) {
+    if (!this.covered() && this.play().countCardWait(deltaMs, endCardMs)) {
       this.resultOpenState.set(true);
     }
     if (this.bestWait.count(deltaMs, endBestMs)) this.cue("best");

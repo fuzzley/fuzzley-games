@@ -353,7 +353,8 @@ export class GameService extends RunLifecycle {
    * steers it, starting the wave at the player's first move, takes what it
    * came to into the run and the records, buzzing the phone as it calls
    * for; or, with the wave cleared or the run ended, opens the card it waits
-   * for once its time has run. A paused wave stays as it is.
+   * for once its time has run, though the wait for an ended run's stands
+   * still while a dialog covers the board. A paused wave stays as it is.
    */
   tick(deltaMs: number, steer: Readonly<Steer>): void {
     Object.assign(this.held, steer);
@@ -373,6 +374,7 @@ export class GameService extends RunLifecycle {
       deltaMs,
       steer,
       this.viewport.allowsMotion(),
+      this.covered(),
     );
     let after = withFrame(before, change, this.tuner.retuned());
     if (change.run !== null) after = this.keep(before.run, after);

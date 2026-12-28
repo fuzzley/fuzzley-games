@@ -2,6 +2,7 @@ import { type Signal, inject, signal } from "@angular/core";
 import type { RunCommand, RunStage } from "@fz/core/run";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { type ConfirmRequest, ConfirmService } from "@fz/ui/confirm";
+import { DialogService } from "@fz/ui/dialog";
 
 /** What a new run asks before it throws away the one under way. */
 const NEW_GAME_QUESTION: ConfirmRequest = {
@@ -32,6 +33,14 @@ export abstract class RunLifecycle {
 
   /** Says what happens to the run, through the page's live region. */
   protected readonly announcer = inject(AnnouncerService);
+
+  /**
+   * Whether a dialog covers the board.
+   *
+   * A game counts the wait for the card over an ended run only while none
+   * does, so the card never opens over what the player is reading.
+   */
+  protected readonly covered = inject(DialogService).anyOpen;
 
   private readonly runsState = signal(0);
   private readonly drawnState = signal(true);

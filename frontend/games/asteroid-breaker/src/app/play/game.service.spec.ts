@@ -1,7 +1,10 @@
 import { TestBed } from "@angular/core/testing";
 import { randomSeed } from "@fz/core/random";
 import { FRAME_MS, playUntil } from "@fz/core/testing";
+import { installFakeViewport } from "@fz/game-ui/testing";
 import { ConfirmService } from "@fz/ui/confirm";
+import { DialogComponent } from "@fz/ui/dialog";
+import { render } from "@testing-library/angular";
 import type { SavedGame } from "../../rules/run/saved_game";
 import { STILL } from "../../rules/ship/ship";
 import { STEP_MS } from "../../rules/stepper";
@@ -18,6 +21,7 @@ import {
   provideSpecWaves,
   shoot,
 } from "../../testing/play";
+import { BAIL_OUT_MS } from "../../view/effects/flourishes/timing";
 import { SettingsService } from "../settings/settings.service";
 import { GameService } from "./game.service";
 import {
@@ -306,6 +310,29 @@ describe("GameService", () => {
       game.tick(FRAME_MS, STILL);
 
       expect(game.resultOpen()).toBe(true);
+    });
+
+    it("holds the result card's wait while a dialog is open, and waits out the rest once it closes", async () => {
+      installFakeViewport(1024, 768);
+      const { rerender } = await render(DialogComponent, {
+        inputs: { open: false },
+      });
+      const game = await endedAt(SPEC_WAVE.pebble);
+      game.tick(BAIL_OUT_MS - 100, STILL);
+      await rerender({ inputs: { open: true } });
+      game.tick(2 * BAIL_OUT_MS, STILL);
+      const behindDialog = game.resultOpen();
+      await rerender({ inputs: { open: false } });
+      game.tick(99, STILL);
+      const before = game.resultOpen();
+
+      game.tick(1, STILL);
+
+      expect({ behindDialog, before, after: game.resultOpen() }).toEqual({
+        behindDialog: false,
+        before: false,
+        after: true,
+      });
     });
 
     it("puts the result card away", async () => {

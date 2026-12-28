@@ -109,10 +109,11 @@ interface Game {
   readonly said: string[];
 }
 
-/** Says how a spec's frame is played: how long it takes, and whether motion is welcome. */
+/** Says how a spec's frame is played: how long it takes, whether motion is welcome, and whether a dialog covers the board. */
 interface FrameOptions {
   readonly ms?: number;
   readonly motion?: boolean;
+  readonly covered?: boolean;
 }
 
 /** Returns a run of the specs' waves at a wave, waiting for its first move. */
@@ -154,9 +155,16 @@ function underWay(rows: readonly string[], run = runAt(1)): Game {
 function tick(
   game: Game,
   steer: Readonly<Steer> = STILL,
-  { ms = STEP_MS, motion = false }: FrameOptions = {},
+  { ms = STEP_MS, motion = false, covered = false }: FrameOptions = {},
 ): FrameChange {
-  const change = game.frames.advance(game.play, game.run, ms, steer, motion);
+  const change = game.frames.advance(
+    game.play,
+    game.run,
+    ms,
+    steer,
+    motion,
+    covered,
+  );
   game.run = change.run ?? game.run;
   const news = game.frames.news(game.marks);
   if (news !== null) game.said.push(news);
@@ -486,6 +494,14 @@ describe("RunFrames", () => {
       expect(opens).toBe("cleared");
     });
 
+    it("opens the card, which lies on the board, under a dialog", () => {
+      const game = cleared();
+
+      const { opens } = tick(game, STILL, { covered: true });
+
+      expect(opens).toBe("cleared");
+    });
+
     it("opens the card once, and plays the wave no more", () => {
       const game = cleared();
       const steps = game.play.field.steps;
@@ -588,6 +604,14 @@ describe("RunFrames", () => {
       });
 
       expect(opens).toBe("result");
+    });
+
+    it("opens no result card over a dialog where the player prefers less motion", () => {
+      const game = ended();
+
+      const { opens } = tick(game, STILL, { covered: true });
+
+      expect(opens).toBeNull();
     });
   });
 

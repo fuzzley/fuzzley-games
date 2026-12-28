@@ -2,6 +2,8 @@ import { TestBed } from "@angular/core/testing";
 import { installFakeViewport } from "@fz/game-ui/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
+import { DialogComponent } from "@fz/ui/dialog";
+import { render } from "@testing-library/angular";
 import { type Run, createRun, pause } from "../../rules/run";
 import { stepMs } from "../../rules/speed";
 import {
@@ -348,6 +350,28 @@ describe("GameService", () => {
         game.tick(FADE_MS);
 
         expect(game.resultOpen()).toBe(true);
+      });
+
+      it("holds the result card's wait while a dialog is open, and waits out the rest once it closes", async () => {
+        const { rerender } = await render(DialogComponent, {
+          inputs: { open: false },
+        });
+        const game = endedGame();
+        game.tick(FADE_MS - 100);
+        await rerender({ inputs: { open: true } });
+        game.tick(2 * FADE_MS);
+        const behindDialog = game.resultOpen();
+        await rerender({ inputs: { open: false } });
+        game.tick(99);
+        const before = game.resultOpen();
+
+        game.tick(1);
+
+        expect({ behindDialog, before, after: game.resultOpen() }).toEqual({
+          behindDialog: false,
+          before: false,
+          after: true,
+        });
       });
 
       it("opens no result card for a run ended before a new one began", async () => {

@@ -4,6 +4,8 @@ import { FRAME_MS, playFor, playUntil } from "@fz/core/testing";
 import { installFakeViewport } from "@fz/game-ui/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
+import { DialogComponent } from "@fz/ui/dialog";
+import { render } from "@testing-library/angular";
 import type { LevelSetData } from "../../rules/levels/levels";
 import { FEW_BRICKS } from "../../rules/run/describe";
 import { STAR } from "../../rules/run/stars";
@@ -887,6 +889,15 @@ describe("GameService", () => {
         expect(game.clearedOpen()).toBe(true);
       });
 
+      it("opens the cleared card, which lies on the board, under a dialog", async () => {
+        await render(DialogComponent, { inputs: { open: true } });
+        const game = await clearedAt(SPEC_LEVEL.blasts);
+
+        game.tick(CLEARED_MS, STILL);
+
+        expect(game.clearedOpen()).toBe(true);
+      });
+
       it("opens no card over a new run paused during the cleared card's wait", async () => {
         const game = await clearedAt(SPEC_LEVEL.blasts);
         const starting = game.newGame();
@@ -1062,6 +1073,28 @@ describe("GameService", () => {
         game.tick(FADE_MS, STILL);
 
         expect(game.resultOpen()).toBe(true);
+      });
+
+      it("holds the result card's wait while a dialog is open, and waits out the rest once it closes", async () => {
+        const { rerender } = await render(DialogComponent, {
+          inputs: { open: false },
+        });
+        const game = await endedAt(SPEC_LEVEL.steel);
+        game.tick(FADE_MS - 100, STILL);
+        await rerender({ inputs: { open: true } });
+        game.tick(2 * FADE_MS, STILL);
+        const behindDialog = game.resultOpen();
+        await rerender({ inputs: { open: false } });
+        game.tick(99, STILL);
+        const before = game.resultOpen();
+
+        game.tick(1, STILL);
+
+        expect({ behindDialog, before, after: game.resultOpen() }).toEqual({
+          behindDialog: false,
+          before: false,
+          after: true,
+        });
       });
     });
 

@@ -149,9 +149,10 @@ export class RunFrames {
    * player steers it, starting it at the player's first move, and returns
    * what the frame changed: one record, written again each frame. With the
    * wave cleared or the run ended, the frame counts toward the wait before
-   * the card over it, none where motion is unwelcome, and with the wave
-   * cleared toward its card's sum counting up; a paused wave stays as it
-   * is. Whatever the run's outcome, it reads the pilot's face as the field
+   * the card over it, none where motion is unwelcome, though toward an ended
+   * run's only while no dialog covers the board (`covered`), and with the
+   * wave cleared toward its card's sum counting up; a paused wave stays as
+   * it is. Whatever the run's outcome, it reads the pilot's face as the field
    * stands, blinking only where motion is welcome, its fur's lift, and who
    * is knocked loose.
    */
@@ -161,6 +162,7 @@ export class RunFrames {
     deltaMs: number,
     steer: Readonly<Steer>,
     motion: boolean,
+    covered: boolean,
   ): FrameChange {
     const { change } = this;
     if (play.field !== this.faced) {
@@ -189,7 +191,7 @@ export class RunFrames {
         }
         break;
       case "over":
-        if (play.countCardWait(deltaMs, resultDelayMs(motion))) {
+        if (!covered && play.countCardWait(deltaMs, resultDelayMs(motion))) {
           change.opens = "result";
         }
         break;
