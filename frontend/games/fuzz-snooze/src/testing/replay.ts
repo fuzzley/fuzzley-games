@@ -7,6 +7,7 @@
 // before it and what happened in them.
 
 import { createHash } from "node:crypto";
+import { eventsSince } from "@fz/core/testing";
 import type { FieldEvent } from "../rules/field/events";
 import {
   type Field,
@@ -23,7 +24,6 @@ import steadySlow from "../rules/golden/steady-slow.json";
 import { type Speed, isSpeed } from "../rules/speed";
 import { PINNED_TUNING, type Tuning } from "../rules/tuning";
 import { STILL, type Steer } from "../rules/you/steer";
-import { eventsSince } from "./events_since";
 import { letterOf } from "./field_picture";
 
 /** Describes how a game stood as a wave came or as it ended, and what led to it from the mark before. */

@@ -2,12 +2,12 @@
 // every step for what the rules promise of every game.
 
 import { keysOf, recordOf } from "@fz/core/records";
+import { eventsSince } from "@fz/core/testing";
 import type { FieldEvent } from "../../rules/field/events";
 import { type Field, layOut } from "../../rules/field/field";
 import { SPEEDS } from "../../rules/speed";
 import { stepsIn } from "../../rules/stepper";
 import type { Tuning } from "../../rules/tuning";
-import { eventsSince } from "../events_since";
 import { playOn } from "../players/play";
 import { PLAYERS, type PlayerName } from "../players/players";
 import { CHECKS, type CheckName, type Seen, seenOf } from "./checks";

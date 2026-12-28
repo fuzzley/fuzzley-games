@@ -1,3 +1,4 @@
+import { eventsSince } from "@fz/core/testing";
 import type { PickupId } from "../rules/catalog/pickups";
 import type { RockKindId, RockSize } from "../rules/catalog/rocks";
 import { WEAPONS, type WeaponId } from "../rules/catalog/weapons";
@@ -384,10 +385,8 @@ export function kindsLoggedOn(field: Pick<Field, "events">): FieldEventKind[] {
 }
 
 /** Returns copies of the events a field's log still holds, oldest first. */
-export function loggedOn(field: Pick<Field, "events">): FieldEvent[] {
-  const events: FieldEvent[] = [];
-  field.events.forEachSince(0, (event) => events.push({ ...event }));
-  return events;
+export function loggedOn(field: Pick<Field, "events">): readonly FieldEvent[] {
+  return eventsSince(field.events, 0);
 }
 
 /** Returns how fast a thing on a field flies, in units a second, a rock's at a pace of 1. */

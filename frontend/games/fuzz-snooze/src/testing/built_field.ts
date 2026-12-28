@@ -2,6 +2,7 @@
 // drawn of it is read back: just what a spec names is on it, wherever the
 // rules would put it.
 
+import { eventsSince } from "@fz/core/testing";
 import type { CellFit } from "@fz/phaser/layout";
 import { type FieldEvent, FieldEventLog } from "../rules/field/events";
 import { type Field, layOut } from "../rules/field/field";
@@ -16,7 +17,6 @@ import type { Spark, You } from "../rules/you/you";
 import type { Drawn } from "../view/board/drawn";
 import { PINNED_FEEL } from "../view/feel";
 import type { Moment } from "../view/life/moment";
-import { eventsSince } from "./events_since";
 import {
   type Built,
   flockOf,

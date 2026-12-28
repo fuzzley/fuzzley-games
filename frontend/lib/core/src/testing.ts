@@ -1,3 +1,5 @@
+import type { EventLogView, NumberedEvent } from "./event_log";
+
 /** How long a frame of a board takes, at 60 a second. */
 export const FRAME_MS = 1000 / 60;
 
@@ -49,6 +51,16 @@ export function playFor<Steer>(
   for (let played = 0; played < ms; played += FRAME_MS) {
     game.tick(FRAME_MS, steer);
   }
+}
+
+/** Returns what a log holds past a serial, the oldest first, each event a copy, as the log writes a later one over its record. */
+export function eventsSince<E extends NumberedEvent>(
+  log: EventLogView<E>,
+  serial: number,
+): readonly E[] {
+  const events: E[] = [];
+  log.forEachSince(serial, (event) => events.push({ ...event }));
+  return events;
 }
 
 /**

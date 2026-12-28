@@ -1,4 +1,5 @@
 import { EventLog, type EventLogView, type NumberedEvent } from "./event_log";
+import { eventsSince } from "./testing";
 
 /** An event of the logs here: a word noted. */
 interface Note extends NumberedEvent {
@@ -23,13 +24,6 @@ function note(log: EventLog<Note>, ...words: string[]): void {
   for (const word of words) log.next().word = word;
 }
 
-/** Returns copies of the notes a log holds past a serial, oldest first. */
-function notesSince(log: EventLog<Note>, serial: number): Note[] {
-  const notes: Note[] = [];
-  log.forEachSince(serial, (event) => notes.push({ ...event }));
-  return notes;
-}
-
 describe("EventLog", () => {
   it.each([0, -1, 2.5, Number.NaN])("can't keep %f events", (size) => {
     expect(() => new EventLog(size, blankNote)).toThrow(RangeError);
@@ -38,7 +32,7 @@ describe("EventLog", () => {
   it("holds no event before the first", () => {
     const log = newLog();
 
-    expect({ latest: log.latest, notes: notesSince(log, 0) }).toEqual({
+    expect({ latest: log.latest, notes: eventsSince(log, 0) }).toEqual({
       latest: 0,
       notes: [],
     });
@@ -57,7 +51,7 @@ describe("EventLog", () => {
 
     note(log, "one", "two");
 
-    expect({ latest: log.latest, notes: notesSince(log, 0) }).toEqual({
+    expect({ latest: log.latest, notes: eventsSince(log, 0) }).toEqual({
       latest: 2,
       notes: [
         { serial: 1, word: "one" },
@@ -70,7 +64,7 @@ describe("EventLog", () => {
     const log = newLog();
     note(log, "one", "two", "three");
 
-    const serials = notesSince(log, 1).map((event) => event.serial);
+    const serials = eventsSince(log, 1).map((event) => event.serial);
 
     expect(serials).toEqual([2, 3]);
   });
@@ -79,7 +73,7 @@ describe("EventLog", () => {
     const log = newLog();
     note(log, "one", "two", "three");
 
-    const serials = notesSince(log, 1.5).map((event) => event.serial);
+    const serials = eventsSince(log, 1.5).map((event) => event.serial);
 
     expect(serials).toEqual([2, 3]);
   });
@@ -87,7 +81,7 @@ describe("EventLog", () => {
   it("visits no event from a serial before the first", () => {
     const log = newLog();
 
-    expect(notesSince(log, -1)).toEqual([]);
+    expect(eventsSince(log, -1)).toEqual([]);
   });
 
   it("keeps only the latest events once more were added than it holds", () => {
@@ -95,7 +89,7 @@ describe("EventLog", () => {
 
     note(log, "one", "two", "three", "four", "five", "six");
 
-    expect(notesSince(log, 0)).toEqual([
+    expect(eventsSince(log, 0)).toEqual([
       { serial: 3, word: "three" },
       { serial: 4, word: "four" },
       { serial: 5, word: "five" },

@@ -1,6 +1,8 @@
+import { EventLog } from "./event_log";
 import {
   FRAME_MS,
   described,
+  eventsSince,
   playFor,
   playUntil,
   quantile,
@@ -169,6 +171,37 @@ describe("playFor", () => {
       { turn: -1, fire: true },
       { turn: -1, fire: true },
     ]);
+  });
+});
+
+describe("eventsSince", () => {
+  /** Returns a log that keeps two events, each under its name, the first of three written over. */
+  function logOfThree(): EventLog<{ serial: number; name: string }> {
+    const log = new EventLog(2, () => ({ serial: 0, name: "" }));
+    for (const name of ["one", "two", "three"]) log.next().name = name;
+    return log;
+  }
+
+  it("gives the events past a serial that the log still holds, the oldest first", () => {
+    const log = logOfThree();
+
+    expect([eventsSince(log, 0), eventsSince(log, 2)]).toEqual([
+      [
+        { serial: 2, name: "two" },
+        { serial: 3, name: "three" },
+      ],
+      [{ serial: 3, name: "three" }],
+    ]);
+  });
+
+  it("gives copies, which stay as they were once the log writes over their records", () => {
+    const log = logOfThree();
+    const events = eventsSince(log, 2);
+
+    log.next().name = "four";
+    log.next().name = "five";
+
+    expect(events).toEqual([{ serial: 3, name: "three" }]);
   });
 });
 

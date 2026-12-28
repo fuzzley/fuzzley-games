@@ -1,3 +1,4 @@
+import { eventsSince } from "@fz/core/testing";
 import type { RockKindId, RockSize } from "../catalog/rocks";
 import type { Crew } from "../ship/pilots";
 import {
@@ -9,13 +10,6 @@ import {
 
 /** A crew of a pilot with two in tow and one gone home, whose line a pilot's event counts. */
 const CREW: Crew = { pilot: 0, tow: [1, 3], home: [6], lastGiven: 6 };
-
-/** Returns copies of the events a log holds past a serial, oldest first. */
-function eventsSince(log: FieldEventLog, serial: number): FieldEvent[] {
-  const events: FieldEvent[] = [];
-  log.forEachSince(serial, (event) => events.push({ ...event }));
-  return events;
-}
 
 /** Returns an event as the log records it, nothing set beyond what it says. */
 function eventOf(event: Partial<FieldEvent>): FieldEvent {

@@ -12,6 +12,7 @@
 //   .           nothing
 
 import { isKeyOf, keysOf } from "@fz/core/records";
+import { eventsSince } from "@fz/core/testing";
 import type { FieldEvent } from "../rules/field/events";
 import {
   type Field,
@@ -27,7 +28,6 @@ import type { SleeperKind } from "../rules/flocks/kinds";
 import type { Speed } from "../rules/speed";
 import { PINNED_TUNING, type Tuning } from "../rules/tuning";
 import { STILL, type Steer } from "../rules/you/steer";
-import { eventsSince } from "./events_since";
 import {
   NEVER,
   flockOf,

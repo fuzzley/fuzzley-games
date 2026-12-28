@@ -1,12 +1,6 @@
+import { eventsSince } from "@fz/core/testing";
 import { OWN_INK } from "../paddle/balls";
-import { EVENT_LOG_SIZE, type FieldEvent, FieldEventLog } from "./events";
-
-/** Returns copies of the events a log holds past a serial, oldest first. */
-function eventsSince(log: FieldEventLog, serial: number): FieldEvent[] {
-  const events: FieldEvent[] = [];
-  log.forEachSince(serial, (event) => events.push({ ...event }));
-  return events;
-}
+import { EVENT_LOG_SIZE, FieldEventLog } from "./events";
 
 describe("FieldEventLog", () => {
   it("records each event's kind, place, brick, capsule and streak, numbered, in the player's own ink", () => {

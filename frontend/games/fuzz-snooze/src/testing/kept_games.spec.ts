@@ -1,3 +1,4 @@
+import { eventsSince } from "@fz/core/testing";
 import type { FieldEvent } from "../rules/field/events";
 import {
   type Field,
@@ -10,7 +11,6 @@ import { stepsIn } from "../rules/stepper";
 import { PINNED_TUNING } from "../rules/tuning";
 import { STILL, type Steer } from "../rules/you/steer";
 import { isStaticFull } from "../rules/you/static";
-import { eventsSince } from "./events_since";
 import { keptGame } from "./kept_games";
 import type { ScriptMoment } from "./script_api";
 
