@@ -1,5 +1,6 @@
-// The words the game says as it is played: the line beside the sky, and what
-// a screen reader says for what happens on the field and as the game pauses.
+// The words the game says as it is played and as it ends: the line beside the
+// sky, the card over an ended game, and what a screen reader says for what
+// happens on the field and as the game pauses.
 
 import { count, formatPoints } from "@fz/core/format";
 import type { FieldEvent } from "../field/events";
@@ -9,7 +10,7 @@ import type { FieldView } from "../field/field";
 export const JOLT_READY = "Jolt ready";
 
 /** What an ended game is called. */
-const GAME_OVER = "Game over";
+export const GAME_OVER = "Game over";
 
 /** Returns what the line says as a wave's flock comes: "Wave 4: Rolling over". */
 export function waveLine(wave: number, flock: string): string {
@@ -22,8 +23,13 @@ export function clearedLine(wave: number): string {
 }
 
 /** Returns what ended a game: "A sleepyhead landed on wave 12.". */
-function landedWords(wave: number): string {
+export function landedWords(wave: number): string {
   return `A sleepyhead landed on wave ${wave}.`;
+}
+
+/** Returns how a game ended: "A sleepyhead landed on wave 12. Score 16,200.". */
+export function endWords(wave: number, score: number): string {
+  return `${landedWords(wave)} Score ${formatPoints(score)}.`;
 }
 
 /**
@@ -61,7 +67,7 @@ function describeEvent(
     case "cleared":
       return `Wave ${counted} cleared. Score ${formatPoints(score)}.`;
     case "over":
-      return `${GAME_OVER}. ${landedWords(wave)} Score ${formatPoints(counted)}.`;
+      return `${GAME_OVER}. ${endWords(wave, counted)}`;
     case "wake":
     case "stir":
     case "wide":

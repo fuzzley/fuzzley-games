@@ -1,10 +1,12 @@
 import { TestBed } from "@angular/core/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
+import type { RunCommand } from "@fz/game-ui/run_lifecycle";
 import { ConfirmService } from "@fz/ui/confirm";
 import type { Speed } from "../../rules/speed";
 import { STEP_MS } from "../../rules/stepper";
 import { STILL, type Steer } from "../../rules/you/steer";
 import { playToLanding } from "../../testing/start_play";
+import { PINNED_FEEL } from "../../view/feel";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { SettingsService } from "../settings/settings.service";
 import { RecordsService, type SpeedRecords } from "../stats/records.service";
@@ -12,6 +14,14 @@ import { GameService } from "./game.service";
 
 /** The steering of a player who asks for something, which starts a game. */
 const PRESSING: Steer = { ...STILL, way: 1 };
+
+/** The steering of a player who holds sparks and stays where they are, which wakes some of a flock, and leaves the rest to land. */
+const SPARKING: Steer = { ...STILL, sparks: true };
+
+/** Lets every promise the game waits on settle. */
+async function settled(): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, 0));
+}
 
 /** Moves a game on by a time, steered as given, hearing nothing. */
 function tickFor(
@@ -366,6 +376,98 @@ describe("GameService", () => {
       await game.changeSpeed("slow");
 
       expect([atNormal, game.best()]).toEqual([null, 1240]);
+    });
+  });
+
+  describe("the card over an ended game", () => {
+    it("opens once the end has had time to be seen", () => {
+      const game = playingGame();
+      playToLanding(game);
+      tickFor(game, PINNED_FEEL.endCardMs - 1);
+      const before = game.resultOpen();
+
+      tickFor(game, 1);
+
+      expect({ before, after: game.resultOpen() }).toEqual({
+        before: false,
+        after: true,
+      });
+    });
+
+    it("goes as another game begins", async () => {
+      const game = playingGame();
+      playToLanding(game, SPARKING);
+      tickFor(game, PINNED_FEEL.endCardMs);
+
+      await game.newGame();
+
+      expect({
+        open: game.resultOpen(),
+        outcome: game.outcome(),
+      }).toEqual({ open: false, outcome: "ready" });
+    });
+
+    it("keeps what it shows as another game begins, while it goes", async () => {
+      const game = playingGame();
+      playToLanding(game, SPARKING);
+      const shown = game.lastEnd();
+
+      await game.newGame();
+
+      expect(game.lastEnd()).toBe(shown);
+    });
+
+    it("never opens over another game begun before it did", async () => {
+      const game = playingGame();
+      playToLanding(game);
+
+      await game.newGame();
+      tickFor(game, PINNED_FEEL.endCardMs);
+
+      expect(game.resultOpen()).toBe(false);
+    });
+
+    it.each<RunCommand>(["go", "toggle"])(
+      "starts no other game at the keys' %s, which its own button does",
+      async (command) => {
+        const game = playingGame();
+        playToLanding(game);
+        tickFor(game, PINNED_FEEL.endCardMs);
+
+        game.command(command);
+        await settled();
+
+        expect({ outcome: game.outcome(), runs: game.runs() }).toEqual({
+          outcome: "over",
+          runs: 0,
+        });
+      },
+    );
+
+    it("shows the wave and the score, a new best where it beats the best at its speed", () => {
+      const game = playingGame();
+
+      playToLanding(game, SPARKING);
+
+      const { wave, score } = game.frame().field;
+      expect(game.lastEnd()).toEqual({ wave, score, newBest: true });
+    });
+
+    it("says none where the score beats none", () => {
+      const game = playingGame();
+
+      playToLanding(game);
+
+      expect(game.lastEnd()).toMatchObject({ newBest: false });
+    });
+
+    it("says none of a game that was tuned", () => {
+      const game = playingGame();
+      game.markTuned();
+
+      playToLanding(game, SPARKING);
+
+      expect(game.lastEnd()).toMatchObject({ newBest: false });
     });
   });
 });

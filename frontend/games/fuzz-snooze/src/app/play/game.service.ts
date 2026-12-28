@@ -21,6 +21,7 @@ import { SPEED_INFO, type Speed } from "../../rules/speed";
 import { PINNED_TUNING } from "../../rules/tuning";
 import type { Steer } from "../../rules/you/steer";
 import type { FieldFrame } from "../../view/board/frame";
+import { PINNED_FEEL } from "../../view/feel";
 import { SnoozePlay } from "../../view/snooze_play";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { SettingsService } from "../settings/settings.service";
@@ -28,6 +29,15 @@ import { RecordsService } from "../stats/records.service";
 
 /** The marks of a game the player started, on the numbers it was designed with. */
 const UNMARKED: RunMarks = { tuned: false, reported: false };
+
+/** Describes how a game ended, as its card shows it. */
+export interface GameEnd {
+  /** The wave it ended on. */
+  readonly wave: number;
+  readonly score: number;
+  /** Whether the score beat the best at the game's speed. */
+  readonly newBest: boolean;
+}
 
 /**
  * Plays the game: moves its field on by the time the board's frames take,
@@ -41,7 +51,8 @@ const UNMARKED: RunMarks = { tuned: false, reported: false };
  *
  * Each game is played from its start to its end at the speed the settings had
  * as it began, and its score goes into that speed's records as it ends,
- * unless it was tuned or a bug report brought it.
+ * unless it was tuned or a bug report brought it. Its card opens once the end
+ * has had time to be seen.
  */
 @Injectable({ providedIn: "root" })
 export class GameService extends RunLifecycle {
@@ -80,8 +91,17 @@ export class GameService extends RunLifecycle {
     return best > 0 ? best : null;
   });
 
-  /** Whether the card over an ended game is put away: at once, as there is none. */
-  readonly resultClosed = this.ended;
+  private readonly resultOpenState = signal(false);
+  private readonly lastEndState = signal<GameEnd | null>(null);
+
+  /** Whether the ended game's card shows, from a moment after the end until a new game takes it off the board. */
+  readonly resultOpen = this.resultOpenState.asReadonly();
+
+  /** Whether the card over an ended game has been put away, which it never is: only a new game takes it off the board. */
+  readonly resultClosed = signal(false).asReadonly();
+
+  /** How the last game ended, or null before any has; kept as the next begins, since its card still shows it on its way off the board. */
+  readonly lastEnd = this.lastEndState.asReadonly();
 
   /**
    * Moves the game on by the time a frame took, once the board is drawn and
@@ -105,7 +125,8 @@ export class GameService extends RunLifecycle {
       hear(itemAt(this.untold, at));
     }
     this.run.set(catchUp(run, field));
-    if (this.ended() && !hasEnded(run.stage)) this.recordEnd();
+    this.countEndWait(deltaMs);
+    if (this.ended() && !hasEnded(run.stage)) this.end();
     if (this.outcome() !== "ready") this.tell();
   }
 
@@ -169,6 +190,7 @@ export class GameService extends RunLifecycle {
     this.held.letGo();
     this.play.set(this.newPlay());
     this.untold.length = 0;
+    this.resultOpenState.set(false);
     this.run.set(createRun(UNMARKED));
     this.began();
   }
@@ -181,10 +203,20 @@ export class GameService extends RunLifecycle {
     this.run.update(markTuned);
   }
 
-  /** Keeps the game's score in the records as it ends, where it counts for them. */
-  private recordEnd(): void {
-    const { speed, score } = this.play().field;
-    if (countsForRecords(this.run())) this.records.recordEnd(speed, score);
+  /** Keeps the game's score in the records as it ends, where it counts for them, and has its card wait to open. */
+  private end(): void {
+    const { speed, wave, score } = this.play().field;
+    const newBest =
+      countsForRecords(this.run()) && this.records.recordEnd(speed, score);
+    this.lastEndState.set({ wave, score, newBest });
+    this.play().startCardWait();
+  }
+
+  /** Counts a frame's time toward what waits on a game's end: its card. */
+  private countEndWait(deltaMs: number): void {
+    if (this.play().countCardWait(deltaMs, PINNED_FEEL.endCardMs)) {
+      this.resultOpenState.set(true);
+    }
   }
 
   /** Has a screen reader told of all it is still to be told of, at once. */

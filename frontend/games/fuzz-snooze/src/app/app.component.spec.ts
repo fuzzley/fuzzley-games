@@ -11,7 +11,10 @@ import { AnnouncerService } from "@fz/ui/announcer";
 import { figures, renderOnceFirst } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
-import { startPlay } from "../testing/start_play";
+import { endWords } from "../rules/run/describe";
+import { STILL } from "../rules/you/steer";
+import { playToLanding, startPlay } from "../testing/start_play";
+import { PINNED_FEEL } from "../view/feel";
 import { AppComponent } from "./app.component";
 import { provideFuzzSnoozeBugReports } from "./bug_report/fuzz_snooze_bug_reports";
 import { GameService } from "./play/game.service";
@@ -114,6 +117,50 @@ describe("AppComponent", () => {
     TestBed.tick();
 
     expect(document.documentElement).toHaveAttribute(LESS_MOTION_ATTRIBUTE);
+  });
+
+  describe("over an ended game", () => {
+    /** Renders the page, and plays a game on it to its end, a best as the first that scored, and until its card opens. */
+    async function renderEnded(): Promise<GameService> {
+      await renderApp();
+      const game = TestBed.inject(GameService);
+      startPlay(game);
+      playToLanding(game);
+      game.tick(PINNED_FEEL.endCardMs, STILL, () => undefined);
+      TestBed.tick();
+      return game;
+    }
+
+    it("shows its card, with the wave it ended on and its score", async () => {
+      const game = await renderEnded();
+
+      const card = await screen.findByRole("alertdialog", {
+        name: "New best!",
+      });
+      const { wave, score } = game.frame().field;
+      expect(card).toBeVisible();
+      expect(card).toHaveAccessibleDescription(endWords(wave, score));
+    });
+
+    it("starts another at Try again, and hands the board the focus", async () => {
+      const user = userEvent.setup();
+      const game = await renderEnded();
+
+      await user.click(
+        await screen.findByRole("button", { name: "Try again" }),
+      );
+      TestBed.tick();
+
+      expect({
+        outcome: game.outcome(),
+        cards: screen.queryAllByRole("alertdialog"),
+        focused: document.activeElement,
+      }).toEqual({
+        outcome: "ready",
+        cards: [],
+        focused: screen.getByRole("application"),
+      });
+    });
   });
 
   it("names the game", async () => {

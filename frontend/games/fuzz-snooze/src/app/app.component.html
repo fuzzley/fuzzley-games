@@ -26,6 +26,13 @@
 <!-- In the page from the start, so a screen reader is listening to it. -->
 <fz-announcer />
 
+@if (game.lastEnd(); as end) {
+  <app-result
+    [open]="game.resultOpen()"
+    [end]="end"
+    (tryAgain)="game.newGame()"
+  />
+}
 <app-settings [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
 <fz-confirm-dialog />
 <fz-bug-report-dialog [touch]="viewport.isTouchScreen()" />

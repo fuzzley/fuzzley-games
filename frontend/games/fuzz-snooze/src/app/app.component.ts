@@ -9,13 +9,14 @@ import { BarComponent } from "./bar/bar.component";
 import { AroundSkyComponent } from "./board/around_sky.component";
 import { BoardComponent } from "./board/board.component";
 import { GameService } from "./play/game.service";
+import { ResultComponent } from "./result/result.component";
 import { SettingsComponent } from "./settings/settings.component";
 import { SettingsService } from "./settings/settings.service";
 
 /**
  * Shows the game: the bar, the board in the room the bar leaves it with what
- * stands around the sky, the live region that says what happens, and the
- * dialogs.
+ * stands around the sky, the live region that says what happens, the card
+ * over an ended game, and the dialogs.
  *
  * The board takes the focus as a game begins, as the page loads or after a
  * new game, after the bar's Resume, and whenever the last dialog over it
@@ -32,6 +33,7 @@ import { SettingsService } from "./settings/settings.service";
     BugReportDialogComponent,
     ConfirmDialogComponent,
     PlayRoomDirective,
+    ResultComponent,
     SettingsComponent,
   ],
   host: {
