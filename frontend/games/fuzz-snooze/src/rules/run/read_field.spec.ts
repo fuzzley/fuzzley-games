@@ -27,7 +27,7 @@ const TUMBLER = partAt(BUSY, "tumblers.0");
 /** The napper on the busy field's rug, as it was kept. */
 const NAPPER = partAt(BUSY, "rug.0");
 
-/** Numbers for Normal that let a field hold more than the design's do: longer waits, more sparks up at once, and a flock that comes in from higher. */
+/** Numbers for Normal that let a field hold more than the design's do: longer waits, more sparks up at once, and a flock that comes in and sinks from higher, over the sky's top. */
 const TUNED: Tuning = {
   ...PINNED_TUNING,
   staticMs: 2 * PINNED_TUNING.staticMs,
@@ -36,7 +36,8 @@ const TUNED: Tuning = {
   sparkEveryMs: 2 * PINNED_TUNING.sparkEveryMs,
   sparksUp: 3 * PINNED_TUNING.sparksUp,
   joltStepMs: 2 * PINNED_TUNING.joltStepMs,
-  enterY: 2 + PINNED_TUNING.enterY,
+  enterY: 2 * PINNED_TUNING.enterY,
+  startY: 2 * PINNED_TUNING.startY,
   waveGapMs: 2 * PINNED_TUNING.waveGapMs,
   firstYawnMs: 2 * PINNED_TUNING.firstYawnMs,
   yawnMostMs: 2 * PINNED_TUNING.yawnMostMs,
@@ -128,17 +129,17 @@ const REFUSED: readonly (readonly [
   ["sparks.0.lastX", [null]],
   ["sparks.0.lastY", [null]],
   ["yawns", [null]],
-  ["yawns.0.x", [-0.1, 9.1]],
-  ["yawns.0.y", [-0.1, 14.1]],
+  ["yawns.0.x", [null]],
+  ["yawns.0.y", [-0.1, null]],
   ["yawns.0.fromX", [-0.1, 9.1]],
   ["yawns.0.steps", [-1]],
   ["tumblers", [null]],
   ["tumblers.0.id", [0]],
   ["tumblers.0.kind", ["toad"]],
   ["tumblers.0.x", [0.4, 8.6]],
-  ["tumblers.0.y", [0.4, 14.1]],
+  ["tumblers.0.y", [0.4, null]],
   ["tumblers.0.fromX", [0.4, 8.6]],
-  ["tumblers.0.fromY", [0.4, 14.1]],
+  ["tumblers.0.fromY", [0.4, null]],
   ["tumblers.0.toX", [0.4, 8.6]],
   ["tumblers.0.fallSteps", [0]],
   ["tumblers.0.steps", [-1]],
@@ -399,6 +400,21 @@ describe("readField", () => {
   ])("takes %s at its farthest, %j", (path, value) => {
     expect(() => read(withParts(BUSY, { [path]: value }))).not.toThrow();
   });
+
+  it.each<[path: string, value: number]>([
+    ["yawns.0.x", -0.2],
+    ["yawns.0.x", 9.2],
+    ["yawns.0.y", 26],
+    ["tumblers.0.y", 26],
+    ["tumblers.0.fromY", 26],
+  ])(
+    "takes %s off the sky, at %d, where tuned numbers put it",
+    (path, value) => {
+      const field = read(withParts(BUSY, { [path]: value }));
+
+      expect(partAt(field, path)).toBe(value);
+    },
+  );
 
   it.each(MISFITS)("names %s where it is %s", (part, _, changes) => {
     expect(() => read(withParts(BUSY, changes))).toThrow(

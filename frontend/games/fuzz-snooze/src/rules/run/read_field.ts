@@ -3,13 +3,7 @@ import { isKeyOf, isOneOf, pick } from "@fz/core/records";
 import { FieldEventLog } from "../field/events";
 import type { Field, Tally } from "../field/field";
 import type { Moving } from "../field/moving";
-import {
-  NEAREST_WALL,
-  RUG_HEIGHT,
-  RUG_MIDDLE,
-  SKY_HEIGHT,
-  SKY_WIDTH,
-} from "../field/sky";
+import { NEAREST_WALL, RUG_HEIGHT, RUG_MIDDLE, SKY_WIDTH } from "../field/sky";
 import type { Flock, FlockPlace, Sleeper } from "../flock/flock";
 import { placeSleepers } from "../flock/motion";
 import {
@@ -65,6 +59,9 @@ const readClearOfWalls = readBetween(NEAREST_WALL, SKY_WIDTH - NEAREST_WALL);
 
 /** Reads where across the sky something may be. */
 const readAcross = readBetween(0, SKY_WIDTH);
+
+/** Reads how high a sleeper may fall from, or be as it falls: over the sky's top too, as in a tuned game. */
+const readOverRug = readBetween(RUG_MIDDLE, Infinity);
 
 /** Reads a thing's last place, which only says where it is drawn from, so any number will do. */
 const LAST_PLACE: Readers<Pick<Moving, "lastX" | "lastY">> = {
@@ -131,8 +128,10 @@ const readSpark = recordReader<Spark>({
 
 const readYawn = recordReader<Yawn>({
   ...LAST_PLACE,
-  x: readAcross,
-  y: readBetween(0, SKY_HEIGHT),
+  // Tuned numbers may sway it past a wall, or send it down from over the
+  // sky's top.
+  x: readNumber,
+  y: readBetween(0, Infinity),
   fromX: readAcross,
   steps: readCount,
 });
@@ -140,11 +139,11 @@ const readYawn = recordReader<Yawn>({
 const readTumbler = recordReader<Tumbler>({
   ...LAST_PLACE,
   x: readClearOfWalls,
-  y: readBetween(RUG_MIDDLE, SKY_HEIGHT),
+  y: readOverRug,
   id: readFromOne,
   kind: readKind,
   fromX: readClearOfWalls,
-  fromY: readBetween(RUG_MIDDLE, SKY_HEIGHT),
+  fromY: readOverRug,
   toX: readClearOfWalls,
   fallSteps: readFromOne,
   steps: readCount,
