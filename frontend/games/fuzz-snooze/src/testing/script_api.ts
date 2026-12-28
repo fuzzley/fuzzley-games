@@ -17,7 +17,7 @@ export interface ScriptSavedGame {
   readonly field: { readonly wave: number; readonly score: number };
 }
 
-/** Holds what `tools/check-layout.mjs` and `tools/capture-screenshots.mjs` take from the game: a game under way kept, where storage keeps it and the records, and how the page writes a score and a wave. */
+/** Holds what `tools/check-layout.mjs` and `tools/capture-screenshots.mjs` take from the game: a game under way kept, where storage keeps it and the records, how the page writes a score and a wave, and how wide the sky is. */
 export interface ScreenshotApi {
   /** Returns a game under way at a moment, as storage keeps it, for a page to take up. */
   readonly keptRun: (moment: ScriptMoment) => ScriptSavedGame;
@@ -33,4 +33,6 @@ export interface ScreenshotApi {
   readonly formatPoints: (points: number) => string;
   /** What the line says as each wave's flock comes, from the first wave to the 99th. */
   readonly waveLines: readonly string[];
+  /** How wide the sky is, in widths, each a fuzzball's. */
+  readonly skyWidth: number;
 }

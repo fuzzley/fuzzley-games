@@ -16,12 +16,13 @@ Fuzz Snooze is a Yarn workspace of the Fuzzley Games frontend. Run these from
 `frontend/`:
 
 ```sh
-yarn install                             # install dependencies, once per clone
-yarn workspace fuzz-snooze dev           # dev server on http://localhost:9011
-yarn workspace fuzz-snooze test          # unit tests
-yarn workspace fuzz-snooze build         # production build in dist/
-yarn workspace fuzz-snooze check:layout  # the build's layout, in headless Chrome
-yarn workspace fuzz-snooze build:sounds  # write the sounds again
+yarn install                                    # install dependencies, once per clone
+yarn workspace fuzz-snooze dev                  # dev server on http://localhost:9011
+yarn workspace fuzz-snooze test                 # unit tests
+yarn workspace fuzz-snooze build                # production build in dist/
+yarn workspace fuzz-snooze check:layout         # the build's layout, in headless Chrome
+yarn workspace fuzz-snooze capture:screenshots  # the site's images, from yarn dev
+yarn workspace fuzz-snooze build:sounds         # write the sounds again
 ```
 
 `src/rules/golden/` holds 6 whole games, recorded from a sketch of the rules:

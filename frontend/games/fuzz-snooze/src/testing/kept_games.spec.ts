@@ -59,7 +59,7 @@ describe("keptGame()", () => {
     expect([field.over, field.wave]).toEqual([true, 24]);
   });
 
-  it("keeps one whose flock is whole, under a full jolt that wakes 8 light sleepers in it", () => {
+  it("keeps one with 18 still asleep over you, and a full jolt that wakes 6 light ones", () => {
     const { field } = takenUp("jolt");
     const before = {
       asleep: field.flock?.sleepers.length,
@@ -72,10 +72,10 @@ describe("keptGame()", () => {
       .filter(({ sleeper }) => sleeper === "light");
 
     expect({ ...before, woken: woken.length }).toEqual({
-      asleep: 30,
+      asleep: 18,
       full: true,
       sparks: 0,
-      woken: 8,
+      woken: 6,
     });
   });
 });

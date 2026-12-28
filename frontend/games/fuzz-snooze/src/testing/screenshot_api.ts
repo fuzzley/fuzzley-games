@@ -1,6 +1,7 @@
 import { formatPoints } from "@fz/core/format";
 import { SAVED_GAME } from "../app/play/saved_game";
 import { RECORDS } from "../app/stats/records";
+import { SKY_WIDTH } from "../rules/field/sky";
 import { flockOfWave } from "../rules/flocks/flocks";
 import { waveLine } from "../rules/run/describe";
 import { keptGame } from "./kept_games";
@@ -18,4 +19,5 @@ export const SCREENSHOT_API: ScreenshotApi = {
   recordsVersion: RECORDS.version,
   formatPoints,
   waveLines: WAVES.map((wave) => waveLine(wave, flockOfWave(wave).name)),
+  skyWidth: SKY_WIDTH,
 };

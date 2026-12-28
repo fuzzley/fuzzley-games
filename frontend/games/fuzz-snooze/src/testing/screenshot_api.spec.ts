@@ -1,6 +1,7 @@
 import { formatPoints } from "@fz/core/format";
 import { SAVED_GAME } from "../app/play/saved_game";
 import { RECORDS } from "../app/stats/records";
+import { SKY_WIDTH } from "../rules/field/sky";
 import { keptGame } from "./kept_games";
 import { SCREENSHOT_API } from "./screenshot_api";
 
@@ -34,5 +35,9 @@ describe("SCREENSHOT_API", () => {
       "Wave 1: Two pillows",
       "Wave 15: Diamond in the fluff",
     ]);
+  });
+
+  it("says how wide the sky is", () => {
+    expect(SCREENSHOT_API.skyWidth).toBe(SKY_WIDTH);
   });
 });
