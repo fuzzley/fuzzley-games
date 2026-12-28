@@ -7,6 +7,7 @@ import {
 } from "@fz/game-ui/testing";
 import { LESS_MOTION_ATTRIBUTE } from "@fz/game-ui/motion";
 import { provideFakePhaserCanvas, watchResizes } from "@fz/phaser/testing";
+import { AnnouncerService } from "@fz/ui/announcer";
 import { figures, renderOnceFirst } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
@@ -162,12 +163,27 @@ describe("AppComponent", () => {
     it("says what starts the game only once Play puts its card away", async () => {
       const user = userEvent.setup();
       await renderApp();
-      const behindCard = screen.queryByText("Press ← or → to start.");
+      const page = within(screen.getByRole("main"));
+      const behindCard = page.queryByText("Press ← or → to start.");
 
       await user.click(screen.getByRole("button", { name: "Play" }));
 
       expect(behindCard).not.toBeInTheDocument();
-      expect(screen.getByText("Press ← or → to start.")).toBeInTheDocument();
+      expect(page.getByText("Press ← or → to start.")).toBeInTheDocument();
+    });
+
+    it("has a screen reader told what starts a new game, though the last one waited too", async () => {
+      const user = userEvent.setup();
+      await renderApp();
+      await user.click(screen.getByRole("button", { name: "Play" }));
+      await openBarMenu(user);
+
+      await user.click(screen.getByRole("menuitem", { name: "New game" }));
+      TestBed.tick();
+
+      expect(TestBed.inject(AnnouncerService).message()).toBe(
+        "Press Left or Right to start.",
+      );
     });
 
     it("shows the buttons to slide by where the settings have the player use them", async () => {

@@ -1,4 +1,6 @@
+import { TestBed } from "@angular/core/testing";
 import { installFakeViewport } from "@fz/game-ui/testing";
+import { AnnouncerService } from "@fz/ui/announcer";
 import { render, screen } from "@testing-library/angular";
 import type { TouchWay } from "../../view/input/touch";
 import type { ShownField } from "../board/shown_field";
@@ -23,13 +25,18 @@ async function renderLine(
   }: { readonly way?: TouchWay; readonly inPlay?: boolean } = {},
 ): Promise<void> {
   await render(LineComponent, {
-    inputs: { shown: { ...UNDER_WAY, ...change }, way, inPlay },
+    inputs: { shown: { ...UNDER_WAY, ...change }, way, inPlay, runs: 0 },
   });
 }
 
 /** Returns what the line says, or null for nothing. */
 function said(): string | null {
   return screen.queryByRole("paragraph")?.textContent ?? null;
+}
+
+/** Returns what a screen reader was last told. */
+function announced(): string {
+  return TestBed.inject(AnnouncerService).message();
 }
 
 describe("LineComponent", () => {
@@ -96,5 +103,31 @@ describe("LineComponent", () => {
     await renderLine({ waitsTo: "start", charge: 100 }, { inPlay: false });
 
     expect(said()).toBeNull();
+  });
+
+  it("has a screen reader say what goes on with the game, as nothing else does", async () => {
+    installFakeViewport(390, 844).setCoarsePointer(true);
+
+    await renderLine({ waitsTo: "resume" }, { way: "buttons" });
+
+    expect(announced()).toBe("Tap an arrow to resume.");
+  });
+
+  it("has it name the keys, which it may not read as arrows", async () => {
+    await renderLine({ waitsTo: "start" });
+
+    expect(announced()).toBe("Press Left or Right to start.");
+  });
+
+  it("has it say nothing of the rest, which the game does", async () => {
+    await renderLine({ newFlock: "Rolling over", charge: 100 });
+
+    expect(announced()).toBe("");
+  });
+
+  it("has it say nothing under a card", async () => {
+    await renderLine({ waitsTo: "start" }, { inPlay: false });
+
+    expect(announced()).toBe("");
   });
 });

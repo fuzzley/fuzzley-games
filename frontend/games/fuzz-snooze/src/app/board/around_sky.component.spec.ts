@@ -44,6 +44,7 @@ async function renderAround(
       shown: { ...UNDER_WAY, ...shown },
       way,
       inPlay: true,
+      runs: 0,
     },
   });
 }

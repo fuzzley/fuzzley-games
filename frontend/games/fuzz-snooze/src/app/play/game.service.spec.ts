@@ -1,7 +1,9 @@
 import { TestBed } from "@angular/core/testing";
+import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
 import { STEP_MS } from "../../rules/stepper";
 import { STILL, type Steer } from "../../rules/you/steer";
+import { playToLanding } from "../../testing/start_play";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { GameService } from "./game.service";
 
@@ -34,6 +36,11 @@ function playingGame(): GameService {
 /** Returns the steps the game on the board has taken. */
 function stepsOf(game: GameService): number {
   return game.frame().field.steps;
+}
+
+/** Returns what a screen reader was last told. */
+function announced(): string {
+  return TestBed.inject(AnnouncerService).message();
 }
 
 describe("GameService", () => {
@@ -94,8 +101,8 @@ describe("GameService", () => {
   it("goes on after a pause, still until a fresh key or touch", () => {
     const game = playingGame();
     const held = TestBed.inject(SHARED_HELD_WAYS);
-    held.press("ArrowRight", ["right"]);
     game.command("pause");
+    held.press("ArrowRight", ["right"]);
 
     game.command("go");
     tickFor(game, STEP_MS);
@@ -165,6 +172,78 @@ describe("GameService", () => {
     expect({ started, steps: stepsOf(game) }).toEqual({
       started: false,
       steps: 1,
+    });
+  });
+
+  it("lets go of all that is held as the player looks away, though there is nothing to pause", () => {
+    const game = drawnGame();
+    const held = TestBed.inject(SHARED_HELD_WAYS);
+    held.press("ArrowRight", ["right"]);
+
+    game.pause();
+
+    expect({ outcome: game.outcome(), side: held.side }).toEqual({
+      outcome: "ready",
+      side: 0,
+    });
+  });
+
+  describe("has a screen reader told", () => {
+    it("of the first wave as the player's first move starts the game", () => {
+      const game = drawnGame();
+      tickFor(game, STEP_MS);
+      const whileWaiting = announced();
+
+      tickFor(game, STEP_MS, PRESSING);
+
+      expect({ whileWaiting, started: announced() }).toEqual({
+        whileWaiting: "",
+        started: "Wave 1, Two pillows. 14 sleepyheads.",
+      });
+    });
+
+    it("that the flock is low, then that it landed", () => {
+      const game = playingGame();
+      const told: string[] = [];
+
+      playToLanding(game, STILL, () => {
+        if (told.at(-1) !== announced()) told.push(announced());
+      });
+
+      expect(told.slice(-2)).toEqual([
+        "The flock is low.",
+        "Game over. A sleepyhead landed on wave 1. Score 0.",
+      ]);
+    });
+
+    it("where the game stands as it pauses", () => {
+      const game = playingGame();
+
+      game.pause();
+
+      expect(announced()).toBe(
+        "Paused on wave 1. Score 0. Press Enter to resume.",
+      );
+    });
+
+    it("nothing anew by a pause of a paused game", () => {
+      const game = playingGame();
+      game.pause();
+      TestBed.inject(AnnouncerService).clear();
+
+      game.pause();
+
+      expect(announced()).toBe("");
+    });
+
+    it("of each game's first wave alone, none left over from the one before", async () => {
+      const game = drawnGame();
+      tickFor(game, STEP_MS);
+      await game.newGame();
+
+      tickFor(game, STEP_MS, PRESSING);
+
+      expect(announced()).toBe("Wave 1, Two pillows. 14 sleepyheads.");
     });
   });
 });

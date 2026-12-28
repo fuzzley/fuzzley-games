@@ -64,6 +64,9 @@ export class AroundSkyComponent {
   /** Whether the game takes what the player steers by. */
   readonly inPlay = input.required<boolean>();
 
+  /** How many games have begun. */
+  readonly runs = input.required<number>();
+
   /** Emits after a press on a button with a finger or a mouse, for the board to take the focus. */
   readonly handBack = output();
 

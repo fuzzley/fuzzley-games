@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from "@angular/core";
 import { FieldPlay, type PlayFrame } from "@fz/core/field_play";
+import { itemAt } from "@fz/core/records";
 import { hasEnded } from "@fz/core/run";
 import { RunNumbers } from "@fz/core/run_numbers";
 import { RunLifecycle } from "@fz/game-ui/run_lifecycle";
@@ -11,6 +12,7 @@ import {
   steerField,
   stepField,
 } from "../../rules/field/field";
+import { describeEvents, describePause } from "../../rules/run/describe";
 import {
   type RunMarks,
   catchUp,
@@ -42,8 +44,13 @@ const UNMARKED: RunMarks = { tuned: false, reported: false };
  * steered as the player steers, and pauses it, goes on with it and starts
  * another as they ask.
  *
- * Stand-in: every game is at Normal, no card shows over the board, nothing
- * is said, and neither the game nor its score is kept.
+ * It has a screen reader told of what happens, all of a frame's at once, as
+ * the announcer says only the last of several things said together. The
+ * first wave is told of as the player's first move starts the game, not
+ * behind the card it starts from.
+ *
+ * Stand-in: every game is at Normal, and neither the game nor its score is
+ * kept.
  */
 @Injectable({ providedIn: "root" })
 export class GameService extends RunLifecycle {
@@ -53,6 +60,13 @@ export class GameService extends RunLifecycle {
   private shown = this.newFrame();
   private play = playOf(this.shown);
   private readonly run = signal(createRun(UNMARKED));
+
+  /** The events a screen reader is still to be told of, in order: a frame's, and before the game starts those of every frame so far. */
+  private readonly untold: Readonly<FieldEvent>[] = [];
+  /** Takes in an event as a frame plays, one function for every frame. */
+  private readonly takeEvent = (event: Readonly<FieldEvent>): void => {
+    this.untold.push(event);
+  };
 
   /** Where the run stands. */
   readonly outcome = computed(() => this.run().stage);
@@ -81,9 +95,15 @@ export class GameService extends RunLifecycle {
   ): void {
     const run = this.run();
     if (!this.drawn() || run.stage === "paused") return;
+    const { field } = this.shown;
     this.shown.playMs += Math.min(deltaMs, MOST_FRAME_MS);
-    this.play.advance(deltaMs, steer, hear);
-    this.run.set(catchUp(run, this.shown.field));
+    const before = this.untold.length;
+    this.play.advance(deltaMs, steer, this.takeEvent);
+    for (let at = before; at < this.untold.length; at++) {
+      hear(itemAt(this.untold, at));
+    }
+    this.run.set(catchUp(run, field));
+    if (this.outcome() !== "ready") this.tell();
   }
 
   /** Returns the field to draw, as it now stands: one object for the whole of a game. */
@@ -91,9 +111,18 @@ export class GameService extends RunLifecycle {
     return this.shown;
   }
 
-  /** Pauses the game under way. */
+  /**
+   * Pauses the game under way, and says so; and lets go of all that is held,
+   * under way or not, as the release of a key or a finger may never come once
+   * the player looks away.
+   */
   pause(): void {
-    this.run.update(pause);
+    this.held.letGo();
+    const playing = this.run();
+    const paused = pause(playing);
+    if (paused === playing) return;
+    this.run.set(paused);
+    this.announcer.say(describePause(this.shown.field));
   }
 
   /**
@@ -119,9 +148,17 @@ export class GameService extends RunLifecycle {
     this.held.letGo();
     this.shown = this.newFrame();
     this.play = playOf(this.shown);
+    this.untold.length = 0;
     this.run.set(createRun(UNMARKED));
     this.began();
     return true;
+  }
+
+  /** Has a screen reader told of all it is still to be told of, at once. */
+  private tell(): void {
+    const words = describeEvents(this.untold, this.shown.field);
+    if (words !== null) this.announcer.say(words);
+    this.untold.length = 0;
   }
 
   /** Returns the frame of a new game, its field laid out from a seed of its own. */
