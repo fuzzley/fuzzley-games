@@ -104,21 +104,19 @@ describe("a whole game", () => {
   );
 
   it.each(SPEEDS)(
-    "has a screen reader told of each wave at %s, and of the end",
+    "has a screen reader told of each wave at %s, and leaves the end to its card",
     (speed) => {
       const recorded = gameAt(speed);
       const game = boardOf(recorded);
 
       const { told } = play(game, recorded);
 
-      const { wave, score } = endOf(recorded);
-      const waves = told.join(" ").match(/Wave \d+,/g);
-      expect(waves).toEqual(
+      const { wave } = endOf(recorded);
+      const words = told.join(" ");
+      expect(words.match(/Wave \d+,/g)).toEqual(
         Array.from({ length: wave }, (_, before) => `Wave ${before + 1},`),
       );
-      expect(told.at(-1)).toBe(
-        `Game over. A sleepyhead landed on wave ${wave}. Score ${score.toLocaleString("en-US")}.`,
-      );
+      expect(words).not.toMatch(/Game over|Score/);
     },
   );
 

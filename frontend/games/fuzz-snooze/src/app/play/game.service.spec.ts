@@ -232,18 +232,16 @@ describe("GameService", () => {
       });
     });
 
-    it("that the flock is low, then that it landed", () => {
+    it("that the flock is low, and nothing of its landing, even as the card opens to say it", () => {
       const game = playingGame();
-      const told: string[] = [];
+      playToLanding(game);
 
-      playToLanding(game, STILL, () => {
-        if (told.at(-1) !== announced()) told.push(announced());
+      tickFor(game, PINNED_FEEL.endCardMs);
+
+      expect({ card: game.resultOpen(), said: announced() }).toEqual({
+        card: true,
+        said: "The flock is low.",
       });
-
-      expect(told.slice(-2)).toEqual([
-        "The flock is low.",
-        "Game over. A sleepyhead landed on wave 1. Score 0.",
-      ]);
     });
 
     it("where the game stands as it pauses", () => {

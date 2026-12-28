@@ -34,8 +34,8 @@ export function endWords(wave: number, score: number): string {
 
 /**
  * Returns what a screen reader says for events heard together, such as a
- * frame's, each in whole sentences: "Wave 4 cleared. Score 1,240. Jolt
- * ready."; or null where it says nothing of any.
+ * frame's, each in whole sentences: "Wave 4 cleared. Jolt ready."; or null
+ * where it says nothing of any.
  *
  * Say them together: an announcement says only the last of several made at
  * once.
@@ -50,10 +50,14 @@ export function describeEvents(
   return said.length > 0 ? said.join(" ") : null;
 }
 
-/** Returns what a screen reader says for an event, or null for one it says nothing of. */
+/**
+ * Returns what a screen reader says for an event, or null for one it says
+ * nothing of, such as the game's end, which the card over it says as it takes
+ * the focus.
+ */
 function describeEvent(
   { kind, count: counted }: Readonly<FieldEvent>,
-  { wave, score, flock }: FieldView,
+  { flock }: FieldView,
 ): string | null {
   switch (kind) {
     case "wave":
@@ -65,9 +69,8 @@ function describeEvent(
     case "low":
       return "The flock is low.";
     case "cleared":
-      return `Wave ${counted} cleared. Score ${formatPoints(score)}.`;
+      return `Wave ${counted} cleared.`;
     case "over":
-      return `${GAME_OVER}. ${endWords(wave, counted)}`;
     case "wake":
     case "stir":
     case "wide":

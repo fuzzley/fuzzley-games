@@ -41,7 +41,6 @@ const TOLD: ReadonlySet<FieldEventKind> = new Set([
   "drowsy",
   "low",
   "cleared",
-  "over",
 ]);
 
 describe("the line", () => {
@@ -71,18 +70,13 @@ describe("describeEvents", () => {
     ["ready", 0, "Jolt ready."],
     ["drowsy", 0, "Drowsy. Static lost."],
     ["low", 0, "The flock is low."],
-    ["cleared", 12, "Wave 12 cleared. Score 16,200."],
-    [
-      "over",
-      16_200,
-      "Game over. A sleepyhead landed on wave 12. Score 16,200.",
-    ],
+    ["cleared", 12, "Wave 12 cleared."],
   ] as const)("says of %s, counting %i: %s", (kind, count, words) => {
     expect(describeEvents([eventOf(kind, count)], fieldUnderWay())).toBe(words);
   });
 
   it.each(FIELD_EVENT_KINDS.filter((kind) => !TOLD.has(kind)))(
-    "says nothing of %s, which comes too often or is seen to matter less",
+    "says nothing of %s, which comes too often, matters less or has a card to say it",
     (kind) => {
       expect(describeEvents([eventOf(kind, 1)], fieldUnderWay())).toBeNull();
     },
@@ -96,7 +90,7 @@ describe("describeEvents", () => {
     ];
 
     expect(describeEvents(together, fieldUnderWay())).toBe(
-      "Wave 12 cleared. Score 16,200. Jolt ready.",
+      "Wave 12 cleared. Jolt ready.",
     );
   });
 
