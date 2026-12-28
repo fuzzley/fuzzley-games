@@ -1,6 +1,12 @@
 import type { FieldEvent } from "../rules/field/events";
 import { STILL, asksForSomething } from "../rules/you/steer";
-import { RECORDED_GAMES, digestOf, steersOf, wordOf } from "./replay";
+import {
+  RECORDED_GAMES,
+  digestOf,
+  recordedGame,
+  steersOf,
+  wordOf,
+} from "./replay";
 
 /** The steps a recorded game waits through before its first press. */
 const WAITED = 60;
@@ -49,6 +55,21 @@ describe("RECORDED_GAMES", () => {
       });
     },
   );
+});
+
+describe("recordedGame", () => {
+  it("finds a bot's game at a speed", () => {
+    expect(recordedGame("Casual", "slow")).toMatchObject({
+      player: "Casual",
+      speed: "slow",
+    });
+  });
+
+  it("refuses a bot that played none", () => {
+    expect(() => recordedGame("Nobody", "slow")).toThrow(
+      "No game of Nobody's is recorded at slow.",
+    );
+  });
 });
 
 describe("steersOf", () => {

@@ -59,6 +59,26 @@ export const RECORDED_GAMES: readonly RecordedGame[] = [
   steadySlow,
 ].map(recordedGameOf);
 
+/**
+ * Returns the game a bot played at a speed.
+ *
+ * @throws {Error} Where none is recorded.
+ */
+export function recordedGame(player: string, speed: Speed): RecordedGame {
+  const game = RECORDED_GAMES.find(
+    (recorded) => recorded.player === player && recorded.speed === speed,
+  );
+  if (game === undefined) {
+    throw new Error(`No game of ${player}'s is recorded at ${speed}.`);
+  }
+  return game;
+}
+
+/** Returns the steering of each step of a recorded game, those it waited through before its first among them. */
+export function steersIn({ marks }: RecordedGame): readonly Steer[] {
+  return marks.flatMap(({ presses }) => steersOf(presses));
+}
+
 /** Plays a recorded game's presses on the rules, and returns a mark for each of its own, as its file writes one. */
 export function replay(game: RecordedGame): readonly RecordedMark[] {
   const field = layOut(game.seed, game.speed, PINNED_TUNING);

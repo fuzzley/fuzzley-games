@@ -9,19 +9,10 @@ import { STEP_MS } from "../rules/stepper";
 import { PINNED_TUNING } from "../rules/tuning";
 import type { Steer } from "../rules/you/steer";
 import { FakeShell, type Sky, startSky } from "../testing/fake_shell";
-import { RECORDED_GAMES, type RecordedGame, steersOf } from "../testing/replay";
+import { recordedGame, steersIn } from "../testing/replay";
 
 /** How long a game may take to play, in milliseconds: one takes 2 seconds, and several times that beside a busy machine's other work. */
 const PATIENCE_MS = 60_000;
-
-/** Returns the recorded game a bot played at Normal. */
-function gameOf(player: string): RecordedGame {
-  const game = RECORDED_GAMES.find(
-    (recorded) => recorded.player === player && recorded.speed === "normal",
-  );
-  if (game === undefined) throw new Error(`${player} played no such game.`);
-  return game;
-}
 
 /** Returns the keys held through a step, by their codes, but the jolt's, which is only pressed. */
 function heldIn({ way, sparks }: Steer): readonly string[] {
@@ -55,15 +46,12 @@ describe("a whole game", () => {
   ])(
     "plays from its first key to its end as the rules alone play it, drawn on Phaser's %s renderer by what was made before it began",
     async (_, type) => {
-      const game = gameOf("Casual");
+      const game = recordedGame("Casual", "normal");
       const shell = new FakeShell(layOut(game.seed, "normal", PINNED_TUNING));
       const sky = await startSky(shell, { config: { type } });
       const objects = objectsIn(sky.scene);
 
-      playByKeys(
-        sky,
-        game.marks.flatMap(({ presses }) => steersOf(presses)),
-      );
+      playByKeys(sky, steersIn(game));
 
       const { over, wave, steps, score, draws, you } = shell.field;
       const end = game.marks.at(-1);
