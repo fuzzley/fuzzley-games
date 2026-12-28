@@ -8,7 +8,12 @@ import {
   shellSpecProviders,
 } from "@fz/game-ui/testing";
 import { ConfirmService } from "@fz/ui/confirm";
-import { renderOnceFirst } from "@fz/ui/testing";
+import {
+  type HeldLoad,
+  heldLoad,
+  loadsSettled,
+  renderOnceFirst,
+} from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import {
@@ -16,21 +21,53 @@ import {
   provideFuzzSnoozeBugReports,
 } from "../bug_report/fuzz_snooze_bug_reports";
 import { startPlay } from "../../testing/start_play";
+import { DebugMenuComponent } from "../debug/debug_menu.component";
+import { LOAD_DEBUG_MENU } from "../debug/load_debug_menu";
 import { GameService } from "../play/game.service";
 import { SettingsComponent } from "./settings.component";
 import { SettingsService } from "./settings.service";
+
+/** Says whether the drawer offers the debug menu, as a build for players doesn't, and how its chunk loads. */
+interface DebugOptions {
+  readonly debugMenu?: boolean;
+  /** The menu's load, held until the spec lets it arrive, or one that hands it over at once, already imported, where not given. */
+  readonly menu?: HeldLoad;
+}
 
 /** What a spec gets back from rendering the settings. */
 interface RenderedSettings {
   readonly user: UserEvent;
   readonly closed: ReturnType<typeof vi.fn>;
+  /** Lets the page settle, the menu's load among what it waits for. */
+  readonly settle: () => Promise<void>;
 }
 
-/** Renders the settings, open. */
-async function renderSettings(): Promise<RenderedSettings> {
+/** Renders the settings, open, with no debug menu unless asked for one, which is waited for unless its load is held. */
+async function renderSettings({
+  debugMenu = false,
+  menu,
+}: DebugOptions = {}): Promise<RenderedSettings> {
   const closed = vi.fn();
-  await render(SettingsComponent, { inputs: { open: true }, on: { closed } });
-  return { user: userEvent.setup(), closed };
+  const { fixture } = await render(SettingsComponent, {
+    inputs: { open: true },
+    on: { closed },
+    providers: [
+      provideFuzzSnoozeBugReports(),
+      { provide: DEBUG_MENU, useValue: debugMenu },
+      {
+        provide: LOAD_DEBUG_MENU,
+        useValue: menu?.load ?? (() => Promise.resolve(DebugMenuComponent)),
+      },
+    ],
+  });
+  // A held load would keep the page from settling.
+  if (menu) fixture.detectChanges();
+  else await loadsSettled(fixture);
+  return {
+    user: userEvent.setup(),
+    closed,
+    settle: () => loadsSettled(fixture),
+  };
 }
 
 /** Returns a setting's list of choices, by its name. */
@@ -234,50 +271,48 @@ describe("SettingsComponent", () => {
     expect(closed).toHaveBeenCalledOnce();
   });
 
-  describe("a bug report", () => {
+  it("offers to report a bug", async () => {
+    await renderSettings();
+
+    expect(
+      screen.getByRole("button", { name: "Report a bug" }),
+    ).toBeInTheDocument();
+  });
+
+  describe("the debug menu", () => {
     installCompressionStreams();
 
-    /** Has the game take bug reports, and offer its debug menu or not. */
-    function takeReports(debugMenu: boolean): void {
-      TestBed.configureTestingModule({
-        providers: [
-          provideFuzzSnoozeBugReports(),
-          { provide: DEBUG_MENU, useValue: debugMenu },
-        ],
-      });
-    }
-
-    it("is offered as the game takes reports", async () => {
-      takeReports(false);
-
+    it("isn't offered in a build for players, nor a report to load", async () => {
       await renderSettings();
 
+      expect([
+        screen.queryByRole("region", { name: "Debug" }),
+        screen.queryByLabelText("Load game state"),
+      ]).toEqual([null, null]);
+    });
+
+    it("is said to load while its chunk is on its way, then stands in its place", async () => {
+      const menu = heldLoad(DebugMenuComponent);
+      const { settle } = await renderSettings({ debugMenu: true, menu });
+      const meanwhile = screen.queryByText("Loading the debug menu…");
+
+      menu.arrive();
+      await settle();
+
+      expect(meanwhile).not.toBeNull();
+      expect(meanwhile).not.toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "Report a bug" }),
+        within(screen.getByRole("dialog")).getByRole("region", {
+          name: "Debug",
+        }),
       ).toBeInTheDocument();
     });
 
-    it("asks for a reported state to load where the game offers its debug menu", async () => {
-      takeReports(true);
-
-      await renderSettings();
-
-      expect(
-        screen.getByRole("textbox", { name: "Load game state" }),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText("Your settings change to the ones in the report."),
-      ).toBeInTheDocument();
-    });
-
-    it("asks to close once a reported state is loaded", async () => {
-      takeReports(true);
-      const { user, closed } = await renderSettings();
+    it("has the drawer ask to close once it loads a report", async () => {
+      const { user, closed } = await renderSettings({ debugMenu: true });
       const state = TestBed.inject(FuzzSnoozeBugReports).capture().value;
 
-      await user.click(
-        screen.getByRole("textbox", { name: "Load game state" }),
-      );
+      await user.click(screen.getByLabelText("Load game state"));
       await user.paste(await packState("fz1", state));
       await user.click(screen.getByRole("button", { name: "Load" }));
 

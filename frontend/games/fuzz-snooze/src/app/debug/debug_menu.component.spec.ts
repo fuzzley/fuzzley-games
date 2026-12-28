@@ -1,16 +1,34 @@
 import { TestBed } from "@angular/core/testing";
-import { shellSpecProviders } from "@fz/game-ui/testing";
+import { packState } from "@fz/game-ui/bug_report";
+import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
+import {
+  REPORT_WAIT,
+  installCompressionStreams,
+  shellSpecProviders,
+} from "@fz/game-ui/testing";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { fireEvent, render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
 import { PINNED_TUNING } from "../../rules/tuning";
 import { TUNING_SLIDERS } from "../../view/debug/tuning_menu";
+import {
+  FuzzSnoozeBugReports,
+  provideFuzzSnoozeBugReports,
+} from "../bug_report/fuzz_snooze_bug_reports";
 import { DebugMenuComponent } from "./debug_menu.component";
 import { TuningService } from "./tuning.service";
 
-/** Renders the debug menu. */
-async function renderMenu(): Promise<void> {
-  await render(DebugMenuComponent);
+/** Renders the debug menu, and returns how often it said a report was loaded. */
+async function renderMenu(): Promise<ReturnType<typeof vi.fn>> {
+  const reportLoaded = vi.fn();
+  await render(DebugMenuComponent, {
+    on: { reportLoaded },
+    providers: [
+      provideFuzzSnoozeBugReports(),
+      { provide: DEBUG_MENU, useValue: true },
+    ],
+  });
+  return reportLoaded;
 }
 
 /** Returns the slider of a number, by the label it shows, not its role and name, which would work out every slider's name. */
@@ -77,5 +95,31 @@ describe("DebugMenuComponent", () => {
     expect(
       screen.getByText(/^\/\/ src\/rules\/tuning\.ts, PINNED_TUNING/),
     ).toHaveTextContent("slideSpeed: 7,");
+  });
+
+  describe("a report", () => {
+    installCompressionStreams();
+
+    it("loads, and the menu says so", async () => {
+      const reportLoaded = await renderMenu();
+      const user = userEvent.setup();
+      const state = TestBed.inject(FuzzSnoozeBugReports).capture().value;
+
+      await user.click(screen.getByLabelText("Load game state"));
+      await user.paste(await packState("fz1", state));
+      await user.click(screen.getByRole("button", { name: "Load" }));
+
+      await vi.waitFor(() => {
+        expect(reportLoaded).toHaveBeenCalledOnce();
+      }, REPORT_WAIT);
+    });
+
+    it("says what it changes", async () => {
+      await renderMenu();
+
+      expect(
+        screen.getByText("Your settings change to the ones in the report."),
+      ).toBeInTheDocument();
+    });
   });
 });

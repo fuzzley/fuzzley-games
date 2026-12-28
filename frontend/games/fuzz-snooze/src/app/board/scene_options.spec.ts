@@ -7,7 +7,9 @@ import { userEvent } from "@testing-library/user-event";
 import { STEP_MS } from "../../rules/stepper";
 import { STILL, type Steer } from "../../rules/you/steer";
 import type { FuzzSnoozeSceneOptions } from "../../scene/fuzz_snooze_scene";
+import { PINNED_FEEL } from "../../view/feel";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
+import { TuningService } from "../debug/tuning.service";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
 import { BoardComponent } from "./board.component";
@@ -195,6 +197,27 @@ describe("the board's scene", () => {
       expect(options.motion()).toBe(motion);
     },
   );
+
+  it("hands the scene the feel as the debug menu tunes it", async () => {
+    const { options } = await renderScene();
+
+    TestBed.inject(TuningService).numbers.tune("shake", 0.2);
+
+    expect(options.feel()).toEqual({ ...PINNED_FEEL, shake: 0.2 });
+  });
+
+  it("names a new flock for as long as the feel has it, as tuned", async () => {
+    const { board, options } = await renderScene();
+    const before = board.shown().newFlock;
+    TestBed.inject(TuningService).numbers.tune("flockNamedMs", 0);
+
+    playFrame(options, STILL);
+
+    expect({ before, after: board.shown().newFlock }).toEqual({
+      before: "Two pillows",
+      after: null,
+    });
+  });
 
   it("has the player steer as the settings say, from when they say it", async () => {
     const { options } = await renderScene();

@@ -21,12 +21,12 @@ import { STILL } from "../../rules/you/steer";
 import type { FuzzSnoozeSceneOptions } from "../../scene/fuzz_snooze_scene";
 import { type CssLayout, cssLayoutOf, layoutOf } from "../../view/board/layout";
 import { ART_ROLES, artPalette } from "../../view/colors/art_palette";
-import { PINNED_FEEL } from "../../view/feel";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
+import { TuningService } from "../debug/tuning.service";
 import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
 import { type BoardCard, BoardCardComponent } from "./board_card.component";
-import { showAlike, shownField } from "./shown_field";
+import { type ShownField, showAlike, shownField } from "./shown_field";
 
 /**
  * Shows the board: the canvas the scene draws the game on, which hears the
@@ -43,8 +43,7 @@ import { showAlike, shownField } from "./shown_field";
  * and described by its keys, so a screen reader hands it the arrow keys
  * rather than reading with them; the canvas in it is hidden.
  *
- * Stand-in: the scene is handed the pinned feel, and nowhere to put its
- * pictures.
+ * Stand-in: the scene is handed nowhere to put its pictures.
  */
 @Component({
   selector: "app-board",
@@ -68,6 +67,7 @@ export class BoardComponent {
   private readonly game = inject(GameService);
   private readonly settings = inject(SettingsService);
   private readonly held = inject(SHARED_HELD_WAYS);
+  private readonly feel = inject(TuningService).feel;
 
   /** Hands the board the focus, as a game begins and for a press on it. */
   protected readonly boardFocus = boardFocus();
@@ -78,12 +78,7 @@ export class BoardComponent {
   /** The device pixels to a CSS pixel the canvas renders at, as the board last measured it, or as the display has it until then, which the layout check reads. */
   protected readonly pixelRatio = this.room.pixelRatio;
 
-  private readonly shownState = signal(
-    shownField(this.game.frame().field, PINNED_FEEL),
-    {
-      equal: showAlike,
-    },
-  );
+  private readonly shownState = signal(this.shownNow(), { equal: showAlike });
 
   /** The game as what stands around the sky shows it, as the last frame left it. */
   readonly shown = this.shownState.asReadonly();
@@ -147,12 +142,12 @@ export class BoardComponent {
   private readonly sceneOptions: FuzzSnoozeSceneOptions = {
     tick: (deltaMs, steer, hear) => {
       this.game.tick(deltaMs, this.card() === "start" ? STILL : steer, hear);
-      this.shownState.set(shownField(this.game.frame().field, PINNED_FEEL));
+      this.shownState.set(this.shownNow());
     },
     frame: () => this.game.frame(),
     run: () => this.game.runs(),
     palette: () => this.palette(),
-    feel: () => PINNED_FEEL,
+    feel: () => this.feel(),
     motion: () => !this.settings.lessMotion(),
     sound: () => this.settings.settings().sound,
     shellSounds: () => this.game.takeSounds(),
@@ -219,5 +214,10 @@ export class BoardComponent {
   protected newGame(): void {
     this.game.cue("button");
     void this.game.newGame();
+  }
+
+  /** Returns the game as what stands around the sky shows it now. */
+  private shownNow(): ShownField {
+    return shownField(this.game.frame().field, this.feel());
   }
 }

@@ -2,12 +2,14 @@ import { TestBed } from "@angular/core/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import type { RunCommand } from "@fz/game-ui/run_lifecycle";
 import { ConfirmService } from "@fz/ui/confirm";
-import type { Speed } from "../../rules/speed";
+import { type Speed, tuningAt } from "../../rules/speed";
 import { STEP_MS } from "../../rules/stepper";
+import { PINNED_TUNING } from "../../rules/tuning";
 import { STILL, type Steer } from "../../rules/you/steer";
 import { playToLanding } from "../../testing/start_play";
 import { PINNED_FEEL } from "../../view/feel";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
+import { TuningService } from "../debug/tuning.service";
 import { SettingsService } from "../settings/settings.service";
 import { RecordsService, type SpeedRecords } from "../stats/records.service";
 import { GameService } from "./game.service";
@@ -49,6 +51,11 @@ function playingGame(): GameService {
 /** Returns the steps the game on the board has taken. */
 function stepsOf(game: GameService): number {
   return game.frame().field.steps;
+}
+
+/** Returns the numbers the debug menu tunes. */
+function numbers(): TuningService["numbers"] {
+  return TestBed.inject(TuningService).numbers;
 }
 
 /** Returns what a screen reader was last told. */
@@ -359,13 +366,51 @@ describe("GameService", () => {
       expect(recordsAt("normal").played).toBe(1);
     });
 
-    it("take nothing of a game that was tuned", () => {
+    it("take nothing of a game played on tuned numbers, though they are put back", () => {
       const game = playingGame();
-      game.markTuned();
+      numbers().tune("slideSpeed", 7);
+      tickFor(game, STEP_MS);
+      numbers().reset();
 
       playToLanding(game);
 
       expect(recordsAt("normal").played).toBe(0);
+    });
+
+    it("take nothing of a game played on a tuned feel", () => {
+      const game = playingGame();
+      numbers().tune("shake", 0.2);
+
+      playToLanding(game);
+
+      expect(recordsAt("normal").played).toBe(0);
+    });
+
+    it("take nothing of a game begun on tuned numbers, though they are put back before its first move", async () => {
+      const game = drawnGame();
+      numbers().tune("enterY", 9);
+      await game.newGame();
+      numbers().reset();
+      tickFor(game, STEP_MS, PRESSING);
+
+      playToLanding(game);
+
+      expect(recordsAt("normal").played).toBe(0);
+    });
+
+    it("take a game that numbers were tuned in only while it stood still", () => {
+      const game = playingGame();
+      game.pause();
+      numbers().tune("slideSpeed", 7);
+      tickFor(game, STEP_MS);
+      game.resume();
+      tickFor(game, STEP_MS);
+      numbers().reset();
+      tickFor(game, STEP_MS, PRESSING);
+
+      playToLanding(game);
+
+      expect(recordsAt("normal").played).toBe(1);
     });
 
     it("give the best at the speed the game is played at, or none", async () => {
@@ -376,6 +421,54 @@ describe("GameService", () => {
       await game.changeSpeed("slow");
 
       expect([atNormal, game.best()]).toEqual([null, 1240]);
+    });
+  });
+
+  describe("the numbers the debug menu tunes", () => {
+    it("are the ones the game in play goes on by, at its speed", () => {
+      TestBed.inject(SettingsService).update({ speed: "slow" });
+      const game = playingGame();
+
+      numbers().tune("pace", 2);
+      tickFor(game, STEP_MS);
+
+      expect(game.frame().field.tuning).toEqual(
+        tuningAt("slow", { ...PINNED_TUNING, pace: 2 }),
+      );
+    });
+
+    it("are taken by a paused game too, which shows by them", () => {
+      const game = playingGame();
+      game.pause();
+
+      numbers().tune("staticMs", 100);
+      tickFor(game, STEP_MS);
+
+      expect(game.frame().field.tuning.staticMs).toBe(100);
+    });
+
+    it("are the ones a new game is laid out by", async () => {
+      const game = drawnGame();
+      numbers().tune("enterY", 9);
+
+      await game.newGame();
+
+      expect(game.frame().field.flock?.y).toBe(9);
+    });
+
+    it("time the card over an ended game, and a new best's sound", () => {
+      const game = playingGame();
+      playToLanding(game, SPARKING);
+      game.takeSounds();
+      numbers().tune("endCardMs", 50);
+      numbers().tune("endBestMs", 50);
+
+      tickFor(game, 50);
+
+      expect({ card: game.resultOpen(), sounds: game.takeSounds() }).toEqual({
+        card: true,
+        sounds: ["best"],
+      });
     });
   });
 
@@ -461,9 +554,9 @@ describe("GameService", () => {
       expect(game.lastEnd()).toMatchObject({ newBest: false });
     });
 
-    it("says none of a game that was tuned", () => {
+    it("says none of a game played on tuned numbers", () => {
       const game = playingGame();
-      game.markTuned();
+      numbers().tune("slideSpeed", 7);
 
       playToLanding(game, SPARKING);
 

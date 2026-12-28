@@ -60,7 +60,8 @@ export interface Tally {
 
 /**
  * Describes a game in play, which each step changes in place: the rules
- * alone write it, but for {@link Field.tuning}, which the debug menu does.
+ * alone write it, but for {@link Field.tuning}, which the shell sets to the
+ * numbers in use as each frame begins.
  *
  * A saved game keeps all of it but `events`, `steer` and `joltAsked`, which
  * start again empty, and `tuning`, which is worked out again from `speed`.

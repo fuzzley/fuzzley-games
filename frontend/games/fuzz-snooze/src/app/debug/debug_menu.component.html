@@ -3,4 +3,8 @@
   [lines]="lines()"
   (tune)="tune($event)"
   (resetNumbers)="resetNumbers()"
-/>
+>
+  <fz-bug-report-loader (loaded)="reportLoaded.emit()">
+    <p class="setting-desc">Your settings change to the ones in the report.</p>
+  </fz-bug-report-loader>
+</fz-debug-tuning>

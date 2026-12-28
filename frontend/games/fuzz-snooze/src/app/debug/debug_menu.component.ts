@@ -1,4 +1,5 @@
-import { Component, computed, inject } from "@angular/core";
+import { Component, computed, inject, output } from "@angular/core";
+import { BugReportLoaderComponent } from "@fz/game-ui/bug_report";
 import {
   DebugTuningComponent,
   type ShownSlider,
@@ -15,19 +16,23 @@ import { TuningService } from "./tuning.service";
 /**
  * Shows the debug menu, `<fz-debug-tuning>`, below the settings: a slider for
  * each number the game plays by, with the lines of the pinned records they
- * would replace, which Copy the numbers copies.
+ * would replace, which Copy the numbers copies; and, under the sliders, the
+ * field that loads a bug report.
  *
  * What it tunes, it hands `TuningService`. It loads only where it is offered,
  * so a page that doesn't offer it never loads the sliders.
  */
 @Component({
   selector: "app-debug-menu",
-  imports: [DebugTuningComponent],
+  imports: [BugReportLoaderComponent, DebugTuningComponent],
   templateUrl: "./debug_menu.component.html",
   styleUrl: "./debug_menu.component.scss",
 })
 export class DebugMenuComponent {
   private readonly numbers = inject(TuningService).numbers;
+
+  /** Emitted once a report is loaded, so the drawer can put itself away. */
+  readonly reportLoaded = output();
 
   /** The sliders, each at the number in use, read in its unit. */
   protected readonly sliders = computed(

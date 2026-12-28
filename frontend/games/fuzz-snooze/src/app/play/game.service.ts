@@ -6,10 +6,10 @@ import { RunNumbers } from "@fz/core/run_numbers";
 import { RunLifecycle, speedQuestion } from "@fz/game-ui/run_lifecycle";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import type { FieldEvent } from "../../rules/field/events";
-import { layOut } from "../../rules/field/field";
+import { type FieldView, layOut } from "../../rules/field/field";
 import { describeEvents, describePause } from "../../rules/run/describe";
 import {
-  type RunMarks,
+  type Run,
   catchUp,
   countsForRecords,
   createRun,
@@ -18,22 +18,18 @@ import {
   pause,
   resume,
 } from "../../rules/run/run";
-import { SPEED_INFO, type Speed } from "../../rules/speed";
-import { PINNED_TUNING } from "../../rules/tuning";
+import { SPEED_INFO, type Speed, tuningAt } from "../../rules/speed";
 import type { Steer } from "../../rules/you/steer";
 import type { FieldFrame } from "../../view/board/frame";
-import { PINNED_FEEL } from "../../view/feel";
 import type { SoundName } from "../../view/sounds/sounds";
 import { SnoozePlay } from "../../view/snooze_play";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
+import { TuningService } from "../debug/tuning.service";
 import { SettingsService } from "../settings/settings.service";
 import { RecordsService } from "../stats/records.service";
 
 /** No sounds, which {@link GameService.takeSounds} hands back where none were asked for, rather than a new list each frame. */
 const NO_SOUNDS: readonly SoundName[] = [];
-
-/** The marks of a game the player started, on the numbers it was designed with. */
-const UNMARKED: RunMarks = { tuned: false, reported: false };
 
 /** Describes how a game ended, as its card shows it. */
 export interface GameEnd {
@@ -55,9 +51,10 @@ export interface GameEnd {
  * behind the card it starts from.
  *
  * Each game is played from its start to its end at the speed the settings had
- * as it began, and its score goes into that speed's records as it ends,
- * unless it was tuned or a bug report brought it. Its card opens once the end
- * has had time to be seen.
+ * as it began, on the numbers in use at each frame, as the debug menu tunes
+ * them. Its score goes into that speed's records as it ends, unless any of it
+ * was played on tuned numbers or a bug report brought it. Its card opens once
+ * the end has had time to be seen.
  */
 @Injectable({ providedIn: "root" })
 export class GameService extends RunLifecycle {
@@ -65,10 +62,16 @@ export class GameService extends RunLifecycle {
   private readonly held = inject(SHARED_HELD_WAYS);
   private readonly settings = inject(SettingsService);
   private readonly records = inject(RecordsService);
+  private readonly tuning = inject(TuningService);
 
   /** The play of the game on the board, a signal that changes as a game begins, never as its field moves on. */
   private readonly play = signal(this.newPlay());
-  private readonly run = signal(createRun(UNMARKED));
+  private readonly run = signal(this.newRun());
+
+  /** The numbers the game on the board is played by, at its speed: a new record only as one is tuned or a game begins. */
+  private readonly playedBy = computed(() =>
+    tuningAt(this.play().field.speed, this.tuning.rules()),
+  );
 
   /** The shell's own sounds asked for since the scene last took them, in order. */
   private readonly cued: SoundName[] = [];
@@ -125,15 +128,17 @@ export class GameService extends RunLifecycle {
     steer: Readonly<Steer>,
     hear: (event: Readonly<FieldEvent>) => void,
   ): void {
+    const { field } = this.play();
+    // Paused or not, since what stands around the sky shows by them too.
+    field.tuning = this.playedBy();
     const run = this.run();
     if (!this.drawn() || run.stage === "paused") return;
-    const { field } = this.play();
     const before = this.untold.length;
     this.play().advance(deltaMs, steer, this.takeEvent);
     for (let at = before; at < this.untold.length; at++) {
       hear(itemAt(this.untold, at));
     }
-    this.run.set(catchUp(run, field));
+    this.run.set(catchUp(this.withTuning(run, field), field));
     this.countEndWait(deltaMs);
     if (this.ended() && !hasEnded(run.stage)) this.end();
     if (run.stage === "ready" && this.outcome() !== "ready") this.cue("start");
@@ -214,16 +219,15 @@ export class GameService extends RunLifecycle {
     this.untold.length = 0;
     this.resultOpenState.set(false);
     this.bestWait.stop();
-    this.run.set(createRun(UNMARKED));
+    this.run.set(this.newRun());
     this.began();
   }
 
-  /**
-   * Marks the game as played on numbers the debug menu tuned, for good, so its
-   * score stays out of the records.
-   */
-  markTuned(): void {
-    this.run.update(markTuned);
+  /** Returns the run marked as tuned, for good, where the frame just played moved its field on while any number, the rules' or the feel's, was off the design's. */
+  private withTuning(run: Run, field: FieldView): Run {
+    return this.tuning.numbers.retuned() && !field.waiting
+      ? markTuned(run)
+      : run;
   }
 
   /** Keeps the game's score in the records as it ends, where it counts for them, and has its card wait to open. */
@@ -238,10 +242,11 @@ export class GameService extends RunLifecycle {
 
   /** Counts a frame's time toward what waits on a game's end: its card, and a new best's sound. */
   private countEndWait(deltaMs: number): void {
-    if (this.play().countCardWait(deltaMs, PINNED_FEEL.endCardMs)) {
+    const { endCardMs, endBestMs } = this.tuning.feel();
+    if (this.play().countCardWait(deltaMs, endCardMs)) {
       this.resultOpenState.set(true);
     }
-    if (this.bestWait.count(deltaMs, PINNED_FEEL.endBestMs)) this.cue("best");
+    if (this.bestWait.count(deltaMs, endBestMs)) this.cue("best");
   }
 
   /** Has a screen reader told of all it is still to be told of, at once. */
@@ -255,6 +260,14 @@ export class GameService extends RunLifecycle {
   private newPlay(): SnoozePlay {
     const { seed } = this.numbers.next();
     const { speed } = this.settings.settings();
-    return new SnoozePlay(layOut(seed, speed, PINNED_TUNING));
+    return new SnoozePlay(layOut(seed, speed, this.tuning.rules()));
+  }
+
+  /** Returns the run of a new game, marked as tuned from the start where it begins while any number is off the design's. */
+  private newRun(): Run {
+    return createRun({
+      tuned: this.tuning.numbers.retuned(),
+      reported: false,
+    });
   }
 }
